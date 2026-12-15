@@ -34,6 +34,7 @@ import {
   serializeCdocsPageState,
 } from "@lib/cdocs/pageState";
 import { pathPrefix, prefixed } from "@lib/site/pathPrefix";
+import FurtherReading from "@components/WhatsNext/FurtherReading.astro";
 
 // `[...slug]` yields the full path with no leading/trailing slash, which is
 // exactly an `en` entry id (path under content/en, without the extension).
@@ -158,6 +159,7 @@ const plaintextHref = `${Astro.url.pathname.replace(/\/$/, "")}.md${Astro.url.se
     <CdocsFilterBarFit />
     <div class="cdoc__content prose" transition:name="cdoc-content">
       <Content {...valsByTraitId} />
+      <FurtherReading items={entry.data.further_reading} />
     </div>
   </div>
   <nav slot="right" class="cdoc-rightnav">

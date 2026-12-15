@@ -7,11 +7,17 @@ Dentro de una investigación, puede chatear con Bits para recopilar información
 
 {{< img src="bits_ai/bits_ai_sre_chat_example.png" alt="Ejemplo de chat donde un usuario le pregunta a Bits AI sobre incidentes relacionados en curso, y Bits AI responde con una lista de incidentes relacionados y una explicación de qué los hace relacionados" style="width:100%;" >}}
 
+## Permisos y facturación {#permissions-and-billing}
+
+El chat en una página de investigación funciona en [Bits Chat][2]:
+- Los usuarios necesitan el permiso **Bits Chat Access**. Bits Investigations Read permite a los usuarios ver la investigación y usar Bits Chat; Bits Investigations Write no es necesario para chatear.
+- Los mensajes se facturan como uso de Bits Chat, no como uso de Bits Investigation.
+
 ## Fuentes de datos {#data-sources}
 
 El Bits Investigation chatbot tiene acceso a:
 - **Detalles de la investigación**: Detalles sobre la alerta del monitor, las consultas exploratorias que se ejecutaron, las hipótesis y sus evaluaciones, y la conclusión sobre la causa raíz
-- **Telemetría**: Detalles sobre métricas, registros, trazas, eventos, monitores, eventos RUM, tableros, Notebooks y hosts
+- **Telemetría**: Detalles sobre métricas, registros, trazas, eventos, monitores, eventos RUM, paneles, Notebooks y servidores
 - **Incidentes**: Detalles sobre los incidentes y su estado, gravedad y más
 - **Servicios**: Servicios en el Catálogo con sus dependencias, propietarios y más
 - **Documentación de Datadog**: Información documentada del producto Datadog
@@ -31,4 +37,5 @@ El Bits Investigation chatbot tiene acceso a:
 | Preguntar sobre los productos de Datadog                     | `Does Bits Investigation connect to Datadog Work Management?`     | Documentación de Datadog             |
 | Crear un Notebook                              | `Can you create a notebook with a summary of this investigation?` | Notebooks                         |
 
-[1]: bits_ai/bits_investigation/configure#confluence
+[1]: /es/bits_ai/bits_investigation/configure#confluence
+[2]: /es/bits_ai/bits_chat/

@@ -65,12 +65,6 @@ Además, si está utilizando la integración de Azure Native, puede usar el recu
 [2]: /es/integrations/guide/azure-native-integration/
 
 {{% /tab %}}
-{{% tab "Java" %}}
-El soporte para aplicaciones web Java está en versión preliminar para la extensión v2.4+.
-
-No hay implicaciones de facturación para la traza de aplicaciones web Java durante este período.
-
-{{% /tab %}}
 {{< /tabs >}}
 
 ## Instalación {#installation}
@@ -312,7 +306,7 @@ Consulte la pestaña [{{< ui >}}Manual{{< /ui >}}](?tab=manual#instrumentation) 
    **Variables de entorno requeridas**
 
    `DD_API_KEY`
-   : **Valor**: Su clave de Datadog API.<br>
+   : **Valor**: Su clave de API de Datadog.<br>
    Consulte [{{< ui >}}Organization Settings{{< /ui >}} > {{< ui >}}API Keys{{< /ui >}}][2] en Datadog.<br>
 
    `DD_SITE`
@@ -672,8 +666,8 @@ tracer.dogstatsd.decrement('example_metric.decrement', 1, { environment: 'dev' }
 {{< /tabs >}}
 
 **Nota**: Para enviar solo métricas personalizadas (mientras deshabilita el rastreo), establezca las siguientes variables en la configuración de su aplicación:
-  - Establecer `DD_TRACE_ENABLED` en `false`.
-  - Establecer `DD_AAS_ENABLE_CUSTOM_METRICS` en `true`.
+  - Establezca `DD_TRACE_ENABLED` en `false`.
+  - Establezca `DD_AAS_ENABLE_CUSTOM_METRICS` en `true`.
 
 Más información sobre [métricas personalizadas][2].
 
@@ -852,7 +846,7 @@ El script de instalación agrega la versión más reciente de la extensión a un
 - `<SUBSCRIPTION_ID>`: Su [ID de suscripción](https://docs.microsoft.com/en-us/azure/media-services/latest/setup-azure-subscription-how-to) de Azure.
 - `<RESOURCE_GROUP_NAME>`: El nombre de su grupo de recursos de Azure.
 - `<SITE_NAME>`: El nombre de su aplicación.
-- `<DATADOG_API_KEY>`: Su [clave de Datadog API](https://app.datadoghq.com/organization-settings/api-keys).
+- `<DATADOG_API_KEY>`: Su [clave de API de Datadog](https://app.datadoghq.com/organization-settings/api-keys).
 
 Además, establezca `DATADOG_SITE` en su [sitio de Datadog][32]. `DATADOG_SITE` se establece de forma predeterminada en `datadoghq.com`. Su sitio es: {{< region-param key="dd_site" code="true" >}}.
 
@@ -908,7 +902,7 @@ Muchas organizaciones utilizan [plantillas de Azure Resource Management (ARM)](h
 {{% /tab %}}
 {{% tab "Java" %}}
 
-<div class="alert alert-danger">La compatibilidad con aplicaciones web Java está en versión preliminar para la extensión v2.4+. La administración programática no está disponible para aplicaciones web Java.<br/><br/>
+<div class="alert alert-danger">La administración programática no está disponible para Java Web Apps.<br/><br/>
     ¿Le interesa la compatibilidad con otros tipos de recursos o entornos de ejecución de App Service? <a href="https://forms.gle/n4nQcxEyLqDBMCDA7">Regístrese</a> para recibir una notificación cuando haya una versión preliminar disponible.</div>
 
 {{% /tab %}}
@@ -954,7 +948,7 @@ Es probable que no tenga la integración de Azure configurada para hacer un segu
 
 Si el escalado automático está habilitado en el plan de App Service y ve trazas no relacionadas combinadas, los sondeos de estado de la plataforma de Azure (`User-Agent: HttpScaleManager`) podrían transportar contexto de traza W3C obsoleto. Si todos los llamadores a la aplicación están instrumentados con Datadog, configure `DD_TRACE_PROPAGATION_STYLE_EXTRACT=datadog` en la aplicación afectada para restringir la extracción de contexto de traza al formato de Datadog. Para aplicaciones con llamadores que no están instrumentados con Datadog, esta configuración hace que Datadog ignore su contexto de traza W3C, dividiendo esas solicitudes en trazas desconectadas en lugar de combinarlas en la traza principal.
 
-### Lecturas Adicionales {#further-reading}
+### Lecturas adicionales {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 

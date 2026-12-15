@@ -135,13 +135,16 @@ describe("ProductSideNav.astro", () => {
 
   it("never renders level 5, and matches its page to the nearest rendered parent path", async () => {
     const doc = await renderProductSideNav(
-      "/tests/test_impact_analysis/setup/dotnet/",
+      "/cicd/features/test_impact_analysis/setup/dotnet/",
     );
-    expect(linkTo(doc, "/tests/test_impact_analysis/setup/dotnet/")).toBeNull();
     expect(
-      linkTo(doc, "/tests/test_impact_analysis/setup/")?.classList.contains(
-        "product-side-nav__link--active",
-      ),
+      linkTo(doc, "/cicd/features/test_impact_analysis/setup/dotnet/"),
+    ).toBeNull();
+    expect(
+      linkTo(
+        doc,
+        "/cicd/features/test_impact_analysis/setup/",
+      )?.classList.contains("product-side-nav__link--active"),
     ).toBe(true);
     expect(doc.querySelector(".product-side-nav__link--level-5")).toBeNull();
   });

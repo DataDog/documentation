@@ -12,17 +12,18 @@
  *
  * The route sits below the real `/api/latest/...` pages in Astro's route
  * priority (static segments outrank rest params), and `getStaticPaths` only
- * ever emits the table's own paths, so it can't shadow a real API page.
+ * emits table rows whose `from` page the spec doesn't build, so it can't
+ * shadow a real API page.
  */
 import { docTypeStaticPaths } from "@lib/site/skippedDocTypes";
+import { builtApiPagePaths } from "@lib/api/builtPagePaths";
 import { legacyRedirectStaticPaths } from "@lib/api/legacyRedirects";
 import { localizedHref, parseLangParam } from "@lib/i18n/locale";
 
 export const prerender = true;
 
-export const getStaticPaths = docTypeStaticPaths(
-  "api",
-  legacyRedirectStaticPaths,
+export const getStaticPaths = docTypeStaticPaths("api", async () =>
+  legacyRedirectStaticPaths(await builtApiPagePaths()),
 );
 
 interface Props {

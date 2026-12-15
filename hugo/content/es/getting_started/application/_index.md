@@ -1,6 +1,6 @@
 ---
 description: Descripción general de la navegación de la interfaz de usuario de Datadog,
-  características clave que incluyen tableros, monitores, integraciones y capacidades
+  características clave que incluyen paneles, monitores, integraciones y capacidades
   principales de la plataforma.
 further_reading:
 - link: https://learn.datadoghq.com/bundles/frontend-engineer-learning-path
@@ -21,17 +21,19 @@ further_reading:
 title: Primeros pasos en Datadog
 ---
 {{< learning-center-callout header="Pruebe las habilidades principales de Datadog en el Centro de aprendizaje" btn_title="Inscríbase ahora" btn_url="https://learn.datadoghq.com/bundles/core-skills-learning-path">}}
-  Aprenda sin costo en capacidad de cómputo en la nube real y una cuenta de prueba de Datadog. Inicie estos laboratorios prácticos para ponerse al día con el etiquetado, las métricas, los monitores y los tableros.
+  Aprenda sin costo en capacidad de cómputo en la nube real y una cuenta de prueba de Datadog. Inicie estos laboratorios prácticos para ponerse al día con el etiquetado, las métricas, los monitores y los paneles.
 {{< /learning-center-callout >}}
 
 ## Descripción general {#overview}
 
 Esta página proporciona una descripción general de alto nivel de las capacidades disponibles en el [sitio de Datadog][1].
 
+Para conocer las versiones de navegador que admite la aplicación web de Datadog, consulte [Navegadores compatibles][24].
+
 <div class="alert alert-info">
   La navegación del sitio de Datadog varía según el ancho de su navegador. Puede tener hasta tres tipos de navegación. Para cambiar el tipo de navegación, ajuste el ancho de su navegador.
   <br><br>
-  Puede presionar <kbd>Cmd</kbd>/<kbd>Ctrl</kbd> + <kbd>K</kbd> para buscar páginas y entidades, como tableros y monitores, en todo Datadog.
+  Puede presionar <kbd>Cmd</kbd>/<kbd>Ctrl</kbd> + <kbd>K</kbd> para buscar páginas y entidades, como paneles y monitores, en todo Datadog.
 </div>
 
 ## Infraestructura {#infrastructure}
@@ -93,7 +95,7 @@ Navegue a [{{< ui >}}APM{{< /ui >}}][10] en la aplicación para comenzar. Para o
 - Haga un seguimiento del rendimiento en navegadores web y plataformas móviles (iOS, Android, React Native, Flutter y más) con Core Web Vitals y Mobile Vitals.
 - Haga un seguimiento y solucione errores con agrupación automatizada, informes de fallos e identificación de confirmaciones sospechosas.
 - Detecte señales de frustración del usuario, como clics de enojo y clics de error, para identificar problemas de UX.
-- Haga un seguimiento del rendimiento y la adopción de los indicadores de funciones (feature flags).
+- Haga un seguimiento del rendimiento y la adopción de los marcadores (marcadores).
 - Correlacione problemas de frontend con trazas de backend, registros y métricas de infraestructura para obtener visibilidad de toda la pila.
 
 Navegue a [{{< ui >}}RUM explorer{{< /ui >}}][13] en la aplicación para comenzar. Para obtener más información, lea la [documentación de RUM][11].
@@ -174,3 +176,4 @@ Navegue a [{{< ui >}}Monitors List{{< /ui >}}][23] en la aplicación para comenz
 [21]: https://app.datadoghq.com/dashboard/lists
 [22]: /es/monitors/
 [23]: https://app.datadoghq.com/monitors/manage
+[24]: /es/getting_started/application/supported_browsers/

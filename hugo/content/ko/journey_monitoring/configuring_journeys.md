@@ -5,10 +5,10 @@ aliases:
 description: 여정을 정의하고 Product Analytics, RUM 및 Synthetic 적용 범위를 추가하세요.
 further_reading:
 - link: /journey_monitoring/
-  tag: 문서
+  tag: 설명서
   text: Journey Monitoring에 대해 알아보기
 - link: /journey_monitoring/details_report/
-  tag: 문서
+  tag: 설명서
   text: 여정 세부 보고서에 대해 알아보기
 title: 여정 구성
 ---
@@ -36,20 +36,20 @@ Journey Monitoring은 엔드투엔드 흐름 전반에 걸쳐 사용자 행동�
   - [RUM 세션 탐색기의 퍼널][30] 또는 RUM 이벤트를 기반으로 하는 퍼널 위젯
   - 버튼 클릭이나 페이지 조회와 같이 사용자 활동을 추적하는 위젯
   - 흐름 볼륨, 완료 시간 또는 완료된 여정을 측정하는 사용자 지정 메트릭 또는 액션
-  - 주요 기술 단계를 나타내는 [Custom vitals][31](RUM 작업을 통해 여정 내에서 이러한 단계를 나타낼 수 있음)
+  - [Custom vitals][31]이 나타내며 Critical Operations가 여정 내에서 표현할 수 있는 주요 기술 단계
 - **Synthetic Monitoring & Testing**: 동일한 흐름을 다루지만 여정의 테스트 모음으로 그룹화되지 않은 여러 테스트
 - **[Product Analytics][22]**: 엔드투엔드 흐름 전반에서 사용자 행동을 추적하는 퍼널, 여정 경로 또는 기타 시각화
 
 Journey Monitoring은 Product Analytics를 사용하여 사용자 행동과 경험을 파악하고, RUM을 사용하여 성능과 가용성을 평가하며, Synthetic 테스트를 사용하여 회귀를 탐지하고 [여정 가동 시간][17]을 측정합니다.
 
-## 시작 전 참고 사항 {#before-you-begin}
+## 시작하기 전에 {#before-you-begin}
 
 [Journey Monitoring 전제 조건][1]을 검토하세요. Journey Monitoring을 사용하려면 지원되는 제품 중 하나 이상에 대한 활성 평가판 또는 유료 구독이 필요합니다.
 
 구성 단계에 따라 필요한 제품이 다릅니다.
 
 - action 또는 view 이벤트로 여정을 정의하려면 RUM에 대한 액세스 권한과 Product Analytics의 Preview, 평가판 또는 유료 액세스 권한이 필요합니다.
-- RUM 작업 데이터를 추가하려면 [RUM without Limits™][4]의 평가판을 사용 중이거나 유료 구독이 활성화되어 있어야 합니다.
+- Critical Operations 데이터를 추가하려면 [RUM without Limits&trade;][4]의 평가판 또는 유료 구독이 활성화되어 있어야 합니다.
 - Synthetic 적용 범위를 추가하려면 [Synthetic Browser Tests][12] 또는 [Synthetic Mobile Tests][13]에 대한 활성 평가판 또는 유료 구독이 필요합니다.
 
 ### 권한 및 역할 {#permissions-and-roles}
@@ -81,7 +81,7 @@ RUM action 또는 view 이벤트를 사용하여 이벤트 기반 여정을 정�
 
 **하지 말아야 할 일:**
 
-- 단일하고 짧은 상호 작용에 대한 여정을 만듭니다. 대신 RUM 작업을 사용합니다.
+- 단일하고 짧은 상호 작용에 대한 여정을 만듭니다. 대신 Critical Operations를 사용하세요.
 - 여러 개의 서로 다른 사용자 흐름을 하나의 여정으로 결합합니다.
 - 국가와 같은 속성 값만 다른 중복 여정을 만듭니다.
 
@@ -128,7 +128,7 @@ RUM action 또는 view 이벤트를 사용하여 이벤트 기반 여정을 정�
 
 <div class="alert alert-danger">여정이 완료되었음을 확인하는 종료 이벤트를 선택합니다. <strong>Pay</strong> 또는 <strong>Submit</strong>을 클릭하는 것만으로는 작업이 성공했는지 확인할 수 없습니다. 나중에 성공을 확인하는 이벤트가 있다면 해당 이벤트를 사용하여 실패한 시도가 완료된 여정으로 집계되지 않도록 하세요.</div>
 
-예시는 다음과 같습니다.
+예를 들면 다음과 같습니다.
 
 - **로그인 여정**
   - 시작: 사용자가 로그인 페이지를 엽니다.
@@ -155,19 +155,19 @@ RUM action 또는 view 이벤트를 사용하여 이벤트 기반 여정을 정�
 
 Synthetic Monitoring & Testing만 사용하는 경우, 테스트 모음이 자동으로 여정으로 표시됩니다. 여정을 추가하려면 새 테스트 모음을 생성하세요.
 
-## 2단계: RUM 작업 추가 {#step-2-add-rum-operations}
+## 2단계: Critical Operations 추가 {#step-2-add-critical-operations}
 
-RUM 작업은 여정 내 중요한 작업의 가용성과 지연 시간을 측정합니다. RUM 작업을 사용하여 기술적 성능이 사용자 이탈에 영향을 미치는지 조사하세요.
+Critical Operations는 여정 내 중요한 작업의 가용성과 지연 시간을 측정합니다. RUM 작업을 사용하여 기술적 성능이 사용자 이탈에 영향을 미치는지 조사하세요.
 
 연결된 작업에 설정된 SLO는 [여정 상태][6]를 결정하는 데 반영됩니다.
 
 ### 매칭되는 작업 검토 {#review-matching-operations}
 
-Datadog은 시간 상관 관계를 사용하여 여정의 일부일 수 있는 기존 RUM 작업을 식별합니다. 이러한 작업은 세부 정보 보고서에 **Matching**이라는 이름으로 표시됩니다.
+Datadog은 시간 상관 관계를 사용하여 여정의 일부일 수 있는 기존 작업을 식별합니다. 이러한 작업은 세부 정보 보고서에 **Matching**이라는 이름으로 표시됩니다.
 
 작업은 사용자가 여정을 완료하는 동안 마주치는 경우에만 연결하세요.
 
-{{< img src="journey_monitoring/journey-monitoring-matching-operations.png" alt="시간을 기준으로 매칭된 RUM 작업과 실행 횟수, 성공률, 지연 시간, SLO 생성 옵션을 보여주는 Journey Monitoring 세부 정보 보고서" style="width:100%;" >}}
+{{< img src="journey_monitoring/journey-monitoring-matching-operations.png" alt="시간을 기준으로 매칭된 작업과 실행 횟수, 성공률, 지연 시간, SLO 생성 옵션을 보여주는 Journey Monitoring 세부 정보 보고서" style="width:100%;" >}}
 
 ### 작업 생성 {#create-operations}
 
@@ -190,7 +190,7 @@ Datadog은 시간 상관 관계를 사용하여 여정의 일부일 수 있는 �
 
 ### 작업 SLO 관리 {#manage-operation-slos}
 
-연결된 각 작업은 Datadog이 여정에 대한 기여도를 평가할 수 있도록 최소 하나의 SLO가 필요합니다. 작업에는 가용성 SLO, 지연 시간 SLO 또는 둘 다 있을 수 있습니다. 자세한 지침은 [RUM 작업에 대한 SLO 생성 모범 사례][11]를 참조하세요.
+연결된 각 작업은 Datadog이 여정에 대한 기여도를 평가할 수 있도록 최소 하나의 SLO가 필요합니다. 작업에는 가용성 SLO, 지연 시간 SLO 또는 둘 다 있을 수 있습니다. 자세한 지침은 [Critical Operations에 대한 SLO 생성 모범 사례][11]를 참조하세요.
 
 <div class="alert alert-tip">
 여정 전환에 가장 큰 영향을 미치는 작업부터 시작합니다. 필요에 따라 작업을 추가합니다.
@@ -242,7 +242,7 @@ Synthetics 전용 여정의 경우, 기존 테스트 모음이 여정을 정의�
 - 시작 및 종료 이벤트가 의도한 사용자 흐름을 나타냅니다.
 - KPI가 예상 트래픽 및 사용자 행동과 일치합니다.
 - 변형이 예상되는 서로 다른 경로를 나타냅니다.
-- 연결된 각 RUM 작업은 중요한 동작을 나타내며 하나 이상의 SLO가 설정되어 있습니다.
+- 연결된 각 작업은 중요한 동작을 나타내며 하나 이상의 SLO가 설정되어 있습니다.
 - 테스트 모음에는 중요 경로를 포괄하는 테스트가 포함되어 있습니다.
 - 태그와 팀 소유권을 통해 사용자가 카탈로그에서 여정을 쉽게 찾을 수 있습니다.
 
@@ -257,12 +257,12 @@ Synthetics 전용 여정의 경우, 기존 테스트 모음이 여정을 정의�
 [1]: /ko/journey_monitoring/#prerequisites
 [2]: /ko/journey_monitoring/suggested_journeys/
 [3]: /ko/journey_monitoring/variants/
-[4]: /ko/real_user_monitoring/rum_without_limits/
+[4]: /ko/real_user_monitoring/
 [5]: /ko/journey_monitoring/details_report/
 [6]: /ko/journey_monitoring/status/
-[8]: /ko/real_user_monitoring/operations_monitoring/?tab=browser#create-operations-from-datadog
+[8]: /ko/real_user_monitoring/track_critical_operations/?tab=browser#create-operations-from-datadog
 [9]: /ko/api/latest/rum-operations/
-[10]: /ko/real_user_monitoring/operations_monitoring/?tab=browser#create-operations-with-the-sdk-apis
+[10]: /ko/real_user_monitoring/track_critical_operations/?tab=browser#create-operations-with-the-sdk-apis
 [11]: /ko/real_user_monitoring/guide/best-practices-for-creating-slos-on-operations/
 [12]: /ko/synthetics/browser_tests/
 [13]: /ko/synthetics/mobile_app_testing/
@@ -272,7 +272,7 @@ Synthetics 전용 여정의 경우, 기존 테스트 모음이 여정을 정의�
 [17]: /ko/journey_monitoring/details_report/#synthetic-monitoring--testing
 [18]: https://www.datadoghq.com/blog/bits-testing-test-coverage/
 [20]: /ko/journey_monitoring/overview/#journey-catalog
-[21]: /ko/real_user_monitoring/operations_monitoring/
+[21]: /ko/real_user_monitoring/track_critical_operations/
 [22]: /ko/product_analytics/
 [24]: /ko/journey_monitoring/configuring_journeys/#step-3-add-synthetic-test-coverage
 [25]: /ko/service_level_objectives/
@@ -280,6 +280,6 @@ Synthetics 전용 여정의 경우, 기존 테스트 모음이 여정을 정의�
 [27]: /ko/product_analytics/charts/funnel_analysis/
 [28]: /ko/journey_monitoring/#rum-and-product-analytics
 [29]: /ko/journey_monitoring/#synthetics-only
-[30]: /ko/real_user_monitoring/explorer/visualize/#funnels
-[31]: /ko/real_user_monitoring/application_monitoring/browser/monitoring_page_performance/#measure-component-level-performance-with-custom-vitals
+[30]: /ko/real_user_monitoring/investigate_problems/explore_retained_data/visualize/#funnels
+[31]: /ko/real_user_monitoring/setup/enable_rum/track_ui_latency/?platform=browser#measure-component-level-performance-with-custom-vitals
 [32]: /ko/mcp_server/tools/#create_rum_operation

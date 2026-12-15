@@ -163,8 +163,6 @@ helm repo update
 
 **Notes**:
 - Vertical scaling recommendations are applied to new pods through the [Admission Controller][19] mutating webhook. The Admission Controller is enabled by default. If you disable it, horizontal scaling continues to work but vertical scaling has no effect.
-- See the [reference](#reference) section for details on [OOM Kill and check cardinality](#oom-kill-handling) and [Kubernetes unbundled event handling](#unbundled-event-collection).
-- Vertical scaling recommendations are applied to new pods through the [Admission Controller][19] mutating webhook. The Admission Controller is enabled by default. If you disable it, horizontal scaling continues to work but vertical scaling has no effect.
 - See the [reference](#reference) section for details on the [OOM Kill and check cardinality](#oom-kill-handling) and [Kubernetes unbundled event handling](#unbundled-event-collection).
 
 ### Idle cost and savings estimates

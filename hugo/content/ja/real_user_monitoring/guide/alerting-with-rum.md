@@ -1,7 +1,7 @@
 ---
-description: RUM イベントに関するアラート作成ガイドです。
+description: RUM イベントに関するアラート作成ガイド
 further_reading:
-- link: /real_user_monitoring/platform/dashboards/
+- link: /real_user_monitoring/administer_and_extend_rum/dashboards/
   tag: ドキュメント
   text: RUM ダッシュボード
 - link: /monitors/create/types/real_user_monitoring/
@@ -10,80 +10,90 @@ further_reading:
 - link: /monitors/
   tag: ドキュメント
   text: アラート設定
-title: RUM データによるアラート
+title: RUM データを使用したアラート設定
 ---
+## 概要 {#overview}
 
-## 概要
+Real User Monitoring (RUM) を使用すると、アプリケーションの異常な動作に関するアラートを作成できます。[RUM without Limits™][1] では、メトリクスベースのモニターを使用して、サンプリングされていない全トラフィックに対するアラートを設定でき、データは 15 か月間保持されます。メトリクスベースのモニターは、異常検知などの高度なアラート条件をサポートしています。
 
-Real User Monitoring では、アプリケーションの非定型な動作を通知するアラートを作成することができます。複雑な条件、事前定義されたしきい値、平均、比率、パフォーマンスインジケーターメトリクス (Apdex など) を計算する複数のクエリで RUM モニターを作成することができます。
+## RUM モニターの作成 {#create-a-rum-monitor}
 
-## 検索クエリを定義する
+Datadog で RUM モニターを作成するには、まず [{{< ui >}}Monitors{{< /ui >}} > {{< ui >}}New Monitor{{< /ui >}} > {{< ui >}}Real User Monitoring{{< /ui >}}][2] に移動します。
 
-RUM モニターを作成するには、まず [RUM モニターのドキュメント][1]をご覧ください。[RUM エクスプローラー][2]で RUM データをフィルタリングするために、1 つまたは複数のクエリを追加することができます。各クエリでは、アプリケーションレベルまたは特定のページのようなより詳細なレベルでスコープを設定できます。
+次に、以下のいずれかの方法を選択してモニターを作成します。
 
-[カスタムファセットとメジャー][3]を含め、RUM が収集するあらゆるファセットを使用することができます。ロード時間、経過時間、エラー数などのビュー関連のカウントを測定するには、`measure by` フィールドを使用します。
+- **[テンプレートから開始][3]**: Datadog では、エラー率、パフォーマンスの重要指標、可用性チェックなど、一般的な RUM 監視シナリオ向けに、あらかじめ構築されたテンプレートをいくつか提供しています。[テンプレートギャラリー全体][3] を参照して開始します。
+- **カスタムモニターを構築する**: すぐに使えるメトリクスまたはカスタムメトリクスから選択し、アプリケーション、特定のページ、またはビューにスコープを設定します。
 
-{{< img src="real_user_monitoring/guide/alerting-with-rum/high-rum-views-errors.png" alt="ビューが 8 個以上のエラーを超えた場合のアラートの検索クエリ" style="width:100%;">}}
+[RUM モニターの作成][4] の詳細を参照してください。
 
-上記の例は、Shopist iOS アプリケーションのビューに対して、`Application ID` や `View Path` といったファセットを構成した RUM モニターの検索クエリです。このモニター例では、ビューに大量のエラー (例えば、8 個以上) が発生した場合にアラートを発します。
+## 監視対象としてのメトリクスとイベントの選択 {#choosing-between-monitoring-metrics-and-events}
 
-## クエリをモニターにエクスポートする
+ユースケースに基づいて監視対象を選択します。
 
-[RUM エクスプローラー][2]の検索クエリをモニターにエクスポートすることで、クエリのすべてのコンテキストを保持することができます。
+- **全トラフィックメトリクス** - 可用性、読み込み時間、エラー率、ユーザー体験の傾向を監視するのに最適です。RUM without Limits™ をご利用のお客様向けに、メトリクスベースのモニターでは、サンプリングされていない全トラフィック (保持フィルター適用前) の可視化、15 か月間のデータ保持、異常検知や予測といった高度な機能を提供します。
+- **保持されたイベント** - 完全なイベントコンテキストを必要とする、重要かつ低頻度の問題を検出するのに最適です。インデックス化されたデータや、メトリクスとして利用できない特定の属性に対してアラートを設定する必要がある場合は、イベントベースのモニターを使用します。関連するデータが確実に収集されるよう、保持フィルターを設定します。
 
-{{< img src="real_user_monitoring/guide/alerting-with-rum/export-to-monitor-3.mp4" alt="RUM エクスプローラーの右端にあるエクスポートボタン" video="true" style="width:100%;" >}}
 
-上の例は、1Mb を超える画像用に設定された RUM モニターの検索クエリです。大きな画像は、アプリケーションのパフォーマンスを低下させる可能性があります。
+  イベントベースのモニターを作成するには、[RUM Explorer][5]から検索クエリをエクスポートできます。RUM が収集する任意のファセット ([カスタムファセットおよびメジャー][6] を含む) と、読み込み時間やエラー数などのビュー関連のカウントに使用される `measure by` フィールドを使用します。
 
-構成済みの RUM モニターに検索クエリをエクスポートするには、**Export** ボタンをクリックします。詳細については、[RUM イベントのエクスポート][4]を参照してください。
+## RUMホームページからクエリをエクスポート {#export-queries-from-the-rum-homepage}
 
-## アラートのルーティング
+[RUM ホームページ][12] から既存のクエリをエクスポートして、すべてのクエリとコンテキストを保持したままモニターを作成できます。[RUM without Limits™][1] をご利用のお客様の場合、それらのウィジェットに使用されるクエリは [標準メトリクス][13] に基づいています。レガシーモデルをご利用のお客様の場合、それらのクエリは [イベント][14] に基づいています。
 
-アラートを作成したら、メッセージを書いてテスト通知を送信することで、アラートを個人またはチームのチャンネルにルーティングします。詳しくは、[通知][5]を参照してください。
+{{< img src="real_user_monitoring/guide/alerting-with-rum/create-monitor-homepage.png" alt="RUM Explorer の右上隅にあるエクスポートボタン" style="width:100%;" >}}
 
-## アラート設定例
+{{< ui >}}Export{{< /ui >}} > {{< ui >}}Create Monitor{{< /ui >}} ボタンをクリックして、ウィジェットを事前設定済みの RUM モニターにエクスポートします。詳細については、[RUM イベントのエクスポート][7] を参照してください。イベントベースのモニターは、適切に設定された保持フィルターと併用する必要があることに注意してください。
 
-以下の例では、RUM データを使ったアラートの使用例を紹介しています。
+## アラートのルーティング {#route-your-alert}
 
-### 売上高の減少
+アラートを作成した後、メッセージを作成してテスト通知を送信し、担当者やチャネルにルーティングします。詳細については、[通知][8] を参照してください。
 
-RUM の[グローバルコンテキスト][6]を使えば、ユーザーごとの購入金額など、ビジネス特有の属性で RUM のイベントをリッチ化することが可能です。
+## アラートの例 {#alerting-examples}
 
-この例では、アプリケーションのほとんどのユーザーが 800 ドルから 1000 ドルを使うと仮定して、ユーザーの支出パターンの週ごとの偏差を発見するように構成された RUM モニターを示します。
+以下の例では、RUM モニターの一般的な使用例を紹介します。RUM without Limits をご利用のお客様は、これらのシナリオをメトリクスベースのモニターを使用して実装することで、トラフィック全体の可視化と高度なアラート機能を実現できます。
 
-{{< img src="real_user_monitoring/guide/alerting-with-rum/revenue-dips-example-monitor.png" alt="売上高の減少の RUM モニター" style="width:100%;" >}}
+### 異常検知によるトラフィック監視 {#traffic-monitoring-with-anomaly-detection}
 
-今週の支出を先週の支出と比較するには、`week_before` などの関数を `roll up every` フィールドの横に追加します。また、絶対値を適用して、先週と今週の購買金額の差を計算することもできます。前週との差が 50 ドルを超えたら、アラートで通知を送ります。
+セッション数の監視は、問題や機会を示す可能性のある異常なトラフィックパターンをチームが検出するのに役立ちます。しきい値ベースのアラートとは異なり、異常検知では通常のトラフィックパターンを自動的に学習し、動作が大幅に逸脱するとアラートを発します。
 
-{{< img src="real_user_monitoring/guide/alerting-with-rum/revenue-dips-example-alerting-conditions.png" alt="RUM モニターの売上高の減少に関するアラート条件" style="width:100%;" >}}
+この例は、異常検知を使用してセッション数を経時的に追跡する RUM モニターを示しています。モニターの対象を特定のアプリケーションやサービスに限定できるため、ユーザートラフィックの予期しない減少や急増を検出できます。異常検知は、日次および週次のパターンに適応し、予想されるトラフィック変動による誤ったアラートを減らすため、トラフィック監視に特に役立ちます。
 
-### エラーレート
+{{< img src="real_user_monitoring/guide/alerting-with-rum/traffic-anomaly.png" alt="アプリケーション名ごとに合計したセッション数のメトリクスと、値が予想されるパターンから逸脱した場合に発動するよう設定された異常検知アラートの条件を示す RUM モニタークエリ" style="width:100%;" >}}
 
-リクエストに対するエラーの割合から、リクエストの何パーセントがエラーになっているかを計算することができます。
+### クラッシュフリーセッション {#crash-free-sessions}
 
-この例では、サンプル Shop.ist アプリケーションの `/cart` ページのエラー率に対する RUM モニターを示しています。
+クラッシュフリー率は、モバイルセッションがエラーなしで完了する頻度をチームが追跡するのに役立ちます。
 
-{{< img src="real_user_monitoring/guide/alerting-with-rum/error-rate-example-monitor.png" alt="エラー率の RUM モニター" style="width:100%;" >}}
+この例では、モバイルRUMを使用して、リリースバージョン間でアプリケーションの安定性を評価します。このモニターは特定のアプリケーション (例: `Shop.ist iOS`) に絞り込まれ、`version` でグループ化されるため、特定のリリースに関連するリグレッションを特定するのに役立ちます。このクエリは、クラッシュフリーセッションと合計セッションを組み合わせて、クラッシュフリー率をパーセンテージで算出します。
 
-### パフォーマンスのバイタル
+{{< img src="real_user_monitoring/guide/alerting-with-rum/crash-free-sessions.png" alt="Shop.ist iOS アプリで絞り込み、バージョンごとにグループ化した、クラッシュフリーセッションと非アクティブセッションの 2 つの RUM メトリクスクエリを示し、数式で組み合わせてクラッシュフリー率を算出するクエリビュー" style="width:100%;" >}}
 
-Real User Monitoring では、アプリケーションのパフォーマンスを [Core Web Vitals][7]、[Mobile Vitals][8] として測定、算出、採点しています。例えば、LCP (Largest Contentful Paint) は読み込みパフォーマンスを測定し、ページの読み込み開始時に 2.5 秒でベンチマークされます。
+### パフォーマンスバイタル {#performance-vitals}
 
-この例では、サンプル Shop.ist アプリケーションの `/cart` ページの LCP に対する RUM モニターを示しています。
+Real User Monitoring は、アプリケーションのパフォーマンスを [Core Web Vitals][10] および [Mobile Vitals][11] として測定、計算、スコアリングします。例えば、Interaction to Next Paint (INP) は、ユーザーの操作から次の描画までの時間を追跡することで応答性を測定します。良好な応答性の基準として、200 ms 以下が広く用いられています。
 
-{{< img src="real_user_monitoring/guide/alerting-with-rum/high-largest-contentful-paint-example-monitor.png" alt="Largest Contentful Paint の RUM モニター" style="width:100%;" >}}
+この例は、特定のアプリケーション (例: `Shop.ist`) に絞り込み、`view name` でグループ化した INP メトリクスの RUM モニターを示しており、ページごとのパフォーマンスを追跡します。ビュー名でグループ化すると、どのページにパフォーマンスの問題があるかを特定するのに役立ちます。
+ 
+{{< img src="real_user_monitoring/guide/alerting-with-rum/core-web-vital-1.png" alt="ビュー名でグループ化した p75 集計による Interaction to Next Paint (INP) メトリクスと、警告レベルおよびアラートレベルに設定されたしきい値アラート条件を示す RUM モニタークエリ" style="width:100%;" >}}
 
-このモニター例では、LCP のロードに 2 秒かかると警告し、2.5 秒以上かかるとアラートを表示します。
+この例のモニターは、INP が 200 ms を超えると警告を発し、500 ms を超えるとアラートを通知します。メトリクスベースのモニターでは、異常検知を使用してパフォーマンスメトリクスが通常のパターンから逸脱したことを特定したり、予測アラートを使用してしきい値がいつ超過される可能性があるかを予測したりすることもできます。
 
-## 参考資料
+## 参考資料 {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
-[1]: /ja/monitors/types/real_user_monitoring/#create-a-rum-monitor
-[2]: https://app.datadoghq.com/rum/explorer
-[3]: /ja/real_user_monitoring/guide/send-rum-custom-actions/#create-facets-and-measures-on-attributes
-[4]: /ja/real_user_monitoring/explorer/export/
-[5]: /ja/monitors/notify/
-[6]: /ja/real_user_monitoring/application_monitoring/browser/advanced_configuration/?tab=npm#global-context
-[7]: /ja/real_user_monitoring/application_monitoring/browser/monitoring_page_performance/#all-performance-metrics
-[8]: /ja/real_user_monitoring/android/mobile_vitals/
+[1]: /ja/real_user_monitoring/retain_and_recover_valuable_sessions/
+[2]: https://app.datadoghq.com/monitors/create/rum
+[3]: https://app.datadoghq.com/monitors/templates?q=real%20user%20monitoring&origination=installed&p=1
+[4]: /ja/monitors/types/real_user_monitoring/#create-a-rum-monitor
+[5]: https://app.datadoghq.com/rum/explorer
+[6]: /ja/real_user_monitoring/guide/send-rum-custom-actions/#create-facets-and-measures-on-attributes
+[7]: /ja/real_user_monitoring/investigate_problems/explore_retained_data/export/
+[8]: /ja/monitors/notify/
+[9]: /ja/real_user_monitoring/enrich_rum_data/add_custom_context/?platform=browser#add-global-attributes
+[10]: /ja/real_user_monitoring/setup/enable_rum/track_ui_latency/?platform=browser#all-performance-telemetry
+[11]: /ja/real_user_monitoring/setup/enable_rum/track_ui_latency/?platform=android#mobile-vitals
+[12]: https://app.datadoghq.com/rum/performance-monitoring
+[13]: /ja/real_user_monitoring/measure_health_with_metrics/out_of_the_box_metrics/
+[14]: /ja/real_user_monitoring/investigate_problems/explore_retained_data/events/

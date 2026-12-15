@@ -21,7 +21,7 @@ type: multi-code-lang
 ---
 ## 개요 {#overview}
 
-Kubernetes 환경에서는 APM에 Single Step Instrumentation(SSI)을 사용하여 Datadog Agent를 설치하고 Datadog SDK를 사용해 애플리케이션을 한 단계 만에 [계측][3]하세요.
+APM에 Single Step Instrumentation(SSI)을 사용하여 Datadog Agent를 설치하고 Datadog SDK를 사용해 Kubernetes 애플리케이션을 [계측][3]하세요.
 
 {{< skill-callout
     title="에이전트로 APM 설정"
@@ -145,7 +145,7 @@ UI를 통해 구성을 생성하려면 [Kubernetes에 Datadog Agent 설치][11] 
 
 {{< img src="tracing/trace_collection/k8s-apm-instrumentation-toggle.jpg" alt="Datadog 앱을 통해 Kubernetes에 Datadog Agent를 설치하기 위한 구성 블록" style="width:100%;" >}}
 
-##  설치 확인 {#verify-the-installation}
+## 설치 검증 {#verify-the-installation}
 
 1. Agent 포드가 실행 중인지 확인합니다.
 
@@ -176,7 +176,7 @@ UI를 통해 구성을 생성하려면 [Kubernetes에 Datadog Agent 설치][11] 
 Unified Service Tags(UST)는 트레이스, 메트릭, 로그에 일관된 태그를 적용해 탐색 및 관측 가능성 데이터 상호 연계가 간편합니다. UST는 자동 레이블 추출(권장)을 통해 구성할 수도 있고, `ddTraceConfigs`를 사용한 명시적 구성을 통하거나 배포 매니페스트에서 구성할 수도 있습니다.
 
 <div class="alert alert-warning">
-<a href="/agent/remote_config/">Remote Configuration</a>을 사용하는 경우, <a href="#recommended-configure-usts-through-automatic-label-extraction">자동 레이블 추출</a>이 호환되지 않습니다. <a href="#configure-usts-explicitly-with-ddtraceconfigs">명시적으로 UST를 구성</a>해야 합니다. 이때 <code>ddTraceConfigs</code>를 사용합니다.
+<a href="/agent/remote_config/">Remote Configuration</a>을 사용하는 경우, <a href="#recommended-configure-usts-through-automatic-label-extraction">자동 레이블 추출</a>이 호환되지 않습니다. <a href="#configure-usts-explicitly-with-ddtraceconfigs">명시적으로 UST를 구성</a>해야 합니다. 이때 <code>ddTraceConfigs</code>입니다.
 </div>
 
 ### (권장) 자동 레이블 추출을 통해 UST 구성 {#recommended-configure-usts-through-automatic-label-extraction}
@@ -267,9 +267,9 @@ SSI가 애플리케이션에 Datadog SDK를 로드하고 분산 트레이싱을 
 
 다음 설정 방법 중 한 가지를 사용하세요.
 
-- **[워크로드 대상 지정을 사용하여 구성(권장)](#target-specific-workloads)**:
+- **[Agent 타겟팅 규칙을 사용하여 구성](?tab=targetingrulesv764#target-specific-workloads)**:
 
-  기본적으로 Single Step Instrumentation은 모든 네임스페이스의 모든 서비스를 계측합니다. 워크로드 대상 지정을 사용하여 계측을 특정 네임스페이스, 포드 또는 워크로드로만 제한하고 사용자 지정 구성을 적용하세요.
+  Agent 구성 대상에서 `ddTraceConfigs`을 사용하여 네임스페이스 또는 포드 그룹에 대한 제품을 활성화합니다.
 
 - **[환경 변수 설정][7]**:
 
@@ -286,17 +286,18 @@ SSI는 여러 인젝션 모드를 지원합니다. 인젝션 모드는 인젝터
 
 | 모드 | 설명 | 요구 사항 |
 |------|-------------|--------------|
+| `auto` | **기본값.** Cluster Agent는 사용 중인 클러스터 및 워크로드에 가장 적합한 인젝션 모드를 선택합니다. 선택 로직은 Agent 버전에 따라 변경될 수 있습니다. | Agent 7.76.0+ |
 | `init_container` | init 컨테이너를 사용하여 인젝터 및 APM 라이브러리 파일을 애플리케이션 컨테이너로 복사합니다. | Helm Chart 또는 Datadog Operator로 배포된 Agent |
-| `csi` | **미리 보기로 제공되고 있습니다.** [Datadog CSI 드라이버][37]를 사용하여 인젝터 또는 APM 라이브러리 파일을 마운팅합니다. init 컨테이너 모드보다 포드 시작 시간이 단축됩니다. | Agent 7.76.0+, CSI driver 1.2.0+, Helm Chart 3.178.1+ 또는 Datadog Operator 1.25.0+ |
+| `csi` | [Datadog CSI 드라이버][37]를 사용하여 인젝터 및 APM 라이브러리 파일을 마운팅합니다. init 컨테이너 모드보다 포드 시작 시간이 단축됩니다. | Agent 7.76.0+, CSI driver 1.2.0+, Helm Chart 3.178.1+ 또는 Datadog Operator 1.25.0+ |
 
-`csi` 모드를 사용하기 전에 Datadog CSI 드라이버를 설치하고 활성화하세요. Helm을 사용하여 배포하는 경우, `datadog-values.yaml`에서 `datadog.csi.enabled: true`도 설정하세요. 설치 단계 및 GKE Autopilot과 같은 환경별 요구 사항은 [CSI 드라이버 설명서][37]를 참조하세요.
+`csi` 모드를 사용하기 전에 Datadog CSI 드라이버를 설치하고 활성화하세요. Helm을 사용하여 배포하는 경우, `datadog-values.yaml`에서 `datadog.csi.enabled: true`도 설정하세요. Datadog Operator를 사용하여 배포하는 경우 `datadog-agent.yaml`에서 `spec.global.csi.enabled: true`를 설정하세요. 설치 단계 및 GKE Autopilot과 같은 환경별 요구 사항은 [CSI 드라이버 설명서][37]를 참조하세요. `auto` 모드에서는 CSI 드라이버가 설치되어 있고 클러스터에서 안전하게 사용할 수 있는 경우에만 Cluster Agent가 이 드라이버를 선택합니다.
 
 #### 전역적으로 인젝션 모드 구성 {#configure-injection-mode-globally}
 
 {{< tabs >}}
 {{% tab "Helm" %}}
 
-클러스터 전체에 인젝션 모드를 설정하려면 `datadog-values.yaml`에 `injectionMode`를 추가합니다.
+클러스터 전체에 인젝션 모드를 설정하려면 `datadog-values.yaml`에 `injectionMode`를 추가하세요.
 
 ```yaml
 datadog:
@@ -305,7 +306,7 @@ datadog:
       injectionMode: <mode>
 ```
 
-지원되는 값: `init_container`, `csi`.
+지원되는 값: `auto`(기본값), `init_container`, `csi`.
 
 {{% /tab %}}
 {{% tab "Datadog Operator" %}}
@@ -313,22 +314,23 @@ datadog:
 클러스터 전체에 인젝션 모드를 설정하려면 `datadog-agent.yaml`에 `injectionMode`를 추가합니다.
 
 ```yaml
-features:
-  apm:
-    instrumentation:
-      injectionMode: <mode>
+spec:
+  features:
+    apm:
+      instrumentation:
+        injectionMode: <mode>
 ```
 
-지원되는 값: `init_container`, `csi`.
+지원되는 값: `auto`(기본값), `init_container`, `csi`.
 
-Datadog Operator 1.25.0 이전 버전을 사용하는 경우, [포드 어노테이션](#configure-injection-mode-per-pod)을 사용하여 특정 포드의 인젝션 모드를 재정의합니다.
+Datadog Operator 1.25.0 이전 버전을 사용하는 경우, [포드 주석](#configure-injection-mode-per-pod)을 사용하여 특정 포드의 인젝션 모드를 재정의합니다.
 
 {{% /tab %}}
 {{< /tabs >}}
 
 #### 포드당 인젝션 모드 구성 {#configure-injection-mode-per-pod}
 
-특정 포드의 인젝션 모드를 재정의하려면 포드 사양에 다음 어노테이션을 추가합니다.
+특정 포드의 인젝션 모드를 재정의하려면 포드 사양에 다음 주석을 추가합니다.
 
 ```yaml
 metadata:
@@ -336,15 +338,128 @@ metadata:
     admission.datadoghq.com/apm-inject.injection-mode: "<mode>"
 ```
 
-지원되는 값: `init_container`, `csi`.
+지원되는 값: `auto`, `init_container`, `csi`.
 
 ### 특정 워크로드 대상 {#target-specific-workloads}
 
-기본적으로 SSI는 클러스터의 모든 네임스페이스에 속한 모든 서비스를 계측합니다. Agent 버전에 따라 다음 구성 방법 중 하나를 사용하여 어느 서비스가 어떻게 계측될지 미세 조정하세요.
+기본적으로 SSI는 클러스터의 모든 네임스페이스에 속한 모든 서비스를 계측합니다. 계측할 워크로드를 세부적으로 조정하려면 Datadog에서 계측 규칙을 정의하거나, Agent 구성 또는 `DatadogInstrumentation` 리소스를 사용하여 타겟팅을 구성하세요. Datadog의 계측 규칙을 사용하면 Agent 구성을 변경하지 않고도 일치하는 포드에 대한 계측을 허용하거나 차단할 수 있습니다. 사용 가능한 방법은 Agent 또는 Cluster Agent 버전에 따라 다릅니다.
 
 {{< tabs >}}
+{{% tab "Datadog의 계측 규칙(v7.84.2+)" %}}
 
-{{% tab "Agent v7.64+(권장)" %}}
+<div class="alert alert-info">Kubernetes용 계측 규칙은 미리 보기로 제공되고 있습니다. <a href="https://www.datadoghq.com/product-preview/instrumentation-rules-kubernetes/">액세스하려면 등록하세요.</a></div>
+
+{{< site-region region="gov" >}}
+<div class="alert alert-warning">선택한 <a href="/getting_started/site">Datadog 사이트</a>에서는 계측 규칙이 지원되지 않습니다({{< region-param key="dd_site_name" >}}).</div>
+{{< /site-region >}}
+
+각 계측 규칙은 네임스페이스 또는 포드 속성을 기준으로 일치하는 포드를 찾은 다음, 해당 포드에 대한 계측을 허용하거나 차단합니다. 규칙을 모든 적격 클러스터에 배포하거나 하나 이상의 [클러스터 그룹](#create-cluster-groups)으로 범위를 지정하여 적용 위치를 제한할 수 있습니다.
+
+계측 규칙을 보고 관리하려면 {{< ui >}}APM{{< /ui >}} > {{< ui >}}Instrument a Service{{< /ui >}} > [{{< ui >}}Instrumentation Rules{{< /ui >}}][102]로 이동한 다음, 페이지 제목의 드롭다운에서 {{< ui >}}Kubernetes{{< /ui >}}을 선택하세요.
+
+{{< img src="tracing/trace_collection/apm-instrumentation-rules-for-kubernetes.png" alt="Kubernetes가 선택된 APM Instrumentation Rules 페이지로, 계측 규칙 목록이 비어 있는 상태에서 Default Behavior, Clusters in Scope 및 Deployment Status 카드가 표시됩니다." style="width:100%;" >}}
+
+#### 계측 규칙을 위한 필수 구성 요소 {#prerequisites-for-instrumentation-rules}
+
+- **Cluster Agent**: 각 클러스터에서 v7.84.2 이상, [Remote Configuration][101]이 활성화되어 있어야 합니다. 이러한 요구 사항을 충족하는 클러스터는 계측 규칙을 사용할 수 있습니다.
+- **권한**: 계측 규칙 및 클러스터 그룹을 생성하고 관리하는 데 필요한 **APM Workload Selection Write** [권한][103]입니다.
+
+#### 기본 동작 설정 {#set-the-default-behavior}
+
+기본 동작은 Datadog에서 계측 규칙을 사용할 때 Agent 구성(`targets` 및 `enabledNamespaces`)의 워크로드 타겟팅이 여전히 적용되는지 여부를 제어합니다. 기본 동작과 관계없이 일부 포드는 계측에서 제외되며, 다른 타겟팅 방법이 계측 규칙보다 우선할 수 있습니다. [계측 규칙에 대한 예외](#exceptions-to-instrumentation-rules) 및 [구성 우선 순위](#configuration-precedence) 섹션을 참조하세요.
+
+<div class="alert alert-warning">SSI가 클러스터 전체에서 활성화되어 있고 다음이 없는 경우 <code>targets</code>, 규칙을 생성하기 전에 기본 동작을 <strong>Allow everything else</strong>로 설정하세요. 그렇지 않으면 첫 번째 규칙이 클러스터 전체 계측을 끄게 되어 규칙과 일치하지 않는 포드는 더 이상 계측되지 않습니다.</div>
+
+1. [Instrumentation Rules][102] 페이지에서 {{< ui >}}Default Behavior{{< /ui >}} 카드로 이동하여 {{< ui >}}Edit{{< /ui >}}를 클릭합니다.
+1. 다음 옵션 중 하나를 선택합니다.
+   - {{< ui >}}No default{{< /ui >}}(초기 설정): Agent 구성의 워크로드 타겟팅이 여전히 적용되지만, Datadog에 정의된 규칙이 이를 재정의할 수 있습니다. 규칙이나 Agent 구성과 일치하지 않는 포드는 계측되지 않습니다.
+   - {{< ui >}}Block everything else{{< /ui >}}: Agent 구성의 워크로드 타겟팅이 무시됩니다. 허용 규칙과 일치하지 않는 포드는 계측되지 않습니다.
+   - {{< ui >}}Allow everything else{{< /ui >}}: Agent 구성의 워크로드 타겟팅이 무시됩니다. 차단 규칙과 일치하지 않는 포드는 계측됩니다.
+1. {{< ui >}}Save{{< /ui >}}를 클릭합니다.
+
+{{< img src="tracing/trace_collection/k8s-default-behavior.png" alt="Kubernetes Default Behavior 옵션: No default, Block everything else, Allow everything else" style="width:50%;" >}}
+
+#### 클러스터 그룹 생성 {#create-cluster-groups}
+
+클러스터 그룹은 계측 규칙으로 타겟팅할 수 있는 Kubernetes 클러스터의 재사용 가능한 컬렉션입니다.
+
+클러스터 그룹을 생성하려면 다음 단계를 따르세요.
+
+1. [Instrumentation Rules][102] 페이지에서 {{< ui >}}Clusters in Scope{{< /ui >}} 카드로 이동하여 {{< ui >}}Manage cluster groups{{< /ui >}}를 클릭합니다.
+1. {{< ui >}}New Cluster Group{{< /ui >}}을 클릭하고 그룹 이름을 입력합니다.
+1. {{< ui >}}Add Clusters{{< /ui >}}를 클릭한 다음, 추가할 클러스터를 검색하여 선택합니다.
+
+   <div class="alert alert-info">클러스터 그룹은 정적입니다. 새 클러스터는 기존 그룹에 자동으로 추가되지 않습니다. 대신, 그룹에 추가할 때까지 <strong>All clusters</strong> 그룹에 나타납니다. 클러스터는 둘 이상의 그룹에 속할 수 있습니다.</div>
+
+   {{< img src="tracing/trace_collection/k8s-add-clusters.png" alt="Add Clusters 목록에서 4개의 클러스터 중 2개가 선택된 새 클러스터 그룹 양식" style="width:80%;" >}}
+
+1. {{< ui >}}Save Group{{< /ui >}}를 클릭하세요.
+
+Datadog은 {{< ui >}}All clusters{{< /ui >}} 그룹을 자동으로 유지 관리합니다. 이 그룹은 다른 그룹에 속하지 않는 적격 클러스터를 나열하므로 그룹화할 클러스터가 무엇인지 확인할 수 있습니다. 해당 클러스터 목록은 편집할 수 없습니다.
+
+클러스터 그룹을 삭제하면 Datadog은 그룹의 규칙을 제거하며, Cluster Agent는 다음에 Remote Configuration을 폴링할 때 해당 규칙 적용을 중단합니다.
+
+클러스터 그룹의 순서를 변경하려면 그룹 목록에서 핸들을 사용하여 그룹을 드래그하세요. 그룹 순서는 [계측 규칙이 평가되는 방식](#how-instrumentation-rules-are-evaluated)에 영향을 줍니다.
+
+{{< img src="tracing/trace_collection/k8s-cluster-groups.png" alt="Kubernetes용 Cluster Groups 페이지. Canary 그룹이 All clusters 그룹 위에 정렬되어 있으며 All clusters 그룹의 클러스터가 나열되어 있습니다." style="width:100%;" >}}
+
+#### 계측 규칙 생성 {#create-instrumentation-rules}
+
+**참고**: Bits AI를 사용하여 자연어로 계측 규칙을 생성할 수 있습니다. Create instrumentation rule 창에서 {{< ui >}}Generate with Bits{{< /ui >}}를 클릭하고 계측할 포드를 설명하세요. Bits AI가 해당 규칙을 생성합니다.
+
+계측 규칙을 생성하려면 다음 단계를 따르세요.
+
+1. [Instrumentation Rules][102] 페이지에서 {{< ui >}}New Rule{{< /ui >}}를 클릭합니다. 또는 Cluster Groups 페이지에서 그룹을 선택하고 {{< ui >}}Rules{{< /ui >}} 탭을 연 다음 {{< ui >}}Create a new rule{{< /ui >}}를 클릭합니다.
+1. 하나 이상의 조건을 정의한 다음 {{< ui >}}Block Instrumentation{{< /ui >}} 또는 {{< ui >}}Allow Instrumentation{{< /ui >}}를 선택합니다. [지원되는 Kubernetes 속성](#supported-kubernetes-attributes) 섹션을 참조하세요.
+1. {{< ui >}}Set cluster targeting{{< /ui >}}에서 {{< ui >}}All clusters{{< /ui >}} 또는 {{< ui >}}Select cluster groups{{< /ui >}}을 선택합니다.
+
+   둘 이상의 그룹을 선택하면 그룹이 단일 규칙을 공유하며, 나중에 이를 편집하면 선택한 모든 그룹이 업데이트됩니다.
+
+   {{< img src="tracing/trace_collection/k8s-create-rule.png" alt="Kubernetes용 Create instrumentation rule 창. Namespace Name이 default와 같다는 조건, Allow Instrumentation 작업, Canary 그룹을 선택한 Select cluster groups 옵션이 표시됩니다." style="width:100%;" >}}
+
+1. 규칙의 이름을 지정한 다음 {{< ui >}}Next{{< /ui >}}을 클릭합니다.
+1. 규칙을 검토합니다. Datadog은 각 타겟 그룹의 규칙 목록 끝에 새 규칙을 추가합니다. 필요시 {{< ui >}}Set evaluation order{{< /ui >}} 아래에서 규칙을 드래그하여 각 그룹 내의 순서를 변경하세요. [계측 규칙 평가 방법](#how-instrumentation-rules-are-evaluated) 섹션을 참조하세요.
+1. {{< ui >}}Create Rule{{< /ui >}}을 클릭합니다.
+
+Datadog은 50초 이내에 Remote Configuration을 통해 적격 클러스터에 규칙을 배포합니다. 규칙이 배포된 후 변경 사항을 적용하려면 영향을 받는 워크로드를 다시 시작하세요. [Instrumentation Rules][102] 페이지의 {{< ui >}}Deployment Status{{< /ui >}} 카드는 현재 규칙의 롤아웃 상태를 보여줍니다.
+
+#### 계측 규칙 평가 방법 {#how-instrumentation-rules-are-evaluated}
+
+각 포드에 대해 Datadog은 다음 순서로 계측 규칙을 평가하고 일치하는 첫 번째 규칙을 적용합니다.
+
+1. 포드의 클러스터가 속한 그룹의 규칙(그룹 순서대로 위에서 아래로). 각 그룹 내에서 규칙은 {{< ui >}}Set evaluation order{{< /ui >}} 아래에 설정된 순서대로 평가됩니다.
+1. {{< ui >}}All clusters{{< /ui >}} 타겟팅 옵션을 사용하는 규칙. 이 규칙은 클러스터 그룹 내의 클러스터를 포함하여 모든 적격 클러스터에 적용됩니다.
+
+일치하는 규칙이 없으면 [기본 동작](#set-the-default-behavior)이 적용됩니다.
+
+<div class="alert alert-info">포드 SDK 주석 및 <code>DatadogInstrumentation</code> 리소스는 기본 동작과 관계없이 계측 규칙보다 우선합니다. 전체 순서는 <a href="#configuration-precedence">구성 우선 순위</a> 섹션을 참조하세요.</div>
+
+#### 계측 규칙에 대한 예외 {#exceptions-to-instrumentation-rules}
+
+계측 규칙이나 기본 동작과 관계없이 다음 포드는 계측되지 않습니다.
+
+- `kube-system` 네임스페이스의 포드
+- Datadog Agent가 설치된 네임스페이스의 포드
+- `disabledNamespaces`에 나열된 네임스페이스의 포드
+- `admission.datadoghq.com/enabled: "false"`로 레이블이 지정된 포드
+
+#### 지원되는 Kubernetes 속성 {#supported-kubernetes-attributes}
+
+Kubernetes에 대한 계측 규칙은 다음 속성을 지원합니다. 규칙이 적용되려면 포드가 규칙의 모든 조건을 충족해야 합니다. 레이블 속성의 경우, 레이블 키와 일치시킬 값을 지정하세요.
+
+| 속성 | 설명 | 연산자 | 예시 |
+| --------- | ----------- | --------- | ------- |
+| 네임스페이스 이름 | 포드 네임스페이스의 이름입니다. | `equals`, `not equals`, `prefix`, `contains` | `default`, `production` |
+| 네임스페이스 레이블 | 포드 네임스페이스의 레이블입니다. | `equals`, `not equals`, `prefix` | 레이블 키 `team`, 값 `checkout` |
+| 포드 레이블 | 포드의 레이블입니다. | `equals`, `not equals`, `prefix` | 레이블 키 `app`, 값 `web` |
+
+[101]: /ko/remote_configuration/
+[102]: https://app.datadoghq.com/apm/service-setup/workload-selection
+[103]: /ko/account_management/rbac/permissions/
+
+{{% /tab %}}
+
+{{% tab "타겟팅 규칙(v7.64+)" %}}
 
 `targets` 레이블을 사용하여 대상 지정 블록을 생성해 어느 워크로드를 계측하고 어느 구성을 적용할지 지정합니다.
 
@@ -356,7 +471,7 @@ metadata:
 | `namespaceSelector` | 계측할 네임스페이스입니다. 다음 중 하나 이상을 사용하여 지정합니다.<br> - `matchNames`: 하나 이상의 네임스페이스 이름 목록. <br> - `matchLabels`: `{key,value}` 쌍에서 정의된 하나 이상의 레이블 목록. <br> - `matchExpressions`: 네임스페이스 선택기 요구 사항 목록. <br><br> 네임스페이스가 일치하려면 모든 기준을 충족해야 합니다. 자세한 내용은 [Kubernetes 선택기 설명서][10]를 참조하세요.|
 | `podSelector`     | 계측할 포드입니다. 다음 중 하나 이상을 사용하여 지정합니다. <br> - `matchLabels`: `{key,value}` 쌍에서 정의된 하나 이상의 레이블 목록. <br> - `matchExpressions`: 포드 선택기 요구 사항 목록. <br><br> 포드가 일치하려면 모든 기준을 충족해야 합니다. 자세한 내용은 [Kubernetes 선택기 설명서][10]를 참조하세요. |
 | `ddTraceVersions` | 각 언어에 사용할 [Datadog APM SDK][9] 버전입니다. |
-| `ddTraceConfigs`  | [Unified Service Tags][8] 설정, 트레이싱 외 [SDK 종속적 제품](#enable-sdk-dependent-products-and-features) 활성화, 기타 [APM 설정][14] 사용자 지정을 지원하는 APK SDK 구성입니다. |
+| `ddTraceConfigs`  | [Unified Service Tags][8] 설정, 트레이싱 외 [SDK 종속적 제품](#enable-sdk-dependent-products-and-features) 활성화, 기타 [APM 설정][14] 사용자 지정을 지원하는 APM SDK 구성입니다. |
 
 구성해야 하는 파일은 Single Step Instrumentation을 활성화한 방식에 따라 다릅니다.
 - SSI를 Datadog Operator로 활성화한 경우, `datadog-agent.yaml`을 편집합니다.
@@ -430,7 +545,7 @@ metadata:
 
 이 구성이 하는 일은 다음과 같습니다.
 - 다음 레이블이 있는 포드에 대하여 APM 활성화:
-  - `app:db-user`, 이 레이블은 `db-user` 애플리케이션을 실행하는 포드를 나타냅니다.
+  - `app:db-user`, 이는 `db-user` 애플리케이션을 실행하는 포드를 나타냅니다.
   - `webserver:routing`, 이 레이블은 `request-router` 애플리케이션을 실행하는 포드를 나타냅니다.
 - Datadog에 Datadog Tracer SDK 기본 버전을 사용하도록 지시합니다.
 - 각 대상 그룹에 적용할 Datadog 환경 변수를 설정하고 SDK를 구성합니다.
@@ -544,7 +659,80 @@ SSI를 통해 활성화할 수 있는 제품 전체 목록은 [SDK 종속적 제
 
 {{% /tab %}}
 
-{{% tab "Agent <=v7.63(레거시)" %}}
+{{% tab "DatadogInstrumentation CRD (v7.85+)" %}}
+
+`DatadogInstrumentation` 사용자 지정 리소스를 사용하여 SSI를 활성화하고 특정 워크로드 세트에 대한 SDK를 구성합니다.
+
+이 방법을 사용하려면 Datadog Agent와 Cluster Agent **v7.85.0 이상**이 필요하며, 다음 중 하나를 사용하여 `DatadogInstrumentation` CRD를 설치해야 합니다.
+
+- Datadog Operator **v1.31.0 이상**.
+- Datadog Helm 차트 **v3.255.0 이상**.
+
+##### 워크로드를 대상으로 하는 리소스 생성 {#enable-apm-with-datadoginstrumentation}
+
+`DatadogInstrumentation` 리소스를 생성하고 타겟팅하려는 워크로드와 동일한 네임스페이스에 적용합니다. 이 예시는 `apps` 네임스페이스의 `checkout` 배포를 기본 Java SDK로 계측합니다.
+
+```yaml
+apiVersion: datadoghq.com/v1alpha1
+kind: DatadogInstrumentation
+metadata:
+  name: checkout-apm
+  namespace: apps
+spec:
+  targetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: checkout
+  config:
+    apm:
+      ddTraceVersions:
+        java: "default"
+      ddTraceConfigs:
+        - name: DD_SERVICE
+          value: checkout
+        - name: DD_ENV
+          value: production
+```
+
+워크로드 이름, 네임스페이스, 트레이서 언어 및 서비스 태그를 애플리케이션에 맞는 올바른 값으로 바꿉니다. `targetRef`는 API 버전, 종류 및 이름으로 워크로드를 식별합니다. 한 번에 하나의 `DatadogInstrumentation` 사용자 지정 리소스만 특정 워크로드를 대상으로 지정할 수 있습니다. 해당 워크로드에 대한 리소스가 이미 존재하는 경우 해당 리소스에 `config.apm`을 추가합니다.
+적용 후 대상 워크로드에 속한 새 포드는 리소스에 정의된 추적기 및 구성으로 계측됩니다.
+
+지원되는 대상 종류는 `Deployment`, `StatefulSet`, `DaemonSet`, `Job`, `CronJob` 및 Argo `Rollout`입니다.
+
+##### 구성 설정 {#configuration-settings}
+
+`spec.config.apm` 아래에서 다음 필드를 설정합니다.
+
+| 필드 | 설명 |
+|-------|-------------|
+| `enabled` | [워크로드의 계측을 비활성화](#disable-instrumentation-with-datadoginstrumentation)하려면 `false`로 설정합니다. |
+| `ddTraceVersions` | SDK 언어 식별자를 버전으로 매핑합니다. [SSI 호환성 요구 사항][36]에 따라 `java`, `js`(Node.js), `python`, `dotnet`, `ruby`, `php` 또는 `c`를 지정하세요. 나열된 SDK만 주입됩니다. Agent의 기본 SDK 버전에는 `"default"`를 사용하고 그렇지 않으면 특정 버전을 고정하세요. 생략하면 Agent는 지원되는 기본 SDK 세트를 사용합니다. |
+| `ddTraceConfigs` | SDK 환경 변수 목록입니다. 각 `name`은 `DD_`로 시작해야 합니다. 리터럴 문자열에는 `value`를 사용하고, Kubernetes 환경 변수 참조에는 `valueFrom`을 사용합니다. |
+
+예를 들어, Continuous Profiler를 활성화하고 포드 레이블에서 서비스 이름을 읽으려면 `ddTraceConfigs`에 다음 항목을 추가하세요.
+
+```yaml
+ddTraceConfigs:
+  - name: DD_PROFILING_ENABLED
+    value: "auto"
+  - name: DD_SERVICE
+    valueFrom:
+      fieldRef:
+        fieldPath: metadata.labels['app.kubernetes.io/name']
+```
+
+참조된 레이블은 애플리케이션 포드에 있어야 합니다. 더 많은 SDK 옵션은 [라이브러리 구성][7]을 참조하세요.
+
+##### 다른 대상 지정 방법보다 우선 적용 {#precedence-over-other-targeting-methods}
+
+`spec.config.apm.enabled` 값이 `false`인 경우를 포함하여 일치하는 DDI 구성은 우선 순위가 낮은 소스보다 우선합니다. 포드 SDK 주석이 이를 재정의할 수 있습니다. DDI만으로 워크로드를 관리하려면 포드 사양에서 충돌하는 주석을 제거하세요. 전체 순서는 [구성 우선 순위](#configuration-precedence) 섹션을 참조하세요.
+
+[7]: /ko/tracing/trace_collection/library_config/
+[36]: /ko/tracing/trace_collection/automatic_instrumentation/single-step-apm/compatibility/
+
+{{% /tab %}}
+
+{{% tab "레거시(<=v7.63)" %}}
 
 #### 네임스페이스의 계측 활성화 또는 비활성화 {#enable-or-disable-instrumentation-for-namespaces}
 
@@ -566,7 +754,7 @@ SSI를 통해 활성화할 수 있는 제품 전체 목록은 [SDK 종속적 제
            - applications
 {{< /highlight >}}
 
-특정 네임스페이스에 대해 계측을 비활성화하려면 `datadog-agent.yaml`에 `disabledNamespaces` 구성을 추가합니다.
+특정 네임스페이스에 대해 계측을 비활성화하려면 `datadog-agent.yaml`에 `disabledNamespaces` 구성을 추가하세요.
 
 {{< highlight yaml "hl_lines=5-7" >}}
    features:
@@ -612,7 +800,7 @@ SSI를 통해 활성화할 수 있는 제품 전체 목록은 [SDK 종속적 제
 
 <div class="alert alert-info">Datadog Cluster Agent v7.52.0+부터 사용자가 지정하는 SDK에 따라 애플리케이션의 부분 집합을 자동으로 계측할 수 있습니다.</div>
 
-Datadog SDK와 그 버전을 지정하면 해당 언어로 작성된 애플리케이션이 자동으로 계측됩니다. 이것은 두 가지 방식으로 구성할 수 있으며, 다음과 같은 우선순위 순서대로 적용됩니다.
+Datadog SDK와 그 버전을 지정하면 해당 언어로 작성된 애플리케이션이 자동으로 계측됩니다. 이것은 두 가지 방식으로 구성할 수 있으며, 다음과 같은 우선 순위 순서대로 적용됩니다.
 
 1. [서비스 수준에서 지정](#specify-at-the-service-level) 또는
 2. [클러스터 수준에서 지정](#specify-at-the-cluster-level).
@@ -621,9 +809,9 @@ Datadog SDK와 그 버전을 지정하면 해당 언어로 작성된 애플리�
 
 ##### 서비스 수준에서 지정 {#specify-at-the-service-level}
 
-특정 포드의 애플리케이션을 자동으로 계측하려면 포드 사양의 애플리케이션에 적절한 언어 어노테이션 및 라이브러리 버전을 추가합니다.
+특정 포드의 애플리케이션을 자동으로 계측하려면 포드 사양의 애플리케이션에 적절한 언어 주석 및 라이브러리 버전을 추가합니다.
 
-| 언어   | 포드 어노테이션                                                        |
+| 언어   | 포드 주석                                                        |
 |------------|-----------------------------------------------------------------------|
 | Java       | `admission.datadoghq.com/java-lib.version: "<CONTAINER IMAGE TAG>"`   |
 | Node.js    | `admission.datadoghq.com/js-lib.version: "<CONTAINER IMAGE TAG>"`     |
@@ -663,7 +851,7 @@ spec:
 
 ##### 클러스터 수준에서 지정 {#specify-at-the-cluster-level}
 
-어노테이션을 사용해 특정 포드의 자동 계측을 활성화하지 않은 경우, SSI 구성을 사용해 클러스터 전체를 어느 언어로 계측할지 지정할 수 있습니다. `apm.instrumentation.libVersions`가 설정된 경우, 지정된 언어로 작성된 애플리케이션만 지정된 라이브러리 버전을 사용하여 계측됩니다.
+주석을 사용해 특정 포드의 자동 계측을 활성화하지 않은 경우, SSI 구성을 사용해 클러스터 전체를 어느 언어로 계측할지 지정할 수 있습니다. `apm.instrumentation.libVersions`가 설정된 경우, 지정된 언어로 작성된 애플리케이션만 지정된 라이브러리 버전을 사용하여 계측됩니다.
 
 구성해야 하는 파일은 Single Step Instrumentation을 Datadog Operator 또는 Helm 중 무엇으로 활성화했는지에 따라 다릅니다.
 
@@ -713,6 +901,16 @@ spec:
 {{% /tab %}}
 {{< /tabs >}}
 
+#### 구성 우선 순위 {#configuration-precedence}
+
+허용 대상인 포드의 경우 Cluster Agent는 다음 순서로 APM 구성을 선택합니다. 아래 순서는 우선 순위가 높은 항목부터 나열되어 있습니다.
+
+1. 포드 주석(예: `admission.datadoghq.com/java-lib.version`)
+1. 워크로드의 `DatadogInstrumentation` APM 구성
+활성화된 경우 1. [Datadog에 정의된 계측 규칙](?tab=instrumentationrulesindatadogv7842#target-specific-workloads).
+1. Agent에서 구성한 `apm.instrumentation.targets` 또는 `enabledNamespaces` 계측 규칙의 [기본 동작](?tab=instrumentationrulesindatadogv7842#set-the-default-behavior)이 {{< ui >}}Block everything else{{< /ui >}} 또는 {{< ui >}}Allow everything else{{< /ui >}}인 경우 이러한 설정은 무시됩니다.
+1. `apm.instrumentation.targets` 및 Datadog의 계측 규칙 없이 활성화된 경우의 클러스터 전체 계측.
+
 ### 기본 이미지 레지스트리 변경 {#change-the-default-image-registry}
 
 Datadog은 계측 라이브러리 이미지를 gcr.io, Docker Hub, Amazon ECR에 게시합니다.
@@ -755,8 +953,9 @@ SSI를 프라이빗 컨테이너 레지스트리와 함께 사용하려면 다�
 2. 구성에 따라 이미지를 태그합니다.
 
    미러링하는 버전이 워크로드에서 구성된 버전과 일치해야 하며, 이는 다음 중 한 가지 방법으로 설정할 수 있습니다.
-   - `ddTraceVersions`를 사용하여 Agent 구성에서 전역적으로 또는
-   - `admission.datadoghq.com/java-lib.version`과 같은 어노테이션을 사용하여 포드당.
+   - DDI 리소스 내 `spec.config.apm.ddTraceVersions`에서 워크로드당.
+   - `ddTraceVersions`를 사용하는 Agent 구성 대상에서 또는
+   - `admission.datadoghq.com/java-lib.version`과 같은 주석을 사용하여 포드당.
 
    명시적으로 구성된 버전이 없으면 기본 버전(`0`)이 사용됩니다.
 
@@ -778,9 +977,9 @@ SSI를 프라이빗 컨테이너 레지스트리와 함께 사용하려면 다�
    - `dd-lib-java-init:1`
    - `dd-lib-python-init:3`
 
-3. 프라이빗 레지스트리를 사용하려면 Cluster Agent 구성을 업데이트하세요.
+3. 프라이빗 레지스트리를 사용하려면 Cluster Agent 구성을 업데이트합니다.
 
-   프라이빗 레지스트리를 사용하려면 Cluster Agent 구성에서 `DD_ADMISSION_CONTROLLER_AUTO_INSTRUMENTATION_CONTAINER_REGISTRY` 환경 변수를 설정하세요.
+   프라이빗 레지스트리를 사용하려면 Cluster Agent 구성에서 `DD_ADMISSION_CONTROLLER_AUTO_INSTRUMENTATION_CONTAINER_REGISTRY` 환경 변수를 설정합니다.
 
 컨테이너 레지스트리 변경에 관한 자세한 내용은 [컨테이너 레지스트리 변경][33]을 참조하세요.
 
@@ -808,9 +1007,31 @@ clusterAgent:
 
 특정 서비스에서 APM 계측을 제거하고 트레이스 보내기를 중단하려면 다음 중 한 가지 작업을 수행합니다.
 
-#### 특정 워크로드를 대상으로 지정하는 계측 규칙 사용(권장) {#use-instrumentation-rules-to-target-specific-workloads-recommended}
+#### DatadogInstrumentation을 사용하여 계측 비활성화 {#disable-instrumentation-with-datadoginstrumentation}
 
-계측 규칙을 사용하면(Agent v7.64+에서 사용 가능) 특정 애플리케이션의 추적을 활성화 또는 비활성화할 수 있습니다. [여기에서 구성 세부 정보를 참조하세요](#advanced-options).
+워크로드의 DDI 리소스에서 `spec.config.apm.enabled`를 `false`로 설정하여 `targetRef` 및 모든 검사 또는 로그 구성을 유지합니다.
+
+```yaml
+apiVersion: datadoghq.com/v1alpha1
+kind: DatadogInstrumentation
+metadata:
+  name: checkout-apm
+  namespace: apps
+spec:
+  targetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: checkout
+  config:
+    apm:
+      enabled: false
+```
+
+리소스를 적용하고 상태에 변경 사항이 반영되었는지 확인한 후 워크로드를 다시 시작합니다. 기존 포드는 교체될 때까지 계측된 상태로 유지됩니다.
+
+#### 타겟팅 규칙을 사용하여 특정 워크로드 지정 {#use-targeting-rules-to-target-specific-workloads}
+
+타겟팅 규칙을 사용하면(Agent v7.64+에서 사용 가능) 특정 애플리케이션의 추적을 활성화 또는 비활성화할 수 있습니다. 구성 세부 정보는 [고급 옵션](#advanced-options) 섹션을 참조하세요.
 
 #### Datadog Admission Controller 사용 {#use-the-datadog-admission-controller}
 
@@ -834,14 +1055,19 @@ clusterAgent:
 
 ### 인프라의 모든 서비스에 대하여 APM 제거 {#remove-apm-for-all-services-on-the-infrastructure}
 
-트레이스 생성을 중단하려면 APM을 제거하고 인프라를 재시작하세요.
+클러스터 전체에서 SSI를 중지하려면 다음 단계를 따르세요.
+
+1. 각 DDI 리소스에서 `spec.config.apm.enabled: false`를 설정하거나 APM 섹션을 제거합니다.
+1. 포드 SDK 선택 주석을 제거하고 모든 Remote Configuration 계측 정책을 비활성화합니다.
+1. 아래와 같이 Agent 구성 계측을 비활성화합니다.
+1. 구성 변경 사항을 적용한 후 애플리케이션 포드를 교체합니다.
 
 구성해야 하는 파일은 Single Step Instrumentation을 Datadog Operator 또는 Helm 중 무엇으로 활성화했는지에 따라 다릅니다.
 
 {{< tabs >}}
 {{% tab "Datadog Operator" %}}
 
-1. `datadog-agent.yaml`에서 `instrumentation.enabled=false`를 설정합니다.
+1. `datadog-agent.yaml`에서 `instrumentation.enabled=false`를 설정하세요.
    ```yaml
    features:
      apm:
@@ -874,9 +1100,9 @@ clusterAgent:
 
 ## 모범 사례 {#best-practices}
 
-SSI를 활성화하고 나면 몇 분 안에 클러스터의 모든 지원되는 프로세스가 자동으로 계측되며 트레이스를 생성하기 시작합니다.
+APM 활성화를 정밀하게 제어하려면 [DatadogInstrumentation(DDI)](#target-specific-workloads)을 사용하여 특정 워크로드를 계측하세요. 소수의 워크로드로 시작하여 트레이스를 검증한 다음 추가 워크로드로 확장합니다.
 
-APM이 어디에서 활성화되는지 제어하고 오버헤드를 줄이려면 다음 모범 사례를 고려하세요.
+Agent 구성 타겟팅 규칙을 사용하는 경우 다음 예시에서는 레이블 및 네임스페이스 선택기를 사용하여 계측을 제어하는 방법을 보여줍니다.
 
 {{% collapse-content title="통제된 APM 롤아웃을 위해 옵트인 레이블 사용" level="h3" expanded=false id="opt-in-labels-controlled-apm-rollout" %}}
 
@@ -984,7 +1210,7 @@ SSI로 APM 활성화와 관련한 문제가 발생하는 경우, [SSI 문제 해
 [1]: https://v3.helm.sh/docs/intro/install/
 [2]: https://kubernetes.io/docs/tasks/tools/install-kubectl/
 [3]: /ko/tracing/glossary/#instrumentation
-[4]: /ko/tracing/trace_collection/automatic_instrumentation/single-step-apm/kubernetes/?tab=agentv764recommended#configure-instrumentation-for-namespaces-and-pods
+[4]: /ko/tracing/trace_collection/single-step-apm/kubernetes/#target-specific-workloads
 [5]: /ko/getting_started/tagging/unified_service_tagging/?tab=kubernetes#containerized-environment
 [7]: /ko/tracing/trace_collection/library_config/
 [11]: https://app.datadoghq.com/fleet/install-agent/latest?platform=kubernetes

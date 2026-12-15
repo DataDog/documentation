@@ -29,6 +29,10 @@ To use Docker in your Jenkins environment, see [Using Docker with Pipeline][1].
 
 You can store environment variables directly within the global configuration file or [use credentials][3]. For more information about test configurations, see [Configure tests][4].
 
+The examples on this page read a [Service Access Token][6] from a Jenkins credential named `datadog-access-token` and expose it as the `DD_ACCESS_TOKEN` environment variable. This requires `datadog-ci` v5.29.0 or later. With earlier versions, set the access token in `DATADOG_APP_KEY` instead.
+
+{{< partial name="synthetics/access-token-enforcement.html" >}}
+
 ### Run the `@datadog/datadog-ci` package
 
 Install and run the Node.js and npm packages within your Jenkins environment with the Jenkins Node.js plugin.
@@ -53,7 +57,7 @@ pipeline {
    stages {
        stage('Run e2e tests') {
            steps {
-               withCredentials([string(credentialsId: 'datadog-api-key', variable: 'DATADOG_API_KEY'), string(credentialsId: 'datadog-app-key', variable: 'DATADOG_APP_KEY')]) {
+               withCredentials([string(credentialsId: 'datadog-access-token', variable: 'DD_ACCESS_TOKEN')]) {
                    nodejs(nodeJSInstallationName: 'Node 10.24.x') {
                        configFileProvider(
                            [configFile(fileId: 'config-file-id', variable: 'DATADOG_CI_CONFIG')]) {
@@ -76,7 +80,7 @@ pipeline {
    stages {
        stage('Run e2e tests') {
            steps {
-               withCredentials([string(credentialsId: 'datadog-api-key', variable: 'DATADOG_API_KEY'), string(credentialsId: 'datadog-app-key', variable: 'DATADOG_APP_KEY')]) {
+               withCredentials([string(credentialsId: 'datadog-access-token', variable: 'DD_ACCESS_TOKEN')]) {
                    nodejs(nodeJSInstallationName: 'Node 10.24.x') {
                        configFileProvider(
                            [configFile(fileId: 'config-file-id', variable: 'DATADOG_CI_CONFIG'), configFile(fileId: 'test-file-id', variable: 'DATADOG_CI_TEST_FILE')]) {
@@ -103,3 +107,4 @@ You can expect the following output:
 [3]: https://www.jenkins.io/doc/book/using/using-credentials/#adding-new-global-credentials
 [4]: /continuous_testing/cicd_integrations/configuration#configure-tests
 [5]: /continuous_integration/pipelines/jenkins/
+[6]: /account_management/service-access-tokens/

@@ -4,6 +4,7 @@ import { docTypeStaticPaths } from "@lib/site/skippedDocTypes";
 import { getCollection, getEntry, render } from "astro:content";
 import ApiLayout from "@layouts/ApiLayout.astro";
 import ApiPageHeader from "@components/ApiPageHeader/ApiPageHeader.astro";
+import FurtherReading from "@components/WhatsNext/FurtherReading.astro";
 import { getCategoryStubsView } from "@lib/api/viewsBuilder";
 import { LOCALES, parseLangParam } from "@lib/i18n/locale";
 import { apiBreadcrumbs, hugoOverviewContentPath } from "@lib/api/pageMeta";
@@ -74,4 +75,5 @@ const breadcrumbs = isRootPage
 >
   <ApiPageHeader title={entry.data.title} />
   <Content />
+  <FurtherReading items={entry.data.further_reading} />
 </ApiLayout>
