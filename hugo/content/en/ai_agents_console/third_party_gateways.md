@@ -24,7 +24,6 @@ If your developers route coding agents through your own AI gateway, export the g
 ## Prerequisites
 
 - A [Datadog API key][2].
-- For OpenRouter, an [identity mapping table][1] uploaded in Agent Console.
 
 ## Setup
 
@@ -77,12 +76,10 @@ Without the `dd-otlp-source: llmobs` header, including through the Datadog Expor
    | Endpoint | `{{< region-param key="otlp_trace_endpoint" code="true" >}}` |
    | Headers | `{"dd-api-key": "<DATADOG_API_KEY>", "dd-otlp-source": "llmobs"}` |
 
-3. Give each developer their own OpenRouter API key.
-4. In your [identity mapping table][202], add an `openrouter_api_key_id` column with the ID of each developer's key, and upload the table again. To find a key's ID, go to [**Activity**][203], filter by **API Key**, and copy the `api_key_id` value from the page URL.
+3. Give each developer their own OpenRouter API key with their email address as its external user. When you [create the key with the API][202], set `external.user` to the developer's email address.
 
 [201]: https://openrouter.ai/settings/observability
-[202]: /ai_agents_console/setup/#map-identities
-[203]: https://openrouter.ai/activity
+[202]: https://openrouter.ai/docs/api/api-reference/api-keys/create-a-new-api-key
 
 {{% /tab %}}
 
@@ -207,7 +204,6 @@ After you send traffic through the gateway, open [Agent Console][4]. Within a fe
 
 {{< partial name="whats-next/whats-next.html" >}}
 
-[1]: /ai_agents_console/setup/#map-identities
 [2]: https://app.datadoghq.com/organization-settings/api-keys
 [3]: /opentelemetry/setup/collector_exporter/
 [4]: https://app.datadoghq.com/llm/ai-agents-console
