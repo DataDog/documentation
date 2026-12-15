@@ -44,7 +44,7 @@ You can edit OOTB detection rules and do the following:
 
 #### Assess rule health
 
-Rules may become less effective over time. Monitoring rules for drifting logic is inherently difficult: if a rule results in few signals, that might be by design, or it might be missing issues it was intended to catch. For rules that contain supported log detection queries, Cloud SIEM can flag issues you may need to address. Queries written in SQL are not supported.
+Rules can become less effective over time. Monitoring rules for drifting logic is inherently difficult: if a rule results in few signals, that might be by design, or it might be missing issues it was intended to catch. For rules that contain supported log detection queries, Cloud SIEM can flag issues you might need to address. Queries written in SQL are not supported.
 
 In the [Detection Rules explorer][8], you can use the {{< ui >}}Health Status{{< /ui >}} facet or search for `healthStatus:needs_attention` to filter for rules that Cloud SIEM has detected potential issues with.
 
@@ -58,7 +58,7 @@ In the rule side panel, you can view more information about individual fields re
 - {{< ui >}}Log count change{{< /ui >}}: The number of times the field has appeared in logs over the last 24 hours, compared to the average number of times over the last 29 days. Indicates whether the presence of that field is increasing, decreasing, or staying the same.
 - {{< ui >}}Status{{< /ui >}}: Indicates Datadog's assessment of the field. Values include:
   - {{< ui >}}Monitoring{{< /ui >}}: Datadog is still collecting information about the field and has not identified any issues that require action.
-  - {{< ui >}}No matches{{< /ui >}}: Over the last 30 days, the no logs in this scope contained the field. This could indicate that the detection was never active, or that it has become inactive after the rule was created.
+  - {{< ui >}}No matches{{< /ui >}}: Over the last 30 days, no logs in this scope contained the field. This could indicate that the detection was never active, or that it has become inactive after the rule was created.
   - {{< ui >}}Trailing silence{{< /ui >}}: The field appeared more frequently earlier in the 30-day lookback, but appeared significantly fewer times over the last 15 days.
   - {{< ui >}}Drifting{{< /ui >}}: For three consecutive days, the number of times the field appeared in logs was below 5% of its median number of appearances over the previous 27 days. This indicates that there was data for the field, but that it has since experienced a steep decline.
 
