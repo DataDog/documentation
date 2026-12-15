@@ -930,6 +930,31 @@ These Datadog-supported extensions accept optional fallback estimates in nanodol
 | `gen_ai.cost.estimated_non_cached_input` | `metrics.estimated_non_cached_input_cost` |
 | `gen_ai.cost.estimated_reasoning_output` | `metrics.estimated_reasoning_output_cost` |
 
+##### Cost tags
+
+To break down cost and token metrics by an attribute specific to your application, such as a team, customer tier, or feature, set the attribute on the span and list its key in the `_dd.ml_obs.cost_tags` attribute. This attribute is the OpenTelemetry equivalent of the SDK's `cost_tags` (Python) or `costTags` (Node.js) parameter. For more information, see [Custom tags on cost and tokens metrics](/llm_observability/investigate/cost/#custom-tags-on-cost-and-tokens-metrics).
+
+```python
+import json
+
+# Non-gen_ai attributes become span tags, for example team:nlp.
+span.set_attribute("team", "nlp")
+span.set_attribute("customer_tier", "enterprise")
+
+# Add the team and customer_tier tags to the cost and token metrics.
+span.set_attribute("_dd.ml_obs.cost_tags", json.dumps(["team", "customer_tier"]))
+```
+
+After Datadog processes the span, you can group metrics such as `ml_obs.span.llm.total.cost` by `team` and `customer_tier`.
+
+Notes:
+
+- Set `_dd.ml_obs.cost_tags` to a JSON array of tag keys. Datadog also accepts an OpenTelemetry string array attribute or a comma-separated string.
+- Each key must match a tag on the same span. Datadog skips keys that have no matching tag, and flags the span with the `otel_warning_cost_tag_not_on_span` [mapping warning](#troubleshooting-mapping-warnings).
+- Cost tags apply only to `llm`, `tool`, and `embedding` spans.
+- Datadog merges these keys with any `cost_tags` that you set in `_dd.ml_obs.metadata` under the `_dd` key.
+- Use tags with bounded values. Tags with high-cardinality values, such as user IDs or request IDs, can be truncated or omitted from the metrics.
+
 #### Request parameters
 
 All `gen_ai.request.*` parameters map to `meta.metadata.*` with the prefix stripped.
@@ -1030,7 +1055,7 @@ Tags are placed directly on the span:
 - Unknown `gen_ai.*` keys are added with prefix stripped
 - Filtered out: `_dd.*`, `llm.*`, `ddtags`, `events`, and already specifically mapped `gen_ai.*` keys
 
-<div class="alert alert-info">Any <code>gen_ai.*</code> attributes that are not explicitly mapped to Agent Observability span fields are placed in the LLM span's tags, with a 256 character limit per value. Values exceeding this limit are truncated. All other non-<code>gen_ai</code> attributes are dropped.</div>
+<div class="alert alert-info">Any <code>gen_ai.*</code> attributes that are not explicitly mapped to Agent Observability span fields are placed in the LLM span's tags, with a 256 character limit per value. Values exceeding this limit are truncated. Other attributes become tags as described in the preceding list.</div>
 
 #### Custom metadata
 
@@ -1377,6 +1402,8 @@ A span can display warnings not listed in the following table if Datadog adds ch
 | Unreadable cost metrics | `otel_warning_cost_metrics_unparseable` | On cost attributes | Emit cost metrics as integers or floats, not strings or objects. |
 | Invalid cost metrics | `otel_warning_cost_metrics_invalid` | On cost attributes | Emit non-negative cost values. |
 | Invalid cost currency | `otel_warning_cost_currency_invalid` | On USD cost attributes | Set `gen_ai.usage.cost.currency` to `USD`. This attribute is required for `gen_ai.usage.cost.amount`. |
+| Malformed cost tags | `otel_warning_cost_tags_malformed` | On `_dd.ml_obs.cost_tags` | Emit `_dd.ml_obs.cost_tags` as a JSON array of tag keys that has one or more keys. |
+| Cost tag not on span | `otel_warning_cost_tag_not_on_span` | On `_dd.ml_obs.cost_tags` | Set an attribute with the same key on the span, so that the span has a matching tag. |
 | Malformed invocation parameters | `otel_warning_params_malformed` | On invocation parameters | Emit invocation parameters as a valid JSON object, or set them individually as `gen_ai.request.*` attributes (such as `temperature`, `top_p`, and `max_tokens`). |
 | Malformed tool definitions | `otel_warning_tool_definitions_malformed` | On `gen_ai.tool.definitions` | Emit `gen_ai.tool.definitions` as a valid JSON array of tool definitions. |
 | Malformed tool definition | `otel_warning_tool_definition_entry_malformed` | On `gen_ai.tool.definitions` | Give each tool definition a `name`, and make its `parameters` a JSON object. |
