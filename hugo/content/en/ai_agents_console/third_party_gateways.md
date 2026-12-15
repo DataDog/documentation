@@ -77,9 +77,19 @@ Without the `dd-otlp-source: llmobs` header, including through the Datadog Expor
    | Headers | `{"dd-api-key": "<DATADOG_API_KEY>", "dd-otlp-source": "llmobs"}` |
 
 3. Give each developer their own OpenRouter API key with their email address as its external user. When you [create the key with the API][202], set `external.user` to the developer's email address.
+4. Claude Code sends its own user ID, which OpenRouter reports instead of the key's external user. To stop it, set the following in Claude Code's [managed settings][203] (or each developer's settings file):
+
+   ```json
+   {
+     "env": {
+       "CLAUDE_CODE_EXTRA_BODY": "{\"metadata\":{}}"
+     }
+   }
+   ```
 
 [201]: https://openrouter.ai/settings/observability
 [202]: https://openrouter.ai/docs/api/api-reference/api-keys/create-a-new-api-key
+[203]: https://code.claude.com/docs/en/settings#settings-files
 
 {{% /tab %}}
 
