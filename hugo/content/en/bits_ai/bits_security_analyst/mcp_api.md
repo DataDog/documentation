@@ -10,10 +10,6 @@ further_reading:
   text: "Datadog MCP Server"
 ---
 
-{{< site-region region="gov" >}}
-<div class="alert alert-danger">This product is not supported for your selected <a href="/getting_started/site">Datadog site</a> ({{< region-param key="dd_site_name" >}}).</div>
-{{< /site-region >}}
-
 ## Access investigations through the API
 
 Use the [Bits Security Analyst API][1] to retrieve investigations and their results, and to manage user outreach settings.

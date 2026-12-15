@@ -10,10 +10,6 @@ further_reading:
   text: "Suppressions"
 ---
 
-{{< site-region region="gov" >}}
-<div class="alert alert-danger">This product is not supported for your selected <a href="/getting_started/site">Datadog site</a> ({{< region-param key="dd_site_name" >}}).</div>
-{{< /site-region >}}
-
 ## Overview
 
 When Bits Security Analyst reaches a verdict, it suggests how to respond in the **Suggested Next Steps** section of the investigation. Depending on the signal, Bits can suggest:

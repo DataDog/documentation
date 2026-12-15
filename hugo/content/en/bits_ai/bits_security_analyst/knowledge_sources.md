@@ -1,15 +1,11 @@
 ---
-title: Knowledge Sources
+title: Bits Security Analyst Knowledge Sources
 description: Give Bits Security Analyst context about your organization, specific situations, and how your team handles investigations.
 further_reading:
 - link: "/bits_ai/bits_security_analyst/investigate_signals"
   tag: "Documentation"
   text: "Investigate with Bits Security Analyst"
 ---
-
-{{< site-region region="gov" >}}
-<div class="alert alert-danger">This product is not supported for your selected <a href="/getting_started/site">Datadog site</a> ({{< region-param key="dd_site_name" >}}).</div>
-{{< /site-region >}}
 
 ## Overview
 

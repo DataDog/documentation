@@ -18,10 +18,6 @@ further_reading:
   text: "Evaluate, optimize, and secure your Google Cloud AI stack with Datadog"
 ---
 
-{{< site-region region="gov" >}}
-<div class="alert alert-danger">This product is not supported for your selected <a href="/getting_started/site">Datadog site</a> ({{< region-param key="dd_site_name" >}}).</div>
-{{< /site-region >}}
-
 ## Overview
 
 Bits Security Analyst is an autonomous AI agent that investigates Cloud SIEM signals end to end. It queries security signals and logs, and uses data-based reasoning to recommend a verdict on each signal. When it reaches a conclusion, it suggests how to respond, from tuning a noisy rule to running a mitigation action. By reducing manual effort and analyst fatigue, Bits Security Analyst makes security operations smoother and more efficient.

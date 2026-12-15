@@ -10,10 +10,6 @@ further_reading:
   text: "Knowledge Sources"
 ---
 
-{{< site-region region="gov" >}}
-<div class="alert alert-danger">This product is not supported for your selected <a href="/getting_started/site">Datadog site</a> ({{< region-param key="dd_site_name" >}}).</div>
-{{< /site-region >}}
-
 ## How Bits investigates
 
 Bits Security Analyst investigations are autonomous. When a detection rule is enabled for Bits Security Analyst, Bits investigates each eligible signal the rule generates. It queries security signals, logs, and any connected third-party sources, reasons over the results, and recommends one of the following verdicts:

@@ -3,10 +3,6 @@ title: Set up Bits Security Analyst
 description: Set up Bits Security Analyst, choose which rules it investigates, connect third-party sources and services for mitigation actions, and configure user outreach.
 ---
 
-{{< site-region region="gov" >}}
-<div class="alert alert-danger">This product is not supported for your selected <a href="/getting_started/site">Datadog site</a> ({{< region-param key="dd_site_name" >}}).</div>
-{{< /site-region >}}
-
 Use the settings on this page to:
 
 - Enable Bits Security Analyst and choose which signals it investigates.
@@ -42,10 +38,6 @@ A rule is eligible when:
 Rules on sources that aren't in the supported sources list aren't eligible. In rare cases, a rule for a supported source is also ineligible, for example because the investigation requires additional non-SIEM telemetry. To view ineligible rules, go to [**Analyst Configuration**][1], then turn on **Show currently ineligible rules**.
 
 If you have a question about a rule that isn't eligible, contact [Datadog support][2].
-
-## Connect third-party sources
-
-Some sources need credentials so Bits can query data that isn't in Datadog during investigations, or run mitigation actions. You manage all of them on the **Integrations** page: go to **Security** > **Settings** > **Bits Security Analyst** > **[Integrations][5]**.
 
 {{% collapse-content title="Supported sources" level="h3" expanded=false id="supported-sources" %}}
 
@@ -136,6 +128,10 @@ Bits Security Analyst has dedicated investigation capabilities for the following
 - Zscaler
 
 {{% /collapse-content %}}
+
+## Connect third-party sources
+
+Some sources need credentials so Bits can query data that isn't in Datadog during investigations, or run mitigation actions. You manage all of them on the **Integrations** page: go to **Security** > **Settings** > **Bits Security Analyst** > **[Integrations][5]**.
 
 The page has two parts:
 
@@ -267,10 +263,10 @@ User outreach supports Slack only. Before you set it up, install the [Datadog Sl
 
 ## Disable Bits Security Analyst
 
+<div class="alert alert-warning">Disabling Bits Security Analyst permanently resets all configuration settings.</div>
+
 1. In Datadog, go to **Security** > **Settings** > **Bits Security Analyst** > [**Analyst Configuration**][1].
 1. Scroll to the bottom of the page. Under **Disable Bits Security Analyst**, turn off the **Enabled** toggle.
-
-<div class="alert alert-warning">Disabling Bits Security Analyst permanently resets all configuration settings.</div>
 
 [1]: https://app.datadoghq.com/security/configuration/bits-ai-security-analyst/analyst-configuration
 [2]: /help
