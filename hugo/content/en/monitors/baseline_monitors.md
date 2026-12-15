@@ -29,9 +29,9 @@ For each entry point of a service, Datadog creates three monitors:
 | High latency | Latency | The latency of the entry point goes above the threshold. |
 | Low traffic | Requests | The request rate of the entry point goes below the threshold. |
 
-An entry point is a server or consumer operation (`span.kind:server` or `span.kind:consumer`) where requests come into the service from outside it.
+An entry point is a server or consumer operation (`span.kind:server` or `span.kind:consumer`) where requests come into the service from outside it. Datadog skips health checks and entry points that receive little traffic.
 
-Your existing monitors stay in place. Baseline Monitors does not change or delete monitors that your team creates.
+Your existing monitors stay in place. Baseline Monitors does not change or delete monitors that your team creates. If one of your monitors already covers the same signal for the same service, entry point, and environment, Datadog does not create a Baseline Monitor for it.
 
 ## Setup
 
@@ -40,10 +40,10 @@ Your existing monitors stay in place. Baseline Monitors does not change or delet
 | Action | Required permissions |
 |---|---|
 | View Baseline Monitors settings | Monitors Read (`monitors_read`) |
-| Turn Baseline Monitors on or off for the organization, or cover all services | Monitor Configuration Policy Write (`monitor_config_policy_write`) |
-| Add or remove a service | Monitor Configuration Policy Write (`monitor_config_policy_write`) |
-| Add or remove a team | Monitor Configuration Policy Write (`monitor_config_policy_write`), or membership in the team |
-| Add or remove an environment | Monitor Configuration Policy Write (`monitor_config_policy_write`) |
+| Turn Baseline Monitors on or off for the organization, or cover all services | Monitors Write (`monitors_write`) or Monitor Configuration Policy Write (`monitor_config_policy_write`) |
+| Add or remove a service | Monitors Write (`monitors_write`) or Monitor Configuration Policy Write (`monitor_config_policy_write`) |
+| Add or remove a team | Monitors Write (`monitors_write`) or Monitor Configuration Policy Write (`monitor_config_policy_write`), or direct membership in the team |
+| Add or remove an environment | Monitors Write (`monitors_write`) or Monitor Configuration Policy Write (`monitor_config_policy_write`) |
 
 Users without the required permission can view the settings but cannot change them.
 
@@ -53,7 +53,7 @@ Users without the required permission can view the settings but cannot change th
 1. In the **Baseline Monitors** section, select the **Org** scope and turn on **Baseline Monitors**.
 1. Choose which services to cover:
    - To cover every service, turn on **Cover all services**.
-   - To cover only some services, leave **Cover all services** off. Then select the **Team** or **Service** scope, and add each team or service that you want to cover.
+   - To cover only some services, leave **Cover all services** off. Then select the **Team** or **Service** scope, and add each team or service that you want to cover. A team covers every service that the team owns in its service definition.
 1. Select at least one environment to monitor. See [Choose environments](#choose-environments).
 
 A team or service gets Baseline Monitors only when Baseline Monitors is turned on for the organization.
@@ -64,9 +64,13 @@ When at least one environment is selected, Datadog creates the first monitors wi
 
 When you turn off Baseline Monitors for the organization, Datadog stops managing the monitors, but it does not delete them. Datadog stops creating, tuning, and deleting Baseline Monitors, and it stops moving noisy monitors to draft. The existing monitors stay in place and keep evaluating. Published monitors keep sending notifications.
 
-To remove the monitors after you turn off the feature, delete them from the [monitor list](#view-the-monitors). When you turn Baseline Monitors on again, Datadog resumes managing the monitors on its next run.
+When you turn Baseline Monitors on again, Datadog resumes managing the monitors on its next run.
 
-To delete the monitors of only some services, keep Baseline Monitors on and remove the team, service, or environment from the scope instead. Datadog deletes the monitors that leave the scope on its next run.
+You cannot delete Baseline Monitors yourself. To have Datadog delete them, keep Baseline Monitors on and reduce the scope. Datadog deletes the monitors that leave the scope, starting on its next run:
+
+- To delete the monitors of some services, remove their teams or services from the scope. This works only when **Cover all services** is off. While **Cover all services** is on, Datadog ignores the team and service scopes, so removing a team or service deletes nothing.
+- To delete the monitors of an environment, remove the environment. This works in both modes.
+- To delete all Baseline Monitors, remove every environment. After Datadog deletes the monitors, you can turn off Baseline Monitors.
 
 ### Choose environments
 
@@ -88,10 +92,10 @@ Datadog creates a monitor for an entry point only when all of these conditions a
 
 - The service is in an enabled scope.
 - The service reports data in one of the [environments that you selected](#choose-environments).
-- The entry point had APM data in the last 7 days.
-- Datadog can recommend a threshold from the recent history of the entry point.
+- The entry point received steady traffic in the last 7 days.
+- None of your monitors already covers the same signal for the entry point.
 
-Each monitor is scoped to the service, the entry point, and the environment. Its message describes what is happening and links to the related service and traces.
+Each monitor is scoped to the service, the entry point, and the environment. Its message describes what is happening and links to related telemetry for the service.
 
 ### Required tags
 
@@ -135,13 +139,14 @@ tags:
 
 ### Monitor tuning
 
-Datadog checks the threshold of each published Baseline Monitor about **once every 7 days**. Datadog changes the threshold only when:
+Datadog checks the threshold of each Baseline Monitor, draft or published, about **once every 7 days**. Datadog changes the threshold only when:
 
 - The new recommended threshold differs from the current threshold by 20% or more.
 - Datadog has high confidence in the new recommendation.
 - Datadog did not change the threshold of that monitor in the last 7 days.
+- The new threshold passes the same [noise check](#noise-protection) that Datadog runs before it creates a monitor.
 
-If you edit the threshold of a Baseline Monitor, Datadog does not change that threshold again.
+If you edit the alert threshold of a Baseline Monitor, Datadog does not change the threshold again.
 
 ### Monitor deletion
 
@@ -149,8 +154,9 @@ Datadog deletes a Baseline Monitor when:
 
 - The service or the entry point leaves the enabled scope. For example, the entry point stops receiving traffic, or you remove the service or its environment from the scope.
 - The monitor stays in the **No Data** state for more than 7 days.
+- The monitor no longer matches its service, entry point, or environment. For example, a user removed the `service` or `env` tag from the query scope.
 
-**Note**: You can delete a Baseline Monitor. If its entry point still meets the [monitor creation](#monitor-creation) conditions, Datadog creates the monitor again after a 7-day cooldown period.
+You cannot delete a Baseline Monitor yourself. To remove one, take its service or environment out of the scope. See [Turn off the feature](#turn-off-the-feature).
 
 ## Notifications
 
@@ -203,7 +209,7 @@ You can change:
 - Priority
 - Draft or published status
 - Alert and warning thresholds
-- Query scope (filter tags)
+- Query scope (filter tags). You can add tags. If you remove the `service` or `env` tag, Datadog deletes the monitor and creates a new one.
 - Query group-by tags
 
 You cannot change:
@@ -219,7 +225,7 @@ If you try to change a field that you cannot change, Datadog rejects the update.
 After you edit a Baseline Monitor:
 
 - Datadog does not move the monitor to draft.
-- If you changed a threshold, Datadog does not change the thresholds of the monitor again.
+- If you changed the alert threshold, Datadog does not change the threshold of the monitor again.
 
 Publishing a draft or moving a monitor to draft does not count as an edit. Datadog never moves a monitor that you published back to draft.
 
@@ -239,7 +245,7 @@ The following table compares the two features:
 | How you enable it | Monitor Settings | An Autonomous Ops scope |
 | Notifications | Created as drafts during the Preview. A monitor sends notifications only after you publish it. | Created as published monitors. Alerts can start Bits investigations automatically. |
 | Your edits | Datadog keeps your changes. | Datadog replaces your changes with its own configuration. |
-| Deleted monitors | Created again after a 7-day cooldown, if the entry point is still in scope | Created again on the next update, if the endpoint is still critical |
+| Deleted monitors | You cannot delete them. Reduce the scope to have Datadog delete them. | Created again on the next update, if the endpoint is still critical |
 | Cost | Included at no additional cost | Consumes [AI Credits][9] |
 
 **Note**: Each feature creates its own monitors. An endpoint that both features cover can have two sets of monitors.
