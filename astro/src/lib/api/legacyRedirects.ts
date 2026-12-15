@@ -148,8 +148,7 @@ export function legacyRedirectStaticPaths(
  * The target itself when the site builds it. Otherwise its category page, when
  * that is built: an edit to an operation's summary in the spec renames the
  * operation's slug, and the redirect should land near the right content rather
- * than on a 404, without blocking the deploy. A build warning names the row so
- * someone can update it.
+ * than on a 404, without blocking the deploy.
  *
  * When neither page is built, the target is returned as written, and
  * `tests/integration/legacyRedirects.full-spec.test.ts` reports it.
@@ -160,12 +159,7 @@ function resolveTarget(
 ): string {
   if (builtPagePaths.has(to)) return to;
   const categoryPage = toCategoryPage(to);
-  if (categoryPage && builtPagePaths.has(categoryPage)) {
-    console.warn(
-      `legacyRedirects: ${to} is not a built page; redirecting to ${categoryPage} instead. Update the row in LEGACY_REDIRECTS.`,
-    );
-    return categoryPage;
-  }
+  if (categoryPage && builtPagePaths.has(categoryPage)) return categoryPage;
   return to;
 }
 

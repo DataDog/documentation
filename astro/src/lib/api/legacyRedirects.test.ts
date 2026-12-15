@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from "vitest";
+import { describe, it, expect } from "vitest";
 import { LEGACY_REDIRECTS, legacyRedirectStaticPaths } from "./legacyRedirects";
 import { DEFAULT_LOCALE, LOCALES } from "@lib/i18n/locale";
 
@@ -78,15 +78,10 @@ describe("legacyRedirectStaticPaths", () => {
       },
     ];
     const builtPagePaths = new Set(["/api/latest/usage/"]);
-    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
 
     const [entry] = legacyRedirectStaticPaths(builtPagePaths, redirects);
 
     expect(entry.props.to).toBe("/api/latest/usage/");
-    expect(warn).toHaveBeenCalledWith(
-      expect.stringContaining("/api/latest/usage/renamed-op/"),
-    );
-    warn.mockRestore();
   });
 
   it("keeps a built target operation page", () => {
