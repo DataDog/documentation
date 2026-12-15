@@ -43,6 +43,7 @@ Your existing monitors stay in place. Baseline Monitors does not change or delet
 | Turn Baseline Monitors on or off for the organization, or cover all services | Monitor Configuration Policy Write (`monitor_config_policy_write`) |
 | Add or remove a service | Monitor Configuration Policy Write (`monitor_config_policy_write`) |
 | Add or remove a team | Monitor Configuration Policy Write (`monitor_config_policy_write`), or membership in the team |
+| Add or remove an environment | Monitor Configuration Policy Write (`monitor_config_policy_write`) |
 
 Users without the required permission can view the settings but cannot change them.
 
@@ -53,12 +54,23 @@ Users without the required permission can view the settings but cannot change th
 1. Choose which services to cover:
    - To cover every service, turn on **Cover all services**.
    - To cover only some services, leave **Cover all services** off. Then select the **Team** or **Service** scope, and add each team or service that you want to cover.
+1. Select at least one environment to monitor. See [Choose environments](#choose-environments).
 
 A team or service gets Baseline Monitors only when Baseline Monitors is turned on for the organization.
 
-Datadog creates the first monitors within about one hour.
+When at least one environment is selected, Datadog creates the first monitors within about one hour.
 
 To stop Baseline Monitors, turn the setting off for the organization, or remove the team or service. Datadog applies the change on its next run.
+
+### Choose environments
+
+Baseline Monitors creates monitors only for the environments that you select in the Baseline Monitors settings. **Datadog does not create any Baseline Monitors until you select at least one environment.**
+
+When you first turn on Baseline Monitors, Datadog selects the environments `prod`, `production`, and `prd` for you, but only the ones that your services report. If your services do not report any of these environments, no environment is selected. Select one or more environments before you expect any monitors.
+
+You can add or remove environments at any time. The environments apply to every service that Baseline Monitors covers. Datadog creates a separate set of monitors for each environment where a service reports data.
+
+**Note**: When you remove an environment, Datadog deletes the Baseline Monitors of that environment on its next run. If you remove every environment, Datadog deletes all Baseline Monitors.
 
 ## How it works
 
@@ -69,7 +81,7 @@ Datadog checks each enabled organization **every hour**. In each check, Datadog 
 Datadog creates a monitor for an entry point only when all of these conditions are true:
 
 - The service is in an enabled scope.
-- The service reports data in the default environment of your organization.
+- The service reports data in one of the [environments that you selected](#choose-environments).
 - The entry point had APM data in the last 7 days.
 - Datadog can recommend a threshold from the recent history of the entry point.
 
@@ -129,7 +141,7 @@ If you edit the threshold of a Baseline Monitor, Datadog does not change that th
 
 Datadog deletes a Baseline Monitor when:
 
-- The service or the entry point leaves the enabled scope. For example, the entry point stops receiving traffic, or you remove the service from the scope.
+- The service or the entry point leaves the enabled scope. For example, the entry point stops receiving traffic, or you remove the service or its environment from the scope.
 - The monitor stays in the **No Data** state for more than 7 days.
 
 **Note**: You can delete a Baseline Monitor. If its entry point still meets the [monitor creation](#monitor-creation) conditions, Datadog creates the monitor again after a 7-day cooldown period.
