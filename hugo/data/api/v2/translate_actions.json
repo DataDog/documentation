@@ -4985,6 +4985,34 @@
     "description": "Get metadata for up to 50 metrics in one request: type, description, units, StatsD interval, percentile and\nhistorical metrics settings, how the metric is ingested, and the product that reports it.\nResults are returned in the order the metrics were requested. Metrics that don't exist are left out of `data`,\nand no not-found entry is returned. To find missing metrics, compare the returned `id` values with the names you\nrequested. If the service can't check which of the requested metrics belong to your organization, the whole\nrequest fails with a server error instead of leaving metrics out; retry the request.",
     "summary": "List metadata for multiple metrics"
   },
+  "ListMetricTagAggregationEstimates": {
+    "description": "Estimate the Ingested cardinality of metrics once Agent-side tag aggregation is applied, compared with their current Ingested cardinality.\nThe Agent aggregates a metric down to its configured tags but always keeps `host`, so the estimate groups the metric by its configured tags and `host`.\nA metric that can't be estimated gets a non-`ok` status instead of failing the request.",
+    "summary": "List metric tag aggregation estimates"
+  },
+  "ListTagAggregationRules": {
+    "description": "List tag aggregation rule summaries, newest updated first, then by rule name.",
+    "summary": "List tag aggregation rules"
+  },
+  "CreateTagAggregationRule": {
+    "description": "Create one tag aggregation rule. Each metric's tags are copied from its tag configuration.\nMetrics without a tag configuration, and metrics that are not distributions or rates submitted through the Datadog Agent, are skipped and counted in the response. The request fails when every metric is skipped.",
+    "summary": "Create a tag aggregation rule",
+    "request_description": "",
+    "request_schema_description": "Tag aggregation rule create request."
+  },
+  "DeleteTagAggregationRule": {
+    "description": "Delete one tag aggregation rule.",
+    "summary": "Delete a tag aggregation rule"
+  },
+  "GetTagAggregationRule": {
+    "description": "Get one tag aggregation rule: a page of its metrics, with the rule in meta.",
+    "summary": "Get a tag aggregation rule"
+  },
+  "UpdateTagAggregationRule": {
+    "description": "Rename a tag aggregation rule, or add or remove its metrics.\nEach added metric's tags are copied from its tag configuration. Metrics that can't be added are skipped\nand counted in the response, as on create.",
+    "summary": "Update a tag aggregation rule",
+    "request_description": "",
+    "request_schema_description": "Tag aggregation rule update request."
+  },
   "ListTagIndexingRules": {
     "description": "List tag indexing rules for an org, sorted by `rule_order`, with offset/limit pagination.",
     "summary": "List tag indexing rules"
