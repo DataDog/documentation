@@ -49,6 +49,10 @@ Deleting an environment also deletes its [environment permissions][2].
 
 Use [environment permissions][2] to control who can change flags in an environment, and who can edit or delete the environment itself. If an environment has environment permissions, editing or deleting it requires Editor access to the environment.
 
+## Require subject authorization
+
+Use [Subject Authorization][3] to require a backend-issued credential before Datadog returns assignments for a subject in an environment. Configure this setting using the [Subject Authorization API setup instructions][4]. The provider registration and authorization policy are local to each Datadog site.
+
 ## Default environments
 
 By default, Datadog creates three environments for your organization:
@@ -112,3 +116,5 @@ These settings apply to all server SDKs. PHP also requires explicit source selec
 
 [1]: https://app.datadoghq.com/feature-flags/settings/environments
 [2]: /feature_flags/concepts/permissions/#environment-permissions
+[3]: /feature_flags/concepts/subject_authorization/
+[4]: /feature_flags/concepts/subject_authorization/#enable-authorization-through-the-api
