@@ -10298,7 +10298,7 @@ components:
       uniqueItems: true
     AiGatewayMetadataCaptureItem:
       description: >-
-        An item Metadata-only capture can add to LLM Observability spans. Each is structure or a number, never conversation text. `tool_usage` adds tool call and result counts; `tool_output_size` adds estimated tool output tokens, total and average; `tool_names` adds each tool call and result with its name, ID and type; `conversation_shape` adds every message with its role and no text; `input_size_by_role` adds estimated input tokens per role; `available_tools` adds the names of the tools the request offered; `generation_settings` adds numeric and enumerated settings such as temperature and the finish reason.
+        An item Metadata-only capture can add to LLM Observability spans. Each is structure or a number, never conversation text. `tool_usage` adds tool call and result counts; `tool_output_size` adds estimated tool output tokens, total and average; `tool_names` adds each tool call and result with its name, ID and type; `conversation_shape` adds every message with its role and no text; `input_size_by_role` adds estimated input tokens per role; `available_tools` adds the names of the tools the request offered; `generation_settings` adds numeric and enumerated settings such as temperature and the finish reason; `turn_classification` enables coding-agent turn classification and adds nothing to spans.
       enum:
         - tool_usage
         - tool_output_size
@@ -10307,6 +10307,7 @@ components:
         - input_size_by_role
         - available_tools
         - generation_settings
+        - turn_classification
       example: tool_usage
       type: string
       x-enum-varnames:
@@ -10317,6 +10318,7 @@ components:
         - INPUT_SIZE_BY_ROLE
         - AVAILABLE_TOOLS
         - GENERATION_SETTINGS
+        - TURN_CLASSIFICATION
     AiGatewayModelAutomaticPricing:
       description: The published models.dev price. Present only when it is the effective price.
       properties:
