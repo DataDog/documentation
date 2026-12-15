@@ -60,7 +60,7 @@ Without the `dd-otlp-source: llmobs` header, including through the Datadog Expor
    OTEL_SERVICE_NAME=<SERVICE_NAME>
    ```
 
-3. Give each developer a [virtual key][101] that belongs to a LiteLLM user with an email address.
+3. Give each developer a [virtual key][101] that belongs to a LiteLLM user with an email address. Virtual keys require LiteLLM's database and `master_key`. Create the user with `user_email` (`POST /user/new`), then generate the key for that `user_id` (`POST /key/generate`).
 
 [101]: https://docs.litellm.ai/docs/proxy/virtual_keys
 
@@ -178,7 +178,7 @@ Requires Kong Gateway 3.16 or later.
 
 2. Turn on [authenticated gateway][402] and create a gateway authentication token.
 
-3. Configure each developer's coding agent to send the token in the `cf-aig-authorization` header and their email in the [`cf-aig-metadata`][401] header:
+3. Point each developer's coding agent at the gateway: Claude Code's `ANTHROPIC_BASE_URL` at `https://gateway.ai.cloudflare.com/v1/<ACCOUNT_ID>/<GATEWAY_ID>/anthropic`, and the Codex model provider's `base_url` at `https://gateway.ai.cloudflare.com/v1/<ACCOUNT_ID>/<GATEWAY_ID>/openai`. Developers keep using their own provider API key, which Cloudflare passes through. Configure the coding agent to send the token in the `cf-aig-authorization` header and their email in the [`cf-aig-metadata`][401] header:
 
    **Claude Code**: in the Claude Code settings file (for example, `~/.claude/settings.json`):
 
@@ -207,7 +207,7 @@ Requires Kong Gateway 3.16 or later.
 
 ## Sessions
 
-Kong traffic isn't grouped into turns. For the other gateways, Claude Code, Codex, and OpenCode send a session by default. For Pi, set the model's `compat.sendSessionAffinityHeaders` setting to `true`. For other clients, send an `x-session-id` header (with Cloudflare, a `session_id` key in `cf-aig-metadata`).
+Kong traffic isn't grouped into turns. For the other gateways, Claude Code, Codex, and OpenCode send a session by default. For Pi, set the model's `compat.sendSessionAffinityHeaders` setting to `true` in Pi's `models.json`. For other clients, send an `x-session-id` header (with Cloudflare, a `session_id` key in `cf-aig-metadata`).
 
 ## Validate your data
 
