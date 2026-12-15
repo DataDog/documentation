@@ -77,7 +77,7 @@ spec:
   override:
     nodeAgent:
       image:
-        tag: "7.84.2" # use 7.84.2 or later
+        tag: "7.84.2" # use 7.84.0 or later
 {{< /code-block >}}
 
 {{% /tab %}}
@@ -93,7 +93,7 @@ datadog:
     enabled: true
 agents:
   image:
-    tag: "7.84.2" # use 7.84.2 or later
+    tag: "7.84.2" # use 7.84.0 or later
 {{< /code-block >}}
 
 [1]: /agent/configuration/agent-data-plane/#datadog-helm-chart
