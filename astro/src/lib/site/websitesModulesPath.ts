@@ -117,8 +117,8 @@ function warnNotPinnedVersion(mismatch: string, pinned: string): void {
   console.warn(
     `@websites-modules: ${mismatch} the pinned version (${pinned}). ` +
       `Your header, footer, and i18n data may not match CI.\n` +
-      `To fix this, run a Hugo build from hugo/, or set ` +
-      `WEBSITES_MODULES_PATH to a checkout of ${pinned}.`,
+      `To download ${pinned}, run \`yarn hugo mod graph\` from hugo/. ` +
+      `Or set WEBSITES_MODULES_PATH to a checkout of ${pinned}.`,
   );
 }
 
