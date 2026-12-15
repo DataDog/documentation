@@ -8,18 +8,18 @@ description: Incident AI를 사용하여 활성 인시던트를 조사하고, �
   분석을 트리거하는 방법을 알아보세요.
 further_reading:
 - link: /bits_ai/bits_investigation/
-  tag: 문서
+  tag: 설명서
   text: Bits Investigation에 대해 알아보기
 - link: /incident_response/incident_management/post_incident/postmortems
-  tag: 문서
+  tag: 설명서
   text: AI 지원 사후 분석 생성
 - link: /incident_response/incident_management/setup_and_configuration/templates
-  tag: 문서
+  tag: 설명서
   text: 알림 및 사후 분석 템플릿에서 AI 변수 구성
 - link: https://www.datadoghq.com/blog/datadog-incident-response-ai-features/
   tag: 블로그
   text: Datadog Incident Response의 AI로 조사 가속화하기
-title: 인시던트 AI
+title: Incident AI
 ---
 ## 개요 {#overview}
 
@@ -38,6 +38,19 @@ Slack에서 Datadog Incident Management와 연결된 인시던트 채널에 참�
 인시던트가 해결됨 상태로 변경되면 Incident AI가 최종 요약을 게시합니다. 이 최종 요약은 채널의 모든 사용자에게 표시됩니다.
 
 {{< img src="incident_response/incident_management/investigate/incident_ai/incident_summary.png" alt="Slack의 인시던트 요약 예시" style="width:100%;" >}}
+
+## 회의 요약 및 녹취록 {#meeting-summaries}
+
+{{< site-region region="gov,gov2" >}}
+<div class="alert alert-danger">선택한 Datadog 사이트에서는 회의 요약 및 실시간 회의 녹취록을 사용할 수 없습니다({{< region-param key="dd_site_name" >}}).</div>
+{{< /site-region >}}
+
+인시던트 회의의 경우, Incident AI는 요약을 생성하고 실시간 녹취록을 Datadog 노트북에 저장할 수 있습니다.
+
+- **회의 요약**: 회의 중 Incident AI는 인시던트 타임라인과 인시던트 채팅 채널에 실시간 요약을 주기적으로 게시합니다. 회의가 끝나면 최종 요약을 게시합니다.
+- **실시간 회의 녹취록**: Datadog 노트북은 화자 이름과 사용자 시간대 기준 타임스탬프를 포함한 대화 내용을 기록합니다. 노트북은 회의 중에 업데이트되며 회의 후에도 계속 사용할 수 있습니다.
+
+회의 요약 및 녹취록을 설정하려면 [Zoom][4], [Google Meet][5] 또는 [Microsoft Teams][6] 통합 페이지를 참조하세요. 요약 검토, 녹취록 보기, 기록자 재초대 및 회의 데이터 보존 방법에 대해 알아보려면 [회의 요약 및 녹취록][7]을 참조하세요.
 
 ## 관련 인시던트 탐지 {#related-incident-detection}
 
@@ -87,7 +100,7 @@ Bits Investigation을 사용하려면 조직에서 해당 기능을 활성화해
 
 조사가 트리거되면 조사 내용이 인시던트 웹 UI에 포함되고 Bits Investigation이 페이지의 Responder Roles 섹션에 대응 담당자로 표시됩니다.
 
-조사 워크플로에 대한 자세한 단계별 안내는 [Bits Investigation][4]을 참조하세요.
+조사 워크플로의 전체 단계별 안내는 [Bits Investigation][8]을 참조하세요.
 
 ## 추가 자료 {#further-reading}
 
@@ -96,4 +109,8 @@ Bits Investigation을 사용하려면 조직에서 해당 기능을 활성화해
 [1]: /ko/incident_response/incident_management/setup_and_configuration/integrations/slack
 [2]: /ko/incident_response/incident_management/setup_and_configuration/templates
 [3]: /ko/incident_response/incident_management/post_incident/postmortems
-[4]: /ko/bits_ai/bits_investigation
+[4]: /ko/incident_response/incident_management/setup_and_configuration/integrations/zoom_integration/#meeting-summaries
+[5]: /ko/incident_response/incident_management/setup_and_configuration/integrations/google_meet/#meeting-summaries
+[6]: /ko/incident_response/incident_management/setup_and_configuration/integrations/microsoft_teams/#meeting-summaries
+[7]: /ko/incident_response/incident_management/investigate/meeting_summaries_and_transcripts
+[8]: /ko/bits_ai/bits_investigation

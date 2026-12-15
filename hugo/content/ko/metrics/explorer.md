@@ -5,7 +5,7 @@ description: 모든 메트릭을 살펴보고 분석을 수행하세요.
 further_reading:
 - link: /metrics/summary/
   tag: 설명서
-  text: Metrics Summary
+  text: Metrics Catalog
 - link: /metrics/distributions/
   tag: 설명서
   text: Metrics Distributions
@@ -27,7 +27,7 @@ title: Metrics Explorer
 ## 자연어 쿼리 {#natural-language-queries}
 
 {{< site-region region="gov,gov2" >}}
-<div class="alert alert-info">Metrics Explorer용 자연어 쿼리는 선택한 Datadog 사이트({{< region-param key="dd_site_name" >}})에서 사용할 수 없습니다.</div>
+<div class="alert alert-info">Metrics Explorer용 자연어 쿼리는 선택한 Datadog 사이트({{< region-param key="dd_site_name" >}})에 대해 사용할 수 없습니다.</div>
 {{< /site-region >}}
 
 자연어 쿼리(NLQ)를 사용하여 찾고 있는 내용을 쉬운 영어로 설명하세요. Datadog은 서비스, 속성, 태그와 같은 컨텍스트를 이해하여 요청을 구조화된 메트릭 쿼리로 자동 변환합니다. 이를 통해 복잡한 구문을 작성할 필요 없이 메트릭을 더 쉽게 탐색할 수 있습니다.
@@ -53,7 +53,7 @@ Metrics Explorer는 최근 조사 기록을 자동으로 유지하므로 이전 
 
 {{< img src="metrics/explorer/09282026_metric_explorer_sessions.png" alt="Metrics Explorer 세션 예시" style="width:80%;" >}}
 
-## Graphing {#graphing}
+## 그래프화 {#graphing}
 
 쿼리 편집기를 사용하여 Metrics Explorer 페이지에 표시된 그래프를 사용자 지정하세요.
 
@@ -74,8 +74,8 @@ Metrics Explorer는 최근 조사 기록을 자동으로 유지하므로 이전 
 가능한 옵션:
 
 * 보고된 값의 평균(기본값)
-* 보고된 값의 최댓값
-* 보고된 값의 최솟값
+* 보고된 값의 최대값
+* 보고된 값의 최소값
 * 보고된 값의 합계
 
 **참고**: 옵션은 선택한 메트릭 유형에 따라 달라질 수 있습니다.
@@ -86,7 +86,7 @@ Metrics Explorer는 최근 조사 기록을 자동으로 유지하므로 이전 
 
 ### 분할 그래프 {#split-graph}
 
-{{< ui >}}Split Graph{{< /ui >}} 버튼을 사용하여 리전, 서비스 또는 환경과 같은 태그 값을 기준으로 개별 그래프로 분할된 데이터를 조회할 수 있습니다.
+{{< ui >}}Split Graph{{< /ui >}} 버튼을 사용하여 region, service 또는 environment와 같은 하나 이상의 태그를 선택하고 태그 값 조합당 하나의 그래프를 확인하세요. 대시보드에 저장하면 하나의 태그에 대해서는 [분할 그래프 위젯][12]이 생성되고, 여러 태그에 대해서는 그룹 제목에 모든 분할 태그가 포함된 그래프 그룹이 생성됩니다.
 
 ### 내보내기 {#export}
 
@@ -119,3 +119,4 @@ Quick Graphs를 사용하면 [대시보드][4]나 [노트북][2]을 생성할 �
 [9]: /ko/monitors/
 [10]: /ko/dashboards/
 [11]: /ko/account_management/rbac/permissions/#access-management
+[12]: /ko/dashboards/widgets/split_graph/

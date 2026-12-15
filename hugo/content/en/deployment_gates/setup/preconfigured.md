@@ -5,12 +5,15 @@ further_reading:
 - link: "/deployment_gates/setup/inline"
   tag: "Documentation"
   text: "Set up inline Deployment Gates"
+- link: "https://www.datadoghq.com/blog/deployment-gates/"
+  tag: "Blog"
+  text: "Catch incidents and pause faulty deployments automatically with Datadog Deployment Gates"
 - link: "/api/latest/deployment-gates"
   tag: "API Reference"
   text: "Deployment Gates API reference"
 ---
 
-With **preconfigured** Deployment Gates, gates and rules are persisted in Datadog and referenced by service and environment at evaluation time. Preconfigured gates are a good fit when you want to share rules across many deployments, manage configuration in Terraform, or let non-CI users edit rules in the Datadog UI.
+With a **preconfigured** Deployment Gate, the gate and its rules are stored in Datadog and referenced by service and environment at evaluation time. Preconfigured gates are a good fit when you want to share rules across many deployments, manage configuration in Terraform, or let non-CI users edit rules in the Datadog UI.
 
 Looking to define rules in your deployment configuration? See [Inline Deployment Gates][5].
 
@@ -22,12 +25,22 @@ Looking to define rules in your deployment configuration? See [Inline Deployment
 2. Click {{< ui >}}Create Gate{{< /ui >}}.
 3. Configure the following settings:
    - {{< ui >}}Service{{< /ui >}}: The service name (example: `transaction-backend`).
-   - {{< ui >}}Environment{{< /ui >}}: The target environment (example: `dev`).
+   - {{< ui >}}Environment{{< /ui >}}: The target environment (example: `dev`). Leave the value empty to apply the gate to all environments. Learn more in [Gates for all environments](#gates-for-all-environments).
    - {{< ui >}}Identifier{{< /ui >}} (optional, default value is `default`): Unique name for multiple gates on the same service/environment. Use this to:
      - Allow different deployment strategies (example: `fast-deploy` vs `default`)
      - Distinguish deployment phases (example: `pre-deploy` vs `post-deploy`)
      - Define canary stages (example: `pre-deploy` vs `canary-20pct`)
    - {{< ui >}}Evaluation Mode{{< /ui >}}: Enable {{< ui >}}Dry Run{{< /ui >}} to test gate behavior without impacting deployments. The evaluation of a dry-run gate always responds with a pass status, but the in-app result reflects the real evaluation. This is useful when performing an initial evaluation of the gate behavior without impacting the deployment pipeline.
+
+### Gates for all environments
+
+You can configure a single gate to apply to every environment of a service. This may be useful when you want to apply the same rules to all of a service's environments without creating a separate gate for each one.
+
+To create a gate that applies to all environments of a service, leave the {{< ui >}}Environment{{< /ui >}} field empty. If you are using the [API][4] or [Terraform][9], set `env` to `*`.
+
+When you request an evaluation for the gate, pass the environment you are deploying to. Datadog runs the gate rules for only that environment, and displays the environment on the [{{< ui >}}Evaluations{{< /ui >}}][7] page.
+
+You cannot create both a gate for all environments and an environment-specific gate with the same service and identifier. To use both for one service, give them different identifiers.
 
 ## Add rules to a gate
 
@@ -35,39 +48,24 @@ Each gate requires one or more rules to evaluate. All rules must pass for the ga
 
 1. {{< ui >}}Name{{< /ui >}}: A descriptive label that appears on the [Deployment Gates Evaluations][7] page (for example, `Check all P0 monitors`).
 2. {{< ui >}}Type{{< /ui >}}: Select {{< ui >}}Monitor{{< /ui >}} or {{< ui >}}Faulty Deployment Detection{{< /ui >}}.
-3. Additional settings based on the selected rule type. See [Rule types](#rule-types) for the available options.
+3. Additional settings based on the selected rule type. See the [Rules](#rules) section for the available settings.
 4. {{< ui >}}Evaluation Mode{{< /ui >}}: When a rule is set as a {{< ui >}}Dry Run{{< /ui >}}, its result is not taken into account when computing the overall gate result.
 
-## Rule types
+## Rules
 
-For the full schema and all available options, see the [Deployment Gates API reference][4].
+This section lists the settings for each rule type. For how each rule type is evaluated, see [Rules in the Deployment Gates overview][8]. For the full schema and all available options, see the [Deployment Gates API reference][4].
 
 {{< tabs >}}
 {{% tab "Monitor" %}}
-The Monitor rule evaluates the state of a set of monitors over a configurable period of time. Select monitors with either a search query or an explicit list of monitors. These selection methods are mutually exclusive. The rule can fail if at any time during the evaluation period:
+For how monitor rules are evaluated, see [Monitor rules][1].
 
-- No monitor groups match the configured selection.
-- An explicit monitor ID does not exist or is unavailable to your organization.
-- More than 300 monitors match the configured selection.
-- Any matching monitor group is in `ALERT` or `NO_DATA` state.
+Settings for preconfigured monitor rules:
 
-##### Configuration settings
+- {{< ui >}}Monitors matching query{{< /ui >}}: Enter a monitor search query. For syntax and examples, see [Monitor search queries][2]. Can't be used with {{< ui >}}Specific monitors{{< /ui >}}.
+- {{< ui >}}Specific monitors{{< /ui >}}: Select individual monitors and, optionally, the exact groups to evaluate for each monitor. Only the selected groups are evaluated, so alerts on other groups don't fail the rule. If you don't select any groups, all groups for that monitor are evaluated. Can't be used with {{< ui >}}Monitors matching query{{< /ui >}}.
+- {{< ui >}}Duration{{< /ui >}}: The period of time (in seconds) for which the selected monitors are evaluated. For guidance on choosing a duration, see [Set the evaluation period based on service traffic][3].
 
-- {{< ui >}}Monitors matching query{{< /ui >}}: Enter a query based on the [Search Monitor syntax][1]. Filter on monitor tags:
-  - Monitor static tags: `service:transaction-backend`
-  - Tags within the monitor's query: `scope:"service:transaction-backend"`
-  - Tags within a [monitor grouping][2]: `group:"service:transaction-backend"`
-- {{< ui >}}Specific monitors{{< /ui >}}: Select individual monitors and, optionally, the exact groups to evaluate for each monitor. When no groups are selected, all groups for that monitor are evaluated.
-- {{< ui >}}Duration{{< /ui >}}: The period of time (in seconds) for which the selected monitors are evaluated. Default is 0 (monitors are evaluated instantly). Maximum is 7200 seconds (2 hours).
-
-##### Example queries
-
-- `env:prod service:transaction-backend`
-- `env:prod (service:transaction-backend OR group:"service:transaction-backend" OR scope:"service:transaction-backend")`
-- `tag:"use_deployment_gates" team:payment`
-- `tag:"use_deployment_gates" AND (NOT group:("team:frontend"))`
-
-##### Specific monitors API example
+Example `options` object for a preconfigured monitor rule with specific monitor IDs, created through the API:
 
 ```json
 "options": {
@@ -79,46 +77,32 @@ The Monitor rule evaluates the state of a set of monitors over a configurable pe
 }
 ```
 
-Each `id` is a decimal monitor ID. Group values are exact group names. Do not send `query` with `monitor_ids`.
+In each `monitor_ids` entry:
 
-**Notes**:
-- `group` query filters and `monitor_ids[].groups` evaluate only matching groups.
-- An explicit monitor ID that does not exist or is unavailable to your organization causes the rule to fail. If the monitor exists but is excluded because it is muted or its selected groups have no data, the rule applies the no-matching-groups behavior.
-- Muted monitors are automatically excluded from both selection modes.
+- `id` is the monitor's numeric ID, as a string.
+- Each `groups` value must exactly match a group name on that monitor.
 
-[1]: /monitors/manage/search/
-[2]: /monitors/manage/#triggered-monitors
+[1]: /deployment_gates/#monitor-rules
+[2]: /deployment_gates/#monitor-search-queries
+[3]: /deployment_gates/#set-the-evaluation-period-based-on-service-traffic
 {{% /tab %}}
-{{% tab "APM Faulty Deployment Detection" %}}
-This rule type uses Watchdog's [APM Faulty Deployment Detection][1] analysis to compare the deployed version against previous versions of the same service. The analysis detects:
+{{% tab "Watchdog Faulty Deployment Detection" %}}
+For how Watchdog Faulty Deployment Detection (FDD) rules are evaluated, see [Watchdog Faulty Deployment Detection rules][1].
 
-- New types of errors.
-- Significant increases in error rates compared to previous versions.
+Settings for preconfigured FDD rules:
 
-The analysis is automatically performed for all APM-instrumented services, and no prior setup is required.
+- {{< ui >}}Allowed Resources{{< /ui >}}: A comma-separated list of APM resources to include in the analysis. Can't be used with {{< ui >}}Excluded Resources{{< /ui >}}.
+- {{< ui >}}Excluded Resources{{< /ui >}}: A comma-separated list of APM resources to exclude from the analysis. Can't be used with {{< ui >}}Allowed Resources{{< /ui >}}.
+- {{< ui >}}Duration{{< /ui >}}: The period of time (in seconds) for which the analysis runs. For guidance on choosing a duration, see [Set the evaluation period based on service traffic][2].
 
-##### Configuration settings
-
-- {{< ui >}}Operation Name{{< /ui >}}: Auto-populated from the service's [APM primary operation][3] settings.
-- {{< ui >}}Duration{{< /ui >}}: The period of time (in seconds) for which the analysis runs. For optimal analysis confidence, this value should be at least 900 seconds (15 minutes) after a deployment starts. Maximum is 7200 seconds (2 hours).
-- {{< ui >}}Allowed Resources{{< /ui >}} (optional): A comma-separated list of [APM resources][2] to include in the analysis. When specified, only the listed resources are analyzed. Mutually exclusive with {{< ui >}}Excluded Resources{{< /ui >}}.
-- {{< ui >}}Excluded Resources{{< /ui >}} (optional): A comma-separated list of [APM resources][2] to ignore (such as low-volume or low-priority endpoints). Mutually exclusive with {{< ui >}}Allowed Resources{{< /ui >}}.
-
-**Notes**:
-- The rule is evaluated for each [additional primary tag][4] value as well as an aggregate analysis. To consider only a single primary tag, specify it when [requesting a gate evaluation](#evaluate-a-gate-from-your-pipeline).
-- New errors and error rate increases are detected at the resource level.
-- This rule type does not support services marked as `database` or `inferred service`.
-
-[1]: /watchdog/faulty_deployment_detection/
-[2]: /tracing/services/resource_page/
-[3]: /tracing/guide/configuring-primary-operation/#primary-operations
-[4]: /tracing/guide/setting_primary_tags_to_scope/?tab=helm#add-additional-primary-tags-in-datadog
+[1]: /deployment_gates/#watchdog-faulty-deployment-detection-rules
+[2]: /deployment_gates/#set-the-evaluation-period-based-on-service-traffic
 {{% /tab %}}
 {{< /tabs >}}
 
 ## Evaluate a gate from your pipeline
 
-After the gate is configured, request an evaluation when deploying the related service, and decide whether to block or continue the deployment based on the result.
+After the gate is configured, request an evaluation for the service and environment you are deploying to, and decide whether to block or continue the deployment based on the result.
 
 {{< tabs >}}
 {{% tab "datadog-ci CLI" %}}
@@ -128,7 +112,7 @@ The [datadog-ci][1] `deployment gate` command runs the evaluation in a single co
 datadog-ci deployment gate --service transaction-backend --env staging --identifier default
 ```
 
-If the Deployment Gate contains APM Faulty Deployment Detection rules, also specify the version (for example, `--version 1.0.1`).
+If the Deployment Gate contains Watchdog Faulty Deployment Detection rules, also specify the version (for example, `--version 1.0.1`).
 
 The command:
 
@@ -236,7 +220,7 @@ spec:
                 valueFrom:
                   fieldRef:
                     fieldPath: metadata.labels['tags.datadoghq.com/service']
-              - name: version #Required for APM Faulty Deployment Detection rules
+              - name: version # Required for Watchdog Faulty Deployment Detection rules
                 valueFrom:
                   fieldRef:
                     fieldPath: metadata.labels['tags.datadoghq.com/version']
@@ -287,7 +271,7 @@ jobs:
           # Your deployment commands here
 ```
 
-If the Deployment Gate contains APM Faulty Deployment Detection rules, also specify the version (for example, `version: 1.0.1`).
+If the Deployment Gate contains Watchdog Faulty Deployment Detection rules, also specify the version (for example, `version: 1.0.1`).
 
 The action:
 
@@ -436,7 +420,7 @@ done
 
 The script:
 
-- Receives three inputs: `service`, `environment`, and `version`. `version` is required if the gate has APM Faulty Deployment Detection rules. You can also add `identifier` and `primary_tag` if needed.
+- Receives three inputs: `service`, `environment`, and `version`. `version` is required if the gate has Watchdog Faulty Deployment Detection rules. You can also add `identifier` and `primary_tag` if needed.
 - Sends a request to start the evaluation and records the `evaluation_id`. Handles HTTP response codes:
   - 5xx: server error, retries with delay.
   - 4xx: client error, evaluation fails.
@@ -495,8 +479,8 @@ EOF
 Optional attributes:
 
 - `identifier`: Optional, defaults to `default`.
-- `version`: Required for APM Faulty Deployment Detection rules.
-- `primary_tag`: Optional, scopes down APM Faulty Deployment Detection analysis to the selected primary tag.
+- `version`: Required for Watchdog Faulty Deployment Detection rules.
+- `primary_tag`: Optional, scopes down Watchdog Faulty Deployment Detection analysis to the selected primary tag.
 
 **Note**: A 404 HTTP response can mean the gate was not found, or the gate was found but has no rules.
 
@@ -587,3 +571,5 @@ When integrating Deployment Gates into your Continuous Delivery workflow, an eva
 [5]: /deployment_gates/setup/inline
 [6]: https://app.datadoghq.com/ci/deployment-gates/gates
 [7]: https://app.datadoghq.com/ci/deployment-gates/evaluations
+[8]: /deployment_gates/#rules
+[9]: https://registry.terraform.io/providers/DataDog/datadog/latest/docs/resources/deployment_gate

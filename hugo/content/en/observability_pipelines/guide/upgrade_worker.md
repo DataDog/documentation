@@ -1,6 +1,6 @@
 ---
 title: Upgrade the Worker Guide
-description: Learn about new features, enhancements, and fixes for Worker versions 2.7 to 2.25.
+description: Learn about new features, enhancements, and fixes for Worker versions 2.7 to 2.27.
 disable_toc: false
 aliases:
     - /observability_pipelines/guide/upgrade_worker_2_7/
@@ -13,6 +13,242 @@ Datadog recommends updating the Observability Pipelines Worker (OPW) with every 
 </div>
 
 This guide goes over how to upgrade to a specific Worker version and the updates for that version.
+
+## Worker version 2.27.0
+
+To upgrade to Worker version 2.27.0:
+
+- Docker: Run the `docker pull` command for the [2.27.0 image][75].
+- Kubernetes: See the [Helm chart][2] and [Upgrade the Worker][37].
+- APT: Run the command `apt-get install observability-pipelines-worker=2.27.0`.
+- RPM: Run the command `sudo yum install observability-pipelines-worker-2.27.0`.
+
+<div class="alert alert-warning"><strong>Breaking changes:</strong> Worker 2.27.0 includes the following breaking changes:<ul>
+<li><strong>Custom Processor scripts in metrics pipelines that read a metric type field or the whole event</strong>: The Custom Processor now exposes a metric's value under a field named after its type, such as <code>.gauge</code> or <code>.distribution</code>. For example, <code>.gauge</code> on a gauge returns an object with <code>.gauge.value</code> instead of <code>null</code>, so <code>exists(.gauge)</code> returns <code>true</code>. Functions that read the whole event, such as <code>encode_json(.)</code> and <code>keys(.)</code>, include the value field, and <code>unnest</code> copies the value into each row.<br><br>To keep the previous <code>encode_json(.)</code> output, encode a copy of the event without the value field: <code>event = .</code>, <code>del(event.gauge)</code>, then <code>.tags.json = encode_json(event)</code>. To unnest tags, unnest a copy of the tags instead of the event: <code>tag_view = {"tags": .tags}</code>, then <code>rows = unnest!(tag_view.tags.region)</code>.</li>
+<li><strong>Secret references in fields that aren't secret settings</strong>: The Worker now rejects pipelines that contain a secret reference (<code>SECRET[&lt;backend&gt;.&lt;key&gt;]</code>) in a field that isn't a secret setting, such as a Custom Processor script, an Edit Fields value, a header, or a template. The error names the component and field. Previously, on a Worker with a secret backend in its bootstrap file, such a reference was resolved into event data. If a pipeline relies on such a reference, move the secret to the component's secret settings. Secrets referenced through secret settings are unaffected.</li>
+</ul></div>
+
+Worker version 2.27.0 gives you access to the following:
+
+#### Security
+
+- Pipeline load errors now show the environment variable name instead of its value.
+- The Throttle processor now requires a threshold and a time window greater than `0`, and reports a configuration error otherwise. Existing valid configurations need no changes.
+
+#### New features
+
+- The [CrowdStrike Falcon Data Replicator (FDR) source][76] is now available.
+- The [SQL Server source][77] is now available.
+- The Custom Processor now includes a `parse_ddtags` function that parses Datadog tag strings, such as `env:prod,team:web`, into objects. Its `multivalue` parameter controls how duplicate keys are handled.
+- The MySQL source now supports multiple queries and saves each incremental query's checkpoint.
+
+#### Enhancements
+
+- The Custom Processor now:
+    - Reads metric values in metrics pipelines, such as `.counter.value`, `.gauge.value`, `.set.values`, `.distribution.samples`, `.aggregated_histogram.buckets`, `.aggregated_summary.quantiles`, and `.sketch.count`.
+    - Sets the value of a counter or gauge when you assign an integer or a float to `.counter.value` or `.gauge.value`, such as `.gauge.value = 100`. The path must match the metric's type. Other metric value fields are read-only.
+    - Accepts an array of formats in the `parse_timestamp` function's `format` parameter, and returns the result of the first format that matches.
+    - Includes the uncompressed size in the Zstandard frame header when its `encode_zstd` function compresses inputs smaller than 128 KiB. The compressed bytes and their hashes change, and existing Zstandard decoders can still read them.
+    - Has improved performance, including faster field insertion, path formatting, timestamp formatting, and `match_datadog_query` wildcard matching.
+- The HTTP/S Server source now reloads its TLS certificate, key, and CA files without a Worker restart.
+- The Sawmill processor now includes the Oracle Fusion Logs integration pipeline.
+- The Sensitive Data Scanner processor's library rules have been updated:
+    - Adds 69 rules, including API key and token detection for vendors such as Databricks, Neon, Pinecone, PostHog, Resend, and Tailscale. New rules also cover Heroku Postgres connection URLs, Snowflake connection strings, and Slack workflow trigger URLs.
+    - Narrows or corrects the pattern of 9 rules, such as the Azure shared access signature, Brazil CNPJ, and Stripe restricted API key rules. The Azure Entra ID token scanner validates matches differently.
+    - Updates the default keywords of 11 rules, including the AWS secret access key, Brazil CPF, France social security number, IBAN, US driver's license, and US Social Security number scanners.
+- Most processors process events faster, especially the Reduce processor.
+- Search queries now evaluate some attribute and tag wildcard patterns faster, including `*foo` and `*foo*`. Match results don't change.
+- The Worker now:
+    - Logs why configuration updates from Datadog fail, when it retries them, and when it recovers. It also logs when no Worker or pipeline configuration changes are needed.
+    - Applies configuration updates faster for pipelines with many or large Custom Processors.
+    - Uses less memory for TLS connections, because destinations share one copy of the system CA certificates.
+    - Applies changes to the system CA certificate bundle after a Worker restart, instead of after a configuration update.
+
+#### Fixes
+
+- The Custom Processor now:
+    - Raises a runtime error for invalid metric edits, such as assigning a string to `.gauge.value`. By default, it forwards the original event.
+    - Drops an event and logs an error when it can't forward the original event after a runtime error, and keeps processing later events.
+- A pipeline now loads when all of a destination's inputs come from disabled processors or processor groups, such as a destination that reads only the overflow output of a disabled Quota processor. The destination is left out of the pipeline, including a Datadog Logs destination that routes to multiple organizations.
+- The Enrichment Table processor now reloads a file when its modification time changes, such as after the system clock is set back.
+- The Parse JSON, Grok Parser, and Parse XML processors now name the field that failed to parse in their `Failed to parse.` warnings: `Value not found at <field>.`, `Value at <field> is not a string type.`, and `Value at <field> is not valid XML data: <error>.`
+- The Reduce processor now merges a field with a quoted path, such as `"a-b"`, only once, with its configured merge strategy.
+- The Amazon S3 source now respects the `AWS_RESPONSE_CHECKSUM_VALIDATION` environment variable and the `response_checksum_validation` setting in the shared AWS configuration file (`~/.aws/config`).
+- The OpenTelemetry, Splunk HEC, and Splunk TCP sources now pick up a TLS certificate rotation that happens while the source is starting or being rebuilt.
+- TLS-enabled sources, such as the OpenTelemetry source, now support TLS 1.3. Your configured TLS protocol and cipher settings still apply, and no configuration changes are needed.
+- HTTP-based destinations, such as the HTTP Client destination, now:
+    - Limit connection setup, including the TCP connection, the TLS handshake, and a proxy `CONNECT` tunnel, to 65 seconds.
+    - Enable TCP keepalive on outbound connections. The first probe is sent after 60 seconds of inactivity, then every 60 seconds, for up to 9 probes.
+- Destinations that batch events by partition, such as the Amazon S3 and Datadog Archives destinations, now send each batch when its timeout expires, even while another partition receives a high volume of events.
+- Destinations with disk buffers, such as the Amazon S3 destination, now send partial batches when the Worker shuts down, instead of waiting for the batch timeout.
+- The Worker now:
+    - Shuts down promptly on `SIGTERM` or `SIGINT` when it can't initialize configuration updates from Datadog, such as when a proxy or network issue blocks them.
+    - Keeps receiving pipeline updates without a restart when Datadog moves your organization to a different data center behind the same configuration endpoint.
+    - Releases the memory of expired internal metrics, which keeps memory usage stable when components report many unique tag values.
+    - Releases a destination's disk buffer as soon as a configuration update removes or changes the destination, so later updates that reopen the same disk buffer succeed.
+    - Reports the byte limit of memory buffers as `pipelines.buffer_max_size_bytes`, instead of as `pipelines.buffer_max_size_events`.
+
+## Worker version 2.26.2
+
+To upgrade to Worker version 2.26.2:
+
+- Docker: Run the `docker pull` command for the [2.26.2 image][73].
+- Kubernetes: See the [Helm chart][2] and [Upgrade the Worker][37].
+- APT: Run the command `apt-get install observability-pipelines-worker=2.26.2`.
+- RPM: Run the command `sudo yum install observability-pipelines-worker-2.26.2`.
+
+Worker version 2.26.2 gives you access to the following:
+
+#### Enhancements
+
+- Reduced network usage for Worker internal telemetry.
+
+## Worker version 2.26.1
+
+To upgrade to Worker version 2.26.1:
+
+- Docker: Run the `docker pull` command for the [2.26.1 image][71].
+- Kubernetes: See the [Helm chart][2] and [Upgrade the Worker][37].
+- APT: Run the command `apt-get install observability-pipelines-worker=2.26.1`.
+- RPM: Run the command `sudo yum install observability-pipelines-worker-2.26.1`.
+
+Worker version 2.26.1 gives you access to the following:
+
+#### Security
+
+- The Worker now redacts secrets from the pipeline load errors it reports to Datadog. Secrets
+  referenced in pipeline settings don't appear in deployment errors in the Observability Pipelines
+  UI.
+
+#### New features
+
+- The Custom Processor now includes `log10` and `pow` functions. For example, `10 * log10!(<mw>)` converts milliwatts to dBm, and `pow!(10, <dbm> / 10)` converts dBm to milliwatts.
+
+#### Enhancements
+
+- Destinations now include the retry attempt number in their retry logs. Continuous retry
+  failures are logged as errors every 10 attempts.
+- The `pipelines.stopped_total` metric is now available. It tells you the number of times the Worker instance has stopped and includes the `reason` tag to identify what triggered the shutdown.
+
+#### Fixes
+
+- Live Capture now:
+    - Limits each publish request to approximately 4 MB of captured events.
+    - Keeps capturing when the intake rejects a batch, and drops the rejected batch with a warning.
+      The capture fails only if no batches are published.
+    - Includes the HTTP status reason and the intake's response in publish errors.
+- The Datadog BYOC Logs destination now handles log events that are too large for a single
+  request in the following ways:
+    - Shortens the `message` field so the log fits within the payload limit, and appends
+      `...TRUNCATED...`. The default limit is 5 MB. To change it, set
+      `DD_OP_DESTINATION_CLOUDPREM_MAX_PAYLOAD_BYTES`.
+    - Truncated logs are tagged with `truncated:single_line` and included in the
+      `datadog_logs_events_truncated_total` metric.
+    - Drops logs that have no string `message` field or whose other fields alone exceed the limit.
+- The Worker now:
+    - Keeps its internal telemetry running for 5 seconds after pipelines stop, so shutdown metrics
+      such as `pipelines.stopped_total` are sent to Datadog.
+    - Keeps pipelines running when the configuration file in its data directory changes, such as
+      when Kubernetes reapplies volume ownership after a node restart.
+    - Reports the failed source's error when the Worker stops all sources because one source failed or panicked.
+    - No longer panics with the `Replacing unknown sink from fanout` error when a configuration reload reuses a component ID for a different type of component, or when a failed reload restores a removed component.
+- TLS-enabled sources with `tls.verify_certificate: true` no longer fail the handshake of clients that resume a previous TLS session. Previously, the Worker rejected these connections with a `session id context uninitialized` error.
+- For the Custom Processor:
+    - The `Event mapping aborted.` debug log now includes the abort reason in its error field.
+    - Field paths with array indexes outside the `isize` range return an error instead of silently wrapping to a different index.
+
+## Worker version 2.26.0
+
+To upgrade to Worker version 2.26.0:
+
+- Docker: Run the `docker pull` command for the [2.26.0 image][69].
+- Kubernetes: See the [Helm chart][2] and [Upgrade the Worker][37].
+- APT: Run the command `apt-get install observability-pipelines-worker=2.26.0`.
+- RPM: Run the command `sudo yum install observability-pipelines-worker-2.26.0`.
+
+<div class="alert alert-warning"><strong>Breaking changes:</strong> Worker 2.26.0 includes the following breaking changes:<ul>
+<li><strong>Generate Metrics processors with indexed group-by fields</strong>: Tag keys use the last field name followed by trailing array indexes: <code>items[0]</code> produces <code>items_0</code>, <code>items[-1]</code> produces <code>items_-1</code>, and <code>http.items[2].status[4]</code> produces <code>status_4</code>. Update dashboards, monitors, alerts, notebooks, and other queries to use the new keys. Historical datapoints remain available under the old keys.</li>
+<li><strong>Histograms received without a sum</strong>, such as those from the OpenTelemetry and Prometheus sources: For these histograms, the Prometheus destination omits the <code>_sum</code> series. Update Prometheus queries that calculate averages to handle a missing sum. The Datadog Metrics destination estimates the sum and average from the histogram buckets. Histogram quantile queries are unaffected.</li>
+<li><strong>Custom Processor scripts that call <code>to_unix_timestamp</code> with <code>unit: "nanoseconds"</code></strong>: Before you upgrade, change these calls to <code>to_unix_timestamp!(ts, unit: "nanoseconds")</code>. With this form, an out-of-range conversion stops processing and drops the event. To use a fallback value instead, change the calls to <code>to_unix_timestamp(ts, unit: "nanoseconds") ?? 0</code> after you upgrade, because this form doesn't compile on earlier Worker versions. Calls that use other units are unaffected.</li>
+</ul></div>
+
+Worker version 2.26.0 gives you access to the following:
+
+#### Security
+
+- The Databricks (Zerobus) destination now verifies server certificates and hostnames for OAuth and Unity Catalog schema requests.
+
+#### New features
+
+- The [Sawmill processor][74] is now available.
+- The [Spike Protection processor][70] is now available.
+- The Custom Processor now includes a `range` function that creates an array of integers from an inclusive start to an exclusive end, with an optional step.
+- The Datadog Agent source now accepts the v3 series metrics intake format used by Datadog Agent 7.81.0 and newer.
+
+#### Enhancements
+
+- The Custom Processor now:
+    - Supports changing a metric's type between counter and gauge by assigning a value to `.type`. The metric's value is preserved.
+    - Accepts `critical` as well as `crit` in its `to_syslog_severity` function.
+    - Uses less memory and performs better when assigning objects and arrays.
+    - Supports its hashing and encryption functions, including `sha1`, `sha2`, `sha3`, `md5`, `hmac`, `xxhash`, `seahash`, `crc`, `encrypt`, `decrypt`, `encrypt_ip`, and `decrypt_ip`.
+    - Handles consecutive comment lines inside a block when later comments contain non-ASCII characters or quotes.
+- The Datadog Metrics destination now uses the v3 metrics intake API.
+- The Worker now:
+    - Aggregates grouped discarded-event counts over 10-minute windows and supports up to 30,000 distinct `group` values per Worker. Counts beyond that limit are still reported, without the `group` tag.
+    - Collects `pipelines.host.*` metrics every 5 seconds.
+    - Preserves first-scrape counter values and histogram observations in its internal telemetry.
+    - Reports `pipelines.component_cpu_usage_ns_total` for every processor, including aggregation after Generate Metrics processors.
+    - Reports disk-buffer life cycle events in its logs and the `pipelines.topology_disk_buffer_lifecycle_events_total` counter. The `event` tag's value is `removed`, `replacement_unreferenced`, or `unreferenced`.
+- HTTP-based destinations now accept UTF-8 characters in non-template endpoint paths and queries. Hostnames must remain ASCII. HTTP Client and OpenTelemetry destination URI templates still require ASCII.
+- Sources that use character-delimited or newline-delimited framing now report oversized dropped frames as errors. They increment `pipelines.component_errors_total` with `error_code:decoder_frame_too_long`.
+
+#### Fixes
+
+- The Worker now:
+    - Initializes pipeline configuration on commercial Datadog sites outside US1.
+    - Times out configuration requests after 30 seconds, including reading the response, and retries on the next poll. Connection establishment times out after 10 seconds.
+    - Sends configured proxy credentials for HTTP requests to AWS endpoints through an HTTP forward proxy. HTTPS proxy connections are unchanged.
+    - Sends a full destination batch immediately when an event fills the next batch by itself. This applies to Databricks (Zerobus), Elasticsearch, and New Relic destinations.
+- The Generate Metrics processor now forwards distribution metrics that arrive more than 10 seconds late when metric aggregation is enabled, which is the default. Late counters are still dropped.
+- The Datadog Metrics destination now uses exact histogram sums when they're available and valid.
+- The Google Pub/Sub source now:
+    - Uses the system certificate authorities consistently with other components.
+    - Shuts down promptly while connecting, retrying, or waiting on an acknowledgment-enabled stream.
+    - Honors configured TLS verification, server name, application protocol, and proxy settings.
+- The WebSocket source now rejects a handshake response that specifies an unrequested subprotocol.
+- Search queries now:
+    - Ignore full-text prefixes, terms, and phrases that contain no words.
+    - Match phrases consistently when another phrase has already matched the same field.
+    - Match phrases when a failed partial match overlaps the actual match.
+    - Handle range queries with mixed brackets, including an inclusive upper bound where specified.
+
+#### Removed metrics
+
+The following Worker health metrics are removed. Update dashboards and monitors to use the replacements:
+
+- `pipelines.buffer_max_byte_size` → `pipelines.buffer_max_size_bytes`
+- `pipelines.buffer_max_event_size` → `pipelines.buffer_max_size_events`
+- `pipelines.source_buffer_max_byte_size` → `pipelines.source_buffer_max_size_bytes`
+- `pipelines.source_buffer_max_event_size` → `pipelines.source_buffer_max_size_events`
+- `pipelines.transform_buffer_max_byte_size` → `pipelines.transform_buffer_max_size_bytes`
+- `pipelines.transform_buffer_max_event_size` → `pipelines.transform_buffer_max_size_events`
+- `pipelines.internal_metrics_cardinality_total` → `pipelines.internal_metrics_cardinality`, a gauge of the current metric count
+
+## Worker version 2.25.2
+
+To upgrade to Worker version 2.25.2:
+
+- Docker: Run the `docker pull` command for the [2.25.2 image][67].
+- Kubernetes: See the [Helm chart][2] and [Upgrade the Worker][37].
+- APT: Run the command `apt-get install observability-pipelines-worker=2.25.2`.
+- RPM: Run the command `sudo yum install observability-pipelines-worker-2.25.2`.
+
+Worker version 2.25.2 gives you access to the following:
+
+#### Fixes
+
+- Fixed a regression introduced in Worker 2.25.1 that could prevent Workers on commercial Datadog sites outside US1 from loading their pipelines after startup, causing repeated `RC client wasn't initialized, will retry` errors.
 
 ## Worker version 2.25.1
 
@@ -54,6 +290,11 @@ Worker version 2.25.0 gives you access to the following:
     - Components that use the built-in root store no longer trust certificate chains through the distrusted emSign intermediates.
     - TLS connections to servers whose certificate chains end at a removed root fail validation.
 - Error messages that the Worker reports to Datadog when a component crashes now go through the same sensitive data redaction rules as the Worker's logs.
+
+#### New features
+
+- The [Azure Data Explorer destination][68] is now available.
+- [Log Anomaly Detection][72] is now available.
 
 #### Enhancements
 
@@ -1038,3 +1279,14 @@ Worker version 2.7.0 gives you access to the following:
 [64]: /observability_pipelines/destinations/prometheus/
 [65]: /observability_pipelines/destinations/opentelemetry/metrics/
 [66]: https://hub.docker.com/r/datadog/observability-pipelines-worker/tags?name=2.25.1
+[67]: https://hub.docker.com/r/datadog/observability-pipelines-worker/tags?name=2.25.2
+[68]: /observability_pipelines/destinations/azure_data_explorer/
+[69]: https://hub.docker.com/r/datadog/observability-pipelines-worker/tags?name=2.26.0
+[70]: /observability_pipelines/processors/spike_protection/
+[71]: https://hub.docker.com/r/datadog/observability-pipelines-worker/tags?name=2.26.1
+[72]: /observability_pipelines/log_anomaly_detection/
+[73]: https://hub.docker.com/r/datadog/observability-pipelines-worker/tags?name=2.26.2
+[74]: /observability_pipelines/processors/sawmill/
+[75]: https://hub.docker.com/r/datadog/observability-pipelines-worker/tags?name=2.27.0
+[76]: /observability_pipelines/sources/crowdstrike_fdr/
+[77]: /observability_pipelines/sources/sql_server/

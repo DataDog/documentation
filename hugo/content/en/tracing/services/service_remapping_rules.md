@@ -7,6 +7,9 @@ further_reading:
 - link: "https://www.datadoghq.com/blog/service-remapping/"
   tag: "Blog"
   text: "Comprehensively connect your service data with Service Remapping"
+- link: "https://www.datadoghq.com/blog/how-american-family-insurance-untangled-service-detection-for-hundreds-of-java-apps-with-datadog-apm/"
+  tag: "Blog"
+  text: "How American Family Insurance untangled service detection for hundreds of Java apps with Datadog APM"
 ---
 
 ## Overview

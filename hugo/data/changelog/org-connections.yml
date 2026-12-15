@@ -7,3 +7,21 @@ entries:
       - ListOrgConnections
       - UpdateOrgConnections
     title: 'Add missing Org Connection connection types to API specs '
+  - change_type: modified
+    date: '2026-11-20'
+    link: https://github.com/DataDog/documentation/pull/41900
+    operations:
+      - CreateOrgConnections
+      - DeleteOrgConnections
+      - ListOrgConnections
+      - UpdateOrgConnections
+    title: Document rate-limit headers on the shared 429 responses
+  - change_type: modified
+    date: '2026-12-09'
+    link: https://github.com/DataDog/documentation/pull/42439
+    operations:
+      - CreateOrgConnections
+      - DeleteOrgConnections
+      - ListOrgConnections
+      - UpdateOrgConnections
+    title: Use JSONAPIErrorResponse for 429 TooManyRequestsResponse schemas

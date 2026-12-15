@@ -10,12 +10,15 @@ further_reading:
 - link: "/account_management/rbac/permissions/"
   tag: "Documentation"
   text: "Datadog Role Permissions"
+- link: "/account_management/rbac/mcp_access/"
+  tag: "Documentation"
+  text: "Access Control for MCP"
 ---
 ## Overview
 
 Use the {{< ui >}}OAuth Clients{{< /ui >}} page under [Organization Settings][1] to manage and gain visibility into your organization's OAuth applications, such as the scopes and permissions granted to an application and the users that have authorized access for it.
 
-If your organization uses [Custom OAuth Clients][4], this page has two tabs. The {{< ui >}}Mobile and Third-Party Access{{< /ui >}} tab lists the applications this page describes, and the {{< ui >}}Custom Clients{{< /ui >}} tab lists your organization's own clients.
+If your organization uses [Custom OAuth Clients][5], this page has two tabs. The {{< ui >}}Mobile and Third-Party Access{{< /ui >}} tab lists the applications this page describes, and the {{< ui >}}Custom Clients{{< /ui >}} tab lists your organization's own clients.
 
 {{< img src="account_management/mobile_third_party_access/org-management-page.png" alt="OAuth Clients management page in Datadog" style="width:100%;">}}
 
@@ -62,6 +65,8 @@ Use {{< ui >}}Automatically allow new scopes{{< /ui >}} to choose how Datadog ha
 
 For the Datadog Mobile App, required scopes are always allowed and cannot be disabled.
 
+Each AI client that connects to the Datadog MCP Server through OAuth, such as Claude Code, appears as its own application. Removing a scope from an AI client blocks that action through the client, even if the user has permission to perform it elsewhere in Datadog. See [Access Control for MCP][4].
+
 1. On the {{< ui >}}OAuth Clients{{< /ui >}} page, click an application to open its detail view.
 
 2. Select the {{< ui >}}Scopes{{< /ui >}} tab and use the {{< ui >}}Allowed{{< /ui >}} checkbox for each scope to control whether to grant the application that scope.
@@ -79,4 +84,5 @@ For the Datadog Mobile App, required scopes are always allowed and cannot be dis
 [1]: https://app.datadoghq.com/organization-settings/
 [2]: /account_management/rbac/permissions/#general-permissions
 [3]: /account_management/rbac/?tab=datadogapplication#custom-role
-[4]: /account_management/custom_oauth_clients/
+[4]: /account_management/rbac/mcp_access/#restrict-actions-for-a-specific-ai-client
+[5]: /account_management/custom_oauth_clients/

@@ -1,5 +1,5 @@
 /**
- * Resolves the on-disk location of `github.com/DataDog/websites-modules` for the
+ * Resolves the on-disk location of `github.com/ddoghq/websites-modules` for the
  * `@websites-modules` Vite alias.
  *
  * Five modules import through that alias (menu/footer/i18n data), and it used to
@@ -18,11 +18,15 @@
  *   1. `WEBSITES_MODULES_PATH` — explicit override, wins unconditionally.
  *   2. Hugo's module cache, matched against the version pinned in `hugo/go.mod`.
  *   3. The sibling checkout (`../../../../../../dd/websites-modules`), local dev only.
+ *
+ * When steps 2 or 3 land on anything other than the pinned version, it logs a
+ * warning, since CI always builds against the pinned version.
  */
 import { existsSync, readdirSync, readFileSync, realpathSync } from "node:fs";
 import { homedir, platform } from "node:os";
 import { fileURLToPath } from "node:url";
-import { join } from "node:path";
+import { basename, join } from "node:path";
+import { styleText } from "node:util";
 
 /** The five files every `@websites-modules` importer reads. Kept in sync with
  * `footerMenus.ts`, `menuData.ts`, `languageNames.ts`, and `i18n.ts`. */
@@ -39,7 +43,7 @@ function pinnedVersion(hugoGoModPath: string): string | undefined {
     return undefined;
   }
   const match = readFileSync(hugoGoModPath, "utf8").match(
-    /github\.com\/DataDog\/websites-modules\s+(v\S+)/,
+    /github\.com\/ddoghq\/websites-modules\s+(v\S+)/,
   );
   return match?.[1];
 }
@@ -79,7 +83,9 @@ function candidateHugoModuleCacheDirs(hugoGoModPath: string): string[] {
     "pkg",
     "mod",
     "github.com",
-    escapeModulePathSegment("DataDog"),
+    // `ddoghq` is already lowercase, so the escape is a no-op today — kept so
+    // the path stays correct if the owner segment ever gains capitals again.
+    escapeModulePathSegment("ddoghq"),
   );
   if (!existsSync(modRoot)) {
     return [];
@@ -99,6 +105,37 @@ function candidateHugoModuleCacheDirs(hugoGoModPath: string): string[] {
   return ordered
     .filter((entry) => entries.includes(entry))
     .map((entry) => join(modRoot, entry));
+}
+
+/**
+ * Warns when the alias resolves to something other than the version
+ * `hugo/go.mod` pins. CI fetches exactly the pinned version, so a local build
+ * on any other version can pass or fail differently from CI, with no other
+ * sign that the data is stale.
+ */
+/**
+ * One run can load the Astro config several times (Vitest loads it once per
+ * project), and each load can get a fresh copy of this module. A `Symbol.for`
+ * key on `globalThis` is shared by every copy, so the warning prints once per
+ * process.
+ */
+const VERSION_WARNED = Symbol.for("dd-docs.websitesModules.versionWarned");
+
+function warnNotPinnedVersion(mismatch: string, pinned: string): void {
+  const processState = globalThis as Record<symbol, unknown>;
+  if (processState[VERSION_WARNED]) {
+    return;
+  }
+  processState[VERSION_WARNED] = true;
+
+  const message =
+    `@websites-modules: ${mismatch} the pinned version (${pinned}). ` +
+    `Your header, footer, and i18n data may not match CI.\n` +
+    `To download ${pinned}, run \`yarn hugo mod graph\` from hugo/. ` +
+    `Or set WEBSITES_MODULES_PATH to a checkout of ${pinned}.`;
+  // styleText drops the color when stderr isn't a terminal or NO_COLOR is set.
+  // eslint-disable-next-line no-console
+  console.warn(styleText("red", message, { stream: process.stderr }));
 }
 
 function missingRequiredFiles(dir: string): string[] {
@@ -148,6 +185,7 @@ export function resolveWebsitesModulesPath(astroConfigUrl: string): string {
   const hugoGoModPath = fileURLToPath(
     new URL("../hugo/go.mod", astroConfigUrl),
   );
+  const pinned = pinnedVersion(hugoGoModPath);
   const candidates = candidateHugoModuleCacheDirs(hugoGoModPath);
   if (candidates.length === 0) {
     attempted.push("Hugo module cache: not found");
@@ -156,6 +194,14 @@ export function resolveWebsitesModulesPath(astroConfigUrl: string): string {
     attempted.push(`Hugo module cache: ${candidate}`);
     const resolved = consider(candidate);
     if (resolved) {
+      const usedEntry = basename(candidate);
+      if (pinned && usedEntry !== `websites-modules@${pinned}`) {
+        const cachedVersion = usedEntry.replace("websites-modules@", "");
+        warnNotPinnedVersion(
+          `Your cached version (${cachedVersion}) doesn't match`,
+          pinned,
+        );
+      }
       return realpathSync(resolved);
     }
   }
@@ -167,6 +213,12 @@ export function resolveWebsitesModulesPath(astroConfigUrl: string): string {
   if (existsSync(sibling)) {
     const resolved = consider(sibling);
     if (resolved) {
+      if (pinned) {
+        warnNotPinnedVersion(
+          `Your sibling checkout (${sibling}) might not match`,
+          pinned,
+        );
+      }
       return realpathSync(resolved);
     }
   }

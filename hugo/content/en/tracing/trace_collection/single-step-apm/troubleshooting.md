@@ -9,6 +9,9 @@ further_reading:
 - link: https://learn.datadoghq.com/courses/troubleshooting-apm-instrumentation-on-a-host
   tag: Learning Center
   text: Troubleshooting APM Instrumentation on a Host
+- link: "https://www.datadoghq.com/blog/how-american-family-insurance-untangled-service-detection-for-hundreds-of-java-apps-with-datadog-apm/"
+  tag: "Blog"
+  text: "How American Family Insurance untangled service detection for hundreds of Java apps with Datadog APM"
 ---
 
 ## Overview
@@ -538,4 +541,4 @@ Collect the following details if troubleshooting injection in a Kubernetes envir
 [11]: /tracing/guide/injectors/
 [12]: /tracing/trace_collection/automatic_instrumentation/single-step-apm/#instrument-sdks-across-applications
 [13]: /tracing/troubleshooting/tracer_debug_logs/
-[14]: /tracing/trace_collection/single-step-apm/kubernetes/?tab=datadoginstrumentationcrdrecommended#enable-apm-with-datadoginstrumentation
+[14]: /tracing/trace_collection/single-step-apm/kubernetes/?tab=datadoginstrumentationcrdv785#enable-apm-with-datadoginstrumentation
