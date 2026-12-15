@@ -961,7 +961,7 @@ When a .NET app starts on an instance, App Service applies the Datadog extension
 
 This is more likely on plans that run many apps, and when instances start under load, such as after a scale operation, an instance move, or a settings change. This limit is part of Azure App Service. For questions about the limit itself, contact Microsoft Azure support.
 
-To check whether this happened, open Kudu and download the transform logs from `%HOME%\LogFiles\Transform`. The files are named by instance and start time. A log that ends about 60 seconds after it starts, without completing successfully, indicates a timeout.
+To check whether this happened, open Kudu and download the transform logs from `%HOME%\LogFiles\Transform`. The files are named by instance and start time. A completed log includes `sandboxproc.exe complete successfully`. If a log ends about 60 seconds after it starts without that line, the transform timed out, even if the Datadog step shows `Successful`.
 
 To reduce how often this happens:
 
