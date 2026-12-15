@@ -39,7 +39,7 @@ const en = defineCollection({
     site_support_id: z.string().optional(),
     // Hides the table of contents. Same key as Hugo.
     disable_toc: z.boolean().optional(),
-    // Pages only reachable through a filtered parent view.
+    // Kept out of the sitemap and llms.txt, and marked noindex, as in Hugo.
     private: z.boolean().optional(),
     // Rendered as a "Further reading" list at the end of the page.
     further_reading: z

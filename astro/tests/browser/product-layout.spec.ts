@@ -22,3 +22,22 @@ test.describe("ProductLayout — visual", () => {
     await expect(page).toHaveScreenshot("product-layout-phone.png");
   });
 });
+
+test.describe("ProductLayout — private pages", () => {
+  test("a private page asks search engines not to index it", async ({
+    page,
+  }) => {
+    await page.goto("/observability_pipelines/legacy/guide/");
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
+      "content",
+      "noindex, nofollow",
+    );
+  });
+
+  test("a page that isn't private has no robots tag", async ({ page }) => {
+    await page.goto(
+      "/observability_pipelines/legacy/guide/control_log_volume_and_size/",
+    );
+    await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
+  });
+});

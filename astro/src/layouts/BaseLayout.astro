@@ -44,6 +44,11 @@ interface Props {
    * default social-share image the same way Hugo does. See `ogImageUrl`.
    */
   contentPath?: string;
+  /**
+   * Asks search engines not to index the page or follow its links, as Hugo
+   * does for `private: true` pages (`partials/noindex.html`).
+   */
+  noindex?: boolean;
   /** OpenGraph type; defaults to "article". */
   ogType?: "website" | "article";
   /** Per-locale URLs for `<link rel="alternate" hreflang>`. */
@@ -71,6 +76,7 @@ const {
   canonical: canonicalProp,
   metaImage,
   contentPath,
+  noindex = false,
   ogType = "article",
   hreflang,
   markdownHref,
@@ -143,6 +149,7 @@ const activeRegionSelectors = allowedRegions
     <meta name="description" content={description} />
     <meta name="theme-color" content={THEME_COLOR} />
     <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
     {
       addressBarPath && (
         <script is:inline define:vars={{ addressBarPath }}>

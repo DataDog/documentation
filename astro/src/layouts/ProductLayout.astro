@@ -25,6 +25,8 @@ interface Props {
   contentPath?: string;
   /** See `BaseLayout`. */
   enableViewTransitions?: boolean;
+  /** See `BaseLayout`. */
+  noindex?: boolean;
   /** The page to open the left nav to. Defaults to the current page. */
   navPathname?: string;
   /** Show the table of contents. Hugo's `disable_toc` turns it off. */
@@ -38,6 +40,7 @@ const {
   metaImage,
   contentPath,
   enableViewTransitions,
+  noindex,
   navPathname,
   toc = true,
 } = Astro.props;
@@ -55,6 +58,7 @@ const tocHeadings = toc ? extractTocHeadings(mainHtml) : [];
   metaImage={metaImage}
   contentPath={contentPath}
   enableViewTransitions={enableViewTransitions}
+  noindex={noindex}
 >
   <slot name="head" slot="head" />
   <div class={cl("product-layout")}>

@@ -8,6 +8,7 @@
  * variant by its canonical URL.
  */
 import { getCollection } from "astro:content";
+import { isApiContent } from "@lib/api/overviewPages";
 import { buildFiltersManifest } from "cdocs-data/buildFiltersManifest";
 import type { CustomizationConfig } from "cdocs-data";
 import configByLang from "virtual:cdocs-config";
@@ -39,6 +40,8 @@ export interface CdocsPage {
   /** Every trait the page accepts as a param, alphabetical. Includes conditional filters. */
   traitIds: string[];
   variants: CdocsPageVariant[];
+  /** The page's `private` frontmatter, which keeps it out of the listings. */
+  isPrivate: boolean;
 }
 
 export interface CdocsPageVariant extends CdocsVariant {
@@ -80,6 +83,34 @@ export function getCdocsEntries() {
   );
 }
 
+/** A product page with no filters, which has only its bare URL. */
+export interface PlainProductPage {
+  /** The page path, such as "/observability_pipelines/legacy/guide/". */
+  bareUrl: string;
+  /** The page's `private` frontmatter, which keeps it out of the listings. */
+  isPrivate: boolean;
+}
+
+/**
+ * Every English product page without filters, sorted by URL. The API docs
+ * render through their own routes, so they're left out.
+ */
+export async function getPlainProductPages(): Promise<PlainProductPage[]> {
+  const entries = await getCollection(
+    "en",
+    (entry) =>
+      entry.data.content_filters === undefined &&
+      !isApiContent(entry.id) &&
+      !isHiddenTestPage(entry.id),
+  );
+  return entries
+    .map((entry) => ({
+      bareUrl: `/${entry.id}/`,
+      isPrivate: entry.data.private ?? false,
+    }))
+    .sort((pageA, pageB) => compareCodeUnits(pageA.bareUrl, pageB.bareUrl));
+}
+
 /** Every Cdocs page in the English content collection, sorted by ID. */
 export async function getCdocsPages(): Promise<CdocsPage[]> {
   const entries = await getCdocsEntries();
@@ -91,6 +122,7 @@ export async function getCdocsPages(): Promise<CdocsPage[]> {
         title: entry.data.title,
         description: entry.data.description,
         contentFilters: entry.data.content_filters!,
+        isPrivate: entry.data.private ?? false,
         customizationConfig: configByLang[DEFAULT_LANG],
       }),
     )
@@ -103,6 +135,7 @@ export function buildCdocsPage(p: {
   description?: string;
   contentFilters: CdocContentFilter[];
   customizationConfig: CustomizationConfig;
+  isPrivate?: boolean;
 }): CdocsPage {
   const bareUrl = `/${p.id}/`;
   const filtersManifest = buildFiltersManifest({
@@ -131,6 +164,7 @@ export function buildCdocsPage(p: {
       title: titleVariant(p.title, variant.labels),
       description: describeVariant(p.title, p.description),
     })),
+    isPrivate: p.isPrivate ?? false,
   };
 }
 

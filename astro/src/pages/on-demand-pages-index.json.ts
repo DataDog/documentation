@@ -9,12 +9,17 @@ export const prerender = true;
  */
 
 import type { APIRoute } from "astro";
-import { getCdocsPages } from "@lib/cdocs/pageLists";
+import { getCdocsPages, getPlainProductPages } from "@lib/cdocs/pageLists";
 import { listOnDemandSitemapPaths } from "@lib/sitemap/onDemandPages";
 
 export const GET: APIRoute = async () => {
   return new Response(
-    JSON.stringify(listOnDemandSitemapPaths(await getCdocsPages())),
+    JSON.stringify(
+      listOnDemandSitemapPaths(
+        await getCdocsPages(),
+        await getPlainProductPages(),
+      ),
+    ),
     { headers: { "Content-Type": "application/json; charset=utf-8" } },
   );
 };

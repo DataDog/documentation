@@ -141,6 +141,7 @@ const breadcrumbs = productBreadcrumbs({
   metaImage={entry.data.meta_image}
   contentPath={`${entry.id}.md`}
   enableViewTransitions
+  noindex={entry.data.private}
   toc={!entry.data.disable_toc}
 >
   {
