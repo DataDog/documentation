@@ -25,4 +25,5 @@ cascade:
     {{< nextlink href="/feature_flags/guide/proxy_sdk_traffic" >}}Proxy Feature Flag SDK Traffic{{< /nextlink >}}
     {{< nextlink href="/feature_flags/guide/proxy_server_setup" >}}Set Up a Proxy Server for Feature Flag SDK Traffic{{< /nextlink >}}
     {{< nextlink href="/feature_flags/guide/prevent_response_tampering" >}}Verify Flag Responses with Response Signing{{< /nextlink >}}
+    {{< nextlink href="/feature_flags/guide/pre_auth_targeting_keys" >}}Maintain Consistent Targeting Keys for Pre-Auth Feature Flags{{< /nextlink >}}
 {{< /whatsnext >}}
