@@ -17,28 +17,28 @@ further_reading:
 
 ## Overview
 
-Use [DDSQL][1] in [Datadog Notebooks][2] to run SQL queries on logs stored in BYOC (Bring Your Own Cloud) for Logs indexes. With DDSQL, you can:
+Use [DDSQL][1] in [Datadog Notebooks][2] to run SQL queries on logs stored in BYOC (Bring Your Own Cloud) indexes. With DDSQL, you can:
 
 - Aggregate, bucket, and rank log data
 - Apply string, time, and network functions
 - Use window functions
-- Join logs from more than one BYOC for Logs cluster in a single query
+- Join logs from more than one BYOC cluster in a single query
 
 ## Prerequisites
 
-- A running BYOC for Logs deployment with logs ingested.
+- A running BYOC deployment with logs ingested.
 - Access to [Datadog Notebooks][3].
-- Your BYOC for Logs index name, in the format `byoc--<CLUSTER_NAME>--<INDEX_NAME>`. You can find it in the [Log Explorer][4] under {{< ui >}}BYOC INDEXES{{< /ui >}}.
+- Your BYOC index name, in the format `byoc--<CLUSTER_NAME>--<INDEX_NAME>`. You can find it in the [Log Explorer][4] under {{< ui >}}BYOC INDEXES{{< /ui >}}.
 
-## Query BYOC for Logs
+## Query BYOC logs
 
-To query BYOC for Logs with DDSQL, add a data source cell that selects logs from your BYOC for Logs index. Then query that cell from an analysis cell.
+To query BYOC logs with DDSQL, add a data source cell that selects logs from your BYOC index. Then query that cell from an analysis cell.
 
-### Add a BYOC for Logs data source
+### Add a BYOC data source
 
 1. In a notebook, type `/datasource` and press <kbd>Enter</kbd>, or click the {{< ui >}}Data Source{{< /ui >}} tile at the bottom of the page.
 1. Select {{< ui >}}Logs{{< /ui >}} as the data source.
-1. In the search bar, enter a query that includes your BYOC for Logs index. For example:
+1. In the search bar, enter a query that includes your BYOC index. For example:
 
    ```text
    index:byoc--cluster-1--application service:(checkout OR payments)
@@ -73,7 +73,7 @@ ORDER BY events DESC
 
 For the full list of supported syntax and functions, see the [DDSQL Reference][1].
 
-The following examples use the `app_logs` and `access_logs` data source cells described in the [Add a BYOC for Logs data source](#add-a-byoc-logs-data-source) section. Replace the table and attribute names with your own.
+The following examples use the `app_logs` and `access_logs` data source cells described in the [Add a BYOC data source](#add-a-byoc-data-source) section. Replace the table and attribute names with your own.
 
 ### Latency statistics per service
 
@@ -179,7 +179,7 @@ WHERE rn <= 3
 ORDER BY service, events DESC
 ```
 
-### Join logs from two BYOC for Logs clusters
+### Join logs from two BYOC clusters
 
 Use this query to compare application latency from one cluster with the HTTP server error rate from another cluster.
 

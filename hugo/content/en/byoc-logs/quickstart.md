@@ -15,20 +15,20 @@ aliases:
 ## Overview
 
 Get started with BYOC (Bring Your Own Cloud) for Logs locally in less than 5 minutes. This quickstart covers the following:
-1. Start BYOC for Logs locally using Docker.
+1. Start BYOC locally using Docker.
 2. Verify the cluster status.
 3. Send a "Hello World" log.
 4. View the log in the Datadog Log Explorer.
 
 ## Prerequisites
 
-- Access to BYOC for Logs. Contact your Datadog account team to request access.
+- Access to BYOC. Contact your Datadog account team to request access.
 - **Datadog API Key**: [Get your API key][2].
 - **Docker**: [Install Docker][3].
 
-## Step 1: Start BYOC for Logs
+## Step 1: Start BYOC
 
-Run the following command in your terminal to start a local BYOC for Logs instance. Replace `<YOUR_API_KEY>` with your actual Datadog API Key.
+Run the following command in your terminal to start a local BYOC instance. Replace `<YOUR_API_KEY>` with your actual Datadog API Key.
 
 ```shell
 export DD_API_KEY="<YOUR_API_KEY>"
@@ -43,15 +43,15 @@ docker run -d \
   datadog/cloudprem run
 ```
 
-## Step 2: Verify status in the BYOC for Logs console
+## Step 2: Verify status in the BYOC console
 
-In Datadog, go to the [BYOC for Logs console][4] and check that your cluster is connected. You should see the `connected` status.
+In Datadog, go to the [BYOC console][4] and check that your cluster is connected. You should see the `connected` status.
 
-{{< img src="/cloudprem/quickstart/clouprem_console.png" alt="Screenshot of the BYOC for Logs console showing the cluster connected status" style="width:100%;" >}}
+{{< img src="/cloudprem/quickstart/clouprem_console.png" alt="Screenshot of the BYOC console showing the cluster connected status" style="width:100%;" >}}
 
 ## Step 3: Send a log
 
-In your terminal, send a "Hello World" log entry directly to your local BYOC for Logs instance using the API:
+In your terminal, send a "Hello World" log entry directly to your local BYOC instance using the API:
 
 ```shell
 curl -X POST "http://localhost:7280/api/v2/logs" \
@@ -59,7 +59,7 @@ curl -X POST "http://localhost:7280/api/v2/logs" \
   -H "DD-API-KEY: ${DD_API_KEY}" \
   -d '[
     {
-      "message": "Hello world from BYOC for Logs",
+      "message": "Hello world from BYOC",
       "level": "info",
       "service": "demo"
     }
@@ -70,13 +70,13 @@ curl -X POST "http://localhost:7280/api/v2/logs" \
 
 1. Go to the [Datadog Log Explorer][5].
 2. On the left facet panel, select the checkbox for your index under {{< ui >}}BYOC INDEXES{{< /ui >}}.
-3. You should see your "Hello world from BYOC for Logs" log entry.
+3. You should see your "Hello world from BYOC" log entry.
 
-{{< img src="/cloudprem/quickstart/cloudprem_indexes.png" alt="The BYOC for Logs index selection in the Datadog Log Explorer" style="width:100%;" >}}
+{{< img src="/cloudprem/quickstart/cloudprem_indexes.png" alt="The BYOC index selection in the Datadog Log Explorer" style="width:100%;" >}}
 
 ## Next steps
 
-With BYOC for Logs running, you can:
+With BYOC running, you can:
 - [Send logs with the Datadog Agent][6] to automatically collect logs from your containers.
 - [Send logs with Observability Pipelines][7].
 

@@ -20,7 +20,7 @@ This page tracks releases of the **BYOC (Bring Your Own Cloud) for Logs binary**
 
 ### Check your installed binary version
 
-Look at the `image` field on a BYOC for Logs pod:
+Look at the `image` field on a BYOC pod:
 
 ```shell
 kubectl get pods -n <BYOC_LOGS_NAMESPACE> \
@@ -36,7 +36,7 @@ helm show chart datadog/cloudprem --version <CHART_VERSION> | grep appVersion
 
 ### Upgrade
 
-Binary upgrades ship through the Helm chart. See [Install BYOC for Logs](/byoc-logs/install/) for the chart upgrade command for your platform.
+Binary upgrades ship through the Helm chart. See [Install BYOC](/byoc-logs/install/) for the chart upgrade command for your platform.
 
 ## Releases
 
@@ -116,8 +116,8 @@ Binary upgrades ship through the Helm chart. See [Install BYOC for Logs](/byoc-l
 
 #### Helm chart changes
 
-- Exports `QW_CLUSTER_ID` to all BYOC for Logs pods, using `config.cluster_id` when set.
-- Reports the Kubernetes node name as the `kube_node` OpenTelemetry resource attribute instead of `host.name`. Default EC2 node names are unique only within a VPC, so reporting them as `host.name` could associate BYOC for Logs telemetry with an unrelated host.
+- Exports `QW_CLUSTER_ID` to all BYOC pods, using `config.cluster_id` when set.
+- Reports the Kubernetes node name as the `kube_node` OpenTelemetry resource attribute instead of `host.name`. Default EC2 node names are unique only within a VPC, so reporting them as `host.name` could associate BYOC telemetry with an unrelated host.
 
 ### v0.1.34 — 2026-09-23
 

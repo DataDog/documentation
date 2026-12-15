@@ -22,17 +22,17 @@ aliases:
 
 Use the `search_datadog_logs` tool on the [Datadog MCP (Model Context Protocol) server][1] to query logs stored in BYOC (Bring Your Own Cloud) for Logs indexes. You can access the tool through AI-powered tools and integrations.
 
-**Note**: BYOC for Logs indexes are supported only by `search_datadog_logs`. The `analyze_datadog_logs` tool and the `datadog/querying-patterns` skill do not support BYOC for Logs indexes.
+**Note**: BYOC indexes are supported only by `search_datadog_logs`. The `analyze_datadog_logs` tool and the `datadog/querying-patterns` skill do not support BYOC indexes.
 
 ## Prerequisites
 
-- A running BYOC for Logs deployment with logs ingested.
+- A running BYOC deployment with logs ingested.
 - Access to the [Datadog MCP server][1].
-- Your BYOC for Logs index name (visible in the [Datadog Log Explorer][2] under {{< ui >}}BYOC INDEXES{{< /ui >}}).
+- Your BYOC index name (visible in the [Datadog Log Explorer][2] under {{< ui >}}BYOC INDEXES{{< /ui >}}).
 
-## Querying BYOC for Logs
+## Querying BYOC logs
 
-To query logs stored in BYOC for Logs indexes, use `search_datadog_logs` and specify your BYOC for Logs index name in addition to your standard log query.
+To query logs stored in BYOC indexes, use `search_datadog_logs` and specify your BYOC index name in addition to your standard log query.
 
 For best results, your prompt **should also include**:
 - (Recommended) Time range (for example, "in the last hour", "from the last 24 hours").
@@ -44,26 +44,26 @@ The following table describes the key parameters used with `search_datadog_logs`
 | Parameter | Description | Example |
 |-----------|-------------|---------|
 | `query` | Log search query using Datadog query syntax | `"*"` (all logs), `"service:web"`, `"status:error"` |
-| `indexes` | Array of BYOC for Logs index names to search | `["byoc--dev--main"]` |
+| `indexes` | Array of BYOC index names to search | `["byoc--dev--main"]` |
 | `from` | Start time for the query | `"now-1h"`, `"now-24h"`, `"2024-01-15T00:00:00Z"` |
 | `to` | End time for the query | `"now"`, `"2024-01-15T23:59:59Z"` |
 | `sort` | Sort order for results | `"-timestamp"` (descending), `"timestamp"` (ascending) |
 
 For examples of parameter and natural language queries, see [Advanced query examples](#advanced-query-examples).
 
-### Finding your BYOC for Logs index name
+### Finding your BYOC index name
 
-To find your BYOC for Logs index name:
+To find your BYOC index name:
 
 1. Navigate to the [Datadog Log Explorer][2].
 2. Look for the {{< ui >}}BYOC INDEXES{{< /ui >}} section in the left facet panel.
-3. Your BYOC for Logs indexes are listed there, in the format `byoc--<cluster_id>--<index_name>`.
+3. Your BYOC indexes are listed there, in the format `byoc--<cluster_id>--<index_name>`.
 
-You can also find your index names in the [BYOC for Logs console][3] by selecting a cluster and clicking {{< ui >}}View Indexes{{< /ui >}}.
+You can also find your index names in the [BYOC console][3] by selecting a cluster and clicking {{< ui >}}View Indexes{{< /ui >}}.
 
 ## Advanced query examples
 
-When using AI-powered tools with `search_datadog_logs`, you can ask questions in natural language. The tool translates these into properly formatted BYOC for Logs queries.
+When using AI-powered tools with `search_datadog_logs`, you can ask questions in natural language. The tool translates these into properly formatted BYOC queries.
 
 ### Error logs from a specific service
 **Prompt**:
@@ -109,9 +109,9 @@ When using AI-powered tools with `search_datadog_logs`, you can ask questions in
 
 ## Important notes
 
-- The `indexes` parameter must contain valid BYOC for Logs index names (in the format `byoc--<cluster_id>--<index_name>`).
-- When using natural language queries, explicitly mention your BYOC for Logs index name in your prompt.
-- BYOC for Logs data is queryable in real-time as soon as it is indexed.
+- The `indexes` parameter must contain valid BYOC index names (in the format `byoc--<cluster_id>--<index_name>`).
+- When using natural language queries, explicitly mention your BYOC index name in your prompt.
+- BYOC data is queryable in real-time as soon as it is indexed.
 - Query syntax follows standard [Datadog log search syntax][4].
 
 ## Further reading

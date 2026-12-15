@@ -15,8 +15,8 @@ aliases:
 
 This installation setup walks you through deploying Datadog BYOC (Bring Your Own Cloud) for Logs on Google Kubernetes Engine (GKE).
 
-BYOC for Logs on GKE uses the following Google Cloud services:
-- **Google Kubernetes Engine (GKE)**: Container orchestration platform for running BYOC for Logs components
+BYOC on GKE uses the following Google Cloud services:
+- **Google Kubernetes Engine (GKE)**: Container orchestration platform for running BYOC components
 - **Cloud Storage (GCS)**: Object storage for telemetry data and indexes
 - **Cloud SQL for PostgreSQL**: Managed PostgreSQL database for metadata storage
 - **Workload Identity**: Secure authentication between GKE workloads and Google Cloud services
@@ -111,7 +111,7 @@ kubectl get nodes
 
 ### Step 3: Create Cloud Storage bucket
 
-Create a GCS bucket for BYOC for Logs data storage:
+Create a GCS bucket for BYOC data storage:
 
 ```shell
 export BUCKET_NAME="byoc-logs-data-${PROJECT_ID}"
@@ -147,7 +147,7 @@ gcloud sql instances describe byoc-logs-postgres \
 # Should output: RUNNABLE
 ```
 
-Create the BYOC for Logs database:
+Create the BYOC database:
 ```shell
 gcloud sql databases create byoc-logs \
   --instance=byoc-logs-postgres
@@ -177,13 +177,13 @@ gcloud sql instances patch byoc-logs-postgres \
 
 ### Step 5: Configure IAM and Workload Identity
 
-Create a GCP service account for BYOC for Logs:
+Create a GCP service account for BYOC:
 
 ```shell
 export SERVICE_ACCOUNT_NAME="byoc-logs-sa"
 
 gcloud iam service-accounts create ${SERVICE_ACCOUNT_NAME} \
-  --display-name="BYOC for Logs Service Account" \
+  --display-name="BYOC Service Account" \
   --project=${PROJECT_ID}
 ```
 
@@ -246,7 +246,7 @@ kubectl create secret generic byoc-logs-metastore-config \
   --namespace=datadog-byoc-logs
 ```
 
-### Step 7: Install BYOC for Logs with Helm
+### Step 7: Install BYOC with Helm
 
 Add the Datadog Helm repository:
 
@@ -274,12 +274,12 @@ serviceAccount:
   extraAnnotations:
     iam.gke.io/gcp-service-account: byoc-logs-sa@${YOUR_PROJECT_ID}.iam.gserviceaccount.com
 
-# BYOC for Logs node configuration
+# BYOC node configuration
 config:
   # A meaningful, stable name that identifies the cluster in Datadog.
   cluster_id: <CLUSTER_ID>
   # The root URI where index data is stored. This should be an gs path.
-  # All indexes created in BYOC for Logs are stored under this location.
+  # All indexes created in BYOC are stored under this location.
   default_index_root_uri: gs://${BUCKET_NAME}/indexes
 
 # Internal ingress configuration for access within the VPC
@@ -326,7 +326,7 @@ searcher:
   podSize: xlarge
 ```
 
-Install BYOC for Logs:
+Install BYOC:
 
 ```shell
 helm install byoc-logs datadog/cloudprem \
@@ -363,7 +363,7 @@ kubectl apply -f ingress-values.yaml
 
 ### Step 9: Install Datadog Agent (Recommended)
 
-Install the Datadog Agent to collect metrics from BYOC for Logs components and send them to Datadog.
+Install the Datadog Agent to collect metrics from BYOC components and send them to Datadog.
 
 Create a separate namespace for the Datadog Agent:
 
@@ -423,7 +423,7 @@ Verify the Datadog Agent is running:
 kubectl get pods -n datadog
 ```
 
-Update BYOC for Logs to send metrics to the Datadog Agent's DogStatsD service. Add this to your `values.yaml`:
+Update BYOC to send metrics to the Datadog Agent's DogStatsD service. Add this to your `values.yaml`:
 
 ```yaml
 # DogStatsD configuration - send metrics to Datadog Agent
@@ -433,7 +433,7 @@ dogstatsdServer:
   port: 8125
 ```
 
-Upgrade BYOC for Logs with the new configuration:
+Upgrade BYOC with the new configuration:
 
 ```shell
 helm upgrade byoc-logs datadog/cloudprem \
@@ -476,7 +476,7 @@ kubectl logs -n datadog-byoc-logs -l app.kubernetes.io/component=metastore --tai
 
 ## Uninstall
 
-To completely remove BYOC for Logs:
+To completely remove BYOC:
 
 ```shell
 # Uninstall Helm release
@@ -508,17 +508,17 @@ gcloud container clusters delete ${CLUSTER_NAME} \
 - **Enable Cloud SQL backups** for disaster recovery.
 - **Use regional GKE clusters** for high availability.
 - **Monitor disk usage** on indexer nodes and enable auto-scaling.
-- **Set up alerts** in Datadog for BYOC for Logs component health.
+- **Set up alerts** in Datadog for BYOC component health.
 - **Use private GKE clusters** for enhanced security in production.
-- **Regularly update** BYOC for Logs to the latest version for bug fixes and features.
+- **Regularly update** BYOC to the latest version for bug fixes and features.
 - **Test scaling** in a staging environment before production changes.
 - **Store the database password** in Secret Manager and use External Secrets Operator (ESO) or the Secrets Store CSI Driver to provide the password to metastore pods.
 
 ## Next steps
 
-- Configure your applications to send telemetry to BYOC for Logs
-- Set up dashboards in Datadog to monitor BYOC for Logs performance
-- Review BYOC for Logs metrics and data in your Datadog account
+- Configure your applications to send telemetry to BYOC
+- Set up dashboards in Datadog to monitor BYOC performance
+- Review BYOC metrics and data in your Datadog account
 - Plan capacity based on your data volume
 
 ## Further reading

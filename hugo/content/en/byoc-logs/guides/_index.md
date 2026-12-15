@@ -19,6 +19,6 @@ aliases:
 
 {{< whatsnext desc="Explore the following guides:">}}
    {{< nextlink href="/byoc-logs/guides/query_logs_with_ddsql/" >}}Query BYOC for Logs with DDSQL in Notebooks{{< /nextlink >}}
-   {{< nextlink href="/byoc-logs/guides/query_logs_with_mcp/" >}}Query BYOC for Logs with the Datadog MCP Server{{< /nextlink >}}
-   {{< nextlink href="/byoc-logs/guides/send_otel_logs_observability_pipelines/" >}}Send OpenTelemetry Logs to BYOC for Logs through Observability Pipelines{{< /nextlink >}}
+   {{< nextlink href="/byoc-logs/guides/query_logs_with_mcp/" >}}Query BYOC with the Datadog MCP Server{{< /nextlink >}}
+   {{< nextlink href="/byoc-logs/guides/send_otel_logs_observability_pipelines/" >}}Send OpenTelemetry Logs to BYOC through Observability Pipelines{{< /nextlink >}}
 {{< /whatsnext >}}

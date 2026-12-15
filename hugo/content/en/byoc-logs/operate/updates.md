@@ -16,16 +16,16 @@ further_reading:
 
 BYOC (Bring Your Own Cloud) for Logs includes two customer-deployed components:
 
-- The BYOC for Logs engine, distributed through the `datadog/cloudprem` Helm chart
+- The BYOC engine, distributed through the `datadog/cloudprem` Helm chart
 - The Observability Pipelines Worker (OPW)
 
-The components are versioned independently. Each BYOC for Logs release is a validated version pair, consisting of one version of each component and its corresponding Helm chart. Datadog recommends deploying this version pair; other combinations are not validated as a BYOC for Logs release.
+The components are versioned independently. Each BYOC release is a validated version pair, consisting of one version of each component and its corresponding Helm chart. Datadog recommends deploying this version pair; other combinations are not validated as a BYOC release.
 
 ## Release cadence
 
-Datadog publishes at least one BYOC for Logs engine release per month. Releases may occur more frequently, and patch releases are published as needed. Each engine release includes a corresponding Helm chart and release notes.
+Datadog publishes at least one BYOC engine release per month. Releases may occur more frequently, and patch releases are published as needed. Each engine release includes a corresponding Helm chart and release notes.
 
-A BYOC for Logs release is published when the engine changes or when Datadog adds an OPW update to the validated pair. One component can remain unchanged between releases.
+A BYOC release is published when the engine changes or when Datadog adds an OPW update to the validated pair. One component can remain unchanged between releases.
 
 ## Versioning
 
@@ -41,7 +41,7 @@ Minor and patch updates are intended to remain backward compatible. Datadog does
 
 ## Release communication
 
-Each BYOC for Logs release communication includes:
+Each BYOC release communication includes:
 
 - The release date, release type, and recommended update timeline
 - Changes, fixes, known issues, and release-specific upgrade instructions
@@ -50,7 +50,7 @@ The release communication identifies the version pair in the following format:
 
 | Component | Version |
 |-----------|---------|
-| BYOC for Logs engine | `<ENGINE_VERSION>` (`datadog/cloudprem` Helm chart `<ENGINE_CHART_VERSION>`) |
+| BYOC engine | `<ENGINE_VERSION>` (`datadog/cloudprem` Helm chart `<ENGINE_CHART_VERSION>`) |
 | OPW | `<OPW_VERSION>` (`datadog/observability-pipelines-worker` Helm chart `<OPW_CHART_VERSION>`) |
 
 Use the exact versions listed in the release communication. A component or chart version might not change in every release.

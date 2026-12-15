@@ -7,11 +7,11 @@ aliases:
 
 ## Overview
 
-After installing and configuring BYOC (Bring Your Own Cloud) for Logs, you need to set up log ingestion to start sending log data from your applications and infrastructure. BYOC for Logs supports multiple ingestion methods to accommodate different architectures and requirements.
+After installing and configuring BYOC (Bring Your Own Cloud) for Logs, you need to set up log ingestion to start sending log data from your applications and infrastructure. BYOC supports multiple ingestion methods to accommodate different architectures and requirements.
 
 ## Supported log format
 
-BYOC for Logs accepts logs as **JSON objects** sent to the `/api/v2/logs` endpoint. Each request body must be a JSON array of log objects:
+BYOC accepts logs as **JSON objects** sent to the `/api/v2/logs` endpoint. Each request body must be a JSON array of log objects:
 
 ```json
 [
@@ -21,7 +21,7 @@ BYOC for Logs accepts logs as **JSON objects** sent to the `/api/v2/logs` endpoi
 ```
 
 <div class="alert alert-info">
-<strong>NDJSON (newline-delimited JSON) is not supported.</strong> If your log source sends one JSON object per line without array wrapping, use Observability Pipelines to reformat the payload before sending to BYOC for Logs.
+<strong>NDJSON (newline-delimited JSON) is not supported.</strong> If your log source sends one JSON object per line without array wrapping, use Observability Pipelines to reformat the payload before sending to BYOC.
 </div>
 
 ## Log ingestion methods
@@ -36,7 +36,7 @@ BYOC for Logs accepts logs as **JSON objects** sent to the `/api/v2/logs` endpoi
 
 ### Datadog Lambda Forwarder
 
-The [Datadog Lambda Forwarder][1] can send AWS CloudWatch Logs to BYOC for Logs by setting the `DD_URL` environment variable to your BYOC for Logs endpoint:
+The [Datadog Lambda Forwarder][1] can send AWS CloudWatch Logs to BYOC by setting the `DD_URL` environment variable to your BYOC endpoint:
 
 ```
 DD_URL=<BYOC_LOGS_HOST>
@@ -44,11 +44,11 @@ DD_URL=<BYOC_LOGS_HOST>
 
 The forwarder sends logs to `https://<DD_URL>:443/api/v2/logs`. 
 
-**Note:** API key validation (`/api/v1/validate`) is sent to Datadog SaaS (controlled by `DD_API_URL`), not to BYOC for Logs. This means you need a valid Datadog API key even when forwarding to BYOC for Logs.
+**Note:** API key validation (`/api/v1/validate`) is sent to Datadog SaaS (controlled by `DD_API_URL`), not to BYOC. This means you need a valid Datadog API key even when forwarding to BYOC.
 
 ### OpenTelemetry
 
-BYOC for Logs can receive logs from OpenTelemetry collectors through Observability Pipelines. See [Send OTel logs to BYOC for Logs with Observability Pipelines][2] for setup instructions.
+BYOC can receive logs from OpenTelemetry collectors through Observability Pipelines. See [Send OTel logs to BYOC with Observability Pipelines][2] for setup instructions.
 
 [1]: /serverless/libraries_integrations/forwarder/
 [2]: /byoc-logs/guides/send_otel_logs_observability_pipelines/

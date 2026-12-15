@@ -23,14 +23,14 @@ BYOC (Bring Your Own Cloud) for Logs is Datadog's log management solution for or
 
 ## Get started
 
-{{< whatsnext desc="Follow our guides to get BYOC for Logs up and running:">}}
-  {{< nextlink href="/byoc-logs/introduction/" >}}What is BYOC for Logs?{{< /nextlink >}}
-  {{< nextlink href="/byoc-logs/quickstart/" >}}Quickstart: Run BYOC for Logs locally in 5 minutes{{< /nextlink >}}
-  {{< nextlink href="/byoc-logs/install/" >}}Installation - Deploy BYOC for Logs on AWS, GCP, or Azure{{< /nextlink >}}
+{{< whatsnext desc="Follow our guides to get BYOC up and running:">}}
+  {{< nextlink href="/byoc-logs/introduction/" >}}What is BYOC?{{< /nextlink >}}
+  {{< nextlink href="/byoc-logs/quickstart/" >}}Quickstart: Run BYOC locally in 5 minutes{{< /nextlink >}}
+  {{< nextlink href="/byoc-logs/install/" >}}Installation - Deploy BYOC on AWS, GCP, or Azure{{< /nextlink >}}
   {{< nextlink href="/byoc-logs/install/datadog_operator/" >}}Datadog Operator - Deploy a new BYOC cluster and Observability Pipelines Workers{{< /nextlink >}}
-  {{< nextlink href="/byoc-logs/ingest/agent/" >}}Ingest Logs - Configure the Datadog Agent to send logs to BYOC for Logs{{< /nextlink >}}
+  {{< nextlink href="/byoc-logs/ingest/agent/" >}}Ingest Logs - Configure the Datadog Agent to send logs to BYOC{{< /nextlink >}}
   {{< nextlink href="/byoc-logs/operate/search_logs" >}}Search Logs - Explore your logs in the Datadog Log Explorer{{< /nextlink >}}
-  {{< nextlink href="/byoc-logs/guides/" >}}Guides - Step-by-step guides for BYOC for Logs features and integrations{{< /nextlink >}}
+  {{< nextlink href="/byoc-logs/guides/" >}}Guides - Step-by-step guides for BYOC features and integrations{{< /nextlink >}}
 {{< /whatsnext >}}
 
 ## Further reading

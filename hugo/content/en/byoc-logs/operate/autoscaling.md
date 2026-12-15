@@ -25,7 +25,7 @@ The following Helm instructions cover indexers and standalone compactors. For a 
 
 Before you enable autoscaling, you need:
 
-- A BYOC for Logs deployment installed with the `datadog/cloudprem` Helm chart.
+- A BYOC deployment installed with the `datadog/cloudprem` Helm chart.
 - Chart version `0.4.6` or later for standalone compactor autoscaling.
 - Kubernetes Metrics Server, or another metrics API implementation, installed in the cluster.
 - Enough node capacity for the maximum number of indexer and compactor pods.
@@ -89,7 +89,7 @@ indexer:
 
 ## Apply the configuration
 
-Add the autoscaling values to your BYOC for Logs values file, then upgrade your release:
+Add the autoscaling values to your BYOC values file, then upgrade your release:
 
 ```shell
 helm upgrade <RELEASE_NAME> datadog/cloudprem \
@@ -99,7 +99,7 @@ helm upgrade <RELEASE_NAME> datadog/cloudprem \
 
 ## Verify the HPAs
 
-List HPAs in the BYOC for Logs namespace:
+List HPAs in the BYOC namespace:
 
 ```shell
 kubectl get hpa -n <NAMESPACE_NAME>

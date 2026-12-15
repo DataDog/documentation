@@ -18,26 +18,26 @@ further_reading:
 
 ## Overview
 
-{{< img src="/cloudprem/overview_architecture_v2.png" alt="BYOC for Logs architecture showing log sources sending data through Observability Pipelines to the BYOC for Logs engine. The engine contains indexers, compactors, searchers, a control plane, a metastore, and a janitor, and uses object storage and PostgreSQL. Searchers connect to the Datadog UI." style="width:100%;" >}}
+{{< img src="/cloudprem/overview_architecture_v2.png" alt="BYOC for Logs architecture showing log sources sending data through Observability Pipelines to the BYOC engine. The engine contains indexers, compactors, searchers, a control plane, a metastore, and a janitor, and uses object storage and PostgreSQL. Searchers connect to the Datadog UI." style="width:100%;" >}}
 
-BYOC (Bring Your Own Cloud) for Logs consists of two main blocks:
+BYOC (Bring Your Own Cloud) consists of two main blocks:
 
 - [**Observability Pipelines**][1] collects, processes, and routes logs.
-- The **BYOC for Logs engine** indexes, stores, and queries logs. Datadog distributes the engine as the `datadog/cloudprem` Docker image.
+- The **BYOC engine** indexes, stores, and queries logs. Datadog distributes the engine as the `datadog/cloudprem` Docker image.
 
-The Observability Pipelines Worker and the BYOC for Logs engine process log data in your environment. Datadog hosts the pipeline configuration UI and Log Explorer, and routes queries to the engine.
+The Observability Pipelines Worker and the BYOC engine process log data in your environment. Datadog hosts the pipeline configuration UI and Log Explorer, and routes queries to the engine.
 
-The BYOC for Logs engine separates compute from object storage. You can scale ingestion, compaction, and search independently based on workload demand while keeping log data in your object storage.
+The BYOC engine separates compute from object storage. You can scale ingestion, compaction, and search independently based on workload demand while keeping log data in your object storage.
 
 ## Architecture components
 
 ### Observability Pipelines
 
-Observability Pipelines is the ingestion block for BYOC for Logs. The Observability Pipelines Worker receives logs from Datadog Agents and other sources, applies the processing rules defined in your pipeline, and routes the processed logs to the BYOC for Logs engine. You configure the pipeline in Datadog, and the Worker runs in your environment.
+Observability Pipelines is the ingestion block for BYOC. The Observability Pipelines Worker receives logs from Datadog Agents and other sources, applies the processing rules defined in your pipeline, and routes the processed logs to the BYOC engine. You configure the pipeline in Datadog, and the Worker runs in your environment.
 
-### BYOC for Logs engine
+### BYOC engine
 
-The BYOC for Logs engine runs in your environment. In Kubernetes deployments, the `datadog/cloudprem` image runs with different roles:
+The BYOC engine runs in your environment. In Kubernetes deployments, the `datadog/cloudprem` image runs with different roles:
 
 **Indexers**
 : Receive processed logs from Observability Pipelines, create index files called *splits*, and write the splits to object storage.
@@ -71,7 +71,7 @@ The engine uses two data stores in your environment:
 Logs remain in your environment throughout ingestion:
 
 1. Applications and other sources send logs to an **Observability Pipelines Worker**.
-2. The Worker processes the logs and routes them to the BYOC for Logs engine.
+2. The Worker processes the logs and routes them to the BYOC engine.
 3. **Indexers** create splits in object storage and register their metadata through the metastore.
 4. **Compactors** asynchronously merge splits on dedicated nodes and write the merged splits back to object storage.
 
@@ -79,7 +79,7 @@ Logs remain in your environment throughout ingestion:
 
 ### Query path
 
-When you search BYOC for Logs data in Log Explorer, the query travels over a secure connection between Datadog and the BYOC for Logs engine:
+When you search BYOC data in Log Explorer, the query travels over a secure connection between Datadog and the BYOC engine:
 
 1. The Datadog UI sends the search query to Datadog's backend.
 2. Datadog forwards the query to the engine through a reverse connection or ingress.
@@ -90,7 +90,7 @@ When you search BYOC for Logs data in Log Explorer, the query travels over a sec
 
 ## Connection to Datadog UI
 
-Connect the Datadog UI to the BYOC for Logs engine in one of the following ways. Deployments managed by the [Datadog Operator][4] support only the reverse connection:
+Connect the Datadog UI to the BYOC engine in one of the following ways. Deployments managed by the [Datadog Operator][4] support only the reverse connection:
 
 - **[Reverse connection][2]**: Let the engine initiate a secure connection to Datadog.
 - **[External requests from Datadog][3]**: Provide Datadog with a DNS endpoint and configure a public ingress to accept requests.

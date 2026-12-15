@@ -18,23 +18,23 @@ further_reading:
 ---
 
 ## Overview
-This document provides configuration steps for using the Datadog Agent to send logs to a Datadog BYOC (Bring Your Own Cloud) for Logs deployment. Unlike the Datadog SaaS platform, BYOC for Logs requires specific Agent configurations to ensure logs are enriched with necessary host-level tags and sent to the correct endpoint. This guide covers how to set these configurations for the most common deployment methods.
+This document provides configuration steps for using the Datadog Agent to send logs to a Datadog BYOC (Bring Your Own Cloud) for Logs deployment. Unlike the Datadog SaaS platform, BYOC requires specific Agent configurations to ensure logs are enriched with necessary host-level tags and sent to the correct endpoint. This guide covers how to set these configurations for the most common deployment methods.
 
 ## Key requirements
-To send logs with the Datadog Agent to BYOC for Logs, you must configure two environment variables:
+To send logs with the Datadog Agent to BYOC, you must configure two environment variables:
 
 `DD_LOGS_CONFIG_LOGS_DD_URL`
-: Set this to your BYOC for Logs indexer endpoint, usually `http://<RELEASE_NAME>-indexer.<NAMESPACE_NAME>.svc.cluster.local:7280`. This tells the Agent where to send the logs
+: Set this to your BYOC indexer endpoint, usually `http://<RELEASE_NAME>-indexer.<NAMESPACE_NAME>.svc.cluster.local:7280`. This tells the Agent where to send the logs
 
 `DD_LOGS_CONFIG_EXPECTED_TAGS_DURATION`
-: (Optional) This is an optional but highly recommended variable. Set it to a large value, like "100000" (approximately 5 years). This ensures the Agent adds host-level tags to every log it sends. The Datadog SaaS platform automatically enriches logs with these tags after ingestion, but BYOC for Logs requires the Agent to add them upfront.
+: (Optional) This is an optional but highly recommended variable. Set it to a large value, like "100000" (approximately 5 years). This ensures the Agent adds host-level tags to every log it sends. The Datadog SaaS platform automatically enriches logs with these tags after ingestion, but BYOC requires the Agent to add them upfront.
 
 ### Proxy
 
-If you have configured the Datadog Agent to use a proxy and BYOC for Logs is hosted in your internal network, you need to configure the `no_proxy` setting so the Agent can send logs directly to BYOC for Logs without passing through the proxy.
+If you have configured the Datadog Agent to use a proxy and BYOC is hosted in your internal network, you need to configure the `no_proxy` setting so the Agent can send logs directly to BYOC without passing through the proxy.
 
 ```yaml
-# In the no_proxy section, add the BYOC for Logs DNS
+# In the no_proxy section, add the BYOC DNS
 no_proxy:
  - http://<RELEASE_NAME>-indexer.<NAMESPACE_NAME>.svc.cluster.local:7280
 ```
@@ -86,7 +86,7 @@ spec:
 
 ### Endpoint configuration
 
-The Datadog Agent can be configured to send logs to BYOC for Logs using different endpoints:
+The Datadog Agent can be configured to send logs to BYOC using different endpoints:
 
 {{% collapse-content title="Internal cluster endpoint" level="h4" expanded=false %}}
 Recommended for in-cluster agents:
@@ -182,13 +182,13 @@ Use `kubectl exec` to check the Agent's status and confirm it is configured to s
 # Check Agent status and logs configuration
 kubectl exec -it <datadog-agent-pod> -- agent status | grep -A 10 "Logs Agent"
 
-# Check Agent logs for BYOC for Logs connection
+# Check Agent logs for BYOC connection
 kubectl logs <datadog-agent-pod> | grep -i cloudprem
 ```
 
-### Check logs are indexed in BYOC for Logs
+### Check logs are indexed in BYOC
 
-Run this command to query the BYOC for Logs searcher and verify that it's indexing the JSON logs.
+Run this command to query the BYOC searcher and verify that it's indexing the JSON logs.
 
 ```shell
 kubectl exec -it <RELEASE_NAME>-searcher-0 -n <NAMESPACE_NAME> -- curl 'http://localhost:7280/api/v1/datadog/search?query='
@@ -201,10 +201,10 @@ kubectl exec -it <RELEASE_NAME>-searcher-0 -n <NAMESPACE_NAME> -- curl 'http://l
 - Check Agent pod logs: `kubectl logs <datadog-agent-pod>`
 - Ensure log collection is enabled: `DD_LOGS_ENABLED=true`
 
-**BYOC for Logs not receiving logs**:
-- Check BYOC for Logs indexer logs: `kubectl logs -n <NAMESPACE_NAME> -l app=<RELEASE_NAME>-indexer`
-- Verify network connectivity between Agent and BYOC for Logs indexer
-- Confirm BYOC for Logs service is running: `kubectl get pods -n <NAMESPACE_NAME>`
+**BYOC not receiving logs**:
+- Check BYOC indexer logs: `kubectl logs -n <NAMESPACE_NAME> -l app=<RELEASE_NAME>-indexer`
+- Verify network connectivity between Agent and BYOC indexer
+- Confirm BYOC service is running: `kubectl get pods -n <NAMESPACE_NAME>`
 
 ## Further reading
 

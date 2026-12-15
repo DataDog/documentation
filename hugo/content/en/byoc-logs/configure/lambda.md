@@ -19,24 +19,24 @@ aliases:
 ## Overview
 
 BYOC (Bring Your Own Cloud) for Logs can offload leaf search operations to AWS Lambda for horizontal scaling. When the local search queue becomes saturated, overflow splits are automatically sent to Lambda functions for processing.
-This allows BYOC for Logs to handle traffic spikes without provisioning additional searcher nodes.
+This allows BYOC to handle traffic spikes without provisioning additional searcher nodes.
 
 ## Startup validation
 
-When a Lambda configuration is defined, BYOC for Logs performs a dry run invocation at startup to verify that:
+When a Lambda configuration is defined, BYOC performs a dry run invocation at startup to verify that:
 - The Lambda function exists
-- The function version matches the running BYOC for Logs binary
+- The function version matches the running BYOC binary
 - The invoker has permission to call the function
 
 ## Prerequisite: IAM permissions
 
 Lambda search offloading requires specific permissions for two separate IAM roles:
-- **The BYOC for Logs node role**: the role attached to the Kubernetes nodes (or pod identity) running BYOC for Logs. The role is defined in the `serviceAccount` section of your `values.yaml`. This role needs permissions to invoke and deploy the Lambda function.
+- **The BYOC node role**: the role attached to the Kubernetes nodes (or pod identity) running BYOC. The role is defined in the `serviceAccount` section of your `values.yaml`. This role needs permissions to invoke and deploy the Lambda function.
 - **The Lambda execution role**: the role assumed by the Lambda function itself at runtime. This role needs read access to your index data in S3. Its ARN must be set in the `config.searcher.lambda.auto_deploy.execution_role_arn` key. For more details, see the [Configuration](#configuration) section.
 
-### BYOC for Logs node permissions
+### BYOC node permissions
 
-The IAM role running BYOC for Logs needs the following permissions to invoke and deploy the Lambda function:
+The IAM role running BYOC needs the following permissions to invoke and deploy the Lambda function:
 
 ```json
 {
@@ -127,7 +127,7 @@ Optionally, to capture Lambda logs in CloudWatch, add the following permissions 
 
 ## Configuration
 
-<div class="alert alert-warning">The Lambda configuration <strong>must be valid</strong> for the BYOC for Logs searcher to start.</div>
+<div class="alert alert-warning">The Lambda configuration <strong>must be valid</strong> for the BYOC searcher to start.</div>
 
 After setting up the [IAM permissions](#prerequisite-iam-permissions), add a `lambda` section under `config.searcher` in your Helm chart values file to enable Lambda offloading:
 

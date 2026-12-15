@@ -20,7 +20,7 @@ private: true
 
 ## Overview
 
-This documentation walks you through the process of installing BYOC (Bring Your Own Cloud) for Logs on any Kubernetes cluster using PostgreSQL for metadata storage and MinIO for S3-compatible object storage.
+This documentation walks you through the process of installing BYOC (Bring Your Own Cloud) on any Kubernetes cluster using PostgreSQL for metadata storage and MinIO for S3-compatible object storage.
 
 This setup is ideal for environments where you manage your own infrastructure or don't use a major cloud provider's managed services.
 
@@ -43,7 +43,7 @@ Before you begin, confirm you have:
   kubectl get nodes
   ```
 
-- A **Datadog account** with the BYOC for Logs feature enabled
+- A **Datadog account** with the BYOC feature enabled
 
 - A **[Datadog API key][1]**
 
@@ -55,7 +55,7 @@ Before you begin, confirm you have:
   - Password
 
 - A **MinIO instance** accessible from your Kubernetes cluster, with:
-  - A bucket created for BYOC for Logs data (for example, `byoc-logs`)
+  - A bucket created for BYOC data (for example, `byoc-logs`)
   - An access key and secret key with read/write permissions on the bucket
   - The MinIO endpoint URL (for example, `http://minio.minio.svc.cluster.local:9000`)
 
@@ -85,10 +85,10 @@ If successful, the command lists the contents of your MinIO bucket.
 
 ## Installation steps
 
-1. [Install the BYOC for Logs Helm chart](#install-the-byoc-logs-helm-chart)
+1. [Install the BYOC Helm chart](#install-the-byoc-helm-chart)
 2. [Verify installation](#verification)
 
-## Install the BYOC for Logs Helm chart
+## Install the BYOC Helm chart
 
 1. Add and update the Datadog Helm repository:
    ```shell
@@ -170,12 +170,12 @@ serviceAccount:
   create: true
   name: byoc-logs
 
-# BYOC for Logs node configuration
+# BYOC node configuration
 config:
   # A meaningful, stable name that identifies the cluster in Datadog.
   cluster_id: <CLUSTER_ID>
   # The root URI where index data is stored. This should be an S3-compatible path pointing to your MinIO bucket.
-  # All indexes created in BYOC for Logs are stored under this location.
+  # All indexes created in BYOC are stored under this location.
   default_index_root_uri: s3://<BUCKET_NAME>/indexes
   storage:
     s3:
@@ -265,7 +265,7 @@ janitor:
 
 ### Check deployment status
 
-Verify that all BYOC for Logs components are running:
+Verify that all BYOC components are running:
 
 ```shell
 kubectl get pods -n <NAMESPACE_NAME>
@@ -304,7 +304,7 @@ kubectl logs -n <NAMESPACE_NAME> -l app.kubernetes.io/component=indexer --tail=5
 
 ## Uninstall
 
-To uninstall BYOC for Logs:
+To uninstall BYOC:
 
 ```shell
 helm uninstall <RELEASE_NAME> -n <NAMESPACE_NAME>
@@ -318,7 +318,7 @@ kubectl delete namespace <NAMESPACE_NAME>
 
 ## Next step
 
-**[Set up log ingestion with Datadog Agent][2]** - Configure the Datadog Agent to send logs to BYOC for Logs
+**[Set up log ingestion with Datadog Agent][2]** - Configure the Datadog Agent to send logs to BYOC
 
 ## Further reading
 

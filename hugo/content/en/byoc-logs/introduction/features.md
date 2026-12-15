@@ -30,8 +30,8 @@ Datadog BYOC (Bring Your Own Cloud) for Logs brings core Log Explorer capabiliti
 
 ### Dashboards and monitors
 
-- Dashboards with BYOC for Logs data
-- Log monitors on BYOC for Logs indexes
+- Dashboards with BYOC data
+- Log monitors on BYOC indexes
 
 ### Index management
 
@@ -43,9 +43,9 @@ Datadog BYOC (Bring Your Own Cloud) for Logs brings core Log Explorer capabiliti
 
 ### Correlation
 
-- Correlation from a log in BYOC for Logs to metrics sent to Datadog SaaS
-- Correlation from a log in BYOC for Logs to traces sent to Datadog SaaS
-- Correlation from a log in BYOC for Logs to processes sent to Datadog SaaS
+- Correlation from a log in BYOC to metrics sent to Datadog SaaS
+- Correlation from a log in BYOC to traces sent to Datadog SaaS
+- Correlation from a log in BYOC to processes sent to Datadog SaaS
 
 ### Processing
 
@@ -57,11 +57,11 @@ Datadog BYOC (Bring Your Own Cloud) for Logs brings core Log Explorer capabiliti
 - Bits Investigation (Preview)
 - MCP Server (Preview)
 
-<div class="alert alert-info">Bits Investigation and MCP Server are in Preview. Queries these features run against BYOC for Logs data might have reduced performance.</div>
+<div class="alert alert-info">Bits Investigation and MCP Server are in Preview. Queries these features run against BYOC data might have reduced performance.</div>
 
 ## Unsupported features
 
-BYOC for Logs does not support the following features:
+BYOC does not support the following features:
 
 - SIEM
 - Watchdog

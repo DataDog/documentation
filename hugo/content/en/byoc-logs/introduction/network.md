@@ -14,7 +14,7 @@ This document provides an overview of how BYOC (Bring Your Own Cloud) for Logs a
 
 [Operator-managed BYOC deployments][2] use this connection method. They do not require a public Ingress for Datadog queries or index management.
 
-By default, BYOC for Logs **searcher** pods initiate an outbound WebSocket connection to Datadog using your API key. Each searcher pod maintains its own connection to `wss://<DD_SITE>/api/unstable/cloudprem-connection-gateway/connect`.
+By default, BYOC **searcher** pods initiate an outbound WebSocket connection to Datadog using your API key. Each searcher pod maintains its own connection to `wss://<DD_SITE>/api/unstable/cloudprem-connection-gateway/connect`.
 
 Datadog recommends this setup because:
 - **No inbound ports need to be opened** in your network.
@@ -25,15 +25,15 @@ Datadog recommends this setup because:
 
 | Data | Direction | Description |
 |------|-----------|-------------|
-| Search queries | Datadog → BYOC for Logs | Queries from Log Explorer, dashboards, monitors |
-| Query results | BYOC for Logs → Datadog | Matching log entries returned for display |
-| Index management | Datadog → BYOC for Logs | Index creation, updates, deletion |
+| Search queries | Datadog → BYOC | Queries from Log Explorer, dashboards, monitors |
+| Query results | BYOC → Datadog | Matching log entries returned for display |
+| Index management | Datadog → BYOC | Index creation, updates, deletion |
 
 ### Network requirements
 
 Searcher pods require **outbound HTTPS (port 443)** access to your Datadog site (for example, `app.datadoghq.com`). No inbound connectivity is required.
 
-If your environment uses an HTTP proxy, BYOC for Logs supports standard proxy configuration with `HTTPS_PROXY`, `ALL_PROXY`, and `NO_PROXY` environment variables.
+If your environment uses an HTTP proxy, BYOC supports standard proxy configuration with `HTTPS_PROXY`, `ALL_PROXY`, and `NO_PROXY` environment variables.
 
 ### Which pods connect to Datadog
 
@@ -43,9 +43,9 @@ Only **searcher** pods establish the reverse connection. Indexers, the control p
 
 ## Public ingress (optional)
 
-It is also possible to configure BYOC for Logs to deploy a public ingress so Datadog can establish the connection in the other direction.
+It is also possible to configure BYOC to deploy a public ingress so Datadog can establish the connection in the other direction.
 
-The public ingress enables Datadog to manage and query BYOC for Logs clusters over the public internet. It provides secure access to the BYOC for Logs gRPC API using mTLS authentication. You can find more information about BYOC for Logs ingress in its [configuration page][1].
+The public ingress enables Datadog to manage and query BYOC clusters over the public internet. It provides secure access to the BYOC gRPC API using mTLS authentication. You can find more information about BYOC ingress in its [configuration page][1].
 
 ## Further reading
 

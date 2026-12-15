@@ -9,11 +9,11 @@ aliases:
 
 Manage your BYOC (Bring Your Own Cloud) for Logs deployment with guides on sizing, autoscaling, monitoring, and troubleshooting.
 
-{{< whatsnext desc="Operate BYOC for Logs:">}}
+{{< whatsnext desc="Operate BYOC:">}}
   {{< nextlink href="/byoc-logs/operate/sizing/" >}}Sizing Guide{{< /nextlink >}}
   {{< nextlink href="/byoc-logs/operate/object_storage_requests/" >}}Object Storage Request Estimation{{< /nextlink >}}
   {{< nextlink href="/byoc-logs/operate/autoscaling/" >}}Autoscale Indexers and Compactors{{< /nextlink >}}
-  {{< nextlink href="/byoc-logs/operate/monitoring/" >}}Monitor BYOC for Logs{{< /nextlink >}}
+  {{< nextlink href="/byoc-logs/operate/monitoring/" >}}Monitor BYOC{{< /nextlink >}}
   {{< nextlink href="/byoc-logs/operate/search_logs/" >}}Search Logs{{< /nextlink >}}
   {{< nextlink href="/byoc-logs/operate/best_practices/" >}}Production Best Practices{{< /nextlink >}}
   {{< nextlink href="/byoc-logs/operate/disk_buffer_durability/" >}}Configure Disk Buffer Durability{{< /nextlink >}}
