@@ -38,7 +38,7 @@ For what Entity Packs provide in general, and the permissions they require, see 
 
 Datadog reads your directory through the [Microsoft Graph API][2], authenticating as an Azure app registration that you grant application permissions to and that a tenant administrator consents to. Datadog requests read-only access; it does not write to your directory.
 
-Unlike the other Entity Packs, Microsoft Entra ID builds on the [Datadog Azure integration][10] rather than on a credential you enter directly in Cloud SIEM. The app registration that backs the Entity Pack is the same one the Azure integration uses, and it must have resource collection enabled. If you already run the Azure integration, most of the setup is done; you are adding two Microsoft Graph permissions to an existing app registration.
+The Microsoft Entra ID Entity Pack builds on the [Datadog Azure integration][10] rather than on a credential you enter directly in Cloud SIEM. The app registration that backs the Entity Pack is the same one the Azure integration uses, and it must have resource collection enabled. If you already run the Azure integration, most of the setup is done; you are adding two Microsoft Graph permissions to an existing app registration.
 
 ## Prerequisites
 
