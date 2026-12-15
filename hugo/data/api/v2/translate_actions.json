@@ -553,55 +553,55 @@
     "summary": "Get a Bits AI investigation"
   },
   "ListAiGatewayBudgets": {
-    "description": "List spend budgets for the organization, including active-window spend and effective capacity.",
+    "description": "List spend budgets for the organization, including active-window spend and effective capacity.\nRequires `ai_gateway_config_read` and budget View. Hidden budgets are omitted before loading their detailed usage.\nThis visible collection must not be used to reconstruct complete organization spend totals.",
     "summary": "List AI Gateway budgets"
   },
   "CreateAiGatewayBudget": {
-    "description": "Create a spend budget. Scope tags may include provider, model, and custom dimensions.\nReserved metadata keys are rejected.",
+    "description": "Create a spend budget. Scope tags may include provider, model, and custom dimensions.\nReserved metadata keys are rejected.\nCreation uses the existing coarse configuration-write permission.\nSupply `bindings` to set initial View/Edit grants before the budget is created. The caller must retain Edit access,\nand a failed initial policy write prevents creation. Invalid bindings return HTTP 400; policy-write authorization\ndenials return HTTP 403. Omit `bindings` or send an empty list to use unrestricted defaults.\nTo change sharing after creation, update the restriction policy using the returned budget UUID.",
     "summary": "Create an AI Gateway budget",
     "request_description": "",
     "request_schema_description": "Request to create an AI Gateway budget."
   },
   "DeleteAiGatewayBudget": {
-    "description": "Archive a spend budget by ID while retaining its accounting history.",
+    "description": "Archive a spend budget by ID while retaining its accounting history.\nRequires parent-budget View and Edit in addition to the existing coarse permission.\nChild counters and historical windows inherit access from the immutable parent budget UUID.\nHidden and absent budgets return 404. Visible budgets without Edit return 403. Archiving retains the restriction policy and accounting history.",
     "summary": "Archive an AI Gateway budget"
   },
   "GetAiGatewayBudget": {
-    "description": "Get a spend budget by ID, including its capacity, scope, reset window, warning threshold, and enforcement mode.",
+    "description": "Get a spend budget by ID, including its capacity, scope, reset window, warning threshold, and enforcement mode.\nRequires parent-budget View in addition to the existing coarse permission.\nChild counters and historical windows inherit access from the immutable parent budget UUID.\nHidden and absent budgets return 404.",
     "summary": "Get an AI Gateway budget"
   },
   "UpdateAiGatewayBudget": {
-    "description": "Update a budget's mutable definition. Only the attributes sent are changed. Capacity changes apply to future\naccounting periods unless `apply_to_current_period` is true.\n\nYou can change the budget's scope (the requests it covers): `user_id`, `team_id`, and `tags` on a budget\nwithout a selector, or the `values` of each `selector` entry on a template budget. New requests match the\nnew scope shortly after the update. Spend already counted in the current period is kept unless\n`track_existing` is true, which recounts the period with the new scope. If the scope change is saved but its\nrecount fails (`track_existing_status` is `failed`), finish it with an update that sets `track_existing` to\n`true` and passes the `scope_updated_at` from that response as `expected_scope_updated_at`, so the retry\nrecounts the same scope. The window policy and a template budget's dimensions and `per_value` splits cannot change. To\nchange them, create a new budget.\n\nReturns 400 when a scope attribute does not apply to the budget or a selector change alters its dimensions\nor `per_value` flags or breaks the list rules described on `selector`. If the request sends a scope\nattribute, returns 403 when the current or new scope names a provider or model you cannot view. Returns 409\nwhen the new scope duplicates another budget or the scope changed concurrently, including when\n`expected_scope_updated_at` no longer matches. That check detects only scope changes whose timestamps differ\nat millisecond precision.",
+    "description": "Update a budget's mutable definition. Only the attributes sent are changed. Capacity changes apply to future\naccounting periods unless `apply_to_current_period` is true.\n\nYou can change the budget's scope (the requests it covers): `user_id`, `team_id`, and `tags` on a budget\nwithout a selector, or the `values` of each `selector` entry on a template budget. New requests match the\nnew scope shortly after the update. Spend already counted in the current period is kept unless\n`track_existing` is true, which recounts the period with the new scope. If the scope change is saved but its\nrecount fails (`track_existing_status` is `failed`), finish it with an update that sets `track_existing` to\n`true` and passes the `scope_updated_at` from that response as `expected_scope_updated_at`, so the retry\nrecounts the same scope. The window policy and a template budget's dimensions and `per_value` splits cannot change. To\nchange them, create a new budget.\n\nReturns 400 when a scope attribute does not apply to the budget or a selector change alters its dimensions\nor `per_value` flags or breaks the list rules described on `selector`. If the request sends a scope\nattribute, returns 403 when the current or new scope names a provider or model you cannot view. Returns 409\nwhen the new scope duplicates another budget or the scope changed concurrently, including when\n`expected_scope_updated_at` no longer matches. That check detects only scope changes whose timestamps differ\nat millisecond precision.\n\nRequires parent-budget View and Edit in addition to the existing coarse permission.\nChild counters and historical windows inherit access from the immutable parent budget UUID.\nHidden and absent budgets return 404. Visible budgets without Edit return 403.",
     "summary": "Update an AI Gateway budget",
     "request_description": "",
     "request_schema_description": "Request to update an AI Gateway budget."
   },
   "GetAiGatewayBudgetCurrentPeriod": {
-    "description": "Get the active accounting window, enforced capacity, and current spend.",
+    "description": "Get the active accounting window, enforced capacity, and current spend.\nRequires parent-budget View in addition to the existing coarse permission.\nChild counters and historical windows inherit access from the immutable parent budget UUID.\nHidden and absent budgets return 404.",
     "summary": "Get an AI Gateway budget's current period"
   },
   "ListAiGatewayBudgetInstances": {
-    "description": "List instance counters for an accounting window. Legacy fixed-scope budgets return one pooled row with an empty instance_key. Omit window to use the current window. Use split_dim to keep only counters that match every given dimension value.",
+    "description": "List instance counters for an accounting window. Legacy fixed-scope budgets return one pooled row with an empty instance_key. Omit window to use the current window. Use split_dim to keep only counters that match every given dimension value.\nRequires parent-budget View in addition to the existing coarse permission.\nChild counters and historical windows inherit access from the immutable parent budget UUID.\nHidden and absent budgets return 404.",
     "summary": "List AI Gateway budget instances"
   },
   "OverrideAiGatewayBudgetInstanceCapacity": {
-    "description": "Override active-period capacity for one instance of a template budget, identified by its instance_key. Other instances and the budget's default capacity are unchanged. The override is retained in the budget adjustment audit history. Returns 404 when the instance has no counter in the active period. Not supported for legacy fixed-scope budgets.",
+    "description": "Override active-period capacity for one instance of a template budget, identified by its instance_key. Other instances and the budget's default capacity are unchanged. The override is retained in the budget adjustment audit history. Returns 404 when the instance has no counter in the active period. Not supported for legacy fixed-scope budgets.\nRequires parent-budget View and Edit in addition to the existing coarse permission.\nChild counters and historical windows inherit access from the immutable parent budget UUID.\nHidden and absent budgets return 404. Visible budgets without Edit return 403.",
     "summary": "Override a budget instance's capacity",
     "request_description": "",
     "request_schema_description": "Request to override one budget instance's active-period capacity."
   },
   "ListAiGatewayBudgetInstanceDimensions": {
-    "description": "Search the values that a template budget's split dimensions take across its instance counters in an accounting window. Each dimension returns its top values by spend, with counter counts. Use query or value to narrow results and limit to cap them. The truncated field reports whether more values matched. Each dimension's values are counted under the other dimensions' split_dim filters, so a dimension's own filter does not hide its alternatives. Legacy fixed-scope budgets return an empty list.",
+    "description": "Search the values that a template budget's split dimensions take across its instance counters in an accounting window. Each dimension returns its top values by spend, with counter counts. Use query or value to narrow results and limit to cap them. The truncated field reports whether more values matched. Each dimension's values are counted under the other dimensions' split_dim filters, so a dimension's own filter does not hide its alternatives. Legacy fixed-scope budgets return an empty list.\nRequires parent-budget View in addition to the existing coarse permission.\nChild counters and historical windows inherit access from the immutable parent budget UUID.\nHidden and absent budgets return 404.",
     "summary": "List AI Gateway budget instance dimension values"
   },
   "ResetAiGatewayBudgetInstanceSpend": {
-    "description": "Reset active-period spend for one instance of a template budget, identified by its instance_key. The reset is retained in the budget adjustment audit history. Returns 404 when the instance has no counter in the active period. Not supported for legacy fixed-scope budgets.",
+    "description": "Reset active-period spend for one instance of a template budget, identified by its instance_key. The reset is retained in the budget adjustment audit history. Returns 404 when the instance has no counter in the active period. Not supported for legacy fixed-scope budgets.\nRequires parent-budget View and Edit in addition to the existing coarse permission.\nChild counters and historical windows inherit access from the immutable parent budget UUID.\nHidden and absent budgets return 404. Visible budgets without Edit return 403.",
     "summary": "Reset a budget instance's spend",
     "request_description": "",
     "request_schema_description": "Request to reset one budget instance's active-period spend."
   },
   "GetAiGatewayBudgetInstancesSummary": {
-    "description": "Aggregate counters for an accounting window, including total spend and the numbers of instances at or above the warning threshold and capacity. Use split_dim to aggregate only counters that match every given dimension value.",
+    "description": "Aggregate counters for an accounting window, including total spend and the numbers of instances at or above the warning threshold and capacity. Use split_dim to aggregate only counters that match every given dimension value.\nRequires parent-budget View in addition to the existing coarse permission.\nChild counters and historical windows inherit access from the immutable parent budget UUID.\nHidden and absent budgets return 404.",
     "summary": "Get an AI Gateway budget instance summary"
   },
   "SearchCases": {
@@ -1985,6 +1985,16 @@
     "summary": "Update the state of an issue",
     "request_description": "Update issue state request payload.",
     "request_schema_description": "Update issue state request payload."
+  },
+  "AddErrorTrackingIssueTeamOwner": {
+    "description": "Add a team as an owner of an issue by `issue_id`, with the `manual` reason. Adding a team that already owns the\nissue keeps its current reason. The response includes the issue's team owners.",
+    "summary": "Add a team owner to an issue",
+    "request_description": "Team to add as an owner of the issue.",
+    "request_schema_description": "Request body that names the team to add as an owner of an issue."
+  },
+  "RemoveErrorTrackingIssueTeamOwner": {
+    "description": "Remove a team from the owners of an issue by `issue_id` and `team_id`, whatever its ownership reason. Automatic\nownership does not add the team back. Removing a team that does not own the issue succeeds.",
+    "summary": "Remove a team owner from an issue"
   },
   "GetEUDMDevices": {
     "summary": "Get all devices"
@@ -3545,6 +3555,30 @@
     "summary": "Update an OpenAI Codex integration account",
     "request_description": "",
     "request_schema_description": "Request payload to update an OpenAI Codex integration account."
+  },
+  "ListOpenAIModelInferenceIntegrationAccounts": {
+    "description": "List OpenAI Model Inference integration accounts.",
+    "summary": "List OpenAI Model Inference accounts"
+  },
+  "CreateOpenAIModelInferenceIntegrationAccount": {
+    "description": "Create an OpenAI Model Inference integration account.",
+    "summary": "Create an OpenAI Model Inference account",
+    "request_description": "",
+    "request_schema_description": "Request payload to create an OpenAI Model Inference integration account."
+  },
+  "DeleteOpenAIModelInferenceIntegrationAccount": {
+    "description": "Delete an OpenAI Model Inference integration account.",
+    "summary": "Delete an OpenAI Model Inference account"
+  },
+  "GetOpenAIModelInferenceIntegrationAccount": {
+    "description": "Get an OpenAI Model Inference integration account.",
+    "summary": "Get an OpenAI Model Inference account"
+  },
+  "UpdateOpenAIModelInferenceIntegrationAccount": {
+    "description": "Update an OpenAI Model Inference integration account. Only the fields provided are changed.",
+    "summary": "Update an OpenAI Model Inference account",
+    "request_description": "",
+    "request_schema_description": "Request payload to update an OpenAI Model Inference integration account."
   },
   "ListOpenAIUsageAndCostsIntegrationAccounts": {
     "description": "List OpenAI Usage and Costs integration accounts.",
@@ -6352,15 +6386,15 @@
     "request_schema_description": "Request body for toggling a report schedule."
   },
   "DeleteRestrictionPolicy": {
-    "description": "Deletes the restriction policy associated with a specified resource.\nFor AI Gateway provider and route policies, requires `ai_gateway_config_write` and standard restriction-policy authorization.\nDeleting a provider or route policy restores normal unrestricted defaults.",
+    "description": "Deletes the restriction policy associated with a specified resource.\nFor AI Gateway provider, route, capture override, and budget policies, requires `ai_gateway_config_write` and standard restriction-policy authorization.\nDeleting a provider, route, capture override, or budget policy restores normal unrestricted defaults.",
     "summary": "Delete a restriction policy"
   },
   "GetRestrictionPolicy": {
-    "description": "Retrieves the restriction policy associated with a specified resource.\nFor AI Gateway provider and route policies, requires `ai_gateway_config_read`.",
+    "description": "Retrieves the restriction policy associated with a specified resource.\nFor AI Gateway provider, route, capture override, and budget policies, requires `ai_gateway_config_read`.",
     "summary": "Get a restriction policy"
   },
   "UpdateRestrictionPolicy": {
-    "description": "Updates the restriction policy associated with a resource.\n\n#### Supported resources\nRestriction policies can be applied to the following resources:\n- AI Gateway Providers: `ai-gateway-provider`\n- AI Gateway Routes: `ai-gateway-route`\n- AI Gateway Capture Overrides: `ai-gateway-capture-override`\n- Dashboards: `dashboard`\n- Integration Services: `integration-service`\n- Integration Webhooks: `integration-webhook`\n- Notebooks: `notebook`\n- Powerpacks: `powerpack`\n- Reference Tables: `reference-table`\n- Security Rules: `security-rule`\n- Service Level Objectives: `slo`\n- Synthetic Global Variables: `synthetics-global-variable`\n- Synthetic Tests: `synthetics-test`\n- Synthetic Private Locations: `synthetics-private-location`\n- Monitors: `monitor`\n- Workflows: `workflow`\n- App Builder Apps: `app-builder-app`\n- Connections: `connection`\n- Connection Groups: `connection-group`\n- RUM Applications: `rum-application`\n- Cross Org Connections: `cross-org-connection`\n- Spreadsheets: `spreadsheet`\n- On-Call Schedules: `on-call-schedule`\n- On-Call Escalation Policies: `on-call-escalation-policy`\n- On-Call Team Routing Rules: `on-call-team-routing-rules`\n- Logs Pipelines: `logs-pipeline`\n- Case Management Projects: `case-management-project`\n- Monitor Notification Rules: `monitor-notification-rule`\n- Status Pages: `status-page`\n- Feature Flags: `feature-flag`\n- Feature Flag Environments: `feature-flag-environment`\n- Network Path Configs: `network-path-config`\n\nAI Gateway provider policies control configuration and inherited model/catalog/pricing visibility. Route policies control route configuration and identifying nested references.\nCapture override policies control who can view and edit override configuration. Hidden overrides remain effective for traffic.\nThe editor relation includes View. Providers, routes, and capture overrides have no Run relation; restriction policies don't affect inference.\nReading provider, route, or capture override policies requires `ai_gateway_config_read`. Updating or deleting them requires\n`ai_gateway_config_write` and follows standard restriction-policy authorization, including\nadministrator recovery and self-lockout checks.\nProviders, routes, and capture overrides without a restriction policy retain the normal unrestricted defaults.\n\n#### Supported relations for resources\nResource Type               | Supported Relations\n----------------------------|--------------------------\nAI Gateway Providers        | `viewer`, `editor`\nAI Gateway Routes           | `viewer`, `editor`\nAI Gateway Capture Overrides | `viewer`, `editor`\nDashboards                  | `viewer`, `editor`\nIntegration Services        | `viewer`, `editor`\nIntegration Webhooks        | `viewer`, `editor`\nNotebooks                   | `viewer`, `editor`\nPowerpacks                  | `viewer`, `editor`\nSecurity Rules              | `viewer`, `editor`\nService Level Objectives    | `viewer`, `editor`\nSynthetic Global Variables  | `viewer`, `editor`\nSynthetic Tests             | `viewer`, `editor`\nSynthetic Private Locations | `viewer`, `editor`\nMonitors                    | `viewer`, `editor`\nReference Tables            | `viewer`, `editor`\nWorkflows                   | `viewer`, `runner`, `editor`\nApp Builder Apps            | `viewer`, `editor`\nConnections                 | `viewer`, `resolver`, `editor`\nConnection Groups           | `viewer`, `editor`\nRUM Application             | `viewer`, `editor`\nCross Org Connections       | `viewer`, `editor`\nSpreadsheets                | `viewer`, `editor`\nOn-Call Schedules           | `viewer`, `overrider`, `editor`\nOn-Call Escalation Policies | `viewer`, `editor`\nOn-Call Team Routing Rules  | `viewer`, `editor`\nLogs Pipelines              | `viewer`, `processors_editor`, `editor`\nCase Management Projects    | `viewer`, `contributor`, `manager`\nMonitor Notification Rules  | `viewer`, `editor`\nStatus Pages                | `viewer`, `responder`, `manager`\nFeature Flags               | `viewer`, `contributor`, `editor`\nFeature Flag Environments   | `viewer`, `contributor`, `editor`\nNetwork Path Configs        | `viewer`, `editor`",
+    "description": "Updates the restriction policy associated with a resource.\n\n#### Supported resources\nRestriction policies can be applied to the following resources:\n- AI Gateway Providers: `ai-gateway-provider`\n- AI Gateway Routes: `ai-gateway-route`\n- AI Gateway Capture Overrides: `ai-gateway-capture-override`\n- AI Gateway Budgets: `ai-gateway-budget`\n- Dashboards: `dashboard`\n- Integration Services: `integration-service`\n- Integration Webhooks: `integration-webhook`\n- Notebooks: `notebook`\n- Powerpacks: `powerpack`\n- Reference Tables: `reference-table`\n- Security Rules: `security-rule`\n- Service Level Objectives: `slo`\n- Synthetic Global Variables: `synthetics-global-variable`\n- Synthetic Tests: `synthetics-test`\n- Synthetic Private Locations: `synthetics-private-location`\n- Monitors: `monitor`\n- Workflows: `workflow`\n- App Builder Apps: `app-builder-app`\n- Connections: `connection`\n- Connection Groups: `connection-group`\n- RUM Applications: `rum-application`\n- Cross Org Connections: `cross-org-connection`\n- Spreadsheets: `spreadsheet`\n- On-Call Schedules: `on-call-schedule`\n- On-Call Escalation Policies: `on-call-escalation-policy`\n- On-Call Team Routing Rules: `on-call-team-routing-rules`\n- Logs Pipelines: `logs-pipeline`\n- Case Management Projects: `case-management-project`\n- Monitor Notification Rules: `monitor-notification-rule`\n- Status Pages: `status-page`\n- Feature Flags: `feature-flag`\n- Feature Flag Environments: `feature-flag-environment`\n- Network Path Configs: `network-path-config`\n\nAI Gateway provider policies control configuration and inherited model/catalog/pricing visibility. Route policies control route configuration and identifying nested references.\nCapture override policies control who can view and edit override configuration. Hidden overrides remain effective for traffic.\nBudget policies control management visibility and mutations, including inherited current-period and instance actions.\nHidden budgets still limit requests and contribute to complete organization spend. Archiving retains their restriction policies.\nThe editor relation includes View. Providers, routes, capture overrides, and budgets have no Run relation; restriction policies don't affect inference.\nReading provider, route, capture override, or budget policies requires `ai_gateway_config_read`. Updating or deleting them requires\n`ai_gateway_config_write` and follows standard restriction-policy authorization, including\nadministrator recovery and self-lockout checks.\nProviders, routes, capture overrides, and budgets without a restriction policy retain the normal unrestricted defaults.\n\n#### Supported relations for resources\nResource Type               | Supported Relations\n----------------------------|--------------------------\nAI Gateway Providers        | `viewer`, `editor`\nAI Gateway Routes           | `viewer`, `editor`\nAI Gateway Capture Overrides | `viewer`, `editor`\nAI Gateway Budgets          | `viewer`, `editor`\nDashboards                  | `viewer`, `editor`\nIntegration Services        | `viewer`, `editor`\nIntegration Webhooks        | `viewer`, `editor`\nNotebooks                   | `viewer`, `editor`\nPowerpacks                  | `viewer`, `editor`\nSecurity Rules              | `viewer`, `editor`\nService Level Objectives    | `viewer`, `editor`\nSynthetic Global Variables  | `viewer`, `editor`\nSynthetic Tests             | `viewer`, `editor`\nSynthetic Private Locations | `viewer`, `editor`\nMonitors                    | `viewer`, `editor`\nReference Tables            | `viewer`, `editor`\nWorkflows                   | `viewer`, `runner`, `editor`\nApp Builder Apps            | `viewer`, `editor`\nConnections                 | `viewer`, `resolver`, `editor`\nConnection Groups           | `viewer`, `editor`\nRUM Application             | `viewer`, `editor`\nCross Org Connections       | `viewer`, `editor`\nSpreadsheets                | `viewer`, `editor`\nOn-Call Schedules           | `viewer`, `overrider`, `editor`\nOn-Call Escalation Policies | `viewer`, `editor`\nOn-Call Team Routing Rules  | `viewer`, `editor`\nLogs Pipelines              | `viewer`, `processors_editor`, `editor`\nCase Management Projects    | `viewer`, `contributor`, `manager`\nMonitor Notification Rules  | `viewer`, `editor`\nStatus Pages                | `viewer`, `responder`, `manager`\nFeature Flags               | `viewer`, `contributor`, `editor`\nFeature Flag Environments   | `viewer`, `contributor`, `editor`\nNetwork Path Configs        | `viewer`, `editor`",
     "summary": "Update a restriction policy",
     "request_description": "Restriction policy payload",
     "request_schema_description": "Update request for a restriction policy."
@@ -8885,6 +8919,24 @@
     "summary": "Create team connections",
     "request_description": "",
     "request_schema_description": "Request for creating team connections."
+  },
+  "ListExternalTeamPermissionSettingDefaults": {
+    "description": "List the organization-level permission defaults for externally synced teams. Each default maps a\n(source, action) pair to the Datadog permission required to perform that action on teams managed by that\nsource. For example, a default can set which permission level can add or remove subteams on SCIM-managed\nteams. Returns configured defaults for all sources.",
+    "summary": "List external team permission defaults"
+  },
+  "ListExternalTeamPermissionSettingDefaultsBySource": {
+    "description": "List the organization-level permission defaults for a specific external team integration source. Each default\nmaps a permission action to the Datadog permission required to perform it on teams synced from that source.",
+    "summary": "List a source's external team permission defaults"
+  },
+  "DeleteExternalTeamPermissionSettingDefault": {
+    "description": "Delete the organization-level permission default for a specific (source, action) pair, reverting that action to\nits built-in default for all synced teams. The operation is idempotent. Deleting an absent default returns 204. On\nsuccess, triggers a sync of all existing synced teams so they re-derive their permissions without the override.",
+    "summary": "Delete an external team permission default"
+  },
+  "UpdateExternalTeamPermissionSettingDefault": {
+    "description": "Create or update the organization-level permission default for a specific (source, action) pair. This controls\nwhich Datadog permission is required to perform that action on teams synced from that source. For example, a\ndefault can require `user_access_manage` to add or remove SCIM-managed subteams. On success, triggers a sync\nof all existing synced teams so they re-derive the updated permission. Returns 400 if the (source, action,\nvalue) combination is not supported.",
+    "summary": "Update an external team permission default",
+    "request_description": "",
+    "request_schema_description": "Request body for upserting an external team permission setting default."
   },
   "GetTeamSync": {
     "description": "Get all team synchronization configurations.\nReturns a list of configurations used for linking or provisioning teams with external sources like GitHub or ServiceNow.",
