@@ -70,7 +70,9 @@ Click {{< ui >}}New Reference Table +{{< /ui >}}, then upload a CSV file, name t
 
 {{< img src="reference_tables/schema_setup.png" alt="The Define the Schema section showing a table with org_id marked as the primary key and columns with data for org id, org name, parent org, account owner, and csm " style="width:100%;">}}
 
-**Note**: The manual CSV upload method supports files up to 4MB.
+**Note**: The manual CSV upload method supports files up to 200MB.
+
+After creating a table, [edit its rows in the UI](#edit-rows-in-the-ui) without uploading another CSV file.
 
 {{% /tab %}}
 {{% tab "Cloud storage" %}}
@@ -200,7 +202,150 @@ See [Creating, updating, and deleting a Reference Table with the API][11] for a 
 {{% /tab %}}
 {{% tab "Integrations" %}}
 
-{{< partial name="reference_tables/ref-tables-saas-integrations.html" >}}
+{{% collapse-content title="Databricks" level="h3" id="databricks" %}}
+
+First, [configure the Databricks integration][14] with an account and [grant it read access to the source data][22].
+
+1. On the [Reference Tables page][16], click {{< ui >}}New Reference Table{{< /ui >}} and select {{< ui >}}Databricks{{< /ui >}}.
+2. Complete the configuration:
+   - {{< ui >}}Table name{{< /ui >}}: A unique name for the Reference Table in Datadog.
+   - {{< ui >}}Databricks Account{{< /ui >}}: Select the workspace you connected in the Databricks integration. If it isn't listed, click {{< ui >}}Add Databricks account{{< /ui >}}.
+   - {{< ui >}}Databricks Table Name{{< /ui >}}: The source table or view to ingest.
+   - {{< ui >}}Primary Key{{< /ui >}}: A column that uniquely identifies each row.
+3. Click {{< ui >}}Save{{< /ui >}}. You return to the Reference Tables page.
+
+To limit data transfer and query costs, use a [view][23] that selects only the rows and columns you need. For expensive queries, consider a materialized view or precomputed table.
+
+After creation, you can edit {{< ui >}}Databricks Account{{< /ui >}} and {{< ui >}}Databricks Table Name{{< /ui >}}. Open the table and click {{< ui >}}Update Config{{< /ui >}}. The Reference Table name and primary key cannot be changed.
+
+#### Troubleshooting {#databricks-troubleshooting}
+
+Allow several minutes for the initial sync to complete.
+
+- Check [Databricks ingestion events][20] for sync status and errors.
+- Search for the table by name on the [Reference Tables page][16] and open its preview to verify the data.
+- If ingestion fails, check the account's read permissions and the source table or view configuration.
+
+[14]: /integrations/databricks/#connect-to-a-new-databricks-workspace
+[16]: https://app.datadoghq.com/reference-tables
+[20]: https://app.datadoghq.com/event/explorer?query=source%3Adatabricks%20service%3Aintegration-reference-table
+[22]: /integrations/databricks/#reference-table-configuration
+[23]: https://docs.databricks.com/aws/en/views/
+
+{{% /collapse-content %}}
+
+{{% collapse-content title="Salesforce" level="h3" id="salesforce" %}}
+
+First, [configure the Salesforce integration][17] with an account and [grant it read access to the source objects and fields][22].
+
+1. On the [Reference Tables page][16], click {{< ui >}}New Reference Table{{< /ui >}} and select {{< ui >}}Salesforce{{< /ui >}}.
+2. Complete the configuration:
+   - {{< ui >}}Table name{{< /ui >}}: A unique name for the Reference Table in Datadog.
+   - {{< ui >}}Salesforce Org{{< /ui >}}: Select the org you connected in the Salesforce integration. If it isn't listed, click {{< ui >}}Add Salesforce account{{< /ui >}}.
+   - {{< ui >}}Primary Key{{< /ui >}}: A field returned by the query that uniquely identifies each row, such as `Id`.
+   - {{< ui >}}Salesforce Query{{< /ui >}}: The SOQL query to execute, for example, `SELECT Id, AccountId, OwnerId, Name FROM Contact`. Select fields directly on the object, such as `Name` or `CustomField__c`. Relationship fields such as `Account.Name` are not supported. To check the query before saving, run it in the [Salesforce Developer Console][19].
+3. Click {{< ui >}}Save{{< /ui >}}. You return to the Reference Tables page.
+
+After creation, you can edit {{< ui >}}Salesforce Query{{< /ui >}} by opening the table and clicking {{< ui >}}Update Config{{< /ui >}}. The table name, Salesforce org, and primary key cannot be changed.
+
+#### Troubleshooting {#salesforce-troubleshooting}
+
+Allow several minutes for the initial sync to complete.
+
+- Check [Salesforce ingestion events][20] for sync status and errors.
+- Search for the table by name on the [Reference Tables page][16] and open its preview to verify the data.
+- If ingestion fails, check the account's access to the queried objects and fields, and the SOQL query.
+
+[16]: https://app.datadoghq.com/reference-tables
+[17]: /integrations/salesforce/#step-4-connect-your-org
+[19]: https://help.salesforce.com/s/articleView?id=platform.code_dev_console_tab_query_editor.htm&type=5
+[20]: https://app.datadoghq.com/event/explorer?query=source%3Asalesforce%20service%3Aintegration-reference-table
+[22]: /integrations/salesforce/#optional-enable-ingestion-of-reference-tables
+
+{{% /collapse-content %}}
+
+{{% collapse-content title="ServiceNow" level="h3" id="servicenow" %}}
+
+First, [configure the ServiceNow integration][18] with an account, then [configure Query Builder access and schedule a query][22].
+
+1. On the [Reference Tables page][16], click {{< ui >}}New Reference Table{{< /ui >}} and select {{< ui >}}ServiceNow{{< /ui >}}.
+2. Complete the configuration:
+   - {{< ui >}}Table name{{< /ui >}}: A unique name for the Reference Table in Datadog.
+   - {{< ui >}}Instance{{< /ui >}}: Select the instance you connected in the ServiceNow integration. If it isn't listed, click {{< ui >}}Add ServiceNow account{{< /ui >}}.
+   - {{< ui >}}Query{{< /ui >}}: The saved Query Builder query to ingest.
+   - {{< ui >}}Primary Key{{< /ui >}}: A column from the query's root CI that uniquely identifies each row.
+   - {{< ui >}}Additional Fields{{< /ui >}} (optional): Dot-walked field paths to include beyond the Query Builder fields, such as `vendor.manufacturer.name`.
+3. Click {{< ui >}}Save{{< /ui >}}. You return to the Reference Tables page.
+
+Additional fields must use paths supported by the ServiceNow Table API. The column name combines the root table name with the last two parts of the path. For example, `vendor.manufacturer.name` with root table `cmdb_ci_server` creates `cmdb_ci_server_manufacturer_name`.
+
+After creation, you can edit {{< ui >}}Query{{< /ui >}} and {{< ui >}}Additional Fields{{< /ui >}}. Open the table and click {{< ui >}}Update Config{{< /ui >}}. The table name, ServiceNow instance, and primary key cannot be changed.
+
+#### Troubleshooting {#servicenow-troubleshooting}
+
+Allow several minutes for the initial sync to complete after the scheduled Query Builder query runs.
+
+- Check [ServiceNow ingestion events][20] for sync status and errors.
+- Search for the table by name on the [Reference Tables page][16] and open its preview to verify the data.
+- If ingestion fails, check the account's Query Builder access and the scheduled query configuration.
+
+[16]: https://app.datadoghq.com/reference-tables
+[18]: /integrations/servicenow/#configure-the-servicenow-tile-in-datadog
+[20]: https://app.datadoghq.com/event/explorer?query=source%3Aservicenow%20service%3Aintegration-reference-table
+[22]: /integrations/guide/servicenow-cmdb-enrichment-setup/#reference-tables
+
+{{% /collapse-content %}}
+
+{{% collapse-content title="Snowflake" level="h3" id="snowflake" %}}
+
+First, [configure the Snowflake integration][15] with an account and [grant it read access to the source data][22].
+
+1. On the [Reference Tables page][16], click {{< ui >}}New Reference Table{{< /ui >}} and select {{< ui >}}Snowflake{{< /ui >}}.
+2. Complete the configuration:
+   - {{< ui >}}Table name{{< /ui >}}: A unique name for the Reference Table in Datadog.
+   - {{< ui >}}Snowflake Account{{< /ui >}}: Select the account you connected in the Snowflake integration. If it isn't listed, click {{< ui >}}Add Snowflake account{{< /ui >}}.
+   - {{< ui >}}Query{{< /ui >}}: SQL selecting the data to ingest, for example, `SELECT customer_id, tier FROM database.schema.customers`.
+   - {{< ui >}}Primary Key{{< /ui >}}: A column returned by the query that uniquely identifies each row.
+3. Click {{< ui >}}Save{{< /ui >}}. You're redirected to the table's details page. Allow several minutes for the initial sync to complete.
+
+To limit data transfer and query costs, restrict your query to the rows and columns you need.
+
+After creation, you can edit {{< ui >}}Snowflake Account{{< /ui >}} and {{< ui >}}Query{{< /ui >}} by opening the table and clicking {{< ui >}}Update Config{{< /ui >}}. The table name and primary key cannot be changed.
+
+[15]: /integrations/snowflake-web/#connect-your-snowflake-account
+[16]: https://app.datadoghq.com/reference-tables
+[22]: /integrations/snowflake-web/#reference-tables
+
+{{% /collapse-content %}}
+
+{{% collapse-content title="BigQuery" level="h3" id="bigquery" %}}
+
+First, [configure the Google Cloud integration][21] with a service account and [grant it BigQuery access][22]. If BigQuery is not listed as a source, contact [support][5] to check availability.
+
+1. On the [Reference Tables page][16], click {{< ui >}}New Reference Table{{< /ui >}} and select {{< ui >}}BigQuery{{< /ui >}}.
+2. Complete the configuration:
+   - {{< ui >}}Table name{{< /ui >}}: A unique name for the Reference Table in Datadog.
+   - {{< ui >}}Service Account Email{{< /ui >}}: Select the service account you registered in the Google Cloud integration. If it isn't listed, click {{< ui >}}Add GCP Account with BigQuery Access{{< /ui >}}.
+   - {{< ui >}}Project ID{{< /ui >}}: The project to run the query in. The available projects depend on the selected service account.
+   - {{< ui >}}Location{{< /ui >}}: The BigQuery dataset location, such as `US`, `EU`, or `us-east1`.
+   - {{< ui >}}SQL Query{{< /ui >}}: The BigQuery SQL to execute. Use backticks around fully qualified table names, for example, ``SELECT customer_id, tier FROM `project_id.dataset_id.customers` ``.
+   - {{< ui >}}Primary Key{{< /ui >}}: A column returned by the query that uniquely identifies each row.
+3. Click {{< ui >}}Save{{< /ui >}}. You're redirected to the table's details page. Allow several minutes for the initial sync to complete.
+
+Queries executed by Datadog incur BigQuery charges. Select only the rows and columns you need.
+
+After creation, you can edit {{< ui >}}Location{{< /ui >}} and {{< ui >}}SQL Query{{< /ui >}} by opening the table and clicking {{< ui >}}Update Config{{< /ui >}}. The table name, service account, project, and primary key cannot be changed.
+
+#### Troubleshooting {#bigquery-troubleshooting}
+
+If no projects are available, add the project to the service account's Google Cloud integration configuration.
+
+[5]: /help/
+[16]: https://app.datadoghq.com/reference-tables
+[21]: /integrations/google-cloud-platform/#setup
+[22]: /integrations/google-cloud-bigquery/#reference-tables
+
+{{% /collapse-content %}}
 
 {{% /tab %}}
 {{< /tabs >}}
@@ -221,6 +366,27 @@ Reference Table names and column headers are validated using the following namin
 | Names and headers must be 56 characters or less. 									| No normalization is done. Names and headers that have more than 56 characters are rejected and need to be renamed. |
 
 ## Modify a Reference Table
+
+### Edit rows in the UI
+
+Edit individual rows in the UI instead of uploading another CSV file. UI editing is available only for Reference Tables with a **Local File** source. It is not available for cloud storage or integration-backed tables. Editing requires the `reference_tables_write` permission and edit access to the table. See the [Permissions][13] section.
+
+1. Open the Reference Table's detail page.
+2. In **Table Preview**, click {{< ui >}}Edit Table{{< /ui >}}.
+3. Make changes to the rows:
+   - Click a cell to edit its value.
+   - Click {{< ui >}}Add Row{{< /ui >}} to add a row.
+   - Hover over a row and click the trash icon ({{< ui >}}Remove row{{< /ui >}}) to remove it.
+4. Resolve highlighted validation errors, including missing or duplicate primary keys and values that do not match column types.
+5. Click {{< ui >}}Save Version{{< /ui >}} to apply the changes.
+
+Your changes would remain in a draft until you click {{< ui >}}Save Version{{< /ui >}}. The draft includes edits you make on different pages of the table and on rows you find with the search field. Rows you have not edited or removed remain unchanged. Click {{< ui >}}Cancel{{< /ui >}} and confirm to discard unsaved changes.
+
+For tables with fewer than 10,000 rows, use the numbered pages to browse and edit all rows. For tables with 10,000 or more rows, the preview displays the first 100 rows.
+
+For either table size, use the search field to look up and edit a row by its primary key. The field is labeled {{< ui >}}Search by{{< /ui >}} followed by the primary-key column name, for example, {{< ui >}}Search by id{{< /ui >}}.
+
+### Replace data with a CSV file
 
 To modify an existing Reference Table with new data, select a table and click {{< ui >}}Update Config{{< /ui >}} on the top right corner.
 The selected CSV is upserted into the table, meaning that:
@@ -316,3 +482,4 @@ Restrict access to individual tables by specifying a list of teams, roles, or us
 [5]: /help/
 [6]: /account_management/rbac/permissions/#reference-tables
 [7]: /ddsql_editor/#save-and-share-queries
+[13]: /reference_tables/#permissions

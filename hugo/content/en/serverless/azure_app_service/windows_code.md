@@ -66,12 +66,6 @@ Additionally, if you are using the Azure Native integration, you can use the Dat
 [2]: /integrations/guide/azure-native-integration/
 
 {{% /tab %}}
-{{% tab "Java" %}}
-Support for Java Web Apps is in Preview for extension v2.4+.
-
-There are no billing implications for tracing Java Web Apps during this period.
-
-{{% /tab %}}
 {{< /tabs >}}
 
 ## Installation
@@ -84,6 +78,17 @@ If you haven't already, set up the [Datadog-Azure integration][3]. You can verif
 </div>
 
 {{< tabs >}}
+{{% tab "Agent skill" %}}
+
+Paste this prompt into your coding assistant, such as Claude Code, Cursor, or Codex, from your project directory:
+
+{{< code-block lang="text" >}}
+Using the skill at https://github.com/datadog-labs/agent-skills/blob/main/dd-instrument-azure-serverless/SKILL.md, set up Datadog Serverless Monitoring for my Azure App Service web apps.
+{{< /code-block >}}
+
+The skill detects how your web app is deployed (Terraform, Bicep or ARM, or the Datadog CLI) and installs the Datadog site extension, which brings the Datadog SDK. It edits your code and configuration but doesn't deploy, and it asks before the Datadog CLI changes live resources.
+
+{{% /tab %}}
 {{% tab "Datadog CLI" %}}
 
 #### Locally
@@ -908,7 +913,7 @@ Many organizations use [Azure Resource Management (ARM) templates](https://docs.
 {{% /tab %}}
 {{% tab "Java" %}}
 
-<div class="alert alert-danger">Support for Java Web Apps is in Preview for extension v2.4+. Programmatic management is not available for Java Web Apps.<br/><br/>
+<div class="alert alert-danger">Programmatic management is not available for Java Web Apps.<br/><br/>
     Interested in support for other App Service resource types or runtimes? <a href="https://forms.gle/n4nQcxEyLqDBMCDA7">Sign up</a> to be notified when a Preview becomes available.</div>
 
 {{% /tab %}}

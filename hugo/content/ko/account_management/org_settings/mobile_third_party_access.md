@@ -9,6 +9,9 @@ further_reading:
 - link: /account_management/rbac/permissions/
   tag: 설명서
   text: Datadog 역할 권한
+- link: /account_management/rbac/mcp_access/
+  tag: 설명서
+  text: MCP의 Access Control
 title: 모바일 및 타사 액세스
 ---
 ## 개요 {#overview}
@@ -60,6 +63,8 @@ Datadog Admin 역할 또는 `org_authorized_apps_read` 및 `org_authorized_apps_
 
 Datadog 모바일 앱의 경우 필수 범위는 항상 허용되며 비활성화할 수 없습니다.
 
+Claude Code와 같이 OAuth를 통해 Datadog MCP Server에 연결되는 각 AI 클라이언트는 자체 애플리케이션으로 표시됩니다. AI 클라이언트에서 범위를 제거하면 사용자가 Datadog의 다른 곳에서 해당 작업을 수행할 권한이 있더라도 해당 클라이언트를 통한 작업이 차단됩니다. [MCP의 Access Control][4]을 참조하세요.
+
 1. {{< ui >}}Mobile and Third-Party Access{{< /ui >}} 페이지에서 애플리케이션을 클릭하여 세부 정보 조회 화면을 엽니다.
 
 2.  {{< ui >}}Scopes{{< /ui >}} 탭을 선택하고 각 범위에 대한 {{< ui >}}Allowed{{< /ui >}} 확인란을 사용하여 애플리케이션에 해당 범위를 부여할지 여부를 제어합니다.
@@ -77,3 +82,4 @@ Datadog 모바일 앱의 경우 필수 범위는 항상 허용되며 비활성�
 [1]: https://app.datadoghq.com/organization-settings/
 [2]: /ko/account_management/rbac/permissions/#general-permissions
 [3]: /ko/account_management/rbac/?tab=datadogapplication#custom-role
+[4]: /ko/account_management/rbac/mcp_access/#restrict-actions-for-a-specific-ai-client

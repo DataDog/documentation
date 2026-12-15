@@ -20,9 +20,9 @@ further_reading:
 - link: "/account_management/service-access-tokens/"
   tag: "Documentation"
   text: "Service Access Tokens (SATs)"
-- link: "/account_management/cloud_provider_authentication/"
+- link: "/account_management/workload_identity_federation/"
   tag: "Documentation"
-  text: "Cloud-based Authentication"
+  text: "Workload Identity Federation"
 ---
 
 ## Overview
@@ -112,7 +112,7 @@ Organizations that manage Datadog configuration through [Terraform][7] or other 
 
 When managing keys through Terraform, store the actual key values in a secrets manager (such as HashiCorp Vault, AWS Secrets Manager, or Azure Key Vault) rather than in your Terraform state or source code.
 
-Datadog also supports keyless authentication through cloud provider identity mapping. See [Cloud-based authentication documentation][8] for more details.
+Datadog also supports keyless authentication through [Workload Identity Federation][8].
 
 ## Recommendations
 
@@ -134,4 +134,4 @@ Datadog also supports keyless authentication through cloud provider identity map
 [5]: /account_management/safety_center/
 [6]: /account_management/audit_trail/
 [7]: https://registry.terraform.io/providers/DataDog/datadog/latest/docs
-[8]: /account_management/cloud_provider_authentication/
+[8]: /account_management/workload_identity_federation/

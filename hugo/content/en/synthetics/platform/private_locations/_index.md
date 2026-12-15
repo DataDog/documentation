@@ -98,7 +98,7 @@ You must install .NET version 4.7.2 or later on your computer before using the M
 **Enable FIPS 140-2 cryptographic mode**: </br>
 Enable FIPS-compliant cryptographic modules for secure communications. The Windows host must be running in Windows FIPS mode to use this option. Available in Private Location `v1.63.0` and above.
 
-{{< img src="synthetics/private_locations/synthetics_pl_windows_fips.png" alt="Synthetics Private Location Worker wizard, MSI installer. FIPS 140-2 cryptographic mode setting is displayed." style="width:80%;" >}}
+{{< img src="synthetics/private_locations/synthetics_pl_windows_fips_2.png" alt="Synthetics Private Location Worker wizard, MSI installer. FIPS 140-2 cryptographic mode setting is displayed." style="width:80%;" >}}
 
 [101]: https://ddsynthetics-windows.s3.amazonaws.com/datadog-synthetics-worker-{{< synthetics-worker-version "synthetics-windows-pl" >}}.amd64.msi
 [102]: https://www.datadoghq.com/legal/eula/
@@ -155,9 +155,15 @@ If the traffic between your private location and Datadog has to go through a pro
 
 #### Blocking reserved IPs
 
-By default, Synthetic users can create Synthetic tests on endpoints using any IP. If you want to prevent users from creating tests on sensitive internal IPs in your network, toggle the {{< ui >}}Block reserved IPs{{< /ui >}} button to block a default set of reserved IP ranges ([IPv4 address registry][6] and [IPv6 address registry][7]) and set the associated `enableDefaultBlockedIpRanges` parameter to `true` in your generated configuration file.
+New private locations block the reserved IP ranges by default ([IPv4 address registry][6] and [IPv6 address registry][7]). Tests can't reach endpoints in these ranges unless you allow them.
 
-If some of the endpoints you are willing to test are located within one or several of the blocked reserved IP ranges, you can add their IPs and/or CIDRs to the allowed lists to add the associated `allowedIPRanges` parameters to your generated configuration file.
+<div class="alert alert-info">In worker version 1.76.0 and later, the worker blocks reserved IP ranges by default for all private locations, not only new ones. This default applies if no configuration file, environment variable, or command-line option sets <code>enableDefaultBlockedIpRanges</code>.</div>
+
+Some of the endpoints you want to test might be in the blocked reserved IP ranges. To allow access to them, add their IPs, CIDRs, or domain names. This adds the associated `allowedIPRanges` parameters to your generated configuration file. You can also enter domain names in the {{< ui >}}Allowed domain names{{< /ui >}} input to add the associated `allowedDomainNames` parameter. Domain names match the full hostname and support the `*` wildcard (for example, `*.example.com`). Requests to an allowed domain name bypass the reserved IP block.
+
+To disable the block entirely, turn off {{< ui >}}Block reserved IPs{{< /ui >}} or set `enableDefaultBlockedIpRanges` to `false` in your configuration file. Datadog doesn't recommend this, because tests can then reach all reserved IP ranges. Instead, allow only the addresses that your tests need.
+
+For recommended egress settings and examples, see [Private Location Network Security Hardening][35].
 
 {{< img src="synthetics/private_locations/pl_reserved_ips_1.png" alt="Configure reserved IPs" style="width:90%;">}}
 
@@ -186,7 +192,7 @@ Run this command to boot your private location worker by mounting your configura
 docker run -d --restart unless-stopped -v $PWD/<MY_WORKER_CONFIG_FILE_NAME>.json:/etc/datadog/synthetics-check-runner.json datadog/synthetics-private-location-worker:latest
 ```
 
-**Note:** If you have blocked reserved IPs, add the `NET_ADMIN` [Linux capabilities][26] to your private location container.
+**Note**: Configuration files generated for new private locations block reserved IPs by default. When reserved IP blocking is enabled, add the NET_ADMIN [Linux capabilities][26] to your private location container.
 
 This command starts a Docker container and makes your private location ready to run tests. **Datadog recommends running the container in detached mode with proper restart policy.**
 
@@ -206,7 +212,7 @@ This command starts a Docker container and makes your private location ready to 
             volumes:
                 - PATH_TO_PRIVATE_LOCATION_CONFIG_FILE:/etc/datadog/synthetics-check-runner.json
     ```
-    **Note:** If you have blocked reserved IPs, add the `NET_ADMIN` [Linux capabilities][26] to your private location container.
+    **Note**: Configuration files generated for new private locations block reserved IPs by default. When reserved IP blocking is enabled, add the NET_ADMIN [Linux capabilities][26] to your private location container.
 
 2. Start your container with:
 
@@ -273,7 +279,7 @@ To deploy the private locations worker in a secure manner, set up and mount a Ku
               secretName: private-location-worker-config
     ```
 
-    **Note:** If you have blocked reserved IPs, add the `NET_ADMIN` [Linux capabilities][26] to your private location container.
+    **Note**: Configuration files generated for new private locations block reserved IPs by default. When reserved IP blocking is enabled, add the NET_ADMIN [Linux capabilities][26] to your private location container.
 
 3. Apply the configuration:
 
@@ -288,6 +294,13 @@ For OpenShift, run the private location with the `anyuid` SCC. This is required 
 {{< /tab >}}
 
 {{% tab "Helm Chart" %}}
+
+The [Datadog Synthetic Monitoring Private Location Helm chart][2] supports two deployment modes:
+
+- **Standard (single-container)**: Runs all worker processes in one container and uses `iptables` (`NET_ADMIN`) for reserved IP blocking.
+- **Non-root (multi-container)**: Runs separate non-root containers in one pod without `sudo`, `NET_ADMIN`, or `allowPrivilegeEscalation`. Firewall rules are enforced with a Kubernetes NetworkPolicy.
+
+#### Standard (single-container)
 
 You can set environment variables in your configuration parameters that point to secrets you have already configured. To create environment variables with secrets, see the [Kubernetes documentation][3].
 
@@ -306,11 +319,28 @@ Alternatively:
     helm install <RELEASE_NAME> datadog/synthetics-private-location --set-file configFile=<MY_WORKER_CONFIG_FILE_NAME>.json
     ```
 
-**Note:** If you have blocked reserved IPs, add the `NET_ADMIN` [Linux capabilities][26] to your private location container.
+**Note**: Configuration files generated for new private locations block reserved IPs by default. In single-container mode, add the `NET_ADMIN` [Linux capability][26] to your private location container when reserved IP blocking is enabled.
+
+#### Non-root (multi-container)
+
+Set `multiContainer.enabled=true` to run `worker`, `deno-executor`, `browser-pool`, and `traceroute-server` as separate containers in one pod. None of these containers use `sudo`, `NET_ADMIN`, or `allowPrivilegeEscalation`. This mode works on clusters that enforce `allowPrivilegeEscalation: false` and `readOnlyRootFilesystem: true`.
+
+This mode requires private location worker image version 1.75.0 or later and Helm chart version 1.1.0 or later.
+
+For setup instructions and configuration details, see the Helm chart README:
+
+- [Multi-container deployment][36]: Installation steps, browser-pool Secret setup, and `restricted` Pod Security Standard configuration.
+- [Firewall changes][37]: Kubernetes NetworkPolicy behavior and YAML examples.
+- [OpenShift][38]: SecurityContextConstraints (SCC), fixed non-root UIDs, and OpenShift DNS port `5353` configuration.
+- [Chart values][39]: Full Helm chart values reference.
 
 [2]: https://github.com/DataDog/helm-charts/tree/main/charts/synthetics-private-location
 [3]: https://kubernetes.io/docs/tasks/inject-data-application/distribute-credentials-secure/#define-container-environment-variables-using-secret-data
 [26]: https://docs.docker.com/engine/containers/run/#runtime-privilege-and-linux-capabilities
+[36]: https://github.com/DataDog/helm-charts/tree/main/charts/synthetics-private-location#multi-container-deployment
+[37]: https://github.com/DataDog/helm-charts/tree/main/charts/synthetics-private-location#firewall-changes
+[38]: https://github.com/DataDog/helm-charts/tree/main/charts/synthetics-private-location#openshift
+[39]: https://github.com/DataDog/helm-charts/tree/main/charts/synthetics-private-location#values
 
 {{< /tab >}}
 
@@ -347,7 +377,7 @@ Create a new EC2 task definition that matches the following. Replace each parame
 ```
 **Notes:**
 
-- If you have blocked reserved IPs, configure a [linuxParameters][31] to grant `NET_ADMIN` capabilities to your private location containers.
+- Configuration files generated for new private locations block reserved IPs by default. When reserved IP blocking is enabled, add the NET_ADMIN [Linux capabilities][31] to your private location container.
 - If you use the `DATADOG_API_KEY`, `DATADOG_ACCESS_KEY`, `DATADOG_SECRET_ACCESS_KEY`, `DATADOG_PUBLIC_KEY_PEM` and `DATADOG_PRIVATE_KEY` environment variables, you do not need to include them in the `"command": [ ]` section.
 
 [31]: https://docs.aws.amazon.com/AmazonECS/latest/APIReference/API_LinuxParameters.html
@@ -387,7 +417,7 @@ Create a new Fargate task definition that matches the following. Replace each pa
 }
 ```
 
-**Note:** Because the private location firewall option is not supported on AWS Fargate, the `enableDefaultBlockedIpRanges` parameter cannot be set to `true`.
+**Note**: AWS Fargate does not support the `NET_ADMIN` capability. The private location still blocks reserved IPs for API tests. The block does not protect Chrome and Edge browser tests. To disable the block, set `enableDefaultBlockedIpRanges` to `false`.
 
 {{< /tab >}}
 
@@ -474,7 +504,7 @@ If you didn't save all the configuration in the secret manager, you can still pa
 }
 ```
 
-**Note:** Because the private location firewall option is not supported on AWS Fargate, the `enableDefaultBlockedIpRanges` parameter cannot be set to `true`.
+**Note**: AWS Fargate does not support the `NET_ADMIN` capability. The private location still blocks reserved IPs for API tests. The block does not protect Chrome and Edge browser tests. To disable the block, set `enableDefaultBlockedIpRanges` to `false`.
 
 [25]: https://docs.aws.amazon.com/AmazonECS/latest/developerguide/specifying-sensitive-data-tutorial.html
 
@@ -521,7 +551,7 @@ Because Datadog already integrates with Kubernetes and AWS, it is ready-made to 
               name: private-location-worker-config
     ```
 
-    **Note:** If you have blocked reserved IPs, configure a security context to grant `NET_ADMIN` [Linux capabilities][26] to your private location containers.
+    **Note**: Configuration files generated for new private locations block reserved IPs by default. When reserved IP blocking is enabled, add the NET_ADMIN [Linux capabilities][26] to your private location container.
 
 3. Apply the configuration:
 
@@ -547,13 +577,7 @@ Because Datadog already integrates with Kubernetes and AWS, it is ready-made to 
 
 1. You can apply the following configuration options:
 
-   {{< img src="synthetics/private_locations/synthetics_pl_windows_fips.png" alt="Synthetics Private Location Worker wizard, MSI installer. FIPS 140-2 cryptographic mode setting is displayed." style="width:80%;" >}}
-
-   Apply firewall rules needed by this program to Windows Firewall
-   : Allow the installer to apply firewall rules on install and remove them on uninstall.
-
-   Apply rules to block reserved IPs in Windows Firewall
-   : Configure blocking rules for Chrome, Firefox, and Edge (if they are installed) and add rules to block reserved IP address ranges outbound in Windows Firewall.
+   {{< img src="synthetics/private_locations/synthetics_pl_windows_fips_2.png" alt="Synthetics Private Location Worker wizard, MSI installer. FIPS 140-2 cryptographic mode setting is displayed." style="width:80%;" >}}
 
    Enable File Logging
    : Allow the Synthetics Private Location Worker to log files in the installation directory.
@@ -566,6 +590,8 @@ Because Datadog already integrates with Kubernetes and AWS, it is ready-made to 
 
    Enable FIPS 140-2 cryptographic mode
    : Enable FIPS-compliant cryptographic modules for secure communications. The Windows host must be running in Windows FIPS mode to use this option. Available in Private Location v1.63.0 and above.
+
+   <div class="alert alert-info">Windows Firewall cannot block loopback addresses. The private location still blocks other reserved and private IP ranges for Chrome, Edge, and Firefox browser tests.</div>
 
 1. Click {{< ui >}}Next{{< /ui >}} and {{< ui >}}Install{{< /ui >}} to start the installation process.
 
@@ -599,20 +625,13 @@ Additional parameters can be added:
 
 | Optional Parameter | Definition | Value | Default Value | Type |
 |---|---|---|---|---|
-| APPLYDEFAULTFIREWALLRULES | Applies firewall rules needed for the program. | 1 | N/A | 0: Disabled<br>1: Enabled |
-| APPLYFIREWALLDEFAULTBLOCKRULES | Blocks reserved IP addresses for each browser you have installed (Chrome, Edge, and Firefox). Blocking loopback connections is not possible in Windows Firewall. | 0 | N/A | 0: Disabled<br>1: Enabled |
 | LOGGING_ENABLED | When enabled, this configures file logging. These logs are stored in the installation directory under the logs folder. | 0 | `--enableFileLogging` | 0: Disabled<br>1: Enabled |
 | LOGGING_VERBOSITY | Configures the logging verbosity for the program. This affects console and file logs. | This affects console and file logs. | `-vvv` | `-v`: Error<br>`-vv`: Warning<br>`-vvv`: Info<br>`vvvv`: Debug |
 | LOGGING_MAXDAYS | Number of days to keep file logs on the system before deleting them. Can be any number when running an unattended installation. | 7 | `--logFileMaxDays` | Integer |
 | CONFIG_FILEPATH | This should be changed to the path to your Synthetics Private Location Worker JSON configuration file. Wrap this path in quotes if your path contains spaces. | <None> | `--config` | String |
+| ENABLE_FIPS | Enables FIPS 140-2 cryptographic mode. The Windows host must be running in Windows FIPS mode to use this option. Available in private location v1.63.0 or later. | 0 | N/A | 0: Disabled<br>1: Enabled |
 
-To enable FIPS 140-2 cryptographic mode, set the `ENABLE_FIPS=1` environment variable before running the worker executable. The Windows host must be running in Windows FIPS mode to use this option. Available in Private Location v1.63.0 and above.
-
-Example:
-
-```cmd
-set ENABLE_FIPS=1 && .\synthetics-pl-worker.exe --config "<PathToYourConfiguration>"
-```
+**Note**: Windows Firewall cannot block loopback addresses. The private location still blocks other reserved and private IP ranges for Chrome, Edge, and Firefox browser tests.
 
 [101]: https://ddsynthetics-windows.s3.amazonaws.com/datadog-synthetics-worker-{{< synthetics-worker-version "synthetics-windows-pl" >}}.amd64.msi
 
@@ -655,7 +674,7 @@ default: <code>C:\Program Files\Datadog-Synthetics\Synthetics</code>.</div>
 
 {{% tab "Windows standalone" %}}
 
-To install root certificates for private locations on a standalone Windows process with `synthetics-private-location.exe`, use the following steps:
+To install root certificates for private locations on a standalone Windows process with `synthetics-pl-worker.exe`, use the following steps:
 
 1. Open your Windows command prompt or PowerShell.
 
@@ -664,16 +683,12 @@ To install root certificates for private locations on a standalone Windows proce
 Example:
 
 ```text
-set NODE_EXTRA_CA_CERTS=C:\Program Files\Datadog-Synthetics\Synthetics\CACert.pem && .\synthetics-private-location.exe --config "C:\ProgramData\Datadog-Synthetics\Synthetics\worker-config.json"
+set NODE_EXTRA_CA_CERTS=C:\Program Files\Datadog-Synthetics\Synthetics\CACert.pem && .\synthetics-pl-worker.exe --config "C:\ProgramData\Datadog-Synthetics\worker-config.json"
 ```
 
-To enable FIPS 140-2 cryptographic mode, include `ENABLE_FIPS=1`:
+FIPS 140-2 cryptographic mode is not available for the standalone Windows worker. It applies only to the Windows service. Enable FIPS mode during installation with the **Enable FIPS 140-2 cryptographic mode** option or the `ENABLE_FIPS=1` MSI parameter. For the installer parameters, see the [Install your private location][101] section.
 
-```text
-set ENABLE_FIPS=1 && set NODE_EXTRA_CA_CERTS=C:\Program Files\Datadog-Synthetics\Synthetics\CACert.pem && .\synthetics-private-location.exe --config "C:\ProgramData\Datadog-Synthetics\Synthetics\worker-config.json"
-```
-
-The Windows host must be running in Windows FIPS mode to use this option. Available in Private Location v1.63.0 and above.
+[101]: /synthetics/platform/private_locations/?tab=windowsviacli#install-your-private-location
 
 {{% /tab %}}
 {{< /tabs >}}
@@ -749,7 +764,7 @@ readinessProbe:
 "healthCheck": {
   "retries": 3,
   "command": [
-    "CMD-SHELL", "/usr/bin/wget", "-O", "/dev/null", "-q", "http://localhost:8080/liveness"
+    "CMD-SHELL", "wget -O /dev/null -q http://localhost:8080/liveness || exit 1"
   ],
   "timeout": 2,
   "interval": 10,
@@ -924,6 +939,20 @@ Then, run the [configuration command based on your environment](#install-your-pr
 3. If you use the installer's **Modify** option, select your existing configuration file. Leaving the field blank or generating a new configuration replaces your current one.
 4. Confirm that the private location worker service is running and references the correct configuration file.
 
+### Run the latest browser versions
+
+The Chrome, Edge, and Firefox versions in the `latest` image are updated with each private location release after being tested. As a result, they can be older than the newest versions released by the browser vendors. Use the opt-in `browsers-latest` image to run the newest browsers and their security patches sooner, which reduces the browser vulnerabilities (CVEs) reported against your private location.
+
+The `browsers-latest` image is rebuilt every week. To use it, pull the `browsers-latest` tag instead of `latest`:
+
+```shell
+docker run -d --restart unless-stopped -v $PWD/<MY_WORKER_CONFIG_FILE_NAME>.json:/etc/datadog/synthetics-check-runner.json datadog/synthetics-private-location-worker:browsers-latest
+```
+
+To pin a worker to a specific weekly build, use the dated, immutable tag published alongside it, in the form `X.Y.Z-rc.N-browsers-YYYY-MM-DD`. A FIPS-compliant image is published as `datadog/synthetics-private-location-worker-fips:browsers-latest`.
+
+**Note**: The `browsers-latest` image trades stability for the newest browser versions. These browsers are not validated on Datadog-managed locations, so browser tests may be less stable than those using the latest image.
+
 ### Test your internal endpoint
 
 Once at least one private location worker starts reporting to Datadog, the private location status displays green.
@@ -1030,3 +1059,4 @@ Restricting a Private Location may limit other users from adding it to a test or
 [33]: /synthetics/guide/kerberos-authentication/
 [34]: https://ddsynthetics-windows.s3.amazonaws.com/datadog-synthetics-worker-{{< synthetics-worker-version "synthetics-windows-pl" >}}.amd64.msi
 
+[35]: /synthetics/platform/private_locations/network_security/

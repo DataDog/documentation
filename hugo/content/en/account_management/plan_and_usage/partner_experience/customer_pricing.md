@@ -16,6 +16,10 @@ further_reading:
   text: "Bill Overview"
 ---
 
+{{< site-region region="gov,gov2" >}}
+<div class="alert alert-danger">Customer Pricing is not available for the selected <a href="/getting_started/site">Datadog site</a> ({{< region-param key="dd_site_name" >}}).</div>
+{{< /site-region >}}
+
 The [Customer Pricing][2] page lets partners set customer-specific rates that enable cost visibility for their reseller customers. Setting rates is a one-time setup per customer, and you can update pricing at any time. To learn about the customer experience or to find a resource to share with your customers, see [Cost Visibility for Customers Who Purchase Through a Partner][1].
 
 ## Prerequisites
@@ -32,12 +36,12 @@ To set customer pricing, you need:
    {{< img src="account_management/plan_and_usage/customer-pricing-nav.png" alt="Customer Pricing tab in the Plan & Usage section." >}}
 1. Select a customer from the dropdown. Only customers with an eligible resell contract are listed.
    {{< img src="account_management/plan_and_usage/customer-pricing-select-customer.png" alt="Customer selection dropdown listing reseller customers." >}}
-1. Review the customer's contracted products and corresponding sales prices in the table.
+1. Review the customer's contracted products and corresponding partner prices in the table.
 1. Click {{< ui >}}Edit{{< /ui >}} and enter the customer's prices for each contracted product. You can edit prices in bulk, individually, or a combination of both.
    {{< img src="account_management/plan_and_usage/customer-pricing-edit-bulk.png" alt="Bulk price editing controls for a customer's contracted products." >}}
    {{< img src="account_management/plan_and_usage/customer-pricing-edit-individual.png" alt="Individual draft price fields for each contracted product." >}}
 1. Set a default pricing rule for products that are not on the customer's contract. 
-    - By default, on-demand rates for non-contracted products are set to the Datadog list price. You can instead apply a percentage markup to the sales price, and optionally cap the marked-up rates at the Datadog list price.
+    - By default, on-demand rates for non-contracted products are set to the Datadog list price. You can instead apply a percentage markup to the partner price, and optionally cap the marked-up rates at the Datadog list price.
    {{< img src="account_management/plan_and_usage/customer-pricing-default-rule.png" alt="Default pricing rule configuration for non-contracted products." >}}
 1. Click {{< ui >}}Save{{< /ui >}} to save a draft. Drafts are visible only within your Datadog admin organization. 
 1. Review your entries, then click {{< ui >}}Publish{{< /ui >}}.
@@ -50,12 +54,11 @@ To change a customer's rates after publishing, return to the {{< ui >}}Customer 
 
 ## Limitations
 
-To appear in the customer dropdown, a customer must have an eligible resell contract. Customer Pricing does not support the following contract types and organizations:
+To appear in the customer dropdown, a customer must have an eligible resell contract. Customer Pricing does not support the following contract types:
 
 - **Legacy managed service provider (MSP) contracts**, where many customers are covered by a single contract.
 - **Cloud Marketplace contracts without a drawdown agreement**, for customers purchasing through AWS, Google Cloud, or Azure Marketplace.
 - **Contracts where the customer procures through two channel partners at the same time.** For example, Datadog to Partner 1 to Partner 2 to the customer.
-- **GovCloud organizations.**
 
 For the full list of limitations, including feature availability and cost accuracy caveats, see [Cost Visibility for Customers Who Purchase Through a Partner][1].
 

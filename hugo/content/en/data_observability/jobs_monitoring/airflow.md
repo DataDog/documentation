@@ -13,6 +13,9 @@ further_reading:
     - link: '/data_jobs'
       tag: 'Documentation'
       text: 'Data Observability: Jobs Monitoring'
+    - link: '/monitors/types/data_observability/'
+      tag: 'Documentation'
+      text: 'Data Observability Monitor'
 ---
 
 [Data Observability: Jobs Monitoring][1] provides visibility into the performance and reliability of workflows run by Apache Airflow DAGs.
@@ -165,7 +168,7 @@ To run an automated check of your OpenLineage setup, see [Troubleshoot Airflow S
 
 ### Setup
 
-<div class="alert alert-info"><strong>If you are using Airflow 2.7.2, 2.8.1, or 2.9.2</strong>: MWAA default constraints pin older <code>apache-airflow-providers-openlineage</code> versions. These versions include known issues that can degrade the Data Observability experience. To upgrade to provider versions with fixes, see <a href="/data_observability/jobs_monitoring/airflow_mwaa_upgrade/">Upgrade OpenLineage provider on Amazon MWAA for Airflow 2.7.2, 2.8.1, and 2.9.2</a>.</div>
+<div class="alert alert-info"><strong>If you are using Airflow 2.7.2, 2.8.1, or 2.9.2</strong>: The Apache Airflow constraints files for these versions pin older <code>apache-airflow-providers-openlineage</code> versions. These versions include known issues that can degrade the Data Observability experience. To upgrade to provider versions with fixes, see <a href="/data_observability/jobs_monitoring/airflow_mwaa_upgrade/">Upgrade OpenLineage provider on Amazon MWAA for Airflow 2.7.2, 2.8.1, and 2.9.2</a>.</div>
 
 To get started, follow the instructions below.
 
@@ -185,12 +188,14 @@ To get started, follow the instructions below.
    #!/bin/sh
    export OPENLINEAGE_URL=<DD_DATA_OBSERVABILITY_INTAKE>
    export OPENLINEAGE_API_KEY=<DD_API_KEY>
-   # AIRFLOW__OPENLINEAGE__NAMESPACE sets the 'env' tag value in Datadog. You can hardcode this to a different value
+   # AIRFLOW__OPENLINEAGE__NAMESPACE sets the 'env' tag value in Datadog. ${AIRFLOW_ENV_NAME} is your MWAA environment name. You can hardcode this to a different value
    export AIRFLOW__OPENLINEAGE__NAMESPACE=${AIRFLOW_ENV_NAME}
    ```
 
    * Replace `<DD_DATA_OBSERVABILITY_INTAKE>` fully with `https://data-obs-intake.`{{< region-param key="dd_site" code="true" >}}.
    * Replace `<DD_API_KEY>` fully with your valid [Datadog API key][5].
+   * If your startup script already sets `AIRFLOW__OPENLINEAGE__NAMESPACE`, keep its value. The namespace is part of each job's identity in Datadog, so changing it starts a new job history.
+   * If your startup script sets `AIRFLOW__OPENLINEAGE__TRANSPORT`, or your environment's Airflow configuration options set `openlineage.transport`, that transport setting takes precedence over `OPENLINEAGE_URL` and `OPENLINEAGE_API_KEY`. This can happen after an earlier OpenLineage setup. MWAA exports `openlineage.transport` as `AIRFLOW__OPENLINEAGE__TRANSPORT`. Remove the setting, or set its URL and API key to the Datadog intake and API key for your site.
    * If you're using **Airflow v2.7 or v2.8**, also add these two environment variables to the startup script. This fixes an OpenLineage config issue fixed at `apache-airflow-providers-openlineage` v1.7, while Airflow v2.7 and v2.8 use previous versions.
       ```shell
       #!/bin/sh
@@ -201,9 +206,9 @@ To get started, follow the instructions below.
 
    Check official documentation [configuration-openlineage][4] for other supported configurations of `openlineage` provider.
 
-   Amazon MWAA dependency resolution is controlled by MWAA constraints. If the newest compatible provider conflicts with MWAA defaults, follow the custom constraints pattern in the [MWAA upgrade guide][11].
+   When `requirements.txt` has no `--constraint` line, MWAA applies the Apache Airflow constraints file for your Airflow version (except on 2.8.1). The unpinned provider then installs the version that file pins, so pinning a newer provider in `requirements.txt` alone fails to install. To use a newer release, follow the constraints pattern in the [MWAA upgrade guide][11].
 
-1. Deploy your updated `requirements.txt` and [Amazon MWAA startup script][3] to your Amazon S3 folder configured for your Amazon MWAA Environment.
+1. Upload your updated `requirements.txt` and [Amazon MWAA startup script][3] to the Amazon S3 bucket configured for your Amazon MWAA environment. Then, in the Amazon MWAA console, edit the environment and select the new object versions of `requirements.txt` and the startup script. If the environment doesn't have a startup script yet, set its S3 path first. Save the changes. The environment update usually takes 20 to 30 minutes.
 
 1. Optionally, set up Log Collection for correlating task logs to DAG run executions in Jobs Monitoring:
    1. Configure Amazon MWAA to [send logs to CloudWatch][9].
@@ -223,17 +228,24 @@ To get started, follow the instructions below.
 
 ### Validation
 
-In Datadog, view the [Data Observability: Jobs Monitoring][7] page to see a list of your Airflow job runs after the setup.
+After the environment update completes, trigger a DAG run. In Datadog, view the [Data Observability: Jobs Monitoring][7] page to see a list of your Airflow job runs. Runs are tagged `env:<NAMESPACE>`, which is your MWAA environment name unless your startup script sets `AIRFLOW__OPENLINEAGE__NAMESPACE` to another value.
 
 ### Troubleshooting
 
 Ensure your Execution role configured for your Amazon MWAA Environment has the right permissions to the `requirements.txt` and [Amazon MWAA start script][3]. This is required if you are managing your own Execution role and it's the first time you are adding those supporting files. See official guide [Amazon MWAA execution role][6] for details if needed.
+
+If DAGs run but no job runs appear in Datadog:
+
+* **Check that `requirements.txt` installed.** MWAA reports an environment update as successful even when pip fails to install `requirements.txt`, and then installs none of its packages. In CloudWatch, open the `requirements_install_*` log stream in your environment's worker (or scheduler) log group, and search for `ERROR` lines, such as a pip `ResolutionImpossible` error. For causes and fixes, see [Troubleshooting][13] in the MWAA upgrade guide.
+* **Check the intake URL and API key.** If `OPENLINEAGE_URL` points to the wrong Datadog site or the API key is invalid, the intake rejects events with a `401` error. The OpenLineage listener doesn't log this at the default log level, and DAG runs still succeed. Verify that `OPENLINEAGE_URL` is `https://data-obs-intake.`{{< region-param key="dd_site" code="true" >}} and that the API key belongs to the Datadog organization on that site.
+* **Check for an `AIRFLOW__OPENLINEAGE__TRANSPORT` variable.** If your startup script sets this variable, or your environment's Airflow configuration options set `openlineage.transport`, that transport setting takes precedence over `OPENLINEAGE_URL` and `OPENLINEAGE_API_KEY`.
 
 Set `OPENLINEAGE_CLIENT_LOGGING` to `DEBUG` in the [Amazon MWAA start script][3] for OpenLineage client and its child modules. This can be useful in troubleshooting during the configuration of `openlineage` provider.
 
 To run an automated check of your OpenLineage setup, see [Troubleshoot Airflow Setup with the OpenLineage Validation DAG][12].
 
 [12]: /data_observability/jobs_monitoring/airflow_troubleshooting_dag/
+[13]: /data_observability/jobs_monitoring/airflow_mwaa_upgrade/#troubleshooting
 
 {{% /tab %}}
 
@@ -388,13 +400,15 @@ In Airflow 2.x, manually marking a DAG run or task as failed does not update its
 Data Observability: Jobs Monitoring uses the Apache Airflow OpenLineage provider to emit Airflow DAG and task events. For the best experience, Datadog recommends using the newest OpenLineage provider version that is compatible with your Airflow version.
 
 **Airflow 2.11 or later, including Airflow 3**
-: **Recommended provider version**: `2.18.0`
+: **Recommended provider version**: `2.20.3`
 : **Required dependency minimums**:
 : - `apache-airflow-providers-common-sql>=1.32.0`
 : - `apache-airflow-providers-common-compat>=1.15.0`
 : - `openlineage-integration-common>=1.47.0`
 : - `openlineage-python>=1.47.0`
-: **Notes**: This is the newest provider release. Provider `2.9.0` and later requires Airflow 2.11 or later.
+: - `openlineage-integration-common>=1.52.0`
+: - `openlineage-python>=1.52.0`
+: **Notes**: This is the newest provider release. Provider `2.20.3` requires Python 3.11 or later. Provider `2.9.0` and later requires Airflow 2.11 or later.
 
 **Airflow 2.10.x**
 : **Recommended provider version**: `2.8.0`
@@ -541,6 +555,44 @@ aws emr-serverless start-job-run \
     )
 ```
 
+### Link your Databricks jobs with Airflow tasks
+
+The Databricks provider can inject Airflow's parent job information into Databricks job runs, linking each Databricks job run to the Airflow task that triggered it. This works with both `DatabricksSubmitRunOperator` and `DatabricksRunNowOperator`.
+
+**Requirements**:
+- `apache-airflow-providers-databricks` 7.20.0 or later. Versions 7.17.0 to 7.19.x support only `DatabricksSubmitRunOperator` runs that create a `new_cluster`.
+- Your Databricks jobs are monitored through [Data Observability: Jobs Monitoring][2].
+
+To enable injection, set the following in your Airflow configuration:
+
+```ini
+[openlineage]
+spark_inject_parent_job_info = True
+```
+
+Or set the equivalent environment variable:
+
+```shell
+AIRFLOW__OPENLINEAGE__SPARK_INJECT_PARENT_JOB_INFO=true
+```
+
+To enable injection for a single task, or to opt a task out, set `openlineage_inject_parent_job_info` on the operator:
+
+```python
+DatabricksRunNowOperator(
+    task_id="run_databricks_job",
+    job_id=<JOB_ID>,
+    job_parameters={"env": "prod"},
+    openlineage_inject_parent_job_info=True,
+)
+```
+
+The parent job information is passed to Databricks as follows:
+- `DatabricksSubmitRunOperator`: as `spark.openlineage.parent*` and `spark.openlineage.rootParent*` properties in the `spark_conf` of each `new_cluster`, and as an `OPENLINEAGE_CONTEXT` parameter on notebook, Python wheel, SQL, and Run Job tasks. Spark JAR, Spark Python, and Spark Submit tasks are linked only when they run on a `new_cluster`.
+- `DatabricksRunNowOperator`: as the `OPENLINEAGE_CONTEXT` job parameter. The job does not need to declare this parameter.
+
+<div class="alert alert-info">If you manually set any <code>spark.openlineage.parent*</code> property in a cluster's <code>spark_conf</code>, the Spark properties are not injected for that cluster. <code>DatabricksRunNowOperator</code> skips injection when it uses legacy parameter fields such as <code>notebook_params</code> or <code>jar_params</code>; pass parameters through <code>job_parameters</code> instead.</div>
+
 ### Backport OpenLineage lineage macros for older provider versions
 
 The `lineage_root_job_namespace`, `lineage_root_job_name`, and `lineage_root_run_id` macros that emit the outermost DAG identifiers for root-parent linking were added in `apache-airflow-providers-openlineage` 2.3.0. If you cannot upgrade the provider (for example, Amazon MWAA on Airflow 2.9.2 pins provider 2.2.0), define the missing macros as `user_defined_macros` on the DAG:
@@ -630,6 +682,52 @@ with DAG(
 ```
 
 With `user_defined_macros` set on the DAG, the `{{ lineage_*() }}` and `{{ lineage_root_*() }}` calls in your task templates resolve to values that match the built-in macros shipped with provider 2.3.0+, so downstream Spark or dbt jobs can link to the Airflow root parent in Datadog.
+
+### Exclude specific DAGs from Jobs Monitoring
+
+The method depends on your `apache-airflow-providers-openlineage` version.
+
+{{< tabs >}}
+{{% tab "Provider 2.19.0 or later" %}}
+<div class="alert alert-info">The <code>emission_policy</code> configuration requires <code>apache-airflow-providers-openlineage</code> 2.19.0 or later, which requires Airflow 2.11 or later.</div>
+
+To stop specific DAGs from sending OpenLineage events to Datadog, add an `emission_policy` rule for each DAG to the `[openlineage]` section of your Airflow configuration:
+
+```ini
+[openlineage]
+emission_policy = [{"scope": {"dag_id": "<YOUR_DAG_ID>"}, "controls": {"emit": false}}]
+```
+
+Replace `<YOUR_DAG_ID>` with the ID of the DAG you want to exclude.
+
+To exclude multiple DAGs that share a naming pattern, set `match_mode` to `regex`:
+
+```ini
+[openlineage]
+emission_policy = [{"scope": {"dag_id": "^staging_.*"}, "match_mode": "regex", "controls": {"emit": false}}]
+```
+
+Set `emission_policy` the same way you set the other OpenLineage provider options for your platform, such as an Airflow configuration override or the `AIRFLOW__OPENLINEAGE__EMISSION_POLICY` environment variable. Restart your Airflow schedulers and workers to apply the change.
+
+For additional scopes and controls, see the [OpenLineage emission policy documentation](https://airflow.apache.org/docs/apache-airflow-providers-openlineage/stable/emission_policy.html).
+{{% /tab %}}
+
+{{% tab "Earlier provider versions" %}}
+<div class="alert alert-info">Use this method if your <code>apache-airflow-providers-openlineage</code> version is earlier than 2.19.0, which does not support <code>emission_policy</code>. This method requires <code>openlineage-python</code> 1.23.0 or later.</div>
+
+Set the `OPENLINEAGE__FILTERS` environment variable on both your Airflow schedulers and workers to **exclude all matching DAG names**:
+
+```
+OPENLINEAGE__FILTERS=[{"type":"regex","regex":"^<YOUR_DAG_ID>(\\.|$)"}]
+```
+
+OpenLineage job names are `<dag_id>` for DAG run events and `<dag_id>.<task_id>` for task run events, so this pattern excludes the DAG and all of its tasks. To exclude multiple DAGs, use an alternation such as `^(dag_one|dag_two)(\\.|$)`.
+
+`OPENLINEAGE__FILTERS` is an OpenLineage client option, not an Airflow provider option. Setting `AIRFLOW__OPENLINEAGE__FILTERS` has no effect.
+
+Restart your Airflow schedulers and workers to apply the change. For more filter options, see the [OpenLineage client configuration documentation](https://openlineage.io/docs/client/python/configuration/).
+{{% /tab %}}
+{{< /tabs >}}
 
 
 ## Further Reading

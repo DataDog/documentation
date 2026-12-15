@@ -53,7 +53,7 @@ Para configurar las reglas de segmentación de un flag:
 2. Seleccione el entorno cuyas reglas desea modificar.
 3. Haga clic en **Agregar regla de segmentación** (o haga clic en la regla de segmentación que desea modificar).
 
-{{< img src="feature_flags/concepts/ff-targeting-rules-and-rollouts-2.png" alt="Sección de Reglas de segmentación y despliegues en un Feature Flag." style="width:100%;" >}}
+{{< img src="feature_flags/concepts/ff-targeting-rules-and-rollouts-2.png" alt="Sección de Reglas de segmentación y despliegues en un marcador." style="width:100%;" >}}
 
 Para cada regla de segmentación, configure lo siguiente:
 
@@ -63,12 +63,12 @@ Para cada regla de segmentación, configure lo siguiente:
 - **Establezca la exposición al tráfico** (opcional): Ofrezca la variante a un porcentaje de los sujetos que coincidan (consulte [División y aleatorización de tráfico](/feature_flags/concepts/traffic_splitting/)).
 - **Programe una hora de inicio** (opcional): Active la regla automáticamente en una fecha y hora futuras en lugar de hacerlo inmediatamente (consulte [Lanzamientos programados](/feature_flags/concepts/scheduled_rollouts/)).
 
-{{< img src="feature_flags/concepts/configure-targeting-rule-3.png" alt="Panel lateral del editor de reglas de segmentación en un flag." style="width:70%;" >}}
+{{< img src="feature_flags/concepts/configure-targeting-rule-3.png" alt="Panel lateral del editor de reglas de segmentación en un marcador." style="width:70%;" >}}
 
 Después de configurar sus reglas de segmentación, haga clic en **Guardar**, luego habilite el flag en el entorno para que los SDK puedan evaluar las reglas de segmentación. También puede usar el [probador de evaluación][2] para simular cómo se evalúa la regla para una clave de segmentación y atributos determinados, sin afectar los datos de producción.
 
 <div class="alert alert-info">
-Los SDK no evalúan las reglas de segmentación cuando el flag está <b>deshabilitado</b> o <b>anulado</b> en un entorno. Si el flag se anula con una variante fija, el SDK devuelve esa variante en su lugar. Si el flag está deshabilitado, el SDK devuelve la variante predeterminada codificada.
+Los SDK no evalúan las reglas de segmentación cuando el flag está <b>deshabilitado</b> o <b>anulado</b> en un entorno. Si el flag se sobrescribe con una variante fija, el SDK devuelve esa variante. Si el flag está deshabilitado, el SDK devuelve el valor predeterminado proporcionado por su aplicación. Para obtener información detallada sobre el comportamiento de evaluación, consulte <a href="/feature_flags/concepts/evaluation_results/">Resultados de la evaluación de flags</a>.
 </div>
 
 ## Filtros y contexto de evaluación {#filters-and-evaluation-context}

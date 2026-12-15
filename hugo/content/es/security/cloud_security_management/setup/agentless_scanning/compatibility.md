@@ -5,21 +5,21 @@ title: Compatibilidad con Agentless Scanning
 ---
 ## Disponibilidad {#availability}
 
-El escaneo sin agente es compatible con AWS, Azure y GCP.
+El escaneo Agentless es compatible con AWS, Azure y Google Cloud. El escaneo alojado por Datadog solo es compatible con AWS. Para obtener más información, consulte [Elegir dónde se ejecutan los escáneres][19].
 
 La siguiente tabla proporciona un resumen de las tecnologías de escaneo sin agente en relación con sus componentes correspondientes para cada proveedor de nube compatible:
 
-| Componente | AWS | Azure | GCP |
+| Componente                                       | AWS                                                                                                                           | Azure                                                                                                                                                                             | Google Cloud                                                                                                                                                                                                                       |
 |-------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | Sistema operativo | Linux; Windows Server 2016 o posterior; Windows 10 o posterior | Linux; Windows Server 2016 o posterior; Windows 10 o posterior | Linux; Windows Server 2016 o posterior; Windows 10 o posterior |
 | Sistema de archivos del servidor | Btrfs, Ext2, Ext3, Ext4, xfs, NTFS | Btrfs, Ext2, Ext3, Ext4, xfs, NTFS | Btrfs, Ext2, Ext3, Ext4, xfs, NTFS |
 | Administrador de paquetes | Deb (debian, ubuntu) <br> RPM (amazon-linux, fedora, redhat, centos) <br> APK (alpine) | Deb (debian, ubuntu) <br> RPM (fedora, redhat, centos) <br> APK (alpine) | Deb (debian, ubuntu) <br> RPM (fedora, redhat, centos) <br> APK (alpine) |
 | Cifrado | AWS </br> Sin cifrar </br> Cifrado - Clave administrada por la plataforma (PMK) y clave administrada por el cliente (CMK) | Cifrado - Clave administrada por la plataforma (PMK): Cifrado del almacenamiento de disco de Azure en el lado del servidor, cifrado en el servidor </br> **Nota**: Cifrado - Clave administrada por el cliente (CMK) **no** es compatible | Cifrado - Clave administrada por la plataforma (PMK): Cifrado de disco persistente, VM confidencial </br> **Nota**: Cifrado - Clave de cifrado administrada por el cliente (CMEK) y claves de cifrado proporcionadas por el cliente (CSEK) **no** son compatibles |
 | Tiempo de ejecución de Container| Docker, containerd </br> **Nota**: CRI-O **no** es compatible | Docker, containerd </br> **Nota**: CRI-O **no** es compatible | Docker, containerd </br> **Nota**: CRI-O **no** es compatible |
-| Serverless | AWS Lambda <br> AWS Fargate para ECS | Azure Functions ([Vista previa][20]), Azure Container Apps, Azure Container Instances<br />**Nota**: Requiere el agentless scanner más reciente. Consulte [Actualizar Agentless Scanning][17].                                     | Cloud Run ([Vista previa][21]) |
+| Serverless                                      | AWS Lambda <br> AWS Fargate para ECS                                                                                           | Azure Functions, Azure Container Apps, Azure Container Instances<br />**Nota**: Requiere el escáner Agentless más reciente. Consulte [Actualizar Agentless Scanning][17].                                     | Cloud Run, Cloud Functions                                                                                                                          |
 | Kubernetes | EKS en nodos EC2 </br> EKS en Fargate </br> **Nota**: EKS en Fargate requiere que se instale el [Datadog Cluster Agent][18] | AKS en VMs, conjuntos de escalado de máquinas virtuales (VMSS) y Azure Container Instances (ACI) </br> **Nota**: AKS en ACI requiere que se instale el [Datadog Cluster Agent][18] | GKE Standard y GKE Autopilot </br> **Nota**: GKE Autopilot requiere que se instale el [Datadog Cluster Agent][18] |
 | Lenguajes de aplicación (en servidores y contenedores) | Java, .Net, Python, Node.js, Go, Ruby, Rust, PHP, Swift, Dart, Elixir, Conan, Conda | Java, .Net, Python, Node.js, Go, Ruby, Rust, PHP, Swift, Dart, Elixir, Conan, Conda | Java, .Net, Python, Node.js, Go, Ruby, Rust, PHP, Swift, Dart, Elixir, Conan, Conda |
-| Registros de contenedores | Amazon ECR (público y privado): analiza imágenes de contenedores en ejecución y las últimas 1,000 imágenes cargadas en reposo | ACR: analiza solo imágenes de contenedores en ejecución <br />**Nota:** El escaneo de registros en reposo no es compatible. Para solicitarlo, contacte al [Soporte de Datadog][16] | Google Artifact Registry: analiza imágenes solo de cargas de trabajo en ejecución <br />**Nota**: El soporte para escaneo en reposo de Google Artifact Registry está en [Vista previa][19] |
+| Registros de contenedores | Amazon ECR (público y privado): analiza imágenes de contenedores en ejecución y las últimas 1,000 imágenes cargadas en reposo | ACR: analiza solo imágenes de contenedores en ejecución <br />**Nota:** El escaneo de registros en reposo no es compatible. Para solicitarlo, contacte al [soporte de Datadog][16]   | Google Artifact Registry: Escanea imágenes de cargas de trabajo en ejecución y las últimas 1.000 imágenes enviadas en reposo<br />Consulte la sección [Registros de imágenes de contenedor](#container-image-registries) para obtener la lista completa de registros compatibles                                                                                                                                        |
 | Imágenes del servidor | AMI | No compatible | No compatible |
 | Datos sensibles (SDS) | S3 | No compatible | No compatible |
 
@@ -49,7 +49,7 @@ Las siguientes distribuciones de Linux son compatibles para escaneos de servidor
 
 ## Bibliotecas de aplicaciones {#application-libraries}
 
-Los siguientes lenguajes y bibliotecas de aplicaciones son compatibles para escaneos de vulnerabilidades en imágenes de contenedores, funciones Lambda y contenedores que se ejecutan en hosts:
+Los siguientes lenguajes y bibliotecas de aplicaciones son compatibles para escaneos de vulnerabilidades en imágenes de contenedores, funciones Lambda y contenedores que se ejecutan en servidores:
 
 | Lenguaje | Gestor de paquetes compatible | Archivos compatibles                                                      |
 |----------|---------------------------|----------------------------------------------------------------------|
@@ -63,15 +63,21 @@ Los siguientes lenguajes y bibliotecas de aplicaciones son compatibles para esca
 
 ## Registros de imágenes de contenedor {#container-image-registries}
 
-Los siguientes registros de imágenes de contenedores son compatibles para escaneos de imágenes de contenedores:
+La compatibilidad con el escaneo de registros depende de cómo Datadog acceda al registro. Algunos registros permiten que Datadog enumere y escanee imágenes directamente en reposo. Otros requieren una extracción autenticada para escanear una imagen que ya se está ejecutando en una carga de trabajo o que está almacenada en caché en un nodo escaneado.
 
-| Registro                        | Nivel de soporte | Notas                                                                                                                                                                                                                                         |
-|---------------------------------|---------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Amazon ECR (público y privado) | GA            | Escanea imágenes de contenedor en ejecución **y** las últimas 1,000 imágenes enviadas en reposo (por fecha). Este es el único registro con soporte de escaneo en reposo<br />**Nota:** Para aumentar el número de imágenes en reposo a escanear, contacte a [Datadog Support][16] |
-| Google Artifact Registry (GAR)  | Preview       | Escanea solo imágenes vinculadas a cargas de trabajo en ejecución (Cloud Run, GKE)<br />**Nota**: El soporte de escaneo en reposo de Google Artifact Registry está en [Preview][19]                                                                                             |
-| Azure Container Registry (ACR)  | GA            | Escanea solo imágenes de contenedor en ejecución de Azure Container Apps y Azure Container Instances<br />**Nota**: El escaneo de registro en reposo no es compatible. Para solicitarlo, contacte a [Datadog Support][16]                                                                |
+| Registro                                                                        | Tipo de escaneo            | Notas                                                                                                                                                    |
+|----------------------------------------------------------------------------------|-----------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Amazon ECR (público y privado)                                                   | En reposo y en ejecución  | Escanea imágenes de contenedores en ejecución **y** las últimas 1.000 imágenes enviadas en reposo (por fecha)<br />**Nota**: Para aumentar la cantidad de imágenes en reposo escaneadas, contacte al [soporte de Datadog][16] |
+| Google Artifact Registry (GAR), incluidas las imágenes enviadas a nombres de servidor heredados de Google Container Registry (`gcr.io`) | En reposo y en ejecución  | Escanea imágenes vinculadas a cargas de trabajo en ejecución (Cloud Run, GKE) **y** las últimas 1.000 imágenes enviadas en reposo (por fecha)                                           |
+| Azure Container Registry (ACR)                                                    | Extracción autenticada   | Las imágenes se escanean cuando se ejecutan en una carga de trabajo o se almacenan en caché en un nodo escaneado<br />**Nota**: No se admite el escaneo de imágenes en reposo en el registro. Para solicitarlo, contacte al [soporte de Datadog][16] |
+| Docker Hub                                                                        | Extracción autenticada   | Las imágenes se escanean cuando se ejecutan en una carga de trabajo o se almacenan en caché en un nodo escaneado                                                                                 |
+| GitHub Container Registry (GHCR)                                                  | Extracción autenticada   | Las imágenes se escanean cuando se ejecutan en una carga de trabajo o se almacenan en caché en un nodo escaneado                                                                                 |
+| Microsoft Container Registry (MCR)                                                | Extracción autenticada   | Las imágenes se escanean cuando se ejecutan en una carga de trabajo o se almacenan en caché en un nodo escaneado                                                                                 |
+| Registro de Kubernetes (`registry.k8s.io`)                                           | Extracción autenticada   | Las imágenes se escanean cuando se ejecutan en una carga de trabajo o se almacenan en caché en un nodo escaneado                                                                                 |
 
-**Nota**: El escaneo de imágenes de contenedor desde el registro solo es compatible si ha instalado Agentless con:
+**Nota**: Los registros de contenedores autohospedados no son compatibles.
+
+El escaneo de imágenes de contenedor desde el registro solo es compatible si ha instalado Agentless con:
   - CloudFormation Integrations >= v2.0.8
   - Módulo Agentless de Terraform >= v0.11.7
 
@@ -102,6 +108,4 @@ Se admiten los siguientes entornos de ejecución de contenedores:
 [16]: /es/help
 [17]: /es/security/cloud_security_management/setup/agentless_scanning/update
 [18]: /es/containers/cluster_agent/setup/
-[19]: https://www.datadoghq.com/product-preview/google-artifact-registry-at-rest-scanning/
-[20]: https://www.datadoghq.com/product-preview/azure-functions-vulnerability-scanning/
-[21]: https://www.datadoghq.com/product-preview/google-cloud-run-functions-vulnerability-scanning/
+[19]: /es/security/cloud_security_management/setup/agentless_scanning#choose-where-scanners-run

@@ -3,14 +3,14 @@ aliases:
 - /fr/security/misconfigurations/supported_frameworks
 - /fr/security/misconfigurations/frameworks_and_benchmarks/supported_frameworks
 further_reading:
-- link: security/cspm/setup
+- link: security/cloud_security_management/setup
   tag: Documentation
   text: Premiers pas avec Cloud Security Misconfigurations
 - link: security/default_rules
   tag: Documentation
   text: Explorez les règles de conformité de la configuration cloud par défaut de
     Cloud Security Misconfigurations
-- link: security/cspm/findings
+- link: security/cloud_security_management/misconfigurations/findings
   tag: Documentation
   text: Recherchez et explorez les erreurs de configuration
 - link: https://www.datadoghq.com/blog/datadog-security-google-cloud/
@@ -31,23 +31,24 @@ Cloud Security Misconfigurations comporte plus de 1 000 règles de conformité i
 | [AWS Foundational Security Best Practices][13]  | v1.0.0                         | `aws-fsbp`                          | Cloud                    |
 | [Brazil LGPD][44]                               | 2018                           | `lgpd`                              | Cloud                    |
 | [California CCPA/CPRA][38]                      | Nov 2022                       | `ccpa`                              | Cloud                    |
-| [CIS AlmaLinux 9][16]                           | v2.0.0                         | `cis-almalinux9`                    | Infrastructure           |
+| [CIS AlmaLinux 9][16]                           | v3.0.0                         | `cis-almalinux9`                    | Infrastructure           |
 | [CIS Amazon Linux 2023][25]                     | v1.0.0                         | `cis-al2023`                        | Infrastructure           |
-| [CIS Amazon Linux 2][25]                        | v3.0.0                         | `cis-amzn2`                         | Infrastructure           |
+| [CIS Amazon Linux 2][25]                        | v4.0.0                         | `cis-amzn2`                         | Infrastructure           |
 | [CIS AWS Foundations Benchmark*][2]             | v5.0.0, v4.0.0, v3.0.0, v1.5.0 | `cis-aws`                           | Cloud                    |
 | [CIS Azure Foundations Benchmark][3]            | v4.0.0, v2.0.0                 | `cis-azure`                         | Cloud                    |
-| [CIS Docker Benchmark][4]                       | v1.2                           | `cis-docker`                        | Infrastructure           |
+| [CIS Docker Benchmark][4]                       | v1.9.0                         | `cis-docker`                        | Infrastructure           |
 | [CIS GCP Foundations Benchmark][22]             | v3.0.0                         | `cis-gcp`                           | Cloud                    |
 | [CIS GKE][34]                                   | v1.6.0                         | `cis-gke`                           | Cloud                    |
 | [CIS Kubernetes (AKS) Benchmark**][5]           | v1.4.0                         | `cis-aks`                           | Cloud et Infrastructure |
 | [CIS Kubernetes (EKS) Benchmark**][5]           | v1.7.0, v1.4.0                 | `cis-eks`                           | Cloud et Infrastructure |
 | [CIS Kubernetes Benchmark**][5]                 | v1.9.0                         | `cis-kubernetes`                    | Infrastructure           |
-| [CIS Red Hat Linux 7][24]                       | v3.1.1                         | `cis-rhel7`                         | Infrastructure           |
-| [CIS Red Hat Linux 8][24]                       | v3.0.0                         | `cis-rhel8`                         | Infrastructure           |
-| [CIS Red Hat Linux 9][24]                       | v2.0.0                         | `cis-rhel9`                         | Infrastructure           |
-| [CIS Ubuntu 20.04][23]                          | v1.0.0                         | `cis-ubuntu2004`                    | Infrastructure           |
-| [CIS Ubuntu 22.04][23]                          | v2.0.0                         | `cis-ubuntu2204`                    | Infrastructure           |
-| [CIS Ubuntu 24.04][23]                          | v1.0.0                         | `cis-ubuntu2404`                    | Infrastructure           |
+| [CIS Red Hat Linux 7][24]                       | v4.0.0                         | `cis-rhel7`                         | Infrastructure           |
+| [CIS Red Hat Linux 8][24]                       | v4.0.0                         | `cis-rhel8`                         | Infrastructure           |
+| [CIS Red Hat Linux 9][24]                       | v3.0.0                         | `cis-rhel9`                         | Infrastructure           |
+| [CIS Red Hat Linux 10][24]                      | v1.0.1                         | `cis-rhel10`                        | Infrastructure           |
+| [CIS Ubuntu 20.04][23]                          | v3.0.0                         | `cis-ubuntu2004`                    | Infrastructure           |
+| [CIS Ubuntu 22.04][23]                          | v3.0.0                         | `cis-ubuntu2204`                    | Infrastructure           |
+| [CIS Ubuntu 24.04][23]                          | v2.0.0                         | `cis-ubuntu2404`                    | Infrastructure           |
 | [CMMC][37]                                      | v2.0                           | `cmmc-level-2`                      | Cloud                    |
 | [Digital Operational Resilience Act (DORA)][35] | C(2024) 1532                   | `dora`                              | Cloud                    |
 | [Contrôles essentiels de Cloud Security][33]         | v2                             | `essential-cloud-security-controls` | Cloud                    |
@@ -73,13 +74,13 @@ Cloud Security Misconfigurations comporte plus de 1 000 règles de conformité i
 
 - Cloud Security Misconfigurations offre une visibilité sur la configuration de vos ressources, afin de vérifier si elles respectent certaines règles de conformité. Ces règles concernent divers cadres réglementaires, benchmarks et normes (Security Posture Frameworks). Cloud Security Misconfigurations n'évalue pas votre conformité réelle à un quelconque Security Posture Framework, et les règles de conformité peuvent ne pas couvrir l'ensemble des paramètres de configuration pertinents pour un cadre donné. Datadog vous recommande d'utiliser Cloud Security Misconfigurations en collaboration avec votre conseiller juridique ou vos experts en conformité.
 - Les règles de conformité pour les benchmarks CIS suivent les recommandations automatisées du CIS. Si vous obtenez la certification CIS, Datadog vous recommande également d'examiner les recommandations manuelles dans le cadre de votre évaluation globale de sécurité.
-- Datadog fournit également des contrôles essentiels de Cloud Security, un ensemble de recommandations élaborées par les experts internes en sécurité de Datadog. Basé sur les risques courants en sécurité cloud identifiés par Datadog, cet ensemble de règles vise à aider les utilisateurs novices en sécurité cloud à corriger les erreurs de configuration à fort impact dans leurs environnements cloud.
+- Datadog fournit également des contrôles essentiels de Cloud Security, un ensemble de recommandations élaborées par les experts internes en sécurité de Datadog. Basé sur les risques courants en Cloud Security identifiés par Datadog, cet ensemble de règles vise à aider les utilisateurs novices en Cloud Security à corriger les erreurs de configuration à fort impact dans leurs environnements cloud.
 
 ## Pour aller plus loin {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
-[1]: /fr/security_monitoring/default_rules/
+[1]: /fr/security/default_rules/
 [2]: https://www.cisecurity.org/benchmark/amazon_web_services/
 [3]: https://www.cisecurity.org/benchmark/azure
 [4]: https://www.cisecurity.org/benchmark/docker

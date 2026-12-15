@@ -18,9 +18,14 @@ Al utilizar Amazon CloudWatch Metric Streams y Amazon Data Firehose, puede obten
 
 1. Cree un Metric Stream de CloudWatch en cada cuenta y región de AWS para las que desee transmitir métricas.
    - Opcionalmente, especifique un conjunto limitado de espacios de nombres o métricas para transmitir.
-2. Una vez que cree el Metric Stream, Datadog comienza a recibir inmediatamente las métricas transmitidas y las muestra en el sitio de Datadog sin necesidad de configuración adicional.
+2. Una vez que cree el Metric Stream, Datadog comienza a recibir inmediatamente las métricas transmitidas y las muestra en el sitio de Datadog.
 
-<div class="alert alert-warning">El filtrado de etiquetas configurado en el mosaico de integración de AWS <b>también se aplica</b> a CloudWatch Metric Streams.</div>
+<div class="alert alert-warning">La configuración del mosaico AWS Integration afecta a CloudWatch Metric Streams:
+<ul>
+<li><b>Metric collection</b> debe estar habilitada para la cuenta de AWS. Si la recopilación de métricas está deshabilitada, es posible que Datadog no procese correctamente las métricas transmitidas ni detecte los Metric Streams activos para esa cuenta.</li>
+<li>El filtrado por etiquetas configurado en el mosaico también se aplica a las métricas transmitidas.</li>
+</ul>
+</div>
 
 ### Diferencias entre la transmisión de métricas y el sondeo de API {#streaming-vs-polling}
 
@@ -44,7 +49,7 @@ Al realizar la transición del sondeo de API a Metric Streams, hay un periodo de
 Para minimizar la duplicación:
 1. Habilite Metric Streams para los espacios de nombres y regiones deseados.
 2. Espere a que Datadog detecte la transmisión de métricas y detenga el sondeo para esos espacios de nombres. Esta detección puede tardar hasta cinco minutos, pero en la práctica el periodo de superposición puede durar más dependiendo del tiempo de los rastreadores de sondeo activos.
-3. Verifique que la transición se haya completado revisando la pestaña **Recopilación de métricas** en la [página de integración de AWS][5] para las regiones en las que la transmisión de métricas esté activada.
+3. Verifique que la transición se haya completado revisando la pestaña **Metric Collection** en la [página de integración de AWS][5] para las regiones en las que la transmisión de métricas esté activada.
 4. No modifique su configuración de integración de AWS existente durante la transición. Datadog continúa utilizando el sondeo de API para recopilar etiquetas personalizadas y metadatos para las métricas transmitidas.
 
 <div class="alert alert-info">
@@ -57,7 +62,7 @@ No hay cargo adicional de Datadog por transmitir métricas.
 
 AWS cobra según la cantidad de actualizaciones de métricas en CloudWatch Metric Streams y el volumen de datos enviado a Amazon Data Firehose. Como tal, existe la posibilidad de ver un aumento en el costo de CloudWatch para el subconjunto de métricas que está transmitiendo. Por esta razón, Datadog recomienda utilizar la transmisión de métricas para las métricas, servicios, regiones y cuentas de AWS donde más necesite la latencia más baja, y sondeo para los demás. Para obtener más información, consulte [Amazon CloudWatch pricing][2].
 
-Las métricas de EC2 o Lambda en la transmisión de métricas podrían aumentar el número de hosts facturables e invocaciones de Lambda (si esos hosts y funciones aún no se supervisan con la integración de AWS o el Datadog Agent en el caso de EC2).
+Las métricas de EC2 o Lambda en la transmisión de métricas podrían aumentar el número de servidores facturables e invocaciones de Lambda (si esos servidores y funciones aún no se supervisan con la integración de AWS o el Datadog Agent en el caso de EC2).
 
 **Nota**: Puede crear filtros en CloudWatch para transmitir solo las métricas especificadas. Consulte la [guía del usuario de Amazon CloudWatch][7] para obtener más información.
 
@@ -83,7 +88,7 @@ Datadog recomienda usar CloudFormation porque es automático y más sencillo si 
 3. En **Metric Collection**, haga clic en **Automatically Using CloudFormation** bajo **CloudWatch Metric Streams** para iniciar una pila en la consola de AWS.
  {{< img src="integrations/guide/aws-cloudwatch-metric-streams-with-kinesis-data-firehose/metric-stream-setup.png" alt="La sección CloudWatch Metric Streams de la pestaña Metric Collection de la página de integración de AWS con el botón Automatically Using CloudFormation resaltado" responsive="true" style="width:60%;" >}}
 4. Complete los parámetros requeridos:
-   - **ApiKey**: Agregue su [clave de Datadog API][2].
+   - **ApiKey**: Agregue su [clave de API de Datadog][2].
    - **DdSite**: Seleccione su [sitio de Datadog][3]. Su sitio es: {{< region-param key="dd_site" code="true" >}}
    - **Regiones**: Una lista separada por comas de las regiones que desea configurar para transmisión de métricas. Para obtener una lista completa de las regiones admitidas, consulte la documentación de AWS sobre [Uso de transmisión de métricas][4].
 5. Complete los parámetros opcionales:
@@ -94,9 +99,9 @@ Datadog recomienda usar CloudFormation porque es automático y más sencillo si 
 
 ### Resultados {#results}
 
-Una vez que la pila se haya creado correctamente, espere cinco minutos para que Datadog reconozca el cambio. Para validar la finalización, vaya a la pestaña **Recopilación de métricas** en la [página de integración de AWS][1] de Datadog y verifique que las regiones activadas aparezcan para la cuenta seleccionada.
+Una vez que la pila se haya creado correctamente, espere cinco minutos para que Datadog reconozca el cambio. Para validar la finalización, vaya a la pestaña **Metric Collection** en la [página de integración de AWS][1] de Datadog y verifique que las regiones activadas aparezcan para la cuenta seleccionada.
 
-{{< img src="integrations/guide/aws-cloudwatch-metric-streams-with-kinesis-data-firehose/active-region.png" alt="La sección CloudWatch Metric Streams de la pestaña Recopilación de métricas de la página de integración de AWS con una región activada" responsive="true" style="width:60%;">}}
+{{< img src="integrations/guide/aws-cloudwatch-metric-streams-with-kinesis-data-firehose/active-region.png" alt="La sección CloudWatch Metric Streams de la pestaña Metric Collection de la página de integración de AWS con una región activada" responsive="true" style="width:60%;">}}
 
 [1]: https://app.datadoghq.com/integrations/amazon-web-services
 [2]: https://app.datadoghq.com/organization-settings/api-keys
@@ -111,7 +116,7 @@ Para configurar transmisiones de métricas mediante la consola de AWS, cree un [
 
 1. Elija la **Configuración rápida de socio de AWS** y seleccione **Datadog** como destino del socio de AWS en el menú desplegable.
    {{< img src="integrations/guide/aws-cloudwatch-metric-streams-with-kinesis-data-firehose/metric-stream-partner-setup.png" alt="Configuración rápida de socio para el flujo de métricas de Cloudwatch" responsive="true" style="width:60%;">}}
-2. Elija el sitio de Datadog al que desea transmitir las métricas e ingrese su [clave de Datadog API][2].
+2. Elija el sitio de Datadog al que desea transmitir las métricas e ingrese su [clave de API de Datadog][2].
 3. Elija si desea transmitir todas las métricas de CloudWatch o solo espacios de nombres específicos. También tiene la opción de excluir métricas específicas. Si se encuentra en una cuenta de monitoreo, también puede optar por habilitar la [transmisión entre cuentas][3].
    {{< img src="integrations/guide/aws-cloudwatch-metric-streams-with-kinesis-data-firehose/metric-stream-namespace-filter.png" alt="Flujo de métricas de Cloudwatch" responsive="true" style="width:60%;">}}
 4. En **Agregar estadísticas adicionales**, incluya las métricas de percentiles de AWS para enviar a Datadog. Consulte la [plantilla de CloudFormation][4] para obtener una lista de las métricas de percentiles que Datadog admite mediante sondeo.
@@ -123,7 +128,7 @@ Para configurar transmisiones de métricas mediante la consola de AWS, cree un [
 
 Después de ver que el recurso Metric Stream se ha creado correctamente, espere cinco minutos para que Datadog reconozca el cambio. Para validar la finalización, vaya a la pestaña **Metric Collection** en la [página de integración de AWS][5] de Datadog y verifique que las regiones activadas estén habilitadas en **CloudWatch Metric Streams** para la cuenta de AWS especificada.
 
-{{< img src="integrations/guide/aws-cloudwatch-metric-streams-with-kinesis-data-firehose/active-region.png" alt="La sección CloudWatch Metric Streams de la pestaña Recopilación de métricas de la página de integración de AWS con una región activada" responsive="true" style="width:60%;">}}
+{{< img src="integrations/guide/aws-cloudwatch-metric-streams-with-kinesis-data-firehose/active-region.png" alt="La sección CloudWatch Metric Streams de la pestaña Metric Collection de la página de integración de AWS con una región activada" responsive="true" style="width:60%;">}}
 
 **Nota**: Si ya ha habilitado el sondeo de las API de CloudWatch, la transición al streaming podría causar un breve período (de hasta cinco minutos) en el que las métricas específicas que está transmitiendo se contabilicen por duplicado en Datadog. Esto se debe a la diferencia de tiempo entre el momento en que los rastreadores de Datadog se ejecutan y envían sus métricas de CloudWatch, y el momento en que Datadog reconoce que usted ha comenzado a transmitir esas métricas y desactiva los rastreadores.
 
@@ -155,7 +160,7 @@ Si configuró la transmisión a través de la [Consola de AWS](?tab=awsconsole#i
 1. Elimine el CloudWatch Metric Stream vinculado a su transmisión de entrega.
 2. Elimine todos los recursos que se crearon al configurar el flujo, incluidos los roles de IAM de S3 y Firehose que están asociados con el flujo.
 
-Una vez eliminados los recursos, espere cinco minutos para que Datadog reconozca el cambio. Para validar la finalización, vaya a la pestaña **Recopilación de métricas** en la [página de integración de AWS][5] de Datadog y verifique que las regiones deshabilitadas no se muestren en **Transmisiones de métricas de CloudWatch** para la cuenta de AWS especificada.
+Una vez eliminados los recursos, espere cinco minutos para que Datadog reconozca el cambio. Para validar la finalización, vaya a la pestaña **Metric Collection** en la [página de integración de AWS][5] de Datadog y verifique que las regiones deshabilitadas no se muestren en **CloudWatch Metric Streams** para la cuenta de AWS especificada.
 
 ### Hacer un seguimiento del estado de la transmisión {#monitor-stream-health}
 

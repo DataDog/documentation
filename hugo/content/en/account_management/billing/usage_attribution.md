@@ -24,7 +24,7 @@ Administrators or users with the Usage Read permission can access the Usage Attr
 
 This feature does not support product usage that cannot be tagged during instrumentation. For example, Incident Management Users, Parallel Testing Slots, and Audit Trail.
 
-**Note**: To break down CI Pipeline and Test Optimization billing by team or other organizational tags, see [Billing enrichment][5] in the CI Visibility Billing documentation.
+**Note**: To break down CI Pipeline and Test Optimization billing by team or other organizational tags, see [Billing enrichment][5] in the CI/CD Optimization Billing documentation.
 
 ## Getting started
 
@@ -107,8 +107,8 @@ For direct billing customers, month-end cost attribution reports are generated a
 
 {{< partial name="whats-next/whats-next.html" >}}
 
-[1]: https://docs.datadoghq.com/api/v1/usage-metering/#get-monthly-usage-attribution
-[2]: https://docs.datadoghq.com/api/v1/usage-metering/#get-hourly-usage-attribution
+[1]: https://docs.datadoghq.com/api/latest/usage-metering/#get-monthly-usage-attribution
+[2]: https://docs.datadoghq.com/api/latest/usage-metering/#get-hourly-usage-attribution
 [3]: https://docs.datadoghq.com/getting_started/tagging/#define-tags
 [4]: https://docs.datadoghq.com/api/latest/usage-metering/#get-monthly-cost-attribution
 [5]: /account_management/billing/ci_visibility/#billing-enrichment

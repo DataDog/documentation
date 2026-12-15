@@ -3,20 +3,19 @@ title: Export Pipelines
 description: Forward your RUM and Product Analytics events to your own cloud storage for warehouse loading or long-term retention.
 private: true
 further_reading:
-- link: "/real_user_monitoring/explorer/"
+- link: "/real_user_monitoring/investigate_problems/explore_retained_data/"
   tag: "Documentation"
   text: "Learn about the RUM Explorer"
-- link: "/real_user_monitoring/rum_without_limits/"
+- link: "/real_user_monitoring/retain_and_recover_valuable_sessions/"
   tag: "Documentation"
   text: "Learn about RUM without Limits"
 - link: "/product_analytics/"
   tag: "Documentation"
   text: "Learn about Product Analytics"
+- link: "https://www.datadoghq.com/blog/export-pipelines/"
+  tag: "Blog"
+  text: "Export RUM and Product Analytics data with Export Pipelines"
 ---
-
-{{< callout url="https://www.datadoghq.com/product-preview/export-pipelines/" btn_hidden="false" header="Join the Preview!">}}
-Export Pipelines is in Preview.
-{{< /callout >}}
 
 ## Overview
 
@@ -48,7 +47,10 @@ Each pipeline exports continuously and independently of the others.
 
 - RUM is enabled on the application (or Product Analytics, or both).
 - The Datadog integration for your cloud provider is set up: [Amazon Web Services][6], [Azure][7], or [Google Cloud][8].
-- Your Datadog user has the `rum_write_archives` permission. See [Role Based Access Control][1].
+- Your Datadog user has the read permission for the cloud integration corresponding to your destination. See [Role Based Access Control][1]. Read permissions for each integration are:
+    - Amazon S3: `aws_configuration_read`
+    - Azure Blob Storage: `azure_configuration_read`
+    - Google Cloud Storage: `gcp_configuration_read`
 
 ## Set up an export pipeline
 
