@@ -2315,7 +2315,7 @@ components:
         type: string
     ResourceID:
       description: |-
-        Identifier, formatted as `type:id`. Supported types: `ai-gateway-provider`, `ai-gateway-route`, `ai-gateway-capture-override`, `dashboard`, `integration-service`, `integration-webhook`, `notebook`, `powerpack`, `reference-table`, `security-rule`, `slo`, `synthetics-global-variable`, `synthetics-test`, `synthetics-private-location`, `monitor`, `workflow`, `app-builder-app`, `connection`, `connection-group`, `rum-application`, `cross-org-connection`, `spreadsheet`, `on-call-schedule`, `on-call-escalation-policy`, `on-call-team-routing-rules`, `logs-pipeline`, `case-management-project`, `monitor-notification-rule`, `status-page`, `feature-flag`, `feature-flag-environment`, `network-path-config`.
+        Identifier, formatted as `type:id`. Supported types: `ai-gateway-provider`, `ai-gateway-route`, `ai-gateway-capture-override`, `ai-gateway-budget`, `dashboard`, `integration-service`, `integration-webhook`, `notebook`, `powerpack`, `reference-table`, `security-rule`, `slo`, `synthetics-global-variable`, `synthetics-test`, `synthetics-private-location`, `monitor`, `workflow`, `app-builder-app`, `connection`, `connection-group`, `rum-application`, `cross-org-connection`, `spreadsheet`, `on-call-schedule`, `on-call-escalation-policy`, `on-call-team-routing-rules`, `logs-pipeline`, `case-management-project`, `monitor-notification-rule`, `status-page`, `feature-flag`, `feature-flag-environment`, `network-path-config`.
       example: "dashboard:abc-def-ghi"
       in: path
       name: resource_id
@@ -2898,6 +2898,14 @@ components:
       required: true
       schema:
         type: string
+    TeamIDPathParameter:
+      description: ID of the team to remove from the issue's owners.
+      example: "221b0179-6447-4d03-91c3-3ca98bf60e8a"
+      in: path
+      name: team_id
+      required: true
+      schema:
+        type: string
     TeamsOwnershipFilterApplicationIdParameter:
       description: Filter mappings by RUM application ID. Each value must be a valid UUID.
       in: query
@@ -3175,6 +3183,12 @@ components:
         type: string
   requestBodies: {}
   responses:
+    AiGatewayBudgetForbiddenResponse:
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/JSONAPIErrorResponse"
+      description: Forbidden
     BadRequestResponse:
       content:
         "application/json":
@@ -8598,6 +8612,15 @@ components:
     AiGatewayBudgetCreateAttributes:
       description: Attributes used to create an AI Gateway budget.
       properties:
+        bindings:
+          description: |-
+            Optional initial View/Edit grants, saved before the budget is created. A failed policy write creates
+            no budget. Omit or send an empty list to use default access. The caller must retain Edit access.
+            Each relation may appear only once.
+          items:
+            $ref: "#/components/schemas/AiGatewayBudgetInitialBinding"
+          maxItems: 2
+          type: array
         capacity_microcents:
           description: Budget capacity in microcents.
           example: 100000000
@@ -8675,6 +8698,39 @@ components:
       x-enum-varnames:
         - BLOCK
         - NOTIFY
+    AiGatewayBudgetInitialBinding:
+      description: Initial View or Edit grants for a budget or template.
+      properties:
+        principals:
+          description: |-
+            Restriction policy principals receiving this access, formatted as `type:uuid`.
+            Supported types are `user`, `team`, `role`, and `org`; `user` also accepts service account IDs.
+            Principals must belong to the caller's organization and may appear only once across all bindings.
+            The restriction-policy service validates principals and enforces the organization's total principal limit.
+          items:
+            example: 'user:00000000-0000-0000-0000-000000000001'
+            maxLength: 41
+            minLength: 1
+            pattern: '^(user|team|role|org):([0-9a-fA-F]{32}|[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$'
+            type: string
+          minItems: 1
+          type: array
+        relation:
+          $ref: "#/components/schemas/AiGatewayBudgetInitialRelation"
+      required:
+        - relation
+        - principals
+      type: object
+    AiGatewayBudgetInitialRelation:
+      description: View or Edit access granted to restriction policy principals.
+      enum:
+        - viewer
+        - editor
+      example: editor
+      type: string
+      x-enum-varnames:
+        - VIEWER
+        - EDITOR
     AiGatewayBudgetInstanceAttributes:
       description: One budget instance counter.
       properties:
@@ -20925,17 +20981,40 @@ components:
           description: The handle of the Datadog workflow to execute. Required when the action type is `EXECUTE_WORKFLOW`.
           example: "workflow-handle-123"
           type: string
+        integration_type:
+          $ref: "#/components/schemas/AutomationRuleActionIntegrationType"
+        template_id:
+          description: Identifier of the integration template to route matching work items to. Required when the action type is `ROUTE_TO_INTEGRATION`.
+          format: uuid
+          type: string
       type: object
+    AutomationRuleActionIntegrationType:
+      description: >-
+        Target third-party integration type for a `ROUTE_TO_INTEGRATION` action. Derived server-side from the referenced integration template.
+      enum:
+        - JIRA
+        - SERVICENOW
+        - LINEAR
+      example: JIRA
+      readOnly: true
+      type: string
+      x-enum-varnames:
+        - JIRA
+        - SERVICENOW
+        - LINEAR
     AutomationRuleActionType:
-      description: The type of automated action to perform when the rule triggers. `EXECUTE_WORKFLOW` runs a Datadog workflow; `ASSIGN_AGENT` assigns an AI agent to the work item.
+      description: >-
+        The type of automated action to perform when the rule triggers. `EXECUTE_WORKFLOW` runs a Datadog workflow; `ASSIGN_AGENT` assigns an AI agent to the work item; `ROUTE_TO_INTEGRATION` routes the work item to a third-party ticket using an integration template.
       enum:
         - EXECUTE_WORKFLOW
         - ASSIGN_AGENT
+        - ROUTE_TO_INTEGRATION
       example: EXECUTE_WORKFLOW
       type: string
       x-enum-varnames:
         - EXECUTE_WORKFLOW
         - ASSIGN_AGENT
+        - ROUTE_TO_INTEGRATION
     AutomationRuleActorType:
       description: Whether the actor is a user or the Datadog system.
       enum:
@@ -20965,6 +21044,9 @@ components:
         name:
           description: A human-readable name for the automation rule, used to identify the rule in the UI and API responses.
           example: "Auto-assign workflow"
+          type: string
+        query:
+          description: Optional Datadog search query that filters which work items trigger the rule.
           type: string
         state:
           $ref: "#/components/schemas/CaseAutomationRuleState"
@@ -20996,6 +21078,9 @@ components:
         name:
           description: Name of the automation rule.
           example: "Auto-assign workflow"
+          type: string
+        query:
+          description: Optional Datadog search query that filters which work items trigger the rule.
           type: string
         state:
           $ref: "#/components/schemas/CaseAutomationRuleState"
@@ -21109,7 +21194,8 @@ components:
           type: string
       type: object
     AutomationRuleTriggerType:
-      description: The work item event that activates the automation rule.
+      description: >-
+        The work item event that activates the automation rule. `CASE_UPDATED` is supported with `ROUTE_TO_INTEGRATION` rules.
       enum:
         - CASE_CREATED
         - STATUS_TRANSITIONED
@@ -21117,6 +21203,8 @@ components:
         - EVENT_CORRELATION_SIGNAL_CORRELATED
         - CASE_REVIEW_APPROVED
         - COMMENT_ADDED
+        - CASE_MOVED_TO_PROJECT
+        - CASE_UPDATED
       example: CASE_CREATED
       type: string
       x-enum-varnames:
@@ -21126,6 +21214,8 @@ components:
         - EVENT_CORRELATION_SIGNAL_CORRELATED
         - CASE_REVIEW_APPROVED
         - COMMENT_ADDED
+        - CASE_MOVED_TO_PROJECT
+        - CASE_UPDATED
     AutomationRuleUpdate:
       description: Data object for updating an automation rule.
       properties:
@@ -83935,86 +84025,22 @@ components:
     IntegrationJira:
       description: Jira integration settings.
       properties:
-        auto_creation:
-          $ref: "#/components/schemas/IntegrationJiraAutoCreation"
-        enabled:
-          description: Whether Jira integration is enabled.
-          type: boolean
-        metadata:
-          $ref: "#/components/schemas/IntegrationJiraMetadata"
-        sync:
-          $ref: "#/components/schemas/IntegrationJiraSync"
+        inbound_creation:
+          $ref: "#/components/schemas/IntegrationJiraInboundCreation"
+        template_id:
+          description: >-
+            Identifier of the Jira integration template pinned to this project as its default destination. Set to an empty string on update to clear the pin.
+          type: string
       type: object
-    IntegrationJiraAutoCreation:
-      description: Auto-creation settings for Jira issues from work items.
+    IntegrationJiraInboundCreation:
+      description: Configuration for creating Datadog work items from incoming Jira issues using the project's pinned Jira integration template.
       properties:
         enabled:
-          description: Whether automatic Jira issue creation is enabled.
+          description: Whether inbound Jira issue creation is enabled for this project.
           type: boolean
-      type: object
-    IntegrationJiraMetadata:
-      description: Metadata for connecting a Work Management project to a Jira project.
-      properties:
-        account_id:
-          description: The Jira account identifier.
+        work_type_id:
+          description: Work item type identifier assigned to work items created from Jira issues.
           type: string
-        issue_type_id:
-          description: The Jira issue type identifier to use when creating issues.
-          type: string
-        project_id:
-          description: The Jira project identifier to associate with this Work Management project.
-          type: string
-      type: object
-    IntegrationJiraSync:
-      description: Synchronization configuration for Jira integration.
-      properties:
-        enabled:
-          description: Whether Jira field synchronization is enabled.
-          type: boolean
-        properties:
-          $ref: "#/components/schemas/IntegrationJiraSyncProperties"
-      type: object
-    IntegrationJiraSyncDueDate:
-      description: Due date synchronization configuration for Jira integration.
-      properties:
-        jira_field_id:
-          description: The Jira field identifier used to store the due date.
-          type: string
-        sync_type:
-          description: The type of synchronization to apply for the due date field.
-          type: string
-      type: object
-    IntegrationJiraSyncProperties:
-      description: Field synchronization properties for Jira integration.
-      properties:
-        assignee:
-          $ref: "#/components/schemas/SyncProperty"
-        comments:
-          $ref: "#/components/schemas/SyncProperty"
-        custom_fields:
-          additionalProperties:
-            $ref: "#/components/schemas/IntegrationJiraSyncPropertiesCustomFieldsAdditionalProperties"
-          description: Map of custom field identifiers to their sync configurations.
-          type: object
-        description:
-          $ref: "#/components/schemas/SyncProperty"
-        due_date:
-          $ref: "#/components/schemas/IntegrationJiraSyncDueDate"
-        priority:
-          $ref: "#/components/schemas/SyncPropertyWithMapping"
-        status:
-          $ref: "#/components/schemas/SyncPropertyWithMapping"
-        title:
-          $ref: "#/components/schemas/SyncProperty"
-      type: object
-    IntegrationJiraSyncPropertiesCustomFieldsAdditionalProperties:
-      description: Synchronization configuration for a Jira custom field.
-      properties:
-        sync_type:
-          description: The type of synchronization to apply for this custom field.
-          type: string
-        value:
-          $ref: "#/components/schemas/AnyValue"
       type: object
     IntegrationLinks:
       description: Links for the integration resource.
@@ -84086,62 +84112,10 @@ components:
     IntegrationServiceNow:
       description: ServiceNow integration settings.
       properties:
-        assignment_group:
-          description: Assignment group.
+        template_id:
+          description: >-
+            Identifier of the ServiceNow integration template pinned to this project as its default destination. Set to an empty string on update to clear the pin.
           type: string
-        auto_creation:
-          $ref: "#/components/schemas/IntegrationServiceNowAutoCreation"
-        enabled:
-          description: Whether ServiceNow integration is enabled.
-          type: boolean
-        instance_name:
-          description: ServiceNow instance name.
-          type: string
-        sync_config:
-          $ref: "#/components/schemas/IntegrationServiceNowSyncConfig"
-      type: object
-    IntegrationServiceNowAutoCreation:
-      description: Auto-creation settings for ServiceNow incidents from work items.
-      properties:
-        enabled:
-          description: Whether automatic ServiceNow incident creation is enabled.
-          type: boolean
-      type: object
-    IntegrationServiceNowSyncConfig:
-      description: Synchronization configuration for ServiceNow integration.
-      properties:
-        enabled:
-          description: Whether ServiceNow synchronization is enabled.
-          type: boolean
-        properties:
-          $ref: "#/components/schemas/IntegrationServiceNowSyncConfig139772721534496"
-      type: object
-    IntegrationServiceNowSyncConfig139772721534496:
-      description: Field-level synchronization properties for ServiceNow integration.
-      properties:
-        comments:
-          $ref: "#/components/schemas/SyncProperty"
-        priority:
-          $ref: "#/components/schemas/IntegrationServiceNowSyncConfigPriority"
-        status:
-          $ref: "#/components/schemas/SyncPropertyWithMapping"
-      type: object
-    IntegrationServiceNowSyncConfigPriority:
-      description: Priority synchronization configuration for ServiceNow integration.
-      properties:
-        impact_mapping:
-          additionalProperties:
-            type: string
-          description: Mapping of work item priority values to ServiceNow impact values.
-          type: object
-        sync_type:
-          description: The type of synchronization to apply for priority.
-          type: string
-        urgency_mapping:
-          additionalProperties:
-            type: string
-          description: Mapping of work item priority values to ServiceNow urgency values.
-          type: object
       type: object
     IntegrationType:
       default: integration
@@ -84685,6 +84659,27 @@ components:
         - id
         - type
         - attributes
+      type: object
+    IssueAddTeamOwnerRequest:
+      description: Request body that names the team to add as an owner of an issue.
+      properties:
+        data:
+          $ref: "#/components/schemas/IssueAddTeamOwnerRequestData"
+      required:
+        - data
+      type: object
+    IssueAddTeamOwnerRequestData:
+      description: Resource identifier of the team to add.
+      properties:
+        id:
+          description: ID of the team, as returned by the Teams API.
+          example: "221b0179-6447-4d03-91c3-3ca98bf60e8a"
+          type: string
+        type:
+          $ref: "#/components/schemas/IssueTeamType"
+      required:
+        - id
+        - type
       type: object
     IssueAssigneeRelationship:
       description: Relationship between the issue and assignee.
@@ -86580,13 +86575,29 @@ components:
       description: Relationship between the issue and teams.
       properties:
         data:
-          description: Array of teams that are owners of the issue.
+          description: |-
+            Array of teams that own the issue. The team that owns the issue's `service` is not listed; look it up in the
+            Software Catalog.
           items:
             $ref: "#/components/schemas/IssueTeamReference"
           type: array
       required:
         - data
       type: object
+    IssueTeamOwnershipReason:
+      description: |-
+        Why the team owns the issue: `manual` when a user added it, `codeowners` from the repository's CODEOWNERS file,
+        or `attribute` from the `team` attribute of the issue's errors.
+      enum:
+        - manual
+        - codeowners
+        - attribute
+      example: "codeowners"
+      type: string
+      x-enum-varnames:
+        - MANUAL
+        - CODEOWNERS
+        - ATTRIBUTE
     IssueTeamReference:
       description: A team that owns the issue.
       properties:
@@ -86594,11 +86605,21 @@ components:
           description: Team identifier.
           example: "221b0179-6447-4d03-91c3-3ca98bf60e8a"
           type: string
+        meta:
+          $ref: "#/components/schemas/IssueTeamReferenceMeta"
         type:
           $ref: "#/components/schemas/IssueTeamType"
       required:
         - id
         - type
+      type: object
+    IssueTeamReferenceMeta:
+      description: Details of the team's ownership of the issue.
+      properties:
+        reason:
+          $ref: "#/components/schemas/IssueTeamOwnershipReason"
+      required:
+        - reason
       type: object
     IssueTeamType:
       description: Type of the object.
@@ -117196,6 +117217,289 @@ components:
           $ref: "#/components/schemas/OpenAIIntegrationType"
       required:
         - type
+      type: object
+    OpenAIModelInferenceIntegrationAccountAuthenticationRequest:
+      description: Authentication for creating the OpenAI Model Inference integration account. Set exactly one method.
+      oneOf:
+        - $ref: "#/components/schemas/OpenAIModelInferenceIntegrationAccountBearerTokenAuthRequest"
+    OpenAIModelInferenceIntegrationAccountAuthenticationResponse:
+      description: Authentication configured on the OpenAI Model Inference integration account.
+      oneOf:
+        - $ref: "#/components/schemas/OpenAIModelInferenceIntegrationAccountBearerTokenAuthResponse"
+    OpenAIModelInferenceIntegrationAccountAuthenticationUpdate:
+      description: Authentication for updating the OpenAI Model Inference integration account. Set exactly one method.
+      oneOf:
+        - $ref: "#/components/schemas/OpenAIModelInferenceIntegrationAccountBearerTokenAuthUpdate"
+    OpenAIModelInferenceIntegrationAccountBearerTokenAuthRequest:
+      additionalProperties: false
+      description: >-
+        Bearer token authentication. Use a standard or project-scoped OpenAI API key with Write permission for model capabilities. While `openai-llm-completions` is enabled, the API returns a `422` response for a key that cannot call the OpenAI chat completions endpoint.
+      properties:
+        auth_type:
+          $ref: "#/components/schemas/OpenAIModelInferenceIntegrationAccountBearerTokenAuthType"
+        token:
+          description: >-
+            A standard or project-scoped OpenAI API key with Write permission for model capabilities, so it can call the OpenAI chat completions endpoint. Create it under **API keys** in the [OpenAI platform](https://platform.openai.com/). Admin keys cannot call model endpoints; to collect organization usage and cost data, use the OpenAI Usage and Costs integration with an admin key.
+          example: your-token
+          type: string
+          writeOnly: true
+      required:
+        - auth_type
+        - token
+      type: object
+    OpenAIModelInferenceIntegrationAccountBearerTokenAuthResponse:
+      description: The bearer token authentication method configured on the account.
+      properties:
+        auth_type:
+          $ref: "#/components/schemas/OpenAIModelInferenceIntegrationAccountBearerTokenAuthType"
+      required:
+        - auth_type
+      type: object
+    OpenAIModelInferenceIntegrationAccountBearerTokenAuthType:
+      default: bearer_token
+      description: The authentication method type.
+      enum:
+        - bearer_token
+      example: bearer_token
+      type: string
+      x-enum-varnames:
+        - BEARER_TOKEN
+    OpenAIModelInferenceIntegrationAccountBearerTokenAuthUpdate:
+      additionalProperties: false
+      description: >-
+        Bearer token authentication. Use a standard or project-scoped OpenAI API key with Write permission for model capabilities. While `openai-llm-completions` is enabled, the API returns a `422` response for a key that cannot call the OpenAI chat completions endpoint. Only the provided fields are changed. To keep the stored token, omit `token`.
+      properties:
+        auth_type:
+          $ref: "#/components/schemas/OpenAIModelInferenceIntegrationAccountBearerTokenAuthType"
+        token:
+          description: >-
+            A standard or project-scoped OpenAI API key with Write permission for model capabilities, so it can call the OpenAI chat completions endpoint. Create it under **API keys** in the [OpenAI platform](https://platform.openai.com/). Admin keys cannot call model endpoints; to collect organization usage and cost data, use the OpenAI Usage and Costs integration with an admin key.
+          example: your-token
+          type: string
+          writeOnly: true
+      required:
+        - auth_type
+      type: object
+    OpenAIModelInferenceIntegrationAccountCreateAttributes:
+      description: Writable attributes used to create an OpenAI Model Inference integration account.
+      properties:
+        authentication:
+          $ref: "#/components/schemas/OpenAIModelInferenceIntegrationAccountAuthenticationRequest"
+        dataflows:
+          $ref: "#/components/schemas/OpenAIModelInferenceIntegrationDataflowsRequest"
+        name:
+          description: Human-readable name of the OpenAI Model Inference integration account.
+          example: openai-model-inference-acme
+          type: string
+        settings:
+          $ref: "#/components/schemas/OpenAIModelInferenceIntegrationAccountSettingsRequest"
+      required:
+        - name
+        - authentication
+        - settings
+      type: object
+    OpenAIModelInferenceIntegrationAccountCreateData:
+      description: Data envelope for creating an OpenAI Model Inference integration account.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/OpenAIModelInferenceIntegrationAccountCreateAttributes"
+        type:
+          $ref: "#/components/schemas/IntegrationAccountType"
+      required:
+        - type
+        - attributes
+      type: object
+    OpenAIModelInferenceIntegrationAccountCreateRequest:
+      description: Request payload to create an OpenAI Model Inference integration account.
+      properties:
+        data:
+          $ref: "#/components/schemas/OpenAIModelInferenceIntegrationAccountCreateData"
+      required:
+        - data
+      type: object
+    OpenAIModelInferenceIntegrationAccountResponse:
+      description: Response payload for a single OpenAI Model Inference integration account.
+      properties:
+        data:
+          $ref: "#/components/schemas/OpenAIModelInferenceIntegrationAccountResponseData"
+      required:
+        - data
+      type: object
+    OpenAIModelInferenceIntegrationAccountResponseAttributes:
+      description: Attributes of an OpenAI Model Inference integration account returned in responses.
+      properties:
+        authentication:
+          $ref: "#/components/schemas/OpenAIModelInferenceIntegrationAccountAuthenticationResponse"
+        dataflows:
+          $ref: "#/components/schemas/OpenAIModelInferenceIntegrationDataflowsResponse"
+        name:
+          description: Human-readable name of the OpenAI Model Inference integration account.
+          example: openai-model-inference-acme
+          type: string
+        settings:
+          $ref: "#/components/schemas/OpenAIModelInferenceIntegrationAccountSettingsResponse"
+      required:
+        - name
+        - settings
+      type: object
+    OpenAIModelInferenceIntegrationAccountResponseData:
+      description: Data envelope of an OpenAI Model Inference integration account, including server-assigned identity.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/OpenAIModelInferenceIntegrationAccountResponseAttributes"
+        id:
+          description: Server-generated unique identifier of the OpenAI Model Inference integration account.
+          example: 3f8b2c1d-6e4a-4b9f-8c2d-1a7e5b9c0f63
+          readOnly: true
+          type: string
+        type:
+          $ref: "#/components/schemas/IntegrationAccountType"
+      required:
+        - id
+        - attributes
+        - type
+      type: object
+    OpenAIModelInferenceIntegrationAccountSettingsRequest:
+      additionalProperties: false
+      description: Settings for creating the OpenAI Model Inference integration account.
+      properties:
+        custom_tags:
+          description: >-
+            Comma-separated list of custom tags applied to the data collected for this account, for example `team:ai,env:prod`.
+          example: team:ai,env:prod
+          type: string
+      type: object
+    OpenAIModelInferenceIntegrationAccountSettingsResponse:
+      description: Settings configured on the OpenAI Model Inference integration account.
+      properties:
+        custom_tags:
+          description: >-
+            Comma-separated list of custom tags applied to the data collected for this account, for example `team:ai,env:prod`.
+          example: team:ai,env:prod
+          type: string
+      type: object
+    OpenAIModelInferenceIntegrationAccountSettingsUpdate:
+      additionalProperties: false
+      description: >-
+        Settings for updating the OpenAI Model Inference integration account. Only the fields provided are changed.
+      properties:
+        custom_tags:
+          description: >-
+            Comma-separated list of custom tags applied to the data collected for this account, for example `team:ai,env:prod`.
+          example: team:ai,env:prod
+          type: string
+      type: object
+    OpenAIModelInferenceIntegrationAccountUpdateAttributes:
+      description: >-
+        Writable attributes used to update an OpenAI Model Inference integration account. Every field is optional. Only the provided fields are changed. When `dataflows` is provided, only the dataflow IDs in the request are modified. Dataflows omitted from the map keep their current configuration.
+      properties:
+        authentication:
+          $ref: "#/components/schemas/OpenAIModelInferenceIntegrationAccountAuthenticationUpdate"
+        dataflows:
+          $ref: "#/components/schemas/OpenAIModelInferenceIntegrationDataflowsRequest"
+        name:
+          description: Human-readable name of the OpenAI Model Inference integration account.
+          example: openai-model-inference-acme
+          type: string
+        settings:
+          $ref: "#/components/schemas/OpenAIModelInferenceIntegrationAccountSettingsUpdate"
+      type: object
+    OpenAIModelInferenceIntegrationAccountUpdateData:
+      description: Data envelope for updating an OpenAI Model Inference integration account.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/OpenAIModelInferenceIntegrationAccountUpdateAttributes"
+        id:
+          description: Unique identifier of the OpenAI Model Inference integration account to update.
+          example: 3f8b2c1d-6e4a-4b9f-8c2d-1a7e5b9c0f63
+          type: string
+        type:
+          $ref: "#/components/schemas/IntegrationAccountType"
+      required:
+        - id
+        - type
+        - attributes
+      type: object
+    OpenAIModelInferenceIntegrationAccountUpdateRequest:
+      description: Request payload to update an OpenAI Model Inference integration account.
+      properties:
+        data:
+          $ref: "#/components/schemas/OpenAIModelInferenceIntegrationAccountUpdateData"
+      required:
+        - data
+      type: object
+    OpenAIModelInferenceIntegrationAccountsResponse:
+      description: Response payload for a list of OpenAI Model Inference integration accounts.
+      properties:
+        data:
+          description: List of OpenAI Model Inference integration accounts.
+          items:
+            $ref: "#/components/schemas/OpenAIModelInferenceIntegrationAccountResponseData"
+          type: array
+      required:
+        - data
+      type: object
+    OpenAIModelInferenceIntegrationDataflowsRequest:
+      additionalProperties: false
+      description: >-
+        Data Datadog collects from OpenAI Model Inference, keyed by dataflow ID. Each dataflow turns on a distinct type of collection. Set `enabled` to start or stop a dataflow. The default for each dataflow applies when the account is created. On update, omitted fields keep their current values.
+      properties:
+        openai-llm-completions:
+          $ref: "#/components/schemas/OpenAIModelInferenceLLMCompletionsIntegrationDataflowRequest"
+        openai-project-cloud-cost-data:
+          $ref: "#/components/schemas/OpenAIModelInferenceProjectCloudCostDataIntegrationDataflowRequest"
+      type: object
+    OpenAIModelInferenceIntegrationDataflowsResponse:
+      description: Data Datadog collects from OpenAI Model Inference, keyed by dataflow ID.
+      properties:
+        openai-llm-completions:
+          $ref: "#/components/schemas/OpenAIModelInferenceLLMCompletionsIntegrationDataflowResponse"
+        openai-project-cloud-cost-data:
+          $ref: "#/components/schemas/OpenAIModelInferenceProjectCloudCostDataIntegrationDataflowResponse"
+      type: object
+    OpenAIModelInferenceLLMCompletionsIntegrationDataflowRequest:
+      additionalProperties: false
+      description: >-
+        Makes the key in `authentication` available to run evaluations in [LLM Observability](https://docs.datadoghq.com/llm_observability/). While this dataflow is enabled, the API returns a `422` response for a key that cannot call the OpenAI chat completions endpoint.
+      properties:
+        enabled:
+          description: >-
+            Whether Datadog collects this data. Defaults to `true`. Set to `false` to stop collection.
+          example: true
+          type: boolean
+      type: object
+    OpenAIModelInferenceLLMCompletionsIntegrationDataflowResponse:
+      description: >-
+        Makes the key in `authentication` available to run evaluations in [LLM Observability](https://docs.datadoghq.com/llm_observability/).
+      properties:
+        enabled:
+          description: Whether Datadog collects this data.
+          example: true
+          type: boolean
+        status:
+          $ref: "#/components/schemas/IntegrationAccountDataflowStatus"
+      type: object
+    OpenAIModelInferenceProjectCloudCostDataIntegrationDataflowRequest:
+      additionalProperties: false
+      description: >-
+        Costs of the OpenAI project that owns the key in `authentication`. Analyze these costs in [Cloud Cost Management](https://docs.datadoghq.com/cloud_cost_management/). Cost data appears in Cloud Cost Management within 24 hours after you enable this dataflow.
+      properties:
+        enabled:
+          description: >-
+            Whether Datadog collects this data. Defaults to `false`. Set to `true` to start collection.
+          example: true
+          type: boolean
+      type: object
+    OpenAIModelInferenceProjectCloudCostDataIntegrationDataflowResponse:
+      description: >-
+        Costs of the OpenAI project that owns the key in `authentication`. Analyze these costs in [Cloud Cost Management](https://docs.datadoghq.com/cloud_cost_management/).
+      properties:
+        enabled:
+          description: Whether Datadog collects this data.
+          example: true
+          type: boolean
+        status:
+          $ref: "#/components/schemas/IntegrationAccountDataflowStatus"
       type: object
     OpenAIUsageAndCostsCloudCostDataIntegrationDataflowRequest:
       additionalProperties: false
@@ -159190,30 +159494,6 @@ components:
         suppression:
           $ref: "#/components/schemas/SecurityMonitoringSuppressionAttributes"
       type: object
-    SyncProperty:
-      description: Sync property configuration.
-      properties:
-        sync_type:
-          description: The direction and type of synchronization for this property.
-          type: string
-      type: object
-    SyncPropertyWithMapping:
-      description: Sync property with mapping configuration.
-      properties:
-        mapping:
-          additionalProperties:
-            type: string
-          description: Map of source values to destination values for synchronization.
-          type: object
-        name_mapping:
-          additionalProperties:
-            type: string
-          description: Map of source names to display names used during synchronization.
-          type: object
-        sync_type:
-          description: The direction and type of synchronization for this property.
-          type: string
-      type: object
     SyntheticsApiMultistepParentTestAttributes:
       description: Attributes of a parent API multistep test.
       properties:
@@ -183775,7 +184055,10 @@ paths:
           - bits_investigations_read
   /api/v2/budgets:
     get:
-      description: List spend budgets for the organization, including active-window spend and effective capacity.
+      description: |-
+        List spend budgets for the organization, including active-window spend and effective capacity.
+        Requires `ai_gateway_config_read` and budget View. Hidden budgets are omitted before loading their detailed usage.
+        This visible collection must not be used to reconstruct complete organization spend totals.
       operationId: ListAiGatewayBudgets
       responses:
         "200":
@@ -183812,6 +184095,8 @@ paths:
               schema:
                 $ref: "#/components/schemas/AiGatewayBudgetListResponse"
           description: OK
+        "403":
+          $ref: "#/components/responses/AiGatewayBudgetForbiddenResponse"
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
       security:
@@ -183834,6 +184119,11 @@ paths:
       description: |-
         Create a spend budget. Scope tags may include provider, model, and custom dimensions.
         Reserved metadata keys are rejected.
+        Creation uses the existing coarse configuration-write permission.
+        Supply `bindings` to set initial View/Edit grants before the budget is created. The caller must retain Edit access,
+        and a failed initial policy write prevents creation. Invalid bindings return HTTP 400; policy-write authorization
+        denials return HTTP 403. Omit `bindings` or send an empty list to use unrestricted defaults.
+        To change sharing after creation, update the restriction policy using the returned budget UUID.
       operationId: CreateAiGatewayBudget
       requestBody:
         content:
@@ -183868,6 +184158,8 @@ paths:
           description: Created
         "400":
           $ref: "#/components/responses/BadRequestResponse"
+        "403":
+          $ref: "#/components/responses/AiGatewayBudgetForbiddenResponse"
         "409":
           $ref: "#/components/responses/ConflictResponse"
         "429":
@@ -183891,13 +184183,19 @@ paths:
         If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
   /api/v2/budgets/{id}:
     delete:
-      description: Archive a spend budget by ID while retaining its accounting history.
+      description: |-
+        Archive a spend budget by ID while retaining its accounting history.
+        Requires parent-budget View and Edit in addition to the existing coarse permission.
+        Child counters and historical windows inherit access from the immutable parent budget UUID.
+        Hidden and absent budgets return 404. Visible budgets without Edit return 403. Archiving retains the restriction policy and accounting history.
       operationId: DeleteAiGatewayBudget
       parameters:
         - $ref: "#/components/parameters/AiGatewayBudgetID"
       responses:
         "204":
           description: No Content
+        "403":
+          $ref: "#/components/responses/AiGatewayBudgetForbiddenResponse"
         "404":
           $ref: "#/components/responses/NotFoundResponse"
         "429":
@@ -183919,7 +184217,11 @@ paths:
         **Note**: This endpoint is in Preview and is subject to change.
         If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
     get:
-      description: Get a spend budget by ID, including its capacity, scope, reset window, warning threshold, and enforcement mode.
+      description: |-
+        Get a spend budget by ID, including its capacity, scope, reset window, warning threshold, and enforcement mode.
+        Requires parent-budget View in addition to the existing coarse permission.
+        Child counters and historical windows inherit access from the immutable parent budget UUID.
+        Hidden and absent budgets return 404.
       operationId: GetAiGatewayBudget
       parameters:
         - $ref: "#/components/parameters/AiGatewayBudgetID"
@@ -183948,6 +184250,8 @@ paths:
               schema:
                 $ref: "#/components/schemas/AiGatewayBudgetResponse"
           description: OK
+        "403":
+          $ref: "#/components/responses/AiGatewayBudgetForbiddenResponse"
         "404":
           $ref: "#/components/responses/NotFoundResponse"
         "429":
@@ -183988,6 +184292,10 @@ paths:
         when the new scope duplicates another budget or the scope changed concurrently, including when
         `expected_scope_updated_at` no longer matches. That check detects only scope changes whose timestamps differ
         at millisecond precision.
+
+        Requires parent-budget View and Edit in addition to the existing coarse permission.
+        Child counters and historical windows inherit access from the immutable parent budget UUID.
+        Hidden and absent budgets return 404. Visible budgets without Edit return 403.
       operationId: UpdateAiGatewayBudget
       parameters:
         - $ref: "#/components/parameters/AiGatewayBudgetID"
@@ -184079,7 +184387,7 @@ paths:
         "400":
           $ref: "#/components/responses/BadRequestResponse"
         "403":
-          $ref: "#/components/responses/ForbiddenResponse"
+          $ref: "#/components/responses/AiGatewayBudgetForbiddenResponse"
         "404":
           $ref: "#/components/responses/NotFoundResponse"
         "409":
@@ -184105,7 +184413,11 @@ paths:
         If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
   /api/v2/budgets/{id}/current-period:
     get:
-      description: Get the active accounting window, enforced capacity, and current spend.
+      description: |-
+        Get the active accounting window, enforced capacity, and current spend.
+        Requires parent-budget View in addition to the existing coarse permission.
+        Child counters and historical windows inherit access from the immutable parent budget UUID.
+        Hidden and absent budgets return 404.
       operationId: GetAiGatewayBudgetCurrentPeriod
       parameters:
         - $ref: "#/components/parameters/AiGatewayBudgetID"
@@ -184130,6 +184442,8 @@ paths:
               schema:
                 $ref: "#/components/schemas/AiGatewayBudgetPeriodResponse"
           description: OK
+        "403":
+          $ref: "#/components/responses/AiGatewayBudgetForbiddenResponse"
         "404":
           $ref: "#/components/responses/NotFoundResponse"
         "429":
@@ -184152,7 +184466,11 @@ paths:
         If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
   /api/v2/budgets/{id}/instances:
     get:
-      description: List instance counters for an accounting window. Legacy fixed-scope budgets return one pooled row with an empty instance_key. Omit window to use the current window. Use split_dim to keep only counters that match every given dimension value.
+      description: |-
+        List instance counters for an accounting window. Legacy fixed-scope budgets return one pooled row with an empty instance_key. Omit window to use the current window. Use split_dim to keep only counters that match every given dimension value.
+        Requires parent-budget View in addition to the existing coarse permission.
+        Child counters and historical windows inherit access from the immutable parent budget UUID.
+        Hidden and absent budgets return 404.
       operationId: ListAiGatewayBudgetInstances
       parameters:
         - $ref: "#/components/parameters/AiGatewayBudgetID"
@@ -184184,6 +184502,8 @@ paths:
           description: OK
         "400":
           $ref: "#/components/responses/BadRequestResponse"
+        "403":
+          $ref: "#/components/responses/AiGatewayBudgetForbiddenResponse"
         "404":
           $ref: "#/components/responses/NotFoundResponse"
         "429":
@@ -184206,7 +184526,11 @@ paths:
         If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
   /api/v2/budgets/{id}/instances/capacity:
     post:
-      description: Override active-period capacity for one instance of a template budget, identified by its instance_key. Other instances and the budget's default capacity are unchanged. The override is retained in the budget adjustment audit history. Returns 404 when the instance has no counter in the active period. Not supported for legacy fixed-scope budgets.
+      description: |-
+        Override active-period capacity for one instance of a template budget, identified by its instance_key. Other instances and the budget's default capacity are unchanged. The override is retained in the budget adjustment audit history. Returns 404 when the instance has no counter in the active period. Not supported for legacy fixed-scope budgets.
+        Requires parent-budget View and Edit in addition to the existing coarse permission.
+        Child counters and historical windows inherit access from the immutable parent budget UUID.
+        Hidden and absent budgets return 404. Visible budgets without Edit return 403.
       operationId: OverrideAiGatewayBudgetInstanceCapacity
       parameters:
         - $ref: "#/components/parameters/AiGatewayBudgetID"
@@ -184240,6 +184564,8 @@ paths:
           description: OK
         "400":
           $ref: "#/components/responses/BadRequestResponse"
+        "403":
+          $ref: "#/components/responses/AiGatewayBudgetForbiddenResponse"
         "404":
           $ref: "#/components/responses/NotFoundResponse"
         "429":
@@ -184263,7 +184589,11 @@ paths:
         If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
   /api/v2/budgets/{id}/instances/dimensions:
     get:
-      description: Search the values that a template budget's split dimensions take across its instance counters in an accounting window. Each dimension returns its top values by spend, with counter counts. Use query or value to narrow results and limit to cap them. The truncated field reports whether more values matched. Each dimension's values are counted under the other dimensions' split_dim filters, so a dimension's own filter does not hide its alternatives. Legacy fixed-scope budgets return an empty list.
+      description: |-
+        Search the values that a template budget's split dimensions take across its instance counters in an accounting window. Each dimension returns its top values by spend, with counter counts. Use query or value to narrow results and limit to cap them. The truncated field reports whether more values matched. Each dimension's values are counted under the other dimensions' split_dim filters, so a dimension's own filter does not hide its alternatives. Legacy fixed-scope budgets return an empty list.
+        Requires parent-budget View in addition to the existing coarse permission.
+        Child counters and historical windows inherit access from the immutable parent budget UUID.
+        Hidden and absent budgets return 404.
       operationId: ListAiGatewayBudgetInstanceDimensions
       parameters:
         - $ref: "#/components/parameters/AiGatewayBudgetID"
@@ -184300,6 +184630,8 @@ paths:
           description: OK
         "400":
           $ref: "#/components/responses/BadRequestResponse"
+        "403":
+          $ref: "#/components/responses/AiGatewayBudgetForbiddenResponse"
         "404":
           $ref: "#/components/responses/NotFoundResponse"
         "429":
@@ -184322,7 +184654,11 @@ paths:
         If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
   /api/v2/budgets/{id}/instances/reset:
     post:
-      description: Reset active-period spend for one instance of a template budget, identified by its instance_key. The reset is retained in the budget adjustment audit history. Returns 404 when the instance has no counter in the active period. Not supported for legacy fixed-scope budgets.
+      description: |-
+        Reset active-period spend for one instance of a template budget, identified by its instance_key. The reset is retained in the budget adjustment audit history. Returns 404 when the instance has no counter in the active period. Not supported for legacy fixed-scope budgets.
+        Requires parent-budget View and Edit in addition to the existing coarse permission.
+        Child counters and historical windows inherit access from the immutable parent budget UUID.
+        Hidden and absent budgets return 404. Visible budgets without Edit return 403.
       operationId: ResetAiGatewayBudgetInstanceSpend
       parameters:
         - $ref: "#/components/parameters/AiGatewayBudgetID"
@@ -184356,6 +184692,8 @@ paths:
           description: OK
         "400":
           $ref: "#/components/responses/BadRequestResponse"
+        "403":
+          $ref: "#/components/responses/AiGatewayBudgetForbiddenResponse"
         "404":
           $ref: "#/components/responses/NotFoundResponse"
         "429":
@@ -184379,7 +184717,11 @@ paths:
         If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
   /api/v2/budgets/{id}/instances/summary:
     get:
-      description: Aggregate counters for an accounting window, including total spend and the numbers of instances at or above the warning threshold and capacity. Use split_dim to aggregate only counters that match every given dimension value.
+      description: |-
+        Aggregate counters for an accounting window, including total spend and the numbers of instances at or above the warning threshold and capacity. Use split_dim to aggregate only counters that match every given dimension value.
+        Requires parent-budget View in addition to the existing coarse permission.
+        Child counters and historical windows inherit access from the immutable parent budget UUID.
+        Hidden and absent budgets return 404.
       operationId: GetAiGatewayBudgetInstancesSummary
       parameters:
         - $ref: "#/components/parameters/AiGatewayBudgetID"
@@ -184407,6 +184749,8 @@ paths:
           description: OK
         "400":
           $ref: "#/components/responses/BadRequestResponse"
+        "403":
+          $ref: "#/components/responses/AiGatewayBudgetForbiddenResponse"
         "404":
           $ref: "#/components/responses/NotFoundResponse"
         "429":
@@ -196833,9 +197177,6 @@ paths:
       tags:
         - Users
       x-menu-order: 12
-      "x-permission":
-        operator: OPEN
-        permissions: []
     patch:
       description: |-
         Edit the profile of the currently authenticated user. Updatable fields
@@ -203008,6 +203349,150 @@ paths:
       tags:
         - Error Tracking
       x-menu-order: 3
+  /api/v2/error-tracking/issues/{issue_id}/team_owners:
+    post:
+      description: |-
+        Add a team as an owner of an issue by `issue_id`, with the `manual` reason. Adding a team that already owns the
+        issue keeps its current reason. The response includes the issue's team owners.
+      operationId: AddErrorTrackingIssueTeamOwner
+      parameters:
+        - $ref: "#/components/parameters/IssueIDPathParameter"
+      requestBody:
+        content:
+          application/json:
+            examples:
+              default:
+                value:
+                  data:
+                    id: 221b0179-6447-4d03-91c3-3ca98bf60e8a
+                    type: team
+            schema:
+              $ref: "#/components/schemas/IssueAddTeamOwnerRequest"
+        description: Team to add as an owner of the issue.
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        error_message: "object of type 'NoneType' has no len()"
+                        error_type: builtins.TypeError
+                        service: checkout
+                        state: OPEN
+                      id: c1726a66-1f64-11ee-b338-da7ad0900002
+                      relationships:
+                        team_owners:
+                          data:
+                            - id: 7f3e2a10-9c4b-4d8e-b1a2-5c6d7e8f9a0b
+                              meta:
+                                reason: codeowners
+                              type: team
+                            - id: 221b0179-6447-4d03-91c3-3ca98bf60e8a
+                              meta:
+                                reason: manual
+                              type: team
+                      type: issue
+                    included:
+                      - attributes:
+                          handle: payments
+                          name: Payments
+                          summary: Owns checkout and billing.
+                        id: 7f3e2a10-9c4b-4d8e-b1a2-5c6d7e8f9a0b
+                        type: team
+                      - attributes:
+                          handle: web-platform
+                          name: Web Platform
+                          summary: Frontend infrastructure.
+                        id: 221b0179-6447-4d03-91c3-3ca98bf60e8a
+                        type: team
+              schema:
+                $ref: "#/components/schemas/IssueResponse"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "401":
+          $ref: "#/components/responses/UnauthorizedResponse"
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - error_tracking_read
+            - error_tracking_write
+      summary: Add a team owner to an issue
+      tags:
+        - Error Tracking
+      x-codegen-request-body-name: body
+      x-menu-order: 10
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+  /api/v2/error-tracking/issues/{issue_id}/team_owners/{team_id}:
+    delete:
+      description: |-
+        Remove a team from the owners of an issue by `issue_id` and `team_id`, whatever its ownership reason. Automatic
+        ownership does not add the team back. Removing a team that does not own the issue succeeds.
+      operationId: RemoveErrorTrackingIssueTeamOwner
+      parameters:
+        - $ref: "#/components/parameters/IssueIDPathParameter"
+        - $ref: "#/components/parameters/TeamIDPathParameter"
+      responses:
+        "204":
+          description: No Content
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "401":
+          $ref: "#/components/responses/UnauthorizedResponse"
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - error_tracking_read
+            - error_tracking_write
+      summary: Remove a team owner from an issue
+      tags:
+        - Error Tracking
+      x-menu-order: 11
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
   /api/v2/eudm/devices:
     get:
       operationId: GetEUDMDevices
@@ -228370,6 +228855,265 @@ paths:
       summary: Update an OpenAI Codex integration account
       tags:
         - OpenAI Codex Integration
+      x-codegen-request-body-name: body
+      x-menu-order: 4
+      "x-permission":
+        operator: OR
+        permissions:
+          - manage_integrations
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+  /api/v2/integration-interfaces/openai-model-inference/accounts:
+    get:
+      description: List OpenAI Model Inference integration accounts.
+      operationId: ListOpenAIModelInferenceIntegrationAccounts
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      - attributes:
+                          authentication:
+                            auth_type: bearer_token
+                          dataflows:
+                            openai-llm-completions:
+                              enabled: true
+                              status:
+                                health: DATAFLOW_HEALTH_OK
+                                updated_at: "2026-11-10T08:30:50Z"
+                            openai-project-cloud-cost-data:
+                              enabled: true
+                              status:
+                                health: DATAFLOW_HEALTH_OK
+                                updated_at: "2026-11-10T08:30:50Z"
+                          name: openai-model-inference-acme
+                          settings:
+                            custom_tags: team:ai,env:prod
+                        id: 3f8b2c1d-6e4a-4b9f-8c2d-1a7e5b9c0f63
+                        type: integration-account
+              schema:
+                $ref: "#/components/schemas/OpenAIModelInferenceIntegrationAccountsResponse"
+          description: OK
+        "400":
+          $ref: "#/components/responses/IntegrationAccountBadRequestResponse"
+        "403":
+          $ref: "#/components/responses/ForbiddenResponse"
+        "404":
+          $ref: "#/components/responses/IntegrationAccountNotFoundResponse"
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      summary: List OpenAI Model Inference accounts
+      tags:
+        - OpenAI Model Inference Integration
+      x-menu-order: 1
+      "x-permission":
+        operator: OR
+        permissions:
+          - integrations_read
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+    post:
+      description: Create an OpenAI Model Inference integration account.
+      operationId: CreateOpenAIModelInferenceIntegrationAccount
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OpenAIModelInferenceIntegrationAccountCreateRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        authentication:
+                          auth_type: bearer_token
+                        dataflows:
+                          openai-llm-completions:
+                            enabled: true
+                            status:
+                              health: DATAFLOW_HEALTH_OK
+                              updated_at: "2026-11-10T08:30:50Z"
+                          openai-project-cloud-cost-data:
+                            enabled: true
+                            status:
+                              health: DATAFLOW_HEALTH_OK
+                              updated_at: "2026-11-10T08:30:50Z"
+                        name: openai-model-inference-acme
+                        settings:
+                          custom_tags: team:ai,env:prod
+                      id: 3f8b2c1d-6e4a-4b9f-8c2d-1a7e5b9c0f63
+                      type: integration-account
+              schema:
+                $ref: "#/components/schemas/OpenAIModelInferenceIntegrationAccountResponse"
+          description: Created
+        "400":
+          $ref: "#/components/responses/IntegrationAccountBadRequestResponse"
+        "403":
+          $ref: "#/components/responses/ForbiddenResponse"
+        "404":
+          $ref: "#/components/responses/IntegrationAccountNotFoundResponse"
+        "422":
+          $ref: "#/components/responses/UnprocessableEntityResponse"
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      summary: Create an OpenAI Model Inference account
+      tags:
+        - OpenAI Model Inference Integration
+      x-codegen-request-body-name: body
+      x-menu-order: 2
+      "x-permission":
+        operator: OR
+        permissions:
+          - manage_integrations
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+  /api/v2/integration-interfaces/openai-model-inference/accounts/{account_id}:
+    delete:
+      description: Delete an OpenAI Model Inference integration account.
+      operationId: DeleteOpenAIModelInferenceIntegrationAccount
+      parameters:
+        - $ref: "#/components/parameters/IntegrationAccountIdParameter"
+      responses:
+        "200":
+          description: OK
+        "400":
+          $ref: "#/components/responses/IntegrationAccountBadRequestResponse"
+        "403":
+          $ref: "#/components/responses/ForbiddenResponse"
+        "404":
+          $ref: "#/components/responses/IntegrationAccountNotFoundResponse"
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      summary: Delete an OpenAI Model Inference account
+      tags:
+        - OpenAI Model Inference Integration
+      x-menu-order: 5
+      "x-permission":
+        operator: OR
+        permissions:
+          - manage_integrations
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+    get:
+      description: Get an OpenAI Model Inference integration account.
+      operationId: GetOpenAIModelInferenceIntegrationAccount
+      parameters:
+        - $ref: "#/components/parameters/IntegrationAccountIdParameter"
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        authentication:
+                          auth_type: bearer_token
+                        dataflows:
+                          openai-llm-completions:
+                            enabled: true
+                            status:
+                              health: DATAFLOW_HEALTH_OK
+                              updated_at: "2026-11-10T08:30:50Z"
+                          openai-project-cloud-cost-data:
+                            enabled: true
+                            status:
+                              health: DATAFLOW_HEALTH_OK
+                              updated_at: "2026-11-10T08:30:50Z"
+                        name: openai-model-inference-acme
+                        settings:
+                          custom_tags: team:ai,env:prod
+                      id: 3f8b2c1d-6e4a-4b9f-8c2d-1a7e5b9c0f63
+                      type: integration-account
+              schema:
+                $ref: "#/components/schemas/OpenAIModelInferenceIntegrationAccountResponse"
+          description: OK
+        "400":
+          $ref: "#/components/responses/IntegrationAccountBadRequestResponse"
+        "403":
+          $ref: "#/components/responses/ForbiddenResponse"
+        "404":
+          $ref: "#/components/responses/IntegrationAccountNotFoundResponse"
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      summary: Get an OpenAI Model Inference account
+      tags:
+        - OpenAI Model Inference Integration
+      x-menu-order: 3
+      "x-permission":
+        operator: OR
+        permissions:
+          - integrations_read
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+    patch:
+      description: Update an OpenAI Model Inference integration account. Only the fields provided are changed.
+      operationId: UpdateOpenAIModelInferenceIntegrationAccount
+      parameters:
+        - $ref: "#/components/parameters/IntegrationAccountIdParameter"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OpenAIModelInferenceIntegrationAccountUpdateRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        authentication:
+                          auth_type: bearer_token
+                        dataflows:
+                          openai-llm-completions:
+                            enabled: true
+                            status:
+                              health: DATAFLOW_HEALTH_OK
+                              updated_at: "2026-11-10T08:30:50Z"
+                          openai-project-cloud-cost-data:
+                            enabled: true
+                            status:
+                              health: DATAFLOW_HEALTH_OK
+                              updated_at: "2026-11-10T08:30:50Z"
+                        name: openai-model-inference-acme
+                        settings:
+                          custom_tags: team:ai,env:prod
+                      id: 3f8b2c1d-6e4a-4b9f-8c2d-1a7e5b9c0f63
+                      type: integration-account
+              schema:
+                $ref: "#/components/schemas/OpenAIModelInferenceIntegrationAccountResponse"
+          description: OK
+        "400":
+          $ref: "#/components/responses/IntegrationAccountBadRequestResponse"
+        "403":
+          $ref: "#/components/responses/ForbiddenResponse"
+        "404":
+          $ref: "#/components/responses/IntegrationAccountNotFoundResponse"
+        "422":
+          $ref: "#/components/responses/UnprocessableEntityResponse"
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      summary: Update an OpenAI Model Inference account
+      tags:
+        - OpenAI Model Inference Integration
       x-codegen-request-body-name: body
       x-menu-order: 4
       "x-permission":
@@ -266149,8 +266893,8 @@ paths:
     delete:
       description: |-
         Deletes the restriction policy associated with a specified resource.
-        For AI Gateway provider and route policies, requires `ai_gateway_config_write` and standard restriction-policy authorization.
-        Deleting a provider or route policy restores normal unrestricted defaults.
+        For AI Gateway provider, route, capture override, and budget policies, requires `ai_gateway_config_write` and standard restriction-policy authorization.
+        Deleting a provider, route, capture override, or budget policy restores normal unrestricted defaults.
       operationId: DeleteRestrictionPolicy
       parameters:
         - $ref: "#/components/parameters/ResourceID"
@@ -266177,7 +266921,7 @@ paths:
     get:
       description: |-
         Retrieves the restriction policy associated with a specified resource.
-        For AI Gateway provider and route policies, requires `ai_gateway_config_read`.
+        For AI Gateway provider, route, capture override, and budget policies, requires `ai_gateway_config_read`.
       operationId: GetRestrictionPolicy
       parameters:
         - $ref: "#/components/parameters/ResourceID"
@@ -266225,6 +266969,7 @@ paths:
         - AI Gateway Providers: `ai-gateway-provider`
         - AI Gateway Routes: `ai-gateway-route`
         - AI Gateway Capture Overrides: `ai-gateway-capture-override`
+        - AI Gateway Budgets: `ai-gateway-budget`
         - Dashboards: `dashboard`
         - Integration Services: `integration-service`
         - Integration Webhooks: `integration-webhook`
@@ -266257,11 +267002,13 @@ paths:
 
         AI Gateway provider policies control configuration and inherited model/catalog/pricing visibility. Route policies control route configuration and identifying nested references.
         Capture override policies control who can view and edit override configuration. Hidden overrides remain effective for traffic.
-        The editor relation includes View. Providers, routes, and capture overrides have no Run relation; restriction policies don't affect inference.
-        Reading provider, route, or capture override policies requires `ai_gateway_config_read`. Updating or deleting them requires
+        Budget policies control management visibility and mutations, including inherited current-period and instance actions.
+        Hidden budgets still limit requests and contribute to complete organization spend. Archiving retains their restriction policies.
+        The editor relation includes View. Providers, routes, capture overrides, and budgets have no Run relation; restriction policies don't affect inference.
+        Reading provider, route, capture override, or budget policies requires `ai_gateway_config_read`. Updating or deleting them requires
         `ai_gateway_config_write` and follows standard restriction-policy authorization, including
         administrator recovery and self-lockout checks.
-        Providers, routes, and capture overrides without a restriction policy retain the normal unrestricted defaults.
+        Providers, routes, capture overrides, and budgets without a restriction policy retain the normal unrestricted defaults.
 
         #### Supported relations for resources
         Resource Type               | Supported Relations
@@ -266269,6 +267016,7 @@ paths:
         AI Gateway Providers        | `viewer`, `editor`
         AI Gateway Routes           | `viewer`, `editor`
         AI Gateway Capture Overrides | `viewer`, `editor`
+        AI Gateway Budgets          | `viewer`, `editor`
         Dashboards                  | `viewer`, `editor`
         Integration Services        | `viewer`, `editor`
         Integration Webhooks        | `viewer`, `editor`
@@ -312760,6 +313508,15 @@ tags:
       description: OpenAI Codex integration.
       url: https://docs.datadoghq.com/integrations/openai-codex/
     name: OpenAI Codex Integration
+  - description: |-
+      Manage your Datadog OpenAI Model Inference integration accounts and account resources
+      directly through the Datadog API. See the
+      [OpenAI integration page](https://docs.datadoghq.com/integrations/openai/) for
+      more information.
+    externalDocs:
+      description: OpenAI integration.
+      url: https://docs.datadoghq.com/integrations/openai/
+    name: OpenAI Model Inference Integration
   - description: |-
       Manage your Datadog OpenAI Usage and Costs integration accounts and account resources
       directly through the Datadog API. See the
