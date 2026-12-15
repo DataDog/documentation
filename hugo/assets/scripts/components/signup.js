@@ -250,7 +250,7 @@ const initSignup = () => {
     baseUrl = `https://${getAppBaseUrl(loc.appRegion)}/signup_corp?lang=${
       document.documentElement.lang
     }`;
-    if (signupModalElement.dataset.signupTitle) {
+    if (signupModalElement?.dataset.signupTitle) {
       baseUrl += `&title=${encodeURIComponent(signupModalElement.dataset.signupTitle)}`;
     }
     completeUrl = appendUrlQueryParams(baseUrl);
