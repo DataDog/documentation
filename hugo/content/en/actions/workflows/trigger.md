@@ -166,7 +166,7 @@ You can manually start a workflow from a Cloud SIEM Security Signal panel, a Mis
 
 You can see the workflow run status in the {{< ui >}}Workflows{{< /ui >}} section of the side panel.
 
-To run a workflow on an entity from the Entity Risks side panel, see [Run workflows on an entity][19].
+To run a workflow on an entity from the Entity Risks panel, see [Run workflows on an entity][19].
 
 For additional examples of security workflows you can automate, see [Automate Security Workflows with Workflow Automation][4].
 
