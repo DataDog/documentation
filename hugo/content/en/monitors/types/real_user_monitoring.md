@@ -5,7 +5,7 @@ aliases:
 - /monitors/monitor_types/real_user_monitoring
 - /monitors/create/types/real_user_monitoring/
 further_reading:
-- link: "/real_user_monitoring/explorer/"
+- link: "/real_user_monitoring/investigate_problems/explore_retained_data/"
   tag: "Documentation"
   text: "Explore your RUM data"
 - link: "/monitors/notify/"
@@ -53,7 +53,7 @@ As you expand your search filters, the graph above the search bar updates.
    * **3 facets**: 10 top values per facet (at most 1000 groups)
    * **4 facets**: 5 top values per facet (at most 625 groups)
 
-6. Add multiple queries and apply formulas and functions (optional):
+5. Add multiple queries and apply formulas and functions (optional):
 
     * **Multiple queries**: Click {{< ui >}}Add Query{{< /ui >}} to analyze multiple different sets of RUM data in relation to each other.
     * **Formulas and functions**: After adding your desired queries, click the {{< ui >}}Add Function{{< /ui >}} icon to add a mathematical computation. The example below calculates the error rate on a cart page using the formula `(a/b)*100`.
@@ -83,7 +83,7 @@ For example, this monitor triggers if and only if there are no RUM events for al
 
   {{< img src="monitors/monitor_types/rum/rum_monitoring_by_application_id-1.png" alt="The monitor configuration page with the search query left blank, set to the count of all RUM events and grouped by @application.id over the last 5 minutes. The Set alert conditions section is configured to trigger when the value is below the threshold of 1, and if data is missing for more than 5 minutes it is configured to evaluate as zero" style="width:70%;" >}}
 
-This monitor triggers if there are no logs for the application `Shop.ist`:
+This monitor triggers if there are no RUM events for the application `Shop.ist`:
 
   {{< img src="monitors/monitor_types/rum/rum_monitoring_by_shopist-1.png" alt="The monitor configuration page with Application Id:Shopist entered in the search query, set to the count of all RUM events matching that application over the last 5 minutes. The Set alert conditions section is configured to trigger when the value is below the threshold of 1, and if data is missing for more than 5 minutes it is configured to evaluate as zero" style="width:70%;" >}}
 
@@ -105,12 +105,12 @@ For more information about the {{< ui >}}Define permissions and audit notificati
 
 [1]: /real_user_monitoring/
 [2]: https://app.datadoghq.com/monitors/create/rum
-[3]: /real_user_monitoring/explorer/search/
-[4]: /real_user_monitoring/explorer/?tab=facets#setup-facets-measures
-[5]: /real_user_monitoring/explorer/?tab=measures#setup-facets-measures
+[3]: /real_user_monitoring/investigate_problems/explore_retained_data/search/
+[4]: /real_user_monitoring/investigate_problems/explore_retained_data/?tab=facets#setup-facets-measures
+[5]: /real_user_monitoring/investigate_problems/explore_retained_data/?tab=measures#setup-facets-measures
 [6]: /monitors/configuration/#advanced-alert-conditions
 [7]: /monitors/notify/
-[8]: /real_user_monitoring/rum_without_limits
+[8]: /real_user_monitoring/retain_and_recover_valuable_sessions/
 [9]: https://app.datadoghq.com/monitors/templates?q=real%20user%20monitoring&origination=installed&p=1
 [10]: /real_user_monitoring/guide/alerting-with-rum/#choosing-between-monitoring-metrics-and-events
 [11]: /monitors/configuration/?tab=evaluateddata#permissions

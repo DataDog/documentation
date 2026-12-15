@@ -106,7 +106,7 @@ You can use the `openssl` library to convert your certificates. For example, con
 
    7. Click {{< ui >}}Invoke{{< /ui >}} to try out the request configuration. A response preview is displayed on the right side of your screen.
 
-   8. Click {{< ui >}}Create Test{{< /ui >}} to submit your API test.
+   8. Click {{< ui >}}Save Test{{< /ui >}} to submit your API test.
 
 ### Snippets
 

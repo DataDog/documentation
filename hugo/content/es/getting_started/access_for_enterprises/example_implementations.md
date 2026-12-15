@@ -73,7 +73,7 @@ Un conglomerado multinacional con 8,000 usuarios de Datadog en 5 divisiones prin
 | **Identidad** | SAML de Entra ID, con políticas de Acceso Condicional por división. La división de defensa requiere MFA y atestación de dispositivos administrados. SCIM para la membresía de Teams. |
 | **Restricciones de datos** | La organización de defensa utiliza la configuración **Restringido** para datos que no están en Conjuntos de datos restringidos. Todos los datos están ocultos de forma predeterminada y a los usuarios se les otorga acceso explícito a conjuntos de datos específicos. La organización de atención médica utiliza Data Access Control con la configuración predeterminada **Sin restricciones** y conjuntos de datos restringidos para telemetría etiquetada como PHI. Las divisiones comerciales utilizan Data Access Control con la configuración predeterminada **Sin restricciones** para la segregación de datos basada en servicio. |
 | **Protecciones de activos** | Cada organización administra sus propias políticas de acceso a activos. Los Monitors de producción en las orgs de defensa y de atención médica están restringidos a Edit por el Teams propietario, además del equipo de seguridad de la división. |
-| **Cross-org** | La organización matriz tiene habilitada la Cross-Org Visibility para Dashboards ejecutivos que muestran el estado del sistema en todas las divisiones. Grupos de organización (Preview) para centralizar políticas en orgs secundarias. |
+| **Cross-org** | La organización matriz tiene habilitada la Cross-Org Visibility para Dashboards ejecutivos que muestran el estado del sistema en todas las divisiones. Organization Groups para centralizar las políticas en las organizaciones subordinadas. |
 | **Claves y tokens** | Todas las claves se administran a través de Terraform. La organización de defensa utiliza una canalización de Terraform reforzada con puertas de aprobación para cualquier cambio de clave o rol. Se utilizan cuentas de servicio exclusivamente. No hay claves de aplicación propiedad de humanos. |
 
 ### Conclusión clave {#key-takeaway-1}
@@ -97,7 +97,7 @@ Una empresa de tecnología global con 12,000 usuarios de Datadog que ejecuta una
 | **Protecciones de activos** | Todos los Monitors de producción están restringidos al Teams propietario. Los Dashboards son ampliamente visibles pero con edición restringida. Un Teams de "Platform SRE" tiene acceso de anulación para la respuesta a incidentes. |
 | **Claves y tokens** | Una clave de API por Teams. Cuentas de servicio para toda la automatización. Claves de aplicación limitadas a operaciones de API específicas. Auditorías trimestrales para identificar y revocar claves no utilizadas. |
 
-### Punto clave {#key-takeaway-2}
+### Conclusión clave {#key-takeaway-2}
 
 Las claves de API por Teams y las auditorías trimestrales son esenciales para gestionar la gobernanza a esta escala. Data Access Control, Teams y el acceso granular proporcionan límites dentro de la organización.
 
@@ -119,7 +119,7 @@ Una gran agencia gubernamental o proveedor de servicios gestionados con 5,000 us
 | **Claves y tokens** | Todas las claves de API y cuentas de servicio se gestionan a través de Terraform con una puerta de aprobación de ServiceNow. Una clave de API por agencia para el envío de datos. Cuentas de servicio para pipelines de automatización compartidas. No se permiten claves de aplicación humanas. Todo el acceso a la API se realiza a través de cuentas de servicio con SAT. |
 | **Gestión como código** | Todos los roles, Teams, Data Access Control datasets, políticas de acceso granular y claves se definen en Terraform. Los cambios pasan por una revisión de código y la aprobación de ServiceNow antes de aplicarse. Esto es esencial a esta escala: la configuración manual a través de 200 límites de inquilinos sería insostenible. |
 
-### Punto clave {#key-takeaway-3}
+### Conclusión clave {#key-takeaway-3}
 
 La segmentación dentro de la organización (Teams + Data Access Control) puede reemplazar el aislamiento de múltiples organizaciones cuando los límites del inquilino son organizativos, no regulatorios. La cadena de identidad impulsada por CMDB y la configuración administrada por Terraform son necesarias a esta escala. El Teams de anulación del administrador es una red de seguridad crítica que debe establecerse antes de que se aplique cualquier restricción de activos.
 

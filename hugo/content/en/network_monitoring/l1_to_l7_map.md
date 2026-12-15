@@ -17,6 +17,9 @@ further_reading:
   - link: "/network_monitoring/cloud_network_monitoring/network_map/"
     tag: "Documentation"
     text: "CNM Network Map"
+  - link: "https://www.datadoghq.com/blog/datadog-l1-to-l7-map/"
+    tag: "Blog"
+    text: "Map service dependencies and pinpoint degradation with Datadog’s L1 to L7 Map"
 site_support_id: network_l1_l7_map
 ---
 

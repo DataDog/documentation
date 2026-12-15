@@ -27,6 +27,7 @@ Use the different principals to control access patterns in your organization and
 | [Dynamic Severity][26]                           | {{< X >}}         | {{< X >}}         | {{< X >}}                           |
 | [Experiments][27]                                | {{< X >}}         | {{< X >}}         | {{< X >}}                           |
 | [Feature Flags][25]                              | {{< X >}}         | {{< X >}}         | {{< X >}}                           |
+| [Feature Flag Environments][31]                  | {{< X >}}         | {{< X >}}         | {{< X >}}                           |
 | [Fleet Automation][30]                           | {{< X >}}         | {{< X >}}         | {{< X >}}                           |
 | [Google Service Accounts][11]                    | {{< X >}}         | {{< X >}}         | {{< X >}}                           |
 | [Integration Accounts][11]                       | {{< X >}}         | {{< X >}}         | {{< X >}}                           |
@@ -47,6 +48,7 @@ Use the different principals to control access patterns in your organization and
 | [Service Level Objectives][8]                    | {{< X >}}         | {{< X >}}         | {{< X >}}                           |
 | [Sheets][21]                                     | {{< X >}}         | {{< X >}}         | {{< X >}}                           |
 | [Status Pages][28]                               | {{< X >}}         | {{< X >}}         | {{< X >}}                           |
+| [Synthetic downtimes][32]                        | {{< X >}}         | {{< X >}}         | {{< X >}}                           |
 | [Synthetic tests][9]                             | {{< X >}}         | {{< X >}}         | {{< X >}}                           |
 | [Workflows][17]                                  | {{< X >}}         | {{< X >}}         | {{< X >}}                           |
 
@@ -87,3 +89,5 @@ A user with the `user_access_manage` permission can elevate their access to any 
 [28]: /incident_response/status_pages/#granular-access-control
 [29]: /integrations/oracle_cloud_infrastructure/#limit-edit-access
 [30]: /agent/fleet_automation/access_control/#scoped-permissions-for-fleet-automation
+[31]: /feature_flags/concepts/permissions/#environment-permissions
+[32]: /synthetics/platform/downtime/#restrict-access

@@ -29,6 +29,8 @@ Custom LLM-as-a-judge prompts inject session, trace, or span data into the {{< u
 | `{{spans}}` | Every span in the trace as JSON (trace scope) |
 | `{{spans[0].name}}` | Pick one span from a trace (trace scope) |
 | `{{spans[name:my-span].meta.input.value}}` | Filter spans by attribute (trace scope) |
+| `{{spans[meta.span.kind:tool].(name,status,meta.input,meta.output)}}` | Project selected fields per matched span as JSON objects |
+| `{{spans[meta.span.kind:tool].(-meta.metadata)}}` | Exclude subtrees from each matched span |
 | `{{name}}` | Direct field (span scope) |
 | `{{meta.input.value}}` | Dot notation for nested fields (span scope) |
 | `{{meta.input.messages[0].content}}` | Array index (0-based) (span scope) |
@@ -107,6 +109,20 @@ Trace-scope evaluators expose every span in the trace under the `spans` array. U
 {{spans[meta.span.kind:llm].meta.output.value}}
 {{spans[meta.span.kind:tool].meta.input.parameters}}
 ```
+
+### Select or exclude fields per object
+
+Append `.(...)` at the end of a placeholder (with no spaces inside the parentheses) to keep or omit specific fields on each resolved object. Projecting multiple fields keeps each span's fields paired inside one JSON object instead of splitting them into separate lists. Prefix a path with `-` to exclude a field or subtree.
+
+```
+{{spans[meta.span.kind:tool].(name,status,meta.input,meta.output,meta.error)}}    # Paired fields per tool span
+{{spans[meta.span.kind:tool].(-meta.metadata)}}                                  # Full tool spans without metadata
+{{spans[meta.span.kind:tool].(name,status,meta,-meta.metadata)}}                 # Include meta except meta.metadata
+{{spans.(-meta.metadata)}}                                                       # All spans without metadata
+{{*.(-spans.meta.metadata)}}                                                     # Whole trace payload without span metadata
+```
+
+When mixing included and excluded paths, each excluded path must be a subpath of an included path (for example, `meta` and `-meta.metadata`).
 
 ## Span-scope syntax
 

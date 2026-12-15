@@ -1,130 +1,131 @@
 ---
 algolia:
-  category: Documentación
+  category: Documentation
   rank: 70
-  subcategory: Tests de API Synthetic
+  subcategory: Synthetic API Tests
   tags:
   - icmp
-  - test icmp
-  - tests icmp
+  - icmp test
+  - icmp tests
 aliases:
 - /es/synthetics/icmp_test
 - /es/synthetics/icmp_check
-description: Monitoriza la disponibilidad de tus hosts y diagnostica problemas de
-  red.
+description: Monitoree la disponibilidad de sus servidores y diagnostique problemas
+  de red.
 further_reading:
 - link: https://www.datadoghq.com/blog/introducing-synthetic-monitoring/
   tag: Blog
-  text: Presentación de la monitorización Synthetic de Datadog
+  text: Introducción a Datadog Synthetic Monitoring
 - link: /getting_started/synthetics/api_test
   tag: Documentación
-  text: Empezando con los tests de API
+  text: Comience con las pruebas de API
 - link: /synthetics/private_locations
   tag: Documentación
-  text: Ejecutar pings de ICMP en endpoints internos
+  text: Ejecute pings ICMP en puntos de conexión internos
 - link: /synthetics/guide/synthetic-test-monitors
   tag: Documentación
-  text: Más información sobre los monitores de test Synthetic
-title: Tests ICMP
+  text: Obtenga información sobre los monitores de prueba Synthetic
+title: Pruebas ICMP
 ---
+## Descripción general {#overview}
 
-## Información general
+Las pruebas ICMP le permiten monitorear la disponibilidad de sus servidores y diagnosticar problemas de comunicación de red. Al realizar aserciones sobre los valores recibidos de uno o más pings ICMP a su punto de conexión, Datadog puede ayudar a detectar problemas de conectividad, latencia de ida y vuelta que supera el límite establecido y cambios inesperados en la configuración del firewall de seguridad. Las pruebas también pueden rastrear el número de saltos de red (TTL) necesarios para conectarse a su servidor y mostrar los resultados de traceroute para descubrir detalles sobre cada salto de red a lo largo de la ruta.
 
-Los tests ICMP te permiten monitorizar la disponibilidad de tus hosts y diagnosticar problemas de comunicación de red. Al aplicar aserciones a los valores recibidos de uno o más pings de ICMP a tu endpoint, Datadog puede ayudarte a detectar problemas de conectividad, latencia por encima de la cuota de tiempos de ida y vuelta y cambios inesperados en la configuración del firewall de seguridad. Los tests también pueden hacer un seguimiento el número de saltos de red (TTL) necesarios para conectarse a tu host y ver los resultados de traceroute para analizar los detalles de cada salto de red que se produce en la ruta.
+Las pruebas ICMP pueden ejecutarse desde [ubicaciones administradas](#select-locations) y [ubicaciones privadas][1] dependiendo de si desea activar pings ICMP a sus puntos de conexión desde fuera o dentro de su red. Puede ejecutar pruebas ICMP en un horario definido, bajo demanda o desde sus [canalizaciones de CI/CD][2].
 
-Los tests ICMP pueden ejecutarse tanto desde [localizaciones gestionadas](#select-locations) como de [localizaciones privadas][1] dependiendo de si quieres activar pings de ICMP a tus endpoints desde fuera o dentro de tu red. Los tests ICMP pueden ejecutarse de forma programada, bajo demanda o directamente dentro de tus [pipelines CI/CD][2].
+## Configuración {#configuration}
 
-## Configuración
+Puede crear una prueba utilizando una de las siguientes opciones:
 
-Puedes crear un test utilizando una de las siguientes opciones:
+   - **Cree una prueba a partir de una plantilla**:
 
-   - **Crea un test a partir de una plantilla**:
+       1. Pase el cursor sobre una de las plantillas precargadas y haga clic en {{< ui >}}View Template{{< /ui >}}. Esto abre un panel lateral que muestra información de configuración precargada, incluyendo: {{< ui >}}Test Details{{< /ui >}}, {{< ui >}}Request Details{{< /ui >}}, {{< ui >}}Assertions{{< /ui >}}, {{< ui >}}Alert Conditions{{< /ui >}} y {{< ui >}}Monitor Settings{{< /ui >}}.
+       2. Haga clic en {{< ui >}}\+ Create Test{{< /ui >}} para abrir la página {{< ui >}}Define Request{{< /ui >}}, donde puede revisar y editar las opciones de configuración prellenadas. Los campos presentados son idénticos a los disponibles al crear una prueba desde cero.
+       3. Haga clic en {{< ui >}}Save Details{{< /ui >}} para enviar su prueba de API.<br /><br>
+          {{< img src="getting_started/synthetics/synthetics_templates_api_video.mp4" alt="Video de la página de inicio de la prueba de API de Synthetics con plantillas" video="true" >}}
 
-       1. Pasa el ratón por encima de una de las plantillas ya rellenadas y haz clic en **View Template** (Ver plantilla). Se abrirá un panel lateral en el que se mostrará la información de configuración rellenada previamente, que incluye: detalles de tests, detalles de solicitudes, aserciones, condiciones de alerta y parámetros de monitor. 
-       2. Haz clic en **+Create Test** (+Crear test) para abrir la página **Definir solicitud**, en la que podrás revisar y editar las opciones de configuración rellenadas previamente. Los campos presentados son idénticos a aquellos disponibles cuando se crea un test desde cero.
-       3. Haz clic en **Save Details** (Guardar detalles) para enviar tu test de API. <br /><br>
-          {{< img src="getting_started/synthetics/synthetics_templates_api_video.mp4" alt="Vídeo de la página de inicio del test de la API Synthetics" video="true" >}}
+   - **Cree una prueba desde cero**:
 
-   - **Crea un test desde cero**:
+      1. Para crear una prueba desde cero, haga clic en la plantilla {{< ui >}}\+ Start from scratch{{< /ui >}}, luego seleccione el tipo de solicitud `ICMP`.
+      1. Especifique el {{< ui >}}Domain Name{{< /ui >}} o {{< ui >}}IP address{{< /ui >}} en el que ejecutar su prueba.
+      1. Seleccione o deseleccione {{< ui >}}Track number of network hops (TTL){{< /ui >}}. Cuando se selecciona, esta opción activa una sonda de "traceroute" para descubrir todas las puertas de enlace a lo largo de la ruta hacia el servidor de destino.
+      1. Seleccione la {{< ui >}}Number of Pings{{< /ui >}} que se activará por sesión de prueba. De forma predeterminada, el número de pings se establece en cuatro. Puede optar por disminuir este número o aumentarlo hasta diez.
+      1. {{< ui >}}Name{{< /ui >}} su prueba ICMP.
+      1. Agregue {{< ui >}}Tags{{< /ui >}} de entorno, así como cualquier otra etiqueta a su prueba ICMP. Luego puede usar estas etiquetas para filtrar sus pruebas Synthetic en la [página de Synthetic Monitoring y Continuous Testing][3].
+      1. Haga clic en {{< ui >}}Test Host{{< /ui >}} para probar la configuración de la solicitud. Se muestra una vista previa de la respuesta en el lado derecho de su pantalla.<br /><br>
 
-      1. Para crear un test desde cero, haz clic en la plantilla **+ Start from scratch** (+ Empezar desde cero) y selecciona el tipo de solicitud `ICMP`.
-      1. Especifica el **nombre de dominio** o **la dirección IP** donde quieres que se ejecute tu test.
-      1. Selecciona o deselecciona **Seguimiento del número de saltos de red (TTL)**. Cuando se selecciona, esta opción activa un probe "traceroute" para detectar todas las puertas de enlace en la ruta que lleva al host de destino.
-      1. Elige el **Número de pings** que se deben activar por sesión de test. Por defecto, el número de pings es cuatro. Puedes bajarlo o aumentarlo hasta un máximo de diez.
-      1. **Pon un nombre** a tu test ICMP.
-      1. Añade **etiquetas** (tags) de entorno así como cualquier otra etiqueta a tu test ICMP. A continuación, puedes utilizar estas etiquetas para filtrar tus tests Synthetic en la [página de monitorización Synthetic y tests continuos][3]. 
-      1. Haz clic en **Test Host* (Probar host) para probar la configuración de la solicitud. Aparecerá una vista previa de la respuesta en la parte derecha de la pantalla.<br /><br>
-
-        {{< img src="synthetics/api_tests/icmp_test_config_2.png" alt="Definir una solicitud ICMP" style="width:90%;" >}}
-      8. Haz clic en **Create Test** (Crear test) para enviar tu test de API.
-
+        {{< img src="synthetics/api_tests/icmp_test_config_2.png" alt="Definir solicitud ICMP" style="width:90%;" >}}
+      8. Click {{< ui >}}Save Test{{< /ui >}} to submit your API test.
 
 
+      
 
-### Fragmentos
+### Fragmentos {#snippets}
 
 {{% synthetics-api-tests-snippets %}}
 
-### Definición de aserciones
+### Defina aserciones {#define-assertions}
 
-Las aserciones definen cuál es el resultado esperado de un test. Después de hacer clic en **URL del test**, se añaden las aserciones básicas en `latency`, `packet loss` y `packet received`. Debes definir al menos una aserción para que sea monitorizada por tu test.
+Las aserciones definen cuál es el resultado esperado de una prueba. Después de hacer clic en {{< ui >}}Test URL{{< /ui >}}, se añaden aserciones básicas sobre `latency`, `packet loss` y `packet received`. Debe definir al menos una aserción para que su prueba haga un seguimiento.
 
 | Tipo          | Agregación    |Operador                                                                               | Tipo de valor       |
 |-----------------|----------------|------------------------------------------------------------------------|------------------|
-| latencia         | `avg`, `max`, `min` o `stddev` (también llamado `jitter`) |`is less than`, `is less than or equal`, <br> `is`, `is more than`, `is more than or equal` | Entero (ms)    |
-| pérdida de paquetes     | - |`is less than`, `is less than or equal`, `is`, `is more than`, `is more than or equal` | Porcentaje (%) |
-| paquetes recibidos | - |`is less than`, `is less than or equal`, `is`, `is more than`, `is more than or equal` | Entero        |
-| saltos de red    | - |`is less than`, `is less than or equal`, `is`, `is more than`, `is more than or equal` | Entero        |
+| latencia         | `avg`, `max`, `min` o `stddev` (también conocida como `jitter`) |`is less than`, `is less than or equal`, <br> `is`, `is more than`, `is more than or equal` | _entero (ms)_    |
+| pérdida de paquetes     | - |`is less than`, `is less than or equal`, `is`, `is more than`, `is more than or equal` | _porcentaje (%)_ |
+| paquete recibido | - |`is less than`, `is less than or equal`, `is`, `is more than`, `is more than or equal` | _entero_        |
+| saltos de red    | - |`is less than`, `is less than or equal`, `is`, `is more than`, `is more than or equal` | _entero_        |
 
-Puedes crear hasta 20 aserciones por test de API haciendo clic en **Nueva aserción** o haciendo clic directamente en la vista previa de la respuesta:
+Puede crear hasta 20 aserciones por prueba de API seleccionando {{< ui >}}New Assertion{{< /ui >}} o seleccionando directamente la vista previa de la respuesta:
 
-{{< img src="synthetics/api_tests/icmp_assertion.png" alt="Definir aserciones en las que tu test ICMP tenga éxito o falle" style="width:90%;" >}}
+{{< img src="synthetics/api_tests/icmp_assertion.png" alt="Defina las aserciones en función de las cuales su prueba ICMP tendrá éxito o fallará" style="width:90%;" >}}
 
-Si un test no contiene una aserción en el cuerpo de la respuesta, la carga útil del cuerpo cae y devuelve un tiempo de respuesta asociado para la solicitud dentro del límite de tiempo de espera establecido por el worker de Synthetics.
+Si una prueba no contiene una aserción sobre el cuerpo de la respuesta, la carga útil del cuerpo se descarta y devuelve un tiempo de respuesta asociado para la solicitud dentro del límite de tiempo de espera establecido por el Synthetics Worker.
 
-Si un test contiene una aserción en el cuerpo de la respuesta y se alcanza el límite de tiempo de espera, aparecerá el error `Assertions on the body/response cannot be run beyond this limit`.
+Si una prueba contiene una aserción en el cuerpo de la respuesta y se alcanza el límite de tiempo de espera, aparece un error `Assertions on the body/response cannot be run beyond this limit`.
 
-### Seleccionar localizaciones
+### Seleccione ubicaciones {#select-locations}
 
-Selecciona las **Localizaciones** desde donde ejecutar tu test ICMP. Los tests ICMP pueden ejecutarse desde localizaciones gestionadas y también [privadas][1], en función de si prefieres activar pings de ICMP desde fuera o desde dentro de tu red.
+Seleccione la {{< ui >}}Locations{{< /ui >}} desde la cual ejecutar su prueba ICMP. Las pruebas ICMP pueden ejecutarse desde ubicaciones administradas y [ubicaciones privadas][1] según prefiera activar los pings ICMP desde fuera o dentro de su red.
 
 {{% managed-locations %}}
 
-### Indicar la frecuencia del test
+### Especifique la frecuencia de la prueba {#specify-test-frequency}
 
-Los tests ICMP se pueden ejecutar:
+Las pruebas ICMP pueden ejecutarse:
 
-* **De forma programada** para garantizar que los servicios más importantes siempre resulten accesibles para tus usuarios. Selecciona la frecuencia con la que quieres que Datadog ejecute tu test ICMP.
-* [**Dentro de tus pipelines CI/CD**][2].
-* **Bajo demanda** para ejecutar tus tests cuando sea más conveniente para tu equipo.
+* **Según un horario** para garantizar que sus servicios más importantes estén siempre accesibles para sus usuarios. Seleccione la frecuencia con la que desea que Datadog ejecute su prueba ICMP.
+* [**Dentro de sus pipelines de CI/CD**][2].
+* **Bajo demanda** para ejecutar sus pruebas cuando tenga más sentido para su equipo.
 
 {{% synthetics-alerting-monitoring %}}
 
+{{% synthetics-downtimes %}}
+
 {{% synthetics-variables %}}
 
-### Usar variables
+### Usar variables {#use-variables}
 
-Puedes utilizar las [variables globales definidas en la página **Parámetros**][8] en la URL y las aserciones de tus tests ICMP.
+Puede usar las [variables globales definidas en la página {{< ui >}}Settings{{< /ui >}}][8] en la URL y las aserciones de sus pruebas ICMP.
 
-Para visualizar tu lista de variables, escribe `{{` en el campo de tu elección.
+Para mostrar su lista de variables, escriba `{{` en el campo deseado.
 
-## Fallo del test
+## Falla de prueba {#test-failure}
 
-Un test se considera `FAILED` si no satisface una o más aserciones o si la solicitud ha fallado prematuramente. En algunos casos, el test puede fallar sin comprobar las aserciones respecto al endpoint.
+Una prueba se considera `FAILED` si no cumple con una o más aserciones o si la solicitud falló prematuramente. En algunos casos, la prueba puede fallar sin probar las aserciones contra el punto de conexión.
 
-Para obtener una lista completa de los códigos de error, consulta [Errores de test de la API][11].
+Para obtener una lista completa de los códigos de error, consulte [API Testing Errors][11].
 
-## Permisos
+## Permisos {#permissions}
 
-De manera predeterminada, sólo los usuarios con los roles de [administrador de Datadog y estándar de Datadog][9] pueden crear, editar y eliminar tests ICMP Synthetic. Para crear, editar y eliminar tests ICMP Synthetic, actualiza tu usuario a uno de esos dos [roles predeterminados][9].
+De forma predeterminada, solo los usuarios con los roles [Datadog Admin y Datadog Standard][9] pueden crear, editar y eliminar pruebas ICMP sintéticas. Para obtener acceso para crear, editar y eliminar pruebas ICMP sintéticas, actualice su usuario a uno de esos dos [roles predeterminados][9].
 
-Si estás utilizando la [función de rol personalizado][10], añade tu usuario a cualquier rol que incluya permisos `synthetics_read` y `synthetics_write`.
+Si está utilizando la función de rol personalizado [custom role feature][10], agregue su usuario a cualquier rol personalizado que incluya los permisos `synthetics_read` y `synthetics_write`.
 
-### Restringir el acceso
+### Restringir acceso {#restrict-access}
 
 {{% synthetics_grace_permissions %}}
 
-## Referencias adicionales
+## Lecturas adicionales {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 

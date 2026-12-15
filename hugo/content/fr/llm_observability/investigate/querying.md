@@ -19,7 +19,7 @@ Cette page explique comment utiliser le [Agent Observability Trace Explorer][1] 
 #### Interroger à travers les spans ou les traces {#querying-across-spans-versus-traces}
 Dans Agent Observability, un _span_ représente une unité de travail correspondant à une opération unique dans votre application LLM. Une _trace_ représente l'ensemble des opérations de bout en bout impliquées dans le traitement d'une requête dans votre application LLM, constituée souvent d'un ou de plusieurs spans imbriqués. Pour plus d'informations sur cette terminologie, consultez [Termes et concepts d'Agent Observability][2].
 
-Dans le [Agent Observability Trace Explorer][1], choisissez de rechercher parmi les traces ou les spans :
+Dans le [Agent Observability Trace Explorer][1], choisissez de rechercher parmi les traces ou les spans :
 - Sélectionnez {{< ui >}}Traces{{< /ui >}} pour trouver les traces dont le span racine correspond à votre requête.
 - Sélectionnez {{< ui >}}Spans{{< /ui >}} pour rechercher dans tous vos spans, y compris les spans enfants imbriqués.
 
@@ -90,6 +90,8 @@ Vous pouvez rechercher des spans par les résultats des [évaluations][4]. Par e
 ### Requêtes de feedback {#feedback-queries}
 
 Utilisez l'attribut `@feedback` pour trouver des spans ou des traces par soumissions de [retours des utilisateurs finaux][8]. Par exemple, si vos utilisateurs soumettent des retours sous l'étiquette `user_satisfaction` avec des valeurs catégorielles `thumbs_up` ou `thumbs_down`, vous pourriez utiliser la requête : `@feedback.user_satisfaction.value:thumbs_down`.
+
+<div class="alert alert-info">Les requêtes de feedback ne sont disponibles que dans Trace Explorer. Le filtrage par feedback n'est pas disponible via l'API HTTP.</div>
 
 | Requête | Correspondance |
 | ----- | ----- |

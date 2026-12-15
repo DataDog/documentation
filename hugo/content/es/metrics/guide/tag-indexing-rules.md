@@ -16,13 +16,13 @@ further_reading:
   tag: Blog
   text: Controle dinámicamente el volumen de sus métricas personalizadas con Metrics
     without Limits™
-title: Reglas de indexación de etiquetas
+title: Tag Indexing Rules
 ---
 ## Descripción general {#overview}
 
-Las reglas de indexación de etiquetas son configuraciones centralizadas que definen cómo Datadog maneja las etiquetas de métricas en la ingesta. Permiten controlar de forma proactiva qué etiquetas se conservan o excluyen, lo que ayuda a reducir la alta cardinalidad al eliminar etiquetas innecesarias y garantizar un etiquetado coherente en toda su organización.
+Las Tag Indexing Rules son configuraciones centralizadas que definen cómo Datadog maneja las etiquetas de métricas en la ingesta. Permiten controlar de forma proactiva qué etiquetas se conservan o excluyen, lo que ayuda a reducir la alta cardinalidad al eliminar etiquetas innecesarias y garantizar un etiquetado coherente en toda su organización.
 
-Las reglas de indexación de etiquetas operan en grupos de métricas identificadas por nombre o prefijo. Se aplican tanto a las métricas existentes como a las recién ingeridas que coinciden con los patrones definidos, lo que reduce la necesidad de limpieza reactiva o cambios de código y permite una gestión de costos más predecible.
+Las Tag Indexing Rules operan en grupos de métricas identificadas por nombre o prefijo. Se aplican tanto a las métricas existentes como a las recién ingeridas que coinciden con los patrones definidos, lo que reduce la necesidad de limpieza reactiva o cambios de código y permite una gestión de costos más predecible.
 
 ## Cree una regla de etiquetas {#create-a-tag-rule}
 
@@ -47,6 +47,8 @@ Nombres o prefijos de métricas
 
 Excepciones de prefijo
 : Excluya prefijos específicos del contexto de la regla (por ejemplo, aplicar a `http.*` pero excluir `http.client.*`)
+
+**Nota**: Los patrones de nombres de métricas solo admiten un `*` final. No se admiten patrones de subcadenas, como `*http*` o `*.http.*`, ni comodines al principio o en medio de un patrón. Una regla con un patrón no admitido no coincide con ninguna métrica, por lo que la vista previa muestra **0** métricas afectadas. Para limitar una regla a un grupo de métricas, utilice el prefijo de espacio de nombres (por ejemplo, `http.*`) o enumere varios patrones en la misma regla.
 
 {{< img src="metrics/guide/tag_indexing_rules/define_rule_scope.png" alt="El paso Elegir métricas que muestra una regla con contexto en http.* con http.client.* excluido como subprefijo." style="width:80%;">}}
 
@@ -110,7 +112,7 @@ Elimine las reglas que ya no sean necesarias. Cuando elimina una regla, Datadog 
 
 ### Sobrescribir reglas para una métrica específica {#override-rules-for-a-specific-metric}
 
-Para eximir a una métrica de las reglas de etiquetas, abra el panel lateral de detalles de la métrica en el Metrics Summary, seleccione {{< ui >}}Configure This Metric Individually{{< /ui >}} y configure la métrica para conservar todas las etiquetas. Conservar todas las etiquetas omite todas las reglas de etiquetas para esa métrica sin modificar las reglas en sí.
+Para eximir a una métrica de las reglas de etiquetas, abra el panel lateral de detalles de la métrica en el Metrics Catalog, seleccione {{< ui >}}Configure This Metric Individually{{< /ui >}} y configure la métrica para conservar todas las etiquetas. Conservar todas las etiquetas omite todas las reglas de etiquetas para esa métrica sin modificar las reglas en sí.
 
 Para volver a aplicar las reglas, restaure la configuración predeterminada de la métrica desde el mismo panel.
 
@@ -185,16 +187,35 @@ Etiquetas iniciales:
 
 Las configuraciones existentes por métrica de [Metrics without Limits™][2] (MWL) tienen prioridad sobre las reglas de indexación de etiquetas y actúan como exenciones. Mientras una exención permanezca activa, la métrica no se verá afectada por ninguna regla de indexación de etiquetas.
 
-Puede revisar y eliminar estas exenciones desde la página de Reglas de indexación de etiquetas. Datadog clasifica cada exención como:
+Puede revisar y eliminar estas exenciones desde la página de Tag Indexing Rules. Datadog clasifica cada exención como:
 
 - **Seguro para eliminar**: Según el análisis de Datadog en las reglas de indexación de etiquetas de su cuenta, se espera que eliminar la exención reduzca el uso de sus métricas personalizadas.
 - **Necesita revisión**: Eliminar la exención puede afectar el uso de sus métricas personalizadas, o es posible que sus reglas de indexación de etiquetas no conserven todas las etiquetas incluidas en la configuración de MWL existente. Revise estas exenciones cuidadosamente para evitar interrumpir paneles, monitores u otros activos que dependan de esas etiquetas.
+> **Nota**: Datadog no recomienda crear una Tag Indexing Rule independiente para cada exención que requiera revisión. Si sus Tag Indexing Rules existentes no pueden controlar estas métricas adecuadamente, manténgalas como exenciones.
 
 Las exenciones se aplican a toda la cuenta, no a reglas de indexación de etiquetas individuales. Eliminar la exención de una métrica de una regla la elimina automáticamente de todas las reglas de indexación de etiquetas en su cuenta. La métrica se evalúa entonces frente a sus reglas de indexación de etiquetas según su orden actual.
 
+## Límites {#limits}
+
+Las Tag Indexing Rules tienen los siguientes límites:
+
+- **Reglas por organización**: Una organización puede tener hasta 1 000 Tag Indexing Rules activas. Las reglas eliminadas no cuentan para este límite. Cuando su organización alcanza el límite, no puede crear nuevas reglas hasta que elimine las que ya no necesita. La API devuelve un error `403` para las solicitudes de creación que exceden el límite.
+- **Nombre de la regla**: Hasta 200 caracteres.
+- **Patrones de nombres de métricas por regla**: Hasta 50 entradas en `metric_name_matches`.
+- **Patrón de nombre de métrica**: Hasta 200 caracteres. Los patrones pueden contener letras, números, puntos (`.`) y guiones bajos (`_`), con un único `*` final opcional (por ejemplo, `http.*`).
+- **Reordenamiento**: El reordenamiento se aplica a la lista completa de reglas. Cuando reordene reglas a través de la API, proporcione la lista ordenada completa de todas las reglas activas. Se rechazan con un error `400` las solicitudes que omitan alguna regla.
+
+Las solicitudes de creación o actualización que excedan los límites del nombre de la regla o de los patrones de nombres de métricas se rechazan con un error `400` que describe el campo no válido.
+
+El límite de 1 000 reglas es una medida de seguridad, no un objetivo. La mayoría de las cuentas necesitan aproximadamente entre 10 y 20 reglas. Consulte [Mejores prácticas](#best-practices).
+
 ## Mejores prácticas {#best-practices}
 
-Utilice las Reglas de indexación de etiquetas como la forma predeterminada de controlar las etiquetas indexadas en grupos de métricas personalizadas. Utilice Metrics without Limits™ cuando una métrica individual requiera una excepción deliberada a la política más amplia.
+Utilice las Tag Indexing Rules como la forma predeterminada de controlar las etiquetas indexadas en grupos de métricas personalizadas. La mayoría de las cuentas necesitan aproximadamente entre 10 y 20 reglas para controlar sus métricas. Cree reglas para grupos de métricas con requisitos de etiquetas compartidos, en lugar de una regla separada para cada métrica o exención.
+
+Debido a que Datadog evalúa las reglas en orden y cada regla se basa en los resultados de las reglas anteriores o los reemplaza, los conjuntos de reglas grandes interactúan de maneras que son difíciles de predecir y mantener. Para mantener su conjunto de reglas pequeño, utilice patrones de prefijo como `http.*`, o añada varias entradas a los patrones de nombres de métricas de una sola regla, en lugar de crear una regla por métrica.
+
+Para las métricas que sus Tag Indexing Rules no pueden controlar adecuadamente, utilice [Metrics without Limits™][2] para configurarlas individualmente, o mantenga sus exenciones existentes.
 
 ### Cree primero la Regla de oro {#create-the-golden-rule-first}
 
@@ -206,7 +227,7 @@ La Regla de oro es:
 
 Para configurar la Regla de oro:
 
-1. Cree la regla antes de crear cualquier otra Regla de indexación de etiquetas. Si ya existen reglas, mueva la Regla de oro a la primera posición.
+1. Cree la regla antes de crear cualquier otra Tag Indexing Rules. Si ya existen reglas, mueva la Regla de oro a la primera posición.
 2. Seleccione {{< ui >}}Exclude tags{{< /ui >}} y luego {{< ui >}}By tag usage{{< /ui >}}.
 3. Establezca la ventana de consulta en 30, 60 o 90 días.
 4. Exija que las claves de etiqueta no se utilicen en los recursos de Datadog.
@@ -218,22 +239,22 @@ Después de establecer la Regla de oro, cree reglas más específicas para las m
 
 {{< img src="metrics/guide/tag_indexing_rules/golden_rule.png" alt="Una Regla de indexación de etiquetas configurada como la Regla de oro, que excluye las claves de etiqueta no consultadas en todas las métricas personalizadas." style="width:100%;">}}
 
-### Elija entre Reglas de indexación de etiquetas y Metrics without Limits™ {#choose-between-tag-indexing-rules-and-metrics-without-limits}
+### Elija entre Tag Indexing Rules y Metrics without Limits™ {#choose-between-tag-indexing-rules-and-metrics-without-limits}
 
-Las Reglas de indexación de etiquetas son políticas dinámicas que pueden aplicarse a una sola métrica, a un espacio de nombres, a varios prefijos o a todas las métricas personalizadas. Las nuevas métricas personalizadas se evalúan automáticamente con respecto a las reglas existentes a medida que llegan. Cualquier métrica que coincida con una regla se administra sin necesidad de una configuración individual.
+Las Tag Indexing Rules son políticas dinámicas que pueden aplicarse a una sola métrica, a un espacio de nombres, a varios prefijos o a todas las métricas personalizadas. Las nuevas métricas personalizadas se evalúan automáticamente con respecto a las reglas existentes a medida que llegan. Cualquier métrica que coincida con una regla se administra sin necesidad de una configuración individual.
 
 Las configuraciones de Metrics without Limits son estáticas y se aplican una métrica a la vez. Utilícelas cuando una métrica específica requiera un conjunto diferente de etiquetas indexadas.
 
-Las configuraciones existentes de Metrics without Limits™ tienen prioridad sobre las Reglas de indexación de etiquetas. Mientras una configuración de Metrics without Limits™ esté activa, la métrica se trata como una excepción y no se rige por las Reglas de indexación de etiquetas.
+Las configuraciones existentes de Metrics without Limits™ tienen prioridad sobre las Tag Indexing Rules. Mientras una configuración de Metrics without Limits™ esté activa, la métrica se trata como una excepción y no se rige por las Tag Indexing Rules.
 
 | Incidencia | Control recomendado |
 |---|---|
-| Establezca la política de indexación predeterminada para todas las métricas personalizadas | Reglas de indexación de etiquetas: Regla de oro |
-| Aplique la misma política de etiqueta en un espacio de nombres o conjunto de prefijos | Reglas de indexación de etiquetas |
-| Administre automáticamente las nuevas métricas y claves de etiqueta que coincidan con una política existente | Reglas de indexación de etiquetas |
-| Desindexe las etiquetas que no se consultan y que no se utilizan en los recursos de Datadog | Reglas de indexación de etiquetas |
-| Elimine las etiquetas conocidas de alta cardinalidad en varias métricas | Reglas de indexación de etiquetas |
-| Conserve solo un conjunto aprobado de etiquetas en varias métricas | Reglas de indexación de etiquetas |
+| Establezca la política de indexación predeterminada para todas las métricas personalizadas | Tag Indexing Rules: Regla de oro |
+| Aplique la misma política de etiqueta en un espacio de nombres o conjunto de prefijos | Tag Indexing Rules |
+| Administre automáticamente las nuevas métricas y claves de etiqueta que coincidan con una política existente | Tag Indexing Rules |
+| Desindexe las etiquetas que no se consultan y que no se utilizan en los recursos de Datadog | Tag Indexing Rules |
+| Elimine las etiquetas conocidas de alta cardinalidad en varias métricas | Tag Indexing Rules |
+| Conserve solo un conjunto aprobado de etiquetas en varias métricas | Tag Indexing Rules |
 | Configure un conjunto diferente de etiquetas indexadas para una métrica | Metrics without Limits™ |
 
 ### Defina intencionalmente el contexto de reglas adicionales {#scope-additional-rules-intentionally}

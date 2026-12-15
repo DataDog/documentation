@@ -14,6 +14,9 @@ further_reading:
     - link: "https://github.com/DataDog/pup/blob/main/docs/COMMANDS.md"
       tag: "GitHub"
       text: "Command reference"
+    - link: "https://learn.datadoghq.com/courses/apm-error-tracking-ai-agents"
+      tag: "Learning Center"
+      text: "APM Error Tracking with AI Agents"
 ---
 
 ## Overview

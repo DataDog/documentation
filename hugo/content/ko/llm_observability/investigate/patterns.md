@@ -7,13 +7,13 @@ aliases:
 description: 자동화된 주제 클러스터링을 사용하여 에이전트의 프로덕션 트래픽 패턴을 검색하고 분석하세요.
 further_reading:
 - link: /llm_observability/
-  tag: 문서
+  tag: 설명서
   text: Agent Observability에 대해 알아보기
 - link: /llm_observability/quickstart/terms/
-  tag: 문서
+  tag: 설명서
   text: Agent Observability 주요 용어 및 개념에 대해 알아보기
 - link: /llm_observability/improve/datasets
-  tag: 문서
+  tag: 설명서
   text: 데이터세트에 대해 알아보기
 - link: https://learn.datadoghq.com/courses/llm-obs-investigations
   tag: 학습 센터
@@ -24,6 +24,9 @@ further_reading:
 - link: https://www.datadoghq.com/blog/patterns-agent-observability/
   tag: 블로그
   text: Agent Observability의 패턴을 통한 프로덕션 LLM 동작 이해
+- link: https://www.datadoghq.com/blog/fine-tuning-patterns-baseten/
+  tag: 블로그
+  text: Baseten에서 Patterns용 더 빠른 모델을 미세 조정한 방법
 title: 패턴
 ---
 ## 개요 {#overview}
@@ -52,26 +55,26 @@ title: 패턴
 
 1. Datadog에서 **AI Observability** > **Agent Observability** > [**Patterns**][4]로 이동합니다.
 1. **+ New Pattern**을 클릭합니다.
-1. **이름**을 입력합니다.
+1. **Name**을 입력합니다.
 1. **Application** 다중 선택기를 사용하여 스팬을 포함할 LLM 애플리케이션을 하나 이상 선택합니다. 애플리케이션을 선택하면 기본 스팬 필터 쿼리가 자동으로 업데이트되며, 쿼리를 편집하면 선택된 애플리케이션이 업데이트됩니다.
 1. **Setup**에서 다음을 수행합니다.
   1. 패턴으로 **분석**할 대상이 개별 **스팬**인지 **트레이스**인지 선택합니다.
-  1. (선택 사항) 짧은 **클러스터링 지침**을 작성하여 패턴이 사용자 의도, 에이전트 작업 또는 사용된 제품과 같은 상호작용을 그룹화하고 주제를 생성하는 방법에 대한 자유 형식의 지침을 제공합니다. 예를 들어, 사용자 의도를 기준으로 클러스터링하려면 '사용자 의도를 기준으로 클러스터링'이라고 작성할 수 있습니다. 첫 번째 실행이 성공적으로 완료된 후 이 필드를 변경하면 이전 패턴 실행에서 **발견하고 유지한 주제가 삭제**됩니다. 각 상호작용의 주요 목표별로 상호작용을 그룹화하려면 이 필드를 비워 두세요.
-  1. 패턴이 **클러스터링할** 상호작용의 변수를 선택합니다. `{{variable}}` syntax to reference any span field; for example, `{{meta.input.value}}` to analyze patterns by user input, or `{{meta.span.kind}}`를 사용하여 스팬 종류별로 분석합니다.
-  1. 패턴으로 클러스터링할 상호작용을 더 잘 선택하려면 정확한 **필터**를 추가합니다.
+  1. (선택 사항) 짧은 **Clustering Instruction**을 작성하여 패턴이 사용자 의도, 에이전트 작업 또는 사용된 제품과 같은 상호작용을 그룹화하고 주제를 생성하는 방법에 대한 자유 형식의 지침을 제공합니다. 예를 들어, 사용자 의도를 기준으로 클러스터링하려면 '사용자 의도를 기준으로 클러스터링'이라고 작성할 수 있습니다. 첫 번째 실행이 성공적으로 완료된 후 이 필드를 변경하면 이전 패턴 실행에서 **발견하고 유지한 주제가 삭제**됩니다. 각 상호작용의 주요 목표별로 상호작용을 그룹화하려면 이 필드를 비워 두세요.
+  1. 패턴의 **Cluster on**에서 클러스터링에 사용할 상호작용 변수를 선택합니다. `{{variable}}` syntax to reference any span field; for example, `{{meta.input.value}}` to analyze patterns by user input, or `{{meta.span.kind}}`를 사용하여 스팬 종류별로 분석합니다.
+  1. 패턴으로 클러스터링할 상호작용을 더 잘 선택하려면 정확한 **Filters**를 추가합니다.
   1. **Time window**를 설정하여 분석할 상호작용의 시간 범위를 정의합니다.
-  1. **일치하는 상호작용의 샘플링**은 **Change** 버튼을 클릭하여 액세스할 수 있습니다. 최대 10,000개의 스팬과 5,000개의 트레이스로 제한됩니다. 필터가 그보다 많은 항목과 일치하는 경우, Agent Observability는 해당 수에 도달할 때까지 상호작용을 무작위로 샘플링합니다. 
+  일치하는 상호작용의 1. **Sampling**은 **Change** 버튼을 클릭하여 액세스할 수 있습니다. 최대 10,000개의 스팬과 5,000개의 트레이스로 제한됩니다. 필터가 그보다 많은 항목과 일치하는 경우, Agent Observability는 해당 수에 도달할 때까지 상호작용을 무작위로 샘플링합니다. 
   1. **Select a model**을 클릭합니다. 모델 구성 창이 열리면 Agent Observability가 주제 이름, 요약, 주제 계층 구조를 생성하고 각 상호작용을 주제에 귀속시키는 데 사용하는 세부 정보를 추가할 수 있습니다.
-    - **LLM 공급자**: 지원되는 공급자는 OpenAI, Anthropic, Amazon Bedrock, Azure OpenAI 및 Vertex AI입니다.
-    - **계정**
-    - **모델**: 성능 및 비용 요구 사항을 위해 태그가 지정된 권장 모델을 사용하는 것이 좋습니다.
+    - **LLM Provider**: 지원되는 공급자는 OpenAI, Anthropic, Amazon Bedrock, Azure OpenAI 및 Vertex AI입니다.
+    - **Account**
+    - **Model**: 성능 및 비용 요구 사항을 위해 태그가 지정된 권장 모델을 사용하는 것이 좋습니다.
     **Confirm**을 클릭하여 변경 사항을 저장하고 창을 닫습니다.
 1. (선택 사항) **Datasets**에서 다음을 수행합니다.
   1. 라디오 버튼을 켜서 프로덕션 트래픽을 오프라인 평가 데이터 세트와 비교합니다.
   1. **Datasets** 선택기를 사용하여 AI 에이전트를 오프라인으로 평가하는 데 사용하는 데이터 세트를 선택합니다.
   1. (선택 사항) **Automatic curation** 라디오 버튼을 활성화하여 패턴이 탐지한 커버리지 격차를 자동으로 채웁니다. 활성화되면 Datadog은 관리형 프로젝트(`Patterns-coverage`)와 패턴별 데이터세트(`{pattern-name}-pattern-curated`)를 생성하여 각 실행 후 제안된 상호작용을 수신합니다. 이 토글은 새 패턴에 대해 기본적으로 **켜짐** 상태입니다. 
 1. **Schedule**에서 패턴 실행 빈도를 선택합니다. 예약된 시간은 Datadog 시간대 기본 설정을 사용합니다. 예약된 실행은 수동 실행과 동일한 파이프라인을 사용하므로 결과가 같은 위치에 나타나며, Patterns 페이지에는 언제나 가장 최근 실행이 표시됩니다.
-   - **Daily**, **Weekdays** 또는 **Weekly(Default)**: 선택한 시간(매주의 경우 요일 포함)에 자동으로 실행합니다.
+   - **Daily**, **Weekdays** 또는 **Weekly (Default)**: 선택한 시간(매주의 경우 요일 포함)에 자동으로 실행합니다.
    - **On demand**: 패턴을 수동으로 실행합니다.
    - **Custom**: 1~7일마다 자동으로 실행합니다.
 1. **Notifications**에 Datadog에서 활성화한 메일 및/또는 외부 메시징 통합을 입력하여(Datadog에서 외부 통합을 활성화하려면 [**Integrations**][5] 참조) 패턴 결과를 사용할 수 있을 때 알림을 받습니다.
@@ -119,7 +122,7 @@ Patterns 페이지 상단에는 가장 최근 실행을 통한 3가지 메트릭
 
 - {{< ui >}}Pattern Summary{{< /ui >}}: 트래픽 추세, 온라인 평가 상태, 운영 이상치, 데이터 세트 커버리지 격차 및 권장 다음 단계를 중점적으로 보여줍니다.
 - {{< ui >}}Scorecard{{< /ui >}}: 트래픽 볼륨 및 점유율, 비용, 오류율, 지연 시간 중앙값 및 데이터 세트 커버리지를 요약합니다.
-- {{< ui >}}Dataset Coverage Detail{{< /ui >}}: 데이터 세트별 커버리지 상태 및 속성을 보여줍니다. 권장 사례를 검토하여 커버리지 격차를 해소하거나, 자동 데이터 세트 큐레이션이 활성화된 경우 관리형 데이터 세트를 엽니다.
+- {{< ui >}}Dataset Coverage Detail{{< /ui >}}: 데이터 세트별 커버리지 상태 및 귀속 관계을 보여줍니다. 권장 사례를 검토하여 커버리지 격차를 해소하거나, 자동 데이터 세트 큐레이션이 활성화된 경우 관리형 데이터 세트를 엽니다.
 - {{< ui >}}Evaluations{{< /ui >}}: 각 온라인 평가자의 주요 결과와 시간 경과에 따른 차트를 요약합니다. 일치하는 스팬을 열어 특정 결과를 조사합니다.
 - {{< ui >}}Interactions{{< /ui >}}: 주제에 할당된 입력 및 출력과 해당 하위 주제, 타임스탬프, 권장 사항 상태 및 평가 결과를 나열합니다. 전체 텍스트 또는 패싯 쿼리로 필터링하거나, 평가 열을 구성하거나, 행을 클릭하여 트레이스 세부 정보를 엽니다.
 
@@ -156,7 +159,7 @@ Patterns 페이지 상단에는 가장 최근 실행을 통한 3가지 메트릭
 
 ### 실패 패턴 진단 {#diagnose-failure-patterns}
 
-패턴의 필터를 품질 점수가 낮거나 실패한 평가로 지정한 다음 분석을 실행하세요. 결과로 생성된 주제 분류는 어떤 유형의 요청이 가장 많이 실패하는지 보여주어 트레이스를 일일이 디버깅하는 대신 구조화된 방식으로 수정 우선순위를 정할 수 있습니다.
+품질 점수가 낮거나 평가에 실패한 스팬으로 패턴의 필터 범위를 지정한 다음 분석을 실행하세요. 결과로 생성된 주제 분류는 어떤 유형의 요청이 가장 많이 실패하는지 보여주어 트레이스를 일일이 디버깅하는 대신 구조화된 방식으로 수정 우선순위를 정할 수 있습니다.
 
 ### 트래픽의 변화 추적 {#track-how-traffic-evolves}
 

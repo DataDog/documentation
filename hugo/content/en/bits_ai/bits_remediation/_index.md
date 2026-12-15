@@ -7,6 +7,13 @@ aliases:
 - /bits_ai/bits_ai_sre/take_action/
 - /bits_ai/bits_investigation/take_action/
 site_support_id: bits_remediation
+further_reading:
+- link: "https://www.datadoghq.com/blog/bits-ai-autonomous-ops/"
+  tag: "Blog"
+  text: "Find and fix production issues autonomously with Bits AI"
+- link: "https://www.datadoghq.com/blog/bits-autonomous-operations-infrastructure/"
+  tag: "Blog"
+  text: "Fix infrastructure issues automatically with Bits Autonomous Operations"
 ---
 
 ## Overview of Bits Remediation
@@ -107,6 +114,10 @@ If you verify right after an action runs, the status might show **Not resolved y
 - **Execution details**: The status, start and end time, duration, and connection used.
 - **Scope and policy**: The guardrail that covered the action and who initiated it.
 - **Original investigation**: The root cause and impact that led to the action, with a link to the investigation.
+
+## Further reading
+
+{{< partial name="whats-next/whats-next.html" >}}
 
 [1]: /bits_ai/bits_investigation/
 [2]: /bits_ai/bits_code/

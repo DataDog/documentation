@@ -64,8 +64,11 @@ For monitor alert investigations, a summary of the findings is available on the 
 
 ### Microsoft Teams
 
+Granting Bits access to your Microsoft tenant requires the Integrations Manage (`manage_integrations`) permission.
+
 1. [Connect your Microsoft tenant to Datadog][12].
-1. In your monitor, go to {{< ui >}}Configure notifications and automations{{< /ui >}} and add the `@teams-{handle-name}` handle. This sends monitor notifications to your chosen MS Teams channel. Bits appends its findings to these notifications.
+1. In your monitor, go to {{< ui >}}Configure notifications and automations{{< /ui >}} and add the `@teams-{handle-name}` handle. This sends monitor notifications to your chosen MS Teams channel.
+1. Go to [{{< ui >}}Bits Investigation{{< /ui >}} > {{< ui >}}Settings{{< /ui >}} > {{< ui >}}Integrations{{< /ui >}}][4]. On the Microsoft Teams integration, click {{< ui >}}Grant Access{{< /ui >}}. In the dialog that opens, select your Microsoft tenant and click {{< ui >}}Grant Access{{< /ui >}}. This allows Bits to post its findings as replies in the thread of each monitor notification in Microsoft Teams.
 
 ### Datadog Work Management
 
@@ -142,7 +145,7 @@ For multi alert monitors, each alerting group triggers its own investigation. Ev
 ### Set a rate limit
 
 To set a rate limit:
-1. Navigate to [{{< ui >}}Bits AI{{< /ui >}} > {{< ui >}}Settings{{< /ui >}} > {{< ui >}}Advanced{{< /ui >}}][10].
+1. Navigate to [{{< ui >}}Bits AI{{< /ui >}} > {{< ui >}}Settings{{< /ui >}} > {{< ui >}}Advanced{{< /ui >}}][10] and find the {{< ui >}}Investigation rate limits{{< /ui >}} section.
 2. Toggle on the rate limit you want to enable.
 3. Set the maximum number of investigations you want to run within a rolling 24-hour window.
 4. Click {{< ui >}}Save{{< /ui >}}.

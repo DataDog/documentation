@@ -26,6 +26,10 @@ further_reading:
   text: Variables y parámetros
 title: Crear flujos de trabajo
 ---
+{{< site-region region="gov2" >}}
+<div class="alert alert-info">Workflow Automation está en versión preliminar en su sitio de Datadog seleccionado ({{< region-param key=dd_site_name >}}).</div>
+{{< /site-region >}}
+
 Puede crear flujos de trabajo o editar flujos de trabajo existentes desde la página [Workflow Automation][1]. La página enumera información sobre los flujos de trabajo existentes, como el propietario del flujo de trabajo, el tipo de activador, las fechas en las que cada flujo de trabajo se modificó y ejecutó por última vez, y si el flujo de trabajo está publicado o no.
 - Pase el cursor sobre un flujo de trabajo para ver las opciones para eliminar, clonar o editar los permisos del flujo de trabajo.
 - Active {{< ui >}}My workflows{{< /ui >}} si desea ver solo los flujos de trabajo que usted creó.

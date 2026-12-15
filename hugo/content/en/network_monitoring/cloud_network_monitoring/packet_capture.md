@@ -8,6 +8,9 @@ further_reading:
     - link: '/network_monitoring/cloud_network_monitoring/setup/'
       tag: 'Documentation'
       text: 'Cloud Network Monitoring setup'
+    - link: "https://www.datadoghq.com/blog/on-demand-packet-capture/"
+      tag: "Blog"
+      text: "Investigate network issues with on-demand packet capture"
 ---
 
 {{< callout url="#" btn_hidden="true" header="Join the Preview!">}}

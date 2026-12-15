@@ -12,6 +12,9 @@ further_reading:
   - link: "/account_management/billing/ai_credits/"
     tag: "Documentation"
     text: "AI Credits"
+  - link: "https://learn.datadoghq.com/courses/apm-error-tracking-bits-code"
+    tag: "Learning Center"
+    text: "APM Error Tracking with Bits Code"
 ---
 
 ## Overview
