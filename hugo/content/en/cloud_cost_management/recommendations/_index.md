@@ -1061,9 +1061,9 @@ You can change a recommendation status in three ways:
 - **From the side panel**: Click a recommendation to open the side panel, then use the status dropdown to select a new status.
 
 ## Recommendation action-taking
-You can act on recommendations to save money and optimize costs. Cloud Cost Recommendations support Datadog Work Management, Jira, Linear, and 1-click Workflow Automation. Unused EBS and GP2 EBS volume recommendations also support 1-click Workflow Automation. See the following details for each action-taking option:
+You can act on recommendations to save money and optimize costs. Cloud Cost Recommendations support Datadog Work Management, Jira, Linear, ServiceNow, and 1-click Workflow Automation. Unused EBS and GP2 EBS volume recommendations also support 1-click Workflow Automation. See the following details for each action-taking option:
 
-- **Work Management, Jira, and Linear**: Track a recommendation, or a selection of recommendations, with a ticket: a Datadog Work Management work item, a Jira issue, or a Linear issue. See [Track recommendations in Work Management](#track-recommendations-in-work-management).
+- **Work Management, Jira, Linear, and ServiceNow**: Track a recommendation, or a selection of recommendations, with a ticket: a Datadog Work Management work item, a Jira issue, a Linear issue, or a ServiceNow ticket. See [Track recommendations in Work Management](#track-recommendations-in-work-management).
 - **[Bits Code][14] code fixes**: Code fixes are available for applicable S3 and DynamoDB recommendations, as well as the Downsize Kubernetes Deployment recommendation. In these situations, Bits Code creates production-ready pull requests to implement cloud resource changes and cost optimizations in Terraform or Helm charts, respectively. [Set up Bits Code][13] to use this feature.
 - **Copy Fix Prompt**: For recommendations where a prompt fix is available, click {{< ui >}}Copy Fix Prompt{{< /ui >}} in the recommendation side panel. This copies a ready-to-use prompt to your clipboard, describing the recommendation, the affected resource, and the suggested change. Paste the prompt into the AI coding agent you already use, such as Grok Build, GitHub Copilot, or Claude Code. The agent can then implement the change in your repository. This differs from [Bits Code][14], which automatically opens a pull request for a narrower set of recommendation types. No additional setup is required.
 - **[Savings analysis in Bits Chat][20]**: Click {{< ui >}}Optimize{{< /ui >}} in the filter bar to have Bits Chat find savings opportunities in the filtered scope. Bits Chat can create Work Management work items or Notebooks so that each owning team can act on them.
@@ -1077,11 +1077,12 @@ Publish preconditions (remove this comment before merging):
 - The Work Management tracking actions for Cloud Cost Recommendations are generally available in all sites where Work Management is available.
 - Linear tracking is generally available. If not, remove the Linear mentions in this section and in "Recommendation action-taking".
 - Facets for the @actions.ccm_work_item.* attributes in "View linked tickets" exist in-app.
-- Not documented yet (in development): ServiceNow incidents as a tracking system, and a public API to create recommendation work items. Add them when they ship.
+- ServiceNow tracking has shipped (web-ui 62103, 63062 merged) and is generally available. If not, remove the ServiceNow mentions in this section and in "Recommendation action-taking".
+- Not documented yet (in development): a public API to create recommendation work items. Add it when it ships.
 -->
 ## Track recommendations in Work Management
 
-Track recommendations in [Datadog Work Management][21] to assign remediation work and follow it to completion. On this page, a _ticket_ is a work item, a Jira issue, or a Linear issue. Each tracked recommendation has its own work item. You can also add a Jira or Linear issue to the work item, so teams can work in the tool they already use.
+Track recommendations in [Datadog Work Management][21] to assign remediation work and follow it to completion. On this page, a _ticket_ is a work item, a Jira issue, a Linear issue, or a ServiceNow ticket. Each tracked recommendation has its own work item. You can also add a Jira issue, Linear issue, or ServiceNow ticket to the work item, so teams can work in the tool they already use.
 
 A recommendation's status always matches its work item's status. When you change a recommendation's status or dismiss it, Datadog updates the work item, and the reverse:
 
@@ -1092,11 +1093,11 @@ A recommendation's status always matches its work item's status. When you change
 | {{< ui >}}Completed{{< /ui >}} | Closed |
 | {{< ui >}}Dismissed{{< /ui >}} | Closed |
 
-If the work item's Jira or Linear issue syncs status in both directions, status changes in Jira or Linear also update the recommendation. To set up syncing, see the [Jira][25] and [Linear][26] template configuration.
+If the work item's Jira issue, Linear issue, or ServiceNow ticket syncs status in both directions, status changes in Jira, Linear, or ServiceNow also update the recommendation. To set up syncing, see the [Jira][25], [Linear][26], and [ServiceNow][31] template configuration.
 
 #### Lifecycle
 
-- When a recommendation no longer applies, for example because the resource was deleted, Datadog doesn't close its work item. The work item and any linked Jira or Linear issue keep their status. Close them yourself.
+- When a recommendation no longer applies, for example because the resource was deleted, Datadog doesn't close its work item. The work item and any linked Jira issue, Linear issue, or ServiceNow ticket keep their status. Close them yourself.
 - If a {{< ui >}}Completed{{< /ui >}} or {{< ui >}}Dismissed{{< /ui >}} recommendation appears again, its work item stays closed.
 - When a dismissal with an expiration date expires, the recommendation and its work item return to {{< ui >}}Open{{< /ui >}} within a day.
 
@@ -1106,7 +1107,8 @@ If the work item's Jira or Linear issue syncs status in both directions, status 
 - You need Contributor access to the Work Management project that the work items are created in. For details, see [Granular Access Control][28].
 - To create or link Jira issues, set up the [Jira integration][22]. Issue creation works with Jira Cloud and Data Center; field syncing requires Jira Cloud.
 - To create or link Linear issues, set up the [Linear integration][23].
-- To keep a Jira or Linear issue in sync with its work item, configure the [Jira webhook][29] or [Linear webhook][30], and configure [integration templates][24] in Work Management.
+- To create or link ServiceNow tickets, set up the [ServiceNow integration][32].
+- To keep a Jira or Linear issue in sync with its work item, configure the [Jira webhook][29] or [Linear webhook][30]. For all third-party tickets, configure [integration templates][24] in Work Management.
 
 {{< site-region region="gov,gov2" >}}<div class="alert alert-danger">The Linear ticketing integration is not available on the {{< region-param key="dd_site_name" >}} site.</div>
 {{< /site-region >}}
@@ -1115,26 +1117,30 @@ If the work item's Jira or Linear issue syncs status in both directions, status 
 
 1. Click a recommendation to open its side panel.
 1. In the {{< ui >}}Next Steps{{< /ui >}} section, use the tracking button:
-   - If the recommendation has no ticket, click {{< ui >}}Add Jira Issue{{< /ui >}} (available when the Jira integration is set up) or {{< ui >}}Create Work Item{{< /ui >}}. To pick a different option, click the arrow next to the button and select {{< ui >}}Create Work Item{{< /ui >}}, {{< ui >}}Add Jira Issue{{< /ui >}}, or {{< ui >}}Add Linear Issue{{< /ui >}}.
+   - If the recommendation has no ticket, click {{< ui >}}Add Jira Issue{{< /ui >}} (available when the Jira integration is set up) or {{< ui >}}Create Work Item{{< /ui >}}. To pick a different option, click the arrow next to the button and select {{< ui >}}Create Work Item{{< /ui >}}, {{< ui >}}Add Jira Issue{{< /ui >}}, {{< ui >}}Add Linear Issue{{< /ui >}}, or {{< ui >}}Add ServiceNow Ticket{{< /ui >}}.
    - If the recommendation has a ticket, the button shows it, such as `Work Item: <KEY>` or a Jira issue key. Click it to open the ticket.
-1. In the form, create a new ticket. For a Jira or Linear issue, you can instead link an existing issue from the {{< ui >}}Add to Existing{{< /ui >}} tab.
+1. In the form, create a new ticket. For a Jira issue, Linear issue, or ServiceNow ticket, you can instead link an existing one from the {{< ui >}}Add to Existing{{< /ui >}} tab.
 
-Adding a Jira or Linear issue to a recommendation that has no work item first creates the work item, then attaches the issue to it.
+A new ServiceNow ticket is created as an Incident in your ServiceNow instance, or as a Security Incident if the Work Management project sends work items to ServiceNow Security Incident Response. You can link only existing ServiceNow Incidents.
 
-To see all of a recommendation's tickets, click the arrow next to the tracking button. The menu lists the recommendation's tickets, followed by options to add a ticket in each system that doesn't have one yet. You can unlink a Jira or Linear issue from this menu.
+Adding a third-party ticket to a recommendation that has no work item first creates the work item, then attaches the issue to it.
+
+To see all of a recommendation's tickets, click the arrow next to the tracking button. The menu lists the recommendation's tickets, followed by options to add a ticket in each system that doesn't have one yet. You can unlink a Jira or Linear issue from this menu. ServiceNow tickets can't be unlinked.
 
 ### Track recommendations in bulk
 
 1. In {{< ui >}}Active Recommendations{{< /ui >}}, select the recommendations to track.
-1. In the toolbar above the table, choose {{< ui >}}Create Work Item{{< /ui >}}, {{< ui >}}Add Jira Issue{{< /ui >}}, or {{< ui >}}Add Linear Issue{{< /ui >}}.
-1. For a Jira or Linear issue, create a new issue from the {{< ui >}}Create New{{< /ui >}} tab, or link an existing issue from the {{< ui >}}Add to Existing{{< /ui >}} tab.
+1. In the toolbar above the table, choose {{< ui >}}Create Work Item{{< /ui >}}, {{< ui >}}Add Jira Issue{{< /ui >}}, {{< ui >}}Add Linear Issue{{< /ui >}}, or {{< ui >}}Add ServiceNow Ticket{{< /ui >}}.
+1. For a third-party ticket, create a new one from the {{< ui >}}Create New{{< /ui >}} tab, or link an existing one from the {{< ui >}}Add to Existing{{< /ui >}} tab. For ServiceNow, you can link only an existing Incident.
 
-Datadog creates a parent work item that groups the selection, with one child work item for each selected recommendation. A Jira or Linear issue is attached to the parent work item. A recommendation that already has a work item has it moved under the new parent and into the selected project. A notification links to the parent work item when the operation completes.
+Datadog creates a parent work item that groups the selection, with one child work item for each selected recommendation. A third-party ticket is attached to the parent work item. A recommendation that already has a work item has it moved under the new parent and into the selected project. A notification links to the parent work item when the operation completes.
+
+Linking a ServiceNow ticket fails if the Incident is already linked to another work item, or if the parent work item already has a different ServiceNow ticket.
 
 ### View linked tickets
 
-- **{{< ui >}}Link{{< /ui >}} column**: In {{< ui >}}Active Recommendations{{< /ui >}}, the {{< ui >}}Link{{< /ui >}} column shows the Jira and Linear issues linked to each recommendation, including issues on its parent work item. When a recommendation has several issues in the same system, click the icon to list them.
-- **Side panel**: The tracking button menu lists the recommendation's own tickets, then its parent's tickets, labeled `Parent: <KEY>`.
+- **{{< ui >}}Link{{< /ui >}} column**: In {{< ui >}}Active Recommendations{{< /ui >}}, the {{< ui >}}Link{{< /ui >}} column shows the Jira issues, Linear issues, and ServiceNow tickets linked to each recommendation, including those on its parent work item. When a recommendation has several tickets in the same system, click the icon to list them.
+- **Side panel**: The tracking button menu lists the recommendation's own tickets, then its parent's tickets, labeled `Parent: <KEY>`. ServiceNow tickets show as `ServiceNow ticket` instead of a key.
 
 To filter recommendations by linked ticket, query the following attributes in the search bar:
 
@@ -1142,6 +1148,8 @@ To filter recommendations by linked ticket, query the following attributes in th
 - `@actions.ccm_work_item.parent.jira_issue.issue_key`: The Jira issue on the parent work item, for issues added in bulk.
 - `@actions.ccm_work_item.linear_issue.issue_key`: The recommendation's own Linear issue.
 - `@actions.ccm_work_item.parent.linear_issue.issue_key`: The Linear issue on the parent work item.
+- `@actions.ccm_work_item.servicenow_ticket.record_url`: The recommendation's own ServiceNow ticket.
+- `@actions.ccm_work_item.parent.servicenow_ticket.record_url`: The ServiceNow ticket on the parent work item.
 
 For example, `@actions.ccm_work_item.jira_issue.issue_key:*` shows recommendations that have a Jira issue, and `@actions.ccm_work_item.jira_issue.issue_key:ABC*` shows recommendations with an issue in the `ABC` Jira project.
 
@@ -1183,3 +1191,5 @@ For example, `@actions.ccm_work_item.jira_issue.issue_key:*` shows recommendatio
 [28]: /incident_response/work_management/settings/#granular-access-control
 [29]: /integrations/jira/#configure-a-jira-webhook
 [30]: /integrations/linear/#configure-a-linear-webhook
+[31]: /incident_response/work_management/notifications_integrations/#servicenow
+[32]: /integrations/servicenow/#itom-and-itsm-setup
