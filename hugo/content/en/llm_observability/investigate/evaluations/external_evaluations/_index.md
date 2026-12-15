@@ -89,10 +89,10 @@ def llm_call():
 
 You can use the evaluations API provided by Agent Observability to send evaluations associated with spans, traces, or sessions to Datadog. See the [Evaluations API][2] for more details on the API specifications. For building reusable evaluators, see the [Evaluator Developer Guide][5].
 
-To submit evaluations for <a href="/llm_observability/instrument/otel_instrumentation">OpenTelemetry spans</a> directly to the Evaluations API, include the <code>source:otel</code> tag. When you join an evaluation by span and trace ID, use the following formats:
+To submit evaluations for <a href="/llm_observability/instrument/otel_instrumentation">OpenTelemetry spans</a> directly to the Evaluations API, include the <code>source:otel</code> tag. To associate an evaluation with a span, format the IDs as follows:
 
-- <code>trace_id</code> uses the 32-character lowercase hexadecimal trace ID from OpenTelemetry. Use that value directly, including any leading zeros.
-- <code>span_id</code> uses a decimal string. Convert an OpenTelemetry hex span ID to decimal, for example with <code>str(int(hex_span_id, 16))</code> in Python.
+- <code>trace_id</code>: Use the 32-character lowercase hexadecimal trace ID from OpenTelemetry as is, including any leading zeros.
+- <code>span_id</code>: Convert the OpenTelemetry hexadecimal span ID to a decimal string, for example with <code>str(int(hex_span_id, 16))</code> in Python.
 
 ### Example
 
