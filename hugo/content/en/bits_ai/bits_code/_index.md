@@ -58,7 +58,7 @@ Click a session to view its details and continue working with Bits Code. To remo
 - <i class="icon-archive-wui"></i> ({{< ui >}}Archive for everyone{{< /ui >}}): archives the session for all users in your organization.
 
 ### Comment on code changes
-To give Bits Code feedback on specific code, select a line or a range of lines in a session's code diff, then click the plus button ({{< ui >}}Add comment{{< /ui >}}) that appears in the gutter. Type your comment in the {{< ui >}}Request a change{{< /ui >}} field, then press Enter or click {{< ui >}}Add comment{{< /ui >}}.
+To give Bits Code feedback on specific code, select a line or a range of lines in a session's code diff, then click ({{< ui >}}Add comment{{< /ui >}}). Enter your comment in the {{< ui >}}Request a change{{< /ui >}} field.
 
 Adding a comment doesn't send a message to Bits Code. Instead, it appends the file path, the line or line range, the code snippet, and your comment to the draft in the session's chat input, after any text you've already typed. Review the draft, then send it to Bits Code as a regular message. You can add comments while Bits Code is still running, which lets you prepare feedback without waiting for the run to finish. Commenting isn't available in read-only views of a session.
 
