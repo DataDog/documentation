@@ -30,7 +30,7 @@ Example `configuration`:
         "name": "Service monitors",
         "options": {
           "query": "service:transaction-backend env:production",
-          "duration": 300
+          "duration": 900
         }
       }
     ]
@@ -98,7 +98,7 @@ Example inline monitor rule with a [monitor query][2]:
   "name": "Service monitors",
   "options": {
     "query": "service:transaction-backend env:production",
-    "duration": 300
+    "duration": 900
   }
 }
 ```
@@ -114,7 +114,7 @@ Example inline monitor rule with specific monitor IDs:
       {"id": "12345678", "groups": []},
       {"id": "87654321", "groups": ["service:api"]}
     ],
-    "duration": 300
+    "duration": 900
   }
 }
 ```
@@ -173,7 +173,7 @@ Example `gate-config.json`:
       "name": "Service monitors",
       "options": {
         "query": "service:transaction-backend env:production",
-        "duration": 300
+        "duration": 900
       }
     },
     {
@@ -237,7 +237,7 @@ data:
           "name": "Service monitors",
           "options": {
             "query": "service:transaction-backend env:production",
-            "duration": 300
+            "duration": 900
           }
         },
         {
@@ -397,7 +397,7 @@ Example `.github/gate-config.json`:
       "name": "Service monitors",
       "options": {
         "query": "service:my-service env:production",
-        "duration": 300
+        "duration": 900
       }
     },
     {
@@ -470,7 +470,7 @@ PAYLOAD=$(cat <<EOF
             "name": "Service monitors",
             "options": {
               "query": "service:$1 env:$2",
-              "duration": 300
+              "duration": 900
             }
           },
           {
@@ -636,7 +636,7 @@ curl -X POST "https://api.<YOUR_DD_SITE>/api/v2/deployments/gates/evaluation" \
             "name": "Service monitors",
             "options": {
               "query": "service:transaction-backend env:production",
-              "duration": 300
+              "duration": 900
             }
           },
           {

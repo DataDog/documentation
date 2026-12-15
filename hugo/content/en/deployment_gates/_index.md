@@ -133,7 +133,7 @@ An active gate returns its true verdict (`pass` or `fail`) to your pipeline. An 
 
 ### Set the evaluation period based on service traffic
 
-Gates evaluate the telemetry data your services send to Datadog. Each rule needs enough data during its evaluation period (the rule's duration) to return a reliable verdict. Set the evaluation period to at least 900 seconds (15 minutes) so the new version receives enough traffic.
+Gates evaluate the telemetry data your services send to Datadog. Each rule needs enough data during its evaluation period (the rule's duration) to return a reliable verdict. Datadog recommends an evaluation period of at least 900 seconds (15 minutes). This gives the new version time to receive traffic, and gives your monitors time to react to any problems the deployment introduces.
 
 If the period is too short, a rule can pass before it detects a problem. For a low-traffic service, use a longer evaluation period, and test it in [dry run mode](#dry-run-mode) first.
 

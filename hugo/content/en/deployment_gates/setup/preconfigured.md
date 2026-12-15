@@ -95,7 +95,7 @@ Example `options` object for a preconfigured monitor rule with specific monitor 
     {"id": "12345678", "groups": []},
     {"id": "87654321", "groups": ["service:api", "env:prod"]}
   ],
-  "duration": 300
+  "duration": 900
 }
 ```
 
