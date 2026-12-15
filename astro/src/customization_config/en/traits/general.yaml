@@ -10,3 +10,8 @@ traits:
   - id: platform
     label: Platform
     type: text
+  # Not in Hugo's trait glossary yet. Add it there before Hugo renders a page
+  # that uses it.
+  - id: config_format
+    label: Config format
+    type: text
