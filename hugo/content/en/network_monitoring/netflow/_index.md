@@ -218,10 +218,10 @@ Palo Alto Networks App-ID is supported for NetFlow v9. Palo Alto Networks firewa
 
 To export App-ID data, enable {{< ui >}}PAN-OS Field Types{{< /ui >}} in the firewall's NetFlow server profile. For more information, see the Palo Alto Networks [NetFlow monitoring documentation][12].
 
+### Bidirectional flow parsing for Cisco Firepower firewalls
+**Note**: Bidirectional flow parsing requires Agent version 7.82 or later.
 
-### Configuration for bidirectional flows from Cisco Firepower firewalls
-
-Some Cisco FirePower firewalls export flow telemetry in a format where the flows are bidirectional. To allow the Agent to parse these flows correctly, use the `enable_biflow_parsing: true` parameter. This is available in Agent 7.82 and later. 
+Some Cisco FirePower firewalls export flow telemetry in a format where the flows are bidirectional. If these firewalls are emitting bidirectional flows, flows may not be visible in the Netflow page. To allow the Agent to parse these flows correctly, use the `enable_biflow_parsing: true` parameter in the datadog.yaml file. The example below shows the parameter set for both ports 2055 and 2057. 
 
 ```yaml
 network_devices:
@@ -234,6 +234,7 @@ network_devices:
       - flow_type: netflow9
         port: 2057
         enable_biflow_parsing: true
+```
 
 ### Application name assignment
 
