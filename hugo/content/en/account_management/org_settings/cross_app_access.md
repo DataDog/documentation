@@ -276,18 +276,18 @@ The scopes you select in the {{< ui >}}Scopes{{< /ui >}} step limit what Claude 
 
 {{% tab "ChatGPT" %}}
 
-Use ChatGPT as the issuer when ChatGPT is the agent and you manage the Datadog plugin centrally in your ChatGPT workspace. ChatGPT calls this managed authentication, with {{< ui >}}OpenAI{{< /ui >}} as the identity source. ChatGPT is both the issuer and the agent, so users do not authorize Datadog individually. Datadog matches each user by the verified email address in the ID-JAG.
+Use ChatGPT as the issuer when ChatGPT is the agent and you manage the Datadog plugin centrally in your ChatGPT workspace. ChatGPT is both the issuer and the agent, so users do not authorize Datadog individually. Datadog matches each user by the verified email address in the ID-JAG.
 
 #### Values you exchange
 
 | Value                     | Direction          | Where you enter it                                                                                                                 |
 | ------------------------- | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------ |
-| Datadog organization UUID | Datadog to ChatGPT | Datadog plugin, {{< ui >}}Managed authentication{{< /ui >}} setup, in the {{< ui >}}Tenant ID{{< /ui >}} field |
+| Datadog organization UUID | Datadog to ChatGPT | In ChatGPT, when you set up the Datadog plugin |
 | ChatGPT issuer URL        | ChatGPT to Datadog | See the [Add trusted issuers](#add-trusted-issuers) section                                                                           |
 
 ChatGPT does not need the agent client ID. It registers its own client with Datadog and sets the `client_id` claim itself.
 
-The ChatGPT issuer URL is scoped to a single ChatGPT workspace and takes the form `https://auth.openai.com/issuers/<WORKSPACE_ID>`, where `<WORKSPACE_ID>` is the UUID of the workspace you are configuring. ChatGPT shows the URL in the {{< ui >}}Add the issuer URL in Datadog{{< /ui >}} step of setup, with a {{< ui >}}Copy{{< /ui >}} button. Copy it from there rather than building it by hand. Datadog applies these rules to the URL:
+The ChatGPT issuer URL is scoped to a single ChatGPT workspace and takes the form `https://auth.openai.com/issuers/<WORKSPACE_ID>`, where `<WORKSPACE_ID>` is the UUID of the workspace you are configuring. ChatGPT shows this URL during setup. Copy it from there rather than building it by hand. Datadog applies these rules to the URL:
 
 - The path must be `/issuers/` followed by your workspace ID, with no trailing slash and no further path segments.
 - Datadog rejects the bare host `https://auth.openai.com`, because every ChatGPT workspace shares it. An issuer URL without a workspace ID is not supported.
@@ -295,20 +295,16 @@ The ChatGPT issuer URL is scoped to a single ChatGPT workspace and takes the for
 
 #### Configure ChatGPT
 
-Complete the following steps in ChatGPT as a workspace admin.
+Set up the Datadog plugin in your ChatGPT workspace as a workspace admin. For those steps, see ChatGPT's documentation.
 
-1. Select {{< ui >}}Plugins{{< /ui >}} in your workspace settings, then select the Datadog plugin.
-1. Next to {{< ui >}}Managed authentication{{< /ui >}}, click {{< ui >}}Set up{{< /ui >}}.
-1. In the {{< ui >}}Choose an identity source{{< /ui >}} step, select {{< ui >}}OpenAI{{< /ui >}} and click {{< ui >}}Continue{{< /ui >}}. Selecting {{< ui >}}Okta{{< /ui >}} instead makes your Okta org the issuer; follow the **Okta** tab for that setup.
-1. In the {{< ui >}}Add the issuer URL in Datadog{{< /ui >}} step, copy the {{< ui >}}Issuer URL{{< /ui >}} and add it to the {{< ui >}}Allowed issuer URLs{{< /ui >}} list in Datadog. See the [Add trusted issuers](#add-trusted-issuers) section.
-1. In the same step, enter the value from the [Copy your organization UUID](#copy-your-organization-uuid) section in the {{< ui >}}Tenant ID{{< /ui >}} field. Datadog requires this value, although ChatGPT marks the field optional.
-1. Select the Datadog scopes ChatGPT can request. Datadog grants only the requested scopes that are also allowed in Datadog. See the [Control scopes in Datadog](#control-scopes-in-datadog) section.
-1. Click {{< ui >}}Run test{{< /ui >}} and confirm that all four checks pass. The test requests an identity assertion, exchanges it for an access token, and connects to the Datadog MCP server, so it fails if the issuer URL or tenant ID is wrong.
-1. In the {{< ui >}}Choose roles{{< /ui >}} step, choose who signs in to Datadog automatically, then click {{< ui >}}Done{{< /ui >}}.
+ChatGPT asks for the following values from Datadog during that setup:
 
-The {{< ui >}}Choose roles{{< /ui >}} step defaults to {{< ui >}}Everyone with plugin access{{< /ui >}}. Select a narrower set of roles to pilot managed authentication before rolling it out to the whole workspace. This controls only automatic sign-in; it does not change who can use the plugin. Members with an existing connection switch over the next time they reauthenticate.
+- Your Datadog organization UUID. See the [Copy your organization UUID](#copy-your-organization-uuid) section.
+- The Datadog scopes ChatGPT can request. Datadog grants only the requested scopes that are also allowed in Datadog. See the [Control scopes in Datadog](#control-scopes-in-datadog) section.
 
-To turn it off later, open the Datadog plugin, click {{< ui >}}Manage{{< /ui >}} next to {{< ui >}}Managed authentication{{< /ui >}}, and click {{< ui >}}Turn off{{< /ui >}}.
+ChatGPT also gives you the issuer URL for your workspace. Add it in Datadog before you test the connection, or the exchange fails. See the [Add trusted issuers](#add-trusted-issuers) section.
+
+Members with an existing connection switch over the next time they reauthenticate.
 
 #### Troubleshooting
 
