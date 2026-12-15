@@ -154,6 +154,9 @@ Configure the disk buffer on each destination that needs durable buffering. In t
 
 If you manage pipelines with the API or Terraform, the destination's buffer configuration for a 100 GB buffer uses this format:
 
+{{< tabs >}}
+{{% tab "API" %}}
+
 ```json
 "buffer": {
   "type": "disk",
@@ -161,6 +164,21 @@ If you manage pipelines with the API or Terraform, the destination's buffer conf
   "when_full": "block"
 }
 ```
+
+{{% /tab %}}
+{{% tab "Terraform" %}}
+
+```hcl
+buffer {
+  disk {
+    max_size  = 100000000000
+    when_full = "block"
+  }
+}
+```
+
+{{% /tab %}}
+{{< /tabs >}}
 
 The `max_size` value is in bytes. With `when_full` set to `block`, a full buffer propagates backpressure upstream instead of dropping events. See [Choosing buffer on-full behavior][8] for the trade-offs between `block` and `drop_newest`.
 
