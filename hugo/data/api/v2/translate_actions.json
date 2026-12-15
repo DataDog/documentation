@@ -7995,6 +7995,16 @@
     "description": "Unsubscribe from sample log generation for a Cloud SIEM content pack.\nAfter unsubscribing, no more sample logs are generated for the requested content pack.\n\n**Availability**: this endpoint is restricted to Cloud SIEM trial organizations on an\neligible pricing model. Non-trial orgs receive `403 Forbidden`, the feature flag may also reject\nrequests with `400 Bad Request`, and legacy pricing tiers receive a response with `status: not_available`.",
     "summary": "Unsubscribe from sample log generation"
   },
+  "GetSecurityAgentGlobalKnowledge": {
+    "description": "Get the organization's global knowledge, shown as General Org Context in Datadog: one free-text document that\nBits Security Analyst reads in every investigation.",
+    "summary": "Get the global knowledge"
+  },
+  "UpdateSecurityAgentGlobalKnowledge": {
+    "description": "Replace the whole global knowledge document, shown as General Org Context in Datadog. To change part of it,\nget it first and send the full new text.",
+    "summary": "Update the global knowledge",
+    "request_description": "The new global knowledge.",
+    "request_schema_description": "Request to replace the global knowledge."
+  },
   "ListSecurityAgentInvestigations": {
     "description": "List Bits Security Analyst investigations.\n\nWithout `filter[signal_id]`, returns the latest investigation of each signal, filtered, sorted, and paginated.\nWith `filter[signal_id]`, returns every investigation of that signal, newest first. When the signal has no\ninvestigation, the first page carries `meta.reason`, which says why.",
     "summary": "List Bits Security Analyst investigations"
