@@ -7,6 +7,12 @@ aliases:
     - /llm_observability/setup/auto_instrumentation
     - /llm_observability/sdk/auto_instrumentation
     - /llm_observability/instrumentation/auto_instrumentation/
+    - /llm_observability/instrument/agentic/python/
+    - /llm_observability/instrument/agentic/nodejs/
+    - /llm_observability/instrument/agentic/java/
+    - /llm_observability/instrumentation/agentic/python/
+    - /llm_observability/instrumentation/agentic/nodejs/
+    - /llm_observability/instrumentation/agentic/java/
 further_reading:
     - link: '/llm_observability/instrument/sdk/'
       tag: 'Documentation'
@@ -26,7 +32,125 @@ Agent Observability can automatically trace and annotate calls to supported LLM 
 <div class="alert alert-info">Automatic instrumentation works for calls to <a href="#supported-frameworks-and-libraries">supported frameworks and libraries</a>. To trace other calls (for example: API calls, database queries, internal functions), see the <a href="/llm_observability/instrument/sdk">Agent Observability SDK reference</a> for how to add manual instrumentation.</div>
 
 
-### Supported frameworks and libraries
+## Set up automatic instrumentation
+
+Configure the [instrumentation environment variables][20] before initializing the SDK. Then follow the setup for your language.
+
+{{< agent-only >}}
+Apply the guidelines from the [instrumentation overview](/llm_observability/instrument.md) throughout setup. Inspect the installed SDK version and reuse it if it supports the required instrumentation. If an update is required, explain why and ask before changing the dependency. Do not delay instrumentation for an update required only by optional Prompt Management. Use the project's existing package manager, as identified by its lockfiles.
+{{< /agent-only >}}
+
+{{< tabs >}}
+{{% tab "Python" %}}
+
+1. Install `ddtrace` with the application's package manager if it is not installed:
+
+   ```bash
+   pip install ddtrace
+   # Or, for Poetry:
+   poetry add ddtrace
+   # Or, for uv:
+   uv add ddtrace
+   ```
+
+2. Load the application's configuration, then import `ddtrace.auto` before other application imports. For an application that uses `python-dotenv`:
+
+   ```python
+   from dotenv import load_dotenv
+
+   load_dotenv()
+
+   import ddtrace.auto
+
+   # Import and run the application after SDK initialization.
+   ```
+
+If configuration is available before process startup, you can use the [SDK command-line setup][1] instead. Do not combine application-level configuration loading with `ddtrace-run`.
+
+{{< agent-only >}}
+Use the existing configuration-loading mechanism; the example does not require adding `python-dotenv`. Keep `ddtrace.auto` as the first import after any environment or configuration-loading imports. Do not add extraneous comments to application code.
+{{< /agent-only >}}
+
+[1]: /llm_observability/instrument/sdk/?tab=python#command-line-setup
+{{% /tab %}}
+{{% tab "Node.js" %}}
+
+The Datadog Node.js SDK requires Node.js 22 or later for `dd-trace` 6.x, or Node.js 18 or later for `dd-trace` 5.x. See [Node.js compatibility requirements][3]. For Node.js versions earlier than 20.6, follow the [SDK command-line setup][2] instead of the loader setup below. For Next.js applications, follow the [Next.js instrumentation guide][1] instead of the steps below.
+
+1. Install `dd-trace` with the application's package manager if it is not installed:
+
+   ```bash
+   npm install dd-trace
+   # Or, for pnpm:
+   pnpm add dd-trace
+   # Or, for Yarn:
+   yarn add dd-trace
+   ```
+
+   For Node.js 18 or 20, install `dd-trace@5` instead.
+
+2. Configure loader hooks before the Node.js process starts. The hooks instrument supported frameworks that use ESM and TypeScript imports. For example, set `NODE_OPTIONS` in the existing `package.json` startup command:
+
+   ```json
+   {
+     "scripts": {
+       "start": "NODE_OPTIONS=\"--import dd-trace/register.js\" node app.js"
+     }
+   }
+   ```
+
+   You can also set the option in an existing `Dockerfile` or startup script. Preserve any other required `NODE_OPTIONS` values.
+
+3. Load configuration, then import `dd-trace/init` before other application imports. For an application that uses `dotenv`:
+
+   ```typescript
+   import 'dotenv/config';
+   import 'dd-trace/init';
+
+   // Import and run the application after SDK initialization.
+   ```
+
+For initialization entirely at process startup, see the [SDK command-line setup][2]. Use one initialization method.
+
+{{< agent-only >}}
+Do not apply these instructions to other JavaScript runtimes. For Next.js, follow the [Next.js guide](/llm_observability/guide/nextjs_guide.md) instead.
+
+When using the loader-hook and entrypoint-import method above, set `NODE_OPTIONS="--import dd-trace/register.js"` before the Node.js process starts. Setting it after load time does not work. Use existing startup infrastructure. Load the application's configuration before `dd-trace/init` and keep that import before other application imports. Do not introduce a configuration loader solely to match the example or add extraneous comments.
+{{< /agent-only >}}
+
+[1]: /llm_observability/guide/nextjs_guide/
+[2]: /llm_observability/instrument/sdk/?tab=nodejs#command-line-setup
+[3]: /tracing/trace_collection/compatibility/nodejs/
+{{% /tab %}}
+{{% tab "Java" %}}
+
+1. Download the `dd-java-agent` JAR from the [Datadog Java agent releases][1].
+2. Attach the agent before the application starts by passing a JVM argument:
+
+   ```bash
+   java -javaagent:/path/to/dd-java-agent.jar -jar your-application.jar
+   ```
+
+   For an existing startup script or `Dockerfile`, you can set `JAVA_TOOL_OPTIONS` instead. For example, in a shell:
+
+   ```bash
+   export JAVA_TOOL_OPTIONS="-javaagent:/path/to/dd-java-agent.jar"
+   ```
+
+   Preserve any other required JVM options.
+
+The agent instruments supported LLM providers and frameworks at startup without additional code changes.
+
+[1]: https://github.com/DataDog/dd-trace-java/releases
+{{% /tab %}}
+{{< /tabs >}}
+
+After setup, [instrument prompts][21] and run the application to view traces.
+
+[20]: /llm_observability/instrument/#configure-environment-variables
+[21]: /llm_observability/instrument/#instrument-prompts
+
+## Supported frameworks and libraries
 {{< tabs >}}
 {{% tab "Python" %}}
 | Framework                                       | Supported Versions | Tracer Version |
@@ -47,6 +171,7 @@ Agent Observability can automatically trace and annotate calls to supported LLM 
 | [OpenAI Agents](#openai-agents)                 | >= 0.0.2           | >= 3.5.0       |
 | [Pydantic AI](#pydantic-ai)                     | >= 0.3.0           | >= 3.11.0      |
 | [Strands Agents](#strands-agents) (through OpenTelemetry) | >= 1.11.0     | Any            |
+| [TypeSafe](#typesafe)                           | >= 0.6.0           | >= 4.17.0      |
 | [Vertex AI](#vertex-ai)                         | >= 1.71.1          | >= 2.18.0      |
 | [vLLM](#vllm)                                   | >= 0.10.2          | >= 4.2.0       |
 
@@ -63,6 +188,7 @@ Agent Observability can automatically trace and annotate calls to supported LLM 
 | [MCP](#mcp)                                | >= 1.27.1          | >= 5.99.0 (CJS), >=5.99.0 (ESM)             |
 | [OpenAI](#openai), [Azure OpenAI](#openai) | >= 3.0.0           | >= 4.49.0, >= 5.25.0 (CJS), >= 5.38.0 (ESM) |
 | [OpenAI Agents](#openai-agents)            | >= 0.7.0           | >= 5.118.0 (v5), >= 6.7.0 (v6)             |
+| [TypeSafe](#typesafe)                      | >= 0.6.0           | >= 5.135.0 (v5), >= 6.24.0 (v6)            |
 | [Vercel AI SDK](#vercel-ai-sdk)            | >=4.0.0            | >= 5.63.0 (CJS), >=5.63.0 (ESM)             |
 | [VertexAI](#vertex-ai)                     | >= 1.0.0           | >= 5.44.0 (CJS), >=5.44.0 (ESM)             |
 | [Google GenAI](#google-genai)              | >= 1.19.0          | >= 5.81.0 (CJS), >=5.81.0 (ESM)             |
@@ -687,6 +813,8 @@ The OpenAI integration instruments the following methods, including streamed cal
    - `AsyncOpenAI().responses.parse()` (as of `ddtrace==3.17.0`)
 -  [Calls made to DeepSeek through the OpenAI Python SDK][6] (as of `ddtrace==3.1.0`)
 
+The integration also traces `OpenAI().decisions.create()` and `AsyncOpenAI().decisions.create()` calls. Decisions tracing requires `openai>=3.26.0` and `ddtrace>=4.17.0`.
+
 [1]: /integrations/openai/
 [2]: https://platform.openai.com/docs/api-reference/introduction
 [3]: https://platform.openai.com/docs/api-reference/completions
@@ -855,6 +983,42 @@ For setup instructions and a complete example, see [OpenTelemetry Instrumentatio
 [2]: https://strandsagents.com
 [3]: https://opentelemetry.io/docs/specs/semconv/gen-ai/
 [4]: /llm_observability/instrument/otel_instrumentation#using-strands-agents
+{{% /tab %}}
+{{< /tabs >}}
+{{% /collapse-content %}}
+
+{{% collapse-content title="TypeSafe" level="h3" expanded=false id="typesafe" %}}
+{{< tabs >}}
+{{% tab "Python" %}}
+The TypeSafe integration automatically traces System One decision requests made with the [TypeSafe Python SDK][1].
+
+**Package name:** `typesafe-sdk`\
+**Integration name:** `typesafe`
+
+### Traced methods
+
+The TypeSafe integration instruments the following methods:
+
+- System One decisions:
+  - `TypeSafeClient().system_one()`
+  - `AsyncTypeSafeClient().system_one()`
+
+[1]: https://pypi.org/project/typesafe-sdk/
+{{% /tab %}}
+{{% tab "Node.js" %}}
+The TypeSafe integration automatically traces System One decision requests made with the [TypeSafe Node.js SDK][1].
+
+**Package name:** `@typesafe-ai/sdk`\
+**Integration name:** `typesafe`
+
+### Traced methods
+
+The TypeSafe integration instruments the following methods:
+
+- System One decisions:
+  - `client.systemOne()`
+
+[1]: https://www.npmjs.com/package/@typesafe-ai/sdk
 {{% /tab %}}
 {{< /tabs >}}
 {{% /collapse-content %}}

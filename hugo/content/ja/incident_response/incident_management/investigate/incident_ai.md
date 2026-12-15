@@ -38,6 +38,19 @@ Slack でインシデントチャンネル (Datadog Incident Management に接�
 
 {{< img src="incident_response/incident_management/investigate/incident_ai/incident_summary.png" alt="Slack でのインシデントサマリーの例" style="width:100%;" >}}
 
+## ミーティングのサマリーとトランスクリプト {#meeting-summaries}
+
+{{< site-region region="gov,gov2" >}}
+<div class="alert alert-danger">ミーティングのサマリーとミーティングのライブトランスクリプトは、選択した Datadog サイト ({{< region-param key="dd_site_name" >}}) では利用できません。</div>
+{{< /site-region >}}
+
+インシデントミーティングの場合、インシデント AI はサマリーを生成し、ライブトランスクリプトを以下の Datadog ノートブックに保存できます。
+
+- **ミーティングのサマリー**: ミーティング中、インシデント AI はインシデントタイムラインおよびインシデントチャットチャンネルにライブサマリーを定期的に投稿します。ミーティングが終了すると、インシデント AI は最終的なサマリーを投稿します。
+- **ミーティングのライブトランスクリプト**: Datadog ノートブックには、話者名と該当タイムゾーンのタイムスタンプとともに会話が記録されます。ノートブックはミーティング中に更新され、終了後も利用可能です。
+
+ミーティングのサマリーとトランスクリプトを設定するには、[Zoom][4]、[Google Meet][5]、または [Microsoft Teams][6] のインテグレーションページを参照してください。サマリーの確認、トランスクリプトの表示、Transcriber の再招待、およびミーティングデータの保持方法については、[ミーティングのサマリーとトランスクリプト][7] を参照してください。
+
 ## 関連インシデントの検出 {#related-incident-detection}
 
 インシデント AI は、関連するインシデントが 20 分以内に宣言された場合に自動的にフラグを立てて、より広範なシステム上の問題を特定する上で役立ちます。
@@ -51,7 +64,7 @@ Slack でインシデントチャンネル (Datadog Incident Management に接�
 | インシデントを宣言する                | `@Datadog Declare an incident`                                                                                                                  |
 | 重大度を変更する                    | `@Datadog Update this incident to SEV-3`                                                                                                        |
 | ステータスを変更する                      | `@Datadog Mark this incident as stable`<br />`@Datadog Resolve this incident`                                                                   |
-| 新しいサマリーをリクエストする                | `@Datadog Give me a summary of this incident`<br />`@Datadog Summarize incident-262`<br />**注**: プライベートインシデントは要約されません。      |
+| 新しい要約をリクエストする                | `@Datadog Give me a summary of this incident`<br />`@Datadog Summarize incident-262`<br />**注**: プライベートインシデントは要約されません。      |
 | インシデント履歴を検索する            | `@Datadog How many incidents are currently ongoing?`<br />`@Datadog Show me all Sev-1 incidents that occurred in the past week.`                |
 | 特定のインシデントの詳細を確認する       | `@Datadog What was the root cause of incident-123?`<br />`@Datadog What remediation actions did the responders take in incident-123?`        |
 | 関連するインシデントを検索する             | `@Datadog Are there any related incidents?`<br />`@Datadog Find me incidents related to DDoS attacks from the past month`                       |
@@ -80,13 +93,13 @@ Slack から、インシデント発生中に以下のいずれかの方法で�
 
 {{< img src="incident_response/incident_management/investigate/incident_ai/Triggering_investigations_slack.png" alt="根本原因の検出結果および View Full Investigation ボタンと、完了済みの Bits Investigation が表示された Datadog インシデント Slack チャンネル。" >}}
 
-**ウェブ UI から**、インシデント概要ページの調査セクションから調査を直接トリガーできます。
+**ウェブ UI から**、インシデント概要ページの調査セクションで、調査を直接トリガーできます。
 
 {{< img src="incident_response/incident_management/investigate/incident_ai/Triggering_investigations_web.png" alt="調査セクションに完了済みの Bits Investigation と View Investigation ボタンが表示された Incident Management の概要ページ。" >}}
 
 トリガーされると、調査はインシデントウェブ UI に埋め込まれ、Bits Investigation がページ内の担当者ロールセクションに対応者として表示されます。
 
-調査ワークフローの完全なウォークスルーについては、[Bits Investigation][4] を参照してください。
+調査ワークフローの完全なウォークスルーについては、[Bits Investigation][8] を参照してください。
 
 ## 参考資料 {#further-reading}
 
@@ -95,4 +108,8 @@ Slack から、インシデント発生中に以下のいずれかの方法で�
 [1]: /ja/incident_response/incident_management/setup_and_configuration/integrations/slack
 [2]: /ja/incident_response/incident_management/setup_and_configuration/templates
 [3]: /ja/incident_response/incident_management/post_incident/postmortems
-[4]: /ja/bits_ai/bits_investigation
+[4]: /ja/incident_response/incident_management/setup_and_configuration/integrations/zoom_integration/#meeting-summaries
+[5]: /ja/incident_response/incident_management/setup_and_configuration/integrations/google_meet/#meeting-summaries
+[6]: /ja/incident_response/incident_management/setup_and_configuration/integrations/microsoft_teams/#meeting-summaries
+[7]: /ja/incident_response/incident_management/investigate/meeting_summaries_and_transcripts
+[8]: /ja/bits_ai/bits_investigation

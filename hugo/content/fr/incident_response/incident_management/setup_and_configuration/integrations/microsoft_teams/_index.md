@@ -99,27 +99,35 @@ Vous pouvez configurer Incident Management pour envoyer tous les messages de ré
 
 L'auteur d'un message synchronisé n'a pas besoin d'une licence Incident Management ou Incident Response pour que le message soit enregistré. Dans les organisations utilisant une facturation basée sur l'utilisation pour Incident Management, l'auteur n'est pas comptabilisé comme un utilisateur actif mensuel.
 
-### Résumés de réunion {#meeting-summaries}
+### Résumés et transcriptions de réunion {#meeting-summaries}
 
-Activez les résumés de réunion générés par IA pour résumer automatiquement les réunions Microsoft Teams liées aux incidents. Pendant une réunion, des résumés en direct sont périodiquement publiés sur la chronologie de l'incident et dans le canal de discussion de l'incident. Lorsque la réunion se termine, un résumé final post-réunion est publié.
+{{< site-region region="gov,gov2" >}}
+<div class="alert alert-danger">Les résumés de réunion et les transcriptions de réunion en direct ne sont pas disponibles pour le site Datadog sélectionné ({{< region-param key="dd_site_name" >}}).</div>
+{{< /site-region >}}
 
-<div class="alert alert-info">Lorsque les résumés de réunion sont activés, l'audio de la réunion est enregistré et transcrit par un <a href="https://www.datadoghq.com/legal/subprocessors/">sous-traitant</a> Datadog. Après une période de rétention de 7 jours, toutes les données sont automatiquement supprimées.</div>
+Incident AI peut générer des résumés des réunions Microsoft Teams liées aux incidents et, en option, enregistrer les transcriptions de réunion en direct dans des notebooks Datadog.
 
-Pour activer les résumés de réunion pour les réunions Microsoft Teams liées aux incidents :
+<div class="alert alert-info">Lorsque les résumés de réunion sont activés, un <a href="https://www.datadoghq.com/legal/subprocessors/">sous-traitant</a> Datadog enregistre et transcrit l'audio de la réunion. Pour plus de détails sur la conservation, consultez <a href="/incident_response/incident_management/investigate/meeting_summaries_and_transcripts/#retention-and-deletion">Conservation et suppression</a> dans Résumés et transcriptions de réunion.</div>
+
+#### Prérequis pour les résumés et les transcriptions de réunion {#prerequisites-for-meeting-summaries-and-transcripts}
+
+- Les fonctionnalités d'IA doivent être activées pour votre organisation.
+- Vous devez utiliser un compte disposant de l'autorisation de modifier les paramètres d'incident.
+- Si le paramètre **Generate meeting transcripts** n'est pas disponible, contactez le [support Datadog][7].
+
+#### Activer les résumés et les transcriptions de réunion {#enable-meeting-summaries-and-transcripts}
+
+Pour activer les résumés et les transcriptions de réunion pour les réunions Microsoft Teams liées aux incidents :
 
 1. Accédez à [**Settings > Integrations**][2] et sélectionnez **Microsoft Teams**.
 2. Dans Microsoft Teams, sélectionnez votre tenant Microsoft Teams connecté.
 3. Activez **Enable meeting creation**.
 4. Activez **Generate AI meeting summaries**.
-5. (Facultatif) Ajoutez des conditions pour empêcher la génération de résumés pour des incidents spécifiques. Par défaut, les réunions pour les incidents privés ne sont pas résumées.
-6. Enregistrez vos paramètres.
+5. (Facultatif) Pour enregistrer les transcriptions de réunion en direct, activez **Generate meeting transcripts**, qui apparaît sous **Generate AI meeting summaries**.
+6. (Facultatif) Ajoutez des conditions pour empêcher la génération de résumés pour des incidents spécifiques.
+7. Enregistrez vos paramètres.
 
-Des résumés de réunion sont générés pour les réunions Microsoft Teams associées à un incident. Lorsqu'une réunion démarre, un transcripteur Datadog tente de rejoindre la réunion Microsoft Teams. Cela peut prendre de 10 à 30 secondes. Un participant à la réunion doit admettre le transcripteur Datadog depuis la salle d'attente de la réunion avant que la transcription puisse commencer. Une fois le transcripteur Datadog admis, des résumés en direct sont périodiquement publiés aux emplacements suivants pendant la réunion :
-
-- La **chronologie de l'incident**, sous une entrée **Meeting Summary**.
-- Le **canal de discussion d'incident**, à la fois dans le fil de discussion de la carte de réunion et sous forme de message dans le canal.
-
-Lorsque la réunion se termine, un résumé final post-réunion est publié aux mêmes emplacements.
+Pour consulter les résumés, voir les transcriptions, gérer l'accès aux notebooks de transcription et réinviter le transcripteur, consultez [Résumés et transcriptions de réunion][8].
 
 ## Utilisation de l'onglet Datadog dans Microsoft Teams {#using-the-datadog-tab-in-microsoft-teams}
 
@@ -154,3 +162,5 @@ Pour une liste complète des commandes `@Datadog` disponibles, consultez la [doc
 [4]: /fr/incident_response/incident_management/setup_and_configuration/notification_rules
 [5]: /fr/integrations/microsoft-teams/#datadog-incident-management-in-microsoft-teams
 [6]: /fr/incident_response/incident_management/setup_and_configuration/variables/#variables-available-only-in-channel-name-templates
+[7]: /fr/help/
+[8]: /fr/incident_response/incident_management/investigate/meeting_summaries_and_transcripts

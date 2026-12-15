@@ -22,6 +22,11 @@ Pour utiliser Azure Cloud Cost Management dans Datadog, vous devez configurer l'
 
 Datadog offre une visibilité sur les coûts au niveau de l'abonnement, du groupe de ressources et du compte de facturation. Les contrats client Microsoft (MCA) peuvent être configurés aux trois niveaux. Pour déterminer votre type de compte, consultez la [documentation Azure][10].
 
+<div id="unused-commitment-costs" class="alert alert-warning">
+<strong>Coûts inutilisés des réservations et des plans d'épargne</strong>
+<p>Azure inclut les coûts inutilisés des réservations et des plans d'épargne dans les exportations du compte de facturation. Les exportations à un périmètre plus restreint, comme celui d'un abonnement, d'un groupe de ressources, d'un service EA ou d'une section de facture MCA, ne les incluent pas. Les données relatives à l'utilisation des engagements, aux coûts inutilisés et aux économies sont donc incomplètes dans Datadog. Pour suivre vos engagements, créez vos exportations au périmètre du compte de facturation. Pour plus d'informations, consultez la <a href="https://learn.microsoft.com/en-us/azure/cost-management-billing/reservations/view-amortized-costs">documentation sur les coûts des avantages amortis</a> de Microsoft.</p>
+</div>
+
 <div class="alert alert-info">
 <strong>Comptes Pay as you go (PAYG)</strong>
 <p>Datadog Cloud Cost Management nécessite des exports <strong>Actual Cost</strong> et <strong>Amortized Cost</strong> depuis Azure. Les abonnements PAYG (Microsoft Online Services Program) ne fournissent généralement que des exports <strong>Usage details (usage only)</strong>, ils ne peuvent donc pas être configurés pour CCM. Pour connaître les types d'export disponibles pour chaque type de compte Azure, consultez la <a href="https://learn.microsoft.com/en-us/azure/cost-management-billing/costs/tutorial-improved-exports">documentation sur les exports Cost Management</a> de Microsoft.</p>
@@ -38,7 +43,7 @@ Datadog offre une visibilité sur les coûts au niveau de l'abonnement, du group
 Vous pouvez effectuer la configuration en utilisant l'[API][13], [Terraform][14], ou directement dans Datadog en suivant les instructions ci-dessous.
 
 {{% site-region region="us3" %}}
-**Remarque** : Si vous utilisez le site **US3** de Datadog, vous avez peut-être configuré l'intégration native Azure de Datadog en utilisant la [méthode de ressource Datadog][1] via le portail Azure. Pour prendre en charge Cloud Cost Management, vous devez [créer une app registration][2].
+**Remarque** : Si vous utilisez le site **US3** de Datadog, vous avez peut-être configuré l'intégration native Azure de Datadog en utilisant la [méthode de ressource Datadog][1] via le portail Azure. Pour prendre en charge Cloud Cost Management, vous devez [créer une app registration][2].
 
 
 [1]: https://www.datadoghq.com/blog/azure-datadog-partnership/
@@ -60,7 +65,7 @@ Utilisez la liste déroulante pour sélectionner le type de périmètre pour vot
 
 ### Sélectionnez les ressources à créer {#select-the-resources-to-create}
 
-La configuration Terraform prend en charge trois configurations en fonction de vos ressources Azure existantes :
+La configuration Terraform prend en charge trois configurations en fonction de vos ressources Azure existantes :
 
 * **Nouvelle configuration** : Sélectionnez {{< ui >}}Create storage account and container{{< /ui >}} pour créer un compte de stockage, un conteneur et des exportations de coûts.
 * **Compte de stockage et conteneur existants** : Désélectionnez {{< ui >}}Create storage account and container{{< /ui >}} et sélectionnez {{< ui >}}Create cost exports{{< /ui >}} pour utiliser le stockage existant mais créer de nouvelles exportations de coûts.
@@ -123,7 +128,7 @@ Vous devez générer des exportations pour deux types de données : **Actual Cos
     - Version du jeu de données :
       - Versions prises en charge : `2021-10-01`, `2021-01-01`, `2020-01-01`
       - Versions non prises en charge : `2019-10-01`
-    {{< img src="cloud_cost/improved_export.png" alt="Détails de l'exportation avec Métrique : Actual, Type d'exportation : Daily, et Version du jeu de données" style="width:100%" >}}
+    {{< img src="cloud_cost/improved_export.png" alt="Détails de l'exportation avec Métrique : Actual, Type d'exportation : Daily, et Version du jeu de données" style="width:100%" >}}
 
 6. Saisissez un « préfixe d'exportation » pour les nouvelles exportations. Par exemple, saisissez `datadog` pour éviter les conflits avec les exportations existantes.
 
@@ -133,10 +138,10 @@ Vous devez générer des exportations pour deux types de données : **Actual Cos
         - **Remarque :** N'utilisez pas de caractères spéciaux comme `.` dans ces champs.
         - **Remarque :** Les exportations de facturation peuvent être stockées dans n'importe quel abonnement. Si vous créez des exportations pour plusieurs abonnements, Datadog recommande de les stocker dans le même compte de stockage. Les noms d'exportation doivent être uniques.
     - Choisissez {{< ui >}}CSV{{< /ui >}} ou {{< ui >}}Parquet{{< /ui >}} comme format.
-    - Choisissez le type de compression. Pour {{< ui >}}CSV{{< /ui >}} : {{< ui >}}Gzip{{< /ui >}} et {{< ui >}}None{{< /ui >}} sont pris en charge. Pour {{< ui >}}Parquet{{< /ui >}} : {{< ui >}}Snappy{{< /ui >}} et {{< ui >}}None{{< /ui >}} sont pris en charge.
+    - Choisissez le type de compression. Pour {{< ui >}}CSV{{< /ui >}} : {{< ui >}}Gzip{{< /ui >}} et {{< ui >}}None{{< /ui >}} sont pris en charge. Pour {{< ui >}}Parquet{{< /ui >}} : {{< ui >}}Snappy{{< /ui >}} et {{< ui >}}None{{< /ui >}} sont pris en charge.
     - Assurez-vous que {{< ui >}}File partitioning{{< /ui >}} est coché.
     - Assurez-vous que {{< ui >}}Overwrite data{{< /ui >}} n'est pas coché.
-        - **Remarque :** Datadog ne prend pas en charge le paramètre {{< ui >}}Overwrite data{{< /ui >}}. Si le paramètre était précédemment coché, assurez-vous de nettoyer les fichiers dans le répertoire ou de les déplacer vers un autre.
+        - **Remarque :** Datadog ne prend pas en charge le paramètre {{< ui >}}Overwrite data{{< /ui >}}. Si le paramètre était précédemment coché, assurez-vous de nettoyer les fichiers dans le répertoire ou de les déplacer vers un autre.
 
    {{< img src="cloud_cost/improved_export_destination_2.png" alt="Destination d'exportation avec les paramètres de partitionnement de fichiers et d'écrasement des données" >}}
 
@@ -157,7 +162,7 @@ Accordez à Datadog un accès en lecture au compte de stockage où vos exportati
 5. Choisissez {{< ui >}}Add role assignment{{< /ui >}}.
 6. Choisissez {{< ui >}}Storage Blob Data Reader{{< /ui >}}, puis cliquez sur {{< ui >}}Next{{< /ui >}}.
 7. Attribuez ces autorisations à l'une des App Registrations que vous avez connectées à Datadog.
-    - Cliquez sur {{< ui >}}Select members{{< /ui >}}, choisissez le nom de l'App Registration, puis cliquez sur {{< ui >}}Select{{< /ui >}}. **Remarque** : Si vous ne voyez pas votre App Registration dans la liste, commencez à saisir son nom pour que l'interface utilisateur se mette à jour et l'affiche, si elle est disponible.
+    - Cliquez sur {{< ui >}}Select members{{< /ui >}}, choisissez le nom de l'App Registration, puis cliquez sur {{< ui >}}Select{{< /ui >}}. **Remarque** : Si vous ne voyez pas votre App Registration dans la liste, commencez à saisir son nom pour que l'interface utilisateur se mette à jour et l'affiche, si elle est disponible.
     - Sélectionnez {{< ui >}}Review + assign{{< /ui >}}.
 
 Si vos exportations se trouvent dans des conteneurs de stockage différents, répétez les étapes un à sept pour l'autre conteneur de stockage.
@@ -178,7 +183,7 @@ Si vos exportations se trouvent dans des conteneurs de stockage différents, ré
 {{% /collapse-content %}}
 
 ### Configurez l'accès Cost Management Reader {#configure-cost-management-reader-access}
-**Remarque** : Vous n'avez pas besoin de configurer cet accès si votre périmètre est {{< ui >}}Billing Account{{< /ui >}}.
+**Remarque** : Vous n'avez pas besoin de configurer cet accès si votre périmètre est {{< ui >}}Billing Account{{< /ui >}}.
 
 1. Accédez à vos [abonnements][1] et cliquez sur le nom de votre abonnement.
 2. Sélectionnez l'onglet {{< ui >}}Access Control (IAM){{< /ui >}}.
@@ -240,16 +245,16 @@ Si le périmètre EA précédent n'est pas disponible, contactez le support Micr
 
 Les exportations Azure des données de coût commencent à partir du mois où vous avez créé l'exportation. Datadog ingère automatiquement jusqu'à 15 mois de données de coût historiques disponibles à partir de ces exportations. Vous pouvez compléter manuellement jusqu'à 12 mois de données de coût Azure en utilisant l'interface utilisateur des exportations de coûts Azure.
 
-**Remarque** : Si vous avez migré d'un EA vers un MCA, suivez les [instructions de migration][18] avant d'exécuter une exportation historique.
+**Remarque** : Si vous avez migré d'un EA vers un MCA, suivez les [instructions de migration][18] avant d'exécuter une exportation historique.
 
 1. Complétez les instructions dans les sections **Setup** et **Configure Cloud Cost in Datadog** ci-dessus.
 1. Attendez jusqu'à 24 heures que les données de coût apparaissent dans Datadog pour vous assurer que l'intégration fonctionne de bout en bout avant de commencer le processus de remplissage. **Remarque :** Si vous avez déjà terminé la configuration et que les données de coût apparaissent dans Datadog, vous pouvez passer directement aux étapes de remplissage ci-dessous.
 1. Exportez manuellement un rapport **réel** et **amorti** pour chaque mois civil. Par exemple, pour juin 2025 :
     1. Modifiez l'exportation
-    2. Modifiez le type d'exportation en {{< ui >}}One-time export{{< /ui >}}
+    2. Définissez Export Type sur {{< ui >}}One-time export{{< /ui >}}
     3. Définissez {{< ui >}}From{{< /ui >}} sur 06-01-2025 **Remarque :** Il doit s'agir du premier jour du mois.
     4. Définissez {{< ui >}}End{{< /ui >}} sur 06-30-2025 **Remarque :** Il doit s'agir du dernier jour du mois.
-    5. Enregistrez l'exportation **Remarque :** Cela exécute automatiquement l'exportation.
+    5. Enregistrez l'exportation **Remarque :** Cela exécute automatiquement l'exportation.
     6. Attendez que l'exportation se termine
 1. Rétablissez les exportations **réelles** et **amorties** dans leur état d'origine pour reprendre les exportations quotidiennes :
     1. Modifiez l'exportation
@@ -262,7 +267,7 @@ Vous pouvez également créer des données historiques dans votre compte de stoc
 
 ### Types de coûts {#cost-types}
 
-Vous pouvez visualiser vos données ingérées en utilisant les types de coûts suivants :
+Vous pouvez visualiser vos données ingérées en utilisant les types de coûts suivants :
 
 | Type de coût            | Description           |
 | -------------------- | --------------------- |
@@ -283,23 +288,15 @@ Les tags prêts à l'emploi suivants sont dérivés de votre [rapport de coût d
 | `billingaccountid` | L'identifiant du compte de facturation associé au poste de ligne. |
 | `billingaccountname` | Le nom du compte de facturation associé au poste de ligne. |
 | `billingcurrency` | La devise associée au compte de facturation. |
-| `billingperiod` | La période de facturation de la charge. |
-| `billingperiodenddate` | La date de fin de la période de facturation. |
-| `billingperiodstartdate` | La date de début de la période de facturation. |
+| `billingperiod` | La période de facturation de la charge. Ce tag n'est disponible que si votre exportation inclut la colonne `billingperiod`. |
 | `billingprofileid` | L'identifiant unique de l'inscription au Contrat Entreprise. |
 | `billingprofilename` | Le nom de l'inscription au Contrat Entreprise. |
 | `chargetype` | Le type de charge couvrant le poste de ligne : `Usage`, `Purchase` ou `Refund`. |
 | `consumedservice` | Le nom du service auquel le poste de ligne est associé. |
 | `costcenter` | Le centre de coûts défini pour l'abonnement afin de suivre les coûts. |
-| `costinbillingcurrency` | Le coût dans la devise de facturation avant crédits ou taxes. |
-| `costinpricingcurrency` | Le coût dans la devise de tarification avant crédits ou taxes. |
 | `currency` | La devise associée au compte de facturation. |
-| `date` | La date d'utilisation ou d'achat de la charge. |
-| `effectiveprice` | Le prix unitaire mixte pour la période. Les prix mixtes lissent les fluctuations du prix unitaire, comme la tarification par paliers, qui réduit le prix à mesure que la quantité augmente. |
-| `exchangeratedate` | La date à laquelle le taux de change a été établi. |
-| `exchangeratepricingtobilling` | Le taux de change utilisé pour convertir le coût dans la devise de tarification en devise de facturation. |
 | `frequency` | Indique si une charge est censée se répéter. Les charges peuvent être ponctuelles (`OneTime`), se répéter sur une base mensuelle ou annuelle (`Recurring`), ou être basées sur l'utilisation (`Usage`) |
-| `InvoiceId` | L'identifiant unique du document figurant sur le PDF de la facture. |
+| `invoiceid` | L'identifiant unique du document figurant sur le PDF de la facture. |
 | `invoicesectionid` | L'identifiant de la section de facture MCA. |
 | `invoicesectionname` | Le nom du département du Contrat Entreprise (EA). |
 | `isazurecrediteligible` | `true` si la charge est éligible au paiement par crédits Azure. |
@@ -312,10 +309,10 @@ Les tags prêts à l'emploi suivants sont dérivés de votre [rapport de coût d
 | `offerid` | Le nom de l'offre achetée. |
 | `partnumber` | L'ID utilisé pour obtenir une tarification spécifique du compteur. |
 | `planname` | Le nom du plan de la place de marché s'il a été acheté via la place de marché. |
-| `PreviousInvoiceId` | Référence à une facture originale si ce poste de ligne est un remboursement. |
-| `PricingCurrency` | La devise utilisée lors de l'évaluation basée sur des prix négociés. |
+| `previousinvoiceid` | Référence à une facture d'origine si cette ligne de facturation correspond à un remboursement. |
+| `pricingcurrency` | La devise utilisée pour calculer les tarifs à partir des prix négociés. |
 | `pricingmodel` | Le type d'utilisation (tel que `Reservation`). |
-| `ProductId` | L'identifiant d'un produit Azure spécifique. |
+| `productid` | L'identifiant d'un produit Azure spécifique. |
 | `productname` | Le nom du produit Azure à un niveau granulaire, tel que le type de VM ou de disque et la région. |
 | `productorderid` | L'ID de la commande de produit. Utilisez `productname` pour voir les informations sur le produit de niveau supérieur sans `N/A`. |
 | `productordername` | Le nom de la commande de produit. Utilisez `productname` pour voir les informations sur le produit de niveau supérieur sans `N/A`. |
@@ -329,15 +326,13 @@ Les tags prêts à l'emploi suivants sont dérivés de votre [rapport de coût d
 | `resourcename` | Le nom de la ressource. Tous les frais ne proviennent pas de ressources déployées. |
 | `resourcetype` | Le type de la ressource Azure. |
 | `servicefamily` | La famille de services à laquelle appartient le service (tel que `Compute`). Le tag `consumedservice` offre des informations plus approfondies sur les types d'infrastructure. |
-| `ServicePeriodEndDate` | La date de fin de la période de service Azure. |
-| `ServicePeriodStartDate` | La date de début de la période de service Azure. |
 | `subscriptionid` | L'ID de l'abonnement Azure. |
 | `subscriptionname` | Le nom de l'abonnement Azure. |
 | `term` | Décrit la durée ou le terme du plan d'économies en mois (tel que `12`). |
 | `unitofmeasure` | L'unité de mesure utilisée pour la facturation du service. Par exemple, les services de calcul sont facturés à l'heure. |
 
 
-#### Corrélation entre coûts et observabilité : {#cost-and-observability-correlation}
+#### Corrélation entre coûts et observabilité : {#cost-and-observability-correlation}
 
 Visualiser les coûts dans le contexte des données d'observabilité est important pour comprendre comment les changements d'infrastructure impactent les coûts, identifier pourquoi les coûts changent et optimiser l'infrastructure à la fois pour les coûts et les performances. Datadog ajoute le tag `name` aux données de coût pour les principaux produits Azure afin de simplifier la corrélation entre les métriques d'observabilité et de coût.
 

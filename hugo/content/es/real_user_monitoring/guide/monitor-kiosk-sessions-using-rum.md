@@ -1,26 +1,25 @@
 ---
-description: Guía para la monitorización de sesiones Kiosk con RUM.
+description: Guía para monitorear sesiones de quiosco con RUM.
 further_reading:
-- link: /real_user_monitoring/platform/dashboards/
+- link: /real_user_monitoring/administer_and_extend_rum/dashboards/
   tag: Documentación
-  text: Dashboards RUM
-title: Monitorización de sesiones Kiosk con RUM
+  text: Dashboards de RUM
+title: Haga un seguimiento de sesiones de quiosco mediante RUM
 ---
+## Descripción general {#overview}
+Las aplicaciones de quiosco, como las máquinas para hacer pedidos de comida rápida y las terminales de registro de aerolíneas, a menudo atienden a múltiples usuarios en rápida sucesión. Por esa razón, activar el final de una sesión basándose en una acción del usuario en lugar de esperar a una expiración automática de la sesión (como 15 minutos de inactividad o 4 horas de duración total) es vital para recopilar datos y métricas de sesión precisos para cada usuario. Con los SDK de Datadog RUM, puede utilizar esta capacidad para una experiencia de seguimiento de sesiones mejorada.
 
-## Información general
-Las aplicaciones Kiosk, como las máquinas de pedidos de comida rápida y las terminales de check-in de las aerolíneas, suelen atender a varios usuarios en rápida sucesión. Por ese motivo, activar el final de una sesión basándose en una acción del usuario en lugar de esperar a que caduque automáticamente (como luego de 15 minutos de inactividad o de 4 horas de duración total) es vital para recopilar datos y métricas precisas de la sesión para cada usuario. Con el SDK RUM de Datadog puedes utilizar esta función para una experiencia de seguimiento de sesión mejorada.
+## Utilice `stopSession()` cuando los usuarios finalicen su interacción {#use-stopsession-when-users-end-their-interaction}
 
-## Uso de `stopSession()` cuando los usuarios terminan su interacción
+Utilice el método `stopSession()` del SDK para detener la sesión cuando el usuario finalice su interacción con la aplicación, como al regresar a la pantalla de inicio o cerrar sesión. Se crea una nueva sesión en cuanto un usuario vuelve a interactuar con la aplicación o se inicia una nueva View (solo en dispositivos móviles).
 
-Utiliza el método `stopSession()` del SDK para detener la sesión cuando el usuario finalice su interacción con la aplicación, como por ejemplo cuando vuelve a la pantalla de inicio o cierra la sesión. Se creará una nueva sesión en cuanto el usuario vuelva a interactuar con la aplicación o cuando se inicie una nueva vista (sólo para dispositivos móviles).
+Si se identifica a un usuario durante la sesión, puede borrar la información del usuario después de llamar a `stopSession()` para comenzar de nuevo. Consulte la documentación según el framework de su aplicación: [Navegador][1], [iOS][2], [Android][3], [Flutter][4], [React Native][5].
 
-Si se identifica un usuario dentro de la sesión, es posible que quieras borrar la información del usuario después de llamar a `stopSession()` para empezar de nuevo. Consulta la documentación basada en el marco de tu aplicación: [Navegador][1], [iOS][2], [Android][3], [Flutter][4], [React Native][5].
+### Navegador {#browser}
 
-### Navegador
+Esta función requiere RUM Browser SDK versión >= v4.37.0. Consulte las instrucciones de instalación [aquí][6]. 
 
-Esta función requiere el SDK del Navegador RUM versión 4.37.0 o posterior. Consulta las instrucciones de instalación [aquí][6]. 
-
-El método `stopSession()` varía en función de tu método de instalación.
+El método `stopSession()` varía según el método de instalación.
 
 {{< tabs >}}
 {{% tab "NPM" %}}
@@ -49,68 +48,68 @@ window.DD_RUM &&
 {{% /tab %}}
 {{< /tabs >}}
 
-Si la aplicación está abierta en **varias pestañas del navegador**, al detener la sesión RUM esta se cierra en todas las pestañas.
+Si la aplicación está abierta en **varias pestañas del navegador**, detener la sesión de RUM finaliza la sesión en todas las pestañas.
 
-Si la aplicación utiliza el **SDK de logs**, al detener la sesión RUM también se cierra la sesión Logs.
+Si la aplicación utiliza el **SDK de Logs**, detener la sesión de RUM también finaliza la sesión de Logs.
 
-### Móvil
+### Móvil {#mobile}
 
-El método `stopSession()` varía en función de tu marco del SDK móvil.
+El método `stopSession()` varía según el framework del SDK móvil.
 
 {{< tabs >}}
 {{% tab "iOS" %}}
 
-Esta función requiere el SDK iOS RUM versión 1.18.0 o posterior. Consulta las instrucciones de instalación [aquí][1]. 
+Esta función requiere RUM iOS SDK versión >= 1.18.0. Consulte las instrucciones de instalación [aquí][1]. 
 
 ```swift
 RUMMonitor.shared().stopSession()
 ```
 
-[1]: https://docs.datadoghq.com/es/real_user_monitoring/ios/
+[1]: /es/real_user_monitoring/setup/install/?platform=ios
 
 {{% /tab %}}
 {{% tab "Android" %}}
 
-Esta función requiere el SDK Android RUM versión 1.19.0 o posterior. Consulta las instrucciones de instalación [aquí][1]. 
+Esta función requiere RUM Android SDK versión >= 1.19.0. Consulte las instrucciones de instalación [aquí][1]. 
 
 ```kotlin
 GlobalRumMonitor.get().stopSession()
 ```
 
-[1]: https://docs.datadoghq.com/es/real_user_monitoring/android/
+[1]: /es/real_user_monitoring/setup/install/?platform=android
 
 {{% /tab %}}
 {{% tab "Flutter" %}}
 
-Esta función requiere el SDK Flutter RUM versión 1.4.0 o posterior. Consulta las instrucciones de instalación [aquí][1].
+Esta función requiere RUM Flutter SDK versión >= 1.4.0. Consulte las instrucciones de instalación [aquí][1].
 
 ```dart
 DatadogSdk.instance.rum?.stopSession();
 ```
 
-[1]: https://docs.datadoghq.com/es/real_user_monitoring/mobile_and_tv_monitoring/flutter/setup/
+[1]: https://docs.datadoghq.com/es/real_user_monitoring/setup/install/?platform=flutter
 
 {{% /tab %}}
 {{% tab "React Native" %}}
 
-Esta función requiere el SDK React Native RUM versión 1.6.0 o posterior. Consulta las instrucciones de instalación [aquí][1].
+Esta función requiere RUM React Native SDK versión >= 1.6.0. Consulte las instrucciones de instalación [aquí][1].
 
 ```javascript
 DdRum.stopSession()
 ```
 
-[1]: https://docs.datadoghq.com/es/real_user_monitoring/reactnative/
+[1]: /es/real_user_monitoring/setup/install/?platform=react_native
 
 {{% /tab %}}
 {{< /tabs >}}
 
-## Referencias adicionales
+## Lecturas adicionales {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
-[1]: /es/real_user_monitoring/browser/advanced_configuration/?tab=cdnsync#clear-user-session-property
-[2]: /es/real_user_monitoring/ios/advanced_configuration/?tab=swift
-[3]: /es/real_user_monitoring/mobile_and_tv_monitoring/android/advanced_configuration/?tab=kotlin#track-user-sessions
-[4]: /es/real_user_monitoring/mobile_and_tv_monitoring/flutter/advanced_configuration/#track-user-sessions
-[5]: /es/real_user_monitoring/reactnative/#user-information
-[6]: /es/real_user_monitoring/browser/
+[1]: /es/real_user_monitoring/enrich_rum_data/track_user_ids/?platform=browser#clear-user-information
+[2]: /es/real_user_monitoring/enrich_rum_data/track_user_ids/?platform=ios
+[3]: /es/real_user_monitoring/enrich_rum_data/track_user_ids/?platform=android#set-user-information
+[4]: /es/real_user_monitoring/enrich_rum_data/track_user_ids/?platform=flutter#set-user-information
+[5]: /es/real_user_monitoring/enrich_rum_data/track_user_ids/?platform=react_native
+[6]: /es/real_user_monitoring/application_monitoring/browser/

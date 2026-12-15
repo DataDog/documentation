@@ -89,9 +89,9 @@ After adding the configuration, run `codex mcp login datadog` to complete the OA
 <div class="alert alert-danger">This product is not supported for your selected site ({{< region-param key="dd_site_name" >}}).</div>
 {{< /site-region >}}
 
-### Authenticate with API keys
+### Authenticate without OAuth
 
-The MCP Server uses OAuth 2.0 by default. If OAuth is unavailable, send a Datadog [API key and application key][6] as the `DD_API_KEY` and `DD_APPLICATION_KEY` HTTP headers:
+The MCP Server uses OAuth 2.0 by default. If OAuth is unavailable, pass a Datadog [Personal Access Token (PAT)][13] or [Service Access Token (SAT)][14] as a bearer token in the `Authorization` header:
 
 {{< site-region region="us,us3,us5,eu,ap1,ap2,uk1" >}}
 <pre><code>{
@@ -100,8 +100,7 @@ The MCP Server uses OAuth 2.0 by default. If OAuth is unavailable, send a Datado
       "type": "http",
       "url": "{{< region-param key="mcp_server_endpoint" >}}?toolsets=llmobs,core",
       "headers": {
-          "DD_API_KEY": "&lt;YOUR_API_KEY&gt;",
-          "DD_APPLICATION_KEY": "&lt;YOUR_APPLICATION_KEY&gt;"
+          "Authorization": "Bearer &lt;YOUR_ACCESS_TOKEN&gt;"
       }
     }
   }
@@ -113,7 +112,7 @@ The MCP Server uses OAuth 2.0 by default. If OAuth is unavailable, send a Datado
 <div class="alert alert-danger">This product is not supported for your selected site ({{< region-param key="dd_site_name" >}}).</div>
 {{< /site-region >}}
 
-For security, scope the API key and application key to a [service account][7] with only the required permissions.
+Use a PAT for an individual user or a SAT for a [service account][7]. For other authentication methods, including [API and application keys][6], see [MCP Server authentication][15].
 
 ## Agent skills
 
@@ -510,6 +509,37 @@ After connecting, try prompts like:
 
 The `core` toolset included in the setup URL gives your AI agent access to additional Datadog tools that pair naturally with Agent Observability analysis.
 
+### Count, rank, and join spans with code execution
+
+To find which models cost the most or how many conversations had a failed tool call, the agent has to count and join data across many spans. Paging through `search_llmobs_spans` to get there takes many tool calls and fills the agent's context. With [code execution][16] in the `core` toolset, the agent can run one [DDSQL][17] query against the `dd.llm_observability` table and get back only the rows it needs. The `datadog/ddsql` skill gives the agent the table's fields and example queries.
+
+For example, LLM calls and estimated cost per model for one application over the past day:
+
+```sql
+SELECT model, COUNT(*) AS llm_calls, SUM(cost) / 1e9 AS cost_usd
+FROM dd.llm_observability(
+  columns => ARRAY['@meta.model_name', '@metrics.estimated_total_cost'],
+  event_type => 'spans',
+  filter => '@ml_app:customer-support-bot @meta.span.kind:llm @_dd.scope:llmobs',
+  from_timestamp => NOW() - INTERVAL '1 day',
+  to_timestamp => NOW()
+) AS (model VARCHAR, cost BIGINT)
+GROUP BY model
+ORDER BY cost_usd DESC
+```
+
+When you write or review these queries:
+
+- Add `@_dd.scope:llmobs` to `filter` to exclude offline experiment spans.
+- Use `@status` (`ok` or `error`) for span errors. The `status` column is a log level, not the span's error state.
+- Cost fields are in nanodollars. Divide by `1e9` for USD.
+- Input and output values longer than 25,600 characters are truncated. Use `get_llmobs_span_content` for the full text.
+
+Try prompts like:
+
+- For `customer-support-bot` over the past 7 days, use code execution and DDSQL to count the conversations that had a failed tool call, and the total estimated cost of those conversations.
+- Rank the tools in `customer-support-bot` by error rate over the past day, with call counts.
+
 ### Export analysis to Datadog Notebooks
 
 The `core` toolset includes `create_datadog_notebook` and `edit_datadog_notebook`, which let your AI agent create [Datadog Notebooks][3] directly from analysis results. You can export findings from agent chats into a collaborative, shareable notebook that lives in Datadog alongside your traces and offline experiments.
@@ -540,3 +570,8 @@ For custom visualizations that go beyond standard Datadog widgets, like comparis
 [10]: /llm_observability/investigate/annotation_queues
 [11]: /llm_observability/investigate/insights/
 [12]: /llm_observability/investigate/patterns/
+[13]: /account_management/personal-access-tokens/
+[14]: /account_management/service-access-tokens/
+[15]: /mcp_server/setup/#authentication
+[16]: /mcp_server/code_execution/
+[17]: /ddsql_reference/

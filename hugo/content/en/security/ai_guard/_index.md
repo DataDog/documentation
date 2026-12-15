@@ -11,6 +11,9 @@ further_reading:
   - link: "https://www.datadoghq.com/blog/securing-ai-agents-guardrail-placement/"
     tag: "Blog"
     text: "Securing AI agents: Why guardrail placement is a key design decision"
+  - link: "https://www.datadoghq.com/blog/runtime-security-for-ai-agents/"
+    tag: "Blog"
+    text: "Agents make decisions at runtime—your security controls should too"
 ---
 
 {{< site-region region="gov,gov2" >}}
@@ -87,6 +90,7 @@ AI Guard supports the full life cycle of securing AI agents, from finding unprot
 1. Explore AI security to find additional unprotected agents and onboard them.
 1. [Manage AI Guard policies][4] as needed, optionally previewing evaluations before applying changes.
 1. [Redact sensitive data][6] that AI Guard detects in prompts and responses.
+1. [Control evaluations in code][16] with middleware, such as skipping trusted traffic or tagging evaluations with application context.
 1. [Triage signals][7] that detection rules create from AI Guard evaluation outcomes.
 1. [Investigate spans][8] to filter AI Guard evaluations for a specific service, user, or concern.
 
@@ -118,7 +122,7 @@ The list of attack categories expands as AI Guard adds detections. For the curre
 
 ## Integration methods
 
-AI Guard connects to agents through the AI Guard SDK, which is part of the Datadog SDK. Every integration method runs on the SDK. The methods differ in how much of the connection you build yourself.
+AI Guard connects to agents through the AI Guard SDK, which is part of the Datadog SDK, or through the AI Guard HTTP API. Automatic integrations, manual integrations, and SDK calls run on the SDK and differ in how much of the connection you build yourself.
 
 Choose the method that fits your agent:
 
@@ -127,8 +131,9 @@ Choose the method that fits your agent:
 | [Automatic integrations][9] | Enable AI Guard through environment variables and Datadog SDK configuration. The SDK evaluates calls made through supported libraries, without evaluation calls in your code. | LangChain, OpenAI SDK, Anthropic SDK, AI SDK, and RubyLLM |
 | [Manual integrations][10] | Add a plugin or configuration entry that connects a framework to the SDK. | Amazon Strands and LiteLLM Proxy |
 | [SDK][11] | Call the SDK in your code at each point you want evaluated. | Python, Node.js, Java, and Ruby |
+| [HTTP API][15] | Send each conversation to the AI Guard evaluation endpoint and act on the returned action in your code. | Any language |
 
-For languages that the SDK doesn't support, such as Go or .NET, call the [AI Guard HTTP API][15] directly. The HTTP API needs no Datadog Agent or Datadog SDK.
+For languages that the SDK doesn't support, such as PHP, Go, or .NET, use the HTTP API. The HTTP API needs no Datadog Agent or Datadog SDK, but HTTP API evaluations don't create AI Guard spans or security signals.
 
 ### Feature support by integration method
 
@@ -142,6 +147,7 @@ AI Guard features vary by integration method, so some features might not be avai
 | Sensitive data findings | Yes | No | Yes | Yes |
 | Sensitive data redaction | No | No | Yes | Yes |
 | Per-call blocking options | No | No | Yes | No |
+| Middleware | Python only | Python only | Python only | No |
 
 ## Specifications and limitations
 
@@ -182,6 +188,10 @@ When your organization exceeds a limit, AI Guard stops evaluating requests, and 
 
 To reduce how many evaluations your agent sends, use the [SDK][11] and call the evaluate method only where you want an evaluation. For example, evaluate only tool calls, or only some tool calls.
 
+Tool calls set to {{< ui >}}Pass{{< /ui >}} or {{< ui >}}Block{{< /ui >}} in [tools policies][18], and messages that match [custom rules][19], skip evaluation and aren't billed. These requests still count toward usage limits.
+
+In Python applications that use automatic or manual integrations, [skip evaluations with middleware][17] for requests that don't need them.
+
 ### Data residency, retention, and privacy
 
 AI Guard processes all evaluations in the US, regardless of your Datadog site.
@@ -207,3 +217,7 @@ External model providers that AI Guard uses for evaluation operate under zero da
 [13]: /help/
 [14]: /tracing/trace_pipeline/trace_retention/
 [15]: /security/ai_guard/setup/http_api/
+[16]: /security/ai_guard/middleware/
+[17]: /security/ai_guard/middleware/#skip-evaluations-for-trusted-traffic
+[18]: /security/ai_guard/policies/#tools-policies
+[19]: /security/ai_guard/policies/#custom-rules

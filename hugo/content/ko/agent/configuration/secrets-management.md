@@ -126,14 +126,7 @@ secret_backend_config:
 
 다음 `aws_session` 필드는 Agent가 AWS에 인증하는 방법을 구성합니다. 모든 필드는 선택 사항입니다. 아무것도 설정하지 않으면 Agent는 [기본 자격 증명 체인][1007](인스턴스 프로필, 환경 변수, 공유 구성 파일 등)을 사용합니다.
 
-| 필드 | 설명 |
-|---|---|
-| `aws_region` | AWS 리전(예: `us-east-1`). |
-| `aws_access_key_id` | 정적 AWS 액세스 키 ID. `aws_secret_access_key`와 함께 사용하세요. |
-| `aws_secret_access_key` | 정적 AWS 시크릿 액세스 키. `aws_access_key_id`와 함께 사용하세요. |
-| `aws_profile` | 공유 AWS 구성 파일(`~/.aws/config`)의 명명된 프로필. |
-| `aws_role_arn` | `sts:AssumeRole`로 맡을 IAM 역할 ARN. |
-| `aws_external_id` | 교차 계정 역할을 맡을 때 전달할 외부 ID. |
+{{% secrets-management/aws-session-options %}}
 
 ##### `force_string` 옵션 {#force-string-option}
 
@@ -146,6 +139,8 @@ secret_backend_config:
   aws_session:
     aws_region: us-east-1
 ```
+
+[1007]: https://docs.aws.amazon.com/sdkref/latest/guide/standardized-credentials.html
 
 {{% /tab %}}
 
@@ -177,12 +172,12 @@ agents:
       eks.amazonaws.com/role-arn: <IAM_ROLE_ARN>
 ```
 
-<div class="alert alert-info"> Agent가 AWS 시크릿에 접근할 수 있도록 권한을 부여하려면 <code>serviceAccountAnnotations</code> 항목을 포함해야 합니다. </div>
+<div class="alert alert-info"> Agent에 AWS 시크릿에 액세스할 권한을 부여하려면 <code>serviceAccountAnnotations</code> 를 포함해야 합니다. </div>
 
 <br>
 
 
-##### 클러스터 검사: cluster check runner 비활성화 {#cluster-check-without-cluster-check-runners-enabled}
+##### 클러스터 검사: 클러스터 검사 러너 비활성화 {#cluster-check-without-cluster-check-runners-enabled}
 
 ```sh
 datadog:
@@ -206,7 +201,7 @@ clusterAgent:
           password: "ENC[secretId;secretKey]"
 ```
 
-##### 클러스터 검사: cluster check runner 활성화 {#cluster-check-with-cluster-check-runners-enabled}
+##### 클러스터 검사: 클러스터 검사 러너 활성화 {#cluster-check-with-cluster-check-runners-enabled}
 
 ```sh
 datadog:
@@ -273,12 +268,12 @@ spec:
 
 ```
 
-<div class="alert alert-info"> Agent가 AWS 시크릿에 접근할 수 있도록 권한을 부여하려면 <code>serviceAccountAnnotations</code> 항목을 포함해야 합니다. </div>
+<div class="alert alert-info"> Agent에 AWS 시크릿에 액세스할 권한을 부여하려면 <code>serviceAccountAnnotations</code> 를 포함해야 합니다. </div>
 
 <br>
 
 
-##### 클러스터 검사: cluster check runner 비활성화 {#cluster-check-without-cluster-check-runners-enabled-1}
+##### 클러스터 검사: 클러스터 검사 러너 비활성화 {#cluster-check-without-cluster-check-runners-enabled-1}
 
 ```sh
 apiVersion: datadoghq.com/v2alpha1
@@ -311,7 +306,7 @@ spec:
 
 <br>
 
-##### 클러스터 검사: cluster check runner 활성화 {#cluster-check-with-cluster-check-runners-enabled-1}
+##### 클러스터 검사: 클러스터 검사 러너 활성화 {#cluster-check-with-cluster-check-runners-enabled-1}
 
 ```sh
 apiVersion: datadoghq.com/v2alpha1
@@ -347,7 +342,7 @@ spec:
 
 ```
 
-**또는**, 네이티브 `spec.global.secretBackend.type` 및 `spec.global.secretBackend.config` 필드 대신 `DD_SECRET_BACKEND_TYPE` 및 `DD_SECRET_BACKEND_CONFIG` 환경 변수를 사용할 수 있습니다. 예시: `DD_SECRET_BACKEND_TYPE="aws.secrets"` 및 `DD_SECRET_BACKEND_CONFIG='{"aws_session":{"aws_region":"<AWS_REGION>"}}'`
+**또는** 네이티브 `spec.global.secretBackend.type` 및 `spec.global.secretBackend.config` 필드 대신 `DD_SECRET_BACKEND_TYPE` 및 `DD_SECRET_BACKEND_CONFIG` 환경 변수를 사용할 수 있습니다. 예시: `DD_SECRET_BACKEND_TYPE="aws.secrets"` 및 `DD_SECRET_BACKEND_CONFIG='{"aws_session":{"aws_region":"<AWS_REGION>"}}'`.
 
 {{% /tab %}}
 {{< /tabs >}}
@@ -397,14 +392,9 @@ property2: "ENC[/DatadogAgent/Production/ParameterKey2]"
 
 다음 `aws_session` 필드는 Agent가 AWS에 인증하는 방법을 구성합니다. 모든 필드는 선택 사항입니다. 아무것도 설정하지 않으면 Agent는 [기본 자격 증명 체인][1007](인스턴스 프로필, 환경 변수, 공유 구성 파일 등)을 사용합니다.
 
-| 필드 | 설명 |
-|---|---|
-| `aws_region` | AWS 리전(예: `us-east-1`). |
-| `aws_access_key_id` | 정적 AWS 액세스 키 ID. `aws_secret_access_key`와 함께 사용하세요. |
-| `aws_secret_access_key` | 정적 AWS 시크릿 액세스 키. `aws_access_key_id`와 함께 사용하세요. |
-| `aws_profile` | 공유 AWS 구성 파일(`~/.aws/config`)의 명명된 프로필. |
-| `aws_role_arn` | `sts:AssumeRole`로 맡을 IAM 역할 ARN. |
-| `aws_external_id` | 교차 계정 역할을 맡을 때 전달할 외부 ID. |
+{{% secrets-management/aws-session-options %}}
+
+[1007]: https://docs.aws.amazon.com/sdkref/latest/guide/standardized-credentials.html
 
 {{% /tab %}}
 
@@ -437,9 +427,9 @@ agents:
       eks.amazonaws.com/role-arn: <IAM_ROLE_ARN>
 ```
 
-<div class="alert alert-info"> Agent에 AWS SSM 파라미터에 액세스할 권한을 부여하려면 <code>serviceAccountAnnotations</code> 항목을 포함해야 합니다. </div>
+<div class="alert alert-info"> Agent에 AWS SSM 파라미터에 액세스할 권한을 부여하려면 <code>serviceAccountAnnotations</code> 를 포함해야 합니다. </div>
 
-##### 클러스터 검사: cluster check runner 비활성화 {#cluster-check-without-cluster-check-runners-enabled-2}
+##### 클러스터 검사: 클러스터 검사 러너 비활성화 {#cluster-check-without-cluster-check-runners-enabled-2}
 
 ```yaml
 datadog:
@@ -464,7 +454,7 @@ clusterAgent:
           password: "ENC[/DatadogAgent/Production/ParameterKey]"
 ```
 
-##### 클러스터 검사: cluster check runner 활성화 {#cluster-check-with-cluster-check-runners-enabled-2}
+##### 클러스터 검사: 클러스터 검사 러너 활성화 {#cluster-check-with-cluster-check-runners-enabled-2}
 
 ```yaml
 datadog:
@@ -531,9 +521,9 @@ spec:
 
 ```
 
-<div class="alert alert-info"> Agent에 AWS SSM 파라미터에 액세스할 권한을 부여하려면 <code>serviceAccountAnnotations</code> 항목을 포함해야 합니다. </div>
+<div class="alert alert-info"> Agent에 AWS SSM 파라미터에 액세스할 권한을 부여하려면 <code>serviceAccountAnnotations</code> 를 포함해야 합니다. </div>
 
-##### 클러스터 검사: cluster check runner 비활성화 {#cluster-check-without-cluster-check-runners-enabled-3}
+##### 클러스터 검사: 클러스터 검사 러너 비활성화 {#cluster-check-without-cluster-check-runners-enabled-3}
 
 ```yaml
 apiVersion: datadoghq.com/v2alpha1
@@ -564,7 +554,7 @@ spec:
                 password: "ENC[/DatadogAgent/Production/ParameterKey]"
 ```
 
-##### 클러스터 검사: cluster check runner 활성화 {#cluster-check-with-cluster-check-runners-enabled-3}
+##### 클러스터 검사: 클러스터 검사 러너 활성화 {#cluster-check-with-cluster-check-runners-enabled-3}
 
 ```yaml
 apiVersion: datadoghq.com/v2alpha1
@@ -600,7 +590,7 @@ spec:
 
 ```
 
-**또는**, 네이티브 `spec.global.secretBackend.type` 및 `spec.global.secretBackend.config` 필드 대신 `DD_SECRET_BACKEND_TYPE` 및 `DD_SECRET_BACKEND_CONFIG` 환경 변수를 사용할 수 있습니다. 예시: `DD_SECRET_BACKEND_TYPE="aws.ssm"` 및 `DD_SECRET_BACKEND_CONFIG='{"aws_session":{"aws_region":"<AWS_REGION>"}}'`
+**또는** 네이티브 `spec.global.secretBackend.type` 및 `spec.global.secretBackend.config` 필드 대신 `DD_SECRET_BACKEND_TYPE` 및 `DD_SECRET_BACKEND_CONFIG` 환경 변수를 사용할 수 있습니다. 예시: `DD_SECRET_BACKEND_TYPE="aws.ssm"` 및 `DD_SECRET_BACKEND_CONFIG='{"aws_session":{"aws_region":"<AWS_REGION>"}}'`.
 
 {{% /tab %}}
 {{< /tabs >}}
@@ -660,20 +650,9 @@ api_key: "ENC[secretKeyNameInKeyVault]"
 
 다음 `azure_session` 필드는 Agent가 Azure에 인증하는 방법을 제어합니다. 모든 필드는 선택 사항입니다. 아무것도 설정하지 않으면 Agent는 [기본 Azure 자격 증명][2001](환경 변수, 워크로드 ID, 시스템 할당 관리형 ID, Azure CLI 등)으로 폴백됩니다.
 
-| 필드 | 설명 |
-|---|---|
-| `azure_client_id` | 사용자 할당 관리형 ID 또는 서비스 주체의 클라이언트 ID. |
-| `azure_tenant_id` | 서비스 주체 인증을 위한 테넌트 ID. `azure_client_id` 및 클라이언트 암호 또는 인증서와 함께 필요합니다. |
-| `azure_client_secret` | 서비스 주체 인증을 위한 클라이언트 암호. |
-| `azure_client_certificate_path` | 서비스 주체 인증서 인증을 위한 PEM 또는 PKCS12 인증서 파일의 경로. |
-| `azure_client_certificate_password` | 인증서 파일의 비밀번호(비밀번호로 보호된 경우). |
-| `azure_client_send_certificate_chain` | 인증서 인증을 사용할 때 전체 인증서 체인을 보내려면 `true`로 설정하세요. |
+{{% secrets-management/azure-session-options %}}
 
-제공된 필드에 따라 인증이 선택됩니다.
-- **시크릿을 사용하는 서비스 주체**: `azure_tenant_id` + `azure_client_id` + `azure_client_secret`
-- **인증서를 사용하는 서비스 주체**: `azure_tenant_id` + `azure_client_id` + `azure_client_certificate_path`
-- **사용자 할당 관리형 ID**: `azure_client_id`만
-- **기본 Azure 자격 증명**(권장): 모든 `azure_session` 필드 생략
+[2001]: https://learn.microsoft.com/en-us/azure/developer/go/azure-sdk-authentication
 
 {{% /tab %}}
 
@@ -701,7 +680,7 @@ datadog:
           password: "ENC[secretKeyNameInKeyVault]"
 ```
 
-##### 클러스터 검사: cluster check runner 비활성화 {#cluster-check-without-cluster-check-runners-enabled-4}
+##### 클러스터 검사: 클러스터 검사 러너 비활성화 {#cluster-check-without-cluster-check-runners-enabled-4}
 
 ```sh
 datadog:
@@ -721,7 +700,7 @@ clusterAgent:
           password: "ENC[secretKeyNameInKeyVault]"
 ```
 
-##### 클러스터 검사: cluster check runner 활성화 {#cluster-check-with-cluster-check-runners-enabled-4}
+##### 클러스터 검사: 클러스터 검사 러너 활성화 {#cluster-check-with-cluster-check-runners-enabled-4}
 
 ```sh
 datadog:
@@ -780,7 +759,7 @@ spec:
                  password: "ENC[secretKeyNameInKeyVault]"
 ```
 
-##### 클러스터 검사: cluster check runner 비활성화 {#cluster-check-without-cluster-check-runners-enabled-5}
+##### 클러스터 검사: 클러스터 검사 러너 비활성화 {#cluster-check-without-cluster-check-runners-enabled-5}
 
 ```sh
 apiVersion: datadoghq.com/v2alpha1
@@ -808,7 +787,7 @@ spec:
                 password: "ENC[secretKeyNameInKeyVault]"
 ```
 
-##### 클러스터 검사: cluster check runner 활성화 {#cluster-check-with-cluster-check-runners-enabled-5}
+##### 클러스터 검사: 클러스터 검사 러너 활성화 {#cluster-check-with-cluster-check-runners-enabled-5}
 
 ```sh
 apiVersion: datadoghq.com/v2alpha1
@@ -839,7 +818,7 @@ spec:
                 password: "ENC[secretKeyNameInKeyVault]"
 ```
 
-**또는**, 네이티브 `spec.global.secretBackend.type` 및 `spec.global.secretBackend.config` 필드 대신 `DD_SECRET_BACKEND_TYPE` 및 `DD_SECRET_BACKEND_CONFIG` 환경 변수를 사용할 수 있습니다.
+**또는** 네이티브 `spec.global.secretBackend.type` 및 `spec.global.secretBackend.config` 필드 대신 `DD_SECRET_BACKEND_TYPE` 및 `DD_SECRET_BACKEND_CONFIG` 환경 변수를 사용할 수 있습니다.
 
 {{% /tab %}}
 {{< /tabs >}}
@@ -960,7 +939,7 @@ datadog:
           password: "ENC[secret-name]"
 ```
 
-##### 클러스터 검사: cluster check runner 비활성화 {#cluster-check-without-cluster-check-runners-enabled-6}
+##### 클러스터 검사: 클러스터 검사 러너 비활성화 {#cluster-check-without-cluster-check-runners-enabled-6}
 
 ```sh
 datadog:
@@ -979,7 +958,7 @@ clusterAgent:
           password: "ENC[secret-name]"
 ```
 
-##### 클러스터 검사: cluster check runner 활성화 {#cluster-check-with-cluster-check-runners-enabled-6}
+##### 클러스터 검사: 클러스터 검사 러너 활성화 {#cluster-check-with-cluster-check-runners-enabled-6}
 
 ```sh
 datadog:
@@ -1036,7 +1015,7 @@ spec:
                  password: "ENC[secret-name]"
 ```
 
-##### 클러스터 검사: cluster check runner 비활성화 {#cluster-check-without-cluster-check-runners-enabled-7}
+##### 클러스터 검사: 클러스터 검사 러너 비활성화 {#cluster-check-without-cluster-check-runners-enabled-7}
 
 ```sh
 apiVersion: datadoghq.com/v2alpha1
@@ -1063,7 +1042,7 @@ spec:
                 password: "ENC[secret-name]"
 ```
 
-##### 클러스터 검사: cluster check runner 활성화 {#cluster-check-with-cluster-check-runners-enabled-7}
+##### 클러스터 검사: 클러스터 검사 러너 활성화 {#cluster-check-with-cluster-check-runners-enabled-7}
 
 ```sh
 apiVersion: datadoghq.com/v2alpha1
@@ -1093,7 +1072,7 @@ spec:
                 password: "ENC[secret-name]"
 ```
 
-**또는**, 네이티브 `spec.global.secretBackend.type` 및 `spec.global.secretBackend.config` 필드 대신 `DD_SECRET_BACKEND_TYPE` 및 `DD_SECRET_BACKEND_CONFIG` 환경 변수를 사용할 수 있습니다.
+**또는** 네이티브 `spec.global.secretBackend.type` 및 `spec.global.secretBackend.config` 필드 대신 `DD_SECRET_BACKEND_TYPE` 및 `DD_SECRET_BACKEND_CONFIG` 환경 변수를 사용할 수 있습니다.
 
 {{% /tab %}}
 {{< /tabs >}}
@@ -1117,7 +1096,7 @@ Datadog Agent는 `;` 구분 기호를 사용하여 JSON 형식 시크릿의 특�
 
 지원되는 HashiCorp 서비스는 다음과 같습니다.
 
-|  secret_backend_type 값                               | HashiCorp 서비스                                  |
+| secret_backend_type 값                               | HashiCorp 서비스                                  |
 | ------------------------------------------ | -------------------------------------------------- |
 | `hashicorp.vault` | [HashiCorp Vault(Secrets Engine 버전 1 및 2)][3000] |
 
@@ -1218,33 +1197,13 @@ secret_backend_config:
 
 다음 `vault_session` 필드는 Agent가 Vault에 인증하는 방법을 제어합니다.
 
-| 필드 | 설명 |
-|---|---|
-| `vault_auth_type` | 인증 메서드. 지원되는 값: `aws`, `kubernetes`. 설정하지 않으면 제공된 자격 증명에 따라 AppRole, userpass 또는 LDAP가 사용됩니다. |
-| `vault_role_id` | AppRole 역할 ID. `vault_secret_id`와 함께 사용하세요. |
-| `vault_secret_id` | AppRole 시크릿 ID. `vault_role_id`와 함께 사용하세요. |
-| `vault_username` | userpass 인증을 위한 사용자 이름. `vault_password`와 함께 사용하세요. |
-| `vault_password` | userpass 인증을 위한 비밀번호. `vault_username`과 함께 사용하세요. |
-| `vault_ldap_username` | LDAP 인증을 위한 사용자 이름. `vault_ldap_password`와 함께 사용하세요. |
-| `vault_ldap_password` | LDAP 인증을 위한 비밀번호. `vault_ldap_username`과 함께 사용하세요. |
-| `vault_aws_role` | AWS IAM 인증을 위한 Vault 역할 이름. `vault_auth_type: aws`일 때 필수입니다. |
-| `vault_aws_iam_server_id` | 재전송 공격을 방지하는 데 사용되는 `X-Vault-AWS-IAM-Server-ID` 헤더의 값. |
-| `aws_region` | IAM 인증 요청을 위한 AWS 리전. 기본값은 `us-east-1`입니다. |
-| `vault_kubernetes_role` | Kubernetes 인증을 위한 Vault 역할 이름. `vault_auth_type: kubernetes`일 때 필수입니다. |
-| `vault_kubernetes_jwt` | 문자열 형태의 Kubernetes 서비스 계정 JWT 토큰. |
-| `vault_kubernetes_jwt_path` | Kubernetes JWT 토큰 파일의 경로. 기본값은 `/var/run/secrets/kubernetes.io/serviceaccount/token`입니다. |
-| `vault_kubernetes_mount_path` | Kubernetes 인증 방법을 위한 Vault 마운트 경로. |
-| `implicit_auth` | 인증을 건너뛰고 Vault 클라이언트 환경에 이미 설정된 토큰(예: `VAULT_TOKEN`)을 사용하려면 `true`로 설정하세요. |
+{{% secrets-management/vault-session-options %}}
 
-##### Vault `secret_backend_config`를 위한 기타 {#other-secret-backend-config-options-for-vault} 옵션
+##### Vault {#other-secret-backend-config-options-for-vault}를 위한 기타 `secret_backend_config` 옵션
 
 다음 최상위 수준 `secret_backend_config` 필드도 적용됩니다.
 
-| 필드 | 설명 |
-|---|---|
-| `vault_address` | Vault 서버 주소(예: `http://myvaultaddress.net`). `VAULT_ADDR` 환경 변수로도 설정할 수 있습니다. |
-| `vault_token` | 정적 Vault 토큰. 인증 방법에 의존하지 않을 때 사용하세요. |
-| `vault_namespace` | Vault Enterprise 환경을 위한 Vault 네임스페이스. |
+{{% secrets-management/vault-secret-backend-config-options %}}
 
 ##### TLS 구성(`vault_tls_config`){#tls-configuration-vault-tls-config}
 
@@ -1261,22 +1220,15 @@ secret_backend_config:
     insecure: false
 ```
 
-| 필드 | 설명 |
-|---|---|
-| `ca_cert` | PEM 인코딩된 CA 인증서 파일의 경로. |
-| `ca_path` | PEM 인코딩된 CA 인증서 파일이 포함된 디렉터리의 경로. |
-| `client_cert` | mTLS용 PEM 인코딩된 클라이언트 인증서 파일의 경로. |
-| `client_key` | 클라이언트 인증서용 프라이빗 키 파일의 경로. |
-| `tls_server` | TLS SNI 확인을 위한 예상 서버 이름. |
-| `insecure` | TLS 인증서 확인을 비활성화하려면 `true`로 설정하세요. 프로덕션 환경에서는 사용하지 마세요. |
+{{% secrets-management/vault-tls-config %}}
 
 {{% /tab %}}
 
 {{% tab "Helm" %}}
 
-다음 구성을 사용하여 Datadog Agent가 HashiCorp Vault를 사용해 Helm의 시크릿을 확인하도록 구성하세요. 이 방식은 Agent에 자동으로 마운트된 ServiceAccount 토큰을 사용하는 Vault의 `kubernetes` 인증 방식을 사용하므로 Agent에 추가 Kubernetes RBAC이나 주석이 필요하지 않습니다. Vault 자체에는 해당 토큰을 검증하기 위한 RBAC 권한이 필요합니다. 위의 [Kubernetes 인증 방식 지침](#kubernetes-auth-method-instructions)을 참조하세요.
+다음 구성을 사용하여 Datadog Agent가 HashiCorp Vault를 사용해 Helm의 시크릿을 확인하도록 구성하세요. 이 방식은 Agent에 자동으로 마운팅된 ServiceAccount 토큰을 사용하는 Vault의 `kubernetes` 인증 방식을 사용하므로 Agent에 추가 Kubernetes RBAC나 주석이 필요하지 않습니다. Vault 자체에는 해당 토큰을 검증하기 위한 RBAC 권한이 필요합니다. 위의 [Kubernetes 인증 방식 지침](#kubernetes-auth-method-instructions)을 참조하세요.
 
-**참고**: Vault 서버에서 `kubernetes` 인증 방식을 활성화하고 `vault_kubernetes_role`을 Agent의 ServiceAccount 이름 및 네임스페이스에 바인딩하세요. 자세한 내용은 위의 [Kubernetes 인증 방식 지침](#kubernetes-auth-method-instructions)과 공식 [HashiCorp Vault Kubernetes 인증 방식 문서][3005]를 참조하세요.
+**참고**: Vault 서버에서 `kubernetes` 인증 방식을 활성화하고 `vault_kubernetes_role`을 Agent의 ServiceAccount 이름 및 네임스페이스에 바인딩하세요. 자세한 내용은 위의 [Kubernetes 인증 방식 지침](#kubernetes-auth-method-instructions)과 공식 [HashiCorp Vault Kubernetes 인증 방식 설명서][3005]를 참조하세요.
 
 ##### 통합 검사 {#integration-check-8}
 
@@ -1301,7 +1253,7 @@ datadog:
           password: "ENC[/Datadog/Production;apikey]"
 ```
 
-##### 클러스터 검사: cluster check runner 비활성화 {#cluster-check-without-cluster-check-runners-enabled-8}
+##### 클러스터 검사: 클러스터 검사 러너 비활성화 {#cluster-check-without-cluster-check-runners-enabled-8}
 
 ```yaml
 datadog:
@@ -1324,7 +1276,7 @@ clusterAgent:
           password: "ENC[/Datadog/Production;apikey]"
 ```
 
-##### 클러스터 검사: cluster check runner 활성화 {#cluster-check-with-cluster-check-runners-enabled-8}
+##### 클러스터 검사: 클러스터 검사 러너 활성화 {#cluster-check-with-cluster-check-runners-enabled-8}
 
 ```yaml
 datadog:
@@ -1353,9 +1305,9 @@ clusterChecksRunner:
 
 {{% tab "Operator" %}}
 
-다음 구성을 사용하여 Datadog Agent가 HashiCorp Vault를 사용해 Datadog Operator로 시크릿을 확인하도록 구성하세요. 이 방식은 Agent에 자동으로 마운트된 ServiceAccount 토큰을 사용하는 Vault의 `kubernetes` 인증 방식을 사용하므로 Agent에 추가 Kubernetes RBAC이나 주석이 필요하지 않습니다. Vault 자체에는 해당 토큰을 검증하기 위한 RBAC 권한이 필요합니다. 위의 [Kubernetes 인증 방식 지침](#kubernetes-auth-method-instructions)을 참조하세요.
+다음 구성을 사용하여 Datadog Agent가 HashiCorp Vault를 사용해 Datadog Operator로 시크릿을 확인하도록 구성하세요. 이 방식은 Agent에 자동으로 마운팅된 ServiceAccount 토큰을 사용하는 Vault의 `kubernetes` 인증 방식을 사용하므로 Agent에 추가 Kubernetes RBAC나 주석이 필요하지 않습니다. Vault 자체에는 해당 토큰을 검증하기 위한 RBAC 권한이 필요합니다. 위의 [Kubernetes 인증 방식 지침](#kubernetes-auth-method-instructions)을 참조하세요.
 
-**참고**: 네이티브 `secretBackend` 필드를 사용하려면 Datadog Operator v1.29.0 이상이 필요합니다. Vault 서버에서 `kubernetes` 인증 방식을 활성화하고 `vault_kubernetes_role`을 Agent의 ServiceAccount 이름 및 네임스페이스에 바인딩하세요. 자세한 내용은 위의 [Kubernetes 인증 방식 지침](#kubernetes-auth-method-instructions)과 공식 [HashiCorp Vault Kubernetes 인증 방식 문서][3005]를 참조하세요.
+**참고**: 네이티브 `secretBackend` 필드를 사용하려면 Datadog Operator v1.29.0 이상이 필요합니다. Vault 서버에서 `kubernetes` 인증 방식을 활성화하고 `vault_kubernetes_role`을 Agent의 ServiceAccount 이름 및 네임스페이스에 바인딩하세요. 자세한 내용은 위의 [Kubernetes 인증 방식 지침](#kubernetes-auth-method-instructions)과 공식 [HashiCorp Vault Kubernetes 인증 방식 설명서][3005]를 참조하세요.
 
 ##### 통합 검사 {#integration-check-9}
 
@@ -1388,7 +1340,7 @@ spec:
                 password: "ENC[/Datadog/Production;apikey]"
 ```
 
-##### 클러스터 검사: cluster check runner 비활성화 {#cluster-check-without-cluster-check-runners-enabled-9}
+##### 클러스터 검사: 클러스터 검사 러너 비활성화 {#cluster-check-without-cluster-check-runners-enabled-9}
 
 ```yaml
 apiVersion: datadoghq.com/v2alpha1
@@ -1418,7 +1370,7 @@ spec:
                 password: "ENC[/Datadog/Production;apikey]"
 ```
 
-##### 클러스터 검사: cluster check runner 활성화 {#cluster-check-with-cluster-check-runners-enabled-9}
+##### 클러스터 검사: 클러스터 검사 러너 활성화 {#cluster-check-with-cluster-check-runners-enabled-9}
 
 ```yaml
 apiVersion: datadoghq.com/v2alpha1
@@ -1451,7 +1403,7 @@ spec:
                 password: "ENC[/Datadog/Production;apikey]"
 ```
 
-**또는**, 네이티브 `spec.global.secretBackend.type` 및 `spec.global.secretBackend.config` 필드 대신 `DD_SECRET_BACKEND_TYPE` 및 `DD_SECRET_BACKEND_CONFIG` 환경 변수를 사용할 수 있습니다. 예시: `DD_SECRET_BACKEND_TYPE="hashicorp.vault"` 및 `DD_SECRET_BACKEND_CONFIG='{"vault_address":"https://myvaultaddress.net","vault_session":{"vault_auth_type":"kubernetes","vault_kubernetes_role":"<VAULT_ROLE>","vault_kubernetes_mount_path":"auth/kubernetes/login"}}'`
+**또는** 네이티브 `spec.global.secretBackend.type` 및 `spec.global.secretBackend.config` 필드 대신 `DD_SECRET_BACKEND_TYPE` 및 `DD_SECRET_BACKEND_CONFIG` 환경 변수를 사용할 수 있습니다. 예시: `DD_SECRET_BACKEND_TYPE="hashicorp.vault"` 및 `DD_SECRET_BACKEND_CONFIG='{"vault_address":"https://myvaultaddress.net","vault_session":{"vault_auth_type":"kubernetes","vault_kubernetes_role":"<VAULT_ROLE>","vault_kubernetes_mount_path":"auth/kubernetes/login"}}'`.
 
 {{% /tab %}}
 {{< /tabs >}}
@@ -1471,7 +1423,7 @@ spec:
 ##### 전제 조건 {#prerequisites}
 
 Kubernetes 시크릿 백엔드를 사용하려면 다음이 필요합니다.
-- **ServiceAccount 자격 증명**: 기본적으로 자동 마운팅된 ServiceAccount 토큰(`automountServiceAccountToken: true`, 자세한 내용은 [Kubernetes 설명서](https://kubernetes.io/docs/tasks/configure-pod-container/configure-service-account/#opt-out-of-api-credential-automounting) 참조)를 사용합니다. 필요한 경우, 사용자 지정 경로를 구성할 수 있습니다.
+- **ServiceAccount 자격 증명**: 기본적으로 자동으로 마운팅된 ServiceAccount 토큰(`automountServiceAccountToken: true`, 자세한 내용은 [Kubernetes 설명서](https://kubernetes.io/docs/tasks/configure-pod-container/configure-service-account/#opt-out-of-api-credential-automounting) 참조)을 사용합니다. 필요한 경우, 사용자 지정 경로를 구성할 수 있습니다.
 - **RBAC 권한**: Agent의 ServiceAccount는 대상 네임스페이스의 시크릿을 읽을 수 있는 권한이 있어야 합니다.
 - **네트워크 액세스**: Agent 포드가 Kubernetes API 서버에 연결할 수 있어야 합니다.
 
@@ -1528,7 +1480,7 @@ ENC 표기법 형식은 `namespace/secret-name;key`입니다.
 - `secret-name`: Secret 리소스 이름
 - `key`: Secret의 data 필드에서 추출할 특정 키
 
-**예를 들어,** `secrets-ns` 네임스페이스에 다음과 같은 Secret이 있다고 가정합니다.
+**예:** `secrets-ns` 네임스페이스에 Secret이 있을 경우
 
 ```yaml
 apiVersion: v1
@@ -1575,9 +1527,9 @@ datadog:
     value: "ENC[secrets-ns/dd-api-key;api_key]"
 ```
 
-**참고:** 시크릿 백엔드를 사용해 API 키를 해석할 경우 Helm 차트 검증을 위해 자리표시자 `apiKey`가 필요합니다. `DD_API_KEY` 환경 변수가 이를 재정의합니다. 시크릿을 포함하는 각 네임스페이스에 RBAC(Role + RoleBinding)를 수동으로 생성해야 합니다. 자세한 내용은 [RBAC 설정](#rbac-setup) 섹션을 참조하세요.
+**참고:** 시크릿 백엔드를 사용해 API 키를 해석할 경우 Helm 차트 검증을 위해 플레이스홀더 `apiKey`가 필요합니다. `DD_API_KEY` 환경 변수가 이를 재정의합니다. 시크릿을 포함하는 각 네임스페이스에 RBAC(Role + RoleBinding)를 수동으로 생성해야 합니다. 자세한 내용은 [RBAC 설정](#rbac-setup) 섹션을 참조하세요.
 
-**또는**, 네이티브 `datadog.secretBackend.type` 필드 대신 `DD_SECRET_BACKEND_TYPE` 환경 변수를 사용할 수 있습니다.
+**또는** 네이티브 `datadog.secretBackend.type` 필드 대신 `DD_SECRET_BACKEND_TYPE` 환경 변수를 사용할 수 있습니다.
 
 {{% /tab %}}
 
@@ -1606,9 +1558,9 @@ spec:
         value: "ENC[secrets-ns/dd-api-key;api_key]"
 ```
 
-**참고:** API 키를 확인하는 데 시크릿 백엔드를 사용할 때, 자리표시자 API 키가 Operator 검증을 충족합니다. `DD_API_KEY` 환경 변수가 이를 재정의합니다. 시크릿을 포함하는 각 네임스페이스에 RBAC(Role + RoleBinding)를 수동으로 생성해야 합니다. 자세한 내용은 [RBAC 설정](#rbac-setup) 섹션을 참조하세요.
+**참고:** API 키를 확인하는 데 시크릿 백엔드를 사용할 때 플레이스홀더 API 키가 Operator 검증을 충족합니다. `DD_API_KEY` 환경 변수가 이를 재정의합니다. 시크릿을 포함하는 각 네임스페이스에 RBAC(Role + RoleBinding)를 수동으로 생성해야 합니다. 자세한 내용은 [RBAC 설정](#rbac-setup) 섹션을 참조하세요.
 
-**또는**, 네이티브 `spec.global.secretBackend.type` 필드 대신 `DD_SECRET_BACKEND_TYPE` 환경 변수를 사용할 수 있습니다.
+**또는** 네이티브 `spec.global.secretBackend.type` 필드 대신 `DD_SECRET_BACKEND_TYPE` 환경 변수를 사용할 수 있습니다.
 
 {{% /tab %}}
 {{< /tabs >}}
@@ -1641,7 +1593,7 @@ datadog:
     enableGlobalPermissions: true
 ```
 
-**또는**, 네이티브 `datadog.secretBackend.type` 및 `datadog.secretBackend.config` 필드 대신 `DD_SECRET_BACKEND_TYPE` 및 `DD_SECRET_BACKEND_CONFIG` 환경 변수를 사용할 수 있습니다.
+**또는** 네이티브 `datadog.secretBackend.type` 및 `datadog.secretBackend.config` 필드 대신 `DD_SECRET_BACKEND_TYPE` 및 `DD_SECRET_BACKEND_CONFIG` 환경 변수를 사용할 수 있습니다.
 
 {{% /tab %}}
 
@@ -1659,7 +1611,7 @@ spec:
         ca_path: /custom/path/to/ca.crt
 ```
 
-**또는**, 네이티브 `spec.global.secretBackend.type` 및 `spec.global.secretBackend.config` 필드 대신 `DD_SECRET_BACKEND_TYPE` 및 `DD_SECRET_BACKEND_CONFIG` 환경 변수를 사용할 수 있습니다.
+**또는** 네이티브 `spec.global.secretBackend.type` 및 `spec.global.secretBackend.config` 필드 대신 `DD_SECRET_BACKEND_TYPE` 및 `DD_SECRET_BACKEND_CONFIG` 환경 변수를 사용할 수 있습니다.
 
 {{% /tab %}}
 {{< /tabs >}}
@@ -1691,7 +1643,7 @@ datadog:
     enableGlobalPermissions: true
 ```
 
-**또는**, 네이티브 `datadog.secretBackend.type` 및 `datadog.secretBackend.config` 필드 대신 `DD_SECRET_BACKEND_TYPE` 및 `DD_SECRET_BACKEND_CONFIG` 환경 변수를 사용할 수 있습니다.
+**또는** 네이티브 `datadog.secretBackend.type` 및 `datadog.secretBackend.config` 필드 대신 `DD_SECRET_BACKEND_TYPE` 및 `DD_SECRET_BACKEND_CONFIG` 환경 변수를 사용할 수 있습니다.
 
 {{% /tab %}}
 
@@ -1708,7 +1660,7 @@ spec:
         api_server: https://{KUBERNETES_SERVICE_HOST}:{KUBERNETES_SERVICE_PORT}
 ```
 
-**또는**, 네이티브 `spec.global.secretBackend.type` 및 `spec.global.secretBackend.config` 필드 대신 `DD_SECRET_BACKEND_TYPE` 및 `DD_SECRET_BACKEND_CONFIG` 환경 변수를 사용할 수 있습니다.
+**또는** 네이티브 `spec.global.secretBackend.type` 및 `spec.global.secretBackend.config` 필드 대신 `DD_SECRET_BACKEND_TYPE` 및 `DD_SECRET_BACKEND_CONFIG` 환경 변수를 사용할 수 있습니다.
 
 {{% /tab %}}
 {{< /tabs >}}
@@ -1727,7 +1679,7 @@ spec:
 
 ##### 전제 조건 {#prerequisites-1}
 
-Docker 시크릿 백엔드는 [Docker Swarm 시크릿][6002] 및 [Docker Compose 시크릿][6003]을 둘 다 지원합니다. 기본적으로 Swarm과 Compose는 시크릿을 컨테이너 내부의 파일로 자동 마운트하며 위치는 Linux의 경우 `/run/secrets`, Windows의 경우 `C:\ProgramData\Docker\secrets`입니다.
+Docker 시크릿 백엔드는 [Docker Swarm 시크릿][6002] 및 [Docker Compose 시크릿][6003]을 둘 다 지원합니다. 기본적으로 Swarm과 Compose는 시크릿을 컨테이너 내부의 파일로 자동 마운팅하며 위치는 Linux의 경우 `/run/secrets`, Windows의 경우 `C:\ProgramData\Docker\secrets`입니다.
 
 **참고**: Compose 시크릿은 파일 기반(로컬 파일 참조) 또는 외부 방식(기존 Swarm 시크릿 참조)일 수 있습니다.
 
@@ -1774,7 +1726,7 @@ docker service create \
   registry.datadoghq.com/agent:latest
 ```
 
-시크릿 `dd_api_key`은 자동으로 `/run/secrets/dd_api_key`에 마운팅되며 Agent는 `docker.secrets` 백엔드를 사용하여 이를 읽습니다.
+시크릿 `dd_api_key`는 자동으로 `/run/secrets/dd_api_key`에 마운팅되며 Agent는 `docker.secrets` 백엔드를 사용하여 이를 읽습니다.
 
 ##### Docker Compose 예시 {#docker-compose-example}
 
@@ -1813,7 +1765,7 @@ secrets:
 |`file.text`          |[TEXT][4003]                        |                            |
 
 ##### 파일 권한 {#file-permissions}
-파일 백엔드는 구성된 JSON, YAML 또는 TEXT 파일에 대한 **읽기** 권한만 필요합니다. 이 권한은 로컬 Datadog Agent 사용자(Linux에서는 `dd-agent`, Windows에서는 `ddagentuser`)에게 부여해야 합니다.
+파일 백엔드는 구성된 JSON, YAML 또는 TEXT 파일에 대한 **읽기** 권한만 필요로 합니다. 이 권한은 로컬 Datadog Agent 사용자(Linux에서는 `dd-agent`, Windows에서는 `ddagentuser`)에게 부여해야 합니다.
 
 
 {{< tabs >}}
@@ -1833,7 +1785,7 @@ JSON 파일을 사용해 시크릿을 로컬로 저장할 수 있습니다.
 }
 ```
 
-이 구성을 사용해 해당 파일의 시크릿을 풀링할 수 있습니다.
+이 구성을 사용해 해당 파일의 시크릿을 가져올 수 있습니다.
 
 ```yaml
 # datadog.yaml
@@ -1860,7 +1812,7 @@ YAML 파일을 사용해 시크릿을 로컬로 저장할 수 있습니다.
 datadog_api_key: your api key
 ```
 
-다음 구성을 사용해 해당 파일에서 시크릿을 풀링할 수 있습니다.
+다음 구성을 사용해 해당 파일에서 시크릿을 가져올 수 있습니다.
 
 ```yaml
 # datadog.yaml
@@ -1881,21 +1833,21 @@ secret_backend_config:
 
 개별 텍스트 파일을 사용해 시크릿을 로컬로 저장할 수 있습니다.
 
-예를 들어, `/path/to/secrets/`에 다음 파일들이 있다고 가정합니다.
+예를 들어, `/path/to/secrets/`에 다음 텍스트 파일이 있다고 가정합니다.
 
-`/path/to/secrets/dd_api_key` 파일 내용:
+`/path/to/secrets/dd_api_key`에 포함된 내용:
 
 ```
 your_api_key_value
 ```
 
-`/path/to/secrets/dd_app_key` 파일 내용:
+`/path/to/secrets/dd_app_key`에 포함된 내용:
 
 ```
 your_app_key_value
 ```
 
-이 구성을 사용해 시크릿을 풀링할 수 있습니다.
+이 구성을 사용해 해당 파일에서 시크릿을 가져올 수 있습니다.
 
 ```yaml
 # datadog.yaml
@@ -1920,7 +1872,7 @@ secret_backend_config:
 
 ##### Helm 또는 Datadog Operator로 배포 {#deploying-with-helm-or-the-datadog-operator}
 
-Helm 또는 Datadog Operator와 함께 파일 기반 시크릿 백엔드(`file.json`, `file.yaml` 또는 `file.text`)를 사용하려면 시크릿 파일을 해당 시크릿을 확인하는 모든 Agent 구성 요소에 마운트하세요. 다음 예시에서는 노드 Agent에만 시크릿 파일을 마운트합니다. Cluster Agent 또는 Cluster Checks Runner에 `ENC[]` 값이 포함된 경우 해당 구성 요소에도 동일한 볼륨을 마운트하세요. 필요에 따라 `file.yaml` 또는 `file.text`와 해당 구성 키(`file_path` 또는 `secrets_path`)를 바꿔 사용하세요.
+Helm 또는 Datadog Operator와 함께 파일 기반 시크릿 백엔드(`file.json`, `file.yaml` 또는 `file.text`)를 사용하려면 시크릿 파일을 해당 시크릿을 확인하는 모든 Agent 구성 요소에 마운팅하세요. 다음 예시에서는 노드 Agent에만 시크릿 파일을 마운팅합니다. Cluster Agent 또는 Cluster Checks Runner에 `ENC[]` 값이 포함된 경우 해당 구성 요소에도 동일한 볼륨을 마운팅하세요. 필요에 따라 `file.yaml` 또는 `file.text`와 해당 구성 키(`file_path` 또는 `secrets_path`)를 바꿔 사용하세요.
 
 {{< tabs >}}
 {{% tab "Helm" %}}
@@ -1943,7 +1895,7 @@ agents:
       readOnly: true
 ```
 
-**또는**, 네이티브 `datadog.secretBackend.type` 및 `datadog.secretBackend.config` 필드 대신 `DD_SECRET_BACKEND_TYPE` 및 `DD_SECRET_BACKEND_CONFIG` 환경 변수를 사용할 수 있습니다.
+**또는** 네이티브 `datadog.secretBackend.type` 및 `datadog.secretBackend.config` 필드 대신 `DD_SECRET_BACKEND_TYPE` 및 `DD_SECRET_BACKEND_CONFIG` 환경 변수를 사용할 수 있습니다.
 
 {{% /tab %}}
 
@@ -1976,7 +1928,7 @@ spec:
               readOnly: true
 ```
 
-**또는**, 네이티브 `spec.global.secretBackend.type` 및 `spec.global.secretBackend.config` 필드 대신 `DD_SECRET_BACKEND_TYPE` 및 `DD_SECRET_BACKEND_CONFIG` 환경 변수를 사용할 수 있습니다.
+**또는** 네이티브 `spec.global.secretBackend.type` 및 `spec.global.secretBackend.config` 필드 대신 `DD_SECRET_BACKEND_TYPE` 및 `DD_SECRET_BACKEND_CONFIG` 환경 변수를 사용할 수 있습니다.
 
 {{% /tab %}}
 {{< /tabs >}}
@@ -1995,7 +1947,7 @@ spec:
 
 ##### 전제 조건 {#prerequisites-2}
 
-이 백엔드는 Windows에서만 지원됩니다. 레지스트리 키는 Datadog Agent가 실행되는 계정(기본값: `ddagentuser`)에서 읽을 수 있어야 합니다. `HKLM` 아래의 키는 기본적으로 모든 로컬 사용자가 읽을 수 있습니다. Datadog은 `ddagentuser` 및 `SYSTEM`만 키를 읽을 수 있도록 ACL을 제한할 것을 권장합니다.
+이 백엔드는 Windows에서만 지원됩니다. 레지스트리 키는 Datadog Agent가 실행되는 계정(기본값: `ddagentuser`)에서 읽을 수 있어야 합니다. `HKLM` 아래의 키는 기본적으로 모든 로컬 사용자가 읽을 수 있습니다. `ddagentuser` 및 `SYSTEM`만 키를 읽을 수 있도록 ACL을 제한하는 것이 좋습니다.
 
 ##### 구성 예시 {#configuration-example-9}
 
@@ -2130,7 +2082,7 @@ api_key: ENC[my_yaml;api_key]
 
 ### 옵션 2: Kubernetes 및 Docker용 내장 스크립트 사용 {#option-2-using-the-built-in-script-for-kubernetes-and-docker}
 
-* Agent 버전 7.32 이상에서 이용 가능*
+*Agent 버전 7.32 이상에서 이용 가능*
 
 컨테이너화된 환경의 경우, Datadog Agent의 컨테이너 이미지에 내장 스크립트 `/readsecret_multiple_providers.sh`가 포함됩니다. 이 스크립트는 다음에서 시크릿을 읽는 작업을 지원합니다.
 
@@ -2176,9 +2128,9 @@ DD_SECRET_BACKEND_COMMAND=/readsecret_multiple_providers.sh
 {{% /tab %}}
 {{< /tabs >}}
 
-#### 예: 마운팅된 파일에서 읽기 {#example-reading-from-mounted-files}
+#### 예시: 마운팅된 파일에서 읽기 {#example-reading-from-mounted-files}
 
-Kubernetes는 Agent가 시크릿을 확인하기 위해 읽을 수 있는 포드 안에서 [시크릿을 파일로 노출][2]을 지원합니다.
+Kubernetes는 Agent가 시크릿을 확인하기 위해 읽을 수 있는 포드 안에서 [시크릿을 파일로 노출][2]하는 기능을 지원합니다.
 
 Kubernetes에서는 다음과 같이 시크릿을 볼륨으로 마운팅할 수 있습니다.
 
@@ -2204,13 +2156,13 @@ password: ENC[file@/etc/secret-volume/password]
 
 **참고**:
 - 시크릿은 마운팅되는 포드와 동일한 네임스페이스에 존재해야 합니다.
-- 이 스크립트는 민감한 `/var/run/secrets/kubernetes.io/serviceaccount/token`을 포함한 모든 하위 폴더에 접근할 수 있습니다. 따라서 Datadog에서는 `/var/run/secrets` 대신 전용 폴더를 사용할 것을 권장합니다.
+- 이 스크립트는 민감한 `/var/run/secrets/kubernetes.io/serviceaccount/token`을 포함한 모든 하위 폴더에 액세스할 수 있습니다. 따라서 `/var/run/secrets` 대신 전용 폴더를 사용하는 것이 좋습니다.
 
-[Docker swarm 시크릿][3]은 `/run/secrets` 폴더에 마운팅됩니다. 예를 들어, Docker 시크릿 `db_prod_passsword`는 Agent 컨테이너 내 `/run/secrets/db_prod_password`에 위치합니다. 구성에서는 `ENC[file@/run/secrets/db_prod_password]`로 참조할 수 있습니다.
+[Docker Swarm 시크릿][3]은 `/run/secrets` 폴더에 마운팅됩니다. 예를 들어, Docker 시크릿 `db_prod_passsword`는 Agent 컨테이너 내 `/run/secrets/db_prod_password`에 위치합니다. 구성에서는 `ENC[file@/run/secrets/db_prod_password]`로 참조할 수 있습니다.
 
 #### 예시: 네임스페이스 간 Kubernetes 시크릿 읽기 {#example-reading-a-kubernetes-secret-across-namespaces}
 
-Agent가 다른 네임스페이스의 Secret을 읽어야 하는 경우 `k8s_secret@` 접두사를 사용하세요. 예시는 다음과 같습니다.
+Agent가 다른 네임스페이스의 Secret을 읽어야 하는 경우 `k8s_secret@` 접두사를 사용하세요. 예를 들면 다음과 같습니다.
 
 ```
 password: ENC[k8s_secret@database/database-secret/password]
@@ -2286,7 +2238,7 @@ roleRef:
 
 ### 옵션 3: 사용자 지정 실행 파일 생성 {#option-3-creating-a-custom-executable}
 
-Agent는 시크릿을 검색하기 위해 사용자가 제공하는 외부 실행 파일을 사용합니다. 이 실행 파일은 새 시크릿이 검색되어 Agent의 수명 주기 동안 캐싱될 때 사용됩니다. 시크릿을 업데이트하거나 회전해야 하는 경우, Agent를 재시작해 다시 로드해야 합니다.
+Agent는 시크릿을 검색하기 위해 사용자가 제공하는 외부 실행 파일을 사용합니다. 이 실행 파일은 새 시크릿이 검색되어 Agent의 수명 주기 동안 캐싱될 때 사용됩니다. 시크릿을 업데이트하거나 로테이션해야 하는 경우, Agent를 재시작해 다시 로드해야 합니다.
 
 이렇게 하면 어떤 시크릿 관리 솔루션이든 사용할 수 있고, Agent가 시크릿에 액세스하는 방법을 온전히 통제할 수 있습니다.
 
@@ -2301,8 +2253,8 @@ Agent는 표준 입력을 통해 확인할 시크릿 핸들 목록이 포함된 
 }
 ```
 
-* `version`(string): 형식 버전.
-* `secrets` (문자열 목록): 가져올 시크릿의 핸들 목록.
+* `version`(문자열): 형식 버전입니다.
+* `secrets` (문자열 목록): 각 문자열은 가져올 시크릿의 핸들입니다.
 
 
 실행 파일은 다음 STDOUT 출력으로 응답해야 합니다.
@@ -2314,8 +2266,8 @@ Agent는 표준 입력을 통해 확인할 시크릿 핸들 목록이 포함된 
 }
 ```
 
-* `value`(string): 구성에 사용할 시크릿 값. 오류 발생 시 `null`이 될 수 있습니다.
-* `error` (string): 오류 메시지 또는 `null`.
+* `value`(문자열): 구성에 사용될 시크릿 값입니다. 오류 발생 시 `null`이 될 수 있습니다.
+* `error` (문자열): 오류 메시지 또는 `null`입니다.
 
 시크릿이 확인되지 않으면(0이 아닌 종료 코드를 반환하거나 null이 아닌 오류 반환) Agent가 관련 구성을 무시합니다.
 
@@ -2366,7 +2318,7 @@ func main() {
 }
 ```
 
-이렇게 하면 다음 구성이
+이렇게 하면 구성이
 
 ```yaml
 instances:
@@ -2417,7 +2369,7 @@ Windows에서는 실행 파일이 다음과 같은 요건을 충족해야 합니
 
 **참고**: 실행 파일은 Agent와 동일한 환경 변수를 공유합니다.
 
-##  런타임에 시크릿 새로 고침 {#refreshing-secrets-at-runtime}
+## 런타임 시 시크릿 새로 고침 {#refreshing-secrets-at-runtime}
 
 *Agent 버전 7.67 이상에서 이용 가능*
 
@@ -2436,7 +2388,7 @@ datadog-agent secret refresh
 ```
 
 ### API/APP 키 새로 고침 {#apiapp-key-refresh}
-시크릿으로 풀링한 API/APP 키는 런타임 새로 고침을 지원합니다.
+시크릿으로 가져온 API/APP 키는 런타임 새로 고침을 지원합니다.
 
 이를 활성화하려면 `datadog.yaml`에서 `secret_refresh_interval`(초 단위)을 설정하세요.
 
@@ -2447,11 +2399,11 @@ secret_refresh_interval: 3600  # refresh every hour
 ```
 
 기본적으로 Agent는 최초 새로 고침을 `secret_refresh_interval` 기간 이내에서 무작위로 설정해
-Agent 플릿이 동시에 새로 고쳐지지 않게 합니다. 키는 시작 시에 확인되고, 첫 간격 이내에 한 번 새로 고쳐지며,
+Agent 플릿이 동시에 새로 고쳐지지 않게 합니다. 키는 시작 시에 확인되고 첫 간격 이내에 한 번 새로 고쳐지며
 이후에는 매 간격마다 새로 고쳐집니다.
 
-가동 중지를 방지하려면 플릿 전체가 업데이트된 키를 풀링한 다음에만 기존 키를 무효화하세요. 키 사용량은
-[Fleet Management](https://app.datadoghq.com/fleet) 페이지의 사용량에 영향을 줄 수 있습니다.
+가동 중지를 방지하려면 플릿 전체가 업데이트된 키를 가져온 다음에만 기존 키를 무효화하세요. 키 사용량은
+[Fleet Management](https://app.datadoghq.com/fleet) 페이지에서 추적할 수 있습니다.
 
 이 동작을 비활성화하려면 다음을 설정하세요.
 
@@ -2459,7 +2411,7 @@ Agent 플릿이 동시에 새로 고쳐지지 않게 합니다. 키는 시작 �
 secret_refresh_scatter: false
 ```
 
-###  Autodiscovery 검사 시크릿 새로 고침 {#autodiscovery-check-secrets-refresh}
+### Autodiscovery 검사 시크릿 새로 고침 {#autodiscovery-check-secrets-refresh}
 *Agent 버전 7.76 이상에서 이용 가능*
 
 템플릿이 `ENC[]` 구문을 사용하는 경우 예약된 [Autodiscovery][1] 검사가 런타임에 시크릿을 새로 고칠 수 있습니다.
@@ -2487,7 +2439,7 @@ annotations:
 
 이 경우 Agent는 `secret_refresh_interval`에 설정된 주기에 따라 자동으로 시크릿을 새로 고침하거나, `datadog-agent secret refresh`를 사용하여 수동으로 새로 고침을 트리거할 수 있습니다.
 
-###  API 키 실패/무효화 시 자동 시크릿 새로 고침 {#automatic-secrets-refresh-on-api-key-failure-invalidation}
+### API 키 실패/무효화 시 자동 시크릿 새로 고침 {#automatic-secrets-refresh-on-api-key-failure-invalidation}
 
 *Agent 버전 7.74 이상에서 이용 가능*
 
@@ -2505,8 +2457,8 @@ secret_refresh_on_api_key_failure_interval: 10
 
 이 설정은 `secret_refresh_interval`과 호환됩니다.
 
-### DDOT 컬렉터 새로 고침 활성화 {#enabling-ddot-collector-refresh}
-[DDOT 컬렉터][6]를 사용 중이고 API/APP 새로 고침을 활성화하고자 하는 경우, `datadog.yaml` 파일에 다음과 같은 추가 구성을 추가해야 합니다.
+### Agent의 Collector에 대해 새로 고침 활성화 {#enabling-ddot-collector-refresh}
+[Agent의 Collector][6](별도의 프로세스로 Datadog Agent와 함께 실행되는 OpenTelemetry Collector)를 사용 중이며 API/APP 새로 고침을 활성화하려는 경우, `datadog.yaml` 파일에 다음 추가 구성을 포함해야 합니다.
 
 ```
 agent_ipc:
@@ -2514,7 +2466,7 @@ agent_ipc:
   config_refresh_interval: 3600
 ```
 
-이렇게 하면 시크릿을 새로 고친 다음에 DDOT 컬렉터가 Agent와 동기화된 상태를 유지하도록 보장됩니다. Agent가 정기적으로 구성 상태를 확인하는 것과 마찬가지로, DDOT 컬렉터는 이 구성을 사용해 Agent에서 업데이트된 값을 정기적으로 검사합니다.
+이렇게 하면 시크릿이 새로 고쳐진 후 Agent의 Collector가 Agent와 동기화된 상태로 유지됩니다. Agent가 정기적으로 구성 상태를 확인하는 것과 마찬가지로, Agent의 Collector는 이 설정을 사용해 Agent에서 업데이트된 값을 정기적으로 확인합니다.
 
 ## 문제 해결 {#troubleshooting}
 
@@ -2584,7 +2536,7 @@ Secrets handle decrypted:
 {{% /tab %}}
 {{< /tabs >}}
 
-###  시크릿이 주입된 후의 구성 확인 {#seeing-configurations-after-secrets-were-injected}
+### 시크릿이 주입된 후의 구성 확인 {#seeing-configurations-after-secrets-were-injected}
 
 검사 구성이 실제로 어떻게 해석되었는지 빠르게 확인하려면 `configcheck` 명령을 사용할 수 있습니다.
 
@@ -2614,7 +2566,7 @@ password: <obfuscated_password2>
 
 ### secret_backend_command 디버깅 {#debugging-your-secret-backend-command}
 
-Agent 외부에서 테스트 또는 디버그하려면 Agent가 이를 실행하는 방식을 흉내낼 수 있습니다.
+Agent 외부에서 테스트 또는 디버깅하려면 Agent가 이를 실행하는 방식을 흉내낼 수 있습니다.
 
 {{< tabs >}}
 {{% tab "Linux" %}}
@@ -2681,19 +2633,19 @@ Secrets handle resolved:
 
 시크릿을 가져올 때 Agent가 실행 파일을 실행합니다. Datadog Agent는 `ddagentuser` 사용자로 실행됩니다. 이 사용자는 특별한 권한은 없지만 `Performance Monitor Users` 그룹에 속해 있습니다. 이 사용자의 비밀번호는 설치 시 무작위로 생성되며, 어디에도 저장되지 않습니다.
 
-따라서 실행 파일이 기본 사용자 또는 개발 사용자 계정에서는 정상 동작하더라도, 더 제한된 권한을 가진 `ddagentuser` 계정으로 실행될 경우에는 동작하지 않을 수 있습니다.
+따라서 실행 파일이 기본 사용자 또는 개발 사용자 계정에서는 정상 동작하더라도 Agent에 의해 실행될 경우에는 동작하지 않을 수 있습니다. 이는 `ddagentuser`가 더 제한된 권한을 가지기 때문입니다.
 
 Agent와 동일한 조건에서 실행 파일을 테스트하려면 개발 환경에서 `ddagentuser` 계정의 비밀번호를 변경하세요. 그러면 `ddagentuser` 계정으로 로그인하여 Agent와 동일한 컨텍스트에서 실행 파일을 테스트할 수 있습니다.
 
 그렇게 하려면 다음과 같은 단계를 따릅니다.
 
 1. `Local Security Policy`의 `Local Policies/User Rights Assignement/Deny Log on locally` 목록에서 `ddagentuser`를 제거합니다.
-2. `ddagentuser`의 새 비밀번호를 설정합니다(설치 시 생성된 비밀번호는 저장되지 않으므로 알 수 없음). PowerShell에서 다음을 실행하세요.
+2. `ddagentuser`의 새 비밀번호를 설정합니다(설치 시 생성된 비밀번호는 저장되지 않으므로 알 수 없음). PowerShell에서 다음을 실행합니다.
     ```powershell
     $user = [ADSI]"WinNT://./ddagentuser";
     $user.SetPassword("a_new_password")
     ```
-3. Service Control Manager에서 `DatadogAgent` 서비스가 사용할 비밀번호를 업데이트합니다. PowerShell에서 다음을 실행하세요.
+3. Service Control Manager에서 `DatadogAgent` 서비스가 사용할 비밀번호를 업데이트합니다. PowerShell에서 다음을 실행합니다.
     ```powershell
     sc.exe config DatadogAgent password= "a_new_password"
     ```
@@ -2747,13 +2699,13 @@ kubectl auth can-i get secret/database-secret -n database --as system:serviceacc
 
 이 명령은 해당 권한이 Agent가 이 시크릿을 조회하는 데 유효한지를 반환합니다.
 
-###  후행 줄 바꿈 제거 {#remove-trailing-line-breaks}
+### 후행 줄 바꿈 제거 {#remove-trailing-line-breaks}
 
 일부 시크릿 관리 도구는 파일을 통해 시크릿을 내보낼 때 자동으로 줄 바꿈을 추가합니다. 이러한 줄 바꿈은 [datadog.yaml 구성 파일][8]에서 `secret_backend_remove_trailing_line_break: true`를 구성하여 제거할 수 있습니다. 특히 컨테이너 환경에서는 동일한 목적으로 환경 변수 `DD_SECRET_BACKEND_REMOVE_TRAILING_LINE_BREAK`를 사용할 수도 있습니다.
 
 ### 시크릿 핸들의 Autodiscovery 변수 {#autodiscovery-variables-in-secret-handles}
 
-시크릿 핸들에서 [Autodiscovery][1] 변수를 사용할 수도 있습니다. Agent가 시크릿을 확인하기 전에 이러한 변수를 확인합니다. 예시는 다음과 같습니다.
+시크릿 핸들에서 [Autodiscovery][1] 변수를 사용할 수도 있습니다. Agent가 시크릿을 확인하기 전에 이러한 변수를 확인합니다. 예를 들면 다음과 같습니다.
 
 ```
 instances:
@@ -2769,7 +2721,7 @@ instances:
 [1]: /ko/agent/kubernetes/integrations/
 [2]: https://kubernetes.io/docs/tasks/inject-data-application/distribute-credentials-secure/#create-a-pod-that-has-access-to-the-secret-data-through-a-volume
 [3]: https://docs.docker.com/engine/swarm/secrets/
-[6]: /ko/opentelemetry/setup/ddot_collector/
+[6]: /ko/opentelemetry/setup/agent/#agents-collector
 [7]: /ko/agent/configuration/agent-commands/#restart-the-agent
 [8]: /ko/agent/configuration/agent-configuration-files/
 <!-- Links in tabs are scoped inside shortcodes, collapse-content links are not scoped -->
@@ -2777,11 +2729,9 @@ instances:
 [1000]: https://docs.aws.amazon.com/secretsmanager/latest/userguide/intro.html
 [1001]: https://docs.aws.amazon.com/systems-manager/latest/userguide/systems-manager-parameter-store.html
 [1006]: https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_use_switch-role-ec2_instance-profiles.html
-[1007]: https://docs.aws.amazon.com/sdkref/latest/guide/standardized-credentials.html
 
 <!-- Azure KeyVault Links -->
 [2000]: https://docs.microsoft.com/en-us/Azure/key-vault/secrets/quick-create-portal
-[2001]: https://learn.microsoft.com/en-us/azure/developer/go/azure-sdk-authentication
 
 <!-- HashiCorp Vault Links -->
 [3000]: https://learn.hashicorp.com/tutorials/vault/static-secrets

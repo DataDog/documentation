@@ -390,7 +390,7 @@ Both endpoints have the same response format. [Results are paginated](/logs/guid
 | error        | [EvalMetricError](#evalmetricerror)                       | Information about the error that occurred when running the evaluation (if any). |
 | tags        | [string]                       | Key-Value pairs associated with the evaluation metric. |
 | action        | string                       | The action taken in response to the evaluation result for user-submitted evaluations. |
-| eval_metric_metadata        | Dict[key (string), any]                        | Arbitrary JSON data associated with the evaluation. |
+| metadata        | Dict[key (string), any]                        | Arbitrary JSON data associated with the evaluation. |
 | llm_output        | string                       | The raw output from the LLM call used to determine the evaluation result. |
 
 ### EvalMetricError

@@ -12,13 +12,16 @@ further_reading:
   - link: "/account_management/billing/ai_credits/"
     tag: "Documentation"
     text: "AI Credits"
+  - link: "https://learn.datadoghq.com/courses/apm-error-tracking-bits-code"
+    tag: "Learning Center"
+    text: "APM Error Tracking with Bits Code"
 ---
 
 ## Overview
 
 Bits Code is a generative AI coding assistant that uses Datadog observability data to automatically diagnose and fix issues in your code. It integrates with [source code providers](#supported-source-code-providers) to create production-ready pull or merge requests, then iterates on changes using CI logs and developer feedback. 
 
-You can work with Bits Code in Datadog or in a [Slack code channel][40].
+You can work with Bits Code in Datadog (including in the [Datadog Mobile App][45]) or in a [Slack code channel][40].
 
 {{< img src="bits_ai/dev_agent/sessions_overview.png" alt="A tab titled 'Sessions' shows a text field with suggestions underneath" style="width:100%;" >}}
 
@@ -53,6 +56,11 @@ On [{{< ui >}}Sessions{{< /ui >}}][7], the {{< ui >}}My Sessions{{< /ui >}} pane
 Click a session to view its details and continue working with Bits Code. To remove a session from your {{< ui >}}My Sessions{{< /ui >}} list, click one of the following:
 - <i class="icon-eye-slashed-wui"></i> ({{< ui >}}Unwatch session{{< /ui >}}): removes the session from your own {{< ui >}}My Sessions{{< /ui >}} list only. Other users are not affected.
 - <i class="icon-archive-wui"></i> ({{< ui >}}Archive for everyone{{< /ui >}}): archives the session for all users in your organization.
+
+### Comment on code changes
+To give Bits Code feedback on specific code, select a line or a range of lines in a session's code diff, then click ({{< ui >}}Add comment{{< /ui >}}). Enter your comment in the {{< ui >}}Request a change{{< /ui >}} field.
+
+Adding a comment appends the file path, line or line range, code snippet, and your comment to the draft in the session's chat input, along with any text you've already typed. Review the draft, then send it to Bits Code as a regular message. You can add comments while Bits Code is still running, which lets you prepare feedback without waiting for the run to finish. Commenting isn't available in read-only views of a session.
 
 ## Supported source code providers
 Bits Code supports the following source code providers:
@@ -115,6 +123,10 @@ Bits Code also [ingests custom instructions][33] defined in your repository and 
 
 When you ask [Bits Chat][16] in Slack to make a code change, Bits Code creates a dedicated [code channel][40] for that task. In the code channel, you and your team can steer the agent, view a diff of proposed changes, and open a pull or merge request.
 
+### Bits Code on mobile
+
+Start and monitor Bits Code sessions from the [Datadog Mobile App][45]. Track a session's progress, see when Bits Code needs your input, and take action without returning to your computer.
+
 ### Pull or merge request collaboration
 
 Bits Code integrates with [source code providers](#supported-source-code-providers) to:
@@ -174,3 +186,4 @@ Bits Code never auto-merges PRs or MRs. See all the PRs or MRs that Bits Code is
 [42]: /actions/actions_catalog/
 [43]: /actions/workflows/
 [44]: /actions/app_builder/
+[45]: /mobile/#bits-code

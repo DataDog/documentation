@@ -85,7 +85,6 @@ Incident search uses the same event-based [search syntax][33] as Logs and Event 
 
 - **Filter by properties**: Use the facet panel on the left to filter by Status, Severity, Time To Repair (hours), and other configured properties.
 - **Export search results**: Export your search results using the Export button at the top of the incident list.
-- **Save views**: Save your frequently used search queries and filters for quick access.
 
 ### Mobile access
 
@@ -112,7 +111,7 @@ For more details on the measures collected and step-by-step graph configurations
 
 Incident Management integrates closely with other Datadog products, including:
 
-- [Datadog Status Pages][26] to create public or private status pages and connect them to incidents.
+- [Datadog Status Pages][26] to create public, internal, or private status pages and connect them to incidents.
 - [Datadog On-Call][27] to escalate pages into incidents and manually or automatically page teams from an incident.
 - [Datadog Notebooks][28] to draft and review [postmortems][34].
 - [Datadog Workflow Automation][29] to build and execute automations.

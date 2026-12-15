@@ -12,9 +12,9 @@ further_reading:
   text: "Learn more about Cloud Security Vulnerabilities"
 ---
 
-{{< learning-center-callout header="Join the frontier group" hide_image="true" btn_title="Sign Up" btn_url="https://frontier-signup.vercel.app/">}}
+{{< callout url="#" btn_hidden="true" header="Join the frontier group" >}}
 The frontier group is an opt-in program where you get access to the newest AI features Datadog is developing. We'll only enable what we would be comfortable enabling for our own internal security team.
-{{< /learning-center-callout >}}
+{{< /callout >}}
 
 ## What's included
 
@@ -26,7 +26,7 @@ Automated inference on who owns a particular resource and should be responsible 
 [1]: /security/cloud_security_management/review_remediate/ownership_agent/
 [2]: /security/cloud_security_management/review_remediate/ownership_preferences/
 
-### 1-click CSPM remediation
+### 1-click Misconfigurations remediation
 
 ***Status:*** *available for frontier partners*<br>
 Automated (except human-in-the-loop) remediation on running cloud resources and the IaC definitions of those resources.
@@ -48,8 +48,10 @@ More accurate public access evaluations of containers through EKS and runtime da
 
 ### Critical assets
 
-***Status:*** *coming soon*<br>
-Automatic critical asset inference based on observability data, overridable through manual queries.
+***Status:*** *generally available*<br>
+Automatic critical asset inference based on observability data. You can curate the inferred list by adding or removing resources. See [Crown Jewels][3] for an overview of detection signals and how to use the list to prioritize findings.
+
+[3]: /security/cloud_security_management/crown_jewels/
 
 ## Further reading
 

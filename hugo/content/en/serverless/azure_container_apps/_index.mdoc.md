@@ -40,28 +40,29 @@ First, [set up the Azure Integration](/integrations/azure/) to collect metrics a
 
 Then, choose one of two paths to instrument your application with the `serverless-init` Agent:
 
-- **[Set up with agentic onboarding](#set-up-with-agentic-onboarding)**: An AI assistant instruments your service for you, using the Pup CLI or the Datadog MCP Server.
+- **[Set up with agentic onboarding](#set-up-with-agentic-onboarding)**: An AI assistant instruments your service for you, using the Pup CLI, an agent skill, or the Datadog MCP Server.
 - **[Set up with manual instrumentation][3]**: Instrument your service yourself, with per-runtime steps for the in-container and sidecar approaches. 
 
 To send traces through Azure's managed OpenTelemetry agent instead of `serverless-init`, see [Send Azure Container Apps Traces with the Managed OpenTelemetry Agent][4].
 
 ## Set up with agentic onboarding
 
+Three paths use the same [Datadog account][1]:
+
+- **Pup CLI**: Run `pup setup` from your terminal. It doesn't need your own coding assistant or AI model, so setup doesn't use your model tokens.
+- **Agent skill**: Give your coding assistant, such as Claude Code, Cursor, or Codex, a prompt that points it at a Datadog skill. It doesn't need the MCP server.
+- **MCP server**: Set up from your IDE through a coding assistant such as Claude Code or Cursor.
+
+[1]: /agentic_onboarding/
+
+{% tabs %}
+{% tab label="Pup CLI" %}
+
 {% site-region region="gov,gov2" %}
 {% alert level="danger" %}
 This feature is not supported for your selected [Datadog site](/getting_started/site) ({% region-param key="dd_site_name" /%}).
 {% /alert %}
 {% /site-region %}
-
-Two paths use the same [Datadog account][1]:
-
-- **Pup CLI**: Run `pup setup` from your terminal. It doesn't need your own coding assistant or AI model, so setup doesn't use your model tokens.
-- **MCP server**: Set up from your IDE through a coding assistant such as Claude Code or Cursor.
-
-[1]: /agentic_onboarding/setup
-
-{% tabs %}
-{% tab label="Pup CLI" %}
 
 Run `pup setup` in your project directory (requires Node.js 22+). It links your Datadog account, then instruments your Azure Container Apps service:
 
@@ -72,7 +73,24 @@ npx @datadog/pup setup --product serverless --serverless-compute-type=azure-cont
 Omit `--product` to run interactively, or add `--site` to target your Datadog site.
 
 {% /tab %}
+{% tab label="Agent skill" %}
+
+Paste this prompt into your coding assistant, such as Claude Code, Cursor, or Codex, from your project directory:
+
+```
+Using the skill at https://github.com/datadog-labs/agent-skills/blob/main/dd-instrument-azure-serverless/SKILL.md, set up Datadog Serverless Monitoring for my Azure Container Apps.
+```
+
+The skill detects how your container apps are deployed (Terraform, Bicep or ARM, or the Datadog CLI) and adds the `serverless-init` sidecar or the In-Container setup. It edits your code and configuration but doesn't deploy, and it asks before the Datadog CLI changes live resources.
+
+{% /tab %}
 {% tab label="MCP server" %}
+
+{% site-region region="gov,gov2" %}
+{% alert level="danger" %}
+This feature is not supported for your selected [Datadog site](/getting_started/site) ({% region-param key="dd_site_name" /%}).
+{% /alert %}
+{% /site-region %}
 
 Use the Datadog MCP Server's [`serverless_onboarding`][2] tool. After you connect, try a prompt like:
 
@@ -80,7 +98,7 @@ Use the Datadog MCP Server's [`serverless_onboarding`][2] tool. After you connec
 Help me monitor my Azure Container Apps services with Datadog
 ```
 
-[2]: /agentic_onboarding/setup/?tab=serverlessmonitoring#mcp-server
+[2]: /agentic_onboarding/?tab=serverlessmonitoring#mcp-server
 {% /tab %}
 {% /tabs %}
 

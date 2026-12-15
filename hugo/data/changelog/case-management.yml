@@ -72,3 +72,296 @@ entries:
     operations:
       - CreateCaseNotebook
     title: Rename Case Management notebook models
+  - change_type: modified
+    date: '2026-11-12'
+    link: https://github.com/DataDog/documentation/pull/41548
+    operations:
+      - AddCaseInsights
+      - CreateCaseJiraIssue
+      - CreateCaseNotebook
+      - CreateCaseServiceNowTicket
+      - LinkIncident
+      - LinkJiraIssueToCase
+      - MoveCaseToProject
+      - RemoveCaseInsights
+      - UnlinkJiraIssue
+    title: Add AI Gateway route permissions and safe editing
+  - change_type: modified
+    date: '2026-11-17'
+    link: https://github.com/DataDog/documentation/pull/41857
+    operations:
+      - CreateCaseView
+      - GetCaseView
+      - ListCaseViews
+      - UpdateCaseView
+    title: Deprecate np_rule_id on work item views
+  - change_type: modified
+    date: '2026-11-20'
+    link: https://github.com/DataDog/documentation/pull/41900
+    operations:
+      - AddCaseInsights
+      - AggregateCases
+      - ArchiveCase
+      - AssignCase
+      - BulkUpdateCases
+      - CommentCase
+      - CountCases
+      - CreateCase
+      - CreateCaseAutomationRule
+      - CreateCaseJiraIssue
+      - CreateCaseLink
+      - CreateCaseNotebook
+      - CreateCaseServiceNowTicket
+      - CreateCaseView
+      - CreateMaintenanceWindow
+      - CreateProject
+      - CreateProjectNotificationRule
+      - DeleteCaseAutomationRule
+      - DeleteCaseComment
+      - DeleteCaseCustomAttribute
+      - DeleteCaseLink
+      - DeleteCaseView
+      - DeleteMaintenanceWindow
+      - DeleteProject
+      - DeleteProjectNotificationRule
+      - DisableCaseAutomationRule
+      - EnableCaseAutomationRule
+      - FavoriteCaseProject
+      - GetCase
+      - GetCaseAutomationRule
+      - GetCaseView
+      - GetProject
+      - GetProjectNotificationRules
+      - GetProjects
+      - LinkIncident
+      - LinkJiraIssueToCase
+      - ListCaseAutomationRules
+      - ListCaseLinks
+      - ListCaseTimeline
+      - ListCaseViews
+      - ListCaseWatchers
+      - ListMaintenanceWindows
+      - ListUserCaseProjectFavorites
+      - MoveCaseToProject
+      - RemoveCaseInsights
+      - SearchCases
+      - UnarchiveCase
+      - UnassignCase
+      - UnfavoriteCaseProject
+      - UnlinkJiraIssue
+      - UnwatchCase
+      - UpdateAttributes
+      - UpdateCaseAutomationRule
+      - UpdateCaseComment
+      - UpdateCaseCustomAttribute
+      - UpdateCaseDescription
+      - UpdateCaseDueDate
+      - UpdateCaseResolvedReason
+      - UpdateCaseTitle
+      - UpdateCaseView
+      - UpdateMaintenanceWindow
+      - UpdatePriority
+      - UpdateProject
+      - UpdateProjectNotificationRule
+      - UpdateStatus
+      - WatchCase
+    title: Document rate-limit headers on the shared 429 responses
+  - change_type: modified
+    date: '2026-11-20'
+    link: https://github.com/DataDog/documentation/pull/42008
+    operations:
+      - CommentCase
+      - CreateCaseNotebook
+      - DeleteCaseComment
+      - UnwatchCase
+      - WatchCase
+    title: Fix Work Management API permission metadata
+  - change_type: modified
+    date: '2026-12-07'
+    link: https://github.com/DataDog/documentation/pull/42282
+    operations:
+      - AddCaseInsights
+      - ArchiveCase
+      - AssignCase
+      - CreateCase
+      - DeleteCaseCustomAttribute
+      - GetCase
+      - LinkIncident
+      - MoveCaseToProject
+      - RemoveCaseInsights
+      - SearchCases
+      - UnarchiveCase
+      - UnassignCase
+      - UpdateAttributes
+      - UpdateCaseCustomAttribute
+      - UpdateCaseDescription
+      - UpdateCaseDueDate
+      - UpdateCaseResolvedReason
+      - UpdateCaseTitle
+      - UpdatePriority
+      - UpdateStatus
+    title: Document insights on Case Management work item create and read
+  - change_type: modified
+    date: '2026-12-09'
+    link: https://github.com/DataDog/documentation/pull/42439
+    operations:
+      - AddCaseInsights
+      - AggregateCases
+      - ArchiveCase
+      - AssignCase
+      - BulkUpdateCases
+      - CommentCase
+      - CountCases
+      - CreateCase
+      - CreateCaseAutomationRule
+      - CreateCaseJiraIssue
+      - CreateCaseLink
+      - CreateCaseNotebook
+      - CreateCaseServiceNowTicket
+      - CreateCaseView
+      - CreateMaintenanceWindow
+      - CreateProject
+      - CreateProjectNotificationRule
+      - DeleteCaseAutomationRule
+      - DeleteCaseComment
+      - DeleteCaseCustomAttribute
+      - DeleteCaseLink
+      - DeleteCaseView
+      - DeleteMaintenanceWindow
+      - DeleteProject
+      - DeleteProjectNotificationRule
+      - DisableCaseAutomationRule
+      - EnableCaseAutomationRule
+      - FavoriteCaseProject
+      - GetCase
+      - GetCaseAutomationRule
+      - GetCaseView
+      - GetProject
+      - GetProjectNotificationRules
+      - GetProjects
+      - LinkIncident
+      - LinkJiraIssueToCase
+      - ListCaseAutomationRules
+      - ListCaseLinks
+      - ListCaseTimeline
+      - ListCaseViews
+      - ListCaseWatchers
+      - ListMaintenanceWindows
+      - ListUserCaseProjectFavorites
+      - MoveCaseToProject
+      - RemoveCaseInsights
+      - SearchCases
+      - UnarchiveCase
+      - UnassignCase
+      - UnfavoriteCaseProject
+      - UnlinkJiraIssue
+      - UnwatchCase
+      - UpdateAttributes
+      - UpdateCaseAutomationRule
+      - UpdateCaseComment
+      - UpdateCaseCustomAttribute
+      - UpdateCaseDescription
+      - UpdateCaseDueDate
+      - UpdateCaseResolvedReason
+      - UpdateCaseTitle
+      - UpdateCaseView
+      - UpdateMaintenanceWindow
+      - UpdatePriority
+      - UpdateProject
+      - UpdateProjectNotificationRule
+      - UpdateStatus
+      - WatchCase
+    title: Use JSONAPIErrorResponse for 429 TooManyRequestsResponse schemas
+  - change_type: modified
+    date: '2026-12-14'
+    link: https://github.com/DataDog/documentation/pull/42888
+    operations:
+      - AddCaseInsights
+      - ArchiveCase
+      - AssignCase
+      - CreateCase
+      - DeleteCaseCustomAttribute
+      - GetCase
+      - LinkIncident
+      - MoveCaseToProject
+      - RemoveCaseInsights
+      - SearchCases
+      - UnarchiveCase
+      - UnassignCase
+      - UpdateAttributes
+      - UpdateCaseCustomAttribute
+      - UpdateCaseDescription
+      - UpdateCaseDueDate
+      - UpdateCaseResolvedReason
+      - UpdateCaseTitle
+      - UpdatePriority
+      - UpdateStatus
+    title: Add attributes on work item create and sync insight and custom 
+      attribute enums
+  - change_type: modified
+    date: '2026-12-14'
+    link: https://github.com/DataDog/documentation/pull/42767
+    operations:
+      - CreateCase
+      - CreateProject
+      - GetProject
+      - GetProjects
+      - UpdateProject
+    title: Add default_work_type_id to Work Management project schemas
+  - change_type: modified
+    date: '2026-12-14'
+    link: https://github.com/DataDog/documentation/pull/42766
+    operations:
+      - AddCaseInsights
+      - ArchiveCase
+      - AssignCase
+      - CommentCase
+      - CreateCase
+      - DeleteCaseCustomAttribute
+      - GetCase
+      - LinkIncident
+      - ListCaseTimeline
+      - MoveCaseToProject
+      - RemoveCaseInsights
+      - SearchCases
+      - UnarchiveCase
+      - UnassignCase
+      - UpdateAttributes
+      - UpdateCaseCustomAttribute
+      - UpdateCaseDescription
+      - UpdateCaseDueDate
+      - UpdateCaseResolvedReason
+      - UpdateCaseTitle
+      - UpdatePriority
+      - UpdateStatus
+    title: Declare work item fields, timeline content and statuses endpoint
+  - change_type: modified
+    date: '2026-12-14'
+    link: https://github.com/DataDog/documentation/pull/42864
+    operations:
+      - CreateCaseAutomationRule
+      - CreateProject
+      - DisableCaseAutomationRule
+      - EnableCaseAutomationRule
+      - GetCaseAutomationRule
+      - GetProject
+      - GetProjects
+      - ListCaseAutomationRules
+      - UpdateCaseAutomationRule
+      - UpdateProject
+    title: Update Work Management project settings and automation rules for 
+      integration templates
+  - change_type: modified
+    date: '2026-12-14'
+    link: https://github.com/DataDog/documentation/pull/42865
+    operations:
+      - CreateCaseJiraIssue
+      - CreateCaseServiceNowTicket
+    title: Document template_id on Work Management Jira and ServiceNow ticket 
+      creation
+  - change_type: modified
+    date: '2026-12-15'
+    link: https://github.com/DataDog/documentation/pull/43013
+    operations:
+      - AggregateCases
+    title: Add from and to query parameters to AggregateCases

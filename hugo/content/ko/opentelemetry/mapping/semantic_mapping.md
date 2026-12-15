@@ -4,10 +4,10 @@ aliases:
 - /ko/opentelemetry/schema_semantics/semantic_mapping/
 further_reading:
 - link: /opentelemetry/guide/metrics_mapping
-  tag: 문서
+  tag: 설명서
   text: OpenTelemetry에서 Datadog으로의 메트릭 매핑
 - link: /metrics/open_telemetry/otlp_metric_types
-  tag: 문서
+  tag: 설명서
   text: OpenTelemetry 메트릭 유형
 - link: https://github.com/DataDog/opentelemetry-mapping-go/blob/main/pkg/otlp/attributes/attributes.go
   tag: 소스 코드
@@ -182,6 +182,8 @@ Datadog에는 `span.type` 속성으로 표시되는 '스팬 유형'에 대한 �
 ### OpenTelemetry 데이터베이스 시스템 유형을 Datadog 스팬 유형으로 매핑 {#mapping-opentelemetry-database-system-type-to-datadog-span-type}
 
 위 표에서 스팬이 '클라이언트' 종류이고 [`db.system` 속성][9]을 포함하는 경우, Datadog의 스팬 유형에 다음 매핑이 적용됩니다. 스팬에 `span.type` 속성을 설정하면 이 로직이 재정의됩니다.
+
+현재 OpenTelemetry 의미론적 규약에 따라 `db.system`의 이름이 `db.system.name`로 변경됩니다. Datadog OTLP 수신부로 트레이스를 보내면 작업 및 리소스 이름을 지정할 때 `db.system.name`은 `db.system`와 동일하게 취급됩니다. 스팬에 두 속성이 모두 있는 경우, `db.system.name`가 우선합니다.
 
 | `db.system`                            | Datadog 스팬 유형 |
 | -------------------------------------- | ----------------- |

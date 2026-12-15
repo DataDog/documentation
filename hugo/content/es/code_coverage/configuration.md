@@ -46,6 +46,8 @@ gates:
 comments:
   enabled: true
   file_breakdown: true
+annotations:
+  enabled: true
 ```
 
 ## Configuración de servicios {#services-configuration}
@@ -333,9 +335,33 @@ comments:
 
 El desglose no tiene efecto cuando `comments.enabled` es `false`.
 
-## Carryforward {#carryforward}
+## Anotaciones en línea {#inline-annotations}
 
-{{< callout url="#" btn_hidden="true" header="¡Únase a la vista previa!">}}Carryforward está en vista previa y está sujeto a cambios.{{< /callout >}}
+Establezca `annotations.enabled` en `true` para que Datadog comente en las líneas agregadas en la solicitud de extracción que no están cubiertas por pruebas:
+
+{{< code-block lang="yaml" filename="code-coverage.datadog.yml" >}}
+schema-version: v1
+annotations:
+  enabled: true
+{{< /code-block >}}
+
+El bloque `annotations` acepta los siguientes campos:
+
+| Campo | Tipo | Predeterminado | Descripción |
+|---|---|---|---|
+| `enabled` | Booleano | `false` | Indica si Datadog anota las líneas no cubiertas en el diff de la solicitud de extracción. |
+
+Cuando las anotaciones están habilitadas, Datadog:
+
+- Anota solo las líneas ejecutables que agrega la solicitud de extracción y cuenta las líneas [parcialmente cubiertas][5] como no cubiertas.
+- Agrupa las líneas no cubiertas consecutivas en una sola anotación, de modo que cada rango no cubierto reciba un comentario.
+- Publica hasta 30 anotaciones por solicitud de extracción. Si hay más rangos no cubiertos, el comentario de resumen informa el total y enlaza al informe completo en Datadog.
+- Resuelve una anotación una vez que se hayan cubierto sus líneas.
+- Publica anotaciones independientemente del comentario de resumen. Configurar `comments.enabled` en `false` no deshabilita las anotaciones. Si los comentarios están deshabilitados y se supera el límite de 30 anotaciones, Datadog publica de todos modos un comentario de resumen que informa solo el número total de rangos no cubiertos.
+
+**Nota**: Las anotaciones en línea no son compatibles con Bitbucket.
+
+## Carryforward {#carryforward}
 
 Puede habilitar [carryforward][4] en el archivo de configuración para reutilizar los datos de cobertura de las confirmaciones anteriores cuando no se ejecutan todos los trabajos de CI para una confirmación. Carryforward opera sobre [flags][3], por lo que cada informe involucrado debe estar etiquetado con `--flags`.
 
@@ -414,3 +440,4 @@ Los prefijos de ruta simples sin caracteres especiales se tratan como coincidenc
 [2]: https://app.datadoghq.com/ci/pr-gates/rule/create?dataSource=code_coverage
 [3]: /es/code_coverage/flags
 [4]: /es/code_coverage/carryforward
+[5]: /es/code_coverage/coverage_calculation#partial-coverage

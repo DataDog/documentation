@@ -2,7 +2,7 @@
 disable_sidebar: true
 further_reading:
 - link: /profiler/enabling
-  tag: 문서
+  tag: 설명서
   text: Profiler 활성화하기
 title: Profiler 기능별 언어 및 라이브러리 버전
 ---
@@ -22,7 +22,7 @@ Datadog Profiler를 사용하려면 다음 표에 요약된 최소 버전 이상
 | <strong>모든 기능을 지원하는 런타임 버전</strong>       | [JDK&nbsp;11+][17] | Python&nbsp;3.6+ | [최신 주요 Go 릴리스][21] | Ruby&nbsp;3.2+ | Node.js&nbsp;18+ |                              .NET&nbsp;7+                               | PHP&nbsp;8.0+ |                 |
 | <strong>모든 기능을 지원하는 SDK 버전</strong>        | [최신][9]  |   [최신][10]   | [최신][11]  |  [최신][12]  | [최신][13]  |                              [최신][14]                               | [최신][15]  |  [최신][16]   |
 
-## 프로필 유형 {#profile-types}
+## 프로파일 유형 {#profile-types}
 
 다음 표는 언어별 프로필 유형의 지원 여부를 보여줍니다. 최적의 성능과 모든 기능을 사용하려면 Datadog은 해당 언어의 최신 SDK 버전을 사용할 것을 권장합니다. 특정 런타임 버전이 표시되지 않은 경우 해당 프로필 유형은 [런타임 및 SDK 버전](#runtime-and-sdk-versions)에 나열된 최소 런타임 버전에서 사용할 수 있습니다.
 
@@ -32,7 +32,7 @@ Datadog Profiler를 사용하려면 다음 표에 요약된 최소 버전 이상
 | {{< ci-details title="CPU" >}}각 함수/메서드가 CPU에서 실행되는 데 소요된 시간입니다.{{< /ci-details >}}   |                 {{< X >}}                 | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}}  | {{< tooltip glossary="보기" case="title" >}} |
 | {{< ci-details title="예외" >}}포착된 예외를 포함하여 발생한 예외의 수입니다.{{< /ci-details >}}   |                 {{< X >}}                 | | | | | {{< X >}} | {{< X >}}  | |
 | {{< ci-details title="할당" >}}이후에 해제된 항목을 포함하여 각 함수/메서드에서 수행된 메모리 할당의 수와 크기입니다.{{< /ci-details >}}   |                [JDK 11+][17]                 | Python 3.6+ | {{< X >}} | {{< X >}} | {{< tooltip glossary="보기" case="title" >}}<br>Node.js 26+ | {{< tooltip glossary="보기" case="title" >}}<br>.NET 6+ <br>(.NET 10 권장)| {{< X >}} | {{< tooltip glossary="보기" case="title" >}} |
-| {{< ci-details title="힙" >}}할당된 힙 메모리 중 현재 사용 중인 양입니다.{{< /ci-details >}}   | [JDK 11+][17] | Python 3.6+ | {{< X >}} | {{< tooltip glossary="보기" case="title" >}}<br>Ruby 3.1+<br>힙 라이브 크기는 현재 Ruby 4와 호환되지 않음 | {{< X >}} | {{< tooltip glossary="보기" case="title" >}}<br>.NET 7+ <br>(.NET 10 권장) | | {{< tooltip glossary="보기" case="title" >}} |
+| {{< ci-details title="힙" >}}할당된 힙 메모리 중 현재 사용 중인 양입니다.{{< /ci-details >}}   | [JDK 11+][17] | Python 3.6+ | {{< X >}} | {{< tooltip glossary="보기" case="title" >}}<br>Ruby 3.1+ | {{< X >}} | {{< tooltip glossary="보기" case="title" >}}<br>.NET 7+ <br>(.NET 10 권장) | | {{< tooltip glossary="보기" case="title" >}} |
 | {{< ci-details title="경과 시간" >}}각 함수/메서드에서 소요된 경과 시간입니다. 경과 시간에는 CPU에서 코드가 실행 중이거나 I/O를 기다리는 시간 및 함수/메서드가 실행되는 동안 발생하는 기타 모든 시간이 포함됩니다.{{< /ci-details >}}   |                 {{< X >}}                 | {{< X >}} | | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | |
 | {{< ci-details title="잠금" >}}각 함수/메서드가 잠금을 기다리거나 유지하는 데 소요된 시간과 각 함수가 잠금을 획득한 횟수입니다.{{< /ci-details >}}   |                 {{< X >}}                 | {{< X >}} | {{< X >}} | | | .NET 5+ | | |
 | {{< ci-details title="I/O" >}}각 메서드가 파일 및 소켓을 읽거나 쓰는 데 소요된 시간입니다.{{< /ci-details >}}   |                 {{< X >}}                 | | | | | | {{< tooltip glossary="보기" case="title" >}} | |

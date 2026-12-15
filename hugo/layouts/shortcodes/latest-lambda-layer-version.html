@@ -6,12 +6,12 @@
 
 <!-- Python Layer -->
 {{- if eq (.Get "layer") "python" -}}
-    130
+    131
 {{- end -}}
 
 <!-- Node Layer -->
 {{- if eq (.Get "layer") "node" -}}
-    143
+    144
 {{- end -}}
 
 <!-- Ruby Layer -->
@@ -21,26 +21,26 @@
 
 <!-- Lambda Extension -->
 {{- if eq (.Get "layer") "extension" -}}
-    102
+    105
 {{- end -}}
 
 <!-- dd-trace-java Layer -->
 {{- if eq (.Get "layer") "dd-trace-java" -}}
-    30
+    31
 {{- end -}}
 
 <!-- dd-trace-dotnet Layer -->
 {{- if eq (.Get "layer") "dd-trace-dotnet" -}}
-    27
+    28
 {{- end -}}
 
 <!-- Python Versions -->
 {{- if eq (.Get "layer") "python-versions" -}}
-    `Python38`, `Python39`, `Python310`, `Python311`, `Python312`, `Python313`, `Python314`
+    `Python38`, `Python39`, `Python310`, `Python311`, `Python312`, `Python313`, `Python314`, `Python315`
 {{- end -}}
 
 {{- if eq (.Get "layer") "python-example-version" -}}
-    Python314
+    Python315
 {{- end -}}
 
 <!-- Node Versions -->

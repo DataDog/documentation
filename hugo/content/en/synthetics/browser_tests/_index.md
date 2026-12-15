@@ -29,6 +29,9 @@ further_reading:
 - link: "https://www.datadoghq.com/blog/ambassador-browser-tests/"
   tag: "Blog"
   text: "How I helped my client scale their browser tests with Datadog"
+- link: "https://www.datadoghq.com/blog/lighthouse-audits-rum-synthetic-monitoring/"
+  tag: "Blog"
+  text: "Track Lighthouse scores alongside real-user data in Datadog"
 - link: "https://registry.terraform.io/providers/DataDog/datadog/latest/docs/resources/synthetics_test"
   tag: "External Site"
   text: "Create and manage Synthetic Browser Tests with Terraform"
@@ -105,14 +108,16 @@ When setting up a new Synthetic Monitoring browser test, use snippets to automat
 
      Captured HTTP payloads are retained for the same period as Synthetic Monitoring test results. For more information, see [Data Retention Periods][4].
 
-   * {{< ui >}}Request Headers{{< /ui >}}: Define headers in the {{< ui >}}Name{{< /ui >}} and {{< ui >}}Value{{< /ui >}} fields to add to or override the default browser headers. For example, you can set the User Agent in the header to [identify Datadog scripts][1].
+   * {{< ui >}}Request Headers{{< /ui >}}: Define headers in the {{< ui >}}Name{{< /ui >}} and {{< ui >}}Value{{< /ui >}} fields to add to or override the default browser headers. For example, you can set the `user-agent` header to [identify Datadog scripts][1].
+
+     **Note**: The browser controls some headers, such as `Host` and `Referer`. When the test runs, Synthetic Monitoring ignores values you set for these headers, and the test result shows this warning: `Headers with wrong format were ignored.`
    * {{< ui >}}Cookies{{< /ui >}}: Define cookies to add to the default browser cookies. Enter one cookie per line, using the syntax of [`Set-Cookie`][2].
    * {{< ui >}}HTTP Authentication{{< /ui >}}: Authenticate through HTTP Basic, Digest, or NTLM with a username and a password. Your credentials are used in every step of your browser test. **Note**: Authentication through HTTP Basic can be used for websites that request user credentials through a browser system prompt.
 
    Request options are set at every test execution and apply to every step of your browser test at execution time, not recording time. If you need these options to remain active to record the following steps, manually apply the options on the page you are recording from and create subsequent steps in your test.
 
 
-[1]: /synthetics/guide/identify_synthetics_bots/?tab=apitests
+[1]: /synthetics/guide/identify_synthetics_bots/?tab=browsertests#user-agent
 [2]: https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Set-Cookie
 [3]: /synthetics/browser_tests/test_results#resources
 [4]: /data_security/data_retention_periods/
@@ -373,9 +378,15 @@ Use [granular access control][17] to limit who has access to your test based on 
 
 | Access level | View test configuration | Edit test configuration | View test results | Run test  | View recording | Edit recording |
 | ------------ | ----------------------- | ----------------------- | ------------------| --------- | -------------- | -------------- |
-| No access    |                         |                         |                   |           |                |                |
-| Viewer       | {{< X >}}               |                         | {{< X >}}         |           | {{< X >}}      |                |
+| Viewer       | {{< X >}}               |                         | {{< X >}}         |           |                |                |
+| Runner       | {{< X >}}               |                         | {{< X >}}         | {{< X >}} |                |                |
 | Editor       | {{< X >}}               | {{< X >}}               | {{< X >}}         | {{< X >}} | {{< X >}}      | {{< X >}}      |
+
+Viewing or editing a recording opens the recorder, which requires Editor access. Viewers and Runners can see each step and its screenshots in test results.
+
+Only users with Editor access can delete the test or change who has access to it.
+
+Access levels apply on top of [role permissions][15]. To run a test, a user needs Runner or Editor access to the test and the `synthetics_write` permission. This applies to runs from the Datadog UI, the API, and CI pipelines.
 
 ## Further Reading
 

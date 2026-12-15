@@ -31,13 +31,19 @@ import {
   CATEGORY_AUDIT_CASES,
   FIXTURE_ONLY_CATEGORY_AUDIT_CASES,
   ENDPOINT_AUDIT_CASES,
+  FIXTURE_ONLY_ENDPOINT_AUDIT_CASES,
 } from "../../../tests/fixtures/api/auditCases";
 
-// The frozen fixture also covers categories retired from the live spec
-// (e.g. screenboards); the integration test skips those, the unit layer keeps them.
+// The frozen fixture also covers cases the live spec can drop (e.g. the
+// retired screenboards category, deprecated operations); the integration
+// test skips those, the unit layer keeps them.
 const ALL_CATEGORY_AUDIT_CASES = [
   ...CATEGORY_AUDIT_CASES,
   ...FIXTURE_ONLY_CATEGORY_AUDIT_CASES,
+];
+const ALL_ENDPOINT_AUDIT_CASES = [
+  ...ENDPOINT_AUDIT_CASES,
+  ...FIXTURE_ONLY_ENDPOINT_AUDIT_CASES,
 ];
 
 describe("viewsBuilder snapshots", () => {
@@ -80,7 +86,7 @@ describe("viewsBuilder snapshots", () => {
   });
 
   describe("getOperationView", () => {
-    for (const { catSlug, opSlug, label } of ENDPOINT_AUDIT_CASES) {
+    for (const { catSlug, opSlug, label } of ALL_ENDPOINT_AUDIT_CASES) {
       it(`${catSlug}/${opSlug} (${label}) matches the view schema`, async () => {
         ApiOperationViewSchema.parse(await getOperationView(catSlug, opSlug));
       });
@@ -164,6 +170,38 @@ describe("viewsBuilder x-displayName labels", () => {
         'Create an AWS account returns "AWS Account object" response',
       ]),
     );
+  });
+});
+
+// The API team treats an operation with both `deprecated: true` and
+// `x-unstable` as deprecated, so its Preview status is dropped.
+describe("viewsBuilder deprecated and unstable operations", () => {
+  it("marks the operation's variant deprecated, not unstable", async () => {
+    const view = await getOperationView(
+      "rendering-shapes",
+      "get-slo-report-status",
+    );
+    const variant = view?.variants[0];
+    expect(variant?.deprecated).toBe(true);
+    expect(variant?.unstable).toBe(false);
+    expect(variant?.unstableMessage).toBeUndefined();
+  });
+
+  it("marks the category's operation stub deprecated, not unstable", async () => {
+    const category = await getCategoryViewBySlug("rendering-shapes");
+    const stub = category?.operations.find(
+      (operation) => operation.operationId === "GetSLOReportJobStatus",
+    );
+    expect(stub?.deprecated).toBe(true);
+    expect(stub?.unstable).toBe(false);
+  });
+
+  it("keeps the unstable flag on an operation that isn't deprecated", async () => {
+    const view = await getOperationView(
+      "rendering-shapes",
+      "delete-jira-issue-template",
+    );
+    expect(view?.variants[0].unstable).toBe(true);
   });
 });
 

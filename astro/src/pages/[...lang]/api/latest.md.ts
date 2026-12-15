@@ -4,7 +4,7 @@ export const prerender = true;
  *
  * Mirrors the HTML landing page (`latest/[...page].astro` for the root entry)
  * and Hugo's `/api/latest.md`: the title, then the hand-written `index.mdoc`
- * content (getting started, client libraries).
+ * content (getting started, client libraries), then its further reading.
  */
 
 import { docTypeStaticPaths } from "@lib/site/skippedDocTypes";
@@ -19,6 +19,7 @@ import { LOCALES, parseLangParam } from "@lib/i18n/locale";
 import { siteSupportNoteNodes } from "@lib/plaintext/siteSupportNote";
 import { buildPlaintextPage, heading } from "@lib/plaintext/helpers";
 import { transformMdocWithTwins } from "@lib/plaintext/twinTransform";
+import { furtherReadingNodes } from "@components/WhatsNext/plaintext/FurtherReading";
 
 function apiLandingBody(
   rootEntry: CollectionEntry<"en">,
@@ -30,6 +31,7 @@ function apiLandingBody(
     heading(1, rootEntry.data.title),
     ...siteSupportNoteNodes(pathname, lang, rootEntry.data.site_support_id),
     ...transformMdocWithTwins(rootEntry.body ?? "", { site }),
+    ...furtherReadingNodes(rootEntry.data.further_reading, { lang, site }),
   ];
 }
 
