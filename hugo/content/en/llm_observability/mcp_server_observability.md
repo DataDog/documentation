@@ -30,13 +30,13 @@ On the **MCP** page in Agent Observability, select your MCP server application.
 
 ### See who uses your server
 
-{{< img src="llm_observability/mcp_server/usage_tab.png" alt="The Usage tab of the MCP page, with summary cards, tool call trends, and the share of tool calls by client" style="width:100%;" >}}
+{{< img src="llm_observability/mcp_server/usage_tab.png" alt="The Usage tab of the MCP page, with summary cards, tool call trends, and the share of tool calls by client." style="width:100%;" >}}
 
 The **Usage** tab shows tool call volume over time and the week-over-week change for each tool. The **Clients** section shows each client's share of tool calls, such as Claude Code, Cursor, or Codex, and how the calls from each client change over time. The tools table shows the top client of each tool.
 
 ### Find the tools that fail
 
-{{< img src="llm_observability/mcp_server/quality_tab.png" alt="The Quality tab of the MCP page, with error summary cards, errors over time, and Error Groups" style="width:100%;" >}}
+{{< img src="llm_observability/mcp_server/quality_tab.png" alt="The Quality tab of the MCP page, with error summary cards, errors over time, and Error Groups." style="width:100%;" >}}
 
 The **Quality** tab shows which tools return errors, and which tools add the most latency. **Error Groups** group tool errors by message. Select a group to see the affected tools, the affected sessions, and the client that gets the error most often.
 
@@ -44,19 +44,19 @@ The **Quality** tab shows which tools return errors, and which tools add the mos
 
 ### Understand what agents try to do
 
-{{< img src="llm_observability/mcp_server/task_patterns.png" alt="The Task Patterns table, with tasks such as Track Shipments And Escalate Delays and their share of sessions" style="width:100%;" >}}
+{{< img src="llm_observability/mcp_server/task_patterns.png" alt="The Task Patterns table, with tasks such as Track Shipments And Escalate Delays and their share of sessions." style="width:100%;" >}}
 
 **Task Patterns** groups agent sessions by the task that the agent tried to complete, such as "Track Shipments And Escalate Delays" or "Retrieve Customer And Order Details". Use Task Patterns to see which tasks your server supports well, and which tasks need many tool calls or end in errors.
 
 Task Patterns use the [intent and session ID](#intents-and-sessions) of each tool call.
 
-{{< img src="llm_observability/mcp_server/tool_intents.png" alt="The Intent tab of a tool, with the reasons that agents gave for each call" style="width:100%;" >}}
+{{< img src="llm_observability/mcp_server/tool_intents.png" alt="The Intent tab of a tool, with the reasons that agents gave for each call." style="width:100%;" >}}
 
 For each tool, the **Intent** tab lists the reasons that agents gave for their calls. Compare these reasons with your tool description to find calls that the tool was not designed for.
 
 ### Inspect each tool
 
-{{< img src="llm_observability/mcp_server/tool_side_panel.png" alt="The tool side panel, with call volume, error rate, latency, unique sessions, and clients for one tool" style="width:100%;" >}}
+{{< img src="llm_observability/mcp_server/tool_side_panel.png" alt="The tool side panel, with call volume, error rate, latency, unique sessions, and clients for one tool." style="width:100%;" >}}
 
 Select a tool to see its calls, error rate, latency, output size, unique sessions, and clients. The **Spans** tab lists each call with its input and output.
 
@@ -268,7 +268,7 @@ The tracer applies these rules:
 - For tools with an `outputSchema`, the tracer also declares the ID in the output schema and adds it to `structuredContent`, because some clients read only structured results.
 - Calls that run in parallel at the start of a conversation can get separate sessions.
 
-<div class="alert alert-info">The agent writes the intent text, and the tracer sends it to Datadog with the span. Enrichment also changes the tool schemas that clients see. For stdio and stateless servers, it adds the conversation ID to tool results that have no session ID. Clients that never send the ID back, such as scripts and tests, get this text block on every result.</div>
+<div class="alert alert-info">The agent writes the intent text, and the tracer sends it to Datadog with the span. Enrichment also changes the tool schemas that clients see. For stdio and stateless servers, it adds the conversation ID to tool results that have no session ID. Clients that never send the ID back, such as scripts and tests, get the conversation-ID text appended to every result.</div>
 
 ### Configuration
 
