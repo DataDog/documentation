@@ -38,7 +38,7 @@ To stop recording, click {{< ui >}}Stop Recording{{< /ui >}}.
 
 ### Record steps inside webviews
 
-Some mobile apps embed web content in webviews, such as in-app checkouts, login pages, or help centers. Use webview mode to record interactions with, and assert on, elements inside these webviews, in addition to native UI elements.
+Some mobile apps embed web content in webviews, such as in-app checkouts, login pages, or help centers. Use webview mode to record interactions and assertions on elements inside these webviews, in addition to native UI elements.
 
 On devices running iOS 16.4 and later, the recorder detects webviews consistently only if the app sets `isInspectable = true` on its webviews. For more information, see Apple's documentation on [enabling inspection of content in your apps][14].
 
