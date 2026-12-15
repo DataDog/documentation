@@ -207,12 +207,12 @@ This command starts a Docker container and makes your private location ready to 
 
 Non-root mode requires private location worker image version `1.76.3` or later. It runs `pl-worker`, `pl-deno-executor`, `pl-browser-pool`, and (optionally) `pl-traceroute-server` as separate non-root containers.
 
-| Container | UID:GID | Capabilities | Network | Purpose |
-| --- | --- | --- | --- | --- |
-| `pl-deno-executor` | `502:502` | None | `none` | Executes JavaScript steps over a UNIX socket |
-| `pl-browser-pool` | `65534:65534` | None | `synthetics-pl` | Runs Chrome, Edge, and Firefox tests |
-| `pl-traceroute-server` (optional) | `65534:65534` | `NET_RAW` | `synthetics-pl` | Runs network path and traceroute checks |
-| `pl-worker` | `501` (group `502`) | None | `synthetics-pl` | Polls Datadog and runs API tests |
+| Container | Capabilities | Network | Purpose |
+| --- | --- | --- | --- |
+| `pl-deno-executor` | None | `none` | Executes JavaScript steps over a UNIX socket |
+| `pl-browser-pool` | None | `synthetics-pl` | Runs Chrome, Edge, and Firefox tests |
+| `pl-traceroute-server` (optional) | `NET_RAW` | `synthetics-pl` | Runs network path and traceroute checks |
+| `pl-worker` | None | `synthetics-pl` | Polls Datadog and runs API tests |
 
 Make sure your configuration file on the host is readable by UID `501` (for example, `chmod 0444 <MY_WORKER_CONFIG_FILE_NAME>.json`). Run Steps 1-4 in the same shell session so `$WORKER_IMAGE`, `$BROWSER_POOL_ADMIN_TOKEN`, and `$DATADOG_TRACEROUTE_AUTH_TOKEN` stay set.
 
