@@ -419,9 +419,21 @@
     "name": "On-Call Paging",
     "description": "Trigger and manage [Datadog On-Call](https://docs.datadoghq.com/service_management/on-call/)\npages directly through the Datadog API.\n\n**Note**: On-Call Paging endpoints use a dedicated On-Call host for each Datadog site, not your organization's custom subdomain or the `api.` domain. Send all On-Call Paging requests, including requests to create a page, to the On-Call host for your site, such as `navy.oncall.datadoghq.com` for US1. The endpoint URLs on this page show the host for the site you select.\n\nThe host only determines which Datadog site receives the request. Your access token determines which organization the request applies to."
   },
+  "openai-audit-logs-integration": {
+    "name": "OpenAI Audit Logs Integration",
+    "description": "Manage your Datadog OpenAI Audit Logs integration accounts and account resources\ndirectly through the Datadog API. See the\n[OpenAI Audit Logs integration page](https://docs.datadoghq.com/integrations/openai-audit-logs/) for\nmore information."
+  },
   "openai-codex-integration": {
     "name": "OpenAI Codex Integration",
     "description": "Manage your Datadog OpenAI Codex integration accounts and account resources\ndirectly through the Datadog API. See the\n[OpenAI Codex integration page](https://docs.datadoghq.com/integrations/openai-codex/) for\nmore information."
+  },
+  "openai-model-inference-integration": {
+    "name": "OpenAI Model Inference Integration",
+    "description": "Manage your Datadog OpenAI Model Inference integration accounts and account resources\ndirectly through the Datadog API. See the\n[OpenAI integration page](https://docs.datadoghq.com/integrations/openai/) for\nmore information."
+  },
+  "openai-usage-and-costs-integration": {
+    "name": "OpenAI Usage And Costs Integration",
+    "description": "Manage your Datadog OpenAI Usage and Costs integration accounts and account resources\ndirectly through the Datadog API. See the\n[OpenAI integration page](https://docs.datadoghq.com/integrations/openai/) for\nmore information."
   },
   "opsgenie-integration": {
     "name": "Opsgenie Integration",

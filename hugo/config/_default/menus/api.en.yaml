@@ -4707,6 +4707,19 @@ menu:
           - ListAssetsSBOMs
         unstable: []
         order: 129
+    - name: Get a remediation group
+      url: /api/latest/security-monitoring/get-a-remediation-group/
+      identifier: security-monitoring-get-a-remediation-group
+      parent: security-monitoring
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetRemediationGroup
+        unstable:
+          - v2
+        order: 198
     - name: Search remediation groups
       url: /api/latest/security-monitoring/search-remediation-groups/
       identifier: security-monitoring-search-remediation-groups
@@ -7050,18 +7063,6 @@ menu:
           - GetProjectedCost
         unstable: []
         order: 7
-    - name: Get hourly usage for observability pipelines
-      url: /api/latest/usage-metering/get-hourly-usage-for-observability-pipelines/
-      identifier: usage-metering-get-hourly-usage-for-observability-pipelines
-      parent: usage-metering
-      generated: true
-      params:
-        versions:
-          - v2
-        operationids:
-          - GetUsageObservabilityPipelines
-        unstable: []
-        order: 3
     - name: Get monthly usage by resource
       url: /api/latest/usage-metering/get-monthly-usage-by-resource/
       identifier: usage-metering-get-monthly-usage-by-resource
@@ -7074,18 +7075,6 @@ menu:
           - GetUsageMonthlyResources
         unstable: []
         order: 28
-    - name: Get hourly usage for Lambda traced invocations
-      url: /api/latest/usage-metering/get-hourly-usage-for-lambda-traced-invocations/
-      identifier: usage-metering-get-hourly-usage-for-lambda-traced-invocations
-      parent: usage-metering
-      generated: true
-      params:
-        versions:
-          - v2
-        operationids:
-          - GetUsageLambdaTracedInvocations
-        unstable: []
-        order: 1
     - name: Get hourly usage by product family
       url: /api/latest/usage-metering/get-hourly-usage-by-product-family/
       identifier: usage-metering-get-hourly-usage-by-product-family
@@ -7146,18 +7135,6 @@ menu:
           - GetBillingDimensionMapping
         unstable: []
         order: 12
-    - name: Get hourly usage for application security
-      url: /api/latest/usage-metering/get-hourly-usage-for-application-security/
-      identifier: usage-metering-get-hourly-usage-for-application-security
-      parent: usage-metering
-      generated: true
-      params:
-        versions:
-          - v2
-        operationids:
-          - GetUsageApplicationSecurityMonitoring
-        unstable: []
-        order: 2
     - name: Revoke a requested temporary grant
       url: /api/latest/usage-metering/revoke-a-requested-temporary-grant/
       identifier: usage-metering-revoke-a-requested-temporary-grant
@@ -7246,54 +7223,6 @@ menu:
           - GetUsageTopAvgMetrics
         unstable: []
         order: 4
-    - name: Get hourly usage for custom metrics
-      url: /api/latest/usage-metering/get-hourly-usage-for-custom-metrics/
-      identifier: usage-metering-get-hourly-usage-for-custom-metrics
-      parent: usage-metering
-      generated: true
-      params:
-        versions:
-          - v1
-        operationids:
-          - GetUsageTimeseries
-        unstable: []
-        order: 10
-    - name: Get hourly usage for synthetics browser checks
-      url: /api/latest/usage-metering/get-hourly-usage-for-synthetics-browser-checks/
-      identifier: usage-metering-get-hourly-usage-for-synthetics-browser-checks
-      parent: usage-metering
-      generated: true
-      params:
-        versions:
-          - v1
-        operationids:
-          - GetUsageSyntheticsBrowser
-        unstable: []
-        order: 14
-    - name: Get hourly usage for synthetics API checks
-      url: /api/latest/usage-metering/get-hourly-usage-for-synthetics-api-checks/
-      identifier: usage-metering-get-hourly-usage-for-synthetics-api-checks
-      parent: usage-metering
-      generated: true
-      params:
-        versions:
-          - v1
-        operationids:
-          - GetUsageSyntheticsAPI
-        unstable: []
-        order: 13
-    - name: Get hourly usage for synthetics checks
-      url: /api/latest/usage-metering/get-hourly-usage-for-synthetics-checks/
-      identifier: usage-metering-get-hourly-usage-for-synthetics-checks
-      parent: usage-metering
-      generated: true
-      params:
-        versions:
-          - v1
-        operationids:
-          - GetUsageSynthetics
-        unstable: []
-        order: 12
     - name: Get usage across your account
       url: /api/latest/usage-metering/get-usage-across-your-account/
       identifier: usage-metering-get-usage-across-your-account
@@ -7306,102 +7235,6 @@ menu:
           - GetUsageSummary
         unstable: []
         order: 5
-    - name: Get hourly usage for SNMP devices
-      url: /api/latest/usage-metering/get-hourly-usage-for-snmp-devices/
-      identifier: usage-metering-get-hourly-usage-for-snmp-devices
-      parent: usage-metering
-      generated: true
-      params:
-        versions:
-          - v1
-        operationids:
-          - GetUsageSNMP
-        unstable: []
-        order: 21
-    - name: Get hourly usage for sensitive data scanner
-      url: /api/latest/usage-metering/get-hourly-usage-for-sensitive-data-scanner/
-      identifier: usage-metering-get-hourly-usage-for-sensitive-data-scanner
-      parent: usage-metering
-      generated: true
-      params:
-        versions:
-          - v1
-        operationids:
-          - GetUsageSDS
-        unstable: []
-        order: 28
-    - name: Get hourly usage for RUM sessions
-      url: /api/latest/usage-metering/get-hourly-usage-for-rum-sessions/
-      identifier: usage-metering-get-hourly-usage-for-rum-sessions
-      parent: usage-metering
-      generated: true
-      params:
-        versions:
-          - v1
-        operationids:
-          - GetUsageRumSessions
-        unstable: []
-        order: 17
-    - name: Get hourly usage for RUM units
-      url: /api/latest/usage-metering/get-hourly-usage-for-rum-units/
-      identifier: usage-metering-get-hourly-usage-for-rum-units
-      parent: usage-metering
-      generated: true
-      params:
-        versions:
-          - v1
-        operationids:
-          - GetUsageRumUnits
-        unstable: []
-        order: 29
-    - name: Get hourly usage for profiled hosts
-      url: /api/latest/usage-metering/get-hourly-usage-for-profiled-hosts/
-      identifier: usage-metering-get-hourly-usage-for-profiled-hosts
-      parent: usage-metering
-      generated: true
-      params:
-        versions:
-          - v1
-        operationids:
-          - GetUsageProfiling
-        unstable: []
-        order: 30
-    - name: Get hourly usage for online archive
-      url: /api/latest/usage-metering/get-hourly-usage-for-online-archive/
-      identifier: usage-metering-get-hourly-usage-for-online-archive
-      parent: usage-metering
-      generated: true
-      params:
-        versions:
-          - v1
-        operationids:
-          - GetUsageOnlineArchive
-        unstable: []
-        order: 32
-    - name: Get hourly usage for network hosts
-      url: /api/latest/usage-metering/get-hourly-usage-for-network-hosts/
-      identifier: usage-metering-get-hourly-usage-for-network-hosts
-      parent: usage-metering
-      generated: true
-      params:
-        versions:
-          - v1
-        operationids:
-          - GetUsageNetworkHosts
-        unstable: []
-        order: 18
-    - name: get hourly usage for network flows
-      url: /api/latest/usage-metering/get-hourly-usage-for-network-flows/
-      identifier: usage-metering-get-hourly-usage-for-network-flows
-      parent: usage-metering
-      generated: true
-      params:
-        versions:
-          - v1
-        operationids:
-          - GetUsageNetworkFlows
-        unstable: []
-        order: 19
     - name: Get monthly usage attribution
       url: /api/latest/usage-metering/get-monthly-usage-attribution/
       identifier: usage-metering-get-monthly-usage-attribution
@@ -7426,78 +7259,6 @@ menu:
           - GetUsageLogsByIndex
         unstable: []
         order: 6
-    - name: Get hourly logs usage by retention
-      url: /api/latest/usage-metering/get-hourly-logs-usage-by-retention/
-      identifier: usage-metering-get-hourly-logs-usage-by-retention
-      parent: usage-metering
-      generated: true
-      params:
-        versions:
-          - v1
-        operationids:
-          - GetUsageLogsByRetention
-        unstable: []
-        order: 7
-    - name: Get hourly usage for logs
-      url: /api/latest/usage-metering/get-hourly-usage-for-logs/
-      identifier: usage-metering-get-hourly-usage-for-logs
-      parent: usage-metering
-      generated: true
-      params:
-        versions:
-          - v1
-        operationids:
-          - GetUsageLogs
-        unstable: []
-        order: 9
-    - name: Get hourly usage for IoT
-      url: /api/latest/usage-metering/get-hourly-usage-for-iot/
-      identifier: usage-metering-get-hourly-usage-for-iot
-      parent: usage-metering
-      generated: true
-      params:
-        versions:
-          - v1
-        operationids:
-          - GetUsageInternetOfThings
-        unstable: []
-        order: 24
-    - name: Get hourly usage for ingested spans
-      url: /api/latest/usage-metering/get-hourly-usage-for-ingested-spans/
-      identifier: usage-metering-get-hourly-usage-for-ingested-spans
-      parent: usage-metering
-      generated: true
-      params:
-        versions:
-          - v1
-        operationids:
-          - GetIngestedSpans
-        unstable: []
-        order: 22
-    - name: Get hourly usage for indexed spans
-      url: /api/latest/usage-metering/get-hourly-usage-for-indexed-spans/
-      identifier: usage-metering-get-hourly-usage-for-indexed-spans
-      parent: usage-metering
-      generated: true
-      params:
-        versions:
-          - v1
-        operationids:
-          - GetUsageIndexedSpans
-        unstable: []
-        order: 11
-    - name: Get hourly usage for incident management
-      url: /api/latest/usage-metering/get-hourly-usage-for-incident-management/
-      identifier: usage-metering-get-hourly-usage-for-incident-management
-      parent: usage-metering
-      generated: true
-      params:
-        versions:
-          - v1
-        operationids:
-          - GetIncidentManagement
-        unstable: []
-        order: 23
     - name: Get hourly usage attribution
       url: /api/latest/usage-metering/get-hourly-usage-attribution/
       identifier: usage-metering-get-hourly-usage-attribution
@@ -7510,78 +7271,6 @@ menu:
           - GetHourlyUsageAttribution
         unstable: []
         order: 1
-    - name: Get hourly usage for hosts and containers
-      url: /api/latest/usage-metering/get-hourly-usage-for-hosts-and-containers/
-      identifier: usage-metering-get-hourly-usage-for-hosts-and-containers
-      parent: usage-metering
-      generated: true
-      params:
-        versions:
-          - v1
-        operationids:
-          - GetUsageHosts
-        unstable: []
-        order: 8
-    - name: Get hourly usage for Fargate
-      url: /api/latest/usage-metering/get-hourly-usage-for-fargate/
-      identifier: usage-metering-get-hourly-usage-for-fargate
-      parent: usage-metering
-      generated: true
-      params:
-        versions:
-          - v1
-        operationids:
-          - GetUsageFargate
-        unstable: []
-        order: 15
-    - name: Get hourly usage for database monitoring
-      url: /api/latest/usage-metering/get-hourly-usage-for-database-monitoring/
-      identifier: usage-metering-get-hourly-usage-for-database-monitoring
-      parent: usage-metering
-      generated: true
-      params:
-        versions:
-          - v1
-        operationids:
-          - GetUsageDBM
-        unstable: []
-        order: 27
-    - name: Get hourly usage for cloud workload security
-      url: /api/latest/usage-metering/get-hourly-usage-for-cloud-workload-security/
-      identifier: usage-metering-get-hourly-usage-for-cloud-workload-security
-      parent: usage-metering
-      generated: true
-      params:
-        versions:
-          - v1
-        operationids:
-          - GetUsageCWS
-        unstable: []
-        order: 26
-    - name: Get hourly usage for CSM Pro
-      url: /api/latest/usage-metering/get-hourly-usage-for-csm-pro/
-      identifier: usage-metering-get-hourly-usage-for-csm-pro
-      parent: usage-metering
-      generated: true
-      params:
-        versions:
-          - v1
-        operationids:
-          - GetUsageCloudSecurityPostureManagement
-        unstable: []
-        order: 25
-    - name: Get hourly usage for CI visibility
-      url: /api/latest/usage-metering/get-hourly-usage-for-ci-visibility/
-      identifier: usage-metering-get-hourly-usage-for-ci-visibility
-      parent: usage-metering
-      generated: true
-      params:
-        versions:
-          - v1
-        operationids:
-          - GetUsageCIApp
-        unstable: []
-        order: 31
     - name: Get billable usage across your account
       url: /api/latest/usage-metering/get-billable-usage-across-your-account/
       identifier: usage-metering-get-billable-usage-across-your-account
@@ -7594,90 +7283,6 @@ menu:
           - GetUsageBillableSummary
         unstable: []
         order: 3
-    - name: Get hourly usage for Lambda
-      url: /api/latest/usage-metering/get-hourly-usage-for-lambda/
-      identifier: usage-metering-get-hourly-usage-for-lambda
-      parent: usage-metering
-      generated: true
-      params:
-        versions:
-          - v1
-        operationids:
-          - GetUsageLambda
-        unstable: []
-        order: 16
-    - name: Get hourly usage for audit logs
-      url: /api/latest/usage-metering/get-hourly-usage-for-audit-logs/
-      identifier: usage-metering-get-hourly-usage-for-audit-logs
-      parent: usage-metering
-      generated: true
-      params:
-        versions:
-          - v1
-        operationids:
-          - GetUsageAuditLogs
-        unstable: []
-        order: 33
-    - name: Get hourly usage for analyzed logs
-      url: /api/latest/usage-metering/get-hourly-usage-for-analyzed-logs/
-      identifier: usage-metering-get-hourly-usage-for-analyzed-logs
-      parent: usage-metering
-      generated: true
-      params:
-        versions:
-          - v1
-        operationids:
-          - GetUsageAnalyzedLogs
-        unstable: []
-        order: 20
-    - name: Get specified monthly custom reports
-      url: /api/latest/usage-metering/get-specified-monthly-custom-reports/
-      identifier: usage-metering-get-specified-monthly-custom-reports
-      parent: usage-metering
-      generated: true
-      params:
-        versions:
-          - v1
-        operationids:
-          - GetSpecifiedMonthlyCustomReports
-        unstable: []
-        order: 37
-    - name: Get the list of available monthly custom reports
-      url: /api/latest/usage-metering/get-the-list-of-available-monthly-custom-reports/
-      identifier: usage-metering-get-the-list-of-available-monthly-custom-reports
-      parent: usage-metering
-      generated: true
-      params:
-        versions:
-          - v1
-        operationids:
-          - GetMonthlyCustomReports
-        unstable: []
-        order: 36
-    - name: Get specified daily custom reports
-      url: /api/latest/usage-metering/get-specified-daily-custom-reports/
-      identifier: usage-metering-get-specified-daily-custom-reports
-      parent: usage-metering
-      generated: true
-      params:
-        versions:
-          - v1
-        operationids:
-          - GetSpecifiedDailyCustomReports
-        unstable: []
-        order: 35
-    - name: Get the list of available daily custom reports
-      url: /api/latest/usage-metering/get-the-list-of-available-daily-custom-reports/
-      identifier: usage-metering-get-the-list-of-available-daily-custom-reports
-      parent: usage-metering
-      generated: true
-      params:
-        versions:
-          - v1
-        operationids:
-          - GetDailyCustomReports
-        unstable: []
-        order: 34
     - name: Users
       url: /api/latest/users/
       identifier: users
@@ -15882,6 +15487,19 @@ menu:
       url: /api/latest/entity-risk-scores/
       identifier: entity-risk-scores
       generated: true
+    - name: Get Entity Risk Contributors
+      url: /api/latest/entity-risk-scores/get-entity-risk-contributors/
+      identifier: entity-risk-scores-get-entity-risk-contributors
+      parent: entity-risk-scores
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetEntityRiskContributors
+        unstable:
+          - v2
+        order: 3
     - name: Get Entity Risk Score
       url: /api/latest/entity-risk-scores/get-entity-risk-score/
       identifier: entity-risk-scores-get-entity-risk-score
@@ -15912,6 +15530,32 @@ menu:
       url: /api/latest/error-tracking/
       identifier: error-tracking
       generated: true
+    - name: Remove a team owner from an issue
+      url: /api/latest/error-tracking/remove-a-team-owner-from-an-issue/
+      identifier: error-tracking-remove-a-team-owner-from-an-issue
+      parent: error-tracking
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - RemoveErrorTrackingIssueTeamOwner
+        unstable:
+          - v2
+        order: 11
+    - name: Add a team owner to an issue
+      url: /api/latest/error-tracking/add-a-team-owner-to-an-issue/
+      identifier: error-tracking-add-a-team-owner-to-an-issue
+      parent: error-tracking
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - AddErrorTrackingIssueTeamOwner
+        unstable:
+          - v2
+        order: 10
     - name: Update the state of an issue
       url: /api/latest/error-tracking/update-the-state-of-an-issue/
       identifier: error-tracking-update-the-state-of-an-issue
@@ -17265,6 +16909,18 @@ menu:
           - DeleteFlagSuggestion
         unstable: []
         order: 33
+    - name: Archive a saved filter
+      url: /api/latest/feature-flags/archive-a-saved-filter/
+      identifier: feature-flags-archive-a-saved-filter
+      parent: feature-flags
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ArchiveSavedFilter
+        unstable: []
+        order: 36
     - name: Patch a saved filter
       url: /api/latest/feature-flags/patch-a-saved-filter/
       identifier: feature-flags-patch-a-saved-filter
@@ -21713,6 +21369,75 @@ menu:
           - AcknowledgeOnCallPage
         unstable: []
         order: 2
+    - name: OpenAI Audit Logs Integration
+      url: /api/latest/openai-audit-logs-integration/
+      identifier: openai-audit-logs-integration
+      generated: true
+    - name: Update an OpenAI Audit Logs integration account
+      url: /api/latest/openai-audit-logs-integration/update-an-openai-audit-logs-integration-account/
+      identifier: openai-audit-logs-integration-update-an-openai-audit-logs-integration-account
+      parent: openai-audit-logs-integration
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - UpdateOpenAIAuditLogsIntegrationAccount
+        unstable:
+          - v2
+        order: 4
+    - name: Get an OpenAI Audit Logs integration account
+      url: /api/latest/openai-audit-logs-integration/get-an-openai-audit-logs-integration-account/
+      identifier: openai-audit-logs-integration-get-an-openai-audit-logs-integration-account
+      parent: openai-audit-logs-integration
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetOpenAIAuditLogsIntegrationAccount
+        unstable:
+          - v2
+        order: 3
+    - name: Delete an OpenAI Audit Logs integration account
+      url: /api/latest/openai-audit-logs-integration/delete-an-openai-audit-logs-integration-account/
+      identifier: openai-audit-logs-integration-delete-an-openai-audit-logs-integration-account
+      parent: openai-audit-logs-integration
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - DeleteOpenAIAuditLogsIntegrationAccount
+        unstable:
+          - v2
+        order: 5
+    - name: Create an OpenAI Audit Logs integration account
+      url: /api/latest/openai-audit-logs-integration/create-an-openai-audit-logs-integration-account/
+      identifier: openai-audit-logs-integration-create-an-openai-audit-logs-integration-account
+      parent: openai-audit-logs-integration
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - CreateOpenAIAuditLogsIntegrationAccount
+        unstable:
+          - v2
+        order: 2
+    - name: List OpenAI Audit Logs integration accounts
+      url: /api/latest/openai-audit-logs-integration/list-openai-audit-logs-integration-accounts/
+      identifier: openai-audit-logs-integration-list-openai-audit-logs-integration-accounts
+      parent: openai-audit-logs-integration
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListOpenAIAuditLogsIntegrationAccounts
+        unstable:
+          - v2
+        order: 1
     - name: OpenAI Codex Integration
       url: /api/latest/openai-codex-integration/
       identifier: openai-codex-integration
@@ -21779,6 +21504,144 @@ menu:
           - v2
         operationids:
           - ListOpenAICodexIntegrationAccounts
+        unstable:
+          - v2
+        order: 1
+    - name: OpenAI Model Inference Integration
+      url: /api/latest/openai-model-inference-integration/
+      identifier: openai-model-inference-integration
+      generated: true
+    - name: Update an OpenAI Model Inference account
+      url: /api/latest/openai-model-inference-integration/update-an-openai-model-inference-account/
+      identifier: openai-model-inference-integration-update-an-openai-model-inference-account
+      parent: openai-model-inference-integration
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - UpdateOpenAIModelInferenceIntegrationAccount
+        unstable:
+          - v2
+        order: 4
+    - name: Get an OpenAI Model Inference account
+      url: /api/latest/openai-model-inference-integration/get-an-openai-model-inference-account/
+      identifier: openai-model-inference-integration-get-an-openai-model-inference-account
+      parent: openai-model-inference-integration
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetOpenAIModelInferenceIntegrationAccount
+        unstable:
+          - v2
+        order: 3
+    - name: Delete an OpenAI Model Inference account
+      url: /api/latest/openai-model-inference-integration/delete-an-openai-model-inference-account/
+      identifier: openai-model-inference-integration-delete-an-openai-model-inference-account
+      parent: openai-model-inference-integration
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - DeleteOpenAIModelInferenceIntegrationAccount
+        unstable:
+          - v2
+        order: 5
+    - name: Create an OpenAI Model Inference account
+      url: /api/latest/openai-model-inference-integration/create-an-openai-model-inference-account/
+      identifier: openai-model-inference-integration-create-an-openai-model-inference-account
+      parent: openai-model-inference-integration
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - CreateOpenAIModelInferenceIntegrationAccount
+        unstable:
+          - v2
+        order: 2
+    - name: List OpenAI Model Inference accounts
+      url: /api/latest/openai-model-inference-integration/list-openai-model-inference-accounts/
+      identifier: openai-model-inference-integration-list-openai-model-inference-accounts
+      parent: openai-model-inference-integration
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListOpenAIModelInferenceIntegrationAccounts
+        unstable:
+          - v2
+        order: 1
+    - name: OpenAI Usage And Costs Integration
+      url: /api/latest/openai-usage-and-costs-integration/
+      identifier: openai-usage-and-costs-integration
+      generated: true
+    - name: Update an OpenAI Usage and Costs account
+      url: /api/latest/openai-usage-and-costs-integration/update-an-openai-usage-and-costs-account/
+      identifier: openai-usage-and-costs-integration-update-an-openai-usage-and-costs-account
+      parent: openai-usage-and-costs-integration
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - UpdateOpenAIUsageAndCostsIntegrationAccount
+        unstable:
+          - v2
+        order: 4
+    - name: Get an OpenAI Usage and Costs account
+      url: /api/latest/openai-usage-and-costs-integration/get-an-openai-usage-and-costs-account/
+      identifier: openai-usage-and-costs-integration-get-an-openai-usage-and-costs-account
+      parent: openai-usage-and-costs-integration
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetOpenAIUsageAndCostsIntegrationAccount
+        unstable:
+          - v2
+        order: 3
+    - name: Delete an OpenAI Usage and Costs account
+      url: /api/latest/openai-usage-and-costs-integration/delete-an-openai-usage-and-costs-account/
+      identifier: openai-usage-and-costs-integration-delete-an-openai-usage-and-costs-account
+      parent: openai-usage-and-costs-integration
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - DeleteOpenAIUsageAndCostsIntegrationAccount
+        unstable:
+          - v2
+        order: 5
+    - name: Create an OpenAI Usage and Costs account
+      url: /api/latest/openai-usage-and-costs-integration/create-an-openai-usage-and-costs-account/
+      identifier: openai-usage-and-costs-integration-create-an-openai-usage-and-costs-account
+      parent: openai-usage-and-costs-integration
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - CreateOpenAIUsageAndCostsIntegrationAccount
+        unstable:
+          - v2
+        order: 2
+    - name: List OpenAI Usage and Costs accounts
+      url: /api/latest/openai-usage-and-costs-integration/list-openai-usage-and-costs-accounts/
+      identifier: openai-usage-and-costs-integration-list-openai-usage-and-costs-accounts
+      parent: openai-usage-and-costs-integration
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListOpenAIUsageAndCostsIntegrationAccounts
         unstable:
           - v2
         order: 1
