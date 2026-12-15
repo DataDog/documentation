@@ -146,10 +146,12 @@ const showSignupFrameLoader = (iframeElement) => {
   const spinner = document.createElement("div");
   spinner.style.cssText =
     "width: 32px; height: 32px; border: 3px solid #e6e6ec; border-top-color: #632ca6; border-radius: 50%;";
-  spinner.animate([{ transform: "rotate(0turn)" }, { transform: "rotate(1turn)" }], {
-    duration: 800,
-    iterations: Infinity
-  });
+  if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    spinner.animate([{ transform: "rotate(0turn)" }, { transform: "rotate(1turn)" }], {
+      duration: 800,
+      iterations: Infinity
+    });
+  }
   loader.append(spinner);
   iframeElement.before(loader);
 };
