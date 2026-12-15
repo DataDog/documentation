@@ -26,7 +26,7 @@ In the [Cloud SIEM Signals Explorer][3], click the **Bits Security Analyst** tab
 
 {{< img src="bits_ai/bits_security_analyst_signals_explorer_01.png" alt="The Cloud SIEM signals explorer, on the Bits Security Analyst tab" style="width:100%;" >}}
 
-When you use Cloud SIEM notifications to send new signal alerts to your notification platform of choice, Bits automatically updates those notifications with its conclusion and a link to the full investigation. To get notified when an investigation completes, see [Get notifications for completed investigations](#get-notifications-for-completed-investigations).
+When you use Cloud SIEM notifications to send new signal alerts to your [notification platform][8], Bits automatically updates those notifications with its conclusion and a link to the full investigation. To get notified when an investigation completes, see [Get notifications for completed investigations](#get-notifications-for-completed-investigations).
 
 ## Review an investigation
 
@@ -90,3 +90,4 @@ Feedback is reviewed and taken into account for future investigations.
 [5]: /bits_ai/bits_security_analyst/respond
 [6]: /bits_ai/bits_security_analyst/configure#configure-user-outreach
 [7]: /bits_ai/bits_security_analyst/knowledge_sources#view-when-bits-uses-knowledge-in-an-investigation
+[8]: /security/notifications/
