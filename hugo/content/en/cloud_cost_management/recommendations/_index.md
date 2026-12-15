@@ -960,6 +960,7 @@ Recommendations are run on a daily basis and are automatically refreshed in your
 - For **all resources**, [cloud cost metrics][6] are also pulled for that resource
 - For all **AWS resources** besides Kubernetes and EC2, AWS metrics are also pulled from [AWS CloudWatch][7]
 
+<!-- TODO confirm: whether the Overview tab still labels this count "open cases" (work items); update the alt text and screenshot if not. -->
 {{< img src="cloud_cost/recommendations/cost_recommendations_1.png" alt="Overview tab with potential monthly savings, potential annual savings, and total number of open cases on the Cloud Cost Recommendations page" style="width:100%;" >}}
 
 You can see the detailed logic for each recommendation type, along with observability metrics or cost data shown on this page.
@@ -1062,16 +1063,7 @@ You can change a recommendation status in three ways:
 ## Recommendation action-taking
 You can act on recommendations to save money and optimize costs. Cloud Cost Recommendations support Datadog Work Management, Jira, Linear, and 1-click Workflow Automation. Unused EBS and GP2 EBS volume recommendations also support 1-click Workflow Automation. See the following details for each action-taking option:
 
-- **Work Management, Jira, and Linear**: Track a recommendation, or a selection of recommendations, with a Datadog Work Management work item, a Jira issue, or a Linear issue. See [Track recommendations in Work Management](#track-recommendations-in-work-management).
-
-  To find recommendations by linked Jira issue, filter on `@actions.ccm_work_item.jira_issue.issue_key` (or `@actions.ccm_work_item.parent.jira_issue.issue_key` for issues added in bulk).
-
-  <!-- TODO before publishing: confirm a facet exists in-app for @actions.ccm_work_item.jira_issue.issue_key, and confirm the timeline for retiring the legacy @jira_issues queries below (CCR-3889). Don't document the removal until then. -->
-  To filter recommendations by Jira status, use the following query options:
-  - `@jira_issues.issue_key:*` - Show only recommendations with a Jira issue
-  - `-@jira_issues.issue_key:*` - Show only recommendations without a Jira issue
-  - `jira_issues.issue_key:ABC*` - Filter by specific Jira project prefix
-
+- **Work Management, Jira, and Linear**: Track a recommendation, or a selection of recommendations, with a ticket: a Datadog Work Management work item, a Jira issue, or a Linear issue. See [Track recommendations in Work Management](#track-recommendations-in-work-management).
 - **[Bits Code][14] code fixes**: Code fixes are available for applicable S3 and DynamoDB recommendations, as well as the Downsize Kubernetes Deployment recommendation. In these situations, Bits Code creates production-ready pull requests to implement cloud resource changes and cost optimizations in Terraform or Helm charts, respectively. [Set up Bits Code][13] to use this feature.
 - **Copy Fix Prompt**: For recommendations where a prompt fix is available, click {{< ui >}}Copy Fix Prompt{{< /ui >}} in the recommendation side panel. This copies a ready-to-use prompt to your clipboard, describing the recommendation, the affected resource, and the suggested change. Paste the prompt into the AI coding agent you already use, such as Grok Build, GitHub Copilot, or Claude Code. The agent can then implement the change in your repository. This differs from [Bits Code][14], which automatically opens a pull request for a narrower set of recommendation types. No additional setup is required.
 - **[Savings analysis in Bits Chat][20]**: Click {{< ui >}}Optimize{{< /ui >}} in the filter bar to have Bits Chat find savings opportunities in the filtered scope. Bits Chat can create Work Management work items or Notebooks so that each owning team can act on them.
@@ -1082,38 +1074,52 @@ You can act on recommendations to save money and optimize costs. Cloud Cost Reco
 
 <!--
 Publish preconditions (remove this comment before merging):
-- The Work Management tracking actions for Cloud Cost Recommendations are generally available in all sites.
+- The Work Management tracking actions for Cloud Cost Recommendations are generally available in all sites where Work Management is available.
 - Linear tracking is generally available. If not, remove the Linear mentions in this section and in "Recommendation action-taking".
-- A facet for @actions.ccm_work_item.jira_issue.issue_key exists in-app.
+- Facets for the @actions.ccm_work_item.* attributes in "View linked tickets" exist in-app.
 - Not documented yet (in development): ServiceNow incidents as a tracking system, and a public API to create recommendation work items. Add them when they ship.
+
+TODO before publishing: confirm the timeline for retiring the legacy filters (@jira_issues.issue_key:*, -@jira_issues.issue_key:*, @jira_issues.issue_key:ABC*), which were previously documented under "Recommendation action-taking" (CCR-3889). Don't document the removal until then.
 -->
 ## Track recommendations in Work Management
 
-Track recommendations in [Datadog Work Management][21] to assign remediation work and follow it to completion. Each tracked recommendation has its own work item. From the work item, you can also create or link a Jira or Linear issue, so teams can work in the tool they already use.
+Track recommendations in [Datadog Work Management][21] to assign remediation work and follow it to completion. On this page, a _ticket_ is a work item, a Jira issue, or a Linear issue. Each tracked recommendation has its own work item. You can also add a Jira or Linear issue to the work item, so teams can work in the tool they already use.
 
-A recommendation's status always matches its work item's status: {{< ui >}}Open{{< /ui >}}, {{< ui >}}In Progress{{< /ui >}}, {{< ui >}}Completed{{< /ui >}}, or {{< ui >}}Dismissed{{< /ui >}}. {{< ui >}}Completed{{< /ui >}} and {{< ui >}}Dismissed{{< /ui >}} are both Closed statuses in Work Management. When a work item is linked to a Jira or Linear issue whose project has two-way syncing with bidirectional status mapping in Data Sync Settings, status changes in Jira or Linear update the work item and the recommendation. For setup, see [Jira configuration][25] and [Linear configuration][26].
+A recommendation's status always matches its work item's status. When you change a recommendation's status or dismiss it, Datadog updates the work item, and the reverse:
 
-**Note**: Two-way syncing with Jira requires Jira Cloud.
+| Recommendation status | Work Management status |
+|--------|-------------|
+| {{< ui >}}Open{{< /ui >}} | Open |
+| {{< ui >}}In Progress{{< /ui >}} | In Progress |
+| {{< ui >}}Completed{{< /ui >}} | Closed |
+| {{< ui >}}Dismissed{{< /ui >}} | Closed |
+
+If the work item's Jira or Linear issue syncs status in both directions, status changes in Jira or Linear also update the recommendation. To set up syncing, see the [Jira][25] and [Linear][26] template configuration.
+
+<!-- TODO lifecycle: what happens to the work item when a recommendation is no longer generated, or when a dismissal expires. Text pending from the lead. -->
 
 ### Prerequisites
 
-- To create or link Jira issues, set up the [Jira integration][22].
+- Your role needs the **Cloud Cost Management Read** (`cloud_cost_management_read`), **Work Items Read** (`cases_read`), and **Work Items Write** (`cases_write`) permissions. Work Items permissions use the `cases` prefix because Work Management was previously known as Case Management. For details, see [Permissions][27].
+- You need Contributor access to the Work Management project that the work items are created in. For details, see [Granular Access Control][28].
+- To create or link Jira issues, set up the [Jira integration][22]. Issue creation works with Jira Cloud and Data Center; field syncing requires Jira Cloud.
 - To create or link Linear issues, set up the [Linear integration][23].
-- To control where issues are created and how they sync with work items, configure [integration templates][24] in Work Management.
+- To keep a Jira or Linear issue in sync with its work item, configure the [Jira webhook][29] or [Linear webhook][30], and configure [integration templates][24] in Work Management.
 
-Creating work items without a third-party issue requires no additional setup.
+{{< site-region region="gov,gov2" >}}<div class="alert alert-danger">The Linear ticketing integration is not available on the {{< region-param key="dd_site_name" >}} site.</div>
+{{< /site-region >}}
 
 ### Track a single recommendation
 
 1. Click a recommendation to open its side panel.
 1. In the {{< ui >}}Next Steps{{< /ui >}} section, use the tracking button:
-   - If the recommendation isn't tracked yet, click {{< ui >}}Add Jira Issue{{< /ui >}} (available when the Jira integration is set up) or {{< ui >}}Create Work Item{{< /ui >}}. To pick a different option, click the arrow next to the button and select {{< ui >}}Create Work Item{{< /ui >}}, {{< ui >}}Add Jira Issue{{< /ui >}}, or {{< ui >}}Add Linear Issue{{< /ui >}}.
-   - If the recommendation is already tracked, the button shows its ticket, such as `Work Item: <KEY>` or a Jira issue key. Click it to open the ticket.
+   - If the recommendation has no ticket, click {{< ui >}}Add Jira Issue{{< /ui >}} (available when the Jira integration is set up) or {{< ui >}}Create Work Item{{< /ui >}}. To pick a different option, click the arrow next to the button and select {{< ui >}}Create Work Item{{< /ui >}}, {{< ui >}}Add Jira Issue{{< /ui >}}, or {{< ui >}}Add Linear Issue{{< /ui >}}.
+   - If the recommendation has a ticket, the button shows it, such as `Work Item: <KEY>` or a Jira issue key. Click it to open the ticket.
 1. In the form, create a new ticket. For a Jira or Linear issue, you can instead link an existing issue from the {{< ui >}}Add to Existing{{< /ui >}} tab.
 
 Adding a Jira or Linear issue to a recommendation that has no work item first creates the work item, then attaches the issue to it.
 
-To see all of a recommendation's tickets, click the arrow next to the tracking button. The menu lists the recommendation's work item and issues, followed by options to add a ticket in each system that doesn't have one yet. You can unlink a Jira or Linear issue from this menu.
+To see all of a recommendation's tickets, click the arrow next to the tracking button. The menu lists the recommendation's tickets, followed by options to add a ticket in each system that doesn't have one yet. You can unlink a Jira or Linear issue from this menu.
 
 ### Track recommendations in bulk
 
@@ -1127,6 +1133,15 @@ Datadog creates a parent work item that groups the selection, with one child wor
 
 - **{{< ui >}}Link{{< /ui >}} column**: In {{< ui >}}Active Recommendations{{< /ui >}}, the {{< ui >}}Link{{< /ui >}} column shows the Jira and Linear issues linked to each recommendation, including issues on its parent work item. When a recommendation has several issues in the same system, click the icon to list them.
 - **Side panel**: The tracking button menu lists the recommendation's own tickets, then its parent's tickets, labeled `Parent: <KEY>`.
+
+To filter recommendations by linked ticket, query the following attributes in the search bar:
+
+- `@actions.ccm_work_item.jira_issue.issue_key`: The recommendation's own Jira issue.
+- `@actions.ccm_work_item.parent.jira_issue.issue_key`: The Jira issue on the parent work item, for issues added in bulk.
+- `@actions.ccm_work_item.linear_issue.issue_key`: The recommendation's own Linear issue.
+- `@actions.ccm_work_item.parent.linear_issue.issue_key`: The Linear issue on the parent work item.
+
+For example, `@actions.ccm_work_item.jira_issue.issue_key:*` shows recommendations that have a Jira issue, and `@actions.ccm_work_item.jira_issue.issue_key:ABC*` shows recommendations with an issue in the `ABC` Jira project.
 
 ## Recommendation and resource descriptions
 
@@ -1162,3 +1177,7 @@ Datadog creates a parent work item that groups the selection, with one child wor
 [24]: /incident_response/work_management/notifications_integrations/#third-party-tickets
 [25]: /incident_response/work_management/notifications_integrations/#jira
 [26]: /incident_response/work_management/notifications_integrations/#linear
+[27]: /account_management/rbac/permissions/
+[28]: /incident_response/work_management/settings/#granular-access-control
+[29]: /integrations/jira/#configure-a-jira-webhook
+[30]: /integrations/linear/#configure-a-linear-webhook
