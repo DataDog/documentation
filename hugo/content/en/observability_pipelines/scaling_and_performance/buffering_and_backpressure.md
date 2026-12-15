@@ -100,7 +100,7 @@ The `drop_newest` on-full behavior drops incoming events when a destination's bu
 
 The Worker runs as a Kubernetes [StatefulSet][2]. If you enable disk buffering for destinations, you must enable Kubernetes [persistent volumes][1] in the Observability Pipelines [Helm chart][3] by setting `persistence.enabled: true`. With disk buffering enabled, events are first sent to the buffer and written to the persistent volumes, then sent downstream.
 
-See [Configure Durable Disk Buffers on Kubernetes][4] for how to size disk buffers and persistent volumes, configure graceful shutdown, and handle buffered events when Workers scale down.
+For details on sizing disk buffers and persistent volumes, configuring graceful shutdown, and handling scale-downs, see [Configure Durable Disk Buffers on Kubernetes][4].
 
 ## Buffer metrics
 

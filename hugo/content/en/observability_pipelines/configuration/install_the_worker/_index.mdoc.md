@@ -823,7 +823,7 @@ Alternatively, set the ports in the `helm upgrade --install` command with the `-
 
 ### Persistence and pod scheduling
 
-The Worker runs as a Kubernetes StatefulSet. If you enable persistent volumes for [disk buffering][16], see [Configure Durable Disk Buffers on Kubernetes][27] for how to size persistent volumes, configure the pod management policy and shutdown time limit, and handle buffered events when Workers scale down.
+The Worker runs as a Kubernetes StatefulSet. If you enable persistent volumes for [disk buffering][16], see [Configure Durable Disk Buffers on Kubernetes][27].
 
 ### LoadBalancer service
 

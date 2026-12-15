@@ -21,9 +21,9 @@ further_reading:
 
 ## Overview
 
-The Observability Pipelines Worker runs on Kubernetes as a [StatefulSet][1]. When you configure a [disk buffer][2] on a destination, the Worker stores buffered events on a persistent volume. With the setup described in this guide, those events are retained when a Worker pod restarts, is rescheduled to another node, or is scaled down.
+The Observability Pipelines Worker runs on Kubernetes as a [StatefulSet][1]. When you configure a [disk buffer][2] on a destination, the Worker stores buffered events on a persistent volume. With durable disk buffers, those events are retained when a Worker pod restarts, is rescheduled to another node, or is scaled down.
 
-{{< img src="observability_pipelines/guide/durable_disk_buffers_kubernetes.png" alt="Events flow through a destination disk buffer that writes to a PVC on network-backed storage with a retention policy." style="width:75%;" >}}
+{{< img src="observability_pipelines/guide/durable_disk_buffers_kubernetes.png" alt="Events flow through a destination disk buffer that writes to a persistent volume claim (PVC) on network-backed storage with a retention policy." style="width:75%;" >}}
 
 This guide covers how to:
 
@@ -110,7 +110,7 @@ Make the volume at least 20% larger than the buffer size so the buffer has room 
 
    $$\text"93 GiB" × 1.2 ≈ \text"112 GiB"$$
 
-The 120 GiB volume in the earlier example meets this minimum.
+The 120 GiB volume in the `values.yaml` example meets this minimum.
 
 ### Choose a StorageClass
 
@@ -140,7 +140,7 @@ This setting does not affect what happens to a persistent volume when a node is 
 
 Datadog recommends keeping the Helm chart's default `podManagementPolicy: Parallel` setting when you use persistent volumes.
 
-Setting `podManagementPolicy` to `OrderedReady` reduces how often a Worker pod shows a volume multi-attach error. But it also blocks the StatefulSet from scaling up while terminating replicas finish their graceful shutdown, which slows your pipeline's response to a burst of events.
+Setting `podManagementPolicy` to `OrderedReady` reduces how often a Worker pod shows a volume multi-attach error. However, it also blocks the StatefulSet from scaling up while terminating replicas finish their graceful shutdown, which slows your pipeline's response to a burst of events.
 
 With the `Parallel` setting, a rescheduled Worker pod can show a transient volume multi-attach error if Kubernetes assigns it to a new node before its persistent volume detaches from the previous node. The pod recovers on its own. See [Multi-attach error when using persistence on Kubernetes][10] for more information.
 
@@ -152,7 +152,7 @@ Configure the disk buffer on each destination that needs durable buffering. In t
 - **Buffer size**: The per-Worker size from your calculation
 - **Behavior on full buffer**: Block
 
-If you manage pipelines with the API or Terraform, the destination's buffer configuration for a 100 GB buffer looks like this:
+If you manage pipelines with the API or Terraform, the destination's buffer configuration for a 100 GB buffer uses this format:
 
 ```json
 "buffer": {
@@ -170,7 +170,7 @@ When a Worker pod is stopped, such as during a rollout or a scale-down, the Work
 
 The pod's `terminationGracePeriodSeconds` setting controls how long Kubernetes waits before it stops the pod. If the Worker is still draining when this period ends, Kubernetes stops the pod and the remaining events stay on the persistent volume.
 
-Set `terminationGracePeriodSeconds` in the chart's `values.yaml` file. The default is 70 seconds. The chart sets the Worker's drain limit (the `DD_OP_GRACEFUL_SHUTDOWN_LIMIT_SECS` environment variable) to 10 seconds less than `terminationGracePeriodSeconds`, so you don't need to set the environment variable separately. With the default setting, the Worker has 60 seconds to drain.
+Set `terminationGracePeriodSeconds` in the chart's `values.yaml` file. The default is 70 seconds. The chart sets the Worker's drain limit, `DD_OP_GRACEFUL_SHUTDOWN_LIMIT_SECS`, to 10 seconds less than `terminationGracePeriodSeconds`. You don't need to set the environment variable separately. With the default setting, the Worker has 60 seconds to drain.
 
 Large disk buffers can take longer than 60 seconds to drain. To estimate how long the Worker needs, measure the drain throughput in your environment, then calculate:
 
@@ -202,12 +202,14 @@ In this example, a Worker drains a 100 GB (100,000 MB) buffer at 120 MB/s, with 
 
 ## Scaling and buffered data
 
-Kubernetes gives each pod in a StatefulSet a fixed [ordinal index][12], which is part of the pod name. For example: `opw-observability-pipelines-worker-0`, `opw-observability-pipelines-worker-1`, and `opw-observability-pipelines-worker-2`. Each pod has its own PVC.
+Kubernetes gives each pod in a StatefulSet a fixed [ordinal index][12], which is part of the pod name. For example, a StatefulSet with three replicas has pods named `opw-observability-pipelines-worker-0`, `opw-observability-pipelines-worker-1`, and `opw-observability-pipelines-worker-2`. Each pod has its own PVC.
 
 - **Scaling up**: Kubernetes creates pods with the next ordinals and attaches a PVC to each new pod.
 - **Scaling down**: Kubernetes removes the pods with the highest ordinals first. Their PVCs are retained unless `persistence.retentionPolicy.whenScaled` is set to `Delete`.
 
-If a pod is removed before its disk buffer is fully drained, the remaining events stay on its retained PVC. These events aren't sent until the StatefulSet scales back up to that ordinal. Kubernetes then reattaches the same PVC to the new pod, and the Worker drains the buffer. If the StatefulSet never scales back up to that ordinal, such as after a one-time spike in volume, the events remain on the volume indefinitely.
+If a pod is removed before its disk buffer is fully drained, the remaining events stay on its retained PVC. These events aren't sent until the StatefulSet scales back up to that ordinal. Kubernetes then reattaches the same PVC to the new pod, and the Worker drains the buffer.
+
+**Note**: If the StatefulSet never scales back up to that ordinal, such as after a one-time spike in volume, the events remain on the volume indefinitely.
 
 {{< img src="observability_pipelines/guide/draining_worker_scale_down.png" alt="Flowchart of a Worker draining its buffer on scale-down. Events left on the PVC are sent after scaling back up." style="width:75%;" >}}
 
