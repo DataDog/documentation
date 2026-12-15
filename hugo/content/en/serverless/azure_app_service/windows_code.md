@@ -955,22 +955,22 @@ It is likely that you do not have the Azure integration configured to monitor yo
 
 Still need help? Contact [Datadog support][4].
 
-### App stops sending traces and logs after it restarts or moves to a new instance
+### App stops sending traces and logs after a restart or instance move
 
-When a .NET app starts on an instance, App Service applies the Datadog extension's settings to the app's configuration. App Service allows this step 60 seconds, and you can't change this limit. If the App Service plan is under heavy CPU load, the step can time out. The app then starts without the Datadog settings. It keeps serving requests, but sends no traces or Datadog logs until it restarts. App Service doesn't retry the step or report an error.
+If your .NET app keeps serving requests but stops sending traces and Datadog logs, the app might have started without the Datadog extension's settings. This usually happens after a restart, scale operation, or instance move. App Service gives the extension 60 seconds to apply its settings when the app starts, and you can't change this limit. Under heavy CPU load, this step can time out. App Service then starts the app without the settings, doesn't retry, and doesn't report an error.
 
-This is more likely on plans that run many apps, and when instances start under load, such as after a scale operation, an instance move, or a settings change. This limit is part of Azure App Service. For questions about the limit itself, contact Microsoft Azure support.
+This is more likely on plans that run many apps. The limit is part of Azure App Service. For questions about the limit itself, contact Microsoft Azure support.
 
-To check whether this happened, open Kudu and download the transform logs from `%HOME%\LogFiles\Transform`. The files are named by instance and start time. A completed log includes `sandboxproc.exe complete successfully`. If a log ends about 60 seconds after it starts without that line, the transform timed out, even if the Datadog step shows `Successful`.
+To check whether this happened, download the transform logs from `%HOME%\LogFiles\Transform` in Kudu. The files are named by instance and start time. A completed log includes `sandboxproc.exe complete successfully`. If a log ends about 60 seconds after it starts without that line, the settings weren't applied, even if the Datadog step shows `Successful`.
 
 To reduce how often this happens:
 
-1. Upgrade to extension version 3.58.000 or later. This version shortens the configuration step.
-2. Give the App Service plan more CPU capacity. Scale up the plan, or move CPU-intensive apps to a separate plan.
-3. If an app is already running without Datadog, restart it when CPU capacity is available. A restart applies the settings again.
-4. Create a [monitor][7] that alerts when the app's trace metrics drop to zero while `azure.app_services.requests` is still reporting traffic.
+- Upgrade to extension version 3.58.000 or later. This version shortens the step, but the step can still time out under heavy CPU load.
+- Scale up the App Service plan, or move CPU-intensive apps to a separate plan.
 
-If the issue continues, contact [Datadog support][4].
+If an app is already affected, restart it when CPU capacity is available. A restart applies the settings again. To find affected apps quickly, create a [monitor][7] that alerts when an app's trace metrics drop to zero while `azure.app_services.requests` still reports traffic.
+
+If the app still doesn't send traces, contact [Datadog support][4].
 
 ### If you see an unrelated span in a trace
 
