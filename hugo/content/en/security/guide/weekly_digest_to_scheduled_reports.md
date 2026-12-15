@@ -16,9 +16,9 @@ further_reading:
 
 ## Overview
 
-The Weekly Security Digest is deprecated. On **January 18, 2027**, existing subscriptions are disabled and Datadog stops sending the digest. After that date, you can no longer subscribe from {{< ui >}}Security{{< /ui >}} > {{< ui >}}Configuration{{< /ui >}} > [{{< ui >}}Reports{{< /ui >}}][1].
+The Weekly Security Digest is deprecated. On January 18, 2027, Datadog stops sending the digest and disables existing subscriptions. These subscriptions are managed in {{< ui >}}Security{{< /ui >}} > {{< ui >}}Configuration{{< /ui >}} > [{{< ui >}}Reports{{< /ui >}}][1].
 
-To keep receiving a recurring summary of your security activity, schedule a report on the out-of-the-box security dashboards instead. [Scheduled reports][2] send a dashboard as a PDF on a recurring basis, and give you more control than the digest:
+To keep receiving a recurring summary of your security activity, schedule a report on the out-of-the-box security dashboards instead. [Scheduled reports][2] send a dashboard as a PDF on a recurring basis and give you more control than the digest:
 
 - **Content**: Choose the dashboard to send, the time frame it covers, and the template variable values used to filter it. You can also send your own dashboard.
 - **Frequency**: Choose how often and at what time the report is sent.
@@ -32,7 +32,7 @@ To keep receiving a recurring summary of your security activity, schedule a repo
 
 ## Schedule a report from a security dashboard
 
-You can open the {{< ui >}}Schedule Report{{< /ui >}} dialog from the product homepage or from the dashboard itself. Both work for out-of-the-box and custom dashboards.
+You can open the {{< ui >}}Schedule Report{{< /ui >}} dialog from the product homepage or from the dashboard itself. Both entry points work for out-of-the-box and custom dashboards.
 
 ### From the product homepage
 
@@ -42,10 +42,10 @@ Select your product for step-by-step instructions:
 {{% tab "Cloud SIEM" %}}
 
 1. Go to the [Cloud SIEM homepage][1].
-1. In the side navigation, find the dashboard you want to send in the {{< ui >}}Dashboards{{< /ui >}} section. Open the actions menu for the dashboard and select {{< ui >}}Schedule a report{{< /ui >}}. The dashboard opens in a new tab with the {{< ui >}}Schedule Report{{< /ui >}} dialog open.
+1. In the side navigation, go to the {{< ui >}}Dashboards{{< /ui >}} section and find the dashboard you want to send. Open the actions menu for the dashboard and select {{< ui >}}Schedule a report{{< /ui >}}. The dashboard opens in a new tab with the {{< ui >}}Schedule Report{{< /ui >}} dialog open.
 
-   Alternatively, open the dashboard and use one of the [dashboard entry points](#from-the-dashboard).
-1. Set up the report as described in [Set up the report](#set-up-the-report).
+   Alternatively, open the dashboard and use one of the entry points in the [From the dashboard](#from-the-dashboard) section.
+1. Set up the report as described in the [Set up the report](#set-up-the-report) section.
 
 [1]: https://app.datadoghq.com/security/siem/home
 
@@ -53,10 +53,10 @@ Select your product for step-by-step instructions:
 {{% tab "Cloud Security" %}}
 
 1. Go to the [Cloud Security homepage][1].
-1. In the side navigation, find the dashboard you want to send in the {{< ui >}}Dashboards{{< /ui >}} section. Open the actions menu for the dashboard and select {{< ui >}}Schedule a report{{< /ui >}}. The dashboard opens in a new tab with the {{< ui >}}Schedule Report{{< /ui >}} dialog open.
+1. In the side navigation, go to the {{< ui >}}Dashboards{{< /ui >}} section and find the dashboard you want to send. Open the actions menu for the dashboard and select {{< ui >}}Schedule a report{{< /ui >}}. The dashboard opens in a new tab with the {{< ui >}}Schedule Report{{< /ui >}} dialog open.
 
-   Alternatively, open the dashboard and use one of the [dashboard entry points](#from-the-dashboard).
-1. Set up the report as described in [Set up the report](#set-up-the-report).
+   Alternatively, open the dashboard and use one of the entry points in the [From the dashboard](#from-the-dashboard) section.
+1. Set up the report as described in the [Set up the report](#set-up-the-report) section.
 
 [1]: https://app.datadoghq.com/security/csm
 
@@ -64,10 +64,10 @@ Select your product for step-by-step instructions:
 {{% tab "Code Security" %}}
 
 1. Go to the [Code Security homepage][1].
-1. In the side navigation, find the dashboard you want to send in the {{< ui >}}Dashboards{{< /ui >}} section. Open the actions menu for the dashboard and select {{< ui >}}Schedule a report{{< /ui >}}. The dashboard opens in a new tab with the {{< ui >}}Schedule Report{{< /ui >}} dialog open.
+1. In the side navigation, go to the {{< ui >}}Dashboards{{< /ui >}} section and find the dashboard you want to send. Open the actions menu for the dashboard and select {{< ui >}}Schedule a report{{< /ui >}}. The dashboard opens in a new tab with the {{< ui >}}Schedule Report{{< /ui >}} dialog open.
 
-   Alternatively, open the dashboard and use one of the [dashboard entry points](#from-the-dashboard).
-1. Set up the report as described in [Set up the report](#set-up-the-report).
+   Alternatively, open the dashboard and use one of the entry points in the [From the dashboard](#from-the-dashboard) section.
+1. Set up the report as described in the [Set up the report](#set-up-the-report) section.
 
 [1]: https://app.datadoghq.com/security/code-security/summary
 
@@ -75,17 +75,17 @@ Select your product for step-by-step instructions:
 {{% tab "App and API Protection" %}}
 
 1. Go to the [App and API Protection homepage][1].
-1. In the side navigation, find the dashboard you want to send in the {{< ui >}}Dashboards{{< /ui >}} section. Open the actions menu for the dashboard and select {{< ui >}}Schedule a report{{< /ui >}}. The dashboard opens in a new tab with the {{< ui >}}Schedule Report{{< /ui >}} dialog open.
+1. In the side navigation, go to the {{< ui >}}Dashboards{{< /ui >}} section and find the dashboard you want to send. Open the actions menu for the dashboard and select {{< ui >}}Schedule a report{{< /ui >}}. The dashboard opens in a new tab with the {{< ui >}}Schedule Report{{< /ui >}} dialog open.
 
-   Alternatively, open the dashboard and use one of the [dashboard entry points](#from-the-dashboard).
-1. Set up the report as described in [Set up the report](#set-up-the-report).
+   Alternatively, open the dashboard and use one of the entry points in the [From the dashboard](#from-the-dashboard) section.
+1. Set up the report as described in the [Set up the report](#set-up-the-report) section.
 
 [1]: https://app.datadoghq.com/security/appsec/landing
 
 {{% /tab %}}
 {{< /tabs >}}
 
-**Note**: Some dashboards open as built-in product pages instead of standard dashboards, such as Workload Protection dashboards. For these, click the {{< ui >}}Schedule Report{{< /ui >}} button on the page.
+**Note**: Some dashboards, such as Workload Protection dashboards, open as built-in product pages instead of standard dashboards. On these pages, click the {{< ui >}}Schedule Report{{< /ui >}} button.
 
 ### From the dashboard
 
@@ -104,13 +104,13 @@ The {{< ui >}}Schedule Report{{< /ui >}} dialog has three steps:
 1. **Configure report**: Enter a {{< ui >}}Report Name{{< /ui >}} and select the {{< ui >}}Time Frame{{< /ui >}} the report covers. This time frame can differ from the dashboard's time frame. To filter the report, click {{< ui >}}Edit Variables{{< /ui >}} under {{< ui >}}Variables{{< /ui >}} and set template variable values. These values don't change the dashboard's defaults.
 1. **Add recipients**: Enter email addresses, or select Slack or Microsoft Teams channels. Your own email address is added by default, and you can remove it.
 
-Optionally, click {{< ui >}}Send Test Email{{< /ui >}} or {{< ui >}}Send Test Message{{< /ui >}} to preview the report, then save it.
+Optionally, click {{< ui >}}Send Test Email{{< /ui >}} or {{< ui >}}Send Test Message{{< /ui >}} to preview the report. Then, click {{< ui >}}Schedule Report{{< /ui >}}.
 
 For more details on each setting, see [Scheduled Reports][2].
 
 ### Manage your reports
 
-To review, pause, edit, or delete the reports on a dashboard, open the dashboard and click {{< ui >}}Configure{{< /ui >}}. Then select {{< ui >}}Manage reports{{< /ui >}}, which shows the number of reports. A dashboard can have several reports, each with its own schedule, time frame, and recipients. For more information, see [Managing reports][7].
+To review, pause, edit, or delete a dashboard's reports, open the dashboard and click {{< ui >}}Configure{{< /ui >}} > {{< ui >}}Manage reports{{< /ui >}}. A dashboard can have several reports, each with its own schedule, time frame, and recipients. For more information, see [Managing reports][7].
 
 ## Build your own dashboard with Bits AI
 
