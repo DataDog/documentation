@@ -35,6 +35,13 @@ import {
 } from "@lib/cdocs/pageState";
 import { pathPrefix, prefixed } from "@lib/site/pathPrefix";
 import FurtherReading from "@components/WhatsNext/FurtherReading.astro";
+import Breadcrumbs from "@components/Breadcrumbs/Breadcrumbs.astro";
+import { productBreadcrumbs } from "@lib/componentUtils/productBreadcrumbs";
+import { getSectionTitles } from "@lib/componentUtils/sectionTitles";
+import { getAstroPagePaths } from "@lib/componentUtils/astroPagePaths";
+import { resolveDocsNavHref } from "@lib/componentUtils/docsNavMenu";
+import { useTranslations } from "@lib/i18n/i18n";
+import { HUGO_ORIGIN } from "@config/origins";
 
 // `[...slug]` yields the full path with no leading/trailing slash, which is
 // exactly an `en` entry id (path under content/en, without the extension).
@@ -110,6 +117,22 @@ const { Content } = await render(entry);
 
 const canonicalUrl = new URL(canonicalPath, Astro.site);
 
+// Ancestor crumbs still on Hugo link there, as the left nav's links do.
+const astroPagePaths = await getAstroPagePaths();
+const breadcrumbs = productBreadcrumbs({
+  entryId: entry.id,
+  title: entry.data.title,
+  docsLabel: useTranslations("en")("docs"),
+  sectionTitles: await getSectionTitles(),
+}).map((crumb) => ({
+  ...crumb,
+  href: resolveDocsNavHref(crumb.href ?? null, {
+    astroPagePaths,
+    site: Astro.site,
+    hugoOrigin: HUGO_ORIGIN,
+  }),
+}));
+
 // Plaintext (`.md`) twin of this page, preserving the current filter query so
 // the plaintext reflects the same resolved state. Trailing slash is stripped so
 // the path matches an `en` entry id. Testing aid for now.
@@ -133,11 +156,12 @@ const plaintextHref = `${Astro.url.pathname.replace(/\/$/, "")}.md${Astro.url.se
     )
   }
   <div class="cdoc">
+    <Breadcrumbs crumbs={breadcrumbs} />
+    <h1 transition:name="cdoc-title">{entry.data.title}</h1>
     <SiteSupportBanner
       pathname={Astro.url.pathname}
       siteSupportId={entry.data.site_support_id}
     />
-    <h1 transition:name="cdoc-title">{entry.data.title}</h1>
     <script
       is:inline
       type="application/json"

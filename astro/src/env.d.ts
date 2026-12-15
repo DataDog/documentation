@@ -55,3 +55,12 @@ declare module "virtual:cdocs-config" {
   const configByLang: CustomizationConfigByLang;
   export default configByLang;
 }
+
+/**
+ * The title of every Hugo section, by its path under `content/en`. Provided
+ * by `hugoSectionTitlesPlugin`.
+ */
+declare module "virtual:hugo-section-titles" {
+  const titlesBySection: Record<string, string>;
+  export default titlesBySection;
+}
