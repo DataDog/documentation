@@ -14,7 +14,7 @@ aliases:
 
 ## Overview
 
-After installing BYOC (Bring Your Own Cloud) for Logs, you can configure your deployment to meet your environment, security, and performance requirements. Key configuration areas include account integration, cloud resource setup, cluster sizing, ingress, and processing options. These settings allow you to tailor BYOC for Logs for your specific needs.
+After installing BYOC (Bring Your Own Cloud) for Logs, you can configure your deployment to meet your environment, security, and performance requirements. Key configuration areas include account integration, cloud resource setup, cluster sizing, ingress, and processing options. These settings allow you to tailor BYOC for Logs to your specific needs.
 
 If you don't see the BYOC for Logs entry in the Logs menu, it means BYOC for Logs is not activated on your account. Contact your Datadog account team to activate BYOC for Logs on your account.
 
