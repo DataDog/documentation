@@ -13,6 +13,7 @@ import {
   type ProductSideNavState,
 } from "@lib/componentUtils/productSideNavState";
 import { iconfontGlyph } from "@lib/componentUtils/iconfont";
+import { resolveLocale, type Locale } from "@lib/i18n/locale";
 
 interface Props {
   node: DocsNavNode;
@@ -34,6 +35,18 @@ const showsSubList =
 // Hugo shows an icon only on level-1 items.
 const iconGlyph =
   level === 1 && node.icon ? iconfontGlyph(node.icon) : undefined;
+
+// HUGO_DUPLICATE: hugo/assets/styles/components/_sidenav.scss top-aligns
+// these icons between 992px and 1199px, where their labels wrap. Keep in sync.
+const TOP_ALIGNED_ICONS: Partial<Record<Locale, ReadonlySet<string>>> = {
+  en: new Set(["apm", "cog"]),
+  fr: new Set(["security", "synthetics", "dev-code"]),
+  ja: new Set(["mobile", "host-map", "apm", "rum", "network"]),
+};
+const isIconTopAligned =
+  node.icon !== undefined &&
+  (TOP_ALIGNED_ICONS[resolveLocale(Astro.currentLocale)]?.has(node.icon) ??
+    false);
 ---
 
 <li
@@ -52,13 +65,24 @@ const iconGlyph =
     {
       iconGlyph && (
         <span
-          class={cl("product-side-nav__icon")}
+          class:list={[
+            cl("product-side-nav__icon"),
+            isIconTopAligned && cl("product-side-nav__icon--top-aligned"),
+          ]}
           aria-hidden="true"
           style={`--product-side-nav-icon-glyph: "${iconGlyph}"`}
         />
       )
     }
-    <span class={cl("product-side-nav__label")}>{node.label}</span>
+    {
+      level === 1 ? (
+        <span class={cl("product-side-nav__label-box")}>
+          <span class={cl("product-side-nav__label")}>{node.label}</span>
+        </span>
+      ) : (
+        <span class={cl("product-side-nav__label")}>{node.label}</span>
+      )
+    }
   </a>
   {
     showsSubList && (

@@ -8,42 +8,203 @@
   font-display: block;
 }
 
-/* Styles land in the next step, with the `--hugo-sidenav-*` tokens. Every
-   class is declared so `cl()` can map it. */
+/* HUGO_DUPLICATE: these styles reproduce Hugo's main left nav
+   (hugo/assets/styles/components/_sidenav.scss, on top of Bootstrap's
+   defaults) with the `--hugo-sidenav-*` tokens. Keep in sync. */
+
+/* The column: full height, so its rail color runs down the page. */
 .product-side-nav {
+  position: relative;
+  z-index: 2;
+  padding-bottom: var(--hugo-sidenav-padding-bottom);
+  font-size: var(--hugo-sidenav-font-size);
+  font-weight: var(--font-weight-light);
+  line-height: var(--hugo-sidenav-line-height);
+  color: var(--hugo-sidenav-link-color);
+  /* box-shadow extends the rail color past the element's left edge so it
+     reaches the viewport edge without adding horizontal overflow (Hugo uses
+     a 2000px pseudo-element). clip-path trims the shadow's vertical
+     overspill so it can't paint over the footer. */
+  background: var(--hugo-sidenav-bg);
+  box-shadow: -100vw 0 0 100vw var(--hugo-sidenav-bg);
+  clip-path: inset(0 -100vw);
 }
+
+.product-side-nav__sticky {
+  /* Hugo's sticky row is a flex container, so the title's top margin stays
+     inside it rather than collapsing through. */
+  display: flow-root;
+  position: sticky;
+  top: var(--hugo-sidenav-sticky-top);
+}
+
 .product-side-nav__title {
+  margin: var(--hugo-sidenav-title-margin);
+  padding: var(--hugo-sidenav-title-padding);
+  font-size: var(--hugo-sidenav-title-font-size);
+  font-weight: var(--font-weight-light);
+  line-height: var(--hugo-sidenav-title-line-height);
+  color: var(--hugo-nav-brand-primary);
 }
+
+.product-side-nav__title:lang(fr) {
+  font-size: var(--hugo-sidenav-title-font-size-fr);
+}
+
+.product-side-nav__title:lang(ja) {
+  font-size: var(--hugo-sidenav-title-font-size-ja);
+  line-height: var(--hugo-sidenav-title-line-height-ja);
+}
+
+@media (max-width: 1199.98px) {
+  .product-side-nav__title:lang(fr) {
+    padding-top: var(--hugo-sidenav-title-padding-top-fr-lg);
+    font-size: var(--hugo-sidenav-title-font-size-fr-lg);
+  }
+}
+
 .product-side-nav__title-link {
+  color: var(--hugo-nav-brand-primary);
+  text-decoration: none;
 }
+
 .product-side-nav__search {
+  max-width: var(--hugo-sidenav-search-max-width);
+  height: var(--hugo-sidenav-search-height);
+  margin-bottom: var(--hugo-sidenav-search-margin-bottom);
 }
+
 .product-side-nav__nav {
+  margin-left: var(--hugo-sidenav-nav-margin-left);
+  overflow-x: hidden;
+  overflow-y: auto;
+  /* Hugo's `setSidenavMaxHeight` sets this on scroll and resize, from the
+     header's current height. */
+  max-height: calc(
+    100vh - var(--hugo-active-banner-height) -
+      var(--hugo-header-height-desktop) - var(--hugo-sidenav-nav-bottom-gap)
+  );
 }
+
+:global([data-scrolled]) .product-side-nav__nav {
+  max-height: calc(
+    100vh - var(--hugo-active-banner-height) -
+      var(--hugo-header-height-desktop-scrolled) -
+      var(--hugo-sidenav-nav-bottom-gap)
+  );
+}
+
 .product-side-nav__heading {
+  margin: var(--hugo-sidenav-heading-margin);
+  color: var(--hugo-sidenav-heading-color);
+  font-size: var(--hugo-sidenav-heading-font-size);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--hugo-sidenav-heading-line-height);
+  text-transform: uppercase;
 }
-.product-side-nav__list {
-}
+
+.product-side-nav__list,
 .product-side-nav__sub-list {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 var(--hugo-sidenav-list-padding-bottom);
 }
-.product-side-nav__item {
+
+.product-side-nav__list {
+  margin: var(--hugo-sidenav-list-margin);
 }
-.product-side-nav__item--level-1,
+
 .product-side-nav__item--level-2,
 .product-side-nav__item--level-3,
 .product-side-nav__item--level-4 {
+  padding-left: var(--hugo-sidenav-sub-item-indent);
 }
-.product-side-nav__item--open {
-}
+
 .product-side-nav__link {
+  display: flex;
+  border: 1px solid transparent;
+  color: var(--hugo-sidenav-link-color);
+  font-size: var(--hugo-sidenav-link-font-size);
+  text-decoration: none;
 }
-.product-side-nav__link--level-1,
+
+.product-side-nav__link:hover,
+.product-side-nav__link--active {
+  color: var(--hugo-sidenav-link-color-active);
+}
+
+.product-side-nav__link--level-1 {
+  align-items: center;
+  margin-right: var(--hugo-sidenav-link-margin-right);
+  padding: var(--hugo-sidenav-link-padding);
+  font-weight: var(--font-weight-semibold);
+}
+
+.product-side-nav__item--open > .product-side-nav__link--level-1 {
+  margin-bottom: 1px;
+  color: var(--hugo-sidenav-link-color-active);
+}
+
 .product-side-nav__link--level-2,
 .product-side-nav__link--level-3,
 .product-side-nav__link--level-4 {
+  margin: 0 var(--hugo-sidenav-link-margin-right) 0
+    var(--hugo-sidenav-sub-link-margin-left);
+  font-weight: var(--font-weight-light);
+  line-height: var(--hugo-sidenav-sub-link-line-height);
 }
-.product-side-nav__link--active {
+
+.product-side-nav__link--level-3,
+.product-side-nav__link--level-4 {
+  font-size: var(--hugo-sidenav-deep-link-font-size);
+  line-height: var(--hugo-sidenav-deep-link-line-height);
 }
+
+.product-side-nav__link:lang(ja) {
+  font-size: var(--hugo-sidenav-link-font-size-ja);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--hugo-sidenav-link-line-height-ja);
+}
+
+.product-side-nav__link--level-2:lang(ja),
+.product-side-nav__link--level-3:lang(ja),
+.product-side-nav__link--level-4:lang(ja) {
+  font-size: var(--hugo-sidenav-sub-link-font-size-ja);
+  font-weight: var(--hugo-sidenav-sub-link-font-weight-ja);
+  line-height: var(--hugo-sidenav-sub-link-line-height-ja);
+}
+
+.product-side-nav__link--level-3:lang(ja),
+.product-side-nav__link--level-4:lang(ja) {
+  font-size: var(--hugo-sidenav-deep-link-font-size-ja);
+}
+
+/* A fixed box, so the font arriving can't shift the label. */
+.product-side-nav__icon {
+  display: inline-block;
+  flex-shrink: 0;
+  width: var(--hugo-sidenav-icon-width);
+  margin-top: var(--hugo-sidenav-icon-margin-top);
+  color: var(--hugo-sidenav-link-color);
+  font-size: var(--hugo-sidenav-icon-size);
+}
+
+.product-side-nav__icon:lang(ja) {
+  margin-top: 0;
+}
+
+/* Hugo top-aligns a few icons whose labels wrap at this width. */
+@media (min-width: 992px) and (max-width: 1199.98px) {
+  .product-side-nav__icon--top-aligned {
+    align-self: flex-start;
+    margin-top: var(--hugo-sidenav-icon-margin-top-wrapped);
+  }
+
+  .product-side-nav__icon--top-aligned:lang(ja) {
+    margin-top: var(--hugo-sidenav-icon-margin-top);
+  }
+}
+
 .product-side-nav__icon::before {
   content: var(--product-side-nav-icon-glyph);
   font-family: "websites-modules-iconfont";
@@ -53,5 +214,20 @@
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
+
 .product-side-nav__label {
+  vertical-align: top;
+}
+
+/* Level 1 only: Hugo's `<div>` around the label. */
+.product-side-nav__label-box {
+  margin-left: var(--hugo-sidenav-icon-label-gap);
+}
+
+.product-side-nav__item--open
+  > .product-side-nav__link--level-1
+  .product-side-nav__label {
+  margin-bottom: 1px;
+  padding-bottom: var(--hugo-sidenav-underline-gap);
+  border-bottom: 1px solid var(--hugo-sidenav-link-color-active);
 }

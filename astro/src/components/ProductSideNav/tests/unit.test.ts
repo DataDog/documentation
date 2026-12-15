@@ -77,6 +77,17 @@ describe("ProductSideNav.astro", () => {
     ).toBeNull();
   });
 
+  it("top-aligns only the icons Hugo top-aligns for the locale", async () => {
+    const doc = await renderProductSideNav(DBM_POSTGRES_PAGE);
+    const isTopAligned = (path: string) =>
+      linkTo(doc, path)
+        ?.querySelector(".product-side-nav__icon")
+        ?.classList.contains("product-side-nav__icon--top-aligned");
+    // APM's label wraps between 992px and 1199px in English.
+    expect(isTopAligned("/tracing/")).toBe(true);
+    expect(isTopAligned("/database_monitoring/")).toBe(false);
+  });
+
   it("opens and activates the trail down to the current page", async () => {
     const doc = await renderProductSideNav(DBM_POSTGRES_PAGE);
     const trail = [

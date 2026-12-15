@@ -14,7 +14,6 @@ import ProductSideNavItem from "./ProductSideNavItem.astro";
 import SearchBar, {
   type SearchBarLabels,
 } from "@components/SearchBar/SearchBar";
-import ScrollActiveIntoView from "@components/ScrollActiveIntoView/ScrollActiveIntoView.astro";
 import {
   getDocsNavTree,
   resolveDocsNavHref,
@@ -61,37 +60,46 @@ const searchLabels: SearchBarLabels = {
 ---
 
 <aside class={cl("product-side-nav")}>
-  <p class={cl("product-side-nav__title")}>
-    <a
-      class={cl("product-side-nav__title-link")}
-      href={hrefFor(`${localePrefix(lang)}/`)}>{translate("datadog_docs")}</a
-    >
-  </p>
-  <div class={cl("product-side-nav__search")}>
-    <SearchBar client:load labels={searchLabels} />
+  <div class={cl("product-side-nav__sticky")}>
+    <p class={cl("product-side-nav__title")}>
+      <a
+        class={cl("product-side-nav__title-link")}
+        href={hrefFor(`${localePrefix(lang)}/`)}>{translate("datadog_docs")}</a
+      >
+    </p>
+    <div class={cl("product-side-nav__search")}>
+      <SearchBar client:load labels={searchLabels} />
+    </div>
+    <nav class={cl("product-side-nav__nav")}>
+      {
+        headings.map((heading) => (
+          <>
+            <p class={cl("product-side-nav__heading")}>{heading.label}</p>
+            <ul class={cl("product-side-nav__list")}>
+              {heading.children.map((node) => (
+                <ProductSideNavItem
+                  node={node}
+                  level={1}
+                  state={state}
+                  hrefFor={hrefFor}
+                />
+              ))}
+            </ul>
+          </>
+        ))
+      }
+    </nav>
   </div>
-  <nav class={cl("product-side-nav__nav")}>
+  {
+    /* HUGO_DUPLICATE: `scrollActiveNavItemToTop` in hugo/assets/scripts/datadog-docs.js.
+       `offsetTop` is measured from the sticky wrapper, as Hugo's is from its
+       sticky row. Inline, so the scroll lands before first paint. */
+  }
+  <script is:inline>
     {
-      headings.map((heading) => (
-        <>
-          <p class={cl("product-side-nav__heading")}>{heading.label}</p>
-          <ul class={cl("product-side-nav__list")}>
-            {heading.children.map((node) => (
-              <ProductSideNavItem
-                node={node}
-                level={1}
-                state={state}
-                hrefFor={hrefFor}
-              />
-            ))}
-          </ul>
-        </>
-      ))
+      const nav = document.querySelector(".product-side-nav__nav");
+      const openItem = nav?.querySelector(".product-side-nav__item--open");
+      if (openItem) nav.scrollTop = openItem.offsetTop - 110;
     }
-  </nav>
-  <ScrollActiveIntoView
-    containerSelector=".product-side-nav__nav"
-    activeSelector=".product-side-nav__item--open"
-    gap={110}
-  />
+  </script>
 </aside>
