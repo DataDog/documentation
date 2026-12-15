@@ -143,7 +143,7 @@ Requires Kong Gateway 3.16 or later.
      hide_credentials: true
    ```
 
-   Create a [consumer][303] for each developer with their email address as its `username`. Give the consumer two key credentials: a key, and the same key prefixed with `Bearer ` (for example, `<KEY>` and `Bearer <KEY>`). Developers use the key as their coding agent's API key. Coding agents send it as either `x-api-key` or `Authorization: Bearer`, and the two credentials match either form.
+   Create a [consumer][303] for each developer with their email address as its `username` and two key credentials: `<KEY>` and `Bearer <KEY>`. Developers use `<KEY>` as their coding agent's API key.
 
 5. Add a [Pre-Function plugin][304] to your AI routes with the following Lua code in `config.log`:
 
