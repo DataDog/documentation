@@ -14,6 +14,31 @@ const render = (
 ) => renderCdocPlaintext({ body, variables, ...opts });
 
 describe("renderCdocPlaintext", () => {
+  it("renders whats-next as its lead-in and a list of .md links", () => {
+    const body = [
+      '{% whats-next desc="General guides:" %}',
+      '{% next-link href="/logs/explorer/" %}Log Explorer{% /next-link %}',
+      '{% if equals($prog_lang, "java") %}',
+      '{% next-link href="/tracing/java/" tag="guide" %}Java tracing{% /next-link %}',
+      "{% /if %}",
+      '{% if equals($prog_lang, "python") %}',
+      '{% next-link href="/tracing/python/" %}Python tracing{% /next-link %}',
+      "{% /if %}",
+      "{% /whats-next %}",
+    ].join("\n");
+    const out = render(body, { prog_lang: "java" });
+
+    expect(out).toBe(
+      [
+        "General guides:",
+        "",
+        "- [Log Explorer](/logs/explorer.md)",
+        "- [Java tracing](/tracing/java.md)",
+        "",
+      ].join("\n"),
+    );
+  });
+
   it("keeps only the matching if branch", () => {
     const body = [
       '{% if equals($prog_lang, "java") %}',

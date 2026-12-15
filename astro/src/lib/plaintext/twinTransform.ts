@@ -37,6 +37,12 @@ import {
   cardGridNode,
   type PlaintextCard,
 } from "@components/CardGrid/plaintext/CardGrid";
+import {
+  nextLinkChildren,
+  nextLinkTags,
+  whatsNextNodes,
+} from "@components/WhatsNext/plaintext/WhatsNext";
+import { resolvePlaintextDocHref } from "@lib/plaintext/rewriteDocLink";
 import { IMAGES_URL } from "@config/images";
 
 /**
@@ -150,6 +156,18 @@ function buildTwinAdapters(
       ),
 
     "agent-only": (node) => agentOnlyNode(descend(node.children)),
+
+    "whats-next": (node) =>
+      whatsNextNodes(
+        attr(node, "desc") as string | undefined,
+        nextLinkTags(node).map((nextLink) => ({
+          href: resolvePlaintextDocHref(
+            String(attr(nextLink, "href") ?? ""),
+            options.site,
+          ),
+          children: descend(nextLinkChildren(nextLink)),
+        })),
+      ),
 
     x: () => checkmarkNode(),
 

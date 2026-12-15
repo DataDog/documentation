@@ -12,7 +12,8 @@
  *   - strips explicit heading IDs (both the `{% #id %}` tag form and the
  *     `{#id}` text form), which anchor in-page links in HTML but are clutter
  *     in plaintext;
- *   - strips HTML comments.
+ *   - strips HTML comments;
+ *   - turns `{% whats-next %}` into its lead-in and a list of links.
  *
  * Everything else passes through unchanged, so Markdoc's `format()` can later
  * serialize standard nodes and custom tags (`{% alert %}`, fences, ...) back to
@@ -22,6 +23,11 @@
 import Markdoc from "@markdoc/markdoc";
 import type { Node, Config } from "@markdoc/markdoc";
 import { rewriteInternalDocLink } from "@lib/plaintext/rewriteDocLink";
+import {
+  nextLinkChildren,
+  nextLinkTags,
+  whatsNextNodes,
+} from "@components/WhatsNext/plaintext/WhatsNext";
 
 const { parse } = Markdoc;
 
@@ -208,6 +214,15 @@ function processNode(
   if (node.type === "tag" && node.tag === "if") {
     return processIf(node, config, resolvePartial, seenPartials, rewriteHref);
   }
+  if (node.type === "tag" && node.tag === "whats-next") {
+    return processWhatsNext(
+      node,
+      config,
+      resolvePartial,
+      seenPartials,
+      rewriteHref,
+    );
+  }
   if (node.type === "tag" && node.tag === "partial") {
     return processPartial(
       node,
@@ -249,6 +264,37 @@ function processNode(
     return [];
   }
   return [node];
+}
+
+/**
+ * A `{% whats-next %}` list as plain Markdown: its lead-in, then a link to
+ * each `{% next-link %}`'s twin. Its children are processed first, so a
+ * conditional around a link still applies.
+ */
+function processWhatsNext(
+  node: Node,
+  config: Config,
+  resolvePartial: PartialResolver | undefined,
+  seenPartials: Set<string>,
+  rewriteHref: HrefRewriter,
+): Node[] {
+  node.children = processNodes(
+    node.children ?? [],
+    config,
+    resolvePartial,
+    seenPartials,
+    rewriteHref,
+  );
+  const desc = node.attributes?.desc;
+  return whatsNextNodes(
+    typeof desc === "string" ? desc : undefined,
+    nextLinkTags(node).map((nextLink) => ({
+      href: rewriteInternalDocLink(
+        rewriteHref(String(nextLink.attributes?.href ?? "")),
+      ),
+      children: nextLinkChildren(nextLink),
+    })),
+  );
 }
 
 function processIf(
