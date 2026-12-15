@@ -895,7 +895,7 @@
     "request_schema_description": "Jira issue link request"
   },
   "CreateCaseJiraIssue": {
-    "description": "Create a new Jira issue and link it to a work item",
+    "description": "Create a new Jira issue and link it to a work item. Set `template_id` to create the issue from a Jira integration template instead of passing the Jira account, project, and issue type. A creation from a template returns `409` when the work item already syncs with another ticket, or when a ticket is still being created for it.",
     "summary": "Create Jira issue for work item",
     "request_description": "Jira issue creation request",
     "request_schema_description": "Jira issue creation request"
@@ -913,7 +913,7 @@
     "request_schema_description": "Relationship to project."
   },
   "CreateCaseServiceNowTicket": {
-    "description": "Create a new ServiceNow incident ticket and link it to a work item",
+    "description": "Create a new ServiceNow incident ticket and link it to a work item. Set `template_id` to create the ticket from a ServiceNow integration template instead of passing the instance. A creation from a template returns `409` when the work item already syncs with another ticket, or when a ticket is still being created for it.",
     "summary": "Create ServiceNow ticket for work item",
     "request_description": "ServiceNow ticket creation request",
     "request_schema_description": "ServiceNow ticket creation request"
