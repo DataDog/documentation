@@ -955,6 +955,23 @@ It is likely that you do not have the Azure integration configured to monitor yo
 
 Still need help? Contact [Datadog support][4].
 
+### App stops sending traces and logs after it restarts or moves to a new instance
+
+When a .NET app starts on an instance, App Service applies the Datadog extension's settings to the app's configuration. App Service allows this step 60 seconds, and you can't change this limit. If the App Service plan is under heavy CPU load, the step can time out. The app then starts without the Datadog settings. It keeps serving requests, but sends no traces or Datadog logs until it restarts. App Service doesn't retry the step or report an error.
+
+This is more likely on plans that run many apps, and when instances start under load, such as after a scale operation, an instance move, or a settings change. This limit is part of Azure App Service. For questions about the limit itself, contact Microsoft Azure support.
+
+To check whether this happened, open Kudu and download the transform logs from `%HOME%\LogFiles\Transform`. The files are named by instance and start time. A log that ends about 60 seconds after it starts, without completing successfully, indicates a timeout.
+
+To reduce how often this happens:
+
+1. Upgrade to extension version 3.58.000 or later. This version shortens the configuration step.
+2. Give the App Service plan more CPU capacity. Scale up the plan, or move CPU-intensive apps to a separate plan.
+3. If an app is already running without Datadog, restart it when CPU capacity is available. A restart applies the settings again.
+4. Create a [monitor][7] that alerts when the app's trace metrics drop to zero while `azure.app_services.requests` is still reporting traffic.
+
+If the issue continues, contact [Datadog support][4].
+
 ### If you see an unrelated span in a trace
 
 If Automatic Scaling is enabled on the App Service Plan and you see unrelated traces merged together, Azure platform health probes (`User-Agent: HttpScaleManager`) might carry stale W3C trace context. If all callers to the app are Datadog-instrumented, set `DD_TRACE_PROPAGATION_STYLE_EXTRACT=datadog` on the affected app to restrict trace context extraction to Datadog's format. For apps with callers that aren't Datadog-instrumented, this setting causes Datadog to ignore their W3C trace context, breaking those requests into disconnected traces instead of merging them into the parent trace.
@@ -969,3 +986,4 @@ If Automatic Scaling is enabled on the App Service Plan and you see unrelated tr
 [4]: /help
 [5]: https://app.datadoghq.com/integrations/azure
 [6]: /profiler/
+[7]: /monitors/types/metric/
