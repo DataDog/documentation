@@ -146,6 +146,7 @@ const plaintextHref = `${Astro.url.pathname.replace(/\/$/, "")}.md${Astro.url.se
   metaImage={entry.data.meta_image}
   contentPath={`${entry.id}.md`}
   enableViewTransitions
+  toc={!entry.data.disable_toc}
 >
   {
     isFilterable && (

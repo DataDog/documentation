@@ -37,6 +37,8 @@ const en = defineCollection({
     // Names a key in `shared/site_support.yaml`, for the site-support banner.
     // Pages under a path covered by that key's `url_paths` need not set it.
     site_support_id: z.string().optional(),
+    // Hides the table of contents. Same key as Hugo.
+    disable_toc: z.boolean().optional(),
     // Pages only reachable through a filtered parent view.
     private: z.boolean().optional(),
     // Rendered as a "Further reading" list at the end of the page.

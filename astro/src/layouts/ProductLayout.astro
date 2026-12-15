@@ -3,9 +3,14 @@
  * The layout for every non-API doc, the counterpart of `ApiLayout`: Hugo's
  * three-column page grid, with the main docs nav on the left (3/12), the page
  * in the middle (7/12), and a `right` slot (2/12).
+ *
+ * The right column ends with the table of contents, read from the rendered
+ * page, so it lists exactly the headings the server sent.
  */
 import BaseLayout from "./BaseLayout.astro";
 import ProductSideNav from "@components/ProductSideNav/ProductSideNav.astro";
+import TableOfContents from "@components/TableOfContents/TableOfContents.astro";
+import { extractTocHeadings } from "@components/TableOfContents/tocHeadings";
 import styles from "./ProductLayout.module.css";
 import { classListFactory } from "@lib/cssUtils/classListFactory";
 
@@ -22,6 +27,8 @@ interface Props {
   enableViewTransitions?: boolean;
   /** The page to open the left nav to. Defaults to the current page. */
   navPathname?: string;
+  /** Show the table of contents. Hugo's `disable_toc` turns it off. */
+  toc?: boolean;
 }
 
 const {
@@ -32,8 +39,12 @@ const {
   contentPath,
   enableViewTransitions,
   navPathname,
+  toc = true,
 } = Astro.props;
 const cl = classListFactory(styles);
+// Render the page first, so the table of contents can read its headings.
+const mainHtml = await Astro.slots.render("default");
+const tocHeadings = toc ? extractTocHeadings(mainHtml) : [];
 ---
 
 <BaseLayout
@@ -52,10 +63,13 @@ const cl = classListFactory(styles);
         <ProductSideNav pathname={navPathname} />
       </div>
       <main class={cl("product-layout__main")}>
-        <slot />
+        <Fragment set:html={mainHtml} />
       </main>
       <aside class={cl("product-layout__right")}>
         <slot name="right" />
+        <div class={cl("product-layout__toc")}>
+          <TableOfContents headings={tocHeadings} />
+        </div>
       </aside>
     </div>
   </div>

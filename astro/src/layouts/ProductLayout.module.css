@@ -113,7 +113,25 @@
   .product-layout__right {
     position: sticky;
     top: var(--hugo-sidebar-sticky-top);
+    display: flex;
+    flex-direction: column;
     height: 100vh;
     margin-bottom: var(--hugo-sidebar-margin-bottom);
+  }
+
+  /* A long table of contents scrolls inside the column. */
+  .product-layout__toc {
+    min-height: 0;
+    overflow-y: auto;
+    padding: 0 var(--space-md)
+      calc(var(--hugo-sidebar-sticky-top) + var(--space-xl));
+  }
+}
+
+/* Anchor jumps, such as picking a table of contents link, scroll smoothly,
+   as on Hugo, where Bootstrap's reboot sets this on :root. */
+@media (prefers-reduced-motion: no-preference) {
+  :global(html):has(.product-layout) {
+    scroll-behavior: smooth;
   }
 }

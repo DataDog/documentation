@@ -1,0 +1,74 @@
+---
+if (__CI_ENV__ === "live") return new Response(null, { status: 404 });
+
+import ProductLayout from "@layouts/ProductLayout.astro";
+import Heading from "@components/Heading/Heading.astro";
+
+const filler =
+  "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.";
+
+// Each section is long enough that scrolling moves the marked link.
+const sections = [
+  { id: "overview", title: "Overview", children: [] },
+  {
+    id: "setup",
+    title: "Setup",
+    children: [
+      { id: "install-the-agent", title: "Install the Agent" },
+      { id: "configure-the-agent", title: "Configure the Agent" },
+    ],
+  },
+  {
+    id: "a-long-heading-that-wraps-onto-more-than-one-line",
+    title: "A long heading that wraps onto more than one line",
+    children: [{ id: "a-short-h3", title: "A short h3" }],
+  },
+  { id: "troubleshooting", title: "Troubleshooting", children: [] },
+];
+---
+
+<ProductLayout title="TableOfContents">
+  <div class="prose">
+    <nav><a href="/dd_e2e/">&larr; Test Pages</a></nav>
+    <h1>TableOfContents</h1>
+    <p>
+      The table of contents lists this page's h2s, with each h2's h3s under it.
+      The h3s show while you're in that section. The link for the section you're
+      reading is marked as you scroll, and picking a link scrolls there. Below
+      992px, the bookmark button at the top right opens the list as a panel.
+    </p>
+    <p>
+      The h4 below is left out, as is the h2 without an id. The heading with
+      code keeps its formatting.
+    </p>
+    {
+      sections.map((section) => (
+        <>
+          <Heading id={section.id} level={2}>
+            {section.title}
+          </Heading>
+          <p>{filler}</p>
+          <p>{filler}</p>
+          {section.children.map((child) => (
+            <>
+              <Heading id={child.id} level={3}>
+                {child.title}
+              </Heading>
+              <p>{filler}</p>
+              <p>{filler}</p>
+              <p>{filler}</p>
+            </>
+          ))}
+        </>
+      ))
+    }
+    <Heading id="set-dd-env" level={2}>Set <code>DD_ENV</code></Heading>
+    <p>{filler}</p>
+    <Heading id="an-h4" level={4}>An h4</Heading>
+    <p>{filler}</p>
+    <h2>An h2 without an id</h2>
+    <p>{filler}</p>
+    <p>{filler}</p>
+    <p>{filler}</p>
+  </div>
+</ProductLayout>
