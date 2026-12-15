@@ -70,11 +70,13 @@
     padding: 0 var(--hugo-grid-gutter-half);
     /* box-shadow extends the rail color past the column's left edge so it
        reaches the viewport edge without adding horizontal overflow (Hugo
-       uses a 2000px pseudo-element). clip-path trims the shadow's vertical
-       overspill so it can't paint over the footer. */
+       uses a 2000px pseudo-element). clip-path keeps the shadow's overspill
+       above the column, so the rail runs up under the header as Hugo's
+       `.greyside` does, and the header's shadow falls on gray, but trims it
+       below the column so it can't paint over the footer. */
     background: var(--hugo-sidenav-bg);
     box-shadow: -100vw 0 0 100vw var(--hugo-sidenav-bg);
-    clip-path: inset(0 -100vw);
+    clip-path: inset(-100vw -100vw 0);
   }
 }
 
