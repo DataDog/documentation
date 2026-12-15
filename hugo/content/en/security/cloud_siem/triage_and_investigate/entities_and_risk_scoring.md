@@ -109,6 +109,7 @@ Choose a workflow for the identity provider that the entity belongs to. For exam
 
 Working with workflows in Entity Risks requires the following [permissions][13]:
 
+- **SIEM Entities Admin**: See the {{< ui >}}Workflows{{< /ui >}} tab in the entity side panel.
 - **Workflows Read**: View workflows.
 - **Workflows Run**: Run workflows.
 - **Workflows Write**: Create or edit workflows.
