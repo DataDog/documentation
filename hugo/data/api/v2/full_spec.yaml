@@ -88641,29 +88641,35 @@ components:
       readOnly: true
       type: object
     JiraIssueCreateAttributes:
-      description: Jira issue creation attributes
+      description: >-
+        Jira issue creation attributes. Either set `template_id`, or set `jira_account_id`, `project_id`, and `issue_type_id`.
       properties:
         fields:
           additionalProperties: {}
-          description: Additional Jira fields
+          description: >-
+            Additional Jira fields. When `template_id` is set, these fields override the fields the template fills in.
           example: {}
           type: object
         issue_type_id:
-          description: Jira issue type ID
+          description: >-
+            Jira issue type ID. Required unless `template_id` is set. Ignored when `template_id` is set.
           example: "10001"
           type: string
         jira_account_id:
-          description: Jira account ID
+          description: >-
+            Jira account ID. Required unless `template_id` is set. Ignored when `template_id` is set.
           example: "1234"
           type: string
         project_id:
-          description: Jira project ID
+          description: >-
+            Jira project ID. Required unless `template_id` is set. Ignored when `template_id` is set.
           example: "5678"
           type: string
-      required:
-        - jira_account_id
-        - project_id
-        - issue_type_id
+        template_id:
+          description: >-
+            ID of the Jira integration template to create the issue from. The template supplies the Jira account, project, issue type, and fields. It must be a Jira template for cases, and the work item must be a case that doesn't already sync with another ticket.
+          format: uuid
+          type: string
       type: object
     JiraIssueCreateData:
       description: Jira issue creation data
@@ -154761,18 +154767,24 @@ components:
       readOnly: true
       type: object
     ServiceNowTicketCreateAttributes:
-      description: ServiceNow ticket creation attributes
+      description: >-
+        ServiceNow ticket creation attributes. Either set `template_id`, or set `instance_name`.
       properties:
         assignment_group:
-          description: ServiceNow assignment group
+          description: >-
+            ServiceNow assignment group. Ignored when `template_id` is set.
           example: "IT Support"
           type: string
         instance_name:
-          description: ServiceNow instance name
+          description: >-
+            ServiceNow instance name. Required unless `template_id` is set. Ignored when `template_id` is set.
           example: "my-instance"
           type: string
-      required:
-        - instance_name
+        template_id:
+          description: >-
+            ID of the ServiceNow integration template to create the ticket from. The template supplies the instance, the assignment group, and the impact and urgency mapped from the case priority. It must be a ServiceNow template for cases, and the work item must be a case that doesn't already sync with another ticket.
+          format: uuid
+          type: string
       type: object
     ServiceNowTicketCreateData:
       description: ServiceNow ticket creation data
@@ -188793,7 +188805,8 @@ paths:
       x-displayName: Link existing Jira issue to work item
       x-menu-order: 54
     post:
-      description: Create a new Jira issue and link it to a work item
+      description: >-
+        Create a new Jira issue and link it to a work item. Set `template_id` to create the issue from a Jira integration template instead of passing the Jira account, project, and issue type. A creation from a template returns `409` when the work item already syncs with another ticket, or when a ticket is still being created for it.
       operationId: CreateCaseJiraIssue
       parameters:
         - $ref: "#/components/parameters/CaseIDPathParameter"
@@ -188809,6 +188822,13 @@ paths:
                       issue_type_id: "10001"
                       jira_account_id: "1234"
                       project_id: "5678"
+                    type: issues
+              template:
+                summary: Create from an integration template
+                value:
+                  data:
+                    attributes:
+                      template_id: 8c6a4d6e-3f2b-4c1a-9e7d-2b5f0a1c9d84
                     type: issues
             schema:
               $ref: "#/components/schemas/JiraIssueCreateRequest"
@@ -188841,6 +188861,12 @@ paths:
               schema:
                 $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Not Found
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Conflict
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
       security:
@@ -188991,7 +189017,8 @@ paths:
       x-menu-order: 51
   /api/v2/cases/{case_id}/relationships/servicenow_tickets:
     post:
-      description: Create a new ServiceNow incident ticket and link it to a work item
+      description: >-
+        Create a new ServiceNow incident ticket and link it to a work item. Set `template_id` to create the ticket from a ServiceNow integration template instead of passing the instance. A creation from a template returns `409` when the work item already syncs with another ticket, or when a ticket is still being created for it.
       operationId: CreateCaseServiceNowTicket
       parameters:
         - $ref: "#/components/parameters/CaseIDPathParameter"
@@ -189005,6 +189032,13 @@ paths:
                     attributes:
                       assignment_group: IT Support
                       instance_name: my-instance
+                    type: tickets
+              template:
+                summary: Create from an integration template
+                value:
+                  data:
+                    attributes:
+                      template_id: 8c6a4d6e-3f2b-4c1a-9e7d-2b5f0a1c9d84
                     type: tickets
             schema:
               $ref: "#/components/schemas/ServiceNowTicketCreateRequest"
@@ -189037,6 +189071,12 @@ paths:
               schema:
                 $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Not Found
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Conflict
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
       security:
@@ -244007,9 +244047,6 @@ paths:
         operator: OR
         permissions:
           - logs_read_data
-      x-unstable: |-
-        **Note**: This endpoint is in preview and is subject to change.
-        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
     post:
       description: |-
         Start a search over the logs stored in an archive.
@@ -244022,11 +244059,26 @@ paths:
         After the search completes, use the [Get an Archive Search][1]
         endpoint to retrieve the final `bytes_scanned` and `events_scanned` totals, which report the actual data scanned.
 
+        The request returns `412 Precondition Failed` when the organization has reached the maximum number of running
+        Archive Searches, or when the requested rehydration tier is not available for it.
+
         [1]: https://docs.datadoghq.com/api/latest/logs-archive-searches/get-an-archive-search/
       operationId: CreateArchiveSearch
       requestBody:
         content:
           application/json:
+            examples:
+              default:
+                value:
+                  data:
+                    attributes:
+                      archive_id: mhmyYmyLTOaFYKvhNadu1w
+                      description: Investigating the checkout latency spike.
+                      from: "2026-01-01T00:00:00Z"
+                      name: checkout-latency-investigation
+                      query: service:checkout status:error
+                      to: "2026-01-02T00:00:00Z"
+                    type: archive_search
             schema:
               $ref: "#/components/schemas/ArchiveSearchCreateRequest"
         required: true
@@ -244073,6 +244125,12 @@ paths:
               schema:
                 $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Not Found
+        "412":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Precondition Failed
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
       security:
@@ -244088,9 +244146,6 @@ paths:
         permissions:
           - logs_write_historical_view
           - logs_write_archive_search
-      x-unstable: |-
-        **Note**: This endpoint is in preview and is subject to change.
-        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
   /api/v2/logs/archive_searches/{archive_search_id}:
     get:
       description: Get a single Archive Search, including its status and the amount of archive data scanned when the search finishes.
@@ -244165,9 +244220,6 @@ paths:
         operator: OR
         permissions:
           - logs_read_data
-      x-unstable: |-
-        **Note**: This endpoint is in preview and is subject to change.
-        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
     patch:
       description: |-
         Turn a plain Archive Search into a Search & Rehydration by indexing the matched logs into a
@@ -244185,6 +244237,15 @@ paths:
       requestBody:
         content:
           application/json:
+            examples:
+              default:
+                value:
+                  data:
+                    attributes:
+                      rehydration:
+                        retention_days: 15
+                        tier: standard
+                    type: archive_search
             schema:
               $ref: "#/components/schemas/ArchiveSearchRehydrateRequest"
         required: true
@@ -244254,9 +244315,6 @@ paths:
         operator: OR
         permissions:
           - logs_write_historical_view
-      x-unstable: |-
-        **Note**: This endpoint is in preview and is subject to change.
-        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
   /api/v2/logs/archive_searches/{archive_search_id}/cancel:
     post:
       description: |-
@@ -244329,9 +244387,6 @@ paths:
         permissions:
           - logs_write_historical_view
           - logs_write_archive_search
-      x-unstable: |-
-        **Note**: This endpoint is in preview and is subject to change.
-        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
   /api/v2/logs/config/archive-order:
     get:
       description: |-
