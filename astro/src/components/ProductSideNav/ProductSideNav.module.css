@@ -25,8 +25,8 @@
   background: var(--hugo-sidenav-bg);
 }
 
-/* Hugo's Japanese pages set an 18px base size and Noto Sans JP on <body>.
-   Astro loads no Noto Sans JP, so only the size carries over. */
+/* Hugo's `body:lang(ja)` 18px base size. The font comes from the
+   `--font-family` token. */
 .product-side-nav:lang(ja) {
   font-size: var(--hugo-sidenav-font-size-ja);
 }
