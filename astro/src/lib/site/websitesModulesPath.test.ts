@@ -129,6 +129,10 @@ describe("resolveWebsitesModulesPath", () => {
 
     beforeEach(() => {
       warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+      // The warning prints once per process; clear that state between cases.
+      delete (globalThis as Record<symbol, unknown>)[
+        Symbol.for("dd-docs.websitesModules.versionWarned")
+      ];
     });
 
     afterEach(() => {
@@ -172,6 +176,16 @@ describe("resolveWebsitesModulesPath", () => {
       const message = String(warnSpy.mock.calls[0][0]);
       expect(message).toContain("v1.4.340");
       expect(message).toContain("v1.4.336");
+    });
+
+    it("warns only once when the config loads more than once", () => {
+      pinVersion("v1.4.340");
+      cacheVersion("v1.4.336");
+
+      resolveWebsitesModulesPath(fakeAstroConfigUrl());
+      resolveWebsitesModulesPath(fakeAstroConfigUrl());
+
+      expect(warnSpy).toHaveBeenCalledTimes(1);
     });
 
     it("doesn't warn when the pinned version is cached", () => {

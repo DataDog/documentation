@@ -26,6 +26,7 @@ import { existsSync, readdirSync, readFileSync, realpathSync } from "node:fs";
 import { homedir, platform } from "node:os";
 import { fileURLToPath } from "node:url";
 import { basename, join } from "node:path";
+import { styleText } from "node:util";
 
 /** The five files every `@websites-modules` importer reads. Kept in sync with
  * `footerMenus.ts`, `menuData.ts`, `languageNames.ts`, and `i18n.ts`. */
@@ -112,14 +113,29 @@ function candidateHugoModuleCacheDirs(hugoGoModPath: string): string[] {
  * on any other version can pass or fail differently from CI, with no other
  * sign that the data is stale.
  */
+/**
+ * One run can load the Astro config several times (Vitest loads it once per
+ * project), and each load can get a fresh copy of this module. A `Symbol.for`
+ * key on `globalThis` is shared by every copy, so the warning prints once per
+ * process.
+ */
+const VERSION_WARNED = Symbol.for("dd-docs.websitesModules.versionWarned");
+
 function warnNotPinnedVersion(mismatch: string, pinned: string): void {
-  // eslint-disable-next-line no-console
-  console.warn(
+  const processState = globalThis as Record<symbol, unknown>;
+  if (processState[VERSION_WARNED]) {
+    return;
+  }
+  processState[VERSION_WARNED] = true;
+
+  const message =
     `@websites-modules: ${mismatch} the pinned version (${pinned}). ` +
-      `Your header, footer, and i18n data may not match CI.\n` +
-      `To download ${pinned}, run \`yarn hugo mod graph\` from hugo/. ` +
-      `Or set WEBSITES_MODULES_PATH to a checkout of ${pinned}.`,
-  );
+    `Your header, footer, and i18n data may not match CI.\n` +
+    `To download ${pinned}, run \`yarn hugo mod graph\` from hugo/. ` +
+    `Or set WEBSITES_MODULES_PATH to a checkout of ${pinned}.`;
+  // styleText drops the color when stderr isn't a terminal or NO_COLOR is set.
+  // eslint-disable-next-line no-console
+  console.warn(styleText("red", message, { stream: process.stderr }));
 }
 
 function missingRequiredFiles(dir: string): string[] {
