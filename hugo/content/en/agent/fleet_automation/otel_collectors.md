@@ -135,7 +135,11 @@ To edit the Collector configuration of a single Agent, see [Edit the configurati
 
 ### Remote Configuration limits
 
-Fleet Automation doesn't accept some Collector settings remotely, and it checks each configuration before it deploys it. A configuration that sets a blocked field, or a value outside the allowed limits, fails the check. Before you move a Collector configuration to Fleet Automation, check it against the following limits.
+Fleet Automation can configure every [included component][18] of the Agent's Collector, but it doesn't accept some fields and values remotely. Fleet Automation checks each configuration before it deploys it. A configuration that sets a blocked field, or a value outside the allowed limits, fails the check.
+
+To set a blocked field or value, edit `otel-config.yaml` on the host instead. For the file location, see [Configure the OpenTelemetry Collector][19] for Linux or [Windows][20].
+
+Before you move a Collector configuration to Fleet Automation, check it against the following limits.
 
 #### What you can't configure remotely
 
@@ -206,3 +210,6 @@ The Agent's Collector is bundled with the Agent, so upgrading the Agent also upg
 [15]: /opentelemetry/integrations/opamp_extension/
 [16]: /opentelemetry/integrations/datadog_extension/#4-enable-the-collectors-internal-telemetry
 [17]: /opentelemetry/integrations/opamp_extension/#3-send-the-collectors-internal-telemetry
+[18]: /opentelemetry/setup/ddot_collector/#included-components
+[19]: /opentelemetry/setup/agent/collector/linux/#configure-the-opentelemetry-collector
+[20]: /opentelemetry/setup/agent/collector/windows/#configure-the-opentelemetry-collector
