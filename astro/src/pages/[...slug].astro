@@ -132,11 +132,6 @@ const breadcrumbs = productBreadcrumbs({
     hugoOrigin: HUGO_ORIGIN,
   }),
 }));
-
-// Plaintext (`.md`) twin of this page, preserving the current filter query so
-// the plaintext reflects the same resolved state. Trailing slash is stripped so
-// the path matches an `en` entry id. Testing aid for now.
-const plaintextHref = `${Astro.url.pathname.replace(/\/$/, "")}.md${Astro.url.search}`;
 ---
 
 <ProductLayout
@@ -188,18 +183,7 @@ const plaintextHref = `${Astro.url.pathname.replace(/\/$/, "")}.md${Astro.url.se
     </div>
   </div>
   <nav slot="right" class="cdoc-rightnav">
-    <CopyPageButtonIsland />
-    {
-      /* TODO: temporary testing link to the plaintext (.md) version. Only
-          filterable docs currently have a working `.md` twin. */
-    }
-    {
-      isFilterable && (
-        <a class="cdoc-rightnav__plaintext-link" href={plaintextHref}>
-          View as plaintext
-        </a>
-      )
-    }
+    <CopyPageButtonIsland variant="product" />
   </nav>
 </ProductLayout>
 

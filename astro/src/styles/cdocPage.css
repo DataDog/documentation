@@ -5,22 +5,17 @@
   margin-top: var(--space-xl);
 }
 
+/* The copy button. Hugo hides it below 992px, where the right column
+   stacks above the content. */
 .cdoc-rightnav {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-sm);
-  /* The right column has no left padding, so this lines the button up with
-     the content, as Hugo's language and region selectors are. */
-  padding: var(--space-md) 0 0 var(--hugo-grid-gutter-half);
+  display: none;
 }
 
 @media (min-width: 992px) {
   .cdoc-rightnav {
-    padding: 80px var(--space-md) var(--space-lg);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 80px var(--space-md) var(--space-md);
   }
-}
-
-.cdoc-rightnav__plaintext-link {
-  font-size: var(--font-size-sm);
 }

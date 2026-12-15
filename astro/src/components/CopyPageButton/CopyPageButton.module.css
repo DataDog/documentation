@@ -82,3 +82,25 @@
 .copy-page-button--icon-visible {
   display: inline-flex;
 }
+
+/* Product docs: Hugo's "COPY" link in the right column (hugo/layouts/
+   partials/page-copy.html), in the site's tokens. The label shows at every
+   width the right column does. */
+.copy-page-button--product {
+  gap: var(--space-xs);
+  margin-bottom: 0;
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height);
+  text-transform: uppercase;
+}
+
+.copy-page-button--product .copy-page-button__icon {
+  width: 22px;
+  height: 22px;
+}
+
+.copy-page-button--product .copy-page-button__label {
+  display: inline-grid;
+  translate: none;
+}

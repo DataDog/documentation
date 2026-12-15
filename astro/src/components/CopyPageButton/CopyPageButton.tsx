@@ -13,7 +13,9 @@ export interface CopyPageButtonLabels {
   Copied: string;
 }
 
-export type CopyPageButtonVariant = "default" | "icon";
+// `product` is the full button styled like Hugo's "COPY" link, for product
+// docs. The API docs use `default`.
+export type CopyPageButtonVariant = "default" | "icon" | "product";
 
 interface CopyPageButtonProps {
   labels: CopyPageButtonLabels;
@@ -94,6 +96,7 @@ export function CopyPageButton({
   const buttonClass = cl(
     "copy-page-button",
     ...(isIcon ? ["copy-page-button--icon"] : []),
+    ...(variant === "product" ? ["copy-page-button--product"] : []),
     ...(isIcon && floatingVisible ? ["copy-page-button--icon-visible"] : []),
   );
 
