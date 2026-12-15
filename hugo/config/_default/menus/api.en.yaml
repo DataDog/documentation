@@ -15448,6 +15448,32 @@ menu:
       url: /api/latest/error-tracking/
       identifier: error-tracking
       generated: true
+    - name: Remove a team owner from an issue
+      url: /api/latest/error-tracking/remove-a-team-owner-from-an-issue/
+      identifier: error-tracking-remove-a-team-owner-from-an-issue
+      parent: error-tracking
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - RemoveErrorTrackingIssueTeamOwner
+        unstable:
+          - v2
+        order: 11
+    - name: Add a team owner to an issue
+      url: /api/latest/error-tracking/add-a-team-owner-to-an-issue/
+      identifier: error-tracking-add-a-team-owner-to-an-issue
+      parent: error-tracking
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - AddErrorTrackingIssueTeamOwner
+        unstable:
+          - v2
+        order: 10
     - name: Update the state of an issue
       url: /api/latest/error-tracking/update-the-state-of-an-issue/
       identifier: error-tracking-update-the-state-of-an-issue
@@ -21396,6 +21422,75 @@ menu:
           - v2
         operationids:
           - ListOpenAICodexIntegrationAccounts
+        unstable:
+          - v2
+        order: 1
+    - name: OpenAI Model Inference Integration
+      url: /api/latest/openai-model-inference-integration/
+      identifier: openai-model-inference-integration
+      generated: true
+    - name: Update an OpenAI Model Inference account
+      url: /api/latest/openai-model-inference-integration/update-an-openai-model-inference-account/
+      identifier: openai-model-inference-integration-update-an-openai-model-inference-account
+      parent: openai-model-inference-integration
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - UpdateOpenAIModelInferenceIntegrationAccount
+        unstable:
+          - v2
+        order: 4
+    - name: Get an OpenAI Model Inference account
+      url: /api/latest/openai-model-inference-integration/get-an-openai-model-inference-account/
+      identifier: openai-model-inference-integration-get-an-openai-model-inference-account
+      parent: openai-model-inference-integration
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetOpenAIModelInferenceIntegrationAccount
+        unstable:
+          - v2
+        order: 3
+    - name: Delete an OpenAI Model Inference account
+      url: /api/latest/openai-model-inference-integration/delete-an-openai-model-inference-account/
+      identifier: openai-model-inference-integration-delete-an-openai-model-inference-account
+      parent: openai-model-inference-integration
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - DeleteOpenAIModelInferenceIntegrationAccount
+        unstable:
+          - v2
+        order: 5
+    - name: Create an OpenAI Model Inference account
+      url: /api/latest/openai-model-inference-integration/create-an-openai-model-inference-account/
+      identifier: openai-model-inference-integration-create-an-openai-model-inference-account
+      parent: openai-model-inference-integration
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - CreateOpenAIModelInferenceIntegrationAccount
+        unstable:
+          - v2
+        order: 2
+    - name: List OpenAI Model Inference accounts
+      url: /api/latest/openai-model-inference-integration/list-openai-model-inference-accounts/
+      identifier: openai-model-inference-integration-list-openai-model-inference-accounts
+      parent: openai-model-inference-integration
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListOpenAIModelInferenceIntegrationAccounts
         unstable:
           - v2
         order: 1
