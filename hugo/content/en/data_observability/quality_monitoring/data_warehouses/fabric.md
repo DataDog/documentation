@@ -2,7 +2,7 @@
 title: Microsoft Fabric Warehouse
 description: "Connect Microsoft Fabric Warehouse to Datadog Data Observability to monitor data quality, track usage, and detect issues."
 further_reading:
-  - link: '/data_observability/microsoft_fabric/'
+  - link: '/data_observability/quality_monitoring/guides/microsoft_fabric/'
     tag: 'Documentation'
     text: 'Set up Data Observability for Microsoft Fabric'
   - link: '/data_observability/quality_monitoring/data_lakes/fabric_lakehouse/'
@@ -96,11 +96,11 @@ If a monitor reports `Fabric Warehouse monitoring is disabled or the Warehouse i
 {{< partial name="whats-next/whats-next.html" >}}
 
 [1]: https://learn.microsoft.com/fabric/data-warehouse/query-insights
-[2]: /data_observability/microsoft_fabric/
-[3]: /data_observability/microsoft_fabric/#filter-what-datadog-monitors
+[2]: /data_observability/quality_monitoring/guides/microsoft_fabric/
+[3]: /data_observability/quality_monitoring/guides/microsoft_fabric/#filter-what-datadog-monitors
 [4]: https://app.datadoghq.com/data-obs/catalog
 [5]: /data_observability/lineage/
 [6]: /monitors/types/data_observability/
 [7]: /data_observability/integration_overhead/
-[8]: /data_observability/microsoft_fabric/#troubleshooting
+[8]: /data_observability/quality_monitoring/guides/microsoft_fabric/#troubleshooting
 [9]: /data_observability/quality_monitoring/data_lakes/fabric_lakehouse/

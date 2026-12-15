@@ -2,7 +2,7 @@
 title: Jobs Monitoring for Microsoft Fabric Data Factory
 description: "Monitor the runs, activities, and lineage of Microsoft Fabric Data Factory pipelines with Datadog Data Observability: Jobs Monitoring."
 further_reading:
-  - link: '/data_observability/microsoft_fabric/'
+  - link: '/data_observability/quality_monitoring/guides/microsoft_fabric/'
     tag: 'Documentation'
     text: 'Set up Data Observability for Microsoft Fabric'
   - link: '/data_observability/jobs_monitoring/fabric_spark/'
@@ -103,10 +103,10 @@ Fabric keeps a limited number of recent runs for each pipeline. Datadog collects
 {{< partial name="whats-next/whats-next.html" >}}
 
 [1]: https://app.datadoghq.com/data-jobs/
-[2]: /data_observability/microsoft_fabric/
-[3]: /data_observability/microsoft_fabric/#filter-what-datadog-monitors
+[2]: /data_observability/quality_monitoring/guides/microsoft_fabric/
+[3]: /data_observability/quality_monitoring/guides/microsoft_fabric/#filter-what-datadog-monitors
 [4]: /data_observability/jobs_monitoring/fabric_spark/
 [5]: /data_observability/lineage/
 [6]: /data_observability/quality_monitoring/data_lakes/fabric_lakehouse/
 [7]: /data_observability/quality_monitoring/data_warehouses/fabric/
-[8]: /data_observability/microsoft_fabric/#troubleshooting
+[8]: /data_observability/quality_monitoring/guides/microsoft_fabric/#troubleshooting

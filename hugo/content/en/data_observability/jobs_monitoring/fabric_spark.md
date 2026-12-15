@@ -2,7 +2,7 @@
 title: Jobs Monitoring for Microsoft Fabric Spark
 description: "Monitor runs of Microsoft Fabric notebooks and Spark Job Definitions, and send their lineage to Datadog with OpenLineage."
 further_reading:
-  - link: '/data_observability/microsoft_fabric/'
+  - link: '/data_observability/quality_monitoring/guides/microsoft_fabric/'
     tag: 'Documentation'
     text: 'Set up Data Observability for Microsoft Fabric'
   - link: '/data_observability/jobs_monitoring/fabric_data_factory/'
@@ -55,7 +55,13 @@ To see the tables each run reads and writes, configure your notebooks and Spark 
 
 ### Configure a Fabric environment
 
-1. Download the `openlineage-spark` JAR, version 1.56.0 or later, from [Maven Central][7]. Choose the build for the Scala version of your Fabric runtime: `openlineage-spark_2.13` for Runtime 2.0 (Spark 4), or `openlineage-spark_2.12` for Runtime 1.3 (Spark 3.5).
+The steps depend on the Fabric runtime of your environment.
+
+{{< tabs >}}
+{{% tab "Runtime 2.0 (Spark 4)" %}}
+Runtime 2.0 registers an OpenLineage listener, but turns it off by default and includes a version older than 1.56.0. Turn the listener on and load a newer version:
+
+1. Download the `openlineage-spark_2.13` JAR, version 1.56.0 or later, from [Maven Central][1].
 2. In Fabric, open the environment that your notebooks and Spark Job Definitions use, or create one.
 3. Under {{< ui >}}Libraries{{< /ui >}} > {{< ui >}}Custom{{< /ui >}}, click {{< ui >}}Upload{{< /ui >}} and select the JAR.
 4. Under {{< ui >}}Spark compute{{< /ui >}} > {{< ui >}}Spark properties{{< /ui >}}, add the following properties:
@@ -70,14 +76,41 @@ To see the tables each run reads and writes, configure your notebooks and Spark 
    | `spark.openlineage.transport.auth.apiKey` | `<DATADOG_API_KEY>` |
    | `spark.redaction.regex` | `(?i)secret\|password\|token\|access[.]key\|apikey` |
 
-   Replace `<DATADOG_API_KEY>` with your Datadog API key.
-
-   Fabric runtimes include an older version of OpenLineage. `spark.driver.userClassPathFirst` makes Spark load the JAR you uploaded instead. Runtime 2.0 registers the OpenLineage listener itself. On Runtime 1.3, also add `spark.extraListeners` with the value `io.openlineage.spark.agent.OpenLineageSparkListener`.
+   Replace `<DATADOG_API_KEY>` with your Datadog API key. `spark.driver.userClassPathFirst` makes Spark load the JAR you uploaded instead of the version built into the runtime.
 
    {{< img src="data_observability/fabric/data_obs_fabric_environment_spark_properties.png" alt="The Spark properties page of a Fabric environment, with OpenLineage properties set." style="width:100%;" >}}
 
 5. Click {{< ui >}}Save{{< /ui >}}, then click {{< ui >}}Publish{{< /ui >}}.
 6. Attach the environment to your notebooks and Spark Job Definitions, or set it as the workspace default environment under {{< ui >}}Workspace settings{{< /ui >}} > {{< ui >}}Data Engineering/Science{{< /ui >}} > {{< ui >}}Spark settings{{< /ui >}} > {{< ui >}}Environment{{< /ui >}}.
+
+[1]: https://central.sonatype.com/artifact/io.openlineage/openlineage-spark_2.13
+{{% /tab %}}
+{{% tab "Runtime 1.3 (Spark 3.5)" %}}
+Runtime 1.3 includes OpenLineage 1.26.0, but doesn't register its listener. Register the listener and load a newer version:
+
+1. Download the `openlineage-spark_2.12` JAR, version 1.56.0 or later, from [Maven Central][1].
+2. In Fabric, open the environment that your notebooks and Spark Job Definitions use, or create one.
+3. Under {{< ui >}}Libraries{{< /ui >}} > {{< ui >}}Custom{{< /ui >}}, click {{< ui >}}Upload{{< /ui >}} and select the JAR.
+4. Under {{< ui >}}Spark compute{{< /ui >}} > {{< ui >}}Spark properties{{< /ui >}}, add the following properties:
+
+   | Property | Value |
+   |---|---|
+   | `spark.extraListeners` | `io.openlineage.spark.agent.OpenLineageSparkListener` |
+   | `spark.driver.userClassPathFirst` | `true` |
+   | `spark.openlineage.transport.type` | `http` |
+   | `spark.openlineage.transport.url` | `https://data-obs-intake.`{{< region-param key="dd_site" code="true" >}} |
+   | `spark.openlineage.transport.auth.type` | `api_key` |
+   | `spark.openlineage.transport.auth.apiKey` | `<DATADOG_API_KEY>` |
+   | `spark.redaction.regex` | `(?i)secret\|password\|token\|access[.]key\|apikey` |
+
+   Replace `<DATADOG_API_KEY>` with your Datadog API key. `spark.driver.userClassPathFirst` makes Spark load the JAR you uploaded instead of the version built into the runtime.
+
+5. Click {{< ui >}}Save{{< /ui >}}, then click {{< ui >}}Publish{{< /ui >}}.
+6. Attach the environment to your notebooks and Spark Job Definitions, or set it as the workspace default environment under {{< ui >}}Workspace settings{{< /ui >}} > {{< ui >}}Data Engineering/Science{{< /ui >}} > {{< ui >}}Spark settings{{< /ui >}} > {{< ui >}}Environment{{< /ui >}}.
+
+[1]: https://central.sonatype.com/artifact/io.openlineage/openlineage-spark_2.12
+{{% /tab %}}
+{{< /tabs >}}
 
 New sessions that use the environment send OpenLineage events to Datadog. Sessions that were already running when you published don't.
 
@@ -116,7 +149,8 @@ For authentication errors, missing workspaces, and throttling, see [Troubleshoot
 ### Runs appear without lineage or Spark spans
 
 - Check that the session started after you published the environment, and that the notebook or Spark Job Definition uses that environment.
-- Check that the `openlineage-spark` version is 1.56.0 or later.
+- Check that the `openlineage-spark` version is 1.56.0 or later, and that `spark.driver.userClassPathFirst` is `true`. Without it, Spark loads the older version built into the Fabric runtime.
+- Check that the environment has the property for its runtime: `spark.openlineage.disabled` set to `false` on Runtime 2.0, or `spark.extraListeners` on Runtime 1.3.
 - Check that `spark.openlineage.transport.url` points to your Datadog site, and that the API key belongs to your Datadog organization.
 - Check the Spark driver logs for errors from `io.openlineage`.
 
@@ -135,12 +169,11 @@ A Lakehouse or Warehouse table appears as a storage path instead of a table when
 
 [1]: https://app.datadoghq.com/data-jobs/
 [2]: https://openlineage.io/
-[3]: /data_observability/microsoft_fabric/
-[4]: /data_observability/microsoft_fabric/#filter-what-datadog-monitors
+[3]: /data_observability/quality_monitoring/guides/microsoft_fabric/
+[4]: /data_observability/quality_monitoring/guides/microsoft_fabric/#filter-what-datadog-monitors
 [5]: /account_management/api-app-keys/
 [6]: https://learn.microsoft.com/fabric/data-engineering/create-and-use-environment
-[7]: https://central.sonatype.com/search?q=openlineage-spark
 [8]: /data_observability/quality_monitoring/data_lakes/fabric_lakehouse/
 [9]: /data_observability/quality_monitoring/data_warehouses/fabric/
 [10]: /data_observability/lineage/
-[11]: /data_observability/microsoft_fabric/#troubleshooting
+[11]: /data_observability/quality_monitoring/guides/microsoft_fabric/#troubleshooting

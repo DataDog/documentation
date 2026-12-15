@@ -2,7 +2,7 @@
 title: Microsoft Fabric Lakehouse
 description: "Connect Microsoft Fabric Lakehouse to Datadog Data Observability to monitor Delta table metadata, freshness, row counts, and data quality."
 further_reading:
-  - link: '/data_observability/microsoft_fabric/'
+  - link: '/data_observability/quality_monitoring/guides/microsoft_fabric/'
     tag: 'Documentation'
     text: 'Set up Data Observability for Microsoft Fabric'
   - link: '/data_observability/quality_monitoring/data_warehouses/fabric/'
@@ -122,12 +122,12 @@ If the sync history reports workspaces, Lakehouses, or tables that `returned 403
 
 {{< partial name="whats-next/whats-next.html" >}}
 
-[1]: /data_observability/microsoft_fabric/
-[2]: /data_observability/microsoft_fabric/#filter-what-datadog-monitors
+[1]: /data_observability/quality_monitoring/guides/microsoft_fabric/
+[2]: /data_observability/quality_monitoring/guides/microsoft_fabric/#filter-what-datadog-monitors
 [3]: https://app.datadoghq.com/data-obs/catalog
 [4]: /monitors/types/data_observability/
 [5]: /data_observability/integration_overhead/
 [6]: /data_observability/jobs_monitoring/fabric_spark/
 [7]: /data_observability/jobs_monitoring/fabric_data_factory/
 [8]: /data_observability/lineage/
-[9]: /data_observability/microsoft_fabric/#troubleshooting
+[9]: /data_observability/quality_monitoring/guides/microsoft_fabric/#troubleshooting
