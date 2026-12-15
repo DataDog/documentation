@@ -106,7 +106,7 @@ For any conversion analysis view, you can choose to view conversions by count or
 
 Unique and total views count repeated funnel completions differently. For example, if a user completes the funnel sequence `A → B → C` twice in the same session (`A, B, C, A, B, C`):
 
-- Unique views count **one conversion**, because each session, user, or account converts only once.
+- Unique views count **one conversion**, because they count each session, user, or account only once.
 - {{< ui >}}Total conversions{{< /ui >}} counts **two conversions**, one for each complete flow. Repeating an intermediate step doesn't add conversions.
 
 ## How Datadog computes conversions
