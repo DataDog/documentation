@@ -416,7 +416,7 @@ The Agent reads the logs from `/var/log/ecs/json-file`, so mount the volume at t
 {
     "containerDefinitions": [
         {
-            "name": "<YOUR_APP_CONTAINER>",
+            "name": "<APP_CONTAINER_NAME>",
             ...
             "logConfiguration": {
                 "logDriver": "json-file"
