@@ -17,26 +17,20 @@ further_reading:
 
 ## Overview
 
-This page provides troubleshooting instructions for common errors when logging in to Datadog.
+This page provides troubleshooting instructions for common errors when logging in to Datadog. It is for anyone who cannot log in to Datadog and for the Datadog Admins who help them.
 
-For SAML errors, see [SAML Troubleshooting][2].
+For SAML errors, see [SAML Troubleshooting][2]. If you can log in but land in the wrong organization, see [Switching between organizations][3].
 
-## Common errors 
+## Common errors
 
-Login problems often have a common cause, such as using the wrong Datadog site or a login method your organization does not allow.
-
-If you don't know which Datadog site your account belongs to, use the [all-regions login page][1] to find your account on any site. This page is not available for US1-FED.
-
-This page is for anyone who cannot log in to Datadog and for Datadog Admins who help them. Find the error or symptom you see in the headings below, and follow the steps under it.
-
-If you can log in but land in the wrong organization, see [Switching between organizations][3].
+Find the error or symptom you see in the following sections, and follow the steps.
 
 ### The error "Your account may be in a different region" appears
 
 Each Datadog site has its own login page, and an account that exists on one site does not work on another. This error appears when the login page cannot authenticate the credentials. One common cause is signing in on a different site than the one the account belongs to.
 
 1. Choose the site with the site selector on the login page, or go directly to the site's login URL (for the full list, see [Getting Started with Datadog Sites][4])
-2. If the error persists, select the **Login (all regions)** link in the error message. Enter your email, then the eight-digit verification code that Datadog emails you, and select your organization.
+2. If the error persists, or you don't know which site your account belongs to, use the all-regions login. Select the **Login (all regions)** link in the error message, or go to the [all-regions login page][1]. Enter your email, then the eight-digit verification code that Datadog emails you, and select your organization. The all-regions login page is not available for US1-FED.
 
 ### The verification code or password reset email does not arrive
 
