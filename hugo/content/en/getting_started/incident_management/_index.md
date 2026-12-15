@@ -167,7 +167,11 @@ If there are follow-up tasks that you and your team need to complete to ensure t
 {{< img src="getting_started/incident_management/generate_postmortem.png" alt="Generate Postmortem" responsive="true" style="width:80%;">}}
 ## Customizing your incident management workflow
 
-Customize severity and status levels for each incident type. For example, add statuses for investigation and monitoring so responders can track those steps. See [Status levels][9] to configure custom statuses. You can also add related APM services and teams to an incident.
+<!-- vale Datadog.words_case_insensitive = NO -->
+To configure custom statuses, see [Lifecycle][9].
+<!-- vale Datadog.words_case_insensitive = YES -->
+
+You can also customize severity levels for each incident type and add related APM services and teams to an incident.
 
 You can also set up notification rules to automatically notify specific people or services based on an incident's severity level. For more information, see the [Incident Settings][10] documentation.
 

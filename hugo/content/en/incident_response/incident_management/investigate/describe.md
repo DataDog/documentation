@@ -27,9 +27,11 @@ Update the impact section to record customer impacts, including their start and 
 
 You can define your own custom incident fields on the [Incident Settings Property Fields][2] page.
 
-### Status levels
+<!-- vale Datadog.words_case_insensitive = NO -->
+### Lifecycle {#status-levels}
+<!-- vale Datadog.words_case_insensitive = YES -->
 
-The incident type determines which statuses responders can select. The built-in statuses are **Active**, **Stable**, **Resolved**, and the optional **Completed** status. To tailor the available statuses to your response process, [configure status levels for the incident type][3].
+The incident type determines which statuses responders can select. **Active** and **Stable** are built-in **Live** statuses. **Resolved** and the optional **Completed** status mark the end of the immediate response and follow-up work, respectively. To tailor the available statuses to your response process, [configure custom statuses for the incident type][3].
 
 * Active: Incident affecting others.
 * Stable: Incident no longer affecting others, but investigations incomplete.
