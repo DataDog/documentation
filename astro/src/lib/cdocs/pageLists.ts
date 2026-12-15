@@ -92,17 +92,22 @@ export interface PlainProductPage {
 }
 
 /**
- * Every English product page without filters, sorted by URL. The API docs
- * render through their own routes, so they're left out.
+ * Every English product page without filters. The API docs render through
+ * their own routes, so they're left out.
  */
-export async function getPlainProductPages(): Promise<PlainProductPage[]> {
-  const entries = await getCollection(
+export function getPlainProductEntries() {
+  return getCollection(
     "en",
     (entry) =>
       entry.data.content_filters === undefined &&
       !isApiContent(entry.id) &&
       !isHiddenTestPage(entry.id),
   );
+}
+
+/** Every English product page without filters, sorted by URL. */
+export async function getPlainProductPages(): Promise<PlainProductPage[]> {
+  const entries = await getPlainProductEntries();
   return entries
     .map((entry) => ({
       bareUrl: `/${entry.id}/`,
