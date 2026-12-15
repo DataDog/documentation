@@ -303,7 +303,7 @@ docker stop pl-deno-executor pl-browser-pool pl-traceroute-server
 To upgrade to a newer worker image:
 
 1. Stop and remove the running containers.
-2. Remove and recreate `pl-chrome-policies` and `pl-edge-policies` so they pick up updated browser policies from the new image.
+2. Remove and recreate the `pl-chrome-policies` and `pl-edge-policies` volumes from Step 1 so they pick up updated browser policies from the new image.
 3. Set `WORKER_IMAGE` to the new image. Reuse `BROWSER_POOL_ADMIN_TOKEN` and `DATADOG_TRACEROUTE_AUTH_TOKEN` from your initial installation, or generate new values from Step 2 when recreating all containers, then rerun Steps 3-4.
 
 ##### Limits compared to standard mode
@@ -312,11 +312,8 @@ To upgrade to a newer worker image:
 - **Traceroute requires `NET_RAW`**: Only `pl-traceroute-server` requests `NET_RAW`. Traceroute and network path features are unavailable if you omit `pl-traceroute-server`.
 - **ICMP ping requires `net.ipv4.ping_group_range`**: Unprivileged ping inside `pl-worker` requires `--sysctl net.ipv4.ping_group_range="501 501"`. If your Docker host restricts this sysctl, ICMP ping tests fail.
 - **Shared memory for browsers**: `pl-browser-pool` requires `--shm-size 2g`. Docker's default `64m` `/dev/shm` limit crashes browser renderers on heavier pages.
-- **Container management**: Plain `docker run` commands require manual startup and shutdown ordering. For production deployments, consider [Docker Compose][40] or the [Helm chart][41].
 
 [26]: https://docs.docker.com/engine/containers/run/#runtime-privilege-and-linux-capabilities
-[40]: /synthetics/platform/private_locations/?tab=dockercompose#install-your-private-location
-[41]: /synthetics/platform/private_locations/?tab=helmchart#install-your-private-location
 
 {{< /tab >}}
 
