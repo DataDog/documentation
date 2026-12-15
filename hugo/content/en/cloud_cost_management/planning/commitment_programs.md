@@ -27,7 +27,7 @@ With Commitment Programs, you can:
 - Track and address unused or underused commitments
 - Target high {{< tooltip text="on-demand" tooltip="Cloud resources billed at standard rates, without any commitment or discount program." >}} spend with additional commitments
 - Monitor expirations and plan timely renewals
-- Set up [commitment alerts](#commitment-alerts) to notify your team about low utilization, low coverage, or upcoming expirations
+- Set up [commitment alerts](#commitment-alerts) to notify your team about low utilization, low coverage, or expiring commitments
 
 ## Getting started
 
@@ -179,7 +179,7 @@ For more information, see [Cloud Cost Management Permissions][10].
 Each alert creates and manages one [Cloud Cost monitor][7] tagged `ccm_managed:commitments_alert`, `ccm_provider:<provider>`, and `ccm_commitments_alert:<type>` (`utilization`, `coverage`, or `expiration`). Commitment monitors evaluate every 30 minutes:
 
 - **Under-utilization and under-coverage** alerts evaluate over complete billing days (excluding incomplete days) using original, unadjusted costs. Groups with no spend do not trigger an alert.
-- **Upcoming expiration** alerts evaluate each active commitment individually, grouped by `commitment_id`, `commitment_name`, `provider`, `program`, and `product`.
+- **Expiration** alerts evaluate each active commitment individually, grouped by `commitment_id`, `commitment_name`, `provider`, `program`, and `product`.
 
 To manage existing alerts:
 
