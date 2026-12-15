@@ -120,15 +120,19 @@ export interface LegacyRedirectStaticPath {
  * bring one back for a while, and its redirect takes over again when the
  * operation is removed again.
  *
+ * A target operation page that the site doesn't build falls back to its
+ * category page (see `resolveTarget`).
+ *
  * The destination rides along as a prop so the page never has to reverse the
  * param back into a table lookup.
  */
 export function legacyRedirectStaticPaths(
   builtPagePaths: ReadonlySet<string>,
+  redirects: readonly LegacyRedirect[] = LEGACY_REDIRECTS,
 ): LegacyRedirectStaticPath[] {
-  const activeRedirects = LEGACY_REDIRECTS.filter(
-    ({ from }) => !builtPagePaths.has(withTrailingSlash(from)),
-  );
+  const activeRedirects = redirects
+    .filter(({ from }) => !builtPagePaths.has(withTrailingSlash(from)))
+    .map(({ from, to }) => ({ from, to: resolveTarget(to, builtPagePaths) }));
   return LOCALES.flatMap((lang) =>
     activeRedirects.map(({ from, to }) => ({
       params: {
@@ -138,6 +142,37 @@ export function legacyRedirectStaticPaths(
       props: { to },
     })),
   );
+}
+
+/**
+ * The target itself when the site builds it. Otherwise its category page, when
+ * that is built: an edit to an operation's summary in the spec renames the
+ * operation's slug, and the redirect should land near the right content rather
+ * than on a 404, without blocking the deploy. A build warning names the row so
+ * someone can update it.
+ *
+ * When neither page is built, the target is returned as written, and
+ * `tests/integration/legacyRedirects.full-spec.test.ts` reports it.
+ */
+function resolveTarget(
+  to: string,
+  builtPagePaths: ReadonlySet<string>,
+): string {
+  if (builtPagePaths.has(to)) return to;
+  const categoryPage = toCategoryPage(to);
+  if (categoryPage && builtPagePaths.has(categoryPage)) {
+    console.warn(
+      `legacyRedirects: ${to} is not a built page; redirecting to ${categoryPage} instead. Update the row in LEGACY_REDIRECTS.`,
+    );
+    return categoryPage;
+  }
+  return to;
+}
+
+/** `/api/latest/usage-metering/some-op/` → `/api/latest/usage-metering/`. */
+function toCategoryPage(path: string): string | undefined {
+  const categorySlug = path.match(/^\/api\/latest\/([^/]+)\//)?.[1];
+  return categorySlug ? `/api/latest/${categorySlug}/` : undefined;
 }
 
 function withTrailingSlash(path: string): string {
