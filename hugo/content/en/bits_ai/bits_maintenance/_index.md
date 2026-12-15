@@ -43,7 +43,7 @@ Some projects are experimental, meaning Datadog is evaluating the data quality a
 
 You can work with Bits Maintenance:
 - In the Datadog web application
-- Using the [Datadog MCP Server][3], which has Bits Maintenance tools and skills
+- Using the [Datadog MCP Server][3], which has [Bits Maintenance tools][7] and skills
 - Through [Bits Chat][1] and Slack (with `@Datadog`)
 
 ## Further reading
@@ -56,3 +56,4 @@ You can work with Bits Maintenance:
 [4]: /bits_ai/bits_maintenance/instructions_memories/#upgrade-instructions
 [5]: https://app.datadoghq.com/bits-ai/maintenance/coverage
 [6]: /bits_ai/bits_maintenance/setup/
+[7]: /mcp_server/tools/#bits-maintenance

@@ -799,11 +799,9 @@ Deletes a guardrail. Deleting an ask or deny guardrail can let a looser guardrai
 
 - Delete the guardrail for the decommissioned checkout cluster.
 
-<!-- vale Datadog.headings = NO -->
 ## Bits Maintenance
-<!-- vale Datadog.headings = YES -->
 
-[Bits Maintenance][151] helps you keep supported open source and vendor-provided software up to date on your Kubernetes clusters. Use these tools to see what's installed, compare changes between releases, and check which upgrades Bits recommends for each cluster and why. Track upgrade plans for individual installations and follow campaigns as Bits rolls out upgrades in stages within your guardrails.
+Tools for [Bits Maintenance][151], which keeps supported open source and vendor-provided software up to date on your Kubernetes clusters. Use these tools to see what's installed, compare changes between releases, and check which upgrades Bits recommends for each cluster and why. You can also track upgrade plans for individual installations and follow campaigns as Bits rolls out upgrades in stages within your guardrails.
 
 <div class="alert alert-info">The <code>bits-maintenance</code> toolset is in Preview. <a href="https://www.datadoghq.com/product-preview/bits-maintenance/">Sign up for access.</a></div>
 
@@ -833,7 +831,7 @@ Finds saved upstream version comparisons by project, version, or assessment stat
 ### `get_bits_maintenance_upgrade_assessment`
 *Toolset: **bits-maintenance***\
 *Permissions Required: `Bits Maintenance Read`*\
-Shows the status of a saved version comparison and the number of changes in each category. If it is queued or running, wait at least two seconds between checks.
+Shows the status of a saved version comparison and the number of changes in each category. If the assessment is queued or running, wait at least 2 seconds between checks.
 
 - Has the cert-manager upgrade assessment finished, and what kinds of changes did it find?
 
@@ -847,7 +845,7 @@ Lists changes from a completed assessment for one category, such as metrics, CRD
 ### `create_bits_maintenance_upgrade_assessment`
 *Toolset: **bits-maintenance***\
 *Permissions Required: `Bits Maintenance Write`*\
-Starts and saves a comparison of two upstream software versions. Provide an idempotency key and reuse it when retrying the same comparison. Use `get_bits_maintenance_upgrade_assessment` to check its status.
+Starts and saves a comparison of two upstream software versions. Requires an idempotency key. Reuse the same key when retrying the same comparison. Use `get_bits_maintenance_upgrade_assessment` to check its status.
 
 - Start an upstream assessment comparing cert-manager 1.18.0 with 1.19.0.
 
@@ -980,7 +978,7 @@ Lists a plan's clarification requests, their state, and any recorded answers or 
 ### `get_bits_maintenance_plan_clarification`
 *Toolset: **bits-maintenance***\
 *Permissions Required: `Bits Maintenance Read`*\
-Shows what Bits needs to clarify, which answers it accepts, and how it resolved the question.
+Retrieves one clarification request, including what Bits needs to clarify, which answers it accepts, and how the question was resolved.
 
 - What did Bits ask about this plan, and who answered?
 
@@ -4665,8 +4663,8 @@ Cancels a workflow run in progress. Invoke this tool only when the user intends 
 [142]: /cloudcraft/
 [149]: /mcp_server/code_execution/#review-and-retry-write-operations-safely
 [150]: /mcp_server/code_execution/#what-the-sandbox-can-access
+[151]: /bits_ai/bits_maintenance/
 
 ## Further reading
 
 {{< partial name="whats-next/whats-next.html" >}}
-[151]: /bits_ai/bits_maintenance/
