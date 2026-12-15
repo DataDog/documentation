@@ -68,18 +68,18 @@ The overview cards at the top of the {{< ui >}}Coding Agents{{< /ui >}} view sum
 | Card | Description |
 |------|-------------|
 | {{< ui >}}Adoption{{< /ui >}} | The percentage of PRs that involve each tool, and how adoption changed since the previous period. |
-| {{< ui >}}Impact on Throughput{{< /ui >}} | PRs per day per user for each tool, with a summary of related velocity differences. |
+| {{< ui >}}Impact on Throughput{{< /ui >}} | The number of AI-assisted PRs per day per user for each tool, with a summary of related velocity differences. |
 | {{< ui >}}Impact on Quality{{< /ui >}} | The change failure rate for each tool, with a summary of related quality differences. |
 
 ### Compare impact of coding agents
 
-The {{< ui >}}Compare impact across any dimensions{{< /ui >}} table compares coding agents and groups results by a dimension you choose—such as AI tools, LLM models, teams, or repositories—so you can see where coding agents have the most effect.
+The {{< ui >}}Compare impact across any dimensions{{< /ui >}} table compares coding agents, and it groups results by a dimension you choose—such as AI tools, LLM models, teams, or repositories—so you can see where coding agents have the most effect.
 
 Use the {{< ui >}}Group by{{< /ui >}} dropdown to select the dimension you want to analyze. Some dimensions allow you to select additional options for comparison.
 
 #### Impact metrics
 
-Impact metrics compare PRs, deployments, and authors that involve AI with those that do not.
+Impact metrics are displayed throughout the view to compare PRs, deployments, and authors that involve AI with those that do not.
 
 | Metric | Definition |
 |--------|------------|
@@ -88,15 +88,13 @@ Impact metrics compare PRs, deployments, and authors that involve AI with those 
 | PR Cycle Time | Median time from a PR's first commit to merge for AI-assisted PRs compared to non-assisted PRs. |
 | Change Failure Rate | Failure rate weighted by the proportion of AI-assisted commits in each deployment, compared to the weighted rate for non-assisted commits. For example, if a failed deployment has 3 out of 10 commits assisted by AI, only 30% of that failure is attributed to AI. |
 | Recovery Time | Median recovery time of failed deployments containing AI-assisted commits compared to deployments without. |
-| PR Size | Size of AI-assisted PRs compared to non-assisted PRs. Requires GitHub. |
-| CI Failures | CI failures for AI-assisted PRs compared to non-assisted PRs. Requires CI Visibility. |
+| PR Size | Average lines changed per PR for AI-assisted PRs compared to non-assisted PRs. Requires GitHub. |
+| CI Failure Rate | CI job failures for AI-assisted PRs compared to non-assisted PRs. Requires CI Visibility. |
 | Time CI Broken | Total time CI remained in a failing state across the commits of AI-assisted PRs compared to non-assisted PRs. Requires CI Visibility. |
-| New Flaky Tests per PR | New flaky tests introduced per AI-assisted PR compared to non-assisted PRs. Requires Test Optimization. |
-| Patch Coverage | Percentage of new or modified lines covered by tests in AI-assisted PRs compared to non-assisted PRs. Requires Code Coverage. |
+| New Flaky Test Rate | New flaky tests introduced on at least one commit per AI-assisted PR compared to non-assisted PRs. Requires Test Optimization. |
+| Patch Coverage | Median percentage of changed lines covered by tests in AI-assisted PRs compared to non-assisted PRs. Requires Code Coverage. |
 
-<!-- Open question for PM review: confirm the definitions of PR Size (unit: lines changed, files changed, or both), CI Failures, and New Flaky Tests per PR, and the product each requires. Related PR fields are listed in /delivery_performance/dora_metrics/data_collected/#pull-request-fields. -->
-
-For the fields behind PR size, CI, and coverage metrics, see [Data Collected][4].
+For the fields that determine PR size, CI, and coverage metrics, see [Data Collected][4].
 
 <div class="alert alert-info">Change Failure Rate only includes deployments linked to code changes. Configuration-only or infrastructure deployments are excluded to help the comparison reflect the impact of AI on code-related failures. This differs from standard DORA Change Failure Rate, which counts all deployment types.</div>
 
@@ -104,13 +102,7 @@ For the fields behind PR size, CI, and coverage metrics, see [Data Collected][4]
 
 ## Review Agents
 
-The {{< ui >}}Review Agents{{< /ui >}} view shows how much of your review activity involves review agents and how those reviews relate to delivery outcomes. Use it to see which review agents give useful feedback and which add noise, so you can decide which agents to keep or roll out more broadly. To compare agents, look at how often developers address their findings, how their reviews relate to change failure rate, and how much human review effort remains.
-
-Use the view to answer questions such as:
-
-- What share of PRs does a review agent review?
-- How many of an agent's findings do developers act on?
-- Do PRs reviewed by agents have fewer change failures or take less human review effort?
+The {{< ui >}}Review Agents{{< /ui >}} view shows how much of your review activity involves review agents and how those reviews relate to delivery outcomes. Use it to see which review agents give useful feedback, so you can decide which agents to keep or roll out more broadly. To compare agents, look at how often developers address their findings, how their reviews relate to change failure rate, and how much human review effort remains.
 
 {{< img src="/delivery_performance/ai_impact/review-agents.png" alt="Review Agents view showing the impact of review agents on PRs" style="width:100%;" >}}
 
@@ -124,17 +116,13 @@ The overview cards at the top of the {{< ui >}}Review Agents{{< /ui >}} view sum
 | {{< ui >}}Impact on Change Failures{{< /ui >}} | The change failure rate of PRs reviewed by review agents compared to PRs that were not. |
 | {{< ui >}}Impact on Human Review Load{{< /ui >}} | How review agents affect the number of reviewer comments and the time humans spend reviewing, compared to PRs that were not reviewed by agents. |
 
-<!-- Open question for PM review: confirm the exact comparison and denominators for the Impact on Human Review Load card (comments and review time per PR?). -->
-
 ### Adoption details and per-agent breakdowns
 
-Expand the {{< ui >}}Adoption{{< /ui >}} card to display {{< ui >}}Adoption Details{{< /ui >}}, which breaks adoption down by review agent, so you can see which agents review the most PRs and how many of their findings developers address.
-
-<!-- Open question for PM review: confirm the definition of "findings addressed" (denominator: findings posted by the agent? what counts as addressing one?) and the timing semantics for human review time. -->
+Expand the {{< ui >}}Adoption{{< /ui >}} card to display {{< ui >}}Adoption Details{{< /ui >}}, which breaks adoption down by review agent, so you can see which agents review the most PRs and how many of their findings developers accept.
 
 ### Compare impact of review agents
 
-The {{< ui >}}Compare impact across any dimensions{{< /ui >}} table compares review agents and groups results by a dimension you choose—such as team, service, or repository—so you can see where review agents have the most effect.
+The {{< ui >}}Compare impact across any dimensions{{< /ui >}} table compares review agents, and it groups results by a dimension you choose—such as team, service, or repository—so you can see where review agents have the most effect.
 
 Use the {{< ui >}}Group by{{< /ui >}} dropdown to select the dimension you want to analyze. Within the table, expand a row to display detailed metrics for each review agent within that grouping.
 
