@@ -999,38 +999,6 @@
     "description": "Get a list of entity relations from Software Catalog.",
     "summary": "Get a list of entity relations"
   },
-  "CreateChangeRequest": {
-    "description": "Create a new change request.",
-    "summary": "Create a change request",
-    "request_description": "Change request payload.",
-    "request_schema_description": "Request object to create a change request."
-  },
-  "GetChangeRequest": {
-    "description": "Get the details of a change request by its ID.",
-    "summary": "Get a change request"
-  },
-  "UpdateChangeRequest": {
-    "description": "Update the properties of a change request.",
-    "summary": "Update a change request",
-    "request_description": "Change request update payload.",
-    "request_schema_description": "Request object to update a change request."
-  },
-  "CreateChangeRequestBranch": {
-    "description": "Create a new branch in a repository for a change request.",
-    "summary": "Create a change request branch",
-    "request_description": "Branch creation payload.",
-    "request_schema_description": "Request object to create a branch for a change request."
-  },
-  "DeleteChangeRequestDecision": {
-    "description": "Delete a decision from a change request.",
-    "summary": "Delete a change request decision"
-  },
-  "UpdateChangeRequestDecision": {
-    "description": "Update a decision on a change request, such as approving or declining it.",
-    "summary": "Update a change request decision",
-    "request_description": "Decision update payload.",
-    "request_schema_description": "Request object to update a change request decision."
-  },
   "ListCIAppGitHubAccounts": {
     "description": "Retrieve the list of GitHub accounts (organizations or users) available to this Datadog organization\nthrough its GitHub App installation, along with each account's and repository's CI Visibility opt-in status.",
     "summary": "List GitHub CI Visibility status"
@@ -2043,6 +2011,40 @@
     "summary": "Post an event",
     "request_description": "Event creation request payload.",
     "request_schema_description": "Payload for creating an event."
+  },
+  "GetEventPipelineOrder": {
+    "description": "Get the order in which event pipelines run, including read-only integration pipelines.",
+    "summary": "Get the event pipeline order"
+  },
+  "UpdateEventPipelineOrder": {
+    "description": "Set the order in which event pipelines run. The request must list the ID of every event pipeline\nin the organization, including read-only integration pipelines, each exactly once.",
+    "summary": "Update the event pipeline order",
+    "request_description": "The new event pipeline order.",
+    "request_schema_description": "Request body to update the event pipeline order."
+  },
+  "ListEventPipelines": {
+    "description": "Get every event pipeline of your organization, in processing order.\nThe list includes read-only integration pipelines.",
+    "summary": "List event pipelines"
+  },
+  "CreateEventPipeline": {
+    "description": "Create an event pipeline, with its processors, at the end of the pipeline order.\nThe `events_write_pipelines` permission also grants writing the pipeline's processors.",
+    "summary": "Create an event pipeline",
+    "request_description": "The definition of the new event pipeline.",
+    "request_schema_description": "Request body to create an event pipeline."
+  },
+  "DeleteEventPipeline": {
+    "description": "Delete an event pipeline and its processors. Deleting a read-only integration pipeline returns 403.",
+    "summary": "Delete an event pipeline"
+  },
+  "GetEventPipeline": {
+    "description": "Get an event pipeline of your organization, with its processors.",
+    "summary": "Get an event pipeline"
+  },
+  "UpdateEventPipeline": {
+    "description": "Replace an event pipeline, including its full ordered list of processors.\nAny omitted optional attribute is reset, and omitting `processors` removes every processor.\nThe `events_write_pipelines` permission also grants writing the pipeline's processors.\nUpdating a read-only integration pipeline returns 403.",
+    "summary": "Update an event pipeline",
+    "request_description": "The new definition of the event pipeline.",
+    "request_schema_description": "Request body to update an event pipeline."
   },
   "SearchEvents": {
     "description": "List endpoint returns events that match an events search query.\n[Results are paginated similarly to logs](https://docs.datadoghq.com/logs/guide/collect-multiple-logs-with-pagination).\n\nUse this endpoint to build complex events filtering and search.\n\nTo find a monitor’s events, set `filter.query` to `@monitor.id:<monitor_id>` and specify the time range\nwith `filter.from` and `filter.to`. A value of `renotify` in\n`data[].attributes.attributes.monitor.transition.transition_type` identifies a re-notification event.\nWhen present, `data[].attributes.attributes.monitor_notifications` lists the destinations recorded for\nthe event. Confirm delivery separately.",
@@ -6537,6 +6539,16 @@
     "request_description": "",
     "request_schema_description": "RUM application creation request."
   },
+  "GetRUMGeoIPProcessing": {
+    "description": "Get the GeoIP processing configuration of a RUM application, which controls whether the client IP and the geolocation attributes derived from it are removed from collected events.",
+    "summary": "Get GeoIP processing configuration"
+  },
+  "UpdateRUMGeoIPProcessing": {
+    "description": "Update the GeoIP processing configuration of a RUM application.\nThis is a partial update: only the attributes present in the request are changed. `data.type` must be `rum_geoip_processing` and `data.id` must match the `app_id` path parameter, otherwise `409` is returned. `409` is also returned when the RUM pipelines of the organization change during the update: retry the request. The error `detail` tells the two cases apart.",
+    "summary": "Update GeoIP processing configuration",
+    "request_description": "The new GeoIP processing configuration.",
+    "request_schema_description": "The GeoIP processing configuration update request body."
+  },
   "OrderRetentionFilters": {
     "description": "Order RUM retention filters for a RUM application.\nReturns RUM retention filter objects without attributes from the request body when the request is successful.",
     "summary": "Order RUM retention filters",
@@ -8110,11 +8122,11 @@
     "summary": "List standard patterns"
   },
   "ListTargetScanningGroups": {
-    "description": "List the scanning groups of a target, such as Agent Observability or AI Guard, with their rules included.\nThe list always includes the default scanning group of the target.\nScanning groups of logs, RUM, events, and APM are listed by the List Scanning Groups endpoint.",
+    "description": "List the scanning groups of a target, such as Agent Observability, AI Guard, or Code Security, with their rules included.\nThe list always includes the default scanning groups of the target.\nScanning groups of logs, RUM, events, and APM are listed by the List Scanning Groups endpoint.",
     "summary": "List Target Scanning Groups"
   },
   "GetScanningGroup": {
-    "description": "Get an Agent Observability or AI Guard scanning group, with its rules included.\nScanning groups of logs, RUM, events, and APM are reported as not found.",
+    "description": "Get an Agent Observability, AI Guard, or Code Security scanning group, with its rules included.\nScanning groups of logs, RUM, events, and APM are reported as not found.",
     "summary": "Get Target Scanning Group"
   },
   "SubmitMetrics": {

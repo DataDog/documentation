@@ -625,22 +625,6 @@ components:
       required: true
       schema:
         type: string
-    ChangeRequestDecisionIDPathParameter:
-      description: The identifier of the change request decision.
-      example: "decision-id-0"
-      in: path
-      name: decision_id
-      required: true
-      schema:
-        type: string
-    ChangeRequestIDPathParameter:
-      description: The identifier of the change request.
-      example: "CHM-1234"
-      in: path
-      name: change_request_id
-      required: true
-      schema:
-        type: string
     CloudAccountID:
       description: Cloud Account id.
       in: path
@@ -822,6 +806,14 @@ components:
         items:
           $ref: "#/components/schemas/ErrorTrackingIngestionSource"
         type: array
+    EventPipelineId:
+      description: The ID of the event pipeline.
+      example: "Pt1fhF71dcYQo9kGyhGPnw"
+      in: path
+      name: pipeline_id
+      required: true
+      schema:
+        type: string
     ExecutionPolicyId:
       description: The ID of the execution policy.
       example: "3fa85f64-5717-4562-b3fc-2c963f66afa6"
@@ -26305,7 +26297,7 @@ components:
           $ref: "#/components/schemas/CaseTypeResourceType"
       type: object
     CaseTypeResourceAttributes:
-      description: "Attributes of a work item type, which define a classification category for work items. Organizations use work item types to model different workflows (for example, Security Incident, Bug Report, Change Request)."
+      description: "Attributes of a work item type, which define a classification category for work items. Organizations use work item types to model different workflows (for example, Security Incident or Bug Report)."
       properties:
         deleted_at:
           description: Timestamp when the work item type was marked as deleted. A null value indicates the work item type is active.
@@ -27126,628 +27118,6 @@ components:
           $ref: "#/components/schemas/StartStepNames"
       required:
         - changeEventTrigger
-      type: object
-    ChangeRequestBranchCreateAttributes:
-      description: Attributes for creating a change request branch.
-      properties:
-        branch_name:
-          description: The name of the branch to create.
-          example: "chm/CHM-1234"
-          type: string
-        repo_id:
-          description: The repository identifier in the format owner/repository.
-          example: "DataDog/dd-source"
-          type: string
-      required:
-        - repo_id
-        - branch_name
-      type: object
-    ChangeRequestBranchCreateData:
-      description: Data object to create a change request branch.
-      properties:
-        attributes:
-          $ref: "#/components/schemas/ChangeRequestBranchCreateAttributes"
-        type:
-          $ref: "#/components/schemas/ChangeRequestBranchResourceType"
-      required:
-        - type
-        - attributes
-      type: object
-    ChangeRequestBranchCreateRequest:
-      description: Request object to create a branch for a change request.
-      properties:
-        data:
-          $ref: "#/components/schemas/ChangeRequestBranchCreateData"
-      required:
-        - data
-      type: object
-    ChangeRequestBranchResourceType:
-      description: Change request branch resource type.
-      enum:
-        - change_request_branch
-      example: change_request_branch
-      type: string
-      x-enum-varnames:
-        - CHANGE_REQUEST_BRANCH
-    ChangeRequestChangeType:
-      description: The type of the change request.
-      enum:
-        - NORMAL
-        - STANDARD
-        - EMERGENCY
-      example: NORMAL
-      type: string
-      x-enum-varnames:
-        - NORMAL
-        - STANDARD
-        - EMERGENCY
-    ChangeRequestCreateAttributes:
-      description: Attributes for creating a change request.
-      properties:
-        change_request_linked_incident_uuid:
-          description: The UUID of an incident to link to the change request.
-          example: "00000000-0000-0000-0000-000000000000"
-          type: string
-        change_request_maintenance_window_query:
-          description: The maintenance window query for the change request.
-          example: ""
-          type: string
-        change_request_plan:
-          description: The plan associated with the change request.
-          example: "1. Deploy to staging 2. Run tests 3. Deploy to production"
-          type: string
-        change_request_risk:
-          $ref: "#/components/schemas/ChangeRequestRiskLevel"
-        change_request_type:
-          $ref: "#/components/schemas/ChangeRequestChangeType"
-        description:
-          description: The description of the change request.
-          example: "Deploying new payment service v2.1"
-          type: string
-        end_date:
-          description: The planned end date of the change request.
-          example: "2024-01-02T15:00:00Z"
-          format: date-time
-          type: string
-        project_id:
-          description: The project UUID to associate with the change request.
-          example: "d4bbe1af-f36e-42f1-87c1-493ca35c320e"
-          type: string
-        requested_teams:
-          description: A list of team handles to request decisions from.
-          example:
-            - "team-handle-1"
-          items:
-            description: A team handle to request decisions from.
-            type: string
-          type: array
-        start_date:
-          description: The planned start date of the change request.
-          example: "2024-01-01T03:00:00Z"
-          format: date-time
-          type: string
-        title:
-          description: The title of the change request.
-          example: "Deploy new payment service"
-          type: string
-      required:
-        - title
-      type: object
-    ChangeRequestCreateData:
-      description: Data object to create a change request.
-      properties:
-        attributes:
-          $ref: "#/components/schemas/ChangeRequestCreateAttributes"
-        type:
-          $ref: "#/components/schemas/ChangeRequestResourceType"
-      required:
-        - type
-        - attributes
-      type: object
-    ChangeRequestCreateRequest:
-      description: Request object to create a change request.
-      properties:
-        data:
-          $ref: "#/components/schemas/ChangeRequestCreateData"
-      required:
-        - data
-      type: object
-    ChangeRequestDecisionCreateAttributes:
-      description: Attributes for creating a change request decision.
-      properties:
-        change_request_status:
-          $ref: "#/components/schemas/ChangeRequestDecisionStatusType"
-        request_reason:
-          description: The reason for requesting the decision.
-          example: "Please review and approve this change"
-          type: string
-      type: object
-    ChangeRequestDecisionCreateItem:
-      description: An included change request decision for a create or update operation.
-      properties:
-        attributes:
-          $ref: "#/components/schemas/ChangeRequestDecisionCreateAttributes"
-        id:
-          description: The decision identifier.
-          example: "decision-id-0"
-          type: string
-        relationships:
-          $ref: "#/components/schemas/ChangeRequestDecisionCreateRelationships"
-        type:
-          $ref: "#/components/schemas/ChangeRequestDecisionResourceType"
-      required:
-        - type
-        - id
-      type: object
-    ChangeRequestDecisionCreateRelationships:
-      description: Relationships for creating a change request decision.
-      properties:
-        requested_user:
-          $ref: "#/components/schemas/ChangeRequestUserRelationship"
-      type: object
-    ChangeRequestDecisionRelationshipData:
-      description: Change request decision relationship data.
-      properties:
-        id:
-          description: The decision UUID.
-          example: "decision-id-0"
-          type: string
-        type:
-          $ref: "#/components/schemas/ChangeRequestDecisionResourceType"
-      required:
-        - id
-        - type
-      type: object
-    ChangeRequestDecisionRelationships:
-      description: Relationships of a change request decision.
-      properties:
-        modified_by:
-          $ref: "#/components/schemas/ChangeRequestUserRelationship"
-        requested_by_user:
-          $ref: "#/components/schemas/ChangeRequestUserRelationship"
-        requested_user:
-          $ref: "#/components/schemas/ChangeRequestUserRelationship"
-      required:
-        - requested_user
-        - requested_by_user
-        - modified_by
-      type: object
-    ChangeRequestDecisionResourceType:
-      description: Change request decision resource type.
-      enum:
-        - change_request_decision
-      example: change_request_decision
-      type: string
-      x-enum-varnames:
-        - CHANGE_REQUEST_DECISION
-    ChangeRequestDecisionResponseAttributes:
-      description: Attributes of a change request decision in a response.
-      properties:
-        change_request_status:
-          $ref: "#/components/schemas/ChangeRequestDecisionStatusType"
-        decided_at:
-          description: Timestamp of when the decision was made.
-          example: "2024-01-02T00:00:00Z"
-          format: date-time
-          type: string
-        decision_reason:
-          description: The reason for the decision.
-          example: "LGTM"
-          type: string
-        deleted_at:
-          description: Timestamp of when the decision was deleted.
-          example: "0001-01-01T00:00:00Z"
-          format: date-time
-          type: string
-        request_reason:
-          description: The reason for requesting the decision.
-          example: "Please review this change"
-          type: string
-        requested_at:
-          description: Timestamp of when the decision was requested.
-          example: "2024-01-01T00:00:00Z"
-          format: date-time
-          type: string
-      required:
-        - change_request_status
-        - request_reason
-        - decision_reason
-        - requested_at
-        - decided_at
-        - deleted_at
-      type: object
-    ChangeRequestDecisionStatusType:
-      description: The status of a change request decision.
-      enum:
-        - REQUESTED
-        - APPROVED
-        - DECLINED
-      example: REQUESTED
-      type: string
-      x-enum-varnames:
-        - REQUESTED
-        - APPROVED
-        - DECLINED
-    ChangeRequestDecisionUpdateData:
-      description: Data object to update a change request decision.
-      properties:
-        attributes:
-          $ref: "#/components/schemas/ChangeRequestDecisionUpdateDataAttributes"
-        relationships:
-          $ref: "#/components/schemas/ChangeRequestDecisionUpdateDataRelationships"
-        type:
-          $ref: "#/components/schemas/ChangeRequestResourceType"
-      required:
-        - type
-      type: object
-    ChangeRequestDecisionUpdateDataAttributes:
-      description: Attributes of the parent change request for a decision update.
-      properties:
-        id:
-          description: The identifier of the change request.
-          example: "CHM-1234"
-          type: string
-      type: object
-    ChangeRequestDecisionUpdateDataRelationships:
-      description: Relationships for updating a change request decision.
-      properties:
-        change_request_decisions:
-          $ref: "#/components/schemas/ChangeRequestDecisionsRelationship"
-      required:
-        - change_request_decisions
-      type: object
-    ChangeRequestDecisionUpdateRequest:
-      description: Request object to update a change request decision.
-      properties:
-        data:
-          $ref: "#/components/schemas/ChangeRequestDecisionUpdateData"
-        included:
-          $ref: "#/components/schemas/ChangeRequestUpdateIncluded"
-      required:
-        - data
-      type: object
-    ChangeRequestDecisionsRelationship:
-      description: Relationship to change request decisions.
-      properties:
-        data:
-          description: Array of decision relationship data.
-          items:
-            $ref: "#/components/schemas/ChangeRequestDecisionRelationshipData"
-          type: array
-      required:
-        - data
-      type: object
-    ChangeRequestIncluded:
-      description: Included resources related to the change request.
-      items:
-        $ref: "#/components/schemas/ChangeRequestIncludedItem"
-      type: array
-    ChangeRequestIncludedDecision:
-      description: An included change request decision resource.
-      properties:
-        attributes:
-          $ref: "#/components/schemas/ChangeRequestDecisionResponseAttributes"
-        id:
-          description: The decision UUID.
-          example: "decision-id-0"
-          type: string
-        relationships:
-          $ref: "#/components/schemas/ChangeRequestDecisionRelationships"
-        type:
-          $ref: "#/components/schemas/ChangeRequestDecisionResourceType"
-      required:
-        - type
-        - id
-        - attributes
-      type: object
-    ChangeRequestIncludedItem:
-      description: An included resource item in the change request response.
-      oneOf:
-        - $ref: "#/components/schemas/ChangeRequestIncludedUser"
-        - $ref: "#/components/schemas/ChangeRequestIncludedDecision"
-    ChangeRequestIncludedUser:
-      description: An included user resource.
-      properties:
-        attributes:
-          $ref: "#/components/schemas/ChangeRequestIncludedUserAttributes"
-        id:
-          description: The user UUID.
-          example: "00000000-0000-0000-0000-000000000000"
-          type: string
-        type:
-          description: The resource type.
-          example: "user"
-          type: string
-      required:
-        - type
-        - id
-        - attributes
-      type: object
-    ChangeRequestIncludedUserAttributes:
-      description: Attributes of an included user.
-      properties:
-        email:
-          description: The email of the user.
-          example: "john.doe@example.com"
-          type: string
-        handle:
-          description: The handle of the user.
-          example: "john.doe@example.com"
-          type: string
-        name:
-          description: The name of the user.
-          example: "John Doe"
-          type: string
-      required:
-        - name
-        - email
-        - handle
-      type: object
-    ChangeRequestObjectAttributes:
-      additionalProperties:
-        items:
-          description: An attribute value.
-          type: string
-        type: array
-      description: Custom attributes of the change request as key-value pairs.
-      type: object
-    ChangeRequestRelationships:
-      description: Relationships of a change request.
-      properties:
-        change_request_decisions:
-          $ref: "#/components/schemas/ChangeRequestDecisionsRelationship"
-        created_by:
-          $ref: "#/components/schemas/ChangeRequestUserRelationship"
-        modified_by:
-          $ref: "#/components/schemas/ChangeRequestUserRelationship"
-      required:
-        - created_by
-        - modified_by
-        - change_request_decisions
-      type: object
-    ChangeRequestResourceType:
-      description: Change request resource type.
-      enum:
-        - change_request
-      example: change_request
-      type: string
-      x-enum-varnames:
-        - CHANGE_REQUEST
-    ChangeRequestResponse:
-      description: Response object for a change request.
-      properties:
-        data:
-          $ref: "#/components/schemas/ChangeRequestResponseData"
-        included:
-          $ref: "#/components/schemas/ChangeRequestIncluded"
-      required:
-        - data
-      type: object
-    ChangeRequestResponseAttributes:
-      description: Attributes of a change request response.
-      properties:
-        archived_at:
-          description: Timestamp of when the change request was archived.
-          format: date-time
-          nullable: true
-          readOnly: true
-          type: string
-        attributes:
-          $ref: "#/components/schemas/ChangeRequestObjectAttributes"
-        change_request_linked_incident_uuid:
-          description: The UUID of the linked incident.
-          example: ""
-          type: string
-        change_request_maintenance_window_query:
-          description: The maintenance window query for the change request.
-          example: ""
-          type: string
-        change_request_plan:
-          description: The plan associated with the change request.
-          example: ""
-          type: string
-        change_request_risk:
-          $ref: "#/components/schemas/ChangeRequestRiskLevel"
-        change_request_type:
-          $ref: "#/components/schemas/ChangeRequestChangeType"
-        closed_at:
-          description: Timestamp of when the change request was closed.
-          format: date-time
-          nullable: true
-          readOnly: true
-          type: string
-        created_at:
-          description: Timestamp of when the change request was created.
-          example: "2024-01-01T00:00:00Z"
-          format: date-time
-          readOnly: true
-          type: string
-        creation_source:
-          description: The source from which the change request was created.
-          example: "CS_MANUAL"
-          type: string
-        description:
-          description: The description of the change request.
-          example: "Deploying new payment service v2.1"
-          type: string
-        end_date:
-          description: The planned end date of the change request.
-          example: "2024-01-02T15:00:00Z"
-          format: date-time
-          type: string
-        key:
-          description: The human-readable key of the change request.
-          example: "CHM-1234"
-          type: string
-        modified_at:
-          description: Timestamp of when the change request was last modified.
-          example: "2024-01-01T00:00:00Z"
-          format: date-time
-          readOnly: true
-          type: string
-        plan_notebook_id:
-          description: The notebook ID associated with the change request plan.
-          example: 0
-          format: int64
-          type: integer
-        priority:
-          description: The priority of the change request.
-          example: "NOT_DEFINED"
-          type: string
-        project_id:
-          description: The project UUID associated with the change request.
-          example: "d4bbe1af-f36e-42f1-87c1-493ca35c320e"
-          type: string
-        start_date:
-          description: The planned start date of the change request.
-          example: "2024-01-01T03:00:00Z"
-          format: date-time
-          type: string
-        status:
-          description: The current status of the change request.
-          example: "OPEN"
-          type: string
-        title:
-          description: The title of the change request.
-          example: "Deploy new payment service"
-          type: string
-        type:
-          description: The case type.
-          example: "CHANGE_REQUEST"
-          type: string
-      required:
-        - key
-        - title
-        - type
-        - priority
-        - status
-        - description
-        - creation_source
-        - plan_notebook_id
-        - project_id
-        - attributes
-        - created_at
-        - modified_at
-        - change_request_type
-        - change_request_risk
-        - change_request_plan
-        - change_request_linked_incident_uuid
-        - change_request_maintenance_window_query
-      type: object
-    ChangeRequestResponseData:
-      description: Data object for a change request response.
-      properties:
-        attributes:
-          $ref: "#/components/schemas/ChangeRequestResponseAttributes"
-        id:
-          description: The identifier of the change request.
-          example: "CHM-1234"
-          type: string
-        relationships:
-          $ref: "#/components/schemas/ChangeRequestRelationships"
-        type:
-          $ref: "#/components/schemas/ChangeRequestResourceType"
-      required:
-        - id
-        - type
-        - attributes
-      type: object
-    ChangeRequestRiskLevel:
-      description: The risk level of the change request.
-      enum:
-        - UNDEFINED
-        - LOW
-        - MEDIUM
-        - HIGH
-      example: LOW
-      type: string
-      x-enum-varnames:
-        - UNDEFINED
-        - LOW
-        - MEDIUM
-        - HIGH
-    ChangeRequestUpdateAttributes:
-      description: Attributes for updating a change request.
-      properties:
-        change_request_plan:
-          description: The plan associated with the change request.
-          example: "Updated deployment plan"
-          type: string
-        change_request_risk:
-          $ref: "#/components/schemas/ChangeRequestRiskLevel"
-        change_request_type:
-          $ref: "#/components/schemas/ChangeRequestChangeType"
-        end_date:
-          description: The planned end date of the change request.
-          example: "2024-01-02T15:00:00Z"
-          format: date-time
-          type: string
-        id:
-          description: The identifier of the change request to update.
-          example: "CHM-1234"
-          type: string
-        start_date:
-          description: The planned start date of the change request.
-          example: "2024-01-01T03:00:00Z"
-          format: date-time
-          type: string
-      type: object
-    ChangeRequestUpdateData:
-      description: Data object to update a change request.
-      properties:
-        attributes:
-          $ref: "#/components/schemas/ChangeRequestUpdateAttributes"
-        relationships:
-          $ref: "#/components/schemas/ChangeRequestUpdateRelationships"
-        type:
-          $ref: "#/components/schemas/ChangeRequestResourceType"
-      required:
-        - type
-      type: object
-    ChangeRequestUpdateIncluded:
-      description: Included resources for the change request update.
-      items:
-        $ref: "#/components/schemas/ChangeRequestDecisionCreateItem"
-      type: array
-    ChangeRequestUpdateRelationships:
-      description: Relationships for updating a change request.
-      properties:
-        change_request_decisions:
-          $ref: "#/components/schemas/ChangeRequestDecisionsRelationship"
-      type: object
-    ChangeRequestUpdateRequest:
-      description: Request object to update a change request.
-      properties:
-        data:
-          $ref: "#/components/schemas/ChangeRequestUpdateData"
-        included:
-          $ref: "#/components/schemas/ChangeRequestUpdateIncluded"
-      required:
-        - data
-      type: object
-    ChangeRequestUserRelationship:
-      description: Relationship to a user.
-      properties:
-        data:
-          $ref: "#/components/schemas/ChangeRequestUserRelationshipData"
-      required:
-        - data
-      type: object
-    ChangeRequestUserRelationshipData:
-      description: User relationship data.
-      nullable: true
-      properties:
-        id:
-          description: The user UUID.
-          example: "00000000-0000-0000-0000-000000000000"
-          type: string
-        type:
-          description: The user resource type.
-          example: "user"
-          type: string
-      required:
-        - id
-        - type
       type: object
     ChargebackBreakdown:
       description: Charges breakdown.
@@ -53365,6 +52735,926 @@ components:
       type: string
       x-enum-varnames:
         - CUSTOM_EVENTS
+    EventPipelineAggregationKeyProcessor:
+      description: |-
+        Use the aggregation key processor to set the aggregation key of an event, which groups related events
+        together, from the values of up to five event attributes or tags.
+
+        **Notes**:
+
+        - The values of the sources are sorted, joined and hashed, so the order of the sources does not matter.
+        - When none of the sources has a value, the event is left unchanged.
+        - The event's source is added to the key unless `@evt.source_id` is one of the sources.
+        - Alert events are skipped.
+      properties:
+        is_enabled:
+          default: false
+          description: Whether or not the processor is enabled.
+          type: boolean
+        name:
+          description: Name of the processor.
+          type: string
+        overwrite_existing:
+          default: false
+          description: |-
+            If `true`, replaces an aggregation key the event already has.
+            If `false`, leaves events that already have an aggregation key unchanged.
+          type: boolean
+        sources:
+          $ref: "#/components/schemas/EventPipelineAggregationKeyProcessorSources"
+        type:
+          $ref: "#/components/schemas/EventPipelineAggregationKeyProcessorType"
+      required:
+        - sources
+        - type
+      type: object
+    EventPipelineAggregationKeyProcessorSources:
+      description: |-
+        Event attributes and tags whose values are hashed into the aggregation key.
+        Prefix a value with `@` to use an event attribute (for example `@check.name`);
+        any other value is a tag key (for example `host`). Between 1 and 5 sources are accepted.
+      example: ["host", "service", "@check.name"]
+      items:
+        description: An event attribute (prefixed with `@`) or a tag key.
+        type: string
+      type: array
+    EventPipelineAggregationKeyProcessorType:
+      default: aggregation-key-processor
+      description: Type of aggregation key processor.
+      enum:
+        - aggregation-key-processor
+      example: aggregation-key-processor
+      type: string
+      x-enum-varnames:
+        - AGGREGATION_KEY_PROCESSOR
+    EventPipelineArithmeticProcessor:
+      description: |-
+        Use the arithmetic processor to add a new attribute (without spaces or special characters
+        in the new attribute name) to an event with the result of the provided formula.
+        This enables you to remap different time attributes with different units into a single attribute,
+        or to compute operations on attributes within the same event.
+
+        The formula can use parentheses and the basic arithmetic operators `-`, `+`, `*`, `/`.
+
+        By default, the calculation is skipped if an attribute is missing.
+        Set `is_replace_missing` to `true` to replace missing attribute values with 0.
+        An attribute is missing if it is not found in the event attributes,
+        or if it cannot be converted to a number.
+
+        **Notes**:
+
+        - The operator `-` needs to be space split in the formula as it can also be contained in attribute names.
+        - If the target attribute already exists, it is overwritten by the result of the formula.
+        - Results are rounded up to the 9th decimal.
+      properties:
+        expression:
+          description: Arithmetic operation between one or more event attributes.
+          example: "@duration_ms / 1000"
+          type: string
+        is_enabled:
+          default: false
+          description: Whether or not the processor is enabled.
+          type: boolean
+        is_replace_missing:
+          default: false
+          description: |-
+            If `true`, replaces all missing attributes in `expression` with `0`. If `false`,
+            skips the operation when an attribute is missing.
+          type: boolean
+        name:
+          description: Name of the processor.
+          type: string
+        target:
+          description: Name of the attribute that contains the result of the arithmetic operation.
+          example: duration_s
+          type: string
+        type:
+          $ref: "#/components/schemas/EventPipelineArithmeticProcessorType"
+      required:
+        - target
+        - expression
+        - type
+      type: object
+    EventPipelineArithmeticProcessorType:
+      default: arithmetic-processor
+      description: Type of arithmetic processor.
+      enum:
+        - arithmetic-processor
+      example: arithmetic-processor
+      type: string
+      x-enum-varnames:
+        - ARITHMETIC_PROCESSOR
+    EventPipelineAttributeRemapper:
+      description: |-
+        The remapper processor remaps any source attribute(s) or tag to another target attribute or tag.
+        The target tag or attribute name cannot contain `:` or `,`.
+      properties:
+        is_enabled:
+          default: false
+          description: Whether or not the processor is enabled.
+          type: boolean
+        name:
+          description: Name of the processor.
+          type: string
+        override_on_conflict:
+          default: false
+          description: Whether to override the target element if it's already set.
+          type: boolean
+        preserve_source:
+          default: false
+          description: Remove or preserve the remapped source element.
+          type: boolean
+        source_type:
+          default: attribute
+          description: Defines if the sources are from event `attribute` or `tag`.
+          type: string
+        sources:
+          $ref: "#/components/schemas/EventPipelineAttributeRemapperSources"
+        target:
+          description: Final attribute or tag name to remap the sources to.
+          example: state
+          type: string
+        target_format:
+          $ref: "#/components/schemas/EventPipelineAttributeRemapperTargetFormat"
+        target_type:
+          default: attribute
+          description: Defines if the final attribute or tag name is from event `attribute` or `tag`.
+          type: string
+        type:
+          $ref: "#/components/schemas/EventPipelineAttributeRemapperType"
+      required:
+        - sources
+        - target
+        - type
+      type: object
+    EventPipelineAttributeRemapperSources:
+      description: Array of source attributes.
+      example: ["check.state"]
+      items:
+        description: Attribute used as a source to remap its value to the target attribute.
+        type: string
+      type: array
+    EventPipelineAttributeRemapperTargetFormat:
+      description: |-
+        If the `target_type` of the remapper is `attribute`, try to cast the value to a new specific type.
+        If the cast is not possible, the original type is kept. `string`, `integer`, or `double` are the possible types.
+        If the `target_type` is `tag`, this parameter may not be specified.
+      enum:
+        - auto
+        - string
+        - integer
+        - double
+      example: integer
+      type: string
+      x-enum-varnames:
+        - AUTO
+        - STRING
+        - INTEGER
+        - DOUBLE
+    EventPipelineAttributeRemapperType:
+      default: attribute-remapper
+      description: Type of attribute remapper.
+      enum:
+        - attribute-remapper
+      example: attribute-remapper
+      type: string
+      x-enum-varnames:
+        - ATTRIBUTE_REMAPPER
+    EventPipelineAttributes:
+      description: Attributes of an event pipeline.
+      properties:
+        description:
+          description: A description of the pipeline.
+          example: Normalize Nagios alerts and group them by host and service.
+          type: string
+        filter:
+          $ref: "#/components/schemas/EventPipelineFilter"
+        is_enabled:
+          description: Whether or not the pipeline is enabled.
+          example: true
+          type: boolean
+        is_read_only:
+          description: |-
+            Whether the pipeline is a read-only integration pipeline managed by Datadog.
+            Read-only pipelines can be reordered, but updating or deleting them returns 403.
+          example: false
+          type: boolean
+        name:
+          description: Name of the pipeline.
+          example: Nagios alerts
+          type: string
+        processors:
+          $ref: "#/components/schemas/EventPipelineProcessors"
+        tags:
+          $ref: "#/components/schemas/EventPipelineTags"
+      required:
+        - name
+        - is_enabled
+        - is_read_only
+        - filter
+        - tags
+        - description
+        - processors
+      type: object
+    EventPipelineCategoryProcessor:
+      description: |-
+        Use the category processor to add a new attribute (without spaces or special characters
+        in the new attribute name) to an event matching a provided search query.
+        Use categories to create groups for an analytical view.
+
+        **Notes**:
+
+        - The query can be done on any event attribute or tag, whether it is a facet or not.
+          Wildcards can also be used inside your query.
+        - Once the event has matched one of the processor queries, it stops.
+          Make sure they are properly ordered in case an event could match several queries.
+        - The names of the categories must be unique.
+      properties:
+        categories:
+          $ref: "#/components/schemas/EventPipelineCategoryProcessorCategories"
+        is_enabled:
+          default: false
+          description: Whether or not the processor is enabled.
+          type: boolean
+        name:
+          description: Name of the processor.
+          type: string
+        target:
+          description: Name of the target attribute whose value is defined by the matching category.
+          example: severity
+          type: string
+        type:
+          $ref: "#/components/schemas/EventPipelineCategoryProcessorType"
+      required:
+        - categories
+        - target
+        - type
+      type: object
+    EventPipelineCategoryProcessorCategories:
+      description: |-
+        Array of categories, each with a filter and the `name` value to assign to events that match it.
+      example:
+        - filter:
+            query: "@state:CRITICAL"
+          name: high
+        - filter:
+            query: "@state:(WARNING OR UNKNOWN)"
+          name: low
+      items:
+        $ref: "#/components/schemas/EventPipelineCategoryProcessorCategory"
+      type: array
+    EventPipelineCategoryProcessorCategory:
+      description: A filter and the value assigned to events that match it.
+      properties:
+        filter:
+          $ref: "#/components/schemas/EventPipelineFilter"
+        name:
+          description: Value to assign to the target attribute.
+          type: string
+      type: object
+    EventPipelineCategoryProcessorType:
+      default: category-processor
+      description: Type of category processor.
+      enum:
+        - category-processor
+      example: category-processor
+      type: string
+      x-enum-varnames:
+        - CATEGORY_PROCESSOR
+    EventPipelineCreateAttributes:
+      description: Attributes of the event pipeline to create.
+      properties:
+        description:
+          description: A description of the pipeline. At most 35,000 characters.
+          example: Normalize Nagios alerts and group them by host and service.
+          maxLength: 35000
+          type: string
+        filter:
+          $ref: "#/components/schemas/EventPipelineFilter"
+        is_enabled:
+          description: Whether or not the pipeline is enabled.
+          example: true
+          type: boolean
+        name:
+          description: Name of the pipeline. At most 150 characters.
+          example: Nagios alerts
+          maxLength: 150
+          type: string
+        processors:
+          $ref: "#/components/schemas/EventPipelineProcessors"
+        tags:
+          $ref: "#/components/schemas/EventPipelineTags"
+      required:
+        - name
+      type: object
+    EventPipelineCreateData:
+      description: The event pipeline to create.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/EventPipelineCreateAttributes"
+        type:
+          $ref: "#/components/schemas/EventPipelineType"
+      required:
+        - type
+        - attributes
+      type: object
+    EventPipelineCreateRequest:
+      description: Request body to create an event pipeline.
+      properties:
+        data:
+          $ref: "#/components/schemas/EventPipelineCreateData"
+      required:
+        - data
+      type: object
+    EventPipelineData:
+      description: An event pipeline.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/EventPipelineAttributes"
+        id:
+          description: The ID of the event pipeline.
+          example: "Pt1fhF71dcYQo9kGyhGPnw"
+          type: string
+        type:
+          $ref: "#/components/schemas/EventPipelineType"
+      required:
+        - id
+        - type
+        - attributes
+      type: object
+    EventPipelineDataList:
+      description: The event pipelines of the organization, in processing order.
+      items:
+        $ref: "#/components/schemas/EventPipelineData"
+      type: array
+    EventPipelineDateRemapper:
+      description: |-
+        Use the date remapper to define the attribute that holds the official timestamp of the event.
+        The recognized date formats are ISO8601, UNIX (the milliseconds EPOCH format), and RFC3164.
+
+        If multiple date remapper processors can be applied to a given event,
+        only the first one (according to the pipelines order) is taken into account.
+      properties:
+        is_enabled:
+          default: false
+          description: Whether or not the processor is enabled.
+          type: boolean
+        name:
+          description: Name of the processor.
+          type: string
+        sources:
+          $ref: "#/components/schemas/EventPipelineDateRemapperSources"
+        type:
+          $ref: "#/components/schemas/EventPipelineDateRemapperType"
+      required:
+        - sources
+        - type
+      type: object
+    EventPipelineDateRemapperSources:
+      description: Array of source attributes.
+      example: ["timestamp", "published_date"]
+      items:
+        description: Attribute used as a source to define the event date.
+        type: string
+      type: array
+    EventPipelineDateRemapperType:
+      default: date-remapper
+      description: Type of date remapper.
+      enum:
+        - date-remapper
+      example: date-remapper
+      type: string
+      x-enum-varnames:
+        - DATE_REMAPPER
+    EventPipelineFilter:
+      description: Filter that selects the events a pipeline or category applies to.
+      properties:
+        query:
+          description: The filter query, using the event search syntax. At most 5,000 characters.
+          example: source:nagios
+          maxLength: 5000
+          type: string
+      type: object
+    EventPipelineGrokParser:
+      description: |-
+        Create custom grok rules to parse the full message or a specific attribute of your raw event.
+      properties:
+        grok:
+          $ref: "#/components/schemas/EventPipelineGrokParserRules"
+        is_enabled:
+          default: false
+          description: Whether or not the processor is enabled.
+          type: boolean
+        name:
+          description: Name of the processor.
+          type: string
+        samples:
+          $ref: "#/components/schemas/EventPipelineGrokParserSamples"
+        source:
+          default: message
+          description: Name of the event attribute to parse.
+          example: message
+          type: string
+        type:
+          $ref: "#/components/schemas/EventPipelineGrokParserType"
+      required:
+        - source
+        - grok
+        - type
+      type: object
+    EventPipelineGrokParserRules:
+      description: Set of rules for the grok parser.
+      properties:
+        match_rules:
+          description: List of match rules for the grok parser, separated by a new line.
+          example: "nagios_check %{word:check.state} - %{data:check.output}"
+          type: string
+        support_rules:
+          default: ""
+          description: List of support rules for the grok parser, separated by a new line.
+          example: ""
+          type: string
+      required:
+        - match_rules
+      type: object
+    EventPipelineGrokParserSamples:
+      description: List of sample events to test this grok parser.
+      example: ["CRITICAL - load average: 12.31, 10.02, 8.55"]
+      items:
+        description: An event sample that is used to test the grok parser.
+        maxLength: 5000
+        type: string
+      maxItems: 5
+      type: array
+    EventPipelineGrokParserType:
+      default: grok-parser
+      description: Type of grok parser.
+      enum:
+        - grok-parser
+      example: grok-parser
+      type: string
+      x-enum-varnames:
+        - GROK_PARSER
+    EventPipelineLookupProcessor:
+      additionalProperties: false
+      description: |-
+        Use the lookup processor to define a mapping between an event attribute
+        and a human readable value saved in the processor's mapping table.
+        For example, you can use the lookup processor to map an internal service ID
+        into a human readable service name.
+      properties:
+        default_lookup:
+          description: Value to set the target attribute if the source value is not found in the list.
+          type: string
+        is_enabled:
+          default: false
+          description: Whether or not the processor is enabled.
+          type: boolean
+        lookup_table:
+          $ref: "#/components/schemas/EventPipelineLookupProcessorLookupTable"
+        name:
+          description: Name of the processor.
+          type: string
+        source:
+          description: Source attribute used to perform the lookup.
+          example: service_id
+          type: string
+        target:
+          description: |-
+            Name of the attribute that contains the corresponding value in the mapping list
+            or the `default_lookup` if not found in the mapping list.
+          example: service
+          type: string
+        type:
+          $ref: "#/components/schemas/EventPipelineLookupProcessorType"
+      required:
+        - source
+        - target
+        - lookup_table
+        - type
+      type: object
+    EventPipelineLookupProcessorLookupTable:
+      description: |-
+        Mapping table of values for the source attribute and their associated target attribute values,
+        formatted as `["source_key1,target_value1", "source_key2,target_value2"]`.
+      example: ["source_key1,target_value1", "source_key2,target_value2"]
+      items:
+        description: Mapping between a source and a value, it should follow the format `"<SOURCE>,<VALUE>"`.
+        type: string
+      type: array
+    EventPipelineLookupProcessorType:
+      default: lookup-processor
+      description: Type of lookup processor.
+      enum:
+        - lookup-processor
+      example: lookup-processor
+      type: string
+      x-enum-varnames:
+        - LOOKUP_PROCESSOR
+    EventPipelineOrderAttributes:
+      description: Attributes of the event pipeline order.
+      properties:
+        pipeline_ids:
+          $ref: "#/components/schemas/EventPipelineOrderPipelineIds"
+      required:
+        - pipeline_ids
+      type: object
+    EventPipelineOrderData:
+      description: The event pipeline order of the organization.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/EventPipelineOrderAttributes"
+        id:
+          description: |-
+            The ID of the event pipeline order. There is one order per organization,
+            so the value is always `pipeline_order`.
+          example: pipeline_order
+          type: string
+        type:
+          $ref: "#/components/schemas/EventPipelineOrderType"
+      required:
+        - id
+        - type
+        - attributes
+      type: object
+    EventPipelineOrderPipelineIds:
+      description: |-
+        Ordered list of pipeline IDs. The order of the IDs defines the order in which event pipelines run.
+        The list must contain the ID of every event pipeline in the organization, including read-only
+        integration pipelines, each exactly once.
+      example: ["Pt1fhF71dcYQo9kGyhGPnw", "J6wlsYaeebwmHE6nvljhUw"]
+      items:
+        description: A pipeline ID.
+        type: string
+      type: array
+    EventPipelineOrderResponse:
+      description: Response containing the event pipeline order.
+      properties:
+        data:
+          $ref: "#/components/schemas/EventPipelineOrderData"
+      required:
+        - data
+      type: object
+    EventPipelineOrderType:
+      default: event_pipeline_order
+      description: The type of the resource. The value should always be `event_pipeline_order`.
+      enum:
+        - event_pipeline_order
+      example: event_pipeline_order
+      type: string
+      x-enum-varnames:
+        - EVENT_PIPELINE_ORDER
+    EventPipelineOrderUpdateData:
+      description: The new event pipeline order.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/EventPipelineOrderAttributes"
+        type:
+          $ref: "#/components/schemas/EventPipelineOrderType"
+      required:
+        - type
+        - attributes
+      type: object
+    EventPipelineOrderUpdateRequest:
+      description: Request body to update the event pipeline order.
+      properties:
+        data:
+          $ref: "#/components/schemas/EventPipelineOrderUpdateData"
+      required:
+        - data
+      type: object
+    EventPipelineProcessor:
+      description: |-
+        Definition of an event processor. The `type` property identifies the processor.
+        The two lookup processor variants share the `lookup-processor` type and differ by
+        their required `lookup_table` or `lookup_enrichment_table` property.
+      oneOf:
+        - $ref: "#/components/schemas/EventPipelineAggregationKeyProcessor"
+        - $ref: "#/components/schemas/EventPipelineArithmeticProcessor"
+        - $ref: "#/components/schemas/EventPipelineAttributeRemapper"
+        - $ref: "#/components/schemas/EventPipelineCategoryProcessor"
+        - $ref: "#/components/schemas/EventPipelineDateRemapper"
+        - $ref: "#/components/schemas/EventPipelineGrokParser"
+        - $ref: "#/components/schemas/EventPipelineLookupProcessor"
+        - $ref: "#/components/schemas/EventPipelineReferenceTableLookupProcessor"
+        - $ref: "#/components/schemas/EventPipelineServiceRemapper"
+        - $ref: "#/components/schemas/EventPipelineStatusRemapper"
+        - $ref: "#/components/schemas/EventPipelineStringBuilderProcessor"
+        - $ref: "#/components/schemas/EventPipelineVrlProcessor"
+    EventPipelineProcessors:
+      description: |-
+        Ordered list of processors in this pipeline. Processors run in the order listed.
+      items:
+        $ref: "#/components/schemas/EventPipelineProcessor"
+      type: array
+    EventPipelineReferenceTableLookupProcessor:
+      additionalProperties: false
+      description: |-
+        Use the lookup processor to define a mapping between an event attribute
+        and a human readable value saved in a Reference Table.
+        For example, you can use the lookup processor to map an internal service ID
+        into a human readable service name.
+      properties:
+        is_enabled:
+          default: false
+          description: Whether or not the processor is enabled.
+          type: boolean
+        lookup_enrichment_table:
+          description: |-
+            Name of the Reference Table for the source attribute and their associated
+            target attribute values.
+          example: service_id_to_service_name_table
+          type: string
+        name:
+          description: Name of the processor.
+          type: string
+        source:
+          description: Source attribute used to perform the lookup.
+          example: service_id
+          type: string
+        target:
+          description: Name of the attribute that contains the corresponding value in the mapping list.
+          example: service
+          type: string
+        type:
+          $ref: "#/components/schemas/EventPipelineLookupProcessorType"
+      required:
+        - source
+        - target
+        - lookup_enrichment_table
+        - type
+      type: object
+    EventPipelineResponse:
+      description: Response containing a single event pipeline.
+      properties:
+        data:
+          $ref: "#/components/schemas/EventPipelineData"
+      required:
+        - data
+      type: object
+    EventPipelineServiceRemapper:
+      description: |-
+        Use this processor if you want to assign one or more attributes as the official service.
+
+        **Note:** If multiple service remapper processors can be applied to a given event,
+        only the first one (according to the pipeline order) is taken into account.
+      properties:
+        is_enabled:
+          default: false
+          description: Whether or not the processor is enabled.
+          type: boolean
+        name:
+          description: Name of the processor.
+          type: string
+        sources:
+          $ref: "#/components/schemas/EventPipelineServiceRemapperSources"
+        type:
+          $ref: "#/components/schemas/EventPipelineServiceRemapperType"
+      required:
+        - sources
+        - type
+      type: object
+    EventPipelineServiceRemapperSources:
+      description: Array of source attributes.
+      example: ["check.service"]
+      items:
+        description: Attribute used as a source to define the event service.
+        type: string
+      type: array
+    EventPipelineServiceRemapperType:
+      default: service-remapper
+      description: Type of service remapper.
+      enum:
+        - service-remapper
+      example: service-remapper
+      type: string
+      x-enum-varnames:
+        - SERVICE_REMAPPER
+    EventPipelineStatusRemapper:
+      description: |-
+        Use this processor if you want to assign some attributes as the official status.
+
+        Each incoming status value is mapped as follows.
+
+          - Integers from 0 to 7 map to the Syslog severity standards
+          - Strings beginning with `emerg` or f (case-insensitive) map to `emerg` (0)
+          - Strings beginning with `a` (case-insensitive) map to `alert` (1)
+          - Strings beginning with `c` (case-insensitive) map to `critical` (2)
+          - Strings beginning with `err` (case-insensitive) map to `error` (3)
+          - Strings beginning with `w` (case-insensitive) map to `warning` (4)
+          - Strings beginning with `n` (case-insensitive) map to `notice` (5)
+          - Strings beginning with `i` (case-insensitive) map to `info` (6)
+          - Strings beginning with `d`, `trace` or `verbose` (case-insensitive) map to `debug` (7)
+          - Strings beginning with `o` or matching `OK` or `Success` (case-insensitive) map to OK
+          - All others map to `info` (6)
+
+          **Note:** If multiple status remapper processors can be applied to a given event,
+          only the first one (according to the pipelines order) is taken into account.
+      properties:
+        is_enabled:
+          default: false
+          description: Whether or not the processor is enabled.
+          type: boolean
+        name:
+          description: Name of the processor.
+          type: string
+        sources:
+          $ref: "#/components/schemas/EventPipelineStatusRemapperSources"
+        type:
+          $ref: "#/components/schemas/EventPipelineStatusRemapperType"
+      required:
+        - sources
+        - type
+      type: object
+    EventPipelineStatusRemapperSources:
+      description: Array of source attributes.
+      example: ["state"]
+      items:
+        description: Attribute used as a source to define the event status.
+        type: string
+      type: array
+    EventPipelineStatusRemapperType:
+      default: status-remapper
+      description: Type of status remapper.
+      enum:
+        - status-remapper
+      example: status-remapper
+      type: string
+      x-enum-varnames:
+        - STATUS_REMAPPER
+    EventPipelineStringBuilderProcessor:
+      description: |-
+        Use the string builder processor to add a new attribute (without spaces or special characters)
+        to an event with the result of the provided template.
+        This enables aggregation of different attributes or raw strings into a single attribute.
+
+        The template is defined by both raw text and blocks with the syntax `%{attribute_path}`.
+
+        **Notes**:
+
+        - The processor only accepts attributes with values or an array of values in the blocks.
+        - If an attribute cannot be used (object or array of object),
+          it is replaced by an empty string or the entire operation is skipped depending on your selection.
+        - If the target attribute already exists, it is overwritten by the result of the template.
+        - Results of the template cannot exceed 256 characters.
+      properties:
+        is_enabled:
+          default: false
+          description: Whether or not the processor is enabled.
+          type: boolean
+        is_replace_missing:
+          default: false
+          description: |-
+            If `true`, replaces all missing attributes in `template` with an empty string.
+            If `false`, skips the operation when an attribute is missing.
+          type: boolean
+        name:
+          description: Name of the processor.
+          type: string
+        target:
+          description: The name of the attribute that contains the result of the template.
+          example: check.id
+          type: string
+        template:
+          description: A formula with one or more attributes and raw text. At most 256 characters.
+          example: "%{check.host}/%{check.service}"
+          maxLength: 256
+          type: string
+        type:
+          $ref: "#/components/schemas/EventPipelineStringBuilderProcessorType"
+      required:
+        - target
+        - template
+        - type
+      type: object
+    EventPipelineStringBuilderProcessorType:
+      default: string-builder-processor
+      description: Type of string builder processor.
+      enum:
+        - string-builder-processor
+      example: string-builder-processor
+      type: string
+      x-enum-varnames:
+        - STRING_BUILDER_PROCESSOR
+    EventPipelineTags:
+      description: A list of tags associated with the pipeline.
+      example: ["team:sre", "source:nagios"]
+      items:
+        description: A single tag using the format `key:value`.
+        type: string
+      type: array
+    EventPipelineType:
+      default: event_pipeline
+      description: The type of the resource. The value should always be `event_pipeline`.
+      enum:
+        - event_pipeline
+      example: event_pipeline
+      type: string
+      x-enum-varnames:
+        - EVENT_PIPELINE
+    EventPipelineUpdateAttributes:
+      description: |-
+        Attributes of the event pipeline. The update replaces the whole pipeline:
+        any omitted optional attribute is reset, and omitting `processors` removes every processor.
+      properties:
+        description:
+          description: A description of the pipeline. At most 35,000 characters.
+          example: Normalize Nagios alerts and group them by host and service.
+          maxLength: 35000
+          type: string
+        filter:
+          $ref: "#/components/schemas/EventPipelineFilter"
+        is_enabled:
+          description: Whether or not the pipeline is enabled.
+          example: true
+          type: boolean
+        name:
+          description: Name of the pipeline. At most 150 characters.
+          example: Nagios alerts
+          maxLength: 150
+          type: string
+        processors:
+          $ref: "#/components/schemas/EventPipelineProcessors"
+        tags:
+          $ref: "#/components/schemas/EventPipelineTags"
+      required:
+        - name
+      type: object
+    EventPipelineUpdateData:
+      description: The event pipeline to update.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/EventPipelineUpdateAttributes"
+        id:
+          description: The ID of the event pipeline. Must match the `pipeline_id` path parameter.
+          example: "Pt1fhF71dcYQo9kGyhGPnw"
+          type: string
+        type:
+          $ref: "#/components/schemas/EventPipelineType"
+      required:
+        - id
+        - type
+        - attributes
+      type: object
+    EventPipelineUpdateRequest:
+      description: Request body to update an event pipeline.
+      properties:
+        data:
+          $ref: "#/components/schemas/EventPipelineUpdateData"
+      required:
+        - data
+      type: object
+    EventPipelineVrlProcessor:
+      description: |-
+        Use the VRL processor to transform events with a [Vector Remap Language (VRL)](https://vector.dev/docs/reference/vrl/) program.
+        The script runs against each event that matches the pipeline filter and can read, add,
+        modify, or remove event attributes.
+
+        **Notes**:
+
+        - The VRL processor is available only to organizations that have it enabled.
+          Other organizations receive a `400` response when they send a pipeline that contains it.
+        - The script is compiled when the pipeline is saved. The API returns a `400` response if the script
+          does not compile, or if it writes to or deletes reserved event fields.
+      properties:
+        is_enabled:
+          default: false
+          description: Whether or not the processor is enabled.
+          type: boolean
+        name:
+          description: Name of the processor.
+          type: string
+        script:
+          description: |-
+            The Vector Remap Language (VRL) program to run against each matching event.
+            The script must contain at least one non-blank character and can be at most 9,997 bytes when UTF-8 encoded.
+          example: ".title = upcase(string!(.title))"
+          maxLength: 9997
+          minLength: 1
+          type: string
+        type:
+          $ref: "#/components/schemas/EventPipelineVrlProcessorType"
+      required:
+        - script
+        - type
+      type: object
+    EventPipelineVrlProcessorType:
+      default: vrl-processor
+      description: Type of VRL processor.
+      enum:
+        - vrl-processor
+      example: vrl-processor
+      type: string
+      x-enum-varnames:
+        - VRL_PROCESSOR
+    EventPipelinesListResponse:
+      description: Response containing every event pipeline of the organization.
+      properties:
+        data:
+          $ref: "#/components/schemas/EventPipelineDataList"
+      required:
+        - data
+      type: object
     EventPriority:
       description: |-
         The priority of the event alert. Legacy events use `normal` or `low`.
@@ -112359,6 +112649,11 @@ components:
           type: string
         decoding:
           $ref: "#/components/schemas/ObservabilityPipelineDecoding"
+        headers:
+          $ref: "#/components/schemas/ObservabilityPipelineRequestHeaders"
+          description: |-
+            Request headers whose values are copied onto each log event, as top-level fields named after
+            the header. Requires Observability Pipelines Worker 2.27.0 or later.
         id:
           description: Unique ID for the HTTP server source.
           example: "http-server-source"
@@ -113412,6 +113707,8 @@ components:
           description: Environment variable name containing the gRPC server address for receiving OTLP data. Must be a valid environment variable name (alphanumeric characters and underscores only).
           example: OTEL_GRPC_ADDRESS
           type: string
+        http:
+          $ref: "#/components/schemas/ObservabilityPipelineOpentelemetrySourceHttp"
         http_address_key:
           description: Environment variable name containing the HTTP server address for receiving OTLP data. Must be a valid environment variable name (alphanumeric characters and underscores only).
           example: OTEL_HTTP_ADDRESS
@@ -113429,6 +113726,14 @@ components:
         - type
       type: object
       x-pipeline-types: [logs, metrics, traces]
+    ObservabilityPipelineOpentelemetrySourceHttp:
+      description: |-
+        Settings for the HTTP listener of the `opentelemetry` source. Only supported in logs pipelines;
+        does not apply to OTLP over gRPC. Requires Observability Pipelines Worker 2.27.0 or later.
+      properties:
+        headers:
+          $ref: "#/components/schemas/ObservabilityPipelineRequestHeaders"
+      type: object
     ObservabilityPipelineOpentelemetrySourceType:
       default: opentelemetry
       description: The source type. The value should always be `opentelemetry`.
@@ -114260,6 +114565,28 @@ components:
       type: string
       x-enum-varnames:
         - RENAME_METRIC_TAGS
+    ObservabilityPipelineRequestHeaderName:
+      description: |-
+        An exact HTTP request header name, using RFC 9110 token characters. Wildcards (`*`) are not
+        supported.
+      example: X-Tenant-Id
+      maxLength: 256
+      minLength: 1
+      pattern: "^[!#$%&'+\\-.^_`|~0-9A-Za-z]+$"
+      type: string
+    ObservabilityPipelineRequestHeaders:
+      description: |-
+        Exact HTTP request header names whose values are copied onto each log event, as top-level fields
+        named after the header. Names are matched case-insensitively. A field that already exists on the
+        event is kept, and a header missing from the request sets its field to `null`.
+
+        Header values become event data: they are sent to downstream destinations and appear in Live
+        Capture samples. Credential headers, such as `Authorization` and the source's own token headers,
+        are rejected.
+      items:
+        $ref: "#/components/schemas/ObservabilityPipelineRequestHeaderName"
+      maxItems: 10
+      type: array
     ObservabilityPipelineRsyslogDestination:
       description: |-
         The `rsyslog` destination forwards logs to an external `rsyslog` server over TCP or UDP using the syslog protocol.
@@ -130079,6 +130406,89 @@ components:
           items:
             $ref: "#/components/schemas/RUMExclusionFilterData"
           type: array
+      type: object
+    RUMGeoIPProcessingAttributes:
+      description: The GeoIP processing configuration of a RUM application.
+      properties:
+        remove_geo:
+          $ref: "#/components/schemas/RUMGeoIPProcessingRemoveGeo"
+        remove_ip:
+          $ref: "#/components/schemas/RUMGeoIPProcessingRemoveIP"
+      required:
+        - remove_geo
+        - remove_ip
+      type: object
+    RUMGeoIPProcessingData:
+      description: The GeoIP processing configuration resource of a RUM application.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/RUMGeoIPProcessingAttributes"
+        id:
+          $ref: "#/components/schemas/RUMApplicationID"
+        type:
+          $ref: "#/components/schemas/RUMGeoIPProcessingType"
+      required:
+        - id
+        - type
+        - attributes
+      type: object
+    RUMGeoIPProcessingRemoveGeo:
+      description: If `true`, the geolocation attributes derived from the client IP are dropped from collected events.
+      example: false
+      type: boolean
+    RUMGeoIPProcessingRemoveIP:
+      description: If `true`, the client IP is dropped from collected events.
+      example: true
+      type: boolean
+    RUMGeoIPProcessingResponse:
+      description: The GeoIP processing configuration response body.
+      properties:
+        data:
+          $ref: "#/components/schemas/RUMGeoIPProcessingData"
+      required:
+        - data
+      type: object
+    RUMGeoIPProcessingType:
+      default: rum_geoip_processing
+      description: The resource type. The value must be `rum_geoip_processing`.
+      enum:
+        - rum_geoip_processing
+      example: rum_geoip_processing
+      type: string
+      x-enum-varnames:
+        - RUM_GEOIP_PROCESSING
+    RUMGeoIPProcessingUpdateAttributes:
+      description: The GeoIP processing attributes to change. Omitted attributes are left unchanged.
+      properties:
+        remove_geo:
+          $ref: "#/components/schemas/RUMGeoIPProcessingRemoveGeo"
+        remove_ip:
+          $ref: "#/components/schemas/RUMGeoIPProcessingRemoveIP"
+      type: object
+    RUMGeoIPProcessingUpdateData:
+      description: The GeoIP processing configuration to set on a RUM application.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/RUMGeoIPProcessingUpdateAttributes"
+        id:
+          description: The RUM application ID. Must match the `app_id` path parameter.
+          example: abcd1234-0000-0000-abcd-1234abcd5678
+          format: uuid
+          type: string
+        type:
+          $ref: "#/components/schemas/RUMGeoIPProcessingType"
+      required:
+        - id
+        - type
+        - attributes
+      type: object
+    RUMGeoIPProcessingUpdateRequest:
+      description: The GeoIP processing configuration update request body.
+      properties:
+        data:
+          $ref: "#/components/schemas/RUMGeoIPProcessingUpdateData"
+      required:
+        - data
       type: object
     RUMGroupBy:
       description: A group-by rule.
@@ -151852,6 +152262,18 @@ components:
             $ref: "#/components/schemas/SensitiveDataScannerGroupItem"
           type: array
       type: object
+    SensitiveDataScannerGroupManagementMode:
+      description: |-
+        How the rules of the scanning group are managed. A `managed` group includes every library rule
+        with one of its subscribed rule labels. A `user` group only includes the rules added to it.
+      enum:
+        - managed
+        - user
+      example: user
+      type: string
+      x-enum-varnames:
+        - MANAGED
+        - USER
     SensitiveDataScannerGroupRelationships:
       description: Relationships of the group.
       properties:
@@ -151882,15 +152304,17 @@ components:
         - type
       type: object
     SensitiveDataScannerGroupTargetType:
-      description: Type of target whose scanning groups are served by the target-scoped group routes. `llm_observability` is Agent Observability, `ai_guard` is AI Guard.
+      description: Type of target whose scanning groups are served by the target-scoped group routes. `llm_observability` is Agent Observability, `ai_guard` is AI Guard, `code` is Code Security secret scanning.
       enum:
         - llm_observability
         - ai_guard
+        - code
       example: llm_observability
       type: string
       x-enum-varnames:
         - LLM_OBSERVABILITY
         - AI_GUARD
+        - CODE
     SensitiveDataScannerGroupType:
       default: sensitive_data_scanner_group
       description: Sensitive Data Scanner group type.
@@ -152495,10 +152919,18 @@ components:
           description: Whether or not the group is enabled.
           example: true
           type: boolean
+        management_mode:
+          $ref: "#/components/schemas/SensitiveDataScannerGroupManagementMode"
         name:
           description: Name of the group.
           example: Agent Observability Span Scanning
           type: string
+        subscribed_rule_labels:
+          description: Labels of the library rules included in a managed group. Empty for a user group.
+          example: ["domain:secret"]
+          items:
+            type: string
+          type: array
         targets:
           description: Targets the scanning group applies to. A scanning group has a single target for now.
           items:
@@ -177506,6 +177938,7 @@ components:
             event_correlation_config_read: View event correlation configurations.
             event_correlation_config_write: Create and update event correlation configurations.
             events_read: Read Events data.
+            events_write_pipelines: Add and change event pipeline configurations.
             feature_flag_approvals_override: Override Feature Flag Approvals.
             feature_flag_config_read: View Feature Flag Configurations.
             feature_flag_config_write: Edit Feature Flag Configurations.
@@ -185465,6 +185898,27 @@ paths:
     post:
       description: Performs an aggregation query over work items, grouping results by specified fields and returning counts per group along with a total. Useful for dashboards and analytics.
       operationId: AggregateCases
+      parameters:
+        - description: >-
+            Start of the aggregation time range in Unix milliseconds. Both `from` and `to` must be positive integers with `to` at least 1 second (`1000` milliseconds) after `from`. Omitting either parameter returns a `400` error.
+          example: 1705315800000
+          in: query
+          name: from
+          required: false
+          schema:
+            format: int64
+            minimum: 1
+            type: integer
+        - description: >-
+            End of the aggregation time range in Unix milliseconds. Both `from` and `to` must be positive integers with `to` at least 1 second (`1000` milliseconds) after `from`. Omitting either parameter returns a `400` error.
+          example: 1705402200000
+          in: query
+          name: to
+          required: false
+          schema:
+            format: int64
+            minimum: 1
+            type: integer
       requestBody:
         content:
           application/json:
@@ -189552,559 +190006,6 @@ paths:
         limitParam: page[limit]
         pageOffsetParam: page[offset]
         resultsPath: data
-  /api/v2/change-management/change-request:
-    post:
-      description: Create a new change request.
-      operationId: CreateChangeRequest
-      requestBody:
-        content:
-          application/json:
-            examples:
-              default:
-                value:
-                  data:
-                    attributes:
-                      change_request_linked_incident_uuid: 00000000-0000-0000-0000-000000000000
-                      change_request_maintenance_window_query: ""
-                      change_request_plan: 1. Deploy to staging 2. Run tests 3. Deploy to production
-                      change_request_risk: LOW
-                      change_request_type: NORMAL
-                      description: Deploying new payment service v2.1
-                      end_date: "2024-01-02T15:00:00Z"
-                      project_id: d4bbe1af-f36e-42f1-87c1-493ca35c320e
-                      requested_teams:
-                        - team-handle-1
-                      start_date: "2024-01-01T03:00:00Z"
-                      title: Deploy new payment service
-                    type: change_request
-            schema:
-              $ref: "#/components/schemas/ChangeRequestCreateRequest"
-        description: Change request payload.
-        required: true
-      responses:
-        "201":
-          content:
-            application/json:
-              examples:
-                default:
-                  value:
-                    data:
-                      attributes:
-                        attributes: {}
-                        change_request_linked_incident_uuid: ""
-                        change_request_maintenance_window_query: ""
-                        change_request_plan: ""
-                        change_request_risk: LOW
-                        change_request_type: NORMAL
-                        created_at: "2024-01-01T00:00:00+00:00"
-                        creation_source: CS_MANUAL
-                        description: Deploying new payment service v2.1
-                        end_date: "2024-01-02T00:00:00+00:00"
-                        key: CHM-1234
-                        modified_at: "2024-01-01T00:00:00+00:00"
-                        plan_notebook_id: 0
-                        priority: NOT_DEFINED
-                        project_id: 00000000-0000-0000-0000-000000000001
-                        start_date: "2024-01-01T00:00:00+00:00"
-                        status: OPEN
-                        title: Deploy new payment service
-                        type: CHANGE_REQUEST
-                      id: CHM-1234
-                      relationships:
-                        change_request_decisions:
-                          data: []
-                        created_by:
-                          data:
-                            id: 00000000-0000-0000-0000-000000000001
-                            type: user
-                        modified_by:
-                          data:
-                            id: 00000000-0000-0000-0000-000000000001
-                            type: user
-                      type: change_request
-              schema:
-                $ref: "#/components/schemas/ChangeRequestResponse"
-          description: Created
-        "400":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/JSONAPIErrorResponse"
-          description: Bad Request
-        "403":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/JSONAPIErrorResponse"
-          description: Forbidden
-        "429":
-          $ref: "#/components/responses/TooManyRequestsResponse"
-      security:
-        - apiKeyAuth: []
-          appKeyAuth: []
-        - AuthZ:
-            - cases_write
-      summary: Create a change request
-      tags:
-        - Change Management
-      x-menu-order: 1
-      x-unstable: |-
-        **Note**: This endpoint is in preview and is subject to change.
-        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
-  /api/v2/change-management/change-request/{change_request_id}:
-    get:
-      description: Get the details of a change request by its ID.
-      operationId: GetChangeRequest
-      parameters:
-        - $ref: "#/components/parameters/ChangeRequestIDPathParameter"
-      responses:
-        "200":
-          content:
-            application/json:
-              examples:
-                default:
-                  value:
-                    data:
-                      attributes:
-                        attributes: {}
-                        change_request_linked_incident_uuid: ""
-                        change_request_maintenance_window_query: ""
-                        change_request_plan: ""
-                        change_request_risk: LOW
-                        change_request_type: NORMAL
-                        created_at: "2024-01-01T00:00:00+00:00"
-                        creation_source: CS_MANUAL
-                        description: Deploying new payment service v2.1
-                        end_date: "2024-01-02T00:00:00+00:00"
-                        key: CHM-1234
-                        modified_at: "2024-01-01T00:00:00+00:00"
-                        plan_notebook_id: 0
-                        priority: NOT_DEFINED
-                        project_id: 00000000-0000-0000-0000-000000000001
-                        start_date: "2024-01-01T00:00:00+00:00"
-                        status: OPEN
-                        title: Deploy new payment service
-                        type: CHANGE_REQUEST
-                      id: CHM-1234
-                      relationships:
-                        change_request_decisions:
-                          data: []
-                        created_by:
-                          data:
-                            id: 00000000-0000-0000-0000-000000000001
-                            type: user
-                        modified_by:
-                          data:
-                            id: 00000000-0000-0000-0000-000000000001
-                            type: user
-                      type: change_request
-              schema:
-                $ref: "#/components/schemas/ChangeRequestResponse"
-          description: OK
-        "400":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/JSONAPIErrorResponse"
-          description: Bad Request
-        "404":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/JSONAPIErrorResponse"
-          description: Not Found
-        "429":
-          $ref: "#/components/responses/TooManyRequestsResponse"
-      security:
-        - apiKeyAuth: []
-          appKeyAuth: []
-        - AuthZ:
-            - cases_read
-      summary: Get a change request
-      tags:
-        - Change Management
-      x-menu-order: 2
-      x-unstable: |-
-        **Note**: This endpoint is in preview and is subject to change.
-        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
-    patch:
-      description: Update the properties of a change request.
-      operationId: UpdateChangeRequest
-      parameters:
-        - $ref: "#/components/parameters/ChangeRequestIDPathParameter"
-      requestBody:
-        content:
-          application/json:
-            examples:
-              default:
-                value:
-                  data:
-                    attributes:
-                      change_request_plan: Updated deployment plan
-                      change_request_risk: LOW
-                      change_request_type: NORMAL
-                      end_date: "2024-01-02T15:00:00Z"
-                      id: CHM-1234
-                      start_date: "2024-01-01T03:00:00Z"
-                    relationships:
-                      change_request_decisions:
-                        data:
-                          - id: decision-id-0
-                    type: change_request
-                  included:
-                    - attributes:
-                        change_request_status: REQUESTED
-                        request_reason: Please review and approve this change
-                      id: decision-id-0
-                      type: change_request_decision
-            schema:
-              $ref: "#/components/schemas/ChangeRequestUpdateRequest"
-        description: Change request update payload.
-        required: true
-      responses:
-        "200":
-          content:
-            application/json:
-              examples:
-                default:
-                  value:
-                    data:
-                      attributes:
-                        attributes: {}
-                        change_request_linked_incident_uuid: ""
-                        change_request_maintenance_window_query: ""
-                        change_request_plan: ""
-                        change_request_risk: LOW
-                        change_request_type: NORMAL
-                        created_at: "2024-01-01T00:00:00+00:00"
-                        creation_source: CS_MANUAL
-                        description: Deploying new payment service v2.1
-                        end_date: "2024-01-02T00:00:00+00:00"
-                        key: CHM-1234
-                        modified_at: "2024-01-01T00:00:00+00:00"
-                        plan_notebook_id: 0
-                        priority: NOT_DEFINED
-                        project_id: 00000000-0000-0000-0000-000000000001
-                        start_date: "2024-01-01T00:00:00+00:00"
-                        status: OPEN
-                        title: Deploy new payment service
-                        type: CHANGE_REQUEST
-                      id: CHM-1234
-                      relationships:
-                        change_request_decisions:
-                          data: []
-                        created_by:
-                          data:
-                            id: 00000000-0000-0000-0000-000000000001
-                            type: user
-                        modified_by:
-                          data:
-                            id: 00000000-0000-0000-0000-000000000001
-                            type: user
-                      type: change_request
-              schema:
-                $ref: "#/components/schemas/ChangeRequestResponse"
-          description: OK
-        "400":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/JSONAPIErrorResponse"
-          description: Bad Request
-        "403":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/JSONAPIErrorResponse"
-          description: Forbidden
-        "404":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/JSONAPIErrorResponse"
-          description: Not Found
-        "429":
-          $ref: "#/components/responses/TooManyRequestsResponse"
-      security:
-        - apiKeyAuth: []
-          appKeyAuth: []
-        - AuthZ:
-            - cases_write
-      summary: Update a change request
-      tags:
-        - Change Management
-      x-menu-order: 3
-      x-unstable: |-
-        **Note**: This endpoint is in preview and is subject to change.
-        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
-  /api/v2/change-management/change-request/{change_request_id}/branch:
-    post:
-      description: Create a new branch in a repository for a change request.
-      operationId: CreateChangeRequestBranch
-      parameters:
-        - $ref: "#/components/parameters/ChangeRequestIDPathParameter"
-      requestBody:
-        content:
-          application/json:
-            examples:
-              default:
-                value:
-                  data:
-                    attributes:
-                      branch_name: chm/CHM-1234
-                      repo_id: DataDog/test-repo
-                    type: change_request_branch
-            schema:
-              $ref: "#/components/schemas/ChangeRequestBranchCreateRequest"
-        description: Branch creation payload.
-        required: true
-      responses:
-        "200":
-          content:
-            application/json:
-              examples:
-                default:
-                  value:
-                    data:
-                      attributes:
-                        attributes: {}
-                        change_request_linked_incident_uuid: ""
-                        change_request_maintenance_window_query: ""
-                        change_request_plan: ""
-                        change_request_risk: LOW
-                        change_request_type: NORMAL
-                        created_at: "2024-01-01T00:00:00+00:00"
-                        creation_source: CS_MANUAL
-                        description: Deploying new payment service v2.1
-                        end_date: "2024-01-02T00:00:00+00:00"
-                        key: CHM-1234
-                        modified_at: "2024-01-01T00:00:00+00:00"
-                        plan_notebook_id: 0
-                        priority: NOT_DEFINED
-                        project_id: 00000000-0000-0000-0000-000000000001
-                        start_date: "2024-01-01T00:00:00+00:00"
-                        status: OPEN
-                        title: Deploy new payment service
-                        type: CHANGE_REQUEST
-                      id: CHM-1234
-                      relationships:
-                        change_request_decisions:
-                          data: []
-                        created_by:
-                          data:
-                            id: 00000000-0000-0000-0000-000000000001
-                            type: user
-                        modified_by:
-                          data:
-                            id: 00000000-0000-0000-0000-000000000001
-                            type: user
-                      type: change_request
-              schema:
-                $ref: "#/components/schemas/ChangeRequestResponse"
-          description: OK
-        "400":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/JSONAPIErrorResponse"
-          description: Bad Request
-        "404":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/JSONAPIErrorResponse"
-          description: Not Found
-        "429":
-          $ref: "#/components/responses/TooManyRequestsResponse"
-      security:
-        - apiKeyAuth: []
-          appKeyAuth: []
-        - AuthZ:
-            - cases_write
-      summary: Create a change request branch
-      tags:
-        - Change Management
-      x-menu-order: 4
-      x-unstable: |-
-        **Note**: This endpoint is in preview and is subject to change.
-        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
-  /api/v2/change-management/change-request/{change_request_id}/decisions/{decision_id}:
-    delete:
-      description: Delete a decision from a change request.
-      operationId: DeleteChangeRequestDecision
-      parameters:
-        - $ref: "#/components/parameters/ChangeRequestIDPathParameter"
-        - $ref: "#/components/parameters/ChangeRequestDecisionIDPathParameter"
-      responses:
-        "200":
-          content:
-            application/json:
-              examples:
-                default:
-                  value:
-                    data:
-                      attributes:
-                        attributes: {}
-                        change_request_linked_incident_uuid: ""
-                        change_request_maintenance_window_query: ""
-                        change_request_plan: ""
-                        change_request_risk: LOW
-                        change_request_type: NORMAL
-                        created_at: "2024-01-01T00:00:00+00:00"
-                        creation_source: CS_MANUAL
-                        description: Deploying new payment service v2.1
-                        end_date: "2024-01-02T00:00:00+00:00"
-                        key: CHM-1234
-                        modified_at: "2024-01-01T00:00:00+00:00"
-                        plan_notebook_id: 0
-                        priority: NOT_DEFINED
-                        project_id: 00000000-0000-0000-0000-000000000001
-                        start_date: "2024-01-01T00:00:00+00:00"
-                        status: OPEN
-                        title: Deploy new payment service
-                        type: CHANGE_REQUEST
-                      id: CHM-1234
-                      relationships:
-                        change_request_decisions:
-                          data: []
-                        created_by:
-                          data:
-                            id: 00000000-0000-0000-0000-000000000001
-                            type: user
-                        modified_by:
-                          data:
-                            id: 00000000-0000-0000-0000-000000000001
-                            type: user
-                      type: change_request
-              schema:
-                $ref: "#/components/schemas/ChangeRequestResponse"
-          description: OK
-        "400":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/JSONAPIErrorResponse"
-          description: Bad Request
-        "404":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/JSONAPIErrorResponse"
-          description: Not Found
-        "429":
-          $ref: "#/components/responses/TooManyRequestsResponse"
-      security:
-        - apiKeyAuth: []
-          appKeyAuth: []
-        - AuthZ:
-            - cases_write
-      summary: Delete a change request decision
-      tags:
-        - Change Management
-      x-menu-order: 6
-      x-unstable: |-
-        **Note**: This endpoint is in preview and is subject to change.
-        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
-    patch:
-      description: Update a decision on a change request, such as approving or declining it.
-      operationId: UpdateChangeRequestDecision
-      parameters:
-        - $ref: "#/components/parameters/ChangeRequestIDPathParameter"
-        - $ref: "#/components/parameters/ChangeRequestDecisionIDPathParameter"
-      requestBody:
-        content:
-          application/json:
-            examples:
-              default:
-                value:
-                  data:
-                    attributes:
-                      id: CHM-1234
-                    relationships:
-                      change_request_decisions:
-                        data:
-                          - id: decision-id-0
-                    type: change_request
-                  included:
-                    - attributes:
-                        change_request_status: REQUESTED
-                        request_reason: Please review and approve this change
-                      id: decision-id-0
-                      type: change_request_decision
-            schema:
-              $ref: "#/components/schemas/ChangeRequestDecisionUpdateRequest"
-        description: Decision update payload.
-        required: true
-      responses:
-        "200":
-          content:
-            application/json:
-              examples:
-                default:
-                  value:
-                    data:
-                      attributes:
-                        attributes: {}
-                        change_request_linked_incident_uuid: ""
-                        change_request_maintenance_window_query: ""
-                        change_request_plan: ""
-                        change_request_risk: LOW
-                        change_request_type: NORMAL
-                        created_at: "2024-01-01T00:00:00+00:00"
-                        creation_source: CS_MANUAL
-                        description: Deploying new payment service v2.1
-                        end_date: "2024-01-02T00:00:00+00:00"
-                        key: CHM-1234
-                        modified_at: "2024-01-01T00:00:00+00:00"
-                        plan_notebook_id: 0
-                        priority: NOT_DEFINED
-                        project_id: 00000000-0000-0000-0000-000000000001
-                        start_date: "2024-01-01T00:00:00+00:00"
-                        status: OPEN
-                        title: Deploy new payment service
-                        type: CHANGE_REQUEST
-                      id: CHM-1234
-                      relationships:
-                        change_request_decisions:
-                          data: []
-                        created_by:
-                          data:
-                            id: 00000000-0000-0000-0000-000000000001
-                            type: user
-                        modified_by:
-                          data:
-                            id: 00000000-0000-0000-0000-000000000001
-                            type: user
-                      type: change_request
-              schema:
-                $ref: "#/components/schemas/ChangeRequestResponse"
-          description: OK
-        "400":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/JSONAPIErrorResponse"
-          description: Bad Request
-        "404":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/JSONAPIErrorResponse"
-          description: Not Found
-        "429":
-          $ref: "#/components/responses/TooManyRequestsResponse"
-      security:
-        - apiKeyAuth: []
-          appKeyAuth: []
-        - AuthZ:
-            - cases_write
-      summary: Update a change request decision
-      tags:
-        - Change Management
-      x-menu-order: 5
-      x-unstable: |-
-        **Note**: This endpoint is in preview and is subject to change.
-        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
   /api/v2/ci/github/accounts:
     get:
       description: |-
@@ -198223,6 +198124,9 @@ paths:
       tags:
         - Users
       x-menu-order: 12
+      "x-permission":
+        operator: OPEN
+        permissions: []
     patch:
       description: |-
         Edit the profile of the currently authenticated user. Updatable fields
@@ -204964,6 +204868,521 @@ paths:
       tags: ["Events"]
       x-codegen-request-body-name: body
       x-menu-order: 2
+  /api/v2/events/config/pipeline_order:
+    get:
+      description: |-
+        Get the order in which event pipelines run, including read-only integration pipelines.
+      operationId: GetEventPipelineOrder
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        pipeline_ids:
+                          - "Pt1fhF71dcYQo9kGyhGPnw"
+                          - "J6wlsYaeebwmHE6nvljhUw"
+                      id: pipeline_order
+                      type: event_pipeline_order
+              schema:
+                $ref: "#/components/schemas/EventPipelineOrderResponse"
+          description: OK
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Forbidden
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - events_read
+      summary: Get the event pipeline order
+      tags:
+        - Event Pipelines
+      x-menu-order: 6
+      "x-permission":
+        operator: OR
+        permissions:
+          - events_read
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+    put:
+      description: |-
+        Set the order in which event pipelines run. The request must list the ID of every event pipeline
+        in the organization, including read-only integration pipelines, each exactly once.
+      operationId: UpdateEventPipelineOrder
+      requestBody:
+        content:
+          application/json:
+            examples:
+              default:
+                value:
+                  data:
+                    attributes:
+                      pipeline_ids:
+                        - "J6wlsYaeebwmHE6nvljhUw"
+                        - "Pt1fhF71dcYQo9kGyhGPnw"
+                    type: event_pipeline_order
+            schema:
+              $ref: "#/components/schemas/EventPipelineOrderUpdateRequest"
+        description: The new event pipeline order.
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        pipeline_ids:
+                          - "J6wlsYaeebwmHE6nvljhUw"
+                          - "Pt1fhF71dcYQo9kGyhGPnw"
+                      id: pipeline_order
+                      type: event_pipeline_order
+              schema:
+                $ref: "#/components/schemas/EventPipelineOrderResponse"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Forbidden
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Conflict
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Unprocessable Entity
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - events_write_pipelines
+      summary: Update the event pipeline order
+      tags:
+        - Event Pipelines
+      x-codegen-request-body-name: body
+      x-menu-order: 7
+      "x-permission":
+        operator: OR
+        permissions:
+          - events_write_pipelines
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+  /api/v2/events/config/pipelines:
+    get:
+      description: |-
+        Get every event pipeline of your organization, in processing order.
+        The list includes read-only integration pipelines.
+      operationId: ListEventPipelines
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      - attributes:
+                          description: Normalize Nagios alerts.
+                          filter:
+                            query: source:nagios
+                          is_enabled: true
+                          is_read_only: false
+                          name: Nagios alerts
+                          processors:
+                            - is_enabled: true
+                              name: Group by host and service
+                              overwrite_existing: false
+                              sources:
+                                - host
+                                - service
+                              type: aggregation-key-processor
+                          tags:
+                            - team:sre
+                        id: "Pt1fhF71dcYQo9kGyhGPnw"
+                        type: event_pipeline
+              schema:
+                $ref: "#/components/schemas/EventPipelinesListResponse"
+          description: OK
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Forbidden
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - events_read
+      summary: List event pipelines
+      tags:
+        - Event Pipelines
+      x-menu-order: 1
+      "x-permission":
+        operator: OR
+        permissions:
+          - events_read
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+    post:
+      description: |-
+        Create an event pipeline, with its processors, at the end of the pipeline order.
+        The `events_write_pipelines` permission also grants writing the pipeline's processors.
+      operationId: CreateEventPipeline
+      requestBody:
+        content:
+          application/json:
+            examples:
+              default:
+                value:
+                  data:
+                    attributes:
+                      description: Normalize Nagios alerts.
+                      filter:
+                        query: source:nagios
+                      is_enabled: true
+                      name: Nagios alerts
+                      processors:
+                        - is_enabled: true
+                          name: Group by host and service
+                          overwrite_existing: false
+                          sources:
+                            - host
+                            - service
+                          type: aggregation-key-processor
+                      tags:
+                        - team:sre
+                    type: event_pipeline
+            schema:
+              $ref: "#/components/schemas/EventPipelineCreateRequest"
+        description: The definition of the new event pipeline.
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        description: Normalize Nagios alerts.
+                        filter:
+                          query: source:nagios
+                        is_enabled: true
+                        is_read_only: false
+                        name: Nagios alerts
+                        processors:
+                          - is_enabled: true
+                            name: Group by host and service
+                            overwrite_existing: false
+                            sources:
+                              - host
+                              - service
+                            type: aggregation-key-processor
+                        tags:
+                          - team:sre
+                      id: "Pt1fhF71dcYQo9kGyhGPnw"
+                      type: event_pipeline
+              schema:
+                $ref: "#/components/schemas/EventPipelineResponse"
+          description: Created
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Forbidden
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Conflict
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - events_write_pipelines
+      summary: Create an event pipeline
+      tags:
+        - Event Pipelines
+      x-codegen-request-body-name: body
+      x-menu-order: 2
+      "x-permission":
+        operator: OR
+        permissions:
+          - events_write_pipelines
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+  /api/v2/events/config/pipelines/{pipeline_id}:
+    delete:
+      description: |-
+        Delete an event pipeline and its processors. Deleting a read-only integration pipeline returns 403.
+      operationId: DeleteEventPipeline
+      parameters:
+        - $ref: "#/components/parameters/EventPipelineId"
+      responses:
+        "204":
+          description: No Content
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Conflict
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - events_write_pipelines
+      summary: Delete an event pipeline
+      tags:
+        - Event Pipelines
+      x-menu-order: 5
+      "x-permission":
+        operator: OR
+        permissions:
+          - events_write_pipelines
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+    get:
+      description: Get an event pipeline of your organization, with its processors.
+      operationId: GetEventPipeline
+      parameters:
+        - $ref: "#/components/parameters/EventPipelineId"
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        description: Normalize Nagios alerts.
+                        filter:
+                          query: source:nagios
+                        is_enabled: true
+                        is_read_only: false
+                        name: Nagios alerts
+                        processors:
+                          - is_enabled: true
+                            name: Group by host and service
+                            overwrite_existing: false
+                            sources:
+                              - host
+                              - service
+                            type: aggregation-key-processor
+                        tags:
+                          - team:sre
+                      id: "Pt1fhF71dcYQo9kGyhGPnw"
+                      type: event_pipeline
+              schema:
+                $ref: "#/components/schemas/EventPipelineResponse"
+          description: OK
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - events_read
+      summary: Get an event pipeline
+      tags:
+        - Event Pipelines
+      x-menu-order: 3
+      "x-permission":
+        operator: OR
+        permissions:
+          - events_read
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+    put:
+      description: |-
+        Replace an event pipeline, including its full ordered list of processors.
+        Any omitted optional attribute is reset, and omitting `processors` removes every processor.
+        The `events_write_pipelines` permission also grants writing the pipeline's processors.
+        Updating a read-only integration pipeline returns 403.
+      operationId: UpdateEventPipeline
+      parameters:
+        - $ref: "#/components/parameters/EventPipelineId"
+      requestBody:
+        content:
+          application/json:
+            examples:
+              default:
+                value:
+                  data:
+                    attributes:
+                      description: Normalize Nagios alerts.
+                      filter:
+                        query: source:nagios
+                      is_enabled: true
+                      name: Nagios alerts
+                      processors:
+                        - is_enabled: true
+                          name: Group by host and service
+                          overwrite_existing: true
+                          sources:
+                            - host
+                            - service
+                          type: aggregation-key-processor
+                      tags:
+                        - team:sre
+                    id: "Pt1fhF71dcYQo9kGyhGPnw"
+                    type: event_pipeline
+            schema:
+              $ref: "#/components/schemas/EventPipelineUpdateRequest"
+        description: The new definition of the event pipeline.
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        description: Normalize Nagios alerts.
+                        filter:
+                          query: source:nagios
+                        is_enabled: true
+                        is_read_only: false
+                        name: Nagios alerts
+                        processors:
+                          - is_enabled: true
+                            name: Group by host and service
+                            overwrite_existing: true
+                            sources:
+                              - host
+                              - service
+                            type: aggregation-key-processor
+                        tags:
+                          - team:sre
+                      id: "Pt1fhF71dcYQo9kGyhGPnw"
+                      type: event_pipeline
+              schema:
+                $ref: "#/components/schemas/EventPipelineResponse"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Conflict
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Unprocessable Entity
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - events_write_pipelines
+      summary: Update an event pipeline
+      tags:
+        - Event Pipelines
+      x-codegen-request-body-name: body
+      x-menu-order: 4
+      "x-permission":
+        operator: OR
+        permissions:
+          - events_write_pipelines
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
   /api/v2/events/search:
     post:
       description: |-
@@ -269502,6 +269921,122 @@ paths:
         operator: OR
         permissions:
           - rum_apps_write
+  /api/v2/rum/applications/{app_id}/geoip_processing:
+    get:
+      description: Get the GeoIP processing configuration of a RUM application, which controls whether the client IP and the geolocation attributes derived from it are removed from collected events.
+      operationId: GetRUMGeoIPProcessing
+      parameters:
+        - $ref: "#/components/parameters/RUMApplicationIDPathParameter"
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        remove_geo: false
+                        remove_ip: true
+                      id: abcd1234-0000-0000-abcd-1234abcd5678
+                      type: rum_geoip_processing
+              schema:
+                $ref: "#/components/schemas/RUMGeoIPProcessingResponse"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "403":
+          $ref: "#/components/responses/ForbiddenResponse"
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      summary: Get GeoIP processing configuration
+      tags:
+        - RUM
+      x-menu-order: 17
+      x-permission:
+        operator: OR
+        permissions:
+          - rum_apps_read
+    patch:
+      description: |-
+        Update the GeoIP processing configuration of a RUM application.
+        This is a partial update: only the attributes present in the request are changed. `data.type` must be `rum_geoip_processing` and `data.id` must match the `app_id` path parameter, otherwise `409` is returned. `409` is also returned when the RUM pipelines of the organization change during the update: retry the request. The error `detail` tells the two cases apart.
+      operationId: UpdateRUMGeoIPProcessing
+      parameters:
+        - $ref: "#/components/parameters/RUMApplicationIDPathParameter"
+      requestBody:
+        content:
+          application/json:
+            examples:
+              default:
+                value:
+                  data:
+                    attributes:
+                      remove_geo: false
+                      remove_ip: true
+                    id: abcd1234-0000-0000-abcd-1234abcd5678
+                    type: rum_geoip_processing
+            schema:
+              $ref: "#/components/schemas/RUMGeoIPProcessingUpdateRequest"
+        description: The new GeoIP processing configuration.
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        remove_geo: false
+                        remove_ip: true
+                      id: abcd1234-0000-0000-abcd-1234abcd5678
+                      type: rum_geoip_processing
+              schema:
+                $ref: "#/components/schemas/RUMGeoIPProcessingResponse"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "403":
+          $ref: "#/components/responses/ForbiddenResponse"
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Conflict
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      summary: Update GeoIP processing configuration
+      tags:
+        - RUM
+      x-codegen-request-body-name: body
+      x-menu-order: 18
+      x-permission:
+        operator: OR
+        permissions:
+          - rum_apps_write
   /api/v2/rum/applications/{app_id}/relationships/retention_filters:
     patch:
       description: |-
@@ -293519,8 +294054,8 @@ paths:
   /api/v2/sensitive-data-scanner/groups:
     get:
       description: |-
-        List the scanning groups of a target, such as Agent Observability or AI Guard, with their rules included.
-        The list always includes the default scanning group of the target.
+        List the scanning groups of a target, such as Agent Observability, AI Guard, or Code Security, with their rules included.
+        The list always includes the default scanning groups of the target.
         Scanning groups of logs, RUM, events, and APM are listed by the List Scanning Groups endpoint.
       operationId: ListTargetScanningGroups
       parameters:
@@ -293613,7 +294148,7 @@ paths:
   /api/v2/sensitive-data-scanner/groups/{group_id}:
     get:
       description: |-
-        Get an Agent Observability or AI Guard scanning group, with its rules included.
+        Get an Agent Observability, AI Guard, or Code Security scanning group, with its rules included.
         Scanning groups of logs, RUM, events, and APM are reported as not found.
       operationId: GetScanningGroup
       parameters:
@@ -313994,9 +314529,6 @@ tags:
       View and configure work item types within Work Management. See the [Work Management page](https://docs.datadoghq.com/incident_response/work_management/) for more information.
     name: Case Management Type
     x-displayName: Work Management Type
-  - description: >-
-      View and manage change requests within Change Management. See the [Case Management page](https://docs.datadoghq.com/service_management/case_management/) for more information.
-    name: Change Management
   - description: |-
       Manage your Datadog ChatGPT Enterprise integration accounts and account resources
       directly through the Datadog API. See the
@@ -314151,6 +314683,17 @@ tags:
     name: Entity Risk Scores
   - description: View and manage issues within Error Tracking. See the [Error Tracking page](https://docs.datadoghq.com/error_tracking/) for more information.
     name: Error Tracking
+  - description: |-
+      Event pipelines parse, enrich and normalize events after intake and before they are stored.
+      Each pipeline applies an ordered list of processors to the events that match its filter, and
+      pipelines run in the organization's pipeline order.
+
+      Processors are managed inline as part of their pipeline: create, update, remove or reorder them
+      by updating the pipeline.
+    externalDocs:
+      description: Find out more at
+      url: https://docs.datadoghq.com/service_management/events/pipelines_and_processors/
+    name: Event Pipelines
   - description: |-
       The Event Management API allows you to programmatically post events to the Events Explorer and fetch events from the Events Explorer. See the [Event Management page](https://docs.datadoghq.com/service_management/events/) for more information.
 

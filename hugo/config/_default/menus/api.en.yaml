@@ -12373,88 +12373,6 @@ menu:
           - GetAllCaseTypes
         unstable: []
         order: 1
-    - name: Change Management
-      url: /api/latest/change-management/
-      identifier: change-management
-      generated: true
-    - name: Update a change request decision
-      url: /api/latest/change-management/update-a-change-request-decision/
-      identifier: change-management-update-a-change-request-decision
-      parent: change-management
-      generated: true
-      params:
-        versions:
-          - v2
-        operationids:
-          - UpdateChangeRequestDecision
-        unstable:
-          - v2
-        order: 5
-    - name: Delete a change request decision
-      url: /api/latest/change-management/delete-a-change-request-decision/
-      identifier: change-management-delete-a-change-request-decision
-      parent: change-management
-      generated: true
-      params:
-        versions:
-          - v2
-        operationids:
-          - DeleteChangeRequestDecision
-        unstable:
-          - v2
-        order: 6
-    - name: Create a change request branch
-      url: /api/latest/change-management/create-a-change-request-branch/
-      identifier: change-management-create-a-change-request-branch
-      parent: change-management
-      generated: true
-      params:
-        versions:
-          - v2
-        operationids:
-          - CreateChangeRequestBranch
-        unstable:
-          - v2
-        order: 4
-    - name: Update a change request
-      url: /api/latest/change-management/update-a-change-request/
-      identifier: change-management-update-a-change-request
-      parent: change-management
-      generated: true
-      params:
-        versions:
-          - v2
-        operationids:
-          - UpdateChangeRequest
-        unstable:
-          - v2
-        order: 3
-    - name: Get a change request
-      url: /api/latest/change-management/get-a-change-request/
-      identifier: change-management-get-a-change-request
-      parent: change-management
-      generated: true
-      params:
-        versions:
-          - v2
-        operationids:
-          - GetChangeRequest
-        unstable:
-          - v2
-        order: 2
-    - name: Create a change request
-      url: /api/latest/change-management/create-a-change-request/
-      identifier: change-management-create-a-change-request
-      parent: change-management
-      generated: true
-      params:
-        versions:
-          - v2
-        operationids:
-          - CreateChangeRequest
-        unstable:
-          - v2
-        order: 1
     - name: ChatGPT Enterprise Integration
       url: /api/latest/chatgpt-enterprise-integration/
       identifier: chatgpt-enterprise-integration
@@ -15668,6 +15586,101 @@ menu:
         unstable:
           - v2
         order: 9
+    - name: Event Pipelines
+      url: /api/latest/event-pipelines/
+      identifier: event-pipelines
+      generated: true
+    - name: Update an event pipeline
+      url: /api/latest/event-pipelines/update-an-event-pipeline/
+      identifier: event-pipelines-update-an-event-pipeline
+      parent: event-pipelines
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - UpdateEventPipeline
+        unstable:
+          - v2
+        order: 4
+    - name: Get an event pipeline
+      url: /api/latest/event-pipelines/get-an-event-pipeline/
+      identifier: event-pipelines-get-an-event-pipeline
+      parent: event-pipelines
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetEventPipeline
+        unstable:
+          - v2
+        order: 3
+    - name: Delete an event pipeline
+      url: /api/latest/event-pipelines/delete-an-event-pipeline/
+      identifier: event-pipelines-delete-an-event-pipeline
+      parent: event-pipelines
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - DeleteEventPipeline
+        unstable:
+          - v2
+        order: 5
+    - name: Create an event pipeline
+      url: /api/latest/event-pipelines/create-an-event-pipeline/
+      identifier: event-pipelines-create-an-event-pipeline
+      parent: event-pipelines
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - CreateEventPipeline
+        unstable:
+          - v2
+        order: 2
+    - name: List event pipelines
+      url: /api/latest/event-pipelines/list-event-pipelines/
+      identifier: event-pipelines-list-event-pipelines
+      parent: event-pipelines
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListEventPipelines
+        unstable:
+          - v2
+        order: 1
+    - name: Update the event pipeline order
+      url: /api/latest/event-pipelines/update-the-event-pipeline-order/
+      identifier: event-pipelines-update-the-event-pipeline-order
+      parent: event-pipelines
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - UpdateEventPipelineOrder
+        unstable:
+          - v2
+        order: 7
+    - name: Get the event pipeline order
+      url: /api/latest/event-pipelines/get-the-event-pipeline-order/
+      identifier: event-pipelines-get-the-event-pipeline-order
+      parent: event-pipelines
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetEventPipelineOrder
+        unstable:
+          - v2
+        order: 6
     - name: Execution Policy
       url: /api/latest/execution-policy/
       identifier: execution-policy
@@ -22658,6 +22671,30 @@ menu:
           - DeleteRUMApplication
         unstable: []
         order: 6
+    - name: Update GeoIP processing configuration
+      url: /api/latest/rum/update-geoip-processing-configuration/
+      identifier: rum-update-geoip-processing-configuration
+      parent: rum
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - UpdateRUMGeoIPProcessing
+        unstable: []
+        order: 18
+    - name: Get GeoIP processing configuration
+      url: /api/latest/rum/get-geoip-processing-configuration/
+      identifier: rum-get-geoip-processing-configuration
+      parent: rum
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetRUMGeoIPProcessing
+        unstable: []
+        order: 17
     - name: Create a new RUM application
       url: /api/latest/rum/create-a-new-rum-application/
       identifier: rum-create-a-new-rum-application

@@ -56,7 +56,7 @@ To unassign a finding, open the {{< ui >}}Assignee{{< /ui >}} control and clear 
 
 To assign one user to several findings in a single action:
 
-1. In the findings explorer, select up to 50 findings.
+1. In the findings explorer, select up to 100 findings.
 2. Click {{< ui >}}Assign{{< /ui >}} and select a Datadog user.
 3. If some selected findings already have an assignee, choose how to handle them:
    - {{< ui >}}Exclude Vulnerabilities with Existing Assignees{{< /ui >}}: skip findings that already have an assignee.
