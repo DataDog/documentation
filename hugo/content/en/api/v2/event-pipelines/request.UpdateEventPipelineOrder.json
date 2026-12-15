@@ -1,0 +1,10 @@
+{
+  "data": {
+    "type": "event_pipeline_order",
+    "attributes": {
+      "pipeline_ids": [
+        "string"
+      ]
+    }
+  }
+}

@@ -47,3 +47,10 @@ entries:
       - QueryAggregatedLongTasks
       - QueryAggregatedWaterfall
     title: Use JSONAPIErrorResponse for 429 TooManyRequestsResponse schemas
+  - change_type: modified
+    date: '2026-12-10'
+    link: https://github.com/DataDog/documentation/pull/42618
+    operations:
+      - QueryAggregatedLongTasks
+      - QueryAggregatedWaterfall
+    title: Type RUM application IDs as UUID

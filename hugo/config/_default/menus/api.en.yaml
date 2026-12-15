@@ -26,6 +26,19 @@ menu:
       url: /api/latest/aws-integration/
       identifier: aws-integration
       generated: true
+    - name: Validate AWS managed policy
+      url: /api/latest/aws-integration/validate-aws-managed-policy/
+      identifier: aws-integration-validate-aws-managed-policy
+      parent: aws-integration
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ValidateAWSManagedPolicy
+        unstable:
+          - v2
+        order: 21
     - name: Validate AWS CCM config
       url: /api/latest/aws-integration/validate-aws-ccm-config/
       identifier: aws-integration-validate-aws-ccm-config
@@ -2016,6 +2029,84 @@ menu:
           - ListTagIndexingRules
         unstable: []
         order: 15
+    - name: Update a tag aggregation rule
+      url: /api/latest/metrics/update-a-tag-aggregation-rule/
+      identifier: metrics-update-a-tag-aggregation-rule
+      parent: metrics
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - UpdateTagAggregationRule
+        unstable:
+          - v2
+        order: 39
+    - name: Get a tag aggregation rule
+      url: /api/latest/metrics/get-a-tag-aggregation-rule/
+      identifier: metrics-get-a-tag-aggregation-rule
+      parent: metrics
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetTagAggregationRule
+        unstable:
+          - v2
+        order: 38
+    - name: Delete a tag aggregation rule
+      url: /api/latest/metrics/delete-a-tag-aggregation-rule/
+      identifier: metrics-delete-a-tag-aggregation-rule
+      parent: metrics
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - DeleteTagAggregationRule
+        unstable:
+          - v2
+        order: 40
+    - name: Create a tag aggregation rule
+      url: /api/latest/metrics/create-a-tag-aggregation-rule/
+      identifier: metrics-create-a-tag-aggregation-rule
+      parent: metrics
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - CreateTagAggregationRule
+        unstable:
+          - v2
+        order: 37
+    - name: List tag aggregation rules
+      url: /api/latest/metrics/list-tag-aggregation-rules/
+      identifier: metrics-list-tag-aggregation-rules
+      parent: metrics
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListTagAggregationRules
+        unstable:
+          - v2
+        order: 36
+    - name: List metric tag aggregation estimates
+      url: /api/latest/metrics/list-metric-tag-aggregation-estimates/
+      identifier: metrics-list-metric-tag-aggregation-estimates
+      parent: metrics
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListMetricTagAggregationEstimates
+        unstable:
+          - v2
+        order: 35
     - name: List metadata for multiple metrics
       url: /api/latest/metrics/list-metadata-for-multiple-metrics/
       identifier: metrics-list-metadata-for-multiple-metrics
@@ -4694,6 +4785,19 @@ menu:
           - ListAssetsSBOMs
         unstable: []
         order: 129
+    - name: Get a remediation group
+      url: /api/latest/security-monitoring/get-a-remediation-group/
+      identifier: security-monitoring-get-a-remediation-group
+      parent: security-monitoring
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetRemediationGroup
+        unstable:
+          - v2
+        order: 198
     - name: Search remediation groups
       url: /api/latest/security-monitoring/search-remediation-groups/
       identifier: security-monitoring-search-remediation-groups
@@ -4755,6 +4859,84 @@ menu:
           - SearchSecurityFindings
         unstable: []
         order: 14
+    - name: Update a findings notification rule
+      url: /api/latest/security-monitoring/update-a-findings-notification-rule/
+      identifier: security-monitoring-update-a-findings-notification-rule
+      parent: security-monitoring
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - UpdateSecurityFindingsNotificationRule
+        unstable:
+          - v2
+        order: 195
+    - name: Get a findings notification rule
+      url: /api/latest/security-monitoring/get-a-findings-notification-rule/
+      identifier: security-monitoring-get-a-findings-notification-rule
+      parent: security-monitoring
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetSecurityFindingsNotificationRule
+        unstable:
+          - v2
+        order: 194
+    - name: Delete a findings notification rule
+      url: /api/latest/security-monitoring/delete-a-findings-notification-rule/
+      identifier: security-monitoring-delete-a-findings-notification-rule
+      parent: security-monitoring
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - DeleteSecurityFindingsNotificationRule
+        unstable:
+          - v2
+        order: 196
+    - name: Send a findings notification preview
+      url: /api/latest/security-monitoring/send-a-findings-notification-preview/
+      identifier: security-monitoring-send-a-findings-notification-preview
+      parent: security-monitoring
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - SendSecurityFindingsNotificationPreview
+        unstable:
+          - v2
+        order: 197
+    - name: Create a findings notification rule
+      url: /api/latest/security-monitoring/create-a-findings-notification-rule/
+      identifier: security-monitoring-create-a-findings-notification-rule
+      parent: security-monitoring
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - CreateSecurityFindingsNotificationRule
+        unstable:
+          - v2
+        order: 193
+    - name: Get all findings notification rules
+      url: /api/latest/security-monitoring/get-all-findings-notification-rules/
+      identifier: security-monitoring-get-all-findings-notification-rules
+      parent: security-monitoring
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListSecurityFindingsNotificationRules
+        unstable:
+          - v2
+        order: 192
     - name: Mute or unmute security findings
       url: /api/latest/security-monitoring/mute-or-unmute-security-findings/
       identifier: security-monitoring-mute-or-unmute-security-findings
@@ -6959,18 +7141,6 @@ menu:
           - GetProjectedCost
         unstable: []
         order: 7
-    - name: Get hourly usage for observability pipelines
-      url: /api/latest/usage-metering/get-hourly-usage-for-observability-pipelines/
-      identifier: usage-metering-get-hourly-usage-for-observability-pipelines
-      parent: usage-metering
-      generated: true
-      params:
-        versions:
-          - v2
-        operationids:
-          - GetUsageObservabilityPipelines
-        unstable: []
-        order: 3
     - name: Get monthly usage by resource
       url: /api/latest/usage-metering/get-monthly-usage-by-resource/
       identifier: usage-metering-get-monthly-usage-by-resource
@@ -6983,18 +7153,6 @@ menu:
           - GetUsageMonthlyResources
         unstable: []
         order: 28
-    - name: Get hourly usage for Lambda traced invocations
-      url: /api/latest/usage-metering/get-hourly-usage-for-lambda-traced-invocations/
-      identifier: usage-metering-get-hourly-usage-for-lambda-traced-invocations
-      parent: usage-metering
-      generated: true
-      params:
-        versions:
-          - v2
-        operationids:
-          - GetUsageLambdaTracedInvocations
-        unstable: []
-        order: 1
     - name: Get hourly usage by product family
       url: /api/latest/usage-metering/get-hourly-usage-by-product-family/
       identifier: usage-metering-get-hourly-usage-by-product-family
@@ -7055,18 +7213,6 @@ menu:
           - GetBillingDimensionMapping
         unstable: []
         order: 12
-    - name: Get hourly usage for application security
-      url: /api/latest/usage-metering/get-hourly-usage-for-application-security/
-      identifier: usage-metering-get-hourly-usage-for-application-security
-      parent: usage-metering
-      generated: true
-      params:
-        versions:
-          - v2
-        operationids:
-          - GetUsageApplicationSecurityMonitoring
-        unstable: []
-        order: 2
     - name: Revoke a requested temporary grant
       url: /api/latest/usage-metering/revoke-a-requested-temporary-grant/
       identifier: usage-metering-revoke-a-requested-temporary-grant
@@ -7155,54 +7301,6 @@ menu:
           - GetUsageTopAvgMetrics
         unstable: []
         order: 4
-    - name: Get hourly usage for custom metrics
-      url: /api/latest/usage-metering/get-hourly-usage-for-custom-metrics/
-      identifier: usage-metering-get-hourly-usage-for-custom-metrics
-      parent: usage-metering
-      generated: true
-      params:
-        versions:
-          - v1
-        operationids:
-          - GetUsageTimeseries
-        unstable: []
-        order: 10
-    - name: Get hourly usage for synthetics browser checks
-      url: /api/latest/usage-metering/get-hourly-usage-for-synthetics-browser-checks/
-      identifier: usage-metering-get-hourly-usage-for-synthetics-browser-checks
-      parent: usage-metering
-      generated: true
-      params:
-        versions:
-          - v1
-        operationids:
-          - GetUsageSyntheticsBrowser
-        unstable: []
-        order: 14
-    - name: Get hourly usage for synthetics API checks
-      url: /api/latest/usage-metering/get-hourly-usage-for-synthetics-api-checks/
-      identifier: usage-metering-get-hourly-usage-for-synthetics-api-checks
-      parent: usage-metering
-      generated: true
-      params:
-        versions:
-          - v1
-        operationids:
-          - GetUsageSyntheticsAPI
-        unstable: []
-        order: 13
-    - name: Get hourly usage for synthetics checks
-      url: /api/latest/usage-metering/get-hourly-usage-for-synthetics-checks/
-      identifier: usage-metering-get-hourly-usage-for-synthetics-checks
-      parent: usage-metering
-      generated: true
-      params:
-        versions:
-          - v1
-        operationids:
-          - GetUsageSynthetics
-        unstable: []
-        order: 12
     - name: Get usage across your account
       url: /api/latest/usage-metering/get-usage-across-your-account/
       identifier: usage-metering-get-usage-across-your-account
@@ -7215,102 +7313,6 @@ menu:
           - GetUsageSummary
         unstable: []
         order: 5
-    - name: Get hourly usage for SNMP devices
-      url: /api/latest/usage-metering/get-hourly-usage-for-snmp-devices/
-      identifier: usage-metering-get-hourly-usage-for-snmp-devices
-      parent: usage-metering
-      generated: true
-      params:
-        versions:
-          - v1
-        operationids:
-          - GetUsageSNMP
-        unstable: []
-        order: 21
-    - name: Get hourly usage for sensitive data scanner
-      url: /api/latest/usage-metering/get-hourly-usage-for-sensitive-data-scanner/
-      identifier: usage-metering-get-hourly-usage-for-sensitive-data-scanner
-      parent: usage-metering
-      generated: true
-      params:
-        versions:
-          - v1
-        operationids:
-          - GetUsageSDS
-        unstable: []
-        order: 28
-    - name: Get hourly usage for RUM sessions
-      url: /api/latest/usage-metering/get-hourly-usage-for-rum-sessions/
-      identifier: usage-metering-get-hourly-usage-for-rum-sessions
-      parent: usage-metering
-      generated: true
-      params:
-        versions:
-          - v1
-        operationids:
-          - GetUsageRumSessions
-        unstable: []
-        order: 17
-    - name: Get hourly usage for RUM units
-      url: /api/latest/usage-metering/get-hourly-usage-for-rum-units/
-      identifier: usage-metering-get-hourly-usage-for-rum-units
-      parent: usage-metering
-      generated: true
-      params:
-        versions:
-          - v1
-        operationids:
-          - GetUsageRumUnits
-        unstable: []
-        order: 29
-    - name: Get hourly usage for profiled hosts
-      url: /api/latest/usage-metering/get-hourly-usage-for-profiled-hosts/
-      identifier: usage-metering-get-hourly-usage-for-profiled-hosts
-      parent: usage-metering
-      generated: true
-      params:
-        versions:
-          - v1
-        operationids:
-          - GetUsageProfiling
-        unstable: []
-        order: 30
-    - name: Get hourly usage for online archive
-      url: /api/latest/usage-metering/get-hourly-usage-for-online-archive/
-      identifier: usage-metering-get-hourly-usage-for-online-archive
-      parent: usage-metering
-      generated: true
-      params:
-        versions:
-          - v1
-        operationids:
-          - GetUsageOnlineArchive
-        unstable: []
-        order: 32
-    - name: Get hourly usage for network hosts
-      url: /api/latest/usage-metering/get-hourly-usage-for-network-hosts/
-      identifier: usage-metering-get-hourly-usage-for-network-hosts
-      parent: usage-metering
-      generated: true
-      params:
-        versions:
-          - v1
-        operationids:
-          - GetUsageNetworkHosts
-        unstable: []
-        order: 18
-    - name: get hourly usage for network flows
-      url: /api/latest/usage-metering/get-hourly-usage-for-network-flows/
-      identifier: usage-metering-get-hourly-usage-for-network-flows
-      parent: usage-metering
-      generated: true
-      params:
-        versions:
-          - v1
-        operationids:
-          - GetUsageNetworkFlows
-        unstable: []
-        order: 19
     - name: Get monthly usage attribution
       url: /api/latest/usage-metering/get-monthly-usage-attribution/
       identifier: usage-metering-get-monthly-usage-attribution
@@ -7335,78 +7337,6 @@ menu:
           - GetUsageLogsByIndex
         unstable: []
         order: 6
-    - name: Get hourly logs usage by retention
-      url: /api/latest/usage-metering/get-hourly-logs-usage-by-retention/
-      identifier: usage-metering-get-hourly-logs-usage-by-retention
-      parent: usage-metering
-      generated: true
-      params:
-        versions:
-          - v1
-        operationids:
-          - GetUsageLogsByRetention
-        unstable: []
-        order: 7
-    - name: Get hourly usage for logs
-      url: /api/latest/usage-metering/get-hourly-usage-for-logs/
-      identifier: usage-metering-get-hourly-usage-for-logs
-      parent: usage-metering
-      generated: true
-      params:
-        versions:
-          - v1
-        operationids:
-          - GetUsageLogs
-        unstable: []
-        order: 9
-    - name: Get hourly usage for IoT
-      url: /api/latest/usage-metering/get-hourly-usage-for-iot/
-      identifier: usage-metering-get-hourly-usage-for-iot
-      parent: usage-metering
-      generated: true
-      params:
-        versions:
-          - v1
-        operationids:
-          - GetUsageInternetOfThings
-        unstable: []
-        order: 24
-    - name: Get hourly usage for ingested spans
-      url: /api/latest/usage-metering/get-hourly-usage-for-ingested-spans/
-      identifier: usage-metering-get-hourly-usage-for-ingested-spans
-      parent: usage-metering
-      generated: true
-      params:
-        versions:
-          - v1
-        operationids:
-          - GetIngestedSpans
-        unstable: []
-        order: 22
-    - name: Get hourly usage for indexed spans
-      url: /api/latest/usage-metering/get-hourly-usage-for-indexed-spans/
-      identifier: usage-metering-get-hourly-usage-for-indexed-spans
-      parent: usage-metering
-      generated: true
-      params:
-        versions:
-          - v1
-        operationids:
-          - GetUsageIndexedSpans
-        unstable: []
-        order: 11
-    - name: Get hourly usage for incident management
-      url: /api/latest/usage-metering/get-hourly-usage-for-incident-management/
-      identifier: usage-metering-get-hourly-usage-for-incident-management
-      parent: usage-metering
-      generated: true
-      params:
-        versions:
-          - v1
-        operationids:
-          - GetIncidentManagement
-        unstable: []
-        order: 23
     - name: Get hourly usage attribution
       url: /api/latest/usage-metering/get-hourly-usage-attribution/
       identifier: usage-metering-get-hourly-usage-attribution
@@ -7419,78 +7349,6 @@ menu:
           - GetHourlyUsageAttribution
         unstable: []
         order: 1
-    - name: Get hourly usage for hosts and containers
-      url: /api/latest/usage-metering/get-hourly-usage-for-hosts-and-containers/
-      identifier: usage-metering-get-hourly-usage-for-hosts-and-containers
-      parent: usage-metering
-      generated: true
-      params:
-        versions:
-          - v1
-        operationids:
-          - GetUsageHosts
-        unstable: []
-        order: 8
-    - name: Get hourly usage for Fargate
-      url: /api/latest/usage-metering/get-hourly-usage-for-fargate/
-      identifier: usage-metering-get-hourly-usage-for-fargate
-      parent: usage-metering
-      generated: true
-      params:
-        versions:
-          - v1
-        operationids:
-          - GetUsageFargate
-        unstable: []
-        order: 15
-    - name: Get hourly usage for database monitoring
-      url: /api/latest/usage-metering/get-hourly-usage-for-database-monitoring/
-      identifier: usage-metering-get-hourly-usage-for-database-monitoring
-      parent: usage-metering
-      generated: true
-      params:
-        versions:
-          - v1
-        operationids:
-          - GetUsageDBM
-        unstable: []
-        order: 27
-    - name: Get hourly usage for cloud workload security
-      url: /api/latest/usage-metering/get-hourly-usage-for-cloud-workload-security/
-      identifier: usage-metering-get-hourly-usage-for-cloud-workload-security
-      parent: usage-metering
-      generated: true
-      params:
-        versions:
-          - v1
-        operationids:
-          - GetUsageCWS
-        unstable: []
-        order: 26
-    - name: Get hourly usage for CSM Pro
-      url: /api/latest/usage-metering/get-hourly-usage-for-csm-pro/
-      identifier: usage-metering-get-hourly-usage-for-csm-pro
-      parent: usage-metering
-      generated: true
-      params:
-        versions:
-          - v1
-        operationids:
-          - GetUsageCloudSecurityPostureManagement
-        unstable: []
-        order: 25
-    - name: Get hourly usage for CI visibility
-      url: /api/latest/usage-metering/get-hourly-usage-for-ci-visibility/
-      identifier: usage-metering-get-hourly-usage-for-ci-visibility
-      parent: usage-metering
-      generated: true
-      params:
-        versions:
-          - v1
-        operationids:
-          - GetUsageCIApp
-        unstable: []
-        order: 31
     - name: Get billable usage across your account
       url: /api/latest/usage-metering/get-billable-usage-across-your-account/
       identifier: usage-metering-get-billable-usage-across-your-account
@@ -7503,90 +7361,6 @@ menu:
           - GetUsageBillableSummary
         unstable: []
         order: 3
-    - name: Get hourly usage for Lambda
-      url: /api/latest/usage-metering/get-hourly-usage-for-lambda/
-      identifier: usage-metering-get-hourly-usage-for-lambda
-      parent: usage-metering
-      generated: true
-      params:
-        versions:
-          - v1
-        operationids:
-          - GetUsageLambda
-        unstable: []
-        order: 16
-    - name: Get hourly usage for audit logs
-      url: /api/latest/usage-metering/get-hourly-usage-for-audit-logs/
-      identifier: usage-metering-get-hourly-usage-for-audit-logs
-      parent: usage-metering
-      generated: true
-      params:
-        versions:
-          - v1
-        operationids:
-          - GetUsageAuditLogs
-        unstable: []
-        order: 33
-    - name: Get hourly usage for analyzed logs
-      url: /api/latest/usage-metering/get-hourly-usage-for-analyzed-logs/
-      identifier: usage-metering-get-hourly-usage-for-analyzed-logs
-      parent: usage-metering
-      generated: true
-      params:
-        versions:
-          - v1
-        operationids:
-          - GetUsageAnalyzedLogs
-        unstable: []
-        order: 20
-    - name: Get specified monthly custom reports
-      url: /api/latest/usage-metering/get-specified-monthly-custom-reports/
-      identifier: usage-metering-get-specified-monthly-custom-reports
-      parent: usage-metering
-      generated: true
-      params:
-        versions:
-          - v1
-        operationids:
-          - GetSpecifiedMonthlyCustomReports
-        unstable: []
-        order: 37
-    - name: Get the list of available monthly custom reports
-      url: /api/latest/usage-metering/get-the-list-of-available-monthly-custom-reports/
-      identifier: usage-metering-get-the-list-of-available-monthly-custom-reports
-      parent: usage-metering
-      generated: true
-      params:
-        versions:
-          - v1
-        operationids:
-          - GetMonthlyCustomReports
-        unstable: []
-        order: 36
-    - name: Get specified daily custom reports
-      url: /api/latest/usage-metering/get-specified-daily-custom-reports/
-      identifier: usage-metering-get-specified-daily-custom-reports
-      parent: usage-metering
-      generated: true
-      params:
-        versions:
-          - v1
-        operationids:
-          - GetSpecifiedDailyCustomReports
-        unstable: []
-        order: 35
-    - name: Get the list of available daily custom reports
-      url: /api/latest/usage-metering/get-the-list-of-available-daily-custom-reports/
-      identifier: usage-metering-get-the-list-of-available-daily-custom-reports
-      parent: usage-metering
-      generated: true
-      params:
-        versions:
-          - v1
-        operationids:
-          - GetDailyCustomReports
-        unstable: []
-        order: 34
     - name: Users
       url: /api/latest/users/
       identifier: users
@@ -9881,6 +9655,54 @@ menu:
           - AggregateLLMObsExperimentation
         unstable: []
         order: 33
+    - name: Create or update a custom evaluator configuration
+      url: /api/latest/agent-observability/create-or-update-a-custom-evaluator-configuration/
+      identifier: agent-observability-create-or-update-a-custom-evaluator-configuration
+      parent: agent-observability
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - UpdateLLMObsCustomEvalConfig
+        unstable: []
+        order: 26
+    - name: Get a custom evaluator configuration
+      url: /api/latest/agent-observability/get-a-custom-evaluator-configuration/
+      identifier: agent-observability-get-a-custom-evaluator-configuration
+      parent: agent-observability
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetLLMObsCustomEvalConfig
+        unstable: []
+        order: 25
+    - name: Delete a custom evaluator configuration
+      url: /api/latest/agent-observability/delete-a-custom-evaluator-configuration/
+      identifier: agent-observability-delete-a-custom-evaluator-configuration
+      parent: agent-observability
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - DeleteLLMObsCustomEvalConfig
+        unstable: []
+        order: 27
+    - name: List custom evaluator configurations
+      url: /api/latest/agent-observability/list-custom-evaluator-configurations/
+      identifier: agent-observability-list-custom-evaluator-configurations
+      parent: agent-observability
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListLLMObsCustomEvalConfigs
+        unstable: []
+        order: 72
     - name: Update annotation queue label schema
       url: /api/latest/agent-observability/update-annotation-queue-label-schema/
       identifier: agent-observability-update-annotation-queue-label-schema
@@ -10037,58 +9859,6 @@ menu:
           - GetLLMObsAnnotatedInteractionsByTraceIDs
         unstable: []
         order: 39
-    - name: Create or update a custom evaluator configuration
-      url: /api/latest/agent-observability/create-or-update-a-custom-evaluator-configuration/
-      identifier: agent-observability-create-or-update-a-custom-evaluator-configuration
-      parent: agent-observability
-      generated: true
-      params:
-        versions:
-          - v2
-        operationids:
-          - UpdateLLMObsCustomEvalConfig
-        unstable:
-          - v2
-        order: 26
-    - name: Get a custom evaluator configuration
-      url: /api/latest/agent-observability/get-a-custom-evaluator-configuration/
-      identifier: agent-observability-get-a-custom-evaluator-configuration
-      parent: agent-observability
-      generated: true
-      params:
-        versions:
-          - v2
-        operationids:
-          - GetLLMObsCustomEvalConfig
-        unstable:
-          - v2
-        order: 25
-    - name: Delete a custom evaluator configuration
-      url: /api/latest/agent-observability/delete-a-custom-evaluator-configuration/
-      identifier: agent-observability-delete-a-custom-evaluator-configuration
-      parent: agent-observability
-      generated: true
-      params:
-        versions:
-          - v2
-        operationids:
-          - DeleteLLMObsCustomEvalConfig
-        unstable:
-          - v2
-        order: 27
-    - name: List custom evaluator configurations
-      url: /api/latest/agent-observability/list-custom-evaluator-configurations/
-      identifier: agent-observability-list-custom-evaluator-configurations
-      parent: agent-observability
-      generated: true
-      params:
-        versions:
-          - v2
-        operationids:
-          - ListLLMObsCustomEvalConfigs
-        unstable:
-          - v2
-        order: 72
     - name: Agentless Scanning
       url: /api/latest/agentless-scanning/
       identifier: agentless-scanning
@@ -10992,6 +10762,75 @@ menu:
           - ListAuthNMappings
         unstable: []
         order: 4
+    - name: Azure OpenAI Integration
+      url: /api/latest/azure-openai-integration/
+      identifier: azure-openai-integration
+      generated: true
+    - name: Update an Azure OpenAI integration account
+      url: /api/latest/azure-openai-integration/update-an-azure-openai-integration-account/
+      identifier: azure-openai-integration-update-an-azure-openai-integration-account
+      parent: azure-openai-integration
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - UpdateAzureOpenAIIntegrationAccount
+        unstable:
+          - v2
+        order: 4
+    - name: Get an Azure OpenAI integration account
+      url: /api/latest/azure-openai-integration/get-an-azure-openai-integration-account/
+      identifier: azure-openai-integration-get-an-azure-openai-integration-account
+      parent: azure-openai-integration
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetAzureOpenAIIntegrationAccount
+        unstable:
+          - v2
+        order: 3
+    - name: Delete an Azure OpenAI integration account
+      url: /api/latest/azure-openai-integration/delete-an-azure-openai-integration-account/
+      identifier: azure-openai-integration-delete-an-azure-openai-integration-account
+      parent: azure-openai-integration
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - DeleteAzureOpenAIIntegrationAccount
+        unstable:
+          - v2
+        order: 5
+    - name: Create an Azure OpenAI integration account
+      url: /api/latest/azure-openai-integration/create-an-azure-openai-integration-account/
+      identifier: azure-openai-integration-create-an-azure-openai-integration-account
+      parent: azure-openai-integration
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - CreateAzureOpenAIIntegrationAccount
+        unstable:
+          - v2
+        order: 2
+    - name: List Azure OpenAI integration accounts
+      url: /api/latest/azure-openai-integration/list-azure-openai-integration-accounts/
+      identifier: azure-openai-integration-list-azure-openai-integration-accounts
+      parent: azure-openai-integration
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListAzureOpenAIIntegrationAccounts
+        unstable:
+          - v2
+        order: 1
     - name: Bits AI
       url: /api/latest/bits-ai/
       identifier: bits-ai
@@ -11048,7 +10887,7 @@ menu:
           - UpdateSecurityAgentOutreachPolicyRules
         unstable:
           - v2
-        order: 6
+        order: 7
     - name: Remove an allowed outreach domain
       url: /api/latest/bits-security-analyst/remove-an-allowed-outreach-domain/
       identifier: bits-security-analyst-remove-an-allowed-outreach-domain
@@ -11061,7 +10900,7 @@ menu:
           - RemoveSecurityAgentOutreachPolicyDomain
         unstable:
           - v2
-        order: 8
+        order: 9
     - name: Add an allowed outreach domain
       url: /api/latest/bits-security-analyst/add-an-allowed-outreach-domain/
       identifier: bits-security-analyst-add-an-allowed-outreach-domain
@@ -11074,7 +10913,7 @@ menu:
           - AddSecurityAgentOutreachPolicyDomain
         unstable:
           - v2
-        order: 7
+        order: 8
     - name: Update the outreach mode
       url: /api/latest/bits-security-analyst/update-the-outreach-mode/
       identifier: bits-security-analyst-update-the-outreach-mode
@@ -11087,7 +10926,7 @@ menu:
           - UpdateSecurityAgentOutreachMode
         unstable:
           - v2
-        order: 5
+        order: 6
     - name: Get the user outreach policy
       url: /api/latest/bits-security-analyst/get-the-user-outreach-policy/
       identifier: bits-security-analyst-get-the-user-outreach-policy
@@ -11100,7 +10939,7 @@ menu:
           - GetSecurityAgentOutreachPolicy
         unstable:
           - v2
-        order: 4
+        order: 5
     - name: Get a Bits Security Analyst investigation
       url: /api/latest/bits-security-analyst/get-a-bits-security-analyst-investigation/
       identifier: bits-security-analyst-get-a-bits-security-analyst-investigation
@@ -11127,6 +10966,19 @@ menu:
         unstable:
           - v2
         order: 2
+    - name: Create a Bits Security Analyst investigation
+      url: /api/latest/bits-security-analyst/create-a-bits-security-analyst-investigation/
+      identifier: bits-security-analyst-create-a-bits-security-analyst-investigation
+      parent: bits-security-analyst
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - CreateSecurityAgentInvestigation
+        unstable:
+          - v2
+        order: 4
     - name: List Bits Security Analyst investigations
       url: /api/latest/bits-security-analyst/list-bits-security-analyst-investigations/
       identifier: bits-security-analyst-list-bits-security-analyst-investigations
@@ -12668,88 +12520,6 @@ menu:
           - GetAllCaseTypes
         unstable: []
         order: 1
-    - name: Change Management
-      url: /api/latest/change-management/
-      identifier: change-management
-      generated: true
-    - name: Update a change request decision
-      url: /api/latest/change-management/update-a-change-request-decision/
-      identifier: change-management-update-a-change-request-decision
-      parent: change-management
-      generated: true
-      params:
-        versions:
-          - v2
-        operationids:
-          - UpdateChangeRequestDecision
-        unstable:
-          - v2
-        order: 5
-    - name: Delete a change request decision
-      url: /api/latest/change-management/delete-a-change-request-decision/
-      identifier: change-management-delete-a-change-request-decision
-      parent: change-management
-      generated: true
-      params:
-        versions:
-          - v2
-        operationids:
-          - DeleteChangeRequestDecision
-        unstable:
-          - v2
-        order: 6
-    - name: Create a change request branch
-      url: /api/latest/change-management/create-a-change-request-branch/
-      identifier: change-management-create-a-change-request-branch
-      parent: change-management
-      generated: true
-      params:
-        versions:
-          - v2
-        operationids:
-          - CreateChangeRequestBranch
-        unstable:
-          - v2
-        order: 4
-    - name: Update a change request
-      url: /api/latest/change-management/update-a-change-request/
-      identifier: change-management-update-a-change-request
-      parent: change-management
-      generated: true
-      params:
-        versions:
-          - v2
-        operationids:
-          - UpdateChangeRequest
-        unstable:
-          - v2
-        order: 3
-    - name: Get a change request
-      url: /api/latest/change-management/get-a-change-request/
-      identifier: change-management-get-a-change-request
-      parent: change-management
-      generated: true
-      params:
-        versions:
-          - v2
-        operationids:
-          - GetChangeRequest
-        unstable:
-          - v2
-        order: 2
-    - name: Create a change request
-      url: /api/latest/change-management/create-a-change-request/
-      identifier: change-management-create-a-change-request
-      parent: change-management
-      generated: true
-      params:
-        versions:
-          - v2
-        operationids:
-          - CreateChangeRequest
-        unstable:
-          - v2
-        order: 1
     - name: ChatGPT Enterprise Integration
       url: /api/latest/chatgpt-enterprise-integration/
       identifier: chatgpt-enterprise-integration
@@ -12904,7 +12674,7 @@ menu:
           - GetTerraformCloudAuthPersonaMapping
         unstable:
           - v2
-        order: 26
+        order: 27
     - name: Delete an HCP Terraform persona mapping
       url: /api/latest/cloud-authentication/delete-an-hcp-terraform-persona-mapping/
       identifier: cloud-authentication-delete-an-hcp-terraform-persona-mapping
@@ -12917,7 +12687,7 @@ menu:
           - DeleteTerraformCloudAuthPersonaMapping
         unstable:
           - v2
-        order: 28
+        order: 29
     - name: Create an HCP Terraform persona mapping
       url: /api/latest/cloud-authentication/create-an-hcp-terraform-persona-mapping/
       identifier: cloud-authentication-create-an-hcp-terraform-persona-mapping
@@ -12930,7 +12700,7 @@ menu:
           - CreateTerraformCloudAuthPersonaMapping
         unstable:
           - v2
-        order: 27
+        order: 28
     - name: List HCP Terraform persona mappings
       url: /api/latest/cloud-authentication/list-hcp-terraform-persona-mappings/
       identifier: cloud-authentication-list-hcp-terraform-persona-mappings
@@ -12943,7 +12713,7 @@ menu:
           - ListTerraformCloudAuthPersonaMappings
         unstable:
           - v2
-        order: 25
+        order: 26
     - name: Get a Custom OIDC provider
       url: /api/latest/cloud-authentication/get-a-custom-oidc-provider/
       identifier: cloud-authentication-get-a-custom-oidc-provider
@@ -12956,7 +12726,7 @@ menu:
           - GetOIDCCloudAuthProvider
         unstable:
           - v2
-        order: 18
+        order: 19
     - name: Delete a Custom OIDC provider
       url: /api/latest/cloud-authentication/delete-a-custom-oidc-provider/
       identifier: cloud-authentication-delete-a-custom-oidc-provider
@@ -12969,7 +12739,7 @@ menu:
           - DeleteOIDCCloudAuthProvider
         unstable:
           - v2
-        order: 20
+        order: 21
     - name: Create a Custom OIDC provider
       url: /api/latest/cloud-authentication/create-a-custom-oidc-provider/
       identifier: cloud-authentication-create-a-custom-oidc-provider
@@ -12982,7 +12752,7 @@ menu:
           - CreateOIDCCloudAuthProvider
         unstable:
           - v2
-        order: 19
+        order: 20
     - name: List all Custom OIDC providers
       url: /api/latest/cloud-authentication/list-all-custom-oidc-providers/
       identifier: cloud-authentication-list-all-custom-oidc-providers
@@ -12995,7 +12765,7 @@ menu:
           - ListOIDCCloudAuthProviders
         unstable:
           - v2
-        order: 17
+        order: 18
     - name: Get a Custom OIDC persona mapping
       url: /api/latest/cloud-authentication/get-a-custom-oidc-persona-mapping/
       identifier: cloud-authentication-get-a-custom-oidc-persona-mapping
@@ -13008,7 +12778,7 @@ menu:
           - GetOIDCCloudAuthPersonaMapping
         unstable:
           - v2
-        order: 22
+        order: 23
     - name: Delete a Custom OIDC persona mapping
       url: /api/latest/cloud-authentication/delete-a-custom-oidc-persona-mapping/
       identifier: cloud-authentication-delete-a-custom-oidc-persona-mapping
@@ -13021,7 +12791,7 @@ menu:
           - DeleteOIDCCloudAuthPersonaMapping
         unstable:
           - v2
-        order: 24
+        order: 25
     - name: Create a Custom OIDC persona mapping
       url: /api/latest/cloud-authentication/create-a-custom-oidc-persona-mapping/
       identifier: cloud-authentication-create-a-custom-oidc-persona-mapping
@@ -13034,7 +12804,7 @@ menu:
           - CreateOIDCCloudAuthPersonaMapping
         unstable:
           - v2
-        order: 23
+        order: 24
     - name: List all Custom OIDC persona mappings
       url: /api/latest/cloud-authentication/list-all-custom-oidc-persona-mappings/
       identifier: cloud-authentication-list-all-custom-oidc-persona-mappings
@@ -13047,7 +12817,7 @@ menu:
           - ListOIDCCloudAuthPersonaMappings
         unstable:
           - v2
-        order: 21
+        order: 22
     - name: Get a Custom OIDC intake mapping
       url: /api/latest/cloud-authentication/get-a-custom-oidc-intake-mapping/
       identifier: cloud-authentication-get-a-custom-oidc-intake-mapping
@@ -13060,7 +12830,7 @@ menu:
           - GetOIDCCloudAuthIntakeMapping
         unstable:
           - v2
-        order: 30
+        order: 31
     - name: Delete a Custom OIDC intake mapping
       url: /api/latest/cloud-authentication/delete-a-custom-oidc-intake-mapping/
       identifier: cloud-authentication-delete-a-custom-oidc-intake-mapping
@@ -13073,7 +12843,7 @@ menu:
           - DeleteOIDCCloudAuthIntakeMapping
         unstable:
           - v2
-        order: 32
+        order: 33
     - name: Create a Custom OIDC intake mapping
       url: /api/latest/cloud-authentication/create-a-custom-oidc-intake-mapping/
       identifier: cloud-authentication-create-a-custom-oidc-intake-mapping
@@ -13086,7 +12856,7 @@ menu:
           - CreateOIDCCloudAuthIntakeMapping
         unstable:
           - v2
-        order: 31
+        order: 32
     - name: List all Custom OIDC intake mappings
       url: /api/latest/cloud-authentication/list-all-custom-oidc-intake-mappings/
       identifier: cloud-authentication-list-all-custom-oidc-intake-mappings
@@ -13099,7 +12869,7 @@ menu:
           - ListOIDCCloudAuthIntakeMappings
         unstable:
           - v2
-        order: 29
+        order: 30
     - name: Get a GitHub cloud authentication persona mapping
       url: /api/latest/cloud-authentication/get-a-github-cloud-authentication-persona-mapping/
       identifier: cloud-authentication-get-a-github-cloud-authentication-persona-mapping
@@ -13256,6 +13026,19 @@ menu:
         unstable:
           - v2
         order: 1
+    - name: Update an AWS cloud authentication intake mapping
+      url: /api/latest/cloud-authentication/update-an-aws-cloud-authentication-intake-mapping/
+      identifier: cloud-authentication-update-an-aws-cloud-authentication-intake-mapping
+      parent: cloud-authentication
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - UpdateAWSCloudAuthIntakeMapping
+        unstable:
+          - v2
+        order: 17
     - name: Get an AWS cloud authentication intake mapping
       url: /api/latest/cloud-authentication/get-an-aws-cloud-authentication-intake-mapping/
       identifier: cloud-authentication-get-an-aws-cloud-authentication-intake-mapping
@@ -13647,6 +13430,19 @@ menu:
           - ListCostTagDescriptions
         unstable: []
         order: 42
+    - name: Aggregate cost recommendations
+      url: /api/latest/cloud-cost-management/aggregate-cost-recommendations/
+      identifier: cloud-cost-management-aggregate-cost-recommendations
+      parent: cloud-cost-management
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - AggregateCostRecommendations
+        unstable:
+          - v2
+        order: 79
     - name: Search cost recommendations
       url: /api/latest/cloud-cost-management/search-cost-recommendations/
       identifier: cloud-cost-management-search-cost-recommendations
@@ -15756,6 +15552,19 @@ menu:
       url: /api/latest/entity-risk-scores/
       identifier: entity-risk-scores
       generated: true
+    - name: Get Entity Risk Contributors
+      url: /api/latest/entity-risk-scores/get-entity-risk-contributors/
+      identifier: entity-risk-scores-get-entity-risk-contributors
+      parent: entity-risk-scores
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetEntityRiskContributors
+        unstable:
+          - v2
+        order: 3
     - name: Get Entity Risk Score
       url: /api/latest/entity-risk-scores/get-entity-risk-score/
       identifier: entity-risk-scores-get-entity-risk-score
@@ -15786,6 +15595,32 @@ menu:
       url: /api/latest/error-tracking/
       identifier: error-tracking
       generated: true
+    - name: Remove a team owner from an issue
+      url: /api/latest/error-tracking/remove-a-team-owner-from-an-issue/
+      identifier: error-tracking-remove-a-team-owner-from-an-issue
+      parent: error-tracking
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - RemoveErrorTrackingIssueTeamOwner
+        unstable:
+          - v2
+        order: 11
+    - name: Add a team owner to an issue
+      url: /api/latest/error-tracking/add-a-team-owner-to-an-issue/
+      identifier: error-tracking-add-a-team-owner-to-an-issue
+      parent: error-tracking
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - AddErrorTrackingIssueTeamOwner
+        unstable:
+          - v2
+        order: 10
     - name: Update the state of an issue
       url: /api/latest/error-tracking/update-the-state-of-an-issue/
       identifier: error-tracking-update-the-state-of-an-issue
@@ -15898,6 +15733,101 @@ menu:
         unstable:
           - v2
         order: 9
+    - name: Event Pipelines
+      url: /api/latest/event-pipelines/
+      identifier: event-pipelines
+      generated: true
+    - name: Update an event pipeline
+      url: /api/latest/event-pipelines/update-an-event-pipeline/
+      identifier: event-pipelines-update-an-event-pipeline
+      parent: event-pipelines
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - UpdateEventPipeline
+        unstable:
+          - v2
+        order: 4
+    - name: Get an event pipeline
+      url: /api/latest/event-pipelines/get-an-event-pipeline/
+      identifier: event-pipelines-get-an-event-pipeline
+      parent: event-pipelines
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetEventPipeline
+        unstable:
+          - v2
+        order: 3
+    - name: Delete an event pipeline
+      url: /api/latest/event-pipelines/delete-an-event-pipeline/
+      identifier: event-pipelines-delete-an-event-pipeline
+      parent: event-pipelines
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - DeleteEventPipeline
+        unstable:
+          - v2
+        order: 5
+    - name: Create an event pipeline
+      url: /api/latest/event-pipelines/create-an-event-pipeline/
+      identifier: event-pipelines-create-an-event-pipeline
+      parent: event-pipelines
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - CreateEventPipeline
+        unstable:
+          - v2
+        order: 2
+    - name: List event pipelines
+      url: /api/latest/event-pipelines/list-event-pipelines/
+      identifier: event-pipelines-list-event-pipelines
+      parent: event-pipelines
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListEventPipelines
+        unstable:
+          - v2
+        order: 1
+    - name: Update the event pipeline order
+      url: /api/latest/event-pipelines/update-the-event-pipeline-order/
+      identifier: event-pipelines-update-the-event-pipeline-order
+      parent: event-pipelines
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - UpdateEventPipelineOrder
+        unstable:
+          - v2
+        order: 7
+    - name: Get the event pipeline order
+      url: /api/latest/event-pipelines/get-the-event-pipeline-order/
+      identifier: event-pipelines-get-the-event-pipeline-order
+      parent: event-pipelines
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetEventPipelineOrder
+        unstable:
+          - v2
+        order: 6
     - name: Execution Policy
       url: /api/latest/execution-policy/
       identifier: execution-policy
@@ -16971,6 +16901,30 @@ menu:
           - UnarchiveFeatureFlag
         unstable: []
         order: 14
+    - name: Create a flag change suggestion
+      url: /api/latest/feature-flags/create-a-flag-change-suggestion/
+      identifier: feature-flags-create-a-flag-change-suggestion
+      parent: feature-flags
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - CreateFlagSuggestion
+        unstable: []
+        order: 28
+    - name: Set the approval requirement for a feature flag
+      url: /api/latest/feature-flags/set-the-approval-requirement-for-a-feature-flag/
+      identifier: feature-flags-set-the-approval-requirement-for-a-feature-flag
+      parent: feature-flags
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - UpdateFeatureFlagApprovals
+        unstable: []
+        order: 27
     - name: Enable a feature flag in an environment
       url: /api/latest/feature-flags/enable-a-feature-flag-in-an-environment/
       identifier: feature-flags-enable-a-feature-flag-in-an-environment
@@ -17055,6 +17009,78 @@ menu:
           - GetFeatureFlag
         unstable: []
         order: 17
+    - name: Reject a flag change suggestion
+      url: /api/latest/feature-flags/reject-a-flag-change-suggestion/
+      identifier: feature-flags-reject-a-flag-change-suggestion
+      parent: feature-flags
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - RejectFlagSuggestion
+        unstable: []
+        order: 32
+    - name: Approve a flag change suggestion
+      url: /api/latest/feature-flags/approve-a-flag-change-suggestion/
+      identifier: feature-flags-approve-a-flag-change-suggestion
+      parent: feature-flags
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ApproveFlagSuggestion
+        unstable: []
+        order: 30
+    - name: Apply an approved flag change suggestion
+      url: /api/latest/feature-flags/apply-an-approved-flag-change-suggestion/
+      identifier: feature-flags-apply-an-approved-flag-change-suggestion
+      parent: feature-flags
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ApplyFlagSuggestion
+        unstable: []
+        order: 31
+    - name: Get a flag change suggestion
+      url: /api/latest/feature-flags/get-a-flag-change-suggestion/
+      identifier: feature-flags-get-a-flag-change-suggestion
+      parent: feature-flags
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetFlagSuggestion
+        unstable: []
+        order: 29
+    - name: Delete or discard a flag change suggestion
+      url: /api/latest/feature-flags/delete-or-discard-a-flag-change-suggestion/
+      identifier: feature-flags-delete-or-discard-a-flag-change-suggestion
+      parent: feature-flags
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - DeleteFlagSuggestion
+        unstable: []
+        order: 33
+    - name: Archive a saved filter
+      url: /api/latest/feature-flags/archive-a-saved-filter/
+      identifier: feature-flags-archive-a-saved-filter
+      parent: feature-flags
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ArchiveSavedFilter
+        unstable: []
+        order: 36
     - name: Patch a saved filter
       url: /api/latest/feature-flags/patch-a-saved-filter/
       identifier: feature-flags-patch-a-saved-filter
@@ -17079,6 +17105,30 @@ menu:
           - GetSavedFilter
         unstable: []
         order: 23
+    - name: Create a saved filter
+      url: /api/latest/feature-flags/create-a-saved-filter/
+      identifier: feature-flags-create-a-saved-filter
+      parent: feature-flags
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - CreateSavedFilter
+        unstable: []
+        order: 34
+    - name: List saved filters
+      url: /api/latest/feature-flags/list-saved-filters/
+      identifier: feature-flags-list-saved-filters
+      parent: feature-flags
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListSavedFilters
+        unstable: []
+        order: 35
     - name: Export feature flag change history
       url: /api/latest/feature-flags/export-feature-flag-change-history/
       identifier: feature-flags-export-feature-flag-change-history
@@ -17568,6 +17618,309 @@ menu:
           - v2
         operationids:
           - ListForms
+        unstable:
+          - v2
+        order: 1
+    - name: GPU Benchmarks
+      url: /api/latest/gpu-benchmarks/
+      identifier: gpu-benchmarks
+      generated: true
+    - name: Start a GPU benchmark sweep
+      url: /api/latest/gpu-benchmarks/start-a-gpu-benchmark-sweep/
+      identifier: gpu-benchmarks-start-a-gpu-benchmark-sweep
+      parent: gpu-benchmarks
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - CreateGPUBenchmarkSweep
+        unstable:
+          - v2
+        order: 13
+    - name: List the sweeps of a GPU benchmark
+      url: /api/latest/gpu-benchmarks/list-the-sweeps-of-a-gpu-benchmark/
+      identifier: gpu-benchmarks-list-the-sweeps-of-a-gpu-benchmark
+      parent: gpu-benchmarks
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListGPUBenchmarkSweeps
+        unstable:
+          - v2
+        order: 12
+    - name: Start a GPU benchmark run
+      url: /api/latest/gpu-benchmarks/start-a-gpu-benchmark-run/
+      identifier: gpu-benchmarks-start-a-gpu-benchmark-run
+      parent: gpu-benchmarks
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - CreateGPUBenchmarkRun
+        unstable:
+          - v2
+        order: 7
+    - name: List the runs of a GPU benchmark
+      url: /api/latest/gpu-benchmarks/list-the-runs-of-a-gpu-benchmark/
+      identifier: gpu-benchmarks-list-the-runs-of-a-gpu-benchmark
+      parent: gpu-benchmarks
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListGPUBenchmarkRuns
+        unstable:
+          - v2
+        order: 6
+    - name: Update a GPU benchmark
+      url: /api/latest/gpu-benchmarks/update-a-gpu-benchmark/
+      identifier: gpu-benchmarks-update-a-gpu-benchmark
+      parent: gpu-benchmarks
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - UpdateGPUBenchmark
+        unstable:
+          - v2
+        order: 4
+    - name: Get a GPU benchmark
+      url: /api/latest/gpu-benchmarks/get-a-gpu-benchmark/
+      identifier: gpu-benchmarks-get-a-gpu-benchmark
+      parent: gpu-benchmarks
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetGPUBenchmark
+        unstable:
+          - v2
+        order: 3
+    - name: Delete a GPU benchmark
+      url: /api/latest/gpu-benchmarks/delete-a-gpu-benchmark/
+      identifier: gpu-benchmarks-delete-a-gpu-benchmark
+      parent: gpu-benchmarks
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - DeleteGPUBenchmark
+        unstable:
+          - v2
+        order: 5
+    - name: Test the connection to an endpoint
+      url: /api/latest/gpu-benchmarks/test-the-connection-to-an-endpoint/
+      identifier: gpu-benchmarks-test-the-connection-to-an-endpoint
+      parent: gpu-benchmarks
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - TestGPUBenchmarkConnection
+        unstable:
+          - v2
+        order: 17
+    - name: Compare a GPU benchmark sweep
+      url: /api/latest/gpu-benchmarks/compare-a-gpu-benchmark-sweep/
+      identifier: gpu-benchmarks-compare-a-gpu-benchmark-sweep
+      parent: gpu-benchmarks
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - CompareGPUBenchmarkSweep
+        unstable:
+          - v2
+        order: 16
+    - name: Cancel a GPU benchmark sweep
+      url: /api/latest/gpu-benchmarks/cancel-a-gpu-benchmark-sweep/
+      identifier: gpu-benchmarks-cancel-a-gpu-benchmark-sweep
+      parent: gpu-benchmarks
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - CancelGPUBenchmarkSweep
+        unstable:
+          - v2
+        order: 15
+    - name: Get a GPU benchmark sweep
+      url: /api/latest/gpu-benchmarks/get-a-gpu-benchmark-sweep/
+      identifier: gpu-benchmarks-get-a-gpu-benchmark-sweep
+      parent: gpu-benchmarks
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetGPUBenchmarkSweep
+        unstable:
+          - v2
+        order: 14
+    - name: Declare a run's endpoint configuration
+      url: /api/latest/gpu-benchmarks/declare-a-runs-endpoint-configuration/
+      identifier: gpu-benchmarks-declare-a-runs-endpoint-configuration
+      parent: gpu-benchmarks
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - DeclareGPUBenchmarkRunEndpointConfig
+        unstable:
+          - v2
+        order: 11
+    - name: Compare a GPU benchmark run
+      url: /api/latest/gpu-benchmarks/compare-a-gpu-benchmark-run/
+      identifier: gpu-benchmarks-compare-a-gpu-benchmark-run
+      parent: gpu-benchmarks
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - CompareGPUBenchmarkRun
+        unstable:
+          - v2
+        order: 10
+    - name: Cancel a GPU benchmark run
+      url: /api/latest/gpu-benchmarks/cancel-a-gpu-benchmark-run/
+      identifier: gpu-benchmarks-cancel-a-gpu-benchmark-run
+      parent: gpu-benchmarks
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - CancelGPUBenchmarkRun
+        unstable:
+          - v2
+        order: 9
+    - name: Get a GPU benchmark run
+      url: /api/latest/gpu-benchmarks/get-a-gpu-benchmark-run/
+      identifier: gpu-benchmarks-get-a-gpu-benchmark-run
+      parent: gpu-benchmarks
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetGPUBenchmarkRun
+        unstable:
+          - v2
+        order: 8
+    - name: Upload a GPU benchmark dataset part
+      url: /api/latest/gpu-benchmarks/upload-a-gpu-benchmark-dataset-part/
+      identifier: gpu-benchmarks-upload-a-gpu-benchmark-dataset-part
+      parent: gpu-benchmarks
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - UploadGPUBenchmarkDatasetPart
+        unstable:
+          - v2
+        order: 22
+    - name: Complete a GPU benchmark dataset upload
+      url: /api/latest/gpu-benchmarks/complete-a-gpu-benchmark-dataset-upload/
+      identifier: gpu-benchmarks-complete-a-gpu-benchmark-dataset-upload
+      parent: gpu-benchmarks
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - CompleteGPUBenchmarkDataset
+        unstable:
+          - v2
+        order: 23
+    - name: Get a GPU benchmark dataset
+      url: /api/latest/gpu-benchmarks/get-a-gpu-benchmark-dataset/
+      identifier: gpu-benchmarks-get-a-gpu-benchmark-dataset
+      parent: gpu-benchmarks
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetGPUBenchmarkDataset
+        unstable:
+          - v2
+        order: 20
+    - name: Delete a GPU benchmark dataset
+      url: /api/latest/gpu-benchmarks/delete-a-gpu-benchmark-dataset/
+      identifier: gpu-benchmarks-delete-a-gpu-benchmark-dataset
+      parent: gpu-benchmarks
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - DeleteGPUBenchmarkDataset
+        unstable:
+          - v2
+        order: 21
+    - name: Create a GPU benchmark dataset
+      url: /api/latest/gpu-benchmarks/create-a-gpu-benchmark-dataset/
+      identifier: gpu-benchmarks-create-a-gpu-benchmark-dataset
+      parent: gpu-benchmarks
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - CreateGPUBenchmarkDataset
+        unstable:
+          - v2
+        order: 19
+    - name: List GPU benchmark datasets
+      url: /api/latest/gpu-benchmarks/list-gpu-benchmark-datasets/
+      identifier: gpu-benchmarks-list-gpu-benchmark-datasets
+      parent: gpu-benchmarks
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListGPUBenchmarkDatasets
+        unstable:
+          - v2
+        order: 18
+    - name: Create a GPU benchmark
+      url: /api/latest/gpu-benchmarks/create-a-gpu-benchmark/
+      identifier: gpu-benchmarks-create-a-gpu-benchmark
+      parent: gpu-benchmarks
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - CreateGPUBenchmark
+        unstable:
+          - v2
+        order: 2
+    - name: List GPU benchmarks
+      url: /api/latest/gpu-benchmarks/list-gpu-benchmarks/
+      identifier: gpu-benchmarks-list-gpu-benchmarks
+      parent: gpu-benchmarks
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListGPUBenchmarks
         unstable:
           - v2
         order: 1
@@ -20739,7 +21092,7 @@ menu:
         operationids:
           - UpdateUserNotificationRule
         unstable: []
-        order: 22
+        order: 24
     - name: Get an On-Call notification rule for a user
       url: /api/latest/on-call/get-an-on-call-notification-rule-for-a-user/
       identifier: on-call-get-an-on-call-notification-rule-for-a-user
@@ -20751,7 +21104,7 @@ menu:
         operationids:
           - GetUserNotificationRule
         unstable: []
-        order: 21
+        order: 23
     - name: Delete an On-Call notification rule for a user
       url: /api/latest/on-call/delete-an-on-call-notification-rule-for-a-user/
       identifier: on-call-delete-an-on-call-notification-rule-for-a-user
@@ -20763,7 +21116,7 @@ menu:
         operationids:
           - DeleteUserNotificationRule
         unstable: []
-        order: 20
+        order: 22
     - name: Create an On-Call notification rule for a user
       url: /api/latest/on-call/create-an-on-call-notification-rule-for-a-user/
       identifier: on-call-create-an-on-call-notification-rule-for-a-user
@@ -20775,7 +21128,7 @@ menu:
         operationids:
           - CreateUserNotificationRule
         unstable: []
-        order: 18
+        order: 20
     - name: List On-Call notification rules for a user
       url: /api/latest/on-call/list-on-call-notification-rules-for-a-user/
       identifier: on-call-list-on-call-notification-rules-for-a-user
@@ -20787,7 +21140,7 @@ menu:
         operationids:
           - ListUserNotificationRules
         unstable: []
-        order: 19
+        order: 21
     - name: Get an On-Call notification channel for a user
       url: /api/latest/on-call/get-an-on-call-notification-channel-for-a-user/
       identifier: on-call-get-an-on-call-notification-channel-for-a-user
@@ -20799,7 +21152,7 @@ menu:
         operationids:
           - GetUserNotificationChannel
         unstable: []
-        order: 15
+        order: 17
     - name: Delete an On-Call notification channel for a user
       url: /api/latest/on-call/delete-an-on-call-notification-channel-for-a-user/
       identifier: on-call-delete-an-on-call-notification-channel-for-a-user
@@ -20811,7 +21164,7 @@ menu:
         operationids:
           - DeleteUserNotificationChannel
         unstable: []
-        order: 14
+        order: 16
     - name: Create an On-Call notification channel for a user
       url: /api/latest/on-call/create-an-on-call-notification-channel-for-a-user/
       identifier: on-call-create-an-on-call-notification-channel-for-a-user
@@ -20823,7 +21176,7 @@ menu:
         operationids:
           - CreateUserNotificationChannel
         unstable: []
-        order: 17
+        order: 19
     - name: List On-Call notification channels for a user
       url: /api/latest/on-call/list-on-call-notification-channels-for-a-user/
       identifier: on-call-list-on-call-notification-channels-for-a-user
@@ -20835,7 +21188,7 @@ menu:
         operationids:
           - ListUserNotificationChannels
         unstable: []
-        order: 16
+        order: 18
     - name: Set On-Call team routing rules
       url: /api/latest/on-call/set-on-call-team-routing-rules/
       identifier: on-call-set-on-call-team-routing-rules
@@ -20872,6 +21225,30 @@ menu:
           - GetTeamOnCallUsers
         unstable: []
         order: 13
+    - name: Get On-Call team
+      url: /api/latest/on-call/get-on-call-team/
+      identifier: on-call-get-on-call-team
+      parent: on-call
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetOnCallTeam
+        unstable: []
+        order: 15
+    - name: List On-Call teams
+      url: /api/latest/on-call/list-on-call-teams/
+      identifier: on-call-list-on-call-teams
+      parent: on-call
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListOnCallTeams
+        unstable: []
+        order: 14
     - name: Get on-call responders for a schedule
       url: /api/latest/on-call/get-on-call-responders-for-a-schedule/
       identifier: on-call-get-on-call-responders-for-a-schedule
@@ -20883,7 +21260,7 @@ menu:
         operationids:
           - GetScheduleOnCallResponders
         unstable: []
-        order: 23
+        order: 25
     - name: Delete On-Call schedule override
       url: /api/latest/on-call/delete-on-call-schedule-override/
       identifier: on-call-delete-on-call-schedule-override
@@ -20895,7 +21272,7 @@ menu:
         operationids:
           - DeleteScheduleOverride
         unstable: []
-        order: 27
+        order: 29
     - name: Create On-Call schedule overrides
       url: /api/latest/on-call/create-on-call-schedule-overrides/
       identifier: on-call-create-on-call-schedule-overrides
@@ -20907,7 +21284,7 @@ menu:
         operationids:
           - CreateScheduleOverrides
         unstable: []
-        order: 26
+        order: 28
     - name: List On-Call schedule overrides
       url: /api/latest/on-call/list-on-call-schedule-overrides/
       identifier: on-call-list-on-call-schedule-overrides
@@ -20919,7 +21296,7 @@ menu:
         operationids:
           - ListScheduleOverrides
         unstable: []
-        order: 25
+        order: 27
     - name: Get scheduled on-call user
       url: /api/latest/on-call/get-scheduled-on-call-user/
       identifier: on-call-get-scheduled-on-call-user
@@ -20991,7 +21368,7 @@ menu:
         operationids:
           - ListOnCallSchedules
         unstable: []
-        order: 24
+        order: 26
     - name: Create On-Call Page comment
       url: /api/latest/on-call/create-on-call-page-comment/
       identifier: on-call-create-on-call-page-comment
@@ -21003,7 +21380,7 @@ menu:
         operationids:
           - CreateOnCallPageComment
         unstable: []
-        order: 30
+        order: 32
     - name: Get On-Call Page
       url: /api/latest/on-call/get-on-call-page/
       identifier: on-call-get-on-call-page
@@ -21015,7 +21392,7 @@ menu:
         operationids:
           - GetOnCallPage
         unstable: []
-        order: 29
+        order: 31
     - name: Create On-Call Page
       url: /api/latest/on-call/create-on-call-page/
       identifier: on-call-create-on-call-page
@@ -21039,7 +21416,7 @@ menu:
         operationids:
           - ListOnCallPages
         unstable: []
-        order: 28
+        order: 30
     - name: Update On-Call escalation policy
       url: /api/latest/on-call/update-on-call-escalation-policy/
       identifier: on-call-update-on-call-escalation-policy
@@ -21152,6 +21529,75 @@ menu:
           - AcknowledgeOnCallPage
         unstable: []
         order: 2
+    - name: OpenAI Audit Logs Integration
+      url: /api/latest/openai-audit-logs-integration/
+      identifier: openai-audit-logs-integration
+      generated: true
+    - name: Update an OpenAI Audit Logs integration account
+      url: /api/latest/openai-audit-logs-integration/update-an-openai-audit-logs-integration-account/
+      identifier: openai-audit-logs-integration-update-an-openai-audit-logs-integration-account
+      parent: openai-audit-logs-integration
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - UpdateOpenAIAuditLogsIntegrationAccount
+        unstable:
+          - v2
+        order: 4
+    - name: Get an OpenAI Audit Logs integration account
+      url: /api/latest/openai-audit-logs-integration/get-an-openai-audit-logs-integration-account/
+      identifier: openai-audit-logs-integration-get-an-openai-audit-logs-integration-account
+      parent: openai-audit-logs-integration
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetOpenAIAuditLogsIntegrationAccount
+        unstable:
+          - v2
+        order: 3
+    - name: Delete an OpenAI Audit Logs integration account
+      url: /api/latest/openai-audit-logs-integration/delete-an-openai-audit-logs-integration-account/
+      identifier: openai-audit-logs-integration-delete-an-openai-audit-logs-integration-account
+      parent: openai-audit-logs-integration
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - DeleteOpenAIAuditLogsIntegrationAccount
+        unstable:
+          - v2
+        order: 5
+    - name: Create an OpenAI Audit Logs integration account
+      url: /api/latest/openai-audit-logs-integration/create-an-openai-audit-logs-integration-account/
+      identifier: openai-audit-logs-integration-create-an-openai-audit-logs-integration-account
+      parent: openai-audit-logs-integration
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - CreateOpenAIAuditLogsIntegrationAccount
+        unstable:
+          - v2
+        order: 2
+    - name: List OpenAI Audit Logs integration accounts
+      url: /api/latest/openai-audit-logs-integration/list-openai-audit-logs-integration-accounts/
+      identifier: openai-audit-logs-integration-list-openai-audit-logs-integration-accounts
+      parent: openai-audit-logs-integration
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListOpenAIAuditLogsIntegrationAccounts
+        unstable:
+          - v2
+        order: 1
     - name: OpenAI Codex Integration
       url: /api/latest/openai-codex-integration/
       identifier: openai-codex-integration
@@ -21218,6 +21664,144 @@ menu:
           - v2
         operationids:
           - ListOpenAICodexIntegrationAccounts
+        unstable:
+          - v2
+        order: 1
+    - name: OpenAI Model Inference Integration
+      url: /api/latest/openai-model-inference-integration/
+      identifier: openai-model-inference-integration
+      generated: true
+    - name: Update an OpenAI Model Inference account
+      url: /api/latest/openai-model-inference-integration/update-an-openai-model-inference-account/
+      identifier: openai-model-inference-integration-update-an-openai-model-inference-account
+      parent: openai-model-inference-integration
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - UpdateOpenAIModelInferenceIntegrationAccount
+        unstable:
+          - v2
+        order: 4
+    - name: Get an OpenAI Model Inference account
+      url: /api/latest/openai-model-inference-integration/get-an-openai-model-inference-account/
+      identifier: openai-model-inference-integration-get-an-openai-model-inference-account
+      parent: openai-model-inference-integration
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetOpenAIModelInferenceIntegrationAccount
+        unstable:
+          - v2
+        order: 3
+    - name: Delete an OpenAI Model Inference account
+      url: /api/latest/openai-model-inference-integration/delete-an-openai-model-inference-account/
+      identifier: openai-model-inference-integration-delete-an-openai-model-inference-account
+      parent: openai-model-inference-integration
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - DeleteOpenAIModelInferenceIntegrationAccount
+        unstable:
+          - v2
+        order: 5
+    - name: Create an OpenAI Model Inference account
+      url: /api/latest/openai-model-inference-integration/create-an-openai-model-inference-account/
+      identifier: openai-model-inference-integration-create-an-openai-model-inference-account
+      parent: openai-model-inference-integration
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - CreateOpenAIModelInferenceIntegrationAccount
+        unstable:
+          - v2
+        order: 2
+    - name: List OpenAI Model Inference accounts
+      url: /api/latest/openai-model-inference-integration/list-openai-model-inference-accounts/
+      identifier: openai-model-inference-integration-list-openai-model-inference-accounts
+      parent: openai-model-inference-integration
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListOpenAIModelInferenceIntegrationAccounts
+        unstable:
+          - v2
+        order: 1
+    - name: OpenAI Usage And Costs Integration
+      url: /api/latest/openai-usage-and-costs-integration/
+      identifier: openai-usage-and-costs-integration
+      generated: true
+    - name: Update an OpenAI Usage and Costs account
+      url: /api/latest/openai-usage-and-costs-integration/update-an-openai-usage-and-costs-account/
+      identifier: openai-usage-and-costs-integration-update-an-openai-usage-and-costs-account
+      parent: openai-usage-and-costs-integration
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - UpdateOpenAIUsageAndCostsIntegrationAccount
+        unstable:
+          - v2
+        order: 4
+    - name: Get an OpenAI Usage and Costs account
+      url: /api/latest/openai-usage-and-costs-integration/get-an-openai-usage-and-costs-account/
+      identifier: openai-usage-and-costs-integration-get-an-openai-usage-and-costs-account
+      parent: openai-usage-and-costs-integration
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetOpenAIUsageAndCostsIntegrationAccount
+        unstable:
+          - v2
+        order: 3
+    - name: Delete an OpenAI Usage and Costs account
+      url: /api/latest/openai-usage-and-costs-integration/delete-an-openai-usage-and-costs-account/
+      identifier: openai-usage-and-costs-integration-delete-an-openai-usage-and-costs-account
+      parent: openai-usage-and-costs-integration
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - DeleteOpenAIUsageAndCostsIntegrationAccount
+        unstable:
+          - v2
+        order: 5
+    - name: Create an OpenAI Usage and Costs account
+      url: /api/latest/openai-usage-and-costs-integration/create-an-openai-usage-and-costs-account/
+      identifier: openai-usage-and-costs-integration-create-an-openai-usage-and-costs-account
+      parent: openai-usage-and-costs-integration
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - CreateOpenAIUsageAndCostsIntegrationAccount
+        unstable:
+          - v2
+        order: 2
+    - name: List OpenAI Usage and Costs accounts
+      url: /api/latest/openai-usage-and-costs-integration/list-openai-usage-and-costs-accounts/
+      identifier: openai-usage-and-costs-integration-list-openai-usage-and-costs-accounts
+      parent: openai-usage-and-costs-integration
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListOpenAIUsageAndCostsIntegrationAccounts
         unstable:
           - v2
         order: 1
@@ -21333,6 +21917,23 @@ menu:
           - ListOpsgenieAccounts
         unstable: []
         order: 6
+    - name: Orchestration
+      url: /api/latest/orchestration/
+      identifier: orchestration
+      generated: true
+    - name: Get periodic cluster autoscaling recommendations
+      url: /api/latest/orchestration/get-periodic-cluster-autoscaling-recommendations/
+      identifier: orchestration-get-periodic-cluster-autoscaling-recommendations
+      parent: orchestration
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetClusterAutoscalingPeriodicRecommendations
+        unstable:
+          - v2
+        order: 1
     - name: Org Authorized Clients
       url: /api/latest/org-authorized-clients/
       identifier: org-authorized-clients
@@ -22083,8 +22684,7 @@ menu:
           - v2
         operationids:
           - GetServiceRepositoryInfo
-        unstable:
-          - v2
+        unstable: []
         order: 14
     - name: Restore source maps
       url: /api/latest/rum/restore-source-maps/
@@ -22096,8 +22696,7 @@ menu:
           - v2
         operationids:
           - RestoreSourcemaps
-        unstable:
-          - v2
+        unstable: []
         order: 13
     - name: List source maps
       url: /api/latest/rum/list-source-maps/
@@ -22109,8 +22708,7 @@ menu:
           - v2
         operationids:
           - ListSourcemaps
-        unstable:
-          - v2
+        unstable: []
         order: 12
     - name: Get a JavaScript source map
       url: /api/latest/rum/get-a-javascript-source-map/
@@ -22122,8 +22720,7 @@ menu:
           - v2
         operationids:
           - GetSourcemaps
-        unstable:
-          - v2
+        unstable: []
         order: 10
     - name: Delete source maps
       url: /api/latest/rum/delete-source-maps/
@@ -22135,8 +22732,7 @@ menu:
           - v2
         operationids:
           - DeleteSourcemaps
-        unstable:
-          - v2
+        unstable: []
         order: 11
     - name: Aggregate RUM session timeseries
       url: /api/latest/rum/aggregate-rum-session-timeseries/
@@ -22222,6 +22818,30 @@ menu:
           - DeleteRUMApplication
         unstable: []
         order: 6
+    - name: Update GeoIP processing configuration
+      url: /api/latest/rum/update-geoip-processing-configuration/
+      identifier: rum-update-geoip-processing-configuration
+      parent: rum
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - UpdateRUMGeoIPProcessing
+        unstable: []
+        order: 18
+    - name: Get GeoIP processing configuration
+      url: /api/latest/rum/get-geoip-processing-configuration/
+      identifier: rum-get-geoip-processing-configuration
+      parent: rum
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetRUMGeoIPProcessing
+        unstable: []
+        order: 17
     - name: Create a new RUM application
       url: /api/latest/rum/create-a-new-rum-application/
       identifier: rum-create-a-new-rum-application
@@ -22258,6 +22878,153 @@ menu:
           - AggregateRUMEvents
         unstable: []
         order: 3
+    - name: RUM Audience Management
+      url: /api/latest/rum-audience-management/
+      identifier: rum-audience-management
+      generated: true
+    - name: List connections
+      url: /api/latest/rum-audience-management/list-connections/
+      identifier: rum-audience-management-list-connections
+      parent: rum-audience-management
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListConnections
+        unstable:
+          - v2
+        order: 7
+    - name: Delete connection
+      url: /api/latest/rum-audience-management/delete-connection/
+      identifier: rum-audience-management-delete-connection
+      parent: rum-audience-management
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - DeleteConnection
+        unstable:
+          - v2
+        order: 6
+    - name: Update connection
+      url: /api/latest/rum-audience-management/update-connection/
+      identifier: rum-audience-management-update-connection
+      parent: rum-audience-management
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - UpdateConnection
+        unstable:
+          - v2
+        order: 3
+    - name: Create connection
+      url: /api/latest/rum-audience-management/create-connection/
+      identifier: rum-audience-management-create-connection
+      parent: rum-audience-management
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - CreateConnection
+        unstable:
+          - v2
+        order: 2
+    - name: Get mapping
+      url: /api/latest/rum-audience-management/get-mapping/
+      identifier: rum-audience-management-get-mapping
+      parent: rum-audience-management
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetMapping
+        unstable:
+          - v2
+        order: 10
+    - name: Delete a user profile
+      url: /api/latest/rum-audience-management/delete-a-user-profile/
+      identifier: rum-audience-management-delete-a-user-profile
+      parent: rum-audience-management
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - DeleteUserProfile
+        unstable:
+          - v2
+        order: 11
+    - name: Query users
+      url: /api/latest/rum-audience-management/query-users/
+      identifier: rum-audience-management-query-users
+      parent: rum-audience-management
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - QueryUsers
+        unstable:
+          - v2
+        order: 8
+    - name: Get user facet info
+      url: /api/latest/rum-audience-management/get-user-facet-info/
+      identifier: rum-audience-management-get-user-facet-info
+      parent: rum-audience-management
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetUserFacetInfo
+        unstable:
+          - v2
+        order: 9
+    - name: Query event filtered users
+      url: /api/latest/rum-audience-management/query-event-filtered-users/
+      identifier: rum-audience-management-query-event-filtered-users
+      parent: rum-audience-management
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - QueryEventFilteredUsers
+        unstable:
+          - v2
+        order: 4
+    - name: Query accounts
+      url: /api/latest/rum-audience-management/query-accounts/
+      identifier: rum-audience-management-query-accounts
+      parent: rum-audience-management
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - QueryAccounts
+        unstable:
+          - v2
+        order: 1
+    - name: Get account facet info
+      url: /api/latest/rum-audience-management/get-account-facet-info/
+      identifier: rum-audience-management-get-account-facet-info
+      parent: rum-audience-management
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetAccountFacetInfo
+        unstable:
+          - v2
+        order: 5
     - name: RUM Config
       url: /api/latest/rum-config/
       identifier: rum-config
@@ -22271,7 +23038,7 @@ menu:
         versions:
           - v2
         operationids:
-          - CreateRumConfig
+          - CreateRUMConfig
         unstable:
           - v2
         order: 2
@@ -22284,7 +23051,7 @@ menu:
         versions:
           - v2
         operationids:
-          - UpdateRumConfig
+          - UpdateRUMConfig
         unstable:
           - v2
         order: 3
@@ -22297,7 +23064,7 @@ menu:
         versions:
           - v2
         operationids:
-          - GetRumConfig
+          - GetRUMConfig
         unstable:
           - v2
         order: 1
@@ -22381,6 +23148,70 @@ menu:
           - v2
         operationids:
           - ListRUMArchiveConfigs
+        unstable: []
+        order: 1
+    - name: RUM Metrics
+      url: /api/latest/rum-metrics/
+      identifier: rum-metrics
+      generated: true
+    - name: Update a RUM-based metric
+      url: /api/latest/rum-metrics/update-a-rum-based-metric/
+      identifier: rum-metrics-update-a-rum-based-metric
+      parent: rum-metrics
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - UpdateRUMMetric
+        unstable: []
+        order: 4
+    - name: Get a RUM-based metric
+      url: /api/latest/rum-metrics/get-a-rum-based-metric/
+      identifier: rum-metrics-get-a-rum-based-metric
+      parent: rum-metrics
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetRUMMetric
+        unstable: []
+        order: 3
+    - name: Delete a RUM-based metric
+      url: /api/latest/rum-metrics/delete-a-rum-based-metric/
+      identifier: rum-metrics-delete-a-rum-based-metric
+      parent: rum-metrics
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - DeleteRUMMetric
+        unstable: []
+        order: 5
+    - name: Create a RUM-based metric
+      url: /api/latest/rum-metrics/create-a-rum-based-metric/
+      identifier: rum-metrics-create-a-rum-based-metric
+      parent: rum-metrics
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - CreateRUMMetric
+        unstable: []
+        order: 2
+    - name: Get all RUM-based metrics
+      url: /api/latest/rum-metrics/get-all-rum-based-metrics/
+      identifier: rum-metrics-get-all-rum-based-metrics
+      parent: rum-metrics
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListRUMMetrics
         unstable: []
         order: 1
     - name: RUM Operations
@@ -22596,7 +23427,7 @@ menu:
         versions:
           - v2
         operationids:
-          - UpdateRumSdkConfig
+          - UpdateRUMSdkConfig
         unstable:
           - v2
         order: 2
@@ -22609,10 +23440,414 @@ menu:
         versions:
           - v2
         operationids:
-          - GetRumSdkConfig
+          - GetRUMSdkConfig
         unstable:
           - v2
         order: 1
+    - name: RUM Replay Heatmaps
+      url: /api/latest/rum-replay-heatmaps/
+      identifier: rum-replay-heatmaps
+      generated: true
+    - name: Update replay heatmap snapshot
+      url: /api/latest/rum-replay-heatmaps/update-replay-heatmap-snapshot/
+      identifier: rum-replay-heatmaps-update-replay-heatmap-snapshot
+      parent: rum-replay-heatmaps
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - UpdateReplayHeatmapSnapshot
+        unstable: []
+        order: 3
+    - name: Delete replay heatmap snapshot
+      url: /api/latest/rum-replay-heatmaps/delete-replay-heatmap-snapshot/
+      identifier: rum-replay-heatmaps-delete-replay-heatmap-snapshot
+      parent: rum-replay-heatmaps
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - DeleteReplayHeatmapSnapshot
+        unstable: []
+        order: 4
+    - name: Create replay heatmap snapshot
+      url: /api/latest/rum-replay-heatmaps/create-replay-heatmap-snapshot/
+      identifier: rum-replay-heatmaps-create-replay-heatmap-snapshot
+      parent: rum-replay-heatmaps
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - CreateReplayHeatmapSnapshot
+        unstable: []
+        order: 1
+    - name: List replay heatmap snapshots
+      url: /api/latest/rum-replay-heatmaps/list-replay-heatmap-snapshots/
+      identifier: rum-replay-heatmaps-list-replay-heatmap-snapshots
+      parent: rum-replay-heatmaps
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListReplayHeatmapSnapshots
+        unstable: []
+        order: 2
+    - name: RUM Replay Playlists
+      url: /api/latest/rum-replay-playlists/
+      identifier: rum-replay-playlists
+      generated: true
+    - name: Add RUM replay session to playlist
+      url: /api/latest/rum-replay-playlists/add-rum-replay-session-to-playlist/
+      identifier: rum-replay-playlists-add-rum-replay-session-to-playlist
+      parent: rum-replay-playlists
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - AddRUMReplaySessionToPlaylist
+        unstable: []
+        order: 8
+    - name: Remove RUM replay session from playlist
+      url: /api/latest/rum-replay-playlists/remove-rum-replay-session-from-playlist/
+      identifier: rum-replay-playlists-remove-rum-replay-session-from-playlist
+      parent: rum-replay-playlists
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - RemoveRUMReplaySessionFromPlaylist
+        unstable: []
+        order: 9
+    - name: List RUM replay playlist sessions
+      url: /api/latest/rum-replay-playlists/list-rum-replay-playlist-sessions/
+      identifier: rum-replay-playlists-list-rum-replay-playlist-sessions
+      parent: rum-replay-playlists
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListRUMReplayPlaylistSessions
+        unstable: []
+        order: 3
+    - name: Bulk remove RUM replay playlist sessions
+      url: /api/latest/rum-replay-playlists/bulk-remove-rum-replay-playlist-sessions/
+      identifier: rum-replay-playlists-bulk-remove-rum-replay-playlist-sessions
+      parent: rum-replay-playlists
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - BulkRemoveRUMReplayPlaylistSessions
+        unstable: []
+        order: 4
+    - name: Update RUM replay playlist
+      url: /api/latest/rum-replay-playlists/update-rum-replay-playlist/
+      identifier: rum-replay-playlists-update-rum-replay-playlist
+      parent: rum-replay-playlists
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - UpdateRUMReplayPlaylist
+        unstable: []
+        order: 6
+    - name: Get RUM replay playlist
+      url: /api/latest/rum-replay-playlists/get-rum-replay-playlist/
+      identifier: rum-replay-playlists-get-rum-replay-playlist
+      parent: rum-replay-playlists
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetRUMReplayPlaylist
+        unstable: []
+        order: 5
+    - name: Delete RUM replay playlist
+      url: /api/latest/rum-replay-playlists/delete-rum-replay-playlist/
+      identifier: rum-replay-playlists-delete-rum-replay-playlist
+      parent: rum-replay-playlists
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - DeleteRUMReplayPlaylist
+        unstable: []
+        order: 7
+    - name: Create RUM replay playlist
+      url: /api/latest/rum-replay-playlists/create-rum-replay-playlist/
+      identifier: rum-replay-playlists-create-rum-replay-playlist
+      parent: rum-replay-playlists
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - CreateRUMReplayPlaylist
+        unstable: []
+        order: 1
+    - name: List RUM replay playlists
+      url: /api/latest/rum-replay-playlists/list-rum-replay-playlists/
+      identifier: rum-replay-playlists-list-rum-replay-playlists
+      parent: rum-replay-playlists
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListRUMReplayPlaylists
+        unstable: []
+        order: 2
+    - name: RUM Replay Sessions
+      url: /api/latest/rum-replay-sessions/
+      identifier: rum-replay-sessions
+      generated: true
+    - name: Get segments
+      url: /api/latest/rum-replay-sessions/get-segments/
+      identifier: rum-replay-sessions-get-segments
+      parent: rum-replay-sessions
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetSegments
+        unstable: []
+        order: 1
+    - name: RUM Replay Viewership
+      url: /api/latest/rum-replay-viewership/
+      identifier: rum-replay-viewership
+      generated: true
+    - name: List RUM replay viewership history sessions
+      url: /api/latest/rum-replay-viewership/list-rum-replay-viewership-history-sessions/
+      identifier: rum-replay-viewership-list-rum-replay-viewership-history-sessions
+      parent: rum-replay-viewership
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListRUMReplayViewershipHistorySessions
+        unstable: []
+        order: 1
+    - name: Create RUM replay session watch
+      url: /api/latest/rum-replay-viewership/create-rum-replay-session-watch/
+      identifier: rum-replay-viewership-create-rum-replay-session-watch
+      parent: rum-replay-viewership
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - CreateRUMReplaySessionWatch
+        unstable: []
+        order: 2
+    - name: Delete RUM replay session watch
+      url: /api/latest/rum-replay-viewership/delete-rum-replay-session-watch/
+      identifier: rum-replay-viewership-delete-rum-replay-session-watch
+      parent: rum-replay-viewership
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - DeleteRUMReplaySessionWatch
+        unstable: []
+        order: 3
+    - name: List RUM replay session watchers
+      url: /api/latest/rum-replay-viewership/list-rum-replay-session-watchers/
+      identifier: rum-replay-viewership-list-rum-replay-session-watchers
+      parent: rum-replay-viewership
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListRUMReplaySessionWatchers
+        unstable: []
+        order: 4
+    - name: RUM Retention Filters
+      url: /api/latest/rum-retention-filters/
+      identifier: rum-retention-filters
+      generated: true
+    - name: Update a RUM retention filter
+      url: /api/latest/rum-retention-filters/update-a-rum-retention-filter/
+      identifier: rum-retention-filters-update-a-rum-retention-filter
+      parent: rum-retention-filters
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - UpdateRetentionFilter
+        unstable: []
+        order: 4
+    - name: Get a RUM retention filter
+      url: /api/latest/rum-retention-filters/get-a-rum-retention-filter/
+      identifier: rum-retention-filters-get-a-rum-retention-filter
+      parent: rum-retention-filters
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetRetentionFilter
+        unstable: []
+        order: 2
+    - name: Delete a RUM retention filter
+      url: /api/latest/rum-retention-filters/delete-a-rum-retention-filter/
+      identifier: rum-retention-filters-delete-a-rum-retention-filter
+      parent: rum-retention-filters
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - DeleteRetentionFilter
+        unstable: []
+        order: 5
+    - name: Update a permanent RUM retention filter
+      url: /api/latest/rum-retention-filters/update-a-permanent-rum-retention-filter/
+      identifier: rum-retention-filters-update-a-permanent-rum-retention-filter
+      parent: rum-retention-filters
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - UpdatePermanentRetentionFilter
+        unstable: []
+        order: 9
+    - name: Get a permanent RUM retention filter
+      url: /api/latest/rum-retention-filters/get-a-permanent-rum-retention-filter/
+      identifier: rum-retention-filters-get-a-permanent-rum-retention-filter
+      parent: rum-retention-filters
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetPermanentRetentionFilter
+        unstable: []
+        order: 8
+    - name: Get all permanent RUM retention filters
+      url: /api/latest/rum-retention-filters/get-all-permanent-rum-retention-filters/
+      identifier: rum-retention-filters-get-all-permanent-rum-retention-filters
+      parent: rum-retention-filters
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListPermanentRetentionFilters
+        unstable: []
+        order: 7
+    - name: Update a RUM exclusion filter
+      url: /api/latest/rum-retention-filters/update-a-rum-exclusion-filter/
+      identifier: rum-retention-filters-update-a-rum-exclusion-filter
+      parent: rum-retention-filters
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - UpdateExclusionFilter
+        unstable: []
+        order: 13
+    - name: Get a RUM exclusion filter
+      url: /api/latest/rum-retention-filters/get-a-rum-exclusion-filter/
+      identifier: rum-retention-filters-get-a-rum-exclusion-filter
+      parent: rum-retention-filters
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetExclusionFilter
+        unstable: []
+        order: 11
+    - name: Delete a RUM exclusion filter
+      url: /api/latest/rum-retention-filters/delete-a-rum-exclusion-filter/
+      identifier: rum-retention-filters-delete-a-rum-exclusion-filter
+      parent: rum-retention-filters
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - DeleteExclusionFilter
+        unstable: []
+        order: 14
+    - name: Create a RUM exclusion filter
+      url: /api/latest/rum-retention-filters/create-a-rum-exclusion-filter/
+      identifier: rum-retention-filters-create-a-rum-exclusion-filter
+      parent: rum-retention-filters
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - CreateExclusionFilter
+        unstable: []
+        order: 12
+    - name: Get all RUM exclusion filters
+      url: /api/latest/rum-retention-filters/get-all-rum-exclusion-filters/
+      identifier: rum-retention-filters-get-all-rum-exclusion-filters
+      parent: rum-retention-filters
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListExclusionFilters
+        unstable: []
+        order: 10
+    - name: Create a RUM retention filter
+      url: /api/latest/rum-retention-filters/create-a-rum-retention-filter/
+      identifier: rum-retention-filters-create-a-rum-retention-filter
+      parent: rum-retention-filters
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - CreateRetentionFilter
+        unstable: []
+        order: 3
+    - name: Get all RUM retention filters
+      url: /api/latest/rum-retention-filters/get-all-rum-retention-filters/
+      identifier: rum-retention-filters-get-all-rum-retention-filters
+      parent: rum-retention-filters
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListRetentionFilters
+        unstable: []
+        order: 1
+    - name: Order RUM retention filters
+      url: /api/latest/rum-retention-filters/order-rum-retention-filters/
+      identifier: rum-retention-filters-order-rum-retention-filters
+      parent: rum-retention-filters
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - OrderRetentionFilters
+        unstable: []
+        order: 6
     - name: RUM Retention Quotas
       url: /api/latest/rum-retention-quotas/
       identifier: rum-retention-quotas
@@ -22626,7 +23861,7 @@ menu:
         versions:
           - v2
         operationids:
-          - UpsertRumQuotaConfig
+          - UpsertRUMQuotaConfig
         unstable: []
         order: 2
     - name: Get a RUM retention quota configuration
@@ -22638,7 +23873,7 @@ menu:
         versions:
           - v2
         operationids:
-          - GetRumQuotaConfig
+          - GetRUMQuotaConfig
         unstable: []
         order: 1
     - name: Delete a RUM retention quota configuration
@@ -22650,9 +23885,85 @@ menu:
         versions:
           - v2
         operationids:
-          - DeleteRumQuotaConfig
+          - DeleteRUMQuotaConfig
         unstable: []
         order: 3
+    - name: RUM Teams Ownership
+      url: /api/latest/rum-teams-ownership/
+      identifier: rum-teams-ownership
+      generated: true
+    - name: List teams ownership rules
+      url: /api/latest/rum-teams-ownership/list-teams-ownership-rules/
+      identifier: rum-teams-ownership-list-teams-ownership-rules
+      parent: rum-teams-ownership
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListTeamsOwnershipRules
+        unstable: []
+        order: 5
+    - name: Get a teams ownership mapping
+      url: /api/latest/rum-teams-ownership/get-a-teams-ownership-mapping/
+      identifier: rum-teams-ownership-get-a-teams-ownership-mapping
+      parent: rum-teams-ownership
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetTeamsOwnershipMapping
+        unstable: []
+        order: 3
+    - name: Delete a teams ownership mapping
+      url: /api/latest/rum-teams-ownership/delete-a-teams-ownership-mapping/
+      identifier: rum-teams-ownership-delete-a-teams-ownership-mapping
+      parent: rum-teams-ownership
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - DeleteTeamsOwnershipMapping
+        unstable: []
+        order: 4
+    - name: Bulk create and remove teams ownership mappings
+      url: /api/latest/rum-teams-ownership/bulk-create-and-remove-teams-ownership-mappings/
+      identifier: rum-teams-ownership-bulk-create-and-remove-teams-ownership-mappings
+      parent: rum-teams-ownership
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - CreateTeamsOwnershipMappingsBatch
+        unstable: []
+        order: 6
+    - name: Create a teams ownership mapping
+      url: /api/latest/rum-teams-ownership/create-a-teams-ownership-mapping/
+      identifier: rum-teams-ownership-create-a-teams-ownership-mapping
+      parent: rum-teams-ownership
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - CreateTeamsOwnershipMapping
+        unstable: []
+        order: 2
+    - name: List teams ownership mappings
+      url: /api/latest/rum-teams-ownership/list-teams-ownership-mappings/
+      identifier: rum-teams-ownership-list-teams-ownership-mappings
+      parent: rum-teams-ownership
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListTeamsOwnershipMappings
+        unstable: []
+        order: 1
     - name: Reference Tables
       url: /api/latest/reference-tables/
       identifier: reference-tables
@@ -23131,697 +24442,6 @@ menu:
           - v2
         operationids:
           - ListPermissions
-        unstable: []
-        order: 1
-    - name: Rum Audience Management
-      url: /api/latest/rum-audience-management/
-      identifier: rum-audience-management
-      generated: true
-    - name: List connections
-      url: /api/latest/rum-audience-management/list-connections/
-      identifier: rum-audience-management-list-connections
-      parent: rum-audience-management
-      generated: true
-      params:
-        versions:
-          - v2
-        operationids:
-          - ListConnections
-        unstable:
-          - v2
-        order: 7
-    - name: Delete connection
-      url: /api/latest/rum-audience-management/delete-connection/
-      identifier: rum-audience-management-delete-connection
-      parent: rum-audience-management
-      generated: true
-      params:
-        versions:
-          - v2
-        operationids:
-          - DeleteConnection
-        unstable:
-          - v2
-        order: 6
-    - name: Update connection
-      url: /api/latest/rum-audience-management/update-connection/
-      identifier: rum-audience-management-update-connection
-      parent: rum-audience-management
-      generated: true
-      params:
-        versions:
-          - v2
-        operationids:
-          - UpdateConnection
-        unstable:
-          - v2
-        order: 3
-    - name: Create connection
-      url: /api/latest/rum-audience-management/create-connection/
-      identifier: rum-audience-management-create-connection
-      parent: rum-audience-management
-      generated: true
-      params:
-        versions:
-          - v2
-        operationids:
-          - CreateConnection
-        unstable:
-          - v2
-        order: 2
-    - name: Get mapping
-      url: /api/latest/rum-audience-management/get-mapping/
-      identifier: rum-audience-management-get-mapping
-      parent: rum-audience-management
-      generated: true
-      params:
-        versions:
-          - v2
-        operationids:
-          - GetMapping
-        unstable:
-          - v2
-        order: 10
-    - name: Delete a user profile
-      url: /api/latest/rum-audience-management/delete-a-user-profile/
-      identifier: rum-audience-management-delete-a-user-profile
-      parent: rum-audience-management
-      generated: true
-      params:
-        versions:
-          - v2
-        operationids:
-          - DeleteUserProfile
-        unstable:
-          - v2
-        order: 11
-    - name: Query users
-      url: /api/latest/rum-audience-management/query-users/
-      identifier: rum-audience-management-query-users
-      parent: rum-audience-management
-      generated: true
-      params:
-        versions:
-          - v2
-        operationids:
-          - QueryUsers
-        unstable:
-          - v2
-        order: 8
-    - name: Get user facet info
-      url: /api/latest/rum-audience-management/get-user-facet-info/
-      identifier: rum-audience-management-get-user-facet-info
-      parent: rum-audience-management
-      generated: true
-      params:
-        versions:
-          - v2
-        operationids:
-          - GetUserFacetInfo
-        unstable:
-          - v2
-        order: 9
-    - name: Query event filtered users
-      url: /api/latest/rum-audience-management/query-event-filtered-users/
-      identifier: rum-audience-management-query-event-filtered-users
-      parent: rum-audience-management
-      generated: true
-      params:
-        versions:
-          - v2
-        operationids:
-          - QueryEventFilteredUsers
-        unstable:
-          - v2
-        order: 4
-    - name: Query accounts
-      url: /api/latest/rum-audience-management/query-accounts/
-      identifier: rum-audience-management-query-accounts
-      parent: rum-audience-management
-      generated: true
-      params:
-        versions:
-          - v2
-        operationids:
-          - QueryAccounts
-        unstable:
-          - v2
-        order: 1
-    - name: Get account facet info
-      url: /api/latest/rum-audience-management/get-account-facet-info/
-      identifier: rum-audience-management-get-account-facet-info
-      parent: rum-audience-management
-      generated: true
-      params:
-        versions:
-          - v2
-        operationids:
-          - GetAccountFacetInfo
-        unstable:
-          - v2
-        order: 5
-    - name: RUM Metrics
-      url: /api/latest/rum-metrics/
-      identifier: rum-metrics
-      generated: true
-    - name: Update a RUM-based metric
-      url: /api/latest/rum-metrics/update-a-rum-based-metric/
-      identifier: rum-metrics-update-a-rum-based-metric
-      parent: rum-metrics
-      generated: true
-      params:
-        versions:
-          - v2
-        operationids:
-          - UpdateRumMetric
-        unstable: []
-        order: 4
-    - name: Get a RUM-based metric
-      url: /api/latest/rum-metrics/get-a-rum-based-metric/
-      identifier: rum-metrics-get-a-rum-based-metric
-      parent: rum-metrics
-      generated: true
-      params:
-        versions:
-          - v2
-        operationids:
-          - GetRumMetric
-        unstable: []
-        order: 3
-    - name: Delete a RUM-based metric
-      url: /api/latest/rum-metrics/delete-a-rum-based-metric/
-      identifier: rum-metrics-delete-a-rum-based-metric
-      parent: rum-metrics
-      generated: true
-      params:
-        versions:
-          - v2
-        operationids:
-          - DeleteRumMetric
-        unstable: []
-        order: 5
-    - name: Create a RUM-based metric
-      url: /api/latest/rum-metrics/create-a-rum-based-metric/
-      identifier: rum-metrics-create-a-rum-based-metric
-      parent: rum-metrics
-      generated: true
-      params:
-        versions:
-          - v2
-        operationids:
-          - CreateRumMetric
-        unstable: []
-        order: 2
-    - name: Get all RUM-based metrics
-      url: /api/latest/rum-metrics/get-all-rum-based-metrics/
-      identifier: rum-metrics-get-all-rum-based-metrics
-      parent: rum-metrics
-      generated: true
-      params:
-        versions:
-          - v2
-        operationids:
-          - ListRumMetrics
-        unstable: []
-        order: 1
-    - name: RUM Replay Heatmaps
-      url: /api/latest/rum-replay-heatmaps/
-      identifier: rum-replay-heatmaps
-      generated: true
-    - name: Update replay heatmap snapshot
-      url: /api/latest/rum-replay-heatmaps/update-replay-heatmap-snapshot/
-      identifier: rum-replay-heatmaps-update-replay-heatmap-snapshot
-      parent: rum-replay-heatmaps
-      generated: true
-      params:
-        versions:
-          - v2
-        operationids:
-          - UpdateReplayHeatmapSnapshot
-        unstable: []
-        order: 3
-    - name: Delete replay heatmap snapshot
-      url: /api/latest/rum-replay-heatmaps/delete-replay-heatmap-snapshot/
-      identifier: rum-replay-heatmaps-delete-replay-heatmap-snapshot
-      parent: rum-replay-heatmaps
-      generated: true
-      params:
-        versions:
-          - v2
-        operationids:
-          - DeleteReplayHeatmapSnapshot
-        unstable: []
-        order: 4
-    - name: Create replay heatmap snapshot
-      url: /api/latest/rum-replay-heatmaps/create-replay-heatmap-snapshot/
-      identifier: rum-replay-heatmaps-create-replay-heatmap-snapshot
-      parent: rum-replay-heatmaps
-      generated: true
-      params:
-        versions:
-          - v2
-        operationids:
-          - CreateReplayHeatmapSnapshot
-        unstable: []
-        order: 1
-    - name: List replay heatmap snapshots
-      url: /api/latest/rum-replay-heatmaps/list-replay-heatmap-snapshots/
-      identifier: rum-replay-heatmaps-list-replay-heatmap-snapshots
-      parent: rum-replay-heatmaps
-      generated: true
-      params:
-        versions:
-          - v2
-        operationids:
-          - ListReplayHeatmapSnapshots
-        unstable: []
-        order: 2
-    - name: RUM Replay Playlists
-      url: /api/latest/rum-replay-playlists/
-      identifier: rum-replay-playlists
-      generated: true
-    - name: Add RUM replay session to playlist
-      url: /api/latest/rum-replay-playlists/add-rum-replay-session-to-playlist/
-      identifier: rum-replay-playlists-add-rum-replay-session-to-playlist
-      parent: rum-replay-playlists
-      generated: true
-      params:
-        versions:
-          - v2
-        operationids:
-          - AddRumReplaySessionToPlaylist
-        unstable: []
-        order: 8
-    - name: Remove RUM replay session from playlist
-      url: /api/latest/rum-replay-playlists/remove-rum-replay-session-from-playlist/
-      identifier: rum-replay-playlists-remove-rum-replay-session-from-playlist
-      parent: rum-replay-playlists
-      generated: true
-      params:
-        versions:
-          - v2
-        operationids:
-          - RemoveRumReplaySessionFromPlaylist
-        unstable: []
-        order: 9
-    - name: List RUM replay playlist sessions
-      url: /api/latest/rum-replay-playlists/list-rum-replay-playlist-sessions/
-      identifier: rum-replay-playlists-list-rum-replay-playlist-sessions
-      parent: rum-replay-playlists
-      generated: true
-      params:
-        versions:
-          - v2
-        operationids:
-          - ListRumReplayPlaylistSessions
-        unstable: []
-        order: 3
-    - name: Bulk remove RUM replay playlist sessions
-      url: /api/latest/rum-replay-playlists/bulk-remove-rum-replay-playlist-sessions/
-      identifier: rum-replay-playlists-bulk-remove-rum-replay-playlist-sessions
-      parent: rum-replay-playlists
-      generated: true
-      params:
-        versions:
-          - v2
-        operationids:
-          - BulkRemoveRumReplayPlaylistSessions
-        unstable: []
-        order: 4
-    - name: Update RUM replay playlist
-      url: /api/latest/rum-replay-playlists/update-rum-replay-playlist/
-      identifier: rum-replay-playlists-update-rum-replay-playlist
-      parent: rum-replay-playlists
-      generated: true
-      params:
-        versions:
-          - v2
-        operationids:
-          - UpdateRumReplayPlaylist
-        unstable: []
-        order: 6
-    - name: Get RUM replay playlist
-      url: /api/latest/rum-replay-playlists/get-rum-replay-playlist/
-      identifier: rum-replay-playlists-get-rum-replay-playlist
-      parent: rum-replay-playlists
-      generated: true
-      params:
-        versions:
-          - v2
-        operationids:
-          - GetRumReplayPlaylist
-        unstable: []
-        order: 5
-    - name: Delete RUM replay playlist
-      url: /api/latest/rum-replay-playlists/delete-rum-replay-playlist/
-      identifier: rum-replay-playlists-delete-rum-replay-playlist
-      parent: rum-replay-playlists
-      generated: true
-      params:
-        versions:
-          - v2
-        operationids:
-          - DeleteRumReplayPlaylist
-        unstable: []
-        order: 7
-    - name: Create RUM replay playlist
-      url: /api/latest/rum-replay-playlists/create-rum-replay-playlist/
-      identifier: rum-replay-playlists-create-rum-replay-playlist
-      parent: rum-replay-playlists
-      generated: true
-      params:
-        versions:
-          - v2
-        operationids:
-          - CreateRumReplayPlaylist
-        unstable: []
-        order: 1
-    - name: List RUM replay playlists
-      url: /api/latest/rum-replay-playlists/list-rum-replay-playlists/
-      identifier: rum-replay-playlists-list-rum-replay-playlists
-      parent: rum-replay-playlists
-      generated: true
-      params:
-        versions:
-          - v2
-        operationids:
-          - ListRumReplayPlaylists
-        unstable: []
-        order: 2
-    - name: RUM Replay Sessions
-      url: /api/latest/rum-replay-sessions/
-      identifier: rum-replay-sessions
-      generated: true
-    - name: Get segments
-      url: /api/latest/rum-replay-sessions/get-segments/
-      identifier: rum-replay-sessions-get-segments
-      parent: rum-replay-sessions
-      generated: true
-      params:
-        versions:
-          - v2
-        operationids:
-          - GetSegments
-        unstable: []
-        order: 1
-    - name: RUM Replay Viewership
-      url: /api/latest/rum-replay-viewership/
-      identifier: rum-replay-viewership
-      generated: true
-    - name: List RUM replay viewership history sessions
-      url: /api/latest/rum-replay-viewership/list-rum-replay-viewership-history-sessions/
-      identifier: rum-replay-viewership-list-rum-replay-viewership-history-sessions
-      parent: rum-replay-viewership
-      generated: true
-      params:
-        versions:
-          - v2
-        operationids:
-          - ListRumReplayViewershipHistorySessions
-        unstable: []
-        order: 1
-    - name: Create RUM replay session watch
-      url: /api/latest/rum-replay-viewership/create-rum-replay-session-watch/
-      identifier: rum-replay-viewership-create-rum-replay-session-watch
-      parent: rum-replay-viewership
-      generated: true
-      params:
-        versions:
-          - v2
-        operationids:
-          - CreateRumReplaySessionWatch
-        unstable: []
-        order: 2
-    - name: Delete RUM replay session watch
-      url: /api/latest/rum-replay-viewership/delete-rum-replay-session-watch/
-      identifier: rum-replay-viewership-delete-rum-replay-session-watch
-      parent: rum-replay-viewership
-      generated: true
-      params:
-        versions:
-          - v2
-        operationids:
-          - DeleteRumReplaySessionWatch
-        unstable: []
-        order: 3
-    - name: List RUM replay session watchers
-      url: /api/latest/rum-replay-viewership/list-rum-replay-session-watchers/
-      identifier: rum-replay-viewership-list-rum-replay-session-watchers
-      parent: rum-replay-viewership
-      generated: true
-      params:
-        versions:
-          - v2
-        operationids:
-          - ListRumReplaySessionWatchers
-        unstable: []
-        order: 4
-    - name: RUM Retention Filters
-      url: /api/latest/rum-retention-filters/
-      identifier: rum-retention-filters
-      generated: true
-    - name: Update a RUM retention filter
-      url: /api/latest/rum-retention-filters/update-a-rum-retention-filter/
-      identifier: rum-retention-filters-update-a-rum-retention-filter
-      parent: rum-retention-filters
-      generated: true
-      params:
-        versions:
-          - v2
-        operationids:
-          - UpdateRetentionFilter
-        unstable: []
-        order: 4
-    - name: Get a RUM retention filter
-      url: /api/latest/rum-retention-filters/get-a-rum-retention-filter/
-      identifier: rum-retention-filters-get-a-rum-retention-filter
-      parent: rum-retention-filters
-      generated: true
-      params:
-        versions:
-          - v2
-        operationids:
-          - GetRetentionFilter
-        unstable: []
-        order: 2
-    - name: Delete a RUM retention filter
-      url: /api/latest/rum-retention-filters/delete-a-rum-retention-filter/
-      identifier: rum-retention-filters-delete-a-rum-retention-filter
-      parent: rum-retention-filters
-      generated: true
-      params:
-        versions:
-          - v2
-        operationids:
-          - DeleteRetentionFilter
-        unstable: []
-        order: 5
-    - name: Update a permanent RUM retention filter
-      url: /api/latest/rum-retention-filters/update-a-permanent-rum-retention-filter/
-      identifier: rum-retention-filters-update-a-permanent-rum-retention-filter
-      parent: rum-retention-filters
-      generated: true
-      params:
-        versions:
-          - v2
-        operationids:
-          - UpdatePermanentRetentionFilter
-        unstable: []
-        order: 9
-    - name: Get a permanent RUM retention filter
-      url: /api/latest/rum-retention-filters/get-a-permanent-rum-retention-filter/
-      identifier: rum-retention-filters-get-a-permanent-rum-retention-filter
-      parent: rum-retention-filters
-      generated: true
-      params:
-        versions:
-          - v2
-        operationids:
-          - GetPermanentRetentionFilter
-        unstable: []
-        order: 8
-    - name: Get all permanent RUM retention filters
-      url: /api/latest/rum-retention-filters/get-all-permanent-rum-retention-filters/
-      identifier: rum-retention-filters-get-all-permanent-rum-retention-filters
-      parent: rum-retention-filters
-      generated: true
-      params:
-        versions:
-          - v2
-        operationids:
-          - ListPermanentRetentionFilters
-        unstable: []
-        order: 7
-    - name: Update a RUM exclusion filter
-      url: /api/latest/rum-retention-filters/update-a-rum-exclusion-filter/
-      identifier: rum-retention-filters-update-a-rum-exclusion-filter
-      parent: rum-retention-filters
-      generated: true
-      params:
-        versions:
-          - v2
-        operationids:
-          - UpdateExclusionFilter
-        unstable: []
-        order: 13
-    - name: Get a RUM exclusion filter
-      url: /api/latest/rum-retention-filters/get-a-rum-exclusion-filter/
-      identifier: rum-retention-filters-get-a-rum-exclusion-filter
-      parent: rum-retention-filters
-      generated: true
-      params:
-        versions:
-          - v2
-        operationids:
-          - GetExclusionFilter
-        unstable: []
-        order: 11
-    - name: Delete a RUM exclusion filter
-      url: /api/latest/rum-retention-filters/delete-a-rum-exclusion-filter/
-      identifier: rum-retention-filters-delete-a-rum-exclusion-filter
-      parent: rum-retention-filters
-      generated: true
-      params:
-        versions:
-          - v2
-        operationids:
-          - DeleteExclusionFilter
-        unstable: []
-        order: 14
-    - name: Create a RUM exclusion filter
-      url: /api/latest/rum-retention-filters/create-a-rum-exclusion-filter/
-      identifier: rum-retention-filters-create-a-rum-exclusion-filter
-      parent: rum-retention-filters
-      generated: true
-      params:
-        versions:
-          - v2
-        operationids:
-          - CreateExclusionFilter
-        unstable: []
-        order: 12
-    - name: Get all RUM exclusion filters
-      url: /api/latest/rum-retention-filters/get-all-rum-exclusion-filters/
-      identifier: rum-retention-filters-get-all-rum-exclusion-filters
-      parent: rum-retention-filters
-      generated: true
-      params:
-        versions:
-          - v2
-        operationids:
-          - ListExclusionFilters
-        unstable: []
-        order: 10
-    - name: Create a RUM retention filter
-      url: /api/latest/rum-retention-filters/create-a-rum-retention-filter/
-      identifier: rum-retention-filters-create-a-rum-retention-filter
-      parent: rum-retention-filters
-      generated: true
-      params:
-        versions:
-          - v2
-        operationids:
-          - CreateRetentionFilter
-        unstable: []
-        order: 3
-    - name: Get all RUM retention filters
-      url: /api/latest/rum-retention-filters/get-all-rum-retention-filters/
-      identifier: rum-retention-filters-get-all-rum-retention-filters
-      parent: rum-retention-filters
-      generated: true
-      params:
-        versions:
-          - v2
-        operationids:
-          - ListRetentionFilters
-        unstable: []
-        order: 1
-    - name: Order RUM retention filters
-      url: /api/latest/rum-retention-filters/order-rum-retention-filters/
-      identifier: rum-retention-filters-order-rum-retention-filters
-      parent: rum-retention-filters
-      generated: true
-      params:
-        versions:
-          - v2
-        operationids:
-          - OrderRetentionFilters
-        unstable: []
-        order: 6
-    - name: Rum Teams Ownership
-      url: /api/latest/rum-teams-ownership/
-      identifier: rum-teams-ownership
-      generated: true
-    - name: List teams ownership rules
-      url: /api/latest/rum-teams-ownership/list-teams-ownership-rules/
-      identifier: rum-teams-ownership-list-teams-ownership-rules
-      parent: rum-teams-ownership
-      generated: true
-      params:
-        versions:
-          - v2
-        operationids:
-          - ListTeamsOwnershipRules
-        unstable: []
-        order: 5
-    - name: Get a teams ownership mapping
-      url: /api/latest/rum-teams-ownership/get-a-teams-ownership-mapping/
-      identifier: rum-teams-ownership-get-a-teams-ownership-mapping
-      parent: rum-teams-ownership
-      generated: true
-      params:
-        versions:
-          - v2
-        operationids:
-          - GetTeamsOwnershipMapping
-        unstable: []
-        order: 3
-    - name: Delete a teams ownership mapping
-      url: /api/latest/rum-teams-ownership/delete-a-teams-ownership-mapping/
-      identifier: rum-teams-ownership-delete-a-teams-ownership-mapping
-      parent: rum-teams-ownership
-      generated: true
-      params:
-        versions:
-          - v2
-        operationids:
-          - DeleteTeamsOwnershipMapping
-        unstable: []
-        order: 4
-    - name: Bulk create and remove teams ownership mappings
-      url: /api/latest/rum-teams-ownership/bulk-create-and-remove-teams-ownership-mappings/
-      identifier: rum-teams-ownership-bulk-create-and-remove-teams-ownership-mappings
-      parent: rum-teams-ownership
-      generated: true
-      params:
-        versions:
-          - v2
-        operationids:
-          - CreateTeamsOwnershipMappingsBatch
-        unstable: []
-        order: 6
-    - name: Create a teams ownership mapping
-      url: /api/latest/rum-teams-ownership/create-a-teams-ownership-mapping/
-      identifier: rum-teams-ownership-create-a-teams-ownership-mapping
-      parent: rum-teams-ownership
-      generated: true
-      params:
-        versions:
-          - v2
-        operationids:
-          - CreateTeamsOwnershipMapping
-        unstable: []
-        order: 2
-    - name: List teams ownership mappings
-      url: /api/latest/rum-teams-ownership/list-teams-ownership-mappings/
-      identifier: rum-teams-ownership-list-teams-ownership-mappings
-      parent: rum-teams-ownership
-      generated: true
-      params:
-        versions:
-          - v2
-        operationids:
-          - ListTeamsOwnershipMappings
         unstable: []
         order: 1
     - name: SCIM
@@ -26218,8 +26838,7 @@ menu:
           - v2
         operationids:
           - ListTeamHierarchyMembers
-        unstable:
-          - v2
+        unstable: []
         order: 35
     - name: Update a team link
       url: /api/latest/teams/update-a-team-link/

@@ -21,3 +21,10 @@ entries:
       - ReorderApmRetentionFilters
       - UpdateApmRetentionFilter
     title: Use JSONAPIErrorResponse for 429 TooManyRequestsResponse schemas
+  - change_type: modified
+    date: '2026-12-10'
+    link: https://github.com/DataDog/documentation/pull/42748
+    operations:
+      - ReorderApmRetentionFilters
+    title: Remove a stray space in the RetentionFilterWithoutAttributes 
+      description

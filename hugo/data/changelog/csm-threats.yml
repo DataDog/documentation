@@ -119,3 +119,15 @@ entries:
       - ListCloudWorkloadSecurityAgentRules
     title: Move the sunset of the legacy Workload Protection agent rule read 
       endpoints to 2026-12-16
+  - change_type: modified
+    date: '2026-12-12'
+    link: https://github.com/DataDog/documentation/pull/42828
+    operations:
+      - CreateCSMThreatsAgentRule
+      - GetCSMThreatsAgentRule
+      - GetCloudWorkloadSecurityAgentRule
+      - ListCSMThreatsAgentRules
+      - ListCloudWorkloadSecurityAgentRules
+      - UpdateCSMThreatsAgentRule
+    title: Document actions permission and remove blocking attribute on CSM 
+      Threats agent rules

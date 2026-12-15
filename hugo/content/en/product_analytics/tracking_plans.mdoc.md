@@ -20,9 +20,6 @@ further_reading:
   text: "Define User Behavior with Labeled Actions in Product Analytics"
 ---
 
-{% callout url="https://www.datadoghq.com/product-preview/agentic-tracking-plans/" header="Join the Preview!" %}
-Agentic Tracking Plans is in Preview. Complete the form to request access.
-{% /callout %}
 
 ## Overview
 
