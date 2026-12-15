@@ -29,7 +29,7 @@ ADP ships with the Datadog Agent and requires no separate installation. Your Dog
 
 ## Prerequisites
 
-ADP requires Agent version 7.84.2 or later.
+ADP requires Agent version 7.84.0 or later.
 
 ## Default enablement
 
@@ -41,7 +41,7 @@ Starting with [`datadog` Helm chart][10] version 3.286.0, ADP is enabled by defa
 
 ADP is enabled by default for Linux Agents deployed by the Datadog Operator when the Operator is installed with the [`datadog-operator` Helm chart][6] version 2.33.0 or later, on all Datadog sites.
 
-The default applies only when `spec.features.dataPlane.enabled` is not set in your `DatadogAgent` resource and the Agent is version 7.84.2 or later. An explicit `spec.features.dataPlane.enabled` setting always takes precedence.
+The default applies only when `spec.features.dataPlane.enabled` is not set in your `DatadogAgent` resource and the Agent is version 7.84.0 or later. An explicit `spec.features.dataPlane.enabled` setting always takes precedence.
 
 To turn off the default for all `DatadogAgent` resources managed by the Operator, set `defaultDataPlaneEnabled.linux` to `false` in the `datadog-operator` chart's `values.yaml`:
 
@@ -83,7 +83,7 @@ spec:
 {{% /tab %}}
 {{% tab "Helm" %}}
 
-With Helm chart version 3.286.0 or later, ADP is [enabled by default][1] for Linux Agents version 7.84.0 or later, and no configuration is required.
+With Helm chart version 3.286.0 or later, ADP is [enabled by default][1] for Linux Agents version 7.84.0 or later. No configuration is required.
 
 With Helm chart versions 3.202.5 through 3.285.x, add the following to your `values.yaml`:
 
