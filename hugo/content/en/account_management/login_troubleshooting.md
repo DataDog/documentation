@@ -29,19 +29,17 @@ Find the error or symptom you see in the following sections, and follow the step
 
 Each Datadog site has its own login page, and an account that exists on one site does not work on another. This error appears when the login page cannot authenticate the credentials. One common cause is signing in on a different site than the one the account belongs to.
 
-1. Choose the site with the site selector on the login page, or go directly to the site's login URL (for the full list, see [Getting Started with Datadog Sites][4])
+1. Choose the site with the site selector on the login page, or go directly to the site's login URL (for the full list, see [Getting Started with Datadog Sites][4]).
 2. If the error persists, or you don't know which site your account belongs to, use the all-regions login. Select the **Login (all regions)** link in the error message, or go to the [all-regions login page][1]. Enter your email, then the eight-digit verification code that Datadog emails you, and select your organization. The all-regions login page is not available for US1-FED.
 
 ### The verification code or password reset email does not arrive
 
 Spam filters or company email filtering can block verification codes and password reset emails. The message can also go to a different address than the one you expect.
 
-- Check the spam and or Junk folders.
+- Check your spam or junk folder.
 - Confirm that you entered the email address used for the Datadog account.
-- Ask your  team whether email filtering blocks messages from Datadog. Verification code emails come from `no-reply@dtdg.co`.
+- Ask your organization's IT team whether email filtering blocks messages from Datadog. Verification code emails come from `no-reply@dtdg.co`.
 - If the organization requires SSO or Google sign-in, a password reset does not apply. See the next section.
-
-If you lost your 2FA device, your Datadog Admin or Datadog Support must help you regain access.
 
 ### A password does not work in an organization that requires SSO or Google sign-in
 
@@ -59,6 +57,8 @@ Invites expire, and an account that was never activated or was disabled cannot l
 
 - Ask a Datadog Admin to send a new invite or to confirm that the account is active.
 - Open the newest invite email and use the link in it.
+
+If you do not have access to your 2FA device, your Datadog Admin or Datadog Support must help you regain access.
 
 ### The login page fails or keeps redirecting in the browser
 
