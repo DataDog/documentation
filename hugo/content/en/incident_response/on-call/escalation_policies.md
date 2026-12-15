@@ -6,6 +6,9 @@ further_reading:
 - link: '/incident_response/on-call/'
   tag: 'Documentation'
   text: 'Datadog On-Call'
+- link: "https://www.datadoghq.com/blog/looking-back-at-a-year-of-running-on-datadog-on-call/"
+  tag: "Blog"
+  text: "Looking back at a year of running on Datadog On-Call"
 ---
 
 In Datadog On-Call, escalation policies ensure that Pages are promptly addressed. Pages are escalated through predefined steps, unless acknowledged within set timeframes.
@@ -97,3 +100,7 @@ Common use cases for paging an entire Team are:
 [1]: /incident_response/on-call/teams
 [2]: https://app.datadoghq.com/on-call/escalation-policies
 [3]: https://app.datadoghq.com/on-call/escalation-policies/create
+
+## Further reading
+
+{{< partial name="whats-next/whats-next.html" >}}

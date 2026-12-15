@@ -24,6 +24,9 @@ further_reading:
 - link: "https://www.datadoghq.com/blog/cambia-health-cost-optimization"
   tag: "Blog"
   text: "How Cambia Health Solutions saved $30,000 monthly with Cloud Cost Management and the Datadog Resource Catalog"
+- link: "https://www.datadoghq.com/blog/pqc-transition/"
+  tag: "Blog"
+  text: "Managing your post-quantum cryptography transition"
 ---
 
 ## Overview

@@ -18,6 +18,9 @@ further_reading:
 - link: "/monitors/types/change-alert"
   tag: "Documentation"
   text: "Troubleshoot change alert monitors"
+- link: "https://www.datadoghq.com/blog/monitor-google-cloud-run-jobs/"
+  tag: "Blog"
+  text: "Monitor Google Cloud Run jobs end to end with Datadog"
 ---
 
 ## Overview

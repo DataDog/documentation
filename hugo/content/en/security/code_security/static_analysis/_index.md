@@ -19,6 +19,9 @@ further_reading:
 - link: "https://www.datadoghq.com/blog/using-llms-to-filter-out-false-positives/"
   tag: "Blog"
   text: "Using LLMs to filter out false positives from static code analysis"
+- link: "https://www.datadoghq.com/blog/pqc-transition/"
+  tag: "Blog"
+  text: "Managing your post-quantum cryptography transition"
 ---
 
 {{% site-region region="gov,gov2" %}}

@@ -6,6 +6,9 @@ further_reading:
 - link: '/incident_response/on-call/'
   tag: 'Documentation'
   text: 'Datadog On-Call'
+- link: "https://www.datadoghq.com/blog/looking-back-at-a-year-of-running-on-datadog-on-call/"
+  tag: "Blog"
+  text: "Looking back at a year of running on Datadog On-Call"
 ---
 
 In Datadog On-Call, schedules define the specific times when team members are available to respond to Pages. Schedules organize and manage the availability of team members across different timezones and shifts.

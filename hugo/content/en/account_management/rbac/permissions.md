@@ -11,6 +11,9 @@ further_reading:
     - link: '/api/v2/roles/#list-permissions'
       tag: 'Documentation'
       text: 'Manage your permissions with the Permission API'
+    - link: "https://www.datadoghq.com/blog/rum-bits-ai/"
+      tag: "Blog"
+      text: "Troubleshoot with AI-powered investigations and search in Datadog RUM"
 algolia:
     rank: 80
     category: Documentation

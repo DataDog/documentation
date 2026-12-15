@@ -22,6 +22,9 @@ further_reading:
 - link: "bits_ai/"
   tag: "Documentation"
   text: "Bits AI Overview"
+- link: "https://learn.datadoghq.com/courses/apm-error-tracking-ai-agents"
+  tag: "Learning Center"
+  text: "APM Error Tracking with AI Agents"
 - link: "https://www.datadoghq.com/blog/datadog-mcp-server-use-cases"
   tag: "Blog"
   text: "Four ways engineering teams use the Datadog MCP Server to power AI agents"
@@ -34,9 +37,12 @@ further_reading:
 - link: "https://www.datadoghq.com/blog/openai-datadog-ai-devops-agent/"
   tag: "Blog"
   text: "Datadog + OpenAI: Codex CLI integration for AI‑assisted DevOps"
-- link: "https://learn.datadoghq.com/courses/apm-error-tracking-ai-agents"
-  tag: "Learning Center"
-  text: "APM Error Tracking with AI Agents"
+- link: "https://www.datadoghq.com/blog/looking-back-at-a-year-of-running-on-datadog-on-call/"
+  tag: "Blog"
+  text: "Looking back at a year of running on Datadog On-Call"
+- link: "https://www.datadoghq.com/blog/rum-bits-ai/"
+  tag: "Blog"
+  text: "Troubleshoot with AI-powered investigations and search in Datadog RUM"
 algolia:
   tags: ["mcp", "mcp server"]
   rank: 90

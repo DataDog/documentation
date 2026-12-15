@@ -1,6 +1,10 @@
 ---
 title: CrowdStrike FDR
 description: Learn more about the CrowdStrike FDR pack.
+further_reading:
+- link: "https://www.datadoghq.com/blog/observability-pipelines-crowdstrike-fdr/"
+  tag: "Blog"
+  text: "Route relevant CrowdStrike FDR data to your SIEM with Datadog Observability Pipelines"
 ---
 
 ## Overview

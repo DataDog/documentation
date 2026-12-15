@@ -13,15 +13,18 @@ further_reading:
 - link: "/data_security/pci_compliance/"
   tag: "Documentation"
   text: "PCI DSS Compliance"
+- link: "/account_management/delete_data/"
+  tag: "Documentation"
+  text: "Delete data from Datadog"
 - link: "https://www.datadoghq.com/blog/compliance-governance-transparency-with-datadog-audit-trail/"
   tag: "Blog"
   text: "Build compliance, governance, and transparency across your teams with Datadog Audit Trail"
 - link: "https://www.datadoghq.com/blog/audit-trail-best-practices/"
   tag: "Blog"
   text: "Monitor critical Datadog assets and configurations with Audit Trail"
-- link: "/account_management/delete_data/"
-  tag: "Documentation"
-  text: "Delete data from Datadog"
+- link: "https://www.datadoghq.com/blog/durable-ai-agents/"
+  tag: "Blog"
+  text: "Design durable AI agents that survive retries and failures"
 ---
 
 ## Overview

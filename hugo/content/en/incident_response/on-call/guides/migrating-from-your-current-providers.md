@@ -9,6 +9,9 @@ further_reading:
 - link: "/incident_response/incident_management/"
   tag: "Documentation"
   text: "Incident Management"
+- link: "https://www.datadoghq.com/blog/looking-back-at-a-year-of-running-on-datadog-on-call/"
+  tag: "Blog"
+  text: "Looking back at a year of running on Datadog On-Call"
 ---
 
 Migrating from your current on-call provider to [Datadog On-Call][1] allows teams to centralize monitoring and incident response, reduce alerting complexity, and unify monitoring and incident response. This guide provides a phased approach to help you plan, test, and complete a successful migration.

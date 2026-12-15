@@ -18,6 +18,9 @@ further_reading:
 - link: '/integrations/microsoft_teams/'
   tag: 'Documentation'
   text: 'Microsoft Teams Integration'
+- link: "https://www.datadoghq.com/blog/looking-back-at-a-year-of-running-on-datadog-on-call/"
+  tag: "Blog"
+  text: "Looking back at a year of running on Datadog On-Call"
 ---
 
 ## Overview

@@ -22,6 +22,12 @@ further_reading:
   - link: "https://www.datadoghq.com/blog/bits-autonomous-operations-infrastructure/"
     tag: "Blog"
     text: "Fix infrastructure issues automatically with Bits Autonomous Operations"
+  - link: "https://www.datadoghq.com/blog/looking-back-at-a-year-of-running-on-datadog-on-call/"
+    tag: "Blog"
+    text: "Looking back at a year of running on Datadog On-Call"
+  - link: "https://www.datadoghq.com/blog/rum-bits-ai/"
+    tag: "Blog"
+    text: "Troubleshoot with AI-powered investigations and search in Datadog RUM"
 cascade:
     site_support_id: bits_investigation
 ---

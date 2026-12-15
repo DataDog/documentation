@@ -20,6 +20,9 @@ further_reading:
 - link: "https://www.datadoghq.com/blog/otel-ai-observability-pipelines-clickhouse/"
   tag: "Blog"
   text: "Route OTel data from AI apps to ClickHouse and Datadog using Observability Pipelines"
+- link: "https://www.datadoghq.com/blog/observability-pipelines-crowdstrike-fdr/"
+  tag: "Blog"
+  text: "Route relevant CrowdStrike FDR data to your SIEM with Datadog Observability Pipelines"
 ---
 
 ## Overview

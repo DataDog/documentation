@@ -3,18 +3,24 @@ title: Bits Code
 aliases:
 - /bits_ai/bits_ai_dev_agent/
 further_reading:
-  - link: "https://www.datadoghq.com/blog/bits-ai-dev-agent/"
-    tag: "Blog"
-    text: "Automatically identify issues and generate fixes with Bits Code"
-  - link: "https://www.datadoghq.com/blog/bitsai-dev-agent-code-security"
-    tag: "Blog"
-    text: "Introducing Bits Code for Code Security"
   - link: "/account_management/billing/ai_credits/"
     tag: "Documentation"
     text: "AI Credits"
   - link: "https://learn.datadoghq.com/courses/apm-error-tracking-bits-code"
     tag: "Learning Center"
     text: "APM Error Tracking with Bits Code"
+  - link: "https://www.datadoghq.com/blog/bits-ai-dev-agent/"
+    tag: "Blog"
+    text: "Automatically identify issues and generate fixes with Bits Code"
+  - link: "https://www.datadoghq.com/blog/bitsai-dev-agent-code-security"
+    tag: "Blog"
+    text: "Introducing Bits Code for Code Security"
+  - link: "https://www.datadoghq.com/blog/rum-bits-ai/"
+    tag: "Blog"
+    text: "Troubleshoot with AI-powered investigations and search in Datadog RUM"
+  - link: "https://www.datadoghq.com/blog/agentic-tracking-plans-product-analytics/"
+    tag: "Blog"
+    text: "Ship features faster with full product telemetry using Agentic Tracking Plans"
 ---
 
 ## Overview

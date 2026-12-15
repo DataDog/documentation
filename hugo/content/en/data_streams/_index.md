@@ -39,6 +39,9 @@ further_reading:
     - link: "https://www.datadoghq.com/blog/kafka-console/"
       tag: "Blog"
       text: "Troubleshoot Kafka issues across every layer of your stack with Kafka Console"
+    - link: "https://www.datadoghq.com/blog/durable-ai-agents/"
+      tag: "Blog"
+      text: "Design durable AI agents that survive retries and failures"
     - link: 'https://www.datadoghq.com/architecture/monitoring-financial-data-mesh-on-aws-using-datadog/'
       tag: 'Architecture Center'
       text: 'Monitoring Financial Data Mesh on AWS using Datadog'
