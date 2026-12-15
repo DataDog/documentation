@@ -131,10 +131,6 @@
     "name": "Work Management Type",
     "description": "View and configure work item types within Work Management. See the [Work Management page](https://docs.datadoghq.com/incident_response/work_management/) for more information."
   },
-  "change-management": {
-    "name": "Change Management",
-    "description": "View and manage change requests within Change Management. See the [Case Management page](https://docs.datadoghq.com/service_management/case_management/) for more information."
-  },
   "chatgpt-enterprise-integration": {
     "name": "ChatGPT Enterprise Integration",
     "description": "Manage your Datadog ChatGPT Enterprise integration accounts and account resources\ndirectly through the Datadog API. See the\n[ChatGPT Enterprise integration page](https://docs.datadoghq.com/integrations/chatgpt-enterprise/) for\nmore information."
@@ -266,6 +262,10 @@
   "error-tracking": {
     "name": "Error Tracking",
     "description": "View and manage issues within Error Tracking. See the [Error Tracking page](https://docs.datadoghq.com/error_tracking/) for more information."
+  },
+  "event-pipelines": {
+    "name": "Event Pipelines",
+    "description": "Event pipelines parse, enrich and normalize events after intake and before they are stored.\nEach pipeline applies an ordered list of processors to the events that match its filter, and\npipelines run in the organization's pipeline order.\n\nProcessors are managed inline as part of their pipeline: create, update, remove or reorder them\nby updating the pipeline."
   },
   "events": {
     "name": "Events",
@@ -426,6 +426,10 @@
   "openai-codex-integration": {
     "name": "OpenAI Codex Integration",
     "description": "Manage your Datadog OpenAI Codex integration accounts and account resources\ndirectly through the Datadog API. See the\n[OpenAI Codex integration page](https://docs.datadoghq.com/integrations/openai-codex/) for\nmore information."
+  },
+  "openai-model-inference-integration": {
+    "name": "OpenAI Model Inference Integration",
+    "description": "Manage your Datadog OpenAI Model Inference integration accounts and account resources\ndirectly through the Datadog API. See the\n[OpenAI integration page](https://docs.datadoghq.com/integrations/openai/) for\nmore information."
   },
   "openai-usage-and-costs-integration": {
     "name": "OpenAI Usage And Costs Integration",
