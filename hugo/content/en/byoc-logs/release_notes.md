@@ -40,6 +40,25 @@ Binary upgrades ship through the Helm chart. See [Install BYOC Logs](/byoc-logs/
 
 ## Releases
 
+### v0.1.38 — 2026-12-15
+
+*Bundled in chart: `0.7.1`.*
+
+#### Changed
+
+- **Azure authentication change**: Fixes AKS Workload Identity token expiry after 24 hours and adds upload integrity checks for Azure Blob Storage. Inline `AZURE_FEDERATED_TOKEN` is no longer supported (use `AZURE_FEDERATED_TOKEN_FILE`), and Azure CLI authentication now requires `AZURE_CREDENTIAL_KIND=azurecli`.
+- Introduces a new searcher caching layer that reduces search response times and object-storage read requests. Existing cache size settings remain compatible.
+- Improves searcher memory management and stability under concurrent load through query admission control.
+- Protects searchers and object storage from expensive queries by capping uncached reads at 2,000 requests per split by default. Configure this limit with `QW_SPLIT_SEARCH_MAX_NUM_STORAGE_REQUESTS`.
+- Improves ingestion stability and compactor load balancing during traffic spikes and restarts.
+- Fixes edge cases in log parsing, attribute remapping, and routing filters.
+
+#### Helm chart changes
+
+- Adds optional `indexer.indexingMode: dedicated` (defaults to `standard`) for autoscaled indexer fleets to react faster to load changes and reduce object-storage and compaction costs.
+- Tunes default indexer and compactor HPA scaling policies (when `autoscaling.enabled` is set) for more responsive scale-up and scale-down behavior.
+- Adds optional `indexer.serviceTrafficDistribution` (disabled by default) to reduce cross-AZ traffic from Observability Pipelines workers. Use `PreferSameZone` on Kubernetes 1.34+ (or 1.33 with the `PreferSameTrafficDistribution` feature gate enabled), or `PreferClose` on Kubernetes 1.31–1.32.
+
 ### v0.1.37 — 2026-11-24
 
 *Bundled in chart: `0.7.0`.*
