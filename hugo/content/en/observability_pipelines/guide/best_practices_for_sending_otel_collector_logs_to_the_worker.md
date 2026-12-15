@@ -1,0 +1,291 @@
+---
+title: Best Practices for Sending OpenTelemetry Collector Logs to the Worker
+description: Configure your OpenTelemetry Collectors and Observability Pipelines Workers on Kubernetes to distribute load evenly, scale correctly, and avoid losing logs during traffic spikes.
+disable_toc: false
+further_reading:
+- link: "/observability_pipelines/sources/opentelemetry/"
+  tag: "Documentation"
+  text: "OpenTelemetry source"
+- link: "/observability_pipelines/scaling_and_performance/best_practices_for_scaling_observability_pipelines/"
+  tag: "Documentation"
+  text: "Best Practices for Scaling Observability Pipelines"
+- link: "/observability_pipelines/scaling_and_performance/buffering_and_backpressure/"
+  tag: "Documentation"
+  text: "Buffering and Backpressure"
+- link: "/observability_pipelines/guide/configure_durable_disk_buffers_on_kubernetes/"
+  tag: "Documentation"
+  text: "Configure Durable Disk Buffers on Kubernetes"
+- link: "/observability_pipelines/guide/environment_variables/"
+  tag: "Documentation"
+  text: "Environment variables"
+---
+
+## Overview
+
+This guide describes how to set up OpenTelemetry (OTel) Collectors that export logs to Observability Pipelines Workers running on Kubernetes with Horizontal Pod Autoscaling (HPA). It helps you spread traffic evenly across Workers, make the autoscaler scale on accurate CPU numbers, and keep logs in the Collector's queue when Workers are saturated.
+
+This guide covers how to:
+
+- [Size and scale the Worker](#size-and-scale-the-worker) by setting CPU requests that match real usage and leaving the CPU limit unset.
+- [Connect the OpenTelemetry Collector to the Worker](#connect-the-opentelemetry-collector-to-the-worker) by exporting logs over OTLP/HTTP to the Worker's ClusterIP service, not the headless service.
+- [Set request limits and timeouts](#set-request-limits-and-timeouts) so that the Collector's exporter timeout is longer than the Worker's request timeout.
+- [Make the Collector durable](#make-the-collector-durable) by enabling a persistent sending queue.
+- [Monitor the pipeline](#monitor-the-pipeline) by tracking saturation for each Worker pod, not as a fleet-wide average.
+
+## Size and scale the Worker
+
+The Worker is CPU bound, and the HPA [calculates CPU utilization as a percentage of each pod's CPU request][1]. The Helm chart does not set limits by default. Configure the Worker's resources so that the HPA receives an accurate signal and pods are not throttled:
+
+- Set `requests.cpu` to the CPU you expect each Worker to use under normal load, such as 4 vCPUs. The HPA measures utilization against this value, and the Kubernetes scheduler reserves it on the node. See [Optimize the instance][2] for sizing guidance based on your log volume.
+    - If `requests.cpu` is much lower than actual usage, the HPA reports utilization far above the target and stays at `maxReplicas`, even when traffic is low. This leaves idle pods running and no room for the HPA to scale out during spikes.
+    - A low CPU request also lowers the Worker's priority for CPU time. When pods on the same node compete for CPU, Kubernetes [gives more CPU time to pods with larger requests][3], so the Worker gets less CPU during busy periods.
+- Do not set `limits.cpu`. When a container reaches its CPU limit, the kernel [throttles it][3] for the rest of the scheduling period, which increases latency during traffic spikes. Without a CPU limit, the pod can use idle CPU on the node.
+- Set memory requests and limits to the same value, with at least 2 GiB per vCPU. See [Memory sizing][4] for more information.
+- Set `maxReplicas` well above the number of replicas you run at baseline, so the HPA has room to absorb bursts.
+
+For example, in the Worker's Helm `values.yaml` file:
+
+```yaml
+resources:
+  requests:
+    cpu: 4
+    memory: 8Gi
+  limits:
+    memory: 8Gi
+    # No CPU limit, which avoids CPU throttling.
+
+autoscaling:
+  enabled: true
+  minReplicas: 3
+  maxReplicas: 50
+  targetCPUUtilizationPercentage: 70
+```
+
+If your traffic has frequent spikes, use a lower CPU utilization target, such as 65% to 70%. This starts new Workers before existing Workers are saturated. See [Best Practices for Scaling Observability Pipelines][5] for more sizing guidance.
+
+## Connect the OpenTelemetry Collector to the Worker
+
+Configure the OpenTelemetry Collector to export logs over OTLP/HTTP to the Worker's regular ClusterIP service on port 4318:
+
+```yaml
+exporters:
+  otlphttp/opw:
+    endpoint: http://<WORKER_SERVICE_NAME>.<NAMESPACE>.svc.cluster.local:4318
+```
+
+Replace `<WORKER_SERVICE_NAME>` and `<NAMESPACE>` with the name and namespace of the Worker's Kubernetes service. The Worker's OTel HTTP listener address must also be configured. See [Send data to the Observability Pipelines Worker][6] for details.
+
+With OTLP/HTTP, the Collector opens a pool of connections through the ClusterIP service. Kubernetes distributes those connections across all Worker pods, including pods that the HPA adds after the Collector starts.
+
+### Using OTLP/gRPC
+
+If you must use OTLP/gRPC, be aware that gRPC keeps long-lived connections and, by default, uses the `pick_first` load balancing policy. With `pick_first`, the Collector connects to the first Worker pod it can reach and sends all requests to that pod until the connection fails. Under load, a few Workers become saturated while the others stay idle, and adding replicas does not help.
+
+To spread requests across Worker pods, set the load balancing policy to `round_robin`:
+
+```yaml
+exporters:
+  otlp/opw:
+    endpoint: dns:///<WORKER_SERVICE_NAME>-headless.<NAMESPACE>.svc.cluster.local:4317
+    balancer_name: round_robin
+```
+
+`round_robin` is the default in OpenTelemetry Collector v0.103.0 and later.
+
+<div class="alert alert-warning">Even with <code>round_robin</code>, the gRPC client resolves DNS again only when a connection fails. Collectors that are already connected do not send traffic to Worker pods that the HPA adds during scale-out. Use OTLP/HTTP if your Workers autoscale.</div>
+
+## Set request limits and timeouts
+
+Starting with Worker version 2.23.0, the [OpenTelemetry source][7] limits the number of concurrent requests and how long each request can take to process. When a Worker reaches either limit, it responds with an error that the Collector retries, instead of holding the request open.
+
+| Condition                          | Default                 | OTLP/HTTP response | OTLP/gRPC response |
+|------------------------------------|-------------------------|--------------------|--------------------|
+| Concurrent request limit reached   | 100 requests per Worker | `429`              | `14 UNAVAILABLE`   |
+| Request processing timeout reached | 30 seconds              | `503`              | `14 UNAVAILABLE`   |
+
+On earlier Worker versions, a saturated Worker applies [backpressure][8] and responds slowly, only when there is room in the pipeline. If the Collector's request times out first, the Collector cancels the request and retries it, usually to the same Worker. The Worker reports the events in the cancelled request as dropped, with the message `Source send interrupted mid-flight`, even though it never acknowledged them to the Collector.
+
+The Worker counts these events in the `pipelines.component_discarded_events_total` metric, with the `intentional:false` tag, each time the Collector cancels a request. If the Collector retries the same batch several times before it succeeds, the Worker reports several drops for logs that were delivered. To find out whether logs were lost, check the [Collector's metrics](#collector-metrics-and-logs). See [Source send interrupted mid-flight][9] for more information.
+
+To use these limits:
+
+1. [Upgrade the Worker][10] to version 2.23.0 or later.
+1. Set the Collector's exporter `timeout` to a value **longer** than the Worker's request timeout. If the Collector times out first, it cancels requests before the Worker can respond.
+
+For example, set the Worker's request timeout to 10 seconds in the Helm `values.yaml` file:
+
+```yaml
+env:
+  - name: DD_OP_SOURCE_OTEL_REQUEST_TIMEOUT_SECS
+    value: "10"
+```
+
+And set the Collector's exporter timeout to 15 seconds:
+
+```yaml
+exporters:
+  otlphttp/opw:
+    endpoint: http://<WORKER_SERVICE_NAME>.<NAMESPACE>.svc.cluster.local:4318
+    timeout: 15s
+```
+
+A shorter Worker timeout returns the request to the Collector's queue sooner. The Collector can then retry it while the traffic spike is still in progress. To change the concurrent request limit, set `DD_OP_SOURCE_OTEL_MAX_CONCURRENT_REQUESTS`. The limit applies to each Worker, so the fleet's total capacity scales with the number of replicas.
+
+<div class="alert alert-info">Request limits make a saturated Worker respond, but they do not spread load across Workers. If you use gRPC with the default <code>pick_first</code> policy, retries still go to the same saturated Worker. See <a href="#connect-the-opentelemetry-collector-to-the-worker">Connect the OpenTelemetry Collector to the Worker</a>.</div>
+
+## Make the Collector durable
+
+The Collector retries failed exports by default, but it holds pending data in memory and stops retrying a batch after five minutes. To keep logs during longer traffic spikes or Collector restarts, enable both of these Collector settings:
+
+- `sending_queue` with a `file_storage` extension, so queued batches are written to disk and survive Collector restarts.
+- `retry_on_failure`, with exponential backoff.
+
+For example:
+
+```yaml
+extensions:
+  file_storage/queue:
+    directory: /var/lib/otelcol/queue
+    timeout: 10s
+    compaction:
+      on_start: true
+      directory: /var/lib/otelcol/queue/compaction
+      max_transaction_size: 65536
+
+exporters:
+  otlphttp/opw:
+    endpoint: http://<WORKER_SERVICE_NAME>.<NAMESPACE>.svc.cluster.local:4318
+    timeout: 15s
+    retry_on_failure:
+      enabled: true
+      initial_interval: 5s
+      max_interval: 30s
+      max_elapsed_time: 900s
+    sending_queue:
+      enabled: true
+      storage: file_storage/queue
+      queue_size: 10000
+      num_consumers: 10
+
+service:
+  extensions: [file_storage/queue]
+  pipelines:
+    logs:
+      exporters: [otlphttp/opw]
+```
+
+Mount the queue directory on a volume that persists across Collector restarts.
+
+Keep `max_elapsed_time` set to a finite value. If you set it to `0` (retry forever), every queue consumer can get stuck retrying during an extended outage. The queue then fills up, and the Collector rejects new data. The persistent queue, not unlimited retries, is what keeps data durable.
+
+**Note**: Over OTLP/HTTP, the Collector retries only `429`, `502`, `503`, and `504` responses. It treats other errors, including `500`, as permanent and does not retry them.
+
+To also buffer logs on the Worker when a destination is slow or unavailable, see [Configure Durable Disk Buffers on Kubernetes][11].
+
+### Choose what happens when the queue is full
+
+The right setting for `sending_queue.block_on_overflow` depends on how the Collector receives logs.
+
+{{< tabs >}}
+{{% tab "Applications send OTLP to the Collector" %}}
+
+When applications push logs to the Collector with an OTel SDK, blocking the Collector's queue moves backpressure to the application's SDK. The SDK's batch processor holds a limited number of records (2048 by default) and drops logs after that limit is reached.
+
+Increase `queue_size` instead, and rely on the persistent queue to absorb traffic spikes.
+
+{{% /tab %}}
+{{% tab "Collector reads log files" %}}
+
+When the Collector reads log files with the `filelog` receiver, set `block_on_overflow: true`. When the queue is full, the Collector stops reading files, and the log files act as the buffer. The amount of data you can buffer depends on your log rotation settings. For example, kubelet's defaults keep five 10 MiB files per container.
+
+Also configure the `filelog` receiver so that read positions are saved across restarts. By default, the receiver keeps file offsets only in memory and starts at the end of each file. As a result, a Collector restart skips any unread logs:
+
+```yaml
+receivers:
+  filelog:
+    include: [/var/log/pods/*/*/*.log]
+    storage: file_storage/queue
+    start_at: beginning
+
+exporters:
+  otlphttp/opw:
+    sending_queue:
+      enabled: true
+      storage: file_storage/queue
+      block_on_overflow: true
+```
+
+{{% /tab %}}
+{{< /tabs >}}
+
+### Know when your sender stops retrying
+
+The Worker is not notified when a sender stops retrying a request. As a result, Worker metrics cannot show whether a log was eventually delivered or lost. Check your sender's retry settings to understand how long it keeps retrying:
+
+- **OTel Collector**: Retries for up to five minutes by default. Configure this with `retry_on_failure.max_elapsed_time`.
+- **Datadog Agent**: Retries indefinitely with backoff, as long as the log file remains on disk. Your log rotation settings determine how long the Agent can keep retrying. **TODO: Add links to the Agent retry behavior and log rotation docs.**
+- **Other log collectors**: Retry behavior varies. See your collector's documentation.
+
+## Monitor the pipeline
+
+Monitor both the Worker and the Collector. When logs are lost, the Collector records the loss in its own metrics and logs.
+
+### Worker metrics
+
+Worker version 2.23.0 and later emits the following metrics for the OpenTelemetry source:
+
+| Metric | Type | Description |
+|---|---|---|
+| `pipelines.component_request_active` | Gauge | Number of requests the Worker is processing. |
+| `pipelines.component_request_concurrency_limit` | Gauge | Maximum number of concurrent requests the Worker accepts. |
+| `pipelines.component_load_shed_requests_total` | Counter | Requests rejected because the concurrent request limit was reached. Tagged by `protocol` (`http` or `grpc`). |
+| `pipelines.component_timed_out_requests_total` | Counter | Requests that reached the processing timeout. Tagged by `protocol` (`http` or `grpc`). |
+
+Datadog recommends [creating monitors][12] on these queries:
+
+```text
+# Saturation for each Worker. Alert before requests are rejected.
+max:pipelines.component_request_active{pipeline_id:<PIPELINE_ID>} by {host}
+  / max:pipelines.component_request_concurrency_limit{pipeline_id:<PIPELINE_ID>} by {host}
+
+# Rate of rejected and timed-out requests
+sum:pipelines.component_load_shed_requests_total{pipeline_id:<PIPELINE_ID>} by {protocol}.as_rate()
+sum:pipelines.component_timed_out_requests_total{pipeline_id:<PIPELINE_ID>} by {protocol}.as_rate()
+```
+
+Group the saturation query by host. A fleet-wide average can look healthy when a few Workers are saturated and the rest are idle.
+
+Use these metrics to identify the cause of a problem:
+
+- **Rejected requests increase**: The Workers receive more requests than they can accept. Either the fleet needs more capacity, or traffic is reaching too few Workers.
+- **Timed-out requests increase without rejected requests**: Accepted requests take too long to process. This usually indicates a slow or unavailable destination. See [Buffering and Backpressure][8] and [Configure Durable Disk Buffers on Kubernetes][11].
+
+### Collector metrics and logs
+
+Monitor these OTel Collector metrics. `otelcol_exporter_send_failed_log_records` is the most reliable sign of data loss, because it increases only after the Collector runs out of retries and drops the logs.
+
+
+| Metric | Description |
+|---|---|
+| `otelcol_exporter_send_failed_log_records` | Log records that the Collector failed to send after retries ran out. |
+| `otelcol_exporter_enqueue_failed_log_records` | Log records that the Collector could not add to a full sending queue. |
+| `otelcol_exporter_queue_size` | Number of batches in the sending queue. Compare it to `otelcol_exporter_queue_capacity`. |
+
+The Collector also logs each retry at the `info` level with the message `Exporting failed. Will retry the request after interval.`
+
+## Further reading
+
+{{< partial name="whats-next/whats-next.html" >}}
+
+[1]: https://kubernetes.io/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale/#how-does-a-horizontalpodautoscaler-work
+[2]: /observability_pipelines/scaling_and_performance/best_practices_for_scaling_observability_pipelines/#optimize-the-instance
+[3]: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/#how-pods-with-resource-limits-are-run
+[4]: /observability_pipelines/scaling_and_performance/best_practices_for_scaling_observability_pipelines/#memory-sizing
+[5]: /observability_pipelines/scaling_and_performance/best_practices_for_scaling_observability_pipelines/
+[6]: /observability_pipelines/sources/opentelemetry/#send-data-to-the-observability-pipelines-worker
+[7]: /observability_pipelines/sources/opentelemetry/
+[8]: /observability_pipelines/scaling_and_performance/buffering_and_backpressure/
+[9]: /observability_pipelines/monitoring_and_troubleshooting/troubleshooting/#source-send-interrupted-mid-flight
+[10]: /observability_pipelines/guide/upgrade_worker/
+[11]: /observability_pipelines/guide/configure_durable_disk_buffers_on_kubernetes/
+[12]: /monitors/types/metric/
