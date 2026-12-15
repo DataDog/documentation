@@ -6329,26 +6329,31 @@ menu:
       parent: gpu_monitoring
       identifier: gpu_monitoring_training
       weight: 5
+    - name: Model Lab
+      url: gpu_monitoring/model_lab/
+      parent: gpu_monitoring
+      identifier: gpu_monitoring_model_lab
+      weight: 6
     - name: Inference
       url: gpu_monitoring/inference/
       parent: gpu_monitoring
       identifier: gpu_monitoring_inference
-      weight: 6
+      weight: 7
     - name: Benchmarks
       url: gpu_monitoring/benchmarks/
       parent: gpu_monitoring
       identifier: gpu_monitoring_benchmarks
-      weight: 7
+      weight: 8
     - name: Continuous Tracing
       url: gpu_monitoring/tracing/
       parent: gpu_monitoring
       identifier: gpu_monitoring_tracing
-      weight: 8
+      weight: 9
     - name: MCP Tools
       url: gpu_monitoring/mcp_tools/
       parent: gpu_monitoring
       identifier: gpu_monitoring_mcp_tools
-      weight: 9
+      weight: 10
     - name: Agent Console
       url: ai_agents_console/
       pre: llm-observability
