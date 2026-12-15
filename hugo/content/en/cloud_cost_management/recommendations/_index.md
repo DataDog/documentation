@@ -1096,7 +1096,11 @@ A recommendation's status always matches its work item's status. When you change
 
 If the work item's Jira or Linear issue syncs status in both directions, status changes in Jira or Linear also update the recommendation. To set up syncing, see the [Jira][25] and [Linear][26] template configuration.
 
-<!-- TODO lifecycle: what happens to the work item when a recommendation is no longer generated, or when a dismissal expires. Text pending from the lead. -->
+#### Lifecycle
+
+- When a recommendation no longer applies, for example because the resource was deleted, Datadog doesn't close its work item. The work item and any linked Jira or Linear issue keep their status. Close them yourself.
+- If a {{< ui >}}Completed{{< /ui >}} or {{< ui >}}Dismissed{{< /ui >}} recommendation appears again, its work item stays closed.
+- When a dismissal with an expiration date expires, the recommendation and its work item return to {{< ui >}}Open{{< /ui >}} within a day.
 
 ### Prerequisites
 
