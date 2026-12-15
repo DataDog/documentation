@@ -108,13 +108,13 @@ The {{< ui >}}Review Agents{{< /ui >}} view shows how much of your review activi
 
 ### Overview cards
 
-The overview cards at the top of the {{< ui >}}Review Agents{{< /ui >}} view summarize adoption and how review agents relate to change failures and human review effort. Click a card to expand its details.
+The overview cards at the top of the {{< ui >}}Review Agents{{< /ui >}} view summarize the adoption and delivery impact of your most adopted review agents. Each card shows a headline metric, how the top two agents compare, and a summary of the supporting metrics. Click a card to expand its details.
 
-| Card | What it shows |
-|------|---------------|
-| {{< ui >}}Adoption{{< /ui >}} | The share of PRs reviewed by any review agent. |
-| {{< ui >}}Impact on Change Failures{{< /ui >}} | The change failure rate of PRs reviewed by review agents compared to PRs that were not. |
-| {{< ui >}}Impact on Human Review Load{{< /ui >}} | How review agents affect the number of reviewer comments and the time humans spend reviewing, compared to PRs that were not reviewed by agents. |
+| Card | Description |
+|------|-------------|
+| {{< ui >}}Adoption{{< /ui >}} | The percentage of PRs that each agent reviews, with a summary of how often each agent's findings are addressed. |
+| {{< ui >}}Impact on Change Failures{{< /ui >}} | The change failure rate of PRs that each agent reviews, with a summary of related differences. |
+| {{< ui >}}Impact on Human Review Load{{< /ui >}} | The review time for PRs that each agent reviews, with a summary of related differences, such as reviewer comments. |
 
 ### Adoption details and per-agent breakdowns
 
