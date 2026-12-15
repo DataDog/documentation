@@ -18,11 +18,14 @@
  *   1. `WEBSITES_MODULES_PATH` — explicit override, wins unconditionally.
  *   2. Hugo's module cache, matched against the version pinned in `hugo/go.mod`.
  *   3. The sibling checkout (`../../../../../../dd/websites-modules`), local dev only.
+ *
+ * When steps 2 or 3 land on anything other than the pinned version, it logs a
+ * warning, since CI always builds against the pinned version.
  */
 import { existsSync, readdirSync, readFileSync, realpathSync } from "node:fs";
 import { homedir, platform } from "node:os";
 import { fileURLToPath } from "node:url";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 
 /** The five files every `@websites-modules` importer reads. Kept in sync with
  * `footerMenus.ts`, `menuData.ts`, `languageNames.ts`, and `i18n.ts`. */
@@ -103,6 +106,27 @@ function candidateHugoModuleCacheDirs(hugoGoModPath: string): string[] {
     .map((entry) => join(modRoot, entry));
 }
 
+/**
+ * Warns when the alias resolves to something other than the version
+ * `hugo/go.mod` pins. CI fetches exactly the pinned version, so a local build
+ * on any other version can pass or fail differently from CI, with no other
+ * sign that the data is stale.
+ */
+function warnNotPinnedVersion(
+  pinned: string,
+  usedDescription: string,
+  hugoGoModPath: string,
+): void {
+  // eslint-disable-next-line no-console
+  console.warn(
+    `@websites-modules: ${hugoGoModPath} pins ${pinned}, but Hugo's module ` +
+      `cache doesn't have a complete copy of it. Using ${usedDescription} ` +
+      `instead, so header, footer, and i18n data may not match CI.\n\n` +
+      `To fix this, run a Hugo build or server from hugo/ to download ` +
+      `${pinned}, or set WEBSITES_MODULES_PATH to a checkout of ${pinned}.`,
+  );
+}
+
 function missingRequiredFiles(dir: string): string[] {
   return REQUIRED_RELATIVE_FILES.filter(
     (relative) => !existsSync(join(dir, relative)),
@@ -150,6 +174,7 @@ export function resolveWebsitesModulesPath(astroConfigUrl: string): string {
   const hugoGoModPath = fileURLToPath(
     new URL("../hugo/go.mod", astroConfigUrl),
   );
+  const pinned = pinnedVersion(hugoGoModPath);
   const candidates = candidateHugoModuleCacheDirs(hugoGoModPath);
   if (candidates.length === 0) {
     attempted.push("Hugo module cache: not found");
@@ -158,6 +183,14 @@ export function resolveWebsitesModulesPath(astroConfigUrl: string): string {
     attempted.push(`Hugo module cache: ${candidate}`);
     const resolved = consider(candidate);
     if (resolved) {
+      const usedEntry = basename(candidate);
+      if (pinned && usedEntry !== `websites-modules@${pinned}`) {
+        warnNotPinnedVersion(
+          pinned,
+          `the cached ${usedEntry.replace("websites-modules@", "")}`,
+          hugoGoModPath,
+        );
+      }
       return realpathSync(resolved);
     }
   }
@@ -169,6 +202,13 @@ export function resolveWebsitesModulesPath(astroConfigUrl: string): string {
   if (existsSync(sibling)) {
     const resolved = consider(sibling);
     if (resolved) {
+      if (pinned) {
+        warnNotPinnedVersion(
+          pinned,
+          `the sibling checkout at ${sibling}, whose version can't be checked`,
+          hugoGoModPath,
+        );
+      }
       return realpathSync(resolved);
     }
   }
