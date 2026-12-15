@@ -92,22 +92,36 @@ Each finding includes a short description, the impacted services, the vulnerabil
 
 #### Datadog severity score
 
-Because IAST detects vulnerabilities in your first-party code, findings do not have a public CVE or CVSS score. Datadog assigns a **base severity** for each vulnerability type (for example, Command Injection or SQL Injection), and then adjusts that base into the **Datadog Severity Score** based on runtime context and exploitability signals observed in your environment. These factors help distinguish theoretical risk from vulnerabilities that are more likely to be exploited in real-world environments. The table below describes how each factor influences the final score.
+Because IAST detects vulnerabilities in your first-party code, findings don't have a public CVE or CVSS score. Instead, Datadog assigns a base score for each vulnerability type. Risk factors about the vulnerability and the services that it affects adjust the base score into the **Datadog Severity Score**. In most cases, the adjustment lowers the score, such as when an affected service doesn't run in production. When an affected service has access to sensitive data, the adjustment can raise the score.
 
-| Risk factor | How it is evaluated | Impact on the score |
-|---|---|---|
-| Base severity | Defined by Datadog based on the vulnerability type (for example, Command Injection, SQL Injection). | Starting point for the severity score. |
-| Production runtime context | Whether the affected service is running in a production environment. | Decreased if the service is not running in production. |
-| Under attack | Evidence of active attack activity targeting the service. | Decreased if there is no observed attack activity. |
+| Risk factor | How it is evaluated | Effect on the score |
+| --- | --- | --- |
+| Base score | Defined by Datadog for the vulnerability type, such as Command Injection or SQL Injection. | Starting point for the Datadog Severity Score. |
+| Service In Production | Whether a service that the vulnerability affects runs in a production environment, based on its `env` and `environment` tags. | Lowers the score if the service doesn't run in production. |
+| Exposed to Attacks | Whether a security signal was detected on a service that the vulnerability affects in the last 15 days. | {{< ui >}}Not Exposed to Attacks{{< /ui >}} lowers the score. |
+| Limited Query String Input | Whether all input involved in the vulnerability comes from the query string, so an attacker can't change the host or path of the URL. | Lowers the score. |
+| Sensitive Data | Whether a service that the vulnerability affects runs on infrastructure with access to sensitive data. | Can raise the score. |
+
+The {{< ui >}}Publicly Accessible{{< /ui >}} runtime risk appears in the side panel but doesn't change the score.
+
+In the {{< ui >}}Severity{{< /ui >}} column of the Vulnerabilities Explorer, an arrow next to the score shows that the score differs from the base score. A down arrow means {{< ui >}}Severity Lowered{{< /ui >}}, and an up arrow means {{< ui >}}Severity Increased{{< /ui >}}. Hover over the arrow to see the base severity and the adjusted severity.
 
 #### Runtime indicators
 
-The vulnerability side panel shows the runtime context factors as indicators, so you can see at a glance why a finding's score was adjusted:
+The vulnerability side panel shows runtime risks as indicators. For how each one affects the score, see [Datadog severity score](#datadog-severity-score).
 
-- **{{< ui >}}Service In Production{{< /ui >}}**: Corresponds to the **Production runtime context** factor. Datadog determines whether a service is running in production from its `env` and `environment` tags. If the affected service is not running in production, the Datadog Severity Score decreases.
-- **{{< ui >}}Exposed to Attacks{{< /ui >}}**: Corresponds to the **Under attack** factor. A service is flagged as exposed to attacks if a security signal has been detected on it in the last 15 days. If no attack activity is observed, the panel shows {{< ui >}}Not Exposed to Attacks{{< /ui >}} and the Datadog Severity Score decreases.
+- {{< ui >}}Service In Production{{< /ui >}}
+- {{< ui >}}Exposed to Attacks{{< /ui >}}
+- {{< ui >}}Sensitive Data{{< /ui >}}
+- {{< ui >}}Publicly Accessible{{< /ui >}}
 
-To see how each indicator affected a specific finding, open the {{< ui >}}Datadog Severity Breakdown{{< /ui >}} tab in the side panel. For more information about how these risks are evaluated across Datadog Security, see [Security Inbox][19].
+To see which risk factors changed the score of a vulnerability, open the {{< ui >}}Datadog Severity Breakdown{{< /ui >}} tab in the side panel. The breakdown includes:
+
+- The base score
+- A card for each risk factor, labeled {{< ui >}}Lowering score{{< /ui >}}, {{< ui >}}No change to score{{< /ui >}}, or {{< ui >}}Raising score{{< /ui >}}
+- The final Datadog Severity Score
+
+For more information about how these risks are evaluated across Datadog Security, see [Security Inbox][19].
 
 ### Remediate a code vulnerability
 
@@ -115,7 +129,7 @@ Click any finding in the [Vulnerabilities Explorer for IAST][1] to open the vuln
 
 The panel summarizes the finding's severity, vulnerability type, due date, and runtime indicators (such as {{< ui >}}Exposed to Attacks{{< /ui >}} and {{< ui >}}Service In Production{{< /ui >}}), and shows where the vulnerability was confirmed in your code, when it was first and last detected, which service, environment, and team it impacts, and relevant standards references like the CWE. When the [GitHub][7], [GitLab][8], or [Azure DevOps][18] integration is enabled, Datadog also surfaces the commit that introduced the vulnerability and a snippet of the vulnerable code.
 
-The side panel includes tabs for {{< ui >}}Data Flow{{< /ui >}} (how tainted input reaches the vulnerable sink), {{< ui >}}Remediation{{< /ui >}} (step-by-step guidance and example code for your framework), {{< ui >}}Datadog Severity Breakdown{{< /ui >}} (how runtime context shaped the score), and {{< ui >}}More Information{{< /ui >}} (related references). From the {{< ui >}}Next Steps{{< /ui >}} panel on the right, you can change the finding's status, mute it, create a Jira or ServiceNow ticket, or jump straight to the remediation steps.
+The side panel includes tabs for {{< ui >}}Data Flow{{< /ui >}} (how tainted input reaches the vulnerable sink), {{< ui >}}Remediation{{< /ui >}} (step-by-step guidance and example code for your framework), {{< ui >}}Datadog Severity Breakdown{{< /ui >}} (how risk factors shaped the score), and {{< ui >}}More Information{{< /ui >}} (related references). From the {{< ui >}}Next Steps{{< /ui >}} panel on the right, you can change the finding's status, mute it, create a Jira or ServiceNow ticket, or jump straight to the remediation steps.
 
 For repeatable workflows, use {{< ui >}}Set up Automation{{< /ui >}} to apply the same actions automatically to new and existing findings that match your criteria. See [Automate triage and remediation](#automate-triage-and-remediation) for details.
 

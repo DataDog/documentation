@@ -33,7 +33,7 @@ Runtime context comes from the services that each finding maps to. Findings from
 - **Findings mapped to more than one service**: A runtime risk applies if any of the mapped services has it.
 - **Unmapped findings**: Findings show no risk badges and keep their current severity. Datadog never treats unmapped findings as low risk.
 
-For SCA findings, most runtime risks adjust the Datadog Severity Score. For details, see [how SCA calculates the Datadog Severity Score][9]. For SAST, Secret Scanning, and IaC Security findings, runtime risks are informational: they don't change the Datadog Severity Score.
+For SCA findings, most runtime risks adjust the Datadog Severity Score. For details, see [how SCA calculates the Datadog Severity Score][9]. For SAST, Secret Scanning, and IaC Security findings, runtime risks are informational: they don't change the Datadog Severity Score. Secret Scanning findings have their own score factors, which don't depend on runtime context. For example, {{< ui >}}Active secret{{< /ui >}} raises the score when Datadog [validates][11] that a secret is still active.
 
 ## Runtime risks
 
@@ -121,3 +121,4 @@ Mapping changes can take up to 24 hours to apply to your findings.
 [8]: /software_catalog/
 [9]: /security/code_security/software_composition_analysis/#datadog-severity-score
 [10]: /security/code_security/software_composition_analysis/#view-vulnerability-details
+[11]: /security/code_security/secret_scanning/secret_validation/
