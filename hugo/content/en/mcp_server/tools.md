@@ -450,7 +450,7 @@ Searches Datadog SLOs by name, tags, or type. Supports query syntax for filterin
 ### `create_datadog_slo`
 *Toolset: **alerting***\
 *Permissions Required: `SLOs Write`*\
-Creates a single Datadog SLO. Supports metric-based SLOs defined by good and bad events, monitor-based SLOs, and time slice SLOs. Requires a name, a type, a timeframe (`7d`, `30d`, or `90d`), and a target threshold, with an optional warning threshold. Each SLO supports one timeframe. Use `search_datadog_slos` to check for an existing SLO before creating one. The tool requires explicit confirmation before it creates the SLO.
+Creates a single Datadog SLO. Supports metric-based SLOs, monitor-based SLOs, and time slice SLOs. Requires a name, a type, a timeframe (`7d`, `30d`, or `90d`), and a target threshold, with an optional warning threshold. Each SLO supports one timeframe. Use `search_datadog_slos` to check for an existing SLO before creating one. The tool requires explicit confirmation before it creates the SLO.
 
 - Create a 30-day metric SLO with a 99.9% target for successful requests to the checkout service.
 - Create a monitor-based SLO from monitor `12345` with a 99.5% target over seven days.
