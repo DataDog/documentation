@@ -997,7 +997,7 @@ For more information, see [Private Location Monitoring][19].
 
 By default, only users with the Datadog Admin Role can create private locations, delete private locations, and access private location installation guidelines.
 
-Users with the [Datadog Admin and Datadog Standard roles][20] can view private locations, search for private locations, and assign Synthetic tests to private locations. Grant access to the [**Private Locations** page][22] by upgrading your user to one of these two [default roles][40].
+Users with the [Datadog Admin and Datadog Standard roles][40] can view private locations, search for private locations, and assign Synthetic tests to private locations. Grant access to the [**Private Locations** page][22] by upgrading your user to one of these two [default roles][40].
 
 If you are using the [custom role feature][21], add your user to a custom role that includes `synthetics_private_location_read` and `synthetics_private_location_write` permissions.
 
@@ -1043,7 +1043,6 @@ Restricting a Private Location may limit other users from adding it to a test or
 [17]: /synthetics/metrics/
 [18]: /synthetics/private_locations/dimensioning
 [19]: /synthetics/private_locations/monitoring
-[20]: /account_management/rbac/permissions
 [21]: /account_management/rbac#custom-roles
 [22]: https://app.datadoghq.com/synthetics/settings/private-locations
 [23]: /continuous_testing/cicd_integrations/configuration
