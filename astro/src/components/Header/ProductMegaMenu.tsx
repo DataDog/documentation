@@ -224,9 +224,14 @@ function CategoryBanner({
     "--cta-bg": `linear-gradient(90deg, ${cat.gradient[0]} 0%, ${cat.gradient[1]} 100%)`,
   };
   if (cat.ctaHoverGradient) {
-    const [start, middle, end] = cat.ctaHoverGradient;
+    // HUGO_DUPLICATE: same even stop spacing as websites-modules
+    // `layouts/partials/nav/main-nav.html` (`cta_hover_gradient`); keep the two in sync.
+    const last = cat.ctaHoverGradient.length - 1;
+    const stops = cat.ctaHoverGradient.map(
+      (color, i) => `${color} ${Math.trunc((i * 100) / last)}%`,
+    );
     bannerStyle["--cta-bg-hover"] =
-      `linear-gradient(90deg, ${start} 0%, ${middle} 50%, ${end} 100%)`;
+      `linear-gradient(90deg, ${stops.join(", ")})`;
   }
 
   const content = (

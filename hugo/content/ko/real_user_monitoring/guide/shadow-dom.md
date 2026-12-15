@@ -2,9 +2,9 @@
 description: Session Replay와의 Shadow DOM 호환성에 대한 안내입니다.
 further_reading:
 - link: /session_replay/
-  tag: 문서
+  tag: 설명서
   text: Session Replay에 대해 알아보기
-title: Shadow DOM 구성요소로 세션 재생 강화하기
+title: Shadow DOM 구성요소를 활용한 세션 재생 강화
 ---
 <div class="alert alert-danger">
 Datadog은 open Shadow DOM만 지원합니다.
