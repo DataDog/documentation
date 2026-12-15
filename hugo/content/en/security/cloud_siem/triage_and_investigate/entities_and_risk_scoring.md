@@ -105,8 +105,6 @@ To run a workflow on an entity:
 
 The workflow runs against the selected entity. The {{< ui >}}History{{< /ui >}} section lists the workflows previously run on the entity.
 
-Choose a workflow for the identity provider that the entity belongs to. For example, a Microsoft Entra ID workflow fails on an Okta user.
-
 Working with workflows in Entity Risks requires the following [permissions][13]:
 
 - **SIEM Entities Admin**: See the {{< ui >}}Workflows{{< /ui >}} tab in the entity side panel.
