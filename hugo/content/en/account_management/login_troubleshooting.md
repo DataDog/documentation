@@ -25,7 +25,7 @@ For SAML errors, see [SAML Troubleshooting][2].
 
 Login problems often have a common cause, such as using the wrong Datadog site or a login method your organization does not allow.
 
-If you are facing a Login issue try this link: [https://login.datadoghq.com/preview][1]
+If you don't know which Datadog site your account belongs to, use the [all-regions login page][1] to find your account on any site. This page is not available for US1-FED.
 
 This page is for anyone who cannot log in to Datadog and for Datadog Admins who help them. Find the error or symptom you see in the headings below, and follow the steps under it.
 
