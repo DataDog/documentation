@@ -1,15 +1,11 @@
 ---
 title: Relative Thresholds
-description: "Configure relative thresholds (Preview) to compare metric values with historical baselines, including percentile queries, recovery thresholds, and limitations."
+description: "Configure relative thresholds to compare metric values with historical baselines, including percentile baselines, recovery thresholds, notifications, and limitations."
 ---
 
 ## Overview
 
-{{< callout url="#" btn_hidden="true" header="Preview" >}}
-Relative thresholds are in Preview and are available for metric monitors.
-{{< /callout >}}
-
-Relative thresholds let you alert when a metric deviates from its historical behavior, without choosing a fixed threshold.
+Relative thresholds let you alert when a metric deviates from its historical behavior, without choosing a fixed threshold. They are available for metric monitors.
 
 Instead of alerting when a metric exceeds a specific value, such as 100 ms, alert when it exceeds a multiple of its historical baseline. For example, alert when a metric exceeds `1.5x` its average over the past week.
 
@@ -36,9 +32,13 @@ The historical threshold is calculated using an aggregation over a longer time w
 
 Relative thresholds support historical windows from 1 week to 6 months.
 
-Historical thresholds are recalculated daily at midnight UTC. The calculated threshold remains constant between updates, while the monitor continues evaluating current metric values at its configured evaluation frequency.
+The historical window ends at the most recent midnight UTC. As a result, the historical threshold changes once a day, at midnight UTC, and remains constant in between, while the monitor continues evaluating current metric values at its configured evaluation frequency. Changes to the monitor's query or threshold settings apply at the next evaluation.
 
-Daily recalculation provides a stable baseline that adjusts to longer-term changes without reacting immediately to every short-term fluctuation.
+A daily baseline provides a stable reference that adjusts to longer-term changes without reacting to every short-term fluctuation.
+
+To check the historical value behind a group's threshold, graph the monitor query for that group in a Query Value widget over the historical window, aligned from midnight UTC to midnight UTC, and multiply the result by the multiplier.
+
+If a group has historical data for only part of the window, such as a service deployed three days ago with a one-week window, Datadog calculates its threshold from the data available.
 
 ### Grouped monitors
 
@@ -66,7 +66,7 @@ To configure a relative threshold:
 4. Select the threshold aggregation and lookback window.
 5. Set a multiplier. Use a multiplier greater than one to detect increases, or less than one to detect drops.
 6. Optionally, configure a recovery threshold.
-7. Verify the calculated thresholds in the preview graph before saving.
+7. Check the threshold in the preview graph before saving. The preview line is an approximation of the daily threshold. For grouped queries, the line displays for one group at a time.
 
 ### Query syntax
 
@@ -91,8 +91,8 @@ formula("<EXPRESSION>").rollup("<AGGREGATION>").last("<WINDOW>").multiplier(<FAC
 ```
 
 - `formula`: A formula referencing the metric query variables. Formulas can contain arithmetic expressions.
-- `rollup`: The aggregation used to calculate the historical value, such as `avg` or `percentile`. The monitor query and historical query can use different aggregations.
-- `last`: The historical lookback window, such as `1w` or `1mo`.
+- `rollup`: The aggregation used to calculate the historical value, such as `avg`, `sum`, or `percentile`. The monitor query and historical query can use different aggregations. Percentile aggregation is supported in the historical query only. See [Percentile queries](#percentile-queries).
+- `last`: The historical lookback window, such as `1w` or `1mo`. Use `.last(...)` for the historical window.
 - `multiplier`: A numeric multiplier applied to the aggregated historical value. Required for the alert threshold query.
 
 The multiplier applies to the result of the historical aggregation, rather than to individual datapoints. For a `1.5x` threshold, use `.multiplier(1.5)` in the query.
@@ -175,89 +175,24 @@ See the [Monitors API][2] for additional configuration options.
 
 ### Percentile queries
 
-Relative thresholds support percentile aggregations on [distribution metrics][6] with percentiles enabled. Choose the aggregation for the monitor's evaluation window independently from the aggregation for the historical window.
+Relative thresholds support a percentile baseline on [distribution metrics][6] with percentiles enabled. Percentile aggregation is supported in the historical query only: the monitor query, which covers the evaluation window, can't use `.rollup("percentile")`.
 
 For a metric variable such as `p95:example.request.duration{env:prod} by {service}`:
 
 - The `p95:` prefix in the metric variable sets the percentile rank, in this case the 95th percentile.
-- `.rollup("percentile")` calculates that percentile across the distribution data in the window specified by `.last(...)`.
-- `.rollup("avg")` averages the query's timeseries values over that window. With a `p95:` variable, this is the average of the p95 values in the timeseries.
+- In the historical query, `.rollup("percentile")` calculates that percentile across the distribution data in the historical window.
+- In the monitor query, `.rollup("avg")` averages the query's timeseries values over the evaluation window. With a `p95:` variable, this is the average of the p95 values in the timeseries.
 
 **Note:** An average of p95 values and a p95 calculated across the full window's distribution data can differ. Using `.rollup("avg")` with a `p95:` variable does not change the variable to `avg:`.
 
-The following examples use the same `p95:` variable for both windows. Each service has its own threshold, and the `1.5x` multiplier applies after the historical aggregation.
-
-| Comparison | Current value over 5 minutes | Historical threshold over 1 week |
-|---|---|---|
-| Percentile vs. percentile | p95 of the distribution data | `1.5x` the p95 of the distribution data |
-| Percentile vs. average | p95 of the distribution data | `1.5x` the average of the p95 timeseries values |
-| Average vs. percentile | Average of the p95 timeseries values | `1.5x` the p95 of the distribution data |
-
-Replace `example.request.duration` with a distribution metric that has percentiles enabled.
-
-{{< tabs >}}
-{{% tab "Percentile vs. percentile" %}}
-
-Alert when the p95 request duration over 5 minutes exceeds `1.5x` the historical weekly p95.
+The following example alerts when the average of the p95 request-duration timeseries values over 5 minutes exceeds `1.5x` the historical weekly p95, for each service.
 
 ```json
 {
   "name": "Request duration p95 above historical p95",
   "type": "query alert",
-  "query": "formula(\"query1\").rollup(\"percentile\").last(\"5m\") > threshold",
-  "message": "Request duration p95 is above its historical baseline.",
-  "options": {
-    "thresholds": {
-      "critical_query": "formula(\"query1\").rollup(\"percentile\").last(\"1w\").multiplier(1.5)"
-    },
-    "variables": [
-      {
-        "name": "query1",
-        "data_source": "metrics",
-        "query": "p95:example.request.duration{env:prod} by {service}"
-      }
-    ]
-  }
-}
-```
-
-{{% /tab %}}
-{{% tab "Percentile vs. average" %}}
-
-Alert when the p95 request duration over 5 minutes exceeds `1.5x` the average of the p95 timeseries values over the last week.
-
-```json
-{
-  "name": "Request duration p95 above historical average of p95",
-  "type": "query alert",
-  "query": "formula(\"query1\").rollup(\"percentile\").last(\"5m\") > threshold",
-  "message": "Request duration p95 is above its historical baseline.",
-  "options": {
-    "thresholds": {
-      "critical_query": "formula(\"query1\").rollup(\"avg\").last(\"1w\").multiplier(1.5)"
-    },
-    "variables": [
-      {
-        "name": "query1",
-        "data_source": "metrics",
-        "query": "p95:example.request.duration{env:prod} by {service}"
-      }
-    ]
-  }
-}
-```
-
-{{% /tab %}}
-{{% tab "Average vs. percentile" %}}
-
-Alert when the average of the p95 request-duration timeseries values over 5 minutes exceeds `1.5x` the historical weekly p95.
-
-```json
-{
-  "name": "Average request duration p95 above historical p95",
-  "type": "query alert",
   "query": "formula(\"query1\").rollup(\"avg\").last(\"5m\") > threshold",
-  "message": "Average request duration p95 is above its historical baseline.",
+  "message": "Request duration p95 is above its historical baseline.",
   "options": {
     "thresholds": {
       "critical_query": "formula(\"query1\").rollup(\"percentile\").last(\"1w\").multiplier(1.5)"
@@ -273,8 +208,17 @@ Alert when the average of the p95 request-duration timeseries values over 5 minu
 }
 ```
 
-{{% /tab %}}
-{{< /tabs >}}
+Replace `example.request.duration` with a distribution metric that has percentiles enabled.
+
+## Notifications
+
+In notification messages, the [`{{threshold}}` and `{{alert_recovery_threshold}}` template variables][7] render the calculated alert and recovery thresholds of the group that triggered the notification.
+
+When the monitor uses `notify_by` to aggregate groups into a single notification, `{{threshold}}` and `{{alert_recovery_threshold}}` render empty, because each underlying group has its own threshold. Use `{{value}}` and the group's tags in the message instead.
+
+## Manage with Terraform
+
+Relative threshold monitors can be managed with the Datadog Terraform provider, version 4.31.0 or later. Exporting a relative threshold monitor to Terraform from the monitor page includes its historical queries.
 
 ## Limitations
 
@@ -284,11 +228,14 @@ Relative thresholds have the following restrictions:
 |---|---|
 | Monitor types | Supported for metric monitors using Formulas and Functions queries. |
 | Historical window | Must be between 1 week and 6 months and at least as long as the monitor's evaluation window. |
-| Threshold types | Supports critical threshold queries and critical recovery threshold queries. Relative warning thresholds are not supported in this Preview. |
+| Threshold types | Supports critical threshold queries and critical recovery threshold queries. Relative warning thresholds are not supported. |
+| Percentile aggregation | Supported in the historical query only, for distribution metrics with percentiles enabled. The monitor query can't use a percentile aggregation. |
 | Static thresholds | Relative and static thresholds cannot be combined in the same monitor. |
 | Query result | The threshold query must produce a numeric threshold for each matching group that can be compared with the current evaluated value. |
-| Historical data | Sufficient historical data must be available to calculate the threshold for a group. |
-| Update frequency | Historical thresholds are recalculated daily rather than on every monitor evaluation. |
+| Historical data | The threshold is calculated from the historical data available for the group, even if it covers only part of the historical window. A group with no historical data can't be evaluated. |
+| Update frequency | The historical window ends at the most recent midnight UTC, so the threshold changes once a day. |
+| Missing data | `on_missing_data` can't be set to `default` (evaluate as zero). If the monitor query uses an interpolation function such as `default_zero()` or `fill()`, use `notify_no_data` instead of `on_missing_data`. |
+| Notification grouping | With `notify_by`, `{{threshold}}` and `{{alert_recovery_threshold}}` render empty. |
 
 The monitor and historical queries must produce compatible results for comparison. If Datadog cannot calculate a historical threshold for a group, the monitor cannot perform the comparison for that group. For example, a group might have no matching historical data.
 
@@ -382,3 +329,4 @@ If the expected range needs to adapt continuously to changing conditions, consid
 [4]: /monitors/types/anomaly/
 [5]: /monitors/types/change-alert/
 [6]: /metrics/distributions/#enabling-advanced-query-functionality
+[7]: /monitors/notify/variables/#template-variables

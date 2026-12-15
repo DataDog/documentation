@@ -37,11 +37,7 @@ On each alert evaluation, Datadog calculates the average, minimum, maximum, or s
 
 For more information, see the [Set alert conditions](#set-alert-conditions) section.
 
-{{< callout url="#" btn_hidden="true" header="Preview" >}}
-Relative thresholds are in Preview.
-{{< /callout >}}
-
-Relative thresholds can use different aggregations for the evaluation and historical windows, including percentile aggregations for distribution metrics. For examples and Preview limitations, see [Relative thresholds][2].
+Relative thresholds can use different aggregations for the evaluation and historical windows, including a percentile baseline for distribution metrics. For examples and limitations, see [Relative thresholds][2].
 
 [1]: /metrics/distributions/
 [2]: /monitors/guide/relative-thresholds/

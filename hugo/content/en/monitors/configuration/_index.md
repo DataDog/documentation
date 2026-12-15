@@ -161,10 +161,6 @@ As you change a threshold, the preview graph in the editor displays a marker sho
 
 #### Relative thresholds
 
-{{< callout url="#" btn_hidden="true" header="Preview" >}}
-Relative thresholds are in Preview for metric monitors.
-{{< /callout >}}
-
 A relative threshold uses historical data from the same monitor query as its baseline. Datadog applies a multiplier to the aggregated baseline to calculate the threshold. For monitors grouped by tags, each group has its own baseline and threshold.
 
 To configure a relative threshold in **Set alert conditions**:
@@ -173,11 +169,11 @@ To configure a relative threshold in **Set alert conditions**:
 2. Select a historical aggregation and a lookback window from 1 week to 6 months. The historical window must be at least as long as the monitor's evaluation window.
 3. Set the multiplier and, optionally, a critical recovery threshold. For example, alert above `1.5x` the historical average and recover at or below `1.2x` that average.
 
-The evaluation and historical aggregations can differ, including percentile and average aggregations for distribution metrics. With a `p95:` metric variable, `.rollup("percentile")` calculates the p95 across the window's distribution data, while `.rollup("avg")` averages the p95 timeseries values. See [Percentile queries in the Relative Thresholds guide][8] for examples.
+The evaluation and historical aggregations can differ. For distribution metrics, the historical baseline can use a percentile aggregation: with a `p95:` metric variable, `.rollup("percentile")` calculates the p95 across the historical window's distribution data, while the evaluation window averages the p95 timeseries values. Percentile aggregation isn't supported in the evaluation window. See [Percentile queries in the Relative Thresholds guide][8].
 
-Historical thresholds are recalculated daily at midnight UTC and remain constant between updates. The monitor's evaluation frequency continues to control how often Datadog compares current values to those thresholds.
+The historical window ends at the most recent midnight UTC, so the threshold changes once a day and remains constant in between. The monitor's evaluation frequency continues to control how often Datadog compares current values to those thresholds.
 
-Relative thresholds support critical threshold queries and critical recovery threshold queries. Relative warning thresholds are not supported in Preview, and static and relative thresholds cannot be combined in the same monitor.
+Relative thresholds support critical threshold queries and critical recovery threshold queries. Relative warning thresholds are not supported, and static and relative thresholds cannot be combined in the same monitor.
 
 For configuration examples, query syntax, and limitations, see the [Relative Thresholds guide][7].
 
