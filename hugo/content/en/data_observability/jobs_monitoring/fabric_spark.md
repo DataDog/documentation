@@ -55,14 +55,15 @@ To see the tables each run reads and writes, configure your notebooks and Spark 
 
 ### Configure a Fabric environment
 
-1. Download the `openlineage-spark` JAR, version 1.56.0 or later, from [Maven Central][7]. Choose the build for the Scala version of your Fabric runtime: `openlineage-spark_2.12` for Spark 3, or `openlineage-spark_2.13` for Spark 4.
+1. Download the `openlineage-spark` JAR, version 1.56.0 or later, from [Maven Central][7]. Choose the build for the Scala version of your Fabric runtime: `openlineage-spark_2.13` for Runtime 2.0 (Spark 4), or `openlineage-spark_2.12` for Runtime 1.3 (Spark 3.5).
 2. In Fabric, open the environment that your notebooks and Spark Job Definitions use, or create one.
 3. Under {{< ui >}}Libraries{{< /ui >}} > {{< ui >}}Custom{{< /ui >}}, click {{< ui >}}Upload{{< /ui >}} and select the JAR.
 4. Under {{< ui >}}Spark compute{{< /ui >}} > {{< ui >}}Spark properties{{< /ui >}}, add the following properties:
 
    | Property | Value |
    |---|---|
-   | `spark.extraListeners` | `io.openlineage.spark.agent.OpenLineageSparkListener` |
+   | `spark.driver.userClassPathFirst` | `true` |
+   | `spark.openlineage.disabled` | `false` |
    | `spark.openlineage.transport.type` | `http` |
    | `spark.openlineage.transport.url` | `https://data-obs-intake.`{{< region-param key="dd_site" code="true" >}} |
    | `spark.openlineage.transport.auth.type` | `api_key` |
@@ -70,6 +71,8 @@ To see the tables each run reads and writes, configure your notebooks and Spark 
    | `spark.redaction.regex` | `(?i)secret\|password\|token\|access[.]key\|apikey` |
 
    Replace `<DATADOG_API_KEY>` with your Datadog API key.
+
+   Fabric runtimes include an older version of OpenLineage. `spark.driver.userClassPathFirst` makes Spark load the JAR you uploaded instead. Runtime 2.0 registers the OpenLineage listener itself. On Runtime 1.3, also add `spark.extraListeners` with the value `io.openlineage.spark.agent.OpenLineageSparkListener`.
 
    {{< img src="data_observability/fabric/data_obs_fabric_environment_spark_properties.png" alt="The Spark properties page of a Fabric environment, with OpenLineage properties set." style="width:100%;" >}}
 
