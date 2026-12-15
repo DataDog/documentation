@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 /**
  * Writes `astro/src/generated/fonts/nav-iconfont.woff2`: the websites-modules icon
- * font, cut down to the icons Hugo's main menus use (their `pre` names). The
- * desktop product nav draws its icons with it (`ProductSideNav.module.css`).
+ * font, cut down to the icons Hugo's main menus use (their `pre` names), plus
+ * the search box's magnifier. The desktop product nav draws its icons with it
+ * (`ProductSideNav.module.css`).
  *
  * The full font holds every websites-modules icon, about ten times what the
  * nav needs. The subset is derived from the font on every run, so the repo
@@ -88,8 +89,16 @@ async function readMenuFiles(): Promise<string[]> {
   );
 }
 
+/** Icons the product nav draws outside the menu, such as the search box's. */
+export const EXTRA_ICON_NAMES = ["search"];
+
 async function main() {
-  const iconNames = collectMenuIconNames(await readMenuFiles());
+  const iconNames = [
+    ...new Set([
+      ...collectMenuIconNames(await readMenuFiles()),
+      ...EXTRA_ICON_NAMES,
+    ]),
+  ];
   const { fontBytes, subsetBytes, missingNames } =
     await subsetIconfont(iconNames);
   if (missingNames.length > 0) {

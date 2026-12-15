@@ -106,6 +106,33 @@
   --hugo-sidenav-search-max-width: 280px;
   --hugo-sidenav-search-height: 38px;
   --hugo-sidenav-search-margin-bottom: 13px;
+  /* The search box inside it: instantsearch/searchbar-with-dropdown.scss and
+     searchbar-sidenav.scss. */
+  --hugo-sidenav-search-form-radius: 4px;
+  --hugo-sidenav-search-bg: #ffffff;
+  --hugo-sidenav-search-submit-radius: 0 3px 3px 0;
+  --hugo-sidenav-search-input-padding: 1px 30px 1px 9px;
+  --hugo-sidenav-search-input-margin-right: 8px;
+  --hugo-sidenav-search-input-border-width: 2px;
+  --hugo-sidenav-search-input-radius: 3px;
+  --hugo-sidenav-search-input-font-size: 16px;
+  --hugo-sidenav-search-input-line-height: 24px;
+  --hugo-sidenav-search-input-color: #000000;
+  --hugo-sidenav-search-placeholder-color: #495057;
+  --hugo-sidenav-search-submit-padding-left: 16px;
+  --hugo-sidenav-search-submit-color: #d6d6d6;
+  --hugo-sidenav-search-submit-font-size: 16px;
+  /* The button's computed width: its padding, the glyph with the button's
+     0.4px letter spacing, and the space Hugo's markup leaves after the glyph. */
+  --hugo-sidenav-search-submit-width: 36px;
+  --hugo-sidenav-search-submit-letter-spacing: 0.4px;
+  --hugo-sidenav-search-shortcut-right: 10px;
+  --hugo-sidenav-search-shortcut-top: 20%;
+  --hugo-sidenav-search-shortcut-padding-bottom: 2px;
+  --hugo-sidenav-search-shortcut-border-color: #787b7c;
+  --hugo-sidenav-search-shortcut-color: #7d8081;
+  --hugo-sidenav-search-shortcut-font-size: 14px;
+  --hugo-sidenav-search-shortcut-line-height: 21px;
   --hugo-sidenav-heading-color: #4a4a4a;
   --hugo-sidenav-heading-font-size: 16px;
   --hugo-sidenav-heading-line-height: 1.2;

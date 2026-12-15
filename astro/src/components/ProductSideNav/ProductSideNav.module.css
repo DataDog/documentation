@@ -76,6 +76,86 @@
   margin-bottom: var(--hugo-sidenav-search-margin-bottom);
 }
 
+/* Hugo's search box (instantsearch/searchbar-with-dropdown.scss and
+   searchbar-sidenav.scss). The shared `SearchBar` was styled for the API docs
+   before Astro had a Hugo search box to match, so the product nav restyles
+   it here, as the mobile nav does, through the plain BEM classes `cl()` also
+   emits. */
+.product-side-nav__search :global(.search-bar),
+.product-side-nav__search :global(.search-bar__form) {
+  height: 100%;
+}
+
+/* Hugo doesn't clip the form, so the input's and button's own corners show. */
+.product-side-nav__search :global(.search-bar__form) {
+  border-radius: var(--hugo-sidenav-search-form-radius);
+  overflow: visible;
+}
+
+.product-side-nav__search :global(.search-bar__input) {
+  margin-right: var(--hugo-sidenav-search-input-margin-right);
+  padding: var(--hugo-sidenav-search-input-padding);
+  border: var(--hugo-sidenav-search-input-border-width) solid transparent;
+  border-radius: var(--hugo-sidenav-search-input-radius);
+  font-size: var(--hugo-sidenav-search-input-font-size);
+  font-feature-settings: "lnum" 1;
+  line-height: var(--hugo-sidenav-search-input-line-height);
+  color: var(--hugo-sidenav-search-input-color);
+  background: var(--hugo-sidenav-search-bg);
+}
+
+.product-side-nav__search :global(.search-bar__input)::placeholder {
+  color: var(--hugo-sidenav-search-placeholder-color);
+}
+
+/* Hugo's magnifier is the icon font's `search` glyph, not the shared SVG. */
+.product-side-nav__search :global(.search-bar__submit),
+.product-side-nav__search :global(.search-bar__submit):hover {
+  justify-content: flex-start;
+  width: var(--hugo-sidenav-search-submit-width);
+  padding: 0 0 0 var(--hugo-sidenav-search-submit-padding-left);
+  border-radius: var(--hugo-sidenav-search-submit-radius);
+  color: var(--hugo-sidenav-search-submit-color);
+  background: var(--hugo-sidenav-search-bg);
+  letter-spacing: var(--hugo-sidenav-search-submit-letter-spacing);
+}
+
+.product-side-nav__search :global(.search-bar__submit) svg {
+  display: none;
+}
+
+.product-side-nav__search :global(.search-bar__submit)::before {
+  content: var(--product-side-nav-search-glyph);
+  font-family: "websites-modules-iconfont";
+  font-size: var(--hugo-sidenav-search-submit-font-size);
+  font-style: normal;
+  font-weight: normal;
+  line-height: 1;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Hugo places the hint 20% down rather than centering it, and shrinks it in
+   place on focus. */
+.product-side-nav__search :global(.search-bar__shortcut) {
+  box-sizing: border-box;
+  top: var(--hugo-sidenav-search-shortcut-top);
+  right: var(--hugo-sidenav-search-shortcut-right);
+  padding-bottom: var(--hugo-sidenav-search-shortcut-padding-bottom);
+  border-color: var(--hugo-sidenav-search-shortcut-border-color);
+  font-size: var(--hugo-sidenav-search-shortcut-font-size);
+  line-height: var(--hugo-sidenav-search-shortcut-line-height);
+  color: var(--hugo-sidenav-search-shortcut-color);
+  background: transparent;
+  transform: scale(1);
+}
+
+.product-side-nav__search
+  :global(.search-bar__form):focus-within
+  :global(.search-bar__shortcut) {
+  transform: scale(0.8);
+}
+
 .product-side-nav__nav {
   margin-left: var(--hugo-sidenav-nav-margin-left);
   overflow-x: hidden;

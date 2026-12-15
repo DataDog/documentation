@@ -23,6 +23,7 @@ import { resolveProductSideNavState } from "@lib/componentUtils/productSideNavSt
 import { localePrefix, resolveLocale } from "@lib/i18n/locale";
 import { useTranslations } from "@lib/i18n/i18n";
 import { HUGO_ORIGIN } from "@config/origins";
+import { iconfontGlyph } from "@lib/componentUtils/iconfont";
 
 interface Props {
   /** The page to open the nav to. Defaults to the current page. */
@@ -67,7 +68,10 @@ const searchLabels: SearchBarLabels = {
         href={hrefFor(`${localePrefix(lang)}/`)}>{translate("datadog_docs")}</a
       >
     </p>
-    <div class={cl("product-side-nav__search")}>
+    <div
+      class={cl("product-side-nav__search")}
+      style={`--product-side-nav-search-glyph: "${iconfontGlyph("search")}"`}
+    >
       <SearchBar client:load labels={searchLabels} />
     </div>
     <nav class={cl("product-side-nav__nav")}>

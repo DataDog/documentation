@@ -70,6 +70,15 @@ describe("getDocsNavTree", () => {
       weightOrderedLabels.indexOf("API"),
     );
   });
+
+  it("sorts siblings with equal weights by name, as Hugo does", () => {
+    const essentials = findByIdentifier(tree, "essentials_heading");
+    const labels = essentials?.children.map((n) => n.label) ?? [];
+    // In main.en.yaml, both have weight 70000, and OpenTelemetry comes first.
+    expect(labels.indexOf("Extend Datadog")).toBe(
+      labels.indexOf("OpenTelemetry") - 1,
+    );
+  });
 });
 
 describe("findActiveSectionIdentifier", () => {

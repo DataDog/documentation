@@ -95,9 +95,24 @@ function resolveUrl(url: string | undefined, lang: Locale): string | null {
   return localePrefix(lang) + `/${url.replace(/^\/+/, "")}`;
 }
 
-// Hugo treats weight 0 (and missing) as "sort last", not first.
+/**
+ * Hugo's menu order (`defaultMenuEntrySort` in navigation/menu.go): by weight,
+ * with weight 0 (and missing) sorted last, not first. Equal weights sort by
+ * name, ignoring case, then by identifier.
+ */
 const byWeight = (a: MenuEntry, b: MenuEntry) =>
-  (a.weight || Infinity) - (b.weight || Infinity);
+  (a.weight || Infinity) - (b.weight || Infinity) ||
+  compareStrings(a.name, b.name) ||
+  compareStrings(a.identifier ?? "", b.identifier ?? "", false);
+
+/** Hugo's `compare.Strings`: case-insensitive, with case as the tiebreaker. */
+function compareStrings(a: string, b: string, foldCase = true): number {
+  if (foldCase) {
+    const folded = compareStrings(a.toLowerCase(), b.toLowerCase(), false);
+    if (folded !== 0) return folded;
+  }
+  return a < b ? -1 : a > b ? 1 : 0;
+}
 
 function buildTree(entries: MenuEntry[], lang: Locale): DocsNavNode[] {
   const childrenByParent = new Map<string | undefined, MenuEntry[]>();

@@ -20,7 +20,7 @@
     "fetch:examples": "node scripts/fetchApiCodeExamples.ts",
     "//fetch:spec": "Stages the API spec bundle (full_spec.yaml, CodeExamples.json, translate_*.json) into api-spec/, which the @api-spec alias reads; part of `deps`. Typecheck and the headless tests read it too, so they run it with --best-effort: they ship nothing, so a stale tree is acceptable there, whereas no build:* script may use the flag. Reads production by default, or the prefix FF_API_DOCS_S3_PATH names. A repeat run is one conditional request that S3 answers 304 when nothing changed; run `yarn fetch:spec --force` to re-download, or pass --bundle <path> to stage a local tarball instead of the network.",
     "fetch:spec": "node scripts/fetchApiSpec.ts",
-    "//subset:iconfont": "Part of `deps`. Writes src/generated/fonts/nav-iconfont.woff2, the websites-modules icon font cut down to the icons the main docs menus use, which the desktop product nav loads. Local and offline: it reads websites-modules and the Hugo menu files.",
+    "//subset:iconfont": "Part of `deps`. Writes src/generated/fonts/nav-iconfont.woff2, the websites-modules icon font cut down to the icons the main docs menus and the search box use, which the desktop product nav loads. Local and offline: it reads websites-modules and the Hugo menu files.",
     "subset:iconfont": "node scripts/subsetIconfont.ts",
     "dev": "yarn deps:dev && astro dev --port 4321",
     "dev:proxied": "yarn deps:dev && PROXIED=1 astro dev --port 4321",
