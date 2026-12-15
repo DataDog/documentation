@@ -27,9 +27,6 @@ further_reading:
   - link: "https://www.datadoghq.com/blog/github-actions-iac-security/"
     tag: "Blog"
     text: "Spotting CI/CD misconfigurations before the bots do: Securing GitHub Actions with Datadog IaC Security"
-  - link: "https://www.datadoghq.com/blog/pqc-transition/"
-    tag: "Blog"
-    text: "Managing your post-quantum cryptography transition"
 ---
 
 Datadog Infrastructure as Code (IaC) Security detects misconfigurations in IaC configurations before they're deployed. It flags issues such as missing encryption or overly permissive access in files stored in your connected GitHub, GitLab, or Azure DevOps repositories. For more information, see [IaC Security Rules][13].

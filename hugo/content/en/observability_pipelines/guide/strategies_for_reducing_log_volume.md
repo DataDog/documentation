@@ -9,9 +9,6 @@ further_reading:
 - link: "/observability_pipelines/processors/"
   tag: "documentation"
   text: "Observability Pipelines processors"
-- link: "https://www.datadoghq.com/blog/observability-pipelines-crowdstrike-fdr/"
-  tag: "Blog"
-  text: "Route relevant CrowdStrike FDR data to your SIEM with Datadog Observability Pipelines"
 ---
 
 ## Overview

@@ -7,9 +7,6 @@ further_reading:
   - link: https://www.datadoghq.com/blog/rehydrate-archived-logs-with-observability-pipelines
     tag: Blog
     text: Rehydrate archived logs in any SIEM or logging vendor with Observability Pipelines
-  - link: "https://www.datadoghq.com/blog/observability-pipelines-crowdstrike-fdr/"
-    tag: "Blog"
-    text: "Route relevant CrowdStrike FDR data to your SIEM with Datadog Observability Pipelines"
 
 multifiltersearch:
   # "id" must match the corresponding key in the "data" object

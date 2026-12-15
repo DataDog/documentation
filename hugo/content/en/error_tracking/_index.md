@@ -18,9 +18,6 @@ further_reading:
 - link: "https://www.datadoghq.com/blog/a-practical-guide-to-react-error-monitoring/"
   tag: "Blog"
   text: "A practical guide to React error monitoring"
-- link: "https://www.datadoghq.com/blog/monitor-google-cloud-run-jobs/"
-  tag: "Blog"
-  text: "Monitor Google Cloud Run jobs end to end with Datadog"
 ---
 
 ## Overview

@@ -8,9 +8,6 @@ further_reading:
 - link: '/incident_response/on-call/'
   tag: 'Documentation'
   text: 'Datadog On-Call'
-- link: "https://www.datadoghq.com/blog/looking-back-at-a-year-of-running-on-datadog-on-call/"
-  tag: "Blog"
-  text: "Looking back at a year of running on Datadog On-Call"
 ---
 
 <div class="alert alert-info">

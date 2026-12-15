@@ -78,9 +78,6 @@ further_reading:
 - link: "https://www.datadoghq.com/blog/observability-pipelines-microsoft-sentinel-packs/"
   tag: "Blog"
   text: "Transform and route security logs to Microsoft Sentinel tables using Observability Pipelines"
-- link: "https://www.datadoghq.com/blog/observability-pipelines-crowdstrike-fdr/"
-  tag: "Blog"
-  text: "Route relevant CrowdStrike FDR data to your SIEM with Datadog Observability Pipelines"
 
 ---
 ## Overview
