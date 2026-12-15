@@ -72,7 +72,7 @@ To see the lineage for a pipeline, open [Lineage][5] and anchor on the pipeline.
 
 Open [Data Observability: Jobs Monitoring][1] and select the {{< ui >}}Fabric{{< /ui >}} technology. Your pipelines appear with their run counts, failure rates, and durations, tagged with the name of their workspace.
 
-<!-- TODO screenshot: add data_observability/fabric/TODO-jobs-list-fabric.png with alt text "Data Observability Jobs Monitoring filtered to the Fabric technology, listing pipelines with their last status, duration, and failure rate." and an img shortcode. Capture: Jobs Monitoring overview with the Fabric technology selected, listing a few pipelines (and notebooks) with status, duration, and failure rate. -->
+{{< img src="data_observability/fabric/data_obs_fabric_jobs_list.png" alt="Data Observability Jobs Monitoring filtered to the Fabric technology, listing pipelines with their last status, last duration, run count, and failure rate." style="width:100%;" >}}
 
 Click a pipeline to open its page. The {{< ui >}}Pipeline Runs{{< /ui >}} tab lists each run with its status, start time, duration, trigger, and error. Expand a run to see its activities, or click a run to open its trace, which shows the pipeline run with each of its activities nested underneath.
 
