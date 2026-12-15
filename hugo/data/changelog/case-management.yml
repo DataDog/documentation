@@ -351,3 +351,11 @@ entries:
       - UpdateProject
     title: Update Work Management project settings and automation rules for 
       integration templates
+  - change_type: modified
+    date: '2026-12-14'
+    link: https://github.com/DataDog/documentation/pull/42865
+    operations:
+      - CreateCaseJiraIssue
+      - CreateCaseServiceNowTicket
+    title: Document template_id on Work Management Jira and ServiceNow ticket 
+      creation
