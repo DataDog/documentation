@@ -185861,6 +185861,27 @@ paths:
     post:
       description: Performs an aggregation query over work items, grouping results by specified fields and returning counts per group along with a total. Useful for dashboards and analytics.
       operationId: AggregateCases
+      parameters:
+        - description: >-
+            Start of the aggregation time range in Unix milliseconds. Both `from` and `to` must be positive integers with `to` at least 1 second (`1000` milliseconds) after `from`. Omitting either parameter returns a `400` error.
+          example: 1705315800000
+          in: query
+          name: from
+          required: false
+          schema:
+            format: int64
+            minimum: 1
+            type: integer
+        - description: >-
+            End of the aggregation time range in Unix milliseconds. Both `from` and `to` must be positive integers with `to` at least 1 second (`1000` milliseconds) after `from`. Omitting either parameter returns a `400` error.
+          example: 1705402200000
+          in: query
+          name: to
+          required: false
+          schema:
+            format: int64
+            minimum: 1
+            type: integer
       requestBody:
         content:
           application/json:
