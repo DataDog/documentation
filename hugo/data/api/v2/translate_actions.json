@@ -1986,6 +1986,16 @@
     "request_description": "Update issue state request payload.",
     "request_schema_description": "Update issue state request payload."
   },
+  "AddErrorTrackingIssueTeamOwner": {
+    "description": "Add a team as an owner of an issue by `issue_id`, with the `manual` reason. Adding a team that already owns the\nissue keeps its current reason. The response includes the issue's team owners.",
+    "summary": "Add a team owner to an issue",
+    "request_description": "Team to add as an owner of the issue.",
+    "request_schema_description": "Request body that names the team to add as an owner of an issue."
+  },
+  "RemoveErrorTrackingIssueTeamOwner": {
+    "description": "Remove a team from the owners of an issue by `issue_id` and `team_id`, whatever its ownership reason. Automatic\nownership does not add the team back. Removing a team that does not own the issue succeeds.",
+    "summary": "Remove a team owner from an issue"
+  },
   "GetEUDMDevices": {
     "summary": "Get all devices"
   },
@@ -3545,6 +3555,30 @@
     "summary": "Update an OpenAI Codex integration account",
     "request_description": "",
     "request_schema_description": "Request payload to update an OpenAI Codex integration account."
+  },
+  "ListOpenAIModelInferenceIntegrationAccounts": {
+    "description": "List OpenAI Model Inference integration accounts.",
+    "summary": "List OpenAI Model Inference accounts"
+  },
+  "CreateOpenAIModelInferenceIntegrationAccount": {
+    "description": "Create an OpenAI Model Inference integration account.",
+    "summary": "Create an OpenAI Model Inference account",
+    "request_description": "",
+    "request_schema_description": "Request payload to create an OpenAI Model Inference integration account."
+  },
+  "DeleteOpenAIModelInferenceIntegrationAccount": {
+    "description": "Delete an OpenAI Model Inference integration account.",
+    "summary": "Delete an OpenAI Model Inference account"
+  },
+  "GetOpenAIModelInferenceIntegrationAccount": {
+    "description": "Get an OpenAI Model Inference integration account.",
+    "summary": "Get an OpenAI Model Inference account"
+  },
+  "UpdateOpenAIModelInferenceIntegrationAccount": {
+    "description": "Update an OpenAI Model Inference integration account. Only the fields provided are changed.",
+    "summary": "Update an OpenAI Model Inference account",
+    "request_description": "",
+    "request_schema_description": "Request payload to update an OpenAI Model Inference integration account."
   },
   "ListOpenAIUsageAndCostsIntegrationAccounts": {
     "description": "List OpenAI Usage and Costs integration accounts.",
@@ -6470,16 +6504,6 @@
     "summary": "Create a new RUM application",
     "request_description": "",
     "request_schema_description": "RUM application creation request."
-  },
-  "GetRUMGeoIPProcessing": {
-    "description": "Get the GeoIP processing configuration of a RUM application, which controls whether the client IP and the geolocation attributes derived from it are removed from collected events.",
-    "summary": "Get GeoIP processing configuration"
-  },
-  "UpdateRUMGeoIPProcessing": {
-    "description": "Update the GeoIP processing configuration of a RUM application.\nThis is a partial update: only the attributes present in the request are changed. `data.type` must be `rum_geoip_processing` and `data.id` must match the `app_id` path parameter, otherwise `409` is returned. `409` is also returned when the RUM pipelines of the organization change during the update: retry the request. The error `detail` tells the two cases apart.",
-    "summary": "Update GeoIP processing configuration",
-    "request_description": "The new GeoIP processing configuration.",
-    "request_schema_description": "The GeoIP processing configuration update request body."
   },
   "OrderRetentionFilters": {
     "description": "Order RUM retention filters for a RUM application.\nReturns RUM retention filter objects without attributes from the request body when the request is successful.",
