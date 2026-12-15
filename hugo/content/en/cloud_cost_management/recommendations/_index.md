@@ -960,8 +960,8 @@ Recommendations are run on a daily basis and are automatically refreshed in your
 - For **all resources**, [cloud cost metrics][6] are also pulled for that resource
 - For all **AWS resources** besides Kubernetes and EC2, AWS metrics are also pulled from [AWS CloudWatch][7]
 
-<!-- TODO confirm: whether the Overview tab still labels this count "open cases" (work items); update the alt text and screenshot if not. -->
-{{< img src="cloud_cost/recommendations/cost_recommendations_1.png" alt="Overview tab with potential monthly savings, potential annual savings, and total number of open cases on the Cloud Cost Recommendations page" style="width:100%;" >}}
+<!-- TODO: this screenshot may still show the retired "open cases" count; replace it with a current one. -->
+{{< img src="cloud_cost/recommendations/cost_recommendations_1.png" alt="Overview tab with potential monthly savings and potential annual savings on the Cloud Cost Recommendations page" style="width:100%;" >}}
 
 You can see the detailed logic for each recommendation type, along with observability metrics or cost data shown on this page.
 
@@ -1078,8 +1078,6 @@ Publish preconditions (remove this comment before merging):
 - Linear tracking is generally available. If not, remove the Linear mentions in this section and in "Recommendation action-taking".
 - Facets for the @actions.ccm_work_item.* attributes in "View linked tickets" exist in-app.
 - Not documented yet (in development): ServiceNow incidents as a tracking system, and a public API to create recommendation work items. Add them when they ship.
-
-TODO before publishing: confirm the timeline for retiring the legacy filters (@jira_issues.issue_key:*, -@jira_issues.issue_key:*, @jira_issues.issue_key:ABC*), which were previously documented under "Recommendation action-taking" (CCR-3889). Don't document the removal until then.
 -->
 ## Track recommendations in Work Management
 
