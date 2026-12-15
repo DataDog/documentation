@@ -44,7 +44,7 @@ To install the Agent with the most common settings, follow the [guided in-app fl
 
 2. **Choose an [Agent version][32].**
 
-   Choose whether to install the latest Agent release or pin a specific version. To pin a version, use its download URL or set the `DD_AGENT_MINOR_VERSION` [install-time option](#install-time-options).
+   Choose whether to install the latest Agent release or pin a specific version. Version selection depends on the [installation method](#installation-methods); for example, the executable installer accepts a version-specific download URL or the `DD_AGENT_MINOR_VERSION` [install-time option](#install-time-options).
 
 3. **Choose an Agent account.**
 
