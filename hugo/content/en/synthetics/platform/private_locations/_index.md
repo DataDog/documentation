@@ -226,7 +226,7 @@ Run Steps 1-4 in the same shell session so `$WORKER_IMAGE`, `$BROWSER_POOL_ADMIN
     done
     ```
 
-2. Generate shared authentication tokens for `pl-browser-pool` and `pl-traceroute-server`:
+2. Generate shared authentication tokens for `pl-browser-pool` and `pl-traceroute-server` (keep these values to reuse them on container restarts or upgrades):
 
     ```shell
     BROWSER_POOL_ADMIN_TOKEN="$(openssl rand -hex 32)"
@@ -304,7 +304,7 @@ To upgrade to a newer worker image:
 
 1. Stop and remove the running containers.
 2. Remove and recreate `pl-chrome-policies` and `pl-edge-policies` so they pick up updated browser policies from the new image.
-3. Set `WORKER_IMAGE` to the new image, regenerate the tokens from Step 2 if running in a new shell session, and rerun Steps 3-4.
+3. Set `WORKER_IMAGE` to the new image. Reuse `BROWSER_POOL_ADMIN_TOKEN` and `DATADOG_TRACEROUTE_AUTH_TOKEN` from your initial installation, or generate new values from Step 2 when recreating all containers, then rerun Steps 3-4.
 
 ##### Limits compared to standard mode
 
