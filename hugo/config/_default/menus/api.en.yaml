@@ -2029,6 +2029,84 @@ menu:
           - ListTagIndexingRules
         unstable: []
         order: 15
+    - name: Update a tag aggregation rule
+      url: /api/latest/metrics/update-a-tag-aggregation-rule/
+      identifier: metrics-update-a-tag-aggregation-rule
+      parent: metrics
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - UpdateTagAggregationRule
+        unstable:
+          - v2
+        order: 39
+    - name: Get a tag aggregation rule
+      url: /api/latest/metrics/get-a-tag-aggregation-rule/
+      identifier: metrics-get-a-tag-aggregation-rule
+      parent: metrics
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetTagAggregationRule
+        unstable:
+          - v2
+        order: 38
+    - name: Delete a tag aggregation rule
+      url: /api/latest/metrics/delete-a-tag-aggregation-rule/
+      identifier: metrics-delete-a-tag-aggregation-rule
+      parent: metrics
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - DeleteTagAggregationRule
+        unstable:
+          - v2
+        order: 40
+    - name: Create a tag aggregation rule
+      url: /api/latest/metrics/create-a-tag-aggregation-rule/
+      identifier: metrics-create-a-tag-aggregation-rule
+      parent: metrics
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - CreateTagAggregationRule
+        unstable:
+          - v2
+        order: 37
+    - name: List tag aggregation rules
+      url: /api/latest/metrics/list-tag-aggregation-rules/
+      identifier: metrics-list-tag-aggregation-rules
+      parent: metrics
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListTagAggregationRules
+        unstable:
+          - v2
+        order: 36
+    - name: List metric tag aggregation estimates
+      url: /api/latest/metrics/list-metric-tag-aggregation-estimates/
+      identifier: metrics-list-metric-tag-aggregation-estimates
+      parent: metrics
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListMetricTagAggregationEstimates
+        unstable:
+          - v2
+        order: 35
     - name: List metadata for multiple metrics
       url: /api/latest/metrics/list-metadata-for-multiple-metrics/
       identifier: metrics-list-metadata-for-multiple-metrics
@@ -10684,6 +10762,75 @@ menu:
           - ListAuthNMappings
         unstable: []
         order: 4
+    - name: Azure OpenAI Integration
+      url: /api/latest/azure-openai-integration/
+      identifier: azure-openai-integration
+      generated: true
+    - name: Update an Azure OpenAI integration account
+      url: /api/latest/azure-openai-integration/update-an-azure-openai-integration-account/
+      identifier: azure-openai-integration-update-an-azure-openai-integration-account
+      parent: azure-openai-integration
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - UpdateAzureOpenAIIntegrationAccount
+        unstable:
+          - v2
+        order: 4
+    - name: Get an Azure OpenAI integration account
+      url: /api/latest/azure-openai-integration/get-an-azure-openai-integration-account/
+      identifier: azure-openai-integration-get-an-azure-openai-integration-account
+      parent: azure-openai-integration
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetAzureOpenAIIntegrationAccount
+        unstable:
+          - v2
+        order: 3
+    - name: Delete an Azure OpenAI integration account
+      url: /api/latest/azure-openai-integration/delete-an-azure-openai-integration-account/
+      identifier: azure-openai-integration-delete-an-azure-openai-integration-account
+      parent: azure-openai-integration
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - DeleteAzureOpenAIIntegrationAccount
+        unstable:
+          - v2
+        order: 5
+    - name: Create an Azure OpenAI integration account
+      url: /api/latest/azure-openai-integration/create-an-azure-openai-integration-account/
+      identifier: azure-openai-integration-create-an-azure-openai-integration-account
+      parent: azure-openai-integration
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - CreateAzureOpenAIIntegrationAccount
+        unstable:
+          - v2
+        order: 2
+    - name: List Azure OpenAI integration accounts
+      url: /api/latest/azure-openai-integration/list-azure-openai-integration-accounts/
+      identifier: azure-openai-integration-list-azure-openai-integration-accounts
+      parent: azure-openai-integration
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListAzureOpenAIIntegrationAccounts
+        unstable:
+          - v2
+        order: 1
     - name: Bits AI
       url: /api/latest/bits-ai/
       identifier: bits-ai
