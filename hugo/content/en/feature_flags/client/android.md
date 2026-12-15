@@ -452,7 +452,7 @@ Use subject authorization to restrict assignment downloads to authenticated user
 
 Subject authorization requires `dd-sdk-android-flags` version `3.17.0` or later. Use the same version of `dd-sdk-android-flags-openfeature` for the OpenFeature setup below.
 
-After initializing Datadog and enabling Flags, pass a JWT from your backend as a `Value.String` in the reserved `dd_assignment_token` evaluation context attribute. The token must be a nonempty string of printable ASCII characters without whitespace. Other values are omitted from assignment requests.
+After initializing Datadog and enabling Flags, pass a JWT from your backend as a `Value.String` in the reserved `dd_assignment_token` evaluation context attribute. The token must be a nonempty string of printable ASCII characters without whitespace. Other values are omitted from assignment requests. Call `setProviderAndWait` from a coroutine:
 
 {{< code-block lang="kotlin" >}}
 import com.datadog.android.flags.FlagsClient
@@ -477,9 +477,9 @@ OpenFeatureAPI.setProviderAndWait(
 )
 {{< /code-block >}}
 
-Run `setProviderAndWait` from a coroutine. The token's `sub` must match `targetingKey`, and its `environment_id` must identify the environment selected by `env` in `Configuration.Builder`. The SDK sends the token in the `DD-Assignment-Token` request header. It does not parse JWT claims or refresh tokens automatically.
+The token's `sub` must match `targetingKey`, and its `environment_id` must identify the environment selected by `env` in `Configuration.Builder`. The SDK sends the token in the `DD-Assignment-Token` request header. It does not parse JWT claims or refresh tokens automatically.
 
-For [direct FlagsClient integrations](#direct-flagsclient-integration-advanced), include the token as a plain string in the `EvaluationContext.attributes` map passed to `flagsClient.setEvaluationContext`, such as `"dd_assignment_token" to assignmentToken`.
+For direct `FlagsClient` integrations, include the token as a plain string in the `EvaluationContext.attributes` map passed to `flagsClient.setEvaluationContext`, such as `"dd_assignment_token" to assignmentToken`. For setup details, see the [Direct FlagsClient integration](#direct-flagsclient-integration-advanced) section.
 
 ### Refresh tokens and change subjects
 
@@ -499,7 +499,7 @@ OpenFeatureAPI.setEvaluationContext(
 
 For a different subject, update `targetingKey` and supply a token issued for that subject in the same context update. Each token update triggers an assignment download. Omitting `dd_assignment_token` or setting it to an empty string removes the credential. With OpenFeature, `Value.Null` also removes it. Removing a token does not disable authorization on the environment. Token expiration or removal does not clear assignments already downloaded by the SDK.
 
-If an assignment request returns `401 ASSIGNMENT_AUTHORIZATION_FAILED`, see [Troubleshoot assignment downloads][7] for token and provider checks. With the direct `FlagsClient` API, `EvaluationContextCallback.onFailure` receives `FlagsAssignmentAuthorizationException`. To observe OpenFeature provider state, see [Observe provider events](#observe-provider-events).
+If an assignment request returns `401 ASSIGNMENT_AUTHORIZATION_FAILED`, see the [Troubleshoot assignment downloads][7] section of the Subject Authorization page for token and provider checks. With the direct `FlagsClient` API, `EvaluationContextCallback.onFailure` receives `FlagsAssignmentAuthorizationException`. To observe OpenFeature provider state, see the [Observe provider events](#observe-provider-events) section.
 
 ### Token handling and proxies
 
@@ -507,7 +507,7 @@ The SDK excludes `dd_assignment_token` from targeting attributes, persisted assi
 
 OpenFeature hooks can still read the original evaluation context. Do not log or forward `dd_assignment_token` from hooks.
 
-If you use a [proxy][8], forward `DD-Assignment-Token`. Set the credential through the evaluation context.
+In your app, set `dd_assignment_token` in the evaluation context. The SDK adds the `DD-Assignment-Token` request header. If you use a [proxy][8], configure it to forward this header.
 
 ## Advanced configuration
 
