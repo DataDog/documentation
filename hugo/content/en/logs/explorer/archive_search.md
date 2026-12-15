@@ -88,7 +88,11 @@ Logs stream into the results page in real time. A progress bar shows scan status
 
 ### Search Observability Pipelines archives with dynamic paths
 
-Observability Pipelines destinations with a dynamic path, such as `logs/{{team}}/{{service}}/`, sync to a single archive. To set this up, see the [Synchronize Observability Pipelines archives][12] section of the Log Archives page.
+Searching Observability Pipelines archives with dynamic paths is in Preview.
+
+Observability Pipelines Datadog Archives (Amazon S3, Azure Storage, or Google Cloud Storage) destinations with a dynamic path, such as `/logs/{{team}}/{{service}}/`, sync to a single archive. To set this up, see [Observability Pipelines archives][11].
+
+{{< img src="observability_pipelines/destinations/datadog_archives_prefix_template.png" alt="The Datadog Archives destination with the Prefix field set to {{service}}/." style="width:60%;" >}}
 
 To search the archive, include a value for each attribute in the path. Archive Search lists the required attributes when you select the archive. For example:
 
@@ -96,7 +100,7 @@ To search the archive, include a value for each attribute in the path. Archive S
 @team:payments service:checkout status:error
 ```
 
-This query searches logs in `logs/payments/checkout/` and filters them by `status:error`. The query preview loads after you add all required attributes.
+This query searches logs in `/logs/payments/checkout/` and filters them by `status:error`. The query preview loads after you add all required attributes.
 
 ## Query preview
 

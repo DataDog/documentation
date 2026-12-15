@@ -106,7 +106,7 @@ When you set up Azure Storage destination, you can use [template syntax][6] in t
 
 {{< img src="observability_pipelines/destinations/azure_storage_prefix_template.png" alt="The Azure Storage destination with the Prefix field set to {{service}}/." style="width:60%;" >}}
 
-If your organization has Archive Search enabled for template prefixes, turn on {{< ui >}}Enable for Archive Search{{< /ui >}} and deploy the pipeline from the UI. See [Search archives with dynamic paths][21].
+Archive Search for template prefixes is in Preview. To use it, turn on {{< ui >}}Enable for Archive Search{{< /ui >}} and deploy the pipeline from the UI. See [Search archives with dynamic paths][21].
 
 ## Secret defaults
 
