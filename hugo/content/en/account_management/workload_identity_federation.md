@@ -55,6 +55,8 @@ Workload Identity Federation is available on commercial Datadog sites only.
 | [AWS](#aws) | Yes | Yes | Datadog Terraform provider, Datadog Go and Python API clients, Datadog Agent | Available |
 | [GitHub Actions](#github-actions) | Yes | Yes | Datadog Workload Identity Federation GitHub Action | Preview |
 
+Microsoft Entra ID can also use Workload Identity Federation to provision users to Datadog over SCIM, without a stored token. Entra ID authenticates with a token from your tenant, and Datadog issues a short-lived token that can only be used for SCIM. This flow doesn't use identity or intake mappings. See [Configure SCIM with Microsoft Entra ID][14].
+
 ## Before you begin
 
 - **Permissions**: You need the `workload_identity_federation_write` permission to create and delete mappings, and the `workload_identity_federation_read` permission to view them.
@@ -504,3 +506,4 @@ provider "datadog" {
 [8]: /api/latest/cloud-authentication/
 [9]: https://docs.github.com/en/actions/reference/security/oidc#oidc-token-claims
 [13]: https://github.com/DataDog/datadog-api-client-go/blob/master/examples/datadog/aws.go
+[14]: /account_management/scim/entra/
