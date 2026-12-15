@@ -70,7 +70,7 @@ To configure a fallback Zoom user:
 4. (Optional) To use the fallback user as the host for all Zoom meetings, toggle on **Always use this account as the meeting host**.
 5. Save your settings.
 
-**Note**: The fallback Zoom user must be allowed meeting hosting and scheduling capabilities in Zoom. If the user lacks these capabilities, Zoom returns error code `3161` and Datadog can't create the meeting.
+**Note**: The fallback Zoom user must be allowed meeting hosting and scheduling capabilities in Zoom.
 
 ### Slack bookmark
 
