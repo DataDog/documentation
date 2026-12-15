@@ -21042,6 +21042,32 @@ menu:
           - ListUserNotificationChannels
         unstable: []
         order: 18
+    - name: List configuration policies a user violates
+      url: /api/latest/on-call/list-configuration-policies-a-user-violates/
+      identifier: on-call-list-configuration-policies-a-user-violates
+      parent: on-call
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListOnCallUserConfigurationPolicyViolations
+        unstable:
+          - v2
+        order: 41
+    - name: List On-Call configuration policies for a user
+      url: /api/latest/on-call/list-on-call-configuration-policies-for-a-user/
+      identifier: on-call-list-on-call-configuration-policies-for-a-user
+      parent: on-call
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListOnCallUserConfigurationPolicies
+        unstable:
+          - v2
+        order: 40
     - name: Set On-Call team routing rules
       url: /api/latest/on-call/set-on-call-team-routing-rules/
       identifier: on-call-set-on-call-team-routing-rules
@@ -21330,6 +21356,97 @@ menu:
           - ListOnCallEscalationPolicies
         unstable: []
         order: 5
+    - name: List violations of an On-Call configuration policy
+      url: /api/latest/on-call/list-violations-of-an-on-call-configuration-policy/
+      identifier: on-call-list-violations-of-an-on-call-configuration-policy
+      parent: on-call
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListOnCallConfigurationPolicyViolations
+        unstable:
+          - v2
+        order: 38
+    - name: Update an On-Call configuration policy
+      url: /api/latest/on-call/update-an-on-call-configuration-policy/
+      identifier: on-call-update-an-on-call-configuration-policy
+      parent: on-call
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - UpdateOnCallConfigurationPolicy
+        unstable:
+          - v2
+        order: 36
+    - name: Get an On-Call configuration policy
+      url: /api/latest/on-call/get-an-on-call-configuration-policy/
+      identifier: on-call-get-an-on-call-configuration-policy
+      parent: on-call
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetOnCallConfigurationPolicy
+        unstable:
+          - v2
+        order: 35
+    - name: Delete an On-Call configuration policy
+      url: /api/latest/on-call/delete-an-on-call-configuration-policy/
+      identifier: on-call-delete-an-on-call-configuration-policy
+      parent: on-call
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - DeleteOnCallConfigurationPolicy
+        unstable:
+          - v2
+        order: 37
+    - name: Validate a notification rule change
+      url: /api/latest/on-call/validate-a-notification-rule-change/
+      identifier: on-call-validate-a-notification-rule-change
+      parent: on-call
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ValidateOnCallConfigurationPolicies
+        unstable:
+          - v2
+        order: 39
+    - name: Create an On-Call configuration policy
+      url: /api/latest/on-call/create-an-on-call-configuration-policy/
+      identifier: on-call-create-an-on-call-configuration-policy
+      parent: on-call
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - CreateOnCallConfigurationPolicy
+        unstable:
+          - v2
+        order: 34
+    - name: List On-Call configuration policies
+      url: /api/latest/on-call/list-on-call-configuration-policies/
+      identifier: on-call-list-on-call-configuration-policies
+      parent: on-call
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListOnCallConfigurationPolicies
+        unstable:
+          - v2
+        order: 33
     - name: On-Call Paging
       url: /api/latest/on-call-paging/
       identifier: on-call-paging

@@ -218,3 +218,26 @@ entries:
       - ListUserNotificationRules
       - UpdateUserNotificationRule
     title: Promote list and get On-Call teams operations to public
+  - change_type: added
+    date: '2026-12-14'
+    link: https://github.com/DataDog/documentation/pull/42961
+    operations:
+      - CreateOnCallConfigurationPolicy
+      - DeleteOnCallConfigurationPolicy
+      - GetOnCallConfigurationPolicy
+      - ListOnCallConfigurationPolicies
+      - ListOnCallConfigurationPolicyViolations
+      - ListOnCallUserConfigurationPolicies
+      - ListOnCallUserConfigurationPolicyViolations
+      - UpdateOnCallConfigurationPolicy
+      - ValidateOnCallConfigurationPolicies
+    title: api spec v2 configuration policies
+  - change_type: modified
+    date: '2026-12-14'
+    link: https://github.com/DataDog/documentation/pull/42961
+    operations:
+      - CreateUserNotificationRule
+      - GetUserNotificationRule
+      - ListUserNotificationRules
+      - UpdateUserNotificationRule
+    title: api spec v2 configuration policies

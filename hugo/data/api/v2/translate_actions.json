@@ -5427,6 +5427,40 @@
     "request_description": "",
     "request_schema_description": "Top-level schema representing a pipeline."
   },
+  "ListOnCallConfigurationPolicies": {
+    "description": "List the configuration policies in the organization, with each policy's compliance score as of its last evaluation.\nReturns `403` until configuration policies are enabled for the organization.",
+    "summary": "List On-Call configuration policies"
+  },
+  "CreateOnCallConfigurationPolicy": {
+    "description": "Create a configuration policy. Responders on the policy's teams, or on every team with routing rules when no teams are set, must keep a notification rule that satisfies the policy's scope.\nReturns `400` when the organization has reached its configuration policy limit.",
+    "summary": "Create an On-Call configuration policy",
+    "request_description": "",
+    "request_schema_description": "Request to create a configuration policy."
+  },
+  "ValidateOnCallConfigurationPolicies": {
+    "description": "Check a pending change to the caller's own notification rules against the configuration policies that apply to the caller, without saving it.\nThis endpoint never blocks: it returns `200` with the enforced policies the change would break in `data` and the suggested ones in `meta.unenforced_policies`.",
+    "summary": "Validate a notification rule change",
+    "request_description": "",
+    "request_schema_description": "Request to validate a change to the caller's notification rules against configuration policies."
+  },
+  "DeleteOnCallConfigurationPolicy": {
+    "description": "Delete a configuration policy.",
+    "summary": "Delete an On-Call configuration policy"
+  },
+  "GetOnCallConfigurationPolicy": {
+    "description": "Get a configuration policy, with its compliance score as of its last evaluation.",
+    "summary": "Get an On-Call configuration policy"
+  },
+  "UpdateOnCallConfigurationPolicy": {
+    "description": "Replace a configuration policy. Every attribute must be sent. When `data.id` is set, it must match `policy_id`.",
+    "summary": "Update an On-Call configuration policy",
+    "request_description": "",
+    "request_schema_description": "Request to replace a configuration policy."
+  },
+  "ListOnCallConfigurationPolicyViolations": {
+    "description": "List the responders who don't comply with a configuration policy, grouped by user or by team, as of the policy's last evaluation.",
+    "summary": "List violations of an On-Call configuration policy"
+  },
   "ListOnCallEscalationPolicies": {
     "description": "Retrieve a paginated list of On-Call escalation policies, sorted by name.",
     "summary": "List On-Call escalation policies"
@@ -5556,6 +5590,14 @@
     "summary": "Set On-Call team routing rules",
     "request_description": "",
     "request_schema_description": "Represents a request to create or update team routing rules, including the data payload."
+  },
+  "ListOnCallUserConfigurationPolicies": {
+    "description": "List the configuration policies that apply to a user, with whether the user's current notification rules comply with each one.",
+    "summary": "List On-Call configuration policies for a user"
+  },
+  "ListOnCallUserConfigurationPolicyViolations": {
+    "description": "List the configuration policies a user violates as of each policy's last evaluation.",
+    "summary": "List configuration policies a user violates"
   },
   "ListUserNotificationChannels": {
     "description": "List the notification channels for a user. The authenticated user must be the target user or have the `on_call_admin` permission",
