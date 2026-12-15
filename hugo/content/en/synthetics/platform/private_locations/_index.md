@@ -214,7 +214,7 @@ Non-root mode requires private location worker image version `1.76.2` or later. 
 | `pl-traceroute-server` (optional) | `65534:65534` | `NET_RAW` | `synthetics-pl` | Runs network path and traceroute checks |
 | `pl-worker` | `501` (group `502`) | None | `synthetics-pl` | Polls Datadog and runs API tests |
 
-Make sure your configuration file on the host is readable by UID `501` (for example, `chmod 0444 <MY_WORKER_CONFIG_FILE_NAME>.json`). Run Steps 1-5 in the same shell session so `$WORKER_IMAGE`, `$BROWSER_POOL_ADMIN_TOKEN`, and `$DATADOG_TRACEROUTE_AUTH_TOKEN` stay set.
+Make sure your configuration file on the host is readable by UID `501` (for example, `chmod 0444 <MY_WORKER_CONFIG_FILE_NAME>.json`). Run Steps 1-4 in the same shell session so `$WORKER_IMAGE`, `$BROWSER_POOL_ADMIN_TOKEN`, and `$DATADOG_TRACEROUTE_AUTH_TOKEN` stay set.
 
 1. Set the worker image and create a bridge network and shared volumes:
 
@@ -226,32 +226,23 @@ Make sure your configuration file on the host is readable by UID `501` (for exam
     done
     ```
 
-2. Set group ownership on the `pl-deno-socket` volume so `pl-deno-executor` (UID `502`) and `pl-worker` (group `502`) can share the UNIX socket:
-
-    ```shell
-    docker run --rm --read-only --user 0:0 --cap-drop ALL --cap-add CHOWN \
-      -v pl-deno-socket:/run/deno-executor \
-      --entrypoint /bin/sh "$WORKER_IMAGE" -c \
-      'chgrp 502 /run/deno-executor && chmod 775 /run/deno-executor'
-    ```
-
-3. Generate shared authentication tokens for `pl-browser-pool` and `pl-traceroute-server`:
+2. Generate shared authentication tokens for `pl-browser-pool` and `pl-traceroute-server`:
 
     ```shell
     BROWSER_POOL_ADMIN_TOKEN="$(openssl rand -hex 32)"
     DATADOG_TRACEROUTE_AUTH_TOKEN="$(openssl rand -hex 32)"
     ```
 
-4. Start the daemon containers (`pl-deno-executor`, `pl-browser-pool`, and optionally `pl-traceroute-server`):
+3. Start the daemon containers (`pl-deno-executor`, `pl-browser-pool`, and optionally `pl-traceroute-server`):
 
     ```shell
     docker run -d --name pl-deno-executor --restart unless-stopped \
       --read-only --user 502:502 --network none \
       --cap-drop ALL --security-opt no-new-privileges:true \
       --tmpfs /tmp \
-      -v pl-deno-socket:/run/deno-executor \
+      -v pl-deno-socket:/var/tmp \
       --entrypoint node "$WORKER_IMAGE" \
-      --no-warnings /home/dog/packages/runtime/deno-executor/dist/cli/daemon.js /run/deno-executor/deno-executor.sock
+      --no-warnings /home/dog/packages/runtime/deno-executor/dist/cli/daemon.js /var/tmp/deno-executor.sock
 
     docker run -d --name pl-browser-pool --restart unless-stopped \
       --read-only --user 65534:65534 --network synthetics-pl \
@@ -277,7 +268,7 @@ Make sure your configuration file on the host is readable by UID `501` (for exam
       --addr :3765 --log-level info
     ```
 
-5. Start the `pl-worker` container. If you omitted `pl-traceroute-server`, remove the three `DATADOG_TRACEROUTE_*` environment variables:
+4. Start the `pl-worker` container. If you omitted `pl-traceroute-server`, remove the three `DATADOG_TRACEROUTE_*` environment variables:
 
     ```shell
     docker run -d --name pl-worker --restart unless-stopped \
@@ -286,7 +277,7 @@ Make sure your configuration file on the host is readable by UID `501` (for exam
       --tmpfs /tmp \
       --tmpfs /usr/local/bin/log:uid=501,gid=501 \
       --sysctl net.ipv4.ping_group_range="501 501" \
-      -e DENO_EXECUTOR_SOCKET_PATH=/run/deno-executor/deno-executor.sock \
+      -e DENO_EXECUTOR_SOCKET_PATH=/var/tmp/deno-executor.sock \
       -e DATADOG_BROWSER_POOL_URL=http://pl-browser-pool:9444 \
       -e BROWSER_POOL_ADMIN_TOKEN="$BROWSER_POOL_ADMIN_TOKEN" \
       -e POD_IP=pl-worker \
@@ -294,7 +285,7 @@ Make sure your configuration file on the host is readable by UID `501` (for exam
       -e DATADOG_TRACEROUTE_HTTP_URL=http://pl-traceroute-server:3765 \
       -e DATADOG_TRACEROUTE_AUTH_TOKEN="$DATADOG_TRACEROUTE_AUTH_TOKEN" \
       -v "$PWD/<MY_WORKER_CONFIG_FILE_NAME>.json:/etc/datadog/synthetics-check-runner.json:ro" \
-      -v pl-deno-socket:/run/deno-executor \
+      -v pl-deno-socket:/var/tmp \
       -v pl-pki:/home/dog/.pki \
       -v pl-chrome-policies:/etc/opt/chrome/policies/managed \
       -v pl-edge-policies:/etc/opt/edge/policies/managed \
@@ -313,7 +304,7 @@ To upgrade to a newer worker image:
 
 1. Stop and remove the running containers.
 2. Remove and recreate `pl-chrome-policies` and `pl-edge-policies` so they pick up updated browser policies from the new image.
-3. Set `WORKER_IMAGE` to the new image, regenerate the tokens from Step 3 if running in a new shell session, and rerun Steps 4-5.
+3. Set `WORKER_IMAGE` to the new image, regenerate the tokens from Step 2 if running in a new shell session, and rerun Steps 3-4.
 
 ##### Limits compared to standard mode
 
@@ -321,7 +312,6 @@ To upgrade to a newer worker image:
 - **Traceroute requires `NET_RAW`**: Only `pl-traceroute-server` requests `NET_RAW`. Traceroute and network path features are unavailable if you omit `pl-traceroute-server`.
 - **ICMP ping requires `net.ipv4.ping_group_range`**: Unprivileged ping inside `pl-worker` requires `--sysctl net.ipv4.ping_group_range="501 501"`. If your Docker host restricts this sysctl, ICMP ping tests fail.
 - **Shared memory for browsers**: `pl-browser-pool` requires `--shm-size 2g`. Docker's default `64m` `/dev/shm` limit crashes browser renderers on heavier pages.
-- **Socket volume initialization**: Docker creates `pl-deno-socket` owned by `root:root`. The one-shot command in Step 2 uses `CHOWN` once to grant group `502` write access. To avoid that command, use a host bind mount with group `502` and mode `0775`.
 - **Container management**: Plain `docker run` commands require manual startup and shutdown ordering. For production deployments, consider [Docker Compose][40] or the [Helm chart][41].
 
 [26]: https://docs.docker.com/engine/containers/run/#runtime-privilege-and-linux-capabilities
