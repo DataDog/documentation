@@ -99,11 +99,17 @@ Requires Kong Gateway 3.16 or later.
 
    ```yaml
    config:
+     auth:
+       header_name: x-api-key
+       header_value: <ANTHROPIC_API_KEY>
+       allow_override: false
      logging:
        log_statistics: true
        log_payloads: true
      max_request_body_size: 16777216
    ```
+
+   On OpenAI routes, set `header_name: Authorization` and `header_value: Bearer <OPENAI_API_KEY>`. Kong sends your provider key upstream, so developers don't need one.
 
    For Codex, set `strip_path: true` on the route that serves the OpenAI Responses API.
 
@@ -117,24 +123,17 @@ Requires Kong Gateway 3.16 or later.
        dd-otlp-source: llmobs
    ```
 
-4. Enable the [Key Authentication plugin][302] on your AI routes, and create a [consumer][303] for each developer with their email address as its `username` and a key. Configure each developer's coding agent to send their key in a header listed in the plugin's `key_names` (by default, `apikey`):
+4. Enable the [Key Authentication plugin][302] on your AI routes with the following configuration:
 
-   **Claude Code**: in the Claude Code settings file (for example, `~/.claude/settings.json`):
-
-   ```json
-   {
-     "env": {
-       "ANTHROPIC_CUSTOM_HEADERS": "apikey: <KONG_KEY>"
-     }
-   }
+   ```yaml
+   config:
+     key_names:
+       - x-api-key
+       - authorization
+     hide_credentials: true
    ```
 
-   **Codex**: in `~/.codex/config.toml`, on the model provider that points at your gateway:
-
-   ```toml
-   [model_providers.<PROVIDER>.http_headers]
-   "apikey" = "<KONG_KEY>"
-   ```
+   Create a [consumer][303] for each developer with their email address as its `username`. Give the consumer two key credentials: a key, and the same key prefixed with `Bearer ` (for example, `<KEY>` and `Bearer <KEY>`). Developers use the key as their coding agent's API key. Coding agents send it as either `x-api-key` or `Authorization: Bearer`, and the two credentials match either form.
 
 5. Add a [Pre-Function plugin][304] to your AI routes with the following Lua code in `config.log`:
 
