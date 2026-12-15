@@ -27,7 +27,7 @@ BYOC combines Observability Pipelines with the BYOC engine. Observability Pipeli
 A durable setup has four parts:
 
 - Enough buffer capacity for the backlog you want to retain
-- Disk buffering on the BYOC Logs destination
+- Disk buffering on the BYOC for Logs destination
 - A persistent volume for each Worker's buffer
 - Enough time for a terminating Worker to drain its buffer
 
@@ -35,7 +35,7 @@ A durable setup has four parts:
 
 This guide assumes that you have a BYOC deployment with:
 
-- Observability Pipelines configured with a [BYOC Logs destination][1]
+- Observability Pipelines configured with a [BYOC for Logs destination][1]
 - A [BYOC engine deployment][2]
 
 ## Size the disk buffer
@@ -51,7 +51,7 @@ Rounding up the result leaves capacity for a longer incident or a higher ingress
 
 ## Disk buffer configuration
 
-The following buffering options are available when editing the BYOC Logs destination in the Observability Pipelines UI or through the API:
+The following buffering options are available when editing the BYOC for Logs destination in the Observability Pipelines UI or through the API:
 
 - **Buffer type**: Disk
 - **Buffer size**: The per-Worker capacity from your calculation

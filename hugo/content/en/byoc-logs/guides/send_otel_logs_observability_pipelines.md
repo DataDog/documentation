@@ -53,7 +53,7 @@ docker run -d \
 
 ## Step 2: Create an Observability Pipeline with the API
 
-Create a pipeline with an OpenTelemetry source, a filter processor, and a BYOC Logs destination. Replace `<YOUR_APP_KEY>` with your Datadog Application Key:
+Create a pipeline with an OpenTelemetry source, a filter processor, and a BYOC for Logs destination. Replace `<YOUR_APP_KEY>` with your Datadog Application Key:
 
 ```shell
 export DD_APP_KEY="<YOUR_APP_KEY>"

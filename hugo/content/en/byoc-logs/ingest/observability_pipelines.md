@@ -16,7 +16,7 @@ further_reading:
   text: "Observability Pipelines Overview"
 - link: "/observability_pipelines/destinations/datadog_byoc_logs/"
   tag: "Documentation"
-  text: "Datadog BYOC Logs destination for Observability Pipelines"
+  text: "Datadog BYOC for Logs destination for Observability Pipelines"
 ---
 
 ## Overview
@@ -38,7 +38,7 @@ To configure this setup:
 1. Set up your pipeline:
     1. Choose the [**Datadog Agent** source][3].
     1. Remove any default processors from the pipeline.
-    1. Select the [**Datadog BYOC Logs** destination][4] to forward logs to your BYOC instance. Leave the configuration empty.
+    1. Select the [**Datadog BYOC for Logs** destination][4] to forward logs to your BYOC instance. Leave the configuration empty.
 
 <!-- This image shows an example with dual shipping when the instructions say log volume control -->
 <!-- {{< img src="/cloudprem/ingest/observability-pipelines-cloudprem-setup.png" alt="Screenshot of the Logs Explorer interface showing how to filter logs by selecting the cloudprem index in the facets panel" style="width:80%;" >}} -->
@@ -97,7 +97,7 @@ helm upgrade --install opw \
 	datadog/observability-pipelines-worker
 ```
 
-After a minute, verify that logs are flowing through the pipeline and reaching the BYOC Logs destination. This indicates that the Worker is running and ready to receive logs, and you can proceed to configure the Agent.
+After a minute, verify that logs are flowing through the pipeline and reaching the BYOC for Logs destination. This indicates that the Worker is running and ready to receive logs, and you can proceed to configure the Agent.
 
 ## Configure the Datadog Agent
 
