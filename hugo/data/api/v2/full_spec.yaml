@@ -249908,7 +249908,7 @@ paths:
   /api/v2/notebooks/{notebook_id}:
     get:
       description: |-
-        Get a notebook by ID.
+        Retrieve a notebook by its ID.
 
         Use `Accept: text/markdown` to retrieve the full notebook, with its title as a leading H1 and other
         metadata as YAML frontmatter. JSON attributes.markdown includes the same title H1.

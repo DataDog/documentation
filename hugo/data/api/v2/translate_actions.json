@@ -5234,7 +5234,7 @@
     "request_schema_description": "Request body for creating a notebook."
   },
   "GetNotebook": {
-    "description": "Get a notebook by ID.\n\nUse `Accept: text/markdown` to retrieve the full notebook, with its title as a leading H1 and other\nmetadata as YAML frontmatter. JSON attributes.markdown includes the same title H1.\nUse the JSON response to retrieve the notebook resource, relationships, and\nrequest-specific metadata.\n\nResponses negotiate JSON or Markdown independently of the request Content-Type. Resource requests\naccept application/json or application/vnd.api+json; JSON responses and all errors use\napplication/vnd.api+json.",
+    "description": "Retrieve a notebook by its ID.\n\nUse `Accept: text/markdown` to retrieve the full notebook, with its title as a leading H1 and other\nmetadata as YAML frontmatter. JSON attributes.markdown includes the same title H1.\nUse the JSON response to retrieve the notebook resource, relationships, and\nrequest-specific metadata.\n\nResponses negotiate JSON or Markdown independently of the request Content-Type. Resource requests\naccept application/json or application/vnd.api+json; JSON responses and all errors use\napplication/vnd.api+json.",
     "summary": "Get a notebook"
   },
   "UpdateNotebook": {
