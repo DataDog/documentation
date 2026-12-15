@@ -711,7 +711,7 @@ span.trace_segment().override_sampling_priority(int(dd::SamplingPriority::USER_D
 {{< /programming-lang >}}
 {{< programming-lang lang="rust" >}}
 
-<div class="alert alert-info">Rust SDK는 OpenTelemetry API를 사용하며 Datadog의 <code>ManualKeep</code>및<code>ManualDrop</code> 태그를 지원하지 않습니다. Rust에서 트레이스를 강제로 유지하거나 삭제하려면 OpenTelemetry <code>sampling.priority</code> 속성을 <a href="/tracing/trace_collection/custom_instrumentation/rust">사용자 지정 계측</a>을 사용하여 루트 스팬에 설정하세요.</div>
+<div class="alert alert-info">Rust SDK는 OpenTelemetry API를 사용하며 Datadog의 <code>ManualKeep</code>/<code>ManualDrop</code> 태그를 지원하지 않습니다. Rust에서 트레이스를 강제로 유지하거나 삭제하려면 OpenTelemetry <code>sampling.priority</code> 속성을 <a href="/tracing/trace_collection/custom_instrumentation/rust">사용자 지정 계측</a>을 사용하여 루트 스팬에 설정하세요.</div>
 
 {{< /programming-lang >}}
 {{< /programming-lang-wrapper >}}
@@ -748,7 +748,7 @@ SDK [버전 1.7.0][1]부터 Java 애플리케이션에서는 `DD_SPAN_SAMPLING_R
 {{% tab "Python" %}}
 버전 [v1.4.0][1]부터 Python 애플리케이션에서는 `DD_SPAN_SAMPLING_RULES` 환경 변수를 사용하여 서비스별 및 작업 이름별 **스팬** 샘플링 규칙을 설정하세요.
 
-예를 들어, 이름이 `my-service`인 서비스에서 `http.request` 작업의 스팬을 `100%` 수집하되, 초당 최대 `50`개까지 수집하려면 다음과 같이 설정하세요.
+예를 들어, 이름이 `my-service`인 서비스에서 `http.request` 작업의 `100%` 스팬을 수집하되, 초당 최대 `50`개까지 수집하려면 다음과 같이 설정하세요.
 
 ```
 @env DD_SPAN_SAMPLING_RULES=[{"service": "my-service", "name": "http.request", "sample_rate":1.0, "max_per_second": 50}]
@@ -762,7 +762,7 @@ SDK [버전 1.7.0][1]부터 Java 애플리케이션에서는 `DD_SPAN_SAMPLING_R
 {{% tab "Ruby" %}}
 버전 [v1.5.0][1]부터 Ruby 애플리케이션에서는 `DD_SPAN_SAMPLING_RULES` 환경 변수를 사용하여 서비스 및 작업 이름별 **스팬** 샘플링 규칙을 설정하세요.
 
-예를 들어, 이름이 `my-service`인 서비스에서 `http.request` 작업의 스팬을 `100%` 수집하되, 초당 최대 `50`개까지 수집하려면 다음과 같이 설정하세요.
+예를 들어, 이름이 `my-service`인 서비스에서 `http.request` 작업의 `100%` 스팬을 수집하되, 초당 최대 `50`개까지 수집하려면 다음과 같이 설정하세요.
 
 ```
 @env DD_SPAN_SAMPLING_RULES=[{"service": "my-service", "name": "http.request", "sample_rate":1.0, "max_per_second": 50}]
@@ -776,7 +776,7 @@ SDK [버전 1.7.0][1]부터 Java 애플리케이션에서는 `DD_SPAN_SAMPLING_R
 {{% tab "Go" %}}
 버전 [v1.41.0][1]부터 Go 애플리케이션에서는 `DD_SPAN_SAMPLING_RULES` 환경 변수를 사용하여 서비스 및 작업 이름별 **스팬** 샘플링 규칙을 설정하세요.
 
-예를 들어, 이름이 `my-service`인 서비스에서 `http.request` 작업의 스팬을 `100%` 수집하되, 초당 최대 `50`개까지 수집하려면 다음과 같이 설정하세요.
+예를 들어, 이름이 `my-service`인 서비스에서 `http.request` 작업의 `100%` 스팬을 수집하되, 초당 최대 `50`개까지 수집하려면 다음과 같이 설정하세요.
 
 ```
 @env DD_SPAN_SAMPLING_RULES=[{"service": "my-service", "name": "http.request", "sample_rate":1.0, "max_per_second": 50}]
@@ -798,7 +798,7 @@ SDK [버전 1.7.0][1]부터 Java 애플리케이션에서는 `DD_SPAN_SAMPLING_R
 {{% tab "Node.js" %}}
 Node.js 애플리케이션에서는 `DD_SPAN_SAMPLING_RULES` 환경 변수를 사용하여 서비스 및 작업 이름별 **스팬** 샘플링 규칙을 설정하세요.
 
-예를 들어, 이름이 `my-service`인 서비스에서 `http.request` 작업의 스팬을 `100%` 수집하되, 초당 최대 `50`개까지 수집하려면 다음과 같이 설정하세요.
+예를 들어, 이름이 `my-service`인 서비스에서 `http.request` 작업의 `100%` 스팬을 수집하되, 초당 최대 `50`개까지 수집하려면 다음과 같이 설정하세요.
 
 ```
 @env DD_SPAN_SAMPLING_RULES=[{"service": "my-service", "name": "http.request", "sample_rate":1.0, "max_per_second": 50}]
@@ -811,7 +811,7 @@ Node.js 애플리케이션에서는 `DD_SPAN_SAMPLING_RULES` 환경 변수를 �
 {{% tab "PHP" %}}
 버전 [v0.77.0][1]부터 PHP 애플리케이션에서는 `DD_SPAN_SAMPLING_RULES` 환경 변수를 사용하여 서비스 및 작업 이름별 **스팬** 샘플링 규칙을 설정하세요.
 
-예를 들어, 이름이 `my-service`인 서비스에서 `http.request` 작업의 스팬을 `100%` 수집하되, 초당 최대 `50`개까지 수집하려면 다음과 같이 설정하세요.
+예를 들어, 이름이 `my-service`인 서비스에서 `http.request` 작업의 `100%` 스팬을 수집하되, 초당 최대 `50`개까지 수집하려면 다음과 같이 설정하세요.
 
 ```
 @env DD_SPAN_SAMPLING_RULES=[{"service": "my-service", "name": "http.request", "sample_rate":1.0, "max_per_second": 50}]
@@ -825,7 +825,7 @@ Node.js 애플리케이션에서는 `DD_SPAN_SAMPLING_RULES` 환경 변수를 �
 {{% tab "C++" %}}
 버전 [v0.1.0][1]부터 C++ 애플리케이션에서는 `DD_SPAN_SAMPLING_RULES` 환경 변수를 사용하여 서비스 및 작업 이름별 **스팬** 샘플링 규칙을 설정하세요.
 
-예를 들어, 이름이 `my-service`인 서비스에서 `http.request` 작업의 스팬을 `100%` 수집하되, 초당 최대 `50`개까지 수집하려면 다음과 같이 설정하세요.
+예를 들어, 이름이 `my-service`인 서비스에서 `http.request` 작업의 `100%` 스팬을 수집하되, 초당 최대 `50`개까지 수집하려면 다음과 같이 설정하세요.
 
 ```
 @env DD_SPAN_SAMPLING_RULES=[{"service": "my-service", "name": "http.request", "sample_rate":1.0, "max_per_second": 50}]
@@ -836,7 +836,7 @@ Node.js 애플리케이션에서는 `DD_SPAN_SAMPLING_RULES` 환경 변수를 �
 {{% tab "Rust" %}}
 Rust 애플리케이션에서는 `DD_SPAN_SAMPLING_RULES` 환경 변수를 사용하여 서비스 및 작업 이름별 **스팬** 샘플링 규칙을 설정하세요.
 
-예를 들어, 이름이 `my-service`인 서비스에서 `http.request` 작업의 스팬을 `100%` 수집하되, 초당 최대 `50`개까지 수집하려면 다음과 같이 설정하세요.
+예를 들어, 이름이 `my-service`인 서비스에서 `http.request` 작업의 `100%` 스팬을 수집하되, 초당 최대 `50`개까지 수집하려면 다음과 같이 설정하세요.
 
 ```
 @env DD_SPAN_SAMPLING_RULES=[{"service": "my-service", "name": "http.request", "sample_rate":1.0, "max_per_second": 50}]
@@ -845,7 +845,7 @@ Rust 애플리케이션에서는 `DD_SPAN_SAMPLING_RULES` 환경 변수를 사�
 {{% tab ".NET" %}}
 버전 [v2.18.0][1]부터 .NET 애플리케이션에서는 `DD_SPAN_SAMPLING_RULES` 환경 변수를 사용하여 서비스 및 작업 이름별 **스팬** 샘플링 규칙을 설정하세요.
 
-예를 들어, 이름이 `my-service`인 서비스에서 `http.request` 작업의 스팬을 `100%` 수집하되, 초당 최대 `50`개까지 수집하려면 다음과 같이 설정하세요.
+예를 들어, 이름이 `my-service`인 서비스에서 `http.request` 작업의 `100%` 스팬을 수집하되, 초당 최대 `50`개까지 수집하려면 다음과 같이 설정하세요.
 
 ```
 #using powershell
@@ -918,7 +918,7 @@ OpenTelemetry SDK 설정에 따라(OpenTelemetry Collector 또는 Datadog Agent 
 [4]: /ko/tracing/glossary/#trace-root-span
 [5]: /ko/tracing/trace_pipeline/ingestion_controls/
 [6]: /ko/tracing/trace_pipeline/generate_metrics/
-[7]: /ko/real_user_monitoring/correlate_with_other_telemetry/apm/
+[7]: /ko/real_user_monitoring/enrich_rum_data/track_frontend_to_backend_traces/
 [8]: https://github.com/DataDog/browser-sdk/releases/tag/v4.30.0
 [9]: https://github.com/DataDog/dd-sdk-ios/releases/tag/1.11.0
 [10]: https://github.com/DataDog/dd-sdk-android/releases/tag/1.13.0

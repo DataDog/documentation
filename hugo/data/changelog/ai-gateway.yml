@@ -332,3 +332,39 @@ entries:
       - ListAiGatewayBudgets
       - UpdateAiGatewayBudget
     title: Allow changing an AI Gateway budget's scope
+  - change_type: modified
+    date: '2026-12-10'
+    link: https://github.com/DataDog/documentation/pull/42702
+    operations:
+      - BulkCreateAiGatewayModels
+      - CreateAiGatewayModel
+      - CreateAiGatewayModelGroup
+      - CreateAiGatewayProvider
+      - GetAiGatewayModelGroup
+      - GetAiGatewayProvider
+      - ListAiGatewayModelGroups
+      - ListAiGatewayModels
+      - ListAiGatewayModelsByCanonical
+      - UpdateAIGatewayModelByCanonical
+      - UpdateAiGatewayModel
+      - UpdateAiGatewayModelGroup
+      - UpdateAiGatewayProvider
+    title: Add retirement_date to AI Gateway model metadata
+  - change_type: modified
+    date: '2026-12-14'
+    link: https://github.com/DataDog/documentation/pull/42796
+    operations:
+      - CreateAiGatewayBudget
+      - CreateAiGatewayProvider
+      - CreateAiGatewayRoutingRule
+      - DeleteAiGatewayBudget
+      - GetAiGatewayBudget
+      - GetAiGatewayBudgetCurrentPeriod
+      - GetAiGatewayBudgetInstancesSummary
+      - ListAiGatewayBudgetInstanceDimensions
+      - ListAiGatewayBudgetInstances
+      - ListAiGatewayBudgets
+      - OverrideAiGatewayBudgetInstanceCapacity
+      - ResetAiGatewayBudgetInstanceSpend
+      - UpdateAiGatewayBudget
+    title: Add AI Gateway budget restriction policies and private usage
