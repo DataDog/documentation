@@ -17,22 +17,28 @@ further_reading:
 
 ## Overview
 
+This page provides troubleshooting instructions for common errors when logging in to Datadog.
+
+For SAML errors, see [SAML Troubleshooting][2].
+
+## Common errors 
+
 Login problems often have a common cause, such as using the wrong Datadog site or a login method your organization does not allow.
 
 If you are facing a Login issue try this link: [https://login.datadoghq.com/preview][1]
 
 This page is for anyone who cannot log in to Datadog and for Datadog Admins who help them. Find the error or symptom you see in the headings below, and follow the steps under it.
 
-For SAML errors, see [SAML Troubleshooting][2]. If you can log in but land in the wrong organization, see [Switching between organizations][3].
+If you can log in but land in the wrong organization, see [Switching between organizations][3].
 
-## The error "Your account may be in a different region" appears
+### The error "Your account may be in a different region" appears
 
 Each Datadog site has its own login page, and an account that exists on one site does not work on another. This error appears when the login page cannot authenticate the credentials. One common cause is signing in on a different site than the one the account belongs to.
 
 1. Choose the site with the site selector on the login page, or go directly to the site's login URL (for the full list, see [Getting Started with Datadog Sites][4])
 2. If the error persists, select the **Login (all regions)** link in the error message. Enter your email, then the eight-digit verification code that Datadog emails you, and select your organization.
 
-## The verification code or password reset email does not arrive
+### The verification code or password reset email does not arrive
 
 Spam filters or company email filtering can block verification codes and password reset emails. The message can also go to a different address than the one you expect.
 
@@ -43,7 +49,7 @@ Spam filters or company email filtering can block verification codes and passwor
 
 If you lost your 2FA device, your Datadog Admin or Datadog Support must help you regain access.
 
-## A password does not work in an organization that requires SSO or Google sign-in
+### A password does not work in an organization that requires SSO or Google sign-in
 
 A Datadog Admin can restrict which login methods an organization allows. If only SAML single sign-on or Google sign-in is allowed, a password does not work, even if it was correct before.
 
@@ -53,14 +59,14 @@ A Datadog Admin can restrict which login methods an organization allows. If only
 
 For SAML errors after you choose single sign-on, see [SAML Troubleshooting][2].
 
-## An invite has expired or the account is not active
+### An invite has expired or the account is not active
 
 Invites expire, and an account that was never activated or was disabled cannot log in.
 
 - Ask a Datadog Admin to send a new invite or to confirm that the account is active.
 - Open the newest invite email and use the link in it.
 
-## The login page fails or keeps redirecting in the browser
+### The login page fails or keeps redirecting in the browser
 
 Browser cookies or extensions can interrupt the login flow, especially if you switch between several Datadog sites or organizations.
 
