@@ -289,7 +289,7 @@ await Api.Instance.ShutdownAsync();
 
 ## Load a subset of flags
 
-Use `FlagSelection` to load only the flags that match a set of tags or key patterns instead of every flag in the environment. Flag selection requires the Datadog .NET tracer 3.59.0 or later and `Datadog.FeatureFlags.OpenFeature` 2.3.3 or later. With an older tracer, the provider loads every flag and does not log a message. Flag selection applies only to agentless delivery. For the matching rules, limits, and the reasons Datadog can ignore a selection, see [Load a subset of flags](/feature_flags/concepts/configuration_sources/#load-a-subset-of-flags).
+Use `FlagSelection` to load only the flags that match a set of tags or key patterns instead of every flag in the environment. Flag selection requires the Datadog .NET tracer 3.59.0 or later and `Datadog.FeatureFlags.OpenFeature` 2.3.3 or later. With an older tracer, the provider loads every flag and does not log a message. Flag selection applies only to agentless delivery. For the matching rules, limits, and the reasons Datadog can ignore a selection, see [Load a subset of flags][14].
 
 Install provider 2.3.3 or later. Earlier provider versions do not include `DatadogProviderOptions` or `FlagSelection`:
 
@@ -314,9 +314,9 @@ var provider = new DatadogProvider(new DatadogProviderOptions
 await Api.Instance.SetProviderAsync(provider);
 {{< /code-block >}}
 
-No environment variable sets the selection. The provider copies the lists when you create it, so later changes to them have no effect. All Datadog providers in a process share one selection: the first provider you create sets it. To use a different selection, shut down every Datadog provider in the process, then create a provider with the new selection.
+No environment variable sets the selection. The provider copies the lists when you create it, so later changes to them have no effect. All Datadog providers in a process share one selection. The first provider you create sets the selection, even if you never register it. The selection stays until every `DatadogProvider` you created has been shut down or disposed. Replacing a provider with `SetProviderAsync` keeps the first selection, because the new provider is created before the old one shuts down. To use a different selection, shut down or dispose every `DatadogProvider` you created, then create a provider with the new selection.
 
-The SDK logs the [flag selection messages](/feature_flags/concepts/configuration_sources/#log-messages) with `FlagSelection` as the option name. These messages appear in the tracer's log files, not in your application's `ILogger` output.
+The SDK logs the [flag selection messages][15] with `FlagSelection` as the option name. These messages appear in the tracer's log files, not in your application's `ILogger` output.
 
 ## Evaluation events and privacy
 
@@ -433,3 +433,5 @@ var enabled = client.GetBooleanValueAsync("flag-key", false, context);
 [11]: /feature_flags/concepts/configuration_sources/#migrate-an-existing-remote-configuration-setup
 [12]: /feature_flags/guide/server_evaluation_events/
 [13]: /feature_flags/guide/record_exposures_in_your_own_data_store/
+[14]: /feature_flags/concepts/configuration_sources/#load-a-subset-of-flags
+[15]: /feature_flags/concepts/configuration_sources/#log-messages
