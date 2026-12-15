@@ -33,6 +33,26 @@ ADP requires Agent version 7.84.2 or later.
 
 ## Default enablement
 
+### Datadog Helm chart
+
+Starting with [`datadog` Helm chart][9] version 3.286.0, ADP is enabled by default for Linux Agents running version 7.84.0 or later. The default applies only when `datadog.dataPlane.enabled` is not set in your `values.yaml`. An explicit `datadog.dataPlane.enabled` setting always takes precedence.
+
+ADP stays disabled by default in the following cases:
+
+- `targetSystem` is set to `windows`.
+- The Agent version is earlier than 7.84.0.
+- The chart cannot determine the Agent version. This happens when `agents.image.doNotCheckTag` or `agents.image.digest` is set, or when the image tag is not a version number.
+- `datadog.dataPlane.dogstatsd.enabled` is set to `false`.
+- DogStatsD is disabled in the core Agent with `DD_USE_DOGSTATSD: false` in `datadog.env`, `datadog.envDict`, `agents.containers.agent.env`, or `agents.containers.agent.envDict`, or with `use_dogstatsd: false` in `agents.customAgentConfig` when `agents.useConfigMap` is enabled.
+- `DD_DATA_PLANE_ENABLED` or `DD_DATA_PLANE_DOGSTATSD_ENABLED` is set to `false` in `agents.containers.agent.env` or `agents.containers.agent.envDict`.
+- The cluster runs on GKE GDC, on GKE Autopilot without WorkloadAllowlist support, or on GKE Autopilot with `agents.useConfigMap` enabled.
+
+If you disable DogStatsD in a way the chart cannot detect, such as through `envFrom` or a ConfigMap, set `datadog.dataPlane.enabled: false` to [disable ADP][8].
+
+<div class="alert alert-warning">Like the other Agent containers, the <code>agent-data-plane</code> container has no default resource requests or limits outside GKE Autopilot. Your Agent's namespace might have a ResourceQuota on compute resources and no LimitRange that provides defaults. In that case, before upgrading to chart version 3.286.0 or later, set <code>agents.containers.agentDataPlane.resources</code> (see <a href="#resource-requirements">Resource requirements</a>) or set <code>datadog.dataPlane.enabled: false</code>. Otherwise, the quota rejects the new Agent pods, and nodes are left without an Agent as the DaemonSet rolls out.</div>
+
+### Datadog Operator
+
 ADP is enabled by default for Linux Agents deployed by the Datadog Operator when the Operator is installed with the [`datadog-operator` Helm chart][6] and the chart's `site` value is set to one of the following sites:
 
 - `ap1.datadoghq.com`
@@ -56,6 +76,7 @@ defaultDataPlaneEnabled:
 | Date       | Change | Version |
 |------------|--------|---------|
 | 2026-11-09 | ADP enabled by default for Linux Agents managed by the Datadog Operator on the AP1 and AP2 sites. | `datadog-operator` Helm chart [2.32.0][7] |
+| TBD        | ADP enabled by default for Linux Agents version 7.84.0 or later deployed by the Datadog Helm chart. | `datadog` Helm chart [3.286.0][10] |
 
 ## Enable the Agent Data Plane
 
@@ -82,6 +103,8 @@ spec:
 {{% /tab %}}
 {{% tab "Helm" %}}
 
+With Helm chart version 3.286.0 or later, ADP is [enabled by default][1] for Linux Agents version 7.84.0 or later, and no configuration is required.
+
 With Helm chart version 3.202.5 or later, add the following to your `values.yaml`:
 
 {{< code-block lang="yaml" >}}
@@ -92,6 +115,8 @@ agents:
   image:
     tag: "7.84.2" # use 7.84.2 or later
 {{< /code-block >}}
+
+[1]: /agent/configuration/agent-data-plane/#datadog-helm-chart
 
 {{% /tab %}}
 {{% tab "Host" %}}
@@ -320,3 +345,5 @@ DD_DATA_PLANE_ENABLED=false
 [6]: https://github.com/DataDog/helm-charts/tree/main/charts/datadog-operator
 [7]: https://github.com/DataDog/helm-charts/releases/tag/datadog-operator-2.32.0
 [8]: #default-enablement
+[9]: https://github.com/DataDog/helm-charts/tree/main/charts/datadog
+[10]: https://github.com/DataDog/helm-charts/releases/tag/datadog-3.286.0
