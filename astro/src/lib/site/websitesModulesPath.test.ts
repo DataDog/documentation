@@ -25,6 +25,9 @@ describe("resolveWebsitesModulesPath", () => {
 
   beforeEach(() => {
     resetEnv();
+    // CI sets WEBSITES_MODULES_PATH, and the override beats every other
+    // source. Clear it so each test sets it only when it means to.
+    delete process.env.WEBSITES_MODULES_PATH;
     tmpRoot = mkdtempSync(join(tmpdir(), "websites-modules-test-"));
   });
 
