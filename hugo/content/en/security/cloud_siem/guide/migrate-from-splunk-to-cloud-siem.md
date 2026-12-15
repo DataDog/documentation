@@ -239,7 +239,7 @@ Measure the wave against the [completion metrics](#define-completion-metrics). Y
 3. **Preserve open cases**: Close this wave's open cases in the legacy SIEM, or move them to Datadog.
 4. **Switch off the legacy destination**: Remove the legacy SIEM as a destination for this wave's sources in your pipelines or forwarders.
 
-After the wave runs only in Datadog, start the next wave, or move to [phase 3](#operationalize) after the last wave.
+After the wave runs only in Datadog, start the next wave, or move to [Retire the legacy SIEM and keep tuning](#after-the-migration) after the last wave.
 
 ## 3. Operationalize {#operationalize}
 
