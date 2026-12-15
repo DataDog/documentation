@@ -429,13 +429,6 @@
       "description": "Update a Workload Protection policy returns \"OK\" response"
     }
   ],
-  "AggregateCases": [
-    {
-      "group": "case_management",
-      "suffix": "",
-      "description": "Aggregate cases returns \"OK\" response"
-    }
-  ],
   "ArchiveCase": [
     {
       "group": "case_management",
