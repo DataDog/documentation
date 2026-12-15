@@ -59,7 +59,7 @@ Binary upgrades ship through the Helm chart. See [Install BYOC Logs](/byoc-logs/
 
 #### Helm chart changes
 
-- Adds optional `indexer.indexingMode: dedicated` (defaults to `standard`) for autoscaled indexer fleets to react faster to load changes and reduce object-storage and compaction costs.
+- Adds the optional `indexer.indexingMode: dedicated` setting (defaults to `standard`) so autoscaled indexer fleets react faster to load changes and reduce object-storage and compaction costs.
 - Tunes default indexer and compactor HPA scaling policies (when `autoscaling.enabled` is set) for more responsive scale-up and scale-down behavior.
 - Adds optional `indexer.serviceTrafficDistribution` (disabled by default) to reduce cross-AZ traffic from Observability Pipelines workers. Use `PreferSameZone` on Kubernetes 1.34+ (or 1.33 with the `PreferSameTrafficDistribution` feature gate enabled), or `PreferClose` on Kubernetes 1.31 and 1.32.
 
