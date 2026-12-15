@@ -30,19 +30,13 @@ algolia:
 
 ## Overview
 
-Use this page to install, configure, and run the Datadog Agent on Windows. To install the Agent, [follow the instructions in the app][1] or select an installation method below.
+Use this page to install, configure, and run the Datadog Agent on Windows. For installation steps and setup options, see [Planning your installation](#planning-your-installation).
 
 See [Supported Platforms][15] for the complete list of supported Windows versions.
 
-## Installation
+## Planning your installation
 
-To install the Datadog Agent on Windows hosts, follow the [guided in-app flow in Fleet Automation][16], then copy and run the generated installation command. By default, the Agent runs under the local `ddagentuser` account. See [Datadog Windows Agent User][17] to learn more about this account and considerations for Active Directory domain environments.
-
-{{< img src="/agent/basic_agent_usage/windows_img2_july_25.png" alt="In-app installation steps for the Datadog Agent on a Windows host." style="width:90%;">}}
-
-### Planning your deployment
-
-This overview highlights the topics to consider when planning an installation.
+To install the Agent with the most common settings, follow the [guided in-app flow in Fleet Automation][1], then copy and run the generated installation command. For a customized installation, review the planning topics below before you start.
 
 1. **Choose an [installation method](#installation-methods).**
 
@@ -50,42 +44,50 @@ This overview highlights the topics to consider when planning an installation.
 
 2. **Choose an [Agent version][32].**
 
-   Choose whether to install the latest Agent release or pin a specific version. To pin a version, use its download URL or use the executable installer's `DD_AGENT_MINOR_VERSION` install-time option.
+   Choose whether to install the latest Agent release or pin a specific version. To pin a version, use its download URL or set the `DD_AGENT_MINOR_VERSION` [install-time option](#install-time-options).
 
 3. **Choose an Agent account.**
 
-   The core Agent and integrations run as the selected Windows account. Choose the account based on host security policies and access requirements. For details, see [Datadog Windows Agent User][17].
+   By default, the installer creates a local `ddagentuser` account, and the Agent and its integrations run as that account. Choose a different account when host security policies or access requirements call for one. For details, see [Datadog Windows Agent User][17].
 
    {{< tabs >}}
    {{% tab "Local account" %}}
 
-   By default, the installer creates a local `ddagentuser` account with a generated password. Choose a local account when the Agent does not require a domain identity.
+   By default, the installer creates a local `ddagentuser` account with a generated password. Choose a local account when the Agent does not require a domain identity. For steps to create the account, see [Datadog Windows Agent User][39].
+
+   [39]: /agent/faq/windows-agent-ddagent-user/?tab=localaccount#choose-an-agent-account
 
    {{% /tab %}}
    {{% tab "gMSA" %}}
 
-   Choose a group Managed Service Account (gMSA) when the Agent needs a domain identity with automatic password management through Active Directory. Create the gMSA and authorize the host before installation; no password is required.
+   Choose a group Managed Service Account (gMSA) when the Agent needs a domain identity with automatic password management through Active Directory. Create the gMSA and authorize the host before installation; no password is required. For steps to create the gMSA, see [Datadog Windows Agent User][40].
+
+   [40]: /agent/faq/windows-agent-ddagent-user/?tab=gmsa#choose-an-agent-account
 
    {{% /tab %}}
    {{% tab "Domain account" %}}
 
-   Choose a dedicated domain account when the Agent needs a domain identity. Create the account before installation and provide its password.
+   Choose a dedicated domain account when the Agent needs a domain identity. Create the account before installation and provide its password. For steps to create the account, see [Datadog Windows Agent User][41].
+
+   [41]: /agent/faq/windows-agent-ddagent-user/?tab=domainaccount#choose-an-agent-account
 
    {{% /tab %}}
    {{% tab "LocalSystem" %}}
 
-   Choose `LocalSystem` to avoid managing a separate local account or to comply with policies that prohibit local user accounts. With `LocalSystem`, the Agent and its integrations run with elevated local privileges. The Agent uses the computer account to access network resources.
+   Choose `LocalSystem` to avoid managing a separate local account or to comply with policies that prohibit local user accounts. With `LocalSystem`, the Agent and its integrations run with elevated local privileges. The Agent uses the computer account to access network resources. For more about `LocalSystem`, see [Datadog Windows Agent User][42].
+
+   [42]: /agent/faq/windows-agent-ddagent-user/?tab=localsystem#choose-an-agent-account
 
    {{% /tab %}}
    {{< /tabs >}}
 
 4. **Configure network access.**
 
-   For hosts that connect through a proxy, pass the proxy settings to the installer. The installer uses the proxy when optional features require additional packages and writes the settings to `datadog.yaml` for Agent runtime traffic. For endpoints and allowlists, see [Network traffic][24].
+   For hosts that connect through a proxy, pass the proxy settings to the installer. The installer uses the proxy when optional features require additional packages and writes the settings to `datadog.yaml` for Agent runtime traffic. The proxy option names are listed in [Agent configuration options](#agent-configuration-options). For endpoints and allowlists, see [Network traffic][24].
 
 5. **Choose [Agent features](#configure-additional-features).**
 
-   Decide which Agent features to enable and select an [infrastructure mode][38] during installation. Infrastructure mode determines which infrastructure monitoring capabilities the Agent enables and can affect billing. Use the in-app workflow to select features and generate the installation command, or use [Fleet Automation][33] to enable supported features on installed Agents.
+   Decide which Agent features to enable and select an [infrastructure mode][38] during installation. Infrastructure mode determines which infrastructure monitoring capabilities the Agent enables and can affect billing. Select features when you generate the installation command in Fleet Automation, or [configure them on installed Agents][33].
 
 ### Installation methods
 
@@ -445,7 +447,6 @@ After configuration is complete, [restart the Agent][11].
 [13]: /agent/guide/python-3/
 [14]: https://s3.amazonaws.com/ddagent-windows-stable/ddagent-cli-latest.exe
 [15]: https://docs.datadoghq.com/agent/supported_platforms/?tab=windows
-[16]: https://app.datadoghq.com/fleet/install-agent/latest?platform=windows
 [17]: /agent/faq/windows-agent-ddagent-user/
 [18]: https://docs.datadoghq.com/agent/troubleshooting/
 [19]: https://github.com/DataDog/datadog-agent/blob/main/pkg/config/example/datadog-agent_windows.yaml.example

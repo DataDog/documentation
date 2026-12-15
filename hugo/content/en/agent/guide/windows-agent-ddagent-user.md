@@ -15,9 +15,7 @@ Components that require elevated privileges run separately. For example, System 
 
 ## Choose an Agent account
 
-Select an account based on host security policies and access requirements.
-Use a dedicated service account, not an interactive user account. The installer changes the selected account's user rights and service configuration.
-For domain environments, use a gMSA when possible to avoid managing and rotating a password manually.
+By default, the installer creates a local account for the Agent. Select a different account when host security policies or access requirements call for one. Use a dedicated service account, not an interactive user account, because the installer changes the account's user rights and service configuration.
 
 {{< tabs >}}
 {{% tab "Local account" %}}
@@ -56,7 +54,11 @@ With `LocalSystem`, the core Agent and integrations run with elevated local priv
 {{% /tab %}}
 {{< /tabs >}}
 
+The username portion must contain 20 characters or fewer to comply with the Microsoft [sAMAccountName attribute requirements][1]. The Agent account password cannot contain a semicolon (`;`).
+
 ### Pass account details to the installer
+
+If you chose a different account in [Choose an Agent account](#choose-an-agent-account), pass its details to the installer. If you use the default local `ddagentuser` account, omit these options.
 
 {{< tabs >}}
 {{% tab "Executable" %}}
@@ -79,10 +81,6 @@ DDAGENTUSER_NAME="<USERNAME>" DDAGENTUSER_PASSWORD="<PASSWORD>"
 
 {{% /tab %}}
 {{< /tabs >}}
-
-The username portion must contain 20 characters or fewer to comply with the Microsoft [sAMAccountName attribute requirements][1].
-
-The Agent account password cannot contain a semicolon (`;`).
 
 ### Agent account password handling
 
@@ -193,10 +191,6 @@ For the [Cassandra Nodetool integration][4]:
 The Agent account must belong to the {{< ui >}}Event Log Readers{{< /ui >}} group to collect the Security event log. The installer adds this membership except on a read-only domain controller, where you must configure it before installation.
 
 If Group Policy removes the membership, update the policy or add the account to an allowed domain group that has access to the Security event log. For configuration details, see the [Win32 Event Log integration][10].
-
-## Configuration management
-
-If you use Chef and the official `datadog` cookbook to deploy the Agent on Windows hosts, use cookbook version 2.18.0 or later so the Agent configuration files receive the correct permissions.
 
 [1]: https://learn.microsoft.com/en-us/windows/win32/adschema/a-samaccountname
 [2]: /integrations/activemq/
