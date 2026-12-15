@@ -625,6 +625,22 @@ components:
       required: true
       schema:
         type: string
+    ChangeRequestDecisionIDPathParameter:
+      description: The identifier of the change request decision.
+      example: "decision-id-0"
+      in: path
+      name: decision_id
+      required: true
+      schema:
+        type: string
+    ChangeRequestIDPathParameter:
+      description: The identifier of the change request.
+      example: "CHM-1234"
+      in: path
+      name: change_request_id
+      required: true
+      schema:
+        type: string
     CloudAccountID:
       description: Cloud Account id.
       in: path
@@ -20925,17 +20941,40 @@ components:
           description: The handle of the Datadog workflow to execute. Required when the action type is `EXECUTE_WORKFLOW`.
           example: "workflow-handle-123"
           type: string
+        integration_type:
+          $ref: "#/components/schemas/AutomationRuleActionIntegrationType"
+        template_id:
+          description: Identifier of the integration template to route matching work items to. Required when the action type is `ROUTE_TO_INTEGRATION`.
+          format: uuid
+          type: string
       type: object
+    AutomationRuleActionIntegrationType:
+      description: >-
+        Target third-party integration type for a `ROUTE_TO_INTEGRATION` action. Derived server-side from the referenced integration template.
+      enum:
+        - JIRA
+        - SERVICENOW
+        - LINEAR
+      example: JIRA
+      readOnly: true
+      type: string
+      x-enum-varnames:
+        - JIRA
+        - SERVICENOW
+        - LINEAR
     AutomationRuleActionType:
-      description: The type of automated action to perform when the rule triggers. `EXECUTE_WORKFLOW` runs a Datadog workflow; `ASSIGN_AGENT` assigns an AI agent to the work item.
+      description: >-
+        The type of automated action to perform when the rule triggers. `EXECUTE_WORKFLOW` runs a Datadog workflow; `ASSIGN_AGENT` assigns an AI agent to the work item; `ROUTE_TO_INTEGRATION` routes the work item to a third-party ticket using an integration template.
       enum:
         - EXECUTE_WORKFLOW
         - ASSIGN_AGENT
+        - ROUTE_TO_INTEGRATION
       example: EXECUTE_WORKFLOW
       type: string
       x-enum-varnames:
         - EXECUTE_WORKFLOW
         - ASSIGN_AGENT
+        - ROUTE_TO_INTEGRATION
     AutomationRuleActorType:
       description: Whether the actor is a user or the Datadog system.
       enum:
@@ -20965,6 +21004,9 @@ components:
         name:
           description: A human-readable name for the automation rule, used to identify the rule in the UI and API responses.
           example: "Auto-assign workflow"
+          type: string
+        query:
+          description: Optional Datadog search query that filters which work items trigger the rule.
           type: string
         state:
           $ref: "#/components/schemas/CaseAutomationRuleState"
@@ -20996,6 +21038,9 @@ components:
         name:
           description: Name of the automation rule.
           example: "Auto-assign workflow"
+          type: string
+        query:
+          description: Optional Datadog search query that filters which work items trigger the rule.
           type: string
         state:
           $ref: "#/components/schemas/CaseAutomationRuleState"
@@ -21109,7 +21154,8 @@ components:
           type: string
       type: object
     AutomationRuleTriggerType:
-      description: The work item event that activates the automation rule.
+      description: >-
+        The work item event that activates the automation rule. `CASE_UPDATED` is supported with `ROUTE_TO_INTEGRATION` rules.
       enum:
         - CASE_CREATED
         - STATUS_TRANSITIONED
@@ -21117,6 +21163,8 @@ components:
         - EVENT_CORRELATION_SIGNAL_CORRELATED
         - CASE_REVIEW_APPROVED
         - COMMENT_ADDED
+        - CASE_MOVED_TO_PROJECT
+        - CASE_UPDATED
       example: CASE_CREATED
       type: string
       x-enum-varnames:
@@ -21126,6 +21174,8 @@ components:
         - EVENT_CORRELATION_SIGNAL_CORRELATED
         - CASE_REVIEW_APPROVED
         - COMMENT_ADDED
+        - CASE_MOVED_TO_PROJECT
+        - CASE_UPDATED
     AutomationRuleUpdate:
       description: Data object for updating an automation rule.
       properties:
@@ -26199,7 +26249,7 @@ components:
           $ref: "#/components/schemas/CaseTypeResourceType"
       type: object
     CaseTypeResourceAttributes:
-      description: "Attributes of a work item type, which define a classification category for work items. Organizations use work item types to model different workflows (for example, Security Incident or Bug Report)."
+      description: "Attributes of a work item type, which define a classification category for work items. Organizations use work item types to model different workflows (for example, Security Incident, Bug Report, Change Request)."
       properties:
         deleted_at:
           description: Timestamp when the work item type was marked as deleted. A null value indicates the work item type is active.
@@ -27020,6 +27070,628 @@ components:
           $ref: "#/components/schemas/StartStepNames"
       required:
         - changeEventTrigger
+      type: object
+    ChangeRequestBranchCreateAttributes:
+      description: Attributes for creating a change request branch.
+      properties:
+        branch_name:
+          description: The name of the branch to create.
+          example: "chm/CHM-1234"
+          type: string
+        repo_id:
+          description: The repository identifier in the format owner/repository.
+          example: "DataDog/dd-source"
+          type: string
+      required:
+        - repo_id
+        - branch_name
+      type: object
+    ChangeRequestBranchCreateData:
+      description: Data object to create a change request branch.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/ChangeRequestBranchCreateAttributes"
+        type:
+          $ref: "#/components/schemas/ChangeRequestBranchResourceType"
+      required:
+        - type
+        - attributes
+      type: object
+    ChangeRequestBranchCreateRequest:
+      description: Request object to create a branch for a change request.
+      properties:
+        data:
+          $ref: "#/components/schemas/ChangeRequestBranchCreateData"
+      required:
+        - data
+      type: object
+    ChangeRequestBranchResourceType:
+      description: Change request branch resource type.
+      enum:
+        - change_request_branch
+      example: change_request_branch
+      type: string
+      x-enum-varnames:
+        - CHANGE_REQUEST_BRANCH
+    ChangeRequestChangeType:
+      description: The type of the change request.
+      enum:
+        - NORMAL
+        - STANDARD
+        - EMERGENCY
+      example: NORMAL
+      type: string
+      x-enum-varnames:
+        - NORMAL
+        - STANDARD
+        - EMERGENCY
+    ChangeRequestCreateAttributes:
+      description: Attributes for creating a change request.
+      properties:
+        change_request_linked_incident_uuid:
+          description: The UUID of an incident to link to the change request.
+          example: "00000000-0000-0000-0000-000000000000"
+          type: string
+        change_request_maintenance_window_query:
+          description: The maintenance window query for the change request.
+          example: ""
+          type: string
+        change_request_plan:
+          description: The plan associated with the change request.
+          example: "1. Deploy to staging 2. Run tests 3. Deploy to production"
+          type: string
+        change_request_risk:
+          $ref: "#/components/schemas/ChangeRequestRiskLevel"
+        change_request_type:
+          $ref: "#/components/schemas/ChangeRequestChangeType"
+        description:
+          description: The description of the change request.
+          example: "Deploying new payment service v2.1"
+          type: string
+        end_date:
+          description: The planned end date of the change request.
+          example: "2024-01-02T15:00:00Z"
+          format: date-time
+          type: string
+        project_id:
+          description: The project UUID to associate with the change request.
+          example: "d4bbe1af-f36e-42f1-87c1-493ca35c320e"
+          type: string
+        requested_teams:
+          description: A list of team handles to request decisions from.
+          example:
+            - "team-handle-1"
+          items:
+            description: A team handle to request decisions from.
+            type: string
+          type: array
+        start_date:
+          description: The planned start date of the change request.
+          example: "2024-01-01T03:00:00Z"
+          format: date-time
+          type: string
+        title:
+          description: The title of the change request.
+          example: "Deploy new payment service"
+          type: string
+      required:
+        - title
+      type: object
+    ChangeRequestCreateData:
+      description: Data object to create a change request.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/ChangeRequestCreateAttributes"
+        type:
+          $ref: "#/components/schemas/ChangeRequestResourceType"
+      required:
+        - type
+        - attributes
+      type: object
+    ChangeRequestCreateRequest:
+      description: Request object to create a change request.
+      properties:
+        data:
+          $ref: "#/components/schemas/ChangeRequestCreateData"
+      required:
+        - data
+      type: object
+    ChangeRequestDecisionCreateAttributes:
+      description: Attributes for creating a change request decision.
+      properties:
+        change_request_status:
+          $ref: "#/components/schemas/ChangeRequestDecisionStatusType"
+        request_reason:
+          description: The reason for requesting the decision.
+          example: "Please review and approve this change"
+          type: string
+      type: object
+    ChangeRequestDecisionCreateItem:
+      description: An included change request decision for a create or update operation.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/ChangeRequestDecisionCreateAttributes"
+        id:
+          description: The decision identifier.
+          example: "decision-id-0"
+          type: string
+        relationships:
+          $ref: "#/components/schemas/ChangeRequestDecisionCreateRelationships"
+        type:
+          $ref: "#/components/schemas/ChangeRequestDecisionResourceType"
+      required:
+        - type
+        - id
+      type: object
+    ChangeRequestDecisionCreateRelationships:
+      description: Relationships for creating a change request decision.
+      properties:
+        requested_user:
+          $ref: "#/components/schemas/ChangeRequestUserRelationship"
+      type: object
+    ChangeRequestDecisionRelationshipData:
+      description: Change request decision relationship data.
+      properties:
+        id:
+          description: The decision UUID.
+          example: "decision-id-0"
+          type: string
+        type:
+          $ref: "#/components/schemas/ChangeRequestDecisionResourceType"
+      required:
+        - id
+        - type
+      type: object
+    ChangeRequestDecisionRelationships:
+      description: Relationships of a change request decision.
+      properties:
+        modified_by:
+          $ref: "#/components/schemas/ChangeRequestUserRelationship"
+        requested_by_user:
+          $ref: "#/components/schemas/ChangeRequestUserRelationship"
+        requested_user:
+          $ref: "#/components/schemas/ChangeRequestUserRelationship"
+      required:
+        - requested_user
+        - requested_by_user
+        - modified_by
+      type: object
+    ChangeRequestDecisionResourceType:
+      description: Change request decision resource type.
+      enum:
+        - change_request_decision
+      example: change_request_decision
+      type: string
+      x-enum-varnames:
+        - CHANGE_REQUEST_DECISION
+    ChangeRequestDecisionResponseAttributes:
+      description: Attributes of a change request decision in a response.
+      properties:
+        change_request_status:
+          $ref: "#/components/schemas/ChangeRequestDecisionStatusType"
+        decided_at:
+          description: Timestamp of when the decision was made.
+          example: "2024-01-02T00:00:00Z"
+          format: date-time
+          type: string
+        decision_reason:
+          description: The reason for the decision.
+          example: "LGTM"
+          type: string
+        deleted_at:
+          description: Timestamp of when the decision was deleted.
+          example: "0001-01-01T00:00:00Z"
+          format: date-time
+          type: string
+        request_reason:
+          description: The reason for requesting the decision.
+          example: "Please review this change"
+          type: string
+        requested_at:
+          description: Timestamp of when the decision was requested.
+          example: "2024-01-01T00:00:00Z"
+          format: date-time
+          type: string
+      required:
+        - change_request_status
+        - request_reason
+        - decision_reason
+        - requested_at
+        - decided_at
+        - deleted_at
+      type: object
+    ChangeRequestDecisionStatusType:
+      description: The status of a change request decision.
+      enum:
+        - REQUESTED
+        - APPROVED
+        - DECLINED
+      example: REQUESTED
+      type: string
+      x-enum-varnames:
+        - REQUESTED
+        - APPROVED
+        - DECLINED
+    ChangeRequestDecisionUpdateData:
+      description: Data object to update a change request decision.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/ChangeRequestDecisionUpdateDataAttributes"
+        relationships:
+          $ref: "#/components/schemas/ChangeRequestDecisionUpdateDataRelationships"
+        type:
+          $ref: "#/components/schemas/ChangeRequestResourceType"
+      required:
+        - type
+      type: object
+    ChangeRequestDecisionUpdateDataAttributes:
+      description: Attributes of the parent change request for a decision update.
+      properties:
+        id:
+          description: The identifier of the change request.
+          example: "CHM-1234"
+          type: string
+      type: object
+    ChangeRequestDecisionUpdateDataRelationships:
+      description: Relationships for updating a change request decision.
+      properties:
+        change_request_decisions:
+          $ref: "#/components/schemas/ChangeRequestDecisionsRelationship"
+      required:
+        - change_request_decisions
+      type: object
+    ChangeRequestDecisionUpdateRequest:
+      description: Request object to update a change request decision.
+      properties:
+        data:
+          $ref: "#/components/schemas/ChangeRequestDecisionUpdateData"
+        included:
+          $ref: "#/components/schemas/ChangeRequestUpdateIncluded"
+      required:
+        - data
+      type: object
+    ChangeRequestDecisionsRelationship:
+      description: Relationship to change request decisions.
+      properties:
+        data:
+          description: Array of decision relationship data.
+          items:
+            $ref: "#/components/schemas/ChangeRequestDecisionRelationshipData"
+          type: array
+      required:
+        - data
+      type: object
+    ChangeRequestIncluded:
+      description: Included resources related to the change request.
+      items:
+        $ref: "#/components/schemas/ChangeRequestIncludedItem"
+      type: array
+    ChangeRequestIncludedDecision:
+      description: An included change request decision resource.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/ChangeRequestDecisionResponseAttributes"
+        id:
+          description: The decision UUID.
+          example: "decision-id-0"
+          type: string
+        relationships:
+          $ref: "#/components/schemas/ChangeRequestDecisionRelationships"
+        type:
+          $ref: "#/components/schemas/ChangeRequestDecisionResourceType"
+      required:
+        - type
+        - id
+        - attributes
+      type: object
+    ChangeRequestIncludedItem:
+      description: An included resource item in the change request response.
+      oneOf:
+        - $ref: "#/components/schemas/ChangeRequestIncludedUser"
+        - $ref: "#/components/schemas/ChangeRequestIncludedDecision"
+    ChangeRequestIncludedUser:
+      description: An included user resource.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/ChangeRequestIncludedUserAttributes"
+        id:
+          description: The user UUID.
+          example: "00000000-0000-0000-0000-000000000000"
+          type: string
+        type:
+          description: The resource type.
+          example: "user"
+          type: string
+      required:
+        - type
+        - id
+        - attributes
+      type: object
+    ChangeRequestIncludedUserAttributes:
+      description: Attributes of an included user.
+      properties:
+        email:
+          description: The email of the user.
+          example: "john.doe@example.com"
+          type: string
+        handle:
+          description: The handle of the user.
+          example: "john.doe@example.com"
+          type: string
+        name:
+          description: The name of the user.
+          example: "John Doe"
+          type: string
+      required:
+        - name
+        - email
+        - handle
+      type: object
+    ChangeRequestObjectAttributes:
+      additionalProperties:
+        items:
+          description: An attribute value.
+          type: string
+        type: array
+      description: Custom attributes of the change request as key-value pairs.
+      type: object
+    ChangeRequestRelationships:
+      description: Relationships of a change request.
+      properties:
+        change_request_decisions:
+          $ref: "#/components/schemas/ChangeRequestDecisionsRelationship"
+        created_by:
+          $ref: "#/components/schemas/ChangeRequestUserRelationship"
+        modified_by:
+          $ref: "#/components/schemas/ChangeRequestUserRelationship"
+      required:
+        - created_by
+        - modified_by
+        - change_request_decisions
+      type: object
+    ChangeRequestResourceType:
+      description: Change request resource type.
+      enum:
+        - change_request
+      example: change_request
+      type: string
+      x-enum-varnames:
+        - CHANGE_REQUEST
+    ChangeRequestResponse:
+      description: Response object for a change request.
+      properties:
+        data:
+          $ref: "#/components/schemas/ChangeRequestResponseData"
+        included:
+          $ref: "#/components/schemas/ChangeRequestIncluded"
+      required:
+        - data
+      type: object
+    ChangeRequestResponseAttributes:
+      description: Attributes of a change request response.
+      properties:
+        archived_at:
+          description: Timestamp of when the change request was archived.
+          format: date-time
+          nullable: true
+          readOnly: true
+          type: string
+        attributes:
+          $ref: "#/components/schemas/ChangeRequestObjectAttributes"
+        change_request_linked_incident_uuid:
+          description: The UUID of the linked incident.
+          example: ""
+          type: string
+        change_request_maintenance_window_query:
+          description: The maintenance window query for the change request.
+          example: ""
+          type: string
+        change_request_plan:
+          description: The plan associated with the change request.
+          example: ""
+          type: string
+        change_request_risk:
+          $ref: "#/components/schemas/ChangeRequestRiskLevel"
+        change_request_type:
+          $ref: "#/components/schemas/ChangeRequestChangeType"
+        closed_at:
+          description: Timestamp of when the change request was closed.
+          format: date-time
+          nullable: true
+          readOnly: true
+          type: string
+        created_at:
+          description: Timestamp of when the change request was created.
+          example: "2024-01-01T00:00:00Z"
+          format: date-time
+          readOnly: true
+          type: string
+        creation_source:
+          description: The source from which the change request was created.
+          example: "CS_MANUAL"
+          type: string
+        description:
+          description: The description of the change request.
+          example: "Deploying new payment service v2.1"
+          type: string
+        end_date:
+          description: The planned end date of the change request.
+          example: "2024-01-02T15:00:00Z"
+          format: date-time
+          type: string
+        key:
+          description: The human-readable key of the change request.
+          example: "CHM-1234"
+          type: string
+        modified_at:
+          description: Timestamp of when the change request was last modified.
+          example: "2024-01-01T00:00:00Z"
+          format: date-time
+          readOnly: true
+          type: string
+        plan_notebook_id:
+          description: The notebook ID associated with the change request plan.
+          example: 0
+          format: int64
+          type: integer
+        priority:
+          description: The priority of the change request.
+          example: "NOT_DEFINED"
+          type: string
+        project_id:
+          description: The project UUID associated with the change request.
+          example: "d4bbe1af-f36e-42f1-87c1-493ca35c320e"
+          type: string
+        start_date:
+          description: The planned start date of the change request.
+          example: "2024-01-01T03:00:00Z"
+          format: date-time
+          type: string
+        status:
+          description: The current status of the change request.
+          example: "OPEN"
+          type: string
+        title:
+          description: The title of the change request.
+          example: "Deploy new payment service"
+          type: string
+        type:
+          description: The case type.
+          example: "CHANGE_REQUEST"
+          type: string
+      required:
+        - key
+        - title
+        - type
+        - priority
+        - status
+        - description
+        - creation_source
+        - plan_notebook_id
+        - project_id
+        - attributes
+        - created_at
+        - modified_at
+        - change_request_type
+        - change_request_risk
+        - change_request_plan
+        - change_request_linked_incident_uuid
+        - change_request_maintenance_window_query
+      type: object
+    ChangeRequestResponseData:
+      description: Data object for a change request response.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/ChangeRequestResponseAttributes"
+        id:
+          description: The identifier of the change request.
+          example: "CHM-1234"
+          type: string
+        relationships:
+          $ref: "#/components/schemas/ChangeRequestRelationships"
+        type:
+          $ref: "#/components/schemas/ChangeRequestResourceType"
+      required:
+        - id
+        - type
+        - attributes
+      type: object
+    ChangeRequestRiskLevel:
+      description: The risk level of the change request.
+      enum:
+        - UNDEFINED
+        - LOW
+        - MEDIUM
+        - HIGH
+      example: LOW
+      type: string
+      x-enum-varnames:
+        - UNDEFINED
+        - LOW
+        - MEDIUM
+        - HIGH
+    ChangeRequestUpdateAttributes:
+      description: Attributes for updating a change request.
+      properties:
+        change_request_plan:
+          description: The plan associated with the change request.
+          example: "Updated deployment plan"
+          type: string
+        change_request_risk:
+          $ref: "#/components/schemas/ChangeRequestRiskLevel"
+        change_request_type:
+          $ref: "#/components/schemas/ChangeRequestChangeType"
+        end_date:
+          description: The planned end date of the change request.
+          example: "2024-01-02T15:00:00Z"
+          format: date-time
+          type: string
+        id:
+          description: The identifier of the change request to update.
+          example: "CHM-1234"
+          type: string
+        start_date:
+          description: The planned start date of the change request.
+          example: "2024-01-01T03:00:00Z"
+          format: date-time
+          type: string
+      type: object
+    ChangeRequestUpdateData:
+      description: Data object to update a change request.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/ChangeRequestUpdateAttributes"
+        relationships:
+          $ref: "#/components/schemas/ChangeRequestUpdateRelationships"
+        type:
+          $ref: "#/components/schemas/ChangeRequestResourceType"
+      required:
+        - type
+      type: object
+    ChangeRequestUpdateIncluded:
+      description: Included resources for the change request update.
+      items:
+        $ref: "#/components/schemas/ChangeRequestDecisionCreateItem"
+      type: array
+    ChangeRequestUpdateRelationships:
+      description: Relationships for updating a change request.
+      properties:
+        change_request_decisions:
+          $ref: "#/components/schemas/ChangeRequestDecisionsRelationship"
+      type: object
+    ChangeRequestUpdateRequest:
+      description: Request object to update a change request.
+      properties:
+        data:
+          $ref: "#/components/schemas/ChangeRequestUpdateData"
+        included:
+          $ref: "#/components/schemas/ChangeRequestUpdateIncluded"
+      required:
+        - data
+      type: object
+    ChangeRequestUserRelationship:
+      description: Relationship to a user.
+      properties:
+        data:
+          $ref: "#/components/schemas/ChangeRequestUserRelationshipData"
+      required:
+        - data
+      type: object
+    ChangeRequestUserRelationshipData:
+      description: User relationship data.
+      nullable: true
+      properties:
+        id:
+          description: The user UUID.
+          example: "00000000-0000-0000-0000-000000000000"
+          type: string
+        type:
+          description: The user resource type.
+          example: "user"
+          type: string
+      required:
+        - id
+        - type
       type: object
     ChargebackBreakdown:
       description: Charges breakdown.
@@ -83935,86 +84607,22 @@ components:
     IntegrationJira:
       description: Jira integration settings.
       properties:
-        auto_creation:
-          $ref: "#/components/schemas/IntegrationJiraAutoCreation"
-        enabled:
-          description: Whether Jira integration is enabled.
-          type: boolean
-        metadata:
-          $ref: "#/components/schemas/IntegrationJiraMetadata"
-        sync:
-          $ref: "#/components/schemas/IntegrationJiraSync"
+        inbound_creation:
+          $ref: "#/components/schemas/IntegrationJiraInboundCreation"
+        template_id:
+          description: >-
+            Identifier of the Jira integration template pinned to this project as its default destination. Set to an empty string on update to clear the pin.
+          type: string
       type: object
-    IntegrationJiraAutoCreation:
-      description: Auto-creation settings for Jira issues from work items.
+    IntegrationJiraInboundCreation:
+      description: Configuration for creating Datadog work items from incoming Jira issues using the project's pinned Jira integration template.
       properties:
         enabled:
-          description: Whether automatic Jira issue creation is enabled.
+          description: Whether inbound Jira issue creation is enabled for this project.
           type: boolean
-      type: object
-    IntegrationJiraMetadata:
-      description: Metadata for connecting a Work Management project to a Jira project.
-      properties:
-        account_id:
-          description: The Jira account identifier.
+        work_type_id:
+          description: Work item type identifier assigned to work items created from Jira issues.
           type: string
-        issue_type_id:
-          description: The Jira issue type identifier to use when creating issues.
-          type: string
-        project_id:
-          description: The Jira project identifier to associate with this Work Management project.
-          type: string
-      type: object
-    IntegrationJiraSync:
-      description: Synchronization configuration for Jira integration.
-      properties:
-        enabled:
-          description: Whether Jira field synchronization is enabled.
-          type: boolean
-        properties:
-          $ref: "#/components/schemas/IntegrationJiraSyncProperties"
-      type: object
-    IntegrationJiraSyncDueDate:
-      description: Due date synchronization configuration for Jira integration.
-      properties:
-        jira_field_id:
-          description: The Jira field identifier used to store the due date.
-          type: string
-        sync_type:
-          description: The type of synchronization to apply for the due date field.
-          type: string
-      type: object
-    IntegrationJiraSyncProperties:
-      description: Field synchronization properties for Jira integration.
-      properties:
-        assignee:
-          $ref: "#/components/schemas/SyncProperty"
-        comments:
-          $ref: "#/components/schemas/SyncProperty"
-        custom_fields:
-          additionalProperties:
-            $ref: "#/components/schemas/IntegrationJiraSyncPropertiesCustomFieldsAdditionalProperties"
-          description: Map of custom field identifiers to their sync configurations.
-          type: object
-        description:
-          $ref: "#/components/schemas/SyncProperty"
-        due_date:
-          $ref: "#/components/schemas/IntegrationJiraSyncDueDate"
-        priority:
-          $ref: "#/components/schemas/SyncPropertyWithMapping"
-        status:
-          $ref: "#/components/schemas/SyncPropertyWithMapping"
-        title:
-          $ref: "#/components/schemas/SyncProperty"
-      type: object
-    IntegrationJiraSyncPropertiesCustomFieldsAdditionalProperties:
-      description: Synchronization configuration for a Jira custom field.
-      properties:
-        sync_type:
-          description: The type of synchronization to apply for this custom field.
-          type: string
-        value:
-          $ref: "#/components/schemas/AnyValue"
       type: object
     IntegrationLinks:
       description: Links for the integration resource.
@@ -84086,62 +84694,10 @@ components:
     IntegrationServiceNow:
       description: ServiceNow integration settings.
       properties:
-        assignment_group:
-          description: Assignment group.
+        template_id:
+          description: >-
+            Identifier of the ServiceNow integration template pinned to this project as its default destination. Set to an empty string on update to clear the pin.
           type: string
-        auto_creation:
-          $ref: "#/components/schemas/IntegrationServiceNowAutoCreation"
-        enabled:
-          description: Whether ServiceNow integration is enabled.
-          type: boolean
-        instance_name:
-          description: ServiceNow instance name.
-          type: string
-        sync_config:
-          $ref: "#/components/schemas/IntegrationServiceNowSyncConfig"
-      type: object
-    IntegrationServiceNowAutoCreation:
-      description: Auto-creation settings for ServiceNow incidents from work items.
-      properties:
-        enabled:
-          description: Whether automatic ServiceNow incident creation is enabled.
-          type: boolean
-      type: object
-    IntegrationServiceNowSyncConfig:
-      description: Synchronization configuration for ServiceNow integration.
-      properties:
-        enabled:
-          description: Whether ServiceNow synchronization is enabled.
-          type: boolean
-        properties:
-          $ref: "#/components/schemas/IntegrationServiceNowSyncConfig139772721534496"
-      type: object
-    IntegrationServiceNowSyncConfig139772721534496:
-      description: Field-level synchronization properties for ServiceNow integration.
-      properties:
-        comments:
-          $ref: "#/components/schemas/SyncProperty"
-        priority:
-          $ref: "#/components/schemas/IntegrationServiceNowSyncConfigPriority"
-        status:
-          $ref: "#/components/schemas/SyncPropertyWithMapping"
-      type: object
-    IntegrationServiceNowSyncConfigPriority:
-      description: Priority synchronization configuration for ServiceNow integration.
-      properties:
-        impact_mapping:
-          additionalProperties:
-            type: string
-          description: Mapping of work item priority values to ServiceNow impact values.
-          type: object
-        sync_type:
-          description: The type of synchronization to apply for priority.
-          type: string
-        urgency_mapping:
-          additionalProperties:
-            type: string
-          description: Mapping of work item priority values to ServiceNow urgency values.
-          type: object
       type: object
     IntegrationType:
       default: integration
@@ -117190,6 +117746,277 @@ components:
           $ref: "#/components/schemas/OpenAIIntegrationType"
       required:
         - type
+      type: object
+    OpenAIUsageAndCostsCloudCostDataIntegrationDataflowRequest:
+      additionalProperties: false
+      description: >-
+        OpenAI organization costs, which you can analyze in [Cloud Cost Management](https://docs.datadoghq.com/cloud_cost_management/). See [collected data](https://docs.datadoghq.com/cloud_cost_management/saas_costs/?tab=openai#data-collected) for what is included. Cost data appears in Cloud Cost Management within 24 hours after you enable this dataflow.
+      properties:
+        enabled:
+          description: >-
+            Whether Datadog collects this data. Defaults to `false`. Set to `true` to start collection.
+          example: true
+          type: boolean
+      type: object
+    OpenAIUsageAndCostsCloudCostDataIntegrationDataflowResponse:
+      description: >-
+        OpenAI organization costs, which you can analyze in [Cloud Cost Management](https://docs.datadoghq.com/cloud_cost_management/). See [collected data](https://docs.datadoghq.com/cloud_cost_management/saas_costs/?tab=openai#data-collected) for what is included.
+      properties:
+        enabled:
+          description: Whether Datadog collects this data.
+          example: true
+          type: boolean
+        status:
+          $ref: "#/components/schemas/IntegrationAccountDataflowStatus"
+      type: object
+    OpenAIUsageAndCostsIntegrationAccountAuthenticationRequest:
+      description: Authentication for creating the OpenAI Usage and Costs integration account. Set exactly one method.
+      oneOf:
+        - $ref: "#/components/schemas/OpenAIUsageAndCostsIntegrationAccountBearerTokenAuthRequest"
+    OpenAIUsageAndCostsIntegrationAccountAuthenticationResponse:
+      description: Authentication configured on the OpenAI Usage and Costs integration account.
+      oneOf:
+        - $ref: "#/components/schemas/OpenAIUsageAndCostsIntegrationAccountBearerTokenAuthResponse"
+    OpenAIUsageAndCostsIntegrationAccountAuthenticationUpdate:
+      description: Authentication for updating the OpenAI Usage and Costs integration account. Set exactly one method.
+      oneOf:
+        - $ref: "#/components/schemas/OpenAIUsageAndCostsIntegrationAccountBearerTokenAuthUpdate"
+    OpenAIUsageAndCostsIntegrationAccountBearerTokenAuthRequest:
+      additionalProperties: false
+      description: >-
+        Bearer token authentication. Use an admin-scoped OpenAI API key. Project-scoped and standard keys cannot read organization usage or costs. Requests with an invalid key, or with a key that is not an admin key, return a `422` response.
+      properties:
+        auth_type:
+          $ref: "#/components/schemas/OpenAIUsageAndCostsIntegrationAccountBearerTokenAuthType"
+        token:
+          description: >-
+            An admin-scoped OpenAI API key. Create it on the [Admin keys page](https://platform.openai.com/settings/organization/admin-keys) of your OpenAI organization settings. Project-scoped and standard keys cannot read organization usage or costs. Admin keys cannot call model endpoints; to run evaluations in LLM Observability, use the OpenAI Model Inference integration.
+          example: your-token
+          type: string
+          writeOnly: true
+      required:
+        - auth_type
+        - token
+      type: object
+    OpenAIUsageAndCostsIntegrationAccountBearerTokenAuthResponse:
+      description: The bearer token authentication method configured on the account.
+      properties:
+        auth_type:
+          $ref: "#/components/schemas/OpenAIUsageAndCostsIntegrationAccountBearerTokenAuthType"
+      required:
+        - auth_type
+      type: object
+    OpenAIUsageAndCostsIntegrationAccountBearerTokenAuthType:
+      default: bearer_token
+      description: The authentication method type.
+      enum:
+        - bearer_token
+      example: bearer_token
+      type: string
+      x-enum-varnames:
+        - BEARER_TOKEN
+    OpenAIUsageAndCostsIntegrationAccountBearerTokenAuthUpdate:
+      additionalProperties: false
+      description: >-
+        Bearer token authentication. Use an admin-scoped OpenAI API key. Project-scoped and standard keys cannot read organization usage or costs. Requests with an invalid key, or with a key that is not an admin key, return a `422` response. Only the provided fields are changed. To keep the stored token, omit `token`.
+      properties:
+        auth_type:
+          $ref: "#/components/schemas/OpenAIUsageAndCostsIntegrationAccountBearerTokenAuthType"
+        token:
+          description: >-
+            An admin-scoped OpenAI API key. Create it on the [Admin keys page](https://platform.openai.com/settings/organization/admin-keys) of your OpenAI organization settings. Project-scoped and standard keys cannot read organization usage or costs. Admin keys cannot call model endpoints; to run evaluations in LLM Observability, use the OpenAI Model Inference integration.
+          example: your-token
+          type: string
+          writeOnly: true
+      required:
+        - auth_type
+      type: object
+    OpenAIUsageAndCostsIntegrationAccountCreateAttributes:
+      description: Writable attributes used to create an OpenAI Usage and Costs integration account.
+      properties:
+        authentication:
+          $ref: "#/components/schemas/OpenAIUsageAndCostsIntegrationAccountAuthenticationRequest"
+        dataflows:
+          $ref: "#/components/schemas/OpenAIUsageAndCostsIntegrationDataflowsRequest"
+        name:
+          description: Human-readable name of the OpenAI Usage and Costs integration account.
+          example: openai-usage-and-costs-acme
+          type: string
+        settings:
+          $ref: "#/components/schemas/OpenAIUsageAndCostsIntegrationAccountSettingsRequest"
+      required:
+        - name
+        - authentication
+        - settings
+      type: object
+    OpenAIUsageAndCostsIntegrationAccountCreateData:
+      description: Data envelope for creating an OpenAI Usage and Costs integration account.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/OpenAIUsageAndCostsIntegrationAccountCreateAttributes"
+        type:
+          $ref: "#/components/schemas/IntegrationAccountType"
+      required:
+        - type
+        - attributes
+      type: object
+    OpenAIUsageAndCostsIntegrationAccountCreateRequest:
+      description: Request payload to create an OpenAI Usage and Costs integration account.
+      properties:
+        data:
+          $ref: "#/components/schemas/OpenAIUsageAndCostsIntegrationAccountCreateData"
+      required:
+        - data
+      type: object
+    OpenAIUsageAndCostsIntegrationAccountResponse:
+      description: Response payload for a single OpenAI Usage and Costs integration account.
+      properties:
+        data:
+          $ref: "#/components/schemas/OpenAIUsageAndCostsIntegrationAccountResponseData"
+      required:
+        - data
+      type: object
+    OpenAIUsageAndCostsIntegrationAccountResponseAttributes:
+      description: Attributes of an OpenAI Usage and Costs integration account returned in responses.
+      properties:
+        authentication:
+          $ref: "#/components/schemas/OpenAIUsageAndCostsIntegrationAccountAuthenticationResponse"
+        dataflows:
+          $ref: "#/components/schemas/OpenAIUsageAndCostsIntegrationDataflowsResponse"
+        name:
+          description: Human-readable name of the OpenAI Usage and Costs integration account.
+          example: openai-usage-and-costs-acme
+          type: string
+        settings:
+          $ref: "#/components/schemas/OpenAIUsageAndCostsIntegrationAccountSettingsResponse"
+      required:
+        - name
+        - settings
+      type: object
+    OpenAIUsageAndCostsIntegrationAccountResponseData:
+      description: Data envelope of an OpenAI Usage and Costs integration account, including server-assigned identity.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/OpenAIUsageAndCostsIntegrationAccountResponseAttributes"
+        id:
+          description: Server-generated unique identifier of the OpenAI Usage and Costs integration account.
+          example: 9c4e7a2b-1d5f-4e8a-b3c6-0f2d8a6e4b17
+          readOnly: true
+          type: string
+        type:
+          $ref: "#/components/schemas/IntegrationAccountType"
+      required:
+        - id
+        - attributes
+        - type
+      type: object
+    OpenAIUsageAndCostsIntegrationAccountSettingsRequest:
+      additionalProperties: false
+      description: Settings for creating the OpenAI Usage and Costs integration account.
+      properties:
+        custom_tags:
+          description: >-
+            Comma-separated list of custom tags applied to the data collected for this account, for example `team:ai,env:prod`.
+          example: team:ai,env:prod
+          type: string
+      type: object
+    OpenAIUsageAndCostsIntegrationAccountSettingsResponse:
+      description: Settings configured on the OpenAI Usage and Costs integration account.
+      properties:
+        custom_tags:
+          description: >-
+            Comma-separated list of custom tags applied to the data collected for this account, for example `team:ai,env:prod`.
+          example: team:ai,env:prod
+          type: string
+      type: object
+    OpenAIUsageAndCostsIntegrationAccountSettingsUpdate:
+      additionalProperties: false
+      description: >-
+        Settings for updating the OpenAI Usage and Costs integration account. Only the fields provided are changed.
+      properties:
+        custom_tags:
+          description: >-
+            Comma-separated list of custom tags applied to the data collected for this account, for example `team:ai,env:prod`.
+          example: team:ai,env:prod
+          type: string
+      type: object
+    OpenAIUsageAndCostsIntegrationAccountUpdateAttributes:
+      description: >-
+        Writable attributes used to update an OpenAI Usage and Costs integration account. Every field is optional. Only the provided fields are changed. When `dataflows` is provided, only the dataflow IDs in the request are modified. Dataflows omitted from the map keep their current configuration.
+      properties:
+        authentication:
+          $ref: "#/components/schemas/OpenAIUsageAndCostsIntegrationAccountAuthenticationUpdate"
+        dataflows:
+          $ref: "#/components/schemas/OpenAIUsageAndCostsIntegrationDataflowsRequest"
+        name:
+          description: Human-readable name of the OpenAI Usage and Costs integration account.
+          example: openai-usage-and-costs-acme
+          type: string
+        settings:
+          $ref: "#/components/schemas/OpenAIUsageAndCostsIntegrationAccountSettingsUpdate"
+      type: object
+    OpenAIUsageAndCostsIntegrationAccountUpdateData:
+      description: Data envelope for updating an OpenAI Usage and Costs integration account.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/OpenAIUsageAndCostsIntegrationAccountUpdateAttributes"
+        id:
+          description: Unique identifier of the OpenAI Usage and Costs integration account to update.
+          example: 9c4e7a2b-1d5f-4e8a-b3c6-0f2d8a6e4b17
+          type: string
+        type:
+          $ref: "#/components/schemas/IntegrationAccountType"
+      required:
+        - id
+        - type
+        - attributes
+      type: object
+    OpenAIUsageAndCostsIntegrationAccountUpdateRequest:
+      description: Request payload to update an OpenAI Usage and Costs integration account.
+      properties:
+        data:
+          $ref: "#/components/schemas/OpenAIUsageAndCostsIntegrationAccountUpdateData"
+      required:
+        - data
+      type: object
+    OpenAIUsageAndCostsIntegrationAccountsResponse:
+      description: Response payload for a list of OpenAI Usage and Costs integration accounts.
+      properties:
+        data:
+          description: List of OpenAI Usage and Costs integration accounts.
+          items:
+            $ref: "#/components/schemas/OpenAIUsageAndCostsIntegrationAccountResponseData"
+          type: array
+      required:
+        - data
+      type: object
+    OpenAIUsageAndCostsIntegrationDataflowsRequest:
+      additionalProperties: false
+      description: >-
+        Data Datadog collects from OpenAI Usage and Costs, keyed by dataflow ID. Datadog always collects organization usage metrics. Each dataflow in this object adds another type of collection. Set `enabled` to start or stop a dataflow. The default for each dataflow applies when the account is created. On update, omitted fields keep their current values.
+      properties:
+        openai-cloud-cost-data:
+          $ref: "#/components/schemas/OpenAIUsageAndCostsCloudCostDataIntegrationDataflowRequest"
+      type: object
+    OpenAIUsageAndCostsIntegrationDataflowsResponse:
+      description: Data Datadog collects from OpenAI Usage and Costs, keyed by dataflow ID.
+      properties:
+        openai-cloud-cost-data:
+          $ref: "#/components/schemas/OpenAIUsageAndCostsCloudCostDataIntegrationDataflowResponse"
+        openai-usage-metrics:
+          $ref: "#/components/schemas/OpenAIUsageAndCostsUsageMetricsIntegrationDataflowResponse"
+      type: object
+    OpenAIUsageAndCostsUsageMetricsIntegrationDataflowResponse:
+      description: >-
+        Organization usage metrics under the `openai.*` namespace, such as `openai.completions.*`, `openai.embeddings.*`, `openai.images.*`, `openai.moderations.*`, `openai.audio_speeches.*`, `openai.audio_transcriptions.*`, `openai.code_interpreter_sessions.*`, and `openai.vector_stores.*`. This dataflow is always on and cannot be turned off, so it appears only in responses.
+      properties:
+        enabled:
+          description: Whether Datadog collects this data. Always `true`, because this collection cannot be turned off.
+          example: true
+          readOnly: true
+          type: boolean
+        status:
+          $ref: "#/components/schemas/IntegrationAccountDataflowStatus"
       type: object
     OpenAPIEndpoint:
       description: Endpoint info extracted from an `OpenAPI` specification.
@@ -158802,30 +159629,6 @@ components:
         suppression:
           $ref: "#/components/schemas/SecurityMonitoringSuppressionAttributes"
       type: object
-    SyncProperty:
-      description: Sync property configuration.
-      properties:
-        sync_type:
-          description: The direction and type of synchronization for this property.
-          type: string
-      type: object
-    SyncPropertyWithMapping:
-      description: Sync property with mapping configuration.
-      properties:
-        mapping:
-          additionalProperties:
-            type: string
-          description: Map of source values to destination values for synchronization.
-          type: object
-        name_mapping:
-          additionalProperties:
-            type: string
-          description: Map of source names to display names used during synchronization.
-          type: object
-        sync_type:
-          description: The direction and type of synchronization for this property.
-          type: string
-      type: object
     SyntheticsApiMultistepParentTestAttributes:
       description: Attributes of a parent API multistep test.
       properties:
@@ -188299,6 +189102,559 @@ paths:
         limitParam: page[limit]
         pageOffsetParam: page[offset]
         resultsPath: data
+  /api/v2/change-management/change-request:
+    post:
+      description: Create a new change request.
+      operationId: CreateChangeRequest
+      requestBody:
+        content:
+          application/json:
+            examples:
+              default:
+                value:
+                  data:
+                    attributes:
+                      change_request_linked_incident_uuid: 00000000-0000-0000-0000-000000000000
+                      change_request_maintenance_window_query: ""
+                      change_request_plan: 1. Deploy to staging 2. Run tests 3. Deploy to production
+                      change_request_risk: LOW
+                      change_request_type: NORMAL
+                      description: Deploying new payment service v2.1
+                      end_date: "2024-01-02T15:00:00Z"
+                      project_id: d4bbe1af-f36e-42f1-87c1-493ca35c320e
+                      requested_teams:
+                        - team-handle-1
+                      start_date: "2024-01-01T03:00:00Z"
+                      title: Deploy new payment service
+                    type: change_request
+            schema:
+              $ref: "#/components/schemas/ChangeRequestCreateRequest"
+        description: Change request payload.
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        attributes: {}
+                        change_request_linked_incident_uuid: ""
+                        change_request_maintenance_window_query: ""
+                        change_request_plan: ""
+                        change_request_risk: LOW
+                        change_request_type: NORMAL
+                        created_at: "2024-01-01T00:00:00+00:00"
+                        creation_source: CS_MANUAL
+                        description: Deploying new payment service v2.1
+                        end_date: "2024-01-02T00:00:00+00:00"
+                        key: CHM-1234
+                        modified_at: "2024-01-01T00:00:00+00:00"
+                        plan_notebook_id: 0
+                        priority: NOT_DEFINED
+                        project_id: 00000000-0000-0000-0000-000000000001
+                        start_date: "2024-01-01T00:00:00+00:00"
+                        status: OPEN
+                        title: Deploy new payment service
+                        type: CHANGE_REQUEST
+                      id: CHM-1234
+                      relationships:
+                        change_request_decisions:
+                          data: []
+                        created_by:
+                          data:
+                            id: 00000000-0000-0000-0000-000000000001
+                            type: user
+                        modified_by:
+                          data:
+                            id: 00000000-0000-0000-0000-000000000001
+                            type: user
+                      type: change_request
+              schema:
+                $ref: "#/components/schemas/ChangeRequestResponse"
+          description: Created
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Forbidden
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - cases_write
+      summary: Create a change request
+      tags:
+        - Change Management
+      x-menu-order: 1
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+  /api/v2/change-management/change-request/{change_request_id}:
+    get:
+      description: Get the details of a change request by its ID.
+      operationId: GetChangeRequest
+      parameters:
+        - $ref: "#/components/parameters/ChangeRequestIDPathParameter"
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        attributes: {}
+                        change_request_linked_incident_uuid: ""
+                        change_request_maintenance_window_query: ""
+                        change_request_plan: ""
+                        change_request_risk: LOW
+                        change_request_type: NORMAL
+                        created_at: "2024-01-01T00:00:00+00:00"
+                        creation_source: CS_MANUAL
+                        description: Deploying new payment service v2.1
+                        end_date: "2024-01-02T00:00:00+00:00"
+                        key: CHM-1234
+                        modified_at: "2024-01-01T00:00:00+00:00"
+                        plan_notebook_id: 0
+                        priority: NOT_DEFINED
+                        project_id: 00000000-0000-0000-0000-000000000001
+                        start_date: "2024-01-01T00:00:00+00:00"
+                        status: OPEN
+                        title: Deploy new payment service
+                        type: CHANGE_REQUEST
+                      id: CHM-1234
+                      relationships:
+                        change_request_decisions:
+                          data: []
+                        created_by:
+                          data:
+                            id: 00000000-0000-0000-0000-000000000001
+                            type: user
+                        modified_by:
+                          data:
+                            id: 00000000-0000-0000-0000-000000000001
+                            type: user
+                      type: change_request
+              schema:
+                $ref: "#/components/schemas/ChangeRequestResponse"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - cases_read
+      summary: Get a change request
+      tags:
+        - Change Management
+      x-menu-order: 2
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+    patch:
+      description: Update the properties of a change request.
+      operationId: UpdateChangeRequest
+      parameters:
+        - $ref: "#/components/parameters/ChangeRequestIDPathParameter"
+      requestBody:
+        content:
+          application/json:
+            examples:
+              default:
+                value:
+                  data:
+                    attributes:
+                      change_request_plan: Updated deployment plan
+                      change_request_risk: LOW
+                      change_request_type: NORMAL
+                      end_date: "2024-01-02T15:00:00Z"
+                      id: CHM-1234
+                      start_date: "2024-01-01T03:00:00Z"
+                    relationships:
+                      change_request_decisions:
+                        data:
+                          - id: decision-id-0
+                    type: change_request
+                  included:
+                    - attributes:
+                        change_request_status: REQUESTED
+                        request_reason: Please review and approve this change
+                      id: decision-id-0
+                      type: change_request_decision
+            schema:
+              $ref: "#/components/schemas/ChangeRequestUpdateRequest"
+        description: Change request update payload.
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        attributes: {}
+                        change_request_linked_incident_uuid: ""
+                        change_request_maintenance_window_query: ""
+                        change_request_plan: ""
+                        change_request_risk: LOW
+                        change_request_type: NORMAL
+                        created_at: "2024-01-01T00:00:00+00:00"
+                        creation_source: CS_MANUAL
+                        description: Deploying new payment service v2.1
+                        end_date: "2024-01-02T00:00:00+00:00"
+                        key: CHM-1234
+                        modified_at: "2024-01-01T00:00:00+00:00"
+                        plan_notebook_id: 0
+                        priority: NOT_DEFINED
+                        project_id: 00000000-0000-0000-0000-000000000001
+                        start_date: "2024-01-01T00:00:00+00:00"
+                        status: OPEN
+                        title: Deploy new payment service
+                        type: CHANGE_REQUEST
+                      id: CHM-1234
+                      relationships:
+                        change_request_decisions:
+                          data: []
+                        created_by:
+                          data:
+                            id: 00000000-0000-0000-0000-000000000001
+                            type: user
+                        modified_by:
+                          data:
+                            id: 00000000-0000-0000-0000-000000000001
+                            type: user
+                      type: change_request
+              schema:
+                $ref: "#/components/schemas/ChangeRequestResponse"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - cases_write
+      summary: Update a change request
+      tags:
+        - Change Management
+      x-menu-order: 3
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+  /api/v2/change-management/change-request/{change_request_id}/branch:
+    post:
+      description: Create a new branch in a repository for a change request.
+      operationId: CreateChangeRequestBranch
+      parameters:
+        - $ref: "#/components/parameters/ChangeRequestIDPathParameter"
+      requestBody:
+        content:
+          application/json:
+            examples:
+              default:
+                value:
+                  data:
+                    attributes:
+                      branch_name: chm/CHM-1234
+                      repo_id: DataDog/test-repo
+                    type: change_request_branch
+            schema:
+              $ref: "#/components/schemas/ChangeRequestBranchCreateRequest"
+        description: Branch creation payload.
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        attributes: {}
+                        change_request_linked_incident_uuid: ""
+                        change_request_maintenance_window_query: ""
+                        change_request_plan: ""
+                        change_request_risk: LOW
+                        change_request_type: NORMAL
+                        created_at: "2024-01-01T00:00:00+00:00"
+                        creation_source: CS_MANUAL
+                        description: Deploying new payment service v2.1
+                        end_date: "2024-01-02T00:00:00+00:00"
+                        key: CHM-1234
+                        modified_at: "2024-01-01T00:00:00+00:00"
+                        plan_notebook_id: 0
+                        priority: NOT_DEFINED
+                        project_id: 00000000-0000-0000-0000-000000000001
+                        start_date: "2024-01-01T00:00:00+00:00"
+                        status: OPEN
+                        title: Deploy new payment service
+                        type: CHANGE_REQUEST
+                      id: CHM-1234
+                      relationships:
+                        change_request_decisions:
+                          data: []
+                        created_by:
+                          data:
+                            id: 00000000-0000-0000-0000-000000000001
+                            type: user
+                        modified_by:
+                          data:
+                            id: 00000000-0000-0000-0000-000000000001
+                            type: user
+                      type: change_request
+              schema:
+                $ref: "#/components/schemas/ChangeRequestResponse"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - cases_write
+      summary: Create a change request branch
+      tags:
+        - Change Management
+      x-menu-order: 4
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+  /api/v2/change-management/change-request/{change_request_id}/decisions/{decision_id}:
+    delete:
+      description: Delete a decision from a change request.
+      operationId: DeleteChangeRequestDecision
+      parameters:
+        - $ref: "#/components/parameters/ChangeRequestIDPathParameter"
+        - $ref: "#/components/parameters/ChangeRequestDecisionIDPathParameter"
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        attributes: {}
+                        change_request_linked_incident_uuid: ""
+                        change_request_maintenance_window_query: ""
+                        change_request_plan: ""
+                        change_request_risk: LOW
+                        change_request_type: NORMAL
+                        created_at: "2024-01-01T00:00:00+00:00"
+                        creation_source: CS_MANUAL
+                        description: Deploying new payment service v2.1
+                        end_date: "2024-01-02T00:00:00+00:00"
+                        key: CHM-1234
+                        modified_at: "2024-01-01T00:00:00+00:00"
+                        plan_notebook_id: 0
+                        priority: NOT_DEFINED
+                        project_id: 00000000-0000-0000-0000-000000000001
+                        start_date: "2024-01-01T00:00:00+00:00"
+                        status: OPEN
+                        title: Deploy new payment service
+                        type: CHANGE_REQUEST
+                      id: CHM-1234
+                      relationships:
+                        change_request_decisions:
+                          data: []
+                        created_by:
+                          data:
+                            id: 00000000-0000-0000-0000-000000000001
+                            type: user
+                        modified_by:
+                          data:
+                            id: 00000000-0000-0000-0000-000000000001
+                            type: user
+                      type: change_request
+              schema:
+                $ref: "#/components/schemas/ChangeRequestResponse"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - cases_write
+      summary: Delete a change request decision
+      tags:
+        - Change Management
+      x-menu-order: 6
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+    patch:
+      description: Update a decision on a change request, such as approving or declining it.
+      operationId: UpdateChangeRequestDecision
+      parameters:
+        - $ref: "#/components/parameters/ChangeRequestIDPathParameter"
+        - $ref: "#/components/parameters/ChangeRequestDecisionIDPathParameter"
+      requestBody:
+        content:
+          application/json:
+            examples:
+              default:
+                value:
+                  data:
+                    attributes:
+                      id: CHM-1234
+                    relationships:
+                      change_request_decisions:
+                        data:
+                          - id: decision-id-0
+                    type: change_request
+                  included:
+                    - attributes:
+                        change_request_status: REQUESTED
+                        request_reason: Please review and approve this change
+                      id: decision-id-0
+                      type: change_request_decision
+            schema:
+              $ref: "#/components/schemas/ChangeRequestDecisionUpdateRequest"
+        description: Decision update payload.
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        attributes: {}
+                        change_request_linked_incident_uuid: ""
+                        change_request_maintenance_window_query: ""
+                        change_request_plan: ""
+                        change_request_risk: LOW
+                        change_request_type: NORMAL
+                        created_at: "2024-01-01T00:00:00+00:00"
+                        creation_source: CS_MANUAL
+                        description: Deploying new payment service v2.1
+                        end_date: "2024-01-02T00:00:00+00:00"
+                        key: CHM-1234
+                        modified_at: "2024-01-01T00:00:00+00:00"
+                        plan_notebook_id: 0
+                        priority: NOT_DEFINED
+                        project_id: 00000000-0000-0000-0000-000000000001
+                        start_date: "2024-01-01T00:00:00+00:00"
+                        status: OPEN
+                        title: Deploy new payment service
+                        type: CHANGE_REQUEST
+                      id: CHM-1234
+                      relationships:
+                        change_request_decisions:
+                          data: []
+                        created_by:
+                          data:
+                            id: 00000000-0000-0000-0000-000000000001
+                            type: user
+                        modified_by:
+                          data:
+                            id: 00000000-0000-0000-0000-000000000001
+                            type: user
+                      type: change_request
+              schema:
+                $ref: "#/components/schemas/ChangeRequestResponse"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - cases_write
+      summary: Update a change request decision
+      tags:
+        - Change Management
+      x-menu-order: 5
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
   /api/v2/ci/github/accounts:
     get:
       description: |-
@@ -227951,6 +229307,265 @@ paths:
       summary: Update an OpenAI Codex integration account
       tags:
         - OpenAI Codex Integration
+      x-codegen-request-body-name: body
+      x-menu-order: 4
+      "x-permission":
+        operator: OR
+        permissions:
+          - manage_integrations
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+  /api/v2/integration-interfaces/openai-usage-and-costs/accounts:
+    get:
+      description: List OpenAI Usage and Costs integration accounts.
+      operationId: ListOpenAIUsageAndCostsIntegrationAccounts
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      - attributes:
+                          authentication:
+                            auth_type: bearer_token
+                          dataflows:
+                            openai-cloud-cost-data:
+                              enabled: true
+                              status:
+                                health: DATAFLOW_HEALTH_OK
+                                updated_at: "2026-11-10T08:30:50Z"
+                            openai-usage-metrics:
+                              enabled: true
+                              status:
+                                health: DATAFLOW_HEALTH_OK
+                                updated_at: "2026-11-10T08:30:50Z"
+                          name: openai-usage-and-costs-acme
+                          settings:
+                            custom_tags: team:ai,env:prod
+                        id: 9c4e7a2b-1d5f-4e8a-b3c6-0f2d8a6e4b17
+                        type: integration-account
+              schema:
+                $ref: "#/components/schemas/OpenAIUsageAndCostsIntegrationAccountsResponse"
+          description: OK
+        "400":
+          $ref: "#/components/responses/IntegrationAccountBadRequestResponse"
+        "403":
+          $ref: "#/components/responses/ForbiddenResponse"
+        "404":
+          $ref: "#/components/responses/IntegrationAccountNotFoundResponse"
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      summary: List OpenAI Usage and Costs accounts
+      tags:
+        - OpenAI Usage And Costs Integration
+      x-menu-order: 1
+      "x-permission":
+        operator: OR
+        permissions:
+          - integrations_read
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+    post:
+      description: Create an OpenAI Usage and Costs integration account.
+      operationId: CreateOpenAIUsageAndCostsIntegrationAccount
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OpenAIUsageAndCostsIntegrationAccountCreateRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        authentication:
+                          auth_type: bearer_token
+                        dataflows:
+                          openai-cloud-cost-data:
+                            enabled: true
+                            status:
+                              health: DATAFLOW_HEALTH_OK
+                              updated_at: "2026-11-10T08:30:50Z"
+                          openai-usage-metrics:
+                            enabled: true
+                            status:
+                              health: DATAFLOW_HEALTH_OK
+                              updated_at: "2026-11-10T08:30:50Z"
+                        name: openai-usage-and-costs-acme
+                        settings:
+                          custom_tags: team:ai,env:prod
+                      id: 9c4e7a2b-1d5f-4e8a-b3c6-0f2d8a6e4b17
+                      type: integration-account
+              schema:
+                $ref: "#/components/schemas/OpenAIUsageAndCostsIntegrationAccountResponse"
+          description: Created
+        "400":
+          $ref: "#/components/responses/IntegrationAccountBadRequestResponse"
+        "403":
+          $ref: "#/components/responses/ForbiddenResponse"
+        "404":
+          $ref: "#/components/responses/IntegrationAccountNotFoundResponse"
+        "422":
+          $ref: "#/components/responses/UnprocessableEntityResponse"
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      summary: Create an OpenAI Usage and Costs account
+      tags:
+        - OpenAI Usage And Costs Integration
+      x-codegen-request-body-name: body
+      x-menu-order: 2
+      "x-permission":
+        operator: OR
+        permissions:
+          - manage_integrations
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+  /api/v2/integration-interfaces/openai-usage-and-costs/accounts/{account_id}:
+    delete:
+      description: Delete an OpenAI Usage and Costs integration account.
+      operationId: DeleteOpenAIUsageAndCostsIntegrationAccount
+      parameters:
+        - $ref: "#/components/parameters/IntegrationAccountIdParameter"
+      responses:
+        "200":
+          description: OK
+        "400":
+          $ref: "#/components/responses/IntegrationAccountBadRequestResponse"
+        "403":
+          $ref: "#/components/responses/ForbiddenResponse"
+        "404":
+          $ref: "#/components/responses/IntegrationAccountNotFoundResponse"
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      summary: Delete an OpenAI Usage and Costs account
+      tags:
+        - OpenAI Usage And Costs Integration
+      x-menu-order: 5
+      "x-permission":
+        operator: OR
+        permissions:
+          - manage_integrations
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+    get:
+      description: Get an OpenAI Usage and Costs integration account.
+      operationId: GetOpenAIUsageAndCostsIntegrationAccount
+      parameters:
+        - $ref: "#/components/parameters/IntegrationAccountIdParameter"
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        authentication:
+                          auth_type: bearer_token
+                        dataflows:
+                          openai-cloud-cost-data:
+                            enabled: true
+                            status:
+                              health: DATAFLOW_HEALTH_OK
+                              updated_at: "2026-11-10T08:30:50Z"
+                          openai-usage-metrics:
+                            enabled: true
+                            status:
+                              health: DATAFLOW_HEALTH_OK
+                              updated_at: "2026-11-10T08:30:50Z"
+                        name: openai-usage-and-costs-acme
+                        settings:
+                          custom_tags: team:ai,env:prod
+                      id: 9c4e7a2b-1d5f-4e8a-b3c6-0f2d8a6e4b17
+                      type: integration-account
+              schema:
+                $ref: "#/components/schemas/OpenAIUsageAndCostsIntegrationAccountResponse"
+          description: OK
+        "400":
+          $ref: "#/components/responses/IntegrationAccountBadRequestResponse"
+        "403":
+          $ref: "#/components/responses/ForbiddenResponse"
+        "404":
+          $ref: "#/components/responses/IntegrationAccountNotFoundResponse"
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      summary: Get an OpenAI Usage and Costs account
+      tags:
+        - OpenAI Usage And Costs Integration
+      x-menu-order: 3
+      "x-permission":
+        operator: OR
+        permissions:
+          - integrations_read
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+    patch:
+      description: Update an OpenAI Usage and Costs integration account. Only the fields provided are changed.
+      operationId: UpdateOpenAIUsageAndCostsIntegrationAccount
+      parameters:
+        - $ref: "#/components/parameters/IntegrationAccountIdParameter"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OpenAIUsageAndCostsIntegrationAccountUpdateRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        authentication:
+                          auth_type: bearer_token
+                        dataflows:
+                          openai-cloud-cost-data:
+                            enabled: true
+                            status:
+                              health: DATAFLOW_HEALTH_OK
+                              updated_at: "2026-11-10T08:30:50Z"
+                          openai-usage-metrics:
+                            enabled: true
+                            status:
+                              health: DATAFLOW_HEALTH_OK
+                              updated_at: "2026-11-10T08:30:50Z"
+                        name: openai-usage-and-costs-acme
+                        settings:
+                          custom_tags: team:ai,env:prod
+                      id: 9c4e7a2b-1d5f-4e8a-b3c6-0f2d8a6e4b17
+                      type: integration-account
+              schema:
+                $ref: "#/components/schemas/OpenAIUsageAndCostsIntegrationAccountResponse"
+          description: OK
+        "400":
+          $ref: "#/components/responses/IntegrationAccountBadRequestResponse"
+        "403":
+          $ref: "#/components/responses/ForbiddenResponse"
+        "404":
+          $ref: "#/components/responses/IntegrationAccountNotFoundResponse"
+        "422":
+          $ref: "#/components/responses/UnprocessableEntityResponse"
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      summary: Update an OpenAI Usage and Costs account
+      tags:
+        - OpenAI Usage And Costs Integration
       x-codegen-request-body-name: body
       x-menu-order: 4
       "x-permission":
@@ -311522,6 +313137,9 @@ tags:
       View and configure work item types within Work Management. See the [Work Management page](https://docs.datadoghq.com/incident_response/work_management/) for more information.
     name: Case Management Type
     x-displayName: Work Management Type
+  - description: >-
+      View and manage change requests within Change Management. See the [Case Management page](https://docs.datadoghq.com/service_management/case_management/) for more information.
+    name: Change Management
   - description: |-
       Manage your Datadog ChatGPT Enterprise integration accounts and account resources
       directly through the Datadog API. See the
@@ -311966,6 +313584,15 @@ tags:
       description: OpenAI Codex integration.
       url: https://docs.datadoghq.com/integrations/openai-codex/
     name: OpenAI Codex Integration
+  - description: |-
+      Manage your Datadog OpenAI Usage and Costs integration accounts and account resources
+      directly through the Datadog API. See the
+      [OpenAI integration page](https://docs.datadoghq.com/integrations/openai/) for
+      more information.
+    externalDocs:
+      description: OpenAI integration.
+      url: https://docs.datadoghq.com/integrations/openai/
+    name: OpenAI Usage And Costs Integration
   - description: |-
       Configure your [Datadog Opsgenie integration](https://docs.datadoghq.com/integrations/opsgenie/)
       directly through the Datadog API.
