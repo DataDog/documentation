@@ -71,7 +71,7 @@ To see the tables each run reads and writes, configure your notebooks and Spark 
 
    Replace `<DATADOG_API_KEY>` with your Datadog API key.
 
-   <!-- TODO screenshot: add data_observability/fabric/TODO-environment-spark-properties.png with alt text "The Spark properties of a Fabric environment, with the OpenLineage properties for Datadog." and an img shortcode. Capture: a Fabric environment's Spark compute > Spark properties page with the OpenLineage properties above filled in (API key masked). -->
+   {{< img src="data_observability/fabric/data_obs_fabric_environment_spark_properties.png" alt="The Spark properties page of a Fabric environment, with OpenLineage properties set." style="width:100%;" >}}
 
 5. Click {{< ui >}}Save{{< /ui >}}, then click {{< ui >}}Publish{{< /ui >}}.
 6. Attach the environment to your notebooks and Spark Job Definitions, or set it as the workspace default environment under {{< ui >}}Workspace settings{{< /ui >}} > {{< ui >}}Data Engineering/Science{{< /ui >}} > {{< ui >}}Spark settings{{< /ui >}} > {{< ui >}}Environment{{< /ui >}}.
