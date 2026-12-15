@@ -75,7 +75,7 @@ To focus on people instead of every entity, click {{< ui >}}Users{{< /ui >}} at 
 
 Each row shows a user's rolled-up risk score, their linked identities, the log sources that contributed to their risk, and how their risk changed over the selected time frame. Expand a row to see the entities resolved to that user. To narrow the list, filter by severity, identity source, principal ID, or department.
 
-The Users view requires an [Entity Pack][9] for Okta, Google Workspace, or Microsoft Entra ID. Without one, the Users view shows no users.
+The Users view requires an [Entity Pack][9] for Okta, Google Workspace, or Microsoft Entra ID. If you haven't configured one, the Users view is empty. Click {{< ui >}}View Entity Packs{{< /ui >}} to set one up.
 
 ### Quickly build context on an entity
 
