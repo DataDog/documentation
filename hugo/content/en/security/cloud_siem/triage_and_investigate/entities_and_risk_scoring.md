@@ -33,7 +33,7 @@ With Entity Risks, you can:
 - Group risks by user identity to see one row per person, with their total risk across every account they act through.
 - Configure notifications so you can address risky entities, or risky people, as they emerge.
 - Triage relevant items in bulk.
-- Take mitigation steps such as creating a global suppression or creating a case for an entity.
+- Take mitigation steps such as creating a global suppression, creating a case, or running a workflow for an entity.
 
 ## Prerequisites
 
@@ -82,6 +82,38 @@ The {{< ui >}}What Happened{{< /ui >}} and {{< ui >}}Risk Contributors{{< /ui >}
 ### Triage and mitigate threats in bulk
 
 The {{< ui >}}Risk Contributors{{< /ui >}} section of the entity side panel includes the available mitigation steps. Select the items you want to act on, then use the inline actions to set a triage state, assign an item, create a security case, declare an incident, or create a suppression.
+
+### Run workflows on an entity
+
+Use [Workflow Automation][11] to respond to a risky entity without leaving Entity Risks. For example, suspend a user account, reset its credentials, or revoke its active sessions.
+
+Entity Risks suggests workflows based on these [blueprints][12]:
+
+- Disable Entra ID User
+- Suspend Google Workspace User and Credential Reset
+- Suspend Okta Account and Revoke Sessions
+- Suspend Suspicious Okta User
+
+A suggested workflow appears after you [create a workflow from its blueprint][12] and configure its connection to the identity provider.
+
+To run a workflow on an entity:
+
+1. Click an entity in [Entity Risks][4] to open the entity side panel.
+1. Click the {{< ui >}}Workflows{{< /ui >}} tab.
+1. Under {{< ui >}}Suggested{{< /ui >}}, click {{< ui >}}Run Workflow{{< /ui >}} next to the workflow you want to run. If the workflow isn't listed, click {{< ui >}}Search and Run Workflows{{< /ui >}}, then search for and select a workflow.
+1. If the workflow requires input variables, enter the values, then click {{< ui >}}Run{{< /ui >}}.
+
+The workflow runs against the selected entity. The {{< ui >}}History{{< /ui >}} section lists the workflows previously run on the entity.
+
+Choose a workflow for the identity provider that the entity belongs to. For example, a Microsoft Entra ID workflow fails on an Okta user.
+
+Working with workflows in Entity Risks requires the following [permissions][13]:
+
+- **Workflows Read**: View workflows.
+- **Workflows Run**: Run workflows.
+- **Workflows Write**: Create or edit workflows.
+
+To run a workflow, you also need access to the workflow and to the connection it uses. For more information, see [Access and Authentication][14].
 
 ## Configure notifications for Entity Risks
 
@@ -163,3 +195,7 @@ The severity threshold of an entity is calculated by adding up the score impact 
 [8]: /security/cloud_siem/ingest_and_enrich/open_cybersecurity_schema_framework/#supported-out-of-the-box-ocsf-pipelines
 [9]: /security/cloud_siem/ingest_and_enrich/entity_packs
 [10]: /security/cloud_siem/ingest_and_enrich/content_packs
+[11]: /actions/workflows/
+[12]: /actions/workflows/build/#build-a-workflow-from-a-blueprint
+[13]: /account_management/rbac/permissions/#workflow-automation
+[14]: /actions/workflows/access_and_auth/

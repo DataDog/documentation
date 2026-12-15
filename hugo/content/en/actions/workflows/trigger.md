@@ -127,7 +127,7 @@ To add a Feature Flags trigger to an existing workflow, click {{< ui >}}Add Trig
 
 ## Security triggers
 
-You can trigger a workflow automatically for any Security Signal or Security Finding. You can also trigger a workflow manually from a Cloud SIEM Security Signal panel, Misconfiguration panel, or Identity Risk panel.
+You can trigger a workflow automatically for any Security Signal or Security Finding. You can also trigger a workflow manually from a Cloud SIEM Security Signal panel, Misconfiguration panel, Identity Risk panel, or Entity Risks side panel.
 
 **Note**: Before adding a workflow to a Security Signal or Finding, the workflow must have a security trigger.
 
@@ -165,6 +165,8 @@ You can manually start a workflow from a Cloud SIEM Security Signal panel, a Mis
 1. Click {{< ui >}}Run{{< /ui >}}.
 
 You can see the workflow run status in the {{< ui >}}Workflows{{< /ui >}} section of the side panel.
+
+To run a workflow on an entity from the Entity Risks side panel, see [Run workflows on an entity][19].
 
 For additional examples of security workflows you can automate, see [Automate Security Workflows with Workflow Automation][4].
 
@@ -375,3 +377,4 @@ After you trigger a workflow, the workflow page switches to the workflow's {{< u
 [16]: /incident_response/incident_management/setup_and_configuration/notification_rules/
 [17]: /actions/workflows/access_and_auth/#run-as-a-service-account
 [18]: /feature_flags/concepts/workflow_automation/
+[19]: /security/cloud_siem/triage_and_investigate/entities_and_risk_scoring/#run-workflows-on-an-entity
