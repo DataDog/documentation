@@ -71,7 +71,7 @@ To investigate a user identity:
 
 To focus on people instead of every entity, click {{< ui >}}Users{{< /ui >}} at the top of [Entity Risks][4]. The Users view lists only the user identities synced from your identity provider, the same users that appear in [User Inventory][11]. Click {{< ui >}}All Entities{{< /ui >}} to return to every entity.
 
-{{< img src="security/entities/entity-risks-users-view.png" alt="The Users view in Entity Risks, listing user identities with their risk scores, linked identities, log sources, and risk change" style="width:100%;" >}}
+{{< img src="security/entities/entity-risks-users-view.png" alt="The Users view in Entity Risks, listing user identities with their risk scores, linked identities, log sources, and risk change, with one user expanded to show their entities" style="width:100%;" >}}
 
 Each row shows a user's rolled-up risk score, their linked identities, the log sources that contributed to their risk, and how their risk changed over the selected time frame. Expand a row to see the entities resolved to that user. To narrow the list, filter by severity, identity source, principal ID, or department.
 
