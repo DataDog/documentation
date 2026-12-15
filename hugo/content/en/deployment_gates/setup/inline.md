@@ -58,7 +58,7 @@ This section lists the options for each rule type. For how each rule type is eva
 {{% tab "Bits Deployment Analysis" %}}
 <div class="alert alert-info">Bits Deployment Analysis is in Preview. To request access, see the <a href="https://www.datadoghq.com/product-preview/bits-deployment-analysis/">preview page</a>.</div>
 
-For how Bits Deployment Analysis rules are evaluated and their prerequisites, see [Bits Deployment Analysis rules][1].
+For how Bits Deployment Analysis rules are evaluated, see [Bits Deployment Analysis rules][1]. Before you add this rule, review the [prerequisites for Bits Deployment Analysis][3].
 
 Options for inline Bits Deployment Analysis rules:
 
@@ -80,6 +80,7 @@ Example inline Bits Deployment Analysis rule:
 
 [1]: /deployment_gates/#bits-deployment-analysis-rules
 [2]: /deployment_gates/#set-the-evaluation-period-based-on-service-traffic
+[3]: /deployment_gates/#prerequisites-for-bits-deployment-analysis
 {{% /tab %}}
 {{% tab "Monitor" %}}
 For how monitor rules are evaluated, see [Monitor rules][1].

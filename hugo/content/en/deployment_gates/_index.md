@@ -60,13 +60,13 @@ To configure each rule type, see the Rules sections of [Set Up Inline Deployment
 Bits Deployment Analysis is in Preview. Use this form to request access.
 {{< /callout >}}
 
-A Bits Deployment Analysis rule uses [Bits AI][14] to evaluate whether a newly deployed version of a service is safe to roll forward. Unlike a [monitor rule](#monitor-rules), it doesn't require you to write queries or tune alert thresholds.
+The Bits Deployment Analysis rule uses [Bits AI][14] to evaluate whether a new deployment of a service is safe to promote. Unlike [monitor rules](#monitor-rules), it doesn't require you to write queries or tune alert thresholds.
 
-During its evaluation period, a Bits Deployment Analysis rule checks the service's telemetry in the deployment environment for warning signals, such as APM errors, error logs, latency, and container crashes. If Bits sees a warning signal, it compares the deployed version against previous versions, inspects the code changes between them, and determines whether the deployment caused the problem. The rule fails if Bits determines that the deployment caused an issue.
+During the evaluation period, Bits watches the service's telemetry in the target environment for warning signals. When it detects one, it compares the new version against previous versions and reviews the code changes between them to determine whether the deployment is responsible. The rule fails only if Bits attributes the issue to the deployment.
 
-<div class="alert alert-info">If no warning signals fire, the rule passes shortly after its evaluation period ends. If a warning signal fires, the investigation can take up to 30 more minutes. Set your pipeline's polling timeout to cover both the evaluation period and the investigation time.</div>
+<div class="alert alert-info">If no warning signals are detected, the rule passes after the evaluation period ends. If Bits AI decides to investigate a deployment, it can take additional time (up to 30 minutes), so set your pipeline's polling timeout to the evaluation period plus 30 minutes.</div>
 
-When a Bits Deployment Analysis rule fails, the evaluation on the [{{< ui >}}Evaluations{{< /ui >}}][5] page and in the API response includes an explanation of the failure, related telemetry findings, a root cause, and a recommended next step.
+When the rule fails, Bits AI includes an explanation, related telemetry findings, the root cause, and a recommended action on the [{{< ui >}}Evaluations{{< /ui >}}][5] page and in the API response.
 
 {{% collapse-content title="Prerequisites for Bits Deployment Analysis" level="h4" id="prerequisites-for-bits-deployment-analysis" %}}
 To use Bits Deployment Analysis rules, you need:
