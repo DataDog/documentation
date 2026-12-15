@@ -117,11 +117,12 @@ Requires Kong Gateway 3.16 or later.
        allow_override: false
      logging:
        log_statistics: true
-       log_payloads: true
      max_request_body_size: 16777216
    ```
 
-   On OpenAI routes, set `header_name: Authorization` and `header_value: Bearer <OPENAI_API_KEY>`. Kong sends your provider key upstream, so developers don't need one.
+   On OpenAI routes, set `header_name: Authorization` and `header_value: Bearer <OPENAI_API_KEY>`.
+
+   Optionally, set `log_payloads: true` to send prompts and responses to Datadog. Without it, Agent Console prices Anthropic cached input tokens as uncached input.
 
    For Codex, set `strip_path: true` on the route that serves the OpenAI Responses API.
 
@@ -158,7 +159,7 @@ Requires Kong Gateway 3.16 or later.
    end)
    ```
 
-<div class="alert alert-warning">Kong doesn't report the cost of a call or a session. Agent Console estimates cost from token counts and public list prices, and reports Kong traffic as cost and usage only. Kong reports cached input tokens as uncached input, so estimates for traffic with prompt caching are higher than your provider bill.</div>
+<div class="alert alert-warning">Kong doesn't report the cost of a call or a session. Agent Console estimates cost from token counts and public list prices, and reports Kong traffic as cost and usage only. Kong reports cached input tokens as uncached input, so estimates for traffic with prompt caching are higher than your provider bill, except for Anthropic models with `log_payloads` on.</div>
 
 [301]: https://developer.konghq.com/plugins/opentelemetry/
 [302]: https://developer.konghq.com/plugins/key-auth/
