@@ -25,7 +25,7 @@ Jetpack Compose est une boîte à outils permettant de créer une interface util
 Après la configuration initiale, vous pouvez choisir entre une instrumentation [automatique](#automatic-instrumentation) et [manuelle](#manual-instrumentation).
 
 ## Configuration {#setup}
-### Étape 1 – Déclarez « dd-sdk-android-compose » comme dépendance {#step-1-declare-dd-sdk-android-compose-as-a-dependency}
+### Étape 1 – Déclarez « dd-sdk-android-compose » comme dépendance {#step-1-declare-dd-sdk-android-compose-as-a-dependency}
 Ajoutez `dd-sdk-android-compose` en tant que dépendance à chaque module que vous souhaitez instrumenter. Cela inclut le module d'application, tous les modules d'interface utilisateur Jetpack Compose ou les modules de fonctionnalités utilisant Jetpack Compose.
 La version minimale de `dd-sdk-android-compose` pour l'instrumentation Jetpack Compose est 2.21.0.
 {{< tabs >}}
@@ -49,7 +49,7 @@ dependencies {
 {{% /tab %}}
 {{< /tabs >}}
 
-### Étape 2 – Activez l'option de suivi des actions dans `RumConfiguration` {#step-2-enable-actions-tracking-option-in-rumconfiguration}
+### Étape 2 – Activez l'option de suivi des actions dans `RumConfiguration` {#step-2-enable-actions-tracking-option-in-rumconfiguration}
 Après avoir ajouté la dépendance, activez le suivi des actions Compose dans votre `RumConfiguration`. Cette étape est requise quel que soit le mode d'instrumentation.
 {{< tabs >}}
 {{% tab "Kotlin" %}}
@@ -78,13 +78,13 @@ Rum.enable(rumConfig);
 
 Pour une couverture RUM complète avec une configuration minimale, vous pouvez instrumenter automatiquement votre application Jetpack Compose.
 
-Comme décrit à l'étape 1 de la [section de configuration Android][2], déclarez le [Datadog Gradle Plugin][3] dans votre script de build et appliquez-le à chaque module que vous souhaitez instrumenter.
+Comme décrit à l'étape 1 de la [section de configuration Android][2], déclarez le [Datadog Gradle Plugin][3] dans votre script de build et appliquez-le à chaque module que vous souhaitez instrumenter.
 
 <div class="alert alert-info"><p>
 Le Datadog Gradle Plugin analyse <code>@Composable</code> les fonctions et ajoute des tags Semantics à leurs modificateurs. Ces tags permettent à Datadog RUM de suivre les interactions des utilisateurs sur les composants Compose avec les informations de cible correctes. Le plugin détecte également <code>NavHost</code> l'utilisation et écoute les événements de navigation Jetpack Compose.
 </p></div>
 
-###  Étape 1 – Déclarez le Datadog Gradle Plugin dans votre script de build {#step-1-declare-datadog-gradle-plugin-in-your-buildscript}
+###  Étape 1 – Déclarez le Datadog Gradle Plugin dans votre script de build {#step-1-declare-datadog-gradle-plugin-in-your-buildscript}
 La version minimale du Datadog Gradle Plugin pour l'instrumentation Jetpack Compose est 1.17.0.
 {{< tabs >}}
 {{% tab "Groovy" %}}
@@ -119,8 +119,8 @@ plugins {
 {{% /tab %}}
 {{< /tabs >}}
 
-### Étape 2 – Sélectionnez le mode d'instrumentation {#setup-2-select-the-instrumentation-mode}
-Dans la configuration Gradle de votre module, définissez le mode d'instrumentation Compose souhaité :
+### Étape 2 – Sélectionnez le mode d'instrumentation {#setup-2-select-the-instrumentation-mode}
+Dans la configuration Gradle de votre module, définissez le mode d'instrumentation Compose souhaité :
 
 {{< tabs >}}
 {{% tab "Groovy" %}}
@@ -149,28 +149,28 @@ datadog {
 {{% /tab %}}
 {{< /tabs >}}
 
-Modes d'instrumentation disponibles :
+Modes d'instrumentation disponibles :
 
 {{< tabs >}}
 {{% tab "Groovy" %}}
-- `"AUTO"` : instrumente toutes les fonctions `@Composable`.
-- `"ANNOTATION"` : instrumente uniquement les fonctions `@Composable` annotées avec `@ComposeInstrumentation`. Vous pouvez définir le périmètre de l'auto-instrumentation en utilisant cette annotation.
-- `"DISABLE"` : désactive complètement l'instrumentation.
+- `"AUTO"` : instrumente toutes les `@Composable`fonctions .
+- `"ANNOTATION"` : instrumente uniquement les `@Composable`fonctions  annotées avec `@ComposeInstrumentation`. Vous pouvez définir le périmètre de l'auto-instrumentation en utilisant cette annotation.
+- `"DISABLE"` : désactive complètement l'instrumentation.
 {{% /tab %}}
 
 {{% tab "Kotlin" %}}
 
-- `InstrumentationMode.AUTO` : instrumente toutes les fonctions `@Composable`.
-- `InstrumentationMode.ANNOTATION` : instrumente uniquement les fonctions `@Composable` annotées avec `@ComposeInstrumentation`. Vous pouvez définir le périmètre de l'auto-instrumentation en utilisant cette annotation.
-- `InstrumentationMode.DISABLE` : désactive complètement l'instrumentation.
+- `InstrumentationMode.AUTO` : instrumente toutes les fonctions `@Composable`.
+- `InstrumentationMode.ANNOTATION` : instrumente uniquement les fonctions `@Composable` annotées avec `@ComposeInstrumentation`. Vous pouvez définir le périmètre de l'auto-instrumentation en utilisant cette annotation.
+- `InstrumentationMode.DISABLE` : désactive complètement l'instrumentation.
 
 {{% /tab %}}
 {{< /tabs >}}
 
-**Remarque** : si vous ne déclarez pas `composeInstrumentation` dans le bloc `datadog`, l'auto-instrumentation est désactivée par défaut.
+**Remarque** : si vous ne déclarez pas `composeInstrumentation` dans le bloc `datadog`, l'auto-instrumentation est désactivée par défaut.
 
 ### Comment les noms sont attribués avec l'auto-instrumentation {#how-names-are-assigned-with-auto-instrumentation}
-Lorsque l'auto-instrumentation est activée :
+Lorsque l'auto-instrumentation est activée :
 -   La **route de navigation Compose** est utilisée comme **nom de vue**.
 -   Le **nom de la fonction composable directe** qui enveloppe un élément interactif est utilisé comme **cible d'action**.
 
@@ -191,7 +191,7 @@ fun CustomButton(onClick: () -> Unit) {
     }
 }
 ```
-Dans l'exemple ci-dessus :
+Dans l'exemple ci-dessus :
 -   « Home Screen » est utilisé comme **nom de vue** lorsque `HomeScreen()` est chargé.
 -   « CustomButton » est utilisé comme **cible d'action** lorsque l'on clique sur le bouton.
 
@@ -253,6 +253,6 @@ fun AppScaffold(){
 {{< partial name="whats-next/whats-next.html" >}}
 
 [1]: https://github.com/DataDog/dd-sdk-android/tree/develop/integrations/dd-sdk-android-compose
-[2]: https://docs.datadoghq.com/fr/real_user_monitoring/application_monitoring/android/setup?tab=rum#step-1---declare-the-android-sdk-as-a-dependency
+[2]: https://docs.datadoghq.com/fr/real_user_monitoring/setup/install/?platform=android
 [3]: https://github.com/DataDog/dd-sdk-android-gradle-plugin
 [4]: https://developer.android.com/develop/ui/compose/accessibility/semantics

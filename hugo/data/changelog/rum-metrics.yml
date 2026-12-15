@@ -19,3 +19,23 @@ entries:
       - ListRumMetrics
       - UpdateRumMetric
     title: Document rate-limit headers on the shared 429 responses
+  - change_type: modified
+    date: '2026-12-09'
+    link: https://github.com/DataDog/documentation/pull/42439
+    operations:
+      - CreateRumMetric
+      - DeleteRumMetric
+      - GetRumMetric
+      - ListRumMetrics
+      - UpdateRumMetric
+    title: Use JSONAPIErrorResponse for 429 TooManyRequestsResponse schemas
+  - change_type: modified
+    date: '2026-12-11'
+    link: https://github.com/DataDog/documentation/pull/41965
+    operations:
+      - CreateRUMMetric
+      - DeleteRUMMetric
+      - GetRUMMetric
+      - ListRUMMetrics
+      - UpdateRUMMetric
+    title: Uppercase RUM acronym in tags, operationIds and schemas

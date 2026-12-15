@@ -1,38 +1,35 @@
 ---
 aliases:
 - /fr/real_user_monitoring/guide/getting-started-rum-deployment-tracking/
-description: Découvrir comment configurer RUM pour capturer de nouvelles versions,
+description: Découvrez comment configurer RUM pour capturer les nouvelles versions,
   suivre vos déploiements et analyser les performances dans Datadog
 further_reading:
-- link: /real_user_monitoring/explorer
+- link: /real_user_monitoring/investigate_problems/explore_retained_data/
   tag: Documentation
   text: Visualiser vos données RUM dans le RUM Explorer
 - link: /tracing/version_tracking
   tag: Documentation
-  text: Utiliser des tags version dans l'APM Datadog pour surveiller les déploiements
+  text: Utilisez les tags de version dans Datadog APM pour surveiller les déploiements
 - link: https://www.datadoghq.com/blog/datadog-rum-deployment-tracking
   tag: Blog
   text: Dépanner les problèmes de déploiement frontend avec le suivi des déploiements
     dans RUM
-
-title: Débuter avec le suivi des déploiements RUM
+title: Prise en main du suivi de déploiement RUM
 ---
+## Présentation {#overview}
+À mesure que les équipes itèrent rapidement et déploient du code, il peut être difficile de trouver le changement exact à l'origine d'un pic d'erreurs ou d'un ralentissement du temps de chargement des pages. Le suivi des déploiements RUM vous permet de déterminer si un déploiement récent ou une nouvelle version cause des problèmes de performance dans votre application et de trouver la source du problème.
 
+## Configuration {#setup}
+Vous pouvez utiliser le tag `version` pour surveiller les déploiements et le comportement des services afin de soutenir votre stratégie de déploiement logiciel. Pour commencer à utiliser le suivi de déploiement RUM, vous devez ajouter des versions RUM à votre application.
 
-## Présentation
-Avec les changements et déploiements de code fréquents causés par votre équipe, il peut être difficile de déterminer précisément la cause à l'origine d'un pic d'erreur ou d'un ralentissement du chargement d'une page. La fonctionnalité de suivi des déploiements RUM vous permet de découvrir lorsqu'un déploiement récent ou une nouvelle version nuit aux performances de votre application, et d'identifier plus facilement la cause de vos problèmes.
-
-## Configuration
-Vous pouvez utiliser le tag `version` pour surveiller vos déploiements et le comportement de vos services, afin de continuer à respecter votre stratégie de déploiement logiciel. Pour commencer à utiliser le suivi des déploiements RUM, vous devez ajouter des versions RUM à votre application.
-
-### RUM Browser
+### RUM pour navigateur {#browser-rum}
 {{< tabs >}}
 {{% tab "npm" %}}
 
 ```javascript
 import { datadogRum } from '@datadog/browser-rum';
 
-// Initialiser le SDK Browser Datadog
+// Initialize Datadog Browser SDK
 datadogRum.init({
   ...
   version: '1.0.0',
@@ -67,116 +64,116 @@ window.DD_RUM &&
 {{% /tab %}}
 {{< /tabs >}}
 
-### RUM mobile
+### RUM Mobile {#mobile-rum}
 
-#### RUM Android
+#### RUM Android {#android-rum}
 
-Le tag « version » est capturé automatiquement à partir du manifeste de l'application.
+Le tag de version est récupéré automatiquement à partir du manifeste de l'application.
 
-#### RUM iOS
+#### RUM iOS {#ios-rum}
 
-Le tag « version » est capturé automatiquement à partir du fichier `info.plist` de l'application.
+Le tag de version est récupéré automatiquement à partir du `info.plist` de l'application.
 
-## Analyser les performances de vos déploiements dans RUM
+## Analyser les performances de vos déploiements dans RUM {#analyze-your-deployment-performance-in-rum}
 
 {{< tabs >}}
-{{% tab "RUM Browser" %}}
+{{% tab "RUM pour navigateur" %}}
 
-### Utiliser des tags de version sur la page Application Overview
+### Utilisation des tags de version sur la page Application Overview {#using-version-tags-on-the-application-overview-page}
 
-Lorsque vous avez configuré des tags de version pour une application, vous pouvez accéder à la section **Deployment Tracking** sur la page Application Overview de cette application. Cette section affiche toutes les versions de l'application et des services qui étaient actives lors de l'intervalle sélectionné.
+Une application configurée avec des tags de version comporte une section {{< ui >}}Deployment Tracking{{< /ui >}} sur la page Application Overview. La section {{< ui >}}Deployment Tracking{{< /ui >}} affiche toutes les versions de l'application et des services qui étaient actifs pendant l'intervalle de temps sélectionné.
 
-Ainsi, lorsque vous rencontrez un problème avec une version, vous pouvez procéder au rétablissement d'une version stable afin d'éviter tout impact sur l'expérience de vos utilisateurs. Les graphiques prêts à l'emploi de cette section représentent des données agrégées pour toutes les versions, ce qui vous permet d'identifier facilement vos problèmes avant qu'ils ne deviennent trop sérieux.
+Cela vous permet de revenir sur le déploiement d'une version candidate dès que vous remarquez un problème, afin d'éviter une mauvaise expérience utilisateur. Ces graphiques prêts à l'emploi présentent des données agrégées toutes versions confondues, ce qui facilite l'identification des problèmes dans votre application avant qu'ils ne deviennent critiques.
 
-Les graphiques représentent les données suivantes :
-- Le p75 du temps de chargement par version
-- Le nombre total de sessions utilisateur par version
-- Le taux d'erreur par version
+Vous verrez :
+- P75 Loading Time by Version
+- Total User Sessions by Version
+- Error Rate by Version
 
-Les informations suivantes sont également disponibles dans le tableau sous les widgets :
-- Le nom des versions déployées pour l'application et ses services sur l'intervalle sélectionné.
-- Le nombre de sessions utilisateur pour la version en question
-- Le nombre moyen d'erreurs par vue
-- Le p75 du temps de chargement
-- Le p75 des signaux Web essentiels
+Dans le tableau situé sous ces widgets, vous verrez :
+- Les noms de version déployés pour l'application et ses services sur la période donnée.
+- Number of user session for that version
+- Average errors per view
+- P75 Loading Time
+- P75 for Core Web Vitals
 
-Ces widgets peuvent être exportés au sein de dashboards et de monitors.
+Ces widgets peuvent être exportés vers des dashboards et des moniteurs.
 
-{{< img src="real_user_monitoring/guide/setup-rum-deployment-tracking/browser-rum-app-overview-deployment-tracking.png" alt="Suivi des déploiements Browser sur la page Application Overview de RUM" style="width:100%;">}}
+{{< img src="real_user_monitoring/guide/setup-rum-deployment-tracking/browser-rum-app-overview-deployment-tracking.png" alt="Suivi des déploiements Browser dans RUM Application Overview" style="width:100%;">}}
 
 
-### Comparaison de déploiements
+### Comparaison de déploiement {#deployment-comparison}
 
-Cliquez sur une ligne de version dans le tableau **List of Versions** pour ouvrir une page de comparaison. Vous pouvez ainsi comparer deux versions d'un même service. Par défaut, la version sélectionnée est comparée à toutes les versions précédentes. Vous pouvez modifier la sélection afin de comparer n'importe quelle paire de versions au cours des 30 derniers jours.
+Cliquez sur n'importe quelle ligne de version dans le tableau {{< ui >}}List of Versions{{< /ui >}}* pour ouvrir une page de comparaison de versions, vous permettant de comparer deux versions du même service. Par défaut, la version sélectionnée est comparée à toutes les versions précédentes. Vous pouvez modifier la sélection pour comparer deux versions quelconques au cours des 30 derniers jours.
 
-À l'instar des graphiques sur la page **Application Overview**, les graphiques **User Sessions**, **Core Web Vitals** et **Errors** affichent une vue globale d'un déploiement ou les pics de taux d'erreur. Les versions comparées sont mises en évidence, tandis que les autres versions sont affichées en gris en guise de contexte supplémentaire.
+Similaires aux graphiques de la page {{< ui >}}Application Overview{{< /ui >}}, les graphiques {{< ui >}}User Sessions{{< /ui >}}, {{< ui >}}Core Web Vitals{{< /ui >}} et {{< ui >}}Errors{{< /ui >}} présentent une vue d'ensemble du déploiement ou des pics de taux d'erreur. Sur cette page, les graphiques mettent en évidence les versions sélectionnées pour la comparaison et affichent toutes les autres versions en gris pour un contexte supplémentaire.
 
-Dans le cadre de la surveillance de votre version, ces données vous aident à comparer les performances des déploiements de code au code en production. Vous êtes ainsi capable de vérifier si le nouveau code fonctionne correctement et de découvrir si une erreur est apparue entre deux versions.
+Pendant que vous surveillez votre version, cela vous aide à comparer les performances des déploiements de code par rapport au code existant en production pour vérifier que le nouveau code fonctionne correctement et qu'aucune nouvelle erreur n'est apparue entre les versions.
 
-{{< img src="real_user_monitoring/guide/setup-rum-deployment-tracking/browser-deployment-tracking-comparison.png" alt="Fonctionnalité de comparaison du suivi des déploiements Browser" style="width:75%;">}}
+{{< img src="real_user_monitoring/guide/setup-rum-deployment-tracking/browser-deployment-tracking-comparison.png" alt="Comparaison du suivi du déploiement du navigateur" style="width:75%;">}}
 
-L'onglet **Issues** répertorie les différences d'erreurs détectées pour chacune des deux versions et met en évidence les informations suivantes :
-- Le nombre d'erreurs par version
-- Le pourcentage de vues comportant des erreurs par version
-- Les problèmes issus de la fonctionnalité de suivi des erreurs
+L'onglet {{< ui >}}Issues{{< /ui >}} répertorie les différences dans les erreurs détectées pour chacune des deux versions, en mettant en évidence :
+- Error Count by Version
+- % of Views with Errors by Version
+- Problèmes de Error Tracking
 
-{{< img src="real_user_monitoring/guide/setup-rum-deployment-tracking/browser-deployment-tracking-comparison-error.png" alt="Erreurs de la fonctionnalité de comparaison du suivi des déploiements Browser" style="width:75%;">}}
+{{< img src="real_user_monitoring/guide/setup-rum-deployment-tracking/browser-deployment-tracking-comparison-error.png" alt="Erreurs de comparaison du suivi du déploiement du navigateur" style="width:75%;">}}
 
-### Explorer les powerpacks du suivi des déploiements RUM
-Vous pouvez ajouter la fonctionnalité de suivi des déploiements de vos services RUM à vos dashboards. Depuis le menu des powerbacks, recherchez le powerback Deployment Version Tracking. Vous pouvez alors itérer et ajouter d'autres widgets à vos dashboards pour aider vos équipes à publier en toute sécurité de nouvelles fonctionnalités.
+### Explorer les powerpacks de suivi des déploiements RUM {#explore-the-rum-deployment-tracking-powerpacks}
+Vous pouvez ajouter le suivi de déploiement de vos services RUM à des dashboards en utilisant le menu des powerpacks d'un dashboard et en recherchant le powerpack {{< ui >}}Deployment Version Tracking{{< /ui >}}. Vous pouvez ensuite itérer et ajouter tout autre widget à vos dashboards pour aider vos équipes à publier de nouvelles fonctionnalités en toute sécurité.
 
-{{< img src="real_user_monitoring/guide/setup-rum-deployment-tracking/browser-deployment-tracking-powerpack.png" alt="Powerback Browser Deployment Tracking" style="width:75%;">}}
+{{< img src="real_user_monitoring/guide/setup-rum-deployment-tracking/browser-deployment-tracking-powerpack.png" alt="Powerpack de suivi du déploiement du navigateur" style="width:75%;">}}
 
 {{% /tab %}}
-{{% tab "RUM mobile" %}}
+{{% tab "RUM Mobile" %}}
 
-### Utiliser des tags de version sur la page Application Overview
+### Utilisation des tags de version sur la page Application Overview {#using-version-tags-on-the-application-overview-page-1}
 
-Lorsque vous avez configuré des tags de version pour une application, vous pouvez accéder à la section **Deployment Tracking** sur la page Application Overview de cette application. Cette section affiche toutes les versions de l'application et des services qui étaient actives lors de l'intervalle sélectionné.
+Une application configurée avec des tags de version comporte une section {{< ui >}}Deployment Tracking{{< /ui >}} sur la page Application Overview. La section {{< ui >}}Deployment Tracking{{< /ui >}} affiche toutes les versions de l'application et des services qui étaient actifs pendant l'intervalle de temps sélectionné.
 
-Ainsi, lorsque vous rencontrez un problème avec une version, vous pouvez procéder rapidement au rétablissement d'une version stable afin d'éviter tout impact sur l'expérience de vos utilisateurs. Les graphiques prêts à l'emploi de cette section représentent des données agrégées pour toutes les versions, ce qui vous permet d'identifier facilement vos problèmes avant qu'ils ne deviennent trop sérieux.
+Cela vous permet de revenir rapidement sur le déploiement d'une version candidate dès que vous détectez un problème, afin d'éviter une mauvaise expérience utilisateur. Ces graphiques prêts à l'emploi regroupent les données de toutes les versions, ce qui facilite l'identification des problèmes dans votre application avant qu'ils ne deviennent critiques.
 
-Les graphiques représentent les données suivantes :
-- La durée de lancement moyenne de l'application par version
-- Le nombre total de sessions utilisateur par version
-- Le taux d'erreur par version
+Vous verrez :
+- Average Application Start Time by Version
+- Total User Sessions by Version
+- Error Rate by Version
 
-Les informations suivantes sont également disponibles dans le tableau sous les widgets :
-- Le nom des versions déployées pour l'application et ses services sur l'intervalle sélectionné.
-- Le nombre de lancements de l'application pour la version en question
-- Le taux d'erreur
-- Le taux de crash
-- Le p90 de la durée de lancement de l'application
+Dans le tableau situé sous ces widgets, vous verrez :
+- Les noms des versions déployées pour l'application et ses services sur la période donnée.
+- Number of app launches for that version
+- Error Rate
+- Crash Rate
+- P90 Application Start Time
 
-Ces widgets peuvent être exportés au sein de dashboards et de monitors.
+Ces widgets peuvent être exportés vers des dashboards et des moniteurs.
 
-{{< img src="real_user_monitoring/guide/setup-rum-deployment-tracking/mobile-rum-app-overview-deployment-tracking.png" alt="Suivi des déploiements mobiles sur la page Application Overview de RUM" style="width:100%;">}}
+{{< img src="real_user_monitoring/guide/setup-rum-deployment-tracking/mobile-rum-app-overview-deployment-tracking.png" alt="Suivi des déploiements mobiles dans RUM Application Overview" style="width:100%;">}}
 
-### Comparaison de déploiements
+### Comparaison de déploiement {#deployment-comparison-1}
 
-Cliquez sur une ligne de version dans le tableau **List of Versions** pour ouvrir une page de comparaison. Vous pouvez ainsi comparer deux versions d'un même service. Par défaut, la version sélectionnée est comparée à toutes les versions précédentes. Vous pouvez modifier la sélection afin de comparer n'importe quelle paire de versions au cours des 30 derniers jours.
+Cliquez sur n'importe quelle ligne de version dans le tableau {{< ui >}}List of Versions{{< /ui >}} pour ouvrir une page de comparaison de versions, vous permettant de comparer deux versions du même service. Par défaut, la version sélectionnée est comparée à toutes les versions précédentes. Vous pouvez modifier la sélection pour comparer deux versions quelconques au cours des 30 derniers jours.
 
-À l'instar des graphiques sur la page **Application Overview**, les graphiques **User Sessions**, **Mobile Vitals** et **Errors** affichent une vue globale d'un déploiement ou les pics de taux d'erreur. Les versions comparées sont mises en évidence tandis que les autres versions sont affichées en gris en guise de contexte supplémentaire.
+Similaires aux graphiques de la page {{< ui >}}Application Overview{{< /ui >}}, les graphiques {{< ui >}}User Sessions{{< /ui >}}, {{< ui >}}Mobile Vitals{{< /ui >}} et {{< ui >}}Errors{{< /ui >}} présentent une vue d'ensemble du déploiement ou des pics de taux d'erreur. Sur cette page, les graphiques mettent en évidence les versions sélectionnées pour la comparaison et affichent toutes les autres versions en gris pour un contexte supplémentaire.
 
-Dans le cadre de la surveillance de votre version, ces données vous aident à comparer les performances des déploiements de code au code en production. Vous êtes ainsi capable de vérifier si le nouveau code fonctionne correctement et de découvrir si une erreur est apparue entre deux versions.
+Lorsque vous surveillez votre mise en production, vous pouvez ainsi comparer facilement les performances des déploiements de code à celles du code déjà en production, afin de vérifier que le nouveau code fonctionne correctement et qu'aucune nouvelle erreur n'est apparue entre les versions.
 
-{{< img src="real_user_monitoring/guide/setup-rum-deployment-tracking/mobile-deployment-tracking-comparison.png" alt="Fonctionnalité de comparaison du suivi des déploiements mobiles" style="width:75%;">}}
+{{< img src="real_user_monitoring/guide/setup-rum-deployment-tracking/mobile-deployment-tracking-comparison.png" alt="Comparaison du suivi du déploiement mobile" style="width:75%;">}}
 
-L'onglet **Issues** répertorie les différences d'erreurs détectées pour chacune des deux versions et met en évidence les informations suivantes :
-- Le nombre d'erreurs par version
-- Le pourcentage de vues comportant des erreurs par version
-- Les problèmes issus de la fonctionnalité de suivi des erreurs
+L'onglet {{< ui >}}Issues{{< /ui >}} répertorie les différences dans les erreurs détectées pour chacune des deux versions, en mettant en évidence :
+- Error Count by Version
+- % of Views with Errors by Version
+- Problèmes de Error Tracking
 
-{{< img src="real_user_monitoring/guide/setup-rum-deployment-tracking/mobile-deployment-tracking-comparison-error.png" alt="Erreurs de la fonctionnalité de comparaison du suivi des déploiements mobiles" style="width:75%;">}}
+{{< img src="real_user_monitoring/guide/setup-rum-deployment-tracking/mobile-deployment-tracking-comparison-error.png" alt="Erreurs de comparaison du suivi du déploiement mobile" style="width:75%;">}}
 
-### Explorer les powerpacks du suivi des déploiements RUM
-Vous pouvez ajouter la fonctionnalité de suivi des déploiements de vos services RUM à vos dashboards. Depuis le menu des powerbacks, recherchez le powerback Deployment Version Tracking. Vous pouvez alors itérer et ajouter d'autres widgets à vos dashboards pour aider vos équipes à publier en toute sécurité de nouvelles fonctionnalités.
+### Explorer les powerpacks de suivi des déploiements RUM {#explore-the-rum-deployment-tracking-powerpacks-1}
+Vous pouvez ajouter le suivi du déploiement de vos services RUM à des dashboards en utilisant le menu des powerpacks d'un dashboard et en recherchant le powerpack {{< ui >}}Deployment Version Tracking{{< /ui >}}. Vous pouvez ensuite affiner vos dashboards en y ajoutant d'autres widgets pour aider vos équipes à déployer de nouvelles fonctionnalités en toute sécurité.
 
-{{< img src="real_user_monitoring/guide/setup-rum-deployment-tracking/mobile-deployment-tracking-powerpack.png" alt="Powerback Browser Deployment Tracking" style="width:75%;">}}
+{{< img src="real_user_monitoring/guide/setup-rum-deployment-tracking/mobile-deployment-tracking-powerpack.png" alt="Powerpack de suivi des déploiements Browser" style="width:75%;">}}
 
 
 {{% /tab %}}
 {{< /tabs >}}
 
-## Pour aller plus loin
+## Pour aller plus loin {#further-reading}
 {{< partial name="whats-next/whats-next.html" >}}

@@ -35,17 +35,17 @@ Categories for usage are determined by tags. Before setting up your RUM usage at
 To set tags for **browser sessions**, set the RUM global context at the start of the session (right after calling `datadogRum.init`) using the [`setGlobalContextProperty`][3] method. For example, here's how you could tag sessions so they can be tracked for the marketing department: 
 
 ```javascript
-datadogRum.setGlobalContextProperty('team', 'marketing');
+datadogRum.setGlobalContextProperty('department', 'marketing');
 ```
 
 To set tags for **mobile sessions**, use the [`addAttribute`][5] method. Here's an example:
 
 ```
 //Android
-GlobalRumMonitor.get().addAttribute("team", "marketing")
+GlobalRumMonitor.get().addAttribute("department", "marketing")
 
 //iOS
-RumMonitor.shared().addAttribute(forKey: "team", value: "marketing")
+RumMonitor.shared().addAttribute(forKey: "department", value: "marketing")
 ```
 
 **Note**: A few tags are included by default (`service`, `env`, `version`, `application.id`, and `application.name`). For anything else, set the global context using the method above.
@@ -95,7 +95,7 @@ To manage usage attribution tags to your application in the UI:
 
 [1]: https://app.datadoghq.com/billing/usage-attribution
 [2]: https://app.datadoghq.com/rum/list
-[3]: /real_user_monitoring/application_monitoring/browser/advanced_configuration/?tab=npm#global-context
+[3]: /real_user_monitoring/enrich_rum_data/add_custom_context/?platform=browser#add-global-attributes
 [4]: /api/latest/usage-metering/#get-hourly-usage-attribution-v1
-[5]: /real_user_monitoring/application_monitoring/android/advanced_configuration/?tab=kotlin#track-attributes
+[5]: /real_user_monitoring/enrich_rum_data/add_custom_context/?platform=android#add-global-attributes
 [6]: /real_user_monitoring/guide/tracking-rum-usage-with-usage-attribution-tags/#check-your-tags

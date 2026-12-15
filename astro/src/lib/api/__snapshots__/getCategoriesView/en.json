@@ -3541,6 +3541,27 @@
         }
       },
       {
+        "operationId": "GetSLOReportJobStatus",
+        "summary": "Get SLO report status",
+        "slug": "get-slo-report-status",
+        "menuOrder": 999,
+        "versions": [
+          "v2"
+        ],
+        "method": "GET",
+        "deprecated": true,
+        "unstable": false,
+        "regionUrls": {
+          "us": "https://api.datadoghq.com/api/v2/slo/report/{report_id}/status",
+          "us3": "https://api.us3.datadoghq.com/api/v2/slo/report/{report_id}/status",
+          "us5": "https://api.us5.datadoghq.com/api/v2/slo/report/{report_id}/status",
+          "eu": "https://api.datadoghq.eu/api/v2/slo/report/{report_id}/status",
+          "ap1": "https://api.ap1.datadoghq.com/api/v2/slo/report/{report_id}/status",
+          "ap2": "https://api.ap2.datadoghq.com/api/v2/slo/report/{report_id}/status",
+          "gov": "https://api.ddog-gov.com/api/v2/slo/report/{report_id}/status"
+        }
+      },
+      {
         "operationId": "GetSyntheticsDefaultLocations",
         "summary": "Get the default locations",
         "slug": "get-the-default-locations",

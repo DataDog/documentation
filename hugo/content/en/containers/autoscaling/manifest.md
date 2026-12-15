@@ -11,6 +11,9 @@ further_reading:
 - link: "/containers/guide/manage-datdadogpodautoscaler-with-terraform/"
   tag: "Documentation"
   text: "Manage DatadogPodAutoscaler with Terraform"
+- link: "https://www.datadoghq.com/blog/vertical-rightsizing/"
+  tag: "Blog"
+  text: "Add vertical rightsizing to HPA-scaled Kubernetes workloads"
 ---
 
 The `DatadogPodAutoscaler` (DPA) custom resource defines autoscaling behavior for a single Kubernetes workload. The [Autoscaling UI][1] with {{< ui >}}Export Recommendation{{< /ui >}} is a good place to start: configure a workload, then copy the generated manifest. Editing the manifest directly gives you access to every field in the custom resource definition (CRD) and makes the DPA a normal part of your GitOps workflow, where the manifest is the reviewed, versioned source of truth.

@@ -86,14 +86,14 @@ Datadog analyzes your existing Synthetic tests using test names and `team` and `
 ### Requirements
 
 - Your organization must have more than 10 Synthetic tests.
-- To create suites from recommendations, you need the [Synthetics Write permission][5].
+- To create suites from recommendations, you need the [Synthetics Write permission][6].
 - You see only recommended suites made of tests you have access to.
 
 ### Create suites from a recommended grouping
 
 A recommended grouping is a set of suites that organize your tests one way, for example one suite for each team.
 
-1. Navigate to [{{< ui >}}Test Suites{{< /ui >}}][6] and select the {{< ui >}}List{{< /ui >}} tab. When Datadog has recommendations for your tests, a banner shows the share of your tests that are in suites, and the recommended groupings.
+1. Navigate to [{{< ui >}}Test Suites{{< /ui >}}][7] and select the {{< ui >}}List{{< /ui >}} tab. When Datadog has recommendations for your tests, a banner shows the share of your tests that are in suites, and the recommended groupings.
 
    {{< img src="synthetics/test_suites/test_suite_recommendations_banner.png" alt="The Test Suites List tab with a banner showing that 14% of tests are in suites, two recommended groupings named By naming pattern and By team and environment, and a Create Suites button." style="width:100%;" >}}
 
@@ -266,6 +266,14 @@ To run a subset of tests:
 
 **Note**: You can run a maximum of 50 tests at a time with {{< ui >}}Run Tests Now{{< /ui >}}.
 
+## Restrict access
+
+Use [granular access control][5] to limit who can view, run, or edit a test suite. Test suites use the same access levels as tests: Viewer, Runner, and Editor.
+
+- **Runner** access on a suite lets a user run the whole suite with {{< ui >}}Run Suite Now{{< /ui >}}.
+- Tests don't inherit access from the suites that include them. Running a test on its own, including with {{< ui >}}Run Tests Now{{< /ui >}}, still depends on that test's access level.
+- To run a suite, a user also needs the `synthetics_write` [permission][6].
+
 ## Troubleshooting
 
 If some tests fail to appear in a suite:
@@ -288,5 +296,6 @@ If execution results look incomplete:
 [2]: /synthetics/notifications/
 [3]: /synthetics/platform/downtime/
 [4]: /synthetics/bits_testing/
-[5]: /account_management/rbac/permissions/#synthetic-monitoring
-[6]: https://app.datadoghq.com/synthetics/suites/
+[5]: /account_management/rbac/granular_access
+[6]: /account_management/rbac/permissions/#synthetic-monitoring
+[7]: https://app.datadoghq.com/synthetics/suites/
