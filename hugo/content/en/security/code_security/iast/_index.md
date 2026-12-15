@@ -108,7 +108,7 @@ In the {{< ui >}}Severity{{< /ui >}} column of the Vulnerabilities Explorer, an 
 
 #### Runtime indicators
 
-The vulnerability side panel shows runtime risks as indicators. For how each one affects the score, see [Datadog severity score](#datadog-severity-score).
+The vulnerability side panel shows runtime risks as indicators. To learn how each indicator affects the score, see the [Datadog severity score](#datadog-severity-score) section.
 
 - {{< ui >}}Service In Production{{< /ui >}}
 - {{< ui >}}Exposed to Attacks{{< /ui >}}
