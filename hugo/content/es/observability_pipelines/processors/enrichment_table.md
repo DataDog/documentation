@@ -9,7 +9,7 @@ further_reading:
     y Observability Pipelines
 - link: https://www.datadoghq.com/blog/otel-ai-observability-pipelines-clickhouse/
   tag: Blog
-  text: Enrutar datos de OTel de aplicaciones de IA a ClickHouse y Datadog usando
+  text: Envíe datos de OTel desde aplicaciones de IA a ClickHouse y Datadog usando
     Observability Pipelines
 - link: https://www.datadoghq.com/blog/observability-pipelines-servicenow-cmdb-enrichment
   tag: Blog
@@ -27,7 +27,7 @@ title: Procesador de tabla de enriquecimiento
 
 Los registros pueden contener información como direcciones IP, ID de usuario o nombres de servicio que a menudo necesitan contexto adicional. Con el procesador de tabla de enriquecimiento, puede agregar contexto a sus registros, utilizando conjuntos de datos de búsqueda almacenados en [Reference Tables][1] de Datadog, archivos locales o tablas GeoIP de MaxMind. El procesador hace coincidir los registros según una clave especificada y agrega información de su archivo de búsqueda al registro. Si usa [Reference Tables], puede conectarse y enriquecer registros con conjuntos de datos basados en SaaS almacenados directamente en ServiceNow, Snowflake, S3 y más.
 
-También puede usar el procesador de tabla de enriquecimiento con un archivo de búsqueda para asignar secretos, como una clave de Datadog API, tokens HEC de Splunk o encabezados personalizados en una solicitud HTTP, para filtrar y enrutar registros. Consulte [Usar un secreto como atributo de fuente](#use-a-secret-as-a-source-attribute) para obtener más información.
+También puede usar el procesador de tabla de enriquecimiento con un archivo de búsqueda para asignar secretos, como una clave de API de Datadog, tokens HEC de Splunk o encabezados personalizados en una solicitud HTTP, para filtrar y enrutar registros. Consulte [Usar un secreto como atributo de fuente](#use-a-secret-as-a-source-attribute) para obtener más información.
 
 ### Cuándo usar este procesador {#when-to-use-this-processor}
 
@@ -84,7 +84,7 @@ En la documentación de la integración de Snowflake de Datadog, consulte [Refer
 Para configurar el procesador de tabla de enriquecimiento:
 
 1. Haga clic en {{< ui >}}Add enrichment{{< /ui >}}.
-1. Defina un {{< ui >}}filter query{{< /ui >}}. Consulte [Sintaxis de búsqueda de registros][8] para obtener más información.
+1. Defina un {{< ui >}}filter query{{< /ui >}}. Consulte [Logs Search Syntax][8] para obtener más información.
    - Solo los registros que coinciden con el filtro se envían a través del procesador.
    - Todos los registros, independientemente de si coinciden con la consulta de filtro, se envían al siguiente paso de la canalización.
 1. En la sección {{< ui >}}Set lookup mapping{{< /ui >}}, seleccione el tipo de conjunto de datos de búsqueda que desea utilizar.
@@ -93,8 +93,8 @@ Para configurar el procesador de tabla de enriquecimiento:
 
   1. Seleccione la Reference Table en el menú desplegable. Consulte [Using reference tables](#using-reference-tables) para obtener más información.
   1. Haga clic en {{< ui >}}Manage{{< /ui >}} para ir a la página de configuración de Reference Tables.
-  1. (Opcional) Seleccione columnas específicas con las cuales enriquecer sus logs.
-      - Observability Pipelines enriquece los logs con todas las columnas de la tabla de forma predeterminada. Cada columna en la tabla se agrega como un atributo al registro, donde el nombre del atributo es el nombre de la columna y el valor del atributo es el valor de la columna.
+  1. (Opcional) Seleccione columnas específicas con las cuales enriquecer sus registros.
+      - Observability Pipelines enriquece los registros con todas las columnas de la tabla de forma predeterminada. Cada columna en la tabla se agrega como un atributo al registro, donde el nombre del atributo es el nombre de la columna y el valor del atributo es el valor de la columna.
       - Si desea enriquecer sus registros con columnas específicas de su Reference Table, seleccione los atributos correspondientes de las columnas en el menú desplegable.
   1. Ingrese un identificador de clave de aplicación de Datadog. Observability Pipelines utiliza [application keys][1] para acceder a la API programática de Datadog al enriquecer datos. Asegúrese de que su clave de aplicación sea:
       - Asociada con una [cuenta de servicio][2] (no una cuenta de usuario personal de Datadog).
@@ -162,7 +162,7 @@ merchant_info {
 
 ### Utilice un secreto como atributo de origen {#use-a-secret-as-a-source-attribute}
 
-Para la opción de búsqueda de archivos, puede habilitar {{< ui >}}Use Secret as source attribute{{< /ui >}} para asignar a un secreto, como una clave de Datadog API, un token de Splunk HEC o un encabezado personalizado en una solicitud HTTP, en su archivo CSV local. El secreto se utiliza como clave para buscar coincidencias con el nombre de la columna en su archivo local.
+Para la opción de búsqueda de archivos, puede habilitar {{< ui >}}Use Secret as source attribute{{< /ui >}} para asignar a un secreto, como una clave de API de Datadog, un token de Splunk HEC o un encabezado personalizado en una solicitud HTTP, en su archivo CSV local. El secreto se utiliza como clave para buscar coincidencias con el nombre de la columna en su archivo local.
 
 **Nota**: Si desea asignar tokens de Splunk HEC, debe utilizar una [fuente de Splunk HEC][9] y habilitar {{< ui >}}Store HEC token{{< /ui >}} en la fuente.
 
@@ -190,9 +190,9 @@ Para este ejemplo, ingrese `Splunk HEC token (secret)` como el nombre de la colu
 
 ```
 
-Puede filtrar y enrutar registros basados en `token_value: hec_token_one`.
+Puede filtrar y enrutar los registros según `token_value: hec_token_one`.
 
-## Métricas de estado {#health-metrics}
+## Métricas de salud {#health-metrics}
 
 ### Métricas del procesador {#processor-metrics}
 
@@ -289,11 +289,11 @@ Datadog no recomienda usar el procesador en un campo de registro con alta cardin
 {{< partial name="whats-next/whats-next.html" >}}
 
 [1]: /es/reference_tables/?tab=cloudstorage
-[2]: /es/integrations/salesforce/#optional-enable-ingestion-of-reference-tables
-[3]: /es/integrations/snowflake-web/#reference-tables
+[2]: /es/reference_tables/?tab=integrations#salesforce
+[3]: /es/reference_tables/?tab=integrations#snowflake
 [4]: https://docs.datadoghq.com/es/reference_tables/?tab=cloudstorage#reference-table-limits
 [5]: /es/help/
-[6]: /es/integrations/databricks/?tab=useaserviceprincipalforoauth#reference-table-configuration
-[7]: /es/integrations/guide/servicenow-cmdb-enrichment-setup/#reference-tables
+[6]: /es/reference_tables/?tab=integrations#databricks
+[7]: /es/reference_tables/?tab=integrations#servicenow
 [8]: /es/observability_pipelines/search_syntax/logs/
 [9]: /es/observability_pipelines/sources/splunk_hec/?tab=secretsmanagement

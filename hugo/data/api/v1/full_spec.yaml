@@ -31,8 +31,29 @@ components:
       content:
         "application/json":
           schema:
-            $ref: "#/components/schemas/APIErrorResponse"
+            $ref: "#/components/schemas/JSONAPIErrorResponse"
       description: Too many requests
+      headers:
+        X-RateLimit-Limit:
+          description: Number of requests allowed in the rate-limit period.
+          schema:
+            format: int64
+            type: integer
+        X-RateLimit-Period:
+          description: Length of the rate-limit period in seconds.
+          schema:
+            format: int64
+            type: integer
+        X-RateLimit-Remaining:
+          description: Number of requests remaining in the current rate-limit period.
+          schema:
+            format: int64
+            type: integer
+        X-RateLimit-Reset:
+          description: Number of seconds until the current rate-limit period resets.
+          schema:
+            format: int64
+            type: integer
   schemas:
     APIErrorResponse:
       description: Error response object.
@@ -4230,6 +4251,13 @@ components:
             **Note:** This field is deprecated. Instead, use `monitored_resource_configs` with `type=gce_instance`
           example: "$KEY1:$VALUE1,$KEY2:$VALUE2"
           type: string
+        id:
+          description: |-
+            The Datadog-assigned ID of the GCP integration account.
+          example: "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+          format: uuid
+          readOnly: true
+          type: string
         is_cspm_enabled:
           description: |-
             When enabled, Datadog will activate the Cloud Security Monitoring product for this service account. Note: This requires resource_collection_enabled to be set to true.
@@ -4306,12 +4334,19 @@ components:
       type: object
     GCPMonitoredResourceConfigType:
       description: The GCP monitored resource type. Only a subset of resource types are supported.
-      enum: ["cloud_function", "cloud_run_revision", "gce_instance"]
+      enum:
+        - cloud_function
+        - cloud_run_job
+        - cloud_run_revision
+        - cloud_run_worker_pool
+        - gce_instance
       example: "gce_instance"
       type: string
       x-enum-varnames:
         - CLOUD_FUNCTION
+        - CLOUD_RUN_JOB
         - CLOUD_RUN_REVISION
+        - CLOUD_RUN_WORKER_POOL
         - GCE_INSTANCE
     GeomapWidgetDefinition:
       description: This visualization displays a series of values by country on a world map.
@@ -6555,6 +6590,59 @@ components:
           description: The status of the intake payload.
           example: ok
           type: string
+      type: object
+    JSONAPIErrorItem:
+      description: API error response body.
+      properties:
+        code:
+          description: An application-specific error code.
+          example: invalid_request
+          type: string
+        detail:
+          description: A human-readable explanation specific to this occurrence of the error.
+          example: Missing required attribute in body
+          type: string
+        meta:
+          additionalProperties: {}
+          description: Non-standard meta-information about the error.
+          type: object
+        source:
+          $ref: "#/components/schemas/JSONAPIErrorItemSource"
+        status:
+          description: Status code of the response.
+          example: "400"
+          type: string
+        title:
+          description: Short human-readable summary of the error.
+          example: Bad Request
+          type: string
+      type: object
+    JSONAPIErrorItemSource:
+      description: References to the source of the error.
+      properties:
+        header:
+          description: A string indicating the name of a single request header which caused the error.
+          example: "Authorization"
+          type: string
+        parameter:
+          description: A string indicating which URI query parameter caused the error.
+          example: "limit"
+          type: string
+        pointer:
+          description: A JSON pointer to the value in the request document that caused the error.
+          example: "/data/attributes/title"
+          type: string
+      type: object
+    JSONAPIErrorResponse:
+      description: API error response.
+      properties:
+        errors:
+          description: A list of errors.
+          items:
+            $ref: "#/components/schemas/JSONAPIErrorItem"
+          type: array
+      required:
+        - errors
       type: object
     JourneyMapConversionType:
       description: Whether to show the paths that convert to the end step or drop off before it.
@@ -9703,8 +9791,6 @@ components:
 
         `draft`: The monitor appears as Draft and does not send notifications.
         `published`: The monitor is active and evaluates conditions and notify as configured.
-
-        This field is in preview. The draft value is only available to customers with the feature enabled.
       enum:
         - draft
         - published
@@ -9920,7 +10006,11 @@ components:
       description: Monitor configuration options for data jobs queries.
       properties:
         alert_on_every_failure:
+          deprecated: true
           description: |-
+            Deprecated compatibility option retained for existing configurations.
+            Has no effect without organization-level enablement; contact Datadog Support before new use.
+            Preserve existing values until a coordinated migration is available.
             Alert separately for each failed run instead of on the count of trailing failures.
             Only supported for `failed_runs` monitors with the `aastra` query dialect. It requires
             a `> 0` threshold with no warning threshold, an evaluation window of at most two days,
@@ -10830,7 +10920,7 @@ components:
           nullable: true
           type: integer
         variables:
-          description: List of requests that can be used in the monitor query. **This feature is currently in beta.**
+          description: List of requests that can be used in the monitor query.
           items:
             $ref: "#/components/schemas/MonitorFormulaAndFunctionQueryDefinition"
           type: array
@@ -10853,7 +10943,7 @@ components:
       readOnly: true
       type: object
     MonitorOptionsCustomSchedule:
-      description: Configuration options for the custom schedule. **This feature is in private beta.**
+      description: Configuration options for the custom schedule.
       properties:
         recurrences:
           description: Array of custom schedule recurrences.
@@ -16742,6 +16832,11 @@ components:
         description:
           description: The description of the widget.
           type: string
+        palette:
+          description: >-
+            Color palette to apply to the widget. Supported values include `datadog16`, `datadog32`, `semantic`, `classic`, and `dog_classic`. A guide to the available color palettes can be found at https://docs.datadoghq.com/dashboards/guide/widget_colors
+          example: datadog16
+          type: string
         requests:
           $ref: "#/components/schemas/ScatterPlotWidgetDefinitionRequests"
         time:
@@ -19611,16 +19706,20 @@ components:
           $ref: "#/components/schemas/SyntheticsTestDetailsType"
       type: object
     SyntheticsBatchStatus:
-      description: Determines whether the batch has passed, failed, or is in progress.
+      description: |-
+        Status of a CI batch or an individual run. A batch status is `in_progress`,
+        `passed`, or `failed`. An individual run status can also be `skipped`.
       enum:
         - passed
         - skipped
         - failed
+        - in_progress
       type: string
       x-enum-varnames:
         - PASSED
         - SKIPPED
         - FAILED
+        - IN_PROGRESS
     SyntheticsBrowserError:
       description: Error response object for a browser test.
       properties:
@@ -20538,7 +20637,12 @@ components:
           type: array
       type: object
     SyntheticsListTestsResponse:
-      description: Object containing an array of Synthetic tests configuration.
+      description: |-
+        Synthetic test configurations.
+        Search responses also include `total` (matches before per-test access filtering) and `facets` (value counts).
+        `total` can report 10,000 even when more tests match. Do not treat that value as an exact total.
+        In TypeScript, these are available as `response.additionalProperties?.total` and
+        `response.additionalProperties?.facets`.
       properties:
         tests:
           description: Array of Synthetic tests configuration.
@@ -21448,6 +21552,7 @@ components:
         - assertPageContains
         - assertPageLacks
         - assertRequests
+        - assertVideoPlaying
         - click
         - drag
         - drop
@@ -21480,6 +21585,7 @@ components:
         - ASSERT_PAGE_CONTAINS
         - ASSERT_PAGE_LACKS
         - ASSERT_REQUESTS
+        - ASSERT_VIDEO_PLAYING
         - CLICK
         - DRAG
         - DROP
@@ -21638,7 +21744,15 @@ components:
         - MOBILE
         - NETWORK
     SyntheticsTestDetailsWithoutSteps:
-      description: Object containing details about your Synthetic test, without test steps.
+      description: |-
+        Synthetic test details, without steps.
+        Search results can also include `created_by`, `location_names`, `monitor_status`, `last_triggered_ts`,
+        `triage_score`, and `test_criticality`. In TypeScript, these retain their snake_case names under
+        `test.additionalProperties`.
+        `monitor_status` describes monitor health, with known values `OK`, `Alert`, and `No Data`.
+        `last_triggered_ts` is the monitor's last trigger time in Unix seconds.
+        `triage_score` ranges from 0 to 1. Higher values mean higher priority.
+        `test_criticality` groups scores into `low`, `medium`, `high`, or `very_high`.
       properties:
         config:
           $ref: "#/components/schemas/SyntheticsTestConfig"
@@ -21850,13 +21964,18 @@ components:
           $ref: "#/components/schemas/SyntheticsTestOptionsMonitorOptionsNotificationPresetName"
         renotify_interval:
           description: |-
-            Time interval before renotifying if the test is still failing
-            (in minutes).
+            Minimum wait in minutes from the last notification. The monitor can re-notify only if its current
+            status allows it.
+            If the stored value is `0` or the field is absent from the stored configuration, the monitor does not
+            re-notify.
           format: int64
           minimum: 0
           type: integer
         renotify_occurrences:
-          description: The number of times to renotify if the test is still failing.
+          description: |-
+            Maximum number of re-notifications for the monitor’s current status, at the configured
+            `renotify_interval`. If this field is `0` or absent in the saved configuration, there is no cap.
+            Re-notification requires a positive `renotify_interval`.
           format: int64
           type: integer
       type: object
@@ -22329,7 +22448,7 @@ components:
       description: Object containing information about the tests triggered.
       properties:
         batch_id:
-          description: The public ID of the batch triggered.
+          description: The CI batch ID, or `null` if no CI batch was created.
           nullable: true
           type: string
         locations:
@@ -23777,34 +23896,6 @@ components:
         style:
           $ref: "#/components/schemas/WidgetRequestStyle"
       type: object
-    UsageAnalyzedLogsHour:
-      description: The number of analyzed logs for each hour for a given organization.
-      properties:
-        analyzed_logs:
-          description: Contains the number of analyzed logs.
-          format: int64
-          nullable: true
-          type: integer
-        hour:
-          description: The hour for the usage.
-          format: date-time
-          type: string
-        org_name:
-          description: The organization name.
-          type: string
-        public_id:
-          description: The organization public ID.
-          type: string
-      type: object
-    UsageAnalyzedLogsResponse:
-      description: A response containing the number of analyzed logs for each hour for a given organization.
-      properties:
-        usage:
-          description: Get hourly usage for analyzed logs.
-          items:
-            $ref: "#/components/schemas/UsageAnalyzedLogsHour"
-          type: array
-      type: object
     UsageAttributionAggregates:
       description: An array of available aggregates.
       items:
@@ -23846,34 +23937,6 @@ components:
         configured for usage attribution](https://docs.datadoghq.com/account_management/billing/usage_attribution/#getting-started).
         In this scenario the API returns the total usage, not broken down by tags.
       nullable: true
-      type: object
-    UsageAuditLogsHour:
-      description: Audit logs usage for a given organization for a given hour.
-      properties:
-        hour:
-          description: The hour for the usage.
-          format: date-time
-          type: string
-        lines_indexed:
-          description: The total number of audit logs lines indexed during a given hour.
-          format: int64
-          nullable: true
-          type: integer
-        org_name:
-          description: The organization name.
-          type: string
-        public_id:
-          description: The organization public ID.
-          type: string
-      type: object
-    UsageAuditLogsResponse:
-      description: Response containing the audit logs usage for each hour for a given organization.
-      properties:
-        usage:
-          description: Get hourly usage for audit logs.
-          items:
-            $ref: "#/components/schemas/UsageAuditLogsHour"
-          type: array
       type: object
     UsageBillableSummaryBody:
       description: Response with properties for each aggregated usage type.
@@ -24150,538 +24213,6 @@ components:
             $ref: "#/components/schemas/UsageBillableSummaryHour"
           type: array
       type: object
-    UsageCIVisibilityHour:
-      description: CI visibility usage in a given hour.
-      properties:
-        ci_pipeline_indexed_spans:
-          description: The number of spans for pipelines in the queried hour.
-          format: int64
-          nullable: true
-          type: integer
-        ci_test_indexed_spans:
-          description: The number of spans for tests in the queried hour.
-          format: int64
-          nullable: true
-          type: integer
-        ci_visibility_itr_committers:
-          description: Shows the total count of all active Git committers for Intelligent Test Runner in the current month. A committer is active if they commit at least 3 times in a given month.
-          format: int64
-          nullable: true
-          type: integer
-        ci_visibility_pipeline_committers:
-          description: Shows the total count of all active Git committers for Pipelines in the current month. A committer is active if they commit at least 3 times in a given month.
-          format: int64
-          nullable: true
-          type: integer
-        ci_visibility_test_committers:
-          description: The total count of all active Git committers for tests in the current month. A committer is active if they commit at least 3 times in a given month.
-          format: int64
-          nullable: true
-          type: integer
-        org_name:
-          description: The organization name.
-          type: string
-        public_id:
-          description: The organization public ID.
-          type: string
-      type: object
-    UsageCIVisibilityResponse:
-      description: CI visibility usage response
-      properties:
-        usage:
-          description: Response containing CI visibility usage.
-          items:
-            $ref: "#/components/schemas/UsageCIVisibilityHour"
-          type: array
-      type: object
-    UsageCWSHour:
-      description: Cloud Workload Security usage for a given organization for a given hour.
-      properties:
-        cws_container_count:
-          description: The total number of Cloud Workload Security container hours from the start of the given hour’s month until the given hour.
-          format: int64
-          nullable: true
-          type: integer
-        cws_host_count:
-          description: The total number of Cloud Workload Security host hours from the start of the given hour’s month until the given hour.
-          format: int64
-          nullable: true
-          type: integer
-        hour:
-          description: The hour for the usage.
-          format: date-time
-          type: string
-        org_name:
-          description: The organization name.
-          type: string
-        public_id:
-          description: The organization public ID.
-          type: string
-      type: object
-    UsageCWSResponse:
-      description: Response containing the Cloud Workload Security usage for each hour for a given organization.
-      properties:
-        usage:
-          description: Get hourly usage for Cloud Workload Security.
-          items:
-            $ref: "#/components/schemas/UsageCWSHour"
-          type: array
-      type: object
-    UsageCloudSecurityPostureManagementHour:
-      description: Cloud Security Management Pro usage for a given organization for a given hour.
-      properties:
-        aas_host_count:
-          description: The number of Cloud Security Management Pro Azure app services hosts during a given hour.
-          format: double
-          nullable: true
-          type: number
-        aws_host_count:
-          description: The number of Cloud Security Management Pro AWS hosts during a given hour.
-          format: double
-          nullable: true
-          type: number
-        azure_host_count:
-          description: The number of Cloud Security Management Pro Azure hosts during a given hour.
-          format: double
-          nullable: true
-          type: number
-        compliance_host_count:
-          description: The number of Cloud Security Management Pro hosts during a given hour.
-          format: double
-          nullable: true
-          type: number
-        container_count:
-          description: The total number of Cloud Security Management Pro containers during a given hour.
-          format: double
-          nullable: true
-          type: number
-        gcp_host_count:
-          description: The number of Cloud Security Management Pro GCP hosts during a given hour.
-          format: double
-          nullable: true
-          type: number
-        host_count:
-          description: The total number of Cloud Security Management Pro hosts during a given hour.
-          format: double
-          nullable: true
-          type: number
-        hour:
-          description: The hour for the usage.
-          format: date-time
-          type: string
-        org_name:
-          description: The organization name.
-          type: string
-        public_id:
-          description: The organization public ID.
-          type: string
-      type: object
-    UsageCloudSecurityPostureManagementResponse:
-      description: The response containing the Cloud Security Management Pro usage for each hour for a given organization.
-      properties:
-        usage:
-          description: Get hourly usage for Cloud Security Management Pro.
-          items:
-            $ref: "#/components/schemas/UsageCloudSecurityPostureManagementHour"
-          type: array
-      type: object
-    UsageCustomReportsAttributes:
-      description: The response containing attributes for custom reports.
-      properties:
-        computed_on:
-          description: The date the specified custom report was computed.
-          type: string
-        end_date:
-          description: The ending date of custom report.
-          type: string
-        size:
-          description: size
-          format: int64
-          type: integer
-        start_date:
-          description: The starting date of custom report.
-          type: string
-        tags:
-          description: A list of tags to apply to custom reports.
-          items:
-            description: A given tag in a list.
-            example: "env"
-            type: string
-          type: array
-      type: object
-    UsageCustomReportsData:
-      description: The response containing the date and type for custom reports.
-      properties:
-        attributes:
-          $ref: "#/components/schemas/UsageCustomReportsAttributes"
-        id:
-          description: The date for specified custom reports.
-          type: string
-        type:
-          $ref: "#/components/schemas/UsageReportsType"
-      type: object
-    UsageCustomReportsMeta:
-      description: The object containing document metadata.
-      properties:
-        page:
-          $ref: "#/components/schemas/UsageCustomReportsPage"
-      type: object
-    UsageCustomReportsPage:
-      description: The object containing page total count.
-      properties:
-        total_count:
-          description: Total page count.
-          format: int64
-          type: integer
-      type: object
-    UsageCustomReportsResponse:
-      description: Response containing available custom reports.
-      properties:
-        data:
-          description: An array of available custom reports.
-          items:
-            $ref: "#/components/schemas/UsageCustomReportsData"
-          type: array
-        meta:
-          $ref: "#/components/schemas/UsageCustomReportsMeta"
-      type: object
-    UsageDBMHour:
-      description: Database Monitoring usage for a given organization for a given hour.
-      properties:
-        dbm_host_count:
-          description: The total number of Database Monitoring host hours from the start of the given hour’s month until the given hour.
-          format: int64
-          nullable: true
-          type: integer
-        dbm_queries_count:
-          description: The total number of normalized Database Monitoring queries from the start of the given hour’s month until the given hour.
-          format: int64
-          nullable: true
-          type: integer
-        hour:
-          description: The hour for the usage.
-          format: date-time
-          type: string
-        org_name:
-          description: The organization name.
-          type: string
-        public_id:
-          description: The organization public ID.
-          type: string
-      type: object
-    UsageDBMResponse:
-      description: Response containing the Database Monitoring usage for each hour for a given organization.
-      properties:
-        usage:
-          description: Get hourly usage for Database Monitoring
-          items:
-            $ref: "#/components/schemas/UsageDBMHour"
-          type: array
-      type: object
-    UsageFargateHour:
-      description: Number of Fargate tasks run and hourly usage.
-      properties:
-        apm_fargate_count:
-          description: The high-water mark of APM ECS Fargate tasks during the given hour.
-          format: int64
-          nullable: true
-          type: integer
-        appsec_fargate_count:
-          description: The Application Security Monitoring ECS Fargate tasks during the given hour.
-          format: int64
-          nullable: true
-          type: integer
-        avg_profiled_fargate_tasks:
-          description: The average profiled task count for Fargate Profiling.
-          format: int64
-          nullable: true
-          type: integer
-        hour:
-          description: The hour for the usage.
-          format: date-time
-          type: string
-        org_name:
-          description: The organization name.
-          type: string
-        public_id:
-          description: The organization public ID.
-          type: string
-        tasks_count:
-          description: The number of Fargate tasks run.
-          format: int64
-          nullable: true
-          type: integer
-      type: object
-    UsageFargateResponse:
-      description: Response containing the number of Fargate tasks run and hourly usage.
-      properties:
-        usage:
-          description: Array with the number of hourly Fargate tasks recorded for a given organization.
-          items:
-            $ref: "#/components/schemas/UsageFargateHour"
-          type: array
-      type: object
-    UsageHostHour:
-      description: Number of hosts/containers recorded for each hour for a given organization.
-      properties:
-        agent_host_count:
-          description: |-
-            Contains the total number of infrastructure hosts reporting
-            during a given hour that were running the Datadog Agent.
-          format: int64
-          nullable: true
-          type: integer
-        alibaba_host_count:
-          description: |-
-            Contains the total number of hosts that reported through Alibaba integration
-            (and were NOT running the Datadog Agent).
-          format: int64
-          nullable: true
-          type: integer
-        apm_azure_app_service_host_count:
-          description: Contains the total number of Azure App Services hosts using APM.
-          format: int64
-          nullable: true
-          type: integer
-        apm_host_count:
-          description: |-
-            Shows the total number of hosts using APM during the hour,
-            these are counted as billable (except during trial periods).
-          format: int64
-          nullable: true
-          type: integer
-        aws_host_count:
-          description: |-
-            Contains the total number of hosts that reported through the AWS integration
-            (and were NOT running the Datadog Agent).
-          format: int64
-          nullable: true
-          type: integer
-        azure_host_count:
-          description: |-
-            Contains the total number of hosts that reported through Azure integration
-            (and were NOT running the Datadog Agent).
-          format: int64
-          nullable: true
-          type: integer
-        container_count:
-          description: Shows the total number of containers reported by the Docker integration during the hour.
-          format: int64
-          nullable: true
-          type: integer
-        gcp_host_count:
-          description: |-
-            Contains the total number of hosts that reported through the Google Cloud integration
-            (and were NOT running the Datadog Agent).
-          format: int64
-          nullable: true
-          type: integer
-        heroku_host_count:
-          description: Contains the total number of Heroku dynos reported by the Datadog Agent.
-          format: int64
-          nullable: true
-          type: integer
-        host_count:
-          description: |-
-            Contains the total number of billable infrastructure hosts reporting during a given hour.
-            This is the sum of `agent_host_count`, `aws_host_count`, and `gcp_host_count`.
-          format: int64
-          nullable: true
-          type: integer
-        hour:
-          description: The hour for the usage.
-          format: date-time
-          nullable: true
-          type: string
-        infra_azure_app_service:
-          description: |-
-            Contains the total number of hosts that reported through the Azure App Services integration
-            (and were NOT running the Datadog Agent).
-          format: int64
-          nullable: true
-          type: integer
-        opentelemetry_apm_host_count:
-          description: Contains the total number of hosts using APM reported by Datadog exporter for the OpenTelemetry Collector.
-          format: int64
-          nullable: true
-          type: integer
-        opentelemetry_host_count:
-          description: Contains the total number of hosts reported by Datadog exporter for the OpenTelemetry Collector.
-          format: int64
-          nullable: true
-          type: integer
-        org_name:
-          description: The organization name.
-          type: string
-        public_id:
-          description: The organization public ID.
-          type: string
-        vsphere_host_count:
-          description: |-
-            Contains the total number of hosts that reported through vSphere integration
-            (and were NOT running the Datadog Agent).
-          format: int64
-          nullable: true
-          type: integer
-      type: object
-    UsageHostsResponse:
-      description: Host usage response.
-      properties:
-        usage:
-          description: An array of objects related to host usage.
-          items:
-            $ref: "#/components/schemas/UsageHostHour"
-          type: array
-      type: object
-    UsageIncidentManagementHour:
-      description: Incident management usage for a given organization for a given hour.
-      properties:
-        hour:
-          description: The hour for the usage.
-          format: date-time
-          type: string
-        monthly_active_users:
-          description: Contains the total number monthly active users from the start of the given hour's month until the given hour.
-          format: int64
-          nullable: true
-          type: integer
-        org_name:
-          description: The organization name.
-          type: string
-        public_id:
-          description: The organization public ID.
-          type: string
-      type: object
-    UsageIncidentManagementResponse:
-      description: Response containing the incident management usage for each hour for a given organization.
-      properties:
-        usage:
-          description: Get hourly usage for incident management.
-          items:
-            $ref: "#/components/schemas/UsageIncidentManagementHour"
-          type: array
-      type: object
-    UsageIndexedSpansHour:
-      description: The hours of indexed spans usage.
-      properties:
-        hour:
-          description: The hour for the usage.
-          format: date-time
-          type: string
-        indexed_events_count:
-          description: Contains the number of spans indexed.
-          format: int64
-          nullable: true
-          type: integer
-        org_name:
-          description: The organization name.
-          type: string
-        public_id:
-          description: The organization public ID.
-          type: string
-      type: object
-    UsageIndexedSpansResponse:
-      description: A response containing indexed spans usage.
-      properties:
-        usage:
-          description: Array with the number of hourly traces indexed for a given organization.
-          items:
-            $ref: "#/components/schemas/UsageIndexedSpansHour"
-          type: array
-      type: object
-    UsageIngestedSpansHour:
-      description: Ingested spans usage for a given organization for a given hour.
-      properties:
-        hour:
-          description: The hour for the usage.
-          format: date-time
-          type: string
-        ingested_events_bytes:
-          description: Contains the total number of bytes ingested for APM spans during a given hour.
-          format: int64
-          nullable: true
-          type: integer
-        org_name:
-          description: The organization name.
-          type: string
-        public_id:
-          description: The organization public ID.
-          type: string
-      type: object
-    UsageIngestedSpansResponse:
-      description: Response containing the ingested spans usage for each hour for a given organization.
-      properties:
-        usage:
-          description: Get hourly usage for ingested spans.
-          items:
-            $ref: "#/components/schemas/UsageIngestedSpansHour"
-          type: array
-      type: object
-    UsageIoTHour:
-      description: IoT usage for a given organization for a given hour.
-      properties:
-        hour:
-          description: The hour for the usage.
-          format: date-time
-          type: string
-        iot_device_count:
-          description: The total number of IoT devices during a given hour.
-          format: int64
-          nullable: true
-          type: integer
-        org_name:
-          description: The organization name.
-          type: string
-        public_id:
-          description: The organization public ID.
-          type: string
-      type: object
-    UsageIoTResponse:
-      description: Response containing the IoT usage for each hour for a given organization.
-      properties:
-        usage:
-          description: Get hourly usage for IoT.
-          items:
-            $ref: "#/components/schemas/UsageIoTHour"
-          type: array
-      type: object
-    UsageLambdaHour:
-      description: |-
-        Number of Lambda functions and sum of the invocations of all Lambda functions
-        for each hour for a given organization.
-      properties:
-        func_count:
-          description: Contains the number of different functions for each region and AWS account.
-          format: int64
-          nullable: true
-          type: integer
-        hour:
-          description: The hour for the usage.
-          format: date-time
-          type: string
-        invocations_sum:
-          description: Contains the sum of invocations of all functions.
-          format: int64
-          nullable: true
-          type: integer
-        org_name:
-          description: The organization name.
-          type: string
-        public_id:
-          description: The organization public ID.
-          type: string
-      type: object
-    UsageLambdaResponse:
-      description: |-
-        Response containing the number of Lambda functions and sum of the invocations of all Lambda functions
-        for each hour for a given organization.
-      properties:
-        usage:
-          description: Get hourly usage for Lambda.
-          items:
-            $ref: "#/components/schemas/UsageLambdaHour"
-          type: array
-      type: object
     UsageLogsByIndexHour:
       description: Number of indexed logs for each hour and index for a given organization.
       properties:
@@ -24719,107 +24250,6 @@ components:
             $ref: "#/components/schemas/UsageLogsByIndexHour"
           type: array
       type: object
-    UsageLogsByRetentionHour:
-      description: The number of indexed logs for each hour for a given organization broken down by retention period.
-      properties:
-        indexed_events_count:
-          description: Total logs indexed with this retention period during a given hour.
-          format: int64
-          nullable: true
-          type: integer
-        live_indexed_events_count:
-          description: Live logs indexed with this retention period during a given hour.
-          format: int64
-          nullable: true
-          type: integer
-        org_name:
-          description: The organization name.
-          type: string
-        public_id:
-          description: The organization public ID.
-          type: string
-        rehydrated_indexed_events_count:
-          description: Rehydrated logs indexed with this retention period during a given hour.
-          format: int64
-          nullable: true
-          type: integer
-        retention:
-          description: The retention period in days or "custom" for all custom retention usage.
-          nullable: true
-          type: string
-      type: object
-    UsageLogsByRetentionResponse:
-      description: Response containing the indexed logs usage broken down by retention period for an organization during a given hour.
-      properties:
-        usage:
-          description: Get hourly usage for indexed logs by retention period.
-          items:
-            $ref: "#/components/schemas/UsageLogsByRetentionHour"
-          type: array
-      type: object
-    UsageLogsHour:
-      description: Hour usage for logs.
-      properties:
-        billable_ingested_bytes:
-          description: Contains the number of billable log bytes ingested.
-          format: int64
-          nullable: true
-          type: integer
-        hour:
-          description: The hour for the usage.
-          format: date-time
-          type: string
-        indexed_events_count:
-          description: Contains the number of log events indexed.
-          format: int64
-          nullable: true
-          type: integer
-        ingested_events_bytes:
-          description: Contains the number of log bytes ingested.
-          format: int64
-          nullable: true
-          type: integer
-        logs_forwarding_events_bytes:
-          description: Contains the number of logs forwarded bytes (data available as of April 1st 2023)
-          format: int64
-          nullable: true
-          type: integer
-        logs_live_indexed_count:
-          description: Contains the number of live log events indexed (data available as of December 1, 2020).
-          format: int64
-          nullable: true
-          type: integer
-        logs_live_ingested_bytes:
-          description: Contains the number of live log bytes ingested (data available as of December 1, 2020).
-          format: int64
-          nullable: true
-          type: integer
-        logs_rehydrated_indexed_count:
-          description: Contains the number of rehydrated log events indexed (data available as of December 1, 2020).
-          format: int64
-          nullable: true
-          type: integer
-        logs_rehydrated_ingested_bytes:
-          description: Contains the number of rehydrated log bytes ingested (data available as of December 1, 2020).
-          format: int64
-          nullable: true
-          type: integer
-        org_name:
-          description: The organization name.
-          type: string
-        public_id:
-          description: The organization public ID.
-          type: string
-      type: object
-    UsageLogsResponse:
-      description: Response containing the number of logs for each hour.
-      properties:
-        usage:
-          description: An array of objects regarding hourly usage of logs.
-          items:
-            $ref: "#/components/schemas/UsageLogsHour"
-          type: array
-      type: object
     UsageMetricCategory:
       description: Contains the metric category.
       enum:
@@ -24829,313 +24259,6 @@ components:
       x-enum-varnames:
         - STANDARD
         - CUSTOM
-    UsageNetworkFlowsHour:
-      description: Number of netflow events indexed for each hour for a given organization.
-      properties:
-        hour:
-          description: The hour for the usage.
-          format: date-time
-          type: string
-        indexed_events_count:
-          description: Contains the number of netflow events indexed.
-          format: int64
-          nullable: true
-          type: integer
-        org_name:
-          description: The organization name.
-          type: string
-        public_id:
-          description: The organization public ID.
-          type: string
-      type: object
-    UsageNetworkFlowsResponse:
-      description: Response containing the number of netflow events indexed for each hour for a given organization.
-      properties:
-        usage:
-          description: Get hourly usage for Network Flows.
-          items:
-            $ref: "#/components/schemas/UsageNetworkFlowsHour"
-          type: array
-      type: object
-    UsageNetworkHostsHour:
-      description: Number of active NPM hosts for each hour for a given organization.
-      properties:
-        host_count:
-          description: Contains the number of active NPM hosts.
-          format: int64
-          nullable: true
-          type: integer
-        hour:
-          description: The hour for the usage.
-          format: date-time
-          type: string
-        org_name:
-          description: The organization name.
-          type: string
-        public_id:
-          description: The organization public ID.
-          type: string
-      type: object
-    UsageNetworkHostsResponse:
-      description: Response containing the number of active NPM hosts for each hour for a given organization.
-      properties:
-        usage:
-          description: Get hourly usage for NPM hosts.
-          items:
-            $ref: "#/components/schemas/UsageNetworkHostsHour"
-          type: array
-      type: object
-    UsageOnlineArchiveHour:
-      description: Online Archive usage in a given hour.
-      properties:
-        hour:
-          description: The hour for the usage.
-          format: date-time
-          type: string
-        online_archive_events_count:
-          description: Total count of online archived events within the hour.
-          format: int64
-          nullable: true
-          type: integer
-        org_name:
-          description: The organization name.
-          type: string
-        public_id:
-          description: The organization public ID.
-          type: string
-      type: object
-    UsageOnlineArchiveResponse:
-      description: Online Archive usage response.
-      properties:
-        usage:
-          description: Response containing Online Archive usage.
-          items:
-            $ref: "#/components/schemas/UsageOnlineArchiveHour"
-          type: array
-      type: object
-    UsageProfilingHour:
-      description: The number of profiled hosts for each hour for a given organization.
-      properties:
-        aas_count:
-          description: Contains the total number of profiled Azure app services reporting during a given hour.
-          format: int64
-          nullable: true
-          type: integer
-        avg_container_agent_count:
-          description: Get average number of container agents for that hour.
-          format: int64
-          nullable: true
-          type: integer
-        host_count:
-          description: Contains the total number of profiled hosts reporting during a given hour.
-          format: int64
-          nullable: true
-          type: integer
-        hour:
-          description: The hour for the usage.
-          format: date-time
-          type: string
-        org_name:
-          description: The organization name.
-          type: string
-        public_id:
-          description: The organization public ID.
-          type: string
-      type: object
-    UsageProfilingResponse:
-      description: Response containing the number of profiled hosts for each hour for a given organization.
-      properties:
-        usage:
-          description: Get hourly usage for profiled hosts.
-          items:
-            $ref: "#/components/schemas/UsageProfilingHour"
-          type: array
-      type: object
-    UsageReportsType:
-      default: reports
-      description: The type of reports.
-      enum:
-        - reports
-      example: "reports"
-      type: string
-      x-enum-varnames:
-        - REPORTS
-    UsageRumSessionsHour:
-      description: Number of RUM sessions recorded for each hour for a given organization.
-      properties:
-        hour:
-          description: The hour for the usage.
-          format: date-time
-          type: string
-        org_name:
-          description: The organization name.
-          type: string
-        public_id:
-          description: The organization public ID.
-          type: string
-        replay_session_count:
-          description: Contains the number of RUM Session Replay counts (data available beginning November 1, 2021).
-          format: int64
-          type: integer
-        session_count:
-          description: Contains the number of browser RUM lite Sessions.
-          format: int64
-          nullable: true
-          type: integer
-        session_count_android:
-          description: Contains the number of mobile RUM sessions on Android (data available beginning December 1, 2020).
-          format: int64
-          nullable: true
-          type: integer
-        session_count_flutter:
-          description: Contains the number of mobile RUM sessions on Flutter (data available beginning March 1, 2023).
-          format: int64
-          nullable: true
-          type: integer
-        session_count_ios:
-          description: Contains the number of mobile RUM sessions on iOS (data available beginning December 1, 2020).
-          format: int64
-          nullable: true
-          type: integer
-        session_count_reactnative:
-          description: Contains the number of mobile RUM sessions on React Native (data available beginning May 1, 2022).
-          format: int64
-          nullable: true
-          type: integer
-      type: object
-    UsageRumSessionsResponse:
-      description: Response containing the number of RUM sessions for each hour for a given organization.
-      properties:
-        usage:
-          description: Get hourly usage for RUM sessions.
-          items:
-            $ref: "#/components/schemas/UsageRumSessionsHour"
-          type: array
-      type: object
-    UsageRumUnitsHour:
-      description: Number of RUM Units used for each hour for a given organization (data available as of November 1, 2021).
-      properties:
-        browser_rum_units:
-          description: The number of browser RUM units.
-          format: int64
-          nullable: true
-          type: integer
-        mobile_rum_units:
-          description: The number of mobile RUM units.
-          format: int64
-          nullable: true
-          type: integer
-        org_name:
-          description: The organization name.
-          type: string
-        public_id:
-          description: The organization public ID.
-          type: string
-        rum_units:
-          description: Total RUM units across mobile and browser RUM.
-          format: int64
-          nullable: true
-          type: integer
-      type: object
-    UsageRumUnitsResponse:
-      description: Response containing the number of RUM Units for each hour for a given organization.
-      properties:
-        usage:
-          description: Get hourly usage for RUM Units.
-          items:
-            $ref: "#/components/schemas/UsageRumUnitsHour"
-          type: array
-      type: object
-    UsageSDSHour:
-      description: Sensitive Data Scanner usage for a given organization for a given hour.
-      properties:
-        apm_scanned_bytes:
-          description: The total number of bytes scanned of APM usage across all usage types by the Sensitive Data Scanner from the start of the given hour’s month until the given hour.
-          format: int64
-          nullable: true
-          type: integer
-        events_scanned_bytes:
-          description: The total number of bytes scanned of Events usage across all usage types by the Sensitive Data Scanner from the start of the given hour’s month until the given hour.
-          format: int64
-          nullable: true
-          type: integer
-        hour:
-          description: The hour for the usage.
-          format: date-time
-          type: string
-        logs_scanned_bytes:
-          description: The total number of bytes scanned of logs usage by the Sensitive Data Scanner from the start of the given hour’s month until the given hour.
-          format: int64
-          nullable: true
-          type: integer
-        org_name:
-          description: The organization name.
-          type: string
-        public_id:
-          description: The organization public ID.
-          type: string
-        rum_scanned_bytes:
-          description: The total number of bytes scanned of RUM usage across all usage types by the Sensitive Data Scanner from the start of the given hour’s month until the given hour.
-          format: int64
-          nullable: true
-          type: integer
-        total_scanned_bytes:
-          description: The total number of bytes scanned across all usage types by the Sensitive Data Scanner from the start of the given hour’s month until the given hour.
-          format: int64
-          nullable: true
-          type: integer
-      type: object
-    UsageSDSResponse:
-      description: Response containing the Sensitive Data Scanner usage for each hour for a given organization.
-      properties:
-        usage:
-          description: Get hourly usage for Sensitive Data Scanner.
-          items:
-            $ref: "#/components/schemas/UsageSDSHour"
-          type: array
-      type: object
-    UsageSNMPHour:
-      description: The number of SNMP devices for each hour for a given organization.
-      properties:
-        hour:
-          description: The hour for the usage.
-          format: date-time
-          type: string
-        org_name:
-          description: The organization name.
-          type: string
-        public_id:
-          description: The organization public ID.
-          type: string
-        snmp_devices:
-          description: Contains the number of SNMP devices.
-          format: int64
-          nullable: true
-          type: integer
-      type: object
-    UsageSNMPResponse:
-      description: Response containing the number of SNMP devices for each hour for a given organization.
-      properties:
-        usage:
-          description: Get hourly usage for SNMP devices.
-          items:
-            $ref: "#/components/schemas/UsageSNMPHour"
-          type: array
-      type: object
-    UsageSort:
-      default: start_date
-      description: The field to sort by.
-      enum:
-        - computed_on
-        - size
-        - start_date
-        - end_date
-      type: string
-      x-enum-varnames:
-        - COMPUTED_ON
-        - SIZE
-        - START_DATE
-        - END_DATE
     UsageSortDirection:
       default: desc
       description: The direction to sort by.
@@ -25146,67 +24269,6 @@ components:
       x-enum-varnames:
         - DESC
         - ASC
-    UsageSpecifiedCustomReportsAttributes:
-      description: The response containing attributes for specified custom reports.
-      properties:
-        computed_on:
-          description: The date the specified custom report was computed.
-          type: string
-        end_date:
-          description: The ending date of specified custom report.
-          type: string
-        location:
-          description: A downloadable file for the specified custom reporting file.
-          example: "https://an-s3-or-gs-bucket.s3.amazonaws.com"
-          type: string
-        size:
-          description: size
-          format: int64
-          type: integer
-        start_date:
-          description: The starting date of specified custom report.
-          type: string
-        tags:
-          description: A list of tags to apply to specified custom reports.
-          items:
-            description: A given tag in a list.
-            example: "env"
-            type: string
-          type: array
-      type: object
-    UsageSpecifiedCustomReportsData:
-      description: Response containing date and type for specified custom reports.
-      properties:
-        attributes:
-          $ref: "#/components/schemas/UsageSpecifiedCustomReportsAttributes"
-        id:
-          description: The date for specified custom reports.
-          type: string
-        type:
-          $ref: "#/components/schemas/UsageReportsType"
-      type: object
-    UsageSpecifiedCustomReportsMeta:
-      description: The object containing document metadata.
-      properties:
-        page:
-          $ref: "#/components/schemas/UsageSpecifiedCustomReportsPage"
-      type: object
-    UsageSpecifiedCustomReportsPage:
-      description: The object containing page total count for specified ID.
-      properties:
-        total_count:
-          description: Total page count.
-          format: int64
-          type: integer
-      type: object
-    UsageSpecifiedCustomReportsResponse:
-      description: Returns available specified custom reports.
-      properties:
-        data:
-          $ref: "#/components/schemas/UsageSpecifiedCustomReportsData"
-        meta:
-          $ref: "#/components/schemas/UsageSpecifiedCustomReportsMeta"
-      type: object
     UsageSummaryDate:
       description: |-
         Response with hourly report of all data billed by Datadog for all organizations.
@@ -28964,124 +28026,6 @@ components:
           type: integer
       type: object
       x-keep-typed-in-additional-properties: true
-    UsageSyntheticsAPIHour:
-      description: Number of Synthetics API tests run for each hour for a given organization.
-      properties:
-        check_calls_count:
-          description: Contains the number of Synthetics API tests run.
-          format: int64
-          nullable: true
-          type: integer
-        hour:
-          description: The hour for the usage.
-          format: date-time
-          type: string
-        org_name:
-          description: The organization name.
-          type: string
-        public_id:
-          description: The organization public ID.
-          type: string
-      type: object
-    UsageSyntheticsAPIResponse:
-      description: Response containing the number of Synthetics API tests run for each hour for a given organization.
-      properties:
-        usage:
-          description: Get hourly usage for Synthetics API tests.
-          items:
-            $ref: "#/components/schemas/UsageSyntheticsAPIHour"
-          type: array
-      type: object
-    UsageSyntheticsBrowserHour:
-      description: Number of Synthetics Browser tests run for each hour for a given organization.
-      properties:
-        browser_check_calls_count:
-          description: Contains the number of Synthetics Browser tests run.
-          format: int64
-          nullable: true
-          type: integer
-        hour:
-          description: The hour for the usage.
-          format: date-time
-          type: string
-        org_name:
-          description: The organization name.
-          type: string
-        public_id:
-          description: The organization public ID.
-          type: string
-      type: object
-    UsageSyntheticsBrowserResponse:
-      description: Response containing the number of Synthetics Browser tests run for each hour for a given organization.
-      properties:
-        usage:
-          description: Get hourly usage for Synthetics Browser tests.
-          items:
-            $ref: "#/components/schemas/UsageSyntheticsBrowserHour"
-          type: array
-      type: object
-    UsageSyntheticsHour:
-      description: The number of synthetics tests run for each hour for a given organization.
-      properties:
-        check_calls_count:
-          description: Contains the number of Synthetics API tests run.
-          format: int64
-          type: integer
-        hour:
-          description: The hour for the usage.
-          format: date-time
-          type: string
-        org_name:
-          description: The organization name.
-          type: string
-        public_id:
-          description: The organization public ID.
-          type: string
-      type: object
-    UsageSyntheticsResponse:
-      description: Response containing the number of Synthetics API tests run for each hour for a given organization.
-      properties:
-        usage:
-          description: Array with the number of hourly Synthetics test run for a given organization.
-          items:
-            $ref: "#/components/schemas/UsageSyntheticsHour"
-          type: array
-      type: object
-    UsageTimeseriesHour:
-      description: The hourly usage of timeseries.
-      properties:
-        hour:
-          description: The hour for the usage.
-          format: date-time
-          type: string
-        num_custom_input_timeseries:
-          description: Contains the number of custom metrics that are inputs for aggregations (metric configured is custom).
-          format: int64
-          type: integer
-        num_custom_output_timeseries:
-          description: Contains the number of custom metrics that are outputs for aggregations (metric configured is custom).
-          format: int64
-          type: integer
-        num_custom_timeseries:
-          description: Contains sum of non-aggregation custom metrics and custom metrics that are outputs for aggregations.
-          format: int64
-          type: integer
-        org_name:
-          description: The organization name.
-          type: string
-        public_id:
-          description: The organization public ID.
-          type: string
-      type: object
-    UsageTimeseriesResponse:
-      description: Response containing hourly usage of timeseries.
-      properties:
-        usage:
-          description: An array of objects regarding hourly usage of timeseries.
-          items:
-            $ref: "#/components/schemas/UsageTimeseriesHour"
-          type: array
-      type: object
     UsageTopAvgMetricsHour:
       description: Number of hourly recorded custom metrics for a given organization.
       properties:
@@ -31438,149 +30382,6 @@ paths:
         - Service Checks
       x-codegen-request-body-name: body
       x-menu-order: 1
-  /api/v1/daily_custom_reports:
-    get:
-      deprecated: true
-      description: |-
-        Get daily custom reports.
-        **Note:** This endpoint will be fully deprecated on December 1, 2022.
-        Refer to [Migrating from v1 to v2 of the Usage Attribution API](https://docs.datadoghq.com/account_management/guide/usage-attribution-migration/) for the associated migration guide.
-      operationId: GetDailyCustomReports
-      parameters:
-        - description: The number of files to return in the response. `[default=60]`.
-          in: query
-          name: page[size]
-          required: false
-          schema:
-            format: int64
-            type: integer
-        - description: The identifier of the first page to return. This parameter is used for the pagination feature `[default=0]`.
-          in: query
-          name: page[number]
-          required: false
-          schema:
-            format: int64
-            type: integer
-        - description: "The direction to sort by: `[desc, asc]`."
-          in: query
-          name: sort_dir
-          required: false
-          schema:
-            $ref: "#/components/schemas/UsageSortDirection"
-        - description: "The field to sort by: `[computed_on, size, start_date, end_date]`."
-          in: query
-          name: sort
-          required: false
-          schema:
-            $ref: "#/components/schemas/UsageSort"
-      responses:
-        "200":
-          content:
-            application/json;datetime-format=rfc3339:
-              examples:
-                default:
-                  value:
-                    data:
-                      - attributes:
-                          computed_on: "2024-01-02"
-                          end_date: "2024-01-01"
-                          size: 1024
-                          start_date: "2024-01-01"
-                          tags:
-                            - env
-                        id: "2024-01-01"
-                        type: reports
-                    meta:
-                      page:
-                        total_count: 1
-              schema:
-                $ref: "#/components/schemas/UsageCustomReportsResponse"
-          description: OK
-        "403":
-          content:
-            application/json;datetime-format=rfc3339:
-              schema:
-                $ref: "#/components/schemas/APIErrorResponse"
-          description: Forbidden - User is not authorized
-        "429":
-          content:
-            application/json;datetime-format=rfc3339:
-              schema:
-                $ref: "#/components/schemas/APIErrorResponse"
-          description: Too many requests
-      summary: Get the list of available daily custom reports
-      tags:
-        - Usage Metering
-      x-menu-order: 34
-      "x-permission":
-        operator: OR
-        permissions:
-          - usage_read
-  /api/v1/daily_custom_reports/{report_id}:
-    get:
-      deprecated: true
-      description: |-
-        Get specified daily custom reports.
-        **Note:** This endpoint will be fully deprecated on December 1, 2022.
-        Refer to [Migrating from v1 to v2 of the Usage Attribution API](https://docs.datadoghq.com/account_management/guide/usage-attribution-migration/) for the associated migration guide.
-      operationId: GetSpecifiedDailyCustomReports
-      parameters:
-        - description: Date of the report in the format `YYYY-MM-DD`.
-          in: path
-          name: report_id
-          required: true
-          schema:
-            type: string
-      responses:
-        "200":
-          content:
-            application/json;datetime-format=rfc3339:
-              examples:
-                default:
-                  value:
-                    data:
-                      attributes:
-                        computed_on: "2024-01-02"
-                        end_date: "2024-01-01"
-                        location: "https://example.s3.amazonaws.com/report.csv"
-                        size: 1024
-                        start_date: "2024-01-01"
-                        tags:
-                          - env
-                      id: "2024-01-01"
-                      type: reports
-                    meta:
-                      page:
-                        total_count: 1
-              schema:
-                $ref: "#/components/schemas/UsageSpecifiedCustomReportsResponse"
-          description: OK
-        "403":
-          content:
-            application/json;datetime-format=rfc3339:
-              schema:
-                $ref: "#/components/schemas/APIErrorResponse"
-          description: Forbidden - User is not authorized
-        "404":
-          content:
-            application/json;datetime-format=rfc3339:
-              schema:
-                $ref: "#/components/schemas/APIErrorResponse"
-          description: Not Found
-        "429":
-          content:
-            application/json;datetime-format=rfc3339:
-              schema:
-                $ref: "#/components/schemas/APIErrorResponse"
-          description: Too many requests
-      summary: Get specified daily custom reports
-      tags:
-        - Usage Metering
-      x-menu-order: 35
-      "x-permission":
-        operator: OR
-        permissions:
-          - usage_read
   /api/v1/dashboard:
     delete:
       description: Delete dashboards using the specified IDs. If there are any failures, no dashboards will be deleted (partial success is not allowed).
@@ -34022,13 +32823,30 @@ paths:
         **Note**: To enrich the data returned by this endpoint with security scans, see the new [api/v2/security/scanned-assets-metadata](https://docs.datadoghq.com/api/latest/security-monitoring/#list-scanned-assets-metadata) endpoint.
       operationId: ListHosts
       parameters:
-        - description: String to filter search results.
+        - description: |-
+            String to filter search results. A filter is one or more terms separated by spaces or commas.
+            A host must match every term. Prefix a term with `!` to exclude matching hosts.
+
+            Term types:
+            - `<text>`: Partial, case-insensitive match against host name, alias, AWS ID and name, tags, apps, and
+              agent metadata. Text of fewer than 3 characters only matches a field whose value is exactly that text.
+            - `tag:<key>:<value>`: Exact match on a tag, for example `tag:env:prod`.
+            - `field:apps:<app>`: Exact match on an app name, for example `field:apps:nginx`.
+            - `field:metadata_agent_version:<value>`, `field:metadata_machine:<value>`,
+              `field:metadata_platform:<value>`, `field:metadata_processor:<value>`: Exact match on that metadata field.
+            - `exists:tag:<key>` or `exists:field:<field>`: Match hosts that have the tag key or a non-empty value
+              for the field, for example `exists:tag:env` or `exists:field:metadata_platform`.
+            - `exact:<value>`: Whole-value, case-sensitive match.
+
+            Boolean operators (`AND`, `OR`, `NOT`) and `*` wildcards are not supported.
           in: query
           name: filter
           required: false
           schema:
             type: string
-        - description: Sort hosts by this field.
+        - description: |-
+            Sort hosts by this field. Options include `name`, `aws_id`, `aws_name`, `up`, `apps`, `cpu`,
+            `iowait`, and `load`. Unrecognized values default to `cpu`..
           in: query
           name: sort_field
           required: false
@@ -37501,7 +36319,7 @@ paths:
         your current configuration with the new one sent to your Datadog organization.
       operationId: UpdateLogsPipeline
       parameters:
-        - description: ID of the pipeline to delete.
+        - description: ID of the pipeline to update.
           in: path
           name: pipeline_id
           required: true
@@ -38617,7 +37435,9 @@ paths:
           - monitors_write
           - monitors_draft_write
     get:
-      description: Get details about the specified monitor from your organization.
+      description: |-
+        Get a monitor’s configuration and current status. To see when it alerted, recovered, or recorded a
+        re-notification, use the Search events endpoint and filter by `@monitor.id`.
       operationId: GetMonitor
       parameters:
         - description: The ID of the monitor
@@ -39094,155 +37914,6 @@ paths:
         operator: OR
         permissions:
           - monitors_read
-  /api/v1/monthly_custom_reports:
-    get:
-      deprecated: true
-      description: |-
-        Get monthly custom reports.
-        **Note:** This endpoint will be fully deprecated on December 1, 2022.
-        Refer to [Migrating from v1 to v2 of the Usage Attribution API](https://docs.datadoghq.com/account_management/guide/usage-attribution-migration/) for the associated migration guide.
-      operationId: GetMonthlyCustomReports
-      parameters:
-        - description: The number of files to return in the response `[default=60].`
-          in: query
-          name: page[size]
-          required: false
-          schema:
-            format: int64
-            type: integer
-        - description: The identifier of the first page to return. This parameter is used for the pagination feature `[default=0]`.
-          in: query
-          name: page[number]
-          required: false
-          schema:
-            format: int64
-            type: integer
-        - description: "The direction to sort by: `[desc, asc]`."
-          in: query
-          name: sort_dir
-          required: false
-          schema:
-            $ref: "#/components/schemas/UsageSortDirection"
-        - description: "The field to sort by: `[computed_on, size, start_date, end_date]`."
-          in: query
-          name: sort
-          required: false
-          schema:
-            $ref: "#/components/schemas/UsageSort"
-      responses:
-        "200":
-          content:
-            application/json;datetime-format=rfc3339:
-              examples:
-                default:
-                  value:
-                    data:
-                      - attributes:
-                          computed_on: "2024-02-01"
-                          end_date: "2024-01-31"
-                          size: 2048
-                          start_date: "2024-01-01"
-                          tags:
-                            - env
-                        id: "2024-01"
-                        type: reports
-                    meta:
-                      page:
-                        total_count: 1
-              schema:
-                $ref: "#/components/schemas/UsageCustomReportsResponse"
-          description: OK
-        "403":
-          content:
-            application/json;datetime-format=rfc3339:
-              schema:
-                $ref: "#/components/schemas/APIErrorResponse"
-          description: Forbidden - User is not authorized
-        "429":
-          content:
-            application/json;datetime-format=rfc3339:
-              schema:
-                $ref: "#/components/schemas/APIErrorResponse"
-          description: Too many requests
-      summary: Get the list of available monthly custom reports
-      tags:
-        - Usage Metering
-      x-menu-order: 36
-      "x-permission":
-        operator: OR
-        permissions:
-          - usage_read
-  /api/v1/monthly_custom_reports/{report_id}:
-    get:
-      deprecated: true
-      description: |-
-        Get specified monthly custom reports.
-        **Note:** This endpoint will be fully deprecated on December 1, 2022.
-        Refer to [Migrating from v1 to v2 of the Usage Attribution API](https://docs.datadoghq.com/account_management/guide/usage-attribution-migration/) for the associated migration guide.
-      operationId: GetSpecifiedMonthlyCustomReports
-      parameters:
-        - description: Date of the report in the format `YYYY-MM-DD`.
-          in: path
-          name: report_id
-          required: true
-          schema:
-            type: string
-      responses:
-        "200":
-          content:
-            application/json;datetime-format=rfc3339:
-              examples:
-                default:
-                  value:
-                    data:
-                      attributes:
-                        computed_on: "2024-02-01"
-                        end_date: "2024-01-31"
-                        location: "https://example.s3.amazonaws.com/report.csv"
-                        size: 2048
-                        start_date: "2024-01-01"
-                        tags:
-                          - env
-                      id: "2024-01"
-                      type: reports
-                    meta:
-                      page:
-                        total_count: 1
-              schema:
-                $ref: "#/components/schemas/UsageSpecifiedCustomReportsResponse"
-          description: OK
-        "400":
-          content:
-            application/json;datetime-format=rfc3339:
-              schema:
-                $ref: "#/components/schemas/APIErrorResponse"
-          description: Bad Request
-        "403":
-          content:
-            application/json;datetime-format=rfc3339:
-              schema:
-                $ref: "#/components/schemas/APIErrorResponse"
-          description: Forbidden - User is not authorized
-        "404":
-          content:
-            application/json;datetime-format=rfc3339:
-              schema:
-                $ref: "#/components/schemas/APIErrorResponse"
-          description: Not Found
-        "429":
-          content:
-            application/json;datetime-format=rfc3339:
-              schema:
-                $ref: "#/components/schemas/APIErrorResponse"
-          description: Too many requests
-      summary: Get specified monthly custom reports
-      tags:
-        - Usage Metering
-      x-menu-order: 37
-      "x-permission":
-        operator: OR
-        permissions:
-          - usage_read
   /api/v1/notebooks:
     get:
       description: |-
@@ -40485,6 +39156,11 @@ paths:
           description: Authentication Error
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - apm_read
       summary: Get all APM service dependencies
       tags:
         - Service Dependencies
@@ -40566,6 +39242,11 @@ paths:
           description: Authentication Error
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - apm_read
       summary: Get one APM service's dependencies
       tags:
         - Service Dependencies
@@ -41704,7 +40385,13 @@ paths:
           - slos_read
   /api/v1/synthetics/ci/batch/{batch_id}:
     get:
-      description: Get a batch's updated details.
+      description: |-
+        Get the status and individual results of a CI batch. Use the `batch_id`
+        returned by the Trigger tests from CI/CD pipelines endpoint.
+
+        Poll while `data.status` is `in_progress`. The batch has finished when
+        `data.status` is `passed` or `failed`. Read `data.results` for individual
+        run statuses.
       operationId: GetSyntheticsCIBatch
       parameters:
         - description: The ID of the batch.
@@ -42025,7 +40712,9 @@ paths:
           - synthetics_default_settings_read
   /api/v1/synthetics/tests:
     get:
-      description: Get the list of all Synthetic tests.
+      description: |-
+        Get the list of all Synthetic tests. To use query filters or get monitor-health metadata, use
+        the Search Synthetic tests with filters endpoint.
       operationId: ListTests
       parameters:
         - description: Used for pagination. The number of tests returned in the page.
@@ -42188,7 +40877,11 @@ paths:
           - synthetics_write
   /api/v1/synthetics/tests/api:
     post:
-      description: Create a Synthetic API test.
+      description: |-
+        Create a Synthetic API test. Set `status` to `paused` to create the test
+        without enabling scheduled runs. If you omit `status`, it defaults to
+        `live`. To verify a paused test, use the Trigger Synthetic tests endpoint
+        before enabling scheduled runs.
       operationId: CreateSyntheticsAPITest
       requestBody:
         content:
@@ -42410,8 +41103,8 @@ paths:
   /api/v1/synthetics/tests/api/{public_id}:
     get:
       description: |-
-        Get the detailed configuration associated with
-        a Synthetic API test.
+        Get the detailed configuration of one Synthetic API test.
+        For bulk configuration reads, prefer paginated `SearchTests` requests with `include_full_config=true`.
       operationId: GetAPITest
       parameters:
         - description: The public ID of the test to get details from.
@@ -42476,7 +41169,9 @@ paths:
         permissions:
           - synthetics_read
     put:
-      description: Edit the configuration of a Synthetic API test.
+      description: |-
+        Update the configuration of a saved Synthetic API test. To change
+        specific fields, use the Patch a Synthetic test endpoint.
       operationId: UpdateAPITest
       parameters:
         - description: The public ID of the test to get details from.
@@ -42583,7 +41278,11 @@ paths:
           - synthetics_write
   /api/v1/synthetics/tests/browser:
     post:
-      description: Create a Synthetic browser test.
+      description: |-
+        Create a Synthetic browser test. Set `status` to `paused` to create the
+        test without enabling scheduled runs. If you omit `status`, it defaults
+        to `live`. To verify a paused test, use the Trigger Synthetic tests endpoint
+        before enabling scheduled runs.
       operationId: CreateSyntheticsBrowserTest
       requestBody:
         content:
@@ -42753,7 +41452,9 @@ paths:
         permissions:
           - synthetics_read
     put:
-      description: Edit the configuration of a Synthetic browser test.
+      description: |-
+        Update the configuration of a saved Synthetic browser test. To change
+        specific fields, use the Patch a Synthetic test endpoint.
       operationId: UpdateBrowserTest
       parameters:
         - description: The public ID of the test to edit.
@@ -42866,6 +41567,8 @@ paths:
     get:
       description: |-
         Get the last 150 test results summaries for a given Synthetic browser test.
+        To filter tests across your organization by monitor status, state, or tags, use
+        the Search Synthetic tests with filters endpoint.
       operationId: GetBrowserTestLatestResults
       parameters:
         - description: |-
@@ -43341,28 +42044,47 @@ paths:
   /api/v1/synthetics/tests/search:
     get:
       description: |-
-        Search for Synthetic tests.
+        Search for Synthetic tests that match the `text` query. The response includes monitor health, facet counts,
+        and pagination metadata. `total` can report 10,000 even when more tests match.
+        Do not treat that value as an exact total. Access restrictions can return fewer tests than `count`, or none.
+        Increase `start` by `count` for each page.
+        In TypeScript, response-level `total` and `facets`, and test-level `monitor_status`
+        (known values: `OK`, `Alert`, `No Data`), are available through `additionalProperties`.
       operationId: SearchTests
       parameters:
-        - description: The search query.
+        - description: |-
+            Search query. Space-separated terms are combined with AND.
+            - `status:Alert` or `status:OK`: monitor health.
+            - `state:live` or `state:paused`: whether a test runs.
+            - `type:api`, `type:browser`, or `type:mobile`: test type.
+            - `team:<name>`, `<key>:<value>`, or `tag:<key>:<value>`: tags, for example `team:dashboards env:prod`.
+            - `test_criticality:(high OR very_high)`: tests with high or very high criticality.
+            - Free text, for example `checkout`: test names.
+
+            `status:Alert state:live` matches running tests with alerting monitors. Paused tests can remain alerting.
+          example: "status:Alert state:live"
           in: query
           name: text
           required: false
           schema:
             type: string
-        - description: If true, include the full configuration for each test in the response.
+        - description: |-
+            If true, include the full configuration, including assertions and multistep API steps.
+            If false or omitted, `config` contains only a reduced request summary.
+            In TypeScript, multistep steps are in `test.config?.additionalProperties?.steps`.
           in: query
           name: include_full_config
           required: false
           schema:
             type: boolean
-        - description: If true, return only facets instead of full test details.
+        - description: If true, return facet counts with an empty `tests` array and `total` set to 0.
           in: query
           name: facets_only
           required: false
           schema:
             type: boolean
-        - description: The offset from which to start returning results.
+        - description: |-
+            Zero-based result offset. Increase by `count` for each page, even if fewer tests are returned.
           in: query
           name: start
           required: false
@@ -43370,7 +42092,9 @@ paths:
             default: 0
             format: int64
             type: integer
-        - description: The maximum number of results to return.
+        - description: |-
+            Maximum number of tests per page. Access restrictions can return fewer tests or none,
+            even when more tests match.
           in: query
           name: count
           required: false
@@ -43378,7 +42102,12 @@ paths:
             default: 50
             format: int64
             type: integer
-        - description: The sort order for the results (e.g., `name,asc` or `name,desc`).
+        - description: |-
+            Sort by `<field>,<direction>`, where direction is `asc` or `desc` (for example, `name,asc`).
+            Supported fields include `name`, `status`, `tags`, `triggered`, `created`, `modified`, `priority`,
+            `muted_elapsed`, `muted_left`, `creator`, `type`, `domain`, and `triage_score`.
+            `test_criticality` is an alias for `triage_score`.
+            `triggered,desc` sorts by the most recent monitor trigger time (`last_triggered_ts`).
           in: query
           name: sort
           required: false
@@ -43424,7 +42153,7 @@ paths:
           appKeyAuth: []
         - AuthZ:
             - synthetics_read
-      summary: Search Synthetic tests
+      summary: Search Synthetic tests with filters
       tags:
         - Synthetics
       x-menu-order: 6
@@ -43434,7 +42163,14 @@ paths:
           - synthetics_read
   /api/v1/synthetics/tests/trigger:
     post:
-      description: Trigger a set of Synthetic tests.
+      description: |-
+        Trigger on-demand runs for one or more saved Synthetic tests by public ID.
+        Without overrides, each test runs with its saved configuration.
+        To trigger runs from CI, use the Trigger tests from CI/CD pipelines endpoint.
+
+        The response returns run IDs in `results[].result_id`. A test can return
+        more than one run ID. Use the Poll for test results endpoint to check
+        whether each run passed or failed.
       operationId: TriggerTests
       requestBody:
         content:
@@ -43455,7 +42191,7 @@ paths:
               examples:
                 default:
                   value:
-                    batch_id: abc-123
+                    batch_id:
                     results:
                       - location: 1
                         public_id: "abc-def-123"
@@ -43489,7 +42225,12 @@ paths:
           - synthetics_write
   /api/v1/synthetics/tests/trigger/ci:
     post:
-      description: Trigger a set of Synthetic tests for continuous integration.
+      description: |-
+        Trigger Synthetic tests from a CI/CD pipeline. For on-demand runs outside
+        CI/CD, use the Trigger Synthetic tests endpoint.
+
+        Pass the run IDs in `results[].result_id` to the Poll for test results
+        endpoint to check whether each run passed or failed.
       operationId: TriggerCITests
       requestBody:
         content:
@@ -43671,7 +42412,10 @@ paths:
         permissions:
           - synthetics_read
     patch:
-      description: Patch the configuration of a Synthetic test with partial data.
+      description: |-
+        Apply JSON Patch operations to specific fields of a saved Synthetic test.
+        Before editing an assertion or step by array index, retrieve the current
+        test configuration to identify the entry you want to change.
       operationId: PatchTest
       parameters:
         - description: The public ID of the test to patch.
@@ -43685,11 +42429,16 @@ paths:
           application/json:
             examples:
               default:
+                summary: Rename a test
                 value:
                   data:
                     - op: replace
                       path: /name
                       value: New test name
+              remove-assertion:
+                summary: Remove the first assertion
+                value:
+                  data:
                     - op: remove
                       path: /config/assertions/0
             schema:
@@ -43861,6 +42610,8 @@ paths:
     get:
       description: |-
         Get the last 150 test results summaries for a given Synthetic API test.
+        To filter tests across your organization by monitor status, state, or tags, use
+        the Search Synthetic tests with filters endpoint.
       operationId: GetAPITestLatestResults
       parameters:
         - description: The public ID of the test for which to search results for.
@@ -44001,7 +42752,11 @@ paths:
           - synthetics_read
   /api/v1/synthetics/tests/{public_id}/status:
     put:
-      description: Pause or start a Synthetic test by changing the status.
+      description: |-
+        Change whether a saved Synthetic test runs on a schedule. Set `new_status`
+        to `live` to enable scheduled runs or `paused` to stop them. To start an
+        on-demand run without changing the schedule, use the Trigger Synthetic
+        tests endpoint.
       operationId: UpdateTestPauseStatus
       parameters:
         - description: The public ID of the Synthetic test to update.
@@ -44627,215 +43382,6 @@ paths:
         - Tags
       x-codegen-request-body-name: body
       x-menu-order: 4
-  /api/v1/usage/analyzed_logs:
-    get:
-      deprecated: true
-      description: |-
-        Get hourly usage for analyzed logs (Security Monitoring).
-        **Note:** This endpoint has been deprecated. Hourly usage data for all products is now available in the [Get hourly usage by product family API](https://docs.datadoghq.com/api/latest/usage-metering/#get-hourly-usage-by-product-family). Refer to [Migrating from the V1 Hourly Usage APIs to V2](https://docs.datadoghq.com/account_management/guide/hourly-usage-migration/) for the associated migration guide.
-      operationId: GetUsageAnalyzedLogs
-      parameters:
-        - description: "Datetime in ISO-8601 format, UTC, precise to hour: `[YYYY-MM-DDThh]` for usage beginning at this hour."
-          in: query
-          name: start_hr
-          required: true
-          schema:
-            format: date-time
-            type: string
-        - description: |-
-            Datetime in ISO-8601 format, UTC, precise to hour: `[YYYY-MM-DDThh]` for usage ending
-            **before** this hour.
-          in: query
-          name: end_hr
-          required: false
-          schema:
-            format: date-time
-            type: string
-      responses:
-        "200":
-          content:
-            application/json;datetime-format=rfc3339:
-              examples:
-                default:
-                  value:
-                    usage:
-                      - analyzed_logs: 50
-                        hour: "2024-01-01T00:00:00+00:00"
-                        org_name: example-handle
-                        public_id: abc-123
-              schema:
-                $ref: "#/components/schemas/UsageAnalyzedLogsResponse"
-          description: OK
-        "400":
-          content:
-            application/json;datetime-format=rfc3339:
-              schema:
-                $ref: "#/components/schemas/APIErrorResponse"
-          description: Bad Request
-        "403":
-          content:
-            application/json;datetime-format=rfc3339:
-              schema:
-                $ref: "#/components/schemas/APIErrorResponse"
-          description: Forbidden - User is not authorized
-        "429":
-          content:
-            application/json;datetime-format=rfc3339:
-              schema:
-                $ref: "#/components/schemas/APIErrorResponse"
-          description: Too many requests
-      security:
-        - apiKeyAuth: []
-          appKeyAuth: []
-        - AuthZ:
-            - usage_read
-      summary: Get hourly usage for analyzed logs
-      tags:
-        - Usage Metering
-      x-menu-order: 20
-      "x-permission":
-        operator: OR
-        permissions:
-          - usage_read
-  /api/v1/usage/audit_logs:
-    get:
-      deprecated: true
-      description: |-
-        Get hourly usage for audit logs.
-        **Note:** This endpoint has been deprecated.
-      operationId: GetUsageAuditLogs
-      parameters:
-        - description: "Datetime in ISO-8601 format, UTC, precise to hour: `[YYYY-MM-DDThh]` for usage beginning at this hour."
-          in: query
-          name: start_hr
-          required: true
-          schema:
-            format: date-time
-            type: string
-        - description: |-
-            Datetime in ISO-8601 format, UTC, precise to hour: `[YYYY-MM-DDThh]` for usage ending
-            **before** this hour.
-          in: query
-          name: end_hr
-          required: false
-          schema:
-            format: date-time
-            type: string
-      responses:
-        "200":
-          content:
-            application/json;datetime-format=rfc3339:
-              examples:
-                default:
-                  value:
-                    usage:
-                      - hour: "2024-01-01T00:00:00+00:00"
-                        lines_indexed: 1000
-                        org_name: example-handle
-                        public_id: abc-123
-              schema:
-                $ref: "#/components/schemas/UsageAuditLogsResponse"
-          description: OK
-        "400":
-          content:
-            application/json;datetime-format=rfc3339:
-              schema:
-                $ref: "#/components/schemas/APIErrorResponse"
-          description: Bad Request
-        "403":
-          content:
-            application/json;datetime-format=rfc3339:
-              schema:
-                $ref: "#/components/schemas/APIErrorResponse"
-          description: Forbidden - User is not authorized
-        "429":
-          content:
-            application/json;datetime-format=rfc3339:
-              schema:
-                $ref: "#/components/schemas/APIErrorResponse"
-          description: Too many requests
-      security:
-        - apiKeyAuth: []
-          appKeyAuth: []
-        - AuthZ:
-            - usage_read
-      summary: Get hourly usage for audit logs
-      tags:
-        - Usage Metering
-      x-menu-order: 33
-      "x-permission":
-        operator: OR
-        permissions:
-          - usage_read
-  /api/v1/usage/aws_lambda:
-    get:
-      deprecated: true
-      description: |-
-        Get hourly usage for Lambda.
-        **Note:** This endpoint has been deprecated. Hourly usage data for all products is now available in the [Get hourly usage by product family API](https://docs.datadoghq.com/api/latest/usage-metering/#get-hourly-usage-by-product-family). Refer to [Migrating from the V1 Hourly Usage APIs to V2](https://docs.datadoghq.com/account_management/guide/hourly-usage-migration/) for the associated migration guide.
-      operationId: GetUsageLambda
-      parameters:
-        - description: "Datetime in ISO-8601 format, UTC, precise to hour: [YYYY-MM-DDThh] for usage beginning at this hour."
-          in: query
-          name: start_hr
-          required: true
-          schema:
-            format: date-time
-            type: string
-        - description: "Datetime in ISO-8601 format, UTC, precise to hour: [YYYY-MM-DDThh] for usage ending **before** this hour."
-          in: query
-          name: end_hr
-          required: false
-          schema:
-            format: date-time
-            type: string
-      responses:
-        "200":
-          content:
-            application/json;datetime-format=rfc3339:
-              examples:
-                default:
-                  value:
-                    usage:
-                      - func_count: 10
-                        hour: "2024-01-01T00:00:00+00:00"
-                        invocations_sum: 100
-                        org_name: example-handle
-                        public_id: abc-123
-              schema:
-                $ref: "#/components/schemas/UsageLambdaResponse"
-          description: OK
-        "400":
-          content:
-            application/json;datetime-format=rfc3339:
-              schema:
-                $ref: "#/components/schemas/APIErrorResponse"
-          description: Bad Request
-        "403":
-          content:
-            application/json;datetime-format=rfc3339:
-              schema:
-                $ref: "#/components/schemas/APIErrorResponse"
-          description: Forbidden - User is not authorized
-        "429":
-          content:
-            application/json;datetime-format=rfc3339:
-              schema:
-                $ref: "#/components/schemas/APIErrorResponse"
-          description: Too many requests
-      security:
-        - apiKeyAuth: []
-          appKeyAuth: []
-        - AuthZ:
-            - usage_read
-      summary: Get hourly usage for Lambda
-      tags:
-        - Usage Metering
-      x-menu-order: 16
-      "x-permission":
-        operator: OR
-        permissions:
-          - usage_read
   /api/v1/usage/billable-summary:
     get:
       description: |-
@@ -44892,7 +43438,7 @@ paths:
           content:
             application/json;datetime-format=rfc3339:
               schema:
-                $ref: "#/components/schemas/APIErrorResponse"
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Too many requests
       security:
         - apiKeyAuth: []
@@ -44903,437 +43449,6 @@ paths:
       tags:
         - Usage Metering
       x-menu-order: 3
-      "x-permission":
-        operator: OR
-        permissions:
-          - usage_read
-  /api/v1/usage/ci-app:
-    get:
-      deprecated: true
-      description: |-
-        Get hourly usage for CI visibility (tests, pipeline, and spans).
-        **Note:** This endpoint has been deprecated. Hourly usage data for all products is now available in the [Get hourly usage by product family API](https://docs.datadoghq.com/api/latest/usage-metering/#get-hourly-usage-by-product-family). Refer to [Migrating from the V1 Hourly Usage APIs to V2](https://docs.datadoghq.com/account_management/guide/hourly-usage-migration/) for the associated migration guide.
-      operationId: GetUsageCIApp
-      parameters:
-        - description: "Datetime in ISO-8601 format, UTC, precise to hour: `[YYYY-MM-DDThh]` for usage beginning at this hour."
-          in: query
-          name: start_hr
-          required: true
-          schema:
-            format: date-time
-            type: string
-        - description: |-
-            Datetime in ISO-8601 format, UTC, precise to hour: `[YYYY-MM-DDThh]` for usage ending
-            **before** this hour.
-          in: query
-          name: end_hr
-          required: false
-          schema:
-            format: date-time
-            type: string
-      responses:
-        "200":
-          content:
-            application/json;datetime-format=rfc3339:
-              examples:
-                default:
-                  value:
-                    usage:
-                      - ci_pipeline_indexed_spans: 1000
-                        ci_test_indexed_spans: 2000
-                        ci_visibility_itr_committers: 5
-                        ci_visibility_pipeline_committers: 3
-                        ci_visibility_test_committers: 10
-                        org_name: example-handle
-                        public_id: abc-123
-              schema:
-                $ref: "#/components/schemas/UsageCIVisibilityResponse"
-          description: OK
-        "400":
-          content:
-            application/json;datetime-format=rfc3339:
-              schema:
-                $ref: "#/components/schemas/APIErrorResponse"
-          description: Bad Request
-        "403":
-          content:
-            application/json;datetime-format=rfc3339:
-              schema:
-                $ref: "#/components/schemas/APIErrorResponse"
-          description: Forbidden - User is not authorized
-        "429":
-          content:
-            application/json;datetime-format=rfc3339:
-              schema:
-                $ref: "#/components/schemas/APIErrorResponse"
-          description: Too many requests
-      security:
-        - apiKeyAuth: []
-          appKeyAuth: []
-        - AuthZ:
-            - usage_read
-      summary: Get hourly usage for CI visibility
-      tags:
-        - Usage Metering
-      x-menu-order: 31
-      "x-permission":
-        operator: OR
-        permissions:
-          - usage_read
-  /api/v1/usage/cspm:
-    get:
-      deprecated: true
-      description: |-
-        Get hourly usage for cloud security management (CSM) pro.
-        **Note:** This endpoint has been deprecated. Hourly usage data for all products is now available in the [Get hourly usage by product family API](https://docs.datadoghq.com/api/latest/usage-metering/#get-hourly-usage-by-product-family). Refer to [Migrating from the V1 Hourly Usage APIs to V2](https://docs.datadoghq.com/account_management/guide/hourly-usage-migration/) for the associated migration guide.
-      operationId: GetUsageCloudSecurityPostureManagement
-      parameters:
-        - description: "Datetime in ISO-8601 format, UTC, precise to hour: `[YYYY-MM-DDThh]` for usage beginning at this hour."
-          in: query
-          name: start_hr
-          required: true
-          schema:
-            format: date-time
-            type: string
-        - description: |-
-            Datetime in ISO-8601 format, UTC, precise to hour: `[YYYY-MM-DDThh]` for usage ending
-            **before** this hour.
-          in: query
-          name: end_hr
-          required: false
-          schema:
-            format: date-time
-            type: string
-      responses:
-        "200":
-          content:
-            application/json;datetime-format=rfc3339:
-              examples:
-                default:
-                  value:
-                    usage:
-                      - aws_host_count: 2.0
-                        azure_host_count: 1.0
-                        container_count: 10.0
-                        gcp_host_count: 1.0
-                        host_count: 5.0
-                        hour: "2024-01-01T00:00:00+00:00"
-                        org_name: example-handle
-                        public_id: abc-123
-              schema:
-                $ref: "#/components/schemas/UsageCloudSecurityPostureManagementResponse"
-          description: OK
-        "400":
-          content:
-            application/json;datetime-format=rfc3339:
-              schema:
-                $ref: "#/components/schemas/APIErrorResponse"
-          description: Bad Request
-        "403":
-          content:
-            application/json;datetime-format=rfc3339:
-              schema:
-                $ref: "#/components/schemas/APIErrorResponse"
-          description: Forbidden - User is not authorized
-        "429":
-          content:
-            application/json;datetime-format=rfc3339:
-              schema:
-                $ref: "#/components/schemas/APIErrorResponse"
-          description: Too many requests
-      security:
-        - apiKeyAuth: []
-          appKeyAuth: []
-        - AuthZ:
-            - usage_read
-      summary: Get hourly usage for CSM Pro
-      tags:
-        - Usage Metering
-      x-menu-order: 25
-      "x-permission":
-        operator: OR
-        permissions:
-          - usage_read
-  /api/v1/usage/cws:
-    get:
-      deprecated: true
-      description: |-
-        Get hourly usage for cloud workload security.
-        **Note:** This endpoint has been deprecated. Hourly usage data for all products is now available in the [Get hourly usage by product family API](https://docs.datadoghq.com/api/latest/usage-metering/#get-hourly-usage-by-product-family). Refer to [Migrating from the V1 Hourly Usage APIs to V2](https://docs.datadoghq.com/account_management/guide/hourly-usage-migration/) for the associated migration guide.
-      operationId: GetUsageCWS
-      parameters:
-        - description: "Datetime in ISO-8601 format, UTC, precise to hour: `[YYYY-MM-DDThh]` for usage beginning at this hour."
-          in: query
-          name: start_hr
-          required: true
-          schema:
-            format: date-time
-            type: string
-        - description: |-
-            Datetime in ISO-8601 format, UTC, precise to hour: `[YYYY-MM-DDThh]` for usage ending
-            **before** this hour.
-          in: query
-          name: end_hr
-          required: false
-          schema:
-            format: date-time
-            type: string
-      responses:
-        "200":
-          content:
-            application/json;datetime-format=rfc3339:
-              examples:
-                default:
-                  value:
-                    usage:
-                      - cws_container_count: 10
-                        cws_host_count: 5
-                        hour: "2024-01-01T00:00:00+00:00"
-                        org_name: example-handle
-                        public_id: abc-123
-              schema:
-                $ref: "#/components/schemas/UsageCWSResponse"
-          description: OK
-        "400":
-          content:
-            application/json;datetime-format=rfc3339:
-              schema:
-                $ref: "#/components/schemas/APIErrorResponse"
-          description: Bad Request
-        "403":
-          content:
-            application/json;datetime-format=rfc3339:
-              schema:
-                $ref: "#/components/schemas/APIErrorResponse"
-          description: Forbidden - User is not authorized
-        "429":
-          content:
-            application/json;datetime-format=rfc3339:
-              schema:
-                $ref: "#/components/schemas/APIErrorResponse"
-          description: Too many requests
-      security:
-        - apiKeyAuth: []
-          appKeyAuth: []
-        - AuthZ:
-            - usage_read
-      summary: Get hourly usage for cloud workload security
-      tags:
-        - Usage Metering
-      x-menu-order: 26
-      "x-permission":
-        operator: OR
-        permissions:
-          - usage_read
-  /api/v1/usage/dbm:
-    get:
-      deprecated: true
-      description: |-
-        Get hourly usage for database monitoring
-        **Note:** This endpoint has been deprecated. Hourly usage data for all products is now available in the [Get hourly usage by product family API](https://docs.datadoghq.com/api/latest/usage-metering/#get-hourly-usage-by-product-family). Refer to [Migrating from the V1 Hourly Usage APIs to V2](https://docs.datadoghq.com/account_management/guide/hourly-usage-migration/) for the associated migration guide.
-      operationId: GetUsageDBM
-      parameters:
-        - description: "Datetime in ISO-8601 format, UTC, precise to hour: `[YYYY-MM-DDThh]` for usage beginning at this hour."
-          in: query
-          name: start_hr
-          required: true
-          schema:
-            format: date-time
-            type: string
-        - description: |-
-            Datetime in ISO-8601 format, UTC, precise to hour: `[YYYY-MM-DDThh]` for usage ending
-            **before** this hour.
-          in: query
-          name: end_hr
-          required: false
-          schema:
-            format: date-time
-            type: string
-      responses:
-        "200":
-          content:
-            application/json;datetime-format=rfc3339:
-              examples:
-                default:
-                  value:
-                    usage:
-                      - dbm_host_count: 5
-                        dbm_queries_count: 100
-                        hour: "2024-01-01T00:00:00+00:00"
-                        org_name: example-handle
-                        public_id: abc-123
-              schema:
-                $ref: "#/components/schemas/UsageDBMResponse"
-          description: OK
-        "400":
-          content:
-            application/json;datetime-format=rfc3339:
-              schema:
-                $ref: "#/components/schemas/APIErrorResponse"
-          description: Bad Request
-        "403":
-          content:
-            application/json;datetime-format=rfc3339:
-              schema:
-                $ref: "#/components/schemas/APIErrorResponse"
-          description: Forbidden - User is not authorized
-        "429":
-          content:
-            application/json;datetime-format=rfc3339:
-              schema:
-                $ref: "#/components/schemas/APIErrorResponse"
-          description: Too many requests
-      security:
-        - apiKeyAuth: []
-          appKeyAuth: []
-        - AuthZ:
-            - usage_read
-      summary: Get hourly usage for database monitoring
-      tags:
-        - Usage Metering
-      x-menu-order: 27
-      "x-permission":
-        operator: OR
-        permissions:
-          - usage_read
-  /api/v1/usage/fargate:
-    get:
-      deprecated: true
-      description: |-
-        Get hourly usage for [Fargate](https://docs.datadoghq.com/integrations/ecs_fargate/).
-        **Note:** This endpoint has been deprecated. Hourly usage data for all products is now available in the [Get hourly usage by product family API](https://docs.datadoghq.com/api/latest/usage-metering/#get-hourly-usage-by-product-family). Refer to [Migrating from the V1 Hourly Usage APIs to V2](https://docs.datadoghq.com/account_management/guide/hourly-usage-migration/) for the associated migration guide.
-      operationId: GetUsageFargate
-      parameters:
-        - description: "Datetime in ISO-8601 format, UTC, precise to hour: [YYYY-MM-DDThh] for usage beginning at this hour."
-          in: query
-          name: start_hr
-          required: true
-          schema:
-            format: date-time
-            type: string
-        - description: "Datetime in ISO-8601 format, UTC, precise to hour: [YYYY-MM-DDThh] for usage ending **before** this hour."
-          in: query
-          name: end_hr
-          required: false
-          schema:
-            format: date-time
-            type: string
-      responses:
-        "200":
-          content:
-            application/json;datetime-format=rfc3339:
-              examples:
-                default:
-                  value:
-                    usage:
-                      - apm_fargate_count: 2
-                        hour: "2024-01-01T00:00:00+00:00"
-                        org_name: example-handle
-                        public_id: abc-123
-                        tasks_count: 5
-              schema:
-                $ref: "#/components/schemas/UsageFargateResponse"
-          description: OK
-        "400":
-          content:
-            application/json;datetime-format=rfc3339:
-              schema:
-                $ref: "#/components/schemas/APIErrorResponse"
-          description: Bad Request
-        "403":
-          content:
-            application/json;datetime-format=rfc3339:
-              schema:
-                $ref: "#/components/schemas/APIErrorResponse"
-          description: Forbidden - User is not authorized
-        "429":
-          content:
-            application/json;datetime-format=rfc3339:
-              schema:
-                $ref: "#/components/schemas/APIErrorResponse"
-          description: Too many requests
-      security:
-        - apiKeyAuth: []
-          appKeyAuth: []
-        - AuthZ:
-            - usage_read
-      summary: Get hourly usage for Fargate
-      tags:
-        - Usage Metering
-      x-menu-order: 15
-      "x-permission":
-        operator: OR
-        permissions:
-          - usage_read
-  /api/v1/usage/hosts:
-    get:
-      deprecated: true
-      description: |-
-        Get hourly usage for hosts and containers.
-        **Note:** This endpoint has been deprecated. Hourly usage data for all products is now available in the [Get hourly usage by product family API](https://docs.datadoghq.com/api/latest/usage-metering/#get-hourly-usage-by-product-family). Refer to [Migrating from the V1 Hourly Usage APIs to V2](https://docs.datadoghq.com/account_management/guide/hourly-usage-migration/) for the associated migration guide.
-      operationId: GetUsageHosts
-      parameters:
-        - description: "Datetime in ISO-8601 format, UTC, precise to hour: [YYYY-MM-DDThh] for usage beginning at this hour."
-          in: query
-          name: start_hr
-          required: true
-          schema:
-            format: date-time
-            type: string
-        - description: "Datetime in ISO-8601 format, UTC, precise to hour: [YYYY-MM-DDThh] for usage ending **before** this hour."
-          in: query
-          name: end_hr
-          required: false
-          schema:
-            format: date-time
-            type: string
-      responses:
-        "200":
-          content:
-            application/json;datetime-format=rfc3339:
-              examples:
-                default:
-                  value:
-                    usage:
-                      - agent_host_count: 1
-                        apm_host_count: 1
-                        aws_host_count: 0
-                        container_count: 2
-                        gcp_host_count: 0
-                        host_count: 1
-                        hour: "2024-01-01T00:00:00+00:00"
-                        org_name: example-handle
-                        public_id: abc-123
-              schema:
-                $ref: "#/components/schemas/UsageHostsResponse"
-          description: OK
-        "400":
-          content:
-            application/json;datetime-format=rfc3339:
-              schema:
-                $ref: "#/components/schemas/APIErrorResponse"
-          description: Bad Request
-        "403":
-          content:
-            application/json;datetime-format=rfc3339:
-              schema:
-                $ref: "#/components/schemas/APIErrorResponse"
-          description: Forbidden - User is not authorized
-        "429":
-          content:
-            application/json;datetime-format=rfc3339:
-              schema:
-                $ref: "#/components/schemas/APIErrorResponse"
-          description: Too many requests
-      security:
-        - apiKeyAuth: []
-          appKeyAuth: []
-        - AuthZ:
-            - usage_read
-      summary: Get hourly usage for hosts and containers
-      tags:
-        - Usage Metering
-      x-menu-order: 8
       "x-permission":
         operator: OR
         permissions:
@@ -45439,7 +43554,7 @@ paths:
           content:
             application/json;datetime-format=rfc3339:
               schema:
-                $ref: "#/components/schemas/APIErrorResponse"
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Too many requests
       security:
         - apiKeyAuth: []
@@ -45450,427 +43565,6 @@ paths:
       tags:
         - Usage Metering
       x-menu-order: 1
-      "x-permission":
-        operator: OR
-        permissions:
-          - usage_read
-  /api/v1/usage/incident-management:
-    get:
-      deprecated: true
-      description: |-
-        Get hourly usage for incident management.
-        **Note:** This endpoint has been deprecated. Hourly usage data for all products is now available in the [Get hourly usage by product family API](https://docs.datadoghq.com/api/latest/usage-metering/#get-hourly-usage-by-product-family). Refer to [Migrating from the V1 Hourly Usage APIs to V2](https://docs.datadoghq.com/account_management/guide/hourly-usage-migration/) for the associated migration guide.
-      operationId: GetIncidentManagement
-      parameters:
-        - description: "Datetime in ISO-8601 format, UTC, precise to hour: `[YYYY-MM-DDThh]` for usage beginning at this hour."
-          in: query
-          name: start_hr
-          required: true
-          schema:
-            format: date-time
-            type: string
-        - description: |-
-            Datetime in ISO-8601 format, UTC, precise to hour: `[YYYY-MM-DDThh]` for usage ending
-            **before** this hour.
-          in: query
-          name: end_hr
-          required: false
-          schema:
-            format: date-time
-            type: string
-      responses:
-        "200":
-          content:
-            application/json;datetime-format=rfc3339:
-              examples:
-                default:
-                  value:
-                    usage:
-                      - hour: "2024-01-01T00:00:00+00:00"
-                        monthly_active_users: 5
-                        org_name: example-handle
-                        public_id: abc-123
-              schema:
-                $ref: "#/components/schemas/UsageIncidentManagementResponse"
-          description: OK
-        "400":
-          content:
-            application/json;datetime-format=rfc3339:
-              schema:
-                $ref: "#/components/schemas/APIErrorResponse"
-          description: Bad Request
-        "403":
-          content:
-            application/json;datetime-format=rfc3339:
-              schema:
-                $ref: "#/components/schemas/APIErrorResponse"
-          description: Forbidden - User is not authorized
-        "429":
-          content:
-            application/json;datetime-format=rfc3339:
-              schema:
-                $ref: "#/components/schemas/APIErrorResponse"
-          description: Too many requests
-      security:
-        - apiKeyAuth: []
-          appKeyAuth: []
-        - AuthZ:
-            - usage_read
-      summary: Get hourly usage for incident management
-      tags:
-        - Usage Metering
-      x-menu-order: 23
-      "x-permission":
-        operator: OR
-        permissions:
-          - usage_read
-  /api/v1/usage/indexed-spans:
-    get:
-      deprecated: true
-      description: |-
-        Get hourly usage for indexed spans.
-        **Note:** This endpoint has been deprecated. Hourly usage data for all products is now available in the [Get hourly usage by product family API](https://docs.datadoghq.com/api/latest/usage-metering/#get-hourly-usage-by-product-family). Refer to [Migrating from the V1 Hourly Usage APIs to V2](https://docs.datadoghq.com/account_management/guide/hourly-usage-migration/) for the associated migration guide.
-      operationId: GetUsageIndexedSpans
-      parameters:
-        - description: "Datetime in ISO-8601 format, UTC, precise to hour: `[YYYY-MM-DDThh]` for usage beginning at this hour."
-          in: query
-          name: start_hr
-          required: true
-          schema:
-            format: date-time
-            type: string
-        - description: |-
-            Datetime in ISO-8601 format, UTC, precise to hour: `[YYYY-MM-DDThh]` for usage ending **before** this hour.
-          in: query
-          name: end_hr
-          required: false
-          schema:
-            format: date-time
-            type: string
-      responses:
-        "200":
-          content:
-            application/json;datetime-format=rfc3339:
-              examples:
-                default:
-                  value:
-                    usage:
-                      - hour: "2024-01-01T00:00:00+00:00"
-                        indexed_events_count: 500
-                        org_name: example-handle
-                        public_id: abc-123
-              schema:
-                $ref: "#/components/schemas/UsageIndexedSpansResponse"
-          description: OK
-        "400":
-          content:
-            application/json;datetime-format=rfc3339:
-              schema:
-                $ref: "#/components/schemas/APIErrorResponse"
-          description: Bad Request
-        "403":
-          content:
-            application/json;datetime-format=rfc3339:
-              schema:
-                $ref: "#/components/schemas/APIErrorResponse"
-          description: Forbidden - User is not authorized
-        "429":
-          content:
-            application/json;datetime-format=rfc3339:
-              schema:
-                $ref: "#/components/schemas/APIErrorResponse"
-          description: Too many requests
-      security:
-        - apiKeyAuth: []
-          appKeyAuth: []
-        - AuthZ:
-            - usage_read
-      summary: Get hourly usage for indexed spans
-      tags:
-        - Usage Metering
-      x-menu-order: 11
-      "x-permission":
-        operator: OR
-        permissions:
-          - usage_read
-  /api/v1/usage/ingested-spans:
-    get:
-      deprecated: true
-      description: |-
-        Get hourly usage for ingested spans.
-        **Note:** This endpoint has been deprecated. Hourly usage data for all products is now available in the [Get hourly usage by product family API](https://docs.datadoghq.com/api/latest/usage-metering/#get-hourly-usage-by-product-family). Refer to [Migrating from the V1 Hourly Usage APIs to V2](https://docs.datadoghq.com/account_management/guide/hourly-usage-migration/) for the associated migration guide.
-      operationId: GetIngestedSpans
-      parameters:
-        - description: "Datetime in ISO-8601 format, UTC, precise to hour: `[YYYY-MM-DDThh]` for usage beginning at this hour."
-          in: query
-          name: start_hr
-          required: true
-          schema:
-            format: date-time
-            type: string
-        - description: |-
-            Datetime in ISO-8601 format, UTC, precise to hour: `[YYYY-MM-DDThh]` for usage ending
-            **before** this hour.
-          in: query
-          name: end_hr
-          required: false
-          schema:
-            format: date-time
-            type: string
-      responses:
-        "200":
-          content:
-            application/json;datetime-format=rfc3339:
-              examples:
-                default:
-                  value:
-                    usage:
-                      - hour: "2024-01-01T00:00:00+00:00"
-                        ingested_events_bytes: 1000000
-                        org_name: example-handle
-                        public_id: abc-123
-              schema:
-                $ref: "#/components/schemas/UsageIngestedSpansResponse"
-          description: OK
-        "400":
-          content:
-            application/json;datetime-format=rfc3339:
-              schema:
-                $ref: "#/components/schemas/APIErrorResponse"
-          description: Bad Request
-        "403":
-          content:
-            application/json;datetime-format=rfc3339:
-              schema:
-                $ref: "#/components/schemas/APIErrorResponse"
-          description: Forbidden - User is not authorized
-        "429":
-          content:
-            application/json;datetime-format=rfc3339:
-              schema:
-                $ref: "#/components/schemas/APIErrorResponse"
-          description: Too many requests
-      security:
-        - apiKeyAuth: []
-          appKeyAuth: []
-        - AuthZ:
-            - usage_read
-      summary: Get hourly usage for ingested spans
-      tags:
-        - Usage Metering
-      x-menu-order: 22
-      "x-permission":
-        operator: OR
-        permissions:
-          - usage_read
-  /api/v1/usage/iot:
-    get:
-      deprecated: true
-      description: |-
-        Get hourly usage for IoT.
-        **Note:** This endpoint has been deprecated. Hourly usage data for all products is now available in the [Get hourly usage by product family API](https://docs.datadoghq.com/api/latest/usage-metering/#get-hourly-usage-by-product-family). Refer to [Migrating from the V1 Hourly Usage APIs to V2](https://docs.datadoghq.com/account_management/guide/hourly-usage-migration/) for the associated migration guide.
-      operationId: GetUsageInternetOfThings
-      parameters:
-        - description: "Datetime in ISO-8601 format, UTC, precise to hour: `[YYYY-MM-DDThh]` for usage beginning at this hour."
-          in: query
-          name: start_hr
-          required: true
-          schema:
-            format: date-time
-            type: string
-        - description: |-
-            Datetime in ISO-8601 format, UTC, precise to hour: `[YYYY-MM-DDThh]` for usage ending
-            **before** this hour.
-          in: query
-          name: end_hr
-          required: false
-          schema:
-            format: date-time
-            type: string
-      responses:
-        "200":
-          content:
-            application/json;datetime-format=rfc3339:
-              examples:
-                default:
-                  value:
-                    usage:
-                      - hour: "2024-01-01T00:00:00+00:00"
-                        iot_device_count: 100
-                        org_name: example-handle
-                        public_id: abc-123
-              schema:
-                $ref: "#/components/schemas/UsageIoTResponse"
-          description: OK
-        "400":
-          content:
-            application/json;datetime-format=rfc3339:
-              schema:
-                $ref: "#/components/schemas/APIErrorResponse"
-          description: Bad Request
-        "403":
-          content:
-            application/json;datetime-format=rfc3339:
-              schema:
-                $ref: "#/components/schemas/APIErrorResponse"
-          description: Forbidden - User is not authorized
-        "429":
-          content:
-            application/json;datetime-format=rfc3339:
-              schema:
-                $ref: "#/components/schemas/APIErrorResponse"
-          description: Too many requests
-      security:
-        - apiKeyAuth: []
-          appKeyAuth: []
-        - AuthZ:
-            - usage_read
-      summary: Get hourly usage for IoT
-      tags:
-        - Usage Metering
-      x-menu-order: 24
-      "x-permission":
-        operator: OR
-        permissions:
-          - usage_read
-  /api/v1/usage/logs:
-    get:
-      deprecated: true
-      description: |-
-        Get hourly usage for logs.
-        **Note:** This endpoint has been deprecated. Hourly usage data for all products is now available in the [Get hourly usage by product family API](https://docs.datadoghq.com/api/latest/usage-metering/#get-hourly-usage-by-product-family). Refer to [Migrating from the V1 Hourly Usage APIs to V2](https://docs.datadoghq.com/account_management/guide/hourly-usage-migration/) for the associated migration guide.
-      operationId: GetUsageLogs
-      parameters:
-        - description: "Datetime in ISO-8601 format, UTC, precise to hour: [YYYY-MM-DDThh] for usage beginning at this hour."
-          in: query
-          name: start_hr
-          required: true
-          schema:
-            format: date-time
-            type: string
-        - description: "Datetime in ISO-8601 format, UTC, precise to hour: [YYYY-MM-DDThh] for usage ending **before** this hour."
-          in: query
-          name: end_hr
-          required: false
-          schema:
-            format: date-time
-            type: string
-      responses:
-        "200":
-          content:
-            application/json;datetime-format=rfc3339:
-              examples:
-                default:
-                  value:
-                    usage:
-                      - billable_ingested_bytes: 100
-                        hour: "2024-01-01T00:00:00+00:00"
-                        indexed_events_count: 10
-                        ingested_events_bytes: 200
-                        org_name: example-handle
-                        public_id: abc-123
-              schema:
-                $ref: "#/components/schemas/UsageLogsResponse"
-          description: OK
-        "400":
-          content:
-            application/json;datetime-format=rfc3339:
-              schema:
-                $ref: "#/components/schemas/APIErrorResponse"
-          description: Bad Request
-        "403":
-          content:
-            application/json;datetime-format=rfc3339:
-              schema:
-                $ref: "#/components/schemas/APIErrorResponse"
-          description: Forbidden - User is not authorized
-        "429":
-          content:
-            application/json;datetime-format=rfc3339:
-              schema:
-                $ref: "#/components/schemas/APIErrorResponse"
-          description: Too many requests
-      security:
-        - apiKeyAuth: []
-          appKeyAuth: []
-        - AuthZ:
-            - usage_read
-      summary: Get hourly usage for logs
-      tags:
-        - Usage Metering
-      x-menu-order: 9
-      "x-permission":
-        operator: OR
-        permissions:
-          - usage_read
-  /api/v1/usage/logs-by-retention:
-    get:
-      deprecated: true
-      description: |-
-        Get hourly usage for indexed logs by retention period.
-        **Note:** This endpoint has been deprecated. Hourly usage data for all products is now available in the [Get hourly usage by product family API](https://docs.datadoghq.com/api/latest/usage-metering/#get-hourly-usage-by-product-family). Refer to [Migrating from the V1 Hourly Usage APIs to V2](https://docs.datadoghq.com/account_management/guide/hourly-usage-migration/) for the associated migration guide.
-      operationId: GetUsageLogsByRetention
-      parameters:
-        - description: "Datetime in ISO-8601 format, UTC, precise to hour: `[YYYY-MM-DDThh]` for usage beginning at this hour."
-          in: query
-          name: start_hr
-          required: true
-          schema:
-            format: date-time
-            type: string
-        - description: |-
-            Datetime in ISO-8601 format, UTC, precise to hour: `[YYYY-MM-DDThh]` for usage ending
-            **before** this hour.
-          in: query
-          name: end_hr
-          required: false
-          schema:
-            format: date-time
-            type: string
-      responses:
-        "200":
-          content:
-            application/json;datetime-format=rfc3339:
-              examples:
-                default:
-                  value:
-                    usage:
-                      - indexed_events_count: 100
-                        live_indexed_events_count: 80
-                        org_name: example-handle
-                        public_id: abc-123
-                        rehydrated_indexed_events_count: 20
-                        retention: "15"
-              schema:
-                $ref: "#/components/schemas/UsageLogsByRetentionResponse"
-          description: OK
-        "400":
-          content:
-            application/json;datetime-format=rfc3339:
-              schema:
-                $ref: "#/components/schemas/APIErrorResponse"
-          description: Bad Request
-        "403":
-          content:
-            application/json;datetime-format=rfc3339:
-              schema:
-                $ref: "#/components/schemas/APIErrorResponse"
-          description: Forbidden - User is not authorized
-        "429":
-          content:
-            application/json;datetime-format=rfc3339:
-              schema:
-                $ref: "#/components/schemas/APIErrorResponse"
-          description: Too many requests
-      security:
-        - apiKeyAuth: []
-          appKeyAuth: []
-        - AuthZ:
-            - usage_read
-      summary: Get hourly logs usage by retention
-      tags:
-        - Usage Metering
-      x-menu-order: 7
       "x-permission":
         operator: OR
         permissions:
@@ -45937,7 +43631,7 @@ paths:
           content:
             application/json;datetime-format=rfc3339:
               schema:
-                $ref: "#/components/schemas/APIErrorResponse"
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Too many requests
       security:
         - apiKeyAuth: []
@@ -46078,7 +43772,7 @@ paths:
           content:
             application/json;datetime-format=rfc3339:
               schema:
-                $ref: "#/components/schemas/APIErrorResponse"
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Too many requests
       security:
         - apiKeyAuth: []
@@ -46089,571 +43783,6 @@ paths:
       tags:
         - Usage Metering
       x-menu-order: 2
-      "x-permission":
-        operator: OR
-        permissions:
-          - usage_read
-  /api/v1/usage/network_flows:
-    get:
-      deprecated: true
-      description: |-
-        Get hourly usage for network flows.
-        **Note:** This endpoint has been deprecated. Hourly usage data for all products is now available in the [Get hourly usage by product family API](https://docs.datadoghq.com/api/latest/usage-metering/#get-hourly-usage-by-product-family). Refer to [Migrating from the V1 Hourly Usage APIs to V2](https://docs.datadoghq.com/account_management/guide/hourly-usage-migration/) for the associated migration guide.
-      operationId: GetUsageNetworkFlows
-      parameters:
-        - description: "Datetime in ISO-8601 format, UTC, precise to hour: `[YYYY-MM-DDThh]` for usage beginning at this hour."
-          in: query
-          name: start_hr
-          required: true
-          schema:
-            format: date-time
-            type: string
-        - description: |-
-            Datetime in ISO-8601 format, UTC, precise to hour: `[YYYY-MM-DDThh]` for usage ending
-            **before** this hour.
-          in: query
-          name: end_hr
-          required: false
-          schema:
-            format: date-time
-            type: string
-      responses:
-        "200":
-          content:
-            application/json;datetime-format=rfc3339:
-              examples:
-                default:
-                  value:
-                    usage:
-                      - hour: "2024-01-01T00:00:00+00:00"
-                        indexed_events_count: 200
-                        org_name: example-handle
-                        public_id: abc-123
-              schema:
-                $ref: "#/components/schemas/UsageNetworkFlowsResponse"
-          description: OK
-        "400":
-          content:
-            application/json;datetime-format=rfc3339:
-              schema:
-                $ref: "#/components/schemas/APIErrorResponse"
-          description: Bad Request
-        "403":
-          content:
-            application/json;datetime-format=rfc3339:
-              schema:
-                $ref: "#/components/schemas/APIErrorResponse"
-          description: Forbidden - User is not authorized
-        "429":
-          content:
-            application/json;datetime-format=rfc3339:
-              schema:
-                $ref: "#/components/schemas/APIErrorResponse"
-          description: Too many requests
-      security:
-        - apiKeyAuth: []
-          appKeyAuth: []
-        - AuthZ:
-            - usage_read
-      summary: get hourly usage for network flows
-      tags:
-        - Usage Metering
-      x-menu-order: 19
-      "x-permission":
-        operator: OR
-        permissions:
-          - usage_read
-  /api/v1/usage/network_hosts:
-    get:
-      deprecated: true
-      description: |-
-        Get hourly usage for network hosts.
-        **Note:** This endpoint has been deprecated. Hourly usage data for all products is now available in the [Get hourly usage by product family API](https://docs.datadoghq.com/api/latest/usage-metering/#get-hourly-usage-by-product-family). Refer to [Migrating from the V1 Hourly Usage APIs to V2](https://docs.datadoghq.com/account_management/guide/hourly-usage-migration/) for the associated migration guide.
-      operationId: GetUsageNetworkHosts
-      parameters:
-        - description: "Datetime in ISO-8601 format, UTC, precise to hour: [YYYY-MM-DDThh] for usage beginning at this hour."
-          in: query
-          name: start_hr
-          required: true
-          schema:
-            format: date-time
-            type: string
-        - description: "Datetime in ISO-8601 format, UTC, precise to hour: [YYYY-MM-DDThh] for usage ending **before** this hour."
-          in: query
-          name: end_hr
-          required: false
-          schema:
-            format: date-time
-            type: string
-      responses:
-        "200":
-          content:
-            application/json;datetime-format=rfc3339:
-              examples:
-                default:
-                  value:
-                    usage:
-                      - host_count: 5
-                        hour: "2024-01-01T00:00:00+00:00"
-                        org_name: example-handle
-                        public_id: abc-123
-              schema:
-                $ref: "#/components/schemas/UsageNetworkHostsResponse"
-          description: OK
-        "400":
-          content:
-            application/json;datetime-format=rfc3339:
-              schema:
-                $ref: "#/components/schemas/APIErrorResponse"
-          description: Bad Request
-        "403":
-          content:
-            application/json;datetime-format=rfc3339:
-              schema:
-                $ref: "#/components/schemas/APIErrorResponse"
-          description: Forbidden - User is not authorized
-        "429":
-          content:
-            application/json;datetime-format=rfc3339:
-              schema:
-                $ref: "#/components/schemas/APIErrorResponse"
-          description: Too many requests
-      security:
-        - apiKeyAuth: []
-          appKeyAuth: []
-        - AuthZ:
-            - usage_read
-      summary: Get hourly usage for network hosts
-      tags:
-        - Usage Metering
-      x-menu-order: 18
-      "x-permission":
-        operator: OR
-        permissions:
-          - usage_read
-  /api/v1/usage/online-archive:
-    get:
-      deprecated: true
-      description: |-
-        Get hourly usage for online archive.
-        **Note:** This endpoint has been deprecated. Hourly usage data for all products is now available in the [Get hourly usage by product family API](https://docs.datadoghq.com/api/latest/usage-metering/#get-hourly-usage-by-product-family). Refer to [Migrating from the V1 Hourly Usage APIs to V2](https://docs.datadoghq.com/account_management/guide/hourly-usage-migration/) for the associated migration guide.
-      operationId: GetUsageOnlineArchive
-      parameters:
-        - description: "Datetime in ISO-8601 format, UTC, precise to hour: `[YYYY-MM-DDThh]` for usage beginning at this hour."
-          in: query
-          name: start_hr
-          required: true
-          schema:
-            format: date-time
-            type: string
-        - description: |-
-            Datetime in ISO-8601 format, UTC, precise to hour: `[YYYY-MM-DDThh]` for usage ending
-            **before** this hour.
-          in: query
-          name: end_hr
-          required: false
-          schema:
-            format: date-time
-            type: string
-      responses:
-        "200":
-          content:
-            application/json;datetime-format=rfc3339:
-              examples:
-                default:
-                  value:
-                    usage:
-                      - hour: "2024-01-01T00:00:00+00:00"
-                        online_archive_events_count: 5000
-                        org_name: example-handle
-                        public_id: abc-123
-              schema:
-                $ref: "#/components/schemas/UsageOnlineArchiveResponse"
-          description: OK
-        "400":
-          content:
-            application/json;datetime-format=rfc3339:
-              schema:
-                $ref: "#/components/schemas/APIErrorResponse"
-          description: Bad Request
-        "403":
-          content:
-            application/json;datetime-format=rfc3339:
-              schema:
-                $ref: "#/components/schemas/APIErrorResponse"
-          description: Forbidden - User is not authorized
-        "429":
-          content:
-            application/json;datetime-format=rfc3339:
-              schema:
-                $ref: "#/components/schemas/APIErrorResponse"
-          description: Too many requests
-      security:
-        - apiKeyAuth: []
-          appKeyAuth: []
-        - AuthZ:
-            - usage_read
-      summary: Get hourly usage for online archive
-      tags:
-        - Usage Metering
-      x-menu-order: 32
-      "x-permission":
-        operator: OR
-        permissions:
-          - usage_read
-  /api/v1/usage/profiling:
-    get:
-      deprecated: true
-      description: |-
-        Get hourly usage for profiled hosts.
-        **Note:** This endpoint has been deprecated. Hourly usage data for all products is now available in the [Get hourly usage by product family API](https://docs.datadoghq.com/api/latest/usage-metering/#get-hourly-usage-by-product-family). Refer to [Migrating from the V1 Hourly Usage APIs to V2](https://docs.datadoghq.com/account_management/guide/hourly-usage-migration/) for the associated migration guide.
-      operationId: GetUsageProfiling
-      parameters:
-        - description: "Datetime in ISO-8601 format, UTC, precise to hour: `[YYYY-MM-DDThh]` for usage beginning at this hour."
-          in: query
-          name: start_hr
-          required: true
-          schema:
-            format: date-time
-            type: string
-        - description: |-
-            Datetime in ISO-8601 format, UTC, precise to hour: `[YYYY-MM-DDThh]` for usage ending
-            **before** this hour.
-          in: query
-          name: end_hr
-          required: false
-          schema:
-            format: date-time
-            type: string
-      responses:
-        "200":
-          content:
-            application/json;datetime-format=rfc3339:
-              examples:
-                default:
-                  value:
-                    usage:
-                      - avg_container_agent_count: 2
-                        host_count: 5
-                        hour: "2024-01-01T00:00:00+00:00"
-                        org_name: example-handle
-                        public_id: abc-123
-              schema:
-                $ref: "#/components/schemas/UsageProfilingResponse"
-          description: OK
-        "400":
-          content:
-            application/json;datetime-format=rfc3339:
-              schema:
-                $ref: "#/components/schemas/APIErrorResponse"
-          description: Bad Request
-        "403":
-          content:
-            application/json;datetime-format=rfc3339:
-              schema:
-                $ref: "#/components/schemas/APIErrorResponse"
-          description: Forbidden - User is not authorized
-        "429":
-          content:
-            application/json;datetime-format=rfc3339:
-              schema:
-                $ref: "#/components/schemas/APIErrorResponse"
-          description: Too many requests
-      security:
-        - apiKeyAuth: []
-          appKeyAuth: []
-        - AuthZ:
-            - usage_read
-      summary: Get hourly usage for profiled hosts
-      tags:
-        - Usage Metering
-      x-menu-order: 30
-      "x-permission":
-        operator: OR
-        permissions:
-          - usage_read
-  /api/v1/usage/rum:
-    get:
-      deprecated: true
-      description: |-
-        Get hourly usage for [RUM](https://docs.datadoghq.com/real_user_monitoring/) Units.
-        **Note:** This endpoint has been deprecated. Hourly usage data for all products is now available in the [Get hourly usage by product family API](https://docs.datadoghq.com/api/latest/usage-metering/#get-hourly-usage-by-product-family). Refer to [Migrating from the V1 Hourly Usage APIs to V2](https://docs.datadoghq.com/account_management/guide/hourly-usage-migration/) for the associated migration guide.
-      operationId: GetUsageRumUnits
-      parameters:
-        - description: "Datetime in ISO-8601 format, UTC, precise to hour: [YYYY-MM-DDThh] for usage beginning at this hour."
-          in: query
-          name: start_hr
-          required: true
-          schema:
-            format: date-time
-            type: string
-        - description: "Datetime in ISO-8601 format, UTC, precise to hour: [YYYY-MM-DDThh] for usage ending **before** this hour."
-          in: query
-          name: end_hr
-          required: false
-          schema:
-            format: date-time
-            type: string
-      responses:
-        "200":
-          content:
-            application/json;datetime-format=rfc3339:
-              examples:
-                default:
-                  value:
-                    usage:
-                      - browser_rum_units: 50
-                        mobile_rum_units: 50
-                        org_name: example-handle
-                        public_id: abc-123
-                        rum_units: 100
-              schema:
-                $ref: "#/components/schemas/UsageRumUnitsResponse"
-          description: OK
-        "400":
-          content:
-            application/json;datetime-format=rfc3339:
-              schema:
-                $ref: "#/components/schemas/APIErrorResponse"
-          description: Bad Request
-        "403":
-          content:
-            application/json;datetime-format=rfc3339:
-              schema:
-                $ref: "#/components/schemas/APIErrorResponse"
-          description: Forbidden - User is not authorized
-        "429":
-          content:
-            application/json;datetime-format=rfc3339:
-              schema:
-                $ref: "#/components/schemas/APIErrorResponse"
-          description: Too many requests
-      security:
-        - apiKeyAuth: []
-          appKeyAuth: []
-        - AuthZ:
-            - usage_read
-      summary: Get hourly usage for RUM units
-      tags:
-        - Usage Metering
-      x-menu-order: 29
-      "x-permission":
-        operator: OR
-        permissions:
-          - usage_read
-  /api/v1/usage/rum_sessions:
-    get:
-      deprecated: true
-      description: |-
-        Get hourly usage for [RUM](https://docs.datadoghq.com/real_user_monitoring/) Sessions.
-        **Note:** This endpoint has been deprecated. Hourly usage data for all products is now available in the [Get hourly usage by product family API](https://docs.datadoghq.com/api/latest/usage-metering/#get-hourly-usage-by-product-family). Refer to [Migrating from the V1 Hourly Usage APIs to V2](https://docs.datadoghq.com/account_management/guide/hourly-usage-migration/) for the associated migration guide.
-      operationId: GetUsageRumSessions
-      parameters:
-        - description: "Datetime in ISO-8601 format, UTC, precise to hour: [YYYY-MM-DDThh] for usage beginning at this hour."
-          in: query
-          name: start_hr
-          required: true
-          schema:
-            format: date-time
-            type: string
-        - description: "Datetime in ISO-8601 format, UTC, precise to hour: [YYYY-MM-DDThh] for usage ending **before** this hour."
-          in: query
-          name: end_hr
-          required: false
-          schema:
-            format: date-time
-            type: string
-        - description: "RUM type: `[browser, mobile]`. Defaults to `browser`."
-          in: query
-          name: type
-          required: false
-          schema:
-            type: string
-      responses:
-        "200":
-          content:
-            application/json;datetime-format=rfc3339:
-              examples:
-                default:
-                  value:
-                    usage:
-                      - hour: "2024-01-01T00:00:00+00:00"
-                        org_name: example-handle
-                        public_id: abc-123
-                        replay_session_count: 10
-                        session_count: 100
-              schema:
-                $ref: "#/components/schemas/UsageRumSessionsResponse"
-          description: OK
-        "400":
-          content:
-            application/json;datetime-format=rfc3339:
-              schema:
-                $ref: "#/components/schemas/APIErrorResponse"
-          description: Bad Request
-        "403":
-          content:
-            application/json;datetime-format=rfc3339:
-              schema:
-                $ref: "#/components/schemas/APIErrorResponse"
-          description: Forbidden - User is not authorized
-        "429":
-          content:
-            application/json;datetime-format=rfc3339:
-              schema:
-                $ref: "#/components/schemas/APIErrorResponse"
-          description: Too many requests
-      security:
-        - apiKeyAuth: []
-          appKeyAuth: []
-        - AuthZ:
-            - usage_read
-      summary: Get hourly usage for RUM sessions
-      tags:
-        - Usage Metering
-      x-menu-order: 17
-      "x-permission":
-        operator: OR
-        permissions:
-          - usage_read
-  /api/v1/usage/sds:
-    get:
-      deprecated: true
-      description: |-
-        Get hourly usage for sensitive data scanner.
-        **Note:** This endpoint has been deprecated. Hourly usage data for all products is now available in the [Get hourly usage by product family API](https://docs.datadoghq.com/api/latest/usage-metering/#get-hourly-usage-by-product-family). Refer to [Migrating from the V1 Hourly Usage APIs to V2](https://docs.datadoghq.com/account_management/guide/hourly-usage-migration/) for the associated migration guide.
-      operationId: GetUsageSDS
-      parameters:
-        - description: |-
-            Datetime in ISO-8601 format, UTC, precise to hour: `[YYYY-MM-DDThh]` for usage beginning at this hour.
-          in: query
-          name: start_hr
-          required: true
-          schema:
-            format: date-time
-            type: string
-        - description: |-
-            Datetime in ISO-8601 format, UTC, precise to hour: `[YYYY-MM-DDThh]` for usage ending
-            **before** this hour.
-          in: query
-          name: end_hr
-          required: false
-          schema:
-            format: date-time
-            type: string
-      responses:
-        "200":
-          content:
-            application/json;datetime-format=rfc3339:
-              examples:
-                default:
-                  value:
-                    usage:
-                      - hour: "2024-01-01T00:00:00+00:00"
-                        logs_scanned_bytes: 1000000
-                        org_name: example-handle
-                        public_id: abc-123
-                        total_scanned_bytes: 2000000
-              schema:
-                $ref: "#/components/schemas/UsageSDSResponse"
-          description: OK
-        "400":
-          content:
-            application/json;datetime-format=rfc3339:
-              schema:
-                $ref: "#/components/schemas/APIErrorResponse"
-          description: Bad Request
-        "403":
-          content:
-            application/json;datetime-format=rfc3339:
-              schema:
-                $ref: "#/components/schemas/APIErrorResponse"
-          description: Forbidden - User is not authorized
-        "429":
-          content:
-            application/json;datetime-format=rfc3339:
-              schema:
-                $ref: "#/components/schemas/APIErrorResponse"
-          description: Too many requests
-      security:
-        - apiKeyAuth: []
-          appKeyAuth: []
-        - AuthZ:
-            - usage_read
-      summary: Get hourly usage for sensitive data scanner
-      tags:
-        - Usage Metering
-      x-menu-order: 28
-      "x-permission":
-        operator: OR
-        permissions:
-          - usage_read
-  /api/v1/usage/snmp:
-    get:
-      deprecated: true
-      description: |-
-        Get hourly usage for SNMP devices.
-        **Note:** This endpoint has been deprecated. Hourly usage data for all products is now available in the [Get hourly usage by product family API](https://docs.datadoghq.com/api/latest/usage-metering/#get-hourly-usage-by-product-family). Refer to [Migrating from the V1 Hourly Usage APIs to V2](https://docs.datadoghq.com/account_management/guide/hourly-usage-migration/) for the associated migration guide.
-      operationId: GetUsageSNMP
-      parameters:
-        - description: "Datetime in ISO-8601 format, UTC, precise to hour: `[YYYY-MM-DDThh]` for usage beginning at this hour."
-          in: query
-          name: start_hr
-          required: true
-          schema:
-            format: date-time
-            type: string
-        - description: |-
-            Datetime in ISO-8601 format, UTC, precise to hour: `[YYYY-MM-DDThh]` for usage ending
-            **before** this hour.
-          in: query
-          name: end_hr
-          required: false
-          schema:
-            format: date-time
-            type: string
-      responses:
-        "200":
-          content:
-            application/json;datetime-format=rfc3339:
-              examples:
-                default:
-                  value:
-                    usage:
-                      - hour: "2024-01-01T00:00:00+00:00"
-                        org_name: example-handle
-                        public_id: abc-123
-                        snmp_devices: 10
-              schema:
-                $ref: "#/components/schemas/UsageSNMPResponse"
-          description: OK
-        "400":
-          content:
-            application/json;datetime-format=rfc3339:
-              schema:
-                $ref: "#/components/schemas/APIErrorResponse"
-          description: Bad Request
-        "403":
-          content:
-            application/json;datetime-format=rfc3339:
-              schema:
-                $ref: "#/components/schemas/APIErrorResponse"
-          description: Forbidden - User is not authorized
-        "429":
-          content:
-            application/json;datetime-format=rfc3339:
-              schema:
-                $ref: "#/components/schemas/APIErrorResponse"
-          description: Too many requests
-      security:
-        - apiKeyAuth: []
-          appKeyAuth: []
-        - AuthZ:
-            - usage_read
-      summary: Get hourly usage for SNMP devices
-      tags:
-        - Usage Metering
-      x-menu-order: 21
       "x-permission":
         operator: OR
         permissions:
@@ -46737,7 +43866,7 @@ paths:
           content:
             application/json;datetime-format=rfc3339:
               schema:
-                $ref: "#/components/schemas/APIErrorResponse"
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Too many requests
       security:
         - apiKeyAuth: []
@@ -46748,280 +43877,6 @@ paths:
       tags:
         - Usage Metering
       x-menu-order: 5
-      "x-permission":
-        operator: OR
-        permissions:
-          - usage_read
-  /api/v1/usage/synthetics:
-    get:
-      deprecated: true
-      description: |-
-        Get hourly usage for [synthetics checks](https://docs.datadoghq.com/synthetics/).
-        **Note:** This endpoint has been deprecated. Hourly usage data for all products is now available in the [Get hourly usage by product family API](https://docs.datadoghq.com/api/latest/usage-metering/#get-hourly-usage-by-product-family). Refer to [Migrating from the V1 Hourly Usage APIs to V2](https://docs.datadoghq.com/account_management/guide/hourly-usage-migration/) for the associated migration guide.
-      operationId: GetUsageSynthetics
-      parameters:
-        - description: "Datetime in ISO-8601 format, UTC, precise to hour: [YYYY-MM-DDThh] for usage beginning at this hour."
-          in: query
-          name: start_hr
-          required: true
-          schema:
-            format: date-time
-            type: string
-        - description: "Datetime in ISO-8601 format, UTC, precise to hour: [YYYY-MM-DDThh] for usage ending **before** this hour."
-          in: query
-          name: end_hr
-          required: false
-          schema:
-            format: date-time
-            type: string
-      responses:
-        "200":
-          content:
-            application/json;datetime-format=rfc3339:
-              examples:
-                default:
-                  value:
-                    usage:
-                      - check_calls_count: 50
-                        hour: "2024-01-01T00:00:00+00:00"
-                        org_name: example-handle
-                        public_id: abc-123
-              schema:
-                $ref: "#/components/schemas/UsageSyntheticsResponse"
-          description: OK
-        "400":
-          content:
-            application/json;datetime-format=rfc3339:
-              schema:
-                $ref: "#/components/schemas/APIErrorResponse"
-          description: Bad Request
-        "403":
-          content:
-            application/json;datetime-format=rfc3339:
-              schema:
-                $ref: "#/components/schemas/APIErrorResponse"
-          description: Forbidden - User is not authorized
-        "429":
-          content:
-            application/json;datetime-format=rfc3339:
-              schema:
-                $ref: "#/components/schemas/APIErrorResponse"
-          description: Too many requests
-      security:
-        - apiKeyAuth: []
-          appKeyAuth: []
-        - AuthZ:
-            - usage_read
-      summary: Get hourly usage for synthetics checks
-      tags:
-        - Usage Metering
-      x-menu-order: 12
-      "x-permission":
-        operator: OR
-        permissions:
-          - usage_read
-  /api/v1/usage/synthetics_api:
-    get:
-      deprecated: true
-      description: |-
-        Get hourly usage for [synthetics API checks](https://docs.datadoghq.com/synthetics/).
-        **Note:** This endpoint has been deprecated. Hourly usage data for all products is now available in the [Get hourly usage by product family API](https://docs.datadoghq.com/api/latest/usage-metering/#get-hourly-usage-by-product-family). Refer to [Migrating from the V1 Hourly Usage APIs to V2](https://docs.datadoghq.com/account_management/guide/hourly-usage-migration/) for the associated migration guide.
-      operationId: GetUsageSyntheticsAPI
-      parameters:
-        - description: "Datetime in ISO-8601 format, UTC, precise to hour: [YYYY-MM-DDThh] for usage beginning at this hour."
-          in: query
-          name: start_hr
-          required: true
-          schema:
-            format: date-time
-            type: string
-        - description: "Datetime in ISO-8601 format, UTC, precise to hour: [YYYY-MM-DDThh] for usage ending **before** this hour."
-          in: query
-          name: end_hr
-          required: false
-          schema:
-            format: date-time
-            type: string
-      responses:
-        "200":
-          content:
-            application/json;datetime-format=rfc3339:
-              examples:
-                default:
-                  value:
-                    usage:
-                      - check_calls_count: 50
-                        hour: "2024-01-01T00:00:00+00:00"
-                        org_name: example-handle
-                        public_id: abc-123
-              schema:
-                $ref: "#/components/schemas/UsageSyntheticsAPIResponse"
-          description: OK
-        "400":
-          content:
-            application/json;datetime-format=rfc3339:
-              schema:
-                $ref: "#/components/schemas/APIErrorResponse"
-          description: Bad Request
-        "403":
-          content:
-            application/json;datetime-format=rfc3339:
-              schema:
-                $ref: "#/components/schemas/APIErrorResponse"
-          description: Forbidden - User is not authorized
-        "429":
-          content:
-            application/json;datetime-format=rfc3339:
-              schema:
-                $ref: "#/components/schemas/APIErrorResponse"
-          description: Too many requests
-      security:
-        - apiKeyAuth: []
-          appKeyAuth: []
-        - AuthZ:
-            - usage_read
-      summary: Get hourly usage for synthetics API checks
-      tags:
-        - Usage Metering
-      x-menu-order: 13
-      "x-permission":
-        operator: OR
-        permissions:
-          - usage_read
-  /api/v1/usage/synthetics_browser:
-    get:
-      deprecated: true
-      description: |-
-        Get hourly usage for synthetics browser checks.
-        **Note:** This endpoint has been deprecated. Hourly usage data for all products is now available in the [Get hourly usage by product family API](https://docs.datadoghq.com/api/latest/usage-metering/#get-hourly-usage-by-product-family). Refer to [Migrating from the V1 Hourly Usage APIs to V2](https://docs.datadoghq.com/account_management/guide/hourly-usage-migration/) for the associated migration guide.
-      operationId: GetUsageSyntheticsBrowser
-      parameters:
-        - description: "Datetime in ISO-8601 format, UTC, precise to hour: [YYYY-MM-DDThh] for usage beginning at this hour."
-          in: query
-          name: start_hr
-          required: true
-          schema:
-            format: date-time
-            type: string
-        - description: "Datetime in ISO-8601 format, UTC, precise to hour: [YYYY-MM-DDThh] for usage ending **before** this hour."
-          in: query
-          name: end_hr
-          required: false
-          schema:
-            format: date-time
-            type: string
-      responses:
-        "200":
-          content:
-            application/json;datetime-format=rfc3339:
-              examples:
-                default:
-                  value:
-                    usage:
-                      - browser_check_calls_count: 20
-                        hour: "2024-01-01T00:00:00+00:00"
-                        org_name: example-handle
-                        public_id: abc-123
-              schema:
-                $ref: "#/components/schemas/UsageSyntheticsBrowserResponse"
-          description: OK
-        "400":
-          content:
-            application/json;datetime-format=rfc3339:
-              schema:
-                $ref: "#/components/schemas/APIErrorResponse"
-          description: Bad Request
-        "403":
-          content:
-            application/json;datetime-format=rfc3339:
-              schema:
-                $ref: "#/components/schemas/APIErrorResponse"
-          description: Forbidden - User is not authorized
-        "429":
-          content:
-            application/json;datetime-format=rfc3339:
-              schema:
-                $ref: "#/components/schemas/APIErrorResponse"
-          description: Too many requests
-      security:
-        - apiKeyAuth: []
-          appKeyAuth: []
-        - AuthZ:
-            - usage_read
-      summary: Get hourly usage for synthetics browser checks
-      tags:
-        - Usage Metering
-      x-menu-order: 14
-      "x-permission":
-        operator: OR
-        permissions:
-          - usage_read
-  /api/v1/usage/timeseries:
-    get:
-      deprecated: true
-      description: |-
-        Get hourly usage for [custom metrics](https://docs.datadoghq.com/developers/metrics/custom_metrics/).
-        **Note:** This endpoint has been deprecated. Hourly usage data for all products is now available in the [Get hourly usage by product family API](https://docs.datadoghq.com/api/latest/usage-metering/#get-hourly-usage-by-product-family). Refer to [Migrating from the V1 Hourly Usage APIs to V2](https://docs.datadoghq.com/account_management/guide/hourly-usage-migration/) for the associated migration guide.
-      operationId: GetUsageTimeseries
-      parameters:
-        - description: "Datetime in ISO-8601 format, UTC, precise to hour: [YYYY-MM-DDThh] for usage beginning at this hour."
-          in: query
-          name: start_hr
-          required: true
-          schema:
-            format: date-time
-            type: string
-        - description: "Datetime in ISO-8601 format, UTC, precise to hour: [YYYY-MM-DDThh] for usage ending **before** this hour."
-          in: query
-          name: end_hr
-          required: false
-          schema:
-            format: date-time
-            type: string
-      responses:
-        "200":
-          content:
-            application/json;datetime-format=rfc3339:
-              examples:
-                default:
-                  value:
-                    usage:
-                      - hour: "2024-01-01T00:00:00+00:00"
-                        num_custom_input_timeseries: 10
-                        num_custom_output_timeseries: 5
-                        num_custom_timeseries: 100
-                        org_name: example-handle
-                        public_id: abc-123
-              schema:
-                $ref: "#/components/schemas/UsageTimeseriesResponse"
-          description: OK
-        "400":
-          content:
-            application/json;datetime-format=rfc3339:
-              schema:
-                $ref: "#/components/schemas/APIErrorResponse"
-          description: Bad Request
-        "403":
-          content:
-            application/json;datetime-format=rfc3339:
-              schema:
-                $ref: "#/components/schemas/APIErrorResponse"
-          description: Forbidden - User is not authorized
-        "429":
-          content:
-            application/json;datetime-format=rfc3339:
-              schema:
-                $ref: "#/components/schemas/APIErrorResponse"
-          description: Too many requests
-      security:
-        - apiKeyAuth: []
-          appKeyAuth: []
-        - AuthZ:
-            - usage_read
-      summary: Get hourly usage for custom metrics
-      tags:
-        - Usage Metering
-      x-menu-order: 10
       "x-permission":
         operator: OR
         permissions:
@@ -47102,7 +43957,7 @@ paths:
           content:
             application/json;datetime-format=rfc3339:
               schema:
-                $ref: "#/components/schemas/APIErrorResponse"
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Too many requests
       security:
         - apiKeyAuth: []
@@ -47425,9 +44280,15 @@ paths:
         - Maximum size for a single log: 1MB
         - Maximum array size if sending multiple logs in an array: 1000 entries
 
-        Any log exceeding 1MB is accepted and truncated by Datadog:
-        - For a single log request, the API truncates the log at 1MB and returns a 2xx.
-        - For a multi-logs request, the API processes all logs, truncates only logs larger than 1MB, and returns a 2xx.
+        The API accepts a log larger than 1MB and returns a 2xx status code, but Datadog can truncate or drop the log:
+        - Datadog truncates the log at 1MB.
+        - If the log is still too large after processing, Datadog drops it. Datadog doesn't keep any part of a dropped log.
+
+        A 2xx response means that Datadog accepted the request for processing. It doesn't mean that Datadog stored all the logs in the request.
+        For a multi-logs request, Datadog processes each log separately and truncates or drops only the logs that are too large.
+
+        For optimal performance, Datadog recommends that an individual log be no greater than 25KB.
+        See [Custom log forwarding](https://docs.datadoghq.com/logs/log_collection/?tab=http#custom-log-forwarding).
 
         Datadog recommends sending your logs compressed.
         Add the `Content-Encoding: gzip` header to the request when sending compressed logs.

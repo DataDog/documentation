@@ -64,12 +64,6 @@ De plus, si vous utilisez l'intégration Azure Native, vous pouvez utiliser la r
 [2]: /fr/integrations/guide/azure-native-integration/
 
 {{% /tab %}}
-{{% tab "Java" %}}
-La prise en charge des applications Web Java est en préversion pour l'extension v2.4+.
-
-Il n'y a aucune incidence sur la facturation pour le traçage des applications Web Java pendant cette période.
-
-{{% /tab %}}
 {{< /tabs >}}
 
 ## Installation {#installation}
@@ -94,7 +88,7 @@ npm install -g @datadog/datadog-ci @datadog/datadog-ci-plugin-aas
 
 Installez la [CLI Azure][202] et authentifiez-vous avec `az login`.
 
-Ensuite, exécutez la commande suivante pour configurer le conteneur sidecar :
+Ensuite, exécutez la commande suivante pour configurer le conteneur sidecar :
 
 ```shell
 export DD_API_KEY=<DATADOG_API_KEY>
@@ -241,7 +235,7 @@ Consultez l'[{{< ui >}}Manual{{< /ui >}}onglet](?tab=manual#instrumentation) pou
 {{% /tab %}}
 {{% tab "Modèle ARM" %}}
 
-Mettez à jour votre application Web existante pour inclure les paramètres d'application Datadog et le sidecar nécessaires, comme suit :
+Mettez à jour votre application Web existante pour inclure les paramètres d'application Datadog et le sidecar nécessaires, comme suit :
 
 ```jsonc
 {
@@ -397,14 +391,14 @@ datadog-ci aas instrument -s <subscription-id> -g <resource-group-name> -n <app-
   --service <service-name> --env <slot-env> --version <app-version>
 ```
 
-Alternativement, fournissez l'ID de ressource complet de l'emplacement avec le flag `--resource-id` :
+Alternativement, fournissez l'ID de ressource complet de l'emplacement avec le flag `--resource-id` :
 
 ```shell
 datadog-ci aas instrument --resource-id /subscriptions/<subscription-id>/resourceGroups/<resource-group>/providers/Microsoft.Web/sites/<app-name>/slots/<slot-name> \
   --service <service-name> --env <slot-env> --version <app-version>
 ```
 
-**Remarque** : Lorsque vous transmettez `--env`, Datadog CLI marque automatiquement `DD_ENV` comme sticky setting, de sorte que votre tag `env` persiste lors des échanges d'emplacements.
+**Remarque** : Lorsque vous transmettez `--env`, Datadog CLI marque automatiquement `DD_ENV` comme sticky setting, de sorte que votre tag `env` persiste lors des échanges d'emplacements.
 
 [1]: https://github.com/DataDog/datadog-ci#how-to-install-the-cli
 
@@ -440,7 +434,7 @@ module "my_web_app_slot" {
 
 Exécutez `terraform apply` et suivez les instructions.
 
-**Remarque** : Lorsque `datadog_env` est défini sur votre module d'application web principal, le module marque `DD_ENV` comme sticky setting, de sorte que votre tag `env` persiste lors des échanges d'emplacements.
+**Remarque** : Lorsque `datadog_env` est défini sur votre module d'application web principal, le module marque `DD_ENV` comme sticky setting, de sorte que votre tag `env` persiste lors des échanges d'emplacements.
 
 [1]: https://registry.terraform.io/modules/DataDog/web-app-datadog/azurerm/latest/submodules/windows-slot
 
@@ -670,7 +664,7 @@ tracer.dogstatsd.decrement('example_metric.decrement', 1, { environment: 'dev' }
 {{% /tab %}}
 {{< /tabs >}}
 
-**Remarque** : Pour envoyer uniquement des métriques personnalisées (tout en désactivant le traçage), définissez les variables suivantes dans la configuration de votre application :
+**Remarque** : Pour envoyer uniquement des métriques personnalisées (tout en désactivant le traçage), définissez les variables suivantes dans la configuration de votre application :
   - Définissez `DD_TRACE_ENABLED` sur `false`.
   - Définissez `DD_AAS_ENABLE_CUSTOM_METRICS` sur `true`.
 
@@ -712,11 +706,11 @@ Configurez ces variables d'environnement dans les paramètres de votre applicati
 
 ### Bonnes pratiques de journalisation {#logging-best-practices}
 
-- **Activer la corrélation de trace** : Définissez `DD_LOGS_INJECTION=true` pour corréler les logs avec les traces
-- **Définissez des noms de service appropriés** : utilisez `DD_SERVICE` pour vous assurer que les logs apparaissent avec le nom de service correct
-- **Utilisez la journalisation structurée** : implémentez la journalisation structurée dans votre application pour un meilleur parsing des logs
+- **Activer la corrélation de trace** : Définissez `DD_LOGS_INJECTION=true` pour corréler les logs avec les traces
+- **Définissez des noms de service appropriés** : utilisez `DD_SERVICE` pour vous assurer que les logs apparaissent avec le nom de service correct
+- **Utilisez la journalisation structurée** : implémentez la journalisation structurée dans votre application pour un meilleur parsing des logs
 
-**Remarque** : l'injection d'ID de trace se produit à l'intérieur de votre application. Les logs de ressources Azure sont générés par Azure dans le plan de gestion et n'incluent donc pas l'ID de trace.
+**Remarque** : l'injection d'ID de trace se produit à l'intérieur de votre application. Les logs de ressources Azure sont générés par Azure dans le plan de gestion et n'incluent donc pas l'ID de trace.
 
 {{< tabs >}}
 {{% tab ".NET" %}}
@@ -846,12 +840,12 @@ Le script d'installation ajoute la dernière version de l'extension à une appli
 
 **Remarque** : Les arguments suivants sont requis pour la commande ci-dessus :
 
-- `<USERNAME>` : Votre nom d'utilisateur au niveau de l'utilisateur Azure.
-- `<PASSWORD>` : Votre mot de passe au niveau de l'utilisateur Azure.
-- `<SUBSCRIPTION_ID>` : Votre [ID d'abonnement Azure](https://docs.microsoft.com/en-us/azure/media-services/latest/setup-azure-subscription-how-to).
-- `<RESOURCE_GROUP_NAME>` : Le nom de votre groupe de ressources Azure.
-- `<SITE_NAME>` : Le nom de votre application.
-- `<DATADOG_API_KEY>` : Votre [clé d'API Datadog](https://app.datadoghq.com/organization-settings/api-keys).
+- `<USERNAME>` : Votre nom d'utilisateur au niveau de l'utilisateur Azure.
+- `<PASSWORD>` : Votre mot de passe au niveau de l'utilisateur Azure.
+- `<SUBSCRIPTION_ID>` : Votre [ID d'abonnement Azure](https://docs.microsoft.com/en-us/azure/media-services/latest/setup-azure-subscription-how-to).
+- `<RESOURCE_GROUP_NAME>` : Le nom de votre groupe de ressources Azure.
+- `<SITE_NAME>` : Le nom de votre application.
+- `<DATADOG_API_KEY>` : Votre [clé d'API Datadog](https://app.datadoghq.com/organization-settings/api-keys).
 
 Définissez également `DATADOG_SITE` sur votre [site Datadog][32]. `DATADOG_SITE` a pour valeur par défaut `datadoghq.com`. Votre site est : {{< region-param key="dd_site" code="true" >}}.
 
@@ -907,13 +901,13 @@ De nombreuses organisations utilisent des [modèles Azure Resource Management (A
 {{% /tab %}}
 {{% tab "Java" %}}
 
-<div class="alert alert-danger">La prise en charge des applications Web Java est en préversion pour l'extension v2.4+. La gestion par programmation n'est pas disponible pour les applications Web Java.<br/><br/>
+<div class="alert alert-danger">La gestion par programmation n'est pas disponible pour Java Web Apps.<br/><br/>
     Êtes-vous intéressé par la prise en charge d'autres types de ressources App Service ou de runtimes ? <a href="https://forms.gle/n4nQcxEyLqDBMCDA7">Inscrivez-vous</a> pour être averti lorsqu'une version préliminaire sera disponible.</div>
 
 {{% /tab %}}
 {{< /tabs >}}
 
-## Profilage {#profiling}
+## Profiling {#profiling}
 
 <div class="alert alert-info">
 Datadog Continuous Profiler est disponible en version préliminaire pour .NET et Node.js sur Windows Azure App Service.

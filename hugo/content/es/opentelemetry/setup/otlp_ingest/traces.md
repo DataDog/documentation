@@ -32,7 +32,7 @@ Para exportar datos OTLP al punto de conexión de ingesta de trazas OTLP de Data
 1. [Configure el exportador OTLP HTTP Protobuf](#configure-the-exporter).
    - Establezca el punto de conexión de ingesta de trazas OTLP de Datadog.
    - Configure los encabezados HTTP requeridos.
-1. (Opcional) [Establezca el `dd-otel-span-mapping`encabezado HTTP](#optional-map-or-filter-span-names) para asignar o filtrar tramos.
+1. (Opcional) [Establezca el `dd-otlp-span-mapping` encabezado HTTP](#optional-map-or-filter-span-names) para asignar o filtrar tramos.
 
 ### Configure el exportador {#configure-the-exporter}
 
@@ -68,7 +68,6 @@ const exporter = new OTLPTraceExporter({
   url: '${YOUR_ENDPOINT}', // Replace this with the correct endpoint
   headers: {
     'dd-api-key': process.env.DD_API_KEY,
-    'dd-otel-span-mapping': '{span_name_as_resource_name: true}',
     'compute_stats': 'true',
   },
 });
@@ -87,7 +86,6 @@ import io.opentelemetry.exporter.otlp.http.trace.OtlpHttpSpanExporter;
 OtlpHttpSpanExporter exporter = OtlpHttpSpanExporter.builder()
     .setEndpoint("${YOUR_ENDPOINT}") // Replace this with the correct endpoint
     .addHeader("dd-api-key", System.getenv("DD_API_KEY"))
-    .addHeader("dd-otel-span-mapping", "{span_name_as_resource_name: true}")
     .addHeader("compute_stats", "true")
     .build();
 ```
@@ -109,7 +107,6 @@ traceExporter, err := otlptracehttp.New(
 	otlptracehttp.WithHeaders(
 		map[string]string{
 			"dd-api-key": os.Getenv("DD_API_KEY"),
-			"dd-otel-span-mapping": "{span_name_as_resource_name: true}",
 			"compute_stats": "true",
 		}),
 )
@@ -129,7 +126,6 @@ exporter = OTLPSpanExporter(
     endpoint="${YOUR_ENDPOINT}", # Replace this with the correct endpoint
     headers={
         "dd-api-key": os.environ.get("DD_API_KEY"),
-        "dd-otel-span-mapping": "{span_name_as_resource_name: true}",
         "compute_stats": "true",
     },
 )
@@ -142,17 +138,15 @@ exporter = OTLPSpanExporter(
 
 ### (Opcional) Asigne o filtre nombres de tramos {#optional-map-or-filter-span-names}
 
-Utilice el encabezado `dd-otel-span-mapping` para configurar la asignación y el filtrado de tramos. El encabezado JSON contiene los siguientes campos:
+Utilice el encabezado `dd-otlp-span-mapping` para configurar la asignación y el filtrado de tramos. El encabezado JSON contiene los siguientes campos:
 
 - `ignore_resources`: Una lista de expresiones regulares para deshabilitar trazas según su nombre de recurso.
 - `span_name_remappings`: Un mapa de nombres de tramos de Datadog a nombres preferidos.
-- `span_name_as_resource_name`: Especifica si se debe usar el nombre del tramo de OpenTelemetry como el nombre de la operación del tramo de Datadog (predeterminado: true). Si es false, el nombre de la operación se deriva de una combinación del nombre del contexto de instrumentación y el tipo de tramo.
 
 Por ejemplo:
 
 ```json
 {
-  "span_name_as_resource_name":false,
   "span_name_remappings":{
     "io.opentelemetry.javaagent.spring.client":"spring.client"
   },
@@ -198,30 +192,6 @@ El exportador HTTP OTLP de OpenTelemetry para Go trata cualquier código de esta
 La comunidad de OpenTelemetry aún está discutiendo si otros códigos de estado `2xx` deben tratarse como éxitos ([Issue 3203][6]).
 
 **Solución**: Si está utilizando el punto de conexión de ingesta de trazas OTLP de Datadog con el SDK de OpenTelemetry para Go, puede ignorar este mensaje de advertencia de forma segura. Sus trazas se están exportando correctamente a pesar de la advertencia.
-
-### Problema: Nombres de operación de tramo inesperados {#issue-unexpected-span-operation-names}
-
-Al utilizar el punto de conexión de ingesta de trazas OTLP de Datadog, es posible que note que los nombres de las operaciones de tramo son diferentes a los generados al utilizar el Datadog Agent o el OpenTelemetry Collector.
-
-El punto de conexión de ingesta de trazas OTLP de Datadog tiene la opción `span_name_as_resource_name` establecida en `true` de forma predeterminada. Esto significa que Datadog utiliza el nombre del tramo de OpenTelemetry como nombre de la operación. Por el contrario, el Datadog Agent y el OpenTelemetry Collector tienen esta opción establecida en `false` de forma predeterminada.
-
-Cuando `span_name_as_resource_name` se establece en `false`, el nombre de la operación se deriva de una combinación del nombre del contexto de instrumentación y el tipo de tramo. Por ejemplo, un nombre de operación podría aparecer como `opentelemetry.client`.
-
-**Solución**: Si desea deshabilitar la opción `span_name_as_resource_name` en el punto de conexión de ingesta de trazas OTLP de Datadog para que coincida con el comportamiento del Datadog Agent o del OpenTelemetry Collector, siga estos pasos:
-
-1. Consulte [Asignar o filtrar nombres de tramo](#optional-map-or-filter-span-names) en este documento.
-1. Establezca la opción `span_name_as_resource_name` en `false` en el encabezado `dd-otel-span-mapping`.
-
-Por ejemplo:
-
-```json
-jsonCopy{
-  "span_name_as_resource_name": false,
-  ...
-}
-```
-
-Esto garantiza que los nombres de las operaciones de tramo sean consistentes en el punto de conexión de ingesta de trazas OTLP de Datadog, el Datadog Agent y el OpenTelemetry Collector.
 
 ## Lecturas adicionales {#further-reading}
 

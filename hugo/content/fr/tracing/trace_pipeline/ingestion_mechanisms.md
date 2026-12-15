@@ -47,7 +47,7 @@ Comme la décision est prise au début de la trace et transmise à toutes les pa
 
 {{< img src="/tracing/guide/ingestion_sampling_use_cases/head-based-sampling.png" alt="Échantillonnage basé sur le début de la trace" style="width:100%;" >}}
 
-Vous pouvez définir les taux d'échantillonnage pour l'échantillonnage en amont à deux endroits :
+Vous pouvez définir les taux d'échantillonnage pour l'échantillonnage en amont à deux endroits :
 - Au niveau de l'**[Agent](#in-the-agent)** (par défaut)
 - Au niveau du **[SDK](#in-sdks-user-defined-rules)** : tout mécanisme du SDK remplace la configuration de l'Agent.
 
@@ -86,7 +86,7 @@ Pour un contrôle plus granulaire, utilisez les options de configuration d'écha
 
 **Remarque** : Les règles d'échantillonnage sont également des contrôles d'échantillonnage basés sur le début de la trace. Si le trafic d'un service est supérieur au nombre maximal de traces par seconde configuré, les traces sont abandonnées à la racine. Cela ne crée pas de traces incomplètes.
 
-Les options de configuration peuvent être définies via des variables d'environnement ou directement dans le code :
+Les options de configuration peuvent être définies via des variables d'environnement ou directement dans le code :
 
 {{< tabs >}}
 {{% tab "Java" %}}
@@ -102,7 +102,7 @@ En savoir plus sur la configuration à distance des taux d'échantillonnage par 
 
 Pour les applications Java, définissez les taux d'échantillonnage par service et par ressource (à partir de la version [v1.26.0][3] pour l'échantillonnage basé sur les ressources) avec la variable d'environnement `DD_TRACE_SAMPLING_RULES`.
 
-Par exemple, pour capturer 100 % des traces pour la ressource `GET /checkout` du service `my-service`, et 20 % des traces des autres points de terminaison, définissez :
+Par exemple, pour capturer 100 % des traces pour la ressource `GET /checkout` du service `my-service`, et 20 % des traces des autres endpoints, définissez :
 
 ```
 # using system property
@@ -136,7 +136,7 @@ En savoir plus sur la configuration à distance des taux d'échantillonnage par 
 **Configuration locale**
 Pour les applications Python, définissez les taux d'échantillonnage par service et par ressource (à partir de la version [v2.8.0][1] pour l'échantillonnage basé sur les ressources) avec la variable d'environnement `DD_TRACE_SAMPLING_RULES`.
 
-Par exemple, pour capturer 100 % des traces pour la ressource `GET /checkout` du service `my-service`, et 20 % des traces des autres points de terminaison, définissez :
+Par exemple, pour capturer 100 % des traces pour la ressource `GET /checkout` du service `my-service`, et 20 % des traces des autres endpoints, définissez :
 
 ```
 export DD_TRACE_SAMPLING_RULES='[{"service": "my-service", "resource": "GET /checkout", "sample_rate": 1},{"service": "my-service", "sample_rate": 0.2}]'
@@ -190,7 +190,7 @@ En savoir plus sur la configuration à distance des taux d'échantillonnage par 
 
 Pour les applications Go, définissez les taux d'échantillonnage par service et par ressource (à partir de la version [v1.60.0][2] pour l'échantillonnage basé sur les ressources) avec la variable d'environnement `DD_TRACE_SAMPLING_RULES`.
 
-Par exemple, pour capturer 100 % des traces pour la ressource `GET /checkout` du service `my-service`, et 20 % des traces des autres points de terminaison, définissez :
+Par exemple, pour capturer 100 % des traces pour la ressource `GET /checkout` du service `my-service`, et 20 % des traces des autres endpoints, définissez :
 
 ```
 export DD_TRACE_SAMPLING_RULES='[{"service": "my-service", "resource": "GET /checkout", "sample_rate": 1},{"service": "my-service", "sample_rate": 0.2}]'
@@ -219,7 +219,7 @@ En savoir plus sur la configuration à distance des taux d'échantillonnage par 
 
 Pour les applications Node.js, définissez un taux d'échantillonnage global dans la bibliothèque à l'aide de la variable d'environnement `DD_TRACE_SAMPLE_RATE`.
 
-Vous pouvez également définir des taux d'échantillonnage par service. Par exemple, pour envoyer 50 % des traces pour le service nommé `my-service` et 10 % pour le reste des traces :
+Vous pouvez également définir des taux d'échantillonnage par service. Par exemple, pour envoyer 50 % des traces pour le service nommé `my-service` et 10 % pour le reste des traces :
 
 ```javascript
 tracer.init({
@@ -253,7 +253,7 @@ En savoir plus sur la configuration à distance des taux d'échantillonnage par 
 
 Pour les applications PHP, définissez un taux d'échantillonnage global pour la bibliothèque à l'aide de la variable d'environnement `DD_TRACE_SAMPLE_RATE`. Définissez les taux d'échantillonnage par service avec la variable d'environnement `DD_TRACE_SAMPLING_RULES`.
 
-Par exemple, pour envoyer 50 % des traces pour le service nommé `my-service`, 20 % des traces des autres points de terminaison et 10 % pour le reste des traces, définissez :
+Par exemple, pour envoyer 50 % des traces pour le service nommé `my-service`, 20 % des traces des autres endpoints et 10 % pour le reste des traces, définissez :
 
 ```
 export DD_TRACE_SAMPLE_RATE=0.1
@@ -377,14 +377,14 @@ Pour remplacer le comportement par défaut afin que les spans supprimés par les
 
 #### Datadog Agent 6/7.33 à 6/7.40.x {#datadog-agent-6733-to-6740x}
 
-Le comportement par défaut de l'échantillonnage d'erreurs ne peut pas être modifié pour ces versions de l'Agent. Mettez à niveau l'Agent Datadog vers Datadog Agent 6/7.41.0 ou une version ultérieure.
+Le comportement par défaut de l'échantillonnage d'erreurs ne peut pas être modifié pour ces versions de l'Agent. Mettez à niveau le Datadog Agent vers Datadog Agent 6/7.41.0 ou une version ultérieure.
 
 ### Traces rares {#rare-traces}
 `ingestion_reason: rare`
 
 L'échantillonneur de traces rares envoie un ensemble de spans rares à Datadog. Il capture des combinaisons de `env`, `service`, `name`, `resource`, `error.type` et `http.status` jusqu'à 5 traces par seconde par Agent. Cela permet de maintenir la visibilité sur les ressources à faible trafic lorsque le taux d'échantillonnage head-based est faible.
 
-**Remarque** : L'échantillonneur de traces rares capture les traces locales au niveau de l'Agent. Si la trace est distribuée, il n'y a aucune garantie que la trace complète soit envoyée à Datadog.
+**Remarque** : L'échantillonneur de traces rares capture les traces locales au niveau de l'Agent. Si la trace est distribuée, il n'y a aucune garantie que la trace complète soit envoyée à Datadog.
 
 #### Datadog Agent 7.42.0 et versions ultérieures {#datadog-agent-7420-and-higher-1}
 
@@ -396,7 +396,7 @@ Par défaut, l'échantillonneur de traces rares **n'est pas activé**.
 
 **Remarque** : Lorsqu'il est **activé**, les spans supprimés par les règles du SDK ou par une logique personnalisée telle que `manual.drop` sont **exclus** par cet échantillonneur.
 
-Pour configurer l'échantillonneur de traces rares, mettez à jour le paramètre `apm_config.enable_rare_sampler` dans le fichier de configuration principal de l'Agent (`datadog.yaml`) ou avec la variable d'environnement `DD_APM_ENABLE_RARE_SAMPLER` :
+Pour configurer l'échantillonneur de traces rares, mettez à jour le paramètre `apm_config.enable_rare_sampler` dans le fichier de configuration principal de l'Agent (`datadog.yaml`) ou avec la variable d'environnement `DD_APM_ENABLE_RARE_SAMPLER` :
 
 ```
 @params apm_config.enable_rare_sampler - boolean - optional - default: false
@@ -411,7 +411,7 @@ Par défaut, l'échantillonneur rare est activé.
 
 **Remarque** : Lorsqu'il est **activé**, les spans supprimés par les règles du SDK ou par une logique personnalisée telle que `manual.drop` **sont exclus** par cet échantillonneur. Pour inclure ces spans dans cette logique, effectuez une mise à niveau vers Datadog Agent 6.41.0/7.41.0 ou une version ultérieure.
 
-Pour modifier les paramètres par défaut de l'échantillonneur rare, mettez à jour le paramètre `apm_config.disable_rare_sampler` dans le fichier de configuration principal de l'Agent (`datadog.yaml`) ou avec la variable d'environnement `DD_APM_DISABLE_RARE_SAMPLER` :
+Pour modifier les paramètres par défaut de l'échantillonneur rare, mettez à jour le paramètre `apm_config.disable_rare_sampler` dans le fichier de configuration principal de l'Agent (`datadog.yaml`) ou avec la variable d'environnement `DD_APM_DISABLE_RARE_SAMPLER` :
 
 ```
 @params apm_config.disable_rare_sampler - boolean - optional - default: false
@@ -430,7 +430,7 @@ Le mécanisme d'échantillonnage head-based peut être remplacé au niveau du SD
 {{< programming-lang-wrapper langs="java,python,ruby,go,nodejs,.NET,php,cpp,rust" >}}
 {{< programming-lang lang="java" >}}
 
-Pour conserver manuellement une trace :
+Pour conserver manuellement une trace :
 
 ```java
 import datadog.trace.api.DDTags;
@@ -450,7 +450,7 @@ public class MyClass {
 }
 ```
 
-Pour supprimer manuellement une trace :
+Pour supprimer manuellement une trace :
 
 ```java
 import datadog.trace.api.DDTags;
@@ -473,7 +473,7 @@ public class MyClass {
 {{< /programming-lang >}}
 {{< programming-lang lang="python" >}}
 
-Pour conserver manuellement une trace :
+Pour conserver manuellement une trace :
 
 ```python
 from ddtrace import tracer
@@ -487,7 +487,7 @@ def handler():
     # method impl follows
 ```
 
-Pour supprimer manuellement une trace :
+Pour supprimer manuellement une trace :
 
 ```python
 from ddtrace import tracer
@@ -504,7 +504,7 @@ def handler():
 {{< /programming-lang >}}
 {{< programming-lang lang="ruby" >}}
 
-Pour conserver manuellement une trace :
+Pour conserver manuellement une trace :
 
 ```ruby
 Datadog::Tracing.trace(name, options) do |span, trace|
@@ -513,7 +513,7 @@ Datadog::Tracing.trace(name, options) do |span, trace|
 end
 ```
 
-Pour supprimer manuellement une trace :
+Pour supprimer manuellement une trace :
 
 ```ruby
 Datadog::Tracing.trace(name, options) do |span, trace|
@@ -527,7 +527,7 @@ end
 
 {{% tracing-go-v2 %}}
 
-Pour conserver manuellement une trace :
+Pour conserver manuellement une trace :
 
 ```Go
 package main
@@ -551,7 +551,7 @@ func handler(w http.ResponseWriter, r *http.Request) {
 }
 ```
 
-Pour supprimer manuellement une trace :
+Pour supprimer manuellement une trace :
 
 ```Go
 package main
@@ -578,7 +578,7 @@ func handler(w http.ResponseWriter, r *http.Request) {
 {{< /programming-lang >}}
 {{< programming-lang lang="nodejs" >}}
 
-Pour conserver manuellement une trace :
+Pour conserver manuellement une trace :
 
 ```js
 const tracer = require('dd-trace')
@@ -592,7 +592,7 @@ span.setTag(tags.MANUAL_KEEP)
 
 ```
 
-Pour supprimer manuellement une trace :
+Pour supprimer manuellement une trace :
 
 ```js
 const tracer = require('dd-trace')
@@ -609,7 +609,7 @@ span.setTag(tags.MANUAL_DROP)
 {{< /programming-lang >}}
 {{< programming-lang lang=".NET" >}}
 
-Pour conserver manuellement une trace :
+Pour conserver manuellement une trace :
 
 ```cs
 using Datadog.Trace;
@@ -624,7 +624,7 @@ using(var scope = Tracer.Instance.StartActive("my-operation"))
 }
 ```
 
-Pour supprimer manuellement une trace :
+Pour supprimer manuellement une trace :
 
 ```cs
 using Datadog.Trace;
@@ -643,7 +643,7 @@ using(var scope = Tracer.Instance.StartActive("my-operation"))
 {{< programming-lang lang="php" >}}
 
 
-Pour conserver manuellement une trace :
+Pour conserver manuellement une trace :
 
 ```php
 <?php
@@ -657,7 +657,7 @@ Pour conserver manuellement une trace :
 ?>
 ```
 
-Pour supprimer manuellement une trace :
+Pour supprimer manuellement une trace :
 
 ```php
 <?php
@@ -674,7 +674,7 @@ Pour supprimer manuellement une trace :
 {{< /programming-lang >}}
 {{< programming-lang lang="cpp" >}}
 
-Pour conserver manuellement une trace :
+Pour conserver manuellement une trace :
 
 ```cpp
 ...
@@ -692,7 +692,7 @@ span.trace_segment().override_sampling_priority(int(dd::SamplingPriority::USER_K
 //method impl follows
 ```
 
-Pour supprimer manuellement une trace :
+Pour supprimer manuellement une trace :
 
 ```cpp
 ...
@@ -732,7 +732,7 @@ Par exemple, si vous créez des [métriques à partir de spans][6] pour surveill
 
 Cette fonctionnalité est disponible pour le Datadog Agent v[7.40.0][19]+.
 
-**Remarque** : Les règles d'échantillonnage d'un seul span **ne peuvent pas** être utilisées pour supprimer des spans conservés par le head-based sampling [, mais uniquement pour conserver des spans supplémentaires qui sont supprimés par le head-based sampling ](#head-based-sampling).
+**Remarque** : Les règles d'échantillonnage d'un seul span **ne peuvent pas** être utilisées pour supprimer des spans conservés par le head-based sampling [, mais uniquement pour conserver des spans supplémentaires qui sont supprimés par le head-based sampling ](#head-based-sampling).
 
 {{< tabs >}}
 {{% tab "Java" %}}
@@ -899,7 +899,7 @@ Par défaut, 100 % des tests HTTP et Browser Synthetic génèrent des traces en
 
 ### Autres produits {#other-products}
 
-D'autres motifs d'ingestion peuvent être attribués aux spans générées par certains produits Datadog :
+D'autres motifs d'ingestion peuvent être attribués aux spans générées par certains produits Datadog :
 
 | Produit    | Raison de l'ingestion                    | Description du mécanisme d'ingestion |
 |------------|-------------------------------------|---------------------------------|
@@ -922,7 +922,7 @@ Selon votre configuration avec les SDK OpenTelemetry (en utilisant le collecteur
 [4]: /fr/tracing/glossary/#trace-root-span
 [5]: /fr/tracing/trace_pipeline/ingestion_controls/
 [6]: /fr/tracing/trace_pipeline/generate_metrics/
-[7]: /fr/real_user_monitoring/correlate_with_other_telemetry/apm/
+[7]: /fr/real_user_monitoring/enrich_rum_data/track_frontend_to_backend_traces/
 [8]: https://github.com/DataDog/browser-sdk/releases/tag/v4.30.0
 [9]: https://github.com/DataDog/dd-sdk-ios/releases/tag/1.11.0
 [10]: https://github.com/DataDog/dd-sdk-android/releases/tag/1.13.0

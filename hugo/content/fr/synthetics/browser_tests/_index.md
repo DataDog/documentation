@@ -8,6 +8,9 @@ further_reading:
 - link: /getting_started/synthetics/browser_test
   tag: Documentation
   text: Premiers pas avec les tests de navigateur
+- link: /real_user_monitoring/application_monitoring/browser/optimizing_performance/#lighthouse-audits
+  tag: Documentation
+  text: Exécuter des audits Lighthouse et envoyer les scores à RUM
 - link: /synthetics/guide/synthetic-test-monitors
   tag: Documentation
   text: En savoir plus sur les monitors de test Synthetic
@@ -16,7 +19,7 @@ further_reading:
   text: Historique des versions de Synthetic Monitoring
 - link: https://learn.datadoghq.com/courses/getting-started-with-synthetic-browser-testing
   tag: Centre d'apprentissage
-  text: 'Centre d''apprentissage Datadog : Premiers pas avec les tests de navigateur
+  text: 'Centre d''apprentissage Datadog : Premiers pas avec les tests de navigateur
     Synthetic'
 - link: https://www.datadoghq.com/blog/test-creation-best-practices/
   tag: Blog
@@ -29,6 +32,10 @@ further_reading:
   tag: Blog
   text: Comment j'ai aidé mon client à mettre à l'échelle ses tests de navigateur
     avec Datadog
+- link: https://www.datadoghq.com/blog/lighthouse-audits-rum-synthetic-monitoring/
+  tag: Blog
+  text: Suivre les scores Lighthouse parallèlement aux données des utilisateurs réels
+    dans Datadog
 - link: https://registry.terraform.io/providers/DataDog/datadog/latest/docs/resources/synthetics_test
   tag: Site externe
   text: Créer et gérer des tests Browser Synthetic avec Terraform
@@ -47,16 +54,16 @@ Vous pouvez créer un test en utilisant l'une des options suivantes :
 ### Créer un test à partir d'un modèle {#create-a-test-from-a-template}
 
   1. Survolez l'un des modèles pré-remplis et cliquez sur {{< ui >}}View Template{{< /ui >}}. Cela ouvre un panneau latéral affichant les informations de configuration pré-remplies, notamment : {{< ui >}}Test Details{{< /ui >}}, {{< ui >}}Alert Conditions{{< /ui >}}, {{< ui >}}Steps{{< /ui >}} et, en option, {{< ui >}}Variables{{< /ui >}}.
-  2. Cliquez sur {{< ui >}}+Create Test{{< /ui >}} pour ouvrir la page de configuration, où vous pouvez examiner et modifier les options de configuration pré-remplies. Les champs présentés sont identiques à ceux disponibles lors de la création d'un test à partir de zéro.
+  2. Cliquez sur {{< ui >}}\+ Create Test{{< /ui >}} pour ouvrir la page de configuration, où vous pouvez examiner et modifier les options de configuration pré-remplies. Les champs présentés sont identiques à ceux disponibles lors de la création d'un test à partir de zéro.
   3. Cliquez sur {{< ui >}}Save & Quit{{< /ui >}} dans le coin supérieur droit pour soumettre votre test de navigateur.<br /><br>
        {{< img src="/synthetics/browser_tests/synthetics_templates_browser.mp4" alt="Vidéo de la page d'accueil de test de navigateur Synthetics avec des modèles" video="true" >}}
 
 ### Créer un test à partir de zéro {#build-a-test-from-scratch}
 
-  1. Cliquez sur le modèle {{< ui >}}+{{< /ui >}} pour démarrer un nouveau test de navigateur à partir de zéro.
+  1. Cliquez sur le modèle {{< ui >}}\+{{< /ui >}} pour démarrer un nouveau test de navigateur à partir de zéro.
   1. Saisissez une {{< ui >}}Starting URL{{< /ui >}} : l'URL à partir de laquelle votre test de navigateur commence le scénario.
-  1. Ajoutez un {{< ui >}}name{{< /ui >}} : le nom de votre test de navigateur.
-  1. Sélectionnez {{< ui >}}environment and additional tags{{< /ui >}} : Définissez le `env` et les tags associés à votre test de navigateur. Utilisez le format `<KEY>:<VALUE>` pour filtrer sur un `<VALUE>` pour un `<KEY>` donné.
+  1. Ajoutez un {{< ui >}}name{{< /ui >}} : le nom de votre test de navigateur.
+  1. Sélectionnez {{< ui >}}environment and additional tags{{< /ui >}} : Définissez le `env` et les tags associés à votre test de navigateur. Utilisez le format `<KEY>:<VALUE>` pour filtrer sur un `<VALUE>` pour un `<KEY>` donné.
 
   <div class="alert alert-info">Consultez <a href=#advanced-options>Options avancées</a> pour plus d'options.</div>
 
@@ -66,11 +73,11 @@ Vous pouvez créer un test en utilisant l'une des options suivantes :
       - Pour une tablette, les dimensions sont de 768 pixels x 1020 pixels.
       - Pour un petit appareil mobile, les dimensions sont de 320 pixels x 550 pixels.
 
-  6. Sélectionnez {{< ui >}}managed and private locations{{< /ui >}} : Choisissez parmi une liste de [emplacements](#locations) dans le monde gérés par Datadog, ou créez des [emplacements privés][1] pour exécuter votre test de navigateur depuis des emplacements personnalisés ou au sein de réseaux privés.
+  6. Sélectionnez {{< ui >}}managed and private locations{{< /ui >}} : Choisissez parmi une liste de [emplacements](#locations) dans le monde gérés par Datadog, ou créez des [emplacements privés][1] pour exécuter votre test de navigateur depuis des emplacements personnalisés ou au sein de réseaux privés.
 
-     **Remarque** : Vous pouvez également utiliser le [Continuous Testing Tunnel][2] pour déclencher des tests sur votre configuration de développement locale ou dans votre pipeline CI/CD afin de tester des environnements internes.
+     **Remarque** : Vous pouvez également utiliser le [Continuous Testing Tunnel][2] pour déclencher des tests sur votre configuration de développement locale ou dans votre pipeline CI/CD afin de tester des environnements internes.
 
-  7. Définissez la {{< ui >}}test frequency{{< /ui >}} : Les intervalles varient d'une minute à une fois par semaine.
+  7. Définissez la {{< ui >}}test frequency{{< /ui >}} : Les intervalles varient d'une minute à une fois par semaine.
   8. Cliquez sur {{< ui >}}Save & Edit Recording{{< /ui >}} pour soumettre votre test de navigateur.
 
 ### Emplacements {#locations}
@@ -81,12 +88,12 @@ Vous pouvez créer un test en utilisant l'une des options suivantes :
 
 Lors de la configuration d'un nouveau test de navigateur Synthetic Monitoring, utilisez des extraits pour remplir automatiquement vos appareils et régions, plutôt que de sélectionner ces options manuellement. Les extraits suivants sont disponibles :
 
-* {{< ui >}}Screen sizes{{< /ui >}} : Effectuez automatiquement vos tests de navigateur sur un écran de taille spécifique à travers différents navigateurs :
+* {{< ui >}}Screen sizes{{< /ui >}} : Effectuez automatiquement vos tests de navigateur sur un écran de taille spécifique à travers différents navigateurs :
    * {{< ui >}}Large{{< /ui >}}
    * {{< ui >}}Tablet{{< /ui >}}
    * {{< ui >}}Mobile{{< /ui >}}
 
-* {{< ui >}}Multi-region check{{< /ui >}} : Testez automatiquement votre site web depuis un emplacement dans chacune des trois principales régions géographiques (AMER, APAC et EMEA).
+* {{< ui >}}Multi-region check{{< /ui >}} : Testez automatiquement votre site web depuis un emplacement dans chacune des trois principales régions géographiques (AMER, APAC et EMEA).
 </br><br>
 
   {{< img src="synthetics/browser_tests/browser_snippets_2.png" alt="Capture d'écran du côté gauche de la création d'un test de navigateur, montrant les exemples d'extraits" width="70%" >}}
@@ -97,19 +104,27 @@ Lors de la configuration d'un nouveau test de navigateur Synthetic Monitoring, u
 
    {{% tab "Options de requête" %}}
 
-   * {{< ui >}}Disable CORS{{< /ui >}} : Sélectionnez cette option pour empêcher la politique de partage des ressources entre origines multiples (CORS) de bloquer votre test.
-   * {{< ui >}}Disable CSP{{< /ui >}} : Sélectionnez cette option pour empêcher la Content Security Policy (CSP) de bloquer votre test.
-   * {{< ui >}}Capture HTTP payloads{{< /ui >}} : Sélectionnez cette option pour collecter les en-têtes et les corps de requête et de réponse pour les ressources Fetch et XHR à chaque étape du test. Une fois cette option activée, cliquez sur n'importe quelle ligne de ressource Fetch ou XHR dans l'onglet [{{< ui >}}Resources{{< /ui >}}][3] de vos résultats de test pour afficher les en-têtes et le corps de la requête et de la réponse.
-   * {{< ui >}}Request Headers{{< /ui >}} : Définissez les en-têtes dans les champs {{< ui >}}Name{{< /ui >}} et {{< ui >}}Value{{< /ui >}} pour ajouter ou remplacer les en-têtes par défaut du navigateur. Par exemple, vous pouvez définir l'User Agent dans l'en-tête pour [identifier les scripts Datadog][1].
-   * {{< ui >}}Cookies{{< /ui >}} : Définissez les cookies à ajouter aux cookies par défaut du navigateur. Entrez un cookie par ligne, en utilisant la syntaxe de [`Set-Cookie`][2].
-   * {{< ui >}}HTTP Authentication{{< /ui >}} : Authentifiez-vous via HTTP Basic, Digest ou NTLM avec un nom d'utilisateur et un mot de passe. Vos identifiants sont utilisés à chaque étape de votre test de navigateur. **Remarque** : L'authentification via HTTP Basic peut être utilisée pour les sites web qui demandent des identifiants utilisateur via une invite système du navigateur.
+   * {{< ui >}}Disable CORS{{< /ui >}} : Sélectionnez cette option pour empêcher la politique de partage des ressources entre origines multiples (CORS) de bloquer votre test.
+   * {{< ui >}}Disable CSP{{< /ui >}} : Sélectionnez cette option pour empêcher la Content Security Policy (CSP) de bloquer votre test.
+   * {{< ui >}}Capture HTTP payloads{{< /ui >}} : Sélectionnez cette option pour collecter les en-têtes et les corps de requête et de réponse pour les ressources Fetch et XHR à chaque étape du test. Pour les afficher, ouvrez l'onglet [{{< ui >}}Resources{{< /ui >}}][3] de vos résultats de test et cliquez sur une ligne correspondant à une ressource Fetch ou XHR. Les charges utiles capturées sont également incluses lorsque vous exportez une exécution de test avec {{< ui >}}Actions{{< /ui >}} > {{< ui >}}Export as HAR{{< /ui >}}.
+
+     <div class="alert alert-warning">Lors de la capture de charges utiles HTTP, seules les variables marquées comme secrètes sont expurgées. D'autres données sensibles, notamment des informations personnelles identifiables, peuvent être capturées en texte clair et être visibles par toute personne ayant accès au test ou aux fichiers HAR exportés.</div>
+
+     Captured HTTP payloads are retained for the same period as Synthetic Monitoring test results. For more information, see [Data Retention Periods][4].
+
+   * {{< ui >}}Request Headers{{< /ui >}} : Définissez les en-têtes dans les champs {{< ui >}}Name{{< /ui >}} et {{< ui >}}Value{{< /ui >}} pour ajouter ou remplacer les en-têtes par défaut du navigateur. Par exemple, vous pouvez définir l'en-tête `user-agent` pour [identifier les scripts Datadog][1].
+
+     **Remarque** : le navigateur contrôle certains en-têtes, tels que `Host` et `Referer`. Lorsque le test s'exécute, Synthetic Monitoring ignore les valeurs que vous définissez pour ces en-têtes, et le résultat du test affiche cet avertissement : `Headers with wrong format were ignored.`
+   * {{< ui >}}Cookies{{< /ui >}} : Définissez les cookies à ajouter aux cookies par défaut du navigateur. Entrez un cookie par ligne, en utilisant la syntaxe de [`Set-Cookie`][2].
+   * {{< ui >}}HTTP Authentication{{< /ui >}} : Authentifiez-vous via HTTP Basic, Digest ou NTLM avec un nom d'utilisateur et un mot de passe. Vos identifiants sont utilisés à chaque étape de votre test de navigateur. **Remarque** : L'authentification via HTTP Basic peut être utilisée pour les sites web qui demandent des identifiants utilisateur via une invite système du navigateur.
 
    Les options de requête sont définies à chaque exécution de test. Elles sont appliquées à toutes les étapes de votre test de navigateur lors de son exécution, et non lors de son enregistrement. Si vous souhaitez que ces options restent actives lors de l'enregistrement des étapes suivantes, appliquez-les manuellement sur la page à partir de laquelle l'enregistrement est effectué, puis créez les prochaines étapes de votre test.
 
 
-[1]: /fr/synthetics/guide/identify_synthetics_bots/?tab=apitests
+[1]: /fr/synthetics/guide/identify_synthetics_bots/?tab=browsertests#user-agent
 [2]: https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Set-Cookie
 [3]: /fr/synthetics/browser_tests/test_results#resources
+[4]: /fr/data_security/data_retention_periods/
    {{% /tab %}}
 
    {{% tab "Certificat" %}}
@@ -173,7 +188,7 @@ Lors de la configuration d'un nouveau test de navigateur Synthetic Monitoring, u
 
 Vous pouvez utiliser les [variables globales définies dans {{< ui >}}Settings{{< /ui >}}][4] dans le {{< ui >}}Starting URL{{< /ui >}} et le {{< ui >}}Advanced Options{{< /ui >}} des détails de votre test de navigateur, ainsi que dans votre enregistrement de test.
 
-Pour afficher la liste des variables disponibles, procédez comme suit :
+Pour afficher la liste des variables disponibles, procédez comme suit :
 
 - Dans les détails de votre test de navigateur : tapez `{{` dans le champ souhaité.
 
@@ -224,8 +239,8 @@ Une notification est envoyée selon l'ensemble des conditions d'alerte. Utilisez
     |----------------------------|---------------------------------------------------------------------|
     | `{{#is_alert}}`            | Show when the monitor alerts.                                       |
     | `{{^is_alert}}`            | Show unless the monitor alerts.                                     |
-    | `{{#is_recovery}}`         | Show when the monitor recovers from `alerte`.                          |
-    | `{{^is_recovery}}`         | Show unless the monitor recovers from `alerte`.                        |
+    | `{{#is_recovery}}`         | Show when the monitor recovers from `alert`.                          |
+    | `{{^is_recovery}}`         | Show unless the monitor recovers from `alert`.                        |
     | `{{#is_renotify}}`         | Show when the monitor renotifies.                                   |
     | `{{^is_renotify}}`         | Show unless the monitor renotifies.                                 |
     | `{{#is_priority}}`         | Show when the monitor matches priority (P1 to P5).                  |
@@ -264,6 +279,8 @@ You can switch tabs in a browser test recording to perform an action on your app
 
 1. En option, sélectionnez {{< ui >}}Open in a pop-up{{< /ui >}} en haut à droite de la page pour ouvrir votre enregistrement de test dans une fenêtre contextuelle séparée. Ceci est utile si votre application ne prend pas en charge l'ouverture dans une iframe ou si vous souhaitez éviter les problèmes de dimensionnement lors de l'enregistrement. Vous pouvez également ouvrir la fenêtre contextuelle dans {{< ui >}}Incognito mode{{< /ui >}} pour commencer à enregistrer votre test à partir d'un navigateur vierge, exempt de sessions déjà connectées, de cookies de votre navigateur existant, et plus encore.
 2. En option, autorisez Datadog à collecter automatiquement les données RUM lors de l'exécution des enregistrements d'étapes depuis votre test de navigateur. Pour plus d'informations, consultez [Explorer RUM et Session Replay][13].
+
+   Une fois la collecte de données RUM activée, vous pouvez également activer {{< ui >}}Run Lighthouse audit{{< /ui >}} pour collecter les scores Lighthouse à chaque exécution du test enregistré. Pour plus d'informations, consultez [Audits Lighthouse dans RUM][20].
 3. Cliquez sur {{< ui >}}Start Recording{{< /ui >}} pour commencer à enregistrer votre test de navigateur.
 4. Lorsque vous cliquez sur votre application tout au long du parcours utilisateur que vous souhaitez surveiller, vos actions sont automatiquement enregistrées et utilisées pour créer des [étapes][14] dans votre scénario de test de navigateur sur la gauche.
 5. En plus des étapes automatiquement enregistrées, vous pouvez également utiliser les [étapes][14] disponibles dans le coin supérieur gauche pour enrichir votre scénario :
@@ -361,7 +378,7 @@ Utilisez le [contrôle d'accès granulaire][17] pour limiter qui a accès à vot
 6. Sélectionnez le niveau d'accès que vous souhaitez associer à chacun d'eux.
 7. Cliquez sur {{< ui >}}Done{{< /ui >}}.
 
-<div class="alert alert-info">Vous pouvez consulter les résultats d'une Private Location même sans Viewer access à cette Private Location.</div>
+<div class="alert alert-info">Vous pouvez consulter les résultats d'une Private Location même sans accès Viewer à cette Private Location.</div>
 
 | Niveau d'accès | Afficher la configuration du test | Modifier la configuration du test | Afficher les résultats du test | Exécuter le test  | Afficher l'enregistrement | Modifier l'enregistrement |
 | ------------ | ----------------------- | ----------------------- | ------------------| --------- | -------------- | -------------- |
@@ -392,3 +409,4 @@ Utilisez le [contrôle d'accès granulaire][17] pour limiter qui a accès à vot
 [17]: /fr/account_management/rbac/granular_access
 [18]: https://support.microsoft.com/en-us/edge/add-turn-off-or-remove-extensions-in-microsoft-edge
 [19]: /fr/synthetics/guide/how-synthetics-monitors-trigger-alerts/
+[20]: /fr/real_user_monitoring/application_monitoring/browser/optimizing_performance/#lighthouse-audits
