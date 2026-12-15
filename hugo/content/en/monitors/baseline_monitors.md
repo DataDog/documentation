@@ -60,7 +60,13 @@ A team or service gets Baseline Monitors only when Baseline Monitors is turned o
 
 When at least one environment is selected, Datadog creates the first monitors within about one hour.
 
-To stop Baseline Monitors, turn the setting off for the organization, or remove the team or service. Datadog applies the change on its next run.
+### Turn off the feature
+
+When you turn off Baseline Monitors for the organization, Datadog stops managing the monitors, but it does not delete them. Datadog stops creating, tuning, and deleting Baseline Monitors, and it stops moving noisy monitors to draft. The existing monitors stay in place and keep evaluating. Published monitors keep sending notifications.
+
+To remove the monitors after you turn off the feature, delete them from the [monitor list](#view-the-monitors). When you turn Baseline Monitors on again, Datadog resumes managing the monitors on its next run.
+
+To delete the monitors of only some services, keep Baseline Monitors on and remove the team, service, or environment from the scope instead. Datadog deletes the monitors that leave the scope on its next run.
 
 ### Choose environments
 
