@@ -321,6 +321,7 @@ Each supported language collects a set of runtime metrics that provide insights 
 {{< /tab >}}
 
 {{< tab "Node.js" >}}
+<div class="alert alert-info">Some heap metrics report the same memory through different Node.js APIs. <code>runtime.node.mem.heap_used</code> comes from <code>process.memoryUsage().heapUsed</code> and reports the total V8 heap in use. <code>runtime.node.heap.used_size.by.space</code> comes from <code>v8.getHeapSpaceStatistics()</code> and reports the same usage split by V8 heap space. Its <code>heap_space</code> tag names the space, such as <code>new_space</code> or <code>old_space</code>. Use <code>runtime.node.mem.heap_used</code> for overall heap usage, and <code>runtime.node.heap.used_size.by.space</code> to find which heap space is growing.</div>
 {{< get-metrics-from-git "node" >}}
 {{< /tab >}}
 
