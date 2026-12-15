@@ -42,6 +42,7 @@ Choose the setup that matches the cost data you want to alert on:
 
 -   [Create a monitor](#create-a-monitor) for changes, thresholds, forecasts, budgets, and finalized cost anomalies. These monitors use finalized billing data, a 30-minute evaluation frequency, and a 48-hour delayed evaluation window, since billing data may not be available until 48 hours after usage. For example, a 7-day lookback evaluated on January 15 examines cost data from January 6 to January 13.
 -   [Create a real-time anomaly monitor](#create-a-real-time-anomaly-monitor) to alert within 15 minutes when estimated AI cost (from [Agent Observability][102]) or estimated cloud compute cost (from [Real-Time Costs][105]) increases unexpectedly.
+-   [Set up commitment alerts][108] from Commitment Programs to alert on Azure commitment under-utilization, Azure under-coverage, or upcoming commitment expirations across AWS, Azure, and Google Cloud.
 
 ## Create a monitor
 
@@ -235,3 +236,4 @@ To monitor finalized cloud billing data instead, set {{< ui >}}Alert on{{< /ui >
 [105]: /cloud_cost_management/cost_changes/real_time_costs/
 [106]: /cloud_cost_management/cost_changes/anomalies/#real-time-anomaly-notifications
 [107]: /cloud_cost_management/cost_changes/real_time_costs/#requirements
+[108]: /cloud_cost_management/planning/commitment_programs/#commitment-alerts
