@@ -214,7 +214,7 @@ Non-root mode requires private location worker image version `1.76.3` or later. 
 | `pl-traceroute-server` (optional) | `NET_RAW` | `synthetics-pl` | Runs network path and traceroute checks |
 | `pl-worker` | None | `synthetics-pl` | Polls Datadog and runs API tests |
 
-Make sure your configuration file on the host is readable by UID `501` (for example, `chmod 0444 <MY_WORKER_CONFIG_FILE_NAME>.json`). Run Steps 1-4 in the same shell session so `$WORKER_IMAGE`, `$BROWSER_POOL_ADMIN_TOKEN`, and `$DATADOG_TRACEROUTE_AUTH_TOKEN` stay set.
+Run Steps 1-4 in the same shell session so `$WORKER_IMAGE`, `$BROWSER_POOL_ADMIN_TOKEN`, and `$DATADOG_TRACEROUTE_AUTH_TOKEN` stay set.
 
 1. Set the worker image and create a bridge network and shared volumes:
 
