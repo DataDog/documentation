@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { extractTocHeadings } from "./tocHeadings";
+import { extractTocHeadings } from "../tocHeadings";
 
 describe("extractTocHeadings", () => {
   it("nests each h3 under the h2 before it", () => {

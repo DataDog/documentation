@@ -41,3 +41,17 @@ test.describe("ProductLayout — private pages", () => {
     await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
   });
 });
+
+test.describe("ProductLayout — edit link", () => {
+  test("links to the page's source file on GitHub", async ({ page }) => {
+    await page.setViewportSize({ width: 1400, height: 900 });
+    await page.goto("/observability_pipelines/legacy/guide/");
+    const edit = page.locator("[data-edit-page-link]");
+    await expect(edit).toBeVisible();
+    await expect(edit).toHaveText("Edit");
+    await expect(edit).toHaveAttribute(
+      "href",
+      "https://github.com/DataDog/documentation/edit/master/astro/src/content/en/observability_pipelines/legacy/guide/index.mdoc",
+    );
+  });
+});

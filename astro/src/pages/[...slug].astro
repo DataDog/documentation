@@ -18,6 +18,8 @@ import CdocsFilterBar from "@components/CdocsFilterBar/CdocsFilterBar";
 import CdocsFilterBarFit from "@components/CdocsFilterBar/CdocsFilterBarFit.astro";
 import CdocsBareUrlRedirect from "@components/CdocsBareUrlRedirect/CdocsBareUrlRedirect.astro";
 import CopyPageButtonIsland from "@components/CopyPageButton/CopyPageButtonIsland.astro";
+import EditPageLink from "@components/EditPageLink/EditPageLink.astro";
+import { editPageUrl } from "@components/EditPageLink/editPageUrl";
 import "../styles/cdocPage.css";
 import { resolvePageFilterValues } from "@lib/cdocs/filters";
 import { findParamRedirect } from "@lib/cdocs/paramRedirect";
@@ -184,6 +186,11 @@ const breadcrumbs = productBreadcrumbs({
     </div>
   </div>
   <nav slot="right" class="cdoc-rightnav">
+    {
+      !entry.data.disable_edit && entry.filePath && (
+        <EditPageLink href={editPageUrl(entry.filePath)} />
+      )
+    }
     <CopyPageButtonIsland variant="product" />
   </nav>
 </ProductLayout>

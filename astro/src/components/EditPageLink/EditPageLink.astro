@@ -1,0 +1,19 @@
+---
+// Hugo's "Edit" link above the copy button (hugo/layouts/partials/
+// page-edit-body.html): opens the page's source on GitHub.
+import pencilIcon from "../../assets/images/svg-icons/pencil.svg?raw";
+import { useTranslations } from "@lib/i18n/i18n";
+import styles from "./EditPageLink.module.css";
+
+interface Props {
+  href: string;
+}
+
+const { href } = Astro.props;
+const translate = useTranslations(Astro.currentLocale);
+---
+
+<a class={styles["edit-page-link"]} href={href} data-edit-page-link>
+  <span class={styles["edit-page-link__icon"]} set:html={pencilIcon} />
+  {translate("edit")}
+</a>
