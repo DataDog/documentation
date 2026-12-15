@@ -80,3 +80,33 @@ entries:
       - ListDeploymentRuleEvaluations
     title: Document Deployment Gates rule evidence fields and ignore internal 
       request fields
+  - change_type: modified
+    date: '2026-12-09'
+    link: https://github.com/DataDog/documentation/pull/42439
+    operations:
+      - CreateDeploymentGate
+      - CreateDeploymentRule
+      - DeleteDeploymentGate
+      - DeleteDeploymentRule
+      - GetDeploymentGate
+      - GetDeploymentGateRules
+      - GetDeploymentGatesEvaluationResult
+      - GetDeploymentRule
+      - ListDeploymentGateEvaluations
+      - ListDeploymentGates
+      - ListDeploymentRuleEvaluations
+      - TriggerDeploymentGatesEvaluation
+      - UpdateDeploymentGate
+      - UpdateDeploymentRule
+    title: Use JSONAPIErrorResponse for 429 TooManyRequestsResponse schemas
+  - change_type: modified
+    date: '2026-12-11'
+    link: https://github.com/DataDog/documentation/pull/41737
+    operations:
+      - CreateDeploymentRule
+      - GetDeploymentGateRules
+      - GetDeploymentRule
+      - ListDeploymentRuleEvaluations
+      - TriggerDeploymentGatesEvaluation
+      - UpdateDeploymentRule
+    title: Add bits_deployment_analysis Deployment Gates rule type

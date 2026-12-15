@@ -1034,8 +1034,8 @@ Datadog enforces the following limits when ingesting OTLP data. Data that exceed
 [12]: /opentelemetry/setup/ddot_collector/
 [13]: /opentelemetry/integrations/kubernetes_metrics/
 [14]: /opentelemetry/integrations/trace_metrics/
-[15]: /opentelemetry/setup/ddot_collector/install/ecs_fargate/
-[16]: /opentelemetry/setup/ddot_collector/install/eks_fargate/
+[15]: /opentelemetry/setup/agent/collector/ecs_fargate/
+[16]: /opentelemetry/setup/agent/collector/eks_fargate/
 [17]: /opentelemetry/setup/otlp_ingest/serverless/
 [100]: https://github.com/open-telemetry/opentelemetry-collector-releases/releases/latest
 [502]: /opentelemetry/instrument/

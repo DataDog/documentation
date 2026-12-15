@@ -246,3 +246,59 @@ entries:
       - ListTagConfigurations
       - ListVolumesByMetricName
     title: Mark metric volume attributes as nullable in ListVolumesByMetricName
+  - change_type: added
+    date: '2026-12-08'
+    link: https://github.com/DataDog/documentation/pull/41934
+    operations:
+      - ListMetricMetadata
+    title: Add ListMetricMetadata endpoint GET /api/v2/metrics/metadata as a 
+      preview
+  - change_type: modified
+    date: '2026-12-09'
+    link: https://github.com/DataDog/documentation/pull/42439
+    operations:
+      - CreateDerivedMetric
+      - CreateHistoricalMetricsConfiguration
+      - CreateTagConfiguration
+      - DeleteDerivedMetric
+      - DeleteHistoricalMetricsConfiguration
+      - DeleteTagConfiguration
+      - EstimateMetricsOutputSeries
+      - GetDerivedMetric
+      - GetHistoricalMetricsConfiguration
+      - GetMetricMetadata
+      - ListActiveMetricConfigurations
+      - ListActiveMetrics
+      - ListMetricAssets
+      - ListMetrics
+      - ListTagConfigurationByName
+      - ListTagConfigurations
+      - ListTagsByMetricName
+      - ListVolumesByMetricName
+      - QueryMetrics
+      - QueryScalarData
+      - QueryTimeseriesData
+      - SubmitDistributionPoints
+      - SubmitMetrics
+      - UpdateDerivedMetric
+      - UpdateMetricMetadata
+      - UpdateTagConfiguration
+    title: Use JSONAPIErrorResponse for 429 TooManyRequestsResponse schemas
+  - change_type: modified
+    date: '2026-12-08'
+    link: https://github.com/DataDog/documentation/pull/42226
+    operations:
+      - ListTagConfigurations
+    title: Document generated metrics in the Get a list of metrics response
+  - change_type: modified
+    date: '2026-12-10'
+    link: https://github.com/DataDog/documentation/pull/42710
+    operations:
+      - ListMetricMetadata
+    title: Document 500 and 503 responses for ListMetricMetadata
+  - change_type: modified
+    date: '2026-12-10'
+    link: https://github.com/DataDog/documentation/pull/42740
+    operations:
+      - ListMetricMetadata
+    title: Remove ListMetricMetadata 5xx responses and qualify omitted metrics

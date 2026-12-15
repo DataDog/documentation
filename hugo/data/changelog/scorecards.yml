@@ -35,3 +35,22 @@ entries:
       - UpdateScorecardOutcomes
       - UpdateScorecardRule
     title: Document rate-limit headers on the shared 429 responses
+  - change_type: modified
+    date: '2026-12-09'
+    link: https://github.com/DataDog/documentation/pull/42439
+    operations:
+      - CreateScorecardCampaign
+      - CreateScorecardOutcomesBatch
+      - CreateScorecardRule
+      - DeleteScorecardCampaign
+      - DeleteScorecardRule
+      - GetScorecardCampaign
+      - ListScorecardCampaigns
+      - ListScorecardOutcomes
+      - ListScorecardRules
+      - ListScorecardScores
+      - ListScorecards
+      - UpdateScorecardCampaign
+      - UpdateScorecardOutcomes
+      - UpdateScorecardRule
+    title: Use JSONAPIErrorResponse for 429 TooManyRequestsResponse schemas

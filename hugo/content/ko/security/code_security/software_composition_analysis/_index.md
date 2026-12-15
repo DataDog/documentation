@@ -86,7 +86,7 @@ Datadog은 이러한 소스를 사용하여 지원되는 생태계 전반에서 
 
 ### 퍼블릭 익스플로잇 소스 {#public-exploit-sources}
 
-Datadog은 CISA(Known Exploited Vulnerabilities Catalog), Exploit-DB, NIST(National Vulnerability Database), GitHub(퍼블릭 익스플로잇 참조 자료) 등 여러 퍼블릭 소스의 데이터를 집계하여 취약성에 알려진 퍼블릭 익스플로잇이 있는지 식별합니다.
+Datadog은 CISA(알려진 악용 취약성 카탈로그), Exploit-DB, NIST(국가 취약성 데이터베이스), GitHub(공개 익스플로잇 참조 자료), VulnCheck 등 여러 공개 출처의 데이터를 집계하여 취약성에 알려진 공개 익스플로잇이 있는지 식별합니다.
 
 Datadog이 이러한 소스 중 하나에서 취약성에 대한 퍼블릭 익스플로잇을 식별하면 문제 해결의 우선순위를 지정할 수 있도록 해당 발견 결과에 플래그를 지정합니다.
 
@@ -99,6 +99,8 @@ Datadog Security Research는 [새롭게 등장하는 취약성 기준][36]에 �
 - [Security Research Feed][37]에 분석, 환경 내 일치 항목 및 수정 지침이 포함된 게시물을 게시합니다.
 - 일치하는 SCA 발견 결과를 새롭게 등장하는 취약성으로 플래그 지정합니다. 취약성 탐색기에서 {{< ui >}}Emerging Vulnerability{{< /ui >}} 패싯을 사용하면 이러한 발견 결과를 필터링할 수 있습니다.
 - 새롭게 등장하는 취약성이 리포지토리나 서비스에 영향을 미칠 때 {{< ui >}}Vulnerabilities{{< /ui >}} 탭에 배너를 표시합니다.
+
+취약성은 Datadog이 이를 플래그 지정한 후 2주 동안 신규 취약성으로 분류된 상태로 유지됩니다.
 
 새롭게 등장하는 취약성에 대한 노출을 확인하려면 Security Research Feed에서 취약성 게시물을 열거나 [CVE 탐색기][27]에서 해당 CVE를 검색하세요.
 

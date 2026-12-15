@@ -713,7 +713,7 @@ Allows you to return rich evaluation results with additional context. Used in bo
 | `value` | `Union[str, float, int, bool, dict]` | The evaluation value. Type depends on `metric_type`. |
 | `reasoning` | `Optional[str]` | A text explanation of the evaluation result. |
 | `assessment` | `Optional[str]` | An assessment of this evaluation. Accepted values are `pass` and `fail`. |
-| `metadata` | `Optional[Dict[str, Any]]` | Additional metadata about the evaluation. |
+| `metadata` | `Optional[Dict[str, Any]]` | Additional metadata about the evaluation. For numeric scores in Offline Experiments, set `"higher_is_better": False` when lower values are better. |
 | `tags` | `Optional[Dict[str, str]]` | Tags to apply to the evaluation metric. |
 
 ### MultiEvaluatorResult
