@@ -1075,3 +1075,37 @@ dl {
         opacity: 1;
     }
 }
+
+// Cross-document view transitions between Hugo and Astro pages. Both sites
+// must opt in for a transition to run, and matching names let the header and
+// left nav swap in place instead of with the rest of the page. Keep in sync
+// with the view transition rules in astro/src/styles/global.css.
+@view-transition {
+    navigation: auto;
+}
+
+.main-nav {
+    view-transition-name: header__nav;
+}
+
+.sidenav {
+    view-transition-name: sidenav;
+}
+
+::view-transition-group(header__nav),
+::view-transition-group(sidenav),
+::view-transition-group(root),
+::view-transition-old(header__nav),
+::view-transition-new(header__nav),
+::view-transition-old(sidenav),
+::view-transition-new(sidenav),
+::view-transition-old(root),
+::view-transition-new(root) {
+    animation: none;
+}
+
+::view-transition-old(header__nav),
+::view-transition-old(sidenav),
+::view-transition-old(root) {
+    display: none;
+}

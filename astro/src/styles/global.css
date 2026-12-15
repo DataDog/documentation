@@ -335,7 +335,8 @@ tbody code {
   view-transition-name: announcement-banner;
 }
 
-.api-side-nav {
+.api-side-nav,
+.product-side-nav {
   view-transition-name: sidenav;
 }
 
