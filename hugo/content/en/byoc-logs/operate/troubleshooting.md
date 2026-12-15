@@ -101,7 +101,7 @@ Action: Check if your pod has access to the bucket.
 
 ## Ingestion issues
 
-### Ingest errors on BYOC indexers
+### Ingest errors on BYOC indexers {#ingest-errors-on-byoc-logs-indexers}
 
 **Symptom:** Indexer logs show ingest errors, or the `ingest_requests.count` metric shows failures in the OOTB dashboard.
 

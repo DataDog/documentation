@@ -195,10 +195,10 @@ Optionally, you can add a DNS entry pointing to the IP of the public load balanc
 
 ## Installation steps
 
-1. [Install the BYOC Helm chart](#install-the-byoc-helm-chart)
+1. [Install the BYOC Helm chart](#install-the-byoc-logs-helm-chart)
 2. [Verify installation](#verification)
 
-## Install the BYOC Helm chart
+## Install the BYOC Helm chart {#install-the-byoc-logs-helm-chart}
 
 1. Add and update the Datadog Helm repository:
    ```shell

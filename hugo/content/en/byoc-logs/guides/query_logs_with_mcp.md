@@ -51,7 +51,7 @@ The following table describes the key parameters used with `search_datadog_logs`
 
 For examples of parameter and natural language queries, see [Advanced query examples](#advanced-query-examples).
 
-### Finding your BYOC index name
+### Finding your BYOC index name {#finding-your-byoc-logs-index-name}
 
 To find your BYOC index name:
 

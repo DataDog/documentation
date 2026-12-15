@@ -85,10 +85,10 @@ If successful, the command lists the contents of your MinIO bucket.
 
 ## Installation steps
 
-1. [Install the BYOC Helm chart](#install-the-byoc-helm-chart)
+1. [Install the BYOC Helm chart](#install-the-byoc-logs-helm-chart)
 2. [Verify installation](#verification)
 
-## Install the BYOC Helm chart
+## Install the BYOC Helm chart {#install-the-byoc-logs-helm-chart}
 
 1. Add and update the Datadog Helm repository:
    ```shell

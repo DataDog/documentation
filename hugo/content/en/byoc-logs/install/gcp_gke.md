@@ -246,7 +246,7 @@ kubectl create secret generic byoc-logs-metastore-config \
   --namespace=datadog-byoc-logs
 ```
 
-### Step 7: Install BYOC with Helm
+### Step 7: Install BYOC with Helm {#step-7-install-byoc-logs-with-helm}
 
 Add the Datadog Helm repository:
 

@@ -49,7 +49,7 @@ export DD_SITE="datadoghq.com"  # or your specific Datadog site
 export DD_API_KEY="your_datadog_api_key"
 ```
 
-### Step 1: Start BYOC
+### Step 1: Start BYOC {#step-1-start-byoc-logs}
 
 Create the data directory and start the BYOC container:
 
@@ -157,7 +157,7 @@ docker compose up -d
 
 After starting BYOC with either method, verify that the installation is working correctly:
 
-### Check BYOC status
+### Check BYOC status {#check-byoc-logs-status}
 
 **Verify BYOC is running**:
 

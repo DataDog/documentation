@@ -34,7 +34,7 @@ Lambda search offloading requires specific permissions for two separate IAM role
 - **The BYOC node role**: the role attached to the Kubernetes nodes (or pod identity) running BYOC. The role is defined in the `serviceAccount` section of your `values.yaml`. This role needs permissions to invoke and deploy the Lambda function.
 - **The Lambda execution role**: the role assumed by the Lambda function itself at runtime. This role needs read access to your index data in S3. Its ARN must be set in the `config.searcher.lambda.auto_deploy.execution_role_arn` key. For more details, see the [Configuration](#configuration) section.
 
-### BYOC node permissions
+### BYOC node permissions {#byoc-logs-node-permissions}
 
 The IAM role running BYOC needs the following permissions to invoke and deploy the Lambda function:
 

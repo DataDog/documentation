@@ -182,10 +182,10 @@ echo ""
 
 The following installation, verification, and uninstall commands apply to the BYOC Helm chart. For an Operator deployment, follow [Install BYOC with the Datadog Operator][8].
 
-1. [Install the BYOC Helm chart](#install-the-byoc-helm-chart)
+1. [Install the BYOC Helm chart](#install-the-byoc-logs-helm-chart)
 2. [Verify installation](#verification)
 
-## Install the BYOC Helm chart
+## Install the BYOC Helm chart {#install-the-byoc-logs-helm-chart}
 
 1. Add and update the Datadog Helm repository:
    ```shell

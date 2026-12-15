@@ -34,7 +34,7 @@ Use [DDSQL][1] in [Datadog Notebooks][2] to run SQL queries on logs stored in BY
 
 To query BYOC logs with DDSQL, add a data source cell that selects logs from your BYOC index. Then query that cell from an analysis cell.
 
-### Add a BYOC data source
+### Add a BYOC data source {#add-a-byoc-logs-data-source}
 
 1. In a notebook, type `/datasource` and press <kbd>Enter</kbd>, or click the {{< ui >}}Data Source{{< /ui >}} tile at the bottom of the page.
 1. Select {{< ui >}}Logs{{< /ui >}} as the data source.
@@ -73,7 +73,7 @@ ORDER BY events DESC
 
 For the full list of supported syntax and functions, see the [DDSQL Reference][1].
 
-The following examples use the `app_logs` and `access_logs` data source cells described in the [Add a BYOC data source](#add-a-byoc-data-source) section. Replace the table and attribute names with your own.
+The following examples use the `app_logs` and `access_logs` data source cells described in the [Add a BYOC data source](#add-a-byoc-logs-data-source) section. Replace the table and attribute names with your own.
 
 ### Latency statistics per service
 
@@ -179,7 +179,7 @@ WHERE rn <= 3
 ORDER BY service, events DESC
 ```
 
-### Join logs from two BYOC clusters
+### Join logs from two BYOC clusters {#join-logs-from-two-byoc-logs-clusters}
 
 Use this query to compare application latency from one cluster with the HTTP server error rate from another cluster.
 

@@ -21,7 +21,7 @@ aliases:
   - /cloudprem/operate/search_logs/
 ---
 
-## Explore BYOC for Logs in Log Explorer
+## Explore BYOC for Logs in Log Explorer {#explore-byoc-logs-in-log-explorer}
 
 BYOC (Bring Your Own Cloud) index names follow this format:
 
@@ -42,7 +42,7 @@ You can also search a specific index from the search bar by using its qualified 
 index:byoc--cluster-1--application
 ```
 
-## Search across BYOC clusters
+## Search across BYOC clusters {#search-across-byoc-logs-clusters}
 
 Use Log Explorer, dashboards, log monitors, or the public Logs API to search across multiple BYOC clusters with a single query. Results from the selected clusters are combined.
 

@@ -35,7 +35,7 @@ The BYOC engine separates compute from object storage. You can scale ingestion, 
 
 Observability Pipelines is the ingestion block for BYOC. The Observability Pipelines Worker receives logs from Datadog Agents and other sources, applies the processing rules defined in your pipeline, and routes the processed logs to the BYOC engine. You configure the pipeline in Datadog, and the Worker runs in your environment.
 
-### BYOC engine
+### BYOC engine {#byoc-logs-engine}
 
 The BYOC engine runs in your environment. In Kubernetes deployments, the `datadog/cloudprem` image runs with different roles:
 

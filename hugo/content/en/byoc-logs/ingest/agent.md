@@ -186,7 +186,7 @@ kubectl exec -it <datadog-agent-pod> -- agent status | grep -A 10 "Logs Agent"
 kubectl logs <datadog-agent-pod> | grep -i cloudprem
 ```
 
-### Check logs are indexed in BYOC
+### Check logs are indexed in BYOC {#check-logs-are-indexed-in-byoc-logs}
 
 Run this command to query the BYOC searcher and verify that it's indexing the JSON logs.
 

@@ -20,7 +20,7 @@ aliases:
 BYOC (Bring Your Own Cloud) for Logs supports log ingestion from OTEL collectors by using Observability Pipelines as the ingestion layer. This guide provides step-by-step instructions to connect OTEL logs to BYOC—without disrupting your existing OTEL configuration.
 
 By the end of this guide, you will be able to:
-1. [Start BYOC locally](#step-1-start-byoc).
+1. [Start BYOC locally](#step-1-start-byoc-logs).
 2. [Create an Observability Pipeline with a custom processor to add tags](#step-2-create-an-observability-pipeline-with-the-api).
 3. [Run the Observability Pipelines Worker](#step-3-run-the-observability-pipelines-worker).
 4. [Send OpenTelemetry logs using the Python SDK](#step-4-send-opentelemetry-logs-using-the-python-sdk).
@@ -34,7 +34,7 @@ By the end of this guide, you will be able to:
 - **Docker**: [Install Docker][4].
 - **Python 3 and pip**: For sending test OTLP logs.
 
-## Step 1: Start BYOC
+## Step 1: Start BYOC {#step-1-start-byoc-logs}
 
 Start a local BYOC instance. Replace `<YOUR_API_KEY>` with your Datadog API Key:
 
@@ -186,7 +186,7 @@ service:
       exporters: [otlphttp]
 ```
 
-## Verify the pipeline and BYOC
+## Verify the pipeline and BYOC {#verify-the-pipeline-and-byoc-logs}
 
 Check that all components are running:
 

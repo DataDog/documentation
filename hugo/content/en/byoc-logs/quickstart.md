@@ -26,7 +26,7 @@ Get started with BYOC (Bring Your Own Cloud) for Logs locally in less than 5 min
 - **Datadog API Key**: [Get your API key][2].
 - **Docker**: [Install Docker][3].
 
-## Step 1: Start BYOC
+## Step 1: Start BYOC {#step-1-start-byoc-logs}
 
 Run the following command in your terminal to start a local BYOC instance. Replace `<YOUR_API_KEY>` with your actual Datadog API Key.
 
@@ -43,7 +43,7 @@ docker run -d \
   datadog/cloudprem run
 ```
 
-## Step 2: Verify status in the BYOC console
+## Step 2: Verify status in the BYOC console {#step-2-verify-status-in-the-byoc-logs-console}
 
 In Datadog, go to the [BYOC console][4] and check that your cluster is connected. You should see the `connected` status.
 
