@@ -25,6 +25,12 @@
   background: var(--hugo-sidenav-bg);
 }
 
+/* Hugo's Japanese pages set an 18px base size and Noto Sans JP on <body>.
+   Astro loads no Noto Sans JP, so only the size carries over. */
+.product-side-nav:lang(ja) {
+  font-size: var(--hugo-sidenav-font-size-ja);
+}
+
 .product-side-nav__sticky {
   /* Hugo's sticky row is a flex container, so the title's top margin stays
      inside it rather than collapsing through. */
@@ -46,9 +52,10 @@
   font-size: var(--hugo-sidenav-title-font-size-fr);
 }
 
-.product-side-nav__title:lang(ja) {
-  font-size: var(--hugo-sidenav-title-font-size-ja);
-  line-height: var(--hugo-sidenav-title-line-height-ja);
+.product-side-nav__title:lang(ja),
+.product-side-nav__heading:lang(ja) {
+  font-size: var(--hugo-sidenav-p-font-size-ja);
+  line-height: var(--hugo-sidenav-p-line-height-ja);
 }
 
 @media (max-width: 1199.98px) {

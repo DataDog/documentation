@@ -91,12 +91,15 @@
   --hugo-sidenav-nav-margin-left: 7px;
   --hugo-sidenav-font-size: 16px; /* Bootstrap's body size, under the links */
   --hugo-sidenav-line-height: 1.428571; /* Bootstrap's body line height (20/14) */
+  --hugo-sidenav-font-size-ja: 18px; /* _typography.scss `body:lang(ja)` */
   --hugo-sidenav-title-font-size: 24px;
   --hugo-sidenav-title-font-size-fr: 22px;
   --hugo-sidenav-title-font-size-fr-lg: 18px; /* <1200px */
-  --hugo-sidenav-title-font-size-ja: 20px;
+  /* _typography.scss `p:lang(ja)`, whose `!important` beats the sidenav's own
+     Japanese title size. The title and heading are both <p>s. */
+  --hugo-sidenav-p-font-size-ja: 15px;
+  --hugo-sidenav-p-line-height-ja: 24px;
   --hugo-sidenav-title-line-height: 1.2;
-  --hugo-sidenav-title-line-height-ja: 37px;
   --hugo-sidenav-title-margin: 14px 0 8px;
   --hugo-sidenav-title-padding: 0 0 10px 10px;
   --hugo-sidenav-title-padding-top-fr-lg: 15px; /* <1200px */
