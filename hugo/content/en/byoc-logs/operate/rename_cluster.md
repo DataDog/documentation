@@ -1,20 +1,20 @@
 ---
-title: Rename a BYOC Logs Cluster
-description: Change the cluster ID of a BYOC Logs deployment directly or with a rolling migration.
+title: Rename a BYOC for Logs Cluster
+description: Change the cluster ID of a BYOC for Logs deployment directly or with a rolling migration.
 further_reading:
 - link: "/byoc-logs/install/"
   tag: "Documentation"
-  text: "Install BYOC Logs"
+  text: "Install BYOC for Logs"
 - link: "/byoc-logs/operate/monitoring/"
   tag: "Documentation"
-  text: "Monitor BYOC Logs"
+  text: "Monitor BYOC for Logs"
 ---
 
 ## Overview
 
-The `config.cluster_id` Helm value identifies a BYOC Logs cluster in Datadog. Changing this value restarts the cluster nodes.
+The `config.cluster_id` Helm value identifies a BYOC for Logs cluster in Datadog. Changing this value restarts the cluster nodes.
 
-Renaming a cluster changes its BYOC Logs index names from `byoc--<old_cluster_id>--<index_name>` to `byoc--<new_cluster_id>--<index_name>`. Update monitors and dashboards that use the old index names.
+Renaming a cluster changes its BYOC for Logs index names from `byoc--<old_cluster_id>--<index_name>` to `byoc--<new_cluster_id>--<index_name>`. Update monitors and dashboards that use the old index names.
 
 Use the installed chart version throughout the rename so that the operation does not also upgrade your deployment.
 

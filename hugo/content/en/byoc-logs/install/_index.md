@@ -1,16 +1,16 @@
 ---
-title: Install BYOC Logs
-description: Learn how to deploy BYOC Logs on various platforms and environments
+title: Install BYOC for Logs
+description: Learn how to deploy BYOC for Logs on various platforms and environments
 aliases:
   - /cloudprem/install/
 ---
 
 ## Overview
 
-BYOC (Bring Your Own Cloud) Logs requires **Kubernetes** for production deployments. It is supported on Amazon EKS, Google GKE, and Azure AKS. A [Docker installation][2] is also available for local evaluation and testing only.
+BYOC (Bring Your Own Cloud) for Logs requires **Kubernetes** for production deployments. It is supported on Amazon EKS, Google GKE, and Azure AKS. A [Docker installation][2] is also available for local evaluation and testing only.
 
 <div class="alert alert-warning">
-<strong>Docker is for evaluation only.</strong> The Docker installation method is designed for exploring BYOC Logs features locally. For production workloads, deploy on a supported Kubernetes platform.
+<strong>Docker is for evaluation only.</strong> The Docker installation method is designed for exploring BYOC for Logs features locally. For production workloads, deploy on a supported Kubernetes platform.
 </div>
 
 ## Prerequisites
@@ -26,12 +26,12 @@ Choose a deployment method before preparing your environment:
 The Operator does not provision object storage, PostgreSQL, IAM roles, or Observability Pipeline definitions. The Operator supports only Amazon EKS. The following platform requirements apply to all deployment methods.
 
 <div class="alert alert-info">
-If you don't see the BYOC Logs entry in the Logs menu, contact your Datadog account team to activate BYOC Logs on your account.
+If you don't see the BYOC for Logs entry in the Logs menu, contact your Datadog account team to activate BYOC for Logs on your account.
 </div>
 
 ### Cluster ID
 
-Set `config.cluster_id` in the BYOC Logs Helm values to a meaningful, stable identifier for the cluster. The cluster ID forms part of each BYOC Logs index name:
+Set `config.cluster_id` in the BYOC for Logs Helm values to a meaningful, stable identifier for the cluster. The cluster ID forms part of each BYOC for Logs index name:
 
 ```
 byoc--<cluster_id>--<index_name>
@@ -46,7 +46,7 @@ config:
   cluster_id: <CLUSTER_ID>
 ```
 
-Changing the cluster ID after installation changes the BYOC Logs index names and can interrupt ingestion and search. To change it, follow [Rename a BYOC Logs cluster][5].
+Changing the cluster ID after installation changes the BYOC for Logs index names and can interrupt ingestion and search. To change it, follow [Rename a BYOC for Logs cluster][5].
 
 ### Kubernetes cluster requirements
 
@@ -58,7 +58,7 @@ Changing the cluster ID after installation changes the BYOC Logs index names and
 | **Recommended PostgreSQL Options** | - AWS: RDS PostgreSQL<br>- GCP: Cloud SQL for PostgreSQL<br>- Azure: Azure Database for PostgreSQL<br>- Self-hosted: PostgreSQL with persistent storage |
 
 ### Object storage
-BYOC Logs supports the following object storage types:
+BYOC for Logs supports the following object storage types:
 - Amazon S3
 - Google Cloud Storage (GCS)
 - Azure Blob Storage

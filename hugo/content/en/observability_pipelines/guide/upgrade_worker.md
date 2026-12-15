@@ -358,7 +358,7 @@ Worker version 2.24.0 gives you access to the following:
 
 #### Security
 
-- The Datadog BYOC Logs destination no longer forwards the Worker's Datadog API key to BYOC Logs.
+- The Datadog BYOC Logs destination no longer forwards the Worker's Datadog API key to BYOC for Logs.
 
 #### Enhancements
 

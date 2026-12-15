@@ -1,6 +1,6 @@
 ---
 title: Datadog BYOC Logs Destination
-description: Learn how to send logs to Datadog BYOC (Bring Your Own Cloud) Logs using the Observability Pipelines Worker.
+description: Learn how to send logs to Datadog BYOC (Bring Your Own Cloud) for Logs using the Observability Pipelines Worker.
 disable_toc: false
 aliases:
 - /observability_pipelines/destinations/cloudprem/
@@ -14,12 +14,12 @@ products:
 
 ## Overview
 
-Use Observability Pipelines' BYOC (Bring Your Own Cloud) Logs destination to send logs to Datadog BYOC Logs.
+Use Observability Pipelines' BYOC (Bring Your Own Cloud) Logs destination to send logs to Datadog BYOC for Logs.
 
 
 ## Prerequisites
 
-A running BYOC Logs cluster is required to receive logs. For an Operator deployment, create the pipeline and its destination first, then deploy the cluster and managed Worker with the pipeline ID. For a separately managed Worker, deploy the cluster and obtain its intake endpoint before installing the Worker. See the [BYOC Logs installation guides][3].
+A running BYOC for Logs cluster is required to receive logs. For an Operator deployment, create the pipeline and its destination first, then deploy the cluster and managed Worker with the pipeline ID. For a separately managed Worker, deploy the cluster and obtain its intake endpoint before installing the Worker. See the [BYOC for Logs installation guides][3].
 
 ## Setup
 
@@ -46,7 +46,7 @@ After you select the BYOC Logs destination in the pipeline UI, you can configure
 
 ## Secret defaults
 
-For a Worker managed by a `DatadogBYOCCluster`, the Operator supplies the BYOC Logs indexer endpoint, Datadog site, and shared API key. Configure the pipeline destination before deployment, then provide the pipeline ID in `spec.components.pipelines[].pipelineID`. The following manual endpoint settings apply to standalone Workers. See [Install BYOC Logs with the Datadog Operator][10].
+For a Worker managed by a `DatadogBYOCCluster`, the Operator supplies the BYOC for Logs indexer endpoint, Datadog site, and shared API key. Configure the pipeline destination before deployment, then provide the pipeline ID in `spec.components.pipelines[].pipelineID`. The following manual endpoint settings apply to standalone Workers. See [Install BYOC for Logs with the Datadog Operator][10].
 
 {{% observability_pipelines/set_secrets_intro %}}
 
@@ -66,10 +66,10 @@ For a Worker managed by a `DatadogBYOCCluster`, the Operator supplies the BYOC L
 
 {{% tab "Environment Variables" %}}
 
-{{< img src="observability_pipelines/destinations/cloudprem_env_vars.png" alt="The install page showing the BYOC Logs environment variable field" style="width:75%;" >}}
+{{< img src="observability_pipelines/destinations/cloudprem_env_vars.png" alt="The install page showing the BYOC for Logs environment variable field" style="width:75%;" >}}
 
 - BYOC Logs endpoint URL
-	- Observability Pipelines sends logs to the BYOC Logs intake endpoint. Define the cluster URL, such as `http://byoc-logs.acme.internal:7280`. **Note**: The URL must include the port.
+	- Observability Pipelines sends logs to the BYOC for Logs intake endpoint. Define the cluster URL, such as `http://byoc-logs.acme.internal:7280`. **Note**: The URL must include the port.
 	- The Worker appends `/api/v2/logs` and `/api/v1/validate` to the endpoint URL, so these endpoints must be allowed if you are using forwarding or firewall rules.
   - Stored as the environment variable: `DD_OP_DESTINATION_CLOUDPREM_ENDPOINT_URL`.
 - BYOC Logs TLS passphrase (when TLS is enabled)

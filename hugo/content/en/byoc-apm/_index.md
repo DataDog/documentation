@@ -4,7 +4,7 @@ description: Store and query APM spans in your own AWS account while you use the
 further_reading:
 - link: "/byoc-logs/"
   tag: "Documentation"
-  text: "BYOC Logs"
+  text: "BYOC for Logs"
 - link: "/tracing/"
   tag: "Documentation"
   text: "APM"
@@ -23,7 +23,7 @@ Bring Your Own Cloud (BYOC) APM runs APM span ingestion, processing, and storage
 
 With BYOC APM, you control the infrastructure and the location of your trace data. You use Datadog to search spans, explore services, and monitor application performance.
 
-BYOC APM extends the BYOC offering for logs. For more information, see [BYOC Logs][1].
+BYOC APM extends the BYOC offering for logs. For more information, see [BYOC for Logs][1].
 
 ## Use cases
 
@@ -48,7 +48,7 @@ BYOC APM has two parts:
 | [Datadog Operator][2] | Your Kubernetes cluster | Deploys and upgrades the data plane. |
 | OpenTelemetry Collector | Your environment | Sends traces and trace metrics over the OpenTelemetry Protocol (OTLP). |
 | [Observability Pipelines][3] Worker | Your cloud account | Receives spans and sends them to the Datadog BYOC Traces destination. Inside this destination, Datadog runs a fixed ingestion pipeline that prepares spans for storage and queries. You can't edit this pipeline. |
-| Traces database cluster | Your cloud account | Stores spans in object storage. The cluster is dedicated to traces and is separate from BYOC Logs clusters. |
+| Traces database cluster | Your cloud account | Stores spans in object storage. The cluster is dedicated to traces and is separate from BYOC for Logs clusters. |
 | Metrics, trace metrics, and profiles | Datadog | Receives trace metrics without processing, and stores metrics and profiles. |
 | APM UI and control plane | Datadog | Sends queries to the traces database cluster in your cloud account and displays the results in the APM UI. |
 
@@ -77,7 +77,7 @@ BYOC APM maps these core OpenTelemetry span attributes to Datadog span fields:
 In a Datadog organization that uses BYOC APM:
 
 - All traces are stored in your cloud account, in one traces database cluster.
-- Logs can be stored in Datadog or in [BYOC Logs][1].
+- Logs can be stored in Datadog or in [BYOC for Logs][1].
 
 ## Requirements
 
@@ -91,7 +91,7 @@ To use BYOC APM, you need:
 
 The Preview supports only Amazon EKS. Other cloud providers and on-premises deployment aren't supported.
 
-The BYOC APM installation is similar to the BYOC Logs installation. For prerequisites, such as minimum versions and the cloud resources to create, see [Install BYOC Logs on Amazon EKS][10].
+The BYOC APM installation is similar to the BYOC for Logs installation. For prerequisites, such as minimum versions and the cloud resources to create, see [Install BYOC for Logs on Amazon EKS][10].
 
 ## Preview capabilities
 

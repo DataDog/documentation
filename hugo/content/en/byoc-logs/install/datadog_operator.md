@@ -1,5 +1,5 @@
 ---
-title: Install BYOC Logs with the Datadog Operator
+title: Install BYOC for Logs with the Datadog Operator
 description: Deploy a new BYOC cluster and Observability Pipelines Workers on Amazon EKS with the Datadog Operator.
 further_reading:
 - link: "/containers/datadog_operator/crd_byoccluster/"
@@ -26,7 +26,7 @@ The Operator uses default images for the BYOC engine and Workers. Upgrading the 
 
 ## Prerequisites
 
-- BYOC Logs and Observability Pipelines enabled in your Datadog organization. To request access to BYOC Logs, contact your Datadog account team or [Datadog Support][22].
+- BYOC for Logs and Observability Pipelines enabled in your Datadog organization. To request access to BYOC for Logs, contact your Datadog account team or [Datadog Support][22].
 - An EKS cluster that meets the [BYOC Kubernetes cluster requirements][21], with `kubectl` access and Helm installed.
 - An S3 bucket and a PostgreSQL database reachable from the BYOC pods. The Operator does not provision these services. See the [AWS prerequisites][4].
 - An IAM role with the [required S3 permissions][5] and an IRSA trust policy for the BYOC service account.
@@ -209,13 +209,13 @@ kubectl wait --for=condition=Available \
 
 Check that `Reconciled` and `Available` are `True` for the resource's current generation. `Available` aggregates workload health; it does not verify that a log has reached BYOC. If the wait times out, inspect the conditions, pod events, and PVC status using the [troubleshooting guide][14].
 
-In Datadog, open the [**BYOC Logs** page][20] and confirm that the cluster is connected.
+In Datadog, open the [**BYOC for Logs** page][20] and confirm that the cluster is connected.
 
 ### Send a test log
 
 Send a test log through the source configured in your pipeline. For sources that send logs to the Worker, use the Service address `byoc-demo-pipeline-default.byoc.svc.cluster.local` with the configured source port and protocol. This Service is accessible from inside the Kubernetes cluster. Follow the [source documentation][11] for sender configuration.
 
-In [Log Explorer][15], select the cluster's BYOC Logs index and confirm that the test log appears.
+In [Log Explorer][15], select the cluster's BYOC for Logs index and confirm that the test log appears.
 
 ## Configure a production deployment
 

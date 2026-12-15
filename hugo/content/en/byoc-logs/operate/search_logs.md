@@ -1,16 +1,16 @@
 ---
-title: Search BYOC Logs
-description: Learn how to query and analyze your BYOC Logs data in Datadog
+title: Search BYOC for Logs
+description: Learn how to query and analyze your BYOC for Logs data in Datadog
 further_reading:
 - link: "/byoc-logs/ingest/"
   tag: "Documentation"
-  text: "Ingest logs to BYOC Logs"
+  text: "Ingest logs to BYOC for Logs"
 - link: "/byoc-logs/operate/troubleshooting/"
   tag: "Documentation"
-  text: "Troubleshooting BYOC Logs"
+  text: "Troubleshooting BYOC for Logs"
 - link: "/byoc-logs/guides/query_logs_with_ddsql/"
   tag: "Documentation"
-  text: "Query BYOC Logs with DDSQL in Notebooks"
+  text: "Query BYOC for Logs with DDSQL in Notebooks"
 - link: "/logs/explorer/search_syntax/"
   tag: "Documentation"
   text: "Log Search Syntax"
@@ -21,15 +21,15 @@ aliases:
   - /cloudprem/operate/search_logs/
 ---
 
-## Explore BYOC Logs in Log Explorer
+## Explore BYOC for Logs in Log Explorer
 
-BYOC (Bring Your Own Cloud) Logs index names follow this format:
+BYOC (Bring Your Own Cloud) for Logs index names follow this format:
 
 ```text
 byoc--<cluster_id>--<index_name>
 ```
 
-To search your BYOC Logs indexes:
+To search your BYOC for Logs indexes:
 
 1. Go to the [Datadog Log Explorer][1].
 2. On the left facet panel, under {{< ui >}}BYOC INDEXES{{< /ui >}}, select one or more indexes to search.
@@ -42,9 +42,9 @@ You can also search a specific index from the search bar by using its qualified 
 index:byoc--cluster-1--application
 ```
 
-## Search across BYOC Logs clusters
+## Search across BYOC for Logs clusters
 
-Use Log Explorer, dashboards, log monitors, or the public Logs API to search across multiple BYOC Logs clusters with a single query. Results from the selected clusters are combined.
+Use Log Explorer, dashboards, log monitors, or the public Logs API to search across multiple BYOC for Logs clusters with a single query. Results from the selected clusters are combined.
 
 ### Use Log Explorer
 
@@ -54,7 +54,7 @@ In the [Log Explorer][1] search bar, prefix each cluster ID with `byoc--`. Group
 index:(byoc--cluster-1 OR byoc--cluster-2)
 ```
 
-Replace `cluster-1` and `cluster-2` with your BYOC Logs cluster IDs.
+Replace `cluster-1` and `cluster-2` with your BYOC for Logs cluster IDs.
 
 Matching logs from the selected clusters appear in a single list. Changes to search filters and the time range apply to all selected clusters.
 
@@ -62,12 +62,12 @@ Matching logs from the selected clusters appear in a single list. Changes to sea
 
 Enter a cross-cluster query, such as `index:(byoc--cluster-1 OR byoc--cluster-2)`, in the log search query of a [dashboard widget][3] or [log monitor][4].
 
-- In dashboards, visualize logs across multiple BYOC Logs clusters, such as tracking a service's errors across regions.
-- In log monitors, alert on conditions that span multiple BYOC Logs clusters.
+- In dashboards, visualize logs across multiple BYOC for Logs clusters, such as tracking a service's errors across regions.
+- In log monitors, alert on conditions that span multiple BYOC for Logs clusters.
 
 ### Use the Logs API
 
-Send a request to the [Search logs endpoint][2] (`POST /api/v2/logs/events/search`). Set `filter.query` to a query that specifies multiple BYOC Logs clusters. For example:
+Send a request to the [Search logs endpoint][2] (`POST /api/v2/logs/events/search`). Set `filter.query` to a query that specifies multiple BYOC for Logs clusters. For example:
 
 ```json
 {
@@ -79,9 +79,9 @@ Send a request to the [Search logs endpoint][2] (`POST /api/v2/logs/events/searc
 }
 ```
 
-## Query BYOC Logs with DDSQL
+## Query BYOC for Logs with DDSQL
 
-In [Datadog Notebooks][5], you can query BYOC Logs indexes with [DDSQL][6] (Preview). Add a Logs data source cell named `app_logs` with a query such as `index:byoc--cluster-1--application`, then query the cell by name from a SQL analysis cell. For example:
+In [Datadog Notebooks][5], you can query BYOC for Logs indexes with [DDSQL][6] (Preview). Add a Logs data source cell named `app_logs` with a query such as `index:byoc--cluster-1--application`, then query the cell by name from a SQL analysis cell. For example:
 
 ```sql
 SELECT service, COUNT(*) AS events
@@ -90,11 +90,11 @@ GROUP BY service
 ORDER BY events DESC
 ```
 
-For setup steps and more example queries, see [Query BYOC Logs with DDSQL in Notebooks][7].
+For setup steps and more example queries, see [Query BYOC for Logs with DDSQL in Notebooks][7].
 
 ## Search limitations
 
-You cannot query BYOC Logs indexes alongside other Datadog log indexes. Additionally, Flex Logs is not supported with BYOC Logs.
+You cannot query BYOC for Logs indexes alongside other Datadog log indexes. Additionally, Flex Logs is not supported with BYOC for Logs.
 
 ## Further reading
 
