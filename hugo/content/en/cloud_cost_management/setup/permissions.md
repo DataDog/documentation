@@ -44,7 +44,7 @@ The table below shows the required permissions for each CCM page and related fea
 | CCM Recommendations Page                      | Required to view cost recommendations            | N/A                                               |
 | CCM Explorer Page                             | Required to query and view cost data             | N/A                                               |
 | CCM Plan Page                                 | Required to view budgets                         | `ccm_budget_write` required to create, edit, or delete budgets |
-| CCM Commitment Programs - Alerts              | Required to view commitment alerts               | `cloud_cost_management_write` and `monitors_write` required to create, edit, test, or delete commitment alerts |
+| CCM Commitment Programs - Alerts              | Required to view commitment alert settings       | `cloud_cost_management_write` and `monitors_write` required to create, edit, test, or delete commitment alerts |
 | CCM Settings Page - Custom Costs              | Required to view custom costs settings           | Required to upload custom costs                   |
 | CCM Settings Page - Tag Pipelines             | Required to view tag pipelines                   | Required to create tag pipelines                  |
 | CCM Settings Page - SaaS Integrations         | Required to view SaaS integration settings       | Required to enable integration for CCM            |

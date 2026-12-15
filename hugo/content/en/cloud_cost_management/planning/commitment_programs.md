@@ -150,43 +150,28 @@ Results appear in two sections:
 
 Commitment alerts let you create and manage Datadog [Cloud Cost monitors][7] directly from Commitment Programs so your team is notified when commitment performance drops or commitments approach expiration.
 
-| Alert type | Supported providers and scope | What it monitors | Default settings |
-|---|---|---|---|
-| {{< ui >}}Under-utilization{{< /ui >}} | **Azure**: Reservations and savings plans for all eligible services. Requires [billing account scope exports][8]. | Average commitment utilization falling below a percentage threshold over 1, 7, or 30 complete billing days. | Below 85% over 7 days, grouped by `benefitid` and `benefitname`. |
-| {{< ui >}}Under-coverage{{< /ui >}} | **Azure**: Reservations and savings plans for all eligible services. | Average commitment coverage of eligible usage falling below a percentage threshold over 1, 7, or 30 complete billing days. | Below 80% over 7 days, grouped by `azure_product`. |
-| {{< ui >}}Upcoming expiration{{< /ui >}} | **AWS**: EC2, RDS, and ElastiCache Reserved Instances; Compute, EC2 Instance, and Database Savings Plans.<br>**Azure**: Reservations and savings plans (excludes pre-purchase plans).<br>**Google Cloud**: Compute flexible CUDs. Requires the [CUD metadata export][9]; commitments without an end date are skipped. | Active commitments reaching or falling below a whole number of days from expiration, with an optional warning threshold. | Alert at 7 days, warn at 30 days. |
-
-### Permissions
-
-- Viewing commitment alerts requires the `cloud_cost_management_read` permission.
-- Creating, editing, testing, or deleting commitment alerts requires both the `cloud_cost_management_write` and `monitors_write` permissions.
-
-For more information, see [Cloud Cost Management Permissions][10].
+| Alert type | Supported providers and scope | What it monitors |
+|---|---|---|
+| {{< ui >}}Under-utilization{{< /ui >}} | **Azure**: Reservations and savings plans for all eligible services. Requires [billing account scope exports][8]. | Average commitment utilization falling below a percentage threshold over 1, 7, or 30 complete billing days. |
+| {{< ui >}}Under-coverage{{< /ui >}} | **Azure**: Reservations and savings plans for all eligible services. | Average commitment coverage of eligible usage falling below a percentage threshold over 1, 7, or 30 complete billing days. |
+| {{< ui >}}Upcoming expiration{{< /ui >}} | **AWS**: EC2, RDS, and ElastiCache Reserved Instances; Compute, EC2 Instance, and Database Savings Plans.<br>**Azure**: Reservations and savings plans (excludes pre-purchase plans).<br>**Google Cloud**: Compute flexible CUDs. Requires the [CUD metadata export][9]; commitments without an end date are skipped. | Active commitments reaching or falling below a whole number of days from expiration, with an optional warning threshold. |
 
 ### Set up a commitment alert
 
+Creating or editing commitment alerts requires the `cloud_cost_management_write` and `monitors_write` permissions (see [Cloud Cost Management Permissions][10]).
+
 1. Go to [**Cloud Cost > Planning > Commitment Programs**][1] and select {{< ui >}}Settings{{< /ui >}} > {{< ui >}}Alerts{{< /ui >}}, or open the [Commitment Alerts page][6].
-2. Click {{< ui >}}Create{{< /ui >}} on the row you want to configure (or {{< ui >}}Edit{{< /ui >}} for an active alert).
-3. Under {{< ui >}}Specify alert conditions{{< /ui >}}:
-   - For {{< ui >}}Under-utilization{{< /ui >}} and {{< ui >}}Under-coverage{{< /ui >}}: optionally select up to 10 tags in {{< ui >}}For any{{< /ui >}} to group alerts, enter a percentage threshold from 0 to 100, and choose an averaging window ({{< ui >}}1 day{{< /ui >}}, {{< ui >}}7 days{{< /ui >}}, or {{< ui >}}30 days{{< /ui >}}).
-   - For {{< ui >}}Upcoming expiration{{< /ui >}}: select one or more cloud providers under {{< ui >}}For commitments from{{< /ui >}}, set the {{< ui >}}Alert{{< /ui >}} threshold in whole days (0 or more), and optionally set a {{< ui >}}Warn{{< /ui >}} threshold greater than the alert threshold.
-4. Under {{< ui >}}Choose who to notify{{< /ui >}}, add notification recipients such as email addresses, Slack channels, or Microsoft Teams channels.
-5. Optionally click {{< ui >}}Send test{{< /ui >}} to send a test notification with your selected settings before saving.
-6. Click {{< ui >}}Save{{< /ui >}}.
+2. Click {{< ui >}}Create{{< /ui >}} on the alert you want to configure.
+3. Set the alert conditions:
+   - For {{< ui >}}Under-utilization{{< /ui >}} and {{< ui >}}Under-coverage{{< /ui >}}, choose optional grouping tags, a percentage threshold, and an averaging window (1, 7, or 30 days).
+   - For {{< ui >}}Upcoming expiration{{< /ui >}}, choose the cloud providers and the alert and optional warning thresholds in days.
+4. Add notification recipients and click {{< ui >}}Save{{< /ui >}}.
 
-### Manage and customize commitment alerts
+### Customize in Monitors
 
-Each alert creates and manages one [Cloud Cost monitor][7] tagged `ccm_managed:commitments_alert`, `ccm_provider:<provider>`, and `ccm_commitments_alert:<type>` (`utilization`, `coverage`, or `expiration`). Commitment monitors evaluate every 30 minutes:
+Each commitment alert creates a [Cloud Cost monitor][7] that evaluates every 30 minutes. For advanced options—such as custom filters, custom messages, or cloning a monitor—open the alert and click {{< ui >}}Customize in Monitors{{< /ui >}}.
 
-- **Under-utilization and under-coverage** alerts evaluate over complete billing days (excluding incomplete days) using original, unadjusted costs. Groups with no spend do not trigger an alert.
-- **Expiration** alerts evaluate each active commitment individually, grouped by `commitment_id`, `commitment_name`, `provider`, `program`, and `product`.
-
-To manage existing alerts:
-
-- **Delete an alert**: Open the row actions menu on the Alerts page and click {{< ui >}}Delete{{< /ui >}}. This deletes the underlying monitor.
-- **Customize in Monitors**: For advanced options—such as custom filters, custom notification messages, workflows, or cloning a monitor to create multiple configurations—open the alert modal and click {{< ui >}}Customize in Monitors{{< /ui >}}.
-- **Handle customized monitors**: If you edit a managed monitor's query or notification message in Monitors outside the options supported by the Alerts page, its status changes to {{< ui >}}Customized{{< /ui >}}. Open the alert modal to click {{< ui >}}Edit in Monitors{{< /ui >}}, or click {{< ui >}}Reset to default{{< /ui >}} to restore the default settings and manage it from Commitment Programs.
-- **Return from a monitor status page**: On a managed commitment monitor's status page, click {{< ui >}}Edit in Commitment Programs{{< /ui >}} to open the alert settings in Commitment Programs.
+If you edit a monitor in Monitors outside what the Alerts page supports, its status changes to {{< ui >}}Customized{{< /ui >}}. From there, continue editing it in Monitors or click {{< ui >}}Reset to default{{< /ui >}} to manage it from Commitment Programs again.
 
 ## Example use cases
 
