@@ -999,38 +999,6 @@
     "description": "Get a list of entity relations from Software Catalog.",
     "summary": "Get a list of entity relations"
   },
-  "CreateChangeRequest": {
-    "description": "Create a new change request.",
-    "summary": "Create a change request",
-    "request_description": "Change request payload.",
-    "request_schema_description": "Request object to create a change request."
-  },
-  "GetChangeRequest": {
-    "description": "Get the details of a change request by its ID.",
-    "summary": "Get a change request"
-  },
-  "UpdateChangeRequest": {
-    "description": "Update the properties of a change request.",
-    "summary": "Update a change request",
-    "request_description": "Change request update payload.",
-    "request_schema_description": "Request object to update a change request."
-  },
-  "CreateChangeRequestBranch": {
-    "description": "Create a new branch in a repository for a change request.",
-    "summary": "Create a change request branch",
-    "request_description": "Branch creation payload.",
-    "request_schema_description": "Request object to create a branch for a change request."
-  },
-  "DeleteChangeRequestDecision": {
-    "description": "Delete a decision from a change request.",
-    "summary": "Delete a change request decision"
-  },
-  "UpdateChangeRequestDecision": {
-    "description": "Update a decision on a change request, such as approving or declining it.",
-    "summary": "Update a change request decision",
-    "request_description": "Decision update payload.",
-    "request_schema_description": "Request object to update a change request decision."
-  },
   "ListCIAppGitHubAccounts": {
     "description": "Retrieve the list of GitHub accounts (organizations or users) available to this Datadog organization\nthrough its GitHub App installation, along with each account's and repository's CI Visibility opt-in status.",
     "summary": "List GitHub CI Visibility status"
@@ -3577,30 +3545,6 @@
     "summary": "Update an OpenAI Codex integration account",
     "request_description": "",
     "request_schema_description": "Request payload to update an OpenAI Codex integration account."
-  },
-  "ListOpenAIUsageAndCostsIntegrationAccounts": {
-    "description": "List OpenAI Usage and Costs integration accounts.",
-    "summary": "List OpenAI Usage and Costs accounts"
-  },
-  "CreateOpenAIUsageAndCostsIntegrationAccount": {
-    "description": "Create an OpenAI Usage and Costs integration account.",
-    "summary": "Create an OpenAI Usage and Costs account",
-    "request_description": "",
-    "request_schema_description": "Request payload to create an OpenAI Usage and Costs integration account."
-  },
-  "DeleteOpenAIUsageAndCostsIntegrationAccount": {
-    "description": "Delete an OpenAI Usage and Costs integration account.",
-    "summary": "Delete an OpenAI Usage and Costs account"
-  },
-  "GetOpenAIUsageAndCostsIntegrationAccount": {
-    "description": "Get an OpenAI Usage and Costs integration account.",
-    "summary": "Get an OpenAI Usage and Costs account"
-  },
-  "UpdateOpenAIUsageAndCostsIntegrationAccount": {
-    "description": "Update an OpenAI Usage and Costs integration account. Only the fields provided are changed.",
-    "summary": "Update an OpenAI Usage and Costs account",
-    "request_description": "",
-    "request_schema_description": "Request payload to update an OpenAI Usage and Costs integration account."
   },
   "ListSnowflakeIntegrationAccounts": {
     "description": "List Snowflake integration accounts.",
