@@ -59,7 +59,7 @@ In the rule side panel, you can view more information about individual fields re
 - {{< ui >}}Status{{< /ui >}}: Indicates Datadog's assessment of the field. Values include:
   - {{< ui >}}Monitoring{{< /ui >}}: Datadog is still collecting information about the field and has not identified any issues that require action.
   - {{< ui >}}No matches{{< /ui >}}: Over the last 30 days, the no logs in this scope contained the field. This could indicate that the detection was never active, or that it has become inactive after the rule was created.
-  - {{< ui >}}Trailing silence{{< /ui >}}: The field appeared more frequently earlier in the 30-day lookback, but appeared significantly fewer times over the last 15 consecutive business days.
+  - {{< ui >}}Trailing silence{{< /ui >}}: The field appeared more frequently earlier in the 30-day lookback, but appeared significantly fewer times over the last 15 days.
   - {{< ui >}}Drifting{{< /ui >}}: For three consecutive days, the number of times the field appeared in logs was below 5% of its median number of appearances over the previous 27 days. This indicates that there was data for the field, but that it has since experienced a steep decline.
 
 If a field's status is {{< ui >}}No matches{{< /ui >}}, {{< ui >}}Trailing silence{{< /ui >}}, or {{< ui >}}Drifting{{< /ui >}}, under {{< ui >}}Health Insights{{< /ui >}}, Datadog marks the rule as {{< ui >}}Needs attention{{< /ui >}} so you can investigate whether missing or anomalous values indicate a problem.
