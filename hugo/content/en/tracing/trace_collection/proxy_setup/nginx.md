@@ -99,8 +99,6 @@ http {
 
 ## Ingress-NGINX Controller for Kubernetes
 
-<div class="alert alert-info">The Kubernetes project retired Ingress-NGINX in March 2026. Existing controller images and Helm charts remain available, but they receive no further releases, including security fixes. For details, see <a href="https://kubernetes.io/blog/2025/11/11/ingress-nginx-retirement/">Ingress NGINX Retirement</a>.</div>
-
 Datadog offers support for monitoring the Ingress-NGINX controller in Kubernetes.
 Choose from the following instrumentation methods based on your controller version and requirements:
 
