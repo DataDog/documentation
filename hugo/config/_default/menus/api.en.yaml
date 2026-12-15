@@ -12373,88 +12373,6 @@ menu:
           - GetAllCaseTypes
         unstable: []
         order: 1
-    - name: Change Management
-      url: /api/latest/change-management/
-      identifier: change-management
-      generated: true
-    - name: Update a change request decision
-      url: /api/latest/change-management/update-a-change-request-decision/
-      identifier: change-management-update-a-change-request-decision
-      parent: change-management
-      generated: true
-      params:
-        versions:
-          - v2
-        operationids:
-          - UpdateChangeRequestDecision
-        unstable:
-          - v2
-        order: 5
-    - name: Delete a change request decision
-      url: /api/latest/change-management/delete-a-change-request-decision/
-      identifier: change-management-delete-a-change-request-decision
-      parent: change-management
-      generated: true
-      params:
-        versions:
-          - v2
-        operationids:
-          - DeleteChangeRequestDecision
-        unstable:
-          - v2
-        order: 6
-    - name: Create a change request branch
-      url: /api/latest/change-management/create-a-change-request-branch/
-      identifier: change-management-create-a-change-request-branch
-      parent: change-management
-      generated: true
-      params:
-        versions:
-          - v2
-        operationids:
-          - CreateChangeRequestBranch
-        unstable:
-          - v2
-        order: 4
-    - name: Update a change request
-      url: /api/latest/change-management/update-a-change-request/
-      identifier: change-management-update-a-change-request
-      parent: change-management
-      generated: true
-      params:
-        versions:
-          - v2
-        operationids:
-          - UpdateChangeRequest
-        unstable:
-          - v2
-        order: 3
-    - name: Get a change request
-      url: /api/latest/change-management/get-a-change-request/
-      identifier: change-management-get-a-change-request
-      parent: change-management
-      generated: true
-      params:
-        versions:
-          - v2
-        operationids:
-          - GetChangeRequest
-        unstable:
-          - v2
-        order: 2
-    - name: Create a change request
-      url: /api/latest/change-management/create-a-change-request/
-      identifier: change-management-create-a-change-request
-      parent: change-management
-      generated: true
-      params:
-        versions:
-          - v2
-        operationids:
-          - CreateChangeRequest
-        unstable:
-          - v2
-        order: 1
     - name: ChatGPT Enterprise Integration
       url: /api/latest/chatgpt-enterprise-integration/
       identifier: chatgpt-enterprise-integration
@@ -21481,75 +21399,6 @@ menu:
         unstable:
           - v2
         order: 1
-    - name: OpenAI Model Inference Integration
-      url: /api/latest/openai-model-inference-integration/
-      identifier: openai-model-inference-integration
-      generated: true
-    - name: Update an OpenAI Model Inference account
-      url: /api/latest/openai-model-inference-integration/update-an-openai-model-inference-account/
-      identifier: openai-model-inference-integration-update-an-openai-model-inference-account
-      parent: openai-model-inference-integration
-      generated: true
-      params:
-        versions:
-          - v2
-        operationids:
-          - UpdateOpenAIModelInferenceIntegrationAccount
-        unstable:
-          - v2
-        order: 4
-    - name: Get an OpenAI Model Inference account
-      url: /api/latest/openai-model-inference-integration/get-an-openai-model-inference-account/
-      identifier: openai-model-inference-integration-get-an-openai-model-inference-account
-      parent: openai-model-inference-integration
-      generated: true
-      params:
-        versions:
-          - v2
-        operationids:
-          - GetOpenAIModelInferenceIntegrationAccount
-        unstable:
-          - v2
-        order: 3
-    - name: Delete an OpenAI Model Inference account
-      url: /api/latest/openai-model-inference-integration/delete-an-openai-model-inference-account/
-      identifier: openai-model-inference-integration-delete-an-openai-model-inference-account
-      parent: openai-model-inference-integration
-      generated: true
-      params:
-        versions:
-          - v2
-        operationids:
-          - DeleteOpenAIModelInferenceIntegrationAccount
-        unstable:
-          - v2
-        order: 5
-    - name: Create an OpenAI Model Inference account
-      url: /api/latest/openai-model-inference-integration/create-an-openai-model-inference-account/
-      identifier: openai-model-inference-integration-create-an-openai-model-inference-account
-      parent: openai-model-inference-integration
-      generated: true
-      params:
-        versions:
-          - v2
-        operationids:
-          - CreateOpenAIModelInferenceIntegrationAccount
-        unstable:
-          - v2
-        order: 2
-    - name: List OpenAI Model Inference accounts
-      url: /api/latest/openai-model-inference-integration/list-openai-model-inference-accounts/
-      identifier: openai-model-inference-integration-list-openai-model-inference-accounts
-      parent: openai-model-inference-integration
-      generated: true
-      params:
-        versions:
-          - v2
-        operationids:
-          - ListOpenAIModelInferenceIntegrationAccounts
-        unstable:
-          - v2
-        order: 1
     - name: OpenAI Usage And Costs Integration
       url: /api/latest/openai-usage-and-costs-integration/
       identifier: openai-usage-and-costs-integration
@@ -22632,6 +22481,30 @@ menu:
           - DeleteRUMApplication
         unstable: []
         order: 6
+    - name: Update GeoIP processing configuration
+      url: /api/latest/rum/update-geoip-processing-configuration/
+      identifier: rum-update-geoip-processing-configuration
+      parent: rum
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - UpdateRUMGeoIPProcessing
+        unstable: []
+        order: 18
+    - name: Get GeoIP processing configuration
+      url: /api/latest/rum/get-geoip-processing-configuration/
+      identifier: rum-get-geoip-processing-configuration
+      parent: rum
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetRUMGeoIPProcessing
+        unstable: []
+        order: 17
     - name: Create a new RUM application
       url: /api/latest/rum/create-a-new-rum-application/
       identifier: rum-create-a-new-rum-application
