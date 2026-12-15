@@ -17,6 +17,9 @@ further_reading:
     - link: "https://learn.datadoghq.com/courses/apm-error-tracking-ai-agents"
       tag: "Learning Center"
       text: "APM Error Tracking with AI Agents"
+    - link: "https://learn.datadoghq.com/courses/getting-started-pup"
+      tag: "Learning Center"
+      text: "Investigate incidents with Pup and an AI agent"
 ---
 
 ## Overview
