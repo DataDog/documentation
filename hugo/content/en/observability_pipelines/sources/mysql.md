@@ -30,19 +30,25 @@ The MySQL source is in Preview. Contact your account manager to request access.
 
 ### Incremental queries
 
-For incremental querying, SQL queries must have the following so that results are consistent.
+For incremental querying, SQL queries must include the following so that results are consistent:
 
 - A `WHERE <incremental_column> <operation> <placeholder>` clause so that the MySQL source can replace `placeholder` with the [checkpoint value](#checkpoint-values) during each scheduled run, and retrieve the latest results.
   - `incremental_column`: A column with incremental values. This value must be the same as the column value set in the MySQL source configuration.
-  - `operation`: Enter `>` , `<`, `>=`, or `<=` based on your use case.
+  - `operation`: Enter `>`, `<`, `>=`, or `<=` based on your use case.
   - `placeholder`: Enter `?`.
 - An `ORDER BY <incremental_column>` clause so that the database returns the rows in the expected order for the MySQL source to retrieve the latest values.
 
-This is an example that uses all the options: `SELECT * FROM orders WHERE order_id > ? ORDER BY order_id LIMIT 500;`. If the last checkpoint value is `7`, this query retrieves all rows where the `order_id` column's value is greater than `7`.
+For example, the following query uses all the options:
+
+```sql
+SELECT * FROM orders WHERE order_id > ? ORDER BY order_id LIMIT 500;
+```
+
+If the last checkpoint value is `7`, this query retrieves all rows where the `order_id` column's value is greater than `7`.
 
 #### Incremental columns
 
-Incremental columns are used to track the progress of each new query. The following column types are supported for incremental querying:
+The Worker uses incremental columns to track the progress of each query. The following column types are supported for incremental querying:
 
 - `Varchar`
 - `Int`, `float`, `real`, `bigint`, `number`
@@ -75,12 +81,12 @@ The queries of a MySQL source run in parallel, each on its own schedule, and sha
 
 - By default, the pool has one connection per query, up to 50 connections.
 - To limit the load on your database, set the {{< ui >}}Max connections{{< /ui >}} field to a value from 1 to 50. See the [Setup](#setup) section for more information.
-- When more queries run at the same time than there are connections, a query waits for a free connection for up to the 5-minute query timeout.
+- If more queries run at the same time than there are connections, a query waits up to 5 minutes (the query timeout) for a free connection.
 - A MySQL source can run up to 1,000 queries.
 
 ## Prerequisites
 
-Before you configure the MySQL source, complete the following prerequisites so that Observability Pipelines can validate credentials, connectivity, and queries before using them. Use a [tool](#external-tools-for-validating-queries) external to Observability Pipelines, such as MySQL Workbench or third-party tools, to complete these steps.
+Before you configure the MySQL source, complete the following prerequisites so that Observability Pipelines can validate credentials, connectivity, and queries before using them. Use a tool external to Observability Pipelines, such as MySQL Workbench or a third-party tool, to complete these steps. See the [External tools for validating queries](#external-tools-for-validating-queries) section for recommended tools.
 
 1. [Create a database role](#1-create-a-database-role).
 1. [Validate the connection string](#2-validate-the-connection-string).
@@ -106,11 +112,11 @@ The connection string must:
 
 ### 3. Write, validate, and test SQL queries
 
-Write and test your SQL queries. Validate all SQL queries with a [tool](#external-tools-for-validating-queries) external to Observability Pipelines and before configuring them in Observability Pipelines. [Store the SQL queries in local files](#4-store-the-sql-queries-in-local-files) for the Worker to execute.
+Write and test your SQL queries. Before you configure your queries in Observability Pipelines, validate them with an [external tool](#external-tools-for-validating-queries). [Store the SQL queries in local files](#4-store-the-sql-queries-in-local-files) for the Worker to execute.
 
 **Notes**:
 
-- Only read-only queries are executed. This means only `SELECT` and `SELECT DISTINCT` statements are supported. Queries that modify data (`INSERT`, `UPDATE`, `DELETE`, `DDL`) are all rejected.
+- The Worker executes only read-only queries: `SELECT` and `SELECT DISTINCT` statements. Queries that modify data, such as `INSERT`, `UPDATE`, `DELETE`, and DDL statements, are rejected.
 - Parameterized queries are supported for incremental execution. See [Incremental queries](#incremental-queries) for more information.
 - Verify that each query runs successfully using the read-only role and returns the expected schema.
 
@@ -143,25 +149,25 @@ Complete the [prerequisite steps](#prerequisites) first. Then, set up the MySQL 
 
 After you select the MySQL source in the pipeline UI:
 
-1. Enter the identifier for your URI connection string. If you leave it blank, the [default](#secret-defaults) is used.
+1. Enter the identifier for your URI connection string. If you leave the field blank, the [default](#secret-defaults) is used.
     - If you have multiple database sources in the pipeline, each source must use a unique identifier. See [Using multiple database sources in a pipeline](#using-multiple-database-sources-in-a-pipeline) for more information.
 1. Set the parameters of each SQL query.
     1. Enter the name of your query. Query names must be unique within each MySQL source. They can be up to 64 characters and contain only letters, numbers, underscores (`_`), and hyphens (`-`).
     1. Enter the path to the local file containing the validated SQL query.
-        - **Note**: All file paths are made relative to the configuration data directory. For example, if the SQL file path is `/var/lib/observability-pipelines-worker/config/config/db_queries/query.sql`, enter the path `/db_queries/query.sql`.
+        - **Note**: File paths are relative to the configuration data directory. For example, if the SQL file path is `/var/lib/observability-pipelines-worker/config/db_queries/query.sql`, enter the path `db_queries/query.sql`.
     1. Select your query type ({{< ui >}}Batch{{< /ui >}} or {{< ui >}}Incremental{{< /ui >}}). See [How the Worker runs queries](#how-the-worker-runs-queries) for more information.
         - For {{< ui >}}Incremental{{< /ui >}}:
           1. Define the [incremental column](#incremental-columns).
           1. Set the starting [checkpoint value](#checkpoint-values).
     1. Define your query scheduling using cron syntax. These are cron syntax examples for different query schedules:
-      | Query Schedule             | Cron Expression |
+      | Query schedule             | Cron expression |
       |----------------------------|-----------------|
       | At minute 17 of every hour | `17 */1 * * *`  |
       | At minute 45 of every hour | `45 * * * *`    |
-      | Every 1 min                | `*/1 * * * *`   |
-      | Once daily at 8 AM         | `0 8 * * *`     |
+      | Every minute               | `*/1 * * * *`   |
+      | Daily at 08:00             | `0 8 * * *`     |
     1. Click {{< ui >}}Add query{{< /ui >}} to add another query. See the [Multiple queries](#multiple-queries) section for more information.
-1. (Optional) In the {{< ui >}}Max connections{{< /ui >}} field, enter the maximum number of concurrent connections the Worker can open to the database. If you leave it blank, the Worker uses one connection per query, up to 50. See the [Multiple queries](#multiple-queries) section for more information.
+1. (Optional) In the {{< ui >}}Max connections{{< /ui >}} field, enter the maximum number of concurrent connections the Worker can open to the database. If you leave the field blank, the Worker uses one connection per query, up to 50. See the [Multiple queries](#multiple-queries) section for more information.
 
 {{% observability_pipelines/secrets_env_var_note %}}
 
