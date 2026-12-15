@@ -4,10 +4,10 @@ aliases:
 - /opentelemetry/agent/migration/
 - /opentelemetry/guide/migrate/ddot_collector
 further_reading:
-- link: "/opentelemetry/setup/ddot_collector/custom_components"
+- link: "/opentelemetry/setup/agent/custom_components"
   tag: "Documentation"
   text: "Add Components to the Agent's Collector"
-- link: "/opentelemetry/setup/ddot_collector/install/"
+- link: "/opentelemetry/setup/agent/collector/"
   tag: "Documentation"
   text: "Set Up the Agent's Collector"
 ---
@@ -17,7 +17,7 @@ Move your pipeline from an upstream OpenTelemetry (OTel) Collector to the Agent'
 To migrate, set up the Agent's Collector and configure your applications to send their telemetry to it.
 
 <div class="alert alert-info">
-The Agent's Collector supports deployment as a DaemonSet (following the <a href="https://opentelemetry.io/docs/collector/deployment/agent/">agent deployment pattern</a>). The <a href="https://opentelemetry.io/docs/collector/deployment/gateway/">gateway</a> deployment is available in Preview. If you have a gateway architecture, first migrate your DaemonSet Collectors with this guide. Then migrate your gateway layer with <a href="https://docs.datadoghq.com/opentelemetry/setup/ddot_collector/install/kubernetes_gateway/?code-lang=kubernetes_gateway">Set Up the Agent's Collector as a Gateway on Kubernetes</a>.
+The Agent's Collector supports deployment as a DaemonSet (following the <a href="https://opentelemetry.io/docs/collector/deployment/agent/">agent deployment pattern</a>). The <a href="https://opentelemetry.io/docs/collector/deployment/gateway/">gateway</a> deployment is available in Preview. If you have a gateway architecture, first migrate your DaemonSet Collectors with this guide. Then migrate your gateway layer with <a href="https://docs.datadoghq.com/opentelemetry/setup/agent/collector/kubernetes_gateway/?code-lang=kubernetes_gateway">Set Up the Agent's Collector as a Gateway on Kubernetes</a>.
 </div>
 
 ## Prerequisites
@@ -96,7 +96,7 @@ service:
 
 In this case, follow [Add Components to the Agent's Collector][4].
 
-[4]: /opentelemetry/setup/ddot_collector/custom_components
+[4]: /opentelemetry/setup/agent/custom_components
 {{% /tab %}}
 
 {{% tab "Default Agent components" %}}
@@ -347,12 +347,12 @@ After you've confirmed that all data is being collected correctly in Datadog, yo
 {{< partial name="whats-next/whats-next.html" >}}
 
 [1]: /opentelemetry/setup/ddot_collector/#included-components
-[2]: /opentelemetry/setup/ddot_collector/install/#install-the-datadog-agent-with-opentelemetry-collector
+[2]: /opentelemetry/setup/agent/collector/#install-the-datadog-agent-with-opentelemetry-collector
 [3]: /getting_started/tagging/unified_service_tagging
-[4]: /opentelemetry/setup/ddot_collector/custom_components
-[5]: /opentelemetry/setup/ddot_collector/install/?tab=helm#add-the-datadog-helm-repository
-[6]: /opentelemetry/setup/ddot_collector/install/#set-up-datadog-api-and-application-keys
-[7]: /opentelemetry/setup/ddot_collector/install/#configure-the-datadog-agent
+[4]: /opentelemetry/setup/agent/custom_components
+[5]: /opentelemetry/setup/agent/collector/?tab=helm#add-the-datadog-helm-repository
+[6]: /opentelemetry/setup/agent/collector/#set-up-datadog-api-and-application-keys
+[7]: /opentelemetry/setup/agent/collector/#configure-the-datadog-agent
 [8]: https://app.datadoghq.com/organization-settings/api-keys/
 [9]: https://app.datadoghq.com/organization-settings/application-keys
 [10]: /getting_started/site/
