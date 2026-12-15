@@ -88,7 +88,7 @@ Logs stream into the results page in real time. A progress bar shows scan status
 
 ### Search Observability Pipelines archives with dynamic paths
 
-Observability Pipelines destinations with a dynamic path, such as `logs/{{team}}/{{service}}/`, sync to a single archive. To set this up, see [Observability Pipelines archives][11].
+Observability Pipelines destinations with a dynamic path, such as `logs/{{team}}/{{service}}/`, sync to a single archive. To set this up, see the [Synchronize Observability Pipelines archives][12] section of the Log Archives page.
 
 To search the archive, include a value for each attribute in the path. Archive Search lists the required attributes when you select the archive. For example:
 
