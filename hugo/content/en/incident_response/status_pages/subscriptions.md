@@ -221,7 +221,7 @@ The event status depends on the update:
 | ------ | ------------ |
 | Degradation with a component in `partial_outage` or `major_outage` | `error` |
 | Degradation update where all listed components are `operational` | `ok` |
-| Any other open degradation, including a new one with no component in outage | `warn` |
+| Any other open degradation, for example one whose components are only `degraded`, or a new one whose components are all `operational` | `warn` |
 | Resolved degradation | `ok` |
 | Scheduled maintenance, at any stage | `ok` |
 
