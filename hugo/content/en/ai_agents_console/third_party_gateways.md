@@ -24,7 +24,6 @@ If your developers route coding agents through your own AI gateway, export the g
 ## Prerequisites
 
 - A [Datadog API key][2].
-- An [identity mapping table][1] uploaded in Agent Console. Agent Console attributes each call to the email in the table's `email` column.
 
 ## Setup
 
@@ -58,6 +57,7 @@ Without the `dd-otlp-source: llmobs` header, including through the Datadog Expor
    OTEL_EXPORTER=otlp_http
    OTEL_ENDPOINT={{< region-param key="otlp_trace_endpoint" >}}
    OTEL_HEADERS=dd-api-key=<DATADOG_API_KEY>,dd-otlp-source=llmobs
+   OTEL_SERVICE_NAME=<SERVICE_NAME>
    ```
 
 3. Give each developer a [virtual key][101] that belongs to a LiteLLM user with an email address.
@@ -101,7 +101,7 @@ Requires Kong Gateway 3.16 or later.
      logging:
        log_statistics: true
        log_payloads: true
-     max_request_body_size: 0
+     max_request_body_size: 16777216
    ```
 
    For Codex, set `strip_path: true` on the route that serves the OpenAI Responses API.
@@ -116,7 +116,24 @@ Requires Kong Gateway 3.16 or later.
        dd-otlp-source: llmobs
    ```
 
-4. Enable the [Key Authentication plugin][302] on your AI routes, and create a [consumer][303] for each developer with their email address as its `username`.
+4. Enable the [Key Authentication plugin][302] on your AI routes, and create a [consumer][303] for each developer with their email address as its `username` and a key. Configure each developer's coding agent to send their key in a header listed in the plugin's `key_names` (by default, `apikey`):
+
+   **Claude Code**: in the Claude Code settings file (for example, `~/.claude/settings.json`):
+
+   ```json
+   {
+     "env": {
+       "ANTHROPIC_CUSTOM_HEADERS": "apikey: <KONG_KEY>"
+     }
+   }
+   ```
+
+   **Codex**: in `~/.codex/config.toml`, on the model provider that points at your gateway:
+
+   ```toml
+   [model_providers.<PROVIDER>.http_headers]
+   "apikey" = "<KONG_KEY>"
+   ```
 
 5. Add a [Pre-Function plugin][304] to your AI routes with the following Lua code in `config.log`:
 
@@ -147,14 +164,14 @@ Requires Kong Gateway 3.16 or later.
    | URL | `{{< region-param key="otlp_trace_endpoint" code="true" >}}` |
    | Headers | `dd-api-key: <DATADOG_API_KEY>` and `dd-otlp-source: llmobs` |
 
-2. Configure each developer's coding agent to send their email in the [`cf-aig-metadata`][401] header:
+2. Configure each developer's coding agent to send a [gateway authentication token][402] in the `cf-aig-authorization` header and their email in the [`cf-aig-metadata`][401] header:
 
    **Claude Code**: in the Claude Code settings file (for example, `~/.claude/settings.json`):
 
    ```json
    {
      "env": {
-       "ANTHROPIC_CUSTOM_HEADERS": "cf-aig-metadata: {\"user\": \"<USER_EMAIL>\"}"
+       "ANTHROPIC_CUSTOM_HEADERS": "cf-aig-authorization: Bearer <CF_AIG_TOKEN>\ncf-aig-metadata: {\"user\": \"<USER_EMAIL>\"}"
      }
    }
    ```
@@ -163,10 +180,12 @@ Requires Kong Gateway 3.16 or later.
 
    ```toml
    [model_providers.<PROVIDER>.http_headers]
+   "cf-aig-authorization" = "Bearer <CF_AIG_TOKEN>"
    "cf-aig-metadata" = "{\"user\": \"<USER_EMAIL>\"}"
    ```
 
 [401]: https://developers.cloudflare.com/ai-gateway/configuration/custom-metadata/
+[402]: https://developers.cloudflare.com/ai-gateway/configuration/authentication/
 
 {{% /tab %}}
 
@@ -174,17 +193,16 @@ Requires Kong Gateway 3.16 or later.
 
 ## Sessions
 
-Claude Code, Codex, and OpenCode send a session by default. For Pi, set the model's `compat.sendSessionAffinityHeaders` setting to `true`. For other clients, send an `x-session-id` header (with Cloudflare, a `session_id` key in `cf-aig-metadata`).
+Kong traffic isn't grouped into turns. For the other gateways, Claude Code, Codex, and OpenCode send a session by default. For Pi, set the model's `compat.sendSessionAffinityHeaders` setting to `true`. For other clients, send an `x-session-id` header (with Cloudflare, a `session_id` key in `cf-aig-metadata`).
 
 ## Validate your data
 
-After you send traffic through the gateway, open [Agent Console][4].
+After you send traffic through the gateway, open [Agent Console][4]. Within a few minutes, the gateway appears under {{< ui >}}Settings{{< /ui >}} > {{< ui >}}Data Sources{{< /ui >}} > {{< ui >}}Gateways{{< /ui >}}, and its calls appear in {{< ui >}}Tasks{{< /ui >}} under each developer's email. If nothing appears, check the exporter's endpoint and headers.
 
 ## Further reading
 
 {{< partial name="whats-next/whats-next.html" >}}
 
-[1]: /ai_agents_console/setup/#map-identities
 [2]: https://app.datadoghq.com/organization-settings/api-keys
 [3]: /opentelemetry/setup/collector_exporter/
 [4]: https://app.datadoghq.com/llm/ai-agents-console
