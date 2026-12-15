@@ -48,11 +48,11 @@ Rules can become less effective over time. Monitoring rules for drifting logic i
 
 In the [Detection Rules explorer][8], you can use the {{< ui >}}Health Status{{< /ui >}} facet or search for `healthStatus:needs_attention` to filter for rules that Cloud SIEM has detected potential issues with.
 
-In the Detection Rules explorer and the side panel that appears when you click an out-of-the-box rule in that explorer, you can view information about the health of the rule:
+In the Detection Rules explorer and the side panel that appears when you click a rule in that explorer, you can view information about the health of the rule:
 - {{< ui >}}Health Insights{{< /ui >}}: Provides information on whether the fields that are part of a rule appear properly in the logs Cloud SIEM ingests. Datadog categorizes supported rules as either {{< ui >}}Monitoring{{< /ui >}} or {{< ui >}}Needs attention{{< /ui >}}.
 - {{< ui >}}Rule signal activity{{< /ui >}}: A graph of how many signals the rule has created over the past 30 days.
 
-In the rule side panel, you can view more information about individual fields referenced in the rule. In the {{< ui >}}Health Insights{{< /ui >}} section, you can see additional details for each scope (the `source` or `service` from the query). Additionally, for custom rules, you can see the following details for each scope:
+In the rule side panel, you can view more information about individual fields referenced in the rule. In the {{< ui >}}Health Insights{{< /ui >}} section, you can see more details for each scope (the `source` or `service` from the query). Additionally, for custom rules, you can see the following details for each scope:
 - {{< ui >}}Field{{< /ui >}}: The field Datadog evaluated.
 - {{< ui >}}Presence rate{{< /ui >}}: The percentage of logs ingested in that scope over the last 24 hours that contain that field.
 - {{< ui >}}Log count change{{< /ui >}}: The number of times the field has appeared in logs over the last 24 hours, compared to the average number of times over the last 29 days. Indicates whether the presence of that field is increasing, decreasing, or staying the same.
