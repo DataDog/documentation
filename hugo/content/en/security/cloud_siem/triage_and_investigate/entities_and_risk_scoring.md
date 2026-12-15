@@ -87,7 +87,7 @@ The {{< ui >}}Risk Contributors{{< /ui >}} section of the entity side panel incl
 
 Use [Workflow Automation][11] to respond to a risky entity without leaving Entity Risks. For example, suspend a user account, reset its credentials, or revoke its active sessions.
 
-Entity Risks suggests workflows based on these [blueprints][12]:
+Entity Risks suggests workflows based on [blueprints][12] including:
 
 - Disable Entra ID User
 - Suspend Google Workspace User and Credential Reset
