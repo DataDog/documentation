@@ -16,7 +16,7 @@ further_reading:
 
 The Database Monitoring integrations collect aggregated query metrics, in-flight query executions, and query explain plans across your database. By default, query SQL texts and explain plans are obfuscated and normalized in the Agent before being sent to Datadog in order to protect sensitive data, which may be exposed in query parameters.
 
-However, exposing query statements with actual parameter values provides enhanced observability and debugging capabilities. Database Monitoring currently supports query capture with parameter values on the PostgreSQL and SQL Server integrations, and on Oracle through the Datadog Java tracer.
+However, exposing query statements with actual parameter values provides enhanced observability and debugging capabilities. Database Monitoring supports query capture with parameter values on the PostgreSQL and SQL Server integrations, and on Oracle and PostgreSQL through the Datadog Java tracer.
 
 Having access to query parameters enables:
 
@@ -33,7 +33,7 @@ Having access to query parameters enables:
 You must configure Database Monitoring for your database instance before continuing with this guide.
 
 Supported databases
-: PostgreSQL, SQL Server, Oracle (with the Java tracer, see [Oracle](#oracle))
+: PostgreSQL and SQL Server with the Agent; Oracle and PostgreSQL with the Java tracer (see [Java applications (Oracle and PostgreSQL)](#java-applications-oracle-and-postgresql))
 
 Supported deployments
 : All deployment types.
@@ -43,7 +43,7 @@ Supported deployments
 To view query parameter values in the Database Monitoring UI, users need the **Database Monitoring Parameterized Queries Read** permission. This permission is located under the **Database Monitoring** section in the [Roles page][2]. This permission is enabled by default in the Datadog Admin Role, Datadog Standard Role, and Datadog Read Only Role. If your organization uses custom roles, add this permission to the appropriate role. For more information on managing permissions, see the [RBAC documentation][3].
 
 ## Setup
-For Oracle, parameter values are captured by the Java tracer in your application instead of the Agent. See [Oracle](#oracle) for its setup.
+For Oracle, and for PostgreSQL prepared statements run through JDBC, parameter values are captured by the Java tracer in your application instead of the Agent. See [Java applications (Oracle and PostgreSQL)](#java-applications-oracle-and-postgresql) for its setup.
 
 To capture SQL query text and execution plans with parameter values, update the appropriate integration `conf.yaml` file based on your database type:
 - For PostgreSQL: edit `postgres.d/conf.yaml`
@@ -65,7 +65,7 @@ For SQL Server, capturing parameter values from prepared statements requires ena
       enabled: true
 ```
 
-Prepared statement support is currently available only for SQL Server. For more details, see [Why prepared statement parameter values are limited](#why-prepared-statement-parameter-values-are-limited).
+With the Agent, prepared statement support is available only for SQL Server. For more details, see [Why prepared statement parameter values are limited](#why-prepared-statement-parameter-values-are-limited).
 
 ## Query parameter value capture by DBMS type
 
@@ -76,7 +76,7 @@ Prepared statement support is currently available only for SQL Server. For more 
 | Direct Executions | {{< X >}} | Ad-hoc SQL statements executed directly, including literal values in the query text. | `SELECT * FROM users WHERE id = 123` | 7.64.0+ |
 | Functions | {{< X >}} | Scalar or table-valued functions invoked with SELECT. | `SELECT get_user_name(123);` | 7.64.0+ |
 | Stored Procedures | {{< X >}} | Procedures invoked with CALL. | `CALL procname(123)` | 7.64.0+ |
-| Prepared Statements |  | Not currently supported. See [Why prepared statement parameter values are limited](#why-prepared-statement-parameter-values-are-limited). Parameterized queries executed through prepared statements. Can be created explicitly or through drivers. | `PREPARE stmt AS SELECT * FROM users WHERE id = $1; EXECUTE stmt(123);` | |
+| Prepared Statements |  | Not supported by the Agent. See [Why prepared statement parameter values are limited](#why-prepared-statement-parameter-values-are-limited). For prepared statements run through JDBC, see [Java applications (Oracle and PostgreSQL)](#java-applications-oracle-and-postgresql). Parameterized queries executed through prepared statements. Can be created explicitly or through drivers. | `PREPARE stmt AS SELECT * FROM users WHERE id = $1; EXECUTE stmt(123);` | |
 
 ### SQL Server
 
@@ -87,14 +87,14 @@ Prepared statement support is currently available only for SQL Server. For more 
 | Stored Procedures | {{< X >}} |  Procedures invoked with EXEC. | `EXEC GetUser @id = 123;` | 7.64.0+ |
 | Prepared Statements | {{< X >}} | Support requires [query completions][1] configuration. Parameterized queries executed through prepared statements. Can be created explicitly or through drivers. | `sp_prepare @handle, N'SELECT * FROM users WHERE id = @id'; sp_execute @handle, @id = 123;` | 7.67.0+ |
 
-### Oracle
+### Java applications (Oracle and PostgreSQL)
 
-For Oracle, the Datadog Java tracer captures the values your application binds to JDBC prepared and callable statements, and sends them with the database span. Datadog removes the values from the span before the span is stored in APM, and keeps them in Database Monitoring, where only users with the **Database Monitoring Parameterized Queries Read** permission can see them.
+For Oracle and PostgreSQL, the Datadog Java tracer captures the values your application binds to JDBC prepared and callable statements, and sends them with the database span. Datadog removes the values from the span before the span is stored in APM, and keeps them in Database Monitoring, where only users with the **Database Monitoring Parameterized Queries Read** permission can see them.
 
 #### Requirements
 
-- Database Monitoring is [set up for your Oracle instance][4]. No Agent configuration change is needed.
-- Your Java application is instrumented with [dd-trace-java][5] v1.TBD or later and connects to Oracle with JDBC.
+- Database Monitoring is set up for your [Oracle][4] or [PostgreSQL][8] instance. No Agent configuration change is needed.
+- Your Java application is instrumented with [dd-trace-java][5] v1.TBD or later and connects to the database with JDBC. For PostgreSQL, the application uses the PostgreSQL JDBC driver (`org.postgresql`).
 - [Database Monitoring and APM are connected][6] in `full` propagation mode. Parameter values are matched to query samples through the trace context the tracer adds to each statement.
 
 #### Setup
@@ -106,12 +106,21 @@ DD_DBM_PROPAGATION_MODE=full
 DD_TRACE_JDBC_CAPTURE_QUERY_PARAMETERS=true
 ```
 
-Or set the equivalent system properties:
+For PostgreSQL, also enable [prepared statements tracing][6]:
+
+```shell
+DD_DBM_TRACE_PREPARED_STATEMENTS=true
+```
+
+JDBC runs parameterized queries as prepared statements, and PostgreSQL prepared statements carry the trace context only when prepared statements tracing is enabled. The tracer sends the trace context in `application_name`, which adds a round trip to the database for each execution.
+
+Or set the equivalent system properties. The `dd.dbm.trace_prepared_statements` property is needed only for PostgreSQL:
 
 ```shell
 java -javaagent:/path/to/dd-java-agent.jar \
   -Ddd.dbm.propagation.mode=full \
   -Ddd.trace.jdbc.capture.query.parameters=true \
+  -Ddd.dbm.trace_prepared_statements=true \
   -jar app.jar
 ```
 
@@ -121,7 +130,7 @@ Capture is disabled by default. When it is disabled, the tracer doesn't instrume
 
 - **Query samples**: The side panel of a sample linked to a traced execution lists the values of that execution, with each parameter's key and SQL type.
 - **Query details**: The **Parameter Values** tab lists the executions of the normalized query that the tracer captured, with their values.
-- **Execution plans**: The plan page lists the values of the traced executions that used the plan.
+- **Execution plans** (Oracle only): The plan page lists the values of the traced executions that used the plan.
 
 #### What is captured
 
@@ -133,7 +142,7 @@ Capture is disabled by default. When it is disabled, the tracer doesn't instrume
 | LOB and stream values | Only the SQL type is reported, such as `BLOB` or `CLOB`. |
 | Batches | Executions with `executeBatch` are not captured. |
 | Uncertain values | When the tracer can't tell which values an execution used, for example on a statement reused after registering an OUT parameter, it leaves the values out. |
-| Statements run by PL/SQL | Statements that Oracle runs inside a procedure or an anonymous block are not linked to the values of the call. |
+| Statements run inside routines | Statements that the database runs inside a function or a procedure, or an Oracle anonymous PL/SQL block, are not linked to the values of the call. |
 
 Executions with cut or omitted values are marked as truncated. Only executions in traces that are sent to Datadog are captured, so the captured executions follow your [ingestion sampling][7].
 
@@ -143,7 +152,7 @@ Datadog uses activity sampling to capture currently running SQL queries. However
 
 To capture prepared statements with parameter values in SQL Server, you must [configure your SQL Server instance and integration to capture query completions][1], which provides the Datadog Agent rich visibility into prepared statement execution.
 
-Support for PostgreSQL prepared statement parameter value capture is not available at this time.
+The Agent can't capture PostgreSQL prepared statement parameter values. For PostgreSQL prepared statements run through JDBC, the Java tracer captures the values in your application instead. See [Java applications (Oracle and PostgreSQL)](#java-applications-oracle-and-postgresql).
 
 [1]: /database_monitoring/guide/sql_extended_events/
 [2]: /account_management/rbac/permissions/
@@ -152,3 +161,4 @@ Support for PostgreSQL prepared statement parameter value capture is not availab
 [5]: https://github.com/DataDog/dd-trace-java
 [6]: /database_monitoring/connect_dbm_and_apm/?tab=java
 [7]: /tracing/trace_pipeline/ingestion_controls/
+[8]: /database_monitoring/setup_postgres/
