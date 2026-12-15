@@ -112649,6 +112649,11 @@ components:
           type: string
         decoding:
           $ref: "#/components/schemas/ObservabilityPipelineDecoding"
+        headers:
+          $ref: "#/components/schemas/ObservabilityPipelineRequestHeaders"
+          description: |-
+            Request headers whose values are copied onto each log event, as top-level fields named after
+            the header. Requires Observability Pipelines Worker 2.27.0 or later.
         id:
           description: Unique ID for the HTTP server source.
           example: "http-server-source"
@@ -113702,6 +113707,8 @@ components:
           description: Environment variable name containing the gRPC server address for receiving OTLP data. Must be a valid environment variable name (alphanumeric characters and underscores only).
           example: OTEL_GRPC_ADDRESS
           type: string
+        http:
+          $ref: "#/components/schemas/ObservabilityPipelineOpentelemetrySourceHttp"
         http_address_key:
           description: Environment variable name containing the HTTP server address for receiving OTLP data. Must be a valid environment variable name (alphanumeric characters and underscores only).
           example: OTEL_HTTP_ADDRESS
@@ -113719,6 +113726,14 @@ components:
         - type
       type: object
       x-pipeline-types: [logs, metrics, traces]
+    ObservabilityPipelineOpentelemetrySourceHttp:
+      description: |-
+        Settings for the HTTP listener of the `opentelemetry` source. Only supported in logs pipelines;
+        does not apply to OTLP over gRPC. Requires Observability Pipelines Worker 2.27.0 or later.
+      properties:
+        headers:
+          $ref: "#/components/schemas/ObservabilityPipelineRequestHeaders"
+      type: object
     ObservabilityPipelineOpentelemetrySourceType:
       default: opentelemetry
       description: The source type. The value should always be `opentelemetry`.
@@ -114550,6 +114565,28 @@ components:
       type: string
       x-enum-varnames:
         - RENAME_METRIC_TAGS
+    ObservabilityPipelineRequestHeaderName:
+      description: |-
+        An exact HTTP request header name, using RFC 9110 token characters. Wildcards (`*`) are not
+        supported.
+      example: X-Tenant-Id
+      maxLength: 256
+      minLength: 1
+      pattern: "^[!#$%&'+\\-.^_`|~0-9A-Za-z]+$"
+      type: string
+    ObservabilityPipelineRequestHeaders:
+      description: |-
+        Exact HTTP request header names whose values are copied onto each log event, as top-level fields
+        named after the header. Names are matched case-insensitively. A field that already exists on the
+        event is kept, and a header missing from the request sets its field to `null`.
+
+        Header values become event data: they are sent to downstream destinations and appear in Live
+        Capture samples. Credential headers, such as `Authorization` and the source's own token headers,
+        are rejected.
+      items:
+        $ref: "#/components/schemas/ObservabilityPipelineRequestHeaderName"
+      maxItems: 10
+      type: array
     ObservabilityPipelineRsyslogDestination:
       description: |-
         The `rsyslog` destination forwards logs to an external `rsyslog` server over TCP or UDP using the syslog protocol.
