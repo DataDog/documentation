@@ -1028,6 +1028,19 @@ Designs infrastructure that does not exist yet, either from scratch or on top of
 - What would the production account look like in three regions?
 - Add a second load balancer in front of these instances.
 
+### `get_cloud_infrastructure_topology`
+*Toolset: **cloud-resources***\
+*Tool status: **Preview***\
+*Permissions Required: `Cloudcraft Read` and `Hosts Read` (observed relationships also use `APM Read` or `Network Connections Read`, and each overlay uses its own permission: `Monitors Read`, `Cloud Cost Management Read`, or `Security Monitoring Findings Read`)*\
+Gets the topology of a cloud scope as a compact outline of what the [Cloudcraft][142] diagram for the same scope draws: accounts, regions, VPCs, and service tags, with the resources in them and the relationships between those resources. Relationships come from resource configuration or are observed in APM traces and Cloud Network Monitoring connections. Use it to see what an environment contains, or what depends on a resource and what it depends on. Available for AWS, Azure, Google Cloud, and OCI. Observed relationships, overlays, and designs are available for AWS.
+
+Set the scope with `provider` (`aws`, `azure`, `gcp`, or `oci`) and `query`, in the same syntax as a diagram's scope (for example, `Account:123456789012 Region:us-east-1`), or with a `design_id` from `design_cloud_infrastructure`. `detail` sets how much the outline lists: `summary` counts resources by account, region, and type; `groups` (the default) collapses interchangeable resources into counts; `resources` lists every resource. To list the members of a collapsed set or an Auto Scaling group, pass its reference in `expand`. To show only a resource's neighborhood, pass references, resource IDs, or exact names in `focus`, with `direction` (`upstream`, `downstream`, or `both`, the default) and `depth` (1 to 3, default 1). `overlays` marks resources with `monitors` (alerting monitors), `changes` (changes in the last 7 days), `cloud_cost` (monthly cost), or `security` (security misconfigurations). `max_tokens` (1,000 to 50,000, default 8,000) bounds the size of the result. `format` returns the outline as text (`outline`, the default) or as a JSON document (`json`). References name the same resource across calls with the same `query`. Pass the `refs` value from an earlier result along with its references in `focus` or `expand`. If the scope has changed since, the call fails instead of returning other resources.
+
+- What's in AWS account 123456789012 in us-east-1?
+- What depends on the `payments-primary` database?
+- What does the load balancer in front of the checkout service route to?
+- Which resources in the prod account have alerting monitors?
+
 ## Code Execution
 
 Tools for running agent-authored JavaScript in a Datadog-managed sandbox with direct access to Datadog APIs. Investigate findings, explore data, or modify supported resources in one call. See [Code Execution with the MCP Server][77] for more information on how this toolset works and when to use it.
