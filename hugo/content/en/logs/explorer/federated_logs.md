@@ -59,7 +59,6 @@ To search a column of your table, prefix its name with `@`. A `key:value` term w
 
 - Full-text search, CIDR queries, and filters on nested JSON or STRUCT fields are not supported.
 - Wildcards and ranges on tags are not supported.
-- For Databricks sources, columns that are not mapped to a Datadog field are not displayed as attributes in the side panel. For ClickHouse sources, they are displayed as attributes.
 - Analytics views, such as grouping and timeseries, are not available.
 
 ## Further reading

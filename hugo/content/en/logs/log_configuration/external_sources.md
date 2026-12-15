@@ -84,11 +84,11 @@ When you [connect the source](#connect-a-source), select {{< ui >}}Databricks{{<
 Datadog connects to the HTTPS interface of your ClickHouse cluster, at the URL configured in the integration account.
 
 - The URL must use HTTPS, and its host must resolve to a public IP address. Datadog does not connect to private or internal addresses.
-- If your cluster only accepts connections from known IP addresses, for example with a firewall or a ClickHouse Cloud IP access list, allow the IP ranges listed under `webhooks` in the [Datadog IP ranges][2] for your Datadog site. Datadog sends Federated Logs queries from these ranges.
+- If your cluster accepts connections only from known IP addresses, such as through a firewall or a ClickHouse Cloud IP access list, allow the IP ranges listed under `webhooks` in the [Datadog IP ranges][2] for your Datadog site. Datadog sends Federated Logs queries from these ranges.
 
 ### Create a ClickHouse user
 
-Datadog runs queries as the user configured in the integration account. Datadog reads all rows through this user, so give it read access only to the tables that you want to search.
+Datadog runs queries as the user configured in the integration account. Datadog can read every row that this user has access to, so give it read access only to the tables that you want to search.
 
 The user must also accept two settings that Datadog sends with every query:
 
@@ -105,7 +105,7 @@ CREATE USER datadog_federated_logs IDENTIFIED WITH sha256_password BY '<password
 GRANT SELECT ON <database_name>.<table_name> TO datadog_federated_logs;
 ```
 
-With `readonly = 1`, a user can't change any setting unless the setting is marked `CHANGEABLE_IN_READONLY`. If the user rejects either setting, queries fail with ClickHouse error code 164 (`READONLY`) or 452 (`SETTING_CONSTRAINT_VIOLATION`).
+With `readonly = 1`, a user can't change any setting unless the setting is marked `CHANGEABLE_IN_READONLY`. If ClickHouse rejects either setting for this user, queries fail with ClickHouse error code 164 (`READONLY`) or 452 (`SETTING_CONSTRAINT_VIOLATION`).
 
 The {{< ui >}}External Sources{{< /ui >}} page lists only the databases and tables that the user has access to. Queries consume resources on your ClickHouse cluster.
 
