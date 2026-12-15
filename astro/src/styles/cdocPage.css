@@ -10,7 +10,9 @@
   flex-direction: column;
   align-items: flex-start;
   gap: var(--space-sm);
-  padding: var(--space-md) 0 0;
+  /* The right column has no left padding, so this lines the button up with
+     the content, as Hugo's language and region selectors are. */
+  padding: var(--space-md) 0 0 var(--hugo-grid-gutter-half);
 }
 
 @media (min-width: 992px) {
