@@ -1,0 +1,62 @@
+---
+/**
+ * The layout for every non-API doc, the counterpart of `ApiLayout`: Hugo's
+ * three-column page grid, with the main docs nav on the left (3/12), the page
+ * in the middle (7/12), and a `right` slot (2/12).
+ */
+import BaseLayout from "./BaseLayout.astro";
+import ProductSideNav from "@components/ProductSideNav/ProductSideNav.astro";
+import styles from "./ProductLayout.module.css";
+import { classListFactory } from "@lib/cssUtils/classListFactory";
+
+interface Props {
+  title: string;
+  description?: string;
+  /** See `BaseLayout`. */
+  canonical?: string;
+  /** See `BaseLayout`. */
+  metaImage?: string;
+  /** See `BaseLayout`. */
+  contentPath?: string;
+  /** See `BaseLayout`. */
+  enableViewTransitions?: boolean;
+  /** The page to open the left nav to. Defaults to the current page. */
+  navPathname?: string;
+}
+
+const {
+  title,
+  description,
+  canonical,
+  metaImage,
+  contentPath,
+  enableViewTransitions,
+  navPathname,
+} = Astro.props;
+const cl = classListFactory(styles);
+---
+
+<BaseLayout
+  navVariant="product"
+  title={title}
+  description={description}
+  canonical={canonical}
+  metaImage={metaImage}
+  contentPath={contentPath}
+  enableViewTransitions={enableViewTransitions}
+>
+  <slot name="head" slot="head" />
+  <div class={cl("product-layout")}>
+    <div class={cl("product-layout__row")}>
+      <div class={cl("product-layout__side")}>
+        <ProductSideNav pathname={navPathname} />
+      </div>
+      <main class={cl("product-layout__main")}>
+        <slot />
+      </main>
+      <aside class={cl("product-layout__right")}>
+        <slot name="right" />
+      </aside>
+    </div>
+  </div>
+</BaseLayout>

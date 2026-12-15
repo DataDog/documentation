@@ -12,7 +12,8 @@
    (hugo/assets/styles/components/_sidenav.scss, on top of Bootstrap's
    defaults) with the `--hugo-sidenav-*` tokens. Keep in sync. */
 
-/* The column: full height, so its rail color runs down the page. */
+/* Stretched to its column's full height, so the sticky part has room to
+   stick. `ProductLayout`'s column extends the rail color to the page edge. */
 .product-side-nav {
   position: relative;
   z-index: 2;
@@ -21,13 +22,7 @@
   font-weight: var(--font-weight-light);
   line-height: var(--hugo-sidenav-line-height);
   color: var(--hugo-sidenav-link-color);
-  /* box-shadow extends the rail color past the element's left edge so it
-     reaches the viewport edge without adding horizontal overflow (Hugo uses
-     a 2000px pseudo-element). clip-path trims the shadow's vertical
-     overspill so it can't paint over the footer. */
   background: var(--hugo-sidenav-bg);
-  box-shadow: -100vw 0 0 100vw var(--hugo-sidenav-bg);
-  clip-path: inset(0 -100vw);
 }
 
 .product-side-nav__sticky {

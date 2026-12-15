@@ -133,6 +133,26 @@
   --hugo-sidenav-sub-link-line-height-ja: 22px;
   --hugo-sidenav-deep-link-font-size-ja: 11px;
 
+  /* Hugo page grid (`.container.container__content` > `.row` > `.side`,
+     `.mainContent-wrapper`, and `aside.sidebar`, from Bootstrap plus
+     _global.scss). The product layout uses these. Below 768px the container
+     is full width. */
+  --hugo-content-container-max-width-md: 750px; /* 768–991px */
+  --hugo-content-container-max-width-lg: 970px; /* 992–1199px */
+  --hugo-content-container-max-width-xxl: 1336px; /* ≥1400px; full width below */
+  /* Hugo's body padding-top is 65px below 992px and 129px above, against a
+     60px or 130px header, so the page starts this far below the header. */
+  --hugo-content-offset: 5px; /* <992px */
+  --hugo-content-offset-desktop: -1px;
+  --hugo-content-container-padding-x: 12px;
+  --hugo-content-container-padding-top: 10px; /* pt-1 */
+  --hugo-grid-gutter-half: 15px; /* row margin and column padding */
+  --hugo-main-padding-left: 15px; /* <992px, and Japanese */
+  --hugo-main-padding-left-desktop: 29px;
+  --hugo-main-padding-bottom: 100px;
+  --hugo-sidebar-sticky-top: 50px;
+  --hugo-sidebar-margin-bottom: 100px;
+
   /* Hugo button gradient (GET STARTED FREE) */
   --hugo-btn-gradient-start: #3023ae;
   --hugo-btn-gradient-end: #c024b6;

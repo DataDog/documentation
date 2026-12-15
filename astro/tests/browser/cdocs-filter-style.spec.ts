@@ -9,8 +9,9 @@ const DROPDOWN_PAGE_URL = "/dd_e2e/cdocs/filter_style/";
 
 const WIDE = { width: 1440, height: 900 };
 const NARROW = { width: 375, height: 800 };
-// The pills fit the width of the whole page, but not beside the right nav.
-const MEDIUM = { width: 800, height: 800 };
+// The pills would fit beside the left nav, but not between it and the right
+// nav. Below 992px the right nav stacks above the content instead.
+const MEDIUM = { width: 1100, height: 800 };
 
 const pillsMenu = (page: Page) =>
   page.locator('.cdocs-filter-bar [data-cdocs-menu="pills"]');

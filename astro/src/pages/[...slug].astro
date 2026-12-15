@@ -12,7 +12,7 @@
 export const prerender = false;
 
 import { getEntry, render } from "astro:content";
-import BaseLayout from "@layouts/BaseLayout.astro";
+import ProductLayout from "@layouts/ProductLayout.astro";
 import SiteSupportBanner from "@components/SiteSupportBanner/SiteSupportBanner.astro";
 import CdocsFilterBar from "@components/CdocsFilterBar/CdocsFilterBar";
 import CdocsFilterBarFit from "@components/CdocsFilterBar/CdocsFilterBarFit.astro";
@@ -115,7 +115,7 @@ const canonicalUrl = new URL(canonicalPath, Astro.site);
 const plaintextHref = `${Astro.url.pathname.replace(/\/$/, "")}.md${Astro.url.search}`;
 ---
 
-<BaseLayout
+<ProductLayout
   title={entry.data.title}
   description={entry.data.description}
   canonical={canonicalUrl.href}
@@ -131,52 +131,50 @@ const plaintextHref = `${Astro.url.pathname.replace(/\/$/, "")}.md${Astro.url.se
       />
     )
   }
-  <div class="cdoc-layout">
-    <main class="cdoc">
-      <SiteSupportBanner
-        pathname={Astro.url.pathname}
-        siteSupportId={entry.data.site_support_id}
-      />
-      <h1 transition:name="cdoc-title">{entry.data.title}</h1>
-      <script
-        is:inline
-        type="application/json"
-        id={CDOCS_PAGE_STATE_ID}
-        set:html={cdocsPageState}
-      />
-      {
-        isFilterable && clientFiltersManifest && (
-          <CdocsFilterBar
-            client:load
-            bareUrl={prefixed(`/${slug}/`)}
-            filtersManifest={clientFiltersManifest}
-            contentFilters={contentFilters}
-            valsByTraitId={valsByTraitId}
-            filterStyle={entry.data.filter_style ?? "auto"}
-          />
-        )
-      }
-      <CdocsFilterBarFit />
-      <div class="cdoc__content prose" transition:name="cdoc-content">
-        <Content {...valsByTraitId} />
-      </div>
-    </main>
-    <nav class="cdoc-rightnav">
-      <CopyPageButtonIsland />
-      {
-        /* TODO: temporary testing link to the plaintext (.md) version. Only
-          filterable docs currently have a working `.md` twin. */
-      }
-      {
-        isFilterable && (
-          <a class="cdoc-rightnav__plaintext-link" href={plaintextHref}>
-            View as plaintext
-          </a>
-        )
-      }
-    </nav>
+  <div class="cdoc">
+    <SiteSupportBanner
+      pathname={Astro.url.pathname}
+      siteSupportId={entry.data.site_support_id}
+    />
+    <h1 transition:name="cdoc-title">{entry.data.title}</h1>
+    <script
+      is:inline
+      type="application/json"
+      id={CDOCS_PAGE_STATE_ID}
+      set:html={cdocsPageState}
+    />
+    {
+      isFilterable && clientFiltersManifest && (
+        <CdocsFilterBar
+          client:load
+          bareUrl={prefixed(`/${slug}/`)}
+          filtersManifest={clientFiltersManifest}
+          contentFilters={contentFilters}
+          valsByTraitId={valsByTraitId}
+          filterStyle={entry.data.filter_style ?? "auto"}
+        />
+      )
+    }
+    <CdocsFilterBarFit />
+    <div class="cdoc__content prose" transition:name="cdoc-content">
+      <Content {...valsByTraitId} />
+    </div>
   </div>
-</BaseLayout>
+  <nav slot="right" class="cdoc-rightnav">
+    <CopyPageButtonIsland />
+    {
+      /* TODO: temporary testing link to the plaintext (.md) version. Only
+          filterable docs currently have a working `.md` twin. */
+    }
+    {
+      isFilterable && (
+        <a class="cdoc-rightnav__plaintext-link" href={plaintextHref}>
+          View as plaintext
+        </a>
+      )
+    }
+  </nav>
+</ProductLayout>
 
 <script>
   import { startCdocsPreferences } from "@lib/cdocs/preferencesClient";
