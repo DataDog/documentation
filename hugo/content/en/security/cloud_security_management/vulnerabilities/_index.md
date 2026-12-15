@@ -22,6 +22,9 @@ further_reading:
 - link: "/security/cloud_security_management/setup/dockerfile_labels"
   tag: "Documentation"
   text: "Link container images to Dockerfiles"
+- link: "/security/remediation_inbox/"
+  tag: "Documentation"
+  text: "Remediation Inbox"
 ---
 
 ## Overview
@@ -99,6 +102,10 @@ Focus on exploitable vulnerabilities first, using the Datadog Severity Score, co
 
 For vulnerabilities with available fixes, the {{< ui >}}Findings{{< /ui >}} page provides guided remediation steps to assist Dev and Ops teams in resolving issues more quickly and effectively. You can also triage, mute, comment, and assign vulnerabilities to manage their lifecycle.
 
+The [Remediation Inbox][27] lists the actions that remediate the most vulnerabilities at once. Instead of triaging findings one by one, start with the single package or container image upgrade that closes the most critical findings. From a remediation, you can assign an owner, track the work in a case, and generate a pull request with AI.
+
+{{< img src="security/remediation_inbox/cloud_security_remediations.png" alt="The Remediations tab of Security Inbox filtered to host and container vulnerabilities, listing container image and package upgrades with the critical and high findings each one closes." width="100%">}}
+
 <div class="alert alert-info">To reuse your explorer settings on the Vulnerabilities Findings page, bookmark the full page URL. Your search query and facet selections are preserved in the URL.</div>
 
 {{< img src="security/vulnerabilities/csm-vm-explorer-actionability-2.png" alt="The Cloud Security Vulnerabilities Findings page displaying a vulnerability and the actions a user can take to remediate it" width="100%">}}
@@ -155,6 +162,7 @@ Quickly assess the impact of a critical emerging vulnerability by searching for 
 [24]: /security/cloud_security_management/setup/agentless_scanning/compatibility/#container-image-registries
 [25]: /security/cloud_security_management/setup/ci_cd/#link-dockerfile-to-vulnerabilities
 [26]: /help/
+[27]: /security/remediation_inbox/
 
 ## Further reading
 
