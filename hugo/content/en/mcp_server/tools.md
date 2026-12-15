@@ -459,7 +459,7 @@ Creates a single Datadog SLO. Supports metric-based SLOs defined by good and bad
 ### `update_datadog_slo`
 *Toolset: **alerting***\
 *Permissions Required: `SLOs Read` and `SLOs Write`*\
-Updates a single existing SLO by ID. Only the fields you provide change, and all other fields keep their current values. Tags, monitor IDs, and groups replace the existing list. Supports changing the name, description, tags, SLI definition, timeframe, and target and warning thresholds. You can't change the SLO type. Use `search_datadog_slos` to find the SLO ID and its current configuration. The tool requires explicit confirmation before it applies changes.
+Updates a single existing SLO by ID. Only the fields you provide change, and all other fields keep their current values. If you provide tags, monitor IDs, or groups, the new list replaces the existing list instead of adding to it. Supports changing the name, description, tags, SLI definition, timeframe, and target and warning thresholds. You can't change the SLO type. Use `search_datadog_slos` to find the SLO ID and its current configuration. The tool requires explicit confirmation before it applies changes.
 
 - Raise the target of the checkout availability SLO to 99.95%.
 - Rename SLO `abc123` to `Checkout availability`.
