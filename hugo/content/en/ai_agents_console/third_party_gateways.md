@@ -76,7 +76,9 @@ Without the `dd-otlp-source: llmobs` header, including through the Datadog Expor
    | Endpoint | `{{< region-param key="otlp_trace_endpoint" code="true" >}}` |
    | Headers | `{"dd-api-key": "<DATADOG_API_KEY>", "dd-otlp-source": "llmobs"}` |
 
-3. Give each developer their own OpenRouter API key with their email address as its external user. When you [create the key with the API][202], set `external.user` to the developer's email address.
+   If the destination is limited to specific API keys, add each developer's key to it.
+
+3. Give each developer their own OpenRouter API key with their email address as its external user. When you [create the key with the API][202], set `"external": {"user": "<USER_EMAIL>"}`.
 4. Claude Code sends its own user ID, which OpenRouter reports instead of the key's external user. To stop it, set the following in Claude Code's [managed settings][203] (or each developer's settings file):
 
    ```json
@@ -174,7 +176,9 @@ Requires Kong Gateway 3.16 or later.
    | URL | `{{< region-param key="otlp_trace_endpoint" code="true" >}}` |
    | Headers | `dd-api-key: <DATADOG_API_KEY>` and `dd-otlp-source: llmobs` |
 
-2. Configure each developer's coding agent to send a [gateway authentication token][402] in the `cf-aig-authorization` header and their email in the [`cf-aig-metadata`][401] header:
+2. Turn on [authenticated gateway][402] and create a gateway authentication token.
+
+3. Configure each developer's coding agent to send the token in the `cf-aig-authorization` header and their email in the [`cf-aig-metadata`][401] header:
 
    **Claude Code**: in the Claude Code settings file (for example, `~/.claude/settings.json`):
 
