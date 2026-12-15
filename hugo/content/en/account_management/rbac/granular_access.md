@@ -48,6 +48,7 @@ Use the different principals to control access patterns in your organization and
 | [Service Level Objectives][8]                    | {{< X >}}         | {{< X >}}         | {{< X >}}                           |
 | [Sheets][21]                                     | {{< X >}}         | {{< X >}}         | {{< X >}}                           |
 | [Status Pages][28]                               | {{< X >}}         | {{< X >}}         | {{< X >}}                           |
+| [Synthetic downtimes][32]                        | {{< X >}}         | {{< X >}}         | {{< X >}}                           |
 | [Synthetic tests][9]                             | {{< X >}}         | {{< X >}}         | {{< X >}}                           |
 | [Workflows][17]                                  | {{< X >}}         | {{< X >}}         | {{< X >}}                           |
 
@@ -89,3 +90,4 @@ A user with the `user_access_manage` permission can elevate their access to any 
 [29]: /integrations/oracle_cloud_infrastructure/#limit-edit-access
 [30]: /agent/fleet_automation/access_control/#scoped-permissions-for-fleet-automation
 [31]: /feature_flags/concepts/permissions/#environment-permissions
+[32]: /synthetics/platform/downtime/#restrict-access
