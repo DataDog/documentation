@@ -45,9 +45,13 @@ Runtime metrics are available for several programming languages and runtimes, wi
 
 - **Enabled By Default**: Yes
 - **Library Version**: 0.29.0+
-- **Runtimes**: Java 8+
+- **Runtimes**: Java 8+ on the [JVM runtimes that the Java SDK supports][110] (Oracle JDK, OpenJDK, and GraalVM)
+
+The Java SDK collects runtime metrics through JMX from the JVM's standard `java.lang` and `java.nio` platform MXBeans.
 
 <div class="alert alert-danger">JMX metrics collection is not supported in AWS Lambda environments.</div>
+
+[110]: /tracing/trace_collection/compatibility/java/#supported-java-runtimes
 
 {{% /tab %}}
 
