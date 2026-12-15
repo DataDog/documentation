@@ -205,7 +205,7 @@ This command starts a Docker container and makes your private location ready to 
 
 #### Non-root (multi-container)
 
-Non-root mode requires private location worker image version `1.76.2` or later. It runs `pl-worker`, `pl-deno-executor`, `pl-browser-pool`, and (optionally) `pl-traceroute-server` as separate non-root containers.
+Non-root mode requires private location worker image version `1.76.3` or later. It runs `pl-worker`, `pl-deno-executor`, `pl-browser-pool`, and (optionally) `pl-traceroute-server` as separate non-root containers.
 
 | Container | UID:GID | Capabilities | Network | Purpose |
 | --- | --- | --- | --- | --- |
