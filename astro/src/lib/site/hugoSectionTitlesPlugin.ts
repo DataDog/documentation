@@ -20,6 +20,10 @@ interface HugoSectionTitlesPluginOptions {
  * Product page breadcrumbs name their ancestors with these titles, as Hugo's
  * do, while those sections are still on Hugo. Only the titles reach the server
  * bundle, so it never reads Hugo's content.
+ *
+ * TODO: Confirm with the infrastructure team that the Astro build can rely on
+ * Hugo's `content/en`. If it can't, set the missing ancestor titles in each
+ * page's frontmatter instead.
  */
 export function hugoSectionTitlesPlugin(
   options: HugoSectionTitlesPluginOptions,
