@@ -129,7 +129,7 @@ The orders app emits APM traces that are automatically linked to the database qu
 
 Conversely, in a Query Sample in Database Monitoring, click {{< ui >}}View Trace{{< /ui >}} to open the originating APM trace.
 
-{{< img src="database_monitoring/dbm_apm_correlation.png" alt="APM trace linked to a DBM query sample" style="width:100%;">}}
+{{< img src="database_monitoring/dbm_query_sample_trace_preview.png" alt="APM trace linked to a DBM query sample" style="width:100%;">}}
 
 ## Visualize database health and performance
 
