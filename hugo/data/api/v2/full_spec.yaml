@@ -33794,6 +33794,8 @@ components:
           example: "2026-11-11T12:00:00Z"
           format: date-time
           type: string
+        work_item:
+          $ref: "#/components/schemas/CostRecommendationWorkItem"
       type: object
     CostRecommendationDataAttributesDailyCost:
       description: |-
@@ -33890,6 +33892,38 @@ components:
       required:
         - from
         - to
+      type: object
+    CostRecommendationWorkItem:
+      description: |-
+        The Cloud Cost Management work item tracking the recommendation. Omitted when the recommendation
+        has no work item. Use its `key` with the Case Management API to read or update the work item.
+      properties:
+        id:
+          description: |-
+            UUID of the work item's case. Required by the Case Management link-cases and watch APIs, which
+            do not accept the key.
+          example: 3f0c5f2e-6a52-4a8e-9a53-2d1c7b9d4e10
+          format: uuid
+          type: string
+        key:
+          description: Key of the work item (for example, `CCM-123`).
+          example: CCM-123
+          type: string
+        status:
+          description: |-
+            Status of the work item (for example, `Open`, `In Progress`, `Completed`, or `Dismissed`). It
+            follows the same live rules as the recommendation's `status`.
+          example: In Progress
+          type: string
+        updated_at:
+          description: Time the work item was last updated. Omitted when unknown.
+          example: "2026-11-11T12:00:00Z"
+          format: date-time
+          type: string
+      required:
+        - id
+        - key
+        - status
       type: object
     CostTag:
       description: A Cloud Cost Management tag.
@@ -198645,7 +198679,7 @@ paths:
                           resource_id: i-1234567890abcdef0
                           resource_type: aws_ec2_instance
                           risk: low
-                          status: Open
+                          status: In Progress
                           tag:
                             env:
                               - prod
@@ -198653,6 +198687,11 @@ paths:
                             - "env:prod"
                             - "team:ccm"
                           timestamp: "2026-11-11T12:00:00Z"
+                          work_item:
+                            id: 3f0c5f2e-6a52-4a8e-9a53-2d1c7b9d4e10
+                            key: CCM-123
+                            status: In Progress
+                            updated_at: "2026-11-11T10:15:00Z"
                         id: encoded-event-id-1
                         type: recommendation
                     meta:
