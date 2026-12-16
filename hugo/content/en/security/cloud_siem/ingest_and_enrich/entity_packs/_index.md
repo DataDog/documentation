@@ -11,9 +11,6 @@ further_reading:
 - link: "/security/cloud_siem/ingest_and_enrich/entity_packs/microsoft_entra_id/"
   tag: "Documentation"
   text: "Set up the Microsoft Entra ID Entity Pack"
-- link: "/security/cloud_siem/ingest_and_enrich/entity_packs/aws_identity_center/"
-  tag: "Documentation"
-  text: "Set up the AWS IAM Identity Center Entity Pack"
 - link: "/security/cloud_siem/triage_and_investigate/user_inventory/"
   tag: "Documentation"
   text: "Browse synced users in the User Inventory"
@@ -77,7 +74,7 @@ Entity Packs use the following permissions. A user with the [Datadog Admin Role]
 | **SIEM Entities Notification** | Users with this permission can modify Entity Risk notifications. |
 | **SIEM Entities Read** | View synced users in the User Inventory, see the user pill on signals and in Entity Risks, and open an Entity Pack side panel. |
 | **SIEM Entities Admin** | Everything **SIEM Entities Read** allows, plus connect a user directory, add and remove credentials, and enable or disable synchronization. |
-| **Integrations Manage** | Configure the Azure or AWS integration and resource collection for the Microsoft Entra ID or AWS IAM Identity Center Entity Pack. |
+| **Integrations Manage** | Required only for the Microsoft Entra ID and AWS IAM Identity Center Entity Packs, to configure the Azure subscription or AWS integration and resource collection. |
 
 Every user who works with identity context needs **SIEM Entities Read** or **SIEM Entities Admin**. If a user lacks one of these permissions:
 
@@ -110,7 +107,9 @@ Like other Content Packs, each Entity Pack appears as a tile in the Content Pack
 
 ### Available
 
-An Entity Pack you have not connected yet is marked **Available**. Its side panel shows what the Entity Pack provides after you enable it, and lets you connect your user directory. Click **Add Credentials** (or **Add Account** for Microsoft Entra ID) to begin setup. For AWS IAM Identity Center, configure the AWS integration, then turn on **Sync users**. Connecting a directory requires the **SIEM Entities Admin** permission.
+An Entity Pack you have not connected yet is marked **Available**. Its side panel shows what the Entity Pack provides after you enable it, and lets you connect your user directory. Click **Add Credentials** (or **Add Account** for Microsoft Entra ID) to begin setup. Connecting a directory requires the **SIEM Entities Admin** permission.
+
+For AWS IAM Identity Center, configure the AWS integration, then turn on **Sync users**.
 
 ### Active
 
@@ -129,9 +128,10 @@ Setup steps differ by identity provider. Follow the guide for the directory you 
 - [Okta Identity Entity Pack][3]
 - [Google Workspace Identity Entity Pack][4]
 - [Microsoft Entra ID Entity Pack][5]
-- [AWS IAM Identity Center Entity Pack][9]
 
-Each guide walks through configuring provider access, enabling synchronization in Datadog, and verifying the connection.
+Each guide walks through creating the credential in your identity provider, adding it in Datadog, and testing the connection.
+
+For AWS IAM Identity Center, follow the [AWS IAM Identity Center Entity Pack guide][9] to configure the AWS integration and enable user synchronization.
 
 ## Further reading
 
