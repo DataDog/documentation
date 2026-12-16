@@ -169,3 +169,12 @@ entries:
       - ValidateExistingMonitor
       - ValidateMonitor
     title: Retain deprecated per-run alerting fields and document enablement
+  - change_type: modified
+    date: '2026-12-15'
+    link: https://github.com/DataDog/documentation/pull/43036
+    operations:
+      - CreateMonitorNotificationRule
+      - GetMonitorNotificationRule
+      - GetMonitorNotificationRules
+      - UpdateMonitorNotificationRule
+    title: Add dynamic_recipients to Monitor Notification Rule

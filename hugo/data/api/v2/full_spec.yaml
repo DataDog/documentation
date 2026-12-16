@@ -105143,6 +105143,8 @@ components:
           $ref: "#/components/schemas/MonitorNotificationRuleBundleConfig"
         conditional_recipients:
           $ref: "#/components/schemas/MonitorNotificationRuleConditionalRecipients"
+        dynamic_recipients:
+          $ref: "#/components/schemas/MonitorNotificationRuleDynamicRecipients"
         filter:
           $ref: "#/components/schemas/MonitorNotificationRuleFilter"
         name:
@@ -105195,7 +105197,7 @@ components:
       type: string
     MonitorNotificationRuleConditionalRecipients:
       description: |-
-        Use conditional recipients to define different recipients for different situations. Cannot be used with `recipients`.
+        Use conditional recipients to define different recipients for different situations. Cannot be used with `recipients` or `dynamic_recipients`.
       properties:
         conditions:
           description: Conditions of the notification rule.
@@ -105237,6 +105239,44 @@ components:
         type:
           $ref: "#/components/schemas/MonitorNotificationRuleResourceType"
       type: object
+    MonitorNotificationRuleDynamicRecipients:
+      additionalProperties: false
+      description: |-
+        Use dynamic recipients to route notifications to the owners of the team or service
+        tagged on the monitor alert, instead of a fixed list of recipients.
+        Cannot be used with `recipients` or `conditional_recipients`, or with an enabled `bundle_config`.
+      properties:
+        channel_types:
+          description: |-
+            The notification channel types to route to. When omitted, notifications are routed to all channel types,
+            including channel types set up later, and the response lists every channel type.
+            Each channel type added to a rule must already be set up for the organization.
+          example: [slack, email]
+          items:
+            $ref: "#/components/schemas/MonitorNotificationRuleDynamicRecipientsChannelType"
+          type: array
+          uniqueItems: true
+        fallback_recipients:
+          $ref: "#/components/schemas/MonitorNotificationRuleRecipients"
+          description: Recipients to notify when no owner can be resolved from the alert. Uses the same format as the monitor `message` field. Must not start with an '@'.
+        type:
+          $ref: "#/components/schemas/MonitorNotificationRuleDynamicRecipientsType"
+      required: [type, fallback_recipients]
+      type: object
+    MonitorNotificationRuleDynamicRecipientsChannelType:
+      description: A notification channel type that dynamic recipients can route to.
+      enum: [slack, email, microsoft-teams, pagerduty, servicenow, oncall]
+      example: slack
+      type: string
+      x-enum-varnames: [SLACK, EMAIL, MICROSOFT_TEAMS, PAGERDUTY, SERVICENOW, ONCALL]
+    MonitorNotificationRuleDynamicRecipientsType:
+      description: |-
+        How owners are resolved: `team` routes to the teams in the alert's `team` tag,
+        and `service` routes to the owners of the service in the alert's `service` tag.
+      enum: [team, service]
+      example: team
+      type: string
+      x-enum-varnames: [TEAM, SERVICE]
     MonitorNotificationRuleFilter:
       description: Specifies the matching criteria for monitor notifications.
       oneOf:
@@ -105313,7 +105353,7 @@ components:
       type: object
     MonitorNotificationRuleRecipients:
       description: |-
-        A list of recipients to notify. Uses the same format as the monitor `message` field. Must not start with an '@'. Cannot be used with `conditional_recipients`.
+        A list of recipients to notify. Uses the same format as the monitor `message` field. Must not start with an '@'. Cannot be used with `conditional_recipients` or `dynamic_recipients`.
       example: [slack-test-channel, jira-test]
       items:
         description: individual recipient.
@@ -105377,6 +105417,8 @@ components:
           example: 2020-01-02 03:04:00+00:00
           format: date-time
           type: string
+        dynamic_recipients:
+          $ref: "#/components/schemas/MonitorNotificationRuleDynamicRecipients"
         filter:
           $ref: "#/components/schemas/MonitorNotificationRuleFilter"
         modified:
