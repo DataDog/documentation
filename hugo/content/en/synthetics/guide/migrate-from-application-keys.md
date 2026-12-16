@@ -23,7 +23,7 @@ further_reading:
 
 ## Overview
 
-<div class="alert alert-warning">Starting <strong>January 18, 2027</strong>, Datadog accepts only access tokens or Workload Identity Federation (WIF) for creating, editing, or running Synthetic tests and test suites with the API. Requests that use application keys for these operations fail with a <code>403 access_token_required</code> error.</div>
+<div class="alert alert-warning">Starting <strong>February 1, 2027</strong>, Datadog accepts only access tokens or Workload Identity Federation (WIF) for creating, editing, or running Synthetic tests and test suites with the API. Requests that use application keys for these operations fail with a <code>403 access_token_required</code> error.</div>
 
 This applies to [Terraform](#terraform), [`datadog-ci`](#datadog-ci) (`synthetics run-tests`, `synthetics deploy-tests`), and other API clients. Interactive login to the Datadog web app and OAuth-based clients are not affected by this change.
 
