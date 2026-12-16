@@ -132,7 +132,7 @@ To open the side panel from a widget, click a datapoint and select {{< ui >}}Vie
 You can ask about changes in natural language, from Datadog or from your own AI tools:
 
 - In [Bits Chat][11], ask Bits what changed on a service.
-- From an external AI client, such as your editor or an agent, use the [Datadog MCP Server][12] tools:
+- Use your own AI agent to access changes with these [Datadog MCP Server][12] tools:
   - `get_change_stories` retrieves change events for an APM service over a time range, optionally filtered by environment, tags, or change type.
   - `semantic_search_change_stories` runs Semantic Search for changes.
 

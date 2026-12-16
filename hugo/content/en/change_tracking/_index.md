@@ -12,17 +12,15 @@ further_reading:
 
 ## Overview
 
-Change Tracking collects the changes happening across your systems, such as code deployments, feature flag flips, and infrastructure and configuration edits. It shows these changes alongside your telemetry, so you can see what changed as soon as you start investigating.
+Change Tracking collects the changes happening across your systems, such as code deployments, feature flag flips, and infrastructure and configuration edits. It shows these changes alongside your telemetry, so when something breaks, you can find the change behind it and fix it faster. For example, on a monitor status page, Change Tracking places deployments on a timeline above the alert graph.
+
+{{< img src="/change_tracking/change-tracking-overview-monitor-status.png" alt="A monitor status page with deployments on a change timeline above the alert graph" style="width:100%;" >}}
 
 With Change Tracking, you can:
 
 - See the changes to a service alongside the graphs you are already looking at.
 - Narrow a regression down to a specific deployment, flag, or configuration edit, and, for deployments, open the commit or CI run behind it.
 - Ask what changed in plain language, in Bits Chat or from your own AI tools with the Datadog MCP Server.
-
-## Change types you can track
-
-Change Tracking covers deployments, feature flags, infrastructure changes, database changes, streaming and application behavior, and any custom change you send yourself.
 
 For the full list of change types, the Datadog feature each one comes from, and what you need to enable it, see [Tracked Change Types][1].
 
