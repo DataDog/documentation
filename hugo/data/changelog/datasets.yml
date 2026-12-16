@@ -19,3 +19,13 @@ entries:
       - GetDataset
       - UpdateDataset
     title: Use JSONAPIErrorResponse for 429 TooManyRequestsResponse schemas
+  - change_type: modified
+    date: '2026-12-16'
+    link: https://github.com/DataDog/documentation/pull/43091
+    operations:
+      - CreateDataset
+      - DeleteDataset
+      - GetAllDatasets
+      - GetDataset
+      - UpdateDataset
+    title: Remove x-unstable from Datasets API operations

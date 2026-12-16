@@ -15094,8 +15094,7 @@ menu:
           - v2
         operationids:
           - UpdateDataset
-        unstable:
-          - v2
+        unstable: []
         order: 4
     - name: Get a single dataset by ID
       url: /api/latest/datasets/get-a-single-dataset-by-id/
@@ -15107,8 +15106,7 @@ menu:
           - v2
         operationids:
           - GetDataset
-        unstable:
-          - v2
+        unstable: []
         order: 2
     - name: Delete a dataset
       url: /api/latest/datasets/delete-a-dataset/
@@ -15120,8 +15118,7 @@ menu:
           - v2
         operationids:
           - DeleteDataset
-        unstable:
-          - v2
+        unstable: []
         order: 5
     - name: Create a dataset
       url: /api/latest/datasets/create-a-dataset/
@@ -15133,8 +15130,7 @@ menu:
           - v2
         operationids:
           - CreateDataset
-        unstable:
-          - v2
+        unstable: []
         order: 1
     - name: Get all datasets
       url: /api/latest/datasets/get-all-datasets/
@@ -15146,8 +15142,7 @@ menu:
           - v2
         operationids:
           - GetAllDatasets
-        unstable:
-          - v2
+        unstable: []
         order: 3
     - name: Delivery Performance
       url: /api/latest/delivery-performance/
