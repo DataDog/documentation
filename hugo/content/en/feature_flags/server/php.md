@@ -212,7 +212,7 @@ Flag details help you debug evaluation behavior and understand why a user receiv
 
 ## Record exposures in your own data store
 
-Use `ExposureHook` from `DDTrace\OpenFeature` to record exposures in your own logs, data warehouse, or analytics pipeline. It calls your code after each flag evaluation through the OpenFeature adapter. To stop sending exposures to Datadog, set `DD_FEATURE_FLAGS_EXPOSURES_DATADOG_LOGGING_ENABLED=false`. See [Record Feature Flag Exposures in Your Own Data Store][12] for minimum SDK requirements and other details.
+Use `ExposureHook` from `DDTrace\OpenFeature` to record exposures in your own logs, data warehouse, or analytics pipeline. The hook calls your code after each flag evaluation through the OpenFeature adapter. It reports every exposure, including repeats, so deduplicate the records yourself. To stop sending exposures to Datadog, set `DD_FEATURE_FLAGS_EXPOSURES_DATADOG_LOGGING_ENABLED=false`. See [Record Feature Flag Exposures in Your Own Data Store][12] for minimum SDK requirements and other details.
 
 ## Complete examples
 
