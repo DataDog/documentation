@@ -127,7 +127,7 @@ For the most useful view, organize test suites around user journeys, for example
 
 {{< partial name="whats-next/whats-next.html" >}}
 
-[1]: /service_level_objectives/
+[1]: /synthetics/test_suites/#service-level-objectives
 [2]: /synthetics/test_suites/
 [3]: /journey_monitoring/
 [4]: https://app.datadoghq.com/synthetics/suites/slo-report
