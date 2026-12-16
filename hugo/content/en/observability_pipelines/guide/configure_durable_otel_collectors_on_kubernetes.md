@@ -106,10 +106,10 @@ Starting with Worker version 2.23.0, the [OpenTelemetry source][7] limits the nu
 
 **Note**: Over OTLP/HTTP, the Collector retries only `429`, `502`, `503`, and `504` responses. It treats other errors, including `500`, as permanent and does not retry them.
 
-For the request limits to take effect:
+To use request limits, complete the following steps:
 
 1. [Upgrade the Worker][10] to version 2.23.0 or later.
-1. Set the Collector's exporter `timeout` to a value longer than the Worker's request timeout. If the Collector times out first, it cancels requests before the Worker can respond. See [How canceled requests affect Worker metrics](#how-canceled-requests-affect-worker-metrics).
+1. Set the Collector's exporter `timeout` to a value longer than the Worker's request timeout. If the Collector times out first, it cancels requests before the Worker can respond. See the [How canceled requests affect Worker metrics](#how-canceled-requests-affect-worker-metrics) section.
 
 The Collector's default exporter timeout is 30 seconds for `otlphttp` and 5 seconds for `otlp` (gRPC). Both defaults are equal to or shorter than the Worker's 30-second default, so with default settings, the Collector times out first.
 
@@ -136,7 +136,7 @@ A shorter Worker timeout returns the request to the Collector's queue sooner. Th
 
 ### Worker version 2.22.x and earlier
 
-On Worker versions 2.22.x and earlier, a saturated Worker applies [backpressure][8] and responds only when there is room in the pipeline. As a result, responses are slow. If the Collector's request times out first, the Collector cancels the request and retries it, usually to the same Worker. See [How canceled requests affect Worker metrics](#how-canceled-requests-affect-worker-metrics).
+On Worker versions 2.22.x and earlier, a saturated Worker applies [backpressure][8] and responds only when there is room in the pipeline. As a result, responses are slow. If the Collector's request times out first, the Collector cancels the request and retries it, usually to the same Worker. See the [How canceled requests affect Worker metrics](#how-canceled-requests-affect-worker-metrics) section.
 
 ### How canceled requests affect Worker metrics
 
@@ -148,7 +148,7 @@ The Worker is not notified when the Collector stops retrying a request, so Worke
 
 ## Configure a durable OpenTelemetry Collector
 
-The OpenTelemetry Collector retries failed exports by default, but it holds pending data in memory and stops retrying a batch after 5 minutes. You can change this limit with `retry_on_failure.max_elapsed_time`. To keep data during longer traffic spikes or Collector restarts, enable both of these Collector settings:
+By default, the OpenTelemetry Collector retries failed requests to the Worker. However, it holds pending data in memory and stops retrying a batch after 5 minutes. You can change this limit with `retry_on_failure.max_elapsed_time`. To keep data during longer traffic spikes or Collector restarts, enable both of these Collector settings:
 
 - `sending_queue` with a `file_storage` extension, so queued batches are written to disk and survive Collector restarts.
 - `retry_on_failure` with exponential backoff.
@@ -351,7 +351,7 @@ The Collector also logs each retry at the `info` level with the following messag
 Exporting failed. Will retry the request after interval.
 ```
 
-If the Worker reports `Source send interrupted mid-flight` errors or an increase in `pipelines.component_discarded_events_total` with the `intentional:false` tag, search your Collector logs for this message during the same time frame. If the message appears, the Collector retried the requests that the Worker reported as dropped. To confirm that the retries succeeded, check that `otelcol_exporter_send_failed_log_records` or `otelcol_exporter_send_failed_metric_points` did not increase during that time frame. See [How canceled requests affect Worker metrics](#how-canceled-requests-affect-worker-metrics) for more information.
+If the Worker reports `Source send interrupted mid-flight` errors or an increase in `pipelines.component_discarded_events_total` with the `intentional:false` tag, search your Collector logs for this message during the same time frame. If the message appears, the Collector retried the requests that the Worker reported as dropped. To confirm that the retries succeeded, check that `otelcol_exporter_send_failed_log_records` or `otelcol_exporter_send_failed_metric_points` did not increase during that time frame. See the [How canceled requests affect Worker metrics](#how-canceled-requests-affect-worker-metrics) section for more information.
 
 ## Further reading
 
