@@ -15,7 +15,7 @@ Datadog On-Call supports multiple notification channels for your contact methods
 
 Support for SMS and phone call notifications varies by country because of local regulations and restrictions. Use the following table to check whether your country is supported before adding a phone contact method to your On-Call profile.
 
-{{< site-region region="us,us3,us5,eu,ap1,ap2,uk1,gov2" >}}
+{{< site-region region="us,us3,us5,eu,ap1,ap2,uk1" >}}
 <div class="alert alert-info">
 If your country isn't listed in the following table, contact <a href="https://docs.datadoghq.com/help/">Datadog Support</a> to request phone number support for that country.
 </div>
@@ -25,13 +25,13 @@ If your country isn't listed in the following table, contact <a href="https://do
 For the best experience, download the Datadog <a href="https://docs.datadoghq.com/mobile">Mobile App</a> and use push notifications as your primary method of getting paged. SMS and phone call notifications are also available, but local carrier restrictions and regional regulations can affect their reliability.
 </div>
 
-{{< site-region region="gov" >}}
+{{< site-region region="gov,gov2" >}}
 | Country | Country code |
 |---|---|
 | United States | +1 |
 {{< /site-region >}}
 
-{{< site-region region="us,us3,us5,eu,ap1,ap2,uk1,gov2" >}}
+{{< site-region region="us,us3,us5,eu,ap1,ap2,uk1" >}}
 | Country | Country code |
 |---|---|
 | Åland Islands | +358 |
