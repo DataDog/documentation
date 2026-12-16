@@ -26929,8 +26929,7 @@ menu:
           - v2
         operationids:
           - ListTeamHierarchyMembers
-        unstable:
-          - v2
+        unstable: []
         order: 35
     - name: Update a team link
       url: /api/latest/teams/update-a-team-link/
