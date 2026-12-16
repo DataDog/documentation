@@ -33,6 +33,7 @@ The configuration file must begin with a `schema-version` key, followed by top-l
 | `v1.5` | SAST, SCA, IaC Security, Secret Scanning | Secret Scanning file configuration |
 | `v1.6` | SAST, SCA, IaC Security, Secret Scanning | Experimental AST-based filtering for Secret Scanning |
 | `v1.7` | SAST, SCA, IaC Security, Secret Scanning | SCA ecosystem and package exclusions |
+| `v1.8` | SAST, SCA, IaC Security, Secret Scanning | IaC Terraform plan scanning settings |
 
 Use `schema-version: {{< version key="code_security_schema_version" >}}` for all new configurations. Each field also has its own minimum `schema-version`. Use the highest version required by the fields you configure. The minimum version for each field is listed on the product configuration pages: [SAST][1], [SCA][2], [IaC Security][3], and [Secret Scanning][4].
 
