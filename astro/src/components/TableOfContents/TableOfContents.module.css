@@ -99,8 +99,7 @@
   margin: 0;
 }
 
-/* Each section's h3s show only while the reader is in that section, as in
-   Hugo. */
+/* Each section's h3s show only while the reader is in that section. */
 .toc__list--nested {
   display: none;
 }
