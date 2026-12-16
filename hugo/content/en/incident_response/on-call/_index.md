@@ -18,9 +18,6 @@ further_reading:
 - link: "https://www.datadoghq.com/blog/fedramp-high-incident-response/"
   tag: "Blog"
   text: "Run incident response in your FedRAMP High environment"
-- link: "https://www.datadoghq.com/blog/looking-back-at-a-year-of-running-on-datadog-on-call/"
-  tag: "Blog"
-  text: "Looking back at a year of running on Datadog On-Call"
 cascade:
     algolia:
         rank: 70
