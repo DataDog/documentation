@@ -132,7 +132,7 @@ exporters:
 
 A shorter Worker timeout returns the request to the Collector's queue sooner. The Collector can then retry it while the traffic spike is still in progress. To change the concurrent request limit, set `DD_OP_SOURCE_OTEL_MAX_CONCURRENT_REQUESTS`. The limit applies to each Worker, so the total number of concurrent requests that your Workers can accept grows as you add replicas.
 
-<div class="alert alert-info">Request limits make a saturated Worker respond, but they do not spread load across Workers. If you use gRPC with the <code>pick_first</code> policy, retries still go to the same saturated Worker. See <a href="#otlpgrpc-load-balancing">OTLP/gRPC load balancing</a> for more information.</div>
+<div class="alert alert-info">Request limits make a saturated Worker respond, but they do not spread load across Workers. If you use gRPC with the <code>pick_first</code> policy, retries still go to the same saturated Worker. See the <a href="#otlpgrpc-load-balancing">OTLP/gRPC load balancing</a> section for more information.</div>
 
 ### Worker version 2.22.x and earlier
 
@@ -243,7 +243,7 @@ Monitor both the Worker and the Collector, because each one shows a different pa
 Worker version 2.23.0 and later emits the following metrics for the OpenTelemetry source:
 
 `pipelines.component_request_active`
-: **Description**: Number of requests the Worker is processing. See [Monitor Worker saturation](#monitor-worker-saturation) for information on monitoring the metric.
+: **Description**: Number of requests the Worker is processing. See the [Monitor Worker saturation](#monitor-worker-saturation) section for information on monitoring the metric.
 : **Metric type**: Gauge
 
 `pipelines.component_request_concurrency_limit`
@@ -251,11 +251,11 @@ Worker version 2.23.0 and later emits the following metrics for the OpenTelemetr
 : **Metric type**: Gauge
 
 `pipelines.component_load_shed_requests_total`
-: **Description**: Number of requests rejected because the concurrent request limit was reached. Tagged by `protocol` (`http` or `grpc`). See [Monitor rejected and timed-out requests](#monitor-rejected-and-timed-out-requests) for information on monitoring the metric.
+: **Description**: Number of requests rejected because the concurrent request limit was reached. Tagged by `protocol` (`http` or `grpc`). See the [Monitor rejected and timed-out requests](#monitor-rejected-and-timed-out-requests) section for information on monitoring the metric.
 : **Metric type**: Counter
 
 `pipelines.component_timed_out_requests_total`
-: **Description**: Number of requests that reached the processing timeout. Tagged by `protocol` (`http` or `grpc`). See [Monitor rejected and timed-out requests](#monitor-rejected-and-timed-out-requests) for information on monitoring the metric.
+: **Description**: Number of requests that reached the processing timeout. Tagged by `protocol` (`http` or `grpc`). See the [Monitor rejected and timed-out requests](#monitor-rejected-and-timed-out-requests) section for information on monitoring the metric.
 : **Metric type**: Counter
 
 #### Monitor Worker saturation
