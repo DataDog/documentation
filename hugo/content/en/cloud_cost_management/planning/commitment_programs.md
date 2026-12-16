@@ -13,9 +13,9 @@ further_reading:
 <div class="alert alert-info">
   CCM Commitment Programs supports the following cloud commitments:
   <ul>
-    <li><strong>AWS:</strong> Reserved Instances and Savings Plans for EC2, RDS, and ElastiCache.</li>
+    <li><strong>AWS:</strong> Reserved Instances for EC2, RDS, and ElastiCache; Compute, EC2 Instance, and Database Savings Plans.</li>
     <li><strong>Azure:</strong> Reservations, savings plans, and pre-purchase plans for all eligible services. Viewing utilization, unused costs, and pre-purchase plan balances requires <a href="/cloud_cost_management/setup/azure/#unused-commitment-costs">billing account scope exports</a>.</li>
-    <li><strong>Google Cloud:</strong> Compute flexible committed use discounts (CUDs).</li>
+    <li><strong>Google Cloud:</strong> Compute flexible committed use discounts (CUDs). Viewing commitment dates, committed amounts, and expiration alerts requires the <a href="/cloud_cost_management/setup/google_cloud/#optional-enable-committed-use-discounts-metadata-export">CUD metadata export</a>.</li>
   </ul>
 </div>
 
@@ -148,30 +148,30 @@ Results appear in two sections:
 <div class="alert alert-warning">Commitment alerts are not available on the {{< region-param key="dd_site_name" >}} site.</div>
 {{< /site-region >}}
 
-Commitment alerts let you create and manage Datadog [Cloud Cost monitors][7] directly from Commitment Programs so your team is notified when commitment performance drops or commitments approach expiration.
+Commitment alerts let you create and manage Datadog [Cloud Cost monitors][7] directly from Commitment Programs. Use them to notify your team when commitment utilization or coverage drops, or when commitments approach expiration.
 
 | Alert type | Supported providers and scope | What it monitors |
 |---|---|---|
 | {{< ui >}}Under-utilization{{< /ui >}} | **Azure**: Reservations and savings plans for all eligible services. Requires [billing account scope exports][8]. | Average commitment utilization falling below a percentage threshold over 1, 7, or 30 complete billing days. |
 | {{< ui >}}Under-coverage{{< /ui >}} | **Azure**: Reservations and savings plans for all eligible services. | Average commitment coverage of eligible usage falling below a percentage threshold over 1, 7, or 30 complete billing days. |
-| {{< ui >}}Upcoming expiration{{< /ui >}} | **AWS**: EC2, RDS, and ElastiCache Reserved Instances; Compute, EC2 Instance, and Database Savings Plans.<br>**Azure**: Reservations and savings plans (excludes pre-purchase plans).<br>**Google Cloud**: Compute flexible CUDs. Requires the [CUD metadata export][9]; commitments without an end date are skipped. | Active commitments reaching or falling below a whole number of days from expiration, with an optional warning threshold. |
+| {{< ui >}}Upcoming expiration{{< /ui >}} | **AWS**: EC2, RDS, and ElastiCache Reserved Instances; Compute, EC2 Instance, and Database Savings Plans.<br>**Azure**: Reservations and savings plans (excludes pre-purchase plans).<br>**Google Cloud**: Compute flexible CUDs. Requires the [CUD metadata export][9]. Commitments without an end date aren't monitored. | Active commitments within a set number of days of expiration, with an optional warning threshold. |
 
 ### Set up a commitment alert
 
-Creating or editing commitment alerts requires the `cloud_cost_management_write` and `monitors_write` permissions (see [Cloud Cost Management Permissions][10]).
+To create, edit, test, or delete commitment alerts, you need the `cloud_cost_management_write` and `monitors_write` permissions. For details, see [Cloud Cost Management permissions][10].
 
 1. Go to [**Cloud Cost > Planning > Commitment Programs**][1] and select {{< ui >}}Settings{{< /ui >}} > {{< ui >}}Alerts{{< /ui >}}, or open the [Commitment Alerts page][6].
 2. Click {{< ui >}}Create{{< /ui >}} on the alert you want to configure.
 3. Set the alert conditions:
    - For {{< ui >}}Under-utilization{{< /ui >}} and {{< ui >}}Under-coverage{{< /ui >}}, choose optional grouping tags, a percentage threshold, and an averaging window (1, 7, or 30 days).
-   - For {{< ui >}}Upcoming expiration{{< /ui >}}, choose the cloud providers and the alert and optional warning thresholds in days.
-4. Add notification recipients and click {{< ui >}}Save{{< /ui >}}.
+   - For {{< ui >}}Upcoming expiration{{< /ui >}}, choose the cloud providers, an alert threshold in days, and an optional warning threshold in days.
+4. Add notification recipients, optionally click {{< ui >}}Send test{{< /ui >}} to verify delivery, and click {{< ui >}}Save{{< /ui >}}.
 
-### Customize in Monitors
+### Customize a commitment alert in Monitors
 
-Each commitment alert creates a [Cloud Cost monitor][7] that evaluates every 30 minutes. For advanced options—such as custom filters, custom messages, or cloning a monitor—open the alert and click {{< ui >}}Customize in Monitors{{< /ui >}}.
+Each commitment alert creates a [Cloud Cost monitor][7] that evaluates every 30 minutes. For advanced options such as custom filters, custom messages, or monitor cloning, open the alert and click {{< ui >}}Customize in Monitors{{< /ui >}}.
 
-If you edit a monitor in Monitors outside what the Alerts page supports, its status changes to {{< ui >}}Customized{{< /ui >}}. From there, continue editing it in Monitors or click {{< ui >}}Reset to default{{< /ui >}} to manage it from Commitment Programs again.
+If you change a monitor in Monitors in a way the Commitment Alerts page doesn't support, the alert's status changes to {{< ui >}}Customized{{< /ui >}}. You can continue editing it in Monitors, or click {{< ui >}}Reset to default{{< /ui >}} to discard your customizations in Monitors and manage it from Commitment Programs again.
 
 ## Example use cases
 
