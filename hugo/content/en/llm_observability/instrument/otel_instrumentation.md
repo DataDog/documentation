@@ -20,7 +20,7 @@ Agent Observability supports ingesting OpenTelemetry traces that follow either t
 
 ### Evaluations
 
-To send [external evaluations directly to the API](/llm_observability/investigate/evaluations/external_evaluations#submitting-external-evaluations-with-the-api) for OpenTelemetry spans, include the `source:otel` tag in the evaluation. Use the original 32-character lowercase hexadecimal `trace_id`, including any leading zeros. Convert `span_id` to a decimal string, for example with `str(int(hex_span_id, 16))` in Python.
+When you [submit evaluations](/llm_observability/investigate/evaluations/external_evaluations#submitting-external-evaluations-with-the-api) for OpenTelemetry spans, include the `source:otel` tag. Use the original 32-character lowercase hexadecimal `trace_id` and send `span_id` as a decimal string.
 
 ### Prompt Tracking
 
