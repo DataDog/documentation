@@ -190,19 +190,17 @@ The SCFW Explorer includes every installation command inspected by an SCFW CLI c
 
 SCFW supports these package manager versions and subcommands:
 
-| Package manager | Available in | Modes | Supported versions | Inspected subcommands |
-|------------------|--------------|-------|--------------------|-------------------------|
-| npm | CLI, GitHub Action | Wrapper, proxy | 7.0 and later | `install` (including aliases) |
-| pip | CLI, GitHub Action | Wrapper, proxy | 22.2 and later | `install` |
-| poetry | CLI, GitHub Action | Wrapper, proxy | 2.0 and later | `add`, `install`, `sync`, `update` |
-| uv | GitHub Action | Proxy | Tested with 0.13.4 | `pip install`, `pip sync`, `pip compile`, `add`, `remove`, `sync`, `lock`, `export`, `tree`, `build`, `tool install`, `tool upgrade`, `tool run` (`uvx`) |
-| pnpm | GitHub Action | Proxy | 10, 11, and 12 | `install`, `add`, `update`, `remove`, `dedupe`, `fetch`, `import`, `deploy`, `dlx` (`pnpx`), `create` |
-| yarn | GitHub Action | Proxy | 1.22 and later 1.x releases, and 4.x | `install`, `add`, `upgrade`, `upgrade-interactive`, `create`, `global add`, `dlx`, `workspaces focus` |
-| bun | GitHub Action | Proxy | 1.2 and later 1.x releases | All commands, including `bunx`, `create`, and auto-install during `bun run` |
+| Package manager | Available in | Supported versions | Inspected subcommands |
+|------------------|--------------|--------------------|-------------------------|
+| npm | CLI, GitHub Action | 7.0 and later | `install` (including aliases) |
+| pip | CLI, GitHub Action | 22.2 and later | `install` |
+| poetry | CLI, GitHub Action | 2.0 and later | `add`, `install`, `sync`, `update` |
+| uv | GitHub Action | Tested with 0.13.4 | `pip install`, `pip sync`, `pip compile`, `add`, `remove`, `sync`, `lock`, `export`, `tree`, `build`, `tool install`, `tool upgrade`, `tool run` (`uvx`) |
+| pnpm | GitHub Action | 10, 11, and 12 | `install`, `add`, `update`, `remove`, `dedupe`, `fetch`, `import`, `deploy`, `dlx` (`pnpx`), `create` |
+| yarn | GitHub Action | 1.22 and later 1.x releases, and 4.x | `install`, `add`, `upgrade`, `upgrade-interactive`, `create`, `global add`, `dlx`, `workspaces focus` |
+| bun | GitHub Action | 1.2 and later 1.x releases | All commands, including `bunx`, `create`, and auto-install during `bun run` |
 
-The inspected subcommands for npm, pip, and poetry apply in wrapper mode.
-
-Subcommands that don't install packages always run without inspection. Without proxy mode, SCFW refuses to run commands that fetch packages but that it can't inspect.
+Subcommands that don't install packages always run without inspection.
 
 If a package manager version is below its minimum supported version, SCFW refuses to run inspected subcommands for it, rather than allowing them to run uninspected. This fail-closed behavior is intended to block known-malicious installs. Upgrade to a supported version to inspect commands normally.
 
