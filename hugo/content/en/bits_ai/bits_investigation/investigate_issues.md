@@ -35,7 +35,7 @@ Set up automatic investigations with an [Autonomous Ops][25] scope. A scope defi
 
 For all scope types and configuration options, see [Create a scope][24]. Bits triages alerts in the scope and investigates issues that need attention. Review the results in [{{< ui >}}Autonomous Ops{{< /ui >}} > {{< ui >}}Runs{{< /ui >}}][26].
 
-<div class="alert alert-info">If you have monitors enrolled individually in automatic investigations outside of Autonomous Ops, see <a href="/bits_ai/bits_settings/#legacy-monitor-investigations">Legacy monitor investigations</a>.</div>
+<div class="alert alert-info">Use <a href="https://app.datadoghq.com/bits/settings/legacy-monitor-investigations">Bits AI Settings &gt; Legacy Monitor Investigations</a> only to manage monitors for which you previously enabled automatic investigations individually. Use scopes to set up new automatic investigations. For details, see <a href="/bits_ai/bits_settings/#legacy-monitor-investigations">Legacy monitor investigations</a>.</div>
 
 ### Monitor alerts {#manual-monitor-alerts}
 
