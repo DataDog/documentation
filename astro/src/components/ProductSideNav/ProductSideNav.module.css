@@ -1,4 +1,4 @@
-/* Hugo's nav icons come from the websites-modules icon font. This is a subset
+/* The nav icons come from the websites-modules icon font. This is a subset
    of that font with only the menu icons, derived at build time by
    `yarn subset:iconfont`, so Astro keeps no copy of the icons. */
 @font-face {
@@ -25,15 +25,15 @@
   background: var(--hugo-sidenav-bg);
 }
 
-/* Hugo's `body:lang(ja)` 18px base size. The font comes from the
+/* Japanese text uses a larger base size. The font comes from the
    `--font-family` token. */
 .product-side-nav:lang(ja) {
   font-size: var(--hugo-sidenav-font-size-ja);
 }
 
 .product-side-nav__sticky {
-  /* Hugo's sticky row is a flex container, so the title's top margin stays
-     inside it rather than collapsing through. */
+  /* Keeps the title's top margin inside the wrapper rather than collapsing
+     through it. */
   display: flow-root;
   position: sticky;
   top: var(--hugo-sidenav-sticky-top);
@@ -76,17 +76,15 @@
   margin-bottom: var(--hugo-sidenav-search-margin-bottom);
 }
 
-/* Hugo's search box (instantsearch/searchbar-with-dropdown.scss and
-   searchbar-sidenav.scss). The shared `SearchBar` was styled for the API docs
-   before Astro had a Hugo search box to match, so the product nav restyles
-   it here, as the mobile nav does, through the plain BEM classes `cl()` also
-   emits. */
+/* The search box. The shared `SearchBar` is styled for the API docs, so the
+   product nav restyles it here, as the mobile nav does, through the plain BEM
+   classes `cl()` also emits. */
 .product-side-nav__search :global(.search-bar),
 .product-side-nav__search :global(.search-bar__form) {
   height: 100%;
 }
 
-/* Hugo doesn't clip the form, so the input's and button's own corners show. */
+/* The form isn't clipped, so the input's and button's own corners show. */
 .product-side-nav__search :global(.search-bar__form) {
   border-radius: var(--hugo-sidenav-search-form-radius);
   overflow: visible;
@@ -108,7 +106,7 @@
   color: var(--hugo-sidenav-search-placeholder-color);
 }
 
-/* Hugo's magnifier is the icon font's `search` glyph, not the shared SVG. */
+/* The magnifier is the icon font's `search` glyph, not the shared SVG. */
 .product-side-nav__search :global(.search-bar__submit),
 .product-side-nav__search :global(.search-bar__submit):hover {
   justify-content: flex-start;
@@ -135,8 +133,8 @@
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Hugo places the hint 20% down rather than centering it, and shrinks it in
-   place on focus. */
+/* The hint sits 20% down rather than centered, and shrinks in place on
+   focus. */
 .product-side-nav__search :global(.search-bar__shortcut) {
   box-sizing: border-box;
   top: var(--hugo-sidenav-search-shortcut-top);
@@ -160,8 +158,8 @@
   margin-left: var(--hugo-sidenav-nav-margin-left);
   overflow-x: hidden;
   overflow-y: auto;
-  /* Hugo's `setSidenavMaxHeight` sets this on scroll and resize, from the
-     header's current height. */
+  /* Fits the nav in the window below the header, which shrinks after the
+     page scrolls. */
   max-height: calc(
     100vh - var(--hugo-active-banner-height) -
       var(--hugo-header-height-desktop) - var(--hugo-sidenav-nav-bottom-gap)
@@ -275,7 +273,7 @@
   margin-top: 0;
 }
 
-/* Hugo top-aligns a few icons whose labels wrap at this width. */
+/* A few icons whose labels wrap at this width align to the top. */
 @media (min-width: 992px) and (max-width: 1199.98px) {
   .product-side-nav__icon--top-aligned {
     align-self: flex-start;
@@ -301,7 +299,7 @@
   vertical-align: top;
 }
 
-/* Level 1 only: Hugo's `<div>` around the label. */
+/* Level 1 only: the box around the label. */
 .product-side-nav__label-box {
   margin-left: var(--hugo-sidenav-icon-label-gap);
 }
