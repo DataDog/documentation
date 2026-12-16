@@ -35,7 +35,7 @@ This page covers .NET (Core) and .NET 5+ applications on Linux. For Windows, see
 - The DDOT SDK for .NET:
   - **Minimum version**: v3.55.0. The example uses v3.59.0.
   - **Supported protocols**: `http/protobuf` (default from v3.58.0), `http/json` (default in v3.55.0 to v3.57.x)
-- An OTLP receiver that the application can reach. Datadog recommends the [DDOT Collector][31], which is in Preview. The [upstream OpenTelemetry Collector][32] also works. You choose the OpenTelemetry SDK and the OpenTelemetry Collector independently.
+- An OTLP receiver that the application can reach. Datadog recommends the [DDOT Collector][31], which is in Public Preview. The [upstream OpenTelemetry Collector][32] also works. You choose the OpenTelemetry SDK and the OpenTelemetry Collector independently.
 - Recommended: a [Datadog Agent for the DDOT SDK add-ons](/opentelemetry/instrument/ddot_sdks/#the-datadog-agent-for-the-add-ons), such as Live Debugger and Continuous Profiler.
 
 The example installs the Linux x64 package.
@@ -113,7 +113,7 @@ The Datadog Agent serves only the Datadog-specific capabilities. Your traces, me
 **Prerequisites**
 
 - A .NET runtime that the [upstream OpenTelemetry .NET automatic instrumentation supports][33].
-- An OTLP receiver that the application can reach. Datadog recommends the [DDOT Collector][34], which is in Preview. The [upstream OpenTelemetry Collector][35] also works. You choose the OpenTelemetry SDK and the OpenTelemetry Collector independently.
+- An OTLP receiver that the application can reach. Datadog recommends the [DDOT Collector][34], which is in Public Preview. The [upstream OpenTelemetry Collector][35] also works. You choose the OpenTelemetry SDK and the OpenTelemetry Collector independently.
 
 
 [33]: https://github.com/open-telemetry/opentelemetry-dotnet-instrumentation/blob/main/docs/README.md#compatibility

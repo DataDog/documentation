@@ -76,7 +76,7 @@ Use this page to check which Datadog products and features each OpenTelemetry (O
 
 {% if or(equals($otel_sdk, "ddot_sdk"), equals($otel_destination, "ddot_collector")) %}
 {% alert level="info" %}
-This setup is in Preview.
+{% if equals($otel_sdk, "ddot_sdk") %}DDOT SDKs are in Preview. {% /if %}{% if equals($otel_destination, "ddot_collector") %}The DDOT Collector is in Public Preview.{% /if %}
 {% /alert %}
 {% /if %}
 

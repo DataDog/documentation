@@ -21,7 +21,7 @@ To instrument an application with OpenTelemetry for Datadog:
 2. **Run an OpenTelemetry Collector** (recommended): The OpenTelemetry Collector receives your applications' telemetry over OTLP, enriches and processes it, and sends it to Datadog. Datadog recommends it on Kubernetes, hosts, and VMs. Where you can't run an OpenTelemetry Collector, such as in serverless functions and managed platforms, your applications can send OTLP directly to Datadog.
 3. **Add custom instrumentation** (optional): Add your own spans, metrics, logs, and attributes for your business logic.
 
-Datadog recommends DDOT components for their Datadog-specific capabilities: [DDOT SDKs][6] and the [DDOT Collector][1], both in Preview. Upstream OpenTelemetry SDKs and the [upstream OpenTelemetry Collector][2] also work. You can also send OpenTelemetry data through the Datadog Agent. See [Send OpenTelemetry Data to Datadog][3].
+Datadog recommends DDOT components for their Datadog-specific capabilities: [DDOT SDKs][6], in Preview, and the [DDOT Collector][1], in Public Preview. Upstream OpenTelemetry SDKs and the [upstream OpenTelemetry Collector][2] also work. You can also send OpenTelemetry data through the Datadog Agent. See [Send OpenTelemetry Data to Datadog][3].
 
 If you already have OpenTelemetry or Datadog instrumentation, see [Migrate existing instrumentation][12] to move it to OpenTelemetry, or to adjust an existing OpenTelemetry setup for Datadog.
 

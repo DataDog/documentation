@@ -46,7 +46,7 @@ The upstream OpenTelemetry SDK sends its traces, metrics, and logs over OTLP to 
 
 ## Prerequisites
 
-You need an OTLP receiver that the application can reach. Datadog recommends the [DDOT Collector][2], which is in Preview. The [upstream OpenTelemetry Collector][3] also works. You can keep an existing OTLP receiver if it meets your telemetry routing requirements.
+You need an OTLP receiver that the application can reach. Datadog recommends the [DDOT Collector][2], which is in Public Preview. The [upstream OpenTelemetry Collector][3] also works. You can keep an existing OTLP receiver if it meets your telemetry routing requirements.
 
 ## Choose your language
 

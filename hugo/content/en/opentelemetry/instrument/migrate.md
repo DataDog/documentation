@@ -134,7 +134,7 @@ A DDOT SDK is the same SDK binary as the Datadog SDK, with a different configura
    ```
 
    The OpenTelemetry Operator also sets the service identity from the `resource.opentelemetry.io/*` annotations when it injects the OpenTelemetry SDK. Setting `OTEL_SERVICE_NAME` and `OTEL_RESOURCE_ATTRIBUTES` in the container makes the identity explicit. It also keeps the identity when you configure the workload without the OpenTelemetry Operator.
-4. **Point the workload at an OpenTelemetry Collector**: Datadog recommends the [DDOT Collector][5], which is in Preview, as a DaemonSet.
+4. **Point the workload at an OpenTelemetry Collector**: Datadog recommends the [DDOT Collector][5], which is in Public Preview, as a DaemonSet.
 5. **Remove duplicate collection after verification**: Disable Datadog Agent collection features, such as log collection, only after you confirm that the OpenTelemetry Collectors collect the same telemetry. Keep the Datadog Agent's APM listener on port `8126` enabled for features such as Live Debugger and Continuous Profiler. You can disable Single Step Instrumentation when no services depend on it to install their SDK.
 
 Custom instrumentation with the OpenTelemetry API keeps working. Spans that you create with the Datadog API, such as `@Trace` in Java, still go through the DDOT SDK.
