@@ -36,54 +36,15 @@ You can open the {{< ui >}}Schedule Report{{< /ui >}} dialog from the product ho
 
 ### From the product homepage
 
-Select your product for step-by-step instructions:
-
-{{< tabs >}}
-{{% tab "Cloud SIEM" %}}
-
-1. Go to the [Cloud SIEM homepage][1].
+1. Go to the homepage of the product you want to report on:
+   - [Cloud SIEM][10]
+   - [Cloud Security][11]
+   - [Code Security][12]
+   - [App and API Protection][13]
 1. In the side navigation, go to the {{< ui >}}Dashboards{{< /ui >}} section and find the dashboard you want to send. Open the actions menu for the dashboard and select {{< ui >}}Schedule a report{{< /ui >}}. The dashboard opens in a new tab with the {{< ui >}}Schedule Report{{< /ui >}} dialog open.
 
    Alternatively, open the dashboard and use one of the entry points in the [From the dashboard](#from-the-dashboard) section.
 1. Set up the report as described in the [Set up the report](#set-up-the-report) section.
-
-[1]: https://app.datadoghq.com/security/siem/home
-
-{{% /tab %}}
-{{% tab "Cloud Security" %}}
-
-1. Go to the [Cloud Security homepage][1].
-1. In the side navigation, go to the {{< ui >}}Dashboards{{< /ui >}} section and find the dashboard you want to send. Open the actions menu for the dashboard and select {{< ui >}}Schedule a report{{< /ui >}}. The dashboard opens in a new tab with the {{< ui >}}Schedule Report{{< /ui >}} dialog open.
-
-   Alternatively, open the dashboard and use one of the entry points in the [From the dashboard](#from-the-dashboard) section.
-1. Set up the report as described in the [Set up the report](#set-up-the-report) section.
-
-[1]: https://app.datadoghq.com/security/csm
-
-{{% /tab %}}
-{{% tab "Code Security" %}}
-
-1. Go to the [Code Security homepage][1].
-1. In the side navigation, go to the {{< ui >}}Dashboards{{< /ui >}} section and find the dashboard you want to send. Open the actions menu for the dashboard and select {{< ui >}}Schedule a report{{< /ui >}}. The dashboard opens in a new tab with the {{< ui >}}Schedule Report{{< /ui >}} dialog open.
-
-   Alternatively, open the dashboard and use one of the entry points in the [From the dashboard](#from-the-dashboard) section.
-1. Set up the report as described in the [Set up the report](#set-up-the-report) section.
-
-[1]: https://app.datadoghq.com/security/code-security/summary
-
-{{% /tab %}}
-{{% tab "App and API Protection" %}}
-
-1. Go to the [App and API Protection homepage][1].
-1. In the side navigation, go to the {{< ui >}}Dashboards{{< /ui >}} section and find the dashboard you want to send. Open the actions menu for the dashboard and select {{< ui >}}Schedule a report{{< /ui >}}. The dashboard opens in a new tab with the {{< ui >}}Schedule Report{{< /ui >}} dialog open.
-
-   Alternatively, open the dashboard and use one of the entry points in the [From the dashboard](#from-the-dashboard) section.
-1. Set up the report as described in the [Set up the report](#set-up-the-report) section.
-
-[1]: https://app.datadoghq.com/security/appsec/landing
-
-{{% /tab %}}
-{{< /tabs >}}
 
 **Note**: Some dashboards, such as Workload Protection dashboards, open as built-in product pages instead of standard dashboards. On these pages, click the {{< ui >}}Schedule Report{{< /ui >}} button.
 
@@ -136,3 +97,7 @@ To report on data that the out-of-the-box dashboards don't cover, build your own
 [7]: /dashboards/sharing/scheduled_reports/#managing-reports
 [8]: /bits_ai/bits_chat/
 [9]: /dashboards/sharing/scheduled_reports/#unsupported-widget-types
+[10]: https://app.datadoghq.com/security/siem/home
+[11]: https://app.datadoghq.com/security/csm
+[12]: https://app.datadoghq.com/security/code-security/summary
+[13]: https://app.datadoghq.com/security/appsec/landing
