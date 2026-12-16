@@ -209,7 +209,7 @@ kubectl wait --for=condition=Available \
 
 Check that `Reconciled` and `Available` are `True` for the resource's current generation. `Available` aggregates workload health; it does not verify that a log has reached BYOC. If the wait times out, inspect the conditions, pod events, and PVC status using the [troubleshooting guide][14].
 
-In Datadog, open the [**BYOC for Logs** page][20] and confirm that the cluster is connected.
+In Datadog, open the [**BYOC Logs** page][20] and confirm that the cluster is connected.
 
 ### Send a test log
 
