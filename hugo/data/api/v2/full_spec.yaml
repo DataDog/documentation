@@ -68449,6 +68449,477 @@ components:
         page:
           $ref: "#/components/schemas/FleetAgentsV2Page"
       type: object
+    FleetConfigPoliciesV2Page:
+      description: Pagination metadata for the configuration policies list response.
+      properties:
+        total_count:
+          description: Total number of configuration policies returned for the organization.
+          example: 1
+          format: int64
+          minimum: 0
+          type: integer
+      required:
+        - total_count
+      type: object
+    FleetConfigPoliciesV2Response:
+      description: Response containing the organization's Fleet Automation configuration policies.
+      properties:
+        data:
+          description: Array of Fleet Automation configuration policies.
+          items:
+            $ref: "#/components/schemas/FleetConfigPolicyV2"
+          type: array
+        meta:
+          $ref: "#/components/schemas/FleetConfigPoliciesV2ResponseMeta"
+      required:
+        - data
+        - meta
+      type: object
+    FleetConfigPoliciesV2ResponseMeta:
+      description: Metadata for the configuration policies list response.
+      properties:
+        page:
+          $ref: "#/components/schemas/FleetConfigPoliciesV2Page"
+      required:
+        - page
+      type: object
+    FleetConfigPolicyV2:
+      description: A Fleet Automation configuration policy resource with reconciliation state.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/FleetConfigPolicyV2Attributes"
+        id:
+          description: Unique identifier of the configuration policy.
+          example: abcd-abcde-abcd
+          type: string
+        type:
+          $ref: "#/components/schemas/FleetConfigPolicyV2ResourceType"
+      required:
+        - id
+        - type
+        - attributes
+      type: object
+    FleetConfigPolicyV2Attributes:
+      description: Attributes of a Fleet Automation configuration policy returned on read.
+      properties:
+        config_operations:
+          description: |-
+            JSON-encoded array of installer file operations. Extracted secrets are represented as
+            `SEC[uuid]` references, never plain text.
+          example: '[{"file_op":"merge-patch","file_path":"/datadog.yaml","patch":{"tags":["env:prod"]}}]'
+          type: string
+        created_at_unix:
+          description: Unix timestamp in seconds when the configuration policy was created.
+          example: 1735689600
+          format: int64
+          type: integer
+        created_by:
+          description: Handle of the authenticated user or service account that created the configuration policy.
+          example: user@example.com
+          type: string
+        description:
+          description: Description of the configuration policy.
+          example: Keep production agents tagged by environment.
+          type: string
+        latest_reconciliation:
+          $ref: "#/components/schemas/FleetConfigPolicyV2ReconciliationSummary"
+        name:
+          description: Human-readable name of the configuration policy.
+          example: Production agent tags
+          type: string
+        query:
+          description: Fleet host filter query. An empty string matches all hosts.
+          example: env:prod
+          type: string
+        status:
+          $ref: "#/components/schemas/FleetConfigPolicyV2Status"
+        tags:
+          description: Policy metadata tags, separate from agent configuration tags.
+          example:
+            - team:fleet
+          items:
+            description: A policy metadata tag.
+            type: string
+          type: array
+        target_packages:
+          description: Prepared APM packages managed by the configuration policy.
+          example: []
+          items:
+            $ref: "#/components/schemas/FleetConfigPolicyV2TargetPackage"
+          type: array
+        updated_at_unix:
+          description: Unix timestamp in seconds when the configuration policy was last updated.
+          example: 1735689600
+          format: int64
+          type: integer
+        updated_by:
+          description: Handle of the authenticated user or service account that last updated the configuration policy.
+          example: user@example.com
+          type: string
+        version:
+          description: Server-owned version, starting at 1 and incremented on each replacement.
+          example: 1
+          format: int64
+          minimum: 1
+          type: integer
+      required:
+        - version
+        - name
+        - description
+        - target_packages
+        - status
+        - tags
+        - query
+        - config_operations
+        - latest_reconciliation
+      type: object
+    FleetConfigPolicyV2CreateAttributes:
+      description: Attributes for creating a configuration policy.
+      properties:
+        config_operations:
+          description: |-
+            JSON string encoding a non-empty array of installer file operations (`delete`,
+            `merge-patch` with an object `patch`, or `jq` with an object `arguments` and a
+            canonical add-tag, delete-tag, or replace-tag `transform`). Plain text secrets marked by
+            the configuration schema are extracted into `SEC[uuid]` references; external `ENC[...]`
+            handles are preserved. Customer-supplied `SEC[...]` references and `RES[...]` restore
+            placeholders are rejected with `400`.
+          example: '[{"file_op":"merge-patch","file_path":"/datadog.yaml","patch":{"tags":["env:prod"]}}]'
+          minLength: 1
+          type: string
+        description:
+          description: Optional policy description. Defaults to an empty string when omitted.
+          example: Keep production agents tagged by environment.
+          type: string
+        name:
+          description: Non-empty, non-whitespace human-readable name for the configuration policy.
+          example: Production agent tags
+          minLength: 1
+          type: string
+        query:
+          description: Fleet host filter query. An omitted or empty query matches all hosts.
+          example: env:prod
+          type: string
+        status:
+          $ref: "#/components/schemas/FleetConfigPolicyV2Status"
+        tags:
+          description: |-
+            Policy metadata tags, separate from agent configuration tags. Omitted or `null` values
+            become an empty array.
+          example:
+            - team:fleet
+          items:
+            description: A policy metadata tag.
+            type: string
+          nullable: true
+          type: array
+        target_packages:
+          description: |-
+            APM packages with names starting with the case-sensitive prefix `datadog-apm`. Omitted
+            or `null` values become an empty array. Non-injector packages require a version
+            available in the organization's catalog; library major/minor aliases are preserved.
+            Explicit `datadog-apm-inject` entries are stripped, and the latest available injector is
+            selected automatically when an APM library is present.
+          example: []
+          items:
+            $ref: "#/components/schemas/FleetConfigPolicyV2TargetPackage"
+          nullable: true
+          type: array
+      required:
+        - name
+        - config_operations
+      type: object
+    FleetConfigPolicyV2CreateData:
+      description: Configuration policy payload for a create request.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/FleetConfigPolicyV2CreateAttributes"
+        type:
+          $ref: "#/components/schemas/FleetConfigPolicyV2ResourceType"
+      required:
+        - type
+        - attributes
+      type: object
+    FleetConfigPolicyV2CreateRequest:
+      description: Request body to create a configuration policy.
+      properties:
+        data:
+          $ref: "#/components/schemas/FleetConfigPolicyV2CreateData"
+      required:
+        - data
+      type: object
+    FleetConfigPolicyV2HostStatusCounts:
+      additionalProperties:
+        format: int64
+        type: integer
+      description: Number of hosts in each reconciliation status.
+      example:
+        pending: 0
+        succeeded: 42
+      type: object
+    FleetConfigPolicyV2ReconciliationSummary:
+      description: |-
+        Summary of the latest reconciliation job for the configuration policy, or `null` if none
+        has run.
+      nullable: true
+      properties:
+        counts_per_status:
+          $ref: "#/components/schemas/FleetConfigPolicyV2HostStatusCounts"
+        end_time_unix:
+          description: |-
+            Unix timestamp in seconds when the reconciliation job finished, or `null` if still
+            running.
+          example: 1735689900
+          format: int64
+          nullable: true
+          type: integer
+        high_level_status:
+          description: High-level execution status of the reconciliation job.
+          example: done
+          type: string
+        job_id:
+          description: Unique identifier of the latest reconciliation job.
+          example: job-12345
+          type: string
+        start_time_unix:
+          description: Unix timestamp in seconds when the reconciliation job started.
+          example: 1735689600
+          format: int64
+          type: integer
+      required:
+        - job_id
+        - high_level_status
+        - start_time_unix
+        - end_time_unix
+        - counts_per_status
+      type: object
+    FleetConfigPolicyV2ResourceType:
+      default: config_policy
+      description: The type of the configuration policy resource.
+      enum:
+        - config_policy
+      example: config_policy
+      type: string
+      x-enum-varnames:
+        - CONFIG_POLICY
+    FleetConfigPolicyV2Response:
+      description: Response containing a single configuration policy and its latest reconciliation.
+      properties:
+        data:
+          $ref: "#/components/schemas/FleetConfigPolicyV2"
+      required:
+        - data
+      type: object
+    FleetConfigPolicyV2Status:
+      default: active
+      description: Lifecycle status of a configuration policy.
+      enum:
+        - active
+        - inactive
+      example: active
+      type: string
+      x-enum-varnames:
+        - ACTIVE
+        - INACTIVE
+    FleetConfigPolicyV2TargetPackage:
+      description: A target APM package and version managed by a configuration policy.
+      properties:
+        name:
+          description: Package name starting with the case-sensitive prefix `datadog-apm`.
+          example: datadog-apm-library-java
+          type: string
+        version:
+          description: Target package version or major/minor version alias.
+          example: "1.50.0"
+          type: string
+      required:
+        - name
+        - version
+      type: object
+    FleetConfigPolicyV2UpdateAttributes:
+      description: |-
+        Full set of mutable attributes for replacing a configuration policy. Omitted optional fields
+        reset to their defaults.
+      properties:
+        config_operations:
+          description: |-
+            JSON string encoding a non-empty array of installer file operations (`delete`,
+            `merge-patch` with an object `patch`, or `jq` with an object `arguments` and a
+            canonical add-tag, delete-tag, or replace-tag `transform`). Retain `SEC[uuid]`
+            references from the current policy version at their secret fields, or supply new plain
+            text values to extract. Foreign, stale, or misplaced references and `RES[...]` restore
+            placeholders return `400`; external `ENC[...]` handles are preserved.
+          example: '[{"file_op":"merge-patch","file_path":"/datadog.yaml","patch":{"tags":["env:prod"]}}]'
+          minLength: 1
+          type: string
+        description:
+          description: Policy description. Omitting this field clears the stored description.
+          example: Keep production agents tagged by environment.
+          type: string
+        name:
+          description: Non-empty, non-whitespace human-readable name for the configuration policy.
+          example: Production agent tags
+          minLength: 1
+          type: string
+        query:
+          description: Fleet host filter query. Omitting this field resets the query to match all hosts.
+          example: env:prod
+          type: string
+        status:
+          $ref: "#/components/schemas/FleetConfigPolicyV2Status"
+        tags:
+          description: |-
+            Policy metadata tags, separate from agent configuration tags. Omitted or `null` values
+            clear the stored tags.
+          example:
+            - team:fleet
+          items:
+            description: A policy metadata tag.
+            type: string
+          nullable: true
+          type: array
+        target_packages:
+          description: |-
+            APM packages with names starting with the case-sensitive prefix `datadog-apm`. Omitted
+            or `null` values clear the stored list. Non-injector packages require a version
+            available in the organization's catalog; library major/minor aliases are preserved.
+            Explicit `datadog-apm-inject` entries are stripped, and the latest available injector is
+            selected automatically when an APM library is present.
+          example: []
+          items:
+            $ref: "#/components/schemas/FleetConfigPolicyV2TargetPackage"
+          nullable: true
+          type: array
+        version:
+          description: |-
+            Optional positive integer optimistic concurrency precondition. A stale value returns
+            `409` before reading secrets or saving. Omit for unconditional replacement.
+          example: 1
+          format: int64
+          minimum: 1
+          type: integer
+      required:
+        - name
+        - config_operations
+      type: object
+    FleetConfigPolicyV2UpdateData:
+      description: Configuration policy payload for a replace request.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/FleetConfigPolicyV2UpdateAttributes"
+        id:
+          description: Optional policy ID. If supplied, it must match the path `id` or the server returns `400`.
+          example: abcd-abcde-abcd
+          type: string
+        type:
+          $ref: "#/components/schemas/FleetConfigPolicyV2ResourceType"
+      required:
+        - type
+        - attributes
+      type: object
+    FleetConfigPolicyV2UpdateRequest:
+      description: Request body to replace a configuration policy.
+      properties:
+        data:
+          $ref: "#/components/schemas/FleetConfigPolicyV2UpdateData"
+      required:
+        - data
+      type: object
+    FleetConfigPolicyV2Write:
+      description: Configuration policy resource returned after create or replace.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/FleetConfigPolicyV2WriteAttributes"
+        id:
+          description: Unique identifier of the configuration policy.
+          example: abcd-abcde-abcd
+          type: string
+        type:
+          $ref: "#/components/schemas/FleetConfigPolicyV2ResourceType"
+      required:
+        - id
+        - type
+        - attributes
+      type: object
+    FleetConfigPolicyV2WriteAttributes:
+      description: Attributes of a configuration policy returned after create or replace.
+      properties:
+        config_operations:
+          description: |-
+            JSON-encoded array of installer file operations. Extracted secrets are represented as
+            `SEC[uuid]` references, never plain text.
+          example: '[{"file_op":"merge-patch","file_path":"/datadog.yaml","patch":{"tags":["env:prod"]}}]'
+          type: string
+        created_at_unix:
+          description: Unix timestamp in seconds when the configuration policy was created.
+          example: 1735689600
+          format: int64
+          type: integer
+        created_by:
+          description: Handle of the authenticated user or service account that created the configuration policy.
+          example: user@example.com
+          type: string
+        description:
+          description: Description of the configuration policy.
+          example: Keep production agents tagged by environment.
+          type: string
+        name:
+          description: Human-readable name of the configuration policy.
+          example: Production agent tags
+          type: string
+        query:
+          description: Fleet host filter query. An empty string matches all hosts.
+          example: env:prod
+          type: string
+        status:
+          $ref: "#/components/schemas/FleetConfigPolicyV2Status"
+        tags:
+          description: Policy metadata tags, separate from agent configuration tags.
+          example:
+            - team:fleet
+          items:
+            description: A policy metadata tag.
+            type: string
+          type: array
+        target_packages:
+          description: Prepared APM packages managed by the configuration policy.
+          example: []
+          items:
+            $ref: "#/components/schemas/FleetConfigPolicyV2TargetPackage"
+          type: array
+        updated_at_unix:
+          description: Unix timestamp in seconds when the configuration policy was last updated.
+          example: 1735689600
+          format: int64
+          type: integer
+        updated_by:
+          description: Handle of the authenticated user or service account that last updated the configuration policy.
+          example: user@example.com
+          type: string
+        version:
+          description: Server-owned version, starting at 1 and incremented on each replacement.
+          example: 1
+          format: int64
+          minimum: 1
+          type: integer
+      required:
+        - version
+        - name
+        - description
+        - target_packages
+        - status
+        - tags
+        - query
+        - config_operations
+      type: object
+    FleetConfigPolicyV2WriteResponse:
+      description: Response containing the saved configuration policy without reconciliation state.
+      properties:
+        data:
+          $ref: "#/components/schemas/FleetConfigPolicyV2Write"
+      required:
+        - data
+      type: object
     FleetConfigurationFileV2:
       description: A configuration file for an integration.
       properties:
@@ -111653,6 +112124,7 @@ components:
         - $ref: "#/components/schemas/ObservabilityPipelineSumoLogicDestination"
         - $ref: "#/components/schemas/ObservabilityPipelineSyslogNgDestination"
         - $ref: "#/components/schemas/ObservabilityPipelineDatabricksZerobusDestination"
+        - $ref: "#/components/schemas/ObservabilityPipelineXsiamDestination"
         - $ref: "#/components/schemas/ObservabilityPipelineDatadogMetricsDestination"
         - $ref: "#/components/schemas/ObservabilityPipelinePrometheusRemoteWriteDestination"
         - $ref: "#/components/schemas/ObservabilityPipelineSplunkHecMetricsDestination"
@@ -117390,6 +117862,105 @@ components:
       type: string
       x-enum-varnames:
         - WEBSOCKET
+    ObservabilityPipelineXsiamDestination:
+      description: |-
+        The `xsiam` destination sends logs to Palo Alto Cortex XSIAM through its HTTP collector.
+
+        **Supported pipeline types:** logs
+      properties:
+        buffer:
+          $ref: "#/components/schemas/ObservabilityPipelineBufferOptions"
+        compression:
+          $ref: "#/components/schemas/ObservabilityPipelineXsiamDestinationCompression"
+        default_source_identifier:
+          description: |-
+            XSIAM source identifier used when the event field set in `source_identifier_field` is absent.
+            Use it when the incoming logs belong to one known source type.
+          example: af01292940d7426594d3d3e55ae17ee0
+          type: string
+        encoding:
+          $ref: "#/components/schemas/ObservabilityPipelineXsiamDestinationEncoding"
+        endpoint_url_key:
+          description: Name of the environment variable or secret that holds the XSIAM HTTP collector endpoint URL.
+          example: XSIAM_ENDPOINT_URL
+          type: string
+        id:
+          description: The unique identifier for this component.
+          example: xsiam-destination
+          type: string
+        inputs:
+          description: A list of component IDs whose output is used as the `input` for this component.
+          example: ["filter-processor"]
+          items:
+            description: The ID of a component whose output is used as input for this destination.
+            type: string
+          type: array
+        source_identifier_field:
+          description: |-
+            The name of the event field that holds the XSIAM source identifier.
+            Its value is sent in the `Source-Identifier` HTTP header of each request.
+          example: __sourceIdentifier
+          type: string
+        tls:
+          $ref: "#/components/schemas/ObservabilityPipelineTls"
+        token_key:
+          description: Name of the environment variable or secret that holds the XSIAM authentication token.
+          example: XSIAM_TOKEN
+          type: string
+        type:
+          $ref: "#/components/schemas/ObservabilityPipelineXsiamDestinationType"
+      required:
+        - id
+        - type
+        - inputs
+        - encoding
+        - source_identifier_field
+      type: object
+      x-pipeline-types: [logs]
+    ObservabilityPipelineXsiamDestinationCompression:
+      description: Compression configuration for log events. Supports `gzip` and `zlib`.
+      properties:
+        algorithm:
+          $ref: "#/components/schemas/ObservabilityPipelineXsiamDestinationCompressionAlgorithm"
+        level:
+          description: Compression level (1-9).
+          example: 6
+          format: int64
+          maximum: 9
+          minimum: 1
+          type: integer
+      required:
+        - algorithm
+      type: object
+    ObservabilityPipelineXsiamDestinationCompressionAlgorithm:
+      description: The compression algorithm used for the Xsiam destination.
+      enum:
+        - gzip
+        - zlib
+      example: gzip
+      type: string
+      x-enum-varnames:
+        - GZIP
+        - ZLIB
+    ObservabilityPipelineXsiamDestinationEncoding:
+      description: Encoding format for log events.
+      enum:
+        - json
+        - raw_message
+      example: json
+      type: string
+      x-enum-varnames:
+        - JSON
+        - RAW_MESSAGE
+    ObservabilityPipelineXsiamDestinationType:
+      default: xsiam
+      description: The destination type. The value should always be `xsiam`.
+      enum:
+        - xsiam
+      example: xsiam
+      type: string
+      x-enum-varnames:
+        - XSIAM
     OktaAPIToken:
       description: The definition of the `OktaAPIToken` object.
       properties:
@@ -217931,6 +218502,367 @@ paths:
         operator: AND
         permissions:
           - hosts_read
+  /api/v2/fleet/config_policies:
+    get:
+      description: |-
+        Retrieve all configuration policies in the authenticated organization, ordered by most
+        recent update. This endpoint does not support pagination or filtering. Secret values are
+        always returned as `SEC[uuid]` references, never plain text.
+      operationId: ListFleetConfigPoliciesV2
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      - attributes:
+                          config_operations: >-
+                            [{"file_op":"merge-patch","file_path":"/datadog.yaml","patch":{"tags":["env:prod"]}}]
+                          created_at_unix: 1735689600
+                          created_by: user@example.com
+                          description: Keep production agents tagged by environment.
+                          latest_reconciliation:
+                          name: Production agent tags
+                          query: env:prod
+                          status: active
+                          tags:
+                            - team:fleet
+                          target_packages: []
+                          updated_at_unix: 1735689600
+                          updated_by: user@example.com
+                          version: 1
+                        id: abcd-abcde-abcd
+                        type: config_policy
+                    meta:
+                      page:
+                        total_count: 1
+              schema:
+                $ref: "#/components/schemas/FleetConfigPoliciesV2Response"
+          description: OK
+        "401":
+          $ref: "#/components/responses/UnauthorizedResponse"
+        "403":
+          $ref: "#/components/responses/ForbiddenResponse"
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ: []
+      summary: List configuration policies
+      tags:
+        - Fleet Automation
+      x-menu-order: 17
+      "x-permission":
+        operator: OR
+        permissions:
+          - hosts_read
+      x-unstable: |-
+        This endpoint is in Preview and may introduce breaking changes.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+    post:
+      description: |-
+        Create a reusable host query and set of configuration operations in the authenticated
+        organization. The server assigns the policy ID and version `1`; supplying a non-empty
+        `data.id` returns `400` and server-owned fields are ignored. Omitted optional fields use
+        defaults (`active` status, empty description and query, empty packages and tags). Creating a
+        policy does not deploy configuration to hosts.
+      operationId: CreateFleetConfigPolicyV2
+      requestBody:
+        content:
+          application/json:
+            examples:
+              default:
+                value:
+                  data:
+                    attributes:
+                      config_operations: >-
+                        [{"file_op":"merge-patch","file_path":"/datadog.yaml","patch":{"tags":["env:prod"]}}]
+                      name: Production agent tags
+                      query: env:prod
+                    type: config_policy
+            schema:
+              $ref: "#/components/schemas/FleetConfigPolicyV2CreateRequest"
+        description: Configuration policy payload to create.
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        config_operations: >-
+                          [{"file_op":"merge-patch","file_path":"/datadog.yaml","patch":{"tags":["env:prod"]}}]
+                        created_at_unix: 1735689600
+                        created_by: user@example.com
+                        description: Keep production agents tagged by environment.
+                        name: Production agent tags
+                        query: env:prod
+                        status: active
+                        tags:
+                          - team:fleet
+                        target_packages: []
+                        updated_at_unix: 1735689600
+                        updated_by: user@example.com
+                        version: 1
+                      id: abcd-abcde-abcd
+                      type: config_policy
+              schema:
+                $ref: "#/components/schemas/FleetConfigPolicyV2WriteResponse"
+          description: Created
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "401":
+          $ref: "#/components/responses/UnauthorizedResponse"
+        "403":
+          $ref: "#/components/responses/ForbiddenResponse"
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ: []
+      summary: Create a configuration policy
+      tags:
+        - Fleet Automation
+      x-codegen-request-body-name: body
+      x-menu-order: 18
+      "x-permission":
+        operator: OR
+        permissions:
+          - fleet_policies_write
+      x-unstable: |-
+        This endpoint is in Preview and may introduce breaking changes.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+  /api/v2/fleet/config_policies/{id}:
+    delete:
+      description: |-
+        Delete a configuration policy in the authenticated organization. Historical deployment
+        records and immutable secret snapshots are retained. Deleting a missing policy or one in
+        another organization returns `404`.
+      operationId: DeleteFleetConfigPolicyV2
+      parameters:
+        - description: Configuration policy ID in the authenticated organization.
+          example: abcd-abcde-abcd
+          in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        "204":
+          description: No Content
+        "401":
+          $ref: "#/components/responses/UnauthorizedResponse"
+        "403":
+          $ref: "#/components/responses/ForbiddenResponse"
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ: []
+      summary: Delete a configuration policy
+      tags:
+        - Fleet Automation
+      x-menu-order: 21
+      "x-permission":
+        operator: OR
+        permissions:
+          - fleet_policies_write
+      x-unstable: |-
+        This endpoint is in Preview and may introduce breaking changes.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+    get:
+      description: |-
+        Retrieve a single configuration policy and its latest reconciliation summary in the
+        authenticated organization. Missing IDs and IDs belonging to another organization return
+        `404`. Secret values are returned as `SEC[uuid]` references, never plain text.
+      operationId: GetFleetConfigPolicyV2
+      parameters:
+        - description: Configuration policy ID in the authenticated organization.
+          example: abcd-abcde-abcd
+          in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        config_operations: >-
+                          [{"file_op":"merge-patch","file_path":"/datadog.yaml","patch":{"tags":["env:prod"]}}]
+                        created_at_unix: 1735689600
+                        created_by: user@example.com
+                        description: Keep production agents tagged by environment.
+                        latest_reconciliation:
+                        name: Production agent tags
+                        query: env:prod
+                        status: active
+                        tags:
+                          - team:fleet
+                        target_packages: []
+                        updated_at_unix: 1735689600
+                        updated_by: user@example.com
+                        version: 1
+                      id: abcd-abcde-abcd
+                      type: config_policy
+              schema:
+                $ref: "#/components/schemas/FleetConfigPolicyV2Response"
+          description: OK
+        "401":
+          $ref: "#/components/responses/UnauthorizedResponse"
+        "403":
+          $ref: "#/components/responses/ForbiddenResponse"
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ: []
+      summary: Get a configuration policy
+      tags:
+        - Fleet Automation
+      x-menu-order: 19
+      "x-permission":
+        operator: OR
+        permissions:
+          - hosts_read
+      x-unstable: |-
+        This endpoint is in Preview and may introduce breaking changes.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+    put:
+      description: |-
+        Replace all mutable fields of a configuration policy while preserving creation metadata and
+        increasing the version. Omitted optional fields reset to their defaults (`active` status,
+        empty description and query, empty packages and tags). Supply `version` for optimistic
+        concurrency control (`409` on mismatch). Retaining the exact unchanged set of `SEC[uuid]`
+        references reuses the existing secret revision; modifying managed secrets while retaining
+        existing `SEC[uuid]` references requires organization-matching secret access and returns
+        `403` without saving if denied. Replacing a
+        policy does not deploy configuration to hosts.
+      operationId: UpdateFleetConfigPolicyV2
+      parameters:
+        - description: Configuration policy ID in the authenticated organization.
+          example: abcd-abcde-abcd
+          in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            examples:
+              default:
+                value:
+                  data:
+                    attributes:
+                      config_operations: >-
+                        [{"file_op":"merge-patch","file_path":"/datadog.yaml","patch":{"tags":["env:prod"]}}]
+                      name: Production agent tags
+                      query: env:prod
+                    id: abcd-abcde-abcd
+                    type: config_policy
+            schema:
+              $ref: "#/components/schemas/FleetConfigPolicyV2UpdateRequest"
+        description: Full replacement payload for the configuration policy.
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        config_operations: >-
+                          [{"file_op":"merge-patch","file_path":"/datadog.yaml","patch":{"tags":["env:prod"]}}]
+                        created_at_unix: 1735689600
+                        created_by: user@example.com
+                        description: Keep production agents tagged by environment.
+                        name: Production agent tags
+                        query: env:prod
+                        status: active
+                        tags:
+                          - team:fleet
+                        target_packages: []
+                        updated_at_unix: 1735689600
+                        updated_by: user@example.com
+                        version: 2
+                      id: abcd-abcde-abcd
+                      type: config_policy
+              schema:
+                $ref: "#/components/schemas/FleetConfigPolicyV2WriteResponse"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "401":
+          $ref: "#/components/responses/UnauthorizedResponse"
+        "403":
+          $ref: "#/components/responses/ForbiddenResponse"
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Conflict
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ: []
+      summary: Replace a configuration policy
+      tags:
+        - Fleet Automation
+      x-codegen-request-body-name: body
+      x-menu-order: 20
+      "x-permission":
+        operator: OR
+        permissions:
+          - fleet_policies_write
+      x-unstable: |-
+        This endpoint is in Preview and may introduce breaking changes.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
   /api/v2/fleet/deployments:
     get:
       description: Retrieve a paginated list of all deployments for fleet automation.
