@@ -14,20 +14,18 @@ further_reading:
 
 Product Analytics alerts notify you when a key business metric, such as checkout conversion rate, crosses a threshold. Create an alert directly from a [funnel][1], set a threshold, and choose who to notify.
 
-<!-- TODO: Add hero image. -->
-
 ## Create an alert
 
 You can create an alert from any funnel in Product Analytics or on a dashboard. Alerts are only available for funnel charts.
 
 1. Open the funnel you want to alert on.
-2. Click the bell icon.
+2. Click the bell icon in the top right, next to {{< ui >}}Share{{< /ui >}}.
 3. Choose a direction, {{< ui >}}above{{< /ui >}} or {{< ui >}}below{{< /ui >}}, and enter the threshold value.
 4. Use the evaluation preview to compare your threshold with recent values. See the [Choose a threshold](#choose-a-threshold) section.
 5. Review the notification message and add recipients.
 6. Click {{< ui >}}Create{{< /ui >}}.
 
-<!-- TODO: Add image of the alert creation panel, showing the direction, threshold, evaluation preview, and notification message fields. -->
+{{< img src="product_analytics/alerts/alerts-create-alert.png" alt="Create an alert panel with criteria that trigger when the unique converted users rate is below a threshold, a preview chart, and notification settings with recipients and a message." style="width:100%;">}}
 
 ### What the alert stores
 
@@ -61,7 +59,7 @@ If the threshold is too close to normal performance, the alert fires often and y
 
 The evaluation preview samples the metric over recent history using the alert's evaluation window and draws your threshold across those values. Adjust the threshold so it sits outside the funnel's normal range, including typical weekday and weekend variation. The threshold should still catch drops that need immediate attention.
 
-<!-- TODO: Add image of the evaluation preview, showing recent metric values with the threshold drawn across them. -->
+{{< img src="product_analytics/alerts/alerts-evaluation-preview.png" alt="Alert details panel showing the current unique converted users rate of 54.78% against a threshold of below 55%, with an evaluation history chart and a dashed line marking the threshold." style="width:100%;">}}
 
 ## Customize the notification
 
@@ -75,17 +73,17 @@ To reduce repeat notifications, set a re-notification limit:
 
 ## Manage alerts
 
-To view all Product Analytics alerts in your organization, go to [{{< ui >}}Product Analytics > Settings > Alerts{{< /ui >}}][3]. The list shows each alert's name, metric, status, and last modified date. Select an alert to open its details panel.
+To view all Product Analytics alerts in your organization, go to [{{< ui >}}Product Analytics > Settings > Alerts{{< /ui >}}][3]. The list shows each alert's name, metric, status, and last modified date.
 
-From the details panel, you can:
+{{< img src="product_analytics/alerts/alerts-list.png" alt="Alerts list page showing three Product Analytics funnel alerts with each alert's status, name, condition, linked chart, creator, and last modified time." style="width:100%;">}}
+
+Select an alert to open its details panel. From the details panel, you can:
 
 - **Edit** the direction, threshold, and notification message. You can't change the funnel definition. To track a different funnel configuration, delete the alert and create another one.
 - **Mute** the alert to stop notifications without deleting it, for example during a planned release or a known outage.
 - **Delete** the alert.
 
 To see the active alerts on a saved funnel or dashboard widget, open it and click the bell icon.
-
-<!-- TODO: Add image of the Alerts list page, showing each alert's name, metric, status, and last modified date. -->
 
 ### Edit a funnel that has alerts
 
