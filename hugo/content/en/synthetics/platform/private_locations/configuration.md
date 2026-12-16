@@ -150,6 +150,12 @@ Maximum duration for API test execution, in milliseconds. Default is one minute 
 
 **Note**: Private Location containers output logs to `stdout` and `stderr` without saving them within the container.
 
+### SSL test key agreement
+
+SSL API tests and SSL steps in multistep API tests support the `X25519MLKEM768`, `SecP256r1MLKEM768`, and `SecP384r1MLKEM1024` hybrid post-quantum key-agreement groups alongside OpenSSL's default classical groups. An upgrade can change the negotiated group and response time.
+
+For SSL test connections, the worker replaces a custom OpenSSL `Groups` policy with OpenSSL's built-in group list plus these hybrid groups. If your deployment relies on a custom `Groups` policy, validate the affected SSL tests in a separate private location before upgrading your existing workers.
+
 ### Network security configuration
 
 A private location can reach any network address that its host can reach, unless its configuration restricts egress. By default, the worker blocks reserved and private IP ranges (`enableDefaultBlockedIpRanges` is `true`). This default applies in worker version 1.76.0 and later; earlier versions default to `false`. Restrict egress with the following options:
