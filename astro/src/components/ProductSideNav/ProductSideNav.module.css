@@ -204,7 +204,7 @@
 
 .product-side-nav__link {
   display: flex;
-  border: 1px solid transparent;
+  border: var(--border-width) solid transparent;
   color: var(--hugo-sidenav-link-color);
   font-size: var(--hugo-sidenav-link-font-size);
   text-decoration: none;
@@ -311,5 +311,5 @@
   .product-side-nav__label {
   margin-bottom: 1px;
   padding-bottom: var(--hugo-sidenav-underline-gap);
-  border-bottom: 1px solid var(--hugo-sidenav-link-color-active);
+  border-bottom: var(--border-width) solid var(--hugo-sidenav-link-color-active);
 }

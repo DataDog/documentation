@@ -12,4 +12,13 @@
   --badge-height: 26px;
   /* WCAG 2.5.8 minimum target size, checked by Lighthouse's target-size audit. */
   --touch-target-min-size: 24px;
+  /* A round button that floats over the page, such as the table of contents
+     toggle. */
+  --floating-button-size: 43px;
+  /* A panel that slides over the page from the side on narrow screens. */
+  --drawer-width: 266px;
+  /* The column to the right of the content, such as the table of contents. */
+  --right-column-max-width: 220px;
+  --icon-size-sm: 15px;
+  --icon-size-lg: 25px;
 }

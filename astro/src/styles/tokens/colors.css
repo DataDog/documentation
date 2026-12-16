@@ -21,6 +21,8 @@
   --color-border-strong: #eee;
   --color-border-dark: #c7c7c7;
   --color-scrollbar: rgba(0, 0, 0, 0.2);
+  /* Dims the page behind a popover or drawer. */
+  --color-backdrop: rgba(0, 0, 0, 0.25);
 
   /* Colors — Status */
   --color-status-text: #4a4a4a;

@@ -5,13 +5,13 @@
     var(--hugo-active-banner-height) + var(--hugo-header-height) +
       var(--space-md)
   );
-  right: 20px;
+  right: var(--space-md);
   z-index: 3;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 43px;
-  height: 43px;
+  width: var(--floating-button-size);
+  height: var(--floating-button-size);
   padding: 0;
   border: 0;
   border-radius: 50%;
@@ -26,8 +26,8 @@
 }
 
 .toc__toggle .toc__icon {
-  width: 25px;
-  height: 25px;
+  width: var(--icon-size-lg);
+  height: var(--icon-size-lg);
 }
 
 .toc__icon {
@@ -40,7 +40,7 @@
 .toc {
   box-sizing: border-box;
   inset: 0 0 0 auto;
-  width: min(266px, 85vw);
+  width: min(var(--drawer-width), 85vw);
   height: 100%;
   max-height: none;
   margin: 0;
@@ -52,7 +52,7 @@
 }
 
 .toc::backdrop {
-  background: rgb(0 0 0 / 25%);
+  background: var(--color-backdrop);
 }
 
 .toc__header {
@@ -85,8 +85,8 @@
 }
 
 .toc__close .toc__icon {
-  width: 15px;
-  height: 15px;
+  width: var(--icon-size-sm);
+  height: var(--icon-size-sm);
 }
 
 .toc__list {
@@ -151,7 +151,7 @@
     position: static;
     display: block;
     width: auto;
-    max-width: 220px;
+    max-width: var(--right-column-max-width);
     height: auto;
     padding: 0;
     overflow: visible;
