@@ -265,7 +265,7 @@ site_support_ids:
   env_remapping_rules:
     regions: [gov, gov2]
     url_paths:
-      - /tracing/services/env_remapping_rules/
+      - /tracing/services/env_remapping_rules/**
   events_from_sns_emails:
     regions: [gov, gov2]
   exception_replay:
