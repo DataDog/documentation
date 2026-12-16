@@ -49,7 +49,7 @@ Key features include:
 
 ## Rankings
 
-The rankings show what stands out for the selected {{< ui >}}View by{{< /ui >}} option. Each ranking lists the top three.
+The rankings show what stands out for the selected {{< ui >}}View by{{< /ui >}} option. Each ranking lists the top three. A test suite is breached when its SLO status drops below the SLO target.
 
 When you view by {{< ui >}}Services{{< /ui >}}, {{< ui >}}Teams{{< /ui >}}, or {{< ui >}}Environments{{< /ui >}}:
 
@@ -58,8 +58,6 @@ When you view by {{< ui >}}Services{{< /ui >}}, {{< ui >}}Teams{{< /ui >}}, or {
 | {{< ui >}}Highest traffic{{< /ui >}} | The groups whose breached test suites got the most APM hits in the selected time range. |
 | {{< ui >}}Highest number of breached suites{{< /ui >}} | The groups with the most breached test suites in the selected time range. |
 | {{< ui >}}Lowest number of breached suites{{< /ui >}} | The groups with the fewest breached test suites in the selected time range. |
-
-To rank individual test suites within the selected grouping instead, select {{< ui >}}Top Suites{{< /ui >}}.
 
 {{< img src="synthetics/test_suites/test_suites_health_overview_rankings.png" alt="The Health Overview rankings when viewing by Services, with cards for Highest traffic, Highest number of breached suites, and Lowest number of breached suites." style="width:100%;" >}}
 
@@ -73,17 +71,20 @@ When you view by {{< ui >}}Test Suites{{< /ui >}}:
 
 In the {{< ui >}}Test Suites{{< /ui >}} view, {{< ui >}}Highest traffic{{< /ui >}} uses up to 30 days of real-user traffic data. It requires [Journey Monitoring][3].
 
-<!-- TODO: Confirm how a breach is counted. Confirm the traffic source for each view: the grouped views say "APM hits," while the Test Suites view says real-user traffic (Journey Monitoring). Confirm whether the Top Suites toggle is still available. -->
+<!-- TODO: Confirm with the PM whether a test suite counts as breached for a week if its SLO drops below target at any point in the week, or only at the end of the week. Confirm the traffic source in the grouped views (APM hits) and whether it requires APM. -->
 
 ## Breakdown over time
 
-The breakdown over time shows how many test suites breached in each team, service, or environment, week by week. Use the {{< ui >}}Number of breached test suites{{< /ui >}} chart to compare groups with each other and to see whether reliability is improving. Use {{< ui >}}Show top{{< /ui >}} to change how many groups the chart shows.
+The breakdown over time shows how many test suites breached in each team, service, or environment, week by week. It appears when you view by {{< ui >}}Services{{< /ui >}}, {{< ui >}}Teams{{< /ui >}}, or {{< ui >}}Environments{{< /ui >}}. Use the {{< ui >}}Number of breached test suites{{< /ui >}} chart to compare groups with each other and to see whether reliability is improving. By default, the chart highlights the group with the most breaches. Use {{< ui >}}Show top{{< /ui >}} to change how many groups the chart shows.
 
 ## SLO status by test suite
 
-Select a team, service, or environment in the breakdown to compare its test suites over time, for example one test suite for each user journey. Toggle between {{< ui >}}SLO Status{{< /ui >}} and {{< ui >}}Error Budget{{< /ui >}} to change the metric.
+The {{< ui >}}SLO status by test suite{{< /ui >}} chart compares the selected group's test suites, such as one suite for each user journey. To compare a different group, select it in the {{< ui >}}Number of breached test suites{{< /ui >}} chart.
 
-<!-- TODO: Add a screenshot of the breakdown and SLO status charts. -->
+- To change the metric, toggle between {{< ui >}}SLO Status{{< /ui >}} and {{< ui >}}Error Budget{{< /ui >}}.
+- To change how many test suites the chart shows, use {{< ui >}}Show top{{< /ui >}}.
+
+{{< img src="synthetics/test_suites/test_suites_health_overview_breakdown.png" alt="The Services breakdown over time, with the Number of breached test suites chart highlighting the service with the most breaches, and the SLO status by test suite chart showing that service's test suites over four weeks." style="width:100%;" >}}
 
 ## SLO details
 
