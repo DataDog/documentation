@@ -266,7 +266,7 @@ The scopes you select in the {{< ui >}}Scopes{{< /ui >}} step limit what Claude 
 
 #### Troubleshooting
 
-- If a request fails and the audit trail shows `Cross-app access authorization denied` with the reason `user_not_resolved`, the user's email address in Claude does not match a Datadog user handle in your organization.
+- If a request fails and the Audit Trail shows `Cross-app access authorization denied` with the reason `user_not_resolved`, the user's email address in Claude does not match a Datadog user handle in your organization.
 - If a user signed in before you enabled Cross-App Access, have them sign out of Claude and sign back in. Sessions established earlier lack the identity token the agent needs.
 
 [1]: https://support.claude.com/en/articles/15537633-authorize-mcp-connectors-for-your-entire-organization
@@ -276,7 +276,7 @@ The scopes you select in the {{< ui >}}Scopes{{< /ui >}} step limit what Claude 
 
 {{% tab "OpenAI" %}}
 
-Use OpenAI as the issuer when ChatGPT is the agent and you manage the Datadog plugin centrally in your ChatGPT workspace. OpenAI issues the assertion and ChatGPT presents it, so users do not authorize Datadog individually. Datadog matches each user by the verified email address in the ID-JAG.
+Use OpenAI as the issuer when ChatGPT is the agent and you manage the Datadog plugin centrally in your ChatGPT workspace. OpenAI issues the ID-JAG and ChatGPT presents it, so users do not authorize Datadog individually. Datadog matches each user by the verified email address in the ID-JAG.
 
 #### Values you exchange
 
@@ -304,12 +304,12 @@ ChatGPT asks for the following values from Datadog during that setup:
 
 ChatGPT also gives you the issuer URL for your workspace. Add it in Datadog before you test the connection, or the exchange fails. See the [Add trusted issuers](#add-trusted-issuers) section.
 
-Members with an existing connection switch over the next time they reauthenticate.
+Users who already connected Datadog in ChatGPT through individual authorization switch to managed authentication the next time they reauthenticate.
 
 #### Troubleshooting
 
 - If Datadog rejects the issuer URL when you add it, confirm that the URL ends with your workspace ID. The bare host `https://auth.openai.com` is not a valid issuer URL.
-- If a request fails and the audit trail shows `Cross-app access authorization denied` with the reason `user_not_resolved`, the user's email address in ChatGPT does not match a Datadog user handle in your organization.
+- If a request fails and the Audit Trail shows `Cross-app access authorization denied` with the reason `user_not_resolved`, the user's email address in ChatGPT does not match a Datadog user handle in your organization.
 - If a request fails with `invalid_grant` and the message `The assertion's email is not verified.`, the user's email address is not verified in ChatGPT. Have the user verify their email address and try the request again.
 - If a user signed in before you enabled Cross-App Access, have them sign out of ChatGPT and sign back in. Sessions established earlier lack the identity token the agent needs.
 
