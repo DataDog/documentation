@@ -71,6 +71,15 @@ If your organization doesn't have Audit Trail, or to confirm what Audit Trail fi
 - The `--appKey` flag in `datadog-ci` commands
 - The `DD-APPLICATION-KEY` header in scripts that call the Synthetics API
 
+Because access tokens can be set in these same places, check the prefix of each credential you find to tell migrated tokens apart from application keys:
+
+| Prefix | Credential type | Action |
+|---|---|---|
+| `ddpat_` | [Personal Access Token][3] | Already migrated |
+| `ddsat_` | [Service Access Token][2] | Already migrated |
+| `ddapp_` | Application key | Migrate |
+| No prefix | Application key created before identifiable prefixes were introduced | Migrate |
+
 Compare the keys you find with the keys that have a recent **Last used** timestamp. A key with a recent timestamp that you can't match to a known workload might be used somewhere you haven't searched yet.
 
 ### Why this change
