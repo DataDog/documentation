@@ -1031,7 +1031,7 @@ Use the {{< ui >}}Risk{{< /ui >}} and {{< ui >}}Effort{{< /ui >}} columns to pri
 
 Assign a status to each recommendation to track cost optimization progress across your teams. Statuses persist when recommendations regenerate daily. You don't need to re-triage the same recommendations.
 
-Each recommendation's status matches the status of its Datadog Work Management work item, and can sync in both directions with third-party ticketing tools. See [Track recommendations as work items](#track-recommendations-as-work-items).
+Each recommendation's status matches the status of its Datadog Work Management work item, and can sync in both directions with third-party ticketing tools. See the [Track recommendations as work items](#track-recommendations-as-work-items) section.
 
 | Status | Description |
 |--------|-------------|
@@ -1062,9 +1062,9 @@ You can change a recommendation status in three ways:
 - **From the side panel**: Click a recommendation to open the side panel, then use the status dropdown to select a new status.
 
 ## Recommendation action-taking
-You can act on recommendations to save money and optimize costs. Cloud Cost Recommendations support Datadog Work Management and 1-click Workflow Automation. Unused EBS and GP2 EBS volume recommendations also support 1-click Workflow Automation. See the following details for each action-taking option:
+You can act on recommendations to save money and optimize costs. Cloud Cost Recommendations support Datadog Work Management, and a limited set of recommendations, such as unused EBS and GP2 EBS volumes, support 1-click Workflow Automation. See the following details for each action-taking option:
 
-- **Work Management**: Track recommendations with work items and third-party tickets. See [Track recommendations as work items](#track-recommendations-as-work-items).
+- **Work Management**: Track recommendations with work items and third-party tickets. See the [Track recommendations as work items](#track-recommendations-as-work-items) section.
 - **[Bits Code][14] code fixes**: Code fixes are available for applicable S3 and DynamoDB recommendations, as well as the Downsize Kubernetes Deployment recommendation. In these situations, Bits Code creates production-ready pull requests to implement cloud resource changes and cost optimizations in Terraform or Helm charts, respectively. [Set up Bits Code][13] to use this feature.
 - **Copy Fix Prompt**: For recommendations where a prompt fix is available, click {{< ui >}}Copy Fix Prompt{{< /ui >}} in the recommendation side panel. This copies a ready-to-use prompt to your clipboard, describing the recommendation, the affected resource, and the suggested change. Paste the prompt into the AI coding agent you already use, such as Grok Build, GitHub Copilot, or Claude Code. The agent can then implement the change in your repository. This differs from [Bits Code][14], which automatically opens a pull request for a narrower set of recommendation types. No additional setup is required.
 - **[Savings analysis in Bits Chat][20]**: Click {{< ui >}}Optimize{{< /ui >}} in the filter bar to have Bits Chat find savings opportunities in the filtered scope. Bits Chat can create Work Management work items or Notebooks so that each owning team can act on them.
@@ -1075,11 +1075,11 @@ You can act on recommendations to save money and optimize costs. Cloud Cost Reco
 
 ## Track recommendations as work items
 
-Track recommendations in [Datadog Work Management][21] to assign remediation work and follow it to completion. Each tracked recommendation has its own work item and completed items surface as realized savings under the {{< ui >}}Completed{{< /ui >}} tab. You can also add a third-party ticket to the work item (like Jira, Linear and ServiceNow), so teams can work in the tool they already use. For supported tools and setup, see [Third party tickets][24].
+Track recommendations in [Datadog Work Management][21] to assign remediation work and follow it to completion. Each tracked recommendation has its own work item, and completed items surface as realized savings under the {{< ui >}}Completed{{< /ui >}} tab. You can also add a third-party ticket to the work item, such as a Jira, Linear, or ServiceNow ticket, so teams can work in the tool they already use. For supported tools and setup, see the [Third party tickets][24] section of the Work Management Notifications and Integrations page.
 
 A recommendation's status always matches its work item's status. When you change a recommendation's status or dismiss it, Datadog updates the work item, and vice versa.
 
-If the work item's third-party ticket has [Two-Way Data Syncing][24] enabled, changes in that tool also update the recommendation's work item and status.
+If the work item's third-party ticket uses an integration template with [two-way sync][24] enabled for status, changes in that tool also update the recommendation's work item and status.
 
 ### Track a single recommendation
 
@@ -1097,18 +1097,18 @@ You can unlink a Jira or Linear issue from this menu. ServiceNow tickets can't b
 
 1. In the table, select the recommendations to track.
 1. In the toolbar above the table, choose {{< ui >}}Create Work Item{{< /ui >}}, or an option for a ticketing tool, such as {{< ui >}}Add Jira Issue{{< /ui >}}.
-1. For a third-party ticket, create a ticket from the {{< ui >}}Create New{{< /ui >}} tab, or link an existing one from the {{< ui >}}Add to Existing{{< /ui >}} tab.
+1. In the form, select the Work Management {{< ui >}}Project{{< /ui >}} for the work items. For a third-party ticket, create a ticket from the {{< ui >}}Create New{{< /ui >}} tab, or link an existing one from the {{< ui >}}Add to Existing{{< /ui >}} tab.
 
-Datadog creates a parent work item that groups the selection, with one child work item for each selected recommendation. A third-party ticket is attached to the parent work item. A recommendation that already has a work item has it moved under the new parent and into the selected project.
+Datadog creates a parent work item that groups the selection, with one child work item for each selected recommendation. A third-party ticket is attached to the parent work item. If a recommendation already has a work item, Datadog moves that work item under the new parent and into the selected project.
 
-*Note: Completing a parent work item **does not** automatically complete all the child work items*
+**Note**: Completing a parent work item does not automatically complete its child work items.
 
 ### View linked tickets
 
 - **{{< ui >}}Link{{< /ui >}} column**: In the table, the {{< ui >}}Link{{< /ui >}} column shows the third-party tickets linked to each recommendation and its parent work item. When a recommendation has several tickets in the same tool, click the icon to list them.
 - **Side panel**: The tracking button menu lists the recommendation's own tickets, then its parent's tickets, labeled `Parent: <KEY>`.
 
-To filter recommendations by linked ticket, click {{< ui >}}+ Filter{{< /ui >}} and search for *"work item", "jira", "linear", or "servicenow"* to see see your filtering options.
+To filter recommendations by linked ticket, click {{< ui >}}+ Filter{{< /ui >}} and search for `work item`, `jira`, `linear`, or `servicenow` to see your filtering options.
 
 ## Recommendation and resource descriptions
 
