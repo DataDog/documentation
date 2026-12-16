@@ -66,7 +66,7 @@ SCFW includes the following capabilities:
 
 SCFW inspects installation commands for the following package managers.
 
-### GitHub Action
+### CLI
 
 {{< card-grid card_width="150px" >}}
   {{< image-card href="#compatibility" src="integrations_logos/npm_avatar.svg" alt="npm" title="npm" subtitle="7.0 and later" image_width="50" >}}
@@ -74,7 +74,7 @@ SCFW inspects installation commands for the following package managers.
   {{< image-card href="#compatibility" src="integrations_logos/poetry_avatar.svg" alt="Poetry" title="Poetry" subtitle="2.0 and later" image_width="50" >}}
 {{< /card-grid >}}
 
-### CLI
+### GitHub Action
 
 {{< card-grid card_width="150px" >}}
   {{< image-card href="#compatibility" src="integrations_logos/npm_avatar.svg" alt="npm" title="npm" subtitle="7.0 and later" image_width="50" >}}
@@ -195,10 +195,10 @@ SCFW supports these package manager versions and subcommands:
 | npm | CLI, GitHub Action | Wrapper, proxy | 7.0 and later | `install` (including aliases) |
 | pip | CLI, GitHub Action | Wrapper, proxy | 22.2 and later | `install` |
 | poetry | CLI, GitHub Action | Wrapper, proxy | 2.0 and later | `add`, `install`, `sync`, `update` |
-| uv | CLI | Proxy | Tested with 0.13.4 | `pip install`, `pip sync`, `pip compile`, `add`, `remove`, `sync`, `lock`, `export`, `tree`, `build`, `tool install`, `tool upgrade`, `tool run` (`uvx`) |
-| pnpm | CLI | Proxy | 10, 11, and 12 | `install`, `add`, `update`, `remove`, `dedupe`, `fetch`, `import`, `deploy`, `dlx` (`pnpx`), `create` |
-| yarn | CLI | Proxy | 1.22 and later 1.x releases, and 4.x | `install`, `add`, `upgrade`, `upgrade-interactive`, `create`, `global add`, `dlx`, `workspaces focus` |
-| bun | CLI | Proxy | 1.2 and later 1.x releases | All commands, including `bunx`, `create`, and auto-install during `bun run` |
+| uv | GitHub Action | Proxy | Tested with 0.13.4 | `pip install`, `pip sync`, `pip compile`, `add`, `remove`, `sync`, `lock`, `export`, `tree`, `build`, `tool install`, `tool upgrade`, `tool run` (`uvx`) |
+| pnpm | GitHub Action | Proxy | 10, 11, and 12 | `install`, `add`, `update`, `remove`, `dedupe`, `fetch`, `import`, `deploy`, `dlx` (`pnpx`), `create` |
+| yarn | GitHub Action | Proxy | 1.22 and later 1.x releases, and 4.x | `install`, `add`, `upgrade`, `upgrade-interactive`, `create`, `global add`, `dlx`, `workspaces focus` |
+| bun | GitHub Action | Proxy | 1.2 and later 1.x releases | All commands, including `bunx`, `create`, and auto-install during `bun run` |
 
 The inspected subcommands for npm, pip, and poetry apply in wrapper mode.
 
