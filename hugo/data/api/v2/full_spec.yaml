@@ -138594,6 +138594,64 @@ components:
         - $ref: "#/components/schemas/TriggerWorkflowAutomationAction"
         - $ref: "#/components/schemas/RoutingRuleEscalationPolicyAction"
         - $ref: "#/components/schemas/RoutingRuleRerouteToTeamAction"
+    RoutingRuleAddTagsTransformation:
+      description: Adds tags to a Page. A maximum of 25 tags can be added across all add_tags transformations in one rule.
+      properties:
+        tags:
+          description: Tags to add to the Page.
+          example:
+            - service:payments
+          items:
+            description: A tag in `key:value` or `value` format.
+            maxLength: 200
+            minLength: 1
+            pattern: '^[^:]+(?::.+)?$'
+            type: string
+          maxItems: 25
+          minItems: 1
+          type: array
+        type:
+          $ref: "#/components/schemas/RoutingRuleAddTagsTransformationType"
+      required:
+        - type
+        - tags
+      type: object
+    RoutingRuleAddTagsTransformationType:
+      default: add_tags
+      description: Indicates that the transformation adds tags to a Page.
+      enum:
+        - add_tags
+      example: add_tags
+      type: string
+      x-enum-varnames:
+        - ADD_TAGS
+    RoutingRuleAppendTransformation:
+      description: Appends text to a Page title or description.
+      properties:
+        field:
+          $ref: "#/components/schemas/RoutingRuleTransformationField"
+        string:
+          description: The non-empty text to append, up to 250 characters.
+          example: "- payments"
+          maxLength: 250
+          minLength: 1
+          type: string
+        type:
+          $ref: "#/components/schemas/RoutingRuleAppendTransformationType"
+      required:
+        - type
+        - field
+        - string
+      type: object
+    RoutingRuleAppendTransformationType:
+      default: append
+      description: Indicates that the transformation appends text to a Page field.
+      enum:
+        - append
+      example: append
+      type: string
+      x-enum-varnames:
+        - APPEND
     RoutingRuleAttributes:
       description: Defines the configurable attributes of a routing rule, such as actions, query, time restriction, and urgency.
       properties:
@@ -138608,6 +138666,12 @@ components:
         time_restriction:
           $ref: "#/components/schemas/TimeRestrictions"
           nullable: true
+        transformations:
+          description: Transformations to apply when this routing rule matches. A rule can include up to five transformations.
+          items:
+            $ref: "#/components/schemas/RoutingRuleTransformation"
+          maxItems: 5
+          type: array
         urgency:
           $ref: "#/components/schemas/Urgency"
       type: object
@@ -138657,6 +138721,53 @@ components:
       type: string
       x-enum-varnames:
         - ESCALATION_POLICY
+    RoutingRuleLowercaseTransformation:
+      description: Converts a Page title or description to lowercase.
+      properties:
+        field:
+          $ref: "#/components/schemas/RoutingRuleTransformationField"
+        type:
+          $ref: "#/components/schemas/RoutingRuleLowercaseTransformationType"
+      required:
+        - type
+        - field
+      type: object
+    RoutingRuleLowercaseTransformationType:
+      default: lowercase
+      description: Indicates that the transformation lowercases a Page text field.
+      enum:
+        - lowercase
+      example: lowercase
+      type: string
+      x-enum-varnames:
+        - LOWERCASE
+    RoutingRulePrependTransformation:
+      description: Prepends text to a Page title or description.
+      properties:
+        field:
+          $ref: "#/components/schemas/RoutingRuleTransformationField"
+        string:
+          description: The non-empty text to prepend, up to 250 characters.
+          example: "[ONCALL]"
+          maxLength: 250
+          minLength: 1
+          type: string
+        type:
+          $ref: "#/components/schemas/RoutingRulePrependTransformationType"
+      required:
+        - type
+        - field
+        - string
+      type: object
+    RoutingRulePrependTransformationType:
+      default: prepend
+      description: Indicates that the transformation prepends text to a Page field.
+      enum:
+        - prepend
+      example: prepend
+      type: string
+      x-enum-varnames:
+        - PREPEND
     RoutingRuleRelationships:
       description: Specifies relationships for a routing rule, linking to associated policy resources.
       properties:
@@ -138692,6 +138803,33 @@ components:
       type: string
       x-enum-varnames:
         - POLICIES
+    RoutingRuleReplaceTransformation:
+      description: Replaces a Page title or description with the specified text.
+      properties:
+        field:
+          $ref: "#/components/schemas/RoutingRuleTransformationField"
+        string:
+          description: The non-empty replacement text, up to 250 characters.
+          example: Payment service unavailable
+          maxLength: 250
+          minLength: 1
+          type: string
+        type:
+          $ref: "#/components/schemas/RoutingRuleReplaceTransformationType"
+      required:
+        - type
+        - field
+        - string
+      type: object
+    RoutingRuleReplaceTransformationType:
+      default: replace
+      description: Indicates that the transformation replaces a Page text field.
+      enum:
+        - replace
+      example: replace
+      type: string
+      x-enum-varnames:
+        - REPLACE
     RoutingRuleRerouteToTeamAction:
       description: "Reroutes the Page to another team, which then evaluates it against its own routing rules. Each routing rule can include this action only once. It can be combined only with `send_slack_message` and `send_teams_message` actions. It can't be used with `escalation_policy` or `workflow` actions, or when the routing rule sets `policy_id`."
       properties:
@@ -138715,6 +138853,25 @@ components:
       type: string
       x-enum-varnames:
         - REROUTE_TO_TEAM
+    RoutingRuleTransformation:
+      description: Defines a transformation applied to a Page by a routing rule.
+      oneOf:
+        - $ref: "#/components/schemas/RoutingRuleAddTagsTransformation"
+        - $ref: "#/components/schemas/RoutingRuleLowercaseTransformation"
+        - $ref: "#/components/schemas/RoutingRuleUppercaseTransformation"
+        - $ref: "#/components/schemas/RoutingRulePrependTransformation"
+        - $ref: "#/components/schemas/RoutingRuleReplaceTransformation"
+        - $ref: "#/components/schemas/RoutingRuleAppendTransformation"
+    RoutingRuleTransformationField:
+      description: The Page text field to transform.
+      enum:
+        - title
+        - description
+      example: title
+      type: string
+      x-enum-varnames:
+        - TITLE
+        - DESCRIPTION
     RoutingRuleType:
       default: team_routing_rules
       description: Team routing rules resource type.
@@ -138724,6 +138881,26 @@ components:
       type: string
       x-enum-varnames:
         - TEAM_ROUTING_RULES
+    RoutingRuleUppercaseTransformation:
+      description: Converts a Page title or description to uppercase.
+      properties:
+        field:
+          $ref: "#/components/schemas/RoutingRuleTransformationField"
+        type:
+          $ref: "#/components/schemas/RoutingRuleUppercaseTransformationType"
+      required:
+        - type
+        - field
+      type: object
+    RoutingRuleUppercaseTransformationType:
+      default: uppercase
+      description: Indicates that the transformation uppercases a Page text field.
+      enum:
+        - uppercase
+      example: uppercase
+      type: string
+      x-enum-varnames:
+        - UPPERCASE
     RuleAttributes:
       description: Details of a rule.
       properties:
@@ -168189,6 +168366,11 @@ components:
       description: Represents a complete set of team routing rules, including data and optionally included related resources.
       example:
         data:
+          attributes:
+            transformations:
+              - tags:
+                  - service:payments
+                type: add_tags
           id: 27590dae-47be-4a7d-9abf-8f4e45124020
           relationships:
             rules:
@@ -168201,6 +168383,9 @@ components:
         included:
           - attributes:
               actions:
+                - channel: CHANNEL
+                  type: send_slack_message
+                  workspace: WORKSPACE
               query: tags.service:test
               time_restriction:
                 restrictions:
@@ -168213,6 +168398,10 @@ components:
                     start_day: tuesday
                     start_time: "09:00:00"
                 time_zone: ""
+              transformations:
+                - field: description
+                  string: Payment service unavailable
+                  type: replace
               urgency: high
             id: 03aff2d6-6cbf-496c-997f-a857bbe9a94a
             relationships:
@@ -168229,8 +168418,10 @@ components:
           type: array
       type: object
     TeamRoutingRulesData:
-      description: Represents the top-level data object for team routing rules, containing the ID, relationships, and resource type.
+      description: Represents the top-level data object for team routing rules, containing the ID, attributes, relationships, and resource type.
       properties:
+        attributes:
+          $ref: "#/components/schemas/TeamRoutingRulesDataAttributes"
         id:
           description: Specifies the unique identifier of this team routing rules record.
           type: string
@@ -168240,6 +168431,16 @@ components:
           $ref: "#/components/schemas/TeamRoutingRulesDataType"
       required:
         - type
+      type: object
+    TeamRoutingRulesDataAttributes:
+      description: Attributes for the team routing-rules entry-point rule.
+      properties:
+        transformations:
+          description: Transformations to apply to every Page routed to this team. These transformations are part of the entry-point rule and are limited to five per rule.
+          items:
+            $ref: "#/components/schemas/RoutingRuleTransformation"
+          maxItems: 5
+          type: array
       type: object
     TeamRoutingRulesDataRelationships:
       description: Specifies relationships for team routing rules, including rule references.
@@ -168320,6 +168521,13 @@ components:
                 query: ""
                 time_restriction:
                 urgency: low
+            transformations:
+              - tags:
+                  - service:payments
+                type: add_tags
+              - field: title
+                string: "[ONCALL]"
+                type: prepend
           id: 27590dae-47be-4a7d-9abf-8f4e45124020
           type: team_routing_rules
       properties:
@@ -168346,6 +168554,12 @@ components:
           description: A list of routing rule items that define how incoming Pages should be handled.
           items:
             $ref: "#/components/schemas/TeamRoutingRulesRequestRule"
+          type: array
+        transformations:
+          description: Transformations to apply to every Page routed to this team. These transformations are part of the entry-point rule, which runs before the configured routing rules, and are limited to five per rule.
+          items:
+            $ref: "#/components/schemas/RoutingRuleTransformation"
+          maxItems: 5
           type: array
       type: object
     TeamRoutingRulesRequestDataType:
@@ -168378,6 +168592,12 @@ components:
           type: string
         time_restriction:
           $ref: "#/components/schemas/TimeRestrictions"
+        transformations:
+          description: Transformations to apply when this routing rule matches. A rule can include up to five transformations.
+          items:
+            $ref: "#/components/schemas/RoutingRuleTransformation"
+          maxItems: 5
+          type: array
         urgency:
           $ref: "#/components/schemas/Urgency"
       type: object
@@ -258133,6 +258353,11 @@ paths:
                 default:
                   value:
                     data:
+                      attributes:
+                        transformations:
+                          - tags:
+                              - service:payments
+                            type: add_tags
                       id: 27590dae-47be-4a7d-9abf-8f4e45124020
                       type: team_routing_rules
               schema:
@@ -258191,6 +258416,10 @@ paths:
                                 start_day: tuesday
                                 start_time: 09:00:00
                             time_zone: ""
+                          transformations:
+                            - field: title
+                              string: "[ONCALL]"
+                              type: prepend
                           urgency: high
                         - actions:
                             - channel: channel
@@ -258200,6 +258429,10 @@ paths:
                           query: ""
                           time_restriction:
                           urgency: low
+                      transformations:
+                        - tags:
+                            - service:payments
+                          type: add_tags
                     id: 27590dae-47be-4a7d-9abf-8f4e45124020
                     type: team_routing_rules
             schema:
@@ -258213,6 +258446,11 @@ paths:
                 default:
                   value:
                     data:
+                      attributes:
+                        transformations:
+                          - tags:
+                              - service:payments
+                            type: add_tags
                       id: 00000000-0000-0000-0000-000000000001
                       type: team_routing_rules
               schema:
@@ -308834,9 +309072,6 @@ paths:
         operator: OR
         permissions:
           - teams_read
-      x-unstable: |-
-        **Note**: This endpoint is in Preview and is subject to change.
-        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
   /api/v2/team/{team_id}/memberships:
     get:
       description: Get a paginated list of members for a team
