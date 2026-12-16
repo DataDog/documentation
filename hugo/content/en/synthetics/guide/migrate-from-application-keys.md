@@ -38,6 +38,31 @@ This change affects you if you use application keys to create, modify, or run Sy
 - [Datadog API clients][7]
 - Custom scripts that call the [Synthetics API][8]
 
+### Find where application keys are used
+
+Before you migrate, find each workload that sends application keys to the Synthetics API. Use the methods below that are available to your organization. Each one covers a different part of the picture, so combine them for a complete inventory.
+
+#### Check when each key was last used
+
+In [**Organization Settings** > **Application Keys**][21], review the **Last used** column. A timestamp means the key made a request recently. The timestamp covers the past 30 days, or the past 90 days if your organization has Audit Trail enabled. An empty value can mean the key was never used, or that it was last used before that period. For details, see [Check when a key was last used][22].
+
+The **Last used** column is available to all organizations, but it shows only that a key was used, not which workload used it. To identify the workload, use Audit Trail or search your configuration.
+
+#### Use Audit Trail
+
+If your organization has [Audit Trail][23] enabled, Audit Trail records a request event for each call to the Datadog API. In the [Audit Trail explorer][24], filter request events to Synthetics API endpoints, then narrow the results by the application key ID to see the requests each key made. The key ID is shown in [**Organization Settings** > **Application Keys**][21].
+
+#### Search your configuration
+
+If your organization doesn't have Audit Trail, or to confirm what Audit Trail finds, search your code repositories, CI/CD configuration, and secret stores for places where application keys are set:
+
+- The `DD_APP_KEY` and `DATADOG_APP_KEY` environment variables
+- The `app_key` argument in the Datadog Terraform provider configuration
+- The `--appKey` flag in `datadog-ci` commands
+- The `DD-APPLICATION-KEY` header in scripts that call the Synthetics API
+
+Compare the keys you find with the keys that have a recent **Last used** timestamp. A key with a recent timestamp that you can't match to a known workload might be used somewhere you haven't searched yet.
+
 ### Why this change
 
 Application keys are long-lived by default and do not require authorization scopes, which makes them attractive targets for attackers. Because Synthetic tests can reference sensitive credentials, Datadog requires access tokens with explicit permission scopes to create, modify, and run them. This enforces the principle of least privilege and reduces the risk of unauthorized access to sensitive information.
@@ -140,3 +165,7 @@ For help with this migration, contact [Datadog Support][20].
 [18]: /account_management/workload_identity_federation/#run-the-datadog-terraform-provider-from-github-actions
 [19]: https://github.com/DataDog/datadog-ci/tree/master/packages/plugin-synthetics
 [20]: /help/
+[21]: https://app.datadoghq.com/organization-settings/application-keys
+[22]: /account_management/api-app-keys/#check-when-a-key-was-last-used
+[23]: /account_management/audit_trail/
+[24]: https://app.datadoghq.com/audit-trail
