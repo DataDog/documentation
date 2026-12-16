@@ -17,7 +17,7 @@ further_reading:
 
 ## Overview
 
-Use [DDSQL][1] in [Datadog Notebooks][2] to run SQL queries on logs stored in BYOC (Bring Your Own Cloud) indexes. With DDSQL, you can:
+Use [DDSQL][1] in [Datadog Notebooks][2] to run SQL queries on logs stored in BYOC (Bring Your Own Cloud) for Logs indexes. With DDSQL, you can:
 
 - Aggregate, bucket, and rank log data
 - Apply string, time, and network functions

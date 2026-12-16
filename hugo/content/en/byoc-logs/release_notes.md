@@ -36,7 +36,7 @@ helm show chart datadog/cloudprem --version <CHART_VERSION> | grep appVersion
 
 ### Upgrade
 
-Binary upgrades ship through the Helm chart. See [Install BYOC](/byoc-logs/install/) for the chart upgrade command for your platform.
+Binary upgrades ship through the Helm chart. See [Install BYOC for Logs](/byoc-logs/install/) for the chart upgrade command for your platform.
 
 ## Releases
 

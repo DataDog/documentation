@@ -25,7 +25,7 @@ Set up BYOC monitoring before sending production traffic. Without monitoring, di
 2. Verify that BYOC metrics appear in the [out-of-the-box dashboard][1].
 3. Confirm that key metrics are reporting: `indexed_events.count`, `search_requests.count`, `disk.available_space.gauge`.
 
-See [Monitor BYOC][2] for detailed setup instructions.
+See [Monitor BYOC for Logs][2] for detailed setup instructions.
 
 ## Use the podSize Helm parameter
 

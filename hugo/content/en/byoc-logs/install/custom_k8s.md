@@ -20,7 +20,7 @@ private: true
 
 ## Overview
 
-This documentation walks you through the process of installing BYOC (Bring Your Own Cloud) on any Kubernetes cluster using PostgreSQL for metadata storage and MinIO for S3-compatible object storage.
+This documentation walks you through the process of installing BYOC (Bring Your Own Cloud) for Logs on any Kubernetes cluster using PostgreSQL for metadata storage and MinIO for S3-compatible object storage.
 
 This setup is ideal for environments where you manage your own infrastructure or don't use a major cloud provider's managed services.
 

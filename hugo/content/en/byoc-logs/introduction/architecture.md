@@ -20,7 +20,7 @@ further_reading:
 
 {{< img src="/cloudprem/overview_architecture_v2.png" alt="BYOC for Logs architecture showing log sources sending data through Observability Pipelines to the BYOC engine. The engine contains indexers, compactors, searchers, a control plane, a metastore, and a janitor, and uses object storage and PostgreSQL. Searchers connect to the Datadog UI." style="width:100%;" >}}
 
-BYOC (Bring Your Own Cloud) consists of two main blocks:
+BYOC (Bring Your Own Cloud) for Logs consists of two main blocks:
 
 - [**Observability Pipelines**][1] collects, processes, and routes logs.
 - The **BYOC engine** indexes, stores, and queries logs. Datadog distributes the engine as the `datadog/cloudprem` Docker image.

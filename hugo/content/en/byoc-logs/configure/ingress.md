@@ -28,7 +28,7 @@ The public ingress is essential for enabling Datadog to manage and query BYOC cl
 - Configures the ALB in TLS passthrough mode to forward client certificates to BYOC pods with the `X-Amzn-Mtls-Clientcert` header
 - Rejects requests that are missing valid client certificates or the certificate header
 
-This setup ensures that only authenticated Datadog services can access the BYOC cluster while maintaining secure encrypted communication end-to-end.
+This setup helps ensure that only authenticated Datadog services can access the BYOC cluster while maintaining secure encrypted communication end-to-end.
 
 {{< img src="/cloudprem/ingress/cloudprem_public_ingress1.png" alt="Diagram showing BYOC public ingress architecture with Datadog services connecting through an internet-facing AWS ALB using mTLS authentication to access the BYOC gRPC API" style="width:100%;" >}}
 

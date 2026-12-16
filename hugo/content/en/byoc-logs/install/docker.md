@@ -19,11 +19,11 @@ aliases:
 <strong>This installation method is for local evaluation only.</strong> Docker is not supported for production deployments. For production workloads, deploy BYOC for Logs on a <a href="/byoc-logs/install/">supported Kubernetes platform</a> (EKS, GKE, or AKS).
 </div>
 
-This installation guide shows you how to run Datadog BYOC (Bring Your Own Cloud) locally using either standalone Docker containers or Docker Compose. Follow these steps to deploy a minimal BYOC environment on your machine, ideal for exploring BYOC features and testing log ingestion with Datadog.
+This installation guide shows you how to run Datadog BYOC (Bring Your Own Cloud) for Logs locally using either standalone Docker containers or Docker Compose. Follow these steps to deploy a minimal BYOC environment on your machine, ideal for exploring BYOC features and testing log ingestion with Datadog.
 
 ## Prerequisites
 
-Before getting started with BYOC, ensure you have:
+Before getting started with BYOC, confirm that you have:
 
 - A **Datadog account** with the BYOC feature enabled.
 - **API credentials**: Have your [Datadog API key][2] ready.
@@ -35,7 +35,7 @@ Before getting started with BYOC, ensure you have:
 Choose one of the following installation methods:
 
 1. **Standalone Docker containers**: Minimal setup for testing
-2. **Docker Compose**: Single command line to run BYOC and Datadog agent
+2. **Docker Compose**: Single command line to run BYOC and the Datadog Agent
 
 {{< tabs >}}
 {{% tab "Standalone Docker setup" %}}

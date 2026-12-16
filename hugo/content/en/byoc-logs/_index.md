@@ -24,7 +24,7 @@ BYOC (Bring Your Own Cloud) for Logs is Datadog's log management solution for or
 ## Get started
 
 {{< whatsnext desc="Follow our guides to get BYOC up and running:">}}
-  {{< nextlink href="/byoc-logs/introduction/" >}}What is BYOC?{{< /nextlink >}}
+  {{< nextlink href="/byoc-logs/introduction/" >}}What is BYOC for Logs?{{< /nextlink >}}
   {{< nextlink href="/byoc-logs/quickstart/" >}}Quickstart: Run BYOC locally in 5 minutes{{< /nextlink >}}
   {{< nextlink href="/byoc-logs/install/" >}}Installation - Deploy BYOC on AWS, GCP, or Azure{{< /nextlink >}}
   {{< nextlink href="/byoc-logs/install/datadog_operator/" >}}Datadog Operator - Deploy a new BYOC cluster and Observability Pipelines Workers{{< /nextlink >}}

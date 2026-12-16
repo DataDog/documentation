@@ -19,7 +19,7 @@ To request access, contact your Datadog account team. Self-service installation 
 
 ## Overview
 
-Bring Your Own Cloud (BYOC) APM runs APM span ingestion, processing, and storage in your own cloud account. You investigate those spans in the Datadog APM UI.
+Bring Your Own Cloud (BYOC) for APM runs APM span ingestion, processing, and storage in your own cloud account. You investigate those spans in the Datadog APM UI.
 
 With BYOC for APM, you control the infrastructure and the location of your trace data. You use Datadog to search spans, explore services, and monitor application performance.
 
@@ -74,14 +74,14 @@ BYOC maps these core OpenTelemetry span attributes to Datadog span fields:
 
 ### Organization setup
 
-In a Datadog organization that uses BYOC:
+In a Datadog organization that uses BYOC for APM:
 
 - All traces are stored in your cloud account, in one traces database cluster.
 - Logs can be stored in Datadog or in [BYOC for Logs][1].
 
 ## Requirements
 
-To use BYOC, you need:
+To use BYOC for APM, you need:
 
 - An AWS account and an Amazon EKS cluster
 - A platform team that can operate the data plane, including the installation and operation of the [Datadog Operator][2]

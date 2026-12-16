@@ -18,7 +18,7 @@ Before you install BYOC on Azure, you must set up a set of supporting infrastruc
 Here are the components you must provision:
 
 - [**Azure Kubernetes Service (AKS)**](#azure-kubernetes-service-aks): A running AKS cluster sized for your expected BYOC workload.
-- [**PostgreSQL Flexible Server**](#azure-postgresql-flexible-server): An Azure Database for PostgreSQL instance that BYOC will use to store its metadata.
+- [**PostgreSQL Flexible Server**](#azure-postgresql-flexible-server): An Azure Database for PostgreSQL instance that BYOC uses to store its metadata.
 - [**Blob Storage container**](#blob-storage-container): An Azure Storage container to store BYOC data.
 - [**Client Identity and permissions**](#client-identity-and-permissions): An Azure AD application with read/write access to the storage container.
 - [**NGINX Ingress Controller**](#nginx-ingress-controller): Installed on the AKS cluster to route external traffic to BYOC services.

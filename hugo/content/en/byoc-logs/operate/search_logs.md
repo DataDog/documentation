@@ -23,7 +23,7 @@ aliases:
 
 ## Explore BYOC for Logs in Log Explorer {#explore-byoc-logs-in-log-explorer}
 
-BYOC (Bring Your Own Cloud) index names follow this format:
+BYOC (Bring Your Own Cloud) for Logs index names follow this format:
 
 ```text
 byoc--<cluster_id>--<index_name>
@@ -90,7 +90,7 @@ GROUP BY service
 ORDER BY events DESC
 ```
 
-For setup steps and more example queries, see [Query BYOC with DDSQL in Notebooks][7].
+For setup steps and more example queries, see [Query BYOC for Logs with DDSQL in Notebooks][7].
 
 ## Search limitations
 

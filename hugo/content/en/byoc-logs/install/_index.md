@@ -46,7 +46,7 @@ config:
   cluster_id: <CLUSTER_ID>
 ```
 
-Changing the cluster ID after installation changes the BYOC index names and can interrupt ingestion and search. To change it, follow [Rename a BYOC cluster][5].
+Changing the cluster ID after installation changes the BYOC index names and can interrupt ingestion and search. To change it, follow [Rename a BYOC for Logs cluster][5].
 
 ### Kubernetes cluster requirements
 

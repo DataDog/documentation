@@ -39,7 +39,7 @@ Each index has its own retention period, which determines how long logs are stor
 
 To query logs stored in BYOC, select one or more BYOC indexes in the [Log Explorer][2]. You can select a specific index to narrow your search, or select all indexes in a cluster to search across them. From the index configuration page, use {{< ui >}}View in Log Explorer{{< /ui >}} to open a filtered view for a given index.
 
-For more information, see [Search BYOC][3].
+For more information, see [Search BYOC for Logs][3].
 
 ## Further reading
 

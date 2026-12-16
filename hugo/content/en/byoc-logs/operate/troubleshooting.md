@@ -14,7 +14,7 @@ further_reading:
 
 ## Overview
 
-This page provides troubleshooting guidance for common issues you may encounter when deploying or operating Datadog BYOC (Bring Your Own Cloud) for Logs. It includes typical error messages, diagnostic steps, and tips for resolving problems related to access permissions, storage configuration, and component health. Use this guide to quickly diagnose issues or to gather context before reaching out to [Datadog support][1].
+This page provides troubleshooting guidance for common issues you may encounter when deploying or operating Datadog BYOC (Bring Your Own Cloud) for Logs. It includes typical error messages, diagnostic steps, and tips for resolving problems related to access permissions, storage configuration, and component health. Use this guide to diagnose issues or to gather context before reaching out to [Datadog support][1].
 
 
 ## Component health
@@ -109,7 +109,7 @@ Action: Check if your pod has access to the bucket.
 - **Indexers undersized:** Check CPU utilization and the `pending_merge_ops.gauge` metric. If merge operations are backing up, indexers need more CPU or additional pods.
 - **Disk full:** Check `disk.available_space.gauge`. If the write-ahead log (WAL) fills up, indexers stop accepting new data. Increase persistent volume size or add more indexer pods.
 
-In case you use Observability Pipelines in front of BYOC, you will need to check what's happening there, see OP [Scaling and Performance][2].
+If you use Observability Pipelines in front of BYOC, see the Observability Pipelines [Scaling and Performance][2] page.
 
 ### Occasional 429 (Too Many Requests) errors
 
