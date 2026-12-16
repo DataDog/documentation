@@ -12,17 +12,17 @@ further_reading:
 
 ## Overview
 
-Product Analytics alerts notify you when a key business metric, such as checkout conversion rate, crosses a threshold. Create an alert directly from a [funnel][1], set a threshold, and choose who to notify.
+Product Analytics alerts notify you when a key business metric, such as checkout conversion rate, crosses a threshold. Alerts are available only for funnel charts. Create an alert directly from a [funnel][1], set a threshold, and choose who to notify.
 
 ## Create an alert
 
-You can create an alert from any funnel chart in Product Analytics or from a funnel widget on a dashboard. Alerts are available only for funnel charts.
+You can create an alert from any funnel chart in Product Analytics or from a funnel widget on a dashboard.
 
 1. Open the funnel you want to alert on.
-2. Click the bell icon in the top right, next to {{< ui >}}Share{{< /ui >}}.
+2. Click the bell icon in the upper-right corner, next to {{< ui >}}Share{{< /ui >}}.
 3. Choose a direction, {{< ui >}}is above{{< /ui >}} or {{< ui >}}is below{{< /ui >}}, and enter the threshold value.
 4. Use the {{< ui >}}Preview{{< /ui >}} chart to compare your threshold with recent values. See the [Choose a threshold](#choose-a-threshold) section.
-5. Optionally, select recipients in {{< ui >}}Deliver to{{< /ui >}}, then review the notification message.
+5. (Optional) Select recipients in {{< ui >}}Deliver to{{< /ui >}}, then review the notification message.
 6. Click {{< ui >}}Create{{< /ui >}}.
 
 {{< img src="product_analytics/alerts/alerts-create-alert.png" alt="Create an alert panel with criteria that trigger when the unique converted users rate is below a threshold, a preview chart, and notification settings with recipients and a message." style="width:100%;">}}
@@ -79,9 +79,9 @@ To view all Product Analytics alerts in your organization, go to [{{< ui >}}Prod
 
 Select an alert to open its details panel, which shows the current value, the alert threshold, and the alert's evaluation history. From the details panel, you can:
 
-- **Edit** the direction, threshold, and notification message. You can't change the funnel definition. To track a different funnel configuration, delete the alert and create another one.
-- **Mute** the alert with {{< ui >}}Mute alert{{< /ui >}} to stop notifications without deleting it, for example during a planned release or a known outage.
-- **Delete** the alert.
+- {{< ui >}}Edit{{< /ui >}} the direction, threshold, and notification message. You can't change the funnel definition. To track a different funnel configuration, delete the alert and create another one.
+- {{< ui >}}Mute alert{{< /ui >}} to stop notifications without deleting it, for example during a planned release or a known outage.
+- {{< ui >}}Delete{{< /ui >}} the alert.
 
 {{< img src="product_analytics/alerts/alerts-details-panel.png" alt="Alert details panel showing the current unique converted users rate of 54.78% against a threshold of below 55%, with an evaluation history chart and a dashed line marking the threshold." style="width:100%;">}}
 
