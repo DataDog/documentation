@@ -15,16 +15,12 @@ further_reading:
 
 <!--
   DRAFT for DOCS-16457. Open questions for the PM before publishing:
-  - Regions: which Datadog sites support the Health Overview?
-  - Availability: GA or Preview at launch? Feature flag?
+  - Regions: which Datadog sites support the Health Overview? (The feature announcement says all sites, to confirm.)
   - Permissions: which permissions are required to view the page?
-  - View by: do the groupings use the test suite's tags or its tests' tags?
   - Breach definition: when does a test suite count as breached, and is it counted once per week or once per breach?
   - Edited SLOs: if a user changes the SLO target or time window, does the Health Overview use the edited values?
-  - Time range: which options are available? (Weeks start on Monday.)
-  - Real-user traffic: how does the ~30-day RUM retention affect the traffic ranking on longer time ranges?
-  - Exact UI labels for View by options, rankings, and widgets.
-  - Screenshots for each section.
+  - Filters: confirm what the Service, Teams, and Env filters do alongside View by.
+  - Screenshots for each section (the feature announcement screenshots are from staging and include employee names).
 -->
 
 ## Overview
@@ -33,61 +29,69 @@ The Health Overview shows how reliable your teams, services, and environments ha
 
 The page goes from a high-level view to the details:
 
-- **Rankings** show which teams, services, or environments breach the most and the least, and which have the most real-user traffic.
+- **Rankings** show which test suites, teams, services, or environments stand out for reliability and real-user traffic.
 - **Breakdown over time** compares the number of breached test suites week by week.
-- **Breach history** shows which test suites breached, how often, and for how long.
+- **SLO status by test suite** compares the test suites in one team, service, or environment over time.
 - **SLO details** show the target, remaining error budget, uptime, and the tests that contributed most to downtime.
 
 <!-- TODO: Add an overview screenshot of the Health Overview page. -->
 
 ## Requirements
 
-- The Health Overview includes only tests that belong to a [test suite][2]. Test suites without tests are not shown.
-- Reliability data comes from the SLO that Datadog creates automatically for each test suite. Custom SLOs are not included.
+- The Health Overview includes only tests that belong to a [test suite][2].
+- Reliability data comes from the SLO that Datadog creates automatically for each test suite. The default SLO target is 99.9%. Custom SLOs are not included.
 - The history for a test suite starts when the test suite is created. Data from before that date is not available.
 - The real-user traffic ranking requires [Journey Monitoring][3].
 
-<!-- TODO: Add site availability, Preview/GA status, and required permissions after confirming with the PM. -->
+<!-- TODO: Add site availability and required permissions after confirming with the PM. -->
 
 ## Open the Health Overview
 
-1. Navigate to [**Synthetic Monitoring & Testing > Test Suites**][4] and select **Health Overview**.
-1. Under **View by**, choose how to group your test suites:
-   - **All**: All test suites, for an overall view.
-   - **Team**: Test suites grouped by team.
-   - **Services**: Test suites grouped by service.
-   - **Environments**: Test suites grouped by environment.
-1. Select a time range. Time ranges use full weeks that start on Monday. For example, **4 weeks** covers the last four full weeks, not the last 28 days.
+1. Navigate to [{{< ui >}}Synthetic Monitoring & Testing{{< /ui >}} > {{< ui >}}Test Suites{{< /ui >}} > {{< ui >}}Health Overview{{< /ui >}}][4].
+1. Next to {{< ui >}}View by{{< /ui >}}, choose how to group your test suites:
+   - {{< ui >}}Test Suites{{< /ui >}}: All test suites, for an overall view.
+   - {{< ui >}}Services{{< /ui >}}: Test suites grouped by service.
+   - {{< ui >}}Teams{{< /ui >}}: Test suites grouped by team.
+   - {{< ui >}}Environments{{< /ui >}}: Test suites grouped by environment.
+1. Select a time range: {{< ui >}}4 Weeks{{< /ui >}}, {{< ui >}}12 Weeks{{< /ui >}}, or {{< ui >}}24 Weeks{{< /ui >}}. Time ranges use full weeks that start on Monday. For example, {{< ui >}}4 Weeks{{< /ui >}} covers the last four full weeks, not the last 28 days.
 
-<!-- TODO: Confirm the exact View by labels, which tags drive each grouping, and the available time range options. Add a screenshot. -->
+<!-- TODO: Confirm which tags drive each grouping. Add a screenshot. -->
 
 ## Rankings
 
-The rankings show which groups stand out for the selected View by option. For example, when you view by team:
+The rankings show what stands out for the selected {{< ui >}}View by{{< /ui >}} option. Each ranking lists the top three.
+
+When you view by {{< ui >}}Services{{< /ui >}}, {{< ui >}}Teams{{< /ui >}}, or {{< ui >}}Environments{{< /ui >}}:
 
 | Ranking | Description |
 |---|---|
-| **Highest number of breaching suites** | The three teams whose test suites breached most often. |
-| **Lowest number of breaching suites** | The three teams whose test suites breached least often. |
-| **Highest traffic** | The three teams with the most real-user traffic, and how often their test suites breached. Requires [Journey Monitoring][3]. |
+| {{< ui >}}Highest number of breached suites{{< /ui >}} | The groups with the most breached test suites in the selected time range. |
+| {{< ui >}}Lowest number of breached suites{{< /ui >}} | The groups with the fewest breached test suites in the selected time range. |
+| {{< ui >}}Highest traffic{{< /ui >}} | The groups with the most real-user traffic across their breached test suites. |
 
-Select a group in a ranking to open its breach history.
+To rank individual test suites within the selected grouping instead, select {{< ui >}}Top Suites{{< /ui >}}.
+
+When you view by {{< ui >}}Test Suites{{< /ui >}}:
+
+| Ranking | Description |
+|---|---|
+| {{< ui >}}Lowest remaining error budget{{< /ui >}} | The test suites whose reliability is furthest from their SLO target. |
+| {{< ui >}}Highest remaining error budget{{< /ui >}} | The test suites whose reliability has most consistently exceeded their SLO target. |
+| {{< ui >}}Highest traffic{{< /ui >}} | The breached test suites with the most real-user traffic. |
+
+The {{< ui >}}Highest traffic{{< /ui >}} ranking uses up to 30 days of traffic data and requires [Journey Monitoring][3].
 
 <!-- TODO: Confirm how a breach is counted. Add a screenshot. -->
 
 ## Breakdown over time
 
-The breakdown over time shows the number of breached test suites for each team, service, or environment, week by week. Use it to compare groups with each other and to see whether reliability is improving.
+The breakdown over time shows how many test suites breached in each team, service, or environment, week by week. Use the {{< ui >}}Number of breached test suites{{< /ui >}} chart to compare groups with each other and to see whether reliability is improving. Use {{< ui >}}Show top{{< /ui >}} to change how many groups the chart shows.
 
-<!-- TODO: Add a screenshot. -->
+## SLO status by test suite
 
-## Breach history
+Select a team, service, or environment in the breakdown to compare its test suites over time, for example one test suite for each user journey. Toggle between {{< ui >}}SLO Status{{< /ui >}} and {{< ui >}}Error Budget{{< /ui >}} to change the metric.
 
-Select a team, service, or environment to view the SLO status or error budget of each of its test suites over time. Use this view to compare the test suites in that group, for example one test suite for each user journey.
-
-The breach history shows which test suites breached, how often, and for how long, and when each last breached, on a day-by-day timeline.
-
-<!-- TODO: Add a screenshot. -->
+<!-- TODO: Add a screenshot of the breakdown and SLO status charts. -->
 
 ## SLO details
 
@@ -104,16 +108,12 @@ To change the SLO target or time window, see [Edit the service level objective][
 
 ## Add tests to test suites
 
-If some of your tests are not in a test suite, a banner shows the share of tests that the Health Overview doesn't include. Click **Review Test Suites** in the banner to review recommended test suites and create them.
-
-<!-- TODO: Link to the Test Suite recommendations documentation (DOCS-16577) when it's published. -->
+A banner at the top of the page shows the share of your tests that aren't in a test suite. The Health Overview doesn't include those tests. To review recommended test suites and create them, click {{< ui >}}Review Test Suites{{< /ui >}}. For more information, see [Create test suites from recommendations][6].
 
 ## Best practices
 
-- Organize test suites around user journeys, for example one test suite for each user journey within a team. The breach history then shows how each journey performs.
-- Tag test suites and tests by team, service, and environment so that each View by option groups them correctly.
-
-<!-- TODO: Confirm whether View by uses test suite tags, test tags, or both, and update the second bullet. -->
+- Organize test suites around user journeys, for example one test suite for each user journey within a team. Tag them by team, service, and environment, so the Health Overview shows how each journey performs. [Test suite recommendations][6] can help you group existing tests.
+- Tag your tests by team, service, and environment so that each {{< ui >}}View by{{< /ui >}} option groups them correctly.
 
 ## Further reading
 
@@ -122,5 +122,6 @@ If some of your tests are not in a test suite, a banner shows the share of tests
 [1]: /service_level_objectives/
 [2]: /synthetics/test_suites/
 [3]: /journey_monitoring/
-[4]: https://app.datadoghq.com/synthetics/suites
+[4]: https://app.datadoghq.com/synthetics/suites/slo-report
 [5]: /synthetics/test_suites/#edit-the-service-level-objective
+[6]: /synthetics/test_suites/#create-test-suites-from-recommendations
