@@ -72,7 +72,7 @@ To change this for your organization, set `behaviours.non_interactive_block_on_w
 
 3. **Configure**: Environment variables such as `DD_API_KEY`, `DD_APP_KEY`, `DD_SITE`, and `SCFW_HOME` are written to `GITHUB_ENV` so they are available to subsequent steps.
 
-   Environment variables written to `GITHUB_ENV` are accessible to all subsequent steps in the job, including third-party actions that run after this one. If you supply `dd-api-key` or `dd-app-key`, audit the actions that follow in your workflow.
+   <div class="alert alert-warning">Environment variables written to <code>GITHUB_ENV</code> are accessible to all subsequent steps in the job, including third-party actions that run after this one. If you supply <code>dd-api-key</code> or <code>dd-app-key</code>, audit the actions that follow in your workflow.</div>
 
 ## Inputs
 
