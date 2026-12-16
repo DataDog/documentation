@@ -582,16 +582,13 @@ For other options, including untagged tokens and custom token tags, see the prov
 
 <div class="alert alert-info">Workload Identity Federation for custom OIDC providers is in Preview.</div>
 
-<div class="alert alert-warning">Datadog must allowlist each issuer's hostname before it can verify tokens from that issuer. Before you register a provider, <a href="/help/">contact Datadog Support</a> with your issuer URL. Until the issuer is allowlisted, token exchanges fail with an HTTP 401 <code>authentication failed</code> error.</div>
-
 Any workload that can obtain a signed OIDC token from an identity provider you control can exchange that token for a short-lived Datadog credential. Examples include a CI system, a Kubernetes cluster, or a corporate identity provider. Custom OIDC providers support both identity mappings and intake mappings.
 
 Use a custom OIDC provider when your workload's identity provider is not AWS, GitHub Actions, or HCP Terraform. Those providers have dedicated setups on this page, and their issuers are rejected as custom OIDC providers.
 
 ### Custom OIDC requirements
 
-- Your identity provider publishes its signing keys over HTTPS, through an OIDC discovery document or a JWKS URL.
-- Datadog has allowlisted your issuer's hostname.
+- Your identity provider publishes its signing keys over HTTPS, through an OIDC discovery document or a JSON Web Key Set (JWKS) URL.
 - The workload's tokens carry your Datadog organization UUID, either in a `dd_org_uuid` claim or as an audience of the form `datadog/<YOUR_ORG_UUID>`.
 
 ### Register the OIDC provider in Datadog
@@ -684,7 +681,6 @@ curl -X POST "{{< region-param key=dd_api code="true" >}}/api/v2/wif/oidc/person
   }
 }'
 ```
-
 
 ### Match custom OIDC claims safely
 
