@@ -64,9 +64,25 @@ Each organization group policy has an enforcement tier that controls how much la
 
 {{< img src="account_management/org-groups-create-policy.png" alt="Organization Settings in Datadog showing the Organization Groups policy creation." style="width:100%;" >}}
 
+#### Policy suggestions
+
+When a group has member organizations but no policies yet, the **Policies** tab suggests group policies based on current member settings. Datadog suggests a setting's value when at least 80% of the member organizations share it.
+
+To review and apply suggestions:
+
+1. Click **Review Suggestions**. For each suggestion, the review shows the recommended value, how many member organizations already use it, and a preview of the changes.
+2. Select an enforcement tier. One tier applies to every suggestion, and the default is **Override allowed**.
+3. Click **Apply** to create a group policy for each suggestion.
+
+With **Override allowed**, member organizations that use a different value keep their current configuration through an automatic override. With **Group managed**, the group value overwrites the configuration in every member organization.
+
 ### Shared roles
 
 Shared roles bring the same group-level control to custom roles. Member organizations assign a shared role to users and teams but cannot edit or delete it. Shared roles are always **Group managed**: unlike organization group policies, they have no **Override allowed** tier. For details, including how to stop member organizations from creating their own custom roles, see [Shared Roles][1].
+
+### Audit Trail
+
+Changes to organization groups, including groups, memberships, policies, and shared roles, are recorded in [Audit Trail][3] as API request events. Each event shows who made the request, when, and the HTTP method and API path. Security teams can use these events to see who changed an organization group and when.
 
 ## Apply Organization Groups
 
@@ -90,3 +106,4 @@ Organization groups are owned by the parent organization at the root of your org
 
 [1]: /account_management/organization_groups/shared_roles/
 [2]: /account_management/rbac/permissions/
+[3]: /account_management/audit_trail/
