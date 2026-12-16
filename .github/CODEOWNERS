@@ -105,6 +105,9 @@ hugo/layouts/shortcodes/dsm-tracer-version.html                                 
 hugo/layouts/partials/dbm/                                                                   @DataDog/database-monitoring @DataDog/documentation
 hugo/static/resources/yaml/observability_pipelines/                                          @DataDog/observability-pipelines-worker-admin @DataDog/documentation
 
+# Astro API content
+astro/src/content/en/api/latest/*.mdoc                                                       @DataDog/documentation
+
 # ============================================================================
 # 2. Docs planning groups
 # ============================================================================
