@@ -75,14 +75,14 @@ In the {{< ui >}}Test Suites{{< /ui >}} view, {{< ui >}}Highest traffic{{< /ui >
 
 ## Breakdown over time
 
-The breakdown over time shows how many test suites breached in each team, service, or environment, week by week. It appears when you view by {{< ui >}}Services{{< /ui >}}, {{< ui >}}Teams{{< /ui >}}, or {{< ui >}}Environments{{< /ui >}}. Use the {{< ui >}}Number of breached test suites{{< /ui >}} chart to compare groups with each other and to see whether reliability is improving. By default, the chart highlights the group with the most breaches. Use {{< ui >}}Show top{{< /ui >}} to change how many groups the chart shows.
+The breakdown over time shows how many test suites breached in each team, service, or environment, week by week. It appears when you view by {{< ui >}}Services{{< /ui >}}, {{< ui >}}Teams{{< /ui >}}, or {{< ui >}}Environments{{< /ui >}}. Use the {{< ui >}}Number of breached test suites{{< /ui >}} chart to compare groups with each other and to see whether reliability is improving. By default, the chart highlights the group with the most breaches. To change how many groups the chart shows, use the {{< ui >}}Show top{{< /ui >}} dropdown in the upper right of the chart.
 
 ## SLO status by test suite
 
 The {{< ui >}}SLO status by test suite{{< /ui >}} chart compares the test suites in the selected group over time. To compare a different group, select it in the {{< ui >}}Number of breached test suites{{< /ui >}} chart.
 
 - To change the metric, toggle between {{< ui >}}SLO Status{{< /ui >}} and {{< ui >}}Error Budget{{< /ui >}}.
-- To change how many test suites the chart shows, use {{< ui >}}Show top{{< /ui >}}.
+- To change how many test suites the chart shows, use the {{< ui >}}Show top{{< /ui >}} dropdown in the upper right of the chart.
 
 {{< img src="synthetics/test_suites/test_suites_health_overview_breakdown.png" alt="The Services breakdown over time, with the Number of breached test suites chart highlighting the service with the most breaches, and the SLO status by test suite chart showing that service's test suites over four weeks." style="width:100%;" >}}
 
