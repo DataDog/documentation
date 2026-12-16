@@ -18,6 +18,7 @@ algolia:
             'Identity Assertion JWT Authorization Grant',
             'Enterprise-Managed Authorization',
             'managed authorization',
+            'managed authentication',
             'SAML'
         ]
 further_reading:
@@ -76,8 +77,8 @@ Your choice of issuer shapes the rest of the setup, so make it before you start.
 | If your organization                                                  | Use                              | What you set up                                                                       |
 | --------------------------------------------------------------------- | -------------------------------- | ------------------------------------------------------------------------------------- |
 | Uses Okta for SAML single sign-on to Datadog                          | **Okta**                         | Okta vouches for users, and you register the agent as an AI agent in Okta             |
-| Wants Claude to manage the connection, with no identity provider work | **Claude** (Claude Auto-Connect) | Claude is both the issuer and the agent, and matches users by email address           |
-| Wants ChatGPT to manage the connection, with no identity provider work | **OpenAI**                      | OpenAI vouches for users of the ChatGPT agent, and matches them by verified email address |
+| Wants Claude to manage the connection, with no identity provider work | **Claude** (Claude Auto-Connect) | Claude is both the issuer and the agent, and Datadog matches users by email address   |
+| Wants ChatGPT to manage the connection, with no identity provider work | **OpenAI**                       | OpenAI vouches for users of the ChatGPT agent, and Datadog matches them by verified email address |
 | Uses another SAML identity provider that can issue ID-JAGs            | **Custom issuer**                | Your identity provider vouches for users, and you configure the token claims yourself |
 
 You can trust more than one issuer. If you do, complete the setup for each.
@@ -110,7 +111,7 @@ The remaining prerequisites depend on your issuer.
 {{% tab "OpenAI" %}}
 
 - Each user's email address in ChatGPT matches their Datadog user handle. Datadog matches users on this value, so a user whose addresses differ cannot connect.
-- Each user's email address is verified in ChatGPT. Datadog rejects an assertion for an unverified email address, so a user whose address is unverified cannot connect.
+- Each user's email address is verified in ChatGPT. Datadog rejects an ID-JAG with an unverified email address, so a user whose address is unverified cannot connect.
 - You are an admin of the ChatGPT workspace, and the Datadog plugin is available in it.
 
 {{% /tab %}}
@@ -266,7 +267,7 @@ The scopes you select in the {{< ui >}}Scopes{{< /ui >}} step limit what Claude 
 
 #### Troubleshooting
 
-- If a request fails and the Audit Trail shows `Cross-app access authorization denied` with the reason `user_not_resolved`, the user's email address in Claude does not match a Datadog user handle in your organization.
+- If a request fails and the Audit Trail shows `Cross-app access authorization denied` with the reason `user_not_resolved`, the user's email address in Claude does not match a Datadog user handle in your organization. Update the email address so the two match.
 - If a user signed in before you enabled Cross-App Access, have them sign out of Claude and sign back in. Sessions established earlier lack the identity token the agent needs.
 
 [1]: https://support.claude.com/en/articles/15537633-authorize-mcp-connectors-for-your-entire-organization
@@ -287,10 +288,10 @@ Use OpenAI as the issuer when ChatGPT is the agent and you manage the Datadog pl
 
 ChatGPT does not need the agent client ID. It registers its own client with Datadog and sets the `client_id` claim itself.
 
-The OpenAI issuer URL is scoped to a single ChatGPT workspace and takes the form `https://auth.openai.com/issuers/<WORKSPACE_ID>`, where `<WORKSPACE_ID>` is the UUID of the workspace you are configuring. ChatGPT shows this URL during setup. Copy it from there rather than building it by hand. Datadog applies these rules to the URL:
+The OpenAI issuer URL is scoped to a single ChatGPT workspace. It takes the form `https://auth.openai.com/issuers/<WORKSPACE_ID>`, where `<WORKSPACE_ID>` is the UUID of the workspace you are configuring. ChatGPT shows this URL during setup. Copy it from there rather than building it by hand. Datadog applies these rules to the URL:
 
 - The path must be `/issuers/` followed by your workspace ID, with no trailing slash and no further path segments.
-- Datadog rejects the bare host `https://auth.openai.com`, because every ChatGPT workspace shares it. An issuer URL without a workspace ID is not supported.
+- Datadog rejects the bare host `https://auth.openai.com` because every ChatGPT workspace shares it.
 - Datadog rejects subdomains of `auth.openai.com`.
 
 #### Configure ChatGPT
@@ -309,7 +310,7 @@ Users who already connected Datadog in ChatGPT through individual authorization 
 #### Troubleshooting
 
 - If Datadog rejects the issuer URL when you add it, confirm that the URL ends with your workspace ID. The bare host `https://auth.openai.com` is not a valid issuer URL.
-- If a request fails and the Audit Trail shows `Cross-app access authorization denied` with the reason `user_not_resolved`, the user's email address in ChatGPT does not match a Datadog user handle in your organization.
+- If a request fails and the Audit Trail shows `Cross-app access authorization denied` with the reason `user_not_resolved`, the user's email address in ChatGPT does not match a Datadog user handle in your organization. Update the email address so the two match.
 - If a request fails with `invalid_grant` and the message `The assertion's email is not verified.`, the user's email address is not verified in ChatGPT. Have the user verify their email address and try the request again.
 - If a user signed in before you enabled Cross-App Access, have them sign out of ChatGPT and sign back in. Sessions established earlier lack the identity token the agent needs.
 
