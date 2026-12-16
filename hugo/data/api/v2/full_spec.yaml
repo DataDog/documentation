@@ -10772,6 +10772,21 @@ components:
           example: "2026-08-24T12:00:00Z"
           format: date-time
           type: string
+        expired:
+          description: |-
+            Whether `expires_at` has passed. An expired model group grants no access until its expiry is moved or
+            removed; its members fall back to their other model groups or the default model group.
+          example: false
+          readOnly: true
+          type: boolean
+        expires_at:
+          description: |-
+            Time when the model group stops granting access, for a time-limited trial. Null means the model group never
+            expires. Always null for the default model group.
+          example: "2027-01-31T17:00:00Z"
+          format: date-time
+          nullable: true
+          type: string
         max_reasoning_level:
           $ref: "#/components/schemas/AiGatewayNullableMaxReasoningLevel"
           description: Maximum reasoning level. Null means there is no group-specific limit.
@@ -10902,6 +10917,12 @@ components:
           items:
             $ref: "#/components/schemas/AiGatewayModelGroupBinding"
           type: array
+        expires_at:
+          description: |-
+            Optional time when the model group stops granting access, for a time-limited trial. Must be in the
+            future. Stored in UTC at whole-second precision. Omit for a model group that never expires.
+          format: date-time
+          type: string
         max_reasoning_level:
           $ref: "#/components/schemas/AiGatewayMaxReasoningLevel"
           description: Optional maximum reasoning level. Omit for no group-specific limit.
@@ -11097,6 +11118,14 @@ components:
           format: int64
           minimum: 0
           type: integer
+        expires_at:
+          description: |-
+            Time when the model group stops granting access. Stored in UTC at whole-second precision. Null removes the
+            expiry. A time in the past expires the model group immediately. Omit to leave the expiry unchanged. The
+            default model group cannot expire, so only null is accepted for it.
+          format: date-time
+          nullable: true
+          type: string
         max_reasoning_level:
           $ref: "#/components/schemas/AiGatewayNullableMaxReasoningLevel"
           description: Maximum reasoning level. Null clears the group-specific limit.
