@@ -286,7 +286,7 @@ Some backends, such as Prometheus and Grafana Mimir, expect cumulative temporali
 2. Define one metrics pipeline for each backend, and list the same receivers in both. A receiver sends its data to every pipeline that lists it.
 3. Add the `cumulativetodelta` processor to the Datadog pipeline only.
 
-A processor applies to every exporter in its pipeline. If one pipeline exports to both Datadog and the other backend, the `cumulativetodelta` processor sends delta metrics to both.
+A processor applies to every exporter in its pipeline. If one pipeline exports to both Datadog and the other backend, the `cumulativetodelta` processor sends delta metrics to both. By default, Prometheus rejects delta sums, so the metrics don't appear in Prometheus.
 
 The following example sends metrics to Datadog and to the OTLP endpoint of Prometheus, which you turn on with the Prometheus `--web.enable-otlp-receiver` flag:
 
@@ -337,7 +337,7 @@ By default, the converter adds a `cumulativetodelta` processor, named `cumulativ
 
 The two-pipeline configuration in the previous example avoids this. The converter doesn't change the Datadog pipeline, which already has a `cumulativetodelta` processor. It also doesn't change the other pipeline, which doesn't export to Datadog.
 
-Name the processor `cumulativetodelta`, as in the example. The converter doesn't recognize the name `cumulative_to_delta`, and adds a second processor to the pipeline.
+Name the processor `cumulativetodelta`, as in the example. The converter doesn't recognize the name `cumulative_to_delta`, and adds a second processor to the pipeline. The Collector logs a deprecation warning for `cumulativetodelta`, which you can ignore.
 
 To manage the processor yourself, remove `cumulativetodelta` from the `DD_OTELCOLLECTOR_CONVERTER_FEATURES` environment variable, and add the processor to your Datadog pipeline. Setting this variable replaces the default list of features, so list every other feature you want to keep. For example, this value is the version 7.86 default without `cumulativetodelta`:
 
