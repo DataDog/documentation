@@ -2560,6 +2560,30 @@
     "description": "Retrieve detailed information about a specific Datadog Agent.\n\nBy default, only `agent_infos` is returned. Use the `include` query parameter to\nrequest additional data: `integrations` and/or `configuration_files`.",
     "summary": "Get detailed information about an agent"
   },
+  "ListFleetConfigPoliciesV2": {
+    "description": "Retrieve all configuration policies in the authenticated organization, ordered by most\nrecent update. This endpoint does not support pagination or filtering. Secret values are\nalways returned as `SEC[uuid]` references, never plain text.",
+    "summary": "List configuration policies"
+  },
+  "CreateFleetConfigPolicyV2": {
+    "description": "Create a reusable host query and set of configuration operations in the authenticated\norganization. The server assigns the policy ID and version `1`; supplying a non-empty\n`data.id` returns `400` and server-owned fields are ignored. Omitted optional fields use\ndefaults (`active` status, empty description and query, empty packages and tags). Creating a\npolicy does not deploy configuration to hosts.",
+    "summary": "Create a configuration policy",
+    "request_description": "Configuration policy payload to create.",
+    "request_schema_description": "Request body to create a configuration policy."
+  },
+  "DeleteFleetConfigPolicyV2": {
+    "description": "Delete a configuration policy in the authenticated organization. Historical deployment\nrecords and immutable secret snapshots are retained. Deleting a missing policy or one in\nanother organization returns `404`.",
+    "summary": "Delete a configuration policy"
+  },
+  "GetFleetConfigPolicyV2": {
+    "description": "Retrieve a single configuration policy and its latest reconciliation summary in the\nauthenticated organization. Missing IDs and IDs belonging to another organization return\n`404`. Secret values are returned as `SEC[uuid]` references, never plain text.",
+    "summary": "Get a configuration policy"
+  },
+  "UpdateFleetConfigPolicyV2": {
+    "description": "Replace all mutable fields of a configuration policy while preserving creation metadata and\nincreasing the version. Omitted optional fields reset to their defaults (`active` status,\nempty description and query, empty packages and tags). Supply `version` for optimistic\nconcurrency control (`409` on mismatch). Retaining the exact unchanged set of `SEC[uuid]`\nreferences reuses the existing secret revision; modifying managed secrets while retaining\nexisting `SEC[uuid]` references requires organization-matching secret access and returns\n`403` without saving if denied. Replacing a\npolicy does not deploy configuration to hosts.",
+    "summary": "Replace a configuration policy",
+    "request_description": "Full replacement payload for the configuration policy.",
+    "request_schema_description": "Request body to replace a configuration policy."
+  },
   "ListFleetDeploymentsV2": {
     "description": "Retrieve a paginated list of all deployments for fleet automation.",
     "summary": "List all deployments"
@@ -2749,6 +2773,30 @@
   "GetTagRuleScore": {
     "description": "Retrieve the compliance score for a single tag rule. The score is computed over the\nrequested time window (or a source-appropriate default) and represents the percentage of\ntelemetry within that window that conforms to the rule. A `null` score indicates that\nno relevant telemetry was found.",
     "summary": "Get a tag rule compliance score"
+  },
+  "ListTelemetryQuotas": {
+    "description": "Retrieve all telemetry quotas configured for the organization, with the current\nenforcement status of each quota. Requires the `telemetry_quota_read` permission.",
+    "summary": "List telemetry quotas"
+  },
+  "CreateTelemetryQuota": {
+    "description": "Create a telemetry quota that caps how many events of one telemetry origin the\norganization ingests in each daily or monthly window. Once usage passes the configured\nthresholds, the quota can send notifications, sample events, or drop events.\n\nAn organization can have one quota for each combination of origin and granularity; creating\nanother returns `409 Conflict`. An organization can have at most 100 quotas.\n\nRequires the `telemetry_quota_write` permission. Creating a quota that samples or drops events\n(with `sampling_rate` and `sampling_threshold`, or `dropping_threshold`) also requires the\n`telemetry_quotas_enforce` permission.",
+    "summary": "Create a telemetry quota",
+    "request_description": "",
+    "request_schema_description": "A request to create a telemetry quota."
+  },
+  "DeleteTelemetryQuota": {
+    "description": "Delete a telemetry quota. The quota stops being enforced. Requires the\n`telemetry_quota_write` permission.",
+    "summary": "Delete a telemetry quota"
+  },
+  "GetTelemetryQuota": {
+    "description": "Retrieve a single telemetry quota by its unique identifier, with its current enforcement\nstatus. Requires the `telemetry_quota_read` permission.",
+    "summary": "Get a telemetry quota"
+  },
+  "UpdateTelemetryQuota": {
+    "description": "Update a telemetry quota. Only the attributes present in the request are changed. The\n`origin` and `granularity` of a quota can't be changed; requests that include them are\nrejected. Send `0` for both `sampling_rate` and `sampling_threshold` to turn off sampling, or\n`0` for `dropping_threshold` to turn off dropping. `notification_thresholds` replaces the\nwhole list.\n\nRequires the `telemetry_quota_write` permission. Adding sampling or dropping to a quota, or\nre-enabling a quota that samples or drops events, also requires the `telemetry_quotas_enforce`\npermission.",
+    "summary": "Update a telemetry quota",
+    "request_description": "",
+    "request_schema_description": "A request to update a telemetry quota."
   },
   "ListGPUBenchmarks": {
     "description": "List the GPU inference benchmarks of your organization, most recently updated first.",
