@@ -120,7 +120,7 @@ Datadog's LLM cost and token metrics ship with OOTB tags such as `model_name`, `
 ### How it works
 
 1. Tag your LLM spans with the attributes you want to break spend down by, using the SDK's `tags` parameter (or auto-instrumentation)
-2. In the same annotation, mark which of those tag keys should propagate to cost metrics by passing the keys to the `cost_tags` (Python) or `costTags` (Node.js) parameter. See the [SDK Reference][7] for the full instrumentation syntax and timing rules. For OpenTelemetry instrumentation, set the `_dd.ml_obs.cost_tags` span attribute. See [OpenTelemetry cost tags](/llm_observability/instrument/otel_instrumentation/#cost-tags)
+2. In the same annotation, mark which of those tag keys should propagate to cost metrics by passing the keys to the `cost_tags` (Python) or `costTags` (Node.js) parameter. See the [SDK Reference][7] for the full instrumentation syntax and timing rules. For OpenTelemetry instrumentation, set the `_dd.ml_obs.cost_tags` span attribute. See [OpenTelemetry cost tags][12]
 3. Once propagated, those tag keys appear as tags on the LLM cost and token metrics. You can use them anywhere in Datadog that consumes these metrics — dashboards, monitors, notebooks, and trace search
 
 <div class="alert alert-warning">Only configure tags with bounded values (such as <code>team</code>, <code>customer_tier</code>, or <code>feature</code>). Tags with unbounded or high-cardinality values (such as user IDs or request IDs) are not fully supported and may be truncated or omitted from the resulting metrics.</div>
