@@ -8,9 +8,11 @@ further_reading:
 ---
 
 ## Summary
-On February 1, 2025, the individual hourly usage by product endpoints will be deprecated in favor of the v2 [hourly usage by product family API][1].
+The individual hourly usage by product endpoints were deprecated on February 1, 2025, and removed in June 2025. Requests to them return a `404 Not Found` response. Use the v2 [hourly usage by product family API][1] instead.
 
-Users of the v1 APIs should recognize familiar concepts in the consolidated v2 hourly usage API,
+The removed endpoints include the v1 endpoints under `/api/v1/usage/` and the v2 `lambda_traced_invocations`, `application_security`, and `observability_pipelines` endpoints. The [mapping below](#consolidated-product-families) lists each one with the product family that replaces it.
+
+If you used the removed endpoints, you should recognize familiar concepts in the consolidated v2 hourly usage API,
 just represented in a slightly different format.
 
 The most notable differences between the v1 API and the v2 API are that the v2 API:
@@ -26,9 +28,9 @@ The v2 API introduces the concepts of product family and usage type. Product fam
 groupings of one or more usage types. Usage types are usage measurements for a given organization
 and time period. The `all` product family retrieves the usage for all product families or you can filter by specific product families.
 
-This list below shows how the product families and usage types map to the v1 hourly usage endpoints. Usage type and datapoint are the same, except where explicitly noted:
+This list below shows how the product families and usage types map to the removed hourly usage endpoints. Usage type and datapoint are the same, except where explicitly noted:
 
-ENDPOINT | PRODUCT FAMILY
+REMOVED ENDPOINT | PRODUCT FAMILY
 `<base_url>/api/v1/usage/hosts` | infra_hosts
 : `agent_host_count`
 : `alibaba_host_count`
@@ -62,7 +64,7 @@ ENDPOINT | PRODUCT FAMILY
 : `indexed_events_count`
 
 `<base_url>/api/v1/usage/synthetics`
-: Deprecated. See synthetics_api and synthetics_browser for synthetics usage
+: Removed. See synthetics_api and synthetics_browser for synthetics usage
 
 `<base_url>/api/v1/usage/synthetics_api` | synthetics_api
 : `check_calls_count`
@@ -152,10 +154,10 @@ ENDPOINT | PRODUCT FAMILY
 ## JSON:API Compliant Format
 
 Response bodies and parameter names conform to the [JSON:API specification][3]. All data
-available in the v1 APIs is still available. See the example below of the mapping from the v1 hosts
+that the removed v1 APIs returned is available in the v2 API. See the example below of the mapping from the v1 hosts
 API to the v2 hourly usage API.
 
-### V1 API: Get hourly usage for hosts and containers
+### V1 API (removed): Get hourly usage for hosts and containers
 
 #### Request
 
