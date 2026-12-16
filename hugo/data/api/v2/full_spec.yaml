@@ -112124,6 +112124,7 @@ components:
         - $ref: "#/components/schemas/ObservabilityPipelineSumoLogicDestination"
         - $ref: "#/components/schemas/ObservabilityPipelineSyslogNgDestination"
         - $ref: "#/components/schemas/ObservabilityPipelineDatabricksZerobusDestination"
+        - $ref: "#/components/schemas/ObservabilityPipelineXsiamDestination"
         - $ref: "#/components/schemas/ObservabilityPipelineDatadogMetricsDestination"
         - $ref: "#/components/schemas/ObservabilityPipelinePrometheusRemoteWriteDestination"
         - $ref: "#/components/schemas/ObservabilityPipelineSplunkHecMetricsDestination"
@@ -117861,6 +117862,105 @@ components:
       type: string
       x-enum-varnames:
         - WEBSOCKET
+    ObservabilityPipelineXsiamDestination:
+      description: |-
+        The `xsiam` destination sends logs to Palo Alto Cortex XSIAM through its HTTP collector.
+
+        **Supported pipeline types:** logs
+      properties:
+        buffer:
+          $ref: "#/components/schemas/ObservabilityPipelineBufferOptions"
+        compression:
+          $ref: "#/components/schemas/ObservabilityPipelineXsiamDestinationCompression"
+        default_source_identifier:
+          description: |-
+            XSIAM source identifier used when the event field set in `source_identifier_field` is absent.
+            Use it when the incoming logs belong to one known source type.
+          example: af01292940d7426594d3d3e55ae17ee0
+          type: string
+        encoding:
+          $ref: "#/components/schemas/ObservabilityPipelineXsiamDestinationEncoding"
+        endpoint_url_key:
+          description: Name of the environment variable or secret that holds the XSIAM HTTP collector endpoint URL.
+          example: XSIAM_ENDPOINT_URL
+          type: string
+        id:
+          description: The unique identifier for this component.
+          example: xsiam-destination
+          type: string
+        inputs:
+          description: A list of component IDs whose output is used as the `input` for this component.
+          example: ["filter-processor"]
+          items:
+            description: The ID of a component whose output is used as input for this destination.
+            type: string
+          type: array
+        source_identifier_field:
+          description: |-
+            The name of the event field that holds the XSIAM source identifier.
+            Its value is sent in the `Source-Identifier` HTTP header of each request.
+          example: __sourceIdentifier
+          type: string
+        tls:
+          $ref: "#/components/schemas/ObservabilityPipelineTls"
+        token_key:
+          description: Name of the environment variable or secret that holds the XSIAM authentication token.
+          example: XSIAM_TOKEN
+          type: string
+        type:
+          $ref: "#/components/schemas/ObservabilityPipelineXsiamDestinationType"
+      required:
+        - id
+        - type
+        - inputs
+        - encoding
+        - source_identifier_field
+      type: object
+      x-pipeline-types: [logs]
+    ObservabilityPipelineXsiamDestinationCompression:
+      description: Compression configuration for log events. Supports `gzip` and `zlib`.
+      properties:
+        algorithm:
+          $ref: "#/components/schemas/ObservabilityPipelineXsiamDestinationCompressionAlgorithm"
+        level:
+          description: Compression level (1-9).
+          example: 6
+          format: int64
+          maximum: 9
+          minimum: 1
+          type: integer
+      required:
+        - algorithm
+      type: object
+    ObservabilityPipelineXsiamDestinationCompressionAlgorithm:
+      description: The compression algorithm used for the Xsiam destination.
+      enum:
+        - gzip
+        - zlib
+      example: gzip
+      type: string
+      x-enum-varnames:
+        - GZIP
+        - ZLIB
+    ObservabilityPipelineXsiamDestinationEncoding:
+      description: Encoding format for log events.
+      enum:
+        - json
+        - raw_message
+      example: json
+      type: string
+      x-enum-varnames:
+        - JSON
+        - RAW_MESSAGE
+    ObservabilityPipelineXsiamDestinationType:
+      default: xsiam
+      description: The destination type. The value should always be `xsiam`.
+      enum:
+        - xsiam
+      example: xsiam
+      type: string
+      x-enum-varnames:
+        - XSIAM
     OktaAPIToken:
       description: The definition of the `OktaAPIToken` object.
       properties:
