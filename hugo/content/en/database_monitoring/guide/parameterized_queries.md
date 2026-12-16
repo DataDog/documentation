@@ -103,7 +103,7 @@ On your application, set the following environment variables:
 
 ```shell
 DD_DBM_PROPAGATION_MODE=full
-DD_TRACE_JDBC_CAPTURE_QUERY_PARAMETERS=true
+DD_TRACE_CAPTURE_QUERY_PARAMETERS=true
 ```
 
 For PostgreSQL, also enable [prepared statements tracing][6]:
@@ -119,7 +119,7 @@ Or set the equivalent system properties. The `dd.dbm.trace_prepared_statements` 
 ```shell
 java -javaagent:/path/to/dd-java-agent.jar \
   -Ddd.dbm.propagation.mode=full \
-  -Ddd.trace.jdbc.capture.query.parameters=true \
+  -Ddd.trace.capture.query.parameters=true \
   -Ddd.dbm.trace_prepared_statements=true \
   -jar app.jar
 ```
