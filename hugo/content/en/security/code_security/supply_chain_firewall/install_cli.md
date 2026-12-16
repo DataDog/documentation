@@ -109,8 +109,6 @@ The configuration command performs several distinct steps:
 
    <div class="alert alert-tip">Alias options are additive: aliases added by an earlier run remain in place unless you pass the corresponding <code>--remove-alias-*</code> option. The command manages a clearly delimited, SCFW-managed block in your shell rc files, and doesn't touch anything else in those files.</div>
 
-- Enables log forwarding to Datadog. See [Supply Chain Firewall integration][4] for details.
-
 The configuration command accepts these options:
 
 | Option | Description |
@@ -191,4 +189,3 @@ Then remove the `scfw` binary, for example by deleting it from `/usr/local/bin`,
 {{< partial name="whats-next/whats-next.html" >}}
 
 [2]: https://github.com/DataDog/supply-chain-firewall/releases/latest
-[4]: /integrations/supply-chain-firewall/
