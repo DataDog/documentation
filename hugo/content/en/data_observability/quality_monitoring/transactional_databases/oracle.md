@@ -27,7 +27,7 @@ Oracle connects through the [Datadog Agent][1]. This page covers only the config
 Before you begin, make sure you have:
 
 - An Oracle database running version 12.2 or later.
-- Datadog Agent `<MINIMUM_AGENT_VERSION>` or later installed on a host that can reach Oracle. See [Agent installation][1] for your platform.
+- Datadog Agent `7.88.0` or later installed on a host that can reach Oracle. See [Agent installation][1] for your platform.
 - Network access from the Agent to the Oracle listener (port 1521 by default) and to Datadog.
 - The Oracle service name and administrator access to create a monitoring user and grant privileges.
 - [Remote Configuration][3] enabled for your organization, the Agent's API key, and the Agent.
