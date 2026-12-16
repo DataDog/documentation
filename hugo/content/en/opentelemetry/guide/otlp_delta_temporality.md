@@ -25,7 +25,7 @@ If you opt to send OTLP monotonic sums, histograms, or exponential histograms wi
 
 ## Configuring your OpenTelemetry SDK
 
-If you produce OTLP metrics from an OpenTelemetry SDK, you can configure your OTLP exporter to produce these metric types with delta aggregation temporality. In some languages you can use the recommended configuration by setting the `OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE` environment variable to `Delta` (case-insensitive). For a list of languages with support for this environment variable, read [the specification compliance matrix][4]. If you also send the metrics to a backend that expects cumulative temporality, keep the SDK default instead, and see [Sending metrics to Datadog and to a cumulative backend](#datadog-and-cumulative-backend).
+If you produce OTLP metrics from an OpenTelemetry SDK, you can configure your OTLP exporter to produce these metric types with delta aggregation temporality. In some languages you can use the recommended configuration by setting the `OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE` environment variable to `Delta` (case-insensitive). For a list of languages with support for this environment variable, read [the specification compliance matrix][4]. If you also send these metrics to a backend that needs cumulative temporality, keep the SDK default. See [Sending metrics to Datadog and to a cumulative backend](#datadog-and-cumulative-backend).
 
 If your SDK does not support this environment variable you can configure delta temporality in code. The following example configures an OTLP HTTP exporter and adds `1` to a counter every two seconds for a total of five minutes.
 
@@ -280,15 +280,15 @@ Finally, add it to the `processors` list on your metrics pipelines.
 
 ## Sending metrics to Datadog and to a cumulative backend {#datadog-and-cumulative-backend}
 
-Some backends, such as Prometheus and Grafana Mimir, expect cumulative temporality. To send the same metrics to Datadog and to one of these backends, keep the metrics cumulative until they reach the Datadog part of your Collector configuration:
+Some backends, such as Prometheus and Grafana Mimir, need cumulative temporality. To send the same metrics to Datadog and to one of these backends, keep the metrics cumulative and convert them to delta only for Datadog:
 
-1. Keep your OpenTelemetry SDKs on cumulative temporality, which is the default. Don't set `OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE` to `delta`. A cumulative backend can't use delta metrics, and the Collector has no delta-to-cumulative conversion that works across several Collector instances.
-2. Define one metrics pipeline for each backend, and list the same receivers in both. A receiver sends its data to every pipeline that lists it.
+1. Keep your OpenTelemetry SDKs on cumulative temporality, the default. Don't set `OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE` to `delta`. A cumulative backend can't use delta metrics, and the DDOT Collector doesn't include a processor that converts them back.
+2. Define one metrics pipeline for each backend, and list the same receivers in both. Each receiver sends its data to every pipeline that lists it.
 3. Add the `cumulativetodelta` processor to the Datadog pipeline only.
 
-A processor applies to every exporter in its pipeline. If one pipeline exports to both Datadog and the other backend, the `cumulativetodelta` processor sends delta metrics to both. By default, Prometheus rejects delta sums, so the metrics don't appear in Prometheus.
+Don't send both backends' metrics through one pipeline. A processor applies to every exporter in its pipeline, so `cumulativetodelta` sends delta metrics to the other backend too. By default, Prometheus rejects delta sums, so the metrics don't appear in Prometheus.
 
-The following example sends metrics to Datadog and to the OTLP endpoint of Prometheus, which you turn on with the Prometheus `--web.enable-otlp-receiver` flag:
+The following example sends metrics to Datadog and to the Prometheus OTLP endpoint. To turn on that endpoint, start Prometheus with the `--web.enable-otlp-receiver` flag.
 
 ```yaml
 receivers:
@@ -325,21 +325,21 @@ Replace `<PROMETHEUS_HOST>` with the host name of your Prometheus server.
 
 The `cumulativetodelta` processor has these limits:
 
-- The processor keeps the last point of each series in memory, so all the points of a series must reach the same Collector instance. For example, send each application's metrics to the Collector on its own node with a Kubernetes Service that sets `internalTrafficPolicy: Local`, or route metrics by series with the `loadbalancing` exporter.
-- Set `max_staleness` to limit memory use. The processor forgets a series that receives no points for this long.
-- The processor can drop the first point of each series, because it has no earlier point to compute a delta from.
+- **Per-series state**: The processor stores the last point of each series, so every point of a series must reach the same Collector instance. For example, send each application's metrics to the Collector on its own node with a Kubernetes Service that sets `internalTrafficPolicy: Local`. You can also route metrics with the `loadbalancing` exporter and `routing_key: streamID`. Without that setting, the exporter routes metrics by service, not by series.
+- **Memory**: The processor forgets a series that receives no points for the `max_staleness` duration, which defaults to 1 hour. To use less memory for short-lived or high-cardinality series, lower it, as the example does with `10m`. Keep it longer than your export interval, or the processor resets series that are still active.
+- **First point**: The processor can drop the first point of each series, because it has no earlier point to compute a delta from.
 
-If you use the Datadog Connector, list it as a receiver in the Datadog metrics pipeline only. The other backend doesn't receive the APM trace metrics that the connector computes.
+If you use the Datadog Connector, list it as a receiver in the Datadog metrics pipeline only. The connector outputs APM stats in a Datadog format that only the Datadog Exporter can read.
 
 ### With the DDOT Collector or the Agent's Collector
 
-By default, the converter adds a `cumulativetodelta` processor, named `cumulativetodelta/dd-autoconfigured`, to every metrics pipeline that exports to a `datadog` exporter and doesn't already have one. If that pipeline also exports to another backend, the other backend receives delta metrics, and the Collector logs a warning.
+By default, the converter adds a `cumulativetodelta/dd-autoconfigured` processor to each metrics pipeline that exports to a `datadog` exporter and has no `cumulativetodelta` processor. If that pipeline also exports to another backend, that backend receives delta metrics, and the Collector logs a warning.
 
-The two-pipeline configuration in the previous example avoids this. The converter doesn't change the Datadog pipeline, which already has a `cumulativetodelta` processor. It also doesn't change the other pipeline, which doesn't export to Datadog.
+The two-pipeline example avoids this. The converter skips the Datadog pipeline because it already has a `cumulativetodelta` processor, and skips the other pipeline because it doesn't export to Datadog.
 
-Name the processor `cumulativetodelta`, as in the example. The converter doesn't recognize the name `cumulative_to_delta`, and adds a second processor to the pipeline. The Collector logs a deprecation warning for `cumulativetodelta`, which you can ignore.
+Name the processor `cumulativetodelta`, as the example does. The converter doesn't recognize `cumulative_to_delta`, so it adds a second processor to a pipeline that uses that name. The Collector logs a deprecation warning for `cumulativetodelta`, which you can ignore.
 
-To manage the processor yourself, remove `cumulativetodelta` from the `DD_OTELCOLLECTOR_CONVERTER_FEATURES` environment variable, and add the processor to your Datadog pipeline. Setting this variable replaces the default list of features, so list every other feature you want to keep. For example, this value is the version 7.86 default without `cumulativetodelta`:
+To stop the converter from adding the processor, remove `cumulativetodelta` from the converter's feature list. Do this, for example, to use the name `cumulative_to_delta`, or to choose yourself which pipelines get the processor. Set the list with the `DD_OTELCOLLECTOR_CONVERTER_FEATURES` environment variable or, for the Agent's Collector, with `otelcollector.converter.features` in `datadog.yaml`. Your value replaces the default list, so include every feature you want to keep. This value is the version 7.86 default without `cumulativetodelta`:
 
 ```shell
 DD_OTELCOLLECTOR_CONVERTER_FEATURES=infraattributes,prometheus,pprof,zpages,health_check,ddflare,datadog,opamp
