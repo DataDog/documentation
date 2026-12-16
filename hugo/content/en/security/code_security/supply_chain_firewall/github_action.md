@@ -22,8 +22,6 @@ further_reading:
 
 The [Supply Chain Firewall GitHub Action][5] installs Datadog's [Supply Chain Firewall][1] (SCFW) and configures it to inspect supported package manager commands in all subsequent steps of a job. When the action is active, SCFW inspects each supported package manager command before it runs.
 
-<div class="alert alert-info">The action supports Linux and macOS runners only.</div>
-
 ## Prerequisites
 
 - A Datadog API key and application key, stored as [GitHub encrypted secrets][2].
