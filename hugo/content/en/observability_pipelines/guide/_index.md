@@ -9,6 +9,7 @@ disable_toc: false
     {{< nextlink href="observability_pipelines/guide/environment_variables" >}}Environment variables for sources, processors, and destinations{{< /nextlink >}}
     {{< nextlink href="/byoc-logs/guides/send_otel_logs_observability_pipelines" >}}Send OpenTelemetry logs to BYOC Logs with Observability Pipelines{{< /nextlink >}}
     {{< nextlink href="observability_pipelines/guide/manage_pipelines_with_terraform_and_api" >}}Manage Observability Pipelines with the API or Terraform{{< /nextlink >}}
+    {{< nextlink href="observability_pipelines/guide/configure_durable_disk_buffers_on_kubernetes" >}}Configure durable disk buffers on Kubernetes{{< /nextlink >}}
 {{< /whatsnext >}}
 
 {{< whatsnext desc="Worker Upgrade Guides" >}}

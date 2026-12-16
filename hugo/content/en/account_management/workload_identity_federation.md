@@ -57,6 +57,8 @@ Workload Identity Federation is available on commercial Datadog sites only.
 | [HCP Terraform](#hcp-terraform) | Yes | No | Datadog Terraform provider | Preview |
 | [Custom OIDC providers](#custom-oidc-providers) | Yes | Yes | Call the token exchange endpoints directly | Preview |
 
+Microsoft Entra ID can also use Workload Identity Federation to provision users to Datadog over SCIM, without a stored token. Entra ID authenticates with a token from your tenant, and Datadog issues a short-lived token that can only be used for SCIM. This flow doesn't use identity or intake mappings. See [Configure SCIM with Microsoft Entra ID][14].
+
 ## Before you begin
 
 - **Permissions**: You need the `workload_identity_federation_write` permission to create and delete mappings, and the `workload_identity_federation_read` permission to view them.
@@ -734,3 +736,4 @@ DD_API_KEY=$(curl -fsS -X POST "{{< region-param key=dd_api code="true" >}}/api/
 [11]: https://developer.hashicorp.com/terraform/cloud-docs/dynamic-provider-credentials
 [12]: https://registry.terraform.io/providers/DataDog/datadog/latest/docs/guides/dynamic_provider_credentials
 [13]: https://github.com/DataDog/datadog-api-client-go/blob/master/examples/datadog/aws.go
+[14]: /account_management/scim/entra/

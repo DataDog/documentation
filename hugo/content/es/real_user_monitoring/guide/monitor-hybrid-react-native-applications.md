@@ -3,7 +3,7 @@ description: Guía para monitorear aplicaciones híbridas de React Native.
 further_reading:
 - link: /monitors/create/types/real_user_monitoring/
   tag: Documentación
-  text: Conozca los monitores RUM
+  text: Obtenga información sobre los monitores RUM
 title: Monitoree aplicaciones híbridas de React Native
 ---
 ## Descripción general {#overview}
@@ -19,19 +19,19 @@ Los eventos RUM de ambas fuentes se reportan como provenientes de la misma aplic
 - Para el **seguimiento de errores, recursos e interacciones**, los SDK pueden funcionar de las siguientes maneras:
   - Mediante *instrumentación automática* - Algunas clases y métodos de React se modifican para automatizar esto. La instrumentación automática para errores, recursos e interacciones de JavaScript solo se puede iniciar desde el código JavaScript.
   - Mediante *instrumentación manual* - Por ejemplo, si desea reportar algo que considera un error, pero que no hará que la aplicación falle. 
-- Puede compartir la misma instancia del SDK principal entre el lado nativo y el de React Native sin tener que inicializar el SDK en ambos lados por separado. Esto le permite inicializar el SDK nativo en el lado nativo o en el de React Native (llamando a `DdSdkReactNative.initialize`) para que quede inicializado en ambos lados y los eventos aparezcan en la misma sesión de RUM. React Native utiliza la instancia principal predeterminada. Esto significa que puede utilizar *instrumentación manual* en ambos lados, pero la *instrumentación automática* solo se activa para el lado en el que se inicializó el SDK.
+- Puede compartir la misma instancia del SDK principal entre el lado nativo y el lado de React Native sin tener que inicializar el SDK en ambos lados por separado. Esto le permite inicializar el SDK nativo ya sea en el lado nativo o en el lado de React Native (llamando a `DdSdkReactNative.initialize`) y tenerlo inicializado para ambos lados, con eventos que aparecen en la misma sesión de RUM. React Native utiliza la instancia principal predeterminada. Esto significa que puede utilizar *instrumentación manual* en ambos lados, pero la *instrumentación automática* solo se activa para el lado en el que se inicializó el SDK.
 - Puede reportar eventos o registros de Datadog RUM solo después de la inicialización. Si aún no ha inicializado el SDK, los eventos y registros no se envían.
 - No puede cambiar el atributo de fuente de una sesión de RUM: todos sus eventos de RUM aparecen bajo la misma fuente.
 
 ## Monitoree aplicaciones de React Native con contenido nativo {#monitor-react-native-apps-with-native-content}
 
-Antes de comenzar a monitorear aplicaciones de React Native con contenido nativo, debe inicializar el SDK de React Native.
+Antes de que pueda comenzar a monitorear aplicaciones de React Native con contenido nativo, necesita inicializar el SDK de React Native.
 
 ### Inicialice el SDK de React Native {#initialize-the-react-native-sdk}
 
-Para inicializar el SDK tanto en el lado de React Native como en el nativo, puede seguir la [documentación de React Native Monitoring][1]. 
+Para inicializar el SDK tanto en React Native como en el lado nativo, puede seguir la [documentación de React Native Monitoring][1]. 
 
-Con esta configuración, puede llamar tanto a los SDK nativos como a los de React Native para registros, trazas y RUM.
+Con esta configuración, puede llamar tanto al SDK nativo como al SDK de React Native para registros, rastreos y RUM.
 
 Recomendamos esta solución si no ha utilizado nuestro SDK en el lado nativo antes de inicializarlo en el lado de React Native.
 
@@ -50,7 +50,7 @@ implementation "com.datadoghq:dd-sdk-android-webview"
 {{% /tab %}}
 {{% tab "iOS" %}}
 
-En iOS, agregue los SDK de Datadog para iOS a sus dependencias en su ios/Podfile para usarlos en archivos de Objective C:
+En iOS, agregue los SDK de Datadog para iOS a sus dependencias en su ios/Podfile para usarlos en archivos Objective C:
 
 ```ruby
 # Make sure the version matches the one from node_modules/@datadog/mobile-react-native/DatadogSDKReactNative.podspec
@@ -64,7 +64,7 @@ pod 'DatadogSDKObjc', '~> 2.5.0'
 
 Si utiliza una biblioteca de navegación para su aplicación de React Native como `react-navigation`, el uso de la opción de configuración `nativeViewTracking` crea muchas vistas duplicadas.
 
-En ese caso, realice el seguimiento de sus vistas RUM nativas manualmente. Consulte la documentación para [iOS][2] y para [Android][3].
+Si este es el caso, rastree sus vistas RUM nativas manualmente. Consulte la documentación para [iOS][2] y para [Android][3].
 
 ### Seguimiento de recursos RUM nativos {#tracking-native-rum-resources}
 
@@ -73,7 +73,7 @@ Si ha habilitado el rastreo con su backend, los hosts propios para sus recursos 
 {{< tabs >}}
 {{% tab "Android" %}}
 
-Si utiliza OkHttp, puede usar el interceptor de Datadog para [rastrear automáticamente las solicitudes de red][1]. Como alternativa, puede [rastrear recursos manualmente][2].
+Si utiliza OkHttp, puede usar el interceptor de Datadog para [rastrear automáticamente las solicitudes de red][1]. Alternativamente, puede [rastrear recursos manualmente][2].
 
 [1]: https://docs.datadoghq.com/es/real_user_monitoring/setup/enable_rum/track_network_requests/?platform=ios#automatically-track-network-requests
 [2]: https://docs.datadoghq.com/es/real_user_monitoring/setup/enable_rum/track_network_requests/?platform=android#automatically-track-network-requests
@@ -93,7 +93,7 @@ Si escribe código nativo que dependa del SDK de Datadog, asegúrese de ejecutar
 
 ## Monitoree aplicaciones nativas con pantallas de React Native {#monitor-native-apps-with-react-native-screens}
 
-Antes de comenzar a monitorear aplicaciones de React Native con contenido nativo, debe inicializar el SDK de React Native.
+Antes de que pueda comenzar a monitorear aplicaciones de React Native con contenido nativo, necesita inicializar el SDK de React Native.
 
 ### Inicialice el SDK de React Native {#initialize-the-react-native-sdk-1}
 
@@ -112,7 +112,7 @@ npm install @datadog/mobile-react-native
 {{< tabs >}}
 {{% tab "Android" %}}
 
-Añada el SDK de Datadog para Android a sus dependencias en su archivo `android/app/build.gradle`:
+Agregue el SDK de Datadog para Android a sus dependencias en su archivo `android/app/build.gradle`:
 
 ```gradle
 // The version is set by @datadog/mobile-react-native
@@ -136,12 +136,12 @@ Inicialice el SDK en el lado nativo. Consulte la documentación oficial de [iOS]
 {{% /tab %}}
 {{< /tabs >}}
 
-### Instrumentación de vistas RUM de React Native {#instrumenting-react-native-rum-views}
+### Instrumentación de vistas de RUM de React Native {#instrumenting-react-native-rum-views}
 
 {{< tabs >}}
 {{% tab "Android" %}}
 
-Utilice un `ComponentPredicate` para filtrar las vistas nativas creadas por sus bibliotecas de navegación:
+Use un `ComponentPredicate` para filtrar las vistas nativas creadas por sus bibliotecas de navegación:
 
 ```kotlin
 // Adapt the Fragment type to your View tracking strategy
@@ -165,14 +165,14 @@ class RNComponentPredicate : ComponentPredicate<Fragment> {
 // Use it in your RUM configuration
 rumConfiguration.useViewTrackingStrategy(FragmentViewTrackingStrategy(true, RNComponentPredicate()))
 ```
-Luego, utilice `@datadog/mobile-react-navigation` para realizar el seguimiento de sus vistas.
+Luego, use `@datadog/mobile-react-navigation` para realizar el seguimiento de sus vistas.
 
-Si ha habilitado la ofuscación de ProGuard, añada reglas para evitar la ofuscación de los paquetes de destino en las compilaciones de lanzamiento.
+Si ha habilitado la ofuscación de ProGuard, agregue reglas para evitar la ofuscación de los paquetes de destino en las compilaciones de lanzamiento.
 
 {{% /tab %}}
 {{% tab "iOS" %}}
 
-Utilice un `UIKitRUMViewsPredicate` para filtrar las vistas nativas creadas por sus bibliotecas de navegación:
+Use un `UIKitRUMViewsPredicate` para filtrar las vistas nativas creadas por sus bibliotecas de navegación:
 
 ```swift
 class RNHybridPredicate: UIKitRUMViewsPredicate {
@@ -251,7 +251,7 @@ class RNActionEventMapper : EventMapper<ActionEvent> {
 rumConfiguration.setActionEventMapper(RNActionEventMapper())
 ```
 
-Si ha habilitado la ofuscación de ProGuard, añada reglas para evitar la ofuscación de los paquetes de destino en las compilaciones de lanzamiento.
+Si ha habilitado la ofuscación de ProGuard, agregue reglas para evitar la ofuscación de los paquetes de destino en las compilaciones de lanzamiento.
 
 ### Limitaciones {#limitations-2}
 
@@ -298,11 +298,11 @@ RUM.Configuration(
         return resourceEvent
     },
     actionEventMapper: { actionEvent in
-        if actionEvent.context?.contextInfo["_dd.resource.drop_action"] != nil {
+        if actionEvent.context?.contextInfo["_dd.action.drop_action"] != nil {
             return nil
         }
         // You can add your custom event mapper logic here
-        return resourceEvent
+        return actionEvent
     }
 )
 ```

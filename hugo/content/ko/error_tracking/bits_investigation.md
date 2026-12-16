@@ -3,7 +3,7 @@ description: Bits Investigation으로 Error Tracking 이슈를 조사하여 오�
 further_reading:
 - link: /bits_ai/bits_investigation/
   tag: 설명서
-  text: Bits Investigation이란
+  text: Bits Investigation에 대해 알아보기
 - link: /bits_ai/bits_investigation/chat_bits_investigation/
   tag: 설명서
   text: Bits Investigation과 채팅
@@ -12,23 +12,24 @@ further_reading:
   text: Bits Code로 코드 수정안 생성
 - link: /source_code/
   tag: 설명서
-  text: 소스 코드 통합 설정
+  text: Source Code Integration 설정
+- link: /account_management/billing/ai_credits/
+  tag: 설명서
+  text: AI 크레딧
 title: Bits AI로 오류 조사
 ---
-{{< callout url="#" btn_hidden="true" header="미리 보기" >}}
-Error Tracking의 Bits Investigation은 미리 보기로 표시됩니다.
-{{< /callout >}}
-
 ## 개요 {#overview}
 
-[Bits Investigation][1]은 프로덕션 이슈를 조사하는 자율 AI agent입니다. 사용자가 Error Tracking 이슈에서 조사를 시작하면, Bits는 스택 트레이스 및 관련 텔레메트리를 포함하여 오류를 분석합니다. [소스 코드 통합][3]을 설정하면 Bits가 소스 코드도 분석합니다. 그런 다음 이슈의 예상 근본 원인과 영향을 보고합니다.
+[Bits Investigation][1]은 프로덕션 이슈를 조사하는 자율 AI agent입니다. 사용자가 Error Tracking 이슈에서 조사를 시작하면, Bits는 스택 트레이스 및 관련 텔레메트리를 포함하여 오류를 분석합니다. [Source Code Integration][3]을 설정하면 Bits가 소스 코드도 분석합니다. 그런 다음 이슈의 예상 근본 원인과 영향을 보고합니다.
 
-Error Tracking에서 트리거된 모든 조사를 나열하려면 [Investigations][9]를 열고 {{< ui >}}Source{{< /ui >}}: {{< ui >}}Error Tracking Issue{{< /ui >}}로 필터링하세요.
+각 조사는 [AI Credits][10]를 사용합니다. 여기에는 Error Tracking 모니터가 자동으로 시작하는 조사가 포함됩니다. 사용량을 제어하기 위해 관리자는 [AI Credit limits][11]를 설정할 수 있습니다. 조사를 중지하려면 [Disable Bits Investigation][12]을 참조하세요.
+
+Error Tracking에서 트리거된 모든 조사를 나열하려면 [Bits AI Activity][9]를 열고 `source:error-tracking-issue` 기준으로 필터링하세요.
 
 ## 전제 조건 {#prerequisites}
 
 - 조사를 조회하려면 [{{< ui >}}Bits Investigations Read{{< /ui >}} 권한][2]이 필요합니다. 조사를 시작하려면 [{{< ui >}}Bits Investigations Write{{< /ui >}} 권한][2]이 필요합니다.
-- 오류 발생 시 실행 중이던 코드를 Bits가 읽을 수 있도록 하려면 [소스 코드 통합][3]을 설정하세요. Bits는 소스 코드 액세스 없이도 조사할 수 있지만, 근본 원인 분석의 정확도가 떨어집니다.
+- 오류 발생 시 실행 중이던 코드를 Bits가 읽을 수 있도록 하려면 [Source Code Integration][3]을 설정하세요. Bits는 소스 코드 액세스 없이도 조사할 수 있지만, 근본 원인 분석의 정확도가 떨어집니다.
 - 코드 수정을 생성하려면 리포지토리에 대한 쓰기 액세스 권한과 [{{< ui >}}Bits Code Write{{< /ui >}} 권한][2]이 필요한 [Bits Code][8]를 설정하세요.
 
 ## Error Tracking 이슈 조사 {#investigate-an-error-tracking-issue}
@@ -38,7 +39,7 @@ Bits Investigation으로 Error Tracking 이슈를 조사하는 방법
 1. [Error Tracking Explorer][4]에서 이슈를 클릭하여 이슈 패널을 엽니다.
 1. {{< ui >}}Review{{< /ui >}} 탭에서 {{< ui >}}Bits Investigation{{< /ui >}} 배너의 {{< ui >}}Investigate this issue{{< /ui >}}를 클릭합니다.
 
-   {{< img src="error_tracking/bits_investigation/start_investigation.png" alt="Error Tracking 이슈의 Review 탭에 있는 Bits Investigation 배너와 Investigate this issue 버튼입니다." style="width:100%;" >}}
+   {{< img src="error_tracking/bits_investigation/start_investigation.png" alt="Error Tracking 이슈의 Review 탭에 있는 Uses AI Credits 레이블과 Investigate this issue 버튼이 표시된 Bits Investigation 배너" style="width:100%;" >}}
 
    조사가 진행되는 동안, 배너에는 진행 상황과 조사를 시작한 사용자가 표시됩니다. 조사에는 일반적으로 몇 분 정도 소요됩니다.
 1. 조사가 완료되면 배너에서 발견 결과를 검토합니다.
@@ -89,4 +90,7 @@ Bits Code는 변경 사항을 자동으로 병합하지 않습니다. 생성된 
 [6]: /ko/bits_ai/bits_investigation/chat_bits_investigation/
 [7]: /ko/bits_ai/bits_code/
 [8]: /ko/bits_ai/bits_code/setup/
-[9]: https://app.datadoghq.com/bits-ai/investigations
+[9]: https://app.datadoghq.com/bits/autonomous-ops/activity?query=source%3Aerror-tracking-issue
+[10]: /ko/account_management/billing/ai_credits/
+[11]: /ko/account_management/billing/ai_credit_limits/
+[12]: /ko/bits_ai/bits_investigation/configure/#disable-bits-investigation
