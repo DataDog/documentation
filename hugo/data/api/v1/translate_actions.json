@@ -874,7 +874,7 @@
     "request_schema_description": "Object containing details about a Synthetic API test."
   },
   "CreateSyntheticsBrowserTest": {
-    "description": "Create a Synthetic browser test. Set `status` to `paused` to create the\ntest without enabling scheduled runs. If you omit `status`, it defaults\nto `live`. To verify a paused test, use the Trigger Synthetic tests endpoint\nbefore enabling scheduled runs.",
+    "description": "Create a Synthetic browser test and return its configuration. Each step's\n`type` determines which fields it accepts in `params`.\n\nSet `status` to `paused` to create the test without enabling scheduled\nruns. If you omit `status`, it defaults to `live`. To verify a paused\ntest, pass the returned `public_id` to the Trigger Synthetic tests\nendpoint before enabling scheduled runs.",
     "summary": "Create a browser test",
     "request_description": "Details of the test to create.",
     "request_schema_description": "Object containing details about a Synthetic browser test."

@@ -41305,10 +41305,13 @@ paths:
   /api/v1/synthetics/tests/browser:
     post:
       description: |-
-        Create a Synthetic browser test. Set `status` to `paused` to create the
-        test without enabling scheduled runs. If you omit `status`, it defaults
-        to `live`. To verify a paused test, use the Trigger Synthetic tests endpoint
-        before enabling scheduled runs.
+        Create a Synthetic browser test and return its configuration. Each step's
+        `type` determines which fields it accepts in `params`.
+
+        Set `status` to `paused` to create the test without enabling scheduled
+        runs. If you omit `status`, it defaults to `live`. To verify a paused
+        test, pass the returned `public_id` to the Trigger Synthetic tests
+        endpoint before enabling scheduled runs.
       operationId: CreateSyntheticsBrowserTest
       requestBody:
         content:
@@ -41338,6 +41341,62 @@ paths:
                       type: assertCurrentUrl
                   tags:
                     - "env:production"
+                  type: browser
+              press-control-a:
+                summary: Press Control+A
+                value:
+                  config:
+                    assertions: []
+                    request:
+                      method: GET
+                      url: "https://example.com"
+                  locations:
+                    - "aws:eu-central-1"
+                  message: ""
+                  name: Browser keyboard shortcut example
+                  options:
+                    device_ids:
+                      - chrome.laptop_large
+                    tick_every: 1800
+                  status: paused
+                  steps:
+                    - name: Press Control+A
+                      params:
+                        modifiers:
+                          - Control
+                        value: a
+                      type: pressKey
+                  type: browser
+              upload-inline-csv:
+                summary: Upload an inline CSV using a CSS locator
+                value:
+                  config:
+                    assertions: []
+                    request:
+                      method: GET
+                      url: "https://example.com"
+                  locations:
+                    - "aws:eu-central-1"
+                  message: ""
+                  name: Browser file upload example
+                  options:
+                    device_ids:
+                      - chrome.laptop_large
+                    tick_every: 1800
+                  status: paused
+                  steps:
+                    - name: Upload sample CSV
+                      params:
+                        element:
+                          userLocator:
+                            failTestOnCannotLocate: true
+                            values:
+                              - type: css
+                                value: "input[type=file]"
+                        files:
+                          - content: bmFtZSx2YWx1ZQpzYW1wbGUsMQo=
+                            name: sample.csv
+                      type: uploadFiles
                   type: browser
             schema:
               $ref: "#/components/schemas/SyntheticsBrowserTest"
