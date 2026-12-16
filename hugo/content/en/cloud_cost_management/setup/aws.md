@@ -314,6 +314,8 @@ Click {{< ui >}}Billing dataset{{< /ui >}} to access the Account Filtering UI.
 
 To migrate a Legacy CUR account to CUR 2.0, navigate to [**Cloud Cost** > **Settings**, select **Accounts**][17], click {{< ui >}}Migrate to CUR 2.0{{< /ui >}} on the Legacy CUR account, and follow the CUR 2.0 setup. Throughout the migration, there will be no gaps or duplicate costs in your cost data. Cloud Cost Management keeps showing Legacy CUR data until CUR 2.0 data is available, then progressively replaces it with CUR 2.0 data.
 
+**Note**: The {{< ui >}}Migrate to CUR 2.0{{< /ui >}} button only appears if the Legacy CUR account is active and no CUR 2.0 account exists for the same AWS account.
+
 {{< img src="cloud_cost/setup/aws_migrate_to_cur2.png" alt="Migrate to CUR 2.0 button on a Legacy CUR account card" style="width:100%;" >}}
 
 #### Migrate with Terraform
