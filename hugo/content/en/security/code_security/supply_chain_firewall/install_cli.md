@@ -27,11 +27,11 @@ To protect a developer workstation, block your first malicious package in four s
 
 ## Install the CLI
 
-Install the SCFW CLI locally so package manager commands can be inspected before packages are installed. 
+Install the SCFW CLI locally so package manager commands can be inspected before packages are installed.
 
 SCFW is distributed as a single Go binary with no runtime dependencies, and runs on macOS and common Linux distributions. Windows is not supported.
 
-You can install SCFW 4.0.0 and later with Go or with a GitHub release. 
+You can install SCFW 4.0.0 and later with Go or with a GitHub release.
 
 ### Install with Go
 
@@ -53,7 +53,7 @@ Download the binary for your operating system and architecture from the [latest 
 
 ```bash
 # Replace this placeholder with the checksum from the release page.
-scfw_expected_checksum="<expected-sha256-checksum>"
+scfw_expected_checksum="<EXPECTED_SHA256_CHECKSUM>"
 
 # Detect the operating system used in the release artifact name.
 case "$(uname -s)" in
@@ -99,9 +99,9 @@ scfw configure \
     --alias-poetry
 ```
 
-The Datadog options are optional. Without them, SCFW runs in [local evaluation mode](/security/code_security/supply_chain_firewall/#how-it-works). The example enables aliases for npm, pip, and poetry.
+The `--dd-*` options are optional. Without them, SCFW runs in [local evaluation mode](/security/code_security/supply_chain_firewall/#how-it-works). The example enables aliases for npm, pip, and poetry.
 
-The configuration command performs several distinct steps:
+The configuration command performs two steps:
 
 - Stores your API and application keys securely in your system's keychain.
 
@@ -151,7 +151,7 @@ The `scfw run` command supports these options:
 | Option | Description |
 | --- | --- |
 | `--executable` | Package manager executable to use for running commands (default: environmentally determined). |
-| `--error-on-block` | Treats blocked commands as errors, meaning exit non-zero. Useful for scripting and CI. |
+| `--error-on-block` | Exits with a non-zero code when SCFW blocks a command. Useful for scripting and CI. |
 | `--allow-on-warning` | Non-interactively allows commands with only warning-level findings. |
 | `--block-on-warning` | Non-interactively blocks commands with only warning-level findings. |
 

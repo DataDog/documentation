@@ -68,9 +68,9 @@ To change this for your organization, set `behaviours.non_interactive_block_on_w
 
 1. **Install**: The action downloads the SCFW binary for the runner's operating system and architecture from the SCFW GitHub release, and verifies it against the release's SHA-256 checksum manifest.
 
-2. **Wrap**: For each package manager in `package-managers`, the action writes a thin wrapper script to a temporary directory and prepends that directory to `PATH`. All subsequent steps that invoke those package managers are routed through SCFW.
+1. **Wrap**: For each package manager in `package-managers`, the action writes a thin wrapper script to a temporary directory and prepends that directory to `PATH`. All subsequent steps that invoke those package managers are routed through SCFW.
 
-3. **Configure**: Environment variables such as `DD_API_KEY`, `DD_APP_KEY`, `DD_SITE`, and `SCFW_HOME` are written to `GITHUB_ENV` so they are available to subsequent steps.
+1. **Configure**: Environment variables such as `DD_API_KEY`, `DD_APP_KEY`, `DD_SITE`, and `SCFW_HOME` are written to `GITHUB_ENV` so they are available to subsequent steps.
 
    <div class="alert alert-warning">Environment variables written to <code>GITHUB_ENV</code> are accessible to all subsequent steps in the job, including third-party actions that run after this one. If you supply <code>dd-api-key</code> or <code>dd-app-key</code>, audit the actions that follow in your workflow.</div>
 
@@ -79,7 +79,7 @@ To change this for your organization, set `behaviours.non_interactive_block_on_w
 | Input | Description | Default |
 |-------|-------------|---------|
 | `version` | The SCFW release to install. Use `"latest"` or pin to a specific v4 or later release (for example, `"4.0.0"`). | `latest` |
-| `package-managers` | Comma-separated list of package managers to inspect. Supported: `npm`, `pip`, `poetry`, `uv` (SCFW 4.2.0 or later), `yarn`, `pnpm`, and `bun` (SCFW 4.2.1 or later). | `npm,pip,poetry` |
+| `package-managers` | Comma-separated list of package managers to inspect. Supported: `npm`, `pip`, `poetry`, `uv` (SCFW 4.2.0 or later), `pnpm`, `yarn`, and `bun` (SCFW 4.2.1 or later). | `npm,pip,poetry` |
 | `error-on-block` | Fail the workflow step with a non-zero exit code when an installation is blocked. | `true` |
 | `dd-api-key` | Datadog API key used for policy evaluation and reporting. Use `${{ secrets.DD_API_KEY }}`. | Required |
 | `dd-app-key` | Datadog application key used for policy evaluation and reporting. Use `${{ secrets.DD_APP_KEY }}`. | Required |
