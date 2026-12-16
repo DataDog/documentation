@@ -91,7 +91,7 @@ You can use the evaluations API provided by Agent Observability to send evaluati
 
 For <a href="/llm_observability/instrument/otel_instrumentation">OpenTelemetry spans</a>, include the <code>source:otel</code> tag and set <code>join_on.span</code> with these IDs:
 
-- <code>trace_id</code>: The original 32-character lowercase hexadecimal trace ID, including leading zeros.
+- <code>trace_id</code>: The 32-character lowercase hexadecimal trace ID, including leading zeros.
 - <code>span_id</code>: The span ID as a decimal string. In Python, use <code>str(int(hex_span_id, 16))</code>.
 
 {{< code-block lang="json" >}}

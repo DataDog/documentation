@@ -20,7 +20,7 @@ Agent Observability supports ingesting OpenTelemetry traces that follow either t
 
 ### Evaluations
 
-When you [submit evaluations](/llm_observability/investigate/evaluations/external_evaluations#submitting-external-evaluations-with-the-api) for OpenTelemetry spans, include the `source:otel` tag. Use the original 32-character lowercase hexadecimal `trace_id` and send `span_id` as a decimal string.
+When you [submit evaluations](/llm_observability/investigate/evaluations/external_evaluations#submitting-external-evaluations-with-the-api) for OpenTelemetry spans, include the `source:otel` tag. Use the 32-character lowercase hexadecimal `trace_id` and send `span_id` as a decimal string.
 
 ### Prompt Tracking
 
@@ -963,7 +963,7 @@ All `gen_ai.request.*` parameters map to `meta.metadata.*` with the prefix strip
 |----------------|--------------|-------|
 | `gen_ai.conversation.id` | `session_id` | Also added to `metadata.conversation_id` and tags |
 
-Top-level GenAI spans from the same APM trace can appear as multiple roots in Agent Observability and share one trace ID. To group related spans across requests into a session, set the same `gen_ai.conversation.id` on those spans.
+An APM trace can start with a span outside a GenAI operation, such as an HTTP handler that invokes several LLMs in parallel. In that case, top-level GenAI spans can appear as separate roots with the same Agent Observability trace ID. To group these roots in one session in the UI, set `gen_ai.conversation.id` to the same value on each GenAI span in the APM trace. Agent Observability uses that value as `session_id`. Use the same attribute to group a conversation across requests.
 
 #### Span links
 
