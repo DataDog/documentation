@@ -65,7 +65,7 @@ To take advantage of all AI Guard features, use the latest version of the Datado
 <ul>
 <li>The Datadog SDK sends full APM traces.
 <ul>
-<li>To turn off APM tracing but keep AI Guard, set <code>DD_APM_TRACING_ENABLED=false</code>. AI Guard spans still reach Datadog. The <code>AI Guard Default</code> retention filter keeps them for 30 days, and they are not billed as indexed spans, even when APM tracing is disabled.</li>
+<li>To turn off APM tracing but keep AI Guard, set <code>DD_APM_TRACING_ENABLED=false</code>. AI Guard spans still reach Datadog, and the <code>AI Guard Default</code> retention filter keeps them for 30 days without billing them as indexed spans.</li>
 <li>Don't set <code>DD_TRACE_ENABLED=false</code>, because that setting turns off AI Guard spans and integrations too.</li>
 </ul>
 </li>
@@ -145,7 +145,7 @@ If AI Guard spans for the agent don't appear, check these causes in order:
    - Manual integrations and Python SDK calls still evaluate, but AI Guard spans don't include the evaluated messages.
 1. **The keys are invalid or missing the scope.** If evaluation calls fail with a 401 error, confirm that the API key and application key are valid. If evaluation calls fail with a 403 error, confirm that the application key has the `ai_guard_evaluate` scope.
 1. **The Agent isn't reachable.** Confirm the Datadog Agent is running and that your application can connect to it.
-1. **The default retention filter is disabled.** The `AI Guard Default` retention filter keeps AI Guard spans. If the filter is disabled, AI Guard spans don't appear. Re-enable the filter. For details, see the [Default retention filters][11] section of the trace retention page.
+1. **The default retention filter is disabled or modified.** The `AI Guard Default` retention filter keeps AI Guard spans. If the filter is disabled, or its query no longer matches AI Guard spans, the spans don't appear. Re-enable or restore the filter. For details, see the [Default retention filters][11] section of the trace retention page.
 1. **The service or environment isn't set.** Confirm `DD_SERVICE` and `DD_ENV` are set, so AI Guard can match the agent to its policy and show it in Discover.
 
 To confirm the Datadog SDK reaches AI Guard, check the `datadog.ai_guard.evaluations` metric for your service. If the metric is above zero but spans don't appear, the cause is span retention, not AI Guard.
