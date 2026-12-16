@@ -53,7 +53,7 @@ When SCFW blocks an installation, the step fails because `error-on-block` is `tr
 
 ### Control how SCFW handles warnings
 
-In CI, SCFW can't prompt for confirmation, so it blocks warning-level findings by default. To change this for a workflow, set the `SCFW_ON_WARNING` environment variable to `allow` or `block` on the step that runs the package manager command:
+In CI, SCFW can't prompt for confirmation, so **it blocks warning-level findings by default**. To change this for a workflow, set the `SCFW_ON_WARNING` environment variable to `allow` or `block` on the step that runs the package manager command:
 
 ```yaml
 steps:
