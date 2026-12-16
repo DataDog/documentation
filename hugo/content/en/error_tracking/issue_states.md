@@ -23,14 +23,12 @@ The diagram below shows how the Error Tracking states are updated automatically 
 
 ## Automatic review
 
-Error Tracking automatically marks issues as {{< ui >}}REVIEWED{{< /ui >}} if one of the following actions has been taken in Datadog:
+Error Tracking automatically marks issues as {{< ui >}}REVIEWED{{< /ui >}} if one of the following actions has been taken:
 
-- The issue has been assigned
+- The issue has been assigned in the Datadog UI
 - A work item has been created from the issue
 
 {{< img src="error_tracking/auto-review-actions-2.png" alt="Error Tracking automatic review actions" style="width:75%;" >}}
-
-Assigning an issue through the [Error Tracking API][6] or the [`update_datadog_error_tracking_issue`][5] MCP tool changes only its assignee, and the issue keeps its status. To mark the issue as {{< ui >}}REVIEWED{{< /ui >}}, also update its state, for example with the [Update the state of an issue][7] endpoint.
 
 ## Automatic resolution
 
@@ -110,5 +108,3 @@ View a history of your issue activity with the {{< ui >}}Activity Timeline{{< /u
 [3]: /getting_started/tagging/unified_service_tagging/
 [4]: /error_tracking/regression_detection/
 [5]: /mcp_server/tools/#update_datadog_error_tracking_issue
-[6]: /api/latest/error-tracking/#update-the-assignee-of-an-issue
-[7]: /api/latest/error-tracking/#update-the-state-of-an-issue
