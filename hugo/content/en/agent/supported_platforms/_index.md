@@ -90,7 +90,7 @@ The Datadog Agent is supported on a range of widely used operating systems and p
     <td></td>
   </tr>
   <tr>
-    <td>>= 6.0</td>
+    <td>6.0</td>
     <td><i class='icon-check-bold'></td>
     <td><= 6.51.1</td>
     <td><= 7.51.1</td>
