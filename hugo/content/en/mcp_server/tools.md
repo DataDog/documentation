@@ -1608,7 +1608,7 @@ Deletes a derived metric definition. Deleting a definition can break dashboards,
 Tools for searching and reading published Datadog documentation, with source URLs your agent can cite.
 
 ### `search_datadog_documentation`
-*Toolset: **documentation***\
+*Toolsets: **core**, **documentation***\
 *Permissions Required: None*\
 Searches published Datadog documentation and returns up to 10 matching passages with links to their source pages. Returns source passages, not a generated answer. Supports English, French, Japanese, Korean, and Spanish. Other languages return no results. Search uses AI models to match by meaning. If your organization has [disabled AI providers][92], search matches by keyword only.
 
@@ -1617,7 +1617,7 @@ Searches published Datadog documentation and returns up to 10 matching passages 
 - Which Datadog Agent settings control container log collection?
 
 ### `read_datadog_documentation`
-*Toolset: **documentation***\
+*Toolsets: **core**, **documentation***\
 *Permissions Required: None*\
 Reads a full Datadog documentation page from a `docs.datadoghq.com` URL or a document ID returned by `search_datadog_documentation`. Reads long pages in parts. Site-specific values, such as endpoints, appear as placeholders like `<YOUR_MCP_SERVER_ENDPOINT>`.
 
@@ -1956,20 +1956,6 @@ Pushes configuration changes, and optionally installs or pins packages, across h
 Cancels an active (running or pending) deployment. The cancellation is irreversible and requires `confirm:true`.
 
 - Cancel the Agent upgrade deployment that is running right now.
-
-## Fleet Remediation
-
-Tools for inspecting Agent Health issues detected across your fleet, each with its category, severity, type, and affected resources.
-
-### `list_agent_health_issues`
-*Toolset: **fleet-remediation***\
-*Tool status: **Preview***\
-*Permissions Required: `Hosts Read`*\
-Lists open Agent Health issues for your organization. Filter by severity, category, issue type, resource kind (host, deployment, cluster, Cluster Agent, or OTel), and resource ID, and optionally return per-issue-type counts.
-
-- List all open Agent Health issues.
-- Show high-severity Agent Health issues for host `prod-web-01`.
-- Break down open Agent Health issues by issue type.
 
 ## Forms
 
@@ -4020,6 +4006,24 @@ Permanently deletes a Datadog spreadsheet by ID. This action cannot be undone. U
 - Delete spreadsheet "ABC".
 - Remove my last created spreadsheet.
 - Remove spreadsheet with ID "abee1403-badb-445f-acd5-38a2b8e17f78".
+
+## Signals
+
+Tools for retrieving Watchdog stories and monitor alert histories for a service.
+
+### `get_signals_for_scope`
+*Toolset: **signals***\
+*Permissions Required: `Events Read`, `Timeseries Query`, and `Monitors Read`*\
+Retrieves Watchdog stories and monitor alert histories for one service. Results cover only that service, not its upstream or downstream services. Specify `service`, and optionally filter by `env` and additional `tags`.
+
+- Show Watchdog stories and monitor alert histories for the checkout service in prod over the last hour.
+- Investigate the payments service from 09:00 to 10:00 UTC today, filtered by `team:payments`.
+
+**Time windows**: `from` and `to` accept ISO 8601 or relative times, and default to `now-4h` and `now`. A past time window returns data as it exists at request time, not as it existed during that window. Stories can include later updates, resolution times, and observations. Stories older than six months aren't available. Monitor histories can include the preceding alert state, using a one-hour lookback.
+
+**Partial results and access**: An empty result can mean that a data source failed, not that no signals exist. Check `stories_error` and `monitors_error` before interpreting empty results. The response includes only monitors you have permission to view, based on each monitor's current tags. Monitors you can't view, and their histories, are omitted. If the tool can't determine whether you can view a monitor, it omits the monitor and sets `monitors_error`. Stories built from logs appear only if you can read all of their log indexes and your log access has no restriction queries.
+
+**Output limits**: `max_tokens` sets an approximate token budget for the response. The default is 10,000, and the maximum is 20,000. If the response exceeds the budget, `metadata.is_truncated` is `true`, and `stories_omitted` and `monitors_omitted` count the items left out. These counts don't include monitors omitted for access reasons. To get more results, narrow the service filters or time window, or increase `max_tokens`. The tool does not support pagination.
 
 ## Software Delivery
 

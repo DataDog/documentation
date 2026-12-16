@@ -8,6 +8,8 @@ further_reading:
 
 If you experience unexpected behavior using OpenTelemetry with Datadog, this guide may help you resolve the issue. If you continue to have trouble, contact [Datadog Support][1] for further assistance.
 
+For application instrumentation problems, such as missing telemetry, duplicated spans, or SDK injection failures, see [Troubleshoot Instrumentation](/opentelemetry/instrument/troubleshooting/).
+
 ## DDOT SDK configuration
 
 DDOT SDK startup logs report the effective values of important OpenTelemetry configuration settings. Use this information to check whether the SDK applied the configuration you intended when troubleshooting missing telemetry or unexpected behavior. The settings reported depend on the SDK language and version. A configuration log does not confirm successful telemetry delivery.
@@ -21,6 +23,8 @@ When using OpenTelemetry with Datadog, you might encounter various hostname-rela
 ### Different Kubernetes hostname and node name
 
 **Symptom**: When deploying in Kubernetes, the hostname reported by Datadog does not match the expected node name.
+
+**Note**: When telemetry has both `k8s.node.name` and `k8s.cluster.name`, and no `cloud.provider` attribute, Datadog names the host `<NODE_NAME>-<CLUSTER_NAME>`. That name is expected, not an error. For the full order of hostname rules, see [Mapping OpenTelemetry Semantic Conventions to Hostnames][19].
 
 **Cause**: This is typically the result of missing `k8s.node.name` (and optionally `k8s.cluster.name`) tags.
 
@@ -375,8 +379,9 @@ features:
 [11]: /opentelemetry/setup/collector_exporter/datadog_exporter/
 [12]: /opentelemetry/setup/otlp_ingest/traces/
 [13]: /opentelemetry/correlate/#prerequisite-unified-service-tagging
-[14]: /opentelemetry/setup/ddot_collector/install/
+[14]: /opentelemetry/setup/agent/collector/
 [15]: /opentelemetry/setup/collector_exporter/#trace-forward-connector
 [16]: /opentelemetry/setup/ddot_collector/kubernetes/
 [17]: /opentelemetry/setup/otlp_ingest_in_the_agent/
 [18]: /tracing/troubleshooting/tracer_startup_logs/#opentelemetry-configuration
+[19]: /opentelemetry/mapping/hostname/

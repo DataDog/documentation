@@ -171,6 +171,7 @@ After setup, [instrument prompts][21] and run the application to view traces.
 | [OpenAI Agents](#openai-agents)                 | >= 0.0.2           | >= 3.5.0       |
 | [Pydantic AI](#pydantic-ai)                     | >= 0.3.0           | >= 3.11.0      |
 | [Strands Agents](#strands-agents) (through OpenTelemetry) | >= 1.11.0     | Any            |
+| [TypeSafe](#typesafe)                           | >= 0.6.0           | >= 4.17.0      |
 | [Vertex AI](#vertex-ai)                         | >= 1.71.1          | >= 2.18.0      |
 | [vLLM](#vllm)                                   | >= 0.10.2          | >= 4.2.0       |
 
@@ -187,6 +188,7 @@ After setup, [instrument prompts][21] and run the application to view traces.
 | [MCP](#mcp)                                | >= 1.27.1          | >= 5.99.0 (CJS), >=5.99.0 (ESM)             |
 | [OpenAI](#openai), [Azure OpenAI](#openai) | >= 3.0.0           | >= 4.49.0, >= 5.25.0 (CJS), >= 5.38.0 (ESM) |
 | [OpenAI Agents](#openai-agents)            | >= 0.7.0           | >= 5.118.0 (v5), >= 6.7.0 (v6)             |
+| [TypeSafe](#typesafe)                      | >= 0.6.0           | >= 5.135.0 (v5), >= 6.24.0 (v6)            |
 | [Vercel AI SDK](#vercel-ai-sdk)            | >=4.0.0            | >= 5.63.0 (CJS), >=5.63.0 (ESM)             |
 | [VertexAI](#vertex-ai)                     | >= 1.0.0           | >= 5.44.0 (CJS), >=5.44.0 (ESM)             |
 | [Google GenAI](#google-genai)              | >= 1.19.0          | >= 5.81.0 (CJS), >=5.81.0 (ESM)             |
@@ -811,6 +813,8 @@ The OpenAI integration instruments the following methods, including streamed cal
    - `AsyncOpenAI().responses.parse()` (as of `ddtrace==3.17.0`)
 -  [Calls made to DeepSeek through the OpenAI Python SDK][6] (as of `ddtrace==3.1.0`)
 
+The integration also traces `OpenAI().decisions.create()` and `AsyncOpenAI().decisions.create()` calls. Decisions tracing requires `openai>=3.26.0` and `ddtrace>=4.17.0`.
+
 [1]: /integrations/openai/
 [2]: https://platform.openai.com/docs/api-reference/introduction
 [3]: https://platform.openai.com/docs/api-reference/completions
@@ -979,6 +983,42 @@ For setup instructions and a complete example, see [OpenTelemetry Instrumentatio
 [2]: https://strandsagents.com
 [3]: https://opentelemetry.io/docs/specs/semconv/gen-ai/
 [4]: /llm_observability/instrument/otel_instrumentation#using-strands-agents
+{{% /tab %}}
+{{< /tabs >}}
+{{% /collapse-content %}}
+
+{{% collapse-content title="TypeSafe" level="h3" expanded=false id="typesafe" %}}
+{{< tabs >}}
+{{% tab "Python" %}}
+The TypeSafe integration automatically traces System One decision requests made with the [TypeSafe Python SDK][1].
+
+**Package name:** `typesafe-sdk`\
+**Integration name:** `typesafe`
+
+### Traced methods
+
+The TypeSafe integration instruments the following methods:
+
+- System One decisions:
+  - `TypeSafeClient().system_one()`
+  - `AsyncTypeSafeClient().system_one()`
+
+[1]: https://pypi.org/project/typesafe-sdk/
+{{% /tab %}}
+{{% tab "Node.js" %}}
+The TypeSafe integration automatically traces System One decision requests made with the [TypeSafe Node.js SDK][1].
+
+**Package name:** `@typesafe-ai/sdk`\
+**Integration name:** `typesafe`
+
+### Traced methods
+
+The TypeSafe integration instruments the following methods:
+
+- System One decisions:
+  - `client.systemOne()`
+
+[1]: https://www.npmjs.com/package/@typesafe-ai/sdk
 {{% /tab %}}
 {{< /tabs >}}
 {{% /collapse-content %}}

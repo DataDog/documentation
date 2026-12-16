@@ -12,6 +12,9 @@ further_reading:
   - link: "/account_management/billing/ai_credits/"
     tag: "Documentation"
     text: "AI Credits"
+  - link: "https://learn.datadoghq.com/courses/apm-error-tracking-bits-code"
+    tag: "Learning Center"
+    text: "APM Error Tracking with Bits Code"
 ---
 
 ## Overview
@@ -53,6 +56,11 @@ On [{{< ui >}}Sessions{{< /ui >}}][7], the {{< ui >}}My Sessions{{< /ui >}} pane
 Click a session to view its details and continue working with Bits Code. To remove a session from your {{< ui >}}My Sessions{{< /ui >}} list, click one of the following:
 - <i class="icon-eye-slashed-wui"></i> ({{< ui >}}Unwatch session{{< /ui >}}): removes the session from your own {{< ui >}}My Sessions{{< /ui >}} list only. Other users are not affected.
 - <i class="icon-archive-wui"></i> ({{< ui >}}Archive for everyone{{< /ui >}}): archives the session for all users in your organization.
+
+### Comment on code changes
+To give Bits Code feedback on specific code, select a line or a range of lines in a session's code diff, then click ({{< ui >}}Add comment{{< /ui >}}). Enter your comment in the {{< ui >}}Request a change{{< /ui >}} field.
+
+Adding a comment appends the file path, line or line range, code snippet, and your comment to the draft in the session's chat input, along with any text you've already typed. Review the draft, then send it to Bits Code as a regular message. You can add comments while Bits Code is still running, which lets you prepare feedback without waiting for the run to finish. Commenting isn't available in read-only views of a session.
 
 ## Supported source code providers
 Bits Code supports the following source code providers:

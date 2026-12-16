@@ -161,10 +161,6 @@ As you change a threshold, the preview graph in the editor displays a marker sho
 
 #### Relative thresholds
 
-{{< callout url="#" btn_hidden="true" header="Preview" >}}
-Relative thresholds are in Preview for metric monitors.
-{{< /callout >}}
-
 A relative threshold uses historical data from the same monitor query as its baseline. Datadog applies a multiplier to the aggregated baseline to calculate the threshold. For monitors grouped by tags, each group has its own baseline and threshold.
 
 To configure a relative threshold in **Set alert conditions**:
@@ -177,7 +173,7 @@ The evaluation and historical aggregations can differ, including percentile and 
 
 Historical thresholds are recalculated daily at midnight UTC and remain constant between updates. The monitor's evaluation frequency continues to control how often Datadog compares current values to those thresholds.
 
-Relative thresholds support critical threshold queries and critical recovery threshold queries. Relative warning thresholds are not supported in Preview, and static and relative thresholds cannot be combined in the same monitor.
+Relative thresholds support critical threshold queries and critical recovery threshold queries. Relative warning thresholds are not supported, and static and relative thresholds cannot be combined in the same monitor.
 
 For configuration examples, query syntax, and limitations, see the [Relative Thresholds guide][7].
 

@@ -188,9 +188,9 @@ status:error / status:info
 
 When a widget has multiple queries and a formula, you can hide individual queries so only the formula result appears on the graph. Click the query's letter label to toggle its visibility on the graph. A blue label indicates the query is displayed; a grey label indicates it is hidden. The hidden query is still used in the formula calculation.
 
-{{% collapse-content title="Minimum or Maximum between two queries" level="h5" %}}
+{{% collapse-content title="Minimum or maximum between queries" level="h5" %}}
 
-Use `minimum()` and `maximum()` to compare two queries point by point and return the lower or higher value at each timestamp.
+For each point in the time range, `minimum()` and `maximum()` return the minimum or maximum value across the listed queries and constants. Use `minimum()` and `maximum()` with two or more inputs. For example, enter `maximum(a, b, c, d, 100)` in the `Formula` box to compare four queries and a constant.
 
 **Note**: Using `min()` and `max()` for arithmetic comparison is deprecated. Use `minimum()` and `maximum()` instead. This deprecation applies only to arithmetic comparison syntax. Aggregation methods such as `min by`, `max by`, and nested-query aggregation with `min` and `max` are unchanged.
 
@@ -209,6 +209,14 @@ minimum(status:error, status:warn)
 ```
 
 {{< img src="dashboards/querying/minmax_logs_platform_example.png" alt="A timeseries graph of the formula min(a, b), which shows the lower count between error logs and warning logs." style="width:75%;" >}}
+{{% /collapse-content %}}
+
+{{% collapse-content title="Mean across metric queries" level="h5" %}}
+
+For each point in the time range, `mean()` returns the average across the listed queries and constants. `mean(a, b)` is equivalent to `(a + b) / 2`. For example, enter `mean(a, b, c, d, 100)` in the `Formula` box to average four queries and a constant. This is equivalent to `((((a + b) + c) + d) + 100) / 5`.
+
+For more examples, see [Mean][20] and [Minimum and maximum][21].
+
 {{% /collapse-content %}}
 
 {{% collapse-content title="time() function" level="h5" %}}
@@ -306,3 +314,5 @@ With split graphs, you can see your metric visualizations broken out by tags.
 [17]: /logs/explorer/search_syntax/
 [18]: /metrics/open_telemetry/query_metrics
 [19]: /dashboards/functions/telemetry_source/
+[20]: /dashboards/functions/arithmetic/#mean
+[21]: /dashboards/functions/arithmetic/#minimum-and-maximum

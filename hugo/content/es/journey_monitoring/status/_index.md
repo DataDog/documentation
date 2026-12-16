@@ -6,7 +6,7 @@ further_reading:
   text: Obtenga información sobre Journey Monitoring
 - link: /real_user_monitoring/operations_monitoring/
   tag: Documentación
-  text: Obtenga información sobre RUM Operations Monitoring
+  text: Obtenga información sobre Critical Operations
 - link: /journey_monitoring/details_report/#synthetic-monitoring--testing
   tag: Documentación
   text: Obtenga información sobre la cobertura de pruebas Synthetic
@@ -33,15 +33,15 @@ Datadog evalúa la [tasa de consumo][3] de cada entrada de SLO:
 
 El estado del recorrido no requiere ambos tipos de entrada. Un solo SLO de consumo alto de cualquier tipo hace que el recorrido esté **Degraded**.
 
-### SLOs de operaciones de RUM {#rum-operation-slos}
+### SLO de Critical Operations {#critical-operations-slos}
 
-<div class="alert alert-info">La creación de operaciones de RUM requiere un período de prueba activo o una suscripción de pago a <a href="/real_user_monitoring/rum_without_limits/">RUM without Limits&trade;</a>. Después de vincular una operación a un recorrido, sus SLOs pueden contribuir al estado del recorrido.</div>
+<div class="alert alert-info">La creación de operaciones requiere un período de prueba activo o una suscripción de pago a <a href="/real_user_monitoring/">RUM without Limits&trade;</a>. Después de vincular una operación a un recorrido, sus SLOs pueden contribuir al estado del recorrido.</div>
 
-La entrada de la operación de RUM tiene una tasa de consumo alta cuando al menos un SLO en una operación vinculada tiene una tasa de consumo alta. Es saludable cuando se incluye al menos un SLO de operación y cada SLO incluido tiene una tasa de consumo baja o está en estado OK.
+La entrada Critical Operations tiene una tasa de consumo alta cuando al menos un SLO en una operación vinculada tiene una tasa de consumo alta. Es saludable cuando se incluye al menos un SLO de operación y cada SLO incluido tiene una tasa de consumo baja o está en estado OK.
 
-Una operación de RUM vinculada se identifica explícitamente como parte de la ruta crítica del recorrido. La vinculación distingue las operaciones que los usuarios encuentran durante el recorrido de las operaciones no relacionadas que se ejecutan al mismo tiempo.
+Una operación vinculada se identifica explícitamente como parte de la ruta crítica del recorrido. La vinculación distingue las operaciones que los usuarios encuentran durante el recorrido de las operaciones no relacionadas que se ejecutan al mismo tiempo.
 
-Datadog excluye las operaciones no vinculadas y las operaciones vinculadas sin un SLO del cálculo de estado. Cuando vincula una operación sin un SLO, Datadog crea un SLO de disponibilidad con un objetivo del 99 %. Personalice este SLO o agregue más SLOs de disponibilidad y latencia según sea necesario. Para obtener orientación, consulte [Mejores prácticas para crear SLOs para operaciones de RUM][4].
+Datadog excluye las operaciones no vinculadas y las operaciones vinculadas sin un SLO del cálculo de estado. Cuando vincula una operación sin un SLO, Datadog crea un SLO de disponibilidad con un objetivo del 99 %. Personalice este SLO o agregue más SLOs de disponibilidad y latencia según sea necesario. Para obtener orientación, consulte [Mejores prácticas para crear SLO para Critical Operations][4].
 
 Administre los vínculos desde el informe de detalles de la operación, el [informe de detalles][5] del recorrido o la [RUM Operations API][7].
 
@@ -55,13 +55,13 @@ La entrada del conjunto de pruebas tiene una tasa de consumo alta cuando su SLO 
 
 ## Cálculo de estado {#status-calculation}
 
-Datadog combina las entradas incluidas de las operaciones de RUM y del conjunto de pruebas:
+Datadog combina las entradas incluidas de Critical Operations y del conjunto de pruebas:
 
 - **Degraded**: al menos un SLO incluido tiene una tasa de consumo alta
 - **Healthy**: al menos un SLO está incluido y todos los SLOs incluidos tienen una tasa de consumo baja o están en estado OK
 - **Coberturas que faltan**: No queda ninguna entrada de SLO en el cálculo. Esto ocurre cuando el recorrido no tiene entradas configuradas o cuando todas las entradas configuradas reportan **No Data**
 
-Los cambios en las entradas del recorrido afectan su estado automáticamente. Esto incluye vincular operaciones de RUM y agregar o eliminar pruebas del conjunto de pruebas.
+Los cambios en las entradas del recorrido afectan su estado automáticamente. Esto incluye vincular operaciones y agregar o eliminar pruebas del conjunto de pruebas.
 
 ## Investigar el estado del recorrido {#investigate-journey-status}
 
@@ -74,7 +74,7 @@ Visualice el estado del recorrido en el [catálogo][12], el [mapa][13] y el info
 
 {{< partial name="whats-next/whats-next.html" >}}
 
-[1]: /es/real_user_monitoring/operations_monitoring/
+[1]: /es/real_user_monitoring/track_critical_operations/
 [2]: /es/journey_monitoring/details_report/#synthetic-monitoring--testing
 [3]: /es/service_level_objectives/#slo-burn-rate-indicator
 [4]: /es/real_user_monitoring/guide/best-practices-for-creating-slos-on-operations/
