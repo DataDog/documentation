@@ -89,13 +89,52 @@ Select which LLM powers the agent's reasoning. Models vary in capability, speed,
 
 ### Tools
 
-Tools define what actions the agent can take. Add tools from the [Action Catalog][7]. The agent can only use tools that have been added to its configuration.
+Tools define what actions the agent can take. An agent can use only the tools that you enable in its configuration.
 
-Click on any added tool to hardcode its parameters. For example, lock a Slack tool to a specific channel or a logs query to a specific service.
+From the **Tools** section of the agent configuration, you can add:
 
-The [Datadog MCP Server][8] is enabled by default. You can connect to any API using [custom HTTP actions][12].
+- Actions from the [Action Catalog][7], including [HTTP requests][12] that connect to any API.
+- MCP servers, such as the [Datadog MCP Server][8].
 
-To limit which tools an agent can use, see [Security and access](#security-and-access).
+<div class="alert alert-info">
+Agent Builder doesn't support organization-wide allowlists or denylists for agent tools.
+</div>
+
+#### Add a tool
+
+To add a tool to an agent's configuration:
+
+1. In the **Tools** section of the agent configuration, click the plus ({{< ui >}}\+{{< /ui >}}) icon.
+1. Select the type of tool (such as **Action** or **MCP Server**), then choose the action or MCP server that you want the agent to use.
+
+#### Set default parameters for Datadog tools
+
+To restrict how the agent uses a tool, set default parameters that lock some of its parameters to fixed values. The agent sends the same value on every call to that tool and can't override it. For example, lock a Slack tool to a specific channel or a logs query to a specific service.
+
+To set default parameters for an action:
+1. In the **Tools** section, click the target action or the **Datadog** MCP server.
+1. In the Default Parameters tab, set values for the parameters that you want to lock.
+
+To set default parameters for a Datadog MCP Server tool:
+1. In the **Tools** section, click the **Datadog** MCP server.
+1. Find the tool and click **Add** in its **Default parameters** column.
+
+#### Restrict access to MCP server tools
+
+By default, an agent can use all of the tools that an MCP server provides.
+
+To choose which of an MCP server's tools the agent can use:
+
+1. In the **Tools** section, click the target MCP server.
+1. Turn off each tool that you don't want the agent to use. To allow only a few tools, click **Select None**, then turn on the tools that the agent needs.
+
+To turn off an MCP server for an agent without removing it, turn off its **Enabled** toggle. To remove a third-party MCP server from the agent, click **Remove** in its settings.
+
+The [Datadog MCP Server][8] is enabled by default for every agent. If you disable the Datadog MCP Server, the agent can't use its [skills](#skills).
+
+#### Limit connection permissions
+
+Tools that use a [connection][20] act with that connection's credentials. Grant each connection only the permissions it needs, and restrict who can use it. For details, see [Connection security considerations][21].
 
 ### Skills
 
@@ -139,29 +178,16 @@ The **Run Agent** step also supports the following optional fields:
 
 The agent executes with its configured tools and instructions, then returns its output to the workflow. You can combine rule-based automation with AI reasoning in a single workflow.
 
-### Automatically Assign Agents to Work Items
-
-[Work Management][17] is Datadog's built-in ticketing tool for tracking human and agentic work. You can create custom agents to help triage and resolve your work, and automatically assign these agents to work items.
-
-## Security and access
-
-### Control which tools an agent can use
-
-Tool access is an allowlist that you set for each agent. An agent can use only the tools in its configuration, including Action Catalog actions, [custom HTTP actions][12], and MCP servers. Agent Builder doesn't support organization-wide allowlists or denylists for agent tools.
-
-To limit what an agent can do:
-
-- **Add only the tools the agent needs.** For each tool, you can also hardcode parameters to restrict how the agent uses it. For example, lock a Slack tool to a specific channel.
-- **Narrow or remove the Datadog MCP Server.** The Datadog MCP Server is enabled by default with access to all of its tools. You can turn off individual Datadog MCP Server tools for an agent, or turn off all of them so that the agent can use only the tools that you add. If you disable the Datadog MCP Server, the agent can't use its [skills](#skills).
-- **Scope the connections that tools use.** Tools that use a [connection][20] act with that connection's credentials. Grant each connection only the permissions it needs, and restrict who can use it. For details, see [Connection security considerations][21].
-
 ### Require approval before an agent takes action
 
 Agent Builder doesn't have a built-in approval step for individual tool calls. To require a person to approve an action before it runs, use a workflow approval step:
 
-1. Give the agent only the tools it needs to investigate, and have it return the action it recommends. To make the recommendation easy to use in later steps, define an [output schema](#agent-orchestration).
-1. Run the agent from a workflow with the **Run Agent** step.
+1. Give the agent only the tools it needs to investigate, and have it return the action it recommends. To use the recommendation in later steps, define an **Output Schema** in the **Run Agent** step.
 1. After the **Run Agent** step, add an approval step, followed by the steps that take the action.
+
+### Automatically assign agents to work items
+
+[Work Management][17] is Datadog's built-in ticketing tool for tracking human and agentic work. You can create custom agents to help triage and resolve your work, and automatically assign these agents to work items.
 
 ## Troubleshooting
 
@@ -185,7 +211,7 @@ Agent Builder doesn't have a built-in approval step for individual tool calls. T
 [9]: https://app.datadoghq.com/workflow
 [10]: https://app.datadoghq.com/app-builder/apps/list
 [11]: /account_management/audit_trail/
-[12]: /actions/actions_catalog/http-action/
+[12]: /actions/connections/http/
 [13]: /actions/workflows/trigger/#scheduled-triggers
 [14]: /actions/workflows/trigger/#monitor-triggers
 [15]: /actions/workflows/trigger/#incident-triggers
