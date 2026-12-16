@@ -18,6 +18,60 @@ To view information about the Observability Pipelines Workers running for an act
 1. To view the Workers' statuses and versions, click the {{< ui >}}Latest Deployment & Setup{{< /ui >}} tab.
 1. To see the Workers' logs, click the cog at the top right side of the page, then select {{< ui >}}View OPW Logs{{< /ui >}}. See [Logs Search Syntax][3] for details on how to filter your logs. To see logs for a specific Worker, add `@op_worker.id:<worker_id>` to the search query.<br>**Note**: If you are not seeing Observability Pipelines Worker logs, make sure you are [indexing Worker logs][10] to Log Management.
 
+## Use metrics to identify pipeline issues
+
+Use [pipeline metrics][30] to detect an issue and find the component causing it. The out-of-the-box [Observability Pipelines Overview][29] dashboard displays most of the metrics in this section. You can filter the dashboard by pipeline ID, host, Worker ID, and component.
+
+To get alerted when these issues occur, [enable the out-of-the-box monitors][35] for your pipeline. For recommended monitors and thresholds based on your pipeline's capacity, see [Observability Pipelines: A guide to sizing, scaling, and performance][33].
+
+### The pipeline is dropping data
+
+`pipelines.component_discarded_events_total`
+: Filter by `intentional:false` to see events dropped unintentionally. Any non-zero value means data loss. Group by `component_id` to find the component dropping events. Events dropped with `intentional:true`, such as by the Filter, Sample, or Quota processors, are expected.
+
+`pipelines.buffer_discarded_events_total`
+: Events dropped by a destination buffer. With `intentional:true`, the buffer is full and [configured to drop new events][34].
+
+### The pipeline is backed up
+
+Backpressure starts at a slow destination or processor and propagates upstream to the source. When it reaches the source, the source stops accepting new data.
+
+`pipelines.buffer_size_events` and `pipelines.buffer_max_size_events`, or `pipelines.buffer_size_bytes` and `pipelines.buffer_max_size_bytes`
+: A destination buffer that stays close to its maximum capacity means the destination can't keep up. Use the byte metrics if the buffer size is configured in bytes. To find out why, check the destination's [HTTP client errors](#http-client-errors). To absorb traffic spikes, [use a disk buffer][26] or increase the buffer size.
+
+`pipelines.component_received_events_total` and `pipelines.component_sent_events_total`
+: For a destination, a sent rate lower than the received rate means events are accumulating in the destination's buffer. Backpressure usually starts at a destination, so this gap is the earliest sign that the pipeline is backing up. For a source, a sent rate lower than the received rate means backpressure has reached the source and the components downstream of it are blocked.
+
+`pipelines.utilization`
+: A value close to `1` means the component is never idle and is likely the bottleneck. For a destination, check its buffer and [HTTP client errors](#http-client-errors). For a processor, check Worker CPU usage and [scale your Workers][27] if needed. If the bottleneck is a Sensitive Data Scanner processor, see [Best practices to optimize performance][28].
+
+`pipelines.source_send_latency_seconds`
+: A rising value means the source waits longer for the next component to accept events. To find the component causing the delay, check `pipelines.utilization` and the destination buffer metrics for the components downstream of the source.
+
+`pipelines.component_timed_out_events_total` and `pipelines.component_timed_out_requests_total`
+: Backpressure has reached the source. The source couldn't send events to the next component before the timeout, and returned an error to the client. Available for HTTP-based sources with a configured timeout, such as the Datadog Agent.
+
+#### HTTP client errors
+
+A destination that receives error responses retries some of the failed requests. A steady rate of errors fills the destination buffer and causes backpressure, even if most requests succeed. Group `pipelines.http_client_responses_total` by `status` to see the responses the destination receives:
+
+- `401` or `403`: An authentication or API key issue.
+- `429`: The destination service is rate limiting the Worker.
+- `5xx`: An issue with the destination service.
+
+For network issues, such as connection resets or timeouts, group `pipelines.http_client_errors_total` by `error_kind`. Then check the [Worker logs](#view-observability-pipelines-worker-stats-and-logs) for warnings and errors from the destination.
+
+### Workers are restarting or running out of resources
+
+`pipelines.stopped_total`
+: Group by `reason` to see if Workers stopped because of an error. When a Worker restarts, it loses the events in its memory buffers. To keep buffered events across restarts, [use a disk buffer][26]. Available in Worker version 2.26.1 and later.
+
+`pipelines.cpu_usage_seconds_total` and `pipelines.cpu_max_cores`
+: A per-second CPU usage rate close to the number of allocated cores means the Workers need more CPU. See [Best practices for scaling Observability Pipelines][27].
+
+`pipelines.resident_memory_used_bytes` and `pipelines.memory_max_bytes`
+: Memory usage close to the limit can cause the Worker to be stopped by the operating system or container runtime.
+
 ## Inspect events sent through your pipeline to identify setup issues
 
 If you can access your Observability Pipelines Workers locally, use the `tap` command to see the raw data sent through your pipeline's source and processors.
@@ -228,13 +282,7 @@ If you see `Source send interrupted mid-flight; pipeline may be overloaded or sh
 
 To investigate whether the interruption was due to a Worker restart or shutdown, try correlating the timestamp of the error with Worker lifecycle logs, such as `Vector has stopped`, `Shutting down...`, or with pod or container restart events around the same time.
 
-To investigate whether the error is due to backpressure, use the [Observability Pipelines Overview][29] dashboard to troubleshoot. You can filter by pipelines ID, host, Worker ID, and components. Check the following:
-
-1. Destination buffer utilization
-    - A buffer near its maximum capacity is a sign of backpressure. Consider [choosing a disk buffer][26] or increasing the buffer size to help absorb traffic spikes and mitigate backpressure. See [buffer metrics][25] to monitor buffer utilization.
-2. Worker CPU utilization
-    - Sustained high CPU usage on Workers during traffic spikes indicates the pipeline doesn't have enough compute capacity. See [Best practices for scaling Observability Pipelines][27] for guidance on sizing and autoscaling Workers.
-    - The Sensitive Data Scanner processor is CPU-intensive and can also cause high CPU usage. See [Best practices to optimize performance][28] for more information.
+To investigate whether the error is due to backpressure, see [The pipeline is backed up](#the-pipeline-is-backed-up) and [Workers are restarting or running out of resources](#workers-are-restarting-or-running-out-of-resources).
 
 ## General pipeline issues
 
@@ -305,7 +353,6 @@ If your log timestamps are in string format and your Databricks table has a time
 [22]: /observability_pipelines/destinations/databricks#convert-string-timestamps-to-timestamp-format
 [23]: /observability_pipelines/processors/generate_metrics/#convert-string-timestamp-to-timestamp-format
 [24]: /observability_pipelines/scaling_and_performance/buffering_and_backpressure/#destination-buffers
-[25]: /observability_pipelines/scaling_and_performance/buffering_and_backpressure/#buffer-metrics
 [26]: /observability_pipelines/scaling_and_performance/buffering_and_backpressure/#choosing-buffer-types
 [27]: /observability_pipelines/scaling_and_performance/best_practices_for_scaling_observability_pipelines/
 [28]: /observability_pipelines/processors/sensitive_data_scanner/?tab=libraryrules#best-practices-to-optimize-performance
@@ -313,3 +360,6 @@ If your log timestamps are in string format and your Databricks table has a time
 [30]: /observability_pipelines/monitoring_and_troubleshooting/pipeline_usage_metrics/?tab=sources#component-metrics
 [31]: /observability_pipelines/monitoring_and_troubleshooting/monitoring_pipelines/
 [32]: /getting_started/site/
+[33]: https://www.datadoghq.com/architecture/observability-pipelines-a-guide-to-sizing-scaling-and-performance/#monitoring-your-pipeline
+[34]: /observability_pipelines/scaling_and_performance/buffering_and_backpressure/#choosing-buffer-on-full-behavior
+[35]: /observability_pipelines/monitoring_and_troubleshooting/monitoring_pipelines/#enable-out-of-the-box-monitors
