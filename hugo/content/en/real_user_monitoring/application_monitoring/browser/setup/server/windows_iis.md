@@ -21,7 +21,9 @@ RUM Auto-Instrumentation works by injecting the RUM Browser SDK into the HTML re
 
 ## Prerequisites
 
-The [Datadog Agent][2] is installed and configured.
+- The [Datadog Agent][2] is installed and configured. Single-Step Instrumentation and Fleet Automation require Agent v7.88 or later.
+- For Single-Step Instrumentation and Fleet Automation, `iis-rum` must be included in `DD_APM_INSTRUMENTATION_LIBRARIES`.
+- If you previously installed the Datadog RUM module with the MSI installer, uninstall it before you use Single-Step Instrumentation or Fleet Automation. The `iis-rum` package cannot be installed while the MSI version is present. See [Uninstall](#uninstall).
 
 ## Setup
 
@@ -45,7 +47,7 @@ When you run the Agent installation with RUM enabled, Datadog:
    A RUM application is automatically created for you when you enable this option.
 
 4. Copy the generated installation command and run it in PowerShell as an administrator on your host.
-5. Restart IIS to begin collecting RUM sessions.
+5. Recycle the application pools (or restart IIS) to begin collecting RUM sessions.
 
 [101]: /tracing/trace_collection/single-step-apm/windows/
 [102]: https://app.datadoghq.com/fleet/install-agent/latest?platform=windows
@@ -61,7 +63,7 @@ Use this method to enable RUM on hosts that already run the Datadog Agent, witho
 2. Select the Windows hosts running IIS where you want to enable RUM.
 3. Enable **Real User Monitoring** and select or create the RUM application to use.
 4. Apply the changes. Fleet Automation installs the Datadog RUM module for IIS and pushes the RUM configuration to the selected hosts.
-5. Restart IIS to begin collecting RUM sessions.
+5. Recycle the application pools (or restart IIS) to begin collecting RUM sessions.
 
 [101]: /agent/fleet_automation/
 [102]: /remote_configuration/
@@ -92,7 +94,7 @@ Use this method if you need to configure sampling rates or application settings 
    3. Copy and run the config command shown for each IIS site that you want to inject RUM into.
 
 [101]: https://app.datadoghq.com/rum/list/create/
-[102]: /real_user_monitoring/guide/best-practices-for-rum-sampling/
+[102]: /real_user_monitoring/guide/sampling-browser-plans/
 [103]: https://rum-auto-instrumentation.s3.us-east-1.amazonaws.com/iis/latest/x64/injector_IIS.msi
 
 {{% /tab %}}
@@ -147,7 +149,8 @@ To connect RUM sessions and APM traces, you can configure `allowedTracingUrls` i
 If you notice that RUM is not being injected into HTML pages, consider the following potential causes:
 
 - **Content-Type mismatch**: RUM is injected only into HTML pages. If the `Content-Type` header does not correctly indicate `text/html`, the injection is skipped.
-
+- **Compressed responses**: HTML that the backend already compressed is not injected.
+- **RUM disabled in Agent configuration**: If `DD_RUM_ENABLED` is set to `false` in `application_monitoring.yaml`, injection is disabled, even if you configured the module manually.
 
 ## Uninstall
 

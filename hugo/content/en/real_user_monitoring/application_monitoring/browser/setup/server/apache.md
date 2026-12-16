@@ -21,13 +21,14 @@ RUM Auto-Instrumentation works by injecting the RUM Browser SDK into the HTML re
 
 ## Prerequisites
 
-The [Datadog Agent][2] is installed and configured.
+- The [Datadog Agent][2] is installed and configured. Single-Step Instrumentation and Fleet Automation require Agent v7.87 or later.
+- Apache HTTP Server 2.4 on Linux (amd64 or arm64). Other Apache versions are not supported and are skipped with the `unsupported_httpd_version` reason.
 
 ## Setup
 
 Choose your preferred setup method.
 
-**Note**: Apache HTTP Server must be restarted regardless of which instrumentation method is used.
+**Note**: With every setup method, you must fully stop and start Apache HTTP Server the first time you activate the module. A graceful restart or reload of a running server does not load the module. Later configuration changes only require a graceful restart.
 
 {{< tabs >}}
 {{% tab "Single-Step Instrumentation" %}}
@@ -47,7 +48,7 @@ When you run the Agent installation with RUM enabled, Datadog:
    A RUM application is automatically created for you when you enable this option.
 
 4. Copy the generated installation command and run it on your host.
-5. Restart Apache HTTP Server to begin collecting RUM sessions.
+5. Stop and start Apache HTTP Server to begin collecting RUM sessions. A graceful restart or reload does not load the module the first time.
 
 [101]: /tracing/trace_collection/single-step-apm/
 [102]: https://app.datadoghq.com/fleet/install-agent/latest?platform=overview
@@ -63,7 +64,7 @@ Use this method to enable RUM on hosts that already run the Datadog Agent, witho
 2. Select the hosts running Apache HTTP Server where you want to enable RUM.
 3. Enable **Real User Monitoring** and select or create the RUM application to use.
 4. Apply the changes. Fleet Automation installs the Datadog httpd module and pushes the RUM configuration to the selected hosts.
-5. Restart Apache HTTP Server to begin collecting RUM sessions.
+5. Stop and start Apache HTTP Server to begin collecting RUM sessions. A graceful restart or reload does not load the module the first time.
 
 [101]: /agent/fleet_automation/
 [102]: /remote_configuration/
@@ -78,7 +79,7 @@ Use this method if you need to configure sampling rates or application settings 
 2. Select {{< ui >}}Auto-Instrumentation{{< /ui >}} and {{< ui >}}Apache httpd{{< /ui >}}.
 3. Configure your application parameters. See [guidance on configuring sampling][102].
 4. Copy and run the installer command to load the Datadog httpd module with the RUM SDK Injector onto httpd.
-5. After the installer successfully installs the SDK Injector, restart Apache HTTP Server to begin collecting RUM sessions.
+5. After the installer successfully installs the SDK Injector, stop and start Apache HTTP Server to begin collecting RUM sessions. A graceful restart or reload does not load the module the first time.
 6. (Optional) To verify the module is successfully injecting the RUM Browser SDK into HTML pages, check the error logs for relevant messages. The module logs important steps during the injection process. Confirm that Apache HTTP Server is configured with at least the `info` log level.
 
 [101]: https://app.datadoghq.com/rum/list
@@ -125,7 +126,7 @@ Use this method if you cannot run the installation script or need full control o
 
 ### Restart Apache HTTP Server
 
-1. Restart Apache HTTP Server to begin collecting data for your Datadog RUM application. By default, the RUM SDK is injected into all HTML documents. You may need to clear your browser cache.
+1. Stop and start Apache HTTP Server to begin collecting data for your Datadog RUM application. A graceful restart or reload does not load the module the first time. By default, the RUM SDK is injected into all HTML documents. You may need to clear your browser cache.
 2. (Optional) To verify the module is successfully injecting the RUM Browser SDK into HTML pages, check the httpd error logs for relevant messages. The module logs important steps during the injection process. Confirm that Apache HTTP Server is configured with at least the `info` log level.
 
 [101]: https://rum-auto-instrumentation.s3.amazonaws.com/httpd/latest/mod_datadog-amd64.zip
@@ -135,9 +136,17 @@ Use this method if you cannot run the installation script or need full control o
 
 ## Updating your RUM application
 
+How you update your RUM settings depends on your setup method.
+
+### Single-Step Instrumentation and Fleet Automation
+
+RUM settings are stored as `DD_RUM_*` keys in `/etc/datadog-agent/application_monitoring.yaml`. After you edit the file, gracefully restart Apache HTTP Server to apply the changes.
+
+### Managed Instrumentation
+
 You can update your RUM application settings at any time. From the [Application Management][4] list, select your RUM application and navigate to the {{< ui >}}SDK Configuration{{< /ui >}} page. Click {{< ui >}}Save Changes{{< /ui >}} after making updates.
 
-### Sampling rates
+#### Sampling rates
 
 Adjust the slider or enter a specific percentage in the input box for Session Sampling or Session Replay Sampling. Copy and paste the configuration snippet to your `/opt/datadog-httpd/datadog.conf` file.
 
@@ -150,9 +159,22 @@ Adjust the slider or enter a specific percentage in the input box for Session Sa
 If you notice that RUM is not being injected into HTML pages, consider the following potential causes:
 
 - **Content-Type mismatch**: RUM is injected only into HTML pages. If the `Content-Type` header does not correctly indicate `text/html`, the injection is skipped.
-
+- **Compressed responses**: HTML that the backend already compressed is not injected.
+- **RUM disabled in Agent configuration**: If `DD_RUM_ENABLED` is set to `false` in `/etc/datadog-agent/application_monitoring.yaml`, injection is disabled, even if you configured the module manually.
 
 ## Uninstall
+
+### Single-Step Instrumentation and Fleet Automation
+
+1. Remove the Datadog httpd module package:
+
+   ```shell
+   sudo datadog-installer remove datadog-apm-library-httpd
+   ```
+
+2. Stop and start Apache HTTP Server.
+
+### Managed Instrumentation
 
 To manually remove RUM from your auto-instrumented web server:
 
