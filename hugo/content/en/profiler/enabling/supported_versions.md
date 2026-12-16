@@ -5,6 +5,9 @@ further_reading:
 - link: "/profiler/enabling"
   tag: "Documentation"
   text: "Enabling Profiler"
+- link: "/real_user_monitoring/enrich_rum_data/collect_frontend_profiles/"
+  tag: "Documentation"
+  text: "Collect Frontend Profiles"
 ---
 
 The following tables summarize the features available for each language runtime.
@@ -49,6 +52,20 @@ The following table outlines additional profiling features by language. For full
 | {{< ci-details title="Timeline View" >}}Surface time-based patterns and work distribution over the period of a span. <a href="/profiler/connect_traces_and_profiles/#span-execution-timeline-view">Learn more</a>{{< /ci-details >}}   | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | |
 | {{< ci-details title="Memory Leaks" >}}A guided workflow to assist in investigating memory leaks. <a href="/profiler/guide/solve-memory-leaks/">Learn more</a>{{< /ci-details >}}   | {{< X >}} | | {{< X >}} | | {{< X >}} | {{< X >}} | | |
 
+## Frontend and mobile (RUM)
+
+Datadog [Real User Monitoring (RUM)][22] supports profiling for Chromium-based browsers, iOS, and Android applications.
+
+| | [Chromium-based browsers][23] | [iOS][24] | [Android][25] |
+|---|:---:|:---:|:---:|
+| **Availability** | General Availability | {{< tooltip glossary="preview" case="title" >}} | {{< tooltip glossary="preview" case="title" >}} |
+| **Minimum runtime version** | Chromium-based browsers supporting the [JS Self-Profiling API][26] | iOS 15+ (not available on macOS) | Android 15 (API level 35)+ |
+| **Feature-complete runtime version** | Chromium-based browsers supporting the [JS Self-Profiling API][26] | iOS 15+ | Android 16 (API level 36)+ |
+| **Minimum SDK version** | Browser SDK 6.12+ | iOS SDK 3.6.0+ | Android SDK 3.16.0+ |
+| **Feature-complete SDK version** | [latest][27] (7.20.0+ for early page load collection) | [latest][28] (3.14.0+ for continuous profiling) | [latest][29] |
+| **Profile types** | JavaScript execution | Wall time | CPU, ANR system traces (Android 16+) |
+| **Supported RUM events** | Views, actions, vitals, long tasks | Application launch (TTID, TTFD), application hangs, long tasks, Critical Operations | Application launch (TTID, TTFD), ANRs, long tasks, Critical Operations |
+
 ## Further reading
 
 {{< partial name="whats-next/whats-next.html" >}}
@@ -74,3 +91,11 @@ The following table outlines additional profiling features by language. For full
 [19]: /profiler/connect_traces_and_profiles/#endpoint-profiling
 [20]: /profiler/connect_traces_and_profiles/#span-execution-timeline-view
 [21]: https://go.dev/doc/devel/release
+[22]: /real_user_monitoring/enrich_rum_data/collect_frontend_profiles/
+[23]: /real_user_monitoring/enrich_rum_data/collect_frontend_profiles/?platform=browser
+[24]: /real_user_monitoring/enrich_rum_data/collect_frontend_profiles/?platform=ios
+[25]: /real_user_monitoring/enrich_rum_data/collect_frontend_profiles/?platform=android
+[26]: https://developer.mozilla.org/en-US/docs/Web/API/JS_Self-Profiling_API
+[27]: https://github.com/DataDog/browser-sdk/releases
+[28]: https://github.com/DataDog/dd-sdk-ios/releases
+[29]: https://github.com/DataDog/dd-sdk-android/releases

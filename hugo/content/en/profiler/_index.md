@@ -87,6 +87,9 @@ Profiling your service to visualize all your stack traces in one place takes jus
   {{< image-card href="/profiler/enabling/full_host/" src="integrations_logos/rust.png" alt="Rust" >}}
   {{< image-card href="/profiler/enabling/full_host/" src="integrations_logos/c.png" alt="C" >}}
   {{< image-card href="/profiler/enabling/full_host/" src="integrations_logos/cpp.png" alt="C++" >}}
+  {{< image-card href="/real_user_monitoring/enrich_rum_data/collect_frontend_profiles/?platform=browser" src="integrations_logos/javascript_large.svg" alt="Chromium-based browsers" title="Chromium-based browsers" image_width="110" >}}
+  {{< image-card href="/real_user_monitoring/enrich_rum_data/collect_frontend_profiles/?platform=ios" src="integrations_logos/ios_large.svg" alt="iOS" title="iOS" image_width="110" >}}
+  {{< image-card href="/real_user_monitoring/enrich_rum_data/collect_frontend_profiles/?platform=android" src="integrations_logos/android_large.svg" alt="Android" title="Android" image_width="110" >}}
 {{< /card-grid >}}
 
 ### Deploy to the entire host
