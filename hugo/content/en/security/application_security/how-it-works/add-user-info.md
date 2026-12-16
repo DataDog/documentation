@@ -1141,13 +1141,20 @@ This will open a menu in which you may define your custom WAF rule. By selecting
 
 {{< img src="security/application_security/threats/custom-waf-rule-form.png" alt="Custom WAF rule form with the Business Logic category selected, showing the Rule type input and the Inferred Type from Endpoint toggle" style="width:50%;" >}}
 
-To track business activity across many endpoints with one broad rule, turn on {{< ui >}}Inferred Type from Endpoint{{< /ui >}} below the rule type input. You don't need to pick an event type: Datadog infers it for each request that matches the rule. If the request already has a business logic event type (for example, from SDK custom event tracking or another business logic rule), Datadog reuses it. Otherwise, if API Security recognizes a standard event on the endpoint, such as `users.login.success` or `users.signup`, Datadog uses that type. Otherwise, Datadog derives the type from the HTTP method and route, in lowercase with non-alphanumeric characters replaced by `_`. For example, `POST /blog` becomes `post_blog`, and `GET /users/{id}/orders` becomes `get_users_id_orders`. In the custom rules list, these rules show the type as {{< ui >}}Inferred from Endpoint{{< /ui >}}. When creating the rule through the API, set the `type` tag to `_auto`.
+To track business activity across many endpoints with one broad rule, turn on {{< ui >}}Inferred Type from Endpoint{{< /ui >}} below the rule type input. You don't need to pick an event type. Datadog infers it for each request that matches the rule, in this order:
+
+1. If the request already has a business logic event type (for example, from SDK custom event tracking or another business logic rule), Datadog reuses it.
+2. If API Security recognizes a standard event on the endpoint, such as `users.login.success` or `users.signup`, Datadog uses that type.
+3. Otherwise, Datadog derives the type from the HTTP method and route, in lowercase with non-alphanumeric characters replaced by `_`. For example, `POST /blog` becomes `post_blog`, and `GET /users/{id}/orders` becomes `get_users_id_orders`.
+
+In the custom rules list, these rules show the type as {{< ui >}}Inferred from Endpoint{{< /ui >}}. When you [create the rule through the API][16], set `type` to `_auto` in the rule's `tags` object.
 
 Once saved, the rule is deployed to instances of the service that have Remote Configuration enabled.
 
 
 [1]: /tracing/guide/remote_config
 [2]: https://app.datadoghq.com/security/appsec/in-app-waf?config_by=custom-rules
+[16]: /api/latest/application-security/#create-a-waf-custom-rule
 
 ## Automatic user activity event tracking
 
