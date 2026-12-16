@@ -10,11 +10,6 @@ further_reading:
   text: "Introducing Supply-Chain Firewall: Protecting Developers from Malicious Open Source Packages"
 ---
 
-{{< callout url=https://docs.google.com/forms/d/1Xqh5h1n3-jC7au2t30fdTq732dkTJqt_cb7C7T-AkPc/viewform?edit_requested=true
- btn_hidden="false" header="Join the Preview!">}}
-Supply Chain Firewall is in preview. Preview access is required to use the SCFW CLI, Explorer, and organization policies.
-{{< /callout >}}
-
 Supply Chain Firewall (SCFW) prevents malicious open source packages from entering your development environments at the point of installation, before they reach repositories or CI/CD pipelines.
 
 SCFW wraps supported package manager commands (`npm`, `pip`, `poetry`, `uv`, `pnpm`, `yarn`, and `bun`). SCFW evaluates each package in an installation command in this order:
