@@ -40,27 +40,27 @@ This change affects you if you use application keys to create, modify, or run Sy
 
 ### Find where application keys are used
 
-Before you migrate, find each workload that sends application keys to the Synthetics API. Use the methods below that are available to your organization. Each one covers a different part of the picture, so combine them for a complete inventory.
+Before you migrate, find each workload that sends application keys to the Synthetics API. Use the following methods that are available to your organization, and combine them for a complete inventory.
 
 #### Check when each key was last used
 
 In [**Organization Settings** > **Application Keys**][21], review the **Last used** column. A timestamp means the key made a request recently. The timestamp covers the past 30 days, or the past 90 days if your organization has Audit Trail enabled. An empty value can mean the key was never used, or that it was last used before that period. For details, see [Check when a key was last used][22].
 
-The **Last used** column is available to all organizations, but it shows only that a key was used, not which workload used it. To identify the workloads, use the methods in the following sections.
+The **Last used** column is available to all organizations, but it shows only that a key was used, not which API or workload used it. To identify the workloads, use the methods in the following sections.
+
+#### Use Audit Trail
+
+If your organization has [Audit Trail][23] enabled, Audit Trail records a request event for each call to the Datadog API. In the [Audit Trail explorer][24], filter request events to Synthetics API endpoints, then narrow the results by the application key ID to see the requests each key made. The key ID is shown in [**Organization Settings** > **Application Keys**][21].
 
 #### Find CI pipelines that run tests
 
-In the [Synthetic Monitoring & Testing Results Explorer][25], select the **CI Batches** event type. Each batch corresponds to an API call that triggered tests, such as a `datadog-ci synthetics run-tests` command in a CI pipeline. Open a batch, or group batches by the **CI** and **Git** facets, such as **Pipeline Name**, **Pipeline URL**, **Job Name**, and **Repository URL**, to list the pipelines and repositories that trigger tests. This view is available without Audit Trail. For more information about the available facets, see [Search Test Batches][26].
+In the [Synthetic Monitoring & Testing Results Explorer][25], select the **CI Batches** event type. Each batch corresponds to an API call that triggered tests, such as a `datadog-ci synthetics run-tests` command in a CI pipeline. Open a batch to see its details. To list the pipelines and repositories that trigger tests, group batches by **CI** and **Git** facets, such as **Pipeline Name**, **Pipeline URL**, **Job Name**, and **Repository URL**. This view is available without Audit Trail. For more information about the available facets, see [Search Test Batches][26].
 
 Batches don't show which credential triggered them. Check the credential each pipeline uses, and migrate the pipelines that use an application key.
 
 #### Review test version history
 
-[Version History][27] records each change to a Synthetic test, including the user who made it. Without Audit Trail, Version History covers the past 30 days. Review recent changes to find tests that are updated by automation, such as Terraform or scripts that call the API, then check the credential that automation uses.
-
-#### Use Audit Trail
-
-If your organization has [Audit Trail][23] enabled, Audit Trail records a request event for each call to the Datadog API. In the [Audit Trail explorer][24], filter request events to Synthetics API endpoints, then narrow the results by the application key ID to see the requests each key made. The key ID is shown in [**Organization Settings** > **Application Keys**][21].
+[Version History][27] records each change to a Synthetic test, including the user who made it. Version History covers the past 30 days, or the past 90 days if your organization has Audit Trail enabled. Review recent changes to find tests that automation updates, such as Terraform or scripts that call the API, then check the credential that automation uses.
 
 #### Search your configuration
 
@@ -80,7 +80,7 @@ Because access tokens can be set in these same places, check the prefix of each 
 | `ddapp_` | Application key | Migrate |
 | No prefix | Application key created before identifiable prefixes were introduced | Migrate |
 
-Compare the keys you find with the keys that have a recent **Last used** timestamp. A key with a recent timestamp that you can't match to a known workload might be used somewhere you haven't searched yet.
+Compare the keys you find with the keys that have a recent **Last used** timestamp. A key with a recent timestamp that you can't match to a known workload is used somewhere you haven't searched yet.
 
 ### Why this change
 
