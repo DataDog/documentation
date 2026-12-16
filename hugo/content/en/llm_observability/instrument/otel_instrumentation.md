@@ -952,7 +952,7 @@ After Datadog processes the span, you can group metrics such as `ml_obs.span.llm
 Notes:
 
 - Set `_dd.ml_obs.cost_tags` to a JSON array of tag keys. Datadog also accepts an OpenTelemetry string array attribute or a comma-separated string.
-- Each key must match a tag on the same span. Datadog skips keys that have no matching tag, and flags the span with the `otel_warning_cost_tag_not_on_span` [mapping warning](#troubleshooting-mapping-warnings).
+- Each key must match a tag on the same span. Datadog skips keys that have no matching tag, and flags the span with the `otel_warning_cost_tag_not_on_span` warning. See the [Mapping warning reference](#mapping-warning-reference) section.
 - Cost tags apply only to `llm`, `tool`, and `embedding` spans.
 - Datadog merges these keys with any `cost_tags` that you set in `_dd.ml_obs.metadata` under the `_dd` key.
 - Use tags with bounded values. Tags with high-cardinality values, such as user IDs or request IDs, can be truncated or omitted from the metrics.
