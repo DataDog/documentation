@@ -1078,8 +1078,9 @@ dl {
 
 // Cross-document view transitions between Hugo and Astro pages. Both sites
 // must opt in for a transition to run, and matching names let the header and
-// left nav swap in place instead of with the rest of the page. Keep in sync
-// with the view transition rules in astro/src/styles/global.css.
+// left nav swap in place instead of with the rest of the page. The names
+// both sites use must match the view transition rules in
+// astro/src/styles/global.css.
 @view-transition {
     navigation: auto;
 }
