@@ -1,47 +1,46 @@
 ---
-description: React Native アプリケーションを監視するためのガイドです。
+description: ハイブリッド React Native アプリケーションの監視ガイド。
 further_reading:
 - link: /monitors/create/types/real_user_monitoring/
   tag: ドキュメント
-  text: RUM モニターについて
-title: ハイブリッド React Native アプリケーションのモニタリング
+  text: RUM モニターについて学ぶ
+title: ハイブリッド React Native アプリケーションを監視する
 ---
+## 概要 {#overview}
 
-## 概要
+React Native は、Android と iOS の両方でネイティブに実行できるハイブリッドモバイルアプリケーションを開発するための JavaScript フレームワークです。
 
-React Native は、Android と iOS の両方でネイティブに動作するハイブリッドモバイルアプリケーションを開発できる JavaScript フレームワークです。
+React Native で構築されたハイブリッドアプリケーションがある場合、Datadog を使用して、ネイティブの Android または iOS 側と React Native 側の両方から同じアプリケーションを監視できます。
 
-ハイブリッドアプリケーションが React Native で構築されている場合、Datadog を使用して、同じアプリケーションをネイティブ (Android または iOS) と React Native の両方の側面からモニタリングできます。
+これら両方のソースからの RUM イベントは、Datadog RUM において同じアプリケーションおよび同じソースからのものとして報告されます。
 
-これら両方のソースからの RUM イベントは、Datadog RUM 上では同じアプリケーション・同じソースからのイベントとして報告されます。
+## 制限事項 {#limitations}
 
-## 制限
+- **エラー、リソース、およびインタラクションの追跡**については、SDK は以下の方法で機能します。
+  - *自動インスツルメンテーション*による方法: 一部の React クラスとメソッドは、これを自動化するために変更されます。JavaScript のエラー、リソース、およびインタラクションの自動インスツルメンテーションは、JavaScript コードからのみ開始できます。
+  - *手動インスツルメンテーション*による方法：たとえば、アプリをクラッシュさせることはないものの、エラーとみなすものを報告したい場合などです。
+- ネイティブ側と React Native 側の両方で SDK を個別に初期化することなく、コア SDK の同じインスタンスを共有できます。これにより、ネイティブ側または React Native 側のいずれかでネイティブ SDK を初期化すると(`DdSdkReactNative.initialize`を呼び出します)、両方の側で初期化され、イベントが同じ RUM セッションに表示されます。React Native はデフォルトのコアインスタンスを使用します。つまり、両方の側で*手動インスツルメンテーション*を使用できますが、*自動インスツルメンテーション*は SDK が初期化された側でのみ有効になります。
+- Datadog RUM イベントまたはログは、初期化後にのみ報告できます。SDK をまだ初期化していない場合、イベントやログは送信されません。
+- RUM セッションのソース属性は変更できず、すべての RUM イベントが同じソースとして表示されます。
 
-- **エラー、リソース、インタラクションのトラッキング**に関して、SDK は次の方法で動作できます。
-  - 自動インスツルメンテーション (*auto-instrumentation*): 一部の React クラスやメソッドを修正し、自動化を行います。JavaScript のエラー、リソース、インタラクションの自動インスツルメンテーションは、JavaScript コードからのみ開始できます。
-  - 手動インスツルメンテーション (*manual instrumentation*): たとえば、アプリがクラッシュはしないもののエラーだとみなしたい事象を報告したい場合などに使用します。
-- コア SDK の同じインスタンスを、ネイティブ側と React Native 側の両方で共有でき、両側で別々に初期化する必要はありません。これにより、ネイティブ側でネイティブ SDK を初期化するか、React Native 側で `DdSdkReactNative.initialize` を呼び出すことで初期化を行うかにかかわらず、どちらでも SDK が初期化され、同じ RUM セッションにイベントが表示されます。React Native はデフォルトのコアインスタンスを使用します。つまり、両側で手動インスツルメンテーションを使用できますが、自動インスツルメンテーションは SDK を初期化した側でのみ有効になります。
-- Datadog RUM イベントやログは、初期化後にのみ報告できます。まだ SDK を初期化していない場合、イベントやログは送信されません。
-- RUM セッションのソース属性は変更できず、すべての RUM イベントは同じソース下に表示されます。
+## ネイティブコンテンツを含む React Native アプリを監視する {#monitor-react-native-apps-with-native-content}
 
-## ネイティブコンテンツを含む React Native アプリのモニタリング
+ネイティブコンテンツを含む React Native アプリの監視を開始する前に、React Native SDK を初期化する必要があります。
 
-ネイティブコンテンツを含む React Native アプリをモニタリングする前に、React Native SDK を初期化する必要があります。
+### React Native SDK を初期化する {#initialize-the-react-native-sdk}
 
-### React Native SDK の初期化
+React Native 側とネイティブ側の両方で SDK を初期化するには、[React Native Monitoring ドキュメント][1]に従います。
 
-React Native とネイティブの両方で SDK を初期化するには、[React Native Monitoring のドキュメント][1]を参照してください。
+この設定により、ログ、トレース、RUM のためにネイティブ SDK と React Native SDK の両方を呼び出すことができます。
 
-このセットアップにより、ログ、トレース、RUM をネイティブ SDK と React Native SDK の両方で呼び出すことができます。
-
-React Native 側で初めて SDK を初期化する前に、ネイティブ側で Datadog SDK を使用したことがない場合は、このソリューションを推奨します。
+React Native 側で SDK を初期化する前にネイティブ側で SDK を使用したことがない場合は、この方法を推奨します。
 
 {{< tabs >}}
 {{% tab "Android" %}}
-Android では、`android/app/build.gradle` ファイルの依存関係に Datadog Android SDK を追加します。
+Android では、`android/app/build.gradle`ファイルの依存関係に Datadog Android SDK を追加します。
 
 ```java
-// バージョンは @datadog/mobile-react-native によって設定されます
+// The version is set by @datadog/mobile-react-native
 implementation "com.datadoghq:dd-sdk-android-rum"
 implementation "com.datadoghq:dd-sdk-android-logs"
 implementation "com.datadoghq:dd-sdk-android-trace"
@@ -51,54 +50,54 @@ implementation "com.datadoghq:dd-sdk-android-webview"
 {{% /tab %}}
 {{% tab "iOS" %}}
 
-iOS では、Objective C ファイルで使用するために ios/Podfile の依存関係に Datadog iOS SDK を追加します。
+iOS では、Objective C ファイルで使用するために、ios/Podfile の依存関係に Datadog iOS SDK を追加します。
 
 ```ruby
-# バージョンが node_modules/@datadog/mobile-react-native/DatadogSDKReactNative.podspec のものと一致していることを確認してください
+# Make sure the version matches the one from node_modules/@datadog/mobile-react-native/DatadogSDKReactNative.podspec
 pod 'DatadogSDKObjc', '~> 2.5.0'
 ```
 
 {{% /tab %}}
 {{< /tabs >}}
 
-### ネイティブ RUM ビューのトラッキング
+### ネイティブ RUM ビューの追跡 {#tracking-native-rum-views}
 
-`react-navigation` などのナビゲーションライブラリを使用して React Native アプリを開発している場合、`nativeViewTracking` 構成オプションを使用すると、重複するビューが多数作成されることがあります。
+`react-navigation`のような React Native アプリ用のナビゲーションライブラリを使用している場合、`nativeViewTracking`設定オプションを使用すると、重複したビューが多数作成されます。
 
-その場合は、ネイティブ RUM ビューを手動でトラッキングしてください。[iOS][2] および [Android][3] のドキュメントを参照してください。
+その場合は、ネイティブ RUM ビューを手動で追跡します。[iOS][2]および[Android][3]のドキュメントを参照します。
 
-### ネイティブ RUM リソースのトラッキング
+### ネイティブ RUM リソースの追跡 {#tracking-native-rum-resources}
 
-バックエンドとのトレースを有効にしている場合、ネイティブ RUM リソースのファーストパーティホストは、React Native RUM リソースと同じです。
+バックエンドでトレーシングを有効にしている場合、ネイティブ RUM リソースのファーストパーティホストは、React Native RUM リソースと同じになります。
 
 {{< tabs >}}
 {{% tab "Android" %}}
 
-OkHttp を使用している場合は、Datadog のインターセプターを使って[ネットワークリクエストを自動的にトラッキング][1]できます。あるいは[リソースを手動でトラッキング][2]することもできます。
+OkHttp を使用している場合は、Datadog のインターセプターを使用して[ネットワークリクエストを自動的に追跡][1]できます。または、[リソースを手動で追跡][2]することもできます。
 
-[1]: https://docs.datadoghq.com/ja/real_user_monitoring/ios/advanced_configuration/?tab=objectivec#automatically-track-network-requests
-[2]: https://docs.datadoghq.com/ja/real_user_monitoring/android/advanced_configuration/?tab=kotlin#automatically-track-network-requests
+[1]: https://docs.datadoghq.com/ja/real_user_monitoring/setup/enable_rum/track_network_requests/?platform=ios#automatically-track-network-requests
+[2]: https://docs.datadoghq.com/ja/real_user_monitoring/setup/enable_rum/track_network_requests/?platform=android#automatically-track-network-requests
 
 {{% /tab %}}
 {{% tab "iOS" %}}
 
-`URLSession` をモニタリングしてネットワークリクエストをトラッキングできます。[ネットワークリクエストを自動的にトラッキングする方法][3]を参照してください。
+`URLSession`を監視することで、ネットワークリクエストを追跡できます。[ネットワークリクエストを自動的に追跡][3]する方法の詳細を参照します。
 
-[3]: https://docs.datadoghq.com/ja/real_user_monitoring/android/advanced_configuration/?tab=kotlin#custom-resources
+[3]: https://docs.datadoghq.com/ja/real_user_monitoring/setup/enable_rum/track_network_requests/?platform=android#manually-track-network-requests
 {{% /tab %}}
 {{< /tabs >}}
 
-### 制限
+### 制限事項 {#limitations-1}
 
-ネイティブコードで Datadog SDK に依存する部分がある場合は、そのコードを React Native 側で SDK を初期化した**後**に実行するようにしてください。React Native 側で SDK を初期化すると、ネイティブ側でも SDK が初期化されます。
+Datadog SDK に依存するネイティブコードを記述する場合は、React Native 側で SDK を初期化した**後**にそのコードを実行するようにしてください。React Native 側で SDK を初期化すると、ネイティブ側でも初期化されます。
 
-## ネイティブアプリを React Native スクリーンと一緒にモニタリングする
+## React Native の画面を含むネイティブアプリを監視する {#monitor-native-apps-with-react-native-screens}
 
-ネイティブコンテンツを含む React Native アプリをモニタリングする前に、React Native SDK を初期化する必要があります。
+ネイティブコンテンツを含む React Native アプリの監視を開始する前に、React Native SDK を初期化する必要があります。
 
-### React Native SDK の初期化
+### React Native SDK を初期化する {#initialize-the-react-native-sdk-1}
 
-以下のコマンドオプションを使用して React Native Datadog SDK をインストールします。
+以下のコマンドオプションを使用して、React Native Datadog SDK をインストールします。
 
 ```shell
 yarn add @datadog/mobile-react-native
@@ -113,176 +112,176 @@ npm install @datadog/mobile-react-native
 {{< tabs >}}
 {{% tab "Android" %}}
 
-`android/app/build.gradle` ファイルの依存関係に Datadog Android SDK を追加します。
+`android/app/build.gradle`ファイル内の依存関係に Datadog Android SDK を追加します。
 
 ```gradle
-// バージョンは @datadog/mobile-react-native によって設定されます
+// The version is set by @datadog/mobile-react-native
 implementation "com.datadoghq:dd-sdk-android-rum"
 implementation "com.datadoghq:dd-sdk-android-logs"
 implementation "com.datadoghq:dd-sdk-android-trace"
 implementation "com.datadoghq:dd-sdk-android-webview"
 ```
 
-ネイティブ側で SDK を初期化します。手順については公式 [Android][1] ドキュメントを参照してください。
+ネイティブ側で SDK を初期化します。手順については、公式の[Android][1]ドキュメントを参照します。
 
-[1]: /ja/real_user_monitoring/mobile_and_tv_monitoring/android/setup/?tab=kotlin
+[1]: /ja/real_user_monitoring/setup/install/?platform=android
 
 {{% /tab %}}
 {{% tab "iOS" %}}
 
-ネイティブ側で SDK を初期化します。手順については公式 [iOS][1] ドキュメントを参照してください。
+ネイティブ側で SDK を初期化します。手順については、公式の[iOS][1]ドキュメントを参照します。
 
-[1]: /ja/real_user_monitoring/mobile_and_tv_monitoring/ios/setup/?tab=cocoapods
+[1]: /ja/real_user_monitoring/setup/install/?platform=ios
 
 {{% /tab %}}
 {{< /tabs >}}
 
-### React Native RUM ビューのインスツルメンテーション
+### React Native RUM ビューの計測 {#instrumenting-react-native-rum-views}
 
 {{< tabs >}}
 {{% tab "Android" %}}
 
-ナビゲーションライブラリによって作成されるネイティブビューを除外するには、`ComponentPredicate` を使用します。
+`ComponentPredicate`を使用して、ナビゲーションライブラリによって作成されたネイティブビューを除外します。
 
 ```kotlin
-// ビュートラッキングの戦略に合わせて Fragment の型を調整してください
+// Adapt the Fragment type to your View tracking strategy
 class RNComponentPredicate : ComponentPredicate<Fragment> {
-override fun accept(component: Fragment): Boolean {
-// React Native のスクリーンビューを除外
-if (component.javaClass.name.startsWith("com.swmansion.rnscreens")) {
-return false
-}
-if (component.javaClass.name.startsWith("com.facebook.react")) {
-return false
-}
-return true
+    override fun accept(component: Fragment): Boolean {
+        // Identify and drop react native screen views
+        if (component.javaClass.name.startsWith("com.swmansion.rnscreens")) {
+            return false
+        }
+        if (component.javaClass.name.startsWith("com.facebook.react")) {
+            return false
+        }
+        return true
+    }
+
+    override fun getViewName(component: Fragment): String? {
+        return null
+    }
 }
 
-override fun getViewName(component: Fragment): String? {
-return null
-}
-}
-
-// RUM 設定で使用します
+// Use it in your RUM configuration
 rumConfiguration.useViewTrackingStrategy(FragmentViewTrackingStrategy(true, RNComponentPredicate()))
 ```
-その後、`@datadog/mobile-react-navigation` を使用してビューをトラッキングします。
+次に、`@datadog/mobile-react-navigation`を使用してビューを追跡します。
 
-ProGuard の難読化を有効にしている場合は、リリースビルドでターゲットパッケージが難読化されないようにルールを追加してください。
+ProGuard 難読化を有効にしている場合は、リリースビルドでターゲットパッケージが難読化されないようにルールを追加します。
 
 {{% /tab %}}
 {{% tab "iOS" %}}
 
-ナビゲーションライブラリによって作成されるネイティブビューを除外するため、`UIKitRUMViewsPredicate` を使用します。
+`UIKitRUMViewsPredicate`を使用して、ナビゲーションライブラリによって作成されたネイティブビューを除外します。
 
 ```swift
 class RNHybridPredicate: UIKitRUMViewsPredicate {
-var defaultPredicate = DefaultUIKitRUMViewsPredicate()
+    var defaultPredicate = DefaultUIKitRUMViewsPredicate()
 
-func rumView(for viewController: UIViewController) -> RUMView? {
-let canonicalClassName = NSStringFromClass(type(of: viewController))
-// RN Views を除外
-if (canonicalClassName.starts(with: "RN")) {
-return nil
+    func rumView(for viewController: UIViewController) -> RUMView? {
+        let canonicalClassName = NSStringFromClass(type(of: viewController))
+        // Dropping RN Views
+        if (canonicalClassName.starts(with: "RN")) {
+            return nil
+        }
+
+        return defaultPredicate.rumView(for: viewController)
+    }
 }
 
-return defaultPredicate.rumView(for: viewController)
-}
-}
-
-// RUM 設定で使用します
+// Use it in your RUM configuration
 let rumConfiguration = RUM.Configuration(
-applicationID: applicationId,
-uiKitViewsPredicate: RNHybridPredicate(),
+    applicationID: applicationId,
+    uiKitViewsPredicate: RNHybridPredicate(),
 )
 ```
 
 {{% /tab %}}
 {{< /tabs >}}
 
-### React Native エラー、インタラクション、リソースのインスツルメンテーション
+### React Native のエラー、インタラクション、リソースの計測 {#instrumenting-react-native-errors-interactions-and-resources}
 
-`DatadogProvider` コンポーネントで React Native アプリをラップすると、React Native RUM のエラー、インタラクション、およびリソースが自動的に登録されます。
+React Native アプリを`DatadogProvider`コンポーネントでラップすると、React Native RUM のエラー、インタラクション、リソースが自動的に登録されます。
 
 ```jsx
 const configuration = {
-trackResources: true,
-trackErrors: true,
-trackInteractions: true
+    trackResources: true,
+    trackErrors: true,
+    trackInteractions: true
 };
 
 const RNApp = props => {
-useEffect(() => {
-/**
-* ここではダミー値を使用します。
-* 目的は RUM イベントのバッファを空にすることです。
-*/
-DatadogProvider.initialize({
-clientToken: 'fake_value',
-env: 'fake_value',
-applicationId: 'fake_value'
-});
-}, []);
-const navigationRef = useRef(null);
+    useEffect(() => {
+        /**
+         * In here we can put fake values. The only goal of this call
+         * is to empty the buffer of RUM events.
+         */
+        DatadogProvider.initialize({
+            clientToken: 'fake_value',
+            env: 'fake_value',
+            applicationId: 'fake_value'
+        });
+    }, []);
+    const navigationRef = useRef(null);
 
-return (
-<DatadogProvider configuration={configuration}>
-{/* アプリのコンテンツをここに配置 */}
-</DatadogProvider>
-);
+    return (
+        <DatadogProvider configuration={configuration}>
+            {/* Content of your app goes here */}
+        </DatadogProvider>
+    );
 };
 
 AppRegistry.registerComponent('RNApp', () => RNApp);
 ```
 
-**Android** で重複する React Native インタラクションを除去するには、EventMapper を使用してネイティブ側で React Native インタラクションをフィルタリングします。
+**Android**で重複するインタラクションを削除するには、EventMapper を使用してネイティブ側で React Native のインタラクションを除外します。
 
 ```kotlin
 class RNActionEventMapper : EventMapper<ActionEvent> {
-override fun map(event: ActionEvent): ActionEvent? {
-var targetClassName = (event.context?.additionalProperties?.get("action.target.classname") as? String)
-if(targetClassName?.startsWith("com.facebook.react") == true) {
-return null
-}
-return event
-}
+    override fun map(event: ActionEvent): ActionEvent? {
+        var targetClassName = (event.context?.additionalProperties?.get("action.target.classname") as? String)
+        if(targetClassName?.startsWith("com.facebook.react") == true) {
+            return null
+        }
+        return event
+    }
 }
 
-// RUM 設定で使用します
+// Use it in your RUM configuration
 rumConfiguration.setActionEventMapper(RNActionEventMapper())
 ```
 
-ProGuard の難読化を有効にしている場合は、リリースビルドでターゲットパッケージが難読化されないようにルールを追加してください。
+ProGuard 難読化を有効にしている場合は、リリースビルドでターゲットパッケージが難読化されないようにルールを追加します。
 
-### 制限
+### 制限事項 {#limitations-2}
 
-React Native 構成で `resourceEventMapper` や `actionEventMapper` を指定している場合、マッパーで `null` を返すとリソースやアクションはドロップされません。
+React Native の設定で`resourceEventMapper`または`actionEventMapper`を指定した場合、マッパーで`null`を返してもリソースやアクションは破棄されません。
 
-この機能を維持するには、以下のスニペットをプラットフォームごとのネイティブ設定に追加してください。
+この機能を維持するには、プラットフォームのネイティブ設定に以下のスニペットを追加します。
 
 {{< tabs >}}
 {{% tab "Android" %}}
 
 ```kotlin
 val config = RumConfiguration.Builder(applicationId = appId)
-.setResourceEventMapper(object : EventMapper<ResourceEvent> {
-override fun map(event: ResourceEvent): ResourceEvent? {
-if (event.context?.additionalProperties?.containsKey("_dd.resource.drop_resource") == true) {
-return null
-}
-// ここでカスタムのイベントマッパーロジックを追加可能
-return event
-}
-})
-.setActionEventMapper(object : EventMapper<ActionEvent> {
-override fun map(event: ActionEvent): ActionEvent? {
-if (event.context?.additionalProperties?.containsKey("_dd.action.drop_action") == true) {
-return null
-}
-// ここでカスタムのイベントマッパーロジックを追加可能
-return event
-}
-})
+ .setResourceEventMapper(object : EventMapper<ResourceEvent> {
+        override fun map(event: ResourceEvent): ResourceEvent? {
+            if (event.context?.additionalProperties?.containsKey("_dd.resource.drop_resource") == true) {
+                return null
+            }
+            // You can add your custom event mapper logic here
+            return event
+        }
+    })
+ .setActionEventMapper(object : EventMapper<ActionEvent> {
+        override fun map(event: ActionEvent): ActionEvent? {
+            if (event.context?.additionalProperties?.containsKey("_dd.action.drop_action") == true) {
+                return null
+            }
+            // You can add your custom event mapper logic here
+            return event
+        }
+    })
 ```
 
 {{% /tab %}}
@@ -290,31 +289,31 @@ return event
 
 ```swift
 RUM.Configuration(
-applicationID: applicationId,
-resourceEventMapper: { resourceEvent in
-if resourceEvent.context?.contextInfo["_dd.resource.drop_resource"] != nil {
-return nil
-}
-// ここでカスタムのイベントマッパーロジックを追加可能
-return resourceEvent
-},
-actionEventMapper: { actionEvent in
-if actionEvent.context?.contextInfo["_dd.resource.drop_action"] != nil {
-return nil
-}
-// ここでカスタムのイベントマッパーロジックを追加可能
-return resourceEvent
-}
+    applicationID: applicationId,
+    resourceEventMapper: { resourceEvent in
+        if resourceEvent.context?.contextInfo["_dd.resource.drop_resource"] != nil {
+            return nil
+        }
+        // You can add your custom event mapper logic here
+        return resourceEvent
+    },
+    actionEventMapper: { actionEvent in
+        if actionEvent.context?.contextInfo["_dd.resource.drop_action"] != nil {
+            return nil
+        }
+        // You can add your custom event mapper logic here
+        return resourceEvent
+    }
 )
 ```
 
 {{% /tab %}}
 {{< /tabs >}}
 
-## その他の参考資料
+## 関連情報 {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
-[1]: /ja/real_user_monitoring/mobile_and_tv_monitoring/react_native/setup/
-[2]: /ja/real_user_monitoring/mobile_and_tv_monitoring/ios/advanced_configuration/?tab=swift#custom-views
-[3]: /ja/real_user_monitoring/mobile_and_tv_monitoring/android/advanced_configuration/?tab=kotlin#custom-views
+[1]: /ja/real_user_monitoring/setup/install/?platform=react_native
+[2]: /ja/real_user_monitoring/setup/enable_rum/track_navigation/?platform=ios#manually-track-views
+[3]: /ja/real_user_monitoring/setup/enable_rum/track_navigation/?platform=android#manually-track-views

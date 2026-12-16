@@ -32,3 +32,19 @@ entries:
       - GetRestrictionPolicy
       - UpdateRestrictionPolicy
     title: Document rate-limit headers on the shared 429 responses
+  - change_type: modified
+    date: '2026-12-09'
+    link: https://github.com/DataDog/documentation/pull/42439
+    operations:
+      - DeleteRestrictionPolicy
+      - GetRestrictionPolicy
+      - UpdateRestrictionPolicy
+    title: Use JSONAPIErrorResponse for 429 TooManyRequestsResponse schemas
+  - change_type: modified
+    date: '2026-12-14'
+    link: https://github.com/DataDog/documentation/pull/42796
+    operations:
+      - DeleteRestrictionPolicy
+      - GetRestrictionPolicy
+      - UpdateRestrictionPolicy
+    title: Add AI Gateway budget restriction policies and private usage

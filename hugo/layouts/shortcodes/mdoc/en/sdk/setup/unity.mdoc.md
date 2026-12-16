@@ -8,7 +8,7 @@ This page describes how to instrument your Unity applications with the Datadog U
 The Unity SDK supports [Real User Monitoring (RUM)][1], [Error Tracking][2], and [Product Analytics][11].
 
 {% alert level="info" %}
-Datadog supports Unity Monitoring for iOS and Android for Unity LTS 2022+.
+Datadog supports Unity Monitoring for iOS, Android, and WebGL for Unity LTS 2022+.
 {% /alert %}
 
 Datadog does not support Desktop (Windows, Mac, or Linux) or console deployments from Unity. If you have a game or application and want to use Datadog RUM to monitor its performance, create a ticket with [Datadog support][3].

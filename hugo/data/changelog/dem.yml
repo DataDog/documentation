@@ -61,3 +61,22 @@ entries:
       - UpdateJourney
       - UpdateJourneyVariant
     title: Fix advertised Journey API permissions
+  - change_type: modified
+    date: '2026-12-09'
+    link: https://github.com/DataDog/documentation/pull/42439
+    operations:
+      - BatchGetJourneysByTestSuiteIDs
+      - CreateJourney
+      - CreateJourneyVariant
+      - CreateTestSuiteForJourney
+      - DeleteIgnoredInferredJourney
+      - DeleteJourney
+      - DeleteJourneyVariant
+      - GetJourney
+      - GetJourneyRecommendedTests
+      - IgnoreInferredJourney
+      - SearchInferredJourneys
+      - SearchJourneys
+      - UpdateJourney
+      - UpdateJourneyVariant
+    title: Use JSONAPIErrorResponse for 429 TooManyRequestsResponse schemas
