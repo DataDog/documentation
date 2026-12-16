@@ -2044,6 +2044,11 @@
     },
     {
       "group": "monitors",
+      "suffix": "_3275365876",
+      "description": "Create a monitor notification rule with dynamic recipients returns \"OK\" response"
+    },
+    {
+      "group": "monitors",
       "suffix": "_292428701",
       "description": "Create a monitor notification rule with rule options returns \"OK\" response"
     },
@@ -2087,6 +2092,11 @@
       "group": "monitors",
       "suffix": "_1400905713",
       "description": "Update a monitor notification rule with conditional_recipients returns \"OK\" response"
+    },
+    {
+      "group": "monitors",
+      "suffix": "_3354271235",
+      "description": "Update a monitor notification rule with dynamic recipients returns \"OK\" response"
     },
     {
       "group": "monitors",
