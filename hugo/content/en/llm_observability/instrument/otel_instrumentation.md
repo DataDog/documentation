@@ -932,7 +932,9 @@ These Datadog-supported extensions accept optional fallback estimates in nanodol
 
 ##### Cost tags
 
-To break down cost and token metrics by an attribute specific to your application, such as a team, customer tier, or feature, set the attribute on the span and list its key in the `_dd.ml_obs.cost_tags` attribute. This attribute is the OpenTelemetry equivalent of the SDK's `cost_tags` (Python) or `costTags` (Node.js) parameter. For more information, see [Custom tags on cost and tokens metrics](/llm_observability/investigate/cost/#custom-tags-on-cost-and-tokens-metrics).
+To break down cost and token metrics by an attribute specific to your application, such as team, customer tier, or feature, set the attribute on the span. Then list its key in the `_dd.ml_obs.cost_tags` attribute. This attribute is the OpenTelemetry equivalent of the SDK's `cost_tags` (Python) or `costTags` (Node.js) parameter. For more information, see [Custom tags on cost and tokens metrics](/llm_observability/investigate/cost/#custom-tags-on-cost-and-tokens-metrics).
+
+For example:
 
 ```python
 import json
