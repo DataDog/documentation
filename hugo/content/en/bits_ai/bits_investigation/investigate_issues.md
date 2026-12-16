@@ -130,6 +130,8 @@ Bits is able to run investigations on the following monitor types:
 ## How Bits investigates
 When Bits investigates an issue, it operates in a continuous loop of observation, reasoning, and action. It begins by forming hypotheses about the potential root cause, then uses its tools to query telemetry data to validate or invalidate those hypotheses. Each step builds on prior findings. As new evidence emerges, Bits updates its understanding, refines its reasoning, and chains together additional investigative steps—adapting and course-correcting until it converges on the most likely root cause.
 
+Bits uses Scout, Datadog's AI model specialized for investigating production issues, alongside frontier models to gather evidence, test hypotheses, and identify root causes. Scout also helps lower the average cost of an investigation. Datadog manages model selection, so you don't need to complete any setup or change any configuration to use Scout. To learn more, read the [Datadog blog post introducing Scout 1.0][24].
+
 At the end of an investigation, Bits either presents a clear, evidence-backed conclusion or marks the investigation as inconclusive when the available data is insufficient to support a defensible conclusion.
 
 {{< img src="bits_ai/bits_ai_sre_investigation_hypotheses.png" alt="Flowchart showing the hypotheses Bits built and tested" style="width:100%;" >}}
@@ -198,6 +200,7 @@ The {{< ui >}}Reports{{< /ui >}} tab enables you to track the number of investig
 [21]: /error_tracking/bits_investigation/
 [22]: /bits_ai/bits_investigation/configure/#microsoft-teams-preview
 [23]: /bits_ai/bits_remediation/
+[24]: https://www.datadoghq.com/blog/ai/introducing-scout-sre-specialized-model-bits-ai/
 
 ## Further reading
 

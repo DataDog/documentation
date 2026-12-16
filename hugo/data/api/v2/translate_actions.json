@@ -27,24 +27,6 @@
     "description": "Retrieve a paginated list of all fleet tracers.\n\nThis endpoint returns telemetry-derived service names from the SDK telemetry pipeline.\nThese names may differ from span-derived names in APM and are useful for querying\nservice library configurations.\nUse the `page_number` and `page_size` query parameters to paginate through results.",
     "summary": "List all fleet tracers"
   },
-  "ListLLMObsCustomEvalConfigs": {
-    "description": "List all custom Agent Observability evaluator configurations for the organization.",
-    "summary": "List custom evaluator configurations"
-  },
-  "DeleteLLMObsCustomEvalConfig": {
-    "description": "Delete a custom Agent Observability evaluator configuration by its name.",
-    "summary": "Delete a custom evaluator configuration"
-  },
-  "GetLLMObsCustomEvalConfig": {
-    "description": "Retrieve a custom Agent Observability evaluator configuration by its name.",
-    "summary": "Get a custom evaluator configuration"
-  },
-  "UpdateLLMObsCustomEvalConfig": {
-    "description": "Create or update a custom Agent Observability evaluator configuration by its name.",
-    "summary": "Create or update a custom evaluator configuration",
-    "request_description": "Custom evaluator configuration payload.",
-    "request_schema_description": "Request to create or update a custom Agent Observability evaluator configuration."
-  },
   "ListDatastores": {
     "description": "Lists all datastores for the organization.",
     "summary": "List datastores"
@@ -571,55 +553,55 @@
     "summary": "Get a Bits AI investigation"
   },
   "ListAiGatewayBudgets": {
-    "description": "List spend budgets for the organization, including active-window spend and effective capacity.",
+    "description": "List spend budgets for the organization, including active-window spend and effective capacity.\nRequires `ai_gateway_config_read` and budget View. Hidden budgets are omitted before loading their detailed usage.\nThis visible collection must not be used to reconstruct complete organization spend totals.",
     "summary": "List AI Gateway budgets"
   },
   "CreateAiGatewayBudget": {
-    "description": "Create a spend budget. Scope tags may include provider, model, and custom dimensions.\nReserved metadata keys are rejected.",
+    "description": "Create a spend budget. Scope tags may include provider, model, and custom dimensions.\nReserved metadata keys are rejected.\nCreation uses the existing coarse configuration-write permission.\nSupply `bindings` to set initial View/Edit grants before the budget is created. The caller must retain Edit access,\nand a failed initial policy write prevents creation. Invalid bindings return HTTP 400; policy-write authorization\ndenials return HTTP 403. Omit `bindings` or send an empty list to use unrestricted defaults.\nTo change sharing after creation, update the restriction policy using the returned budget UUID.",
     "summary": "Create an AI Gateway budget",
     "request_description": "",
     "request_schema_description": "Request to create an AI Gateway budget."
   },
   "DeleteAiGatewayBudget": {
-    "description": "Archive a spend budget by ID while retaining its accounting history.",
+    "description": "Archive a spend budget by ID while retaining its accounting history.\nRequires parent-budget View and Edit in addition to the existing coarse permission.\nChild counters and historical windows inherit access from the immutable parent budget UUID.\nHidden and absent budgets return 404. Visible budgets without Edit return 403. Archiving retains the restriction policy and accounting history.",
     "summary": "Archive an AI Gateway budget"
   },
   "GetAiGatewayBudget": {
-    "description": "Get a spend budget by ID, including its capacity, scope, reset window, warning threshold, and enforcement mode.",
+    "description": "Get a spend budget by ID, including its capacity, scope, reset window, warning threshold, and enforcement mode.\nRequires parent-budget View in addition to the existing coarse permission.\nChild counters and historical windows inherit access from the immutable parent budget UUID.\nHidden and absent budgets return 404.",
     "summary": "Get an AI Gateway budget"
   },
   "UpdateAiGatewayBudget": {
-    "description": "Update a budget's mutable definition. Capacity changes apply to future accounting periods\nunless `apply_to_current_period` is true.",
+    "description": "Update a budget's mutable definition. Only the attributes sent are changed. Capacity changes apply to future\naccounting periods unless `apply_to_current_period` is true.\n\nYou can change the budget's scope (the requests it covers): `user_id`, `team_id`, and `tags` on a budget\nwithout a selector, or the `values` of each `selector` entry on a template budget. New requests match the\nnew scope shortly after the update. Spend already counted in the current period is kept unless\n`track_existing` is true, which recounts the period with the new scope. If the scope change is saved but its\nrecount fails (`track_existing_status` is `failed`), finish it with an update that sets `track_existing` to\n`true` and passes the `scope_updated_at` from that response as `expected_scope_updated_at`, so the retry\nrecounts the same scope. The window policy and a template budget's dimensions and `per_value` splits cannot change. To\nchange them, create a new budget.\n\nReturns 400 when a scope attribute does not apply to the budget or a selector change alters its dimensions\nor `per_value` flags or breaks the list rules described on `selector`. If the request sends a scope\nattribute, returns 403 when the current or new scope names a provider or model you cannot view. Returns 409\nwhen the new scope duplicates another budget or the scope changed concurrently, including when\n`expected_scope_updated_at` no longer matches. That check detects only scope changes whose timestamps differ\nat millisecond precision.\n\nRequires parent-budget View and Edit in addition to the existing coarse permission.\nChild counters and historical windows inherit access from the immutable parent budget UUID.\nHidden and absent budgets return 404. Visible budgets without Edit return 403.",
     "summary": "Update an AI Gateway budget",
     "request_description": "",
     "request_schema_description": "Request to update an AI Gateway budget."
   },
   "GetAiGatewayBudgetCurrentPeriod": {
-    "description": "Get the active accounting window, enforced capacity, and current spend.",
+    "description": "Get the active accounting window, enforced capacity, and current spend.\nRequires parent-budget View in addition to the existing coarse permission.\nChild counters and historical windows inherit access from the immutable parent budget UUID.\nHidden and absent budgets return 404.",
     "summary": "Get an AI Gateway budget's current period"
   },
   "ListAiGatewayBudgetInstances": {
-    "description": "List instance counters for an accounting window. Legacy fixed-scope budgets return one pooled row with an empty instance_key. Omit window to use the current window. Use split_dim to keep only counters that match every given dimension value.",
+    "description": "List instance counters for an accounting window. Legacy fixed-scope budgets return one pooled row with an empty instance_key. Omit window to use the current window. Use split_dim to keep only counters that match every given dimension value.\nRequires parent-budget View in addition to the existing coarse permission.\nChild counters and historical windows inherit access from the immutable parent budget UUID.\nHidden and absent budgets return 404.",
     "summary": "List AI Gateway budget instances"
   },
   "OverrideAiGatewayBudgetInstanceCapacity": {
-    "description": "Override active-period capacity for one instance of a template budget, identified by its instance_key. Other instances and the budget's default capacity are unchanged. The override is retained in the budget adjustment audit history. Returns 404 when the instance has no counter in the active period. Not supported for legacy fixed-scope budgets.",
+    "description": "Override active-period capacity for one instance of a template budget, identified by its instance_key. Other instances and the budget's default capacity are unchanged. The override is retained in the budget adjustment audit history. Returns 404 when the instance has no counter in the active period. Not supported for legacy fixed-scope budgets.\nRequires parent-budget View and Edit in addition to the existing coarse permission.\nChild counters and historical windows inherit access from the immutable parent budget UUID.\nHidden and absent budgets return 404. Visible budgets without Edit return 403.",
     "summary": "Override a budget instance's capacity",
     "request_description": "",
     "request_schema_description": "Request to override one budget instance's active-period capacity."
   },
   "ListAiGatewayBudgetInstanceDimensions": {
-    "description": "Search the values that a template budget's split dimensions take across its instance counters in an accounting window. Each dimension returns its top values by spend, with counter counts. Use query or value to narrow results and limit to cap them. The truncated field reports whether more values matched. Each dimension's values are counted under the other dimensions' split_dim filters, so a dimension's own filter does not hide its alternatives. Legacy fixed-scope budgets return an empty list.",
+    "description": "Search the values that a template budget's split dimensions take across its instance counters in an accounting window. Each dimension returns its top values by spend, with counter counts. Use query or value to narrow results and limit to cap them. The truncated field reports whether more values matched. Each dimension's values are counted under the other dimensions' split_dim filters, so a dimension's own filter does not hide its alternatives. Legacy fixed-scope budgets return an empty list.\nRequires parent-budget View in addition to the existing coarse permission.\nChild counters and historical windows inherit access from the immutable parent budget UUID.\nHidden and absent budgets return 404.",
     "summary": "List AI Gateway budget instance dimension values"
   },
   "ResetAiGatewayBudgetInstanceSpend": {
-    "description": "Reset active-period spend for one instance of a template budget, identified by its instance_key. The reset is retained in the budget adjustment audit history. Returns 404 when the instance has no counter in the active period. Not supported for legacy fixed-scope budgets.",
+    "description": "Reset active-period spend for one instance of a template budget, identified by its instance_key. The reset is retained in the budget adjustment audit history. Returns 404 when the instance has no counter in the active period. Not supported for legacy fixed-scope budgets.\nRequires parent-budget View and Edit in addition to the existing coarse permission.\nChild counters and historical windows inherit access from the immutable parent budget UUID.\nHidden and absent budgets return 404. Visible budgets without Edit return 403.",
     "summary": "Reset a budget instance's spend",
     "request_description": "",
     "request_schema_description": "Request to reset one budget instance's active-period spend."
   },
   "GetAiGatewayBudgetInstancesSummary": {
-    "description": "Aggregate counters for an accounting window, including total spend and the numbers of instances at or above the warning threshold and capacity. Use split_dim to aggregate only counters that match every given dimension value.",
+    "description": "Aggregate counters for an accounting window, including total spend and the numbers of instances at or above the warning threshold and capacity. Use split_dim to aggregate only counters that match every given dimension value.\nRequires parent-budget View in addition to the existing coarse permission.\nChild counters and historical windows inherit access from the immutable parent budget UUID.\nHidden and absent budgets return 404.",
     "summary": "Get an AI Gateway budget instance summary"
   },
   "SearchCases": {
@@ -835,7 +817,7 @@
     "request_schema_description": "Work item assign request"
   },
   "UpdateAttributes": {
-    "description": "Update work item attributes",
+    "description": "Replace the attributes of a work item. Keys that are not in the request are removed. To change one key, get the current `attributes` with the \"Get the details of a work item\" endpoint and send the full map.",
     "summary": "Update work item attributes",
     "request_description": "Work item attributes update payload",
     "request_schema_description": "Work item update attributes request"
@@ -867,7 +849,7 @@
     "request_schema_description": "Work item update custom attribute request"
   },
   "UpdateCaseDescription": {
-    "description": "Update work item description",
+    "description": "Replace the description of a work item. To add text, get the current description with the \"Get the details of a work item\" endpoint and send the old and new text together. To post running updates, use the \"Add a comment to a work item\" endpoint.",
     "summary": "Update work item description",
     "request_description": "Work item description update payload",
     "request_schema_description": "Work item update description request"
@@ -913,7 +895,7 @@
     "request_schema_description": "Jira issue link request"
   },
   "CreateCaseJiraIssue": {
-    "description": "Create a new Jira issue and link it to a work item",
+    "description": "Create a new Jira issue and link it to a work item. Set `template_id` to create the issue from a Jira integration template instead of passing the Jira account, project, and issue type. A creation from a template returns `409` when the work item already syncs with another ticket, or when a ticket is still being created for it.",
     "summary": "Create Jira issue for work item",
     "request_description": "Jira issue creation request",
     "request_schema_description": "Jira issue creation request"
@@ -931,7 +913,7 @@
     "request_schema_description": "Relationship to project."
   },
   "CreateCaseServiceNowTicket": {
-    "description": "Create a new ServiceNow incident ticket and link it to a work item",
+    "description": "Create a new ServiceNow incident ticket and link it to a work item. Set `template_id` to create the ticket from a ServiceNow integration template instead of passing the instance. A creation from a template returns `409` when the work item already syncs with another ticket, or when a ticket is still being created for it.",
     "summary": "Create ServiceNow ticket for work item",
     "request_description": "ServiceNow ticket creation request",
     "request_schema_description": "ServiceNow ticket creation request"
@@ -1016,38 +998,6 @@
   "ListCatalogRelation": {
     "description": "Get a list of entity relations from Software Catalog.",
     "summary": "Get a list of entity relations"
-  },
-  "CreateChangeRequest": {
-    "description": "Create a new change request.",
-    "summary": "Create a change request",
-    "request_description": "Change request payload.",
-    "request_schema_description": "Request object to create a change request."
-  },
-  "GetChangeRequest": {
-    "description": "Get the details of a change request by its ID.",
-    "summary": "Get a change request"
-  },
-  "UpdateChangeRequest": {
-    "description": "Update the properties of a change request.",
-    "summary": "Update a change request",
-    "request_description": "Change request update payload.",
-    "request_schema_description": "Request object to update a change request."
-  },
-  "CreateChangeRequestBranch": {
-    "description": "Create a new branch in a repository for a change request.",
-    "summary": "Create a change request branch",
-    "request_description": "Branch creation payload.",
-    "request_schema_description": "Request object to create a branch for a change request."
-  },
-  "DeleteChangeRequestDecision": {
-    "description": "Delete a decision from a change request.",
-    "summary": "Delete a change request decision"
-  },
-  "UpdateChangeRequestDecision": {
-    "description": "Update a decision on a change request, such as approving or declining it.",
-    "summary": "Update a change request decision",
-    "request_description": "Decision update payload.",
-    "request_schema_description": "Request object to update a change request decision."
   },
   "ListCIAppGitHubAccounts": {
     "description": "Retrieve the list of GitHub accounts (organizations or users) available to this Datadog organization\nthrough its GitHub App installation, along with each account's and repository's CI Visibility opt-in status.",
@@ -1439,10 +1389,16 @@
     "summary": "List Cloud Cost Management OCI configs"
   },
   "SearchCostRecommendations": {
-    "description": "List cost recommendations matching a filter, with pagination and sorting.\n\nRecommendations are generated once a day for each organization. Each run, called a generation,\nis a complete snapshot of the organization's recommendations, and all of its events carry the\ntime of the run. The request reads the events with `from` <= timestamp < `to` (returned in\n`meta.window`). Any 24-hour range holds exactly one generation, so the default range, the last\n24 hours, returns the current recommendations. A longer range returns every generation in it:\neach recommendation appears once per generation, and each row's `timestamp` is the time of its\ngeneration. For example, to get a resource's recommendation history, filter on\n`@dd_resource_key:<key>`, set `from` to `now-30d`, and sort by `timestamp` in ascending order.\nLeave out `from` and `to` to get only the current recommendations.\n\nIn `filter`, `sort`, and `projection`, `@a.b` refers to the recommendation attribute `a.b`, which\n`projection` returns in `custom.a.b`, and a bare `a` refers to the tag `a`, which `projection`\nreturns in `tag.a`.\n\nSavings and costs are daily amounts in the organization's Cloud Cost Management display currency,\nthe same amounts as the `@potential_daily_savings` and `@daily_cost` attributes. Multiply them by 30\nfor a monthly amount or by 365 for a yearly amount.\n\nStatus is live when the time range holds only the latest generation, as the default range does:\nthe `status` attribute, `view`, and a projected `@status` include dismissals and work item\nchanges made in the last few minutes, which the `@status` attribute can take up to about\n3 minutes to reflect. Otherwise, for any range that includes an older generation (even one alone),\nevery row, including those of the latest generation, is returned as stored: `status`, a projected\n`@status`, and `view` use the stored status.\n\nTo get the next page, send the same request with `page[token]` set to `meta.page.next_page_token`.\nWith absolute `from` and `to`, the pages are stable. Without them, or with relative times such as\n`now-7d`, the time range moves with the current time, so a paging loop that runs while a\ngeneration enters or leaves the range can skip or repeat rows.",
+    "description": "List cost recommendations matching a filter, with pagination and sorting.\n\nRecommendations are generated once a day for each organization. Each run, called a generation,\nis a complete snapshot of the organization's recommendations, and all of its events carry the\ntime of the run. The request reads the events with `from` <= timestamp < `to` (returned in\n`meta.window`). Any 24-hour range holds exactly one generation, so the default range, the last\n24 hours, returns the current recommendations. A longer range returns every generation in it:\neach recommendation appears once per generation, and each row's `timestamp` is the time of its\ngeneration. For example, to get a resource's recommendation history, filter on\n`@dd_resource_key:<key>`, set `from` to `now-30d`, and sort by `timestamp` in ascending order.\nLeave out `from` and `to` to get only the current recommendations.\n\nIn `filter`, `sort`, and `projection`, `@a.b` refers to the recommendation attribute `a.b`, which\n`projection` returns in `custom.a.b`, and a bare `a` refers to the tag `a`, which `projection`\nreturns in `tag.a`.\n\nSavings and costs are daily amounts in the organization's Cloud Cost Management display currency,\nthe same amounts as the `@potential_daily_savings` and `@daily_cost` attributes and the monetary\ncomputes of `AggregateCostRecommendations`. Multiply them by 30 for a monthly amount or by 365 for\na yearly amount.\n\nStatus is live when the time range holds only the latest generation, as the default range does:\nthe `status` attribute, `view`, and a projected `@status` include dismissals and work item\nchanges made in the last few minutes, which the `@status` attribute can take up to about\n3 minutes to reflect. Otherwise, for any range that includes an older generation (even one alone),\nevery row, including those of the latest generation, is returned as stored: `status`, a projected\n`@status`, and `view` use the stored status.\n\nTo get the next page, send the same request with `page[token]` set to `meta.page.next_page_token`.\nWith absolute `from` and `to`, the pages are stable. Without them, or with relative times such as\n`now-7d`, the time range moves with the current time, so a paging loop that runs while a\ngeneration enters or leaves the range can skip or repeat rows.",
     "summary": "Search cost recommendations",
     "request_description": "",
     "request_schema_description": "JSON:API request body for filtering cost recommendations."
+  },
+  "AggregateCostRecommendations": {
+    "description": "Compute counts, sums, and other aggregations over cost recommendations, grouped by fields and\noptionally over time. Use it for totals and breakdowns, and `SearchCostRecommendations` to list\nthe recommendations themselves.\n\nRecommendations are generated once a day for each organization. Each run, called a generation,\nis a complete snapshot of the organization's recommendations, and all of its events carry the\ntime of the run. The request aggregates the events with `from` <= timestamp < `to` (returned in\n`meta.window`). Any 24-hour range holds exactly one generation, so the default range, the last\n24 hours, aggregates the current recommendations. A compute without `type` is a `total`, one value\nper bucket, unless it sets `interval` or the range holds more than one generation; then it is a\n`timeseries`. With `interval: 1d`, the default, each point is one generation, and its `time` is\n00:00 UTC on the day of that generation. `interval` is a whole number of days, and a timeseries can have\nat most 100 points. A `type: total` compute over more than one generation aggregates every\ngeneration in the range, so `count` counts each recommendation once per generation it is in;\nuse `cardinality` of `@id` to count distinct recommendations.\n\n`@a.b` refers to the recommendation attribute `a.b` (`custom.a.b` in a search `projection`), and a\nbare `a` refers to the tag `a` (`tag.a` in a search `projection`). Group by `@cloud_provider`\nalong with `@resource_type`, because a resource type name isn't unique across cloud providers.\n\nSavings and costs are daily amounts, so a `sum` over one generation, such as the default range or a\npoint with `interval: 1d`, is a daily total: multiply it by 30 for a monthly amount or by 365 for a\nyearly amount. A `sum` over several generations adds up each generation's daily amount.\nAny compute on `@potential_daily_savings` or `@daily_cost`, except `count` and `cardinality`, is\nmonetary. Datadog never combines amounts in different currencies, so the response also groups the\nbuckets by currency and gives it in each bucket's `currency`. Computes on other money attributes\naren't grouped by currency; add their currency attribute to `group_by` yourself.\n\nBuckets use the status recorded with each recommendation, which can take up to about 3 minutes to\nreflect a dismissal or work item change. `meta.recently_changed` says how many matching\nrecommendations changed status in that time, so may be counted under their previous status.\n\nThe response isn't paginated: each `group_by` field returns at most its `limit` buckets. A request\nthat doesn't complete in time returns a 504 error; retry it later.",
+    "summary": "Aggregate cost recommendations",
+    "request_description": "",
+    "request_schema_description": "Request to aggregate cost recommendations."
   },
   "ListCostTagDescriptions": {
     "description": "List Cloud Cost Management tag key descriptions for the organization. Use `filter[cloud]` to scope the result to a single cloud provider; when omitted, both cross-cloud defaults and cloud-specific descriptions are returned.",
@@ -2030,6 +1986,16 @@
     "request_description": "Update issue state request payload.",
     "request_schema_description": "Update issue state request payload."
   },
+  "AddErrorTrackingIssueTeamOwner": {
+    "description": "Add a team as an owner of an issue by `issue_id`, with the `manual` reason. Adding a team that already owns the\nissue keeps its current reason. The response includes the issue's team owners.",
+    "summary": "Add a team owner to an issue",
+    "request_description": "Team to add as an owner of the issue.",
+    "request_schema_description": "Request body that names the team to add as an owner of an issue."
+  },
+  "RemoveErrorTrackingIssueTeamOwner": {
+    "description": "Remove a team from the owners of an issue by `issue_id` and `team_id`, whatever its ownership reason. Automatic\nownership does not add the team back. Removing a team that does not own the issue succeeds.",
+    "summary": "Remove a team owner from an issue"
+  },
   "GetEUDMDevices": {
     "summary": "Get all devices"
   },
@@ -2046,8 +2012,42 @@
     "request_description": "Event creation request payload.",
     "request_schema_description": "Payload for creating an event."
   },
+  "GetEventPipelineOrder": {
+    "description": "Get the order in which event pipelines run, including read-only integration pipelines.",
+    "summary": "Get the event pipeline order"
+  },
+  "UpdateEventPipelineOrder": {
+    "description": "Set the order in which event pipelines run. The request must list the ID of every event pipeline\nin the organization, including read-only integration pipelines, each exactly once.",
+    "summary": "Update the event pipeline order",
+    "request_description": "The new event pipeline order.",
+    "request_schema_description": "Request body to update the event pipeline order."
+  },
+  "ListEventPipelines": {
+    "description": "Get every event pipeline of your organization, in processing order.\nThe list includes read-only integration pipelines.",
+    "summary": "List event pipelines"
+  },
+  "CreateEventPipeline": {
+    "description": "Create an event pipeline, with its processors, at the end of the pipeline order.\nThe `events_write_pipelines` permission also grants writing the pipeline's processors.",
+    "summary": "Create an event pipeline",
+    "request_description": "The definition of the new event pipeline.",
+    "request_schema_description": "Request body to create an event pipeline."
+  },
+  "DeleteEventPipeline": {
+    "description": "Delete an event pipeline and its processors. Deleting a read-only integration pipeline returns 403.",
+    "summary": "Delete an event pipeline"
+  },
+  "GetEventPipeline": {
+    "description": "Get an event pipeline of your organization, with its processors.",
+    "summary": "Get an event pipeline"
+  },
+  "UpdateEventPipeline": {
+    "description": "Replace an event pipeline, including its full ordered list of processors.\nAny omitted optional attribute is reset, and omitting `processors` removes every processor.\nThe `events_write_pipelines` permission also grants writing the pipeline's processors.\nUpdating a read-only integration pipeline returns 403.",
+    "summary": "Update an event pipeline",
+    "request_description": "The new definition of the event pipeline.",
+    "request_schema_description": "Request body to update an event pipeline."
+  },
   "SearchEvents": {
-    "description": "List endpoint returns events that match an events search query.\n[Results are paginated similarly to logs](https://docs.datadoghq.com/logs/guide/collect-multiple-logs-with-pagination).\n\nUse this endpoint to build complex events filtering and search.",
+    "description": "List endpoint returns events that match an events search query.\n[Results are paginated similarly to logs](https://docs.datadoghq.com/logs/guide/collect-multiple-logs-with-pagination).\n\nUse this endpoint to build complex events filtering and search.\n\nTo find a monitor’s events, set `filter.query` to `@monitor.id:<monitor_id>` and specify the time range\nwith `filter.from` and `filter.to`. A value of `renotify` in\n`data[].attributes.attributes.monitor.transition.transition_type` identifies a re-notification event.\nWhen present, `data[].attributes.attributes.monitor_notifications` lists the destinations recorded for\nthe event. Confirm delivery separately.",
     "summary": "Search events",
     "request_description": "",
     "request_schema_description": "The object sent with the request to retrieve a list of events from your organization."
@@ -2431,8 +2431,18 @@
     "summary": "List feature flag change history"
   },
   "ExportFeatureFlagHistory": {
-    "description": "Exports the organization's feature flag change events as a CSV file, newest first, without pagination.\nIt accepts the same filters as the List feature flag change history endpoint, and its columns match the CSV export on the flag history page:\nFlag Version, Flag Name, Flag Key, Flag UUID, Action, User Name, User Email, User Type, Environment, and Timestamp.\n\nIf an export fails before the file starts, the response is a JSON:API error. Large exports stream as they are read.\nIf an export fails after streaming starts, the connection closes before the file ends, so the download fails instead of\nreturning a file with missing rows. An export must finish within the 60-second request timeout. If an export times out,\nnarrow the date range.",
+    "description": "Exports the organization's feature flag change events as a CSV file, newest first, without pagination.\nIt accepts the same filters as the List feature flag change history endpoint, and its columns match the CSV export on the flag history page:\nFlag Version, Flag Name, Flag Key, Flag UUID, Action, User Name, User Email, User Type, Environment, and Timestamp.\n\nIf an export fails before the file starts to stream, for example because of an invalid filter, the response is a\nJSON:API error. A `403` response lists its error messages as strings instead.\nLarge exports stream as they are read.\nIf an export fails after streaming starts, the connection closes before the file ends, so the download fails instead of\nreturning a file with missing rows. An export must finish within the 60-second request timeout. If an export times out,\nnarrow the date range.",
     "summary": "Export feature flag change history"
+  },
+  "ListSavedFilters": {
+    "description": "Returns a page of saved filters for the organization, each with the number of feature flags that reference it.\nPage size is fixed at 50; paginate by stepping `offset`. The `meta.total` field carries the full count.\nEach item includes `migration_metadata` when present, which lets a migration tool match filters against its\nsource system without fetching each one individually.",
+    "summary": "List saved filters"
+  },
+  "CreateSavedFilter": {
+    "description": "Creates a saved filter: a reusable set of targeting conditions that many feature flags can reference.\nDatadog generates the saved filter ID; use the `data.id` returned in the response to reference the filter\nfrom dependent operations.\nSupports both `RULES` and `LIST` filters. Must contain at least one targeting rule.\nFilter names are unique within an organization, so a name that is already in use returns `409 Conflict`.\nSaved filters cannot reference other saved filters; a condition carrying a saved filter reference returns\n`400 Bad Request`. A saved filter can be referenced from a feature flag's allocation targeting rules and\nfrom experiment protocol targeting rules.\nThe optional `migration_metadata` attribute is returned by this operation and by the list operation, which\nlets a migration tool recognize the filters it has already imported and make a re-run idempotent.",
+    "summary": "Create a saved filter",
+    "request_description": "",
+    "request_schema_description": "Request to create a saved filter."
   },
   "GetSavedFilter": {
     "description": "Returns a saved filter by ID, including its full targeting rules, conditions, and values.\nSupports both saved lists and saved rules. Targeting rules are combined with OR,\nand conditions within each rule are combined with AND.\nReturns the stored filter definition rather than evaluating it against users or organizations.\nArchived filters can be retrieved. Filters that are deleted or belong to another organization return a not found error.",
@@ -2443,6 +2453,10 @@
     "summary": "Patch a saved filter",
     "request_description": "",
     "request_schema_description": "Request to partially update a saved filter."
+  },
+  "ArchiveSavedFilter": {
+    "description": "Archives a saved filter. Archived saved filters are hidden from the default saved-filter list and cannot be newly referenced by feature flags.\nFeature flags that already reference the filter continue to evaluate it. Archived saved filters remain retrievable by ID.\n\nArchiving an already archived saved filter succeeds without changing its original archive timestamp.\nSaved filters that are deleted or belong to another organization return a not found error.\nNo request body is required. A successful request returns no response body.",
+    "summary": "Archive a saved filter"
   },
   "DeleteFlagSuggestion": {
     "description": "Deletes a pending suggestion or discards an approved suggestion that has not been\napplied. Requires editor access to the flag, or contributor access for the suggestion's\ncreator. Applied and rejected suggestions return `409 Conflict`. A missing or already\ndiscarded suggestion returns `204 No Content`.",
@@ -3360,6 +3374,30 @@
     "request_description": "",
     "request_schema_description": "Request payload to update an Anthropic Usage and Costs integration account."
   },
+  "ListAzureOpenAIIntegrationAccounts": {
+    "description": "List Azure OpenAI integration accounts.",
+    "summary": "List Azure OpenAI integration accounts"
+  },
+  "CreateAzureOpenAIIntegrationAccount": {
+    "description": "Create an Azure OpenAI integration account.",
+    "summary": "Create an Azure OpenAI integration account",
+    "request_description": "",
+    "request_schema_description": "Request payload to create an Azure OpenAI integration account."
+  },
+  "DeleteAzureOpenAIIntegrationAccount": {
+    "description": "Delete an Azure OpenAI integration account.",
+    "summary": "Delete an Azure OpenAI integration account"
+  },
+  "GetAzureOpenAIIntegrationAccount": {
+    "description": "Get an Azure OpenAI integration account.",
+    "summary": "Get an Azure OpenAI integration account"
+  },
+  "UpdateAzureOpenAIIntegrationAccount": {
+    "description": "Update an Azure OpenAI integration account. Only the fields provided are changed.",
+    "summary": "Update an Azure OpenAI integration account",
+    "request_description": "",
+    "request_schema_description": "Request payload to update an Azure OpenAI integration account."
+  },
   "ListChatGPTEnterpriseIntegrationAccounts": {
     "description": "List ChatGPT Enterprise integration accounts.",
     "summary": "List ChatGPT Enterprise integration accounts"
@@ -3528,6 +3566,30 @@
     "request_description": "",
     "request_schema_description": "Request payload to update a Nebius Cloud integration account."
   },
+  "ListOpenAIAuditLogsIntegrationAccounts": {
+    "description": "List OpenAI Audit Logs integration accounts.",
+    "summary": "List OpenAI Audit Logs integration accounts"
+  },
+  "CreateOpenAIAuditLogsIntegrationAccount": {
+    "description": "Create an OpenAI Audit Logs integration account.",
+    "summary": "Create an OpenAI Audit Logs integration account",
+    "request_description": "",
+    "request_schema_description": "Request payload to create an OpenAI Audit Logs integration account."
+  },
+  "DeleteOpenAIAuditLogsIntegrationAccount": {
+    "description": "Delete an OpenAI Audit Logs integration account.",
+    "summary": "Delete an OpenAI Audit Logs integration account"
+  },
+  "GetOpenAIAuditLogsIntegrationAccount": {
+    "description": "Get an OpenAI Audit Logs integration account.",
+    "summary": "Get an OpenAI Audit Logs integration account"
+  },
+  "UpdateOpenAIAuditLogsIntegrationAccount": {
+    "description": "Update an OpenAI Audit Logs integration account. Only the fields provided are changed.",
+    "summary": "Update an OpenAI Audit Logs integration account",
+    "request_description": "",
+    "request_schema_description": "Request payload to update an OpenAI Audit Logs integration account."
+  },
   "ListOpenAICodexIntegrationAccounts": {
     "description": "List OpenAI Codex integration accounts.",
     "summary": "List OpenAI Codex integration accounts"
@@ -3551,6 +3613,54 @@
     "summary": "Update an OpenAI Codex integration account",
     "request_description": "",
     "request_schema_description": "Request payload to update an OpenAI Codex integration account."
+  },
+  "ListOpenAIModelInferenceIntegrationAccounts": {
+    "description": "List OpenAI Model Inference integration accounts.",
+    "summary": "List OpenAI Model Inference accounts"
+  },
+  "CreateOpenAIModelInferenceIntegrationAccount": {
+    "description": "Create an OpenAI Model Inference integration account.",
+    "summary": "Create an OpenAI Model Inference account",
+    "request_description": "",
+    "request_schema_description": "Request payload to create an OpenAI Model Inference integration account."
+  },
+  "DeleteOpenAIModelInferenceIntegrationAccount": {
+    "description": "Delete an OpenAI Model Inference integration account.",
+    "summary": "Delete an OpenAI Model Inference account"
+  },
+  "GetOpenAIModelInferenceIntegrationAccount": {
+    "description": "Get an OpenAI Model Inference integration account.",
+    "summary": "Get an OpenAI Model Inference account"
+  },
+  "UpdateOpenAIModelInferenceIntegrationAccount": {
+    "description": "Update an OpenAI Model Inference integration account. Only the fields provided are changed.",
+    "summary": "Update an OpenAI Model Inference account",
+    "request_description": "",
+    "request_schema_description": "Request payload to update an OpenAI Model Inference integration account."
+  },
+  "ListOpenAIUsageAndCostsIntegrationAccounts": {
+    "description": "List OpenAI Usage and Costs integration accounts.",
+    "summary": "List OpenAI Usage and Costs accounts"
+  },
+  "CreateOpenAIUsageAndCostsIntegrationAccount": {
+    "description": "Create an OpenAI Usage and Costs integration account.",
+    "summary": "Create an OpenAI Usage and Costs account",
+    "request_description": "",
+    "request_schema_description": "Request payload to create an OpenAI Usage and Costs integration account."
+  },
+  "DeleteOpenAIUsageAndCostsIntegrationAccount": {
+    "description": "Delete an OpenAI Usage and Costs integration account.",
+    "summary": "Delete an OpenAI Usage and Costs account"
+  },
+  "GetOpenAIUsageAndCostsIntegrationAccount": {
+    "description": "Get an OpenAI Usage and Costs integration account.",
+    "summary": "Get an OpenAI Usage and Costs account"
+  },
+  "UpdateOpenAIUsageAndCostsIntegrationAccount": {
+    "description": "Update an OpenAI Usage and Costs integration account. Only the fields provided are changed.",
+    "summary": "Update an OpenAI Usage and Costs account",
+    "request_description": "",
+    "request_schema_description": "Request payload to update an OpenAI Usage and Costs integration account."
   },
   "ListSnowflakeIntegrationAccounts": {
     "description": "List Snowflake integration accounts.",
@@ -4327,6 +4437,24 @@
     "request_description": "Update label schema payload.",
     "request_schema_description": "Request to update the label schema of an annotation queue."
   },
+  "ListLLMObsCustomEvalConfigs": {
+    "description": "List all custom Agent Observability evaluator configurations for the organization.",
+    "summary": "List custom evaluator configurations"
+  },
+  "DeleteLLMObsCustomEvalConfig": {
+    "description": "Delete a custom Agent Observability evaluator configuration by its name.",
+    "summary": "Delete a custom evaluator configuration"
+  },
+  "GetLLMObsCustomEvalConfig": {
+    "description": "Retrieve a custom Agent Observability evaluator configuration by its name.",
+    "summary": "Get a custom evaluator configuration"
+  },
+  "UpdateLLMObsCustomEvalConfig": {
+    "description": "Create or update a custom Agent Observability evaluator configuration by its name.",
+    "summary": "Create or update a custom evaluator configuration",
+    "request_description": "Custom evaluator configuration payload.",
+    "request_schema_description": "Request to create or update a custom Agent Observability evaluator configuration."
+  },
   "AggregateLLMObsExperimentation": {
     "description": "Execute an analytics aggregation over Agent Observability experimentation data.\nUse this endpoint to compute metrics (for example average eval scores) grouped by fields such as `span_id` or `experiment_id`.\n\nAt least one `compute` definition and one `index` must be provided.",
     "summary": "Aggregate Agent Observability experimentation",
@@ -4458,11 +4586,11 @@
     "request_schema_description": "Request to update an Agent Observability prompt version's metadata or feature-flag environments."
   },
   "ListLLMObsSpans": {
-    "description": "List Agent Observability spans matching the specified filters.",
+    "description": "List Agent Observability spans matching the specified filters. To count, sum, rank, or join spans across many traces, avoid paging through this list when possible: use DDSQL (`ExecuteDdsqlTabularQuery` with the `dd.llm_observability` table function; a scoped application key needs `timeseries_query`) for counts, sums, joins, order within a trace, and time buckets.",
     "summary": "List Agent Observability spans"
   },
   "SearchLLMObsSpans": {
-    "description": "Search Agent Observability spans using structured filters in the request body.",
+    "description": "Search Agent Observability spans using structured filters in the request body. Use it to read specific spans or traces. To count, sum, rank, or join spans across many traces (for example, conversations with a failed tool call and what they cost), avoid paging through results when possible: use DDSQL (`ExecuteDdsqlTabularQuery` with the `dd.llm_observability` table function; a scoped application key needs `timeseries_query`) for counts, sums, joins, order within a trace, and time buckets. Queryable text fields, including those DDSQL reads, are truncated at 25,600 characters; this endpoint returns the full input and output.",
     "summary": "Search Agent Observability spans",
     "request_description": "Search spans payload.",
     "request_schema_description": "Request body for searching Agent Observability spans."
@@ -4878,8 +5006,36 @@
     "summary": "List tag indexing rule exemptions"
   },
   "ListMetricMetadata": {
-    "description": "Get metadata for up to 50 metrics in one request: type, description, units, StatsD interval, percentile and\nhistorical metrics settings, how the metric is ingested, and the product that reports it.\nResults are returned in the order the metrics were requested. Metrics that don't exist are left out of `data`.\nThe request doesn't fail, and no not-found entry is returned. To find missing metrics, compare the returned `id`\nvalues with the names you requested.",
+    "description": "Get metadata for up to 50 metrics in one request: type, description, units, StatsD interval, percentile and\nhistorical metrics settings, how the metric is ingested, and the product that reports it.\nResults are returned in the order the metrics were requested. Metrics that don't exist are left out of `data`,\nand no not-found entry is returned. To find missing metrics, compare the returned `id` values with the names you\nrequested. If the service can't check which of the requested metrics belong to your organization, the whole\nrequest fails with a server error instead of leaving metrics out; retry the request.",
     "summary": "List metadata for multiple metrics"
+  },
+  "ListMetricTagAggregationEstimates": {
+    "description": "Estimate the Ingested cardinality of metrics once Agent-side tag aggregation is applied, compared with their current Ingested cardinality.\nThe Agent aggregates a metric down to its configured tags but always keeps `host`, so the estimate groups the metric by its configured tags and `host`.\nA metric that can't be estimated gets a non-`ok` status instead of failing the request.",
+    "summary": "List metric tag aggregation estimates"
+  },
+  "ListTagAggregationRules": {
+    "description": "List tag aggregation rule summaries, newest updated first, then by rule name.",
+    "summary": "List tag aggregation rules"
+  },
+  "CreateTagAggregationRule": {
+    "description": "Create one tag aggregation rule. Each metric's tags are copied from its tag configuration.\nMetrics without a tag configuration, and metrics that are not distributions or rates submitted through the Datadog Agent, are skipped and counted in the response. The request fails when every metric is skipped.",
+    "summary": "Create a tag aggregation rule",
+    "request_description": "",
+    "request_schema_description": "Tag aggregation rule create request."
+  },
+  "DeleteTagAggregationRule": {
+    "description": "Delete one tag aggregation rule.",
+    "summary": "Delete a tag aggregation rule"
+  },
+  "GetTagAggregationRule": {
+    "description": "Get one tag aggregation rule: a page of its metrics, with the rule in meta.",
+    "summary": "Get a tag aggregation rule"
+  },
+  "UpdateTagAggregationRule": {
+    "description": "Rename a tag aggregation rule, or add or remove its metrics.\nEach added metric's tags are copied from its tag configuration. Metrics that can't be added are skipped\nand counted in the response, as on create.",
+    "summary": "Update a tag aggregation rule",
+    "request_description": "",
+    "request_schema_description": "Tag aggregation rule update request."
   },
   "ListTagIndexingRules": {
     "description": "List tag indexing rules for an org, sorted by `rule_order`, with offset/limit pagination.",
@@ -5431,6 +5587,14 @@
     "description": "Retrieves the on-call responders for the specified schedule, grouped by position (previous, current, next), at a given time. Supports schedules with multiple concurrent on-call responders at a position, by returning a list of shifts per position.",
     "summary": "Get on-call responders for a schedule"
   },
+  "ListOnCallTeams": {
+    "description": "List all teams in the organization that have On-Call configured.",
+    "summary": "List On-Call teams"
+  },
+  "GetOnCallTeam": {
+    "description": "Get a team that has On-Call configured. Returns `404` if the team doesn't exist or doesn't have On-Call configured.",
+    "summary": "Get On-Call team"
+  },
   "GetTeamOnCallUsers": {
     "description": "Get a team's on-call users at a given time",
     "summary": "Get team on-call users"
@@ -5738,7 +5902,7 @@
     "summary": "Get a finding"
   },
   "ListPowerpacks": {
-    "description": "Get a list of all powerpacks.",
+    "description": "Get a paginated list of powerpacks in the organization. If you already have a `powerpack_id`\nfrom a dashboard widget, fetch it directly with the Get a powerpack endpoint.",
     "summary": "Get all powerpacks"
   },
   "CreatePowerpack": {
@@ -5752,7 +5916,7 @@
     "summary": "Delete a powerpack"
   },
   "GetPowerpack": {
-    "description": "Get a powerpack.",
+    "description": "Get a powerpack definition by ID. Dashboard powerpack widgets already include their\n`powerpack_id`, so you can fetch a referenced powerpack directly without listing all powerpacks.",
     "summary": "Get a Powerpack"
   },
   "UpdatePowerpack": {
@@ -5998,7 +6162,7 @@
     "request_schema_description": "Request body for setting model pricing."
   },
   "GetPrunedTraceByID": {
-    "description": "Retrieve a pruned, hierarchical view of an APM trace by its trace ID.\nThe trace is summarized as a tree of spans rooted at the trace root and reduced in size\nto keep rendering large traces in the UI practical.\nA `400 Bad Request` response means the trace ID is malformed. A `404 Not Found` response means\nno trace with this ID is available, such as when the trace is outside the retention period.\nThis endpoint is rate limited to `60` requests per minute per organization.",
+    "description": "Retrieve a pruned, hierarchical view of an APM trace by its trace ID.\nThe trace is summarized as a tree of spans rooted at the trace root and reduced in size\nto keep rendering large traces in the UI practical.\nA `400 Bad Request` response means the trace ID is malformed. A `404 Not Found` response means\nno trace with this ID is available, such as when the trace is outside the retention period.\nThis endpoint is rate limited to `200` requests per minute per organization.",
     "summary": "Get a pruned trace by ID"
   },
   "QueryScalarData": {
@@ -6114,7 +6278,7 @@
     "summary": "List all WAF custom rules"
   },
   "CreateApplicationSecurityWafCustomRule": {
-    "description": "Create a new WAF custom rule with the given parameters.",
+    "description": "Create a new WAF custom rule with the given parameters.\nThe server generates the rule ID; any `id` sent in the request is ignored.\nIf another rule has the same name, the new rule is renamed to `<name> - N`.\nMaking a `business_logic` rule blocking returns a 403.",
     "summary": "Create a WAF custom rule",
     "request_description": "The definition of the new WAF Custom Rule.",
     "request_schema_description": "Request object that includes the custom rule to create."
@@ -6128,7 +6292,7 @@
     "summary": "Get a WAF custom rule"
   },
   "UpdateApplicationSecurityWafCustomRule": {
-    "description": "Update a specific WAF custom Rule.\nReturns the Custom Rule object when the request is successful.",
+    "description": "Update a specific WAF custom Rule.\nReturns the Custom Rule object when the request is successful.\nIf no custom rule has the given ID, the rule is created with that ID.\nCreating it this way with an unknown policy identifier returns a 404.\nMaking a `business_logic` rule blocking returns a 403.",
     "summary": "Update a WAF Custom Rule",
     "request_description": "New definition of the WAF Custom Rule.",
     "request_schema_description": "Request object that includes the Custom Rule to update."
@@ -6138,7 +6302,7 @@
     "summary": "List all WAF exclusion filters"
   },
   "CreateApplicationSecurityWafExclusionFilter": {
-    "description": "Create a new WAF exclusion filter with the given parameters.\n\nA request matched by an exclusion filter will be ignored by the Application Security WAF product.\nGo to https://app.datadoghq.com/security/appsec/passlist to review existing exclusion filters (also called passlist entries).",
+    "description": "Create a new WAF exclusion filter with the given parameters.\nThe server generates the exclusion filter ID; any `id` sent in the request is ignored.\n\nA request matched by an exclusion filter will be ignored by the Application Security WAF product.\nGo to https://app.datadoghq.com/security/appsec/passlist to review existing exclusion filters (also called passlist entries).",
     "summary": "Create a WAF exclusion filter",
     "request_description": "The definition of the new WAF exclusion filter.",
     "request_schema_description": "Request object for creating a single WAF exclusion filter."
@@ -6152,7 +6316,7 @@
     "summary": "Get a WAF exclusion filter"
   },
   "UpdateApplicationSecurityWafExclusionFilter": {
-    "description": "Update a specific WAF exclusion filter using its identifier.\nReturns the exclusion filter object when the request is successful.",
+    "description": "Update a specific WAF exclusion filter using its identifier.\nThe request body replaces the whole exclusion filter: attributes left out are cleared, and the identifier\nin the path is used instead of `data.id`. The creation metadata is kept.\nReturns the exclusion filter object when the request is successful.",
     "summary": "Update a WAF exclusion filter",
     "request_description": "The exclusion filter to update.",
     "request_schema_description": "Request object for updating a single WAF exclusion filter."
@@ -6162,7 +6326,7 @@
     "summary": "List all WAF policies"
   },
   "CreateApplicationSecurityWafPolicy": {
-    "description": "Create a new WAF policy.",
+    "description": "Create a new WAF policy. The server generates the policy ID; any `id` sent in the request is ignored.\nSet `basedOn` to clone an existing policy.",
     "summary": "Create a WAF Policy",
     "request_description": "The new WAF policy.",
     "request_schema_description": "Request object that includes the policy to create."
@@ -6186,7 +6350,7 @@
     "summary": "Get all Workload Protection agent rules"
   },
   "CreateCSMThreatsAgentRule": {
-    "description": "Create a new Workload Protection agent rule with the given parameters.\n\nThe `expression` attribute is written in the Security Agent Expression Language (SECL),\nfor example `exec.file.name == \"sh\"`. See [Agent expressions](https://docs.datadoghq.com/security/workload_protection/agent_expressions/)\nfor the syntax and the list of available event types and fields.\n\nIf `policy_id` is not set, the rule is added to the `CWS_CUSTOM-canary` policy. This policy is created if it does not exist yet.\nTo add the rule to another policy, set `policy_id` to the ID of that policy, as returned by `ListCSMThreatsAgentPolicies`.\n\nThis endpoint does not accept `kill` or `network_filter` actions, or `blocking` policies. A request that contains them returns a `400` error.",
+    "description": "Create a new Workload Protection agent rule with the given parameters.\n\nThe `expression` attribute is written in the Security Agent Expression Language (SECL),\nfor example `exec.file.name == \"sh\"`. See [Agent expressions](https://docs.datadoghq.com/security/workload_protection/agent_expressions/)\nfor the syntax and the list of available event types and fields.\n\nIf `policy_id` is not set, the rule is added to the `CWS_CUSTOM-canary` policy. This policy is created if it does not exist yet.\nTo add the rule to another policy, set `policy_id` to the ID of that policy, as returned by `ListCSMThreatsAgentPolicies`.\n\nTo add `kill` or `network_filter` actions, you need the `security_monitoring_cws_agent_rules_actions` permission.\nWithout it, a request that contains these actions returns a `403` error, even if the actions are disabled.",
     "summary": "Create a Workload Protection agent rule",
     "request_description": "The definition of the new agent rule",
     "request_schema_description": "Request object that includes the Agent rule to create"
@@ -6200,7 +6364,7 @@
     "summary": "Get a Workload Protection agent rule"
   },
   "UpdateCSMThreatsAgentRule": {
-    "description": "Update a specific Workload Protection Agent rule.\nReturns the agent rule object when the request is successful.\n\nThe `expression` attribute is written in the Security Agent Expression Language (SECL).\nSee [Agent expressions](https://docs.datadoghq.com/security/workload_protection/agent_expressions/) for the syntax.\n\nThis endpoint does not accept `kill` or `network_filter` actions, or `blocking` policies. A request that contains them returns a `400` error.",
+    "description": "Update a specific Workload Protection Agent rule.\nReturns the agent rule object when the request is successful.\n\nThe `expression` attribute is written in the Security Agent Expression Language (SECL).\nSee [Agent expressions](https://docs.datadoghq.com/security/workload_protection/agent_expressions/) for the syntax.\n\nTo add `kill` or `network_filter` actions, you need the `security_monitoring_cws_agent_rules_actions` permission.\nWithout it, a request that contains these actions returns a `403` error, even if the actions are disabled.",
     "summary": "Update a Workload Protection agent rule",
     "request_description": "New definition of the agent rule",
     "request_schema_description": "Request object that includes the Agent rule with the attributes to update"
@@ -6233,11 +6397,11 @@
     "request_description": "New definition of the Agent policy",
     "request_schema_description": "Request object that includes the Agent policy with the attributes to update"
   },
-  "GetRumSdkConfig": {
+  "GetRUMSdkConfig": {
     "description": "Retrieve a RUM SDK configuration by its identifier.",
     "summary": "Get a RUM SDK configuration"
   },
-  "UpdateRumSdkConfig": {
+  "UpdateRUMSdkConfig": {
     "description": "Update an existing RUM SDK configuration by its identifier.\nReturns the updated configuration when successful.",
     "summary": "Update a RUM SDK configuration",
     "request_description": "The RUM SDK configuration update.",
@@ -6308,15 +6472,15 @@
     "request_schema_description": "Request body for toggling a report schedule."
   },
   "DeleteRestrictionPolicy": {
-    "description": "Deletes the restriction policy associated with a specified resource.\nFor AI Gateway provider and route policies, requires `ai_gateway_config_write` and standard restriction-policy authorization.\nDeleting a provider or route policy restores normal unrestricted defaults.",
+    "description": "Deletes the restriction policy associated with a specified resource.\nFor AI Gateway provider, route, capture override, and budget policies, requires `ai_gateway_config_write` and standard restriction-policy authorization.\nDeleting a provider, route, capture override, or budget policy restores normal unrestricted defaults.",
     "summary": "Delete a restriction policy"
   },
   "GetRestrictionPolicy": {
-    "description": "Retrieves the restriction policy associated with a specified resource.\nFor AI Gateway provider and route policies, requires `ai_gateway_config_read`.",
+    "description": "Retrieves the restriction policy associated with a specified resource.\nFor AI Gateway provider, route, capture override, and budget policies, requires `ai_gateway_config_read`.",
     "summary": "Get a restriction policy"
   },
   "UpdateRestrictionPolicy": {
-    "description": "Updates the restriction policy associated with a resource.\n\n#### Supported resources\nRestriction policies can be applied to the following resources:\n- AI Gateway Providers: `ai-gateway-provider`\n- AI Gateway Routes: `ai-gateway-route`\n- AI Gateway Capture Overrides: `ai-gateway-capture-override`\n- Dashboards: `dashboard`\n- Integration Services: `integration-service`\n- Integration Webhooks: `integration-webhook`\n- Notebooks: `notebook`\n- Powerpacks: `powerpack`\n- Reference Tables: `reference-table`\n- Security Rules: `security-rule`\n- Service Level Objectives: `slo`\n- Synthetic Global Variables: `synthetics-global-variable`\n- Synthetic Tests: `synthetics-test`\n- Synthetic Private Locations: `synthetics-private-location`\n- Monitors: `monitor`\n- Workflows: `workflow`\n- App Builder Apps: `app-builder-app`\n- Connections: `connection`\n- Connection Groups: `connection-group`\n- RUM Applications: `rum-application`\n- Cross Org Connections: `cross-org-connection`\n- Spreadsheets: `spreadsheet`\n- On-Call Schedules: `on-call-schedule`\n- On-Call Escalation Policies: `on-call-escalation-policy`\n- On-Call Team Routing Rules: `on-call-team-routing-rules`\n- Logs Pipelines: `logs-pipeline`\n- Case Management Projects: `case-management-project`\n- Monitor Notification Rules: `monitor-notification-rule`\n- Status Pages: `status-page`\n- Feature Flags: `feature-flag`\n- Network Path Configs: `network-path-config`\n\nAI Gateway provider policies control configuration and inherited model/catalog/pricing visibility. Route policies control route configuration and identifying nested references.\nCapture override policies control who can view and edit override configuration. Hidden overrides remain effective for traffic.\nThe editor relation includes View. Providers, routes, and capture overrides have no Run relation; restriction policies don't affect inference.\nReading provider, route, or capture override policies requires `ai_gateway_config_read`. Updating or deleting them requires\n`ai_gateway_config_write` and follows standard restriction-policy authorization, including\nadministrator recovery and self-lockout checks.\nProviders, routes, and capture overrides without a restriction policy retain the normal unrestricted defaults.\n\n#### Supported relations for resources\nResource Type               | Supported Relations\n----------------------------|--------------------------\nAI Gateway Providers        | `viewer`, `editor`\nAI Gateway Routes           | `viewer`, `editor`\nAI Gateway Capture Overrides | `viewer`, `editor`\nDashboards                  | `viewer`, `editor`\nIntegration Services        | `viewer`, `editor`\nIntegration Webhooks        | `viewer`, `editor`\nNotebooks                   | `viewer`, `editor`\nPowerpacks                  | `viewer`, `editor`\nSecurity Rules              | `viewer`, `editor`\nService Level Objectives    | `viewer`, `editor`\nSynthetic Global Variables  | `viewer`, `editor`\nSynthetic Tests             | `viewer`, `editor`\nSynthetic Private Locations | `viewer`, `editor`\nMonitors                    | `viewer`, `editor`\nReference Tables            | `viewer`, `editor`\nWorkflows                   | `viewer`, `runner`, `editor`\nApp Builder Apps            | `viewer`, `editor`\nConnections                 | `viewer`, `resolver`, `editor`\nConnection Groups           | `viewer`, `editor`\nRUM Application             | `viewer`, `editor`\nCross Org Connections       | `viewer`, `editor`\nSpreadsheets                | `viewer`, `editor`\nOn-Call Schedules           | `viewer`, `overrider`, `editor`\nOn-Call Escalation Policies | `viewer`, `editor`\nOn-Call Team Routing Rules  | `viewer`, `editor`\nLogs Pipelines              | `viewer`, `processors_editor`, `editor`\nCase Management Projects    | `viewer`, `contributor`, `manager`\nMonitor Notification Rules  | `viewer`, `editor`\nStatus Pages                | `viewer`, `responder`, `manager`\nFeature Flags               | `viewer`, `contributor`, `editor`\nNetwork Path Configs        | `viewer`, `editor`",
+    "description": "Updates the restriction policy associated with a resource.\n\n#### Supported resources\nRestriction policies can be applied to the following resources:\n- AI Gateway Providers: `ai-gateway-provider`\n- AI Gateway Routes: `ai-gateway-route`\n- AI Gateway Capture Overrides: `ai-gateway-capture-override`\n- AI Gateway Budgets: `ai-gateway-budget`\n- Dashboards: `dashboard`\n- Integration Services: `integration-service`\n- Integration Webhooks: `integration-webhook`\n- Notebooks: `notebook`\n- Powerpacks: `powerpack`\n- Reference Tables: `reference-table`\n- Security Rules: `security-rule`\n- Service Level Objectives: `slo`\n- Synthetic Global Variables: `synthetics-global-variable`\n- Synthetic Tests: `synthetics-test`\n- Synthetic Private Locations: `synthetics-private-location`\n- Monitors: `monitor`\n- Workflows: `workflow`\n- App Builder Apps: `app-builder-app`\n- Connections: `connection`\n- Connection Groups: `connection-group`\n- RUM Applications: `rum-application`\n- Cross Org Connections: `cross-org-connection`\n- Spreadsheets: `spreadsheet`\n- On-Call Schedules: `on-call-schedule`\n- On-Call Escalation Policies: `on-call-escalation-policy`\n- On-Call Team Routing Rules: `on-call-team-routing-rules`\n- Logs Pipelines: `logs-pipeline`\n- Case Management Projects: `case-management-project`\n- Monitor Notification Rules: `monitor-notification-rule`\n- Status Pages: `status-page`\n- Feature Flags: `feature-flag`\n- Feature Flag Environments: `feature-flag-environment`\n- Network Path Configs: `network-path-config`\n\nAI Gateway provider policies control configuration and inherited model/catalog/pricing visibility. Route policies control route configuration and identifying nested references.\nCapture override policies control who can view and edit override configuration. Hidden overrides remain effective for traffic.\nBudget policies control management visibility and mutations, including inherited current-period and instance actions.\nHidden budgets still limit requests and contribute to complete organization spend. Archiving retains their restriction policies.\nThe editor relation includes View. Providers, routes, capture overrides, and budgets have no Run relation; restriction policies don't affect inference.\nReading provider, route, capture override, or budget policies requires `ai_gateway_config_read`. Updating or deleting them requires\n`ai_gateway_config_write` and follows standard restriction-policy authorization, including\nadministrator recovery and self-lockout checks.\nProviders, routes, capture overrides, and budgets without a restriction policy retain the normal unrestricted defaults.\n\n#### Supported relations for resources\nResource Type               | Supported Relations\n----------------------------|--------------------------\nAI Gateway Providers        | `viewer`, `editor`\nAI Gateway Routes           | `viewer`, `editor`\nAI Gateway Capture Overrides | `viewer`, `editor`\nAI Gateway Budgets          | `viewer`, `editor`\nDashboards                  | `viewer`, `editor`\nIntegration Services        | `viewer`, `editor`\nIntegration Webhooks        | `viewer`, `editor`\nNotebooks                   | `viewer`, `editor`\nPowerpacks                  | `viewer`, `editor`\nSecurity Rules              | `viewer`, `editor`\nService Level Objectives    | `viewer`, `editor`\nSynthetic Global Variables  | `viewer`, `editor`\nSynthetic Tests             | `viewer`, `editor`\nSynthetic Private Locations | `viewer`, `editor`\nMonitors                    | `viewer`, `editor`\nReference Tables            | `viewer`, `editor`\nWorkflows                   | `viewer`, `runner`, `editor`\nApp Builder Apps            | `viewer`, `editor`\nConnections                 | `viewer`, `resolver`, `editor`\nConnection Groups           | `viewer`, `editor`\nRUM Application             | `viewer`, `editor`\nCross Org Connections       | `viewer`, `editor`\nSpreadsheets                | `viewer`, `editor`\nOn-Call Schedules           | `viewer`, `overrider`, `editor`\nOn-Call Escalation Policies | `viewer`, `editor`\nOn-Call Team Routing Rules  | `viewer`, `editor`\nLogs Pipelines              | `viewer`, `processors_editor`, `editor`\nCase Management Projects    | `viewer`, `contributor`, `manager`\nMonitor Notification Rules  | `viewer`, `editor`\nStatus Pages                | `viewer`, `responder`, `manager`\nFeature Flags               | `viewer`, `contributor`, `editor`\nFeature Flag Environments   | `viewer`, `contributor`, `editor`\nNetwork Path Configs        | `viewer`, `editor`",
     "summary": "Update a restriction policy",
     "request_description": "Restriction policy payload",
     "request_schema_description": "Update request for a restriction policy."
@@ -6427,6 +6591,16 @@
     "request_description": "",
     "request_schema_description": "RUM application creation request."
   },
+  "GetRUMGeoIPProcessing": {
+    "description": "Get the GeoIP processing configuration of a RUM application, which controls whether the client IP and the geolocation attributes derived from it are removed from collected events.",
+    "summary": "Get GeoIP processing configuration"
+  },
+  "UpdateRUMGeoIPProcessing": {
+    "description": "Update the GeoIP processing configuration of a RUM application.\nThis is a partial update: only the attributes present in the request are changed. `data.type` must be `rum_geoip_processing` and `data.id` must match the `app_id` path parameter, otherwise `409` is returned. `409` is also returned when the RUM pipelines of the organization change during the update: retry the request. The error `detail` tells the two cases apart.",
+    "summary": "Update GeoIP processing configuration",
+    "request_description": "The new GeoIP processing configuration.",
+    "request_schema_description": "The GeoIP processing configuration update request body."
+  },
   "OrderRetentionFilters": {
     "description": "Order RUM retention filters for a RUM application.\nReturns RUM retention filter objects without attributes from the request body when the request is successful.",
     "summary": "Order RUM retention filters",
@@ -6509,17 +6683,17 @@
     "request_description": "",
     "request_schema_description": "RUM application update request."
   },
-  "GetRumConfig": {
+  "GetRUMConfig": {
     "description": "Get the RUM configuration for your organization.",
     "summary": "Get the RUM configuration"
   },
-  "UpdateRumConfig": {
+  "UpdateRUMConfig": {
     "description": "Update the RUM configuration for your organization.\nReturns the RUM configuration object from the request body when the request is successful.",
     "summary": "Update the RUM configuration",
     "request_description": "New definition of the RUM configuration.",
     "request_schema_description": "Request body for updating the RUM configuration."
   },
-  "CreateRumConfig": {
+  "CreateRUMConfig": {
     "description": "Create the RUM configuration for your organization.\nReturns the RUM configuration object from the request body when the request is successful.",
     "summary": "Create the RUM configuration",
     "request_description": "The definition of the RUM configuration to create.",
@@ -6543,39 +6717,39 @@
     "request_description": "JSON:API request body.",
     "request_schema_description": "JSON:API document."
   },
-  "ListRumMetrics": {
-    "description": "Get the list of all RUM-based metrics configured for your organization, with their definitions.\nThe list is not paginated.\nMetrics whose stored definition cannot be converted to the RUM format are omitted from the list.\nTo retrieve a single metric, use `GetRumMetric`.",
+  "ListRUMMetrics": {
+    "description": "Get the list of all RUM-based metrics configured for your organization, with their definitions.\nThe list is not paginated.\nMetrics whose stored definition cannot be converted to the RUM format are omitted from the list.\nTo retrieve a single metric, use `GetRUMMetric`.",
     "summary": "Get all RUM-based metrics"
   },
-  "CreateRumMetric": {
-    "description": "Create a metric based on your organization's RUM data.\nThe metric name is set in `data.id`, is unique within your organization, and cannot be changed after creation.\nThe `event_type`, `compute`, and `uniqueness` settings cannot be changed after creation either. Only `filter`, `group_by`, and `compute.include_percentiles` can be changed with `UpdateRumMetric`.\n`uniqueness` is required when `event_type` is `session` or `view`, and must be omitted for any other event type.\nWhen `aggregation_type` is `distribution`, `include_percentiles` is required. When it is `count`, `include_percentiles` and `path` must be omitted.\nReturns the created RUM-based metric when the request is successful.\nThe request returns a `409 Conflict` error if a metric with the same name already exists.",
+  "CreateRUMMetric": {
+    "description": "Create a metric based on your organization's RUM data.\nThe metric name is set in `data.id`, is unique within your organization, and cannot be changed after creation.\nThe `event_type`, `compute`, and `uniqueness` settings cannot be changed after creation either. Only `filter`, `group_by`, and `compute.include_percentiles` can be changed with `UpdateRUMMetric`.\n`uniqueness` is required when `event_type` is `session` or `view`, and must be omitted for any other event type.\nWhen `aggregation_type` is `distribution`, `include_percentiles` is required. When it is `count`, `include_percentiles` and `path` must be omitted.\nReturns the created RUM-based metric when the request is successful.\nThe request returns a `409 Conflict` error if a metric with the same name already exists.",
     "summary": "Create a RUM-based metric",
     "request_description": "The definition of the new RUM-based metric.",
     "request_schema_description": "The new RUM-based metric body."
   },
-  "DeleteRumMetric": {
+  "DeleteRUMMetric": {
     "description": "Delete a specific RUM-based metric from your organization.\nMetric data that was already generated is not deleted. Deleting a metric cannot be undone.",
     "summary": "Delete a RUM-based metric"
   },
-  "GetRumMetric": {
-    "description": "Get a specific RUM-based metric from your organization.\nThe `metric_id` is the metric name returned in `data.id` by `ListRumMetrics` and `CreateRumMetric`.",
+  "GetRUMMetric": {
+    "description": "Get a specific RUM-based metric from your organization.\nThe `metric_id` is the metric name returned in `data.id` by `ListRUMMetrics` and `CreateRUMMetric`.",
     "summary": "Get a RUM-based metric"
   },
-  "UpdateRumMetric": {
+  "UpdateRUMMetric": {
     "description": "Update a specific RUM-based metric from your organization.\nOnly `filter`, `group_by`, and `compute.include_percentiles` can be updated. `event_type`, `uniqueness`, `compute.aggregation_type`, `compute.path`, and the metric name are immutable. To change them, delete the metric and create a new one.\nOmitted attributes keep their current value. When provided, `filter.query` replaces the whole filter query (an empty query is ignored) and `group_by` replaces the whole list of group by rules.\n`data.id` is required and must match the `metric_id` path parameter, otherwise the request returns a `409 Conflict` error.\nThe request also returns a `409 Conflict` error when `compute.include_percentiles` is set on a metric whose `aggregation_type` is not `distribution`.\nReturns the updated RUM-based metric when the request is successful.",
     "summary": "Update a RUM-based metric",
     "request_description": "New definition of the RUM-based metric.",
     "request_schema_description": "The RUM-based metric update body."
   },
-  "DeleteRumQuotaConfig": {
+  "DeleteRUMQuotaConfig": {
     "description": "Delete the RUM retention quota configuration for a given scope.",
     "summary": "Delete a RUM retention quota configuration"
   },
-  "GetRumQuotaConfig": {
+  "GetRUMQuotaConfig": {
     "description": "Get the RUM retention quota configuration for a given scope.",
     "summary": "Get a RUM retention quota configuration"
   },
-  "UpsertRumQuotaConfig": {
+  "UpsertRUMQuotaConfig": {
     "description": "Create or update the RUM retention quota configuration for a given scope.\nReturns the retention quota configuration object when the request is successful.",
     "summary": "Create or update a RUM retention quota config",
     "request_description": "The definition of the RUM retention quota configuration to create or update.",
@@ -6680,11 +6854,11 @@
     "request_schema_description": "Request body for the aggregated waterfall endpoint."
   },
   "QueryRUMTimeseries": {
-    "description": "Return `object-v2` samples in an inclusive time window for one RUM application, session, and timeseries name. The value columns are aligned with timestamps returned as decimal strings in Unix nanoseconds to preserve browser precision. Invalid stored events and batches with incompatible value columns are skipped. If no valid events match, the result is empty. Duplicate timestamps are retained. Permission checks may return legacy string errors in the `errors` array.",
+    "description": "Return samples for the requested RUM Performance Timeseries signal from one RUM application and session\nwithin an inclusive time window.\n\nThe value columns are aligned with timestamps returned as decimal strings in Unix nanoseconds to preserve\nbrowser precision. Invalid stored events and batches with incompatible value columns are skipped. If no valid\nevents match, the result is empty. Duplicate timestamps are retained. Permission checks may return legacy\nstring errors in the `errors` array.",
     "summary": "Query RUM session timeseries"
   },
   "AggregateRUMTimeseries": {
-    "description": "Compute min, max, avg, and sum over the samples in an inclusive time window for one RUM application, session, and timeseries name. The count is the number of included timestamps. Empty columns have null aggregation values. Invalid stored events and batches with incompatible value columns are skipped. If no valid events match, the result is empty. Duplicate timestamps are retained. Permission checks may return legacy string errors in the `errors` array.",
+    "description": "Compute min, max, avg, and sum over samples for the requested RUM Performance Timeseries signal from one\nRUM application and session within an inclusive time window.\n\nThe count is the number of included timestamps. Empty columns have null aggregation values. Invalid stored\nevents and batches with incompatible value columns are skipped. If no valid events match, the result is\nempty. Duplicate timestamps are retained. Permission checks may return legacy string errors in the `errors`\narray.",
     "summary": "Aggregate RUM session timeseries"
   },
   "GetRUMRecoverySessionCount": {
@@ -6719,45 +6893,45 @@
     "request_description": "JSON:API request body.",
     "request_schema_description": "JSON:API document."
   },
-  "ListRumReplayPlaylists": {
+  "ListRUMReplayPlaylists": {
     "description": "List playlists.",
     "summary": "List RUM replay playlists"
   },
-  "CreateRumReplayPlaylist": {
+  "CreateRUMReplayPlaylist": {
     "description": "Create a playlist.",
     "summary": "Create RUM replay playlist",
     "request_description": "",
     "request_schema_description": "A single RUM replay playlist resource returned by create, update, or get operations."
   },
-  "DeleteRumReplayPlaylist": {
+  "DeleteRUMReplayPlaylist": {
     "description": "Delete a playlist.",
     "summary": "Delete RUM replay playlist"
   },
-  "GetRumReplayPlaylist": {
+  "GetRUMReplayPlaylist": {
     "description": "Get a playlist.",
     "summary": "Get RUM replay playlist"
   },
-  "UpdateRumReplayPlaylist": {
+  "UpdateRUMReplayPlaylist": {
     "description": "Update a playlist.",
     "summary": "Update RUM replay playlist",
     "request_description": "",
     "request_schema_description": "A single RUM replay playlist resource returned by create, update, or get operations."
   },
-  "BulkRemoveRumReplayPlaylistSessions": {
+  "BulkRemoveRUMReplayPlaylistSessions": {
     "description": "Remove sessions from a playlist.",
     "summary": "Bulk remove RUM replay playlist sessions",
     "request_description": "",
     "request_schema_description": "A collection of session identifiers used for bulk add or remove operations on a playlist."
   },
-  "ListRumReplayPlaylistSessions": {
+  "ListRUMReplayPlaylistSessions": {
     "description": "List sessions in a playlist.",
     "summary": "List RUM replay playlist sessions"
   },
-  "RemoveRumReplaySessionFromPlaylist": {
+  "RemoveRUMReplaySessionFromPlaylist": {
     "description": "Remove a session from a playlist.",
     "summary": "Remove RUM replay session from playlist"
   },
-  "AddRumReplaySessionToPlaylist": {
+  "AddRUMReplaySessionToPlaylist": {
     "description": "Add a session to a playlist.",
     "summary": "Add RUM replay session to playlist"
   },
@@ -6765,21 +6939,21 @@
     "description": "Get segments for a view.",
     "summary": "Get segments"
   },
-  "ListRumReplaySessionWatchers": {
+  "ListRUMReplaySessionWatchers": {
     "description": "List session watchers.",
     "summary": "List RUM replay session watchers"
   },
-  "DeleteRumReplaySessionWatch": {
+  "DeleteRUMReplaySessionWatch": {
     "description": "Delete session watch history.",
     "summary": "Delete RUM replay session watch"
   },
-  "CreateRumReplaySessionWatch": {
+  "CreateRUMReplaySessionWatch": {
     "description": "Record a session watch.",
     "summary": "Create RUM replay session watch",
     "request_description": "",
     "request_schema_description": "A single RUM replay session watch resource returned by create operations."
   },
-  "ListRumReplayViewershipHistorySessions": {
+  "ListRUMReplayViewershipHistorySessions": {
     "description": "List watched sessions.",
     "summary": "List RUM replay viewership history sessions"
   },
@@ -7132,7 +7306,7 @@
     "request_schema_description": "The body of a mute rule update request."
   },
   "ListSecurityFindingsAutomationSeverityModifierRules": {
-    "description": "Get all severity modifier rules for the current organization.\nA severity modifier rule changes the severity of the findings that match its `rule`: it either\nsets a fixed severity or shifts it up or down by one rank. Severity modifier rules run before\nmute, due date, inbox, and ticket creation rules, so those rules see the modified severity.\nTo override the severity of specific findings by ID, use `UpdateFindingsSeverity` instead.\nThe response lists rules in evaluation order: Datadog checks each finding against the severity modifier\nrules in this order and applies the first one that would change the finding's severity. To change the order, use\n`ReorderSecurityFindingsAutomationSeverityModifierRules`.",
+    "description": "Get all severity modifier rules for the current organization.\nA severity modifier rule changes the severity of the findings that match its `rule`: it either\nsets a fixed severity or shifts it up or down by one rank. Severity modifier rules run before\nmute, due date, inbox, and ticket creation rules, so those rules see the modified severity.\nTo override the severity of specific findings by ID, use `UpdateFindingsSeverity` instead.\nThe response lists rules in evaluation order: Datadog checks each finding against the severity modifier\nrules in this order and applies the first one that would change the severity of the finding.\nTo change the order, use\n`ReorderSecurityFindingsAutomationSeverityModifierRules`.",
     "summary": "Get all severity modifier rules"
   },
   "CreateSecurityFindingsAutomationSeverityModifierRule": {
@@ -7142,7 +7316,7 @@
     "request_schema_description": "The body of a severity modifier rule create request."
   },
   "ReorderSecurityFindingsAutomationSeverityModifierRules": {
-    "description": "Set the order in which severity modifier rules are evaluated for the current organization.\nDatadog checks each finding against the severity modifier rules in this order and applies only the first rule that would change the finding's severity.\nThe first item in `data` is evaluated first.\n`data` must list every severity modifier rule exactly once, using the IDs that\n`ListSecurityFindingsAutomationSeverityModifierRules` returns. If a rule is missing, unknown, or listed twice, the\nrequest fails with a `422` error and the order doesn't change. Datadog adds rules created later\nto the end of the order.",
+    "description": "Set the order in which severity modifier rules are evaluated for the current organization.\nDatadog checks each finding against the severity modifier rules in this order and applies only\nthe first rule that would change the severity of the finding.\nThe first item in `data` is evaluated first.\n`data` must list every severity modifier rule exactly once, using the IDs that\n`ListSecurityFindingsAutomationSeverityModifierRules` returns. If a rule is missing, unknown, or listed twice, the\nrequest fails with a `422` error and the order doesn't change. Datadog adds rules created later\nto the end of the order.",
     "summary": "Reorder severity modifier rules",
     "request_description": "",
     "request_schema_description": "The body of a severity modifier rule reorder request."
@@ -7239,6 +7413,36 @@
     "request_description": "",
     "request_schema_description": "Request to mute or unmute security findings."
   },
+  "ListSecurityFindingsNotificationRules": {
+    "description": "Returns the list of notification rules for security findings. Invalid `page[number]` or `page[size]` values return a 400.",
+    "summary": "Get all findings notification rules"
+  },
+  "CreateSecurityFindingsNotificationRule": {
+    "description": "Create a notification rule for security findings and return the created rule. An organization can have at most 1,000 findings notification rules; past that, the request returns 429. Rule names must be unique in the organization (case-insensitive); a duplicate name returns 409. Trial organizations can't use email address targets: the request returns 400.",
+    "summary": "Create a findings notification rule",
+    "request_description": "",
+    "request_schema_description": "The body of the notification rule create request."
+  },
+  "SendSecurityFindingsNotificationPreview": {
+    "description": "Send a test notification for an unsaved notification rule, to check that its targets are configured correctly. No rule is saved. Trial organizations can't use email address targets: the request returns 400. For dynamic routing, the test notification is sent to the fallback target. The response has one preview result per finding type in the rule. `success` means a matching finding was found and the test notification was queued. `default` means no matching finding was found and a placeholder test notification was queued instead. `error` means the test notification couldn't be built or queued. A queued notification can still fail to reach its target later, for example when the target's integration isn't configured, and the response doesn't report it.",
+    "summary": "Send a findings notification preview",
+    "request_description": "",
+    "request_schema_description": "The body of the notification rule preview request."
+  },
+  "DeleteSecurityFindingsNotificationRule": {
+    "description": "Delete a notification rule for security findings.",
+    "summary": "Delete a findings notification rule"
+  },
+  "GetSecurityFindingsNotificationRule": {
+    "description": "Get the details of a notification rule for security findings.",
+    "summary": "Get a findings notification rule"
+  },
+  "UpdateSecurityFindingsNotificationRule": {
+    "description": "Update a notification rule for security findings by replacing all of its attributes. Rule names must be unique in the organization (case-insensitive); a duplicate name returns 409. Trial organizations can't use email address targets: the request returns 400.",
+    "summary": "Update a findings notification rule",
+    "request_description": "",
+    "request_schema_description": "The body of the notification rule update request."
+  },
   "SearchSecurityFindings": {
     "description": "Get a list of security findings that match a search query. [See the schema for security findings](https://docs.datadoghq.com/security/guide/findings-schema/).\n\nThis endpoint takes the query, sort, and pagination in a JSON request body. `ListSecurityFindings` (`GET /api/v2/security/findings`) accepts the same parameters as URL query parameters and returns the same results, so pick by how you want to send them. Use this endpoint to send the query without URL encoding, for example when it has many quotes, parentheses, or spaces. To get the next page, send `meta.page.after` as `data.attributes.page.cursor` in the request body. The `links.next` URL always points to `ListSecurityFindings`, with the query in the URL.\n\nUse this endpoint rather than `ListFindings` (`GET /api/v2/posture_management/findings`), which uses the legacy security findings data model and is planned for deprecation.\n\n### Query Syntax\n\nThe API uses the logs query syntax. Findings attributes (living in the attributes.attributes. namespace) are prefixed by @ when queried. Tags are queried without a prefix.\n\nExample: `@severity:(critical OR high) @status:open team:platform`",
     "summary": "Search security findings",
@@ -7293,6 +7497,10 @@
     "description": "Search the remediation groups of your organization. A remediation group gathers the open security findings\nthat one change fixes, such as updating a package in a repository or upgrading an image.\n\nEach group comes from a grouping definition, which sets the finding type it covers and the remediation kind\nobject the group returns:\n\n| Grouping definition    | Finding type                       | Remediation kind object |\n| ---------------------- | ---------------------------------- | ----------------------- |\n| `sca.package_update`   | `library_vulnerability`            | `package_update`        |\n| `cloudvm.image_update` | `host_and_container_vulnerability` | `image_update`          |\n\nGroups are computed from the attributes of security findings, described in the\n[security findings schema](https://docs.datadoghq.com/security/guide/findings-schema/). The description of\neach remediation kind object lists the findings its grouping definition reads and the attribute each field\ncomes from.\n\nFor a closed group with no open findings, the counts and query cover its auto-closed findings.\n\nIn addition to one of the permissions listed below, this endpoint requires the `cases_read` permission.",
     "summary": "Search remediation groups"
   },
+  "GetRemediationGroup": {
+    "description": "Get a remediation group of your organization. A remediation group gathers the security findings that one\nchange fixes, such as updating a package in a repository or upgrading an image.\n\nThe group has the same attributes as in a search, with these differences:\n\n- The group's case is always added to `included`.\n- Its owner lists list up to 100 owners instead of 5.\n- When the group has no open findings left, its counts and its kind object cover its auto-closed findings.\n- When the group has no findings left, open or auto-closed, but has a case, it is returned with zero counts.\n  Its kind object has zero counts and no `target_version`.\n- When the group has neither findings nor a case, the request returns 404.\n\nThis endpoint requires the `cases_read` permission and one of the permissions listed below.",
+    "summary": "Get a remediation group"
+  },
   "ListAssetsSBOMs": {
     "description": "Get a list of assets SBOMs for an organization.\n\nThe `filter[asset_type]` parameter is required for initial requests (when no `page[token]` is provided).\nSubsequent pages encode the asset type in the pagination token, so `filter[asset_type]` is not required\nfor paginated requests. Mixing infrastructure asset types (`Host`, `HostImage`, `Image`, `ServerlessFunctionCode`)\nwith code asset types (`Repository`, `Service`) in the same request is not supported and returns a 400 error.\n\n### Pagination\n\nPlease review the [Pagination section](#pagination) for the \"List Vulnerabilities\" endpoint.\n\n### Filtering\n\nPlease review the [Filtering section](#filtering) for the \"List Vulnerabilities\" endpoint.\n\n### Metadata\n\nPlease review the [Metadata section](#metadata) for the \"List Vulnerabilities\" endpoint.",
     "summary": "List assets SBOMs"
@@ -7304,6 +7512,10 @@
   "ListScannedAssetsMetadata": {
     "description": "Get a list of security scanned assets metadata for an organization.\n\n### Pagination\n\nFor the \"List Vulnerabilities\" endpoint, see the [Pagination section](#pagination).\n\n### Filtering\n\nFor the \"List Vulnerabilities\" endpoint, see the [Filtering section](#filtering).\n\n### Metadata\n\n For the \"List Vulnerabilities\" endpoint, see the [Metadata section](#metadata).\n\n### Related endpoints\n\nThis endpoint returns additional metadata for cloud resources that is not available from the standard resource endpoints. To access a richer dataset, call this endpoint together with the relevant resource endpoint(s) and merge (join) their results using the resource identifier.\n\n**Hosts**\n\nTo enrich host data, join the response from the [Hosts](https://docs.datadoghq.com/api/latest/hosts/) endpoint with the response from the scanned-assets-metadata endpoint on the following key fields:\n\n| ENDPOINT | JOIN KEY | TYPE |\n| --- | --- | --- |\n| [/api/v1/hosts](https://docs.datadoghq.com/api/latest/hosts/) | host_list.host_name | string |\n| /api/v2/security/scanned-assets-metadata | data.attributes.asset.name | string |\n\n**Host Images**\n\nTo enrich host image data, join the response from the [Hosts](https://docs.datadoghq.com/api/latest/hosts/) endpoint with the response from the scanned-assets-metadata endpoint on the following key fields:\n\n| ENDPOINT | JOIN KEY | TYPE |\n| --- | --- | --- |\n| [/api/v1/hosts](https://docs.datadoghq.com/api/latest/hosts/) | host_list.tags_by_source[\"Amazon Web Services\"][\"image\"] | string |\n| /api/v2/security/scanned-assets-metadata | data.attributes.asset.name | string |\n\n**Container Images**\n\nTo enrich container image data, join the response from the [Container Images](https://docs.datadoghq.com/api/latest/container-images/) endpoint with the response from the scanned-assets-metadata endpoint on the following key fields:\n\n| ENDPOINT | JOIN KEY | TYPE |\n| --- | --- | --- |\n| [/api/v2/container_images](https://docs.datadoghq.com/api/latest/container-images/) | `data.attributes.name`@`data.attributes.repo_digest` | string |\n| /api/v2/security/scanned-assets-metadata | data.attributes.asset.name | string |",
     "summary": "List scanned assets metadata"
+  },
+  "GetEntityRiskContributors": {
+    "description": "Get the contributors driving an entity's risk score over a fixed two-week window: the detection rules, misconfigurations, and identity risks behind the score, ranked across types by their score impact. The response also includes the per-type composition of the score and any entity-level score modifiers. Use this endpoint to find what drives an entity's risk score. For deeper investigation of the individual signals or findings, look up the returned `signal_ids` and finding identifiers with the Security Signals and Security Findings APIs.",
+    "summary": "Get Entity Risk Contributors"
   },
   "ListIndicatorsOfCompromise": {
     "description": "Get a list of indicators of compromise (IoCs) matching the specified filters.",
@@ -7783,6 +7995,16 @@
     "description": "Unsubscribe from sample log generation for a Cloud SIEM content pack.\nAfter unsubscribing, no more sample logs are generated for the requested content pack.\n\n**Availability**: this endpoint is restricted to Cloud SIEM trial organizations on an\neligible pricing model. Non-trial orgs receive `403 Forbidden`, the feature flag may also reject\nrequests with `400 Bad Request`, and legacy pricing tiers receive a response with `status: not_available`.",
     "summary": "Unsubscribe from sample log generation"
   },
+  "GetSecurityAgentGlobalKnowledge": {
+    "description": "Get the organization's global knowledge, shown as General Org Context in Datadog: one free-text document that\nBits Security Analyst reads in every investigation.",
+    "summary": "Get the global knowledge"
+  },
+  "UpdateSecurityAgentGlobalKnowledge": {
+    "description": "Replace the whole global knowledge document, shown as General Org Context in Datadog. To change part of it,\nget it first and send the full new text.",
+    "summary": "Update the global knowledge",
+    "request_description": "The new global knowledge.",
+    "request_schema_description": "Request to replace the global knowledge."
+  },
   "ListSecurityAgentInvestigations": {
     "description": "List Bits Security Analyst investigations.\n\nWithout `filter[signal_id]`, returns the latest investigation of each signal, filtered, sorted, and paginated.\nWith `filter[signal_id]`, returns every investigation of that signal, newest first. When the signal has no\ninvestigation, the first page carries `meta.reason`, which says why.",
     "summary": "List Bits Security Analyst investigations"
@@ -7826,6 +8048,30 @@
     "summary": "Update outreach policy rules",
     "request_description": "The rules to upsert.",
     "request_schema_description": "Request to upsert the outreach automation state of detection rules."
+  },
+  "ListSecurityAgentSituationalKnowledge": {
+    "description": "List the organization's situational knowledge (context entries, shown as Situational Context in Datadog):\nshort notes Bits Security Analyst reads when they apply to an investigation.",
+    "summary": "List situational knowledge"
+  },
+  "CreateSecurityAgentSituationalKnowledge": {
+    "description": "Create a situational knowledge entry (a context entry, shown as Situational Context in Datadog).",
+    "summary": "Create a situational knowledge entry",
+    "request_description": "The entry to create.",
+    "request_schema_description": "Request to create a situational knowledge entry."
+  },
+  "DeleteSecurityAgentSituationalKnowledge": {
+    "description": "Delete a situational knowledge entry (a context entry, shown as Situational Context in Datadog).",
+    "summary": "Delete a situational knowledge entry"
+  },
+  "GetSecurityAgentSituationalKnowledge": {
+    "description": "Get a situational knowledge entry (a context entry, shown as Situational Context in Datadog) by its ID.",
+    "summary": "Get a situational knowledge entry"
+  },
+  "UpdateSecurityAgentSituationalKnowledge": {
+    "description": "Replace a situational knowledge entry (a context entry, shown as Situational Context in Datadog). The request\nreplaces the whole entry: send `content`, `status`, and the optional attributes to keep, and omit the ones\nthat are unset or that you want to clear. The entry keeps its ID and gets a new version.",
+    "summary": "Update a situational knowledge entry",
+    "request_description": "The new entry.",
+    "request_schema_description": "Request to replace a situational knowledge entry."
   },
   "ListSecurityMonitoringSignals": {
     "description": "The list endpoint returns security signals that match a search query.\nBoth this endpoint and the POST endpoint can be used interchangeably when listing\nsecurity signals.",
@@ -7962,11 +8208,11 @@
     "summary": "List standard patterns"
   },
   "ListTargetScanningGroups": {
-    "description": "List the scanning groups of a target, such as Agent Observability or AI Guard, with their rules included.\nThe list always includes the default scanning group of the target.\nScanning groups of logs, RUM, events, and APM are listed by the List Scanning Groups endpoint.",
+    "description": "List the scanning groups of a target, such as Agent Observability, AI Guard, or Code Security, with their rules included.\nThe list always includes the default scanning groups of the target.\nScanning groups of logs, RUM, events, and APM are listed by the List Scanning Groups endpoint.",
     "summary": "List Target Scanning Groups"
   },
   "GetScanningGroup": {
-    "description": "Get an Agent Observability or AI Guard scanning group, with its rules included.\nScanning groups of logs, RUM, events, and APM are reported as not found.",
+    "description": "Get an Agent Observability, AI Guard, or Code Security scanning group, with its rules included.\nScanning groups of logs, RUM, events, and APM are reported as not found.",
     "summary": "Get Target Scanning Group"
   },
   "SubmitMetrics": {
@@ -8928,7 +9174,7 @@
     "request_schema_description": "Request to investigate a metrics timeseries for anomalies."
   },
   "GetTraceByID": {
-    "description": "Retrieve a full APM trace by its trace ID, including every span in the trace.\nTraces are returned from live storage when available and fall back to longer-term storage.\nA `400 Bad Request` response means the trace ID is malformed. A `404 Not Found` response means\nno trace with this ID is available, such as when the trace is outside the retention period.\nThis endpoint is rate limited to `60` requests per minute per organization.\nFor very large traces, use Get a pruned trace by ID, or set `include_fields` to keep only the tags you need.",
+    "description": "Retrieve a full APM trace by its trace ID, including every span in the trace.\nTraces are returned from live storage when available and fall back to longer-term storage.\nA `400 Bad Request` response means the trace ID is malformed. A `404 Not Found` response means\nno trace with this ID is available, such as when the trace is outside the retention period.\nThis endpoint is rate limited to `200` requests per minute per organization.\nFor very large traces, use Get a pruned trace by ID, or set `include_fields` to keep only the tags you need.",
     "summary": "Get a trace by ID"
   },
   "ListTemporaryGrantRequests": {
@@ -8948,10 +9194,6 @@
   "DeleteRequestedTemporaryGrant": {
     "description": "Revoke only the grant that's still associated with this approved request. The request and audit history remain. A stale request can't revoke a replacement grant. Requires the Billing Edit permission. Requires an authenticated human user. Service-account credentials aren't supported. Request status remains approved after the grant's expiry, revocation, or replacement.",
     "summary": "Revoke a requested temporary grant"
-  },
-  "GetUsageApplicationSecurityMonitoring": {
-    "description": "Get hourly usage for application security .\n**Note:** This endpoint has been deprecated. Hourly usage data for all products is now available in the [Get hourly usage by product family API](https://docs.datadoghq.com/api/latest/usage-metering/#get-hourly-usage-by-product-family)",
-    "summary": "Get hourly usage for application security"
   },
   "GetBillingDimensionMapping": {
     "description": "Get a mapping of billing dimensions to the corresponding keys for the supported usage metering public API endpoints.\nMapping data is updated on a monthly cadence.\n\nThis endpoint is only accessible to [parent-level organizations](https://docs.datadoghq.com/account_management/multi_organization/).",
@@ -8973,17 +9215,9 @@
     "description": "Get hourly usage by product family.",
     "summary": "Get hourly usage by product family"
   },
-  "GetUsageLambdaTracedInvocations": {
-    "description": "Get hourly usage for Lambda traced invocations.\n**Note:** This endpoint has been deprecated.. Hourly usage data for all products is now available in the [Get hourly usage by product family API](https://docs.datadoghq.com/api/latest/usage-metering/#get-hourly-usage-by-product-family)",
-    "summary": "Get hourly usage for Lambda traced invocations"
-  },
   "GetUsageMonthlyResources": {
     "description": "Get resource-level usage for a billing dimension and month, using the same\ndata as the resource breakdown in Plan & Usage. Supports all host and\nnon-host resource types available in that breakdown. Availability depends\non the billing dimension and the organization's usage data.\n\nResults are scoped to the authenticated organization. Set `filter[include_descendants]`\nto `true` to also return usage from its descendant organizations in all regions.\n\nSet `filter[view]` to `billable` to return resources that contribute to billable usage.\nFor dimensions billed at the 99th percentile, this view returns resources at the\nselected billing hour. For sum-based dimensions, it returns monthly resource usage.\nSet `filter[view]` to `all` to return the full monthly resource breakdown. Requests\nfor unsupported billing dimensions, or dimensions configured with an unsupported\nbilling aggregation method, return a `400 Bad Request` error.\n\nTo get the next page of results, pass the `meta.pagination.next_record_id` value\nfrom the previous response as `page[next_record_id]`, and keep all filters unchanged.\nA null cursor indicates the last page. Paginated responses contain at most\n`page[limit]` resource records, including queries across descendant organizations.\n\nException: for any billing dimension billed at the 99th percentile,\n`filter[view]=billable` returns the complete resource breakdown in one response,\nincluding requested descendants. Eligibility depends on the organization's\nbilling configuration for the requested dimension and month, not on the product\nname. For these queries, `page[limit]` and `page[next_record_id]` are ignored, and\n`meta.pagination.next_record_id` is null. Sum-based usage and `filter[view]=all`\nremain paginated.",
     "summary": "Get monthly usage by resource"
-  },
-  "GetUsageObservabilityPipelines": {
-    "description": "Get hourly usage for observability pipelines.\n**Note:** This endpoint has been deprecated. Hourly usage data for all products is now available in the [Get hourly usage by product family API](https://docs.datadoghq.com/api/latest/usage-metering/#get-hourly-usage-by-product-family)",
-    "summary": "Get hourly usage for observability pipelines"
   },
   "GetProjectedCost": {
     "description": "Get projected cost across multi-org and single root-org accounts.\nProjected cost data is only available for the current month and becomes available around the 12th of the month.\n\nThis endpoint is only accessible for [parent-level organizations](https://docs.datadoghq.com/account_management/multi_organization/).",
@@ -9168,6 +9402,12 @@
   "GetAWSCloudAuthIntakeMapping": {
     "description": "Get an AWS cloud authentication intake mapping by ID.",
     "summary": "Get an AWS cloud authentication intake mapping"
+  },
+  "UpdateAWSCloudAuthIntakeMapping": {
+    "description": "Update an existing AWS cloud authentication intake mapping. Supports updating `arn_pattern` and replacing the `capabilities` array; an empty list disables all workload capabilities. Supported capabilities are `par_enrollment` (Private Action Runner enrollment; adding or removing it, or changing `arn_pattern` while `par_enrollment` is enabled, additionally requires the `on_prem_runner_write` permission) and `remote_config` (ordinary Agent Remote Configuration, distinct from Remote Configuration Secrets; requires mapping write permission only). Private Action Runner requires Remote Configuration, so include `remote_config` when enabling `par_enrollment`. If `data.id` is provided, it must match the `intake_mapping_id` path parameter (a mismatch returns `400 Bad Request`). Removing a capability stops new workload token issuance for that capability once observed; already-issued workload tokens for that capability remain valid until expiry (up to 5 minutes), and this operation does not revoke previously enrolled runners.",
+    "summary": "Update an AWS cloud authentication intake mapping",
+    "request_description": "",
+    "request_schema_description": "Request to update an AWS cloud authentication intake mapping."
   },
   "ListAWSCloudAuthPersonaMappings": {
     "description": "List all AWS cloud authentication persona mappings. This endpoint retrieves all configured persona mappings that associate AWS IAM principals with Datadog users.",

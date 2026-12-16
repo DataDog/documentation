@@ -37,11 +37,11 @@ Install the Datadog plugin from the Antigravity marketplace. The plugin packages
 **Note**: If you previously installed the Datadog MCP Server manually (for example, a `datadog` entry in your `mcp_config.json` file), remove or disable it. Otherwise, the agent might call that server instead of the plugin's `datadog-antigravity` server.
 
 [1]: https://github.com/datadog-labs/antigravity-plugin
-[3]: https://github.com/datadog-labs/antigravity-plugin/blob/main/docs/plugin-installation.md
+[3]: https://github.com/datadog-labs/antigravity-plugin/wiki/Installation-instructions
 
 {{< site-region region="us,us3,us5,eu,ap1,ap2,uk1" >}}
 1. Install the Datadog plugin from the Antigravity marketplace:
-   - **App or IDE**: In the sidebar, click {{< ui >}}Customizations{{< /ui >}}. On the {{< ui >}}Marketplace{{< /ui >}} tab, search for `Datadog`, then click the **Add** button (**+**) to add the plugin. The plugin's {{< ui >}}Accounts{{< /ui >}} tab shows an MCP error until you select your site and restart the Datadog MCP Server in the following steps.
+   - **App or IDE**: In the sidebar, click {{< ui >}}Plugins{{< /ui >}}. On the {{< ui >}}Marketplace{{< /ui >}} tab, search for `Datadog`, then click the **Add** button (**+**) to add the plugin. The plugin's {{< ui >}}Accounts{{< /ui >}} tab shows an MCP error until you select your site and sign in to Datadog in the following steps.
    - **CLI**: Run the following command:
      <pre><code>agy plugin install datadog@antigravity-plugins-partners</code></pre>
 
@@ -49,11 +49,10 @@ Install the Datadog plugin from the Antigravity marketplace. The plugin packages
 
 1. Run `/ddsetup` in the Antigravity chat and select your [Datadog site][2].
 
-1. Restart the Datadog MCP Server so that it uses the selected site:
-   1. In {{< ui >}}Customizations{{< /ui >}}, select the Datadog plugin on the {{< ui >}}Installed{{< /ui >}} tab.
-   1. On the plugin's {{< ui >}}MCP{{< /ui >}} tab, click the **More Options** menu (**⋮**) next to `datadog-antigravity` and select {{< ui >}}Restart{{< /ui >}}.
-
-1. Sign in to Datadog. When the {{< ui >}}Sign in required{{< /ui >}} banner appears, click {{< ui >}}Go to Accounts{{< /ui >}}, then click {{< ui >}}Sign in{{< /ui >}}. Log in to Datadog in your browser and approve the access request. When sign-in succeeds, the account shows a {{< ui >}}CONNECTED{{< /ui >}} badge.
+1. Sign in to Datadog:
+   1. In {{< ui >}}Plugins{{< /ui >}}, select the Datadog plugin on the {{< ui >}}Installed{{< /ui >}} tab.
+   1. On the plugin's {{< ui >}}Accounts{{< /ui >}} tab, click {{< ui >}}Sign in{{< /ui >}}.
+   1. Log in to Datadog in your browser and approve the access request. When sign-in succeeds, the account shows a {{< ui >}}CONNECTED{{< /ui >}} badge.
 
 1. Run `/ddtoolsets` to enable or disable groups of [product-specific MCP tools](#toolsets).
 
@@ -61,11 +60,10 @@ Install the Datadog plugin from the Antigravity marketplace. The plugin packages
 
 <div class="alert alert-info">
 <ul>
-  <li>After any configuration change, restart the Datadog MCP Server from the plugin's {{< ui >}}MCP{{< /ui >}} tab for the change to take effect.</li>
-  <li>Plugin updates reset the plugin's configuration, including your Datadog site. After an update, run <code>/ddsetup</code> again, restart the Datadog MCP Server, and sign in again.</li>
-  <li>To change your site, or to troubleshoot a server that stopped responding, run <code>/ddconfig</code>. After changing your site, restart the Datadog MCP Server and sign in again.</li>
+  <li>Plugin updates reset the plugin's configuration, including your Datadog site. After an update, run <code>/ddsetup</code> and sign in again.</li>
+  <li>To change your site, or to troubleshoot a server that stopped responding, run <code>/ddconfig</code>. After changing your site, sign in again.</li>
   <li>To switch to another organization on the same site, click {{< ui >}}Sign out{{< /ui >}} on the plugin's {{< ui >}}Accounts{{< /ui >}} tab, then click {{< ui >}}Sign in{{< /ui >}} and choose the organization in your browser.</li>
-  <li>See the <a href="https://github.com/datadog-labs/antigravity-plugin">plugin repository</a> for all available slash commands and configuration options.</li>
+  <li>See the <a href="https://github.com/datadog-labs/antigravity-plugin/blob/main/README.md">plugin repository</a> for all available slash commands and configuration options.</li>
 </ul>
 </div>
 
@@ -846,6 +844,7 @@ These toolsets are generally available. See [Datadog MCP Server Tools][49] for a
 - `rum`: Tools for [Real User Monitoring][57], including resolving applications, summarizing performance, surfacing aggregated insights, monitoring and managing operations, exploring metrics, managing retention filters, and managing custom RUM metrics.
 - `security`: Tools for code security scanning and searching [security signals][39] and [security findings][40].
 - `sheets`: Tools for creating, reading, updating, and deleting [Datadog spreadsheets][75].
+- `signals`: Tools for retrieving [Watchdog stories and monitor alert histories][104] for a service.
 - `software-delivery`: Tools for interacting with Software Delivery ([CI Visibility][30] and [Test Optimization][31]).
 - `synthetics`: Tools for interacting with Datadog [Synthetic tests][29].
 - `widgets`: Tools for [dashboard][46] and [notebook][54] widget visualization, validation, and type conversion.
@@ -1138,3 +1137,4 @@ After you change any of these settings, refresh the tool list in your AI client.
 [101]: https://www.datadoghq.com/product-preview/fleet-automation-mcp-toolset/
 [102]: /data_streams/
 [103]: /internal_developer_portal/
+[104]: /mcp_server/tools/#signals
