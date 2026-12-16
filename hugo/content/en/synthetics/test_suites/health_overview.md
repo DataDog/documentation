@@ -45,7 +45,7 @@ Key features include:
    - {{< ui >}}Environments{{< /ui >}}: Test suites grouped by environment.
 1. Select a time range: {{< ui >}}4 Weeks{{< /ui >}}, {{< ui >}}12 Weeks{{< /ui >}}, or {{< ui >}}24 Weeks{{< /ui >}}. Time ranges use full weeks that start on Monday. For example, {{< ui >}}4 Weeks{{< /ui >}} covers the last four full weeks, not the last 28 days.
 
-<!-- TODO: Confirm which tags drive each grouping. Add a screenshot. -->
+<!-- TODO: Confirm which tags drive each grouping. -->
 
 ## Rankings
 
@@ -88,16 +88,19 @@ The {{< ui >}}SLO status by test suite{{< /ui >}} chart compares the test suites
 
 ## SLO details
 
-Select a test suite to open its SLO details in a side panel. The panel shows:
+Select a test suite in a ranking or chart to open its details in a side panel. The panel shows:
 
-- The SLO target
-- The remaining error budget
-- Uptime
-- The tests that contributed most to downtime
+- **SLO**: The current SLO status, the rolling window, the target, and the remaining error budget.
+- **Global uptime**: A timeline of the suite's status over the selected time range.
+- **Contributors**: The tests that contributed to downtime in the SLO window, with each test's status, share of downtime, and duration.
+
+To run all the tests in the suite, click {{< ui >}}Run Suite Now{{< /ui >}}. To view the suite's activity, test runs, and full list of tests, click {{< ui >}}Open Full Page{{< /ui >}}.
 
 To change the SLO target or time window, see the [Edit the service level objective][5] section of the Test Suites page.
 
-<!-- TODO: Confirm whether the Health Overview uses edited SLO targets and time windows. Add a screenshot. -->
+{{< img src="synthetics/test_suites/test_suites_health_overview_slo_details.png" alt="The SLO details side panel for a breached test suite, showing the SLO status and target, remaining error budget, a global uptime timeline, and the tests that contributed to downtime." style="width:100%;" >}}
+
+<!-- TODO: Confirm whether the Health Overview uses edited SLO targets and time windows. -->
 
 ## Add tests to test suites
 
