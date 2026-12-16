@@ -31,13 +31,15 @@ further_reading:
 
 Cloud Security Vulnerabilities helps you improve your security posture and achieve compliance, by continuously scanning container images, hosts, host images, and serverless functions for vulnerabilities, from CI/CD pipelines to live production. Leveraging runtime observability, it helps you prioritize and remediate exploitable vulnerabilities in your daily workflows, all in a single view, and without any dependencies on other Datadog products.
 
+Cloud Security Vulnerabilities scans container images in three contexts: images used by running containers, images stored in supported registries, and images scanned in CI/CD before deployment. These contexts have different coverage. See [Cloud Security Coverage and Data Collection Methods][27] before choosing a data collection method.
+
 With Cloud Security Vulnerabilities, you can manage your cloud security management strategy, all in one place:
 
 - Create a vulnerability management program, from CI/CD pipelines to production resources
 - Pass compliance audits (such as SOC2, PCI, HIPAA, CIS, and FedRamp)
 - Remediate emerging vulnerabilities (0-day CVEs)
 
-<div class="alert alert-info">For vulnerability management in application libraries, see <a href="/security/code_security/software_composition_analysis/">Software Composition Analysis</a>. For application code, see <a href="/security/code_security/iast/">Code Security</a>.</div>
+<div class="alert alert-info">For vulnerability management in application libraries, see <a href="/security/code_security/software_composition_analysis/">Software Composition Analysis</a>. For application code, see <a href="/security/code_security/iast/">Code Security</a>. For runtime threat detection, see <a href="/security/workload_protection/">Workload Protection</a>.</div>
 
 ## Key capabilities
 
@@ -45,8 +47,8 @@ With Cloud Security Vulnerabilities, you can manage your cloud security manageme
 <div class="alert alert-danger">Agentless Scanning is not available in the selected site ({{< region-param key="dd_site_name" >}}).</div>
 {{< /site-region >}}
 
-Deploy using Agentless or unified Datadog Agent
-: Quickly scan your entire infrastructure for vulnerabilities, either using Agentless, or by using the unified Datadog Agent you already have deployed.
+Collect vulnerability data with Agentless Scanning or the Unified Datadog Agent
+: Use [Agentless Scanning][11] for supported AWS, Azure, and Google Cloud assets without installing an Agent on each resource. You can combine it with the [Unified Datadog Agent][12], which provides host and runtime context and real-time updates.
 
 Inventory cloud resources, in real-time
 : Inventory container images, hosts, serverless functions, and all packages deployed in your infrastructure, in real time, and export your SBOM (software bill of materials).
@@ -106,7 +108,7 @@ For vulnerabilities with available fixes, the {{< ui >}}Findings{{< /ui >}} page
 
 {{< img src="security/vulnerabilities/csm-vm-explorer-actionability-2.png" alt="The Cloud Security Vulnerabilities Findings page displaying a vulnerability and the actions a user can take to remediate it" width="100%">}}
 
-The [Remediation Inbox][27] lists actions ranked by the severity and number of vulnerabilities each action can remediate at once. Instead of triaging findings one by one, start with the single package or container image upgrade that closes the most critical findings. From a remediation, you can assign an owner, track the work in a case, and generate a pull request with AI.
+The [Remediation Inbox][28] lists actions ranked by the severity and number of vulnerabilities each action can remediate at once. Instead of triaging findings one by one, start with the single package or container image upgrade that closes the most critical findings. From a remediation, you can assign an owner, track the work in a case, and generate a pull request with AI.
 
 {{< img src="security/remediation_inbox/cloud_security_remediations.png" alt="The Remediations tab of Security Inbox filtered to host and container vulnerabilities, listing container image and package upgrades with the critical and high findings each one closes." width="100%">}}
 
@@ -162,7 +164,8 @@ Quickly assess the impact of a critical emerging vulnerability by searching for 
 [24]: /security/cloud_security_management/setup/agentless_scanning/compatibility/#container-image-registries
 [25]: /security/cloud_security_management/setup/ci_cd/#link-dockerfile-to-vulnerabilities
 [26]: /help/
-[27]: /security/remediation_inbox/
+[27]: /security/cloud_security_management/setup/coverage_data_collection_methods/
+[28]: /security/remediation_inbox/
 
 ## Further reading
 

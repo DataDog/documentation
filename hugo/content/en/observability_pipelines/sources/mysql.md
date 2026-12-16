@@ -30,19 +30,25 @@ The MySQL source is in Preview. Contact your account manager to request access.
 
 ### Incremental queries
 
-For incremental querying, SQL queries must have the following so that results are consistent.
+For incremental querying, SQL queries must include the following so that results are consistent:
 
 - A `WHERE <incremental_column> <operation> <placeholder>` clause so that the MySQL source can replace `placeholder` with the [checkpoint value](#checkpoint-values) during each scheduled run, and retrieve the latest results.
   - `incremental_column`: A column with incremental values. This value must be the same as the column value set in the MySQL source configuration.
-  - `operation`: Enter `>` , `<`, `>=`, or `<=` based on your use case.
+  - `operation`: Enter `>`, `<`, `>=`, or `<=` based on your use case.
   - `placeholder`: Enter `?`.
 - An `ORDER BY <incremental_column>` clause so that the database returns the rows in the expected order for the MySQL source to retrieve the latest values.
 
-This is an example that uses all the options: `SELECT * FROM orders WHERE order_id > ? ORDER BY order_id LIMIT 500;`. If the last checkpoint value is `7`, this query retrieves all rows where the `order_id` column's value is greater than `7`.
+For example, the following query uses all the options:
+
+```sql
+SELECT * FROM orders WHERE order_id > ? ORDER BY order_id LIMIT 500;
+```
+
+If the last checkpoint value is `7`, this query retrieves all rows where the `order_id` column's value is greater than `7`.
 
 #### Incremental columns
 
-Incremental columns are used to track the progress of each new query. The following column types are supported for incremental querying:
+The Worker uses incremental columns to track the progress of each query. The following column types are supported for incremental querying:
 
 - `Varchar`
 - `Int`, `float`, `real`, `bigint`, `number`
@@ -71,30 +77,25 @@ In Worker versions 2.27 and later, the Worker saves checkpoint values in its dat
 
 <div class="alert alert-danger">Running multiple queries is available for Worker versions 2.27 and later. Earlier versions run only one query per pipeline.</div>
 
-The queries of a MySQL source run in parallel, each on its own schedule, and share one pool of database connections:
-
-- By default, the pool has one connection per query, up to 50 connections.
-- To limit the load on your database, set the {{< ui >}}Max connections{{< /ui >}} field to a value from 1 to 50. See the [Setup](#setup) section for more information.
-- When more queries run at the same time than there are connections, a query waits for a free connection for up to the 5-minute query timeout.
-- A MySQL source can run up to 1,000 queries.
+{{% observability_pipelines/database_source/multiple_queries source="MySQL" %}}
 
 ## Prerequisites
 
-Before you configure the MySQL source, complete the following prerequisites so that Observability Pipelines can validate credentials, connectivity, and queries before using them. Use a [tool](#external-tools-for-validating-queries) external to Observability Pipelines, such as MySQL Workbench or third-party tools, to complete these steps.
+Before you configure the MySQL source, complete the following prerequisites so that Observability Pipelines can validate credentials, connectivity, and queries before using them. Use a tool external to Observability Pipelines, such as MySQL Workbench or a third-party tool, to complete these steps. See the [External tools for validating queries](#external-tools-for-validating-queries) section for recommended tools.
 
-1. [Create a database role](#1-create-a-database-role).
-1. [Validate the connection string](#2-validate-the-connection-string).
-1. [Write, validate, and test SQL queries](#3-write-validate-and-test-sql-queries).
-1. [Store the SQL queries in local files](#4-store-the-sql-queries-in-local-files).
+1. [Create a database role](#create-a-database-role).
+1. [Validate the connection string](#validate-the-connection-string).
+1. [Write, validate, and test SQL queries](#write-validate-and-test-sql-queries).
+1. [Store the SQL queries in local files](#store-the-sql-queries-in-local-files).
 
-### 1. Create a database role
+### Create a database role
 
 Create a database [role][4] for log collection, if you don't already have one. The role must:
 - Have read-only access, with no permissions to modify or write data.
 - Have permission to execute the target queries used for log collection.
 - Be scoped to only the databases, schemas, and tables required for your log collection.
 
-### 2. Validate the connection string
+### Validate the connection string
 
 The connection string must:
 
@@ -104,13 +105,13 @@ The connection string must:
 - Use the correct host, port, database name, and authentication mechanism.
 - Be tested before you configure it in Observability Pipelines, to avoid runtime failures.
 
-### 3. Write, validate, and test SQL queries
+### Write, validate, and test SQL queries
 
-Write and test your SQL queries. Validate all SQL queries with a [tool](#external-tools-for-validating-queries) external to Observability Pipelines and before configuring them in Observability Pipelines. [Store the SQL queries in local files](#4-store-the-sql-queries-in-local-files) for the Worker to execute.
+Write and test your SQL queries. Before you configure your queries in Observability Pipelines, validate them with an [external tool](#external-tools-for-validating-queries). [Store the SQL queries in local files](#4-store-the-sql-queries-in-local-files) for the Worker to execute.
 
 **Notes**:
 
-- Only read-only queries are executed. This means only `SELECT` and `SELECT DISTINCT` statements are supported. Queries that modify data (`INSERT`, `UPDATE`, `DELETE`, `DDL`) are all rejected.
+- The Worker executes only read-only queries: `SELECT` and `SELECT DISTINCT` statements. Queries that modify data, such as `INSERT`, `UPDATE`, `DELETE`, and DDL statements, are rejected.
 - Parameterized queries are supported for incremental execution. See [Incremental queries](#incremental-queries) for more information.
 - Verify that each query runs successfully using the read-only role and returns the expected schema.
 
@@ -125,7 +126,7 @@ Datadog recommends these tools for validating and testing queries:
   - DbVisualizer
 - Native MySQL tool: MySQL Workbench
 
-### 4. Store the SQL queries in local files
+### Store the SQL queries in local files
 
 Store each SQL query that the Worker executes in its own local file.
 
@@ -143,25 +144,25 @@ Complete the [prerequisite steps](#prerequisites) first. Then, set up the MySQL 
 
 After you select the MySQL source in the pipeline UI:
 
-1. Enter the identifier for your URI connection string. If you leave it blank, the [default](#secret-defaults) is used.
+1. Enter the identifier for your URI connection string. If you leave the field blank, the [default](#secret-defaults) is used.
     - If you have multiple database sources in the pipeline, each source must use a unique identifier. See [Using multiple database sources in a pipeline](#using-multiple-database-sources-in-a-pipeline) for more information.
 1. Set the parameters of each SQL query.
     1. Enter the name of your query. Query names must be unique within each MySQL source. They can be up to 64 characters and contain only letters, numbers, underscores (`_`), and hyphens (`-`).
     1. Enter the path to the local file containing the validated SQL query.
-        - **Note**: All file paths are made relative to the configuration data directory. For example, if the SQL file path is `/var/lib/observability-pipelines-worker/config/config/db_queries/query.sql`, enter the path `/db_queries/query.sql`.
+        - **Note**: File paths are relative to the configuration data directory. For example, if the SQL file path is `/var/lib/observability-pipelines-worker/config/db_queries/query.sql`, enter the path `db_queries/query.sql`.
     1. Select your query type ({{< ui >}}Batch{{< /ui >}} or {{< ui >}}Incremental{{< /ui >}}). See [How the Worker runs queries](#how-the-worker-runs-queries) for more information.
         - For {{< ui >}}Incremental{{< /ui >}}:
           1. Define the [incremental column](#incremental-columns).
           1. Set the starting [checkpoint value](#checkpoint-values).
     1. Define your query scheduling using cron syntax. These are cron syntax examples for different query schedules:
-      | Query Schedule             | Cron Expression |
+      | Query schedule             | Cron expression |
       |----------------------------|-----------------|
       | At minute 17 of every hour | `17 */1 * * *`  |
       | At minute 45 of every hour | `45 * * * *`    |
-      | Every 1 min                | `*/1 * * * *`   |
-      | Once daily at 8 AM         | `0 8 * * *`     |
+      | Every minute               | `*/1 * * * *`   |
+      | Daily at 08:00             | `0 8 * * *`     |
     1. Click {{< ui >}}Add query{{< /ui >}} to add another query. See the [Multiple queries](#multiple-queries) section for more information.
-1. (Optional) In the {{< ui >}}Max connections{{< /ui >}} field, enter the maximum number of concurrent connections the Worker can open to the database. If you leave it blank, the Worker uses one connection per query, up to 50. See the [Multiple queries](#multiple-queries) section for more information.
+1. (Optional) In the {{< ui >}}Max connections{{< /ui >}} field, enter the maximum number of concurrent connections the Worker can open to the database. If you leave the field blank, the Worker uses one connection per query, up to 50. See the [Multiple queries](#multiple-queries) section for more information.
 
 {{% observability_pipelines/secrets_env_var_note %}}
 
@@ -205,12 +206,11 @@ For each database source, enter a different identifier in the URI connection str
 
 #### Single-node execution requirements
 
-- Observability Pipelines Workers are deployed in a share-nothing architecture.
-- Datadog recommends deploying pipelines using the MySQL source on one Worker node only. Otherwise, you run the risk of pulling duplicate data across multiple Workers.
+{{% observability_pipelines/database_source/single_node_execution source="MySQL" %}}
 
 ### Manage credentials and IAM externally
 
-Database users, roles, and permissions must be created and managed outside of Datadog.
+{{% observability_pipelines/database_source/manage_credentials_externally %}}
 
 ## Health metrics
 
@@ -222,21 +222,11 @@ The MySQL source also emits these metrics for each incremental query and tags th
 
 **Note**: Checkpoint metrics are available for Worker versions 2.27 and later. For Worker versions 2.26.x and earlier, see the `Checkpoint updated` log message for the latest checkpoint value.
 
-`pipelines.database_checkpoint_value`
-: The latest checkpoint value. The Worker emits this metric only when the incremental column contains numbers or timestamps. Timestamps are reported in Unix seconds.
-
-`pipelines.database_checkpoint_last_updated_timestamp_seconds`
-: When the checkpoint value was last updated, in Unix seconds.
+{{% observability_pipelines/database_source/checkpoint_metrics %}}
 
 #### Monitor checkpoint progress
 
-To get alerted when an incremental query stops pulling new data, create a [metric monitor][9] with the **Change** alert type on `pipelines.database_checkpoint_value`, grouped by `query_name`. Set the monitor to alert when the change over the evaluation window is less than or equal to `0`.
-
-Choose an evaluation window longer than both your query schedule and the typical gap between new rows in the table. For tables that receive data infrequently or queries on a long schedule, use a longer window to avoid false alerts.
-
-You can also alert when the checkpoint value decreases. A decrease means the query restarted from its starting checkpoint value, which can result in duplicate data. See [Checkpoint values](#checkpoint-values) for when this happens.
-
-**Note**: `pipelines.database_checkpoint_value` is only emitted for numeric and timestamp incremental columns. For other column types, monitor `pipelines.database_checkpoint_last_updated_timestamp_seconds` instead.
+{{% observability_pipelines/database_source/monitor_checkpoint_progress %}}
 
 [1]: https://app.datadoghq.com/observability-pipelines
 [2]: /observability_pipelines/configuration/install_the_worker/advanced_worker_configurations/
@@ -245,4 +235,3 @@ You can also alert when the checkpoint value decreases. A decrease means the que
 [6]: /observability_pipelines/monitoring_and_troubleshooting/pipeline_usage_metrics/#source-buffer-metrics
 [7]: /observability_pipelines/monitoring_and_troubleshooting/pipeline_usage_metrics/
 [8]: /observability_pipelines/configuration/install_the_worker/?platform=kubernetes#persistence-and-pod-scheduling
-[9]: /monitors/types/metric/?tab=change

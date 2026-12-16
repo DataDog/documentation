@@ -175,7 +175,7 @@ On the backend, Datadog creates the following span tags on spans after ingestion
 |----------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `db.system`                      | `db.type` - Java, Python, Node.js, Go<br>`active_record.db.vendor` - Ruby<br>`sequel.db.vendor` - Ruby                                                                                                                          |
 | `db.instance`                    | `mongodb.db` - Python<br> `sql.db` - Python<br> `db.name` - All languages                                           |
-| `db.statement`                   | `cassandra.query` - Go<br>`consul.command` - Python<br>`memcached.query` - Python<br>`mongodb.query` - Python, .NET, Go<br>`redis.command` - Python<br>`redis.raw_command` - Python<br>`sql.query` - Python, PHP, Node.js, Java |
+| `db.statement`                   | `cassandra.query` - Go<br>`consul.command` - Python<br>`memcached.query` - Python<br>`mongodb.query` - Python, .NET, Go<br>`redis.raw_command` - Python<br>`sql.query` - Python, PHP, Node.js, Java |
 | `db.row_count`                   | `cassandra.row_count` - Python<br>`db.rowcount` - Python, PHP<br>`mongodb.rows` - Python<br>`sql.rows` - Python                                                                                                                 |
 | `db.cassandra.cluster`           | `cassandra.cluster` - Python, Go                                                                                                                                                                                                |
 | `db.cassandra.consistency_level` | `cassandra.consistency_level` - Python, Go                                                                                                                                                                                      |
@@ -428,6 +428,24 @@ If you use Amazon ECS (such as on EC2), in your Datadog Agent container definiti
 
 {{% /tab %}}
 {{< /tabs >}}
+
+### Choosing between filter tags and ignore resources
+
+Both options check only the root span of a trace:
+
+- **Filter tags** match a tag key and value on the root span. The operation name and the resource name are not tags, so filter tags can't match them.
+- **Ignore resources** match the resource name of the root span against a regular expression.
+
+For example, to drop traces whose root span is a Redis `SET` command, first find the root span in the Trace Explorer and check its operation name, resource name, and tags. In the Python SDK:
+
+- The operation name is `redis.command`. Because it is not a tag, `DD_APM_FILTER_TAGS_REJECT="redis.command:SET"` doesn't drop these traces.
+- By default, the resource name is the command name, `SET`. Match it with ignore resources:
+
+  ```shell
+  DD_APM_IGNORE_RESOURCES="^SET$"
+  ```
+
+If the Redis call is a child span of a larger trace, such as a web request, neither option drops it.
 
 <div class="alert alert-danger">Filtering traces this way removes these requests from <a href="/tracing/guide/metrics_namespace/">trace metrics</a>. For information on how to reduce ingestion without affecting the trace metrics, see <a href="/tracing/trace_ingestion/ingestion_controls">ingestion controls</a>.</div>
 

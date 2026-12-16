@@ -68,7 +68,7 @@ cascade:
   Learn how Datadog Cloud SIEM and Cloud Security elevate your organization's threat detection and investigation for dynamic, cloud-scale environments. 
 {{< /learning-center-callout >}}
 
-Datadog Cloud Security delivers deep visibility, continuous configuration audits, identity risk assessments, vulnerability detection, and real-time threat detection across your entire cloud infrastructure—all in a unified platform for seamless collaboration and faster remediation.
+Datadog Cloud Security helps you assess cloud configuration, identity risk, and vulnerabilities across your cloud infrastructure.
 
 Security and DevOps teams can act on the shared context of observability and security data to quickly prioritize and remediate issues.
 
@@ -76,18 +76,30 @@ Security and DevOps teams can act on the shared context of observability and sec
 <div class="alert alert-danger">Agentless Scanning is not available in the selected site ({{< region-param key="dd_site_name" >}}).</div>
 {{< /site-region >}}
 
-Cloud Security leverages both the Datadog Agent and Agentless. It includes a variety of features you can enable to manage different facets of your organization's security:
+Cloud Security includes the following capabilities:
 
 - [{{< ui >}}Misconfigurations{{< /ui >}}][2]: Tracks the security hygiene and compliance posture of your production environment, automates audit evidence collection, and enables you to remediate misconfigurations that leave your organization vulnerable to attacks.
 - [{{< ui >}}Identity Risks{{< /ui >}}][8]: Provides in-depth visibility into your organization's AWS IAM, Azure, and GCP risks, and enables you to detect and resolve identity risks on an ongoing basis.
 - [{{< ui >}}Vulnerabilities{{< /ui >}}][9]: Continuously detect, prioritize, and remediate exploitable vulnerabilities in your container images, host images, and hosts running in your infrastructure.
+
+For real-time threat detection in running workloads, use [Workload Protection][1].
+
+## How Datadog collects Cloud Security data
+
+Datadog uses three methods to collect Cloud Security data. You can combine them to cover different assets and security outcomes:
+
+- **[Unified Datadog Agent][24]**: Host Agent, Cluster Agent, and serverless Agent deployments collect host and runtime context.
+- **Agentless**: [Cloud integrations][25] assess cloud configuration and identities. [Agentless Scanning][26] finds vulnerabilities in supported AWS, Azure, and GCP assets without an Agent on every resource.
+- **Registry, repository, and CI/CD integrations**: Scan container images in [supported registries][30] or [CI/CD pipelines][27], and use [source code integrations][28] to connect findings to source code.
+
+See [Cloud Security Coverage and Data Collection Methods][29] to compare coverage by capability and data collection method.
 
 Cloud Security also includes access to Datadog Security features, including:
 - [Detection Rules][18]
 - [Notifications][6]
 - [Automation Pipelines][19]
 - [Security Inbox][14]
-- [Remediation Inbox][24]
+- [Remediation Inbox][31]
 - [Audit Trail][20]
 - [Security Research Feed][16]
 
@@ -119,7 +131,7 @@ Improve your organization's score by remediating misconfigurations, either by re
 
 For an overview of your security findings, sorted by importance, across Cloud Security, Code Security, App and API Protection, and Workload Protection, use the [Security Inbox][14].
 
-Use the [Remediation Inbox][24] to find the actions that can remediate the most critical vulnerabilities at once. Each remediation is a single fix, such as one container image or package upgrade, that can address one or more findings.
+Use the [Remediation Inbox][31] to find the actions that can remediate the most critical vulnerabilities at once. Each remediation is a single fix, such as one container image or package upgrade, that can address one or more findings.
 
 To get more detail, use [Findings][7] to review and remediate your organization's security findings concerning misconfigurations, vulnerabilities, and identity risks. View detailed information about a finding, including guidelines and remediation steps. [Send real-time notifications][6] when a threat is detected in your environment, and use tags to identify the owner of an impacted resource.
 
@@ -152,6 +164,7 @@ To get started with Cloud Security, navigate to the [{{< ui >}}Cloud Security Se
 
 {{< partial name="whats-next/whats-next.html" >}}
 
+[1]: /security/workload_protection/
 [2]: /security/cloud_security_management/misconfigurations/
 [3]: https://app.datadoghq.com/security/configuration/csm/setup
 [4]: https://app.datadoghq.com/security/csm
@@ -174,4 +187,11 @@ To get started with Cloud Security, navigate to the [{{< ui >}}Cloud Security Se
 [21]: https://app.datadoghq.com/security/map
 [22]: /datadog_cloudcraft/overlays/#security
 [23]: /dashboards/
-[24]: /security/remediation_inbox/
+[24]: /security/cloud_security_management/setup/agent/
+[25]: /security/cloud_security_management/setup/cloud_integrations/
+[26]: /security/cloud_security_management/setup/agentless_scanning/
+[27]: /security/cloud_security_management/setup/ci_cd/
+[28]: /security/cloud_security_management/code_locations/
+[29]: /security/cloud_security_management/setup/coverage_data_collection_methods/
+[30]: /security/cloud_security_management/setup/agentless_scanning/compatibility/#container-image-registries
+[31]: /security/remediation_inbox/

@@ -1,0 +1,14 @@
+{
+  "data": {
+    "attributes": {
+      "group_by": {
+        "groups": [
+          "status"
+        ],
+        "limit": 14
+      },
+      "query_filter": "status:OPEN"
+    },
+    "type": "aggregate"
+  }
+}

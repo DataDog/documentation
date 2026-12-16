@@ -107,3 +107,19 @@ entries:
       - UpdatePersonalAccessToken
     title: Use JSONAPIErrorResponse for 400 and 404 responses on key and token 
       endpoints
+  - change_type: modified
+    date: '2026-12-15'
+    link: https://github.com/DataDog/documentation/pull/42959
+    operations:
+      - CreateAPIKey
+      - GetAPIKey
+      - ListAPIKeys
+      - UpdateAPIKey
+    title: Document hosts resource in APIKeyResponseIncludedItem
+  - change_type: modified
+    date: '2026-12-15'
+    link: https://github.com/DataDog/documentation/pull/42960
+    operations:
+      - CreateAPIKey
+      - UpdateAPIKey
+    title: Make name optional in APIKeyUpdateAttributes

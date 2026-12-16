@@ -2029,6 +2029,84 @@ menu:
           - ListTagIndexingRules
         unstable: []
         order: 15
+    - name: Update a tag aggregation rule
+      url: /api/latest/metrics/update-a-tag-aggregation-rule/
+      identifier: metrics-update-a-tag-aggregation-rule
+      parent: metrics
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - UpdateTagAggregationRule
+        unstable:
+          - v2
+        order: 39
+    - name: Get a tag aggregation rule
+      url: /api/latest/metrics/get-a-tag-aggregation-rule/
+      identifier: metrics-get-a-tag-aggregation-rule
+      parent: metrics
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetTagAggregationRule
+        unstable:
+          - v2
+        order: 38
+    - name: Delete a tag aggregation rule
+      url: /api/latest/metrics/delete-a-tag-aggregation-rule/
+      identifier: metrics-delete-a-tag-aggregation-rule
+      parent: metrics
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - DeleteTagAggregationRule
+        unstable:
+          - v2
+        order: 40
+    - name: Create a tag aggregation rule
+      url: /api/latest/metrics/create-a-tag-aggregation-rule/
+      identifier: metrics-create-a-tag-aggregation-rule
+      parent: metrics
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - CreateTagAggregationRule
+        unstable:
+          - v2
+        order: 37
+    - name: List tag aggregation rules
+      url: /api/latest/metrics/list-tag-aggregation-rules/
+      identifier: metrics-list-tag-aggregation-rules
+      parent: metrics
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListTagAggregationRules
+        unstable:
+          - v2
+        order: 36
+    - name: List metric tag aggregation estimates
+      url: /api/latest/metrics/list-metric-tag-aggregation-estimates/
+      identifier: metrics-list-metric-tag-aggregation-estimates
+      parent: metrics
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListMetricTagAggregationEstimates
+        unstable:
+          - v2
+        order: 35
     - name: List metadata for multiple metrics
       url: /api/latest/metrics/list-metadata-for-multiple-metrics/
       identifier: metrics-list-metadata-for-multiple-metrics
@@ -10684,6 +10762,75 @@ menu:
           - ListAuthNMappings
         unstable: []
         order: 4
+    - name: Azure OpenAI Integration
+      url: /api/latest/azure-openai-integration/
+      identifier: azure-openai-integration
+      generated: true
+    - name: Update an Azure OpenAI integration account
+      url: /api/latest/azure-openai-integration/update-an-azure-openai-integration-account/
+      identifier: azure-openai-integration-update-an-azure-openai-integration-account
+      parent: azure-openai-integration
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - UpdateAzureOpenAIIntegrationAccount
+        unstable:
+          - v2
+        order: 4
+    - name: Get an Azure OpenAI integration account
+      url: /api/latest/azure-openai-integration/get-an-azure-openai-integration-account/
+      identifier: azure-openai-integration-get-an-azure-openai-integration-account
+      parent: azure-openai-integration
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetAzureOpenAIIntegrationAccount
+        unstable:
+          - v2
+        order: 3
+    - name: Delete an Azure OpenAI integration account
+      url: /api/latest/azure-openai-integration/delete-an-azure-openai-integration-account/
+      identifier: azure-openai-integration-delete-an-azure-openai-integration-account
+      parent: azure-openai-integration
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - DeleteAzureOpenAIIntegrationAccount
+        unstable:
+          - v2
+        order: 5
+    - name: Create an Azure OpenAI integration account
+      url: /api/latest/azure-openai-integration/create-an-azure-openai-integration-account/
+      identifier: azure-openai-integration-create-an-azure-openai-integration-account
+      parent: azure-openai-integration
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - CreateAzureOpenAIIntegrationAccount
+        unstable:
+          - v2
+        order: 2
+    - name: List Azure OpenAI integration accounts
+      url: /api/latest/azure-openai-integration/list-azure-openai-integration-accounts/
+      identifier: azure-openai-integration-list-azure-openai-integration-accounts
+      parent: azure-openai-integration
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListAzureOpenAIIntegrationAccounts
+        unstable:
+          - v2
+        order: 1
     - name: Bits AI
       url: /api/latest/bits-ai/
       identifier: bits-ai
@@ -10728,6 +10875,71 @@ menu:
       url: /api/latest/bits-security-analyst/
       identifier: bits-security-analyst
       generated: true
+    - name: Update a situational knowledge entry
+      url: /api/latest/bits-security-analyst/update-a-situational-knowledge-entry/
+      identifier: bits-security-analyst-update-a-situational-knowledge-entry
+      parent: bits-security-analyst
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - UpdateSecurityAgentSituationalKnowledge
+        unstable:
+          - v2
+        order: 15
+    - name: Get a situational knowledge entry
+      url: /api/latest/bits-security-analyst/get-a-situational-knowledge-entry/
+      identifier: bits-security-analyst-get-a-situational-knowledge-entry
+      parent: bits-security-analyst
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetSecurityAgentSituationalKnowledge
+        unstable:
+          - v2
+        order: 14
+    - name: Delete a situational knowledge entry
+      url: /api/latest/bits-security-analyst/delete-a-situational-knowledge-entry/
+      identifier: bits-security-analyst-delete-a-situational-knowledge-entry
+      parent: bits-security-analyst
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - DeleteSecurityAgentSituationalKnowledge
+        unstable:
+          - v2
+        order: 16
+    - name: Create a situational knowledge entry
+      url: /api/latest/bits-security-analyst/create-a-situational-knowledge-entry/
+      identifier: bits-security-analyst-create-a-situational-knowledge-entry
+      parent: bits-security-analyst
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - CreateSecurityAgentSituationalKnowledge
+        unstable:
+          - v2
+        order: 13
+    - name: List situational knowledge
+      url: /api/latest/bits-security-analyst/list-situational-knowledge/
+      identifier: bits-security-analyst-list-situational-knowledge
+      parent: bits-security-analyst
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListSecurityAgentSituationalKnowledge
+        unstable:
+          - v2
+        order: 12
     - name: Update outreach policy rules
       url: /api/latest/bits-security-analyst/update-outreach-policy-rules/
       identifier: bits-security-analyst-update-outreach-policy-rules
@@ -10845,6 +11057,32 @@ menu:
         unstable:
           - v2
         order: 1
+    - name: Update the global knowledge
+      url: /api/latest/bits-security-analyst/update-the-global-knowledge/
+      identifier: bits-security-analyst-update-the-global-knowledge
+      parent: bits-security-analyst
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - UpdateSecurityAgentGlobalKnowledge
+        unstable:
+          - v2
+        order: 11
+    - name: Get the global knowledge
+      url: /api/latest/bits-security-analyst/get-the-global-knowledge/
+      identifier: bits-security-analyst-get-the-global-knowledge
+      parent: bits-security-analyst
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetSecurityAgentGlobalKnowledge
+        unstable:
+          - v2
+        order: 10
     - name: CI Visibility GitHub Accounts
       url: /api/latest/ci-visibility-github-accounts/
       identifier: ci-visibility-github-accounts
@@ -15448,6 +15686,32 @@ menu:
       url: /api/latest/error-tracking/
       identifier: error-tracking
       generated: true
+    - name: Remove a team owner from an issue
+      url: /api/latest/error-tracking/remove-a-team-owner-from-an-issue/
+      identifier: error-tracking-remove-a-team-owner-from-an-issue
+      parent: error-tracking
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - RemoveErrorTrackingIssueTeamOwner
+        unstable:
+          - v2
+        order: 11
+    - name: Add a team owner to an issue
+      url: /api/latest/error-tracking/add-a-team-owner-to-an-issue/
+      identifier: error-tracking-add-a-team-owner-to-an-issue
+      parent: error-tracking
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - AddErrorTrackingIssueTeamOwner
+        unstable:
+          - v2
+        order: 10
     - name: Update the state of an issue
       url: /api/latest/error-tracking/update-the-state-of-an-issue/
       identifier: error-tracking-update-the-state-of-an-issue
@@ -15560,6 +15824,101 @@ menu:
         unstable:
           - v2
         order: 9
+    - name: Event Pipelines
+      url: /api/latest/event-pipelines/
+      identifier: event-pipelines
+      generated: true
+    - name: Update an event pipeline
+      url: /api/latest/event-pipelines/update-an-event-pipeline/
+      identifier: event-pipelines-update-an-event-pipeline
+      parent: event-pipelines
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - UpdateEventPipeline
+        unstable:
+          - v2
+        order: 4
+    - name: Get an event pipeline
+      url: /api/latest/event-pipelines/get-an-event-pipeline/
+      identifier: event-pipelines-get-an-event-pipeline
+      parent: event-pipelines
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetEventPipeline
+        unstable:
+          - v2
+        order: 3
+    - name: Delete an event pipeline
+      url: /api/latest/event-pipelines/delete-an-event-pipeline/
+      identifier: event-pipelines-delete-an-event-pipeline
+      parent: event-pipelines
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - DeleteEventPipeline
+        unstable:
+          - v2
+        order: 5
+    - name: Create an event pipeline
+      url: /api/latest/event-pipelines/create-an-event-pipeline/
+      identifier: event-pipelines-create-an-event-pipeline
+      parent: event-pipelines
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - CreateEventPipeline
+        unstable:
+          - v2
+        order: 2
+    - name: List event pipelines
+      url: /api/latest/event-pipelines/list-event-pipelines/
+      identifier: event-pipelines-list-event-pipelines
+      parent: event-pipelines
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListEventPipelines
+        unstable:
+          - v2
+        order: 1
+    - name: Update the event pipeline order
+      url: /api/latest/event-pipelines/update-the-event-pipeline-order/
+      identifier: event-pipelines-update-the-event-pipeline-order
+      parent: event-pipelines
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - UpdateEventPipelineOrder
+        unstable:
+          - v2
+        order: 7
+    - name: Get the event pipeline order
+      url: /api/latest/event-pipelines/get-the-event-pipeline-order/
+      identifier: event-pipelines-get-the-event-pipeline-order
+      parent: event-pipelines
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetEventPipelineOrder
+        unstable:
+          - v2
+        order: 6
     - name: Execution Policy
       url: /api/latest/execution-policy/
       identifier: execution-policy
@@ -21399,6 +21758,144 @@ menu:
         unstable:
           - v2
         order: 1
+    - name: OpenAI Model Inference Integration
+      url: /api/latest/openai-model-inference-integration/
+      identifier: openai-model-inference-integration
+      generated: true
+    - name: Update an OpenAI Model Inference account
+      url: /api/latest/openai-model-inference-integration/update-an-openai-model-inference-account/
+      identifier: openai-model-inference-integration-update-an-openai-model-inference-account
+      parent: openai-model-inference-integration
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - UpdateOpenAIModelInferenceIntegrationAccount
+        unstable:
+          - v2
+        order: 4
+    - name: Get an OpenAI Model Inference account
+      url: /api/latest/openai-model-inference-integration/get-an-openai-model-inference-account/
+      identifier: openai-model-inference-integration-get-an-openai-model-inference-account
+      parent: openai-model-inference-integration
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetOpenAIModelInferenceIntegrationAccount
+        unstable:
+          - v2
+        order: 3
+    - name: Delete an OpenAI Model Inference account
+      url: /api/latest/openai-model-inference-integration/delete-an-openai-model-inference-account/
+      identifier: openai-model-inference-integration-delete-an-openai-model-inference-account
+      parent: openai-model-inference-integration
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - DeleteOpenAIModelInferenceIntegrationAccount
+        unstable:
+          - v2
+        order: 5
+    - name: Create an OpenAI Model Inference account
+      url: /api/latest/openai-model-inference-integration/create-an-openai-model-inference-account/
+      identifier: openai-model-inference-integration-create-an-openai-model-inference-account
+      parent: openai-model-inference-integration
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - CreateOpenAIModelInferenceIntegrationAccount
+        unstable:
+          - v2
+        order: 2
+    - name: List OpenAI Model Inference accounts
+      url: /api/latest/openai-model-inference-integration/list-openai-model-inference-accounts/
+      identifier: openai-model-inference-integration-list-openai-model-inference-accounts
+      parent: openai-model-inference-integration
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListOpenAIModelInferenceIntegrationAccounts
+        unstable:
+          - v2
+        order: 1
+    - name: OpenAI Usage And Costs Integration
+      url: /api/latest/openai-usage-and-costs-integration/
+      identifier: openai-usage-and-costs-integration
+      generated: true
+    - name: Update an OpenAI Usage and Costs account
+      url: /api/latest/openai-usage-and-costs-integration/update-an-openai-usage-and-costs-account/
+      identifier: openai-usage-and-costs-integration-update-an-openai-usage-and-costs-account
+      parent: openai-usage-and-costs-integration
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - UpdateOpenAIUsageAndCostsIntegrationAccount
+        unstable:
+          - v2
+        order: 4
+    - name: Get an OpenAI Usage and Costs account
+      url: /api/latest/openai-usage-and-costs-integration/get-an-openai-usage-and-costs-account/
+      identifier: openai-usage-and-costs-integration-get-an-openai-usage-and-costs-account
+      parent: openai-usage-and-costs-integration
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetOpenAIUsageAndCostsIntegrationAccount
+        unstable:
+          - v2
+        order: 3
+    - name: Delete an OpenAI Usage and Costs account
+      url: /api/latest/openai-usage-and-costs-integration/delete-an-openai-usage-and-costs-account/
+      identifier: openai-usage-and-costs-integration-delete-an-openai-usage-and-costs-account
+      parent: openai-usage-and-costs-integration
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - DeleteOpenAIUsageAndCostsIntegrationAccount
+        unstable:
+          - v2
+        order: 5
+    - name: Create an OpenAI Usage and Costs account
+      url: /api/latest/openai-usage-and-costs-integration/create-an-openai-usage-and-costs-account/
+      identifier: openai-usage-and-costs-integration-create-an-openai-usage-and-costs-account
+      parent: openai-usage-and-costs-integration
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - CreateOpenAIUsageAndCostsIntegrationAccount
+        unstable:
+          - v2
+        order: 2
+    - name: List OpenAI Usage and Costs accounts
+      url: /api/latest/openai-usage-and-costs-integration/list-openai-usage-and-costs-accounts/
+      identifier: openai-usage-and-costs-integration-list-openai-usage-and-costs-accounts
+      parent: openai-usage-and-costs-integration
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListOpenAIUsageAndCostsIntegrationAccounts
+        unstable:
+          - v2
+        order: 1
     - name: Opsgenie Integration
       url: /api/latest/opsgenie-integration/
       identifier: opsgenie-integration
@@ -22412,6 +22909,30 @@ menu:
           - DeleteRUMApplication
         unstable: []
         order: 6
+    - name: Update GeoIP processing configuration
+      url: /api/latest/rum/update-geoip-processing-configuration/
+      identifier: rum-update-geoip-processing-configuration
+      parent: rum
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - UpdateRUMGeoIPProcessing
+        unstable: []
+        order: 18
+    - name: Get GeoIP processing configuration
+      url: /api/latest/rum/get-geoip-processing-configuration/
+      identifier: rum-get-geoip-processing-configuration
+      parent: rum
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetRUMGeoIPProcessing
+        unstable: []
+        order: 17
     - name: Create a new RUM application
       url: /api/latest/rum/create-a-new-rum-application/
       identifier: rum-create-a-new-rum-application
@@ -26408,8 +26929,7 @@ menu:
           - v2
         operationids:
           - ListTeamHierarchyMembers
-        unstable:
-          - v2
+        unstable: []
         order: 35
     - name: Update a team link
       url: /api/latest/teams/update-a-team-link/

@@ -350,3 +350,30 @@ entries:
       - UpdateAiGatewayModelGroup
       - UpdateAiGatewayProvider
     title: Add retirement_date to AI Gateway model metadata
+  - change_type: modified
+    date: '2026-12-14'
+    link: https://github.com/DataDog/documentation/pull/42796
+    operations:
+      - CreateAiGatewayBudget
+      - CreateAiGatewayProvider
+      - CreateAiGatewayRoutingRule
+      - DeleteAiGatewayBudget
+      - GetAiGatewayBudget
+      - GetAiGatewayBudgetCurrentPeriod
+      - GetAiGatewayBudgetInstancesSummary
+      - ListAiGatewayBudgetInstanceDimensions
+      - ListAiGatewayBudgetInstances
+      - ListAiGatewayBudgets
+      - OverrideAiGatewayBudgetInstanceCapacity
+      - ResetAiGatewayBudgetInstanceSpend
+      - UpdateAiGatewayBudget
+    title: Add AI Gateway budget restriction policies and private usage
+  - change_type: modified
+    date: '2026-12-15'
+    link: https://github.com/DataDog/documentation/pull/43037
+    operations:
+      - CreateAiGatewayModelGroup
+      - GetAiGatewayModelGroup
+      - ListAiGatewayModelGroups
+      - UpdateAiGatewayModelGroup
+    title: Add expiry to AI Gateway model groups
