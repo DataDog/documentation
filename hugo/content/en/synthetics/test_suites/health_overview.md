@@ -13,6 +13,10 @@ further_reading:
   text: "Journey Monitoring"
 ---
 
+{{% site-region region="gov,gov2" %}}
+<div class="alert alert-warning">The Health Overview is not supported for this <a href="/getting_started/site">Datadog site</a> ({{< region-param key="dd_site_name" >}}).</div>
+{{% /site-region %}}
+
 ## Overview
 
 Use the Health Overview to see how reliable your test suites have been over time, grouped by team, service, or environment. It shows which groups breach their [service level objectives (SLOs)][1] most often, how that changes week by week, and which tests caused the breaches.
@@ -31,9 +35,13 @@ Key features include:
 - The Health Overview includes only tests that belong to a [test suite][2].
 - Reliability data comes from the SLO that Datadog creates automatically for each test suite. The default SLO target is 99.9%. Custom SLOs are not included.
 - The history for a test suite starts when the test suite is created. Data from before that date is not available.
-- The real-user traffic ranking in the {{< ui >}}Test Suites{{< /ui >}} view requires [Journey Monitoring][3].
+- The {{< ui >}}Highest traffic{{< /ui >}} ranking requires [APM][7] when you view by {{< ui >}}Services{{< /ui >}}, and [Journey Monitoring][3] for all other views.
 
-<!-- TODO: Add site availability and required permissions after confirming with the PM. -->
+### Permissions
+
+To view the Health Overview, you need the Synthetics Read (`synthetics_read`) [permission][8].
+
+The rankings and charts include every test suite in your organization. Test suites you don't have access to appear as restricted rows that show only the name and error budget. To view a test suite's SLO details in the side panel, you also need [SLO read access][9].
 
 ## Open the Health Overview
 
@@ -43,19 +51,26 @@ Key features include:
    - {{< ui >}}Services{{< /ui >}}: Test suites grouped by service.
    - {{< ui >}}Teams{{< /ui >}}: Test suites grouped by team.
    - {{< ui >}}Environments{{< /ui >}}: Test suites grouped by environment.
-1. Select a time range: {{< ui >}}4 Weeks{{< /ui >}}, {{< ui >}}12 Weeks{{< /ui >}}, or {{< ui >}}24 Weeks{{< /ui >}}. Time ranges use full weeks that start on Monday. For example, {{< ui >}}4 Weeks{{< /ui >}} covers the last four full weeks, not the last 28 days.
+1. Select a time range: {{< ui >}}4 Weeks{{< /ui >}}, {{< ui >}}12 Weeks{{< /ui >}}, or {{< ui >}}24 Weeks{{< /ui >}}. Each range starts on the Monday of the earliest week and runs through today, so it includes the current, partial week. The {{< ui >}}12 Weeks{{< /ui >}} and {{< ui >}}24 Weeks{{< /ui >}} options become available after Datadog collects that much history.
 
-<!-- TODO: Confirm which tags drive each grouping. -->
+### How test suites are grouped
+
+- **Teams** and **Environments** use the `team` and `env` tags on the test suite. Tags on the suite's tests are not used.
+- **Services** combines the `service` tags on the test suite, the `service` tags on its tests, and the services seen in APM traces from its test runs.
+
+A test suite with more than one value, such as two teams, counts once in each group.
 
 ## Rankings
 
-The rankings show what stands out for the selected {{< ui >}}View by{{< /ui >}} option. Each ranking lists the top three. A test suite is breached when its SLO status drops below the SLO target.
+The rankings show what stands out for the selected {{< ui >}}View by{{< /ui >}} option. Each ranking lists the top three.
+
+Every day, Datadog checks each test suite's SLO over the previous full day (UTC). If the SLO is below its target for that day, the day counts as breached. A test suite counts as breached for a week (Monday to Sunday, UTC) if it has at least one breached day that week.
 
 When you view by {{< ui >}}Services{{< /ui >}}, {{< ui >}}Teams{{< /ui >}}, or {{< ui >}}Environments{{< /ui >}}:
 
 | Ranking | Description |
 |---|---|
-| {{< ui >}}Highest traffic{{< /ui >}} | The groups whose breached test suites got the most APM hits in the selected time range. |
+| {{< ui >}}Highest traffic{{< /ui >}} | The groups whose breached test suites got the most traffic in the selected time range. Traffic is APM hits when you view by {{< ui >}}Services{{< /ui >}}, and real-user traffic for {{< ui >}}Teams{{< /ui >}} and {{< ui >}}Environments{{< /ui >}}. |
 | {{< ui >}}Highest number of breached suites{{< /ui >}} | The groups with the most breached test suites in the selected time range. |
 | {{< ui >}}Lowest number of breached suites{{< /ui >}} | The groups with the fewest breached test suites in the selected time range. |
 
@@ -69,9 +84,7 @@ When you view by {{< ui >}}Test Suites{{< /ui >}}:
 | {{< ui >}}Lowest remaining error budget{{< /ui >}} | The test suites with the lowest median remaining error budget, where reliability is furthest from the SLO target. |
 | {{< ui >}}Highest remaining error budget{{< /ui >}} | The test suites with the highest median remaining error budget, where reliability has most consistently exceeded the SLO target. |
 
-In the {{< ui >}}Test Suites{{< /ui >}} view, {{< ui >}}Highest traffic{{< /ui >}} uses up to 30 days of real-user traffic data. It requires [Journey Monitoring][3].
-
-<!-- TODO: Confirm with the PM whether a test suite counts as breached for a week if its SLO drops below target at any point in the week, or only at the end of the week. Confirm the traffic source in the grouped views (APM hits) and whether it requires APM. -->
+Real-user traffic covers up to the last 31 days. If APM or Journey Monitoring isn't set up for the selected view, the {{< ui >}}Highest traffic{{< /ui >}} ranking shows a setup card instead.
 
 ## Breakdown over time
 
@@ -96,21 +109,19 @@ Select a test suite in a ranking or chart to open its details in a side panel. T
 
 To run all the tests in the suite, click {{< ui >}}Run Suite Now{{< /ui >}}. To view the suite's activity, test runs, and full list of tests, click {{< ui >}}Open Full Page{{< /ui >}}.
 
-To change the SLO target or time window, see the [Edit the service level objective][5] section of the Test Suites page.
-
 {{< img src="synthetics/test_suites/test_suites_health_overview_slo_details.png" alt="The SLO details side panel for a breached test suite, showing the SLO status and target, remaining error budget, a global uptime timeline, and the tests that contributed to downtime." style="width:100%;" >}}
 
-<!-- TODO: Confirm whether the Health Overview uses edited SLO targets and time windows. -->
+### Edited SLOs
+
+The Health Overview uses each SLO's current target and rolling window (7, 30, or 90 days). If you edit an SLO, the change applies from that point on. Data already recorded isn't recalculated. The side panel always shows the SLO's current values.
+
+To change the SLO target or time window, see the [Edit the service level objective][5] section of the Test Suites page.
 
 ## Add tests to test suites
 
 A banner at the top of the page shows the share of your tests that aren't in a test suite. The Health Overview doesn't include those tests. To review recommended test suites and create them, click {{< ui >}}Review Test Suites{{< /ui >}}. For more information, see the [Create test suites from recommendations][6] section of the Test Suites page.
 
-## Best practices
-
-- Organize test suites around user journeys, for example one test suite for each user journey within a team. [Test suite recommendations][6] can help you group existing tests.
-- Tag your tests by team, service, and environment so that each {{< ui >}}View by{{< /ui >}} option groups them correctly. The Health Overview then shows how each journey performs.
-- Tag your tests by team, service, and environment so that each {{< ui >}}View by{{< /ui >}} option groups them correctly.
+For the most useful view, organize test suites around user journeys, for example one test suite for each user journey within a team. Tag each test suite with `team` and `env` so it appears in the right groups.
 
 ## Further reading
 
@@ -122,3 +133,6 @@ A banner at the top of the page shows the share of your tests that aren't in a t
 [4]: https://app.datadoghq.com/synthetics/suites/slo-report
 [5]: /synthetics/test_suites/#edit-the-service-level-objective
 [6]: /synthetics/test_suites/#create-test-suites-from-recommendations
+[7]: /tracing/
+[8]: /account_management/rbac/permissions/#synthetic-monitoring
+[9]: /service_level_objectives/#permissions
