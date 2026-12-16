@@ -35,7 +35,7 @@ This guide covers how to:
 - [Size and scale the Worker](#size-and-scale-the-worker) by setting CPU requests that match real usage and leaving the CPU limit unset.
 - [Connect the OpenTelemetry Collector to the Worker](#connect-the-opentelemetry-collector-to-the-worker) by exporting data over OpenTelemetry Protocol (OTLP) to the Worker's Kubernetes service.
 - [Set request limits and timeouts](#set-request-limits-and-timeouts) so that the Collector's exporter timeout is longer than the Worker's request timeout.
-- [Make the OpenTelemetry Collector durable](#make-the-opentelemetry-collector-durable) by enabling a persistent sending queue.
+- [Configure a durable OpenTelemetry Collector](#configure-a-durable-opentelemetry-collector) by enabling a persistent sending queue.
 - [Monitor the pipeline](#monitor-the-pipeline) by tracking saturation for each Worker pod.
 
 ## Size and scale the Worker
@@ -114,7 +114,7 @@ Starting with Worker version 2.23.0, the [OpenTelemetry source][7] limits the nu
 For the request limits to take effect:
 
 1. [Upgrade the Worker][10] to version 2.23.0 or later.
-1. Set the Collector's exporter `timeout` to a value **longer** than the Worker's request timeout. If the Collector times out first, it cancels requests before the Worker can respond.
+1. Set the Collector's exporter `timeout` to a value **longer** than the Worker's request timeout. If the Collector times out first, it cancels requests before the Worker can respond. See [How canceled requests affect Worker metrics](#how-canceled-requests-affect-worker-metrics).
 
 For example, set the Worker's request timeout to 10 seconds in the Helm `values.yaml` file:
 
@@ -143,11 +143,11 @@ On Worker versions 2.22.x and earlier, a saturated Worker applies [backpressure]
 
 ### How canceled requests affect Worker metrics
 
-On all Worker versions, the Worker reports the events in a canceled request as dropped, even though it never acknowledged them to the Collector. The Worker reports these drops with the message `Source send interrupted mid-flight`. On Worker version 2.23.0 and later, this happens when the Collector's exporter timeout is shorter than the Worker's request timeout.
+On all Worker versions, the Worker reports the events in a canceled request as dropped, even though it never acknowledged them to the Collector. The Worker reports these drops with the message `Source send interrupted mid-flight`. See [Source send interrupted mid-flight][9] for more information.
 
-The Worker counts these events in the `pipelines.component_discarded_events_total` metric, with the `intentional:false` tag, each time the Collector cancels a request. If the Collector retries the same batch several times before it succeeds, the Worker reports several drops for data that was delivered. To check whether the Collector dropped data, see the [OpenTelemetry Collector metrics and logs](#opentelemetry-collector-metrics-and-logs) section. See [Source send interrupted mid-flight][9] for more information.
+The Worker counts these events in the `pipelines.component_discarded_events_total` metric, with the `intentional:false` tag, each time the Collector cancels a request. If the Collector retries the same batch several times before it succeeds, the Worker reports several drops for data that was delivered. To check whether the Collector dropped data, see the [OpenTelemetry Collector metrics and logs](#opentelemetry-collector-metrics-and-logs) section.
 
-## Make the OpenTelemetry Collector durable
+## Configure a durable OpenTelemetry Collector
 
 The OpenTelemetry Collector retries failed exports by default, but it holds pending data in memory and stops retrying a batch after 5 minutes. To keep data during longer traffic spikes or Collector restarts, enable both of these Collector settings:
 
