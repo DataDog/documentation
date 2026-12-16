@@ -44,7 +44,7 @@ function hrefFor(href: string | null): string {
   });
 }
 
-// Hugo skips sections with no children.
+// Skip sections with no children.
 const headings = getDocsNavTree(lang).filter(
   (heading) => heading.children.length > 0,
 );
