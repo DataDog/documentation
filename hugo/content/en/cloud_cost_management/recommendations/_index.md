@@ -1075,7 +1075,7 @@ You can act on recommendations to save money and optimize costs. Cloud Cost Reco
 
 ## Track recommendations as work items
 
-Track recommendations in [Datadog Work Management][21] to assign remediation work and follow it to completion. Each tracked recommendation has its own work item. You can also add a third-party ticket to the work item (like Jira, Linear and ServiceNow), so teams can work in the tool they already use. For supported tools and setup, see [Third party tickets][24].
+Track recommendations in [Datadog Work Management][21] to assign remediation work and follow it to completion. Each tracked recommendation has its own work item and completed items surface as realized savings under the {{< ui >}}Completed{{< /ui >}} tab. You can also add a third-party ticket to the work item (like Jira, Linear and ServiceNow), so teams can work in the tool they already use. For supported tools and setup, see [Third party tickets][24].
 
 A recommendation's status always matches its work item's status. When you change a recommendation's status or dismiss it, Datadog updates the work item, and vice versa.
 
@@ -1101,21 +1101,14 @@ You can unlink a Jira or Linear issue from this menu. ServiceNow tickets can't b
 
 Datadog creates a parent work item that groups the selection, with one child work item for each selected recommendation. A third-party ticket is attached to the parent work item. A recommendation that already has a work item has it moved under the new parent and into the selected project.
 
+*Note: Completing a parent work item **does not** automatically complete all the child work items*
+
 ### View linked tickets
 
 - **{{< ui >}}Link{{< /ui >}} column**: In the table, the {{< ui >}}Link{{< /ui >}} column shows the third-party tickets linked to each recommendation and its parent work item. When a recommendation has several tickets in the same tool, click the icon to list them.
-- **Side panel**: The tracking button menu lists the recommendation's own tickets, then its parent's tickets, labeled `Parent: <KEY>`. ServiceNow tickets show as `ServiceNow ticket` instead of a key.
+- **Side panel**: The tracking button menu lists the recommendation's own tickets, then its parent's tickets, labeled `Parent: <KEY>`.
 
-To filter recommendations by linked ticket, query the following attributes in the search bar:
-
-- `@actions.ccm_work_item.jira_issue.issue_key`: The recommendation's own Jira issue.
-- `@actions.ccm_work_item.parent.jira_issue.issue_key`: The Jira issue on the parent work item, for issues added in bulk.
-- `@actions.ccm_work_item.linear_issue.issue_key`: The recommendation's own Linear issue.
-- `@actions.ccm_work_item.parent.linear_issue.issue_key`: The Linear issue on the parent work item.
-- `@actions.ccm_work_item.servicenow_ticket.record_url`: The recommendation's own ServiceNow ticket.
-- `@actions.ccm_work_item.parent.servicenow_ticket.record_url`: The ServiceNow ticket on the parent work item.
-
-For example, `@actions.ccm_work_item.jira_issue.issue_key:*` shows recommendations that have a Jira issue. `@actions.ccm_work_item.jira_issue.issue_key:ABC*` shows recommendations with an issue in the `ABC` Jira project.
+To filter recommendations by linked ticket, click {{< ui >}}+ Filter{{< /ui >}} and search for *"work item", "jira", "linear", or "servicenow"* to see see your filtering options.
 
 ## Recommendation and resource descriptions
 
