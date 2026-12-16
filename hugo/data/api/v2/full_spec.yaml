@@ -143897,6 +143897,102 @@ components:
         - SYSTEM
         - LIGHT
         - DARK
+    SecurityAgentGlobalKnowledgeAttributes:
+      description: Attributes of the global knowledge, shown as General Org Context in Datadog.
+      properties:
+        author_uuid:
+          description: The UUID of the user who saved this version. `null` when the organization never saved one.
+          example: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+          nullable: true
+          type: string
+        content:
+          description: The document Bits Security Analyst reads. Empty when the organization never saved one.
+          example: Our production AWS accounts are 123456789012 and 210987654321.
+          type: string
+        modified_at:
+          description: When this version was saved. `null` when the organization never saved one.
+          example: "2026-12-10T09:00:00Z"
+          format: date-time
+          nullable: true
+          type: string
+        version:
+          description: |-
+            The version of the document, incremented by each change. Saving the current content again does not change
+            it. `0` when the organization never saved one.
+          example: 4
+          format: int64
+          type: integer
+      required:
+        - content
+        - version
+        - author_uuid
+        - modified_at
+      type: object
+    SecurityAgentGlobalKnowledgeData:
+      description: The global knowledge resource, shown as General Org Context in Datadog.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/SecurityAgentGlobalKnowledgeAttributes"
+        id:
+          description: The organization ID.
+          example: "1234567"
+          type: string
+        type:
+          $ref: "#/components/schemas/SecurityAgentGlobalKnowledgeType"
+      required:
+        - id
+        - type
+        - attributes
+      type: object
+    SecurityAgentGlobalKnowledgeResponse:
+      description: Response containing the global knowledge.
+      properties:
+        data:
+          $ref: "#/components/schemas/SecurityAgentGlobalKnowledgeData"
+      required:
+        - data
+      type: object
+    SecurityAgentGlobalKnowledgeType:
+      default: global_knowledge
+      description: Type of the global knowledge resource.
+      enum:
+        - global_knowledge
+      example: global_knowledge
+      type: string
+      x-enum-varnames:
+        - GLOBAL_KNOWLEDGE
+    SecurityAgentGlobalKnowledgeUpdateAttributes:
+      description: Attributes to replace the global knowledge, shown as General Org Context in Datadog.
+      properties:
+        content:
+          description: |-
+            The new document, at most 10000 characters. An empty string clears it. Content that another org context
+            entry already has, including one awaiting review in Datadog, returns `409`.
+          example: Our production AWS accounts are 123456789012 and 210987654321.
+          maxLength: 10000
+          type: string
+      required:
+        - content
+      type: object
+    SecurityAgentGlobalKnowledgeUpdateData:
+      description: The global knowledge to save.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/SecurityAgentGlobalKnowledgeUpdateAttributes"
+        type:
+          $ref: "#/components/schemas/SecurityAgentGlobalKnowledgeType"
+      required:
+        - type
+        - attributes
+      type: object
+    SecurityAgentGlobalKnowledgeUpdateRequest:
+      description: Request to replace the global knowledge.
+      properties:
+        data:
+          $ref: "#/components/schemas/SecurityAgentGlobalKnowledgeUpdateData"
+      required:
+        - data
+      type: object
     SecurityAgentInvestigationAttributes:
       description: |-
         Attributes of an investigation. When `fields[investigations]` is set, only listed attributes are returned.
@@ -178767,6 +178863,7 @@ components:
             bits_dev_write: Create and interact with Bits Code sessions.
             bits_investigations_read: View Bits AI investigations.
             bits_investigations_write: Create and manage Bits AI investigations.
+            bits_security_analyst_config_write: Edit Bits AI Security Analyst settings.
             bits_security_analyst_write: Create and manage Bits AI Security Analyst investigations.
             cases_read: View Cases.
             cases_shared_settings_write: Update shared case management settings.
@@ -293051,6 +293148,129 @@ paths:
       x-unstable: |-
         **Note**: This endpoint is in preview and is subject to change.
         If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+  /api/v2/security_monitoring/security_agent/global_knowledge:
+    get:
+      description: |-
+        Get the organization's global knowledge, shown as General Org Context in Datadog: one free-text document that
+        Bits Security Analyst reads in every investigation.
+      operationId: GetSecurityAgentGlobalKnowledge
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  summary: The organization's global knowledge
+                  value:
+                    data:
+                      attributes:
+                        author_uuid: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+                        content: Our production AWS accounts are 123456789012 and 210987654321.
+                        modified_at: "2026-12-10T09:00:00Z"
+                        version: 4
+                      id: "1234567"
+                      type: global_knowledge
+              schema:
+                $ref: "#/components/schemas/SecurityAgentGlobalKnowledgeResponse"
+          description: OK
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Forbidden
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - security_monitoring_signals_read
+      summary: Get the global knowledge
+      tags:
+        - Bits Security Analyst
+      x-menu-order: 10
+      "x-permission":
+        operator: OR
+        permissions:
+          - security_monitoring_signals_read
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        To request access, contact [Datadog support](https://docs.datadoghq.com/help/) or your Customer Success Manager.
+    put:
+      description: |-
+        Replace the whole global knowledge document, shown as General Org Context in Datadog. To change part of it,
+        get it first and send the full new text.
+      operationId: UpdateSecurityAgentGlobalKnowledge
+      requestBody:
+        content:
+          application/json:
+            examples:
+              default:
+                value:
+                  data:
+                    attributes:
+                      content: Our production AWS accounts are 123456789012 and 210987654321.
+                    type: global_knowledge
+            schema:
+              $ref: "#/components/schemas/SecurityAgentGlobalKnowledgeUpdateRequest"
+        description: The new global knowledge.
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  summary: The saved global knowledge
+                  value:
+                    data:
+                      attributes:
+                        author_uuid: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+                        content: Our production AWS accounts are 123456789012 and 210987654321.
+                        modified_at: "2026-12-10T09:30:00Z"
+                        version: 5
+                      id: "1234567"
+                      type: global_knowledge
+              schema:
+                $ref: "#/components/schemas/SecurityAgentGlobalKnowledgeResponse"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Forbidden
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Conflict
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - bits_security_analyst_config_write
+      summary: Update the global knowledge
+      tags:
+        - Bits Security Analyst
+      x-menu-order: 11
+      "x-permission":
+        operator: OR
+        permissions:
+          - bits_security_analyst_config_write
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        To request access, contact [Datadog support](https://docs.datadoghq.com/help/) or your Customer Success Manager.
   /api/v2/security_monitoring/security_agent/investigations:
     get:
       description: |-
@@ -308614,6 +308834,9 @@ paths:
         operator: OR
         permissions:
           - teams_read
+      x-unstable: |-
+        **Note**: This endpoint is in Preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
   /api/v2/team/{team_id}/memberships:
     get:
       description: Get a paginated list of members for a team
@@ -315964,7 +316187,8 @@ tags:
     name: Bits AI
   - description: |-
       Use the Bits Security Analyst endpoints to start investigations of your Cloud SIEM signals, find their
-      investigations, read an investigation's verdict and findings, and count investigations.
+      investigations, read an investigation's verdict and findings, and count investigations. Manage the
+      organization context Bits Security Analyst reads in every investigation.
     name: Bits Security Analyst
   - description: |-
       Manage CI Visibility opt-in status for your GitHub accounts and repositories. See the
