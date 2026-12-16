@@ -36,7 +36,7 @@ helm show chart datadog/cloudprem --version <CHART_VERSION> | grep appVersion
 
 ### Upgrade
 
-Binary upgrades ship through the Helm chart. See [Install BYOC for Logs](/byoc-logs/install/) for the chart upgrade command for your platform.
+Binary upgrades ship through the Helm chart. See [Install BYOC for Logs][1] for the chart upgrade command for your platform.
 
 ## Releases
 
@@ -84,7 +84,7 @@ Binary upgrades ship through the Helm chart. See [Install BYOC for Logs](/byoc-l
 <strong>Breaking change</strong>: Removes the <code>6xlarge</code> and <code>8xlarge</code> indexer sizes. Select a supported indexer size before upgrading.
 </div>
 
-- Adjusts default [indexer WAL memory budgets](https://github.com/DataDog/helm-charts/blob/main/charts/cloudprem/CHANGELOG.md#070) to reduce the risk of out-of-memory restarts.
+- Adjusts default [indexer WAL memory budgets][2] to reduce the risk of out-of-memory restarts.
 - Adds CPU limits to keep standard indexer pods within their allocated resources. Explicit `indexer.resources` overrides are unchanged.
 - Updates default log clustering to distinguish services, including when `source` is absent.
 
@@ -237,3 +237,6 @@ Binary upgrades ship through the Helm chart. See [Install BYOC for Logs](/byoc-l
 ## Further reading
 
 {{< partial name="whats-next/whats-next.html" >}}
+
+[1]: /byoc-logs/install/
+[2]: https://github.com/DataDog/helm-charts/blob/main/charts/cloudprem/CHANGELOG.md#070
