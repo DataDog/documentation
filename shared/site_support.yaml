@@ -258,6 +258,10 @@ site_support_ids:
     regions: [gov, gov2]
     url_paths:
       - /infrastructure/end_user_device_monitoring/**
+  entities_and_risk_scoring:
+    regions: [gov, gov2]
+    url_paths:
+      - /security/cloud_siem/triage_and_investigate/entities_and_risk_scoring/**
   env_remapping_rules:
     regions: [gov, gov2]
     url_paths:
@@ -536,6 +540,10 @@ site_support_ids:
     regions: [gov, gov2]
     url_paths:
       - /universal_service_monitoring/**
+  user_inventory:
+    regions: [gov, gov2]
+    url_paths:
+      - /security/cloud_siem/triage_and_investigate/user_inventory/**
   workflows_mcp_tools:
     regions: [gov, gov2]
     url_paths:
