@@ -663,22 +663,24 @@ GRANT ALL PRIVILEGES ON WAREHOUSE datadog_experiments_wh TO ROLE datadog_experim
 
 ## Step 2: Connect Snowflake to Datadog
 
+{% alert level="warning" %}
+The Snowflake integration also offers optional monitoring resources. When enabled, these resources run queries independently of Experiments and can incur Snowflake compute costs, even if the queries fail. Frequent queries can prevent a warehouse from suspending or cause it to resume repeatedly.
+
+For an Experiments-only connection, turn off all resource collection and keep the integration account and its credentials. The {% ui %}Recommended Warehouse Settings{% /ui %} grants in the integration tile are not required; the privileges in [Step 1](#grant-privileges-to-the-role) are sufficient for Experiments.
+{% /alert %}
+
 To connect your Snowflake account to Datadog for warehouse-native experiment analysis:
 
 1. Navigate to [Datadog's integrations page][3] and search for **Snowflake**.
 1. Click the {% ui %}Snowflake{% /ui %} tile to open its modal.
 1. Select the {% ui %}Configure{% /ui %} tab and click {% ui %}Add Snowflake Account{% /ui %}.
 1. Add your {% ui %}Account URL{% /ui %}. To find your account URL, see the [Snowflake guide][19].
-1. Toggle off all resources (these are not needed for experiment analysis).
+1. For an Experiments-only connection, turn off all resources under {% ui %}Resource Collection{% /ui %}.
 1. Enter the Snowflake {% ui %}User Name{% /ui %} you created in [Step 1](#step-1-prepare-the-snowflake-service-account) (for example, `datadog_experiments_user`).
 1. Scroll to the {% ui %}Configure a key pair authentication{% /ui %} section and upload your {% ui %}private key{% /ui %}. If your private key is passphrase-protected, enter the passphrase in the {% ui %}Private Key Password{% /ui %} field.
 1. Click {% ui %}Save{% /ui %}.
 
-{% alert %}
-The grants in the {% ui %}Recommended Warehouse Settings{% /ui %} section of the Snowflake integration tile are not needed for warehouse-native experiment analysis. The privileges granted in [Step 1](#grant-privileges-to-the-role) are sufficient.
-
-If you plan to use other warehouse observability functionality in Datadog, see [Datadog's Snowflake integration documentation][20] to determine which resources to enable.
-{% /alert %}
+If you use the integration for other Datadog products, review its collection settings with the teams that use them before making changes. See the [Snowflake integration documentation][20] for the resources and permissions required by those products.
 
 {% img src="/product_analytics/experiment/guide/snowflake_main_integration.png" alt="The Snowflake integration tile in Datadog showing the Configure tab with the Add a new Snowflake account form, including an Account URL field and resource toggles for Metrics and Logs." style="width:90%;" /%}
 
