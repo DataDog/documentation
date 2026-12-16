@@ -1,5 +1,5 @@
 ---
-title: Configure a Durable OpenTelemetry Collector Setup on Kubernetes
+title: Configure Durable OpenTelemetry Collectors on Kubernetes
 description: Configure your OpenTelemetry Collectors and Observability Pipelines Workers on Kubernetes to distribute load evenly, scale correctly, and avoid losing logs and metrics during traffic spikes.
 disable_toc: false
 further_reading:
