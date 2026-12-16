@@ -116,7 +116,7 @@ The request returns `202 Accepted` with the instance ID, its status, and a Postg
 
 Creating an instance is asynchronous. To check readiness, send `GET /api/unstable/databases/workbench/session/{id}` until `status` is `ready`. The response also includes `expires_at` and `ttl_seconds`.
 
-The TTL starts when Workbench assigns compute to the instance, not when you send the request. Use `expires_at` as the exact expiry time. In the `GET` response, `ttl_seconds` is the number of seconds remaining. An instance is visible only to the user who created it.
+The TTL starts when Workbench assigns compute to the instance, not when you send the request. After `status` is `ready`, `expires_at` is the exact expiry time and `ttl_seconds` is the number of seconds remaining. An instance is visible only to the user who created it.
 
 To delete an instance, send `DELETE /api/unstable/databases/workbench/session/{id}`. A successful request returns `204`.
 
@@ -259,7 +259,7 @@ Workload replay runs your production query workload against a Workbench instance
 
 ### How replay works
 
-Replay follows the source database live. It reads the source database's [query metrics][3] in 10-second windows, after each window's metrics finish ingesting, at least 90 seconds behind real time. For each window, Workbench runs the same normalized queries against the instance at the call rate observed on the source, with generated parameter values. Your parameter values and row data are not copied.
+Replay follows the source database live. It reads the source database's [query metrics][3] in 10-second windows, after each window's metrics finish ingesting, at least 90 seconds behind real time. For each window, Workbench runs the same normalized queries against the instance at the call rate observed on the source, with generated parameter values.
 
 - Replay supports `SELECT`, `INSERT`, `UPDATE`, and `DELETE` statements. Replayed writes change the data in the instance.
 - Replay excludes queries that your application does not send, such as system catalog queries, monitoring and collector queries, and transaction control statements.
@@ -293,7 +293,7 @@ curl -X POST "{{< region-param key="dd_api" >}}/api/unstable/databases/workbench
 | --------- | ----------- |
 | <code style="white-space: nowrap;">source.database_instance</code> | Required. The `database_instance` the Workbench instance was created from. |
 | <code style="white-space: nowrap;">source.database_name</code> | Required. The `database_name` the Workbench instance was created from. |
-| <code style="white-space: nowrap;">run_for_seconds</code> | Optional. How long to replay, in seconds, counted from when the replay starts sending queries. The replay must end at least 3 minutes before the instance expires, or the request returns `400`. If you omit it, the replay runs until you stop it or the instance expires. |
+| <code style="white-space: nowrap;">run_for_seconds</code> | Optional. How long to replay, in seconds, counted from when the replay starts sending queries. Waiting for source metrics can push the end time later. When you send the request, `run_for_seconds` must end at least 3 minutes before the instance expires, or the request returns `400`. If the replay can no longer finish in time when it starts sending queries, it fails with `duration_exceeds_workbench_lifetime`. If you omit `run_for_seconds`, the replay runs until you stop it or the instance expires. |
 
 The `Idempotency-Key` header is required. Use a new unique value, such as a UUID, for each replay. If a request fails or times out, retry it with the same key and body to get the same replay instead of starting a second one. Reusing a key with a different body returns `409`.
 
@@ -328,8 +328,8 @@ To check a replay, send `GET /api/unstable/databases/workbench/session/{id}/repl
 | `active` | The replay is preparing or running. `phase` shows the current step, such as `resolving`, `observing`, `compiling`, `replaying`, `waiting`, `draining`, or `collecting_evidence`. |
 | `stopping` | You requested a stop, and the replay is finishing its in-flight queries. |
 | `completed` | The replay finished. `terminal_reason` is `duration_elapsed` (it ran for `run_for_seconds`), `workbench_expired` (the instance reached its expiry), `stop_requested`, or `completed`. |
-| `failed` | The replay could not continue. `terminal_reason` gives the cause, for example `workload_coverage_incomplete` or `source_timeline_gap`, and `error` describes it. |
-| `interrupted` | The replay ended unexpectedly after it started sending queries. Start a new replay. |
+| `failed` | The replay could not continue. `terminal_reason` gives the cause, for example `workload_coverage_incomplete`, `source_timeline_gap`, or `duration_exceeds_workbench_lifetime`, and `error` describes it. |
+| `interrupted` | The replay ended unexpectedly. Start a new replay. |
 
 ### Read the results
 
@@ -343,7 +343,7 @@ The replay response reports coverage, load, and cost. These fields are the most 
 | `execution.achieved_percentage` | Completed queries as a percentage of the calls observed on the source. |
 | `execution.missed_arrival_percentage` and `execution.failure_percentage` | Queries that could not start on schedule, and queries that returned an error, as a percentage of source calls. |
 | `execution.load_fidelity_percentage` | Total database time on the instance as a percentage of database time on the source. `100` means the same total load. |
-| `calibration.cost_fidelity_percentage` | Database time on the instance, projected to the source call counts, as a percentage of source database time. `calibration.status` is `pending`, `partial`, or `complete`. |
+| `calibration.cost_fidelity_percentage` | Database time on the instance, projected to the source call counts, as a percentage of the source database time of the evaluated queries. `calibration.evaluated_source_db_time_percentage` shows how much of the source database time was evaluated. `calibration.status` is `unavailable`, `pending`, `partial`, or `complete`. |
 
 `execution.load_fidelity_percentage`, `calibration.cost_fidelity_percentage`, and the per-query `duration_fidelity_percentage` require query metrics from the Workbench instance itself. To collect them, create the instance with `"monitoring": true`. Without these metrics, the fields are empty.
 
@@ -359,11 +359,11 @@ curl -g "{{< region-param key="dd_api" >}}/api/unstable/databases/workbench/sess
 
 The response contains `data`, `total`, and `next_cursor`. Each entry in `data` covers one source query, with fields such as `source_query_signature`, `source_calls`, `completed`, `failed`, `achieved_percentage`, `duration_fidelity_percentage`, and `last_error`. `page[size]` accepts `1` to `200` and defaults to `50`. To get the next page, pass `next_cursor` as `page[cursor]`. When `next_cursor` is absent, you have the last page.
 
-Workbench saves per-query results periodically while the replay runs. If the endpoint returns `503`, retry after a few seconds.
+Workbench saves per-query results periodically while the replay runs. If the endpoint returns `503`, retry after a few seconds. If it keeps returning `503` after the replay has finished, the per-query results were too large to save, and only the summary in the replay response is available.
 
 ### Stop a replay
 
-To stop a replay, send `POST /api/unstable/databases/workbench/session/{id}/replay/{replay_id}/stop`. The request returns `202 Accepted`. The replay moves to `stopping`, then to `completed` with `terminal_reason` set to `stop_requested`. Stopping a replay that has already finished returns it unchanged.
+To stop a replay, send `POST /api/unstable/databases/workbench/session/{id}/replay/{replay_id}/stop`. The request returns `202 Accepted`. The replay moves to `completed` with `terminal_reason` set to `stop_requested`, passing through `stopping` while in-flight queries finish. Stopping a replay that has already finished returns it unchanged.
 
 ### Replay errors
 
@@ -371,13 +371,13 @@ To stop a replay, send `POST /api/unstable/databases/workbench/session/{id}/repl
 | ------ | ----- |
 | `400` | The `Idempotency-Key` header is missing, the body is invalid or has unknown fields, the source does not match the instance, `run_for_seconds` does not end at least 3 minutes before the instance expires, or a pagination parameter is invalid. |
 | `403` | Workbench is not enabled for your organization. |
-| `404` | The instance or replay does not exist, belongs to another user, or was removed when its instance expired or was deleted. |
+| `404` | The instance or replay does not exist, belongs to another user, or was removed when its instance reached its expiry time. |
 | `409` | The instance is not `ready` or has expired, another replay is running on the instance, the instance already holds 20 replays, or the `Idempotency-Key` was reused with a different body. |
-| `503` | Replay is temporarily unavailable, or per-query results are not saved yet. Retry the request. |
+| `503` | Replay is temporarily unavailable, or per-query results are not saved yet. Retry the request. For per-query results, see [Get per-query results](#get-per-query-results). |
 
 ### Replay limitations
 
-- **Results last as long as the instance.** When the instance expires or you delete it, its replays and their results are deleted. Save any results you need first.
+- **Results last until the instance's expiry time.** Replays and their results are deleted when the instance reaches its `expires_at` time, even if you delete the instance earlier. Save any results you need before then.
 - **Compare relative results.** Instances are not sized like your production hardware. Use fidelity percentages and per-query differences to compare a change, not absolute latency.
 - **Only collected queries are replayed.** Replay uses the queries in Database Monitoring query metrics, with generated parameter values, so the rows each query touches can differ from production.
 
