@@ -45,9 +45,7 @@ The Agent's Collector is the OpenTelemetry Collector that runs alongside the Dat
 
 For the DDOT Collector that runs without the Agent, see [DDOT Collector][10].
 
-{{< callout url="https://www.datadoghq.com/product-preview/remote-configuration-for-datadogs-distribution-of-opentelemetry-collector-ddot/" >}}
-Remote Configuration for the Agent's Collector is <strong>in Preview</strong>. Use this form to request access.
-{{< /callout >}}
+To configure the Agent's Collector remotely, use [Fleet Automation][11].
 
 {{< img src="/opentelemetry/setup/otel-agents-collector.png" alt="Your application, instrumented with an OpenTelemetry SDK, sends OTLP to the Agent's Collector, which sends it to Datadog. The Datadog Agent runs beside the Agent's Collector as a separate process and sends its own data to Datadog." style="width:100%;" >}}
 
@@ -69,3 +67,4 @@ Remote Configuration for the Agent's Collector is <strong>in Preview</strong>. U
 [7]: /network_monitoring/cloud_network_monitoring/
 [9]: /opentelemetry/setup/
 [10]: /opentelemetry/setup/ddot_collector/
+[11]: /agent/fleet_automation/otel_collectors/#configure-the-agents-collector
