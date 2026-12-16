@@ -15,16 +15,7 @@ further_reading:
 - link: "/observability_pipelines/guide/configure_durable_disk_buffers_on_kubernetes/"
   tag: "Documentation"
   text: "Configure durable disk buffers on Kubernetes"
-products:
-- name: Logs
-  icon: logs
-  url: /observability_pipelines/configuration/?tab=logs#pipeline-types
-- name: Metrics
-  icon: metrics
-  url: /observability_pipelines/configuration/?tab=metrics#pipeline-types
 ---
-
-{{< product-availability >}}
 
 ## Overview
 
