@@ -1,0 +1,97 @@
+---
+/**
+ * The "On this page" list of a product doc's h2s and h3s, laid out like
+ * Hugo's table of contents. On desktop it sits in the right column. Below
+ * 992px, a floating bookmark button opens it as a panel, a native popover, so
+ * the browser handles light dismiss and Escape.
+ *
+ * Changing a Cdocs filter loads a new URL, which the server renders with only
+ * the matching headings, so the list never needs updating in the browser.
+ */
+import BookmarkIcon from "@websites-modules/static/icons/small-bookmark.svg";
+import CloseIcon from "@websites-modules/static/icons/small-x-2.svg";
+import styles from "./TableOfContents.module.css";
+import { classListFactory } from "@lib/cssUtils/classListFactory";
+import { useTranslations } from "@lib/i18n/i18n";
+import type { TocHeading } from "./tocHeadings";
+
+interface Props {
+  headings: TocHeading[];
+}
+
+const { headings } = Astro.props;
+const cl = classListFactory(styles);
+const translate = useTranslations(Astro.currentLocale);
+const title = translate("table_of_contents_heading");
+// No translation key yet, so the English is the lookup key, as for the copy
+// button's "Copy page".
+const closeLabel = translate("Close");
+const panelId = "toc-panel";
+---
+
+{
+  headings.length > 0 && (
+    <>
+      <button
+        type="button"
+        class={cl("toc__toggle")}
+        popovertarget={panelId}
+        aria-label={title}
+      >
+        <BookmarkIcon class={cl("toc__icon")} aria-hidden="true" />
+      </button>
+      <nav
+        id={panelId}
+        class={cl("toc")}
+        popover
+        aria-labelledby={`${panelId}-title`}
+        data-toc
+      >
+        <div class={cl("toc__header")}>
+          <p id={`${panelId}-title`} class={cl("toc__title")}>
+            {title}
+          </p>
+          <button
+            type="button"
+            class={cl("toc__close")}
+            popovertarget={panelId}
+            popovertargetaction="hide"
+            aria-label={closeLabel}
+          >
+            <CloseIcon class={cl("toc__icon")} aria-hidden="true" />
+          </button>
+        </div>
+        <ul class={cl("toc__list")}>
+          {headings.map((heading) => (
+            <li class={cl("toc__item")} data-toc-section>
+              <a
+                class={cl("toc__link")}
+                href={`#${heading.id}`}
+                set:html={heading.html}
+              />
+              {heading.children.length > 0 && (
+                <ul class={cl("toc__list", "toc__list--nested")}>
+                  {heading.children.map((child) => (
+                    <li class={cl("toc__item")}>
+                      <a
+                        class={cl("toc__link", "toc__link--nested")}
+                        href={`#${child.id}`}
+                        set:html={child.html}
+                      />
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </>
+  )
+}
+
+<script>
+  import { startTableOfContents } from "./tableOfContents";
+
+  startTableOfContents();
+</script>

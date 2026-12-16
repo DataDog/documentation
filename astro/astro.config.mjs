@@ -27,6 +27,7 @@ import { isDocTypeSkipped } from "./src/lib/site/skippedDocTypes.ts";
 import { sourcemapManifest } from "./src/integrations/sourcemapManifest.ts";
 import { chunkUrlPlugin } from "./src/lib/vite/chunkUrlPlugin.ts";
 import { cdocsConfigPlugin } from "./src/lib/cdocs/cdocsConfigPlugin.ts";
+import { hugoSectionTitlesPlugin } from "./src/lib/site/hugoSectionTitlesPlugin.ts";
 import {
   readStampIfAny,
   sdkVersionsFromStamp,
@@ -275,9 +276,18 @@ export default defineConfig({
       chunkUrlPlugin(),
       // `virtual:cdocs-config`: the cdocs customization config, validated and
       // inlined at build time so the server never reads it from disk.
+      // TODO(WEB-11073): Read Hugo's customization config instead of this
+      // test copy. TODO(WEB-11074): Move the config into the shared folder.
       cdocsConfigPlugin({
         configDir: fileURLToPath(
           new URL("./src/customization_config", import.meta.url),
+        ),
+      }),
+      // `virtual:hugo-section-titles`: Hugo's section titles, for product page
+      // breadcrumbs while those sections are still on Hugo.
+      hugoSectionTitlesPlugin({
+        contentDir: fileURLToPath(
+          new URL("../hugo/content/en", import.meta.url),
         ),
       }),
       process.env.VISUALIZE &&

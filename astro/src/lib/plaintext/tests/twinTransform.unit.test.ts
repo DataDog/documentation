@@ -2,6 +2,34 @@ import { describe, it, expect } from "vitest";
 import { renderMdocWithTwins } from "../twinTransform";
 
 describe("renderMdocWithTwins", () => {
+  it("renders whats-next as the default lead-in and a list of links", () => {
+    const source = [
+      "{% whats-next %}",
+      '{% next-link href="/tracing/" %}Trace your `apps`{% /next-link %}',
+      '{% next-link href="/tracing/setup/" tag="setup" %}APM setup{% /next-link %}',
+      "{% /whats-next %}",
+    ].join("\n");
+    const out = renderMdocWithTwins(source);
+
+    expect(out).toContain(
+      [
+        "Additional helpful documentation, links, and articles:",
+        "",
+        "- [Trace your `apps`](/tracing.md)",
+        "- [APM setup](/tracing/setup.md)",
+      ].join("\n"),
+    );
+    expect(out).not.toContain("{%");
+  });
+
+  it("leaves out the whats-next lead-in when desc is empty", () => {
+    const out = renderMdocWithTwins(
+      '{% whats-next desc="" %}\n{% next-link href="/tracing/" %}Tracing{% /next-link %}\n{% /whats-next %}',
+    );
+
+    expect(out.trim()).toBe("- [Tracing](/tracing.md)");
+  });
+
   it("passes plain markdown through unchanged", () => {
     const out = renderMdocWithTwins("# Title\n\nA paragraph.\n");
     expect(out).toContain("# Title");

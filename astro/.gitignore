@@ -15,6 +15,11 @@ api-code-examples/
 api-spec/
 api-spec.incoming/
 
+# Files derived at build time by `deps` scripts, such as the icon font subset
+# from `yarn subset:iconfont`. Build input, never committed. Under src/ so the
+# local dev proxy, which forwards /src/* to Astro, serves them.
+src/generated/
+
 # yarn v2 or greater
 # https://yarnpkg.com/getting-started/qa#which-files-should-be-gitignored
 .yarn/*

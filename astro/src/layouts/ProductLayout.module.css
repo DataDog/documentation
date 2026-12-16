@@ -1,0 +1,129 @@
+/* HUGO_DUPLICATE: Hugo's page grid in hugo/layouts/_default/baseof.html: a
+   `.container.container__content` holding a `.row` of `.side` (col-lg-3),
+   `.mainContent-wrapper` (col-lg-7), and `aside.sidebar` (col-lg-2), with
+   the rules from hugo/assets/styles/pages/_global.scss and
+   components/_language-region-select.scss. Keep in sync. */
+
+/* `.container.container__content`. A module import, not a <style> block, so
+   the dev server puts it in <head> too, and the columns are sized before the
+   Cdocs filter bar's fit script measures them. */
+.product-layout {
+  box-sizing: border-box;
+  margin: var(--hugo-content-offset) auto 0;
+  padding: var(--hugo-content-container-padding-top)
+    var(--hugo-content-container-padding-x) 0;
+}
+
+@media (min-width: 768px) {
+  .product-layout {
+    max-width: var(--hugo-content-container-max-width-md);
+  }
+}
+
+@media (min-width: 992px) {
+  .product-layout {
+    max-width: var(--hugo-content-container-max-width-lg);
+    margin-top: var(--hugo-content-offset-desktop);
+  }
+}
+
+@media (min-width: 1200px) {
+  .product-layout {
+    max-width: none;
+  }
+}
+
+@media (min-width: 1400px) {
+  .product-layout {
+    max-width: var(--hugo-content-container-max-width-xxl);
+  }
+}
+
+/* `.row`: wider than the container by a gutter on each side, which the
+   columns' padding takes back. */
+.product-layout__row {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  margin: 0 calc(-1 * var(--hugo-grid-gutter-half));
+}
+
+@media (min-width: 992px) {
+  .product-layout__row {
+    /* Bootstrap's col-lg-3, col-lg-7, and col-lg-2 widths, rounded the same
+       way. */
+    grid-template-columns: 25% 58.333333% 16.666667%;
+  }
+}
+
+/* `.side`. It carries the rail color, so the color fills the gutters too and
+   runs to the bottom of the row. */
+.product-layout__side {
+  display: none;
+  position: relative;
+}
+
+@media (min-width: 992px) {
+  .product-layout__side {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    padding: 0 var(--hugo-grid-gutter-half);
+    /* box-shadow extends the rail color past the column's left edge so it
+       reaches the viewport edge without adding horizontal overflow (Hugo
+       uses a 2000px pseudo-element). clip-path keeps the shadow's overspill
+       above the column, so the rail runs up under the header as Hugo's
+       `.greyside` does, and the header's shadow falls on gray, but trims it
+       below the column so it can't paint over the footer. */
+    background: var(--hugo-sidenav-bg);
+    box-shadow: -100vw 0 0 100vw var(--hugo-sidenav-bg);
+    clip-path: inset(-100vw -100vw 0);
+  }
+}
+
+/* `.mainContent-wrapper`. Below 992px it follows the right column, as
+   Hugo's `order-2 order-lg-0` does. */
+.product-layout__main {
+  position: relative;
+  z-index: 1;
+  order: 2;
+  min-width: 0;
+  padding: 0 var(--hugo-grid-gutter-half) var(--hugo-main-padding-bottom)
+    var(--hugo-main-padding-left);
+}
+
+@media (min-width: 992px) {
+  .product-layout__main {
+    order: 0;
+    padding-left: var(--hugo-main-padding-left-desktop);
+  }
+}
+
+.product-layout__main:lang(ja) {
+  padding-right: 0;
+  padding-left: var(--hugo-main-padding-left);
+}
+
+/* `aside.sidebar` */
+.product-layout__right {
+  min-width: 0;
+  padding: 0 var(--hugo-grid-gutter-half) 0 0;
+}
+
+@media (min-width: 992px) {
+  .product-layout__right {
+    position: sticky;
+    top: var(--hugo-sidebar-sticky-top);
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    margin-bottom: var(--hugo-sidebar-margin-bottom);
+  }
+
+  /* A long table of contents scrolls inside the column. */
+  .product-layout__toc {
+    min-height: 0;
+    overflow-y: auto;
+    padding: 0 var(--space-md)
+      calc(var(--hugo-sidebar-sticky-top) + var(--space-xl));
+  }
+}

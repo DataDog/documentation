@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { renderCdocPlaintext } from "./renderCdocPlaintext";
+import { useTranslations } from "@lib/i18n/i18n";
 import { FIXTURE_SDK_VERSIONS } from "../../../../tests/fixtures/api/sdkVersions";
 
 // The cdocs plaintext renderer: parse the `.mdoc` body, evaluate `if`/`else`
@@ -14,6 +15,50 @@ const render = (
 ) => renderCdocPlaintext({ body, variables, ...opts });
 
 describe("renderCdocPlaintext", () => {
+  it("renders whats-next as its lead-in and a list of .md links", () => {
+    const body = [
+      '{% whats-next desc="General guides:" %}',
+      '{% next-link href="/logs/explorer/" %}Log Explorer{% /next-link %}',
+      '{% if equals($prog_lang, "java") %}',
+      '{% next-link href="/tracing/java/" tag="guide" %}Java tracing{% /next-link %}',
+      "{% /if %}",
+      '{% if equals($prog_lang, "python") %}',
+      '{% next-link href="/tracing/python/" %}Python tracing{% /next-link %}',
+      "{% /if %}",
+      "{% /whats-next %}",
+    ].join("\n");
+    const out = render(body, { prog_lang: "java" });
+
+    expect(out).toBe(
+      [
+        "General guides:",
+        "",
+        "- [Log Explorer](/logs/explorer.md)",
+        "- [Java tracing](/tracing/java.md)",
+        "",
+      ].join("\n"),
+    );
+  });
+
+  it("writes whats-next's default lead-in in the page's locale", () => {
+    const body = [
+      "{% whats-next %}",
+      '{% next-link href="/logs/explorer/" %}Log Explorer{% /next-link %}',
+      "{% /whats-next %}",
+    ].join("\n");
+    const out = render(body, {}, { lang: "fr" });
+
+    expect(out).toBe(
+      [
+        `${useTranslations("fr")("additional_sentence")}:`,
+        "",
+        "- [Log Explorer](/logs/explorer.md)",
+        "",
+      ].join("\n"),
+    );
+    expect(out).not.toContain(useTranslations("en")("additional_sentence"));
+  });
+
   it("keeps only the matching if branch", () => {
     const body = [
       '{% if equals($prog_lang, "java") %}',

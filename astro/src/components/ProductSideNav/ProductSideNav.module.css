@@ -1,0 +1,313 @@
+/* The nav icons come from the websites-modules icon font. This is a subset
+   of that font with only the menu icons, derived at build time by
+   `yarn subset:iconfont`, so Astro keeps no copy of the icons. */
+@font-face {
+  font-family: "websites-modules-iconfont";
+  src: url("../../generated/fonts/nav-iconfont.woff2") format("woff2");
+  /* Hidden until loaded, rather than flashing as empty boxes. */
+  font-display: block;
+}
+
+/* HUGO_DUPLICATE: these styles reproduce Hugo's main left nav
+   (hugo/assets/styles/components/_sidenav.scss, on top of Bootstrap's
+   defaults) with the `--hugo-sidenav-*` tokens. Keep in sync. */
+
+/* Stretched to its column's full height, so the sticky part has room to
+   stick. `ProductLayout`'s column extends the rail color to the page edge. */
+.product-side-nav {
+  position: relative;
+  z-index: 2;
+  padding-bottom: var(--hugo-sidenav-padding-bottom);
+  font-size: var(--hugo-sidenav-font-size);
+  font-weight: var(--font-weight-light);
+  line-height: var(--hugo-sidenav-line-height);
+  color: var(--hugo-sidenav-link-color);
+  background: var(--hugo-sidenav-bg);
+}
+
+/* Japanese text uses a larger base size. The font comes from the
+   `--font-family` token. */
+.product-side-nav:lang(ja) {
+  font-size: var(--hugo-sidenav-font-size-ja);
+}
+
+.product-side-nav__sticky {
+  /* Keeps the title's top margin inside the wrapper rather than collapsing
+     through it. */
+  display: flow-root;
+  position: sticky;
+  top: var(--hugo-sidenav-sticky-top);
+}
+
+.product-side-nav__title {
+  margin: var(--hugo-sidenav-title-margin);
+  padding: var(--hugo-sidenav-title-padding);
+  font-size: var(--hugo-sidenav-title-font-size);
+  font-weight: var(--font-weight-light);
+  line-height: var(--hugo-sidenav-title-line-height);
+  color: var(--hugo-nav-brand-primary);
+}
+
+.product-side-nav__title:lang(fr) {
+  font-size: var(--hugo-sidenav-title-font-size-fr);
+}
+
+.product-side-nav__title:lang(ja),
+.product-side-nav__heading:lang(ja) {
+  font-size: var(--hugo-sidenav-p-font-size-ja);
+  line-height: var(--hugo-sidenav-p-line-height-ja);
+}
+
+@media (max-width: 1199.98px) {
+  .product-side-nav__title:lang(fr) {
+    padding-top: var(--hugo-sidenav-title-padding-top-fr-lg);
+    font-size: var(--hugo-sidenav-title-font-size-fr-lg);
+  }
+}
+
+.product-side-nav__title-link {
+  color: var(--hugo-nav-brand-primary);
+  text-decoration: none;
+}
+
+.product-side-nav__search {
+  max-width: var(--hugo-sidenav-search-max-width);
+  height: var(--hugo-sidenav-search-height);
+  margin-bottom: var(--hugo-sidenav-search-margin-bottom);
+}
+
+/* The search box. The shared `SearchBar` is styled for the API docs, so the
+   product nav restyles it here, as the mobile nav does, through the plain BEM
+   classes `cl()` also emits. */
+.product-side-nav__search :global(.search-bar),
+.product-side-nav__search :global(.search-bar__form) {
+  height: 100%;
+}
+
+/* The form isn't clipped, so the input's and button's own corners show. */
+.product-side-nav__search :global(.search-bar__form) {
+  border-radius: var(--hugo-sidenav-search-form-radius);
+  overflow: visible;
+}
+
+.product-side-nav__search :global(.search-bar__input) {
+  margin-right: var(--hugo-sidenav-search-input-margin-right);
+  padding: var(--hugo-sidenav-search-input-padding);
+  border: var(--hugo-sidenav-search-input-border-width) solid transparent;
+  border-radius: var(--hugo-sidenav-search-input-radius);
+  font-size: var(--hugo-sidenav-search-input-font-size);
+  font-feature-settings: "lnum" 1;
+  line-height: var(--hugo-sidenav-search-input-line-height);
+  color: var(--hugo-sidenav-search-input-color);
+  background: var(--hugo-sidenav-search-bg);
+}
+
+.product-side-nav__search :global(.search-bar__input)::placeholder {
+  color: var(--hugo-sidenav-search-placeholder-color);
+}
+
+/* The magnifier is the icon font's `search` glyph, not the shared SVG. */
+.product-side-nav__search :global(.search-bar__submit),
+.product-side-nav__search :global(.search-bar__submit):hover {
+  justify-content: flex-start;
+  width: var(--hugo-sidenav-search-submit-width);
+  padding: 0 0 0 var(--hugo-sidenav-search-submit-padding-left);
+  border-radius: var(--hugo-sidenav-search-submit-radius);
+  color: var(--hugo-sidenav-search-submit-color);
+  background: var(--hugo-sidenav-search-bg);
+  letter-spacing: var(--hugo-sidenav-search-submit-letter-spacing);
+}
+
+.product-side-nav__search :global(.search-bar__submit) svg {
+  display: none;
+}
+
+.product-side-nav__search :global(.search-bar__submit)::before {
+  content: var(--product-side-nav-search-glyph);
+  font-family: "websites-modules-iconfont";
+  font-size: var(--hugo-sidenav-search-submit-font-size);
+  font-style: normal;
+  font-weight: normal;
+  line-height: 1;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* The hint sits 20% down rather than centered, and shrinks in place on
+   focus. */
+.product-side-nav__search :global(.search-bar__shortcut) {
+  box-sizing: border-box;
+  top: var(--hugo-sidenav-search-shortcut-top);
+  right: var(--hugo-sidenav-search-shortcut-right);
+  padding-bottom: var(--hugo-sidenav-search-shortcut-padding-bottom);
+  border-color: var(--hugo-sidenav-search-shortcut-border-color);
+  font-size: var(--hugo-sidenav-search-shortcut-font-size);
+  line-height: var(--hugo-sidenav-search-shortcut-line-height);
+  color: var(--hugo-sidenav-search-shortcut-color);
+  background: transparent;
+  transform: scale(1);
+}
+
+.product-side-nav__search
+  :global(.search-bar__form):focus-within
+  :global(.search-bar__shortcut) {
+  transform: scale(0.8);
+}
+
+.product-side-nav__nav {
+  margin-left: var(--hugo-sidenav-nav-margin-left);
+  overflow-x: hidden;
+  overflow-y: auto;
+  /* Fits the nav in the window below the header, which shrinks after the
+     page scrolls. */
+  max-height: calc(
+    100vh - var(--hugo-active-banner-height) -
+      var(--hugo-header-height-desktop) - var(--hugo-sidenav-nav-bottom-gap)
+  );
+}
+
+:global([data-scrolled]) .product-side-nav__nav {
+  max-height: calc(
+    100vh - var(--hugo-active-banner-height) -
+      var(--hugo-header-height-desktop-scrolled) -
+      var(--hugo-sidenav-nav-bottom-gap)
+  );
+}
+
+.product-side-nav__heading {
+  margin: var(--hugo-sidenav-heading-margin);
+  color: var(--hugo-sidenav-heading-color);
+  font-size: var(--hugo-sidenav-heading-font-size);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--hugo-sidenav-heading-line-height);
+  text-transform: uppercase;
+}
+
+.product-side-nav__list,
+.product-side-nav__sub-list {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 var(--hugo-sidenav-list-padding-bottom);
+}
+
+.product-side-nav__list {
+  margin: var(--hugo-sidenav-list-margin);
+}
+
+.product-side-nav__item--level-2,
+.product-side-nav__item--level-3,
+.product-side-nav__item--level-4 {
+  padding-left: var(--hugo-sidenav-sub-item-indent);
+}
+
+.product-side-nav__link {
+  display: flex;
+  border: var(--border-width) solid transparent;
+  color: var(--hugo-sidenav-link-color);
+  font-size: var(--hugo-sidenav-link-font-size);
+  text-decoration: none;
+}
+
+.product-side-nav__link:hover,
+.product-side-nav__link--active {
+  color: var(--hugo-sidenav-link-color-active);
+}
+
+.product-side-nav__link--level-1 {
+  align-items: center;
+  margin-right: var(--hugo-sidenav-link-margin-right);
+  padding: var(--hugo-sidenav-link-padding);
+  font-weight: var(--font-weight-semibold);
+}
+
+.product-side-nav__item--open > .product-side-nav__link--level-1 {
+  margin-bottom: 1px;
+  color: var(--hugo-sidenav-link-color-active);
+}
+
+.product-side-nav__link--level-2,
+.product-side-nav__link--level-3,
+.product-side-nav__link--level-4 {
+  margin: 0 var(--hugo-sidenav-link-margin-right) 0
+    var(--hugo-sidenav-sub-link-margin-left);
+  font-weight: var(--font-weight-light);
+  line-height: var(--hugo-sidenav-sub-link-line-height);
+}
+
+.product-side-nav__link--level-3,
+.product-side-nav__link--level-4 {
+  font-size: var(--hugo-sidenav-deep-link-font-size);
+  line-height: var(--hugo-sidenav-deep-link-line-height);
+}
+
+.product-side-nav__link:lang(ja) {
+  font-size: var(--hugo-sidenav-link-font-size-ja);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--hugo-sidenav-link-line-height-ja);
+}
+
+.product-side-nav__link--level-2:lang(ja),
+.product-side-nav__link--level-3:lang(ja),
+.product-side-nav__link--level-4:lang(ja) {
+  font-size: var(--hugo-sidenav-sub-link-font-size-ja);
+  font-weight: var(--hugo-sidenav-sub-link-font-weight-ja);
+  line-height: var(--hugo-sidenav-sub-link-line-height-ja);
+}
+
+.product-side-nav__link--level-3:lang(ja),
+.product-side-nav__link--level-4:lang(ja) {
+  font-size: var(--hugo-sidenav-deep-link-font-size-ja);
+}
+
+/* A fixed box, so the font arriving can't shift the label. */
+.product-side-nav__icon {
+  display: inline-block;
+  flex-shrink: 0;
+  width: var(--hugo-sidenav-icon-width);
+  margin-top: var(--hugo-sidenav-icon-margin-top);
+  color: var(--hugo-sidenav-link-color);
+  font-size: var(--hugo-sidenav-icon-size);
+}
+
+.product-side-nav__icon:lang(ja) {
+  margin-top: 0;
+}
+
+/* A few icons whose labels wrap at this width align to the top. */
+@media (min-width: 992px) and (max-width: 1199.98px) {
+  .product-side-nav__icon--top-aligned {
+    align-self: flex-start;
+    margin-top: var(--hugo-sidenav-icon-margin-top-wrapped);
+  }
+
+  .product-side-nav__icon--top-aligned:lang(ja) {
+    margin-top: var(--hugo-sidenav-icon-margin-top);
+  }
+}
+
+.product-side-nav__icon::before {
+  content: var(--product-side-nav-icon-glyph);
+  font-family: "websites-modules-iconfont";
+  font-style: normal;
+  font-weight: normal;
+  line-height: 1;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.product-side-nav__label {
+  vertical-align: top;
+}
+
+/* Level 1 only: the box around the label. */
+.product-side-nav__label-box {
+  margin-left: var(--hugo-sidenav-icon-label-gap);
+}
+
+.product-side-nav__item--open
+  > .product-side-nav__link--level-1
+  .product-side-nav__label {
+  margin-bottom: 1px;
+  padding-bottom: var(--hugo-sidenav-underline-gap);
+  border-bottom: var(--border-width) solid var(--hugo-sidenav-link-color-active);
+}

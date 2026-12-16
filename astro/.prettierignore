@@ -4,6 +4,7 @@ node_modules/
 dist/
 .astro/
 api-code-examples/
+src/generated/
 api-spec/
 api-spec.incoming/
 .yarn/

@@ -77,21 +77,24 @@ const title = "Header";
               >Hamburger-triggered right-side overlay. Renders the home/docs/api
               quick-links (with icons), a functional search bar (the shared <code
                 >SearchBar</code
-              > island in its mobile variant), and the full documentation menu as
-              a <code>&lt;details&gt;</code> accordion built at build time from <code
+              > island in its mobile variant), and the documentation menu as a <code
+                >&lt;details&gt;</code
+              > accordion built at build time from <code
                 >config/_default/menus/main.en.yaml</code
-              > (the same source as Hugo's mobile nav). All sections are collapsed
-              by default. The large tree is rendered here, never serialized into an
-              island.</td
+              > (the same source as Hugo's mobile nav). Only the sections and the
+              current page's trail are rendered; other sections load on expand from
+              <code>/product-docs-nav.json</code>.</td
             ></tr
           >
           <tr
-            ><td><code>MobileNavSection.astro</code></td><td>Astro (static)</td
+            ><td><code>MobileNavDocsItems.tsx</code></td><td>Preact (static)</td
             ><td
-              >Recursive renderer for one node of the docs nav tree: a node with
-              children becomes a collapsible <code>&lt;details&gt;</code> with a rotating
-              caret; a leaf becomes a link. Indent grows with depth via an inline
-              <code>--depth</code> custom property.</td
+              >Renders docs accordion items: a node with children becomes a
+              collapsible <code>&lt;details&gt;</code> with a rotating caret; a leaf
+              becomes a link. Indent grows with depth via an inline
+              <code>--depth</code> custom property. Used on the server and by
+              <code>MobileNavDocsListLoader</code>, which fills a section on
+              expand.</td
             ></tr
           >
           <tr

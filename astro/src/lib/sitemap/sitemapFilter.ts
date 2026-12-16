@@ -19,6 +19,7 @@ export function isSitemapPage(url: string): boolean {
   if (pathname === `/${ON_DEMAND_PAGES_INTERMEDIATE_FILE}`) return false;
   // Client-side data for the mobile nav, not a page.
   if (pathname.endsWith("/api/mobile-nav.json")) return false;
+  if (pathname.endsWith("/product-docs-nav.json")) return false;
   if (isSecondaryChangelogPage(pathname)) return false;
   return true;
 }

@@ -1,0 +1,164 @@
+/* Below 992px: the floating button that opens the panel. */
+.toc__toggle {
+  position: fixed;
+  top: calc(
+    var(--hugo-active-banner-height) + var(--hugo-header-height) +
+      var(--space-md)
+  );
+  right: var(--space-md);
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--floating-button-size);
+  height: var(--floating-button-size);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--color-brand);
+  color: var(--color-text-on-brand);
+  box-shadow: var(--shadow-md);
+  cursor: pointer;
+}
+
+.toc__toggle:hover {
+  background: var(--color-brand-hover);
+}
+
+.toc__toggle .toc__icon {
+  width: var(--icon-size-lg);
+  height: var(--icon-size-lg);
+}
+
+.toc__icon {
+  fill: currentColor;
+  /* Keeps the icon's <title> from showing as a tooltip. */
+  pointer-events: none;
+}
+
+/* Below 992px: the panel, a popover on the right edge. */
+.toc {
+  box-sizing: border-box;
+  inset: 0 0 0 auto;
+  width: min(var(--drawer-width), 85vw);
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: var(--space-md) var(--space-lg) var(--space-xl);
+  overflow-y: auto;
+  border: 0;
+  background: var(--color-bg);
+  color: var(--color-text);
+}
+
+.toc::backdrop {
+  background: var(--color-backdrop);
+}
+
+.toc__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-md);
+}
+
+.toc__title {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-semibold);
+  text-transform: uppercase;
+}
+
+.toc__close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--touch-target-min-size);
+  min-height: var(--touch-target-min-size);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-brand);
+  cursor: pointer;
+}
+
+.toc__close .toc__icon {
+  width: var(--icon-size-sm);
+  height: var(--icon-size-sm);
+}
+
+.toc__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.toc__item {
+  margin: 0;
+}
+
+/* Each section's h3s show only while the reader is in that section. */
+.toc__list--nested {
+  display: none;
+}
+
+.toc__item[data-open] > .toc__list--nested {
+  display: block;
+}
+
+.toc__link {
+  display: block;
+  padding: var(--space-2xs) 0 var(--space-2xs) var(--space-sm);
+  border-left: var(--border-width-thick) solid var(--color-border);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-light);
+  text-decoration: none;
+}
+
+.toc__link:hover {
+  color: var(--color-brand);
+}
+
+/* The open section's h2 and its h3s. */
+.toc__item[data-open] > .toc__link {
+  color: var(--color-brand);
+  font-weight: var(--font-weight-semibold);
+}
+
+.toc__link--nested {
+  padding-left: var(--space-md);
+  color: var(--color-brand);
+  font-weight: var(--font-weight-medium);
+}
+
+.toc__link[aria-current] {
+  border-left-color: var(--color-brand);
+}
+
+@media (min-width: 992px) {
+  .toc__toggle,
+  .toc__close {
+    display: none;
+  }
+
+  /* On desktop the list sits in the right column, whether or not the
+     popover is open. */
+  .toc,
+  .toc:not(:popover-open) {
+    position: static;
+    display: block;
+    width: auto;
+    max-width: var(--right-column-max-width);
+    height: auto;
+    padding: 0;
+    overflow: visible;
+    background: none;
+  }
+
+  .toc::backdrop {
+    display: none;
+  }
+}

@@ -28,11 +28,11 @@ The default slot holds the link text. Anything inline is allowed (icons, badges,
 
 {% tabs %}
 {% tab label="Result" %}
-{% whats-next %}
-{% next-link href="/api/latest/dashboards/" %}List dashboards{% /next-link %}
-{% next-link href="/api/latest/monitors/" tag="guide" %}Manage monitors{% /next-link %}
-{% next-link href="/api/latest/logs/" %}Search logs{% /next-link %}
-{% /whats-next %}
+Additional helpful documentation, links, and articles:
+
+- [List dashboards](https://docs.datadoghq.com/api/latest/dashboards.md)
+- [Manage monitors](https://docs.datadoghq.com/api/latest/monitors.md)
+- [Search logs](https://docs.datadoghq.com/api/latest/logs.md)
 {% /tab %}
 
 {% tab label="Markdoc" %}
@@ -50,10 +50,10 @@ The default slot holds the link text. Anything inline is allowed (icons, badges,
 
 {% tabs %}
 {% tab label="Result" %}
-{% whats-next desc="To learn more about Datadog APM:" %}
-{% next-link href="/tracing/" %}Trace your applications{% /next-link %}
-{% next-link href="/tracing/setup/" tag="setup" %}APM setup{% /next-link %}
-{% /whats-next %}
+To learn more about Datadog APM:
+
+- [Trace your applications](https://docs.datadoghq.com/tracing.md)
+- [APM setup](https://docs.datadoghq.com/tracing/setup.md)
 {% /tab %}
 
 {% tab label="Markdoc" %}

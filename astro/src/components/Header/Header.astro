@@ -4,7 +4,9 @@ import NavDropdown from "./NavDropdown.tsx";
 import ProductMegaMenu from "./ProductMegaMenu.tsx";
 import { LogoDownloadPanel } from "./LogoDownloadPanel.tsx";
 import HeaderScroll from "./HeaderScroll.astro";
-import MobileNav from "@components/MobileNav/MobileNav.astro";
+import MobileNav, {
+  type NavVariant,
+} from "@components/MobileNav/MobileNav.astro";
 import MobileNavToggle, {
   type MobileNavLabels,
 } from "@components/MobileNav/MobileNavToggle.tsx";
@@ -16,6 +18,13 @@ import { useTranslations } from "@lib/i18n/i18n";
 import { resolveLocale } from "@lib/i18n/locale";
 import { IMAGES_URL } from "@config/images.ts";
 import { prefixed } from "@lib/site/pathPrefix";
+
+interface Props {
+  /** Passed through to `MobileNav`. See `BaseLayout`. */
+  navVariant?: NavVariant;
+}
+
+const { navVariant = "product" } = Astro.props;
 
 const cl = classListFactory(styles);
 
@@ -247,6 +256,6 @@ const logoPanelLabels = {
   </nav>
 </div>
 
-<MobileNav />
+<MobileNav navVariant={navVariant} />
 
 <HeaderScroll />

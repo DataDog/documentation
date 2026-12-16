@@ -29,3 +29,10 @@
   --underline-position: under;
   --underline-offset: var(--space-2xs);
 }
+
+/* HUGO_DUPLICATE: Hugo's `body:lang(ja)` font stack (_typography.scss). Hugo
+   declares no Noto Sans JP font face, so the text renders in a system font,
+   such as Hiragino on macOS, unless the reader has Noto Sans JP installed. */
+:root:lang(ja) {
+  --font-family: "Noto Sans JP", Helvetica, Arial, sans-serif;
+}

@@ -82,6 +82,107 @@
   --hugo-mobile-nav-hamburger-bar-offset-x: -8.5px; /* centers the rotated open-state bars */
   --hugo-mobile-nav-search-submit-padding-start: 22px;
 
+  /* Hugo main left nav (_sidenav.scss, plus the Bootstrap defaults it sits
+     on). The desktop product nav uses these. */
+  --hugo-sidenav-bg: #f8f8f8;
+  --hugo-sidenav-padding-bottom: 50px;
+  --hugo-sidenav-sticky-top: 98px;
+  --hugo-sidenav-nav-bottom-gap: 200px; /* setSidenavMaxHeight's `padding` */
+  --hugo-sidenav-nav-margin-left: 7px;
+  --hugo-sidenav-font-size: 16px; /* Bootstrap's body size, under the links */
+  --hugo-sidenav-line-height: 1.428571; /* Bootstrap's body line height (20/14) */
+  --hugo-sidenav-font-size-ja: 18px; /* _typography.scss `body:lang(ja)` */
+  --hugo-sidenav-title-font-size: 24px;
+  --hugo-sidenav-title-font-size-fr: 22px;
+  --hugo-sidenav-title-font-size-fr-lg: 18px; /* <1200px */
+  /* _typography.scss `p:lang(ja)`, whose `!important` beats the sidenav's own
+     Japanese title size. The title and heading are both <p>s. */
+  --hugo-sidenav-p-font-size-ja: 15px;
+  --hugo-sidenav-p-line-height-ja: 24px;
+  --hugo-sidenav-title-line-height: 1.2;
+  --hugo-sidenav-title-margin: 14px 0 8px;
+  --hugo-sidenav-title-padding: 0 0 10px 10px;
+  --hugo-sidenav-title-padding-top-fr-lg: 15px; /* <1200px */
+  --hugo-sidenav-search-max-width: 280px;
+  --hugo-sidenav-search-height: 38px;
+  --hugo-sidenav-search-margin-bottom: 13px;
+  /* The search box inside it: instantsearch/searchbar-with-dropdown.scss and
+     searchbar-sidenav.scss. */
+  --hugo-sidenav-search-form-radius: 4px;
+  --hugo-sidenav-search-bg: #ffffff;
+  --hugo-sidenav-search-submit-radius: 0 3px 3px 0;
+  --hugo-sidenav-search-input-padding: 1px 30px 1px 9px;
+  --hugo-sidenav-search-input-margin-right: 8px;
+  --hugo-sidenav-search-input-border-width: 2px;
+  --hugo-sidenav-search-input-radius: 3px;
+  --hugo-sidenav-search-input-font-size: 16px;
+  --hugo-sidenav-search-input-line-height: 24px;
+  --hugo-sidenav-search-input-color: #000000;
+  --hugo-sidenav-search-placeholder-color: #495057;
+  --hugo-sidenav-search-submit-padding-left: 16px;
+  --hugo-sidenav-search-submit-color: #d6d6d6;
+  --hugo-sidenav-search-submit-font-size: 16px;
+  /* The button's computed width: its padding, the glyph with the button's
+     0.4px letter spacing, and the space Hugo's markup leaves after the glyph. */
+  --hugo-sidenav-search-submit-width: 36px;
+  --hugo-sidenav-search-submit-letter-spacing: 0.4px;
+  --hugo-sidenav-search-shortcut-right: 10px;
+  --hugo-sidenav-search-shortcut-top: 20%;
+  --hugo-sidenav-search-shortcut-padding-bottom: 2px;
+  --hugo-sidenav-search-shortcut-border-color: #787b7c;
+  --hugo-sidenav-search-shortcut-color: #7d8081;
+  --hugo-sidenav-search-shortcut-font-size: 14px;
+  --hugo-sidenav-search-shortcut-line-height: 21px;
+  --hugo-sidenav-heading-color: #4a4a4a;
+  --hugo-sidenav-heading-font-size: 16px;
+  --hugo-sidenav-heading-line-height: 1.2;
+  --hugo-sidenav-heading-margin: 14px 0 8px;
+  --hugo-sidenav-list-margin: 5px 0 16px;
+  --hugo-sidenav-list-padding-bottom: 3px;
+  --hugo-sidenav-link-color: #000000;
+  --hugo-sidenav-link-color-active: #632ca6;
+  --hugo-sidenav-link-font-size: 18px;
+  --hugo-sidenav-link-padding: 3px 0 0 2px;
+  --hugo-sidenav-link-margin-right: 10px;
+  --hugo-sidenav-icon-width: 20px;
+  --hugo-sidenav-icon-size: 18px;
+  --hugo-sidenav-icon-margin-top: 4px;
+  --hugo-sidenav-icon-margin-top-wrapped: 8px; /* lg exceptions for wrapping labels */
+  --hugo-sidenav-icon-label-gap: 10px;
+  --hugo-sidenav-underline-gap: 2px; /* open level-1 label underline offset */
+  --hugo-sidenav-sub-item-indent: 27px;
+  --hugo-sidenav-sub-link-margin-left: 5px;
+  --hugo-sidenav-sub-link-line-height: 24px;
+  --hugo-sidenav-deep-link-font-size: 15px; /* levels 3 and 4 */
+  --hugo-sidenav-deep-link-line-height: 22px;
+  /* Japanese overrides */
+  --hugo-sidenav-link-font-size-ja: 15px;
+  --hugo-sidenav-link-line-height-ja: 24px;
+  --hugo-sidenav-sub-link-font-size-ja: 14px;
+  --hugo-sidenav-sub-link-font-weight-ja: 300;
+  --hugo-sidenav-sub-link-line-height-ja: 22px;
+  --hugo-sidenav-deep-link-font-size-ja: 11px;
+
+  /* Hugo page grid (`.container.container__content` > `.row` > `.side`,
+     `.mainContent-wrapper`, and `aside.sidebar`, from Bootstrap plus
+     _global.scss). The product layout uses these. Below 768px the container
+     is full width. */
+  --hugo-content-container-max-width-md: 750px; /* 768–991px */
+  --hugo-content-container-max-width-lg: 970px; /* 992–1199px */
+  --hugo-content-container-max-width-xxl: 1336px; /* ≥1400px; full width below */
+  /* Hugo's body padding-top is 65px below 992px and 129px above, against a
+     60px or 130px header, so the page starts this far below the header. */
+  --hugo-content-offset: 5px; /* <992px */
+  --hugo-content-offset-desktop: -1px;
+  --hugo-content-container-padding-x: 12px;
+  --hugo-content-container-padding-top: 10px; /* pt-1 */
+  --hugo-grid-gutter-half: 15px; /* row margin and column padding */
+  --hugo-main-padding-left: 15px; /* <992px, and Japanese */
+  --hugo-main-padding-left-desktop: 29px;
+  --hugo-main-padding-bottom: 100px;
+  --hugo-sidebar-sticky-top: 50px;
+  --hugo-sidebar-margin-bottom: 100px;
+
   /* Hugo button gradient (GET STARTED FREE) */
   --hugo-btn-gradient-start: #3023ae;
   --hugo-btn-gradient-end: #c024b6;

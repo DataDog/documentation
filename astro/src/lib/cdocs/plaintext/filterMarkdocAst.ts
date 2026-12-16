@@ -12,7 +12,8 @@
  *   - strips explicit heading IDs (both the `{% #id %}` tag form and the
  *     `{#id}` text form), which anchor in-page links in HTML but are clutter
  *     in plaintext;
- *   - strips HTML comments.
+ *   - strips HTML comments;
+ *   - turns `{% whats-next %}` into its lead-in and a list of links.
  *
  * Everything else passes through unchanged, so Markdoc's `format()` can later
  * serialize standard nodes and custom tags (`{% alert %}`, fences, ...) back to
@@ -22,6 +23,12 @@
 import Markdoc from "@markdoc/markdoc";
 import type { Node, Config } from "@markdoc/markdoc";
 import { rewriteInternalDocLink } from "@lib/plaintext/rewriteDocLink";
+import type { Locale } from "@lib/i18n/locale";
+import {
+  nextLinkChildren,
+  nextLinkTags,
+  whatsNextNodes,
+} from "@components/WhatsNext/plaintext/WhatsNext";
 
 const { parse } = Markdoc;
 
@@ -182,9 +189,10 @@ export function processNodes(
   resolvePartial: PartialResolver | undefined,
   seenPartials: Set<string>,
   rewriteHref: HrefRewriter = keepHref,
+  lang: Locale = "en",
 ): Node[] {
   return nodes.flatMap((node) =>
-    processNode(node, config, resolvePartial, seenPartials, rewriteHref),
+    processNode(node, config, resolvePartial, seenPartials, rewriteHref, lang),
   );
 }
 
@@ -194,6 +202,7 @@ function processNode(
   resolvePartial: PartialResolver | undefined,
   seenPartials: Set<string>,
   rewriteHref: HrefRewriter = keepHref,
+  lang: Locale = "en",
 ): Node[] {
   if (node.type === "comment") {
     return [];
@@ -206,7 +215,24 @@ function processNode(
     return [node];
   }
   if (node.type === "tag" && node.tag === "if") {
-    return processIf(node, config, resolvePartial, seenPartials, rewriteHref);
+    return processIf(
+      node,
+      config,
+      resolvePartial,
+      seenPartials,
+      rewriteHref,
+      lang,
+    );
+  }
+  if (node.type === "tag" && node.tag === "whats-next") {
+    return processWhatsNext(
+      node,
+      config,
+      resolvePartial,
+      seenPartials,
+      rewriteHref,
+      lang,
+    );
   }
   if (node.type === "tag" && node.tag === "partial") {
     return processPartial(
@@ -215,6 +241,7 @@ function processNode(
       resolvePartial,
       seenPartials,
       rewriteHref,
+      lang,
     );
   }
   // Point internal doc links at their `.md` twin (external/asset/anchor links
@@ -237,6 +264,7 @@ function processNode(
       resolvePartial,
       seenPartials,
       rewriteHref,
+      lang,
     ),
   );
   // Drop paragraphs that held nothing but comments/whitespace (so stripping
@@ -251,12 +279,47 @@ function processNode(
   return [node];
 }
 
+/**
+ * A `{% whats-next %}` list as plain Markdown: its lead-in, then a link to
+ * each `{% next-link %}`'s twin. Its children are processed first, so a
+ * conditional around a link still applies.
+ */
+function processWhatsNext(
+  node: Node,
+  config: Config,
+  resolvePartial: PartialResolver | undefined,
+  seenPartials: Set<string>,
+  rewriteHref: HrefRewriter,
+  lang: Locale = "en",
+): Node[] {
+  node.children = processNodes(
+    node.children ?? [],
+    config,
+    resolvePartial,
+    seenPartials,
+    rewriteHref,
+    lang,
+  );
+  const desc = node.attributes?.desc;
+  return whatsNextNodes(
+    typeof desc === "string" ? desc : undefined,
+    nextLinkTags(node).map((nextLink) => ({
+      href: rewriteInternalDocLink(
+        rewriteHref(String(nextLink.attributes?.href ?? "")),
+      ),
+      children: nextLinkChildren(nextLink),
+    })),
+    { lang },
+  );
+}
+
 function processIf(
   node: Node,
   config: Config,
   resolvePartial: PartialResolver | undefined,
   seenPartials: Set<string>,
   rewriteHref: HrefRewriter = keepHref,
+  lang: Locale = "en",
 ): Node[] {
   const condition = node.attributes?.primary;
   const truthy = Boolean(
@@ -283,6 +346,7 @@ function processIf(
     resolvePartial,
     seenPartials,
     rewriteHref,
+    lang,
   );
 }
 
@@ -292,6 +356,7 @@ function processPartial(
   resolvePartial: PartialResolver | undefined,
   seenPartials: Set<string>,
   rewriteHref: HrefRewriter = keepHref,
+  lang: Locale = "en",
 ): Node[] {
   const file = node.attributes?.file;
   if (typeof file !== "string" || !resolvePartial) {
@@ -314,5 +379,6 @@ function processPartial(
     resolvePartial,
     nextSeen,
     rewriteHref,
+    lang,
   );
 }

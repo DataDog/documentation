@@ -25,6 +25,8 @@ You may sometimes be asked to implement something "similar to the Hugo site" or 
 
 Instead, aim to provide a similar layout and user experience, but use Astro conventions, such as BEM classes and design tokens. Even when an exact cosmetic match is requested, Astro conventions can still apply, but you may need to create special `--hugo` prefixed tokens to indicate legacy measurements.
 
+The exception is the site chrome that readers see on both sites as they move between Astro and Hugo pages: the header, the left nav, and the footer. These must match Hugo exactly, so the change of site doesn't show. Use `--hugo-` tokens for their measurements, and mark the copied styles with a `HUGO_DUPLICATE` comment.
+
 If the user has built the Hugo site, the rendered Hugo HTML can be found in the [hugo/public](../hugo/public/) folder.
 
 ## Hugo dependencies
@@ -75,7 +77,7 @@ This site will eventually have tens of thousands of pages, with most of them ren
 
 - Where possible, use design tokens, not hardcoded values. This is to support dark mode (a planned feature), alternative views offering larger font sizes, etc.
 - In terms of their names, design tokens should be reusable, not tightly coupled to a specific component. Follow the existing naming conventions.
-- Only when an exact cosmetic match with the Hugo site is explicitly requested, use (or add) a legacy token with the `--hugo-` prefix in [src/styles/tokens/hugo.css](src/styles/tokens/hugo.css). These replicate Hugo's exact pixel values and will be deprecated along with Hugo, so don't use them otherwise.
+- Only when an exact cosmetic match with the Hugo site is explicitly requested, or for the header, left nav, and footer (see [The Hugo site](#the-hugo-site)), use (or add) a legacy token with the `--hugo-` prefix in [src/styles/tokens/hugo.css](src/styles/tokens/hugo.css). These replicate Hugo's exact pixel values and will be deprecated along with Hugo, so don't use them otherwise.
 
 ## Stay inside `astro/`, aside from the listed exceptions
 
@@ -130,7 +132,14 @@ For local setup, see [README.md](README.md).
 
 ## websites-modules icons
 
-Some components need SVGs from the `websites-modules` icon font, which the Astro site doesn't load yet. Put these SVGs in [src/assets/images/websites-modules/](./src/assets/images/websites-modules/), named after the icon's font class (for example, `twitter-x.svg` for `icon-twitter-x`).
+Hugo draws its icons with the `websites-modules` icon font (`<i class="icon-NAME">`). Don't copy those icons into the Astro site. Load them from `websites-modules` through the `@websites-modules` alias instead:
+
+- To match Hugo exactly, use the icon font itself, as `ProductSideNav` does: load the subset that `yarn subset:iconfont` derives from it (add any icon names the subset needs to that script), and get each icon's character from `iconfontGlyph()` in [iconfont.ts](./src/lib/componentUtils/iconfont.ts).
+- When a component needs an icon as an SVG, import it from `@websites-modules/static/icons/`, named after the icon's font class (for example, `twitter-x.svg` for `icon-twitter-x`).
+
+When a component starts reading a new file from `websites-modules`, add it to `REQUIRED_RELATIVE_FILES` in [websitesModulesPath.ts](./src/lib/site/websitesModulesPath.ts).
+
+The SVGs in [src/assets/images/websites-modules/](./src/assets/images/websites-modules/) are older copies. Don't add more.
 
 ## Test fixtures
 

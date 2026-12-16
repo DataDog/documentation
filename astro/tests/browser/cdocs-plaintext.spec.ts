@@ -1,24 +1,12 @@
 import { test, expect } from "@playwright/test";
 
-// The plaintext (`.md`) twin of a cdoc: the HTML page links to it and the Copy
-// button loads it, and the endpoint returns filter-resolved `text/markdown`.
+// The plaintext (`.md`) twin of a cdoc: the Copy button loads it, and the endpoint returns filter-resolved `text/markdown`.
 const CDOC_URL = "/dd_e2e/cdocs/custom_instrumentation/";
 const MAIN_COPY_BUTTON = ".copy-page-button:not(.copy-page-button--icon)";
 
 test.describe("cdocs plaintext (.md)", () => {
   test.beforeEach(async ({ context }) => {
     await context.clearCookies();
-  });
-
-  test("the page links to the .md version, preserving the filter query", async ({
-    page,
-  }) => {
-    await page.goto(`${CDOC_URL}?prog_lang=python&api_type=dd_api`);
-    const link = page.locator(".cdoc-rightnav__plaintext-link");
-    await expect(link).toHaveAttribute(
-      "href",
-      "/dd_e2e/cdocs/custom_instrumentation.md?prog_lang=python&api_type=dd_api",
-    );
   });
 
   test("the .md endpoint returns filter-resolved text/markdown", async ({

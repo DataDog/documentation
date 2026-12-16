@@ -24,6 +24,9 @@ const en = defineCollection({
     // Social-share image, as a path under `images/`.
     meta_image: z.string().optional(),
     type: z.enum(["static", "interactive"]).optional(),
+    // Records which layout renders the page. Routing still picks the layout by
+    // path (`isApiContent`), and a test keeps the two in agreement.
+    layout: z.enum(["api", "product"]).default("product"),
     // cdocs (filterable product docs) fields:
     content_filters: z.array(contentFilterSchema).optional(),
     // `auto` shows the filters as pills, or as dropdowns when the pills don't
@@ -34,7 +37,11 @@ const en = defineCollection({
     // Names a key in `shared/site_support.yaml`, for the site-support banner.
     // Pages under a path covered by that key's `url_paths` need not set it.
     site_support_id: z.string().optional(),
-    // Pages only reachable through a filtered parent view.
+    // Hides the table of contents. Same key as Hugo.
+    disable_toc: z.boolean().optional(),
+    // Hides the "Edit" link. Same key as Hugo.
+    disable_edit: z.boolean().optional(),
+    // Kept out of the sitemap and llms.txt, and marked noindex, as in Hugo.
     private: z.boolean().optional(),
     // Rendered as a "Further reading" list at the end of the page.
     further_reading: z

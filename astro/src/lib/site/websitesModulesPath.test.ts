@@ -63,6 +63,8 @@ describe("resolveWebsitesModulesPath", () => {
       "data/menu_data/product_categories.yaml",
       "data/menu_data/products.yaml",
       "data/language_names.yaml",
+      "assets/styles/base/_iconfont.scss",
+      "static/fonts/iconfont.woff2",
     ]) {
       const full = join(dir, relative);
       mkdirSync(join(full, ".."), { recursive: true });

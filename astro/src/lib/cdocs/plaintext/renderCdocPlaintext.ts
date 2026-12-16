@@ -20,6 +20,7 @@ import {
 } from "./filterMarkdocAst";
 import { resolveFenceVariables } from "@lib/plaintext/resolveFenceVariables";
 import { SDK_VERSIONS } from "@lib/site/sdkVersions";
+import type { Locale } from "@lib/i18n/locale";
 
 const { parse, format, Ast } = Markdoc;
 
@@ -34,10 +35,12 @@ export interface RenderCdocPlaintextInput {
   resolvePartial?: PartialResolver;
   /** Rewrites each authored link, such as to add params, before the `.md` rewrite. */
   rewriteHref?: HrefRewriter;
+  /** The page's locale, for the text the plaintext adds. Defaults to `en`. */
+  lang?: Locale;
 }
 
 export function renderCdocPlaintext(input: RenderCdocPlaintextInput): string {
-  const { body, variables, title, resolvePartial, rewriteHref } = input;
+  const { body, variables, title, resolvePartial, rewriteHref, lang } = input;
 
   const config = buildPlaintextConfig(variables);
   const ast = parse(body);
@@ -47,6 +50,7 @@ export function renderCdocPlaintext(input: RenderCdocPlaintextInput): string {
     resolvePartial,
     new Set(),
     rewriteHref,
+    lang,
   );
 
   // Fences show their raw source unless resolved. Same variables as the HTML

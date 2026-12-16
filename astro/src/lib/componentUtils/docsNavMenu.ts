@@ -9,12 +9,13 @@
  * resolved to localized, root-relative paths (mirroring Hugo's
  * `(strings.TrimPrefix "/" .URL) | absLangURL`).
  *
- * Consumers (MobileNav.astro) render the tree at build time — it is large, so
+ * Consumers (MobileNav.astro, ProductSideNav.astro) render the tree at build time — it is large, so
  * it must never be serialized into a Preact island prop.
  */
 import { parse as parseYaml } from "yaml";
 import { z } from "zod";
 import { DEFAULT_LOCALE, localePrefix, type Locale } from "@lib/i18n/locale";
+import { absoluteUrl } from "@lib/site/siteUrl";
 
 // ---------------------------------------------------------------------------
 // Raw schema (internal)
@@ -28,8 +29,8 @@ const MenuEntrySchema = z.object({
   url: z.string().optional(),
   parent: z.string().optional(),
   weight: z.number().optional(),
-  // `pre` (an icon name) exists on some entries but the nav doesn't render
-  // it, so we accept and ignore it.
+  // The websites-modules icon name shown before a level-1 item in the desktop
+  // nav.
   pre: z.string().optional(),
 });
 
@@ -66,6 +67,14 @@ export type DocsNavNode = {
   label: string;
   /** Resolved link target, or `null` for heading-only items (e.g. "Essentials"). */
   href: string | null;
+  /**
+   * The entry's own localized URL, or `null` when it has none. Unlike `href`,
+   * it has no docs-home fallback, so it is what Hugo's active-state matching
+   * reads.
+   */
+  menuUrl: string | null;
+  /** websites-modules icon name, from the entry's `pre`. */
+  icon?: string;
   children: DocsNavNode[];
 };
 
@@ -86,9 +95,24 @@ function resolveUrl(url: string | undefined, lang: Locale): string | null {
   return localePrefix(lang) + `/${url.replace(/^\/+/, "")}`;
 }
 
-// Hugo treats weight 0 (and missing) as "sort last", not first.
+/**
+ * Hugo's menu order (`defaultMenuEntrySort` in navigation/menu.go): by weight,
+ * with weight 0 (and missing) sorted last, not first. Equal weights sort by
+ * name, ignoring case, then by identifier.
+ */
 const byWeight = (a: MenuEntry, b: MenuEntry) =>
-  (a.weight || Infinity) - (b.weight || Infinity);
+  (a.weight || Infinity) - (b.weight || Infinity) ||
+  compareStrings(a.name, b.name) ||
+  compareStrings(a.identifier ?? "", b.identifier ?? "", false);
+
+/** Hugo's `compare.Strings`: case-insensitive, with case as the tiebreaker. */
+function compareStrings(a: string, b: string, foldCase = true): number {
+  if (foldCase) {
+    const folded = compareStrings(a.toLowerCase(), b.toLowerCase(), false);
+    if (folded !== 0) return folded;
+  }
+  return a < b ? -1 : a > b ? 1 : 0;
+}
 
 function buildTree(entries: MenuEntry[], lang: Locale): DocsNavNode[] {
   const childrenByParent = new Map<string | undefined, MenuEntry[]>();
@@ -104,13 +128,14 @@ function buildTree(entries: MenuEntry[], lang: Locale): DocsNavNode[] {
           .sort(byWeight)
           .map(toNode)
       : [];
+    const menuUrl = resolveUrl(entry.url, lang);
     return {
       identifier: entry.identifier ?? `${entry.name}-${index}`,
       label: entry.name,
       // Childless, link-less items fall back to the docs home.
-      href:
-        resolveUrl(entry.url, lang) ??
-        (children.length ? null : `${localePrefix(lang)}/`),
+      href: menuUrl ?? (children.length ? null : `${localePrefix(lang)}/`),
+      menuUrl,
+      ...(entry.pre ? { icon: entry.pre } : {}),
       children,
     };
   };
@@ -134,6 +159,36 @@ export function getDocsNavTree(lang: Locale = DEFAULT_LOCALE): DocsNavNode[] {
     return [];
   }
   return buildTree(entries, lang);
+}
+
+export interface DocsNavHrefOptions {
+  /** Prefix-free paths of the pages Astro serves, such as `/dd_e2e/x/`. */
+  astroPagePaths: ReadonlySet<string>;
+  /** `Astro.site`, which carries the preview branch prefix. */
+  site: string | URL | undefined;
+  hugoOrigin: string;
+}
+
+/**
+ * Picks the origin for a nav link from `getDocsNavTree`, for both the desktop
+ * and mobile navs. API docs and pages Astro has go to the Astro site, so moving
+ * between them stays on Astro, even on a preview branch. Everything else goes
+ * to Hugo. Without a `site` (as in component tests), Astro links stay
+ * root-relative.
+ *
+ * TODO(WEB-11075): Revisit how this decides which links go to Astro.
+ */
+export function resolveDocsNavHref(
+  href: string | null,
+  { astroPagePaths, site, hugoOrigin }: DocsNavHrefOptions,
+): string {
+  if (!href) return `${hugoOrigin}/`;
+  if (/^https?:\/\//.test(href) || href.startsWith("#")) return href;
+
+  const path = href.split("#")[0];
+  const isAstroPage = path.startsWith("/api/") || astroPagePaths.has(path);
+  if (!isAstroPage) return hugoOrigin + href;
+  return site ? absoluteUrl(href, site) : href;
 }
 
 /**

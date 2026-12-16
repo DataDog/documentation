@@ -42,6 +42,13 @@ export default {
         ];
       },
     },
+    // Stands in for a tag Astro doesn't support yet, such as `site-region`.
+    placeholder: {
+      selfClosing: true,
+      attributes: {
+        name: { type: String, required: true },
+      },
+    },
     tabs: {
       attributes: {},
     },

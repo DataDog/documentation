@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { cdocsPageSource } from "./cdocsPageSource";
-import { getCdocsPages } from "@lib/cdocs/pageLists";
+import { getCdocsPages, getPlainProductPages } from "@lib/cdocs/pageLists";
 import { listOnDemandSitemapPaths } from "@lib/sitemap/onDemandPages";
 
 const SITE = "https://docs.datadoghq.com";
@@ -83,22 +83,57 @@ describe("cdocsPageSource", () => {
 
     expect(
       sections.map(({ title, llmsTxtPath }) => ({ title, llmsTxtPath })),
-    ).toEqual([{ title: "dd_e2e", llmsTxtPath: "/dd_e2e/llms.txt" }]);
-    expect(sections[0].pages).toEqual(await allPages());
+    ).toEqual([
+      { title: "dd_e2e", llmsTxtPath: "/dd_e2e/llms.txt" },
+      {
+        title: "observability_pipelines",
+        llmsTxtPath: "/observability_pipelines/llms.txt",
+      },
+    ]);
+    for (const section of sections) {
+      const topFolder = section.llmsTxtPath.replace(/llms\.txt$/, "");
+      expect(section.pages.length).toBeGreaterThan(0);
+      for (const page of section.pages) {
+        expect(page.urlPath.startsWith(topFolder)).toBe(true);
+      }
+    }
     expect(await cdocsPageSource.listRootPages()).toEqual([]);
   });
 
-  it("lists the same variants as the sitemap", async () => {
-    const sitemapPaths = listOnDemandSitemapPaths(await getCdocsPages()).map(
-      (path) => new URL(path, SITE).href,
+  it("lists a page without filters once, by its bare URL", async () => {
+    const [page] = await pagesFor(
+      "/observability_pipelines/legacy/guide/ingest_aws_s3_logs_with_the_observability_pipelines_worker.md",
     );
-    const sourcePaths = (await allPages()).map((page) => {
-      const [path, query] = page.urlPath.split("?");
-      const htmlPath = path.replace(/\.md$/, "/");
-      return new URL(query ? `${htmlPath}?${query}` : htmlPath, SITE).href;
+
+    expect(page.metadata).toEqual({
+      title:
+        "(LEGACY) Ingest Amazon S3 Logs with the Observability Pipelines Worker",
+      description: expect.any(String),
+      breadcrumbs: ["Docs", "observability_pipelines", "legacy", "guide"],
+      isPrivate: false,
     });
+  });
+
+  it("marks private pages, which the sitemap and llms.txt leave out", async () => {
+    const [page] = await pagesFor("/observability_pipelines/legacy/guide.md");
+
+    expect(page.metadata.isPrivate).toBe(true);
+  });
+
+  it("lists the same public pages as the sitemap", async () => {
+    const sitemapPaths = listOnDemandSitemapPaths(
+      await getCdocsPages(),
+      await getPlainProductPages(),
+    ).map((path) => new URL(path, SITE).href);
+    const sourcePaths = (await allPages())
+      .filter((page) => !page.metadata.isPrivate)
+      .map((page) => {
+        const [path, query] = page.urlPath.split("?");
+        const htmlPath = path.replace(/\.md$/, "/");
+        return new URL(query ? `${htmlPath}?${query}` : htmlPath, SITE).href;
+      });
 
     expect(sitemapPaths.length).toBeGreaterThan(0);
-    expect(sitemapPaths).toEqual(sourcePaths);
+    expect([...sitemapPaths].sort()).toEqual([...sourcePaths].sort());
   });
 });

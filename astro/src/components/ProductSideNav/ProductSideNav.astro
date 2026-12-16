@@ -1,0 +1,109 @@
+---
+/**
+ * The desktop left nav for product docs: a port of Hugo's main left nav
+ * (`layouts/partials/sidenav/main-sidenav.html` and `nav/left-nav.html`).
+ *
+ * Hugo opens the nav to the current page in the browser after load. This
+ * component renders that end state on the server (see `productSideNavState`),
+ * and renders only the lists that show, so it needs no client JS beyond search
+ * and the initial scroll.
+ */
+import styles from "./ProductSideNav.module.css";
+import { classListFactory } from "@lib/cssUtils/classListFactory";
+import ProductSideNavItem from "./ProductSideNavItem.astro";
+import SearchBar, {
+  type SearchBarLabels,
+} from "@components/SearchBar/SearchBar";
+import {
+  getDocsNavTree,
+  resolveDocsNavHref,
+} from "@lib/componentUtils/docsNavMenu";
+import { getAstroPagePaths } from "@lib/componentUtils/astroPagePaths";
+import { resolveProductSideNavState } from "@lib/componentUtils/productSideNavState";
+import { localePrefix, resolveLocale } from "@lib/i18n/locale";
+import { useTranslations } from "@lib/i18n/i18n";
+import { HUGO_ORIGIN } from "@config/origins";
+import { iconfontGlyph } from "@lib/componentUtils/iconfont";
+
+interface Props {
+  /** The page to open the nav to. Defaults to the current page. */
+  pathname?: string;
+}
+
+const { pathname = Astro.url.pathname } = Astro.props;
+const cl = classListFactory(styles);
+const lang = resolveLocale(Astro.currentLocale);
+const translate = useTranslations(lang);
+
+const astroPagePaths = await getAstroPagePaths();
+function hrefFor(href: string | null): string {
+  return resolveDocsNavHref(href, {
+    astroPagePaths,
+    site: Astro.site,
+    hugoOrigin: HUGO_ORIGIN,
+  });
+}
+
+// Skip sections with no children.
+const headings = getDocsNavTree(lang).filter(
+  (heading) => heading.children.length > 0,
+);
+const state = resolveProductSideNavState(headings, pathname);
+
+// MISSING_TRANSLATION_LABEL: replace hardcoded English with i18n() once authoritative translation
+// keys exist for these strings in the Hugo i18n bundle.
+const searchLabels: SearchBarLabels = {
+  Search: "Search",
+  "Search documentation": "Search documentation",
+  "Search documentation...": "Search documentation...",
+  "No results.": "No results.",
+};
+---
+
+<aside class={cl("product-side-nav")}>
+  <div class={cl("product-side-nav__sticky")}>
+    <p class={cl("product-side-nav__title")}>
+      <a
+        class={cl("product-side-nav__title-link")}
+        href={hrefFor(`${localePrefix(lang)}/`)}>{translate("datadog_docs")}</a
+      >
+    </p>
+    <div
+      class={cl("product-side-nav__search")}
+      style={`--product-side-nav-search-glyph: "${iconfontGlyph("search")}"`}
+    >
+      <SearchBar client:load labels={searchLabels} />
+    </div>
+    <nav class={cl("product-side-nav__nav")}>
+      {
+        headings.map((heading) => (
+          <>
+            <p class={cl("product-side-nav__heading")}>{heading.label}</p>
+            <ul class={cl("product-side-nav__list")}>
+              {heading.children.map((node) => (
+                <ProductSideNavItem
+                  node={node}
+                  level={1}
+                  state={state}
+                  hrefFor={hrefFor}
+                />
+              ))}
+            </ul>
+          </>
+        ))
+      }
+    </nav>
+  </div>
+  {
+    /* HUGO_DUPLICATE: `scrollActiveNavItemToTop` in hugo/assets/scripts/datadog-docs.js.
+       `offsetTop` is measured from the sticky wrapper, as Hugo's is from its
+       sticky row. Inline, so the scroll lands before first paint. */
+  }
+  <script is:inline>
+    {
+      const nav = document.querySelector(".product-side-nav__nav");
+      const openItem = nav?.querySelector(".product-side-nav__item--open");
+      if (openItem) nav.scrollTop = openItem.offsetTop - 110;
+    }
+  </script>
+</aside>

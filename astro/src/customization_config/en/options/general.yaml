@@ -30,3 +30,19 @@ options:
     label: Metrics
   - id: logs
     label: Logs
+  - id: yaml
+    label: YAML
+  - id: toml
+    label: TOML
+  - id: json
+    label: JSON
+  - id: docker
+    label: Docker
+  - id: amazon_eks
+    label: Amazon EKS
+  - id: linux_apt
+    label: Linux (APT)
+  - id: linux_rpm
+    label: Linux (RPM)
+  - id: terraform_aws
+    label: Terraform (AWS)

@@ -1,0 +1,24 @@
+---
+if (__CI_ENV__ === "live") return new Response(null, { status: 404 });
+
+import ProductLayout from "@layouts/ProductLayout.astro";
+
+// Any Hugo page's path, so its nav state can be compared with Hugo's without
+// porting the page.
+const DEFAULT_PATH = "/logs/explorer/";
+const path = Astro.url.searchParams.get("path") || DEFAULT_PATH;
+---
+
+<ProductLayout title="ProductSideNav" navPathname={path}>
+  <div class="prose">
+    <nav><a href="/dd_e2e/">&larr; Test Pages</a></nav>
+    <h1>ProductSideNav</h1>
+    <p>
+      Port of Hugo&rsquo;s main left nav, opened on the server to
+      <code>{path}</code>. Pass another Hugo page in <code>?path=</code>, such
+      as <a href="?path=/database_monitoring/setup_postgres/selfhosted/"
+        ><code>?path=/database_monitoring/setup_postgres/selfhosted/</code></a
+      >.
+    </p>
+  </div>
+</ProductLayout>
