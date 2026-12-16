@@ -1057,7 +1057,7 @@ Tags are placed directly on the span:
 - Unknown `gen_ai.*` keys are added with prefix stripped
 - Filtered out: `_dd.*`, `llm.*`, `ddtags`, `events`, and already specifically mapped `gen_ai.*` keys
 
-<div class="alert alert-info">Any <code>gen_ai.*</code> attributes that are not explicitly mapped to Agent Observability span fields are placed in the LLM span's tags, with a 256 character limit per value. Values exceeding this limit are truncated. Other attributes become tags as described in the preceding list.</div>
+<div class="alert alert-info">Any <code>gen_ai.*</code> attributes that are not explicitly mapped to Agent Observability span fields are placed in the LLM span's tags, with a 256 character limit per value. Values exceeding this limit are truncated. Other attributes are handled as described in the preceding list.</div>
 
 #### Custom metadata
 
