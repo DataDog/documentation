@@ -33,7 +33,7 @@ When you create an alert, Datadog saves a copy of the funnel's configuration wit
 
 - The steps and their order
 - Global filters and per-step filters
-- The conversion metric (conversion count, conversion rate, or time to convert), the counting method, and the step target
+- The metric settings from the {{< ui >}}Viewing{{< /ui >}} bar: what's counted (for example, {{< ui >}}Unique converted users{{< /ui >}}), how it's measured (for example, {{< ui >}}Rate{{< /ui >}}), and which steps it covers (for example, {{< ui >}}All steps{{< /ui >}})
 - The conversion window (the {{< ui >}}Converted within{{< /ui >}} setting)
 - The chart's time frame, which becomes the alert's evaluation window
 
