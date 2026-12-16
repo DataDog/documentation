@@ -358,6 +358,8 @@ The following table contains all available attributes:
 | Variable syntax   | First level attributes |
 |-------------------|------------------------|
 | `{{pod_name.key}}`     | `k8s_pod_key`, `tags`, `annotations`, `cluster_id`, `cluster_name`, `conditions`, `container_statuses`, `creation_timestamp`, `deletion_timestamp`, `display_name`, `external_id`, `finalizers`, `first_seen_at`, `host_id`, `host_key`, `hostname`, `init_container_statuses`, `ip`, `labels`, `name`, `namespace`, `node_name`, `nominated_node_name`, `phase`, `pod_scheduled_timestamp`, `priority_class_name`, `qosclass`, `resource_requirements`, `uid`|
+
+**Note**: The Datadog Agent masks the values of pod annotations whose key looks sensitive (for example, keys containing `password`, `secret`, `token`, or `api_key`). In `{{pod_name.annotations}}`, those values appear as `********`.
 {{% /collapse-content %}}
 
 
