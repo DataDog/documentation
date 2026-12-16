@@ -46,7 +46,17 @@ Before you migrate, find each workload that sends application keys to the Synthe
 
 In [**Organization Settings** > **Application Keys**][21], review the **Last used** column. A timestamp means the key made a request recently. The timestamp covers the past 30 days, or the past 90 days if your organization has Audit Trail enabled. An empty value can mean the key was never used, or that it was last used before that period. For details, see [Check when a key was last used][22].
 
-The **Last used** column is available to all organizations, but it shows only that a key was used, not which workload used it. To identify the workload, use Audit Trail or search your configuration.
+The **Last used** column is available to all organizations, but it shows only that a key was used, not which workload used it. To identify the workloads, use the methods in the following sections.
+
+#### Find CI pipelines that run tests
+
+In the [Synthetic Monitoring & Testing Results Explorer][25], select the **CI Batches** event type. Each batch corresponds to an API call that triggered tests, such as a `datadog-ci synthetics run-tests` command in a CI pipeline. Open a batch, or group batches by the **CI** and **Git** facets, such as **Pipeline Name**, **Pipeline URL**, **Job Name**, and **Repository URL**, to list the pipelines and repositories that trigger tests. This view is available without Audit Trail. For more information about the available facets, see [Search Test Batches][26].
+
+Batches don't show which credential triggered them. Check the credential each pipeline uses, and migrate the pipelines that use an application key.
+
+#### Review test version history
+
+[Version History][27] records each change to a Synthetic test, including the user who made it. Without Audit Trail, Version History covers the past 30 days. Review recent changes to find tests that are updated by automation, such as Terraform or scripts that call the API, then check the credential that automation uses.
 
 #### Use Audit Trail
 
@@ -169,3 +179,6 @@ For help with this migration, contact [Datadog Support][20].
 [22]: /account_management/api-app-keys/#check-when-a-key-was-last-used
 [23]: /account_management/audit_trail/
 [24]: https://app.datadoghq.com/audit-trail
+[25]: https://app.datadoghq.com/synthetics/explorer/
+[26]: /synthetics/explore/results_explorer/search/
+[27]: /synthetics/guide/version_history/
