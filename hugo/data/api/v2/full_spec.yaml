@@ -180915,7 +180915,9 @@ components:
               Add, modify, and delete service catalog definitions when those definitions are maintained by Datadog.
             appsec_vm_read: View infrastructure, application code, and library vulnerability findings.
             assistant_access: Access Bits Chat.
+            aws_configuration_read: View AWS integration configurations.
             aws_configurations_manage: Manage AWS integration account configurations and related integration settings.
+            azure_configuration_read: View Azure integration configurations.
             billing_edit: Edit your organization's billing information.
             billing_read: View your organization's billing information.
             bits_dev_write: Create and interact with Bits Code sessions.
@@ -292077,6 +292079,9 @@ paths:
         whether users have been collected from them. Collected users are a prerequisite for creating or enabling the
         AWS IAM Identity Center entity context sync configuration. The accounts include AWS Organization management
         accounts and any accounts that users were collected from.
+
+        This endpoint requires the `aws_configuration_read` permission and either the `siem_entities_read` or
+        `siem_entities_admin` permission.
       operationId: GetAWSIdentityCenterAWSAccounts
       responses:
         "200":
@@ -292109,8 +292114,10 @@ paths:
           appKeyAuth: []
         - AuthZ:
             - siem_entities_read
+            - aws_configuration_read
         - AuthZ:
             - siem_entities_admin
+            - aws_configuration_read
       summary: Get AWS IAM Identity Center account prerequisites
       tags: ["Security Monitoring"]
       x-menu-order: 191
@@ -292127,6 +292134,9 @@ paths:
       description: |-
         Get the Azure App Registrations discovered for the organization and whether at least one of them has
         resource collection enabled, which is a prerequisite for activating the Entra ID entity context sync integration.
+
+        This endpoint requires the `azure_configuration_read` permission and either the `siem_entities_read` or
+        `siem_entities_admin` permission.
       operationId: GetEntraIdAzureAppRegistrations
       responses:
         "200":
@@ -292162,8 +292172,10 @@ paths:
           appKeyAuth: []
         - AuthZ:
             - siem_entities_read
+            - azure_configuration_read
         - AuthZ:
             - siem_entities_admin
+            - azure_configuration_read
       summary: Get Entra ID Azure App Registration prerequisites
       tags: ["Security Monitoring"]
       x-menu-order: 157

@@ -7750,11 +7750,11 @@
     "request_schema_description": "Request body to create an entity context sync configuration."
   },
   "GetAWSIdentityCenterAWSAccounts": {
-    "description": "Get the integrated AWS accounts that the AWS IAM Identity Center entity context sync reads users from, and\nwhether users have been collected from them. Collected users are a prerequisite for creating or enabling the\nAWS IAM Identity Center entity context sync configuration. The accounts include AWS Organization management\naccounts and any accounts that users were collected from.",
+    "description": "Get the integrated AWS accounts that the AWS IAM Identity Center entity context sync reads users from, and\nwhether users have been collected from them. Collected users are a prerequisite for creating or enabling the\nAWS IAM Identity Center entity context sync configuration. The accounts include AWS Organization management\naccounts and any accounts that users were collected from.\n\nThis endpoint requires the `aws_configuration_read` permission and either the `siem_entities_read` or\n`siem_entities_admin` permission.",
     "summary": "Get AWS IAM Identity Center account prerequisites"
   },
   "GetEntraIdAzureAppRegistrations": {
-    "description": "Get the Azure App Registrations discovered for the organization and whether at least one of them has\nresource collection enabled, which is a prerequisite for activating the Entra ID entity context sync integration.",
+    "description": "Get the Azure App Registrations discovered for the organization and whether at least one of them has\nresource collection enabled, which is a prerequisite for activating the Entra ID entity context sync integration.\n\nThis endpoint requires the `azure_configuration_read` permission and either the `siem_entities_read` or\n`siem_entities_admin` permission.",
     "summary": "Get Entra ID Azure App Registration prerequisites"
   },
   "ValidateSecurityMonitoringIntegrationCredentials": {
