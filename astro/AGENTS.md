@@ -25,6 +25,8 @@ You may sometimes be asked to implement something "similar to the Hugo site" or 
 
 Instead, aim to provide a similar layout and user experience, but use Astro conventions, such as BEM classes and design tokens. Even when an exact cosmetic match is requested, Astro conventions can still apply, but you may need to create special `--hugo` prefixed tokens to indicate legacy measurements.
 
+The exception is the site chrome that readers see on both sites as they move between Astro and Hugo pages: the header, the left nav, and the footer. These must match Hugo exactly, so the change of site doesn't show. Use `--hugo-` tokens for their measurements, and mark the copied styles with a `HUGO_DUPLICATE` comment.
+
 If the user has built the Hugo site, the rendered Hugo HTML can be found in the [hugo/public](../hugo/public/) folder.
 
 ## Hugo dependencies
@@ -75,7 +77,7 @@ This site will eventually have tens of thousands of pages, with most of them ren
 
 - Where possible, use design tokens, not hardcoded values. This is to support dark mode (a planned feature), alternative views offering larger font sizes, etc.
 - In terms of their names, design tokens should be reusable, not tightly coupled to a specific component. Follow the existing naming conventions.
-- Only when an exact cosmetic match with the Hugo site is explicitly requested, use (or add) a legacy token with the `--hugo-` prefix in [src/styles/tokens/hugo.css](src/styles/tokens/hugo.css). These replicate Hugo's exact pixel values and will be deprecated along with Hugo, so don't use them otherwise.
+- Only when an exact cosmetic match with the Hugo site is explicitly requested, or for the header, left nav, and footer (see [The Hugo site](#the-hugo-site)), use (or add) a legacy token with the `--hugo-` prefix in [src/styles/tokens/hugo.css](src/styles/tokens/hugo.css). These replicate Hugo's exact pixel values and will be deprecated along with Hugo, so don't use them otherwise.
 
 ## Stay inside `astro/`, aside from the listed exceptions
 
