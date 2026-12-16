@@ -309,7 +309,7 @@ OpenFeatureAPI::getInstance()->addHooks(new ExposureHook(
 // After the response is sent, write the records in `$exposures` to your data store.
 {{< /code-block >}}
 
-The PHP hook reports every exposure, including repeats: `isExposure()` is `true` for every successful evaluation of an allocation that logs exposures. Deduplicate the records yourself: for each flag and subject, keep a record when its allocation, variant, or split serial ID (`getSplitSerialId()`) differs from the last record. The split serial ID is part of this key because it changes when the exposure context changes, for example when a covered experiment in a holdout ships, while the variant can stay the same.
+The PHP hook reports every exposure, including repeats: `isExposure()` is `true` for every successful evaluation of an allocation that logs exposures. Deduplicate the records yourself. Record an exposure when the allocation, variant, or split serial ID differs from the last record for that flag and subject. The split serial ID is part of this key because it changes when the exposure context changes, for example when a covered experiment in a holdout ships, while the variant can stay the same.
 
 The callback receives the flag that you evaluate through the OpenFeature client. Datadog can also receive exposures for that flag's prerequisite flags.
 
