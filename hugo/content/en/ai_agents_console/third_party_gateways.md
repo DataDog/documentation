@@ -159,8 +159,6 @@ Requires Kong Gateway 3.16 or later.
    end)
    ```
 
-<div class="alert alert-warning">Kong doesn't report the cost of a call or a session. Agent Console estimates cost from token counts and public list prices, and reports Kong traffic as cost and usage only. Kong reports cached input tokens as uncached input, so estimates for traffic with prompt caching are higher than your provider bill, except for Anthropic models with `log_payloads` on.</div>
-
 [301]: https://developer.konghq.com/plugins/opentelemetry/
 [302]: https://developer.konghq.com/plugins/key-auth/
 [303]: https://developer.konghq.com/gateway/entities/consumer/
