@@ -17464,6 +17464,71 @@ menu:
           - ListFleetDeploymentsV2
         unstable: []
         order: 4
+    - name: Replace a configuration policy
+      url: /api/latest/fleet-automation/replace-a-configuration-policy/
+      identifier: fleet-automation-replace-a-configuration-policy
+      parent: fleet-automation
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - UpdateFleetConfigPolicyV2
+        unstable:
+          - v2
+        order: 20
+    - name: Get a configuration policy
+      url: /api/latest/fleet-automation/get-a-configuration-policy/
+      identifier: fleet-automation-get-a-configuration-policy
+      parent: fleet-automation
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetFleetConfigPolicyV2
+        unstable:
+          - v2
+        order: 19
+    - name: Delete a configuration policy
+      url: /api/latest/fleet-automation/delete-a-configuration-policy/
+      identifier: fleet-automation-delete-a-configuration-policy
+      parent: fleet-automation
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - DeleteFleetConfigPolicyV2
+        unstable:
+          - v2
+        order: 21
+    - name: Create a configuration policy
+      url: /api/latest/fleet-automation/create-a-configuration-policy/
+      identifier: fleet-automation-create-a-configuration-policy
+      parent: fleet-automation
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - CreateFleetConfigPolicyV2
+        unstable:
+          - v2
+        order: 18
+    - name: List configuration policies
+      url: /api/latest/fleet-automation/list-configuration-policies/
+      identifier: fleet-automation-list-configuration-policies
+      parent: fleet-automation
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListFleetConfigPoliciesV2
+        unstable:
+          - v2
+        order: 17
     - name: Get detailed information about an agent
       url: /api/latest/fleet-automation/get-detailed-information-about-an-agent/
       identifier: fleet-automation-get-detailed-information-about-an-agent
