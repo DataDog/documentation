@@ -12,7 +12,7 @@ further_reading:
 
 Supply Chain Firewall (SCFW) prevents malicious open source packages from entering your development environments at the point of installation, before they reach repositories or CI/CD pipelines.
 
-SCFW wraps supported package manager commands (`npm`, `pip`, `poetry`, `uv`, `pnpm`, `yarn`, and `bun`). SCFW evaluates each package in an installation command in this order:
+SCFW wraps supported package manager commands. The CLI supports `npm`, `pip`, and `poetry`, and the GitHub Action also supports `uv`, `pnpm`, `yarn`, and `bun`. SCFW evaluates each package in an installation command in this order:
 
 1. The [custom allow and block policies](#organization-policies) you configure for your organization.
 1. The Datadog Security Research [threat intelligence feed][1] of known-malicious and compromised open source packages.
@@ -27,12 +27,12 @@ Based on these checks, SCFW produces one of three outcomes for the command:
 ## How it works
 
 1. You run a package manager command, such as `npm install react`, directly or through a shell alias.
-1. SCFW collects the packages the command would install. In wrapper mode, SCFW resolves them before the package manager runs. In proxy mode, SCFW evaluates each package as the package manager downloads it.
+1. SCFW collects the packages the command would install.
 1. SCFW evaluates the packages and reports Allow, Warn, or Block.
 1. If the outcome is Allow, or you confirm a Warn, the installation proceeds. If the outcome is Block, no changes are made.
 1. If your CLI is connected to Datadog, SCFW reports the outcome to the [SCFW Explorer](#investigate-installation-outcomes). SCFW sends only package metadata (ecosystem, name, version, and artifact source) and the command that ran, never package source code.
 
-SCFW evaluates packages in one of two evaluation modes, which are separate from wrapper and proxy mode:
+SCFW evaluates packages in one of two evaluation modes:
 
 - **Datadog**: Used when your Datadog API and application keys are available. SCFW evaluates packages with Datadog, including the Datadog Security Research threat intelligence feed and your organization policy, and reports outcomes to Datadog.
 - **Local**: Used when no Datadog keys are available. SCFW evaluates packages against public data sources, including the [malicious packages dataset][1] and OSV.dev, and doesn't report to Datadog. Organization policies and the SCFW Explorer are not available.
@@ -59,7 +59,7 @@ SCFW includes the following capabilities:
 
 ## Supported package managers
 
-SCFW inspects installation commands for the following package managers.
+SCFW inspects installation commands for the following package managers:
 
 ### CLI
 
@@ -75,10 +75,10 @@ SCFW inspects installation commands for the following package managers.
   {{< image-card href="#compatibility" src="integrations_logos/npm_avatar.svg" alt="npm" title="npm" subtitle="7.0 and later" image_width="50" >}}
   {{< image-card href="#compatibility" src="integrations_logos/pip_avatar.svg" alt="pip" title="pip" subtitle="22.2 and later" image_width="50" >}}
   {{< image-card href="#compatibility" src="integrations_logos/poetry_avatar.svg" alt="Poetry" title="Poetry" subtitle="2.0 and later" image_width="50" >}}
-  {{< image-card href="#compatibility" src="integrations_logos/uv_avatar.svg" alt="uv" title="uv" subtitle="0.13.4 tested (proxy mode)" image_width="50" >}}
-  {{< image-card href="#compatibility" src="integrations_logos/pnpm_avatar.svg" alt="pnpm" title="pnpm" subtitle="10 to 12 (proxy mode)" image_width="50" >}}
-  {{< image-card href="#compatibility" src="integrations_logos/yarn_avatar.svg" alt="Yarn" title="Yarn" subtitle="1.22 and later (proxy mode)" image_width="50" >}}
-  {{< image-card href="#compatibility" src="integrations_logos/bun_avatar.svg" alt="Bun" title="Bun" subtitle="1.2 and later (proxy mode)" image_width="50" >}}
+  {{< image-card href="#compatibility" src="integrations_logos/uv_avatar.svg" alt="uv" title="uv" subtitle="Tested with 0.13.4" image_width="50" >}}
+  {{< image-card href="#compatibility" src="integrations_logos/pnpm_avatar.svg" alt="pnpm" title="pnpm" subtitle="10 to 12" image_width="50" >}}
+  {{< image-card href="#compatibility" src="integrations_logos/yarn_avatar.svg" alt="Yarn" title="Yarn" subtitle="1.22 and later 1.x, and 4.x" image_width="50" >}}
+  {{< image-card href="#compatibility" src="integrations_logos/bun_avatar.svg" alt="Bun" title="Bun" subtitle="1.2 and later 1.x" image_width="50" >}}
 {{< /card-grid >}}
 
 ## Get started
@@ -178,7 +178,7 @@ The SCFW Explorer includes every installation command inspected by an SCFW CLI c
 1. (Optional) Filter installations by {{< ui >}}Outcome{{< /ui >}}, {{< ui >}}Ecosystem{{< /ui >}}, {{< ui >}}Library name{{< /ui >}}, or {{< ui >}}Host name{{< /ui >}}.
 1. Click an installation to open its details.
 1. In {{< ui >}}Triggered policies{{< /ui >}}, review the result of each check SCFW ran on the package. Results come from two sources:
-   - **Datadog checks**: Show whether Datadog flagged the package, and the advisory behind the flag. Warnings don't have their own outcome. When a Datadog check warns about a package, the outcome indicates whether SCFW allowed or blocked the installation.
+   - **Datadog checks**: Show whether Datadog flagged the package, and the advisory behind the flag. SCFW resolves a Warn to Allow or Block before it reports the installation, so the SCFW Explorer shows only Allow and Block outcomes. A Datadog check that warns about a package still appears in {{< ui >}}Triggered policies{{< /ui >}}.
    - **Organization policy**: Shows the rule or behavior that matched, such as `policies.block: pypi/pygame@2.6.1` or `behaviours.non_interactive_block_on_warning: false`.
 
 ## Compatibility
@@ -189,11 +189,11 @@ SCFW supports these package manager versions and subcommands:
 |------------------|--------------|--------------------|-------------------------|
 | npm | CLI, GitHub Action | 7.0 and later | `install` (including aliases) |
 | pip | CLI, GitHub Action | 22.2 and later | `install` |
-| poetry | CLI, GitHub Action | 2.0 and later | `add`, `install`, `sync`, `update` |
+| Poetry | CLI, GitHub Action | 2.0 and later | `add`, `install`, `sync`, `update` |
 | uv | GitHub Action | Tested with 0.13.4 | `pip install`, `pip sync`, `pip compile`, `add`, `remove`, `sync`, `lock`, `export`, `tree`, `build`, `tool install`, `tool upgrade`, `tool run` (`uvx`) |
 | pnpm | GitHub Action | 10, 11, and 12 | `install`, `add`, `update`, `remove`, `dedupe`, `fetch`, `import`, `deploy`, `dlx` (`pnpx`), `create` |
-| yarn | GitHub Action | 1.22 and later 1.x releases, and 4.x | `install`, `add`, `upgrade`, `upgrade-interactive`, `create`, `global add`, `dlx`, `workspaces focus` |
-| bun | GitHub Action | 1.2 and later 1.x releases | All commands, including `bunx`, `create`, and auto-install during `bun run` |
+| Yarn | GitHub Action | 1.22 and later 1.x releases, and 4.x | `install`, `add`, `upgrade`, `upgrade-interactive`, `create`, `global add`, `dlx`, `workspaces focus` |
+| Bun | GitHub Action | 1.2 and later 1.x releases | All commands, including `bunx`, `create`, and auto-install during `bun run` |
 
 Subcommands that don't install packages always run without inspection.
 

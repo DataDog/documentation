@@ -14,6 +14,8 @@ further_reading:
   text: "Introducing Supply-Chain Firewall: Protecting Developers from Malicious Open Source Packages"
 ---
 
+The Supply Chain Firewall (SCFW) CLI inspects package manager commands on developer machines and blocks malicious packages before they are installed.
+
 ## Quick start on a developer machine
 
 To protect a developer workstation, block your first malicious package in four steps:
