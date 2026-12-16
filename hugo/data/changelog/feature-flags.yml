@@ -240,3 +240,10 @@ entries:
     operations:
       - ArchiveSavedFilter
     title: publish saved-filter archive API
+  - change_type: modified
+    date: '2026-12-14'
+    link: https://github.com/DataDog/documentation/pull/42166
+    operations:
+      - ExportFeatureFlagHistory
+      - ListFeatureFlagHistory
+    title: Fix the 403 response schema for feature flag history
