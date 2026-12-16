@@ -6,7 +6,7 @@ further_reading:
 - link: https://www.datadoghq.com/blog/monitoring-azure-platform-logs/
   tag: ブログ
   text: Microsoft Azure プラットフォームログをモニタリングするためのベストプラクティス
-title: Azure 自動ログ転送のセットアップ
+title: Azure 自動 Log Forwarding のセットアップ
 ---
 ## 概要 {#overview}
 
@@ -14,7 +14,7 @@ title: Azure 自動ログ転送のセットアップ
 
 ARM テンプレートは、ストレージアカウントと Azure Container Apps ジョブをサブスクリプションにデプロイします。これらのリソースはログを収集して Datadog に転送し、ログの量に合わせて自動的にスケールアップまたはスケールダウンします。スケーリングは、選択したサブスクリプションとリージョンにデプロイされた一連のコンテナアプリのジョブで構成されるコントロールプレーンによって管理されます。ストレージアカウントとコンテナアプリのジョブは、Datadog にログを転送する各サブスクリプションにデプロイされます。
 
-**注**: 2026年8月3日以降、新しいデプロイメントでは、デフォルトで Azure Container Apps ジョブ上でコントロールプレーンが実行されます。それより前に作成されたデプロイメントは Azure 関数アプリのコントロールプレーンを維持し、デプロイメントを更新してもコントロールプレーンのタイプは変更されません。ログ転送は、どちらのコントロールプレーンでも同じように機能します。既存のデプロイメントをコンテナアプリのジョブに移行するには、[移行スクリプト][25] を使用してください。
+**注**: 2026 年 8 月 3 日以降、新しいデプロイメントでは、デフォルトで Azure Container Apps ジョブ上でコントロールプレーンが実行されます。それより前に作成されたデプロイメントは Azure 関数アプリのコントロールプレーンを維持し、デプロイメントを更新してもコントロールプレーンのタイプは変更されません。ログ転送は、どちらのコントロールプレーンでも同じように機能します。既存のデプロイメントをコンテナアプリのジョブに移行するには、[移行スクリプト][25]を使用してください。
 
 **サポートされる Azure 環境**: 自動ログ転送は Azure Commercial (Public) クラウドのみをサポートしています。Azure Government および Azure China はサポートされていません。
 
@@ -36,11 +36,11 @@ ARM テンプレートを使用して自動ログ転送をデプロイするに�
 
 ## セットアップ {#setup}
 
-### Configure Log Forwarding {#configure-log-forwarding}
+### Log Forwarding を構成する {#configure-log-forwarding}
 
-**Configure Log Forwarding** フローを使用して、Datadog で直接新しいログフォワーダーをセットアップするか既存のログフォワーダーを管理します。このフローを使用して、ゼロから自動ログ転送をデプロイしたり、既存のセットアップを更新したりできます。たとえば、サブスクリプションの追加や削除、ログフィルターの変更などです。
+**Log Forwarding を構成する**フローを使用して、Datadog で直接新しいログフォワーダーをセットアップするか既存のログフォワーダーを管理します。このフローを使用して、ゼロから自動ログ転送をデプロイしたり、既存のセットアップを更新したりできます。たとえば、サブスクリプションの追加や削除、ログフィルターの変更などです。
 
-1. Datadog で [{{< ui >}}Integrations > Azure{{< /ui >}}][16] の順に移動します。
+1. Datadog で {{< ui >}}Integrations > Azure{{< /ui >}}][16] に移動します。
 1. {{< ui >}}Configure Log Forwarding{{< /ui >}} をクリックします。
 1. 新しいセットアップをデプロイするか既存のセットアップを更新するかを選択します。
 1. 提供されたコマンドをコピーし、Azure Cloud Shell に貼り付けます。
@@ -52,9 +52,9 @@ ARM テンプレートを使用して自動ログ転送をデプロイするに�
 
 または、[Azure Public ARM テンプレート][1]を使用して自動ログ転送をデプロイすることもできます。下記のセクションで、テンプレートの各ページを完了するための手順を示します。
 
-#### Basics (基本) {#basics}
+#### Basics {#basics}
 
-1. {{< ui >}}Project details{{< /ui >}} の下で、管理グループを選択します。このフィールドは必須です。ARM テンプレートは、自動ログ転送用に選択したサブスクリプションに対する権限を付与するために、管理グループを使用します。
+1. {{< ui >}}Project details{{< /ui >}} の下で、管理グループを選択します。このフィールドは必須です。ARM テンプレートは、自動ログ転送用に選択したサブスクリプションに対する権限を付与するために管理グループを使用します。
 2. {{< ui >}}Instance details{{< /ui >}} の下で、次の値を選択します。
    - {{< ui >}}Region{{< /ui >}}。コントロールプレーンがデプロイされる場所です。
    - {{< ui >}}Subscriptions to Forward Logs{{< /ui >}}。ログ転送のために構成されるサブスクリプションです。
@@ -65,21 +65,21 @@ ARM テンプレートを使用して自動ログ転送をデプロイするに�
 
 3. {{< ui >}}Next{{< /ui >}} をクリックします。
 
-#### Datadog Configuration (Datadog の構成) {#datadog-configuration}
+#### Datadog の構成 {#datadog-configuration}
 
 1. [Datadog API キー][2]の値を入力します。
 2. [Datadog サイト][4]を選択します。
 
-{{< img src="logs/guide/azure-automated-log-forwarding/deployment_datadog_configuration_2025-02-18.png" alt="Azure 自動ログ転送の ARM テンプレートの [Datadog Configuration] ページ" popup="true" style="width:100%">}}
+{{< img src="logs/guide/azure-automated-log-forwarding/deployment_datadog_configuration_2025-02-18.png" alt="Azure 自動ログ転送の ARM テンプレートの Datadog の構成ページ" popup="true" style="width:100%">}}
 
 3. {{< ui >}}Next{{< /ui >}} をクリックします。
 
-#### Deployment (デプロイメント) {#deployment}
+#### デプロイメント {#deployment}
 
 1. デプロイメントの警告を確認するためにチェックボックスをクリックします。
 2. {{< ui >}}Review + create{{< /ui >}} をクリックします。
 
-#### Review + create (確認と作成) {#review-create}
+#### 確認と作成 {#review-create}
 
 1. 最終的なデプロイメントの詳細を確認します。
 2. {{< ui >}}Create{{< /ui >}} をクリックします。
@@ -88,9 +88,9 @@ ARM テンプレートを使用して自動ログ転送をデプロイするに�
 
 タグフィルターを使用して、どの Azure リソースのログを Datadog に転送するかを制御できます。タグフィルターの構文、ワイルドカードのサポート、および例については、Azure スタートアップガイドの[リソースタグフィルタリング][21]を参照してください。
 
-## Log Analytics ワークスペース {#log-analytics-workspaces}
+## Log Analytics Workspaces {#log-analytics-workspaces}
 
-自動ログフォワーダーを使用して Azure Log Analytics ワークスペース (LAW) から Datadog にログを転送することができます。以前は、LAW からの[診断設定][13]ログのみがサポートされていました。[データエクスポートルール][17]を使用して、LAW のログテーブルから Datadog にログを転送することもできます。
+自動ログフォワーダーを使用して Azure Log Analytics Workspaces (LAW) から Datadog にログを転送することができます。以前は、LAW からの[診断設定][13]ログのみがサポートされていました。[データエクスポートルール][17]を使用して、LAW のログテーブルから Datadog にログを転送することもできます。
 
 ### 制限 {#restrictions}
 
@@ -98,27 +98,27 @@ ARM テンプレートを使用して自動ログ転送をデプロイするに�
 - LAW には最大 10 個のデータエクスポートルールを作成できます。LAW にデータエクスポートルールの空きがない場合は、既存のルールを削除して空きを作ってください。
 - すべてのログテーブルをエクスポートできるわけではありません。Microsoft の[サポート対象外のテーブル][18]のリストを参照してください。
 
-### Log Analytics ワークスペースからログを転送する {#forward-logs-from-a-log-analytics-workspace}
+### Log Analytics Workspace からログを転送する {#forward-logs-from-a-log-analytics-workspace}
 
 1. 自動ログフォワーダーをまだ作成していない場合は、[セットアップ](#setup)の手順に従います。すでにログフォワーダーがある場合は、最新バージョンに更新されていることを確認してください。
-2. [Azure ポータル][19]で、目的の Log Analytics ワークスペースに移動します。
+2. [Azure ポータル][19]で、目的の Log Analytics Workspace に移動します。
 3. {{< ui >}}Settings{{< /ui >}} の下で、{{< ui >}}Data export{{< /ui >}} をクリックします。
 4. {{< ui >}}New export rule{{< /ui >}} をクリックします。
 5. ルールに名前を付け、{{< ui >}}Enable upon creation{{< /ui >}} をチェックし、{{< ui >}}Next{{< /ui >}} をクリックします。
 6. エクスポートするテーブルを選択します。この選択は、後でデータエクスポートルールを編集することで変更できます。{{< ui >}}Next{{< /ui >}} をクリックします。
-7. {{< ui >}}Destination type{{< /ui >}} で {{< ui >}}Storage Account{{< /ui >}} を選択します。ログフォワーダーを含むサブスクリプションを選択し、ログフォワーダーのストレージアカウントを選択します。通常、これらのアカウントには `ddlogstorage` というプレフィックスが付いています。{{< ui >}}Next{{< /ui >}} をクリックします。
+7. {{< ui >}}Destination type{{< /ui >}} の場合、{{< ui >}}Storage Account{{< /ui >}} を選択します。ログフォワーダーを含むサブスクリプションを選択し、ログフォワーダーのストレージアカウントを選択します。通常、これらのアカウントには `ddlogstorage` というプレフィックスが付いています。{{< ui >}}Next{{< /ui >}} をクリックします。
 8. ルールを確認し、{{< ui >}}Create{{< /ui >}} をクリックします。LAW からのログが数分以内に Datadog に表示されるようになります。
 
 ### トラブルシューティング {#troubleshooting}
 
 #### ログが Datadog に表示されない {#logs-are-not-appearing-in-datadog}
 
-データエクスポートルールの作成後に Datadog にログが表示されない場合
+データエクスポートルールの作成後に Datadog にログが表示されない場合:
 
-1. データエクスポートルールが有効になっていることを確認してください。
-1. 宛先ストレージアカウントが自動ログフォワーダーによって作成されたものであることを確認してください (名前は通常 `ddlogstorage` で始まります)。
-1. ストレージアカウントでコンテナを確認してください。`am-` というプレフィックスが付いたコンテナが LAW のエクスポートです。`insights-` というプレフィックスのコンテナしか表示されない場合、データエクスポートルールが適切に構成されていない可能性があります。
-1. LAW で過去 2 時間以内に新しいログが収集されたことを確認してください。
+1. データエクスポートルールが有効になっていることを確認します。
+1. 宛先ストレージアカウントが自動ログフォワーダーによって作成されたものであることを確認します (名前は通常 `ddlogstorage` で始まります)。
+1. ストレージアカウントでコンテナを確認します。`am-` というプレフィックスが付いたコンテナが LAW のエクスポートです。`insights-` というプレフィックスのコンテナしか表示されない場合、データエクスポートルールが適切に構成されていない可能性があります。
+1. LAW で過去 2 時間以内に新しいログが収集されたことを確認します。
 
 その他の情報については、Microsoft の[データエクスポートのトラブルシューティングに関する FAQ][20] を参照してください。
 
@@ -134,7 +134,7 @@ LAW のログは、通常は Datadog に 2 ～ 5 分以内に表示されます�
 
 ### 使用されるサービス {#services-used}
 
-- [Azure Container Apps][8] ジョブはコントロールプレーンを実行して、Azure サブスクリプション内のリソースを検出し、ログフォワーダーのスケーリングを行い、検出されたリソースに対して診断設定を構成します。
+- [Azure Container Apps ジョブ][8]はコントロールプレーンを実行して、Azure サブスクリプション内のリソースを検出し、ログフォワーダーのスケーリングを行い、検出されたリソースに対して診断設定を構成します。
 - Azure Container Apps ジョブはログフォワーダーを実行して、診断設定によって生成されたリソースログを収集し、すでに処理済みログを追跡し、Datadog に送信します。
 - [Azure Storage Accounts][9] は、リソースによって生成されたログおよびサブスクリプション ID、リソース ID、リージョンなどのメタデータを一時的に保存する小規模なキャッシュとして使用されます。
 
@@ -147,23 +147,23 @@ LAW のログは、通常は Datadog に 2 ～ 5 分以内に表示されます�
 #### コントロールプレーン {#control-plane}
 
 コントロールプレーンは、一連の Azure Container Apps ジョブと、キャッシュ用のストレージアカウントで構成されます。1 つのコントロールプレーンが、選択したサブスクリプションにデプロイされ、次のタスクを実行します。
-- 選択したサブスクリプションにおいて、診断設定を通じてログを出力可能なリソースを検出
-- 検出したリソースに対して診断設定を自動的に構成し、ログフォワーダーが監視するストレージアカウントにログを送るように設定
-- リソースが存在するリージョンでログフォワーダーをスケーリングし、ログ量に合わせて動的に対応
+- 選択したサブスクリプションにおいて、診断設定を通じてログを出力可能なリソースを検出します。
+- 検出したリソースに対して診断設定を自動的に構成し、ログフォワーダーが監視するストレージアカウントにログを送るように設定します。
+- リソースが存在するリージョンでログフォワーダーをスケーリングし、ログ量に合わせて動的に対応します。
 
 #### ログフォワーダー {#log-forwarders}
 
 ログフォワーダーは、Azure Container Apps のジョブとログ用のストレージアカウントで構成されます。これらは、ログ転送を行う対象として選択された各サブスクリプションに対し、コントロールプレーンによってデプロイされます。サブスクリプションごとにデプロイされるログフォワーダーの数は、リソースによって生成されるログ量に応じてスケールします。ログフォワーダーは次のタスクを実行します。
-- リソースの診断設定から生成されるログを一時的にストレージアカウントに保存
-- 保存されたログを処理し、Datadog に転送
+- リソースの診断設定から生成されるログを一時的にストレージアカウントに保存します。
+- 保存されたログを処理し、Datadog に転送します。
 
 Azure では、リソースの診断設定は同じリージョンにあるストレージアカウントしか指定できません。そのため、診断設定を持つリソースがある各リージョンでログフォワーダーが起動されます。
 
-詳細は、Azure の [Azure モニターの診断設定][13]を参照してください。
+詳細は、Azure の [Azure Monitor の診断設定][13]を参照してください。
 
 ### 詳細アーキテクチャ {#detailed-architecture}
 
-{{<img src="/logs/guide/azure_automated_logs_architecture/detailed_architecture.png" alt="Azure 自動ログ転送のワークフロー図: コントロールプレーンがリソースを検出し、リージョン全体にログフォワーダーをスケールし、診断設定を構成してログをストレージアカウントに送信します。その後。Container Apps が新しいログをチェックして Datadog Log Management に転送します。" style="width:100%">}}
+{{<img src="/logs/guide/azure_automated_logs_architecture/detailed_architecture.png" alt="Azure 自動ログ転送のワークフロー図: コントロールプレーンがリソースを検出し、リージョン全体にログフォワーダーをスケールし、診断設定を構成してログをストレージアカウントに送信します。その後、Container Apps が新しいログをチェックして Datadog Log Management に転送します。" style="width:100%">}}
 
 ### セキュリティと権限 {#security-and-permissions}
 
@@ -178,17 +178,17 @@ ARM テンプレートは、フォワーダーの管理とリソースへの診�
    - 診断設定が利用できるリソースを検出し、ストレージへのログ出力を有効にするために必要です。
 
 - 選択したサブスクリプション内のログ転送用リソースグループにおける**リソースグループ**レベルの [Contributor][11] ロール。
-   - フォワーダーのストレージアカウントや Container Apps ジョブの作成・削除などを管理するために必要です。
+   - フォワーダーのストレージアカウントや Container Apps ジョブの作成および削除などを管理するために必要です。
 
 - 選択したサブスクリプション内のログ転送用リソースグループにおける**リソースグループ**レベルの [Reader and Data Access][23] ロール。
    - これは、ログをフォワーダーストレージアカウントに送信する診断設定を作成するために必要です。作成には、それらのストレージアカウントに対する `listKeys` 権限が必要になります。
 
 - **コントロールプレーンリソースグループ**レベルの [Container Apps Jobs Contributor][24] ロール。
-   - これは、コントロールプレーンの Container Apps ジョブを更新するために必要です。Function app コントロールプレーンを使用するデプロイメントでは、代わりに [Website Contributor][12] ロールを使用します。
+   - これは、コントロールプレーンの Container Apps ジョブを更新するために必要です。Function アプリコントロールプレーンを使用するデプロイメントでは、代わりに [Website Contributor][12] ロールを使用します。
 
 リソースに関する情報はエクスポートされません。Datadog はログ出力を有効にするために必要な情報のみを要求し、このアーキテクチャからの唯一の出力は Datadog に送信されるログのみです。
 
-**注**: 必要に応じて、コントロールプレーン自体の健全性メトリクス、ログ、およびイベントをデバッグ目的で Datadog に送信することができます。これを行うには、コントロールプレーンの任意の Container Apps ジョブで環境変数 `DD_TELEMETRY=true` を設定します。Function app コントロールプレーンの場合は、任意の Function app で設定します。
+**注**: 必要に応じて、コントロールプレーン自体の健全性メトリクス、ログ、およびイベントをデバッグ目的で Datadog に送信することができます。これを行うには、コントロールプレーンの任意の Container Apps ジョブで環境変数 `DD_TELEMETRY=true` を設定します。Function アプリコントロールプレーンの場合は、任意の Function アプリで設定します。
 
 {{% azure-log-archiving %}}
 
@@ -211,8 +211,8 @@ python uninstall.py
 [1]: https://portal.azure.com/#create/Microsoft.Template/uri/CustomDeploymentBlade/uri/https%3A%2F%2Fraw.githubusercontent.com%2FDataDog%2Fintegrations-management%2Fmain%2Fazure%2Flogging_install%2Fdist%2Fazuredeploy.json/createUIDefinitionUri/https%3A%2F%2Fraw.githubusercontent.com%2FDataDog%2Fintegrations-management%2Fmain%2Fazure%2Flogging_install%2Fdist%2FcreateUiDefinition.json
 [2]: https://app.datadoghq.com/organization-settings/api-keys
 [4]: /ja/getting_started/site/
-[5]: https://learn.microsoft.com/en-us/azure/cloud-shell/overview
-[8]: https://azure.microsoft.com/products/container-apps
+[5]: https://learn.microsoft.com/azure/cloud-shell/overview
+[8]: https://learn.microsoft.com/azure/container-apps/jobs
 [9]: https://learn.microsoft.com/azure/storage/common/storage-account-overview
 [10]: https://learn.microsoft.com/azure/azure-monitor/roles-permissions-security#monitoring-contributor
 [11]: https://learn.microsoft.com/azure/role-based-access-control/built-in-roles/privileged#contributor

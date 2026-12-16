@@ -3,7 +3,7 @@ description: Aprenda qué tipos de cambios monitorea Change Tracking, de qué fu
   de Datadog proviene cada tipo y cómo activar el seguimiento para cada uno.
 title: Tipos de cambios rastreados
 ---
-Change Tracking recopila cambios de múltiples productos de Datadog. No hay un producto independiente de Change Tracking que deba comprar y, en la mayoría de los casos, tampoco hay un Agent ni una integración independientes que deba instalar. Si está enviando la telemetría subyacente, los cambios ya se están rastreando.
+Change Tracking recopila cambios de múltiples productos de Datadog. No hay un producto independiente de Change Tracking que comprar y, en la mayoría de los casos, tampoco hay que instalar un Agent ni una integración por separado. Si está enviando la telemetría subyacente, los cambios ya se están rastreando.
 
 Utilice la información de esta página para confirmar:
 
@@ -16,7 +16,7 @@ Utilice la información de esta página para confirmar:
 
 | Tipo de cambio | Proviene de | Cómo habilitar |
 | --- | --- | --- |
-| Implementaciones de código backend | APM | Debe haber una etiqueta `version` presente en el servicio. Consulte [Unified Service Tagging][11] para configurar la etiqueta. |
+| Implementaciones de código de backend | APM | Debe haber una etiqueta `version` presente en el servicio. Consulte [Unified Service Tagging][11] para configurar la etiqueta. |
 | Implementaciones de frontend | RUM | Configure el [seguimiento de implementaciones de RUM][2]. |
 | Actualizaciones de manifiesto de implementación de Kubernetes | Datadog Agent en Kubernetes | Agregue una etiqueta `service` a su YAML de Kubernetes siempre que sea posible. |
 
@@ -26,29 +26,59 @@ Utilice la información de esta página para confirmar:
 | --- | --- | --- |
 | Datadog Feature Flags | Datadog Feature Flags | Se rastrean automáticamente. |
 | LaunchDarkly | Integración de LaunchDarkly | Configure la [integración de LaunchDarkly][3]. |
-| Cualquier otro proveedor de Feature Flags | Events API | Envíe los cambios de Feature Flags como eventos personalizados mediante la [Events API][4]. |
+| Cualquier otro proveedor de Feature Flags | API de Eventos | Envíe los cambios en Feature Flags como eventos personalizados mediante la [API de Eventos][4]. |
 | Evaluaciones de Feature Flags de frontend | RUM | Configure el [seguimiento de Feature Flags de RUM][5]. |
 
-Consulte [Track Feature Flag Changes][6] para la configuración y opciones avanzadas.
+Consulte [Seguimiento de cambios de Feature Flags][6] para obtener información sobre la configuración y opciones avanzadas.
 
 ### Cambios en la infraestructura {#infrastructure-changes}
 
 | Tipo de cambio | Proviene de | Cómo habilitar |
 | --- | --- | --- |
-| Cambios en la configuración y recursos de la nube (AWS) {{< tooltip text="in Preview" tooltip="Esta función está en versión preliminar y se limita a una pequeña muestra de cambios en los recursos de la nube. Para solicitar acceso, consulte la documentación de Resource Collection." >}} | Infrastructure Monitoring | Habilite [Resource Collection][12] y, opcionalmente, el reenvío de eventos del proveedor de la nube. |
-| Eventos de escala de despliegue de Kubernetes | Integración de Kubernetes | Habilite [Kubernetes audit logging][13]. |
-| Fallos de pod CrashLoopBackOff | Integración de Kubernetes | Agregue una etiqueta `service` a su YAML de Kubernetes siempre que sea posible. |
+| Cambios en la configuración y recursos de la nube (AWS) {{< tooltip text="in Preview" tooltip="Esta función está en Preview y se limita a una pequeña muestra de cambios en los recursos de la nube." >}} | Infrastructure Monitoring | Habilite [Resource Collection][12] y, opcionalmente, el reenvío de eventos del proveedor de la nube. |
+| Eventos de escalado de implementaciones de Kubernetes | Integración de Kubernetes | Habilite el [registro de auditoría de Kubernetes][13]. |
+| Fallos de pods con CrashLoopBackOff | Integración de Kubernetes | Agregue una etiqueta `service` a su YAML de Kubernetes siempre que sea posible. |
+
+Change Tracking muestra los cambios en un subconjunto de los recursos de AWS que Datadog recopila. Un cambio aparece cuando Change Tracking puede asociar el recurso con el servicio, servidor o monitor que está investigando.
+
+{{% collapse-content title="Tipos de recursos de AWS admitidos" level="h4" expanded=false id="supported-aws-resource-types" %}}
+
+Change Tracking asocia estos tipos de recursos con un servicio o ARN:
+
+- `aws_cloudfront_distribution`
+- `aws_dynamodb`
+- `aws_ecs_service`
+- `aws_ecs_task`
+- `aws_elb_load_balancer`
+- `aws_elbv2_load_balancer`
+- `aws_kinesis_stream`
+- `aws_lambda_function`
+- `aws_rds_instance`
+- `aws_route53_resource_record_set`
+- `aws_s3_bucket`
+- `aws_sqs_queue`
+
+Estos tipos de recursos aparecen solo cuando filtra por el recurso, como por servidor o grupo de monitores:
+
+- `aws_autoscaling_group`
+- `aws_ec2_instance`
+- `aws_ecs_cluster`
+- `aws_elasticache`
+- `aws_rds_cluster`
+- `aws_sns_topic`
+
+{{% /collapse-content %}}
 
 ### Cambios en la base de datos {#database-changes}
 
 | Tipo de cambio | Proviene de | Cómo habilitar |
 | --- | --- | --- |
-| Cambios de esquema en PostgreSQL, SQL Server y MySQL | Database Monitoring | Consulte [Exploring Database Schemas][7] y [Correlate Database Monitoring and Traces][8]. |
-| Cambios en los índices e índices de búsqueda de MongoDB y en la configuración de PostgreSQL y SQL Server | Database Monitoring | [Correlate Database Monitoring and Traces][8]. |
+| Cambios de esquema en PostgreSQL, SQL Server y MySQL | Database Monitoring | Consulte [Exploración de esquemas de bases de datos][7] y [Correlación de Database Monitoring y trazas][8]. |
+| Cambios en los índices e índices de búsqueda de MongoDB, cambios en la configuración de PostgreSQL y SQL Server | Database Monitoring | [Correlación de Database Monitoring y trazas][8]. |
 
-Consulte [Database Monitoring][14] para la configuración y opciones avanzadas.
+Consulte [Database Monitoring][14] para conocer la configuración y las opciones avanzadas.
 
-### Comportamiento de streaming y aplicaciones {#streaming-and-application-behavior}
+### Streaming y comportamiento de la aplicación {#streaming-and-application-behavior}
 
 | Tipo de cambio | Proviene de | Cómo habilitar |
 | --- | --- | --- |
@@ -60,7 +90,7 @@ Consulte [Database Monitoring][14] para la configuración y opciones avanzadas.
 
 | Tipo de cambio | Proviene de | Cómo habilitar |
 | --- | --- | --- |
-| Cualquier otro cambio que desee rastrear | Events API | Envíe eventos de cambio mediante la [Events API][4]. |
+| Cualquier otro cambio que desee rastrear | API de Eventos | Envíe eventos de cambio mediante la [API de Eventos][4]. |
 
 [2]: /es/real_user_monitoring/guide/setup-rum-deployment-tracking/
 [3]: /es/integrations/launchdarkly/#setup

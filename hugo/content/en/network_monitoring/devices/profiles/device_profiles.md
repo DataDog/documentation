@@ -9,7 +9,6 @@ further_reading:
 - link: "/network_monitoring/devices/profiles"
   tag: "Documentation"
   text: "Read more about NDM Profiles"
-site_support_id: snmp_profile_manager
 ---
 
 ## Overview

@@ -37,6 +37,8 @@ Data quality monitors support the following metric types:
 | Row Count | Tracks the number of rows in a table or view. |
 | Custom SQL | Tracks a custom metric value returned by a SQL query. |
 
+<!-- vale Datadog.words_case_insensitive = NO -->
+
 **Column-level metric types:**
 | Metric type | Description |
 |---|---|
@@ -47,6 +49,8 @@ Data quality monitors support the following metric types:
 | Percent Zero | Tracks the percentage of values equal to zero. |
 | Percent Negative | Tracks the percentage of negative values. |
 | Min / Max / Mean / Sum / Standard Deviation | Tracks statistical measures across column values. |
+
+<!-- vale Datadog.words_case_insensitive = YES -->
 
 Datadog collects metrics such as row count and freshness from warehouse system metadata (for example, `INFORMATION_SCHEMA`) when available. This avoids running a query against your warehouse and reduces compute costs. Not all warehouses expose system metadata. For metrics that cannot be collected from system metadata, the monitor runs a query directly against your warehouse to compute the value.
 
@@ -108,11 +112,15 @@ In addition to your own tags, Datadog computes attributes for your data assets t
 
 Combine any of these filters with `AND` or `OR`, use parentheses to group conditions, and prefix with `-` to exclude.
 
+Filter values are not case-sensitive. For example, `name:users*` and `name:USERS*` match the same tables.
+
 **Examples:**
 
 | Goal | Query |
 |---|---|
 | All tables in the PROD schema, excluding temp tables | `schema:PROD AND -name:TEMP*` |
+| All tables in the PROD schema except one table | `schema:PROD AND -name:ORDERS_BACKUP` |
+| All tables in the PROD schema except tables tagged `monitoring:skip` | `schema:PROD AND -monitoring:skip` |
 | All timestamp columns | `name:*_AT OR name:*_TIMESTAMP` |
 | Tables in either PROD or STAGING for a specific database | `database:ANALYTICS_DB AND (schema:PROD OR schema:STAGING)` |
 | Tables owned by a specific team | `owner:data-platform-team` |
@@ -128,6 +136,8 @@ To scope your selection to assets that are a parent or child of another asset in
 
 A single monitor can track up to 5,000 tables, views, or columns. This limit cannot be increased. If your query matches more, split them across multiple monitors.
 
+The monitor also covers assets created in the future that match the query. If no assets match, it does not evaluate anything until a matched asset is created.
+
 ## Select your metric type
 
 Choose a metric type based on the data quality signal you want to track. Each monitor tracks one metric type.
@@ -137,7 +147,7 @@ Choose a metric type based on the data quality signal you want to track. Each mo
 
 The {{< ui >}}Freshness{{< /ui >}} metric type detects when data has not been updated within an expected time window. Use it to catch stale data before it affects downstream reports or models.
 
-- **Table freshness** tracks the time elapsed since the table was last updated. Table freshness is not available for views or for data warehouses that do not provide updated timestamps for tables in system metadata. Use column-level freshness instead.
+- **Table freshness** tracks the time elapsed since the table was last updated, using the data warehouse's definition of an update. For example, Snowflake uses `LAST_ALTERED`, and Databricks uses the latest commit in the table history. Table freshness is not available for views or for data warehouses that do not provide updated timestamps for tables in system metadata. Use column-level freshness instead.
 - **Column freshness** tracks the most recent date seen in a datetime column.
 
 {{% /tab %}}
@@ -149,6 +159,8 @@ The {{< ui >}}Row Count{{< /ui >}} metric type tracks row count changes in your 
 {{% tab "Column Metric" %}}
 
 {{< ui >}}Column{{< /ui >}} metric types track column-level metrics to detect data drift or quality degradation. Select from the following:
+
+<!-- vale Datadog.words_case_insensitive = NO -->
 
 | Metric | Description |
 |---|---|
@@ -165,6 +177,8 @@ The {{< ui >}}Row Count{{< /ui >}} metric type tracks row count changes in your 
 
 <div class="alert alert-info">Some column metrics are only available for specific column types. Numeric metrics (Percent Zero, Percent Negative, Min, Max, Mean, Standard Deviation, Sum) require numeric columns.</div>
 
+<!-- vale Datadog.words_case_insensitive = YES -->
+
 {{% /tab %}}
 {{% tab "Custom SQL" %}}
 
@@ -174,10 +188,20 @@ The {{< ui >}}Custom SQL{{< /ui >}} metric type tracks a custom metric value ret
     - {{< ui >}}Default{{< /ui >}}: The query returns a scalar value. Use this in most cases.
     - {{< ui >}}Freshness{{< /ui >}}: The query returns the difference (in seconds) between the current time and the last time an event occurred.
     - {{< ui >}}Percentage{{< /ui >}}: The query returns a percentage value between 0 and 100.
-2. Write a SQL query that returns a single value aliased as `dd_value`, for example: `SELECT COUNT(*) as dd_value FROM ANALYTICS_DB.PROD.ORDERS WHERE STATUS = 'FAILED'`
-3. Click {{< ui >}}Validate{{< /ui >}} to verify your query syntax.
+2. Write a SQL query that returns a numeric value, for example: `SELECT COUNT(*) as dd_value FROM ANALYTICS_DB.PROD.ORDERS WHERE STATUS = 'FAILED'`. If the query returns multiple columns, alias the value column as `dd_value`.
+3. Click {{< ui >}}Validate{{< /ui >}}. For data warehouses, Datadog runs the query against your warehouse and checks the result. For databases that connect through the Datadog Agent, such as [PostgreSQL][24], Datadog checks the query's syntax without running it.
 
-If your SQL query includes a `GROUP BY` clause, list the grouped columns as a comma-separated list in the {{< ui >}}Group by{{< /ui >}} field (for example, `column_a, column_b`). Each group is evaluated independently.
+To track a value for each group, return group columns alongside `dd_value`, for example with a `GROUP BY` clause. Each returned row is evaluated as a separate group. When validation runs the query and returns rows, Datadog detects the group columns. For databases that connect through the Datadog Agent, or if Datadog doesn't detect the group columns, enter them in the {{< ui >}}Group by{{< /ui >}} field, separated by commas (for example, `column_a, column_b`).
+
+When validation runs the query against a data warehouse, it can report the following errors:
+
+| Error | Cause |
+|---|---|
+| `The query must alias its result as "dd_value"` | The query returns more than one column without a recognized value column. |
+| `The query result must be numeric` | The value column contains a value that can't be read as a number. |
+| `No rows were returned` | The query returned no rows. |
+| `Custom SQL monitors can't group by timestamp values` | A group column contains timestamp values. |
+| `More groups were returned than are allowed` | The query returned more groups than the group limit allows. For the limit, see the [Group by](#group-by) section. |
 
 <div class="alert alert-warning">Datadog stores the <code>dd_value</code> result and the value of each grouped column. Avoid grouping by columns that contain sensitive data. For details, see <a href="/data_observability/quality_monitoring/#data-sent-to-datadog">Data sent to Datadog</a>.</div>
 
@@ -185,6 +209,7 @@ If your SQL query includes a `GROUP BY` clause, list the grouped columns as a co
 
 {{< img src="monitors/monitor_types/data_observability/custom_sql_example.png" alt="Input field for custom SQL monitor creation." style="width:60%;" >}}
 
+[24]: /data_observability/quality_monitoring/transactional_databases/postgres/
 {{% /tab %}}
 {{< /tabs >}}
 
@@ -194,15 +219,19 @@ If your SQL query includes a `GROUP BY` clause, list the grouped columns as a co
 
 Select a detection method:
 
-- {{< ui >}}Anomalies{{< /ui >}}: Alert when the metric deviates from an expected pattern. Threshold values are not required. The anomaly model requires **3 to 7 days** to train (including a weekend), depending on how frequently the underlying data updates. During the training period, the monitor does not trigger alerts and is visualized in blue. After training completes, the monitor is shown in green when in a normal state and red when in an outlier state.
-- {{< ui >}}Thresholds{{< /ui >}}: Alert when the metric crosses a fixed value. Set the comparison operator (`above`, `above or equal to`, `below`, `below or equal to`, `equal to`, or `not equal to`) and define a {{< ui >}}Critical{{< /ui >}} threshold (required) and optionally a {{< ui >}}Warning{{< /ui >}} threshold. For more details, see [Configure Monitors][8].
+- {{< ui >}}Anomalies{{< /ui >}}: Alert when the metric deviates from an expected pattern. Threshold values are not required. Before it can alert, the anomaly model trains, typically for 3 to 7 days for a monitor that runs more than once a day, or 9 days for a monitor that runs once a day. Some metrics, such as Freshness and Job duration, follow different rules. See [Training period in the Anomaly Detection guide][17]. During training, the monitor does not trigger alerts and is visualized in blue. After training completes, the monitor is shown in green when in a normal state and red when in an outlier state.
+- {{< ui >}}Thresholds{{< /ui >}}: Alert when the metric crosses a fixed value. Set the comparison operator ({{< ui >}}more than{{< /ui >}}, {{< ui >}}more than or equal to{{< /ui >}}, {{< ui >}}less than{{< /ui >}}, {{< ui >}}less than or equal to{{< /ui >}}, {{< ui >}}equal to{{< /ui >}}, or {{< ui >}}not equal to{{< /ui >}}) and define an {{< ui >}}Alert threshold{{< /ui >}} (required) and optionally a {{< ui >}}Warning threshold{{< /ui >}}. For more details, see [Configure Monitors][8].
+
+<!-- vale Datadog.headings = NO -->
 
 ### WHERE clause
 
+<!-- vale Datadog.headings = YES -->
+
 Add a {{< ui >}}WHERE{{< /ui >}} clause to filter the data evaluated by the monitor. This is useful for monitoring specific segments of data or only recent records. For example:
 
-- `created_at >= DATEADD(day, -7, CURRENT_TIMESTAMP())` — only monitor rows from the past week.
-- `region = 'US'` — only monitor data for a specific region.
+- `created_at >= DATEADD(day, -7, CURRENT_TIMESTAMP())`: Monitor only rows from the past week.
+- `region = 'US'`: Monitor only data for a specific region.
 
 ### Group by
 
@@ -210,7 +239,7 @@ You can add a {{< ui >}}Group by{{< /ui >}} clause to split a single monitor int
 
 {{< img src="monitors/monitor_types/data_observability/group_by_column_selection.png" alt="Input field for selecting GROUP BY dimensions." style="width:80%;" >}}
 
-The default limit is 500 groups per monitor. To increase this limit, [contact Support][9].
+The limit is 500 groups per monitor.
 
 ### Missing data
 
@@ -218,41 +247,52 @@ In the {{< ui >}}If data is missing to evaluate{{< /ui >}} dropdown menu, select
 
 ### Model configuration
 
-{{< callout url="#" btn_hidden="true" header="Preview" >}}
-The following model configuration settings are in Preview. Contact your Datadog representative to enable them for your organization.
-{{< /callout >}}
-
 For monitors using the {{< ui >}}Anomalies{{< /ui >}} detection method, expand the collapsed {{< ui >}}Model configuration{{< /ui >}} section to refine how the model behaves. Model configuration is part of the monitor definition, so to change it on an existing monitor, edit the monitor. Model configuration is separate from bound annotations, which you add from the monitor's status page. See the [Annotate bounds](#annotate-bounds) section.
 
 | Setting | Description |
 |---|---|
+| {{< ui >}}Alert direction{{< /ui >}} | Whether the monitor alerts above the upper bound, below the lower bound, or both. The default is {{< ui >}}Above or below{{< /ui >}}. |
 | {{< ui >}}Alert after N consecutive anomalies{{< /ui >}} | The number of consecutive failed evaluations before the monitor alerts. Configure this setting to suppress isolated spikes. |
-| {{< ui >}}Minimum upper bound size{{< /ui >}} | The minimum distance between the predicted value and the upper bound, in the metric's units. Freshness uses seconds, and percentage metrics, such as Nullness, use percentage points. All other metrics use the metric's value, such as rows for Row Count, distinct values for Cardinality, or the returned value for Custom SQL. For example, a value of `1000` on a Row Count monitor keeps the upper bound at least 1,000 rows above the predicted value. A value of `3600` on a Freshness monitor keeps it at least one hour above. The model can still set a wider bound. |
-| {{< ui >}}Minimum lower bound size{{< /ui >}} | The minimum distance between the predicted value and the lower bound, in the metric's own units. For example, a value of `1000` on a Row Count monitor keeps the lower bound at least 1,000 rows below the predicted value. The model can still set a wider bound. |
-| {{< ui >}}Sensitivity{{< /ui >}} | Controls the width of the expected bounds, relative to the metric's normal variation. Move the slider toward {{< ui >}}Fewer alerts{{< /ui >}} for wider bounds, or toward {{< ui >}}More alerts{{< /ui >}} for narrower bounds. The slider sets a bound-width multiplier whose values roughly correspond to numbers of standard deviations.  The default is `3`, and the range is `0.1` (narrowest bounds) to `6` (widest bounds). In the API, set this value with the `sensitivity` option. Configured minimum bound sizes still apply. |
-| {{< ui >}}Model Instructions{{< /ui >}} | Provides plain-language context, up to 500 characters, about metric behavior you expect and don't want alerts for. For example: `Don't alert on large increases during US holidays`. |
+| {{< ui >}}Minimum upper bound size{{< /ui >}} | The minimum distance between the predicted value and the upper bound, in the metric's units. Freshness uses seconds, Job duration uses nanoseconds, and percentage metrics, such as Nullness, use percentage points. All other metrics use the metric's value, such as rows for Row Count, distinct values for Cardinality, or the returned value for Custom SQL. For example, a value of `1000` on a Row Count monitor keeps the upper bound at least 1,000 rows above the predicted value. A value of `3600` on a Freshness monitor keeps it at least one hour above, and a value of `60000000000` on a Job duration monitor keeps it at least one minute above. The model can still set a wider bound. |
+| {{< ui >}}Minimum lower bound size{{< /ui >}} | The minimum distance between the predicted value and the lower bound, in the same units as {{< ui >}}Minimum upper bound size{{< /ui >}}. For example, a value of `1000` on a Row Count monitor keeps the lower bound at least 1,000 rows below the predicted value. The model can still set a wider bound. For Freshness monitors, this setting does not control the lower bound. |
+| {{< ui >}}Sensitivity{{< /ui >}} | Controls the width of the expected bounds, relative to the metric's normal variation. Move the slider toward {{< ui >}}Fewer alerts{{< /ui >}} for wider bounds, or toward {{< ui >}}More alerts{{< /ui >}} for narrower bounds. The slider sets a bound-width multiplier whose values roughly correspond to numbers of standard deviations. The default is `3`, and the range is `0.1` (narrowest bounds) to `6` (widest bounds). In the API, set this value with the `sensitivity` option. Configured minimum bound sizes still apply. |
+| {{< ui >}}Model Instructions{{< /ui >}} | Provides plain-language context, up to 500 characters, about metric behavior you expect and don't want alerts for. For example: `Don't alert on large increases during US holidays`. An AI reviewer reads these instructions when a value falls outside the bounds. See [Model Instructions in the Anomaly Detection guide][18]. |
 
 Use the following guidelines to tune a monitor:
 
 - To get more or fewer alerts across the whole series, adjust {{< ui >}}Sensitivity{{< /ui >}}. Bounds scale with how much the metric normally varies.
 - To avoid alerts on deviations smaller than a fixed amount, such as fewer than 1,000 rows from the predicted value, set a minimum bound size.
 - To correct how the model handled specific points, such as a missed alert or a false alert, annotate the bounds. See the [Annotate bounds](#annotate-bounds) section.
+- To alert on only one side of the expected bounds, select an {{< ui >}}Alert direction{{< /ui >}}. For monitors defined with the [Monitors API][19] or Terraform, set `model_bounds_override` in `monitor_options.model_configuration` to `UPPER_ONLY` or `LOWER_ONLY`. Leave it unset to alert on both sides.
 
 ### Monitor schedule
 
 Set how often the monitor evaluates your data:
 
-- {{< ui >}}Scheduled{{< /ui >}}: The monitor runs on a fixed cadence. Under {{< ui >}}Run this monitor{{< /ui >}}, select {{< ui >}}Hourly{{< /ui >}}, {{< ui >}}Every 3 hours{{< /ui >}}, {{< ui >}}Every 6 hours{{< /ui >}}, {{< ui >}}Every 12 hours{{< /ui >}}, {{< ui >}}Daily{{< /ui >}}, or {{< ui >}}Custom schedule{{< /ui >}}.
-- {{< ui >}}Manual{{< /ui >}} (Preview): The monitor runs only when triggered programmatically. Trigger these monitors using the [Data Observability API][10] on a schedule to accumulate enough historical data for modeling to be useful. The UI does not support default metrics such as row counts and freshness, so this workflow applies to custom or column-level metrics.
+- {{< ui >}}Scheduled{{< /ui >}}: The monitor runs on a fixed cadence. Under {{< ui >}}Run this monitor{{< /ui >}}, select {{< ui >}}Default schedule{{< /ui >}}, {{< ui >}}Hourly{{< /ui >}}, {{< ui >}}Every 3 hours{{< /ui >}}, {{< ui >}}Every 6 hours{{< /ui >}}, {{< ui >}}Every 12 hours{{< /ui >}}, {{< ui >}}Daily{{< /ui >}}, or {{< ui >}}Custom schedule{{< /ui >}}.
+- {{< ui >}}Manual{{< /ui >}} (Preview): The monitor runs only when triggered programmatically with the [Data Observability API][10]. To build history for anomaly detection, trigger it on a schedule.
+    - In the UI, use a Custom SQL or column-level metric. Row Count and Freshness are not supported.
+    - Manual monitors don't run on databases that connect through the Datadog Agent, such as [PostgreSQL][24].
+    - A new monitor shows no values until its first run. Changes to your data appear after the next run.
 
-To define your own cadence, select {{< ui >}}Custom schedule{{< /ui >}} and supply a cron expression. A custom schedule can run as often as every 15 minutes. {{< ui >}}Preview times{{< /ui >}} lists the next several runs in your local time zone, so you can confirm the expression before saving it.
+{{< ui >}}Default schedule{{< /ui >}} is selected for new data quality monitors. It follows the metric collection cadence for the selected assets, typically every hour, and the option shows the resulting cadence. Source to target monitors don't offer {{< ui >}}Default schedule{{< /ui >}} and start with {{< ui >}}Hourly{{< /ui >}}.
+
+To define your own cadence, select {{< ui >}}Custom schedule{{< /ui >}} and enter a cron expression in the {{< ui >}}Cron tab{{< /ui >}} field. Cron expressions are evaluated in UTC. A custom schedule can run as often as every 15 minutes. {{< ui >}}Next 3 Runs{{< /ui >}} lists the upcoming runs in your Datadog time zone, so you can confirm the expression before saving it.
+
+For the preset intervals, {{< ui >}}Starting from{{< /ui >}} sets the time of day of the runs in your Datadog time zone. Datadog converts that time to UTC with your time zone's current offset. Schedules are saved in UTC and don't adjust for daylight saving time. If your time zone observes daylight saving time, the local time of each run shifts by one hour when the clocks change.
+
+If you edit a monitor and switch it between {{< ui >}}Scheduled{{< /ui >}} and {{< ui >}}Manual{{< /ui >}}, the monitor stops showing values from the previous schedule after you save. Datadog keeps those values and shows them again if you switch back.
 
 ### Set alert conditions
 
 Choose an aggregation type:
 
+<!-- vale Datadog.words_case_insensitive = NO -->
+
 - {{< ui >}}Simple Alert{{< /ui >}}: Send a single notification when any monitored table or column meets the condition.
 - {{< ui >}}Multi Alert{{< /ui >}}: Send a notification for each group meeting the condition. Customize which dimensions to group by (for example, `table`, `schema`, `database`) to control alert granularity. For example, grouping by `schema` only sends one alert per schema, bundling all affected tables together to reduce noise.
+
+<!-- vale Datadog.words_case_insensitive = YES -->
 
 ### Example notification
 
@@ -292,8 +332,6 @@ Observed value {{observed}} is within the expected range.
 
 ## Source to target monitors
 
-<div class="alert alert-info">Source to target monitors are in Preview. Contact your Datadog representative or <a href="/help/">support</a> to request access.</div>
-
 A source to target monitor compares the same metric on two data assets and alerts when the two values diverge. Other Data Observability monitors track whether a single asset is fresh or complete. A source to target monitor tracks whether the copy that landed in a destination matches what left the source.
 
 When a pipeline moves data between systems, partial failures rarely look like failures. If 100,000 rows leave a source table and 99,850 rows arrive in the destination, a row count monitor on the destination alone sees a plausible value. Comparing the two assets surfaces the gap.
@@ -309,14 +347,21 @@ Source to target monitors are available in all regions except GovCloud.
 
 ### Create a source to target monitor
 
+<!-- vale Datadog.words_case_insensitive = NO -->
+
 1. Navigate to [{{< ui >}}Monitors{{< /ui >}} > {{< ui >}}New Monitor{{< /ui >}}][6] and select {{< ui >}}Source to Target{{< /ui >}}.
-2. Under {{< ui >}}Choose source{{< /ui >}}, select the warehouse that holds the source data, then select the data to compare.
-3. Under {{< ui >}}Choose target{{< /ui >}}, do the same for the destination. The source and the target can be in different data warehouses or in the same one.
-4. Under {{< ui >}}Select your metric type{{< /ui >}}, choose the metric to compare. Source to target monitors support the same metric types as other Data Observability monitors, including row count, freshness, nullness, uniqueness, cardinality, and {{< ui >}}Custom SQL{{< /ui >}}.
-5. Set {{< ui >}}Format{{< /ui >}} to control how the comparison is expressed:
+2. Under {{< ui >}}Define the pair{{< /ui >}}, set {{< ui >}}Compare at{{< /ui >}} to {{< ui >}}Table level{{< /ui >}} or {{< ui >}}Column level{{< /ui >}}.
+3. Under {{< ui >}}Source{{< /ui >}}, select the data source and the asset to compare.
+4. Under {{< ui >}}Target{{< /ui >}}, select the data source and the asset to monitor. The source and target can be in different data sources or the same one.
+5. Under {{< ui >}}Select your metric type{{< /ui >}}, choose the metric to compare. Source to target monitors support the same metric types as other Data Observability monitors, including row count, freshness, nullness, uniqueness, cardinality, and {{< ui >}}Custom SQL{{< /ui >}}.
+6. Set {{< ui >}}Format{{< /ui >}} to control how the comparison is expressed:
     - {{< ui >}}Difference{{< /ui >}}: the target value minus the source value. A negative value means the target has less than the source.
-    - {{< ui >}}% Difference{{< /ui >}}: the same difference as a percentage of the source value.
-6. Configure the detection method, schedule, and notifications as described in [Configure monitor](#configure-monitor).
+    - {{< ui >}}Percent Difference{{< /ui >}}: the same difference as a percentage of the source value.
+7. Configure the detection method, schedule, and notifications as described in [Configure monitor](#configure-monitor).
+
+<!-- vale Datadog.words_case_insensitive = YES -->
+
+The source and the target each have their own optional {{< ui >}}WHERE{{< /ui >}} clause under {{< ui >}}Filter & group{{< /ui >}}. If you filter by date, use the same date filter on both sides so that the two values cover the same period.
 
 The {{< ui >}}Preview Monitor Evaluation{{< /ui >}} panel shows the identified source and target, along with a preview of the selected metric.
 
@@ -324,36 +369,67 @@ The monitored asset is the target, so the monitor appears on the target's status
 
 ### Compare a custom metric
 
-When the metric type is {{< ui >}}Custom SQL{{< /ui >}}, supply one query for the source and one query for the target. A {{< ui >}}WHERE{{< /ui >}} clause is not accepted for this metric type. Include any filtering in each query.
+When the metric type is {{< ui >}}Custom SQL{{< /ui >}}, supply one query for the source and one query for the target. Each query runs in the warehouse of the asset that you selected for that side. A query can read from more than one table, for example with a join. Each query must return a numeric value. If a query returns multiple columns, alias the value column as `dd_value`, as described in the Custom SQL tab of the [Select your metric type](#select-your-metric-type) section. Both queries must return the same shape, such as one row with one numeric column.
+
+A {{< ui >}}WHERE{{< /ui >}} clause is not accepted for this metric type. Include any filtering in each query, and apply the same date filter in both queries.
 
 ### Evaluation
 
-The difference between the source and the target is recorded as its own metric, so a source to target monitor is evaluated by the same detection methods as any other Data Observability monitor, including anomaly detection. Both sides are measured on a synchronized schedule, so the two values are captured at the same time rather than following each warehouse's default collection cadence.
+The difference between the source and the target is recorded as its own metric, so a source to target monitor is evaluated by the same detection methods as any other Data Observability monitor, including anomaly detection. Both sides are measured on the monitor's schedule rather than following each warehouse's default collection cadence.
+
+The {{< ui >}}Anomalies{{< /ui >}} detection method learns the usual difference between the source and the target from the monitor's history. A difference that already exists when you create the monitor becomes part of the expected range, so the monitor does not alert on it. To require the two sides to match, select {{< ui >}}Thresholds{{< /ui >}}, set the comparison to {{< ui >}}not equal to{{< /ui >}}, and set the {{< ui >}}Alert threshold{{< /ui >}} to `0`.
 
 ## Schema change monitors
 
-<div class="alert alert-info">Schema change monitors are in Preview.</div>
-
-A schema change monitor alerts when the structure of your data changes, rather than when its contents change. Use it to catch an upstream change before it breaks a downstream pipeline or dashboard, such as when a column is dropped, renamed, or switched to a different data type.
+A schema change monitor alerts when the structure of your data changes, rather than when its contents change. Use it to catch an upstream change before it breaks a downstream pipeline or dashboard. For example, the monitor can alert on a dropped column, a renamed table, or a column that switches to a different data type.
 
 Schema change monitors detect four kinds of change across databases, schemas, tables, and columns:
 
-| Change type | Description |
-|---|---|
-| Added | A database, schema, table, or column was created. |
-| Removed | A database, schema, table, or column was dropped. |
-| Renamed | A table or column was renamed. |
-| Type changed | A column's data type changed, such as from `INTEGER` to `STRING`. |
+| Change type | `change_type` value | Description |
+|---|---|---|
+| Added | `added` | A schema, table, or column was created. New databases are not reported as added. |
+| Removed | `removed` | A database, schema, table, or column was dropped. When a database, schema, or table is dropped, each object inside it is also reported as removed. |
+| Renamed | `renamed` | A table was renamed. Datadog detects a rename when a new table with the same columns and data types replaces the old table in the same schema. Otherwise, the rename appears as one removed table and one added table. A renamed column appears as one removed column and one added column. |
+| Type changed | `type_changed` | A column's data type changed, such as from `INTEGER` to `STRING`, or a table's type changed, such as from a table to a view. |
 
-Schema changes are detected for Snowflake, BigQuery, Databricks, and Redshift.
+Schema changes are detected for Snowflake, BigQuery, Databricks, Redshift, and ClickHouse Cloud. Data Observability for [ClickHouse Cloud][25] is in Preview.
 
 ### Create a schema change monitor
 
 1. Navigate to [{{< ui >}}Monitors{{< /ui >}} > {{< ui >}}New Monitor{{< /ui >}} > {{< ui >}}Schema Change{{< /ui >}}][11].
-2. Under {{< ui >}}Choose data to monitor{{< /ui >}}, select the warehouse to watch.
-3. Configure notifications as described in [Configure monitor](#configure-monitor).
+2. Under {{< ui >}}Warehouse{{< /ui >}}, select the warehouse to watch.
+3. Under {{< ui >}}Watch at{{< /ui >}}, select the schema, table, or column level.
+4. Optionally, enter a search to limit the changes that the monitor alerts on. See the [Filter schema changes](#filter-schema-changes) section.
+5. Choose whether to watch all matching assets or only the assets you select.
+6. Configure notifications as described in [Configure monitor](#configure-monitor).
 
 A schema change monitor does not take a metric type or a detection method because it alerts on a structural change rather than on a measured value crossing a bound.
+
+### Filter schema changes
+
+The schema change search accepts the following fields:
+
+| Field | Matches |
+|---|---|
+| `database` | The name of the database. |
+| `schema` | The name of the schema. |
+| `table` | The name of the table. |
+| `column` | The name of the column. |
+| `change_type` | The kind of change: `added`, `removed`, `renamed`, or `type_changed`. |
+
+The available fields depend on the selected level. For example, `column` is available at the column level, and `table` is available at the table and column levels. To choose the level of change to watch, use the {{< ui >}}Watch at{{< /ui >}} setting.
+
+Combine fields with `AND` or `OR`, and prefix a term with `-` to exclude changes that match it. To match by name, use the `table` or `column` field. Use `*` as a wildcard, for example `table:orders*`.
+
+<div class="alert alert-warning">A search with invalid syntax, an unsupported field, or text without a field name matches no changes, so the monitor never alerts.</div>
+
+To alert on a single kind of change, filter on `change_type`. For example:
+
+| Goal | Search |
+|---|---|
+| Alert only when an object is removed | `change_type:removed` |
+| Alert on changes to tables whose names start with `orders` | `table:orders*` |
+| Alert on every change except additions | `-change_type:added` |
 
 ### Browse detected schema changes
 
@@ -396,13 +472,13 @@ Each check is grouped by the attributes that identify a job in the selected tech
 | Technology | Job types | Required group by |
 |---|---|---|
 | Airflow | DAG | `name`, `env` |
-| Airflow | Task | `name`, `dag_name` |
-| AWS Glue | Job | `name` |
-| Azure Data Factory | Pipeline | `name` |
-| Databricks | Job | `name`, `workspace_name` |
+| Airflow | Task | `name`, `dag_name`, `env` |
+| AWS Glue | Job | `name`, `env`, `account`, `region` |
+| Azure Data Factory | Pipeline | `name`, `tenant`, `subscription`, `factory` |
+| Databricks | Job | `job_name`, `workspace_name` |
 | dbt | Job, Model, Test | `name`, `project`, `env` |
-| Spark | Batch Job | `name` |
-| [Custom OpenLineage][16] | Each job that sends custom OpenLineage events | `name`, `operation_name` |
+| Spark | Batch Job | `job_name`, `env` |
+| [Custom OpenLineage][16] | Each job that sends custom OpenLineage events | `integration`, `name`, `env` |
 
 ### Job failure
 
@@ -417,9 +493,7 @@ The monitor recovers automatically when a later run succeeds.
 
 ### Job duration
 
-<div class="alert alert-info">Job duration monitors are in Preview.</div>
-
-The {{< ui >}}Job duration{{< /ui >}} check alerts when a run takes too long. For most technologies, it evaluates runs that are still in progress, so an alert can fire before the run finishes. Use it to catch a pipeline that is stuck or running late while there is still time to act, even if the run eventually succeeds.
+The {{< ui >}}Job duration{{< /ui >}} check alerts when a run takes too long. For some technologies, the check also evaluates runs that are still in progress, so an alert can fire before the run finishes. See the [How job duration is evaluated](#how-job-duration-is-evaluated) section. Use the check to catch stuck or late pipelines, even if a run eventually succeeds.
 
 Choose a {{< ui >}}Detection method{{< /ui >}}:
 
@@ -428,11 +502,12 @@ Choose a {{< ui >}}Detection method{{< /ui >}}:
 
 {{< ui >}}Anomalies{{< /ui >}} is the default and recommended method because it reduces false positives and the configuration overhead of these monitors. The monitor learns how long each job usually takes from its recent successful runs, and alerts when a run takes unusually long for that job. You don't set a threshold, so this method suits a monitor that covers many jobs with different run times.
 
-- A job needs 24 hours of completed-run history before the monitor can evaluate it. Until a baseline exists, the job is not evaluated.
+- Each job starts in a training period and isn't evaluated until it has at least five completed runs over at least 1 day. It also needs runs covering one full weekday (any day from Monday through Friday), or more than 7 days of history. Job duration monitors don't wait for a weekend. See the [Training period][20] section of the Anomaly Detection for Data Observability Monitors guide.
 - To give the model feedback on its bounds, see [Annotate bounds](#annotate-bounds).
 
 {{< img src="monitors/monitor_types/data_observability/job_monitor_duration_anomalies.png" alt="A Job duration check using the Anomalies detection method, with a graph of recent run durations." style="width:100%;" >}}
 
+[20]: /data_observability/quality_monitoring/guides/anomaly_detection/#training-period
 {{% /tab %}}
 {{% tab "Thresholds" %}}
 
@@ -450,12 +525,16 @@ One threshold applies to every job that the monitor matches. If the selected job
 
 The preview graph shows the durations of recent completed runs for the selected jobs. Use it to compare a threshold against real run times before you save the monitor.
 
-#### How job duration is evaluated
+#### How Job duration is evaluated
 
-- **Runs in progress**: While a job runs, Datadog receives updates on how long the run has taken so far. The monitor compares that elapsed time against the threshold, or against the job's learned bound when you use {{< ui >}}Anomalies{{< /ui >}}. If an alert fires during a run, the monitor's status page shows how long the run has been in progress.
-- **Completed runs**: When a run finishes, its final duration replaces the in-progress value. The monitor evaluates runs from the past 10 days.
-- **Recovery**: The monitor recovers when a later run finishes within the threshold or the learned bound.
-- **dbt Cloud**: dbt Cloud reports a run to Datadog only after the run finishes. For dbt Cloud jobs, models, and tests, the monitor evaluates each run when it completes, not while it runs. dbt Core jobs that send OpenLineage events are evaluated while they run.
+- **Runs in progress**: The monitor can evaluate a run after the job platform reports that it has started. It compares the elapsed time against the threshold or learned bound. If an alert fires during a run, the monitor's status page shows how long the run has been in progress. The following jobs can be evaluated while they run:
+    - Airflow DAGs and non-deferrable tasks
+    - AWS Glue jobs
+    - dbt Cloud jobs, if the dbt Cloud webhook sends the {{< ui >}}Run started{{< /ui >}} event. See the [Configure webhooks][21] section of the dbt page.
+    - dbt Core jobs that send OpenLineage events
+    - Custom OpenLineage jobs that send a `START` event when each run begins
+- **Completed runs**: The monitor evaluates the final duration when a run finishes. This includes deferrable Airflow tasks, Azure Data Factory pipelines, Databricks jobs, dbt Cloud models and tests, and Spark batch jobs. dbt Cloud jobs without a {{< ui >}}Run started{{< /ui >}} event are evaluated at completion if the webhook sends the {{< ui >}}Run completed{{< /ui >}} event.
+- **Recovery**: The monitor can recover when a later run finishes within the threshold or the learned bound.
 
 ## Example monitors
 
@@ -491,7 +570,7 @@ Detect rows dropped between a source table and its destination after a replicati
 
 1. Select {{< ui >}}Source to Target{{< /ui >}}, then choose the source table (for example, `POSTGRES_DB.PUBLIC.ORDERS`) and the target table (for example, `ANALYTICS_DB.PROD.ORDERS`).
 2. Select {{< ui >}}Row Count{{< /ui >}} as the metric type and set {{< ui >}}Format{{< /ui >}} to {{< ui >}}Difference{{< /ui >}}.
-3. Select {{< ui >}}Anomalies{{< /ui >}} as the detection method.
+3. Select {{< ui >}}Thresholds{{< /ui >}} as the detection method, set the comparison to {{< ui >}}less than{{< /ui >}}, and set the {{< ui >}}Alert threshold{{< /ui >}} to `0`. The monitor alerts when the target has fewer rows than the source.
 
 {{% /tab %}}
 {{% tab "Long-running job" %}}
@@ -508,11 +587,13 @@ Alert when a nightly job runs past its expected window, while the job is still r
 
 ## Annotate bounds
 
-For monitors using the **Anomaly** detection method, you can annotate bound ranges to provide feedback and improve the model over time. Unlike infrastructure metrics, data quality metrics are often business-specific, so use annotations to teach the model what behavior is normal for your data. For job duration monitors, use annotations to teach the model which job run durations are expected.
+For monitors using the {{< ui >}}Anomalies{{< /ui >}} detection method, you can annotate bound ranges to provide feedback and improve the model over time. Unlike infrastructure metrics, data quality metrics are often business-specific, so use annotations to teach the model what behavior is normal for your data. For Job duration monitors, use annotations to teach the model which job run durations are expected.
 
 {{< img src="/monitors/monitor_types/data_observability/annotate_bounds.png" alt="Hover menu for annotating a monitor bound." style="width:90%;" >}}
 
 On a monitor's status page, click {{< ui >}}Annotate Bounds{{< /ui >}}, select a time range on the chart, and choose one of the following annotations:
+
+<!-- vale Datadog.tense = NO -->
 
 | Annotation | Description |
 |---|---|
@@ -520,6 +601,8 @@ On a monitor's status page, click {{< ui >}}Annotate Bounds{{< /ui >}}, select a
 | {{< ui >}}Reset for now{{< /ui >}} | Mark behavior as OK, but alert if it happens again. |
 | {{< ui >}}Missed alert{{< /ui >}} | Contract bounds to alert on this behavior. |
 | {{< ui >}}Ignore{{< /ui >}} | Exclude annotated data when modeling bounds. |
+
+<!-- vale Datadog.tense = YES -->
 
 ## Further Reading
 
@@ -533,7 +616,6 @@ On a monitor's status page, click {{< ui >}}Annotate Bounds{{< /ui >}}, select a
 [6]: https://app.datadoghq.com/monitors/create/data-quality
 [7]: https://app.datadoghq.com/data-obs/monitors
 [8]: /monitors/configuration/?tab=thresholdalert#thresholds
-[9]: /help/
 [10]: /api/latest/data-observability/
 [11]: https://app.datadoghq.com/monitors/create/schema-change
 [12]: https://app.datadoghq.com/data-obs/schema-changes
@@ -541,3 +623,9 @@ On a monitor's status page, click {{< ui >}}Annotate Bounds{{< /ui >}}, select a
 [14]: /data_observability/jobs_monitoring/
 [15]: https://app.datadoghq.com/data-obs/monitors/create/data-jobs
 [16]: /data_observability/jobs_monitoring/openlineage/
+[17]: /data_observability/quality_monitoring/guides/anomaly_detection/#training-period
+[18]: /data_observability/quality_monitoring/guides/anomaly_detection/#model-instructions
+[19]: /api/latest/monitors/
+[21]: /data_observability/jobs_monitoring/dbt/#configure-webhooks
+[24]: /data_observability/quality_monitoring/transactional_databases/postgres/
+[25]: /data_observability/quality_monitoring/data_warehouses/clickhouse/

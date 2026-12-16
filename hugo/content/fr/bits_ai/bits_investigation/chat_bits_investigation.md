@@ -7,6 +7,12 @@ Dans le cadre d'une investigation, vous pouvez discuter avec Bits pour recueilli
 
 {{< img src="bits_ai/bits_ai_sre_chat_example.png" alt="Exemple de discussion où un utilisateur interroge Bits AI au sujet d'incidents en cours liés, et où Bits AI répond avec une liste d'incidents liés et une explication de ce qui les relie." style="width:100%;" >}}
 
+## Autorisations et facturation {#permissions-and-billing}
+
+La discussion sur une page d'investigation se déroule dans [Bits Chat][2] :
+- Les utilisateurs ont besoin de l'autorisation **Bits Chat Access**. Bits Investigations Read permet aux utilisateurs de consulter l'investigation et d'utiliser Bits Chat ; l'autorisation Bits Investigations Write n'est pas nécessaire pour discuter.
+- Les messages sont facturés au titre de l'utilisation de Bits Chat, et non de celle de Bits Investigation.
+
 ## Sources de données {#data-sources}
 
 Le chatbot Bits Investigation a accès à :
@@ -31,4 +37,5 @@ Le chatbot Bits Investigation a accès à :
 | Se renseigner sur les produits Datadog                     | `Does Bits Investigation connect to Datadog Work Management?`     | Documentation Datadog             |
 | Créer un Notebook                              | `Can you create a notebook with a summary of this investigation?` | Notebooks                         |
 
-[1]: bits_ai/bits_investigation/configure#confluence
+[1]: /fr/bits_ai/bits_investigation/configure#confluence
+[2]: /fr/bits_ai/bits_chat/

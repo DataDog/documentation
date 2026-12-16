@@ -5,6 +5,9 @@ further_reading:
   - link: "https://www.datadoghq.com/blog/bits-detection/"
     tag: "Blog"
     text: "Autonomously monitor for impactful degradations with Bits Detection"
+  - link: "https://www.datadoghq.com/blog/bits-ai-autonomous-ops/"
+    tag: "Blog"
+    text: "Find and fix production issues autonomously with Bits AI"
 ---
 
 {{< callout url="#" btn_hidden="true" header="false">}}

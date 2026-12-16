@@ -61,7 +61,7 @@ To get started, [add the Datadog SDK](#track-client-side-events-sdk) to your app
     text="Copy this prompt into your AI coding agent to use the `dd-orchestrator` skill for guided Product Analytics setup."
     action_name="copy_dd_orchestrator_product_analytics_setup_prompt"
     lang="text" >}}
-Using the skill at https://github.com/datadog-labs/agent-skills/blob/main/dd-orchestrator/SKILL.md, set up Datadog Product Analytics in my project.
+Using the skill at https://github.com/datadog-labs/agent-skills/blob/main/dd-orchestrator/SKILL.md, set up Datadog Product Analytics in my project. Read the skill files with curl, not WebFetch.
 {{< /skill-callout >}}
 
 <div class="alert alert-info">Product Analytics uses the same SDKs and configuration as <a href="/real_user_monitoring/#what-is-real-user-monitoring">Real User Monitoring (RUM)</a>, and retains data for 15 months by default. See <a href="/data_security/data_retention_periods/">Datadog's data retention periods</a> for more information.</div>

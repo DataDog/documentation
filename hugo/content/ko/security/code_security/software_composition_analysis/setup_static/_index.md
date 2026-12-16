@@ -42,6 +42,8 @@ Datadog SCA는 의존성 매니페스트(락파일 및 기타 지원되는 매�
 | Rust       | Cargo             | `cargo.lock`                             |
 | Swift      | SwiftPM           | `Package.swift`, `Package.resolved`      |
 
+정적 SCA는 지원되는 종속성 매니페스트 및 잠금 파일에 나열된 라이브러리의 취약점을 탐지합니다. 정적 SCA는 PHP 인터프리터나 JVM과 같이 Go 및 .NET 이외의 언어 런타임에 있는 취약점은 탐지하지 않습니다. 언어 런타임의 적용 범위는 [구성 요소 유형별 탐지 범위][28]를 참조하세요.
+
 **참고:** `packages.lock.json` 파일과 `.csproj` 파일이 모두 있는 경우, `packages.lock.json` 파일이 우선하며 버전을 더 정확하게 결정할 수 있습니다.
 
 ## 락파일 없이 스캔 {#lockfile-less-scanning}
@@ -91,7 +93,7 @@ Datadog Software Composition Analysis는 [`datadog-ci` CLI][8]를 사용하여 C
     {{< nextlink href="security/code_security/software_composition_analysis/setup_static/github_actions" >}}GitHub Actions{{< /nextlink >}}
     {{< nextlink href="security/code_security/software_composition_analysis/setup_static/gitlab_ci" >}}GitLab CI/CD{{< /nextlink >}}
     {{< nextlink href="security/code_security/software_composition_analysis/setup_static/azure_devops" >}}Azure DevOps{{< /nextlink >}}
-    {{< nextlink href="security/code_security/software_composition_analysis/setup_static/generic_ci_providers" >}}일반 CI 제공업체{{< /nextlink >}}
+    {{< nextlink href="security/code_security/software_composition_analysis/setup_static/generic_ci_providers" >}}일반적인 CI 공급자{{< /nextlink >}}
 {{< /whatsnext >}}
 
 Java 프로젝트에서 Maven 또는 Gradle 매니페스트를 사용하는 대신 타사 JAR을 리포지토리에 직접 체크인하는 경우, [Java JAR 디렉터리 스캔][27]을 참조하세요.
@@ -233,7 +235,7 @@ Datadog은 팀이 의존성의 취약한 코드 경로가 애플리케이션 코
 
 ## 데이터 보존 {#data-retention}
 
-Datadog은 발견 사항을 [데이터 보존 기간](https://docs.datadoghq.com/ko/data_security/data_retention_periods/)에 따라 저장합니다. Datadog은 고객 소스 코드를 저장 또는 보존하지 않습니다.
+Datadog은 발견 사항을 당사 [데이터 보존 기간](https://docs.datadoghq.com/ko/data_security/data_retention_periods/)에 따라 저장합니다. Datadog은 고객 소스 코드를 저장 또는 보존하지 않습니다.
 
 ## 추가 자료 {#further-reading}
 
@@ -242,7 +244,7 @@ Datadog은 발견 사항을 [데이터 보존 기간](https://docs.datadoghq.com
 {{< /whatsnext >}}
 
 {{< whatsnext desc="리포지토리에 대한 기타 Code Security 스캔:">}}
-    {{< nextlink href="/security/code_security/static_analysis/" >}}Static Code Analysis(SAST){{< /nextlink >}}
+    {{< nextlink href="/security/code_security/static_analysis/" >}}정적 코드 분석(SAST){{< /nextlink >}}
     {{< nextlink href="/security/cloud_security_management/iac_scanning/" >}}Infrastructure as Code(IaC){{< /nextlink >}}
     {{< nextlink href="/security/code_security/secret_scanning/" >}}Secrets Scanning{{< /nextlink >}}
 {{< /whatsnext >}}
@@ -276,3 +278,4 @@ Datadog은 발견 사항을 [데이터 보존 기간](https://docs.datadoghq.com
 [102]: https://docs.datadoghq.com/ko/internal_developer_portal/catalog/entity_model/?tab=v30#codelocations
 [103]: https://docs.datadoghq.com/ko/data_security/data_retention_periods/
 [27]: /ko/security/code_security/troubleshooting/#scan-java-jar-directories
+[28]: /ko/security/code_security/software_composition_analysis/#detection-coverage-by-component-type

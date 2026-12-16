@@ -154,7 +154,7 @@ Take the action listed for each of the following errors:
 
 `Configuration is invalid.`
 : **Description**: The deployed pipeline failed validation.
-: **Impact**: The previous pipeline stops, and no data flows through that Worker. The Worker reports `status:errored`.
+: **Impact**: The previous pipeline stops, and no data is sent through it. The Worker reports `status:errored`.
 : **Action**: Check the `errors` field in the log for details, then fix and redeploy the pipeline in the Observability Pipelines UI. The Worker doesn't retry the invalid version, but it loads the next valid version it receives. If the issue persists, contact [Datadog support][1].
 
 `Failed to reload remote configuration.`
