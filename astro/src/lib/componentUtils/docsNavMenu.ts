@@ -175,6 +175,8 @@ export interface DocsNavHrefOptions {
  * between them stays on Astro, even on a preview branch. Everything else goes
  * to Hugo. Without a `site` (as in component tests), Astro links stay
  * root-relative.
+ *
+ * TODO(WEB-11075): Revisit how this decides which links go to Astro.
  */
 export function resolveDocsNavHref(
   href: string | null,

@@ -1,6 +1,9 @@
 /**
  * The paths of the pages in the `en` content collection, which the nav links to
  * on the Astro site rather than on Hugo (see `resolveDocsNavHref`).
+ *
+ * TODO(WEB-11075): Consider marking Astro pages in the nav YAML instead, which
+ * Hugo could also use to link to them.
  */
 import { getCollection } from "astro:content";
 
