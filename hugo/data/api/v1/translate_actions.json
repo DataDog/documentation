@@ -936,7 +936,7 @@
     "request_schema_description": "Object describing the synthetics tests to trigger."
   },
   "FetchUptimes": {
-    "description": "Fetch uptime for multiple Synthetic tests by ID.",
+    "description": "Return uptime for one or more Synthetic test public IDs. The start must\nbe within the last 460 days and earlier than the end. The end cannot\nfall on a future UTC date. Each request can span up to 365 days.",
     "summary": "Fetch uptime for multiple tests",
     "request_description": "Public ID list of the Synthetic tests and timeframe.",
     "request_schema_description": "Object containing IDs of Synthetic tests and a timeframe."

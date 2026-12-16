@@ -20399,20 +20399,20 @@ components:
       properties:
         from_ts:
           description: Timestamp in seconds (Unix epoch) for the start of uptime.
-          example: 0
+          example: 1797292800
           format: int64
           type: integer
         public_ids:
-          description: An array of Synthetic test IDs you want uptimes for.
-          example: []
+          description: At least one Synthetic test public ID.
+          example: ["abc-def-234"]
           items:
             description: A Synthetic test ID.
-            example: "abc-def-123"
+            example: "abc-def-234"
             type: string
           type: array
         to_ts:
           description: Timestamp in seconds (Unix epoch) for the end of uptime.
-          example: 0
+          example: 1797379200
           format: int64
           type: integer
       required:
@@ -42335,18 +42335,22 @@ paths:
           - synthetics_write
   /api/v1/synthetics/tests/uptimes:
     post:
-      description: Fetch uptime for multiple Synthetic tests by ID.
+      description: |-
+        Return uptime for one or more Synthetic test public IDs. The start must
+        be within the last 460 days and earlier than the end. The end cannot
+        fall on a future UTC date. Each request can span up to 365 days.
       operationId: FetchUptimes
       requestBody:
         content:
           application/json:
             examples:
               default:
+                summary: Fetch uptime for a one-day window
                 value:
-                  from_ts: 1726041488
+                  from_ts: 1797292800
                   public_ids:
-                    - "abc-def-123"
-                  to_ts: 1726127888
+                    - "abc-def-234"
+                  to_ts: 1797379200
             schema:
               $ref: "#/components/schemas/SyntheticsFetchUptimesPayload"
         description: Public ID list of the Synthetic tests and timeframe.
@@ -42358,15 +42362,15 @@ paths:
               examples:
                 default:
                   value:
-                    - from_ts: 1726041488
+                    - from_ts: 1797292800
                       overall:
                         group: "name"
                         history:
-                          - [1726041488, 0]
+                          - [1797292800, 0]
                         span_precision: 2.0
                         uptime: 99.99
-                      public_id: abc-def-123
-                      to_ts: 1726127888
+                      public_id: abc-def-234
+                      to_ts: 1797379200
               schema:
                 items:
                   $ref: "#/components/schemas/SyntheticsTestUptime"
