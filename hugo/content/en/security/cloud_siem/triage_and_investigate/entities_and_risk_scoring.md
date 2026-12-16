@@ -109,9 +109,9 @@ A suggested workflow appears after you [create a workflow from its blueprint][13
 To run a workflow on an entity:
 
 1. Click an entity in [Entity Risks][4] to open the entity side panel.
-1. Click the {{< ui >}}Workflows{{< /ui >}} tab.
-1. Under {{< ui >}}Suggested{{< /ui >}}, click {{< ui >}}Run Workflow{{< /ui >}} next to the workflow you want to run. If the workflow isn't listed, click {{< ui >}}Search and Run Workflows{{< /ui >}}, then search for and select a workflow.
-1. If the workflow requires input variables, enter the values, then click {{< ui >}}Run{{< /ui >}}.
+2. Click the {{< ui >}}Workflows{{< /ui >}} tab.
+3. Under {{< ui >}}Suggested{{< /ui >}}, click {{< ui >}}Run Workflow{{< /ui >}} next to the workflow you want to run. If the workflow isn't listed, click {{< ui >}}Search and Run Workflows{{< /ui >}}, then search for and select a workflow.
+4. If the workflow requires input variables, enter the values, then click {{< ui >}}Run{{< /ui >}}.
 
 The workflow runs against the selected entity. The {{< ui >}}History{{< /ui >}} section lists the workflows previously run on the entity.
 
