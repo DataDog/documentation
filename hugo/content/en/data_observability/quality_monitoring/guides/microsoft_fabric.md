@@ -67,7 +67,7 @@ For each workspace you want to monitor:
 3. Enter the name of the app registration that the Datadog Azure integration uses.
 4. Select {{< ui >}}Contributor{{< /ui >}}, then click {{< ui >}}Add{{< /ui >}}.
 
-The Contributor role covers every Data Observability feature for Fabric, including Warehouse query history from [Query Insights][7] and pipeline lineage.
+The Contributor role covers every Data Observability feature for Fabric, including Warehouse query history from [Query Insights][7] and pipeline lineage. The exception is shared cloud connections: Fabric connections don't inherit workspace roles, so for lineage through pipelines that use them, also give the app registration the User role on each connection. See [Grant access to shared connections][10].
 
 **Note**: The Contributor role includes write access to the items in the workspace. Datadog only reads from Fabric; it doesn't change your Fabric items or data.
 
@@ -198,3 +198,4 @@ Fabric limits how many requests an identity can make, and rejects requests when 
 [7]: https://learn.microsoft.com/fabric/data-warehouse/query-insights
 [8]: https://app.datadoghq.com/data-obs/settings/integrations
 [9]: https://app.datadoghq.com/data-obs/catalog
+[10]: /data_observability/jobs_monitoring/fabric_data_factory/#grant-access-to-shared-connections

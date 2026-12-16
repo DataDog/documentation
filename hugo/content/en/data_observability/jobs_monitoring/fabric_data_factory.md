@@ -35,6 +35,30 @@ Datadog also derives lineage from each pipeline's definition, connecting the pip
 
 To see the Spark runs that notebook activities start, also turn on {{< ui >}}Collect Spark job runs{{< /ui >}}. See [Jobs Monitoring for Microsoft Fabric Spark][4].
 
+### Grant access to shared connections
+
+Copy activities can reach their source or destination through a shared cloud connection, created under {{< ui >}}Manage connections and gateways{{< /ui >}} in Fabric. Fabric connections don't inherit workspace roles, so to show these sources and destinations in lineage, give the app registration the User role on each shared connection that your pipelines use:
+
+1. In Fabric, click {{< ui >}}Settings{{< /ui >}} (gear icon) > {{< ui >}}Manage connections and gateways{{< /ui >}}.
+2. On the {{< ui >}}Connections{{< /ui >}} tab, select the connection, then click {{< ui >}}Manage users{{< /ui >}}.
+3. Enter the name of the app registration that the Datadog Azure integration uses, select {{< ui >}}User{{< /ui >}}, and click {{< ui >}}Share{{< /ui >}}.
+
+To assign the role with the Fabric REST API, call [Add Connection Role Assignment][9] for each connection, with the object ID of the app registration's service principal:
+
+```http
+POST https://api.fabric.microsoft.com/v1/connections/<CONNECTION_ID>/roleAssignments
+
+{
+  "principal": {
+    "id": "<SERVICE_PRINCIPAL_OBJECT_ID>",
+    "type": "ServicePrincipal"
+  },
+  "role": "User"
+}
+```
+
+Datadog reads only each connection's type, server, and database. It never reads or stores the connection's credentials. Connections defined inside a pipeline don't need a role assignment.
+
 ## What Datadog collects
 
 Datadog collects new pipeline runs every few minutes, including runs from up to 18 hours before you turn on collection. For each pipeline run, Datadog reports:
@@ -64,6 +88,13 @@ Datadog reads each pipeline's definition to find the Lakehouse and Warehouse tab
 
 Reading a pipeline's definition requires the Contributor role on its workspace. Pipelines that Datadog can't read the definition of still report runs, without lineage.
 
+For Copy activities that use a [shared cloud connection](#grant-access-to-shared-connections), Datadog also reads the connection to find its server and database. Lineage then shows the connection's source or destination, such as an Azure SQL database upstream of the Lakehouse table that a Copy activity loads. Datadog resolves shared connections of these types:
+
+- SQL Server and Azure SQL Database
+- Fabric Lakehouse
+- Fabric Warehouse and SQL analytics endpoint
+- Azure Data Lake Storage and Azure Blob Storage
+
 To see the lineage for a pipeline, open [Lineage][5] and anchor on the pipeline. The graph shows the tables the pipeline reads upstream and the tables it writes downstream. Tables in Lakehouses and Warehouses that Datadog monitors show their metadata and monitors in the graph. See [Microsoft Fabric Lakehouse][6] and [Microsoft Fabric Warehouse][7].
 
 {{< img src="data_observability/fabric/data_obs_fabric_pipeline_lineage.png" alt="The Lineage graph anchored on a Fabric Data Factory pipeline, with the tables it reads on the left and the tables it writes on the right." style="width:100%;" >}}
@@ -92,11 +123,17 @@ For authentication errors, missing workspaces, and throttling, see [Troubleshoot
 
 If the Microsoft Fabric account card reports `Runs are collected without lineage for <N> pipelines`, Datadog can't read those pipelines' definitions. Give the app registration the Contributor role on their workspaces.
 
-Pipelines whose activities don't read or write Lakehouse or Warehouse tables appear as job runs without lineage.
+If a Copy activity's source or destination is missing from lineage and uses a shared cloud connection, check that the app registration has the User role on that connection. See [Grant access to shared connections](#grant-access-to-shared-connections). The Microsoft Fabric account card shows a warning with the IDs of the connections Datadog can't read. Fabric doesn't return connection names to identities without access, so find each ID under {{< ui >}}Manage connections and gateways{{< /ui >}}.
+
+Pipelines whose activities don't read or write tables or files that Datadog can identify appear as job runs without lineage.
 
 ### Older runs are missing
 
 Fabric keeps a limited number of recent runs for each pipeline. Datadog collects runs from up to 18 hours before you turn on collection, but runs that Fabric no longer lists can't be collected.
+
+## Limitations
+
+- For shared cloud connections, Datadog derives lineage from Copy activities only. Script and Stored procedure activities that use a shared connection appear without lineage.
 
 ## Further reading
 
@@ -110,3 +147,4 @@ Fabric keeps a limited number of recent runs for each pipeline. Datadog collects
 [6]: /data_observability/quality_monitoring/data_lakes/fabric_lakehouse/
 [7]: /data_observability/quality_monitoring/data_warehouses/fabric/
 [8]: /data_observability/quality_monitoring/guides/microsoft_fabric/#troubleshooting
+[9]: https://learn.microsoft.com/rest/api/fabric/core/connections/add-connection-role-assignment
