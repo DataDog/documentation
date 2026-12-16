@@ -47,7 +47,7 @@ SCFW evaluates packages in one of two evaluation modes, which are separate from 
 - macOS or a common Linux distribution. Windows is not supported.
 - For Datadog evaluation mode, a Datadog API key and application key. See [Configure your environment](/security/code_security/supply_chain_firewall/install_cli/#configure-your-environment).
 - Package manager versions listed in [Compatibility](#compatibility).
-- SCFW 4.0.0 or later. Proxy mode requires SCFW 4.2.0 or later, and pnpm, Yarn, and Bun require SCFW 4.2.1 or later.
+- SCFW 4.0.0 or later.
 
 ## Capabilities
 
