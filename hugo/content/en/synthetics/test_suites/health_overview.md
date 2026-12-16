@@ -19,10 +19,10 @@ Use the Health Overview to see how reliable your test suites have been over time
 
 Key features include:
 
-- **Rankings** show which test suites, teams, services, or environments stand out for reliability and real-user traffic.
-- **Breakdown over time** compares the number of breached test suites week by week.
-- **SLO status by test suite** compares the test suites in one team, service, or environment over time.
-- **SLO details** show the target, remaining error budget, uptime, and the tests that contributed most to downtime.
+- **Rankings**: See which test suites, teams, services, or environments stand out for reliability and traffic.
+- **Breakdown over time**: Compare the number of breached test suites week by week.
+- **SLO status by test suite**: Compare the test suites in one team, service, or environment over time.
+- **SLO details**: View the target, remaining error budget, uptime, and the tests that contributed most to downtime.
 
 {{< img src="synthetics/test_suites/test_suites_health_overview.png" alt="The Health Overview page, with a banner showing the share of tests in test suites, View by options and a time range selector, and rankings of test suites by traffic and remaining error budget." style="width:100%;" >}}
 
@@ -31,7 +31,7 @@ Key features include:
 - The Health Overview includes only tests that belong to a [test suite][2].
 - Reliability data comes from the SLO that Datadog creates automatically for each test suite. The default SLO target is 99.9%. Custom SLOs are not included.
 - The history for a test suite starts when the test suite is created. Data from before that date is not available.
-- The real-user traffic ranking requires [Journey Monitoring][3].
+- The real-user traffic ranking in the {{< ui >}}Test Suites{{< /ui >}} view requires [Journey Monitoring][3].
 
 <!-- TODO: Add site availability and required permissions after confirming with the PM. -->
 
@@ -55,11 +55,13 @@ When you view by {{< ui >}}Services{{< /ui >}}, {{< ui >}}Teams{{< /ui >}}, or {
 
 | Ranking | Description |
 |---|---|
+| {{< ui >}}Highest traffic{{< /ui >}} | The groups whose breached test suites got the most APM hits in the selected time range. |
 | {{< ui >}}Highest number of breached suites{{< /ui >}} | The groups with the most breached test suites in the selected time range. |
 | {{< ui >}}Lowest number of breached suites{{< /ui >}} | The groups with the fewest breached test suites in the selected time range. |
-| {{< ui >}}Highest traffic{{< /ui >}} | The groups with the most real-user traffic across their breached test suites. |
 
 To rank individual test suites within the selected grouping instead, select {{< ui >}}Top Suites{{< /ui >}}.
+
+{{< img src="synthetics/test_suites/test_suites_health_overview_rankings.png" alt="The Health Overview rankings when viewing by Services, with cards for Highest traffic, Highest number of breached suites, and Lowest number of breached suites." style="width:100%;" >}}
 
 When you view by {{< ui >}}Test Suites{{< /ui >}}:
 
@@ -69,9 +71,9 @@ When you view by {{< ui >}}Test Suites{{< /ui >}}:
 | {{< ui >}}Lowest remaining error budget{{< /ui >}} | The test suites with the lowest median remaining error budget, where reliability is furthest from the SLO target. |
 | {{< ui >}}Highest remaining error budget{{< /ui >}} | The test suites with the highest median remaining error budget, where reliability has most consistently exceeded the SLO target. |
 
-The {{< ui >}}Highest traffic{{< /ui >}} ranking uses up to 30 days of traffic data and requires [Journey Monitoring][3].
+In the {{< ui >}}Test Suites{{< /ui >}} view, {{< ui >}}Highest traffic{{< /ui >}} uses up to 30 days of real-user traffic data. It requires [Journey Monitoring][3].
 
-<!-- TODO: Confirm how a breach is counted. Add a screenshot. -->
+<!-- TODO: Confirm how a breach is counted. Confirm the traffic source for each view: the grouped views say "APM hits," while the Test Suites view says real-user traffic (Journey Monitoring). Confirm whether the Top Suites toggle is still available. -->
 
 ## Breakdown over time
 
