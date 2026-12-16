@@ -363,7 +363,7 @@ The Agent maintains socket files at `/var/run/datadog/apm.socket` and `/var/run/
 
 <div class="alert alert-info">Log collection with the <code>json-file</code> log driver requires Datadog Agent 7.87.0+.</div>
 
-The Agent daemon collects logs from containers that use the `json-file` log driver. ECS writes the logs of each of these containers to a directory on the instance. A log driver volume gives the Agent container read access to these directories.
+The daemon Agent collects logs from containers that use the `json-file` log driver. ECS writes the logs of each of these containers to a directory on the instance. A log driver volume gives the Agent container read access to these directories.
 
 Consult the sample [datadog-agent-ecs-managed-instances-daemon-logs.json][38] file for a complete daemon task definition.
 
@@ -408,7 +408,7 @@ Consult the sample [datadog-agent-ecs-managed-instances-daemon-logs.json][38] fi
 }
 ```
 
-The Agent reads the logs from `/var/log/ecs/json-file`, so mount the volume at that path. To register the daemon task definition, use a version of the AWS CLI or SDK that supports `logDriverVolumeConfiguration`.
+The Agent reads the logs from `/var/log/ecs/json-file`, so mount the volume at that path. To register the daemon task definition, use AWS CLI v2.39.4 or later, or an AWS SDK version that supports `logDriverVolumeConfiguration`.
 
 **Update the application task definitions** to use the `json-file` log driver. For each container whose logs you want to collect, set `logConfiguration`:
 
@@ -426,13 +426,18 @@ The Agent reads the logs from `/var/log/ecs/json-file`, so mount the volume at t
 }
 ```
 
-Register the updated task definitions, then update the daemon and your services to use the new revisions. Updating a daemon starts a rolling deployment that drains and replaces the container instances. For more information, see [Amazon ECS Managed Daemons][41].
+Register the updated task definitions, then update the daemon and your services to use the new revisions. For more information, see [Amazon ECS Managed Daemons][41].
 
-The Agent tags the logs with the tags of the container, such as its ECS task, service, and cluster.
+<div class="alert alert-warning">Updating a daemon starts a rolling deployment that drains and replaces the container instances.</div>
+
+The Agent applies each container's tags, such as its ECS task, service, and cluster, to that container's logs.
 
 #### Containers that use another log driver
 
-The Agent collects logs only from containers that use the `json-file` log driver. When `DD_LOGS_CONFIG_CONTAINER_COLLECT_ALL` is `true`, the Agent logs a warning and reports an error in the Agent status for each container that uses another log driver, such as `awslogs`. To avoid these messages, [exclude those containers from log collection][39], or leave `DD_LOGS_CONFIG_CONTAINER_COLLECT_ALL` unset and configure logs for individual containers with [Autodiscovery labels][40].
+The Agent collects logs only from containers that use the `json-file` log driver. When `DD_LOGS_CONFIG_CONTAINER_COLLECT_ALL` is `true`, the Agent flags each container that uses another log driver, such as `awslogs`. For each of these containers, the Agent writes a warning to its log and reports an error in the Agent status. To avoid these messages, do one of the following:
+
+- [Exclude those containers from log collection][39].
+- Leave `DD_LOGS_CONFIG_CONTAINER_COLLECT_ALL` unset, and configure logs for individual containers with [Autodiscovery labels][40].
 
 To collect logs from containers that use another log driver, use one of the following alternatives:
 
