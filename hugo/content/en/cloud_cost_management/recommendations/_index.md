@@ -1075,18 +1075,11 @@ You can act on recommendations to save money and optimize costs. Cloud Cost Reco
 
 ## Track recommendations as work items
 
-Track recommendations in [Datadog Work Management][21] to assign remediation work and follow it to completion. Each tracked recommendation has its own work item. You can also add a third-party ticket to the work item, so teams can work in the tool they already use. For supported tools and setup, see [Third party tickets][24].
+Track recommendations in [Datadog Work Management][21] to assign remediation work and follow it to completion. Each tracked recommendation has its own work item. You can also add a third-party ticket to the work item (like Jira, Linear and ServiceNow), so teams can work in the tool they already use. For supported tools and setup, see [Third party tickets][24].
 
-A recommendation's status always matches its work item's status. When you change a recommendation's status or dismiss it, Datadog updates the work item, and the reverse:
+A recommendation's status always matches its work item's status. When you change a recommendation's status or dismiss it, Datadog updates the work item, and vice versa.
 
-| Recommendation status | Work Management status |
-|--------|-------------|
-| {{< ui >}}Open{{< /ui >}} | Open |
-| {{< ui >}}In Progress{{< /ui >}} | In Progress |
-| {{< ui >}}Completed{{< /ui >}} | Closed |
-| {{< ui >}}Dismissed{{< /ui >}} | Closed |
-
-If the work item's third-party ticket syncs status in both directions, status changes in that tool also update the recommendation.
+If the work item's third-party ticket has [Two-Way Data Syncing][24] enabled, changes in that tool also update the recommendation's work item and status.
 
 ### Track a single recommendation
 
@@ -1096,27 +1089,21 @@ If the work item's third-party ticket syncs status in both directions, status ch
    - If the recommendation has a ticket, the button shows it, such as `Work Item: <KEY>` or a Jira issue key. Click it to open the ticket.
 1. In the form, create a ticket. For a third-party ticket, you can instead link an existing one from the {{< ui >}}Add to Existing{{< /ui >}} tab.
 
-Adding a third-party ticket to a recommendation that has no work item first creates the work item, then attaches the ticket to it.
-
 To see all of a recommendation's tickets, click the arrow next to the tracking button. The menu lists the recommendation's tickets. Below them are options to add a ticket in each tool that doesn't have one yet.
 
 You can unlink a Jira or Linear issue from this menu. ServiceNow tickets can't be unlinked. For ServiceNow, you can link only existing Incidents. New ServiceNow tickets are Incidents, or Security Incidents when the Work Management project sends work items to Security Incident Response.
 
 ### Track recommendations in bulk
 
-1. In {{< ui >}}Active Recommendations{{< /ui >}}, select the recommendations to track.
+1. In the table, select the recommendations to track.
 1. In the toolbar above the table, choose {{< ui >}}Create Work Item{{< /ui >}}, or an option for a ticketing tool, such as {{< ui >}}Add Jira Issue{{< /ui >}}.
 1. For a third-party ticket, create a ticket from the {{< ui >}}Create New{{< /ui >}} tab, or link an existing one from the {{< ui >}}Add to Existing{{< /ui >}} tab.
 
-Datadog creates a parent work item that groups the selection, with one child work item for each selected recommendation. A third-party ticket is attached to the parent work item. A recommendation that already has a work item has it moved under the new parent and into the selected project. A notification links to the parent work item when the operation completes.
-
-Linking an existing ticket fails in either of these cases:
-- The ticket is already linked to another work item.
-- The parent work item already has a different ticket in that tool.
+Datadog creates a parent work item that groups the selection, with one child work item for each selected recommendation. A third-party ticket is attached to the parent work item. A recommendation that already has a work item has it moved under the new parent and into the selected project.
 
 ### View linked tickets
 
-- **{{< ui >}}Link{{< /ui >}} column**: In {{< ui >}}Active Recommendations{{< /ui >}}, the {{< ui >}}Link{{< /ui >}} column shows the third-party tickets linked to each recommendation and its parent work item. When a recommendation has several tickets in the same tool, click the icon to list them.
+- **{{< ui >}}Link{{< /ui >}} column**: In the table, the {{< ui >}}Link{{< /ui >}} column shows the third-party tickets linked to each recommendation and its parent work item. When a recommendation has several tickets in the same tool, click the icon to list them.
 - **Side panel**: The tracking button menu lists the recommendation's own tickets, then its parent's tickets, labeled `Parent: <KEY>`. ServiceNow tickets show as `ServiceNow ticket` instead of a key.
 
 To filter recommendations by linked ticket, query the following attributes in the search bar:
