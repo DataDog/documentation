@@ -44,6 +44,7 @@ import {
 } from "@components/WhatsNext/plaintext/WhatsNext";
 import { resolvePlaintextDocHref } from "@lib/plaintext/rewriteDocLink";
 import { IMAGES_URL } from "@config/images";
+import type { Locale } from "@lib/i18n/locale";
 
 /**
  * Adapts a parsed Markdoc tag node into its plaintext-twin equivalent. Most
@@ -62,6 +63,8 @@ export interface TwinRenderOptions {
    * Omitted in tests that don't care about URLs, which leaves hrefs relative.
    */
   site?: string | URL;
+  /** The page's locale, for the text the twins add. Defaults to `en`. */
+  lang?: Locale;
 }
 
 const attr = (node: MarkdocNode, name: string): unknown =>
@@ -167,6 +170,7 @@ function buildTwinAdapters(
           ),
           children: descend(nextLinkChildren(nextLink)),
         })),
+        { lang: options.lang },
       ),
 
     x: () => checkmarkNode(),

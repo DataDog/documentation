@@ -23,6 +23,7 @@
 import Markdoc from "@markdoc/markdoc";
 import type { Node, Config } from "@markdoc/markdoc";
 import { rewriteInternalDocLink } from "@lib/plaintext/rewriteDocLink";
+import type { Locale } from "@lib/i18n/locale";
 import {
   nextLinkChildren,
   nextLinkTags,
@@ -188,9 +189,10 @@ export function processNodes(
   resolvePartial: PartialResolver | undefined,
   seenPartials: Set<string>,
   rewriteHref: HrefRewriter = keepHref,
+  lang: Locale = "en",
 ): Node[] {
   return nodes.flatMap((node) =>
-    processNode(node, config, resolvePartial, seenPartials, rewriteHref),
+    processNode(node, config, resolvePartial, seenPartials, rewriteHref, lang),
   );
 }
 
@@ -200,6 +202,7 @@ function processNode(
   resolvePartial: PartialResolver | undefined,
   seenPartials: Set<string>,
   rewriteHref: HrefRewriter = keepHref,
+  lang: Locale = "en",
 ): Node[] {
   if (node.type === "comment") {
     return [];
@@ -212,7 +215,14 @@ function processNode(
     return [node];
   }
   if (node.type === "tag" && node.tag === "if") {
-    return processIf(node, config, resolvePartial, seenPartials, rewriteHref);
+    return processIf(
+      node,
+      config,
+      resolvePartial,
+      seenPartials,
+      rewriteHref,
+      lang,
+    );
   }
   if (node.type === "tag" && node.tag === "whats-next") {
     return processWhatsNext(
@@ -221,6 +231,7 @@ function processNode(
       resolvePartial,
       seenPartials,
       rewriteHref,
+      lang,
     );
   }
   if (node.type === "tag" && node.tag === "partial") {
@@ -230,6 +241,7 @@ function processNode(
       resolvePartial,
       seenPartials,
       rewriteHref,
+      lang,
     );
   }
   // Point internal doc links at their `.md` twin (external/asset/anchor links
@@ -252,6 +264,7 @@ function processNode(
       resolvePartial,
       seenPartials,
       rewriteHref,
+      lang,
     ),
   );
   // Drop paragraphs that held nothing but comments/whitespace (so stripping
@@ -277,6 +290,7 @@ function processWhatsNext(
   resolvePartial: PartialResolver | undefined,
   seenPartials: Set<string>,
   rewriteHref: HrefRewriter,
+  lang: Locale = "en",
 ): Node[] {
   node.children = processNodes(
     node.children ?? [],
@@ -284,6 +298,7 @@ function processWhatsNext(
     resolvePartial,
     seenPartials,
     rewriteHref,
+    lang,
   );
   const desc = node.attributes?.desc;
   return whatsNextNodes(
@@ -294,6 +309,7 @@ function processWhatsNext(
       ),
       children: nextLinkChildren(nextLink),
     })),
+    { lang },
   );
 }
 
@@ -303,6 +319,7 @@ function processIf(
   resolvePartial: PartialResolver | undefined,
   seenPartials: Set<string>,
   rewriteHref: HrefRewriter = keepHref,
+  lang: Locale = "en",
 ): Node[] {
   const condition = node.attributes?.primary;
   const truthy = Boolean(
@@ -329,6 +346,7 @@ function processIf(
     resolvePartial,
     seenPartials,
     rewriteHref,
+    lang,
   );
 }
 
@@ -338,6 +356,7 @@ function processPartial(
   resolvePartial: PartialResolver | undefined,
   seenPartials: Set<string>,
   rewriteHref: HrefRewriter = keepHref,
+  lang: Locale = "en",
 ): Node[] {
   const file = node.attributes?.file;
   if (typeof file !== "string" || !resolvePartial) {
@@ -360,5 +379,6 @@ function processPartial(
     resolvePartial,
     nextSeen,
     rewriteHref,
+    lang,
   );
 }

@@ -158,6 +158,7 @@ export const GET: APIRoute = async ({ params, url, site, redirect }) => {
       variables: valsByTraitId,
       title,
       resolvePartial,
+      lang: "en",
       rewriteHref: (href) => {
         // An in-page link stays in the page, so it keeps its plain href.
         if (href.startsWith("#") || href.startsWith("?")) return href;
@@ -178,7 +179,7 @@ export const GET: APIRoute = async ({ params, url, site, redirect }) => {
   } else {
     // Non-cdoc: render component plaintext twins and prepend the title as an H1
     // to mirror the HTML page.
-    text = `# ${title}\n\n${notePrefix}${renderMdocWithTwins(body, { site })}`;
+    text = `# ${title}\n\n${notePrefix}${renderMdocWithTwins(body, { site, lang: "en" })}`;
   }
 
   // Appended to whichever pipeline ran, as the HTML page renders it after the

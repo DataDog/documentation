@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { renderCdocPlaintext } from "./renderCdocPlaintext";
+import { useTranslations } from "@lib/i18n/i18n";
 import { FIXTURE_SDK_VERSIONS } from "../../../../tests/fixtures/api/sdkVersions";
 
 // The cdocs plaintext renderer: parse the `.mdoc` body, evaluate `if`/`else`
@@ -37,6 +38,25 @@ describe("renderCdocPlaintext", () => {
         "",
       ].join("\n"),
     );
+  });
+
+  it("writes whats-next's default lead-in in the page's locale", () => {
+    const body = [
+      "{% whats-next %}",
+      '{% next-link href="/logs/explorer/" %}Log Explorer{% /next-link %}',
+      "{% /whats-next %}",
+    ].join("\n");
+    const out = render(body, {}, { lang: "fr" });
+
+    expect(out).toBe(
+      [
+        `${useTranslations("fr")("additional_sentence")}:`,
+        "",
+        "- [Log Explorer](/logs/explorer.md)",
+        "",
+      ].join("\n"),
+    );
+    expect(out).not.toContain(useTranslations("en")("additional_sentence"));
   });
 
   it("keeps only the matching if branch", () => {
