@@ -27,6 +27,7 @@ Use Observability Pipelines' OpenTelemetry (OTel) source to collect logs or metr
 **Notes**:
 - If you are using the Agent's Collector, the OpenTelemetry Collector that runs alongside the Datadog Agent as a separate process, use the OpenTelemetry source to [send data to Observability Pipelines](#send-data-from-the-datadog-distribution-of-opentelemetry-collector-to-observability-pipelines).
 - If you are using the Splunk HEC Distribution of the OpenTelemetry Collector, use the [Splunk HEC source][4] to send logs to Observability Pipelines.
+- If you send logs or metrics from OTel Collectors to Workers on Kubernetes, read [Configure a Durable OpenTelemetry Collector Setup on Kubernetes][13] before you start sending data.
 
 ### When to use this source
 
@@ -270,3 +271,4 @@ To send metrics from the Agent's Collector:
 [10]: https://app.datadoghq.com/observability-pipelines
 [11]: /api/latest/observability-pipelines/
 [12]: https://registry.terraform.io/providers/datadog/datadog/latest/docs/resources/observability_pipeline
+[13]: /observability_pipelines/guide/configure_a_durable_otel_collector_setup_on_kubernetes/
