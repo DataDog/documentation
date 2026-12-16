@@ -1834,6 +1834,31 @@ menu:
       identifier: bits_ai_bits_security_analyst
       parent: bits_ai
       weight: 10
+    - name: Setup
+      url: bits_ai/bits_security_analyst/configure
+      identifier: bits_security_analyst_configure
+      parent: bits_ai_bits_security_analyst
+      weight: 1001
+    - name: Investigate Signals
+      url: bits_ai/bits_security_analyst/investigate_signals
+      identifier: bits_security_analyst_investigate_signals
+      parent: bits_ai_bits_security_analyst
+      weight: 1002
+    - name: Knowledge Sources
+      url: bits_ai/bits_security_analyst/knowledge_sources
+      identifier: bits_security_analyst_knowledge_sources
+      parent: bits_ai_bits_security_analyst
+      weight: 1003
+    - name: Respond
+      url: bits_ai/bits_security_analyst/respond
+      identifier: bits_security_analyst_respond
+      parent: bits_ai_bits_security_analyst
+      weight: 1004
+    - name: API and MCP
+      url: bits_ai/bits_security_analyst/mcp_api
+      identifier: bits_security_analyst_mcp_api
+      parent: bits_ai_bits_security_analyst
+      weight: 1005
     - name: Bits AI Settings
       url: bits_ai/bits_settings
       identifier: bits_ai_settings
@@ -6046,6 +6071,11 @@ menu:
       identifier: jobs_monitoring_azure_data_factory
       parent: data_jobs
       weight: 660000
+    - name: Fivetran
+      url: integrations/fivetran/#job-monitoring
+      identifier: jobs_monitoring_fivetran
+      parent: data_jobs
+      weight: 670000
     - name: Custom Jobs (OpenLineage)
       url: data_observability/jobs_monitoring/openlineage
       identifier: openlineage_integrations
@@ -8735,6 +8765,11 @@ menu:
       parent: cloud_siem_respond_and_report
       identifier: siem_security_operational_metrics
       weight: 401
+    - name: Bits Security Analyst
+      url: bits_ai/bits_security_analyst
+      parent: cloud_siem
+      identifier: siem_bits_security_analyst
+      weight: 5
     - name: Guides
       url: security/cloud_siem/guide/
       parent: cloud_siem
