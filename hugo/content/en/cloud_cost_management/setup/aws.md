@@ -316,7 +316,7 @@ To move an account from a Legacy CUR to CUR 2.0, navigate to [**Cloud Cost** > *
 
 #### Migrate with Terraform
 
-If you manage the account with the `datadog_aws_cur_config` resource, you can migrate it in one `terraform apply` with version X.Y.Z or later of the Datadog provider. Replace the `datadog_aws_cur_config` resource with a `removed` block, and add a [`datadog_integration_aws_account_ccm_config`][34] resource with `migrate_from_cloud_account_id` set to the `id` of the Legacy CUR resource:
+If you manage the account with the `datadog_aws_cur_config` resource, you can migrate it in one `terraform apply` with version 4.34.0 or later of the Datadog provider. Replace the `datadog_aws_cur_config` resource with a `removed` block, and add a [`datadog_integration_aws_account_ccm_config`][34] resource with `migrate_from_cloud_account_id` set to the `id` of the Legacy CUR resource:
 
 ```hcl
 removed {
