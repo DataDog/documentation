@@ -26,7 +26,7 @@ The [Supply Chain Firewall GitHub Action][5] installs Datadog's [Supply Chain Fi
 
 - A Datadog API key and application key, stored as [GitHub encrypted secrets][2].
 - A Linux or macOS runner.
-- A package manager listed in the `package-managers` input: `npm`, `pip`, or `poetry`.
+- A package manager listed in the `package-managers` input: `npm`, `pip`, `poetry`, `uv`, `yarn`, `pnpm`, or `bun`.
 
 ## Usage
 
@@ -99,7 +99,7 @@ To change this for your organization, set `behaviours.non_interactive_block_on_w
 | Input | Description | Default |
 |-------|-------------|---------|
 | `version` | The SCFW release to install. Use `"latest"` or pin to a specific v4 or later release (for example, `"4.0.0"`). | `latest` |
-| `package-managers` | Comma-separated list of package managers to inspect. Supported: `npm`, `pip`, `poetry`. | `npm,pip,poetry` |
+| `package-managers` | Comma-separated list of package managers to inspect. Supported: `npm`, `pip`, `poetry`, `uv` (SCFW 4.2.0 or later), `yarn`, `pnpm`, and `bun` (SCFW 4.2.1 or later). | `npm,pip,poetry` |
 | `error-on-block` | Fail the workflow step with a non-zero exit code when an installation is blocked. | `true` |
 | `dd-api-key` | Datadog API key used for policy evaluation and reporting. Use `${{ secrets.DD_API_KEY }}`. | Required |
 | `dd-app-key` | Datadog application key used for policy evaluation and reporting. Use `${{ secrets.DD_APP_KEY }}`. | Required |
