@@ -1,6 +1,6 @@
 ---
 title: Send OpenTelemetry Logs with Observability Pipelines
-description: A quick guide to send OpenTelemetry logs through Observability Pipelines to BYOC for Logs in less than 5 minutes
+description: Send OpenTelemetry logs through Observability Pipelines to BYOC for Logs in less than 5 minutes
 further_reading:
 - link: "/byoc-logs/quickstart/"
   tag: "Documentation"
@@ -53,7 +53,7 @@ docker run -d \
 
 ## Step 2: Create an Observability Pipeline with the API
 
-Create a pipeline with an OpenTelemetry source, a filter processor, and a BYOC for Logs destination. Replace `<YOUR_APP_KEY>` with your Datadog Application Key:
+Create a pipeline with an OpenTelemetry source, a filter processor, and a BYOC for Logs destination. Replace `<YOUR_APP_KEY>` with your Datadog application key:
 
 ```shell
 export DD_APP_KEY="<YOUR_APP_KEY>"

@@ -1,9 +1,9 @@
 ---
-title: Install BYOC for Logs on AWS EKS
+title: Install BYOC for Logs on Amazon EKS
 aliases:
 - /cloudprem/configure/aws_config/
 - /cloudprem/install/aws_eks/
-description: Learn how to install and configure BYOC for Logs on AWS EKS
+description: Learn how to install and configure BYOC for Logs on Amazon EKS
 further_reading:
 - link: "/byoc-logs/configure/ingress/"
   tag: "Documentation"
@@ -15,7 +15,7 @@ further_reading:
 
 ## Overview
 
-This document walks you through the process of configuring your AWS environment and installing BYOC (Bring Your Own Cloud) for Logs on AWS EKS.
+This page shows how to configure your AWS environment and install BYOC (Bring Your Own Cloud) for Logs on Amazon EKS.
 
 ## Prerequisites
 

@@ -19,7 +19,7 @@ Choose a deployment method before preparing your environment:
 
 | Method | Platforms | Connection to Datadog | Scope |
 |---|---|---|---|
-| [Datadog Operator][3] | AWS EKS | Reverse connection | New deployments with Operator v1.33.0 or later. Manages the engine and Workers for existing Observability Pipelines. |
+| [Datadog Operator][3] | Amazon EKS | Reverse connection | New deployments with Operator v1.33.0 or later. Manages the engine and Workers for existing Observability Pipelines. |
 | [BYOC and Worker Helm charts][4] | Amazon EKS, Google GKE, Azure AKS | Reverse connection; Ingress where supported by the platform guide | Install and configure the engine and Workers separately. |
 | [Docker][2] | Local environment | Reverse connection | Evaluation only. |
 
@@ -53,7 +53,7 @@ Changing the cluster ID after installation changes the BYOC index names and can 
 | Requirement            | Details                                                                                  |
 |------------------------|------------------------------------------------------------------------------------------|
 | **Kubernetes Version** | 1.25 or higher                                                                           |
-| **Supported Platforms** | - AWS EKS<br>- Google GKE<br>- Azure AKS |
+| **Supported Platforms** | - Amazon EKS<br>- Google GKE<br>- Azure AKS |
 | **Metadata Storage**   | PostgreSQL database                                                                      |
 | **Recommended PostgreSQL Options** | - AWS: RDS PostgreSQL<br>- GCP: Cloud SQL for PostgreSQL<br>- Azure: Azure Database for PostgreSQL<br>- Self-hosted: PostgreSQL with persistent storage |
 
@@ -66,8 +66,8 @@ BYOC supports the following object storage types:
 ## Cloud-managed Kubernetes
 
 {{< whatsnext desc="Select the installation guide that matches your environment:">}}
-  {{< nextlink href="/byoc-logs/install/datadog_operator/" >}}Install on AWS EKS with the Datadog Operator{{< /nextlink >}}
-  {{< nextlink href="/byoc-logs/install/aws_eks" >}}Install on AWS EKS{{< /nextlink >}}
+  {{< nextlink href="/byoc-logs/install/datadog_operator/" >}}Install on Amazon EKS with the Datadog Operator{{< /nextlink >}}
+  {{< nextlink href="/byoc-logs/install/aws_eks" >}}Install on Amazon EKS{{< /nextlink >}}
   {{< nextlink href="/byoc-logs/install/azure_aks" >}}Install on Azure AKS{{< /nextlink >}}
   {{< nextlink href="/byoc-logs/install/gcp_gke" >}}Install on GCP GKE{{< /nextlink >}}
   {{< nextlink href="/byoc-logs/install/docker" >}}Install locally with Docker for testing{{< /nextlink >}}

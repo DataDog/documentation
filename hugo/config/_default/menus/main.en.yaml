@@ -8303,7 +8303,7 @@ menu:
       parent: cloudprem
       identifier: cloudprem_install
       weight: 3
-    - name: AWS EKS
+    - name: Amazon EKS
       url: /byoc-logs/install/aws_eks
       parent: cloudprem_install
       identifier: cloudprem_aws_eks
