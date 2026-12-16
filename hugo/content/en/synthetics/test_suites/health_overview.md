@@ -79,7 +79,7 @@ The breakdown over time shows how many test suites breached in each team, servic
 
 ## SLO status by test suite
 
-The {{< ui >}}SLO status by test suite{{< /ui >}} chart compares the selected group's test suites, such as one suite for each user journey. To compare a different group, select it in the {{< ui >}}Number of breached test suites{{< /ui >}} chart.
+The {{< ui >}}SLO status by test suite{{< /ui >}} chart compares the test suites in the selected group over time. To compare a different group, select it in the {{< ui >}}Number of breached test suites{{< /ui >}} chart.
 
 - To change the metric, toggle between {{< ui >}}SLO Status{{< /ui >}} and {{< ui >}}Error Budget{{< /ui >}}.
 - To change how many test suites the chart shows, use {{< ui >}}Show top{{< /ui >}}.
@@ -95,17 +95,18 @@ Select a test suite to open its SLO details in a side panel. The panel shows:
 - Uptime
 - The tests that contributed most to downtime
 
-To change the SLO target or time window, see [Edit the service level objective][5].
+To change the SLO target or time window, see the [Edit the service level objective][5] section of the Test Suites page.
 
 <!-- TODO: Confirm whether the Health Overview uses edited SLO targets and time windows. Add a screenshot. -->
 
 ## Add tests to test suites
 
-A banner at the top of the page shows the share of your tests that aren't in a test suite. The Health Overview doesn't include those tests. To review recommended test suites and create them, click {{< ui >}}Review Test Suites{{< /ui >}}. For more information, see [Create test suites from recommendations][6].
+A banner at the top of the page shows the share of your tests that aren't in a test suite. The Health Overview doesn't include those tests. To review recommended test suites and create them, click {{< ui >}}Review Test Suites{{< /ui >}}. For more information, see the [Create test suites from recommendations][6] section of the Test Suites page.
 
 ## Best practices
 
-- Organize test suites around user journeys, for example one test suite for each user journey within a team. Tag them by team, service, and environment, so the Health Overview shows how each journey performs. [Test suite recommendations][6] can help you group existing tests.
+- Organize test suites around user journeys, for example one test suite for each user journey within a team. [Test suite recommendations][6] can help you group existing tests.
+- Tag your tests by team, service, and environment so that each {{< ui >}}View by{{< /ui >}} option groups them correctly. The Health Overview then shows how each journey performs.
 - Tag your tests by team, service, and environment so that each {{< ui >}}View by{{< /ui >}} option groups them correctly.
 
 ## Further reading
