@@ -137810,12 +137810,14 @@ components:
         - spans-sampling-processor
         - spans-errors-sampling-processor
         - spans-appsec-sampling-processor
+        - spans-aiguard-sampling-processor
       example: spans-sampling-processor
       type: string
       x-enum-varnames:
         - SPANS_SAMPLING_PROCESSOR
         - SPANS_ERRORS_SAMPLING_PROCESSOR
         - SPANS_APPSEC_SAMPLING_PROCESSOR
+        - SPANS_AIGUARD_SAMPLING_PROCESSOR
     RetentionFilterAttributes:
       description: The attributes of the retention filter.
       properties:
