@@ -2782,6 +2782,44 @@ components:
       required: false
       schema:
         $ref: "#/components/schemas/SecurityAgentSituationalKnowledgeSort"
+    SecurityAgentSkillFilterStatus:
+      description: Only return skills with this status.
+      in: query
+      name: filter[status]
+      required: false
+      schema:
+        $ref: "#/components/schemas/SecurityAgentSkillStatus"
+    SecurityAgentSkillID:
+      description: The ID of the skill.
+      example: 5e1d2c3b-4a59-4687-9e0f-1a2b3c4d5e6f
+      in: path
+      name: knowledge_id
+      required: true
+      schema:
+        type: string
+    SecurityAgentSkillPageNumber:
+      description: Page number, starting at 1.
+      example: 1
+      in: query
+      name: page[number]
+      required: false
+      schema:
+        default: 1
+        format: int64
+        minimum: 1
+        type: integer
+    SecurityAgentSkillPageSize:
+      description: Number of skills per page, at most 50. Larger values return `400`.
+      example: 10
+      in: query
+      name: page[size]
+      required: false
+      schema:
+        default: 10
+        format: int64
+        maximum: 50
+        minimum: 1
+        type: integer
     SecurityFilterID:
       description: The ID of the security filter.
       in: path
@@ -146333,6 +146371,260 @@ components:
       properties:
         data:
           $ref: "#/components/schemas/SecurityAgentSituationalKnowledgeUpdateData"
+      required:
+        - data
+      type: object
+    SecurityAgentSkillAttributes:
+      description: Attributes of a skill, also called a playbook.
+      properties:
+        author_uuid:
+          description: The UUID of the user who saved this version.
+          example: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+          type: string
+        content:
+          description: The steps Bits Security Analyst follows.
+          example: |-
+            1. Check the user's recent VPN logins.
+            2. Ask the user to confirm the login.
+          type: string
+        modified_at:
+          description: When this version was saved.
+          example: "2026-12-10T09:00:00Z"
+          format: date-time
+          type: string
+        name:
+          description: The name of the skill, unique in the organization.
+          example: Impossible travel triage
+          type: string
+        status:
+          $ref: "#/components/schemas/SecurityAgentSkillStatus"
+        tags:
+          description: |-
+            The signal tags the skill applies to, as `key:value` or `key:*`, in lowercase. Empty when the skill
+            applies to every investigation.
+          example:
+            - source:okta
+          items:
+            type: string
+          type: array
+        version:
+          description: The version of the skill, incremented by each change.
+          example: 1
+          format: int64
+          type: integer
+      required:
+        - name
+        - content
+        - tags
+        - status
+        - version
+        - author_uuid
+        - modified_at
+      type: object
+    SecurityAgentSkillCreateAttributes:
+      description: Attributes of a skill to create, also called a playbook.
+      properties:
+        content:
+          description: |-
+            The steps Bits Security Analyst follows, at most 30000 characters. NUL characters return `400`. Content that
+            another entry already has, including one awaiting review in Datadog, returns `409`.
+          example: |-
+            1. Check the user's recent VPN logins.
+            2. Ask the user to confirm the login.
+          maxLength: 30000
+          minLength: 1
+          type: string
+        name:
+          description: |-
+            The name of the skill, at most 200 characters, unique in the organization. An empty name, or one with
+            leading or trailing whitespace, returns `400`. A name that another skill has returns `409`.
+          example: Impossible travel triage
+          maxLength: 200
+          minLength: 1
+          type: string
+        status:
+          $ref: "#/components/schemas/SecurityAgentSkillStatus"
+        tags:
+          description: |-
+            The signal tags the skill applies to, at most 20, each `key:value` or `key:*` of at most 60 characters.
+            Unlike situational tags, which are free-form and keep their case, skill tags must be lowercase: a tag
+            with an uppercase letter returns `400`, including a non-ASCII one such as `É`, which the pattern does not
+            check. Tags with leading or trailing whitespace return `400`. Omit tags for a skill that applies to
+            every investigation. At most 5 enabled skills can have no tags: one more returns `409`.
+          example:
+            - source:okta
+          items:
+            maxLength: 60
+            pattern: "^[^:A-Z]+:[^A-Z]+$"
+            type: string
+          maxItems: 20
+          type: array
+      required:
+        - name
+        - content
+        - status
+      type: object
+    SecurityAgentSkillCreateData:
+      description: The skill to create.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/SecurityAgentSkillCreateAttributes"
+        type:
+          $ref: "#/components/schemas/SecurityAgentSkillType"
+      required:
+        - type
+        - attributes
+      type: object
+    SecurityAgentSkillCreateRequest:
+      description: Request to create a skill.
+      properties:
+        data:
+          $ref: "#/components/schemas/SecurityAgentSkillCreateData"
+      required:
+        - data
+      type: object
+    SecurityAgentSkillData:
+      description: A skill, also called a playbook.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/SecurityAgentSkillAttributes"
+        id:
+          description: The ID of the skill.
+          example: 5e1d2c3b-4a59-4687-9e0f-1a2b3c4d5e6f
+          type: string
+        type:
+          $ref: "#/components/schemas/SecurityAgentSkillType"
+      required:
+        - id
+        - type
+        - attributes
+      type: object
+    SecurityAgentSkillListMeta:
+      description: Metadata of a skill list.
+      properties:
+        page:
+          $ref: "#/components/schemas/SecurityAgentSkillListPage"
+      required:
+        - page
+      type: object
+    SecurityAgentSkillListPage:
+      description: Pagination information.
+      properties:
+        total_filtered_count:
+          description: The number of skills that match the filters, across all pages.
+          example: 1
+          format: int64
+          type: integer
+      required:
+        - total_filtered_count
+      type: object
+    SecurityAgentSkillListResponse:
+      description: Response containing one page of skills.
+      properties:
+        data:
+          description: The skills on this page, newest first. Deleted skills are not listed.
+          items:
+            $ref: "#/components/schemas/SecurityAgentSkillData"
+          type: array
+        meta:
+          $ref: "#/components/schemas/SecurityAgentSkillListMeta"
+      required:
+        - data
+        - meta
+      type: object
+    SecurityAgentSkillResponse:
+      description: Response containing a skill.
+      properties:
+        data:
+          $ref: "#/components/schemas/SecurityAgentSkillData"
+      required:
+        - data
+      type: object
+    SecurityAgentSkillStatus:
+      description: |-
+        The status of a skill. Bits Security Analyst follows `enabled` skills only. These operations only
+        ever return `enabled` or `disabled`: entries awaiting review in Datadog never appear in them.
+      enum:
+        - enabled
+        - disabled
+      example: enabled
+      type: string
+      x-enum-varnames:
+        - ENABLED
+        - DISABLED
+    SecurityAgentSkillType:
+      default: skills
+      description: Type of the skill resource.
+      enum:
+        - skills
+      example: skills
+      type: string
+      x-enum-varnames:
+        - SKILLS
+    SecurityAgentSkillUpdateAttributes:
+      description: Attributes that replace a skill, also called a playbook.
+      properties:
+        content:
+          description: |-
+            The steps Bits Security Analyst follows, at most 30000 characters. NUL characters return `400`. Content that
+            another entry already has, including one awaiting review in Datadog, returns `409`.
+          example: |-
+            1. Check the user's recent VPN logins.
+            2. Ask the user to confirm the login.
+          maxLength: 30000
+          minLength: 1
+          type: string
+        name:
+          description: |-
+            The name of the skill, at most 200 characters, unique in the organization. An empty name, or one with
+            leading or trailing whitespace, returns `400`. A name that another skill has returns `409`.
+          example: Impossible travel triage
+          maxLength: 200
+          minLength: 1
+          type: string
+        status:
+          $ref: "#/components/schemas/SecurityAgentSkillStatus"
+        tags:
+          description: |-
+            The signal tags the skill applies to, at most 20, each `key:value` or `key:*` of at most 60 characters.
+            Unlike situational tags, which are free-form and keep their case, skill tags must be lowercase: a tag
+            with an uppercase letter returns `400`, including a non-ASCII one such as `É`, which the pattern does not
+            check. Tags with leading or trailing whitespace return `400`. Omit tags for a skill that applies to
+            every investigation. At most 5 enabled skills can have no tags: one more returns `409`.
+          example:
+            - source:okta
+          items:
+            maxLength: 60
+            pattern: "^[^:A-Z]+:[^A-Z]+$"
+            type: string
+          maxItems: 20
+          type: array
+      required:
+        - name
+        - content
+        - status
+      type: object
+    SecurityAgentSkillUpdateData:
+      description: The skill to save.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/SecurityAgentSkillUpdateAttributes"
+        id:
+          description: The ID of the skill. It must match the ID in the path. A request without it returns `400`.
+          example: 5e1d2c3b-4a59-4687-9e0f-1a2b3c4d5e6f
+          type: string
+        type:
+          $ref: "#/components/schemas/SecurityAgentSkillType"
+      required:
+        - id
+        - type
+        - attributes
+      type: object
+    SecurityAgentSkillUpdateRequest:
+      description: Request to replace a skill.
+      properties:
+        data:
+          $ref: "#/components/schemas/SecurityAgentSkillUpdateData"
       required:
         - data
       type: object
@@ -297094,6 +297386,375 @@ paths:
       tags:
         - Bits Security Analyst
       x-menu-order: 15
+      "x-permission":
+        operator: OR
+        permissions:
+          - bits_security_analyst_config_write
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        To request access, contact [Datadog support](https://docs.datadoghq.com/help/) or your Customer Success Manager.
+  /api/v2/security_monitoring/security_agent/skills:
+    get:
+      description: |-
+        List the organization's skills: step-by-step guidance, also called playbooks, that Bits
+        Security Analyst follows in the investigations their tags match.
+      operationId: ListSecurityAgentSkills
+      parameters:
+        - $ref: "#/components/parameters/SecurityAgentSkillFilterStatus"
+        - $ref: "#/components/parameters/SecurityAgentSkillPageNumber"
+        - $ref: "#/components/parameters/SecurityAgentSkillPageSize"
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  summary: One page of skills
+                  value:
+                    data:
+                      - attributes:
+                          author_uuid: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+                          content: |-
+                            1. Check the user's recent VPN logins.
+                            2. Check the device posture.
+                            3. Ask the user to confirm the login.
+                          modified_at: "2026-12-10T09:30:00Z"
+                          name: Impossible travel triage
+                          status: enabled
+                          tags:
+                            - source:okta
+                          version: 2
+                        id: 5e1d2c3b-4a59-4687-9e0f-1a2b3c4d5e6f
+                        type: skills
+                    meta:
+                      page:
+                        total_filtered_count: 1
+              schema:
+                $ref: "#/components/schemas/SecurityAgentSkillListResponse"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Forbidden
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - security_monitoring_signals_read
+      summary: List skills
+      tags:
+        - Bits Security Analyst
+      x-menu-order: 17
+      "x-permission":
+        operator: OR
+        permissions:
+          - security_monitoring_signals_read
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        To request access, contact [Datadog support](https://docs.datadoghq.com/help/) or your Customer Success Manager.
+    post:
+      description: Create a skill (also called a playbook).
+      operationId: CreateSecurityAgentSkill
+      requestBody:
+        content:
+          application/json:
+            examples:
+              default:
+                value:
+                  data:
+                    attributes:
+                      content: |-
+                        1. Check the user's recent VPN logins.
+                        2. Ask the user to confirm the login.
+                      name: Impossible travel triage
+                      status: enabled
+                      tags:
+                        - source:okta
+                    type: skills
+            schema:
+              $ref: "#/components/schemas/SecurityAgentSkillCreateRequest"
+        description: The skill to create.
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              examples:
+                default:
+                  summary: The created skill
+                  value:
+                    data:
+                      attributes:
+                        author_uuid: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+                        content: |-
+                          1. Check the user's recent VPN logins.
+                          2. Ask the user to confirm the login.
+                        modified_at: "2026-12-10T09:00:00Z"
+                        name: Impossible travel triage
+                        status: enabled
+                        tags:
+                          - source:okta
+                        version: 1
+                      id: 5e1d2c3b-4a59-4687-9e0f-1a2b3c4d5e6f
+                      type: skills
+              schema:
+                $ref: "#/components/schemas/SecurityAgentSkillResponse"
+          description: Created
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Forbidden
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Conflict
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - bits_security_analyst_config_write
+      summary: Create a skill
+      tags:
+        - Bits Security Analyst
+      x-menu-order: 18
+      "x-permission":
+        operator: OR
+        permissions:
+          - bits_security_analyst_config_write
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        To request access, contact [Datadog support](https://docs.datadoghq.com/help/) or your Customer Success Manager.
+  /api/v2/security_monitoring/security_agent/skills/{knowledge_id}:
+    delete:
+      description: Delete a skill (also called a playbook).
+      operationId: DeleteSecurityAgentSkill
+      parameters:
+        - $ref: "#/components/parameters/SecurityAgentSkillID"
+      responses:
+        "204":
+          description: No Content
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - bits_security_analyst_config_write
+      summary: Delete a skill
+      tags:
+        - Bits Security Analyst
+      x-menu-order: 21
+      "x-permission":
+        operator: OR
+        permissions:
+          - bits_security_analyst_config_write
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        To request access, contact [Datadog support](https://docs.datadoghq.com/help/) or your Customer Success Manager.
+    get:
+      description: Get a skill (also called a playbook) by its ID.
+      operationId: GetSecurityAgentSkill
+      parameters:
+        - $ref: "#/components/parameters/SecurityAgentSkillID"
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  summary: A skill
+                  value:
+                    data:
+                      attributes:
+                        author_uuid: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+                        content: |-
+                          1. Check the user's recent VPN logins.
+                          2. Check the device posture.
+                          3. Ask the user to confirm the login.
+                        modified_at: "2026-12-10T09:30:00Z"
+                        name: Impossible travel triage
+                        status: enabled
+                        tags:
+                          - source:okta
+                        version: 2
+                      id: 5e1d2c3b-4a59-4687-9e0f-1a2b3c4d5e6f
+                      type: skills
+              schema:
+                $ref: "#/components/schemas/SecurityAgentSkillResponse"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - security_monitoring_signals_read
+      summary: Get a skill
+      tags:
+        - Bits Security Analyst
+      x-menu-order: 19
+      "x-permission":
+        operator: OR
+        permissions:
+          - security_monitoring_signals_read
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        To request access, contact [Datadog support](https://docs.datadoghq.com/help/) or your Customer Success Manager.
+    put:
+      description: |-
+        Replace a skill (also called a playbook). The request replaces the whole skill: send `name`,
+        `content`, `status`, and the tags to keep, and omit `tags` to clear them. The skill keeps its ID and gets
+        a new version.
+      operationId: UpdateSecurityAgentSkill
+      parameters:
+        - $ref: "#/components/parameters/SecurityAgentSkillID"
+      requestBody:
+        content:
+          application/json:
+            examples:
+              default:
+                value:
+                  data:
+                    attributes:
+                      content: |-
+                        1. Check the user's recent VPN logins.
+                        2. Check the device posture.
+                        3. Ask the user to confirm the login.
+                      name: Impossible travel triage
+                      status: enabled
+                      tags:
+                        - source:okta
+                    id: 5e1d2c3b-4a59-4687-9e0f-1a2b3c4d5e6f
+                    type: skills
+            schema:
+              $ref: "#/components/schemas/SecurityAgentSkillUpdateRequest"
+        description: The new skill.
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  summary: The updated skill
+                  value:
+                    data:
+                      attributes:
+                        author_uuid: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+                        content: |-
+                          1. Check the user's recent VPN logins.
+                          2. Check the device posture.
+                          3. Ask the user to confirm the login.
+                        modified_at: "2026-12-10T09:30:00Z"
+                        name: Impossible travel triage
+                        status: enabled
+                        tags:
+                          - source:okta
+                        version: 2
+                      id: 5e1d2c3b-4a59-4687-9e0f-1a2b3c4d5e6f
+                      type: skills
+              schema:
+                $ref: "#/components/schemas/SecurityAgentSkillResponse"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Conflict
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Unprocessable Entity
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - bits_security_analyst_config_write
+      summary: Update a skill
+      tags:
+        - Bits Security Analyst
+      x-menu-order: 20
       "x-permission":
         operator: OR
         permissions:

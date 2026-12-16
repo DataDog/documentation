@@ -10875,6 +10875,71 @@ menu:
       url: /api/latest/bits-security-analyst/
       identifier: bits-security-analyst
       generated: true
+    - name: Update a skill
+      url: /api/latest/bits-security-analyst/update-a-skill/
+      identifier: bits-security-analyst-update-a-skill
+      parent: bits-security-analyst
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - UpdateSecurityAgentSkill
+        unstable:
+          - v2
+        order: 20
+    - name: Get a skill
+      url: /api/latest/bits-security-analyst/get-a-skill/
+      identifier: bits-security-analyst-get-a-skill
+      parent: bits-security-analyst
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetSecurityAgentSkill
+        unstable:
+          - v2
+        order: 19
+    - name: Delete a skill
+      url: /api/latest/bits-security-analyst/delete-a-skill/
+      identifier: bits-security-analyst-delete-a-skill
+      parent: bits-security-analyst
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - DeleteSecurityAgentSkill
+        unstable:
+          - v2
+        order: 21
+    - name: Create a skill
+      url: /api/latest/bits-security-analyst/create-a-skill/
+      identifier: bits-security-analyst-create-a-skill
+      parent: bits-security-analyst
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - CreateSecurityAgentSkill
+        unstable:
+          - v2
+        order: 18
+    - name: List skills
+      url: /api/latest/bits-security-analyst/list-skills/
+      identifier: bits-security-analyst-list-skills
+      parent: bits-security-analyst
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListSecurityAgentSkills
+        unstable:
+          - v2
+        order: 17
     - name: Update a situational knowledge entry
       url: /api/latest/bits-security-analyst/update-a-situational-knowledge-entry/
       identifier: bits-security-analyst-update-a-situational-knowledge-entry

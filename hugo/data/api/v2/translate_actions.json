@@ -8121,6 +8121,30 @@
     "request_description": "The new entry.",
     "request_schema_description": "Request to replace a situational knowledge entry."
   },
+  "ListSecurityAgentSkills": {
+    "description": "List the organization's skills: step-by-step guidance, also called playbooks, that Bits\nSecurity Analyst follows in the investigations their tags match.",
+    "summary": "List skills"
+  },
+  "CreateSecurityAgentSkill": {
+    "description": "Create a skill (also called a playbook).",
+    "summary": "Create a skill",
+    "request_description": "The skill to create.",
+    "request_schema_description": "Request to create a skill."
+  },
+  "DeleteSecurityAgentSkill": {
+    "description": "Delete a skill (also called a playbook).",
+    "summary": "Delete a skill"
+  },
+  "GetSecurityAgentSkill": {
+    "description": "Get a skill (also called a playbook) by its ID.",
+    "summary": "Get a skill"
+  },
+  "UpdateSecurityAgentSkill": {
+    "description": "Replace a skill (also called a playbook). The request replaces the whole skill: send `name`,\n`content`, `status`, and the tags to keep, and omit `tags` to clear them. The skill keeps its ID and gets\na new version.",
+    "summary": "Update a skill",
+    "request_description": "The new skill.",
+    "request_schema_description": "Request to replace a skill."
+  },
   "ListSecurityMonitoringSignals": {
     "description": "The list endpoint returns security signals that match a search query.\nBoth this endpoint and the POST endpoint can be used interchangeably when listing\nsecurity signals.",
     "summary": "Get a quick list of security signals"
