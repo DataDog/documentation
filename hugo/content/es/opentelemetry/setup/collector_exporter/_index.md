@@ -13,7 +13,7 @@ further_reading:
   text: Documentación del Collector
 - link: /opentelemetry/config/log_collection
   tag: Documentación
-  text: Configure la recopilación de registros
+  text: Configure la Log Collection
 - link: /opentelemetry/config/collector_batch_memory
   tag: Documentación
   text: Configure los límites de memoria
@@ -34,14 +34,14 @@ title: Configure el OpenTelemetry Collector
 ---
 ## Descripción general {#overview}
 
-Envíe trazas, métricas y registros a Datadog utilizando el OpenTelemetry Collector. Las configuraciones incluidas en esta página se han probado con la distribución OpenTelemetry Collector Contrib v0.161.0 y utilizan una canalización de telemetría basada en OTLP con los siguientes componentes clave:
+Envíe trazas, métricas y registros a Datadog utilizando el OpenTelemetry Collector. Las configuraciones incluidas en esta página se probaron con la distribución OpenTelemetry Collector Contrib v0.161.0 y utilizan una canalización de telemetría basada en OTLP con los siguientes componentes clave:
 
 - **Exportador HTTP de OTLP**: Envía telemetría a los puntos de conexión de ingesta de OTLP de Datadog.
-- **Conector de métricas de tramo**: Genera métricas RED (tasa, error, duración) a partir de datos de trazas para potenciar funciones de APM como el Catalog y la Service Page. Para otras formas de calcular estas métricas, consulte [Trace Metrics][14].
+- **Conector de métricas de tramos**: Genera métricas RED (tasa, errores y duración) a partir de datos de trazas para habilitar funciones de APM como el Catalog y Service Page. Para conocer otras formas de calcular estas métricas, consulte [Métricas de traza][14].
 - **Procesador de detección de recursos**: Detecta atributos de recursos de servidor y nube, que Datadog utiliza para la resolución de nombres de servidor y el etiquetado.
 - **Datadog extension**: Informa la configuración del Collector a Datadog para Fleet Automation. No exporta datos de telemetría.
 
-Esta es la configuración recomendada para un OpenTelemetry Collector que usted mismo administra. Si desea un Collector que Datadog desarrolle y al que brinde soporte, utilice el [DDOT Collector][12] en su lugar.
+Esta es la configuración recomendada para un OpenTelemetry Collector que usted mismo administra. Si desea un Collector que Datadog desarrolle y al que dé soporte, utilice el [DDOT Collector][12] en su lugar.
 
 {{< img src="/opentelemetry/setup/oss-collector.png" alt="Un SDK de OpenTelemetry envía datos de OTLP a un OpenTelemetry Collector, el cual los exporta a Datadog a través de OTLP HTTP." style="width:100%;" >}}
 
@@ -55,7 +55,7 @@ Para obtener métricas de Kubernetes en todo el clúster y el Explorador de Kube
 
 Esta configuración es compatible con bare metal, VM, Docker y Kubernetes. Las distribuciones de Kubernetes gestionadas compatibles incluyen Amazon EKS (incluido Auto Mode), Google GKE (Standard y Autopilot) y Azure AKS (incluido Automatic).
 
-Esta configuración no es compatible con entornos de ejecución de contenedores sin servidor o basados en tareas, como ECS Fargate, EKS Fargate o AWS Lambda. Para conocer las funciones de Datadog compatibles, consulte la [tabla de compatibilidad de funciones][7] en **OTel SDK + Upstream OpenTelemetry Collector**.
+Esta configuración no es compatible con entornos de ejecución de contenedores sin servidor o basados en tareas, como ECS Fargate, EKS Fargate o AWS Lambda. Para conocer las funciones de Datadog compatibles, consulte [Feature Compatibility][7] para las versiones upstream de OpenTelemetry SDK y OpenTelemetry Collector.
 
 - [OpenTelemetry Collector Contrib][1] v0.154.0 o posterior
 - Una [clave de API de Datadog][2]
@@ -474,7 +474,7 @@ docker run \
 
 Utilice el [chart de Helm oficial de OpenTelemetry Collector][102] para implementar el Collector como un DaemonSet en Kubernetes. Los archivos de valores de ejemplo se prueban con el chart v0.147.1, fijan el OpenTelemetry Collector a la v0.154.0 y configuran los montajes, las variables de entorno, los recursos RBAC y la exposición de puertos necesarios.
 
-Para recopilar métricas de todo el clúster o enviar datos de recursos de Kubernetes a Kubernetes Explorer, implemente un OpenTelemetry Collector de clúster junto con el DaemonSet. Consulte [Métricas de Kubernetes][110].
+Para recopilar métricas de todo el clúster o enviar datos de recursos de Kubernetes a Kubernetes Explorer, implemente un OpenTelemetry Collector de clúster junto con el DaemonSet. Consulte [Kubernetes Metrics][110].
 
 1. Cree un secreto de Kubernetes con su clave de API de Datadog:
 
@@ -874,7 +874,7 @@ Para obtener los archivos de configuración completos para cada entorno, consult
 
 ### 3. Configure su aplicación {#3-configure-your-application}
 
-Configure su aplicación instrumentada con OpenTelemetry para enviar datos al Collector. Establezca la variable de entorno `OTEL_EXPORTER_OTLP_ENDPOINT` para que apunte al Collector:
+Configure su aplicación instrumentada con OpenTelemetry para enviar datos al Collector. Si su aplicación aún no está instrumentada, consulte [Instrument Your Applications][502]. Establezca la variable de entorno `OTEL_EXPORTER_OTLP_ENDPOINT` para que apunte al Collector:
 
 {{< tabs >}}
 {{% tab "Servidor" %}}
@@ -930,7 +930,7 @@ Después de que su aplicación envíe telemetría al Collector, verifique que lo
 
 ### Conector de métricas de tramo {#span-metrics-connector}
 
-El conector `span_metrics` genera métricas RED a partir de datos de trazas. Estas métricas potencian funciones de APM como el Catalog, la Service Page y la Resource Page. El conector se configura con dimensiones que permiten a Datadog calcular etiquetas de servidor, servicios pares y nombres de operaciones a partir de sus trazas. Para comparar el conector con otras fuentes de métricas de traza, consulte [Trace Metrics][14].
+El conector `span_metrics` genera métricas RED a partir de datos de trazas. Estas métricas permiten utilizar funciones de APM, como el Catalog, Service Page y Resource Page. El conector se configura con dimensiones que permiten a Datadog calcular etiquetas de servidor, servicios pares y nombres de operaciones a partir de sus trazas. Para comparar el conector con otras fuentes de métricas de traza, consulte [Métricas de traza][14].
 
 Cada configuración específica del entorno en [Configure y despliegue el OpenTelemetry Collector](#2-configure-and-deploy-the-collector) incluye el bloque de conector `span_metrics` completo. Conserve todas sus dimensiones al adaptar la configuración para que Datadog pueda derivar las etiquetas de servidor, los servicios pares, los nombres de operación y los nombres de recursos necesarios.
 
@@ -970,7 +970,7 @@ Ejemplo con métricas de instrumentación habilitadas:
 }
 ```
 
-<div class="alert alert-info">El <code>trace_metrics.instrumentation_metrics_calc</code> y <code>raw_instrumentation_metrics_drop</code> los campos controlan si las métricas de instrumentación HTTP potencian las métricas de traza de APM y si Datadog las mantiene como métricas personalizadas. No habilite <code>instrumentation_metrics_calc</code> junto con el <code>span_metrics</code> conector, porque Datadog entonces calcula las métricas de traza de ambas fuentes. Para cada combinación de estos campos, consulte <a href="/opentelemetry/integrations/trace_metrics/#use-http-metrics-from-the-sdk">Trace Metrics</a>.</div>
+<div class="alert alert-info">El <code>trace_metrics.instrumentation_metrics_calc</code> y <code>raw_instrumentation_metrics_drop</code> los campos controlan si las métricas de instrumentación HTTP potencian las métricas de traza de APM y si Datadog las mantiene como métricas personalizadas. No habilite <code>instrumentation_metrics_calc</code> junto con el <code>span_metrics</code> conector, porque Datadog entonces calcula las métricas de traza a partir de ambas fuentes. Para cada combinación de estos campos, consulte <a href="/opentelemetry/integrations/trace_metrics/#use-http-metrics-from-the-sdk">Métricas de traza</a>.</div>
 
 ### Conector de reenvío de trazas {#trace-forward-connector}
 
@@ -1012,7 +1012,7 @@ Datadog aplica los siguientes límites al ingerir datos OTLP. Los datos que exce
 [4]: /es/getting_started/tagging/unified_service_tagging/
 [5]: https://github.com/DataDog/opentelemetry-examples/tree/be842bc1447337c32f2d6265612232932a6cdbfd/configurations/opentelemetry-collector
 [6]: /es/opentelemetry/guide/otlp_delta_temporality/
-[7]: /es/opentelemetry/compatibility/
+[7]: /es/opentelemetry/compatibility/?otel_sdk=upstream_otel_sdk&otel_destination=upstream_otel_collector#feature-compatibility
 [8]: /es/opentelemetry/setup/otlp_ingest/#intake-limits
 [9]: https://app.datadoghq.com/fleet
 [10]: https://opentelemetry.io/docs/collector/deploy/agent/
@@ -1021,3 +1021,4 @@ Datadog aplica los siguientes límites al ingerir datos OTLP. Los datos que exce
 [13]: /es/opentelemetry/integrations/kubernetes_metrics/
 [14]: /es/opentelemetry/integrations/trace_metrics/
 [100]: https://github.com/open-telemetry/opentelemetry-collector-releases/releases/latest
+[502]: /es/opentelemetry/instrument/

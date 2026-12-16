@@ -527,6 +527,13 @@
       "description": "Create a case type returns \"CREATED\" response"
     }
   ],
+  "CreateOIDCCloudAuthIntakeMapping": [
+    {
+      "group": "cloud_authentication",
+      "suffix": "",
+      "description": "Create a Custom OIDC intake mapping returns \"Created\" response"
+    }
+  ],
   "CreateOIDCCloudAuthPersonaMapping": [
     {
       "group": "cloud_authentication",

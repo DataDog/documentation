@@ -9,7 +9,7 @@ further_reading:
 - link: /tests
   tag: Documentación
   text: Explorar resultados de pruebas y rendimiento
-- link: /tests/test_impact_analysis/swift
+- link: /tests/test_impact_analysis/setup/swift
   tag: Documentación
   text: Acelere sus trabajos de prueba con Test Impact Analysis
 - link: /tests/troubleshooting/
@@ -51,7 +51,7 @@ Existen tres formas en las que puede instalar el framework de prueba:
 {{< tabs >}}
 {{% tab "Swift Package Manager" %}}
 
-### Usando proyecto de Xcode {#using-xcode-project}
+### Uso de un proyecto de Xcode {#using-xcode-project}
 
 1. Agregue el paquete `dd-sdk-swift-testing` a su proyecto. Se encuentra en [`https://github.com/DataDog/dd-sdk-swift-testing`][1].
 
@@ -64,7 +64,7 @@ Existen tres formas en las que puede instalar el framework de prueba:
 
 3. Si ejecuta pruebas de interfaz de usuario (UI Tests) y no utiliza RUM, agregue también la dependencia a sus aplicaciones que ejecutan las pruebas.
 
-### Usando proyecto de Swift Package {#using-swift-package-project}
+### Uso de un proyecto de Swift Package {#using-swift-package-project}
 
 1. Agregue `dd-sdk-swift-testing` a su matriz de dependencias del paquete, por ejemplo:
 

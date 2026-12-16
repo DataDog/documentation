@@ -4,6 +4,7 @@ aliases:
 - /es/security/threats/agent_expressions
 - /es/security/workload_protection/secl_auth_guide
 - /es/security/workload_protection/guide/custom-rules-guidelines
+- /es/security/cloud_security_management/guide/custom-rules-guidelines
 description: Escriba expresiones de reglas del Workload Protection Agent con el Datadog
   Security Language (SECL).
 disable_toc: false

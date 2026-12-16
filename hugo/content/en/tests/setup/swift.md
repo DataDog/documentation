@@ -11,7 +11,7 @@ further_reading:
     - link: "/tests"
       tag: "Documentation"
       text: "Explore Test Results and Performance"
-    - link: "/tests/test_impact_analysis/swift"
+    - link: "/tests/test_impact_analysis/setup/swift"
       tag: "Documentation"
       text: "Speed up your test jobs with Test Impact Analysis"
     - link: "/tests/troubleshooting/"

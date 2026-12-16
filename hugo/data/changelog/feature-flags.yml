@@ -121,3 +121,24 @@ entries:
       - UpdateSavedFilterAttributes
       - UpdateVariantForFeatureFlag
     title: Document rate-limit headers on the shared 429 responses
+  - change_type: modified
+    date: '2026-11-24'
+    link: https://github.com/DataDog/documentation/pull/42193
+    operations:
+      - ArchiveFeatureFlag
+      - CreateFeatureFlag
+      - CreateFeatureFlagsEnvironment
+      - GetFeatureFlag
+      - GetFeatureFlagsEnvironment
+      - ListFeatureFlags
+      - ListFeatureFlagsEnvironments
+      - UnarchiveFeatureFlag
+      - UpdateFeatureFlag
+      - UpdateFeatureFlagsEnvironment
+    title: Add subject authorization settings to Feature Flag environments
+  - change_type: modified
+    date: '2026-11-19'
+    link: https://github.com/DataDog/documentation/pull/41996
+    operations:
+      - UpdateSavedFilterAttributes
+    title: Document denied_environments in the saved-filter 403

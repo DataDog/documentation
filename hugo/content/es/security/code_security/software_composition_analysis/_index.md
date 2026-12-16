@@ -18,6 +18,9 @@ further_reading:
 - link: /security/code_security/software_composition_analysis/cve_explorer
   tag: Documentación
   text: CVE Explorer
+- link: /security/code_security/runtime_context/
+  tag: Documentación
+  text: Priorice los hallazgos con contexto de tiempo de ejecución
 - link: /pr_gates/
   tag: Documentación
   text: PR Gates
@@ -60,16 +63,16 @@ Cuando Datadog ingiere un nuevo aviso, este se compara con su último inventario
 
 ## Cobertura de detección por tipo de componente {#detection-coverage-by-component-type}
 
-La detección estática y en tiempo de ejecución analizan diferentes partes de una aplicación. Saber qué cubre cada modo de detección le ayuda a elegir una configuración y saber dónde buscar cuando una vulnerabilidad afecta a su pila.
+La detección estática y en tiempo de ejecución analizan diferentes partes de una aplicación. Saber qué cubre cada modo de detección le ayuda a elegir una configuración y saber dónde buscar cuando una vulnerabilidad afecta a su stack.
 
 | Componente | SCA estático | SCA en tiempo de ejecución |
 |---|---|---|
-| Bibliotecas de código abierto | Detectadas cuando se enumeran en un archivo de bloqueo o manifiesto compatible. | Detectadas cuando un servicio carga la biblioteca. |
+| Bibliotecas de código abierto | Detectadas cuando se enumeran en un archivo de bloqueo o manifiesto compatible. | Detectada cuando un servicio carga la biblioteca. |
 | Entornos de ejecución de Go y .NET | Detectados. | Detectados. |
-| Otros entornos de ejecución de lenguaje, como el intérprete de PHP y la JVM | No detectados. | No detectados. |
+| Otros entornos de ejecución de lenguajes, como el intérprete de PHP y la JVM | No detectados. | No detectados. |
 | Paquetes del sistema operativo y binarios independientes | No detectados. | No detectados. |
 
-Para detectar vulnerabilidades en paquetes del sistema operativo, imágenes de contenedor y entornos de ejecución de lenguaje instalados a través de un administrador de paquetes del sistema operativo, utilice [Cloud Security Vulnerabilities][35]. Cloud Security Vulnerabilities admite [solo paquetes oficiales de proveedores del sistema operativo][38], por lo que no detecta entornos de ejecución de lenguaje compilados desde el código fuente.
+Para detectar vulnerabilidades en paquetes del sistema operativo, imágenes de contenedor y entornos de ejecución de lenguajes instalados mediante un administrador de paquetes del sistema operativo, utilice [Cloud Security Vulnerabilities][35]. Cloud Security Vulnerabilities admite [solo paquetes oficiales de proveedores del sistema operativo][38], por lo que no detecta entornos de ejecución de lenguajes compilados a partir del código fuente.
 
 ## Inteligencia de vulnerabilidades {#vulnerability-intelligence}
 
@@ -77,7 +80,7 @@ Los datos de vulnerabilidades detrás de los hallazgos de SCA determinan qué vu
 
 ### Fuentes de vulnerabilidades {#vulnerability-sources}
 
-La variedad de fuentes que alimentan la base de datos de vulnerabilidades de Datadog determina qué vulnerabilidades puede detectar SCA y qué tan pronto aparecen las vulnerabilidades recién publicadas en sus hallazgos.
+La variedad de fuentes en las que se basa la base de datos de vulnerabilidades de Datadog determina qué vulnerabilidades puede detectar SCA y qué tan pronto aparecen las vulnerabilidades recién publicadas en sus hallazgos.
 
 Datadog SCA recurre a múltiples fuentes públicas y privadas para construir una base de datos propietaria y curada. Estas fuentes incluyen la [National Vulnerability Database (NVD)][21], la [GitHub Advisory Database][22], [osv.dev][23], avisos específicos del ecosistema como la [PyPA's Advisory Database][24] y la [Global Security Database][25], [Datadog GuardDog][26], y Datadog Security Research.
 
@@ -91,13 +94,13 @@ Cuando Datadog identifica un exploit público para una vulnerabilidad de cualqui
 
 ### Vulnerabilidades emergentes {#emerging-vulnerabilities}
 
-Las vulnerabilidades emergentes son vulnerabilidades de alta gravedad y ampliamente discutidas que requieren atención inmediata de los equipos de seguridad. Datadog Security Research rastrea las vulnerabilidades emergentes y marca los hallazgos afectados para que pueda encontrar y priorizar la exposición sin esperar a su próximo escaneo.
+Las vulnerabilidades emergentes son de alta gravedad, generan amplio debate y requieren atención inmediata de los equipos de seguridad. Datadog Security Research rastrea las vulnerabilidades emergentes y marca los hallazgos afectados, para que pueda encontrar y priorizar la exposición sin esperar a su próximo escaneo.
 
 Datadog Security Research clasifica una vulnerabilidad como emergente según los [criterios de vulnerabilidad emergente][36]. Para cada vulnerabilidad emergente, Datadog:
 
 - Publica un artículo en el [Security Research Feed][37] con análisis, coincidencias en su entorno y orientación para la remediación.
-- Marca los hallazgos de SCA coincidentes como emergentes. En Vulnerabilities Explorer, la faceta {{< ui >}}Emerging Vulnerability{{< /ui >}} filtra estos hallazgos.
-- Muestra un aviso en la pestaña {{< ui >}}Vulnerabilities{{< /ui >}} cuando las vulnerabilidades emergentes afectan sus repositorios o servicios.
+- Marca los hallazgos de SCA coincidentes como emergentes. En el Explorador de vulnerabilidades, la faceta {{< ui >}}Emerging Vulnerability{{< /ui >}} filtra estos hallazgos.
+- Muestra un banner en la pestaña {{< ui >}}Vulnerabilities{{< /ui >}} cuando las vulnerabilidades emergentes afectan sus repositorios o servicios.
 
 Para verificar la exposición a una vulnerabilidad emergente, abra el artículo de la vulnerabilidad en el Security Research Feed o busque el CVE en el [CVE Explorer][27].
 
@@ -109,16 +112,34 @@ El [Explorador de vulnerabilidades][11] proporciona una visualización centrada 
 
 #### Puntuación de severidad de Datadog {#datadog-severity-score}
 
-Para ayudar a priorizar la corrección, Datadog modifica la puntuación CVSS base a la **Datadog Severity Score**, incorporando el contexto de tiempo de ejecución y señales de explotabilidad. Estos factores ayudan a distinguir el riesgo teórico de las vulnerabilidades que tienen más probabilidades de ser explotadas en entornos del mundo real. La siguiente tabla describe cómo influye cada factor en la puntuación final.
+<!-- The Documentation link in the Severity Breakdown of the product targets #datadog-severity-score through the /security/application_security/vulnerability_management/ alias. Don't rename this heading without updating the product link. -->
 
-| Factor de riesgo                       | Cómo se evalúa                                                  | Impacto en la puntuación                                    |
-|-----------------------------------|----------------------------------------------------------------------|--------------------------------------------------------|
-| Puntuación CVSS base                   | Puntuación CVSS publicada para la vulnerabilidad.                          | Punto de partida para la puntuación de gravedad.                 |
-| Accesibilidad                      | Si la función vulnerable está referenciada en el código fuente (detectada estáticamente a nivel de repositorio). | Aumenta cuando se descubre que la función vulnerable es accesible en el código. |
-| Contexto de tiempo de ejecución en producción        | Si el servicio afectado se está ejecutando en un entorno de producción. | Disminuye si el servicio no se está ejecutando en producción. |
-| Bajo ataque                      | Evidencia de actividad de ataque activa dirigida al servicio.            | Disminuye si no se observa actividad de ataque.     |
-| Disponibilidad de exploits              | Disponibilidad de exploits públicos para la vulnerabilidad.               | Disminuye si no hay ningún exploit disponible.                  |
-| Probabilidad de explotación (EPSS) | Probabilidad de explotación en el mundo real basada en datos de EPSS.            | Disminuye cuando la probabilidad de explotación es baja. |
+El **Datadog Severity Score** le ayuda a concentrarse en las vulnerabilidades que más importan en su entorno. La puntuación base CVSS es la predeterminada, y Datadog ajusta la puntuación con factores de riesgo sobre la vulnerabilidad y los servicios que esta afecta. En la mayoría de los casos, el ajuste reduce la puntuación, como cuando no existe un exploit público. Sin embargo, cuando un servicio afectado tiene acceso a datos confidenciales o cuenta con acceso privilegiado, el ajuste aumenta la puntuación.
+
+| Factor de riesgo | Cómo se evalúa | Impacto en la puntuación |
+| --- | --- | --- |
+| Puntuación base | La puntuación CVSS publicada para la vulnerabilidad, utilizando CVSS 3 o CVSS 4. | Punto de partida para el Datadog Severity Score. |
+| Accesible | Si su código usa la función vulnerable, según la detección estática a nivel de repositorio. | El código accesible no cambia la puntuación. {{< ui >}}Not Reachable{{< /ui >}} reduce la puntuación. |
+| Servicio en producción | Si un servicio afectado por la vulnerabilidad se ejecuta en un entorno de producción. | {{< ui >}}Service Not In Production{{< /ui >}} reduce la puntuación. |
+| Expuesto a ataques | Si un servicio afectado por la vulnerabilidad ha recibido ataques en los últimos 15 días. | {{< ui >}}Not Exposed to Attacks{{< /ui >}} reduce la puntuación. |
+| Exploit disponible | Si existe un exploit público para la vulnerabilidad. Para obtener más detalles, consulte la sección [Fuentes de exploits públicos](#public-exploit-sources). | {{< ui >}}Exploit Not Available{{< /ui >}} reduce la puntuación. |
+| Alto riesgo de explotación | Si la puntuación del Sistema de puntuación de predicción de explotación (EPSS) de la vulnerabilidad indica una alta probabilidad de explotación. | {{< ui >}}Low Exploitation Risk{{< /ui >}} reduce la puntuación. |
+| Datos confidenciales | Si un servicio afectado por la vulnerabilidad se ejecuta en una infraestructura con acceso a datos confidenciales. | Aumenta la puntuación. |
+| Acceso privilegiado | Si un servicio afectado por la vulnerabilidad se ejecuta con privilegios elevados o puede asumir un rol privilegiado. | Aumenta la puntuación. |
+
+El riesgo de tiempo de ejecución {{< ui >}}Publicly Accessible{{< /ui >}} está disponible como filtro, pero no cambia la puntuación.
+
+Las vulnerabilidades que SCA detecta en un repositorio heredan los riesgos de tiempo de ejecución de los servicios a los que se asigna el repositorio. Para obtener detalles sobre la asignación, consulte [Cómo se asignan los hallazgos a los servicios][39]. Para saber cómo funcionan los riesgos de tiempo de ejecución en los productos de Code Security, consulte [Priorizar hallazgos con contexto de tiempo de ejecución][40].
+
+En la columna {{< ui >}}Severity{{< /ui >}} del Explorador de vulnerabilidades, una flecha junto a la puntuación indica que esta difiere de la puntuación base. Una flecha hacia abajo significa {{< ui >}}Severity Lowered{{< /ui >}} y una flecha hacia arriba significa {{< ui >}}Severity Increased{{< /ui >}}. Pase el cursor sobre la flecha para ver la gravedad base y la gravedad ajustada.
+
+Para ver qué factores de riesgo cambiaron la puntuación de una vulnerabilidad, abra la sección {{< ui >}}Severity Breakdown{{< /ui >}} en el panel lateral. La sección muestra cómo Datadog calculó la puntuación para la instancia de mayor gravedad de la vulnerabilidad que coincide con sus filtros en el Explorador de vulnerabilidades. Cambiar los filtros puede cambiar el desglose. El desglose incluye:
+
+- La puntuación base
+- Una tarjeta para cada factor de riesgo, etiquetada como {{< ui >}}Lowering score{{< /ui >}}, {{< ui >}}No change to score{{< /ui >}} o {{< ui >}}Raising score{{< /ui >}}
+- El Datadog Severity Score final
+
+Para ver el desglose de un solo repositorio, expanda la fila del repositorio en la sección {{< ui >}}Repositories{{< /ui >}}.
 
 #### Ver detalles de la vulnerabilidad {#view-vulnerability-details}
 
@@ -372,3 +393,5 @@ Puede excluir rutas del escaneo de Software Composition Analysis estático confi
 [36]: /es/security/research_feed/#criteria-for-emerging-vulnerabilities
 [37]: /es/security/research_feed/
 [38]: /es/security/cloud_security_management/vulnerabilities/hosts_containers_compatibility/
+[39]: /es/security/code_security/runtime_context/#how-findings-are-mapped-to-services
+[40]: /es/security/code_security/runtime_context/

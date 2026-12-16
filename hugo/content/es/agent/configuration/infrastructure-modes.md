@@ -11,12 +11,17 @@ further_reading:
 - link: /agent/guide/upgrade/
   tag: Guía
   text: Actualice su Datadog Agent
-private: true
-title: Modos de infraestructura
+- link: https://www.datadoghq.com/blog/infrastructure-monitoring-basic/
+  tag: Blog
+  text: Ajuste la profundidad de monitoreo a las necesidades de la carga de trabajo
+    con Infrastructure Basic
+title: Configure los modos de infraestructura del Agent
 ---
 ## Descripción general {#overview}
 
 Los modos de infraestructura determinan qué capacidades de supervisión de infraestructura habilita el Datadog Agent en un servidor. Utilice estos modos para adaptar el comportamiento del Agent al rol del servidor: supervisión de infraestructura completa, métricas básicas de recursos del sistema, sin supervisión de infraestructura, o End User Device Monitoring.
+
+Seleccionar un modo de infraestructura controla el comportamiento del Agent; no inscribe a su organización en un producto ni cambia su suscripción. Para conocer las capacidades de End User Device Monitoring y los requisitos de acceso, consulte [End User Device Monitoring][32].
 
 ## Modos disponibles {#available-modes}
 
@@ -28,9 +33,9 @@ El Agent admite cuatro modos de infraestructura. Una marca de verificación ({{<
 | Integraciones de infraestructura | {{< X >}} (todo) | {{< X >}} ([conjunto limitado](#basic)) | {{< X >}} | |
 | Container Monitoring | {{< X >}} | | | |
 | Live Processes | {{< X >}} | | {{< X >}} | |
-| Verificaciones personalizadas e integraciones solo de logs | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} |
+| Verificaciones personalizadas e integraciones solo de registros | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} |
 | Métricas personalizadas | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} |
-| Visible en los tableros de infraestructura | {{< X >}} | {{< X >}} | | |
+| Visible en los paneles de infraestructura | {{< X >}} | {{< X >}} | | |
 
 ### Full {#full}
 
@@ -67,9 +72,11 @@ El Agent admite cuatro modos de infraestructura. Una marca de verificación ({{<
   - [Verificación WMI][14] (7.80+)
   - [Verificaciones personalizadas][15] con el prefijo `custom_`
 
+Para monitorear servidores a través de vSphere, Proxmox o Nutanix en modo Basic, consulte [Configure el modo Basic para integraciones de virtualización](#configure-basic-mode-for-virtualization-integrations).
+
 ### Dispositivo de usuario final {#end-user-device}
 
-<div class="alert alert-info">El modo End User Device está en vista previa. Para conocer los pasos de configuración y solicitar acceso, consulte <a href="/infrastructure/end_user_device_monitoring/">End User Device Monitoring</a>.</div>
+<div class="alert alert-info">El modo End User Device está en vista previa. Para conocer las capacidades del producto y solicitar acceso, consulte <a href="/infrastructure/end_user_device_monitoring/">End User Device Monitoring</a>.</div>
 
 `end_user_device`
 : **Versión mínima del Agent**: 7.76.2<br>
@@ -81,7 +88,7 @@ El Agent admite cuatro modos de infraestructura. Una marca de verificación ({{<
   - Detección de bloqueos de Windows
   - Network Path Monitoring
 
-: Para obtener descripciones completas, consulte [Key capabilities][18].
+: Para obtener descripciones completas, consulte [Key capabilities][18]. Para conocer los requisitos específicos del dispositivo y las instrucciones de instalación, consulte [Configurar End User Device Monitoring][33].
 
 ### None {#none}
 
@@ -89,9 +96,11 @@ El Agent admite cuatro modos de infraestructura. Una marca de verificación ({{<
 : **Versión mínima del Agent**: 7.77.0<br>
 **Recomendado para**: Servidores configurados solo para [Log Management][19], [APM][20] o [Error Tracking][21]<br>
 : El Agent no recopila métricas de infraestructura ni ejecuta integraciones de infraestructura. Todavía puede usar métricas personalizadas, [verificaciones personalizadas][15] con el prefijo `custom_` e integraciones solo de registros como [journald][16] o [Registro de eventos de Windows][17].
-: Los servidores en modo `none` aparecen en [Fleet Automation][22] bajo la pestaña {{< ui >}}View Agents{{< /ui >}} porque el Agent continúa enviando metadatos a Datadog. Sin embargo, estos servidores no aparecen en los tableros de infraestructura ni en las consultas que dependen de métricas de infraestructura.
+: Los servidores en modo `none` aparecen en [Fleet Automation][22] bajo la pestaña {{< ui >}}View Agents{{< /ui >}} porque el Agent continúa enviando metadatos a Datadog. Sin embargo, estos servidores no aparecen en los paneles de infraestructura ni en las consultas que dependen de métricas de infraestructura.
 
 ## Configure el modo de infraestructura del Agent {#configure-agent-infrastructure-mode}
+
+Configure el modo de infraestructura del Agent en cada servidor que desee monitorear.
 
 ### Nuevos servidores {#new-hosts}
 
@@ -99,7 +108,7 @@ Para configurar el modo de infraestructura al instalar el Agent por primera vez,
 
 {{< tabs >}}
 {{% tab "Linux" %}}
-En el siguiente comando, reemplace `<API_KEY>` con la [clave de Datadog API](https://app.datadoghq.com/organization-settings/api-keys) de su organización, `<DD_SITE>` con **{{< region-param key="dd_site" >}}**, y `<MODE>` con `full`, `basic`, `end_user_device` o `none`:
+En el siguiente comando, reemplace `<API_KEY>` con la [clave de API de Datadog](https://app.datadoghq.com/organization-settings/api-keys) de su organización, `<DD_SITE>` con **{{< region-param key="dd_site" >}}**, y `<MODE>` con `full`, `basic`, `end_user_device` o `none`:
 
 ```shell
 DD_API_KEY="<API_KEY>" \
@@ -109,10 +118,10 @@ bash -c "$(curl -L https://install.datadoghq.com/scripts/install_script_agent7.s
 ```
 {{% /tab %}}
 {{% tab "Windows" %}}
-En el siguiente comando, reemplace `<API_KEY>` con la [clave de Datadog API](https://app.datadoghq.com/organization-settings/api-keys) de su organización, `<DD_SITE>` con **{{< region-param key="dd_site" >}}**, y `<MODE>` con `full`, `basic`, `end_user_device` o `none`:
+En el siguiente comando, reemplace `<API_KEY>` con la [clave de API de Datadog](https://app.datadoghq.com/organization-settings/api-keys) de su organización, `<DD_SITE>` con **{{< region-param key="dd_site" >}}**, y `<MODE>` con `full`, `basic`, `end_user_device` o `none`:
 
 ```powershell
-$p = Start-Process -Wait -PassThru msiexec -ArgumentList '/qn /i "https://windows-agent.datadoghq.com/datadog-agent-7-latest.amd64.msi" /log C:\Windows\SystemTemp\install-datadog.log APIKEY="<API_KEY>" SITE="<DD_SITE>" DD_INFRASTRUCTRURE_MODE="<MODE>"'
+$p = Start-Process -Wait -PassThru msiexec -ArgumentList '/qn /i "https://windows-agent.datadoghq.com/datadog-agent-7-latest.amd64.msi" /log C:\Windows\SystemTemp\install-datadog.log APIKEY="<API_KEY>" SITE="<DD_SITE>" DD_INFRASTRUCTURE_MODE="<MODE>"'
 if ($p.ExitCode -ne 0) {
   Write-Host "msiexec failed with exit code $($p.ExitCode) please check the logs at C:\Windows\SystemTemp\install-datadog.log" -ForegroundColor Red
 }
@@ -133,16 +142,63 @@ infrastructure_mode: <MODE>
 
 2. [Reinicie el Datadog Agent][24].
 
+## Configure el modo Basic para integraciones de virtualización {#configure-basic-mode-for-virtualization-integrations}
+
+Establezca `infrastructure_mode: basic` en la instancia de integración de virtualización para reportar los servidores y las VM que descubre como Basic, incluidas las VM que no ejecutan el Datadog Agent. Esta configuración es independiente del modo configurado en `datadog.yaml` en el servidor que ejecuta la integración. El Agent de ese servidor debe usar el modo Full, ya que un Agent en modo Basic no puede ejecutar integraciones de virtualización.
+
+Si una VM monitoreada también ejecuta el Datadog Agent en modo Full o Basic, el modo del Agent tiene prioridad sobre el modo de la integración. Configure ese Agent para usar el modo Basic. La siguiente tabla muestra el modo efectivo para una VM monitoreada:
+
+| Agent en la VM monitoreada | Modo efectivo para la VM |
+|---|---|
+| Sin Agent o con Agent en modo None | El modo de la integración |
+| Agent en modo Basic | Basic |
+| Agent en modo Full | Full |
+
+Los ejemplos a continuación muestran los campos que se deben agregar o actualizar en una configuración de integración existente. Conserve la configuración de autenticación y las demás opciones requeridas que se indican en las instrucciones de configuración de la integración. Después de actualizar la configuración, [reinicie el Agent][24] que ejecuta la integración.
+
+### vSphere {#vsphere}
+
+En el servidor que ejecuta la integración de vSphere, utilice la versión 7.74.0 o posterior de Agent. Siga las [instrucciones de configuración de la integración de vSphere][29] y, a continuación, establezca `infrastructure_mode` en `basic` en la instancia correspondiente:
+
+```yaml
+instances:
+  - host: <VCENTER_HOSTNAME>
+    infrastructure_mode: basic
+    # Retain the other required settings for this instance.
+```
+
+### Proxmox {#proxmox}
+
+En el servidor que ejecuta la integración de Proxmox, utilice la versión 7.82.0 o posterior de Agent. Siga las [instrucciones de configuración de la integración de Proxmox][30] y, a continuación, establezca `infrastructure_mode` en `basic` en la instancia correspondiente:
+
+```yaml
+instances:
+  - proxmox_server: <PROXMOX_API_ENDPOINT>
+    infrastructure_mode: basic
+    # Retain the other required settings for this instance.
+```
+
+### Nutanix {#nutanix}
+
+En el servidor que ejecuta la integración de Nutanix, utilice la versión 7.83.0 o posterior de Agent. Siga las [instrucciones de configuración de la integración de Nutanix][31] y, a continuación, establezca `infrastructure_mode` en `basic` en la instancia correspondiente:
+
+```yaml
+instances:
+  - pc_ip: <PRISM_CENTRAL_HOSTNAME>
+    infrastructure_mode: basic
+    # Retain the other required settings for this instance.
+```
+
 ## Verifique el modo de infraestructura {#verify-infrastructure-mode}
 
 Para verificar el modo de infraestructura establecido en sus servidores:
 
-1. Vaya a [Fleet Automation][22] y haga clic en la pestaña {{< ui >}}View Agents{{< /ui >}}.
+1. Vaya a [Fleet Automation][22] y seleccione la pestaña {{< ui >}}View Agents{{< /ui >}}.
 1. Seleccione {{< ui >}}Infrastructure Mode{{< /ui >}} del menú desplegable {{< ui >}}Group by{{< /ui >}}.
 1. Haga clic en un grupo de modo para expandirlo y ver los servidores que contiene.
 1. Opcionalmente, use la barra de búsqueda para filtrar por un nombre de servidor específico (por ejemplo, `hostname:worker1`).
 
-{{< img src="agent/configuration/fa_group_by_infra_mode-1.png" alt="Página de Fleet Automation View Agents con modo infraestructura seleccionado en el menú desplegable Group by, que muestra el grupo Full expandido con 311 servidores y columnas para hostname, Agent, OTEL, integraciones, servicios y estado de configuración remota." style="width:90%" >}}
+{{< img src="agent/configuration/fa_group_by_infra_mode-1.png" alt="Página de Fleet Automation View Agents con modo infraestructura seleccionado en el menú desplegable Group by, que muestra el grupo Full expandido con 311 servidores y columnas para hostname, Agent, OTEL, integraciones, servicios y estado de Remote Configuration." style="width:90%" >}}
 
 ## Lecturas adicionales {#further-reading}
 
@@ -176,3 +232,8 @@ Para verificar el modo de infraestructura establecido en sus servidores:
 [26]: /es/integrations/cisco-sdwan/
 [27]: /es/integrations/versa/
 [28]: /es/integrations/snmp/
+[29]: /es/integrations/vsphere/#setup
+[30]: /es/integrations/proxmox/#setup
+[31]: /es/integrations/nutanix/#setup
+[32]: /es/infrastructure/end_user_device_monitoring/
+[33]: /es/infrastructure/end_user_device_monitoring/setup/

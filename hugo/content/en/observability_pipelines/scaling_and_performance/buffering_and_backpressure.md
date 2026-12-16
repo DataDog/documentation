@@ -45,7 +45,7 @@ For each of those settings, choose the option that best aligns with your logging
 
 **In-memory buffers** prioritize throughput over durability. They can handle significant bandwidth, but memory buffers do not persist between Worker restarts.
 
-Use an in-memory buffer if you want to prevent backpressure from propagating, and losing all logs in the buffer on restart is acceptable.
+Use an in-memory buffer if you want to prevent backpressure from propagating and can accept losing buffered logs on restart.
 
 **Disk buffers** prioritize durability over throughput. Disk buffers write to the page cache first, then flush to disk if the destination doesn't send the data immediately. Disk buffers wait at most 500 ms before calling fsync and flushing a data file to disk. A disk buffer flushes more frequently if a data file fills up to its maximum 128 MB size before the 500 ms has elapsed since the last flush. Disk buffers are ordered, meaning events are sent downstream in the order they were written to the buffer (first in, first out).
 
@@ -64,10 +64,28 @@ This table compares the differences between the memory and disk buffer.
 | Default size                                             | Configurable<br>Minimum buffer size: 1 MB<br>Maximum buffer size: 128 GB | Configurable<br>Minimum buffer size: 256 MB<br> Maximum buffer size: 5 TB<br>**Note**: For Worker versions 2.20.x and older, the maximum buffer size is 500 GB.       |
 | Performance                                              | Higher                    | Lower                                |
 | Durability through an unexpected Worker restart or crash | None                      | Events flushed to disk latest every 500 ms        |
-| Data loss due to an unexpected restart or crash          | All buffered data is lost | All buffered data is retained        |
-| Data loss on graceful shutdown                           | All buffered data is lost | None, all data in the pipeline is flushed to disk before exit  |
+| Data loss due to an unexpected restart or crash          | All buffered data is lost | Buffered data is retained, except for events written in the last 500 ms that were not yet flushed to disk |
+| Data loss on graceful shutdown                           | The Worker attempts to drain buffered events to the destination before exiting. Events that are not drained before the [shutdown time limit](#graceful-shutdown-and-draining) expires may be lost. | The Worker attempts to drain buffered events to the destination before exiting. Events that are not drained remain on disk and are sent after the Worker restarts. |
 
 **Note**: On Kubernetes, disk buffer data persists a Worker restart or crash only if the persistent volume is retained. See [Kubernetes persistent volumes](#kubernetes-persistent-volumes) for more information.
+
+### Graceful shutdown and draining
+
+When the Worker receives a `SIGTERM` signal, it stops accepting new events and attempts to drain the events already in the pipeline before exiting:
+
+1. The Worker reports that it is not ready, so it stops receiving new traffic.
+1. Sources stop accepting new connections. In-flight requests are completed.
+1. Processors finish processing their events.
+1. Destinations flush their buffered events downstream.
+1. The Worker exits.
+
+The Worker has an internal graceful shutdown time limit, which you can configure with the `DD_OP_GRACEFUL_SHUTDOWN_LIMIT_SECS` environment variable. The default is 60 seconds. Components that have not finished draining by the deadline are stopped. Events remaining in memory buffers may be lost, and events remaining in disk buffers stay on disk until the Worker restarts.
+
+If the Worker receives a second `SIGTERM` signal during graceful shutdown, it exits immediately without further draining.
+
+**Notes**:
+- On Kubernetes, set the pod's `terminationGracePeriodSeconds` to at least `DD_OP_GRACEFUL_SHUTDOWN_LIMIT_SECS` plus 10 seconds. Otherwise, Kubernetes can stop the pod before draining finishes. Large buffers can take longer than the default 60 seconds to drain, so size both values according to your buffer size and drain rate.
+- The `DD_OP_GRACEFUL_SHUTDOWN_LIMIT_SECS` environment variable is available for Worker versions 2.19.0 and later.
 
 ### Using buffers with multiple destinations
 
@@ -93,7 +111,7 @@ To use a specific StorageClass, set `persistence.storageClassName` in the Helm c
 Whether buffered events persist when a Worker pod is rescheduled or a node is recycled depends on your StorageClass:
 
 - **Network-backed storage** (for example, Amazon Elastic Block Store (EBS), Google Compute Engine Persistent Disk, or Azure Disk): The persistent volume generally persists when a node is removed. When Kubernetes reschedules the Worker pod, the volume reattaches to the new pod and the buffered events are retained.
-- **Local node storage** (for example, local volumes): The persistent volume is tied to the node. If the node is removed, the buffered events on that volume are lost.
+- **Local node storage** (for example, local volumes): The persistent volume is tied to the node. If the node is removed, the buffered events on that volume may be lost.
 
 #### Persistent volume claim retention
 
