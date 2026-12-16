@@ -94,6 +94,24 @@ Auto-instrumentation runs on the CI executor and does not automatically apply to
 
 `dd-test-rs` distributes one `dd-test-wrapper` binary, and Cargo runs it as `RUSTC_WORKSPACE_WRAPPER`. The wrapper instruments tests at compile time, so you do not change `Cargo.toml` or your test source code.
 
+Install the latest release with the install script, available in `dd-test-rs` `v0.3.0` or later:
+
+{{< code-block lang="bash" >}}
+curl -fsSL https://github.com/DataDog/dd-test-rs/releases/latest/download/install.sh | bash
+{{< /code-block >}}
+
+The script detects Linux or macOS on `amd64` or `arm64`, checks the archive against the `SHA256SUMS` file of the release, and installs `dd-test-wrapper` in `$HOME/.local/bin/dd-test-wrapper`.
+
+Add the install directory (by default `$HOME/.local/bin`) to your `PATH` to use `RUSTC_WORKSPACE_WRAPPER=dd-test-wrapper`, or set `RUSTC_WORKSPACE_WRAPPER` to the full path of the installed binary. In GitHub Actions, the script adds the install directory to `GITHUB_PATH` for later steps.
+
+To pin a release or install in another directory, pass `--version` or `--dir`:
+
+{{< code-block lang="bash" >}}
+curl -fsSL https://github.com/DataDog/dd-test-rs/releases/latest/download/install.sh | bash -s -- --version v0.3.0
+{{< /code-block >}}
+
+### Manual download
+
 Each [release][2] provides an archive for every supported platform and a `SHA256SUMS` file:
 
 | Platform | Archive |
@@ -107,17 +125,17 @@ The Linux binaries are statically linked. To install the latest release on Linux
 
 {{< code-block lang="bash" >}}
 set -euo pipefail
-mkdir -p bin
+mkdir -p "$HOME/.local/bin"
 curl -fsSLO \
   https://github.com/DataDog/dd-test-rs/releases/latest/download/dd-test-wrapper-linux-amd64.tar.gz
 curl -fsSLO \
   https://github.com/DataDog/dd-test-rs/releases/latest/download/SHA256SUMS
 grep " dd-test-wrapper-linux-amd64.tar.gz$" SHA256SUMS | sha256sum --check
-tar -xzf dd-test-wrapper-linux-amd64.tar.gz -C bin dd-test-wrapper
-./bin/dd-test-wrapper --version
+tar -xzf dd-test-wrapper-linux-amd64.tar.gz -C "$HOME/.local/bin" dd-test-wrapper
+"$HOME/.local/bin/dd-test-wrapper" --version
 {{< /code-block >}}
 
-For other platforms, replace `dd-test-wrapper-linux-amd64.tar.gz` with the archive for your platform. On macOS, also use `shasum -a 256 --check` in place of `sha256sum --check`. To pin a release, replace `latest/download` in both URLs with `download/<TAG>`, for example `download/v0.2.2`.
+For other platforms, replace `dd-test-wrapper-linux-amd64.tar.gz` with the archive for your platform. On macOS, also use `shasum -a 256 --check` in place of `sha256sum --check`. To pin a release, replace `latest/download` in both URLs with `download/<TAG>`, for example `download/v0.3.0`.
 
 ## Instrumenting tests
 
@@ -126,7 +144,7 @@ For other platforms, replace `dd-test-wrapper-linux-amd64.tar.gz` with the archi
 Set `RUSTC_WORKSPACE_WRAPPER` and `DD_API_KEY`, then run `cargo test`:
 
 {{< code-block lang="bash" >}}
-export RUSTC_WORKSPACE_WRAPPER="$PWD/bin/dd-test-wrapper"
+export RUSTC_WORKSPACE_WRAPPER="$HOME/.local/bin/dd-test-wrapper"
 export DD_API_KEY="<DATADOG_API_KEY>"
 # export DD_SITE="<DATADOG_SITE>" # Optional
 cargo test
@@ -139,7 +157,7 @@ If you use auto-instrumentation, the action, script, or orb sets these variables
 Set `RUSTC_WORKSPACE_WRAPPER` and `DD_API_KEY`, then run `cargo nextest run`:
 
 {{< code-block lang="bash" >}}
-export RUSTC_WORKSPACE_WRAPPER="$PWD/bin/dd-test-wrapper"
+export RUSTC_WORKSPACE_WRAPPER="$HOME/.local/bin/dd-test-wrapper"
 export DD_API_KEY="<DATADOG_API_KEY>"
 # export DD_SITE="<DATADOG_SITE>" # Optional
 cargo nextest run
@@ -149,7 +167,7 @@ If you use auto-instrumentation, the action, script, or orb sets these variables
 {{% /tab %}}
 {{< /tabs >}}
 
-`RUSTC_WORKSPACE_WRAPPER` accepts the name of a binary on your `PATH` or a full path. `DD_SITE` is optional and defaults to `datadoghq.com`.
+`RUSTC_WORKSPACE_WRAPPER` accepts the name of a binary on your `PATH` or a full path. If you installed `dd-test-wrapper` with `--dir`, use the path in that directory. `DD_SITE` is optional and defaults to `datadoghq.com`.
 
 The first build with the wrapper recompiles the workspace crates, because Cargo includes the wrapper in its build fingerprint. Dependencies stay cached.
 
@@ -177,6 +195,12 @@ Under `cargo nextest run` with `dd-test-rs` `v0.2.1` or later and `cargo-nextest
 With `--retries`, retried attempts, which are attempt two and later, are tagged as retries with `test.is_retry=true`. `test.final_status` is set on the passing or final attempt. Suite, module, and session statuses use the last attempt of each test. Both require `dd-test-rs` `v0.2.1` or later: folded container statuses require `cargo-nextest` `0.9.130` or later, and per-test retry tagging requires `0.9.116` or later.
 
 Under `cargo test`, tests marked `#[ignore]` are reported as skipped, with the reason when you give one. Under `cargo nextest run`, ignored tests are not executed by default and are not reported. When you filter tests, a test binary without a matching test reports nothing.
+
+### Code owners
+
+Starting in `dd-test-rs` `v0.3.0`, `dd-test-rs` reads the first readable `CODEOWNERS` file at `.github/CODEOWNERS`, `CODEOWNERS`, `docs/CODEOWNERS`, or `.gitlab/CODEOWNERS`, up to 3 MiB, relative to the detected workspace root (the CI workspace or Git repository root, falling back to the working directory).
+
+It attaches matching owners to test and suite events in `test.codeowners` for test source files inside the repository.
 
 ## Configuration settings
 
@@ -307,8 +331,8 @@ Datadog recommends using `DD_TEST_SESSION_NAME` when your test commands vary bet
 - Doctests and `--bench` benchmarks are not reported.
 - Tests with a custom harness (`harness = false` or `#![test_runner]`) run without reporting. Test builds compiled with `-C panic=abort` (such as nightly `-Z panic-abort-tests`) are not supported.
 - Windows and build systems other than Cargo, such as Bazel, are not supported.
-- Test Impact Analysis, code coverage, Agent-based reporting, and `CODEOWNERS` detection are not supported.
-- In `dd-test-rs` `v0.2.2` or later, retries for Auto Test Retries, Early Flake Detection, and Attempt to Fix run in fresh child subprocesses with `stdin` closed (`/dev/null`) and replayed output limited to 16 MiB unless `--nocapture` is set (earlier versions run retries in the same process). Retries fall back to running in the same process if a child subprocess cannot be prepared or started, and `--ensure-time` disables retries.
+- Test Impact Analysis, code coverage, and Agent-based reporting are not supported.
+- In `dd-test-rs` `v0.2.2` or later, retries for Auto Test Retries, Early Flake Detection, and Attempt to Fix run in fresh child subprocesses with `stdin` redirected from `/dev/null` and replayed output limited to 16 MiB unless `--nocapture` is set (earlier versions run retries in the same process). Retries fall back to running in the same process if a child subprocess cannot be prepared or started, and `--ensure-time` disables retries.
 - Under `cargo-nextest`, a CI executor that terminates background processes immediately after the test command exits can drop session, module, and suite events. Stopping the run early (such as with fail-fast, a timeout, or a canceled run) can omit the final status of a retried test.
 - Under `cargo-nextest`, Early Flake Detection does not enforce the run-wide new-test threshold.
 - Test results can be lost if the test process stops with `SIGKILL` or if Ctrl-C reaches the whole process group.

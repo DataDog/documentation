@@ -255,7 +255,7 @@ To use Flaky Tests Management features, you must use Datadog's native instrument
 | [JavaScript][9] | 5.44.0+                       | 5.59.0+                      |
 | [Python][10]    | 3.3.0+                        | 3.8.0+                       |
 | [Ruby][11]      | 1.13.0+                       | 1.17.0+                      |
-| [Rust][24]      | dd-test-rs 0.1.0+             | dd-test-rs 0.1.0+            |
+| [Rust][24]      | 0.1.0+                        | 0.1.0+                       |
 | [Swift][12]     | 2.6.1+                        | 2.6.1+                       |
 
 ## Troubleshooting
