@@ -9,7 +9,9 @@ aliases:
   - /security/cloud_security_management/setup/csm_enterprise/agent/kubernetes/
 ---
 
-Use the following instructions to enable Misconfigurations and Cloud Security Vulnerabilities.
+Use the following instructions to enable Misconfigurations and Vulnerabilities with the Unified Datadog Agent on Kubernetes.
+
+This deployment provides Agent-based workload context. It is distinct from Agentless image discovery, which can use the Datadog Cluster Agent to identify images used by Kubernetes workloads but does not provide full Kubernetes observability. For more information, see [Cloud Security Coverage and Data Collection Methods][12].
 
 {{< partial name="security-platform/CSW-billing-note.html" >}}
 
@@ -290,3 +292,4 @@ To verify the setup, filter vulnerability findings by [runtime signals][10].
 [6]: https://app.datadoghq.com/account/settings/agent/latest
 [7]: https://cloud.google.com/kubernetes-engine/docs/how-to/image-streaming#disable
 [10]: /security/cloud_security_management/triage_and_prioritize/runtime_prioritization_engine/#filter-findings-by-runtime-signals
+[12]: /security/cloud_security_management/setup/coverage_data_collection_methods/
