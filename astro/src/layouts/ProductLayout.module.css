@@ -127,11 +127,3 @@
       calc(var(--hugo-sidebar-sticky-top) + var(--space-xl));
   }
 }
-
-/* Anchor jumps, such as picking a table of contents link, scroll smoothly,
-   as on Hugo, where Bootstrap's reboot sets this on :root. */
-@media (prefers-reduced-motion: no-preference) {
-  :global(html):has(.product-layout) {
-    scroll-behavior: smooth;
-  }
-}

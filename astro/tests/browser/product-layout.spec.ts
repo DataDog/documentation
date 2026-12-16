@@ -55,3 +55,64 @@ test.describe("ProductLayout — edit link", () => {
     );
   });
 });
+
+test.describe("ProductLayout — smooth anchor jumps", () => {
+  const TOC_PAGE = "/dd_e2e/components/table-of-contents/";
+
+  /** Clicks a TOC link and returns the root's scroll-behavior at the jump. */
+  async function scrollBehaviorAtJump(
+    page: import("@playwright/test").Page,
+  ): Promise<string> {
+    await page.evaluate(() => {
+      // Bubble phase, after the layout's capture listener has run.
+      document.addEventListener(
+        "click",
+        () => {
+          (window as unknown as { jumpBehavior: string }).jumpBehavior =
+            document.documentElement.style.scrollBehavior;
+        },
+        { once: true },
+      );
+    });
+    await page.locator("[data-toc] a[href='#troubleshooting']").click();
+    return page.evaluate(
+      () => (window as unknown as { jumpBehavior: string }).jumpBehavior,
+    );
+  }
+
+  test.beforeEach(async ({ page }) => {
+    await page.setViewportSize({ width: 1400, height: 900 });
+  });
+
+  test("other scrolling isn't smooth, so Back and reload land in place", async ({
+    page,
+  }) => {
+    await page.goto(TOC_PAGE);
+    const behavior = await page.evaluate(
+      () => getComputedStyle(document.documentElement).scrollBehavior,
+    );
+    expect(behavior).toBe("auto");
+  });
+
+  test("picking a heading link scrolls smoothly, then turns it off", async ({
+    page,
+  }) => {
+    await page.goto(TOC_PAGE);
+    expect(await scrollBehaviorAtJump(page)).toBe("smooth");
+    await expect(page).toHaveURL(/#troubleshooting$/);
+    await expect
+      .poll(() =>
+        page.evaluate(() => document.documentElement.style.scrollBehavior),
+      )
+      .toBe("");
+  });
+
+  test("jumps without animation when the reader prefers reduced motion", async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto(TOC_PAGE);
+    expect(await scrollBehaviorAtJump(page)).toBe("");
+    await expect(page).toHaveURL(/#troubleshooting$/);
+  });
+});
