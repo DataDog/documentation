@@ -19,6 +19,6 @@ What this pack does:
 - Drops sensor health and telemetry-only events
 - Drops benign process execution events
 
-## Further Reading
+## Further reading
 
 {{< partial name="whats-next/whats-next.html" >}}
