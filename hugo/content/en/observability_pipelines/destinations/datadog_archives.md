@@ -148,7 +148,7 @@ Select an AWS authentication option. If you are only using the [user or role you
 
 #### Archive Search
 
-Toggle on {{< ui >}}Enable for Archive Search{{< /ui >}} to search stored logs with [Archive Search][16], then select the AWS account Datadog uses to [read the bucket][19]. Datadog creates the Log Archive when you deploy the pipeline from the Observability Pipelines UI. See [Enable Archive Search for Observability Pipelines archives][20].
+Toggle on {{< ui >}}Enable for Archive Search{{< /ui >}} to search stored logs with [Archive Search][16], then select the AWS account Datadog uses to [read the bucket][19]. Datadog creates the Log Archive when you deploy the pipeline from the Observability Pipelines UI.
 
 **Note**: [Template prefixes](#using-template-syntax-for-dynamic-partitioning) must use top-level log fields.
 
@@ -243,5 +243,4 @@ A batch of events is flushed when one of these parameters is met. See [Destinati
 [17]: https://app.datadoghq.com/logs/pipelines/log-forwarding
 [18]: /logs/log_configuration/archives/?tab=awss3#advanced-settings
 [19]: /logs/explorer/archive_search/?tab=amazons3#cloud-specific-permissions
-[20]: /logs/log_configuration/archives/#enable-archive-search-for-observability-pipelines-archives
 [21]: /logs/explorer/archive_search/#search-observability-pipelines-archives-with-dynamic-paths

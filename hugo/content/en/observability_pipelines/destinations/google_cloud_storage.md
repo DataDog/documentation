@@ -101,7 +101,7 @@ Enter a prefix that you want to apply to all key objects.
 
 #### Archive Search
 
-Toggle on {{< ui >}}Enable for Archive Search{{< /ui >}} to search stored logs with [Archive Search][21], then select the service account and project that Datadog uses to [read the bucket][22]. Datadog creates the Log Archive when you deploy the pipeline from the Observability Pipelines UI. See [Enable Archive Search for Observability Pipelines archives][23].
+Toggle on {{< ui >}}Enable for Archive Search{{< /ui >}} to search stored logs with [Archive Search][21], then select the service account and project that Datadog uses to [read the bucket][22]. Datadog creates the Log Archive when you deploy the pipeline from the Observability Pipelines UI.
 
 **Note**: [Template prefixes](#using-template-syntax-for-dynamic-partitioning) must use top-level log fields.
 
@@ -167,5 +167,4 @@ A batch of events is flushed when one of these parameters is met. See [Destinati
 [20]: /logs/log_configuration/archives/?tab=awss3#advanced-settings
 [21]: /logs/explorer/archive_search/
 [22]: /logs/explorer/archive_search/?tab=googlecloudstorage#cloud-specific-permissions
-[23]: /logs/log_configuration/archives/#enable-archive-search-for-observability-pipelines-archives
 [24]: /logs/explorer/archive_search/#search-observability-pipelines-archives-with-dynamic-paths

@@ -457,11 +457,7 @@ Hover over the archive to view the error details and the actions to take to reso
 
 When you enable Archive Search on an Observability Pipelines Datadog Archives (Amazon S3, Azure Storage, or Google Cloud Storage) destination, Datadog creates a Log Archive for it. For setup instructions, see the [Datadog Archives (Amazon S3)][20], [Google Cloud Storage][21], or [Azure Storage][22] destination documentation. These archives are listed in the {{< ui >}}Observability Pipelines Archives{{< /ui >}} tab on the [Log Archiving & Forwarding page][3].
 
-Manage the bucket configuration for these archives in Observability Pipelines. In Datadog, you can edit their permissions, tags, and [maximum scan size](#define-maximum-scan-size).
-
-### Enable Archive Search for Observability Pipelines archives
-
-On the configuration tab of an archive destination, toggle on {{< ui >}}Enable for Archive Search{{< /ui >}} to make the destination searchable with Archive Search. Datadog creates the archive after you deploy the pipeline from the Observability Pipelines UI. If you change the destination's archive settings later, redeploy from the UI to apply them.
+Manage the bucket configuration for these archives in Observability Pipelines. If you change the destination's archive settings later, redeploy from the Observability Pipelines UI to apply them. In Datadog, you can edit their permissions, tags, and [maximum scan size](#define-maximum-scan-size).
 
 ## Multiple archives
 
