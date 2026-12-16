@@ -47,6 +47,9 @@ phrase:
       dst: "hugo/layouts/shortcodes/**/*.{lang}.md"
     - src: "hugo/layouts/shortcodes/mdoc/en/**/*.mdoc.md"
       dst: "hugo/layouts/shortcodes/mdoc/{lang}/**/*.mdoc.md"
+    - src: "astro/src/content/en/**/*.mdoc"
+      dst: "astro/src/content/{lang}/**/*.mdoc"
+      delivery: s3
     - src: "hugo/config/_default/params.en.yaml"
       dst: "hugo/config/_default/params.{lang}.yaml"
     - src: "hugo/config/_default/menus/main.en.yaml"
