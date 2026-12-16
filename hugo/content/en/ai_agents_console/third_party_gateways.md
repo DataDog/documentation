@@ -177,7 +177,7 @@ Requires Kong Gateway 3.16 or later.
 
 2. Turn on [authenticated gateway][402] and create a gateway token. All developers can share one token.
 
-3. On each developer's machine, point the coding agent at the gateway and have it send the gateway token and the developer's email in the [`cf-aig-metadata`][401] header. Developers keep their own Anthropic or OpenAI API key.
+3. On each developer's machine, point the coding agent at the gateway and have it send the gateway token and the developer's email in the [`cf-aig-metadata`][401] header. Developers either keep their own Anthropic or OpenAI API key, or, if you [store provider keys in the gateway][403], set no provider key: for Claude Code, set `ANTHROPIC_AUTH_TOKEN` to any value instead of `ANTHROPIC_API_KEY`; for Codex, leave out `env_key`.
 
    **Claude Code** (`~/.claude/settings.json`):
 
@@ -200,6 +200,7 @@ Requires Kong Gateway 3.16 or later.
 
 [401]: https://developers.cloudflare.com/ai-gateway/configuration/custom-metadata/
 [402]: https://developers.cloudflare.com/ai-gateway/configuration/authentication/
+[403]: https://developers.cloudflare.com/ai-gateway/configuration/bring-your-own-keys/
 
 {{% /tab %}}
 
