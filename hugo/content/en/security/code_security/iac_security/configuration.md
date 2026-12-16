@@ -320,10 +320,11 @@ The `plan-scanning` object supports the following properties:
 
 When plan scanning is enabled:
 
-- After a push, the IaC scan waits until every expected plan for the commit is uploaded. It then scans the commit once with all of its plans.
-- If the upload does not specify how many plans to expect, the commit is scanned at its first plan.
+- Plans are only scanned for pushes to branches other than the repository's default branch.
+- After a push, the IaC scan waits until every expected plan for the commit is uploaded. It then scans the commit once with all of its plans. If every plan was uploaded before the push, the commit is scanned right away.
+- By default, `datadog-ci terraform upload plan` expects as many plans as the files it uploads. If several CI jobs upload plans for the same commit, pass the total number of plans with `--expected-plans` to each upload, so the scan waits for all of them.
 - A plan uploaded later for the same commit, for example from a pipeline re-run, triggers a new scan.
-- A commit whose expected plans are not all uploaded is never scanned.
+- A commit whose expected plans are not all uploaded within 7 days is not scanned.
 
 ### Where to configure plan scanning
 
