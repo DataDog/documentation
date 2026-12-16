@@ -47419,6 +47419,39 @@ components:
       type: string
       x-enum-varnames:
         - MONITOR
+    DeploymentGatesRuleRecommendation:
+      description: |-
+        The follow-up action suggested for a failed Bits Deployment Analysis rule.
+        Only set when a Bits Deployment Analysis rule fails, including in dry-run mode.
+        Recommendations from dry-run rules or gates are informational; check both
+        the rule-level and gate-level `dry_run` flags before acting on the action.
+      properties:
+        action:
+          $ref: "#/components/schemas/DeploymentGatesRuleRecommendationAction"
+        rationale:
+          description: Why the action is recommended.
+          example: "The error rate regressed right after the deployment."
+          type: string
+      required:
+        - action
+        - rationale
+      type: object
+    DeploymentGatesRuleRecommendationAction:
+      description: |-
+        The suggested follow-up action.
+        - `rollback`: Roll the deployment back.
+        - `roll_forward`: Keep the deployment and ship a fix forward.
+        - `none`: No appropriate follow-up could be identified.
+      enum:
+        - rollback
+        - roll_forward
+        - none
+      example: "rollback"
+      type: string
+      x-enum-varnames:
+        - ROLLBACK
+        - ROLL_FORWARD
+        - NONE
     DeploymentGatesRuleResponse:
       description: The result of a single rule evaluation.
       properties:
@@ -47439,6 +47472,8 @@ components:
           description: The reason for the rule result, if applicable.
           example: "One or more monitors in ALERT state"
           type: string
+        recommendation:
+          $ref: "#/components/schemas/DeploymentGatesRuleRecommendation"
         relevant_signals:
           description: Summaries of the signals that Bits Deployment Analysis found relevant to the rule evaluation.
           example:
