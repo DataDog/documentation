@@ -532,6 +532,10 @@ site_support_ids:
     regions: [gov, gov2]
     url_paths:
       - /universal_service_monitoring/**
+  workflows_mcp_tools:
+    regions: [gov, gov2]
+    url_paths:
+      - /actions/workflows/mcp_tools/
   watchdog_faulty_service_deployment:
     regions: [us3, us5, eu, ap1, ap2, gov, gov2, uk1]
   wiz:
