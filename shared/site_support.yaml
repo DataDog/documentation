@@ -407,6 +407,10 @@ site_support_ids:
     regions: [gov, gov2]
   network_l1_l7_map:
     regions: [gov, gov2]
+  oauth2-client-public:
+    regions: [gov, gov2]
+    url_paths:
+      - /api/latest/oauth2-client-public/**
   on-call:
     regions: [gov2]
     url_paths:
