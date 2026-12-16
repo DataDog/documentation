@@ -1,6 +1,3 @@
-/* Laid out like Hugo's table of contents (hugo/assets/styles/components/
-   _table-of-contents.scss), in the site's own tokens. */
-
 /* Below 992px: the floating button that opens the panel. */
 .toc__toggle {
   position: fixed;
