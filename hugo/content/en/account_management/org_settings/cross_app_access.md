@@ -1,6 +1,6 @@
 ---
 title: Cross-App Access
-description: Configure Cross-App Access so AI agents can call the Datadog API on behalf of users your organization authorized in Okta, Claude, ChatGPT, or another trusted issuer.
+description: Configure Cross-App Access so AI agents can call the Datadog API on behalf of users your organization authorized in Okta, Claude, OpenAI, or another trusted issuer.
 algolia:
     tags:
         [
@@ -46,8 +46,8 @@ Cross-App Access (XAA) lets AI agents call the Datadog API on behalf of users in
 
 There are three roles in the XAA flow:
 
-- **The agent** is the OAuth client that calls the Datadog API. The {{< ui >}}Supported agents{{< /ui >}} table on the Cross-App Access page lists the agents Datadog supports. Any of them works with an Okta or custom issuer. The Claude and ChatGPT issuers each apply to their own agent only, because each of those products is both the issuer and the agent.
-- **The trusted issuer** is the system that vouches for the user. It is your SAML identity provider, Claude itself through Claude Auto-Connect, or ChatGPT itself through managed authentication.
+- **The agent** is the OAuth client that calls the Datadog API. The {{< ui >}}Supported agents{{< /ui >}} table on the Cross-App Access page lists the agents Datadog supports. Any of them works with an Okta or custom issuer. The Claude issuer applies only to the Claude agent. The OpenAI issuer applies only to the ChatGPT agent.
+- **The trusted issuer** is the system that vouches for the user. It is your SAML identity provider, Claude through Claude Auto-Connect, or OpenAI through managed authentication in ChatGPT.
 - **Datadog** owns the data, verifies the user's access, and issues the access token the agent uses.
 
 Steps in the XAA flow:
@@ -77,7 +77,7 @@ Your choice of issuer shapes the rest of the setup, so make it before you start.
 | --------------------------------------------------------------------- | -------------------------------- | ------------------------------------------------------------------------------------- |
 | Uses Okta for SAML single sign-on to Datadog                          | **Okta**                         | Okta vouches for users, and you register the agent as an AI agent in Okta             |
 | Wants Claude to manage the connection, with no identity provider work | **Claude** (Claude Auto-Connect) | Claude is both the issuer and the agent, and matches users by email address           |
-| Wants ChatGPT to manage the connection, with no identity provider work | **ChatGPT**                     | ChatGPT is both the issuer and the agent, and matches users by verified email address |
+| Wants ChatGPT to manage the connection, with no identity provider work | **OpenAI**                      | OpenAI vouches for users of the ChatGPT agent, and matches them by verified email address |
 | Uses another SAML identity provider that can issue ID-JAGs            | **Custom issuer**                | Your identity provider vouches for users, and you configure the token claims yourself |
 
 You can trust more than one issuer. If you do, complete the setup for each.
@@ -107,7 +107,7 @@ The remaining prerequisites depend on your issuer.
 
 {{% /tab %}}
 
-{{% tab "ChatGPT" %}}
+{{% tab "OpenAI" %}}
 
 - Each user's email address in ChatGPT matches their Datadog user handle. Datadog matches users on this value, so a user whose addresses differ cannot connect.
 - Each user's email address is verified in ChatGPT. Datadog rejects an assertion for an unverified email address, so a user whose address is unverified cannot connect.
@@ -274,20 +274,20 @@ The scopes you select in the {{< ui >}}Scopes{{< /ui >}} step limit what Claude 
 
 {{% /tab %}}
 
-{{% tab "ChatGPT" %}}
+{{% tab "OpenAI" %}}
 
-Use ChatGPT as the issuer when ChatGPT is the agent and you manage the Datadog plugin centrally in your ChatGPT workspace. ChatGPT is both the issuer and the agent, so users do not authorize Datadog individually. Datadog matches each user by the verified email address in the ID-JAG.
+Use OpenAI as the issuer when ChatGPT is the agent and you manage the Datadog plugin centrally in your ChatGPT workspace. OpenAI issues the assertion and ChatGPT presents it, so users do not authorize Datadog individually. Datadog matches each user by the verified email address in the ID-JAG.
 
 #### Values you exchange
 
 | Value                     | Direction          | Where you enter it                                                                                                                 |
 | ------------------------- | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------ |
 | Datadog organization UUID | Datadog to ChatGPT | In ChatGPT, when you set up the Datadog plugin |
-| ChatGPT issuer URL        | ChatGPT to Datadog | See the [Add trusted issuers](#add-trusted-issuers) section                                                                           |
+| OpenAI issuer URL         | ChatGPT to Datadog | See the [Add trusted issuers](#add-trusted-issuers) section                                                                           |
 
 ChatGPT does not need the agent client ID. It registers its own client with Datadog and sets the `client_id` claim itself.
 
-The ChatGPT issuer URL is scoped to a single ChatGPT workspace and takes the form `https://auth.openai.com/issuers/<WORKSPACE_ID>`, where `<WORKSPACE_ID>` is the UUID of the workspace you are configuring. ChatGPT shows this URL during setup. Copy it from there rather than building it by hand. Datadog applies these rules to the URL:
+The OpenAI issuer URL is scoped to a single ChatGPT workspace and takes the form `https://auth.openai.com/issuers/<WORKSPACE_ID>`, where `<WORKSPACE_ID>` is the UUID of the workspace you are configuring. ChatGPT shows this URL during setup. Copy it from there rather than building it by hand. Datadog applies these rules to the URL:
 
 - The path must be `/issuers/` followed by your workspace ID, with no trailing slash and no further path segments.
 - Datadog rejects the bare host `https://auth.openai.com`, because every ChatGPT workspace shares it. An issuer URL without a workspace ID is not supported.
@@ -317,7 +317,7 @@ Members with an existing connection switch over the next time they reauthenticat
 
 {{% tab "Custom issuer" %}}
 
-A custom issuer is any identity provider other than Okta, Claude, or ChatGPT that issues ID-JAGs for users who sign in to your organization through SAML. A custom issuer is not a plain OIDC integration: Datadog uses the issuer's OpenID configuration only to find its signing keys, and identifies each user through the SAML identity in the token. An Okta org that issues tokens from a custom domain is a custom issuer.
+A custom issuer is any identity provider other than Okta, Claude, or OpenAI that issues ID-JAGs for users who sign in to your organization through SAML. A custom issuer is not a plain OIDC integration: Datadog uses the issuer's OpenID configuration only to find its signing keys, and identifies each user through the SAML identity in the token. An Okta org that issues tokens from a custom domain is a custom issuer.
 
 #### Values you exchange
 
