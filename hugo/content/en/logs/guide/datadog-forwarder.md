@@ -522,7 +522,7 @@ The Datadog Forwarder v6 is a complete rewrite from Python to Go, scoped to forw
 | Set `INCLUDE_AT_MATCH`, `EXCLUDE_AT_MATCH`, `DD_SCRUBBING_RULE`, `DD_SCRUBBING_RULE_REPLACEMENT`, or `DD_MULTILINE_LOG_REGEX_PATTERN`? | These now use RE2 syntax. See [Regular expression compatibility](#migration-regular-expressions) below. |
 | Use SQS as an event source? | Set `ReportBatchItemFailures` in the event source mapping's `FunctionResponseTypes`. |
 
-The [failed event storage](#failed-event-storage) is now enabled by default. If you wish to disable it, make sure that the S3 bucket, previously used for tags caching, is empty. Otherwise, CloudFormation/Terraform will try to delete it and throw an execution error.
+The [failed event storage](#failed-event-storage) is now enabled by default. If you wish to disable it, make sure that the S3 bucket, previously used for tags caching, is empty. Otherwise, CloudFormation and Terraform will try to delete it and throw an execution error.
 
 {{% collapse-content title="Drain the failed event storage" level="h3" expanded=false id="migration-failed-event-storage" %}}
 
@@ -568,6 +568,8 @@ aws lambda get-function-configuration \
 If you're not sure whether a pattern is affected, paste it into [regex101.com][20] with the "Golang" flavor selected (in the *Insert your Golang regular expression here* textbox) and confirm it still matches what you expect. See the [RE2 syntax reference][18] if needed.
 
 {{% /collapse-content %}}
+
+You should expect the function's runtime, handler and code source to change in place (the function itself **should not** be replaced). A new aws_lambda_function_event_invoke_config resource should also be present.
 
 After upgrading, always confirm that logs are still arriving in Datadog from each source you use and at the same volume as before.
 
