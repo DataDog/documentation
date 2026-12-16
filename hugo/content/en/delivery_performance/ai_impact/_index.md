@@ -128,7 +128,7 @@ Use the {{< ui >}}Group by{{< /ui >}} dropdown to select the dimension you want 
 
 {{< img src="/delivery_performance/ai_impact/review-agents-compare-impact-expand.png" alt="Compare impact table with expanded row showing detailed metrics for each review agent" style="width:100%;" >}}
 
-### Metric availability by source control management system
+### Metric availability by Git provider
 
 Some metrics depend on data that is available only from GitHub.
 
@@ -138,7 +138,7 @@ Some metrics depend on data that is available only from GitHub.
 | Findings addressed | Available | Not available |
 | Change failure rate | Available | Available |
 | Reviewer comments | Available | Not available |
-| Review time / human review time | Available | Available |
+| Review time | Available | Available |
 
 ### How Datadog detects reviewed PRs
 
