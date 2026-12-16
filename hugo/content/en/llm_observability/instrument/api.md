@@ -394,7 +394,7 @@ Use `feedback_join_key` when feedback applies to an external entity, such as an 
 
 To create dashboard widgets from feedback, create the widget as you would for an evaluation and add the filter `@event_kind:feedback`.
 
-<div class="alert alert-info">Support for filtering spans, traces, or sessions by feedback is not available. For example, you cannot yet filter traces to only traces with thumbs-down feedback. Use dashboards scoped to <code>@event_kind:feedback</code> instead.</div>
+<div class="alert alert-info">Filtering spans, traces, or sessions by feedback is not available through the HTTP API. To filter by feedback, such as to find only traces with thumbs-down feedback, use the <a href="/llm_observability/investigate/querying/#feedback-queries">Trace Explorer</a>. To analyze feedback in dashboards, scope widgets to <code>@event_kind:feedback</code>.</div>
 
 ### Request
 

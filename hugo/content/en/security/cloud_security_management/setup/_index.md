@@ -45,7 +45,7 @@ Cloud Security uses three data collection methods. You can use more than one:
 
 - **Unified Datadog Agent** collects host and runtime context. This includes Host Agent, Cluster Agent, and serverless Agent deployments.
 - **Agentless** includes cloud integrations for cloud configuration and identity assessment, and Agentless Scanning for supported vulnerability discovery in AWS, Azure, and GCP.
-- **Repository and CI/CD integrations** scan container images before deployment and connect findings to source code.
+- **Registry, repository, and CI/CD integrations** scan container images in supported registries or CI/CD pipelines and connect findings to source code.
 
 To compare coverage by capability and data collection method, see [Cloud Security Coverage and Data Collection Methods][10].
 
@@ -57,11 +57,11 @@ To compare coverage by capability and data collection method, see [Cloud Securit
 
 For vulnerability discovery across supported AWS, Azure, and GCP assets, start by [enabling Agentless Scanning][1]. It does not require the Datadog Agent on each scanned resource, but coverage depends on the provider, asset type, and platform. It is not a replacement for cloud integrations, CI/CD image scanning, or runtime threat detection with Workload Protection.
 
-To learn more about Agentless Scanning, see [Cloud Security Agentless Scanning][2].
+You can run Agentless scanners in your own cloud account (self-hosted) or let Datadog run them for you (Datadog-hosted, in Preview for AWS). To compare the options, see [Choose where scanners run][11]. To learn more about Agentless Scanning, see [Cloud Security Agentless Scanning][2].
 
 ## Deploy the Agent for deeper context
 
-Deploy the Unified Datadog Agent on critical hosts and workloads when you need deeper security context, real-time vulnerability updates, host benchmarks, or runtime threat detection. The following table compares the context available through Agentless Scanning and an Agent-based deployment. For more information, see [Setting up Cloud Security on the Agent][3].
+Deploy the Unified Datadog Agent on critical hosts and workloads when you need deeper security context, real-time vulnerability updates, host benchmarks, or runtime threat detection. The following table compares coverage from cloud integrations, Agentless Scanning, and Agent deployments. For more information, see [Setting up Cloud Security on the Agent][3].
 
 <table>
   <thead>
@@ -128,7 +128,7 @@ Maximize the benefits of [Cloud Security Identity Risks][6] with AWS CloudTrail 
 
 ### Deploy using cloud integrations
 
-Monitor your compliance security coverage and secure your cloud infrastructure against IAM-based attacks by enabling resource scanning for AWS, Azure, GCP, and OCI resources. For more information, see [Deploying Cloud Security using Cloud Integrations][7].
+Monitor your compliance security coverage and secure your cloud infrastructure against IAM-based attacks by enabling resource scanning for AWS, Azure, Google Cloud, and OCI resources. For more information, see [Deploying Cloud Security using Cloud Integrations][7].
 
 ## Disable Cloud Security
 
@@ -141,11 +141,12 @@ For information on disabling Cloud Security, see the following:
 {{< partial name="whats-next/whats-next.html" >}}
 
 [1]: /security/cloud_security_management/setup/agentless_scanning/enable
-[2]: /security/cloud_security_management/agentless_scanning
+[2]: /security/cloud_security_management/setup/agentless_scanning
 [3]: /security/cloud_security_management/setup/agent
 [4]: /security/cloud_security_management/setup/cloudtrail_logs
 [6]: /security/cloud_security_management/identity_risks
-[7]: /security/cloud_security_management/setup/cloud_accounts
+[7]: /security/cloud_security_management/setup/cloud_integrations
 [8]: /security/cloud_security_management/troubleshooting/vulnerabilities/#disable-cloud-security-vulnerabilities
 [9]: /security/cloud_security_management/setup/ci_cd
 [10]: /security/cloud_security_management/setup/coverage_data_collection_methods/
+[11]: /security/cloud_security_management/setup/agentless_scanning/#choose-where-scanners-run

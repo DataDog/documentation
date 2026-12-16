@@ -18,9 +18,21 @@ further_reading:
 
 Agent Observability offers several ways to support evaluations. Evaluators can be configured by navigating to [{{< ui >}}Agent Observability{{< /ui >}} > {{< ui >}}Evaluators{{< /ui >}}][8].
 
+### Evaluators provided by Datadog
+
+[Evaluators provided by Datadog][16] check whether your agent completed the user's goal and the tasks it took on. Datadog runs them for you on your traces, with no setup and no LLM provider account.
+
 ### Custom LLM-as-a-judge evaluators
 
 [Custom LLM-as-a-judge evaluators][1] allow you to define your own evaluation logic using natural language prompts. You can create custom evaluators to assess subjective or objective criteria (like tone, helpfulness, or factuality) and run them at scale across your traces and spans.
+
+### LLM providers
+
+Custom LLM-as-a-judge evaluators run on a model from an LLM provider account you connect. See [LLM Providers][16] for the supported providers and how to choose one.
+
+### Code evaluators
+
+[Code evaluators][15] run a JavaScript function you write on your spans, traces, or sessions instead of calling an LLM judge. Use them for checks with a definite answer, such as detecting empty tool results or matching keywords.
 
 ### Managed evaluators
 
@@ -60,6 +72,8 @@ In addition to evaluating the input and output of LLM requests, agents, workflow
 
 [`Agent Observability Write` permissions][7] are necessary to configure evaluators.
 
+To restrict an application's evaluator configs to specific teams or roles, see [Data Access Control in Agent Observability][14].
+
 ### Retrieving spans
 
 Agent Observability offers an [Export API][9] that you can use to retrieve spans for running external evaluations. This helps circumvent the need to keep track of evaluation-relevant data at execution time.
@@ -80,3 +94,6 @@ Agent Observability offers an [Export API][9] that you can use to retrieve spans
 [11]: /llm_observability/investigate/annotation_queues
 [12]: /security/sensitive_data_scanner/scanning_rules/library_rules/
 [13]: /llm_observability/investigate/evaluations/end_user_feedback
+[14]: /llm_observability/data_governance/access_control/
+[15]: /llm_observability/investigate/evaluations/code_evaluations
+[16]: /llm_observability/investigate/evaluations/llm_providers

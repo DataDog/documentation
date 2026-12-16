@@ -8,9 +8,13 @@ further_reading:
   - link: '/integrations/amazon-web-services/'
     tag: 'Documentation'
     text: 'AWS Integration'
+  - link: '/monitors/types/data_observability/'
+    tag: 'Documentation'
+    text: 'Data Observability Monitor'
+  - link: "https://www.datadoghq.com/blog/aws-glue-data-observability/"
+    tag: "Blog"
+    text: "Catch stale AWS Glue data before it impacts your business"
 ---
-
-<div class="alert alert-info">Jobs Monitoring for AWS Glue is in Preview.</div>
 
 ## Overview
 

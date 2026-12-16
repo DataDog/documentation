@@ -54,6 +54,9 @@ further_reading:
   - link: "https://www.datadoghq.com/blog/cloud-security-oci"
     tag: "Blog"
     text: "Protect your OCI resources with Datadog Cloud Security"
+  - link: "https://www.datadoghq.com/blog/how-we-replaced-our-host-vulnerability-scanner-with-the-datadog-agent/"
+    tag: "Blog"
+    text: "How we replaced our host vulnerability scanner with the Datadog Agent"
 algolia:
   tags: ['csm', 'cloud security management', 'inbox']
 cascade:
@@ -87,7 +90,7 @@ Datadog uses three methods to collect Cloud Security data. You can combine them 
 
 - **[Unified Datadog Agent][24]**: Host Agent, Cluster Agent, and serverless Agent deployments collect host and runtime context.
 - **Agentless**: [Cloud integrations][25] assess cloud configuration and identities. [Agentless Scanning][26] finds vulnerabilities in supported AWS, Azure, and GCP assets without an Agent on every resource.
-- **Repository and CI/CD integrations**: [CI/CD integrations][27] scan container images before deployment, and [source code integrations][28] connect findings to source code.
+- **Registry, repository, and CI/CD integrations**: Scan container images in [supported registries][30] or [CI/CD pipelines][27], and use [source code integrations][28] to connect findings to source code.
 
 See [Cloud Security Coverage and Data Collection Methods][29] to compare coverage by capability and data collection method.
 
@@ -133,7 +136,7 @@ To get more detail, use [Findings][7] to review and remediate your organization'
 
 ## Investigate resources
 
-- Use the [Security Graph][17] to model your cloud environment as a relationship graph, so you can visualize and query the connections between your cloud resources. You can write queries to search for specific relationships between resources, such as publicly accessible EC2 instances that can access S3 buckets containing sensitive data, so you can proactively mitigate those infrastructure risks.
+- Use the [Security Graph][17] to investigate supported attack-path findings. Open a finding's **Context Graph** to visualize the resources and relationships involved in the detected risk.
   {{< img src="security/csm/security_graph.png" alt="Security Graph displaying an example EC2 instance" width="100%">}}
 - Use the [Resource Catalog][12] to view specific misconfigurations and threats that have been reported on the hosts and resources in your environments. For more information, see the [Resource Catalog][13] documentation.
   {{< site-region region="gov,gov2" >}}
@@ -187,3 +190,4 @@ To get started with Cloud Security, navigate to the [{{< ui >}}Cloud Security Se
 [27]: /security/cloud_security_management/setup/ci_cd/
 [28]: /security/cloud_security_management/code_locations/
 [29]: /security/cloud_security_management/setup/coverage_data_collection_methods/
+[30]: /security/cloud_security_management/setup/agentless_scanning/compatibility/#container-image-registries

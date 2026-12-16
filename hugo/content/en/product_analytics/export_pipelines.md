@@ -6,17 +6,13 @@ further_reading:
 - link: "/product_analytics/"
   tag: "Documentation"
   text: "Learn about Product Analytics"
-- link: "/real_user_monitoring/rum_without_limits/"
+- link: "/real_user_monitoring/retain_and_recover_valuable_sessions/"
   tag: "Documentation"
   text: "Learn about RUM without Limits"
 - link: "/real_user_monitoring/"
   tag: "Documentation"
   text: "Learn about Real User Monitoring"
 ---
-
-{{< callout url="https://www.datadoghq.com/product-preview/export-pipelines/" btn_hidden="false" header="Join the Preview!">}}
-Export Pipelines is in Preview.
-{{< /callout >}}
 
 ## Overview
 

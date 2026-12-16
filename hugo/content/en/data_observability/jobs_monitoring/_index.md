@@ -13,6 +13,9 @@ further_reading:
   - link: '/data_observability/cicd/'
     tag: 'Documentation'
     text: 'CI/CD'
+  - link: '/monitors/types/data_observability/'
+    tag: 'Documentation'
+    text: 'Data Observability Monitor'
   - link: "https://www.datadoghq.com/blog/data-observability/"
     tag: "Blog"
     text: "Ensure trust across the entire data life cycle with Datadog Data Observability"
@@ -29,7 +32,7 @@ further_reading:
 Data Observability: Jobs Monitoring provides visibility into the performance, reliability, and cost efficiency of your data processing jobs, along with the underlying infrastructure. Data Observability: Jobs Monitoring enables you to:
 
 - Track the health and performance of data processing jobs across your accounts and workspaces. See which take up the most compute resources or have inefficiencies.
-- Receive an alert when a job fails—or when a job is taking too long to complete.
+- Use [job monitors][3] to get an alert when a job fails or takes too long to complete.
 - Analyze job execution details and stack traces.
 - Use [Lineage][2] to assess upstream causes and downstream impact for failing or delayed jobs.
 - Correlate infrastructure metrics, Spark metrics from the Spark UI, logs, and cluster configuration.
@@ -45,6 +48,7 @@ Data Observability: Jobs Monitoring supports multiple job technologies. To get s
   {{< image-card href="/data_observability/jobs_monitoring/dbt" src="integrations_logos/dbt-cloud_large.svg" alt="dbt cloud" >}}
   {{< image-card href="/data_observability/jobs_monitoring/glue/" src="integrations_logos/amazon_glue.png" alt="AWS Glue" >}}
   {{< image-card href="/data_observability/jobs_monitoring/azure_data_factory/" src="integrations_logos/azure_data_factory.png" alt="Azure Data Factory" >}}
+  {{< image-card href="/integrations/fivetran/#job-monitoring" src="integrations_logos/fivetran_large.svg" alt="Fivetran" >}}
 {{< /card-grid >}}
 
 Data Observability: Jobs Monitoring also supports Apache Spark jobs on the following platforms:
@@ -91,3 +95,4 @@ To determine why a stage is taking a long time to complete, you can use the {{< 
 
 [1]: https://app.datadoghq.com/monitors/templates
 [2]: /data_observability/lineage/
+[3]: /monitors/types/data_observability/#job-monitors

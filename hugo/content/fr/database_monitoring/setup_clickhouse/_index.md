@@ -15,7 +15,7 @@ further_reading:
 title: Configuration de ClickHouse
 ---
 <div class="alert alert-info">
-Cette fonctionnalité est en version préliminaire et nécessite Datadog Agent v7.78 ou une version ultérieure. Les clients qui participent à la version préliminaire de Datadog Database Monitoring pour ClickHouse <strong> ne seront pas facturés </strong> pour l'utilisation encourue pendant la période de prévisualisation. Aucune activation supplémentaire n'est requise ; suivez les instructions de configuration ci-dessous pour commencer.
+Cette fonctionnalité est en préversion et nécessite Datadog Agent v7.84 ou une version ultérieure. Si vous configurez Database Monitoring pour ClickHouse avec une version de l'Agent antérieure à 7.84, consultez <a href="/database_monitoring/guide/clickhouse_agent_upgrade/">Mise à niveau de l'intégration ClickHouse</a> pour accorder les autorisations supplémentaires avant d'effectuer la mise à niveau. Les clients qui participent à la préversion de Datadog Database Monitoring pour ClickHouse <strong>ne seront pas facturés</strong> pour l'utilisation encourue pendant la période de préversion. Aucune activation supplémentaire n'est requise ; suivez les instructions de configuration ci-dessous pour commencer.
 </div>
 
 ### Versions de ClickHouse prises en charge {#clickhouse-versions-supported}
@@ -25,6 +25,7 @@ Cette fonctionnalité est en version préliminaire et nécessite Datadog Agent 
 | ClickHouse 23.x              | {{< X >}}   | {{< X >}}        |
 | ClickHouse 24.x              | {{< X >}}   | {{< X >}}        |
 | ClickHouse 25.x              | {{< X >}}   | {{< X >}}        |
+| ClickHouse 26.3              | {{< X >}}   | {{< X >}}        |
 
 ### Instructions de configuration par type d'hébergement {#setup-instructions-by-hosting-type}
 

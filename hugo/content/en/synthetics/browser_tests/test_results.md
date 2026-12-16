@@ -139,6 +139,8 @@ Size
 
 For Fetch and XHR resources, click on a resource row to view its request and response headers and body. Payload details are only available when {{< ui >}}Capture HTTP payloads{{< /ui >}} is enabled in the test's [advanced options][28].
 
+To review payloads in bulk, export the test run as a HAR file. Open the run and click {{< ui >}}Actions{{< /ui >}} > {{< ui >}}Export as HAR{{< /ui >}}. When {{< ui >}}Capture HTTP payloads{{< /ui >}} is enabled, the file includes the request and response payloads for Fetch and XHR resources. You can then search them offline or in your own tools.
+
 ### Backend traces
 
 Click the {{< ui >}}Traces{{< /ui >}} pill to access the {{< ui >}}Traces{{< /ui >}} tab and explore APM traces associated with the browser test. While the UI is similar to the [Trace View][7] in the Trace Explorer, one browser test step can make multiple requests to different URLs or endpoints. This results in several associated traces, depending on your tracing setup and on the URLs you allowed in for browser tests in the [Synthetic Monitoring Settings page][8]. 
@@ -256,7 +258,7 @@ Alerts from your Synthetic test monitors appear on the timeline in the [{{< ui >
 [3]: https://web.dev/cls/
 [4]: https://web.dev/fid/
 [5]: /real_user_monitoring/
-[6]: /real_user_monitoring/application_monitoring/browser/monitoring_page_performance/#event-timings-and-core-web-vitals
+[6]: /real_user_monitoring/setup/enable_rum/track_ui_latency/?platform=browser#event-timings-and-core-web-vitals
 [7]: /tracing/trace_explorer/trace_view/
 [8]: /synthetics/settings/?tab=specifyvalue#apm-integration-for-browser-tests
 [9]: /synthetics/browser_tests/advanced_options/?tab=requestoptions#user-specified-locator
@@ -265,14 +267,14 @@ Alerts from your Synthetic test monitors appear on the timeline in the [{{< ui >
 [12]: /continuous_testing/cicd_integrations/configuration/?tab=npm#test-files
 [13]: /synthetics/guide/synthetic-test-monitors/
 [14]: /synthetics/guide/uptime-percentage-widget/
-[15]: /real_user_monitoring/application_monitoring/browser/data_collected/#long-task-timing-metrics
+[15]: /real_user_monitoring/setup/data_collected/?platform=browser#long-task-timing-attributes
 [16]: /synthetics/guide/explore-rum-through-synthetics/
 [17]: /tracing/services/resource_page/
 [18]: https://app.datadoghq.com/event/explorer
 [19]: /continuous_testing/cicd_integrations
 [20]: /synthetics/browser_tests/?tab=requestoptions#define-alert-conditions
 [21]: /logs/guide/ease-troubleshooting-with-cross-product-correlation/#leverage-trace-correlation-to-troubleshoot-synthetic-tests
-[22]: /real_user_monitoring/explorer
+[22]: /real_user_monitoring/investigate_problems/explore_retained_data/
 [23]: /real_user_monitoring/session_replay
 [24]: /synthetics/browser_tests/?tab=requestoptions#fast-retry
 [25]: /synthetics/guide/step-duration/

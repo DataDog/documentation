@@ -15,6 +15,9 @@ further_reading:
     - link: "https://www.datadoghq.com/blog/cloud-siem-whats-new-rsa-2026"
       tag: "Blog"
       text: "What's new in Cloud SIEM: AI-powered investigations, enhanced threat intelligence, and scalable security operations"
+    - link: "https://www.datadoghq.com/blog/cloud-siem-investigate-user-entity-risks/"
+      tag: "Blog"
+      text: "Investigate the person behind the risk with Datadog Cloud SIEM"
 ---
 
 ## Overview
@@ -27,7 +30,7 @@ With Entity Risks, you can:
 
 - Explore entities, filtering them by attributes such as entity provider, entity type, entity name, [risk score severity](#risk-scoring), risk score, and configuration risks.
 - View all data relevant to an entity, such as signals, misconfigurations, and identity risks.
-- Group risks by user identity to see one row per person, with their total risk across every account they act through.
+- Group risks by user identity to see one row per person, with their total risk across every account they act through, or switch to the Users view to see only people.
 - Configure notifications so you can address risky entities, or risky people, as they emerge.
 - Triage relevant items in bulk.
 - Take mitigation steps such as creating a global suppression or creating a case for an entity.
@@ -63,6 +66,16 @@ To investigate a user identity:
 1. Click an entity to open its side panel and continue investigating, as described in [Quickly build context on an entity](#quickly-build-context-on-an-entity).
 
 <div class="alert alert-info">Entity Risks only groups entities that resolve unambiguously to a user identity. Entities that cannot resolve to a single identity continue to appear as individual rows, so the same person may still appear more than once.</div>
+
+#### Focus on users
+
+To focus on people instead of every entity, click {{< ui >}}Users{{< /ui >}} at the top of [Entity Risks][4]. The Users view lists only the user identities synced from your identity provider, the same users that appear in [User Inventory][11]. Click {{< ui >}}All Entities{{< /ui >}} to return to every entity.
+
+{{< img src="security/entities/entity-risks-users-view.png" alt="The Users view in Entity Risks, listing user identities with their risk scores, linked identities, log sources, and risk change, with one user expanded to show their entities" style="width:100%;" >}}
+
+Each row shows a user's rolled-up risk score, their linked identities, the log sources that contributed to their risk, and how their risk changed over the selected time frame. Expand a row to see the entities resolved to that user. To narrow the list, filter by severity, identity source, principal ID, or department.
+
+The Users view requires an [Entity Pack][9] for Okta, Google Workspace, or Microsoft Entra ID. If you haven't configured one, the Users view is empty. Click {{< ui >}}View Entity Packs{{< /ui >}} to set one up.
 
 ### Quickly build context on an entity
 
@@ -160,3 +173,4 @@ The severity threshold of an entity is calculated by adding up the score impact 
 [8]: /security/cloud_siem/ingest_and_enrich/open_cybersecurity_schema_framework/#supported-out-of-the-box-ocsf-pipelines
 [9]: /security/cloud_siem/ingest_and_enrich/entity_packs
 [10]: /security/cloud_siem/ingest_and_enrich/content_packs
+[11]: /security/cloud_siem/triage_and_investigate/user_inventory/

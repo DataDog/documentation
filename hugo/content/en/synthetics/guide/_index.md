@@ -32,6 +32,7 @@ cascade:
 {{< whatsnext desc="API:" >}}
     {{< nextlink href="synthetics/guide/create-api-test-with-the-api" >}}Create your API tests with the API{{< /nextlink >}}
     {{< nextlink href="synthetics/guide/manage-browser-tests-through-the-api/" >}}Manage your browser tests programmatically{{< /nextlink >}}
+    {{< nextlink href="synthetics/guide/migrate-from-application-keys/" >}}Migrate from application keys to access tokens{{< /nextlink >}}
 {{< /whatsnext >}}
 
 {{< whatsnext desc="Best Practices:" >}}
@@ -53,7 +54,7 @@ cascade:
 {{< whatsnext desc="Datadog Integrations:" >}}
     {{< nextlink href="logs/guide/ease-troubleshooting-with-cross-product-correlation" >}}Ease troubleshooting with cross-product correlation{{< /nextlink >}}
     {{< nextlink href="synthetics/guide/explore-rum-through-synthetics/" >}}Explore a preview of RUM features in Synthetic Monitoring{{< /nextlink >}}
-    {{< nextlink href="synthetics/guide/rum-to-synthetics" >}}Generate Synthetic browser tests from RUM Session Replays{{< /nextlink >}}
+    {{< nextlink href="synthetics/guide/rum-to-synthetics" >}}Generate Synthetic Tests From Session Replay{{< /nextlink >}}
 {{< /whatsnext >}}
 
 {{< whatsnext desc="Metrics:" >}}

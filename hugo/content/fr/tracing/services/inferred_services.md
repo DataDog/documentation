@@ -42,7 +42,7 @@ apm_config:
 
 {{< /code-block >}}
 
-Vous pouvez aussi définir ces variables d'environnement dans la configuration de votre Datadog Agent :
+Vous pouvez aussi définir ces variables d'environnement dans la configuration de votre Datadog Agent :
 
 {{< code-block collapsible="true" lang="yaml" >}}
 
@@ -66,17 +66,17 @@ Pour les versions [7.50.3][1] à [7.54.1][2] du Datadog Agent, ajoutez ce qui su
 apm_config:
   compute_stats_by_span_kind: true
   peer_tags_aggregation: true
-  peer_tags: ["_dd.base_service","amqp.destination","amqp.exchange","amqp.queue","aws.queue.name","aws.s3.bucket","bucketname","cassandra.keyspace","db.cassandra.contact.points","db.couchbase.seed.nodes","db.hostname","db.instance","db.name","db.namespace","db.system","grpc.host","hostname","http.host","http.server_name","messaging.destination","messaging.destination.name","messaging.kafka.bootstrap.servers","messaging.rabbitmq.exchange","messaging.system","mongodb.db","msmq.queue.path","net.peer.name","network.destination.name","peer.hostname","peer.service","queuename","rpc.service","rpc.system","server.address","streamname","tablename","topicname"]
+  peer_tags: ["_dd.base_service","active_record.db.vendor","amqp.destination","amqp.exchange","amqp.queue","aws.queue.name","aws.s3.bucket","bucketname","cassandra.keyspace","db.cassandra.contact.points","db.couchbase.seed.nodes","db.hostname","db.instance","db.name","db.namespace","db.system","db.type","dns.hostname","grpc.host","hostname","http.host","http.server_name","messaging.destination","messaging.destination.name","messaging.kafka.bootstrap.servers","messaging.rabbitmq.exchange","messaging.system","mongodb.db","msmq.queue.path","net.peer.name","network.destination.ip","network.destination.name","out.host","peer.hostname","peer.service","queuename","rpc.service","rpc.system","sequel.db.vendor","server.address","streamname","tablename","topicname"]
 
 {{< /code-block >}}
 
-Vous pouvez aussi définir ces variables d'environnement dans la configuration de votre Datadog Agent :
+Vous pouvez aussi définir ces variables d'environnement dans la configuration de votre Datadog Agent :
 
 {{< code-block collapsible="true" lang="yaml" >}}
 
 DD_APM_COMPUTE_STATS_BY_SPAN_KIND=true 
 DD_APM_PEER_TAGS_AGGREGATION=true
-DD_APM_PEER_TAGS='["_dd.base_service","amqp.destination","amqp.exchange","amqp.queue","aws.queue.name","aws.s3.bucket","bucketname","cassandra.keyspace","db.cassandra.contact.points","db.couchbase.seed.nodes","db.hostname","db.instance","db.name","db.namespace","db.system","grpc.host","hostname","http.host","http.server_name","messaging.destination","messaging.destination.name","messaging.kafka.bootstrap.servers","messaging.rabbitmq.exchange","messaging.system","mongodb.db","msmq.queue.path","net.peer.name","network.destination.name","peer.hostname","peer.service","queuename","rpc.service","rpc.system","server.address","streamname","tablename","topicname"]'
+DD_APM_PEER_TAGS='["_dd.base_service","active_record.db.vendor","amqp.destination","amqp.exchange","amqp.queue","aws.queue.name","aws.s3.bucket","bucketname","cassandra.keyspace","db.cassandra.contact.points","db.couchbase.seed.nodes","db.hostname","db.instance","db.name","db.namespace","db.system","db.type","dns.hostname","grpc.host","hostname","http.host","http.server_name","messaging.destination","messaging.destination.name","messaging.kafka.bootstrap.servers","messaging.rabbitmq.exchange","messaging.system","mongodb.db","msmq.queue.path","net.peer.name","network.destination.ip","network.destination.name","out.host","peer.hostname","peer.service","queuename","rpc.service","rpc.system","sequel.db.vendor","server.address","streamname","tablename","topicname"]'
 
 {{< /code-block >}}
 
@@ -88,7 +88,9 @@ Si vous utilisez Helm, incluez ces variables d'environnement dans votre `values.
 {{% /tab %}}
 {{% tab "Collector OpenTelemetry" %}}
 
-Pour le collecteur OpenTelemetry, la version minimale recommandée est `opentelemetry-collector-contrib` [v0.95.0][1] ou ultérieure. Dans ce cas, mettez à jour cette configuration :
+Pour les nouvelles configurations d'OpenTelemetry Collector, utilisez la [`span_metrics`configuration recommandée du connecteur ][6]. Ses dimensions incluent les attributs peer-service que Datadog utilise pour l'inférence. L'ensemble diffère de la `peer_tags`liste  ci-dessous, les entités inférées peuvent donc différer entre les deux configurations.
+
+Si votre configuration utilise le connecteur Datadog, utilisez `opentelemetry-collector-contrib` [v0.95.0][1] ou une version ultérieure et mettez à jour cette configuration :
 
 {{< code-block lang="yaml"  collapsible="true" >}}
 
@@ -97,11 +99,11 @@ connectors:
     traces:
       compute_stats_by_span_kind: true
       peer_tags_aggregation: true
-      peer_tags: ["_dd.base_service","amqp.destination","amqp.exchange","amqp.queue","aws.queue.name","aws.s3.bucket","bucketname","db.cassandra.contact.points","db.couchbase.seed.nodes","db.hostname","db.instance","db.name","db.namespace","db.system","grpc.host","hostname","http.host","http.server_name","messaging.destination","messaging.destination.name","messaging.kafka.bootstrap.servers","messaging.rabbitmq.exchange","messaging.system","mongodb.db","msmq.queue.path","net.peer.name","network.destination.name","peer.hostname","peer.service","queuename","rpc.service","rpc.system","server.address","streamname","tablename","topicname"]
+      peer_tags: ["_dd.base_service","active_record.db.vendor","amqp.destination","amqp.exchange","amqp.queue","aws.queue.name","aws.s3.bucket","bucketname","db.cassandra.contact.points","db.couchbase.seed.nodes","db.hostname","db.instance","db.name","db.namespace","db.system","db.type","dns.hostname","grpc.host","hostname","http.host","http.server_name","messaging.destination","messaging.destination.name","messaging.kafka.bootstrap.servers","messaging.rabbitmq.exchange","messaging.system","mongodb.db","msmq.queue.path","net.peer.name","network.destination.ip","network.destination.name","out.host","peer.hostname","peer.service","queuename","rpc.service","rpc.system","sequel.db.vendor","server.address","streamname","tablename","topicname"]
 
 {{< /code-block >}}
 
-Si votre version de Collector est inférieure à v0.95.0, mettez à jour la configuration suivante de Collector :
+Si votre version de Collector est inférieure à v0.95.0, mettez à jour la configuration suivante de Collector :
 
 {{< code-block lang="yaml" collapsible="true" >}}
 
@@ -110,7 +112,7 @@ exporters:
     traces:
       compute_stats_by_span_kind: true
       peer_tags_aggregation: true
-      peer_tags: ["_dd.base_service","amqp.destination","amqp.exchange","amqp.queue","aws.queue.name","aws.s3.bucket","bucketname","db.cassandra.contact.points","db.couchbase.seed.nodes","db.hostname","db.instance","db.name","db.namespace","db.system","grpc.host","hostname","http.host","http.server_name","messaging.destination","messaging.destination.name","messaging.kafka.bootstrap.servers","messaging.rabbitmq.exchange","messaging.system","mongodb.db","msmq.queue.path","net.peer.name","network.destination.name","peer.hostname","peer.service","queuename","rpc.service","rpc.system","server.address","streamname","tablename","topicname"]   
+      peer_tags: ["_dd.base_service","active_record.db.vendor","amqp.destination","amqp.exchange","amqp.queue","aws.queue.name","aws.s3.bucket","bucketname","db.cassandra.contact.points","db.couchbase.seed.nodes","db.hostname","db.instance","db.name","db.namespace","db.system","db.type","dns.hostname","grpc.host","hostname","http.host","http.server_name","messaging.destination","messaging.destination.name","messaging.kafka.bootstrap.servers","messaging.rabbitmq.exchange","messaging.system","mongodb.db","msmq.queue.path","net.peer.name","network.destination.ip","network.destination.name","out.host","peer.hostname","peer.service","queuename","rpc.service","rpc.system","sequel.db.vendor","server.address","streamname","tablename","topicname"]   
 
 {{< /code-block >}}
 
@@ -118,6 +120,7 @@ exporters:
 
 [1]: https://github.com/open-telemetry/opentelemetry-collector-contrib/releases/tag/v0.95.0
 [2]: https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/exporter/datadogexporter/examples/collector.yaml#L375-L395
+[6]: /fr/opentelemetry/setup/collector_exporter/#span-metrics-connector
 {{% /tab %}}
 {{< /tabs >}}
 
@@ -126,6 +129,8 @@ exporters:
 Pour déterminer les noms et les types des dépendances de service déduites, Datadog utilise des attributs de span standard et les mappe aux attributs `peer.*`. Par exemple, les API externes déduites utilisent le schéma de nommage par défaut `net.peer.name` comme `api.stripe.com`, `api.twilio.com` et `us6.api.mailchimp.com`. Les bases de données déduites utilisent le schéma de nommage par défaut `db.instance`. Vous pouvez renommer les entités déduites en créant des [règles de renommage][5].
 
 ### Tags pairs {#peer-tags}
+
+Le tableau suivant liste les attributs sources que Datadog utilise pour déduire les tags de pair des services inférés. Datadog ne peut déduire un tag de pair que si votre configuration collecte les attributs sources correspondants à partir des spans. Le Datadog Agent, à partir de la version 7.60.0, collecte par défaut tous les attributs source répertoriés.
 
 Tag pair | Attributs sources
 --------------------|-------------------
@@ -136,8 +141,8 @@ Tag pair | Attributs sources
 `peer.cassandra.contact.points` | `db.cassandra.contact.points`
 `peer.couchbase.seed.nodes` | `db.couchbase.seed.nodes`
 `peer.db.name` | `db.name`, `mongodb.db`, `db.instance`, `cassandra.keyspace`, `db.namespace`
-`peer.db.system` | `db.system`
-`peer.hostname` | `peer.hostname`, `hostname`, `net.peer.name`, `db.hostname`, `network.destination.name`, `grpc.host`, `http.host`, `server.address`, `http.server_name`
+`peer.db.system` | `db.system`, `active_record.db.vendor`, `db.type`, `sequel.db.vendor`
+`peer.hostname` | `peer.hostname`, `hostname`, `net.peer.name`, `db.hostname`, `network.destination.name`, `grpc.host`, `http.host`, `server.address`, `http.server_name`, `out.host`, `dns.hostname`, `network.destination.ip`
 `peer.kafka.bootstrap.servers` | `messaging.kafka.bootstrap.servers`
 `peer.messaging.destination` | `topicname`, `messaging.destination`, `messaging.destination.name`, `messaging.rabbitmq.exchange`, `amqp.destination`, `amqp.queue`, `amqp.exchange`, `msmq.queue.path`, `aws.queue.name`
 `peer.messaging.system` | `messaging.system`
@@ -153,8 +158,8 @@ Pour attribuer un nom aux entités inférées, Datadog utilise un ordre de prior
 
 Type d'entité | Ordre de priorité
 -----------|----------------
-Base de données | `peer.db.name` > `peer.aws.s3.bucket` (Pour AWS S3) / `peer.aws.dynamodb.table` (Pour AWS DynamoDB) / `peer.cassandra.contact.points` (Pour Cassandra) / `peer.couchbase.seed.nodes` (Pour Couchbase) > `peer.hostname` > `peer.db.system`
-File d'attente | `peer.messaging.destination` > `peer.kafka.bootstrap.servers` (pour Kafka) / `peer.aws.sqs.queue` (pour AWS SQS) / `peer.aws.kinesis.stream` (pour AWS Kinesis) > `peer.messaging.system`
+Database | `peer.db.name` > `peer.aws.s3.bucket` (pour Amazon S3) / `peer.aws.dynamodb.table` (pour Amazon DynamoDB) / `peer.cassandra.contact.points` (pour Cassandra) / `peer.couchbase.seed.nodes` (pour Couchbase) > `peer.hostname` > `peer.db.system`
+Queue | `peer.messaging.destination` > `peer.kafka.bootstrap.servers` (pour Kafka) / `peer.aws.sqs.queue` (pour Amazon SQS) / `peer.aws.kinesis.stream` (pour Amazon Kinesis) > `peer.messaging.system`
 Service déduit | `peer.service` > `peer.rpc.service` > `peer.hostname`
 
 Si le tag de priorité la plus élevée, tel que `peer.db.name`, n'est pas capturé dans le cadre de l'instrumentation, Datadog utilise le tag de deuxième priorité la plus élevée, comme `peer.hostname`, et continue dans cet ordre.

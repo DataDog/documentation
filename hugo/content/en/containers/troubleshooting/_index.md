@@ -59,7 +59,7 @@ TLS verification is enabled by default, and may prevent the Agent from connectin
 
 First, ensure that the Cluster Agent is deployed and able to send data to the node Agent.
 
-Then, review the query used to scale the external metrics in the Metrics Summary. Only valid queries autoscale. If there are multiple queries, **all** queries are ignored if **any** of the queries are invalid.
+Then, review the query used to scale the external metrics in the Metrics Catalog. Only valid queries autoscale. If there are multiple queries, **all** queries are ignored if **any** of the queries are invalid.
 
 When reaching out for further assistance for HPA metrics, provide the following to [Datadog support][6]:
   - A `describe` output of the HPA manifest:
@@ -98,6 +98,17 @@ Then, in your node Agent Pod, run the `agent status` command and review the resu
 ### Not getting `kubeapi_server`, `kube_controller_manager`, or `etcd` metrics
 
 On managed services such as Azure Kubernetes Service (AKS) and Google Kubernetes Engine (GKE), the user cannot access the control plane components. As a result, it is not possible to run the `kube_apiserver`, `kube_controller_manager`, `kube_scheduler`, or `etcd` checks in these environments.
+
+### Traces are missing container tags
+
+If traces from your application pods have host and span tags but no container or pod tags, such as `container_id` or `pod_name`, the Agent can't identify which container sent the traces. This can happen on nodes that use cgroup v2. On these nodes, `/proc/self/cgroup` inside the container may not include the container ID, so the SDK can't send it to the Agent.
+
+Configure your application pods to send traces to the Agent over Unix Domain Socket (UDS). With UDS, the Agent identifies the process that sent the traces and resolves its container, even on cgroup v2 nodes. This requires:
+
+- Agent v7.49.1 or later.
+- The Agent running in the host PID namespace, so it can look up the sending process. The Datadog Helm chart does this by default (`datadog.useHostPID: true`). With the Datadog Operator, set `spec.override.nodeAgent.hostPID: true` in your `DatadogAgent` resource.
+
+For setup steps, see [Kubernetes APM - Trace Collection][17].
 
 ## ECS Fargate
 
@@ -179,3 +190,4 @@ $ docker exec -it <AGENT_CONTAINER_ID> curl -k -v "<METRIC_ENDPOINT>"
 [14]: https://docs.datadoghq.com/logs/guide/aws-eks-fargate-logs-with-kinesis-data-firehose/#overview
 [15]: https://docs.datadoghq.com/agent/troubleshooting/send_a_flare
 [16]: https://docs.datadoghq.com/containers/kubernetes/installation/?tab=operator
+[17]: /containers/kubernetes/apm/#configure-your-application-pods-to-submit-traces-to-datadog-agent

@@ -70,11 +70,13 @@ Code Security ofrece **vistas centradas en vulnerabilidades** de todas las vulne
 
 ### Explore vulnerabilidades {#explore-vulnerabilities}
 
-Para las vulnerabilidades de bibliotecas, cada fila en la tabla representa una vulnerabilidad específica que afecta a una versión de biblioteca. Dependiendo de si tiene habilitada la detección estática o en tiempo de ejecución, la columna {{< ui >}}Detected In{{< /ui >}} muestra los repositorios y/o servicios específicos afectados por esta vulnerabilidad.
+Para las vulnerabilidades de bibliotecas, cada fila en la tabla representa una vulnerabilidad específica que afecta a una versión de biblioteca. La columna {{< ui >}}Detected In{{< /ui >}} muestra en cuántos repositorios Static SCA detectó la vulnerabilidad y en cuántos servicios Runtime SCA detectó la vulnerabilidad.
+
+Para centrarse en las vulnerabilidades con mayor riesgo, filtre por facetas en el grupo {{< ui >}}Risks{{< /ui >}}, como {{< ui >}}Reachable{{< /ui >}}, {{< ui >}}Public Exploit Availability{{< /ui >}} y {{< ui >}}Service in Production{{< /ui >}}. Para saber cómo funcionan los riesgos en tiempo de ejecución, consulte [Priorice los hallazgos con contexto de tiempo de ejecución][12].
 
 En el panel lateral para una vulnerabilidad de biblioteca individual en SCA, además de los detalles sobre la vulnerabilidad, Datadog muestra:
 
-- Un {{< ui >}}Severity breakdown{{< /ui >}} de la instancia de mayor gravedad de esta vulnerabilidad observada en sus repositorios y sus servicios. Para cada ubicación detectada de la vulnerabilidad en sus repositorios y/o servicios, Datadog ajusta el puntaje de gravedad base de la vulnerabilidad según factores ambientales. Para obtener más información, consulte [Puntaje de gravedad de Datadog][8].
+- Un {{< ui >}}Severity Breakdown{{< /ui >}} de la instancia de mayor gravedad de esta vulnerabilidad observada en sus repositorios y sus servicios. Para cada ubicación detectada de la vulnerabilidad en sus repositorios o servicios, Datadog ajusta el puntaje de gravedad base de la vulnerabilidad según factores ambientales. Para saber cómo se calcula el puntaje, consulte [Puntaje de gravedad de Datadog][8].
 - Una {{< ui >}}Repositories{{< /ui >}} tabla de todas las instancias donde se detectó la vulnerabilidad en sus repositorios. Para cada instancia, Datadog muestra si la dependencia está clasificada como directa o transitiva, el estado de remediación de la vulnerabilidad, así como los pasos de remediación específicos.
 - Una {{< ui >}}Impacted Services{{< /ui >}} tabla de todos los servicios en ejecución afectados por esta vulnerabilidad de biblioteca. Un servicio se ve afectado por una vulnerabilidad de biblioteca si la biblioteca se cargó en tiempo de ejecución y fue detectada por los SDK de aplicación de Datadog.
 
@@ -96,19 +98,7 @@ Haga clic en un repositorio en la página {{< ui >}}Repositories{{< /ui >}} para
 {{< tabs >}}
 {{% tab "Análisis estático de código (SAST)" %}}
 
-Puede utilizar las siguientes facetas listas para usar para crear una consulta de búsqueda para identificar y resolver malas prácticas de codificación en la pestaña {{< ui >}}Code Quality{{< /ui >}} o riesgos de seguridad en la pestaña {{< ui >}}Code Vulnerabilities{{< /ui >}}.
-
-| Nombre de la faceta                        | Descripción                                                             |
-|-----------------------------------|-------------------------------------------------------------------------|
-| Estado del resultado                     | Filtra los resultados según el estado de finalización del análisis.         |
-| ID de la regla                           | Reglas específicas que activaron los hallazgos.                             |
-| Nombre de la herramienta                         | Determina qué herramientas contribuyeron al análisis.                     |
-| CWE (Enumeración de debilidades comunes) | Filtra los hallazgos por categorías de vulnerabilidad reconocidas.                |
-| Tiene correcciones                         | Filtra los problemas para los cuales hay correcciones sugeridas disponibles.                 |
-| Mensaje de resultado                    | Contiene descripciones o mensajes concisos asociados con los hallazgos. |
-| Descripción de la regla                  | Contiene la justificación detrás de cada regla.                                |
-| Archivo fuente                       | Contiene los archivos donde se detectaron los problemas.                          |
-| Versión de la herramienta                      | Filtra los resultados por la versión de las herramientas utilizadas.                       |
+Utilice la pestaña {{< ui >}}Code Vulnerabilities{{< /ui >}} para identificar y resolver riesgos de seguridad en su código, y la pestaña {{< ui >}}Code Quality{{< /ui >}} para resolver malas prácticas de codificación. Filtre los resultados por facetas para reglas, categorías de Common Weakness Enumeration, archivos fuente y correcciones disponibles.
 
 Puede acceder a las correcciones sugeridas directamente desde los resultados para abordar vulnerabilidades de seguridad o mejorar las prácticas de calidad del código.
 
@@ -117,16 +107,9 @@ Puede acceder a las correcciones sugeridas directamente desde los resultados par
 {{% /tab %}}
 {{% tab "Software Composition Analysis" %}}
 
-Puede utilizar las siguientes facetas listas para usar para crear una consulta de búsqueda para identificar y abordar riesgos de seguridad en bibliotecas de terceros en la pestaña {{< ui >}}Library Vulnerabilities{{< /ui >}} o revisar su inventario de bibliotecas en la pestaña {{< ui >}}Library Catalog{{< /ui >}}.
+Utilice la pestaña {{< ui >}}Vulnerable Libraries{{< /ui >}} para identificar y abordar los riesgos de seguridad en bibliotecas de terceros, y la pestaña {{< ui >}}Library Catalog{{< /ui >}} para revisar su inventario de bibliotecas. Filtre las bibliotecas por facetas como {{< ui >}}Library Name{{< /ui >}}, {{< ui >}}Service{{< /ui >}}, {{< ui >}}Team{{< /ui >}} y {{< ui >}}Datadog Severity{{< /ui >}}.
 
-| Nombre de la faceta         | Descripción                                                    |
-|--------------------|----------------------------------------------------------------|
-| Nombre de la dependencia    | Identifica las bibliotecas por nombre.                              |
-| Versión de la dependencia | Filtra por versiones específicas de bibliotecas.                     |
-| Lenguaje           | Ordena las bibliotecas por el lenguaje de programación.                   |
-| Puntuación              | Ordena la puntuación de riesgo o calidad de las dependencias.           |
-| Gravedad           | Filtra las vulnerabilidades según su clasificación de gravedad.        |
-| Plataforma           | Distingue las bibliotecas por la plataforma para la que están destinadas. |
+De forma predeterminada, la pestaña {{< ui >}}Vulnerable Libraries{{< /ui >}} muestra solo las bibliotecas utilizadas en el código de producción. Para incluir bibliotecas de desarrollo, cambie el filtro {{< ui >}}Library scope{{< /ui >}}.
 
 Puede acceder a los informes de vulnerabilidad y localizar los archivos fuente donde se descubrió la vulnerabilidad en sus proyectos, junto con información sobre los propietarios del código del archivo.
 
@@ -161,3 +144,4 @@ Code Security le ayuda a configurar flujos de trabajo para realizar un seguimien
 [9]: https://app.datadoghq.com/security/configuration/notification-rules
 [10]: /es/account_management/teams/
 [11]: /es/security/code_security/static_analysis/setup/#customize-your-configuration
+[12]: /es/security/code_security/runtime_context/

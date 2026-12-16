@@ -1,0 +1,125 @@
+entries:
+  - change_type: modified
+    date: '2026-11-12'
+    link: https://github.com/DataDog/documentation/pull/41548
+    operations:
+      - Validate
+    title: Add AI Gateway route permissions and safe editing
+  - change_type: modified
+    date: '2026-11-16'
+    link: https://github.com/DataDog/documentation/pull/41808
+    operations:
+      - CreateAPIKey
+      - CreateApplicationKey
+      - DeleteAPIKey
+      - DeleteApplicationKey
+      - GetAPIKey
+      - GetApplicationKey
+      - ListAPIKeys
+      - ListApplicationKeys
+      - UpdateAPIKey
+      - UpdateApplicationKey
+    title: Deprecate v1 key management endpoints
+  - change_type: modified
+    date: '2026-11-20'
+    link: https://github.com/DataDog/documentation/pull/41900
+    operations:
+      - CreateAPIKey
+      - CreateApplicationKey
+      - CreateCurrentUserApplicationKey
+      - CreatePersonalAccessToken
+      - DeleteAPIKey
+      - DeleteApplicationKey
+      - DeleteCurrentUserApplicationKey
+      - GetAPIKey
+      - GetApplicationKey
+      - GetCurrentUserApplicationKey
+      - GetPersonalAccessToken
+      - ListAPIKeys
+      - ListApplicationKeys
+      - ListCurrentUserApplicationKeys
+      - ListPersonalAccessTokens
+      - RevokePersonalAccessToken
+      - UpdateAPIKey
+      - UpdateApplicationKey
+      - UpdateCurrentUserApplicationKey
+      - UpdatePersonalAccessToken
+      - Validate
+      - ValidateAPIKey
+    title: Document rate-limit headers on the shared 429 responses
+  - change_type: modified
+    date: '2026-12-09'
+    link: https://github.com/DataDog/documentation/pull/42439
+    operations:
+      - CreateAPIKey
+      - CreateApplicationKey
+      - CreateCurrentUserApplicationKey
+      - CreatePersonalAccessToken
+      - DeleteAPIKey
+      - DeleteApplicationKey
+      - DeleteCurrentUserApplicationKey
+      - GetAPIKey
+      - GetApplicationKey
+      - GetCurrentUserApplicationKey
+      - GetPersonalAccessToken
+      - ListAPIKeys
+      - ListApplicationKeys
+      - ListCurrentUserApplicationKeys
+      - ListPersonalAccessTokens
+      - RevokePersonalAccessToken
+      - UpdateAPIKey
+      - UpdateApplicationKey
+      - UpdateCurrentUserApplicationKey
+      - UpdatePersonalAccessToken
+      - Validate
+      - ValidateAPIKey
+    title: Use JSONAPIErrorResponse for 429 TooManyRequestsResponse schemas
+  - change_type: modified
+    date: '2026-12-08'
+    link: https://github.com/DataDog/documentation/pull/42590
+    operations:
+      - Validate
+    title: Fix validate response organization UUID drift
+  - change_type: modified
+    date: '2026-12-14'
+    link: https://github.com/DataDog/documentation/pull/42897
+    operations:
+      - CreateAPIKey
+      - UpdateAPIKey
+    title: Align API key and service account token request schemas with 
+      keys-public
+  - change_type: modified
+    date: '2026-12-14'
+    link: https://github.com/DataDog/documentation/pull/42901
+    operations:
+      - CreatePersonalAccessToken
+      - DeleteApplicationKey
+      - DeleteCurrentUserApplicationKey
+      - GetApplicationKey
+      - GetCurrentUserApplicationKey
+      - GetPersonalAccessToken
+      - ListApplicationKeys
+      - ListCurrentUserApplicationKeys
+      - ListPersonalAccessTokens
+      - RevokePersonalAccessToken
+      - UpdateApplicationKey
+      - UpdateCurrentUserApplicationKey
+      - UpdatePersonalAccessToken
+    title: Use JSONAPIErrorResponse for 400 and 404 responses on key and token 
+      endpoints
+  - change_type: modified
+    date: '2026-12-15'
+    link: https://github.com/DataDog/documentation/pull/42959
+    operations:
+      - CreateAPIKey
+      - GetAPIKey
+      - ListAPIKeys
+      - UpdateAPIKey
+    title: Document hosts resource in APIKeyResponseIncludedItem
+  - change_type: modified
+    date: '2026-12-15'
+    link: https://github.com/DataDog/documentation/pull/42960
+    operations:
+      - CreateAPIKey
+      - UpdateAPIKey
+    title: Make name optional in APIKeyUpdateAttributes

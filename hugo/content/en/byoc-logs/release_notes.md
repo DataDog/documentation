@@ -40,6 +40,85 @@ Binary upgrades ship through the Helm chart. See [Install BYOC Logs](/byoc-logs/
 
 ## Releases
 
+### v0.1.38 — 2026-12-15
+
+*Bundled in chart: `0.7.1`.*
+
+#### Changed
+
+<div class="alert alert-warning">
+<strong>Breaking change (Azure)</strong>: Removes support for inline <code>AZURE_FEDERATED_TOKEN</code> (use <code>AZURE_FEDERATED_TOKEN_FILE</code> instead), and requires setting <code>AZURE_CREDENTIAL_KIND=azurecli</code> for Azure CLI authentication. Update your configuration before upgrading if you use either method.
+</div>
+
+- Fixes AKS Workload Identity token expiry after 24 hours and adds upload integrity checks for Azure Blob Storage.
+- Introduces a new searcher caching layer that reduces search response times and object-storage read requests. Existing cache size settings remain compatible.
+- Improves searcher memory management and stability under concurrent load through query admission control.
+- Protects searchers and object storage from expensive queries by capping uncached reads at 2,000 requests per split by default. Configure this limit with `QW_SPLIT_SEARCH_MAX_NUM_STORAGE_REQUESTS`.
+- Improves ingestion stability and compactor load balancing during traffic spikes and restarts.
+- Fixes edge cases in log parsing, attribute remapping, and routing filters.
+
+#### Helm chart changes
+
+- Adds the optional `indexer.indexingMode: dedicated` setting (defaults to `standard`) so autoscaled indexer fleets react faster to load changes and reduce object-storage and compaction costs.
+- Tunes default indexer and compactor HPA scaling policies (when `autoscaling.enabled` is set) for more responsive scale-up and scale-down behavior.
+- Adds optional `indexer.serviceTrafficDistribution` (disabled by default) to reduce cross-AZ traffic from Observability Pipelines workers. Use `PreferSameZone` on Kubernetes 1.34+ (or 1.33 with the `PreferSameTrafficDistribution` feature gate enabled), or `PreferClose` on Kubernetes 1.31 and 1.32.
+
+### v0.1.37 — 2026-11-24
+
+*Bundled in chart: `0.7.0`.*
+
+#### Changed
+
+- Reduces out-of-memory restarts during expensive searches by enforcing searcher memory limits.
+- Makes long IDs and URLs searchable in newly indexed data. Tokens are truncated to 1024 bytes; use prefix queries for longer values.
+- **Query behavior change**: Attribute values of 255 bytes or more are excluded from `@attr:*` existence queries, terms aggregations, sorts, and ranges.
+- Keeps span indexes out of log searches unless explicitly selected.
+- Prevents document rejections caused by empty or null object fields.
+- Protects ingestion memory by limiting request bodies to 10 MiB before decompression and 256 MiB after decompression by default. Oversized requests return HTTP `413`.
+- Applies retention correctly after an index is deleted and recreated.
+- Adds metrics to diagnose search memory pressure. Removes `tokio_worker_busy_ratio`.
+
+#### Helm chart changes
+
+<div class="alert alert-warning">
+<strong>Breaking change</strong>: Removes the <code>6xlarge</code> and <code>8xlarge</code> indexer sizes. Select a supported indexer size before upgrading.
+</div>
+
+- Adjusts default [indexer WAL memory budgets](https://github.com/DataDog/helm-charts/blob/main/charts/cloudprem/CHANGELOG.md#070) to reduce the risk of out-of-memory restarts.
+- Adds CPU limits to keep standard indexer pods within their allocated resources. Explicit `indexer.resources` overrides are unchanged.
+- Updates default log clustering to distinguish services, including when `source` is absent.
+
+### v0.1.36 — 2026-11-03
+
+*Bundled in chart: `0.6.0`.*
+
+#### Changed
+
+- Protects searchers from excessive memory usage during wildcard searches, and makes filters on multi-value fields more efficient.
+- Reduces indexing memory retention and log-processing overhead.
+- Improves ingestion reliability by preventing the loss of recently acknowledged logs after an unexpected indexer restart.
+
+#### Helm chart changes
+
+<div class="alert alert-warning">
+<strong>Breaking change</strong>: Defaults <code>indexer.podManagementPolicy</code> to <code>Parallel</code>, so indexers start concurrently during scale-out instead of one at a time. Kubernetes does not allow changing this field on an existing StatefulSet. Before upgrading, either set <code>indexer.podManagementPolicy: OrderedReady</code> to keep the current policy, or migrate the indexer StatefulSet by following <a href="https://github.com/DataDog/helm-charts/tree/main/charts/cloudprem#upgrading-indexers-to-parallel">Upgrading indexers to <code>Parallel</code></a>.
+</div>
+
+- Enables gossip message compression by default with `config.gossip_protocol_version: 1`. If any node runs a binary version older than v0.1.33, keep `config.gossip_protocol_version: 0` until all nodes run v0.1.33 or later. Then, set it to `1`.
+
+### v0.1.35 — 2026-10-20
+
+*Bundled in chart: `0.5.6`.*
+
+#### Changed
+
+- Updates the trusted root certificate authorities, and removes `emSign ECC Root CA - G3` from the trusted roots.
+
+#### Helm chart changes
+
+- Exports `QW_CLUSTER_ID` to all BYOC Logs pods, using `config.cluster_id` when set.
+- Reports the Kubernetes node name as the `kube_node` OpenTelemetry resource attribute instead of `host.name`. Default EC2 node names are unique only within a VPC, so reporting them as `host.name` could associate BYOC Logs telemetry with an unrelated host.
+
 ### v0.1.34 — 2026-09-23
 
 *Bundled in chart: `0.5.5`.*

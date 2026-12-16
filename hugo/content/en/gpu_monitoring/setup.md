@@ -22,12 +22,12 @@ To begin using Datadog's GPU Monitoring, your environment must meet the followin
   - [Install the Datadog Agent on Kubernetes][1]
   - [Install the Datadog Agent on Docker][7]
   - [Install the Datadog Agent on non-containerized Linux][8]
-- The NVIDIA drivers are installed on the hosts. If using Kubernetes, the NVIDIA device plugin for Kubernetes is installed ([directly][3], or through [NVIDIA GPU Operator][4])
+- The NVIDIA drivers are installed on the hosts. If using Kubernetes, the NVIDIA device plugin for Kubernetes is installed ([directly][3], or through [NVIDIA GPU Operator][4]). If your GPUs are allocated through Dynamic Resource Allocation (DRA) instead, also follow [Set Up GPU Monitoring with Dynamic Resource Allocation][15].
 
 #### Minimum version requirements
 
 - **Datadog Agent**: v7.80
-  - (Preferred version: the [most recent Agent version][2]). Datadog advises against using v7.82.0 to avoid a bug that causes unexpected kernel panics. 
+  - (Preferred version: the [most recent Agent version][2]). Datadog advises against using v7.82.0 to avoid a bug that causes unexpected kernel panics.
 - **Operating system**: Linux
 - **Linux kernel**: 5.8 and above
 - **NVIDIA driver**: version 450.51
@@ -37,11 +37,16 @@ If using Kubernetes, the following additional requirements must be met:
 - [**Datadog Operator**][5]: version 1.18, _or_ [**Datadog Helm chart**][6]: version 3.137.3
 - **Kubernetes**: 1.22 with PodResources API active
 
-If using Google Kubernetes Engine, Container-Optimized OS nodes are _not_ supported due to limitations in the kernel and permission system.
+If using Google Kubernetes Engine (GKE) with Container-Optimized OS (COS) nodes, the following additional requirements must be met:
+
+- [**Datadog Operator**][5]: version 1.29, _or_ [**Datadog Helm chart**][6]: version 3.231.4
+- The GKE COS [provider][14] is set, as shown in the GKE examples on this page. This setting mounts the NVIDIA driver libraries that GKE installs on COS nodes into the Agent containers.
 
 ## Setting up GPU Monitoring
 
 Configuring GPU Monitoring does not require DCGM. You need to opt-in to the collection of GPU Monitoring metrics at the Agent. Setup depends on your environment: non-Kubernetes/uniform, Kubernetes cluster, or mixed cluster.
+
+The core Agent collects standard NVIDIA GPU metrics, such as temperature and memory usage, through NVIDIA Management Library (NVML). The System Probe GPU Monitoring module supports GPU device permission patching on GKE and collects some advanced NVLink metrics.
 
 After you've enabled the collection of GPU Monitoring metrics, you can opt-in to enable several integrations for more advanced insights:
 - For cloud costs and cloud instance-type information: enable the [AWS][9], [Google Cloud][10], [Azure][11], or [Oracle][12] cloud integrations in your Datadog UI.
@@ -61,11 +66,19 @@ The following instructions are the basic steps to set up GPU Monitoring in the f
    `gpu.enabled: true`
    : Enables GPU Monitoring.
 
+   `gpu.privilegedMode: true`
+   : _Required for GKE_. Enables the GPU Monitoring module in `system-probe`. Required by `gpu.patchCgroupPermissions`.
+
    `gpu.patchCgroupPermissions: true`
    : _Only for GKE_. Enables a code path in `system-probe` that helps the Agent access GPU devices.
 
    `gpu.requiredRuntimeClassName:<runtime-name>`
-   : _Optional_. Specifies the container runtime for pods that need access to GPU devices, for example: `nvidia`, `nvidia-cdi`, `nvidia-legacy`. The default value is `nvidia`, as that is the default runtime defined by the NVIDIA GPU Operator. In EKS and Oracle Cloud, this value should be set to the empty string as the default runtime class already allows GPU device access.
+   : _Optional_. Specifies the container runtime for pods that need access to GPU devices, for example: `nvidia`, `nvidia-cdi`, `nvidia-legacy`. The default value is `nvidia`, as that is the default runtime defined by the NVIDIA GPU Operator. In EKS, Oracle Cloud, and GKE with GKE-managed GPU drivers, this value should be set to the empty string as the default runtime class already allows GPU device access.
+
+   If the GKE nodes use Container-Optimized OS, also add the following [provider][3] annotation to the `DatadogAgent` metadata:
+
+   `agent.datadoghq.com/cluster-provider: gke-cos`
+   : Mounts the NVIDIA driver libraries from the COS host into the Agent containers.
 
    Example `datadog-agent.yaml`, running on GKE:
 
@@ -74,18 +87,22 @@ The following instructions are the basic steps to set up GPU Monitoring in the f
    kind: DatadogAgent
    metadata:
      name: datadog
+     annotations:
+       agent.datadoghq.com/cluster-provider: gke-cos # Only for GKE with Container-Optimized OS nodes
    spec:
      features:
        gpu:
          enabled: true
+         privilegedMode: true # Required for GKE
          patchCgroupPermissions: true # Only for GKE
-         requiredRuntimeClassName: "" # Only for AWS EKS or Oracle Cloud
+         requiredRuntimeClassName: "" # Only for AWS EKS, Oracle Cloud, or GKE-managed GPU drivers
    ```
 
 3. Apply your changes and restart the Datadog Agent.
 
 [1]: /containers/kubernetes/installation/?tab=datadogoperator
 [2]: https://github.com/DataDog/datadog-agent/releases
+[3]: /containers/datadog_operator/providers/#on-a-datadogagent
 
 {{% /tab %}}
 
@@ -97,11 +114,17 @@ The following instructions are the basic steps to set up GPU Monitoring in the f
    `gpuMonitoring.enabled: true`
    : Enables GPU Monitoring.
 
+   `gpuMonitoring.privilegedMode: true`
+   : _Required for GKE_. Enables the GPU Monitoring module in `system-probe`. Required by `gpuMonitoring.configureCgroupPerms`.
+
    `gpuMonitoring.configureCgroupPerms: true`
    : _Only for GKE_. Enables a code path in `system-probe` that helps the Agent access GPU devices.
 
    `gpuMonitoring.runtimeClassName:<runtime-name>`
-   : _Optional_. Specifies the container runtime for pods that need access to GPU devices, for example: `nvidia`, `nvidia-cdi`, `nvidia-legacy`. The default value is `nvidia`, as that is the default runtime defined by the NVIDIA GPU Operator. In EKS and Oracle Cloud, this value should be set to the empty string as the default runtime class already allows GPU device access.
+   : _Optional_. Specifies the container runtime for pods that need access to GPU devices, for example: `nvidia`, `nvidia-cdi`, `nvidia-legacy`. The default value is `nvidia`, as that is the default runtime defined by the NVIDIA GPU Operator. In EKS, Oracle Cloud, and GKE with GKE-managed GPU drivers, this value should be set to the empty string as the default runtime class already allows GPU device access.
+
+   `providers.gke.cos: true`
+   : _Only for GKE with Container-Optimized OS nodes_. Mounts the NVIDIA driver libraries from the COS host into the Agent containers.
 
    Example `datadog-values.yaml`, running on GKE:
 
@@ -109,8 +132,13 @@ The following instructions are the basic steps to set up GPU Monitoring in the f
    datadog:
      gpuMonitoring:
        enabled: true
+       privilegedMode: true        # Required for GKE
        configureCgroupPerms: true  # Only for GKE
-       runtimeClassName: ""        # Only for Oracle Cloud and AWS EKS
+       runtimeClassName: ""        # Only for AWS EKS, Oracle Cloud, or GKE-managed GPU drivers
+
+   providers:
+     gke:
+       cos: true                   # Only for GKE with Container-Optimized OS nodes
    ```
 
 3. Upgrade your Helm chart and restart the Datadog Agent.
@@ -169,36 +197,27 @@ services:
 {{% /tab %}}
 {{% tab "Linux (non-containerized)" %}}
 
-GPU Monitoring requires configuration in **both** `datadog.yaml` and `system-probe.yaml`. Configuring only `datadog.yaml` does not load the eBPF module and results in no metrics being collected.
+Enable the GPU check in the core Agent to collect standard NVIDIA GPU metrics on a Linux host.
 
-1. Add the following to `/etc/datadog-agent/datadog.yaml`:
+1. Set `gpu.enabled: true` in `/etc/datadog-agent/datadog.yaml`:
 
     ```yaml
     gpu:
       enabled: true
-    collect_gpu_tags: true
-    enable_nvml_detection: true
     ```
 
-2. If `/etc/datadog-agent/system-probe.yaml` does not exist, create it from the example:
-
-    ```shell
-    sudo -u dd-agent install -m 0640 /etc/datadog-agent/system-probe.yaml.example /etc/datadog-agent/system-probe.yaml
-    ```
-
-3. Add the following to `/etc/datadog-agent/system-probe.yaml`:
-
-    ```yaml
-    gpu_monitoring:
-      enabled: true
-    ```
-
-4. Restart both the Agent and system-probe:
+2. Restart the Agent and check its status:
 
     ```shell
     sudo systemctl restart datadog-agent
-    sudo systemctl restart datadog-agent-sysprobe
+    sudo datadog-agent status
     ```
+
+    Under **Running Checks**, confirm the `gpu` check reports metric samples.
+
+3. In [Metrics Explorer][16], filter to the host and confirm that a standard GPU metric, such as `gpu.device.total`, has recent datapoints.
+
+[16]: /metrics/explorer/
 
 {{% /tab %}}
 
@@ -232,15 +251,17 @@ To set up GPU Monitoring on a mixed cluster, use the Operator's [Agent Profiles]
    datadogAgentInternal:
      enabled: true
 
-    datadogCRDs:
-      crds:
-        datadogAgentProfiles: true
-        datadogAgentInternal: true
+   datadogCRDs:
+     crds:
+       datadogAgentProfiles: true
+       datadogAgentInternal: true
    ```
 
    Then re-deploy the Datadog Operator with: `helm upgrade --install <release-name> datadog/datadog-operator -f datadog-operator.yaml`.
 
 2. Modify your `DatadogAgent` resource by adding the `agent.datadoghq.com/update-metadata` annotation to the `DatadogAgent` resource.
+
+   If all nodes in the cluster use GKE Container-Optimized OS, also add the `agent.datadoghq.com/cluster-provider: gke-cos` [provider][5] annotation. If only some nodes use Container-Optimized OS, set the annotation on a [Datadog Agent Profile that targets those nodes][6] instead.
 
    The additions to the `datadog-agent.yaml` file should look like this:
 
@@ -251,6 +272,7 @@ To set up GPU Monitoring on a mixed cluster, use the Operator's [Agent Profiles]
      name: datadog
      annotations:
        agent.datadoghq.com/update-metadata: "true"  # Required for the Datadog Agent Internal mode to work.
+       agent.datadoghq.com/cluster-provider: gke-cos # Only when every node in the cluster uses Container-Optimized OS
    ```
 
 3. Apply your changes to the `DatadogAgent` resource. These changes are safe to apply to all Datadog Agents, regardless of whether they run on GPU nodes.
@@ -275,6 +297,7 @@ To set up GPU Monitoring on a mixed cluster, use the Operator's [Agent Profiles]
        features:
          gpu:
            enabled: true
+           privilegedMode: true # Required for GKE
            patchCgroupPermissions: true # Only for GKE
    ```
 
@@ -284,6 +307,8 @@ To set up GPU Monitoring on a mixed cluster, use the Operator's [Agent Profiles]
 [2]: https://github.com/DataDog/datadog-operator/blob/main/docs/datadog_agent_profiles.md
 [3]: http://nvidia.com/gpu.present
 [4]: https://github.com/DataDog/datadog-agent/releases
+[5]: /containers/datadog_operator/providers/#on-a-datadogagent
+[6]: /containers/datadog_operator/providers/#on-a-datadogagentprofile
 
 {{% /tab %}}
 {{% tab "Datadog Operator (1.18 or 1.19)" %}}
@@ -291,47 +316,50 @@ To set up GPU Monitoring on a mixed cluster, use the Operator's [Agent Profiles]
 
 1. Make sure that the [latest version of the Datadog Agent][4] is [installed and deployed][1] on every GPU host you wish to monitor.
 
-2. Modify your `DatadogAgent` resource with the following changes:
+2. Add the following overrides under `spec` in your `DatadogAgent` resource:
 
    ```yaml
    spec:
-     features:
-       oomKill:
-         # Only enable this feature if there is nothing else that requires the system-probe container in all Agent pods
-         # Examples of system-probe features are npm, cws, usm
-         enabled: true
-
-   override:
-     nodeAgent:
-       volumes:
-         - name: nvidia-devices
-           hostPath:
-             path: /dev/null
-         - name: pod-resources
-           hostPath:
-             path: /var/lib/kubelet/pod-resources
-       containers:
-         agent:
-           env:
-             - name: NVIDIA_VISIBLE_DEVICES
-               value: "all"
-           volumeMounts:
-             - name: nvidia-devices
-               mountPath: /dev/nvidia-visible-devices
-             - name: pod-resources
-               mountPath: /var/lib/kubelet/pod-resources
-         system-probe:
-           env:
-             - name: NVIDIA_VISIBLE_DEVICES
-               value: "all"
-           volumeMounts:
-             - name: nvidia-devices
-               mountPath: /dev/nvidia-visible-devices
-             - name: pod-resources
-               mountPath: /var/lib/kubelet/pod-resources
+     override:
+       nodeAgent:
+         volumes:
+           - name: nvidia-devices
+             hostPath:
+               path: /dev/null
+           - name: pod-resources
+             hostPath:
+               path: /var/lib/kubelet/pod-resources
+         containers:
+           agent:
+             env:
+               - name: NVIDIA_VISIBLE_DEVICES
+                 value: "all"
+             volumeMounts:
+               - name: nvidia-devices
+                 mountPath: /dev/nvidia-visible-devices
+               - name: pod-resources
+                 mountPath: /var/lib/kubelet/pod-resources
    ```
 
-2. Apply your changes to the `DatadogAgent` resource. These changes are safe to apply to all Datadog Agents, regardless of whether they run on GPU nodes.
+   On GKE, also add the following container override to give System Probe access to the GPU devices. If no other enabled feature starts the System Probe container, set `spec.features.oomKill.enabled: true` in the same resource.
+
+   ```yaml
+   spec:
+     override:
+       nodeAgent:
+         containers:
+           system-probe:
+             env:
+               - name: NVIDIA_VISIBLE_DEVICES
+                 value: "all"
+             volumeMounts:
+               - name: nvidia-devices
+                 mountPath: /dev/nvidia-visible-devices
+               - name: pod-resources
+                 mountPath: /var/lib/kubelet/pod-resources
+   ```
+
+   Apply your changes to the `DatadogAgent` resource. These changes are safe to apply to all Datadog Agents, regardless of whether they run on GPU nodes.
 
 3. Create a [Datadog Agent Profile][2] that targets GPU nodes and enables GPU Monitoring on these targeted nodes.
 
@@ -354,22 +382,19 @@ To set up GPU Monitoring on a mixed cluster, use the Operator's [Agent Profiles]
          nodeAgent:
            runtimeClassName: nvidia  # Only if not in AWS EKS or Oracle Cloud
            containers:
-             # Change system-probe environment variables only for advanced
-             # eBPF metrics, or if running in GKE
-             system-probe:
-               env:
-                 - name: DD_GPU_MONITORING_ENABLED
-                   value: "true"
-                 # cgroup permission patching only for GKE
-                 - name: DD_GPU_MONITORING_CONFIGURE_CGROUP_PERMS
-                   value: "true"
              agent:
                env:
                  - name: DD_GPU_ENABLED
                    value: "true"
-                 # Only for advanced eBPF metrics
-                 - name: DD_GPU_MONITORING_ENABLED
-                   value: "true"
+   ```
+
+   On GKE, also add these environment variables to `config.override.nodeAgent.containers.system-probe.env` in the profile to enable GPU device permission patching:
+
+   ```yaml
+   - name: DD_GPU_MONITORING_ENABLED
+     value: "true"
+   - name: DD_GPU_MONITORING_CONFIGURE_CGROUP_PERMS
+     value: "true"
    ```
 
 4. After you apply this new Datadog Agent Profile, the Datadog Operator creates a new DaemonSet, `datadog-agent-with-profile-<namespace>-gpu-nodes`.
@@ -412,11 +437,17 @@ To set up GPU Monitoring on a mixed cluster with Helm, create two Helm deploymen
    `gpuMonitoring.enabled: true`
    : Enables GPU Monitoring.
 
+   `gpuMonitoring.privilegedMode: true`
+   : _Required for GKE_. Enables the GPU Monitoring module in `system-probe`. Required by `gpuMonitoring.configureCgroupPerms`.
+
    `gpuMonitoring.configureCgroupPerms: true`
    : _Only for GKE_. Enables a code path in `system-probe` that helps the Agent access GPU devices.
 
    `gpuMonitoring.runtimeClassName:<runtime-name>`
-   : _Optional_. Specifies the container runtime for pods that need access to GPU devices, for example: `nvidia`, `nvidia-cdi`, `nvidia-legacy`. The default value is `nvidia`, as that is the default runtime defined by the NVIDIA GPU Operator. In EKS and Oracle Cloud, this value should be set to the empty string as the default runtime class already allows GPU device access.
+   : _Optional_. Specifies the container runtime for pods that need access to GPU devices, for example: `nvidia`, `nvidia-cdi`, `nvidia-legacy`. The default value is `nvidia`, as that is the default runtime defined by the NVIDIA GPU Operator. In EKS, Oracle Cloud, and GKE with GKE-managed GPU drivers, this value should be set to the empty string as the default runtime class already allows GPU device access.
+
+   `providers.gke.cos: true`
+   : _Only for GKE with Container-Optimized OS nodes_. Mounts the NVIDIA driver libraries from the COS host into the Agent containers.
 
    Example `datadog-gpu-values.yaml`:
 
@@ -426,8 +457,13 @@ To set up GPU Monitoring on a mixed cluster with Helm, create two Helm deploymen
      kubeStateMetricsEnabled: false # Disabled, as you're joining an existing Cluster Agent
      gpuMonitoring:
        enabled: true
+       privilegedMode: true        # Required for GKE
        configureCgroupPerms: true  # Only for GKE
-       runtimeClassName: ""        # Only for Oracle Cloud and AWS EKS
+       runtimeClassName: ""        # Only for AWS EKS, Oracle Cloud, or GKE-managed GPU drivers
+
+   providers:
+     gke:
+       cos: true                   # Only for GKE with Container-Optimized OS nodes
 
    agents:
      affinity:
@@ -485,3 +521,5 @@ To set up GPU Monitoring on a mixed cluster with Helm, create two Helm deploymen
 [11]: /getting_started/integrations/azure/?tab=createanappregistration
 [12]: /getting_started/integrations/oci/
 [13]: /infrastructure/process?tab=linuxwindows#installation
+[14]: /containers/datadog_operator/providers/
+[15]: /gpu_monitoring/dra/

@@ -10,89 +10,96 @@ cascade:
   algolia:
     rank: 70
 further_reading:
-- link: https://app.datadoghq.com/release-notes?category=Serverless
-  tag: リリースノート
-  text: Serverless の最新リリースをチェック！ (アプリログインが必要です)。
-- link: https://www.datadoghq.com/state-of-serverless
-  tag: ブログ
-  text: サーバーレスの状態
 - link: /serverless/installation/
   tag: ドキュメント
   text: サーバーレスモニタリングのインストール
+- link: https://dtdg.co/fe
+  tag: 基盤の有効化
+  text: サーバーレスモニタリングの詳細を学ぶインタラクティブセッションに参加する
+- link: https://www.datadoghq.com/state-of-serverless
+  tag: ブログ
+  text: サーバーレスの現状
 - link: https://www.datadoghq.com/blog/azure-container-apps/
   tag: ブログ
-  text: Datadog で Azure Container Apps を監視する
-- link: https://dtdg.co/fe
-  tag: Foundation Enablement
-  text: サーバーレスモニタリングについて詳しく知ることができるインタラクティブなセッションに参加できます
+  text: DatadogでAzure Container Appsを監視する
+- link: https://app.datadoghq.com/release-notes?category=Serverless
+  tag: リリースノート
+  text: サーバーレス関連の最新リリースを確認します！(アプリへのログインが必要です)。
 title: サーバーレス
 ---
-
 {{< vimeo url="https://player.vimeo.com/progressive_redirect/playback/543362476/rendition/1080p/file.mp4?loc=external&signature=4927d13b131aea1e3b4f77efca5af49bb509f5e7f1d6ca06a5267ba02a8c194a" poster="/images/poster/serverless.png" >}}
 
 <br/>
 
-<div class="alert alert-info"><a href="https://chat.datadoghq.com/">Datadog Slack コミュニティー</a>の <a href="https://datadoghq.slack.com/archives/CFDPB83M4">#serverless</a> チャンネルで交わされるディスカッションを必ずチェックしましょう。</div>
+<div class="alert alert-info"><a href="https://datadoghq.slack.com/archives/CFDPB83M4">#serverless</a> チャンネルで行われている議論を、<a href="https://chat.datadoghq.com/">Datadog Slack community</a> で確認します。</div>
 
-{{< learning-center-callout header="イネーブルメントウェビナーセッションに参加" hide_image="true" btn_title="登録" btn_url="https://www.datadoghq.com/technical-enablement/sessions/?tags.topics-0=Serverless">}}
-サーバーレスモニタリングを活用することで、チームが機敏に対応しつつ、運用負担を軽減し、収益を生み出すアプリケーションの開発に専念できる方法を学びましょう。
+{{< learning-center-callout header="イネーブルメントウェビナーセッションに参加する" hide_image="true" btn_title="サインアップ" btn_url="https://www.datadoghq.com/technical-enablement/sessions/?tags.topics-0=Serverless">}}
+サーバーレスモニタリングによって、チームが俊敏性を維持し、運用上の負担を減らしながら、収益を生み出すアプリケーションの構築に時間を集中できる仕組みを学びます。
 {{< /learning-center-callout >}}
 
-[Datadog サーバーレスモニタリング][1]は、コンピューティングからのリアルタイムメトリクス、ログ、トレースおよび関連するフルマネージド API、キュー、ストリーム、データストアを収集することで、サーバーレスアプリケーションを稼働させるすべてのマネージドサービスに関する完全な可視性を提供します。
+[Datadog Serverless Monitoring][1] は、サーバーレスコンピューティングや関連するフルマネージドの API、キュー、ストリーム、データストアからリアルタイムのメトリクス、ログ、トレースを収集・統合することで、サーバーレスアプリケーションを支えるすべてのマネージドサービスを完全に可視化します。
 
-Datadog は、[AWS Lambda](#aws-lambda)、[Azure App Service](#azure-app-service)、[Azure Container Apps](#azure-container-apps)、[Google Cloud Run](#google-cloud-run) をモニタリングするためのソリューションを提供しています。
+Datadog は、[AWS Lambda](#aws-lambda)、[Azure App Service](#azure-app-service)、[Azure Container Apps](#azure-container-apps)、[Google Cloud Run](#google-cloud-run)、および [Vercel](#vercel) を監視するためのソリューションを提供しています。
 
-### AWS Lambda
+### AWS Lambda {#aws-lambda}
 
-[AWS Lambda のサーバーレスモニタリング][2]を使用すると、AWS リソースからの高レベルメトリクスを Lambda 関数のメトリクスと関連付けられるため、問題をすばやく発見し調査を開始することができます。
+[Serverless Monitoring for AWS Lambda][2] を使用すると、AWS リソースの高レベルメトリクスと Lambda 関数のメトリクスを関連付けられるため、問題を迅速に特定し、調査を開始できます。
 
-[高度な Lambda メトリクス][3]は、Datadog で `aws.lambda.enhanced` のプレフィックスで表示され、秒単位の粒度で、ほぼリアルタイムで利用できます。高度な Lambda メトリクスは、すべての Lambda 関数におけるコールドスタート、推定 AWS コスト、タイムアウト、メモリ不足エラー、そしてメモリ使用量に関するアラートや SLO に使用できます。
+`aws.lambda.enhanced` というプレフィックスで Datadog に表示される [Enhanced Lambda metrics][3] は、秒単位の粒度で、ほぼリアルタイムで利用可能です。すべての Lambda 関数で、コールドスタート、推定 AWS コスト、タイムアウト、メモリ不足エラー、メモリ使用量に関するアラートや SLO に拡張 Lambda メトリクスを使用できます。
 
-ログやトレースからメトリクスを生成したり、Datadog Lambda 拡張機能を使用したり、Datadog Forwarder Lambda を使用することで、Lambda 関数から [カスタムメトリクス][4]を送信できます。
+ログやトレースからメトリクスを生成するか、Datadog Lambda Extension または Datadog Forwarder Lambda を使用することで、Lambda 関数から [custom metrics][4] を送信できます。
 
-[分散型トレーシング][5]なら、サーバーレストレースをメトリクスに接続することで、アプリケーションのパフォーマンスに関する豊富な情報を入手できます。Datadog Python、Node.js、Ruby、Go、Java、.NET トレーシングライブラリは、AWS Lambda の分散型トレーシングをサポートしています。
+[Distributed Tracing][5] を使用すると、サーバーレスのトレースとメトリクスを関連付け、アプリケーションのパフォーマンスを背景情報も含めて把握できます。Datadog の Python、Node.js、Ruby、Go、Java、および .NET SDK は、AWS Lambda の分散トレースをサポートしています。
 
-[デプロイ追跡][6]なら、サーバーレスコード、コンフィギュレーション、そしてデプロイメントの変更をメトリクス、トレース、そして関数からのログと関連付け、リアルタイムのインサイトによりこのような変更がアプリケーションの正常性やパフォーマンスに与える影響を確認できます。
+[Deployment Tracking][6] は、サーバーレスのコード、構成、デプロイの変更と、関数のメトリクス、トレース、ログを関連付け、これらの変更がアプリケーションの健全性やパフォーマンスに与える可能性のある影響をリアルタイムで把握するのに役立ちます。
 
-### AWS Step Functions
+### AWS Step Functions {#aws-step-functions}
 
-AWS Step Functions は、サーバーレスのオーケストレーションサービスで、開発者は AWS でマルチステップのアプリケーションワークフローを作成し、管理することができます。
+AWS Step Functions は、開発者が AWS で複数ステップのアプリケーションワークフローを作成・管理できるサーバーレスオーケストレーションサービスです。
 
-[AWS Step Functions インテグレーション][13]から取得したメトリクスやログを監視し、Serverless アプリビュー内でクラウドネイティブなテレメトリーを表示できます。
+[AWS Step Functions Integration][13] からのメトリクスとログを監視し、{{< ui >}}Serverless{{< /ui >}} アプリビューでクラウドネイティブのテレメトリを表示します。
 
-[実行トレース][14]でバグやボトルネックを特定できます。ステップ関数のトレースは、Step Function ログから生成でき、ステートマシンの実行パス、各ステップの入出力、ステップの実行時間を含む、詳細な実行情報を提供します。
+[execution traces][14] を使用して、バグやボトルネックを特定します。Step Function のトレースは Step Function のログから生成でき、ステートマシンの実行パス、各ステップの入力と出力、ステップの実行時間など、詳細な実行情報を提供します。
 
-Step Function の拡張メトリクスは、`aws.states.enhanced` のプレフィックス付きで Datadog に表示され、秒単位の粒度で利用でき、Datadog 内で直接生成されます。
+`aws.states.enhanced` というプレフィックスで Datadog に表示される拡張 Step Function メトリクスは、秒単位の粒度で利用でき、Datadog 内で直接生成されます。
 
-### Azure App Service
+### Azure App Service {#azure-app-service}
 
-[Datadog の Azure App Service 向け拡張機能][7]は、Azure Web Apps のトレーシングもサポートしています。
+[Datadog extension for Azure App Service][7] は、Azure Web Apps のトレース機能を提供します。
 
-[Azure App Service ビュー][8]を使用すると、次のことができます。
+[{{< ui >}}Azure App Service{{< /ui >}} view][8] を使用して、以下のことを行います。
 
-- レイテンシーやエラーの多いアプリをすばやく特定
+- 高レイテンシーやエラーが発生しているアプリを迅速に特定する
 
-- Web App、Function App、App Service Plan の使用量を追跡
+- Web Apps、Function Apps、App Service プランの利用状況を追跡する
 
-- アクティブなインスタンスの数を視覚化し、Datadog にトレースまたはログを送信している実行中のアプリを確認することで、App Service Plan のコストに関する洞察を取得
+- アクティブなインスタンス数を可視化し、Datadog にトレースやログを送信しているアプリを実行するインスタンスを確認して、App Service プランのコストを把握する
 
-- App Service Plan で実行されているアプリをマッピングして、コストやパフォーマンスに影響を与える可能性のあるアプリを特定
+- App Service プランで実行されているアプリをマッピングし、コストやパフォーマンスに影響を与えている可能性のあるアプリを特定する
 
-Datadog の Azure App Service 向け拡張機能は、Azure Web Apps のトレースもサポートしています。Azure のトレーシング設定について詳しくは、[Azure App Service][7] を参照してください。
+Datadog extension for Azure App Service は、Azure Web Apps のトレース機能を提供します。Azure でのトレース設定の詳細については、[Azure App Service][7] を参照します。
 
-### Azure コンテナアプリ
+### Azure Container Apps {#azure-container-apps}
 
-Azure Container Apps は、コンテナベースのアプリケーションをデプロイし、スケーリングするためのフルマネージドサーバーレスプラットフォームです。Datadog は、[Azure インテグレーション][9]を通して Container Apps のモニタリングとログ収集を提供しています。
+Azure Container Apps は、コンテナベースのアプリケーションをデプロイおよびスケーリングするためのフルマネージドのサーバーレスプラットフォームです。Datadog は、[Azure インテグレーション][9] を通じて Container Apps の監視とログ収集を提供します。
 
-また、Datadog は現在プレビュー版として、トレース、カスタムメトリクス、直接ログ収集を可能にする専用 Agent で [Container Apps アプリケーションをインスツルメントする][10]ソリューションも提供しています。
+Datadog は、Serverless Agent を使用して [Container Apps アプリケーションにインスツルメンテーションを行う][10] ソリューションも提供し、トレース、カスタムメトリクス、ログの直接収集を可能にします。
 
-### Google Cloud Run
+### Google Cloud Run {#google-cloud-run}
 
-Google Cloud Run は、単一目的の小規模な関数を作成できる、軽量、イベントベース、かつ非同期のコンピューティングソリューションです。Google Cloud Platform で実行中のサーバーレス関数を監視するには、[Google Cloud Platform インテグレーション][11]を有効にします。
+Google Cloud Run は、小規模で単一目的の関数を作成できる、軽量でイベントベースの非同期コンピューティングソリューションです。Google Cloud で実行されているサーバーレス関数を監視するには、[Google Cloud インテグレーション][11] を有効にします。
 
-また、Datadog は現在プレビュー版として、トレース、カスタムメトリクス、直接ログ収集を可能にする専用 Agent で [Container Run アプリケーションをインスツルメントする][12]ソリューションも提供しています。
+Datadog は、Serverless Agent を使用して [Cloud Run アプリケーションにインスツルメンテーションを行う][12] ソリューションも提供し、トレース、カスタムメトリクス、ログの直接収集を可能にします。
 
-## その他の参考資料
+### Vercel {#vercel}
+
+Vercel は、Next.js アプリケーションなどのフロントエンドフレームワークやサーバーレス関数をデプロイするためのプラットフォームです。[Vercel インテグレーション][15] は、Vercel の Log Drains と Trace Drains を通じてログ、メトリクス、トレースを収集します。Datadog ライブラリやコードの変更は必要ありません。{{< ui >}}Serverless{{< /ui >}} アプリビューには、各 Vercel プロジェクトのリクエスト、エラー、ログが表示されます。
+
+Vercel Functions のログ内のエラーは、[Error Tracking][16] でイシューとしてグループ化されます。これには、`console.error` 出力、Pino または Winston で記録されたエラー、捕捉されなかった例外、関数のクラッシュが含まれます。Error Tracking はトレースがなくてもログだけで機能しますが、組織でログ用の Error Tracking を有効にする必要があります。イシューでは Vercel プロジェクト名を `service` として使用し、{{< ui >}}Serverless{{< /ui >}} アプリビュー内の各プロジェクトのページに表示されます。インテグレーションのログパイプラインが抽出する内容については、[Vercel Error Tracking][17] を参照します。
+
+開始するには、[Vercel Marketplace から Datadog をインストール][18] し、[Vercel インテグレーションのセットアップ][19] に従います。
+
+## 参考資料 {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
@@ -102,7 +109,7 @@ Google Cloud Run は、単一目的の小規模な関数を作成できる、軽
 [4]: /ja/serverless/custom_metrics
 [5]: /ja/serverless/distributed_tracing
 [6]: /ja/serverless/deployment_tracking
-[7]: /ja/infrastructure/serverless/azure_app_services/#overview
+[7]: /ja/serverless/azure_app_service/#overview
 [8]: https://app.datadoghq.com/functions?cloud=azure&config_serverless-azure-app=true&group=service
 [9]: /ja/integrations/azure/#log-collection
 [10]: /ja/serverless/azure_container_apps
@@ -110,3 +117,8 @@ Google Cloud Run は、単一目的の小規模な関数を作成できる、軽
 [12]: /ja/serverless/google_cloud_run
 [13]: /ja/integrations/amazon_step_functions
 [14]: /ja/serverless/step_functions/installation
+[15]: /ja/integrations/vercel/
+[16]: /ja/error_tracking/backend/logs/
+[17]: /ja/integrations/vercel/#error-tracking
+[18]: https://vercel.com/marketplace/datadog
+[19]: /ja/integrations/vercel/#setup
