@@ -312,7 +312,7 @@ Click {{< ui >}}Billing dataset{{< /ui >}} to access the Account Filtering UI.
 
 ### Migrate to CUR 2.0
 
-You can move a Legacy CUR account to CUR 2.0 and keep its historical costs. Navigate to [**Cloud Cost** > **Settings**, select **Accounts**][17], and click {{< ui >}}Migrate to CUR 2.0{{< /ui >}} on the account, then follow the CUR 2.0 setup.
+To migrate a Legacy CUR account to CUR 2.0, navigate to [**Cloud Cost** > **Settings**, select **Accounts**][17], click {{< ui >}}Migrate to CUR 2.0{{< /ui >}} on the account, and follow the CUR 2.0 setup. The costs Datadog ingested from the Legacy CUR before the migration stay available in Cloud Cost Management.
 
 #### Migrate with Terraform
 
