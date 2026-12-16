@@ -22,7 +22,7 @@ Database Monitoring Workbench is in preview. Use this form to request access.
 
 ## Overview
 
-Database Monitoring Workbench is an ephemeral, production-like Postgres database that you can use to develop and test changes. It is built from the schema and statistics that Database Monitoring collects, so it matches the shape of your production tables, indexes, row counts, and major version. Datadog never copies or transmits the data in your tables. Workbench is automatically populated with synthetic data generated from the column and table statistics that Database Monitoring collects. If you prefer, you can manually populate it with your own data.
+Database Monitoring Workbench is an ephemeral, production-like Postgres database that you can use to develop and test changes. It is built from the schema and statistics that Database Monitoring collects, so it matches the shape of your production tables, indexes, row counts, and major version. Datadog never copies or transmits the data in your tables. Workbench can populate the instance with synthetic data generated from the column and table statistics that Database Monitoring collects. If you prefer, you can manually populate it with your own data.
 
 This page explains how to:
 
@@ -30,6 +30,7 @@ This page explains how to:
 - Compare query plans and test index and migration changes
 - Catch plan regressions in CI
 - Experiment with data model changes
+- Replay your production query workload against an instance
 
 ## Requirements
 
@@ -84,7 +85,9 @@ curl -X POST "{{< region-param key="dd_api" >}}/api/unstable/databases/workbench
   -H "Content-Type: application/json" \
   -d '{
     "database_instance": "orders-db-primary",
-    "database_name": "shop"
+    "database_name": "shop",
+    "populate": true,
+    "ttl_seconds": 7200
   }'
 ```
 
@@ -94,7 +97,9 @@ The application key must belong to a user or service account with the **Database
 | --------- | ----------- |
 | <code style="white-space: nowrap;">database_instance</code> | The name of the instance in Database Monitoring. |
 | <code style="white-space: nowrap;">database_name</code> | The name of the logical database inside the `database_instance`. |
-| <code style="white-space: nowrap;">populate</code> | Set to `false` to create the instance without generated data. To load your own data, see [Connecting with a SQL client](#connecting-with-a-sql-client). |
+| <code style="white-space: nowrap;">populate</code> | Set to `true` to fill the tables with synthetic rows generated from collected statistics. Defaults to `false`, which creates the schema without rows. To load your own data, see [Connecting with a SQL client](#connecting-with-a-sql-client). |
+| <code style="white-space: nowrap;">ttl_seconds</code> | How long the instance lives, in seconds. Accepts values from `1800` (30 minutes) to `86400` (24 hours). Defaults to `14400` (4 hours). Values outside this range return `400`. |
+| <code style="white-space: nowrap;">prepare_query_workload</code> | Set to `true` if you plan to [replay your production workload](#replay-a-production-workload) against the instance. Workbench then reads the source database's queries before populating the tables, so generated rows favor the tables those queries spend the most time on. Defaults to `false`. |
 
 The request returns `202 Accepted` with the instance ID, its status, and a Postgres connection string:
 
@@ -108,9 +113,9 @@ The request returns `202 Accepted` with the instance ID, its status, and a Postg
 }
 {{< /code-block >}}
 
-Creating an instance is asynchronous. To check readiness, send `GET /api/unstable/databases/workbench/session/{id}` until `status` is `ready`. The response also includes `expires_at`.
+Creating an instance is asynchronous. To check readiness, send `GET /api/unstable/databases/workbench/session/{id}` until `status` is `ready`. The response also includes `expires_at` and `ttl_seconds`.
 
-Instances expire after the number of seconds set in `ttl_seconds`, which is 1,800 seconds (30 minutes) by default. You cannot set the TTL in the request.
+The TTL starts when Workbench assigns compute to the instance, not when you send the request. Use `expires_at` as the exact expiry time. In the `GET` response, `ttl_seconds` is the number of seconds remaining. An instance is visible only to the user who created it.
 
 To delete an instance, send `DELETE /api/unstable/databases/workbench/session/{id}`. A successful request returns `204`.
 
@@ -125,7 +130,7 @@ psql "postgres://workbench:<TOKEN>@<WORKBENCH_HOST>:5432/bench?sslmode=require"
 
 The instance is writable, so you can create an index, re-run `EXPLAIN`, and compare the plans. For examples, see [How to use Workbench](#how-to-use-workbench). When the instance expires or you delete it, open connections close and in-flight queries can fail.
 
-By default, Workbench populates the instance with synthetic data. To use your own data instead, create the instance with `"populate": false` in the API request. Then load your data with `INSERT`, `COPY FROM STDIN`, or the `psql` `\copy` command, and run `ANALYZE` afterward. Instance resources and the TTL limit how much data you can load.
+With `"populate": true`, Workbench fills the instance with synthetic data. To use your own data instead, create the instance without `populate`, or with `"populate": false`, so it starts with empty tables. Then load your data with `INSERT`, `COPY FROM STDIN`, or the `psql` `\copy` command, and run `ANALYZE` afterward. Instance resources and the TTL limit how much data you can load.
 
 ## How to use Workbench
 
@@ -217,7 +222,7 @@ AUTH=(-H "DD-API-KEY: ${DD_API_KEY}" -H "DD-APPLICATION-KEY: ${DD_APP_KEY}" -H "
 
 # Create (returns 202 with id + connection.dsn)
 resp=$(curl -sf -X POST "$API" "${AUTH[@]}" \
-  -d "{\"database_instance\":\"${DB_INSTANCE}\",\"database_name\":\"${DB_NAME}\"}")
+  -d "{\"database_instance\":\"${DB_INSTANCE}\",\"database_name\":\"${DB_NAME}\",\"populate\":true}")
 id=$(jq -r .id <<<"$resp")
 dsn=$(jq -r .connection.dsn <<<"$resp")
 trap 'curl -sf -X DELETE "$API/$id" "${AUTH[@]}" >/dev/null || true' EXIT  # always delete
@@ -245,7 +250,7 @@ Changing a data model is one of the riskiest operations you can run on a databas
 
 A Workbench instance gives you your real schema to experiment on. Try the change, run your joins and queries against it, follow the foreign keys, and see which tables are large and which are lookup tables. If something breaks, delete the instance and create another one.
 
-With the default synthetic data, no privacy review is required, because Workbench contains none of your customer data.
+With synthetic data or an empty schema, no privacy review is required, because Workbench contains none of your customer data.
 
 ## Limitations
 
@@ -253,10 +258,10 @@ Workbench answers questions about schema, query plans, and relative cost. It doe
 
 - **Only Postgres is supported.** Workbench supports Postgres 12 through 18. Other database engines are not supported.
 - **Timings may vary.** Instances are small and not sized like your production hardware. Compare plan shape, row estimates, index usage, and before-and-after results, not absolute timings such as "this query takes 40ms." To benchmark a rewrite or index, use [Bits Database Optimization][4].
-- **Generated data is approximate.** By default, Workbench generates rows from collected statistics, so table sizes are close to production. Skew, column correlation, and value distributions can differ, which can change plans that depend on them. Populating Workbench with your own data avoids this.
+- **Generated data is approximate.** With `"populate": true`, Workbench generates rows from collected statistics, so table sizes are close to production. Skew, column correlation, and value distributions can differ, which can change plans that depend on them. Populating Workbench with your own data avoids this.
 - **Some indexes and foreign keys may be missing.** Workbench may skip an index or foreign key, or drop an expression that calls an unavailable function.
 - **Views, functions, triggers, roles, and grants are not reconstructed.** Changes that depend on them do not reproduce accurately.
-- **Instances are temporary.** Instances expire after 30 minutes by default, so re-create any that you need to keep. Schemas over a certain table count are not fully materialized.
+- **Instances are temporary.** Instances expire after 4 hours by default, or after the `ttl_seconds` you set (up to 24 hours), so re-create any that you need to keep. Schemas over a certain table count are not fully materialized.
 
 Use Workbench to check structure, query plans, and order-of-magnitude effects. It does not cover other effects.
 
