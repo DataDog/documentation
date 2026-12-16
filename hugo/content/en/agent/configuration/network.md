@@ -30,7 +30,7 @@ Traffic is always initiated by the Agent to Datadog. No sessions are ever initia
 </div>
 
 <div class="alert alert-warning">
-In Agent 7.88.0 and later, the Agent enables hybrid post-quantum TLS key exchange by default. This makes the first message of the TLS handshake larger. Some firewalls and intrusion prevention systems block it before the handshake completes, so the Agent cannot connect to Datadog. Before you upgrade, <a href="#post-quantum-tls-key-exchange">check whether your network is affected</a>.
+In Agent 7.88.0 and later, hybrid post-quantum TLS key exchange is enabled by default. This makes the TLS ClientHello more than 1 KB larger, so it can span more than one TCP segment. Some firewalls and intrusion prevention systems block the Agent's connection before the handshake completes, which stops the Agent from sending data to Datadog. Before you upgrade, <a href="#post-quantum-tls-key-exchange">check whether your network is affected</a>.
 </div>
 
 All Agent traffic is sent over SSL. The destination is dependent on the Datadog service and site. To see destinations based on your [Datadog site][1], click the {{< ui >}}DATADOG SITE{{< /ui >}} selector on the right.
@@ -291,9 +291,17 @@ For a detailed configuration guide on proxy setup, see [Agent Proxy Configuratio
 <strong>Check your network before you upgrade to Agent 7.88.0 or later.</strong> On networks with an affected firewall or intrusion prevention system, the upgraded Agent cannot connect to Datadog and stops sending data. Run the <a href="#check-whether-your-network-is-affected">connectivity check</a> in each environment first. If the check fails, <a href="#update-your-firewall-rules">update your firewall rules</a> or <a href="#enable-or-disable-post-quantum-key-exchange">disable post-quantum key exchange</a> before you upgrade.
 </div>
 
-In Agent 7.88.0 and later, the Agent enables hybrid post-quantum key exchange (ML-KEM) by default for its TLS connections to Datadog. When the Datadog endpoint also supports it, this protects the traffic against the "harvest now, decrypt later" threat, where an attacker records encrypted traffic today to decrypt it once quantum computers are powerful enough. For background, see [NIST IR 8547, Transition to Post-Quantum Cryptography Standards][38].
+In Agent 7.88.0 and later, the Agent enables hybrid post-quantum key exchange by default for its TLS connections to Datadog. When the Datadog endpoint also supports it, this protects the traffic against the "harvest now, decrypt later" threat, where an attacker records encrypted traffic today to decrypt it once quantum computers are powerful enough. For background, see [NIST IR 8547, Transition to Post-Quantum Cryptography Standards][38].
 
-Enabling it adds an ML-KEM key share to the TLS ClientHello, so the ClientHello can span several TCP segments. Some firewalls and intrusion prevention systems block the connection. This happens when a catch-all drop or reject rule, or a default drop action, applies to the first segment before the full ClientHello arrives. For an explanation from the Suricata maintainers, see [OISF issue #7476][35]. On affected networks, the Agent logs TLS handshake timeouts or connection resets. Because of these connection issues, Agent 7.63.3 to 7.87 disable post-quantum key exchange by default; see [GitHub issue #34323][37].
+With hybrid post-quantum key exchange, the Agent adds an ML-KEM key share to every TLS ClientHello, whether or not the server supports it. This makes the ClientHello more than 1 KB larger, so it usually no longer fits in a single TCP segment and arrives split across two.
+
+Some firewalls and intrusion prevention systems evaluate their rules against that first segment, before the rest of the ClientHello arrives. A catch-all `drop` or `reject` rule, or a default `drop` action, can match the first segment before an SNI-based allow rule does. The firewall then blocks the connection before the TLS handshake completes, and the Agent logs TLS handshake timeouts or connection resets.
+
+To fix this, see [Update your firewall rules](#update-your-firewall-rules).
+
+For background from the Suricata maintainers, see [OISF issue #7476][35].
+
+Because of these connection issues, Agent 7.63.3 to 7.87 disable post-quantum key exchange by default. For details, see [GitHub issue #34323][37].
 
 ### Check whether your network is affected
 
