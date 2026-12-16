@@ -13,6 +13,9 @@ further_reading:
   - link: "/monitors/types/real_user_monitoring/"
     tag: "Documentation"
     text: "RUM monitors"
+  - link: "https://www.datadoghq.com/blog/rum-bits-ai/"
+    tag: "Blog"
+    text: "Troubleshoot with AI-powered investigations and search in Datadog RUM"
 ---
 
 ## Overview
