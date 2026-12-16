@@ -62,7 +62,7 @@ steps:
       SCFW_ON_WARNING: allow
 ```
 
-To change this for your organization, set `behaviours.non_interactive_block_on_warning` in your [organization policy][4]. In non-interactive environments, the organization policy takes precedence over `SCFW_ON_WARNING`.
+To change this for your organization, set `behaviours.non_interactive_block_on_warning` in your [organization policy][4]. In CI, the organization policy takes precedence over `SCFW_ON_WARNING`.
 
 ## How it works
 
