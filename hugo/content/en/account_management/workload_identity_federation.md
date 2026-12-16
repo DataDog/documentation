@@ -504,7 +504,7 @@ Use a custom OIDC provider when your workload's identity provider is not AWS or 
 
 ### Custom OIDC requirements
 
-- Your identity provider publishes its signing keys over HTTPS, through an OIDC discovery document or a JWKS URL.
+- Your identity provider publishes its signing keys over HTTPS, through an OIDC discovery document or a JSON Web Key Set (JWKS) URL.
 - Datadog has allowlisted your issuer's hostname.
 - The workload's tokens carry your Datadog organization UUID, either in a `dd_org_uuid` claim or as an audience of the form `datadog/<YOUR_ORG_UUID>`.
 
@@ -598,7 +598,6 @@ curl -X POST "{{< region-param key=dd_api code="true" >}}/api/v2/wif/oidc/person
   }
 }'
 ```
-
 
 ### Match custom OIDC claims safely
 
