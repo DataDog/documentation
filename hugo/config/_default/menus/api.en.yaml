@@ -10875,6 +10875,71 @@ menu:
       url: /api/latest/bits-security-analyst/
       identifier: bits-security-analyst
       generated: true
+    - name: Update a situational knowledge entry
+      url: /api/latest/bits-security-analyst/update-a-situational-knowledge-entry/
+      identifier: bits-security-analyst-update-a-situational-knowledge-entry
+      parent: bits-security-analyst
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - UpdateSecurityAgentSituationalKnowledge
+        unstable:
+          - v2
+        order: 15
+    - name: Get a situational knowledge entry
+      url: /api/latest/bits-security-analyst/get-a-situational-knowledge-entry/
+      identifier: bits-security-analyst-get-a-situational-knowledge-entry
+      parent: bits-security-analyst
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetSecurityAgentSituationalKnowledge
+        unstable:
+          - v2
+        order: 14
+    - name: Delete a situational knowledge entry
+      url: /api/latest/bits-security-analyst/delete-a-situational-knowledge-entry/
+      identifier: bits-security-analyst-delete-a-situational-knowledge-entry
+      parent: bits-security-analyst
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - DeleteSecurityAgentSituationalKnowledge
+        unstable:
+          - v2
+        order: 16
+    - name: Create a situational knowledge entry
+      url: /api/latest/bits-security-analyst/create-a-situational-knowledge-entry/
+      identifier: bits-security-analyst-create-a-situational-knowledge-entry
+      parent: bits-security-analyst
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - CreateSecurityAgentSituationalKnowledge
+        unstable:
+          - v2
+        order: 13
+    - name: List situational knowledge
+      url: /api/latest/bits-security-analyst/list-situational-knowledge/
+      identifier: bits-security-analyst-list-situational-knowledge
+      parent: bits-security-analyst
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListSecurityAgentSituationalKnowledge
+        unstable:
+          - v2
+        order: 12
     - name: Update outreach policy rules
       url: /api/latest/bits-security-analyst/update-outreach-policy-rules/
       identifier: bits-security-analyst-update-outreach-policy-rules
@@ -17399,71 +17464,6 @@ menu:
           - ListFleetDeploymentsV2
         unstable: []
         order: 4
-    - name: Replace a configuration policy
-      url: /api/latest/fleet-automation/replace-a-configuration-policy/
-      identifier: fleet-automation-replace-a-configuration-policy
-      parent: fleet-automation
-      generated: true
-      params:
-        versions:
-          - v2
-        operationids:
-          - UpdateFleetConfigPolicyV2
-        unstable:
-          - v2
-        order: 20
-    - name: Get a configuration policy
-      url: /api/latest/fleet-automation/get-a-configuration-policy/
-      identifier: fleet-automation-get-a-configuration-policy
-      parent: fleet-automation
-      generated: true
-      params:
-        versions:
-          - v2
-        operationids:
-          - GetFleetConfigPolicyV2
-        unstable:
-          - v2
-        order: 19
-    - name: Delete a configuration policy
-      url: /api/latest/fleet-automation/delete-a-configuration-policy/
-      identifier: fleet-automation-delete-a-configuration-policy
-      parent: fleet-automation
-      generated: true
-      params:
-        versions:
-          - v2
-        operationids:
-          - DeleteFleetConfigPolicyV2
-        unstable:
-          - v2
-        order: 21
-    - name: Create a configuration policy
-      url: /api/latest/fleet-automation/create-a-configuration-policy/
-      identifier: fleet-automation-create-a-configuration-policy
-      parent: fleet-automation
-      generated: true
-      params:
-        versions:
-          - v2
-        operationids:
-          - CreateFleetConfigPolicyV2
-        unstable:
-          - v2
-        order: 18
-    - name: List configuration policies
-      url: /api/latest/fleet-automation/list-configuration-policies/
-      identifier: fleet-automation-list-configuration-policies
-      parent: fleet-automation
-      generated: true
-      params:
-        versions:
-          - v2
-        operationids:
-          - ListFleetConfigPoliciesV2
-        unstable:
-          - v2
-        order: 17
     - name: Get detailed information about an agent
       url: /api/latest/fleet-automation/get-detailed-information-about-an-agent/
       identifier: fleet-automation-get-detailed-information-about-an-agent
