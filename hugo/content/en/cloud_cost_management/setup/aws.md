@@ -312,7 +312,7 @@ Click {{< ui >}}Billing dataset{{< /ui >}} to access the Account Filtering UI.
 
 ### Migrate to CUR 2.0
 
-To move an account from a Legacy CUR to CUR 2.0, navigate to [**Cloud Cost** > **Settings**, select **Accounts**][17], and click {{< ui >}}Migrate to CUR 2.0{{< /ui >}} on a Legacy CUR account. The button only appears on Legacy CUR accounts. Before you start, create a CUR 2.0 export in AWS and give the Datadog integration role access to its S3 bucket. Datadog keeps the account's historical costs and archives the Legacy CUR account when the migration completes.
+To move an account from a Legacy CUR to CUR 2.0, navigate to [**Cloud Cost** > **Settings**, select **Accounts**][17], and click {{< ui >}}Migrate to CUR 2.0{{< /ui >}} on a Legacy CUR account. Before you start, create a CUR 2.0 export in AWS and give the Datadog integration role access to its S3 bucket. Datadog keeps the account's historical costs and archives the Legacy CUR account when the migration completes.
 
 #### Migrate with Terraform
 
