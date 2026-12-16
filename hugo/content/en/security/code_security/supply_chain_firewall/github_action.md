@@ -20,7 +20,7 @@ further_reading:
   text: "Block malicious packages across your organization with Supply Chain Firewall and Datadog Code Security"
 ---
 
-The Supply Chain Firewall GitHub Action installs Datadog's [Supply Chain Firewall][1] (SCFW) and configures it to inspect supported package manager commands in all subsequent steps of a job. When the action is active, SCFW inspects each supported package manager command before it runs.
+The [Supply Chain Firewall GitHub Action][5] installs Datadog's [Supply Chain Firewall][1] (SCFW) and configures it to inspect supported package manager commands in all subsequent steps of a job. When the action is active, SCFW inspects each supported package manager command before it runs.
 
 <div class="alert alert-info">The action supports Linux and macOS runners only.</div>
 
@@ -123,3 +123,4 @@ To change this for your organization, set `behaviours.non_interactive_block_on_w
 [2]: https://docs.github.com/en/actions/security-for-github-actions/security-guides/using-secrets-in-github-actions
 [3]: /security/code_security/supply_chain_firewall/#investigate-installation-outcomes
 [4]: /security/code_security/supply_chain_firewall/#policy-schema
+[5]: https://github.com/DataDog/supply-chain-firewall-action
