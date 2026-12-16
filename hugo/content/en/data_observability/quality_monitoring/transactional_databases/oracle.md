@@ -32,7 +32,7 @@ Before you begin, make sure you have:
 - The Oracle service name and administrator access to create a monitoring user and grant privileges.
 - [Remote Configuration][3] enabled for your organization, the Agent's API key, and the Agent.
 
-The Agent can connect to a container database (CDB) root or directly to a pluggable database (PDB). Target containers must be open in `READ WRITE` or `READ ONLY` mode and must not be restricted.
+The Agent can connect to a container database (CDB) root, directly to a pluggable database (PDB), or to a non-CDB database. Target containers must be open in `READ WRITE` or `READ ONLY` mode and must not be restricted.
 
 <div class="alert alert-warning">Running certain queries may result in additional costs or fees assessed by Oracle.</div>
 
@@ -101,16 +101,16 @@ GRANT SET CONTAINER TO C##DATADOG CONTAINER=ALL;
 The common `CREATE SESSION` grant also allows direct logins to PDB services. For root-only logins, `CREATE SESSION` in the root is sufficient.
 
 {{% /tab %}}
-{{% tab "Direct PDB" %}}
+{{% tab "Direct PDB or non-CDB" %}}
 
-Connect as a database administrator to the target PDB service and create a local user:
+Connect as a database administrator to the target PDB or non-CDB database and create a local user:
 
 ```sql
 CREATE USER DATADOG IDENTIFIED BY "<SECURE_PASSWORD>";
 GRANT CREATE SESSION TO DATADOG;
 ```
 
-A direct PDB connection does not require `SET CONTAINER` or `CONTAINER_DATA=ALL`.
+Direct PDB and non-CDB connections do not require `SET CONTAINER` or `CONTAINER_DATA`. Do not use `CONTAINER=ALL` for their grants.
 
 {{% /tab %}}
 {{< /tabs >}}
@@ -120,7 +120,7 @@ A direct PDB connection does not require `SET CONTAINER` or `CONTAINER_DATA=ALL`
 Apply the following grants as a database administrator. The examples use the common user `C##DATADOG`.
 
 - **CDB root:** Run the grants in `CDB$ROOT`. The dictionary-view grants are local to the root; the common user's `CONTAINER_DATA` setting controls visibility across containers.
-- **Direct PDB:** Run the full grant list inside the target PDB, including when a common user connects directly to that PDB. For a local user, replace `C##DATADOG` with `DATADOG` in the grants.
+- **Direct PDB or non-CDB:** Run the full grant list inside the target database, including when a common user connects directly to a PDB. For a local user, replace `C##DATADOG` with `DATADOG` in the grants.
 
 The `SELECT` grants support the Oracle check. The `READ` grants allow schema metadata collection:
 
@@ -182,7 +182,7 @@ On Oracle 12.2 through 21c, also grant `READ` on `DBA_TAB_COLS` for column defau
 GRANT READ ON SYS.DBA_TAB_COLS TO C##DATADOG CONTAINER=ALL;
 ```
 
-For a direct PDB connection, run this inside the PDB:
+For a direct PDB or non-CDB connection, run this inside the target database:
 
 ```sql
 GRANT READ ON SYS.DBA_TAB_COLS TO DATADOG;
@@ -197,7 +197,7 @@ GRANT READ ON SYS.CDB_IMMUTABLE_TABLES TO C##DATADOG;
 
 ### Grant access to monitored data
 
-Connect as a database administrator or application object owner inside each target PDB. Grant `SELECT` on every table or view referenced by a monitor, including objects used in joins and subqueries.
+Connect as a database administrator or application object owner inside each target PDB or non-CDB database. Grant `SELECT` on every table or view referenced by a monitor, including objects used in joins and subqueries.
 
 For a common monitoring user:
 
@@ -213,7 +213,7 @@ GRANT SELECT ON APP.ORDERS TO DATADOG;
 GRANT SELECT ON APP.CUSTOMERS TO DATADOG;
 ```
 
-Replace `APP.ORDERS` and `APP.CUSTOMERS` with the objects to monitor. Repeat these grants in every target PDB and when you add monitors for additional objects. A grant in one PDB does not grant access in another.
+Replace `APP.ORDERS` and `APP.CUSTOMERS` with the objects to monitor. Repeat these grants in every target PDB or non-CDB database and when you add monitors for additional objects. A grant in one database does not grant access in another.
 
 Data quality queries do not require `INSERT`, `UPDATE`, `DELETE`, or `SELECT ANY TABLE` privileges. Dictionary access can expose metadata outside the application-data grants. Use [collection filters](#limit-catalog-collection) to limit which objects appear in the catalog.
 
@@ -255,16 +255,16 @@ instances:
 ```
 
 {{% /tab %}}
-{{% tab "Direct PDB" %}}
+{{% tab "Direct PDB or non-CDB" %}}
 
-Use the target PDB service and a user with privileges in that PDB:
+Use the target PDB or non-CDB database's service name and a user with privileges in that database:
 
 ```yaml
 init_config:
 instances:
   - server: <ORACLE_HOST>
     port: 1521
-    service_name: <PDB_SERVICE_NAME>
+    service_name: <SERVICE_NAME>
     username: DATADOG
     password: '<SECURE_PASSWORD>'
     collect_schemas:
@@ -273,7 +273,7 @@ instances:
       enabled: true
 ```
 
-Add a separate instance for each additional PDB service, using that PDB's credentials and grants.
+Add a separate instance for each additional PDB or non-CDB database, using that database's service name, credentials, and grants.
 
 {{% /tab %}}
 {{< /tabs >}}
@@ -352,7 +352,7 @@ Monitors run on the [schedule you configure][17]. Select {{< ui >}}Scheduled{{< 
 ## Known limitations
 
 - The Data Observability catalog cannot distinguish Oracle objects whose qualified names differ only by letter case. For example, `APP.ORDERS` and `APP."orders"` in the same database cannot appear as separate assets.
-- A table can appear in the catalog through dictionary access even if the monitoring user cannot query its data. Grant application `SELECT` privileges in each target PDB.
+- A table can appear in the catalog through dictionary access even if the monitoring user cannot query its data. Grant application `SELECT` privileges in each target PDB or non-CDB database.
 - Tables can appear without monitor results if `data_observability.enabled` or Remote Configuration is disabled. Confirm both are enabled and check the Agent log for query errors.
 - A direct PDB connection can monitor only that PDB. Configure a separate instance for each additional PDB service.
 
