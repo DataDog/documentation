@@ -8752,7 +8752,7 @@ menu:
       url: /security/code_security/supply_chain_firewall/github_action/
       parent: sec_supply_chain_firewall
       weight: 1
-    - name: Install on Developer Machines
+    - name: Protect Developer Machines
       identifier: sec_supply_chain_firewall_install_cli
       url: /security/code_security/supply_chain_firewall/install_cli/
       parent: sec_supply_chain_firewall

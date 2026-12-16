@@ -11,7 +11,7 @@ further_reading:
   text: "Supply Chain Firewall"
 - link: "/security/code_security/supply_chain_firewall/install_cli/"
   tag: "Documentation"
-  text: "Install Supply Chain Firewall on developer machines"
+  text: "Protect developer machines with the Supply Chain Firewall CLI"
 - link: "https://securitylabs.datadoghq.com/articles/introducing-supply-chain-firewall/"
   tag: "Blog"
   text: "Introducing Supply-Chain Firewall: Protecting Developers from Malicious Open Source Packages"

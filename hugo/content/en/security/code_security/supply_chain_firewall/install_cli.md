@@ -1,5 +1,5 @@
 ---
-title: Install Supply Chain Firewall on Developer Machines
+title: Protect Developer Machines with the Supply Chain Firewall CLI
 description: Install and configure the Supply Chain Firewall CLI on laptops and workstations to block malicious packages at install time.
 disable_toc: false
 further_reading:
