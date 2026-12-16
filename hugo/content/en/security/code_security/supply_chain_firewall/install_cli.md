@@ -23,8 +23,6 @@ To protect a developer workstation, block your first malicious package in four s
 1. Run `scfw doctor` to confirm your setup.
 1. Run `npm install <PACKAGE_NAME>`, `pip install <PACKAGE_NAME>`, or `poetry add <PACKAGE_NAME>`. SCFW inspects the command and blocks it if the package is known to be malicious.
 
-To inspect uv, pnpm, Yarn, or Bun commands, also enable [proxy mode](#proxy-mode).
-
 ## Install the CLI
 
 Install the SCFW CLI locally so package manager commands can be inspected before packages are installed. 
@@ -99,7 +97,7 @@ scfw configure \
     --alias-poetry
 ```
 
-The Datadog options are optional. Without them, SCFW runs in [local evaluation mode](/security/code_security/supply_chain_firewall/#how-it-works). The example enables aliases for npm, pip, and poetry. To inspect uv, pnpm, Yarn, or Bun, set `SCFW_PROXY_ENABLED` to `1` and add `--alias-uv`, `--alias-pnpm`, `--alias-yarn`, or `--alias-bun`. See [Proxy mode](#proxy-mode).
+The Datadog options are optional. Without them, SCFW runs in [local evaluation mode](/security/code_security/supply_chain_firewall/#how-it-works). The example enables aliases for npm, pip, and poetry.
 
 The configuration command performs several distinct steps:
 
@@ -126,18 +124,8 @@ The configuration command accepts these options:
 | `--remove-alias-pip` | Remove the pip/pip3 shell aliases managed by SCFW. |
 | `--alias-poetry` | Add a shell alias to run all poetry commands through SCFW. |
 | `--remove-alias-poetry` | Remove the poetry shell alias managed by SCFW. |
-| `--alias-uv` | Add shell aliases to run uv and uvx commands through SCFW. Requires proxy mode. |
-| `--remove-alias-uv` | Remove the uv and uvx shell aliases managed by SCFW. |
-| `--alias-pnpm` | Add shell aliases to run pnpm, pnpx, pn, and pnx commands through SCFW. Requires proxy mode. |
-| `--remove-alias-pnpm` | Remove the pnpm, pnpx, pn, and pnx shell aliases managed by SCFW. |
-| `--alias-yarn` | Add a shell alias to run yarn commands through SCFW. Requires proxy mode. |
-| `--remove-alias-yarn` | Remove the yarn shell alias managed by SCFW. |
-| `--alias-bun` | Add shell aliases to run bun and bunx commands through SCFW. Requires proxy mode. |
-| `--remove-alias-bun` | Remove the bun and bunx shell aliases managed by SCFW. |
 | `--scfw-home` | Directory SCFW can use as a local cache. |
 | `--remove` | Remove all SCFW-managed configuration. |
-
-The `--alias-uv`, `--alias-pnpm`, `--alias-yarn`, and `--alias-bun` options appear in help output only when the `SCFW_PROXY_ENABLED` environment variable is set to `1`. Aliases for these package managers route commands through SCFW, but SCFW inspects those commands only when `SCFW_PROXY_ENABLED` is set to `1` in the environment where you run them.
 
 To check whether your credentials and aliases are configured correctly, run:
 
@@ -147,23 +135,7 @@ scfw doctor
 
 ## Inspect a package during install
 
-SCFW inspects package manager commands in one of two modes. Wrapper mode is the default. Proxy mode is opt-in and is required for some package managers.
-
-| Mode | How it works | Package managers | How to enable |
-|------|--------------|------------------|---------------|
-| [Wrapper mode](#wrapper-mode) | SCFW inspects the installation command before the package manager runs it. | npm, pip, poetry | Default |
-| [Proxy mode](#proxy-mode) | SCFW evaluates each package as the package manager downloads it. | uv, pnpm, Yarn, and Bun (required); npm, pip, and poetry (optional) | Set `SCFW_PROXY_ENABLED` to `1` |
-
-### Wrapper mode
-
 After you install and configure SCFW, `npm`, `pip`, and `poetry` commands are automatically routed through SCFW. SCFW inspects the installation subcommands listed in [Compatibility](/security/code_security/supply_chain_firewall/#compatibility) before the package manager runs them. Subcommands that don't install packages run without inspection.
-
-Wrapper mode fails closed for commands it can't inspect. Without proxy mode, SCFW refuses to run these commands and prints a message that proxy mode is required:
-
-- npm commands that fetch packages other than `install`, such as `npm ci`, `npm update`, and `npm exec`, and `npx`.
-- uv, pnpm, Yarn, and Bun package operations.
-
-To inspect those commands, use [proxy mode](#proxy-mode).
 
 To inspect a command manually instead, prepend `scfw run --`:
 
@@ -171,39 +143,6 @@ To inspect a command manually instead, prepend `scfw run --`:
 scfw run -- npm install react
 scfw run -- pip install -r requirements.txt
 ```
-
-### Proxy mode
-
-In proxy mode, SCFW starts a proxy that exists only for the duration of the command and evaluates each package as the package manager downloads it. Proxy mode requires SCFW 4.2.0 or later (4.2.1 or later for pnpm, Yarn, and Bun). Proxy mode is required to inspect uv, pnpm, Yarn, and Bun commands, and npm commands other than `install`, such as `npx`. For npm, pip, and poetry, it also inspects downloads that wrapper mode doesn't cover, such as those made during `poetry lock`.
-
-To enable proxy mode, set the `SCFW_PROXY_ENABLED` environment variable to `1`:
-
-```bash
-SCFW_PROXY_ENABLED=1 scfw run -- pnpm add react
-SCFW_PROXY_ENABLED=1 scfw run -- uv pip install requests
-```
-
-To inspect commands without the `scfw run --` prefix, set `SCFW_PROXY_ENABLED` to `1` in your shell profile and configure the aliases for the package managers you use. For example, add the following line to `~/.zshrc` (zsh) or `~/.bashrc` (Bash):
-
-```bash
-export SCFW_PROXY_ENABLED=1
-```
-
-Then reload your shell profile and configure the aliases:
-
-```bash
-source ~/.zshrc
-scfw configure --alias-uv --alias-pnpm
-```
-
-See [Configure your environment](#configure-your-environment).
-
-In proxy mode, SCFW:
-
-- Preserves your existing proxy, registry, credential, and TLS settings for the package manager.
-- Doesn't write to package manager configuration files, such as `.npmrc` or `.yarnrc.yml`.
-- Doesn't evaluate packages that are already in the package manager's cache, or Git dependencies (except for npm).
-- Runs script commands, such as `npm run`, `uv run`, `pnpm run`, and `yarn run`, without inspection. Run package commands that scripts invoke through `scfw run --` or the shell aliases.
 
 ### Command options
 
@@ -225,7 +164,6 @@ For SCFW CLIs connected to Datadog, the organization policy setting `behaviours.
 | Symptom | Resolution |
 |---------|------------|
 | Package manager commands aren't inspected. | Run `scfw doctor` to check your credentials and aliases. Restart your shell, or source your shell profile, after running `scfw configure`. To inspect one command, prepend `scfw run --`. |
-| An error says a command requires proxy mode. | Set `SCFW_PROXY_ENABLED` to `1` in the environment where you run the command. See [Proxy mode](#proxy-mode). |
 | SCFW refuses to run an inspected subcommand. | Your package manager version is below the minimum in [Compatibility](/security/code_security/supply_chain_firewall/#compatibility). Upgrade the package manager. |
 | SCFW reports that it is verifying packages locally. | SCFW found no Datadog API and application keys. To use organization policies and the SCFW Explorer, run `scfw configure` with `--dd-api-key`, `--dd-app-key`, and `--dd-site`, or set `DD_API_KEY`, `DD_APP_KEY`, and `DD_SITE`. |
 | A command with warnings is blocked in CI or a script. | SCFW can't prompt without a terminal, so it blocks warning-level results by default. See [Command options](#command-options) and the `behaviours.non_interactive_block_on_warning` [policy field](/security/code_security/supply_chain_firewall/#policy-schema). |
