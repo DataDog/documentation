@@ -175,26 +175,27 @@ Requires Kong Gateway 3.16 or later.
    | URL | `{{< region-param key="otlp_trace_endpoint" code="true" >}}` |
    | Headers | `dd-api-key: <DATADOG_API_KEY>` and `dd-otlp-source: llmobs` |
 
-2. Turn on [authenticated gateway][402] and create a gateway authentication token.
+2. Turn on [authenticated gateway][402] and create a gateway token. All developers can share one token.
 
-3. Point each developer's coding agent at the gateway: Claude Code's `ANTHROPIC_BASE_URL` at `https://gateway.ai.cloudflare.com/v1/<ACCOUNT_ID>/<GATEWAY_ID>/anthropic`, and the Codex model provider's `base_url` at `https://gateway.ai.cloudflare.com/v1/<ACCOUNT_ID>/<GATEWAY_ID>/openai`. Developers keep using their own provider API key, which Cloudflare passes through. Configure the coding agent to send the token in the `cf-aig-authorization` header and their email in the [`cf-aig-metadata`][401] header:
+3. On each developer's machine, point the coding agent at the gateway and have it send the gateway token and the developer's email in the [`cf-aig-metadata`][401] header. Developers keep their own Anthropic or OpenAI API key.
 
-   **Claude Code**: in the Claude Code settings file (for example, `~/.claude/settings.json`):
+   **Claude Code** (`~/.claude/settings.json`):
 
    ```json
    {
      "env": {
+       "ANTHROPIC_BASE_URL": "https://gateway.ai.cloudflare.com/v1/<ACCOUNT_ID>/<GATEWAY_ID>/anthropic",
        "ANTHROPIC_CUSTOM_HEADERS": "cf-aig-authorization: Bearer <CF_AIG_TOKEN>\ncf-aig-metadata: {\"user\": \"<USER_EMAIL>\"}"
      }
    }
    ```
 
-   **Codex**: in `~/.codex/config.toml`, on the model provider that points at your gateway:
+   **Codex** (`~/.codex/config.toml`), on your model provider:
 
    ```toml
-   [model_providers.<PROVIDER>.http_headers]
-   "cf-aig-authorization" = "Bearer <CF_AIG_TOKEN>"
-   "cf-aig-metadata" = "{\"user\": \"<USER_EMAIL>\"}"
+   [model_providers.<PROVIDER>]
+   base_url = "https://gateway.ai.cloudflare.com/v1/<ACCOUNT_ID>/<GATEWAY_ID>/openai"
+   http_headers = { "cf-aig-authorization" = "Bearer <CF_AIG_TOKEN>", "cf-aig-metadata" = "{\"user\": \"<USER_EMAIL>\"}" }
    ```
 
 [401]: https://developers.cloudflare.com/ai-gateway/configuration/custom-metadata/
