@@ -108,7 +108,7 @@ To add a tool to an agent's configuration:
    {{< img src="/actions/agents/configure-your-agent-tools.png" alt="The Bits Agent Builder editor with the Tools section highlighted, showing the Datadog MCP server and the plus button for adding a tool" style="width:80%;" >}}
 
 1. Select the action or MCP server that you want the agent to use.
-1. (Optional) To further limit what the agent can do, [set default parameters](#set-default-parameters) for the tool or [restrict which MCP server tools the agent can use](#restrict-access-to-an-mcp-servers-tools).
+1. (Optional) To control how the agent uses the tool, [set default parameters](#set-default-parameters) or [restrict which MCP server tools the agent can use](#restrict-access-to-an-mcp-servers-tools).
 
 #### Set default parameters
 
@@ -181,8 +181,9 @@ Agent Builder doesn't have a built-in approval step for individual tool calls. T
 
 1. In the agent's configuration, add only the tools that the agent needs to investigate. Don't add the tools that take the action.
 1. In the workflow, add the {{< ui >}}Run Agent{{< /ui >}} step. In its {{< ui >}}Output schema{{< /ui >}} field, define fields for the action that the agent recommends, such as `action` and `target`.
-1. After the {{< ui >}}Run Agent{{< /ui >}} step, add the Slack {{< ui >}}Make a decision{{< /ui >}} action. In {{< ui >}}Prompt text{{< /ui >}}, include the agent's recommendation.
-1. Under {{< ui >}}Approve{{< /ui >}}, add the steps that take the action. Use the output schema fields as their inputs.
+1. (Optional) If the agent's output doesn't match the schema, `finalResponse` is empty. To stop the workflow in that case, add an If condition step after the {{< ui >}}Run Agent{{< /ui >}} step that checks for a value in `finalResponse`.
+1. After the {{< ui >}}Run Agent{{< /ui >}} step, add the Slack {{< ui >}}Make a decision{{< /ui >}} action. By default, this action has {{< ui >}}Approve{{< /ui >}} and {{< ui >}}Reject{{< /ui >}} buttons, and each button has its own branch. In {{< ui >}}Prompt text{{< /ui >}}, include the output schema fields that describe the agent's recommendation. Prompt text is limited to 3,000 characters, so avoid including the agent's full response.
+1. Under {{< ui >}}Approve{{< /ui >}}, add the steps that take the action. Use the output schema fields as their inputs, such as `{{ Steps.Run_Agent.finalResponse.action }}`.
 1. (Optional) Under {{< ui >}}Reject{{< /ui >}}, add a step that notifies your team, such as the Slack {{< ui >}}Send message{{< /ui >}} action.
 
 For a complete example of an approval workflow in Slack, see the [Amazon S3 approval workflow][20].
