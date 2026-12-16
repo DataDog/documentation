@@ -186,8 +186,6 @@ Agent Builder doesn't have a built-in approval step for individual tool calls. T
 1. Under {{< ui >}}Approve{{< /ui >}}, add the steps that take the action. Use the output schema fields as their inputs, such as `{{ Steps.Run_Agent.finalResponse.action }}`.
 1. (Optional) Under {{< ui >}}Reject{{< /ui >}}, add a step that notifies your team, such as the Slack {{< ui >}}Send message{{< /ui >}} action.
 
-For a complete example of an approval workflow in Slack, see the [Amazon S3 approval workflow][20].
-
 ### Automatically assign agents to work items
 
 [Work Management][17] is Datadog's built-in ticketing tool for tracking human and agentic work. You can create custom agents to help triage and resolve your work, and automatically assign these agents to work items.
@@ -222,4 +220,3 @@ For a complete example of an approval workflow in Slack, see the [Amazon S3 appr
 [17]: /incident_response/work_management/ai/custom_agents/
 [18]: /bits_ai/skills_library/
 [19]: /actions/agents/improve_agents_with_traces/#move-conditional-instructions-into-skills
-[20]: /security/cloud_security_management/review_remediate/workflows/#block-access-to-amazon-s3-bucket-via-slack
