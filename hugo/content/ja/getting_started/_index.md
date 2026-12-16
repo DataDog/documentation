@@ -20,7 +20,7 @@ further_reading:
   text: クイックスタートガイドを見る
 - link: https://learn.datadoghq.com/courses/introduction-to-observability
   tag: ラーニングセンター
-  text: 観測可能性の紹介
+  text: 監視可能性の紹介
 title: はじめに
 ---
 ## Datadog とは{#what-is-datadog}
@@ -31,7 +31,7 @@ Datadog は、テクノロジースタックの種類を問わず、ソフトウ
 
 <table>
     <thead>
-        <th>カテゴリー</th>
+        <th>カテゴリ</th>
         <th>製品例</th>
     </thead>
     <tr>
@@ -71,7 +71,7 @@ Datadog は、テクノロジースタックの種類を問わず、ソフトウ
         </td>
     </tr>
     <tr>
-        <td><p><strong>セキュリティ</strong></p></td>
+        <td><p><strong>Security</strong></p></td>
         <td>
             <ul>
                 <li><a href="/security/">Datadog Security</a> を使用して脅威と攻撃を検出します。</li>
@@ -80,18 +80,18 @@ Datadog は、テクノロジースタックの種類を問わず、ソフトウ
     </tr>
 </table>
 
-さらに、数百種類の[インテグレーション][1] により、すでに使用しているテクノロジーに Datadog の機能を追加できます。たとえば、[AWS インテグレーション][2] では、90 を超える AWS サービスからログ、イベント、メトリクスが収集されます。
+さらに、数百種類の [インテグレーション][1] により、すでに使用しているテクノロジーに Datadog の機能を追加できます。たとえば、[AWS インテグレーション][2] では、90 を超える AWS サービスからログ、イベント、メトリクスが収集されます。
 
-## 詳細はこちら {#learn-more}
+## 詳細 {#learn-more}
 
-{{< learning-center-callout header="エンゲージメントウェビナーセッションに参加する" hide_image="true" btn_title="サインアップ" btn_url="https://www.datadoghq.com/technical-enablement/session/datadog-overview/">}}
+{{< learning-center-callout header="イネーブルメントウェビナーセッションに参加する" hide_image="true" btn_title="サインアップ" btn_url="https://www.datadoghq.com/technical-enablement/session/datadog-overview/">}}
   この基本的なイネーブルセッションでは、「Datadog とは何か、何ができるのか」という疑問に答えます。Datadog にデータを送信する方法と、さまざまな環境、アプリケーション、インフラストラクチャーの状態を把握するために確認すべきページについて学習します。
 {{< /learning-center-callout >}}
 
 ### コースを受講する {#take-a-course}
 Datadog ラーニングセンターでは、Datadog プラットフォームを実際に体験できます。[Getting Started コース][3] では、可観測性のベストプラクティスや Datadog の主なコンセプトなどについて解説します。
 
-Datadog を操作するための最速の入門コースとして、[クイックスタートコース][4]が用意されています。
+Datadog を操作するための最速の入門コースとして、[クイックスタートコース][4] が用意されています。
 
 ### 製品分野をさらに詳しく見る {#dive-deeper-into-a-product-area}
 {{< whatsnext desc="以下のガイドのいずれかから始めてください。">}}
@@ -112,7 +112,7 @@ Datadog を操作するための最速の入門コースとして、[クイッ�
 {{< nextlink href="/getting_started/incident_management" >}}<u>Incident Management</u>: システム内の問題を伝達および追跡します。{{< /nextlink >}}
 {{< nextlink href="/getting_started/monitors" >}}<u>モニター</u>: 重要な変更の発生をチームに知らせるために、アラートと通知を設定します。{{< /nextlink >}}
 {{< nextlink href="/getting_started/notebooks" >}}<u>ノートブック</u>: ライブグラフ、メトリクス、ログ、モニターを組み合わせて問題を切り分け、インタラクティブガイドを作成します。{{< /nextlink >}}
-{{< nextlink href="/getting_started/organization_topology" >}}<u>組織トポロジ―</u>: 単一組織と複数組織の Datadog デプロイメントを選択し、アクセス制御により分離を管理します。{{< /nextlink >}}
+{{< nextlink href="/account_management/organization_topology" >}}<u>組織トポロジ―</u>: 単一組織と複数組織の Datadog デプロイメントを選択し、アクセス制御により分離を管理します。{{< /nextlink >}}
 {{< nextlink href="/getting_started/teams" >}}<u>Teams</u>: アイデンティティプロバイダー、GitHub、その他のソースと Datadog とでチームデータの同期を取ることにより、信頼性の高い所有モデルを構築します。{{< /nextlink >}}
 {{< nextlink href="/getting_started/workflow_automation" >}}<u>Workflow Automation</u>: アラートやセキュリティシグナルに応じて、エンドツーエンドの処理を自動化します。{{< /nextlink >}}
 {{< /whatsnext >}}
@@ -132,7 +132,7 @@ Datadog を操作するための最速の入門コースとして、[クイッ�
 {{< nextlink href="/getting_started/cloud_siem" >}}<u>Cloud SIEM</u>: Cloud SIEM を導入して運用を開始するためのベストプラクティスを紹介します。{{< /nextlink >}}
 {{< nextlink href="/getting_started/logs" >}}<u>ログ</u>: 最初のログを送信し、ログ処理を使用してログを充実させます。{{< /nextlink >}}
 {{< nextlink href="/getting_started/ci_visibility" >}}<u>CI Visibility</u>: CI プロバイダーとのインテグレーションを設定して、CI パイプラインデータを収集します。{{< /nextlink >}}
-{{< nextlink href="/getting_started/feature_flags" >}}<u>Feature Flag</u>: 組み込みの可観測性を使用して、機能の提供を管理し、ユーザーエクスペリエンスをパーソナライズします。{{< /nextlink >}}
+{{< nextlink href="/getting_started/feature_flags" >}}<u>Feature Flags</u>: 組み込みの可観測性を使用して、機能の提供を管理し、ユーザーエクスペリエンスをパーソナライズします。{{< /nextlink >}}
 {{< nextlink href="/getting_started/test_optimization" >}}<u>Test Optimization</u>: Datadog でテストサービスを設定して CI テストデータを収集します。{{< /nextlink >}}
 {{< nextlink href="/getting_started/test_impact_analysis" >}}<u>Test Impact Analysis</u>: コードの変更に関連するテストのみを実行することで、テストスイートを最適化し、CI コストを削減します。{{< /nextlink >}}
 {{< nextlink href="/getting_started/code_security" >}}<u>Code Security</u>: 開発から実行まで、アプリケーション内のファーストパーティコードとオープンソースライブラリを分析します。{{< /nextlink >}}
