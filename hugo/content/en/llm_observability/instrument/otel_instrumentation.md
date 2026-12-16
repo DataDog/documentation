@@ -1404,8 +1404,8 @@ A span can display warnings not listed in the following table if Datadog adds ch
 | Unreadable cost metrics | `otel_warning_cost_metrics_unparseable` | On cost attributes | Emit cost metrics as integers or floats, not strings or objects. |
 | Invalid cost metrics | `otel_warning_cost_metrics_invalid` | On cost attributes | Emit non-negative cost values. |
 | Invalid cost currency | `otel_warning_cost_currency_invalid` | On USD cost attributes | Set `gen_ai.usage.cost.currency` to `USD`. This attribute is required for `gen_ai.usage.cost.amount`. |
-| Malformed cost tags | `otel_warning_cost_tags_malformed` | On `_dd.ml_obs.cost_tags` | Emit `_dd.ml_obs.cost_tags` as a JSON array of tag keys that has one or more keys. |
-| Cost tag not on span | `otel_warning_cost_tag_not_on_span` | On `_dd.ml_obs.cost_tags` | Set an attribute with the same key on the span, so that the span has a matching tag. |
+| Malformed cost tags | `otel_warning_cost_tags_malformed` | On `_dd.ml_obs.cost_tags` | Emit `_dd.ml_obs.cost_tags` as a JSON array that contains at least one tag key. |
+| Cost tag not on span | `otel_warning_cost_tag_not_on_span` | On `_dd.ml_obs.cost_tags` | For each key listed in `_dd.ml_obs.cost_tags`, set a span attribute with the same key. |
 | Malformed invocation parameters | `otel_warning_params_malformed` | On invocation parameters | Emit invocation parameters as a valid JSON object, or set them individually as `gen_ai.request.*` attributes (such as `temperature`, `top_p`, and `max_tokens`). |
 | Malformed tool definitions | `otel_warning_tool_definitions_malformed` | On `gen_ai.tool.definitions` | Emit `gen_ai.tool.definitions` as a valid JSON array of tool definitions. |
 | Malformed tool definition | `otel_warning_tool_definition_entry_malformed` | On `gen_ai.tool.definitions` | Give each tool definition a `name`, and make its `parameters` a JSON object. |
