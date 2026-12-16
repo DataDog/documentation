@@ -51,24 +51,6 @@ steps:
 
 When SCFW blocks an installation, the step fails because `error-on-block` is `true` by default. To see blocked and allowed installations across your pipelines, open the [SCFW Explorer][3].
 
-### Cache the `SCFW_HOME` directory
-
-Caching `SCFW_HOME` avoids re-fetching verifier data on each run:
-
-```yaml
-steps:
-  - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-    with:
-      path: ~/.scfw
-      key: scfw-${{ runner.os }}
-
-  - uses: DataDog/supply-chain-firewall-action@0b13b8512cc027beefd27a97bbb175cd54e1a76b # v2.0.0
-    with:
-      scfw-home: ~/.scfw
-      dd-api-key: ${{ secrets.DD_API_KEY }}
-      dd-app-key: ${{ secrets.DD_APP_KEY }}
-```
-
 ### Control how SCFW handles warnings
 
 In CI, SCFW can't prompt for confirmation, so it blocks warning-level findings by default. To change this for a workflow, set the `SCFW_ON_WARNING` environment variable to `allow` or `block` on the step that runs the package manager command:
