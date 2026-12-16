@@ -98,7 +98,7 @@ Each evaluation runs the targeting rules in memory against the evaluation contex
 
 ## Server SDK caching
 
-Server SDKs cache flag configuration as follows:
+Server SDKs store flag configuration and handle missing or outdated configuration in the following ways:
 
 - Server SDKs keep flag configuration in memory and do not write it to disk.
 - If a poll fails because of a network error, an error response, or an invalid payload, the SDK keeps evaluating with the last accepted configuration.
