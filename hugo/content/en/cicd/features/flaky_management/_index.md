@@ -188,6 +188,8 @@ A 14-day grace period applies to every flaky test with a successful fix after us
 
 This method avoids unnecessary CI failures and saves developer time.
 
+During the grace period, Datadog checks whether the commit being tested already includes the fix. If it does, the test runs normally. If it doesn't, for example on a branch created before the fix was merged, Datadog applies the status described above. Datadog considers the fix included when the commit that fixed the test is in the history of the tested commit. Squash and rebase merges rewrite that commit, so if the pull request with the fix was merged that way, Datadog checks the pull request's merge commit instead. If Datadog can't determine whether the fix is included, for example because the tested commit isn't available yet, the test keeps its previous status.
+
 ## Bits AI-powered flaky test fixes
 
 After Test Optimization detects a flaky test, [Bits Code][16] can automatically diagnose and fix it. Bits Code analyzes the test's failure patterns and generates production-ready code changes. You can then create a GitHub pull request directly from Bits Code's suggestions.
