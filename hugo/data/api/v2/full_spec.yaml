@@ -202368,7 +202368,7 @@ paths:
         - apiKeyAuth: []
           appKeyAuth: []
         - AuthZ:
-            - user_access_read
+            - user_access_manage
       summary: Get all datasets
       tags:
         - Datasets
@@ -202376,7 +202376,7 @@ paths:
       "x-permission":
         operator: OR
         permissions:
-          - user_access_read
+          - user_access_manage
       x-unstable: |-
         **Note: Data Access is in preview. If you have any feedback,
         contact [Datadog support](https://docs.datadoghq.com/help/).**
@@ -202522,14 +202522,15 @@ paths:
         - apiKeyAuth: []
           appKeyAuth: []
         - AuthZ:
-            - user_access_read
+            - user_access_manage
       summary: Get a single dataset by ID
       tags:
         - Datasets
       x-menu-order: 2
       "x-permission":
-        operator: OPEN
-        permissions: []
+        operator: OR
+        permissions:
+          - user_access_manage
       x-unstable: |-
         **Note: Data Access is in preview. If you have any feedback,
         contact [Datadog support](https://docs.datadoghq.com/help/).**
