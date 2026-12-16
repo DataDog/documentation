@@ -7,7 +7,8 @@ Database Monitoring offers comprehensive insights into your Amazon DocumentDB (w
 ## Before you begin
 
 Supported Amazon DocumentDB major versions
-: 4.0.0, 5.0.0
+: 4.0.0 (Agent 7.84.x or earlier only), 5.0.0<br /><br />
+**Note**: Agent 7.85.0 and later require Amazon DocumentDB 5.0.0 or later. To monitor a 4.0.0 cluster, use Agent 7.84.x.
 
 Supported Amazon DocumentDB cluster types
 : Instance-based clusters.<br /><br />

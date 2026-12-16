@@ -63,6 +63,8 @@ Datadog의 .NET Framework 라이브러리 및 프로세서 아키텍처 지원(�
 
 ## 설치 및 시작하기 {#installation-and-getting-started}
 
+<div class="alert alert-tip">Datadog은 애플리케이션 코드를 변경하지 않고 .NET SDK를 설치하고 Datadog Agent 구성에서 버전을 관리하는 <a href="/tracing/trace_collection/single-step-apm/">단일 단계 계측</a> (SSI)을 권장합니다. <a href="/tracing/trace_collection/single-step-apm/compatibility/">SSI가 환경을 지원하지 않거나</a> 애플리케이션 코드에서 SDK를 관리해야 하는 경우 이 페이지의 수동 설정을 사용하세요.</div>
+
 <div class="alert alert-info">
   AWS Lambda 또는 Azure Functions와 같은 Serverless 환경에서 Datadog APM을 설정하려면 <a href="/serverless">Serverless</a>를 참조하세요.
 </div>
@@ -139,7 +141,7 @@ PowerShell에서 다음 명령을 실행하여 MSI 설치를 스크립트 방식
    ```
 
    <div class="alert alert-danger">
-     <strong>참고:</strong> SDK를 활성화하려면 항상 위의 명령을 사용하여 IIS를 완전히 중지하고 재시작하세요. IIS Manager GUI 애플리케이션 또는 <code>iisreset.exe</code>사용은 피하세요.
+     <strong>참고:</strong> SDK를 활성화하려면 항상 위의 명령을 사용하여 IIS를 완전히 중지하고 재시작하세요. IIS Manager GUI 애플리케이션 또는 <code>iisreset.exe</code>를 사용하지 마세요.
    </div>
 
 
@@ -178,7 +180,7 @@ Docker 예제도 [리포지토리][2]에서 확인할 수 있습니다.
 
 2. 애플리케이션 로드를 생성합니다.
 
-3. Datadog에서 [**APM** > **APM Traces**][3]로 이동합니다.
+3. Datadog에서 [{{< ui >}}APM{{< /ui >}} > {{< ui >}}APM Traces{{< /ui >}}][3]로 이동하세요.
 
 ## 구성 {#configuration}
 
@@ -199,7 +201,7 @@ Docker 예제도 [리포지토리][2]에서 확인할 수 있습니다.
 .NET 애플리케이션에서 사용자 지정 계측을 사용하려면:
 
 1. 자동 계측을 사용하여 애플리케이션을 계측합니다.
-2. 애플리케이션에 `Datadog.Trace` [NuGet 패키지][1]를 추가합니다.
+2. 애플리케이션에 `Datadog.Trace` [NuGet 패키지][1]를 추가하세요.
 3. 애플리케이션 코드에서 `Datadog.Trace.Tracer.Instance` 속성을 통해 전역 트레이서에 액세스하고 새 스팬을 생성합니다.
 
 [1]: https://www.nuget.org/packages/Datadog.Trace

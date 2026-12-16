@@ -11,6 +11,9 @@ further_reading:
 - link: /account_management/rbac/permissions/
   tag: Documentation
   text: Autorisations des rôles Datadog
+- link: /account_management/rbac/mcp_access/
+  tag: Documentation
+  text: Access Control pour le MCP
 title: Accès mobile et tiers
 ---
 ## Présentation {#overview}
@@ -20,7 +23,7 @@ Utilisez la page {{< ui >}}Mobile and Third-Party Access{{< /ui >}} sous [Organi
 {{< img src="account_management/mobile_third_party_access/org-management-page.png" alt="Page de gestion de l'accès mobile et tiers dans Datadog" style="width:100%;">}}
 
 ## Configuration {#setup}
-### Autorisations{#permissions}
+### Autorisations {#permissions}
 
 Par défaut, les utilisateurs disposant du [rôle Datadog Admin][2] peuvent accéder à la page Accès mobile et tiers. Si votre organisation a défini des [rôles personnalisés][3], ajoutez votre utilisateur à tout rôle personnalisé disposant des autorisations `org_authorized_apps_read` et `org_authorized_apps_write`.
 
@@ -41,7 +44,7 @@ Pour désactiver une application depuis la Mobile and Third-Party Access page :
 2. Cliquez sur votre application pour ouvrir la vue détaillée de l'application, puis cliquez sur le bouton {{< ui >}}Disable Application{{< /ui >}}.
 {{< img src="account_management/mobile_third_party_access/app-detail-scopes.png" alt="Vue détaillée de l'application affichant les périmètres et le bouton Désactiver l'application" style="width:100%;">}}
 
-**Remarque** : lors de la réactivation, les utilisateurs ayant précédemment autorisé l'application doivent la réautoriser pour retrouver l'accès.
+**Remarque** : lors de la réactivation, les utilisateurs ayant précédemment autorisé l'application doivent la réautoriser pour retrouver l'accès.
 
 ### Révoquer l'accès {#revoke-access}
 
@@ -62,6 +65,8 @@ Utilisez {{< ui >}}Automatically allow new scopes{{< /ui >}} pour choisir la man
 
 Pour l'application mobile Datadog, les périmètres requis sont toujours autorisés et ne peuvent pas être désactivés.
 
+Chaque client IA qui se connecte au Datadog MCP Server via OAuth, comme Claude Code, apparaît comme une application distincte. La suppression d'un périmètre pour un client IA bloque cette action via ce client, même si l'utilisateur est autorisé à l'effectuer ailleurs dans Datadog. Voir [Access Control pour le MCP][4].
+
 1. Sur la page {{< ui >}}Mobile and Third-Party Access{{< /ui >}}, cliquez sur une application pour ouvrir sa vue détaillée :
 
 2. Sélectionnez l'onglet {{< ui >}}Scopes{{< /ui >}} et utilisez la case à cocher {{< ui >}}Allowed{{< /ui >}} pour chaque périmètre afin de contrôler si vous accordez ce périmètre à l'application.
@@ -79,3 +84,4 @@ Pour l'application mobile Datadog, les périmètres requis sont toujours autoris
 [1]: https://app.datadoghq.com/organization-settings/
 [2]: /fr/account_management/rbac/permissions/#general-permissions
 [3]: /fr/account_management/rbac/?tab=datadogapplication#custom-role
+[4]: /fr/account_management/rbac/mcp_access/#restrict-actions-for-a-specific-ai-client

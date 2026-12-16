@@ -7,36 +7,39 @@ aliases:
 - /es/llm_observability/evaluations/external_evaluations/
 - /es/llm_observability/configure/evaluations/external_evaluations/
 description: Envíe evaluaciones personalizadas a Agent Observability utilizando el
-  SDK de Python o la API de Agent Observability para realizar un seguimiento de la
-  calidad de las respuestas.
+  SDK de Python o la Agent Observability API para realizar un seguimiento de la calidad
+  de las respuestas.
 further_reading:
 - link: /llm_observability/investigate/evaluations/evaluation_developer_guide
   tag: Documentación
   text: Obtenga información sobre cómo crear evaluadores personalizados
 - link: /llm_observability/setup/sdk
   tag: Documentación
-  text: Obtenga información sobre el SDK de Agent Observability para Python
+  text: Aprenda sobre el Agent Observability SDK para Python
 - link: /llm_observability/setup/api
   tag: Documentación
-  text: Obtenga información sobre la API de evaluaciones
+  text: Obtenga información sobre Evaluations API
 - link: /llm_observability/investigate/evaluations/external_evaluations/nemo
   tag: Documentación
   text: Obtenga información sobre cómo enviar evaluaciones desde NVIDIA NeMo
 - link: /llm_observability/investigate/evaluations/end_user_feedback
   tag: Documentación
   text: Obtenga información sobre cómo enviar retroalimentación del usuario final
+- link: https://www.datadoghq.com/blog/jev-evals-agent-observability/
+  tag: Blog
+  text: Uso de Jev de TypeSafe para evaluaciones en Datadog Agent Observability
 title: Evaluaciones externas
 ---
 ## Descripción general {#overview}
 
 Las evaluaciones miden la calidad de las respuestas de su aplicación de LLM.
-Aunque Agent Observability proporciona algunas evaluaciones listas para usar para sus trazas, puede enviar sus propias evaluaciones a Agent Observability de dos maneras: con el [SDK](#submitting-evaluations-with-the-sdk) de Datadog o con la [API de Agent Observability](#submitting-evaluations-with-the-api). Utilice esta convención de nomenclatura para la etiqueta de evaluación:
+Aunque Agent Observability proporciona algunos evaluadores listos para usar para sus trazas, puede enviar sus propias evaluaciones a Agent Observability de dos maneras: con el [SDK](#submitting-evaluations-with-the-sdk) de Datadog o con la [Agent Observability API](#submitting-evaluations-with-the-api). Utilice esta convención de nomenclatura para la etiqueta de evaluación:
 
 * Las etiquetas de evaluación deben comenzar con una letra.
 * Las etiquetas de evaluación solo deben contener caracteres alfanuméricos ASCII o guiones bajos.
   * Otros caracteres, incluidos los espacios, se convierten en guiones bajos.
-  * Unicode no es compatible.
-* Las etiquetas de evaluación no deben exceder los 200 caracteres. Se prefiere menos de 100 desde la perspectiva de la UI.
+  * No se admite Unicode.
+* Las etiquetas de evaluación no deben exceder los 200 caracteres. Para la interfaz de usuario, es preferible que tengan menos de 100 caracteres.
 
 <div class="alert alert-info">
 
@@ -48,9 +51,9 @@ Las etiquetas de evaluación deben ser únicas para una aplicación de LLM deter
 
 ## Envío de evaluaciones externas con el SDK {#submitting-external-evaluations-with-the-sdk}
 
-El SDK de Agent Observability proporciona los métodos `LLMObs.submit_evaluation()` y `LLMObs.export_span()` para ayudar a su aplicación de LLM rastreada a enviar evaluaciones externas a Agent Observability. Consulte la documentación del SDK de [Python][3] o [Node.js][4] para obtener más detalles.
+El Agent Observability SDK proporciona los métodos `LLMObs.submit_evaluation()` y `LLMObs.export_span()` para ayudar a su aplicación de LLM con trazas a enviar evaluaciones externas a Agent Observability. Consulte la documentación del SDK de [Python][3] o [Node.js][4] para obtener más detalles.
 
-<div class="alert alert-info">Para crear evaluadores reutilizables basados en clases con metadatos de resultados enriquecidos, consulte la <a href="/llm_observability/investigate/evaluations/evaluation_developer_guide/">Guía para desarrolladores de evaluaciones</a>.</div>
+<div class="alert alert-info">Para crear evaluadores reutilizables basados en clases con metadatos de resultados enriquecidos, consulte la <a href="/llm_observability/investigate/evaluations/evaluation_developer_guide/">Guía para desarrolladores de evaluadores</a>.</div>
 
 ### Ejemplo {#example}
 
@@ -85,9 +88,9 @@ def llm_call():
 
 ## Envío de evaluaciones externas con la API {#submitting-external-evaluations-with-the-api}
 
-Puede utilizar la API de evaluaciones proporcionada por Agent Observability para enviar evaluaciones asociadas con spans, trazas o sesiones a Datadog. Consulte la [API de evaluaciones][2] para obtener más detalles sobre las especificaciones de la API. Para crear evaluadores reutilizables, consulte la [Guía para desarrolladores de evaluaciones][5].
+Puede utilizar la API de evaluaciones proporcionada por Agent Observability para enviar evaluaciones asociadas a spans, trazas o sesiones a Datadog. Consulte [Evaluations API][2] para obtener más detalles sobre las especificaciones de la API. Para crear evaluadores reutilizables, consulte la [Guía para desarrolladores de evaluadores][5].
 
-Para enviar evaluaciones para <a href="/llm_observability/instrument/otel_instrumentation">OpenTelemetry spans</a> directamente a la API de evaluaciones, debe incluir la <code>source:otel</code> la etiqueta en la evaluación. Además, <code>span_id</code> y <code>trace_id</code> Los valores deben proporcionarse como cadenas **decimales**. Si su instrumentación de OpenTelemetry produce ID hexadecimales, conviértalos a decimal antes de enviarlos. Por ejemplo, en Python: <code>str(int(hex_span_id, 16))</code>.
+Para enviar evaluaciones de <a href="/llm_observability/instrument/otel_instrumentation">spans de OpenTelemetry</a> directamente a Evaluations API, debe incluir la <code>source:otel</code> etiqueta en la evaluación. Además, <code>span_id</code> y <code>trace_id</code> los valores deben proporcionarse como cadenas **decimales**. Si su instrumentación de OpenTelemetry produce ID hexadecimales, conviértalos a decimal antes de enviarlos. Por ejemplo, en Python: <code>str(int(hex_span_id, 16))</code>.
 
 ### Ejemplo {#example-1}
 
@@ -121,12 +124,12 @@ Para enviar evaluaciones para <a href="/llm_observability/instrument/otel_instru
 }
 {{< /code-block >}}
 
-## Marcos de evaluación compatibles {#supported-evaluation-frameworks}
+## Frameworks de evaluación compatibles {#supported-evaluation-frameworks}
 
 {{< whatsnext desc="Envíe evaluaciones desde estas herramientas:" >}}
     {{< nextlink href="/llm_observability/investigate/evaluations/external_evaluations/deepeval" >}}Evaluaciones de DeepEval{{< /nextlink >}}
     {{< nextlink href="/llm_observability/investigate/evaluations/external_evaluations/pydantic" >}}Evaluaciones de Pydantic{{< /nextlink >}}
-    {{< nextlink href="/llm_observability/investigate/evaluations/external_evaluations/nemo" >}}Evaluaciones de NeMo{{< /nextlink >}}
+    {{< nextlink href="/llm_observability/investigate/evaluations/external_evaluations/nemo" >}}NeMo Evaluations{{< /nextlink >}}
 {{< /whatsnext >}}
 
 ## Lecturas adicionales {#further-reading}

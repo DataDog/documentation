@@ -5,63 +5,58 @@ further_reading:
   text: Configurar Serverless Monitoring
 - link: /integrations/amazon_lambda/
   tag: Documentación
-  text: Integración de AWS Lambda
-title: Instalar Serverless Monitoring para AWS Step Functions
+  text: Integración con AWS Lambda
+title: Instale Serverless Monitoring para AWS Step Functions
 ---
+### Requisitos {#requirements}
+* La duración completa de la ejecución de Step Function debe ser inferior a 6 horas para obtener trazas completas.
 
-### Requisitos
-* La duración de la ejecución completa de Step Functions debe ser inferior a 6 horas para obtener trazas (traces) completas.
+### Cómo funciona {#how-it-works}
+AWS Step Functions es un servicio totalmente administrado y el Datadog Agent no se puede instalar directamente en Step Functions. Sin embargo, Datadog puede monitorear Step Functions a través de métricas y registros de CloudWatch.
 
-### Cómo funciona
-AWS Step Functions es un servicio totalmente gestionado y el Datadog Agent no puede instalarse directamente en Step Functions. Sin embargo, Datadog puede monitorizar Step Functions a través de métricas y logs de CloudWatch.
+Datadog recopila métricas de Step Functions de CloudWatch a través de la [integración de AWS Step Functions][9]. Datadog recopila registros de Step Functions de CloudWatch a través de uno de los siguientes métodos:
 
-Datadog recopila métricas de Step Functions de CloudWatch a través de la [integración AWS Step Functions][9]. Datadog recopila logs de Step Functions desde CloudWatch a través de uno de los siguientes:
+- [Datadog Forwarder][6]. Para obtener instrucciones, consulte la sección [Configuración](#setup) en esta página.
+- Amazon Data Firehose. Para obtener instrucciones, consulte [Enviar registros de servicios de AWS al destino de Datadog en Amazon Data Firehose][7].
 
-- [Datadog Forwarder][6]. Para obtener instrucciones, consulta la sección [Configuración](#setup) de esta página.
-- Amazon Data Firehose. Para obtener instrucciones, consulta [Enviar logs de servicios AWS al destino Datadog Amazon Data Firehose][7].
+Datadog utiliza estos registros ingeridos para generar [métricas mejoradas][8] y trazas para sus ejecuciones de Step Function.
 
-Datadog utiliza estos logs ingeridos para generar [métricas][8] y trazas mejoradas para tus ejecuciones de Step Functions.
+{{< img src="serverless/step_functions/telemetry_ingestion.png" alt="Un diagrama que explica cómo se ingiere y utiliza la telemetría de Step Functions en Datadog" style="width:100%;" >}}
 
-{{< img src="serverless/step_functions/telemetry_ingestion.png" alt="Diagrama que explica cómo se ingiere y se utiliza la telemetría de Step Functions en Datadog" style="width:100%;" >}}
+## Configuración {#setup}
 
-## Configuración
+Asegúrese de que la [integración de AWS Step Functions][9] esté instalada.
 
-Asegúrate de que la [integración AWS Step Functions][9] está instalada.
-
-A continuación, para enviar tus logs de Step Functions a Datadog:
+Luego, para enviar sus registros de Step Functions a Datadog:
 {{< tabs >}}
-{{% tab "Custom (Terraform)" %}}
-1. Habilita todos los registros para tu Step Function. En tu consola de AWS, abre tu máquina de estados. Haz clic en *Edit* (Editar) y busca la sección Registro. Allí, configura *Nivel de log* en `ALL` y activa la casilla *Incluir datos de ejecución*.
-   {{< img src="serverless/step_functions/aws_log.png" alt="Interfaz de usuario de AWS, sección Registro, donde se muestra el nivel de log configurado en TODOS." style="width:100%;" >}}
+{{% tab "Personalizado (Terraform)" %}}
+1. Habilite el registro completo de su Step Function. En su consola de AWS, abra su máquina de estados. Haga clic en {{< ui >}}Edit{{< /ui >}} y busque la sección Logging. Allí, configure {{< ui >}}Log level{{< /ui >}} en `ALL` y habilite la casilla de verificación {{< ui >}}Include execution data{{< /ui >}}.
+   {{< img src="serverless/step_functions/aws_log.png" alt="IU de AWS, sección Logging, que muestra el nivel de registro establecido en ALL." style="width:100%;" >}}
 
-2. Asegúrate de haber desplegado el [Datadog Lambda Forwarder][6] y de estar utilizando la versión 3.130.0 o posterior. Como alternativa, también puedes utilizar [Amazon Data Firehose][16], que puede suscribirse a grupos de logs de Amazon CloudWatch en varias regiones de AWS. Sin embargo, requiere que el nombre del grupo de logs de Step Functions comience por "/aws/vendedlogs/states/".
+2. Asegúrese de haber implementado el [Datadog Lambda Forwarder][6] y de estar utilizando la versión v3.130.0 o posterior. Como alternativa, también puede utilizar [Amazon Data Firehose][16], que puede suscribirse a grupos de registros de Amazon CloudWatch en varias regiones de AWS. Sin embargo, requiere que el nombre del grupo de registros de Step Functions comience con "/aws/vendedlogs/states/".
 
-3. Suscribe logs de CloudWatch al Datadog Lambda Forwarder. Si el nombre del grupo de logs de tu Step Functions empieza por "/aws/vendedlogs/states/", también puedes utilizar el [marco serverless o la CLI Datadog para configurar la suscripción][11].
-   ### Instalación automática personalizada
-   1. Asegúrate de que has configurado la [integración Datadog-AWS][1].
-   2. En Datadog, abre el [cuadro de la integración AWS][2] y observa la pestaña *Configuración*.
-   3. A la izquierda, selecciona la cuenta de AWS en la que se ejecuta tu Step Function. Abre la pestaña *Recopilación de logs*.
-   4. En la sección *Autosuscripción de logs*, en *Autosuscribir Forwarder Lambda Functions*, introduce el ARN de tu Datadog Lambda Forwarder, como se ha indicado anteriormente. Haz clic en *Add* (Añadir).
-   5. Cambia a *Logs de CloudWatch de Step Functions*. Los cambios tardan 15 minutos en surtir efecto.
+3. Suscriba los registros de CloudWatch al Datadog Lambda Forwarder. Si el nombre del grupo de registros para sus Step Functions comienza con "/aws/vendedlogs/states/", también puede utilizar [Serverless Framework o la CLI de Datadog para configurar la suscripción][11].
+### Instalación personalizada automática
+   1. Asegúrese de haber configurado la [integración de Datadog-AWS][1].
+   2. En Datadog, abra el [mosaico de integración de AWS][2] y vea la pestaña {{< ui >}}Configuration{{< /ui >}}.
+   3. A la izquierda, seleccione la cuenta de AWS donde se está ejecutando su Step Function. Abra la pestaña {{< ui >}}Log Collection{{< /ui >}}.
+   4. En la sección {{< ui >}}Log Autosubscription{{< /ui >}}, debajo de {{< ui >}}Autosubscribe Forwarder Lambda Functions{{< /ui >}}, ingrese el ARN de su Datadog Lambda Forwarder, como se indicó anteriormente. Haga clic en {{< ui >}}Add{{< /ui >}}.
+   5. Habilite {{< ui >}}Step Functions CloudWatch Logs{{< /ui >}}. Los cambios tardan 15 minutos en surtir efecto.
 
-   **Nota**: Para la autosuscripción de logs, es necesario que tu Lambda Forwarder y Step Function estén en la misma región.
+   **Nota**: Log Autosubscription requiere que su Lambda Forwarder y su Step Function estén en la misma región.
+
+   
+### Instalación personalizada manual
+   1. Abra su consola de AWS y vaya a su Datadog Lambda Forwarder. En la sección {{< ui >}}Function overview{{< /ui >}}, haga clic en {{< ui >}}Add trigger{{< /ui >}}.
+   2. Debajo de {{< ui >}}Add trigger{{< /ui >}}, en la sección {{< ui >}}Trigger configuration{{< /ui >}}, utilice el menú desplegable {{< ui >}}Select a source{{< /ui >}} para seleccionar `CloudWatch Logs`.
+   3. En {{< ui >}}Log group{{< /ui >}}, seleccione el grupo de registros para su máquina de estados. Por ejemplo, `/aws/vendedlogs/states/my-state-machine`.
+   4. Ingrese un nombre de filtro. Puede optar por llamarlo "empty filter" y dejar el cuadro {{< ui >}}Filter pattern{{< /ui >}} en blanco.
 
 
-   ### Instalación manual personalizada
-   1. Abre tu consola AWS y ve a tu Datadog Lambda Forwarder. En la sección *Información general sobre funciones*, haz clic en *Añadir desencadenador*.
-   2. En *Añadir desencadenador*, en la sección *Configuración de desencadenador*, utiliza el desplegable *Seleccionar una fuente* para seleccionar `CloudWatch Logs`.
-   3. En *Grupo de logs*, selecciona el grupo de logs para tu máquina de estados. Por ejemplo, `/aws/vendedlogs/states/my-state-machine`.
-   4. Introduce un nombre para el filtro. Puedes elegir llamarlo "filtro vacío" y dejar en blanco la casilla *Patrón de filtro*.
 
+4. Configure las etiquetas. Abra su consola de AWS y vaya a su máquina de estados de Step Functions. Abra la sección {{< ui >}}Tags{{< /ui >}} y agregue las etiquetas `env:<ENV_NAME>`, `service:<SERVICE_NAME>` y `version:<VERSION>`. La etiqueta `env` es necesaria para ver las trazas en Datadog y tiene como valor predeterminado `dev`. La etiqueta `service` tiene como valor predeterminado el nombre de la máquina de estados. La etiqueta `version` tiene como valor predeterminado `1.0`.
 
-
-4. Configura etiquetas (tags). Abre tu consola AWS y ve a tu máquina de estado de Step Functions. Abre la sección *Etiquetas* y añade las etiquetas `env:<ENV_NAME>`, `service:<SERVICE_NAME>` y `version:<VERSION>`. La etiqueta `env` es necesaria para ver trazas en Datadog y es `dev` por defecto. La etiqueta `service` es por defecto el nombre de la máquina de estado. La etiqueta `version` por defecto es `1.0`.
-
-5. Para habilitar el rastreo, tienes dos opciones:
-   - **Por cada Step Function**: Añade la etiqueta `DD_TRACE_ENABLED` a cada Step Function y configura el valor como `true`.
-   - **A nivel del Forwarder**: Para habilitar el rastreo para todas las Step Functions conectadas al Forwarder, tienes dos opciones:
-     - Al crear el stack tecnológico de CloudFormation para el Forwarder, configura el parámetro `DdStepFunctionsTraceEnabled` como `true`.
-     - Una vez creado el Forwarder, configura la variable de entorno `DD_STEP_FUNCTIONS_TRACE_ENABLED` como `true`.
+5. Habilite el rastreo. Consulte [Habilitar el rastreo](#enable-tracing).
 
 [6]: /es/logs/guide/forwarder
 [11]: /es/serverless/step_functions/merge-step-functions-lambda
@@ -70,22 +65,22 @@ A continuación, para enviar tus logs de Step Functions a Datadog:
 [2]: https://app.datadoghq.com/integrations/aws
 {{% /tab %}}
 {{% tab "Datadog CI" %}}
-1. Si aún no lo has hecho, instala la v2.18.0 o posterior de la [CLI Datadog][1].
+1. Si aún no lo ha hecho, instale la [Datadog CLI][1] v2.18.0+.
 
    ```shell
-   npm install -g @datadog/datadog-ci
+   npm install -g @datadog/datadog-ci @datadog/datadog-ci-plugin-stepfunctions
    ```
 
-1. Asegúrate de haber desplegado el [Datadog Lambda Forwarder][2] y de estar utilizando la versión 3.130.0 o posterior. Como alternativa, también puedes utilizar [Amazon Data Firehose][3], que puede suscribirse a grupos de logs de Amazon CloudWatch en varias regiones de AWS. El nombre de tu grupo de logs de Step Functions debe utilizar este formato: 
+1. Asegúrese de haber implementado el [Datadog Lambda Forwarder][2] y de estar utilizando la versión v3.130.0 o posterior. Como alternativa, también puede usar [Amazon Data Firehose][3], que puede suscribirse a grupos de registros de Amazon CloudWatch en varias regiones de AWS. El nombre de su grupo de registros de Step Functions debe usar este formato: 
    ```
    /aws/vendedlogs/states/<STEP_FUNCTION_NAME>-Logs
    ```
 
-   **Opcionalmente**, puedes añadir tu entorno a este nombre de grupo de logs: `/aws/vendedlogs/states/<STEP_FUNCTION_NAME>-Logs-<ENV>`
+   **Opcionalmente**, puede agregar su entorno al nombre de este grupo de registros: `/aws/vendedlogs/states/<STEP_FUNCTION_NAME>-Logs-<ENV>`
 
-   Toma nota del ARN de tu Forwarder.
+   Tome nota del ARN de su Forwarder.
 
-1. Ejecuta:
+1. Ejecute:
 
    ```shell
    datadog-ci stepfunctions instrument \
@@ -96,13 +91,13 @@ A continuación, para enviar tus logs de Step Functions a Datadog:
     --merge-step-function-and-lambda-traces
    ```
 
-   - Sustituye `<STEP_FUNCTION_ARN>` por el ARN de tu Step Function. Repite la marca `--step-function` para cada Step Function que desees instrumentar.
-   - Sustituye `<FORWARDER_ARN>` por el ARN de tu Datadog Lambda Forwarder. Este paso configura la suscripción a flujos (streams) de logs del Forwarder.
-   - Sustituye `<ENVIRONMENT>` por la etiqueta del entorno que desees aplicar a tu Step Functions.
+   - Reemplace `<STEP_FUNCTION_ARN>` con el ARN de su Step Function. Repita la opción `--step-function` para cada Step Function que desee instrumentar.
+   - Reemplace `<FORWARDER_ARN>` con el ARN de su Datadog Lambda Forwarder. Este paso configura la suscripción al flujo de registros para el Forwarder.
+   - Reemplace `<ENVIRONMENT>` con la etiqueta de entorno que desea aplicar a sus Step Functions.
 
-    Para obtener más información sobre el comando `datadog-ci stepfunctions`, consulta la [documentación de la CLI Datadog][4].
+    For more information about the `datadog-ci stepfunctions` command, see the [Datadog CLI documentation][4].
 
-**Nota**: El comando `datadog-ci stepfunctions instrument` habilita automáticamente el rastreo.
+**Nota**: El comando `datadog-ci stepfunctions instrument` habilita el rastreo automáticamente.
 
 [1]: /es/serverless/libraries_integrations/cli/
 [2]: /es/logs/guide/forwarder
@@ -111,18 +106,18 @@ A continuación, para enviar tus logs de Step Functions a Datadog:
 {{% /tab %}}
 {{% tab "Serverless Plugin" %}}
 
-1. Si aún no lo has hecho, instala la v5.40.0 o posterior del [complemento del marco serverless de Datadog][1]:
+1. Si aún no lo ha hecho, instale [Datadog Serverless Framework Plugin][1] v5.40.0+:
 
     ```shell
     serverless plugin install --name serverless-plugin-datadog
     ```
 
-1. Asegúrate de haber desplegado el [Datadog Lambda Forwarder][2] y de estar utilizando la versión 3.130.0 o posterior. Como alternativa, también puedes utilizar [Amazon Data Firehose][3], que puede suscribirse a grupos de logs de Amazon CloudWatch en varias regiones de AWS. El nombre de tu grupo de logs de Step Functions debe utilizar este formato: 
+1. Asegúrese de haber implementado el [Datadog Lambda Forwarder][2] y de estar utilizando la versión v3.130.0 o posterior. Como alternativa, también puede usar [Amazon Data Firehose][3], que puede suscribirse a grupos de registros de Amazon CloudWatch en varias regiones de AWS. El nombre de su grupo de registros de Step Functions debe usar este formato: 
    ```
    /aws/vendedlogs/states/<STEP_FUNCTION_NAME>-Logs-<STAGE>
    ```
 
-1. Añade lo siguiente a tu `serverless.yml`:
+1. Agregue lo siguiente a su `serverless.yml`:
 
    ```yaml
    custom:
@@ -135,13 +130,13 @@ A continuación, para enviar tus logs de Step Functions a Datadog:
        mergeStepFunctionAndLambdaTraces: true
    ```
 
-    - Sustituye `<DATADOG_SITE>` por {{< region-param key="dd_site" code="true" >}} (asegúrate de que has seleccionado el SITIO DATADOG correcto a la derecha de esta página).
-    - Reemplaza `<DATADOG_API_KEY_SECRET_ARN>` por el ARN del secreto de AWS en el que almacenas la [clave de la API de Datadog][4] de forma segura. La clave debe estar almacenada en una cadena de texto sin formato (no en un blob JSON). Además, el permiso `secretsmanager:GetSecretValue` es obligatorio. Si quieres hacer un testeo rápido, puedes usar `apiKey` en lugar del ARN y configurar la clave de la API de Datadog en texto sin formato.
-    - Sustituye `<FORWARDER_ARN>` por el ARN de tu Datadog Lambda Forwarder. Este paso configura la suscripción a flujos de logs del Forwarder.
+    - Replace `<DATADOG_SITE>` with {{< region-param key="dd_site" code="true" >}} (asegúrese de que el DATADOG SITE correcto esté seleccionado en el lado derecho de esta página de documentación).
+    - Reemplace `<DATADOG_API_KEY_SECRET_ARN>` con el ARN del secreto de AWS donde su [clave de API de Datadog][4] está almacenada de forma segura. La clave debe almacenarse como una cadena de texto plano (no como un blob JSON). Se requiere el permiso `secretsmanager:GetSecretValue`. Para pruebas rápidas, puede usar `apiKey` en su lugar y configurar la clave de API de Datadog en texto plano.
+    - Reemplace `<FORWARDER_ARN>` con el ARN de su Datadog Lambda Forwarder. Este paso configura la suscripción al flujo de registros para el Forwarder. 
 
-    Para ver parámetros adicionales, consulta [Complemento del marco serverless de Datadog - Parámetros de configuración][5].
+    For additional settings, see [Datadog Serverless Framework Plugin - Configuration parameters][5].
 
-    **Nota**: La línea `enableStepFunctionsTracing: true` habilita automáticamente el rastreo.
+    **Note**: The `enableStepFunctionsTracing: true` line automatically enables tracing.
 
 [1]: https://docs.datadoghq.com/es/serverless/libraries_integrations/plugin/
 [2]: /es/logs/guide/forwarder
@@ -149,10 +144,10 @@ A continuación, para enviar tus logs de Step Functions a Datadog:
 [4]: https://app.datadoghq.com/organization-settings/api-keys
 [5]: https://github.com/datadog/serverless-plugin-datadog?tab=readme-ov-file#configuration-parameters
 {{% /tab %}}
-{{% tab "CDK AWS" %}}
-1. Asegúrate de que has desplegado el [Datadog Lambda Forwarder][1] y de que utilizas la versión 3.130.0 o posterior.
+{{% tab "AWS CDK" %}}
+1. Asegúrese de haber implementado el [Datadog Lambda Forwarder][1] y de estar utilizando la versión v3.130.0 o posterior.
 
-1. Instala la [biblioteca de constructos CDK de Datadog][3], que configura automáticamente la generación de logs y suscribe el Forwarder al grupo de logs.
+1. Instale la [biblioteca de constructos CDK de Datadog][3], que configura automáticamente el registro y suscribe el Forwarder al grupo de registros.
 
 **Ejemplo**
 
@@ -176,9 +171,9 @@ datadog_sfn = DatadogStepFunctions(
 datadog_sfn.add_state_machines([child_state_machine, parent_state_machine])
 ```
 
-Para ver ejemplos de stack tecnológico y de código adicionales, consulta [ejemplos de CDK para la instrumentación de AWS Step Functions][4].
+Para ver pilas de muestra y ejemplos de código adicionales, consulte [Ejemplos de CDK para instrumentar AWS Step Functions][4].
 
-**Nota**: El constructo CDK de Step Functions de Datadog habilita automáticamente el rastreo.
+**Nota**: El constructo CDK de Datadog para Step Functions habilita automáticamente el rastreo.
 
 [1]: /es/logs/guide/forwarder
 [2]: /es/logs/guide/send-aws-services-logs-with-the-datadog-kinesis-firehose-destination
@@ -186,9 +181,9 @@ Para ver ejemplos de stack tecnológico y de código adicionales, consulta [ejem
 [4]: /es/serverless/guide/step_functions_cdk
 {{% /tab %}}
 {{% tab "AWS SAM" %}}
-1. Asegúrate de que has desplegado el [Datadog Lambda Forwarder][1] y de que utilizas la versión 3.130.0 o posterior.
+1. Asegúrese de haber implementado el [Datadog Lambda Forwarder][1] y de estar utilizando la versión v3.130.0 o posterior.
 
-1. Añade lo siguiente a tu `template.yaml`:
+1. Agregue lo siguiente a su `template.yaml`:
    ```yaml
    Transform:
    - AWS::Serverless-2016-10-31
@@ -203,7 +198,7 @@ Para ver ejemplos de stack tecnológico y de código adicionales, consulta [ejem
          tags: "<TAGS>" # optional, e.g. "custom-tag-1:tag-value-1,custom-tag-2:tag-value-2"
    ```
 
-Para ajustes adicionales, [consulta la documentación en GitHub][2].
+Para configuraciones adicionales, [consulte la documentación en GitHub][2].
 
 [1]: /es/logs/guide/forwarder
 [2]: https://github.com/DataDog/datadog-cloudformation-macro/blob/main/serverless/README.md
@@ -211,36 +206,91 @@ Para ajustes adicionales, [consulta la documentación en GitHub][2].
 {{% /tab %}}
 {{< /tabs >}}
 
-<div class="alert alert-info">Las métricas mejoradas se habilitan automáticamente si se habilita el rastreo. De esta forma, si se habilita el rastreo, se te facturará por la Monitorización de cargas de trabajo serverless y también por APM serverless. Consulta <a href="https://www.datadoghq.com/pricing/?product=serverless-monitoring#products">Precios</a>.</div>
+## Habilitar el rastreo {#enable-tracing}
 
-## Opciones de instrumentación adicionales
+El rastreo está desactivado de forma predeterminada. Si configuró Step Functions con la CLI de Datadog, el complemento Serverless Framework o el constructo de AWS CDK, el rastreo ya está habilitado. De lo contrario, habilite el rastreo con uno de los siguientes métodos. Si configura el rastreo en más de un lugar, consulte [Precedencia de configuración](#configuration-precedence).
+
+{{< tabs >}}
+{{% tab "Datadog UI" %}}
+Utilice la interfaz de usuario de Datadog para establecer un valor predeterminado para todas las Step Functions en su organización. Este método funciona con el Datadog Lambda Forwarder y con Amazon Data Firehose.
+
+1. En Datadog, vaya a [{{< ui >}}Logs{{< /ui >}} > {{< ui >}}Configuration{{< /ui >}} > {{< ui >}}Generate APM Traces{{< /ui >}}][1].
+2. En la fila {{< ui >}}AWS Step Functions{{< /ui >}}, haga clic en {{< ui >}}Set Up{{< /ui >}}.
+   {{< img src="serverless/step_functions/generate_apm_traces.png" alt="La página Generate APM Traces en Logs Configuration. Una tabla muestra la integración de AWS Step Functions con un botón Set Up y una tasa de muestreo del 100 %." style="width:100%;" >}}
+3. En el panel {{< ui >}}Step Functions{{< /ui >}}, active {{< ui >}}Generate traces{{< /ui >}}.
+4. Opcionalmente, use el control deslizante {{< ui >}}Trace sampling rate{{< /ui >}} para establecer el porcentaje de registros de Step Functions que Datadog convierte en trazas. El valor predeterminado es 100 %.
+   {{< img src="serverless/step_functions/generate_apm_traces_setup.png" alt="El panel Step Functions en la página Generate APM Traces. El interruptor Generate traces está activado, el control deslizante Trace sampling rate está establecido en 100 % y los botones Cancel y Save aparecen en la parte inferior." style="width:100%;" >}}
+5. Haga clic en {{< ui >}}Save{{< /ui >}}.
+
+Los cambios pueden tardar unos minutos en surtir efecto.
+
+**Nota**: Para ver esta configuración, necesita el permiso `APM Traces from Logs Config Read`. Para cambiarla, necesita el permiso `APM Traces from Logs Config Write`. Los [roles][2] Standard y Admin de Datadog tienen ambos permisos de forma predeterminada.
+
+[1]: https://app.datadoghq.com/logs/apm-traces#step_functions
+[2]: /es/account_management/rbac/
+{{% /tab %}}
+{{% tab "Etiquetas de Step Function" %}}
+Agregue la etiqueta `DD_TRACE_ENABLED` a cada Step Function y establezca el valor en `true`.
+
+Esta etiqueta tiene prioridad sobre la configuración en Datadog. Para desactivar el rastreo de una Step Function cuando el rastreo está activado para su organización, establezca el valor en `false`.
+{{% /tab %}}
+{{% tab "Forwarder" %}}
+Para habilitar el rastreo para todas las Step Functions conectadas a un Datadog Lambda Forwarder, utilice una de estas opciones:
+
+- Cuando cree la pila de CloudFormation para el Forwarder, establezca el parámetro `DdStepFunctionsTraceEnabled` en `true`.
+- Después de crear el Forwarder, establezca la variable de entorno `DD_STEP_FUNCTIONS_TRACE_ENABLED` en el Forwarder en `true`.
+{{% /tab %}}
+{{< /tabs >}}
+
+### Precedencia de configuración {#configuration-precedence}
+
+Cuando las configuraciones de rastreo entran en conflicto, Datadog las aplica en este orden:
+
+1. **Etiquetas de Step Function y configuración del Forwarder**: Las etiquetas `DD_TRACE_ENABLED` y `DD_TRACE_SAMPLE_RATE` en una Step Function. Una configuración del Forwarder (`DD_STEP_FUNCTIONS_TRACE_ENABLED` o `DdStepFunctionsTraceEnabled`) tiene el mismo efecto que una etiqueta `DD_TRACE_ENABLED` en cada Step Function conectada a ese Forwarder.
+2. **Configuración de Datadog**: el interruptor {{< ui >}}Generate traces{{< /ui >}} y {{< ui >}}Trace sampling rate{{< /ui >}} en la página [{{< ui >}}Generate APM Traces{{< /ui >}}][17]. Estas configuraciones se aplican a todas las Step Functions de su organización que no tengan las etiquetas o la configuración del Forwarder.
+
+Si no configura el rastreo en ninguno de estos lugares, el rastreo estará desactivado. Cuando activa {{< ui >}}Generate traces{{< /ui >}}, la tasa de muestreo es del 100 % de forma predeterminada.
+
+Por ejemplo, activa {{< ui >}}Generate traces{{< /ui >}} en Datadog y establece {{< ui >}}Trace sampling rate{{< /ui >}} en 50 %. También tiene estas Step Functions:
+
+- `order-processing` tiene la etiqueta `DD_TRACE_ENABLED:false`. Datadog no la rastrea.
+- `payment-processing` tiene la etiqueta `DD_TRACE_SAMPLE_RATE:1.0`. Datadog rastrea todas sus invocaciones.
+- `inventory-sync` no tiene etiquetas de rastreo. Datadog rastrea el 50 % de sus invocaciones.
+
+<div class="alert alert-info">Las métricas mejoradas se habilitan automáticamente si habilita el rastreo. Por lo tanto, si el rastreo está habilitado, se le cobrará tanto por Serverless Workload Monitoring como por Serverless APM. Consulte <a href="https://www.datadoghq.com/pricing/?product=serverless-monitoring#products">Precios</a>.</div>
+
+{{% svl-tracing-env %}}
+
+## Opciones adicionales para la instrumentación {#additional-options-for-instrumentation}
 
 
-### Fusionar trazas de Step Functions y trazas de AWS Lambda
+### Combinar trazas de Step Functions con trazas de AWS Lambda {#merge-step-functions-with-aws-lambda-traces}
 
-Consulta [Fusionar trazas de Step Functions y trazas de AWS Lambda][11]. Asegúrate de que también has configurado la [monitorización serverless para AWS Lambda][10].
+Consulte [Combinar trazas de Step Functions con trazas de Lambda][11]. Asegúrese también de haber [configurado Serverless Monitoring para AWS Lambda][10].
 
-### Ejemplo de trazas
+### Muestrear trazas {#sample-traces}
 
-Para gestionar la frecuencia de muestreo de invocaciones rastreadas de APM para funciones serverless, configura la variable de entorno `DD_TRACE_SAMPLE_RATE` de la función con un valor entre 0.00 (sin rastreo de invocaciones Step Function) y 1.00 (rastreo de todas las invocaciones Step Function).
+Para administrar la tasa de muestreo de las invocaciones de Step Function rastreadas, agregue la etiqueta `DD_TRACE_SAMPLE_RATE` a la Step Function. Establezca el valor entre 0.00 (sin rastreo de invocaciones de Step Function) y 1.00 (rastrear todas las invocaciones de Step Function).
 
-Las trazas descartadas no se ingieren en Datadog.
+También puede establecer la tasa de muestreo para todas las Step Functions en la página [{{< ui >}}Generate APM Traces{{< /ui >}}][17]. Si una Step Function tiene la etiqueta `DD_TRACE_SAMPLE_RATE`, el valor de la etiqueta prevalece sobre la configuración en Datadog.
 
-### Habilitar métricas mejoradas (sin rastreo)
+Las trazas descartadas no se ingieren en Datadog. 
 
-Datadog genera [métricas mejoradas][8] a partir de la información recopilada de logs de CloudWatch. Las métricas mejoradas se habilitan automáticamente si se habilitan las trazas.
+### Habilitar métricas mejoradas (sin rastreo) {#enable-enhanced-metrics-without-tracing}
 
-Para habilitar métricas mejoradas sin habilitar el rastreo, añade una etiqueta `DD_ENHANCED_METRICS` a cada una de tus Step Functions y configura el valor como `true`.
+Datadog genera [métricas mejoradas][8] a partir de los registros de CloudWatch recopilados. Las métricas mejoradas se habilitan automáticamente si habilita las trazas.
 
-<div class="alert alert-info">Si habilitas métricas mejoradas sin habilitar las trazas, sólo se te facturará la Monitorización de cargas de trabajo serverless. Si habilitas el rastreo (que incluye automáticamente métricas mejoradas), se te facturará por la Monitorización de cargas de trabajo serverless y también por APM serverless. Consulta <a href="https://www.datadoghq.com/pricing/?product=serverless-monitoring#products">Precios</a>.</div>
+Para habilitar métricas mejoradas sin habilitar el rastreo, agregue una etiqueta `DD_ENHANCED_METRICS` a cada una de sus Step Functions y establezca el valor en `true`.
 
-## Consulta tus métricas, logs y trazas de Step Function en Datadog
+<div class="alert alert-info">Si habilita métricas mejoradas sin habilitar trazas, solo se le cobrará por Serverless Workload Monitoring. Si habilita el rastreo (que incluye automáticamente métricas mejoradas), se le cobrará tanto por Serverless Workload Monitoring como por Serverless APM. Consulte <a href="https://www.datadoghq.com/pricing/?product=serverless-monitoring#products">Precios</a>.</div>
 
-Después de haber invocado tu máquina de estados, ve a la [**Aplicación serverless**][2] en Datadog. Busca`service:<YOUR_STATE_MACHINE_NAME>` para ver las métricas, logs y trazas relevantes asociados con esa máquina de estados. Si configuras la etiqueta `service` en tu máquina de estados en un valor personalizado, busca `service:<CUSTOM_VALUE>`.
+## Vea sus métricas, registros y trazas de Step Function en Datadog {#see-your-step-function-metrics-logs-and-traces-in-datadog}
+
+Después de haber invocado su máquina de estados, vaya a [{{< ui >}}Serverless app{{< /ui >}}][2] en Datadog. Busque `service:<YOUR_STATE_MACHINE_NAME>` para ver las métricas, los registros y las trazas relevantes asociadas con esa máquina de estados. Si establece un valor personalizado para la etiqueta `service` de su máquina de estados, busque `service:<CUSTOM_VALUE>`.
 
 {{< img src="serverless/step_functions/overview1.png" alt="Una vista del panel lateral de AWS Step Function." style="width:100%;" >}}
 
-Si no puedes ver tus trazas, consulta [Solucionar problemas][5].
+Si no puede ver sus trazas, consulte [Solución de problemas][5].
 
 [2]: https://app.datadoghq.com/functions?search=&cloud=aws&entity_view=step_functions
 [3]: /es/serverless/installation/#installation-instructions
@@ -255,3 +305,4 @@ Si no puedes ver tus trazas, consulta [Solucionar problemas][5].
 [14]: /es/getting_started/integrations/aws/
 [15]: https://app.datadoghq.com/integrations/aws
 [16]: /es/logs/guide/send-aws-services-logs-with-the-datadog-kinesis-firehose-destination
+[17]: https://app.datadoghq.com/logs/apm-traces#step_functions

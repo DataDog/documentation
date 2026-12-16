@@ -81,7 +81,7 @@ For full working example files, see the [`opentelemetry-examples` repository][5]
 [1]: /opentelemetry/setup/collector_exporter/#span-metrics-connector
 [2]: /tracing/metrics/metrics_namespace/
 [3]: /opentelemetry/ingestion_sampling/#trace-metric-extrapolation-for-datadog-sdks
-[4]: /opentelemetry/setup/ddot_collector/install/kubernetes_daemonset/#datadog-connector
+[4]: /opentelemetry/setup/agent/collector/kubernetes_daemonset/#datadog-connector
 [5]: https://github.com/DataDog/opentelemetry-examples/tree/be842bc1447337c32f2d6265612232932a6cdbfd/configurations/opentelemetry-collector
 [6]: /opentelemetry/setup/collector_exporter/datadog_exporter/
 [7]: /metrics/custom_metrics/

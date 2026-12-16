@@ -17,7 +17,7 @@ Pour consulter les informations sur les Observability Pipelines Workers exécut�
 1. Sélectionnez votre pipeline.
 1. Cliquez sur l'onglet {{< ui >}}Workers{{< /ui >}} pour voir l'utilisation de la mémoire et du processeur, les statistiques de trafic et les éventuelles erreurs des Workers.
 1. Pour consulter les statuts et les versions des Workers, cliquez sur l'onglet {{< ui >}}Latest Deployment & Setup{{< /ui >}} .
-1. Pour voir les logs des Workers, cliquez sur la roue dentée en haut à droite de la page, puis sélectionnez {{< ui >}}View OPW Logs{{< /ui >}} . Consultez [Syntaxe de recherche de logs][3] pour plus de détails sur la façon de filtrer vos logs. Pour voir les logs d'un Worker spécifique, ajoutez `@op_worker.id:<worker_id>` à la requête de recherche.<br>**Remarque** : Si vous ne voyez pas les logs de l'Observability Pipelines Worker, assurez-vous d'effectuer l'[indexation des logs des Workers][10] vers Log Management.
+1. Pour voir les logs des Workers, cliquez sur la roue dentée en haut à droite de la page, puis sélectionnez {{< ui >}}View OPW Logs{{< /ui >}} . Consultez [Logs Search Syntax][3] pour plus de détails sur la façon de filtrer vos logs. Pour voir les logs d'un Worker spécifique, ajoutez `@op_worker.id:<worker_id>` à la requête de recherche.<br>**Remarque** : Si vous ne voyez pas les logs de l'Observability Pipelines Worker, assurez-vous d'effectuer l'[indexation des logs des Workers][10] vers Log Management.
 
 ## Inspectez les événements envoyés via votre pipeline pour identifier les problèmes de configuration {#inspect-events-sent-through-your-pipeline-to-identify-setup-issues}
 
@@ -29,15 +29,39 @@ Si vous pouvez accéder localement à vos Observability Pipelines Workers, utili
 
  **Remarque** : Consultez [Activer la sonde d'activité et de disponibilité][15] pour obtenir des instructions sur la façon d'exposer l'endpoint `/health`. Une fois l'endpoint exposé, configurez les équilibreurs de charge pour utiliser l'endpoint de l'API `/health` afin de vérifier que le Worker est opérationnel.
 
-### Utilisez `top` pour trouver l'ID du composant {#use-top-to-find-the-component-id}
+### Trouver l'ID du composant {#find-the-component-id}
 
-Vous avez besoin de l'ID du composant de la source ou du processeur pour y `tap`. Utilisez la commande `top` pour trouver l'ID du composant dans lequel vous souhaitez `tap` :
+Vous avez besoin de l'ID du composant de la source, du processeur ou de la destination pour [`tap`](#use-tap-to-see-your-data) dans celui-ci ou pour afficher les [métriques du composant][30] avec le tag `component_id`.
+
+{{< tabs >}}
+{{% tab "Ligne de commande" %}}
+
+Utilisez la commande `top` pour trouver l'ID du composant :
 
 ```
 observability-pipelines-worker top
 ```
 
-Consultez [Commandes du Worker][13] pour obtenir une liste des commandes et des options.
+Consultez [Commandes CLI du Worker][1] pour obtenir une liste des commandes et des options.
+
+[1]: /fr/observability_pipelines/monitoring_and_troubleshooting/worker_cli_commands/
+
+{{% /tab %}}
+{{% tab "IU" %}}
+
+Pour copier l'ID du composant dans l'interface utilisateur :
+
+1. Accédez à [Observability Pipelines][1].
+1. Sélectionnez votre pipeline.
+1. Ouvrez le panneau latéral du composant :
+    - Pour une source ou une destination, cliquez sur le composant.
+    - Pour un processeur, survolez le composant et cliquez sur l'icône de graphique.
+1. Cliquez sur l'icône de copie à côté du nom du composant en haut du panneau latéral.
+
+[1]: https://app.datadoghq.com/observability-pipelines
+
+{{% /tab %}}
+{{< /tabs >}}
 
 ### Utilisez `tap` pour voir vos données {#use-tap-to-see-your-data}
 
@@ -53,7 +77,7 @@ Consultez [Commandes du Worker][13] pour obtenir une liste des commandes et des 
 
 ## Activer les logs de débogage {#enable-debug-logs}
 
-Pour voir les logs de débogage, redémarrez le Worker avec la variable d'environnement `VECTOR_LOG` définie sur `debug`. Par exemple, si vous exécutez le Worker dans Docker, ajoutez `-e VECTOR_LOG=debug` à la commande `docker run` :
+Pour voir les logs de débogage, redémarrez le Worker avec la variable d'environnement `VECTOR_LOG` définie sur `debug`. Par exemple, si vous exécutez le Worker dans Docker, ajoutez `-e VECTOR_LOG=debug` à la commande `docker run` :
 
 ```
 docker run -i -e DD_API_KEY=<DATADOG_API_KEY> \
@@ -74,7 +98,7 @@ Si vous ne voyez pas les logs du Worker dans [Log Explorer][12], assurez-vous qu
 
 ### Logs Observability Pipelines en double {#duplicate-observability-pipelines-logs}
 
-Si vous voyez des logs Observability Pipelines en double dans [Log Explorer][7] et que votre Agent s'exécute dans un conteneur Docker, vous devez exclure les logs Observability Pipelines en utilisant la variable d'environnement `DD_CONTAINER_EXCLUDE_LOGS`. Pour Helm, utilisez `datadog.containerExcludeLogs`. Cela évite les logs en double, car le Worker envoie également ses propres logs directement à Datadog. Consultez [Collecte de logs Docker][8] ou [Définition des variables d'environnement pour Helm][9] pour plus d'informations.
+Si vous voyez des logs Observability Pipelines en double dans [Log Explorer][7] et que votre Agent s'exécute dans un conteneur Docker, vous devez exclure les logs Observability Pipelines en utilisant la variable d'environnement `DD_CONTAINER_EXCLUDE_LOGS`. Pour Helm, utilisez `datadog.containerExcludeLogs`. Cela évite les logs en double, car le Worker envoie également ses propres logs directement à Datadog. Consultez [Log Collection Docker][8] ou [Définition des variables d'environnement pour Helm][9] pour plus d'informations.
 
 ## Problèmes et erreurs du Worker {#worker-issues-and-errors}
 
@@ -84,14 +108,14 @@ Si vous essayez d'installer une nouvelle version du Worker dans une instance qui
 
 ### Le Worker ne démarre pas {#worker-is-not-starting}
 
-Si le Worker ne démarre pas, les logs du Worker ne sont pas envoyés à Datadog et ne sont pas visibles dans Log Explorer pour le dépannage. Pour afficher les logs localement, utilisez la commande suivante :
+Si le Worker ne démarre pas, les logs du Worker ne sont pas envoyés à Datadog et ne sont pas visibles dans Log Explorer pour le dépannage. Pour afficher les logs localement, utilisez la commande suivante :
 
-- Pour un environnement basé sur une VM :
+- Pour un environnement basé sur une VM :
     ```
     sudo journalctl -u observability-pipelines-worker.service -b
     ```
 
-- Pour Kubernetes :
+- Pour Kubernetes :
     ```
     kubectl logs <pod-name>
     ```
@@ -107,9 +131,56 @@ Datadog recommande de conserver le paramètre `podManagementPolicy: Parallel` pa
 
 Si vous voyez une erreur avec `certificate verify failed` et `self-signed certificate in certificate chain`, consultez [Certificats TLS][16]. Observability Pipelines n'accepte pas les certificats auto-signés car ils ne sont pas sécurisés.
 
-### Assurez-vous que votre organisation est activée pour RC {#ensure-your-organization-is-enabled-for-rc}
+### Erreurs de chargement de Remote Configuration {#remote-configuration-loading-errors}
 
-Si vous voyez l'erreur `Please ensure you organization is enabled for RC`, assurez-vous que votre clé d'API Worker affiche [Remote Configuration activé][17]. Consultez [Security considerations][19] pour obtenir des informations sur les mesures de protection mises en œuvre pour Remote Configuration.
+Le Worker utilise [Remote Configuration][17] pour charger les pipelines que vous déployez dans l'interface utilisateur d'Observability Pipelines. Si le Worker ne peut pas accéder à Remote Configuration, il continue d'exécuter son pipeline actuel et réessaie régulièrement. Si le Worker reçoit un nouveau pipeline qui ne parvient pas à se charger, il arrête le pipeline précédent. Aucune donnée ne transite par ce Worker tant qu'un pipeline n'est pas chargé avec succès.
+
+Le Worker vérifie les changements de configuration toutes les 5 secondes ; ainsi, un Worker qui ne parvient pas à joindre Datadog écrit environ 12 logs d'erreur par minute. Ce taux est attendu pour une boucle de nouvelle tentative et ne signifie pas que le problème s'aggrave. Pour déterminer si vous devez intervenir, vérifiez quelle erreur le Worker enregistre et combien de temps l'erreur persiste.
+
+**Remarque**: Utilisez les [métriques de pipeline][30] et les [moniteurs][31] pour détecter les problèmes de pipeline, et utilisez les logs d'erreur et d'avertissement du Worker pour en rechercher la cause.
+
+#### Erreurs de Remote Configuration nécessitant une action {#remote-configuration-errors-that-require-action}
+
+Effectuez l'action indiquée pour chacune des erreurs suivantes :
+
+`Fatal error, worker will now exit.`
+: **Description**: Le rechargement de la configuration a rencontré une erreur irrécupérable. Ce message apparaît généralement dans le champ `errors` d'un log `Failed to reload remote configuration.`.
+: **Impact**: Le Worker s'arrête.
+: **Action**: Enquêtez immédiatement. Vérifiez le champ `errors` dans le log et si le Worker redémarre.
+
+`Please ensure that the API key you are using is scoped for RC...` ou `Please ensure your organisation is enabled for RC...`
+: **Description**: La clé d'API ne dispose pas du périmètre Remote Configuration, ou Remote Configuration n'est pas activée pour votre organisation.
+: **Impact**: Le Worker s'arrête et ne fait pas de nouvelle tentative.
+: **Action**: Assurez-vous que Remote Configuration est [activée pour votre organisation et votre clé d'API Worker][17], puis redémarrez le Worker. Consultez [Security considerations][19] pour obtenir des informations sur les mesures de protection mises en œuvre pour Remote Configuration.
+
+`Configuration is invalid.`
+: **Description**: Le pipeline déployé a échoué à la validation.
+: **Impact**: Le pipeline précédent s'arrête et aucune donnée n'est envoyée via celui-ci. Le Worker signale `status:errored`.
+: **Action**: Vérifiez le champ `errors` dans le log pour plus de détails, puis corrigez et redéployez le pipeline dans l'interface utilisateur d'Observability Pipelines. Le Worker ne réessaie pas la version non valide, mais il charge la version valide suivante qu'il reçoit. Si le problème persiste, contactez le [support Datadog][1].
+
+`Failed to reload remote configuration.`
+: **Description** : Le nouveau pipeline a été généré mais n'a pas pu démarrer. Par exemple, un port est déjà utilisé ou un paramètre de destination n'est pas valide.
+ : **Impact** : Le pipeline précédent s'arrête et aucune donnée ne transite par ce Worker. Le Worker signale `status:errored`.
+ : **Action** : Vérifiez le champ `errors` dans le log pour plus de détails. Le Worker réessaie le même pipeline toutes les 5 secondes. Un problème temporaire, tel qu'un port brièvement utilisé, se résout de lui-même. Sinon, corrigez et redéployez le pipeline. Si le problème persiste, contactez le [support Datadog][1].
+
+`RC client wasn't initialized, will retry.`
+: **Description** : Le Worker ne parvient pas à atteindre Remote Configuration au démarrage. Le Worker réessaie toutes les 30 secondes.
+: **Impact** : Aucun pipeline ne s'exécute sur ce Worker.
+: **Action** : Si l'erreur persiste pendant plus de 5 minutes, vérifiez vos paramètres réseau, proxy, DNS et `DD_SITE`. Consultez [Ajouter des domaines à la liste d'autorisation du pare-feu][21] pour plus d'informations.
+
+`Received config is not valid JSON.`, `Received config version is invalid.` ou `Unexpected config type`
+: **Description** : Le Worker a reçu une charge utile mal formée de la part de Remote Configuration.
+: **Impact** : La modification de configuration n'est pas appliquée.
+: **Action** : Contactez le [support Datadog][1].
+
+#### Erreurs transitoires de Remote Configuration {#transient-remote-configuration-errors}
+
+N'enquêtez sur les erreurs suivantes que si elles persistent :
+
+`Failed to update remote configuration.` ou `Failed to fetch remote configuration target.`
+: **Description** : Une seule requête vers Remote Configuration a échoué en raison d'un problème réseau, d'un délai d'attente ou d'une erreur serveur.
+: **Impact** : Aucun. Le pipeline actuel continue de s'exécuter.
+: **Quand enquêter** : Lorsque l'erreur persiste pendant plus de 15 minutes ou survient sur tous les Workers en même temps. Dans ce cas, les Workers ne reçoivent pas les modifications de pipeline que vous effectuez dans l'interface utilisateur. Vérifiez que vos paramètres de pare-feu et de proxy autorisent le trafic sortant des Workers vers votre [site Datadog][32]. Consultez [Ajouter des domaines à la liste d'autorisation du pare-feu][21] pour obtenir la liste des domaines à autoriser.
 
 ### Le Worker ne reçoit pas de logs de la source {#the-worker-is-not-receiving-logs-from-the-source}
 
@@ -146,7 +217,7 @@ curl --location 'http://ab52a1d102c6f4a3c823axxx-xxxxx.us-west-2.elb.amazonaws.c
 
 La commande curl que vous utilisez est basée sur le port que vous utilisez, ainsi que sur le chemin et la charge utile attendue de votre source.
 
-**Remarque** : Consultez [Ajouter des domaines à la liste d'autorisation du pare-feu][21] pour obtenir la liste des domaines qui doivent être ajoutés à votre liste d'autorisation si vous utilisez un pare-feu.
+**Remarque** : Consultez [Ajouter des domaines à la liste d'autorisation du pare-feu][21] pour obtenir la liste des domaines qui doivent être ajoutés à votre liste d'autorisation si vous utilisez un pare-feu.
 
 ### Erreur : trop de fichiers {#too-many-files-error}
 
@@ -158,7 +229,7 @@ Si vous voyez des logs d'erreurs `Source send interrupted mid-flight; pipeline m
 
 Pour déterminer si l'interruption est due à un redémarrage ou à un arrêt du Worker, essayez de corréler l'horodatage de l'erreur avec les logs du cycle de vie du Worker, tels que `Vector has stopped`, `Shutting down...`, ou avec les événements de redémarrage de pod ou de conteneur survenus à la même période.
 
-Pour déterminer si l'erreur est due à une contre-pression, utilisez le dashboard [Observability Pipelines Overview][29] pour effectuer le dépannage. Vous pouvez filtrer par ID de pipeline, host, ID de Worker et composants. Vérifiez les points suivants :
+Pour déterminer si l'erreur est due à une contre-pression, utilisez le dashboard [Observability Pipelines Overview][29] pour effectuer le dépannage. Vous pouvez filtrer par ID de pipeline, host, ID de Worker et composants. Vérifiez les points suivants :
 
 1. Utilisation de la mémoire tampon de destination
     - Une mémoire tampon proche de sa capacité maximale est un signe de contre-pression. Envisagez de [choisir une mémoire tampon sur disque][26] ou d'augmenter la taille de la mémoire tampon pour aider à absorber les pics de trafic et atténuer la contre-pression. Consultez les [métriques de mémoire tampon][25] pour surveiller l'utilisation de la mémoire tampon.
@@ -223,7 +294,7 @@ Si vos horodatages de logs sont au format chaîne et que votre tableau Databrick
 [10]: /fr/observability_pipelines/configuration/install_the_worker/#index-your-worker-logs
 [11]: /fr/observability_pipelines/install_the_worker#uninstall-the-worker
 [12]: https://app.datadoghq.com/logs
-[13]: /fr/observability_pipelines/configuration/install_the_worker/worker_commands/
+[13]: /fr/observability_pipelines/monitoring_and_troubleshooting/worker_cli_commands/
 [14]: https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/7/html/security_guide/sec-port_forwarding#sec-Adding_a_Port_to_Redirect
 [15]: /fr/observability_pipelines/configuration/install_the_worker/advanced_worker_configurations/#enable-the-health-check-endpoint-and-the-liveness-and-readiness-probes
 [16]: /fr/observability_pipelines/sources/#tls-certificates
@@ -240,3 +311,6 @@ Si vos horodatages de logs sont au format chaîne et que votre tableau Databrick
 [27]: /fr/observability_pipelines/scaling_and_performance/best_practices_for_scaling_observability_pipelines/
 [28]: /fr/observability_pipelines/processors/sensitive_data_scanner/?tab=libraryrules#best-practices-to-optimize-performance
 [29]: https://app.datadoghq.com/dash/integration/32326/observability-pipelines-overview
+[30]: /fr/observability_pipelines/monitoring_and_troubleshooting/pipeline_usage_metrics/?tab=sources#component-metrics
+[31]: /fr/observability_pipelines/monitoring_and_troubleshooting/monitoring_pipelines/
+[32]: /fr/getting_started/site/

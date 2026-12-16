@@ -380,7 +380,7 @@ describe("buildScopeGroups: grouping", () => {
 });
 
 describe("buildScopeGroups: anchors", () => {
-  it("emits each tag's anchor once, under the first heading that lists it", () => {
+  it("emits each tag's anchor once, and numbers an anchor for a heading with none", () => {
     const groups = buildScopeGroups([
       specWith([
         { path: "/a1", tags: ["A"], summary: "A1", authZ: [["w", "x"]] },
@@ -393,8 +393,22 @@ describe("buildScopeGroups: anchors", () => {
     ).toEqual({
       "A, B": ["a", "b"],
       "A, B, C": ["c"],
-      "B, C": [],
+      "B, C": ["b-2"],
     });
+  });
+
+  it("skips a numbered heading anchor that a tag anchor already uses", () => {
+    const groups = buildScopeGroups([
+      specWith([
+        { path: "/a1", tags: ["A"], summary: "A1", authZ: [["w", "x"]] },
+        { path: "/b1", tags: ["B"], summary: "B1", authZ: [["x", "y"]] },
+        { path: "/c1", tags: ["C"], summary: "C1", authZ: [["y", "z"]] },
+        { path: "/b2", tags: ["B 2"], summary: "B2", authZ: [["b2"]] },
+      ]),
+    ]);
+    expect(
+      Object.fromEntries(groups.map((group) => [group.heading, group.anchors])),
+    ).toMatchObject({ "B 2": ["b-2"], "B, C": ["b-3"] });
   });
 
   it("adds the camelCase-split spelling as a second anchor when it differs", () => {

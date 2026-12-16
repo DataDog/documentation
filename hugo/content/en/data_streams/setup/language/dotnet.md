@@ -35,14 +35,12 @@ Starting with version 3.22.0 of the .NET tracer, Data Streams Monitoring is in a
 
 When `DD_DATA_STREAMS_ENABLED` is not set, then:
 
-* Schema tracking is disabled.
 * Data Streams is not enabled when running in a serverless environment.
 * Data Streams information is not propagated for certain messages which are too small or too large. See [Message sizes](#message-sizes) for more details.
 * Message sizes are not tracked.
 
 When `DD_DATA_STREAMS_ENABLED` is set to `true`, then:
 
-* Schema tracking is enabled.
 * Data Streams is enabled for serverless environments.
 * Data Streams information is sent for **all** messages.
 * Message sizes are tracked.

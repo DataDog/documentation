@@ -71,36 +71,44 @@ Voici une liste d'options d'amorçage, avec leurs variables d'environnement de p
 :
 : Un exemple de configuration de proxy :
 : &nbsp;&nbsp;&nbsp;&nbsp;`proxy`:<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;`enabled`: `true`<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;`https`: `https://foo.bar:3128`
-: **Description** : L'Observability Pipelines Worker peut acheminer les requêtes externes via des proxies de transfert, tels que Squid. Les proxies de transfert transmettent les requêtes client de l'Observability Pipelines Worker vers Internet. Vous pouvez les utiliser comme pare-feu web pour interdire ou autoriser certains domaines, ports ou protocoles. Les proxys de transfert ne terminent généralement pas le SSL et n'ont donc pas accès au contenu de la requête. Ils se contentent de transmettre les paquets entre le client et la destination. Les [HTTP tunnels][5] sont utilisés pour sécuriser la communication via un proxy de transfert.
-: **Notes** :
+: **Description** : L'Observability Pipelines Worker peut acheminer les requêtes externes via des proxies de transfert, tels que Squid. Les proxies de transfert transmettent les requêtes client de l'Observability Pipelines Worker vers Internet. Vous pouvez les utiliser comme pare-feu web pour interdire ou autoriser certains domaines, ports ou protocoles. Les proxys de transfert ne terminent généralement pas le SSL et n'ont donc pas accès au contenu de la requête. Ils se contentent de transmettre les paquets entre le client et la destination. Les [HTTP tunnels][5] sont utilisés pour sécuriser la communication via un proxy de transfert.
+: **Notes** :
 : <li style="list-style-type: '- '">Cette option est disponible pour Observability Pipelines Worker 2.1 et versions ultérieures.</li>
 : <li style="list-style-type: '- '">L'Observability Pipelines Worker ne peut pas acheminer les requêtes externes via des proxys inverses, tels que HAProxy et NGINX.</li>
 : <li style="list-style-type: '- '">Les <code>DD_PROXY_HTTP(S)</code> et <code>HTTP(S)_PROXY</code> variables d'environnement doivent déjà être exportées dans votre environnement pour que le Worker puisse les résoudre. Ils ne peuvent pas être ajoutés au début du script d'installation du Worker.</li>
 
 `secret`
-: **Variable d'environnement de pipeline** : Aucune
-: **Priorité** : N/A
-: **Description** : Connecte le Worker à votre gestionnaire de secrets. Consultez [Secrets Management][12] pour obtenir des informations sur la configuration.
+: **Variable d'environnement de pipeline** : Aucune
+: **Priorité** : N/A
+: **Description** : Connecte le Worker à votre gestionnaire de secrets. Consultez [Secrets Management][12] pour obtenir des informations sur la configuration.
 
 `site`
-: **Variable d'environnement de pipeline** : `DD_SITE`
-: **Priorité** : `DD_SITE`
-: **Description** : Votre site Datadog (facultatif, par défaut : `datadoghq.com`).
+: **Variable d'environnement de pipeline** : `DD_SITE`
+: **Priorité** : `DD_SITE`
+: **Description** : Votre site Datadog (facultatif, par défaut : `datadoghq.com`).
 : Consultez [Débuter avec les sites][3] pour plus d'informations.
 
 `tags: []`
-: **Variable d'environnement de pipeline** : `DD_OP_TAGS`
-: **Priorité** : `DD_OP_TAGS`
-: **Description** : Les tags sont signalés avec des métriques internes et peuvent être utilisés pour filtrer les instances d'Observability Pipelines pour les déploiements de Remote Configuration.
+: **Variable d'environnement de pipeline** : `DD_OP_TAGS`
+: **Priorité** : `DD_OP_TAGS`
+: **Description** : Les tags sont signalés avec des métriques internes et peuvent être utilisés pour filtrer les instances d'Observability Pipelines pour les déploiements de Remote Configuration.
 
 `threads`
-: **Variable d'environnement de pipeline** : `DD_OP_THREADS`
-: **Priorité** : `DD_OP_THREADS`
-: **Description** : Le nombre de threads à utiliser pour le traitement (facultatif, par défaut : le nombre de cœurs disponibles).
+: **Variable d'environnement de pipeline** : `DD_OP_THREADS`
+: **Priorité** : `DD_OP_THREADS`
+: **Description** : Le nombre de threads à utiliser pour le traitement (facultatif, par défaut : le nombre de cœurs disponibles).
 
 ## Autres options de configuration du Worker {#other-worker-configuration-options}
 
+### Attribuer un nom de host {#assign-a-hostname}
+
 Utilisez la variable d'environnement `VECTOR_HOSTNAME` pour attribuer un nom de host unique et vous aider à identifier le Worker.
+
+### Définir la limite de temps d'arrêt progressif {#set-the-graceful-shutdown-time-limit}
+
+Utilisez la variable d'environnement `DD_OP_GRACEFUL_SHUTDOWN_LIMIT_SECS` pour définir la durée pendant laquelle le Worker tente de vider les événements mis en mémoire tampon lors d'un arrêt progressif avant d'arrêter ses composants. La valeur par défaut est de 60 secondes. Consultez [Arrêt progressif et vidage][14] pour plus d'informations.
+
+**Remarque** : La variable d'environnement `DD_OP_GRACEFUL_SHUTDOWN_LIMIT_SECS` est disponible pour les versions 2.19.0 et ultérieures du Worker.
 
 ## Activer l'endpoint de check de santé ainsi que les sondes d'activité et de disponibilité {#enable-the-health-check-endpoint-and-the-liveness-and-readiness-probes}
 
@@ -133,3 +141,4 @@ api:
 [11]: /fr/remote_configuration/#security-considerations
 [12]: /fr/observability_pipelines/configuration/secrets_management/
 [13]: /fr/observability_pipelines/scaling_and_performance/best_practices_for_scaling_observability_pipelines/#load-balancer-configurations
+[14]: /fr/observability_pipelines/scaling_and_performance/buffering_and_backpressure/#graceful-shutdown-and-draining

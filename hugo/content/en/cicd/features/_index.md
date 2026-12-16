@@ -1,6 +1,10 @@
 ---
 title: CI/CD Optimization Features
 description: "Explore the features that help you optimize your CI/CD pipelines and test suites."
+cascade:
+    algolia:
+        rank: 70
+        tags: ['ci test', 'ci tests', 'test optimization', 'test visibility', 'failed test', 'flaky test', 'supported features']
 ---
 
 Explore the features that help you optimize your CI pipelines and testing processes.

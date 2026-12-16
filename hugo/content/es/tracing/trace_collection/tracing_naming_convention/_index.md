@@ -2,74 +2,75 @@
 further_reading:
 - link: logs/log_configuration/attributes_naming_convention
   tag: Documentación
-  text: Más información sobre los atributos estándar de Log Management
-- link: /real_user_monitoring/browser/data_collected
+  text: Aprenda más sobre los atributos estándar para Log Management
+- link: /real_user_monitoring/setup/data_collected/?platform=browser
   tag: Documentación
-  text: Datos recopilados para el navegador RUM
+  text: Datos recopilados para RUM Browser
 - link: /tracing/trace_explorer/query_syntax/
   tag: Documentación
-  text: Aprender a explorar tus trazas
-title: Semántica de span tags
+  text: Aprenda a explorar sus trazas
+title: Semántica de etiquetas de tramo
 ---
+## Descripción general {#overview}
 
-## Información general
+Los [Datadog SDKs][1] proporcionan soporte inmediato para instrumentar una variedad de bibliotecas.
+Estas instrumentaciones generan tramos para representar unidades lógicas de trabajo en sistemas distribuidos.
+Cada tramo consiste en [etiquetas de tramo][2] para proporcionar información adicional sobre la unidad de trabajo que ocurre en el sistema. Las convenciones de nomenclatura describen el nombre y el contenido que se pueden utilizar en los eventos de tramo.
 
-Las [bibliotecas de rastreo de Datadog][1] proporcionan compatibilidad predefinida para instrumentar una variedad de librerías.
-Estas instrumentaciones generan tramos (spans) para representar unidades lógicas de trabajo en sistemas distribuidos.
-Cada tramo (span) consta de [etiquetas (tags) de tramo][2] para proporcionar información adicional sobre la unidad de trabajo que se realiza en el sistema. Las convenciones de nomenclatura describen el nombre y el contenido que puedes utilizar en eventos de tramo.
+<div class="alert alert-info">Para encontrar una lista completa de todas las etiquetas de tramo, los atributos reservados y las convenciones de nomenclatura, consulte <a href="/standard-attributes/?product=apm">Atributos estándar predeterminados.</a></div>
 
-<div class="alert alert-info">Para encontrar una lista completa de todas las span tags, atributos reservados y convenciones de nomenclatura, consulta <a href="/standard-attributes/?product=apm">Atributos estándar por defecto.</a></div>
+## Convenciones de nomenclatura de las etiquetas de tramo {#span-tag-naming-conventions}
 
-## Convenciones de nomenclatura de etiqueta de tramo
+Existe una variedad de etiquetas de tramo para describir el trabajo que ocurre en el sistema. Por ejemplo, existen etiquetas de tramo para describir los siguientes dominios:
 
-Existe una gran variedad de span tags para describir el trabajo que se realiza en el sistema. Por ejemplo, existen span tags para describir los siguientes ámbitos:
+- **Reservado**: Atributos que siempre están presentes en todos los tramos.
+- **Núcleo**: Instrumentación utilizada y el tipo de operación.
+- **Comunicaciones de red**: Unidades de trabajo correspondientes a comunicaciones de red.
+- **Solicitudes HTTP**: Tramos de cliente y servidor HTTP.
+- **Base de datos**: Tramos de base de datos.
+- **Cola de mensajes**: Tramos de sistemas de mensajería.
+- **Llamadas a procedimientos remotos**: Tramos correspondientes a llamadas a procedimientos remotos como RMI o gRPC.
+- **Errores**: Errores asociados con los tramos.
 
-- **Reservados**: atributos que siempre están presentes en todos los tramos.
-- **Principal**: instrumentación utilizada y el tipo de operación.
-- **Comunicaciones de red**: unidades de trabajo correspondientes a comunicaciones de red.
-- **Solicitudes HTTP**: tramos de cliente HTTP y servidor.
-- **Base de datos**: tramos de base de datos.
-- **Cola de mensajes**: tramos de sistema de mensajería.
-- **Llamadas a procedimientos remotos**: tramos correspondiente a llamadas a procedimientos remotos, como RMI o gRPC.
-- **Errores**: errores asociados a tramos.
+Para obtener más información, consulte [Atributos estándar predeterminados][6].
 
-Para más información, consulta [Atributos estándar por defecto][6].
+## Etiquetas de tramo y atributos de tramo {#span-tags-and-span-attributes}
 
-## Etiquetas de tramo y atributos de tramo
+Las etiquetas de tramo y los atributos de tramo son conceptos similares pero distintos:
 
-Las span tags y los atributos de tramo son conceptos similares, pero distintos:
+- [Las etiquetas de tramo](#span-tags) proporcionan contexto relacionado con el tramo. Por ejemplo, etiquetas de servidor o de contenedor en la infraestructura en la que se ejecuta el servicio.
+- [Los atributos de tramo](#span-attributes) son el contenido del tramo, recopilado con instrumentación automática o manual en la aplicación.
 
-- Las [span tags](#span-tags) son el contexto alrededor del tramo.
-- Los [atributos de tramo](#span-attributes) son el contenido del tramo.
+### Etiquetas de tramo {#span-tags}
 
-### Etiquetas de tramo
+Las etiquetas de tramo proporcionan contexto relacionado con el tramo. Por ejemplo, etiquetas de servidor o de contenedor en la infraestructura en la que se ejecuta el servicio. Otros ejemplos son:
 
-Las span tags son el contexto que rodea al tramo. Algunos ejemplos son:
-
-- **Etiquetas de host**: `hostname`, `availability-zone`, `cluster-name`
+- **Etiquetas de servidor**: `hostname`, `availability-zone`, `cluster-name`
 - **Etiquetas de contenedor**: `container_name`, `kube_deployment`, `pod_name`
 
-Las etiquetas suelen enriquecerse a partir de otras fuentes de datos, como etiquetas procedentes de host, contenedor o catálogo de servicios. Estas etiquetas se añaden al tramo para describir el contexto. Por ejemplo, las etiquetas pueden describir las propiedades de host y contenedor de las que procede el tramo, o las propiedades de servicio de las que se emite el tramo.
+La lista de etiquetas añadidas se puede encontrar para [Kubernetes][7], [Docker][8] y [Amazon ECS][9].
 
-Para encontrar span tags en Datadog, ve a la pestaña **Infrastructure** (Infraestructura) en el panel lateral Trace (traza):
+Las etiquetas generalmente se enriquecen a partir de otras fuentes de datos, como las etiquetas obtenidas del servidor, el contenedor o Catalog. Estas etiquetas se añaden al tramo para describir el contexto. Por ejemplo, las etiquetas podrían describir las propiedades del servidor y del contenedor del que proviene el tramo, o las propiedades de los servicios desde los que se emite el tramo.
 
-{{< img src="/tracing/attributes/span-tags.png" alt="Etiquetas de tramo en la pestaña Infraestructura." style="width:100%;" >}}
+Para encontrar etiquetas de tramo en Datadog, vaya a la pestaña {{< ui >}}Infrastructure{{< /ui >}} en el panel lateral de Trace:
 
-### Atributos de tramo
+{{< img src="/tracing/attributes/span-tags.png" alt="Etiquetas de tramo en la pestaña Infrastructure." style="width:100%;" >}}
 
-Los atributos de tramo son el contenido del tramo. Algunos ejemplos son:
+### Atributos de tramo {#span-attributes}
+
+Los atributos de tramo son el contenido del tramo, recopilado con instrumentación automática o manual en la aplicación. Algunos ejemplos incluyen:
 
 - `http.url`
 - `http.status_code`
 - `error.message`
 
-Para consultar los atributos de tramo, utiliza el carácter `@` seguido del nombre del atributo en la casilla de búsqueda. Por ejemplo, `@http.url`.
+Para consultar atributos de tramo, use el carácter `@` seguido del nombre del atributo en el cuadro de búsqueda. Por ejemplo, `@http.url`.
 
-Para encontrar los atributos de tramo en Datadog, ve a la pestaña **Info** (Información) en el panel lateral Trace (Traza):
+Para encontrar atributos de tramo en Datadog, vaya a la pestaña {{< ui >}}Info{{< /ui >}} en el panel lateral de Trace:
 
-{{< img src="/tracing/attributes/span-attributes.png" alt="Atributos de tramo en la pestaña Información." style="width:100%;" >}}
+{{< img src="/tracing/attributes/span-attributes.png" alt="Atributos de tramo en la pestaña Info." style="width:100%;" >}}
 
-## Leer más
+## Lecturas adicionales {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
@@ -79,3 +80,6 @@ Para encontrar los atributos de tramo en Datadog, ve a la pestaña **Info** (Inf
 [4]: /es/tracing/setup_overview/configure_data_security/
 [5]: /es/tracing/trace_collection/library_config/
 [6]: /es/standard-attributes/?product=apm
+[7]: /es/containers/kubernetes/tag/
+[8]: /es/containers/docker/tag/
+[9]: /es/containers/amazon_ecs/tags/
