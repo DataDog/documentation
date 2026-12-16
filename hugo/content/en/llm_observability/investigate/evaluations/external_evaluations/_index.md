@@ -94,7 +94,22 @@ To submit evaluations for <a href="/llm_observability/instrument/otel_instrument
 - <code>trace_id</code>: Use the 32-character lowercase hexadecimal trace ID from OpenTelemetry as is, including any leading zeros.
 - <code>span_id</code>: Convert the OpenTelemetry hexadecimal span ID to a decimal string, for example with <code>str(int(hex_span_id, 16))</code> in Python.
 
+To join by span and trace ID, set `join_on.span` on the evaluation metric.
+
+{{< code-block lang="json" >}}
+{
+  "join_on": {
+    "span": {
+      "span_id": "1311768467463790320",
+      "trace_id": "0000a0c8e6a948a69d75bead2d872afe"
+    }
+  }
+}
+{{< /code-block >}}
+
 ### Example
+
+This request joins the evaluation by tag.
 
 {{< code-block lang="json" >}}
 {
