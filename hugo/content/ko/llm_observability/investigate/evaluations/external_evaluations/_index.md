@@ -10,26 +10,29 @@ description: Python SDK 또는 Agent Observability API를 사용하여 Agent Obs
   지정 평가를 제출하고 응답 품질을 추적하세요.
 further_reading:
 - link: /llm_observability/investigate/evaluations/evaluation_developer_guide
-  tag: 문서
+  tag: 설명서
   text: 사용자 지정 평가자 구축하기
 - link: /llm_observability/setup/sdk
-  tag: 문서
+  tag: 설명서
   text: Python용 Agent Observability SDK 소개
 - link: /llm_observability/setup/api
-  tag: 문서
+  tag: 설명서
   text: 평가 API에 대해 알아보기
 - link: /llm_observability/investigate/evaluations/external_evaluations/nemo
-  tag: 문서
+  tag: 설명서
   text: NVIDIA NeMo에서 평가 제출하기
 - link: /llm_observability/investigate/evaluations/end_user_feedback
-  tag: 문서
+  tag: 설명서
   text: 최종 사용자 피드백 제출하기
+- link: https://www.datadoghq.com/blog/jev-evals-agent-observability/
+  tag: 블로그
+  text: Datadog Agent Observability에서 평가에 TypeSafe의 Jev 사용
 title: 외부 평가
 ---
 ## 개요 {#overview}
 
 평가는 LLM 애플리케이션 응답의 품질을 측정합니다.
-Agent Observability는 트레이스에 대한 몇 가지 기본 제공 평가를 제공하며, Datadog의 [SDK](#submitting-evaluations-with-the-sdk) 또는 [Agent Observability API](#submitting-evaluations-with-the-api)를 사용하여 자체 평가를 Agent Observability에 제출할 수 있습니다. 평가 레이블에 다음 명명 규칙을 사용하세요.
+Agent Observability는 트레이스에 대한 몇 가지 기본 제공 평가자를 제공하며 Datadog의 [SDK](#submitting-evaluations-with-the-sdk) 또는 [Agent Observability API](#submitting-evaluations-with-the-api)를 사용하여 자체 평가를 Agent Observability에 제출할 수도 있습니다. 평가 레이블에 다음 명명 규칙을 사용하세요.
 
 * 평가 레이블은 문자로 시작해야 합니다.
 * 평가 레이블에는 ASCII 영숫자 또는 밑줄만 포함되어야 합니다.
@@ -49,7 +52,7 @@ Agent Observability는 트레이스에 대한 몇 가지 기본 제공 평가를
 
 Agent Observability SDK는 트레이싱된 LLM 애플리케이션이 Agent Observability에 외부 평가를 제출할 수 있도록 돕는 `LLMObs.submit_evaluation()` 및 `LLMObs.export_span()` 메서드를 제공합니다. 자세한 내용은 [Python][3] 또는 [Node.js][4] SDK 문서를 참조하세요.
 
-<div class="alert alert-info">풍부한 결과 메타데이터를 포함하는 재사용 가능한 클래스 기반 평가자를 구축하려면 <a href="/llm_observability/investigate/evaluations/evaluation_developer_guide/">평가 개발자 가이드</a>를 참조하세요.</div>
+<div class="alert alert-info">풍부한 결과 메타데이터를 포함하는 재사용 가능한 클래스 기반 평가자를 구축하려면 <a href="/llm_observability/investigate/evaluations/evaluation_developer_guide/">평가자 개발자 가이드</a>를 참조하세요.</div>
 
 ### 예시 {#example}
 
@@ -84,7 +87,7 @@ def llm_call():
 
 ## API를 사용한 외부 평가 제출 {#submitting-external-evaluations-with-the-api}
 
-Agent Observability에서 제공하는 평가 API를 사용하여 스팬, 트레이스 또는 세션과 관련된 평가를 Datadog으로 전송할 수 있습니다. API 사양에 대한 자세한 내용은 [Evaluations API][2]를 참조하세요. 재사용 가능한 평가자를 구축하려면 [Evaluation Developer Guide][5]를 참조하세요.
+Agent Observability에서 제공하는 평가 API를 사용하여 스팬, 트레이스 또는 세션과 관련된 평가를 Datadog으로 전송할 수 있습니다. API 사양에 대한 자세한 내용은 [Evaluations API][2]를 참조하세요. 재사용 가능한 평가자를 구축하려면 [평가자 개발자 가이드][5]를 참조하세요.
 
 <a href="/llm_observability/instrument/otel_instrumentation">OpenTelemetry 스팬</a>에 대한 평가를 Evaluations API로 직접 제출하려면 평가에 <code>source:otel</code> 태그를 포함해야 합니다. 또한, <code>span_id</code> 및 <code>trace_id</code> 값은 **10진수** 문자열로 제공되어야 합니다. OpenTelemetry 계측에서 16진수 ID를 생성하는 경우, 제출하기 전에 10진수로 변환하세요. 예를 들어, Python에서는 다음과 같습니다. <code>str(int(hex_span_id, 16))</code>.
 

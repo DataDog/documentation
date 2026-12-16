@@ -173,3 +173,77 @@ entries:
       - UpdateSavedFilterAttributes
       - UpdateVariantForFeatureFlag
     title: Use JSONAPIErrorResponse for 429 TooManyRequestsResponse schemas
+  - change_type: modified
+    date: '2026-12-07'
+    link: https://github.com/DataDog/documentation/pull/42513
+    operations:
+      - CreateFeatureFlagsEnvironment
+      - GetFeatureFlagsEnvironment
+      - ListFeatureFlagsEnvironments
+      - UpdateFeatureFlagsEnvironment
+    title: Add Terraform ownership status to Feature Flags environment responses
+  - change_type: modified
+    date: '2026-12-07'
+    link: https://github.com/DataDog/documentation/pull/42531
+    operations:
+      - ArchiveFeatureFlag
+      - CreateFeatureFlag
+      - CreateVariantForFeatureFlag
+      - DeleteVariantFromFeatureFlag
+      - GetFeatureFlag
+      - ListFeatureFlagHistory
+      - ListFeatureFlags
+      - UnarchiveFeatureFlag
+      - UpdateFeatureFlag
+      - UpdateVariantForFeatureFlag
+    title: Document variants and Terraform attribution on feature flag updates
+  - change_type: added
+    date: '2026-12-09'
+    link: https://github.com/DataDog/documentation/pull/41611
+    operations:
+      - ApplyFlagSuggestion
+      - ApproveFlagSuggestion
+      - CreateFlagSuggestion
+      - DeleteFlagSuggestion
+      - GetFlagSuggestion
+      - RejectFlagSuggestion
+      - UpdateFeatureFlagApprovals
+    title: Document Feature Flag updates and approvals
+  - change_type: modified
+    date: '2026-12-09'
+    link: https://github.com/DataDog/documentation/pull/41611
+    operations:
+      - ArchiveFeatureFlag
+      - CreateAllocationsForFeatureFlagInEnvironment
+      - CreateFeatureFlag
+      - DeleteVariantFromFeatureFlag
+      - DisableFeatureFlagEnvironment
+      - EnableFeatureFlagEnvironment
+      - GetFeatureFlag
+      - ListFeatureFlagHistory
+      - ListFeatureFlags
+      - UnarchiveFeatureFlag
+      - UpdateAllocationsForFeatureFlagInEnvironment
+      - UpdateFeatureFlag
+      - UpdateVariantForFeatureFlag
+    title: Document Feature Flag updates and approvals
+  - change_type: added
+    date: '2026-12-10'
+    link: https://github.com/DataDog/documentation/pull/42627
+    operations:
+      - CreateSavedFilter
+      - ListSavedFilters
+    title: Add Create a saved filter and List saved filters endpoints
+  - change_type: added
+    date: '2026-12-14'
+    link: https://github.com/DataDog/documentation/pull/42881
+    operations:
+      - ArchiveSavedFilter
+    title: publish saved-filter archive API
+  - change_type: modified
+    date: '2026-12-14'
+    link: https://github.com/DataDog/documentation/pull/42166
+    operations:
+      - ExportFeatureFlagHistory
+      - ListFeatureFlagHistory
+    title: Fix the 403 response schema for feature flag history

@@ -395,6 +395,8 @@ site_support_ids:
       - /integrations/nebius-cloud/**
   network_config_management:
     regions: [gov, gov2]
+  network_config_management_rollback:
+    regions: [gov, gov2]
   network_l1_l7_map:
     regions: [gov, gov2]
   on-call:
@@ -506,10 +508,10 @@ site_support_ids:
       - /infrastructure/storage_management/**
   stripe_projects:
     regions: [us3, us5, eu, gov, gov2, ap1, ap2, uk1]
-  supported_deployment_types:
+  coverage_data_collection_methods:
     regions: [gov, gov2]
     url_paths:
-      - /security/cloud_security_management/setup/supported_deployment_types/**
+      - /security/cloud_security_management/setup/coverage_data_collection_methods/**
   synthetics_email_validation:
     regions: [gov, gov2]
   synthetics_safari:

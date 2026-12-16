@@ -146,3 +146,26 @@ entries:
       - ValidateMonitor
       - ValidateMonitorUserTemplate
     title: Use JSONAPIErrorResponse for 429 TooManyRequestsResponse schemas
+  - change_type: modified
+    date: '2026-12-08'
+    link: https://github.com/DataDog/documentation/pull/42509
+    operations:
+      - CreateMonitorNotificationRule
+      - GetMonitorNotificationRule
+      - GetMonitorNotificationRules
+      - UpdateMonitorNotificationRule
+    title: Add bundle_config.enabled to Monitor Notification Rule
+  - change_type: modified
+    date: '2026-12-10'
+    link: https://github.com/DataDog/documentation/pull/42599
+    operations:
+      - CreateMonitor
+      - GetMonitor
+      - ListMonitors
+      - MuteAllMonitors
+      - MuteMonitor
+      - UnmuteMonitor
+      - UpdateMonitor
+      - ValidateExistingMonitor
+      - ValidateMonitor
+    title: Retain deprecated per-run alerting fields and document enablement
