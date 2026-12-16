@@ -13,28 +13,18 @@ further_reading:
   text: "Journey Monitoring"
 ---
 
-<!--
-  DRAFT for DOCS-16457. Open questions for the PM before publishing:
-  - Regions: which Datadog sites support the Health Overview? (The feature announcement says all sites, to confirm.)
-  - Permissions: which permissions are required to view the page?
-  - Breach definition: when does a test suite count as breached, and is it counted once per week or once per breach?
-  - Edited SLOs: if a user changes the SLO target or time window, does the Health Overview use the edited values?
-  - Filters: confirm what the Service, Teams, and Env filters do alongside View by.
-  - Screenshots for each section (the feature announcement screenshots are from staging and include employee names).
--->
-
 ## Overview
 
-The Health Overview shows how reliable your teams, services, and environments have been over time. It's based on the [service level objectives (SLOs)][1] that Datadog creates for each test suite. Use it to spot reliability trends, compare parts of your organization, and decide where to invest.
+Use the Health Overview to see how reliable your test suites have been over time, grouped by team, service, or environment. It shows which groups breach their [service level objectives (SLOs)][1] most often, how that changes week by week, and which tests caused the breaches.
 
-The page goes from a high-level view to the details:
+Key features include:
 
 - **Rankings** show which test suites, teams, services, or environments stand out for reliability and real-user traffic.
 - **Breakdown over time** compares the number of breached test suites week by week.
 - **SLO status by test suite** compares the test suites in one team, service, or environment over time.
 - **SLO details** show the target, remaining error budget, uptime, and the tests that contributed most to downtime.
 
-<!-- TODO: Add an overview screenshot of the Health Overview page. -->
+{{< img src="synthetics/test_suites/test_suites_health_overview.png" alt="The Health Overview page, with a banner showing the share of tests in test suites, View by options and a time range selector, and rankings of test suites by traffic and remaining error budget." style="width:100%;" >}}
 
 ## Requirements
 
@@ -75,9 +65,9 @@ When you view by {{< ui >}}Test Suites{{< /ui >}}:
 
 | Ranking | Description |
 |---|---|
-| {{< ui >}}Lowest remaining error budget{{< /ui >}} | The test suites whose reliability is furthest from their SLO target. |
-| {{< ui >}}Highest remaining error budget{{< /ui >}} | The test suites whose reliability has most consistently exceeded their SLO target. |
-| {{< ui >}}Highest traffic{{< /ui >}} | The breached test suites with the most real-user traffic. |
+| {{< ui >}}Highest traffic{{< /ui >}} | The breached test suites with the most real-user traffic, with their median remaining error budget. |
+| {{< ui >}}Lowest remaining error budget{{< /ui >}} | The test suites with the lowest median remaining error budget, where reliability is furthest from the SLO target. |
+| {{< ui >}}Highest remaining error budget{{< /ui >}} | The test suites with the highest median remaining error budget, where reliability has most consistently exceeded the SLO target. |
 
 The {{< ui >}}Highest traffic{{< /ui >}} ranking uses up to 30 days of traffic data and requires [Journey Monitoring][3].
 
