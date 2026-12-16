@@ -94,10 +94,10 @@ Tools define what the agent can do. An agent can use only the tools that you ena
 Available tools include:
 
 - Actions from the Datadog [Action Catalog][7], including [HTTP requests][12] that connect to any API
-- The Datadog MCP Server, which is enabled by default for every agent
+- The [Datadog MCP Server][8], which is enabled by default for every agent
 - Third-party or custom MCP servers
 
-You manage tool access on a per-agent basis. Agent Builder doesn't support organization-wide allowlists or denylists for agent tools.
+You manage tool access for each agent individually. Bits Agent Builder doesn't support organization-wide allowlists or denylists for agent tools.
 
 #### Add a tool
 
@@ -170,19 +170,21 @@ To add an agent step to a workflow or app:
 1. Add the {{< ui >}}Run Agent{{< /ui >}} step from the action catalog.
 1. Select which agent to run.
 1. Write the {{< ui >}}Run instructions{{< /ui >}}—the prompt the agent receives each time it runs. Use variables such as `{{Source.form}}` to pass in trigger data.
-1. (Optional) For {{< ui >}}Conversation ID{{< /ui >}}, pass a conversation ID to let the agent retain context across multiple workflow runs. By default, each Run Agent invocation is a standalone, single-turn execution. Multi-turn sessions are subject to the same context window limits as the chat UI.
+1. (Optional) To let the agent retain context across multiple workflow runs, enter a {{< ui >}}Conversation ID{{< /ui >}}. Without one, each Run Agent invocation is a standalone, single-turn execution. Multi-turn sessions are subject to the same context window limits as the chat UI.
 1. (Optional) For {{< ui >}}Output schema{{< /ui >}}, define a JSON schema for the agent's response. When set, the agent structures its output to match the schema for use in downstream steps. For example, you can define a schema with a `requestType` field, then branch on `Run Agent.finalResponse.requestType` in an If condition step.
 
    {{< img src="/actions/agents/output-schema-example.png" alt="A workflow using output schema to branch on agent response fields" style="width:100%;" >}}
 
 ### Require approval before an agent takes action
 
-Agent Builder doesn't have a built-in approval step for individual tool calls. To require a person to approve an action before it runs, run the agent from a workflow. Then, add an approval step between the agent and the action, such as the Slack {{< ui >}}Make a decision{{< /ui >}} action:
+Bits Agent Builder doesn't have a built-in approval step for individual tool calls. To require a person to approve an action before it runs, run the agent from a workflow. Then, add an approval step between the agent and the action, such as the Slack {{< ui >}}Make a decision{{< /ui >}} action:
 
 1. In the agent's configuration, add only the tools that the agent needs to investigate. Don't add the tools that take the action.
 1. In the workflow, add the {{< ui >}}Run Agent{{< /ui >}} step. In its {{< ui >}}Output schema{{< /ui >}} field, define fields for the action that the agent recommends, such as `action` and `target`.
-1. (Optional) If the agent's output doesn't match the schema, `finalResponse` is empty. To stop the workflow in that case, add an If condition step after the {{< ui >}}Run Agent{{< /ui >}} step that checks for a value in `finalResponse`.
-1. After the {{< ui >}}Run Agent{{< /ui >}} step, add the Slack {{< ui >}}Make a decision{{< /ui >}} action. By default, this action has {{< ui >}}Approve{{< /ui >}} and {{< ui >}}Reject{{< /ui >}} buttons, and each button has its own branch. In {{< ui >}}Prompt text{{< /ui >}}, include the output schema fields that describe the agent's recommendation. Prompt text is limited to 3,000 characters, so avoid including the agent's full response.
+1. (Optional) To stop the workflow when the agent's output doesn't match the schema, add an If condition step after the {{< ui >}}Run Agent{{< /ui >}} step that checks for a value in `finalResponse`. When the output doesn't match the schema, `finalResponse` is empty.
+1. After the {{< ui >}}Run Agent{{< /ui >}} step, or in the If condition's true branch, add the Slack {{< ui >}}Make a decision{{< /ui >}} action. In {{< ui >}}Prompt text{{< /ui >}}, include the output schema fields that describe the agent's recommendation. Prompt text is limited to 3,000 characters, so don't include the agent's full response.
+
+   By default, the action has {{< ui >}}Approve{{< /ui >}} and {{< ui >}}Reject{{< /ui >}} buttons, each with its own branch.
 1. Under {{< ui >}}Approve{{< /ui >}}, add the steps that take the action. Use the output schema fields as their inputs, such as `{{ Steps.Run_Agent.finalResponse.action }}`.
 1. (Optional) Under {{< ui >}}Reject{{< /ui >}}, add a step that notifies your team, such as the Slack {{< ui >}}Send message{{< /ui >}} action.
 
