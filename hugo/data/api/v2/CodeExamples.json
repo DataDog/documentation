@@ -1343,6 +1343,20 @@
       "description": "Update organization handle returns \"OK\" response"
     }
   ],
+  "CreateTelemetryQuota": [
+    {
+      "group": "governance_console",
+      "suffix": "",
+      "description": "Create a telemetry quota returns \"Created\" response"
+    }
+  ],
+  "UpdateTelemetryQuota": [
+    {
+      "group": "governance_console",
+      "suffix": "",
+      "description": "Update a telemetry quota returns \"OK\" response"
+    }
+  ],
   "UpdateIPAllowlist": [
     {
       "group": "ip_allowlist",
