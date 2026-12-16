@@ -7,13 +7,13 @@ description: 메트릭 값을 사용자 정의 임계값과 비교
 further_reading:
 - link: /monitors/notify/
   tag: 설명서
-  text: 모니터링 알림 설정
+  text: 모니터 알림 설정하기
 - link: /monitors/downtimes/
   tag: 설명서
-  text: 모니터링 음소거를 위한 가동 중지 예약
+  text: 모니터 뮤트를 위한 가동 중지 예약
 - link: /monitors/status/
   tag: 설명서
-  text: 모니터링 상태 확인
+  text: 모니터 상태 확인
 - link: /monitors/types/change-alert
   tag: 설명서
   text: 변경 경보 모니터링 문제 해결
@@ -23,20 +23,27 @@ title: 메트링 모니터링
 
 메트릭 모니터링은 지속적인 데이터 스트림에 유용합니다. Datadog에 전송된 모든 메트릭은 주어진 기간 동안 임계값을 초과하면 경보가 발생할 수 있습니다.
 
-Datadog에서 메트릭 모니터링을 생성하려면 [**Monitors > New Monitor**][1]로 이동하여 **Metric** 모니터링 유형을 선택하세요.
+Datadog에서 메트릭 모니터를 생성하려면 [{{< ui >}}Monitors{{< /ui >}} > {{< ui >}}New Monitor{{< /ui >}}][1]로 이동하여 {{< ui >}}Metric{{< /ui >}} 모니터 유형을 선택합니다.
 
 ## 탐지 방법 선택 {#choose-the-detection-method}
 
 {{< tabs >}}
 {{% tab "임계값" %}}
 
-임계값 알림은 메트릭 값을 정적 임계값과 비교합니다.
+임계값 알림은 메트릭 값을 정적 임계값 또는 상대 임계값과 비교합니다. 정적 임계값은 고정된 숫자입니다. 상대 임계값은 동일한 쿼리의 과거 기준선에 맞게 조정됩니다.
 
 각 경보 평가 시, Datadog은 선택한 기간 동안의 평균, 최소, 최대 또는 합계를 계산한 후, 해당 값이 임계값보다 큰지, 작은지, 같은지 또는 같지 않은지를 확인합니다. 이는 예상 값을 알고 있는 표준 경보 케이스를 위한 것입니다. [분포 메트릭 유형][1]은 선택한 기간 동안 백분위를 계산하는 추가 임계값 옵션을 제공합니다.
 
 자세한 내용은 [경보 조건 설정](#set-alert-conditions) 섹션을 참조하세요.
 
+{{< callout url="#" btn_hidden="true" header="미리 보기" >}}
+상대 임계값은 Preview 상태입니다.
+{{< /callout >}}
+
+상대 임계값은 분포 메트릭에 대한 백분위수 집계를 포함하여 평가 및 과거 창에 대해 서로 다른 집계를 사용할 수 있습니다. 예시 및 Preview 제한 사항은 [상대 임계값][2]을 참조하세요.
+
 [1]: /ko/metrics/distributions/
+[2]: /ko/monitors/guide/relative-thresholds/
 {{% /tab %}}
 {{% tab "변경" %}}
 
@@ -164,17 +171,19 @@ Datadog에 보고되는 모든 메트릭은 모니터링에 사용할 수 있습
 
 값이 0과 1 사이인 경우 소수점 앞에 0이 필요합니다. 예를 들어, `0.3`입니다.
 
+정적 및 상대 임계값 설정은 [모니터 구성의 임계값][9]을 참조하세요.
+
 ### 고급 경보 조건 {#advanced-alert-conditions}
 
 #### 데이터 창 {#data-window}
 
-`Require` 또는 `Do not require` 평가를 위한 전체 데이터 창입니다.
+평가에 사용할 전체 데이터 창을 {{< ui >}}Require{{< /ui >}} 또는 {{< ui >}}Do not require{{< /ui >}}.
 
 이 설정을 사용하면 알림 엔진이 모니터링을 평가 후보로 간주하는 시점을 변경할 수 있습니다.
 
-**필요하지 않음**(기본값): monitor는 인식되는 즉시 평가됩니다. 데이터 포인트가 희소할 수 있는 경우 이 값을 사용하는 것을 고려하세요. 이 구성으로 monitor는 평가 타임프레임에 단일 데이터 포인트가 있는 경우에도 평가됩니다.
+{{< ui >}}Do not require{{< /ui >}} (기본값): 모니터는 인식되는 즉시 평가됩니다. 데이터 포인트가 희소할 수 있는 경우 이 값을 사용하는 것을 고려하세요. 이 구성으로 monitor는 평가 타임프레임에 단일 데이터 포인트가 있는 경우에도 평가됩니다.
 
-**필요함**: monitor는 평가 창이 `filled` 데이터로 간주될 때까지 평가되지 않습니다. 전체 평가 타임프레임에 데이터가 있을 경우 알림을 받으려면 이 옵션을 사용하세요.
+{{< ui >}}Require{{< /ui >}}: 평가 창이 데이터로 `filled` 상태가 될 때까지 모니터를 평가하지 않습니다. 전체 평가 타임프레임에 데이터가 있을 경우 알림을 받으려면 이 옵션을 사용하세요.
 
 평가 타임프레임이 `filled` 데이터로 채워져 있는지 정의하려면 해당 타임프레임을 더 작은 버킷으로 분할합니다.
 
@@ -209,7 +218,7 @@ Datadog에 보고되는 모든 메트릭은 모니터링에 사용할 수 있습
 
 ## 알림 {#notifications}
 
-**알림 및 자동화 구성** 섹션에 대한 지침은 [알림][7] 및 [모니터링 구성][8] 페이지를 참조하세요.
+{{< ui >}}Configure notifications and automations{{< /ui >}} 섹션에 대한 지침은 [Notifications][7] 및 [모니터 구성][8] 페이지를 참조하세요.
 
 ## 추가 자료 {#further-reading}
 
@@ -222,3 +231,4 @@ Datadog에 보고되는 모든 메트릭은 모니터링에 사용할 수 있습
 [6]: /ko/monitors/configuration/#advanced-alert-conditions
 [7]: /ko/monitors/notify/
 [8]: /ko/monitors/configuration/?tab=thresholdalert#configure-notifications-and-automations
+[9]: /ko/monitors/configuration/?tab=thresholdalert#thresholds

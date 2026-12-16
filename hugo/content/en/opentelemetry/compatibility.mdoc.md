@@ -150,6 +150,7 @@ point the frontmatter at them, and update each row.
 -
   {% if and(equals($otel_sdk, "datadog_sdk"), includes($otel_destination, ["agents_collector", "datadog_agent"])) %}{% x/ %}{% /if %}
   {% if and(equals($otel_sdk, "upstream_otel_sdk"), includes($otel_destination, ["agents_collector", "datadog_agent"])) %}{% x/ %} {% tooltip contents="Doesn't include SQL query-level monitoring, which needs a DDOT SDK." %}Partial{% /tooltip %}{% /if %}
+  {% if and(equals($otel_sdk, "upstream_otel_sdk"), equals($otel_destination, "ddot_collector")) %}{% tooltip contents="Works when you also run the Datadog Agent alongside the DDOT Collector. Doesn't include SQL query-level monitoring, which needs a DDOT SDK." %}With Agent{% /tooltip %}{% /if %}
   {% if and(equals($otel_sdk, "ddot_sdk"), equals($otel_destination, "ddot_collector")) %}{% tooltip contents="Needs the Datadog Agent to monitor your databases. The Datadog Agent can run on your database hosts instead of your application hosts." %}With Agent{% /tooltip %}{% /if %}
   {% if and(equals($otel_sdk, "ddot_sdk"), equals($otel_destination, "upstream_otel_collector")) %}{% tooltip contents="Needs the Datadog Agent to monitor your databases. The Datadog Agent can run on your database hosts instead of your application hosts." %}With Agent{% /tooltip %}{% /if %}
 ---
@@ -228,7 +229,7 @@ point the frontmatter at them, and update each row.
   {% if and(equals($otel_sdk, "datadog_sdk"), includes($otel_destination, ["agents_collector", "datadog_agent"])) %}{% x/ %}{% /if %}
   {% if and(equals($otel_sdk, "ddot_sdk"), includes($otel_destination, ["ddot_collector", "upstream_otel_collector"])) %}{% tooltip contents="Works when you also run the Datadog Agent alongside the Collector." %}With Agent{% /tooltip %}{% /if %}
 ---
-- [Remote Configuration of the Collector][3]
+- [Remote Configuration of the Collector][63]
 -
   {% if includes($otel_destination, ["agents_collector", "datadog_agent"]) %}{% tooltip contents="This feature is in Preview." %}Preview{% /tooltip %}{% /if %}
 {% /table %}
@@ -242,7 +243,7 @@ DDOT SDKs export traces, metrics, and logs over standard OTLP. These signals don
 Datadog recommends that you run the Datadog Agent with DDOT SDKs. Features marked **With Agent** need it:
 
 - **Remote Configuration**: For [Dynamic Instrumentation][49], [Live Debugger][51], and [remotely configured head sampling][52], the Datadog Agent proxies Remote Configuration and transports add-on data, such as Live Debugger snapshots. The Datadog Agent collects no core OpenTelemetry telemetry and doesn't change how your OTLP telemetry flows.
-- **Continuous Profiler**: Enable profiling in the DDOT SDK. The Datadog Agent transports Continuous Profiler profiles to Datadog, in the Datadog profile format until the OpenTelemetry profiles format is stable. Traces, metrics, and logs continue over OTLP to the Collector. See [Enable Continuous Profiler][60] for setup and language requirements.
+- **Continuous Profiler**: Enable profiling in the DDOT SDK. The Datadog Agent transports Continuous Profiler profiles to Datadog, in the Datadog profile format until the OpenTelemetry profiles format is stable. Traces, metrics, and logs continue over OTLP to the OpenTelemetry Collector. See the [profiler setup of your language][60] for its requirements, and turn it on with `DD_PROFILING_ENABLED=true`.
 - **Host data**: For [Cloud Network Monitoring][18], [Live Container Monitoring][19], [Live Processes][20], and [Universal Service Monitoring][21], the Datadog Agent collects data from the host.
 - **Database Monitoring**: DDOT SDKs provide SQL query-level monitoring in your traces, with no Datadog Agent. To monitor your database servers for [Database Monitoring][17], run the Datadog Agent. It can run on your database hosts instead of alongside your applications.
 - **Data Streams Monitoring**: For [Data Streams Monitoring][25], DDOT SDKs instrument the applications that produce and consume messages, and send Data Streams Monitoring data to the Datadog Agent. Run the Datadog Agent where your applications can reach it. Monitoring your message brokers with Datadog Agent integrations is optional.
@@ -266,7 +267,7 @@ DDOT SDKs (Java, .NET, Node.js, Python, and Go) support the OpenTelemetry Traces
 
 ## Feature notes
 
-- **Agent Observability**: Datadog automatically converts OpenTelemetry traces with [generative AI attributes](https://opentelemetry.io/docs/specs/semconv/gen-ai/gen-ai-spans/) into Agent Observability traces. To disable this conversion, see [OpenTelemetry Instrumentation for Agent Observability][10].
+- **Agent Observability**: When you enable LLM Observability conversion, Datadog converts OpenTelemetry traces with [generative AI attributes](https://opentelemetry.io/docs/specs/semconv/gen-ai/gen-ai-spans/) into Agent Observability traces. For setup steps, see [Enable LLM Observability conversion][62].
 {% if or(includes($otel_destination, ["agents_collector", "datadog_agent", "ddot_collector"]), and(equals($otel_sdk, "ddot_sdk"), equals($otel_destination, "upstream_otel_collector"))) %}
 - **Cloud Network Monitoring (CNM)**: Datadog does **not** support span-level or endpoint-level monitoring. For setup details, see [Cloud Network Monitoring Setup][37].
 {% /if %}
@@ -346,27 +347,27 @@ Follow these practices when using Datadog with OpenTelemetry:
 [23]: /profiler/
 [24]: /data_jobs/
 [25]: /data_streams/
-[26]: /opentelemetry/correlate/rum_and_traces/?tab=browserrum#opentelemetry-support
+[26]: /opentelemetry/correlate/rum_and_traces/?platform=browser#opentelemetry-support
 [27]: /opentelemetry/setup/ddot_collector/kubernetes/#install-the-core-datadog-agent-alongside-ddot
-[28]: /opentelemetry/instrument/ddot_sdks/api_support/?prog_lang=dot_net&platform=traces
-[29]: /opentelemetry/instrument/ddot_sdks/api_support/?prog_lang=python&platform=traces
-[30]: /opentelemetry/instrument/ddot_sdks/api_support/?prog_lang=node_js&platform=traces
-[31]: /opentelemetry/instrument/ddot_sdks/api_support/?prog_lang=java&platform=traces
-[32]: /opentelemetry/instrument/ddot_sdks/api_support/?prog_lang=go&platform=traces
-[33]: /opentelemetry/instrument/ddot_sdks/api_support/?prog_lang=ruby&platform=traces
-[34]: /opentelemetry/instrument/ddot_sdks/api_support/?prog_lang=php&platform=traces
+[28]: /opentelemetry/instrument/code_based_instrumentation/traces/?prog_lang=dot_net
+[29]: /opentelemetry/instrument/code_based_instrumentation/traces/?prog_lang=python
+[30]: /opentelemetry/instrument/code_based_instrumentation/traces/?prog_lang=node_js
+[31]: /opentelemetry/instrument/code_based_instrumentation/traces/?prog_lang=java
+[32]: /opentelemetry/instrument/code_based_instrumentation/traces/?prog_lang=go
+[33]: /opentelemetry/instrument/code_based_instrumentation/traces/?prog_lang=ruby
+[34]: /opentelemetry/instrument/code_based_instrumentation/traces/?prog_lang=php
 [35]: /opentelemetry/integrations/runtime_metrics/
-[36]: /real_user_monitoring/correlate_with_other_telemetry/apm/
+[36]: /opentelemetry/correlate/rum_and_traces/
 [37]: /network_monitoring/cloud_network_monitoring/setup/
 [38]: /integrations/guide/source-code-integration/?tab=go#configure-telemetry-tagging
 [39]: /opentelemetry/setup/collector_exporter/datadog_exporter/
 [40]: https://github.com/DataDog/datadog-agent/tree/main/comp/otelcol/otlp/components/processor/infraattributesprocessor#readme
 [41]: /opentelemetry/integrations/datadog_extension/
 [42]: /opentelemetry/setup/ddot_collector/#opentelemetry-collector-components
-[43]: /opentelemetry/setup/ddot_collector/custom_components
+[43]: /opentelemetry/setup/agent/custom_components
 [44]: /opentelemetry/guide/instrument_unsupported_runtimes
 [45]: https://opentelemetry.io/community/
-[46]: /tracing/trace_collection/custom_instrumentation/otel_instrumentation/
+[46]: /tracing/trace_collection/custom_instrumentation/server-side/?api_type=otel_api
 [47]: /opentelemetry/instrument/
 [48]: /security/code_security/
 [49]: /tracing/trace_collection/dynamic_instrumentation/
@@ -378,7 +379,9 @@ Follow these practices when using Datadog with OpenTelemetry:
 [55]: /opentelemetry/setup/collector_exporter/
 [56]: /opentelemetry/setup/otlp_ingest/
 [57]: /opentelemetry/instrument/upstream_otel_sdks/
-[58]: /opentelemetry/instrument/ddot_sdks/api_support/
-[59]: /opentelemetry/instrument/ddot_sdks/api_support/?prog_lang=rust&platform=traces
-[60]: /opentelemetry/instrument/ddot_sdks/#enable-continuous-profiler
+[58]: /opentelemetry/instrument/code_based_instrumentation/
+[59]: /opentelemetry/instrument/code_based_instrumentation/traces/?prog_lang=rust
+[60]: /profiler/enabling/
 [61]: /profiler/enabling/full_host/
+[62]: /llm_observability/instrument/otel_instrumentation/#enabling-llm-observability-conversion
+[63]: /agent/fleet_automation/otel_collectors/#configure-the-agents-collector

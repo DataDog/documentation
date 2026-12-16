@@ -81,17 +81,17 @@ Dans la documentation de l'intégration Snowflake de Datadog, consultez [Referen
 
 ## Configuration {#setup}
 
-Pour configurer le processeur Enrichment Table :
+Pour configurer le processeur Enrichment Table :
 
 1. Cliquez sur {{< ui >}}Add enrichment{{< /ui >}}.
-1. Définissez un {{< ui >}}filter query{{< /ui >}}. Consultez [Syntaxe de recherche de logs][8] pour plus d'informations.
+1. Définissez un {{< ui >}}filter query{{< /ui >}}. Consultez [Logs Search Syntax][8] pour plus d'informations.
    - Seuls les logs correspondant au filtre sont envoyés via le processeur.
-   - Tous les logs, qu’ils correspondent ou non à la requête de filtrage, sont envoyés à l’étape suivante du pipeline.
+   - Tous les logs, qu'ils correspondent ou non à la requête de filtrage, sont envoyés à l'étape suivante du pipeline.
 1. Dans la section {{< ui >}}Set lookup mapping{{< /ui >}}, sélectionnez le type de jeu de données de correspondance que vous souhaitez utiliser.
   {{< tabs >}}
   {{% tab "Reference Table" %}}
 
-  1. Sélectionnez le Reference Table dans le menu déroulant. Consultez [Utilisation des Reference Tables](#using-reference-tables) pour plus d'informations.
+  1. Sélectionnez la Reference Table dans le menu déroulant. Consultez [Utilisation des Reference Tables](#using-reference-tables) pour plus d'informations.
   1. Cliquez sur {{< ui >}}Manage{{< /ui >}} pour accéder à la page de configuration des Reference Tables.
   1. (Facultatif) Sélectionnez des colonnes spécifiques avec lesquelles enrichir vos logs.
       - Par défaut, Observability Pipelines enrichit les logs avec toutes les colonnes du tableau. Chaque colonne du tableau est ajoutée en tant qu'attribut au log, où le nom de l'attribut est le nom de la colonne et la valeur de l'attribut est la valeur de la colonne.
@@ -99,8 +99,8 @@ Pour configurer le processeur Enrichment Table :
   1. Saisissez un identifiant de clé d'application Datadog. Observability Pipelines utilise des [clés d'application][1] pour accéder à l'API programmatique de Datadog lors de l'enrichissement des données. Assurez-vous que votre clé d'application est :
       - Associée à un [compte de service][2] (et non à un compte utilisateur Datadog personnel).
       - Limitée au périmètre [`reference_tables_read`][3].
-  1. Saisissez l'attribut source du log. La valeur de l'attribut source est ce que vous souhaitez qu'Observability Pipelines trouve dans le Reference Table. Consultez l'[exemple d'enrichissement](#enrichment-example) pour plus d'informations.
-  1. Saisissez l'attribut cible. La valeur de l'attribut cible stocke, sous forme d'objet JSON, les informations trouvées dans le Reference Table. Consultez l'[exemple de fichier d'enrichissement](#enrichment-file-example) pour plus d'informations.
+  1. Saisissez l'attribut source du log. La valeur de l'attribut source est ce que vous souhaitez qu'Observability Pipelines trouve dans la Reference Table. Consultez l'[exemple d'enrichissement](#enrichment-example) pour plus d'informations.
+  1. Saisissez l'attribut cible. La valeur de l'attribut cible stocke, sous forme d'objet JSON, les informations trouvées dans la Reference Table. Consultez l'[exemple de fichier d'enrichissement](#enrichment-file-example) pour plus d'informations.
   1. Cliquez sur {{< ui >}}Save{{< /ui >}}.
 
 [1]: /fr/account_management/api-app-keys/#application-keys
@@ -126,8 +126,8 @@ Pour configurer le processeur Enrichment Table :
 
   1. Pour GeoIP, saisissez le chemin GeoIP vers votre fichier `.mmdb` relatif au répertoire `<DD_OP_DATA_DIR>/config`.
       - **Remarque** : Tous les chemins de fichiers sont relatifs au répertoire de données de configuration, qui est `/var/lib/observability-pipelines-worker/config/` par défaut. Le fichier doit appartenir à l'utilisateur `observability-pipelines-worker group` et `observability-pipelines-worker`, ou être au moins lisible par le groupe ou l'utilisateur. Voir [Configurations avancées des workers][1] pour plus d'informations.
-  1. Saisissez l'attribut source du log. La valeur de l'attribut source est ce que vous souhaitez qu'Observability Pipelines trouve dans le Reference Table. Consultez l'[exemple de fichier d'enrichissement](#enrichment-file-example) pour plus d'informations.
-  1. Saisissez l'attribut cible. La valeur de l'attribut cible stocke les informations trouvées dans le Reference Table sous forme d'objet JSON. Consultez l'[exemple de fichier d'enrichissement](#enrichment-file-example) pour plus d'informations.
+  1. Saisissez l'attribut source du log. La valeur de l'attribut source est ce que vous souhaitez qu'Observability Pipelines trouve dans la Reference Table. Consultez l'[exemple de fichier d'enrichissement](#enrichment-file-example) pour plus d'informations.
+  1. Saisissez l'attribut cible. La valeur de l'attribut cible stocke les informations trouvées dans la Reference Table sous forme d'objet JSON. Consultez l'[exemple de fichier d'enrichissement](#enrichment-file-example) pour plus d'informations.
   1. Cliquez sur {{< ui >}}Save{{< /ui >}}.
 
 [1]: /fr/observability_pipelines/configuration/install_the_worker/advanced_worker_configurations/
@@ -138,7 +138,7 @@ Pour configurer le processeur Enrichment Table :
 
 Pour cet exemple:
 
-- Il s'agit du Reference Table ou du fichier utilisé par le processeur d'enrichissement :
+- Il s'agit de la Reference Table ou du fichier utilisé par le processeur d'enrichissement :
   | merch_id | merchant_name   | city      | state    |
   | -------- | --------------- | --------- | -------- |
   | 803      | Andy's Ottomans | Boise     | Idaho    |
@@ -149,8 +149,8 @@ Pour cet exemple:
 
 Si le processeur d'enrichissement reçoit un log avec `"merchant_id":"536"`:
 
-- Le processeur recherche la valeur `536` dans la colonne `merch_id` du Reference Table.
-- Une fois la valeur trouvée, il ajoute la ligne entière d'informations du Reference Table à l'attribut `merchant_info` sous forme d'objet JSON :
+- Le processeur recherche la valeur `536` dans la colonne `merch_id` de la Reference Table.
+- Une fois la valeur trouvée, il ajoute la ligne entière d'informations de la Reference Table à l'attribut `merchant_info` sous forme d'objet JSON :
 
 ```
 merchant_info {
@@ -229,17 +229,17 @@ Pour voir les métriques de tampon de votre processeur Enrichment Table, ajoutez
 
 `pipelines.buffer_received_bytes_total`
 : **Description**: Octets reçus par le tampon du processeur.
-**Type de métrique** : compteur
+**Type de métrique** : compteur
 
 `pipelines.buffer_sent_events_total`
 : **Description** : Événements envoyés en aval par le tampon du processeur.
-**Type de métrique** : compteur
+**Type de métrique** : compteur
 
 `pipelines.buffer_sent_bytes_total`
 : **Description** : Octets envoyés en aval par le tampon du processeur.
-**Type de métrique** : compteur
+**Type de métrique** : compteur
 
-### Métriques du Reference Table {#reference-table-metrics}
+### Métriques de la Reference Table {#reference-table-metrics}
 
 Pour voir les métriques concernant votre processeur Enrichment Table utilisant une Reference Table, ajoutez les tags `component_type:enrichment_table` et `component_id=<processor_id>` aux métriques ci-dessous. Le tag `reference_table_id:<table_uuid>` peut également être utilisée pour agréger les données de tous les processeurs utilisant la même Reference Table.
 
@@ -278,22 +278,22 @@ Lorsque le processeur rencontre un log qui n'a pas de ligne correspondante dans 
 
 Une demande de lecture des Reference Tables est envoyée chaque seconde ou lorsque 250 clés sont mises en file d'attente pour une recherche.
 
-Si une erreur d'authentification se produit lors de la connexion au Reference Table ou après une série de demandes infructueuses, Datadog vide les logs mis en mémoire tampon en aval sans enrichissement, afin d'éviter que les logs n'attendent indéfiniment, et la mémoire tampon cesse d'accepter de nouveaux logs. Le processeur réessaie périodiquement les demandes et reprend automatiquement ses opérations normales lorsqu'une demande aboutit.
+Si une erreur d'authentification se produit lors de la connexion à la Reference Table ou après une série de demandes infructueuses, Datadog vide les logs mis en mémoire tampon en aval sans enrichissement, afin d'éviter que les logs n'attendent indéfiniment, et la mémoire tampon cesse d'accepter de nouveaux logs. Le processeur réessaie périodiquement les demandes et reprend automatiquement ses opérations normales lorsqu'une demande aboutit.
 
 Si une erreur entraînant l'envoi d'un log sans enrichissement se produit, vous pouvez la consulter dans les logs du Worker. Il incrémente également la métrique [`pipelines.component_errors_total`](#processor-metrics).
 
 Datadog déconseille d'utiliser le processeur sur un champ de log à cardinalité élevée (de l'ordre de 10 000 valeurs possibles ou plus dans un intervalle de 10 minutes). L'API des Reference Tables est soumise à des limites de débit et peut refuser les demandes du Worker. Contactez [Datadog support][5] si vous continuez à remarquer des avertissements de limite de débit dans les logs du Worker lors de l'exécution du processor.
 
-## Lectures complémentaires {#further-reading}
+## Pour aller plus loin {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
 [1]: /fr/reference_tables/?tab=cloudstorage
-[2]: /fr/integrations/salesforce/#optional-enable-ingestion-of-reference-tables
-[3]: /fr/integrations/snowflake-web/#reference-tables
+[2]: /fr/reference_tables/?tab=integrations#salesforce
+[3]: /fr/reference_tables/?tab=integrations#snowflake
 [4]: https://docs.datadoghq.com/fr/reference_tables/?tab=cloudstorage#reference-table-limits
 [5]: /fr/help/
-[6]: /fr/integrations/databricks/?tab=useaserviceprincipalforoauth#reference-table-configuration
-[7]: /fr/integrations/guide/servicenow-cmdb-enrichment-setup/#reference-tables
+[6]: /fr/reference_tables/?tab=integrations#databricks
+[7]: /fr/reference_tables/?tab=integrations#servicenow
 [8]: /fr/observability_pipelines/search_syntax/logs/
 [9]: /fr/observability_pipelines/sources/splunk_hec/?tab=secretsmanagement

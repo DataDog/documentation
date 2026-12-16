@@ -112,9 +112,15 @@ title: 최종 사용자 피드백
 
 ## 피드백 분석 {#analyze-feedback}
 
-피드백을 위한 대시보드 위젯을 만들려면 평가를 위한 위젯을 만드는 것과 동일한 방식으로 위젯을 만들고 전용 **피드백** 데이터 소스를 선택하세요. Trace Explorer에서 피드백별로 스팬 및 트레이스를 검색하고 필터링하려면 [피드백 쿼리][6]를 참조하세요.
+피드백은 LLM Observability 데이터 소스 내의 이벤트 유형이며, 별도의 데이터 소스가 아닙니다. 피드백을 위한 대시보드 위젯을 만들려면 평가용 위젯을 만들 때와 같은 방식으로 위젯을 만들고, **LLM Observability** 데이터 소스를 선택한 다음 `@event_kind:feedback`로 피드백 이벤트를 필터링합니다.
 
-{{< img src="llm_observability/evaluations/feedback_widget_query.png" alt="피드백 데이터 소스가 선택된 Datadog 위젯 편집기로, 모든 피드백의 수를 보여줍니다." style="width:100%;" >}}
+Dashboards API 또는 Terraform으로 위젯을 만들려면 이벤트 쿼리 `data_source`을 `llm_observability`로 설정하고 다음과 같은 검색 쿼리를 사용합니다.
+
+```
+@event_type:eval-metric @event_kind:feedback @ml_app:<ML_APP_NAME>
+```
+
+피드백별로 스팬과 추적을 검색하고 필터링하려면 Trace Explorer를 사용하세요. [피드백 쿼리][6]를 참조하세요.
 
 ## 추가 자료 {#further-reading}
 

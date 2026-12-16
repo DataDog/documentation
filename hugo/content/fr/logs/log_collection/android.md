@@ -7,22 +7,21 @@ further_reading:
 - link: logs/explorer
   tag: Documentation
   text: Apprendre à explorer vos logs
-title: Collecte de logs Android
+title: Log Collection Android
 ---
+## Présentation {#overview}
 
-## Présentation
+Envoyez des logs vers Datadog depuis vos applications Android avec la [bibliothèque de journalisation côté client `dd-sdk-android-logs` de Datadog][1] et tirez parti des fonctionnalités suivantes :
 
-Envoyez des logs à Datadog à partir de vos applications Android avec la [bibliothèque de logging côté client `dd-sdk-android-logs` de Datadog][1]. Vous pourrez notamment :
+* Envoyez des logs vers Datadog au format JSON nativement.
+* Ajoutez `context` et des attributs personnalisés supplémentaires à chaque log envoyé.
+* Transférez les exceptions Java ou Kotlin interceptées.
+* Enregistrez les adresses IP réelles des clients et les agents utilisateurs.
+* Utilisation réseau optimisée avec des envois groupés automatiques.
 
-* Envoyer des logs vers Datadog au format JSON en natif
-* Ajouter du contexte et des attributs personnalisés supplémentaires pour chaque log envoyé
-* Transmettre les exceptions Java ou Kotlin interceptées
-* Enregistrer les adresses IP et user agents réels du client
-* Optimiser l'utilisation du réseau grâce aux envois groupés automatiques
+## Configuration {#setup}
 
-## Configuration
-
-1. Ajoutez la dépendance Gradle en déclarant la bibliothèque comme étant une dépendance du fichier `build.gradle` au niveau du module. Assurez-vous de remplacer `x.x.x` dans l'exemple suivant par la dernière version de [dd-sdk-android-logs][2].
+1. Ajoutez la dépendance Gradle en déclarant la bibliothèque comme dépendance dans le fichier `build.gradle` au niveau du module. Assurez-vous de remplacer `x.x.x` dans l'exemple suivant par la dernière version de [dd-sdk-android-logs][2].
 
     ```groovy
     dependencies {
@@ -30,41 +29,41 @@ Envoyez des logs à Datadog à partir de vos applications Android avec la [bibli
     }
     ```
 
-2. Initialisez le SDK Datadog bibliothèque avec le contexte de votre application, le consentement au suivi et votre [token client Datadog][3]. Pour des raisons de sécurité, vous devez utiliser un token client : vous ne pouvez pas utiliser les [clés d'API Datadog][4] pour configurer le SDK Datadog, car elles risqueraient d'être exposées côté client dans le bytecode de l'APK de l'application Android.
+2. Initialisez le SDK Datadog avec le contexte de votre application, le consentement de suivi, ainsi que le [jeton client Datadog][3]. Pour des raisons de sécurité, vous devez utiliser un jeton client ; vous ne pouvez pas utiliser de [clés d'API Datadog][4] pour configurer le SDK Datadog, car elles seraient exposées côté client dans le code octet de l'APK de l'application Android.
 
-   La valeur `APP_VARIANT_NAME` indique la variante de l'application qui génère les données. Elle est requise dans les informations d'identification d'initialisation. Utilisez votre valeur `BuildConfig.FLAVOR` ou une chaîne vide si vous n'avez pas de variantes. Le fichier ProGuard `mapping.txt` approprié sera automatiquement téléchargé au moment du build, ce qui vous permettra de voir les stack traces des erreurs désobfusquées. Pour obtenir plus d'informations, référez-vous à la section [Signalement de pannes et suivi des erreurs sur Android][5].
+   Le `APP_VARIANT_NAME` spécifie la variante de l'application qui génère les données. Ceci est requis dans les identifiants d'initialisation ; utilisez votre valeur `BuildConfig.FLAVOR` ou une chaîne vide si vous n'avez pas de variantes. Le fichier `mapping.txt` ProGuard approprié sera automatiquement téléversé au moment de la compilation, ce qui vous permettra de consulter les traces de pile des erreurs désobfusquées. Pour plus d'informations, consultez [Android Crash Reporting et Error Tracking][5].
 
-   Pour en savoir plus sur la configuration d'un token client, consultez la [documentation dédiée][3].
+   Pour plus d'informations sur la configuration d'un jeton client, consultez la [documentation sur le jeton client][3].
 
    {{< site-region region="us" >}}
    {{< tabs >}}
    {{% tab "Kotlin" %}}
    ```kotlin
-       class SampleApplication : Application() {
-           override fun onCreate() {
-               super.onCreate()
-               val configuration = Configuration.Builder(
-                   clientToken = <CLIENT_TOKEN>,
-                   env = <ENV_NAME>,
-                   variant = <APP_VARIANT_NAME>
-               ).build()
-               Datadog.initialize(this, configuration, trackingConsent)
-           }
+   class SampleApplication : Application() {
+       override fun onCreate() {
+           super.onCreate()
+           val configuration = Configuration.Builder(
+               clientToken = <CLIENT_TOKEN>,
+               env = <ENV_NAME>,
+               variant = <APP_VARIANT_NAME>
+           ).build()
+           Datadog.initialize(this, configuration, trackingConsent)
        }
+   }
    ```
    {{% /tab %}}
    {{% tab "Java" %}}
    ```java
-       public class SampleApplication extends Application {
-           @Override
-           public void onCreate() {
-               super.onCreate();
-               Configuration configuration =
-                       new Configuration.Builder(<CLIENT_TOKEN>, <ENV_NAME>, <APP_VARIANT_NAME>)
-                               .build();
-               Datadog.initialize(this, configuration, trackingConsent);
-           }
+   public class SampleApplication extends Application {
+       @Override
+       public void onCreate() {
+           super.onCreate();
+           Configuration configuration =
+                   new Configuration.Builder(<CLIENT_TOKEN>, <ENV_NAME>, <APP_VARIANT_NAME>)
+                           .build();
+           Datadog.initialize(this, configuration, trackingConsent);
        }
+   }
    ```
    {{% /tab %}}
    {{< /tabs >}}
@@ -74,34 +73,34 @@ Envoyez des logs à Datadog à partir de vos applications Android avec la [bibli
    {{< tabs >}}
    {{% tab "Kotlin" %}}
    ```kotlin
-       class SampleApplication : Application() {
-           override fun onCreate() {
-               super.onCreate()
-               val configuration = Configuration.Builder(
-                        clientToken = <CLIENT_TOKEN>,
-                        env = <ENV_NAME>,
-                        variant = <APP_VARIANT_NAME>
-                    )
-                    .useSite(DatadogSite.EU1)
-                    .build()
-               Datadog.initialize(this, configuration, trackingConsent)
-           }
+   class SampleApplication : Application() {
+       override fun onCreate() {
+           super.onCreate()
+           val configuration = Configuration.Builder(
+                   clientToken = <CLIENT_TOKEN>,
+                   env = <ENV_NAME>,
+                   variant = <APP_VARIANT_NAME>
+               )
+               .useSite(DatadogSite.EU1)
+               .build()
+           Datadog.initialize(this, configuration, trackingConsent)
        }
+   }
    ```
    {{% /tab %}}
    {{% tab "Java" %}}
    ```java
-       public class SampleApplication extends Application {
-           @Override
-           public void onCreate() {
-               super.onCreate();
-               Configuration configuration =
-                       new Configuration.Builder(<CLIENT_TOKEN>, <ENV_NAME>, <APP_VARIANT_NAME>)
-                               .useSite(DatadogSite.EU1)
-                               .build();
-               Datadog.initialize(this, configuration, trackingConsent);
-           }
+   public class SampleApplication extends Application {
+       @Override
+       public void onCreate() {
+           super.onCreate();
+           Configuration configuration =
+                   new Configuration.Builder(<CLIENT_TOKEN>, <ENV_NAME>, <APP_VARIANT_NAME>)
+                           .useSite(DatadogSite.EU1)
+                           .build();
+           Datadog.initialize(this, configuration, trackingConsent);
        }
+   }
    ```
    {{% /tab %}}
    {{< /tabs >}}
@@ -111,34 +110,34 @@ Envoyez des logs à Datadog à partir de vos applications Android avec la [bibli
    {{< tabs >}}
    {{% tab "Kotlin" %}}
    ```kotlin
-       class SampleApplication : Application() {
-           override fun onCreate() {
-               super.onCreate()
-               val configuration = Configuration.Builder(
-                        clientToken = <CLIENT_TOKEN>,
-                        env = <ENV_NAME>,
-                        variant = <APP_VARIANT_NAME>
-                    )
-                    .useSite(DatadogSite.US3)
-                    .build()
-               Datadog.initialize(this, configuration, trackingConsent)
-           }
+   class SampleApplication : Application() {
+       override fun onCreate() {
+           super.onCreate()
+           val configuration = Configuration.Builder(
+                   clientToken = <CLIENT_TOKEN>,
+                   env = <ENV_NAME>,
+                   variant = <APP_VARIANT_NAME>
+               )
+               .useSite(DatadogSite.US3)
+               .build()
+           Datadog.initialize(this, configuration, trackingConsent)
        }
+   }
    ```
    {{% /tab %}}
    {{% tab "Java" %}}
    ```java
-       public class SampleApplication extends Application {
-           @Override
-           public void onCreate() {
-               super.onCreate();
-               Configuration configuration =
-                       new Configuration.Builder(<CLIENT_TOKEN>, <ENV_NAME>, <APP_VARIANT_NAME>)
-                               .useSite(DatadogSite.US3)
-                               .build();
-               Datadog.initialize(this, configuration, trackingConsent);
-           }
+   public class SampleApplication extends Application {
+       @Override
+       public void onCreate() {
+           super.onCreate();
+           Configuration configuration =
+                   new Configuration.Builder(<CLIENT_TOKEN>, <ENV_NAME>, <APP_VARIANT_NAME>)
+                           .useSite(DatadogSite.US3)
+                           .build();
+           Datadog.initialize(this, configuration, trackingConsent);
        }
+   }
    ```
    {{% /tab %}}
    {{< /tabs >}}
@@ -148,34 +147,34 @@ Envoyez des logs à Datadog à partir de vos applications Android avec la [bibli
    {{< tabs >}}
    {{% tab "Kotlin" %}}
    ```kotlin
-       class SampleApplication : Application() {
-           override fun onCreate() {
-               super.onCreate()
-               val configuration = Configuration.Builder(
-                        clientToken = <CLIENT_TOKEN>,
-                        env = <ENV_NAME>,
-                        variant = <APP_VARIANT_NAME>
-                    )
-                    .useSite(DatadogSite.US5)
-                    .build()
-               Datadog.initialize(this, configuration, trackingConsent)
-           }
+   class SampleApplication : Application() {
+       override fun onCreate() {
+           super.onCreate()
+           val configuration = Configuration.Builder(
+                   clientToken = <CLIENT_TOKEN>,
+                   env = <ENV_NAME>,
+                   variant = <APP_VARIANT_NAME>
+               )
+               .useSite(DatadogSite.US5)
+               .build()
+           Datadog.initialize(this, configuration, trackingConsent)
        }
+   }
    ```
    {{% /tab %}}
    {{% tab "Java" %}}
    ```java
-       public class SampleApplication extends Application {
-           @Override
-           public void onCreate() {
-               super.onCreate();
-               Configuration configuration =
-                       new Configuration.Builder(<CLIENT_TOKEN>, <ENV_NAME>, <APP_VARIANT_NAME>)
-                               .useSite(DatadogSite.US5)
-                               .build();
-               Datadog.initialize(this, configuration, trackingConsent);
-           }
+   public class SampleApplication extends Application {
+       @Override
+       public void onCreate() {
+           super.onCreate();
+           Configuration configuration =
+                   new Configuration.Builder(<CLIENT_TOKEN>, <ENV_NAME>, <APP_VARIANT_NAME>)
+                           .useSite(DatadogSite.US5)
+                           .build();
+           Datadog.initialize(this, configuration, trackingConsent);
        }
+   }
    ```
    {{% /tab %}}
    {{< /tabs >}}
@@ -185,34 +184,71 @@ Envoyez des logs à Datadog à partir de vos applications Android avec la [bibli
    {{< tabs >}}
    {{% tab "Kotlin" %}}
    ```kotlin
-       class SampleApplication : Application() {
-           override fun onCreate() {
-               super.onCreate()
-               val configuration = Configuration.Builder(
-                        clientToken = <CLIENT_TOKEN>,
-                        env = <ENV_NAME>,
-                        variant = <APP_VARIANT_NAME>
-                    )
-                    .useSite(DatadogSite.US1_FED)
-                    .build()
-               Datadog.initialize(this, configuration, trackingConsent)
-           }
+   class SampleApplication : Application() {
+       override fun onCreate() {
+           super.onCreate()
+           val configuration = Configuration.Builder(
+                   clientToken = <CLIENT_TOKEN>,
+                   env = <ENV_NAME>,
+                   variant = <APP_VARIANT_NAME>
+               )
+               .useSite(DatadogSite.US1_FED)
+               .build()
+           Datadog.initialize(this, configuration, trackingConsent)
        }
+   }
    ```
    {{% /tab %}}
    {{% tab "Java" %}}
    ```java
-       public class SampleApplication extends Application {
-           @Override
-           public void onCreate() {
-               super.onCreate();
-               Configuration configuration =
-                       new Configuration.Builder(<CLIENT_TOKEN>, <ENV_NAME>, <APP_VARIANT_NAME>)
-                               .useSite(DatadogSite.US1_FED)
-                               .build();
-               Datadog.initialize(this, configuration, trackingConsent);
-           }
+   public class SampleApplication extends Application {
+       @Override
+       public void onCreate() {
+           super.onCreate();
+           Configuration configuration =
+                   new Configuration.Builder(<CLIENT_TOKEN>, <ENV_NAME>, <APP_VARIANT_NAME>)
+                           .useSite(DatadogSite.US1_FED)
+                           .build();
+           Datadog.initialize(this, configuration, trackingConsent);
        }
+   }
+   ```
+   {{% /tab %}}
+   {{< /tabs >}}
+   {{< /site-region >}}
+
+{{< site-region region="gov2" >}}
+   {{< tabs >}}
+   {{% tab "Kotlin" %}}
+   ```kotlin
+   class SampleApplication : Application() {
+       override fun onCreate() {
+           super.onCreate()
+           val configuration = Configuration.Builder(
+                   clientToken = <CLIENT_TOKEN>,
+                   env = <ENV_NAME>,
+                   variant = <APP_VARIANT_NAME>
+               )
+               .useSite(DatadogSite.US2_FED)
+               .build()
+           Datadog.initialize(this, configuration, trackingConsent)
+       }
+   }
+   ```
+   {{% /tab %}}
+   {{% tab "Java" %}}
+   ```java
+   public class SampleApplication extends Application {
+       @Override
+       public void onCreate() {
+           super.onCreate();
+           Configuration configuration =
+                   new Configuration.Builder(<CLIENT_TOKEN>, <ENV_NAME>, <APP_VARIANT_NAME>)
+                           .useSite(DatadogSite.US2_FED)
+                           .build();
+           Datadog.initialize(this, configuration, trackingConsent);
+       }
+   }
    ```
    {{% /tab %}}
    {{< /tabs >}}
@@ -222,283 +258,378 @@ Envoyez des logs à Datadog à partir de vos applications Android avec la [bibli
    {{< tabs >}}
    {{% tab "Kotlin" %}}
    ```kotlin
-       class SampleApplication : Application() {
-           override fun onCreate() {
-               super.onCreate()
-               val configuration = Configuration.Builder(
-                        clientToken = <CLIENT_TOKEN>,
-                        env = <ENV_NAME>,
-                        variant = <APP_VARIANT_NAME>
-                    )
-                    .useSite(DatadogSite.AP1)
-                    .build()
-               Datadog.initialize(this, configuration, trackingConsent)
-           }
+   class SampleApplication : Application() {
+       override fun onCreate() {
+           super.onCreate()
+           val configuration = Configuration.Builder(
+                   clientToken = <CLIENT_TOKEN>,
+                   env = <ENV_NAME>,
+                   variant = <APP_VARIANT_NAME>
+               )
+               .useSite(DatadogSite.AP1)
+               .build()
+           Datadog.initialize(this, configuration, trackingConsent)
        }
+   }
    ```
    {{% /tab %}}
    {{% tab "Java" %}}
    ```java
-       public class SampleApplication extends Application {
-           @Override
-           public void onCreate() {
-               super.onCreate();
-               Configuration configuration =
-                       new Configuration.Builder(<CLIENT_TOKEN>, <ENV_NAME>, <APP_VARIANT_NAME>)
-                               .useSite(DatadogSite.AP1)
-                               .build();
-               Datadog.initialize(this, configuration, trackingConsent);
-           }
+   public class SampleApplication extends Application {
+       @Override
+       public void onCreate() {
+           super.onCreate();
+           Configuration configuration =
+                   new Configuration.Builder(<CLIENT_TOKEN>, <ENV_NAME>, <APP_VARIANT_NAME>)
+                           .useSite(DatadogSite.AP1)
+                           .build();
+           Datadog.initialize(this, configuration, trackingConsent);
        }
+   }
    ```
    {{% /tab %}}
    {{< /tabs >}}
    {{< /site-region >}}
 
-   Pour répondre aux exigences du RGPD, le SDK nécessite la valeur de consentement au suivi à son initialisation.
-   Voici les différentes valeurs possibles pour le consentement au suivi :
-   * `TrackingConsent.PENDING` : le SDK commence à recueillir les données et à les regrouper par lots, mais ne les envoie pas au
-     l'endpoint de collecte de données. Le SDK attend d'obtenir la nouvelle valeur de consentement au suivi pour déterminer ce qu'il doit faire de ces lots de données.
-   * `TrackingConsent.GRANTED` : le SDK commence à recueillir les données et les envoie au endpoint de collecte de données.
-   * `TrackingConsent.NOT_GRANTED` : le SDK ne recueille aucune donnée. Vous ne pourrez pas envoyer manuellement des logs, des traces ou
+   {{< site-region region="ap2" >}}
+   {{< tabs >}}
+   {{% tab "Kotlin" %}}
+   ```kotlin
+   class SampleApplication : Application() {
+       override fun onCreate() {
+           super.onCreate()
+           val configuration = Configuration.Builder(
+                   clientToken = <CLIENT_TOKEN>,
+                   env = <ENV_NAME>,
+                   variant = <APP_VARIANT_NAME>
+               )
+               .useSite(DatadogSite.AP2)
+               .build()
+           Datadog.initialize(this, configuration, trackingConsent)
+       }
+   }
+   ```
+   {{% /tab %}}
+   {{% tab "Java" %}}
+   ```java
+   public class SampleApplication extends Application {
+       @Override
+       public void onCreate() {
+           super.onCreate();
+           Configuration configuration =
+                   new Configuration.Builder(<CLIENT_TOKEN>, <ENV_NAME>, <APP_VARIANT_NAME>)
+                           .useSite(DatadogSite.AP2)
+                           .build();
+           Datadog.initialize(this, configuration, trackingConsent);
+       }
+   }
+   ```
+   {{% /tab %}}
+   {{< /tabs >}}
+   {{< /site-region >}}
+
+   {{< site-region region="uk1" >}}
+   {{< tabs >}}
+   {{% tab "Kotlin" %}}
+   ```kotlin
+   class SampleApplication : Application() {
+       override fun onCreate() {
+           super.onCreate()
+           val configuration = Configuration.Builder(
+                   clientToken = <CLIENT_TOKEN>,
+                   env = <ENV_NAME>,
+                   variant = <APP_VARIANT_NAME>
+               )
+               .useSite(DatadogSite.UK1)
+               .build()
+           Datadog.initialize(this, configuration, trackingConsent)
+       }
+   }
+   ```
+   {{% /tab %}}
+   {{% tab "Java" %}}
+   ```java
+   public class SampleApplication extends Application {
+       @Override
+       public void onCreate() {
+           super.onCreate();
+           Configuration configuration =
+                   new Configuration.Builder(<CLIENT_TOKEN>, <ENV_NAME>, <APP_VARIANT_NAME>)
+                           .useSite(DatadogSite.UK1)
+                           .build();
+           Datadog.initialize(this, configuration, trackingConsent);
+       }
+   }
+   ```
+   {{% /tab %}}
+   {{< /tabs >}}
+   {{< /site-region >}}
+
+   Pour respecter le RGPD, le SDK nécessite la valeur du consentement au suivi lors de l'initialisation.
+   Voici les différentes valeurs possibles pour le consentement au suivi :
+   * `TrackingConsent.PENDING` : le SDK commence à collecter et à regrouper les données, mais ne les envoie pas à la plateforme de données
+     des données. Le SDK attend la nouvelle valeur du consentement au suivi pour décider quoi faire des données regroupées.
+   * `TrackingConsent.GRANTED` : le SDK commence à collecter les données et les envoie à l'endpoint de collecte de données.
+   * `TrackingConsent.NOT_GRANTED` : le SDK ne collecte aucune donnée. Vous ne pourrez pas envoyer manuellement de logs, de traces ou
      des événements RUM.
 
-   Pour mettre à jour le consentement au suivi une fois le SDK initialisé, effectuez l'appel suivant : `Datadog.setTrackingConsent(<NOUVEAU CONSENTEMENT>)`.
-   Le SDK ajuste son comportement en fonction de la nouvelle valeur de consentement. Imaginons que vous modifiez une valeur de consentement `TrackingConsent.PENDING` :
-   * Si vous la remplacez par `TrackingConsent.GRANTED` : le SDK envoie tous les lots de données actuels, ainsi que toutes les données ultérieures, directement au endpoint de collecte de données.
-   * Si vous la remplacez par `TrackingConsent.NOT_GRANTED` : le SDK supprime tous les lots de données et ne recueille plus aucune donnée par la suite.
+   Pour mettre à jour le consentement au suivi après l'initialisation du SDK, appelez : `Datadog.setTrackingConsent(<NEW CONSENT>)`.
+   Le SDK modifie son comportement en fonction du nouveau consentement. Par exemple, si le consentement au suivi actuel est `TrackingConsent.PENDING` et que vous le faites passer à :
+   * `TrackingConsent.GRANTED` : le SDK envoie toutes les données actuellement regroupées en lots ainsi que les données futures directement à l'endpoint de collecte de données.
+   * `TrackingConsent.NOT_GRANTED` : le SDK efface toutes les données regroupées en lots et ne collecte aucune donnée future.
 
-   Utilisez la méthode utilitaire `isInitialized` pour vérifier que le SDK est bien initialisé :
+   Utilisez la méthode utilitaire `isInitialized` pour vérifier si le SDK est correctement initialisé :
 
    ```kotlin
-    if (Datadog.isInitialized()) {
-        // your code here
-    }
+   if (Datadog.isInitialized()) {
+       // your code here
+   }
    ```
 
-   Lors de la création de votre application, vous pouvez activer les logs de développement en appelant la méthode `setVerbosity`. Tous les messages internes de la bibliothèque dont la priorité est supérieure ou égale au niveau spécifié sont alors enregistrés dans le Logcat Android :
+   Lors de l'écriture de votre application, vous pouvez activer les logs de développement en appelant la méthode `setVerbosity` . Tous les messages internes de la bibliothèque ayant une priorité égale ou supérieure au niveau fourni sont ensuite enregistrés dans Logcat d'Android :
    ```kotlin
    Datadog.setVerbosity(Log.INFO)
    ```
 
-3. Configurez et activez la fonctionnalité de logs :
+3. Configurez et activez la fonctionnalité Logs :
 
    {{< tabs >}}
    {{% tab "Kotlin" %}}
    ```kotlin
-        val logsConfig = LogsConfiguration.Builder().build()
-        Logs.enable(logsConfig)
+   val logsConfig = LogsConfiguration.Builder().build()
+   Logs.enable(logsConfig)
    ```
    {{% /tab %}}
 
    {{% tab "Java" %}}
    ```java
-        LogsConfiguration logsConfig = new LogsConfiguration.Builder().build();
-        Logs.enable(logsConfig);
+   LogsConfiguration logsConfig = new LogsConfiguration.Builder().build();
+   Logs.enable(logsConfig);
    ```
    {{% /tab %}}
    {{< /tabs >}}
 
-4. Configurer le logger Android :
+4. Configurez le logger Android :
 
    {{< tabs >}}
    {{% tab "Kotlin" %}}
    ```kotlin
-        val logger = Logger.Builder()
-           .setNetworkInfoEnabled(true)
-           .setLogcatLogsEnabled(true)
-           .setRemoteSampleRate(100f)
-           .setBundleWithTraceEnabled(true)
-           .setName("<LOGGER_NAME>")
-           .build()
+   val logger = Logger.Builder()
+       .setNetworkInfoEnabled(true)
+       .setLogcatLogsEnabled(true)
+       .setRemoteSampleRate(100f)
+       .setBundleWithTraceEnabled(true)
+       .setName("<LOGGER_NAME>")
+       .build()
    ```
    {{% /tab %}}
 
    {{% tab "Java" %}}
    ```java
-        Logger logger = new Logger.Builder()
-           .setNetworkInfoEnabled(true)
-           .setLogcatLogsEnabled(true)
-           .setRemoteSampleRate(100f)
-           .setBundleWithTraceEnabled(true)
-           .setName("<LOGGER_NAME>")
-           .build();
+   Logger logger = new Logger.Builder()
+       .setNetworkInfoEnabled(true)
+       .setLogcatLogsEnabled(true)
+       .setRemoteSampleRate(100f)
+       .setBundleWithTraceEnabled(true)
+       .setName("<LOGGER_NAME>")
+       .build();
    ```
    {{% /tab %}}
    {{< /tabs >}}
 
-5. Envoyez une entrée de log personnalisée directement à Datadog avec l'une des fonctions suivantes :
+5. Envoyez une entrée de log personnalisée directement à Datadog avec l'une des fonctions suivantes :
 
     ```kotlin
     logger.d("A debug message.")
     logger.i("Some relevant information ?")
-    logger.w("An important warning...")
+    logger.w("An important warning…")
     logger.e("An error was met!")
     logger.wtf("What a Terrible Failure!")
     ```
 
-6. Les exceptions interceptées peuvent être envoyées avec un message :
+6. Les exceptions interceptées peuvent être envoyées avec un message :
    {{< tabs >}}
    {{% tab "Kotlin" %}}
    ```kotlin
-       try { 
-           doSomething() 
-       } catch (e: IOException) {
-           logger.e("Error while doing something", e) 
-       }
+   try {
+       doSomething()
+   } catch (e: IOException) {
+       logger.e("Error while doing something", e)
+   }
    ```
    {{% /tab %}}
    {{% tab "Java" %}}
    ```java
-       try {
-           doSomething();
-       } catch (IOException e) {
-           logger.e("Error while doing something", e);
-       }
+   try {
+       doSomething();
+   } catch (IOException e) {
+       logger.e("Error while doing something", e);
+   }
    ```
    {{% /tab %}}
    {{< /tabs >}}
 
-    **Remarque** : toutes les méthodes de logging peuvent avoir un Throwable qui leur est associé.
+    **Note**: All logging methods can have a throwable attached to them.
 
-7. (Facultatif) Fournissez une map avec votre message de log pour ajouter des attributs au log envoyé. Chaque entrée de la map est ajoutée en tant qu'attribut.
+7. (Facultatif) Fournissez une map avec votre message de log pour ajouter des attributs au log émis. Chaque entrée de la map est ajoutée en tant qu'attribut.
 
    {{< tabs >}}
    {{% tab "Kotlin" %}}
    ```kotlin
-       logger.i("onPageStarted", attributes = mapOf("http.url" to url))
+   logger.i("onPageStarted", attributes = mapOf("http.url" to url))
    ```
    {{% /tab %}}
    {{% tab "Java" %}}
    ```java
-       Map<String, Object> attributes = new HashMap<>();
-       attributes.put("http.url", url);
-       logger.i("onPageStarted", null, attributes);
+   Map<String, Object> attributes = new HashMap<>();
+   attributes.put("http.url", url);
+   logger.i("onPageStarted", null, attributes);
    ```
    {{% /tab %}}
    {{< /tabs >}}
 
-8. Si vous devez modifier certains attributs de vos événements de log avant de les rassembler, vous pouvez implémenter `EventMapper<événement_log>` lors de l'initialisation de la fonctionnalité de log :
+8. Si vous devez modifier certains attributs de vos événements de log avant leur regroupement en lots, vous pouvez le faire en fournissant une implémentation de `EventMapper<LogEvent>` lors de l'initialisation de la fonctionnalité Logs :
 
    {{< tabs >}}
    {{% tab "Kotlin" %}}
    ```kotlin
-       val logsConfig = LogsConfiguration.Builder()
-                   // ...
-                   .setEventMapper(logEventMapper)
-                   .build()
+   val logsConfig = LogsConfiguration.Builder()
+               // ...
+               .setEventMapper(logEventMapper)
+               .build()
    ```
    {{% /tab %}}
    {{% tab "Java" %}}
    ```java
-       LogsConfiguration logsConfig = new LogsConfiguration.Builder()
-                   // ...
-                   .setEventMapper(logEventMapper)
-                   .build();
+   LogsConfiguration logsConfig = new LogsConfiguration.Builder()
+               // ...
+               .setEventMapper(logEventMapper)
+               .build();
    ```
    {{% /tab %}}
    {{< /tabs >}}
 
-   **Remarque** : si vous renvoyez une valeur nulle ou une autre instance à partir de l'implémentation `EventMapper<événement_log>`, l'événement sera ignoré.
+   **Remarque** : si vous renvoyez null ou une instance différente depuis l'implémentation de `EventMapper<LogEvent>`, l'événement sera abandonné.
 
-## Logging avancé
+## Journalisation avancée {#advanced-logging}
 
-### Initialisation du logger
+### Initialisation du logger {#logger-initialization}
 
-Les méthodes suivantes dans `Logger.Builder` peuvent être utilisées lors de l'initialisation du logger afin d'envoyer des logs à Datadog :
+Les méthodes suivantes dans `Logger.Builder` peuvent être utilisées lors de l'initialisation du logger pour envoyer des logs à Datadog :
 
-| Méthode                           | Rôle                                                                                                                                                                                                                                                             |
+| Méthode                           | Description                                                                                                                                                                                                                                                             |
 |----------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `setNetworkInfoEnabled(true)`    | Ajouter l'attribut `network.client.connectivity` à tous les logs. Les données enregistrées par défaut sont `connectivity` (`Wifi`, `3G`, `4G`, etc.) et `carrier_name` (`AT&T - US`). `carrier_name` est seulement disponible à partir du niveau d'API 28 d'Android.                                     |
-| `setService(<NOM_SERVICE>)` | Définir `<NOM_SERVICE>` en tant que valeur pour l'[attribut standard][6] `service` joint à tous les logs envoyés à Datadog.                                                                                                                                                           |
-| `setLogcatLogsEnabled(true)`     | Définir ce paramètre sur `true` pour utiliser Logcat en tant que logger.                                                                                                                                                                                                                                  |
-| `setBundleWithTraceEnabled(true)`| Définir sur `true` (valeur par défaut) pour associer les logs à la trace active dans votre application. Ce paramètre vous permet de visualiser tous les logs envoyés lors d'une trace spécifique depuis le dashboard Datadog.                                                        |
-| `setBundleWithRumEnabled(true)`| Définir sur `true` (valeur par défaut) pour associer les logs au contexte RUM actuel dans votre application. Ce paramètre vous permet de visualiser tous les logs envoyés pendant qu'une vue spécifique est active depuis le RUM Explorer Datadog.                                                        |
-| `setName(<LOGGER_NAME>)`   | Définir `<NOM_LOGGER>` en tant que valeur pour l'attribut `logger.name` joint à tous les logs envoyés à Datadog.                                                                                                                                                                  |
-| `setRemoteSampleRate(<TAUX_ÉCHANTILLONNAGE>)`   | Définir le taux d'échantillonnage de ce logger. Tous les logs générés par l'instance du logger sont échantillonnés de manière aléatoire selon le taux d'échantillonnage fourni (par défaut 1.0 = tous les logs). **Remarque** : les logs Logcat ne sont pas échantillonnés.            |
-| `build()`                        | Créer une instance de logger avec toutes les options définies.                                                                                                                                                                                                                       |
+| `setNetworkInfoEnabled(true)`    | Ajoutez l'attribut `network.client.connectivity` à tous les logs. Les données enregistrées par défaut sont `connectivity` (`Wifi`, `3G`, `4G`...) et `carrier_name` (`AT&T - US`). `carrier_name` est uniquement disponible pour l'API Android niveau 28+.                                     |
+| `setService(<SERVICE_NAME>)` | Définissez `<SERVICE_NAME>` comme valeur de l'[attribut standard][6] `service` associé à tous les logs envoyés à Datadog.                                                                                                                                                           |
+| `setLogcatLogsEnabled(true)`     | Définissez sur `true` pour utiliser Logcat comme logger.                                                                                                                                                                                                                                  |
+| `setBundleWithTraceEnabled(true)`| Définissez sur `true` (par défaut) pour regrouper les logs avec la trace active dans votre application. Ce paramètre vous permet d'afficher tous les logs envoyés pendant une trace spécifique en utilisant le dashboard Datadog.                                                        |
+| `setBundleWithRumEnabled(true)`| Définissez sur `true` (par défaut) pour regrouper les logs avec le contexte RUM actuel dans votre application. Ce paramètre vous permet d'afficher tous les logs envoyés lorsqu'une View spécifique est active à l'aide de Datadog RUM Explorer.                                                        |
+| `setName(<LOGGER_NAME>)`   | Définissez `<LOGGER_NAME>` comme valeur pour l'attribut `logger.name` joint à tous les logs envoyés à Datadog.                                                                                                                                                                  |
+| `setRemoteSampleRate(<SAMPLE_RATE>)`   | Définissez le taux d'échantillonnage pour ce logger. Tous les logs produits par l'instance du logger sont échantillonnés de manière aléatoire selon le taux d'échantillonnage fourni (par défaut 100f = tous les logs). **Remarque** : Les logs Logcat ne sont pas échantillonnés.            |
+| `setRemoteLogThreshold(<LOG_PRIORITY>)` | Définissez la priorité minimale des logs envoyés à Datadog. Les logs avec une priorité inférieure ne sont pas envoyés. La valeur par défaut est -1 (tout autoriser). |
+| `build()`                        | Construisez une nouvelle instance de logger avec toutes les options définies.                                                                                                                                                                                                                       |
 
-### Configuration globale
+### Configuration globale {#global-configuration}
 
-Vous trouverez ci-dessous les fonctions pour ajouter/supprimer des tags et des attributs de tous les logs envoyés par un logger donné.
+Vous trouverez ci-dessous les fonctions permettant d'ajouter/supprimer des tags et des attributs à tous les logs envoyés par un logger donné.
 
-#### Global tags
+#### Tags globaux {#global-tags}
 
-##### Ajouter des tags
+##### Ajouter des tags {#add-tags}
 
-Utilisez la fonction `addTag("<CLÉ_TAG>", "<VALEUR_TAG>")` pour ajouter des tags à tous les logs envoyés par un logger spécifique :
+Utilisez la fonction `addTag("<TAG_KEY>", "<TAG_VALUE>")` pour ajouter des tags à tous les logs envoyés par un logger spécifique :
 
 ```kotlin
-// Ajouter un tag build_type:debug ou build_type:release
+// This adds a tag "build_type:debug" or "build_type:release" accordingly
 logger.addTag("build_type", BuildConfig.BUILD_TYPE)
 
-// Ajouter un tag device:android
+// This adds a tag "device:android"
 logger.addTag("device", "android")
 ```
 
-`<VALEUR_TAG>` doit être une `chaîne`.
+Le `<TAG_VALUE>` doit être un `String`.
 
-##### Supprimer des tags
+##### Supprimer des tags {#remove-tags}
 
-Utilisez la fonction `removeTagsWithKey("<CLÉ_TAG>")` pour supprimer des tags de tous les logs envoyés par un logger spécifique :
+Utilisez la fonction `removeTagsWithKey("<TAG_KEY>")` pour supprimer des tags de tous les logs envoyés par un logger spécifique :
 
 ```kotlin
-// Supprimer tous les tags commençant par build_type
+// This removes any tag starting with "build_type"
 logger.removeTagsWithKey("build_type")
 ```
 
-Pour en savoir plus, consultez la section [Débuter avec les tags][7].
+Pour plus d'informations, consultez [Débuter avec les tags][7].
 
-#### Attributs globaux
+#### Attributs globaux {#global-attributes}
 
-##### Ajouter des attributs
+##### Ajouter des attributs {#add-attributes}
 
-Par défaut, les attributs suivants sont ajoutés à tous les logs envoyés par un logger :
+Par défaut, les attributs suivants sont ajoutés à tous les logs envoyés par un logger :
 
-* `http.useragent` et ses propriétés extraites `device` et `OS`
+* `http.useragent` et ses propriétés `device` et `OS` extraites
 * `network.client.ip` et ses propriétés géographiques extraites (`country`, `city`)
 
-Utilisez la fonction `addAttribute("<CLÉ_ATTRIBUT>", "<VALEUR_ATTRIBUT>")` pour ajouter un attribut personnalisé à tous les logs envoyés par un logger spécifique :
+Utilisez la fonction `addAttribute("<ATTRIBUTE_KEY>", "<ATTRIBUTE_VALUE>")` pour ajouter un attribut personnalisé à tous les logs envoyés par un logger spécifique :
 
 ```kotlin
-// Ajouter un attribut version_code avec un entier comme valeur
+// This adds an attribute "version_code" with an Integer value for this logger instance
 logger.addAttribute("version_code", BuildConfig.VERSION_CODE)
 
-// Ajouter un attribut version_name avec une chaîne comme valeur
+// This adds an attribute "version_name" with a String value for this logger instance
 logger.addAttribute("version_name", BuildConfig.VERSION_NAME)
 ```
 
-La `<VALEUR_ATTRIBUT>` peut être une date ou une chaîne `String` primitive.
-
-##### Supprimer des attributs
-
-Utilisez la fonction `removeAttribute("<CLÉ_ATTRIBUT>", "<VALEUR_ATTRIBUT>")` pour supprimer un attribut personnalisé de tous les logs envoyés par un logger spécifique :
+Des attributs peuvent être ajoutés globalement à toutes les instances de Logs (par exemple : nom du service, environnement) en utilisant :
 
 ```kotlin
-// Supprimer l'attribut version_code de tous les prochains logs envoyés.
+// This adds an attribute "version_code" with an integer value in all Logs instances.
+Logs.addAttribute("version_code", BuildConfig.VERSION_CODE)
+
+// This adds an attribute "version_name" with a String value in all Logs instances.
+Logs.addAttribute("version_name", BuildConfig.VERSION_NAME)
+```
+
+Le `<ATTRIBUTE_VALUE>` peut être n'importe quelle primitive, `String` ou `Date`.
+
+##### Supprimer des attributs {#remove-attributes}
+
+Utilisez la fonction `removeAttribute("<ATTRIBUTE_KEY>", "<ATTRIBUTE_VALUE>")` pour supprimer un attribut personnalisé de tous les logs envoyés par un logger spécifique :
+
+```kotlin
+// This removes the attribute "version_code" from all further log send.
 logger.removeAttribute("version_code")
 
-// Supprimer l'attribut version_name de tous les prochains logs envoyés.
+// This removes the attribute "version_name" from all further log send.
 logger.removeAttribute("version_name")
 ```
 
-## Collecte groupée de spans
+Pour supprimer un attribut global de toutes les instances de Logs :
 
-Tous les logs sont d'abord stockés sur l'appareil local sous forme groupée. Chaque groupe de logs respecte les spécifications d'admission. Ils sont envoyés dès que le réseau est disponible, et dès que la batterie est suffisamment élevée pour que le SDK Datadog n'affecte pas l'expérience de l'utilisateur final. Si le réseau n'est pas disponible alors que votre application s'exécute au premier plan, ou si l'envoi des données échoue, le groupe de logs est conservé jusqu'à ce qu'il puisse être envoyé.
+```kotlin
+// This removes the attribute "version_code" from all Logs instances.
+Logs.removeAttribute("version_code")
 
-Cela signifie que même si les utilisateurs ouvrent votre application en étant hors ligne, aucune donnée ne sera perdue.
+// This removes the attribute "version_name" from all Logs instances.
+Logs.removeAttribute("version_name")
+```
 
-Les données stockées sont automatiquement supprimées si elles sont trop anciennes pour limiter l'espace utilisé par le SDK.
+## Collecte par lots {#batch-collection}
 
-Avant que les données ne soient importées dans Datadog, elles sont stockées en clair dans le répertoire cache de votre application. Ce répertoire est protégé par le [bac à sable d'applications Android][8]. Ainsi, sur la plupart des appareils, ces données ne peuvent pas être lues par d'autres applications. Toutefois, si l'appareil mobile est en mode root, ou si l'intégrité du kernel Linux a été compromise, il est possible que les données stockées soient lisibles.
+Tous les logs sont d'abord stockés sur l'appareil local par lots. Chaque lot suit la spécification d'ingestion. Ils sont envoyés dès que le réseau est disponible et que la batterie est suffisamment chargée pour garantir que le SDK Datadog n'impacte pas l'expérience de l'utilisateur final. Si le réseau n'est pas disponible pendant que votre application est au premier plan, ou si un téléchargement de données échoue, le lot est conservé jusqu'à ce qu'il puisse être envoyé avec succès.
 
-## Extensions
+Ce qui signifie que même si les utilisateurs ouvrent votre application en étant hors ligne, aucune donnée ne sera perdue.
 
-### Timber
+Les données stockées sur le disque sont automatiquement supprimées lorsqu'elles deviennent trop anciennes, afin d'éviter que le SDK n'utilise trop d'espace disque.
 
-Si votre codebase existante utilise Timber, vous pouvez transmettre tous ces logs à Datadog automatiquement à l'aide de la [bibliothèque dédiée][9].
+Avant que les données ne soient envoyées à Datadog, elles sont stockées en texte clair dans le répertoire de cache de votre application. Ce dossier de cache est protégé par le [bac à sable d'application Android][8], ce qui signifie que sur la plupart des appareils, ces données ne peuvent pas être lues par d'autres applications. Cependant, si l'appareil mobile est rooté, ou si quelqu'un altère le noyau Linux, les données stockées pourraient devenir lisibles.
 
-## Pour aller plus loin
+## Extensions {#extensions}
+
+### Timber {#timber}
+
+Si votre base de code existante utilise Timber, vous pouvez transférer automatiquement tous ces logs vers Datadog en utilisant la [bibliothèque dédiée][9].
+
+## Pour aller plus loin {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
@@ -506,7 +637,7 @@ Si votre codebase existante utilise Timber, vous pouvez transmettre tous ces log
 [2]: https://github.com/DataDog/dd-sdk-android/blob/develop/CHANGELOG.md
 [3]: /fr/account_management/api-app-keys/#client-tokens
 [4]: /fr/account_management/api-app-keys/#api-keys
-[5]: /fr/real_user_monitoring/error_tracking/android/#upload-your-mapping-file
+[5]: /fr/real_user_monitoring/setup/enable_rum/track_errors/?platform=android#upload-debug-symbols-to-get-deobfuscated-stack-traces
 [6]: /fr/logs/processing/attributes_naming_convention/
 [7]: /fr/getting_started/tagging/
 [8]: https://source.android.com/security/app-sandbox

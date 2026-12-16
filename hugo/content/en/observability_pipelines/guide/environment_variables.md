@@ -23,6 +23,9 @@ Some Observability Pipelines components require setting up environment variables
 ### Amazon S3
 {{% observability_pipelines/configure_existing_pipelines/source_env_vars/amazon_s3 %}}
 
+### CrowdStrike FDR
+{{% observability_pipelines/configure_existing_pipelines/source_env_vars/crowdstrike_fdr %}}
+
 ### Datadog Agent
 {{% observability_pipelines/configure_existing_pipelines/source_env_vars/datadog_agent %}}
 
@@ -71,6 +74,9 @@ Some Observability Pipelines components require setting up environment variables
 - TCP keepalive idle time (optional):
     - The number of seconds a connection can be idle before the Worker sends a TCP keepalive probe. Defaults to `60`.
     - The environment variable is `DD_OP_SPLUNK_TCP_KEEPALIVE_TIME_SECS`.
+
+### SQL Server
+{{% observability_pipelines/configure_existing_pipelines/source_env_vars/sql_server %}}
 
 ### Sumo Logic
 {{% observability_pipelines/configure_existing_pipelines/source_env_vars/sumo_logic %}}

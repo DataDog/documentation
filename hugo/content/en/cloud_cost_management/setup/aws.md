@@ -204,7 +204,9 @@ To enable Datadog to locate the Cost and Usage Report, complete the fields with 
       {
           "Sid": "DDCloudCostListCURs",
           "Action": [
-              "cur:DescribeReportDefinitions"
+              "cur:DescribeReportDefinitions",
+              "bcm-data-exports:GetExport",
+              "bcm-data-exports:ListExports"
           ],
           "Effect": "Allow",
           "Resource": "*"
