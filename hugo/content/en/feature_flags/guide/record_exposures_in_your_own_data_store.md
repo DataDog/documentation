@@ -301,6 +301,7 @@ OpenFeatureAPI::getInstance()->addHooks(new ExposureHook(
             'flag' => $evaluation->getFlagKey(),
             'allocation' => $evaluation->getAllocationKey(),
             'variant' => $evaluation->getVariant(),
+            'split_serial_id' => $evaluation->getSplitSerialId(),
             'features' => $evaluation->getFeatures(),
         ]);
     }
@@ -308,7 +309,7 @@ OpenFeatureAPI::getInstance()->addHooks(new ExposureHook(
 // After the response is sent, write the records in `$exposures` to your data store.
 {{< /code-block >}}
 
-The PHP hook reports every exposure, including repeats: `isExposure()` is `true` for every successful evaluation of an allocation that logs exposures. Deduplicate the records yourself. For example, for each flag and subject, keep a record when its allocation or variant differs from the last record.
+The PHP hook reports every exposure, including repeats: `isExposure()` is `true` for every successful evaluation of an allocation that logs exposures. Deduplicate the records yourself: for each flag and subject, keep a record when its allocation, variant, or split serial ID (`getSplitSerialId()`) differs from the last record. The split serial ID is part of this key because it changes when the exposure context changes, for example when a covered experiment in a holdout ships, while the variant can stay the same.
 
 The callback receives the flag that you evaluate through the OpenFeature client. Datadog can also receive exposures for that flag's prerequisite flags.
 
@@ -420,7 +421,7 @@ The following table lists the member names for each SDK:
 | Go | `IsExposure()` | `IsCacheHit()` | `ShouldSend()` | `Features()` | `Details.FlagKey`, `Details.Variant`, `AllocationKey()`, and `Context` | `Details` |
 | Java | `isExposure()` | `isCacheHit()` | `shouldSend()` | `getFeatures()` | `getFlagKey()`, `getVariant()`, `getAllocationKey()`, `getTargetingKey()`, and `getContext()` | `getDetails()` |
 | Node.js | `isExposure()` | `isCacheHit()` | `shouldSend()` | `getFeatures()` | `flagKey`, `variant`, `allocation`, `targetingKey`, and `context` | `details` |
-| PHP | `isExposure()` | Not available | Not available | `getFeatures()` | `getFlagKey()`, `getVariant()`, `getAllocationKey()`, `getTargetingKey()`, and `getEvaluationContext()` | Not available |
+| PHP | `isExposure()` | Not available | Not available | `getFeatures()` | `getFlagKey()`, `getVariant()`, `getAllocationKey()`, `getSplitSerialId()`, `getTargetingKey()`, and `getEvaluationContext()` | Not available |
 | Python | `is_exposure` | `is_cache_hit` | `should_send` | `features` | `flag_key`, `variant`, `allocation_key`, `targeting_key`, and `evaluation_context` | `details` |
 | Ruby | `exposure?` | `cache_hit?` | `should_send?` | `features` | `flag_key`, `variant`, `allocation_key`, `targeting_key`, and `evaluation_context` | `evaluation_details` |
 
