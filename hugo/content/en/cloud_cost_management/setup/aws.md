@@ -312,11 +312,21 @@ Click {{< ui >}}Billing dataset{{< /ui >}} to access the Account Filtering UI.
 
 ### Migrate to CUR 2.0
 
-To move an account from a Legacy CUR to CUR 2.0, navigate to [**Cloud Cost** > **Settings**, select **Accounts**][17], and click {{< ui >}}Migrate to CUR 2.0{{< /ui >}} on a Legacy CUR account. Before you start, create a CUR 2.0 export in AWS and give the Datadog integration role access to its S3 bucket. Datadog keeps the account's historical costs and archives the Legacy CUR account when the migration completes.
+Migrate a Legacy CUR account to CUR 2.0 to keep its historical cost data. When the migration completes, Datadog archives the Legacy CUR account.
+
+Before you start, create a CUR 2.0 export in AWS and give the Datadog integration role access to its S3 bucket.
+
+Navigate to [**Cloud Cost** > **Settings**, select **Accounts**][17], and click {{< ui >}}Migrate to CUR 2.0{{< /ui >}} on a Legacy CUR account.
 
 #### Migrate with Terraform
 
-If you manage the account with the `datadog_aws_cur_config` resource, you can migrate it in one `terraform apply` with version 4.34.0 or later of the Datadog provider. Replace the `datadog_aws_cur_config` resource with a `removed` block, and add a [`datadog_integration_aws_account_ccm_config`][34] resource with `migrate_from_cloud_account_id` set to the `id` of the Legacy CUR resource:
+Migrating with Terraform requires version 4.34.0 or later of the Datadog provider and Terraform 1.7 or later.
+
+To migrate an account that you manage with the `datadog_aws_cur_config` resource:
+
+1. Replace the `datadog_aws_cur_config` resource with a `removed` block. Don't delete the resource, or Terraform tries to delete the Legacy CUR account during the migration.
+2. Add a [`datadog_integration_aws_account_ccm_config`][34] resource, and set `migrate_from_cloud_account_id` to the `id` of the `datadog_aws_cur_config` resource.
+3. Run `terraform apply`.
 
 ```hcl
 removed {
@@ -346,11 +356,13 @@ resource "datadog_integration_aws_account_ccm_config" "cur2" {
 }
 ```
 
-Use the `removed` block rather than deleting the resource, so that Terraform doesn't try to delete the Legacy CUR account while it's being migrated.
-
 #### Update Terraform after migrating in Datadog
 
-If you migrate in Datadog an account that you manage with the `datadog_aws_cur_config` resource, `terraform apply` fails with an error saying the account was migrated to CUR 2.0. To fix it, replace the resource with a `removed` block and import the CUR 2.0 configuration:
+If you migrate an account in Datadog that you manage with the `datadog_aws_cur_config` resource, `terraform apply` fails with an error saying the account was migrated to CUR 2.0. Updating your configuration requires Terraform 1.7 or later.
+
+1. Replace the `datadog_aws_cur_config` resource with a `removed` block.
+2. Add a `datadog_integration_aws_account_ccm_config` resource with the account's CUR 2.0 export settings, and an `import` block for it. The export settings are shown on the account in [**Cloud Cost** > **Settings**][17].
+3. Run `terraform plan` and confirm that it only imports the CUR 2.0 configuration and removes the Legacy CUR resource from state. Then run `terraform apply`.
 
 ```hcl
 removed {
@@ -383,8 +395,6 @@ resource "datadog_integration_aws_account_ccm_config" "cur2" {
   }
 }
 ```
-
-The export settings are shown on the account in [**Cloud Cost** > **Settings**][17]. `terraform plan` should only import the CUR 2.0 configuration and remove the Legacy CUR resource from state. The `import` block requires Terraform 1.5 or later, and the `removed` block requires Terraform 1.7 or later.
 
 ### Getting historical data
 
