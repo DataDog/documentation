@@ -11,6 +11,7 @@ import styles from "./PreviewBanner.module.css";
 import { classListFactory } from "@lib/cssUtils/classListFactory";
 import { resolveSiteEnv } from "@lib/site/siteEnv";
 import { branchRef } from "@lib/site/siteUrl";
+import { DOCS_REPO_URL } from "@config/origins";
 
 const cl = classListFactory(styles);
 const branch = resolveSiteEnv() === "preview" ? branchRef() : undefined;
@@ -22,7 +23,7 @@ const branch = resolveSiteEnv() === "preview" ? branchRef() : undefined;
       PREVIEWING:{" "}
       <a
         class={cl("preview-banner__link")}
-        href={`https://github.com/DataDog/documentation/pull/${branch}`}
+        href={`${DOCS_REPO_URL}/pull/${branch}`}
       >
         {branch}
       </a>

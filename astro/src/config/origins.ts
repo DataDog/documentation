@@ -12,3 +12,6 @@ export const HUGO_ORIGIN = __HUGO_DOCS_ORIGIN__;
 
 /** The corporate marketing site origin. */
 export const CORP_ORIGIN = "https://www.datadoghq.com";
+
+/** The docs source repository on GitHub. */
+export const DOCS_REPO_URL = "https://github.com/DataDog/documentation";

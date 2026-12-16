@@ -1,5 +1,7 @@
+import { DOCS_REPO_URL } from "@config/origins";
+
 /** Where the "Edit" link sends a reader: the page's source file on GitHub. */
-const EDIT_BASE = "https://github.com/DataDog/documentation/edit/master/astro/";
+const EDIT_BASE = `${DOCS_REPO_URL}/edit/master/astro/`;
 
 /**
  * The GitHub edit URL for a content entry, from its `filePath` (relative to
