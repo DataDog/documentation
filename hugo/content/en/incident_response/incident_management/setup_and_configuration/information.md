@@ -62,7 +62,9 @@ To run a workflow when an incident moves to a status, configure an [incident aut
 
 Click **Reorder** to change the order of statuses within a category. If you disable a status, responders can no longer select it. Incidents already in that status keep it.
 
-You can delete a built-in or custom status if no incidents use it. To delete the default status, first set a different **Live** status as the default. Keep at least one enabled status in each of the **Live** and **Resolved** categories. Before disabling or deleting a status, review any [incident automations][8], [notification rules][2], and [Incident Management Analytics][3] queries that reference it.
+You can delete a built-in or custom status if no incidents use it. To delete the default status, first set a different **Live** status as the default. Keep at least one enabled status in each of the **Live** and **Resolved** categories.
+
+Before disabling or deleting a status, review any [incident automations][8] that reference it. Manually update any [notification rules][2] and [Incident Management Analytics][3] queries that reference the status.
 
 ## Helper text
 
