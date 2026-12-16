@@ -13,8 +13,8 @@ export interface CopyPageButtonLabels {
   Copied: string;
 }
 
-// `product` is the full button styled like Hugo's "COPY" link, for product
-// docs. The API docs use `default`.
+// `product` is the full button styled as an uppercase link, for product docs.
+// The API docs use `default`.
 export type CopyPageButtonVariant = "default" | "icon" | "product";
 
 interface CopyPageButtonProps {

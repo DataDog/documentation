@@ -83,9 +83,8 @@
   display: inline-flex;
 }
 
-/* Product docs: Hugo's "COPY" link in the right column (hugo/layouts/
-   partials/page-copy.html), in the site's tokens. The label shows at every
-   width the right column does. */
+/* Product docs: an uppercase "Copy" link in the right column. The label
+   shows at every width the right column does. */
 .copy-page-button--product {
   gap: var(--space-xs);
   margin-bottom: 0;
