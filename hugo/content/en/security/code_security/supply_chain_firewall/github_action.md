@@ -70,8 +70,6 @@ To change this for your organization, set `behaviours.non_interactive_block_on_w
 
 2. **Wrap**: For each package manager in `package-managers`, the action writes a thin wrapper script to a temporary directory and prepends that directory to `PATH`. All subsequent steps that invoke those package managers are routed through SCFW.
 
-   Activating a Python virtual environment, such as with `source .venv/bin/activate`, takes precedence over the SCFW wrappers for the remainder of that step. Use `scfw run -- pip install ...` explicitly for commands that run inside virtual environments.
-
 3. **Configure**: Environment variables such as `DD_API_KEY`, `DD_APP_KEY`, `DD_SITE`, and `SCFW_HOME` are written to `GITHUB_ENV` so they are available to subsequent steps.
 
    Environment variables written to `GITHUB_ENV` are accessible to all subsequent steps in the job, including third-party actions that run after this one. If you supply `dd-api-key` or `dd-app-key`, audit the actions that follow in your workflow.
