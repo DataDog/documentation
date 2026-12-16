@@ -2,6 +2,10 @@
  * Reads the table of contents from a page's rendered HTML. The server renders
  * only the content that matches the page's Cdocs filters, so the headings in
  * the HTML are exactly the ones the reader sees.
+ *
+ * The `headings` from `render(entry)` don't work here: @astrojs/markdoc
+ * collects them without the filter variables, so they include the wrong
+ * variant's headings, as plain text, and miss the ones components render.
  */
 
 export interface TocHeading {
