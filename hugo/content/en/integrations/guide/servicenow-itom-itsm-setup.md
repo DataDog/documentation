@@ -35,7 +35,7 @@ There are two ways to install the integration:
 
 ### Configure templated monitor notifications {#monitor-notifications}
 
-<div class="alert alert-info">These features require ITOM/ITSM integration version 2.6.0 or newer.</div>
+<div class="alert alert-info">These features require ITOM/ITSM integration version 2.9.0 or newer.</div>
 
 To configure individual ServiceNow fields with template expressions, see [Configure monitor templates](#monitor-templates).
 
