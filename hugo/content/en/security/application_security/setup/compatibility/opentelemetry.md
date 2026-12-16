@@ -48,8 +48,8 @@ OTLP traces sent to the DDOT Collector or an upstream OpenTelemetry Collector us
 
 | Security report | Java | .NET | Node.js | Python | Go |
 | --- | --- | --- | --- | --- | --- |
-| HTTP Threat Reports | 1.62.0 | Not supported | 5.98.0 | Not supported | 2.8.0 (partial) |
-| Exploit Prevention (RASP) Reports | 1.62.0 | Not supported | 5.98.0 | Not supported | 2.8.0 (partial) |
+| HTTP Threat Reports | 1.62.0 | 3.60.0 (partial) | 5.98.0 | Not supported | 2.8.0 (partial) |
+| Exploit Prevention (RASP) Reports | 1.62.0 | 3.60.0 (partial) | 5.98.0 | Not supported | 2.8.0 (partial) |
 | Stack Trace Reports | Not supported | Not supported | Not supported | Not supported | Not supported |
 | API Security Schema Reports | 1.62.0 | 3.45.0 | 5.98.0 | 4.8.0 | 2.8.0 |
 | User Event Reports | 1.62.0 | 3.45.0 | 5.98.0 | 4.8.0 | 2.8.0 |
@@ -57,6 +57,7 @@ OTLP traces sent to the DDOT Collector or an upstream OpenTelemetry Collector us
 **Partial support notes:**
 
 - **.NET** (API Security Schema Reports, User Event Reports): 3.41.0 (.NET 6 or later).
+- **.NET** (HTTP Threat Reports, Exploit Prevention (RASP) Reports): Without the Datadog Agent for add-ons.
 - **Go** (HTTP Threat Reports, Exploit Prevention (RASP) Reports): Without the Datadog Agent for add-ons.
 
 ## Direct OTLP ingest {#direct-otlp-ingest}
@@ -65,9 +66,9 @@ OTLP traces sent directly to Datadog OTLP intake, or through a Collector using t
 
 | Security report | Java | .NET | Node.js | Python | Go |
 | --- | --- | --- | --- | --- | --- |
-| HTTP Threat Reports | 1.62.0 | Not supported | 5.98.0 | 4.8.0 | 2.8.0 (partial) |
-| Exploit Prevention (RASP) Reports | 1.62.0 | Not supported | 5.98.0 | 4.8.0 | 2.8.0 (partial) |
-| Stack Trace Reports | Not supported | Not supported | Not supported | 4.8.0 | Not supported |
+| HTTP Threat Reports | 1.62.0 | 3.60.0 | 5.98.0 | 4.8.0 | 2.8.0 (partial) |
+| Exploit Prevention (RASP) Reports | 1.62.0 | 3.60.0 | 5.98.0 | 4.8.0 | 2.8.0 (partial) |
+| Stack Trace Reports | Not supported | 3.60.0 | Not supported | 4.8.0 | Not supported |
 | API Security Schema Reports | 1.62.0 | 3.45.0 | 5.98.0 | 4.8.0 | 2.8.0 |
 | User Event Reports | 1.62.0 | 3.45.0 | 5.98.0 | 4.8.0 | 2.8.0 |
 

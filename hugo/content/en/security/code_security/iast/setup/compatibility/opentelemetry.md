@@ -54,12 +54,12 @@ OTLP traces sent directly to Datadog OTLP intake, or through a Collector using t
 
 | Security report | Java | .NET | Node.js | Python | Go |
 | --- | --- | --- | --- | --- | --- |
-| IAST Vulnerability Reports | 1.62.0 | 3.41.0 (partial) | 5.98.0 | 4.8.0 | Not supported |
-| Stack Trace Reports | Not supported | Not supported | Not supported | 4.8.0 | Not supported |
+| IAST Vulnerability Reports | 1.62.0 | 3.60.0 | 5.98.0 | 4.8.0 | Not supported |
+| Stack Trace Reports | Not supported | 3.60.0 | Not supported | 4.8.0 | Not supported |
 
 **Partial support notes:**
 
-- **.NET** (IAST Vulnerability Reports): Without the Datadog Agent for add-ons (.NET 6+ before 3.45.0).
+- **.NET** (IAST Vulnerability Reports): 3.41.0 (.NET 6 or later, without the Datadog Agent for add-ons).
 
 ## Further reading
 
