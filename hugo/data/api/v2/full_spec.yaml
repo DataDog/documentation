@@ -8741,6 +8741,16 @@ components:
           format: int64
           nullable: true
           type: integer
+        monitor_tags:
+          description: Tags added to the budget's Datadog monitor. Empty when there are none.
+          example:
+            - team:ml-platform
+            - env:prod
+          items:
+            maxLength: 200
+            type: string
+          maxItems: 20
+          type: array
         name:
           description: Human-readable resource name.
           example: Coding agents
@@ -8819,6 +8829,16 @@ components:
           type: integer
         enforcement:
           $ref: "#/components/schemas/AiGatewayBudgetEnforcement"
+        monitor_tags:
+          description: Tags added to the Datadog monitor that alerts on this budget as `key:value` strings, for example to meet the organization's monitor tag policy. At most 20, lowercased and deduplicated. The keys `managed_by`, `rate_limit_id`, `budget_id`, `aigw_rl_revision` and `aigw_rl_msg` are reserved.
+          example:
+            - team:ml-platform
+            - env:prod
+          items:
+            maxLength: 200
+            type: string
+          maxItems: 20
+          type: array
         name:
           description: Human-readable resource name.
           example: Coding agents
@@ -9332,6 +9352,16 @@ components:
           format: int64
           nullable: true
           type: integer
+        monitor_tags:
+          description: Tags added to the budget's Datadog monitor. Empty when there are none.
+          example:
+            - team:ml-platform
+            - env:prod
+          items:
+            maxLength: 200
+            type: string
+          maxItems: 20
+          type: array
         name:
           description: Human-readable resource name.
           example: Coding agents
@@ -9656,6 +9686,17 @@ components:
           maxLength: 64
           pattern: '^(\d{4}-\d{2}-\d{2}[Tt]\d{2}:\d{2}:\d{2}(\.\d+)?([Zz]|[+-]\d{2}:\d{2}))?$'
           type: string
+        monitor_tags:
+          description: Replaces the tags added to the budget's Datadog monitor and updates the monitor. An empty array removes them. Null or omitted keeps them. The rules on create apply. Returns 400 when Monitor Gateway rejects the monitor with the new tags.
+          example:
+            - team:ml-platform
+            - env:prod
+          items:
+            maxLength: 200
+            type: string
+          maxItems: 20
+          nullable: true
+          type: array
         name:
           description: Human-readable resource name.
           example: Coding agents
@@ -12866,6 +12907,16 @@ components:
           format: int64
           nullable: true
           type: integer
+        monitor_tags:
+          description: Tags added to the rate limit's Datadog monitor. Empty when there are none.
+          example:
+            - team:ml-platform
+            - env:prod
+          items:
+            maxLength: 200
+            type: string
+          maxItems: 20
+          type: array
         name:
           description: Rate limit name.
           example: Default rate limit
@@ -12971,6 +13022,16 @@ components:
           type: integer
         mode:
           $ref: "#/components/schemas/AiGatewayRateLimitMode"
+        monitor_tags:
+          description: Tags added to the Datadog monitor that alerts on this rate limit as `key:value` strings, for example to meet the organization's monitor tag policy. At most 20, lowercased and deduplicated. The keys `managed_by`, `rate_limit_id`, `budget_id`, `aigw_rl_revision` and `aigw_rl_msg` are reserved.
+          example:
+            - team:ml-platform
+            - env:prod
+          items:
+            maxLength: 200
+            type: string
+          maxItems: 20
+          type: array
         name:
           description: Rate limit name. Must not be empty.
           example: Default rate limit
@@ -13392,6 +13453,17 @@ components:
           type: integer
         mode:
           $ref: "#/components/schemas/AiGatewayRateLimitMode"
+        monitor_tags:
+          description: Replaces the tags added to the rate limit's Datadog monitor and updates the monitor. An empty array removes them. Null or omitted keeps them. The rules on create apply. Returns 400 when Monitor Gateway rejects the monitor with the new tags.
+          example:
+            - team:ml-platform
+            - env:prod
+          items:
+            maxLength: 200
+            type: string
+          maxItems: 20
+          nullable: true
+          type: array
         name:
           description: Rate limit name.
           type: string
