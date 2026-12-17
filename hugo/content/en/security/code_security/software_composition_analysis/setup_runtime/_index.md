@@ -45,6 +45,8 @@ SCA is configured by setting the `-Ddd.appsec.sca.enabled` flag or the `DD_APPSE
 - Python
 - Rust
 
+**Note**: The Rust SDK records your application's dependencies when you build it, for release builds only by default. For details, see [Rust Compatibility Requirements][4].
+
 This topic explains how to set up SCA using a Java example.
 
 **Example: enabling Software Composition Analysis in Java**
@@ -153,3 +155,4 @@ Datadog stores findings in accordance with our [Data Retention Periods](https://
 [1]: /security/code_security/software_composition_analysis/setup_runtime/compatibility/java
 [2]: /security/code_security/software_composition_analysis/setup_runtime/compatibility/
 [3]: https://app.datadoghq.com/security/configuration/code-security/setup
+[4]: /security/code_security/software_composition_analysis/setup_runtime/compatibility/rust
