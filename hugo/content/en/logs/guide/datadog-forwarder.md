@@ -125,9 +125,15 @@ This deployment method covers a single AWS account and region. To deploy the For
 ### AWS Console
 {{% site-region region="gov,gov2" %}}
 1. Open [CloudFormation Stacks][13] in the AWS Console.
+
+[13]: https://console.amazonaws-us-gov.com/cloudformation/home#/stacks/create/review?stackName=datadog-forwarder&templateURL=https://datadog-cloudformation-template-us-gov.s3.us-gov-west-1.amazonaws.com/aws/forwarder/v6/latest.yaml
+
 {{% /site-region %}}
 {{% site-region region="us,us3,us5,eu,ap1,ap2,uk1" %}}
 1. Open [CloudFormation Stacks][6] in the AWS Console.
+
+[6]: https://console.aws.amazon.com/cloudformation/home#/stacks/create/review?stackName=datadog-forwarder&templateURL=https://datadog-cloudformation-template.s3.amazonaws.com/aws/forwarder/latest.yaml
+
 {{% /site-region %}}
 2. Under **Parameters**, specify your API key in `DdApiKey` and {{< region-param key="dd_site" code="true" >}} in `DdSite`. You can also configure other optional parameters if needed.
 3. Under **Capabilities**, enable AWS CloudFormation to create IAM resources, then click **Create stack**.
@@ -165,9 +171,15 @@ This deployment method covers multiple regions within a single AWS account. To d
 ### AWS Console
 {{% site-region region="gov,gov2" %}}
 1. Open [CloudFormation StackSets][14] in the AWS Console.
+
+[14]: https://console.amazonaws-us-gov.com/cloudformation/home#/stacksets/create
+
 {{% /site-region %}}
 {{% site-region region="us,us3,us5,eu,ap1,ap2,uk1" %}}
 1. Open [CloudFormation StackSets][7] in the AWS Console.
+
+[7]: https://console.aws.amazon.com/cloudformation/home#/stacksets/create
+
 {{% /site-region %}}
 2. In the **Permissions** section, optionally provide an IAM admin role ARN, or leave the default IAM execution role name (`AWSCloudFormationStackSetExecutionRole`).
 3. In the **Specify template** section:
@@ -240,9 +252,15 @@ You must be logged in to your **AWS Organizations management account** to use th
 ### AWS Console
 {{% site-region region="gov,gov2" %}}
 1. Deploy from the organization management account using [CloudFormation StackSets][14].
+
+[14]: https://console.amazonaws-us-gov.com/cloudformation/home#/stacksets/create
+
 {{% /site-region %}}
 {{% site-region region="us,us3,us5,eu,ap1,ap2,uk1" %}}
 1. Deploy from the organization management account using [CloudFormation StackSets][7].
+
+[7]: https://console.aws.amazon.com/cloudformation/home#/stacksets/create
+
 {{% /site-region %}}
 2. In the **Permissions** section, choose **Service-managed permissions**. This option allows CloudFormation StackSets to create the necessary IAM roles in target accounts automatically.
 3. In the **Specify template** section:
@@ -307,6 +325,9 @@ You must be logged in to your **AWS Organizations management account** to use th
      --stack-set-name datadog-forwarder \
      --operation-id <operation-id>
    ```
+
+[8]: https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/stacksets-orgs-activate-trusted-access.html
+
 {{% /tab %}}
 
 {{% tab "Terraform" %}}
@@ -324,6 +345,9 @@ module "datadog_forwarder" {
 ```
 
 For all configuration options and details, including multi-region and multi-account deployments, see the [Terraform module documentation][3].
+
+[3]: https://registry.terraform.io/modules/DataDog/log-lambda-forwarder-datadog/aws/latest
+
 {{% /tab %}}
 
 {{< /tabs >}}
@@ -389,9 +413,15 @@ Before you upgrade, open the Forwarder Lambda function in the AWS Console and no
 #### AWS Console
 {{% site-region region="gov,gov2" %}}
 1. Open [CloudFormation Stacks][15] in the console.
+
+[15]: https://console.amazonaws-us-gov.com/cloudformation/home#/stacks/
+
 {{% /site-region %}}
 {{% site-region region="us,us3,us5,eu,ap1,ap2,uk1" %}}
 1. Open [CloudFormation Stacks][10] in the console.
+
+[10]: https://console.aws.amazon.com/cloudformation/home#/stacks/
+
 {{% /site-region %}}
 2. Find your Datadog Forwarder stack name (defaults to `datadog-forwarder` during installation), and select it.
 3. Under **Stack actions**, click **Create change set for current stack**.
@@ -399,9 +429,15 @@ Before you upgrade, open the Forwarder Lambda function in the AWS Console and no
 5. Under **Prepare template**, select **Replace existing template**.
 {{% site-region region="gov,gov2" %}}
 6. Under **Specify template**, select **Amazon S3 URL** and enter `https://datadog-cloudformation-template-us-gov.s3.us-gov-west-1.amazonaws.com/aws/forwarder/v6/latest.yaml`. You can also replace `latest` with a specific version published in [GitHub releases][9]. Click **Next**.
+
+[9]: https://github.com/DataDog/datadog-serverless-functions/releases
+
 {{% /site-region %}}
 {{% site-region region="us,us3,us5,eu,ap1,ap2,uk1" %}}
 6. Under **Specify template**, select **Amazon S3 URL** and enter `https://datadog-cloudformation-template.s3.amazonaws.com/aws/forwarder/v6/latest.yaml`. You can also replace `latest` with a specific version published in [GitHub releases][9]. Click **Next**.
+
+[9]: https://github.com/DataDog/datadog-serverless-functions/releases
+
 {{% /site-region %}}
 7. Under **Parameters**, change the parameter values if needed, then click **Next**.
 8. Under **Capabilities**, enable AWS CloudFormation to create IAM resources, then click **Next**.
@@ -461,19 +497,31 @@ If your stack set uses service-managed permissions (deployed across multiple AWS
 {{% site-region region="gov,gov2" %}}
 <!-- TODO fix link -->
 1. Open [CloudFormation StackSets][16] in the console.
+
+[16]: https://console.amazonaws-us-gov.com/cloudformation/home#/stacksets
+
 {{% /site-region %}}
 {{% site-region region="us,us3,us5,eu,ap1,ap2,uk1" %}}
 <!-- TODO fix link -->
 1. Open [CloudFormation StackSets][11] in the console.
+
+[11]: https://console.aws.amazon.com/cloudformation/home#/stacksets
+
 {{% /site-region %}}
 2. Find your Datadog Forwarder stack set name (defaults to `datadog-forwarder` during installation), and select it.
 3. Under **Actions**, click **Edit StackSet details**.
 4. Under **Prepare template**, choose **Replace current template**.
 {{% site-region region="gov,gov2" %}}
 5. Under **Specify template**, select **Amazon S3 URL** and enter `https://datadog-cloudformation-template-us-gov.s3.us-gov-west-1.amazonaws.com/aws/forwarder/v6/latest.yaml`. You can also replace `latest` with a specific version published in [GitHub releases][9]. Click **Next**.
+
+[9]: https://github.com/DataDog/datadog-serverless-functions/releases
+
 {{% /site-region %}}
 {{% site-region region="us,us3,us5,eu,ap1,ap2,uk1" %}}
 5. Under **Specify template**, select **Amazon S3 URL** and enter `https://datadog-cloudformation-template.s3.us-east-1.amazonaws.com/aws/forwarder/v6/latest.yaml`. You can also replace `latest` with a specific version published in [GitHub releases][9]. Click **Next**.
+
+[9]: https://github.com/DataDog/datadog-serverless-functions/releases
+
 {{% /site-region %}}
 6. Under **Parameters**, change the parameter values if needed, then click **Next**.
 7. Under **Capabilities**, enable AWS CloudFormation to create IAM resources, then click **Next**.
@@ -524,6 +572,8 @@ Terraform fetches the latest minor Forwarder version at <code>terraform apply</c
 1. In the Terraform configuration that uses the `datadog_forwarder` module, update the `version` argument to the [latest module version][3]. Datadog recommends pinning the major module version with `~>` to avoid unexpected breaking changes.
 2. Run `terraform plan` and review the plan, especially when you're upgrading to a new major module version.
 3. Run `terraform apply`.
+
+[3]: https://registry.terraform.io/modules/DataDog/log-lambda-forwarder-datadog/aws/latest
 
 {{% /tab %}}
 
@@ -617,7 +667,7 @@ The Datadog Forwarder requires a Datadog site and a Datadog API key. Configure t
 | CloudFormation parameter | Terraform input | Environment variable | Description |
 |---|---|---|---|
 | `DdSite` | `dd_site` | `DD_SITE` | A Datadog site used to authenticate and send logs to. |
-| `DdApiKey` | `dd_api_key` | — | Datadog API key, stored automatically in a new Secrets Manager secret. Ignored if `DdApiKeySecretArn` is set. |
+| `DdApiKey` | `dd_api_key` | N/A | Datadog API key, stored automatically in a new Secrets Manager secret. Ignored if `DdApiKeySecretArn` is set. |
 | `DdApiKeySecretArn` | `dd_api_key_secret_arn` | `DD_API_KEY_SECRET_ARN` | ARN of an existing Secrets Manager secret holding the Datadog API key. |
 | `DdApiKeySsmParameterName` | `dd_api_key_ssm_parameter_name` | `DD_API_KEY_SSM_NAME` | Name of an AWS Systems Manager parameter holding the Datadog API key. |
 | `DdOrgUuid` | `dd_org_uuid` | `DD_ORG_UUID` | Datadog organization UUID used to authenticate with [Workload Identity Federation](https://docs.datadoghq.com/account_management/workload_identity_federation/). Requires you to [configure an AWS intake mapping][17]. |
@@ -668,10 +718,10 @@ Stored objects expire automatically after 30 days by default. If you supply your
 | CloudFormation parameter | Terraform input | Environment variable | Description |
 |---|---|---|---|
 | `DdStoreFailedEvents` | `dd_store_failed_events` | `DD_STORE_FAILED_EVENTS` | Enables failed event storage. |
-| `DdScheduleRetryFailedEvents` | `dd_schedule_retry_failed_events` | — | Enables the EventBridge Scheduler retry rule. |
-| `DdScheduleRetryInterval` | `dd_schedule_retry_interval` | — | Minutes between retry attempts. |
-| `DdForwarderExistingBucketName` | `dd_forwarder_existing_bucket_name` | — | Configures an existing bucket. |
-| `FailedEventsRetentionInDays` | `failed_events_retention_in_days` | — | Days before stored objects expire.  |
+| `DdScheduleRetryFailedEvents` | `dd_schedule_retry_failed_events` | N/A | Enables the EventBridge Scheduler retry rule. |
+| `DdScheduleRetryInterval` | `dd_schedule_retry_interval` | N/A | Minutes between retry attempts. |
+| `DdForwarderExistingBucketName` | `dd_forwarder_existing_bucket_name` | N/A | Configures an existing bucket. |
+| `FailedEventsRetentionInDays` | `failed_events_retention_in_days` | N/A | Days before stored objects expire.  |
 
 ### AWS PrivateLink and VPC
 
@@ -681,9 +731,9 @@ To deploy the Forwarder inside a VPC:
 
 | CloudFormation parameter | Terraform input | Environment variable | Description |
 |---|---|---|---|
-| `DdUseVPC` | `dd_use_vpc` | — | Enables the Forwarder to be configured within a VPC. |
-| `VPCSecurityGroupIds` | `vpc_security_group_ids` | — | Security groups attached to the Forwarder. |
-| `VPCSubnetIds` | `vpc_subnet_ids` | — | Subnets the Forwarder is attached to. |
+| `DdUseVPC` | `dd_use_vpc` | N/A | Enables the Forwarder to be configured within a VPC. |
+| `VPCSecurityGroupIds` | `vpc_security_group_ids` | N/A | Security groups attached to the Forwarder. |
+| `VPCSubnetIds` | `vpc_subnet_ids` | N/A | Subnets the Forwarder is attached to. |
 
 In addition to the Datadog PrivateLink endpoint, the Forwarder's own AWS API calls need to reach their respective AWS services from inside the VPC. Add a VPC endpoint for each AWS service the Forwarder uses based on your configuration:
 - **Amazon S3**: Always required.
@@ -713,14 +763,14 @@ A FIPS 140-3 flavor of the Datadog Forwarder is also available. It uses the [Go 
 
 | CloudFormation parameter | Terraform input | Environment variable | Description |
 |---|---|---|---|
-| `Fips` | `fips` | — | Forces the usage of the FIPS 140-3 validated flavor. |
+| `Fips` | `fips` | N/A | Forces the usage of the FIPS 140-3 validated flavor. |
 
 ### Advanced
 
 | CloudFormation parameter | Terraform input | Environment variable | Description |
 |---|---|---|---|
 | `AdditionalTargetLambdaArns` | `additional_target_lambda_arns` | `DD_ADDITIONAL_TARGET_LAMBDAS` | Comma-separated list of Lambda function ARNs that the Forwarder invokes asynchronously with the same event. Don't create circular dependencies, such as Lambda functions that forward each other's logs. Datadog recommends an [SNS fanout architecture](https://aws.amazon.com/blogs/compute/fanout-s3-event-notifications-to-multiple-endpoints/) instead. |
-| `AdditionalLayerArns` | `additional_layers` | — | Additional layers to attach to the Forwarder Lambda function, such as the [Datadog Lambda Extension][1]. |
+| `AdditionalLayerArns` | `additional_layers` | N/A | Additional layers to attach to the Forwarder Lambda function, such as the [Datadog Lambda Extension][1]. |
 
 ## Troubleshooting
 
@@ -731,22 +781,11 @@ To increase the Forwarder's log verbosity, set `DD_LOG_LEVEL` to `DEBUG`. After 
 [3]: https://registry.terraform.io/modules/DataDog/log-lambda-forwarder-datadog/aws/latest
 [4]: https://csrc.nist.gov/projects/cryptographic-module-validation-program/certificate/5581
 [5]: https://docs.datadoghq.com/agent/guide/private-link/
-[6]: https://console.aws.amazon.com/cloudformation/home#/stacks/create/review?stackName=datadog-forwarder&templateURL=https://datadog-cloudformation-template.s3.amazonaws.com/aws/forwarder/latest.yaml
-[7]: https://console.aws.amazon.com/cloudformation/home#/stacksets/create
-[8]: https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/stacksets-orgs-activate-trusted-access.html
-[9]: https://github.com/DataDog/datadog-serverless-functions/releases
-[10]: https://console.aws.amazon.com/cloudformation/home#/stacks/
-[11]: https://console.aws.amazon.com/cloudformation/home#/stacksets
 [12]: https://datadog-cloudformation-template.s3.amazonaws.com/aws/forwarder/v6/latest.yaml
-[13]: https://console.amazonaws-us-gov.com/cloudformation/home#/stacks/create/review?stackName=datadog-forwarder&templateURL=https://datadog-cloudformation-template-us-gov.s3.us-gov-west-1.amazonaws.com/aws/forwarder/v6/latest.yaml
-[14]: https://console.amazonaws-us-gov.com/cloudformation/home#/stacksets/create
-[15]: https://console.amazonaws-us-gov.com/cloudformation/home#/stacks/
-[16]: https://console.amazonaws-us-gov.com/cloudformation/home#/stacksets
 [17]: https://docs.datadoghq.com/account_management/workload_identity_federation/#configure-aws-intake-mapping-in-datadog
 [18]: https://github.com/google/re2/wiki/syntax
 [19]: https://docs.datadoghq.com/integrations/amazon_web_services/#resource-collection
 [20]: https://regex101.com
-[21]: https://docs.datadoghq.com/help/
 
 <!--
 NOTE: Front matter for the docs page goes in the pull config, not in this file:
