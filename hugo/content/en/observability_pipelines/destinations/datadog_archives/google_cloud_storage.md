@@ -1,5 +1,5 @@
 ---
-title: Google Cloud Storage Destination
+title: Google Cloud Storage (Datadog Archives) Destination
 description: Learn how to send logs to a Google Cloud Storage bucket, optionally for archiving and rehydration in Datadog.
 disable_toc: false
 aliases:
@@ -112,9 +112,9 @@ Toggle on {{< ui >}}Enable for Archive Search{{< /ui >}} to search stored logs w
 
 ## Using template syntax for dynamic partitioning
 
-When you set up Google Cloud Storage destination, you can use [template syntax][7] in the {{< ui >}}Prefix{{< /ui >}} field. This routes logs to a specific partition based on a log attribute. For example, your logs might have a `service` attribute with one of these values: `requests`, `web-store`, and `orders-app`. Enter `{{service}}/` in the {{< ui >}}Prefix{{< /ui >}} field to route logs to the Log Archive for the specific attribute value.
+When you set up the Datadog Archives - Google Cloud Storage destination, you can use [template syntax][7] in the {{< ui >}}Prefix{{< /ui >}} field. This routes logs to a specific partition based on a log attribute. For example, your logs might have a `service` attribute with one of these values: `requests`, `web-store`, and `orders-app`. Enter `{{service}}/` in the {{< ui >}}Prefix{{< /ui >}} field to route logs to the Log Archive for the specific attribute value.
 
-{{< img src="observability_pipelines/destinations/google_cloud_storage_prefix_template.png" alt="The Google Cloud Storage destination with the Prefix field set to {{service}}/." style="width:60%;" >}}
+{{< img src="observability_pipelines/destinations/google_cloud_storage_prefix_template.png" alt="The Datadog Archives - Google Cloud Storage destination with the Prefix field set to {{service}}/." style="width:60%;" >}}
 
 Archive Search for template prefixes is in Preview. To use it, turn on {{< ui >}}Enable for Archive Search{{< /ui >}} and deploy the pipeline from the UI. See [Search archives with dynamic paths][24].
 
