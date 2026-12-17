@@ -80,38 +80,24 @@ You can also see the tag-based logic used for these mappings. Hover over an equi
 
 {{< img src="/metrics/otel/tooltip.png" alt="Hover-over tooltip showing tag-based mapping logic" style="width:100%;" >}}
 
-## Limitations
+## Get accurate per-second views of OpenTelemetry counts
 
-### Per-second views of OpenTelemetry counts mapped to Datadog rates
+Some Datadog metrics are stored as rates, while their OpenTelemetry equivalents are counts. For example, `runtime.dotnet.exceptions.count` is a rate and `dotnet.exceptions` is a count. With {{< ui >}}Combined telemetry{{< /ui >}}, count views such as `.as_count()` work for both. Per-second views of the Datadog metric name, such as `.as_rate()`, also need the interval each OpenTelemetry point was exported over.
 
-Some Datadog metrics are stored as rates, while their OpenTelemetry equivalents are counts. For example, the Datadog .NET runtime metrics `runtime.dotnet.gc.count.gen0`, `runtime.dotnet.exceptions.count`, and `runtime.dotnet.threads.contention_count` are submitted through DogStatsD and stored as rates, while the equivalent OpenTelemetry metrics `dotnet.gc.collections`, `dotnet.exceptions`, and `dotnet.monitor.lock_contentions` are counts.
+The Datadog exporter in the OpenTelemetry Collector and the DDOT Collector records this interval when you enable the `exporter.datadogexporter.InferIntervalForDeltaMetrics` feature gate. Enable it when:
 
-With {{< ui >}}Combined telemetry{{< /ui >}}, Datadog converts between the two types:
-
-- **Count views are correct for both metric names.** This includes queries on the OpenTelemetry metric name and `.as_count()` queries on the Datadog metric name, such as the widgets in the out-of-the-box .NET runtime dashboard.
-- **Per-second views of the Datadog metric name need the OpenTelemetry submission interval.** This includes queries without a modifier, `.as_rate()`, `.rollup(sum, <seconds>)`, and monitors that evaluate the last few minutes. If the OpenTelemetry metric has no submission interval, Datadog divides each point by the query's rollup interval instead of the export interval, so these views can show values several times too high on short time ranges.
-
-#### Record the submission interval with the Datadog exporter
-
-OpenTelemetry delta counts don't carry a submission interval by default. If you send metrics through the OpenTelemetry Collector or the DDOT Collector with the Datadog exporter, the exporter can infer the interval from each point's start and end timestamps when the `exporter.datadogexporter.InferIntervalForDeltaMetrics` feature gate is enabled.
-
-<div class="alert alert-warning">This feature gate is in alpha and disabled by default. Datadog stores a single submission interval per metric name for your organization. If several applications or Collectors send the same metric at different intervals, the stored interval can be wrong or keep changing, which makes per-second views worse instead of better.</div>
-
-Enable the feature gate only if all of the following are true:
-
-- Every application and Collector in your organization exports a given metric at the same whole-second interval. For example, set `OTEL_METRIC_EXPORT_INTERVAL=10000` on every service.
 - Your applications export metrics with [delta temporality][4], or a `cumulativetodelta` processor runs before the Datadog exporter.
-- You accept that the feature gate applies to every delta metric the exporter sends, not only to metrics that have a Datadog equivalent.
+- Every source exports a given metric at the same whole-second interval, for example `OTEL_METRIC_EXPORT_INTERVAL=10000` on every service.
 
-To enable the feature gate:
+<div class="alert alert-warning">This feature gate is in alpha, disabled by default, and applies to every delta metric the exporter sends. Datadog stores one interval per metric name for your organization, so sending the same metric at different intervals makes per-second views less accurate.</div>
 
-- **OpenTelemetry Collector**: start the Collector with the `--feature-gates` flag:
+- **OpenTelemetry Collector**:
 
   ```shell
   otelcol --config=config.yaml --feature-gates=exporter.datadogexporter.InferIntervalForDeltaMetrics
   ```
 
-- **[DDOT Collector][5] (Helm)**: in your `values.yaml`, set:
+- **[DDOT Collector][5] (Helm `values.yaml`)**:
 
   ```yaml
   datadog:
@@ -119,14 +105,14 @@ To enable the feature gate:
       featureGates: exporter.datadogexporter.InferIntervalForDeltaMetrics
   ```
 
-- **[DDOT Collector gateway][6] (Helm)**: in your `values.yaml`, set:
+- **[DDOT Collector gateway][6] (Helm `values.yaml`)**:
 
   ```yaml
   otelAgentGateway:
     featureGates: exporter.datadogexporter.InferIntervalForDeltaMetrics
   ```
 
-The Datadog Agent's OTLP ingestion and the Datadog OTLP intake endpoint don't record a submission interval for delta counts.
+The Datadog Agent's OTLP ingestion and the Datadog OTLP intake endpoint don't record this interval.
 
 ## Further reading
 

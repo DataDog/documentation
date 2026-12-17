@@ -56,10 +56,10 @@ The default mapping is as follows:
 2. Cumulative non-monotonic sums are exported as Datadog gauges.
 3. Delta sums are exported as Datadog counts.
 
-   Delta sums don't carry a submission interval by default, which affects per-second views of these counts when they're combined with equivalent Datadog rate metrics. See [Per-second views of OpenTelemetry counts mapped to Datadog rates][2].
+   To get accurate per-second views of these counts when they're combined with equivalent Datadog rate metrics, see [Get accurate per-second views of OpenTelemetry counts][2].
 
 [1]: /dashboards/functions/arithmetic/#cumulative-sum
-[2]: /metrics/open_telemetry/query_metrics/#per-second-views-of-opentelemetry-counts-mapped-to-datadog-rates
+[2]: /metrics/open_telemetry/query_metrics/#get-accurate-per-second-views-of-opentelemetry-counts
 {{% /tab %}}
 {{% tab "Gauge" %}}
 
