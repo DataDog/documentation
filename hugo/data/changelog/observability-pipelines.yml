@@ -222,3 +222,14 @@ entries:
       - UpdatePipeline
       - ValidatePipeline
     title: Add xsiam destination to Observability Pipelines spec
+  - change_type: modified
+    date: '2026-12-15'
+    link: https://github.com/DataDog/documentation/pull/42235
+    operations:
+      - CreatePipeline
+      - GetPipeline
+      - ListPipelines
+      - UpdatePipeline
+      - ValidatePipeline
+    title: Add client identity allowlists to Observability Pipelines mTLS 
+      sources
