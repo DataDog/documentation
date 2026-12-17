@@ -201,7 +201,7 @@ The {{< ui >}}Storage Object Admin{{< /ui >}} role is Datadog's recommended conf
 - `storage.objects.list`
 - `storage.objects.delete`
 
-`storage.objects.delete` is required to support archive write retries, where Datadog overwrites an existing object in the bucket. Multipart upload permissions (`storage.multipartUploads.*`) are not required.
+`storage.objects.delete` is required to support archive write retries, where Datadog overwrites an existing object in the bucket. Google Cloud Storage requires this permission to overwrite an object, so a custom role with `storage.objects.create` but not `storage.objects.delete` is not sufficient: retried uploads fail with a `403` error stating that the service account does not have `storage.objects.delete` access. Multipart upload permissions (`storage.multipartUploads.*`) are not required.
 
 [1]: https://console.cloud.google.com/iam-admin/iam
 {{% /tab %}}
