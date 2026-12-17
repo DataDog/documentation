@@ -312,6 +312,24 @@ Replaces the definition of one widget in a notebook and leaves the rest of the n
 - Change the error rate graph in notebook 12345678 to group by service.
 - Switch the latency widget in the incident notebook to show the last 24 hours.
 
+### `list_datadog_skills`
+*Toolsets: **core**, **code-exec**, **investigator***\
+*Permissions Required: None*\
+Lists the available Datadog skill guides and can search them by name and description. Each guide covers attributes, query syntax, and common pitfalls for Datadog tools. Use `load_datadog_skill` to read a guide.
+
+- List the available Datadog skill guides.
+- Which Datadog skill guides cover log query syntax?
+- Show the Datadog skill guides with a one-line summary for each.
+
+### `load_datadog_skill`
+*Toolsets: **core**, **code-exec**, **investigator***\
+*Permissions Required: None*\
+Loads a Datadog skill guide that documents attributes, syntax, and common pitfalls for related tools. Use `list_datadog_skills` to find the exact skill names available. It can also return only a summary or one bundled reference.
+
+- Load the Datadog skill guide for writing log search queries.
+- Show the summary and bundled resources of the monitors skill.
+- Load the query syntax reference bundled with the metrics skill.
+
 ## Agent Builder
 
 Tools for [Bits Agent Builder][91], including creating and configuring custom AI agents, managing their Datadog-managed MCP servers, running agents, and inspecting their conversations.
@@ -2295,6 +2313,7 @@ Sends a steering message to a running Bits AI investigation to correct, redirect
 
 ### `search_bits_autonomous_ops_runs`
 *Toolset: **investigator***\
+*Tool status: **Preview***\
 *Permissions Required: `Bits Investigations Read`*\
 Searches Autonomous Ops runs. Each run groups the triage, investigation, and remediation agent runs for an issue. Supports free-text queries, filters such as service, monitor ID, scope ID, and status, and a creation-time range. Returns run summaries, newest first, with IDs, statuses, tags, timestamps, and summaries of their agent runs. Use `get_bits_autonomous_ops_run` with a result's `id` to retrieve additional run metadata and artifact IDs.
 
@@ -2306,6 +2325,7 @@ Supported `status` filter values are `in_progress`, `needs_review`, `resolved`, 
 
 ### `get_bits_autonomous_ops_run`
 *Toolset: **investigator***\
+*Tool status: **Preview***\
 *Permissions Required: `Bits Investigations Read`*\
 Retrieves an Autonomous Ops run's status, active agent run, timestamps, tags, and its triage, investigation, and remediation agent runs. Provide the run's UUID as `autonomous_ops_run_id`.
 
@@ -3936,6 +3956,15 @@ Publishes a draft IaC custom rule so it becomes active for scans. To unpublish i
 Permanently deletes an IaC custom rule by ID. This action cannot be undone.
 
 - Delete IaC custom rule "custom-terraform-aws-open-bucket".
+
+### `search_cws_agent_events`
+*Toolset: **security***\
+*Permissions Required: `Security Signals Read`*\
+Searches raw Workload Protection events that the Datadog Agent collects on hosts and containers. Returns process executions, file access, network connections, and DNS queries that underlie Workload Protection security signals.
+
+- Show the Workload Protection agent events for process executions in the last hour.
+- List the DNS queries recorded by Workload Protection in the last 15 minutes.
+- Which files were accessed in containers according to agent events from today?
 
 ## Session Replay
 
