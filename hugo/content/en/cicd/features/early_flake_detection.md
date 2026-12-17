@@ -60,6 +60,19 @@ After you set up your Datadog library for Test Optimization, configure Early Fla
    - Select the {{< ui >}}Repository-specific{{< /ui >}} tab to override the default for a single repository, or to apply an override to one of its test services.
 1. Under {{< ui >}}Prevention{{< /ui >}}, toggle {{< ui >}}Early Flake Detection{{< /ui >}} on.
 
+### Library configuration
+
+{{< tabs >}}
+{{% tab "Swift" %}}
+
+You can customize Early Flake Detection with the following environment variables:
+
+* `DD_CIVISIBILITY_EARLY_FLAKE_DETECTION_ENABLED` - set to `0` or `false` to explicitly disable Early Flake Detection even if the remote setting is enabled (default: `true`).
+* `DD_CIVISIBILITY_EFD_BUCKETS` - five comma-separated integers between `1` and `20` that replace the duration-based timetable from Datadog (`dd-sdk-swift-testing >= 2.7.15`). The values are the maximum number of runs for a new test that takes less than 5 seconds, less than 10 seconds, less than 30 seconds, less than 5 minutes, and 5 minutes or more (for example, `10,5,3,2,1`). The last value applies to tests of any duration, so new tests slower than five minutes are also retried when this variable is set. If this variable is unset or empty, the timetable from Datadog is used. If `DD_CIVISIBILITY_EFD_BUCKETS` contains an invalid value, the library ignores it, logs a warning, and uses the timetable from Datadog.
+
+{{% /tab %}}
+{{< /tabs >}}
+
 ## Compatibility
 {{< tabs >}}
 {{% tab "JavaScript/TypeScript" %}}
@@ -144,7 +157,7 @@ If you suspect there are issues with Early Flake Detection, open [{{< ui >}}CI/C
 This could be caused by a couple of reasons:
 
 * This test has ran previously.
-* This test is slower than five minutes. There is a mechanism not to run Early Flake Detection on tests that are too slow, since retrying these tests could cause significant delays in CI pipelines.
+* This test is slower than five minutes. There is a mechanism not to run Early Flake Detection on tests that are too slow, since retrying these tests could cause significant delays in CI pipelines. For Swift, you can retry slower tests by setting `DD_CIVISIBILITY_EFD_BUCKETS`. See [Library configuration](#library-configuration).
 
 Finally, if your test service has more than 100,000 known tests and your Datadog library version does not support pagination on the known tests endpoint, the library cannot fetch the known tests baseline and no tests are identified as new. To prevent this, update to the latest tracer version.
 

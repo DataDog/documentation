@@ -212,8 +212,23 @@ This behavior can be fine-tuned with the following environment variables:
 * `DD_CIVISIBILITY_FLAKY_RETRY_COUNT` - a non-negative number to change the maximum number of retries per test case (default: 5).
 * `DD_CIVISIBILITY_TOTAL_FLAKY_RETRY_COUNT` - a non-negative number to set the maximum total number of failed tests to retry (default: 1000)
 
+### Dynamic Auto Test Retries
+
+`dd-sdk-swift-testing >= 2.7.9`
+
+By default, Auto Test Retries applies the same retry limit to every failing test. Dynamic Auto Test Retries (Dynamic ATR) bases the number of retries on how long the failing test takes to run. Faster tests receive more retries and slower tests receive fewer.
+
+By default, the retry budgets come from the duration-based timetable that Datadog provides for [Early Flake Detection][2], so the duration buckets and their retry counts are defined by Datadog. Tests that take longer than the last bucket of the timetable are not retried. If no timetable is available and `DD_CIVISIBILITY_DYNAMIC_ATR_BUCKETS` is not set, the flat `DD_CIVISIBILITY_FLAKY_RETRY_COUNT` limit is used.
+
+To enable Dynamic Auto Test Retries, set the following environment variables:
+
+* `DD_CIVISIBILITY_DYNAMIC_ATR_ENABLED` - set to `true` to base the number of retries on the test duration instead of the flat `DD_CIVISIBILITY_FLAKY_RETRY_COUNT` limit (default: `false`). Auto Test Retries must be enabled in [{{< ui >}}CI/CD Optimization settings{{< /ui >}}][1], and `DD_CIVISIBILITY_FLAKY_RETRY_ENABLED` must not be set to `false`.
+* `DD_CIVISIBILITY_DYNAMIC_ATR_BUCKETS` - five comma-separated integers between `1` and `20` that replace the timetable from Datadog. The values are the retry budgets for test runs that take less than 5 seconds, less than 10 seconds, less than 30 seconds, less than 5 minutes, and 5 minutes or more (for example, `10,4,1,1,1`). If this variable is unset or empty, the timetable from Datadog is used. If `DD_CIVISIBILITY_DYNAMIC_ATR_BUCKETS` contains an invalid value, the library ignores it, logs a warning, and uses the timetable from Datadog.
+
+**Note**: The session-level limit `DD_CIVISIBILITY_TOTAL_FLAKY_RETRY_COUNT` still applies when Dynamic ATR is enabled.
 
 [1]: https://app.datadoghq.com/ci/settings/ci-cd/repositories
+[2]: /tests/flaky_tests/early_flake_detection/
 {{% /tab %}}
 
 {{< /tabs >}}
