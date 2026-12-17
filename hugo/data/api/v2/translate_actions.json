@@ -6655,10 +6655,6 @@
     "request_description": "The list of RUM retention filter IDs along with their corresponding type to reorder.",
     "request_schema_description": "The list of RUM retention filter IDs along with their corresponding type to reorder.\nAll retention filter IDs should be included in the list created for a RUM application."
   },
-  "ListRUMRetentionFilterSuggestions": {
-    "description": "List retention filter suggestions for a RUM application. The response includes static suggestions and,\nwhen available, suggestions based on the application's RUM data. If no app-specific suggestions are\navailable, including for an unknown application ID, the response contains generic suggestions.\nWhen coverage information is available, the response identifies existing filters that cover the suggestions.\nThe response can also suggest lowering the retention rate of an existing filter.",
-    "summary": "List RUM retention filter suggestions"
-  },
   "ListRetentionFilters": {
     "description": "Get the list of RUM retention filters for a RUM application.",
     "summary": "Get all RUM retention filters"

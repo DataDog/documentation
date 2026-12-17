@@ -2536,13 +2536,6 @@
       "description": "Search RUM events returns \"OK\" response with pagination"
     }
   ],
-  "UpdateRUMGeoIPProcessing": [
-    {
-      "group": "rum",
-      "suffix": "",
-      "description": "Update GeoIP processing configuration returns \"OK\" response"
-    }
-  ],
   "UpdateRUMApplication": [
     {
       "group": "rum",
@@ -2959,18 +2952,6 @@
       "description": "Create a due date rule returns \"Successfully created the due date rule\" response"
     }
   ],
-  "CreateSecurityFindingsNotificationRule": [
-    {
-      "group": "security_monitoring",
-      "suffix": "",
-      "description": "Create a findings notification rule returns \"Successfully created the notification rule\" response"
-    },
-    {
-      "group": "security_monitoring",
-      "suffix": "_1558981843",
-      "description": "Create a findings notification rule with dynamic routing returns \"Successfully created the notification rule\" response"
-    }
-  ],
   "CreateSecurityFindingsAutomationMuteRule": [
     {
       "group": "security_monitoring",
@@ -3254,13 +3235,6 @@
       "group": "security_monitoring",
       "suffix": "",
       "description": "Update a due date rule returns \"Successfully updated the due date rule\" response"
-    }
-  ],
-  "UpdateSecurityFindingsNotificationRule": [
-    {
-      "group": "security_monitoring",
-      "suffix": "",
-      "description": "Update a findings notification rule returns \"Successfully updated the notification rule\" response"
     }
   ],
   "UpdateSecurityFindingsAutomationMuteRule": [

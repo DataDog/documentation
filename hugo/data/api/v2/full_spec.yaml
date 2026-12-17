@@ -67744,7 +67744,6 @@ components:
       maxItems: 20
       minItems: 1
       type: array
-      uniqueItems: true
     FindingNotificationRuleType:
       description: >-
         The JSON:API type for notification rules. It is shared with the notification rules endpoints at `/api/v2/security/vulnerabilities/notification_rules`, which read and write the same notification rules as this API.
@@ -134621,106 +134620,6 @@ components:
       maximum: 100
       minimum: 0.1
       type: number
-    RUMRetentionFilterSuggestion:
-      description: A suggested RUM retention filter.
-      properties:
-        attributes:
-          $ref: "#/components/schemas/RUMRetentionFilterSuggestionAttributes"
-        id:
-          description: The identifier of the suggestion.
-          example: "9e2b5d18-674b-53a9-ae03-a42f464438c2"
-          format: uuid
-          type: string
-        type:
-          $ref: "#/components/schemas/RUMRetentionFilterSuggestionType"
-      required:
-        - id
-        - type
-        - attributes
-      type: object
-    RUMRetentionFilterSuggestionAttributes:
-      description: The filter configuration and coverage information for a suggestion.
-      properties:
-        category:
-          $ref: "#/components/schemas/RUMRetentionFilterSuggestionCategory"
-        event_type:
-          $ref: "#/components/schemas/RUMRetentionFilterSuggestionEventType"
-        matching_retention_filter_ids:
-          description: |-
-            IDs of existing retention filters that cover this suggestion. Omitted when no filter matches
-            or coverage could not be evaluated.
-          items:
-            example: default_sessions
-            type: string
-          type: array
-        name:
-          description: The suggested filter name.
-          example: Sessions with errors
-          type: string
-        query:
-          description: The suggested filter query.
-          example: "@session.error.count:>0"
-          type: string
-        retention_filter_to_edit_id:
-          description: The ID of the existing retention filter targeted by an edit suggestion. Omitted when there is no filter to edit.
-          example: default_sessions
-          type: string
-        sample_rate:
-          description: The percentage of matching sessions the suggested filter should retain.
-          example: 100
-          format: double
-          maximum: 100
-          minimum: 0.1
-          type: number
-        source:
-          $ref: "#/components/schemas/RUMRetentionFilterSuggestionSource"
-      required:
-        - name
-        - category
-        - query
-        - event_type
-        - sample_rate
-        - source
-      type: object
-    RUMRetentionFilterSuggestionCategory:
-      description: The category that the suggestion appears under.
-      enum: [dynamic-session-sampling, errors, slow-performance, user-activity, added-on-products, specific-versions]
-      example: errors
-      type: string
-      x-enum-varnames: [DYNAMIC_SESSION_SAMPLING, ERRORS, SLOW_PERFORMANCE, USER_ACTIVITY, ADDED_ON_PRODUCTS, SPECIFIC_VERSIONS]
-    RUMRetentionFilterSuggestionEventType:
-      description: The RUM event type that the suggested filter applies to.
-      enum: [session, view, action, error, resource, long_task, vital, operation]
-      example: session
-      type: string
-      x-enum-varnames: [SESSION, VIEW, ACTION, ERROR, RESOURCE, LONG_TASK, VITAL, OPERATION]
-    RUMRetentionFilterSuggestionSource:
-      description: |-
-        How the suggestion was generated. A `static` suggestion comes from a predefined set.
-        A `dynamic` suggestion is based on the application's RUM data.
-        An `edit` suggestion recommends changing the retention rate of an existing filter when one is available.
-      enum: [static, dynamic, edit]
-      example: static
-      type: string
-      x-enum-varnames: [STATIC, DYNAMIC, EDIT]
-    RUMRetentionFilterSuggestionType:
-      default: retention_filter_suggestions
-      description: The resource type for a RUM retention filter suggestion.
-      enum: [retention_filter_suggestions]
-      example: retention_filter_suggestions
-      type: string
-      x-enum-varnames: [RETENTION_FILTER_SUGGESTIONS]
-    RUMRetentionFilterSuggestionsResponse:
-      description: Retention filter suggestions for a RUM application.
-      properties:
-        data:
-          description: The suggested retention filters.
-          items:
-            $ref: "#/components/schemas/RUMRetentionFilterSuggestion"
-          type: array
-      required:
-        - data
-      type: object
     RUMRetentionFilterTrack:
       description: The product whose events the retention filter applies to.
       enum:
@@ -181503,7 +181402,6 @@ components:
             product_analytics_warehouse_model_write: Create, edit, and delete Product Analytics Warehouse Models.
             repo_info_read: View data from Git repositories.
             rum_apps_read: View RUM Applications data.
-            rum_retention_filters_read: View RUM retention filter data.
             security_comments_read: Read comments of vulnerabilities.
             security_monitoring_filters_read: Read Security Filters.
             security_monitoring_filters_write: Create, edit, and delete Security Filters.
@@ -275097,72 +274995,6 @@ paths:
         permissions:
           - rum_retention_filters_write
           - product_analytics_apps_write
-  /api/v2/rum/applications/{app_id}/retention_filter_suggestions:
-    get:
-      description: |-
-        List retention filter suggestions for a RUM application. The response includes static suggestions and,
-        when available, suggestions based on the application's RUM data. If no app-specific suggestions are
-        available, including for an unknown application ID, the response contains generic suggestions.
-        When coverage information is available, the response identifies existing filters that cover the suggestions.
-        The response can also suggest lowering the retention rate of an existing filter.
-      operationId: ListRUMRetentionFilterSuggestions
-      parameters:
-        - $ref: "#/components/parameters/RUMApplicationIDParameter"
-      responses:
-        "200":
-          content:
-            application/json:
-              examples:
-                default:
-                  value:
-                    data:
-                      - attributes:
-                          category: dynamic-session-sampling
-                          event_type: session
-                          name: "Flat retention rate below 100% for your {name} filter"
-                          query: ""
-                          retention_filter_to_edit_id: default_sessions
-                          sample_rate: 5
-                          source: edit
-                        id: "b800272d-190d-5e9d-b884-8ce159559caa"
-                        type: retention_filter_suggestions
-                      - attributes:
-                          category: errors
-                          event_type: session
-                          matching_retention_filter_ids:
-                            - default_sessions
-                          name: Sessions with errors
-                          query: "@session.error.count:>0"
-                          sample_rate: 100
-                          source: static
-                        id: "9e2b5d18-674b-53a9-ae03-a42f464438c2"
-                        type: retention_filter_suggestions
-              schema:
-                $ref: "#/components/schemas/RUMRetentionFilterSuggestionsResponse"
-          description: OK
-        "401":
-          $ref: "#/components/responses/UnauthorizedResponse"
-        "403":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/JSONAPIErrorResponse"
-          description: Forbidden
-        "429":
-          $ref: "#/components/responses/TooManyRequestsResponse"
-      security:
-        - apiKeyAuth: []
-          appKeyAuth: []
-        - AuthZ:
-            - rum_retention_filters_read
-      summary: List RUM retention filter suggestions
-      tags:
-        - RUM Retention Filters
-      x-menu-order: 15
-      x-permission:
-        operator: OR
-        permissions:
-          - rum_retention_filters_read
   /api/v2/rum/applications/{app_id}/retention_filters:
     get:
       description: Get the list of RUM retention filters for a RUM application.
@@ -287676,6 +287508,12 @@ paths:
               schema:
                 $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Conflict
+        "422":
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Unprocessable Entity
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
       security:
@@ -287852,6 +287690,12 @@ paths:
               schema:
                 $ref: "#/components/schemas/FindingNotificationRuleResponse"
           description: Successfully retrieved the notification rule
+        "400":
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
         "403":
           $ref: "#/components/responses/ForbiddenResponse"
         "404":
