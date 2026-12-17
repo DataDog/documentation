@@ -132,6 +132,42 @@ function replaceSoftBreaksWithSpaces(node: MarkdocNode): void {
   node.children.forEach(replaceSoftBreaksWithSpaces);
 }
 
+/**
+ * A title attribute's inline Markdown as inline nodes, as the HTML component
+ * renders it. Markdown that isn't a single paragraph (a title starting with
+ * `#` or `- `) stays as plain text.
+ */
+function inlineNodesFromTitle(title: string): MarkdocNode[] {
+  const [block, ...rest] = parse(title).children;
+  const inlineNode = block?.children[0];
+  if (
+    block?.type !== "paragraph" ||
+    rest.length > 0 ||
+    block.children.length !== 1 ||
+    inlineNode?.type !== "inline"
+  ) {
+    return [plaintext(title)];
+  }
+  return inlineNode.children;
+}
+
+/**
+ * Apply `resolve` to the href of every link under `nodes`. Attribute values
+ * aren't parsed as Markdown, so links in a title never reach the pipeline's
+ * own link rewrite.
+ */
+function rewriteLinkHrefs(
+  nodes: MarkdocNode[],
+  resolve: (href: string) => string,
+): void {
+  for (const node of nodes) {
+    if (node.type === "link" && typeof node.attributes?.href === "string") {
+      node.attributes.href = resolve(node.attributes.href);
+    }
+    rewriteLinkHrefs(node.children, resolve);
+  }
+}
+
 function buildTwinAdapters(
   options: TwinRenderOptions,
 ): Record<string, TwinAdapter> {
@@ -141,12 +177,15 @@ function buildTwinAdapters(
   // needs the very map being built. Safe because adapter bodies only run later,
   // during traversal.
   const adaptersByTag: Record<string, TwinAdapter> = {
-    "collapse-content": (node) =>
-      collapseContentNode(
-        String(attr(node, "title") ?? ""),
-        descend(node.children),
-        { level: attr(node, "level") as HeadingLevel | undefined },
-      ),
+    "collapse-content": (node) => {
+      const title = inlineNodesFromTitle(String(attr(node, "title") ?? ""));
+      rewriteLinkHrefs(title, (href) =>
+        resolvePlaintextDocHref(rewriteHref(href), options.site),
+      );
+      return collapseContentNode(descend(title), descend(node.children), {
+        level: attr(node, "level") as HeadingLevel | undefined,
+      });
+    },
 
     alert: (node) =>
       alertNode(

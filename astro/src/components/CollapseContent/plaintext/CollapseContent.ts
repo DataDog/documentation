@@ -5,7 +5,8 @@
  * expands/collapses the body) that lives only at render time and is useless to
  * an AI agent. Like the stepper twin, this one drops the `{% collapse-content %}`
  * wrapper entirely: the title becomes a heading (at the component's configured
- * level) followed by the body content. Because that's a *sequence* of sibling
+ * level) followed by the body content. The title is plain text or, since the
+ * HTML component renders it as Markdown, inline nodes parsed from it. Because that's a *sequence* of sibling
  * nodes rather than one wrapper, the twin returns a node array.
  *
  * Unlike `html-to-mdoc`, which infers the summary's heading level from the
@@ -14,7 +15,7 @@
  */
 
 import type { Node as MarkdocNode } from "@markdoc/markdoc";
-import { heading } from "@lib/plaintext/helpers";
+import { Ast, heading, inline } from "@lib/plaintext/helpers";
 import type { HeadingLevel } from "@lib/componentUtils/headingLevels";
 
 export interface CollapseContentOptions {
@@ -27,10 +28,15 @@ function headingLevelNumber(level: HeadingLevel): number {
 }
 
 export function collapseContentNode(
-  title: string,
+  title: string | MarkdocNode[],
   children: MarkdocNode[] = [],
   options: CollapseContentOptions = {},
 ): MarkdocNode[] {
   const { level = "h3" } = options;
-  return [heading(headingLevelNumber(level), title), ...children];
+  const levelNumber = headingLevelNumber(level);
+  const titleHeading =
+    typeof title === "string"
+      ? heading(levelNumber, title)
+      : new Ast.Node("heading", { level: levelNumber }, [inline(title)]);
+  return [titleHeading, ...children];
 }

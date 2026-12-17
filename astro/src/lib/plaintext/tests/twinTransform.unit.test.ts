@@ -234,6 +234,34 @@ describe("transformMdocWithTwins", () => {
     expect(out).toContain("video=true");
   });
 
+  it("points links in a collapse-content title at their absolute .md twin", () => {
+    const source = [
+      '{% collapse-content title="See [setup](/agent/setup/) and [Go](https://go.dev/)" %}',
+      "Body text.",
+      "{% /collapse-content %}",
+    ].join("\n");
+    const out = renderMdocWithTwins(source, {
+      site: "https://docs.datadoghq.com",
+      rewriteHref: (href) =>
+        href.startsWith("/") ? `${href}?prog_lang=go` : href,
+    });
+
+    expect(out).toContain(
+      "### See [setup](https://docs.datadoghq.com/agent/setup.md?prog_lang=go) and [Go](https://go.dev/)",
+    );
+  });
+
+  it("keeps a collapse-content title that isn't inline Markdown as plain text", () => {
+    const source = [
+      '{% collapse-content title="- Not a list" %}',
+      "Body text.",
+      "{% /collapse-content %}",
+    ].join("\n");
+    const out = renderMdocWithTwins(source);
+
+    expect(out).toContain("### - Not a list");
+  });
+
   it("transforms tags nested inside another twin", () => {
     const source = [
       '{% collapse-content title="Outer" %}',
