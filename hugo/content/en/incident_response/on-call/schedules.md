@@ -42,10 +42,10 @@ The maximum is a ceiling, not a floor: if fewer layers have active shifts, fewer
 For example, a schedule has three layers and a maximum of two responders. During a given shift:
 
 - Layer 1 has an active shift for Jordan.
-- Layer 2 has no active shift.
-- Layer 3 has active shifts for both Casey and Jordan.
+- Layer 2 has an active shift for Jordan as well.
+- Layer 3 has an active shift for Casey.
 
-Jordan goes on call from layer 1. Layer 2 is skipped because it has no active shift. Casey goes on call from layer 3. Jordan already counts as on call, so the schedule reaches its maximum of two responders: Jordan and Casey.
+Jordan goes on call from layer 1. Layer 2 is skipped because Jordan already counts as on call, so the next layer fills the remaining slot. Casey goes on call from layer 3. The schedule reaches its maximum of two responders: Jordan and Casey.
 
 You can change the maximum number of responders on an existing schedule. The schedule's history still shows who was on call at each point in time.
 
