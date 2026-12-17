@@ -27,7 +27,7 @@ To send logs with the Datadog Agent to BYOC, you must configure two environment 
 : Set this to your BYOC indexer endpoint, usually `http://<RELEASE_NAME>-indexer.<NAMESPACE_NAME>.svc.cluster.local:7280`. This tells the Agent where to send the logs
 
 `DD_LOGS_CONFIG_EXPECTED_TAGS_DURATION`
-: (Optional) Datadog recommends this variable. Set it to a large value, like "100000" (approximately 5 years). This setting makes the Agent add host-level tags to every log it sends. The Datadog SaaS platform automatically enriches logs with these tags after ingestion, but BYOC requires the Agent to add them upfront.
+: (Optional) Datadog recommends this variable. Set it to a large value, such as "100000" (approximately 5 years). This setting makes the Agent add host-level tags to every log it sends. The Datadog SaaS platform automatically enriches logs with these tags after ingestion, but BYOC requires the Agent to add them upfront.
 
 ### Proxy
 
