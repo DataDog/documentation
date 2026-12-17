@@ -1,0 +1,14 @@
+{
+  "data": {
+    "attributes": {
+      "actions": [
+        {
+          "action": "NO_ACTION",
+          "note": "Cleared by the API spec test suite.",
+          "ruleId": "def-000-ijp"
+        }
+      ]
+    },
+    "type": "batch_rule_hygiene_action_request"
+  }
+}

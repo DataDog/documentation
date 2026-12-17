@@ -3635,6 +3635,42 @@ menu:
           - RestoreSecurityMonitoringRule
         unstable: []
         order: 133
+    - name: Record a rule's hygiene action
+      url: /api/latest/security-monitoring/record-a-rules-hygiene-action/
+      identifier: security-monitoring-record-a-rules-hygiene-action
+      parent: security-monitoring
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - RecordSecurityMonitoringRuleHygieneAction
+        unstable: []
+        order: 202
+    - name: Get a rule's hygiene action
+      url: /api/latest/security-monitoring/get-a-rules-hygiene-action/
+      identifier: security-monitoring-get-a-rules-hygiene-action
+      parent: security-monitoring
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetSecurityMonitoringRuleHygieneAction
+        unstable: []
+        order: 204
+    - name: Get a rule's health
+      url: /api/latest/security-monitoring/get-a-rules-health/
+      identifier: security-monitoring-get-a-rules-health
+      parent: security-monitoring
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetSecurityMonitoringRuleHealth
+        unstable: []
+        order: 201
     - name: Convert an existing rule from JSON to Terraform
       url: /api/latest/security-monitoring/convert-an-existing-rule-from-json-to-terraform/
       identifier: security-monitoring-convert-an-existing-rule-from-json-to-terraform
@@ -3733,6 +3769,42 @@ menu:
         unstable:
           - v2
         order: 188
+    - name: Record hygiene actions for a batch of rules
+      url: /api/latest/security-monitoring/record-hygiene-actions-for-a-batch-of-rules/
+      identifier: security-monitoring-record-hygiene-actions-for-a-batch-of-rules
+      parent: security-monitoring
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - BatchRecordSecurityMonitoringRuleHygieneActions
+        unstable: []
+        order: 203
+    - name: Get the health of a batch of rules
+      url: /api/latest/security-monitoring/get-the-health-of-a-batch-of-rules/
+      identifier: security-monitoring-get-the-health-of-a-batch-of-rules
+      parent: security-monitoring
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - BatchGetSecurityMonitoringRuleHealth
+        unstable: []
+        order: 200
+    - name: List rule health
+      url: /api/latest/security-monitoring/list-rule-health/
+      identifier: security-monitoring-list-rule-health
+      parent: security-monitoring
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListSecurityMonitoringRuleHealth
+        unstable: []
+        order: 199
     - name: Bulk convert rules to Terraform
       url: /api/latest/security-monitoring/bulk-convert-rules-to-terraform/
       identifier: security-monitoring-bulk-convert-rules-to-terraform
