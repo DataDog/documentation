@@ -248,7 +248,15 @@ You must be logged into your **AWS Organizations management account** to use thi
     1. Select the appropriate Datadog site in the `DdSite` field.
     1. Optionally, configure other parameters.
     1. Click **Next**.
-5. Choose **Deploy to organization** and specify target organizational units (OUs) or individual accounts, along with the regions where you want to deploy the Forwarder.
+5. In the **Configure stack set options** section:
+    1. Optionally, configure the provided options.
+    1. Check the box under **Capabilities**.
+    1. Click **Next**.
+6. On the **Set deployment options** page:
+    1. Under **Deployment targets**, choose **Deploy to organization** to deploy to every account in your organization, or choose **Deploy to organizational units (OUs)** and add the target OU IDs.
+    1. Under **Specify regions**, add the target regions where you want to deploy the Forwarder.
+    1. Click **Next**.
+7. Review the details, and click **Submit**.
 
 ### AWS CLI
 1. Create the stack set with service-managed permissions (replace `<datadog-api-key>` and `<datadog-site>`):
@@ -527,20 +535,20 @@ The [failed event storage](#failed-event-storage) is now enabled by default. If 
 {{% collapse-content title="Drain the failed event storage" level="h3" expanded=false id="migration-failed-event-storage" %}}
 
 1. Check if failed-event storage is enabled (replace `datadog-forwarder` if needed):
-```bash
-aws lambda get-function-configuration \
-  --function-name datadog-forwarder \
-  --query 'Environment.Variables.DD_STORE_FAILED_EVENTS'
-```
+   ```bash
+   aws lambda get-function-configuration \
+     --function-name datadog-forwarder \
+     --query 'Environment.Variables.DD_STORE_FAILED_EVENTS'
+   ```
 
 1. If that returns `true`, drain the storage by manually invoking the Forwarder:
-```bash
-aws lambda invoke \
-  --function-name datadog-forwarder \
-  --payload '{"retry":true}' \
-  --cli-binary-format raw-in-base64-out \
-  /dev/stdout
-```
+   ```bash
+   aws lambda invoke \
+     --function-name datadog-forwarder \
+     --payload '{"retry":true}' \
+     --cli-binary-format raw-in-base64-out \
+     /dev/stdout
+   ```
 
 {{% /collapse-content %}}
 
