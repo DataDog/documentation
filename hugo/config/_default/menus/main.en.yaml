@@ -8420,6 +8420,11 @@ menu:
       parent: cloudprem_configure
       identifier: cloudprem_configure_lambda
       weight: 504
+    - name: Metastore Read Replicas
+      url: /byoc-logs/configure/metastore_read_replicas/
+      parent: cloudprem_configure
+      identifier: cloudprem_configure_metastore_read_replicas
+      weight: 505
     - name: Operate
       url: /byoc-logs/operate/
       parent: cloudprem
@@ -8485,6 +8490,21 @@ menu:
       parent: cloudprem
       identifier: cloudprem_guides
       weight: 10
+    - name: Query Logs with DDSQL
+      url: /byoc-logs/guides/query_logs_with_ddsql/
+      parent: cloudprem_guides
+      identifier: cloudprem_guides_ddsql
+      weight: 1001
+    - name: Query Logs with the Datadog MCP Server
+      url: /byoc-logs/guides/query_logs_with_mcp/
+      parent: cloudprem_guides
+      identifier: cloudprem_guides_mcp
+      weight: 1002
+    - name: Send OpenTelemetry Logs with Observability Pipelines
+      url: /byoc-logs/guides/send_otel_logs_observability_pipelines/
+      parent: cloudprem_guides
+      identifier: cloudprem_guides_otel
+      weight: 1003
     - name: Release Notes
       url: /byoc-logs/release_notes/
       parent: cloudprem
