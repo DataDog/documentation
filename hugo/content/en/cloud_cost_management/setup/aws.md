@@ -16,6 +16,9 @@ further_reading:
 - link: "/cloud_cost_management/oracle"
   tag: "Documentation"
   text: "Gain insights into your Oracle bill"
+- link: "/cloud_cost_management/reporting/storage"
+  tag: "Documentation"
+  text: "Analyze Amazon S3 costs by prefix with Advanced Monitoring"
 ---
 
 

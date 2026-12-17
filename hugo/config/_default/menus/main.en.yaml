@@ -4725,6 +4725,11 @@ menu:
       parent: cloud_cost_reporting
       identifier: cloud_cost_dashboards
       weight: 603
+    - name: Storage
+      url: cloud_cost_management/reporting/storage
+      parent: cloud_cost_reporting
+      identifier: cloud_cost_storage
+      weight: 604
     - name: Recommendations
       url: cloud_cost_management/recommendations
       parent: cloud_cost
