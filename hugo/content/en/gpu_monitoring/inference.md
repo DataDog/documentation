@@ -742,10 +742,14 @@ metadata:
       }
 ```
 
-Add the following annotations to every vLLM model server pod template. For SGLang, start the server with `--enable-metrics`, and use the `sglang` check and the annotation from the SGLang tab instead:
+#### vLLM
+
+Add the following label and annotations to every vLLM model server pod template:
 
 ```yaml
 metadata:
+  labels:
+    tags.datadoghq.com/service: "<SERVICE_NAME>"
   annotations:
     ad.datadoghq.com/tags: '{"inference_pool": "<INFERENCE_POOL_NAME>"}'
     ad.datadoghq.com/<VLLM_CONTAINER_NAME>.checks: |-
@@ -760,6 +764,33 @@ metadata:
         }
       }
 ```
+
+On decode pods that run the P/D sidecar, replace port `8000` with the model server port, `8200` by default.
+
+#### SGLang
+
+Start every SGLang server with `--enable-metrics`, and add the following label and annotations to every SGLang model server pod template:
+
+```yaml
+metadata:
+  labels:
+    tags.datadoghq.com/service: "<SERVICE_NAME>"
+  annotations:
+    ad.datadoghq.com/tags: '{"inference_pool": "<INFERENCE_POOL_NAME>"}'
+    ad.datadoghq.com/<SGLANG_CONTAINER_NAME>.checks: |-
+      {
+        "sglang": {
+          "init_config": {},
+          "instances": [{
+            "openmetrics_endpoint": "http://%%host%%:30000/metrics"
+          }]
+        }
+      }
+```
+
+#### Additional configuration
+
+Replace `<SERVICE_NAME>` with a name for your model deployment, such as `inference-llm-d-glm5.3`. Use the same `<SERVICE_NAME>` on the prefill and decode pods of a deployment.
 
 To collect sidecar or coordinator metrics, add an `llm_d` instance to the sidecar or coordinator container, pointing at its metrics port. The coordinator does not require authentication.
 
@@ -986,7 +1017,7 @@ kubectl get pods -n <DATADOG_NAMESPACE> -w
 
 ### 2. Enable TensorRT-LLM metrics and confirm the port
 
-TensorRT-LLM does not expose metrics by default. Add the following options to the configuration file that you pass to `trtllm-serve --config` (`--extra_llm_api_options` in older releases). `return_perf_metrics` is required. `enable_iter_perf_stats` adds the scheduler, memory, and KV cache metrics that the Inference page uses for running requests and GPU cache usage:
+TensorRT-LLM does not expose metrics by default. Add the following options to the configuration file that you pass to `trtllm-serve --config` (`--extra_llm_api_options` before TensorRT-LLM 1.2.0). `return_perf_metrics` is required. `enable_iter_perf_stats` adds the scheduler, memory, and KV cache metrics that the Inference page uses for running requests and GPU cache usage:
 
 ```yaml
 return_perf_metrics: true
