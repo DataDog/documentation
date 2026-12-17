@@ -46,7 +46,7 @@ The following table describes the meaning of each SDK status:
 
 ## Limitations
 
-Sampling configurations applied remotely from the [Ingestion Control page][9] are limited by `service/env` combination:
+Sampling configurations applied remotely from the [Ingestion Control page][9] are limited by the number of `service/env` combinations:
 
 - **Remote sampling rules**: up to **1000** `service/env` combinations. Each unique pair counts once, regardless of how many sampling rules are defined for it.
 - **[Adaptive sampling][10]**: up to **800** `service/env` combinations.
