@@ -10,7 +10,7 @@ further_reading:
   text: "Configure BYOC for Logs Ingress"
 - link: "/byoc-logs/configure/pipelines/"
   tag: "Documentation"
-  text: "Configure BYOC for Logs Log Processing"
+  text: "Configure Log Processing in BYOC for Logs"
 - link: "/byoc-logs/introduction/architecture/"
   tag: "Documentation"
   text: "Learn more about BYOC for Logs Architecture"
