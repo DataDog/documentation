@@ -19,8 +19,6 @@ Rollout step durations control how long a progressive rollout stays at each expo
 
 You can apply the same duration to every step or configure a different duration for each step. For example, hold a rollout at 5% exposure for 30 minutes, then at 25% for 4 hours, before increasing exposure to 100%.
 
-The final step has no wait duration because there is no subsequent step to advance to.
-
 ## Configure rollout steps
 
 1. Open the feature flag and choose the environment to configure.
