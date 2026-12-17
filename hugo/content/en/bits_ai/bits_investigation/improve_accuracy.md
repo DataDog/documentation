@@ -61,7 +61,7 @@ Review monitor messages periodically. A stale runbook link is worse than no link
 
 At the end of an investigation, tell Bits whether the conclusion was right. Confirm what's correct, not just what's wrong; positive feedback still becomes a memory Bits reuses. When Bits gets it wrong, name the actual root cause, the services or metrics involved, and link the telemetry that proves it. "That's wrong" gives Bits nothing to change.
 
-Both positive feedback and corrections become **memories**, which Bits selectively reuses in similar future investigations. Review or delete them in [{{< ui >}}Bits AI{{< /ui >}} > {{< ui >}}Settings{{< /ui >}} > {{< ui >}}Memories{{< /ui >}}][12], and check periodically that older corrections still hold (services get renamed, causes get fixed).
+Both positive feedback and corrections become **memories**, which Bits selectively reuses in similar future investigations. Review or delete them in [{{< ui >}}Bits AI{{< /ui >}} > {{< ui >}}Settings{{< /ui >}} > {{< ui >}}Memories{{< /ui >}}][9], and check periodically that older corrections still hold (services get renamed, causes get fixed).
 
 ## Enable Auto-Investigate on your critical monitors
 
@@ -70,7 +70,7 @@ In [{{< ui >}}Monitors{{< /ui >}}][8], turn on automatic investigations for moni
 - Filter by `priority:p1` (or `p2`) for monitors most likely to represent a real incident.
 - Filter by `notification:*` for monitors that already page a person or channel.
 
-[Enable {{< ui >}}Auto-Investigate{{< /ui >}}][13] on this filtered list. Turning it on for every monitor spreads investigations across noisy, low-priority alerts and dilutes the signal you actually care about. It also means you can't realistically curate `bits.md` rules, runbooks, and feedback for all of them.
+[Enable {{< ui >}}Auto-Investigate{{< /ui >}}][10] on this filtered list. Turning it on for every monitor spreads investigations across noisy, low-priority alerts and dilutes the signal you actually care about. It also means you can't realistically curate `bits.md` rules, runbooks, and feedback for all of them.
 
 ## Connect external tools and documentation
 
@@ -80,7 +80,7 @@ Bits Investigation can only reason over telemetry and documentation it can reach
 - **Source code**: Connect [GitHub][5] and [tag your APM telemetry with Git information][6] so Bits can tie a regression to the commit or deploy that caused it. This also lets Bits Code pick up the investigation and propose a fix.
 - **Other observability tools**: Connect Grafana, Dynatrace, Splunk, Sentry, or ServiceNow if telemetry lives there. See [Integrate with third-party observability and SCM platforms][7].
 
-For setting up Slack, Microsoft Teams, or other destinations for investigation findings, see [Send investigation findings to ITSM and collaboration platforms][12].
+For setting up Slack, Microsoft Teams, or other destinations for investigation findings, see [Send investigation findings to ITSM and collaboration platforms][11].
 
 ## Test your changes with Bits Chat
 
@@ -112,6 +112,6 @@ After chat reflects the change, re-run a known investigation to confirm the conc
 [6]: /source_code/service-mapping
 [7]: /bits_ai/bits_investigation/configure/#integrate-with-third-party-observability-and-scm-platforms
 [8]: https://app.datadoghq.com/monitors
-[12]: /bits_ai/bits_investigation/configure/#send-investigation-findings-to-itsm-and-collaboration-platforms
-[13]: /bits_ai/bits_investigation/investigate_issues/#enable-automatic-investigations
-[12]: https://app.datadoghq.com/bits/settings/memories
+[9]: https://app.datadoghq.com/bits/settings/memories
+[10]: /bits_ai/bits_investigation/investigate_issues/#enable-automatic-investigations
+[11]: /bits_ai/bits_investigation/configure/#send-investigation-findings-to-itsm-and-collaboration-platforms
