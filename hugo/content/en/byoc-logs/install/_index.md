@@ -7,7 +7,7 @@ aliases:
 
 ## Overview
 
-BYOC (Bring Your Own Cloud) for Logs requires **Kubernetes** for production deployments. It is supported on Amazon EKS, Google GKE, and Azure AKS. A [Docker installation][2] is also available for local evaluation and testing only.
+BYOC (Bring Your Own Cloud) for Logs requires **Kubernetes** for production deployments. It is supported on Amazon EKS, Google Kubernetes Engine (GKE), and Azure Kubernetes Service (AKS). A [Docker installation][2] is also available for local evaluation and testing only.
 
 <div class="alert alert-warning">
 <strong>Docker is for evaluation only.</strong> The Docker installation method is designed for exploring BYOC features locally. For production workloads, deploy on a supported Kubernetes platform.
@@ -20,7 +20,7 @@ Choose a deployment method before preparing your environment:
 | Method | Platforms | Connection to Datadog | Scope |
 |---|---|---|---|
 | [Datadog Operator][3] | Amazon EKS | Reverse connection | New deployments with Operator v1.33.0 or later. Manages the engine and Workers for existing Observability Pipelines. |
-| [BYOC and Worker Helm charts][4] | Amazon EKS, Google GKE, Azure AKS | Reverse connection; Ingress where supported by the platform guide | Install and configure the engine and Workers separately. |
+| [BYOC and Worker Helm charts][4] | Amazon EKS, GKE, AKS | Reverse connection; Ingress where supported by the platform guide | Install and configure the engine and Workers separately. |
 | [Docker][2] | Local environment | Reverse connection | Evaluation only. |
 
 The Operator does not provision object storage, PostgreSQL, IAM roles, or Observability Pipeline definitions. The Operator supports only Amazon EKS. The following platform requirements apply to all deployment methods.
@@ -53,7 +53,7 @@ Changing the cluster ID after installation changes the BYOC index names and can 
 | Requirement            | Details                                                                                  |
 |------------------------|------------------------------------------------------------------------------------------|
 | **Kubernetes Version** | 1.25 or higher                                                                           |
-| **Supported Platforms** | - Amazon EKS<br>- Google GKE<br>- Azure AKS |
+| **Supported Platforms** | - Amazon EKS<br>- GKE<br>- AKS |
 | **Metadata Storage**   | PostgreSQL database                                                                      |
 | **Recommended PostgreSQL Options** | - AWS: RDS PostgreSQL<br>- GCP: Cloud SQL for PostgreSQL<br>- Azure: Azure Database for PostgreSQL<br>- Self-hosted: PostgreSQL with persistent storage |
 
