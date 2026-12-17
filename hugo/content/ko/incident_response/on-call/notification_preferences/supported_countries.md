@@ -10,18 +10,27 @@ further_reading:
   text: Datadog On-Call
 title: 지원 국가
 ---
-Datadog On-Call은 푸시 알림, 이메일, SMS, 전화 등 다양한 연락처 알림 채널을 지원합니다. 자세한 내용은 [지원되는 연락 방법][1]을 참조하십시오.
+Datadog On-Call은 푸시 알림, 이메일, SMS, 전화 등 다양한 연락처 알림 채널을 지원합니다. 자세한 내용은 [지원되는 연락 방법][1]을 참조하세요.
 
-SMS 및 전화 알림 지원 여부는 현지 규정 및 제한 사항에 따라 국가별로 다릅니다. On-Call 프로필에 전화 연락처를 추가하기 전에 다음 표를 사용하여 해당 국가가 지원되는지 검사하십시오.
+SMS 및 전화 알림 지원 여부는 현지 규정 및 제한 사항에 따라 국가별로 다릅니다. On-Call 프로필에 전화 연락처를 추가하기 전에 다음 표를 사용하여 해당 국가가 지원되는지 확인하세요.
+
+{{< site-region region="us,us3,us5,eu,ap1,ap2,uk1" >}}
+<div class="alert alert-info">
+해당 국가가 다음 표에 없는 경우 <a href="https://docs.datadoghq.com/help/">Datadog Support</a>에 문의하여 해당 국가의 전화번호 지원을 요청하세요.
+</div>
+{{< /site-region >}}
 
 <div class="alert alert-info">
-해당 국가가 다음 표에 나열되어 있지 않으면 <a href="https://docs.datadoghq.com/help/">Datadog Support</a>에 문의하여 해당 국가의 전화번호 지원을 요청하십시오.
+최상의 경험을 위해 Datadog <a href="https://docs.datadoghq.com/mobile">Mobile App</a>을 다운로드하고 호출 알림을 받는 기본 수단으로 푸시 알림을 사용하세요. SMS 및 전화 알림도 사용할 수 있지만, 현지 통신사의 제한 및 지역 규정으로 인해 알림의 안정성이 저하될 수 있습니다.
 </div>
 
-<div class="alert alert-info">
-최상의 경험을 위해 Datadog <a href="https://docs.datadoghq.com/mobile">Mobile App</a>을 다운로드하고 푸시 알림을 기본 호출 수신 방법으로 사용하십시오. SMS 및 전화 알림도 사용할 수 있지만, 현지 통신사의 제한 사항과 지역 규정이 알림의 안정성에 영향을 줄 수 있습니다.
-</div>
+{{< site-region region="gov,gov2" >}}
+| 국가 | 국가 코드 |
+|---|---|
+| 미국 | +1 |
+{{< /site-region >}}
 
+{{< site-region region="us,us3,us5,eu,ap1,ap2,uk1" >}}
 | 국가 | 국가 코드 |
 |---|---|
 | 올란드 제도 | +358 |
@@ -46,7 +55,7 @@ SMS 및 전화 알림 지원 여부는 현지 규정 및 제한 사항에 따라
 | Costa Rica | +506 |
 | 크로아티아 | +385 |
 | 키프로스 | +357 |
-| 체코 | +420 |
+| 체코 공화국 | +420 |
 | 덴마크 | +45 |
 | Egypt** | +20 |
 | 에스토니아 | +372 |
@@ -110,7 +119,7 @@ SMS 및 전화 알림 지원 여부는 현지 규정 및 제한 사항에 따라
 | 대한민국 | +82 |
 | 스페인 | +34 |
 | Sri Lanka | +94 |
-| 스발바르 및 얀마옌 제도 | +47 |
+| 스발바르 제도 및 얀마옌 | +47 |
 | 스웨덴 | +46 |
 | Switzerland | +41 |
 | 대만 | +886 |
@@ -127,10 +136,11 @@ SMS 및 전화 알림 지원 여부는 현지 규정 및 제한 사항에 따라
 
 \* 부분 지원: 해당 국가에서는 알림을 수신하거나 알림에 응답하는 기능이 제한될 수 있습니다. Datadog은 해당 국가의 파트너 제공업체에 알림 요청을 보내지만, 현지 통신사 제한이나 정부 규제로 인해 전송이 제한될 수 있습니다.
 
-\*\* 요청 시 사용 가능: 해당 국가에 대한 SMS 및 전화 알림은 지원되지만 기본적으로 활성화되어 있지는 않습니다. 액세스를 요청하려면 <a href="https://docs.datadoghq.com/help/">Datadog Support</a>에 문의하십시오.
+\*\* 요청 시 사용 가능: 해당 국가에 대한 SMS 및 전화 알림은 지원되지만 기본적으로 활성화되어 있지는 않습니다. 액세스를 요청하려면 <a href="https://docs.datadoghq.com/help/">Datadog 지원팀</a>에 문의하세요.
 
 <div class="alert alert-info">
-표에 나열된 모든 국가를 체험판 기간 동안 사용할 수 있는 것은 아닙니다. 체험판 기간 동안 사용할 수 없는 국가에 대해 SMS 또는 전화 알림을 테스트해야 하는 경우 <a href="https://docs.datadoghq.com/help/">Datadog Support</a>에 문의하십시오.
+표에 나열된 모든 국가가 체험판 기간 동안 지원되는 것은 아닙니다. 체험판 기간 동안 지원되지 않는 국가의 SMS 또는 전화 알림을 테스트해야 하는 경우 <a href="https://docs.datadoghq.com/help/">Datadog 지원팀</a>에 문의하세요.
 </div>
+{{< /site-region >}}
 
 [1]: /ko/incident_response/on-call/notification_preferences/#supported-contact-methods

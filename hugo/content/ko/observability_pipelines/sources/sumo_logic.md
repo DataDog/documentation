@@ -4,7 +4,7 @@ description: Observability Pipelines Worker를 사용하여 Sumo Logic Hosted Co
 disable_toc: false
 products:
 - icon: logs
-  name: 로그
+  name: Logs
   url: /observability_pipelines/configuration/?tab=logs#pipeline-types
 title: Sumo Logic Hosted Collector
 ---
@@ -20,17 +20,25 @@ Observability Pipelines의 Sumo Logic Hosted Collector 소스를 사용하여 Su
 
 ## 설정 {#setup}
 
-<div class="alert alert-danger">시크릿 관리: Sumo Logic 주소의 식별자만 입력하세요. 실제 값은 <b>입력하지 마세요.</b></div>
+<div class="alert alert-danger">시크릿 관리: Sumo Logic 주소의 식별자만 입력하세요. 실제 값은 입력하지 <b>마세요</b></div>.
 
-[파이프라인을 설정할 때][1] 이 소스를 설정하세요. 파이프라인은 [UI][2], [API][3] 또는 [Terraform][4]을 사용하여 설정할 수 있습니다. 이 섹션의 지침은 UI에서 소스를 설정하기 위한 것입니다.
+[파이프라인을 설정할 때][1] 이 소스를 설정하세요. 파이프라인은 [UI][2]에서 [API][3] 또는 [Terraform][4]을 사용하여 설정할 수 있습니다. 이 섹션의 지침은 UI에서 소스를 설정하기 위한 것입니다.
 
 파이프라인 UI에서 Sumo Logic 소스를 선택한 후 Sumo Logic 주소에 대한 식별자를 입력합니다. 비워두면 [기본값](#secret-defaults)이 사용됩니다.
 
 {{% observability_pipelines/secrets_env_var_note %}}
 
-### 선택적 설정 {#optional-settings}
+### 디코딩 {#decoding}
 
-{{< ui >}}Decoding{{< /ui >}} 드롭다운 메뉴에서 입력 형식에 따라 원시 {{< ui >}}Bytes{{< /ui >}}, {{< ui >}}JSON{{< /ui >}}, Graylog Extended Log Format({{< ui >}}Gelf{{< /ui >}}) 또는 {{< ui >}}Syslog{{< /ui >}}를 선택하세요. 디코딩을 선택하지 않으면 기본값인 JSON이 사용됩니다.
+이 소스에 대한 디코딩 형식을 구성할 필요는 없습니다. Worker는 `Content-Type` 헤더를 기반으로 각 요청을 디코딩하고, 요청 본문의 각 줄을 별도의 로그 이벤트로 처리합니다.
+
+| `Content-Type` 헤더 | 디코딩 형식 |
+|---|---|
+| `text/plain` | 원시 바이트 |
+| `application/json`, `application/ld+json` 또는 `application/x-www-form-urlencoded` | JSON |
+| 설정되지 않음 | JSON |
+
+Worker는 다른 `Content-Type` 값을 가진 요청을 `400 Bad Request` 응답으로 거부합니다. 일반 텍스트 로그를 보내려면 요청에 `Content-Type: text/plain` 헤더를 설정합니다.
 
 ## 시크릿 기본값 {#secret-defaults}
 

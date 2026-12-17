@@ -6655,6 +6655,10 @@
     "request_description": "The list of RUM retention filter IDs along with their corresponding type to reorder.",
     "request_schema_description": "The list of RUM retention filter IDs along with their corresponding type to reorder.\nAll retention filter IDs should be included in the list created for a RUM application."
   },
+  "ListRUMRetentionFilterSuggestions": {
+    "description": "List retention filter suggestions for a RUM application. The response includes static suggestions and,\nwhen available, suggestions based on the application's RUM data. If no app-specific suggestions are\navailable, including for an unknown application ID, the response contains generic suggestions.\nWhen coverage information is available, the response identifies existing filters that cover the suggestions.\nThe response can also suggest lowering the retention rate of an existing filter.",
+    "summary": "List RUM retention filter suggestions"
+  },
   "ListRetentionFilters": {
     "description": "Get the list of RUM retention filters for a RUM application.",
     "summary": "Get all RUM retention filters"
@@ -7192,6 +7196,30 @@
   "GetEntityRiskScore": {
     "description": "Get the risk score for a specific entity by its ID. Returns security risk assessment including risk score, severity, detected signals, misconfigurations, and identity risks.",
     "summary": "Get Entity Risk Score"
+  },
+  "ListApplicationSecurityDataScanners": {
+    "description": "List every sensitive data scanner applied to the API endpoints of the organization: the Datadog default\nscanners, with the organization's changes, then the organization's custom scanners.\n\nThe list is complete. It is not paginated and accepts no pagination parameters: one response always holds\nevery scanner of the organization.",
+    "summary": "List all API data scanners"
+  },
+  "CreateApplicationSecurityDataScanner": {
+    "description": "Create a custom sensitive data scanner for the API endpoints of the organization.\nThe server generates the scanner ID. New scanners start enabled.\nThe scanner needs a `name`, `tags` with `category` and `type`, and at least one of `key` or `value`.",
+    "summary": "Create an API data scanner",
+    "request_description": "The definition of the new custom API data scanner.",
+    "request_schema_description": "Request object for creating a custom API data scanner."
+  },
+  "DeleteApplicationSecurityDataScanner": {
+    "description": "Delete a custom API data scanner by its identifier.\nDatadog default scanners can't be deleted: the request returns `400`. Turn a default scanner off with\n`UpdateApplicationSecurityDataScanner` and `is_enabled` set to `false` instead.\nAn unknown identifier returns `404`.",
+    "summary": "Delete an API data scanner"
+  },
+  "GetApplicationSecurityDataScanner": {
+    "description": "Get one API data scanner, default or custom, by its identifier.\nAn unknown identifier returns `404`.",
+    "summary": "Get an API data scanner"
+  },
+  "UpdateApplicationSecurityDataScanner": {
+    "description": "Replace an API data scanner by its identifier.\n\nFor a custom scanner, every attribute is replaced, so send the full scanner: `name`, `tags` with `category`\nand `type`, at least one of `key` or `value`, and `is_enabled`.\nFor a Datadog default scanner, only `is_enabled` is applied: use it to turn the scanner on or off.\nThe other attributes are ignored.\n\n`is_enabled` is always required, so a missing field never turns a scanner off.\nAn unknown identifier returns `404`.",
+    "summary": "Update an API data scanner",
+    "request_description": "The API data scanner attributes that replace the current ones.",
+    "request_schema_description": "Request object for updating an API data scanner."
   },
   "GetAsmServiceByName": {
     "description": "Retrieve Application Security details for services matching the given name.\nReturns Application Security activation, compatibility, and product enablement\ninformation for each matching `(service, environment)` pair, along with a count\nof services that have Application Security Management (Threats) enabled.",
@@ -7750,11 +7778,11 @@
     "request_schema_description": "Request body to create an entity context sync configuration."
   },
   "GetAWSIdentityCenterAWSAccounts": {
-    "description": "Get the integrated AWS accounts that the AWS IAM Identity Center entity context sync reads users from, and\nwhether users have been collected from them. Collected users are a prerequisite for creating or enabling the\nAWS IAM Identity Center entity context sync configuration. The accounts include AWS Organization management\naccounts and any accounts that users were collected from.",
+    "description": "Get the integrated AWS accounts that the AWS IAM Identity Center entity context sync reads users from, and\nwhether users have been collected from them. Collected users are a prerequisite for creating or enabling the\nAWS IAM Identity Center entity context sync configuration. The accounts include AWS Organization management\naccounts and any accounts that users were collected from.\n\nThis endpoint requires the `aws_configuration_read` permission and either the `siem_entities_read` or\n`siem_entities_admin` permission.",
     "summary": "Get AWS IAM Identity Center account prerequisites"
   },
   "GetEntraIdAzureAppRegistrations": {
-    "description": "Get the Azure App Registrations discovered for the organization and whether at least one of them has\nresource collection enabled, which is a prerequisite for activating the Entra ID entity context sync integration.",
+    "description": "Get the Azure App Registrations discovered for the organization and whether at least one of them has\nresource collection enabled, which is a prerequisite for activating the Entra ID entity context sync integration.\n\nThis endpoint requires the `azure_configuration_read` permission and either the `siem_entities_read` or\n`siem_entities_admin` permission.",
     "summary": "Get Entra ID Azure App Registration prerequisites"
   },
   "ValidateSecurityMonitoringIntegrationCredentials": {
@@ -8120,6 +8148,30 @@
     "summary": "Update a situational knowledge entry",
     "request_description": "The new entry.",
     "request_schema_description": "Request to replace a situational knowledge entry."
+  },
+  "ListSecurityAgentSkills": {
+    "description": "List the organization's skills: step-by-step guidance, also called playbooks, that Bits\nSecurity Analyst follows in the investigations their tags match.",
+    "summary": "List skills"
+  },
+  "CreateSecurityAgentSkill": {
+    "description": "Create a skill (also called a playbook).",
+    "summary": "Create a skill",
+    "request_description": "The skill to create.",
+    "request_schema_description": "Request to create a skill."
+  },
+  "DeleteSecurityAgentSkill": {
+    "description": "Delete a skill (also called a playbook).",
+    "summary": "Delete a skill"
+  },
+  "GetSecurityAgentSkill": {
+    "description": "Get a skill (also called a playbook) by its ID.",
+    "summary": "Get a skill"
+  },
+  "UpdateSecurityAgentSkill": {
+    "description": "Replace a skill (also called a playbook). The request replaces the whole skill: send `name`,\n`content`, `status`, and the tags to keep, and omit `tags` to clear them. The skill keeps its ID and gets\na new version.",
+    "summary": "Update a skill",
+    "request_description": "The new skill.",
+    "request_schema_description": "Request to replace a skill."
   },
   "ListSecurityMonitoringSignals": {
     "description": "The list endpoint returns security signals that match a search query.\nBoth this endpoint and the POST endpoint can be used interchangeably when listing\nsecurity signals.",
