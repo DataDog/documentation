@@ -196,7 +196,7 @@ This deployment method is dedicated to multiple regions within a single AWS acco
 7. Review the details, and click **Submit**.
 
 ### AWS CLI
-1. Create the stack set (replace `<datadog-api-key>`):
+1. Create the stack set (replace `<datadog-api-key>` and `<datadog-site>`):
    ```bash
    aws cloudformation create-stack-set \
      --stack-set-name datadog-forwarder \
@@ -205,14 +205,14 @@ This deployment method is dedicated to multiple regions within a single AWS acco
      --capabilities CAPABILITY_IAM \
      --permission-model SELF_MANAGED
    ```
-2. Deploy stack instances to your account across the target regions:
+2. Deploy stack instances to your account across the target regions (replace `<account-id>` with your AWS account ID, and `<region-1> <region-2>` with your target AWS regions):
    ```bash
    aws cloudformation create-stack-instances \
      --stack-set-name datadog-forwarder \
      --accounts <account-id> \
      --regions <region-1> <region-2>
    ```
-3. Wait for the stack instances to finish deploying:
+3. Wait for the stack instances to finish deploying (replace `<operation-id>` with the `OperationId` value returned by the previous command):
    ```bash
    aws cloudformation describe-stack-set-operation \
      --stack-set-name datadog-forwarder \
@@ -251,7 +251,7 @@ You must be logged into your **AWS Organizations management account** to use thi
 5. Choose **Deploy to organization** and specify target organizational units (OUs) or individual accounts, along with the regions where you want to deploy the Forwarder.
 
 ### AWS CLI
-1. Create the stack set with service-managed permissions (replace `<datadog-api-key>`):
+1. Create the stack set with service-managed permissions (replace `<datadog-api-key>` and `<datadog-site>`):
    {{% site-region region="gov,gov2" %}}
    ```bash
    aws cloudformation create-stack-set \
@@ -274,14 +274,14 @@ You must be logged into your **AWS Organizations management account** to use thi
      --auto-deployment Enabled=true,RetainStacksOnAccountRemoval=false
    ```
    {{% /site-region %}}
-2. Deploy stack instances to the target organizational units or accounts across the target regions:
+2. Deploy stack instances to the target organizational units or accounts across the target regions (replace `<ou-id-1>,<ou-id-2>` with your target organizational unit IDs, and `<region-1> <region-2>` with your target AWS regions):
    ```bash
    aws cloudformation create-stack-instances \
      --stack-set-name datadog-forwarder \
      --deployment-targets OrganizationalUnitIds=<ou-id-1>,<ou-id-2> \
      --regions <region-1> <region-2>
    ```
-3. Wait for the stack instances to finish deploying:
+3. Wait for the stack instances to finish deploying (replace `<operation-id>` with the `OperationId` value returned by the previous command):
    ```bash
    aws cloudformation describe-stack-set-operation \
      --stack-set-name datadog-forwarder \
@@ -487,7 +487,7 @@ If your stack set uses service-managed permissions (deployed across multiple AWS
    ```
    {{% /site-region %}}
    Optionally, you can add `--parameters` to change parameter values.
-3. Wait for the operation to finish applying to every stack instance:
+3. Wait for the operation to finish applying to every stack instance (replace `<operation-id>` with the `OperationId` value returned by the previous command):
    ```bash
    aws cloudformation describe-stack-set-operation \
      --stack-set-name datadog-forwarder \
