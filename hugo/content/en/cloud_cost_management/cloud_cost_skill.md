@@ -23,6 +23,7 @@ further_reading:
 - link: "https://www.datadoghq.com/blog/cloud-cost-skill-bits-chat/"
   tag: "Blog"
   text: "Answer any cost question faster with the Cloud Cost skill in Bits Chat"
+site_support_id: cloud_cost_skill_site_support
 ---
 
 ## Overview
