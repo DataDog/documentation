@@ -1,4 +1,10 @@
 <div class="language-region-select-container d-flex flex-lg-column">
+  {{- if ne site.Params.environment "live" }}
+  <div class="read-time-container js-read-time{{ if not (and .File (gt .ReadingTime 0)) }} d-none{{ end }}">
+    <p class="text-uppercase">Read time</p>
+    <span class="read-time-value">{{ with .File }}{{ $.ReadingTime }}m{{ end }}</span>
+  </div>
+  {{- end }}
   <div class="language-select-container">
     <p class="text-uppercase">Language</p>
     <div class="dropdown bootstrap-dropdown-custom">

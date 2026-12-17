@@ -275,6 +275,14 @@ function loadPage(newUrl) {
                 currentLangMenu.innerHTML = newLangMenu.innerHTML;
             }
 
+            // Read time is per page, but the sidebar isn't replaced on async loads.
+            const currentReadTime = document.querySelector('.js-read-time');
+            const newReadTime = newDocument.querySelector('.js-read-time');
+
+            if (currentReadTime && newReadTime) {
+                currentReadTime.replaceWith(newReadTime);
+            }
+
             // sets query params if code tabs are present
             initCodeTabs();
 
