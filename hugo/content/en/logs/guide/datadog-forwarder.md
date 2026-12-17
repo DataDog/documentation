@@ -1,5 +1,5 @@
 ---
-title: Datadog Forwarder (PREVIEW - DOCS-16645)
+title: Datadog Forwarder
 ---
 
 <!--
