@@ -11,6 +11,8 @@ further_reading:
     text: Identify common security risks in MCP servers
 ---
 
+<div class="alert alert-info"><strong>Preview:</strong> The MCP page is available in Preview. To request access, contact <a href="https://www.datadoghq.com/support/">Datadog Support</a> or your Customer Success Manager.</div>
+
 ## Overview
 
 When you build an MCP server, the agents that call it are outside your control. Agent Observability shows you how agents actually use your server:
@@ -23,8 +25,6 @@ When you build an MCP server, the agents that call it are outside your control. 
 Agent Observability traces MCP servers built with the official MCP SDKs. Every tool call becomes a span that you can search, chart, and evaluate. If the MCP client is also instrumented, the tool call appears in the client's trace.
 
 ## Explore your MCP server in Datadog
-
-<div class="alert alert-info"><strong>Preview:</strong> The MCP page is available in Preview. To request access, contact <a href="https://www.datadoghq.com/support/">Datadog Support</a> or your Customer Success Manager.</div>
 
 On the **MCP** page in Agent Observability, select your MCP server application.
 
