@@ -53,6 +53,21 @@ Changes also appear in the triage card that opens from a highlighted anomaly on 
 
 {{< img src="/change_tracking/change-tracking-dashboard-triage-card.png" alt="A triage card opened from a spike on a dashboard graph, with a Relevant changes section listing a deployment that happened 9 minutes before the spike" style="width:80%;" >}}
 
+### Query change data in widgets
+
+Use Change Tracking as a data source in existing dashboard and notebook widgets to query change data directly.
+
+1. In a dashboard or notebook, add or edit a supported widget type: Timeseries, Query Value, Table, Tree Map, Top List, Pie, Change, or Bar Chart.
+1. From the {{< ui >}}data source{{< /ui >}} dropdown, select {{< ui >}}Change Tracking{{< /ui >}}.
+1. Configure your filters. {{< ui >}}Service{{< /ui >}} is required.
+1. (Optional) For widgets that support grouping, use {{< ui >}}Group by{{< /ui >}} to split results.
+
+{{< img src="/change_tracking/change-tracking-datasource-edit-widget.png" alt="Change Tracking datasource widgets" style="width:100%;" >}}
+
+For timeseries widgets, you can also enable Change Tracking as an {{< ui >}}Event Overlay{{< /ui >}} to draw changes on top of the series.
+
+To open the side panel from a widget, click a datapoint and select {{< ui >}}View changes{{< /ui >}}.
+
 ### On a monitor status page
 
 On monitor status pages, a banner above the change timeline calls out changes that Datadog flags as likely faulty. Datadog can rank changes by likely cause, so that the changes most likely to explain the most recent alert appear first.
@@ -111,21 +126,6 @@ Change Analysis is available for feature flag changes and deployments. It summar
 - **Deployments**: Change Analysis is generated from your source code and requires [Source Code Integration][10].
 
 To get the most from Change Analysis, set up [Source Code Integration][10] for the services and repositories behind your changes.
-
-## Query change data in widgets
-
-Use Change Tracking as a data source in existing dashboard and notebook widgets to query change data directly.
-
-1. In a dashboard or notebook, add or edit a supported widget type: Timeseries, Query Value, Table, Tree Map, Top List, Pie, Change, or Bar Chart.
-1. From the {{< ui >}}data source{{< /ui >}} dropdown, select {{< ui >}}Change Tracking{{< /ui >}}.
-1. Configure your filters. {{< ui >}}Service{{< /ui >}} is required.
-1. (Optional) For widgets that support grouping, use {{< ui >}}Group by{{< /ui >}} to split results.
-
-{{< img src="/change_tracking/change-tracking-datasource-edit-widget.png" alt="Change Tracking datasource widgets" style="width:100%;" >}}
-
-For timeseries widgets, you can also enable Change Tracking as an {{< ui >}}Event Overlay{{< /ui >}} to draw changes on top of the series.
-
-To open the side panel from a widget, click a datapoint and select {{< ui >}}View changes{{< /ui >}}.
 
 ## Ask about changes with AI
 
