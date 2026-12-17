@@ -14287,6 +14287,88 @@ menu:
           - GetCostAccountFilters
         unstable: []
         order: 70
+    - name: Cloud Integrations
+      url: /api/latest/cloud-integrations/
+      identifier: cloud-integrations
+      generated: true
+    - name: Get a cloud integration account schema
+      url: /api/latest/cloud-integrations/get-a-cloud-integration-account-schema/
+      identifier: cloud-integrations-get-a-cloud-integration-account-schema
+      parent: cloud-integrations
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetCloudIntegrationAccountSchema
+        unstable:
+          - v2
+        order: 6
+    - name: Update a cloud integration account
+      url: /api/latest/cloud-integrations/update-a-cloud-integration-account/
+      identifier: cloud-integrations-update-a-cloud-integration-account
+      parent: cloud-integrations
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - UpdateCloudIntegrationAccount
+        unstable:
+          - v2
+        order: 4
+    - name: Get a cloud integration account
+      url: /api/latest/cloud-integrations/get-a-cloud-integration-account/
+      identifier: cloud-integrations-get-a-cloud-integration-account
+      parent: cloud-integrations
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetCloudIntegrationAccount
+        unstable:
+          - v2
+        order: 3
+    - name: Delete a cloud integration account
+      url: /api/latest/cloud-integrations/delete-a-cloud-integration-account/
+      identifier: cloud-integrations-delete-a-cloud-integration-account
+      parent: cloud-integrations
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - DeleteCloudIntegrationAccount
+        unstable:
+          - v2
+        order: 5
+    - name: Create a cloud integration account
+      url: /api/latest/cloud-integrations/create-a-cloud-integration-account/
+      identifier: cloud-integrations-create-a-cloud-integration-account
+      parent: cloud-integrations
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - CreateCloudIntegrationAccount
+        unstable:
+          - v2
+        order: 2
+    - name: List cloud integration accounts
+      url: /api/latest/cloud-integrations/list-cloud-integration-accounts/
+      identifier: cloud-integrations-list-cloud-integration-accounts
+      parent: cloud-integrations
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListCloudIntegrationAccounts
+        unstable:
+          - v2
+        order: 1
     - name: Cloud Network Monitoring
       url: /api/latest/cloud-network-monitoring/
       identifier: cloud-network-monitoring

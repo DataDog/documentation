@@ -1083,6 +1083,34 @@
     "request_description": "CI job log line or batch in JSON format.",
     "request_schema_description": "A batch of up to 1,000 CI job log lines. Use a one-item array to send one log line."
   },
+  "ListCloudIntegrationAccounts": {
+    "description": "List all cloud integration accounts for an integration.",
+    "summary": "List cloud integration accounts"
+  },
+  "CreateCloudIntegrationAccount": {
+    "description": "Create a cloud integration account.",
+    "summary": "Create a cloud integration account",
+    "request_description": "",
+    "request_schema_description": "Request payload to create a cloud integration account."
+  },
+  "DeleteCloudIntegrationAccount": {
+    "description": "Delete a cloud integration account.",
+    "summary": "Delete a cloud integration account"
+  },
+  "GetCloudIntegrationAccount": {
+    "description": "Get a cloud integration account.",
+    "summary": "Get a cloud integration account"
+  },
+  "UpdateCloudIntegrationAccount": {
+    "description": "Update a cloud integration account. Only the attributes provided are changed.",
+    "summary": "Update a cloud integration account",
+    "request_description": "",
+    "request_schema_description": "Request payload to update a cloud integration account. Every attribute is optional; only the attributes provided are changed."
+  },
+  "GetCloudIntegrationAccountSchema": {
+    "description": "Get the draft-07 JSON schema that drives validation and UI forms for an integration's account settings and secrets.",
+    "summary": "Get a cloud integration account schema"
+  },
   "CreateCustomFramework": {
     "description": "Create a custom framework.",
     "summary": "Create a custom framework",
