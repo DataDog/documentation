@@ -148,7 +148,7 @@ Datadog also deletes a Baseline Monitor when:
 
 ### Draft and published monitors
 
-A Baseline Monitor is either a [draft][4] or published. Both draft and published monitors evaluate their queries and show their status, but only published monitors send notifications.
+A Baseline Monitor is either **draft** or **published**. Both draft and published monitors evaluate their queries and show their status, but only published monitors send notifications.
 
 By default, Datadog creates every Baseline Monitor as a draft. Review the monitors, and publish them when you want them to send notifications.
 
