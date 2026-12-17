@@ -52,9 +52,9 @@ The **Last used** column is available to all organizations, but it shows only th
 
 If your organization has [Audit Trail][23] enabled, Audit Trail records a request event for each call to the Datadog API. In the [Audit Trail explorer][24], filter request events to Synthetics API endpoints that use an application key:
 
-```text
+{{< code-block lang="text" >}}
 @evt.name:Request @http.url_details.path:(/api/v1/synthetics/* OR /api/v2/synthetics/*) @auth_method:API_AND_APP_KEY
-```
+{{< /code-block >}}
 
 To open this query directly, see [Synthetics API requests using application keys][28]. To narrow the results to one key, add `@metadata.application_key.id:<APP_KEY_ID>` to the query. The key ID is shown in [**Organization Settings** > **Application Keys**][21].
 
