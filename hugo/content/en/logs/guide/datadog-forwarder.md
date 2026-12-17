@@ -45,7 +45,7 @@ To collect metrics, traces, and logs from your own Lambda functions, use the [Da
 
 {{% collapse-content title="Forwarder v5" level="h3" expanded=false id="v5-overview" %}}
 
-The Forwarder v5 also forwards Lambda enhanced metrics and traces. Datadog recommends using the [Datadog Lambda Extension][1] to get that telemetry.
+The Forwarder v5 also forwards Lambda enhanced metrics and traces. Datadog recommends using the [Datadog Lambda Extension][1] to collect those metrics and traces instead.
 
 {{% /collapse-content %}}
 
