@@ -1,0 +1,9 @@
+- ADO.NET 연결 문자열:
+    - 호스트, 포트, 데이터베이스 이름, 자격 증명 등 데이터베이스에 연결하는 데 필요한 매개변수가 포함된 ADO.NET 연결 문자열입니다.
+    - 기본 환경 변수는 `DD_OP_SOURCE_DATABASE_CONNECTION_STRING`입니다.
+- 클라이언트 인증서 인증 방법을 위한 Azure 클라이언트 인증서 암호:
+    - 인증서가 암호로 보호된 경우 PKCS12 인증서 파일에 대한 암호입니다.
+    - 기본 환경 변수는 `DD_OP_SOURCE_DATABASE_CERTIFICATE_PASSWORD`입니다.
+- 클라이언트 암호 인증 방법을 위한 Azure 클라이언트 암호:
+    - Microsoft Entra 애플리케이션의 클라이언트 암호입니다.
+    - 기본 환경 변수는 `DD_OP_SOURCE_DATABASE_CLIENT_SECRET`입니다.

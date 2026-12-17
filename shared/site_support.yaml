@@ -258,6 +258,14 @@ site_support_ids:
     regions: [gov, gov2]
     url_paths:
       - /infrastructure/end_user_device_monitoring/**
+  entities_and_risk_scoring:
+    regions: [gov, gov2]
+    url_paths:
+      - /security/cloud_siem/triage_and_investigate/entities_and_risk_scoring/**
+  env_remapping_rules:
+    regions: [gov, gov2]
+    url_paths:
+      - /tracing/services/env_remapping_rules/**
   events_from_sns_emails:
     regions: [gov, gov2]
   exception_replay:
@@ -382,6 +390,7 @@ site_support_ids:
   mcp_server:
     regions: [gov, gov2]
     url_paths:
+      - /actions/workflows/mcp_tools/**
       - /mcp_server/**
       - /security/mcp_server/**
   mobile_app_testing:
@@ -395,8 +404,14 @@ site_support_ids:
       - /integrations/nebius-cloud/**
   network_config_management:
     regions: [gov, gov2]
+  network_config_management_rollback:
+    regions: [gov, gov2]
   network_l1_l7_map:
     regions: [gov, gov2]
+  oauth2-client-public:
+    regions: [gov, gov2]
+    url_paths:
+      - /api/latest/oauth2-client-public/**
   on-call:
     regions: [gov2]
     url_paths:
@@ -506,10 +521,10 @@ site_support_ids:
       - /infrastructure/storage_management/**
   stripe_projects:
     regions: [us3, us5, eu, gov, gov2, ap1, ap2, uk1]
-  supported_deployment_types:
+  coverage_data_collection_methods:
     regions: [gov, gov2]
     url_paths:
-      - /security/cloud_security_management/setup/supported_deployment_types/**
+      - /security/cloud_security_management/setup/coverage_data_collection_methods/**
   synthetics_email_validation:
     regions: [gov, gov2]
   synthetics_safari:
@@ -530,6 +545,10 @@ site_support_ids:
     regions: [gov, gov2]
     url_paths:
       - /universal_service_monitoring/**
+  user_inventory:
+    regions: [gov, gov2]
+    url_paths:
+      - /security/cloud_siem/triage_and_investigate/user_inventory/**
   watchdog_faulty_service_deployment:
     regions: [us3, us5, eu, ap1, ap2, gov, gov2, uk1]
   wiz:

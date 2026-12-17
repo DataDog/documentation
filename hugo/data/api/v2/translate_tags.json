@@ -75,13 +75,17 @@
     "name": "AuthN Mappings",
     "description": "[The AuthN Mappings API](https://docs.datadoghq.com/account_management/authn_mapping/?tab=example)\nis used to automatically map groups of users to roles in Datadog using attributes\nsent from Identity Providers. Use these endpoints to manage your AuthN Mappings."
   },
+  "azure-openai-integration": {
+    "name": "Azure OpenAI Integration",
+    "description": "Manage your Datadog Azure OpenAI integration accounts and account resources\ndirectly through the Datadog API. See the\n[Azure OpenAI integration page](https://docs.datadoghq.com/integrations/azure-openai/) for\nmore information."
+  },
   "bits-ai": {
     "name": "Bits AI",
     "description": "Use the Bits AI endpoints to retrieve AI-powered investigations."
   },
   "bits-security-analyst": {
     "name": "Bits Security Analyst",
-    "description": "Use the Bits Security Analyst endpoints to start investigations of your Cloud SIEM signals, find their\ninvestigations, read an investigation's verdict and findings, and count investigations."
+    "description": "Use the Bits Security Analyst endpoints to start investigations of your Cloud SIEM signals, find their\ninvestigations, read an investigation's verdict and findings, and count investigations. Manage the\norganization context Bits Security Analyst reads in every investigation."
   },
   "ci-visibility-github-accounts": {
     "name": "CI Visibility GitHub Accounts",
@@ -130,10 +134,6 @@
   "case-management-type": {
     "name": "Work Management Type",
     "description": "View and configure work item types within Work Management. See the [Work Management page](https://docs.datadoghq.com/incident_response/work_management/) for more information."
-  },
-  "change-management": {
-    "name": "Change Management",
-    "description": "View and manage change requests within Change Management. See the [Case Management page](https://docs.datadoghq.com/service_management/case_management/) for more information."
   },
   "chatgpt-enterprise-integration": {
     "name": "ChatGPT Enterprise Integration",
@@ -266,6 +266,10 @@
   "error-tracking": {
     "name": "Error Tracking",
     "description": "View and manage issues within Error Tracking. See the [Error Tracking page](https://docs.datadoghq.com/error_tracking/) for more information."
+  },
+  "event-pipelines": {
+    "name": "Event Pipelines",
+    "description": "Event pipelines parse, enrich and normalize events after intake and before they are stored.\nEach pipeline applies an ordered list of processors to the events that match its filter, and\npipelines run in the organization's pipeline order.\n\nProcessors are managed inline as part of their pipeline: create, update, remove or reorder them\nby updating the pipeline."
   },
   "events": {
     "name": "Events",
@@ -419,9 +423,21 @@
     "name": "On-Call Paging",
     "description": "Trigger and manage [Datadog On-Call](https://docs.datadoghq.com/service_management/on-call/)\npages directly through the Datadog API.\n\n**Note**: On-Call Paging endpoints use a dedicated On-Call host for each Datadog site, not your organization's custom subdomain or the `api.` domain. Send all On-Call Paging requests, including requests to create a page, to the On-Call host for your site, such as `navy.oncall.datadoghq.com` for US1. The endpoint URLs on this page show the host for the site you select.\n\nThe host only determines which Datadog site receives the request. Your access token determines which organization the request applies to."
   },
+  "openai-audit-logs-integration": {
+    "name": "OpenAI Audit Logs Integration",
+    "description": "Manage your Datadog OpenAI Audit Logs integration accounts and account resources\ndirectly through the Datadog API. See the\n[OpenAI Audit Logs integration page](https://docs.datadoghq.com/integrations/openai-audit-logs/) for\nmore information."
+  },
   "openai-codex-integration": {
     "name": "OpenAI Codex Integration",
     "description": "Manage your Datadog OpenAI Codex integration accounts and account resources\ndirectly through the Datadog API. See the\n[OpenAI Codex integration page](https://docs.datadoghq.com/integrations/openai-codex/) for\nmore information."
+  },
+  "openai-model-inference-integration": {
+    "name": "OpenAI Model Inference Integration",
+    "description": "Manage your Datadog OpenAI Model Inference integration accounts and account resources\ndirectly through the Datadog API. See the\n[OpenAI integration page](https://docs.datadoghq.com/integrations/openai/) for\nmore information."
+  },
+  "openai-usage-and-costs-integration": {
+    "name": "OpenAI Usage And Costs Integration",
+    "description": "Manage your Datadog OpenAI Usage and Costs integration accounts and account resources\ndirectly through the Datadog API. See the\n[OpenAI integration page](https://docs.datadoghq.com/integrations/openai/) for\nmore information."
   },
   "opsgenie-integration": {
     "name": "Opsgenie Integration",

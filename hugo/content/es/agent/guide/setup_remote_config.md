@@ -43,7 +43,7 @@ Datadog recomienda actualizar sus Agents regularmente para asegurarse de tener a
 
 {{< site-region region="gov,gov2" >}}
 <div class="alert alert-info">
-Remote Configuration no está habilitada de forma predeterminada para las organizaciones en US1-FED o US2-FED. Habilítela en <a href="https://app.datadoghq.com/organization-settings/remote-config">Organization Settings &gt; Remote Configuration</a> siguiendo los pasos a continuación.
+Remote Configuration no está habilitado de forma predeterminada para las organizaciones en US1-FED o US2-FED. Habilítelo en <a href="https://app.datadoghq.com/organization-settings/remote-config">Organization Settings &gt; Remote Configuration</a> siguiendo los pasos a continuación.
 </div>
 {{< /site-region >}}
 
@@ -57,7 +57,7 @@ Para actualizar o configurar de forma remota los Agents en máquinas virtuales d
 
 A partir de la versión 7.73.0 del Agent, `remote_updates` tiene como valor predeterminado `true`. En versiones anteriores compatibles, establézcalo explícitamente en `true`.
 
-Los Agents que informan a US1-FED o US2-FED, o que se ejecutan en modo FIPS, requieren la habilitación explícita de Remote Configuration. Establezca `remote_configuration.enabled` en `true` siguiendo los pasos a continuación. Habilitar `remote_updates` por sí solo no habilita Remote Configuration.
+Los Agent que informan a US1-FED o US2-FED, o que se ejecutan en modo FIPS, requieren la habilitación explícita de Remote Configuration. Establezca `remote_configuration.enabled` en `true` siguiendo los pasos a continuación. Habilitar `remote_updates` por sí solo no habilita Remote Configuration.
 
 1. Habilite Remote Configuration para su organización y [en la clave de API del Agent](#enable-remote-configuration-on-the-api-key).
 1. En el [archivo de configuración][16] del Agent, habilite los siguientes ajustes. `remote_updates` es un ajuste de nivel superior:
@@ -73,7 +73,7 @@ Los Agents que informan a US1-FED o US2-FED, o que se ejecutan en modo FIPS, req
 1. [Reinicie el Agent][14] para aplicar los cambios.
 1. En Fleet Automation, abra el panel lateral del Agent y verifique su estado de **Remote Agent Management**. Si la gestión remota sigue sin estar disponible, consulte [Solucionar problemas de gestión remota del Agent](#troubleshoot-remote-agent-management).
 
-## Estado de Remote Configuration del Agent {#agent-remote-configuration-status}
+## Estado de Agent Remote Configuration {#agent-remote-configuration-status}
 
 Puede consultar el estado de Remote Configuration de su Agent a través de la [interfaz de usuario de Remote Configuration][3].
 
@@ -101,7 +101,7 @@ Deshabilite la clave de API de su elección en la página [API Keys][5]. Necesit
 
 ### A nivel de Agent {#at-the-agent-level}
 
-A partir de la versión 7.47.0 de Agent, Remote Configuration está habilitada de forma predeterminada, excepto para los Agents que informan a GovCloud o se ejecutan en modo FIPS. Para esos Agents, habilítela explícitamente como se describe en [Habilitar la administración remota de Agent](#enable-remote-agent-management).
+A partir de la versión 7.47.0 de Agent, Remote Configuration está habilitado de forma predeterminada, excepto para los Agent que informan a GovCloud o se ejecutan en modo FIPS. Para esos Agent, habilítelo explícitamente como se describe en [Habilitar la administración remota de Agent](#enable-remote-agent-management).
 
 Si no desea que su Agent envíe solicitudes de configuración a Datadog, puede establecer `remote_configuration.enabled` en `false` en el Agent.
 
@@ -117,12 +117,23 @@ remote_configuration:
 [101]: /es/agent/configuration/agent-configuration-files/?tab=agentv6v7#main-configuration-file
 {{% /tab %}}
 {{% tab "Variable de entorno" %}}
-Agregue lo siguiente a su manifiesto del Datadog Agent:
+Establezca la variable de entorno `DD_REMOTE_CONFIGURATION_ENABLED` en `false` en el entorno que utiliza el Agent y luego [reinicie el Agent][102].
 
-```yaml
-DD_REMOTE_CONFIGURATION_ENABLED=false
-```
+Por ejemplo, para establecer la variable para un Agent en contenedor:
 
+- **Manifiesto de Kubernetes**:
+  ```yaml
+  env:
+    - name: DD_REMOTE_CONFIGURATION_ENABLED
+      value: "false"
+  ```
+- **Docker Compose**:
+  ```yaml
+  environment:
+    - DD_REMOTE_CONFIGURATION_ENABLED=false
+  ```
+
+[102]: /es/agent/configuration/agent-commands/#start-stop-and-restart-the-agent
 {{% /tab %}}
 {{% tab "Helm" %}}
 Agregue lo siguiente a su gráfico de Helm:

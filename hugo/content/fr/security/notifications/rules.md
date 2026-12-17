@@ -34,6 +34,8 @@ title: Règles de notification
 
 Les règles de notification sont des ensembles de conditions prédéfinies qui automatisent le processus d'information de votre équipe concernant les problèmes de sécurité. En utilisant des règles de notification, vous n'avez plus besoin de configurer manuellement les notifications pour chaque règle de détection individuelle. Les règles de notification peuvent être configurées pour couvrir un large éventail de scénarios en spécifiant des paramètres tels que les gravités, les types de règles, les tags de règles, les attributs de signal et les tags de signal.
 
+Une organisation peut avoir au maximum 1 000 règles de notification sur les résultats, et 1 000 sur les signaux.
+
 {{< img src="security/notification-rules-overview-1.png" alt="Page de présentation des règles de notification" style="width:100%;" >}}
 
 ## Créer des règles de notification {#create-notification-rules}
@@ -43,7 +45,7 @@ Pour créer une règle de notification, spécifiez les conditions dans lesquelle
 <div class="alert alert-info">Pendant que vous configurez la règle, un aperçu des problèmes correspondant aux conditions de la règle de notification apparaît sur le panneau <strong>Aperçu des résultats correspondants</strong>. Cet aperçu vous aide à déterminer si votre règle de notification est trop spécifique ou trop large, vous permettant d'ajuster les critères en conséquence pour une couverture optimale.</div>
 
 1. Sur la page [**Règles de notification**][1], cliquez sur {{< ui >}}New Notification Rule{{< /ui >}}.
-1. Saisissez un **Nom** pour la règle de notification.
+1. Saisissez un **Nom** pour la règle de notification. Les noms des règles doivent être uniques au sein de l'organisation, sans tenir compte de la casse.
 1. Sélectionnez le type de source pour la règle de notification :
     - **Découverte** : Une faille de sécurité potentielle dans votre infrastructure.
     - **Signal** : Activité suspecte qui constitue une menace active contre votre infrastructure.
@@ -54,11 +56,13 @@ Pour créer une règle de notification, spécifiez les conditions dans lesquelle
    - **Regrouper les résultats sur** : sélectionnez cette option, puis une période dans la liste, pour ne recevoir qu'une seule notification pour les détections survenues au cours de cette période.
    - **Déclencher immédiatement pour chaque problème individuel répondant aux critères** : sélectionnez cette option pour recevoir une notification pour chaque détection.<br />**Remarque** : la sélection de cette option peut entraîner un grand nombre de notifications.
 1. Sous **Destination**, sélectionnez un mode de routage :
-    - **Routage manuel** : cliquez sur {{< ui >}}Add Recipient{{< /ui >}} et spécifiez les destinataires que vous souhaitez notifier. Vous pouvez notifier des personnes ou des équipes, créer des tickets Jira, et plus encore. Consultez [Canaux de notification][2] pour plus d'informations.
+    - **Routage manuel** : cliquez sur {{< ui >}}Add Recipient{{< /ui >}} et spécifiez les destinataires que vous souhaitez notifier. Vous pouvez envoyer des notifications à des personnes, à des équipes et à d'autres destinataires. Consultez [Canaux de notification][2] pour plus d'informations. Pour les règles sur les résultats, les cibles d'incident et de cas ne sont pas prises en charge, et les cibles Jira et Linear sont obsolètes : les règles existantes qui les utilisent continuent de fonctionner, mais les nouvelles règles ne peuvent pas les utiliser. Pour créer automatiquement des tickets pour les résultats, utilisez une [règle de création de ticket][5]. Les cibles de workflow ne sont disponibles que lorsque **Trigger immediately for each individual issue meeting the criteria** est sélectionné à l'étape 6. Les organisations d'essai ne peuvent pas utiliser d'adresses e-mail comme cibles.
     - **Routage dynamique** (Aperçu) : acheminez automatiquement les notifications vers l'équipe responsable en fonction du tag `team` sur les résultats. Spécifiez un **Canal de secours** pour les résultats qui ne peuvent pas être acheminés dynamiquement. Consultez [Routage dynamique](#dynamic-routing) pour connaître les prérequis.<br />**Remarque** : le routage dynamique n'est disponible que lorsque **Déclencher immédiatement pour chaque problème individuel répondant aux critères** est sélectionné à l'étape 6.
+   {{% sec-hipaa-limits %}}
 1. Pour envoyer des notifications de test pour cette règle, cliquez sur {{< ui >}}Test Notifications{{< /ui >}}.
   1. Dans la fenêtre modale, sélectionnez les produits de sécurité que vous souhaitez tester.
   1. Cliquez sur {{< ui >}}Run Test{{< /ui >}}.
+  1. Pour les règles avec routage dynamique, la notification de test est envoyée au canal de secours.
 1. Cliquez sur {{< ui >}}Save{{< /ui >}}.
 
 ## Gérer les règles de notification {#manage-notification-rules}
@@ -119,3 +123,4 @@ Le canal de secours est également utilisé pour les notifications de test.
 [2]: /fr/security/notifications/#notification-channels
 [3]: /fr/account_management/teams/
 [4]: /fr/account_management/teams/#send-notifications-to-a-specific-communication-channel
+[5]: /fr/security/automation_pipelines/create_ticket/

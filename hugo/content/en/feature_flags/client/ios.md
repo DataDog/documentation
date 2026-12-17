@@ -559,6 +559,70 @@ Both options default to `true` and apply only to the client that you create with
 - If a client with the same name already exists, `create` returns that client with its original configuration and logs a warning.
 - Experiment results count only recorded exposures. If a subject experiences a variant without an evaluation through the default client, the subject is missing from the results. Use the second client only for evaluations that come before an evaluation that records the exposure.
 
+## Authorize assignment downloads
+
+Use subject authorization to restrict assignment downloads to authenticated users or accounts. Follow [Subject Authorization][6] to register an OIDC provider and configure the environment.
+
+In `dd-sdk-ios` version `3.23.0` or later, pass a JWT from your backend in the reserved `dd_assignment_token` attribute of `FlagsEvaluationContext`.
+
+The token must be a nonempty string of printable ASCII characters without whitespace. Other values are omitted from assignment requests.
+
+{{< code-block lang="swift" >}}
+// Obtain this token from your authenticated backend session.
+let assignmentToken = "<SUBJECT_JWT>"
+let flagsClient = FlagsClient.shared()
+
+do {
+    try await flagsClient.setEvaluationContext(
+        FlagsEvaluationContext(
+            targetingKey: "user-123",
+            attributes: [
+                "country": .string("US"),
+                "dd_assignment_token": .string(assignmentToken)
+            ]
+        )
+    )
+} catch FlagsError.assignmentAuthorizationFailed {
+    print("Assignment authorization failed.")
+} catch {
+    print("Failed to set context: \(error)")
+}
+{{< /code-block >}}
+
+The token's `sub` must match `targetingKey`, and its `environment_id` must identify the environment selected by `Datadog.Configuration.env`. The SDK sends the token in the `DD-Assignment-Token` request header. It does not parse JWT claims or refresh tokens automatically.
+
+If an assignment request returns `401 ASSIGNMENT_AUTHORIZATION_FAILED`, `setEvaluationContext` throws `FlagsError.assignmentAuthorizationFailed`. See [Troubleshoot assignment downloads][5] for token and provider checks.
+
+### Refresh tokens and change subjects
+
+Obtain a replacement token from your backend before expiration. Call `setEvaluationContext` again with the complete context, including the targeting key and targeting attributes:
+
+{{< code-block lang="swift" >}}
+do {
+    try await flagsClient.setEvaluationContext(
+        FlagsEvaluationContext(
+            targetingKey: "user-123",
+            attributes: [
+                "country": .string("US"),
+                "dd_assignment_token": .string("<REPLACEMENT_SUBJECT_JWT>")
+            ]
+        )
+    )
+} catch FlagsError.assignmentAuthorizationFailed {
+    print("Assignment authorization failed.")
+} catch {
+    print("Failed to set context: \(error)")
+}
+{{< /code-block >}}
+
+For a different subject, update `targetingKey` and supply a token issued for that subject in the same context update. Omitting `dd_assignment_token`, or setting it to `.null` or an empty string, removes the credential. Removing a token does not disable authorization on the environment. Each token update triggers an assignment download. Token expiration or removal does not clear assignments already downloaded by the SDK.
+
+### Token handling and proxies
+
+The SDK excludes `dd_assignment_token` from targeting attributes, stored context, and Datadog telemetry. Keep tokens out of application logs and keep the signing private key on your backend.
+
+If you use a [proxy][4], forward `DD-Assignment-Token` and set `customFlagsEndpoint` to the final HTTPS URL to avoid redirects. Set the credential through the evaluation context. The SDK ignores a custom `DD-Assignment-Token` header.
+
 ## Advanced configuration
 
 The `Flags.enable()` API accepts optional configuration with options listed below.
@@ -680,5 +744,7 @@ final class CheckoutFlagTests: XCTestCase {
 {{< partial name="whats-next/whats-next.html" >}}
 
 [2]: /account_management/api-app-keys/#client-tokens
-
 [3]: /feature_flags/concepts/opt_out/
+[4]: /feature_flags/guide/proxy_sdk_traffic/
+[5]: /feature_flags/concepts/subject_authorization/#troubleshoot-assignment-downloads
+[6]: /feature_flags/concepts/subject_authorization/
