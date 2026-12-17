@@ -42,4 +42,103 @@ val ktorClient = HttpClient {
 }
 ```
 
+## Compose Multiplatform
+
+If you use Compose Multiplatform, you can track navigation destinations as RUM views on Android and iOS from your common code. Datadog provides one integration for the [Navigation library][2] and one for [Navigation 3][3].
+
+On iOS, Compose Multiplatform renders all screens on a single canvas, so the SDK can't track them automatically. On Android, disable automatic view tracking with `useViewTrackingStrategy(null)` in your RUM configuration to avoid tracking the same screens twice.
+
+**Note**: These integrations are not supported on tvOS.
+
+### Navigation
+
+1. [Install the Datadog Kotlin Multiplatform SDK and enable RUM][1].
+2. Add a common dependency to `dd-sdk-kotlin-multiplatform-compose-navigation`:
+
+```kotlin
+kotlin {
+    // ...
+    sourceSets {
+        // ...
+        commonMain.dependencies {
+            implementation("com.datadoghq:dd-sdk-kotlin-multiplatform-compose-navigation:x.x.x")
+        }
+    }
+}
+```
+
+3. Call `NavigationViewTrackingEffect` next to your `NavHost` and pass your app's `NavController`:
+
+```kotlin
+@Composable
+fun App() {
+    val navController = rememberNavController()
+    NavigationViewTrackingEffect(
+        navController = navController,
+        trackArguments = true,
+        destinationPredicate = AcceptAllNavDestinations()
+    )
+
+    NavHost(navController = navController, startDestination = "home") {
+        // ...
+    }
+}
+```
+
+Each destination is tracked as a RUM view, keyed and named by its route. When `trackArguments` is `true`, the navigation arguments are added to the view as `view.arguments.<name>` attributes.
+
+To filter the tracked destinations or give them custom names, pass your own `ComponentPredicate<NavDestination>` as `destinationPredicate`. When the predicate rejects a destination, the previous view stays active, because the previous screen may still be visible (for example, below a dialog destination).
+
+### Navigation 3
+
+1. [Install the Datadog Kotlin Multiplatform SDK and enable RUM][1].
+2. Add a common dependency to `dd-sdk-kotlin-multiplatform-compose-navigation3`:
+
+```kotlin
+kotlin {
+    // ...
+    sourceSets {
+        // ...
+        commonMain.dependencies {
+            implementation("com.datadoghq:dd-sdk-kotlin-multiplatform-compose-navigation3:x.x.x")
+        }
+    }
+}
+```
+
+3. Call `NavigationTrackingEffect` next to your `NavDisplay` and pass your app's back stack:
+
+```kotlin
+@Composable
+fun App() {
+    val backStack = rememberNavBackStack(Home)
+    NavigationTrackingEffect(
+        backStack = backStack,
+        keyPredicate = AcceptAllNavKeyPredicate(),
+        backStackKeyResolver = HashcodeBackStackKeyResolver()
+    )
+
+    NavDisplay(backStack = backStack, entryProvider = entryProvider { /* ... */ })
+}
+```
+
+The integration reads the back stack as a `List`, so it doesn't depend on any Navigation 3 artifact and works with the Navigation 3 version your app uses. The top key of the back stack is tracked as a RUM view, named after the class of the key. The view is stopped when the back stack becomes empty.
+
+You can customize the tracking with the following parameters:
+
+`keyPredicate`
+: Filters the tracked keys and gives them custom names. When the predicate rejects a key, the previous view stays active, because the previous screen may still be visible.
+
+`backStackKeyResolver`
+: Returns the RUM view key of each back stack key, which is also used as the view URL. The default resolver uses `hashCode()`, so the view URL is a number, and your keys must implement `hashCode()` consistently (for example, with data classes or data objects). Datadog recommends returning a stable, route-like string instead, such as `"home"` or `"product/details"`. Don't include argument values, to avoid high-cardinality URLs and personal data.
+
+`attributesResolver`
+: Adds attributes to the RUM view of each back stack key.
+
+### View lifecycle
+
+With both integrations, the active view is stopped when the app goes to the background and started again when it returns to the foreground. If the predicate rejected the current destination or key, the view that stays active is the one started again. The view is also stopped when the tracking effect leaves the composition.
+
 [1]: /real_user_monitoring/application_monitoring/kotlin_multiplatform/
+[2]: https://kotlinlang.org/docs/multiplatform/compose-navigation-routing.html
+[3]: https://kotlinlang.org/docs/multiplatform/compose-navigation-3.html
