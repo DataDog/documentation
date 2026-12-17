@@ -52,7 +52,7 @@ The Forwarder v5 also forwards Lambda enhanced metrics and traces. Datadog recom
 ## Prerequisites
 
 <div class="alert alert-info">
-The Datadog Forwarder supports the <code>arm64</code> architecture only.
+The Datadog Forwarder supports only the <code>arm64</code> architecture.
 </div>
 
 ### Permissions
