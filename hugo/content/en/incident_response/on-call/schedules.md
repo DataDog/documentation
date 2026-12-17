@@ -51,7 +51,7 @@ You can change the maximum number of responders on an existing schedule. The sch
 
 Auto-scheduling is only available when the maximum number of responders is 1.
 
-To retrieve everyone who is on call for a schedule through the API, send a `GET` request to `/api/v2/on-call/schedules/<SCHEDULE_ID>/responders`. The `GET /api/v2/on-call/schedules/<SCHEDULE_ID>/on-call` endpoint, which returns a single user, is deprecated.
+To retrieve everyone who is on call for a schedule through the API, use the [Get on-call responders for a schedule][7] endpoint (`GET /api/v2/on-call/schedules/<SCHEDULE_ID>/responders`). The [Get scheduled on-call user][8] endpoint, which returns a single user, is deprecated.
 
 ### Create a schedule
 
@@ -154,3 +154,5 @@ When team members leave your organisation, they are not automatically removed fr
 [4]: https://support.microsoft.com/en-us/office/import-or-subscribe-to-a-calendar-in-outlook-com-or-outlook-on-the-web-cff1429c-5af6-41ec-a5b4-74f2c278e98c
 [5]: https://support.apple.com/en-us/102301
 [6]: /incident_response/on-call/notification_preferences/
+[7]: /api/latest/on-call/#get-on-call-responders-for-a-schedule
+[8]: /api/latest/on-call/#get-scheduled-on-call-user
