@@ -641,6 +641,21 @@ components:
       schema:
         format: int64
         type: integer
+    CloudIntegrationAccountIdParameter:
+      description: Unique identifier of the cloud integration account.
+      in: path
+      name: account_id
+      required: true
+      schema:
+        type: string
+    CloudIntegrationIntegrationNameParameter:
+      description: The integration slug the account belongs to, for example `nebius-cloud`.
+      example: nebius-cloud
+      in: path
+      name: integration
+      required: true
+      schema:
+        type: string
     CloudInventorySyncConfigID:
       description: Unique identifier of the Storage Management configuration.
       example: abc123
@@ -28951,6 +28966,218 @@ components:
       required:
         - data
       type: object
+    CloudIntegrationAccountCreateAttributes:
+      description: Writable attributes used to create a cloud integration account.
+      properties:
+        name:
+          description: Human-readable name of the cloud integration account.
+          example: nebius-prod
+          type: string
+        secrets:
+          $ref: "#/components/schemas/CloudIntegrationAccountSecrets"
+        settings:
+          $ref: "#/components/schemas/CloudIntegrationAccountSettings"
+      required:
+        - name
+        - settings
+        - secrets
+      type: object
+    CloudIntegrationAccountCreateData:
+      description: Data envelope for creating a cloud integration account.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/CloudIntegrationAccountCreateAttributes"
+        type:
+          $ref: "#/components/schemas/CloudIntegrationAccountType"
+      required:
+        - type
+        - attributes
+      type: object
+    CloudIntegrationAccountCreateRequest:
+      description: Request payload to create a cloud integration account.
+      properties:
+        data:
+          $ref: "#/components/schemas/CloudIntegrationAccountCreateData"
+      required:
+        - data
+      type: object
+    CloudIntegrationAccountResponse:
+      description: Response payload for a single cloud integration account.
+      properties:
+        data:
+          $ref: "#/components/schemas/CloudIntegrationAccountResponseData"
+      required:
+        - data
+      type: object
+    CloudIntegrationAccountResponseAttributes:
+      description: Attributes of a cloud integration account returned in responses. Secrets are never returned.
+      properties:
+        created_at:
+          description: Time the account was created.
+          example: "2026-12-17T15:14:09Z"
+          format: date-time
+          readOnly: true
+          type: string
+        name:
+          description: Human-readable name of the cloud integration account.
+          example: nebius-prod
+          type: string
+        settings:
+          $ref: "#/components/schemas/CloudIntegrationAccountSettings"
+        updated_at:
+          description: Time the account was last updated.
+          example: "2026-12-17T15:14:28Z"
+          format: date-time
+          readOnly: true
+          type: string
+        version:
+          description: Version of the account document, incremented on every write.
+          example: 2
+          format: int64
+          readOnly: true
+          type: integer
+      required:
+        - name
+        - settings
+        - version
+      type: object
+    CloudIntegrationAccountResponseData:
+      description: Data envelope of a cloud integration account, including server-assigned identity.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/CloudIntegrationAccountResponseAttributes"
+        id:
+          description: Server-generated unique identifier of the cloud integration account.
+          example: 1af25599-a5ca-4885-9aca-f4b7ee3f7e01
+          readOnly: true
+          type: string
+        type:
+          $ref: "#/components/schemas/CloudIntegrationAccountType"
+      required:
+        - id
+        - attributes
+        - type
+      type: object
+    CloudIntegrationAccountSecrets:
+      additionalProperties: {}
+      description: Secret values for the account, validated against the integration's schema and stored securely. Never returned in responses.
+      example:
+        access_token: my-access-token
+      type: object
+    CloudIntegrationAccountSettings:
+      additionalProperties: {}
+      description: Integration-specific settings of the account, validated against the integration's schema.
+      example:
+        region: us-1
+      type: object
+    CloudIntegrationAccountType:
+      default: account
+      description: The type of the cloud integration account resource. Always `account`.
+      enum:
+        - account
+      example: account
+      type: string
+      x-enum-varnames:
+        - ACCOUNT
+    CloudIntegrationAccountUpdateAttributes:
+      description: Writable attributes used to update a cloud integration account. Only the attributes provided are changed.
+      properties:
+        name:
+          description: Human-readable name of the cloud integration account.
+          example: nebius-prod-renamed
+          type: string
+        secrets:
+          $ref: "#/components/schemas/CloudIntegrationAccountSecrets"
+        settings:
+          $ref: "#/components/schemas/CloudIntegrationAccountSettings"
+      type: object
+    CloudIntegrationAccountUpdateData:
+      description: Data envelope for updating a cloud integration account.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/CloudIntegrationAccountUpdateAttributes"
+        id:
+          description: Unique identifier of the cloud integration account to update.
+          example: 1af25599-a5ca-4885-9aca-f4b7ee3f7e01
+          type: string
+        type:
+          $ref: "#/components/schemas/CloudIntegrationAccountType"
+      required:
+        - type
+      type: object
+    CloudIntegrationAccountUpdateRequest:
+      description: Request payload to update a cloud integration account. Every attribute is optional; only the attributes provided are changed.
+      properties:
+        data:
+          $ref: "#/components/schemas/CloudIntegrationAccountUpdateData"
+      required:
+        - data
+      type: object
+    CloudIntegrationAccountsResponse:
+      description: Response payload for a list of cloud integration accounts.
+      properties:
+        data:
+          description: List of cloud integration accounts.
+          items:
+            $ref: "#/components/schemas/CloudIntegrationAccountResponseData"
+          type: array
+      required:
+        - data
+      type: object
+    CloudIntegrationSchemaAttributes:
+      description: Attributes of a cloud integration schema.
+      properties:
+        schema:
+          description: Draft-07 JSON schema driving validation and UI forms for the integration's settings and secrets.
+          example:
+            $schema: http://json-schema.org/draft-07/schema#
+            type: object
+          readOnly: true
+          type: object
+        source_type_id:
+          description: Numeric source type ID of the integration, for ecosystem interop.
+          example: 0
+          format: int32
+          maximum: 2147483647
+          readOnly: true
+          type: integer
+      required:
+        - schema
+      type: object
+    CloudIntegrationSchemaResponse:
+      description: Response payload for a cloud integration schema.
+      properties:
+        data:
+          $ref: "#/components/schemas/CloudIntegrationSchemaResponseData"
+      required:
+        - data
+      type: object
+    CloudIntegrationSchemaResponseData:
+      description: Data envelope of a cloud integration schema.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/CloudIntegrationSchemaAttributes"
+        id:
+          description: The integration slug the schema belongs to.
+          example: nebius-cloud
+          readOnly: true
+          type: string
+        type:
+          $ref: "#/components/schemas/CloudIntegrationSchemaType"
+      required:
+        - id
+        - attributes
+        - type
+      type: object
+    CloudIntegrationSchemaType:
+      default: integration-schema
+      description: The type of the cloud integration schema resource. Always `integration-schema`.
+      enum:
+        - integration-schema
+      example: integration-schema
+      type: string
+      x-enum-varnames:
+        - INTEGRATION_SCHEMA
     CloudInventoryCloudProviderId:
       description: |-
         Cloud provider for this sync configuration (`aws`, `gcp`, or `azure`). For requests, must match the provider block supplied under `attributes`.
@@ -195617,6 +195844,273 @@ paths:
         - CI Visibility Logs
       x-codegen-request-body-name: body
       x-menu-order: 1
+  /api/v2/cloud-integration/{integration}/accounts:
+    get:
+      description: List all cloud integration accounts for an integration.
+      operationId: ListCloudIntegrationAccounts
+      parameters:
+        - $ref: "#/components/parameters/CloudIntegrationIntegrationNameParameter"
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      - attributes:
+                          created_at: "2026-12-17T15:14:09Z"
+                          name: nebius-prod
+                          settings:
+                            region: us-1
+                          updated_at: "2026-12-17T15:14:28Z"
+                          version: 2
+                        id: 1af25599-a5ca-4885-9aca-f4b7ee3f7e01
+                        type: account
+              schema:
+                $ref: "#/components/schemas/CloudIntegrationAccountsResponse"
+          description: OK
+        "400":
+          $ref: "#/components/responses/BadRequestResponse"
+        "403":
+          $ref: "#/components/responses/ForbiddenResponse"
+        "404":
+          $ref: "#/components/responses/NotFoundResponse"
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      summary: List cloud integration accounts
+      tags:
+        - Cloud Integrations
+      x-menu-order: 1
+      "x-permission":
+        operator: OR
+        permissions:
+          - integrations_read
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+    post:
+      description: Create a cloud integration account.
+      operationId: CreateCloudIntegrationAccount
+      parameters:
+        - $ref: "#/components/parameters/CloudIntegrationIntegrationNameParameter"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CloudIntegrationAccountCreateRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        created_at: "2026-12-17T15:14:09Z"
+                        name: nebius-prod
+                        settings:
+                          region: us-1
+                        updated_at: "2026-12-17T15:14:28Z"
+                        version: 2
+                      id: 1af25599-a5ca-4885-9aca-f4b7ee3f7e01
+                      type: account
+              schema:
+                $ref: "#/components/schemas/CloudIntegrationAccountResponse"
+          description: Created
+        "400":
+          $ref: "#/components/responses/BadRequestResponse"
+        "403":
+          $ref: "#/components/responses/ForbiddenResponse"
+        "404":
+          $ref: "#/components/responses/NotFoundResponse"
+        "409":
+          $ref: "#/components/responses/ConflictResponse"
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      summary: Create a cloud integration account
+      tags:
+        - Cloud Integrations
+      x-codegen-request-body-name: body
+      x-menu-order: 2
+      "x-permission":
+        operator: OR
+        permissions:
+          - manage_integrations
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+  /api/v2/cloud-integration/{integration}/accounts/{account_id}:
+    delete:
+      description: Delete a cloud integration account.
+      operationId: DeleteCloudIntegrationAccount
+      parameters:
+        - $ref: "#/components/parameters/CloudIntegrationIntegrationNameParameter"
+        - $ref: "#/components/parameters/CloudIntegrationAccountIdParameter"
+      responses:
+        "200":
+          description: OK
+        "400":
+          $ref: "#/components/responses/BadRequestResponse"
+        "403":
+          $ref: "#/components/responses/ForbiddenResponse"
+        "404":
+          $ref: "#/components/responses/NotFoundResponse"
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      summary: Delete a cloud integration account
+      tags:
+        - Cloud Integrations
+      x-menu-order: 5
+      "x-permission":
+        operator: OR
+        permissions:
+          - manage_integrations
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+    get:
+      description: Get a cloud integration account.
+      operationId: GetCloudIntegrationAccount
+      parameters:
+        - $ref: "#/components/parameters/CloudIntegrationIntegrationNameParameter"
+        - $ref: "#/components/parameters/CloudIntegrationAccountIdParameter"
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        created_at: "2026-12-17T15:14:09Z"
+                        name: nebius-prod
+                        settings:
+                          region: us-1
+                        updated_at: "2026-12-17T15:14:28Z"
+                        version: 2
+                      id: 1af25599-a5ca-4885-9aca-f4b7ee3f7e01
+                      type: account
+              schema:
+                $ref: "#/components/schemas/CloudIntegrationAccountResponse"
+          description: OK
+        "400":
+          $ref: "#/components/responses/BadRequestResponse"
+        "403":
+          $ref: "#/components/responses/ForbiddenResponse"
+        "404":
+          $ref: "#/components/responses/NotFoundResponse"
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      summary: Get a cloud integration account
+      tags:
+        - Cloud Integrations
+      x-menu-order: 3
+      "x-permission":
+        operator: OR
+        permissions:
+          - integrations_read
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+    patch:
+      description: Update a cloud integration account. Only the attributes provided are changed.
+      operationId: UpdateCloudIntegrationAccount
+      parameters:
+        - $ref: "#/components/parameters/CloudIntegrationIntegrationNameParameter"
+        - $ref: "#/components/parameters/CloudIntegrationAccountIdParameter"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CloudIntegrationAccountUpdateRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        created_at: "2026-12-17T15:14:09Z"
+                        name: nebius-prod
+                        settings:
+                          region: us-1
+                        updated_at: "2026-12-17T15:14:28Z"
+                        version: 2
+                      id: 1af25599-a5ca-4885-9aca-f4b7ee3f7e01
+                      type: account
+              schema:
+                $ref: "#/components/schemas/CloudIntegrationAccountResponse"
+          description: OK
+        "400":
+          $ref: "#/components/responses/BadRequestResponse"
+        "403":
+          $ref: "#/components/responses/ForbiddenResponse"
+        "404":
+          $ref: "#/components/responses/NotFoundResponse"
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      summary: Update a cloud integration account
+      tags:
+        - Cloud Integrations
+      x-codegen-request-body-name: body
+      x-menu-order: 4
+      "x-permission":
+        operator: OR
+        permissions:
+          - manage_integrations
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+  /api/v2/cloud-integration/{integration}/schema:
+    get:
+      description: Get the draft-07 JSON schema that drives validation and UI forms for an integration's account settings and secrets.
+      operationId: GetCloudIntegrationAccountSchema
+      parameters:
+        - $ref: "#/components/parameters/CloudIntegrationIntegrationNameParameter"
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        schema:
+                          $schema: http://json-schema.org/draft-07/schema#
+                          type: object
+                        source_type_id: 0
+                      id: nebius-cloud
+                      type: integration-schema
+              schema:
+                $ref: "#/components/schemas/CloudIntegrationSchemaResponse"
+          description: OK
+        "400":
+          $ref: "#/components/responses/BadRequestResponse"
+        "403":
+          $ref: "#/components/responses/ForbiddenResponse"
+        "404":
+          $ref: "#/components/responses/NotFoundResponse"
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      summary: Get a cloud integration account schema
+      tags:
+        - Cloud Integrations
+      x-menu-order: 6
+      "x-permission":
+        operator: OR
+        permissions:
+          - integrations_read
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
   /api/v2/cloud_security_management/custom_frameworks:
     post:
       description: Create a custom framework.
@@ -322320,6 +322814,11 @@ tags:
   - description: |-
       The Cloud Cost Management API allows you to set up, edit, and delete Cloud Cost Management accounts for AWS, Azure, and Google Cloud. You can query your cost data by using the [Metrics endpoint](https://docs.datadoghq.com/api/latest/metrics/#query-timeseries-data-across-multiple-products) and the `cloud_cost` data source. For more information, see the [Cloud Cost Management documentation](https://docs.datadoghq.com/cloud_cost_management/).
     name: Cloud Cost Management
+  - description: |-
+      Manage your Datadog cloud integration accounts and their configuration schemas.
+      Read about cloud integrations at
+      https://docs.datadoghq.com/integrations/.
+    name: Cloud Integrations
   - description: |-
       The Cloud Network Monitoring API allows you to fetch aggregated connections and DNS traffic with their attributes. See the [Cloud Network Monitoring page](https://docs.datadoghq.com/network_monitoring/cloud_network_monitoring/) and [DNS Monitoring page](https://docs.datadoghq.com/network_monitoring/dns/) for more information.
     name: Cloud Network Monitoring
