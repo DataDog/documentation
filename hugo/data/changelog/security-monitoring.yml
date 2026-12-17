@@ -812,3 +812,14 @@ entries:
       - GetEntraIdAzureAppRegistrations
     title: Document cloud configuration read permissions on entity prerequisite 
       endpoints
+  - change_type: added
+    date: '2026-12-17'
+    link: https://github.com/DataDog/documentation/pull/42689
+    operations:
+      - BatchGetSecurityMonitoringRuleHealth
+      - BatchRecordSecurityMonitoringRuleHygieneActions
+      - GetSecurityMonitoringRuleHealth
+      - GetSecurityMonitoringRuleHygieneAction
+      - ListSecurityMonitoringRuleHealth
+      - RecordSecurityMonitoringRuleHygieneAction
+    title: Add Rule Health API specs
