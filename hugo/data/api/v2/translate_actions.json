@@ -7936,11 +7936,11 @@
     "summary": "Get signals matching an event"
   },
   "ListSecurityMonitoringRules": {
-    "description": "List rules.",
+    "description": "List the organization's detection rules, default and custom, for the rule types of the\nsecurity products enabled in the organization:\n\n- Cloud SIEM: `log_detection` and `signal_correlation`\n- Cloud Security: `cloud_configuration` and `infrastructure_configuration`\n- Workload Protection: `workload_security`\n- App and API Protection, which includes AI Guard rules: `application_security` and\n  `api_security`\n\nFilter with `query`, for example `type:application_security ai_guard_rule:true` for AI\nGuard detection rules, `source:cloudtrail enabled:true`, or `defaultRule:false` for\ncustom rules. Use a rule's `id` with `GetSecurityMonitoringRule` for its full\ndefinition. Results are paged with `page[size]` and `page[number]`.",
     "summary": "List rules"
   },
   "CreateSecurityMonitoringRule": {
-    "description": "Create a detection rule.",
+    "description": "Create a custom detection rule. A detection rule runs its `queries` over a data source\nand generates a security signal when one of its `cases` matches. `type` picks the rule\nfamily: `log_detection` or `signal_correlation` for Cloud SIEM,\n`application_security` for App and API Protection and AI Guard, `workload_security`\nfor Workload Protection, and `cloud_configuration` for Cloud Security misconfigurations.\n\n`queries[].query` uses the search syntax of the query's data source: log search syntax\nfor `logs`, and span search syntax for `spans` (`app_sec_spans` is deprecated). For\nexample, an AI Guard rule can count\n`@_dd.ai_guard.enabled:1 @ai_guard.action:(DENY OR ABORT)` on `spans`, as the default AI Guard\nrule does, with the tag\n`ai_guard_rule:true`. Each case sets a `condition` over the query names (for example `a > 3`),\na `status` (severity), and `notifications`. Write notifications as handles such as\n`@slack-security-alerts`, `@team-handle`, or `@user@example.com`.\n`regoRule` applies only to custom `cloud_configuration` rules. Blocking actions in\n`cases[].actions` need the App and API Protection write permission.",
     "summary": "Create a detection rule",
     "request_description": "",
     "request_schema_description": "Create a new rule."
@@ -7996,11 +7996,11 @@
     "summary": "Delete an existing rule"
   },
   "GetSecurityMonitoringRule": {
-    "description": "Get a rule's details.",
+    "description": "Get a detection rule's full definition, including its queries, cases, options, and\ntags. Take `rule_id` from `ListSecurityMonitoringRules`, or from\nthe `workflow.rule.id` attribute of a security signal.",
     "summary": "Get a rule's details"
   },
   "UpdateSecurityMonitoringRule": {
-    "description": "Update an existing rule. When updating `cases`, `queries` or `options`, the whole field\nmust be included. For example, when modifying a query all queries must be included.\nDefault rules can only be updated to be enabled, to change notifications, or to update\nthe tags (default tags cannot be removed).",
+    "description": "Update an existing rule. When updating `cases`, `queries` or `options`, the whole field\nmust be included. For example, when modifying a query all queries must be included.\nGet the current definition with `GetSecurityMonitoringRule` first, change it, and send\nthe full field back. `queries[].query`, `cases`, and `notifications` follow the same\nsyntax as in `CreateSecurityMonitoringRule`.\nDefault rules can only be updated to be enabled, to change notifications, or to update\nthe tags (default tags cannot be removed).",
     "summary": "Update an existing rule",
     "request_description": "",
     "request_schema_description": "Update an existing rule."
@@ -8168,7 +8168,7 @@
     "request_schema_description": "Request body for updating multiple attributes of multiple security signals."
   },
   "SearchSecurityMonitoringSignals": {
-    "description": "Returns security signals that match a search query.\nBoth this endpoint and the GET endpoint can be used interchangeably for listing\nsecurity signals.",
+    "description": "Returns security signals that match a search query.\nBoth this endpoint and the GET endpoint can be used interchangeably for listing\nsecurity signals.\n\n`filter.query` uses the same search syntax as the Signals Explorer: free text,\n`key:value` terms (for example `source:cloudtrail`, `env:prod`, or `status:high`), and\n`@`-prefixed attributes such as `@workflow.rule.type:log_detection` or\n`@workflow.triage.state:open`. Combine terms with `AND`, `OR`, and `-`.\nRule tags are copied to the signals a rule generates, so signals from AI Guard\ndetection rules match `ai_guard_rule:true`.\n\n`filter.from` and `filter.to` are ISO 8601 timestamps (date-time values in the SDKs).\nOver raw HTTP, the API also accepts a Unix timestamp in milliseconds or a relative time\nsuch as `now-15m`. SDK callers convert those to a date-time first. Without them, the\nsearch covers the last 15 minutes. With the default `sort` (`timestamp`), the newest signals come\nfirst. `-timestamp` returns the oldest first. To read past the first page, pass\n`meta.page.after` from the response as `page.cursor`. Use a signal's `id` with\n`GetSecurityMonitoringSignal` for its full details.",
     "summary": "Get a list of security signals",
     "request_description": "",
     "request_schema_description": "The request for a security signal list."
