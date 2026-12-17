@@ -827,7 +827,7 @@ These toolsets are generally available. See [Datadog MCP Server Tools][49] for a
 - `feature-flags`: Tools for managing [feature flags][35], including creating, listing, and updating flags and their environments.
 - `governance`: Tools for [Governance Console][78], including governance insights, controls, detections, mitigations, limits, best practices, and tag rules.
 - `idp`: Tools for [Internal Developer Portal][103], including searching the entities in Datadog's Catalog and discovering the entity kinds, attributes, and relationships that each kind supports.
-- `investigator`: Tools for triggering, searching, and steering [Bits Investigation][74] investigations for monitor alerts, incidents, and general troubleshooting, and for managing [Bits Detection][99] scopes that triage and investigate alerts automatically.
+- `investigator`: Tools for triggering, searching, and steering [Bits Investigation][74] investigations and for searching and retrieving [Bits Autonomous Operations][105] runs. Manage [Autonomous Ops scopes][99] that triage and investigate alerts automatically.
 - `kubernetes`: Tools for searching and describing [Kubernetes][51] resources and retrieving manifests across all clusters.
 - `kubernetes-ops-center`: Tools for inspecting [Kubernetes][51] API server load and affecting principal.
 - `llmobs`: Tools for searching and analyzing [Agent Observability][36] spans and experiments.
@@ -844,6 +844,7 @@ These toolsets are generally available. See [Datadog MCP Server Tools][49] for a
 - `rum`: Tools for [Real User Monitoring][57], including resolving applications, summarizing performance, surfacing aggregated insights, monitoring and managing operations, exploring metrics, managing retention filters, and managing custom RUM metrics.
 - `security`: Tools for code security scanning and searching [security signals][39] and [security findings][40].
 - `sheets`: Tools for creating, reading, updating, and deleting [Datadog spreadsheets][75].
+- `signals`: Tools for retrieving [Watchdog stories and monitor alert histories][104] for a service.
 - `software-delivery`: Tools for interacting with Software Delivery ([CI Visibility][30] and [Test Optimization][31]).
 - `synthetics`: Tools for interacting with Datadog [Synthetic tests][29].
 - `widgets`: Tools for [dashboard][46] and [notebook][54] widget visualization, validation, and type conversion.
@@ -1131,8 +1132,10 @@ After you change any of these settings, refresh the tool list in your AI client.
 [96]: /incident_response/on-call/
 [97]: /account_management/rbac/mcp_access/#keep-credentials-out-of-ai-agent-conversations
 [98]: /containers/amazon_ecs/
-[99]: /bits_ai/bits_detection/
+[99]: /bits_ai/bits_autonomous_operations/#scopes
 [100]: /agent/fleet_automation/
 [101]: https://www.datadoghq.com/product-preview/fleet-automation-mcp-toolset/
 [102]: /data_streams/
 [103]: /internal_developer_portal/
+[104]: /mcp_server/tools/#signals
+[105]: /bits_ai/bits_autonomous_operations/

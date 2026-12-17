@@ -792,3 +792,23 @@ entries:
       - UpdateSecurityMonitoringRule
       - ValidateSecurityMonitoringRule
     title: Fix listSecurityMonitoringRules response drift
+  - change_type: added
+    date: '2026-12-14'
+    link: https://github.com/DataDog/documentation/pull/42859
+    operations:
+      - GetRemediationGroup
+    title: Add the get remediation group endpoint as unstable
+  - change_type: modified
+    date: '2026-12-14'
+    link: https://github.com/DataDog/documentation/pull/42859
+    operations:
+      - SearchRemediationGroups
+    title: Add the get remediation group endpoint as unstable
+  - change_type: modified
+    date: '2026-12-16'
+    link: https://github.com/DataDog/documentation/pull/43072
+    operations:
+      - GetAWSIdentityCenterAWSAccounts
+      - GetEntraIdAzureAppRegistrations
+    title: Document cloud configuration read permissions on entity prerequisite 
+      endpoints

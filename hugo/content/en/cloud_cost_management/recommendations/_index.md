@@ -522,6 +522,12 @@ multifiltersearch:
     - category: Terminate
       cloud_provider: Azure
       resource_type: Managed Disk
+      recommendation_type: Delete Managed Disk of Deallocated VM
+      recommendation_description: Identifies managed disks of VMs that stayed deallocated, which still bill for storage, and recommends deleting the VM with its disks or the data disk.
+      recommendation_prerequisites: ""
+    - category: Terminate
+      cloud_provider: Azure
+      resource_type: Managed Disk
       recommendation_type: Delete Unattached Managed Disk
       recommendation_description: Managed disk is unattached and can be deleted.
       recommendation_prerequisites: ""
@@ -578,6 +584,12 @@ multifiltersearch:
       resource_type: Azure Firewall
       recommendation_type: Delete Idle Azure Firewall
       recommendation_description: Identifies Azure Firewalls that processed no data and had no allowed network or application rule hits over the lookback, and recommends deleting them.
+      recommendation_prerequisites: ""
+    - category: Terminate
+      cloud_provider: Azure
+      resource_type: Azure NAT Gateway
+      recommendation_type: Delete NAT Gateway
+      recommendation_description: Identifies Azure NAT Gateways that processed no data over the lookback, and recommends deleting them.
       recommendation_prerequisites: ""
     - category: Terminate
       cloud_provider: Azure

@@ -98,16 +98,16 @@ Pour créer une limite de dépenses IA :
 1. Saisissez les informations de votre limite de dépenses en utilisant les détails ci-dessous.
 
    - {{< ui >}}Name{{< /ui >}} : saisissez un nom pour votre limite de dépenses.
-   - {{< ui >}}Active period{{< /ui >}} (Cloud Cost uniquement, requis) : définissez les mois de début et de fin. Les Alerts et la page de statut ne couvrent que les dépenses effectuées au cours de cette période.
+   - {{< ui >}}Active period{{< /ui >}} (Cloud Cost uniquement, requis) : définissez les mois de début et de fin. Les Alerts et la page d'état ne couvrent que les dépenses effectuées au cours de cette période.
    - {{< ui >}}Limit spend for{{< /ui >}} : définissez la limite pour chaque utilisateur, par jour ou par mois.
-   - {{< ui >}}From sources{{< /ui >}} : choisissez l'origine des dépenses :
-     - {{< ui >}}Cloud Cost{{< /ui >}} : coûts provenant des fournisseurs d'IA que vous sélectionnez, regroupés par `user_email`.
+   - {{< ui >}}From sources{{< /ui >}} : choisissez la provenance des dépenses :
+     - {{< ui >}}Cloud Cost{{< /ui >}} : coûts des fournisseurs d'IA que vous sélectionnez, regroupés par `user_email`.
      - {{< ui >}}Metrics{{< /ui >}} : toute requête de métrique, regroupée par tag d'e-mail utilisateur. La valeur par défaut est la métrique de coût [LLM Observability][2] `ml_obs.span.llm.total.cost`.
-   - {{< ui >}}Monthly ceiling{{< /ui >}} (Cloud Cost uniquement, facultatif) : définissez une limite totale pour tous les utilisateurs combinés. Le plafond s'applique à chaque mois de la période active.
-   - {{< ui >}}Alert individual{{< /ui >}} : indique quand chaque utilisateur est averti : lorsque ses dépenses atteignent 100 % de sa limite. Vous pouvez modifier cela dans le workflow de notification après avoir enregistré.
+   - {{< ui >}}Monthly ceiling{{< /ui >}} (Cloud Cost uniquement, facultatif) : définissez une limite totale pour l'ensemble des utilisateurs. Le plafond s'applique à chaque mois de la période active.
+   - {{< ui >}}Alert individual{{< /ui >}} : indique quand chaque utilisateur est averti : lorsque ses dépenses atteignent 100 % de sa limite. Vous pouvez modifier cela dans le workflow de notification après avoir enregistré.
    - {{< ui >}}Slack notification{{< /ui >}} : sélectionnez l'espace de travail Slack où les utilisateurs reçoivent un message direct.
 
-   {{< img src="cloud_cost/budgets/ai-spend-limit-create.png" alt="Formulaire pour créer une limite de dépenses IA avec une limite mensuelle par utilisateur de 3 000 $, Cloud Cost comme source et un espace de travail Slack." style="width:100%;" >}}
+   {{< img src="cloud_cost/budgets/ai-spend-limit-create.png" alt="Formulaire de création d'une limite de dépenses IA avec une limite mensuelle de 3 000 $ par utilisateur, Cloud Cost comme source et un espace de travail Slack." style="width:100%;" >}}
 
 1. Cliquez sur {{< ui >}}Save AI Spend Limit{{< /ui >}}.
 
@@ -121,11 +121,11 @@ Pour créer une limite de dépenses IA :
 
 <div class="alert alert-info">Les limites de dépenses IA sont en Preview.</div>
 
-Les limites de dépenses IA avertissent chaque utilisateur lorsque ses dépenses liées aux modèles et agents IA atteignent sa limite. Les utilisateurs reçoivent un message direct Slack, ou un e-mail si l'intégration Slack n'est pas configurée dans Datadog ou si l'utilisateur n'est pas trouvé dans Slack. Lorsque vous enregistrez une limite de dépenses, Datadog crée un [monitor][5] et un [workflow][6] pour celle-ci.
+Les limites de dépenses IA avertissent chaque utilisateur lorsque ses dépenses liées aux modèles et agents IA atteignent sa limite. Les utilisateurs reçoivent un message direct Slack, ou un e-mail si l'intégration Slack n'est pas configurée dans Datadog ou si l'utilisateur est introuvable dans Slack. Lorsque vous enregistrez une limite de dépenses, Datadog crée un [monitor][5] et un [workflow][6] pour celle-ci.
 
 Chaque limite de dépenses dispose d'une page de statut. Ouvrez la limite de dépenses depuis la [page Budgets][1] :
 - Pour les limites Cloud Cost, la page affiche les dépenses totales et prévisionnelles, ainsi que les dépenses, la limite et les alertes de chaque utilisateur.
-- Pour les limites Metrics, la page affiche le statut du monitor et des liens vers le monitor, le workflow de notification et un dashboard des coûts IA.
+- Pour les limites Metrics, la page affiche le statut du moniteur et des liens vers le moniteur, le workflow de notification et un dashboard des coûts IA.
 
 {{< img src="cloud_cost/budgets/ai-spend-limit-status.png" alt="Page de statut de la limite de dépenses IA affichant le coût réel et prévisionnel par rapport à un plafond mensuel, ainsi que les dépenses et le statut de chaque utilisateur." style="width:100%;" >}}
 
@@ -178,6 +178,12 @@ Vous pouvez ajouter un budget à un dashboard de deux manières :
 ## Créer une alerte pour votre budget {#create-an-alert-for-your-budget}
 
 Créez un [monitor basé sur le budget][2] pour être alerté lorsque les dépenses réelles ou prévues devraient dépasser un pourcentage du budget.
+
+Les moniteurs de budget prennent en charge deux seuils :
+- **Alert threshold** (`Over Budget`) : obligatoire. Définissez-le à 100 % du budget ou plus.
+- **Warning threshold** (`At Risk`) : facultatif. Définissez-le en dessous du seuil d'alerte pour être averti qu'un budget est menacé avant qu'il ne soit dépassé.
+
+Vous pouvez définir les deux seuils à partir du formulaire de moniteur de budget, ou depuis la section {{< ui >}}Alert threshold{{< /ui >}} lorsque vous créez ou modifiez un budget. La modification des seuils d'un budget met à jour son moniteur.
 
 ## Afficher les prévisions dans les budgets {#view-forecasts-in-budgets}
 
