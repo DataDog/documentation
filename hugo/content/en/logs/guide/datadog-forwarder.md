@@ -197,6 +197,17 @@ This deployment method is dedicated to multiple regions within a single AWS acco
 
 ### AWS CLI
 1. Create the stack set (replace `<datadog-api-key>` and `<datadog-site>`):
+   {{% site-region region="gov,gov2" %}}
+   ```bash
+   aws cloudformation create-stack-set \
+     --stack-set-name datadog-forwarder \
+     --template-url https://datadog-cloudformation-template-us-gov.s3.us-gov-west-1.amazonaws.com/aws/forwarder/v6/latest.yaml \
+     --parameters ParameterKey=DdApiKey,ParameterValue=<datadog-api-key> ParameterKey=DdSite,ParameterValue=<datadog-site> \
+     --capabilities CAPABILITY_IAM \
+     --permission-model SELF_MANAGED
+   ```
+   {{% /site-region %}}
+   {{% site-region region="us,us3,us5,eu,ap1,ap2,uk1" %}}
    ```bash
    aws cloudformation create-stack-set \
      --stack-set-name datadog-forwarder \
@@ -205,6 +216,7 @@ This deployment method is dedicated to multiple regions within a single AWS acco
      --capabilities CAPABILITY_IAM \
      --permission-model SELF_MANAGED
    ```
+   {{% /site-region %}}
 2. Deploy stack instances to your account across the target regions (replace `<account-id>` with your AWS account ID, and `<region-1> <region-2>` with your target AWS regions):
    ```bash
    aws cloudformation create-stack-instances \
