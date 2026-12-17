@@ -75,6 +75,24 @@ describe("findUncontainedPaths", () => {
     expect(offenders).toEqual(["dd_e2e/notes.txt", "dd_e2e/llms.txt.bak"]);
   });
 
+  it("allows product-docs-nav.json at each locale's root, and nowhere else", () => {
+    const offenders = findUncontainedPaths([
+      "product-docs-nav.json",
+      "fr/product-docs-nav.json",
+      "ja/product-docs-nav.json",
+      "ko/product-docs-nav.json",
+      "es/product-docs-nav.json",
+      "de/product-docs-nav.json",
+      "tracing/product-docs-nav.json",
+      "product-docs-nav.json.bak",
+    ]);
+    expect(offenders).toEqual([
+      "de/product-docs-nav.json",
+      "tracing/product-docs-nav.json",
+      "product-docs-nav.json.bak",
+    ]);
+  });
+
   it("allows every locale-prefixed /api subtree, plus the _astro assets", () => {
     const offenders = findUncontainedPaths([
       "api/latest/dashboards/index.html",
