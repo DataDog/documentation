@@ -34022,11 +34022,20 @@ components:
     CostRecommendationCustom:
       additionalProperties: {}
       description: |-
-        The parts of the recommendation's attributes selected by the request's `@` `projection` paths,
-        with the event's structure and JSON types: `custom.a.b` holds the attribute `@a.b`. Present only
-        when the request has `projection` and a path matched.
+        The parts of the recommendation's attributes selected by the request's `@` `projection` paths
+        and the default paths, with the event's structure and JSON types: `custom.a.b` holds the attribute
+        `@a.b`, so any value returned here can be used as a filter on `@a.b`. The default paths are always
+        selected: `@code_location.file_path`, `@actions.recommender.id`, and each action's work item
+        `@actions.ccm_work_item.id`, `@actions.ccm_work_item.key`, and `@actions.ccm_work_item.status`.
+        Absent when nothing matched.
       example:
         actions:
+          - ccm_work_item:
+              id: 3f0c5f2e-6a52-4a8e-9a53-2d1c7b9d4e10
+              key: CCM-123
+              status: In Progress
+            recommender:
+              id: k8s_deployment_vertical_scaling_v2
           - containers:
               - resource:
                   cpu:
@@ -34121,8 +34130,6 @@ components:
           example: "2026-11-11T12:00:00Z"
           format: date-time
           type: string
-        work_item:
-          $ref: "#/components/schemas/CostRecommendationWorkItem"
       type: object
     CostRecommendationDataAttributesDailyCost:
       description: |-
@@ -34219,38 +34226,6 @@ components:
       required:
         - from
         - to
-      type: object
-    CostRecommendationWorkItem:
-      description: |-
-        The Cloud Cost Management work item tracking the recommendation. Omitted when the recommendation
-        has no work item. Use its `key` with the Case Management API to read or update the work item.
-      properties:
-        id:
-          description: |-
-            UUID of the work item's case. Required by the Case Management link-cases and watch APIs, which
-            do not accept the key.
-          example: 3f0c5f2e-6a52-4a8e-9a53-2d1c7b9d4e10
-          format: uuid
-          type: string
-        key:
-          description: Key of the work item (for example, `CCM-123`).
-          example: CCM-123
-          type: string
-        status:
-          description: |-
-            Status of the work item (for example, `Open`, `In Progress`, `Completed`, or `Dismissed`). It
-            follows the same live rules as the recommendation's `status`.
-          example: In Progress
-          type: string
-        updated_at:
-          description: Time the work item was last updated. Omitted when unknown.
-          example: "2026-11-11T12:00:00Z"
-          format: date-time
-          type: string
-      required:
-        - id
-        - key
-        - status
       type: object
     CostTag:
       description: A Cloud Cost Management tag.
@@ -136560,6 +136535,14 @@ components:
             selected fields in each element, and a path that ends on an object returns the whole object.
             The other attributes are still returned. A maximum of 256 paths can be requested. A request
             can't have both `projection` and `extra_fields`.
+
+            The default paths `@code_location.file_path`, `@actions.recommender.id`,
+            `@actions.ccm_work_item.id`, `@actions.ccm_work_item.key`, and `@actions.ccm_work_item.status`
+            are always added to the request's paths, so each result shows the file that defines the
+            resource, when known, and its actions' Cloud Cost Management work items. Add paths for more
+            fields, for example `@code_location.*`, `@actions.ccm_work_item.updated_at`, or
+            `@actions.ccm_work_item.*`. An action without a work item still returns its
+            `recommender.id`, so the actions stay aligned with the event's `actions`.
           example:
             - "@recommender"
             - "@actions.containers.resource.cpu.requests"
@@ -199373,6 +199356,13 @@ paths:
         `projection` returns in `custom.a.b`, and a bare `a` refers to the tag `a`, which `projection`
         returns in `tag.a`.
 
+        Each result's `custom` always holds `code_location.file_path`, the file that defines the resource
+        when it is known, and in `actions` every action's `recommender.id` and its work item's `id`,
+        `key`, and `status` under `ccm_work_item`. They are at the same paths as the filter attributes
+        `@code_location.file_path`, `@actions.recommender.id`, and `@actions.ccm_work_item.*`. For example,
+        `@actions.ccm_work_item.status:"In Progress"` matches a recommendation when any of its actions
+        has a work item in progress.
+
         Savings and costs are daily amounts in the organization's Cloud Cost Management display currency,
         the same amounts as the `@potential_daily_savings` and `@daily_cost` attributes and the monetary
         computes of `AggregateCostRecommendations`. Multiply them by 30 for a monthly amount or by 365 for
@@ -199383,7 +199373,10 @@ paths:
         changes made in the last few minutes, which the `@status` attribute can take up to about
         3 minutes to reflect. Otherwise, for any range that includes an older generation (even one alone),
         every row, including those of the latest generation, is returned as stored: `status`, a projected
-        `@status`, and `view` use the stored status.
+        `@status`, and `view` use the stored status. Projected `@actions.ccm_work_item.*` fields follow
+        the same rule, but `filter` always matches the stored values: right after a work item changes, a
+        filter on `@status` or `@actions.ccm_work_item.*` can match or miss a recommendation according to
+        its previous values for up to about 3 minutes.
 
         To get the next page, send the same request with `page[token]` set to `meta.page.next_page_token`.
         With absolute `from` and `to`, the pages are stable. Without them, or with relative times such as
@@ -199447,6 +199440,15 @@ paths:
                       - attributes:
                           cloud_provider: aws
                           custom:
+                            actions:
+                              - ccm_work_item:
+                                  id: 3f0c5f2e-6a52-4a8e-9a53-2d1c7b9d4e10
+                                  key: CCM-123
+                                  status: In Progress
+                                recommender:
+                                  id: aws_ec2_instance_unused
+                            code_location:
+                              file_path: terraform/ec2.tf
                             recommender:
                               id: aws_ec2_instance_unused
                           daily_cost:
@@ -199470,11 +199472,6 @@ paths:
                             - "env:prod"
                             - "team:ccm"
                           timestamp: "2026-11-11T12:00:00Z"
-                          work_item:
-                            id: 3f0c5f2e-6a52-4a8e-9a53-2d1c7b9d4e10
-                            key: CCM-123
-                            status: In Progress
-                            updated_at: "2026-11-11T10:15:00Z"
                         id: encoded-event-id-1
                         type: recommendation
                     meta:
