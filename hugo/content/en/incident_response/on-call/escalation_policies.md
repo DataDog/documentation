@@ -52,9 +52,9 @@ For example, if you have a 50-person support team, you can break up the team int
 #### Escalation behavior
 In round robin mode, if a Page isn't acknowledged in time, it doesn't move to the next person in the round robin rotation. Instead, it escalates to the next step in the policy.
 
-If the round robin target due to receive a Page is a schedule with no one on-call, the Page moves to the next target in the round robin. The Page escalates to the next step in the policy only if no one is on-call across all the targets of the round robin.
-
 If you want the Page to go to the next target in the round robin, use only one round robin step in your escalation policy and configure it to repeat at least as many times as there are targets.
+
+If the round robin target due to receive a Page is a schedule with no one on-call, the Page moves to the next target in the round robin. The Page escalates to the next step in the policy only if no one is on-call across all the targets of the round robin.
 
 ## Escalation policy step targets
 In each step of an escalation policy, you can notify individual users, entire teams, or whoever is on-call in a schedule.
