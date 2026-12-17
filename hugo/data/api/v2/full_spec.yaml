@@ -47599,6 +47599,50 @@ components:
       type: string
       x-enum-varnames:
         - MONITOR
+    DeploymentGatesRuleCodeChangeRootCause:
+      additionalProperties: false
+      description: A commit in the deployed range that caused a Bits Deployment Analysis rule failure.
+      properties:
+        commit_sha:
+          description: The commit in the deployed range that caused the failure.
+          example: "6492797a3c0d92d0c55d8e95c58557ca49e2ac97"
+          type: string
+        type:
+          $ref: "#/components/schemas/DeploymentGatesRuleCodeChangeRootCauseType"
+      required:
+        - type
+        - commit_sha
+      type: object
+    DeploymentGatesRuleCodeChangeRootCauseType:
+      description: The type identifier for a code change root cause.
+      enum:
+        - code_change
+      example: "code_change"
+      type: string
+      x-enum-varnames:
+        - CODE_CHANGE
+    DeploymentGatesRuleInfraRootCause:
+      additionalProperties: false
+      description: Failing infrastructure that caused a Bits Deployment Analysis rule failure.
+      properties:
+        resource:
+          description: The failing infrastructure, as a Datadog tag.
+          example: "kube_cluster:general1"
+          type: string
+        type:
+          $ref: "#/components/schemas/DeploymentGatesRuleInfraRootCauseType"
+      required:
+        - type
+        - resource
+      type: object
+    DeploymentGatesRuleInfraRootCauseType:
+      description: The type identifier for an infrastructure root cause.
+      enum:
+        - infra
+      example: "infra"
+      type: string
+      x-enum-varnames:
+        - INFRA
     DeploymentGatesRuleRecommendation:
       description: |-
         The follow-up action suggested for a failed Bits Deployment Analysis rule.
@@ -47661,9 +47705,44 @@ components:
           items:
             type: string
           type: array
+        root_cause:
+          description: |-
+            The causes of a failed Bits Deployment Analysis rule, as attributed by the evaluation.
+            Only set when a Bits Deployment Analysis rule fails and names at least one cause.
+          items:
+            $ref: "#/components/schemas/DeploymentGatesRuleRootCause"
+          type: array
         status:
           $ref: "#/components/schemas/DeploymentGatesEvaluationResultResponseAttributesGateStatus"
       type: object
+    DeploymentGatesRuleRootCause:
+      description: One cause of a failed Bits Deployment Analysis rule.
+      oneOf:
+        - $ref: "#/components/schemas/DeploymentGatesRuleCodeChangeRootCause"
+        - $ref: "#/components/schemas/DeploymentGatesRuleInfraRootCause"
+        - $ref: "#/components/schemas/DeploymentGatesRuleServiceRootCause"
+    DeploymentGatesRuleServiceRootCause:
+      additionalProperties: false
+      description: Another service at fault for a Bits Deployment Analysis rule failure.
+      properties:
+        service:
+          description: The other service at fault, which the deployed service calls or is called by.
+          example: "payments-ledger"
+          type: string
+        type:
+          $ref: "#/components/schemas/DeploymentGatesRuleServiceRootCauseType"
+      required:
+        - type
+        - service
+      type: object
+    DeploymentGatesRuleServiceRootCauseType:
+      description: The type identifier for a service root cause.
+      enum:
+        - service
+      example: "service"
+      type: string
+      x-enum-varnames:
+        - SERVICE
     DeploymentMetadata:
       description: Metadata object containing the publication creation information.
       properties:
