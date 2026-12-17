@@ -498,6 +498,14 @@ components:
       required: false
       schema:
         $ref: "#/components/schemas/ApplicationKeysSort"
+    ApplicationSecurityDataScannerID:
+      description: The identifier of the API data scanner.
+      example: 2f2d5b2e-3f6a-4c8e-9a51-0b7d4c1e8f20
+      in: path
+      name: scanner_id
+      required: true
+      schema:
+        type: string
     ApplicationSecurityPolicyIDParam:
       description: The ID of the policy.
       example: recommended
@@ -16886,6 +16894,291 @@ components:
       type: string
       x-enum-varnames:
         - APPLICATION_KEYS
+    ApplicationSecurityDataScannerAttributes:
+      description: The attributes of an API data scanner.
+      properties:
+        description:
+          description: The description of the API data scanner.
+          example: Finds API tokens in request and response parameters.
+          type: string
+        is_default:
+          description: |-
+            Whether the scanner is a Datadog default scanner. `true` means a Datadog default scanner,
+            `false` means a custom scanner created by the organization. Read-only.
+          example: false
+          type: boolean
+        is_enabled:
+          description: Whether the scanner runs. `true` means the scanner runs, `false` means it does not.
+          example: true
+          type: boolean
+        key:
+          $ref: "#/components/schemas/ApplicationSecurityDataScannerCondition"
+        metadata:
+          $ref: "#/components/schemas/ApplicationSecurityDataScannerMetadata"
+        name:
+          description: The name of the API data scanner.
+          example: My token scanner
+          type: string
+        tags:
+          $ref: "#/components/schemas/ApplicationSecurityDataScannerTags"
+        value:
+          $ref: "#/components/schemas/ApplicationSecurityDataScannerCondition"
+      required:
+        - name
+        - is_enabled
+        - is_default
+      type: object
+    ApplicationSecurityDataScannerCondition:
+      description: A condition matched by an API data scanner.
+      properties:
+        operator:
+          $ref: "#/components/schemas/ApplicationSecurityDataScannerConditionOperator"
+        parameters:
+          $ref: "#/components/schemas/ApplicationSecurityDataScannerConditionParameters"
+      required:
+        - operator
+        - parameters
+      type: object
+    ApplicationSecurityDataScannerConditionOperator:
+      description: |-
+        The operator used to match the parameter name (`key`) or value (`value`) of an API request or response.
+        - `match_regex`: matches when the regular expression in `parameters.regex` matches.
+        - `match_regex_with_checksum`: matches when the regular expression in `parameters.regex` matches
+          and the match also passes a checksum validation.
+        - `phrase_match`: matches when one of the phrases in `parameters.list` is found.
+        - `exact_match`: matches when the scanned string is exactly one of the strings in `parameters.list`.
+      enum:
+        - match_regex
+        - match_regex_with_checksum
+        - phrase_match
+        - exact_match
+      example: match_regex
+      type: string
+      x-enum-varnames:
+        - MATCH_REGEX
+        - MATCH_REGEX_WITH_CHECKSUM
+        - PHRASE_MATCH
+        - EXACT_MATCH
+    ApplicationSecurityDataScannerConditionOptions:
+      description: Options of an API data scanner condition.
+      properties:
+        case_sensitive:
+          description: Whether the match is case sensitive.
+          example: false
+          type: boolean
+        min_length:
+          description: The minimum length of the scanned string.
+          example: 8
+          format: int64
+          type: integer
+      type: object
+    ApplicationSecurityDataScannerConditionParameters:
+      description: |-
+        The parameters of an API data scanner condition. `regex` is required by the `match_regex`
+        and `match_regex_with_checksum` operators, and `list` by the `phrase_match` and `exact_match` operators.
+      properties:
+        list:
+          description: The strings used by the `phrase_match` and `exact_match` operators.
+          items:
+            description: A string to match.
+            example: api_token
+            type: string
+          type: array
+        options:
+          $ref: "#/components/schemas/ApplicationSecurityDataScannerConditionOptions"
+        regex:
+          description: The regular expression used by the `match_regex` and `match_regex_with_checksum` operators.
+          example: "(?i)token"
+          type: string
+      type: object
+    ApplicationSecurityDataScannerCreateAttributes:
+      description: |-
+        The attributes of a new custom API data scanner. At least one of `key` or `value` is required.
+        New scanners start enabled.
+      properties:
+        description:
+          description: The description of the API data scanner.
+          example: Finds API tokens in request and response parameters.
+          maxLength: 1024
+          type: string
+        key:
+          $ref: "#/components/schemas/ApplicationSecurityDataScannerCondition"
+        name:
+          description: The name of the API data scanner.
+          example: My token scanner
+          maxLength: 255
+          type: string
+        tags:
+          $ref: "#/components/schemas/ApplicationSecurityDataScannerTags"
+        value:
+          $ref: "#/components/schemas/ApplicationSecurityDataScannerCondition"
+      required:
+        - name
+        - tags
+      type: object
+    ApplicationSecurityDataScannerCreateData:
+      description: Object for creating a custom API data scanner.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/ApplicationSecurityDataScannerCreateAttributes"
+        type:
+          $ref: "#/components/schemas/ApplicationSecurityDataScannerType"
+      required:
+        - type
+        - attributes
+      type: object
+    ApplicationSecurityDataScannerCreateRequest:
+      description: Request object for creating a custom API data scanner.
+      properties:
+        data:
+          $ref: "#/components/schemas/ApplicationSecurityDataScannerCreateData"
+      required:
+        - data
+      type: object
+    ApplicationSecurityDataScannerData:
+      description: An API data scanner.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/ApplicationSecurityDataScannerAttributes"
+        id:
+          description: The identifier of the API data scanner.
+          example: 2f2d5b2e-3f6a-4c8e-9a51-0b7d4c1e8f20
+          type: string
+        type:
+          $ref: "#/components/schemas/ApplicationSecurityDataScannerType"
+      required:
+        - id
+        - type
+        - attributes
+      type: object
+    ApplicationSecurityDataScannerMetadata:
+      description: Who added and last modified the API data scanner, and when. Read-only.
+      properties:
+        added_at:
+          description: When the scanner was added, in milliseconds since the Unix epoch (UTC).
+          example: 1764583200000
+          format: int64
+          type: integer
+        added_by:
+          description: The handle of the user who added the scanner.
+          example: john.doe@example.com
+          type: string
+        added_by_name:
+          description: The name of the user who added the scanner.
+          example: John Doe
+          type: string
+        modified_at:
+          description: When the scanner was last modified, in milliseconds since the Unix epoch (UTC).
+          example: 1764586800000
+          format: int64
+          type: integer
+        modified_by:
+          description: The handle of the user who last modified the scanner.
+          example: john.doe@example.com
+          type: string
+        modified_by_name:
+          description: The name of the user who last modified the scanner.
+          example: John Doe
+          type: string
+      type: object
+    ApplicationSecurityDataScannerResponse:
+      description: Response object containing a single API data scanner.
+      properties:
+        data:
+          $ref: "#/components/schemas/ApplicationSecurityDataScannerData"
+      required:
+        - data
+      type: object
+    ApplicationSecurityDataScannerTags:
+      additionalProperties:
+        description: An additional tag of the API data scanner.
+        type: string
+      description: |-
+        The tags of the API data scanner. `category` and `type` are required; other tags are kept as given.
+      properties:
+        category:
+          description: The category of the data detected by the scanner.
+          example: credentials
+          type: string
+        type:
+          description: The type of the data detected by the scanner.
+          example: token
+          type: string
+      required:
+        - category
+        - type
+      type: object
+    ApplicationSecurityDataScannerType:
+      default: application_security_data_scanner
+      description: The type of the resource. The value should always be `application_security_data_scanner`.
+      enum:
+        - application_security_data_scanner
+      example: application_security_data_scanner
+      type: string
+      x-enum-varnames:
+        - APPLICATION_SECURITY_DATA_SCANNER
+    ApplicationSecurityDataScannerUpdateAttributes:
+      description: |-
+        The attributes of the API data scanner, replacing the current ones. For a custom scanner, every attribute is
+        replaced: `name`, `tags` and at least one of `key` or `value` are required. For a Datadog default scanner, only
+        `is_enabled` is applied and the other attributes are ignored.
+      properties:
+        description:
+          description: The description of the API data scanner.
+          example: Finds API tokens in request and response parameters.
+          type: string
+        is_enabled:
+          description: Whether the scanner runs. `true` means the scanner runs, `false` means it does not.
+          example: false
+          type: boolean
+        key:
+          $ref: "#/components/schemas/ApplicationSecurityDataScannerCondition"
+        name:
+          description: The name of the API data scanner. Required for a custom scanner.
+          example: My token scanner
+          type: string
+        tags:
+          $ref: "#/components/schemas/ApplicationSecurityDataScannerTags"
+        value:
+          $ref: "#/components/schemas/ApplicationSecurityDataScannerCondition"
+      required:
+        - is_enabled
+      type: object
+    ApplicationSecurityDataScannerUpdateData:
+      description: Object for updating an API data scanner.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/ApplicationSecurityDataScannerUpdateAttributes"
+        id:
+          description: The identifier of the API data scanner. Must match the `scanner_id` path parameter.
+          example: 2f2d5b2e-3f6a-4c8e-9a51-0b7d4c1e8f20
+          type: string
+        type:
+          $ref: "#/components/schemas/ApplicationSecurityDataScannerType"
+      required:
+        - id
+        - type
+        - attributes
+      type: object
+    ApplicationSecurityDataScannerUpdateRequest:
+      description: Request object for updating an API data scanner.
+      properties:
+        data:
+          $ref: "#/components/schemas/ApplicationSecurityDataScannerUpdateData"
+      required:
+        - data
+      type: object
+    ApplicationSecurityDataScannersResponse:
+      description: Response object containing every API data scanner of the organization.
+      properties:
+        data:
+          description: Every API data scanner of the organization, Datadog default scanners first, then custom scanners.
+          items:
+            $ref: "#/components/schemas/ApplicationSecurityDataScannerData"
+          type: array
+      required:
+        - data
+      type: object
     ApplicationSecurityPolicyAttributes:
       description: "A WAF policy."
       properties:
@@ -282358,6 +282651,368 @@ paths:
           - security_monitoring_signals_read
       x-unstable: |-
         **Note**: This endpoint is in public beta and it's subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+  /api/v2/security/application_security/data_scanners:
+    get:
+      description: |-
+        List every sensitive data scanner applied to the API endpoints of the organization: the Datadog default
+        scanners, with the organization's changes, then the organization's custom scanners.
+
+        The list is complete. It is not paginated and accepts no pagination parameters: one response always holds
+        every scanner of the organization.
+      operationId: ListApplicationSecurityDataScanners
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      - attributes:
+                          description: Finds bearer tokens.
+                          is_default: true
+                          is_enabled: true
+                          name: Bearer token
+                          tags:
+                            category: credentials
+                            type: bearer_token
+                          value:
+                            operator: match_regex
+                            parameters:
+                              regex: "\\bBearer\\s+[A-Za-z0-9\\-._~+/]+=*"
+                        id: d1a2b3c4-0000-4000-8000-000000000001
+                        type: application_security_data_scanner
+                      - attributes:
+                          description: Finds API tokens in request and response parameters.
+                          is_default: false
+                          is_enabled: false
+                          key:
+                            operator: match_regex
+                            parameters:
+                              regex: "(?i)token"
+                          metadata:
+                            added_at: 1764583200000
+                            added_by: john.doe@example.com
+                            added_by_name: John Doe
+                          name: My token scanner
+                          tags:
+                            category: credentials
+                            type: token
+                        id: 2f2d5b2e-3f6a-4c8e-9a51-0b7d4c1e8f20
+                        type: application_security_data_scanner
+              schema:
+                $ref: "#/components/schemas/ApplicationSecurityDataScannersResponse"
+          description: OK
+        "403":
+          $ref: "#/components/responses/NotAuthorizedResponse"
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      summary: List all API data scanners
+      tags:
+        - "Application Security"
+      x-menu-order: 17
+      "x-permission":
+        operator: AND
+        permissions:
+          - appsec_protect_read
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+    post:
+      description: |-
+        Create a custom sensitive data scanner for the API endpoints of the organization.
+        The server generates the scanner ID. New scanners start enabled.
+        The scanner needs a `name`, `tags` with `category` and `type`, and at least one of `key` or `value`.
+      operationId: CreateApplicationSecurityDataScanner
+      requestBody:
+        content:
+          application/json:
+            examples:
+              default:
+                value:
+                  data:
+                    attributes:
+                      description: Finds API tokens in request and response parameters.
+                      key:
+                        operator: match_regex
+                        parameters:
+                          regex: "(?i)token"
+                      name: My token scanner
+                      tags:
+                        category: credentials
+                        type: token
+                    type: application_security_data_scanner
+            schema:
+              $ref: "#/components/schemas/ApplicationSecurityDataScannerCreateRequest"
+        description: The definition of the new custom API data scanner.
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        description: Finds API tokens in request and response parameters.
+                        is_default: false
+                        is_enabled: true
+                        key:
+                          operator: match_regex
+                          parameters:
+                            regex: "(?i)token"
+                        metadata:
+                          added_at: 1764583200000
+                          added_by: john.doe@example.com
+                          added_by_name: John Doe
+                        name: My token scanner
+                        tags:
+                          category: credentials
+                          type: token
+                      id: 2f2d5b2e-3f6a-4c8e-9a51-0b7d4c1e8f20
+                      type: application_security_data_scanner
+              schema:
+                $ref: "#/components/schemas/ApplicationSecurityDataScannerResponse"
+          description: Created
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "403":
+          $ref: "#/components/responses/NotAuthorizedResponse"
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Concurrent Modification
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      summary: Create an API data scanner
+      tags:
+        - "Application Security"
+      x-codegen-request-body-name: body
+      x-menu-order: 18
+      "x-permission":
+        operator: AND
+        permissions:
+          - appsec_protect_read
+          - appsec_protect_write
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+  /api/v2/security/application_security/data_scanners/{scanner_id}:
+    delete:
+      description: |-
+        Delete a custom API data scanner by its identifier.
+        Datadog default scanners can't be deleted: the request returns `400`. Turn a default scanner off with
+        `UpdateApplicationSecurityDataScanner` and `is_enabled` set to `false` instead.
+        An unknown identifier returns `404`.
+      operationId: DeleteApplicationSecurityDataScanner
+      parameters:
+        - $ref: "#/components/parameters/ApplicationSecurityDataScannerID"
+      responses:
+        "204":
+          description: No Content
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "403":
+          $ref: "#/components/responses/NotAuthorizedResponse"
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Concurrent Modification
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      summary: Delete an API data scanner
+      tags:
+        - "Application Security"
+      x-menu-order: 21
+      "x-permission":
+        operator: AND
+        permissions:
+          - appsec_protect_read
+          - appsec_protect_write
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+    get:
+      description: |-
+        Get one API data scanner, default or custom, by its identifier.
+        An unknown identifier returns `404`.
+      operationId: GetApplicationSecurityDataScanner
+      parameters:
+        - $ref: "#/components/parameters/ApplicationSecurityDataScannerID"
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        description: Finds API tokens in request and response parameters.
+                        is_default: false
+                        is_enabled: true
+                        key:
+                          operator: match_regex
+                          parameters:
+                            regex: "(?i)token"
+                        metadata:
+                          added_at: 1764583200000
+                          added_by: john.doe@example.com
+                          added_by_name: John Doe
+                        name: My token scanner
+                        tags:
+                          category: credentials
+                          type: token
+                      id: 2f2d5b2e-3f6a-4c8e-9a51-0b7d4c1e8f20
+                      type: application_security_data_scanner
+              schema:
+                $ref: "#/components/schemas/ApplicationSecurityDataScannerResponse"
+          description: OK
+        "403":
+          $ref: "#/components/responses/NotAuthorizedResponse"
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      summary: Get an API data scanner
+      tags:
+        - "Application Security"
+      x-menu-order: 19
+      "x-permission":
+        operator: AND
+        permissions:
+          - appsec_protect_read
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+    put:
+      description: |-
+        Replace an API data scanner by its identifier.
+
+        For a custom scanner, every attribute is replaced, so send the full scanner: `name`, `tags` with `category`
+        and `type`, at least one of `key` or `value`, and `is_enabled`.
+        For a Datadog default scanner, only `is_enabled` is applied: use it to turn the scanner on or off.
+        The other attributes are ignored.
+
+        `is_enabled` is always required, so a missing field never turns a scanner off.
+        An unknown identifier returns `404`.
+      operationId: UpdateApplicationSecurityDataScanner
+      parameters:
+        - $ref: "#/components/parameters/ApplicationSecurityDataScannerID"
+      requestBody:
+        content:
+          application/json:
+            examples:
+              default:
+                value:
+                  data:
+                    attributes:
+                      description: Finds API tokens in request and response parameters.
+                      is_enabled: false
+                      key:
+                        operator: match_regex
+                        parameters:
+                          regex: "(?i)token"
+                      name: My token scanner
+                      tags:
+                        category: credentials
+                        type: token
+                    id: 2f2d5b2e-3f6a-4c8e-9a51-0b7d4c1e8f20
+                    type: application_security_data_scanner
+            schema:
+              $ref: "#/components/schemas/ApplicationSecurityDataScannerUpdateRequest"
+        description: The API data scanner attributes that replace the current ones.
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        description: Finds API tokens in request and response parameters.
+                        is_default: false
+                        is_enabled: false
+                        key:
+                          operator: match_regex
+                          parameters:
+                            regex: "(?i)token"
+                        metadata:
+                          added_at: 1764583200000
+                          added_by: john.doe@example.com
+                          added_by_name: John Doe
+                          modified_at: 1764586800000
+                          modified_by: john.doe@example.com
+                          modified_by_name: John Doe
+                        name: My token scanner
+                        tags:
+                          category: credentials
+                          type: token
+                      id: 2f2d5b2e-3f6a-4c8e-9a51-0b7d4c1e8f20
+                      type: application_security_data_scanner
+              schema:
+                $ref: "#/components/schemas/ApplicationSecurityDataScannerResponse"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "403":
+          $ref: "#/components/responses/NotAuthorizedResponse"
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Concurrent Modification
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      summary: Update an API data scanner
+      tags:
+        - "Application Security"
+      x-codegen-request-body-name: body
+      x-menu-order: 20
+      "x-permission":
+        operator: AND
+        permissions:
+          - appsec_protect_read
+          - appsec_protect_write
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
         If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
   /api/v2/security/asm/services/{service_filter}:
     get:
