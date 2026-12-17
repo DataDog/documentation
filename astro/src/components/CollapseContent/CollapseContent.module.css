@@ -41,6 +41,12 @@
     calc(var(--border-radius-lg) - var(--border-width)) 0 0;
 }
 
+/* The purple ring disappears against the open header's purple background. */
+.collapse-content[open] > .collapse-content__header:focus-visible {
+  outline-color: var(--color-text-inverse);
+  outline-offset: calc(-2 * var(--border-width-thick) - 1px);
+}
+
 .collapse-content[open] > .collapse-content__header .collapse-content__title,
 .collapse-content[open] > .collapse-content__header .collapse-content__title a {
   color: var(--color-text-inverse);
@@ -64,10 +70,22 @@
   transform: rotate(90deg);
 }
 
-.collapse-content__title {
+/* Scoped to the header to outrank page heading rules like `.cdoc h2`. The
+   padding reset undoes the global h1 and h2 bottom padding. */
+.collapse-content__header .collapse-content__title {
   margin: 0;
+  padding: 0;
   line-height: var(--line-height);
   font-weight: var(--font-weight-semibold);
+  /* Trim the line box to the cap height, so the flex centering lines the
+     letters up with the chevron instead of sitting them low. */
+  text-box: trim-both cap alphabetic;
+}
+
+/* The trim leaves large titles tight against the border. */
+.collapse-content__header h1.collapse-content__title,
+.collapse-content__header h2.collapse-content__title {
+  padding-block: var(--space-sm);
 }
 
 .collapse-content__body {
