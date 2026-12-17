@@ -181,6 +181,30 @@ The SCFW Explorer includes every installation command inspected by an SCFW CLI c
    - **Datadog checks**: Show whether Datadog flagged the package, and the advisory behind the flag. SCFW resolves a Warn to Allow or Block before it reports the installation, so the SCFW Explorer shows only Allow and Block outcomes. A Datadog check that warns about a package still appears in {{< ui >}}Triggered policies{{< /ui >}}.
    - **Organization policy**: Shows the rule or behavior that matched, such as `policies.block: pypi/pygame@2.6.1` or `behaviours.non_interactive_block_on_warning: false`.
 
+## Query SCFW with AI agents
+
+The `security` toolset of the [Datadog MCP Server][7] gives AI clients access to your SCFW data. Use it to ask questions in natural language, such as which packages SCFW blocked this week or which rules your organization policy defines.
+
+<div class="alert alert-info">The SCFW MCP tools are in Preview. Tools in Preview are available when you request the <code>security</code> toolset by name, and are not included in <code>toolsets=all</code>.</div>
+
+To enable the tools, [set up the Datadog MCP Server][8] and add `security` to the `toolsets` parameter in the endpoint URL. For example:
+
+```text
+https://mcp.{{< region-param key="dd_site" >}}/v1/mcp?toolsets=core,security
+```
+
+The toolset includes these SCFW tools:
+
+`search_datadog_supply_chain_firewall_reports`
+: Searches installation reports, newest first. Use it to inspect allowed and blocked installations and their package, host, repository, warning, failure, and policy details. Filter with Datadog search syntax on fields such as `@outcome`, `@ecosystem`, `@package.name`, `@package.version`, `@package.manager`, `@host.name`, `@git.repository_id`, and `@has_warning`.
+: *Permissions required: `Vulnerability Management Read`*
+
+`get_datadog_supply_chain_firewall_policy`
+: Returns your organization policy as YAML, including package allow and block rules and installation behavior settings.
+: *Permissions required: `Vulnerability Management Read`*
+
+For the other tools in the `security` toolset, see [Security MCP Tools][9].
+
 ## Compatibility
 
 SCFW supports these package manager versions and subcommands:
@@ -206,3 +230,6 @@ If a package manager version is below its minimum supported version, SCFW refuse
 [1]: https://github.com/DataDog/malicious-software-packages-dataset
 [5]: https://raw.githubusercontent.com/DataDog/schema/main/code-security/scfw/v1.0/schema.json
 [6]: /account_management/rbac/permissions/
+[7]: /mcp_server/
+[8]: /mcp_server/setup/
+[9]: /security/mcp_server/
