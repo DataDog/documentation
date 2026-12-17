@@ -365,3 +365,13 @@ entries:
     operations:
       - AggregateCases
     title: Add from and to query parameters to AggregateCases
+  - change_type: modified
+    date: '2026-12-17'
+    link: https://github.com/DataDog/documentation/pull/43098
+    operations:
+      - CommentCase
+      - DeleteCaseComment
+      - ListCaseTimeline
+      - UpdateCaseComment
+    title: Add thread replies, mentions, and attachments to Case Management 
+      timeline endpoints
