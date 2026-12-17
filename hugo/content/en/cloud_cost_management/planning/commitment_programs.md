@@ -18,7 +18,7 @@ further_reading:
     <li><strong>Google Cloud:</strong> Compute flexible committed use discounts (CUDs). Viewing commitment dates, committed amounts, and expiration alerts requires the <a href="/cloud_cost_management/setup/google_cloud/#optional-enable-committed-use-discounts-metadata-export">CUD metadata export</a>.</li>
   </ul>
 {{< site-region region="gov,gov2" >}}
-Azure and Google Cloud commitments are not yet available for your selected [Datadog site](/getting_started/site/) ({{< region-param key="dd_site_name" >}}). AWS Reserved Instances and Savings Plans are supported.
+**Note**: On the {{< region-param key="dd_site_name" >}} site, Commitment Programs supports AWS commitments only. Azure and Google Cloud commitments are not yet available.
 {{< /site-region >}}
 </div>
 
