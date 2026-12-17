@@ -823,7 +823,7 @@
     "request_schema_description": "Work item update attributes request"
   },
   "CommentCase": {
-    "description": "Add a comment to a work item.",
+    "description": "Add a comment to a work item. To reply to a thread, set `parent_cell_id`. You can also mention users with `mentioned_users_uuids`, link attachments already uploaded to the work item with `attachment_ids`, and store client metadata with `action_metadata`.",
     "summary": "Add a comment to a work item",
     "request_description": "Work item comment payload",
     "request_schema_description": "Work item comment request"
@@ -833,7 +833,7 @@
     "summary": "Delete work item comment"
   },
   "UpdateCaseComment": {
-    "description": "Updates the text content of an existing comment on a work item timeline. The comment is identified by its cell ID.",
+    "description": "Updates the text content of an existing comment on a work item timeline. To link attachments already uploaded to the work item, set `attachment_ids`. The comment is identified by its cell ID.",
     "summary": "Update work item comment",
     "request_description": "Work item update comment payload.",
     "request_schema_description": "Request payload for updating a comment on a work item timeline."
@@ -931,7 +931,7 @@
     "request_schema_description": "Work item update status request"
   },
   "ListCaseTimeline": {
-    "description": "Returns the timeline of events for a work item, including comments, status changes, and other activity. Supports pagination and sort order.",
+    "description": "Returns the timeline of events for a work item, including comments, status changes, and other activity. Supports pagination, sort order, and listing direct replies to a root timeline cell with `parent_cell_id`.",
     "summary": "Get work item timeline"
   },
   "UpdateCaseTitle": {

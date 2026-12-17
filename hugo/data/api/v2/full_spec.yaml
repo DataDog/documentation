@@ -626,7 +626,7 @@ components:
       schema:
         type: string
     CellIDPathParameter:
-      description: The UUID of the timeline cell (comment) to update.
+      description: The UUID of the timeline cell (comment).
       example: "f98a5a5b-e0ff-45d4-b2f5-afe6e74de504"
       in: path
       name: cell_id
@@ -26208,9 +26208,34 @@ components:
     CaseCommentAttributes:
       description: Work item comment attributes
       properties:
+        action_metadata:
+          additionalProperties: {}
+          description: Client-specific key-value metadata to store on the created timeline cell.
+          example: {}
+          type: object
+        attachment_ids:
+          description: >-
+            UUIDs of attachments to link to the comment. The attachments must already be uploaded to the work item.
+          example:
+            - "aeadc05e-98a8-11ec-ac2c-da7ad0900002"
+          items:
+            type: string
+          type: array
         comment:
-          description: The `CaseCommentAttributes` `message`.
+          description: The comment message. Supports Markdown formatting. The maximum length is 20,000 characters.
           example: "This is my comment !"
+          type: string
+        mentioned_users_uuids:
+          description: UUIDs of users mentioned in the comment.
+          example:
+            - "8146583c-0b5f-11ec-abf8-da7ad0900001"
+          items:
+            type: string
+          type: array
+        parent_cell_id:
+          description: >-
+            The UUID of the root timeline cell to reply to. Omit to post a top-level comment. If the target cell's `can_reply` value is `false`, the request returns a `400` error.
+          example: "aeadc05e-98a8-11ec-ac2c-da7ad0900001"
           type: string
       required:
         - comment
@@ -27158,8 +27183,17 @@ components:
     CaseUpdateCommentAttributes:
       description: Attributes for updating a comment.
       properties:
+        attachment_ids:
+          description: >-
+            UUIDs of attachments to link to the comment. The attachments must already be uploaded to the work item. Attachments already linked to the comment are preserved.
+          example:
+            - "aeadc05e-98a8-11ec-ac2c-da7ad0900002"
+          items:
+            type: string
+          type: array
         comment:
-          description: The updated comment message.
+          description: >-
+            The updated comment message. Supports Markdown formatting. The maximum length is 20,000 characters.
           example: "Updated comment text"
           type: string
       required:
@@ -173782,8 +173816,19 @@ components:
     TimelineCell:
       description: "Attributes of a timeline cell, representing a single event in a work item's chronological activity log (for example, a comment, status change, or assignment update)."
       properties:
+        action_metadata:
+          additionalProperties: {}
+          description: Optional client-specific metadata attached when the timeline cell was created.
+          example: {}
+          readOnly: true
+          type: object
         author:
           $ref: "#/components/schemas/TimelineCellAuthor"
+        can_reply:
+          description: Whether replies can be posted to this timeline cell using `parent_cell_id`.
+          example: true
+          readOnly: true
+          type: boolean
         cell_content:
           $ref: "#/components/schemas/TimelineCellContent"
         created_at:
@@ -173796,11 +173841,30 @@ components:
           format: date-time
           readOnly: true
           type: string
+        deleted_by:
+          description: The UUID of the user who deleted the cell.
+          example: "8146583c-0b5f-11ec-abf8-da7ad0900001"
+          readOnly: true
+          type: string
         modified_at:
           description: Timestamp of when the cell was last modified
           format: date-time
           readOnly: true
           type: string
+        parent_cell_id:
+          description: >-
+            The UUID of the root timeline cell this cell replies to. Omitted for root cells.
+          example: "aeadc05e-98a8-11ec-ac2c-da7ad0900001"
+          readOnly: true
+          type: string
+        reply_count:
+          description: >-
+            The number of active direct replies to this root timeline cell. Always 0 for reply cells.
+          example: 0
+          format: int64
+          minimum: 0
+          readOnly: true
+          type: integer
         type:
           $ref: "#/components/schemas/TimelineCellType"
       type: object
@@ -173915,12 +173979,36 @@ components:
     TimelineCellContentComment:
       description: The content of a comment timeline cell.
       properties:
+        attachments:
+          description: Attachments linked to the comment.
+          items:
+            $ref: "#/components/schemas/TimelineCellContentCommentAttachment"
+          type: array
         message:
           description: The text content of the comment. Supports Markdown formatting.
           example: This is a comment
           type: string
       required:
         - message
+      type: object
+    TimelineCellContentCommentAttachment:
+      description: An attachment linked to a comment timeline cell.
+      properties:
+        deleted_at:
+          description: Timestamp of when the attachment was deleted.
+          format: date-time
+          readOnly: true
+          type: string
+        deleted_by:
+          description: The UUID of the user who deleted the attachment.
+          readOnly: true
+          type: string
+        id:
+          description: The UUID of the attachment.
+          example: "aeadc05e-98a8-11ec-ac2c-da7ad0900002"
+          type: string
+      required:
+        - id
       type: object
     TimelineCellContentCustomAttributeUpdate:
       description: The content of a `CUSTOM_ATTRIBUTE_UPDATED` timeline cell.
@@ -191612,7 +191700,8 @@ paths:
       x-menu-order: 19
   /api/v2/cases/{case_id}/comment:
     post:
-      description: Add a comment to a work item.
+      description: >-
+        Add a comment to a work item. To reply to a thread, set `parent_cell_id`. You can also mention users with `mentioned_users_uuids`, link attachments already uploaded to the work item with `attachment_ids`, and store client metadata with `action_metadata`.
       operationId: CommentCase
       parameters:
         - $ref: "#/components/parameters/CaseIDPathParameter"
@@ -191639,9 +191728,11 @@ paths:
                   value:
                     data:
                       - attributes:
+                          can_reply: true
                           cell_content:
                             message: This is my comment !
                           created_at: "2024-01-01T00:00:00+00:00"
+                          reply_count: 0
                           type: COMMENT
                         id: 00000000-0000-0000-0000-000000000001
                         type: timeline_cell
@@ -191697,7 +191788,8 @@ paths:
         permissions:
           - cases_write
     put:
-      description: Updates the text content of an existing comment on a work item timeline. The comment is identified by its cell ID.
+      description: >-
+        Updates the text content of an existing comment on a work item timeline. To link attachments already uploaded to the work item, set `attachment_ids`. The comment is identified by its cell ID.
       operationId: UpdateCaseComment
       parameters:
         - $ref: "#/components/parameters/CaseIDPathParameter"
@@ -191739,6 +191831,10 @@ paths:
         - Case Management
       x-displayName: Update work item comment
       x-menu-order: 21
+      x-permission:
+        operator: OR
+        permissions:
+          - cases_write
   /api/v2/cases/{case_id}/custom_attributes/{custom_attribute_key}:
     delete:
       description: Delete custom attribute from work item
@@ -192830,7 +192926,8 @@ paths:
       x-menu-order: 13
   /api/v2/cases/{case_id}/timelines:
     get:
-      description: Returns the timeline of events for a work item, including comments, status changes, and other activity. Supports pagination and sort order.
+      description: >-
+        Returns the timeline of events for a work item, including comments, status changes, and other activity. Supports pagination, sort order, and listing direct replies to a root timeline cell with `parent_cell_id`.
       operationId: ListCaseTimeline
       parameters:
         - $ref: "#/components/parameters/CaseIDPathParameter"
@@ -192857,6 +192954,14 @@ paths:
           schema:
             default: false
             type: boolean
+        - description: >-
+            UUID of a root timeline cell to list active direct replies for. When omitted, only root timeline cells are returned.
+          in: query
+          name: parent_cell_id
+          required: false
+          schema:
+            example: "aeadc05e-98a8-11ec-ac2c-da7ad0900001"
+            type: string
       responses:
         "200":
           content:
@@ -192866,17 +192971,21 @@ paths:
                   value:
                     data:
                       - attributes:
+                          can_reply: true
                           cell_content:
                             message: This is a comment
                           created_at: "2024-01-01T00:00:00+00:00"
+                          reply_count: 0
                           type: COMMENT
                         id: 00000000-0000-0000-0000-000000000001
                         type: timeline_cell
                       - attributes:
+                          can_reply: false
                           cell_content:
                             field: status_name
                             value: In Progress
                           created_at: "2024-01-01T00:05:00+00:00"
+                          reply_count: 0
                           type: CASE_LIFECYCLE
                         id: 00000000-0000-0000-0000-000000000002
                         type: timeline_cell
@@ -192903,6 +193012,10 @@ paths:
         - Case Management
       x-displayName: Get work item timeline
       x-menu-order: 58
+      x-permission:
+        operator: OR
+        permissions:
+          - cases_read
   /api/v2/cases/{case_id}/title:
     post:
       description: Update work item title
