@@ -33,6 +33,8 @@ You can apply the same duration to every step or configure a different duration 
 2. Enter a positive wait duration and select **minutes**, **hours**, or **days**.
 3. Click **Save**.
 
+{{< img src="feature_flags/concepts/rollout-step-durations-uniform.png" alt="Rollout editor with the shared-duration checkbox selected, 1 day between steps, and a total duration of 2 days." style="width:100%;" >}}
+
 The first step's duration applies to every step that has a subsequent step. Changing that duration updates all of those waits.
 
 For a new progressive rollout, the default wait is 1 day.
@@ -44,6 +46,8 @@ For a new progressive rollout, the default wait is 1 day.
 1. Clear **Use this duration for all steps**.
 2. Enter a positive wait duration and choose a unit beneath each step except the final step.
 3. Review **Total duration** and click **Save**.
+
+{{< img src="feature_flags/concepts/rollout-step-durations-custom.png" alt="Rollout editor with separate waits of 30 minutes and 4 hours, and a total duration of 4 hours 30 minutes." style="width:100%;" >}}
 
 Each wait can use a different value and unit. Editing one wait does not change the others.
 
