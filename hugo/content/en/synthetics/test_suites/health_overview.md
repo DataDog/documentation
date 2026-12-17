@@ -28,7 +28,7 @@ Key features include:
 - **SLO status by test suite**: Compare the test suites in one team, service, or environment over time.
 - **SLO details**: View the target, remaining error budget, uptime, and the tests that contributed most to downtime.
 
-{{< img src="synthetics/test_suites/test_suites_health_overview.png" alt="The Health Overview page, with a banner showing the share of tests in test suites, View by options and a time range selector, and rankings of test suites by traffic and remaining error budget." style="width:100%;" >}}
+{{< img src="synthetics/test_suites/test_suites_health_overview.png" alt="The Health Overview page, showing a banner for tests not in a suite, View by and time range options, and test suite rankings." style="width:100%;" >}}
 
 ## Requirements
 
@@ -58,8 +58,8 @@ The rankings and charts include every test suite in your organization. Test suit
 
 ### How test suites are grouped
 
-- **Teams** and **Environments** use the `team` and `env` tags on the test suite. Tags on the suite's tests are not used.
-- **Services** combines the `service` tags on the test suite, the `service` tags on its tests, and the services seen in APM traces from its test runs.
+- {{< ui >}}Teams{{< /ui >}} and {{< ui >}}Environments{{< /ui >}} use the `team` and `env` tags on the test suite. Tags on the suite's tests are not used.
+- {{< ui >}}Services{{< /ui >}} combines the `service` tags on the test suite, the `service` tags on its tests, and the services seen in APM traces from its test runs.
 
 A test suite with more than one value, such as two teams, counts once in each group.
 
@@ -73,7 +73,7 @@ When you view by {{< ui >}}Services{{< /ui >}}, {{< ui >}}Teams{{< /ui >}}, or {
 
 | Ranking | Description |
 |---|---|
-| {{< ui >}}Highest traffic{{< /ui >}} | The groups whose breached test suites got the most traffic in the selected time range. Traffic is APM hits when you view by {{< ui >}}Services{{< /ui >}}, and real-user traffic for {{< ui >}}Teams{{< /ui >}} and {{< ui >}}Environments{{< /ui >}}. |
+| {{< ui >}}Highest traffic{{< /ui >}} | The groups whose breached test suites received the most traffic in the selected time range. Traffic is APM hits when you view by {{< ui >}}Services{{< /ui >}}, and real-user traffic for {{< ui >}}Teams{{< /ui >}} and {{< ui >}}Environments{{< /ui >}}. |
 | {{< ui >}}Highest number of breached suites{{< /ui >}} | The groups with the most breached test suites in the selected time range. |
 | {{< ui >}}Lowest number of breached suites{{< /ui >}} | The groups with the fewest breached test suites in the selected time range. |
 
@@ -114,7 +114,7 @@ To run all the tests in the suite, click {{< ui >}}Run Suite Now{{< /ui >}}. To 
 
 {{< img src="synthetics/test_suites/test_suites_health_overview_slo_details.png" alt="The SLO details side panel for a breached test suite, showing the SLO status and target, remaining error budget, a global uptime timeline, and the tests that contributed to downtime." style="width:100%;" >}}
 
-### Edited SLOs
+### How SLO edits affect the Health Overview
 
 The Health Overview uses each SLO's current target and rolling window (7, 30, or 90 days). If you edit an SLO, the change applies from that point on. Data already recorded isn't recalculated. The side panel always shows the SLO's current values.
 
@@ -124,7 +124,7 @@ To change the SLO target or time window, see the [Edit the service level objecti
 
 A banner at the top of the page shows the share of your tests that aren't in a test suite. The Health Overview doesn't include those tests. To review recommended test suites and create them, click {{< ui >}}Review Test Suites{{< /ui >}}. For more information, see the [Create test suites from recommendations][6] section of the Test Suites page.
 
-For the most useful view, organize test suites around user journeys, for example one test suite for each user journey within a team. Tag each test suite with `team` and `env` so it appears in the right groups.
+For the most useful view, organize test suites around user journeys, for example, one test suite for each user journey within a team. Tag each test suite with `team` and `env` so it appears in the right groups.
 
 ## Further reading
 
