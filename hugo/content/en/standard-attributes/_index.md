@@ -13,7 +13,8 @@ further_reading:
       tag: 'Documentation'
       text: 'RUM Data Collected'
 filter_all: All
-content: "The following table lists the attributes automatically applied to data sent to Datadog by the Agent by each of the RUM, Logs, and APM products, as applicable to the data domain. Optionally, filter the list by product or search by keyword or description text to find the attributes you're interested in. For the full list of attributes collected by each RUM SDK, including event-specific attributes, see <a href=\"/real_user_monitoring/setup/data_collected/\">RUM Data Collected</a>."
+content: "The following table lists the attributes automatically applied to data sent to Datadog by the Agent by each of the RUM, Logs, and APM products, as applicable to the data domain. Optionally, filter the list by product or search by keyword or description text to find the attributes you're interested in."
+rum_content: "For the full list of attributes collected by each RUM SDK, including event-specific attributes, see <a href=\"/real_user_monitoring/setup/data_collected/\">RUM Data Collected</a>."
 
 attributes:
   - name: host
