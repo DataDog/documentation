@@ -137321,8 +137321,9 @@ components:
       type: object
     RemediationGroupAttributes:
       description: |-
-        Attributes of a remediation group. Each group includes one remediation kind object, `package_update` or
-        `image_update`, depending on its grouping definition.
+        Attributes of a remediation group. Each group includes one remediation details object, which describes the
+        change to make: `package_update` for library vulnerabilities, or `image_update` for host and container
+        vulnerabilities.
       properties:
         assignee_id:
           description: UUID of the user assigned to the group's case. Omitted when the group has no case or no assignee.
@@ -137332,7 +137333,9 @@ components:
           $ref: "#/components/schemas/RemediationGroupFindings"
         grouping_definition_id:
           description: |-
-            Grouping definition that formed the group: `sca.package_update` or `cloudvm.image_update`.
+            Identifier of the type of group: `sca.package_update` for library vulnerabilities, or
+            `cloudvm.image_update` for host and container vulnerabilities. The group's remediation
+            details object, `package_update` or `image_update`, describes the change to make.
           example: sca.package_update
           type: string
         image_update:
@@ -137383,8 +137386,8 @@ components:
           $ref: "#/components/schemas/RemediationGroupAttributes"
         id:
           description: |-
-            Remediation key of the group: the grouping definition ID, a colon, and the group's dimensions
-            encoded in base64url. It identifies the group across searches.
+            Unique identifier of the group, which stays the same across searches. The get remediation group
+            endpoint takes it as `remediation_group_id`. Treat it as an opaque string.
           example: sca.package_update:eyJlY29zeXN0ZW0iOiJucG0iLCJyZWNvbW1lbmRlZF9uYW1lIjoibG9kYXNoIiwicmVwb3NpdG9yeV9pZCI6ImdpdGh1Yi5jb20vYWNtZS9hcGkifQ
           type: string
         relationships:
@@ -137398,7 +137401,7 @@ components:
         - relationships
       type: object
     RemediationGroupFindingType:
-      description: Value of the findings' `@finding_type` attribute that a grouping definition covers.
+      description: Value of the findings' `@finding_type` attribute that a remediation group covers.
       enum:
         - library_vulnerability
         - host_and_container_vulnerability
@@ -137415,14 +137418,8 @@ components:
           $ref: "#/components/schemas/RemediationGroupFindingsBySeverity"
         query:
           description: |-
-            Query that selects exactly the findings that the counts cover, to use with the
+            Query to list the findings that the remediation group contains, to use with the
             [search security findings endpoint](https://docs.datadoghq.com/api/latest/security-monitoring/#search-security-findings).
-            It contains the grouping definition's search, the `@finding_type` it covers, and one exact term for each
-            field that identifies the group, such as `repository_id`, `ecosystem`, and `package_name` for
-            `package_update`. It searches for `@status:auto_closed` findings when the counts are of auto-closed
-            findings. For `cloudvm.image_update`, it matches findings with no `@git.repository_id` when
-            `repository_id` is `unknown`, and matches `grouping_location` against `@code_location.filename`, or
-            against `@container_image.repository` for findings with no file.
           example: >-
             @package.dependency_type:direct @remediation.is_available:true @advisory.type:component_with_known_vulnerability -@git.is_default_branch:false @status:open @git.repository_id:* @remediation.recommended.name:* @package.declaration.block.filename:* @finding_type:(library_vulnerability) @git.repository_id:"github.com/acme/api" @vulnerability.stack.ecosystem:"npm" @remediation.recommended.name:"lodash"
           type: string
@@ -137487,9 +137484,9 @@ components:
       type: object
     RemediationGroupImageUpdate:
       description: |-
-        A container image, base image, or package to upgrade, for a group of host and container vulnerabilities
-        (`cloudvm.image_update`). The group gathers the open vulnerabilities of running production images that have
-        a fix available, and groups them by `repository_id`, `grouping_location`, `remediation_kind`, and `action`.
+        A container image, base image, or package to upgrade, for a group of host and container vulnerabilities. The
+        group gathers the open vulnerabilities of running production images that have a fix available, and groups
+        them by `repository_id`, `grouping_location`, `remediation_kind`, and `action`.
       properties:
         action:
           description: |-
@@ -137608,7 +137605,7 @@ components:
       type: object
     RemediationGroupPackageUpdate:
       description: |-
-        A package to update in a repository, for a group of library vulnerabilities (`sca.package_update`). The group
+        A package to update in a repository, for a group of library vulnerabilities. The group
         gathers the open vulnerabilities of direct dependencies that have a recommended fix, and groups them by
         `@git.repository_id`, `@vulnerability.stack.ecosystem`, and `@remediation.recommended.name`.
       properties:
@@ -288928,18 +288925,14 @@ paths:
         Search the remediation groups of your organization. A remediation group gathers the open security findings
         that one change fixes, such as updating a package in a repository or upgrading an image.
 
-        Each group comes from a grouping definition, which sets the finding type it covers and the remediation kind
-        object the group returns:
-
-        | Grouping definition    | Finding type                       | Remediation kind object |
-        | ---------------------- | ---------------------------------- | ----------------------- |
-        | `sca.package_update`   | `library_vulnerability`            | `package_update`        |
-        | `cloudvm.image_update` | `host_and_container_vulnerability` | `image_update`          |
+        Each group includes one remediation details object, which describes the change to make: `package_update` for
+        library vulnerabilities (`library_vulnerability`), or `image_update` for host and container vulnerabilities
+        (`host_and_container_vulnerability`).
 
         Groups are computed from the attributes of security findings, described in the
         [security findings schema](https://docs.datadoghq.com/security/guide/findings-schema/). The description of
-        each remediation kind object lists the findings its grouping definition reads and the attribute each field
-        comes from.
+        each remediation details object lists the findings that the group gathers and the attribute each field comes
+        from.
 
         For a closed group with no open findings, the counts and query cover its auto-closed findings.
 
@@ -288947,8 +288940,8 @@ paths:
       operationId: SearchRemediationGroups
       parameters:
         - description: |-
-            Returns only groups whose grouping definition covers this `@finding_type` value. To match more than one
-            finding type, repeat the parameter.
+            Returns only groups of findings with this `@finding_type` value. To match more than one finding type,
+            repeat the parameter.
           example: ["library_vulnerability"]
           in: query
           name: filter[finding_type]
@@ -289212,13 +289205,17 @@ paths:
         Get a remediation group of your organization. A remediation group gathers the security findings that one
         change fixes, such as updating a package in a repository or upgrading an image.
 
+        To identify the group, use the `id` that the
+        [search remediation groups endpoint](https://docs.datadoghq.com/api/latest/security-monitoring/#search-remediation-groups)
+        returns for it.
+
         The group has the same attributes as in a search, with these differences:
 
         - The group's case is always added to `included`.
         - Its owner lists list up to 100 owners instead of 5.
-        - When the group has no open findings left, its counts and its kind object cover its auto-closed findings.
+        - When the group has no open findings left, its counts and its details object cover its auto-closed findings.
         - When the group has no findings left, open or auto-closed, but has a case, it is returned with zero counts.
-          Its kind object has zero counts and no `target_version`.
+          Its details object has zero counts and no `target_version`.
         - When the group has neither findings nor a case, the request returns 404.
 
         This endpoint requires the `cases_read` permission and one of the permissions listed below.
