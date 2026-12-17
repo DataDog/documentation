@@ -7,6 +7,12 @@ title: トラブルシューティング
 ---
 Datadog で OpenTelemetry を使用して予期しない動作が発生した場合は、このガイドが問題の解決に役立つ可能性があります。引き続き問題が発生する場合は、[Datadog サポート][1]にお問い合わせください。
 
+## DDOT SDK 構成 {#ddot-sdk-configuration}
+
+DDOT SDK の起動ログには、重要な OpenTelemetry 構成設定の有効な値が記録されます。テレメトリの欠落や予期しない動作のトラブルシューティングを行う際に、この情報を使用して、意図したとおりの構成が SDK によって適用されたかどうかを確認してください。報告される設定は、SDK の言語とバージョンによって異なります。構成ログで、テレメトリの配信が成功したことを確認することはできません。
+
+これらのログを有効にして場所を確認する手順については、[トレーサー起動ログ][18]を参照してください。
+
 ## 正確でないまたは予期しないホスト名 {#incorrect-or-unexpected-hostnames}
 
 OpenTelemetry を Datadog で使用する場合、ホスト名に関連するさまざまな問題が発生することがあります。以下のセクションでは、一般的なシナリオとその解決策について説明します。
@@ -76,7 +82,7 @@ processors:
 
 **症状**: ゲートウェイデプロイメントにおいて、複数のホストからのテレメトリが単一のホストからのものとして表示される、またはホストメタデータが正しく転送されない場合があります。
 
-**原因**: これは、ゲートウェイコレクターの構成が Agent collector からのホストメタデータ属性を保持または適切に転送しない場合に発生します。
+**原因**: これは、ゲートウェイコレクターの構成がエージェントコレクターからのホストメタデータ属性を保持または適切に転送しない場合に発生します。
 
 **解決**:
 
@@ -128,7 +134,7 @@ processors:
             statements:
               - set(attributes["datadog.host.name"], "shared-hostname")
     ```
-4. Datadog (インフラストラクチャリスト、ホストマップなど) で検証し、ホストが単一の名前で表示されるようになったことを確認します。
+4. Datadog (インフラストラクチャーリスト、ホストマップなど) で検証し、ホストが単一の名前で表示されるようになったことを確認します。
 
 ## 起動後のホストタグの遅延 {#host-tag-delays-after-startup}
 
@@ -140,7 +146,7 @@ processors:
 
 Datadog exporter 構成 (`host_metadata::tags`) または Datadog Agent の `tags` セクションで構成されたホストタグは、テレメトリデータにすぐには適用されません。タグは、バックエンドがホストメタデータを解決した後に最終的に表示されます。
 
-セットアップを選択して、具体的な手順を確認してください。
+セットアップを選択して、具体的な手順を確認します。
 
 {{< tabs >}}
 {{% tab "Datadog Agent OTLP Ingestion" %}}
@@ -197,9 +203,9 @@ processors:
 
 以下の手順に従って、テレメトリに必要な属性が含まれていることを確認します。
 
-1.  **SDK 自動インスツルメンテーションを使用する (推奨)**: 使用している言語の OpenTelemetry 自動インスツルメンテーションを最新バージョンにアップグレードします。`container.id` または `process.pid` が自動的に提供されることが多いため、これは推奨される最初のステップです。これらの属性が自動的に追加されない場合は、SDK のドキュメントを確認してください。一部の SDK (Go など) では、これを有効にするための特定の設定 ([resource.WithContaineID][8] など) が提供されています。
+1.  **SDK 自動インスツルメンテーションを使用する (推奨)**: 使用している言語の OpenTelemetry 自動インスツルメンテーションを最新バージョンにアップグレードします。`container.id` または `process.pid` が自動的に提供されることが多いため、これは推奨される最初のステップです。これらの属性が自動的に追加されない場合は、SDK のドキュメントを確認してください。一部の SDK (Go など) では、これを有効にするための特定の設定 ([resource.WithContainerID][8] など) が提供されています。
 
-2.  **リソース属性を手動で設定する**: 自動インスツルメンテーションで必要な属性が追加されない場合は、`OTEL_RESOURCE_ATTRIBUTES` を使用して手動で設定してください。これにより、プロセッサーは `k8s.pod.uid` および `k8s.container.name` 検出メソッドを使用できるようになります。例:
+2.  **リソース属性を手動で設定する**: 自動インスツルメンテーションで必要な属性が追加されない場合は、`OTEL_RESOURCE_ATTRIBUTES` を使用して手動で設定します。これにより、プロセッサーは `k8s.pod.uid` および `k8s.container.name` 検出メソッドを使用できるようになります。例:
     ```yaml
     env:
       - name: OTEL_SERVICE_NAME
@@ -239,7 +245,7 @@ processors:
 
 4.  **属性を確認する**: DDOT Collector パイプラインで `debug` エクスポーターを使用して、必要なリソース属性 (`container.id`、`process.pid`、`k8s.pod.uid` など) がテレメトリに存在することを確認します。
 
-このプロセッサーで使用される属性の詳細については、[Infrastructure Attribute Processor documentation][7] を参照してください。
+このプロセッサーで使用される属性の詳細については、[Infrastructure Attribute Processor に関するドキュメント][7]を参照してください。
 
 ## 'team' 属性を Datadog のチームタグにマッピングできない {#unable-to-map-team-attribute-to-datadog-team-tag}
 
@@ -285,12 +291,27 @@ processors:
 
 **解決**:
 
-Datadog Agent で OTLP インジェクションを使用する場合は、適切なコンテナメタデータの関連付けを確実に行うために、特定のリソース属性を設定する必要があります。詳細については、[リソース属性マッピング][4]を参照してください。
+Agent の OTLP エンドポイントを使用する場合は、適切なコンテナメタデータの関連付けを確実に行うために、特定のリソース属性を設定する必要があります。詳細については、[リソース属性マッピング][4]を参照してください。
 
 構成を検証するには、以下の手順を実行します。
 
 1. 生のトレースデータをチェックし、コンテナ ID とタグが Datadog 形式に正しく変換されていることを確認します (例: `container.id` は `container_id` になる必要があります)。
 2. コンテナメタデータが Containers ページに表示されることを確認します。
+
+## APM でサービスまたはトレースメトリクスが欠落している {#services-or-trace-metrics-are-missing-in-apm}
+
+**症状**: トレースは Datadog に到達していますが、サービスが[カタログ]やサービスページに表示されない、またはリクエストレート、エラー、レイテンシーなどのトレースメトリクスが欠落しています。
+
+**原因**: Datadog がトレースのトレースメトリクスを受信しなかったか、トレースがサービスと環境を識別していません。
+
+**解決策**: セットアップに一致する項目を確認します。
+
+- **OTLP HTTP エクスポーターを使用した Upstream Collector**: `span_metrics` コネクタを追加します。これは、カタログとサービスページを支えるトレースメトリクスを生成します。これは、トレースパイプラインのエクスポーターで、Datadog にエクスポートするメトリクスパイプラインのレシーバーである必要があります。また、すべてのスパンをカウントできるように、サンプリングの前にスパンを受信する必要があります。[Sスパンメトリクスコネクタ][10]および[トレースフォワードコネクタ][15]を参照してください。
+- **Datadog Exporter を使用した Upstream Collector**: トレースメトリクスを計算するために Datadog Connector を追加します。これは、トレースパイプラインのエクスポーターで、メトリクスパイプラインのレシーバーである必要があります。[Datadog Exporter と Connector][11] を参照してください。
+- **DDOT Collector または Agent の Collector**: 設定に Datadog Connector を保持します。これは、トレースパイプラインのエクスポーターで、メトリクスパイプラインのレシーバーである必要があります。[Kubernetes に DDOT Collector をインストールする][16]または [Agent の Collector をセットアップする][14]を参照してください。
+- **Agent の OTLP エンドポイント**: Agent はデフォルトでトレースメトリクスを計算します。Agent で APM が有効になっていることを確認します。また、Agent に計算をスキップするよう指示する `_dd.stats_computed` リソース属性を SDK が設定していないことを確認します。[Agent の OTLP エンドポイント][17]を参照してください。
+- **Collector を介さず OTLP インテークに直接送信する SDK**: Datadog は、OTLP トレースインテークエンドポイントに送信されたトレースに対して、デフォルトではトレースメトリクスを計算しません。エクスポーター構成に `compute_stats=true` ヘッダーを追加します。インテークは受信したスパンからのみトレースメトリクスを計算するため、インテーク前にサンプリングするとトレースメトリクスの値が低くなります。このヘッダーを Collector 内の `span_metrics` コネクタと組み合わせないようにしてください。[トレースエンドポイント][12]を参照してください。
+- **すべてのセットアップ**: `service.name` および `deployment.environment.name` リソース属性を設定します。`service.name` なしで、OpenTelemetry SDK が `unknown_service` のようなデフォルト名を報告します。[Unified Service Tagging][13] を参照してください。
 
 ## カタログおよびダッシュボードでメトリクスが表示されない {#missing-metrics-in-catalog-and-dashboards}
 
@@ -310,13 +331,13 @@ Datadog Agent で OTLP インジェクションを使用する場合は、適切
 
 ## ポートバインドエラーおよびコネクション障害 {#port-binding-errors-and-connection-failures}
 
-**症状**: DDOT Collector のデプロイ時にポートの競合やバインドの問題が発生し、またはアプリケーションが DDOT Collector にコネクションを確立できません。
+**症状**: Agent の Collector のデプロイ時にポートの競合やバインドの問題が発生するか、アプリケーションが Agent の Collector にコネクションを確立できません。
 
 **原因**: これは通常、ポート名の競合、誤ったポート設定、または複数のサービスが同じポートを使用しようとした場合に発生します。
 
 **解決**:
 
-Datadog Operator は、デフォルトで OpenTelemetry Collector をポート `4317` (名前は `otel-grpc`) および `4318` (名前は `otel-http`) に自動的にバインドします。
+Datadog Operator は、デフォルトで Agent の Collector をポート `4317` (名前は `otel-grpc`) および `4318` (名前は `otel-http`) に自動的にバインドします。
 
 デフォルトのポートを明示的に上書きするには、`features.otelCollector.ports` パラメーターを使用してください。
 
@@ -349,3 +370,12 @@ features:
 [7]: https://github.com/DataDog/datadog-agent/tree/main/comp/otelcol/otlp/components/processor/infraattributesprocessor#readme
 [8]: https://pkg.go.dev/go.opentelemetry.io/otel/sdk/resource#WithContainerID
 [9]: /ja/opentelemetry/config/hostname_tagging/#hostname-recommendations
+[10]: /ja/opentelemetry/setup/collector_exporter/#span-metrics-connector
+[11]: /ja/opentelemetry/setup/collector_exporter/datadog_exporter/
+[12]: /ja/opentelemetry/setup/otlp_ingest/traces/
+[13]: /ja/opentelemetry/correlate/#prerequisite-unified-service-tagging
+[14]: /ja/opentelemetry/setup/ddot_collector/install/
+[15]: /ja/opentelemetry/setup/collector_exporter/#trace-forward-connector
+[16]: /ja/opentelemetry/setup/ddot_collector/kubernetes/
+[17]: /ja/opentelemetry/setup/otlp_ingest_in_the_agent/
+[18]: /ja/tracing/troubleshooting/tracer_startup_logs/#opentelemetry-configuration

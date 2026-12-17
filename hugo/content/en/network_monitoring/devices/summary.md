@@ -12,10 +12,6 @@ further_reading:
   text: "Configuration Management"
 ---
 
-{{< callout url="https://www.datadoghq.com/product-preview/network-device-summary-page/" header="Join the Preview!">}}
-The NDM Summary Page is in Preview.
-{{< /callout >}}
-
 ## Overview
 
 The Network Device Monitoring (NDM) **Summary Page** gives network engineers a single view of device and interface health, active issues, and recent configuration changes. Use it as a starting point for assessing your network's state and investigating problems.

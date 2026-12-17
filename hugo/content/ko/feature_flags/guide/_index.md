@@ -10,6 +10,7 @@ title: Feature Flags 가이드
 ---
 {{< whatsnext desc="Feature Flags 가이드:" >}}
     {{< nextlink href="/getting_started/feature_flags" >}}Feature Flags 시작하기{{< /nextlink >}}
+    {{< nextlink href="/feature_flags/guide/server_evaluation_events" >}}서버 측 평가 이벤트 및 개인정보 보호{{< /nextlink >}}
     {{< nextlink href="/feature_flags/guide/server_flag_evaluation_metrics" >}}서버 측 플래그 평가 메트릭 설정{{< /nextlink >}}
     {{< nextlink href="/feature_flags/guide/apm_trace_enrichment" >}}Feature Flags에 대한 APM 트레이스 보강 설정{{< /nextlink >}}
     {{< nextlink href="/feature_flags/guide/without_apm_or_infrastructure_monitoring" >}}APM이나 Infrastructure Monitoring 없이 Agent 기반 Feature Flags 설정{{< /nextlink >}}

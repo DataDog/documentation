@@ -111,7 +111,7 @@ Cuando termine de ingresar los dispositivos móviles predeterminados, haga clic 
 
 ### Permisos {#permissions}
 
-De forma predeterminada, solo los usuarios con los [Datadog Admin and Datadog Standard roles][11] pueden acceder a la página de {{< ui >}}Default Settings{{< /ui >}} de Synthetic Monitoring. Para obtener acceso a la página {{< ui >}}Default Settings{{< /ui >}}, actualice su usuario a uno de esos dos [default roles][11].
+De forma predeterminada, solo los usuarios con los [roles de Datadog Admin y Datadog Standard][11] pueden acceder a la página de Synthetic Monitoring {{< ui >}}Default Settings{{< /ui >}}. Para obtener acceso a la página {{< ui >}}Default Settings{{< /ui >}}, actualice su usuario a uno de esos dos [default roles][11].
 
 Si está utilizando la [custom role feature][12], agregue su usuario a cualquier custom role que incluya los permisos `synthetics_default_settings_read` y `synthetics_default_settings_write`.
 
@@ -213,7 +213,7 @@ Para generar y usar un TOTP en tus pruebas, crea una variable global donde ingre
 
 1. En {{< ui >}}Choose variable type{{< /ui >}}, seleccione {{< ui >}}MFA Token{{< /ui >}}.
 2. En {{< ui >}}Define Variable{{< /ui >}}, ingrese un {{< ui >}}Variable Name{{< /ui >}}. El nombre de su variable solo puede usar letras mayúsculas, números y guiones bajos.
-3. Opcionalmente, ingrese un {{< ui >}}Description{{< /ui >}} y seleccione {{< ui >}}Tags{{< /ui >}} para asociarlo con su variable.
+3. Opcionalmente, ingrese una {{< ui >}}Description{{< /ui >}} y seleccione {{< ui >}}Tags{{< /ui >}} para asociarla con su variable.
 4. Ingrese el {{< ui >}}Secret Key{{< /ui >}} para su variable o cargue una imagen de código QR.
 5. Haga clic en {{< ui >}}\+ Generate{{< /ui >}} para crear una OTP. Puede copiar la OTP generada con el icono {{< ui >}}Copy{{< /ui >}}.
 
@@ -330,6 +330,6 @@ Para permitir que Datadog recopile datos RUM de sus ejecuciones de pruebas de ap
 [20]: https://app.datadoghq.com/synthetics/settings/default
 [21]: https://app.datadoghq.com/monitors/settings/policies
 [22]: /es/account_management/rbac/granular_access
-[23]: https://docs.datadoghq.com/es/real_user_monitoring/application_monitoring/ios/setup?tab=swiftpackagemanagerspm
-[24]: https://docs.datadoghq.com/es/real_user_monitoring/application_monitoring/android/setup?tab=rum
+[23]: https://docs.datadoghq.com/es/real_user_monitoring/setup/install/?platform=ios
+[24]: https://docs.datadoghq.com/es/real_user_monitoring/setup/install/?platform=android
 [25]: /es/synthetics/platform/downtime/

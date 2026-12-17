@@ -115,6 +115,10 @@ site_support_ids:
     regions: [gov, gov2]
     url_paths:
       - /containers/bits_remediation/**
+  byoc-apm:
+    regions: [gov, gov2]
+    url_paths:
+      - /byoc-apm/**
   byoc-logs:
     regions: [gov, gov2]
     url_paths:
@@ -137,6 +141,8 @@ site_support_ids:
   cicd_optimization:
     regions: [gov, gov2]
   cloudcraft_apm_overlay:
+    regions: [gov, gov2]
+  cloudcraft_logs_overlay:
     regions: [gov, gov2]
   cloudcraft_monitors_overlay:
     regions: [gov, gov2]
@@ -348,6 +354,8 @@ site_support_ids:
     regions: [gov, gov2]
     url_paths:
       - /journey_monitoring/**
+  kubernetes_actions:
+    regions: [gov, gov2]
   lambda_microvm:
     regions: [gov, gov2]
     url_paths:
@@ -386,6 +394,8 @@ site_support_ids:
     url_paths:
       - /integrations/nebius-cloud/**
   network_config_management:
+    regions: [gov, gov2]
+  network_config_management_rollback:
     regions: [gov, gov2]
   network_l1_l7_map:
     regions: [gov, gov2]
@@ -447,6 +457,8 @@ site_support_ids:
     regions: [gov, gov2]
   rum_cpp:
     regions: [gov, gov2]
+  rum_managed_archive:
+    regions: [gov, gov2]
   rum_remote_configuration:
     regions: [gov, gov2]
   rum_roku:
@@ -496,10 +508,10 @@ site_support_ids:
       - /infrastructure/storage_management/**
   stripe_projects:
     regions: [us3, us5, eu, gov, gov2, ap1, ap2, uk1]
-  supported_deployment_types:
+  coverage_data_collection_methods:
     regions: [gov, gov2]
     url_paths:
-      - /security/cloud_security_management/setup/supported_deployment_types/**
+      - /security/cloud_security_management/setup/coverage_data_collection_methods/**
   synthetics_email_validation:
     regions: [gov, gov2]
   synthetics_safari:

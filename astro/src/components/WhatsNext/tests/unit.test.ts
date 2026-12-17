@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import WhatsNext from "../WhatsNext.astro";
 import NextLink from "../NextLink.astro";
+import FurtherReading from "../FurtherReading.astro";
 
 describe("WhatsNext component", () => {
   it("renders the default description when none is provided", async () => {
@@ -75,5 +76,43 @@ describe("NextLink component", () => {
     });
 
     expect(html).not.toContain("whatsnext__tag");
+  });
+});
+
+describe("FurtherReading component", () => {
+  const items = [
+    {
+      link: "/api/latest/using-the-api/",
+      text: "Using the API",
+      tag: "Documentation",
+    },
+    { link: "https://learn.datadoghq.com/courses/x", text: "A course" },
+  ];
+
+  it("renders the heading and one link per item", async () => {
+    const container = await AstroContainer.create();
+    const html = await container.renderToString(FurtherReading, {
+      props: { items },
+    });
+
+    expect(html).toContain('id="further-reading"');
+    expect(html).toContain("Further reading");
+    expect(html).toContain(
+      "Additional helpful documentation, links, and articles:",
+    );
+    expect(html.match(/<li/g)).toHaveLength(2);
+    expect(html).toContain('href="/api/latest/using-the-api/"');
+    expect(html).toContain('href="https://learn.datadoghq.com/courses/x"');
+    expect(html).toContain("DOCUMENTATION");
+  });
+
+  it("renders nothing without items", async () => {
+    const container = await AstroContainer.create();
+    const html = await container.renderToString(FurtherReading, {
+      props: {},
+    });
+
+    expect(html).not.toContain("further-reading");
+    expect(html).not.toContain("whatsnext");
   });
 });

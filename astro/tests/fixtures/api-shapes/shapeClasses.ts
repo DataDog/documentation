@@ -20,9 +20,11 @@ export const SHAPE_CLASS_PATHS = {
   "operation-method":
     "ApiMethodBadge text, and curlBuilder's `-X` for non-GET methods",
   "operation-deprecated":
-    "viewsBuilder `deprecated` → deprecation notice and nav label",
+    "viewsBuilder `deprecated` → ApiEndpoint deprecation Alert and the version tab label",
   "operation-unstable":
     "viewsBuilder `x-unstable` → ApiEndpoint warning Alert, with the string as the message when it is one",
+  "operation-deprecated-unstable":
+    "viewsBuilder drops `x-unstable` when `deprecated` is also set → only the deprecation Alert",
   "operation-no-description":
     "ApiEndpoint hides the description eyebrow when there's no description, permissions or scopes",
   "operation-display-name":
@@ -221,6 +223,7 @@ export const SHAPE_CLASSES: Record<string, ShapeBucket> = {
   "method:delete": "operation-method",
   "op:deprecated": "operation-deprecated",
   "op:x-unstable": "operation-unstable",
+  "op:deprecated-and-x-unstable": "operation-deprecated-unstable",
   "op:no-description": "operation-no-description",
   "op:x-displayName": "operation-display-name",
   "op:x-permission:AND:one": "operation-permissions-single",

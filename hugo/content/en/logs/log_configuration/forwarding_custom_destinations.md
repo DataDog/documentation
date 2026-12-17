@@ -130,6 +130,8 @@ Due to security protocols for the {{< region-param key="dd_datacenter" >}} site,
 | {{< ui >}}Client Email{{< /ui >}}| The email address of the service account.  | `chronicle-writer@my-gcp-chronicle-project.iam.gserviceaccount.com`                                          |
 | {{< ui >}}Client ID{{< /ui >}}| The client ID from your service account credentials.  | `123456789012345678901`                                          |
 
+**Note**: Google SecOps enforces a 1 MB request payload size limit. When forwarded log payloads exceed this limit, Datadog automatically truncates oversized fields so logs continue forwarding. Datadog truncates the largest string fields first, falling back to removing non-essential fields or dropping entries only if the payload still cannot fit.
+
 {{% /tab %}}
 
 {{< /tabs >}}

@@ -35,7 +35,7 @@ Para crear y almacenar seguimientos en estado de borrador:
 
 Cuando su seguimiento esté listo:
 
-1. Abra el borrador desde [{{< ui >}}Monitors List{{< /ui >}}][3] usando la faceta de estado de borrador o filtre por `status:draft`.  
+1. Abra el borrador desde [{{< ui >}}Monitors List{{< /ui >}}][3] usando la faceta de estado de borrador o filtre por `draft_status:draft`.  
 2. Revise la configuración.  
 3. Haga clic en {{< ui >}}Publish Monitor{{< /ui >}}.  
 4. Esto publica su seguimiento y comienza Alerting según sus condiciones.

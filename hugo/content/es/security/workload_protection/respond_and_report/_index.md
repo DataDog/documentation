@@ -112,7 +112,7 @@ La respuesta manual le permite proteger su infraestructura desde el panel latera
 
 Confirme que cada entorno con servidores o contenedores que ejecutan el Agent con Workload Protection habilitado cumpla con estos requisitos:
 
-- Datadog **Agent 7.78** o posterior en los servidores que deben ejecutar acciones de respuesta.
+- Datadog **Agent 7.78.1** o posterior en los hosts que deban ejecutar acciones de respuesta.
 - [**Remote Configuration**][3] está habilitada para que las políticas de respuesta puedan enviarse al Agent.
 - La aplicación está habilitada de forma predeterminada en `system-probe` como se describe en [Configurar la aplicación de Agent](#configure-agent-enforcement).
 

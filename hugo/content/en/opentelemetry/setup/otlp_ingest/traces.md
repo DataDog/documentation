@@ -33,7 +33,7 @@ To export OTLP data to the Datadog OTLP traces intake endpoint:
 1. [Configure the OTLP HTTP Protobuf exporter](#configure-the-exporter).
    - Set the Datadog OTLP traces intake endpoint.
    - Configure the required HTTP headers.
-1. (Optional) [Set the `dd-otel-span-mapping` HTTP header](#optional-map-or-filter-span-names) to map or filter spans.
+1. (Optional) [Set the `dd-otlp-span-mapping` HTTP header](#optional-map-or-filter-span-names) to map or filter spans.
 
 ### Configure the exporter
 
@@ -69,7 +69,6 @@ const exporter = new OTLPTraceExporter({
   url: '${YOUR_ENDPOINT}', // Replace this with the correct endpoint
   headers: {
     'dd-api-key': process.env.DD_API_KEY,
-    'dd-otel-span-mapping': '{span_name_as_resource_name: true}',
     'compute_stats': 'true',
   },
 });
@@ -88,7 +87,6 @@ import io.opentelemetry.exporter.otlp.http.trace.OtlpHttpSpanExporter;
 OtlpHttpSpanExporter exporter = OtlpHttpSpanExporter.builder()
     .setEndpoint("${YOUR_ENDPOINT}") // Replace this with the correct endpoint
     .addHeader("dd-api-key", System.getenv("DD_API_KEY"))
-    .addHeader("dd-otel-span-mapping", "{span_name_as_resource_name: true}")
     .addHeader("compute_stats", "true")
     .build();
 ```
@@ -110,7 +108,6 @@ traceExporter, err := otlptracehttp.New(
 	otlptracehttp.WithHeaders(
 		map[string]string{
 			"dd-api-key": os.Getenv("DD_API_KEY"),
-			"dd-otel-span-mapping": "{span_name_as_resource_name: true}",
 			"compute_stats": "true",
 		}),
 )
@@ -130,7 +127,6 @@ exporter = OTLPSpanExporter(
     endpoint="${YOUR_ENDPOINT}", # Replace this with the correct endpoint
     headers={
         "dd-api-key": os.environ.get("DD_API_KEY"),
-        "dd-otel-span-mapping": "{span_name_as_resource_name: true}",
         "compute_stats": "true",
     },
 )
@@ -143,17 +139,15 @@ exporter = OTLPSpanExporter(
 
 ### (Optional) Map or filter span names
 
-Use the `dd-otel-span-mapping` header to configure span mapping and filtering. The JSON header contains the following fields:
+Use the `dd-otlp-span-mapping` header to configure span mapping and filtering. The JSON header contains the following fields:
 
 - `ignore_resources`: A list of regular expressions to disable traces based on their resource name.
 - `span_name_remappings`: A map of Datadog span names to preferred names.
-- `span_name_as_resource_name`: Specifies whether to use the OpenTelemetry span's name as the Datadog span's operation name (default: true). If false, the operation name is derived from a combination of the instrumentation scope name and span kind.
 
 For example:
 
 ```json
 {
-  "span_name_as_resource_name":false,
   "span_name_remappings":{
     "io.opentelemetry.javaagent.spring.client":"spring.client"
   },
@@ -199,30 +193,6 @@ The OpenTelemetry Go OTLP HTTP exporter treats any HTTP status code other than 2
 The OpenTelemetry community is still discussing whether other `2xx` status codes should be treated as successes ([Issue 3203][6]).
 
 **Solution**: If you are using the Datadog OTLP traces intake endpoint with the OpenTelemetry Go SDK, you can safely ignore this warning message. Your traces are being successfully exported despite the warning.
-
-### Issue: Unexpected span operation names
-
-When using the Datadog OTLP trace intake endpoint, you may notice that the span operation names are different from those generated when using the Datadog Agent or OpenTelemetry Collector.
-
-The Datadog OTLP trace intake endpoint has the `span_name_as_resource_name` option set to `true` by default. This means that Datadog uses the OpenTelemetry span's name as the operation name. In contrast, the Datadog Agent and OpenTelemetry Collector have this option set to `false` by default.
-
-When `span_name_as_resource_name` is set to `false`, the operation name is derived from a combination of the instrumentation scope name and the span kind. For example, an operation name might appear as `opentelemetry.client`.
-
-**Solution**: If you want to disable the `span_name_as_resource_name` option in the Datadog OTLP traces intake endpoint to match the behavior of the Datadog Agent or OpenTelemetry Collector, follow these steps:
-
-1. Refer to [Map or filter span names](#optional-map-or-filter-span-names) in this document.
-1. Set the `span_name_as_resource_name` option to `false` in the `dd-otel-span-mapping` header.
-
-For example:
-
-```json
-jsonCopy{
-  "span_name_as_resource_name": false,
-  ...
-}
-```
-
-This ensures that the span operation names are consistent across the Datadog OTLP traces intake endpoint, Datadog Agent, and OpenTelemetry Collector.
 
 ## Further reading
 
