@@ -24187,6 +24187,18 @@ menu:
           - ListRetentionFilters
         unstable: []
         order: 1
+    - name: List RUM retention filter suggestions
+      url: /api/latest/rum-retention-filters/list-rum-retention-filter-suggestions/
+      identifier: rum-retention-filters-list-rum-retention-filter-suggestions
+      parent: rum-retention-filters
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListRUMRetentionFilterSuggestions
+        unstable: []
+        order: 15
     - name: Order RUM retention filters
       url: /api/latest/rum-retention-filters/order-rum-retention-filters/
       identifier: rum-retention-filters-order-rum-retention-filters
