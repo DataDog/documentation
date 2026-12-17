@@ -88,7 +88,7 @@ The following permissions have long been implicitly assigned to every role but w
 | Metrics Read | `metrics_read` |
 | Timeseries Query | `timeseries_query` |
 | Events Read | `events_read` |
-| Hosts Read | `hosts_read` |
+| Infrastructure Read | `infrastructure_read` (formerly `hosts_read`) |
 | User Self Profile Read | `user_self_profile_read` |
 | User Self Profile Write | `user_self_profile_write` |
 | Static Analysis Settings Read | `static_analysis_settings_read` |
@@ -142,7 +142,7 @@ Once enabled, the following permissions become removable, allowing you to create
 | Metrics Read | `metrics_read` |
 | Timeseries Query | `timeseries_query` |
 | Events Read | `events_read` |
-| Hosts Read | `hosts_read` |
+| Infrastructure Read | `infrastructure_read` (formerly `hosts_read`) |
 | User Self Profile Read | `user_self_profile_read` |
 | User Self Profile Write | `user_self_profile_write` |
 | Static Analysis Settings Read | `static_analysis_settings_read` |
@@ -155,6 +155,16 @@ The following table lists the name, description, and default role for all availa
 Each managed role inherits all of the permissions from the less powerful roles. Therefore, the Datadog Standard Role has all of the permissions listed in the table with Datadog Read Only as the default role. Additionally, the Datadog Admin Role contains all of the permissions from both the Datadog Standard and the Datadog Read Only Role.
 
 {{% permissions %}}
+
+### Renamed permissions
+
+Some permissions have been renamed. The former identifier keeps working everywhere the new one does, including the API and application key, personal access token and OAuth scopes. Existing roles and keys don't need changes.
+
+If you manage application key or personal access token scopes with Terraform, replace the former identifier with the current one in your configuration. Datadog returns the current identifier, so the former one causes a persistent plan diff.
+
+| Current identifier | Former identifier |
+|---|---|
+| `infrastructure_read` | `hosts_read` |
 
 ## Further reading
 
