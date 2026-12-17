@@ -1343,6 +1343,20 @@
       "description": "Update organization handle returns \"OK\" response"
     }
   ],
+  "CreateTelemetryQuota": [
+    {
+      "group": "governance_console",
+      "suffix": "",
+      "description": "Create a telemetry quota returns \"Created\" response"
+    }
+  ],
+  "UpdateTelemetryQuota": [
+    {
+      "group": "governance_console",
+      "suffix": "",
+      "description": "Update a telemetry quota returns \"OK\" response"
+    }
+  ],
   "UpdateIPAllowlist": [
     {
       "group": "ip_allowlist",
@@ -2030,6 +2044,11 @@
     },
     {
       "group": "monitors",
+      "suffix": "_3275365876",
+      "description": "Create a monitor notification rule with dynamic recipients returns \"OK\" response"
+    },
+    {
+      "group": "monitors",
       "suffix": "_292428701",
       "description": "Create a monitor notification rule with rule options returns \"OK\" response"
     },
@@ -2073,6 +2092,11 @@
       "group": "monitors",
       "suffix": "_1400905713",
       "description": "Update a monitor notification rule with conditional_recipients returns \"OK\" response"
+    },
+    {
+      "group": "monitors",
+      "suffix": "_3354271235",
+      "description": "Update a monitor notification rule with dynamic recipients returns \"OK\" response"
     },
     {
       "group": "monitors",
