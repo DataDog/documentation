@@ -18,3 +18,19 @@ entries:
       - ListWorkflowInstances
       - ListWorkflows
     title: Document rate-limit headers on the shared 429 responses
+  - change_type: modified
+    date: '2026-12-09'
+    link: https://github.com/DataDog/documentation/pull/42439
+    operations:
+      - CancelWorkflowInstance
+      - CreateWorkflowInstance
+      - GetWorkflowInstance
+      - ListWorkflowInstances
+      - ListWorkflows
+    title: Use JSONAPIErrorResponse for 429 TooManyRequestsResponse schemas
+  - change_type: modified
+    date: '2026-12-16'
+    link: https://github.com/DataDog/documentation/pull/43057
+    operations:
+      - ListWorkflows
+    title: Add search expression parameter to List workflows

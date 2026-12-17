@@ -60,11 +60,26 @@ The default site is `Us1`. If your organization is on a different site (`Us3`, `
 
 A wrong application ID silently drops events server-side. Double-check the values against the application you created in [**Digital Experience** > **Add an Application**][5].
 
+## `HttpClient` requests aren't tracked in Release builds
+
+Automatic resource tracking needs the `HttpActivityPropagationSupport` feature switch, which the .NET for Android and .NET for iOS SDKs turn off for Release builds.
+
+- With `Datadog.Maui` 1.1.0 or later, the package turns the switch on. Check that your project doesn't set `<HttpActivityPropagationSupport>false</HttpActivityPropagationSupport>`.
+- With earlier versions, Release builds on Android don't track `HttpClient` requests, and Release builds on iOS track them only through the native iOS SDK's network instrumentation. Upgrade the package, or turn the switch on in your app's `.csproj`:
+
+  ```xml
+  <PropertyGroup>
+    <HttpActivityPropagationSupport>true</HttpActivityPropagationSupport>
+  </PropertyGroup>
+  ```
+
+See [Track network requests][12].
+
 ## Events appear, but stack traces are not symbolicated
 
 For native iOS crashes, the `.dSYM` bundle must be uploaded to Datadog. See [Get symbolicated stack traces][6] for the full pipeline.
 
-Managed C# stack traces resolve to method names only; file names and line numbers are not available. See [Managed C# stack traces][7] for details.
+For managed C# stack traces, filenames and line numbers are resolved server-side from the Portable PDB files uploaded with `datadog-ci`. Without them, frames show method names only. See [How C# symbolication works][7] for details.
 
 ## C# errors and native crashes appear twice
 
@@ -102,3 +117,4 @@ See [Symbol upload troubleshooting][11] for the full diagnostic list.
 [9]: /real_user_monitoring/setup/enable_rum/track_user_interactions/?platform=maui#known-limitation-gesture-driven-navigation
 [10]: /real_user_monitoring/enrich_rum_data/add_custom_context/?platform=maui#add-view-attributes
 [11]: /error_tracking/frontend/mobile/maui/#troubleshooting
+[12]: /real_user_monitoring/setup/enable_rum/track_network_requests/?platform=maui#release-builds

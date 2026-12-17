@@ -264,7 +264,7 @@ Evaluate messages with the SDK so AI Guard checks each prompt, model response, a
 
    To learn how the SDK reports each decision, see the [Handling evaluation outcomes](#handling-evaluation-outcomes) section.
 
-**What's next?** [Create a retention filter for AI Guard spans][6], optionally [limit access to AI Guard spans][7], then [verify the setup][8].
+**What's next?** Optionally [limit access to AI Guard spans][7], then [verify the setup][8].
 
 ## Handling evaluation outcomes
 
@@ -309,7 +309,7 @@ Pass `new AIGuard.Options().block(false)` to make a call return an evaluation an
 Pass `allow_raise: false` to make a call return an evaluation and never raise `AIGuardAbortError`, even when the policy uses {% ui %}Block unsafe{% /ui %} mode.
 {% /if %}
 
-To stop blocking calls to a specific tool without changing code, use the policy instead. In the AI Guard policy, under {% ui %}Tools policies{% /ui %} > {% ui %}Individual policies{% /ui %}, set the tool's behavior to {% ui %}Pass{% /ui %}. AI Guard still evaluates tool calls set to {% ui %}Pass{% /ui %} and reports the results, but never blocks them. Tool calls set to {% ui %}Pass{% /ui %} still count toward usage. For details, see [Tools policies][10].
+To stop blocking calls to a specific tool without changing code, use the policy instead. In the AI Guard policy, under {% ui %}Tools policies{% /ui %} > {% ui %}Individual policies{% /ui %}, set the tool's behavior to {% ui %}Pass{% /ui %}. AI Guard allows every call to the tool. Tool calls set to {% ui %}Pass{% /ui %} skip AI Guard evaluation and aren't billed. For details, see [Tools policies][10].
 
 ## Filter evaluations by application context
 
@@ -397,7 +397,6 @@ With `dd-trace-js` 5.130.0 or later, or 6.19.0 or later, the SDK sends evaluatio
 [3]: /security/ai_guard/setup/http_api/
 [4]: /security/ai_guard/setup/#prerequisites
 [5]: /security/ai_guard/setup/#create-keys
-[6]: /security/ai_guard/setup/#retention-filter
 [7]: /security/ai_guard/setup/#limit-access
 [8]: /security/ai_guard/setup/#verify
 [9]: /security/ai_guard/sensitive_data_redaction/

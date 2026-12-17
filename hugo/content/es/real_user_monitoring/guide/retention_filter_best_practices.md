@@ -2,13 +2,13 @@
 description: Aprende las mejores prácticas para secuenciar tus filtros de retención
   para almacenar los datos de RUM que necesitas.
 further_reading:
-- link: /real_user_monitoring/rum_without_limits/retention_filters
+- link: /real_user_monitoring/retain_and_recover_valuable_sessions/configure_retention_filters/
   tag: Documentación
   text: Filtros de retención
-- link: /real_user_monitoring/rum_without_limits/
+- link: /real_user_monitoring/retain_and_recover_valuable_sessions/
   tag: Documentación
   text: RUM without Limits
-- link: /real_user_monitoring/rum_without_limits/metrics
+- link: /real_user_monitoring/measure_health_with_metrics/out_of_the_box_metrics/
   tag: Documentación
   text: Analice el rendimiento con métricas
 - link: https://www.datadoghq.com/blog/rum-apm-retention-filters
@@ -128,6 +128,6 @@ A continuación, describimos el conjunto de filtros predeterminados, los filtros
 {{< partial name="whats-next/whats-next.html" >}}
 
 [1]: /es/real_user_monitoring/guide/understanding-the-rum-event-hierarchy/
-[2]: /es/real_user_monitoring/rum_without_limits/retention_filters/#how-it-works
-[3]: /es/real_user_monitoring/rum_without_limits/retention_filters#excluding-events-with-a-filter-query
-[4]: /es/real_user_monitoring/rum_without_limits/retention_filters#exclusion-filters
+[2]: /es/real_user_monitoring/retain_and_recover_valuable_sessions/configure_retention_filters/#how-it-works
+[3]: /es/real_user_monitoring/retain_and_recover_valuable_sessions/configure_retention_filters/#excluding-events-with-a-filter-query
+[4]: /es/real_user_monitoring/retain_and_recover_valuable_sessions/configure_retention_filters/#exclusion-filters

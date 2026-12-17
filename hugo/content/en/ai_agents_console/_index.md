@@ -16,7 +16,7 @@ further_reading:
     text: 'OpenAI integration'
   - link: '/integrations/cursor/'
     tag: 'Documentation'
-    text: 'Cursor integration'
+    text: 'Grok Build integration'
   - link: "https://github.com/datadog-labs/trajectory"
     tag: "Source Code"
     text: "Trajectory"
@@ -42,7 +42,7 @@ The [Agent Console][1] provides centralized monitoring for AI tools across your 
 | Tool | Type | Data source |
 |------|------|-------------|
 | Claude Code | Coding agent | [Anthropic Usage and Costs][2] integration, or OpenTelemetry for Claude Team plans |
-| Cursor | Coding agent | [Cursor][3] integration |
+| Grok Build | Coding agent | [Grok Build][3] integration |
 | GitHub Copilot | Coding agent | [GitHub Copilot][4] integration |
 | Codex | Coding agent | [OpenAI Codex][5] integration |
 | Claude Chat, Claude Cowork, Claude Design | Knowledge agent | [Anthropic Usage and Costs][2] integration |
