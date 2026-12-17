@@ -321,6 +321,23 @@ Replaces the definition of one widget in a notebook and leaves the rest of the n
 - Change the error rate graph in notebook 12345678 to group by service.
 - Switch the latency widget in the incident notebook to show the last 24 hours.
 
+### `list_datadog_skills`
+*Toolsets: **core**, **code-exec**, **investigator***\
+*Permissions Required: None*\
+Lists the available Datadog skill guides, which explain how to use Datadog tools. Each guide covers attributes, query syntax, and common pitfalls for a domain. Use `load_datadog_skill` to open a guide.
+
+- List the available Datadog skill guides.
+- Which Datadog skill guides cover log query syntax?
+- Show the skill guides about monitors, with a summary of each.
+
+### `load_datadog_skill`
+*Toolsets: **core**, **code-exec**, **investigator***\
+*Permissions Required: None*\
+Loads a Datadog skill guide for related Datadog tools. The guide covers the right attributes, query syntax, and common pitfalls. Use `list_datadog_skills` to find the available skill names.
+
+- Load the Datadog skill guide for writing log search queries.
+- Show the summary and bundled resources of the metrics skill without loading the full guide.
+
 ## Agent Builder
 
 Tools for [Bits Agent Builder][91], including creating and configuring custom AI agents, managing their Datadog-managed MCP servers, running agents, and inspecting their conversations.
@@ -2575,6 +2592,7 @@ Sends a steering message to a running Bits AI investigation to correct, redirect
 
 ### `search_bits_autonomous_ops_runs`
 *Toolset: **investigator***\
+*Tool status: **Preview***\
 *Permissions Required: `Bits Investigations Read`*\
 Searches Autonomous Ops runs. Each run groups the triage, investigation, and remediation agent runs for an issue. Supports free-text queries, filters such as service, monitor ID, scope ID, and status, and a creation-time range. Returns run summaries, newest first, with IDs, statuses, tags, timestamps, and summaries of their agent runs. Use `get_bits_autonomous_ops_run` with a result's `id` to retrieve additional run metadata and artifact IDs.
 
@@ -2586,6 +2604,7 @@ Supported `status` filter values are `in_progress`, `needs_review`, `resolved`, 
 
 ### `get_bits_autonomous_ops_run`
 *Toolset: **investigator***\
+*Tool status: **Preview***\
 *Permissions Required: `Bits Investigations Read`*\
 Retrieves an Autonomous Ops run's status, active agent run, timestamps, tags, and its triage, investigation, and remediation agent runs. Provide the run's UUID as `autonomous_ops_run_id`.
 
@@ -4006,6 +4025,15 @@ Returns the schema (available fields and their types) for security findings. Cal
 - Show me the schema for library vulnerability findings.
 - Get the full schema including descriptions for misconfiguration findings.
 
+### `cws_agent_events_schema`
+*Toolset: **security***\
+*Permissions Required: `Security Signals Read`*\
+Retrieves the available fields for Workload Protection agent events. These are runtime process, file, network, and DNS events that the Datadog Agent collects. Returns field names and types, with optional descriptions and enum values.
+
+- What fields are available for Workload Protection process events?
+- List the agent event fields for DNS activity, with their descriptions.
+- Show the full Workload Protection agent events schema with enum values.
+
 ### `analyze_datadog_security_findings`
 *Toolset: **security***\
 *Permissions Required: `Security Monitoring Findings Read` and `Timeseries Query`*\
@@ -4266,6 +4294,15 @@ Publishes a draft IaC custom rule so it becomes active for scans. To unpublish i
 Permanently deletes an IaC custom rule by ID. This action cannot be undone.
 
 - Delete IaC custom rule "custom-terraform-aws-open-bucket".
+
+### `search_cws_agent_events`
+*Toolset: **security***\
+*Permissions Required: `Security Signals Read`*\
+Searches raw Workload Protection events collected by the Datadog Agent on hosts and containers. Results include process executions, file access, network connections, and DNS queries, which are the activity behind Workload Protection security signals.
+
+- Show the process executions recorded by Workload Protection in the last hour.
+- Which DNS queries did containers make in the last 24 hours?
+- Find file access events on production hosts from yesterday.
 
 ## Session Replay
 
