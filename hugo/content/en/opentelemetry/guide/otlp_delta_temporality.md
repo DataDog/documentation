@@ -280,9 +280,9 @@ Finally, add it to the `processors` list on your metrics pipelines.
 
 ## Sending metrics to Datadog and to a cumulative backend {#datadog-and-cumulative-backend}
 
-Some backends, such as Prometheus and Grafana Mimir, need cumulative temporality. To send the same metrics to Datadog and to one of these backends, keep the metrics cumulative and convert them to delta only for Datadog:
+Some backends, such as Prometheus, need cumulative temporality. To send the same metrics to Datadog and to one of these backends, keep the metrics cumulative and convert them to delta only for Datadog:
 
-1. Keep your OpenTelemetry SDKs on cumulative temporality, the default. Don't set `OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE` to `delta`. A cumulative backend can't use delta metrics, and the DDOT Collector doesn't include a processor that converts them back.
+1. Keep your OpenTelemetry SDKs on cumulative temporality, the default. Don't set `OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE` to `delta`. If an SDK sends only delta metrics, the DDOT Collector can't send them to a cumulative backend, because it doesn't include the `delta_to_cumulative` processor.
 2. Define one metrics pipeline for each backend, and list the same receivers in both. Each receiver sends its data to every pipeline that lists it.
 3. Add the `cumulativetodelta` processor to the Datadog pipeline only.
 
@@ -299,7 +299,6 @@ receivers:
       http:
         endpoint: 0.0.0.0:4318
 processors:
-  batch: {}
   cumulativetodelta:
     max_staleness: 10m
 exporters:
@@ -313,15 +312,16 @@ service:
   pipelines:
     metrics/datadog:
       receivers: [otlp]
-      processors: [cumulativetodelta, batch]
+      processors: [cumulativetodelta]
       exporters: [datadog]
     metrics/prometheus:
       receivers: [otlp]
-      processors: [batch]
       exporters: [otlphttp/prometheus]
 ```
 
 Replace `<PROMETHEUS_HOST>` with the host name of your Prometheus server.
+
+This section uses the earlier component names `cumulativetodelta`, `otlphttp`, and `loadbalancing`, which work in every Collector version. From DDOT version 7.83 or OpenTelemetry Collector version 0.157.0, you can use `cumulative_to_delta`, `otlp_http`, and `load_balancing` instead. With the earlier names, the Collector logs a deprecation warning for each component, which you can ignore. Before you rename `cumulativetodelta` in the DDOT Collector, see [With the DDOT Collector or the Agent's Collector](#ddot-converter).
 
 The `cumulativetodelta` processor has these limits:
 
@@ -331,15 +331,15 @@ The `cumulativetodelta` processor has these limits:
 
 If you use the Datadog Connector, list it as a receiver in the Datadog metrics pipeline only. The connector outputs APM stats in a Datadog format that only the Datadog Exporter can read.
 
-### With the DDOT Collector or the Agent's Collector
+### With the DDOT Collector or the Agent's Collector {#ddot-converter}
 
 By default, the converter adds a `cumulativetodelta/dd-autoconfigured` processor to each metrics pipeline that exports to a `datadog` exporter and has no `cumulativetodelta` processor. If that pipeline also exports to another backend, that backend receives delta metrics, and the Collector logs a warning.
 
 The two-pipeline example avoids this. The converter skips the Datadog pipeline because it already has a `cumulativetodelta` processor, and skips the other pipeline because it doesn't export to Datadog.
 
-Name the processor `cumulativetodelta`, as the example does. The converter doesn't recognize `cumulative_to_delta`, so it adds a second processor to a pipeline that uses that name. The Collector logs a deprecation warning for `cumulativetodelta`, which you can ignore.
+In versions 7.86 and earlier, the converter doesn't recognize the name `cumulative_to_delta`. If you use that name, the converter also adds `cumulativetodelta/dd-autoconfigured` to the Datadog pipeline. The second processor receives metrics that are already delta and doesn't change them, so you can ignore it and the deprecation warning the Collector logs for it.
 
-To stop the converter from adding the processor, remove `cumulativetodelta` from the converter's feature list. Do this, for example, to use the name `cumulative_to_delta`, or to choose yourself which pipelines get the processor. Set the list with the `DD_OTELCOLLECTOR_CONVERTER_FEATURES` environment variable or, for the Agent's Collector, with `otelcollector.converter.features` in `datadog.yaml`. Your value replaces the default list, so include every feature you want to keep. This value is the version 7.86 default without `cumulativetodelta`:
+To stop the converter from adding the processor, remove `cumulativetodelta` from the converter's feature list. Do this, for example, to avoid the second processor when you use `cumulative_to_delta`, or to choose yourself which pipelines get the processor. Set the list with the `DD_OTELCOLLECTOR_CONVERTER_FEATURES` environment variable or, for the Agent's Collector, with `otelcollector.converter.features` in `datadog.yaml`. Your value replaces the default list, so include every feature you want to keep. This value is the version 7.86 default without `cumulativetodelta`:
 
 ```shell
 DD_OTELCOLLECTOR_CONVERTER_FEATURES=infraattributes,prometheus,pprof,zpages,health_check,ddflare,datadog,opamp
