@@ -5,15 +5,6 @@ aliases:
 - /llm_observability/configure/evaluations/llm_as_a_judge_evaluations/
 description: How to create custom LLM-as-a-judge evaluators, and how to use their evaluation results across Agent Observability.
 further_reading:
-- link: "https://www.datadoghq.com/blog/manage-ai-cost-and-performance-with-datadog/"
-  tag: "Blog"
-  text: "Driving AI ROI: How Datadog connects cost, performance, and infrastructure so you can scale responsibly"
-- link: https://www.datadoghq.com/blog/llm-aws-strands
-  tag: Blog
-  text: Gain visibility into Strands Agents workflows with Datadog LLM Observability
-- link: "https://www.datadoghq.com/blog/llm-evaluation-framework-best-practices/"
-  tag: "Blog"
-  text: "Building an LLM evaluation framework: best practices"
 - link: "/llm_observability/quickstart/terms/"
   tag: "Documentation"
   text: "Learn about Agent Observability terms and concepts"
@@ -23,6 +14,18 @@ further_reading:
 - link: "/llm_observability/investigate/evaluations/managed_evaluations"
   tag: "Documentation"
   text: "Learn about managed evaluators"
+- link: "https://www.datadoghq.com/blog/manage-ai-cost-and-performance-with-datadog/"
+  tag: "Blog"
+  text: "Driving AI ROI: How Datadog connects cost, performance, and infrastructure so you can scale responsibly"
+- link: https://www.datadoghq.com/blog/llm-aws-strands
+  tag: Blog
+  text: Gain visibility into Strands Agents workflows with Datadog LLM Observability
+- link: "https://www.datadoghq.com/blog/llm-evaluation-framework-best-practices/"
+  tag: "Blog"
+  text: "Building an LLM evaluation framework: best practices"
+- link: "https://www.datadoghq.com/blog/audio-image-evaluators/"
+  tag: "Blog"
+  text: "Evaluate voice and image agent quality with Datadog"
 - link: "https://huggingface.co/learn/cookbook/llm_judge"
   tag: "Hugging Face"
   text: "Using LLM-as-a-judge for an automated and versatile evaluation"
@@ -57,7 +60,7 @@ Learn more about the [compatibility requirements][6].
     1. Select the {{< ui >}}Account{{< /ui >}} dropdown menu to select the LLM provider and corresponding account to use for your LLM judge. To connect a new account, see [connect an LLM provider][2].
         - If you select an {{< ui >}}Amazon Bedrock{{< /ui >}} account, choose a region the account is configured for. You can then select a model name or provide the inference profile ARN.
         - If you select a {{< ui >}}Vertex{{< /ui >}} account, choose a project and location. The {{< ui >}}Location{{< /ui >}} dropdown includes single-region, multi-region, and global options. For details on each option, see [Google's Vertex AI locations documentation][18].
-    1. Use the {{< ui >}}Model{{< /ui >}} dropdown menu to select a model.
+    1. Use the {{< ui >}}Model{{< /ui >}} dropdown menu to select a model. For a Baseten, Fireworks AI, or Together AI account, you can also type a model ID, such as the ID of a fine-tuned model. See [Choose a judge model](#choose-a-judge-model).
 1. In {{< ui >}}Runs On{{< /ui >}}, select the application you want to evaluate, what you want to evaluate on (span, trace, or session), and the sampling rate. You can add more filtering criteria by selecting the button to the right of the sampling rate.
 1. In the {{< ui >}}Template{{< /ui >}} section, use the dropdown menu:
    - {{< ui >}}Create from scratch{{< /ui >}}: Use your own custom prompt (defined in the next step).
@@ -108,6 +111,14 @@ Span Input: {{span_input}}
    3. Select {{< ui >}}\+{{< /ui >}} to add the JSON to your user prompt.
 
 {{< img src="llm_observability/evaluations/custom_llm_judge_2-5.png" alt="The menu contents of the JSON view in the custom evaluator configuration right pane, displaying the option to Add variable to message." style="width:40%;" >}}
+
+### Choose a judge model
+
+The judge model sets the quality and cost of each evaluation. Its provider sets which output types you can use in [Define the evaluation output](#define-the-evaluation-output).
+
+You can run the judge on models from OpenAI, Azure OpenAI, Anthropic, Amazon Bedrock, Vertex AI, Baseten, Fireworks AI, and Together AI. You can also use any endpoint compatible with the OpenAI API, such as an AI gateway or a self-hosted model, through a Custom Provider. To run the judge on an open-weight or fine-tuned model, use Baseten, Fireworks AI, or Together AI.
+
+For the models and output types each provider supports, and tips for choosing a judge model, see [LLM Providers][21]. Before you publish, run the evaluator on sample spans with [Test and preview](#test-and-preview).
 
 ### Define the evaluation output
 
@@ -624,3 +635,4 @@ You can use basic CRUD operations to manipulate custom LLM-as-a-judge evaluator 
 [18]: https://docs.cloud.google.com/gemini-enterprise-agent-platform/resources/locations
 [19]: /llm_observability/investigate/evaluations/llm_as_a_judge_evaluations/image_and_audio_evaluations
 [20]: /llm_observability/investigate/evaluations/code_evaluations
+[21]: /llm_observability/investigate/evaluations/llm_providers

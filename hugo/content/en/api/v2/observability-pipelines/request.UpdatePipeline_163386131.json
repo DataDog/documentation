@@ -1,0 +1,45 @@
+{
+  "data": {
+    "id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+    "type": "pipelines",
+    "attributes": {
+      "name": "Updated UI metadata Example-Observability-Pipeline",
+      "config": {
+        "sources": [
+          {
+            "id": "source-1",
+            "type": "datadog_agent"
+          }
+        ],
+        "processor_groups": [
+          {
+            "id": "group-1",
+            "inputs": [
+              "source-1"
+            ],
+            "enabled": true,
+            "include": "*",
+            "processors": [
+              {
+                "id": "filter-1",
+                "type": "filter",
+                "include": "*",
+                "enabled": true
+              }
+            ]
+          }
+        ],
+        "destinations": [
+          {
+            "id": "destination-1",
+            "type": "datadog_logs",
+            "inputs": [
+              "group-1"
+            ]
+          }
+        ],
+        "ui_metadata": "not-base64"
+      }
+    }
+  }
+}

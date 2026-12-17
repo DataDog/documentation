@@ -27,8 +27,9 @@ The right configuration depends on how you send telemetry to Datadog. Find each 
 | How you send telemetry | Recommendation |
 |---|---|
 | [OTLP ingestion by the Datadog Agent](#otlp-ingestion-by-the-datadog-agent) | Run an Agent on every host that generates telemetry. Omit hostname attributes, or set them to the Agent hostname. |
-| [DDOT Collector exporting directly to Datadog](#ddot-collector-exporting-directly-to-datadog) | DDOT adds the `infraattributes` processor to Datadog Exporter pipelines by default. On hosts, enable `allow_hostname_override`. On Fargate, supply platform resource attributes. |
-| [OpenTelemetry Collector exporting to Datadog over OTLP](#opentelemetry-collector-exporting-to-datadog-over-otlp) | Run a Collector on each host or Kubernetes node. Keep the recommended configuration's `resource_detection` processor, and on Kubernetes, its `k8s_attributes` processor. |
+| [DDOT Collector without the Datadog Agent](#ddot-collector-without-the-datadog-agent) | On each Kubernetes node, set `DD_HOSTNAME` to `<NODE_NAME>-<CLUSTER_NAME>`. |
+| [Agent's Collector exporting directly to Datadog](#ddot-collector-exporting-directly-to-datadog) | The Agent's Collector adds the `infraattributes` processor to Datadog Exporter pipelines by default. On hosts, enable `allow_hostname_override`. On Fargate, supply platform resource attributes. |
+| [Upstream OpenTelemetry Collector exporting to Datadog over OTLP](#opentelemetry-collector-exporting-to-datadog-over-otlp) | Run a Collector on each host or Kubernetes node. Keep the recommended configuration's `resource_detection` processor, and on Kubernetes, its `k8s_attributes` processor. |
 | [Direct OTLP intake without a Collector](#direct-otlp-intake-without-a-collector) | Set host or platform resource attributes in your SDK or managed platform before export. |
 | [Collector exporting through a gateway](#collector-exporting-through-a-gateway) | Attach host information in the node-level Collector, and keep those resource attributes through the gateway. |
 | [Existing configurations using the Datadog Exporter](#existing-configurations-using-the-datadog-exporter) | Run a Collector on each host or Kubernetes node, and configure the same processors as the recommended setup. |
@@ -39,15 +40,23 @@ Deploy the Datadog Agent on every host that generates OTLP telemetry. Datadog do
 
 If incoming telemetry has no valid [hostname attributes][8], Datadog uses the Agent hostname. If you set `host.name`, `host.id`, or another hostname attribute, set it to the Agent hostname to avoid duplicate hosts. To override hostname resolution, set the `datadog.host.name` resource attribute to the Agent hostname.
 
-### DDOT Collector exporting directly to Datadog
+### DDOT Collector without the Datadog Agent
 
-The DDOT Collector's `infraattributes` processor adds infrastructure attributes and tags to OTLP telemetry. By default, DDOT adds this processor to pipelines that use the Datadog Exporter. The processor needs resource attributes that identify the source container so it can look up infrastructure tags. For supported attributes and troubleshooting steps, see [Infrastructure tags are missing from telemetry][10].
+This applies to the [DDOT Collector on Kubernetes][26] when it runs without the Datadog Agent.
 
-The rest of the configuration depends on whether the DDOT Collector runs on a host.
+Set the `DD_HOSTNAME` environment variable to `<NODE_NAME>-<CLUSTER_NAME>` so that each node reports a consistent hostname. Datadog uses the same name for the node's Kubernetes metrics, so each node appears as one host. For the configuration, see [Install the DDOT Collector on Kubernetes][26].
+
+**Note**: Before version 7.86.0, the DDOT Collector can fail to start without `DD_HOSTNAME` on a node without cloud provider metadata. Its pod exits with the error `unable to reliably determine the host name`.
+
+### Agent's Collector exporting directly to Datadog {#ddot-collector-exporting-directly-to-datadog}
+
+The Agent's Collector uses the `infraattributes` processor to add infrastructure attributes and tags to OTLP telemetry. By default, the Agent's Collector adds this processor to pipelines that use the Datadog Exporter. The processor needs resource attributes that identify the source container so it can look up infrastructure tags. For supported attributes and troubleshooting steps, see [Infrastructure tags are missing from telemetry][10].
+
+The rest of the configuration depends on whether the Agent's Collector runs on a host.
 
 #### Host-based deployments
 
-This applies to the DDOT Collector as a [Kubernetes DaemonSet][9] and on [Linux][14] and [Windows][15] hosts.
+This applies to the Agent's Collector as a [Kubernetes DaemonSet][9] and on [Linux][14] and [Windows][15] hosts.
 
 Because the Agent's Collector runs as a separate process from the Datadog Agent, hostname attributes on incoming telemetry can resolve to a different name than the Agent hostname. A single node then appears as two hosts. To use the Agent hostname instead, enable `allow_hostname_override`:
 
@@ -57,32 +66,36 @@ processors:
     allow_hostname_override: true
 ```
 
-Add `infraattributes` to each pipeline's `processors` list if it isn't there already. DDOT automatically adds its own copy to pipelines that don't list the processor, and that copy uses the default settings.
+Add `infraattributes` to each pipeline's `processors` list if it isn't there already. The Agent's Collector automatically adds its own copy to pipelines that don't list the processor, and that copy uses the default settings.
 
 #### Fargate sidecar deployments
 
-This applies to the DDOT Collector on [ECS Fargate][16] and [EKS Fargate][17], where the Datadog Agent runs as a sidecar container in the same task or pod as your application.
+This applies to the Agent's Collector on [ECS Fargate][16] and [EKS Fargate][17], where the Datadog Agent runs as a sidecar container in the same task or pod as your application.
 
 Fargate does not support host-based deployments, so the [host-based guidance](#host-based-deployments) does not apply. Instead, supply the platform resource attributes that `infraattributes` needs:
 
 - On ECS Fargate, add the ECS resource detector to your OpenTelemetry SDK to provide the `aws.ecs.task.arn` attribute.
-- On EKS Fargate, add the EKS resource detector to your SDK, or add the resource detection processor with the `[env, eks]` detectors to your DDOT Collector configuration. For an example, see the [EKS Fargate installation guide][17].
+- On EKS Fargate, add the EKS resource detector to your SDK, or add the resource detection processor with the `[env, eks]` detectors to your Agent's Collector configuration. For an example, see the [EKS Fargate installation guide][17].
 
-### OpenTelemetry Collector exporting to Datadog over OTLP
+### Upstream OpenTelemetry Collector exporting to Datadog over OTLP {#opentelemetry-collector-exporting-to-datadog-over-otlp}
 
-This applies to the [recommended OpenTelemetry Collector setup][21], where the Collector sends telemetry to Datadog with the OTLP HTTP exporter.
+This applies to the [recommended upstream OpenTelemetry Collector setup][21], where the Collector sends telemetry to Datadog with the OTLP HTTP exporter.
 
 Run one Collector on each host or Kubernetes node, and send telemetry to the Collector on the same host or node. The recommended configurations already set up host detection for each environment. If you adapt them, keep these settings:
 
 - **Hosts and VMs**: The `resource_detection` processor with the `system` detector. On a cloud provider, add its detector.
 - **Docker**: The Collector cannot detect the host from inside its container. Set `host.name` in the Collector's `OTEL_RESOURCE_ATTRIBUTES` environment variable.
-- **Kubernetes**: The `k8s_attributes` and `resource_detection` processors. On non-cloud Kubernetes, set `k8s.node.name` in the Collector's `OTEL_RESOURCE_ATTRIBUTES` environment variable. On cloud Kubernetes, use the detector for your cloud provider instead of the environment variable.
+- **Kubernetes**: The `k8s_attributes` and `resource_detection` processors. On non-cloud Kubernetes, set `k8s.node.name` in the Collector's `OTEL_RESOURCE_ATTRIBUTES` environment variable. On cloud Kubernetes, use the detector for your cloud provider instead of the environment variable. If the telemetry also has `k8s.cluster.name` and no `cloud.provider` attribute, Datadog names the host `<NODE_NAME>-<CLUSTER_NAME>`.
 
 To add host detection to a Collector configuration that doesn't include it, see [Configure hostname processors in the Collector](#collector-configuration).
 
 The recommended setup's `span_metrics` connector uses host attributes as dimensions, so APM trace metrics keep their host tags. If you adapt the configuration, keep all of its dimensions. For details, see [Span metrics connector][24].
 
-The recommended setup does not support serverless or task-based runtimes such as AWS Lambda, ECS Fargate, and EKS Fargate. For those, see [Direct OTLP intake without a Collector](#direct-otlp-intake-without-a-collector).
+The recommended configurations set `host.name`, so they don't support serverless or task-based runtimes such as AWS Lambda, ECS Fargate, and EKS Fargate as written:
+
+- **ECS Fargate**: Use the [Agent's Collector][16], or [adapt the upstream Collector configuration][25].
+- **EKS Fargate**: Use the [Agent's Collector][17]. Datadog doesn't support the upstream OpenTelemetry Collector on EKS Fargate.
+- **AWS Lambda and other serverless platforms**: See [Direct OTLP intake without a Collector](#direct-otlp-intake-without-a-collector).
 
 <div class="alert alert-info">Hostname resource attributes identify telemetry, but they don't add hosts to the <a href="/infrastructure/list/">Infrastructure Host List</a>. The recommended configuration includes the <a href="/opentelemetry/integrations/host_metrics/">host metrics receiver</a>, which populates the Infrastructure Host List. If you remove it, hosts don't appear there. The GKE Autopilot and AKS Automatic example configurations omit it.</div>
 
@@ -96,24 +109,24 @@ This applies when telemetry goes directly to [Datadog OTLP intake][22], without 
 
 Set the resource attributes for your environment before you export telemetry. Turn on your SDK's built-in resource detectors when available, or set the attributes yourself. On serverless and managed platforms, identify workloads with platform resource attributes instead of `host.name`.
 
-If you run the DDOT Collector as a sidecar on ECS Fargate or EKS Fargate, see [Fargate sidecar deployments](#fargate-sidecar-deployments) instead.
+If you run the Agent's Collector as a sidecar on ECS Fargate or EKS Fargate, see [Fargate sidecar deployments](#fargate-sidecar-deployments) instead.
 
 ### Collector exporting through a gateway
 
-This applies to OpenTelemetry Collector gateway deployments and to the [DDOT Collector as a gateway on Kubernetes][18].
+This applies to upstream OpenTelemetry Collector gateway deployments and to the [Agent's Collector as a gateway on Kubernetes][18].
 
 In a gateway deployment, the Collector that exports to Datadog does not run on the host that produced the telemetry. If telemetry reaches the gateway without host information, telemetry from many hosts can collapse onto the gateway's hostname, or each gateway pod can register as its own host.
 
 Attach host information in the node-level Collector. Then configure the gateway to keep those resource attributes instead of detecting them again.
 
-- **OpenTelemetry Collector**: On Kubernetes, add the `k8s_attributes` processor in passthrough mode and the `resource_detection` processor to the node-level Collector. On cloud Kubernetes, use the detector for your cloud provider. See the **Kubernetes DaemonSet -> Gateway** example in [Configure hostname processors in the Collector](#collector-configuration).
-- **DDOT Collector**: Keep the `infraattributes` processor in the DaemonSet configuration, as shown in the [DDOT gateway installation guide][18].
+- **Upstream OpenTelemetry Collector**: On Kubernetes, add the `k8s_attributes` processor in passthrough mode and the `resource_detection` processor to the node-level Collector. On cloud Kubernetes, use the detector for your cloud provider. See the **Kubernetes DaemonSet -> Gateway** example in [Configure hostname processors in the Collector](#collector-configuration).
+- **Agent's Collector**: Keep the `infraattributes` processor in the DaemonSet configuration, as shown in the [Agent's Collector gateway installation guide][18].
 
 If a gateway deployment reports the wrong host, see [Gateway collector not forwarding host metadata][19].
 
 ### Existing configurations using the Datadog Exporter
 
-This applies to existing [OpenTelemetry Collector configurations with the Datadog Exporter][20]. For new Collector configurations, use the [recommended OpenTelemetry Collector setup][21].
+This applies to existing [upstream OpenTelemetry Collector configurations with the Datadog Exporter][20]. For new Collector configurations, use the [recommended upstream OpenTelemetry Collector setup][21].
 
 Run a Collector on each host or Kubernetes node, and configure host detection the same way as the [recommended setup](#opentelemetry-collector-exporting-to-datadog-over-otlp). The [processor examples](#collector-configuration) on this page work with the Datadog Exporter. For a complete Datadog Exporter example on Amazon EKS, see [`k8s-values.yaml`][4].
 
@@ -146,7 +159,7 @@ The recommended setup's Host, Docker, and Kubernetes configurations already incl
 
 The component names `resource_detection` and `k8s_attributes` require OpenTelemetry Collector Contrib v0.153.0 or later. Earlier versions use `resourcedetection` and `k8sattributes`. Later versions accept both names.
 
-For complete, tested configurations, see the [recommended OpenTelemetry Collector setup][21].
+For complete, tested configurations, see the [recommended upstream OpenTelemetry Collector setup][21].
 
 {{< tabs >}}
 {{% tab "Host" %}}
@@ -206,7 +219,7 @@ processors:
 
 These examples use the [OpenTelemetry Collector Helm chart][101].
 
-Add the following to `values.yaml`. The service account and cluster role give the `k8s_attributes` processor read access to pod metadata. On non-cloud Kubernetes, `OTEL_RESOURCE_ATTRIBUTES` sets the node name as the host. The Helm chart sets `OTEL_K8S_NODE_NAME`.
+Add the following to `values.yaml`. The service account and cluster role give the `k8s_attributes` processor read access to pod metadata. On non-cloud Kubernetes, `OTEL_RESOURCE_ATTRIBUTES` sets the node name, which Datadog uses for the host. If the telemetry also has `k8s.cluster.name`, the host is `<NODE_NAME>-<CLUSTER_NAME>`. The Helm chart sets `OTEL_K8S_NODE_NAME`.
 
 ```yaml
 extraEnvs:
@@ -600,18 +613,20 @@ processors:
 [6]: https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/exporter/datadogexporter/examples/collector.yaml
 [7]: /opentelemetry/mapping/host_metadata/
 [8]: /opentelemetry/mapping/hostname/
-[9]: /opentelemetry/setup/ddot_collector/install/kubernetes_daemonset/
+[9]: /opentelemetry/setup/agent/collector/kubernetes_daemonset/
 [10]: /opentelemetry/troubleshooting/#infrastructure-tags-are-missing-from-telemetry
 [11]: /opentelemetry/setup/otlp_ingest_in_the_agent/
 [12]: /opentelemetry/setup/otlp_ingest/serverless/
 [13]: /opentelemetry/setup/otlp_ingest/managed_platforms/
-[14]: /opentelemetry/setup/ddot_collector/install/linux/
-[15]: /opentelemetry/setup/ddot_collector/install/windows/
-[16]: /opentelemetry/setup/ddot_collector/install/ecs_fargate/
-[17]: /opentelemetry/setup/ddot_collector/install/eks_fargate/
-[18]: /opentelemetry/setup/ddot_collector/install/kubernetes_gateway/
+[14]: /opentelemetry/setup/agent/collector/linux/
+[15]: /opentelemetry/setup/agent/collector/windows/
+[16]: /opentelemetry/setup/agent/collector/ecs_fargate/
+[17]: /opentelemetry/setup/agent/collector/eks_fargate/
+[18]: /opentelemetry/setup/agent/collector/kubernetes_gateway/
 [19]: /opentelemetry/troubleshooting/#gateway-collector-not-forwarding-host-metadata
 [20]: /opentelemetry/setup/collector_exporter/datadog_exporter/
 [21]: /opentelemetry/setup/collector_exporter/
 [22]: /opentelemetry/setup/otlp_ingest/
 [24]: /opentelemetry/setup/collector_exporter/#span-metrics-connector
+[25]: /opentelemetry/setup/collector_exporter/#serverless-and-task-based-runtimes
+[26]: /opentelemetry/setup/ddot_collector/kubernetes/

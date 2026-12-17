@@ -6,8 +6,7 @@ aliases:
 title: Déploiement de Cloud Security sur l'Agent
 type: multi-code-lang
 ---
-
-Suivez les instructions ci-dessous pour activer les fonctionnalités de Cloud Security (erreurs de configuration et gestion des vulnérabilités) sur l'Agent Datadog.
+Utilisez les instructions suivantes pour activer les fonctionnalités de Cloud Security (Misconfigurations et Cloud Security Vulnerabilities) sur le Datadog Agent.
 
 {{< partial name="security-platform/CSW-billing-note.html" >}}
 

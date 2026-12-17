@@ -126,14 +126,7 @@ secret_backend_config:
 
 以下の `aws_session` フィールドは、Agent が AWS に対してどのように認証を行うかを構成します。すべてのフィールドはオプションです。何も設定されていない場合、Agent は[デフォルトの認証情報チェーン][1007] (インスタンスプロファイル、環境変数、共有設定ファイルなど) を使用します。
 
-| フィールド | 説明 |
-|---|---|
-| `aws_region` | AWS リージョン (例: `us-east-1`)。|
-| `aws_access_key_id` | 静的 AWS アクセスキー ID。`aws_secret_access_key` と併用します。|
-| `aws_secret_access_key` | 静的 AWS シークレットアクセスキー。`aws_access_key_id` と併用します。|
-| `aws_profile` | 共有 AWS 構成ファイルの名前付きプロファイル (`~/.aws/config`)。|
-| `aws_role_arn` | `sts:AssumeRole` で引き受ける IAM ロール ARN。|
-| `aws_external_id` | クロスアカウントロールを引き受ける際に渡す外部 ID。|
+{{% secrets-management/aws-session-options %}}
 
 ##### `force_string` オプション {#force-string-option}
 
@@ -146,6 +139,8 @@ secret_backend_config:
   aws_session:
     aws_region: us-east-1
 ```
+
+[1007]: https://docs.aws.amazon.com/sdkref/latest/guide/standardized-credentials.html
 
 {{% /tab %}}
 
@@ -347,7 +342,7 @@ spec:
 
 ```
 
-**あるいは**、ネイティブの `spec.global.secretBackend.type` および `spec.global.secretBackend.config` フィールドの代わりに、`DD_SECRET_BACKEND_TYPE` および `DD_SECRET_BACKEND_CONFIG` 環境変数を使用することもできます。たとえば、`DD_SECRET_BACKEND_TYPE="aws.secrets"` や `DD_SECRET_BACKEND_CONFIG='{"aws_session":{"aws_region":"<AWS_REGION>"}}'` などです。
+**あるいは**、ネイティブの `spec.global.secretBackend.type` および `spec.global.secretBackend.config` フィールドの代わりに、`DD_SECRET_BACKEND_TYPE` および `DD_SECRET_BACKEND_CONFIG` 環境変数を使用することもできます。たとえば、`DD_SECRET_BACKEND_TYPE="aws.secrets"` と `DD_SECRET_BACKEND_CONFIG='{"aws_session":{"aws_region":"<AWS_REGION>"}}'` です。
 
 {{% /tab %}}
 {{< /tabs >}}
@@ -397,14 +392,9 @@ property2: "ENC[/DatadogAgent/Production/ParameterKey2]"
 
 以下の `aws_session` フィールドは、Agent が AWS に対してどのように認証を行うかを構成します。すべてのフィールドはオプションです。何も設定されていない場合、Agent は[デフォルトの認証情報チェーン][1007] (インスタンスプロファイル、環境変数、共有設定ファイルなど) を使用します。
 
-| フィールド | 説明 |
-|---|---|
-| `aws_region` | AWS リージョン (例: `us-east-1`)。|
-| `aws_access_key_id` | 静的 AWS アクセスキー ID。`aws_secret_access_key` と併用します。|
-| `aws_secret_access_key` | 静的 AWS シークレットアクセスキー。`aws_access_key_id` と併用します。|
-| `aws_profile` | 共有 AWS 構成ファイルの名前付きプロファイル (`~/.aws/config`)。|
-| `aws_role_arn` | `sts:AssumeRole` で引き受ける IAM ロール ARN。|
-| `aws_external_id` | クロスアカウントロールを引き受ける際に渡す外部 ID。|
+{{% secrets-management/aws-session-options %}}
+
+[1007]: https://docs.aws.amazon.com/sdkref/latest/guide/standardized-credentials.html
 
 {{% /tab %}}
 
@@ -600,7 +590,7 @@ spec:
 
 ```
 
-**あるいは**、ネイティブの `spec.global.secretBackend.type` および `spec.global.secretBackend.config` フィールドの代わりに、`DD_SECRET_BACKEND_TYPE` および `DD_SECRET_BACKEND_CONFIG` 環境変数を使用することもできます。たとえば、`DD_SECRET_BACKEND_TYPE="aws.ssm"` や `DD_SECRET_BACKEND_CONFIG='{"aws_session":{"aws_region":"<AWS_REGION>"}}'` などです。
+**あるいは**、ネイティブの `spec.global.secretBackend.type` および `spec.global.secretBackend.config` フィールドの代わりに、`DD_SECRET_BACKEND_TYPE` および `DD_SECRET_BACKEND_CONFIG` 環境変数を使用することもできます。たとえば、`DD_SECRET_BACKEND_TYPE="aws.ssm"` と `DD_SECRET_BACKEND_CONFIG='{"aws_session":{"aws_region":"<AWS_REGION>"}}'` です。
 
 {{% /tab %}}
 {{< /tabs >}}
@@ -619,7 +609,7 @@ spec:
 
 ##### Azure 認証 {#azure-authentication}
 
-Datadog では、Azure での認証にマネージドアイデンティティを使用することを推奨しています。これにより、クラウドリソースを AMI アカウントに関連付けることができ、`datadog.yaml` 構成ファイルにシークレットを記載する必要がなくなります。
+Datadog は、Azure での認証にマネージド ID を使用することを推奨しています。これにより、クラウドリソースを AMI アカウントに関連付けることができ、`datadog.yaml` 構成ファイルにシークレットを記載する必要がなくなります。
 
 ##### マネージドアイデンティティ {#managed-identity}
 
@@ -660,20 +650,9 @@ api_key: "ENC[secretKeyNameInKeyVault]"
 
 以下の `azure_session` フィールドは、Agent が Azure に対してどのように認証を行うかを制御します。すべてのフィールドはオプションです。何も設定されていない場合、Agent は[デフォルトの Azure 資格情報][2001] (環境変数、Workload Identity、システムが割り当てたマネージド ID、Azure CLI など) にフォールバックします。
 
-| フィールド | 説明 |
-|---|---|
-| `azure_client_id` | ユーザーが割り当てたマネージド ID またはサービスプリンシパルのクライアント ID。|
-| `azure_tenant_id` | サービスプリンシパル認証用のテナント ID。`azure_client_id` およびクライアントシークレットまたは証明書と共に必須です。|
-| `azure_client_secret` | サービスプリンシパル認証用のクライアントシークレット。|
-| `azure_client_certificate_path` | サービスプリンシパル証明書認証用の PEM または PKCS12 証明書ファイルへのパス。|
-| `azure_client_certificate_password` | 証明書ファイルのパスワード (パスワードで保護されている場合)。|
-| `azure_client_send_certificate_chain` | 証明書認証を使用する際に完全な証明書チェーンを送信するには、`true` に設定します。|
+{{% secrets-management/azure-session-options %}}
 
-認証は、どのフィールドが提供されているかに基づいて選択されます。
-- **シークレットを使用したサービスプリンシパル**: `azure_tenant_id` + `azure_client_id` + `azure_client_secret`
-- **証明書を使用したサービスプリンシパル**: `azure_tenant_id` + `azure_client_id` + `azure_client_certificate_path`
-- **ユーザーが割り当てたマネージド ID**: `azure_client_id` のみ
-- **デフォルトの Azure 資格情報** (推奨): すべての `azure_session` フィールドを省略
+[2001]: https://learn.microsoft.com/en-us/azure/developer/go/azure-sdk-authentication
 
 {{% /tab %}}
 
@@ -1218,33 +1197,13 @@ secret_backend_config:
 
 以下の `vault_session` フィールドは、Agent が Vault に対してどのように認証を行うかを制御します。
 
-| フィールド | 説明 |
-|---|---|
-| `vault_auth_type` | 認証方法。サポートされている値: `aws`、`kubernetes`。設定されていない場合、提供された資格情報に基づいて、AppRole、userpass、または LDAP が使用されます。|
-| `vault_role_id` | AppRole ロール ID。`vault_secret_id` と併用します。|
-| `vault_secret_id` | AppRole シークレット ID。`vault_role_id` と併用します。|
-| `vault_username` | ユーザーパス認証のユーザー名。`vault_password` と併用します。|
-| `vault_password` | ユーザーパス認証のパスワード。`vault_username` と併用します。|
-| `vault_ldap_username` | LDAP 認証のユーザー名。`vault_ldap_password` と併用します。|
-| `vault_ldap_password` | LDAP 認証のパスワード。`vault_ldap_username` と併用します。|
-| `vault_aws_role` | AWS IAM 認証の Vault ロール名。`vault_auth_type: aws` の場合に必須です。|
-| `vault_aws_iam_server_id` | `X-Vault-AWS-IAM-Server-ID` ヘッダーの値。リプレイ攻撃を防ぐために使用されます。|
-| `aws_region` | IAM 認証リクエストの AWS リージョン。デフォルトは `us-east-1` です。|
-| `vault_kubernetes_role` | Kubernetes 認証の Vault ロール名。`vault_auth_type: kubernetes` の場合に必須です。|
-| `vault_kubernetes_jwt` | 文字列としての Kubernetes サービスアカウント JWT トークン。|
-| `vault_kubernetes_jwt_path` | Kubernetes JWT トークンファイルへのパス。デフォルトは `/var/run/secrets/kubernetes.io/serviceaccount/token` です。|
-| `vault_kubernetes_mount_path` | Kubernetes 認証メソッドの Vault マウントパス。|
-| `implicit_auth` | 認証をスキップして Vault クライアント環境にすでに設定されているトークンを使用するには `true` に設定します (例: `VAULT_TOKEN`)。|
+{{% secrets-management/vault-session-options %}}
 
 ##### Vault のその他の `secret_backend_config` オプション {#other-secret-backend-config-options-for-vault}
 
 以下のトップレベルの `secret_backend_config` フィールドも適用されます。
 
-| フィールド | 説明 |
-|---|---|
-| `vault_address` | Vault サーバーアドレス (例: `http://myvaultaddress.net`)。`VAULT_ADDR` 環境変数で設定することもできます。|
-| `vault_token` | 静的 Vault トークン。認証方式に依存しない場合に使用します。|
-| `vault_namespace` | Vault Enterprise 環境の Vault ネームスペース。|
+{{% secrets-management/vault-secret-backend-config-options %}}
 
 ##### TLS 構成 (`vault_tls_config`) {#tls-configuration-vault-tls-config}
 
@@ -1261,14 +1220,7 @@ secret_backend_config:
     insecure: false
 ```
 
-| フィールド | 説明 |
-|---|---|
-| `ca_cert` | PEM エンコードされた CA 証明書ファイルへのパス。|
-| `ca_path` | PEM エンコードされた CA 証明書ファイルのディレクトリへのパス。|
-| `client_cert` | mTLS の PEM エンコードされたクライアント証明書ファイルへのパス。|
-| `client_key` | クライアント証明書の秘密鍵ファイルへのパス。|
-| `tls_server` | TLS SNI 検証の想定されるサーバー名。|
-| `insecure` | TLS 証明書の検証を無効にするには `true` に設定します。本番環境では使用しないでください。|
+{{% secrets-management/vault-tls-config %}}
 
 {{% /tab %}}
 
@@ -2178,7 +2130,7 @@ DD_SECRET_BACKEND_COMMAND=/readsecret_multiple_providers.sh
 
 #### 例: マウントされたファイルからの読み取り {#example-reading-from-mounted-files}
 
-Kubernetes では、エージェントがシークレットを解決するために読み取ることができる Pod 内で[シークレットをファイルとして公開する][2]ことができます。
+Kubernetes では、Agent がシークレットを解決するために読み取ることができる Pod 内で [シークレットをファイルとして公開する][2] ことができます。
 
 Kubernetes では、次のようにシークレットをボリュームとしてマウントできます。
 
@@ -2505,8 +2457,8 @@ secret_refresh_on_api_key_failure_interval: 10
 
 この設定は `secret_refresh_interval` と互換性があります。
 
-### DDOT コレクターリフレッシュの有効化 {#enabling-ddot-collector-refresh}
-[DDOT コレクター][6]を使用していて、API/APP リフレッシュを有効にしたい場合は、次の追加設定を `datadog.yaml` ファイルに追加する必要があります。
+### Agent's Collector の更新の有効化 {#enabling-ddot-collector-refresh}
+[Agent's Collector][6] (Datadog Agent と並行して別プロセスで実行される OpenTelemetry Collector) を使用しており、API/APP の更新を有効にする場合は、`datadog.yaml` ファイルに以下の追加構成を記述する必要があります。
 
 ```
 agent_ipc:
@@ -2514,7 +2466,7 @@ agent_ipc:
   config_refresh_interval: 3600
 ```
 
-これにより、シークレットがリフレッシュされた後、DDOT コレクターと Agent の同期が維持されます。Agent で設定状態が定期的に確認されるのと同様の方法で、DDOT コレクターではこの設定を使用して Agent で更新された値を定期的にチェックします。
+これにより、シークレットが更新された後も Agent's Collector と Agent の同期が維持されます。Agent が構成状態を定期的に確認するのと同様に、Agent's Collector はこの設定を使用して、Agent から更新された値を定期的にチェックします。
 
 ## トラブルシューティング {#troubleshooting}
 
@@ -2769,7 +2721,7 @@ instances:
 [1]: /ja/agent/kubernetes/integrations/
 [2]: https://kubernetes.io/docs/tasks/inject-data-application/distribute-credentials-secure/#create-a-pod-that-has-access-to-the-secret-data-through-a-volume
 [3]: https://docs.docker.com/engine/swarm/secrets/
-[6]: /ja/opentelemetry/setup/ddot_collector/
+[6]: /ja/opentelemetry/setup/agent/#agents-collector
 [7]: /ja/agent/configuration/agent-commands/#restart-the-agent
 [8]: /ja/agent/configuration/agent-configuration-files/
 <!-- Links in tabs are scoped inside shortcodes, collapse-content links are not scoped -->
@@ -2777,11 +2729,9 @@ instances:
 [1000]: https://docs.aws.amazon.com/secretsmanager/latest/userguide/intro.html
 [1001]: https://docs.aws.amazon.com/systems-manager/latest/userguide/systems-manager-parameter-store.html
 [1006]: https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_use_switch-role-ec2_instance-profiles.html
-[1007]: https://docs.aws.amazon.com/sdkref/latest/guide/standardized-credentials.html
 
 <!-- Azure KeyVault Links -->
 [2000]: https://docs.microsoft.com/en-us/Azure/key-vault/secrets/quick-create-portal
-[2001]: https://learn.microsoft.com/en-us/azure/developer/go/azure-sdk-authentication
 
 <!-- HashiCorp Vault Links -->
 [3000]: https://learn.hashicorp.com/tutorials/vault/static-secrets

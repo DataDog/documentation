@@ -18,6 +18,10 @@ Les clés d'API sont uniques à votre organisation. Une [clé d'API][1] est requ
 
 Les [clés d'application][2], conjointement avec la clé d'API de votre organisation, donnent aux utilisateurs accès à l'API programmatique de Datadog. Les clés d'application sont associées au compte utilisateur qui les a créées et possèdent par défaut les autorisations de l'utilisateur qui les a créées. Certaines API nécessitent un accès supplémentaire sur la clé d'application avant que vous puissiez l'utiliser. Voir [Accès à l'API Actions](#actions-api-access).
 
+Les clés d'application sont uniques à l'organisation où elles sont créées. Un utilisateur appartenant à plusieurs organisations, comme une organisation parente et ses organisations enfants, a besoin d'une clé d'application distincte pour chacune d'elles.
+
+<div class="alert alert-info">Pour les nouvelles intégrations, y compris les agents IA et les clients MCP, utilisez un <a href="/account_management/personal-access-tokens/">Personal Access Token</a> ou un <a href="/account_management/service-access-tokens/">Service Access Token</a> au lieu d'une clé d'application. Les jetons d'accès n'ont pas besoin de clé d'API, nécessitent des portées et peuvent expirer. Pour connecter le Datadog MCP Server, consultez <a href="/mcp_server/setup/#authentication">l'authentification au serveur MCP</a>.</div>
+
 ### Mode Lecture unique {#one-time-read-mode}
 
 Le mode Lecture unique (OTR) est une fonctionnalité de sécurité qui limite la visibilité des secrets des clés d'application au moment de leur création uniquement. Lorsque le mode OTR est activé, les secrets des clés d'application ne sont affichés qu'une seule fois lors de la création et ne peuvent pas être récupérés ultérieurement pour des raisons de sécurité.
@@ -35,7 +39,7 @@ Les administrateurs d'organisation peuvent activer ou désactiver le mode OTR de
 - Le paramètre peut être activé ou désactivé par les administrateurs de l'organisation pendant 3 mois après son activation
 - Après 3 mois d'activation continue, le mode OTR devient permanent et le bouton bascule est supprimé
 
-**Permissions** : Les utilisateurs doivent disposer à la fois des permissions `org_app_keys_write` et `org_management` pour activer ou désactiver le mode OTR pour leur organisation.
+**Permissions** : Les utilisateurs doivent disposer à la fois des permissions `org_app_keys_write` et `org_management` pour activer ou désactiver le mode OTR pour leur organisation.
 
 ### Portées {#scopes}
 
@@ -61,23 +65,23 @@ Afin d'utiliser des clés d'application avec ces API, vous devez activer l'accè
 
 {{< img src="account_management/click-enable-actions-api-access.png" alt="Cliquez sur Enable pour l'accès à l'API Actions" style="width:80%;" >}}
 
-**Remarque** : Le {{< ui >}}Last used{{< /ui >}} horodatage est visible par tous les clients. [Audit Trail][22] étend la période de disponibilité de ces informations.
+**Remarque** : Le {{< ui >}}Last used{{< /ui >}} horodatage est visible par tous les clients. [Audit Trail][22] étend la période de disponibilité de ces informations.
 
 ## Jetons client {#client-tokens}
 
 Pour des raisons de sécurité, les clés d'API ne peuvent pas être utilisées pour envoyer des données depuis un navigateur, une application mobile ou une application TV, car elles seraient exposées côté client. Au lieu de cela, les applications destinées aux utilisateurs finaux utilisent des jetons client pour envoyer des données à Datadog.
 
- Plusieurs types de clients doivent utiliser un token client pour envoyer des données. Par exemple :
+ Plusieurs types de clients doivent utiliser un token client pour envoyer des données. Par exemple :
 - Les collecteurs de logs pour [navigateur web][8], [Android][9], [iOS][10], [React Native][11], [Flutter][12] et [Roku][13] soumettent des logs.
 - Les applications [Real User Monitoring][14] soumettent des événements et des logs.
 
 Les jetons client sont uniques à votre organisation. Pour gérer vos jetons client, accédez à {{< ui >}}Organization Settings{{< /ui >}}, puis cliquez sur l'onglet {{< ui >}}Client Tokens{{< /ui >}}.
 
-**Remarque** : Lorsqu'un utilisateur ayant créé un jeton client est désactivé, le jeton client reste actif.
+**Remarque** : Lorsqu'un utilisateur ayant créé un jeton client est désactivé, le jeton client reste actif.
 
 ## Ajouter une clé d'API ou un jeton client {#add-an-api-key-or-client-token}
 
-Pour ajouter une clé Datadog API ou un token client, procédez comme suit :
+Pour ajouter une clé Datadog API ou un token client, procédez comme suit :
 
 1. Accédez aux paramètres de l'organisation, puis cliquez sur l'onglet [**API keys**][1] ou [**Client Tokens**][15].
 2. Cliquez sur le bouton {{< ui >}}New Key{{< /ui >}} ou {{< ui >}}New Client Token{{< /ui >}}, selon ce que vous créez.
@@ -95,7 +99,7 @@ Pour ajouter une clé Datadog API ou un token client, procédez comme suit :
 
 Pour révoquer une clé Datadog API, accédez à la liste des clés et cliquez sur l'icône {{< ui >}}Revoke{{< /ui >}} {{< img src="icons/delete.png" inline="true" style="width:14px;">}} icône à côté de la clé. Pour supprimer un jeton client, accédez à la liste des jetons et cliquez sur l'icône {{< ui >}}Delete{{< /ui >}} {{< img src="icons/delete.png" inline="true" style="width:14px;">}} à côté du jeton.
 
-Une clé d'API révoquée reste dans la liste avec un statut {{< ui >}}Revoked{{< /ui >}} pendant 7 jours, période durant laquelle vous pouvez la restaurer. Consultez [Annuler la révocation d'une clé d'API](#unrevoke-an-api-key). Les jetons client ne prennent pas en charge cette fenêtre de restauration ; une fois qu'un jeton client est supprimé, il ne peut pas être récupéré.
+Une clé d'API révoquée reste dans la liste avec un statut {{< ui >}}Revoked{{< /ui >}} pendant 7 jours, période durant laquelle vous pouvez la restaurer. Consultez [Annuler la révocation d'une clé d'API](#unrevoke-an-api-key). Les jetons client ne prennent pas en charge cette fenêtre de restauration ; une fois qu'un jeton client est supprimé, il ne peut pas être récupéré.
 
 ## Annuler la révocation d'une clé d'API {#unrevoke-an-api-key}
 
@@ -138,13 +142,13 @@ Comme les clés d'API et les clés d'application ont une longue durée de vie et
 
 Pour supprimer une clé d'application Datadog, accédez à [**Paramètres de l'organisation** > **Clés d'application**][2]. Si vous disposez de l'[autorisation][3] de créer et de gérer des clés d'application, vous pouvez voir vos propres clés et cliquer sur {{< ui >}}Revoke{{< /ui >}} à côté de la clé que vous souhaitez révoquer. Si vous disposez de l'autorisation de gérer toutes les clés d'application de l'organisation, vous pouvez rechercher la clé que vous souhaitez révoquer et cliquer sur {{< ui >}}Revoke{{< /ui >}} à côté de celle-ci.
 
-**Remarque** : La révocation d'une clé d'application est permanente. La fenêtre de restauration de 7 jours décrite dans [Annuler la révocation d'une clé d'API](#unrevoke-an-api-key) s'applique uniquement aux clés d'API.
+**Remarque** : La révocation d'une clé d'application est permanente. La fenêtre de restauration de 7 jours décrite dans [Annuler la révocation d'une clé d'API](#unrevoke-an-api-key) s'applique uniquement aux clés d'API.
 
 ## Délai de propagation des clés et cohérence éventuelle {#key-propagation-delay-and-eventual-consistency}
 
 Les clés d'API et d'application de Datadog suivent un modèle de cohérence éventuelle. En raison de la nature distribuée des systèmes de Datadog, les mises à jour des clés, telles que la création et la révocation, peuvent prendre quelques secondes pour se propager complètement.
 
-En conséquence :
+En conséquence :
 
 - N'utilisez pas immédiatement les nouvelles clés d'API ou d'application dans des flux de travail critiques. Laissez une courte période (quelques secondes) pour la propagation. Vous pouvez mettre en œuvre une stratégie de nouvelle tentative avec un backoff exponentiel court pour gérer les erreurs transitoires pendant la fenêtre de propagation.
 - Pour valider si une clé d'API est active et utilisable, appelez l'endpoint [/api/v1/validate][16].
@@ -180,7 +184,7 @@ Pour des raisons de sécurité, Datadog ne transfère pas les clés d'applicatio
 
 Si une clé privée a été compromise ou exposée publiquement, des mesures doivent être prises aussi rapidement que possible pour garantir la sécurité de votre compte. La suppression du fichier contenant la clé d'un site public tel que GitHub **ne garantit pas** qu'il n'a pas déjà été consulté par une tierce partie.
 
-Suivez ces étapes pour protéger votre compte :
+Suivez ces étapes pour protéger votre compte :
 
 **Remarque :** La révocation d'une clé active peut avoir un impact sur vos services. Si l'étendue de l'utilisation est vaste ou indéterminée, envisagez les étapes 2 à 5 **avant** de révoquer la clé concernée.
 

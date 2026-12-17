@@ -29,6 +29,9 @@ further_reading:
 - link: "https://www.datadoghq.com/blog/ambassador-browser-tests/"
   tag: "Blog"
   text: "How I helped my client scale their browser tests with Datadog"
+- link: "https://www.datadoghq.com/blog/lighthouse-audits-rum-synthetic-monitoring/"
+  tag: "Blog"
+  text: "Track Lighthouse scores alongside real-user data in Datadog"
 - link: "https://registry.terraform.io/providers/DataDog/datadog/latest/docs/resources/synthetics_test"
   tag: "External Site"
   text: "Create and manage Synthetic Browser Tests with Terraform"
@@ -354,7 +357,7 @@ The first time the extension is updated to a version requiring debugger permissi
 
 ## Permissions
 
-By default, only users with the [Datadog Admin and Datadog Standard roles][15] can create, edit, and delete Synthetic browser tests. To get create, edit, and delete access to Synthetic browser tests, upgrade your user to one of those two [default roles][15].
+By default, only users with the [Datadog Admin and Datadog Standard roles][21] can create, edit, and delete Synthetic browser tests. To get create, edit, and delete access to Synthetic browser tests, upgrade your user to one of those two [default roles][21].
 
 If you are using the [custom role feature][15], add your user to any custom role that includes `synthetics_read` and `synthetics_write` permissions.
 
@@ -375,9 +378,15 @@ Use [granular access control][17] to limit who has access to your test based on 
 
 | Access level | View test configuration | Edit test configuration | View test results | Run test  | View recording | Edit recording |
 | ------------ | ----------------------- | ----------------------- | ------------------| --------- | -------------- | -------------- |
-| No access    |                         |                         |                   |           |                |                |
-| Viewer       | {{< X >}}               |                         | {{< X >}}         |           | {{< X >}}      |                |
+| Viewer       | {{< X >}}               |                         | {{< X >}}         |           |                |                |
+| Runner       | {{< X >}}               |                         | {{< X >}}         | {{< X >}} |                |                |
 | Editor       | {{< X >}}               | {{< X >}}               | {{< X >}}         | {{< X >}} | {{< X >}}      | {{< X >}}      |
+
+Viewing or editing a recording opens the recorder, which requires Editor access. Viewers and Runners can see each step and its screenshots in test results.
+
+Only users with Editor access can delete the test or change who has access to it.
+
+Access levels apply on top of [role permissions][22]. To run a test, a user needs Runner or Editor access to the test and the `synthetics_write` permission. This applies to runs from the Datadog UI, the API, and CI pipelines.
 
 ## Further Reading
 
@@ -403,3 +412,5 @@ Use [granular access control][17] to limit who has access to your test based on 
 [18]: https://support.microsoft.com/en-us/edge/add-turn-off-or-remove-extensions-in-microsoft-edge
 [19]: /synthetics/guide/how-synthetics-monitors-trigger-alerts/
 [20]: /real_user_monitoring/application_monitoring/browser/optimizing_performance/#lighthouse-audits
+[21]: /account_management/rbac/#datadog-default-roles
+[22]: /account_management/rbac/permissions/

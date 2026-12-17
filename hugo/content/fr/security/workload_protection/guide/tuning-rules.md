@@ -1,7 +1,7 @@
 ---
 aliases:
 - /fr/security_platform/cloud_workload_security/guide/tuning-rules/
-- /fr/security_platform/cloud_security_management/guide/
+- /fr/security_platform/cloud_security_management/guide/tuning-rules/
 - /fr/security/cloud_security_management/guide/tuning-rules
 description: Meilleures pratiques pour créer des suppressions de signaux qui réduisent
   le bruit de Workload Protection sans perdre la couverture de détection.
@@ -19,7 +19,7 @@ Du point de vue de la gestion des risques, une suppression basée sur un nombre 
 
 ### Activité de processus {#process-activity}
 
-Clés communes :
+Clés communes :
 - `@process.args`
 - `@process.executable.name`
 - `@process.group`
@@ -37,7 +37,7 @@ Pour déterminer si un processus est légitime, examinez son processus parent da
 
 Généralement, il suffit de baser votre suppression sur le processus parent et sur les attributs indésirables du processus.
 
-Exemples de combinaisons :
+Exemples de combinaisons :
 - `@process.args`
 - `@process.executable.group`
 - `@process.parent.executable.comm`
@@ -54,7 +54,7 @@ Supposons que vous souhaitiez supprimer complètement le bruit de tous les signa
 
 Pour personnaliser la suppression en lien avec les activités des fichiers, focalisez-vous sur des attributs qui comportent des informations précises sur vos charges de travail, le fichier en question et le processus accédant au fichier.
 
-Clés communes :
+Clés communes :
 - Étiquettes de charge de travail :
   - `kube_container_name`
   - `kube_service`
@@ -77,7 +77,7 @@ Clés communes :
 
 Pour déterminer une activité malveillante réelle lors de l'inspection d'un signal, vérifiez si le contexte dans lequel le processus accède au fichier et le modifie est attendu. Pour éviter de supprimer des comportements voulus sur des fichiers dans l'ensemble de votre infrastructure, vous devriez toujours disposer d'une combinaison qui rassemble toutes les informations contextuelles pertinentes à partir des clés communes listées ci-dessus.
 
-Exemples de combinaisons :
+Exemples de combinaisons :
   - `@process.args`
   - `@process.executable.path`
   - `@process.user`
@@ -90,7 +90,7 @@ Exemples de combinaisons :
 
 La surveillance de l'activité réseau vérifie le trafic DNS et vise à détecter les comportements suspects susceptibles de compromettre votre réseau de serveurs. Lors de la vérification des requêtes effectuées auprès de votre serveur DNS par certaines adresses IP, il peut être déclenché par des accès bénins provenant d'un ensemble connu d'adresses IP, telles que des adresses IP de réseau privé ou des adresses IP de réseau cloud.
 
-Clés communes :
+Clés communes :
 - Processus :
   - `@process.args`
   - `@process.executable.group`
@@ -105,7 +105,7 @@ Clés communes :
 
 Lorsqu'une application locale établit des connexions pour résoudre un nom DNS, il convient de vérifier en priorité la liste des adresses IP qui ont provoqué la recherche, ainsi que la requête DNS.
 
-Exemples de combinaisons :
+Exemples de combinaisons :
   - `@network.ip/port`
   - `@network.destination.ip/port`
   - `@dns.question.*`
@@ -114,7 +114,7 @@ Exemples de combinaisons :
 
 Avec les signaux liés au noyau, le bruit provient généralement de la logique de votre charge de travail ou de vulnérabilités associées à une certaine version du noyau. Prenez en compte les attributs suivants avant de décider ce qu'il faut supprimer :
 
-Clés communes :
+Clés communes :
 - Processus
   - `@process.args`
   - `@process.executable.group`

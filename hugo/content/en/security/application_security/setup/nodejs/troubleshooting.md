@@ -64,6 +64,54 @@ If you don't see AAP threat information in the [Trace and Signals Explorer][1] f
    - Check for syntax errors in your tracer configuration.
    - Verify that the tracer is being imported correctly.
 
+### Exploit Prevention blocks return a 500 error on NestJS
+
+**Symptoms:** In a NestJS application, requests that Exploit Prevention blocks receive a 500 error instead of the block page, and the trace doesn't show the request as blocked.
+
+**Cause:** NestJS answers errors from its own exception layer before the tracer can replace the response with the block page.
+
+**Solution:** Register a global exception filter that rethrows the Datadog block error, so that the tracer sends the block page. This requires dd-trace-js 5.138.0 or 6.27.0 or later.
+
+```typescript
+import { ArgumentsHost, Catch } from '@nestjs/common'
+import { BaseExceptionFilter } from '@nestjs/core'
+
+// typeorm keeps the original error in driverError, sequelize in parent and original
+function isDatadogBlockError (err: any): boolean {
+  const errors = [err]
+  for (let i = 0; i < errors.length && i < 10; i++) {
+    const e = errors[i]
+    if (!e) continue
+    if (e.name === 'DatadogRaspAbortError') return true
+    errors.push(e.cause, e.driverError, e.parent, e.original)
+  }
+  return false
+}
+
+@Catch()
+export class RethrowDatadogBlockFilter extends BaseExceptionFilter {
+  catch (exception: unknown, host: ArgumentsHost) {
+    if (isDatadogBlockError(exception)) throw exception // the tracer answers with the block page
+    super.catch(exception, host)
+  }
+}
+```
+
+Register the filter in the root module, so that it applies to the whole application:
+
+```typescript
+import { Module } from '@nestjs/common'
+import { APP_FILTER } from '@nestjs/core'
+import { RethrowDatadogBlockFilter } from './rethrow-datadog-block.filter'
+
+@Module({
+  providers: [{ provide: APP_FILTER, useClass: RethrowDatadogBlockFilter }],
+})
+export class AppModule {}
+```
+
+If your application already has a catch-all exception filter, add the `isDatadogBlockError` check at the top of that filter instead. Other errors keep their usual response.
+
 ### Still having issues?
 
 If you're still experiencing problems:

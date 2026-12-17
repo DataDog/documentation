@@ -23,9 +23,9 @@ Use the {{< ui >}}Mobile and Third-Party Access{{< /ui >}} page under [Organizat
 ## Setup
 ### Permissions
 
-By default, users with the [Datadog Admin role][2] can access the Mobile and Third-Party Access page. If your organization has [custom roles][3] defined, add your user to any custom role with the `org_authorized_apps_read` and `org_authorized_apps_write` permissions.
+By default, users with the [Datadog Admin role][2] can access the Mobile and Third-Party Access page. If your organization has [custom roles][3] defined, add your user to any custom role with the {{< ui >}}Org Management{{< /ui >}} (`org_management`) permission.
 
-Only users with the Datadog Admin role or the `org_authorized_apps_read` and `org_authorized_apps_write` permissions can manage OAuth applications on this page, such as disabling applications or revoking OAuth access for a user.
+Only users with the Datadog Admin role or the {{< ui >}}Org Management{{< /ui >}} (`org_management`) permission can manage OAuth applications on this page, such as disabling applications or revoking OAuth access for a user.
 
 ### Enable
 

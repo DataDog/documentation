@@ -85,11 +85,19 @@ Attribution determines whose limit applies to a given unit of AI usage, and who 
 | [Bits Chat][1] | All Bits Chat usage, including chats inside an investigation, rolls up to the email address of the user interacting with Bits Chat. |
 | [Bits Investigation][2] | Manually started investigations roll up to the email address of the user who initiated the action.<br>Investigations started through the API roll up to the user or service account that owns the API key, and count toward that account's limits.<br>Automatically triggered investigations (for example, from a monitor firing) roll up to **Autonomous Agents**. |
 | [Bits Code][3] | All Bits Code usage rolls up to the email address of the user interacting with Bits Code. |
-| [Bits Agent Builder][4] | Agent runs for workflows roll up to the email address of the user who created the workflow.<br>Agent runs for workflows created by service accounts roll up to **Autonomous Agents**, and are also broken out by the individual service account. |
+| [Bits Agent Builder][4] | Agent runs for workflows roll up to the identity in the workflow's [{{< ui >}}Run as{{< /ui >}}][14] setting: {{< ui >}}Owner{{< /ui >}}, {{< ui >}}Initiator{{< /ui >}} (the user who triggered the run), or {{< ui >}}Service Account{{< /ui >}}.<br>Agent runs that use a service account roll up to **Autonomous Agents** and count toward that service account's limits. Their usage is also broken out by the individual service account. |
 
 ## Get alerted before reaching a limit
 
 To get notified before users reach their limit, use the AI Credits [usage metrics][10], grouped by `user_handle`, in a [metric monitor][9].
+
+## Temporary credit grants
+
+Users approaching their monthly AI Credit limit can request a temporary increase from the personal AI Credit usage view. Each request requires a justification.
+
+Admins can enable notifications for new requests and specify the email recipients and Slack channels that receive them.
+
+Datadog notifies the requester when an approved grant increases their limit. The grant expires at the start of the next usage month, and the user's standard monthly limit applies. To submit or manage requests programmatically, use the preview endpoints in the [Usage Metering API][15].
 
 ## Further reading
 
@@ -108,3 +116,5 @@ To get notified before users reach their limit, use the AI Credits [usage metric
 [11]: /account_management/rbac/
 [12]: /account_management/org_settings/service_accounts/
 [13]: /database_monitoring/bits_database_optimization/
+[14]: /actions/workflows/access_and_auth/#workflow-identity
+[15]: /api/latest/usage-metering/

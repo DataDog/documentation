@@ -49,7 +49,7 @@ Create an [Azure storage account][13] if you don't already have one.
 
 #### Connect the Azure container to Datadog Log Archives
 
-If you enable Archive Search on the destination and deploy the pipeline from the Observability Pipelines UI, skip this section. If your prefix uses [template prefixes](#using-template-syntax-for-dynamic-partitioning), complete the manual setup below for each resolved path value you want to search.
+If you enable Archive Search on the destination and deploy the pipeline from the Observability Pipelines UI, skip this section.
 
 1. Navigate to Datadog [Log Forwarding][16].
 1. Click **New archive**.
@@ -101,9 +101,9 @@ Enter a prefix that you want to apply to all key objects.
 
 #### Archive Search
 
-Toggle on {{< ui >}}Enable for Archive Search{{< /ui >}} to search stored logs with [Archive Search][18]. Then select the Azure client Datadog uses to [read the container][19]. Datadog creates the Log Archive after you deploy the pipeline.
+Toggle on {{< ui >}}Enable for Archive Search{{< /ui >}} to search stored logs with [Archive Search][18], then select the Azure client Datadog uses to [read the container][19]. Datadog creates the Log Archive when you deploy the pipeline from the Observability Pipelines UI.
 
-**Note**: {{< ui >}}Enable for Archive Search{{< /ui >}} isn't available for prefixes that use [template syntax](#using-template-syntax-for-dynamic-partitioning).
+**Note**: [Template prefixes](#using-template-syntax-for-dynamic-partitioning) must use top-level log fields.
 
 ## Using template syntax for dynamic partitioning
 
@@ -111,11 +111,7 @@ When you set up Azure Storage destination, you can use [template syntax][6] in t
 
 {{< img src="observability_pipelines/destinations/azure_storage_prefix_template.png" alt="The Azure Storage destination with the Prefix field set to {{service}}/." style="width:60%;" >}}
 
-Because you can't [enable Archive Search](#archive-search) with a templated prefix, you must manually create a Datadog [Log Archive][16] for each attribute value. See [Connect the Azure container to Datadog Log Archives](#connect-the-azure-container-to-datadog-log-archives) for instructions. Enter the attribute value in the {{< ui >}}Path{{< /ui >}} field, such as `/web-store/`, when you create the Log Archive.
-
-{{< img src="observability_pipelines/destinations/azure_storage_path_template.png" alt="The Configure Bucket page with the Path field set to /web-store/." style="width:60%;" >}}
-
-If the {{< ui >}}Prefix{{< /ui >}} field for the Azure Storage destination is `{{service}}/` and the Log Archive {{< ui >}}Path{{< /ui >}} is `/web-store/`, the archived log files are stored as `/web-store/<date>/<hour>/<filename>`.
+Archive Search for template prefixes is in Preview. To use it, turn on {{< ui >}}Enable for Archive Search{{< /ui >}} and deploy the pipeline from the UI. See [Search archives with dynamic paths][21].
 
 ## Secret defaults
 
@@ -170,3 +166,4 @@ A batch of events is flushed when one of these parameters is met. See [Destinati
 [17]: /logs/log_configuration/archives/?tab=awss3#advanced-settings
 [18]: /logs/explorer/archive_search/
 [19]: /logs/explorer/archive_search/?tab=azurestorage#cloud-specific-permissions
+[21]: /logs/explorer/archive_search/#search-observability-pipelines-archives-with-dynamic-paths

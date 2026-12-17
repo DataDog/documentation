@@ -201,13 +201,13 @@ Après avoir sélectionné la destination Microsoft Sentinel dans l'interface ut
 
 ## Comment fonctionne la destination {#how-the-destination-works}
 
-### Traitement par lots d'événements {#event-batching}
+### Regroupement d'événements {#event-batching}
 
 Un lot d'événements est vidé lorsque l'un de ces paramètres est atteint. Consultez [Regroupement d'événements par destination][2] pour plus d'informations.
 
 | Nombre maximal d'événements | Taille maximale (Mo) | Délai d'attente (secondes)   |
 |----------------|-------------------|---------------------|
-| Aucun           | 10                | 1                   |
+| Aucun           | 1                 | 1                   |
 
 [1]: https://app.datadoghq.com/observability-pipelines
 [2]: /fr/observability_pipelines/destinations/#event-batching

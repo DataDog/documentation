@@ -37,7 +37,7 @@ aliases:
 
 Bits Chat helps you search and act across Datadog using natural language. Ask it to investigate an incident, explore your telemetry, build a dashboard, or query your data with DDSQL, and it answers in a conversational chat instead of sending you to build the query yourself.
 
-Bits Chat is available in the Datadog web application, the mobile app, Slack, and Microsoft Teams. See [Use Bits Chat][1] to open it from each surface.
+Bits Chat is available in the Datadog web application, the mobile app, Slack, and Microsoft Teams. See [Use Bits Chat][1] to open it from each surface. To use Bits Chat in your terminal, try [Bits CLI][5].
 
 {{< img src="bits_ai/getting_started/bits_assistant_full_page.png" alt="Full-page Bits Chat interface with suggested tasks" style="width:100%;">}}
 
@@ -74,6 +74,12 @@ Chats are private by default. To share one, click {{< ui >}}...{{< /ui >}} > {{<
 
 Shared links expire automatically (see the expiration date in the {{< ui >}}Share Chat{{< /ui >}} dialog). To stop sharing, open {{< ui >}}Share Chat{{< /ui >}} and select {{< ui >}}Private Chat{{< /ui >}}.
 
+## Turbo mode
+
+In the Datadog web application, Bits Chat has two modes, {{< ui >}}Standard{{< /ui >}} and {{< ui >}}Turbo{{< /ui >}}. Turbo mode returns faster responses of the same quality. A Turbo response can consume up to twice as many [AI Credits][6] as a Standard response. To switch modes, select {{< ui >}}Standard{{< /ui >}} or {{< ui >}}Turbo{{< /ui >}} in the chat input.
+
+Turbo usage counts as Bits Chat usage, toward the same [AI Credit limits][7] as Standard usage. The `datadog.estimated_usage.bits_chat.ai_credits` metric has no tag that separates Turbo usage from Standard usage.
+
 ## Reports
 
 The Bits Chat Reports page provides visibility into how your organization uses Bits Chat. Go to [**Bits AI** > **Chat** > **Reports**][4] to view:
@@ -91,3 +97,6 @@ Use these insights to understand adoption patterns, identify power users for bes
 [2]: /account_management/rbac/?tab=datadogapplication#update-a-role
 [3]: https://app.datadoghq.com/ask
 [4]: https://app.datadoghq.com/ask/usage
+[5]: /bits_ai/bits_chat/bits_cli/
+[6]: /account_management/billing/ai_credits/
+[7]: /account_management/billing/ai_credit_limits/

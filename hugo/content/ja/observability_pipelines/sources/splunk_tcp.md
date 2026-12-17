@@ -22,13 +22,11 @@ Observability Pipelines の Splunk Heavy および Universal Forwarders (TCP) �
 
 <div class="alert alert-danger">シークレット管理の場合: Splunk TCP アドレスの識別子、および該当する場合は TLS キーパスの識別子のみを入力してください。実際の値は<b>入力しない</b>でください。</div>
 
-[パイプラインをセットアップ][1] する際に、このソースをセットアップします。パイプラインのセットアップは、[UI][2] で、[API][3] を使用して、または [Terraform][4] で行えます。このセクションの手順は、UI でソースをセットアップするためのものです。
+[パイプラインをセットアップ][1]する際に、このソースをセットアップします。パイプラインのセットアップは、[UI][2] で、[API][3] を使用して、または [Terraform][4] で行えます。このセクションの手順は、UI でソースをセットアップするためのものです。
 
 パイプライン UI で Splunk TCP ソースを選択した後、Splunk TCP アドレスの識別子を入力します。空白のままにすると、[デフォルト](#secret-defaults)が使用されます。
 
-**注**:
-- デフォルトでは、Splunk TCP ソースはイベントのサイズを制限しません。形式が正しくない接続や無期限に開いたままの接続など、無制限のメモリ消費を防ぐには、環境変数 `DD_OP_SPLUNK_TCP_MAX_FRAME_LENGTH` を使用して最大フレーム長をバイト単位で設定します。
-- シークレット識別子を入力してから環境変数を使用することを選択した場合、環境変数は入力された識別子となり、`DD_OP_` が前に付加されます。たとえば、パスワード識別子に <code>PASSWORD_1</code> と入力した場合、そのパスワードの環境変数は `DD_OP_PASSWORD_1` となります。
+{{% observability_pipelines/secrets_env_var_note %}}
 
 ### オプション設定 {#optional-settings}
 
@@ -42,7 +40,21 @@ Observability Pipelines の Splunk Heavy および Universal Forwarders (TCP) �
 
 {{% observability_pipelines/tls_settings_mtls %}}
 
-## シークレットのデフォルト{#secret-defaults}
+### 環境変数で構成された設定 {#settings-configured-with-environment-variables}
+
+#### コネクション制限 {#connection-limit}
+
+デフォルトでは、Splunk TCP ソースはコネクション数を制限しません。最大コネクション数を設定するには、環境変数 `DD_OP_SPLUNK_TCP_CONNECTION_LIMIT` を設定します。変数が設定されていないか `0` に設定されている場合、制限はありません。
+
+#### 最大フレーム長 {#maximum-frame-length}
+
+デフォルトでは、Splunk TCP ソースはイベントのサイズを制限しません。不正な形式のコネクションや無期限に開いたままのコネクションなどによる無制限のメモリ消費を防ぐには、環境変数 `DD_OP_SPLUNK_TCP_MAX_FRAME_LENGTH` を最大フレーム長 (バイト単位) に設定します。
+
+#### TCP キープアライブ {#tcp-keepalive}
+
+TCP キープアライブはデフォルトで有効になっており、アイドル時間は 60 s です。これは、クライアントがコネクションを閉じずに切断した場合に、機能しなくなったコネクションを検出するのに役立ちます。アイドル時間を変更するには、環境変数 `DD_OP_SPLUNK_TCP_KEEPALIVE_TIME_SECS` を秒数に設定します。
+
+## シークレットのデフォルト {#secret-defaults}
 
 {{% observability_pipelines/set_secrets_intro %}}
 

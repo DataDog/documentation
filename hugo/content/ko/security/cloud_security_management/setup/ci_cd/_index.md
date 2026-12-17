@@ -4,7 +4,7 @@ further_reading:
 - link: /security/cloud_security_management/vulnerabilities
   tag: 설명서
   text: Cloud Security Vulnerabilities
-- link: /infrastructure/containers/container_images
+- link: /containers/monitoring/container_images
   tag: 설명서
   text: Container Images 조회
 - link: /security/cloud_security_management/setup/agent
@@ -185,10 +185,6 @@ datadog-security-cli image myapp:latest --output json
 
 ## Dockerfile을 취약성과 연결 {#link-dockerfile-to-vulnerabilities}
 
-<div class="alert alert-info">
-Dockerfile을 취약성과 연결하는 기능은 CI/CD에서 Datadog Security CLI로 스캔할 때만 지원됩니다. 이 기능은 Datadog Agent 또는 에이전트리스 스캔으로 스캔한 이미지에는 사용할 수 없습니다.
-</div>
-
 Datadog이 탐지된 취약성을 소스 코드(Dockerfile)와 연결할 수 있도록 컨테이너 이미지를 빌드할 때 특정 **OCI 이미지 주석**을 포함해야 합니다.
 
 이를 통해 Datadog은 다음을 수행할 수 있습니다.
@@ -274,16 +270,10 @@ CLI가 이미지를 찾을 수 없는 경우 다음 단계를 따르세요.
 {{< partial name="whats-next/whats-next.html" >}}
 
 [1]: /ko/security/cloud_security_management/vulnerabilities
-[2]: /ko/security/code_security/software_composition_analysis/
 [3]: https://app.datadoghq.com/security/csm/vm
 [4]: /ko/account_management/api-app-keys/#api-keys
 [5]: /ko/account_management/api-app-keys/#application-keys
 [6]: /ko/getting_started/site/
-[7]: /ko/integrations/github/#link-a-repository-in-your-organization-or-personal-account
-[8]: /ko/integrations/guide/source-code-integration
-[9]: /ko/security/code_security/dev_tool_int/github_pull_requests
-[10]: /ko/integrations/gitlab-source-code/#setup
-[11]: /ko/integrations/azure-devops-source-code/#setup
 [12]: /ko/security/cloud_security_management/troubleshooting/vulnerabilities/
 [13]: /ko/help/
 [14]: https://specs.opencontainers.org/image-spec/annotations/
