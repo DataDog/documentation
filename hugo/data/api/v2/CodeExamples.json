@@ -2241,6 +2241,11 @@
     },
     {
       "group": "observability_pipelines",
+      "suffix": "_2189503125",
+      "description": "Validate an observability pipeline with HTTP server source client_identity inline allowlist returns \"OK\" response"
+    },
+    {
+      "group": "observability_pipelines",
       "suffix": "_3087999119",
       "description": "Validate an observability pipeline with HTTP server source headers returns \"OK\" response"
     },
@@ -2288,6 +2293,11 @@
       "group": "observability_pipelines",
       "suffix": "_1130701356",
       "description": "Validate an observability pipeline with Splunk HEC source valid_tokens returns \"OK\" response"
+    },
+    {
+      "group": "observability_pipelines",
+      "suffix": "_7612739",
+      "description": "Validate an observability pipeline with Splunk TCP source client_identity allowlist file returns \"OK\" response"
     },
     {
       "group": "observability_pipelines",
