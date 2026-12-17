@@ -186,7 +186,15 @@ Attach the parameter mapping that injects the headers:
 
 ## Optional headers
 
-The Java, Node.js, and Python tracers read the following optional headers and add their values to the inferred span. Add them to the same header mapping as the required headers. Go, .NET, and PHP tracers don't read these headers for API Gateway.
+The Java, Node.js, and Python tracers read the following optional headers and add their values to the inferred span. Add them to the same header mapping as the required headers.
+
+These headers require the same tracer versions as `aws-httpapi`:
+
+- Java v1.61.0+
+- Node.js v5.90.0+ (v5 release line) or v6.0.0+
+- Python v4.2.0+
+
+Older versions still create the inferred span from the required headers but ignore the optional headers. Go, .NET, and PHP tracers don't read these headers for API Gateway.
 
 | Header | REST API (v1) value | HTTP API (v2) value | Effect |
 | ------ | ------------------- | ------------------- | ------ |
@@ -195,7 +203,14 @@ The Java, Node.js, and Python tracers read the following optional headers and ad
 | `x-dd-proxy-region` | `'<region>'` (static value, single quotes required) | `<region>` (static value) | Sets the `region` tag. |
 | `x-dd-proxy-resource-path` | `context.resourcePath` | Not available | Sets a templated `http.route` and resource name, for example `/users/{id}` instead of `/users/123`. |
 
-When you send both `x-dd-proxy-api-id` and `x-dd-proxy-region`, the tracer also sets `dd_resource_key` to the API's ARN.
+When you send both `x-dd-proxy-api-id` and `x-dd-proxy-region`, the tracer also sets `dd_resource_key` to the API's ARN. The ARN type depends on the value of `x-dd-proxy`, not on the type of API:
+
+| `x-dd-proxy` value | `dd_resource_key` |
+| ------------------ | ----------------- |
+| `aws-apigateway` | `arn:aws:apigateway:<region>::/restapis/<api-id>` (REST API) |
+| `aws-httpapi` | `arn:aws:apigateway:<region>::/apis/<api-id>` (HTTP API) |
+
+An HTTP API might keep `x-dd-proxy` set to `aws-apigateway` because a service behind it uses a tracer that doesn't support `aws-httpapi`. The tracer then builds a REST API ARN that doesn't match the HTTP API. In that case, don't send `x-dd-proxy-region`. Without it, the tracer sets neither `dd_resource_key` nor the `region` tag, but still sets the `apiid` and `account_id` tags.
 
 **Note**: `x-dd-proxy-resource-path` is supported for REST APIs (v1) only. HTTP APIs have no `$context.resourcePath` variable, and `$context.routeKey` includes the HTTP method (for example, `GET /items/{id}`) or is `$default`, so it isn't a valid value for this header.
 
