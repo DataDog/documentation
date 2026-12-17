@@ -116,3 +116,9 @@ entries:
     operations:
       - GetDeploymentGatesEvaluationResult
     title: Document recommendation in the deployment gate evaluation result
+  - change_type: modified
+    date: '2026-12-16'
+    link: https://github.com/DataDog/documentation/pull/42846
+    operations:
+      - GetDeploymentGatesEvaluationResult
+    title: Document root causes in the deployment gate evaluation result

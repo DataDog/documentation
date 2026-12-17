@@ -247,3 +247,12 @@ entries:
       - ExportFeatureFlagHistory
       - ListFeatureFlagHistory
     title: Fix the 403 response schema for feature flag history
+  - change_type: modified
+    date: '2026-12-15'
+    link: https://github.com/DataDog/documentation/pull/42660
+    operations:
+      - CreateFeatureFlagsEnvironment
+      - DeleteFeatureFlagsEnvironment
+      - GetFeatureFlagsEnvironment
+      - UpdateFeatureFlagsEnvironment
+    title: Add Terraform support for Feature Flags environments

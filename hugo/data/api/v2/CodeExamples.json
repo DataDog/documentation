@@ -1343,6 +1343,20 @@
       "description": "Update organization handle returns \"OK\" response"
     }
   ],
+  "CreateTelemetryQuota": [
+    {
+      "group": "governance_console",
+      "suffix": "",
+      "description": "Create a telemetry quota returns \"Created\" response"
+    }
+  ],
+  "UpdateTelemetryQuota": [
+    {
+      "group": "governance_console",
+      "suffix": "",
+      "description": "Update a telemetry quota returns \"OK\" response"
+    }
+  ],
   "UpdateIPAllowlist": [
     {
       "group": "ip_allowlist",
@@ -2030,6 +2044,11 @@
     },
     {
       "group": "monitors",
+      "suffix": "_3275365876",
+      "description": "Create a monitor notification rule with dynamic recipients returns \"OK\" response"
+    },
+    {
+      "group": "monitors",
       "suffix": "_292428701",
       "description": "Create a monitor notification rule with rule options returns \"OK\" response"
     },
@@ -2073,6 +2092,11 @@
       "group": "monitors",
       "suffix": "_1400905713",
       "description": "Update a monitor notification rule with conditional_recipients returns \"OK\" response"
+    },
+    {
+      "group": "monitors",
+      "suffix": "_3354271235",
+      "description": "Update a monitor notification rule with dynamic recipients returns \"OK\" response"
     },
     {
       "group": "monitors",
@@ -2512,6 +2536,13 @@
       "description": "Search RUM events returns \"OK\" response with pagination"
     }
   ],
+  "UpdateRUMGeoIPProcessing": [
+    {
+      "group": "rum",
+      "suffix": "",
+      "description": "Update GeoIP processing configuration returns \"OK\" response"
+    }
+  ],
   "UpdateRUMApplication": [
     {
       "group": "rum",
@@ -2928,6 +2959,18 @@
       "description": "Create a due date rule returns \"Successfully created the due date rule\" response"
     }
   ],
+  "CreateSecurityFindingsNotificationRule": [
+    {
+      "group": "security_monitoring",
+      "suffix": "",
+      "description": "Create a findings notification rule returns \"Successfully created the notification rule\" response"
+    },
+    {
+      "group": "security_monitoring",
+      "suffix": "_1558981843",
+      "description": "Create a findings notification rule with dynamic routing returns \"Successfully created the notification rule\" response"
+    }
+  ],
   "CreateSecurityFindingsAutomationMuteRule": [
     {
       "group": "security_monitoring",
@@ -3211,6 +3254,13 @@
       "group": "security_monitoring",
       "suffix": "",
       "description": "Update a due date rule returns \"Successfully updated the due date rule\" response"
+    }
+  ],
+  "UpdateSecurityFindingsNotificationRule": [
+    {
+      "group": "security_monitoring",
+      "suffix": "",
+      "description": "Update a findings notification rule returns \"Successfully updated the notification rule\" response"
     }
   ],
   "UpdateSecurityFindingsAutomationMuteRule": [

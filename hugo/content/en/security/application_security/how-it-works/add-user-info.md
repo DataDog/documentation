@@ -1139,13 +1139,16 @@ To get started, navigate to the [Custom WAF Rule page][2] and click on {{< ui >}
 
 This will open a menu in which you may define your custom WAF rule. By selecting the {{< ui >}}Business Logic{{< /ui >}} category, you will be able to configure an event type (for instance, `users.password_reset`). You can then select the service you want to track, and a specific endpoint. You may also use the rule condition to target a specific parameter to identify the codeflow you want to _instrument_. When the condition matches, the library tags the trace and flags it to be forwarded to AAP. If you don't need the condition, you may set a broad condition to match everything.
 
-{{< img src="security/application_security/threats/custom-waf-rule-form.png" alt="Screenshot of the form that appear when you click on the Create New Rule button" style="width:50%;" >}}
+{{< img src="security/application_security/threats/custom-waf-rule-form.png" alt="Custom WAF rule form with the Business Logic category selected, showing the Rule type input and the Inferred Type from Endpoint toggle" style="width:50%;" >}}
+
+To track business activity across many endpoints with one broad rule, turn on {{< ui >}}Inferred Type from Endpoint{{< /ui >}} below the rule type input. Datadog then infers the event type for each matching request, so you don't need to pick one. When you [create the rule through the API][16], set `type` to `_auto` in the rule's `tags` object.
 
 Once saved, the rule is deployed to instances of the service that have Remote Configuration enabled.
 
 
 [1]: /tracing/guide/remote_config
 [2]: https://app.datadoghq.com/security/appsec/in-app-waf?config_by=custom-rules
+[16]: /api/latest/application-security/#create-a-waf-custom-rule
 
 ## Automatic user activity event tracking
 
