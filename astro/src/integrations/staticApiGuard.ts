@@ -11,8 +11,9 @@ import { isSitemapFile } from "../lib/sitemap/sitemapFiles";
  *   2. Containment guard — every emitted file must live under `api/` or
  *      `{fr,ja,ko,es}/api/` (Astro emits locale-prefixed output per directory,
  *      not `api/{lang}/...`). The exceptions are the sitemap files, which
- *      are at the root like any site's, and the llms.txt detail files for
- *      docs outside `api/`, which go in those docs' folders.
+ *      are at the root like any site's, the llms.txt detail files for
+ *      docs outside `api/`, which go in those docs' folders, and the product
+ *      docs' mobile nav data, `product-docs-nav.json`, at each locale's root.
  *   3. Coverage guard — the emitted category count clears a floor, so a spec
  *      parsing regression can't silently ship a near-empty tree that a
  *      `--delete` upload would then use to wipe out Hugo's ~170 categories.
@@ -142,6 +143,9 @@ export function findUnprerenderedApiRoutes(routes: RouteLike[]): string[] {
 
 // An llms.txt detail file in any folder, such as `tracing/part_1/llms.txt`.
 const LLMS_TXT_FILE = /^(?:[^/]+\/)+llms\.txt$/;
+// The product docs' mobile nav data, at each locale's root. See
+// `src/pages/[...lang]/product-docs-nav.json.ts`.
+const PRODUCT_DOCS_NAV_FILE = /^(?:(?:fr|ja|ko|es)\/)?product-docs-nav\.json$/;
 
 /** Returns any emitted file path that falls outside the `/api` containment. */
 export function findUncontainedPaths(filePaths: string[]): string[] {
@@ -149,7 +153,8 @@ export function findUncontainedPaths(filePaths: string[]): string[] {
     (filePath) =>
       !CONTAINED_PATH.test(filePath) &&
       !isSitemapFile(filePath) &&
-      !LLMS_TXT_FILE.test(filePath),
+      !LLMS_TXT_FILE.test(filePath) &&
+      !PRODUCT_DOCS_NAV_FILE.test(filePath),
   );
 }
 
@@ -242,7 +247,7 @@ export function staticApiGuard(
         if (uncontained.length > 0) {
           problems.push(
             `Containment guard: the following emitted files fall outside ` +
-              `api/ and {fr,ja,ko,es}/api/, and aren't allowed sitemap or llms.txt files:\n` +
+              `api/ and {fr,ja,ko,es}/api/, and aren't allowed sitemap, llms.txt, or product docs nav files:\n` +
               uncontained.map((filePath) => `  - ${filePath}`).join("\n"),
           );
         }
