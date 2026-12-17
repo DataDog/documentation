@@ -42,6 +42,9 @@ menu:
     - name: Log Management
       identifier: log_management_heading
       weight: 14000000
+    - name: BYOC
+      identifier: byoc_heading
+      weight: 14500000
     - name: Administration
       identifier: administration_heading
       weight: 15000000
@@ -5358,10 +5361,9 @@ menu:
       weight: 1411
     - name: BYOC for APM
       url: byoc-apm/
-      pre: upload-wui
-      parent: apm_heading
+      parent: byoc
       identifier: byoc_apm
-      weight: 15000
+      weight: 3
     - name: Continuous Profiler
       url: profiler/
       pre: profiling-1
@@ -8312,12 +8314,17 @@ menu:
       parent: log_troubleshooting
       identifier: log_troubleshooting_live_tail
       weight: 1201
-    - name: BYOC for Logs
+    - name: BYOC
       pre: upload-wui
+      url: byoc-logs/introduction/
+      parent: byoc_heading
+      identifier: byoc
+      weight: 10000
+    - name: BYOC for Logs
       url: byoc-logs/
-      parent: log_management_heading
+      parent: byoc
       identifier: cloudprem
-      weight: 30000
+      weight: 2
     - name: Introduction
       url: /byoc-logs/introduction/
       parent: cloudprem
@@ -8345,9 +8352,9 @@ menu:
       weight: 2
     - name: Install
       url: /byoc-logs/install/
-      parent: cloudprem
+      parent: byoc
       identifier: cloudprem_install
-      weight: 3
+      weight: 1
     - name: Amazon EKS
       url: /byoc-logs/install/aws_eks
       parent: cloudprem_install
@@ -8423,6 +8430,11 @@ menu:
       parent: cloudprem_operate
       identifier: cloudprem_operate_sizing
       weight: 600
+    - name: Operator Resource Configuration
+      url: /byoc-logs/operate/sizing/#operator-resource-configuration
+      parent: cloudprem_operate
+      identifier: cloudprem_operate_operator_resources
+      weight: 610
     - name: Object Storage Request Estimation
       url: /byoc-logs/operate/object_storage_requests
       parent: cloudprem_operate
