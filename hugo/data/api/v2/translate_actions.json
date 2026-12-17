@@ -823,7 +823,7 @@
     "request_schema_description": "Work item update attributes request"
   },
   "CommentCase": {
-    "description": "Add a comment to a work item.",
+    "description": "Add a comment to a work item. To reply to a thread, set `parent_cell_id`. You can also mention users with `mentioned_users_uuids`, link attachments already uploaded to the work item with `attachment_ids`, and store client metadata with `action_metadata`.",
     "summary": "Add a comment to a work item",
     "request_description": "Work item comment payload",
     "request_schema_description": "Work item comment request"
@@ -833,7 +833,7 @@
     "summary": "Delete work item comment"
   },
   "UpdateCaseComment": {
-    "description": "Updates the text content of an existing comment on a work item timeline. The comment is identified by its cell ID.",
+    "description": "Updates the text content of an existing comment on a work item timeline. To link attachments already uploaded to the work item, set `attachment_ids`. The comment is identified by its cell ID.",
     "summary": "Update work item comment",
     "request_description": "Work item update comment payload.",
     "request_schema_description": "Request payload for updating a comment on a work item timeline."
@@ -931,7 +931,7 @@
     "request_schema_description": "Work item update status request"
   },
   "ListCaseTimeline": {
-    "description": "Returns the timeline of events for a work item, including comments, status changes, and other activity. Supports pagination and sort order.",
+    "description": "Returns the timeline of events for a work item, including comments, status changes, and other activity. Supports pagination, sort order, and listing direct replies to a root timeline cell with `parent_cell_id`.",
     "summary": "Get work item timeline"
   },
   "UpdateCaseTitle": {
@@ -2895,6 +2895,12 @@
   "CreateGPUBenchmarkRun": {
     "description": "Start a run of a GPU inference benchmark on its current definition. The run executes asynchronously: poll it until its status is final. A benchmark runs one run or sweep at a time.",
     "summary": "Start a GPU benchmark run"
+  },
+  "ImportGPUBenchmarkRun": {
+    "description": "Import a GPU inference benchmark that you ran yourself with NVIDIA AIPerf 0.13 or later.\nSend its summary file, `profile_export_aiperf.json`, as the multipart field `file`. It can be\nat most 16 MiB. The run is recorded as `completed` on the benchmark's current definition, with\n`source` set to `imported`. Its `created_at` and `finished_at` are the file's `start_time` and\n`end_time`. Imported runs have the summary's numbers only: no metrics during the run, request\ndistributions or captured deployment configuration. When the run settings match, comparing an\nimported run with a run that was not imported reports `source_changed`, because they were\nmeasured from different networks.\n\nThe file is refused if it is not an AIPerf summary, comes from a cancelled run, has no successful\nrequest, or ends in the future. An organization can import the same file only once: importing it\nagain returns 409.",
+    "summary": "Import a GPU benchmark run",
+    "request_description": "",
+    "request_schema_description": "The multipart body of a run import."
   },
   "ListGPUBenchmarkSweeps": {
     "description": "List the load sweeps of a GPU inference benchmark, newest first, without their steps.",
