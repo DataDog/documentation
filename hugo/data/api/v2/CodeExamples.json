@@ -2536,6 +2536,13 @@
       "description": "Search RUM events returns \"OK\" response with pagination"
     }
   ],
+  "UpdateRUMGeoIPProcessing": [
+    {
+      "group": "rum",
+      "suffix": "",
+      "description": "Update GeoIP processing configuration returns \"OK\" response"
+    }
+  ],
   "UpdateRUMApplication": [
     {
       "group": "rum",
