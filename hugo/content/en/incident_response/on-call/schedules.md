@@ -28,7 +28,7 @@ The **Final Schedule** is composed of all layers. Lower layers take precedence o
 
 ### Maximum concurrent responders
 
-By default, only one person on a schedule is on call at a time: the person on the highest-priority layer with an active shift. Because lower layers take precedence over higher layers, the lowest layer in the schedule has the highest priority. To have more than one person on call at the same time, increase the schedule's maximum number of responders (`max_responders` in the API).
+By default, only one person on a schedule is on call at a time: the person on the highest-priority layer with an active shift. Because lower layers take precedence over higher layers, the lowest layer in the schedule has the highest priority. To have more than one person on call at the same time, increase the schedule's maximum number of responders. Set it in the schedule editor when you create or edit a schedule, or through the `max_responders` field in the API.
 
 The setting accepts a value between 1 and the number of layers in the schedule, and no greater than 10. The default is 1.
 
@@ -38,6 +38,8 @@ When the maximum is greater than 1, Datadog evaluates the layers from highest to
 - A user who is already on call through another layer counts only once. The slot stays open for the next user with an active shift.
 
 The maximum is a ceiling, not a floor: if fewer layers have active shifts, fewer people are on call.
+
+Overrides are not layers, so they do not count toward the layer limit. An override does not add a responder slot: an override for a specific person replaces that person during the override's time range.
 
 For example, a schedule has three layers and a maximum of two responders. The layers are numbered from the lowest layer (highest priority) to the highest layer (lowest priority). During a given shift:
 
@@ -49,7 +51,7 @@ Jordan goes on call from layer 1. Layer 2 is skipped because Jordan already coun
 
 You can change the maximum number of responders on an existing schedule. The schedule's history still shows who was on call at each point in time.
 
-Auto-scheduling is only available when the maximum number of responders is 1.
+Auto-scheduling, which generates a schedule's shifts automatically, is only available when the maximum number of responders is 1. If auto-scheduling is enabled, saving a change that sets the maximum above 1 returns an error; turn off auto-scheduling first.
 
 To retrieve everyone who is on call for a schedule through the API, use the [Get on-call responders for a schedule][7] endpoint (`GET /api/v2/on-call/schedules/<SCHEDULE_ID>/responders`). The [Get scheduled on-call user][8] endpoint, which returns a single user, is deprecated.
 
@@ -71,7 +73,7 @@ To retrieve everyone who is on call for a schedule through the API, use the [Get
 1. Select **Create**.
 
 ### Reference a schedule within an escalation policy
-To send a Page to the on-call person for a given schedule, reference the schedule within an escalation policy. When you create or edit an escalation policy, use the escalation step's **Notify** drop-down menu to search for and select your desired schedule. The escalation policy sends a Page to the person who is on-call when the Page is triggered.
+To send a Page to the on-call person for a given schedule, reference the schedule within an escalation policy. When you create or edit an escalation policy, use the escalation step's **Notify** drop-down menu to search for and select your desired schedule. The escalation policy sends a Page to everyone who is on call for the schedule when the Page is triggered.
 
 ### Overrides {#overrides}
 Overrides are modifications made to the scheduled on-call shifts. They can accommodate changes such as temporary shift adjustments and holidays.
