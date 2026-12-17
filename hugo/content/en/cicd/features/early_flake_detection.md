@@ -6,10 +6,10 @@ aliases:
   - /tests/flaky_test_management/early_flake_detection
   - /tests/flaky_tests/early_flake_detection/
 further_reading:
-  - link: "/tests"
+  - link: "/cicd/test_optimization/"
     tag: "Documentation"
     text: "Learn about Test Optimization"
-  - link: "/tests/flaky_test_management"
+  - link: "/cicd/features/flaky_tests/"
     tag: "Documentation"
     text: "Learn about Flaky Test Management"
   - link: "/pr_gates"
@@ -81,7 +81,7 @@ You can customize Early Flake Detection with the following environment variables
 
 The test framework compatibility is the same as [Test Optimization Compatibility][1], with the exception of `playwright`, which is only supported from `>=1.38.0`.
 
-[1]: /tests/setup/javascript/?tab=cloudciprovideragentless#compatibility
+[1]: /cicd/test_optimization/setup/javascript/?tab=cloudciprovideragentless#compatibility
 {{% /tab %}}
 
 {{% tab "Java" %}}
@@ -90,7 +90,7 @@ The test framework compatibility is the same as [Test Optimization Compatibility
 
 The test framework compatibility is the same as [Test Optimization Compatibility][2], with the exception of `Scala Weaver`.
 
-[2]: /tests/setup/java/#compatibility
+[2]: /cicd/test_optimization/setup/java/#compatibility
 {{% /tab %}}
 
 {{% tab ".NET" %}}
@@ -172,13 +172,13 @@ If the Datadog library can't fetch the full list of known tests, the Datadog lib
 {{< partial name="whats-next/whats-next.html" >}}
 
 [1]: /glossary/#flaky-test
-[2]: /tests/flaky_test_management
+[2]: /cicd/features/flaky_tests/
 [3]: https://2020.splashcon.org/details/splash-2020-oopsla/78/A-Large-Scale-Longitudinal-Study-of-Flaky-Tests
 [4]: /pr_gates/
 [5]: /pr_gates/setup
-[6]: /tests
+[6]: /cicd/test_optimization/
 [7]: https://app.datadoghq.com/ci/settings/ci-cd/repositories
-[8]: /tests/explorer/
+[8]: /cicd/features/legacy/test_explorer/
 [9]: /help/
 [10]: /account_management/billing/ci_visibility/#test-spans-generated-by-test-optimization-features
-[11]: /tests/flaky_management/code_annotations/
+[11]: /cicd/features/flaky_management/code_annotations/
