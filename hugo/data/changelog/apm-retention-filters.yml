@@ -28,3 +28,11 @@ entries:
       - ReorderApmRetentionFilters
     title: Remove a stray space in the RetentionFilterWithoutAttributes 
       description
+  - change_type: modified
+    date: '2026-12-15'
+    link: https://github.com/DataDog/documentation/pull/43004
+    operations:
+      - GetApmRetentionFilter
+      - ListApmRetentionFilters
+      - UpdateApmRetentionFilter
+    title: Add AI Guard filter type to APM retention filters

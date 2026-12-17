@@ -2029,6 +2029,84 @@ menu:
           - ListTagIndexingRules
         unstable: []
         order: 15
+    - name: Update a tag aggregation rule
+      url: /api/latest/metrics/update-a-tag-aggregation-rule/
+      identifier: metrics-update-a-tag-aggregation-rule
+      parent: metrics
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - UpdateTagAggregationRule
+        unstable:
+          - v2
+        order: 39
+    - name: Get a tag aggregation rule
+      url: /api/latest/metrics/get-a-tag-aggregation-rule/
+      identifier: metrics-get-a-tag-aggregation-rule
+      parent: metrics
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetTagAggregationRule
+        unstable:
+          - v2
+        order: 38
+    - name: Delete a tag aggregation rule
+      url: /api/latest/metrics/delete-a-tag-aggregation-rule/
+      identifier: metrics-delete-a-tag-aggregation-rule
+      parent: metrics
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - DeleteTagAggregationRule
+        unstable:
+          - v2
+        order: 40
+    - name: Create a tag aggregation rule
+      url: /api/latest/metrics/create-a-tag-aggregation-rule/
+      identifier: metrics-create-a-tag-aggregation-rule
+      parent: metrics
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - CreateTagAggregationRule
+        unstable:
+          - v2
+        order: 37
+    - name: List tag aggregation rules
+      url: /api/latest/metrics/list-tag-aggregation-rules/
+      identifier: metrics-list-tag-aggregation-rules
+      parent: metrics
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListTagAggregationRules
+        unstable:
+          - v2
+        order: 36
+    - name: List metric tag aggregation estimates
+      url: /api/latest/metrics/list-metric-tag-aggregation-estimates/
+      identifier: metrics-list-metric-tag-aggregation-estimates
+      parent: metrics
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListMetricTagAggregationEstimates
+        unstable:
+          - v2
+        order: 35
     - name: List metadata for multiple metrics
       url: /api/latest/metrics/list-metadata-for-multiple-metrics/
       identifier: metrics-list-metadata-for-multiple-metrics
@@ -10412,6 +10490,71 @@ menu:
         unstable:
           - v2
         order: 16
+    - name: Update an API data scanner
+      url: /api/latest/application-security/update-an-api-data-scanner/
+      identifier: application-security-update-an-api-data-scanner
+      parent: application-security
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - UpdateApplicationSecurityDataScanner
+        unstable:
+          - v2
+        order: 20
+    - name: Get an API data scanner
+      url: /api/latest/application-security/get-an-api-data-scanner/
+      identifier: application-security-get-an-api-data-scanner
+      parent: application-security
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetApplicationSecurityDataScanner
+        unstable:
+          - v2
+        order: 19
+    - name: Delete an API data scanner
+      url: /api/latest/application-security/delete-an-api-data-scanner/
+      identifier: application-security-delete-an-api-data-scanner
+      parent: application-security
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - DeleteApplicationSecurityDataScanner
+        unstable:
+          - v2
+        order: 21
+    - name: Create an API data scanner
+      url: /api/latest/application-security/create-an-api-data-scanner/
+      identifier: application-security-create-an-api-data-scanner
+      parent: application-security
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - CreateApplicationSecurityDataScanner
+        unstable:
+          - v2
+        order: 18
+    - name: List all API data scanners
+      url: /api/latest/application-security/list-all-api-data-scanners/
+      identifier: application-security-list-all-api-data-scanners
+      parent: application-security
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListApplicationSecurityDataScanners
+        unstable:
+          - v2
+        order: 17
     - name: Update a WAF Policy
       url: /api/latest/application-security/update-a-waf-policy/
       identifier: application-security-update-a-waf-policy
@@ -10684,6 +10827,75 @@ menu:
           - ListAuthNMappings
         unstable: []
         order: 4
+    - name: Azure OpenAI Integration
+      url: /api/latest/azure-openai-integration/
+      identifier: azure-openai-integration
+      generated: true
+    - name: Update an Azure OpenAI integration account
+      url: /api/latest/azure-openai-integration/update-an-azure-openai-integration-account/
+      identifier: azure-openai-integration-update-an-azure-openai-integration-account
+      parent: azure-openai-integration
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - UpdateAzureOpenAIIntegrationAccount
+        unstable:
+          - v2
+        order: 4
+    - name: Get an Azure OpenAI integration account
+      url: /api/latest/azure-openai-integration/get-an-azure-openai-integration-account/
+      identifier: azure-openai-integration-get-an-azure-openai-integration-account
+      parent: azure-openai-integration
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetAzureOpenAIIntegrationAccount
+        unstable:
+          - v2
+        order: 3
+    - name: Delete an Azure OpenAI integration account
+      url: /api/latest/azure-openai-integration/delete-an-azure-openai-integration-account/
+      identifier: azure-openai-integration-delete-an-azure-openai-integration-account
+      parent: azure-openai-integration
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - DeleteAzureOpenAIIntegrationAccount
+        unstable:
+          - v2
+        order: 5
+    - name: Create an Azure OpenAI integration account
+      url: /api/latest/azure-openai-integration/create-an-azure-openai-integration-account/
+      identifier: azure-openai-integration-create-an-azure-openai-integration-account
+      parent: azure-openai-integration
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - CreateAzureOpenAIIntegrationAccount
+        unstable:
+          - v2
+        order: 2
+    - name: List Azure OpenAI integration accounts
+      url: /api/latest/azure-openai-integration/list-azure-openai-integration-accounts/
+      identifier: azure-openai-integration-list-azure-openai-integration-accounts
+      parent: azure-openai-integration
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListAzureOpenAIIntegrationAccounts
+        unstable:
+          - v2
+        order: 1
     - name: Bits AI
       url: /api/latest/bits-ai/
       identifier: bits-ai
@@ -10728,6 +10940,136 @@ menu:
       url: /api/latest/bits-security-analyst/
       identifier: bits-security-analyst
       generated: true
+    - name: Update a skill
+      url: /api/latest/bits-security-analyst/update-a-skill/
+      identifier: bits-security-analyst-update-a-skill
+      parent: bits-security-analyst
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - UpdateSecurityAgentSkill
+        unstable:
+          - v2
+        order: 20
+    - name: Get a skill
+      url: /api/latest/bits-security-analyst/get-a-skill/
+      identifier: bits-security-analyst-get-a-skill
+      parent: bits-security-analyst
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetSecurityAgentSkill
+        unstable:
+          - v2
+        order: 19
+    - name: Delete a skill
+      url: /api/latest/bits-security-analyst/delete-a-skill/
+      identifier: bits-security-analyst-delete-a-skill
+      parent: bits-security-analyst
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - DeleteSecurityAgentSkill
+        unstable:
+          - v2
+        order: 21
+    - name: Create a skill
+      url: /api/latest/bits-security-analyst/create-a-skill/
+      identifier: bits-security-analyst-create-a-skill
+      parent: bits-security-analyst
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - CreateSecurityAgentSkill
+        unstable:
+          - v2
+        order: 18
+    - name: List skills
+      url: /api/latest/bits-security-analyst/list-skills/
+      identifier: bits-security-analyst-list-skills
+      parent: bits-security-analyst
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListSecurityAgentSkills
+        unstable:
+          - v2
+        order: 17
+    - name: Update a situational knowledge entry
+      url: /api/latest/bits-security-analyst/update-a-situational-knowledge-entry/
+      identifier: bits-security-analyst-update-a-situational-knowledge-entry
+      parent: bits-security-analyst
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - UpdateSecurityAgentSituationalKnowledge
+        unstable:
+          - v2
+        order: 15
+    - name: Get a situational knowledge entry
+      url: /api/latest/bits-security-analyst/get-a-situational-knowledge-entry/
+      identifier: bits-security-analyst-get-a-situational-knowledge-entry
+      parent: bits-security-analyst
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetSecurityAgentSituationalKnowledge
+        unstable:
+          - v2
+        order: 14
+    - name: Delete a situational knowledge entry
+      url: /api/latest/bits-security-analyst/delete-a-situational-knowledge-entry/
+      identifier: bits-security-analyst-delete-a-situational-knowledge-entry
+      parent: bits-security-analyst
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - DeleteSecurityAgentSituationalKnowledge
+        unstable:
+          - v2
+        order: 16
+    - name: Create a situational knowledge entry
+      url: /api/latest/bits-security-analyst/create-a-situational-knowledge-entry/
+      identifier: bits-security-analyst-create-a-situational-knowledge-entry
+      parent: bits-security-analyst
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - CreateSecurityAgentSituationalKnowledge
+        unstable:
+          - v2
+        order: 13
+    - name: List situational knowledge
+      url: /api/latest/bits-security-analyst/list-situational-knowledge/
+      identifier: bits-security-analyst-list-situational-knowledge
+      parent: bits-security-analyst
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListSecurityAgentSituationalKnowledge
+        unstable:
+          - v2
+        order: 12
     - name: Update outreach policy rules
       url: /api/latest/bits-security-analyst/update-outreach-policy-rules/
       identifier: bits-security-analyst-update-outreach-policy-rules
@@ -10845,6 +11187,32 @@ menu:
         unstable:
           - v2
         order: 1
+    - name: Update the global knowledge
+      url: /api/latest/bits-security-analyst/update-the-global-knowledge/
+      identifier: bits-security-analyst-update-the-global-knowledge
+      parent: bits-security-analyst
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - UpdateSecurityAgentGlobalKnowledge
+        unstable:
+          - v2
+        order: 11
+    - name: Get the global knowledge
+      url: /api/latest/bits-security-analyst/get-the-global-knowledge/
+      identifier: bits-security-analyst-get-the-global-knowledge
+      parent: bits-security-analyst
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetSecurityAgentGlobalKnowledge
+        unstable:
+          - v2
+        order: 10
     - name: CI Visibility GitHub Accounts
       url: /api/latest/ci-visibility-github-accounts/
       identifier: ci-visibility-github-accounts
@@ -17226,6 +17594,71 @@ menu:
           - ListFleetDeploymentsV2
         unstable: []
         order: 4
+    - name: Replace a configuration policy
+      url: /api/latest/fleet-automation/replace-a-configuration-policy/
+      identifier: fleet-automation-replace-a-configuration-policy
+      parent: fleet-automation
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - UpdateFleetConfigPolicyV2
+        unstable:
+          - v2
+        order: 20
+    - name: Get a configuration policy
+      url: /api/latest/fleet-automation/get-a-configuration-policy/
+      identifier: fleet-automation-get-a-configuration-policy
+      parent: fleet-automation
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetFleetConfigPolicyV2
+        unstable:
+          - v2
+        order: 19
+    - name: Delete a configuration policy
+      url: /api/latest/fleet-automation/delete-a-configuration-policy/
+      identifier: fleet-automation-delete-a-configuration-policy
+      parent: fleet-automation
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - DeleteFleetConfigPolicyV2
+        unstable:
+          - v2
+        order: 21
+    - name: Create a configuration policy
+      url: /api/latest/fleet-automation/create-a-configuration-policy/
+      identifier: fleet-automation-create-a-configuration-policy
+      parent: fleet-automation
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - CreateFleetConfigPolicyV2
+        unstable:
+          - v2
+        order: 18
+    - name: List configuration policies
+      url: /api/latest/fleet-automation/list-configuration-policies/
+      identifier: fleet-automation-list-configuration-policies
+      parent: fleet-automation
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListFleetConfigPoliciesV2
+        unstable:
+          - v2
+        order: 17
     - name: Get detailed information about an agent
       url: /api/latest/fleet-automation/get-detailed-information-about-an-agent/
       identifier: fleet-automation-get-detailed-information-about-an-agent
@@ -18046,6 +18479,71 @@ menu:
       url: /api/latest/governance-console/
       identifier: governance-console
       generated: true
+    - name: Update a telemetry quota
+      url: /api/latest/governance-console/update-a-telemetry-quota/
+      identifier: governance-console-update-a-telemetry-quota
+      parent: governance-console
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - UpdateTelemetryQuota
+        unstable:
+          - v2
+        order: 17
+    - name: Get a telemetry quota
+      url: /api/latest/governance-console/get-a-telemetry-quota/
+      identifier: governance-console-get-a-telemetry-quota
+      parent: governance-console
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetTelemetryQuota
+        unstable:
+          - v2
+        order: 16
+    - name: Delete a telemetry quota
+      url: /api/latest/governance-console/delete-a-telemetry-quota/
+      identifier: governance-console-delete-a-telemetry-quota
+      parent: governance-console
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - DeleteTelemetryQuota
+        unstable:
+          - v2
+        order: 18
+    - name: Create a telemetry quota
+      url: /api/latest/governance-console/create-a-telemetry-quota/
+      identifier: governance-console-create-a-telemetry-quota
+      parent: governance-console
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - CreateTelemetryQuota
+        unstable:
+          - v2
+        order: 15
+    - name: List telemetry quotas
+      url: /api/latest/governance-console/list-telemetry-quotas/
+      identifier: governance-console-list-telemetry-quotas
+      parent: governance-console
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListTelemetryQuotas
+        unstable:
+          - v2
+        order: 14
     - name: Update notification settings
       url: /api/latest/governance-console/update-notification-settings/
       identifier: governance-console-update-notification-settings
@@ -23689,6 +24187,18 @@ menu:
           - ListRetentionFilters
         unstable: []
         order: 1
+    - name: List RUM retention filter suggestions
+      url: /api/latest/rum-retention-filters/list-rum-retention-filter-suggestions/
+      identifier: rum-retention-filters-list-rum-retention-filter-suggestions
+      parent: rum-retention-filters
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListRUMRetentionFilterSuggestions
+        unstable: []
+        order: 15
     - name: Order RUM retention filters
       url: /api/latest/rum-retention-filters/order-rum-retention-filters/
       identifier: rum-retention-filters-order-rum-retention-filters
@@ -26691,8 +27201,7 @@ menu:
           - v2
         operationids:
           - ListTeamHierarchyMembers
-        unstable:
-          - v2
+        unstable: []
         order: 35
     - name: Update a team link
       url: /api/latest/teams/update-a-team-link/

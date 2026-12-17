@@ -4,20 +4,14 @@
     }
     .modal-content {
         width: 542px;
+        border-radius: 8px;
+        overflow: hidden;
     }
     .modal-header {
         border: none;
     }
     .modal-body {
         padding: 0;
-        height: 526px;
-    }
-    .modal-title {
-        font-weight: 200;
-        text-align: center;
-        color: #7749a3;
-        font-size: 30px;
-        width: 100%;
     }
     .btn-close {
         font-size: 10px;

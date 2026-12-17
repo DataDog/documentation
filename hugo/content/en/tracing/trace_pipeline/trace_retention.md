@@ -93,6 +93,7 @@ There are two types of retention filters:
 The following retention filters are enabled by default: 
 - The `Error Default` retention filter indexes error spans with `status:error`. The retention rate and the query are configurable. For example, to capture production errors, set the query to `status:error, env:production`. Disable the retention filter if you do not want to capture the errors by default.
 - The `App and API Protection Default` retention filter is enabled if you are using [App and API Protection][16]. It ensures the retention of all spans in traces that have been identified as having an application security impact (an attack attempt).
+- The `AI Guard Default` retention filter is enabled by default for every organization. It retains all [AI Guard][21] spans for 30 days, and these spans are not billed as indexed spans. You can edit or disable the filter like the other default retention filters.
 - The `Synthetics Default` retention filter is enabled if you are using Synthetic Monitoring. It ensures that traces generated from synthetic API and browser tests remain available by default. See [Synthetic APM][15] for more information, including how to correlate traces with synthetic tests.
 - The `Dynamic Instrumentation Default` retention filter is enabled if you are using [Dynamic Instrumentation][17]. It ensures spans created dynamically with Dynamic instrumentation remain available in the long term by default.
 
@@ -211,3 +212,4 @@ Spans indexed by the intelligent retention filter are **excluded** from APM trac
 [18]: https://app.datadoghq.com/apm/traces/retention-filters
 [19]: /monitors/types/apm/?tab=traceanalytics
 [20]: /real_user_monitoring/enrich_rum_data/track_frontend_to_backend_traces/
+[21]: /security/ai_guard/

@@ -83,12 +83,7 @@ The Worker saves checkpoint values in its data directory every 5 seconds and whe
 
 ### Multiple queries
 
-The queries of a SQL Server source run in parallel, each on its own schedule, and share one pool of database connections:
-
-- By default, the pool has one connection per query, up to 50 connections.
-- To limit the load on your database, set the {{< ui >}}Max connections{{< /ui >}} field to a value from 1 to 50. See the [Setup](#setup) section for more information.
-- If more queries run at the same time than there are connections, a query waits up to 5 minutes (the query timeout) for a free connection.
-- A SQL Server source can run up to 1,000 queries.
+{{% observability_pipelines/database_source/multiple_queries source="SQL Server" %}}
 
 ## Prerequisites
 
@@ -345,12 +340,11 @@ If your SQL Server sources use different Microsoft Entra ID credentials, also us
 
 #### Single-node execution requirements
 
-- Observability Pipelines Workers are deployed in a share-nothing architecture.
-- Datadog recommends deploying pipelines using the SQL Server source on one Worker node only. Otherwise, you run the risk of pulling duplicate data across multiple Workers.
+{{% observability_pipelines/database_source/single_node_execution source="SQL Server" %}}
 
 ### Manage credentials and IAM externally
 
-Database users, roles, and permissions must be created and managed outside of Datadog.
+{{% observability_pipelines/database_source/manage_credentials_externally %}}
 
 ## Health metrics
 
@@ -360,11 +354,11 @@ For [component metrics][5] and [source buffer metrics][6] emitted by all sources
 
 The SQL Server source also emits these metrics for each incremental query and tags them with `query_name`.
 
-`pipelines.database_checkpoint_value`
-: The latest checkpoint value. The Worker emits this metric only when the incremental column contains numbers or timestamps. Timestamps are reported in Unix seconds.
+{{% observability_pipelines/database_source/checkpoint_metrics %}}
 
-`pipelines.database_checkpoint_last_updated_timestamp_seconds`
-: When the checkpoint value was last updated, in Unix seconds.
+#### Monitor checkpoint progress
+
+{{% observability_pipelines/database_source/monitor_checkpoint_progress %}}
 
 [1]: https://app.datadoghq.com/observability-pipelines
 [2]: /observability_pipelines/configuration/install_the_worker/advanced_worker_configurations/

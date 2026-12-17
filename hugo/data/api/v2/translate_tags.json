@@ -75,13 +75,17 @@
     "name": "AuthN Mappings",
     "description": "[The AuthN Mappings API](https://docs.datadoghq.com/account_management/authn_mapping/?tab=example)\nis used to automatically map groups of users to roles in Datadog using attributes\nsent from Identity Providers. Use these endpoints to manage your AuthN Mappings."
   },
+  "azure-openai-integration": {
+    "name": "Azure OpenAI Integration",
+    "description": "Manage your Datadog Azure OpenAI integration accounts and account resources\ndirectly through the Datadog API. See the\n[Azure OpenAI integration page](https://docs.datadoghq.com/integrations/azure-openai/) for\nmore information."
+  },
   "bits-ai": {
     "name": "Bits AI",
     "description": "Use the Bits AI endpoints to retrieve AI-powered investigations."
   },
   "bits-security-analyst": {
     "name": "Bits Security Analyst",
-    "description": "Use the Bits Security Analyst endpoints to start investigations of your Cloud SIEM signals, find their\ninvestigations, read an investigation's verdict and findings, and count investigations."
+    "description": "Use the Bits Security Analyst endpoints to start investigations of your Cloud SIEM signals, find their\ninvestigations, read an investigation's verdict and findings, and count investigations. Manage the\norganization context Bits Security Analyst reads in every investigation."
   },
   "ci-visibility-github-accounts": {
     "name": "CI Visibility GitHub Accounts",
