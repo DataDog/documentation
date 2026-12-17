@@ -105242,6 +105242,43 @@ components:
       type: string
       x-enum-varnames:
         - RUNS
+    ModelLabRunUpdateDataAttributesRequest:
+      description: Attributes for updating a Model Lab run.
+      properties:
+        name:
+          description: |-
+            The new name of the run. Leading and trailing whitespace is removed,
+            and the result must be between 1 and 256 characters long.
+          example: llama-8b sweep 3
+          minLength: 1
+          type: string
+      required:
+        - name
+      type: object
+    ModelLabRunUpdateDataRequest:
+      description: Data object for updating a Model Lab run.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/ModelLabRunUpdateDataAttributesRequest"
+        id:
+          description: The ID of the run. It must match the `run_id` path parameter.
+          example: "42"
+          type: string
+        type:
+          $ref: "#/components/schemas/ModelLabRunType"
+      required:
+        - id
+        - type
+        - attributes
+      type: object
+    ModelLabRunUpdateRequest:
+      description: Request to update a Model Lab run.
+      properties:
+        data:
+          $ref: "#/components/schemas/ModelLabRunUpdateDataRequest"
+      required:
+        - data
+      type: object
     ModelLabRunsResponse:
       description: Response containing a list of Model Lab runs with pagination metadata.
       properties:
@@ -254337,7 +254374,7 @@ paths:
       summary: Get Model Lab artifact content
       tags:
         - Model Lab API
-      x-menu-order: 18
+      x-menu-order: 19
       x-unstable: |-
         **Note**: This endpoint is in preview and is subject to change.
         If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
@@ -254400,7 +254437,7 @@ paths:
       summary: List Model Lab run facet keys
       tags:
         - Model Lab API
-      x-menu-order: 14
+      x-menu-order: 15
       x-unstable: |-
         **Note**: This endpoint is in preview and is subject to change.
         If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
@@ -254472,7 +254509,7 @@ paths:
       summary: List Model Lab run facet values
       tags:
         - Model Lab API
-      x-menu-order: 15
+      x-menu-order: 16
       x-unstable: |-
         **Note**: This endpoint is in preview and is subject to change.
         If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
@@ -254767,7 +254804,7 @@ paths:
       summary: List Model Lab project artifacts
       tags:
         - Model Lab API
-      x-menu-order: 17
+      x-menu-order: 18
       x-unstable: |-
         **Note**: This endpoint is in preview and is subject to change.
         If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
@@ -255132,7 +255169,7 @@ paths:
       summary: Delete a Model Lab run
       tags:
         - Model Lab API
-      x-menu-order: 11
+      x-menu-order: 12
       x-unstable: |-
         **Note**: This endpoint is in preview and is subject to change.
         If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
@@ -255200,6 +255237,93 @@ paths:
       x-unstable: |-
         **Note**: This endpoint is in preview and is subject to change.
         If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+    patch:
+      description: |-
+        Rename a Model Lab run. If the run has an `mlflow.runName` tag, the tag
+        is updated to the new name.
+      operationId: UpdateModelLabRun
+      parameters:
+        - $ref: "#/components/parameters/ModelLabRunIDPathParameter"
+      requestBody:
+        content:
+          application/json:
+            examples:
+              default:
+                value:
+                  data:
+                    attributes:
+                      name: llama-8b sweep 3
+                    id: "42"
+                    type: runs
+            schema:
+              $ref: "#/components/schemas/ModelLabRunUpdateRequest"
+        description: Update run payload.
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        created_at: "2024-01-20T10:00:00Z"
+                        descendant_match: false
+                        description: Fine-tuning run with custom hyperparameters.
+                        has_children: false
+                        is_pinned: false
+                        metric_summaries: []
+                        mlflow_artifact_location: s3://bucket/active-run
+                        name: llama-8b sweep 3
+                        params:
+                          - key: algorithm
+                            value: gpt4
+                        project_id: 101
+                        started_at: "2024-01-20T10:00:00Z"
+                        status: running
+                        tags:
+                          - key: model
+                            value: opus
+                        updated_at: "2024-01-20T12:00:00Z"
+                      id: "42"
+                      type: runs
+              schema:
+                $ref: "#/components/schemas/ModelLabRunResponse"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Unprocessable Entity
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      summary: Update a Model Lab run
+      tags:
+        - Model Lab API
+      x-menu-order: 11
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
   /api/v2/model-lab-api/runs/{run_id}/artifacts:
     get:
       description: List artifact files for a specific Model Lab run.
@@ -255256,7 +255380,7 @@ paths:
       summary: List Model Lab run artifacts
       tags:
         - Model Lab API
-      x-menu-order: 16
+      x-menu-order: 17
       x-unstable: |-
         **Note**: This endpoint is in preview and is subject to change.
         If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
@@ -255298,7 +255422,7 @@ paths:
       summary: Unpin a Model Lab run
       tags:
         - Model Lab API
-      x-menu-order: 13
+      x-menu-order: 14
       x-unstable: |-
         **Note**: This endpoint is in preview and is subject to change.
         If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
@@ -255339,7 +255463,7 @@ paths:
       summary: Pin a Model Lab run
       tags:
         - Model Lab API
-      x-menu-order: 12
+      x-menu-order: 13
       x-unstable: |-
         **Note**: This endpoint is in preview and is subject to change.
         If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).

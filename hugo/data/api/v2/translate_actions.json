@@ -5267,6 +5267,12 @@
     "description": "Get a single Model Lab run by its ID.",
     "summary": "Get a Model Lab run"
   },
+  "UpdateModelLabRun": {
+    "description": "Rename a Model Lab run. If the run has an `mlflow.runName` tag, the tag\nis updated to the new name.",
+    "summary": "Update a Model Lab run",
+    "request_description": "Update run payload.",
+    "request_schema_description": "Request to update a Model Lab run."
+  },
   "ListModelLabRunArtifacts": {
     "description": "List artifact files for a specific Model Lab run.",
     "summary": "List Model Lab run artifacts"
