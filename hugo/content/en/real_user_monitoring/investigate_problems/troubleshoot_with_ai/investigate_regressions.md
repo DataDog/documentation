@@ -13,6 +13,9 @@ further_reading:
   - link: "/monitors/types/real_user_monitoring/"
     tag: "Documentation"
     text: "RUM monitors"
+  - link: "https://www.datadoghq.com/blog/rum-bits-ai/"
+    tag: "Blog"
+    text: "Troubleshoot with AI-powered investigations and search in Datadog RUM"
 ---
 
 ## Overview
@@ -34,15 +37,11 @@ To start an investigation, click **Anomaly · Investigate**. A Bits Investigatio
 
 ## Automatically investigate RUM monitor alerts
 
-Bits Investigation supports [RUM monitors][1]. When you enable automatic investigations on a RUM monitor, Bits starts an investigation every time the monitor transitions to the alert state, so the root cause and its evidence are ready when your on-call engineer opens the alert.
+Bits Investigation supports [RUM monitors][1]. Include RUM monitors in an Autonomous Ops scope so Bits can triage their alerts and investigate issues that need attention.
 
-To enable automatic investigations on a RUM monitor:
+To set up automatic investigations for RUM monitors, [create an Autonomous Ops scope][2]. Choose **Watch monitor alerts** and enter a tag or query that matches the RUM monitors you want Bits to watch.
 
-1. Create or edit a [RUM monitor][2].
-2. Under **Configure notifications & automations**, toggle **Investigate with Bits** to **Enabled**.
-3. Save the monitor.
-
-{{< img src="real_user_monitoring/bits_ai/monitor-auto-investigate.png" alt="The Investigate with Bits setting in the monitor editor, toggled to Enabled to automatically investigate monitor alerts." style="width:100%;" >}}
+<div class="alert alert-info">If you have monitors enrolled individually in automatic investigations outside of Autonomous Ops, see <a href="/bits_ai/bits_settings/#legacy-monitor-investigations">Legacy monitor investigations</a>.</div>
 
 You can also start an investigation manually from an individual RUM monitor alert. For all the available entry points and the conditions that trigger automatic investigations, see [Investigate issues][3].
 
@@ -51,5 +50,5 @@ You can also start an investigation manually from an individual RUM monitor aler
 {{< partial name="whats-next/whats-next.html" >}}
 
 [1]: /monitors/types/real_user_monitoring/
-[2]: https://app.datadoghq.com/monitors/create/rum
+[2]: /bits_ai/bits_autonomous_operations/#create-a-scope
 [3]: /bits_ai/bits_investigation/investigate_issues/#enable-automatic-investigations

@@ -45,9 +45,13 @@ Runtime metrics are available for several programming languages and runtimes, wi
 
 - **Enabled By Default**: Yes
 - **Library Version**: 0.29.0+
-- **Runtimes**: Java 8+
+- **Runtimes**: Java 8+ on the [JVM runtimes that the Java SDK supports][110] (Oracle JDK, OpenJDK, and GraalVM)
+
+The Java SDK collects runtime metrics through JMX from the JVM's standard `java.lang` and `java.nio` platform MXBeans.
 
 <div class="alert alert-danger">JMX metrics collection is not supported in AWS Lambda environments.</div>
+
+[110]: /tracing/trace_collection/compatibility/java/#supported-java-runtimes
 
 {{% /tab %}}
 
@@ -73,7 +77,7 @@ Runtime metrics are available for several programming languages and runtimes, wi
 
 {{% tab "Go" %}}
 
-  - **Enabled By Default**: No
+  - **Enabled By Default**: Yes, for the `runtime.go.metrics.*` metrics in v2.2.2+ and v1.74.5+. The original metric set is off by default.
   - **Library Version**: 1.18.0+
   - **Runtimes**: All supported Go versions
 
@@ -157,7 +161,11 @@ Use the following environment variables to configure runtime metrics in your app
 
 `DD_RUNTIME_METRICS_ENABLED`
 : **Default**: `true` for Java and .NET 6+ (v3.40.0+), `false` for all other languages and runtimes. <br>
-**Description**: Enables the collection of runtime metrics. Metrics are sent to the Datadog agent, as configured for the instrumented application.
+**Description**: Enables the collection of runtime metrics. Metrics are sent to the Datadog agent, as configured for the instrumented application. For Go, this variable controls the original metric set only. See `DD_RUNTIME_METRICS_V2_ENABLED`.
+
+`DD_RUNTIME_METRICS_V2_ENABLED`
+: **Default**: `true` in Go v2.2.2+ and v1.74.5+. Go only. <br>
+**Description**: Enables the collection of the `runtime.go.metrics.*` metrics. Set it to `false` to turn them off.
 
 `DD_RUNTIME_METRICS_RUNTIME_ID_ENABLED`
 : **Default**: `true` for Java, `false` for Node.js, Ruby, and Python. Does not exist for .NET and Go; the `runtime_id` is always reported. <br>
@@ -223,7 +231,9 @@ end
 
 {{% tab "Go" %}}
 
-You can enable runtime metrics with [environment variables](#environment-variables) or in code:
+In v2.2.2+ and v1.74.5+, the Go tracer sends the `runtime.go.metrics.*` metrics by default. To turn them off, set `DD_RUNTIME_METRICS_V2_ENABLED=false`.
+
+To also send the original metric set, or to enable runtime metrics in earlier versions, use [environment variables](#environment-variables) or code:
 
 ```go
 // Basic configuration
@@ -306,10 +316,12 @@ Each supported language collects a set of runtime metrics that provide insights 
 {{< /tab >}}
 
 {{< tab "Go" >}}
+<div class="alert alert-info">This list covers the original metric set only. It doesn't include the <code>runtime.go.metrics.*</code> metrics that the Go tracer sends by default in v2.2.2+ and v1.74.5+.</div>
 {{< get-metrics-from-git "go" >}}
 {{< /tab >}}
 
 {{< tab "Node.js" >}}
+<div class="alert alert-info">Some heap metrics report the same memory through different Node.js APIs. <code>runtime.node.mem.heap_used</code> comes from <code>process.memoryUsage().heapUsed</code> and reports the total V8 heap in use. <code>runtime.node.heap.used_size.by.space</code> comes from <code>v8.getHeapSpaceStatistics()</code> and reports the same usage split by V8 heap space. Its <code>heap_space</code> tag names the space, such as <code>new_space</code> or <code>old_space</code>. Use <code>runtime.node.mem.heap_used</code> for overall heap usage, and <code>runtime.node.heap.used_size.by.space</code> to find which heap space is growing.</div>
 {{< get-metrics-from-git "node" >}}
 {{< /tab >}}
 
@@ -328,5 +340,5 @@ Each supported language collects a set of runtime metrics that provide insights 
 [8]: /agent/configuration/agent-configuration-files/#main-configuration-file
 [9]: https://learn.microsoft.com/dotnet/api/system.diagnostics.metrics
 [10]: /opentelemetry/integrations/runtime_metrics/
-[11]: /opentelemetry/config/environment_variable_support/#export-runtime-metrics-over-otlp
+[11]: /opentelemetry/instrument/configuration/#export-runtime-metrics-over-otlp
 [12]: #export-runtime-metrics-over-otlp

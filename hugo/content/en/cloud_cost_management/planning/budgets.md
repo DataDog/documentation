@@ -179,6 +179,12 @@ You can add a budget to dashboards in two ways:
 
 Create a [budget-based monitor][2] to alert when actual spend or forecasted spend is projected to exceed a percentage of the budget.
 
+Budget monitors support two thresholds:
+- **Alert threshold** (`Over Budget`): Required. Set it to 100% of the budget or more.
+- **Warning threshold** (`At Risk`): Optional. Set it below the alert threshold to get notified that a budget is at risk before it goes over.
+
+You can set both thresholds from the budget monitor form, or from the {{< ui >}}Alert threshold{{< /ui >}} section when you create or edit a budget. Editing a budget's thresholds updates its monitor.
+
 ## View forecasts in budgets
 
 Budget cards automatically display forecast information when available, showing projected costs for each budget period. If forecasted costs are projected to exceed your budget, the budget status indicates {{< ui >}}Projected Over{{< /ui >}} to help you take action before going over budget.

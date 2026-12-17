@@ -35,7 +35,6 @@ Some setup steps require specific Datadog permissions. An admin might need to cr
 | {{< ui >}}AI Guard Evaluate{{< /ui >}} | `ai_guard_evaluate` | Write | Required to call the AI Guard evaluation API and to create an application key with the `ai_guard_evaluate` scope. |
 | {{< ui >}}AI Guard View{{< /ui >}} | `ai_guard_view` | Read | Required to view the AI Guard UI, including signals, spans, and read-only settings. |
 | {{< ui >}}AI Guard Write{{< /ui >}} | `ai_guard_write` | Write | Required to change AI Guard configuration, such as policies, custom rules, content moderation, and sensitive data scanning. |
-| {{< ui >}}APM Retention Filters Write{{< /ui >}} | `apm_retention_filter_write` | Write | Required to create the retention filter for AI Guard spans. |
 | {{< ui >}}Security Notification Rules Read{{< /ui >}} | `security_monitoring_notification_profiles_read` | Read | Required to view notification rules for AI Guard security signals. |
 | {{< ui >}}Security Notification Rules Write{{< /ui >}} | `security_monitoring_notification_profiles_write` | Write | Required to create and edit notification rules for AI Guard security signals. |
 | {{< ui >}}Security Rules Read{{< /ui >}} | `security_monitoring_rules_read` | Read | Required to view AI Guard detection rules. |
@@ -66,7 +65,7 @@ To take advantage of all AI Guard features, use the latest version of the Datado
 <ul>
 <li>The Datadog SDK sends full APM traces.
 <ul>
-<li>To turn off APM tracing but keep AI Guard, set <code>DD_APM_TRACING_ENABLED=false</code>. AI Guard spans still reach Datadog, and indexed AI Guard spans count toward your APM indexed span usage. See <a href="#retention-filter">Create a retention filter for AI Guard spans</a>.</li>
+<li>To turn off APM tracing but keep AI Guard, set <code>DD_APM_TRACING_ENABLED=false</code>. AI Guard spans still reach Datadog, and the <code>AI Guard Default</code> retention filter keeps them for 30 days without billing them as indexed spans.</li>
 <li>Don't set <code>DD_TRACE_ENABLED=false</code>, because that setting turns off AI Guard spans and integrations too.</li>
 </ul>
 </li>
@@ -115,23 +114,7 @@ The appropriate integration method depends on how an agent reaches its model and
 1. If no integration covers the agent's framework, but the agent is written in Python, Node.js, Java, or Ruby, use the [SDK][7].
 1. If none of these apply, use the [HTTP API][8]. HTTP API evaluations don't create spans, so they don't appear on any AI Guard page in Datadog and don't generate signals. Skip the remaining setup steps and follow the HTTP API instructions instead.
 
-## 4. Create a retention filter for AI Guard spans {#retention-filter}
-
-Create a retention filter so Datadog keeps every AI Guard span. By default, APM samples spans. Without a retention filter, even though AI Guard still evaluates your agent's requests, Datadog can drop the corresponding spans, preventing them from appearing in AI Guard.
-
-You must have the {{< ui >}}APM Retention Filters Write{{< /ui >}} permission to complete this task.
-
-1. Create a [custom retention filter][9] with these settings:
-
-   - {{< ui >}}Retention query{{< /ui >}}: `resource_name:ai_guard` in {{< ui >}}All Spans{{< /ui >}}.
-   - {{< ui >}}Span rate{{< /ui >}}: 100%.
-   - {{< ui >}}Trace rate{{< /ui >}}: 100%.
-
-1. Drag the AI Guard filter to the top of the {{< ui >}}Custom Retention Filters{{< /ui >}} list. New filters are added to the bottom of the list, and Datadog applies only the first filter that matches a span, so a filter higher in the list with a lower rate can drop AI Guard spans.
-
-Keeping AI Guard spans can add to your APM bill. APM bills separately for spans that Datadog receives, called *ingestion*, and spans that a retention filter keeps for search, called *indexing*. AI Guard spans aren't billed for ingestion. The AI Guard spans this filter keeps are indexed spans, so they count toward your APM indexed span usage. Organizations that don't use APM, or that already index a high volume of traces, are the most likely to see indexed AI Guard spans on their bill.
-
-## 5. (Optional) Limit access to AI Guard spans {#limit-access}
+## 4. (Optional) Limit access to AI Guard spans {#limit-access}
 
 Optionally restrict who can view AI Guard spans, because they can contain sensitive prompts, responses, and tool call data from your agents.
 
@@ -162,7 +145,7 @@ If AI Guard spans for the agent don't appear, check these causes in order:
    - Manual integrations and Python SDK calls still evaluate, but AI Guard spans don't include the evaluated messages.
 1. **The keys are invalid or missing the scope.** If evaluation calls fail with a 401 error, confirm that the API key and application key are valid. If evaluation calls fail with a 403 error, confirm that the application key has the `ai_guard_evaluate` scope.
 1. **The Agent isn't reachable.** Confirm the Datadog Agent is running and that your application can connect to it.
-1. **The retention filter is missing or out of order.** Confirm a retention filter matches `resource_name:ai_guard` at 100% span and trace rates, and that it sits above any other filter that matches AI Guard spans. See the [Create a retention filter for AI Guard spans](#retention-filter) section.
+1. **The default retention filter is disabled or modified.** The `AI Guard Default` retention filter keeps AI Guard spans. If the filter is disabled, or its query no longer matches AI Guard spans, the spans don't appear. Re-enable or restore the filter. For details, see the [Default retention filters][11] section of the trace retention page.
 1. **The service or environment isn't set.** Confirm `DD_SERVICE` and `DD_ENV` are set, so AI Guard can match the agent to its policy and show it in Discover.
 
 To confirm the Datadog SDK reaches AI Guard, check the `datadog.ai_guard.evaluations` metric for your service. If the metric is above zero but spans don't appear, the cause is span retention, not AI Guard.
@@ -175,8 +158,8 @@ To confirm the Datadog SDK reaches AI Guard, check the `datadog.ai_guard.evaluat
 [6]: /security/ai_guard/setup/manual_integrations/
 [7]: /security/ai_guard/setup/sdk/
 [8]: /security/ai_guard/setup/http_api/
-[9]: /tracing/trace_pipeline/trace_retention/#create-your-own-retention-filter
 [10]: /security/ai_guard/setup/http_api/#verify
+[11]: /tracing/trace_pipeline/trace_retention/#default-retention-filters
 
 ## Further reading
 
