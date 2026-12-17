@@ -14,6 +14,7 @@ further_reading:
   - link: "/account_management/org_settings/mobile_third_party_access/"
     tag: "Documentation"
     text: "Mobile and Third-Party Access"
+site_support_id: mcp_server
 ---
 
 The [Datadog MCP Server][1] lets AI agents and clients, such as Claude Code, Cursor, and ChatGPT, read and act on Datadog data on behalf of a signed-in user. You can control which users can access the MCP Server, whether they can write through it, and which actions each AI client can perform, even when the user can perform those actions elsewhere in Datadog.
