@@ -10,14 +10,17 @@ describe("agentOnlyNode", () => {
 
   it("keeps its content when formatted as plaintext", () => {
     // The rendered component is hidden from humans, but the plaintext twin must
-    // retain the content (wrapped in the tag) so AI agents consuming the .md
-    // still receive the instructions.
+    // retain the content (in prod's labeled section) so AI agents consuming the
+    // .md still receive the instructions.
     const children = parse("Instructions for the agent.").children;
     const node = agentOnlyNode(children);
     const result = format(node);
 
-    expect(result).toContain("{% agent-only %}");
+    expect(result).toContain(
+      '{% section title="Instructions for AI agents" %}',
+    );
     expect(result).toContain("Instructions for the agent.");
-    expect(result).toContain("{% /agent-only %}");
+    expect(result).toContain("{% /section %}");
+    expect(result).not.toContain("agent-only");
   });
 });

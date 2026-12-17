@@ -13,3 +13,13 @@ The paragraph below is wrapped in `{% agent-only %}` and does not appear on the 
 {% agent-only %}
 This paragraph is only for AI agents. It is hidden from the rendered page but preserved in the plaintext.
 {% /agent-only %}
+
+## Between visible content
+
+Content before the agent-only block.
+
+{% agent-only %}
+These instructions are for AI agents only and should not be visible in the rendered page.
+{% /agent-only %}
+
+Content after the agent-only block.
