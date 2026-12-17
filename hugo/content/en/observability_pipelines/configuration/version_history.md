@@ -18,6 +18,8 @@ further_reading:
 
 Each time you deploy changes to a pipeline, Observability Pipelines saves a new version of that pipeline. Use the **Version History** tab to see who changed a pipeline and when, and review what changed between versions.
 
+To review changes you haven't deployed yet, see [View changes since the last deployment][2].
+
 ## View the version history of a pipeline
 
 1. Navigate to [Observability Pipelines][1].
@@ -83,3 +85,4 @@ To compare the entire configuration of a version with the previous version, clic
 {{< partial name="whats-next/whats-next.html" >}}
 
 [1]: https://app.datadoghq.com/observability-pipelines
+[2]: /observability_pipelines/configuration/update_existing_pipelines/#view-changes-since-the-last-deployment
