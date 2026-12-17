@@ -242491,7 +242491,7 @@ paths:
           - manage_integrations
   /api/v2/ip_allowlist:
     get:
-      description: Returns the IP allowlist and its enabled or disabled state.
+      description: Returns the IP allowlist and its current enabled or disabled state.
       operationId: GetIPAllowlist
       responses:
         "200":

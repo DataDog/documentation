@@ -4412,7 +4412,7 @@
     "request_schema_description": "Payload schema when updating an Okta account."
   },
   "GetIPAllowlist": {
-    "description": "Returns the IP allowlist and its enabled or disabled state.",
+    "description": "Returns the IP allowlist and its current enabled or disabled state.",
     "summary": "Get IP Allowlist"
   },
   "UpdateIPAllowlist": {
