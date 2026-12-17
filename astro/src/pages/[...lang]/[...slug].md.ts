@@ -1,9 +1,10 @@
 // Catch-all `.md` endpoint: the plaintext twin of the `[...slug].astro` route.
 // Serves a plaintext version of every `content/en` page. Cdocs (pages with
 // `content_filters`) resolve their filters — URL param > default, via
-// the shared `resolvePageFilterValues` — and render through the cdocs plaintext
-// pipeline; every other page renders through the component plaintext twins.
-// Either way the frontmatter title is prepended as an H1, mirroring the HTML
+// the shared `resolvePageFilterValues`. Every page then renders through the
+// cdocs plaintext pipeline (pages without filters pass no variables), which
+// expands partials and rebuilds tags through their component plaintext twins.
+// The frontmatter title is prepended as an H1, mirroring the HTML
 // page. A path with no matching entry 404s.
 //
 // It lives under `[...lang]/` only to keep Astro's route comparator honest.
@@ -39,9 +40,9 @@ import { addOfferedParamsToHref } from "@lib/cdocs/preferenceLinks";
 import { renderCdocPlaintext } from "@lib/cdocs/plaintext/renderCdocPlaintext";
 import { cdocsFilterBarNodes } from "@components/CdocsFilterBar/plaintext/CdocsFilterBar";
 import { makeBundledPartialResolver } from "@lib/cdocs/plaintext/loadPartial";
-import { renderMdocWithTwins } from "@lib/plaintext/twinTransform";
 import { siteSupportNoteNodes } from "@lib/plaintext/siteSupportNote";
 import { buildMarkdocStr } from "@lib/plaintext/helpers";
+import { isExternalHref } from "@lib/plaintext/rewriteDocLink";
 import { furtherReadingNodes } from "@components/WhatsNext/plaintext/FurtherReading";
 
 const resolvePartial = makeBundledPartialResolver();
@@ -66,6 +67,25 @@ function insertAfterTitle(text: string, block: string): string {
   }
   const head = text.slice(0, afterHeading + 2);
   return `${head}${block}${text.slice(afterHeading + 2)}`;
+}
+
+/**
+ * A page-relative href (`../guide/`), resolved against the page it was
+ * authored on to a root-relative one, so it can be made absolute against the
+ * site. Root-relative, in-page and external hrefs pass through unchanged.
+ */
+function resolvePageRelativeHref(href: string, pageUrl: string): string {
+  if (
+    !href ||
+    href.startsWith("/") ||
+    href.startsWith("#") ||
+    href.startsWith("?") ||
+    isExternalHref(href)
+  ) {
+    return href;
+  }
+  const resolved = new URL(href, pageUrl);
+  return `${resolved.pathname}${resolved.search}${resolved.hash}`;
 }
 
 export const GET: APIRoute = async ({ params, url, site, redirect }) => {
@@ -115,6 +135,10 @@ export const GET: APIRoute = async ({ params, url, site, redirect }) => {
   ).trim();
   const notePrefix = siteSupportNote ? `${siteSupportNote}\n\n` : "";
 
+  const bareUrl = `/${slug}/`;
+  // Relative links resolve against the HTML page, where they were authored.
+  const pageUrl = new URL(bareUrl, url).href;
+
   let text: string;
   if (contentFilters) {
     // Cdoc: resolve filters and render through the cdocs plaintext pipeline,
@@ -134,7 +158,6 @@ export const GET: APIRoute = async ({ params, url, site, redirect }) => {
     if (redirectQuery !== null) {
       return redirect(`${url.pathname}${redirectQuery}`, 301);
     }
-    const bareUrl = `/${slug}/`;
     const variantList = buildMarkdocStr(
       cdocsFilterBarNodes(
         buildFilterOptionLinks({
@@ -143,13 +166,12 @@ export const GET: APIRoute = async ({ params, url, site, redirect }) => {
           contentFilters,
           valsByTraitId,
         }),
+        site,
       ),
     ).trim();
 
     const linkTargetsById = await getCdocsLinkTargets();
     const requestParams = Object.fromEntries(url.searchParams);
-    // Relative links resolve against the HTML page, where they were authored.
-    const pageUrl = new URL(bareUrl, url).href;
 
     // `renderCdocPlaintext` prepends the title itself, so the note and the
     // variant list are spliced in after that H1 rather than ahead of it.
@@ -159,7 +181,9 @@ export const GET: APIRoute = async ({ params, url, site, redirect }) => {
       title,
       resolvePartial,
       lang: "en",
-      rewriteHref: (href) => {
+      site,
+      rewriteHref: (authoredHref) => {
+        const href = resolvePageRelativeHref(authoredHref, pageUrl);
         // An in-page link stays in the page, so it keeps its plain href.
         if (href.startsWith("#") || href.startsWith("?")) return href;
         return (
@@ -177,9 +201,18 @@ export const GET: APIRoute = async ({ params, url, site, redirect }) => {
       notePrefix + (variantList ? `${variantList}\n\n` : ""),
     );
   } else {
-    // Non-cdoc: render component plaintext twins and prepend the title as an H1
-    // to mirror the HTML page.
-    text = `# ${title}\n\n${notePrefix}${renderMdocWithTwins(body, { site, lang: "en" })}`;
+    // Non-cdoc: the same pipeline with no filter values, so partials expand
+    // and links point at their `.md` twins too.
+    const rendered = renderCdocPlaintext({
+      body,
+      variables: {},
+      title,
+      resolvePartial,
+      lang: "en",
+      site,
+      rewriteHref: (href) => resolvePageRelativeHref(href, pageUrl),
+    });
+    text = insertAfterTitle(rendered, notePrefix);
   }
 
   // Appended to whichever pipeline ran, as the HTML page renders it after the

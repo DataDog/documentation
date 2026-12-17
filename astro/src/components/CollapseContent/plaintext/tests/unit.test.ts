@@ -30,4 +30,11 @@ describe("collapseContentNode", () => {
     const result = render(collapseContentNode("Section", [], { level: "h2" }));
     expect(result).toContain("## Section");
   });
+
+  it("uses inline nodes as the heading's content", () => {
+    const title = parse("`DD_TAGS` [variable](/agent/)").children[0].children[0]
+      .children;
+    const result = render(collapseContentNode(title));
+    expect(result).toContain("### `DD_TAGS` [variable](/agent/)");
+  });
 });

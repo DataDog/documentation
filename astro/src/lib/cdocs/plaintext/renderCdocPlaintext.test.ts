@@ -1,13 +1,15 @@
 import { describe, it, expect } from "vitest";
 import { renderCdocPlaintext } from "./renderCdocPlaintext";
 import { useTranslations } from "@lib/i18n/i18n";
+import { IMAGES_URL } from "@config/images";
+import Markdoc from "@markdoc/markdoc";
 import { FIXTURE_SDK_VERSIONS } from "../../../../tests/fixtures/api/sdkVersions";
 
-// The cdocs plaintext renderer: parse the `.mdoc` body, evaluate `if`/`else`
-// against the resolved filter variables (dropping non-matching branches, the
-// same server-side dropping the HTML page uses), inline partials, then format
-// the pruned AST back to Markdoc text. Custom tags (`alert`, fences) round-trip
-// via the formatter, matching html-to-mdoc's output conventions.
+// The product page plaintext renderer: parse the `.mdoc` body, evaluate
+// `if`/`else` against the resolved filter variables (dropping non-matching
+// branches, the same server-side dropping the HTML page uses), inline partials,
+// rebuild tags through their component plaintext twins, then format the AST
+// back to Markdoc text. Tags without a twin round-trip via the formatter.
 const render = (
   body: string,
   variables: Record<string, string>,
@@ -302,5 +304,134 @@ describe("renderCdocPlaintext fence variables", () => {
       `java uses ${FIXTURE_SDK_VERSIONS["datadog-api-client-java"]}`,
     );
     expect(out).not.toContain("{% $");
+  });
+});
+
+describe("renderCdocPlaintext component twins", () => {
+  const site = "https://docs.example.com/";
+
+  it("rebuilds tags through their twins after filtering", () => {
+    const body = [
+      '{% if equals($prog_lang, "java") %}',
+      '{% img src="tracing/java.png" alt="Java setup" /%}',
+      "",
+      '{% collapse-content title="Details" %}',
+      "Java details.",
+      "{% /collapse-content %}",
+      "{% /if %}",
+      '{% if equals($prog_lang, "python") %}',
+      '{% img src="tracing/python.png" alt="Python setup" /%}',
+      "{% /if %}",
+    ].join("\n");
+    const out = render(body, { prog_lang: "java" }, { site });
+
+    expect(out).toContain(`${IMAGES_URL}/images/tracing/java.png`);
+    expect(out).not.toContain("python.png");
+    expect(out).not.toContain("{% collapse-content");
+    expect(out).toContain("Java details.");
+  });
+
+  it("renders inline tags as their Markdown equivalents", () => {
+    const body = [
+      "Click {% ui %}Save{% /ui %}, press {% kbd %}Ctrl{% /kbd %},",
+      "copy it {% u %}exactly{% /u %}, then read the Datadog{% nbsp /%}Agent docs.",
+      "",
+      '{% placeholder name="site-region: us" /%}',
+      "",
+      "{% region-selector /%}",
+    ].join("\n");
+    const out = render(body, {});
+
+    expect(out).toContain("Click **Save**, press `Ctrl`,");
+    expect(out).toContain(
+      "copy it exactly, then read the Datadog&nbsp;Agent docs.",
+    );
+    expect(out).not.toContain("{%");
+  });
+
+  it("keeps tags with no Markdown equivalent", () => {
+    const body = [
+      "E = mc{% sup %}2{% /sup %}",
+      "",
+      "{% tabs %}",
+      '{% tab label="One" %}',
+      "First.",
+      "{% /tab %}",
+      "{% /tabs %}",
+    ].join("\n");
+    const out = render(body, {});
+
+    expect(out).toContain("{% sup %}2{% /sup %}");
+    expect(out).toContain("{% tabs %}");
+    expect(out).toContain('{% tab label="One" %}');
+  });
+
+  it("makes authored doc links absolute against the site", () => {
+    const out = render(
+      "See [Logs](/logs/explorer/) and [Example](https://example.com/).",
+      {},
+      { site },
+    );
+
+    expect(out).toContain("[Logs](https://docs.example.com/logs/explorer.md)");
+    expect(out).toContain("[Example](https://example.com/)");
+  });
+
+  it("gives whats-next links the caller's href rewrite and a single .md", () => {
+    const body = [
+      "{% whats-next %}",
+      '{% next-link href="/tracing/java/" %}Java tracing{% /next-link %}',
+      "{% /whats-next %}",
+    ].join("\n");
+    const out = render(
+      body,
+      {},
+      { site, rewriteHref: (href) => `${href}?prog_lang=java` },
+    );
+
+    expect(out).toContain(
+      "[Java tracing](https://docs.example.com/tracing/java.md?prog_lang=java)",
+    );
+    expect(out).not.toContain(".md.md");
+  });
+
+  it("expands partials on a page without filters", () => {
+    const out = render(
+      '{% partial file="@partials/intro.mdoc" /%}',
+      {},
+      { resolvePartial: () => "Shared {% ui %}intro{% /ui %}." },
+    );
+
+    expect(out).toBe("Shared **intro**.\n");
+  });
+
+  it("emits output that Markdoc parses without errors", () => {
+    const body = [
+      "Click {% ui %}Save{% /ui %}.",
+      "",
+      '{% alert level="warning" %}',
+      "Careful.",
+      "{% /alert %}",
+      "",
+      "{% stepper %}",
+      '{% step title="Install" %}',
+      "Run it.",
+      "{% /step %}",
+      "{% /stepper %}",
+      "",
+      "{% table %}",
+      "* A",
+      "* B",
+      "---",
+      "* {% x /%}",
+      "* two",
+      "{% /table %}",
+    ].join("\n");
+    const out = render(body, {}, { site });
+
+    const errors = Markdoc.validate(Markdoc.parse(out)).filter(
+      (error) => error.error.id === "syntax-error",
+    );
+    expect(errors).toEqual([]);
   });
 });

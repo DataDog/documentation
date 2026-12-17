@@ -7,7 +7,7 @@ The active region is persisted to the `site` cookie (path `/`) and the `?site=` 
 When the region changes, the component:
 
 - Writes the `site` cookie and updates `?site=` in the URL.
-- Sets `data-active-region` on the `<html>` element. CSS rules in [global.css](../styles/global.css) use this to show the matching variant among sibling elements tagged with `data-region="<key>"` (e.g. the per-region endpoint URLs and curl snippets on API pages).
+- Sets `data-active-region` on the `<html>` element. CSS rules in `src/styles/global.css` use this to show the matching variant among sibling elements tagged with `data-region="<key>"` (e.g. the per-region endpoint URLs and curl snippets on API pages).
 - Dispatches a `regionchange` `CustomEvent` on `document` for any components that need to react programmatically.
 
 ## Region keys
@@ -17,5 +17,3 @@ The keys below match Hugo's `site` cookie so a region chosen on either site appl
 {% region-keys /%}
 
 ## Example
-
-{% region-selector /%}

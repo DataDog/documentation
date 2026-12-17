@@ -11,10 +11,9 @@
  * like `/agent/guide` are rewritten, but `/images/x.png`, `#section`, and
  * `https://…` are not). Any query string or fragment is preserved after `.md`.
  *
- * Two callers: the cdocs pipeline rewrites every authored link it walks
- * (`filterMarkdocAst`), and twins that build link nodes themselves must apply it
- * per href (through `resolvePlaintextDocHref`), since those links were never
- * authored as markdown.
+ * The cdocs pipeline (`filterMarkdocAst`, for every authored link it walks) and
+ * twins that build link nodes themselves reach it through
+ * `resolvePlaintextDocHref`, which also makes the link absolute.
  */
 import { siteBase } from "@lib/site/siteUrl";
 
@@ -70,13 +69,21 @@ export function rewriteInternalDocLink(href: string): string {
  *
  * The leading slash is stripped before resolving: `new URL("/a/", base)` is
  * root-relative and would drop the branch segment from the base's path.
+ *
+ * An in-page href (`#section`, `?param`) stays as it is, since it points
+ * within the same plaintext page.
  */
 export function resolvePlaintextDocHref(
   href: string,
   site?: string | URL,
 ): string {
   const twin = rewriteInternalDocLink(href);
-  if (!site || isExternalHref(twin)) {
+  if (
+    !site ||
+    isExternalHref(twin) ||
+    twin.startsWith("#") ||
+    twin.startsWith("?")
+  ) {
     return twin;
   }
   return new URL(twin.replace(/^\//, ""), siteBase(site)).href;

@@ -1,7 +1,19 @@
 import { describe, it, expect } from "vitest";
-import { renderMdocWithTwins } from "../twinTransform";
+import {
+  transformMdocWithTwins,
+  type TwinRenderOptions,
+} from "../twinTransform";
+import { buildMarkdocStr } from "@lib/plaintext/helpers";
 
-describe("renderMdocWithTwins", () => {
+/** The source rendered to plaintext through the twins, as the `.md` route does. */
+function renderMdocWithTwins(
+  source: string,
+  options: TwinRenderOptions = {},
+): string {
+  return buildMarkdocStr(transformMdocWithTwins(source, options));
+}
+
+describe("transformMdocWithTwins", () => {
   it("renders whats-next as the default lead-in and a list of links", () => {
     const source = [
       "{% whats-next %}",
@@ -74,6 +86,19 @@ describe("renderMdocWithTwins", () => {
 
     expect(out).toContain("- [A](/a.md)");
     expect(out).toContain("- [B](/b.md)");
+  });
+
+  it("applies the caller's href rewrite to card links before the .md rewrite", () => {
+    const source = [
+      "{% card-grid %}",
+      '{% image-card href="/a/" title="A" /%}',
+      "{% /card-grid %}",
+    ].join("\n");
+    const out = renderMdocWithTwins(source, {
+      rewriteHref: (href) => `${href}?prog_lang=java`,
+    });
+
+    expect(out).toContain("- [A](/a.md?prog_lang=java)");
   });
 
   it("drops a card's image, alt, tooltip, and width from the link list", () => {
@@ -209,6 +234,34 @@ describe("renderMdocWithTwins", () => {
     expect(out).toContain("video=true");
   });
 
+  it("points links in a collapse-content title at their absolute .md twin", () => {
+    const source = [
+      '{% collapse-content title="See [setup](/agent/setup/) and [Go](https://go.dev/)" %}',
+      "Body text.",
+      "{% /collapse-content %}",
+    ].join("\n");
+    const out = renderMdocWithTwins(source, {
+      site: "https://docs.datadoghq.com",
+      rewriteHref: (href) =>
+        href.startsWith("/") ? `${href}?prog_lang=go` : href,
+    });
+
+    expect(out).toContain(
+      "### See [setup](https://docs.datadoghq.com/agent/setup.md?prog_lang=go) and [Go](https://go.dev/)",
+    );
+  });
+
+  it("keeps a collapse-content title that isn't inline Markdown as plain text", () => {
+    const source = [
+      '{% collapse-content title="- Not a list" %}',
+      "Body text.",
+      "{% /collapse-content %}",
+    ].join("\n");
+    const out = renderMdocWithTwins(source);
+
+    expect(out).toContain("### - Not a list");
+  });
+
   it("transforms tags nested inside another twin", () => {
     const source = [
       '{% collapse-content title="Outer" %}',
@@ -254,7 +307,7 @@ describe("renderMdocWithTwins", () => {
   });
 });
 
-describe("renderMdocWithTwins: tables", () => {
+describe("transformMdocWithTwins: tables", () => {
   it("writes a table of one-line cells as a Markdown pipe table", () => {
     const source = [
       "{% table %}",
