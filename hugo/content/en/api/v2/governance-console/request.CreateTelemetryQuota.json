@@ -1,0 +1,20 @@
+{
+  "data": {
+    "type": "telemetry_quota",
+    "attributes": {
+      "origin": "spans",
+      "name": "Example-Governance-Console",
+      "limit": 1000000000000,
+      "granularity": "monthly",
+      "enabled": false,
+      "notification_thresholds": [
+        {
+          "threshold": 90,
+          "targets": [
+            "@test@example.com"
+          ]
+        }
+      ]
+    }
+  }
+}

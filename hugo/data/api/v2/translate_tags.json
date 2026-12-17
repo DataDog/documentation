@@ -75,13 +75,17 @@
     "name": "AuthN Mappings",
     "description": "[The AuthN Mappings API](https://docs.datadoghq.com/account_management/authn_mapping/?tab=example)\nis used to automatically map groups of users to roles in Datadog using attributes\nsent from Identity Providers. Use these endpoints to manage your AuthN Mappings."
   },
+  "azure-openai-integration": {
+    "name": "Azure OpenAI Integration",
+    "description": "Manage your Datadog Azure OpenAI integration accounts and account resources\ndirectly through the Datadog API. See the\n[Azure OpenAI integration page](https://docs.datadoghq.com/integrations/azure-openai/) for\nmore information."
+  },
   "bits-ai": {
     "name": "Bits AI",
     "description": "Use the Bits AI endpoints to retrieve AI-powered investigations."
   },
   "bits-security-analyst": {
     "name": "Bits Security Analyst",
-    "description": "Use the Bits Security Analyst endpoints to start investigations of your Cloud SIEM signals, find their\ninvestigations, read an investigation's verdict and findings, and count investigations."
+    "description": "Use the Bits Security Analyst endpoints to start investigations of your Cloud SIEM signals, find their\ninvestigations, read an investigation's verdict and findings, and count investigations. Manage the\norganization context Bits Security Analyst reads in every investigation."
   },
   "ci-visibility-github-accounts": {
     "name": "CI Visibility GitHub Accounts",
@@ -263,6 +267,10 @@
     "name": "Error Tracking",
     "description": "View and manage issues within Error Tracking. See the [Error Tracking page](https://docs.datadoghq.com/error_tracking/) for more information."
   },
+  "event-pipelines": {
+    "name": "Event Pipelines",
+    "description": "Event pipelines parse, enrich and normalize events after intake and before they are stored.\nEach pipeline applies an ordered list of processors to the events that match its filter, and\npipelines run in the organization's pipeline order.\n\nProcessors are managed inline as part of their pipeline: create, update, remove or reorder them\nby updating the pipeline."
+  },
   "events": {
     "name": "Events",
     "description": "The Event Management API allows you to programmatically post events to the Events Explorer and fetch events from the Events Explorer. See the [Event Management page](https://docs.datadoghq.com/service_management/events/) for more information.\n\n**Update to Datadog monitor events `aggregation_key` starting March 1, 2025:** The Datadog monitor events `aggregation_key` is unique to each Monitor ID. Starting March 1st, this key will also include Monitor Group, making it unique per *Monitor ID and Monitor Group*. If you're using monitor events `aggregation_key` in dashboard queries or the Event API, you must migrate to use `@monitor.id`. Reach out to [support](https://www.datadoghq.com/support/) if you have any question."
@@ -422,6 +430,10 @@
   "openai-codex-integration": {
     "name": "OpenAI Codex Integration",
     "description": "Manage your Datadog OpenAI Codex integration accounts and account resources\ndirectly through the Datadog API. See the\n[OpenAI Codex integration page](https://docs.datadoghq.com/integrations/openai-codex/) for\nmore information."
+  },
+  "openai-model-inference-integration": {
+    "name": "OpenAI Model Inference Integration",
+    "description": "Manage your Datadog OpenAI Model Inference integration accounts and account resources\ndirectly through the Datadog API. See the\n[OpenAI integration page](https://docs.datadoghq.com/integrations/openai/) for\nmore information."
   },
   "openai-usage-and-costs-integration": {
     "name": "OpenAI Usage And Costs Integration",

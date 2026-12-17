@@ -44,7 +44,7 @@ You need to have Datadog's [Google Cloud Platform integration][3] installed to s
 
 ### Connect the storage bucket to Datadog Log Archives
 
-If you enable Archive Search on the destination and deploy the pipeline from the Observability Pipelines UI, skip this section. If your prefix uses [template prefixes](#using-template-syntax-for-dynamic-partitioning), complete the manual setup below for each resolved path value you want to search.
+If you enable Archive Search on the destination and deploy the pipeline from the Observability Pipelines UI, skip this section.
 
 1. Navigate to Datadog [Log Forwarding][19].
 1. Click **New archive**.
@@ -101,9 +101,9 @@ Enter a prefix that you want to apply to all key objects.
 
 #### Archive Search
 
-Toggle on {{< ui >}}Enable for Archive Search{{< /ui >}} to search stored logs with [Archive Search][21]. Then select the service account and project that Datadog uses to [read the bucket][22]. Datadog creates the Log Archive after you deploy the pipeline.
+Toggle on {{< ui >}}Enable for Archive Search{{< /ui >}} to search stored logs with [Archive Search][21], then select the service account and project that Datadog uses to [read the bucket][22]. Datadog creates the Log Archive when you deploy the pipeline from the Observability Pipelines UI.
 
-**Note**: {{< ui >}}Enable for Archive Search{{< /ui >}} isn't available for prefixes that use [template syntax](#using-template-syntax-for-dynamic-partitioning).
+**Note**: [Template prefixes](#using-template-syntax-for-dynamic-partitioning) must use top-level log fields.
 
 ## Using template syntax for dynamic partitioning
 
@@ -111,11 +111,7 @@ When you set up Google Cloud Storage destination, you can use [template syntax][
 
 {{< img src="observability_pipelines/destinations/google_cloud_storage_prefix_template.png" alt="The Google Cloud Storage destination with the Prefix field set to {{service}}/." style="width:60%;" >}}
 
-Because you can't [enable Archive Search](#archive-search) with a templated prefix, you must manually create a Datadog [Log Archive][19] for each attribute value. See [Connect the storage bucket to Datadog Log Archives](#connect-the-storage-bucket-to-datadog-log-archives) for instructions. Enter the attribute value in the {{< ui >}}Path{{< /ui >}} field, such as `/web-store/`, when you create the Log Archive.
-
-{{< img src="observability_pipelines/destinations/google_cloud_storage_path_template.png" alt="The Configure Bucket page with the Path field set to /web-store/." style="width:60%;" >}}
-
-If the {{< ui >}}Prefix{{< /ui >}} field for the Google Cloud Storage destination is `{{service}}/` and the Log Archive {{< ui >}}Path{{< /ui >}} is `/web-store/`, the archived log files are stored as `/web-store/<date>/<hour>/<filename>`.
+Archive Search for template prefixes is in Preview. To use it, turn on {{< ui >}}Enable for Archive Search{{< /ui >}} and deploy the pipeline from the UI. See [Search archives with dynamic paths][24].
 
 ## Secret defaults
 
@@ -171,3 +167,4 @@ A batch of events is flushed when one of these parameters is met. See [Destinati
 [20]: /logs/log_configuration/archives/?tab=awss3#advanced-settings
 [21]: /logs/explorer/archive_search/
 [22]: /logs/explorer/archive_search/?tab=googlecloudstorage#cloud-specific-permissions
+[24]: /logs/explorer/archive_search/#search-observability-pipelines-archives-with-dynamic-paths

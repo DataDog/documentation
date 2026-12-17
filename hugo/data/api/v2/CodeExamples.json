@@ -429,6 +429,13 @@
       "description": "Update a Workload Protection policy returns \"OK\" response"
     }
   ],
+  "AggregateCases": [
+    {
+      "group": "case_management",
+      "suffix": "",
+      "description": "Aggregate cases returns \"OK\" response"
+    }
+  ],
   "ArchiveCase": [
     {
       "group": "case_management",
@@ -876,6 +883,27 @@
       "description": "Update the state of an issue returns \"OK\" response"
     }
   ],
+  "CreateEventPipeline": [
+    {
+      "group": "event_pipelines",
+      "suffix": "",
+      "description": "Create an event pipeline returns \"Created\" response"
+    }
+  ],
+  "UpdateEventPipeline": [
+    {
+      "group": "event_pipelines",
+      "suffix": "",
+      "description": "Update an event pipeline returns \"OK\" response"
+    }
+  ],
+  "UpdateEventPipelineOrder": [
+    {
+      "group": "event_pipelines",
+      "suffix": "",
+      "description": "Update the event pipeline order returns \"OK\" response"
+    }
+  ],
   "CreateEvent": [
     {
       "group": "events",
@@ -1313,6 +1341,20 @@
       "group": "google_chat_integration",
       "suffix": "",
       "description": "Update organization handle returns \"OK\" response"
+    }
+  ],
+  "CreateTelemetryQuota": [
+    {
+      "group": "governance_console",
+      "suffix": "",
+      "description": "Create a telemetry quota returns \"Created\" response"
+    }
+  ],
+  "UpdateTelemetryQuota": [
+    {
+      "group": "governance_console",
+      "suffix": "",
+      "description": "Update a telemetry quota returns \"OK\" response"
     }
   ],
   "UpdateIPAllowlist": [
@@ -2002,6 +2044,11 @@
     },
     {
       "group": "monitors",
+      "suffix": "_3275365876",
+      "description": "Create a monitor notification rule with dynamic recipients returns \"OK\" response"
+    },
+    {
+      "group": "monitors",
       "suffix": "_292428701",
       "description": "Create a monitor notification rule with rule options returns \"OK\" response"
     },
@@ -2045,6 +2092,11 @@
       "group": "monitors",
       "suffix": "_1400905713",
       "description": "Update a monitor notification rule with conditional_recipients returns \"OK\" response"
+    },
+    {
+      "group": "monitors",
+      "suffix": "_3354271235",
+      "description": "Update a monitor notification rule with dynamic recipients returns \"OK\" response"
     },
     {
       "group": "monitors",
@@ -2189,6 +2241,11 @@
     },
     {
       "group": "observability_pipelines",
+      "suffix": "_3087999119",
+      "description": "Validate an observability pipeline with HTTP server source headers returns \"OK\" response"
+    },
+    {
+      "group": "observability_pipelines",
       "suffix": "_1785209526",
       "description": "Validate an observability pipeline with HTTP server source valid_tokens returns \"OK\" response"
     },
@@ -2206,6 +2263,11 @@
       "group": "observability_pipelines",
       "suffix": "_3565101276",
       "description": "Validate an observability pipeline with OCSF mapper library mapping returns \"OK\" response"
+    },
+    {
+      "group": "observability_pipelines",
+      "suffix": "_3063948101",
+      "description": "Validate an observability pipeline with OpenTelemetry source HTTP headers returns \"OK\" response"
     },
     {
       "group": "observability_pipelines",

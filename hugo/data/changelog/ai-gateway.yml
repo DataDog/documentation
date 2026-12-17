@@ -368,3 +368,12 @@ entries:
       - ResetAiGatewayBudgetInstanceSpend
       - UpdateAiGatewayBudget
     title: Add AI Gateway budget restriction policies and private usage
+  - change_type: modified
+    date: '2026-12-15'
+    link: https://github.com/DataDog/documentation/pull/43037
+    operations:
+      - CreateAiGatewayModelGroup
+      - GetAiGatewayModelGroup
+      - ListAiGatewayModelGroups
+      - UpdateAiGatewayModelGroup
+    title: Add expiry to AI Gateway model groups

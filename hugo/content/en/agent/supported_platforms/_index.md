@@ -90,7 +90,7 @@ The Datadog Agent is supported on a range of widely used operating systems and p
     <td></td>
   </tr>
   <tr>
-    <td>>= 6.0</td>
+    <td>6.0</td>
     <td><i class='icon-check-bold'></td>
     <td><= 6.51.1</td>
     <td><= 7.51.1</td>
@@ -294,14 +294,16 @@ To install a specific version of the Windows Agent, see the [installer list][8].
 | 10.13         |           | <= 6.38.2 | <= 7.38.2       |
 | 10.14         |           |           | 7.39.0 - 7.61.0 |
 | 11            |           |           | 7.39.0 - 7.74.1 |
-| >= 12.0       |           |           | >= 7.39.0       |
+| 12            |           |           | 7.39.0 - 7.87.x |
+| >= 13.0       |           |           | >= 7.39.0       |
 
 ## Apple ARM64
 
 | macOS version | Agent 7               |
 |---------------|-----------------------|
 | 11            | 7.70.0 - 7.74.1*      |
-| >= 12.0       | >= 7.70.0*            |
+| 12            | 7.70.0 - 7.87.x*      |
+| >= 13.0       | >= 7.70.0*            |
 
 *Earlier versions for 64-BIT X86 may be used on Apple ARM64 through [Rosetta 2](https://support.apple.com/en-us/102527) emulation.
 
