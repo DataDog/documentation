@@ -71,7 +71,7 @@ The health status is one of:
 : Only something upstream of the data product has a monitor in Alert or Warn.
 
 {{< ui >}}OK{{< /ui >}}
-: No monitors in Alert or Warn on the data product's assets or anything upstream of them.
+: No monitors in Alert or Warn on the data product's assets or anything upstream of them. A data product with no monitors also shows {{< ui >}}OK{{< /ui >}}, so check the monitors count on the {{< ui >}}Summary{{< /ui >}} tab to see what's covered.
 
 Other tabs list the data product's {{< ui >}}Assets{{< /ui >}} and show its {{< ui >}}Lineage{{< /ui >}} and {{< ui >}}Monitors{{< /ui >}}. For data products that contain tables, {{< ui >}}Queries{{< /ui >}} and {{< ui >}}Schema Changes{{< /ui >}} tabs cover those tables.
 
@@ -86,7 +86,7 @@ The {{< ui >}}Monitors{{< /ui >}} tab recommends monitors that cover the whole d
 : Alerts when a table in the data product gains or loses rows unexpectedly.
 
 Job failures
-: Alerts when any job of one type in the data product fails, such as {{< ui >}}dbt model failures{{< /ui >}}.
+: Alerts when a job in the data product fails. Each monitor covers one job type, such as {{< ui >}}dbt model failures{{< /ui >}}.
 
 {{< img src="data_observability/data_products/data-product-monitors.png" alt="A data product's Monitors tab, recommending Freshness, Row count, and dbt model failure monitors, next to a Custom monitor card" style="width:100%;" >}}
 
