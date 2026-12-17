@@ -117,7 +117,7 @@ If you don't already have a Datadog account, sign up for a [free trial][2]. Afte
 1. Click {{< ui >}}Enable Cloud SIEM{{< /ui >}}.
 1. Follow the onboarding steps.
 
-See the [Getting Started Guide][4] for more detailed setup instructions. If you're moving from a legacy SIEM, such as Splunk, see [Migrate from Splunk to Cloud SIEM][13].
+See the [Getting Started Guide][4] for more detailed setup instructions. If you're moving from another SIEM, such as Splunk, see [Migrate from Splunk to Cloud SIEM][13].
 
 ## Cloud SIEM Overview page
 
