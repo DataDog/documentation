@@ -92,7 +92,7 @@ Searching Observability Pipelines archives with dynamic paths is in Preview.
 
 Observability Pipelines Datadog Archives (Amazon S3, Azure Storage, or Google Cloud Storage) destinations with a dynamic path, such as `logs/{{team}}/{{service}}/`, sync to a single archive. To set this up, see [Observability Pipelines archives][11].
 
-{{< img src="observability_pipelines/destinations/datadog_archives_prefix_template.png" alt="The Datadog Archives destination with the Prefix field set to {{service}}/." style="width:60%;" >}}
+{{< img src="observability_pipelines/destinations/datadog_archives_dynamic_prefix.png" alt="The Datadog Archives destination with the Prefix field set to logs/{{team}}/{{service}}/." style="width:60%;" >}}
 
 To search the archive, include a value for each attribute in the path. Archive Search lists the required attributes when you select the archive. For example:
 
