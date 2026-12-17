@@ -3832,13 +3832,6 @@ Permanently deletes a RUM retention or exclusion filter by ID. The built-in Erro
 
 Tools for code security scanning, analyzing, searching, and triaging [security signals][53], investigating [IoC Explorer][67] indicators, managing [detection rules][60] and [suppressions][61], analyzing [security findings][54], and authoring [IaC custom rules][85].
 
-### `datadog_secrets_scan`
-*Toolset: **security***\
-Scans code for hardcoded secrets and credentials, detecting AWS keys, API keys, passwords, tokens, private keys, and database credentials.
-
-- Scan my code for hardcoded secrets.
-- Check if there are any API keys or passwords committed in this file.
-
 ### `get_datadog_security_signals_schema`
 *Toolset: **security***\
 *Permissions Required: `Security Signals Read`*\
