@@ -33,7 +33,7 @@ With Entity Risks, you can:
 - Group risks by user identity to see one row per person, with their total risk across every account they act through, or switch to the Users view to see only people.
 - Configure notifications so you can address risky entities, or risky people, as they emerge.
 - Triage relevant items in bulk.
-- Take mitigation steps such as creating a global suppression or creating a case for an entity.
+- Take mitigation steps such as creating a global suppression, creating a case, or running a workflow for an entity.
 
 ## Prerequisites
 
@@ -81,17 +81,48 @@ The Users view requires an [Entity Pack][9] for Okta, Google Workspace, or Micro
 
 Click an entity in [Entity Risks][4] to open the entity side panel.
 
-{{< img src="security/entities/entity-side-panel4.png" alt="The side panel for an entity, showing the What Happened summary and the Risk Contributors list" style="width:90%;" >}}
+{{< img src="security/entities/entity-side-panel5.png" alt="The side panel for an entity, showing the What Happened summary with the rule diversity boost and the Risk Contributors list grouped by detection rule" style="width:90%;" >}}
 
-The {{< ui >}}What Happened{{< /ui >}} section of the panel summarizes the count of signals, misconfigurations, and identity risks and how they have contributed to the risk score, as well as any potential configuration risks.
+The {{< ui >}}What Happened{{< /ui >}} section of the panel summarizes the entity's risk score, how many signals and distinct detection rules contributed to it, and how much [rule diversity](#risk-scoring) boosted the score, as well as any potential configuration risks.
 
-The {{< ui >}}Risk Contributors{{< /ui >}} section displays the list of fired signals, relevant misconfigurations, and identity risks.
+The {{< ui >}}Risk Contributors{{< /ui >}} section groups signals by the detection rule that generated them, and lists relevant misconfigurations and identity risks. For each rule, {{< ui >}}Base Score Impact{{< /ui >}} shows the points the rule contributes before the rule diversity boost. Expand a rule to see its signals.
 
 The {{< ui >}}What Happened{{< /ui >}} and {{< ui >}}Risk Contributors{{< /ui >}} sections include only the signals, misconfigurations, and identity risks that contribute points to the entity's risk score. To see all signals associated with the entity, including those that do not affect the score, click {{< ui >}}View All Related Signals{{< /ui >}}; for misconfigurations and identity risks, click {{< ui >}}View in Vulnerability Explorer{{< /ui >}}.
 
 ### Triage and mitigate threats in bulk
 
 The {{< ui >}}Risk Contributors{{< /ui >}} section of the entity side panel includes the available mitigation steps. Select the items you want to act on, then use the inline actions to set a triage state, assign an item, create a security case, declare an incident, or create a suppression.
+
+### Run workflows on an entity
+
+Use [Workflow Automation][12] to respond to a risky entity without leaving Entity Risks. For example, suspend a user account, reset its credentials, or revoke its active sessions.
+
+Entity Risks suggests workflows based on [blueprints][13] including:
+
+- Disable Entra ID User
+- Suspend Google Workspace User and Credential Reset
+- Suspend Okta Account and Revoke Sessions
+- Suspend Suspicious Okta User
+
+A suggested workflow appears after you [create a workflow from its blueprint][13] and configure its connection to the identity provider.
+
+To run a workflow on an entity:
+
+1. Click an entity in [Entity Risks][4] to open the entity side panel.
+2. Click the {{< ui >}}Workflows{{< /ui >}} tab.
+3. Under {{< ui >}}Suggested{{< /ui >}}, click {{< ui >}}Run Workflow{{< /ui >}} next to the workflow you want to run. If the workflow isn't listed, click {{< ui >}}Search and Run Workflows{{< /ui >}}, then search for and select a workflow.
+4. If the workflow requires input variables, enter the values, then click {{< ui >}}Run{{< /ui >}}.
+
+The workflow runs against the selected entity. The {{< ui >}}History{{< /ui >}} section lists the workflows previously run on the entity.
+
+Working with workflows in Entity Risks requires the following [permissions][14]:
+
+- **SIEM Entities Admin**: See the {{< ui >}}Workflows{{< /ui >}} tab in the entity side panel.
+- **Workflows Read**: View workflows.
+- **Workflows Run**: Run workflows.
+- **Workflows Write**: Create or edit workflows.
+
+To run a workflow, you also need access to the workflow and to the connection it uses. For more information, see [Access and Authentication][15].
 
 ## Configure notifications for Entity Risks
 
@@ -133,7 +164,14 @@ Rules grouped by user identity and rules grouped by individual entity coexist, a
 
 ## Risk scoring
 
-An entity's risk score approximates the entity's risk level over the past 14 days of activity. Datadog calculates the risk score from the characteristics of the entity's associated signals, such as the severity level of the signal, and how many times the signal has fired.
+An entity's risk score approximates the entity's risk level over the past 14 days of activity. Datadog calculates the risk score from the entity's associated signals, misconfigurations, and identity risks.
+
+Signals count by the distinct detection rules that generated them, so a single noisy rule cannot inflate an entity's score:
+
+- **Repeated signals are capped.** By default, at most `5` signals from the same rule count toward the score. Additional signals from that rule still appear in the entity side panel, but add no points.
+- **Distinct rules increase the score.** When signals from several different rules fire on an entity, Datadog increases the score, up to 1.5 times the points from those signals.
+
+Both behaviors are on by default. To count every signal individually instead, go to the [Entity Risks settings page][7] and, under {{< ui >}}Customize Risk Contributors{{< /ui >}}, turn off {{< ui >}}Improve signal-to-noise{{< /ui >}}. The change applies from the next risk score refresh, and your notification rules may trigger differently afterward.
 
 ### View and customize signal score impacts
 
@@ -152,7 +190,7 @@ If you change the score impacts, Datadog immediately and retroactively applies t
 
 ### Entity severity thresholds
 
-The severity threshold of an entity is calculated by adding up the score impact for all signals associated with the entity. The same thresholds apply to a user identity: its severity is derived from its rolled-up risk score, which is the sum of the risk scores of every entity resolved to it.
+The severity threshold of an entity is based on its risk score. The same thresholds apply to a user identity: its severity is derived from its rolled-up risk score, which is the sum of the risk scores of every entity resolved to it.
 
 | Severity Threshold          | Risk score                                         |
 |-----------------------------|----------------------------------------------------|
@@ -174,3 +212,7 @@ The severity threshold of an entity is calculated by adding up the score impact 
 [9]: /security/cloud_siem/ingest_and_enrich/entity_packs
 [10]: /security/cloud_siem/ingest_and_enrich/content_packs
 [11]: /security/cloud_siem/triage_and_investigate/user_inventory/
+[12]: /actions/workflows/
+[13]: /actions/workflows/build/#build-a-workflow-from-a-blueprint
+[14]: /account_management/rbac/permissions/#workflow-automation
+[15]: /actions/workflows/access_and_auth/
