@@ -312,7 +312,7 @@ During Preview, support for the DDOT Collector is best-effort. For the DDOT Coll
 
 ### Profiler
 
-- **DDOT Full-Host Profiler**: Datadog maintains the [DDOT Full-Host Profiler][61]. During Limited Availability, support is best-effort.
+- **Full-Host Profiler**: Datadog maintains the [Full-Host Profiler][61]. During Limited Availability, support is best-effort.
 
 <!-- Only the upstream OpenTelemetry Collector has platform limits to list. Remove the condition if you add one for another destination. -->
 {% if equals($otel_destination, "upstream_otel_collector") %}
