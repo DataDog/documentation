@@ -2,6 +2,6 @@ module documentation
 
 go 1.24.4
 
-require github.com/ddoghq/websites-modules v1.4.340 // indirect
+require github.com/ddoghq/websites-modules v1.4.341 // indirect
 
 // replace github.com/ddoghq/websites-modules => /Users/lisiane.turlure/guac/websites-modules
