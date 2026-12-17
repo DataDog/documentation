@@ -210,6 +210,10 @@ point the frontmatter at them, and update each row.
   {% if and(equals($otel_sdk, "ddot_sdk"), equals($otel_destination, "ddot_collector")) %}{% tooltip contents="Works when you also run the Datadog Agent alongside the DDOT Collector." %}With Agent{% /tooltip %}{% /if %}
   {% if and(equals($otel_sdk, "ddot_sdk"), equals($otel_destination, "upstream_otel_collector")) %}{% tooltip contents="Works when you also run the Datadog Agent alongside the upstream OpenTelemetry Collector." %}With Agent{% /tooltip %}{% /if %}
 ---
+- [Error Tracking][64]
+-
+  {% if or(and(equals($otel_sdk, "ddot_sdk"), includes($otel_destination, ["ddot_collector", "upstream_otel_collector"])), and(equals($otel_sdk, "datadog_sdk"), includes($otel_destination, ["agents_collector", "datadog_agent"]))) %}{% x/ %}{% /if %}
+---
 - [Feature Flags][50]
 -
   {% if or(and(equals($otel_sdk, "ddot_sdk"), includes($otel_destination, ["ddot_collector", "upstream_otel_collector"])), and(equals($otel_sdk, "datadog_sdk"), includes($otel_destination, ["agents_collector", "datadog_agent"]))) %}{% x/ %}{% /if %}
@@ -222,7 +226,7 @@ point the frontmatter at them, and update each row.
 ---
 - [Real User Monitoring][26] (RUM)
 -
-  {% if and(equals($otel_sdk, "datadog_sdk"), includes($otel_destination, ["agents_collector", "datadog_agent"])) %}{% x/ %}{% /if %}
+  {% if or(and(equals($otel_sdk, "ddot_sdk"), includes($otel_destination, ["ddot_collector", "upstream_otel_collector"])), and(equals($otel_sdk, "datadog_sdk"), includes($otel_destination, ["agents_collector", "datadog_agent"]))) %}{% x/ %}{% /if %}
 ---
 - [Remotely configured head sampling][52]
 -
@@ -231,7 +235,7 @@ point the frontmatter at them, and update each row.
 ---
 - [Remote Configuration of the Collector][63]
 -
-  {% if includes($otel_destination, ["agents_collector", "datadog_agent"]) %}{% tooltip contents="This feature is in Preview." %}Preview{% /tooltip %}{% /if %}
+  {% if includes($otel_destination, ["ddot_collector", "agents_collector", "datadog_agent"]) %}{% tooltip contents="This feature is in Preview." %}Preview{% /tooltip %}{% /if %}
 {% /table %}
 
 <!-- Shown only for DDOT SDKs. -->
@@ -308,7 +312,7 @@ During Preview, support for the DDOT Collector is best-effort. For the DDOT Coll
 
 ### Profiler
 
-- **Full-Host Profiler**: Datadog maintains the [Full-Host Profiler][61]. During Limited Availability, support is best-effort.
+- **DDOT Full-Host Profiler**: Datadog maintains the [DDOT Full-Host Profiler][61]. During Limited Availability, support is best-effort.
 
 <!-- Only the upstream OpenTelemetry Collector has platform limits to list. Remove the condition if you add one for another destination. -->
 {% if equals($otel_destination, "upstream_otel_collector") %}
@@ -385,3 +389,4 @@ Follow these practices when using Datadog with OpenTelemetry:
 [61]: /profiler/enabling/full_host/
 [62]: /llm_observability/instrument/otel_instrumentation/#enabling-llm-observability-conversion
 [63]: /agent/fleet_automation/otel_collectors/#configure-the-agents-collector
+[64]: /error_tracking/
