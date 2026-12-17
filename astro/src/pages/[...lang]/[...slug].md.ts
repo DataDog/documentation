@@ -4,7 +4,7 @@
 // the shared `resolvePageFilterValues`. Every page then renders through the
 // cdocs plaintext pipeline (pages without filters pass no variables), which
 // expands partials and rebuilds tags through their component plaintext twins.
-// Either way the frontmatter title is prepended as an H1, mirroring the HTML
+// The frontmatter title is prepended as an H1, mirroring the HTML
 // page. A path with no matching entry 404s.
 //
 // It lives under `[...lang]/` only to keep Astro's route comparator honest.

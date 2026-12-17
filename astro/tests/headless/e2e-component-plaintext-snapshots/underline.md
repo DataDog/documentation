@@ -4,4 +4,4 @@ Underlines text using the `<u>` element, for content that Hugo underlines with r
 
 ## Example
 
-Copy the key {% u %}exactly{% /u %} as it appears on the page.
+Copy the key exactly as it appears on the page.

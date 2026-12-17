@@ -174,7 +174,7 @@ The query uses a time aggregation and a space aggregation.
 {% /tab %}
 
 {% tab label="Inline" %}
-This endpoint requires **all** of the following permissions: `monitors_write` and `monitors_read`. The value is *optional* and defaults to `false`. For more information, see [Rate limits](/api/latest/rate-limits/).
+This endpoint requires **all** of the following permissions: `monitors_write` and `monitors_read`. The value is *optional* and defaults to `false`. For more information, see [Rate limits](https://docs.datadoghq.com/api/latest/rate-limits.md).
 {% /tab %}
 {% /tabs %}
 
@@ -193,8 +193,8 @@ This endpoint requires any of the following permissions:
 The upgrade process:
 
 1. Identifies all hosts that match the filter query.
-1. Validates that the specified version is available.
-1. Begins to roll out the package upgrade to the target hosts.
+2. Validates that the specified version is available.
+3. Begins to roll out the package upgrade to the target hosts.
 {% /tab %}
 {% /tabs %}
 
@@ -237,7 +237,7 @@ Use the `after` value to request the next page.
 
 {% tab label="Alert" %}
 {% alert level="warning" %}
-**Note**: This endpoint is in preview and is subject to change. If you have any feedback, contact [Datadog support](/help/).
+**Note**: This endpoint is in preview and is subject to change. If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help.md).
 {% /alert %}
 
 Get the list of annotation queue interactions.
@@ -257,7 +257,7 @@ Content that is common in Markdoc, but does not appear inside tabs in the API do
     - Third-level item
 - Another top-level item
   1. Ordered child
-  1. Ordered child
+  2. Ordered child
 {% /tab %}
 
 {% tab label="Blockquote" %}
