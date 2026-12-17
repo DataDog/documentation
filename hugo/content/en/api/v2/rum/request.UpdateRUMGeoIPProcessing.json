@@ -1,0 +1,10 @@
+{
+  "data": {
+    "attributes": {
+      "remove_geo": false,
+      "remove_ip": true
+    },
+    "id": "abcd1234-0000-0000-abcd-1234abcd5678",
+    "type": "rum_geoip_processing"
+  }
+}

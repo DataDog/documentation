@@ -10490,6 +10490,71 @@ menu:
         unstable:
           - v2
         order: 16
+    - name: Update an API data scanner
+      url: /api/latest/application-security/update-an-api-data-scanner/
+      identifier: application-security-update-an-api-data-scanner
+      parent: application-security
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - UpdateApplicationSecurityDataScanner
+        unstable:
+          - v2
+        order: 20
+    - name: Get an API data scanner
+      url: /api/latest/application-security/get-an-api-data-scanner/
+      identifier: application-security-get-an-api-data-scanner
+      parent: application-security
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetApplicationSecurityDataScanner
+        unstable:
+          - v2
+        order: 19
+    - name: Delete an API data scanner
+      url: /api/latest/application-security/delete-an-api-data-scanner/
+      identifier: application-security-delete-an-api-data-scanner
+      parent: application-security
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - DeleteApplicationSecurityDataScanner
+        unstable:
+          - v2
+        order: 21
+    - name: Create an API data scanner
+      url: /api/latest/application-security/create-an-api-data-scanner/
+      identifier: application-security-create-an-api-data-scanner
+      parent: application-security
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - CreateApplicationSecurityDataScanner
+        unstable:
+          - v2
+        order: 18
+    - name: List all API data scanners
+      url: /api/latest/application-security/list-all-api-data-scanners/
+      identifier: application-security-list-all-api-data-scanners
+      parent: application-security
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListApplicationSecurityDataScanners
+        unstable:
+          - v2
+        order: 17
     - name: Update a WAF Policy
       url: /api/latest/application-security/update-a-waf-policy/
       identifier: application-security-update-a-waf-policy
@@ -24122,6 +24187,18 @@ menu:
           - ListRetentionFilters
         unstable: []
         order: 1
+    - name: List RUM retention filter suggestions
+      url: /api/latest/rum-retention-filters/list-rum-retention-filter-suggestions/
+      identifier: rum-retention-filters-list-rum-retention-filter-suggestions
+      parent: rum-retention-filters
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListRUMRetentionFilterSuggestions
+        unstable: []
+        order: 15
     - name: Order RUM retention filters
       url: /api/latest/rum-retention-filters/order-rum-retention-filters/
       identifier: rum-retention-filters-order-rum-retention-filters

@@ -6655,6 +6655,10 @@
     "request_description": "The list of RUM retention filter IDs along with their corresponding type to reorder.",
     "request_schema_description": "The list of RUM retention filter IDs along with their corresponding type to reorder.\nAll retention filter IDs should be included in the list created for a RUM application."
   },
+  "ListRUMRetentionFilterSuggestions": {
+    "description": "List retention filter suggestions for a RUM application. The response includes static suggestions and,\nwhen available, suggestions based on the application's RUM data. If no app-specific suggestions are\navailable, including for an unknown application ID, the response contains generic suggestions.\nWhen coverage information is available, the response identifies existing filters that cover the suggestions.\nThe response can also suggest lowering the retention rate of an existing filter.",
+    "summary": "List RUM retention filter suggestions"
+  },
   "ListRetentionFilters": {
     "description": "Get the list of RUM retention filters for a RUM application.",
     "summary": "Get all RUM retention filters"
@@ -7192,6 +7196,30 @@
   "GetEntityRiskScore": {
     "description": "Get the risk score for a specific entity by its ID. Returns security risk assessment including risk score, severity, detected signals, misconfigurations, and identity risks.",
     "summary": "Get Entity Risk Score"
+  },
+  "ListApplicationSecurityDataScanners": {
+    "description": "List every sensitive data scanner applied to the API endpoints of the organization: the Datadog default\nscanners, with the organization's changes, then the organization's custom scanners.\n\nThe list is complete. It is not paginated and accepts no pagination parameters: one response always holds\nevery scanner of the organization.",
+    "summary": "List all API data scanners"
+  },
+  "CreateApplicationSecurityDataScanner": {
+    "description": "Create a custom sensitive data scanner for the API endpoints of the organization.\nThe server generates the scanner ID. New scanners start enabled.\nThe scanner needs a `name`, `tags` with `category` and `type`, and at least one of `key` or `value`.",
+    "summary": "Create an API data scanner",
+    "request_description": "The definition of the new custom API data scanner.",
+    "request_schema_description": "Request object for creating a custom API data scanner."
+  },
+  "DeleteApplicationSecurityDataScanner": {
+    "description": "Delete a custom API data scanner by its identifier.\nDatadog default scanners can't be deleted: the request returns `400`. Turn a default scanner off with\n`UpdateApplicationSecurityDataScanner` and `is_enabled` set to `false` instead.\nAn unknown identifier returns `404`.",
+    "summary": "Delete an API data scanner"
+  },
+  "GetApplicationSecurityDataScanner": {
+    "description": "Get one API data scanner, default or custom, by its identifier.\nAn unknown identifier returns `404`.",
+    "summary": "Get an API data scanner"
+  },
+  "UpdateApplicationSecurityDataScanner": {
+    "description": "Replace an API data scanner by its identifier.\n\nFor a custom scanner, every attribute is replaced, so send the full scanner: `name`, `tags` with `category`\nand `type`, at least one of `key` or `value`, and `is_enabled`.\nFor a Datadog default scanner, only `is_enabled` is applied: use it to turn the scanner on or off.\nThe other attributes are ignored.\n\n`is_enabled` is always required, so a missing field never turns a scanner off.\nAn unknown identifier returns `404`.",
+    "summary": "Update an API data scanner",
+    "request_description": "The API data scanner attributes that replace the current ones.",
+    "request_schema_description": "Request object for updating an API data scanner."
   },
   "GetAsmServiceByName": {
     "description": "Retrieve Application Security details for services matching the given name.\nReturns Application Security activation, compatibility, and product enablement\ninformation for each matching `(service, environment)` pair, along with a count\nof services that have Application Security Management (Threats) enabled.",
