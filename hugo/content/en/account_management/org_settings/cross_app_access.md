@@ -48,7 +48,7 @@ Cross-App Access (XAA) lets AI agents call the Datadog API on behalf of users in
 There are three roles in the XAA flow:
 
 - **The agent** is the OAuth client that calls the Datadog API. The {{< ui >}}Supported agents{{< /ui >}} table on the Cross-App Access page lists the agents Datadog supports. Any of them works with an Okta or custom issuer. The Claude issuer applies only to the Claude agent. The OpenAI issuer applies only to the ChatGPT agent.
-- **The trusted issuer** is the system that vouches for the user. It is your SAML identity provider, Claude through Claude Auto-Connect, or OpenAI through managed authentication in ChatGPT.
+- **The trusted issuer** is the system that vouches for the user. It is your SAML identity provider, Claude through Claude Auto-Connect, or OpenAI through managed authorization in ChatGPT.
 - **Datadog** owns the data, verifies the user's access, and issues the access token the agent uses.
 
 Steps in the XAA flow:
@@ -60,7 +60,7 @@ Steps in the XAA flow:
 5. Datadog verifies the issuer's signature, confirms the user exists in your organization, and returns an access token scoped to the user's permissions and the agent's allowed scopes.
 6. The agent calls the Datadog API with that access token.
 
-Each product names this feature differently. Okta calls it Cross App Access, Claude calls it managed authorization, and ChatGPT calls it managed authentication. The MCP specification calls it Enterprise-Managed Authorization. All four describe the same exchange.
+Each product names this feature differently. Okta calls it Cross App Access, and Claude and ChatGPT both call it managed authorization. The MCP specification calls it Enterprise-Managed Authorization. All of these names describe the same exchange.
 
 ### Permissions and auditing
 
@@ -87,7 +87,7 @@ You can trust more than one issuer. If you do, complete the setup for each.
 
 Setting up XAA requires the `org_management` permission in Datadog, and each user of the agent must have a Datadog user account in your organization.
 
-Requirements for the agent depend on which agent you use. For Claude, your organization must be on a Team or Enterprise plan, and you need admin access to set up managed authorization.
+Requirements for the agent depend on which agent you use. For Claude, your organization must be on a Team or Enterprise plan, and you need admin access to set up managed authorization. For ChatGPT, your workspace must be on ChatGPT Business or ChatGPT Enterprise, where managed authorization is in beta. You must also be a workspace owner or admin.
 
 The remaining prerequisites depend on your issuer.
 
@@ -112,7 +112,7 @@ The remaining prerequisites depend on your issuer.
 
 - Each user's email address in ChatGPT matches their Datadog user handle. Datadog matches users on this value, so a user whose addresses differ cannot connect.
 - Each user's email address is verified in ChatGPT. Datadog rejects an ID-JAG with an unverified email address, so a user whose address is unverified cannot connect.
-- You are an admin of the ChatGPT workspace, and the Datadog plugin is available in it.
+- You are an owner or admin of the ChatGPT workspace, and the Datadog plugin is available in it.
 
 {{% /tab %}}
 
@@ -217,7 +217,7 @@ Complete the following steps in the Okta Admin Console as a Super Administrator.
 
 1. **Add the Okta issuer URL to Datadog.** See the [Add trusted issuers](#add-trusted-issuers) section.
 
-1. **Add Datadog as a connector in the agent.** The steps depend on the agent. In Claude, click the {{< ui >}}\+{{< /ui >}} icon at the bottom of any prompt, then click {{< ui >}}Add Connector{{< /ui >}}. Find **Datadog** in the directory, enable the connector, and complete the sign-in flow. Use the Datadog connector from the directory, not a custom connector.
+1. **Add Datadog as a connector in the agent.** The steps depend on the agent. In Claude, click the {{< ui >}}\+{{< /ui >}} icon at the bottom of any prompt, then click {{< ui >}}Add Connector{{< /ui >}}. Find **Datadog** in the directory, enable the connector, and complete the sign-in flow. Use the Datadog connector from the directory, not a custom connector. In ChatGPT, set up managed authorization for the Datadog plugin and select {{< ui >}}Okta{{< /ui >}} as the identity source. This option requires members to sign in to ChatGPT through Okta SAML single sign-on.
 
 #### Troubleshooting
 
@@ -283,7 +283,7 @@ Use OpenAI as the issuer when ChatGPT is the agent and you manage the Datadog pl
 
 | Value                     | Direction          | Where you enter it                                                                                                                 |
 | ------------------------- | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------ |
-| Datadog organization UUID | Datadog to ChatGPT | In ChatGPT, when you set up the Datadog plugin |
+| Datadog organization UUID | Datadog to ChatGPT | Datadog plugin, {{< ui >}}Managed authorization{{< /ui >}} > {{< ui >}}OpenAI{{< /ui >}} > {{< ui >}}Tenant ID{{< /ui >}} |
 | OpenAI issuer URL         | ChatGPT to Datadog | See the [Add trusted issuers](#add-trusted-issuers) section                                                                           |
 
 ChatGPT does not need the agent client ID. It registers its own client with Datadog and sets the `client_id` claim itself.
@@ -296,16 +296,22 @@ The OpenAI issuer URL is scoped to a single ChatGPT workspace. It takes the form
 
 #### Configure ChatGPT
 
-Set up the Datadog plugin in your ChatGPT workspace as a workspace admin. For those steps, see ChatGPT's documentation.
+Complete the following steps in ChatGPT as a workspace owner or admin:
 
-ChatGPT asks for the following values from Datadog during that setup:
+1. In ChatGPT, open your profile menu and navigate to {{< ui >}}Workspace settings{{< /ui >}} > {{< ui >}}Plugins{{< /ui >}}.
+1. At the top of the {{< ui >}}Plugins{{< /ui >}} page, click {{< ui >}}Set up{{< /ui >}}. In the list, click {{< ui >}}Set up{{< /ui >}} next to **Datadog**.
+1. On the Datadog plugin page, click {{< ui >}}Set up{{< /ui >}} under {{< ui >}}Managed authorization{{< /ui >}}.
+1. On {{< ui >}}Choose an identity source{{< /ui >}}, select {{< ui >}}OpenAI{{< /ui >}}, then click {{< ui >}}Continue{{< /ui >}}.
+1. Copy the {{< ui >}}Issuer URL{{< /ui >}} and add it to the {{< ui >}}Allowed issuer URLs{{< /ui >}} list in Datadog. See the [Add trusted issuers](#add-trusted-issuers) section.
+1. In the {{< ui >}}Tenant ID{{< /ui >}} field, enter the value from the [Copy your organization UUID](#copy-your-organization-uuid) section.
+1. Click {{< ui >}}Run test{{< /ui >}}. When the test passes, click {{< ui >}}Continue{{< /ui >}} if prompted.
+1. On ChatGPT Enterprise, choose {{< ui >}}Everyone with plugin access{{< /ui >}} or {{< ui >}}Specific roles{{< /ui >}}. On ChatGPT Business, automatic sign-in applies to everyone with plugin access.
+1. If ChatGPT shows {{< ui >}}Installation{{< /ui >}}, select {{< ui >}}Available to install{{< /ui >}} or {{< ui >}}Installed by default{{< /ui >}}.
+1. Click {{< ui >}}Enable{{< /ui >}} or {{< ui >}}Enable and install{{< /ui >}}.
 
-- Your Datadog organization UUID. See the [Copy your organization UUID](#copy-your-organization-uuid) section.
-- The Datadog scopes ChatGPT can request. Datadog grants only the requested scopes that are also allowed in Datadog. See the [Control scopes in Datadog](#control-scopes-in-datadog) section.
+To change who connects or to turn it off, select **Datadog** in {{< ui >}}Workspace settings{{< /ui >}} > {{< ui >}}Plugins{{< /ui >}}. Then click {{< ui >}}Manage{{< /ui >}} under {{< ui >}}Managed authorization{{< /ui >}}.
 
-ChatGPT also gives you the issuer URL for your workspace. Add it in Datadog before you test the connection, or the exchange fails. See the [Add trusted issuers](#add-trusted-issuers) section.
-
-Users who already connected Datadog in ChatGPT through individual authorization switch to managed authentication the next time they reauthenticate.
+Users who already connected Datadog in ChatGPT through individual authorization switch to managed authorization the next time they reauthenticate.
 
 #### Troubleshooting
 
