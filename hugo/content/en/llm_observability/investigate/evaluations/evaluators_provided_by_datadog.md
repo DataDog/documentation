@@ -25,7 +25,7 @@ Evaluators provided by Datadog show a {{< ui >}}Provided by Datadog{{< /ui >}} b
 
 ## How they evaluate
 
-Both evaluators are trace-scoped LLM-as-a-judge evaluators. By default, each runs on 5% of an application's traces and reads every span of the trace.
+Both evaluators are trace-scoped LLM-as-a-judge evaluators. Each runs on 5% of an application's traces and reads every span of the trace.
 
 Each evaluation returns one of three results:
 
@@ -41,7 +41,7 @@ Each evaluation returns one of three results:
 
 Open an evaluator from the {{< ui >}}Evaluators{{< /ui >}} list to change it for one application:
 
-- Edit the prompt, sampling rate, or filters. The evaluator shows a {{< ui >}}Customized{{< /ui >}} badge for that application.
+- Edit the prompt or filters. The evaluator shows a {{< ui >}}Customized{{< /ui >}} badge for that application.
 - Click {{< ui >}}Reset to Datadog default{{< /ui >}} to discard your changes. The evaluator stays enabled or disabled as it is.
 - Disable the evaluator for the application.
 - Run a test or an auto test from the evaluator page before you save.
