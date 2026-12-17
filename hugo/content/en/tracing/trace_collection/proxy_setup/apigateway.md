@@ -176,6 +176,11 @@ Attach the parameter mapping that injects the headers:
    });
 {{< /code-block >}}
 
+[10]: https://github.com/DataDog/dd-trace-java/releases/tag/v1.61.0
+[11]: https://github.com/DataDog/dd-trace-js/releases/tag/v5.90.0
+[12]: https://github.com/DataDog/dd-trace-js/releases/tag/v6.0.0
+[13]: https://github.com/DataDog/dd-trace-py/releases/tag/v4.2.0
+
 {{% /tab %}}
 {{< /tabs >}}
 
@@ -203,7 +208,7 @@ Service names must start with a letter, so Datadog removes leading digits from t
 To give the inferred span a readable service name, use one of the following options:
 
 - Serve the API from an [API Gateway custom domain name][14]. The custom domain becomes the service name.
-- For Java and Python backend services, set `DD_SERVICE_MAPPING` on the backend service to map the domain name to a name of your choice:
+- For Go, Java, and Python backend services, set `DD_SERVICE_MAPPING` on the backend service to map the domain name to a name of your choice:
 
   {{< code-block lang="shell" >}}
   DD_SERVICE_MAPPING=<api-id>.execute-api.<region>.amazonaws.com:<service-name>
@@ -223,11 +228,11 @@ DD_TRACE_SAMPLING_RULES='[{"service":"pythonapp","sample_rate":0.5}]'
 {{< /code-block >}}
 
 Update the rule in one of the following ways:
-1. Change the `service` value to match your API Gateway's name as it appears in Datadog:
+1. Change the `service` value to match the [inferred span service name](#inferred-span-service-name):
 
    {{< code-block lang="shell" >}}
    # option 1: sample the gateway root span
-   DD_TRACE_SAMPLING_RULES='[{"service":"my-api-gateway","sample_rate":0.5}]'
+   DD_TRACE_SAMPLING_RULES='[{"service":"<api-id>.execute-api.<region>.amazonaws.com","sample_rate":0.5}]'
    {{< /code-block >}}
 
 1. Remove the `service` key to apply the rule to all root spans:
@@ -249,8 +254,4 @@ Update the rule in one of the following ways:
 [7]: https://github.com/DataDog/dd-trace-php/releases/tag/1.8.0
 [8]: https://github.com/DataDog/dd-trace-dotnet/releases/tag/v3.15.0
 [9]: https://github.com/DataDog/dd-trace-java/releases/tag/v1.56.0
-[10]: https://github.com/DataDog/dd-trace-java/releases/tag/v1.61.0
-[11]: https://github.com/DataDog/dd-trace-js/releases/tag/v5.90.0
-[12]: https://github.com/DataDog/dd-trace-js/releases/tag/v6.0.0
-[13]: https://github.com/DataDog/dd-trace-py/releases/tag/v4.2.0
 [14]: https://docs.aws.amazon.com/apigateway/latest/developerguide/how-to-custom-domains.html
