@@ -30,7 +30,7 @@ You can also manually report an error with `DdRum.AddError`.
 
 ### Native crash reporting (optional)
 
-`NativeCrashReportEnabled` is **only** needed if you also want to capture crashes that originate from native iOS or Android code — for example, an Objective-C/Swift crash on iOS, or a JNI/Kotlin crash on Android. C# error tracking works without it.
+`NativeCrashReportEnabled` is **only** needed if you also want to capture crashes that originate from native iOS or Android code — for example, an Objective-C/Swift crash on iOS, a JNI/Kotlin crash on Android, or, on Android, a native crash such as a `SIGSEGV` in C/C++ code or in C# code compiled ahead of time (see [Symbolicate C# frames in Android native crashes](#symbolicate-c-frames-in-android-native-crashes)). C# error tracking works without it.
 
 To enable native crash reporting, set `NativeCrashReportEnabled = true` on the SDK configuration:
 
@@ -249,7 +249,7 @@ With `Datadog.Maui` 1.1.0 or later, set `DatadogUploadAndroidNativeSymbols=true`
 - The app uses the Mono runtime and Android AOT compilation, which are the Release defaults on .NET 9 and .NET 10.
 - `datadog-ci` v5.30.0 or later is installed.
 
-If a requirement isn't met, the build shows a warning and uploads all other symbols as usual.
+If the runtime or `datadog-ci` requirement isn't met, the build shows a warning and uploads all other symbols as usual. The build can't check `NativeCrashReportEnabled`: if it's off, native crashes aren't reported at all.
 
 ### Enable native symbol upload
 
@@ -298,9 +298,9 @@ If your app already has a bundle configuration file, add `"uncompressNativeLibra
 
 With this option, Android extracts the libraries when it installs the app, so the installed app uses more storage on the device (about 10 MB more in a sample app), and app updates can be larger. The download size stays about the same.
 
-When the publish creates an AAB without this option, the build shows a warning and the native symbol upload continues for the APK. Native crashes from installs of that AAB stay unsymbolicated. To fix them, add the option, publish again, and upload the new AAB to Google Play.
+When the publish creates an AAB without this option, the build shows a warning and the native symbol upload continues for the APK. Native crashes from installs of that AAB stay unsymbolicated, including those already reported. If you ship that AAB, add the option, publish again, and upload the new AAB to Google Play instead, with a new version code if the old one was already uploaded.
 
-APKs that `dotnet publish` creates already store the libraries compressed, so apps installed from those APKs outside Google Play don't need this option. If you only distribute APKs, you can publish APKs only with `<AndroidPackageFormats>apk</AndroidPackageFormats>`. Release builds create both an AAB and an APK by default.
+APKs that `dotnet publish` creates already store the libraries compressed, unless the app's manifest sets `android:extractNativeLibs="false"`, so apps installed from those APKs outside Google Play don't need this option. If you only distribute APKs, you can publish APKs only with `<AndroidPackageFormats>apk</AndroidPackageFormats>`, without setting `AndroidPackageFormat=aab`. Release builds create both an AAB and an APK by default.
 
 ## Limitations
 
@@ -351,7 +351,14 @@ When `NativeCrashReportEnabled = true`, the SDK also captures native (C/C++) cra
 
 In a MAUI app, most native code comes from the .NET runtime (`libmonosgen-2.0.so`, `libmonodroid.so`), from Datadog's own NDK library, and from C# code compiled ahead of time (`libaot-*.dll.so`). No debug information is available for the runtime and Datadog libraries, so their frames are not symbolicated. C# frames are symbolicated only when you enable [native symbol upload](#symbolicate-c-frames-in-android-native-crashes), and only for code that was compiled ahead of time.
 
-If you ship your own native C/C++ libraries, upload their unstripped `.so` files with the app's build ID: `datadog-ci ndk-symbols upload <PATH_TO_SO_DIRECTORY> --build-id-file bin/Release/net10.0-android/publish/datadog.buildId`.
+If you ship your own native C/C++ libraries, upload their unstripped `.so` files after each publish, with the build ID of that publish:
+
+```bash
+datadog-ci ndk-symbols upload <PATH_TO_SO_DIRECTORY> \
+  --build-id-file bin/Release/net10.0-android/publish/datadog.buildId
+```
+
+This only works when the app ships a [build ID](#android-build-id). Each publish generates a new one, so upload the libraries again after every publish. If you publish with `-r <RUNTIME_IDENTIFIER>`, the `datadog.buildId` file is under `bin/Release/net10.0-android/<RUNTIME_IDENTIFIER>/publish/`. The `.so` file names must match the libraries in the APK. If the app doesn't ship a build ID, these libraries can't be symbolicated: enabling [native symbol upload](#symbolicate-c-frames-in-android-native-crashes) gives the app one.
 
 ## Test your implementation
 
