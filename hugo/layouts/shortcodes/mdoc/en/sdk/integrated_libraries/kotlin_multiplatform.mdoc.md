@@ -67,7 +67,7 @@ kotlin {
 }
 ```
 
-3. On Android, [disable automatic view tracking](#disable-automatic-view-tracking-on-android) to avoid tracking the same screens twice.
+3. On Android, disable automatic view tracking to avoid tracking the same screens twice. See the [Disable automatic view tracking on Android](#disable-automatic-view-tracking-on-android) section.
 4. Call `NavigationViewTrackingEffect` next to your `NavHost` and pass your app's `NavController`:
 
 ```kotlin
@@ -107,7 +107,7 @@ kotlin {
 }
 ```
 
-3. On Android, [disable automatic view tracking](#disable-automatic-view-tracking-on-android) to avoid tracking the same screens twice.
+3. On Android, disable automatic view tracking to avoid tracking the same screens twice. See the [Disable automatic view tracking on Android](#disable-automatic-view-tracking-on-android) section.
 4. Call `NavigationViewTrackingEffect` next to your `NavDisplay` and pass your app's back stack:
 
 ```kotlin
@@ -117,10 +117,18 @@ fun App() {
     NavigationViewTrackingEffect(
         backStack = backStack,
         keyPredicate = AcceptAllNavKeyPredicate(),
-        backStackKeyResolver = HashcodeBackStackKeyResolver()
+        backStackKeyResolver = ScreenKeyResolver
     )
 
     NavDisplay(backStack = backStack, entryProvider = entryProvider { /* ... */ })
+}
+
+object ScreenKeyResolver : BackStackKeyResolver<NavKey> {
+    override fun getStableKey(item: NavKey): String = when (item) {
+        is Home -> "home"
+        is ProductDetails -> "product/details"
+        else -> item::class.simpleName.orEmpty()
+    }
 }
 ```
 
