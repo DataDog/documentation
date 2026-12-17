@@ -20751,7 +20751,7 @@ menu:
           - PinModelLabRun
         unstable:
           - v2
-        order: 12
+        order: 13
     - name: Unpin a Model Lab run
       url: /api/latest/model-lab-api/unpin-a-model-lab-run/
       identifier: model-lab-api-unpin-a-model-lab-run
@@ -20764,7 +20764,7 @@ menu:
           - UnpinModelLabRun
         unstable:
           - v2
-        order: 13
+        order: 14
     - name: List Model Lab run artifacts
       url: /api/latest/model-lab-api/list-model-lab-run-artifacts/
       identifier: model-lab-api-list-model-lab-run-artifacts
@@ -20777,7 +20777,20 @@ menu:
           - ListModelLabRunArtifacts
         unstable:
           - v2
-        order: 16
+        order: 17
+    - name: Update a Model Lab run
+      url: /api/latest/model-lab-api/update-a-model-lab-run/
+      identifier: model-lab-api-update-a-model-lab-run
+      parent: model-lab-api
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - UpdateModelLabRun
+        unstable:
+          - v2
+        order: 11
     - name: Get a Model Lab run
       url: /api/latest/model-lab-api/get-a-model-lab-run/
       identifier: model-lab-api-get-a-model-lab-run
@@ -20803,7 +20816,7 @@ menu:
           - DeleteModelLabRun
         unstable:
           - v2
-        order: 11
+        order: 12
     - name: List Model Lab runs
       url: /api/latest/model-lab-api/list-model-lab-runs/
       identifier: model-lab-api-list-model-lab-runs
@@ -20881,7 +20894,7 @@ menu:
           - ListModelLabProjectArtifacts
         unstable:
           - v2
-        order: 17
+        order: 18
     - name: Get a Model Lab project
       url: /api/latest/model-lab-api/get-a-model-lab-project/
       identifier: model-lab-api-get-a-model-lab-project
@@ -20946,7 +20959,7 @@ menu:
           - ListModelLabRunFacetValues
         unstable:
           - v2
-        order: 15
+        order: 16
     - name: List Model Lab run facet keys
       url: /api/latest/model-lab-api/list-model-lab-run-facet-keys/
       identifier: model-lab-api-list-model-lab-run-facet-keys
@@ -20959,7 +20972,7 @@ menu:
           - ListModelLabRunFacetKeys
         unstable:
           - v2
-        order: 14
+        order: 15
     - name: Get Model Lab artifact content
       url: /api/latest/model-lab-api/get-model-lab-artifact-content/
       identifier: model-lab-api-get-model-lab-artifact-content
@@ -20972,7 +20985,7 @@ menu:
           - GetModelLabArtifactContent
         unstable:
           - v2
-        order: 18
+        order: 19
     - name: Nebius Cloud Integration
       url: /api/latest/nebius-cloud-integration/
       identifier: nebius-cloud-integration
