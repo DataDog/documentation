@@ -98,4 +98,4 @@ Weighted Average = (Σ (cohort_value × cohort_size)) / (Σ cohort_size)
 - 해당 사용자 중 41%가 같은 주에 복귀 이벤트도 완료했습니다.
 - 해당 사용자 중 23%는 1주 후, 20%는 2주 후, 11%는 3주 후에 복귀 이벤트를 완료했습니다.
 
-[1]: /ko/real_user_monitoring/application_monitoring/browser/advanced_configuration#user-session
+[1]: /ko/real_user_monitoring/enrich_rum_data/track_user_ids/?platform=browser#set-user-information

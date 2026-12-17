@@ -41,6 +41,10 @@ How an update is made to an active pipeline depends on the tool used to make the
 
 ## Bits in the pipeline builder
 
+{{< site-region region="gov,gov2" >}}
+<div class="alert alert-danger">Bits in the pipeline builder is not supported for your selected site ({{< region-param key="dd_site_name" >}}).</div>
+{{< /site-region >}}
+
 {{< callout url="#" btn_hidden="true">}}
 Bits in the pipeline builder is in Preview. Contact your account manager to request access.
 {{< /callout >}}
@@ -60,6 +64,10 @@ To update a deployed pipeline:
 ## Datadog MCP Server
 
 The `observability-pipelines` toolset lets an AI agent list and describe your pipelines, look up the fields of each source, processor, and destination, validate a configuration, and create a pipeline. The toolset cannot update or delete existing pipelines. To update a pipeline, Datadog recommends using [Bits in the pipeline builder](#bits-in-the-pipeline-builder).
+
+{{< site-region region="gov,gov2" >}}
+<div class="alert alert-danger">Observability Pipelines tools in the Datadog MCP Server are not supported for your selected site ({{< region-param key="dd_site_name" >}}).</div>
+{{< /site-region >}}
 
 1. [Set up the Datadog MCP Server][4].
 1. Add `observability-pipelines` to the `toolsets` query parameter of the MCP Server endpoint, for example:

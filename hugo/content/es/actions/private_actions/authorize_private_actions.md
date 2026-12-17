@@ -44,9 +44,9 @@ Para saber cómo la inscripción establece la propiedad de un runner, consulte [
 |   | Políticas de ejecución | Conexiones |
 |---|---|---|
 | **Funciona con** | Runners solo en el Datadog Agent | Tanto runners independientes como runners en el Datadog Agent |
-| **Cómo se otorga el acceso** | Las Agent tags apuntan a uno o más conjuntos de runners, por lo que una política gestiona el acceso a través de una flota en lugar de una conexión separada por integración por runner | Una conexión almacena credenciales y las empareja con un solo runner |
-| **Credenciales** | Las políticas de ejecución no almacenan credenciales; el acceso se otorga mediante etiquetas de Agent. Las acciones que requieren credenciales (por ejemplo, HTTP, GitLab y MongoDB) no son compatibles. | La conexión contiene las credenciales utilizadas para ejecutar la acción |
-| **Control** | Detallado: permite o deniega acciones específicas o conjuntos de acciones, además de alcances específicos de la integración, como los espacios de nombres de Kubernetes de destino para una acción de Kubernetes | Por runner: una conexión apunta a un runner específico |
+| **Cómo se otorga el acceso** | Las etiquetas de Agent apuntan a uno o más conjuntos de runners. Una política gestiona el acceso en toda una flota | Una conexión adjunta a un runner empareja las credenciales con ese runner |
+| **Credenciales** | Execution Policies no almacena credenciales. Las acciones pueden usar una [conexión de solo credenciales](#connections) para las credenciales de servicio. | La conexión hace referencia a las credenciales utilizadas para ejecutar la acción |
+| **Control** | Detallado: permite o deniega acciones específicas o conjuntos de acciones, además de alcances específicos de la integración | Por runner: una conexión adjunta a un runner apunta solo a ese runner. No restringe la lista de acciones o alcances. |
 
 ## Políticas de ejecución {#execution-policies}
 
@@ -55,18 +55,20 @@ Para saber cómo la inscripción establece la propiedad de un runner, consulte [
 
 **Las políticas de ejecución** son un modelo de autorización para runners en el Datadog Agent. Cada política gestiona el acceso a través de uno o más conjuntos de runners a la vez. En lugar de una conexión independiente por integración por runner, usted utiliza **Agent tags** para definir los Agent de destino. Luego, les adjunta una regla de permitir o denegar.
 
-Las políticas de ejecución también proporcionan un control detallado. Una política puede permitir o denegar acciones específicas o conjuntos de acciones. También puede aplicar alcances específicos de la integración, como los espacios de nombres de Kubernetes de destino para una acción de Kubernetes. El acceso se otorga a través de Agent tags en lugar de credenciales almacenadas, por lo que las políticas de ejecución no almacenan credenciales y son utilizadas por runners sin propietario en el Agent.
+Las políticas de ejecución también proporcionan un control detallado. Una política puede permitir o denegar acciones específicas o conjuntos de acciones. También puede aplicar alcances específicos de la integración, como los espacios de nombres de Kubernetes de destino para una acción de Kubernetes. Execution Policies autoriza el acceso mediante etiquetas de Agent y lo usan los runners sin propietario en el Agent.
+
+Las acciones que requieren autenticación pueden usar una [conexión de solo credenciales](#connections) para hacer referencia a las credenciales en el Agent de destino. Para obtener instrucciones de configuración, consulte [Manejo de credenciales de acciones privadas][4].
 
 Para obtener más información sobre las políticas de ejecución y cómo configurarlas (objetivos, reglas, control de acceso y uso de políticas de ejecución en flujos de trabajo), consulte [Políticas de ejecución][2].
 
 ## Conexiones {#connections}
 
-Las conexiones funcionan tanto para runners independientes como para runners en el Datadog Agent, y son el modelo utilizado por runners propios.
+Una conexión hace referencia a las credenciales necesarias para ejecutar una acción en su servicio. Las credenciales se almacenan localmente con el runner y la conexión apunta a ellas. Puede usar una conexión de una de estas dos maneras:
 
-Una conexión hace dos cosas:
+- **Adjunta a un runner**: La conexión también autoriza el acceso. Apunta a un solo runner, por lo que las credenciales solo las usa el runner previsto. Los runners con propietario usan este modelo, tanto si son independientes como si están en el Datadog Agent.
+- **Conexión de solo credenciales**: La conexión no tiene ningún runner adjunto y solo proporciona credenciales. Una [Execution Policy](#execution-policies) autoriza la acción y la conexión funciona en cualquier Agent de destino que defina las credenciales referenciadas. Las conexiones de solo credenciales admiten acciones HTTP y de MongoDB en los runners de Datadog Agent 7.86 o posterior.
 
-- **Hace referencia a las credenciales** necesarias para ejecutar una acción en su servicio. Las credenciales en sí (por ejemplo, un token de API o un nombre de usuario y contraseña) se almacenan localmente con el runner, en un archivo de credenciales en su servidor o contenedor; la conexión apunta a ellas.
-- **Empareja esas credenciales con un único runner.** Una conexión apunta a un runner, por lo que las credenciales solo son utilizadas por el runner que usted pretende.
+En los runners de Datadog Agent 7.86 o posterior, cualquier tipo de conexión puede usar [credenciales del runner][5] definidas en la configuración del Agent. Los runners independientes usan archivos de credenciales.
 
 Para usar una conexión en un flujo de trabajo o aplicación, necesita el permiso adecuado para esa conexión. El acceso a una conexión puede restringirse para que solo las personas que la necesiten puedan usarla en sus flujos de trabajo y aplicaciones.
 
@@ -79,3 +81,5 @@ Para obtener las instrucciones de configuración completas (creación, edición 
 [1]: /es/actions/private_actions/enroll_runner/
 [2]: /es/actions/execution_policies/
 [3]: /es/actions/connections/
+[4]: /es/actions/connections/private_action_credentials/
+[5]: /es/actions/connections/private_action_credentials/#runner-credentials-in-the-datadog-agent

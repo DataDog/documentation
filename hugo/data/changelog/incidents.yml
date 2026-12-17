@@ -145,3 +145,107 @@ entries:
       - ListIncidentPostmortemTemplates
       - UpdateIncidentPostmortemTemplate
     title: Match postmortem template timestamp fields to the API response
+  - change_type: modified
+    date: '2026-12-09'
+    link: https://github.com/DataDog/documentation/pull/42439
+    operations:
+      - CreateGlobalIncidentHandle
+      - CreateIncident
+      - CreateIncidentAttachment
+      - CreateIncidentConfiguration
+      - CreateIncidentGoogleChatConfiguration
+      - CreateIncidentGoogleMeetConfiguration
+      - CreateIncidentImpact
+      - CreateIncidentImpactField
+      - CreateIncidentIntegration
+      - CreateIncidentNotificationRule
+      - CreateIncidentNotificationTemplate
+      - CreateIncidentPostmortemAttachment
+      - CreateIncidentPostmortemTemplate
+      - CreateIncidentResponder
+      - CreateIncidentRule
+      - CreateIncidentServiceNowRecord
+      - CreateIncidentTodo
+      - CreateIncidentType
+      - CreateIncidentUserDefinedField
+      - CreateIncidentUserDefinedRole
+      - CreateOnCallPageFromIncident
+      - CreatePageFromIncident
+      - CreateTimestampOverride
+      - DeleteGlobalIncidentHandle
+      - DeleteIncident
+      - DeleteIncidentAttachment
+      - DeleteIncidentImpact
+      - DeleteIncidentImpactField
+      - DeleteIncidentIntegration
+      - DeleteIncidentNotificationRule
+      - DeleteIncidentNotificationTemplate
+      - DeleteIncidentPostmortemTemplate
+      - DeleteIncidentResponder
+      - DeleteIncidentRule
+      - DeleteIncidentTodo
+      - DeleteIncidentType
+      - DeleteIncidentUserDefinedField
+      - DeleteIncidentUserDefinedRole
+      - DeleteTimestampOverride
+      - GetGlobalIncidentSettings
+      - GetIncident
+      - GetIncidentAIPostmortem
+      - GetIncidentIntegration
+      - GetIncidentNotificationRule
+      - GetIncidentNotificationTemplate
+      - GetIncidentPostmortemTemplate
+      - GetIncidentResponder
+      - GetIncidentRule
+      - GetIncidentTodo
+      - GetIncidentType
+      - GetIncidentUserDefinedField
+      - GetIncidentUserDefinedRole
+      - GetOrgSettingsByIncidentType
+      - ImportIncident
+      - LinkPageToIncident
+      - ListGlobalIncidentHandles
+      - ListIncidentAttachments
+      - ListIncidentImpactFields
+      - ListIncidentImpacts
+      - ListIncidentIntegrations
+      - ListIncidentNotificationRules
+      - ListIncidentNotificationTemplates
+      - ListIncidentPostmortemTemplates
+      - ListIncidentResponders
+      - ListIncidentRules
+      - ListIncidentTodos
+      - ListIncidentTypes
+      - ListIncidentUserDefinedFields
+      - ListIncidentUserDefinedRoles
+      - ListIncidents
+      - ListOrgSettings
+      - ListTimestampOverrides
+      - PatchIncidentImpact
+      - SearchIncidents
+      - UpdateGlobalIncidentHandle
+      - UpdateGlobalIncidentSettings
+      - UpdateIncident
+      - UpdateIncidentAttachment
+      - UpdateIncidentConfiguration
+      - UpdateIncidentGoogleChatConfiguration
+      - UpdateIncidentGoogleMeetConfiguration
+      - UpdateIncidentImpactField
+      - UpdateIncidentIntegration
+      - UpdateIncidentNotificationRule
+      - UpdateIncidentNotificationTemplate
+      - UpdateIncidentPostmortemTemplate
+      - UpdateIncidentRule
+      - UpdateIncidentTodo
+      - UpdateIncidentType
+      - UpdateIncidentUserDefinedField
+      - UpdateIncidentUserDefinedRole
+      - UpdateTimestampOverride
+    title: Use JSONAPIErrorResponse for 429 TooManyRequestsResponse schemas
+  - change_type: modified
+    date: '2026-12-09'
+    link: https://github.com/DataDog/documentation/pull/42555
+    operations:
+      - CreateIncident
+      - CreateIncidentPostmortemAttachment
+    title: Document postmortem attachment cells as Notebooks API cells

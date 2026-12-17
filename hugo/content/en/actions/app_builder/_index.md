@@ -1,6 +1,6 @@
 ---
 title: App Builder
-description: Low-code platform for building internal tools with drag-and-drop interface, JavaScript support, and integration with external services.
+description: Drag-and-drop platform for existing low-code or classic App Builder apps. Build new apps with Datadog Apps, as code in React and TypeScript, or with an AI coding agent and the datadog-app skill.
 disable_toc: false
 aliases:
     - /developers/datadog_apps/
@@ -45,9 +45,16 @@ further_reading:
 
 ## Overview 
 
-Datadog App Builder is a low-code application building platform. It streamlines the development of your internal tools with a user-friendly drag-and-drop interface and built-in support for JavaScript. App Builder integrates with popular services such as AWS and GitHub, allowing you to leverage data and seamlessly connect with external APIs and data stores. By integrating with Datadog's existing capabilities, App Builder provides a centralized context that enables you to take preventive actions or respond to ongoing incidents, all from within the same view that you use for troubleshooting.
+To build a new app, use [Datadog Apps][10]. You write Apps as code in React and TypeScript, keep them in source control, and deploy them from the command line. Use App Builder for your existing low-code or classic apps.
 
-For more complex applications that require a local development workflow, source control, or collaboration across multiple engineers, see [Datadog Apps][10] to build apps as code.
+{{< skill-callout
+    title="Build a Datadog App with an agent"
+    text="Install the `datadog-app` skill in your AI coding agent, then ask it to scaffold a Datadog App instead of creating an App Builder app."
+    action_name="copy_datadog_app_skill_install_cmd" >}}
+npx skills add datadog-labs/agent-skills --skill datadog-app --full-depth -y
+{{< /skill-callout >}}
+
+Datadog App Builder is a low-code application building platform. It streamlines the development of your internal tools with a user-friendly drag-and-drop interface and built-in support for JavaScript. App Builder integrates with popular services such as AWS and GitHub, allowing you to leverage data and seamlessly connect with external APIs and data stores. By integrating with Datadog's existing capabilities, App Builder provides a centralized context that enables you to take preventive actions or respond to ongoing incidents, all from within the same view that you use for troubleshooting.
 
 {{< img src="/actions/app_builder/app-builder-app.png" alt="An app in App Builder" caption="An app in App Builder" style="width:100%;" >}}
 

@@ -8,6 +8,7 @@ further_reading:
   tag: Blog
   text: Reduzca los costos de almacenamiento en la nube y mejore la eficiencia operativa
     con Datadog Storage Monitoring
+private: true
 title: Storage Management para Microsoft Azure Blob Storage
 ---
 {{< callout url="https://www.datadoghq.com/product-preview/storage-monitoring/" >}}
@@ -16,7 +17,7 @@ title: Storage Management para Microsoft Azure Blob Storage
 
 ## Configuración {#setup}
 
-<div class="alert alert-info">La integración con Azure Marketplace no es compatible con Storage Management. Debe usar un <a href="/integrations/azure">App Registration</a> para conectar Azure a Datadog.</div>
+<div class="alert alert-info">La integración con Azure Marketplace no es compatible con Storage Management. Debe usar una <a href="/integrations/azure">App Registration</a> para conectar Azure a Datadog.</div>
 
 {{< tabs >}}
 
@@ -25,7 +26,7 @@ title: Storage Management para Microsoft Azure Blob Storage
 1. Vaya a **Storage Management** > **Azure Blob Storage** > [**Enable buckets**][304].
 2. Seleccione las cuentas de almacenamiento que desea habilitar para Storage Management.
 3. Ejecute los comandos de la CLI en su [Azure Cloud Shell][301] generados en la parte inferior de la tabla. Antes de ejecutar el script, configure su entorno de shell en Bash. 
-4. Después de ejecutar el script, haga clic en **Confirm** y espere de 24 a 48 horas para que las métricas de Storage Management estén disponibles.
+4. Después de ejecutar el script, haga clic en **Confirm** y espere 24-48 horas para que las métricas de Storage Management estén disponibles.
 
 [301]: https://shell.azure.com
 [302]: /es/integrations/azure/#setup
@@ -40,7 +41,7 @@ Para cada cuenta de almacenamiento que desee monitorear, siga estos pasos:
 
 {{% collapse-content title="1. Cree una política de inventario de blobs" level="h4" expanded=false id="azure-portal-step1" %}}
 
-1. En el portal de Azure, vaya a su Storage Account.
+1. En el portal de Azure, navegue a su cuenta de almacenamiento.
 2. Vaya a **Data management** > **Blob inventory**.
 3. Haga clic en **Add**.
 4. Configure la política:
@@ -51,7 +52,7 @@ Para cada cuenta de almacenamiento que desee monitorear, siga estos pasos:
    - Horario: **Daily**
    - Blob types: Seleccione **Block blobs**, **Append blobs** y **Page blobs**.
    - Subtypes: Seleccione **Include blob versions**
-   - Schema fields: Seleccione All o asegúrese de que al menos estén seleccionados los siguientes campos:
+   - Schema fields: Seleccione All o asegúrese de que al menos estén seleccionados los siguientes:
       - **Name**
       - **Access tier**
       - **Last modified**
@@ -66,7 +67,7 @@ Para cada cuenta de almacenamiento que desee monitorear, siga estos pasos:
 
 {{% collapse-content title="2. Agregue la asignación de roles" level="h4" expanded=false id="azure-portal-step2" %}}
 
-1. En el portal de Azure, vaya a su Storage Account.
+1. En el portal de Azure, navegue a su cuenta de almacenamiento.
 2. Vaya a **Data storage** > **Containers**.
 3. Haga clic en el contenedor **datadog-storage-monitoring**.
 4. Haga clic en **Access control (IAM)** en el menú de la izquierda.
@@ -74,8 +75,8 @@ Para cada cuenta de almacenamiento que desee monitorear, siga estos pasos:
 6. Complete la asignación de roles:
     - Role: Seleccione **Storage Blob Data Reader**. Haga clic en **Next**.
     - Assign access to: **User, group, or service principal**.
-    - Members: Haga clic en **+ Select members**, busque su App Registration por nombre y selecciónelo.
-    - **Nota**: Debe ser un App Registration configurado en la integración de Azure de Datadog. Tenga a mano el Client ID para más adelante.
+    - Members: Haga clic en **+ Select members**, busque su App Registration por nombre y selecciónela.
+    - **Nota**: Esta debe ser una App Registration configurada en la integración de Azure de Datadog. Tenga en cuenta el ID de cliente para más adelante.
 7.  Haga clic en **Review + assign**.
 
 {{% /collapse-content %}}
@@ -84,13 +85,13 @@ Para cada cuenta de almacenamiento que desee monitorear, siga estos pasos:
 
 Después de configurar la política de inventario de blobs y la asignación de roles, habilite cada cuenta de almacenamiento en Datadog. Utilice la interfaz de usuario de Datadog o la API.
 
-#### Interfaz de usuario de Datadog {#datadog-ui}
+#### UI de Datadog {#datadog-ui}
 
 Vaya a **Datadog** > **Storage Management** > **Azure Blob Storage** > [**Enable buckets**][401]. Seleccione las cuentas de almacenamiento en las que habilitó el inventario y haga clic en **Confirm**.
 
 #### API {#api}
 
-Registre cada cuenta de almacenamiento en Storage Management llamando al punto de conexión [Enable Storage Management for a bucket][402]. El App Registration debe estar conectado a Datadog mediante la [integración de Azure][403].
+Registre cada cuenta de almacenamiento en Storage Management llamando al punto de conexión [Enable Storage Management for a bucket][402]. La App Registration debe estar conectada a Datadog a través de la [integración de Azure][403].
 
 Antes de ejecutar el siguiente comando `curl`, establezca estas variables de entorno:
 - `DD_SITE`: Su [sitio de Datadog][404], {{< region-param key="dd_site" code="true" >}}. Para mostrar el valor de un sitio diferente, utilice el selector de sitio en esta página.
@@ -122,8 +123,8 @@ curl -X PUT "https://api.${DD_SITE}/api/v2/cloudinventoryservice/syncconfigs" \
 ```
 
 Para utilizar el comando `curl` anterior:
-- Reemplace `<CLIENT_ID>` por el **Application (client) ID** del App Registration que tiene el rol **Storage Blob Data Reader** en el contenedor de inventario.
-- Reemplace `<TENANT_ID>` por el **Directory (tenant) ID** de ese App Registration.
+- Reemplace `<CLIENT_ID>` con el **Application (client) ID** de la App Registration que tiene el rol **Storage Blob Data Reader** en el contenedor de inventario.
+- Reemplace `<TENANT_ID>` con el **Directory (tenant) ID** de esa App Registration.
 - Reemplace `<SUBSCRIPTION_ID>` con el ID de la suscripción de Azure que contiene la cuenta de almacenamiento.
 - Reemplace `<RESOURCE_GROUP>` con el nombre del grupo de recursos que contiene la cuenta de almacenamiento.
 - Reemplace `<STORAGE_ACCOUNT>` con el nombre de la cuenta de almacenamiento en la que está configurada la política de inventario de blobs.

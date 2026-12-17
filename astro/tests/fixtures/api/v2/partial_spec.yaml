@@ -260,22 +260,6 @@ components:
       required: true
       schema:
         type: string
-    ChangeRequestDecisionIDPathParameter:
-      description: The identifier of the change request decision.
-      example: decision-id-0
-      in: path
-      name: decision_id
-      required: true
-      schema:
-        type: string
-    ChangeRequestIDPathParameter:
-      description: The identifier of the change request.
-      example: CHM-1234
-      in: path
-      name: change_request_id
-      required: true
-      schema:
-        type: string
     CloudAccountID:
       description: Cloud Account id.
       in: path
