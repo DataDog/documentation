@@ -82,6 +82,10 @@ further_reading:
 ---
 ## Overview
 
+{{< site-region region="gov,gov2" >}}
+<div class="alert alert-warning">Observability Pipelines is available for early onboarding on your selected <a href="/getting_started/site">Datadog site</a> ({{< region-param key="dd_site_name" >}}). The Observability Pipelines Worker is not yet FIPS compliant. Contact <a href="/help/">Datadog Support</a> or your account team to request early onboarding.</div>
+{{< /site-region >}}
+
 {{< img src="observability_pipelines/op_marketecture_06042025.png" alt="A graphic showing data being aggregated from a variety of sources, processed and enriched by the observability pipelines worker in your own environment, and then being routed to the security, analytics, and storage destinations of your choice" style="width:100%;" >}}
 
 Datadog Observability Pipelines allows you to collect and process logs and metrics within your own infrastructure, and then route the data to different destinations. It gives you control over your observability data before it leaves your environment.
