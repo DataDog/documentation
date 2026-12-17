@@ -27,6 +27,10 @@ import { collapseContentNode } from "@components/CollapseContent/plaintext/Colla
 import { alertNode, type AlertLevel } from "@components/Alert/plaintext/Alert";
 import { agentOnlyNode } from "@components/AgentOnly/plaintext/AgentOnly";
 import { checkmarkNode } from "@components/Checkmark/plaintext/Checkmark";
+import { uiNode } from "@components/Ui/plaintext/Ui";
+import { kbdNode } from "@components/Kbd/plaintext/Kbd";
+import { underlineNodes } from "@components/Underline/plaintext/Underline";
+import { nbspNode } from "@components/Nbsp/plaintext/Nbsp";
 import { calloutNode } from "@components/Callout/plaintext/Callout";
 import {
   stepperNodes,
@@ -65,6 +69,11 @@ export interface TwinRenderOptions {
   site?: string | URL;
   /** The page's locale, for the text the twins add. Defaults to `en`. */
   lang?: Locale;
+  /**
+   * Rewrites each href a twin builds itself, such as to add the page's
+   * offered filter params, before it's pointed at its `.md` twin.
+   */
+  rewriteHref?: (href: string) => string;
 }
 
 const attr = (node: MarkdocNode, name: string): unknown =>
@@ -131,6 +140,8 @@ function replaceSoftBreaksWithSpaces(node: MarkdocNode): void {
 function buildTwinAdapters(
   options: TwinRenderOptions,
 ): Record<string, TwinAdapter> {
+  const rewriteHref = options.rewriteHref ?? ((href: string) => href);
+
   // Bound to a name first so each adapter can recurse through `descend`, which
   // needs the very map being built. Safe because adapter bodies only run later,
   // during traversal.
@@ -165,7 +176,7 @@ function buildTwinAdapters(
         attr(node, "desc") as string | undefined,
         nextLinkTags(node).map((nextLink) => ({
           href: resolvePlaintextDocHref(
-            String(attr(nextLink, "href") ?? ""),
+            rewriteHref(String(attr(nextLink, "href") ?? "")),
             options.site,
           ),
           children: descend(nextLinkChildren(nextLink)),
@@ -174,6 +185,19 @@ function buildTwinAdapters(
       ),
 
     x: () => checkmarkNode(),
+
+    ui: (node) => uiNode(descend(node.children)),
+
+    kbd: (node) => kbdNode(node.children),
+
+    u: (node) => underlineNodes(descend(node.children)),
+
+    nbsp: () => nbspNode(),
+
+    // Both are interactive or visual-only on the HTML page, with nothing for
+    // a plaintext reader to act on.
+    "region-selector": () => [],
+    placeholder: () => [],
 
     // Markdoc parses `{% table %}` as a tag around a real `table` node. A table
     // of one-line cells unwraps to that node, which `format()` writes as a
@@ -208,7 +232,7 @@ function buildTwinAdapters(
       for (const child of unwrapChildParagraphs(node)) {
         if (child.type !== "tag" || child.tag !== "image-card") continue;
         cards.push({
-          href: String(attr(child, "href") ?? ""),
+          href: rewriteHref(String(attr(child, "href") ?? "")),
           title: attr(child, "title") as string | undefined,
           subtitle: attr(child, "subtitle") as string | undefined,
         });
@@ -274,12 +298,20 @@ function transformNodes(
   return nodes.flatMap((node) => transformNode(node, adaptersByTag));
 }
 
+/** The nodes, with each tag that has a twin rebuilt by it. */
+export function transformNodesWithTwins(
+  nodes: MarkdocNode[],
+  options: TwinRenderOptions = {},
+): MarkdocNode[] {
+  return transformNodes(nodes, buildTwinAdapters(options));
+}
+
 /** The body's top-level nodes, with each tag that has a twin rebuilt by it. */
 export function transformMdocWithTwins(
   body: string,
   options: TwinRenderOptions = {},
 ): MarkdocNode[] {
-  return transformNodes(parse(body).children, buildTwinAdapters(options));
+  return transformNodesWithTwins(parse(body).children, options);
 }
 
 export function renderMdocWithTwins(

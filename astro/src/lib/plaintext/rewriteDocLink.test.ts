@@ -67,6 +67,15 @@ describe("rewriteInternalDocLink", () => {
 });
 
 describe("resolvePlaintextDocHref", () => {
+  it("leaves in-page links relative even with a site", () => {
+    expect(
+      resolvePlaintextDocHref("#setup", "https://docs.datadoghq.com"),
+    ).toBe("#setup");
+    expect(
+      resolvePlaintextDocHref("?tab=java", "https://docs.datadoghq.com"),
+    ).toBe("?tab=java");
+  });
+
   it("points a doc link at its .md twin when no site is given", () => {
     expect(resolvePlaintextDocHref("/agent/guide/")).toBe("/agent/guide.md");
   });

@@ -76,6 +76,19 @@ describe("renderMdocWithTwins", () => {
     expect(out).toContain("- [B](/b.md)");
   });
 
+  it("applies the caller's href rewrite to card links before the .md rewrite", () => {
+    const source = [
+      "{% card-grid %}",
+      '{% image-card href="/a/" title="A" /%}',
+      "{% /card-grid %}",
+    ].join("\n");
+    const out = renderMdocWithTwins(source, {
+      rewriteHref: (href) => `${href}?prog_lang=java`,
+    });
+
+    expect(out).toContain("- [A](/a.md?prog_lang=java)");
+  });
+
   it("drops a card's image, alt, tooltip, and width from the link list", () => {
     const source = [
       "{% card-grid %}",

@@ -1,12 +1,12 @@
 /**
- * Renders a cdoc (`.mdoc`) to plaintext Markdoc, resolved for a single set of
- * filter values.
+ * Renders a product page's `.mdoc` to plaintext Markdoc, resolved for a single
+ * set of filter values. Pages without filters pass no variables.
  *
- * Pipeline: parse the body -> evaluate `if`/`else` and inline partials against
- * the resolved variables (see `filterMarkdocAst`) -> format the pruned AST back
- * to text. Because the input is already Markdoc, custom tags (`{% alert %}`,
- * fences, ...) round-trip through the formatter in the shape html-to-mdoc
- * produces, so no per-component plaintext code is needed.
+ * Pipeline: parse the body -> evaluate `if`/`else`, inline partials and clean
+ * up links, comments and heading IDs (see `filterMarkdocAst`) -> rebuild each
+ * tag that has a component plaintext twin (see `transformNodesWithTwins`) ->
+ * format the AST back to text. Tags without a twin (`{% tabs %}`, `{% sup %}`,
+ * ...) round-trip through the formatter as written.
  *
  * Pure when `resolvePartial` is injected, so it is unit-testable without disk
  * access; the `.md` route supplies a disk-backed resolver.
@@ -19,6 +19,7 @@ import {
   type PartialResolver,
 } from "./filterMarkdocAst";
 import { resolveFenceVariables } from "@lib/plaintext/resolveFenceVariables";
+import { transformNodesWithTwins } from "@lib/plaintext/twinTransform";
 import { SDK_VERSIONS } from "@lib/site/sdkVersions";
 import type { Locale } from "@lib/i18n/locale";
 
@@ -37,10 +38,13 @@ export interface RenderCdocPlaintextInput {
   rewriteHref?: HrefRewriter;
   /** The page's locale, for the text the plaintext adds. Defaults to `en`. */
   lang?: Locale;
+  /** Astro's `site`, used to make doc links and images absolute. */
+  site?: string | URL;
 }
 
 export function renderCdocPlaintext(input: RenderCdocPlaintextInput): string {
-  const { body, variables, title, resolvePartial, rewriteHref, lang } = input;
+  const { body, variables, title, resolvePartial, rewriteHref, lang, site } =
+    input;
 
   const config = buildPlaintextConfig(variables);
   const ast = parse(body);
@@ -50,7 +54,7 @@ export function renderCdocPlaintext(input: RenderCdocPlaintextInput): string {
     resolvePartial,
     new Set(),
     rewriteHref,
-    lang,
+    site,
   );
 
   // Fences show their raw source unless resolved. Same variables as the HTML
@@ -58,7 +62,13 @@ export function renderCdocPlaintext(input: RenderCdocPlaintextInput): string {
   // them over the config's variables).
   resolveFenceVariables(filtered, { sdkVersions: SDK_VERSIONS, ...variables });
 
-  const document = new Ast.Node("document", {}, filtered);
+  const transformed = transformNodesWithTwins(filtered, {
+    site,
+    lang,
+    rewriteHref,
+  });
+
+  const document = new Ast.Node("document", {}, transformed);
   // `orderedListMode: 'increment'` numbers ordered lists sequentially. Authors
   // typically write every item as `1.` (letting the HTML renderer auto-number);
   // without this, `format()` would emit a flat run of `1.`s in the plaintext.

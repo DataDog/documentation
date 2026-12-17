@@ -17,7 +17,7 @@ import {
   paragraphFromText,
   plaintext,
 } from "@lib/plaintext/helpers";
-import { rewriteInternalDocLink } from "@lib/plaintext/rewriteDocLink";
+import { resolvePlaintextDocHref } from "@lib/plaintext/rewriteDocLink";
 import type {
   CdocsFilterLinks,
   CdocsFilterOptionLink,
@@ -30,9 +30,13 @@ const INTRO =
 const OUTRO = "To read another version, follow its link.";
 const CURRENT_OPTION_SUFFIX = "(this version)";
 
-/** The variant list's block nodes, or none when no filter is shown. */
+/**
+ * The variant list's block nodes, or none when no filter is shown. With a
+ * `site`, the links are absolute.
+ */
 export function cdocsFilterBarNodes(
   filterLinks: CdocsFilterLinks[],
+  site?: string | URL,
 ): MarkdocNode[] {
   if (filterLinks.length === 0) return [];
 
@@ -47,7 +51,10 @@ export function cdocsFilterBarNodes(
     paragraphFromText(intro),
     ...filterLinks.flatMap((filter) => [
       paragraph([inline([bold([plaintext(filter.label)])])]),
-      list("unordered", filter.options.map(optionItem)),
+      list(
+        "unordered",
+        filter.options.map((option) => optionItem(option, site)),
+      ),
     ]),
   ];
 }
@@ -55,11 +62,14 @@ export function cdocsFilterBarNodes(
 // Private functions ------------------------------------------------
 
 /** "- Java (this version)", or "- [Python](…): Language: Python, API: …" */
-function optionItem(option: CdocsFilterOptionLink): MarkdocNode {
+function optionItem(
+  option: CdocsFilterOptionLink,
+  site?: string | URL,
+): MarkdocNode {
   const children = option.isSelected
     ? [plaintext(`${option.label} ${CURRENT_OPTION_SUFFIX}`)]
     : [
-        link(rewriteInternalDocLink(option.url), option.label),
+        link(resolvePlaintextDocHref(option.url, site), option.label),
         plaintext(`: ${describeLabels(option.labels)}`),
       ];
   return listItem([inline(children)]);

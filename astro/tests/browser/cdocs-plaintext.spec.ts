@@ -1,6 +1,7 @@
 import { test, expect } from "@playwright/test";
 
 // The plaintext (`.md`) twin of a cdoc: the Copy button loads it, and the endpoint returns filter-resolved `text/markdown`.
+// Doc links come out absolute, against the site the server runs as.
 const CDOC_URL = "/dd_e2e/cdocs/custom_instrumentation/";
 const MAIN_COPY_BUTTON = ".copy-page-button:not(.copy-page-button--icon)";
 
@@ -29,6 +30,7 @@ test.describe("cdocs plaintext (.md)", () => {
 
   test("the .md endpoint lists the other variants below the title", async ({
     request,
+    baseURL,
   }) => {
     const response = await request.get(
       "/dd_e2e/cdocs/custom_instrumentation.md?prog_lang=python&api_type=dd_api",
@@ -40,10 +42,10 @@ test.describe("cdocs plaintext (.md)", () => {
     );
     expect(body).toContain("- Python (this version)");
     expect(body).toContain(
-      "- [Java](/dd_e2e/cdocs/custom_instrumentation.md?api_type=dd_api&prog_lang=java): Language: Java, API: Datadog",
+      `- [Java](${new URL("/dd_e2e/cdocs/custom_instrumentation.md?api_type=dd_api&prog_lang=java", baseURL).href}): Language: Java, API: Datadog`,
     );
     expect(body).toContain(
-      "- [OpenTelemetry](/dd_e2e/cdocs/custom_instrumentation.md?api_type=otel_api&prog_lang=python): Language: Python, API: OpenTelemetry",
+      `- [OpenTelemetry](${new URL("/dd_e2e/cdocs/custom_instrumentation.md?api_type=otel_api&prog_lang=python", baseURL).href}): Language: Python, API: OpenTelemetry`,
     );
     // The list comes right after the title, before the page content.
     expect(body.indexOf("This page has a version")).toBeLessThan(
@@ -53,6 +55,7 @@ test.describe("cdocs plaintext (.md)", () => {
 
   test("links to other Cdocs pages get the params they accept", async ({
     request,
+    baseURL,
   }) => {
     const response = await request.get(
       "/dd_e2e/cdocs/custom_instrumentation.md?prog_lang=python&api_type=dd_api",
@@ -61,12 +64,13 @@ test.describe("cdocs plaintext (.md)", () => {
 
     // The API support page accepts `prog_lang` but not `api_type`.
     expect(body).toContain(
-      "[OpenTelemetry API support](/dd_e2e/cdocs/api_support.md?prog_lang=python)",
+      `[OpenTelemetry API support](${new URL("/dd_e2e/cdocs/api_support.md?prog_lang=python", baseURL).href})`,
     );
   });
 
   test("links to other Cdocs pages leave out values those pages don't offer", async ({
     request,
+    baseURL,
   }) => {
     const response = await request.get(
       "/dd_e2e/cdocs/custom_instrumentation.md?prog_lang=cpp&platform=metrics",
@@ -75,12 +79,13 @@ test.describe("cdocs plaintext (.md)", () => {
 
     // The API support page has no C++ option, but it does have Metrics.
     expect(body).toContain(
-      "[OpenTelemetry API support](/dd_e2e/cdocs/api_support.md?platform=metrics)",
+      `[OpenTelemetry API support](${new URL("/dd_e2e/cdocs/api_support.md?platform=metrics", baseURL).href})`,
     );
   });
 
   test("links to other Cdocs pages stay bare without params", async ({
     request,
+    baseURL,
   }) => {
     const response = await request.get(
       "/dd_e2e/cdocs/custom_instrumentation.md",
@@ -88,7 +93,7 @@ test.describe("cdocs plaintext (.md)", () => {
     const body = await response.text();
 
     expect(body).toContain(
-      "[OpenTelemetry API support](/dd_e2e/cdocs/api_support.md)",
+      `[OpenTelemetry API support](${new URL("/dd_e2e/cdocs/api_support.md", baseURL).href})`,
     );
   });
 

@@ -66,6 +66,16 @@ describe("cdocsFilterBarNodes", () => {
     ).toMatchFileSnapshot("./__snapshots__/plaintextFilterBar.md");
   });
 
+  it("makes the links absolute when given a site", () => {
+    const md = buildMarkdocStr(
+      cdocsFilterBarNodes(filterLinks, "https://docs.example.com/"),
+    );
+
+    expect(md).toContain(
+      "(https://docs.example.com/guides/setup.md?api_type=otel_api&prog_lang=python)",
+    );
+  });
+
   it("returns nothing when no filter is shown", () => {
     expect(cdocsFilterBarNodes([])).toEqual([]);
   });
