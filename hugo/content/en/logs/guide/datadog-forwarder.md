@@ -34,7 +34,7 @@ Anchors that other pages link to (keep these heading texts so the slugs match):
 -->
 
 <div class="alert alert-info">
-The Datadog Forwarder version 6 is now globally available. <a href="#migrate-from-v5-to-v6">Migrate from v5 to v6</a> to benefit from the performance improvements and all incoming features.
+The Datadog Forwarder v6 is generally available. <a href="#migrate-from-v5-to-v6">Migrate from v5 to v6</a> to get its performance improvements and new features.
 </div>
 
 ## Overview
