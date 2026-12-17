@@ -99,7 +99,7 @@ Cloud Security also includes access to Datadog Security features, including:
 - [Notifications][6]
 - [Automation Pipelines][19]
 - [Security Inbox][14]
-- [Remediation Inbox][31]
+- [Remediation Inbox][32]
 - [Audit Trail][20]
 - [Security Research Feed][16]
 
@@ -131,7 +131,7 @@ Improve your organization's score by remediating misconfigurations, either by re
 
 For an overview of your security findings, sorted by importance, across Cloud Security, Code Security, App and API Protection, and Workload Protection, use the [Security Inbox][14].
 
-Use the [Remediation Inbox][31] to find the actions that can remediate the most critical vulnerabilities at once. Each remediation is a single fix, such as one container image or package upgrade, that can address one or more findings.
+Use the [Remediation Inbox][32] to find the actions that can remediate the most critical vulnerabilities at once. Each remediation is a single fix, such as one container image or package upgrade, that can address one or more findings.
 
 To get more detail, use [Findings][7] to review and remediate your organization's security findings concerning misconfigurations, vulnerabilities, and identity risks. View detailed information about a finding, including guidelines and remediation steps. [Send real-time notifications][6] when a threat is detected in your environment, and use tags to identify the owner of an impacted resource.
 
@@ -148,9 +148,9 @@ To get more detail, use [Findings][7] to review and remediate your organization'
   {{< img src="infrastructure/resource_catalog/resource_catalog_infra_3.png" alt="Resource Catalog map view displaying host and cloud resources grouped by category and misconfigurations." style="width:100%;" >}}
 - Use the [Cloudcraft Security Map][21] to visualize your resources and any misconfigurations, vulnerabilities, identity risks, or sensitive data associated with them. For more information on these overlays, see the [Cloudcraft overlay][22] documentation.
 
-## Subscribe to weekly digest reports
+## Schedule security reports
 
-Receive a weekly summary of Cloud Security activity over the past week, including important new security issues discovered in the last seven days. Subscriptions to the weekly digest report are managed on a per user basis. To [subscribe to the weekly digest report][11], you must have the `security_monitoring_signals_read` permission.
+To receive a recurring summary of Cloud Security activity, [schedule a report][11] on a Cloud Security dashboard. You choose the content, frequency, and recipients of each report. To replace the deprecated Weekly Security Digest, see [Migrate from the Weekly Security Digest to Scheduled Reports][31].
 
 ## Learn about emerging threats and vulnerabilities
 
@@ -174,7 +174,7 @@ To get started with Cloud Security, navigate to the [{{< ui >}}Cloud Security Se
 [8]: /security/cloud_security_management/identity_risks/
 [9]: /security/cloud_security_management/vulnerabilities/
 [10]: /security/cloud_security_management/setup/
-[11]: https://app.datadoghq.com/security/configuration/reports
+[11]: /dashboards/sharing/scheduled_reports/
 [12]: https://app.datadoghq.com/infrastructure/catalog
 [13]: /infrastructure/resource_catalog
 [14]: /security/security_inbox
@@ -194,4 +194,5 @@ To get started with Cloud Security, navigate to the [{{< ui >}}Cloud Security Se
 [28]: /security/cloud_security_management/code_locations/
 [29]: /security/cloud_security_management/setup/coverage_data_collection_methods/
 [30]: /security/cloud_security_management/setup/agentless_scanning/compatibility/#container-image-registries
-[31]: /security/remediation_inbox/
+[31]: /security/guide/weekly_digest_to_scheduled_reports/
+[32]: /security/remediation_inbox/
