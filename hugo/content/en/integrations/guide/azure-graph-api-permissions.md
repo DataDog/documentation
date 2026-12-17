@@ -10,7 +10,7 @@ further_reading:
 
 To fetch Azure app registration details, the [Datadog-Azure integration][1] requires access to the [Microsoft Graph API][2], which is queried at the tenant level.
 
-**Note**: Datadog queries Microsoft Graph with every app registration (client ID) configured on the Azure integration tile. If several app registrations are used for the same tenant, grant these permissions on each one.
+**Note**: On the Azure integration tile in Datadog, if there are several app registrations (client IDs) used for the same tenant, you only need permissions on one app registration.
 
 ## Setup
 
