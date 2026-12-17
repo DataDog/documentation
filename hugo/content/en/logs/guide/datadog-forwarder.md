@@ -133,7 +133,7 @@ This deployment method covers a single AWS account and region. To deploy the For
 3. Under **Capabilities**, enable AWS CloudFormation to create IAM resources, then click **Create stack**.
 
 ### AWS CLI
-1. Create the stack (replace `<datadog-api-key>`):
+1. Create the stack (replace `<datadog-api-key>` and `<datadog-site>`):
    {{% site-region region="gov,gov2" %}}
    ```bash
    aws cloudformation create-stack \
