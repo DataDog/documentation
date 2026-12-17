@@ -44,6 +44,12 @@ content_filters:
 
 ## Overview
 
+{% site-region region="gov,gov2" %}
+{% alert level="warning" %}
+Observability Pipelines is available for early onboarding on your selected [Datadog site](/getting_started/site/) ({% region-param key="dd_site_name" /%}). The Observability Pipelines Worker is not yet FIPS compliant. Contact [Datadog Support](/help/) or your account team to request early onboarding.
+{% /alert %}
+{% /site-region %}
+
 <!-- Linux - Overview -->
 {% if equals($platform, "linux") %}
 
