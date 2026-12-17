@@ -89,6 +89,16 @@ describe("CollapseContent component", () => {
     expect(html).toMatch(/<details[^>]*id="collapse-content-[0-9a-f]+"/);
   });
 
+  it("renders Markdown in the title", async () => {
+    const html = await render({
+      props: { title: "`DD_TAGS` environment variable" },
+      slots: { default: "body" },
+    });
+
+    expect(html).toContain("<code>DD_TAGS</code> environment variable");
+    expect(html).not.toContain("`DD_TAGS`");
+  });
+
   it("renders the chevron icon", async () => {
     const html = await render({
       props: { title: "Icon" },

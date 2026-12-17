@@ -4,6 +4,7 @@ import styles from "./CollapseContent.module.css";
 import { classListFactory } from "@lib/cssUtils/classListFactory";
 import { generateElementId } from "@lib/componentUtils/generateElementId";
 import type { HeadingLevel } from "@lib/componentUtils/headingLevels";
+import { renderMarkdownInline } from "@lib/api/markdownRenderer";
 
 interface Props {
   title: string;
@@ -16,6 +17,9 @@ const { title, level = "h3", expanded = false, id } = Astro.props;
 
 const cl = classListFactory(styles);
 const Heading = level;
+// Hugo renders the title as Markdown, and titles like "`DD_TAGS` environment
+// variable" rely on it for inline code.
+const titleHtml = renderMarkdownInline(title);
 
 // The controller scopes its DOM work to the root element's id. Use the
 // author-provided id when present (it also enables hash deep-linking);
@@ -40,7 +44,7 @@ const rootId = id ?? generateElementId("collapse-content");
           d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"></path>
       </svg>
     </span>
-    <Heading class={cl("collapse-content__title")}>{title}</Heading>
+    <Heading class={cl("collapse-content__title")} set:html={titleHtml} />
   </summary>
   <div class={cl("collapse-content__body")}>
     <slot />

@@ -69,3 +69,9 @@ Restart the Agent after making configuration changes.
 ### Link straight here
 
 Navigating to this page with `#deep-linkable` in the URL opens this section automatically.
+
+### Markdown in the title
+
+#### `DD_TAGS` environment variable
+
+The title renders `DD_TAGS` as inline code, as it does in Hugo.
