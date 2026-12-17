@@ -67451,6 +67451,7 @@ components:
       maxItems: 20
       minItems: 1
       type: array
+      uniqueItems: true
     FindingNotificationRuleType:
       description: >-
         The JSON:API type for notification rules. It is shared with the notification rules endpoints at `/api/v2/security/vulnerabilities/notification_rules`, which read and write the same notification rules as this API.
@@ -286853,12 +286854,6 @@ paths:
               schema:
                 $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Conflict
-        "422":
-          content:
-            "application/json":
-              schema:
-                $ref: "#/components/schemas/JSONAPIErrorResponse"
-          description: Unprocessable Entity
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
       security:
@@ -287035,12 +287030,6 @@ paths:
               schema:
                 $ref: "#/components/schemas/FindingNotificationRuleResponse"
           description: Successfully retrieved the notification rule
-        "400":
-          content:
-            "application/json":
-              schema:
-                $ref: "#/components/schemas/JSONAPIErrorResponse"
-          description: Bad Request
         "403":
           $ref: "#/components/responses/ForbiddenResponse"
         "404":
