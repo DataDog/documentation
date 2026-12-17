@@ -84,7 +84,7 @@ If you already have Datadog Log Archives configured, skip to [Set up the destina
 
 ### Connect the S3 bucket to Datadog Log Archives
 
-If you enable Archive Search on the destination and deploy the pipeline from the Observability Pipelines UI, skip this section. If your prefix uses [template prefixes](#using-template-syntax-for-dynamic-partitioning), complete the manual setup below for each resolved path value you want to search.
+If you enable Archive Search on the destination and deploy the pipeline from the Observability Pipelines UI, skip this section.
 
 1. Navigate to Datadog [Log Forwarding][17].
 1. Click **New archive**.
@@ -148,9 +148,9 @@ Select an AWS authentication option. If you are only using the [user or role you
 
 #### Archive Search
 
-Toggle on {{< ui >}}Enable for Archive Search{{< /ui >}} to search stored logs with [Archive Search][16]. Then select the AWS account Datadog uses to [read the bucket][19]. Datadog creates the Log Archive after you deploy the pipeline.
+Toggle on {{< ui >}}Enable for Archive Search{{< /ui >}} to search stored logs with [Archive Search][16], then select the AWS account Datadog uses to [read the bucket][19]. Datadog creates the Log Archive when you deploy the pipeline from the Observability Pipelines UI.
 
-**Note**: {{< ui >}}Enable for Archive Search{{< /ui >}} isn't available for prefixes that use [template syntax](#using-template-syntax-for-dynamic-partitioning).
+**Note**: [Template prefixes](#using-template-syntax-for-dynamic-partitioning) must use top-level log fields.
 
 ### Example destination and log archive setup
 
@@ -171,15 +171,11 @@ Then these are the values you enter for configuring the S3 bucket for Log Archiv
 
 ## Using template syntax for dynamic partitioning
 
-When you set up the Datadog Archives destination (Amazon S3), you can use [template syntax][8] in the {{< ui >}}Prefix{{< /ui >}} field. This routes logs to a specific partition based on a log attribute. For example, your logs might have a `service` attribute with one of these values: `requests`, `web-store`, and `orders-app`. Enter `{{service}}/` in the {{< ui >}}Prefix{{< /ui >}} field to route logs to the Log Archive based on the attribute value.
+When you set up the Datadog Archives destination (Amazon S3), you can use [template syntax][8] in the {{< ui >}}Prefix{{< /ui >}} field. This routes logs to a specific partition based on a log attribute. For example, your logs might have `team` and `service` attributes. Enter `logs/{{team}}/{{service}}/` in the {{< ui >}}Prefix{{< /ui >}} field to route each log based on its attribute values. A log with `team:payments` and `service:checkout` is written to `logs/payments/checkout/`.
 
-{{< img src="observability_pipelines/destinations/datadog_archives_prefix_template.png" alt="The Datadog Archives destination with the Prefix field set to {{service}}/." style="width:60%;" >}}
+{{< img src="observability_pipelines/destinations/datadog_archives_dynamic_prefix.png" alt="The Datadog Archives destination with the Prefix field set to logs/{{team}}/{{service}}/." style="width:60%;" >}}
 
-Because you can't [enable Archive Search](#archive-search) with a templated prefix, you must manually create a Datadog [Log Archive][17] for each attribute value. See [Connect the S3 bucket to Datadog Log Archives](#connect-the-s3-bucket-to-datadog-log-archives) for instructions. Enter the attribute value in the {{< ui >}}Path{{< /ui >}} field, such as `/web-store/`, when you create the Log Archive.
-
-{{< img src="observability_pipelines/destinations/datadog_archives_path_template.png" alt="The Configure Bucket page with the Path field set to /web-store/." style="width:60%;" >}}
-
-If the {{< ui >}}Prefix{{< /ui >}} field for the Amazon S3 destination is `{{service}}/` and the Log Archive {{< ui >}}Path{{< /ui >}} is `/web-store/`, the archived log files are stored as `/web-store/<date>/<hour>/<filename>`.
+Archive Search for template prefixes is in Preview. To use it, turn on {{< ui >}}Enable for Archive Search{{< /ui >}} and deploy the pipeline from the UI. See [Search archives with dynamic paths][21].
 
 ## Secret defaults
 
@@ -247,3 +243,4 @@ A batch of events is flushed when one of these parameters is met. See [Destinati
 [17]: https://app.datadoghq.com/logs/pipelines/log-forwarding
 [18]: /logs/log_configuration/archives/?tab=awss3#advanced-settings
 [19]: /logs/explorer/archive_search/?tab=amazons3#cloud-specific-permissions
+[21]: /logs/explorer/archive_search/#search-observability-pipelines-archives-with-dynamic-paths

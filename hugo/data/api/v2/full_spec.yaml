@@ -498,6 +498,14 @@ components:
       required: false
       schema:
         $ref: "#/components/schemas/ApplicationKeysSort"
+    ApplicationSecurityDataScannerID:
+      description: The identifier of the API data scanner.
+      example: 2f2d5b2e-3f6a-4c8e-9a51-0b7d4c1e8f20
+      in: path
+      name: scanner_id
+      required: true
+      schema:
+        type: string
     ApplicationSecurityPolicyIDParam:
       description: The ID of the policy.
       example: recommended
@@ -997,6 +1005,7 @@ components:
         Possible values are `assignee`, `bits_investigation`, `case`, `lifecycle`, `pull_requests`, `samples`,
         `team_owners`, and `watches`.
         Values must not contain spaces. `case` and `assignee` return nothing, without an error, if the caller lacks the `cases_read` permission.
+        `case` doesn't include the case's comments: read them with the Case Management `ListCaseTimeline` endpoint, using the case ID.
       explode: false
       in: query
       name: include
@@ -2781,6 +2790,44 @@ components:
       required: false
       schema:
         $ref: "#/components/schemas/SecurityAgentSituationalKnowledgeSort"
+    SecurityAgentSkillFilterStatus:
+      description: Only return skills with this status.
+      in: query
+      name: filter[status]
+      required: false
+      schema:
+        $ref: "#/components/schemas/SecurityAgentSkillStatus"
+    SecurityAgentSkillID:
+      description: The ID of the skill.
+      example: 5e1d2c3b-4a59-4687-9e0f-1a2b3c4d5e6f
+      in: path
+      name: knowledge_id
+      required: true
+      schema:
+        type: string
+    SecurityAgentSkillPageNumber:
+      description: Page number, starting at 1.
+      example: 1
+      in: query
+      name: page[number]
+      required: false
+      schema:
+        default: 1
+        format: int64
+        minimum: 1
+        type: integer
+    SecurityAgentSkillPageSize:
+      description: Number of skills per page, at most 50. Larger values return `400`.
+      example: 10
+      in: query
+      name: page[size]
+      required: false
+      schema:
+        default: 10
+        format: int64
+        maximum: 50
+        minimum: 1
+        type: integer
     SecurityFilterID:
       description: The ID of the security filter.
       in: path
@@ -16847,6 +16894,291 @@ components:
       type: string
       x-enum-varnames:
         - APPLICATION_KEYS
+    ApplicationSecurityDataScannerAttributes:
+      description: The attributes of an API data scanner.
+      properties:
+        description:
+          description: The description of the API data scanner.
+          example: Finds API tokens in request and response parameters.
+          type: string
+        is_default:
+          description: |-
+            Whether the scanner is a Datadog default scanner. `true` means a Datadog default scanner,
+            `false` means a custom scanner created by the organization. Read-only.
+          example: false
+          type: boolean
+        is_enabled:
+          description: Whether the scanner runs. `true` means the scanner runs, `false` means it does not.
+          example: true
+          type: boolean
+        key:
+          $ref: "#/components/schemas/ApplicationSecurityDataScannerCondition"
+        metadata:
+          $ref: "#/components/schemas/ApplicationSecurityDataScannerMetadata"
+        name:
+          description: The name of the API data scanner.
+          example: My token scanner
+          type: string
+        tags:
+          $ref: "#/components/schemas/ApplicationSecurityDataScannerTags"
+        value:
+          $ref: "#/components/schemas/ApplicationSecurityDataScannerCondition"
+      required:
+        - name
+        - is_enabled
+        - is_default
+      type: object
+    ApplicationSecurityDataScannerCondition:
+      description: A condition matched by an API data scanner.
+      properties:
+        operator:
+          $ref: "#/components/schemas/ApplicationSecurityDataScannerConditionOperator"
+        parameters:
+          $ref: "#/components/schemas/ApplicationSecurityDataScannerConditionParameters"
+      required:
+        - operator
+        - parameters
+      type: object
+    ApplicationSecurityDataScannerConditionOperator:
+      description: |-
+        The operator used to match the parameter name (`key`) or value (`value`) of an API request or response.
+        - `match_regex`: matches when the regular expression in `parameters.regex` matches.
+        - `match_regex_with_checksum`: matches when the regular expression in `parameters.regex` matches
+          and the match also passes a checksum validation.
+        - `phrase_match`: matches when one of the phrases in `parameters.list` is found.
+        - `exact_match`: matches when the scanned string is exactly one of the strings in `parameters.list`.
+      enum:
+        - match_regex
+        - match_regex_with_checksum
+        - phrase_match
+        - exact_match
+      example: match_regex
+      type: string
+      x-enum-varnames:
+        - MATCH_REGEX
+        - MATCH_REGEX_WITH_CHECKSUM
+        - PHRASE_MATCH
+        - EXACT_MATCH
+    ApplicationSecurityDataScannerConditionOptions:
+      description: Options of an API data scanner condition.
+      properties:
+        case_sensitive:
+          description: Whether the match is case sensitive.
+          example: false
+          type: boolean
+        min_length:
+          description: The minimum length of the scanned string.
+          example: 8
+          format: int64
+          type: integer
+      type: object
+    ApplicationSecurityDataScannerConditionParameters:
+      description: |-
+        The parameters of an API data scanner condition. `regex` is required by the `match_regex`
+        and `match_regex_with_checksum` operators, and `list` by the `phrase_match` and `exact_match` operators.
+      properties:
+        list:
+          description: The strings used by the `phrase_match` and `exact_match` operators.
+          items:
+            description: A string to match.
+            example: api_token
+            type: string
+          type: array
+        options:
+          $ref: "#/components/schemas/ApplicationSecurityDataScannerConditionOptions"
+        regex:
+          description: The regular expression used by the `match_regex` and `match_regex_with_checksum` operators.
+          example: "(?i)token"
+          type: string
+      type: object
+    ApplicationSecurityDataScannerCreateAttributes:
+      description: |-
+        The attributes of a new custom API data scanner. At least one of `key` or `value` is required.
+        New scanners start enabled.
+      properties:
+        description:
+          description: The description of the API data scanner.
+          example: Finds API tokens in request and response parameters.
+          maxLength: 1024
+          type: string
+        key:
+          $ref: "#/components/schemas/ApplicationSecurityDataScannerCondition"
+        name:
+          description: The name of the API data scanner.
+          example: My token scanner
+          maxLength: 255
+          type: string
+        tags:
+          $ref: "#/components/schemas/ApplicationSecurityDataScannerTags"
+        value:
+          $ref: "#/components/schemas/ApplicationSecurityDataScannerCondition"
+      required:
+        - name
+        - tags
+      type: object
+    ApplicationSecurityDataScannerCreateData:
+      description: Object for creating a custom API data scanner.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/ApplicationSecurityDataScannerCreateAttributes"
+        type:
+          $ref: "#/components/schemas/ApplicationSecurityDataScannerType"
+      required:
+        - type
+        - attributes
+      type: object
+    ApplicationSecurityDataScannerCreateRequest:
+      description: Request object for creating a custom API data scanner.
+      properties:
+        data:
+          $ref: "#/components/schemas/ApplicationSecurityDataScannerCreateData"
+      required:
+        - data
+      type: object
+    ApplicationSecurityDataScannerData:
+      description: An API data scanner.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/ApplicationSecurityDataScannerAttributes"
+        id:
+          description: The identifier of the API data scanner.
+          example: 2f2d5b2e-3f6a-4c8e-9a51-0b7d4c1e8f20
+          type: string
+        type:
+          $ref: "#/components/schemas/ApplicationSecurityDataScannerType"
+      required:
+        - id
+        - type
+        - attributes
+      type: object
+    ApplicationSecurityDataScannerMetadata:
+      description: Who added and last modified the API data scanner, and when. Read-only.
+      properties:
+        added_at:
+          description: When the scanner was added, in milliseconds since the Unix epoch (UTC).
+          example: 1764583200000
+          format: int64
+          type: integer
+        added_by:
+          description: The handle of the user who added the scanner.
+          example: john.doe@example.com
+          type: string
+        added_by_name:
+          description: The name of the user who added the scanner.
+          example: John Doe
+          type: string
+        modified_at:
+          description: When the scanner was last modified, in milliseconds since the Unix epoch (UTC).
+          example: 1764586800000
+          format: int64
+          type: integer
+        modified_by:
+          description: The handle of the user who last modified the scanner.
+          example: john.doe@example.com
+          type: string
+        modified_by_name:
+          description: The name of the user who last modified the scanner.
+          example: John Doe
+          type: string
+      type: object
+    ApplicationSecurityDataScannerResponse:
+      description: Response object containing a single API data scanner.
+      properties:
+        data:
+          $ref: "#/components/schemas/ApplicationSecurityDataScannerData"
+      required:
+        - data
+      type: object
+    ApplicationSecurityDataScannerTags:
+      additionalProperties:
+        description: An additional tag of the API data scanner.
+        type: string
+      description: |-
+        The tags of the API data scanner. `category` and `type` are required; other tags are kept as given.
+      properties:
+        category:
+          description: The category of the data detected by the scanner.
+          example: credentials
+          type: string
+        type:
+          description: The type of the data detected by the scanner.
+          example: token
+          type: string
+      required:
+        - category
+        - type
+      type: object
+    ApplicationSecurityDataScannerType:
+      default: application_security_data_scanner
+      description: The type of the resource. The value should always be `application_security_data_scanner`.
+      enum:
+        - application_security_data_scanner
+      example: application_security_data_scanner
+      type: string
+      x-enum-varnames:
+        - APPLICATION_SECURITY_DATA_SCANNER
+    ApplicationSecurityDataScannerUpdateAttributes:
+      description: |-
+        The attributes of the API data scanner, replacing the current ones. For a custom scanner, every attribute is
+        replaced: `name`, `tags` and at least one of `key` or `value` are required. For a Datadog default scanner, only
+        `is_enabled` is applied and the other attributes are ignored.
+      properties:
+        description:
+          description: The description of the API data scanner.
+          example: Finds API tokens in request and response parameters.
+          type: string
+        is_enabled:
+          description: Whether the scanner runs. `true` means the scanner runs, `false` means it does not.
+          example: false
+          type: boolean
+        key:
+          $ref: "#/components/schemas/ApplicationSecurityDataScannerCondition"
+        name:
+          description: The name of the API data scanner. Required for a custom scanner.
+          example: My token scanner
+          type: string
+        tags:
+          $ref: "#/components/schemas/ApplicationSecurityDataScannerTags"
+        value:
+          $ref: "#/components/schemas/ApplicationSecurityDataScannerCondition"
+      required:
+        - is_enabled
+      type: object
+    ApplicationSecurityDataScannerUpdateData:
+      description: Object for updating an API data scanner.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/ApplicationSecurityDataScannerUpdateAttributes"
+        id:
+          description: The identifier of the API data scanner. Must match the `scanner_id` path parameter.
+          example: 2f2d5b2e-3f6a-4c8e-9a51-0b7d4c1e8f20
+          type: string
+        type:
+          $ref: "#/components/schemas/ApplicationSecurityDataScannerType"
+      required:
+        - id
+        - type
+        - attributes
+      type: object
+    ApplicationSecurityDataScannerUpdateRequest:
+      description: Request object for updating an API data scanner.
+      properties:
+        data:
+          $ref: "#/components/schemas/ApplicationSecurityDataScannerUpdateData"
+      required:
+        - data
+      type: object
+    ApplicationSecurityDataScannersResponse:
+      description: Response object containing every API data scanner of the organization.
+      properties:
+        data:
+          description: Every API data scanner of the organization, Datadog default scanners first, then custom scanners.
+          items:
+            $ref: "#/components/schemas/ApplicationSecurityDataScannerData"
+          type: array
+      required:
+        - data
+      type: object
     ApplicationSecurityPolicyAttributes:
       description: "A WAF policy."
       properties:
@@ -33755,6 +34087,8 @@ components:
           example: "2026-11-11T12:00:00Z"
           format: date-time
           type: string
+        work_item:
+          $ref: "#/components/schemas/CostRecommendationWorkItem"
       type: object
     CostRecommendationDataAttributesDailyCost:
       description: |-
@@ -33851,6 +34185,38 @@ components:
       required:
         - from
         - to
+      type: object
+    CostRecommendationWorkItem:
+      description: |-
+        The Cloud Cost Management work item tracking the recommendation. Omitted when the recommendation
+        has no work item. Use its `key` with the Case Management API to read or update the work item.
+      properties:
+        id:
+          description: |-
+            UUID of the work item's case. Required by the Case Management link-cases and watch APIs, which
+            do not accept the key.
+          example: 3f0c5f2e-6a52-4a8e-9a53-2d1c7b9d4e10
+          format: uuid
+          type: string
+        key:
+          description: Key of the work item (for example, `CCM-123`).
+          example: CCM-123
+          type: string
+        status:
+          description: |-
+            Status of the work item (for example, `Open`, `In Progress`, `Completed`, or `Dismissed`). It
+            follows the same live rules as the recommendation's `status`.
+          example: In Progress
+          type: string
+        updated_at:
+          description: Time the work item was last updated. Omitted when unknown.
+          example: "2026-11-11T12:00:00Z"
+          format: date-time
+          type: string
+      required:
+        - id
+        - key
+        - status
       type: object
     CostTag:
       description: A Cloud Cost Management tag.
@@ -47526,6 +47892,50 @@ components:
       type: string
       x-enum-varnames:
         - MONITOR
+    DeploymentGatesRuleCodeChangeRootCause:
+      additionalProperties: false
+      description: A commit in the deployed range that caused a Bits Deployment Analysis rule failure.
+      properties:
+        commit_sha:
+          description: The commit in the deployed range that caused the failure.
+          example: "6492797a3c0d92d0c55d8e95c58557ca49e2ac97"
+          type: string
+        type:
+          $ref: "#/components/schemas/DeploymentGatesRuleCodeChangeRootCauseType"
+      required:
+        - type
+        - commit_sha
+      type: object
+    DeploymentGatesRuleCodeChangeRootCauseType:
+      description: The type identifier for a code change root cause.
+      enum:
+        - code_change
+      example: "code_change"
+      type: string
+      x-enum-varnames:
+        - CODE_CHANGE
+    DeploymentGatesRuleInfraRootCause:
+      additionalProperties: false
+      description: Failing infrastructure that caused a Bits Deployment Analysis rule failure.
+      properties:
+        resource:
+          description: The failing infrastructure, as a Datadog tag.
+          example: "kube_cluster:general1"
+          type: string
+        type:
+          $ref: "#/components/schemas/DeploymentGatesRuleInfraRootCauseType"
+      required:
+        - type
+        - resource
+      type: object
+    DeploymentGatesRuleInfraRootCauseType:
+      description: The type identifier for an infrastructure root cause.
+      enum:
+        - infra
+      example: "infra"
+      type: string
+      x-enum-varnames:
+        - INFRA
     DeploymentGatesRuleRecommendation:
       description: |-
         The follow-up action suggested for a failed Bits Deployment Analysis rule.
@@ -47588,9 +47998,44 @@ components:
           items:
             type: string
           type: array
+        root_cause:
+          description: |-
+            The causes of a failed Bits Deployment Analysis rule, as attributed by the evaluation.
+            Only set when a Bits Deployment Analysis rule fails and names at least one cause.
+          items:
+            $ref: "#/components/schemas/DeploymentGatesRuleRootCause"
+          type: array
         status:
           $ref: "#/components/schemas/DeploymentGatesEvaluationResultResponseAttributesGateStatus"
       type: object
+    DeploymentGatesRuleRootCause:
+      description: One cause of a failed Bits Deployment Analysis rule.
+      oneOf:
+        - $ref: "#/components/schemas/DeploymentGatesRuleCodeChangeRootCause"
+        - $ref: "#/components/schemas/DeploymentGatesRuleInfraRootCause"
+        - $ref: "#/components/schemas/DeploymentGatesRuleServiceRootCause"
+    DeploymentGatesRuleServiceRootCause:
+      additionalProperties: false
+      description: Another service at fault for a Bits Deployment Analysis rule failure.
+      properties:
+        service:
+          description: The other service at fault, which the deployed service calls or is called by.
+          example: "payments-ledger"
+          type: string
+        type:
+          $ref: "#/components/schemas/DeploymentGatesRuleServiceRootCauseType"
+      required:
+        - type
+        - service
+      type: object
+    DeploymentGatesRuleServiceRootCauseType:
+      description: The type identifier for a service root cause.
+      enum:
+        - service
+      example: "service"
+      type: string
+      x-enum-varnames:
+        - SERVICE
     DeploymentMetadata:
       description: Metadata object containing the publication creation information.
       properties:
@@ -67299,6 +67744,7 @@ components:
       maxItems: 20
       minItems: 1
       type: array
+      uniqueItems: true
     FindingNotificationRuleType:
       description: >-
         The JSON:API type for notification rules. It is shared with the notification rules endpoints at `/api/v2/security/vulnerabilities/notification_rules`, which read and write the same notification rules as this API.
@@ -75987,15 +76433,17 @@ components:
         - updated_at
       type: object
     GpuBenchmarkComparability:
-      description: "Whether two runs measure the same thing. `settings_changed`: a field of the run definition differs; across benchmarks, only the workload and the request body count."
+      description: "Whether two runs measure the same thing. `settings_changed`: a field of the run definition differs; across benchmarks, only the workload and the request body count. `source_changed`: the settings match, but only one of the runs was imported, so they were measured from different networks."
       enum:
         - comparable
         - settings_changed
+        - source_changed
       example: comparable
       type: string
       x-enum-varnames:
         - COMPARABLE
         - SETTINGS_CHANGED
+        - SOURCE_CHANGED
     GpuBenchmarkComparisonSource:
       description: "How the run compared with was picked: `requested` with `with`, the benchmark's pinned `baseline`, or the `previous` completed run with the same definition."
       enum:
@@ -77537,6 +77985,11 @@ components:
           type: string
         gpu:
           $ref: "#/components/schemas/GpuBenchmarkGpu"
+        imported_at:
+          description: When an imported run was imported. Its `created_at` and `finished_at` are when it ran.
+          example: "2026-12-11T09:00:00Z"
+          format: date-time
+          type: string
         location:
           $ref: "#/components/schemas/GpuBenchmarkLocation"
         max_duration_seconds:
@@ -77548,6 +78001,8 @@ components:
           description: Why the run failed, was invalid or timed out.
           example: the endpoint returned HTTP 401 for every request
           type: string
+        source:
+          $ref: "#/components/schemas/GpuBenchmarkRunSource"
         status:
           $ref: "#/components/schemas/GpuBenchmarkRunStatus"
         summary:
@@ -77675,6 +78130,15 @@ components:
       items:
         $ref: "#/components/schemas/GpuBenchmarkRunData"
       type: array
+    GpuBenchmarkRunImportRequest:
+      description: The multipart body of a run import.
+      properties:
+        file:
+          description: The run's AIPerf summary file, `profile_export_aiperf.json`, from AIPerf 0.13 or later. Required.
+          example: "profile_export_aiperf.json"
+          format: binary
+          type: string
+      type: object
     GpuBenchmarkRunResponse:
       description: A GPU benchmark run.
       properties:
@@ -77683,6 +78147,18 @@ components:
       required:
         - data
       type: object
+    GpuBenchmarkRunSource:
+      description: "Who ran the run: `datadog` from Datadog's infrastructure, `cluster` in your cluster through its Private Action Runner, or `imported`: run by you and imported from its AIPerf summary."
+      enum:
+        - datadog
+        - cluster
+        - imported
+      example: datadog
+      type: string
+      x-enum-varnames:
+        - DATADOG
+        - CLUSTER
+        - IMPORTED
     GpuBenchmarkRunStatus:
       description: Status of a run. `queued`, `applying`, `running` and `collecting` are in progress; `completed`, `cancelled`, `failed`, `invalid` and `timeout` are final.
       enum:
@@ -104796,6 +105272,43 @@ components:
       type: string
       x-enum-varnames:
         - RUNS
+    ModelLabRunUpdateDataAttributesRequest:
+      description: Attributes for updating a Model Lab run.
+      properties:
+        name:
+          description: |-
+            The new name of the run. Leading and trailing whitespace is removed,
+            and the result must be between 1 and 256 characters long.
+          example: llama-8b sweep 3
+          minLength: 1
+          type: string
+      required:
+        - name
+      type: object
+    ModelLabRunUpdateDataRequest:
+      description: Data object for updating a Model Lab run.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/ModelLabRunUpdateDataAttributesRequest"
+        id:
+          description: The ID of the run. It must match the `run_id` path parameter.
+          example: "42"
+          type: string
+        type:
+          $ref: "#/components/schemas/ModelLabRunType"
+      required:
+        - id
+        - type
+        - attributes
+      type: object
+    ModelLabRunUpdateRequest:
+      description: Request to update a Model Lab run.
+      properties:
+        data:
+          $ref: "#/components/schemas/ModelLabRunUpdateDataRequest"
+      required:
+        - data
+      type: object
     ModelLabRunsResponse:
       description: Response containing a list of Model Lab runs with pagination metadata.
       properties:
@@ -105142,6 +105655,8 @@ components:
           $ref: "#/components/schemas/MonitorNotificationRuleBundleConfig"
         conditional_recipients:
           $ref: "#/components/schemas/MonitorNotificationRuleConditionalRecipients"
+        dynamic_recipients:
+          $ref: "#/components/schemas/MonitorNotificationRuleDynamicRecipients"
         filter:
           $ref: "#/components/schemas/MonitorNotificationRuleFilter"
         name:
@@ -105194,7 +105709,7 @@ components:
       type: string
     MonitorNotificationRuleConditionalRecipients:
       description: |-
-        Use conditional recipients to define different recipients for different situations. Cannot be used with `recipients`.
+        Use conditional recipients to define different recipients for different situations. Cannot be used with `recipients` or `dynamic_recipients`.
       properties:
         conditions:
           description: Conditions of the notification rule.
@@ -105236,6 +105751,44 @@ components:
         type:
           $ref: "#/components/schemas/MonitorNotificationRuleResourceType"
       type: object
+    MonitorNotificationRuleDynamicRecipients:
+      additionalProperties: false
+      description: |-
+        Use dynamic recipients to route notifications to the owners of the team or service
+        tagged on the monitor alert, instead of a fixed list of recipients.
+        Cannot be used with `recipients` or `conditional_recipients`, or with an enabled `bundle_config`.
+      properties:
+        channel_types:
+          description: |-
+            The notification channel types to route to. When omitted, notifications are routed to all channel types,
+            including channel types set up later, and the response lists every channel type.
+            Each channel type added to a rule must already be set up for the organization.
+          example: [slack, email]
+          items:
+            $ref: "#/components/schemas/MonitorNotificationRuleDynamicRecipientsChannelType"
+          type: array
+          uniqueItems: true
+        fallback_recipients:
+          $ref: "#/components/schemas/MonitorNotificationRuleRecipients"
+          description: Recipients to notify when no owner can be resolved from the alert. Uses the same format as the monitor `message` field. Must not start with an '@'.
+        type:
+          $ref: "#/components/schemas/MonitorNotificationRuleDynamicRecipientsType"
+      required: [type, fallback_recipients]
+      type: object
+    MonitorNotificationRuleDynamicRecipientsChannelType:
+      description: A notification channel type that dynamic recipients can route to.
+      enum: [slack, email, microsoft-teams, pagerduty, servicenow, oncall]
+      example: slack
+      type: string
+      x-enum-varnames: [SLACK, EMAIL, MICROSOFT_TEAMS, PAGERDUTY, SERVICENOW, ONCALL]
+    MonitorNotificationRuleDynamicRecipientsType:
+      description: |-
+        How owners are resolved: `team` routes to the teams in the alert's `team` tag,
+        and `service` routes to the owners of the service in the alert's `service` tag.
+      enum: [team, service]
+      example: team
+      type: string
+      x-enum-varnames: [TEAM, SERVICE]
     MonitorNotificationRuleFilter:
       description: Specifies the matching criteria for monitor notifications.
       oneOf:
@@ -105312,7 +105865,7 @@ components:
       type: object
     MonitorNotificationRuleRecipients:
       description: |-
-        A list of recipients to notify. Uses the same format as the monitor `message` field. Must not start with an '@'. Cannot be used with `conditional_recipients`.
+        A list of recipients to notify. Uses the same format as the monitor `message` field. Must not start with an '@'. Cannot be used with `conditional_recipients` or `dynamic_recipients`.
       example: [slack-test-channel, jira-test]
       items:
         description: individual recipient.
@@ -105376,6 +105929,8 @@ components:
           example: 2020-01-02 03:04:00+00:00
           format: date-time
           type: string
+        dynamic_recipients:
+          $ref: "#/components/schemas/MonitorNotificationRuleDynamicRecipients"
         filter:
           $ref: "#/components/schemas/MonitorNotificationRuleFilter"
         modified:
@@ -134133,6 +134688,106 @@ components:
       maximum: 100
       minimum: 0.1
       type: number
+    RUMRetentionFilterSuggestion:
+      description: A suggested RUM retention filter.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/RUMRetentionFilterSuggestionAttributes"
+        id:
+          description: The identifier of the suggestion.
+          example: "9e2b5d18-674b-53a9-ae03-a42f464438c2"
+          format: uuid
+          type: string
+        type:
+          $ref: "#/components/schemas/RUMRetentionFilterSuggestionType"
+      required:
+        - id
+        - type
+        - attributes
+      type: object
+    RUMRetentionFilterSuggestionAttributes:
+      description: The filter configuration and coverage information for a suggestion.
+      properties:
+        category:
+          $ref: "#/components/schemas/RUMRetentionFilterSuggestionCategory"
+        event_type:
+          $ref: "#/components/schemas/RUMRetentionFilterSuggestionEventType"
+        matching_retention_filter_ids:
+          description: |-
+            IDs of existing retention filters that cover this suggestion. Omitted when no filter matches
+            or coverage could not be evaluated.
+          items:
+            example: default_sessions
+            type: string
+          type: array
+        name:
+          description: The suggested filter name.
+          example: Sessions with errors
+          type: string
+        query:
+          description: The suggested filter query.
+          example: "@session.error.count:>0"
+          type: string
+        retention_filter_to_edit_id:
+          description: The ID of the existing retention filter targeted by an edit suggestion. Omitted when there is no filter to edit.
+          example: default_sessions
+          type: string
+        sample_rate:
+          description: The percentage of matching sessions the suggested filter should retain.
+          example: 100
+          format: double
+          maximum: 100
+          minimum: 0.1
+          type: number
+        source:
+          $ref: "#/components/schemas/RUMRetentionFilterSuggestionSource"
+      required:
+        - name
+        - category
+        - query
+        - event_type
+        - sample_rate
+        - source
+      type: object
+    RUMRetentionFilterSuggestionCategory:
+      description: The category that the suggestion appears under.
+      enum: [dynamic-session-sampling, errors, slow-performance, user-activity, added-on-products, specific-versions]
+      example: errors
+      type: string
+      x-enum-varnames: [DYNAMIC_SESSION_SAMPLING, ERRORS, SLOW_PERFORMANCE, USER_ACTIVITY, ADDED_ON_PRODUCTS, SPECIFIC_VERSIONS]
+    RUMRetentionFilterSuggestionEventType:
+      description: The RUM event type that the suggested filter applies to.
+      enum: [session, view, action, error, resource, long_task, vital, operation]
+      example: session
+      type: string
+      x-enum-varnames: [SESSION, VIEW, ACTION, ERROR, RESOURCE, LONG_TASK, VITAL, OPERATION]
+    RUMRetentionFilterSuggestionSource:
+      description: |-
+        How the suggestion was generated. A `static` suggestion comes from a predefined set.
+        A `dynamic` suggestion is based on the application's RUM data.
+        An `edit` suggestion recommends changing the retention rate of an existing filter when one is available.
+      enum: [static, dynamic, edit]
+      example: static
+      type: string
+      x-enum-varnames: [STATIC, DYNAMIC, EDIT]
+    RUMRetentionFilterSuggestionType:
+      default: retention_filter_suggestions
+      description: The resource type for a RUM retention filter suggestion.
+      enum: [retention_filter_suggestions]
+      example: retention_filter_suggestions
+      type: string
+      x-enum-varnames: [RETENTION_FILTER_SUGGESTIONS]
+    RUMRetentionFilterSuggestionsResponse:
+      description: Retention filter suggestions for a RUM application.
+      properties:
+        data:
+          description: The suggested retention filters.
+          items:
+            $ref: "#/components/schemas/RUMRetentionFilterSuggestion"
+          type: array
+      required:
+        - data
+      type: object
     RUMRetentionFilterTrack:
       description: The product whose events the retention filter applies to.
       enum:
@@ -136696,8 +137351,9 @@ components:
       type: object
     RemediationGroupAttributes:
       description: |-
-        Attributes of a remediation group. Each group includes one remediation kind object, `package_update` or
-        `image_update`, depending on its grouping definition.
+        Attributes of a remediation group. Each group includes one remediation details object, which describes the
+        change to make: `package_update` for library vulnerabilities, or `image_update` for host and container
+        vulnerabilities.
       properties:
         assignee_id:
           description: UUID of the user assigned to the group's case. Omitted when the group has no case or no assignee.
@@ -136707,7 +137363,9 @@ components:
           $ref: "#/components/schemas/RemediationGroupFindings"
         grouping_definition_id:
           description: |-
-            Grouping definition that formed the group: `sca.package_update` or `cloudvm.image_update`.
+            Identifier of the type of group: `sca.package_update` for library vulnerabilities, or
+            `cloudvm.image_update` for host and container vulnerabilities. The group's remediation
+            details object, `package_update` or `image_update`, describes the change to make.
           example: sca.package_update
           type: string
         image_update:
@@ -136758,8 +137416,8 @@ components:
           $ref: "#/components/schemas/RemediationGroupAttributes"
         id:
           description: |-
-            Remediation key of the group: the grouping definition ID, a colon, and the group's dimensions
-            encoded in base64url. It identifies the group across searches.
+            Unique identifier of the group, which stays the same across searches. The get remediation group
+            endpoint takes it as `remediation_group_id`. Treat it as an opaque string.
           example: sca.package_update:eyJlY29zeXN0ZW0iOiJucG0iLCJyZWNvbW1lbmRlZF9uYW1lIjoibG9kYXNoIiwicmVwb3NpdG9yeV9pZCI6ImdpdGh1Yi5jb20vYWNtZS9hcGkifQ
           type: string
         relationships:
@@ -136773,7 +137431,7 @@ components:
         - relationships
       type: object
     RemediationGroupFindingType:
-      description: Value of the findings' `@finding_type` attribute that a grouping definition covers.
+      description: Value of the findings' `@finding_type` attribute that a remediation group covers.
       enum:
         - library_vulnerability
         - host_and_container_vulnerability
@@ -136790,14 +137448,8 @@ components:
           $ref: "#/components/schemas/RemediationGroupFindingsBySeverity"
         query:
           description: |-
-            Query that selects exactly the findings that the counts cover, to use with the
+            Query to list the findings that the remediation group contains, to use with the
             [search security findings endpoint](https://docs.datadoghq.com/api/latest/security-monitoring/#search-security-findings).
-            It contains the grouping definition's search, the `@finding_type` it covers, and one exact term for each
-            field that identifies the group, such as `repository_id`, `ecosystem`, and `package_name` for
-            `package_update`. It searches for `@status:auto_closed` findings when the counts are of auto-closed
-            findings. For `cloudvm.image_update`, it matches findings with no `@git.repository_id` when
-            `repository_id` is `unknown`, and matches `grouping_location` against `@code_location.filename`, or
-            against `@container_image.repository` for findings with no file.
           example: >-
             @package.dependency_type:direct @remediation.is_available:true @advisory.type:component_with_known_vulnerability -@git.is_default_branch:false @status:open @git.repository_id:* @remediation.recommended.name:* @package.declaration.block.filename:* @finding_type:(library_vulnerability) @git.repository_id:"github.com/acme/api" @vulnerability.stack.ecosystem:"npm" @remediation.recommended.name:"lodash"
           type: string
@@ -136862,9 +137514,9 @@ components:
       type: object
     RemediationGroupImageUpdate:
       description: |-
-        A container image, base image, or package to upgrade, for a group of host and container vulnerabilities
-        (`cloudvm.image_update`). The group gathers the open vulnerabilities of running production images that have
-        a fix available, and groups them by `repository_id`, `grouping_location`, `remediation_kind`, and `action`.
+        A container image, base image, or package to upgrade, for a group of host and container vulnerabilities. The
+        group gathers the open vulnerabilities of running production images that have a fix available, and groups
+        them by `repository_id`, `grouping_location`, `remediation_kind`, and `action`.
       properties:
         action:
           description: |-
@@ -136983,7 +137635,7 @@ components:
       type: object
     RemediationGroupPackageUpdate:
       description: |-
-        A package to update in a repository, for a group of library vulnerabilities (`sca.package_update`). The group
+        A package to update in a repository, for a group of library vulnerabilities. The group
         gathers the open vulnerabilities of direct dependencies that have a recommended fix, and groups them by
         `@git.repository_id`, `@vulnerability.stack.ecosystem`, and `@remediation.recommended.name`.
       properties:
@@ -146293,6 +146945,260 @@ components:
       required:
         - data
       type: object
+    SecurityAgentSkillAttributes:
+      description: Attributes of a skill, also called a playbook.
+      properties:
+        author_uuid:
+          description: The UUID of the user who saved this version.
+          example: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+          type: string
+        content:
+          description: The steps Bits Security Analyst follows.
+          example: |-
+            1. Check the user's recent VPN logins.
+            2. Ask the user to confirm the login.
+          type: string
+        modified_at:
+          description: When this version was saved.
+          example: "2026-12-10T09:00:00Z"
+          format: date-time
+          type: string
+        name:
+          description: The name of the skill, unique in the organization.
+          example: Impossible travel triage
+          type: string
+        status:
+          $ref: "#/components/schemas/SecurityAgentSkillStatus"
+        tags:
+          description: |-
+            The signal tags the skill applies to, as `key:value` or `key:*`, in lowercase. Empty when the skill
+            applies to every investigation.
+          example:
+            - source:okta
+          items:
+            type: string
+          type: array
+        version:
+          description: The version of the skill, incremented by each change.
+          example: 1
+          format: int64
+          type: integer
+      required:
+        - name
+        - content
+        - tags
+        - status
+        - version
+        - author_uuid
+        - modified_at
+      type: object
+    SecurityAgentSkillCreateAttributes:
+      description: Attributes of a skill to create, also called a playbook.
+      properties:
+        content:
+          description: |-
+            The steps Bits Security Analyst follows, at most 30000 characters. NUL characters return `400`. Content that
+            another entry already has, including one awaiting review in Datadog, returns `409`.
+          example: |-
+            1. Check the user's recent VPN logins.
+            2. Ask the user to confirm the login.
+          maxLength: 30000
+          minLength: 1
+          type: string
+        name:
+          description: |-
+            The name of the skill, at most 200 characters, unique in the organization. An empty name, or one with
+            leading or trailing whitespace, returns `400`. A name that another skill has returns `409`.
+          example: Impossible travel triage
+          maxLength: 200
+          minLength: 1
+          type: string
+        status:
+          $ref: "#/components/schemas/SecurityAgentSkillStatus"
+        tags:
+          description: |-
+            The signal tags the skill applies to, at most 20, each `key:value` or `key:*` of at most 60 characters.
+            Unlike situational tags, which are free-form and keep their case, skill tags must be lowercase: a tag
+            with an uppercase letter returns `400`, including a non-ASCII one such as `É`, which the pattern does not
+            check. Tags with leading or trailing whitespace return `400`. Omit tags for a skill that applies to
+            every investigation. At most 5 enabled skills can have no tags: one more returns `409`.
+          example:
+            - source:okta
+          items:
+            maxLength: 60
+            pattern: "^[^:A-Z]+:[^A-Z]+$"
+            type: string
+          maxItems: 20
+          type: array
+      required:
+        - name
+        - content
+        - status
+      type: object
+    SecurityAgentSkillCreateData:
+      description: The skill to create.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/SecurityAgentSkillCreateAttributes"
+        type:
+          $ref: "#/components/schemas/SecurityAgentSkillType"
+      required:
+        - type
+        - attributes
+      type: object
+    SecurityAgentSkillCreateRequest:
+      description: Request to create a skill.
+      properties:
+        data:
+          $ref: "#/components/schemas/SecurityAgentSkillCreateData"
+      required:
+        - data
+      type: object
+    SecurityAgentSkillData:
+      description: A skill, also called a playbook.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/SecurityAgentSkillAttributes"
+        id:
+          description: The ID of the skill.
+          example: 5e1d2c3b-4a59-4687-9e0f-1a2b3c4d5e6f
+          type: string
+        type:
+          $ref: "#/components/schemas/SecurityAgentSkillType"
+      required:
+        - id
+        - type
+        - attributes
+      type: object
+    SecurityAgentSkillListMeta:
+      description: Metadata of a skill list.
+      properties:
+        page:
+          $ref: "#/components/schemas/SecurityAgentSkillListPage"
+      required:
+        - page
+      type: object
+    SecurityAgentSkillListPage:
+      description: Pagination information.
+      properties:
+        total_filtered_count:
+          description: The number of skills that match the filters, across all pages.
+          example: 1
+          format: int64
+          type: integer
+      required:
+        - total_filtered_count
+      type: object
+    SecurityAgentSkillListResponse:
+      description: Response containing one page of skills.
+      properties:
+        data:
+          description: The skills on this page, newest first. Deleted skills are not listed.
+          items:
+            $ref: "#/components/schemas/SecurityAgentSkillData"
+          type: array
+        meta:
+          $ref: "#/components/schemas/SecurityAgentSkillListMeta"
+      required:
+        - data
+        - meta
+      type: object
+    SecurityAgentSkillResponse:
+      description: Response containing a skill.
+      properties:
+        data:
+          $ref: "#/components/schemas/SecurityAgentSkillData"
+      required:
+        - data
+      type: object
+    SecurityAgentSkillStatus:
+      description: |-
+        The status of a skill. Bits Security Analyst follows `enabled` skills only. These operations only
+        ever return `enabled` or `disabled`: entries awaiting review in Datadog never appear in them.
+      enum:
+        - enabled
+        - disabled
+      example: enabled
+      type: string
+      x-enum-varnames:
+        - ENABLED
+        - DISABLED
+    SecurityAgentSkillType:
+      default: skills
+      description: Type of the skill resource.
+      enum:
+        - skills
+      example: skills
+      type: string
+      x-enum-varnames:
+        - SKILLS
+    SecurityAgentSkillUpdateAttributes:
+      description: Attributes that replace a skill, also called a playbook.
+      properties:
+        content:
+          description: |-
+            The steps Bits Security Analyst follows, at most 30000 characters. NUL characters return `400`. Content that
+            another entry already has, including one awaiting review in Datadog, returns `409`.
+          example: |-
+            1. Check the user's recent VPN logins.
+            2. Ask the user to confirm the login.
+          maxLength: 30000
+          minLength: 1
+          type: string
+        name:
+          description: |-
+            The name of the skill, at most 200 characters, unique in the organization. An empty name, or one with
+            leading or trailing whitespace, returns `400`. A name that another skill has returns `409`.
+          example: Impossible travel triage
+          maxLength: 200
+          minLength: 1
+          type: string
+        status:
+          $ref: "#/components/schemas/SecurityAgentSkillStatus"
+        tags:
+          description: |-
+            The signal tags the skill applies to, at most 20, each `key:value` or `key:*` of at most 60 characters.
+            Unlike situational tags, which are free-form and keep their case, skill tags must be lowercase: a tag
+            with an uppercase letter returns `400`, including a non-ASCII one such as `É`, which the pattern does not
+            check. Tags with leading or trailing whitespace return `400`. Omit tags for a skill that applies to
+            every investigation. At most 5 enabled skills can have no tags: one more returns `409`.
+          example:
+            - source:okta
+          items:
+            maxLength: 60
+            pattern: "^[^:A-Z]+:[^A-Z]+$"
+            type: string
+          maxItems: 20
+          type: array
+      required:
+        - name
+        - content
+        - status
+      type: object
+    SecurityAgentSkillUpdateData:
+      description: The skill to save.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/SecurityAgentSkillUpdateAttributes"
+        id:
+          description: The ID of the skill. It must match the ID in the path. A request without it returns `400`.
+          example: 5e1d2c3b-4a59-4687-9e0f-1a2b3c4d5e6f
+          type: string
+        type:
+          $ref: "#/components/schemas/SecurityAgentSkillType"
+      required:
+        - id
+        - type
+        - attributes
+      type: object
+    SecurityAgentSkillUpdateRequest:
+      description: Request to replace a skill.
+      properties:
+        data:
+          $ref: "#/components/schemas/SecurityAgentSkillUpdateData"
+      required:
+        - data
+      type: object
     SecurityAutomationRulesLinks:
       description: Pagination links for the list of automation rules.
       properties:
@@ -146369,6 +147275,104 @@ components:
         - isProduction
         - hasPrivilegedRole
         - isPrivileged
+      type: object
+    SecurityEntityIdentityAttributes:
+      description: |-
+        Identity-provider attributes associated with the entity.
+        Every field is optional and only present when the underlying identity source provides it.
+        Array-valued fields can hold multiple values when several identity sources map to the same entity.
+      properties:
+        accountStatus:
+          description: Account statuses reported by identity providers.
+          example: ["active"]
+          items:
+            description: Account status reported by an identity provider (for example, active, disabled).
+            type: string
+          type: array
+        accountStatusDetail:
+          description: Account status details reported by identity providers.
+          example: ["enabled"]
+          items:
+            description: Additional detail about the account status.
+            type: string
+          type: array
+        creationTime:
+          description: Timestamps at which the identity was created, one per identity source.
+          example: [1704067200000]
+          items:
+            description: A Unix millisecond timestamp.
+            format: int64
+            type: integer
+          type: array
+        department:
+          description: Departments reported by identity providers.
+          example: ["Security"]
+          items:
+            description: Department reported by an identity provider.
+            type: string
+          type: array
+        identitySource:
+          description: Identity providers that surfaced this entity.
+          example: ["okta"]
+          items:
+            description: An identity provider name (for example, Okta or Microsoft Entra ID).
+            type: string
+          type: array
+        jobTitle:
+          description: Job titles reported by identity providers.
+          example: ["Software Engineer"]
+          items:
+            description: Job title reported by an identity provider.
+            type: string
+          type: array
+        lastPasswordChange:
+          description: Timestamps of the last password change, one per identity source.
+          example: [1780064607093]
+          items:
+            description: A Unix millisecond timestamp.
+            format: int64
+            type: integer
+          type: array
+        lastSeen:
+          description: Timestamps at which the identity was last seen, one per identity source.
+          example: [1780064607093]
+          items:
+            description: A Unix millisecond timestamp.
+            format: int64
+            type: integer
+          type: array
+        mfaEnforced:
+          description: MFA enforcement flags reported by identity providers.
+          example: ["true"]
+          items:
+            description: MFA enforcement status reported by an identity provider.
+            type: string
+          type: array
+        mfaEnrolled:
+          description: MFA enrollment flags reported by identity providers.
+          example: ["true"]
+          items:
+            description: MFA enrollment status reported by an identity provider (for example, "true", "false").
+            type: string
+          type: array
+        officeLocation:
+          description: Office locations reported by identity providers.
+          example: ["New York"]
+          items:
+            description: Office location reported by an identity provider.
+            type: string
+          type: array
+        principalId:
+          description: Principal identifier used by the identity provider.
+          example: "00u1a2b3c4d5e6f7g8h9"
+          type: string
+        userType:
+          description: User types reported by identity providers.
+          example: ["Employee"]
+          items:
+            description: Identity provider user type, e.g. "Employee" or "Contractor".
+            type: string
+          type: array
       type: object
     SecurityEntityMetadata:
       description: Metadata about the entity from cloud providers
@@ -146453,6 +147457,16 @@ components:
             description: A cloud account ID.
             type: string
           type: array
+        baseRiskScore:
+          description: Pre-modifier risk score, before any entity-level multipliers are applied.
+          example: 72
+          format: double
+          type: number
+        childEntityCount:
+          description: Number of raw entities collapsed under this resolved identity. Absent on unresolved rows.
+          example: 3
+          format: int64
+          type: integer
         configRisks:
           $ref: "#/components/schemas/SecurityEntityConfigRisks"
         entityMetadata:
@@ -146498,6 +147512,8 @@ components:
           example: 1778876604661
           format: int64
           type: integer
+        identityAttributes:
+          $ref: "#/components/schemas/SecurityEntityIdentityAttributes"
         lastActivityTitle:
           description: Title of the most recent signal detected for this entity.
           example: "Suspicious API call detected"
@@ -146507,16 +147523,28 @@ components:
           example: 1780064607093
           format: int64
           type: integer
+        resolvedEntityID:
+          description: |-
+            Grouping key for entities resolved against an identity provider.
+            Set to the resolved identity (for example, an email address) for grouped rows,
+            and absent for unresolved entities.
+          example: "jane.doe@example.com"
+          type: string
+        resolvedEntityName:
+          description: >-
+            Human-readable name of the resolved identity, when the row represents a group of entities collapsed under a single identity.
+          example: "Jane Doe"
+          type: string
         riskScore:
           description: Current risk score for the entity.
           example: 85
-          format: int64
-          type: integer
+          format: double
+          type: number
         riskScoreEvolution:
           description: Change in risk score compared to previous period.
           example: 12
-          format: int64
-          type: integer
+          format: double
+          type: number
         severity:
           $ref: "#/components/schemas/SecurityEntityRiskScoreAttributesSeverity"
         signalsDetected:
@@ -146524,6 +147552,24 @@ components:
           example: 15
           format: int64
           type: integer
+        topContributorNames:
+          description: >-
+            Names of the top contributing entities, ordered by contribution. Populated only in grouped-mode responses.
+          example: ["jane.doe@example.com", "jdoe-admin"]
+          items:
+            description: Name of a contributing entity collapsed under this group.
+            type: string
+          type: array
+        topContributorScores:
+          description: >-
+            Risk scores of the top contributing entities, aligned by index with the top contributor names. Populated only in grouped-mode responses.
+          example: [85, 72]
+          items:
+            description: >-
+              Risk score of a contributing entity in the group, aligned by index with the top contributor names.
+            format: double
+            type: number
+          type: array
       required:
         - entityProviders
         - entitySubTypes
@@ -180440,7 +181486,9 @@ components:
               Add, modify, and delete service catalog definitions when those definitions are maintained by Datadog.
             appsec_vm_read: View infrastructure, application code, and library vulnerability findings.
             assistant_access: Access Bits Chat.
+            aws_configuration_read: View AWS integration configurations.
             aws_configurations_manage: Manage AWS integration account configurations and related integration settings.
+            azure_configuration_read: View Azure integration configurations.
             billing_edit: Edit your organization's billing information.
             billing_read: View your organization's billing information.
             bits_dev_write: Create and interact with Bits Code sessions.
@@ -180519,6 +181567,7 @@ components:
             product_analytics_warehouse_model_write: Create, edit, and delete Product Analytics Warehouse Models.
             repo_info_read: View data from Git repositories.
             rum_apps_read: View RUM Applications data.
+            rum_retention_filters_read: View RUM retention filter data.
             security_comments_read: Read comments of vulnerabilities.
             security_monitoring_filters_read: Read Security Filters.
             security_monitoring_filters_write: Create, edit, and delete Security Filters.
@@ -198168,7 +199217,7 @@ paths:
                           resource_id: i-1234567890abcdef0
                           resource_type: aws_ec2_instance
                           risk: low
-                          status: Open
+                          status: In Progress
                           tag:
                             env:
                               - prod
@@ -198176,6 +199225,11 @@ paths:
                             - "env:prod"
                             - "team:ccm"
                           timestamp: "2026-11-11T12:00:00Z"
+                          work_item:
+                            id: 3f0c5f2e-6a52-4a8e-9a53-2d1c7b9d4e10
+                            key: CCM-123
+                            status: In Progress
+                            updated_at: "2026-11-11T10:15:00Z"
                         id: encoded-event-id-1
                         type: recommendation
                     meta:
@@ -223291,7 +224345,7 @@ paths:
       summary: List GPU benchmark datasets
       tags:
         - GPU Benchmarks
-      x-menu-order: 18
+      x-menu-order: 19
       x-permission:
         operator: OR
         permissions:
@@ -223392,7 +224446,7 @@ paths:
       summary: Create a GPU benchmark dataset
       tags:
         - GPU Benchmarks
-      x-menu-order: 19
+      x-menu-order: 20
       x-permission:
         operator: OR
         permissions:
@@ -223428,7 +224482,7 @@ paths:
       summary: Delete a GPU benchmark dataset
       tags:
         - GPU Benchmarks
-      x-menu-order: 21
+      x-menu-order: 22
       x-permission:
         operator: OR
         permissions:
@@ -223477,7 +224531,7 @@ paths:
       summary: Get a GPU benchmark dataset
       tags:
         - GPU Benchmarks
-      x-menu-order: 20
+      x-menu-order: 21
       x-permission:
         operator: OR
         permissions:
@@ -223556,7 +224610,7 @@ paths:
       summary: Complete a GPU benchmark dataset upload
       tags:
         - GPU Benchmarks
-      x-menu-order: 23
+      x-menu-order: 24
       x-permission:
         operator: OR
         permissions:
@@ -223644,7 +224698,7 @@ paths:
       summary: Upload a GPU benchmark dataset part
       tags:
         - GPU Benchmarks
-      x-menu-order: 22
+      x-menu-order: 23
       x-permission:
         operator: OR
         permissions:
@@ -223815,7 +224869,7 @@ paths:
       summary: Get a GPU benchmark run
       tags:
         - GPU Benchmarks
-      x-menu-order: 8
+      x-menu-order: 9
       x-permission:
         operator: OR
         permissions:
@@ -223904,7 +224958,7 @@ paths:
       summary: Cancel a GPU benchmark run
       tags:
         - GPU Benchmarks
-      x-menu-order: 9
+      x-menu-order: 10
       x-permission:
         operator: OR
         permissions:
@@ -223985,7 +225039,7 @@ paths:
       summary: Compare a GPU benchmark run
       tags:
         - GPU Benchmarks
-      x-menu-order: 10
+      x-menu-order: 11
       x-permission:
         operator: OR
         permissions:
@@ -224115,7 +225169,7 @@ paths:
       summary: Declare a run's endpoint configuration
       tags:
         - GPU Benchmarks
-      x-menu-order: 11
+      x-menu-order: 12
       x-permission:
         operator: OR
         permissions:
@@ -224202,7 +225256,7 @@ paths:
       summary: Get a GPU benchmark sweep
       tags:
         - GPU Benchmarks
-      x-menu-order: 14
+      x-menu-order: 15
       x-permission:
         operator: OR
         permissions:
@@ -224263,7 +225317,7 @@ paths:
       summary: Cancel a GPU benchmark sweep
       tags:
         - GPU Benchmarks
-      x-menu-order: 15
+      x-menu-order: 16
       x-permission:
         operator: OR
         permissions:
@@ -224336,7 +225390,7 @@ paths:
       summary: Compare a GPU benchmark sweep
       tags:
         - GPU Benchmarks
-      x-menu-order: 16
+      x-menu-order: 17
       x-permission:
         operator: OR
         permissions:
@@ -224394,7 +225448,7 @@ paths:
       summary: Test the connection to an endpoint
       tags:
         - GPU Benchmarks
-      x-menu-order: 17
+      x-menu-order: 18
       x-permission:
         operator: OR
         permissions:
@@ -224844,6 +225898,129 @@ paths:
       x-unstable: |-
         **Note**: This endpoint is in Preview and is subject to change.
         If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+  /api/v2/gpu/benchmarks/{benchmark_id}/runs/import:
+    post:
+      description: |-
+        Import a GPU inference benchmark that you ran yourself with NVIDIA AIPerf 0.13 or later.
+        Send its summary file, `profile_export_aiperf.json`, as the multipart field `file`. It can be
+        at most 16 MiB. The run is recorded as `completed` on the benchmark's current definition, with
+        `source` set to `imported`. Its `created_at` and `finished_at` are the file's `start_time` and
+        `end_time`. Imported runs have the summary's numbers only: no metrics during the run, request
+        distributions or captured deployment configuration. When the run settings match, comparing an
+        imported run with a run that was not imported reports `source_changed`, because they were
+        measured from different networks.
+
+        The file is refused if it is not an AIPerf summary, comes from a cancelled run, has no successful
+        request, or ends in the future. An organization can import the same file only once: importing it
+        again returns 409.
+      operationId: ImportGPUBenchmarkRun
+      parameters:
+        - $ref: "#/components/parameters/GpuBenchmarkIDPathParameter"
+      requestBody:
+        content:
+          multipart/form-data:
+            examples:
+              default:
+                value:
+                  file: profile_export_aiperf.json
+            schema:
+              $ref: "#/components/schemas/GpuBenchmarkRunImportRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        benchmark_id: 6f1c2d3e-4a5b-4c6d-8e7f-9a0b1c2d3e4f
+                        created_at: "2026-06-01T10:00:00Z"
+                        created_by: 3b7a9c2e-1d4f-4e8a-9b6c-5d2e1f0a8b7c
+                        definition_version: 1
+                        endpoint:
+                          model: meta-llama/Llama-3.1-8B-Instruct
+                          streaming: true
+                          url: https://inference.example.com/v1
+                        finished_at: "2026-06-01T10:03:02Z"
+                        imported_at: "2026-12-11T09:00:00Z"
+                        location:
+                          type: datadog
+                        max_duration_seconds: 600
+                        source: imported
+                        status: completed
+                        summary:
+                          itl_ms:
+                            p50: 11.2
+                            p90: 14.0
+                            p99: 18.3
+                          output_token_throughput: 1850.2
+                          request_throughput: 7.2
+                          total_token_throughput: 9020.7
+                          ttft_ms:
+                            p50: 210.5
+                            p90: 280.1
+                            p99: 344.0
+                        updated_at: "2026-12-11T09:00:00Z"
+                        workload:
+                          concurrency: 8
+                          dataset_entries: 1000
+                          input_tokens:
+                            mean: 1024
+                            stddev: 0
+                          output_tokens:
+                            mean: 1024
+                            stddev: 0
+                          request_count: 1000
+                          turns:
+                            mean: 1
+                            stddev: 0
+                          warmup_request_count: 10
+                      id: 0c1d2e3f-4a5b-4c6d-8e7f-a0b1c2d3e4f5
+                      type: gpu_benchmark_runs
+              schema:
+                $ref: "#/components/schemas/GpuBenchmarkRunResponse"
+          description: Created
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "403":
+          $ref: "#/components/responses/ForbiddenResponse"
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Conflict
+        "413":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Payload Too Large
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      summary: Import a GPU benchmark run
+      tags:
+        - GPU Benchmarks
+      x-menu-order: 8
+      x-permission:
+        operator: OR
+        permissions:
+          - gpu_benchmarks_write
+      x-unstable: |-
+        **Note**: This endpoint is in Preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
   /api/v2/gpu/benchmarks/{benchmark_id}/sweeps:
     get:
       description: List the load sweeps of a GPU inference benchmark, newest first, without their steps.
@@ -224921,7 +226098,7 @@ paths:
       summary: List the sweeps of a GPU benchmark
       tags:
         - GPU Benchmarks
-      x-menu-order: 12
+      x-menu-order: 13
       x-permission:
         operator: OR
         permissions:
@@ -224993,7 +226170,7 @@ paths:
       summary: Start a GPU benchmark sweep
       tags:
         - GPU Benchmarks
-      x-menu-order: 13
+      x-menu-order: 14
       x-permission:
         operator: OR
         permissions:
@@ -253347,7 +254524,7 @@ paths:
       summary: Get Model Lab artifact content
       tags:
         - Model Lab API
-      x-menu-order: 18
+      x-menu-order: 19
       x-unstable: |-
         **Note**: This endpoint is in preview and is subject to change.
         If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
@@ -253410,7 +254587,7 @@ paths:
       summary: List Model Lab run facet keys
       tags:
         - Model Lab API
-      x-menu-order: 14
+      x-menu-order: 15
       x-unstable: |-
         **Note**: This endpoint is in preview and is subject to change.
         If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
@@ -253482,7 +254659,7 @@ paths:
       summary: List Model Lab run facet values
       tags:
         - Model Lab API
-      x-menu-order: 15
+      x-menu-order: 16
       x-unstable: |-
         **Note**: This endpoint is in preview and is subject to change.
         If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
@@ -253777,7 +254954,7 @@ paths:
       summary: List Model Lab project artifacts
       tags:
         - Model Lab API
-      x-menu-order: 17
+      x-menu-order: 18
       x-unstable: |-
         **Note**: This endpoint is in preview and is subject to change.
         If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
@@ -254142,7 +255319,7 @@ paths:
       summary: Delete a Model Lab run
       tags:
         - Model Lab API
-      x-menu-order: 11
+      x-menu-order: 12
       x-unstable: |-
         **Note**: This endpoint is in preview and is subject to change.
         If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
@@ -254210,6 +255387,93 @@ paths:
       x-unstable: |-
         **Note**: This endpoint is in preview and is subject to change.
         If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+    patch:
+      description: |-
+        Rename a Model Lab run. If the run has an `mlflow.runName` tag, the tag
+        is updated to the new name.
+      operationId: UpdateModelLabRun
+      parameters:
+        - $ref: "#/components/parameters/ModelLabRunIDPathParameter"
+      requestBody:
+        content:
+          application/json:
+            examples:
+              default:
+                value:
+                  data:
+                    attributes:
+                      name: llama-8b sweep 3
+                    id: "42"
+                    type: runs
+            schema:
+              $ref: "#/components/schemas/ModelLabRunUpdateRequest"
+        description: Update run payload.
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        created_at: "2024-01-20T10:00:00Z"
+                        descendant_match: false
+                        description: Fine-tuning run with custom hyperparameters.
+                        has_children: false
+                        is_pinned: false
+                        metric_summaries: []
+                        mlflow_artifact_location: s3://bucket/active-run
+                        name: llama-8b sweep 3
+                        params:
+                          - key: algorithm
+                            value: gpt4
+                        project_id: 101
+                        started_at: "2024-01-20T10:00:00Z"
+                        status: running
+                        tags:
+                          - key: model
+                            value: opus
+                        updated_at: "2024-01-20T12:00:00Z"
+                      id: "42"
+                      type: runs
+              schema:
+                $ref: "#/components/schemas/ModelLabRunResponse"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Unprocessable Entity
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      summary: Update a Model Lab run
+      tags:
+        - Model Lab API
+      x-menu-order: 11
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
   /api/v2/model-lab-api/runs/{run_id}/artifacts:
     get:
       description: List artifact files for a specific Model Lab run.
@@ -254266,7 +255530,7 @@ paths:
       summary: List Model Lab run artifacts
       tags:
         - Model Lab API
-      x-menu-order: 16
+      x-menu-order: 17
       x-unstable: |-
         **Note**: This endpoint is in preview and is subject to change.
         If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
@@ -254308,7 +255572,7 @@ paths:
       summary: Unpin a Model Lab run
       tags:
         - Model Lab API
-      x-menu-order: 13
+      x-menu-order: 14
       x-unstable: |-
         **Note**: This endpoint is in preview and is subject to change.
         If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
@@ -254349,7 +255613,7 @@ paths:
       summary: Pin a Model Lab run
       tags:
         - Model Lab API
-      x-menu-order: 12
+      x-menu-order: 13
       x-unstable: |-
         **Note**: This endpoint is in preview and is subject to change.
         If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
@@ -274107,6 +275371,72 @@ paths:
         permissions:
           - rum_retention_filters_write
           - product_analytics_apps_write
+  /api/v2/rum/applications/{app_id}/retention_filter_suggestions:
+    get:
+      description: |-
+        List retention filter suggestions for a RUM application. The response includes static suggestions and,
+        when available, suggestions based on the application's RUM data. If no app-specific suggestions are
+        available, including for an unknown application ID, the response contains generic suggestions.
+        When coverage information is available, the response identifies existing filters that cover the suggestions.
+        The response can also suggest lowering the retention rate of an existing filter.
+      operationId: ListRUMRetentionFilterSuggestions
+      parameters:
+        - $ref: "#/components/parameters/RUMApplicationIDParameter"
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      - attributes:
+                          category: dynamic-session-sampling
+                          event_type: session
+                          name: "Flat retention rate below 100% for your {name} filter"
+                          query: ""
+                          retention_filter_to_edit_id: default_sessions
+                          sample_rate: 5
+                          source: edit
+                        id: "b800272d-190d-5e9d-b884-8ce159559caa"
+                        type: retention_filter_suggestions
+                      - attributes:
+                          category: errors
+                          event_type: session
+                          matching_retention_filter_ids:
+                            - default_sessions
+                          name: Sessions with errors
+                          query: "@session.error.count:>0"
+                          sample_rate: 100
+                          source: static
+                        id: "9e2b5d18-674b-53a9-ae03-a42f464438c2"
+                        type: retention_filter_suggestions
+              schema:
+                $ref: "#/components/schemas/RUMRetentionFilterSuggestionsResponse"
+          description: OK
+        "401":
+          $ref: "#/components/responses/UnauthorizedResponse"
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Forbidden
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - rum_retention_filters_read
+      summary: List RUM retention filter suggestions
+      tags:
+        - RUM Retention Filters
+      x-menu-order: 15
+      x-permission:
+        operator: OR
+        permissions:
+          - rum_retention_filters_read
   /api/v2/rum/applications/{app_id}/retention_filters:
     get:
       description: Get the list of RUM retention filters for a RUM application.
@@ -281843,6 +283173,368 @@ paths:
       x-unstable: |-
         **Note**: This endpoint is in public beta and it's subject to change.
         If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+  /api/v2/security/application_security/data_scanners:
+    get:
+      description: |-
+        List every sensitive data scanner applied to the API endpoints of the organization: the Datadog default
+        scanners, with the organization's changes, then the organization's custom scanners.
+
+        The list is complete. It is not paginated and accepts no pagination parameters: one response always holds
+        every scanner of the organization.
+      operationId: ListApplicationSecurityDataScanners
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      - attributes:
+                          description: Finds bearer tokens.
+                          is_default: true
+                          is_enabled: true
+                          name: Bearer token
+                          tags:
+                            category: credentials
+                            type: bearer_token
+                          value:
+                            operator: match_regex
+                            parameters:
+                              regex: "\\bBearer\\s+[A-Za-z0-9\\-._~+/]+=*"
+                        id: d1a2b3c4-0000-4000-8000-000000000001
+                        type: application_security_data_scanner
+                      - attributes:
+                          description: Finds API tokens in request and response parameters.
+                          is_default: false
+                          is_enabled: false
+                          key:
+                            operator: match_regex
+                            parameters:
+                              regex: "(?i)token"
+                          metadata:
+                            added_at: 1764583200000
+                            added_by: john.doe@example.com
+                            added_by_name: John Doe
+                          name: My token scanner
+                          tags:
+                            category: credentials
+                            type: token
+                        id: 2f2d5b2e-3f6a-4c8e-9a51-0b7d4c1e8f20
+                        type: application_security_data_scanner
+              schema:
+                $ref: "#/components/schemas/ApplicationSecurityDataScannersResponse"
+          description: OK
+        "403":
+          $ref: "#/components/responses/NotAuthorizedResponse"
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      summary: List all API data scanners
+      tags:
+        - "Application Security"
+      x-menu-order: 17
+      "x-permission":
+        operator: AND
+        permissions:
+          - appsec_protect_read
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+    post:
+      description: |-
+        Create a custom sensitive data scanner for the API endpoints of the organization.
+        The server generates the scanner ID. New scanners start enabled.
+        The scanner needs a `name`, `tags` with `category` and `type`, and at least one of `key` or `value`.
+      operationId: CreateApplicationSecurityDataScanner
+      requestBody:
+        content:
+          application/json:
+            examples:
+              default:
+                value:
+                  data:
+                    attributes:
+                      description: Finds API tokens in request and response parameters.
+                      key:
+                        operator: match_regex
+                        parameters:
+                          regex: "(?i)token"
+                      name: My token scanner
+                      tags:
+                        category: credentials
+                        type: token
+                    type: application_security_data_scanner
+            schema:
+              $ref: "#/components/schemas/ApplicationSecurityDataScannerCreateRequest"
+        description: The definition of the new custom API data scanner.
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        description: Finds API tokens in request and response parameters.
+                        is_default: false
+                        is_enabled: true
+                        key:
+                          operator: match_regex
+                          parameters:
+                            regex: "(?i)token"
+                        metadata:
+                          added_at: 1764583200000
+                          added_by: john.doe@example.com
+                          added_by_name: John Doe
+                        name: My token scanner
+                        tags:
+                          category: credentials
+                          type: token
+                      id: 2f2d5b2e-3f6a-4c8e-9a51-0b7d4c1e8f20
+                      type: application_security_data_scanner
+              schema:
+                $ref: "#/components/schemas/ApplicationSecurityDataScannerResponse"
+          description: Created
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "403":
+          $ref: "#/components/responses/NotAuthorizedResponse"
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Concurrent Modification
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      summary: Create an API data scanner
+      tags:
+        - "Application Security"
+      x-codegen-request-body-name: body
+      x-menu-order: 18
+      "x-permission":
+        operator: AND
+        permissions:
+          - appsec_protect_read
+          - appsec_protect_write
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+  /api/v2/security/application_security/data_scanners/{scanner_id}:
+    delete:
+      description: |-
+        Delete a custom API data scanner by its identifier.
+        Datadog default scanners can't be deleted: the request returns `400`. Turn a default scanner off with
+        `UpdateApplicationSecurityDataScanner` and `is_enabled` set to `false` instead.
+        An unknown identifier returns `404`.
+      operationId: DeleteApplicationSecurityDataScanner
+      parameters:
+        - $ref: "#/components/parameters/ApplicationSecurityDataScannerID"
+      responses:
+        "204":
+          description: No Content
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "403":
+          $ref: "#/components/responses/NotAuthorizedResponse"
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Concurrent Modification
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      summary: Delete an API data scanner
+      tags:
+        - "Application Security"
+      x-menu-order: 21
+      "x-permission":
+        operator: AND
+        permissions:
+          - appsec_protect_read
+          - appsec_protect_write
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+    get:
+      description: |-
+        Get one API data scanner, default or custom, by its identifier.
+        An unknown identifier returns `404`.
+      operationId: GetApplicationSecurityDataScanner
+      parameters:
+        - $ref: "#/components/parameters/ApplicationSecurityDataScannerID"
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        description: Finds API tokens in request and response parameters.
+                        is_default: false
+                        is_enabled: true
+                        key:
+                          operator: match_regex
+                          parameters:
+                            regex: "(?i)token"
+                        metadata:
+                          added_at: 1764583200000
+                          added_by: john.doe@example.com
+                          added_by_name: John Doe
+                        name: My token scanner
+                        tags:
+                          category: credentials
+                          type: token
+                      id: 2f2d5b2e-3f6a-4c8e-9a51-0b7d4c1e8f20
+                      type: application_security_data_scanner
+              schema:
+                $ref: "#/components/schemas/ApplicationSecurityDataScannerResponse"
+          description: OK
+        "403":
+          $ref: "#/components/responses/NotAuthorizedResponse"
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      summary: Get an API data scanner
+      tags:
+        - "Application Security"
+      x-menu-order: 19
+      "x-permission":
+        operator: AND
+        permissions:
+          - appsec_protect_read
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+    put:
+      description: |-
+        Replace an API data scanner by its identifier.
+
+        For a custom scanner, every attribute is replaced, so send the full scanner: `name`, `tags` with `category`
+        and `type`, at least one of `key` or `value`, and `is_enabled`.
+        For a Datadog default scanner, only `is_enabled` is applied: use it to turn the scanner on or off.
+        The other attributes are ignored.
+
+        `is_enabled` is always required, so a missing field never turns a scanner off.
+        An unknown identifier returns `404`.
+      operationId: UpdateApplicationSecurityDataScanner
+      parameters:
+        - $ref: "#/components/parameters/ApplicationSecurityDataScannerID"
+      requestBody:
+        content:
+          application/json:
+            examples:
+              default:
+                value:
+                  data:
+                    attributes:
+                      description: Finds API tokens in request and response parameters.
+                      is_enabled: false
+                      key:
+                        operator: match_regex
+                        parameters:
+                          regex: "(?i)token"
+                      name: My token scanner
+                      tags:
+                        category: credentials
+                        type: token
+                    id: 2f2d5b2e-3f6a-4c8e-9a51-0b7d4c1e8f20
+                    type: application_security_data_scanner
+            schema:
+              $ref: "#/components/schemas/ApplicationSecurityDataScannerUpdateRequest"
+        description: The API data scanner attributes that replace the current ones.
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        description: Finds API tokens in request and response parameters.
+                        is_default: false
+                        is_enabled: false
+                        key:
+                          operator: match_regex
+                          parameters:
+                            regex: "(?i)token"
+                        metadata:
+                          added_at: 1764583200000
+                          added_by: john.doe@example.com
+                          added_by_name: John Doe
+                          modified_at: 1764586800000
+                          modified_by: john.doe@example.com
+                          modified_by_name: John Doe
+                        name: My token scanner
+                        tags:
+                          category: credentials
+                          type: token
+                      id: 2f2d5b2e-3f6a-4c8e-9a51-0b7d4c1e8f20
+                      type: application_security_data_scanner
+              schema:
+                $ref: "#/components/schemas/ApplicationSecurityDataScannerResponse"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "403":
+          $ref: "#/components/responses/NotAuthorizedResponse"
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Concurrent Modification
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      summary: Update an API data scanner
+      tags:
+        - "Application Security"
+      x-codegen-request-body-name: body
+      x-menu-order: 20
+      "x-permission":
+        operator: AND
+        permissions:
+          - appsec_protect_read
+          - appsec_protect_write
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
   /api/v2/security/asm/services/{service_filter}:
     get:
       description: |-
@@ -286258,12 +287950,6 @@ paths:
               schema:
                 $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Conflict
-        "422":
-          content:
-            "application/json":
-              schema:
-                $ref: "#/components/schemas/JSONAPIErrorResponse"
-          description: Unprocessable Entity
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
       security:
@@ -286440,12 +288126,6 @@ paths:
               schema:
                 $ref: "#/components/schemas/FindingNotificationRuleResponse"
           description: Successfully retrieved the notification rule
-        "400":
-          content:
-            "application/json":
-              schema:
-                $ref: "#/components/schemas/JSONAPIErrorResponse"
-          description: Bad Request
         "403":
           $ref: "#/components/responses/ForbiddenResponse"
         "404":
@@ -287398,18 +289078,14 @@ paths:
         Search the remediation groups of your organization. A remediation group gathers the open security findings
         that one change fixes, such as updating a package in a repository or upgrading an image.
 
-        Each group comes from a grouping definition, which sets the finding type it covers and the remediation kind
-        object the group returns:
-
-        | Grouping definition    | Finding type                       | Remediation kind object |
-        | ---------------------- | ---------------------------------- | ----------------------- |
-        | `sca.package_update`   | `library_vulnerability`            | `package_update`        |
-        | `cloudvm.image_update` | `host_and_container_vulnerability` | `image_update`          |
+        Each group includes one remediation details object, which describes the change to make: `package_update` for
+        library vulnerabilities (`library_vulnerability`), or `image_update` for host and container vulnerabilities
+        (`host_and_container_vulnerability`).
 
         Groups are computed from the attributes of security findings, described in the
         [security findings schema](https://docs.datadoghq.com/security/guide/findings-schema/). The description of
-        each remediation kind object lists the findings its grouping definition reads and the attribute each field
-        comes from.
+        each remediation details object lists the findings that the group gathers and the attribute each field comes
+        from.
 
         For a closed group with no open findings, the counts and query cover its auto-closed findings.
 
@@ -287417,8 +289093,8 @@ paths:
       operationId: SearchRemediationGroups
       parameters:
         - description: |-
-            Returns only groups whose grouping definition covers this `@finding_type` value. To match more than one
-            finding type, repeat the parameter.
+            Returns only groups of findings with this `@finding_type` value. To match more than one finding type,
+            repeat the parameter.
           example: ["library_vulnerability"]
           in: query
           name: filter[finding_type]
@@ -287682,13 +289358,17 @@ paths:
         Get a remediation group of your organization. A remediation group gathers the security findings that one
         change fixes, such as updating a package in a repository or upgrading an image.
 
+        To identify the group, use the `id` that the
+        [search remediation groups endpoint](https://docs.datadoghq.com/api/latest/security-monitoring/#search-remediation-groups)
+        returns for it.
+
         The group has the same attributes as in a search, with these differences:
 
         - The group's case is always added to `included`.
         - Its owner lists list up to 100 owners instead of 5.
-        - When the group has no open findings left, its counts and its kind object cover its auto-closed findings.
+        - When the group has no open findings left, its counts and its details object cover its auto-closed findings.
         - When the group has no findings left, open or auto-closed, but has a case, it is returned with zero counts.
-          Its kind object has zero counts and no `target_version`.
+          Its details object has zero counts and no `target_version`.
         - When the group has neither findings nor a case, the request returns 404.
 
         This endpoint requires the `cases_read` permission and one of the permissions listed below.
@@ -291602,6 +293282,9 @@ paths:
         whether users have been collected from them. Collected users are a prerequisite for creating or enabling the
         AWS IAM Identity Center entity context sync configuration. The accounts include AWS Organization management
         accounts and any accounts that users were collected from.
+
+        This endpoint requires the `aws_configuration_read` permission and either the `siem_entities_read` or
+        `siem_entities_admin` permission.
       operationId: GetAWSIdentityCenterAWSAccounts
       responses:
         "200":
@@ -291634,8 +293317,10 @@ paths:
           appKeyAuth: []
         - AuthZ:
             - siem_entities_read
+            - aws_configuration_read
         - AuthZ:
             - siem_entities_admin
+            - aws_configuration_read
       summary: Get AWS IAM Identity Center account prerequisites
       tags: ["Security Monitoring"]
       x-menu-order: 191
@@ -291652,6 +293337,9 @@ paths:
       description: |-
         Get the Azure App Registrations discovered for the organization and whether at least one of them has
         resource collection enabled, which is a prerequisite for activating the Entra ID entity context sync integration.
+
+        This endpoint requires the `azure_configuration_read` permission and either the `siem_entities_read` or
+        `siem_entities_admin` permission.
       operationId: GetEntraIdAzureAppRegistrations
       responses:
         "200":
@@ -291687,8 +293375,10 @@ paths:
           appKeyAuth: []
         - AuthZ:
             - siem_entities_read
+            - azure_configuration_read
         - AuthZ:
             - siem_entities_admin
+            - azure_configuration_read
       summary: Get Entra ID Azure App Registration prerequisites
       tags: ["Security Monitoring"]
       x-menu-order: 157
@@ -296911,6 +298601,375 @@ paths:
       tags:
         - Bits Security Analyst
       x-menu-order: 15
+      "x-permission":
+        operator: OR
+        permissions:
+          - bits_security_analyst_config_write
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        To request access, contact [Datadog support](https://docs.datadoghq.com/help/) or your Customer Success Manager.
+  /api/v2/security_monitoring/security_agent/skills:
+    get:
+      description: |-
+        List the organization's skills: step-by-step guidance, also called playbooks, that Bits
+        Security Analyst follows in the investigations their tags match.
+      operationId: ListSecurityAgentSkills
+      parameters:
+        - $ref: "#/components/parameters/SecurityAgentSkillFilterStatus"
+        - $ref: "#/components/parameters/SecurityAgentSkillPageNumber"
+        - $ref: "#/components/parameters/SecurityAgentSkillPageSize"
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  summary: One page of skills
+                  value:
+                    data:
+                      - attributes:
+                          author_uuid: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+                          content: |-
+                            1. Check the user's recent VPN logins.
+                            2. Check the device posture.
+                            3. Ask the user to confirm the login.
+                          modified_at: "2026-12-10T09:30:00Z"
+                          name: Impossible travel triage
+                          status: enabled
+                          tags:
+                            - source:okta
+                          version: 2
+                        id: 5e1d2c3b-4a59-4687-9e0f-1a2b3c4d5e6f
+                        type: skills
+                    meta:
+                      page:
+                        total_filtered_count: 1
+              schema:
+                $ref: "#/components/schemas/SecurityAgentSkillListResponse"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Forbidden
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - security_monitoring_signals_read
+      summary: List skills
+      tags:
+        - Bits Security Analyst
+      x-menu-order: 17
+      "x-permission":
+        operator: OR
+        permissions:
+          - security_monitoring_signals_read
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        To request access, contact [Datadog support](https://docs.datadoghq.com/help/) or your Customer Success Manager.
+    post:
+      description: Create a skill (also called a playbook).
+      operationId: CreateSecurityAgentSkill
+      requestBody:
+        content:
+          application/json:
+            examples:
+              default:
+                value:
+                  data:
+                    attributes:
+                      content: |-
+                        1. Check the user's recent VPN logins.
+                        2. Ask the user to confirm the login.
+                      name: Impossible travel triage
+                      status: enabled
+                      tags:
+                        - source:okta
+                    type: skills
+            schema:
+              $ref: "#/components/schemas/SecurityAgentSkillCreateRequest"
+        description: The skill to create.
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              examples:
+                default:
+                  summary: The created skill
+                  value:
+                    data:
+                      attributes:
+                        author_uuid: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+                        content: |-
+                          1. Check the user's recent VPN logins.
+                          2. Ask the user to confirm the login.
+                        modified_at: "2026-12-10T09:00:00Z"
+                        name: Impossible travel triage
+                        status: enabled
+                        tags:
+                          - source:okta
+                        version: 1
+                      id: 5e1d2c3b-4a59-4687-9e0f-1a2b3c4d5e6f
+                      type: skills
+              schema:
+                $ref: "#/components/schemas/SecurityAgentSkillResponse"
+          description: Created
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Forbidden
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Conflict
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - bits_security_analyst_config_write
+      summary: Create a skill
+      tags:
+        - Bits Security Analyst
+      x-menu-order: 18
+      "x-permission":
+        operator: OR
+        permissions:
+          - bits_security_analyst_config_write
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        To request access, contact [Datadog support](https://docs.datadoghq.com/help/) or your Customer Success Manager.
+  /api/v2/security_monitoring/security_agent/skills/{knowledge_id}:
+    delete:
+      description: Delete a skill (also called a playbook).
+      operationId: DeleteSecurityAgentSkill
+      parameters:
+        - $ref: "#/components/parameters/SecurityAgentSkillID"
+      responses:
+        "204":
+          description: No Content
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - bits_security_analyst_config_write
+      summary: Delete a skill
+      tags:
+        - Bits Security Analyst
+      x-menu-order: 21
+      "x-permission":
+        operator: OR
+        permissions:
+          - bits_security_analyst_config_write
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        To request access, contact [Datadog support](https://docs.datadoghq.com/help/) or your Customer Success Manager.
+    get:
+      description: Get a skill (also called a playbook) by its ID.
+      operationId: GetSecurityAgentSkill
+      parameters:
+        - $ref: "#/components/parameters/SecurityAgentSkillID"
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  summary: A skill
+                  value:
+                    data:
+                      attributes:
+                        author_uuid: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+                        content: |-
+                          1. Check the user's recent VPN logins.
+                          2. Check the device posture.
+                          3. Ask the user to confirm the login.
+                        modified_at: "2026-12-10T09:30:00Z"
+                        name: Impossible travel triage
+                        status: enabled
+                        tags:
+                          - source:okta
+                        version: 2
+                      id: 5e1d2c3b-4a59-4687-9e0f-1a2b3c4d5e6f
+                      type: skills
+              schema:
+                $ref: "#/components/schemas/SecurityAgentSkillResponse"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - security_monitoring_signals_read
+      summary: Get a skill
+      tags:
+        - Bits Security Analyst
+      x-menu-order: 19
+      "x-permission":
+        operator: OR
+        permissions:
+          - security_monitoring_signals_read
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        To request access, contact [Datadog support](https://docs.datadoghq.com/help/) or your Customer Success Manager.
+    put:
+      description: |-
+        Replace a skill (also called a playbook). The request replaces the whole skill: send `name`,
+        `content`, `status`, and the tags to keep, and omit `tags` to clear them. The skill keeps its ID and gets
+        a new version.
+      operationId: UpdateSecurityAgentSkill
+      parameters:
+        - $ref: "#/components/parameters/SecurityAgentSkillID"
+      requestBody:
+        content:
+          application/json:
+            examples:
+              default:
+                value:
+                  data:
+                    attributes:
+                      content: |-
+                        1. Check the user's recent VPN logins.
+                        2. Check the device posture.
+                        3. Ask the user to confirm the login.
+                      name: Impossible travel triage
+                      status: enabled
+                      tags:
+                        - source:okta
+                    id: 5e1d2c3b-4a59-4687-9e0f-1a2b3c4d5e6f
+                    type: skills
+            schema:
+              $ref: "#/components/schemas/SecurityAgentSkillUpdateRequest"
+        description: The new skill.
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  summary: The updated skill
+                  value:
+                    data:
+                      attributes:
+                        author_uuid: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+                        content: |-
+                          1. Check the user's recent VPN logins.
+                          2. Check the device posture.
+                          3. Ask the user to confirm the login.
+                        modified_at: "2026-12-10T09:30:00Z"
+                        name: Impossible travel triage
+                        status: enabled
+                        tags:
+                          - source:okta
+                        version: 2
+                      id: 5e1d2c3b-4a59-4687-9e0f-1a2b3c4d5e6f
+                      type: skills
+              schema:
+                $ref: "#/components/schemas/SecurityAgentSkillResponse"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Conflict
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Unprocessable Entity
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - bits_security_analyst_config_write
+      summary: Update a skill
+      tags:
+        - Bits Security Analyst
+      x-menu-order: 20
       "x-permission":
         operator: OR
         permissions:
@@ -318246,10 +320305,18 @@ paths:
           required: false
           schema:
             type: string
-        - description: "A search query used to filter the returned workflows. The query performs a case-insensitive substring match against each workflow's name, creator name, and handle. If the query contains a colon (for example, `team:infra`), the query is treated as a `key:value` tag filter."
+        - description: "A search query used to filter the returned workflows. The query performs a case-insensitive substring match against each workflow's name, creator name, and handle. If the query contains a colon (for example, `team:infra`), the query is treated as a `key:value` tag filter. To filter by owner, status, or other fields, or to combine conditions, use `filter[search]` instead."
           example: deploy
           in: query
           name: filter[query]
+          required: false
+          schema:
+            type: string
+        - description: "A search expression used to filter the returned workflows, using the same syntax as the Workflow Automation search bar. A term without a field, such as `deploy`, matches the workflow name, creator, owner, or handle (same as `text:deploy`). To filter on a field, name it, for example `owner:jane@example.com`, `name:deploy*`, `status:published`, `trigger:monitor`, `tag:env:prod`, `team:infra`, or `createdAt:>2025-01-01`. Adjacent terms are combined with `AND`. Combine terms with `AND`, `OR`, `NOT` (or `-`), and parentheses. `*` and `?` wildcards are supported for text fields. Supported fields are `id`, `name`, `text`, `owner`, `trigger`, `status`, `handle`, `createdAt`, `updatedAt`, `lastExecutedAt`, `hasDraft`, `tag`, `team`, and `service`. Unlike the other filters, workflows of every status are returned unless the expression filters on `status`. Cannot be combined with `filter[query]`, `filter[triggerIds]`, or `filter[includeUnpublished]`. An invalid expression returns
+            a 400 error."
+          example: "owner:jane@example.com AND status:published"
+          in: query
+          name: filter[search]
           required: false
           schema:
             type: string

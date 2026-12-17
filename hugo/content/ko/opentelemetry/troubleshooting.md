@@ -3,9 +3,15 @@ further_reading:
 - link: https://opentelemetry.io/docs/collector/troubleshooting/
   tag: 외부 사이트
   text: OpenTelemetry 문제 해결하기
-title: 문제 해결하기
+title: 문제 해결
 ---
 Datadog에서 OpenTelemetry를 사용할 때 예상치 못한 동작이 발생하면 이 가이드가 문제 해결에 도움이 될 수 있습니다. 문제가 계속되면 추가 지원을 위해 [Datadog 지원팀][1]에 문의하세요.
+
+## DDOT SDK 구성 {#ddot-sdk-configuration}
+
+DDOT SDK 시작 로그는 중요한 OpenTelemetry 구성 설정의 유효 값을 보고합니다. 누락된 텔레메트리나 예기치 않은 동작의 문제를 해결할 때 이 정보를 사용하여 SDK가 의도한 구성을 적용했는지 확인하세요. 보고되는 설정은 SDK 언어 및 버전에 따라 다릅니다. 구성 로그가 텔레메트리의 성공적인 전달을 보장하지는 않습니다.
+
+이러한 로그를 활성화하고 찾는 방법에 대한 지침은 [Tracer 시작 로그][18]를 참조하세요.
 
 ## 잘못되었거나 예상치 못한 호스트 이름 {#incorrect-or-unexpected-hostnames}
 
@@ -76,11 +82,11 @@ processors:
 
 **증상**: 게이트웨이 배포 시 여러 호스트의 텔레메트리가 단일 호스트에서 오는 것처럼 보이거나 호스트 메타데이터가 제대로 전달되지 않습니다.
 
-**원인**: 게이트웨이 Collector 구성이 Agent Collector의 호스트 메타데이터 속성을 보존하거나 제대로 전달하지 않을 때 발생합니다.
+**원인**: 게이트웨이 Collector 구성이 에이전트 Collector의 호스트 메타데이터 속성을 보존하거나 제대로 전달하지 않을 때 발생합니다.
 
 **해결책**:
 
-1. Agent Collector가 호스트 메타데이터를 수집하고 전달하도록 구성합니다.
+1. 에이전트 Collector가 호스트 메타데이터를 수집하고 전달하도록 구성합니다.
 
    ```yaml
    processors:
@@ -199,7 +205,7 @@ processors:
 
 1.  **SDK 자동 계측 사용(권장)**: 사용 중인 언어의 OpenTelemetry 자동 계측 최신 버전으로 업그레이드합니다. `container.id` 또는 `process.pid`를 자동으로 제공하는 경우가 많으므로 이 방법을 먼저 사용하는 것이 좋습니다. 이러한 속성이 자동으로 추가되지 않으면 SDK 설명서를 확인하세요. 일부 SDK(예: Go)는 이를 활성화하기 위한 특정 설정(예: [resource.WithContainerID][8])을 제공합니다.
 
-2.  **리소스 속성 수동 설정**: 자동 계측으로 필요한 속성이 추가되지 않는 경우 `OTEL_RESOURCE_ATTRIBUTES`를 사용하여 리소스 속성을 수동으로 설정합니다. 이를 통해 프로세서는 `k8s.pod.uid` 및 `k8s.container.name` 탐지 방법을 사용할 수 있습니다. 예시는 다음과 같습니다.
+2.  **리소스 속성 수동 설정**: 자동 계측으로 필요한 속성이 추가되지 않는 경우 `OTEL_RESOURCE_ATTRIBUTES`를 사용하여 리소스 속성을 수동으로 설정합니다. 이를 통해 프로세서는 `k8s.pod.uid` 및 `k8s.container.name` 탐지 방법을 사용할 수 있습니다. 예를 들면 다음과 같습니다.
     ```yaml
     env:
       - name: OTEL_SERVICE_NAME
@@ -285,12 +291,27 @@ processors:
 
 **해결책**:
 
-Datadog Agent에서 OTLP 수집을 사용할 때는 올바른 컨테이너 메타데이터 연결을 보장하기 위해 특정 리소스 속성을 설정해야 합니다. 자세한 내용은 [리소스 속성 매핑][4]을 참조하세요.
+Agent의 OTLP 엔드포인트를 사용할 때는 올바른 컨테이너 메타데이터 연결을 보장하기 위해 특정 리소스 속성을 설정해야 합니다. 자세한 내용은 [리소스 속성 매핑][4]을 참조하세요.
 
 구성을 검증하려면 다음 단계를 따르세요.
 
 1. 원시 트레이스 데이터를 확인하여 컨테이너 ID와 태그가 Datadog 형식으로 올바르게 변환되었는지 확인합니다(예: `container.id`는 `container_id`가 되어야 함).
 2. 컨테이너 메타데이터가 Containers 페이지에 표시되는지 검증합니다.
+
+## APM에서 서비스 또는 트레이스 메트릭이 누락됨 {#services-or-trace-metrics-are-missing-in-apm}
+
+**증상**: 트레이스가 Datadog에 도착하지만 서비스가 카탈로그나 서비스 페이지에 나타나지 않거나, 요청 속도, 오류, 지연 시간과 같은 트레이스 메트릭이 누락됩니다.
+
+**원인**: Datadog이 트레이스에 대한 트레이스 메트릭을 수신하지 못했거나 트레이스에서 서비스 및 환경을 식별할 수 없습니다.
+
+**해결 방법**: 설정과 일치하는 항목을 확인하세요.
+
+- **OTLP HTTP 익스포터를 사용하는 업스트림 Collector**: `span_metrics` 커넥터를 추가하세요. 이 커넥터는 카탈로그 및 서비스 페이지를 구동하는 트레이스 메트릭을 생성합니다. 이 커넥터는 트레이스 파이프라인에서는 익스포터이면서 Datadog으로 내보내는 메트릭 파이프라인에서는 수신기여야 합니다. 또한 모든 스팬을 계산할 수 있도록 샘플링 전에 스팬을 수신해야 합니다. [스팬 메트릭 커넥터][10] 및 [트레이스 포워드 커넥터][15]를 참조하세요.
+- **Datadog Exporter를 사용하는 Upstream Collector**: 트레이스 메트릭을 계산하려면 Datadog Connector를 추가하세요. 이 커넥터는 트레이스 파이프라인에서는 익스포터이면서 메트릭 파이프라인에서는 수신기여야 합니다. [Datadog Exporter 및 Connector][11]를 참조하세요.
+- **DDOT Collector 또는 Agent의 Collector**: 구성에 Datadog Connector를 유지하세요. 이 커넥터는 트레이스 파이프라인에서는 익스포터이면서 메트릭 파이프라인에서는 수신기여야 합니다. [Kubernetes에 DDOT Collector 설치][16] 또는 [Agent의 Collector 설정][14]을 참조하세요.
+- **Agent의 OTLP 엔드포인트**: Agent는 기본적으로 트레이스 메트릭을 계산합니다. Agent에서 APM이 활성화되어 있는지 확인하세요. 또한 SDK가 계산을 건너뛰도록 Agent에 지시하는 `_dd.stats_computed` 리소스 속성을 설정하지 않았는지 확인하세요. [Agent의 OTLP 엔드포인트][17]를 참조하세요.
+- **Collector 없이 OTLP 수집으로 직접 전송하는 SDK**: Datadog은 OTLP 트레이스 수집 엔드포인트로 전송된 트레이스에 대해서는 기본적으로 트레이스 메트릭을 계산하지 않습니다. 익스포터 구성에 `compute_stats=true` 헤더를 추가하세요. 수집은 수신한 스팬에서만 트레이스 메트릭을 계산하므로, 수집 전에 샘플링하면 트레이스 메트릭 값이 낮아집니다. 이 헤더를 Collector의 `span_metrics` 커넥터와 결합하지 마세요. [트레이스 엔드포인트][12]를 참조하세요.
+- **모든 설정**: `service.name` 및 `deployment.environment.name` 리소스 속성을 설정하세요. OpenTelemetry SDK는 `service.name` 없이 `unknown_service`와 같은 기본 이름을 보고합니다. [Unified Service Tagging][13]을 참조하세요.
 
 ## Catalog 및 대시보드에서 메트릭이 누락되는 경우 {#missing-metrics-in-catalog-and-dashboards}
 
@@ -310,13 +331,13 @@ Datadog Agent에서 OTLP 수집을 사용할 때는 올바른 컨테이너 메�
 
 ## 포트 바인딩 오류 또는 연결 실패가 발생하는 경우 {#port-binding-errors-and-connection-failures}
 
-**증상**: DDOT Collector를 배포할 때 포트 충돌이나 바인딩 문제가 발생하거나 애플리케이션이 DDOT Collector에 연결할 수 없습니다.
+**증상**: Agent의 Collector를 배포할 때 포트 충돌이나 바인딩 문제가 발생하거나 애플리케이션이 Agent의 Collector에 연결할 수 없습니다.
 
 **원인**: 이는 일반적으로 포트 명명 충돌, 잘못된 포트 구성 또는 여러 서비스가 동일한 포트를 사용하려고 할 때 발생합니다.
 
 **해결책**:
 
-Datadog Operator는 기본적으로 OpenTelemetry Collector를 포트 `4317`(이름: `otel-grpc`) 및 `4318`(이름: `otel-http`)에 자동으로 바인딩합니다.
+Datadog Operator는 기본적으로 Agent의 Collector를 포트 `4317`(이름: `otel-grpc`) 및 `4318`(이름: `otel-http`)에 자동으로 바인딩합니다.
 
 기본 포트를 명시적으로 재정의하려면 `features.otelCollector.ports` 파라미터를 사용하세요.
 
@@ -334,7 +355,7 @@ features:
         name: otel-http
 ```
 
-<div class="alert alert-danger"> <code>4317</code> 포트 및 <code>4318</code>포트를 구성할 때는 포트 충돌을 방지하기 위해 각각 기본 이름인 <code>otel-grpc</code> 포트 및 <code>otel-http</code> 포트 이름을 사용해야 합니다.</div>
+<div class="alert alert-danger"> <code>4317</code> 및 <code>4318</code>포트를 구성할 때는 포트 충돌을 방지하기 위해 각각 기본 이름인 <code>otel-grpc</code> 및 <code>otel-http</code> 포트 이름을 사용해야 합니다.</div>
 
 ## 추가 자료 {#further-reading}
 
@@ -349,3 +370,12 @@ features:
 [7]: https://github.com/DataDog/datadog-agent/tree/main/comp/otelcol/otlp/components/processor/infraattributesprocessor#readme
 [8]: https://pkg.go.dev/go.opentelemetry.io/otel/sdk/resource#WithContainerID
 [9]: /ko/opentelemetry/config/hostname_tagging/#hostname-recommendations
+[10]: /ko/opentelemetry/setup/collector_exporter/#span-metrics-connector
+[11]: /ko/opentelemetry/setup/collector_exporter/datadog_exporter/
+[12]: /ko/opentelemetry/setup/otlp_ingest/traces/
+[13]: /ko/opentelemetry/correlate/#prerequisite-unified-service-tagging
+[14]: /ko/opentelemetry/setup/ddot_collector/install/
+[15]: /ko/opentelemetry/setup/collector_exporter/#trace-forward-connector
+[16]: /ko/opentelemetry/setup/ddot_collector/kubernetes/
+[17]: /ko/opentelemetry/setup/otlp_ingest_in_the_agent/
+[18]: /ko/tracing/troubleshooting/tracer_startup_logs/#opentelemetry-configuration
