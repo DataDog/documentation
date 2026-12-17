@@ -41,6 +41,10 @@ How an update is made to an active pipeline depends on the tool used to make the
 
 ## Bits in the pipeline builder
 
+{{< site-region region="gov,gov2" >}}
+<div class="alert alert-danger">Bits in the pipeline builder is not supported for your selected site ({{< region-param key="dd_site_name" >}}).</div>
+{{< /site-region >}}
+
 {{< callout url="#" btn_hidden="true">}}
 Bits in the pipeline builder is in Preview. Contact your account manager to request access.
 {{< /callout >}}
