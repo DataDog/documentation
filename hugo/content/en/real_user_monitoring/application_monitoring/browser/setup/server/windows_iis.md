@@ -22,7 +22,7 @@ RUM Auto-Instrumentation works by injecting the RUM Browser SDK into the HTML re
 ## Prerequisites
 
 - The [Datadog Agent][2] is installed and configured. Single-Step Instrumentation and Fleet Automation require Agent v7.88 or later.
-- For Single-Step Instrumentation and Fleet Automation, `iis-rum` must be included in `DD_APM_INSTRUMENTATION_LIBRARIES`.
+- For Single-Step Instrumentation, include `iis-rum` in `DD_APM_INSTRUMENTATION_LIBRARIES`.
 - If you previously installed the Datadog RUM module with the MSI installer, uninstall it before you use Single-Step Instrumentation or Fleet Automation. The `iis-rum` package cannot be installed while the MSI version is present. See [Uninstall](#uninstall).
 
 ## Setup
