@@ -61,6 +61,26 @@ All step bodies are visible at once.
 
 A single-step stepper renders no connecting line.
 
+### Heading levels (`level`)
+
+Step titles are `h3` by default. A stepper under an `h3` section can use `level="h4"`, and one directly under the page title can use `level="h2"`.
+
+## Step 1: An h2 step
+
+This step's title is an `h2`.
+
+## Step 2: Another h2 step
+
+Step titles look the same at every level.
+
+#### Step 1: An h4 step
+
+This step's title is an `h4`.
+
+#### Step 2: Another h4 step
+
+Step titles look the same at every level.
+
 ### Complex content (code blocks and tabs)
 
 ### Step 1: Install the database

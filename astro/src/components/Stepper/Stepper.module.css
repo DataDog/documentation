@@ -117,14 +117,23 @@
 }
 
 .stepper__step-title {
+  /* When the controller scrolls to a step, land the title a little below the
+     page's scroll-padding-top (the fixed header), so more of the previous
+     step stays in view, as on Hugo. */
+  scroll-margin-top: var(--space-md);
   display: block;
-  margin: 0;
   padding: var(--stepper-title-pad-top) 0;
   font-size: var(--font-size-base);
   font-weight: 600;
   line-height: var(--stepper-circle-size);
   cursor: pointer;
   user-select: none;
+}
+
+/* Beats the Cdocs page's `.cdoc h2 { margin-top }`, which would push an h2
+   step title (`level="h2"`) down out of line with its circle. */
+.stepper .stepper__step-title {
+  margin: 0;
 }
 
 .stepper--all-expanded .stepper__step-title {

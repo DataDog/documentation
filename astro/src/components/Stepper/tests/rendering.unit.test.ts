@@ -36,6 +36,13 @@ describe("Stepper.astro", () => {
     expect(html).toContain("steps go here");
   });
 
+  it("points the reset button at the steps list", async () => {
+    const html = await render(Stepper, { props: { id: "stepper-x" } });
+    expect(html).toMatch(
+      /<button[^>]*stepper__reset-btn[^>]*aria-controls="stepper-x-steps"/,
+    );
+  });
+
   it("defaults to the collapsed modifier", async () => {
     const html = await render(Stepper, { props: { id: "s1" } });
     expect(html).toContain("stepper--collapsed");
@@ -89,6 +96,22 @@ describe("Step.astro", () => {
     expect(html).toContain("stepper__next-btn");
     expect(html).not.toContain("stepper__prev-btn");
     expect(html).not.toContain("stepper__finish-btn");
+  });
+
+  it("points every button at the steps list", async () => {
+    const first = await render(Step, {
+      props: { ...base, stepIndex: 0, isLastStep: false },
+    });
+    const last = await render(Step, {
+      props: { ...base, stepIndex: 1, isLastStep: true },
+    });
+    for (const html of [first, last]) {
+      const buttons = html.match(/<button[^>]*>/g) ?? [];
+      expect(buttons.length).toBeGreaterThan(0);
+      buttons.forEach((button) =>
+        expect(button).toContain('aria-controls="stepper-1-steps"'),
+      );
+    }
   });
 
   it("gives a middle step Previous and Next, no viz controls", async () => {

@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { describe, it, expect, afterEach, beforeEach } from "vitest";
+import { describe, it, expect, afterEach, beforeEach, vi } from "vitest";
 import { render, cleanup } from "@testing-library/preact";
 import userEvent from "@testing-library/user-event";
 import { h } from "preact";
@@ -7,6 +7,7 @@ import { StepperController } from "../StepperController";
 
 afterEach(() => {
   cleanup();
+  vi.restoreAllMocks();
   document.body.innerHTML = "";
   localStorage.clear();
 });
@@ -182,6 +183,89 @@ describe("StepperController — navigation", () => {
     expect(steps[2].classList.contains("stepper__step--active")).toBe(true);
     expect(steps[0].classList.contains("stepper__step--completed")).toBe(true);
     expect(steps[1].classList.contains("stepper__step--completed")).toBe(true);
+  });
+});
+
+describe("StepperController — scrolling", () => {
+  // happy-dom has no layout, so stub each title's position and record scrolls.
+  function stubTitles(steps: HTMLElement[], top: number) {
+    return steps.map((step) => {
+      const title = step.querySelector<HTMLElement>(".stepper__step-title")!;
+      vi.spyOn(title, "getBoundingClientRect").mockReturnValue({
+        top,
+        bottom: top + 24,
+      } as DOMRect);
+      const scrollIntoView = vi.fn();
+      title.scrollIntoView = scrollIntoView;
+      return scrollIntoView;
+    });
+  }
+
+  it("scrolls to the new step's title when it's out of view", async () => {
+    const user = userEvent.setup();
+    const { steps } = mountStepper("scroll-out", 3);
+    const scrolls = stubTitles(steps, -200);
+
+    await user.click(steps[0].querySelector(".stepper__next-btn")!);
+    expect(scrolls[1]).toHaveBeenCalledWith({
+      behavior: "smooth",
+      block: "start",
+    });
+
+    await user.click(steps[1].querySelector(".stepper__prev-btn")!);
+    expect(scrolls[0]).toHaveBeenCalledTimes(1);
+
+    await user.click(steps[2].querySelector(".stepper__step-title")!);
+    expect(scrolls[2]).toHaveBeenCalledTimes(1);
+  });
+
+  it("doesn't scroll when the new step's title is already in view", async () => {
+    const user = userEvent.setup();
+    const { steps } = mountStepper("scroll-in", 3);
+    const scrolls = stubTitles(steps, 100);
+
+    await user.click(steps[0].querySelector(".stepper__next-btn")!);
+    expect(scrolls[1]).not.toHaveBeenCalled();
+  });
+
+  it("counts the page's scroll padding as hidden under the header", async () => {
+    const user = userEvent.setup();
+    const { steps } = mountStepper("scroll-padding", 3);
+    document.documentElement.style.scrollPaddingTop = "150px";
+    const scrolls = stubTitles(steps, 100);
+
+    await user.click(steps[0].querySelector(".stepper__next-btn")!);
+    expect(scrolls[1]).toHaveBeenCalledTimes(1);
+    document.documentElement.style.scrollPaddingTop = "";
+  });
+
+  it("jumps without animation when the reader prefers reduced motion", async () => {
+    const user = userEvent.setup();
+    const { steps } = mountStepper("scroll-reduced", 3);
+    const scrolls = stubTitles(steps, -200);
+    vi.spyOn(window, "matchMedia").mockReturnValue({
+      matches: true,
+    } as MediaQueryList);
+
+    await user.click(steps[0].querySelector(".stepper__next-btn")!);
+    expect(scrolls[1]).toHaveBeenCalledWith({
+      behavior: "auto",
+      block: "start",
+    });
+  });
+
+  it("doesn't scroll on Finish, Start over, or Expand all", async () => {
+    const user = userEvent.setup();
+    const { steps, resetBtn, showAllBtn } = mountStepper("scroll-none", 2, {
+      withFinished: true,
+    });
+    await user.click(steps[0].querySelector(".stepper__next-btn")!);
+    const scrolls = stubTitles(steps, -200);
+
+    await user.click(steps[1].querySelector(".stepper__finish-btn")!);
+    await user.click(resetBtn);
+    await user.click(showAllBtn!);
+    scrolls.forEach((scroll) => expect(scroll).not.toHaveBeenCalled());
   });
 });
 

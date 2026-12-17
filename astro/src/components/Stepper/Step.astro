@@ -30,6 +30,7 @@ const {
 const isFirstStep = stepIndex === 0;
 const id = `${stepperId}-step-${stepIndex + 1}`;
 const titleId = `${id}-title`;
+const stepsId = `${stepperId}-steps`;
 
 // First/last modifiers drive the connecting-line endpoints; both are known at
 // build time, so there's no need for the controller to add them.
@@ -67,6 +68,7 @@ const Heading = level;
           <button
             class={cl("stepper__btn", "stepper__show-all-btn")}
             type="button"
+            aria-controls={stepsId}
             title="Expand all"
             data-hidden={open ? "true" : undefined}
           >
@@ -76,6 +78,7 @@ const Heading = level;
           <button
             class={cl("stepper__btn", "stepper__collapse-btn")}
             type="button"
+            aria-controls={stepsId}
             title="Collapse all"
             data-hidden={open ? undefined : "true"}
           >
@@ -99,6 +102,7 @@ const Heading = level;
         <button
           class={cl("stepper__btn", "stepper__prev-btn")}
           type="button"
+          aria-controls={stepsId}
           aria-label="Go to previous step"
         >
           Previous
@@ -110,6 +114,7 @@ const Heading = level;
         <button
           class={cl("stepper__btn", "stepper__finish-btn")}
           type="button"
+          aria-controls={stepsId}
           aria-label="Finish all steps"
         >
           Finish
@@ -118,6 +123,7 @@ const Heading = level;
         <button
           class={cl("stepper__btn", "stepper__next-btn")}
           type="button"
+          aria-controls={stepsId}
           aria-label="Go to next step"
         >
           Next

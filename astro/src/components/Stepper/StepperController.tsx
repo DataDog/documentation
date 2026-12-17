@@ -118,6 +118,17 @@ export function StepperController({ externalContext }: StepperControllerProps) {
         currentIndex = Math.max(0, Math.min(index, steps.length - 1));
         persist();
         render();
+        // Bring the new step's title into view, as Hugo does, so a reader who
+        // clicked Next at the bottom of a long step isn't left mid-page.
+        const title = steps[currentIndex].querySelector<HTMLElement>(
+          ".stepper__step-title",
+        );
+        if (title && !isTitleFullyVisible(title)) {
+          title.scrollIntoView({
+            behavior: prefersReducedMotion() ? "auto" : "smooth",
+            block: "start",
+          });
+        }
       };
 
       // Clicking a step title in accordion mode activates that step.
@@ -186,6 +197,24 @@ function setHidden(el: HTMLElement | null, hidden: boolean): void {
   } else {
     el.removeAttribute("data-hidden");
   }
+}
+
+// True if the title is fully visible below the fixed header. `scrollIntoView`
+// stops the title at the page's `scroll-padding-top` (header, banner, and any
+// sticky bar) plus the title's own `scroll-margin-top`, so their sum is the
+// top of the unobstructed viewport. Used to skip a redundant scroll.
+function isTitleFullyVisible(title: HTMLElement): boolean {
+  const rect = title.getBoundingClientRect();
+  const topBoundary =
+    (parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) ||
+      0) + (parseFloat(getComputedStyle(title).scrollMarginTop) || 0);
+  const viewportHeight =
+    window.innerHeight || document.documentElement.clientHeight;
+  return rect.top >= topBoundary && rect.bottom <= viewportHeight;
+}
+
+function prefersReducedMotion(): boolean {
+  return window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 }
 
 function loadProgress(key: string): StepperState | null {

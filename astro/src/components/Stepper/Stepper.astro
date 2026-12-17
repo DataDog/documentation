@@ -33,7 +33,11 @@ const startOverLabel = "Start over";
     <slot />
   </div>
   <div class={cl("stepper__reset")}>
-    <button class={cl("stepper__btn", "stepper__reset-btn")} type="button">
+    <button
+      class={cl("stepper__btn", "stepper__reset-btn")}
+      type="button"
+      aria-controls={`${id}-steps`}
+    >
       {startOverLabel}
     </button>
   </div>
