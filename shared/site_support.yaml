@@ -140,8 +140,6 @@ site_support_ids:
       - /getting_started/ci_visibility/**
   cicd_optimization:
     regions: [gov, gov2]
-  cloud_cost_skill_site_support:
-    regions: [gov, gov2]
   cloudcraft_apm_overlay:
     regions: [gov, gov2]
   cloudcraft_logs_overlay:
