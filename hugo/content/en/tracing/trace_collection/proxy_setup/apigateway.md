@@ -214,7 +214,7 @@ To give the inferred span a readable service name, use one of the following opti
   DD_SERVICE_MAPPING=<api-id>.execute-api.<region>.amazonaws.com:<service-name>
   {{< /code-block >}}
 
-  In the Node.js tracer, `DD_SERVICE_MAPPING` maps integration names and does not rename the inferred span.
+  In the Node.js, .NET, and PHP tracers, `DD_SERVICE_MAPPING` doesn't rename the inferred span. For these tracers, use a custom domain name.
 
 ## Update sampling rules
 
