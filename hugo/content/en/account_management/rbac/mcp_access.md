@@ -13,7 +13,7 @@ further_reading:
     text: "Datadog Role Permissions"
   - link: "/account_management/org_settings/mobile_third_party_access/"
     tag: "Documentation"
-    text: "Mobile and Third-Party Access"
+    text: "OAuth Clients"
 ---
 
 The [Datadog MCP Server][1] lets AI agents and clients, such as Claude Code, Cursor, and ChatGPT, read and act on Datadog data on behalf of a signed-in user. You can control which users can access the MCP Server, whether they can write through it, and which actions each AI client can perform, even when the user can perform those actions elsewhere in Datadog.
@@ -94,7 +94,7 @@ You need the Datadog Admin role, or a role with the {{< ui >}}Org Management{{< 
 
 ### Manage scopes
 
-1. Navigate to [{{< ui >}}Organization Settings{{< /ui >}} > {{< ui >}}Mobile and Third-Party Access{{< /ui >}}][6].
+1. Navigate to [{{< ui >}}Organization Settings{{< /ui >}} > {{< ui >}}OAuth Clients{{< /ui >}}][6].
 2. Click the OAuth application for the AI client you want to restrict.
 3. Click the {{< ui >}}Scopes{{< /ui >}} tab.
 4. Clear the {{< ui >}}Allowed{{< /ui >}} checkbox for each scope you want to block.

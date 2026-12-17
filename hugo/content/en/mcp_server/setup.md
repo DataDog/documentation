@@ -959,7 +959,7 @@ Repeat for each client and each organization you authorized from.
 
 Revoking an authorization has no effect on Personal Access Tokens, Service Access Tokens, or API and application keys. Delete or rotate those in their own management pages.
 
-Administrators can disable an AI client or remove specific scopes from it for the entire organization. To do this, use the [{{< ui >}}Mobile and Third-Party Access{{< /ui >}}][92] page. See [Restrict actions for a specific AI client][93].
+Administrators can disable an AI client or remove specific scopes from it for the entire organization. To do this, use the [{{< ui >}}OAuth Clients{{< /ui >}}][92] page. See [Restrict actions for a specific AI client][93].
 
 ### Personal or Service Access Token
 

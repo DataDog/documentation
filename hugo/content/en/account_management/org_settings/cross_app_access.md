@@ -24,7 +24,7 @@ further_reading:
       text: 'Set up the Datadog MCP Server'
     - link: '/account_management/org_settings/mobile_third_party_access/'
       tag: 'Documentation'
-      text: 'Mobile and Third-Party Access'
+      text: 'OAuth Clients'
     - link: '/account_management/saml/'
       tag: 'Documentation'
       text: 'Configure SAML single sign-on'
@@ -134,7 +134,7 @@ Every issuer URL must use `https` and a fully qualified, lowercase domain name, 
 
 ### Remove trusted issuers
 
-To stop trusting an issuer, remove it from the {{< ui >}}Allowed issuer URLs{{< /ui >}} list. Datadog stops accepting new ID-JAGs from the issuer immediately. Access tokens that Datadog already issued stay valid until they expire. To revoke access before those tokens expire, revoke the user's access to the application in [Mobile and Third-Party Access][2].
+To stop trusting an issuer, remove it from the {{< ui >}}Allowed issuer URLs{{< /ui >}} list. Datadog stops accepting new ID-JAGs from the issuer immediately. Access tokens that Datadog already issued stay valid until they expire. To revoke access before those tokens expire, revoke the user's access to the application in [OAuth Clients][2].
 
 ### Copy your organization UUID
 
@@ -150,7 +150,7 @@ Datadog is the enforcement point for scopes, whichever issuer you use. A scope t
 
 To set the scopes the agent is allowed in Datadog:
 
-1. Navigate to [{{< ui >}}Organization Settings{{< /ui >}} > {{< ui >}}Mobile and Third-Party Access{{< /ui >}}][2]. You can also click {{< ui >}}Manage App{{< /ui >}} next to the agent in the {{< ui >}}Supported agents{{< /ui >}} table on the Cross-App Access page.
+1. Navigate to [{{< ui >}}Organization Settings{{< /ui >}} > {{< ui >}}OAuth Clients{{< /ui >}}][2]. You can also click {{< ui >}}Manage App{{< /ui >}} next to the agent in the {{< ui >}}Supported agents{{< /ui >}} table on the Cross-App Access page.
 2. Select the agent's application, then select the {{< ui >}}Scopes{{< /ui >}} tab.
 3. Use the {{< ui >}}Allowed{{< /ui >}} checkbox for each scope to control what the agent can request. Select {{< ui >}}Automatically allow new scopes{{< /ui >}} to grant new scopes as the agent requests them.
 4. Click {{< ui >}}Enable{{< /ui >}} to save.

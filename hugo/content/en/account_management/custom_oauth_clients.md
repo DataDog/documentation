@@ -18,7 +18,7 @@ further_reading:
   text: "Service Access Tokens"
 - link: "/account_management/org_settings/mobile_third_party_access/"
   tag: "Documentation"
-  text: "Mobile and Third-Party Access"
+  text: "OAuth Clients"
 - link: "/account_management/audit_trail/"
   tag: "Documentation"
   text: "Audit Trail"
