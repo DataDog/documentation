@@ -17923,7 +17923,7 @@ menu:
           - CreateGPUBenchmarkSweep
         unstable:
           - v2
-        order: 13
+        order: 14
     - name: List the sweeps of a GPU benchmark
       url: /api/latest/gpu-benchmarks/list-the-sweeps-of-a-gpu-benchmark/
       identifier: gpu-benchmarks-list-the-sweeps-of-a-gpu-benchmark
@@ -17936,7 +17936,20 @@ menu:
           - ListGPUBenchmarkSweeps
         unstable:
           - v2
-        order: 12
+        order: 13
+    - name: Import a GPU benchmark run
+      url: /api/latest/gpu-benchmarks/import-a-gpu-benchmark-run/
+      identifier: gpu-benchmarks-import-a-gpu-benchmark-run
+      parent: gpu-benchmarks
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ImportGPUBenchmarkRun
+        unstable:
+          - v2
+        order: 8
     - name: Start a GPU benchmark run
       url: /api/latest/gpu-benchmarks/start-a-gpu-benchmark-run/
       identifier: gpu-benchmarks-start-a-gpu-benchmark-run
@@ -18014,7 +18027,7 @@ menu:
           - TestGPUBenchmarkConnection
         unstable:
           - v2
-        order: 17
+        order: 18
     - name: Compare a GPU benchmark sweep
       url: /api/latest/gpu-benchmarks/compare-a-gpu-benchmark-sweep/
       identifier: gpu-benchmarks-compare-a-gpu-benchmark-sweep
@@ -18027,7 +18040,7 @@ menu:
           - CompareGPUBenchmarkSweep
         unstable:
           - v2
-        order: 16
+        order: 17
     - name: Cancel a GPU benchmark sweep
       url: /api/latest/gpu-benchmarks/cancel-a-gpu-benchmark-sweep/
       identifier: gpu-benchmarks-cancel-a-gpu-benchmark-sweep
@@ -18040,7 +18053,7 @@ menu:
           - CancelGPUBenchmarkSweep
         unstable:
           - v2
-        order: 15
+        order: 16
     - name: Get a GPU benchmark sweep
       url: /api/latest/gpu-benchmarks/get-a-gpu-benchmark-sweep/
       identifier: gpu-benchmarks-get-a-gpu-benchmark-sweep
@@ -18053,7 +18066,7 @@ menu:
           - GetGPUBenchmarkSweep
         unstable:
           - v2
-        order: 14
+        order: 15
     - name: Declare a run's endpoint configuration
       url: /api/latest/gpu-benchmarks/declare-a-runs-endpoint-configuration/
       identifier: gpu-benchmarks-declare-a-runs-endpoint-configuration
@@ -18066,7 +18079,7 @@ menu:
           - DeclareGPUBenchmarkRunEndpointConfig
         unstable:
           - v2
-        order: 11
+        order: 12
     - name: Compare a GPU benchmark run
       url: /api/latest/gpu-benchmarks/compare-a-gpu-benchmark-run/
       identifier: gpu-benchmarks-compare-a-gpu-benchmark-run
@@ -18079,7 +18092,7 @@ menu:
           - CompareGPUBenchmarkRun
         unstable:
           - v2
-        order: 10
+        order: 11
     - name: Cancel a GPU benchmark run
       url: /api/latest/gpu-benchmarks/cancel-a-gpu-benchmark-run/
       identifier: gpu-benchmarks-cancel-a-gpu-benchmark-run
@@ -18092,7 +18105,7 @@ menu:
           - CancelGPUBenchmarkRun
         unstable:
           - v2
-        order: 9
+        order: 10
     - name: Get a GPU benchmark run
       url: /api/latest/gpu-benchmarks/get-a-gpu-benchmark-run/
       identifier: gpu-benchmarks-get-a-gpu-benchmark-run
@@ -18105,7 +18118,7 @@ menu:
           - GetGPUBenchmarkRun
         unstable:
           - v2
-        order: 8
+        order: 9
     - name: Upload a GPU benchmark dataset part
       url: /api/latest/gpu-benchmarks/upload-a-gpu-benchmark-dataset-part/
       identifier: gpu-benchmarks-upload-a-gpu-benchmark-dataset-part
@@ -18118,7 +18131,7 @@ menu:
           - UploadGPUBenchmarkDatasetPart
         unstable:
           - v2
-        order: 22
+        order: 23
     - name: Complete a GPU benchmark dataset upload
       url: /api/latest/gpu-benchmarks/complete-a-gpu-benchmark-dataset-upload/
       identifier: gpu-benchmarks-complete-a-gpu-benchmark-dataset-upload
@@ -18131,7 +18144,7 @@ menu:
           - CompleteGPUBenchmarkDataset
         unstable:
           - v2
-        order: 23
+        order: 24
     - name: Get a GPU benchmark dataset
       url: /api/latest/gpu-benchmarks/get-a-gpu-benchmark-dataset/
       identifier: gpu-benchmarks-get-a-gpu-benchmark-dataset
@@ -18144,7 +18157,7 @@ menu:
           - GetGPUBenchmarkDataset
         unstable:
           - v2
-        order: 20
+        order: 21
     - name: Delete a GPU benchmark dataset
       url: /api/latest/gpu-benchmarks/delete-a-gpu-benchmark-dataset/
       identifier: gpu-benchmarks-delete-a-gpu-benchmark-dataset
@@ -18157,7 +18170,7 @@ menu:
           - DeleteGPUBenchmarkDataset
         unstable:
           - v2
-        order: 21
+        order: 22
     - name: Create a GPU benchmark dataset
       url: /api/latest/gpu-benchmarks/create-a-gpu-benchmark-dataset/
       identifier: gpu-benchmarks-create-a-gpu-benchmark-dataset
@@ -18170,7 +18183,7 @@ menu:
           - CreateGPUBenchmarkDataset
         unstable:
           - v2
-        order: 19
+        order: 20
     - name: List GPU benchmark datasets
       url: /api/latest/gpu-benchmarks/list-gpu-benchmark-datasets/
       identifier: gpu-benchmarks-list-gpu-benchmark-datasets
@@ -18183,7 +18196,7 @@ menu:
           - ListGPUBenchmarkDatasets
         unstable:
           - v2
-        order: 18
+        order: 19
     - name: Create a GPU benchmark
       url: /api/latest/gpu-benchmarks/create-a-gpu-benchmark/
       identifier: gpu-benchmarks-create-a-gpu-benchmark
@@ -20751,7 +20764,7 @@ menu:
           - PinModelLabRun
         unstable:
           - v2
-        order: 12
+        order: 13
     - name: Unpin a Model Lab run
       url: /api/latest/model-lab-api/unpin-a-model-lab-run/
       identifier: model-lab-api-unpin-a-model-lab-run
@@ -20764,7 +20777,7 @@ menu:
           - UnpinModelLabRun
         unstable:
           - v2
-        order: 13
+        order: 14
     - name: List Model Lab run artifacts
       url: /api/latest/model-lab-api/list-model-lab-run-artifacts/
       identifier: model-lab-api-list-model-lab-run-artifacts
@@ -20777,7 +20790,20 @@ menu:
           - ListModelLabRunArtifacts
         unstable:
           - v2
-        order: 16
+        order: 17
+    - name: Update a Model Lab run
+      url: /api/latest/model-lab-api/update-a-model-lab-run/
+      identifier: model-lab-api-update-a-model-lab-run
+      parent: model-lab-api
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - UpdateModelLabRun
+        unstable:
+          - v2
+        order: 11
     - name: Get a Model Lab run
       url: /api/latest/model-lab-api/get-a-model-lab-run/
       identifier: model-lab-api-get-a-model-lab-run
@@ -20803,7 +20829,7 @@ menu:
           - DeleteModelLabRun
         unstable:
           - v2
-        order: 11
+        order: 12
     - name: List Model Lab runs
       url: /api/latest/model-lab-api/list-model-lab-runs/
       identifier: model-lab-api-list-model-lab-runs
@@ -20881,7 +20907,7 @@ menu:
           - ListModelLabProjectArtifacts
         unstable:
           - v2
-        order: 17
+        order: 18
     - name: Get a Model Lab project
       url: /api/latest/model-lab-api/get-a-model-lab-project/
       identifier: model-lab-api-get-a-model-lab-project
@@ -20946,7 +20972,7 @@ menu:
           - ListModelLabRunFacetValues
         unstable:
           - v2
-        order: 15
+        order: 16
     - name: List Model Lab run facet keys
       url: /api/latest/model-lab-api/list-model-lab-run-facet-keys/
       identifier: model-lab-api-list-model-lab-run-facet-keys
@@ -20959,7 +20985,7 @@ menu:
           - ListModelLabRunFacetKeys
         unstable:
           - v2
-        order: 14
+        order: 15
     - name: Get Model Lab artifact content
       url: /api/latest/model-lab-api/get-model-lab-artifact-content/
       identifier: model-lab-api-get-model-lab-artifact-content
@@ -20972,7 +20998,7 @@ menu:
           - GetModelLabArtifactContent
         unstable:
           - v2
-        order: 18
+        order: 19
     - name: Nebius Cloud Integration
       url: /api/latest/nebius-cloud-integration/
       identifier: nebius-cloud-integration

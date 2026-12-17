@@ -30,6 +30,10 @@ yarn dev
 
 The dev server starts at **http://localhost:4321**. The first page you visit will take several seconds to load, but the site should behave normally after that.
 
+### Validate a spec change
+
+`yarn validate:spec --from <dir>` checks that an API spec renders, without publishing anything. `<dir>` holds `v1/full_spec.yaml` and `v2/full_spec.yaml`. The command stages that spec, runs the full-spec integration tests (including dangling `$ref`, duplicate `operationId` and undeclared tag checks), and builds every API page. Add `--tests-only` to skip the page build. The `datadog-api-spec` repository runs this as a required check on spec pull requests.
+
 ### Component documentation and testing
 
 You can view the component test pages at [http://localhost:4321/dd_e2e/][3].

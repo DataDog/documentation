@@ -823,7 +823,7 @@
     "request_schema_description": "Work item update attributes request"
   },
   "CommentCase": {
-    "description": "Add a comment to a work item.",
+    "description": "Add a comment to a work item. To reply to a thread, set `parent_cell_id`. You can also mention users with `mentioned_users_uuids`, link attachments already uploaded to the work item with `attachment_ids`, and store client metadata with `action_metadata`.",
     "summary": "Add a comment to a work item",
     "request_description": "Work item comment payload",
     "request_schema_description": "Work item comment request"
@@ -833,7 +833,7 @@
     "summary": "Delete work item comment"
   },
   "UpdateCaseComment": {
-    "description": "Updates the text content of an existing comment on a work item timeline. The comment is identified by its cell ID.",
+    "description": "Updates the text content of an existing comment on a work item timeline. To link attachments already uploaded to the work item, set `attachment_ids`. The comment is identified by its cell ID.",
     "summary": "Update work item comment",
     "request_description": "Work item update comment payload.",
     "request_schema_description": "Request payload for updating a comment on a work item timeline."
@@ -931,7 +931,7 @@
     "request_schema_description": "Work item update status request"
   },
   "ListCaseTimeline": {
-    "description": "Returns the timeline of events for a work item, including comments, status changes, and other activity. Supports pagination and sort order.",
+    "description": "Returns the timeline of events for a work item, including comments, status changes, and other activity. Supports pagination, sort order, and listing direct replies to a root timeline cell with `parent_cell_id`.",
     "summary": "Get work item timeline"
   },
   "UpdateCaseTitle": {
@@ -2895,6 +2895,12 @@
   "CreateGPUBenchmarkRun": {
     "description": "Start a run of a GPU inference benchmark on its current definition. The run executes asynchronously: poll it until its status is final. A benchmark runs one run or sweep at a time.",
     "summary": "Start a GPU benchmark run"
+  },
+  "ImportGPUBenchmarkRun": {
+    "description": "Import a GPU inference benchmark that you ran yourself with NVIDIA AIPerf 0.13 or later.\nSend its summary file, `profile_export_aiperf.json`, as the multipart field `file`. It can be\nat most 16 MiB. The run is recorded as `completed` on the benchmark's current definition, with\n`source` set to `imported`. Its `created_at` and `finished_at` are the file's `start_time` and\n`end_time`. Imported runs have the summary's numbers only: no metrics during the run, request\ndistributions or captured deployment configuration. When the run settings match, comparing an\nimported run with a run that was not imported reports `source_changed`, because they were\nmeasured from different networks.\n\nThe file is refused if it is not an AIPerf summary, comes from a cancelled run, has no successful\nrequest, or ends in the future. An organization can import the same file only once: importing it\nagain returns 409.",
+    "summary": "Import a GPU benchmark run",
+    "request_description": "",
+    "request_schema_description": "The multipart body of a run import."
   },
   "ListGPUBenchmarkSweeps": {
     "description": "List the load sweeps of a GPU inference benchmark, newest first, without their steps.",
@@ -5267,6 +5273,12 @@
     "description": "Get a single Model Lab run by its ID.",
     "summary": "Get a Model Lab run"
   },
+  "UpdateModelLabRun": {
+    "description": "Rename a Model Lab run. If the run has an `mlflow.runName` tag, the tag\nis updated to the new name.",
+    "summary": "Update a Model Lab run",
+    "request_description": "Update run payload.",
+    "request_schema_description": "Request to update a Model Lab run."
+  },
   "ListModelLabRunArtifacts": {
     "description": "List artifact files for a specific Model Lab run.",
     "summary": "List Model Lab run artifacts"
@@ -7570,11 +7582,11 @@
     "summary": "List ownership history by owner type"
   },
   "SearchRemediationGroups": {
-    "description": "Search the remediation groups of your organization. A remediation group gathers the open security findings\nthat one change fixes, such as updating a package in a repository or upgrading an image.\n\nEach group comes from a grouping definition, which sets the finding type it covers and the remediation kind\nobject the group returns:\n\n| Grouping definition    | Finding type                       | Remediation kind object |\n| ---------------------- | ---------------------------------- | ----------------------- |\n| `sca.package_update`   | `library_vulnerability`            | `package_update`        |\n| `cloudvm.image_update` | `host_and_container_vulnerability` | `image_update`          |\n\nGroups are computed from the attributes of security findings, described in the\n[security findings schema](https://docs.datadoghq.com/security/guide/findings-schema/). The description of\neach remediation kind object lists the findings its grouping definition reads and the attribute each field\ncomes from.\n\nFor a closed group with no open findings, the counts and query cover its auto-closed findings.\n\nIn addition to one of the permissions listed below, this endpoint requires the `cases_read` permission.",
+    "description": "Search the remediation groups of your organization. A remediation group gathers the open security findings\nthat one change fixes, such as updating a package in a repository or upgrading an image.\n\nEach group includes one remediation details object, which describes the change to make: `package_update` for\nlibrary vulnerabilities (`library_vulnerability`), or `image_update` for host and container vulnerabilities\n(`host_and_container_vulnerability`).\n\nGroups are computed from the attributes of security findings, described in the\n[security findings schema](https://docs.datadoghq.com/security/guide/findings-schema/). The description of\neach remediation details object lists the findings that the group gathers and the attribute each field comes\nfrom.\n\nFor a closed group with no open findings, the counts and query cover its auto-closed findings.\n\nIn addition to one of the permissions listed below, this endpoint requires the `cases_read` permission.",
     "summary": "Search remediation groups"
   },
   "GetRemediationGroup": {
-    "description": "Get a remediation group of your organization. A remediation group gathers the security findings that one\nchange fixes, such as updating a package in a repository or upgrading an image.\n\nThe group has the same attributes as in a search, with these differences:\n\n- The group's case is always added to `included`.\n- Its owner lists list up to 100 owners instead of 5.\n- When the group has no open findings left, its counts and its kind object cover its auto-closed findings.\n- When the group has no findings left, open or auto-closed, but has a case, it is returned with zero counts.\n  Its kind object has zero counts and no `target_version`.\n- When the group has neither findings nor a case, the request returns 404.\n\nThis endpoint requires the `cases_read` permission and one of the permissions listed below.",
+    "description": "Get a remediation group of your organization. A remediation group gathers the security findings that one\nchange fixes, such as updating a package in a repository or upgrading an image.\n\nTo identify the group, use the `id` that the\n[search remediation groups endpoint](https://docs.datadoghq.com/api/latest/security-monitoring/#search-remediation-groups)\nreturns for it.\n\nThe group has the same attributes as in a search, with these differences:\n\n- The group's case is always added to `included`.\n- Its owner lists list up to 100 owners instead of 5.\n- When the group has no open findings left, its counts and its details object cover its auto-closed findings.\n- When the group has no findings left, open or auto-closed, but has a case, it is returned with zero counts.\n  Its details object has zero counts and no `target_version`.\n- When the group has neither findings nor a case, the request returns 404.\n\nThis endpoint requires the `cases_read` permission and one of the permissions listed below.",
     "summary": "Get a remediation group"
   },
   "ListAssetsSBOMs": {

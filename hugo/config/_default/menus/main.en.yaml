@@ -5857,6 +5857,11 @@ menu:
       identifier: data_catalog
       parent: data_observability_heading
       weight: 65000
+    - name: Data Products, Domains, and Glossary
+      url: data_observability/data_products
+      identifier: data_products
+      parent: data_catalog
+      weight: 1
     - name: Lineage
       url: data_observability/lineage
       pre: data-observability-wui
@@ -7148,51 +7153,56 @@ menu:
       parent: feature_flags_concepts
       identifier: feature_flags_concepts_permissions
       weight: 315
+    - name: Rollout Step Durations
+      url: feature_flags/concepts/rollout_durations
+      parent: feature_flags_concepts
+      identifier: feature_flags_concepts_rollout_durations
+      weight: 316
     - name: Saved Filters
       url: feature_flags/concepts/saved_filters
       parent: feature_flags_concepts
       identifier: feature_flags_concepts_saved_filters
-      weight: 316
+      weight: 317
     - name: Scheduled Rollouts
       url: feature_flags/concepts/scheduled_rollouts
       parent: feature_flags_concepts
       identifier: feature_flags_concepts_scheduled_rollouts
-      weight: 317
+      weight: 318
     - name: Stale Flags
       url: feature_flags/concepts/stale_flags
       parent: feature_flags_concepts
       identifier: feature_flags_concepts_stale_flags
-      weight: 318
+      weight: 319
     - name: Subject Authorization
       url: feature_flags/concepts/subject_authorization
       parent: feature_flags_concepts
       identifier: feature_flags_concepts_subject_authorization
-      weight: 319
+      weight: 320
     - name: Targeting Attributes
       url: feature_flags/concepts/targeting_attributes
       parent: feature_flags_concepts
       identifier: feature_flags_concepts_targeting_attributes
-      weight: 320
+      weight: 321
     - name: Targeting Rules and Filters
       url: feature_flags/concepts/targeting_rules
       parent: feature_flags_concepts
       identifier: feature_flags_concepts_targeting_rules
-      weight: 321
+      weight: 322
     - name: Traffic Splitting and Randomization
       url: feature_flags/concepts/traffic_splitting
       parent: feature_flags_concepts
       identifier: feature_flags_concepts_traffic_splitting
-      weight: 322
+      weight: 323
     - name: Variants and Flag Types
       url: feature_flags/concepts/variants_and_flag_types
       parent: feature_flags_concepts
       identifier: feature_flags_concepts_variants
-      weight: 323
+      weight: 324
     - name: Workflow Automation
       url: feature_flags/concepts/workflow_automation
       parent: feature_flags_concepts
       identifier: feature_flags_concepts_workflow_automation
-      weight: 324
+      weight: 325
     - name: Use Cases
       url: feature_flags/use_cases
       parent: feature_flags
