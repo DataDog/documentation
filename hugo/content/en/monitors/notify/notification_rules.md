@@ -82,11 +82,9 @@ Conditions can be based on monitor status or tags:
 - **Status-based conditions**: Notify recipients when the monitor transitions to a specific status (Alert, OK, Warn, or No data).
 - **Tag-based conditions**: Notify recipients when a specific tag key has a given value (for example, `env:prod`). Each condition supports only one tag key.
 
-Notifications can be sent to email or any integration channel. There is a limit of 50 notification recipients per rule. For more information, see [Notifications][2].
+Notifications can be sent to email or any integration channel. There is a limit of 50 notification recipients per rule. There is a limit of 10 conditions per notification rule. This limit is not configurable per organization. For more information, see [Notifications][2].
 
 #### Dynamic routing
-
-<div class="alert alert-danger">Dynamic routing is in Preview. To request access, contact your Datadog account team or reach out to <a href="https://docs.datadoghq.com/help/">Datadog Support</a>.</div>
 
 Dynamic routing automatically routes monitor alerts to the right team based on your existing [Teams][4] and [Catalog][5] configurations. Instead of maintaining static recipient lists, dynamic routing uses the `service` or `team` tag on the alerting monitor to determine where to send notifications.
 
@@ -96,7 +94,7 @@ Dynamic routing automatically routes monitor alerts to the right team based on y
 | {{< ui >}}Team-based{{< /ui >}} | Directly checks the monitor's `team` tag or group tag, then sends the alert to that team's configured notification channels. | The monitor must have a `team` tag. |
 | {{< ui >}}Fallback{{< /ui >}} | If routing cannot resolve (for example, the service has no team assigned or the team has no notification channels configured), the alert goes to the fallback recipients. Fallback recipients behave the same as manual routing recipients. | Required for all dynamic routing rules. |
 
-Both Service-based and Team-based routing support Slack, email, PagerDuty, and Microsoft Teams. Teams can configure their notification channels in [Teams settings][4].
+Both Service-based and Team-based routing support Slack, email, PagerDuty, Microsoft Teams, and [Datadog On-Call][9]. When a rule routes to On-Call, the rule selects the team, and that team's On-Call settings determine who is paged. Teams can configure their notification channels in [Teams settings][4].
 
 #### Notification threading
 
@@ -253,3 +251,4 @@ The following table demonstrates how monitors with different tag combinations ma
 [6]: /integrations/slack/
 [7]: /integrations/microsoft-teams/
 [8]: /integrations/google-hangouts-chat/
+[9]: /incident_response/on-call/#how-it-works

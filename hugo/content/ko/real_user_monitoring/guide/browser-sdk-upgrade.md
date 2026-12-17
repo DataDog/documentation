@@ -2,13 +2,13 @@
 description: 주요 변경 사항, 새로운 기능 및 호환성 업데이트를 포함한 RUM Browser SDK 주요 버전 간 마이그레이션 업그레이드
   가이드
 further_reading:
-- link: /real_user_monitoring/explorer
-  tag: 문서
+- link: /real_user_monitoring/investigate_problems/explore_retained_data/
+  tag: 설명서
   text: 탐색기에서 RUM 데이터 시각화하기
 - link: https://www.datadoghq.com/blog/session-replay-datadog/
   tag: 블로그
-  text: Datadog Session Replay를 사용하여 실시간 사용자 여정 보기
-title: RUM Browser SDK 업그레이드하기
+  text: Datadog Session Replay를 사용하여 실시간 사용자 세션 보기
+title: RUM Browser SDK 업그레이드
 ---
 ## 개요 {#overview}
 
@@ -443,7 +443,7 @@ SDK가 런타임 오류나 네트워크, 보고서 또는 콘솔 로그를 수�
 
 ## v3에서 v4로 업그레이드 {#from-v3-to-v4}
 
-v4 버전에서는 RUM 및 로그 브라우저 SDK에 몇 가지 주요 변경 사항이 적용되었습니다.
+v4 버전에서는 RUM 및 Logs Browser SDK에 몇 가지 주요 변경 사항이 적용되었습니다.
 
 ### 변경 사항 {#changes}
 
@@ -551,15 +551,15 @@ RUM 브라우저 SDK는 더 이상 [addError API][6]로 수집된 오류의 소�
 
 [1]: /ko/real_user_monitoring/faq/content_security_policy
 [2]: /ko/session_replay/
-[3]: /ko/real_user_monitoring/application_monitoring/browser/collecting_browser_errors/
-[4]: /ko/real_user_monitoring/application_monitoring/browser/monitoring_resource_performance/
-[5]: /ko/real_user_monitoring/application_monitoring/browser/advanced_configuration/?tab=npm#enrich-and-control-rum-data
-[6]: /ko/real_user_monitoring/application_monitoring/browser/collecting_browser_errors/?tab=npm#collect-errors-manually
-[7]: /ko/real_user_monitoring/application_monitoring/browser/advanced_configuration/?tab=npm#clear-user-session-property
-[8]: /ko/real_user_monitoring/application_monitoring/browser/advanced_configuration/?tab=npm#add-global-context-property
-[9]: /ko/real_user_monitoring/application_monitoring/browser/advanced_configuration/?tab=npm#remove-global-context-property
-[10]: /ko/real_user_monitoring/application_monitoring/browser/advanced_configuration/?tab=npm#read-global-context
-[11]: /ko/real_user_monitoring/application_monitoring/browser/advanced_configuration/?tab=npm#replace-global-context
+[3]: /ko/real_user_monitoring/setup/enable_rum/track_errors/?platform=browser
+[4]: /ko/real_user_monitoring/setup/enable_rum/track_network_requests/?platform=browser
+[5]: /ko/real_user_monitoring/enrich_rum_data/modify_or_drop_rum_events/?platform=browser#modify-rum-events
+[6]: /ko/real_user_monitoring/setup/enable_rum/track_errors/?platform=browser#manual-error-reporting
+[7]: /ko/real_user_monitoring/enrich_rum_data/track_user_ids/?platform=browser#clear-user-information
+[8]: /ko/real_user_monitoring/enrich_rum_data/add_custom_context/?platform=browser#add-global-attributes
+[9]: /ko/real_user_monitoring/enrich_rum_data/add_custom_context/?platform=browser#add-global-attributes
+[10]: /ko/real_user_monitoring/enrich_rum_data/add_custom_context/?platform=browser#add-global-attributes
+[11]: /ko/real_user_monitoring/enrich_rum_data/add_custom_context/?platform=browser#add-global-attributes
 [12]: /ko/api/latest/rum/
 [13]: /ko/api/latest/rum/
 [14]: /ko/api/latest/rum/
@@ -571,13 +571,13 @@ RUM 브라우저 SDK는 더 이상 [addError API][6]로 수집된 오류의 소�
 [20]: /ko/session_replay/privacy_options?platform=browser#configuration
 [21]: /ko/real_user_monitoring/guide/sampling-browser-plans/#setup
 [22]: /ko/session_replay/
-[23]: /ko/real_user_monitoring/application_monitoring/browser/advanced_configuration/?tab=npm#enrich-and-control-rum-data
+[23]: /ko/real_user_monitoring/enrich_rum_data/modify_or_drop_rum_events/?platform=browser#modify-rum-events
 [24]: /ko/help/
 [26]: /ko/real_user_monitoring/application_monitoring/browser/
-[25]: /ko/real_user_monitoring/correlate_with_other_telemetry/apm#opentelemetry-support
+[25]: /ko/real_user_monitoring/enrich_rum_data/track_frontend_to_backend_traces/?platform=browser#opentelemetry-support
 [27]: /ko/real_user_monitoring/guide/proxy-rum-data
 [28]: https://datadoghq.dev/browser-sdk/interfaces/_datadog_browser-rum.RumInitConfiguration.html
-[29]: /ko/real_user_monitoring/correlate_with_other_telemetry/apm?tab=browserrum#:~:text=configure%20the%20traceContextInjection
+[29]: /ko/real_user_monitoring/enrich_rum_data/track_frontend_to_backend_traces/?platform=browser#:~:text=configure%20the%20traceContextInjection
 [30]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/import
 [31]: https://webpack.js.org/guides/code-splitting/#dynamic-imports
 [32]: https://esbuild.github.io/api/#splitting

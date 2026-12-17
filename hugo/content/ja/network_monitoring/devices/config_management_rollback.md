@@ -3,15 +3,16 @@ description: NDM からネットワークデバイスを以前の構成にロー
 further_reading:
 - link: /network_monitoring/devices/config_management
   tag: ドキュメント
-  text: Network Configuration Management
+  text: ネットワーク構成管理
 - link: /actions/private_actions/
   tag: ドキュメント
-  text: プライベートアクションランナー
-title: Network Configuration Management のロールバック
+  text: Private Action Runner
+site_support_id: network_config_management_rollback
+title: ネットワーク構成管理のロールバック
 ---
 ## 概要 {#overview}
 
-Network Configuration Management (NCM) のロールバックを使用すると、Datadog から直接ネットワークデバイスを以前の構成に復元できます。ロールバックでは、[PAR (プライベートアクションランナー)][1] を使用して、選択した構成を再度デバイスに適用します。
+ネットワーク構成管理 (NCM) のロールバックを使用すると、Datadog から直接ネットワークデバイスを以前の構成に復元できます。ロールバックでは、[Private Action Runner (PAR)][1] を使用して、選択した構成をデバイスに適用します。
 
 ロールバックは、以下のベンダーおよびプラットフォームでサポートされています。
 
@@ -21,8 +22,8 @@ Network Configuration Management (NCM) のロールバックを使用すると�
 ## 前提条件 {#prerequisites}
 
 - [Network Configuration Management][2] がデバイスに対して設定されている必要があります。
-- Datadog Agent がバージョン `7.83.0` 以降である必要があります。
-- Agent の IPC ポート (デフォルトは `5001`) が到達可能な[プライベートアクションランナー][1] (同一ホスト上またはネットワーク経由)。
+- Datadog Agent のバージョンが `7.83.0` 以降である必要があります。
+- Agent の IPC ポート (デフォルト `5001`) から同一ホスト上またはネットワーク経由で到達できる [Private Action Runner][1]。
 
 ## セットアップ {#setup}
 
@@ -39,7 +40,7 @@ Network Configuration Management (NCM) のロールバックを使用すると�
 
    または、`network_devices.config_management.rollback.enabled` 構成オプションを `true` に設定します。
 
-2. `conf.d/network_config_management.d/conf.yaml` で、必要に応じて、Agent が構成インベントリを報告する頻度を設定します。
+2. `conf.d/network_config_management.d/conf.yaml` で、Agent が構成インベントリを報告する頻度を必要に応じて設定します。
 
    ```yaml
    init_config:
@@ -48,7 +49,7 @@ Network Configuration Management (NCM) のロールバックを使用すると�
      inventory_report_max_interval: 3600
    ```
 
-3. 必要に応じて、ロールバック対象の構成を保持するローカルストアを構成します。
+3. 必要に応じて、ロールバック可能な構成を保持するローカルストアを構成します。
 
    ```yaml
    init_config:
@@ -64,40 +65,40 @@ Network Configuration Management (NCM) のロールバックを使用すると�
        max_raw_config_store_bytes: 2000000000
    ```
 
-4. Agent プロセスには、ロールバックデータがローカルに保存される、`run_path` ディレクトリへの書き込みアクセス権が必要です。
+4. Agent プロセスには、ロールバックデータがローカルに保存される `run_path` ディレクトリへの書き込みアクセス権が必要です。
 
-5. Agent を再起動して、構成への変更を適用します。
+5. Agent を再起動して、構成の変更を適用します。
 
-### プライベートアクションランナー {#private-action-runner}
+### Private Action Runner {#private-action-runner}
 
-1. Agent の IPC ポートが到達可能なホスト上で[プライベートアクションランナーをセットアップ][1]します。
-2. `/etc/datadog-agent/datadog.yaml` の `private_action_runner.actions_allowlist` セクションに `com.datadoghq.remoteaction.networkconfigmanagement.rollbackConfig` を追加します。詳細については、「[ランナーの許可リストを変更する][3]」を参照してください。
+1. Agent の IPC ポートから到達できるホスト上に [Private Action Runner をセットアップする][1]。
+2. `/etc/datadog-agent/datadog.yaml` の `private_action_runner.actions_allowlist` セクションに `com.datadoghq.remoteaction.networkconfigmanagement.rollbackConfig` を追加します。詳細については、[ランナーの許可リストを変更する][3]を参照してください。
 3. Datadog にランナーを登録し、実行グループに割り当てます。そのグループ内で、`com.datadoghq.remoteaction.networkconfigmanagement.rollbackConfig` アクションを許可するポリシーを作成します。
-   - このポリシーは、[`NCM Device Config Write`] (NCM デバイス構成書き込み) ロールを持つユーザーに [`Editor`] (編集者) アクセス権を付与する必要があります。
+   - このポリシーでは、`NCM Device Config Write` ロールを持つユーザーに対して `Editor` アクセス権を付与する必要があります。
 
-   {{< img src="/network_device_monitoring/config_mgmt/execution_group_policy.png" alt="実行グループポリシーに NCM 書き込みロールを追加する方法を示すスクリーンショット" style="width:100%;" >}}
+   {{< img src="/network_device_monitoring/config_mgmt/execution_group_policy.png" alt="実行グループポリシーに NCM Write ロールを追加する方法を示すスクリーンショット" style="width:100%;" >}}
 
 ### 権限 {#permissions}
 
-ロールバックでは、以下の NCM 権限を使用します。
+ロールバックには、以下の NCM 権限を使用します。
 
 | 権限 | 許可される操作 |
 |---|---|
-| NCM 読み取り | デバイス構成の表示 |
-| NCM 書き込み | ロールバックのトリガー |
+| NCM Read | デバイス構成の表示 |
+| NCM Write | ロールバックの開始 |
 
 
-## ロールバックをトリガーする {#trigger-a-rollback}
+## ロールバックの開始 {#trigger-a-rollback}
 
-1. NDM デバイスビューで、デバイスの [[Configuration] (構成) タブ][2]に移動します。
-2. ロールバックする対象の構成バージョンを選択します。サイドパネルに、そのバージョンの [{{< ui >}}Rollback{{< /ui >}}] (ロールバック) ボタンが表示されます。
-3. [{{< ui >}}Rollback{{< /ui >}}] をクリックして、確認モーダルで差分を確認します。
-4. もう一度 [{{< ui >}}Rollback{{< /ui >}}] をクリックして確定します。
+1. NDM デバイスビューで、デバイスの [Configuration(構成) タブ][2] に移動します。
+2. ロールバック先の構成バージョンを選択します。サイドパネルに、そのバージョンの {{< ui >}}Rollback{{< /ui >}} ボタンが表示されます。
+3. {{< ui >}}Rollback{{< /ui >}} をクリックし、確認モーダルで差分を確認します。
+4. もう一度 {{< ui >}}Rollback{{< /ui >}} をクリックして確定します。
 
-   {{< img src="/network_device_monitoring/config_mgmt/config_rollback.png" alt="ロールバックが開始された日時と、ロールバックの結果何が起こるかを示すスクリーンショット" style="width:100%;" >}}
+   {{< img src="/network_device_monitoring/config_mgmt/config_rollback.png" alt="ロールバックの開始時と、その後に何が起こるかを示すスクリーンショット" style="width:100%;" >}}
 
 
-## 参考資料 {#further-reading}
+## 関連情報 {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 

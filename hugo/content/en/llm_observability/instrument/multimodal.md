@@ -14,6 +14,9 @@ further_reading:
     - link: "https://www.datadoghq.com/blog/agent-observability-voice-agent/"
       tag: "Blog"
       text: "Trace voice agents with Datadog Agent Observability"
+    - link: "https://www.datadoghq.com/blog/audio-image-evaluators/"
+      tag: "Blog"
+      text: "Evaluate voice and image agent quality with Datadog"
 ---
 
 ## Overview

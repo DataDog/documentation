@@ -10,13 +10,13 @@ disable_sidebar: true
 disable_toc: false
 title: App and API Protection の有効化
 ---
-サポートされている以下のすべてのプラットフォームおよび環境で App and API Protection を有効にする方法を学びます。
+以下のサポート対象プラットフォームと環境すべてで App and API Protection を有効にする方法を説明します。
 
-コーディングアシスタントを使ってアプリケーションをセットアップする方法については、[Agentic Onboarding][1] をご覧ください。
+コーディングアシスタントを使用してアプリケーションをセットアップするには、[Agentic Onboarding][1] を参照します。
 
 <div class="alert alert-info">
-  <p class="fs-bold m-0">お使いの環境が見当たりませんか？</p>
-  <span>お使いの環境が見当たらない場合は、<a href="https://forms.gle/nMGq2Hhe7Z4sCKdy6">こちら</a>からリクエストを送信してください。</span>
+  <p class="fs-bold m-0">環境が見当たりませんか？</p>
+  <span>不足している環境については、<a href="https://forms.gle/nMGq2Hhe7Z4sCKdy6">こちら</a>からリクエストを送信してください。</span>
 </div>
 
 ## 言語 {#languages}
@@ -85,4 +85,4 @@ title: App and API Protection の有効化
   {{< appsec-integration name="Azure API Management" avatar="azure-apimanagement" link="./azure/api-management" >}}
 {{< /appsec-integrations >}}
 
-[1]: /ja/security/application_security/agentic_onboarding/
+[1]: /ja/agentic_onboarding/

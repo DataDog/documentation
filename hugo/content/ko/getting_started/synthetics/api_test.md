@@ -16,7 +16,7 @@ further_reading:
   text: CI/CD 파이프라인에서 Synthetic 테스트 트리거하는 방법 알아보기
 - link: /synthetics/guide/identify_synthetics_bots
   tag: 설명서
-  text: API 테스트용 신서틱 봇을 식별하는 방법 알아보기
+  text: API 테스트용 Synthetic 봇을 식별하는 방법 알아보기
 - link: /synthetics/guide/synthetic-test-monitors
   tag: 설명서
   text: Synthetic 테스트 모니터링에 대해 알아보기
@@ -43,15 +43,15 @@ HTTP 테스트는 API 엔드포인트를 모니터링하며, 응답 레이턴시
 
    - **템플릿에서 테스트 생성하기**:
 
-      1. 사전에 채워진 템플릿 중 하나에 마우스를 올리고 {{< ui >}}View Template{{< /ui >}}을 클릭합니다. 테스트 세부 정보, 요청 세부 정보, 어설션, 알림 조건 및 모니터링 설정이 포함된, 사전에 채워진 설정 정보가 표시되는 사이드 패널이 열립니다.
-      2. {{< ui >}}+Create Test{{< /ui >}}를 클릭하여 {{< ui >}}Define Request{{< /ui >}} 페이지를 열면 사전에 채워진 구성 옵션을 검토하고 편집할 수 있습니다. 표시되는 필드는 테스트 처음 생성 시 제공되는 필드와 동일합니다.
+      1. 미리 입력된 템플릿 중 하나 위로 마우스를 가져가고 {{< ui >}}View Template{{< /ui >}}를 클릭합니다. 테스트 세부 정보, 요청 세부 정보, 어설션, 경보 조건 및 모니터링 설정이 포함된, 사전에 채워진 설정 정보가 표시되는 사이드 패널이 열립니다.
+      2. {{< ui >}}\+ Create Test{{< /ui >}}를 클릭하여 {{< ui >}}Define Request{{< /ui >}} 페이지를 열면 사전에 채워진 구성 옵션을 검토하고 편집할 수 있습니다. 표시되는 필드는 테스트 처음 생성 시 제공되는 필드와 동일합니다.
       3. {{< ui >}}Save Details{{< /ui >}}를 클릭하여 API 테스트를 제출합니다.<br /><br>
 
         {{< img src="getting_started/synthetics/synthetics_templates_api_video.mp4" alt="템플릿이 표시된 Synthetics API 테스트 랜딩 페이지의 동영상" video="true" >}}
 
    - **처음부터 테스트 빌드하기**:
 
-      1. 테스트를 처음부터 빌드하려면 {{< ui >}}+ Start from scratch{{< /ui >}} 템플릿을 클릭한 다음 `HTTP` 요청 유형을 선택합니다.
+      1. 테스트를 처음부터 만들려면 {{< ui >}}\+ Start from scratch{{< /ui >}} 템플릿을 클릭한 다음 `HTTP` 요청 유형을 선택합니다.
 
       2. 모니터링하려는 엔드포인트의 URL을 추가합니다. 무엇부터 시작해야 할지 모르겠다면 테스트용 전자상거래 웹 애플리케이션인 `https://www.shopist.io/`을 사용해 보세요. 테스트용 Shopist URL을 사용하면 테스트 이름이 자동으로 `Test on shopist.io`로 채워집니다.  
 
@@ -65,7 +65,7 @@ HTTP 테스트는 API 엔드포인트를 모니터링하며, 응답 레이턴시
 
          {{< img src="getting_started/synthetics/api-test-config-4.png" alt="API 테스트 구성" style="width:90%;">}}
 
-      6. Click {{< ui >}}Create Test{{< /ui >}} to submit your API test.
+      6. Click {{< ui >}}Save Test{{< /ui >}} to submit your API test.
 
 ### 어설션 정의 {#define-assertions}
 
@@ -116,7 +116,7 @@ An alert is triggered if your test fails for 3 minutes from any 2 of 13 location
 예를 들어, 다음 모니터링 메시지는 단계를 반복하고 브라우저 테스트용 변수를 추출하는 모니터링을 생성합니다.
 
    ```text
-   {{! List extracted variables across all successful steps }}
+   {{! 성공한 모든 단계에서 추출된 변수 나열
    # Extracted variables
    {{#each synthetics.attributes.result.steps}}
    {{#if extractedValue}}
@@ -151,7 +151,7 @@ For more information, see [Using Synthetic Test Monitors][13].
 
 ### 장바구니 만들기 {#get-a-cart}
 
-1. {{< ui >}}Define steps{{< /ui >}}에서 {{< ui >}}Create Your First Step{{< /ui >}}을 클릭합니다. 
+1. {{< ui >}}Define steps{{< /ui >}}에서 {{< ui >}}Create Your First Step{{< /ui >}}를 클릭합니다. 
 2. 단계에 이름을 추가합니다(예: `Get a cart`).
 3. HTTP 메서드와 쿼리하려는 URL을 지정합니다. `POST` 및 `https://api.shopist.io/carts`을 입력할 수 있습니다. 
 4. {{< ui >}}Test URL{{< /ui >}}을 클릭합니다. 이렇게 하면 Shopist 애플리케이션 백엔드에 장바구니 항목이 생성됩니다.
@@ -163,19 +163,19 @@ For more information, see [Using Synthetic Test Monitors][13].
     이 예시에서는 특정 실행 파라미터가 필요하지 않습니다. 
 
 7. `location` 헤더 끝에 있는 장바구니 ID 값으로 변수를 생성하는 방법은 다음과 같습니다.
-    - {{< ui >}}Extract a variable from response content{{< /ui >}}를 클릭합니다.
+    - {{< ui >}}Extract a variable from response content{{< /ui >}}을 클릭합니다.
     - 변수 이름을 `CART_ID`라고 설정합니다.
     - {{< ui >}}Response Header{{< /ui >}}에서 `location`을 선택합니다.
     - {{< ui >}}Parsing Regex{{< /ui >}} 필드에 `(?:[^\\/](?!(\\|/)))+$` 등의 정규 표현식을 추가합니다.
 
    {{< img src="getting_started/synthetics/multistep-test-extract-variables.png" alt="응답 콘텐츠에서 추출된 변수" style="width:100%;" >}}
 
-8. {{< ui >}}Save Variable{{< /ui >}}를 클릭합니다.
-9. 테스트 단계 만들기를 완료했다면 {{< ui >}}Save Step{{< /ui >}}을 클릭합니다.
+8. {{< ui >}}Save Variable{{< /ui >}}을 클릭합니다.
+9. 이 테스트 단계를 다 만들었다면 {{< ui >}}Save Step{{< /ui >}}을 클릭합니다.
 
 ### 제품 만들기 {#get-a-product}
    
-1. {{< ui >}}Define another step{{< /ui >}}에서 {{< ui >}}Add Another Step{{< /ui >}}을 클릭합니다. 기본적으로 최대 10개의 단계를 생성할 수 있습니다.
+1. {{< ui >}}Define another step{{< /ui >}}에서 {{< ui >}}Add Another Step{{< /ui >}}를 클릭합니다. 기본적으로 최대 10개의 단계를 생성할 수 있습니다.
 2. 단계에 이름을 추가합니다(예: `Get a product`).
 3. HTTP 메서드와 쿼리하려는 URL을 지정합니다. 여기에서 `GET` 및 `https://api.shopist.io/products.json`를 추가할 수 있습니다. 
 4. {{< ui >}}Test URL{{< /ui >}}을 클릭합니다. 이렇게 하면 Shopist 애플리케이션에서 이용 가능한 제품 목록을 불러옵니다.
@@ -186,8 +186,8 @@ For more information, see [Using Synthetic Test Monitors][13].
     - 변수 이름을 `PRODUCT_ID`라고 설정합니다.
     - {{< ui >}}Response Body{{< /ui >}} 탭을 클릭합니다.
     - 제품의 `$oid` 키를 클릭해 `$[0].id['$oid']` 등의 JSON Path를 생성합니다.
-8. {{< ui >}}Save Variable{{< /ui >}}를 클릭합니다.
-9. 테스트 단계 만들기를 완료했다면 {{< ui >}}Save Step{{< /ui >}}을 클릭합니다.
+8. {{< ui >}}Save Variable{{< /ui >}}을 클릭합니다.
+9. 이 테스트 단계를 다 만들었다면 {{< ui >}}Save Step{{< /ui >}}을 클릭합니다.
 
 ### 제품을 장바구니에 추가하기{#add-product-to-cart}
 

@@ -20,7 +20,7 @@ further_reading:
 
 ## Overview
 
-Agentless Scanning provides visibility into vulnerabilities that exist within your AWS, Azure, and Google Cloud infrastructure, without requiring you to install the Datadog Agent. Datadog recommends enabling Agentless Scanning as a first step to gain complete visibility into your cloud resources, and then installing the Datadog Agent on your core assets over time for deeper security and observability context.
+Agentless Scanning provides vulnerability visibility for supported hosts, container images, host images, registries, and serverless workloads in AWS, Azure, and Google Cloud without requiring the Datadog Agent on each scanned resource.
 
 You can run Agentless scanners in one of two ways:
 
@@ -28,6 +28,10 @@ You can run Agentless scanners in one of two ways:
 - **Self-hosted**: Scanners run in your own cloud account.
 
 Both modes use the same scanning engine and produce the same findings.
+
+Agentless Scanning is one of two Agentless data collection methods. [Cloud integrations][21] are a separate Agentless method for cloud configuration and identity assessment. See [Cloud Security Coverage and Data Collection Methods][22] to compare data collection methods.
+
+Agentless Scanning is not a replacement for the [Unified Datadog Agent][23] when you need runtime context or real-time vulnerability updates. Agentless Scanning also does not provide runtime threat detection. For runtime threat detection, use [Workload Protection][24].
 
 <div class="alert alert-info">Agentless Scanning skips hosts where the Datadog Agent runs with both Cloud Security Vulnerabilities and Misconfigurations enabled. For other hosts with the Agent, Agentless Scanning only covers the features the Agent does not. See <a href="/security/cloud_security_management/troubleshooting/agentless_scanning#hosts-with-the-datadog-agent-are-not-scanned">Troubleshooting</a>.</div>
 
@@ -222,3 +226,7 @@ By default, Agentless Scanning automatically scans your resources every 12 hours
 [18]: /security/cloud_security_management/setup/agentless_scanning/enable?agentless_scanner_hosting=self_hosted
 [19]: /security/cloud_security_management/setup/agentless_scanning/enable?agentless_scanner_hosting=datadog_hosted
 [20]: /security/sensitive_data_scanner/setup/
+[21]: /security/cloud_security_management/setup/cloud_integrations/
+[22]: /security/cloud_security_management/setup/coverage_data_collection_methods/
+[23]: /security/cloud_security_management/setup/agent/
+[24]: /security/workload_protection/

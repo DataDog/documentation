@@ -4,7 +4,7 @@ algolia:
   - browser logs
 aliases:
 - /ko/logs/log_collection/web_browser
-title: 브라우저 로그 수집하기
+title: 브라우저 Log Collection하기
 ---
 브라우저 로그 SDK를 사용해 웹 브라우저 페이지에서 Datadog으로 로그를 보냅니다.
 
@@ -34,7 +34,7 @@ Datadog에서 [{{< ui >}}Organization Settings{{< /ui >}} > {{< ui >}}New Client
 
 <div class="alert alert-info">보안상의 이유로, 브라우저 로그 SDK를 구성하는 데 <a href="https://docs.datadoghq.com/account_management/api-app-keys/#api-keys">API 키</a>를 사용할 수는 없습니다. 해당 키가 JavaScript 코드의 클라이언트 측에 노출되기 때문입니다. 웹 브라우저에서 로그를 수집하려면 반드시 <a href="https://docs.datadoghq.com/account_management/api-app-keys/#client-tokens">클라이언트 토큰</a>을 사용해야 합니다.</div>  
 
-###  2단계 - 로그 브라우저 SDK 설치{#step-2-install-the-logs-browser-sdk}
+###  2단계 - Logs Browser SDK 설치{#step-2-install-the-logs-browser-sdk}
 
 브라우저 SDK의 설치 방법을 선택하세요.
 
@@ -258,7 +258,7 @@ Datadog에서 [{{< ui >}}Organization Settings{{< /ui >}} > {{< ui >}}New Client
 {{% /tab %}}
 {{< /tabs >}}
 
-### 3단계 - 로그 브라우저 SDK 초기화 {#step-3-initialize-the-logs-browser-sdk}
+### 3단계 - Logs Browser SDK 초기화 {#step-3-initialize-the-logs-browser-sdk}
 
 SDK는 앱 수명 주기에서 최대한 일찍 초기화되어야 합니다. 이렇게 해야 모든 로그가 정확하게 캡처됩니다.
 
@@ -332,7 +332,7 @@ RUM 브라우저 SDK는 GDPR, CCPA 및 유사한 규정을 준수하기 위해 [
 
 [Log Explorer][7]에서 로그를 시각화하세요.
 
-## 사용 방법 {#usage}
+## 사용량 {#usage}
 
 ### 사용자 지정 로그 {#custom-logs}
 
@@ -844,10 +844,10 @@ Datadog 브라우저 로그 SDK가 초기화되고 나면 다음 작업을 수�
 
 > 로그 브라우저 SDK v4.17.0에서는 여러 API 이름이 다음과 같이 업데이트되었습니다.
 >
-`getLoggerGlobalContext` 대신 > - `getGlobalContext`
+> - `getGlobalContext` (`getLoggerGlobalContext` 대신)
 `setLoggerGlobalContext` 대신 > - `setGlobalContext`
-`addLoggerGlobalContext` 대신 > - `setGlobalContextProperty`
-`removeLoggerGlobalContext` 대신 > - `removeGlobalContextProperty`
+> - `setGlobalContextProperty` (`addLoggerGlobalContext` 대신)
+> - `removeGlobalContextProperty` (`removeLoggerGlobalContext` 대신)
 
 {{< tabs >}}
 {{% tab "NPM" %}}
@@ -1278,14 +1278,14 @@ window.DD_LOGS && window.DD_LOGS.logger.setHandler(['<HANDLER1>', '<HANDLER2>'])
 
 ### 사용자 추적 동의 {#user-tracking-consent}
 
-로그 브라우저 SDK는 GDPR, CCPA 및 유사한 규정을 준수하기 위해 초기화 시 추적 동의 값을 제공하게 해줍니다.
+Logs Browser SDK는 GDPR, CCPA 및 유사한 규정을 준수하기 위해 초기화 시 추적 동의 값을 제공하게 해줍니다.
 
 `trackingConsent` 초기화 파라미터는 다음 값 중 하나일 수 있습니다.
 
-1. `"granted"`: 로그 브라우저 SDK가 데이터를 수집하기 시작하고 이를 Datadog으로 보냅니다.
+1. `"granted"`: Logs Browser SDK가 데이터를 수집하기 시작하고 이를 Datadog으로 보냅니다.
 2. `"not-granted"`: Logs Browser SDK가 데이터를 수집하지 않습니다.
 
-Logs Browser SDK가 초기화된 이후에 추적 동의 값을 변경하려면 `setTrackingConsent()` API 호출을 사용하세요. 로그 브라우저 SDK는 새 값에 따라 동작을 변경합니다.
+Logs Browser SDK가 초기화된 이후에 추적 동의 값을 변경하려면 `setTrackingConsent()` API 호출을 사용하세요. Logs Browser SDK는 새 값에 따라 동작을 변경합니다.
 
 - `"granted"`에서 `"not-granted"`로 변경되면 Logs 세션이 중지되고 데이터가 더 이상 Datadog으로 전송되지 않습니다.
 - `"not-granted"`에서 `"granted"`로 변경되면 새 Logs 세션이 생성되고(활성인 이전 세션이 없는 경우), 데이터 수집이 재개됩니다.
@@ -1393,6 +1393,6 @@ window.DD_LOGS && window.DD_LOGS.getInternalContext() // { session_id: "xxxx-xxx
 [7]: /ko/logs/explorer/
 [8]: <https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error>
 [9]: https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage
-[11]: /ko/real_user_monitoring/browser/advanced_configuration/?tab=npm#enrich-and-control-rum-data
-[12]: /ko/real_user_monitoring/browser/advanced_configuration/?tab=npm#discard-a-rum-event
+[11]: /ko/real_user_monitoring/enrich_rum_data/modify_or_drop_rum_events/?platform=browser#modify-rum-events
+[12]: /ko/real_user_monitoring/enrich_rum_data/modify_or_drop_rum_events/?platform=browser#drop-rum-events
 [14]: /ko/real_user_monitoring/guide/upload-webassembly-symbols/

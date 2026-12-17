@@ -57,8 +57,8 @@ tomar decisiones basadas en datos para mejorar su tienda
 
 {{< partial name="whats-next/whats-next.html" >}}
 
-[1]: /es/real_user_monitoring/application_monitoring/browser/setup/#choose-the-right-installation-method/
+[1]: /es/real_user_monitoring/setup/install/?platform=browser
 [2]: https://support.squarespace.com/hc/en-us/articles/205815908-Using-code-injection
 [3]: /es/session_replay/
 [4]: /es/product_analytics/journeys/funnel_analysis/
-[5]: /es/real_user_monitoring/generate_metrics/
+[5]: /es/real_user_monitoring/measure_health_with_metrics/create_custom_metrics/

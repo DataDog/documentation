@@ -3,73 +3,73 @@ aliases:
 - /ko/synthetics/ci
 - /ko/synthetics/cicd_testing
 - /ko/synthetics/cicd_integrations
-description: CI/CD 파이프라인에서 온디맨드 또는 사전 정의된 간격으로 연속 테스트를 실행합니다.
+description: CI/CD 파이프라인에서 Continuous Testing 테스트를 온디맨드로 실행하거나 미리 정의된 간격으로 실행하세요.
 further_reading:
 - link: https://www.datadoghq.com/blog/datadog-synthetic-ci-cd-testing/
-  tag: 블로그
-  text: Datadog 신서틱 테스트를 CI/CD 파이프라인에 통합
+  tag: Blog
+  text: CI/CD 파이프라인에 Datadog Synthetic 테스트 통합
 - link: https://www.datadoghq.com/blog/shift-left-testing-best-practices/
-  tag: 블로그
-  text: Shift-left 테스트 모범 예시
+  tag: Blog
+  text: 시프트 레프트 테스트를 위한 모범 사례
 - link: https://learn.datadoghq.com/courses/synthetic-tests-ci-cd-pipeline
   tag: 학습 센터
-  text: CI/CD 파이프라인에서 신서틱 테스트 실행 방법 알아보기
+  text: CI/CD 파이프라인에서 Synthetic 테스트를 실행하는 방법
 - link: /synthetics/api_tests/
-  tag: 설명서
-  text: API 테스트를 설정하는 방법 알아보기
+  tag: Documentation
+  text: API 테스트 구성 방법
 - link: /synthetics/multistep
-  tag: 설명서
-  text: 멀티스텝 API 테스트를 설정하는 방법 알아보기
+  tag: Documentation
+  text: 다단계 API 테스트 구성 방법
 - link: /synthetics/browser_tests/
   tag: 설명서
-  text: 브라우저 테스트를 설정하는 방법 알아보기
-title: 연속 테스트 및 CI/CD
+  text: 브라우저 테스트 구성 방법
+title: Continuous Testing 및 CI/CD
 ---
+<div class="alert alert-info">이 페이지에서는 지속적 통합(CI) 및 Continuous Delivery(CD) 파이프라인에서 Continuous Testing 테스트를 실행하는 방법을 설명합니다. CI/CD 메트릭과 데이터를 Datadog 대시보드로 가져오려면 <a href="/continuous_integration/" target="_blank">CI Visibility</a> 섹션을 참조하세요.</div>
 
-<div class="alert alert-info">이 페이지에서는 연속 통합(CI)과 연속 배포(CD) 파이프라인에 대해 Continuous Testing 테스트를 수행하는 방법을 설명합니다. CI/CD 메트릭과 데이터를 Datadog 대시보드로 가져오려면 <a href="/continuous_integration/" target="_blank">CI 가시성</a> 섹션을 참고하세요.</div>
+{{< partial name="synthetics/access-token-enforcement.html" >}}
 
-## 개요
+## Overview {#overview}
 
-사전 정의된 간격으로 테스트를 실행하는 것 외에도, `@datadog/datadog-ci` 패키지 또는 API를 사용하여 Datadog 신서틱 테스트를 재사용하고 온디맨드 방식으로 실행할 수 있습니다. 연속 통합(CI) 파이프라인에서 Datadog Continuous Testing 테스트를 실행하여 브랜치 배포 및 프로덕션 환경에서 애플리케이션이 중단되는 것을 방지할 수 있습니다.
+미리 정의된 간격으로 테스트를 실행하는 것 외에도 Datadog Synthetic 테스트를 재사용하고 `@datadog/datadog-ci` 패키지나 API를 사용하여 온디맨드로 실행할 수 있습니다. 지속적 통합(CI) 파이프라인에서 Datadog Continuous Testing 테스트를 실행하여 브랜치가 배포되어 프로덕션 환경의 애플리케이션을 중단시키는 것을 방지하세요.
 
-Continuous Testing 및 CI/CD를 사용하여 연속 배포(CD) 프로세스의 일부로 테스트를 실행하고, 배포 종료 또는 신규 릴리즈가 새로 배포된 직후 프로덕션 환경에서 애플리케이션 및 서비스의 상태를 평가할 수도 있습니다. 사용자에게 영향을 줄 수 있는 잠재적 회귀를 감지하고 중요한 테스트가 실패하면 자동으로 롤백을 트리거할 수도 있습니다.
+Continuous Testing 및 CI/CD를 사용하여 Continuous Delivery(CD) 프로세스의 일부로도 테스트를 실행하고, 배포가 완료되거나 새 릴리스가 생성된 직후 프로덕션 환경의 애플리케이션 및 서비스 상태를 평가하세요. 사용자에게 영향을 줄 수 있는 잠재적인 회귀를 감지하고 중요한 테스트가 실패할 경우 자동으로 롤백을 트리거할 수 있습니다.
 
-본 기능은 프로세스 초기에 버그 및 회귀를 사전에 포착하여 프로덕션 환경에서 문제를 해결하는 데 소요되는 시간을 줄여 드립니다. 해당 기능을 활용하면 엔지니어 팀은 긴급하지 않은 작업에 집중할 수 있습니다.
+이 기능은 버그와 회귀를 프로세스 초기에 선제적으로 포착하여 프로덕션 환경의 문제를 해결하는 데 소요되는 시간을 줄여주며, 엔지니어링 팀이 긴급하지 않은 작업에 집중할 수 있도록 합니다. 
 
-시작하려면 [통합](#integrations) 및 [API 사용](#use-the-api) 또는 [오픈 소스 CLI 패키지](#use-the-cli)를 참조하세요.
+시작하려면 [Integrations](#integrations)를 참조하고 [API를 사용](#use-the-api)하거나 [오픈 소스 CLI 패키지](#use-the-cli)를 사용하세요. 
 
-## 통합
+## Integrations {#integrations}
 
-{{< whatsnext desc="연속 테스트 및 CI/CD를 사용하면 선택한 모든 CI 플랫폼 공급자에서 연속 테스트를 실행할 수 있습니다. 다음 통합 정보 관련 지침을 확인하거나 Datadog CI NPM 패키지를 참조하세요.">}}
-    {{< nextlink href="synthetics/cicd_integrations/azure_devops_extension" >}}Azure DevOps Extension{{< /nextlink >}}
-    {{< nextlink href="synthetics/cicd_integrations/circleci_orb" >}}CircleCI Orb{{< /nextlink >}}
-    {{< nextlink href="synthetics/cicd_integrations/github_actions" >}}GitHub Actions{{< /nextlink >}}
-    {{< nextlink href="synthetics/cicd_integrations/gitlab" >}}GitLab{{< /nextlink >}}
-    {{< nextlink href="synthetics/cicd_integrations/jenkins" >}}Jenkins{{< /nextlink >}}
-    {{< nextlink href="synthetics/cicd_integrations/configuration" >}}NPM package{{< /nextlink >}}
-{{< /whatsnext >}}
+Continuous Testing 및 CI/CD를 사용하면 원하는 모든 CI 플랫폼 공급자에서 Continuous Testing 테스트를 실행할 수 있습니다. 다음 통합에 대한 정보:
 
-## CLI 사용
+{{< partial name="continuous_testing/ct-cicd-integrations.html" >}}
 
-[`@datadog/datadog-ci` 패키지][1]를 사용하면 CI/CD 파이프라인 내에서 직접 Continuous Testing 테스트를 실행할 수 있습니다. [`@datadog/datadog-ci` NPM 패키지][2]를 사용하려면 [설정][3]을 참조하세요.
+<br>
 
-태그로 검색하여 테스트를 트리거할 수 있습니다. 예를 들어 `"ci": "datadog-ci synthetics run-tests --config fileconfig.json -s 'tag:staging'"`를 사용해 보세요. 해당 명령은 인수로 사용할 수 있습니다. 구성 파일에서는 이 명령을 사용하지 마세요.
+또는 [Datadog CI NPM 패키지 구성][3]에 대해 자세히 알아보세요.
 
-## API 사용
+## CLI 사용 {#use-the-cli}
 
-Synthetics API 엔드포인트를 사용하면 스테이징 및 배포 라이프사이클의 어떤 단계에서든 해당 테스트를 시작할 수 있습니다. 예를 들어, 자동 롤백이 포함된 카나리 배포 후 테스트를 시작할 수 있습니다.
+[`@datadog/datadog-ci` 패키지][1]를 사용하면 CI/CD 파이프라인 내에서 직접 Continuous Testing 테스트를 실행할 수 있습니다. [`@datadog/datadog-ci` NPM 패키지][2]를 사용하려면 [구성][3]을 참조하세요.
 
-API 엔드포인트를 사용하여 신규 배포 버전에 회귀가 발생하지 않는지 신속하게 확인할 수 있습니다. [CI/CD 파이프라인 테스트 트리거][4] 및 [배치 세부 정보 가져오기][5] 엔드포인트를 참조하여 cURL 또는 지원 클라이언트를 통해 CI 내에서 사용하세요.
+태그로 검색하여 테스트를 트리거할 수 있습니다. 예를 들어, `"ci": "datadog-ci synthetics run-tests --config fileconfig.json -s 'tag:staging'"`를 사용하세요. 이 명령은 인수로 작동합니다. 구성 파일에는 이를 사용하지 마세요.
 
-### CI/CD 파이프라인에서 테스트 트리거하기
+## API 사용 {#use-the-api}
 
-테스트 트리거링 엔드포인트는 한 번의 요청으로 최대 100개의 테스트를 지원합니다.
+Synthetics API 엔드포인트를 사용하면 스테이징 및 배포 수명 주기의 모든 스테이지에서 테스트를 시작할 수 있습니다. 예를 들어, 자동 롤백이 적용된 카나리 배포 후가 있습니다.
+
+API 엔드포인트를 사용하여 새 배포가 회귀를 유발하지 않는지 빠르게 확인하세요. cURL 또는 지원되는 클라이언트를 통해 CI 내에서 사용하려면 [CI/CD 파이프라인에서 테스트 트리거하기][4] 및 [배치 세부 정보 가져오기][5] 엔드포인트를 참조하세요.
+
+### CI/CD 파이프라인에서 테스트 트리거하기 {#trigger-tests-from-cicd-pipelines}
+
+테스트 트리거 엔드포인트는 한 번의 요청으로 최대 100개의 테스트를 지원합니다.
 
 * **엔드포인트**: `https://api.{{< region-param key="dd_site" >}}/api/v1/synthetics/tests/trigger/ci`
-* **방식**: `POST`
-* **인수**: 트리거할 모든 테스트 목록과 해당 설정 재정의가 포함된 JSON 객체입니다.
+* **메서드**: `POST`
+* **인수**: 트리거할 모든 테스트 목록과 해당 구성 재정의를 포함하는 JSON 객체입니다.
 
-#### 요청 데이터 구조
+#### 요청 데이터 구조 {#request-data-structure}
 
 ```json
 {
@@ -77,23 +77,23 @@ API 엔드포인트를 사용하여 신규 배포 버전에 회귀가 발생하�
 }
 ```
 
-`TEST_TO_TRIGGER` 개체는 트리거하려는 테스트에 대한 필수 `public_id` 및 옵션 설정 재정의로 구성됩니다. 각 필드에 대한 설명을 확인하려면 [테스트 설정하기][6]를 참조하세요.
+`TEST_TO_TRIGGER` 객체는 트리거하려는 테스트에 필요한 `public_id`와 선택적 구성 재정의로 구성됩니다. 각 필드에 대한 설명은 [테스트 구성][6]을 참조하세요.
 
-테스트 공개 식별자는 테스트 상세 페이지의 URL에 표시된 (예: `https://app.datadoghq.com/synthetics/details/abc-def-ghi` 식별자의 경우 `abc-def-ghi`) 테스트 식별자이거나 테스트 상세 페이지의 전체 URL입니다(예: `https://app.datadoghq.com/synthetics/details/abc-def-ghi`).
+테스트의 공개 식별자는 테스트 세부 정보 페이지의 URL에서 찾을 수 있는 테스트 식별자(예: `https://app.datadoghq.com/synthetics/details/abc-def-ghi`의 식별자는 `abc-def-ghi`)이거나 테스트 세부 정보 페이지의 전체 URL(예: `https://app.datadoghq.com/synthetics/details/abc-def-ghi`)입니다.
 
-자세한 내용을 확인하려면 [신서틱 API 엔드포인트 문서][4]를 참조하세요.
+자세한 내용을 확인하려면 [Synthetics API 엔드포인트 문서][4]를 참조하세요.
 
-### 배치 세부 정보 보기
+### 배치 세부 정보 가져오기 {#get-details-of-batch}
 
-배치 세부 정보 불러오기 엔드포인트로 CI/CD 파이프라인에서 트리거한 테스트 그룹(배치) 결과를 검색합니다. 관련 CI를 실행하려면 `batch_id`을 제공해야 합니다.
+배치 세부 정보 가져오기 엔드포인트는 CI/CD 파이프라인에서 트리거된 테스트 그룹(배치라고도 함)에 대한 결과를 검색합니다. 관련 CI 실행에 대한 `batch_id`을 제공해야 합니다.
 
 * **엔드포인트**: `https://api.{{< region-param key="dd_site" >}}/api/v1/synthetics/ci/batch/{batch_id}`
-* **방식**: `GET`
-* **파라미터**: 검사하려는 테스트 결과 배치용 `batch_id`.
+* **메서드**: `GET`
+* **매개변수**: 검사하려는 테스트 결과 배치에 대한 `batch_id`입니다.
 
-자세한 내용을 확인하려면 [신서틱 API 엔드포인트 문서][5]를 참조하세요.
+자세한 내용을 확인하려면 [Synthetics API 엔드포인트 문서][5]를 참조하세요.
 
-## 참고 자료
+## Further Reading {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
