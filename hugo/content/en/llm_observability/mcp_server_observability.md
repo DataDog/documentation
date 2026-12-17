@@ -24,7 +24,7 @@ Agent Observability traces MCP servers built with the official MCP SDKs. Every t
 
 ## Explore your MCP server in Datadog
 
-<div class="alert alert-info">The MCP page is in Preview.</div>
+<div class="alert alert-info"><strong>Preview:</strong> The MCP page is available in Preview. To request access, contact <a href="https://www.datadoghq.com/support/">Datadog Support</a> or your Customer Success Manager.</div>
 
 On the **MCP** page in Agent Observability, select your MCP server application.
 
