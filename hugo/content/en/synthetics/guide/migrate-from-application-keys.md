@@ -44,13 +44,19 @@ Before you migrate, find each workload that sends application keys to the Synthe
 
 #### Check when each key was last used
 
-In [**Organization Settings** > **Application Keys**][21], review the **Last used** column. A timestamp means the key made a request recently. The timestamp covers the past 30 days, or the past 90 days if your organization has Audit Trail enabled. An empty value can mean the key was never used, or that it was last used before that period. For details, see [Check when a key was last used][22].
+In [**Organization Settings** > **Application Keys**][21], review the **Last used** column. A timestamp shows when the key last made a request. The timestamp covers the past 30 days, or the past 90 days if your organization has Audit Trail enabled. An empty value can mean the key was never used, or that it was last used before that period. For details, see [Check when a key was last used][22].
 
 The **Last used** column is available to all organizations, but it shows only that a key was used, not which API or workload used it. To identify the workloads, use the methods in the following sections.
 
 #### Use Audit Trail
 
-If your organization has [Audit Trail][23] enabled, Audit Trail records a request event for each call to the Datadog API. In the [Audit Trail explorer][24], filter request events to Synthetics API endpoints, then narrow the results by the application key ID to see the requests each key made. The key ID is shown in [**Organization Settings** > **Application Keys**][21].
+If your organization has [Audit Trail][23] enabled, Audit Trail records a request event for each call to the Datadog API. In the [Audit Trail explorer][24], filter request events to Synthetics API endpoints that use an application key:
+
+```text
+@evt.name:Request @http.url_details.path:(/api/v1/synthetics/* OR /api/v2/synthetics/*) @auth_method:API_AND_APP_KEY
+```
+
+To open this query directly, see [Synthetics API requests using application keys][28]. To narrow the results to one key, add `@metadata.application_key.id:<APP_KEY_ID>` to the query. The key ID is shown in [**Organization Settings** > **Application Keys**][21].
 
 #### Find CI pipelines that run tests
 
@@ -71,7 +77,7 @@ If your organization doesn't have Audit Trail, or to confirm what Audit Trail fi
 - The `--appKey` flag in `datadog-ci` commands
 - The `DD-APPLICATION-KEY` header in scripts that call the Synthetics API
 
-Because access tokens can be set in these same places, check the prefix of each credential you find to tell migrated tokens apart from application keys:
+Because access tokens can be set in these same places, check the prefix of each credential to differentiate migrated tokens from application keys:
 
 | Prefix | Credential type | Action |
 |---|---|---|
@@ -80,7 +86,7 @@ Because access tokens can be set in these same places, check the prefix of each 
 | `ddapp_` | Application key | Migrate |
 | No prefix | Application key created before identifiable prefixes were introduced | Migrate |
 
-Compare the keys you find with the keys that have a recent **Last used** timestamp. A key with a recent timestamp that you can't match to a known workload is used somewhere you haven't searched yet.
+Next, compare the application keys you found with the keys that have a recent **Last used** time. For details, see [Check when each key was last used](#check-when-each-key-was-last-used). If a recently used key doesn't match anything you found, a workload you haven't found yet still uses it. Keep searching until you can account for every recently used key.
 
 ### Why this change
 
@@ -191,3 +197,4 @@ For help with this migration, contact [Datadog Support][20].
 [25]: https://app.datadoghq.com/synthetics/explorer/
 [26]: /synthetics/explore/results_explorer/search/
 [27]: /synthetics/guide/version_history/
+[28]: https://app.datadoghq.com/audit-trail?query=%40evt.name%3ARequest%20%40http.url_details.path%3A%28%2Fapi%2Fv1%2Fsynthetics%2F%2A%20OR%20%2Fapi%2Fv2%2Fsynthetics%2F%2A%29%20%40auth_method%3AAPI_AND_APP_KEY
