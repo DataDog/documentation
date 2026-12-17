@@ -116,7 +116,7 @@ After chat reflects the change, re-run a known investigation to confirm the conc
 [6]: /source_code/service-mapping
 [7]: /bits_ai/bits_investigation/configure/#integrate-with-third-party-observability-and-scm-platforms
 [8]: https://app.datadoghq.com/bits/settings/memories
-[9]: /bits_ai/bits_investigation/investigate_issues/#enable-automatic-investigations
+[9]: https://app.datadoghq.com/bits/autonomous-ops/scopes
 [10]: /monitors/manage/search/
 [11]: /bits_ai/bits_autonomous_operations/#adoption-best-practices
 [12]: /bits_ai/bits_investigation/configure/#send-investigation-findings-to-itsm-and-collaboration-platforms
