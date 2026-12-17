@@ -55,7 +55,7 @@ Use the [Datadog MCP server][2] to ask a coding agent who can access your data a
   <tbody>
     <tr>
       <td style="white-space: nowrap;"><code>list_datadog_database_role_access_instances</code></td>
-      <td>Lists the instances that are sending role and privilege data, with each instance's collection state and the databases it covers. Agents use it to find the instance name when you don't give one.</td>
+      <td>Lists the instances that are sending role and privilege data, with each instance's collection state and the databases it covers. Agents use it to find the instance name when you don't give one, searching by part of the instance name or by a full database name.</td>
     </tr>
     <tr>
       <td style="white-space: nowrap;"><code>get_datadog_database_role_access_status</code></td>
@@ -68,6 +68,10 @@ Use the [Datadog MCP server][2] to ask a coding agent who can access your data a
     <tr>
       <td style="white-space: nowrap;"><code>get_datadog_database_role</code></td>
       <td>Gets one role's attributes, direct memberships, and role settings.</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code>list_datadog_database_object_access_summaries</code></td>
+      <td>Summarizes permissions for many objects at once, such as "which tables are granted to PUBLIC?", with per-object role counts and PUBLIC grants. It takes either a database or table signatures from <code>get_datadog_database_schemas</code>.</td>
     </tr>
     <tr>
       <td style="white-space: nowrap;"><code>get_datadog_database_object_access</code></td>
@@ -99,13 +103,13 @@ You can ask questions in plain language. For example:
 
 ### Using the API
 
-Use the Role Observability API to answer access questions from scripts and automation, such as a scheduled export for a periodic access review. All endpoints are `GET` requests under `/api/unstable/databases/postgres/` and return JSON:API responses. Requests require `filter[database_instance]`, except `/access/instances` and the table-signature mode of `/objects/access/summary`. The instance name is the value shown in Database Monitoring and in the `database_instance` tag. To find available names, call `GET /access/instances`.
+Use the Role Observability API to answer access questions from scripts and automation, such as a scheduled export for a periodic access review. All endpoints are `GET` requests under `/api/unstable/databases/postgres/` and return JSON:API responses. Requests require `filter[database_instance]`, except `/access/instances` and the table-signature mode of `/objects/access/summary`. The instance name is the value shown in Database Monitoring and in the `database_instance` tag. To find available names, call `GET /access/instances`. If you know only a database name, search for it to find the instance that holds it.
 
 The application key must belong to a user or service account with the [**Database Monitoring Read**][1] permission.
 
 | Endpoint | Answers | Additional required filters |
 | -------- | ------- | --------------------------- |
-| `GET /access/instances` | Which instances are sending role data? | None. Optionally narrow by name with `filter[search]`. |
+| `GET /access/instances` | Which instances are sending role data? | None. Optionally narrow the list with `filter[search]`. |
 | `GET /access/status` | Is role data collected and ready? | |
 | `GET /roles` | Which roles exist, and which groups do they belong to? | |
 | `GET /roles/{role_oid}` | What are this role's attributes, memberships, and members? | |
@@ -114,6 +118,13 @@ The application key must belong to a user or service account with the [**Databas
 | `GET /roles/{role_oid}/access` | Which permissions does this role have? | `filter[database]` |
 | `GET /access/explain` | Why does this role have a permission on this object? | Same as `/objects/access`, plus `filter[role_oid]` |
 | `GET /default-privileges` | What grants do newly created objects receive? | `filter[database]` |
+
+#### Find an instance
+
+`GET /access/instances` lists instances with live role data and the databases collected on each one. `filter[search]` matches instances in two ways, both case-insensitive:
+
+- **Instance name:** any part of the name. The instance lists every collected database.
+- **Database name:** the full name of a logical database collected on the instance, which finds a shared host that holds many databases. Partial database names do not match. An instance found only by database name lists just that database and sets `databases_filtered: true`.
 
 #### Summarize object permissions
 
@@ -151,14 +162,14 @@ Counts describe collected permissions. Unknown counts are omitted; zero means a 
 
 Use `GET /objects/access` to list role permission facts for a specific object. For example, pass `filter[database]=shop`, `filter[schema]=billing`, `filter[object]=invoices`, and `filter[object_type]=table`, along with the instance filter. Use `filter[column]` for a column on a table-like object, or `filter[role_oid]` for a specific role.
 
-The response's `meta.public` summarizes PUBLIC grants across all roles, independently of role filters and pagination:
+The response's `meta.public` summarizes PUBLIC grants for the whole object across all roles, independently of role filters, `filter[column]`, and pagination:
 
 - `granted`, `privileges`, and `is_builtin_default` describe the PUBLIC grant and whether built-in defaults apply.
 - `usable_role_count` and `blocked_role_count` count roles with usable or blocked PUBLIC permissions. PUBLIC grants still require applicable database `CONNECT` and schema `USAGE` permissions.
 - `blocked_by_gate` breaks blocked roles down by prerequisite. A role counts under a prerequisite only when that prerequisite blocks every path the role has, so a prerequisite that the role gets past through `SET ROLE` is not counted. A role can fail more than one prerequisite, so do not add these counts together.
 - `public_only_role_count` counts roles that lose all usable target-object permissions without that object's PUBLIC grants. This comparison preserves database and schema grants, including PUBLIC grants on those prerequisites.
 
-Set `filter[exclude_public_only]=true` to omit these PUBLIC-only roles before pagination. The default is `false`. Roles that remain retain all their permission facts, including PUBLIC permissions. When classification is incomplete, the API retains roles rather than excluding them and reports the results as `partial`, and unknown counts can be absent. If the object has no PUBLIC grant, the filter has no effect.
+Set `filter[exclude_public_only]=true` to omit roles whose every permission path is a PUBLIC grant, before pagination. The default is `false`. This set differs from `public_only_role_count`: a role with a blocked non-PUBLIC path is kept, even when its only usable permission comes from PUBLIC. Roles that remain retain all their permission facts, including PUBLIC permissions. When classification is incomplete, the API retains roles rather than excluding them and reports the results as `partial`, and unknown counts can be absent. If the object has no PUBLIC grant, the filter has no effect.
 
 #### Inspect roles, memberships, and ownership
 
@@ -191,7 +202,7 @@ Each mode is one of:
 
 Results include representative paths, rather than every possible path. Do not infer that a role depends only on PUBLIC from one representative path. Use the PUBLIC summary or exclusion filter for that classification. `GET /access/explain` accepts `filter[privilege]` and, for table-like objects, `filter[column]`. `GET /default-privileges` also accepts `filter[privilege]`.
 
-For permission and explanation endpoints, `meta.resolution_status: partial` and `meta.warnings` identify incomplete results. Object summaries report `resolution_status` per item instead. Incomplete collection, unresolved authorization references, or computation and scan limits can produce partial results. An empty partial result does not prove that nobody has access. A `404` with `role_data_not_collected` means no data has been collected yet, so check `/access/status`.
+For permission and explanation endpoints, `meta.resolution_status: partial` and `meta.warnings` identify incomplete results. Object summaries report `resolution_status` per item instead. Incomplete collection, unresolved authorization references, or computation and scan limits can produce partial results. An empty partial result does not prove that nobody has access. A `404` with `role_data_not_collected` means no data has been collected yet, so check `/access/status`. A `404` with `database_instance_not_found` means no instance has that exact name; search `GET /access/instances` by part of the instance name or by the full database name to find it.
 
 ## Limitations
 
