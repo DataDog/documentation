@@ -60,7 +60,7 @@ Due to security protocols for the {{< region-param key="dd_datacenter" >}} site,
 {{% tab "HTTP" %}}
 
 7. Enter a name for the destination.
-8. In the {{< ui >}}Define endpoint{{< /ui >}} field, enter the endpoint to which you want to send the logs. The endpoint must start with `https://`. Datadog endpoints, such as another Datadog organization's log intake, are not supported.
+8. In the {{< ui >}}Define endpoint{{< /ui >}} field, enter the endpoint to which you want to send the logs. The endpoint must start with `https://`.
     - For example, if you want to send logs to Sumo Logic, follow their [Configure HTTP Source for Logs and Metrics documentation][1] to get the HTTP Source Address URL to send data to their collector. Enter the HTTP Source Address URL in the {{< ui >}}Define endpoint{{< /ui >}} field.
 9. (Optional) Disable GZIP compression if your HTTP endpoint does not support compressed payloads.
 10. In the {{< ui >}}Configure Authentication{{< /ui >}} section, select one of the following authentication types and provide the relevant details:
