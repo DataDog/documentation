@@ -16,9 +16,6 @@ further_reading:
 - link: /security/application_security/setup/compatibility/opentelemetry/
   tag: "Documentation"
   text: "App and API Protection OpenTelemetry Compatibility Requirements"
-- link: /security/code_security/iast/setup/compatibility/opentelemetry/
-  tag: "Documentation"
-  text: "Runtime Code Analysis (IAST) OpenTelemetry Compatibility Requirements"
 ---
 
 ## Overview
@@ -186,12 +183,11 @@ point the frontmatter at them, and update each row.
 - [App and API Protection][62] (AAP)
 -
   {% if and(equals($otel_sdk, "datadog_sdk"), includes($otel_destination, ["agents_collector", "datadog_agent"])) %}{% x/ %}{% /if %}
-  {% if and(equals($otel_sdk, "ddot_sdk"), includes($otel_destination, ["ddot_collector", "upstream_otel_collector"])) %}{% tooltip contents="Support varies by language and report type. Remote Configuration requires running the Datadog Agent alongside the Collector." %}Partial{% /tooltip %}{% /if %}
+  {% if and(equals($otel_sdk, "ddot_sdk"), includes($otel_destination, ["ddot_collector", "upstream_otel_collector"])) %}{% tooltip contents="Support varies by language and capability. Remote Configuration requires running the Datadog Agent alongside the Collector." %}Partial{% /tooltip %}{% /if %}
 ---
-- [Code Security][63]
+- [Code Security][48]
 -
-  {% if and(equals($otel_sdk, "datadog_sdk"), includes($otel_destination, ["agents_collector", "datadog_agent"])) %}{% x/ %}{% /if %}
-  {% if equals($otel_sdk, "ddot_sdk") %}{% tooltip contents="IAST support varies by language and OTLP destination. Without a Datadog Agent, Software Composition Analysis (SCA) requires DD_API_KEY." %}Partial{% /tooltip %}{% /if %}
+  {% if or(equals($otel_sdk, "ddot_sdk"), and(equals($otel_sdk, "datadog_sdk"), includes($otel_destination, ["agents_collector", "datadog_agent"]))) %}{% x/ %}{% /if %}
 ---
 - [Continuous Profiler][23]
 -
@@ -254,7 +250,7 @@ Datadog recommends that you run the Datadog Agent with DDOT SDKs. Features marke
 - **Host data**: For [Cloud Network Monitoring][18], [Live Container Monitoring][19], [Live Processes][20], and [Universal Service Monitoring][21], the Datadog Agent collects data from the host.
 - **Database Monitoring**: DDOT SDKs provide SQL query-level monitoring in your traces, with no Datadog Agent. To monitor your database servers for [Database Monitoring][17], run the Datadog Agent. It can run on your database hosts instead of alongside your applications.
 - **Data Streams Monitoring**: For [Data Streams Monitoring][25], DDOT SDKs instrument the applications that produce and consume messages, and send Data Streams Monitoring data to the Datadog Agent. Run the Datadog Agent where your applications can reach it. Monitoring your message brokers with Datadog Agent integrations is optional.
-- **App and API Protection and Code Security**: [App and API Protection][62] and [IAST][63] export findings in OTLP traces; support varies by language and destination. Rule updates, blocking lists, exclusions, and runtime activation require the Datadog Agent for Remote Configuration. Without the Datadog Agent, Software Composition Analysis (SCA) requires `DD_API_KEY` on workloads.
+- **App and API Protection and Code Security**: [App and API Protection][62] and Runtime Code Analysis (IAST) of [Code Security][48] export telemetry in OTLP traces; support varies by language and destination. Rule updates, blocking lists, exclusions, and Runtime Activation require the Datadog Agent for Remote Configuration. Without the Datadog Agent, Software Composition Analysis (SCA) requires `DD_API_KEY` on workloads.
 {% /if %}
 
 ## API support
@@ -391,4 +387,3 @@ Follow these practices when using Datadog with OpenTelemetry:
 [60]: /opentelemetry/instrument/ddot_sdks/#enable-continuous-profiler
 [61]: /profiler/enabling/full_host/
 [62]: /security/application_security/setup/compatibility/opentelemetry/
-[63]: /security/code_security/iast/setup/compatibility/opentelemetry/
