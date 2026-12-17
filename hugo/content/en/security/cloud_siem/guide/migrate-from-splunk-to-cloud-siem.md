@@ -358,7 +358,7 @@ When you choose a partner or MSSP to help with the migration, look for the follo
 [17]: /monitors/types/log/
 [18]: /reference_tables/
 [19]: /security/suppressions/
-[20]: /bits_ai/bits_security_analyst/#set-up-bits-security-analyst
+[20]: /bits_ai/bits_security_analyst/#get-started
 [21]: /logs/migration/migration_tools/
 [22]: /security/notifications/
 [23]: /security/ticketing_integrations/
