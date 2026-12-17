@@ -40,7 +40,7 @@ The pipeline graph opens and compares your changes with the last deployed versio
 | **Removed**  | The component was in the last deployed version but is not in your changes. |
 | **Modified** | The component's configuration changed since the last deployment.           |
 
-{{< img src="observability_pipelines/view_changes_since_last_deploy.png" alt="Changes view with an added processor group and destination, a modified Edit Fields processor, and a removed Filter processor." style="width:100%;" >}}
+{{< img src="observability_pipelines/view_changes_since_last_deploy.png" alt="Changes view with an added Quota processor and processor group, a modified Edit Fields, and a removed Filter processor." style="width:100%;" >}}
 
 In the changes view, you can:
 
