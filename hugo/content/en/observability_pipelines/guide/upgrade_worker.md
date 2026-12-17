@@ -41,6 +41,10 @@ Worker version 2.27.0 gives you access to the following:
 - The [SQL Server source][77] is now available.
 - The Custom Processor now includes a `parse_ddtags` function that parses Datadog tag strings, such as `env:prod,team:web`, into objects. Its `multivalue` parameter controls how duplicate keys are handled.
 - The MySQL source now supports multiple queries and saves each incremental query's checkpoint.
+- The HTTP/S Server, OpenTelemetry, Splunk HEC, and Splunk TCP sources can now restrict which mTLS clients can connect, based on the identities in their certificates. Set `tls.client_identity` with named rules that match the certificate's subject common name, DNS SANs, and URI SANs. Define the rules in an allowlist file in the Worker's data directory (`allowlist_file`), which the Worker reloads within a minute of a change, or inline in the pipeline (`allowlist`). A rule matches when all of its constraints match, and a client is allowed when any rule matches.
+    - In the default `enforce` mode, the Worker rejects clients that no rule allows during the TLS handshake. With TLS 1.3, some clients only see the rejection on their first read or write. In `audit` mode, the Worker accepts these clients and reports them instead. Both modes report every check in the `tls_client_identity_checks_total` metric.
+    - Client identity checks require `verify_certificate: true` and a CA file (`ca_file`).
+    - Client identity checks don't reauthorize established connections. When they're enabled, the maximum connection age defaults to 300 seconds and must be between 30 and 86,400 seconds. Otherwise, the Worker doesn't apply the configuration. Use the new `max_connection_age_secs` setting on these sources to configure it. A client removed from the allowlist is disconnected after the file reloads and its connection reaches the maximum age, plus up to 10% jitter. Requests already in progress are allowed to finish.
 
 #### Enhancements
 
