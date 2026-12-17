@@ -46,7 +46,7 @@ val ktorClient = HttpClient {
 
 If you use Compose Multiplatform, you can track navigation destinations as RUM views on Android and iOS from your common code. Datadog provides one integration for the [Navigation library][2] and one for [Navigation 3][3].
 
-On iOS, Compose Multiplatform renders all screens on a single canvas, so the SDK can't track them automatically. On Android, disable automatic view tracking with `useViewTrackingStrategy(null)` in your RUM configuration to avoid tracking the same screens twice.
+On iOS, Compose Multiplatform renders all screens on a single canvas, so the SDK can't track them automatically.
 
 **Note**: These integrations are not supported on tvOS.
 
@@ -67,7 +67,8 @@ kotlin {
 }
 ```
 
-3. Call `NavigationViewTrackingEffect` next to your `NavHost` and pass your app's `NavController`:
+3. On Android, [disable automatic view tracking](#disable-automatic-view-tracking-on-android) to avoid tracking the same screens twice.
+4. Call `NavigationViewTrackingEffect` next to your `NavHost` and pass your app's `NavController`:
 
 ```kotlin
 @Composable
@@ -106,13 +107,14 @@ kotlin {
 }
 ```
 
-3. Call `NavigationTrackingEffect` next to your `NavDisplay` and pass your app's back stack:
+3. On Android, [disable automatic view tracking](#disable-automatic-view-tracking-on-android) to avoid tracking the same screens twice.
+4. Call `NavigationViewTrackingEffect` next to your `NavDisplay` and pass your app's back stack:
 
 ```kotlin
 @Composable
 fun App() {
     val backStack = rememberNavBackStack(Home)
-    NavigationTrackingEffect(
+    NavigationViewTrackingEffect(
         backStack = backStack,
         keyPredicate = AcceptAllNavKeyPredicate(),
         backStackKeyResolver = HashcodeBackStackKeyResolver()
@@ -139,6 +141,42 @@ You can customize the tracking with the following parameters:
 
 With both integrations, the active view is stopped when the app goes to the background and started again when it returns to the foreground. If the predicate rejected the current destination or key, the view that stays active is the one started again. The view is also stopped when the tracking effect leaves the composition.
 
+### Disable automatic view tracking on Android
+
+The Android SDK tracks activities as RUM views by default. To avoid tracking the same screens twice, call `useViewTrackingStrategy(null)` on the RUM configuration builder. This method is only available in the Android source set, so call it from platform-specific code:
+
+```kotlin
+// in common source set
+val rumConfig = RumConfiguration.Builder(applicationId)
+  .apply {
+    platformSpecificSetup(this)
+  }
+  .build()
+
+internal expect fun platformSpecificSetup(
+    rumConfigurationBuilder: RumConfiguration.Builder
+)
+
+// in Android source set
+internal actual fun platformSpecificSetup(
+    rumConfigurationBuilder: RumConfiguration.Builder
+) {
+    rumConfigurationBuilder.useViewTrackingStrategy(null)
+}
+
+// in iOS source set
+internal actual fun platformSpecificSetup(
+    rumConfigurationBuilder: RumConfiguration.Builder
+) {
+    // no-op
+}
+```
+
+### Verify the setup
+
+To verify the integration, navigate between a few screens in your app on Android and iOS, then open the [RUM Explorer][4] and check that a view appears for each destination with the expected name.
+
 [1]: /real_user_monitoring/application_monitoring/kotlin_multiplatform/
 [2]: https://kotlinlang.org/docs/multiplatform/compose-navigation-routing.html
 [3]: https://kotlinlang.org/docs/multiplatform/compose-navigation-3.html
+[4]: https://app.datadoghq.com/rum/explorer
