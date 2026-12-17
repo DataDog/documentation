@@ -120,7 +120,7 @@ If you want to deploy the Forwarder v5, set the template URL in the following st
 {{< tabs >}}
 {{% tab "CloudFormation" %}}
 
-This deployment method covers a single AWS account and region. To deploy the Forwarder in multiple regions or accounts, use the [CloudFormation (Multi-Region)](?tab=cloudformationmultiregion#cloudformation-multi-region) or [CloudFormation (Multi-Account)](?tab=cloudformationmultiaccount#cloudformation-multi-account) method instead.
+This deployment method covers a single AWS account and region. To deploy the Forwarder in multiple regions or accounts, use the [CloudFormation (Multi-Region)](?tab=cloudformationmultiregion#installation) or [CloudFormation (Multi-Account)](?tab=cloudformationmultiaccount#installation) method instead.
 
 ### AWS Console
 {{% site-region region="gov,gov2" %}}
@@ -160,7 +160,7 @@ This deployment method covers a single AWS account and region. To deploy the For
 
 {{% tab "CloudFormation (Multi-Region)" %}}
 
-This deployment method covers multiple regions within a single AWS account. To deploy the Forwarder in multiple accounts and regions, use the [CloudFormation (Multi-Account)](?tab=cloudformationmultiaccount#cloudformation-multi-account) method instead.
+This deployment method covers multiple regions within a single AWS account. To deploy the Forwarder in multiple accounts and regions, use the [CloudFormation (Multi-Account)](?tab=cloudformationmultiaccount#installation) method instead.
 
 ### AWS Console
 {{% site-region region="gov,gov2" %}}
