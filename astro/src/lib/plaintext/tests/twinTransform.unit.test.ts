@@ -1,7 +1,19 @@
 import { describe, it, expect } from "vitest";
-import { renderMdocWithTwins } from "../twinTransform";
+import {
+  transformMdocWithTwins,
+  type TwinRenderOptions,
+} from "../twinTransform";
+import { buildMarkdocStr } from "@lib/plaintext/helpers";
 
-describe("renderMdocWithTwins", () => {
+/** The source rendered to plaintext through the twins, as the `.md` route does. */
+function renderMdocWithTwins(
+  source: string,
+  options: TwinRenderOptions = {},
+): string {
+  return buildMarkdocStr(transformMdocWithTwins(source, options));
+}
+
+describe("transformMdocWithTwins", () => {
   it("renders whats-next as the default lead-in and a list of links", () => {
     const source = [
       "{% whats-next %}",
@@ -267,7 +279,7 @@ describe("renderMdocWithTwins", () => {
   });
 });
 
-describe("renderMdocWithTwins: tables", () => {
+describe("transformMdocWithTwins: tables", () => {
   it("writes a table of one-line cells as a Markdown pipe table", () => {
     const source = [
       "{% table %}",

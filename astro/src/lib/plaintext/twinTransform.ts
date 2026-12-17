@@ -16,12 +16,7 @@
  */
 
 import type { Node as MarkdocNode } from "@markdoc/markdoc";
-import {
-  buildMarkdocStr,
-  nodesFromMd,
-  parse,
-  plaintext,
-} from "@lib/plaintext/helpers";
+import { nodesFromMd, parse, plaintext } from "@lib/plaintext/helpers";
 import type { HeadingLevel } from "@lib/componentUtils/headingLevels";
 import { collapseContentNode } from "@components/CollapseContent/plaintext/CollapseContent";
 import { alertNode, type AlertLevel } from "@components/Alert/plaintext/Alert";
@@ -312,11 +307,4 @@ export function transformMdocWithTwins(
   options: TwinRenderOptions = {},
 ): MarkdocNode[] {
   return transformNodesWithTwins(parse(body).children, options);
-}
-
-export function renderMdocWithTwins(
-  body: string,
-  options: TwinRenderOptions = {},
-): string {
-  return buildMarkdocStr(transformMdocWithTwins(body, options));
 }
