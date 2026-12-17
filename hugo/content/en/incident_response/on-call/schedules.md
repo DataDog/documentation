@@ -26,6 +26,33 @@ There are four layers:
 
 The **Final Schedule** is composed of all layers. Lower layers take precedence over higher layers.
 
+### Maximum concurrent responders
+
+By default, only one person on a schedule is on call at a time: the person on the highest-priority layer with an active shift. To have more than one person on call at the same time, increase the schedule's maximum number of responders (`max_responders` in the API).
+
+The setting accepts a value between 1 and the number of layers in the schedule, and no greater than 10. The default is 1.
+
+When the maximum is greater than 1, Datadog evaluates the layers in priority order and fills responder slots until the maximum is reached:
+
+- A layer with no active shift is skipped.
+- A user who is already on call through another layer counts once, and the next layer fills the remaining slot.
+
+The maximum is a ceiling, not a floor: if fewer layers have active shifts, fewer people are on call.
+
+For example, a schedule has three layers and a maximum of two responders. During a given shift:
+
+- Layer 1 has an active shift for Jordan.
+- Layer 2 has no active shift.
+- Layer 3 has active shifts for both Casey and Jordan.
+
+Jordan goes on call from layer 1. Layer 2 is skipped because it has no active shift. Casey goes on call from layer 3. Jordan already counts as on call, so the schedule reaches its maximum of two responders: Jordan and Casey.
+
+You can change the maximum number of responders on an existing schedule. The schedule's history still shows who was on call at each point in time.
+
+Auto-scheduling is only available when the maximum number of responders is 1.
+
+To retrieve everyone who is on call for a schedule through the API, send a `GET` request to `/api/v2/on-call/schedules/{schedule_id}/responders`. The `GET /api/v2/on-call/schedules/{schedule_id}/on-call` endpoint, which returns a single user, is deprecated.
+
 ### Create a schedule
 
 1. Go to [**On-Call** > **Schedules**][1].
