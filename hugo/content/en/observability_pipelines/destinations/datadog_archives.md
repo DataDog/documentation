@@ -171,9 +171,9 @@ Then these are the values you enter for configuring the S3 bucket for Log Archiv
 
 ## Using template syntax for dynamic partitioning
 
-When you set up the Datadog Archives destination (Amazon S3), you can use [template syntax][8] in the {{< ui >}}Prefix{{< /ui >}} field. This routes logs to a specific partition based on a log attribute. For example, your logs might have a `service` attribute with one of these values: `requests`, `web-store`, and `orders-app`. Enter `{{service}}/` in the {{< ui >}}Prefix{{< /ui >}} field to route logs to the Log Archive based on the attribute value.
+When you set up the Datadog Archives destination (Amazon S3), you can use [template syntax][8] in the {{< ui >}}Prefix{{< /ui >}} field. This routes logs to a specific partition based on a log attribute. For example, your logs might have `team` and `service` attributes. Enter `logs/{{team}}/{{service}}/` in the {{< ui >}}Prefix{{< /ui >}} field to route each log based on its attribute values. A log with `team:payments` and `service:checkout` is written to `logs/payments/checkout/`.
 
-{{< img src="observability_pipelines/destinations/datadog_archives_prefix_template.png" alt="The Datadog Archives destination with the Prefix field set to {{service}}/." style="width:60%;" >}}
+{{< img src="observability_pipelines/destinations/datadog_archives_dynamic_prefix.png" alt="The Datadog Archives destination with the Prefix field set to logs/{{team}}/{{service}}/." style="width:60%;" >}}
 
 Archive Search for template prefixes is in Preview. To use it, turn on {{< ui >}}Enable for Archive Search{{< /ui >}} and deploy the pipeline from the UI. See [Search archives with dynamic paths][21].
 
