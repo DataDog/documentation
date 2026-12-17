@@ -131,7 +131,7 @@ Improve your organization's score by remediating misconfigurations, either by re
 
 For an overview of your security findings, sorted by importance, across Cloud Security, Code Security, App and API Protection, and Workload Protection, use the [Security Inbox][14].
 
-Use the [Remediation Inbox][32] to find the actions that can remediate the most critical vulnerabilities at once. Each remediation is a single fix, such as one container image or package upgrade, that can address one or more findings.
+Use the [Remediation Inbox][32] to prioritize fixes for container images running in production. Each remediation is a single fix, such as one container image or package upgrade, that can address one or more findings.
 
 To get more detail, use [Findings][7] to review and remediate your organization's security findings concerning misconfigurations, vulnerabilities, and identity risks. View detailed information about a finding, including guidelines and remediation steps. [Send real-time notifications][6] when a threat is detected in your environment, and use tags to identify the owner of an impacted resource.
 
