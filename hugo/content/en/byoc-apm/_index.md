@@ -86,7 +86,7 @@ In a Datadog organization that uses BYOC for APM:
 
 To use BYOC for APM, you need:
 
-- A cloud account and a Kubernetes cluster, from one of these providers:
+- One of these cloud account and Kubernetes cluster pairs:
   - An AWS account and an Amazon EKS cluster
   - A Google Cloud account and a Google Kubernetes Engine (GKE) cluster
 - A platform team that can operate the data plane, including the installation and operation of the [Datadog Operator][2]
@@ -94,9 +94,9 @@ To use BYOC for APM, you need:
 - A Datadog organization for the APM UI and metrics. You can't use Datadog-hosted APM and BYOC for APM in the same organization.
 - Applications instrumented with [OpenTelemetry][9] that send traces over OTLP through the OpenTelemetry Collector
 
-The Preview supports Amazon EKS and Google Kubernetes Engine (GKE). Other cloud providers and on-premises deployment aren't supported.
+The Preview supports Amazon EKS and GKE. Other cloud providers and on-premises deployment aren't supported.
 
-The BYOC for APM installation is similar to the BYOC for Logs installation. For prerequisites, such as minimum versions and the cloud resources to create, see [Install BYOC for Logs on Amazon EKS][10] or [BYOC for Logs on Google Kubernetes Engine (GKE)][20].
+The BYOC for APM installation is similar to the BYOC for Logs installation. For prerequisites, such as minimum versions and the cloud resources to create, see the BYOC for Logs installation instructions for [Amazon EKS][10] or [GKE][20].
 
 ## Preview capabilities
 
