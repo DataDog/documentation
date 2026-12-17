@@ -160,7 +160,7 @@ This deployment method covers a single AWS account and region. To deploy the For
 
 {{% tab "CloudFormation (Multi-Region)" %}}
 
-This deployment method is dedicated to multiple regions within a single AWS account. If you're looking to deploy the Forwarder in multiple accounts and regions, we recommend using [CloudFormation (Multi-Account)](?tab=cloudformationmultiaccount#cloudformation-multi-account) to avoid repeating the steps below.
+This deployment method covers multiple regions within a single AWS account. To deploy the Forwarder in multiple accounts and regions, use the [CloudFormation (Multi-Account)](?tab=cloudformationmultiaccount#cloudformation-multi-account) method instead.
 
 ### AWS Console
 {{% site-region region="gov,gov2" %}}
@@ -235,7 +235,7 @@ This deployment method is dedicated to multiple regions within a single AWS acco
 {{% tab "CloudFormation (Multi-Account)" %}}
 This deployment method is dedicated to multiple accounts and regions.
 
-You must be logged into your **AWS Organizations management account** to use this deployment method, and [trusted access for CloudFormation StackSets][8] must already be enabled in AWS Organizations (this is a one-time setup).
+You must be logged in to your **AWS Organizations management account** to use this deployment method, and [trusted access for CloudFormation StackSets][8] must already be enabled in AWS Organizations. Enabling trusted access is a one-time setup.
 
 ### AWS Console
 {{% site-region region="gov,gov2" %}}
@@ -310,7 +310,7 @@ You must be logged into your **AWS Organizations management account** to use thi
 {{% /tab %}}
 
 {{% tab "Terraform" %}}
-Datadog maintains a Terraform [module][3] that deploys the Forwarder in any number of AWS accounts and regions.
+Datadog maintains a [Terraform module][3] that deploys the Forwarder in any number of AWS accounts and regions.
 
 ```hcl
 module "datadog_forwarder" {
@@ -323,15 +323,15 @@ module "datadog_forwarder" {
 }
 ```
 
-For all configuration options and details, including multi-region and multi-account deployments, see the [module][3] documentation.
+For all configuration options and details, including multi-region and multi-account deployments, see the [Terraform module documentation][3].
 {{% /tab %}}
 
 {{< /tabs >}}
 
 
-After your Forwarder deployment is done, don't forget to [set up triggers][2].
+After you deploy the Forwarder, [set up triggers][2] to start forwarding logs.
 
-The Forwarder's own execution role is granted the following permissions, and may get additional ones based on your [configuration](#configuration):
+The Forwarder's execution role has the following permissions. Depending on your [configuration](#configuration), the role might receive additional permissions:
 
 ```json
 [
@@ -381,7 +381,7 @@ The Forwarder's own execution role is granted the following permissions, and may
 ### Upgrade to a new version
 <!-- Keep this heading text. Three docs pages link to #upgrade-to-a-new-version -->
 
-Before you upgrade, open the Forwarder Lambda function in the AWS console and note the value of the `dd_forwarder_version` tag, in case you need to roll back.
+Before you upgrade, open the Forwarder Lambda function in the AWS Console and note the value of the `dd_forwarder_version` tag, in case you need to roll back.
 
 {{< tabs >}}
 {{% tab "CloudFormation" %}}
@@ -403,7 +403,7 @@ Before you upgrade, open the Forwarder Lambda function in the AWS console and no
 {{% site-region region="us,us3,us5,eu,ap1,ap2,uk1" %}}
 6. Under **Specify template**, select **Amazon S3 URL** and enter `https://datadog-cloudformation-template.s3.amazonaws.com/aws/forwarder/v6/latest.yaml`. You can also replace `latest` with a specific version published in [GitHub releases][9]. Click **Next**.
 {{% /site-region %}}
-7. Under **Parameters**, change the parameters values if needed, then click **Next**.
+7. Under **Parameters**, change the parameter values if needed, then click **Next**.
 8. Under **Capabilities**, enable AWS CloudFormation to create IAM resources, then click **Next**.
 9. Review the change set, then click **Create change set**.
 10. Wait for the change set to finish creating, then click **Execute change set**.
@@ -416,7 +416,7 @@ Before you upgrade, open the Forwarder Lambda function in the AWS console and no
      --resource-type-filters lambda:function \
      --query "ResourceTagMappingList[].{Function:ResourceARN, StackName:Tags[?Key=='aws:cloudformation:stack-name']|[0].Value}"
    ```
-   Replace `datadog-forwarder` with your stack name in the steps below if needed.
+   If needed, replace `datadog-forwarder` with your stack name in the following steps.
 2. Create a change set:
    {{% site-region region="gov,gov2" %}}
    ```bash
@@ -453,9 +453,9 @@ Before you upgrade, open the Forwarder Lambda function in the AWS console and no
    ```
 
 {{% /tab %}}
-{{% tab "CloudFormation (Multi-Region & Multi-Account)" %}}
+{{% tab "CloudFormation (Multi-Region and Multi-Account)" %}}
 
-If your stack set uses service-managed permissions (deployed across multiple AWS accounts through AWS Organizations), you must be logged into your **AWS Organizations management account** to upgrade it.
+If your stack set uses service-managed permissions (deployed across multiple AWS accounts through AWS Organizations), you must be logged in to your **AWS Organizations management account** to upgrade it.
 
 #### AWS Console
 {{% site-region region="gov,gov2" %}}
@@ -475,7 +475,7 @@ If your stack set uses service-managed permissions (deployed across multiple AWS
 {{% site-region region="us,us3,us5,eu,ap1,ap2,uk1" %}}
 5. Under **Specify template**, select **Amazon S3 URL** and enter `https://datadog-cloudformation-template.s3.us-east-1.amazonaws.com/aws/forwarder/v6/latest.yaml`. You can also replace `latest` with a specific version published in [GitHub releases][9]. Click **Next**.
 {{% /site-region %}}
-6. Under **Parameters**, change the parameters values if needed, then click **Next**.
+6. Under **Parameters**, change the parameter values if needed, then click **Next**.
 7. Under **Capabilities**, enable AWS CloudFormation to create IAM resources, then click **Next**.
 8. Update the accounts and regions if needed, then click **Next**.
 9. Review your changes, then click **Submit**.
@@ -488,7 +488,7 @@ If your stack set uses service-managed permissions (deployed across multiple AWS
      --resource-type-filters lambda:function \
      --query "ResourceTagMappingList[].{Function:ResourceARN, StackSetName:Tags[?Key=='aws:cloudformation:stack-set-name']|[0].Value}"
    ```
-   Replace `datadog-forwarder` with your stack set name in the steps below if needed.
+   If needed, replace `datadog-forwarder` with your stack set name in the following steps.
 2. Update the stack set:
    {{% site-region region="gov,gov2" %}}
    ```bash
@@ -521,7 +521,7 @@ If your stack set uses service-managed permissions (deployed across multiple AWS
 Terraform fetches the latest minor Forwarder version at <code>terraform apply</code> time.
 </div>
 
-1. Within your Terraform stack importing the `datadog_forwarder` module, update the `version` argument to the [latest module version][3]. Datadog recommends pinning the major module version with `~>` to avoid unattended breaking changes.
+1. In the Terraform configuration that uses the `datadog_forwarder` module, update the `version` argument to the [latest module version][3]. Datadog recommends pinning the major module version with `~>` to avoid unexpected breaking changes.
 2. Run `terraform plan` and review the plan, especially when you're upgrading to a new major module version.
 3. Run `terraform apply`.
 
@@ -531,20 +531,21 @@ Terraform fetches the latest minor Forwarder version at <code>terraform apply</c
 
 ### Migrate from v5 to v6
 
-The Datadog Forwarder v6 is a complete rewrite from Python to Go, scoped to forwarding logs only. Make sure you read the following before [upgrading](#upgrade-to-a-new-version):
+The Datadog Forwarder v6 is a complete rewrite from Python to Go, and it forwards only logs. Before you [upgrade](#upgrade-to-a-new-version), review the following changes:
+
 | Do you currently... | Then... |
 |---|---|
-| Rely on lambda traces, custom or enhanced (`aws.lambda.enhanced.*`) metrics previously produced by the Forwarder? | [Attach](#advanced) the [Datadog Lambda Extension][1] layer. |
-| Have monitors based on `aws.dd_forwarder.*` metrics other than `aws.dd_forwarder.logs_forwarded`? | The forwarder do not emit metrics related on legacy features anymore (e.g. `aws.dd_forwarder.get_resources_api_calls`), please delete those monitors. |
-| Use the `DD_FETCH_*_TAGS` or `DD_ENRICH_*_TAGS` environment variables to pull CloudWatch log groups, S3 buckets or Lambda tags into your logs? | Make sure [Resource Collection][19] is enabled in your AWS integration. Tag enrichment now happens automatically on the Datadog side. |
-| Supply the Datadog API key through the plaintext `DD_API_KEY` environment variable? | Use one of the methods described in [authentication](#authentication) instead. |
-| Use failed-event storage? | If you have recent failed telemetry you wish to forward, [drain the storage](#migration-failed-event-storage). |
-| Set `INCLUDE_AT_MATCH`, `EXCLUDE_AT_MATCH`, `DD_SCRUBBING_RULE`, `DD_SCRUBBING_RULE_REPLACEMENT`, or `DD_MULTILINE_LOG_REGEX_PATTERN`? | These now use RE2 syntax. See [Regular expression compatibility](#migration-regular-expressions) below. |
+| Rely on Lambda traces, custom metrics, or enhanced metrics (`aws.lambda.enhanced.*`) that the Forwarder produced? | Attach the [Datadog Lambda Extension][1] layer. See the [Advanced](#advanced) section. |
+| Have monitors based on `aws.dd_forwarder.*` metrics other than `aws.dd_forwarder.logs_forwarded`? | The Forwarder v6 doesn't emit metrics for legacy features, such as `aws.dd_forwarder.get_resources_api_calls`. Delete those monitors. |
+| Use the `DD_FETCH_*_TAGS` or `DD_ENRICH_*_TAGS` environment variables to pull CloudWatch log group, S3 bucket, or Lambda tags into your logs? | Enable [Resource Collection][19] in your AWS integration. In v6, Datadog adds these tags to your logs automatically. |
+| Supply the Datadog API key through the plaintext `DD_API_KEY` environment variable? | Use one of the methods in the [Authentication](#authentication) section instead. |
+| Use failed event storage? | To forward recent failed logs, [drain the failed event storage](#migration-failed-event-storage). |
+| Set `INCLUDE_AT_MATCH`, `EXCLUDE_AT_MATCH`, `DD_SCRUBBING_RULE`, `DD_SCRUBBING_RULE_REPLACEMENT`, or `DD_MULTILINE_LOG_REGEX_PATTERN`? | In v6, these variables use RE2 syntax. See the [Regular expressions](#migration-regular-expressions) section. |
 | Use SQS as an event source? | Set `ReportBatchItemFailures` in the event source mapping's `FunctionResponseTypes`. |
 
-The [failed event storage](#failed-event-storage) is now enabled by default. If you wish to disable it, make sure that the S3 bucket, previously used for tags caching, is empty. Otherwise, CloudFormation and Terraform will try to delete it and throw an execution error.
+In v6, [failed event storage](#failed-event-storage) is enabled by default. To disable it, first empty the S3 bucket that v5 used for tag caching. Otherwise, CloudFormation or Terraform tries to delete the bucket and fails with an execution error.
 
-{{% collapse-content title="Drain the failed event storage" level="h3" expanded=false id="migration-failed-event-storage" %}}
+{{% collapse-content title="Drain the failed event storage" level="h4" expanded=false id="migration-failed-event-storage" %}}
 
 1. Check if failed-event storage is enabled (replace `datadog-forwarder` if needed):
    ```bash
@@ -553,7 +554,7 @@ The [failed event storage](#failed-event-storage) is now enabled by default. If 
      --query 'Environment.Variables.DD_STORE_FAILED_EVENTS'
    ```
 
-1. If that returns `true`, drain the storage by manually invoking the Forwarder:
+1. If the command returns `true`, drain the storage by invoking the Forwarder manually:
    ```bash
    aws lambda invoke \
      --function-name datadog-forwarder \
@@ -564,19 +565,19 @@ The [failed event storage](#failed-event-storage) is now enabled by default. If 
 
 {{% /collapse-content %}}
 
-{{% collapse-content title="Regular expressions" level="h3" expanded=false id="migration-regular-expressions" %}}
+{{% collapse-content title="Regular expressions" level="h4" expanded=false id="migration-regular-expressions" %}}
 
-The Datadog Forwarder now uses Go's native [regular expression engine (RE2)][18]. This can introduces breaking behaviors based on how you previously configured [log scrubbing](#log-scrubbing) and [log filtering](#log-filtering):
+The Datadog Forwarder v6 uses Go's native [regular expression engine (RE2)][18]. Depending on how you configured [log scrubbing](#log-scrubbing) and [log filtering](#log-filtering-optional), this change can break your existing patterns:
 - Lookahead (`(?=...)`, `(?!...)`), lookbehind (`(?<=...)`, `(?<!...)`), and backreferences are no longer supported.
 - Shorthand character classes are now ASCII-only by default:
-  - `\d` only matches `0`-`9`.
-  - `\w` only matches `a`-`z`, `A`-`Z`, `0`-`9`, and `_`.
-  - `\s` only matches plain whitespace.
+  - `\d` matches only `0`-`9`.
+  - `\w` matches only `a`-`z`, `A`-`Z`, `0`-`9`, and `_`.
+  - `\s` matches only ASCII whitespace.
 
-They previously also matched non-ASCII equivalents, such as accented letters, and a pattern using these can silently stop matching text it used to match.
+In v5, these classes also matched non-ASCII equivalents, such as accented letters. A pattern that relies on them can silently stop matching text it matched before.
 To match Unicode characters, use `\p{L}` for any letter or `\p{Nd}` for any digit instead.
 
-Capture groups are still supported, but their syntax changes from `\g<capture_group_name>` to `${capture_group_name}`.
+Named capture groups are still supported, but the syntax to reference them in a replacement changes from `\g<capture_group_name>` to `${capture_group_name}`.
 
 Check which of these environment variables you have configured (replace `datadog-forwarder` if needed):
 ```bash
@@ -585,7 +586,7 @@ aws lambda get-function-configuration \
     --query 'Environment.Variables.{INCLUDE_AT_MATCH:INCLUDE_AT_MATCH,EXCLUDE_AT_MATCH:EXCLUDE_AT_MATCH,DD_SCRUBBING_RULE:DD_SCRUBBING_RULE,DD_MULTILINE_LOG_REGEX_PATTERN:DD_MULTILINE_LOG_REGEX_PATTERN}'
 ```
 
-If you're not sure whether a pattern is affected, paste it into [regex101.com][20] with the "Golang" flavor selected (in the *Insert your Golang regular expression here* textbox) and confirm it still matches what you expect. See the [RE2 syntax reference][18] if needed.
+If you're not sure whether a pattern is affected, test it on [regex101.com][20] with the **Golang** flavor selected, and confirm that it still matches what you expect. For the full syntax, see the [RE2 syntax reference][18].
 
 {{% /collapse-content %}}
 
@@ -596,10 +597,10 @@ After upgrading, always confirm that logs are still arriving in Datadog from eac
 ## Configuration
 
 <div class="alert alert-warning">
-Avoid editing the Datadog Forwarder resources and configuration, such as the lambda function and its environment variables, directly in the console or with the AWS CLI. Always configure it through CloudFormation parameters or Terraform inputs to avoid drifting and silent changes the next time you upgrade.
+Avoid editing the Datadog Forwarder resources and configuration, such as the Lambda function and its environment variables, directly in the console or with the AWS CLI. Always configure the Forwarder through CloudFormation parameters or Terraform inputs to avoid configuration drift and unexpected changes during your next upgrade.
 </div>
 
-The following sections establish a non-exhaustive list of configuration applicable to the Datadog Forwarder. If you're looking for a complete list of options, we recommend taking a look at the [CloudFormation template][12] and the [Terraform module][3].
+The following sections describe common configuration options for the Datadog Forwarder. For the complete list of options, see the [CloudFormation template][12] and the [Terraform module][3].
 
 
 
@@ -611,19 +612,20 @@ Workload Identity Federation isn't available for your selected Datadog site.
 </div>
 {{% /site-region %}}
 
-The Datadog Forwarder requires a Datadog API key to authenticate, using one of the following methods:
-| Cloudformation parameter | Terraform input | Environment variable | Description |
+The Datadog Forwarder requires a Datadog site and a Datadog API key. Configure them with the following parameters:
+
+| CloudFormation parameter | Terraform input | Environment variable | Description |
 |---|---|---|---|
 | `DdSite` | `dd_site` | `DD_SITE` | A Datadog site used to authenticate and send logs to. |
 | `DdApiKey` | `dd_api_key` | — | Datadog API key, stored automatically in a new Secrets Manager secret. Ignored if `DdApiKeySecretArn` is set. |
 | `DdApiKeySecretArn` | `dd_api_key_secret_arn` | `DD_API_KEY_SECRET_ARN` | ARN of an existing Secrets Manager secret holding the Datadog API key. |
-| `DdApiKeySsmParameterName` | `dd_api_key_ssm_parameter_name` | `DD_API_KEY_SSM_NAME` | Name of an AWS System Manager parameter holding the Datadog API key. |
-| `DdOrgUuid` | `dd_org_uuid` | `DD_ORG_UUID` | A Datadog organization UUID used to authenticate with [Workload Identity Federation](https://docs.datadoghq.com/account_management/workload_identity_federation/). It requires to [configure an intake mapping][17]. |
-| `DdDelegatedAuthRefreshIntervalMins` | `dd_delegated_auth_refresh_interval_mins` | `DD_DELEGATED_AUTH_REFRESH_INTERVAL_MINS` | Minutes between API key refreshes attempts when using Workload Identify Federation. |
+| `DdApiKeySsmParameterName` | `dd_api_key_ssm_parameter_name` | `DD_API_KEY_SSM_NAME` | Name of an AWS Systems Manager parameter holding the Datadog API key. |
+| `DdOrgUuid` | `dd_org_uuid` | `DD_ORG_UUID` | Datadog organization UUID used to authenticate with [Workload Identity Federation](https://docs.datadoghq.com/account_management/workload_identity_federation/). Requires you to [configure an AWS intake mapping][17]. |
+| `DdDelegatedAuthRefreshIntervalMins` | `dd_delegated_auth_refresh_interval_mins` | `DD_DELEGATED_AUTH_REFRESH_INTERVAL_MINS` | Minutes between API key refresh attempts when using Workload Identity Federation. |
 
 ### Log forwarding
 
-| Cloudformation parameter | Terraform input | Environment variable | Description |
+| CloudFormation parameter | Terraform input | Environment variable | Description |
 |---|---|---|---|
 | `DdTags` | `dd_tags` | `DD_TAGS` | Comma-separated list of tags added to all forwarded logs. |
 | `DdSource` | `dd_source` | `DD_SOURCE` | Overrides the `source` attribute for all forwarded logs. |
@@ -632,7 +634,7 @@ The Datadog Forwarder requires a Datadog API key to authenticate, using one of t
 #### Service tag priority
 
 The value of the `service` tag is determined based on multiple inputs, ranked by priority from highest to lowest:
-1. If the log message is a JSON payload with a `ddtags` key which contains a `service` tag, it takes priority.
+1. If the log message is a JSON payload with a `ddtags` key that contains a `service` tag, it takes priority.
 2. If the `DD_TAGS` environment variable is configured and contains a `service` tag, it takes priority.
 3. Otherwise, the log `source` acts as a fallback.
 
@@ -641,29 +643,29 @@ The value of the `service` tag is determined based on multiple inputs, ranked by
 
 Scrub sensitive data from log messages before the Forwarder sends them to Datadog.
 
-| Cloudformation parameter | Terraform input | Environment variable | Description |
+| CloudFormation parameter | Terraform input | Environment variable | Description |
 |---|---|---|---|
 | `RedactIp` | `redact_ip` | `REDACT_IP` | Scrubs IP addresses. |
 | `RedactEmail` | `redact_email` | `REDACT_EMAIL` | Scrubs email addresses. |
-| `DdScrubbingRule` | `dd_scrubbing_rule` | `DD_SCRUBBING_RULE` | Scrubs matching a [regular expression][18]. |
+| `DdScrubbingRule` | `dd_scrubbing_rule` | `DD_SCRUBBING_RULE` | Scrubs text matching a [regular expression][18]. |
 | `DdScrubbingRuleReplacement` | `dd_scrubbing_rule_replacement` | `DD_SCRUBBING_RULE_REPLACEMENT` | Replacement text for matches. |
 
-### Log filtering
+### Log filtering (optional)
 
-Control which logs the Forwarder sends to Datadog by matching their messages. The exclusion takes priority over the inclusion.
+Control which logs the Forwarder sends to Datadog by matching their messages. If a log message matches both `ExcludeAtMatch` and `IncludeAtMatch`, the Forwarder excludes it.
 
-| Cloudformation parameter | Terraform input | Environment variable | Description |
+| CloudFormation parameter | Terraform input | Environment variable | Description |
 |---|---|---|---|
 | `ExcludeAtMatch` | `exclude_at_match` | `EXCLUDE_AT_MATCH` | Excludes log messages matching a [regular expression][18]. |
 | `IncludeAtMatch` | `include_at_match` | `INCLUDE_AT_MATCH` | Includes only log messages matching a [regular expression][18]. |
 
 ### Failed event storage
 
-By default, when the Forwarder can't deliver a batch of logs to Datadog, it stores the batch instead of dropping it. Failed batches are stored in a dedicated S3 bucket we create ourselves unless you provide own. Furthermore, we also create an EventBridge Scheduler rule that invokes the Forwarder every 6 hours to resend batches in the storage.
+By default, when the Forwarder can't deliver a batch of logs to Datadog, it stores the batch instead of dropping it. The Forwarder stores failed batches in a dedicated S3 bucket that the deployment creates, unless you provide your own bucket. The deployment also creates an EventBridge Scheduler rule that invokes the Forwarder every 6 hours to resend the stored batches.
 
 Stored objects expire automatically after 30 days by default. If you supply your own bucket, you manage retention yourself.
 
-| Cloudformation parameter | Terraform input | Environment variable | Description |
+| CloudFormation parameter | Terraform input | Environment variable | Description |
 |---|---|---|---|
 | `DdStoreFailedEvents` | `dd_store_failed_events` | `DD_STORE_FAILED_EVENTS` | Enables failed event storage. |
 | `DdScheduleRetryFailedEvents` | `dd_schedule_retry_failed_events` | — | Enables the EventBridge Scheduler retry rule. |
@@ -671,30 +673,30 @@ Stored objects expire automatically after 30 days by default. If you supply your
 | `DdForwarderExistingBucketName` | `dd_forwarder_existing_bucket_name` | — | Configures an existing bucket. |
 | `FailedEventsRetentionInDays` | `failed_events_retention_in_days` | — | Days before stored objects expire.  |
 
-### AWS PrivateLink & VPC
+### AWS PrivateLink and VPC
 
 AWS PrivateLink supports the `us`, `ap1`, `ap2`, and `uk1` Datadog sites. The Forwarder needs PrivateLink endpoints for two hostnames: `http-intake.logs.<site>` and `api.<site>`. Create a VPC endpoint for each, following the documentation to [Connect to Datadog over AWS PrivateLink][5].
 
 To deploy the Forwarder inside a VPC:
 
-| Cloudformation parameter | Terraform input | Environment variable | Description |
+| CloudFormation parameter | Terraform input | Environment variable | Description |
 |---|---|---|---|
 | `DdUseVPC` | `dd_use_vpc` | — | Enables the Forwarder to be configured within a VPC. |
 | `VPCSecurityGroupIds` | `vpc_security_group_ids` | — | Security groups attached to the Forwarder. |
 | `VPCSubnetIds` | `vpc_subnet_ids` | — | Subnets the Forwarder is attached to. |
 
 In addition to the Datadog PrivateLink endpoint, the Forwarder's own AWS API calls need to reach their respective AWS services from inside the VPC. Add a VPC endpoint for each AWS service the Forwarder uses based on your configuration:
-- Amazon S3 is **always** required.
-- AWS Secrets Manager, AWS Systems Manager, or AWS Key Management Service, depending on how you supply the Datadog API key.
-- Amazon SQS is required if you use SQS as an event source.
+- **Amazon S3**: Always required.
+- **AWS Secrets Manager, AWS Systems Manager, or AWS Key Management Service**: Required depending on how you supply the Datadog API key.
+- **Amazon SQS**: Required if you use SQS as an event source.
 
 If your Datadog site doesn't support AWS PrivateLink, you can send logs through a proxy instead:
 
-| Cloudformation parameter | Terraform input | Environment variable | Description |
+| CloudFormation parameter | Terraform input | Environment variable | Description |
 |---|---|---|---|
 | `DdHttpProxyURL` | `dd_http_proxy_url` | `HTTP_PROXY`<br>`HTTPS_PROXY` | Proxy endpoint to send logs and API requests through. |
 | `DdNoProxy` | `dd_no_proxy` | `NO_PROXY` | Comma-separated list of domains to exclude from the proxy. |
-| `DdUrl` | `dd_url` | `DD_URL` | Hostname used to build the URL to which the logs are forwarded. |
+| `DdUrl` | `dd_url` | `DD_URL` | Hostname used to build the URL that the Forwarder sends logs to. |
 | `DdPort` | `dd_port` | `DD_PORT` | Port used with `DdUrl`. |
 | `DdApiUrl` | `dd_api_url` | `DD_API_URL` | Endpoint URL to validate the Datadog API key against. |
 | `DdNoSsl` | `dd_no_ssl` | `DD_NO_SSL` | Connects to the proxy over HTTP. |
@@ -707,22 +709,22 @@ If your Datadog site doesn't support AWS PrivateLink, you can send logs through 
 Running the FIPS binary in a region that doesn't support AWS FIPS endpoints for every AWS service the Forwarder relies on can lead to runtime errors. See <a href="https://aws.amazon.com/compliance/fips/">FIPS endpoints by service</a>.
 </div>
 
-The Datadog Forwarder is also available as a FIPS 140-3 flavor using the [Go Cryptographic Module v1.26.0](https://go.dev/doc/security/fips140#go-cryptographic-module-v1260), validated under the [Cryptographic Module Certificate #5581][4] and the [AWS FIPS endpoints](https://aws.amazon.com/compliance/fips/). It is automatically deployed in all AWS regions within the `aws-us-gov` partition when installed with CloudFormation and Terraform. It is also available in `us-east-1`, `us-east-2`, `us-west-1`, and `us-west-2`.
+A FIPS 140-3 flavor of the Datadog Forwarder is also available. It uses the [Go Cryptographic Module v1.26.0](https://go.dev/doc/security/fips140#go-cryptographic-module-v1260), validated under [Cryptographic Module Certificate #5581][4], and calls [AWS FIPS endpoints](https://aws.amazon.com/compliance/fips/). CloudFormation and Terraform deploy the FIPS flavor automatically in all AWS regions in the `aws-us-gov` partition. The FIPS flavor is also available in `us-east-1`, `us-east-2`, `us-west-1`, and `us-west-2`.
 
-| Cloudformation parameter | Terraform input | Environment variable | Description |
+| CloudFormation parameter | Terraform input | Environment variable | Description |
 |---|---|---|---|
 | `Fips` | `fips` | — | Forces the usage of the FIPS 140-3 validated flavor. |
 
 ### Advanced
 
-| Cloudformation parameter | Terraform input | Environment variable | Description |
+| CloudFormation parameter | Terraform input | Environment variable | Description |
 |---|---|---|---|
-| `AdditionalTargetLambdaArns` | `additional_target_lambda_arns` | `DD_ADDITIONAL_TARGET_LAMBDAS` | Comma-separated list of lambda function ARNs to invoke asynchronously with the same event (avoid creating circular dependencies with lambda functions logging each others' logs). However, we recommend setting up an [SNS fanout architecture](https://aws.amazon.com/blogs/compute/fanout-s3-event-notifications-to-multiple-endpoints/). |
+| `AdditionalTargetLambdaArns` | `additional_target_lambda_arns` | `DD_ADDITIONAL_TARGET_LAMBDAS` | Comma-separated list of Lambda function ARNs that the Forwarder invokes asynchronously with the same event. Don't create circular dependencies, such as Lambda functions that forward each other's logs. Datadog recommends an [SNS fanout architecture](https://aws.amazon.com/blogs/compute/fanout-s3-event-notifications-to-multiple-endpoints/) instead. |
 | `AdditionalLayerArns` | `additional_layers` | — | Additional layers to attach to the Forwarder Lambda function, such as the [Datadog Lambda Extension][1]. |
 
 ## Troubleshooting
 
-You can set `DD_LOG_LEVEL` to `DEBUG` to increase the Forwarder's log verbosity. Don't forget to disable it afterwards to limit log generation.
+To increase the Forwarder's log verbosity, set `DD_LOG_LEVEL` to `DEBUG`. After you finish troubleshooting, reset the log level to limit log volume.
 
 [1]: https://docs.datadoghq.com/serverless/libraries_integrations/extension/
 [2]: https://docs.datadoghq.com/logs/guide/send-aws-services-logs-with-the-datadog-lambda-function/#set-up-triggers
