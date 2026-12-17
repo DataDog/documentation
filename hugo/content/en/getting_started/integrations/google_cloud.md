@@ -376,6 +376,31 @@ Each filter is a Google Cloud [project label][69] in the form `key:value`. Keys 
 
 {{% /collapse-content %}}
 
+{{% collapse-content title="Set project filters with Terraform" level="h4" %}}
+
+If you manage the integration with the [Datadog Terraform provider][70], set the filters with the `project_filter_configs` argument of the `datadog_integration_gcp_sts` resource. This argument requires provider version 4.34.0 or later. Each entry sets the filters for one `type`: `project_id` or `project_label`. The filters use the same syntax as in the {{< ui >}}Projects{{< /ui >}} tab.
+
+```hcl
+resource "datadog_integration_gcp_sts" "foo" {
+  client_email = "datadog-integration@my-project.iam.gserviceaccount.com"
+
+  project_filter_configs = [
+    {
+      type    = "project_id"
+      filters = ["prod-*", "!prod-legacy"]
+    },
+    {
+      type    = "project_label"
+      filters = ["env:prod*"]
+    },
+  ]
+}
+```
+
+If you leave `project_filter_configs` out of your configuration, Terraform keeps the current filters, including filters set in the {{< ui >}}Projects{{< /ui >}} tab or during setup. To remove all filters, set `project_filter_configs = []`.
+
+{{% /collapse-content %}}
+
 ### Limit metric collection filters
 
 You can choose which services and resources to collect metrics from. This can help control costs by reducing the number of API calls made on your behalf.
@@ -577,3 +602,4 @@ Expanded BigQuery monitoring provides granular visibility into your BigQuery env
 [67]: https://docs.datadoghq.com/logs/guide/google-cloud-log-forwarding
 [68]: https://docs.datadoghq.com/data_observability/quality_monitoring/data_warehouses/bigquery/
 [69]: https://cloud.google.com/resource-manager/docs/labels-overview
+[70]: https://registry.terraform.io/providers/DataDog/datadog/latest/docs/resources/integration_gcp_sts
