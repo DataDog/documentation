@@ -17,6 +17,9 @@ further_reading:
     <li><strong>Azure:</strong> Reservations, savings plans, and pre-purchase plans for all eligible services. Viewing utilization, unused costs, and pre-purchase plan balances requires <a href="/cloud_cost_management/setup/azure/#unused-commitment-costs">billing account scope exports</a>.</li>
     <li><strong>Google Cloud:</strong> Compute flexible committed use discounts (CUDs). Viewing commitment dates, committed amounts, and expiration alerts requires the <a href="/cloud_cost_management/setup/google_cloud/#optional-enable-committed-use-discounts-metadata-export">CUD metadata export</a>.</li>
   </ul>
+{{< site-region region="gov,gov2" >}}
+Azure and Google Cloud commitments are not yet available for your selected [Datadog site](/getting_started/site/) ({{< region-param key="dd_site_name" >}}). AWS Reserved Instances and Savings Plans are supported.
+{{< /site-region >}}
 </div>
 
 ## Overview
