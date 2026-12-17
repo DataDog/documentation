@@ -454,7 +454,7 @@ Creates a single Datadog SLO. Supports metric-based SLOs, monitor-based SLOs, an
 
 - Create a 30-day metric SLO with a 99.9% target for successful requests to the checkout service.
 - Create a monitor-based SLO from monitor `12345` with a 99.5% target over seven days.
-- Create a time slice SLO that tracks p95 latency under 500 ms for the payments API.
+- Create a 7-day time slice SLO that tracks p95 latency under 500 ms for the payments API with a 99.99% target.
 
 ### `update_datadog_slo`
 *Toolset: **alerting***\
