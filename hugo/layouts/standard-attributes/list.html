@@ -68,8 +68,8 @@
         <h1 id="pagetitle">{{ .Title }}</h1>
         <p>{{ .Params.content | safeHTML }}</p>
         {{ with .Params.rum_content }}
-          {{/*  Hidden when the Log Management or APM filter is selected  */}}
-          <p x-cloak x-show="!['log', 'apm'].includes(filterValue)">{{ . | safeHTML }}</p>
+          {{/*  Shown only when the RUM filter or a RUM SDK filter is selected  */}}
+          <p style="display: none;" x-show="['rum', 'android', 'ios', 'browser', 'roku', 'flutter', 'kotlin-multiplatform'].includes(filterValue)">{{ . | safeHTML }}</p>
         {{ end }}
 
     </div>
