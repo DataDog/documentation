@@ -76433,15 +76433,17 @@ components:
         - updated_at
       type: object
     GpuBenchmarkComparability:
-      description: "Whether two runs measure the same thing. `settings_changed`: a field of the run definition differs; across benchmarks, only the workload and the request body count."
+      description: "Whether two runs measure the same thing. `settings_changed`: a field of the run definition differs; across benchmarks, only the workload and the request body count. `source_changed`: the settings match, but only one of the runs was imported, so they were measured from different networks."
       enum:
         - comparable
         - settings_changed
+        - source_changed
       example: comparable
       type: string
       x-enum-varnames:
         - COMPARABLE
         - SETTINGS_CHANGED
+        - SOURCE_CHANGED
     GpuBenchmarkComparisonSource:
       description: "How the run compared with was picked: `requested` with `with`, the benchmark's pinned `baseline`, or the `previous` completed run with the same definition."
       enum:
@@ -77983,6 +77985,11 @@ components:
           type: string
         gpu:
           $ref: "#/components/schemas/GpuBenchmarkGpu"
+        imported_at:
+          description: When an imported run was imported. Its `created_at` and `finished_at` are when it ran.
+          example: "2026-12-11T09:00:00Z"
+          format: date-time
+          type: string
         location:
           $ref: "#/components/schemas/GpuBenchmarkLocation"
         max_duration_seconds:
@@ -77994,6 +78001,8 @@ components:
           description: Why the run failed, was invalid or timed out.
           example: the endpoint returned HTTP 401 for every request
           type: string
+        source:
+          $ref: "#/components/schemas/GpuBenchmarkRunSource"
         status:
           $ref: "#/components/schemas/GpuBenchmarkRunStatus"
         summary:
@@ -78121,6 +78130,15 @@ components:
       items:
         $ref: "#/components/schemas/GpuBenchmarkRunData"
       type: array
+    GpuBenchmarkRunImportRequest:
+      description: The multipart body of a run import.
+      properties:
+        file:
+          description: The run's AIPerf summary file, `profile_export_aiperf.json`, from AIPerf 0.13 or later. Required.
+          example: "profile_export_aiperf.json"
+          format: binary
+          type: string
+      type: object
     GpuBenchmarkRunResponse:
       description: A GPU benchmark run.
       properties:
@@ -78129,6 +78147,18 @@ components:
       required:
         - data
       type: object
+    GpuBenchmarkRunSource:
+      description: "Who ran the run: `datadog` from Datadog's infrastructure, `cluster` in your cluster through its Private Action Runner, or `imported`: run by you and imported from its AIPerf summary."
+      enum:
+        - datadog
+        - cluster
+        - imported
+      example: datadog
+      type: string
+      x-enum-varnames:
+        - DATADOG
+        - CLUSTER
+        - IMPORTED
     GpuBenchmarkRunStatus:
       description: Status of a run. `queued`, `applying`, `running` and `collecting` are in progress; `completed`, `cancelled`, `failed`, `invalid` and `timeout` are final.
       enum:
@@ -224315,7 +224345,7 @@ paths:
       summary: List GPU benchmark datasets
       tags:
         - GPU Benchmarks
-      x-menu-order: 18
+      x-menu-order: 19
       x-permission:
         operator: OR
         permissions:
@@ -224416,7 +224446,7 @@ paths:
       summary: Create a GPU benchmark dataset
       tags:
         - GPU Benchmarks
-      x-menu-order: 19
+      x-menu-order: 20
       x-permission:
         operator: OR
         permissions:
@@ -224452,7 +224482,7 @@ paths:
       summary: Delete a GPU benchmark dataset
       tags:
         - GPU Benchmarks
-      x-menu-order: 21
+      x-menu-order: 22
       x-permission:
         operator: OR
         permissions:
@@ -224501,7 +224531,7 @@ paths:
       summary: Get a GPU benchmark dataset
       tags:
         - GPU Benchmarks
-      x-menu-order: 20
+      x-menu-order: 21
       x-permission:
         operator: OR
         permissions:
@@ -224580,7 +224610,7 @@ paths:
       summary: Complete a GPU benchmark dataset upload
       tags:
         - GPU Benchmarks
-      x-menu-order: 23
+      x-menu-order: 24
       x-permission:
         operator: OR
         permissions:
@@ -224668,7 +224698,7 @@ paths:
       summary: Upload a GPU benchmark dataset part
       tags:
         - GPU Benchmarks
-      x-menu-order: 22
+      x-menu-order: 23
       x-permission:
         operator: OR
         permissions:
@@ -224839,7 +224869,7 @@ paths:
       summary: Get a GPU benchmark run
       tags:
         - GPU Benchmarks
-      x-menu-order: 8
+      x-menu-order: 9
       x-permission:
         operator: OR
         permissions:
@@ -224928,7 +224958,7 @@ paths:
       summary: Cancel a GPU benchmark run
       tags:
         - GPU Benchmarks
-      x-menu-order: 9
+      x-menu-order: 10
       x-permission:
         operator: OR
         permissions:
@@ -225009,7 +225039,7 @@ paths:
       summary: Compare a GPU benchmark run
       tags:
         - GPU Benchmarks
-      x-menu-order: 10
+      x-menu-order: 11
       x-permission:
         operator: OR
         permissions:
@@ -225139,7 +225169,7 @@ paths:
       summary: Declare a run's endpoint configuration
       tags:
         - GPU Benchmarks
-      x-menu-order: 11
+      x-menu-order: 12
       x-permission:
         operator: OR
         permissions:
@@ -225226,7 +225256,7 @@ paths:
       summary: Get a GPU benchmark sweep
       tags:
         - GPU Benchmarks
-      x-menu-order: 14
+      x-menu-order: 15
       x-permission:
         operator: OR
         permissions:
@@ -225287,7 +225317,7 @@ paths:
       summary: Cancel a GPU benchmark sweep
       tags:
         - GPU Benchmarks
-      x-menu-order: 15
+      x-menu-order: 16
       x-permission:
         operator: OR
         permissions:
@@ -225360,7 +225390,7 @@ paths:
       summary: Compare a GPU benchmark sweep
       tags:
         - GPU Benchmarks
-      x-menu-order: 16
+      x-menu-order: 17
       x-permission:
         operator: OR
         permissions:
@@ -225418,7 +225448,7 @@ paths:
       summary: Test the connection to an endpoint
       tags:
         - GPU Benchmarks
-      x-menu-order: 17
+      x-menu-order: 18
       x-permission:
         operator: OR
         permissions:
@@ -225868,6 +225898,129 @@ paths:
       x-unstable: |-
         **Note**: This endpoint is in Preview and is subject to change.
         If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+  /api/v2/gpu/benchmarks/{benchmark_id}/runs/import:
+    post:
+      description: |-
+        Import a GPU inference benchmark that you ran yourself with NVIDIA AIPerf 0.13 or later.
+        Send its summary file, `profile_export_aiperf.json`, as the multipart field `file`. It can be
+        at most 16 MiB. The run is recorded as `completed` on the benchmark's current definition, with
+        `source` set to `imported`. Its `created_at` and `finished_at` are the file's `start_time` and
+        `end_time`. Imported runs have the summary's numbers only: no metrics during the run, request
+        distributions or captured deployment configuration. When the run settings match, comparing an
+        imported run with a run that was not imported reports `source_changed`, because they were
+        measured from different networks.
+
+        The file is refused if it is not an AIPerf summary, comes from a cancelled run, has no successful
+        request, or ends in the future. An organization can import the same file only once: importing it
+        again returns 409.
+      operationId: ImportGPUBenchmarkRun
+      parameters:
+        - $ref: "#/components/parameters/GpuBenchmarkIDPathParameter"
+      requestBody:
+        content:
+          multipart/form-data:
+            examples:
+              default:
+                value:
+                  file: profile_export_aiperf.json
+            schema:
+              $ref: "#/components/schemas/GpuBenchmarkRunImportRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        benchmark_id: 6f1c2d3e-4a5b-4c6d-8e7f-9a0b1c2d3e4f
+                        created_at: "2026-06-01T10:00:00Z"
+                        created_by: 3b7a9c2e-1d4f-4e8a-9b6c-5d2e1f0a8b7c
+                        definition_version: 1
+                        endpoint:
+                          model: meta-llama/Llama-3.1-8B-Instruct
+                          streaming: true
+                          url: https://inference.example.com/v1
+                        finished_at: "2026-06-01T10:03:02Z"
+                        imported_at: "2026-12-11T09:00:00Z"
+                        location:
+                          type: datadog
+                        max_duration_seconds: 600
+                        source: imported
+                        status: completed
+                        summary:
+                          itl_ms:
+                            p50: 11.2
+                            p90: 14.0
+                            p99: 18.3
+                          output_token_throughput: 1850.2
+                          request_throughput: 7.2
+                          total_token_throughput: 9020.7
+                          ttft_ms:
+                            p50: 210.5
+                            p90: 280.1
+                            p99: 344.0
+                        updated_at: "2026-12-11T09:00:00Z"
+                        workload:
+                          concurrency: 8
+                          dataset_entries: 1000
+                          input_tokens:
+                            mean: 1024
+                            stddev: 0
+                          output_tokens:
+                            mean: 1024
+                            stddev: 0
+                          request_count: 1000
+                          turns:
+                            mean: 1
+                            stddev: 0
+                          warmup_request_count: 10
+                      id: 0c1d2e3f-4a5b-4c6d-8e7f-a0b1c2d3e4f5
+                      type: gpu_benchmark_runs
+              schema:
+                $ref: "#/components/schemas/GpuBenchmarkRunResponse"
+          description: Created
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "403":
+          $ref: "#/components/responses/ForbiddenResponse"
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Conflict
+        "413":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Payload Too Large
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      summary: Import a GPU benchmark run
+      tags:
+        - GPU Benchmarks
+      x-menu-order: 8
+      x-permission:
+        operator: OR
+        permissions:
+          - gpu_benchmarks_write
+      x-unstable: |-
+        **Note**: This endpoint is in Preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
   /api/v2/gpu/benchmarks/{benchmark_id}/sweeps:
     get:
       description: List the load sweeps of a GPU inference benchmark, newest first, without their steps.
@@ -225945,7 +226098,7 @@ paths:
       summary: List the sweeps of a GPU benchmark
       tags:
         - GPU Benchmarks
-      x-menu-order: 12
+      x-menu-order: 13
       x-permission:
         operator: OR
         permissions:
@@ -226017,7 +226170,7 @@ paths:
       summary: Start a GPU benchmark sweep
       tags:
         - GPU Benchmarks
-      x-menu-order: 13
+      x-menu-order: 14
       x-permission:
         operator: OR
         permissions:
