@@ -2177,12 +2177,12 @@ menu:
       identifier: monitor_quality
     - name: Baseline Monitors
       url: monitors/baseline_monitors/
-      weight: 10
+      weight: 11
       parent: alerting
       identifier: monitor_baseline_monitors
     - name: Guides
       url: monitors/guide/
-      weight: 11
+      weight: 12
       parent: alerting
       identifier: alerting_guide
     - name: Service Level Objectives
