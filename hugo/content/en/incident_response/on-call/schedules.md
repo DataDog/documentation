@@ -28,7 +28,7 @@ The **Final Schedule** is composed of all layers. Lower layers take precedence o
 
 ### Maximum concurrent responders
 
-By default, only one person on a schedule is on call at a time: the person on the highest-priority layer with an active shift. Because lower layers take precedence over higher layers, the lowest layer in the schedule has the highest priority. To have more than one person on call at the same time, increase the schedule's maximum number of responders. Set it in the schedule editor when you create or edit a schedule, or through the `max_responders` field in the API.
+By default, only one person on a schedule is on call at a time: the person on the highest-priority layer with an active shift. Because lower layers take precedence over higher layers, the lowest layer in the schedule has the highest priority. To have more than one person on call at the same time, increase the schedule's maximum number of responders. Set it with {{< ui >}}Max concurrent responders{{< /ui >}} in the {{< ui >}}Final Schedule{{< /ui >}} section of the schedule editor when you create or edit a schedule, or through the `max_responders` field in the API.
 
 The setting accepts a value between 1 and the number of layers in the schedule, and no greater than 10. The default is 1.
 
