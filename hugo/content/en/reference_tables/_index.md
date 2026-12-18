@@ -49,7 +49,7 @@ further_reading:
 
 ## Overview
 
-Reference Tables allow you to combine custom metadata with information already in Datadog. You can define new entities like customer details, service names and information, or IP addresses by uploading a CSV or Parquet file containing a table of information. The entities are represented by a primary key in a Reference Table and the associated metadata.
+Reference Tables allow you to combine custom metadata with information already in Datadog. You can define new entities like customer details, service names and information, or IP addresses by uploading a CSV, Parquet, or NDJSON file containing a table of information. The entities are represented by a primary key in a Reference Table and the associated metadata.
 
 {{< img src="reference_tables/reference_table.png" alt="A reference table with data populated in the columns for org id, org name, parent org, account owner, and csm" style="width:100%;">}}
 
@@ -363,6 +363,7 @@ Manual uploads, cloud storage syncs, and the API support the following file form
 | ------ | -------------- | ------------------ |
 | CSV | `.csv` | `text/csv` |
 | Parquet (Preview) | `.parquet` | `application/vnd.apache.parquet` |
+| NDJSON (Preview) | `.ndjson` | `application/x-ndjson` |
 
 The format is set when you create the table. In the UI, Datadog detects the format from the file's extension when you upload or import the file. In the API, set the `content_type` field. If no format is set, the table uses CSV. The format is not read from the cloud storage object's metadata.
 
@@ -374,7 +375,15 @@ For a cloud storage sync, the format is fixed when you create the sync. If a lat
 Parquet support for Reference Tables is in Preview. To request access, contact <a href="/help/">Datadog Support</a>.
 {{< /callout >}}
 
-Create a Parquet table from a Parquet file. You cannot replace the data in an existing CSV table with a Parquet file.
+Create a Parquet table from a Parquet file. You cannot replace the data in an existing CSV or NDJSON table with a Parquet file.
+
+### NDJSON
+
+{{< callout url="#" btn_hidden="true" header="Preview" >}}
+NDJSON support for Reference Tables is in Preview. To request access, contact <a href="/help/">Datadog Support</a>.
+{{< /callout >}}
+
+Each line of an NDJSON file is a JSON object whose keys are the table's column names. Blank lines are skipped.
 
 ## Validation rules
 
