@@ -9,11 +9,11 @@ further_reading:
       text: "Reduce cloud storage costs and improve operational efficiency with Datadog Storage Monitoring"
 ---
 
-Advanced Monitoring for Amazon S3 collects prefix-level usage metrics from S3 Inventory reports and, optionally, S3 access logs. With [Cloud Cost Management][11], Advanced Monitoring also adds estimated storage costs by prefix and prefix-level storage recommendations. For what each product provides, see [Storage Costs][12].
+Advanced S3 Monitoring collects prefix-level metrics from S3 Inventory reports and S3 access logs, so you can break down storage usage and cost by key prefix, identify cold data, and act on cost-saving recommendations. With [Cloud Cost Management][124], Advanced Monitoring also adds estimated storage costs by prefix and prefix-level storage recommendations. For what each product provides, see [Storage Costs][128].
 
 ## Setup
 
-Set up Advanced Monitoring for Amazon S3 with one of the following methods:
+Set up Advanced S3 Monitoring with one of the following methods:
 
 - **CloudFormation**: A guided in-product setup that configures the AWS integration, enables S3 Inventory on the buckets you select, and optionally enables S3 access logs. A CloudFormation stack applies the changes to your AWS account.
 - **Terraform**: Use the official Datadog Storage Management Terraform module to configure inventory and access logs as code.
@@ -24,9 +24,9 @@ Set up Advanced Monitoring for Amazon S3 with one of the following methods:
 
 The in-product setup walks you through three steps: configuring an AWS account, selecting buckets and enabling S3 Inventory and access logs, and finishing setup. A CloudFormation stack applies the required changes in your AWS account.
 
-To start, open the [Amazon S3 integration tile][1] and go to the **Configure** tab. In the **Advanced Monitoring** section, click **Enable buckets**.
+To start, open the [Amazon S3 integration tile][101] and go to the **Configure** tab. In the **Advanced Monitoring** section, click **Enable buckets**.
 
-[1]: https://app.datadoghq.com/integrations?search=s3&integrationId=amazon-s3
+[101]: https://app.datadoghq.com/integrations?search=s3&integrationId=amazon-s3
 
 {{% collapse-content title="1. Configure AWS account" level="h3" expanded=false id="datadog-ui-step1" %}}
 
@@ -36,19 +36,16 @@ Choose whether to configure an AWS account that is already integrated with Datad
 - **Use connected AWS account**: Select the account, then confirm that **Resource collection** and **S3 metric collection** are enabled. Advanced Monitoring uses resource collection to discover S3 buckets and their existing inventory configurations.
 - **Add AWS account**: Integrate a new account with CloudFormation (recommended), Terraform, or manually. Setup creates the Datadog integration role and configures both metric and resource collection. To collect S3 access logs, enable **Deploy Log Forwarder and send S3 access logs to Datadog**.
 
-For a list of S3-related permissions used by resource collection, see [Resource collection][2] in the AWS integration page.
+For a list of S3-related permissions used by resource collection, see [Resource collection][102] in the AWS integration page.
 
-[2]: /integrations/amazon-web-services/#resource-collection
+[102]: /integrations/amazon-web-services/#resource-collection
 {{% /collapse-content %}}
 
 {{% collapse-content title="2. Configure Advanced S3 Monitoring" level="h3" expanded=false id="datadog-ui-step2" %}}
 
 In this step, select the buckets to monitor, set an inventory destination, and optionally enable access logs.
 
-<div class="alert alert-info">
-    - Source bucket: The S3 bucket you want to monitor with Advanced Monitoring. <br>
-    - Destination bucket: The bucket that stores inventory reports (one per AWS region, can be reused cross-account).
-</div>
+<div class="alert alert-info"><strong>Source bucket</strong>: The S3 bucket you want to monitor with Advanced Monitoring. <strong>Destination bucket</strong>: The bucket that stores inventory reports. Use one per AWS region; you can reuse it across accounts.</div>
 
 1. **Select AWS region**: Select the AWS region you want to configure. One region is configured per run; repeat the steps for each additional region.
 
@@ -62,7 +59,7 @@ In this step, select the buckets to monitor, set an inventory destination, and o
 
    - Select a destination bucket for access logs. You can use the same bucket as the inventory destination.
    - If a Datadog Log Forwarder is detected in the account, it is reused. Otherwise, the CloudFormation stack deploys a new forwarder.
-   - Forwarded access logs can be ingested without indexing if used only for Advanced Monitoring. See [exclusion filters][3] for details.
+   - Forwarded access logs can be ingested without indexing if used only for Advanced Monitoring. See [exclusion filters][103] for details.
 
    <div class="alert alert-warning">Forwarding S3 access logs to Datadog incurs Log Management ingestion costs. To minimize costs, use exclusion filters so logs are ingested but not indexed if used only for Advanced Monitoring. For details, see <a href="https://www.datadoghq.com/pricing/?product=log-management">Datadog Log Management pricing</a>.</div>
 
@@ -78,10 +75,10 @@ In this step, select the buckets to monitor, set an inventory destination, and o
 
 7. Track progress in the **Deployment Status** section. After the stack completes, click **Finish setup**.
 
-[3]: /logs/log_configuration/indexes/#exclusion-filters
+[103]: /logs/log_configuration/indexes/#exclusion-filters
 {{% /collapse-content %}}
 
-{{% collapse-content title="3. Finish Setup" level="h3" expanded=false id="datadog-ui-step3" %}}
+{{% collapse-content title="3. Finish setup" level="h3" expanded=false id="datadog-ui-step3" %}}
 
 It can take up to 24 hours for the first inventory reports to be generated and for data to appear. Click **Done** to return to the Amazon S3 integration tile.
 
@@ -91,7 +88,7 @@ It can take up to 24 hours for the first inventory reports to be generated and f
 
 {{% tab "Terraform" %}}
 
-Use the official [Datadog Storage Management Terraform module][1] to configure S3 Inventory and forward S3 access logs. The module:
+Use the official [Datadog Storage Management Terraform module][111] to configure S3 Inventory and forward S3 access logs. The module:
 
    - Configures the required permissions on the AWS integration IAM role.
    - Adds a bucket policy to allow Datadog to read inventory files from the destination bucket path.
@@ -105,7 +102,7 @@ To use the example below:
 - Replace `<DESTINATION_BUCKET_NAME>` with the name of the bucket that receives your inventory files.
 - Replace `<DATADOG_FORWARDER_FUNCTION_NAME>` with the name of your Datadog Forwarder Lambda function (only required if enabling access logs).
 
-For more options, see the [module documentation][1].
+For more options, see the [module documentation][111].
 
 ```hcl
 provider "aws" {
@@ -142,10 +139,10 @@ module "datadog_storage_management" {
 
 After enabling S3 Inventory, it can take up to 24 hours for the first inventory reports to be generated. To verify that inventories are being generated, go to your destination bucket in the AWS console and confirm that inventory files appear in the destination prefix you specified.
 
-After you confirm inventory files are present, verify Advanced Monitoring is enabled on your buckets. Open the [Amazon S3 integration tile][2], go to the **Configure** tab, and click **Settings** in the **Advanced Monitoring** section. Confirm that your buckets are listed.
+After you confirm inventory files are present, verify Advanced Monitoring is enabled on your buckets. Open the [Amazon S3 integration tile][112], go to the **Configure** tab, and click **Settings** in the **Advanced Monitoring** section. Confirm that your buckets are listed.
 
-[1]: https://registry.terraform.io/modules/DataDog/storage-management-datadog/aws/latest
-[2]: https://app.datadoghq.com/integrations?search=s3&integrationId=amazon-s3
+[111]: https://registry.terraform.io/modules/DataDog/storage-management-datadog/aws/latest
+[112]: https://app.datadoghq.com/integrations?search=s3&integrationId=amazon-s3
 
 {{% /tab %}}
 
@@ -201,24 +198,24 @@ To manually set up the required [Amazon S3 Inventory][206] and related configura
 
 For each bucket you want to monitor:
 1. Go to the [Amazon S3 buckets page][203] in the AWS console, and select the bucket.
-2. Navigate to the bucket's **Management** tab.
+2. Go to the bucket's **Management** tab.
 3. Click **Create inventory configuration**.
 4. Configure the following settings:
    - Set a configuration name
    - (Optional) Specify a source bucket prefix
    - **Object versions**: Datadog recommends selecting **Include all versions** (required to see non-current version metrics)
 
-     {{< img src="integrations/guide/storage_monitoring/all-versions.png" alt="Select destination buckets for enabling Storage Monitoring" responsive="true">}}
-   - **Destination**: Select the common destination bucket for inventory files in your AWS account. For example, if the bucket is named `destination-bucket`, enter `s3://your-destination-bucket`
+     {{< img src="integrations/guide/storage_monitoring/all-versions.png" alt="S3 Inventory configuration with Include all versions selected" responsive="true">}}
+   - **Destination**: Select the common destination bucket for inventory files in your AWS account. For example, if the bucket is named `destination-bucket`, enter `s3://destination-bucket`
 
-      **Note**: Add the destination prefix you chose in step 1. Use the same value that you register with Datadog in the post-setup step.
+      **Note**: Add the destination prefix you chose when you created the destination bucket. Use the same value that you register with Datadog in the post-setup step.
    - **Frequency**: Datadog recommends choosing **Daily**. This setting determines how often your prefix-level metrics are updated in Datadog
    - **Output format**: CSV
    - **Status**: Enabled
    - **Server-side encryption**: Don't specify an encryption key
    - Select all the available **Additional metadata fields**. Minimally, the following fields are required:
 
-     {{< img src="integrations/guide/storage_monitoring/metadata.png" alt="Additional metadata fields. Size, Last modified, Multipart upload, Replication status, Encryption, Object ACL, Storage class, Intelligent-Tiering: Access tier, ETag, and Checksum function are all selected. Bucket key status, Object owner, and All Object Lock configurations are unselected." responsive="true">}}
+     {{< img src="integrations/guide/storage_monitoring/metadata.png" alt="Additional metadata fields. Size, Last modified, Multipart upload, Replication status, Encryption, Object ACL, Storage class, Intelligent-Tiering: Access tier, ETag, and Checksum function are all selected. Bucket key status, Object owner, and All Object Lock configurations are unselected" responsive="true">}}
 
 **Note**: Review [Amazon S3 pricing][204] for costs related to inventory generation.
 
@@ -228,7 +225,7 @@ For each bucket you want to monitor:
 
 {{% collapse-content title="4. Enable S3 access logs (optional)" level="h3" expanded=false id="manual-setup-step4" %}}
 
-To get prefix-level access metrics including request counts, server-side latency, and cold data identification, enable S3 server access logging on your source buckets and forward those logs to Datadog. For step-by-step instructions, see [Enable S3 access logs][208] in the Amazon S3 integration documentation.
+To get prefix-level access metrics including request counts, server-side latency, and cold data identification, enable S3 server access logging on your source buckets and forward those logs to Datadog. For step-by-step instructions, see [Enable S3 access logs][208] on this page.
 
 <div class="alert alert-warning">Forwarding S3 access logs to Datadog incurs Log Management ingestion costs. To minimize costs, use exclusion filters so logs are ingested but not indexed if used only for Advanced Monitoring. For details, see <a href="https://www.datadoghq.com/pricing/?product=log-management">Datadog Log Management pricing</a>.</div>
 
@@ -279,23 +276,25 @@ A `200` response confirms Advanced Monitoring is enabled for the destination buc
 
 To verify your setup:
 1. Wait for the first inventory report to generate (up to 24 hours for daily inventories).
-2. Open the [Amazon S3 integration tile][3], go to the **Configure** tab, and click **Settings** in the **Advanced Monitoring** section. Confirm that the buckets you configured appear in the bucket table when **Monitored Buckets** is selected.
+2. Open the [Amazon S3 integration tile][121], go to the **Configure** tab, and click **Settings** in the **Advanced Monitoring** section. Confirm that the buckets you configured appear in the bucket table when **Monitored Buckets** is selected.
+
+
 
 ### Best practices
 
 Follow these best practices to optimize your Advanced S3 Monitoring setup:
 - **Configure lifecycle policies for inventory destination buckets**: S3 Inventory reports are generated daily and stored in your destination bucket. To prevent old inventory files from accumulating and incurring storage costs, add a lifecycle policy to automatically delete inventory reports older than three days.
 
-- **Configure life cycle policies for S3 access logs**: If you have enabled S3 access logs for prefix-level request metrics, the raw log files accumulate in your destination bucket. After these logs are forwarded to Datadog, the raw files are no longer needed for Advanced Monitoring. To automatically delete access log files after forwarding to Datadog, add a life cycle rule.
+- **Configure lifecycle policies for S3 access logs**: If you have enabled S3 access logs for prefix-level request metrics, the raw log files accumulate in your destination bucket. After these logs are forwarded to Datadog, the raw files are no longer needed for Advanced Monitoring. To automatically delete access log files after forwarding to Datadog, add a lifecycle rule.
 
   **Note**: Before enabling automatic deletion, verify that there are no compliance or audit requirements in your organization that mandate retaining raw S3 access logs for a specific period.
 
-- **Create exclusion filters for S3 access logs**: If S3 access logs are forwarded to Datadog only for Advanced Monitoring and don't need to be indexed for search or analytics, add an [exclusion filter][4] to keep them out of indexed log volume.
+- **Create exclusion filters for S3 access logs**: If S3 access logs are forwarded to Datadog only for Advanced Monitoring and don't need to be indexed for search or analytics, add an [exclusion filter][122] to keep them out of indexed log volume.
 
 ### Troubleshooting
 
-If you don't see data for buckets you set up for Advanced Monitoring, open the [Amazon S3 integration tile][9], go to the **Configure** tab, and click **Settings** in the **Advanced Monitoring** section. The Settings page shows all configured buckets, their inventory and logging status, and any configuration errors, along with steps to fix them.
-If you have any questions, [contact Datadog][1].
+If you don't see data for buckets you set up for Advanced Monitoring, open the [Amazon S3 integration tile][126], go to the **Configure** tab, and click **Settings** in the **Advanced Monitoring** section. The Settings page shows all configured buckets, their inventory and logging status, and any configuration errors, along with steps to fix them.
+If you have any questions, [contact Datadog][123].
 
 ## Identify and act on cost savings with Bits Chat
 
@@ -310,25 +309,25 @@ With the `storage` skill enabled for Bits Chat, you can:
 
 - **Find the biggest savings opportunities**: Ask natural language questions to surface the highest-impact prefixes, storage classes, or buckets where lifecycle changes would reduce costs the most.
 - **Create reports through Notebooks**: Generate a Datadog Notebook summarizing findings, estimated savings, and recommended actions for your team to review and share.
-- **Implement changes**: Get step-by-step guidance with [Bits Code][10] to apply lifecycle policies, transition objects to cheaper storage tiers, or expire non-current versions in the prefixes with the highest savings potential.
+- **Implement changes**: Get step-by-step guidance with [Bits Code][127] to apply lifecycle policies, transition objects to cheaper storage tiers, or expire non-current versions in the prefixes with the highest savings potential.
 
 
 ## Visualize granular S3 usage with inventory metrics
 
-An out-of-the-box [S3 dashboard template][8] is available to help you visualize the below metrics. You can clone and customize it to fit your needs.
+An out-of-the-box [S3 dashboard template][125] is available to help you visualize the following metrics. You can clone and customize it to fit your needs.
 
-| Metric Name                                            | Notable Tags                                                                                  | Description                                                                                                                                    |
+| Metric name                                            | Notable tags                                                                                  | Description                                                                                                                                    |
 |--------------------------------------------------------|-----------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------|
-| aws.s3.inventory.total_prefix_size                     | `bucketname`, `prefix`, `region`, `storagetype`, `extension`, `delete_marker`, `is_latest`    | Total amount of data, in bytes, stored in a prefix.                                                                                            |
-| aws.s3.inventory.average_prefix_size                   | `bucketname`, `prefix`, `region`                                                              | Average object size, in bytes, for objects in a prefix.                                                                                        |
-| aws.s3.inventory.prefix_object_count                   | `bucketname`, `prefix`, `region`, `storagetype`, `extension`, `delete_marker`, `is_latest`    | The total number of objects stored in a prefix.                                                                                                |
-| aws.s3.inventory.prefix_object_count.levels            | `bucketname`, `prefixN*`, `region`, `storagetype`, `extension`, `delete_marker`               | Object counts aggregated to hierarchical prefix levels, used for treemap visualizations.                                                       |
-| aws.s3.inventory.total_prefix_size.levels              | `bucketname`, `prefixN*`, `region`, `storagetype`, `extension`, `delete_marker`               | Prefix size aggregated to hierarchical prefix levels, used for treemap visualizations.                                                         |
-| aws.s3.inventory.prefix_age_days                       | `bucketname`, `prefix`, `region`                                                              | Age, in days, of the oldest object in the bucket or prefix.                                                                                    |
-| aws.s3.inventory.prefix_small_file_size                | `bucketname`, `prefix`, `region`, `storagetype`                                               | Total size, in bytes, of objects smaller than 128KB in a prefix. Helps identify overhead costs on storage tiers like Glacier and Standard-IA.   |
-| aws.s3.inventory.prefix_small_file_count               | `bucketname`, `prefix`, `region`, `storagetype`                                               | Number of objects smaller than 128KB in a prefix. Helps identify overhead costs on storage tiers like Glacier and Standard-IA.                   |
-| aws.s3.inventory.access_logs.total_requests_by_method  | `bucketname`, `prefix`, `region`, `method`                                                    | Total number of requests for objects in a prefix, optionally split by request method (for example, GET or PUT). Requires S3 access logs in Datadog.   |
-| aws.s3.inventory.access_logs.request_latency_by_method | `bucketname`, `prefix`, `region`, `method`                                                    | Server response time for requests in a prefix, optionally split by request method. Requires S3 access logs in Datadog.                          |
+| `aws.s3.inventory.total_prefix_size`                   | `bucketname`, `prefix`, `region`, `storagetype`, `extension`, `delete_marker`, `is_latest`    | Total amount of data, in bytes, stored in a prefix.                                                                                            |
+| `aws.s3.inventory.average_prefix_size`                 | `bucketname`, `prefix`, `region`                                                              | Average object size, in bytes, for objects in a prefix.                                                                                        |
+| `aws.s3.inventory.prefix_object_count`                 | `bucketname`, `prefix`, `region`, `storagetype`, `extension`, `delete_marker`, `is_latest`    | The total number of objects stored in a prefix.                                                                                                |
+| `aws.s3.inventory.prefix_object_count.levels`          | `bucketname`, `prefixN*`, `region`, `storagetype`, `extension`, `delete_marker`               | Object counts aggregated to hierarchical prefix levels, used for treemap visualizations.                                                       |
+| `aws.s3.inventory.total_prefix_size.levels`            | `bucketname`, `prefixN*`, `region`, `storagetype`, `extension`, `delete_marker`               | Prefix size aggregated to hierarchical prefix levels, used for treemap visualizations.                                                         |
+| `aws.s3.inventory.prefix_age_days`                     | `bucketname`, `prefix`, `region`                                                              | Age, in days, of the oldest object in the bucket or prefix.                                                                                    |
+| `aws.s3.inventory.prefix_small_file_size`              | `bucketname`, `prefix`, `region`, `storagetype`                                               | Total size, in bytes, of objects smaller than 128 KB in a prefix. Helps identify overhead costs on storage tiers like Glacier and Standard-IA.   |
+| `aws.s3.inventory.prefix_small_file_count`             | `bucketname`, `prefix`, `region`, `storagetype`                                               | Number of objects smaller than 128 KB in a prefix. Helps identify overhead costs on storage tiers like Glacier and Standard-IA.                   |
+| `aws.s3.inventory.access_logs.total_requests_by_method` | `bucketname`, `prefix`, `region`, `method`                                                    | Total number of requests for objects in a prefix, optionally split by request method (for example, GET or PUT). Requires S3 access logs in Datadog.   |
+| `aws.s3.inventory.access_logs.request_latency_by_method` | `bucketname`, `prefix`, `region`, `method`                                                    | Server response time for requests in a prefix, optionally split by request method. Requires S3 access logs in Datadog.                          |
 
   *`prefixN` refers to prefix levels such as `prefix0`, `prefix1`, `prefix2`, and so on.
 
@@ -339,23 +338,31 @@ An out-of-the-box [S3 dashboard template][8] is available to help you visualize 
   **Note:** For the most accurate monitoring and visualization, include all object versions to see non-current object recommendations or metrics.
 
 
-## Act on optimizations with storage recommendations
+## Act on optimizations with Advanced S3 Monitoring recommendations
 
-With [Cloud Cost Management][11], Advanced Monitoring adds prefix-level storage recommendations to [Cloud Cost Recommendations][13], such as moving rarely accessed data to Infrequent Access and cleaning up old object versions. Potential savings are estimated using AWS list prices. To open them, click **View cost optimization recs in CCM** in the **Advanced Monitoring** section of the Amazon S3 integration tile.
+With [Cloud Cost Management][124], Advanced Monitoring adds prefix-level recommendations for reducing S3 storage costs to [Cloud Cost Recommendations][129], and you can track actual savings from optimizations. Potential savings are estimated using AWS list prices. To open them, click **View cost optimization recs in CCM** in the **Advanced Monitoring** section of the Amazon S3 integration tile.
 
-Some recommendations have additional requirements:
+Recommendations run daily and refresh automatically.
+
+### Prerequisites
+To see recommendations:
+- Set up [Cloud Cost Management][124] for AWS.
+- Configure S3 buckets for Advanced Monitoring by following the steps in the [Setup](#setup) section.
 - To see recommendations for moving infrequently accessed data to cheaper tiers by prefix, enable and forward S3 access logs to Datadog (Datadog Log Management fees apply).
-- To see recommendations for noncurrent object versions, include all object versions in the S3 Inventory configuration.
+- To see recommendations for identifying non-current versions in prefixes, include "All versions" as part of the S3 Inventory configuration.
 
-For the full list of recommendations that use Advanced Monitoring data, see [Storage Costs][12].
+### Available recommendations
+- Transition S3 objects to Infrequent Access by Prefix
+- Transition old Standard-class data
+- Clean up old versions to reduce storage costs
+- Reduce small file count to reduce storage costs
 
-
-[1]: mailto:storage-monitoring@datadoghq.com
-[3]: https://app.datadoghq.com/integrations?search=s3&integrationId=amazon-s3
-[4]: /logs/log_configuration/indexes/#exclusion-filters
-[8]: https://app.datadoghq.com/dash/integration/32296/storage-management-for-amazon-s3
-[9]: https://app.datadoghq.com/integrations?search=s3&integrationId=amazon-s3
-[10]: https://docs.datadoghq.com/bits_ai/bits_code/
-[11]: /cloud_cost_management/
-[12]: /cloud_cost_management/storage_costs/
-[13]: /cloud_cost_management/recommendations/
+[123]: mailto:storage-monitoring@datadoghq.com
+[121]: https://app.datadoghq.com/integrations?search=s3&integrationId=amazon-s3
+[122]: /logs/log_configuration/indexes/#exclusion-filters
+[124]: /cloud_cost_management/
+[125]: https://app.datadoghq.com/dash/integration/32296/storage-management-for-amazon-s3
+[126]: https://app.datadoghq.com/integrations?search=s3&integrationId=amazon-s3
+[127]: /bits_ai/bits_code/
+[128]: /cloud_cost_management/storage_costs/
+[129]: /cloud_cost_management/recommendations/
