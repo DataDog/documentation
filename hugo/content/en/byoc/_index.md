@@ -21,7 +21,7 @@ Use BYOC to:
 
 {{< whatsnext desc="BYOC is available for these products:">}}
   {{< nextlink href="/byoc-logs/" >}}BYOC for Logs: Store and search logs in your own cloud account{{< /nextlink >}}
-  {{< nextlink href="/byoc-apm/" >}}BYOC for APM (Preview): Store and query spans in your own cloud account{{< /nextlink >}}
+  {{< nextlink href="/byoc-apm/" >}}BYOC for APM (Preview): Store and query spans in your own cloud account. Trace metrics and profiles stay in Datadog.{{< /nextlink >}}
 {{< /whatsnext >}}
 
 ## Further reading
