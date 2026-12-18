@@ -358,6 +358,8 @@ To see recommendations:
 - Clean up old versions to reduce storage costs
 - Reduce small file count to reduce storage costs
 
+For the full list of storage recommendations and their prerequisites, see [Cloud Cost Recommendations][129].
+
 [123]: mailto:storage-monitoring@datadoghq.com
 [121]: https://app.datadoghq.com/integrations?search=s3&integrationId=amazon-s3
 [122]: /logs/log_configuration/indexes/#exclusion-filters
