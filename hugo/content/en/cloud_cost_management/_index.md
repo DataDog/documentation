@@ -168,4 +168,4 @@ You can also ask Bits Chat to run a [savings analysis][12] on a team, service, o
 [11]: /help/
 [12]: /cloud_cost_management/cloud_cost_skill/#savings-analysis
 [13]: /cloud_cost_management/recommendations/
-[14]: /cloud_cost_management/reporting/storage/
+[14]: /cloud_cost_management/storage_costs/

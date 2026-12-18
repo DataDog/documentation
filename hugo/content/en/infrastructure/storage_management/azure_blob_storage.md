@@ -1,6 +1,5 @@
 ---
 title: Advanced Monitoring for Azure Blob Storage
-private: true
 further_reading:
     - link: "https://www.datadoghq.com/blog/datadog-storage-monitoring/"
       tag: "Blog"
@@ -156,4 +155,4 @@ To verify your setup:
 
 [1]: https://app.datadoghq.com/integrations?integrationId=azure-blob-storage
 [2]: /cloud_cost_management/
-[3]: /cloud_cost_management/reporting/storage/
+[3]: /cloud_cost_management/storage_costs/
