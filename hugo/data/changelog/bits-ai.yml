@@ -37,3 +37,10 @@ entries:
       - ListInvestigations
       - TriggerInvestigation
     title: Use JSONAPIErrorResponse for 429 TooManyRequestsResponse schemas
+  - change_type: added
+    date: '2026-12-14'
+    link: https://github.com/DataDog/documentation/pull/42621
+    operations:
+      - ResumeInvestigation
+      - SteerInvestigation
+    title: Add steer and resume Bits AI investigation endpoints
