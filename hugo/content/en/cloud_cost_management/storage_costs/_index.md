@@ -23,8 +23,6 @@ further_reading:
 
 Storage Costs in Cloud Cost Management shows what you spend on cloud storage and where that spend comes from, across Amazon S3, Azure Storage, Google Cloud Storage, and BigQuery. View storage spend by bucket or storage account, break it down into storage, request, and data transfer costs, and act on storage recommendations.
 
-For Amazon S3 and Azure Blob Storage, add **Advanced Monitoring** to break storage costs down by prefix and receive prefix-level storage recommendations.
-
 ## Prerequisites
 
 To use Storage Costs, set up [Cloud Cost Management][1] for at least one of the following providers:
