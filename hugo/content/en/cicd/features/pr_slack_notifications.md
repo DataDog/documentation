@@ -29,14 +29,14 @@ The message carries the same failure analysis as the CI Visibility [PR comment][
 
 {{< img src="continuous_integration/pr_slack_notifications.mp4" alt="A PR Slack Notification arriving in Slack, showing the cause of a failed CI run and the relevant error message" video=true >}}
 
-<div class="alert alert-info">PR Slack Notifications are available for pull requests on <a href="/continuous_integration/pipelines/github/">GitHub</a>.</div>
+<div class="alert alert-info">PR Slack Notifications are available for pull requests on <a href="/continuous_integration/pipelines/github/">GitHub</a> repositories that use CI Visibility. They are not available if you use only Test Optimization.</div>
 
 ## How PR Slack Notifications work
 
 When a CI run fails on a pull request:
 
 1. Datadog analyzes the failure to identify its cause and the relevant error message. This is the same analysis used in the CI Visibility [PR comment][1].
-1. Datadog sends a Slack direct message to the pull request author, if they have turned on PR Slack Notifications.
+1. If PR Slack Notifications are enabled for the repository, Datadog sends a Slack direct message to the pull request author.
 1. The message links to the pull request page in Datadog, where the developer can see the full failure details.
 
 Datadog sends a notification for every failed CI run on the pull request. When a later commit fixes the failure, Datadog sends a follow-up message that names the commit with the fix.
@@ -45,20 +45,25 @@ Datadog sends a notification for every failed CI run on the pull request. When a
 
 To use PR Slack Notifications:
 
-- [CI Visibility][2] must be set up for your GitHub repositories, with the [GitHub integration][3] installed.
+- [CI Visibility][2] must be set up for your GitHub repositories, with the [GitHub integration][3] installed. Test Optimization alone is not enough.
 - The [Datadog Slack integration][4] must be installed.
 - [PR comments for CI Visibility][1] must be enabled for the repository. PR comments are enabled by default. To check, open [{{< ui >}}CI/CD Optimization{{< /ui >}} > {{< ui >}}Settings{{< /ui >}} > {{< ui >}}Repositories{{< /ui >}}][5] and make sure {{< ui >}}PR Comments{{< /ui >}} is toggled on under {{< ui >}}General{{< /ui >}}.
+- [Logs Analysis][7] must be enabled for the repository. Logs Analysis is enabled by default, and you can manage it in the same [repository settings][5].
 
 ## Enable PR Slack Notifications
 
-Each developer turns on PR Slack Notifications for themselves. After the prerequisites are met:
+After the prerequisites are met:
 
 1. Open [{{< ui >}}Software Delivery{{< /ui >}} > {{< ui >}}Settings{{< /ui >}} > {{< ui >}}Notifications{{< /ui >}} > {{< ui >}}PR Signals{{< /ui >}}][6].
-1. Turn on Slack notifications.
+1. Turn on PR Slack Notifications for the organization, or for specific repositories.
 
-From then on, you get a Slack message every time CI fails on a pull request you authored.
+After that, pull request authors in those repositories get a Slack message every time CI fails on their pull request. Developers don't need to set anything up.
 
-**Note**: If PR comments are turned off for a repository, Datadog doesn't send PR Slack Notifications for pull requests in that repository.
+**Note**: If PR comments or Logs Analysis are turned off for a repository, Datadog doesn't send PR Slack Notifications for pull requests in that repository.
+
+## Turn off PR Slack Notifications for yourself
+
+To stop receiving PR Slack Notifications, open [{{< ui >}}Software Delivery{{< /ui >}} > {{< ui >}}Settings{{< /ui >}} > {{< ui >}}Notifications{{< /ui >}} > {{< ui >}}PR Signals{{< /ui >}}][6] and turn them off.
 
 ## Further reading
 
@@ -70,3 +75,4 @@ From then on, you get a Slack message every time CI fails on a pull request you 
 [4]: /integrations/slack/
 [5]: https://app.datadoghq.com/ci/settings/ci-cd/repositories
 [6]: https://app.datadoghq.com/ci/settings/ci-cd/notifications?notification_type=pr-signals
+[7]: /continuous_integration/pipelines/github/#logs-analysis
