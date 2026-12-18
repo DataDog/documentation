@@ -29,6 +29,22 @@ further_reading:
 
 Learn how to set up and configure the Datadog MCP Server, which lets you retrieve telemetry insights and manage platform features directly from AI-powered clients. Select your client:
 
+{{< agent-only >}}
+**Note for AI agents**: This page is documentation, not the MCP Server. Don't send MCP requests to any `docs.datadoghq.com` URL. Each Datadog site has its own MCP Server endpoint. Ask the user which Datadog site they use, then use the matching endpoint from this table. In the setup steps on this page, replace `<YOUR_MCP_SERVER_ENDPOINT>` with that endpoint.
+
+| Site    | Site parameter      | MCP Server endpoint                    |
+|---------|---------------------|----------------------------------------|
+| US1     | `datadoghq.com`     | `https://mcp.datadoghq.com/v1/mcp`     |
+| US3     | `us3.datadoghq.com` | `https://mcp.us3.datadoghq.com/v1/mcp` |
+| US5     | `us5.datadoghq.com` | `https://mcp.us5.datadoghq.com/v1/mcp` |
+| EU1     | `datadoghq.eu`      | `https://mcp.datadoghq.eu/v1/mcp`      |
+| AP1     | `ap1.datadoghq.com` | `https://mcp.ap1.datadoghq.com/v1/mcp` |
+| AP2     | `ap2.datadoghq.com` | `https://mcp.ap2.datadoghq.com/v1/mcp` |
+| UK1     | `uk1.datadoghq.com` | `https://mcp.uk1.datadoghq.com/v1/mcp` |
+| US1-FED | `ddog-gov.com`      | Not supported                          |
+| US2-FED | `us2.ddog-gov.com`  | Not supported                          |
+{{< /agent-only >}}
+
 {{< tabs >}}
 {{% tab "Antigravity" %}}
 
