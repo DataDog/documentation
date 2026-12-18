@@ -5363,7 +5363,7 @@ menu:
       url: byoc-apm/
       parent: byoc
       identifier: byoc_apm
-      weight: 3
+      weight: 2
     - name: Continuous Profiler
       url: profiler/
       pre: profiling-1
@@ -8324,7 +8324,7 @@ menu:
       url: byoc-logs/
       parent: byoc
       identifier: cloudprem
-      weight: 2
+      weight: 1
     - name: Introduction
       url: /byoc-logs/introduction/
       parent: cloudprem
