@@ -521,20 +521,6 @@ If you use API and application key authentication, authentication errors usually
 
 Make sure you ran `npm run upload` (not `npm run build`), and that `dryRun` in `vite.config.ts` is not set to `true`.
 
-### App doesn't appear after you merge a pull request
-
-If your app doesn't appear in the [App list][1] after you merge a Bits Code pull request, check the deployment workflow in GitHub. On your repository's **Actions** tab, open the latest **Deploy affected apps** workflow run.
-
-If the run failed with `Input required and not supplied: datadog-api-key`, the repository is missing its Datadog keys. To fix it:
-
-1. In the Datadog organization where you want to publish the app, create an API key and an application key with [Actions API Access][7] enabled.
-1. Run the following command, and enter the keys when prompted:
-   ```shell
-   npm create @datadog/apps@latest -- --set-secrets --github-repo <OWNER>/<REPOSITORY> --site <DATADOG_SITE>
-   ```
-   Replace `<DATADOG_SITE>` with your Datadog site, such as `{{< region-param key="dd_site" >}}`. The command stores the keys as the `DATADOG_API_KEY` and `DATADOG_APP_KEY` repository secrets. It requires the [GitHub CLI][6] (`gh`), signed in to your GitHub account.
-1. In GitHub, open the failed workflow run and click **Re-run failed jobs**.
-
 ### Node.js version errors during scaffolding
 
 The scaffolding tool requires Node.js 20.19 or later, or 22.13 or later. Node.js 21 and Node.js 22 releases earlier than 22.13 are not supported. If you see errors even on a supported version, upgrade to Node.js 22 or later. Use a version manager such as [nvm][32], [Volta][33], or [fnm][34], or download from the [Node.js website][35].
