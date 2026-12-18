@@ -209116,6 +209116,10 @@ paths:
       tags:
         - Error Tracking
       x-menu-order: 2
+      x-permission:
+        operator: AND
+        permissions:
+          - error_tracking_read
   /api/v2/error-tracking/issues/{issue_id}/assignee:
     delete:
       description: Remove the assignee of an issue by `issue_id`.
@@ -209147,6 +209151,13 @@ paths:
       tags:
         - Error Tracking
       x-menu-order: 5
+      x-permission:
+        operator: AND
+        permissions:
+          - error_tracking_read
+          - error_tracking_write
+          - cases_read
+          - cases_write
     put:
       description: Update the assignee of an issue by `issue_id`.
       operationId: UpdateIssueAssignee
@@ -209205,6 +209216,13 @@ paths:
       tags:
         - Error Tracking
       x-menu-order: 4
+      x-permission:
+        operator: AND
+        permissions:
+          - error_tracking_read
+          - error_tracking_write
+          - cases_read
+          - cases_write
   /api/v2/error-tracking/issues/{issue_id}/impact:
     get:
       description: |-
@@ -209446,6 +209464,11 @@ paths:
       tags:
         - Error Tracking
       x-menu-order: 3
+      x-permission:
+        operator: AND
+        permissions:
+          - error_tracking_read
+          - error_tracking_write
   /api/v2/error-tracking/issues/{issue_id}/team_owners:
     post:
       description: |-
