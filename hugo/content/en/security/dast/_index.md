@@ -14,7 +14,7 @@ Datadog Dynamic Application Security Testing (DAST) runs automated security test
 
 DAST helps application security and engineering teams:
 
-- Test deployed APIs for common injection, access control, and configuration issues.
+- Test deployed APIs for security issues covered by the selected framework.
 - Test authenticated endpoints with configured API identities.
 - Review findings with evidence and remediation guidance.
 
@@ -32,15 +32,9 @@ For example, select a service and environment, configure an API identity, and ch
 
 ### Test coverage
 
-Examples of test areas include:
+The selected framework determines which security tests are available. Review the test list and confirm with the preview team which vulnerability classes are in scope for your evaluation.
 
-| Test area | Examples |
-| --- | --- |
-| Injection and request handling | SQL injection, server-side request forgery, and open redirects |
-| Authentication and authorization | Authentication bypass and broken object-level authorization |
-| API configuration and data exposure | CORS configuration, sensitive file exposure, and information disclosure |
-
-Available tests depend on the selected framework and the target configuration. A framework selection does not mean that every endpoint or every security requirement is tested.
+Available tests also depend on the target configuration. A framework selection does not mean that every endpoint or every security requirement is tested.
 
 ## Before you begin
 
@@ -56,7 +50,9 @@ Security tests send requests to your application and may exercise operations tha
 
 ## Configure your first scan
 
-After DAST access is enabled:
+After DAST access is enabled, confirm the scan configuration workflow for your organization with the preview team.
+
+If **Create Scan** is available, use the following workflow:
 
 1. Open **Security Testing** in Datadog and select **Create Scan**.
 2. **Choose targets.** Select the relevant services, environments, and API endpoints, or use an OpenAPI definition. Confirm that the base URL points to the environment you intend to test.
@@ -103,6 +99,6 @@ Use the Offensive Security product preview form to request access to DAST. Speci
 
 Preview access is subject to approval.
 
-{{< beta-callout header="Evaluate DAST with your team" url="https://www.datadoghq.com/product-preview/offensive-security-dast-ai-red-teaming/" >}}
+{{< beta-callout header="Evaluate DAST" url="https://www.datadoghq.com/product-preview/offensive-security-dast-ai-red-teaming/" >}}
 Request access to evaluate DAST with your team.
 {{< /beta-callout >}}
