@@ -687,7 +687,7 @@ Sets the execution order of all retention filters in your organization. A span i
 ### `delete_apm_retention_filter`
 *Toolset: **apm***\
 *Permissions Required: `APM Retention Filters Read` and `APM Retention Filters Write`*\
-Permanently deletes a retention filter by ID. Spans that only this filter matched are no longer indexed, and recreating the filter doesn't restore them. To pause a filter instead, disable it with `update_apm_retention_filter`. Default filters can't be deleted. The tool requires explicit confirmation before it deletes the filter.
+Permanently deletes a retention filter by ID. New spans that only this filter matched are no longer indexed, and recreating the filter doesn't restore spans dropped in the meantime. Spans the filter already indexed don't change. To pause a filter instead, disable it with `update_apm_retention_filter`. Default filters can't be deleted. The tool requires explicit confirmation before it deletes the filter.
 
 - Delete the `staging-debug` retention filter.
 
