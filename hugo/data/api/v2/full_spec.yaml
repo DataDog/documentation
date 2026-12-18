@@ -113832,6 +113832,18 @@ components:
             description: The ID of a component whose output is used as input for this destination.
             type: string
           type: array
+        routes:
+          description: |-
+            A list of routing rules that forward matching metrics to Datadog organizations
+            using dedicated API keys. Each metric is sent to every route whose `include` query
+            it matches. When one or more routes are configured, metrics that match no route are
+            dropped and are not sent to the Worker's own organization.
+            Requires Observability Pipelines Worker 2.27.0 or later.
+          example: [{"api_key_key": "API_KEY_IDENTIFIER", "include": "tags:(env\\:prod)", "name": "Production metrics", "route_id": "datadog-metrics-route-us1", "site": "us1"}]
+          items:
+            $ref: "#/components/schemas/ObservabilityPipelineDatadogMetricsDestinationRoute"
+          maxItems: 100
+          type: array
         type:
           $ref: "#/components/schemas/ObservabilityPipelineDatadogMetricsDestinationType"
       required:
@@ -113840,6 +113852,49 @@ components:
         - inputs
       type: object
       x-pipeline-types: [metrics]
+    ObservabilityPipelineDatadogMetricsDestinationRoute:
+      description: |-
+        Defines how the `datadog_metrics` destination routes matching metrics to a Datadog
+        organization using a specific API key.
+      properties:
+        api_key_key:
+          description: Name of the environment variable or secret that stores the Datadog API key used by this route.
+          example: API_KEY_IDENTIFIER
+          pattern: "^[A-Za-z0-9_]+$"
+          type: string
+        include:
+          description: |-
+            A Datadog metrics search query on metric name and tags that determines which
+            metrics are forwarded using this route. Query the `name` and `tags` fields, for
+            example `name:checkout.*` or `tags:(env\:prod)`. A bare tag query such as `env:prod`
+            matches no metrics. This destination can also receive metrics from a Generate
+            Metrics processor in `logs` and `traces` pipelines. The query uses metrics search
+            syntax there too, even in a `logs` pipeline that uses the legacy search syntax.
+          example: "tags:(env\\:prod)"
+          type: string
+        name:
+          description: A human-readable name for this route.
+          example: Production metrics
+          maxLength: 128
+          type: string
+        route_id:
+          description: |-
+            Unique identifier for this route. It must be unique across the pipeline,
+            including other component IDs and route IDs.
+          example: datadog-metrics-route-us1
+          type: string
+        site:
+          description: |-
+            Datadog site key where matching metrics are sent, for example `us1` or `eu`
+            (case-insensitive). See [Datadog Sites](https://docs.datadoghq.com/getting_started/site/).
+          example: us1
+          type: string
+      required:
+        - route_id
+        - include
+        - site
+        - api_key_key
+      type: object
     ObservabilityPipelineDatadogMetricsDestinationType:
       default: datadog_metrics
       description: The destination type. The value should always be `datadog_metrics`.

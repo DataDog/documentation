@@ -1,0 +1,59 @@
+{
+  "data": {
+    "attributes": {
+      "config": {
+        "pipeline_type": "metrics",
+        "destinations": [
+          {
+            "id": "datadog-metrics-destination",
+            "inputs": [
+              "my-processor-group"
+            ],
+            "type": "datadog_metrics",
+            "routes": [
+              {
+                "route_id": "datadog-metrics-route-us1",
+                "name": "Production metrics",
+                "include": "name:checkout.*",
+                "site": "us1",
+                "api_key_key": "API_KEY_IDENTIFIER"
+              },
+              {
+                "route_id": "datadog-metrics-route-eu",
+                "include": "name:payments.*",
+                "site": "eu",
+                "api_key_key": "EU_API_KEY_IDENTIFIER"
+              }
+            ]
+          }
+        ],
+        "processor_groups": [
+          {
+            "enabled": true,
+            "id": "my-processor-group",
+            "include": "*",
+            "inputs": [
+              "datadog-agent-source"
+            ],
+            "processors": [
+              {
+                "enabled": true,
+                "id": "filter-processor",
+                "include": "*",
+                "type": "filter"
+              }
+            ]
+          }
+        ],
+        "sources": [
+          {
+            "id": "datadog-agent-source",
+            "type": "datadog_agent"
+          }
+        ]
+      },
+      "name": "Metrics Pipeline with Datadog Metrics Routes"
+    },
+    "type": "pipelines"
+  }
+}

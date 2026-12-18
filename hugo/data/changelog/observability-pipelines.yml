@@ -233,3 +233,13 @@ entries:
       - ValidatePipeline
     title: Add client identity allowlists to Observability Pipelines mTLS 
       sources
+  - change_type: modified
+    date: '2026-12-17'
+    link: https://github.com/DataDog/documentation/pull/43107
+    operations:
+      - CreatePipeline
+      - GetPipeline
+      - ListPipelines
+      - UpdatePipeline
+      - ValidatePipeline
+    title: Add routes to Observability Pipelines datadog_metrics destination
