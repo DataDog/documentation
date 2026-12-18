@@ -86,7 +86,7 @@ In a Datadog organization that uses BYOC for APM:
 
 To use BYOC for APM, you need:
 
-- One of these cloud account and Kubernetes cluster pairs:
+- A cloud account and a Kubernetes cluster from one of these providers:
   - An AWS account and an Amazon EKS cluster
   - A Google Cloud account and a Google Kubernetes Engine (GKE) cluster
 - A platform team that can operate the data plane, including the installation and operation of the [Datadog Operator][2]
