@@ -31,14 +31,6 @@ The message carries the same failure analysis as the CI Visibility [PR comment][
 
 <div class="alert alert-info">PR Slack Notifications are available for pull requests on <a href="/continuous_integration/pipelines/github/">GitHub</a>.</div>
 
-## Why use PR Slack Notifications
-
-A failed CI run on a pull request often sits unnoticed. The developer has moved on to other work, and finds out about the failure when they go back to merge. Then they still have to dig through logs to work out what broke.
-
-With PR Slack Notifications, the PR author hears about the failure as soon as it happens, along with the cause and the error that matters. They can fix it right away or hand it to their coding agent, without opening CI logs first.
-
-This matters more as teams ship with coding agents. More pull requests get opened and more CI runs happen, so failures pile up faster than developers can check on them.
-
 ## How PR Slack Notifications work
 
 When a CI run fails on a pull request:
