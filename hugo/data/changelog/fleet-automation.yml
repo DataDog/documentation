@@ -62,3 +62,13 @@ entries:
       - ListFleetConfigPoliciesV2
       - UpdateFleetConfigPolicyV2
     title: Add Preview Fleet Automation configuration policy v2 API
+  - change_type: added
+    date: '2026-12-17'
+    link: https://github.com/DataDog/documentation/pull/43138
+    operations:
+      - CreateFleetAccessScopeV2
+      - DeleteFleetAccessScopeV2
+      - GetFleetAccessScopeV2
+      - ListFleetAccessScopesV2
+      - UpdateFleetAccessScopeV2
+    title: Make Fleet Automation access scopes API public

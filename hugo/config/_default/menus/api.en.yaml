@@ -17849,6 +17849,71 @@ menu:
           - ListFleetAgentVersionsV2
         unstable: []
         order: 1
+    - name: Update an access scope
+      url: /api/latest/fleet-automation/update-an-access-scope/
+      identifier: fleet-automation-update-an-access-scope
+      parent: fleet-automation
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - UpdateFleetAccessScopeV2
+        unstable:
+          - v2
+        order: 25
+    - name: Get an access scope
+      url: /api/latest/fleet-automation/get-an-access-scope/
+      identifier: fleet-automation-get-an-access-scope
+      parent: fleet-automation
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetFleetAccessScopeV2
+        unstable:
+          - v2
+        order: 24
+    - name: Delete an access scope
+      url: /api/latest/fleet-automation/delete-an-access-scope/
+      identifier: fleet-automation-delete-an-access-scope
+      parent: fleet-automation
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - DeleteFleetAccessScopeV2
+        unstable:
+          - v2
+        order: 26
+    - name: Create an access scope
+      url: /api/latest/fleet-automation/create-an-access-scope/
+      identifier: fleet-automation-create-an-access-scope
+      parent: fleet-automation
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - CreateFleetAccessScopeV2
+        unstable:
+          - v2
+        order: 23
+    - name: List access scopes
+      url: /api/latest/fleet-automation/list-access-scopes/
+      identifier: fleet-automation-list-access-scopes
+      parent: fleet-automation
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListFleetAccessScopesV2
+        unstable:
+          - v2
+        order: 22
     - name: List all fleet tracers
       url: /api/latest/fleet-automation/list-all-fleet-tracers/
       identifier: fleet-automation-list-all-fleet-tracers
