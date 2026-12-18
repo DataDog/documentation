@@ -113,8 +113,13 @@ Select your environment to see compatibility requirements and limitations:
 
 ### Requirements
 
-- A supported Datadog instrumentation tool (Datadog CLI, platform Terraform module, or AWS CDK construct). See [Single Step APM Instrumentation on Serverless][1] for supported tools and minimum versions.
-- **Azure App Service (Linux Code)**: Access to the app's [SCM (Kudu) site][2].
+- One of the following supported Datadog instrumentation tools:
+  - Datadog CLI (`@datadog/datadog-ci`) v5.25.0 or later
+  - Amazon ECS Fargate Terraform module v1.3.0 or later
+  - Google Cloud Run Terraform module v2.3.0 or later
+  - Azure Container Apps Terraform module v1.3.0 or later
+  - `datadog-cdk-constructs-v2` v5.3.0 or later
+- **Azure App Service (Linux Code)**: Access to the app's [SCM (Kudu) site][1].
 
 ### Limitations
 
@@ -122,8 +127,7 @@ Select your environment to see compatibility requirements and limitations:
 - **Platform runtime constraints**: .NET is not supported on ECS Fargate `arm64`. Ruby is not supported on Azure App Service (Linux Code).
 - **Go**: Go is not supported. Install `dd-trace-go` in your application image instead.
 
-[1]: /tracing/trace_collection/single-step-apm/serverless/
-[2]: https://learn.microsoft.com/en-us/azure/app-service/resources-kudu
+[1]: https://learn.microsoft.com/en-us/azure/app-service/resources-kudu
 
 {{% /tab %}}
 {{< /tabs >}}

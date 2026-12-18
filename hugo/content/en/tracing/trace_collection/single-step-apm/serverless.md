@@ -205,7 +205,7 @@ Use the [Datadog Azure Container Apps Terraform module][302] (`v1.3.0` or later)
 ```hcl
 module "container_app" {
   source  = "DataDog/container-app-datadog/azurerm"
-  version = "~> 1.4"
+  version = "~> 1.3"
 
   name                         = "<CONTAINER_APP_NAME>"
   resource_group_name          = "<RESOURCE_GROUP>"
@@ -240,7 +240,7 @@ Automatic instrumentation can increase cold-start delays when your Container App
 
 {{% tab "Azure App Service (Linux Code)" %}}
 
-Serverless SSI on Azure App Service is supported for **code-based Linux Web Apps** through the Datadog CLI only.
+SSI on Azure App Service supports only code-based Linux Web Apps. Use the Datadog CLI to set it up. Terraform and Bicep are not supported.
 
 Run the [Datadog CLI][401] from [Azure Cloud Shell][403] or a local shell authenticated with Azure (for example, after `az login`):
 
