@@ -90,3 +90,20 @@ test.describe('Region selector', () => {
         });
     }
 });
+
+test('Next.js RUM setup examples use the selected site and CDN path', async ({ page }) => {
+    await page.goto('/real_user_monitoring/guide/monitor-your-nextjs-app-with-rum/');
+    await page.waitForSelector(CONTENT_AREA);
+    await hideOverlays(page);
+
+    const snippets = page.locator(`${CONTENT_AREA} .code-snippet pre code`);
+    const sites = snippets.locator('[data-region-param="dd_site"]');
+    const paths = snippets.locator('[data-region-param="browser_rum_cdn_path"]');
+
+    // Both routers have npm, asynchronous CDN, and synchronous CDN examples.
+    for (const { key, values } of regions) {
+        await selectRegion(page, key);
+        await expect(sites).toHaveText(Array(6).fill(values.dd_site));
+        await expect(paths).toHaveText(Array(4).fill(values.browser_rum_cdn_path));
+    }
+});

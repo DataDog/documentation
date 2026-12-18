@@ -44,7 +44,7 @@ The App Router uses React Server Components by default. Since RUM must run in th
 
 2. Create a client component for RUM initialization:
 
-   {{< code-block lang="tsx" filename="components/datadog-init.tsx" disable_copy="false" >}}
+   {{< code-block lang="tsx" filename="components/datadog-init.tsx" disable_copy="false" region_params="dd_site" >}}
    "use client";
 
    import { datadogRum } from "@datadog/browser-rum";
@@ -52,7 +52,7 @@ The App Router uses React Server Components by default. Since RUM must run in th
    datadogRum.init({
      applicationId: "<YOUR_APPLICATION_ID>",
      clientToken: "<CLIENT_TOKEN>",
-     site: "datadoghq.com",
+     site: "__DD_SITE__",
      service: "<SERVICE_NAME>",
      env: "<ENV_NAME>",
      sessionSampleRate: 100,
@@ -91,7 +91,7 @@ The App Router uses React Server Components by default. Since RUM must run in th
 
 Use the Next.js `Script` component to load RUM asynchronously:
 
-{{< code-block lang="tsx" filename="app/layout.tsx" disable_copy="false" >}}
+{{< code-block lang="tsx" filename="app/layout.tsx" disable_copy="false" region_params="dd_site,browser_rum_cdn_path" >}}
 import Script from "next/script";
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -103,12 +103,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             h=h[d]=h[d]||{q:[],onReady:function(c){h.q.push(c)}}
             d=o.createElement(u);d.async=1;d.src=n;d.crossOrigin=''
             n=o.getElementsByTagName(u)[0];n.parentNode.insertBefore(d,n)
-          })(window,document,'script','https://www.datadoghq-browser-agent.com/us1/v7/datadog-rum.js','DD_RUM')
+          })(window,document,'script','https://www.datadoghq-browser-agent.com/__BROWSER_RUM_CDN_PATH__','DD_RUM')
           window.DD_RUM.onReady(function() {
             window.DD_RUM.init({
               clientToken: '<CLIENT_TOKEN>',
               applicationId: '<YOUR_APPLICATION_ID>',
-              site: 'datadoghq.com',
+              site: '__DD_SITE__',
               service: '<SERVICE_NAME>',
               env: '<ENV_NAME>',
               sessionSampleRate: 100,
@@ -128,7 +128,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 
 Use `strategy="beforeInteractive"` to load RUM synchronously before the page becomes interactive:
 
-{{< code-block lang="tsx" filename="app/layout.tsx" disable_copy="false" >}}
+{{< code-block lang="tsx" filename="app/layout.tsx" disable_copy="false" region_params="dd_site,browser_rum_cdn_path" >}}
 import Script from "next/script";
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -137,7 +137,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <Script
           id="dd-rum-sync"
-          src="https://www.datadoghq-browser-agent.com/us1/v7/datadog-rum.js"
+          src="https://www.datadoghq-browser-agent.com/__BROWSER_RUM_CDN_PATH__"
           crossOrigin=""
           type="text/javascript"
           strategy="beforeInteractive"
@@ -147,7 +147,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             window.DD_RUM && window.DD_RUM.init({
               clientToken: '<CLIENT_TOKEN>',
               applicationId: '<YOUR_APPLICATION_ID>',
-              site: 'datadoghq.com',
+              site: '__DD_SITE__',
               service: '<SERVICE_NAME>',
               env: '<ENV_NAME>',
               sessionSampleRate: 100,
@@ -180,14 +180,14 @@ The [Pages Router][10] runs on the client, so you can initialize RUM directly in
 
 2. Initialize RUM in your custom App component:
 
-   {{< code-block lang="tsx" filename="pages/_app.tsx" disable_copy="false" >}}
+   {{< code-block lang="tsx" filename="pages/_app.tsx" disable_copy="false" region_params="dd_site" >}}
    import type { AppProps } from "next/app";
    import { datadogRum } from "@datadog/browser-rum";
 
    datadogRum.init({
      applicationId: "<YOUR_APPLICATION_ID>",
      clientToken: "<CLIENT_TOKEN>",
-     site: "datadoghq.com",
+     site: "__DD_SITE__",
      service: "<SERVICE_NAME>",
      env: "<ENV_NAME>",
      sessionSampleRate: 100,
@@ -207,7 +207,7 @@ The [Pages Router][10] runs on the client, so you can initialize RUM directly in
 
 Use the Next.js `Script` component to load RUM asynchronously:
 
-{{< code-block lang="tsx" filename="pages/_app.tsx" disable_copy="false" >}}
+{{< code-block lang="tsx" filename="pages/_app.tsx" disable_copy="false" region_params="dd_site,browser_rum_cdn_path" >}}
 import type { AppProps } from "next/app";
 import Script from "next/script";
 
@@ -220,12 +220,12 @@ export default function App({ Component, pageProps }: AppProps) {
             h=h[d]=h[d]||{q:[],onReady:function(c){h.q.push(c)}}
             d=o.createElement(u);d.async=1;d.src=n;d.crossOrigin=''
             n=o.getElementsByTagName(u)[0];n.parentNode.insertBefore(d,n)
-          })(window,document,'script','https://www.datadoghq-browser-agent.com/us1/v7/datadog-rum.js','DD_RUM')
+          })(window,document,'script','https://www.datadoghq-browser-agent.com/__BROWSER_RUM_CDN_PATH__','DD_RUM')
           window.DD_RUM.onReady(function() {
             window.DD_RUM.init({
               clientToken: '<CLIENT_TOKEN>',
               applicationId: '<YOUR_APPLICATION_ID>',
-              site: 'datadoghq.com',
+              site: '__DD_SITE__',
               service: '<SERVICE_NAME>',
               env: '<ENV_NAME>',
               sessionSampleRate: 100,
@@ -245,7 +245,7 @@ export default function App({ Component, pageProps }: AppProps) {
 
 Use `strategy="beforeInteractive"` to load RUM synchronously before the page becomes interactive:
 
-{{< code-block lang="tsx" filename="pages/_app.tsx" disable_copy="false" >}}
+{{< code-block lang="tsx" filename="pages/_app.tsx" disable_copy="false" region_params="dd_site,browser_rum_cdn_path" >}}
 import type { AppProps } from "next/app";
 import Script from "next/script";
 
@@ -254,7 +254,7 @@ export default function App({ Component, pageProps }: AppProps) {
     <>
       <Script
         id="dd-rum-sync"
-        src="https://www.datadoghq-browser-agent.com/us1/v7/datadog-rum.js"
+        src="https://www.datadoghq-browser-agent.com/__BROWSER_RUM_CDN_PATH__"
         crossOrigin=""
         type="text/javascript"
         strategy="beforeInteractive"
@@ -264,7 +264,7 @@ export default function App({ Component, pageProps }: AppProps) {
           window.DD_RUM && window.DD_RUM.init({
             clientToken: '<CLIENT_TOKEN>',
             applicationId: '<YOUR_APPLICATION_ID>',
-            site: 'datadoghq.com',
+            site: '__DD_SITE__',
             service: '<SERVICE_NAME>',
             env: '<ENV_NAME>',
             sessionSampleRate: 100,
