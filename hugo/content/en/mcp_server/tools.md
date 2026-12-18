@@ -412,17 +412,17 @@ Retrieves a conversation's event history using its `agent_id` and `conversation_
 
 ## Alerting
 
-Tools for validating monitors, searching monitor groups, and retrieving monitor templates.
+Tools for creating and validating monitors, retrieving monitor templates, searching monitor groups and SLOs, finding monitoring gaps, and recommending monitor thresholds and notification messages.
 
-### `validate_datadog_monitor`
+### `validate_monitor_definition`
 *Toolset: **alerting***\
-*Permissions Required: `Monitors Read`*\
+*Permissions Required: `Monitors Read` and `Logs Read Data`*\
 Validates a monitor definition for correctness before creating or updating it.
 
 - Validate this monitor definition before I create it.
 - Check if my monitor query syntax is correct.
 
-### `get_datadog_monitor_templates`
+### `get_monitor_templates`
 *Toolset: **alerting***\
 *Permissions Required: `Monitors Read`*\
 Retrieves available monitor templates to help you create monitors.
@@ -430,7 +430,7 @@ Retrieves available monitor templates to help you create monitors.
 - Show me the available monitor templates.
 - What templates can I use to create a new monitor?
 
-### `search_datadog_monitor_groups`
+### `monitor_groups_search`
 *Toolset: **alerting***\
 *Permissions Required: `Monitors Read`*\
 Searches monitor groups by name or criteria.
@@ -449,8 +449,8 @@ Searches Datadog SLOs by name, tags, or type. Supports query syntax for filterin
 
 ### `create_datadog_monitor`
 *Toolset: **alerting***\
-*Permissions Required: `Monitors Write`*\
-Creates a Datadog monitor in draft mode. Monitors created with this tool do not send notifications and are set to priority 5 (low). Use `validate_datadog_monitor` to check the definition before creating and `get_datadog_monitor_templates` for query syntax examples. After creation, publish the monitor in the Datadog UI.
+*Permissions Required: `Monitors Write` and `Logs Read Data`*\
+Creates a Datadog monitor in draft mode. Monitors created with this tool do not send notifications and are set to priority 5 (low). Use `validate_monitor_definition` to check the definition before creating and `get_monitor_templates` for query syntax examples. After creation, publish the monitor in the Datadog UI.
 
 - Create a metric alert monitor for high CPU usage on the web service.
 - Set up a log alert monitor for error spikes in the payments service.
@@ -464,6 +464,27 @@ Finds monitoring gaps and coverage for services or hosts. Returns which signals 
 - Get monitoring coverage for `service:checkout`.
 - What monitoring gaps exist for `host:web-01`?
 - Find services that are missing error rate monitors.
+
+**Note**: This tool is not available to organizations that require HIPAA-compliant tools.
+
+### `recommend_monitor_threshold`
+*Toolset: **alerting***\
+*Permissions Required: `Monitors Read`*\
+Recommends a threshold value for a metric monitor query. Returns the recommended threshold, the source of the recommendation, a confidence score, and whether the value passed bounds validation. Supports `metric alert` and `query alert` monitors.
+
+- What threshold should I use for a CPU monitor on `service:checkout`?
+- Recommend an alert threshold for this metric monitor query.
+
+### `generate_monitor_message`
+*Toolset: **alerting***\
+*Permissions Required: `Monitors Read`*\
+Uses AI to draft a [notification message][154] for a monitor from its query, with What's Happening, Impact, and Links sections. Accepts an existing message to use as a starting point. Supports `metric alert` and `query alert` monitors, but not anomaly, forecast, outlier, or change monitors.
+
+- Write a notification message for my high CPU monitor on the web service.
+- Improve the message for this metric alert monitor.
+- Draft a monitor message that explains the impact of high p95 latency on checkout.
+
+**Note**: This tool is not available to organizations that require HIPAA-compliant tools.
 
 ## Amazon ECS
 
@@ -4612,6 +4633,7 @@ Cancels a workflow run in progress. Invoke this tool only when the user intends 
 [151]: /data_streams/
 [152]: /internal_developer_portal/
 [153]: /bits_ai/bits_autonomous_operations/
+[154]: /monitors/notify/
 
 ## Further reading
 
