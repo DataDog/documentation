@@ -259,7 +259,7 @@ Kubernetes events are beginning to flow into your Datadog account, and relevant 
 
 ## Windows containers
 
-The Datadog Cluster Agent can only be deployed on Linux nodes. In a mixed node (Windows + Linux) Kubernetes cluster a single Cluster Agent Deployment handles the Agent pods on both the Windows and Linux nodes. This is managed with either the Datadog Operator and `DatadogAgentProfiles` or two installations of the Helm chart coordinating together.
+The Datadog Cluster Agent can only be deployed on Linux nodes. In a mixed-node (Windows and Linux) Kubernetes cluster, a single Cluster Agent Deployment handles the Agent pods on both the Windows and Linux nodes. To deploy this setup, use the Datadog Operator with `DatadogAgentProfiles`, or two coordinated Helm chart installations.
 
 For more information, see [Install the Datadog Agent on Kubernetes with Windows nodes][2].
 

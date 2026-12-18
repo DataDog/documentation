@@ -1,6 +1,6 @@
 ---
-title: Install the Datadog Agent on Kubernetes with Windows nodes
-description: Install and configure the Datadog Agent on mixed Linux and Windows node Kubernetes clusters using the Datadog Operator or Helm
+title: Install the Datadog Agent on Kubernetes with Windows Nodes
+description: Install and configure the Datadog Agent on Kubernetes clusters with mixed Linux and Windows nodes using the Datadog Operator or Helm.
 further_reading:
     - link: '/containers/kubernetes/installation'
       tag: 'Documentation'
@@ -13,7 +13,7 @@ further_reading:
       text: 'Kubernetes data collected'
     - link: '/containers/datadog_operator/config'
       tag: 'Documentation'
-      text: 'Datadog Operator - Configuration options'
+      text: 'Datadog Operator configuration options'
     - link: 'https://github.com/DataDog/helm-charts/blob/main/charts/datadog/README.md#all-configuration-options'
       tag: 'Source Code'
       text: 'Datadog Helm chart - Configuration options'
@@ -21,11 +21,11 @@ further_reading:
 
 ## Overview
 
-This page provides instructions on installing the Datadog Agent in a mixed node (Linux and Windows) Kubernetes environment. A traditional setup uses one DaemonSet to deploy the Node Agent once per node in the cluster. A mixed node cluster requires two DaemonSets, because the Linux and Windows Node Agents need different pod structures.
+This page provides instructions on installing the Datadog Agent in a mixed-node (Linux and Windows) Kubernetes environment. A traditional setup uses one DaemonSet to deploy the Node Agent once per node in the cluster. A mixed-node cluster requires two DaemonSets, because the Linux and Windows Node Agents need different pod structures.
 
 In this setup, you still need a single Cluster Agent Deployment on the Linux nodes for cluster-level monitoring. Both the Windows and Linux Node Agents communicate with this Cluster Agent. The Datadog Agent container image is a multi-architecture image, so the same image can be deployed on both Linux and Windows nodes. Datadog recommends keeping your Linux Agents, Windows Agents, and Cluster Agents on the same version for optimal compatibility.
 
-The Agent on Windows nodes supports infrastructure monitoring, log collection, and APM. However, APM library injection with Single Step Instrumentation (SSI) is **not** supported on Windows nodes.
+The Agent on Windows nodes supports infrastructure monitoring, log collection, and APM. However, APM library injection with Single Step Instrumentation (SSI) is not supported on Windows nodes.
 
 For installation on Linux-only clusters, see [Install the Datadog Agent on Kubernetes][1].
 
@@ -33,8 +33,8 @@ For installation on Linux-only clusters, see [Install the Datadog Agent on Kuber
 
 Choose one of the following installation methods:
 
-- [Datadog Operator][2] (recommended): a Kubernetes [operator][3] that you can use to deploy the Datadog Agent on Kubernetes. In a mixed node setup, the Operator uses `DatadogAgentProfiles` (DAPs) to manage the resources for each type of node. Requires Operator `1.30.0` or later.
-- [Helm][4]: the Helm chart requires two separate Helm releases that coordinate some of their components. The releases rely on the `targetSystem` and `existingClusterAgent` Helm configurations.
+- [Datadog Operator][2] (recommended): A Kubernetes [operator][3] that you can use to deploy the Datadog Agent on Kubernetes. In a mixed node setup, the Operator uses `DatadogAgentProfiles` (DAPs) to manage the resources for each type of node. Requires Operator `1.30.0` or later.
+- [Helm][4]: The Helm chart requires two separate Helm releases that coordinate some of their components. The releases rely on the `targetSystem` and `existingClusterAgent` Helm configurations.
 
 ### Prerequisites
 
@@ -131,14 +131,14 @@ With the Datadog Operator, you use the `DatadogAgentProfile` resource to manage 
            kubernetes.io/os: linux
    ```
 
-2. **Deploy the Agent with the above configuration file**
+2. **Deploy the Agent with `datadog-agent.yaml`**
 
    Run:
    ```shell
    kubectl apply -f datadog-agent.yaml
    ```
 
-   This deploys the `DatadogAgent` configuration, which the Datadog Operator uses to deploy your Cluster Agent, the base Agent, and all their dependencies.
+   This command deploys the `DatadogAgent` configuration, which the Datadog Operator uses to deploy your Cluster Agent, the base Agent, and all their dependencies.
 
 3. **Configure `datadog-agent-windows.yaml`**
 
@@ -160,18 +160,18 @@ With the Datadog Operator, you use the `DatadogAgentProfile` resource to manage 
      config: {}
    ```
 
-   The profile mirrors configurations such as the API key, cluster name, and other global settings, features, and overrides from the base `DatadogAgent`. The profile also sets the [Datadog Operator cluster provider][1] to `windows` to deploy the pods from this profile with the Windows syntax. Lastly it uses the Kubernetes node affinity to target the Windows nodes based on the `kubernetes.io/os: windows` node label.
+   The profile mirrors configurations such as the API key, cluster name, and other global settings, features, and overrides from the base `DatadogAgent`. The profile also sets the [Datadog Operator cluster provider][1] to `windows` to deploy the pods from this profile with the Windows syntax. Lastly, it uses Kubernetes node affinity to target the Windows nodes based on the `kubernetes.io/os: windows` node label.
    
-   To provide overrides specific to the Windows Agent, use the `config.override.nodeAgent.*`. For the list of options, see [supported settings][2]. Otherwise, leave `config` as an empty object (`{}`).
+   To provide overrides specific to the Windows Agent, use the `config.override.nodeAgent.*` fields. For the list of options, see [supported settings][2]. Otherwise, leave `config` as an empty object (`{}`).
 
-4. **Deploy the profile with the above configuration file**
+4. **Deploy the profile with `datadog-agent-windows.yaml`**
 
    Run:
    ```shell
    kubectl apply -f datadog-agent-windows.yaml
    ```
 
-   This deploys the `DatadogAgentProfile` configuration, which the Datadog Operator uses to update the node affinity of the previous resources and deploy the Windows Agent with its configuration.
+   This command deploys the `DatadogAgentProfile` configuration, which the Datadog Operator uses to update the node affinity of the previous resources and deploy the Windows Agent with its configuration.
 
 You can make changes to the base `DatadogAgent`, such as adding tagging rules or enabling log collection. The Operator applies these changes to the Windows pods automatically. Make any overrides specific to the Windows pods in the `DatadogAgentProfile`.
 
@@ -195,14 +195,14 @@ With Helm, you manage two Helm configuration files and two releases. The followi
      tokenExistingSecret: datadog-secret
    ```
 
-2. **Deploy the Linux Agent with the above configuration file**
+2. **Deploy the Linux Agent with `datadog-values-linux.yaml`**
 
    Run:
    ```shell
    helm install datadog-agent -f datadog-values-linux.yaml datadog/datadog
    ```
 
-   This deploys your Agent for the Linux nodes, the Cluster Agent, and any additional Custom Resource Definitions (CRDs) for the Datadog setup.
+   This command deploys your Agent for the Linux nodes, the Cluster Agent, and any additional Custom Resource Definitions (CRDs) for the Datadog setup.
 
 3. **Configure `datadog-values-windows.yaml`**
 
@@ -226,16 +226,16 @@ With Helm, you manage two Helm configuration files and two releases. The followi
        datadogInstrumentations: false
    ```
 
-   This configuration sets `targetSystem: windows`, and uses the `existingClusterAgent` settings to match the same token and Service created by the Linux Helm release. Adjust these values if your token Secret or Helm release name differ. It also disables the Operator and the `DatadogInstrumentation` CRD in the Windows release.
+   This configuration sets `targetSystem: windows` and uses the `existingClusterAgent` settings to match the same token and Service created by the Linux Helm release. Adjust these values if your token Secret or Helm release name differs. It also disables the Operator and the `DatadogInstrumentation` CRD in the Windows release.
 
-4. **Deploy the Windows Agent with the above configuration file**
+4. **Deploy the Windows Agent with `datadog-values-windows.yaml`**
 
    Run:
    ```shell
    helm install datadog-windows-agent -f datadog-values-windows.yaml datadog/datadog
    ```
 
-   This deploys your Agent for the Windows nodes and links it with the existing Helm release.
+   This command deploys your Agent for the Windows nodes and links it with the existing Helm release.
 
 Make any further changes in the respective Helm configuration file, and upgrade the corresponding Helm release.
 
@@ -279,7 +279,6 @@ These commands delete all Kubernetes resources created by installing the Datadog
 ```shell
 helm uninstall datadog-agent
 helm uninstall datadog-windows-agent
-```
 {{% /tab %}}
 {{< /tabs >}}
 
@@ -287,20 +286,20 @@ helm uninstall datadog-windows-agent
 
 Deploying the Agent on Windows nodes with the `DatadogAgent` resource alone is not supported.
 
-Some configuration options are not available on Windows. The following options are **unsupported**:
+Some configuration options are not available on Windows. The following options are unsupported:
 
 | Feature | Reason |
 | ------- | ------ |
 | Host PID in the Node Agent | Windows containers do not support host PID. |
-| Host Network in the Node Agent | Windows containers do not support host networking. |
+| Host networking in the Node Agent | Windows containers do not support host networking. |
 | Unix Domain Sockets (UDS) for DogStatsD and APM | Windows does not support Unix sockets. Use host ports instead. |
-| Live Process Collection | The Agent cannot access processes of the host or other containers. |
+| Live process collection | The Agent cannot access processes of the host or other containers. |
 | System Probe features, such as setting seccomp profiles, OOM Kill, Universal Service Monitoring, and eBPF-based checks | System Probe is not available for Windows. |
-| Admission Controller and library injection (SSI) | Single Step Instrumentation and the APM Admission Controller are limited to Linux pods. For APM-enabled Windows pods, install the tracer and [configure it manually over TCP or the host IP][10], or use [Kubernetes Service][11] based communication. |
+| Admission Controller and library injection (SSI) | Single Step Instrumentation and the APM Admission Controller are not supported on Windows pods. For APM-enabled Windows pods, install the tracer and [configure it manually over TCP or the host IP][10], or use [Kubernetes Service-based communication][11]. |
 
 ## Data collected
 
-The Datadog Agent's metric collection on Windows nodes is limited due to platform limitations. For the full list of Kubernetes metrics and generic container metrics, see [Kubernetes data collected][12] and [Container metrics][13]. The Agent reports the following metrics for Windows containers.
+On Windows nodes, the Agent reports a subset of Kubernetes and container metrics. For the full list of Kubernetes metrics and generic container metrics, see [Kubernetes data collected][12] and [Container metrics][13]. The Agent reports the following metrics for Windows containers.
 
 ### Container metrics
 

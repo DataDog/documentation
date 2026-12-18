@@ -27,7 +27,7 @@ further_reading:
       text: 'Monitor Tanzu Kubernetes Grid on vSphere'
     - link: '/containers/guide/kubernetes-windows-deployments'
       tag: 'Documentation'
-      text: 'Deploy the Agent on a Kubernetes cluster with Windows nodes'
+      text: 'Install the Datadog Agent on Kubernetes with Windows Nodes'
 ---
 
 ## Overview

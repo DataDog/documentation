@@ -12,10 +12,10 @@ further_reading:
   text: "Agent Troubleshooting"
 - link: "/containers/guide/kubernetes-windows-deployments"
   tag: Documentation
-  text: Deploy the Agent on a Kubernetes cluster with Windows nodes
+  text: Install the Datadog Agent on Kubernetes with Windows Nodes
 ---
 
-This page describes known and open issues for Containerized Windows Applications Monitoring. For initial setup on mixed node Kubernetes clusters see [Install the Datadog Agent on Kubernetes with Windows nodes][1].
+This page describes known and open issues for Containerized Windows Applications Monitoring. For initial setup on mixed-node Kubernetes clusters, see [Install the Datadog Agent on Kubernetes with Windows nodes][1].
 
 ## Common issues
 
@@ -42,19 +42,19 @@ Live processes do not appear in containers (except for the Datadog Agent).
 
 ### Mixed clusters (Linux + Windows)
 
-The recommended way of deploying the Datadog Agent on mixed node clusters can be found [here][1]. This setup deploys a single Cluster Agent Deployment for the cluster centric monitoring and two DaemonSets. One each for the Windows and Linux nodes. Each Agent pod from those DaemonSets is responsible for monitoring its respective node. These manage `nodeSelector` and `nodeAffinity` rules to dictate which pods go on which nodes.
+For the recommended way to deploy the Datadog Agent on mixed-node clusters, see [Install the Datadog Agent on Kubernetes with Windows Nodes][1]. This setup deploys one Cluster Agent Deployment for cluster-level monitoring and two DaemonSets: one for Linux nodes and one for Windows nodes. Each Agent pod monitors its own node. The DaemonSets use `nodeSelector` and `nodeAffinity` rules to schedule pods on the correct nodes.
 
-If your nodes do *not* have the default `kubernetes.io/os: linux` and `kubernetes.io/os: windows` labels the default DaemonSet structure setup fails. Add these labels as appropriate to your nodes.
+If your nodes do not have the default `kubernetes.io/os: linux` and `kubernetes.io/os: windows` labels, the default DaemonSet setup fails. Add the matching label to each node.
 
 ### Limited configuration options for Windows deployments
 
 <div class="alert alert-info">Deploying the Agent on Windows nodes with the <code>DatadogAgent</code> resource alone is not supported.</div>
 
-Some features are not available on Windows Kubernetes nodes, see the [Kubernetes Windows guide for the list of unsupported features][2].
+Some features are not available on Windows Kubernetes nodes. For the list, see [Limited configuration options for Windows deployments][2].
 
 ### Limited metrics for Windows deployments
 
-Due to platform limitations the Agent pods on Windows node report a subset of the standard metrics. See the [Kubernetes Windows guide for the data collected][3].
+Because of platform limitations, Agent pods on Windows nodes report a subset of the standard metrics. For the list, see [Data collected][3].
 
 ### HostPort for APM or DogStatsD
 
@@ -64,13 +64,13 @@ Requirements to have `HostPort` working are the following:
 * Windows Server version must be >= 1909
 * CNI plugin must support `portMappings` capability
 
-Currently, these are supported by the CNI plugins:
+The following CNI plugins support this capability:
 
 * Official `win-bridge` plugin (version >= 0.8.6) - used by GKE
 * Azure CNI Plugin - used by AKS
-* EKS vpc-bridge (Kubernetes 1.27.1 and above)
+* `vpc-bridge` plugin (Kubernetes 1.27.1 and later) - used by EKS
 
-If your setup does not meet these requirements, APM and DogStatsD will only work when pod-to-pod networking is configured between the Tracer and the Agent. You can use the [Kubernetes Service method of communication][4].
+If your setup does not meet these requirements, APM and DogStatsD will only work when pod-to-pod networking is configured between the Tracer and the Agent. To set up pod-to-pod networking, use [Kubernetes Service-based communication][4].
 
 ### Kubelet check
 

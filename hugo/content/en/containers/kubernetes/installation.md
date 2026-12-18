@@ -21,7 +21,7 @@ further_reading:
 
 This page provides instructions on installing the Datadog Agent in a Kubernetes environment.
 
-For dedicated documentation and examples for major Kubernetes distributions including AWS Elastic Kubernetes Service (EKS), Azure Kubernetes Service (AKS), Google Kubernetes Engine (GKE), Red Hat OpenShift, Rancher, and Oracle Container Engine for Kubernetes (OKE), see [Kubernetes distributions][1]. For mixed node (Linux + Windows) Kubernetes clusters see [Install the Datadog Agent on Kubernetes with Windows nodes][27].
+For dedicated documentation and examples for major Kubernetes distributions including AWS Elastic Kubernetes Service (EKS), Azure Kubernetes Service (AKS), Google Kubernetes Engine (GKE), Red Hat OpenShift, Rancher, and Oracle Container Engine for Kubernetes (OKE), see [Kubernetes distributions][1]. For mixed-node (Linux and Windows) Kubernetes clusters, see [Install the Datadog Agent on Kubernetes with Windows nodes][27].
 
 For dedicated documentation and examples for monitoring the Kubernetes control plane, see [Kubernetes control plane monitoring][2].
 
