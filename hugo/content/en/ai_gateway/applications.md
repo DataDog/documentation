@@ -39,18 +39,35 @@ Before you begin, complete [Get started][applications-1], or ask your administra
    export PATH="$HOME/.trajectory/bin:$PATH"
    ```
 
-2. Check that AI Gateway is ready:
+2. If the installer could not complete sign-in and your organization uses a custom Datadog hostname for SSO, retry setup in an interactive terminal. For example, for Claude Code:
+
+   ```shell
+   export PATH="$HOME/.trajectory/bin:$PATH"
+   trajectory plugins ai-gateway setup --clients cc --site <CUSTOM_SSO_HOST>
+   ```
+
+   Replace `<CUSTOM_SSO_HOST>` with your organization's custom Datadog hostname, such as `example-org.datadoghq.eu` or `example-org.datadoghq.com`. For Codex, replace `cc` with `codex`. For both agents, use `--clients cc,codex`. If prompted, sign in with your organization's SSO.
+
+   For custom `datadoghq.com` hostnames, Pup must report your Datadog region. If Trajectory can't determine the region, update Pup and rerun the command with `--site`. If your organization allows it, use your regional Datadog site instead.
+
+3. Check that AI Gateway is ready:
 
    ```shell
    trajectory plugins ai-gateway status
    ```
 
-3. Start the agent through Trajectory with `trajectory claude` or `trajectory codex`. The agent's `/model` picker lists the models and routing rules you can use through AI Gateway. To send requests on behalf of a team you belong to, see [Select a team](#select-a-team).
-4. Optional: Run `trajectory gateway-ui` to open the AI Gateway dashboard with your models, routing rules, and budgets.
+4. Start the agent through Trajectory with `trajectory claude` or `trajectory codex`. The agent's `/model` picker lists the models and routing rules you can use through AI Gateway. To send requests on behalf of a team you belong to, see [Select a team](#select-a-team).
+5. Optional: Run `trajectory gateway-ui` to open the AI Gateway dashboard with your models, routing rules, and budgets.
 
 To list only the models of some provider accounts in the `/model` picker, pass their provider slugs when you start the agent, for example `trajectory claude --provider-slugs <PROVIDER_SLUG>,<PROVIDER_SLUG>` or `trajectory codex --provider-slugs <PROVIDER_SLUG>`. Routing rules stay in the picker. Each Claude Code session can use a different filter. Codex sessions share one model list, so the filter comes from the Codex session that starts it, and later Codex sessions ignore their flag while that list is in use. The filter changes only what the picker shows: [model access policies][applications-25] still decide which models you can call.
 
 AI Gateway signs you in to the site you pass with `--site`, or else the site of your existing Pup sign-in, or else US1. It does not use the site you choose in the installer's wizard. If AI Gateway signed you in to the wrong site, run `trajectory plugins ai-gateway login --site <SITE>`, for example `--site us3.datadoghq.com`.
+
+If you've already set up the agent, sign in again with your custom SSO hostname from an interactive terminal:
+
+```shell
+trajectory plugins ai-gateway login --site <CUSTOM_SSO_HOST>
+```
 
 If you install another agent later, run `trajectory plugins ai-gateway setup --clients <CLIENT>`. To stop routing an agent through AI Gateway, run `trajectory plugins ai-gateway disable --clients <CLIENT>`.
 
