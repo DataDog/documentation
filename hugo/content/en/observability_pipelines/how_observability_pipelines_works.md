@@ -44,7 +44,7 @@ Observability Pipelines uses Remote Configuration only between Datadog and the W
 1. Install the Worker in your environment with the pipeline ID. See [Install the Worker][5].
 1. On the Observability Pipelines installation page, click {{< ui >}}Deploy{{< /ui >}}. Every Worker running with that pipeline ID picks up the configuration and starts processing data with it.
 
-To change source, processor, or destination settings in a deployed pipeline, edit the pipeline in Datadog and deploy it again. You don't need to log in to the Worker hosts. If you change the values of source or destination environment variables, you must update them on the Worker manually. See [Update Existing Pipelines][6].
+To change source, processor, or destination settings in a deployed pipeline, edit the pipeline in Datadog or with the API or Terraform, and deploy it again. You don't need to log in to the Worker hosts. If you change the values of source or destination environment variables, you must update them on the Worker manually. See [Update Existing Pipelines][6].
 
 ## Data flow
 
@@ -58,7 +58,7 @@ Data goes to Datadog only if your pipeline includes a Datadog destination, such 
 
 ## Where to run the Worker
 
-The Worker runs as an aggregator: it receives data from many sources and processes and routes it in one place. Datadog recommends running Workers close to your data sources, for example one group of Workers in each region, data center, or cluster. See [Best Practices for Scaling Observability Pipelines][12].
+The Worker runs as an aggregator. It receives data from many sources, processes it within your environment, and routes to your destinations. Datadog recommends running Workers close to your data sources, for example one group of Workers in each region, data center, or cluster. See [Best Practices for Scaling Observability Pipelines][12].
 
 To handle more data, run multiple Workers with the same pipeline ID. They all receive the same configuration. Use a load balancer in front of them to distribute incoming data.
 
