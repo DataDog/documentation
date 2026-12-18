@@ -8069,6 +8069,10 @@
     "description": "Get the status of a rule proposal started with the start-a-rule-proposal endpoint.\nWhile the status is `pending` or `in_progress`, the proposed rule is still being\ngenerated. Poll this endpoint again later. If the status is `completed`, the response's `rule` field contains\nthe proposed Cloud SIEM detection rule. If the status is `failed`, the response's `error` field contains\nthe reason a rule could not be generated.\n\nThis endpoint does not create or modify any detection rules in Cloud SIEM. To create the\nproposed rule, use the create-a-detection-rule endpoint.",
     "summary": "Get a rule proposal"
   },
+  "ListSecurityMonitoringFailedScheduledRules": {
+    "description": "List enabled scheduled rules in your organization whose most recent execution failed. Results are sorted by most recent failure first.",
+    "summary": "List failing scheduled rules"
+  },
   "TestSecurityMonitoringRule": {
     "description": "Test a rule.",
     "summary": "Test a rule",
@@ -8116,6 +8120,10 @@
   "RestoreSecurityMonitoringRule": {
     "description": "Restores a custom detection rule to a previously saved historical version.\nOnly custom rules can be restored. Default and partner rules return 400.\nThe restore creates a new version entry; it does not overwrite history.",
     "summary": "Restore a rule to a historical version"
+  },
+  "GetSecurityMonitoringScheduledRuleExecutions": {
+    "description": "Get execution counts and the most recent outcome for a scheduled rule on its current compatible version, even if the rule is disabled. The compatible version is the rule version at which its detection logic last changed.\n\nThe counts cover a rolling window of 14 UTC dates: today and the previous 13 dates.\n\nThe failure history includes up to 100 failures, newest first, including those from earlier compatible versions. Non-scheduled rules return `400` with error code `unsupported_rule_type`.",
+    "summary": "Get a scheduled rule's execution history"
   },
   "TestExistingSecurityMonitoringRule": {
     "description": "Test an existing rule.",
