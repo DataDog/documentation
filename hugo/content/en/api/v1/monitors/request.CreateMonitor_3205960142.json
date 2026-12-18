@@ -1,0 +1,29 @@
+{
+  "name": "Example-Monitor",
+  "type": "apm-metric alert",
+  "query": "formula(\"query1\").rollup(\"avg\").last(\"5m\") > 0.5",
+  "message": "APM metric alert triggered",
+  "tags": [
+    "test:examplemonitor",
+    "env:ci"
+  ],
+  "options": {
+    "thresholds": {
+      "critical": 0.5
+    },
+    "variables": [
+      {
+        "name": "query1",
+        "data_source": "apm_metrics",
+        "stat": "latency_p95",
+        "service": "web-store",
+        "span_kind": "server",
+        "operation_mode": "union",
+        "group_by": [
+          "operation_name"
+        ],
+        "query_filter": "env:prod"
+      }
+    ]
+  }
+}

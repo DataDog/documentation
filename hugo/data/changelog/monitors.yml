@@ -178,3 +178,18 @@ entries:
       - GetMonitorNotificationRules
       - UpdateMonitorNotificationRule
     title: Add dynamic_recipients to Monitor Notification Rule
+  - change_type: modified
+    date: '2026-12-18'
+    link: https://github.com/DataDog/documentation/pull/43233
+    operations:
+      - CreateMonitor
+      - GetMonitor
+      - ListMonitors
+      - MuteAllMonitors
+      - MuteMonitor
+      - SearchMonitors
+      - UnmuteMonitor
+      - UpdateMonitor
+      - ValidateExistingMonitor
+      - ValidateMonitor
+    title: Add apm-metric alert monitor type and APM metrics formula query
