@@ -4225,9 +4225,10 @@
     "request": {
       "json_curl": {},
       "json": {
-        "file": "profile_export_aiperf.json"
+        "file": "profile_export_aiperf.json",
+        "utc_offset": "+02:00"
       },
-      "html": "<div class=\"\"><div class=\"row   \">\n          <div class=\"col-12 first-column\">\n            <div  class=\"row table-row first-row  \">\n              <div class=\"col-4 column\">\n      <p class=\"key table-cell\">file</p>\n    </div>\n              <div class=\"col-2 column\"><p class=\"table-cell\">binary</p></div>\n              <div class=\"col-6 column\"><p class=\"table-cell\">The run&#39;s AIPerf summary file, <code>profile_export_aiperf.json</code>, from AIPerf 0.13 or later. Required.</p></div>\n            </div>\n            \n          </div>\n        </div></div>"
+      "html": "<div class=\"\"><div class=\"row   \">\n          <div class=\"col-12 first-column\">\n            <div  class=\"row table-row first-row  \">\n              <div class=\"col-4 column\">\n      <p class=\"key table-cell\">file</p>\n    </div>\n              <div class=\"col-2 column\"><p class=\"table-cell\">binary</p></div>\n              <div class=\"col-6 column\"><p class=\"table-cell\">The run&#39;s AIPerf summary file, <code>profile_export_aiperf.json</code>, from AIPerf 0.13 or later. Required.</p></div>\n            </div>\n            \n          </div>\n        </div><div class=\"row   \">\n          <div class=\"col-12 first-column\">\n            <div  class=\"row table-row first-row  \">\n              <div class=\"col-4 column\">\n      <p class=\"key table-cell\">utc_offset</p>\n    </div>\n              <div class=\"col-2 column\"><p class=\"table-cell\">string</p></div>\n              <div class=\"col-6 column\"><p class=\"table-cell\">The UTC offset of the file&#39;s <code>start_time</code> and <code>end_time</code> when they have none, from <code>-12:00</code> to\n<code>+14:00</code>. Times with an offset keep it. Defaults to UTC.</p></div>\n            </div>\n            \n          </div>\n        </div></div>"
     }
   },
   "ListGPUBenchmarkSweeps": {
