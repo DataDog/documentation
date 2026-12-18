@@ -11696,30 +11696,6 @@ menu:
       url: /api/latest/csm-threats/
       identifier: csm-threats
       generated: true
-    - name: Get a Workload Protection agent rule (US1-FED)
-      url: /api/latest/csm-threats/get-a-workload-protection-agent-rule-us1-fed/
-      identifier: csm-threats-get-a-workload-protection-agent-rule-us1-fed
-      parent: csm-threats
-      generated: true
-      params:
-        versions:
-          - v2
-        operationids:
-          - GetCloudWorkloadSecurityAgentRule
-        unstable: []
-        order: 13
-    - name: Get all Workload Protection agent rules (US1-FED)
-      url: /api/latest/csm-threats/get-all-workload-protection-agent-rules-us1-fed/
-      identifier: csm-threats-get-all-workload-protection-agent-rules-us1-fed
-      parent: csm-threats
-      generated: true
-      params:
-        versions:
-          - v2
-        operationids:
-          - ListCloudWorkloadSecurityAgentRules
-        unstable: []
-        order: 12
     - name: Search Workload Protection agent events
       url: /api/latest/csm-threats/search-workload-protection-agent-events/
       identifier: csm-threats-search-workload-protection-agent-events
@@ -11731,7 +11707,7 @@ menu:
         operationids:
           - SearchCSMThreatsAgentEvents
         unstable: []
-        order: 14
+        order: 12
     - name: Update a Workload Protection policy
       url: /api/latest/csm-threats/update-a-workload-protection-policy/
       identifier: csm-threats-update-a-workload-protection-policy

@@ -7777,14 +7777,6 @@
     "request_description": "",
     "request_schema_description": "The request to search Workload Protection agent events."
   },
-  "ListCloudWorkloadSecurityAgentRules": {
-    "description": "**Note**: This endpoint is deprecated. Use [Get all Workload Protection agent rules](https://docs.datadoghq.com/api/latest/csm-threats/#get-all-workload-protection-agent-rules)\ninstead, on all sites including US1-FED.\n\nGet the list of agent rules.",
-    "summary": "Get all Workload Protection agent rules (US1-FED)"
-  },
-  "GetCloudWorkloadSecurityAgentRule": {
-    "description": "**Note**: This endpoint is deprecated. Use [Get a Workload Protection agent rule](https://docs.datadoghq.com/api/latest/csm-threats/#get-a-workload-protection-agent-rule)\ninstead, on all sites including US1-FED.\n\nGet the details of a specific agent rule.",
-    "summary": "Get a Workload Protection agent rule (US1-FED)"
-  },
   "ListSecurityMonitoringCriticalAssets": {
     "description": "Get the list of all dynamic severity rules (previously called critical assets).",
     "summary": "Get all critical assets"
