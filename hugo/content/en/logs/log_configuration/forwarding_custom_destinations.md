@@ -27,6 +27,8 @@ Log Forwarding allows you to send logs from Datadog to custom destinations like 
 
 **Note**: Only Datadog users with the [`logs_write_forwarding_rules`][2] permission can [create][6], [edit][7], and [delete][8] custom destinations for forwarding logs.
 
+**Note**: Custom destinations cannot point to Datadog endpoints, such as the log intake of another Datadog organization. To send logs to more than one Datadog organization, see [Dual Shipping][10].
+
 {{< img src="logs/log_configuration/forwarding/forwarding_page.png" alt="The Log Forwarding page, showing custom destinations highlighted. The list of destinations includes Splunk (filtered by service:logs-processing), HTTP Endpoint (filtered by source:okta OR source:paloalto), and Elasticsearch (filtered by team:acme env:prod)." >}}
 
 If a forwarding attempt fails (for example: if your destination temporarily becomes unavailable), Datadog retries periodically for 2 hours using an exponential backoff strategy. The first attempt is made following a 1-minute delay. For subsequent retries, the delay increases progressively to a maximum of 8-12 minutes (10 minutes with 20% variance).
@@ -168,3 +170,4 @@ On the [Log Forwarding][4] page, hover over the status for a destination to see 
 [7]: /logs/log_configuration/forwarding_custom_destinations#edit-a-destination
 [8]: /logs/log_configuration/forwarding_custom_destinations#delete-a-destination
 [9]: /security/events_forwarding/
+[10]: /agent/configuration/dual-shipping/#logs
