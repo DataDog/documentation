@@ -34,7 +34,7 @@ Anchors that other pages link to (keep these heading texts so the slugs match):
 -->
 
 <div class="alert alert-info">
-The Datadog Forwarder v6 is generally available. <a href="#migrate-from-v5-to-v6">Migrate from v5 to v6</a> to get its performance improvements and new features.
+The Datadog Forwarder v6 is generally available. <a href="#migrate-from-v5-to-v6">Migrate from v5 to v6</a> to get its performance improvements and all the future changes.
 </div>
 
 ## Overview
@@ -638,7 +638,7 @@ If you're not sure whether a pattern is affected, test it on [regex101.com][20] 
 
 {{% /collapse-content %}}
 
-When you review the `terraform plan` output, expect the Forwarder function's runtime, handler, and code source to change in place, without replacing the function. The plan also adds an `aws_lambda_function_event_invoke_config` resource.
+When you review the changes, expect the Forwarder function's runtime, handler, and code source to change in place, without replacing the function. The plan also adds an invoke configuration resource.
 
 After upgrading, always confirm that logs are still arriving in Datadog from each source you use and at the same volume as before.
 
