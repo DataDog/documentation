@@ -34,7 +34,7 @@ Anchors that other pages link to (keep these heading texts so the slugs match):
 -->
 
 <div class="alert alert-info">
-The Datadog Forwarder v6 is generally available. <a href="#migrate-from-v5-to-v6">Migrate from v5 to v6</a> to get its performance improvements and all the future changes.
+The Datadog Forwarder v6 is generally available. <a href="#migrate-from-v5-to-v6">Migrate from v5 to v6</a> to get its performance improvements and future updates.
 </div>
 
 ## Overview
@@ -587,7 +587,7 @@ The Datadog Forwarder v6 is a complete rewrite from Python to Go, and it forward
 | Have monitors based on `aws.dd_forwarder.*` metrics other than `aws.dd_forwarder.logs_forwarded`? | The Forwarder v6 doesn't emit metrics for legacy features, such as `aws.dd_forwarder.get_resources_api_calls`. Delete those monitors. |
 | Use the `DD_FETCH_*_TAGS` or `DD_ENRICH_*_TAGS` environment variables to pull CloudWatch log group, S3 bucket, or Lambda tags into your logs? | Enable [Resource Collection][19] in your AWS integration. In v6, Datadog adds these tags to your logs automatically. |
 | Supply the Datadog API key through the plaintext `DD_API_KEY` environment variable? | Use one of the methods in the [Authentication](#authentication) section instead. |
-| Use failed event storage? | To forward recent failed logs, [drain the failed event storage](#migration-failed-event-storage). |
+| Use failed event storage? | To forward recent failed telemetry, [drain the failed event storage](#migration-failed-event-storage). |
 | Set `INCLUDE_AT_MATCH`, `EXCLUDE_AT_MATCH`, `DD_SCRUBBING_RULE`, `DD_SCRUBBING_RULE_REPLACEMENT`, or `DD_MULTILINE_LOG_REGEX_PATTERN`? | In v6, these variables use RE2 syntax. See the [Regular expressions](#migration-regular-expressions) section. |
 | Use SQS as an event source? | Set `ReportBatchItemFailures` in the event source mapping's `FunctionResponseTypes`. |
 
@@ -638,7 +638,7 @@ If you're not sure whether a pattern is affected, test it on [regex101.com][20] 
 
 {{% /collapse-content %}}
 
-When you review the changes, expect the Forwarder function's runtime, handler, and code source to change in place, without replacing the function. The plan also adds an invoke configuration resource.
+When you review the changes, expect the Forwarder function's runtime, handler, and code source to change in place, without replacing the function. The update also adds an invoke configuration resource.
 
 After upgrading, always confirm that logs are still arriving in Datadog from each source you use and at the same volume as before.
 
