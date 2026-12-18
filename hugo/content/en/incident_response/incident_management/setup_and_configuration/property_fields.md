@@ -64,14 +64,9 @@ You can define new fields of any of the following field types:
 
 A field's name is a snake-case identifier used in [search and analytics queries][12], [Workflow automations][13], and APIs. Its display name is a user-friendly label that determines how the field appears in an [incident's overview page][1], an [incident's timeline][10], and the [incident declaration modal][11].
 
-### Collect fields at declaration and status changes
+### Add fields to Incident Forms
 
-To prompt responders to set a field when they declare an incident or change its status, add the field to a [transition form][14]. You can mark each field on a transition form as required or optional.
-
-- **During declaration**: Add the field to the transition form for the incident type's default status. This form is the [declaration form][15], and its fields appear in the incident declaration modal.
-- **When the incident moves to another status**: Add the field to the transition form for that status, such as **Stable** or **Resolved**.
-
-Required fields on transition forms do not affect Datadog Workflow automations or API requests.
+You can add fields to [Incident Forms][14] to prompt responders to fill out their values. These forms can be shown to responders when they declare a new incident or when changing an incident's status.
 
 ### Custom fields in search and analytics
 
@@ -93,4 +88,3 @@ In Incident Management Analytics, number fields appear as measures that can be g
 [12]: /incident_response/incident_management/setup_and_configuration/property_fields/#custom-fields-in-search-and-analytics
 [13]: /actions/workflows/
 [14]: /incident_response/incident_management/setup_and_configuration/transition_forms
-[15]: /incident_response/incident_management/setup_and_configuration/transition_forms/#declaration-form
