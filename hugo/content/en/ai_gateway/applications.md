@@ -39,14 +39,14 @@ Before you begin, complete [Get started][applications-1], or ask your administra
    export PATH="$HOME/.trajectory/bin:$PATH"
    ```
 
-2. If the installer could not complete sign-in and your EU organization uses a custom Datadog hostname for SSO, retry setup in an interactive terminal. For example, for Claude Code:
+2. If the installer could not complete sign-in and your organization uses a custom Datadog hostname for SSO, retry setup in an interactive terminal. For example, for Claude Code:
 
    ```shell
    export PATH="$HOME/.trajectory/bin:$PATH"
-   trajectory plugins ai-gateway setup --clients cc --site example-org.datadoghq.eu
+   trajectory plugins ai-gateway setup --clients cc --site <CUSTOM_SSO_HOST>
    ```
 
-   For Codex, replace `cc` with `codex`. If prompted, sign in with your organization's SSO.
+   Replace `<CUSTOM_SSO_HOST>` with your organization's custom Datadog hostname, such as `example-org.datadoghq.eu` or `example-org.datadoghq.com`. For Codex, replace `cc` with `codex`. If prompted, sign in with your organization's SSO.
 
 3. Check that AI Gateway is ready:
 
@@ -61,10 +61,10 @@ To list only the models of some provider accounts in the `/model` picker, pass t
 
 AI Gateway signs you in to the site you pass with `--site`, or else the site of your existing Pup sign-in, or else US1. It does not use the site you choose in the installer's wizard. If AI Gateway signed you in to the wrong site, run `trajectory plugins ai-gateway login --site <SITE>`, for example `--site us3.datadoghq.com`.
 
-If you've already set up the agent and only need to sign in again, run this command in an interactive terminal:
+If you've already set up the agent and only need to sign in again with a custom SSO hostname, run this command in an interactive terminal:
 
 ```shell
-trajectory plugins ai-gateway login --site example-org.datadoghq.eu
+trajectory plugins ai-gateway login --site <CUSTOM_SSO_HOST>
 ```
 
 If you install another agent later, run `trajectory plugins ai-gateway setup --clients <CLIENT>`. To stop routing an agent through AI Gateway, run `trajectory plugins ai-gateway disable --clients <CLIENT>`.
