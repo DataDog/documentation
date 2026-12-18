@@ -72749,6 +72749,7 @@ components:
         name:
           description: Name of the API key.
           example: "API Key for submitting metrics"
+          nullable: true
           type: string
         private_action_runner_enroll_enabled:
           description: Whether the API key can enroll a Private Action Runner.
@@ -125942,6 +125943,7 @@ components:
         name:
           description: Name of the API key.
           example: "API Key for submitting metrics"
+          nullable: true
           type: string
         private_action_runner_enroll_enabled:
           description: Whether the API key can enroll a Private Action Runner.
