@@ -88,7 +88,7 @@ AI Guard supports the full life cycle of securing AI agents, from finding unprot
 
 1. [Set up AI Guard][2] for target agents. The default security policy starts monitoring agent calls immediately.
 1. Explore AI security to find additional unprotected agents and onboard them.
-1. [Manage AI Guard policies][4] as needed, optionally previewing evaluations before applying changes.
+1. [Manage AI Guard policies][4] as needed, optionally [previewing evaluations][5] before applying changes.
 1. [Redact sensitive data][6] that AI Guard detects in prompts and responses.
 1. [Control evaluations in code][16] with middleware, such as skipping trusted traffic or tagging evaluations with application context.
 1. [Triage signals][7] that detection rules create from AI Guard evaluation outcomes.
@@ -204,6 +204,7 @@ External model providers that AI Guard uses for evaluation operate under zero da
 [1]: https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/
 [2]: /security/ai_guard/setup/
 [4]: /security/ai_guard/policies/
+[5]: /security/ai_guard/simulator/
 [6]: /security/ai_guard/sensitive_data_redaction/
 [7]: /security/ai_guard/signals/#investigate-signals
 [8]: /security/ai_guard/signals/#get-additional-context-with-spans
