@@ -111,7 +111,7 @@ You can verify your current permissions on your [{{< ui >}}Profile{{< /ui >}} pa
 
 ### Granular access controls
 
-In addition to [user permissions](#user-permissions), you can configure granular access controls on the [Kafka Console {{< ui >}}Settings{{< /ui >}} page][14] (accessible from the {{< ui >}}Settings{{< /ui >}} button in the top-right corner of Kafka Console) to restrict which clusters, topics, and consumer groups specific teams, roles, or users can perform actions on.
+In addition to the permissions in the [User permissions](#user-permissions) section, you can configure granular access controls on the [Kafka Console {{< ui >}}Settings{{< /ui >}} page][14] (accessible from the {{< ui >}}Settings{{< /ui >}} button in the top-right corner of Kafka Console) to restrict which clusters, topics, and consumer groups specific teams, roles, or users can perform actions on.
 
 - **Required permissions**: To perform an action, a user must have both the Datadog role permission for that action and a matching access control that grants them that action on the target entities. Creating, editing, or deleting access controls requires the `Data Streams Monitoring Kafka Scope Write` (`data_streams_kafka_scope_write`) permission.
 - **Default control**: Every organization starts with a default {{< ui >}}All Kafka resources{{< /ui >}} control (`*`) that allows all actions for any user with the corresponding role permission. To restrict access, create scoped controls and then edit or delete {{< ui >}}All Kafka resources{{< /ui >}}.

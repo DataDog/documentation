@@ -58,7 +58,7 @@ Use this information to contact the right team when a consumer is lagging or a p
 
 The {{< ui >}}Schema{{< /ui >}} section shows the current schema for a topic's key or value, with version history. Use the version selector to compare schemas across versions.
 
-The {{< ui >}}Messages{{< /ui >}} section lets you retrieve messages on demand by partition and offset to inspect payloads directly. This is useful for debugging poison payloads or verifying message structure after a schema change. Retrieving messages is disabled by default, and retrieved messages are not logged or persisted. For details on prerequisites, granular access controls, and message retention, see [Enable Kafka actions][3].
+The {{< ui >}}Messages{{< /ui >}} section lets you retrieve messages on demand by partition and offset to inspect payloads directly. This is useful for debugging poison payloads or verifying message structure after a schema change. Retrieving messages is disabled by default, and retrieved messages are not logged or persisted. For details on prerequisites, granular access controls, and message retention, see the [Enable Kafka actions][3] section of the Kafka Console Setup page.
 
 {{< img src="data_streams/kafka_schema_messages.png" alt="Topic schema and messages view showing a Protobuf schema definition and a table of recent messages with date, partition, offset, and message value" >}}
 
