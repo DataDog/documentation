@@ -385,7 +385,7 @@ You can also exclude or send only those logs that match a specific pattern by us
 {{< partial name="whats-next/whats-next.html" >}}
 
 [1]: /serverless/forwarder/
-[2]: /serverless/forwarder#aws-privatelink-support
+[2]: /serverless/forwarder#aws-privatelink-and-vpc
 [3]: /integrations/amazon_api_gateway/#log-collection
 [4]: /integrations/amazon-appsync/#send-logs-to-datadog
 [5]: /integrations/amazon-bedrock/
