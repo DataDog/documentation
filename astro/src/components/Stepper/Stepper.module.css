@@ -49,7 +49,7 @@
   top: 0;
   bottom: 0;
   width: var(--stepper-line-width);
-  background-color: var(--color-border);
+  background-color: var(--color-border-dark);
 }
 
 /* Numbered circle. Uses data-step-number (set server-side) rather than a CSS
