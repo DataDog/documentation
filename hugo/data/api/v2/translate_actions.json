@@ -2180,6 +2180,56 @@
     "description": "Unarchive an exposure SQL model. Restores an archived model to the default list.",
     "summary": "Unarchive exposure SQL model"
   },
+  "ListHoldouts": {
+    "description": "List non-archived holdouts that the caller can view. Access checks apply before pagination, so `meta.page.total` counts only visible matches. Pass filters as top-level query parameters, not as `filter[...]` parameters. Repeat a multi-value filter to match any of its values.",
+    "summary": "List holdouts"
+  },
+  "CreateHoldout": {
+    "description": "Create a holdout. `uses_datadog_feature_flags` defaults to `true`: Datadog serves the holdout through a\nDatadog feature flag. Supply `holdout_type` (`GLOBAL` or `SELECTIVE`). The inclusion window cannot start in\nthe past. Set `uses_datadog_feature_flags` to `false` when your flagging system serves traffic and Datadog\nonly analyzes the exposures. Omit `holdout_type`; supply `key`, `exposure_sql_model_id`, and\n`status_quo_weight` (greater than 0 and less than 1). An external holdout can describe a historical window.\nWarehouse-backed analysis requires external analysis to be enabled for the organization.\n\nSupply `name`, `subject_type_id`, `traffic_allocation`, `experiment_inclusion_start`,\n`experiment_inclusion_end`, `analysis_start`, and `analysis_end`. Inclusion must end at or before analysis\nstarts. Each window must have a positive duration. Use `covered_experiment_ids` to seed selective or\nexternal holdouts. Global coverage is computed.\n\nUse `decision_metrics` entries with `metric_id` and `is_primary`; exactly one metric must be primary.\n`split_by_properties` entries use `column_name`, optional `name`, and `column_type` when the column is unknown.\nOmit split properties or supply an empty list for warehouse-backed holdouts.\nOptional `analysis_plan` accepts the settings of the holdout analysis-plan resource. Creation is not idempotent.",
+    "summary": "Create a holdout",
+    "request_description": "Holdout creation payload.",
+    "request_schema_description": "Request to create a holdout."
+  },
+  "DeleteHoldout": {
+    "description": "Delete the holdout and its analysis experiments, not the experiments it covered. Traffic and approval guards still apply.",
+    "summary": "Delete a holdout"
+  },
+  "GetHoldout": {
+    "description": "Read the holdout identity, whether Datadog feature flags serve it, coverage type, current state, and inclusion\nand analysis windows.\nTo read or change analysis settings and results, use the holdout analysis plan and phase results endpoints.\nWith `include=configuration`, send `data.attributes.configuration` unchanged as PATCH `data.attributes`.\nIt contains `decision_metrics` (omitted when none exist), `additional_metric_groups`, and `split_by_properties`.\nIt does not contain the analysis plan. For an external holdout only, the include also returns the create-only\n`data.attributes.status_quo_weight` outside `configuration`. Without the include, both attributes are omitted.",
+    "summary": "Get a holdout"
+  },
+  "UpdateHoldout": {
+    "description": "Change `name`, `decision_metrics`, `additional_metric_groups`, or `split_by_properties` atomically.\nOmitted values do not change. A supplied list replaces its contents. Metrics and split properties use the\nsame entries as create. `data.id` must match `holdout_id`. Use the analysis-plan resource\nto change statistical settings.\n\nA successful `200` includes `meta.needs_pipeline_refresh`. If true, POST to `meta.refresh_endpoint`\nafter the edits. PATCH does not start a run. A name-only change neither requests a run nor clears a refresh\nneeded by an earlier edit. A server error can mean the change was saved. Use GET before you retry the write.",
+    "summary": "Update a holdout",
+    "request_description": "Holdout update payload.",
+    "request_schema_description": "Request to update a holdout's name or analysis settings."
+  },
+  "GetHoldoutAnalysisPlan": {
+    "description": "Read effective analysis settings, including inherited defaults, from the primary phase. The `analysis-plans` resource ID is the holdout ID. Send its attributes to PATCH on this route, not to the holdout record. Writing inherited values back makes them explicit.",
+    "summary": "Get holdout analysis plan"
+  },
+  "UpdateHoldoutAnalysisPlan": {
+    "description": "Update both phases in one transaction. Send at least one setting as `data.attributes` of an `analysis-plans`\nresource. Omitted settings do not change. The same settings are accepted in `analysis_plan` on holdout creation:\n\n- `confidence_interval_method`: `Sequential`, `FixedSample`, `Bayesian`, or `SequentialFixedHybrid`.\n- `confidence_level`: greater than 0.5 and less than 1.\n- `is_cuped_enabled` and `is_multiple_testing_correction_enabled`: set to `true` or `false`.\n- `preferential_bonferroni_primary_metric_weight`: greater than 0 and less than 1.\n- `bayesian_prior`: an object with positive `standard_deviation`. Omit `degrees_of_freedom` or set it to null\n  for a normal prior; supply a value from 3 through 50 for a Student's t prior.\n\nNeither `futility_config` nor `count_distinct_strategy` is exposed by the holdout plan.\nOn `200`, `meta.needs_pipeline_refresh` indicates whether this edit needs a pipeline run.\nIf true, POST to `meta.refresh_endpoint` after the edits. The operation does not start the run.\nA server error can mean the change was saved. Use GET before you retry the write.",
+    "summary": "Update holdout analysis plan",
+    "request_description": "Holdout analysis plan update payload.",
+    "request_schema_description": "Request to update a holdout's analysis plan."
+  },
+  "ListHoldoutExperiments": {
+    "description": "List the IDs and names of visible covered experiments, without metric results. Access checks apply before pagination and totals. A known archived holdout or one with no visible coverage returns an empty page.",
+    "summary": "List holdout experiments"
+  },
+  "GetHoldoutResults": {
+    "description": "Return per-variant results from the latest successful run for the requested holdout phase, not necessarily the current phase. The metric result and freshness formats match experiments. Backing experiment IDs are omitted. The caller must be able to read the holdout, the selected phase, and the metrics in the results.",
+    "summary": "Get holdout results"
+  },
+  "RefreshHoldoutResults": {
+    "description": "Queue an analysis run for the holdout's current phase. Requires holdout edit access. Acceptance (`202`) does not mean results are ready. A duplicate run or state conflict returns `409`. The organization concurrency limit returns `429`. A temporary pipeline outage or workflow timeout returns `503`. An unexpected failure returns `500`.",
+    "summary": "Refresh holdout results"
+  },
+  "CancelHoldoutRun": {
+    "description": "Cancel the latest analysis run for the holdout's current phase without changing traffic or membership. A temporary pipeline outage returns `503`. Read the current state before retrying: a later request can target a different run.",
+    "summary": "Cancel holdout run"
+  },
   "ListMetricCollections": {
     "description": "List metric collections for the organization. Collections are reusable ordered metric sets; attaching one to an experiment creates an independent snapshot.",
     "summary": "List metric collections"
@@ -2361,6 +2411,22 @@
   "ListExperimentHoldouts": {
     "description": "List the holdouts an experiment is attached to, in evaluation order: MANAGED holdouts first, starting with the GLOBAL holdout, followed by EXTERNAL holdouts. For a draft experiment, the response includes the GLOBAL holdout that the experiment would join if it started. The response excludes archived and deleted holdouts, and MANAGED holdouts past their analysis window. EXTERNAL holdouts are listed until they are archived. MANAGED holdouts are listed only for experiments that use a Datadog feature flag, because Datadog serves holdouts only through its flags. The order matches the experiment's `holdout_ids` attribute.",
     "summary": "List experiment holdouts"
+  },
+  "AttachExperimentHoldout": {
+    "description": "Attach the eligible holdout identified by `data.id` to the experiment. Global coverage is computed, not explicitly attached.",
+    "summary": "Attach a holdout to an experiment",
+    "request_description": "Holdout resource identifier to attach.",
+    "request_schema_description": "Request to attach a holdout to an experiment."
+  },
+  "UpdateExperimentHoldoutOrder": {
+    "description": "Set the holdout evaluation order on a draft experiment. Supply every active managed selective holdout once in `data.attributes.holdout_ids` on an `experiment-holdout-orders` resource without attaching or detaching holdouts. The caller needs view and edit access to the experiment and edit access to the affected holdouts. Returns visible memberships in their actual evaluation positions without renumbering after filtering.",
+    "summary": "Update experiment holdout evaluation order",
+    "request_description": "Ordered list of managed selective holdout UUIDs.",
+    "request_schema_description": "Request to update a draft experiment's holdout evaluation order."
+  },
+  "DetachExperimentHoldout": {
+    "description": "Remove the named membership, including a draft global opt-out. Does not delete the holdout.",
+    "summary": "Detach a holdout from an experiment"
   },
   "ListExperimentMetricGroups": {
     "description": "List every decision and non-decision metric group attached to an experiment. Metric references are returned in their stored order. An incomplete draft can have no decision group and returns only the groups that exist.",
