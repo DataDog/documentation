@@ -3235,7 +3235,7 @@ __metadata:
     astro-adapter-aws-lambda: "https://s3.amazonaws.com/origin-static-assets/corp-node-packages/master/astro-adapter-aws-lambda-v1.0.0.tgz"
     cdocs-data: "https://s3.amazonaws.com/origin-static-assets/corp-node-packages/master/cdocs-data-v2.0.0.tgz"
     cheerio: "npm:^1.2.0"
-    happy-dom: "npm:^20.11.1"
+    happy-dom: "npm:^21.0.4"
     marked: "npm:^18.0.7"
     openapi-types: "npm:^12.1.3"
     picomatch: "npm:^4.0.5"
@@ -4236,9 +4236,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"happy-dom@npm:^20.11.1":
-  version: 20.11.1
-  resolution: "happy-dom@npm:20.11.1"
+"happy-dom@npm:^21.0.4":
+  version: 21.0.4
+  resolution: "happy-dom@npm:21.0.4"
   dependencies:
     "@types/node": "npm:>=20.0.0"
     "@types/whatwg-mimetype": "npm:^3.0.2"
@@ -4247,7 +4247,7 @@ __metadata:
     entities: "npm:^7.0.1"
     whatwg-mimetype: "npm:^3.0.0"
     ws: "npm:^8.21.0"
-  checksum: 10/a07d892f1fefe843cf3fcb0ed4ecb782fd1014c1ac27048f27f874f5d6b91ec0c25a777532145d0c041f524fd851d8ce5bf9779fc6f1ba0fed8b67d7ab96095f
+  checksum: 10/708a07432283cab0a29a10571b06cf27c0e30a933bf5f7fe948e18f78ce3875127b09fbed9aa7c6c5d23b06f4dad824eb73bc7a0cbe356febf5f66efb36aabce
   languageName: node
   linkType: hard
 
