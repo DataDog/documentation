@@ -22,9 +22,11 @@ title: Datadog の開始
   実際のクラウドの計算リソースと Datadog のトライアルアカウントを使って、無料で学習できます。これらのハンズオンラボを開始して、タグ付け、メトリクス、モニター、ダッシュボードについて短期間で理解を深めしょう。
 {{< /learning-center-callout >}}
 
-## 概要 {#overview}
+## 概要{#overview}
 
 このページでは、[Datadog サイト][1] で利用可能な機能の概要を説明します。
+
+Datadog の Web アプリがサポートするブラウザのバージョンについては、[対応ブラウザ][24]を参照してください。
 
 <div class="alert alert-info">
   Datadog サイトのナビゲーションは、ブラウザの幅に応じて変化します。最大で 3 種類のナビゲーションを用意することができます。ナビゲーションの種類を変更するには、ブラウザの幅を調節してください。
@@ -83,7 +85,7 @@ title: Datadog の開始
 
 開始するには、アプリで [{{< ui >}}APM{{< /ui >}}][10] に移動します。詳細については、[APM ドキュメント][9] を参照してください。
 
-## RUM & Session Replay {#rum-session-replay}
+## RUM および Session Replay {#rum-session-replay}
 
 Datadog [Real User Monitoring][11] (RUM) を使用すると、Web アプリケーションやモバイルアプリケーション全体でのリアルタイムのユーザーアクティビティとエクスペリエンスを可視化および分析できます。[Session Replay][12] を使用すると、ユーザーセッションをキャプチャして表示し、ユーザーの行動をより深く理解できます。
 
@@ -91,7 +93,7 @@ Datadog [Real User Monitoring][11] (RUM) を使用すると、Web アプリケ�
 - Core Web Vitals および Mobile Vitals を使用して、Web ブラウザおよびモバイルプラットフォーム (iOS、Android、React Native、Flutter など) 全体のパフォーマンスを監視します。
 - 自動グループ化、クラッシュレポート、疑わしいコミットの特定機能を使用して、エラーの追跡およびトラブルシューティングを行います。
 - レイジークリックやエラークリックなどのユーザーフラストレーションシグナルを検出し、UX の問題を特定します。
-- Feature Flag のパフォーマンスと導入状況を監視します。
+- 機能フラグのパフォーマンスと導入状況を監視します。
 - フロントエンドの問題をバックエンドのトレース、ログ、インフラストラクチャーのメトリクスと関連付け、フルスタックの可視性を実現します。
 
 開始するには、アプリで [{{< ui >}}RUM explorer{{< /ui >}}][13] に移動します。詳細については、[RUM ドキュメント][11] を参照してください。
@@ -120,9 +122,9 @@ Datadog の {{< translate key="integration_count" >}} [integrations][16] を使�
 - インテグレーションの構成後は、データセンターやオンラインサービス内のすべてのデータが Datadog で一元管理されます。
 - 独自のインテグレーションを構築するには、[開発者向けドキュメント][17] を参照してください。
 
-開始するには、アプリで [{{< ui >}}Integrations{{< /ui >}}][18] に移動するか、[ドキュメント][19] で [インテグレーション] のリストを参照してください。
+開始するには、アプリで [{{< ui >}}Integrations{{< /ui >}}][18] に移動するか、[ドキュメント][19] で [インテグレーション] のリストを参照します。
 
-## ダッシュボード {#dashboards}
+## Dashboards {#dashboards}
 
 [ダッシュボード][20] にはリアルタイムのパフォーマンスメトリクスを含むグラフが表示され、メトリクス、ログ、トレースなどにわたるデータを一元的に表示することができます。
 
@@ -172,3 +174,4 @@ Datadog の {{< translate key="integration_count" >}} [integrations][16] を使�
 [21]: https://app.datadoghq.com/dashboard/lists
 [22]: /ja/monitors/
 [23]: https://app.datadoghq.com/monitors/manage
+[24]: /ja/getting_started/application/supported_browsers/

@@ -26,8 +26,8 @@ title: Guides pour Real User Monitoring et Session Replay
 {{< /whatsnext >}}
 
 {{< whatsnext desc="Surveillance des opérations :" >}}
-    {{< nextlink href="real_user_monitoring/guide/best-practices-for-operations-setup" >}}Meilleures pratiques pour configurer les opérations RUM{{< /nextlink >}}
-    {{< nextlink href="real_user_monitoring/guide/best-practices-for-creating-slos-on-operations" >}}Bonnes pratiques pour la création de SLO pour les opérations RUM{{< /nextlink >}}
+    {{< nextlink href="real_user_monitoring/guide/best-practices-for-operations-setup" >}}Bonnes pratiques pour configurer Critical Operations{{< /nextlink >}}
+    {{< nextlink href="real_user_monitoring/guide/best-practices-for-creating-slos-on-operations" >}}Bonnes pratiques pour créer des SLO pour Critical Operations{{< /nextlink >}}
 {{< /whatsnext >}}
 
 {{< whatsnext desc="RUM pour navigateur :" >}}

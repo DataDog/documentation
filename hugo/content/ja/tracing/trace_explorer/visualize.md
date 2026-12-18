@@ -2,125 +2,124 @@
 aliases:
 - /ja/tracing/trace_search_and_analytics/request_flow_map
 - /ja/tracing/trace_explorer/request_flow_map/
-description: スパンを一覧で表示したり、スパンを集計して時系列やトップリストなどにすることができます。
+description: スパンをリストで表示したり、スパンを集計して時系列やトップリストなどで表示したりできます。
 further_reading:
 - link: tracing/trace_explorer/
   tag: ドキュメント
-  text: トレースエクスプローラー
+  text: Trace Explorer
 - link: https://www.datadoghq.com/blog/apm-request-flow-map-datadog
   tag: ブログ
-  text: リクエストフローマップについて
-title: スパンの視覚化
+  text: Request Flow Maps の詳細
+title: スパンの可視化
 ---
+## 概要 {#overview}
 
-## 概要
+可視化は、クエリされたスパンデータの表示方法を定義します。適切な可視化を選択して、個々のイベントに対する**リスト**や、集計に対する**時系列**または**トップリスト**など、有益な情報を表示します。
 
-視覚化は、クエリされたスパンデータをどのように表示するかを定義します。個々のイベントの場合は**リスト**として、集計の場合は**時系列**または**トップリスト**として、価値ある情報を表示するために関連する視覚化を選択します。
+## リストビュー {#list-view}
 
-## リストビュー
+リストビューには、[検索バーのクエリ][1]フィルターと[時間範囲][2]で定義された、選択したコンテキストに一致するスパンのリストが表示されます。
 
-リストビューには、[検索バーのクエリ][1]フィルターと[時間範囲][2]で定義した、選択したコンテキストに合致するスパンのリストが表示されます。
+テーブル内で、表示したい情報を列として選択します。列の管理は、以下のいずれかの方法で行います。
 
-テーブルで、どの情報を列として表示するかを選択します。列の管理は、以下のいずれかの方法で行います。
+- テーブルのヘッダー行を操作して、列の**ソート**、**配置変更**、または**削除**を行う。
+- 左側のファセットパネルからファセットを選択するか、特定のスパンをクリックした後に表示されるトレースサイドパネルからファセットを選択して、フィールドの列を**追加**する。{{< ui >}}Options{{< /ui >}}ボタンから列を追加することもできます。
 
-- テーブルのヘッダー行を操作して、列の**ソート**、*並べ替え**、*削除**を行う。
-- 左側のファセットパネルからファセットを選択するか、特定のスパンをクリックした後にトレースサイドパネルから、フィールドの列を**追加**する。また、**Options** ボタンから列を追加することもできます。
+{{< img src="tracing/trace_explorer/visualize/list_view_table_controls.mp4" alt="表示テーブルの設定" video=true style="width:80%;">}}
 
-{{< img src="tracing/trace_explorer/visualize/list_view_table_controls.mp4" alt="表示テーブルを構成する" video=true style="width:80%;">}}
-
-リスト視覚化におけるスパンの既定の並べ替えは、タイムスタンプによるもので、最新のスパンが上に表示されます。メジャーの値が最小または最大のスパンを最初に表示したり、タグの値でスパンを辞書順にソートしたりするには、その列を **by** 列として指定します。
+リスト表示におけるスパンのデフォルトの並べ替え順序はタイムスタンプ順で、最新のスパンが一番上に表示されます。メジャーの値が最も低い、または最も高いスパンを最初に表示したり、タグの値に基づいてスパンを辞書順に並べ替えたりするには、その列を{{< ui >}}by{{< /ui >}}列として指定します。
 
 
-列のコンフィギュレーションは、トラブルシューティングコンテキストの他の要素と一緒に保存ビューに保存されます。
+列の設定は、トラブルシューティングコンテキストの他の要素とともに、保存されたビューに格納されます。
 
-トレースが不正または不完全な場合、トレースの `Latency Breakdown` はいくつかのスパンで欠落している可能性があります。例えば、エラーサンプラーやレアサンプラーは、完全なトレースをキャプチャする保証なく、トレースの断片をキャプチャします。この場合、トレースが完全である場合にのみ意味をなす、一貫性のないまたは誤解を招くレイテンシー情報を表示するのを避けるために、データが省略されます。
+トレースが不正または不完全な場合、一部のスパンでトレースの`Latency Breakdown`が欠落している可能性があります。例えば、エラーサンプラーやレアサンプラーは、完全なトレースをキャプチャする保証なしに、トレースの一部をキャプチャします。この場合、トレースが完全な場合にのみ意味をなす、一貫性のない、または誤解を招くレイテンシー情報を表示しないように、データは省略されます。
 
-クエリがエラー スパンでフィルタリングされている場合、個々のエラー スパンの代わりに [Error Tracking][5] の issue リストを表示するには、**Group into Issues** オプションを選択します。issue リスト内の任意の issue をクリックすると、issue パネルが開き、このエラー グループに関する追加情報にアクセスできます。
+クエリがエラースパンでフィルタリングされている場合は、{{< ui >}}Group into Issues{{< /ui >}}オプションを選択して、個々のエラースパンではなく[Error Tracking][5]の問題リストを可視化します。問題リスト内の任意の問題をクリックすると、問題パネルが開き、このエラーグループに関する詳細情報にアクセスできます。
 
-{{< img src="tracing/trace_explorer/visualize/trace_explorer_issue_grouping.png" alt="Error Tracking の issue のグループ化" style="width:100%;">}}
+{{< img src="tracing/trace_explorer/visualize/trace_explorer_issue_grouping.png" alt="Error Tracking の問題のグループ化" style="width:100%;">}}
 
-issue の詳細から `See all errors` をクリックすると、この issue の下にグループ化された個々のエラー スパンが表示されます。
+問題の詳細から `See all errors` をクリックすると、この問題にグループ化された個々のエラースパンが表示されます。
 
-**注**: フィンガー プリントのないエラー、すなわち関連する issue のないエラーを含め、個々のエラーを表示するには、グループ化の基準を `Errors` に戻します。
+**注**: `Errors`のグループ化に戻すと、フィンガープリントのないエラー、つまり関連する問題のないエラーを含む個々のエラーを表示できます。
 
-## Timeseries
+## 時系列 {#timeseries}
 
-時系列を使用して、選択した時間枠における[メジャー][3] (またはユニークなタグ値のカウント) の進化を視覚化し、オプションで最大 3 つのタグでデータを分割 (グループ化) することができます。
+時系列を使用して、選択した期間における[メジャー][3] (または一意のタグ値の数) の推移を可視化し、必要に応じて最大 3 つのタグでデータを分割 (グループ化) します。
 
-**注**: [ライブエクスプローラー][4] (15 分) では、1 つのディメンションのみでのグループ化が可能です。
+**注**: [Live Explorer][4] (15 分) では、1 つのディメンションでのみグループ化できます。
 
-集計ビューでは、追加のクエリオプションを使用して、**測定されたタグのディメンション**、クエリを**グループ化**するディメンション、および**集計期間**を定義します。例:
+集計ビューでは、追加のクエリオプションを使用して、**測定タグディメンション**、クエリを**グループ化**するディメンション、および**集計期間**を定義します。例：
 
-1. `Duration` メジャーを表示するように選択します。
+1. `Duration` メジャーを表示することを選択します。
 
-   {{< img src="tracing/trace_explorer/visualize/group_by_measured_dimension.png" alt="測定されたディメンション" style="width:100%;">}}
+   {{< img src="tracing/trace_explorer/visualize/group_by_measured_dimension.png" alt="測定ディメンション" style="width:100%;">}}
 
-2. `Duration` メジャーの集計関数を選択します。メジャーを選択すると集計関数が選択され、定性属性を選択すると一意のカウントが表示されます。
+2. `Duration` メジャーの集計関数を選択します。メジャーを選択すると集計関数を選択できますが、定性的な属性を選択すると一意のカウントが表示されます。
 
    {{< img src="tracing/trace_explorer/visualize/group_by_aggregation_function.png" alt="集計関数" style="width:100%;">}}
 
-3. `Resource` などのディメンションでクエリをグループ化します。
+3. クエリをディメンションでグループ化します (例: `Resource`)。
 
-   {{< img src="tracing/trace_explorer/visualize/group_by_dimension.png" alt="スプリットディメンション" style="width:100%;">}}
+   {{< img src="tracing/trace_explorer/visualize/group_by_dimension.png" alt="分割ディメンション" style="width:100%;">}}
 
-4. 選択されたタグに従って、トップまたはボトムのいずれかの数値を表示するかどうかを選択します。
+4. 選択したタグに基づいて、上位または下位の値をいくつ表示するかを選択します。
 
-    {{< img src="tracing/trace_explorer/visualize/group_by_top_bottom.png" alt="トップボトム X 値" style="width:100%;">}}
+    {{< img src="tracing/trace_explorer/visualize/group_by_top_bottom.png" alt="上位または下位の X 個の値" style="width:100%;">}}
 
-5. ロールアップ期間を、例えば `10min` のように選択します。
+5. ロールアップ期間を選択します (例: `10min`)。
 
     {{< img src="tracing/trace_explorer/visualize/group_by_rollup_period.png" alt="ロールアップ期間" style="width:100%;">}}
 
-次のトレースエクスプローラーの時系列ビューは、過去 4 時間における、サービス `shopist-web-ui` の上位 10 リソース名の、`Duration` の 95 パーセンタイルによる推移を表しています。
+以下の Trace Explorer の時系列ビューは、過去 4 時間における `Duration` の 95 パーセンタイルに基づいた、サービス `shopist-web-ui` の上位 10 個のリソース名の推移を示しています。
 
-{{< img src="tracing/trace_explorer/visualize/timeseries_view.png" alt="時系列表示" style="width:100%;">}}
+{{< img src="tracing/trace_explorer/visualize/timeseries_view.png" alt="時系列ビュー" style="width:100%;">}}
 
-Choose additional display options for timeseries: the **roll-up interval**, whether you **display** results as **bars** (recommended for counts and unique counts), **lines** (recommended for statistical aggregations) or **areas**, and the **colorset**.
+時系列の追加の表示オプションとして、{{< ui >}}roll-up interval{{< /ui >}}、結果の表示形式 ({{< ui >}}bars{{< /ui >}} (カウントと一意の値の数に推奨)、{{< ui >}}lines{{< /ui >}} (統計的集計に推奨)、または {{< ui >}}areas{{< /ui >}})、および {{< ui >}}colorset{{< /ui >}} を選択します。
 
-## Toplist
+## トップリスト {#top-list}
 
-トップリストを使用して、スパンカウント、ユニークなタグ値のカウント、または 1 つのタグディメンションで分割されたメジャーを視覚化することができます。
+トップリストを使用して、スパン数、一意のタグ値の数、または 1 つのタグディメンションで分割されたメジャーを可視化します。
 
-例えば、次のトップリストは、過去 1 日間にチェックアウト時にエラーが発生した Web サイト顧客のうち、スパンカウントに基づく上位 10 名を示しています。
+例えば、以下のトップリストは、スパン数に基づいて、過去 1 日間にチェックアウト時にエラーが発生したウェブサイトの顧客の上位 10 件を表示しています。
 
 {{< img src="tracing/trace_explorer/visualize/top_list_view.png" alt="トップリストビュー" style="width:100%;">}}
 
-## 表
+## テーブル {#table}
 
-選択したメジャーやスパン数に応じて、最大 3 つのディメンションの組み合わせから上位の値を視覚化するためのテーブルを使用します。
+テーブルを使用して、選択したメジャーまたはスパン数に基づいて、最大 3 つのディメンションの組み合わせの上位値を可視化します。
 
-**注**: 1 つのディメンションでグループ化されたテーブルの視覚化は、表示が異なるだけで、トップリストと同じです。
+**注**: 1 つのディメンションでグループ化されたテーブルの可視化は、表示形式が異なるだけでトップリストと同じです。
 
-以下のテーブルは、`Env`、`Service`、`Error type` ごとのエラースパンカウントを表しています。
+以下のテーブルは、`Env`、`Service`、および`Error type`別のエラースパン数を示しています。
 
 {{< img src="tracing/trace_explorer/visualize/table_view.png" alt="テーブルビュー" style="width:100%;">}}
 
-## リクエストフローマップ
+## Request Flow Map {#request-flow-map}
 
-[リクエスト フロー マップ][6]は、APM の [サービス マップ][7] と [ライブ探索][8] の機能を組み合わせて、スタック内のリクエスト パスを図示します。任意のタグの組み合わせでトレースの範囲を設定し、各サービス間のリクエストの流れを表す動的なマップを生成します。
+[リクエストフローマップ][6]は、APM (アプリケーションパフォーマンスモニタリング) の[サービスマップ][7]機能と[ライブエクスプローリング][8]機能を組み合わせたもので、スタック全体のリクエストパスを可視化します。タグの任意の組み合わせにトレースのスコープを設定し、すべてのサービス間のリクエストフローを表す動的なマップを生成します。
 
-{{< img src="tracing/live_search_and_analytics/request_flow_map/Overview.png" style="width:100%; background:none; border:none; box-shadow:none;" alt="サービス間のリクエストの流れ、リクエスト時間、エラー レートを示すリクエスト フロー マップ" >}}
+{{< img src="tracing/live_search_and_analytics/request_flow_map/Overview.png" style="width:100%; background:none; border:none; box-shadow:none;" alt="サービス間のリクエストフロー、およびリクエスト時間とエラー率を示すリクエストフローマップ" >}}
 
-たとえば、リクエスト フロー マップを使用して、トラフィックの多いサービスを特定したり、特定のエンド ポイントに対するリクエストによって生成されたデータベース呼び出しの回数を追跡したりできます。[シャドウ デプロイ][9]やカスタム スパン タグとして設定された機能フラグを使用している場合、リクエスト フロー マップを使用して、リクエスト間のレイテンシーを比較し、コードの変更がパフォーマンスにどのような影響を与えるかを予測できます。
+例えば、リクエストフローマップを使用して、トラフィックの多いサービスを特定したり、特定のエンドポイントへのリクエストによって生成されたデータベース呼び出しの数を追跡したりできます。[シャドウデプロイ][9]やカスタムスパンタグとして設定されたフィーチャーフラグを使用している場合、リクエストフローマップを使用してリクエスト間のレイテンシーを比較し、コードの変更がパフォーマンスにどのような影響を与えるかを予測できます。
 
-### リクエストフローマップの操作
+### リクエストフローマップの操作 {#navigating-the-request-flow-map}
 
-- 2 つのサービスを接続するエッジにカーソルを合わせると、それらのサービス間のリクエスト、エラー、レイテンシーに関するメトリクスを見ることができます。**注**: ハイライト表示されたエッジは、最もスループットの高い接続、または最も一般的なパスを表します。
+- 2 つのサービスを接続するエッジにカーソルを合わせると、それらのサービス間のリクエスト、エラー、レイテンシーのメトリクスが表示されます。**注**: ハイライトされたエッジは、スループットが最も高い接続、または最も一般的なパスを表しています。
 
-- **Export** をクリックすると、現在のリクエスト フロー マップの PNG 画像を保存できます。リアル タイムのアーキテクチャー ダイアグラムや、特定のユーザー フローに特化した図の作成に利用できます。
+- {{< ui >}}Export{{< /ui >}}をクリックして、現在のリクエストフローマップの PNG (Portable Network Graphics) 画像を保存します。この機能を使用して、ライブアーキテクチャ図や、特定のユーザーフローにスコープを絞った図を生成します。
 
-- マップ上の任意のサービスをクリックすると、そのサービスの健全性、パフォーマンス、インフラストラクチャー、およびランタイム メトリクスが表示されます。
+- マップ上の任意のサービスをクリックすると、そのサービスの健全性、パフォーマンス、インフラストラクチャ、およびランタイムメトリクスを表示できます。
 
-{{< img src="tracing/live_search_and_analytics/request_flow_map/ServicePanel.png" style="width:100%; background:none; border:none; box-shadow:none;" alt="選択したサービスのメトリクスとメタ データが表示された、リクエスト フロー マップのサイド パネル" >}}
+{{< img src="tracing/live_search_and_analytics/request_flow_map/ServicePanel.png" style="width:100%; background:none; border:none; box-shadow:none;" alt="選択したサービスのメトリクスとメタデータが表示されたリクエストフローマップのサイドパネル" >}}
 
-- マップは表示されるサービスの数に基づいて適切なレイアウトを自動で選択します。レイアウトを切り替えるには、**Cluster** または **Flow** をクリックします。
+- マップは、マップ上のサービス数に基づいて適切なレイアウトを自動的に選択します。{{< ui >}}Cluster{{< /ui >}}または{{< ui >}}Flow{{< /ui >}}をクリックして、レイアウトを切り替えます。
 
-- [RUM とトレースの接続][10]を行っている場合、RUM アプリケーションがリクエスト フロー マップに表示されます。
+- [RUM (リアルユーザーモニタリング) とトレースを接続][10]している場合、RUM アプリケーションがリクエストフローマップ上に表示されます。
 
-{{< img src="tracing/live_search_and_analytics/request_flow_map/RUMService.mp4" alt="リクエスト フロー マップで RUM アプリケーションのサービス詳細を確認する方法を示した動画" video=true style="width:100%;">}}
+{{< img src="tracing/live_search_and_analytics/request_flow_map/RUMService.mp4" alt="リクエストフローマップで RUM アプリケーションのサービス詳細に移動する方法を示す動画" video=true style="width:100%;">}}
 
 
-## その他の参考資料
+## 関連情報 {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
@@ -133,4 +132,4 @@ Choose additional display options for timeseries: the **roll-up interval**, whet
 [7]: /ja/tracing/services/services_map/
 [8]: /ja/tracing/trace_explorer/
 [9]: /ja/tracing/services/deployment_tracking/#shadow-deploys
-[10]: /ja/real_user_monitoring/correlate_with_other_telemetry/apm?tab=browserrum
+[10]: /ja/real_user_monitoring/enrich_rum_data/track_frontend_to_backend_traces/?platform=browser

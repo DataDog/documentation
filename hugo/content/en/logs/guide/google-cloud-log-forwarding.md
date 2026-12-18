@@ -136,12 +136,12 @@ The default behavior for Dataflow pipeline workers is to use your project's [Com
 
 1. Go to the [Service Accounts][417] page in the Google Cloud console and select your project.
 2. Click {{< ui >}}CREATE SERVICE ACCOUNT{{< /ui >}} and give the service account a descriptive name. Click {{< ui >}}CREATE AND CONTINUE{{< /ui >}}.
-3. Add the roles in the required permissions table and click {{< ui >}}DONE{{< /ui >}}.
+3. Add the project roles in the required permissions table and click {{< ui >}}DONE{{< /ui >}}.
+4. Go to the Cloud Storage bucket you use for the Dataflow temporary files, and [grant the service account][431] the `roles/storage.objectAdmin` role on that bucket.
 
 ##### Required permissions
 
-[Dataflow Admin][418]
-: `roles/dataflow.admin` <br> Allow this service account to perform Dataflow administrative tasks.
+Project roles:
 
 [Dataflow Worker][419]
 : `roles/dataflow.worker` <br> Allow this service account to perform Dataflow job operations.
@@ -158,8 +158,12 @@ The default behavior for Dataflow pipeline workers is to use your project's [Com
 [Secret Manager Secret Accessor][423]
 : `roles/secretmanager.secretAccessor` <br> Allow this service account to access the Datadog API key in Secret Manager.
 
+Bucket role, granted on the temporary files bucket only:
+
 [Storage Object Admin][424]
-: `roles/storage.objectAdmin`<br> Allow this service account to read and write to the Cloud Storage bucket specified for staging files.
+: `roles/storage.objectAdmin`<br> Allow this service account to read and write the Dataflow temporary files. Granting this role on the project instead gives the service account access to every bucket in the project.
+
+**Note**: The service account doesn't need `roles/dataflow.admin`. The user who creates the Dataflow job needs [permission to launch it][432], including `roles/iam.serviceAccountUser` on the worker service account.
 
 **Note**: If you don't create a custom service account for the Dataflow pipeline workers, ensure that the default Compute Engine service account has the required permissions above.
 
@@ -229,7 +233,6 @@ The default behavior for Dataflow pipeline workers is to use your project's [Com
 [415]: https://cloud.google.com/pubsub/quotas#quotas
 [416]: https://cloud.google.com/compute/docs/access/service-accounts#default_service_account
 [417]: https://console.cloud.google.com/iam-admin/serviceaccounts
-[418]: https://cloud.google.com/dataflow/docs/concepts/access-control#dataflow.admin
 [419]: https://cloud.google.com/dataflow/docs/concepts/access-control#dataflow.worker
 [420]: https://cloud.google.com/pubsub/docs/access-control#pubsub.viewer
 [421]: https://cloud.google.com/pubsub/docs/access-control#pubsub.subscriber
@@ -242,6 +245,8 @@ The default behavior for Dataflow pipeline workers is to use your project's [Com
 [428]: https://docs.datadoghq.com/getting_started/site/
 [429]: https://cloud.google.com/kms/docs
 [430]: https://cloud.google.com/dataflow/docs/guides/specifying-networks#shared
+[431]: https://cloud.google.com/storage/docs/access-control/using-iam-permissions
+[432]: https://cloud.google.com/dataflow/docs/concepts/security-and-permissions#user-managed
 {{% /collapse-content %}}
 
 {{% collapse-content title="Pub/Sub Push subscription (legacy)" level="h3" id="pub-sub-push-logging-setup" %}}

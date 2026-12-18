@@ -19,8 +19,8 @@ cascade:
 description: パフォーマンス向上のためにコードを操作する
 further_reading:
 - link: https://www.datadoghq.com/architecture/observability-in-event-driven-architecture/
-  tag: Architecture Center
-  text: イベント駆動型アーキテクチャにおけるオブザーバビリティ
+  tag: アーキテクチャセンター
+  text: イベント駆動型アーキテクチャにおける監視可能性
 - link: https://learn.datadoghq.com/courses/getting-started-apm
   tag: ラーニングセンター
   text: APM メトリクスとトレースの概要
@@ -32,7 +32,7 @@ further_reading:
   text: スパンベースのメトリクスを生成し、アプリケーションパフォーマンスの過去の傾向を追跡
 - link: https://www.datadoghq.com/blog/apm-security-view/
   tag: ブログ
-  text: APM セキュリティビューでリスク、脆弱性、攻撃を可視化する
+  text: APM セキュリティビューでリスク、脆弱性、攻撃を視覚化する
 - link: https://www.datadoghq.com/blog/pubsub-cloud-run-tracing
   tag: ブログ
   text: Datadog を使用して Cloud Run で Google Pub/Sub ワークロードをトレースする
@@ -41,10 +41,13 @@ further_reading:
   text: 往復クエリレイテンシーの分析
 - link: https://www.datadoghq.com/blog/boomi-observability-opentelemetry-datadog/
   tag: ブログ
-  text: OpenTelemetryとDatadogを使用してBoomi統合フローを計測し、監視します
+  text: OpenTelemetry と Datadog を使用して Boomi インテグレーションフローをインスツルメントおよび監視する
 - link: https://www.datadoghq.com/blog/dbm-supabase/
   tag: ブログ
-  text: Datadog Database Monitoringを使用してSupabaseのクエリパフォーマンスを監視および最適化します
+  text: Datadog Database Monitoring を使用した Supabase のクエリパフォーマンスの監視と最適化
+- link: /byoc-apm/
+  tag: ドキュメント
+  text: BYOC APM (プレビュー)
 - link: https://app.datadoghq.com/release-notes?category=APM
   tag: リリースノート
   text: Datadog APM の最新リリースをチェック！(アプリログインが必要です)
@@ -55,13 +58,13 @@ title: APM
 </br>
 
 
-{{< learning-center-callout header="エンゲージメントウェビナーセッションに参加する" hide_image="true" btn_title="サインアップ" btn_url="https://www.datadoghq.com/technical-enablement/sessions/?tags.topics-0=APM">}}
+{{< learning-center-callout header="イネーブルメントウェビナーセッションに参加する" hide_image="true" btn_title="サインアップ" btn_url="https://www.datadoghq.com/technical-enablement/sessions/?tags.topics-0=APM">}}
   初級または中級のトレーニングセッションに参加して、Datadog Application Performance Monitoring (APM) が、ブラウザやモバイルアプリケーションからバックエンドサービスやデータベースに至るまで、AI を活用したコードレベルの分散トレースをどう提供しているか、詳細をご確認ください。
 {{< /learning-center-callout >}}
 
 ## 概要 {#overview}
 
-Datadog Application Performance Monitoring (APM) は、アプリケーションを詳細に可視化することで、パフォーマンスのボトルネックを特定し、問題をトラブルシューティングし、サービスを最適化することを可能にします。分散トレース、すぐに使えるダッシュボード、他のテレメトリとのシームレスな相関により、Datadog APM は、アプリケーションのパフォーマンスとユーザーエクスペリエンスを最適化するのに役立ちます。
+Datadog Application Performance Monitoring (APM) は、アプリケーションを詳細に可視化することで、パフォーマンスのボトルネックの特定、問題のトラブルシューティング、サービスの最適化を可能にします。分散トレース、すぐに使えるダッシュボード、他のテレメトリとのシームレスな相関により、Datadog APM は、アプリケーションのパフォーマンスとユーザーエクスペリエンスを最適化するのに役立ちます。
 
 Datadog APM で使用される用語の紹介は、[APM の用語と概念][1] を参照してください。
 
@@ -69,7 +72,7 @@ Datadog APM で使用される用語の紹介は、[APM の用語と概念][1] �
 
 Datadog APM を始める最も簡単な方法は、シングルステップインスツルメンテーションです。このアプローチでは、Datadog Agent をインストールし、アプリケーションをインスツルメントする手順が 1 ステップにまとまっており、追加の設定ステップは不要です。詳しくは、[シングルステップインスツルメンテーション][27] をお読みください。
 
-よりカスタマイズが必要なセットアップに対応するため、Datadog は Datadog SDK と Datadoc UI の [Dynamic Instrumentation][30] を使ったカスタムインスツルメンテーションをサポートしています。詳しくは、[アプリケーションインスツルメンテーション][2] をお読みください。
+よりカスタマイズが必要なセットアップに対応するため、Datadog は Datadog SDK と Datadog UI の [Dynamic Instrumentation][30] を使ったカスタムインスツルメンテーションをサポートしています。詳しくは、[アプリケーションインスツルメンテーション][2] をお読みください。
 
 <div class="alert alert-info">Datadog APM が初めての場合は、<a href="https://docs.datadoghq.com/getting_started/tracing/">APM の製品概要</a>をお読みいただき、トレースを Datadog に送信する方法について詳細をご確認ください。</div>
 
@@ -101,7 +104,7 @@ Datadog APM がそれぞれのユースケースにどのように対応でき�
 Datadog APM は、ログ、リアルユーザーモニタリング (RUM)、Synthetic モニタリングなどとシームレスに連携します。
 
 - [アプリケーションログをトレースと並べて表示する][9] ことで、特定のリクエスト、サービス、バージョンに関するログを見つけることができます。
-- [RUM セッションをバックエンドのトレースと関連付ける][10] ことで、バックエンドのパフォーマンスがユーザーエクスぺリエンスに与える影響を理解できます。
+- [RUM セッションをバックエンドのトレースと関連付ける][10] ことで、バックエンドのパフォーマンスがユーザーエクスペリエンスに与える影響を理解できます。
 - [Synthetic テストをトレースと関連付ける][11] ことで、フロントエンドとバックエンドの両方のリクエストに関して、障害のトラブルシューティングを行うことができます。
 
 {{< img src="tracing/index/ConnectLogsWithTraces.png" alt="ログとトレースの接続" style="width:100%;">}}

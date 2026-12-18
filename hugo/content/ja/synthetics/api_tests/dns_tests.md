@@ -2,149 +2,135 @@
 algolia:
   category: Documentation
   rank: 70
-  subcategory: Synthetic API テスト
+  subcategory: Synthetic API Tests
   tags:
   - dns
-  - dns テスト
-  - dns テスト
+  - dns test
+  - dns tests
 aliases:
 - /ja/synthetics/dns_test
 - /ja/synthetics/dns_check
-description: DNS レコードの解決可能性とルックアップ時間を監視します
+description: DNS レコードの解決可能性とルックアップ時間を監視
 further_reading:
 - link: https://www.datadoghq.com/blog/introducing-synthetic-monitoring/
   tag: ブログ
-  text: Datadog Synthetic モニタリングの紹介
+  text: Datadog Synthetic Monitoring の紹介
 - link: https://www.datadoghq.com/blog/monitor-dns-with-datadog/
   tag: ブログ
-  text: Datadog による DNS モニタリング
+  text: Datadog による DNS 監視
 - link: /getting_started/synthetics/api_test
-  tag: Documentation
-  text: API テストの概要
+  tag: ドキュメント
+  text: API テストを開始する
 - link: /synthetics/private_locations
   tag: ドキュメント
   text: 内部エンドポイントの DNS 解決をテストする
 - link: /synthetics/guide/synthetic-test-monitors
   tag: ドキュメント
-  text: Synthetic テストモニターについて
+  text: Synthetic テストモニターについて学ぶ
 title: DNS テスト
 ---
+## 概要 {#overview}
 
-## 概要
+DNS テストを使用すると、任意のネームサーバーを使用して、DNS レコードの解決可能性とルックアップ時間をプロアクティブに監視できます。解決が予期せず遅い場合や、DNS サーバーが予期しない A、AAAA、CNAME、TXT、または MX エントリで応答した場合、Datadog は障害の詳細を含むアラートを送信するため、問題の根本原因を迅速に特定して修正できます。
 
-DNS テストを使用すると、任意のネームサーバーを使用して、DNS レコードの解決可能性とルックアップ時間をプロアクティブに監視できます。解決が予想外に遅い場合、または DNS サーバーが予想外の A、AAAA、CNAME、TXT、または MX エントリで応答した場合、Datadog は失敗の詳細を含むアラートを送信し、問題の根本原因をすばやく特定、修正できるようにします。
+DNS テストは、ネットワークの外部または内部のどちらからテストを実行するかに応じて、[管理対象](#select-locations)ロケーションと[プライベートロケーション][1]の両方から実行できます。DNS テストは、スケジュール実行、オンデマンド実行、または [CI/CD パイプライン][2]内で直接実行できます。
 
-DNS テストは、ネットワークの外部または内部からのテストの実行の好みに応じて、[管理ロケーション](#select-locations)と[プライベートロケーション][1]の両方から実行することができます。DNS テストは、スケジュール、オンデマンド、または [CI/CD パイプライン][2]内で直接実行することができます。
+## 構成 {#configuration}
 
-## 構成
+以下のいずれかのオプションを使用してテストを作成できます。
 
-You may create a test using one of the following options:
+- **テンプレートからテストを作成**: 
+   
+     1. 事前入力されたテンプレートのいずれかにカーソルを合わせ、{{< ui >}}View Template{{< /ui >}}をクリックします。これによりサイドパネルが開き、{{< ui >}}Test Details{{< /ui >}}、{{< ui >}}Request Details{{< /ui >}}、{{< ui >}}Assertions{{< /ui >}}、{{< ui >}}Alert Conditions{{< /ui >}}、{{< ui >}}Monitor Settings{{< /ui >}}を含む、事前入力された構成情報が表示されます。
+     2. {{< ui >}}\+ Create Test{{< /ui >}}をクリックして{{< ui >}}Define Request{{< /ui >}}ページを開くと、事前入力された構成オプションを確認および編集できます。表示されているフィールドは、テストをゼロから作成する場合に使用できるものと同一です。
+     3. {{< ui >}}Save Details{{< /ui >}}をクリックして、API テストを送信します。<br /><br>
 
-- **Create a test from a template**:
+        {{< img src="getting_started/synthetics/synthetics_templates_api_video.mp4" alt="テンプレートを使用した Synthetics API テストランディングページの動画" video="true" >}}
 
-     1. Hover over one of the pre-populated templates and click **View Template**. This opens a side panel displaying pre-populated configuration information, including: Test Details, Request Details, Assertions, Alert Conditions, and Monitor Settings.
-     2. Click **+Create Test** to open the **Define Request** page, where you can review and edit the pre-populated configuration options. The fields presented are identical to those available when creating a test from scratch.
-     3. Click **Save Details** to submit your API test.<br /><br>
+- **テストをゼロから構築する**: 
 
-        {{< img src="getting_started/synthetics/synthetics_templates_api_video.mp4" alt="Video of Synthetics API test landing page with templates" video="true" >}}
-
-- **Build a test from scratch**:
-
-   1. テストを一から作成するには、**+ Start from scratch** テンプレートをクリックし、DNS リクエストタイプを選択します。
-   1. テストでクエリする**ドメイン**を指定します (例: `www.example.com`)。
-   1. 使用する **DNS サーバー** を指定します（任意）。ドメイン名または IP アドレスを使用できます。指定されていない場合、DNS テストは `8.8.8.8` を使用して解決を実行し、 `1.1.1.1` と内部 AWS DNS サーバーにフォールバックします。
-   1. DNS サーバーの **ポート** を指定します（任意）。指定されていない場合、DNS サーバーのポートはデフォルトで 53 になります。
+   1. テストをゼロから構築するには、{{< ui >}}\+ Start from scratch{{< /ui >}}テンプレートをクリックし、DNS リクエストタイプを選択します。
+   1. テストでクエリを実行する{{< ui >}}Domain{{< /ui >}}を指定します。例: `www.example.com`。
+   1. 使用する{{< ui >}}DNS Server{{< /ui >}}を指定します (オプション)。ドメイン名または IP アドレスを指定できます。指定しない場合、DNS テストは `8.8.8.8` を使用して名前解決を行い、`1.1.1.1` と内部 AWS DNS サーバーにフォールバックします。
+   1. DNS サーバーの{{< ui >}}Port{{< /ui >}}を指定します (オプション)。指定しない場合、DNS サーバーのポート番号はデフォルトで 53 になります。
    1. テストがタイムアウトするまでの時間を秒単位で指定します (オプション)。
-   1. DNS テストに**名前**を付けます。
-   1. DNS テストに Environment **タグ**とその他のタグを追加します。次に、これらのタグを使用して、[Synthetic Monitoring & Continuous Testing ページ][3]で Synthetic テストをフィルタリングできます。
-   1. **Test Domain** をクリックして、リクエストの構成をテストします。画面の右側に応答プレビューが表示されます。<br /><br>
+   1. {{< ui >}}Name{{< /ui >}}DNS テストを設定します。
+   1. 環境{{< ui >}}Tags{{< /ui >}}とその他のタグを DNS テストに追加します。これらのタグを使用して、[Synthetic Monitoring & Continuous Testing ページ][3]で Synthetic テストをフィルタリングできます。
+   1. {{< ui >}}Test Domain{{< /ui >}}をクリックして、リクエスト設定を試します。画面の右側にレスポンスのプレビューが表示されます。<br /><br>
 
-   {{< img src="synthetics/api_tests/synthetics_dns_test_domain.png" alt="DNS クエリを定義する" style="width:90%;" >}}
+   {{< img src="synthetics/api_tests/synthetics_dns_test_domain.png" alt="DNS クエリの定義" style="width:90%;" >}}
+   
+   1. {{< ui >}}Save Test{{< /ui >}}をクリックして、API テストを送信します。
 
-   1. Click **Create Test** to submit your API test.
-
-### スニペット
+### スニペット{#snippets}
 
 {{% synthetics-api-tests-snippets %}}
 
-### アサーションを定義する
+### アサーションの定義{#define-assertions}
 
-アサーションは、期待されるテスト結果が何であるかを定義します。**Test URL** をクリックした後、`response time` の基本的なアサーションと利用可能なレコードが追加されます。テストで監視するには、少なくとも 1 つのアサーションを定義する必要があります。
+アサーションは、期待されるテスト結果を定義するものです。{{< ui >}}Test URL{{< /ui >}}をクリックすると、`response time`および利用可能なレコードに対する基本的なアサーションが追加されます。監視用のテストには、少なくとも1つのアサーションを定義する必要があります。
 
-| タイプ                | レコードタイプ                                                     | 演算子                                           | 値の型                 |
+| タイプ                | レコードタイプ                                                     | 演算子                                           | 値のタイプ                 |
 |---------------------|-----------------------------------------------------------------|----------------------------------------------------|----------------------------|
-| response time       |                                                                 | `is less than`                                     | 整数 (ms)             |
-| 以下の利用可能なすべてのレコード        | タイプ A、タイプ AAAA、タイプ CNAME、タイプ MX、タイプ NS、タイプ TXT | `is`、`contains`、<br> `matches`、`does not match` | _文字列_ <br> _[正規表現][4]_ |
-| at least one record | タイプ A、タイプ AAAA、タイプ CNAME、タイプ MX、タイプ NS、タイプ TXT | `is`、`contains`、<br> `matches`、`does not match` | _文字列_ <br> _[正規表現][4]_ |
+| レスポンス時間       |                                                                 | `is less than`                                     | _整数 (ms)_             |
+| 利用可能なすべてのレコード        | タイプ A、タイプ AAAA、タイプ CNAME、タイプ MX、タイプ NS、タイプ TXT | `is`、`contains`、<br> `matches`、`does not match` | _文字列_ <br> _[正規表現][4]_ |
+| 少なくとも 1 つのレコード | タイプ A、タイプ AAAA、タイプ CNAME、タイプ MX、タイプ NS、タイプ TXT | `is`、`contains`、<br> `matches`、`does not match` | _文字列_ <br> _[正規表現][4]_ |
 
 **注**: SOA レコードは Synthetic テストではテストできません。
 
-**New Assertion** をクリックするか、応答プレビューを直接クリックすることで、API テストごとに最大 20 個のアサーションを作成できます。
+{{< ui >}}New Assertion{{< /ui >}}をクリックするか、レスポンスプレビューを直接クリックすると、API テスト 1 件につき最大 20 個のアサーションを作成できます:
 
-{{< img src="synthetics/api_tests/assertions_dns.png" alt="DNS テストが成功または失敗するためのアサーションを定義する" style="width:90%;" >}}
+{{< img src="synthetics/api_tests/assertions_dns.png" alt="DNS テストの成功または失敗を判定するアサーションの定義" style="width:90%;" >}}
 
-アサーションで `OR` ロジックを実行するには、`matches regex` コンパレータを使用して、`(0|100)` のように同じアサーションタイプに対して複数の期待値を持つ正規表現を定義します。利用可能なすべてのレコード、あるいは少なくともひとつのレコードのアサーションの値が 0 あるいは 100 であれば、テスト結果は成功です。
+アサーションで`OR`ロジックを実行するには、`matches regex`比較演算子を使用して、`(0|100)`のように同じアサーションタイプに対して複数の期待値を持つ正規表現を定義します。「利用可能なすべてのレコード」または「少なくとも 1 つのレコード」のアサーション値が 0 または 100 の場合、テスト結果は成功となります。
 
-テストがレスポンス本文にアサーションを含まない場合、本文のペイロードはドロップし、Synthetics Worker で設定されたタイムアウト制限内でリクエストに関連するレスポンスタイムを返します。
+テストにレスポンスボディに関するアサーションが含まれていない場合、ボディのペイロードは破棄され、Synthetics Workerによって設定されたタイムアウト制限内でリクエストの関連するレスポンス時間が返されます。
 
-テストがレスポンス本文に対するアサーションを含み、タイムアウトの制限に達した場合、`Assertions on the body/response cannot be run beyond this limit` というエラーが表示されます。
+テストにレスポンスボディに関するアサーションが含まれており、タイムアウト制限に達した場合、`Assertions on the body/response cannot be run beyond this limit`エラーが表示されます。
 
-### ロケーションを選択する
+### ロケーションの選択{#select-locations}
 
-DNS テストを実行するための **Locations** を選択します。DNS テストは、パブリックドメインまたはプライベートドメインを監視するかに応じて、管理ロケーションおよび[プライベートロケーション][1]の両方から実行することができます。
+DNS テストを実行する{{< ui >}}Locations{{< /ui >}}を選択します。DNS テストは、パブリックドメインとプライベートドメインのどちらを監視するかに応じて、管理対象ロケーションと[プライベートロケーション][1]の両方から実行できます。
 
 {{% managed-locations %}}
 
-### テストの頻度を指定する
+### テスト頻度の指定{#specify-test-frequency}
 
-DNS テストは次の頻度で実行できます。
+DNS テストは次の方法で実行できます: 
 
-* **On a schedule**: 最も重要なサービスにユーザーが常にアクセスできるようにします。Datadog で DNS テストを実行する頻度を選択します。
-* [**Within your CI/CD pipelines**][2]。
-* **On-demand**: チームにとって最も意味のあるときにいつでもテストを実行します。
+* **スケジュールに基づいて**、最も重要なサービスをユーザーが常に利用できるようにします。Datadog で DNS テストを実行する頻度を選択します。
+* [**CI/CD パイプライン内**][2]。
+* **オンデマンド**で、チームにとって最も適切なタイミングでテストを実行します。
 
 {{% synthetics-alerting-monitoring %}}
 
+{{% synthetics-downtimes %}}
+
 {{% synthetics-variables %}}
 
-### 変数を使用する
+### 変数の使用{#use-variables}
 
-DNS テストの URL、高度なオプション、アサーションで、[**Settings** ページで定義されたグローバル変数][9]を使用することができます。
+[{{< ui >}}Settings{{< /ui >}}ページで定義されたグローバル変数][9]は、DNS テストの URL、詳細オプション、およびアサーションで使用できます。
 
-変数のリストを表示するには、目的のフィールドに `{{` と入力します。
+変数の一覧を表示するには、目的のフィールドに `{{` と入力します。
 
-## テストの失敗
+## テストの失敗{#test-failure}
 
-テストが 1 つ以上のアサーションを満たさない場合、またはリクエストが時期尚早に失敗した場合、テストは `FAILED` と見なされます。場合によっては、エンドポイントに対してアサーションをテストすることなくテストが実際に失敗することがあります。
+テストは、1 つ以上のアサーションを満たさない場合、またはリクエストが途中で失敗した場合に`FAILED`と見なされます。場合によっては、エンドポイントに対してアサーションをテストすることなくテストが失敗することがあります。
 
-これらの理由には以下が含まれます。
+DNS エラーコードの完全なリストについては、[API テストのエラー][12]を参照します。
 
-`CONNRESET`
-: 接続がリモートサーバーによって突然閉じられました。Web サーバーにエラーが発生した、応答中にシステムが停止した、Web サーバーへの接続が失われた、などの原因が考えられます。
+## 権限{#permissions}
 
-`DNS`
-: テスト URL に対応する DNS エントリが見つかりませんでした。原因としては、テスト URL の誤構成や DNS エントリの誤構成が考えられます。
+デフォルトでは、[Datadog Admin および Datadog Standard ロール][10]を持つユーザーのみが、Synthetic DNS テストの作成、編集、削除を行えます。Synthetic DNS テストを作成、編集、削除する権限を取得するには、ユーザーをこれら 2 つの[デフォルトロール][10]のいずれかにアップグレードします。
 
-`INVALID_REQUEST`
-: テストのコンフィギュレーションが無効です (URL に入力ミスがあるなど)。
+[カスタムロール機能][11]を使用している場合は、`synthetics_read`と`synthetics_write`の権限を含むカスタムロールにユーザーを追加します。
 
-`TIMEOUT`
-: リクエストを一定時間内に完了できなかったことを示します。`TIMEOUT` には 2 種類あります。
-  - `TIMEOUT: The request couldn't be completed in a reasonable time.` は、リクエストの持続時間がテスト定義のタイムアウト (デフォルトは 60 秒に設定されています) に当たったことを示します。
-  各リクエストについて、ネットワークウォーターフォールに表示されるのは、リクエストの完了したステージのみです。例えば、`Total response time` だけが表示されている場合、DNS の解決中にタイムアウトが発生したことになります。
-  - `TIMEOUT: Overall test execution couldn't be completed in a reasonable time.`  は、テスト時間 (リクエスト＋アサーション) が最大時間 (60.5s) に達したことを示しています。
-
-## 権限
-
-デフォルトでは、[Datadog 管理者および Datadog 標準ロール][10]を持つユーザーのみが、Synthetic DNS テストを作成、編集、削除できます。Synthetic DNS テストの作成、編集、削除アクセスを取得するには、ユーザーをこれら 2 つの[デフォルトのロール][10]のいずれかにアップグレードします。
-
-[カスタムロール機能][11]を使用している場合は、`synthetics_read` および `synthetics_write` 権限を含むカスタムロールにユーザーを追加します。
-
-### アクセス制限
+### アクセス制限{#restrict-access}
 
 {{% synthetics_grace_permissions %}}
 
-## その他の参考資料
+## 参考資料{#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
@@ -159,3 +145,4 @@ DNS テストの URL、高度なオプション、アサーションで、[**Set
 [9]: /ja/synthetics/settings/#global-variables
 [10]: /ja/account_management/rbac/
 [11]: /ja/account_management/rbac#custom-roles
+[12]: /ja/synthetics/api_tests/errors/

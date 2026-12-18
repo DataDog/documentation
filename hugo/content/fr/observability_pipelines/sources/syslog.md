@@ -30,7 +30,7 @@ Configurez cette source lorsque vous [configurez un pipeline][1]. Vous pouvez co
 
 Après avoir sélectionné la source Syslog dans l'interface utilisateur du pipeline :
 
-1. Saisissez l'identifiant de votre adresse syslog. Si vous le laissez vide, la [valeur par défaut](#secret-defaults) est utilisée.
+1. Saisissez l'identifiant de votre adresse syslog. Si vous le laissez vide, le [default](#secret-defaults) est utilisé.
 1. Dans le menu déroulant {{< ui >}}Socket Type{{< /ui >}}, sélectionnez le protocole de communication que vous souhaitez utiliser : {{< ui >}}TCP{{< /ui >}} ou {{< ui >}}UDP{{< /ui >}}.
 
 {{% observability_pipelines/secrets_env_var_note %}}
@@ -57,9 +57,17 @@ Si le Worker ne peut pas analyser un log, une erreur est enregistrée.
 Si vos logs utilisent un format que la source Syslog ne prend pas en charge, ou si le parsing échoue souvent :
 
 1. Utilisez la [source Socket][13] au lieu de la source Syslog pour recevoir les logs.
-1. Ajoutez un [processeur personnalisé][14] au pipeline pour analyser les logs avec VRL. Par exemple :
+1. Ajoutez un [processeur personnalisé][14] au pipeline pour analyser les logs avec VRL. Par exemple :
     - Utilisez `parse_regex` pour écrire vos propres règles de parsing.
-    - Utilisez `parse_syslog` et gérez vous-même les erreurs de parsing.
+    - Utilisez `parse_syslog` et gérez vous-même les erreurs de parsing. Par exemple, le script suivant conserve les logs qui ne parviennent pas à être analysés et ajoute l'erreur à un champ `parse_error` :
+        ```
+        parsed, err = parse_syslog(string!(.message))
+        if err == null {
+          . = merge(., parsed)
+        } else {
+          .parse_error = err
+        }
+        ```
 
 ## Valeurs par défaut des secrets {#secret-defaults}
 
@@ -94,6 +102,22 @@ Syslog est un protocole de journalisation largement utilisé pour envoyer des lo
 ### Fortinet {#fortinet}
 - [Configurez le transfert de logs][2]
 - [Configuration des paramètres syslog][3]
+
+#### Analyser les logs FortiAnalyzer avec des horodatages non standard {#parse-fortianalyzer-logs-with-nonstandard-timestamps}
+
+Certaines versions de FortiAnalyzer 7.6 qui transfèrent les logs au format RFC 5424 envoient un horodatage d'en-tête avec un deux-points avant les millisecondes, tel que `2026-11-18T11:36:36:000Z`. Ce format d'horodatage apparaît lorsque `fwd-syslog-transparent` est défini sur `disable`. La source Syslog ne peut pas analyser cet horodatage et ignore donc ces logs.
+
+Pour analyser ces logs, utilisez la [source Socket][13] au lieu de la source Syslog, et ajoutez un [Custom Processor][14] qui corrige l'horodatage avant le parsing du log :
+
+```
+fixed = replace(string!(.message), r'^(?P<h><\d+>1 \d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}):(?P<ms>\d{3})', "$h.$ms")
+parsed, err = parse_syslog(fixed)
+if err == null {
+  . = merge(., parsed)
+} else {
+  .parse_error = err
+}
+```
 
 ### Palo Alto Networks {#palo-alto-networks}
 - [Configurez le transfert de logs][4]

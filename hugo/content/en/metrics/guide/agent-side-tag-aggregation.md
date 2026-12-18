@@ -5,9 +5,9 @@ further_reading:
 - link: "/metrics/custom_metrics/"
   tag: "Documentation"
   text: "Learn more about Custom Metrics"
-- link: "/metrics/guide/agent-filtering-for-custom-metrics/"
+- link: "/metrics/guide/filtering-for-custom-metrics/"
   tag: "Documentation"
-  text: "Agent-Side Filtering for Custom Metrics"
+  text: "Filtering for Custom Metrics"
 - link: "/metrics/guide/tag-indexing-rules/"
   tag: "Documentation"
   text: "Tag Indexing Rules"
@@ -20,7 +20,6 @@ further_reading:
 ---
 {{< callout url="#" header="false" btn_hidden="true" >}}
 Agent-side tag aggregation is in Preview.
-To request access, contact <a href="https://www.datadoghq.com/support/">Datadog Support</a> or your Customer Success Manager.
 {{< /callout >}}
 
 ## Overview

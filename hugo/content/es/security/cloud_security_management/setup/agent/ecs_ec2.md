@@ -8,19 +8,18 @@ code_lang_weight: 70
 title: Configuración de Cloud Security en ECS EC2
 type: multi-code-lang
 ---
-
-Sigue las siguientes instrucciones para activar Misconfigurations y Vulnerability Management.
+Utilice las siguientes instrucciones para habilitar Misconfigurations y Cloud Security Vulnerabilities.
 
 {{< partial name="security-platform/CSW-billing-note.html" >}}
 
 
-## Requisitos previos
+## Requisitos previos {#prerequisites}
 
-- Datadog Agent versión `7.46` o posterior.
+- Datadog Agent versión `7.46` o superior.
 
-## Instalación
+## Instalación {#installation}
 
-Añade las siguientes variables de entorno a tu definición de contenedor de `datadog-agent`:
+Agregue las siguientes variables de entorno a su `datadog-agent`definición de contenedor :
 
 ```json
 {
@@ -94,6 +93,18 @@ Añade las siguientes variables de entorno a tu definición de contenedor de `da
         {
           "name": "DD_SBOM_HOST_ENABLED",
           "value": "true"
+        },
+        {
+          "name": "DD_SBOM_CONTAINER_IMAGE_ANALYZERS",
+          "value": "os languages"
+        },
+        {
+          "name": "DD_SBOM_HOST_ANALYZERS",
+          "value": "os languages"
+        },
+        {
+          "name": "HOST_ROOT",
+          "value": "/host/root"
         }
       ],
       "linuxParameters": {
@@ -109,7 +120,7 @@ Añade las siguientes variables de entorno a tu definición de contenedor de `da
             "CHOWN"
           ]
         }
-      },
+      }
     }
   ],
   ...
@@ -163,9 +174,11 @@ Añade las siguientes variables de entorno a tu definición de contenedor de `da
 }
 ```
 
-Si el Agent no puede extraer la SBOM de las imágenes de contenedor, aumenta la memoria del Agent en la definición del contenedor:
+**Nota**: El `languages`analizador  requiere Datadog Agent **7.70 o posterior**. Cuando está habilitado, detecta vulnerabilidades en bibliotecas de aplicaciones administradas por los administradores de paquetes enumerados en [Administradores de paquetes de bibliotecas de aplicaciones compatibles](#supported-application-library-package-managers), además de los paquetes del SO. Cuando se omiten `DD_SBOM_CONTAINER_IMAGE_ANALYZERS` y `DD_SBOM_HOST_ANALYZERS`, Datadog escanea solo los paquetes del SO.
 
-```yaml
+Si el Agent no logra extraer el SBOM de la imagen del contenedor, aumente la memoria del Agent en la definición del contenedor:
+
+```json
 {
     "containerDefinitions": [
         {
@@ -178,7 +191,6 @@ Si el Agent no puede extraer la SBOM de las imágenes de contenedor, aumenta la 
 }
 ```
 
-[1]: /es/security/cloud_security_management/misconfigurations/
-[2]: /es/security/threats
-[3]: /es/security/cloud_security_management/vulnerabilities
-[4]: /es/security/cloud_security_management/setup#supported-deployment-types-and-features
+### Administradores de paquetes de bibliotecas de aplicaciones compatibles {#supported-application-library-package-managers}
+
+{{% csm-language-package-managers %}}

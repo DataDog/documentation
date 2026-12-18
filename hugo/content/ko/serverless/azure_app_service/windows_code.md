@@ -76,6 +76,17 @@ Datadog은 최적의 성능, 안정성 및 기능 가용성을 유지할 수 있
 </div>
 
 {{< tabs >}}
+{{% tab "Agent 스킬" %}}
+
+프로젝트 디렉토리에서 Claude Code, Cursor, Codex와 같은 코딩 어시스턴트에 이 프롬프트를 붙여넣으세요.
+
+{{< code-block lang="text" >}}
+Using the skill at https://github.com/datadog-labs/agent-skills/blob/main/dd-instrument-azure-serverless/SKILL.md, set up Datadog Serverless Monitoring for my Azure App Service web apps.
+{{< /code-block >}}
+
+이 스킬은 웹 앱의 배포 방식(Terraform, Bicep 또는 ARM, Datadog CLI)을 감지하고 Datadog SDK를 제공하는 Datadog용 사이트 확장을 설치합니다. 이 스킬은 코드와 구성을 편집하지만 배포는 수행하지 않으며, Datadog CLI가 라이브 리소스를 변경하기 전에 사용자에게 확인을 요청합니다.
+
+{{% /tab %}}
 {{% tab "Datadog CLI" %}}
 
 #### 로컬 {#locally}
@@ -102,7 +113,7 @@ Datadog CLI는 앱의 런타임을 자동으로 추론하고 해당 애플리케
 
 `--service` 및 `--env`와 같은 추가 플래그를 사용하여 서비스 및 환경 태그를 설정할 수 있습니다. 전체 옵션 목록을 보려면 `datadog-ci aas instrument --help`를 실행하세요.
 
-`datadog-ci aas instrument`는 계측 설정 시 한 번만 실행하면 됩니다. 코드를 배포할 때마다 다시 실행할 필요는 없으며, Datadog 구성을 변경할 경우에만 다시 실행하세요.
+`datadog-ci aas instrument` 계측 설정 시 한 번만 실행하면 됩니다. 코드를 배포할 때마다 다시 실행할 필요는 없으며, Datadog 구성을 변경할 경우에만 다시 실행하세요.
 
 #### Azure Cloud Shell {#azure-cloud-shell}
 
@@ -847,7 +858,7 @@ Datadog은 PowerShell을 사용하여 Azure App Service Extension을 업데이�
 - `<SITE_NAME>`: 앱 이름입니다.
 - `<DATADOG_API_KEY>`: [Datadog API 키](https://app.datadoghq.com/organization-settings/api-keys)입니다.
 
-또한 `DATADOG_SITE`를 [Datadog 사이트][32]로 설정하세요. `DATADOG_SITE`의 기본값은 `datadoghq.com`입니다. 현재 사이트는 {{< region-param key="dd_site" code="true" >}}입니다.
+또한 `DATADOG_SITE`를 [Datadog 사이트][32]로 설정하세요. `DATADOG_SITE`의 기본값은 `datadoghq.com`입니다. 현재 사이트는 {{< region-param key="dd_site" code="true" >}}의 VPC CIDR 블록에 대해 아웃바운드 포트 443이 허용되지 않았을 수 있습니다.
 
 기본 앱 대신 배포 슬롯을 대상으로 지정하려면 `-SlotName <SLOT_NAME>`을 추가하세요. Azure Function Apps에서는 확장 프로그램 설치 실패를 방지하기 위해 `WEBSITE_PRIVATE_EXTENSIONS=0` 고정 슬롯 설정도 자동으로 적용됩니다. 자세한 내용은 [Azure Functions .NET APM Extension](/serverless/azure_functions/dotnet_extension/)을 참조하세요.
 

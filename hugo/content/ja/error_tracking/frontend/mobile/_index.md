@@ -1,17 +1,16 @@
 ---
-description: モバイルアプリケーションのクラッシュレポートをセットアップします。
+description: モバイルアプリケーションのクラッシュレポートを設定します。
 further_reading:
 - link: /error_tracking/
   tag: ドキュメント
-  text: エラー追跡を開始する
+  text: Error Tracking の開始
 - link: /error_tracking/explorer
   tag: ドキュメント
-  text: エクスプローラーでエラー追跡データを視覚化する
-title: モバイルクラッシュレポート
+  text: '[Explorer](エクスプローラー) で Error Tracking データを可視化'
+title: Mobile Crash Reporting
 type: multi-code-lang
 ---
-
-アプリケーションのクラッシュレポートおよびエラー追跡に関する情報については、プラットフォームを選択してください。
+アプリケーションのクラッシュレポートと Error Tracking に関する情報を確認するには、プラットフォームを選択します。
 
 {{< card-grid image_width="200" >}}
   {{< image-card href="/error_tracking/frontend/mobile/android/" src="integrations_logos/android_large.svg" alt="android" >}}
@@ -22,4 +21,5 @@ type: multi-code-lang
   {{< image-card href="/error_tracking/frontend/mobile/roku/" src="integrations_logos/roku_large.svg" alt="Roku" >}}
   {{< image-card href="/error_tracking/frontend/mobile/kotlin-multiplatform/" src="integrations_logos/kotlin-multiplatform_large.svg" alt="Kotlin Multiplatform" >}}
   {{< image-card href="/error_tracking/frontend/mobile/unity/" src="/integrations_logos/rum-unity_large.svg" alt="Unity" >}}
+  {{< image-card href="/error_tracking/frontend/mobile/maui/" src="integrations_logos/maui_large.svg" alt=".NET MAUI" >}}
 {{< /card-grid >}}
