@@ -2002,6 +2002,14 @@
     "description": "Get an issue's impact over a time window: its error counts by source, and the users, sessions, accounts,\nRUM views, and endpoints it affects most.\nReturns 403 if the caller lacks the `error_tracking_read` permission or does not have access to the issue's\ndata.",
     "summary": "Get the impact of an error tracking issue"
   },
+  "GetErrorTrackingIssueImpactedAccounts": {
+    "description": "Get the accounts affected by an issue over a time window, most errors first, and the impact on the requested\nProduct Analytics account segments.\nReturns 400 for a missing or invalid time window, or an invalid filter or `page[size]`. Returns 403 if the\ncaller lacks the `error_tracking_read` or `rum_apps_read` permission, or does not have access to the issue's\ndata. Returns 404 if the issue doesn't exist.",
+    "summary": "Get the accounts affected by an issue"
+  },
+  "GetErrorTrackingIssueImpactedUsers": {
+    "description": "Get the users affected by an issue over a time window, most errors first, and the impact on the requested\nProduct Analytics user segments.\nReturns 400 for a missing or invalid time window, or an invalid filter or `page[size]`. Returns 403 if the\ncaller lacks the `error_tracking_read` or `rum_apps_read` permission, or does not have access to the issue's\ndata. Returns 404 if the issue doesn't exist.",
+    "summary": "Get the users affected by an issue"
+  },
   "SnoozeIssue": {
     "description": "Snooze an issue by `issue_id`: move it to `IGNORED` until a condition is met, then back to `OPEN`.\nThe condition can be a number of occurrences, a number of distinct values of an attribute such as `@usr.id`,\nan elapsed time, or any or all of several conditions.\nSnoozing an issue that is already snoozed replaces its snooze. Updating the state of the issue with\n`UpdateIssueState` cancels the snooze.\nThe response includes the watch that reopens the issue.",
     "summary": "Snooze an issue",

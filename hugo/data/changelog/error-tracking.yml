@@ -72,3 +72,11 @@ entries:
       - UpdateIssueAssignee
       - UpdateIssueState
     title: Use JSONAPIErrorResponse for 429 TooManyRequestsResponse schemas
+  - change_type: added
+    date: '2026-12-18'
+    link: https://github.com/DataDog/documentation/pull/43205
+    operations:
+      - GetErrorTrackingIssueImpactedAccounts
+      - GetErrorTrackingIssueImpactedUsers
+    title: Document the GetErrorTrackingIssueImpactedAccounts and 
+      GetErrorTrackingIssueImpactedUsers preview endpoints
