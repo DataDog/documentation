@@ -50,7 +50,7 @@ You need the **Incident Settings Write** permission to configure statuses.
 3. On the **Information** tab, go to **Lifecycle** and click **Add Status**.
 4. Enter a **Status Name** and a **Description** that tells responders when to use it.
 5. Select a **Category** and a **Color**.
-6. (Optional) For a **Live** status, turn on **Set As Default** to use the status when declaring new incidents of this type.
+6. (Optional) For a **Live** status, turn on **Set As Default** to use the status when declaring new incidents of this type. The transition form for the default status becomes the incident type's [declaration form][10].
 7. Click **Save**. The status appears under the selected category.
 <!-- vale Datadog.words_case_insensitive = YES -->
 
@@ -131,3 +131,4 @@ For more information, see [Using Test Incidents][6].
 [7]: https://app.datadoghq.com/incidents/settings
 [8]: /incident_response/incident_management/setup_and_configuration/automations
 [9]: /incident_response/incident_management/setup_and_configuration/transition_forms
+[10]: /incident_response/incident_management/setup_and_configuration/transition_forms/#declaration-form

@@ -64,17 +64,14 @@ You can define new fields of any of the following field types:
 
 A field's name is a snake-case identifier used in [search and analytics queries][12], [Workflow automations][13], and APIs. Its display name is a user-friendly label that determines how the field appears in an [incident's overview page][1], an [incident's timeline][10], and the [incident declaration modal][11].
 
-### Required at declaration
+### Collect fields at declaration and status changes
 
-If you mark a field as "Required at Declaration," users are required to enter a value when declaring incidents. This option does not affect Datadog Workflow automations or API requests.
+To prompt responders to set a field when they declare an incident or change its status, add the field to a [transition form][14]. You can mark each field on a transition form as required or optional.
 
-### Prompt user
+- **During declaration**: Add the field to the transition form for the incident type's default status. This form is the [declaration form][15], and its fields appear in the incident declaration modal.
+- **When the incident moves to another status**: Add the field to the transition form for that status, such as **Stable** or **Resolved**.
 
-Incident Management can be configured to prompt responders to set particular fields when changing the incident's state.
-
-**During declaration**: To prompt responders to enter a value for the field during declaration, edit the field's "Prompt user" option.
-
-**When the incident is moved to Stable/Resolved/Completed**: To prompt users for a field when an incident moves to a given status, use [transition forms][14].
+Required fields on transition forms do not affect Datadog Workflow automations or API requests.
 
 ### Custom fields in search and analytics
 
@@ -96,3 +93,4 @@ In Incident Management Analytics, number fields appear as measures that can be g
 [12]: /incident_response/incident_management/setup_and_configuration/property_fields/#custom-fields-in-search-and-analytics
 [13]: /actions/workflows/
 [14]: /incident_response/incident_management/setup_and_configuration/transition_forms
+[15]: /incident_response/incident_management/setup_and_configuration/transition_forms/#declaration-form

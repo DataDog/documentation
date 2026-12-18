@@ -16,15 +16,16 @@ You can declare an incident from multiple places within the Datadog platform, su
 
 ## Declaration modal
 
-When you declare an incident, a declaration modal appears. This modal has several core elements:
+When you declare an incident, a declaration modal appears. Every declaration modal includes the following elements:
 
 | Incident elements  | Description |
 | ------------------ | ----------- |
 | Title              | (Required) A descriptive title for the incident. |
-| Severity Level     | (Required) By default, severity ranges from SEV-1 (most severe) to SEV-5 (least severe). You can customize the number of severities and their descriptions in Incident Management settings.
-| Incident Commander | The person assigned to lead the incident response. |
+| Severity Level     | (Required) By default, severity ranges from SEV-1 (most severe) to SEV-5 (least severe). You can customize the number of severities and their descriptions in Incident Management settings. |
 
-You can configure [Incident Management Settings][2] to include more fields in the incident declaration modal or require certain fields.
+The declaration modal also displays the fields from the incident type's [declaration form][16], which is the transition form for the incident type's default status. By default, the declaration form includes an optional **Incident Commander** field for the person assigned to lead the incident response.
+
+Admins can customize the declaration form to add [property fields][10] and [responder roles][17], and to mark fields as required. For example, you can require responders to select the affected services and assign a Communications Lead when they declare an incident.
 
 
 ## From the Incident page
@@ -132,3 +133,5 @@ You can declare an incident from individual Handoff Notification cards.
 [13]: https://app.datadoghq.com/on-call/pages
 [14]: /integrations/google-hangouts-chat/
 [15]: /security/code_security/secret_scanning/
+[16]: /incident_response/incident_management/setup_and_configuration/transition_forms/#declaration-form
+[17]: /incident_response/incident_management/setup_and_configuration/responder_roles
