@@ -8316,7 +8316,7 @@ menu:
       weight: 1201
     - name: BYOC
       pre: upload-wui
-      url: byoc-logs/introduction/
+      url: byoc/
       parent: byoc_heading
       identifier: byoc
       weight: 10000
@@ -8352,9 +8352,9 @@ menu:
       weight: 2
     - name: Install
       url: /byoc-logs/install/
-      parent: byoc
+      parent: cloudprem
       identifier: cloudprem_install
-      weight: 1
+      weight: 3
     - name: Amazon EKS
       url: /byoc-logs/install/aws_eks
       parent: cloudprem_install
@@ -8435,11 +8435,6 @@ menu:
       parent: cloudprem_operate
       identifier: cloudprem_operate_sizing
       weight: 600
-    - name: Operator Resource Configuration
-      url: /byoc-logs/operate/sizing/#operator-resource-configuration
-      parent: cloudprem_operate
-      identifier: cloudprem_operate_operator_resources
-      weight: 610
     - name: Object Storage Request Estimation
       url: /byoc-logs/operate/object_storage_requests
       parent: cloudprem_operate

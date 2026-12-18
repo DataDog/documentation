@@ -144,12 +144,7 @@ function getVisibleParentPath(ancestralEl, path) {
     // returns the closest visible parent path
     // of a child path not visible in the left nav (anything more than 4 levels deep)
 
-    // The BYOC heading and its Introduction entry share a URL. Select the nested
-    // entry so its parent menu and subtabs open on the introduction page.
-    let el = path.endsWith('byoc-logs/introduction')
-        ? document.querySelector(`${ancestralEl} .nav-top-level .sub-menu [data-path="${path}"]`)
-        : null;
-    el = el || document.querySelector(`${ancestralEl} [data-path="${path}"]`);
+    let el = document.querySelector(`${ancestralEl} [data-path="${path}"]`);
     // account for preview branch name in url
     let endIdx = env === 'preview' ? 6 : 4;
 
@@ -200,9 +195,7 @@ export function getPathElement(event = null) {
 
     let sideNavPathElement = getVisibleParentPath('.side', path);
 
-    let mobileNavPathElement = path.endsWith('byoc-logs/introduction')
-        ? getVisibleParentPath('header', path)
-        : document.querySelector(`header [data-path="${path}"]`);
+    let mobileNavPathElement = document.querySelector(`header [data-path="${path}"]`);
 
     // Select sidenav/mobile links by data-path attribute to ensure active class is set correctly on specific sub-pages
     if (path.includes('/guide')) {
