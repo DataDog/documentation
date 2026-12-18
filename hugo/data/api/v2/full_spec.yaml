@@ -203057,9 +203057,6 @@ paths:
       tags:
         - Users
       x-menu-order: 12
-      "x-permission":
-        operator: OPEN
-        permissions: []
     patch:
       description: |-
         Edit the profile of the currently authenticated user. Updatable fields
