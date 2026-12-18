@@ -823,3 +823,42 @@ entries:
       - ListSecurityMonitoringRuleHealth
       - RecordSecurityMonitoringRuleHygieneAction
     title: Add Rule Health API specs
+  - change_type: modified
+    date: '2026-12-17'
+    link: https://github.com/DataDog/documentation/pull/42444
+    operations:
+      - CreateSecurityFindingsAutomationDueDateRule
+      - CreateSecurityFindingsAutomationInboxRule
+      - CreateSecurityFindingsAutomationMuteRule
+      - CreateSecurityFindingsAutomationSeverityModifierRule
+      - CreateSecurityFindingsAutomationTicketCreationRule
+      - DeleteSecurityFindingsAutomationDueDateRule
+      - DeleteSecurityFindingsAutomationInboxRule
+      - DeleteSecurityFindingsAutomationMuteRule
+      - DeleteSecurityFindingsAutomationSeverityModifierRule
+      - DeleteSecurityFindingsAutomationTicketCreationRule
+      - DisableSecurityFindingsAutomationDefaultInboxRule
+      - EnableSecurityFindingsAutomationDefaultInboxRule
+      - GetSecurityFindingsAutomationDefaultInboxRule
+      - GetSecurityFindingsAutomationDueDateRule
+      - GetSecurityFindingsAutomationInboxRule
+      - GetSecurityFindingsAutomationMuteRule
+      - GetSecurityFindingsAutomationSeverityModifierRule
+      - GetSecurityFindingsAutomationTicketCreationRule
+      - ListSecurityFindingsAutomationDefaultInboxRules
+      - ListSecurityFindingsAutomationDueDateRules
+      - ListSecurityFindingsAutomationInboxRules
+      - ListSecurityFindingsAutomationMuteRules
+      - ListSecurityFindingsAutomationSeverityModifierRules
+      - ListSecurityFindingsAutomationTicketCreationRules
+      - ReorderSecurityFindingsAutomationDueDateRules
+      - ReorderSecurityFindingsAutomationInboxRules
+      - ReorderSecurityFindingsAutomationMuteRules
+      - ReorderSecurityFindingsAutomationSeverityModifierRules
+      - ReorderSecurityFindingsAutomationTicketCreationRules
+      - UpdateSecurityFindingsAutomationDueDateRule
+      - UpdateSecurityFindingsAutomationInboxRule
+      - UpdateSecurityFindingsAutomationMuteRule
+      - UpdateSecurityFindingsAutomationSeverityModifierRule
+      - UpdateSecurityFindingsAutomationTicketCreationRule
+    title: Mark security findings automation rule endpoints as stable
