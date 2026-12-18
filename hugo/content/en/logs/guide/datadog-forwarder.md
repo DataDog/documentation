@@ -495,17 +495,15 @@ If your stack set uses service-managed permissions (deployed across multiple AWS
 
 #### AWS Console
 {{% site-region region="gov,gov2" %}}
-<!-- TODO fix link -->
-1. Open [CloudFormation StackSets][16] in the console.
+1. Open the [CloudFormation console][16], choose the AWS Region where you created the stack set, and then choose **StackSets** in the navigation pane.
 
-[16]: https://console.amazonaws-us-gov.com/cloudformation/home#/stacksets
+[16]: https://console.amazonaws-us-gov.com/cloudformation/
 
 {{% /site-region %}}
 {{% site-region region="us,us3,us5,eu,ap1,ap2,uk1" %}}
-<!-- TODO fix link -->
-1. Open [CloudFormation StackSets][11] in the console.
+1. Open the [CloudFormation console][11], choose the AWS Region where you created the stack set, and then choose **StackSets** in the navigation pane.
 
-[11]: https://console.aws.amazon.com/cloudformation/home#/stacksets
+[11]: https://console.aws.amazon.com/cloudformation/
 
 {{% /site-region %}}
 2. Find your Datadog Forwarder stack set name (defaults to `datadog-forwarder` during installation), and select it.
