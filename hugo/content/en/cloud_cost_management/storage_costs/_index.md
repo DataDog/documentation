@@ -34,14 +34,14 @@ To use Storage Costs, set up [Cloud Cost Management][1] for at least one of the 
 | Google Cloud Storage and BigQuery | [Google Cloud][4] |
 
 {{< callout url="#" btn_hidden="true" header="Add Advanced Monitoring for prefix-level insights" >}}
-  For Amazon S3 and Azure Blob Storage, turn on [Advanced Monitoring](#advanced-monitoring) to see estimated storage costs by prefix and receive prefix-level storage recommendations.
+  For Amazon S3 and Azure Blob Storage, turn on Advanced Monitoring to see estimated storage costs by prefix and receive prefix-level storage recommendations. For details, see the [Advanced Monitoring](#advanced-monitoring) section.
 {{< /callout >}}
 
 ## Storage cost summary
 
 After you set up Cloud Cost Management, go to [{{< ui >}}Cloud Cost{{< /ui >}} > {{< ui >}}Summarize{{< /ui >}} > {{< ui >}}Storage{{< /ui >}}][5] to view the storage cost summary. Select a provider in the {{< ui >}}Storage Dashboards{{< /ui >}} list to open its dashboard.
 
-{{< img src="cloud_cost/storage_costs/s3-cost-overview.png" alt="Storage cost summary page showing the S3 Cost Overview dashboard with total cost, storage costs, requests costs, data transfer costs, and daily S3 cost by AWS operation" style="width:100%;" >}}
+{{< img src="cloud_cost/storage_costs/s3-cost-overview.png" alt="Storage cost summary page showing the S3 Cost Overview dashboard with total cost, storage costs, requests costs, data transfer costs, and daily S3 cost by AWS operation." style="width:100%;" >}}
 
 For Amazon S3, the dashboard includes:
 
@@ -56,7 +56,7 @@ For Amazon S3, the dashboard includes:
 
 Advanced Monitoring collects prefix-level usage metrics from your storage inventory reports and, for Amazon S3, from access logs. Turn it on for each S3 bucket or Azure storage account that you want to analyze in more detail.
 
-On the {{< ui >}}Storage{{< /ui >}} summary page, prefix-level data appears only for buckets with Advanced Monitoring turned on. Prefix costs are estimates based on list prices.
+On the {{< ui >}}Storage{{< /ui >}} summary page, prefix-level data appears only for S3 buckets and Azure storage accounts with Advanced Monitoring turned on. Prefix costs are estimates based on list prices.
 
 {{< callout url="#" btn_hidden="true" header="Prefix-level storage recommendations" >}}
   With Advanced Monitoring, Cloud Cost Recommendations include prefix-level recommendations for Amazon S3 and Azure Blob Storage, such as moving rarely accessed data to lower-cost storage tiers, cleaning up old object versions, and reducing small files. For the full list, filter the recommendations table on the [Cloud Cost Recommendations][6] page to the {{< ui >}}S3 Bucket{{< /ui >}} or {{< ui >}}Storage Account{{< /ui >}} resource type.

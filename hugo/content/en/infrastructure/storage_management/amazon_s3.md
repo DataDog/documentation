@@ -10,11 +10,11 @@ further_reading:
       text: "Reduce cloud storage costs and improve operational efficiency with Datadog Storage Monitoring"
 ---
 
-Advanced S3 Monitoring collects prefix-level metrics from S3 Inventory reports and S3 access logs, so you can break down storage usage and cost by key prefix, identify cold data, and act on cost-saving recommendations. With [Cloud Cost Management][124], Advanced Monitoring also adds estimated storage costs by prefix and prefix-level storage recommendations. For what each product provides, see [Storage Costs][128].
+Advanced Monitoring for Amazon S3 collects prefix-level metrics from S3 Inventory reports and S3 access logs, so you can break down storage usage by key prefix and identify cold data. With [Cloud Cost Management][124], Advanced Monitoring also adds estimated storage costs by prefix and prefix-level storage recommendations. For what each product provides, see [Storage Costs][128].
 
 ## Setup
 
-Set up Advanced S3 Monitoring with one of the following methods:
+Set up Advanced Monitoring for Amazon S3 with one of the following methods:
 
 - **CloudFormation**: A guided in-product setup that configures the AWS integration, enables S3 Inventory on the buckets you select, and optionally enables S3 access logs. A CloudFormation stack applies the changes to your AWS account.
 - **Terraform**: Use the official Datadog Storage Management Terraform module to configure inventory and access logs as code.
@@ -42,7 +42,7 @@ For a list of S3-related permissions used by resource collection, see [Resource 
 [102]: /integrations/amazon-web-services/#resource-collection
 {{% /collapse-content %}}
 
-{{% collapse-content title="2. Configure Advanced S3 Monitoring" level="h3" expanded=false id="datadog-ui-step2" %}}
+{{% collapse-content title="2. Configure Advanced Monitoring" level="h3" expanded=false id="datadog-ui-step2" %}}
 
 In this step, select the buckets to monitor, set an inventory destination, and optionally enable access logs.
 
@@ -69,7 +69,7 @@ In this step, select the buckets to monitor, set an inventory destination, and o
 6. In AWS, review the stack parameters and create the stack. The stack:
 
    - Enables daily S3 Inventory on each selected source bucket.
-   - Attaches the Advanced S3 Monitoring IAM policy, which allows Datadog to read the S3 Inventory reports from the destination buckets.
+   - Attaches the Advanced Monitoring IAM policy, which allows Datadog to read the S3 Inventory reports from the destination buckets.
    - Adds the bucket policy to the inventory destination bucket so S3 can write inventory objects.
    - Enables S3 server access logging on selected buckets (if access logs are enabled).
    - Deploys a Datadog Log Forwarder Lambda function (if access logs are enabled and no forwarder exists).
@@ -206,7 +206,7 @@ For each bucket you want to monitor:
    - (Optional) Specify a source bucket prefix
    - **Object versions**: Datadog recommends selecting **Include all versions** (required to see non-current version metrics)
 
-     {{< img src="integrations/guide/storage_monitoring/all-versions.png" alt="S3 Inventory configuration with Include all versions selected" responsive="true">}}
+     {{< img src="integrations/guide/storage_monitoring/all-versions.png" alt="S3 Inventory configuration with Include all versions selected." responsive="true">}}
    - **Destination**: Select the common destination bucket for inventory files in your AWS account. For example, if the bucket is named `destination-bucket`, enter `s3://destination-bucket`
 
       **Note**: Add the destination prefix you chose when you created the destination bucket. Use the same value that you register with Datadog in the post-setup step.
@@ -216,7 +216,7 @@ For each bucket you want to monitor:
    - **Server-side encryption**: Don't specify an encryption key
    - Select all the available **Additional metadata fields**. Minimally, the following fields are required:
 
-     {{< img src="integrations/guide/storage_monitoring/metadata.png" alt="Additional metadata fields. Size, Last modified, Multipart upload, Replication status, Encryption, Object ACL, Storage class, Intelligent-Tiering: Access tier, ETag, and Checksum function are all selected. Bucket key status, Object owner, and All Object Lock configurations are unselected" responsive="true">}}
+     {{< img src="integrations/guide/storage_monitoring/metadata.png" alt="Additional metadata fields. Size, Last modified, Multipart upload, Replication status, Encryption, Object ACL, Storage class, Intelligent-Tiering: Access tier, ETag, and Checksum function are all selected. Bucket key status, Object owner, and All Object Lock configurations are unselected." responsive="true">}}
 
 **Note**: Review [Amazon S3 pricing][204] for costs related to inventory generation.
 
@@ -226,7 +226,7 @@ For each bucket you want to monitor:
 
 {{% collapse-content title="4. Enable S3 access logs (optional)" level="h3" expanded=false id="manual-setup-step4" %}}
 
-To get prefix-level access metrics including request counts, server-side latency, and cold data identification, enable S3 server access logging on your source buckets and forward those logs to Datadog. For step-by-step instructions, see [Enable S3 access logs][208] on this page.
+To get prefix-level access metrics including request counts, server-side latency, and cold data identification, enable S3 server access logging on your source buckets and forward those logs to Datadog. For step-by-step instructions, see the [Enable S3 access logs][208] section of the Amazon S3 integration page.
 
 <div class="alert alert-warning">Forwarding S3 access logs to Datadog incurs Log Management ingestion costs. To minimize costs, use exclusion filters so logs are ingested but not indexed if used only for Advanced Monitoring. For details, see <a href="https://www.datadoghq.com/pricing/?product=log-management">Datadog Log Management pricing</a>.</div>
 
@@ -283,7 +283,7 @@ To verify your setup:
 
 ### Best practices
 
-Follow these best practices to optimize your Advanced S3 Monitoring setup:
+Follow these best practices to optimize your Advanced Monitoring setup:
 - **Configure lifecycle policies for inventory destination buckets**: S3 Inventory reports are generated daily and stored in your destination bucket. To prevent old inventory files from accumulating and incurring storage costs, add a lifecycle policy to automatically delete inventory reports older than three days.
 
 - **Configure lifecycle policies for S3 access logs**: If you have enabled S3 access logs for prefix-level request metrics, the raw log files accumulate in your destination bucket. After these logs are forwarded to Datadog, the raw files are no longer needed for Advanced Monitoring. To automatically delete access log files after forwarding to Datadog, add a lifecycle rule.
@@ -300,11 +300,11 @@ If you have any questions, [contact Datadog][123].
 ## Identify and act on cost savings with Bits Chat
 
 {{< callout url="https://docs.google.com/forms/d/e/1FAIpQLScbFjbJecpVV-DgJNBt2O205KtaWlD_q6ajThIEX9vTGz6ebA/viewform?usp=publish-editor" >}}
-Bits Chat for Advanced S3 Monitoring is in Preview. To try this skill, request access.
+Bits Chat for Advanced Monitoring is in Preview. To try this skill, request access.
 {{< /callout >}} 
 
 
-FinOps and engineering teams can use Bits Chat and Advanced S3 Monitoring to identify S3 cost savings opportunities, generate reports in Datadog Notebooks, and implement recommended changes. To use Bits Chat with Advanced Monitoring, enable the `storage` skill in the Bits Chat settings.
+FinOps and engineering teams can use Bits Chat and Advanced Monitoring to identify S3 cost savings opportunities, generate reports in Datadog Notebooks, and implement recommended changes. To use Bits Chat with Advanced Monitoring, enable the `storage` skill in the Bits Chat settings.
 
 With the `storage` skill enabled for Bits Chat, you can:
 
@@ -339,7 +339,7 @@ An out-of-the-box [S3 dashboard template][125] is available to help you visualiz
   **Note:** For the most accurate monitoring and visualization, include all object versions to see non-current object recommendations or metrics.
 
 
-## Act on optimizations with Advanced S3 Monitoring recommendations
+## Act on optimizations with Advanced Monitoring recommendations
 
 With [Cloud Cost Management][124], Advanced Monitoring adds prefix-level recommendations for reducing S3 storage costs to [Cloud Cost Recommendations][129], and you can track actual savings from optimizations. Potential savings are estimated using AWS list prices. To open them, click **View cost optimization recs in CCM** in the **Advanced Monitoring** section of the Amazon S3 integration tile.
 
