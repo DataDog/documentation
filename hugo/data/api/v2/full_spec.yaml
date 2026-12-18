@@ -296715,7 +296715,7 @@ paths:
       summary: Search Workload Protection agent events
       tags: ["CSM Threats"]
       x-codegen-request-body-name: body
-      x-menu-order: 14
+      x-menu-order: 12
       x-pagination:
         cursorParam: body.page.cursor
         cursorPath: meta.page.after
@@ -296725,100 +296725,6 @@ paths:
         operator: OR
         permissions:
           - security_monitoring_signals_read
-  /api/v2/security_monitoring/cloud_workload_security/agent_rules:
-    get:
-      deprecated: true
-      description: |-
-        **Note**: This endpoint is deprecated. Use [Get all Workload Protection agent rules](https://docs.datadoghq.com/api/latest/csm-threats/#get-all-workload-protection-agent-rules)
-        instead, on all sites including US1-FED.
-
-        Get the list of agent rules.
-      operationId: ListCloudWorkloadSecurityAgentRules
-      responses:
-        "200":
-          content:
-            "application/json":
-              examples:
-                default:
-                  value:
-                    data:
-                      - attributes:
-                          description: My Agent rule
-                          enabled: true
-                          expression: exec.file.name == "sh"
-                          name: my_agent_rule
-                        id: abc-123
-                        type: agent_rule
-              schema:
-                $ref: "#/components/schemas/CloudWorkloadSecurityAgentRulesListResponse"
-          description: OK
-        "403":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/JSONAPIErrorResponse"
-          description: Not Authorized
-        "429":
-          $ref: "#/components/responses/TooManyRequestsResponse"
-      summary: Get all Workload Protection agent rules (US1-FED)
-      tags: ["CSM Threats"]
-      x-menu-order: 12
-      "x-permission":
-        operator: OR
-        permissions:
-          - security_monitoring_cws_agent_rules_read
-      x-sunset: "2026-12-16"
-  /api/v2/security_monitoring/cloud_workload_security/agent_rules/{agent_rule_id}:
-    get:
-      deprecated: true
-      description: |-
-        **Note**: This endpoint is deprecated. Use [Get a Workload Protection agent rule](https://docs.datadoghq.com/api/latest/csm-threats/#get-a-workload-protection-agent-rule)
-        instead, on all sites including US1-FED.
-
-        Get the details of a specific agent rule.
-      operationId: GetCloudWorkloadSecurityAgentRule
-      parameters:
-        - $ref: "#/components/parameters/CloudWorkloadSecurityAgentRuleID"
-      responses:
-        "200":
-          content:
-            application/json:
-              examples:
-                default:
-                  value:
-                    data:
-                      attributes:
-                        description: My Agent rule
-                        enabled: true
-                        expression: exec.file.name == "sh"
-                        name: my_agent_rule
-                      id: abc-123
-                      type: agent_rule
-              schema:
-                $ref: "#/components/schemas/CloudWorkloadSecurityAgentRuleResponse"
-          description: OK
-        "403":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/JSONAPIErrorResponse"
-          description: Not Authorized
-        "404":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/JSONAPIErrorResponse"
-          description: Not Found
-        "429":
-          $ref: "#/components/responses/TooManyRequestsResponse"
-      summary: Get a Workload Protection agent rule (US1-FED)
-      tags: ["CSM Threats"]
-      x-menu-order: 13
-      "x-permission":
-        operator: OR
-        permissions:
-          - security_monitoring_cws_agent_rules_read
-      x-sunset: "2026-12-16"
   /api/v2/security_monitoring/configuration/critical_assets:
     get:
       description: Get the list of all dynamic severity rules (previously called critical assets).
