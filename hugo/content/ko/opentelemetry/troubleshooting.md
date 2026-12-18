@@ -3,9 +3,11 @@ further_reading:
 - link: https://opentelemetry.io/docs/collector/troubleshooting/
   tag: 외부 사이트
   text: OpenTelemetry 문제 해결하기
-title: 문제 해결
+title: Troubleshooting
 ---
 Datadog에서 OpenTelemetry를 사용할 때 예상치 못한 동작이 발생하면 이 가이드가 문제 해결에 도움이 될 수 있습니다. 문제가 계속되면 추가 지원을 위해 [Datadog 지원팀][1]에 문의하세요.
+
+텔레메트리 누락, 스팬 중복 또는 SDK 주입 실패와 같은 애플리케이션 계측 문제는 [계측 문제 해결](/opentelemetry/instrument/troubleshooting/)을 참조하세요.
 
 ## DDOT SDK 구성 {#ddot-sdk-configuration}
 
@@ -20,6 +22,8 @@ Datadog에서 OpenTelemetry를 사용할 때 다양한 호스트 이름 관련 �
 ### Kubernetes 호스트 이름과 노드 이름이 다른 경우 {#different-kubernetes-hostname-and-node-name}
 
 **증상**: Kubernetes에 배포할 때 Datadog에서 보고하는 호스트 이름이 예상 노드 이름과 일치하지 않습니다.
+
+**참고**: 텔레메트리에 `k8s.node.name` 및 `k8s.cluster.name`가 모두 있고 `cloud.provider` 속성이 없는 경우, Datadog은 호스트 이름을 `<NODE_NAME>-<CLUSTER_NAME>`로 지정합니다. 해당 이름은 오류가 아니라 예상된 결과입니다. 호스트 이름 규칙의 전체 순서는 [OpenTelemetry 의미 체계 규칙을 호스트 이름에 매핑][19]을 참조하세요.
 
 **원인**: 이는 일반적으로 `k8s.node.name`(및 필요시 `k8s.cluster.name`) 태그가 누락되어 발생합니다.
 
@@ -374,8 +378,9 @@ features:
 [11]: /ko/opentelemetry/setup/collector_exporter/datadog_exporter/
 [12]: /ko/opentelemetry/setup/otlp_ingest/traces/
 [13]: /ko/opentelemetry/correlate/#prerequisite-unified-service-tagging
-[14]: /ko/opentelemetry/setup/ddot_collector/install/
+[14]: /ko/opentelemetry/setup/agent/collector/
 [15]: /ko/opentelemetry/setup/collector_exporter/#trace-forward-connector
 [16]: /ko/opentelemetry/setup/ddot_collector/kubernetes/
 [17]: /ko/opentelemetry/setup/otlp_ingest_in_the_agent/
 [18]: /ko/tracing/troubleshooting/tracer_startup_logs/#opentelemetry-configuration
+[19]: /ko/opentelemetry/mapping/hostname/

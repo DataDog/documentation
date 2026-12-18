@@ -1,38 +1,39 @@
 ---
-title: Collecter plusieurs logs avec Pagination
-
 further_reading:
-  - link: /logs/log_configuration/processors
-    tag: Documentation
-    text: Découvrir comment traiter vos logs
-  - link: /logs/log_configuration/parsing
-    tag: Documentation
-    text: En savoir plus sur le parsing
-  - link: /logs/live_tail/
-    tag: Documentation
-    text: Fonctionnalité Live Tail de Datadog
-  - link: /logs/explorer/
-    tag: Documentation
-    text: Découvrir comment explorer vos logs
-  - link: /logs/logging_without_limits/
-    tag: Documentation
-    text: Logging without Limits*
+- link: /logs/log_configuration/processors
+  tag: Documentation
+  text: Découvrez comment traiter vos logs
+- link: /logs/log_configuration/parsing
+  tag: Documentation
+  text: En savoir plus sur le parsing
+- link: /logs/live_tail/
+  tag: Documentation
+  text: Fonctionnalité de suivi en direct de Datadog
+- link: /logs/explorer/
+  tag: Documentation
+  text: Découvrir comment explorer vos logs
+- link: /logs/logging_without_limits/
+  tag: Documentation
+  text: Journalisation sans limites*
+title: Collectez plusieurs logs avec la pagination
 ---
-## Présentation
+## Présentation {#overview}
 
-Pour récupérer une liste de logs contenant plus de 1 000 logs (soit la limite maximale) avec l'[API Logs][1], vous devez utiliser la fonctionnalité Pagination.
+Pour récupérer une liste de logs plus longue que le nombre maximal de logs que l'[Logs API][1] renvoie dans une réponse, utilisez la pagination. Le maximum est de `1000` logs pour l'API v1 et de `5000` logs pour l'API v2.
+
+Vous pouvez récupérer des logs depuis votre site Datadog en envoyant une requête POST à l'endpoint d'API approprié. Assurez-vous de remplacer `<DATADOG_SITE>` dans l'URL par le domaine réel de votre site Datadog (`{{< region-param key="dd_site" >}}`).
 
 {{< tabs >}}
 
-{{% tab "API V1" %}}
+{{% tab "API v1" %}}
 
-Commencez par créer une requête afin de récupérer les logs correspondant à un contexte donné, tel qu'une requête donnée dans un intervalle défini :
+Commencez par créer une requête pour récupérer vos logs pour un contexte donné, par exemple, pour une requête donnée dans un intervalle de temps défini :
 
 ```bash
-curl -X POST https://api.datadoghq.com/api/v1/logs-queries/list \
+curl -X POST "https://api.<DATADOG_SITE>/api/v1/logs-queries/list" \
 -H "Content-Type: application/json" \
--H "DD-API-KEY: ${CLÉ_API_CLIENT_DD}" \
--H "DD-APPLICATION-KEY: ${CLÉ_APP_CLIENT_DD}" \
+-H "DD-API-KEY: ${DD_CLIENT_API_KEY}" \
+-H "DD-APPLICATION-KEY: ${DD_CLIENT_APP_KEY}" \
 -d '{
         "limit": 50,
         "query": "*",
@@ -44,7 +45,7 @@ curl -X POST https://api.datadoghq.com/api/v1/logs-queries/list \
     }'
 ```
 
-Exemple de résultat :
+Exemple de résultat :
 
 ```json
 {
@@ -55,17 +56,17 @@ Exemple de résultat :
 }
 ```
 
-Le paramètre `logs` est un tableau d'objets Log qui peut contenir autant de logs que la limite définie via le paramètre `limit` dans votre requête. Cette limite est définie sur `50` par défaut, mais il est possible de la rehausser jusqu'à `1000`. Si la quantité de logs correspondant à votre requête est supérieure au paramètre `limit`, le paramètre `nextLogId` n'est pas égal à `null`.
+Le paramètre `logs` est un tableau d'objets Log et contient au maximum le nombre de logs défini par le paramètre `limit` de votre requête. Ce paramètre est égal à `50` par défaut, mais peut être configuré jusqu'à `1000`. Si le nombre de logs correspondant à votre requête est supérieur à `limit`, alors le paramètre `nextLogId` n'est pas égal à `null`.
 
-**Lorsque le paramètre `nextLogId` renvoie autre chose que `null`, cela signifie que le nombre de logs correspondant à votre requête est supérieur au nombre de logs renvoyés**.
+**Lorsque le paramètre `nextLogId` renvoie une valeur autre que `null`, cela indique que la requête que vous avez saisie correspond à plus de logs que ceux renvoyés**.
 
-Pour récupérer la page de logs suivante, renvoyez votre requête, mais cette fois avec le paramètre `startAt`. Celui-ci prend la valeur `nextLogId` de l'appel précédent :
+Pour récupérer la page de logs suivante, renvoyez votre requête, mais cette fois avec le paramètre `startAt` qui prend la valeur `nextLogId` de l'appel précédent :
 
 ```bash
-curl -X POST https://api.datadoghq.com/api/v1/logs-queries/list \
+curl -X POST "https://api.<DATADOG_SITE>/api/v1/logs-queries/list" \
 -H "Content-Type: application/json" \
--H "DD-API-KEY: ${CLÉ_API_CLIENT_DD}" \
--H "DD-APPLICATION-KEY: ${CLÉ_APP_CLIENT_DD}" \
+-H "DD-API-KEY: ${DD_CLIENT_API_KEY}" \
+-H "DD-APPLICATION-KEY: ${DD_CLIENT_APP_KEY}" \
 -d '{
         "limit": 1000,
         "query": "*",
@@ -78,7 +79,7 @@ curl -X POST https://api.datadoghq.com/api/v1/logs-queries/list \
     }'
 ```
 
-On obtient alors ces résultats :
+Ce qui renvoie ces résultats :
 
 ```json
 {
@@ -89,34 +90,34 @@ On obtient alors ces résultats :
 }
 ```
 
-Pour voir toutes vos pages de logs, continuez à renvoyer votre requête avec le paramètre `startAt` défini sur la valeur `nextLogId` de l'appel précédent. Lorsque `nextLogId` renvoie `null`, cela signifie que vous avez renvoyé toutes les pages de logs associées à votre requête.
+Pour voir toutes les pages de vos logs, continuez à renvoyer votre requête en attribuant au paramètre `startAt` la valeur `nextLogId` de l'appel précédent. Lorsque le `nextLogId` renvoie `null`, vous avez récupéré toutes les pages de logs associées à votre requête.
 
-**Remarque** : pour mieux contrôler les résultats de pagination, utilisez un paramètre `time` absolu. N'utilisez pas le mot-clé `now`.
+**Notes** : Pour un meilleur contrôle des résultats de pagination, utilisez un paramètre `time` absolu - n'utilisez pas le mot-clé `now`.
 
 {{% /tab %}}
 
-{{% tab "API V2" %}}
-Commencez par créer une requête afin de récupérer les logs correspondant à un contexte donné, tel qu'une requête donnée dans un intervalle défini :
+{{% tab "API v2" %}}
+Commencez par créer une requête pour récupérer vos logs pour un contexte donné, par exemple, pour une requête donnée dans un intervalle de temps défini :
 
 ```bash
-curl -X POST https://api.datadoghq.com/api/v2/logs/events/search \
+curl -X POST "https://api.<DATADOG_SITE>/api/v2/logs/events/search" \
 -H "Content-Type: application/json" \
--H "DD-API-KEY: ${CLÉ_API_CLIENT_DD}" \
--H "DD-APPLICATION-KEY: ${CLÉ_APP_CLIENT_DD}" \
+-H "DD-API-KEY: ${DD_CLIENT_API_KEY}" \
+-H "DD-APPLICATION-KEY: ${DD_CLIENT_APP_KEY}" \
 -d '{
-      "filter": 
+      "filter":
               {
                 "from": "2019-08-06T00:00:00Z",
                 "to": "2019-08-07T00:00:00Z",
                 "query": "@datacenter:us @role:db"
                },
-      "page":  
+      "page":
               {
-                  "limit":50   
+                  "limit":50
         }
 }'
 ```
-Exemple de résultat :
+Exemple de résultat :
 
 ```json
 {
@@ -137,30 +138,30 @@ Exemple de résultat :
   }
 }
 ```
-Le paramètre `data` est un tableau d'objets Log qui peut contenir autant de logs que la limite définie via le paramètre `limit` dans votre requête. Cette limite est définie sur `50` par défaut, mais il est possible de la rehausser jusqu'à `1000`. 
+Le paramètre `data` est un tableau d'objets Log et contient au maximum le nombre de logs défini par le paramètre `limit` de votre requête. Ce paramètre est égal à `10` par défaut, mais peut être configuré jusqu'à `5000`.
 
-Pour voir la page suivante de vos logs, continuez à renvoyer votre requête avec le paramètre `cursor` défini sur la valeur `after` de l'appel précédent. Lorsque `data` renvoie `null`, cela signifie que vous avez renvoyé toutes les pages de logs associées à votre requête.
+Pour voir la page suivante de vos logs, continuez à renvoyer votre requête, mais incluez le paramètre `cursor` en lui attribuant la valeur `after` de l'appel précédent. Lorsque vous voyez que `data` renvoie `null`, vous avez récupéré toutes les pages de logs associées à votre requête.
 
 ```bash
-curl -X POST https://api.datadoghq.com/api/v2/logs/events/search \
+curl -X POST https://api.<DATADOG_SITE>/api/v2/logs/events/search \
 -H "Content-Type: application/json" \
--H "DD-API-KEY: ${CLÉ_API_CLIENT_DD}" \
--H "DD-APPLICATION-KEY: ${CLÉ_APP_CLIENT_DD}" \
+-H "DD-API-KEY: ${DD_CLIENT_API_KEY}" \
+-H "DD-APPLICATION-KEY: ${DD_CLIENT_APP_KEY}" \
 -d '{
-      "filter": 
+      "filter":
               {
                 "from": "2019-08-06T00:00:00Z",
                 "to": "2019-08-07T00:00:00Z",
                 "query": "@datacenter:us @role:db"
                },
-      "page":  
+      "page":
               {
                   "cursor": "eyJhZnRlciI6IkFRQUFBWE4tV0ZVbzZFRGRnZ0FBQUFCQldFNHRWMFpwVG1jelgwRTJURjlaVjBGQlFRIn0",
-                  "limit": 50   
+                  "limit": 50
         }
 }'
 ```
-On obtient alors ces résultats :
+Ce qui renvoie ces résultats :
 
 ```json
 {
@@ -186,7 +187,7 @@ On obtient alors ces résultats :
 
 {{< /tabs >}}
 
-## Pour aller plus loin
+## Pour aller plus loin {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
