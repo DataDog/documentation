@@ -21,8 +21,8 @@ further_reading:
 
 Observability Pipelines has two parts that run in different places:
 
-- **Pipeline configuration**: You build and manage pipelines in Datadog, using the Observability Pipelines UI, the API, or Terraform. A pipeline defines which sources to collect data from, which processors to apply, and which destinations to send data to. The configuration is stored in Datadog, but your logs and metrics are not sent to Datadog unless you add a Datadog destination.
-- **Observability Pipelines Worker (OPW)**: The Worker is software that you install and run in your own environment, such as on a Linux host, in a Docker container, in Kubernetes, or in Amazon ECS. The Worker receives data from your sources, processes it, and sends it to your destinations.
+- **Pipeline configuration**: You build and manage pipelines in Datadog, using the Observability Pipelines UI, the API, or Terraform. A pipeline configuration is a set of instructions: which sources to collect data from, which processors to apply, and which destinations to send data to. The configuration is stored in Datadog, but your logs and metrics are not sent to Datadog unless you add a Datadog destination.
+- **Observability Pipelines Worker (OPW)**: The Worker is software that you install and run in your own environment, such as on a Linux host, in a Docker container, or in Kubernetes. The Worker runs the pipeline's instructions on your infrastructure: it receives data from your sources, processes it, and sends it to your destinations.
 
 <!-- TODO: Add a diagram. Left: Observability Pipelines UI, API, and Terraform write to the pipeline configuration in Datadog. Middle: a dashed arrow labeled "Worker pulls configuration (outbound HTTPS)" goes from the Worker to Datadog. Right: inside a box labeled "Your environment," sources send data to one or more Workers, which send data to destinations. Show Datadog as one of several optional destinations. -->
 
@@ -34,7 +34,9 @@ Each Worker is tied to one pipeline by its pipeline ID. When you install the Wor
 - The pipeline ID, set with the `DD_OP_PIPELINE_ID` environment variable.
 - Your [Datadog site][2].
 
-After the Worker starts, it connects to Datadog and checks for the latest configuration of its pipeline every few seconds. The Worker initiates all connections, so you don't need to open inbound ports from Datadog to your environment. See [Network Traffic][3] for the domains the Worker connects to.
+After the Worker starts, it connects to Datadog and checks for the latest configuration of its pipeline every few seconds. When it finds a new version, the Worker downloads the configuration and runs the pipeline locally. Only the configuration comes from Datadog. Your data is processed on the Worker in your environment and is not sent to Datadog for processing. If the Worker can't reach Datadog, it continues running with its current configuration.
+
+The Worker initiates all connections, so you don't need to open inbound ports from Datadog to your environment. See [Network Traffic][3] for the domains the Worker connects to.
 
 Observability Pipelines uses Remote Configuration only between Datadog and the Worker. You don't need to enable Remote Configuration on the Datadog Agents or other tools that send data to the Worker.
 
