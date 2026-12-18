@@ -41,6 +41,8 @@ To use Storage Costs, set up [Cloud Cost Management][1] for at least one of the 
 
 After you set up Cloud Cost Management, go to [{{< ui >}}Cloud Cost{{< /ui >}} > {{< ui >}}Summarize{{< /ui >}} > {{< ui >}}Storage{{< /ui >}}][5] to view the storage cost summary. Select a provider in the {{< ui >}}Storage Dashboards{{< /ui >}} list to open its dashboard.
 
+{{< img src="cloud_cost/storage_costs/s3-cost-overview.png" alt="Storage cost summary page showing the S3 Cost Overview dashboard with total cost, storage costs, requests costs, data transfer costs, and daily S3 cost by AWS operation" style="width:100%;" >}}
+
 For Amazon S3, the dashboard includes:
 
 - **Storage Costs**: Storage spend by bucket and storage class.
