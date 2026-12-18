@@ -78423,6 +78423,13 @@ components:
           example: "profile_export_aiperf.json"
           format: binary
           type: string
+        utc_offset:
+          description: |-
+            The UTC offset of the file's `start_time` and `end_time` when they have none, from `-12:00` to
+            `+14:00`. Times with an offset keep it. Defaults to UTC.
+          example: "+02:00"
+          pattern: "^[+-][0-9]{2}:[0-9]{2}$"
+          type: string
       type: object
     GpuBenchmarkRunResponse:
       description: A GPU benchmark run.
@@ -227219,9 +227226,13 @@ paths:
         imported run with a run that was not imported reports `source_changed`, because they were
         measured from different networks.
 
+        AIPerf writes `start_time` and `end_time` in the time zone of the machine that ran it, without an
+        offset. Send that time zone's offset, like `+02:00`, as the multipart field `utc_offset`, or the
+        times are read as UTC.
+
         The file is refused if it is not an AIPerf summary, comes from a cancelled run, has no successful
-        request, or ends in the future. An organization can import the same file only once: importing it
-        again returns 409.
+        request, has a negative or out-of-range value, starts before 2025, or ends in the future. An
+        organization can import the same file only once: importing it again returns 409.
       operationId: ImportGPUBenchmarkRun
       parameters:
         - $ref: "#/components/parameters/GpuBenchmarkIDPathParameter"
