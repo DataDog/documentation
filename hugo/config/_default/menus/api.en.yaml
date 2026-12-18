@@ -20934,6 +20934,205 @@ menu:
         unstable:
           - v2
         order: 1
+    - name: Metrics Filtering
+      url: /api/latest/metrics-filtering/
+      identifier: metrics-filtering
+      generated: true
+    - name: Replace a Server filtering rule
+      url: /api/latest/metrics-filtering/replace-a-server-filtering-rule/
+      identifier: metrics-filtering-replace-a-server-filtering-rule
+      parent: metrics-filtering
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - UpdateServerFilteringRuleEntries
+        unstable:
+          - v2
+        order: 12
+    - name: Update a Server filtering rule
+      url: /api/latest/metrics-filtering/update-a-server-filtering-rule/
+      identifier: metrics-filtering-update-a-server-filtering-rule
+      parent: metrics-filtering
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - UpdateServerFilteringRule
+        unstable:
+          - v2
+        order: 13
+    - name: Get a Server filtering rule
+      url: /api/latest/metrics-filtering/get-a-server-filtering-rule/
+      identifier: metrics-filtering-get-a-server-filtering-rule
+      parent: metrics-filtering
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetServerFilteringRule
+        unstable:
+          - v2
+        order: 11
+    - name: Delete a Server filtering rule
+      url: /api/latest/metrics-filtering/delete-a-server-filtering-rule/
+      identifier: metrics-filtering-delete-a-server-filtering-rule
+      parent: metrics-filtering
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - DeleteServerFilteringRule
+        unstable:
+          - v2
+        order: 14
+    - name: Create a Server filtering rule
+      url: /api/latest/metrics-filtering/create-a-server-filtering-rule/
+      identifier: metrics-filtering-create-a-server-filtering-rule
+      parent: metrics-filtering
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - CreateServerFilteringRule
+        unstable:
+          - v2
+        order: 10
+    - name: List Server filtering rules
+      url: /api/latest/metrics-filtering/list-server-filtering-rules/
+      identifier: metrics-filtering-list-server-filtering-rules
+      parent: metrics-filtering
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListServerFilteringRules
+        unstable:
+          - v2
+        order: 9
+    - name: List Server filtering entries
+      url: /api/latest/metrics-filtering/list-server-filtering-entries/
+      identifier: metrics-filtering-list-server-filtering-entries
+      parent: metrics-filtering
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListServerFilteringEntries
+        unstable:
+          - v2
+        order: 15
+    - name: List filtering rules
+      url: /api/latest/metrics-filtering/list-filtering-rules/
+      identifier: metrics-filtering-list-filtering-rules
+      parent: metrics-filtering
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListFilteringRules
+        unstable:
+          - v2
+        order: 1
+    - name: Replace an Agent filtering rule
+      url: /api/latest/metrics-filtering/replace-an-agent-filtering-rule/
+      identifier: metrics-filtering-replace-an-agent-filtering-rule
+      parent: metrics-filtering
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - UpdateAgentFilteringRuleEntries
+        unstable:
+          - v2
+        order: 5
+    - name: Update an Agent filtering rule
+      url: /api/latest/metrics-filtering/update-an-agent-filtering-rule/
+      identifier: metrics-filtering-update-an-agent-filtering-rule
+      parent: metrics-filtering
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - UpdateAgentFilteringRule
+        unstable:
+          - v2
+        order: 6
+    - name: Get an Agent filtering rule
+      url: /api/latest/metrics-filtering/get-an-agent-filtering-rule/
+      identifier: metrics-filtering-get-an-agent-filtering-rule
+      parent: metrics-filtering
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetAgentFilteringRule
+        unstable:
+          - v2
+        order: 4
+    - name: Delete an Agent filtering rule
+      url: /api/latest/metrics-filtering/delete-an-agent-filtering-rule/
+      identifier: metrics-filtering-delete-an-agent-filtering-rule
+      parent: metrics-filtering
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - DeleteAgentFilteringRule
+        unstable:
+          - v2
+        order: 7
+    - name: Create an Agent filtering rule
+      url: /api/latest/metrics-filtering/create-an-agent-filtering-rule/
+      identifier: metrics-filtering-create-an-agent-filtering-rule
+      parent: metrics-filtering
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - CreateAgentFilteringRule
+        unstable:
+          - v2
+        order: 3
+    - name: List Agent filtering rules
+      url: /api/latest/metrics-filtering/list-agent-filtering-rules/
+      identifier: metrics-filtering-list-agent-filtering-rules
+      parent: metrics-filtering
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListAgentFilteringRules
+        unstable:
+          - v2
+        order: 2
+    - name: List Agent filtering entries
+      url: /api/latest/metrics-filtering/list-agent-filtering-entries/
+      identifier: metrics-filtering-list-agent-filtering-entries
+      parent: metrics-filtering
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListAgentFilteringEntries
+        unstable:
+          - v2
+        order: 8
     - name: Microsoft Teams Integration
       url: /api/latest/microsoft-teams-integration/
       identifier: microsoft-teams-integration
