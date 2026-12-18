@@ -255139,6 +255139,25 @@ paths:
         For example: `GET /api/v2/metrics?filter[tags]=env:prod&window[seconds]=86400&page[size]=500`.
       operationId: ListTagConfigurations
       parameters:
+        - description: |-
+            Only return metrics whose name matches this value.
+            A value without `*` matches metric names that contain it, ignoring case (for example, `http.request`
+            matches `app.HTTP.request.count`). A full metric name also matches longer names that contain it.
+            `*` is a wildcard that can appear anywhere and more than once, and these patterns also ignore case:
+            `*.request.count` matches names that end with `.request.count`, and `app.*.count` matches names that
+            start with `app.` and end with `.count`. The exception is a value whose only `*` is at the end (for
+            example, `http.request*`): it matches names that start with that text and is case-sensitive.
+            Spaces are treated as `*`. Only one value is accepted; repeating the parameter returns
+            `400 Bad Request`. Allowed characters are letters, digits, `_`, `.`, `*`, and spaces. Surrounding spaces
+            are ignored, and an empty or spaces-only value is ignored. The value can be at most 200 characters (the
+            longest metric name); a longer value returns `400 Bad Request`.
+          in: query
+          name: filter[metrics.id]
+          required: false
+          schema:
+            maxLength: 200
+            pattern: "^[a-zA-Z0-9_.* ]*$"
+            type: string
         - description: Only return custom metrics that have been configured (`true`) or not configured (`false`) with Metrics Without Limits.
           in: query
           name: filter[configured]
@@ -255205,25 +255224,6 @@ paths:
           required: false
           schema:
             type: boolean
-        - description: |-
-            Only return metrics whose name matches this value.
-            A value without `*` matches metric names that contain it, ignoring case (for example, `http.request`
-            matches `app.HTTP.request.count`). A full metric name also matches longer names that contain it.
-            `*` is a wildcard that can appear anywhere and more than once, and these patterns also ignore case:
-            `*.request.count` matches names that end with `.request.count`, and `app.*.count` matches names that
-            start with `app.` and end with `.count`. The exception is a value whose only `*` is at the end (for
-            example, `http.request*`): it matches names that start with that text and is case-sensitive.
-            Spaces are treated as `*`. Only one value is accepted; repeating the parameter returns
-            `400 Bad Request`. Allowed characters are letters, digits, `_`, `.`, `*`, and spaces. Surrounding spaces
-            are ignored, and an empty or spaces-only value is ignored. The value can be at most 200 characters (the
-            longest metric name); a longer value returns `400 Bad Request`.
-          in: query
-          name: filter[metrics.id]
-          required: false
-          schema:
-            maxLength: 200
-            pattern: "^[a-zA-Z0-9_.* ]*$"
-            type: string
         - description: |-
             Only return metrics that have historical metrics ingestion enabled (`true`) or not enabled (`false`).
           in: query
