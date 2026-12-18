@@ -412,7 +412,7 @@ Retrieves a conversation's event history using its `agent_id` and `conversation_
 
 ## Alerting
 
-Tools for validating monitors, searching monitor groups, and retrieving monitor templates.
+Tools for validating and creating monitors, searching monitor groups, retrieving monitor templates, finding monitoring gaps, and searching, creating, and updating SLOs.
 
 ### `validate_datadog_monitor`
 *Toolset: **alerting***\
@@ -446,6 +446,24 @@ Searches Datadog SLOs by name, tags, or type. Supports query syntax for filterin
 - Search for SLOs related to `service:checkout`.
 - List all SLOs tagged with `team:backend`.
 - List SLOs for the payments service.
+
+### `create_datadog_slo`
+*Toolset: **alerting***\
+*Permissions Required: `SLOs Write`*\
+Creates a single Datadog SLO. Supports metric-based SLOs, monitor-based SLOs, and time slice SLOs. Use `search_datadog_slos` to check for an existing SLO before creating one. The tool requires explicit confirmation before it creates the SLO.
+
+- Create a 30-day metric SLO with a 99.9% target for successful requests to the checkout service.
+- Create a monitor-based SLO from monitor `12345` with a 99.5% target over seven days.
+- Create a time slice SLO that tracks p95 latency under 500 ms for the payments API with a 99.99% target over seven days.
+
+### `update_datadog_slo`
+*Toolset: **alerting***\
+*Permissions Required: `SLOs Read` and `SLOs Write`*\
+Updates a single existing SLO by ID. Supports changing the name, description, tags, SLI definition, timeframe, and target and warning thresholds. Use `search_datadog_slos` to find the SLO ID and its current configuration. The tool requires explicit confirmation before it applies changes.
+
+- Raise the target of the checkout availability SLO to 99.95%.
+- Rename SLO `abc123` to `Checkout availability`.
+- Change the timeframe of the API latency SLO from seven days to 30 days.
 
 ### `create_datadog_monitor`
 *Toolset: **alerting***\

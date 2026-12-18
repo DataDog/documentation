@@ -16391,6 +16391,42 @@ menu:
           - ListExperimentMetricGroups
         unstable: []
         order: 11
+    - name: Detach a holdout from an experiment
+      url: /api/latest/experiments/detach-a-holdout-from-an-experiment/
+      identifier: experiments-detach-a-holdout-from-an-experiment
+      parent: experiments
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - DetachExperimentHoldout
+        unstable: []
+        order: 82
+    - name: Update experiment holdout evaluation order
+      url: /api/latest/experiments/update-experiment-holdout-evaluation-order/
+      identifier: experiments-update-experiment-holdout-evaluation-order
+      parent: experiments
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - UpdateExperimentHoldoutOrder
+        unstable: []
+        order: 81
+    - name: Attach a holdout to an experiment
+      url: /api/latest/experiments/attach-a-holdout-to-an-experiment/
+      identifier: experiments-attach-a-holdout-to-an-experiment
+      parent: experiments
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - AttachExperimentHoldout
+        unstable: []
+        order: 80
     - name: List experiment holdouts
       url: /api/latest/experiments/list-experiment-holdouts/
       identifier: experiments-list-experiment-holdouts
@@ -16847,6 +16883,138 @@ menu:
           - ListMetricCollections
         unstable: []
         order: 26
+    - name: Cancel holdout run
+      url: /api/latest/experiments/cancel-holdout-run/
+      identifier: experiments-cancel-holdout-run
+      parent: experiments
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - CancelHoldoutRun
+        unstable: []
+        order: 79
+    - name: Refresh holdout results
+      url: /api/latest/experiments/refresh-holdout-results/
+      identifier: experiments-refresh-holdout-results
+      parent: experiments
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - RefreshHoldoutResults
+        unstable: []
+        order: 78
+    - name: Get holdout results
+      url: /api/latest/experiments/get-holdout-results/
+      identifier: experiments-get-holdout-results
+      parent: experiments
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetHoldoutResults
+        unstable: []
+        order: 77
+    - name: List holdout experiments
+      url: /api/latest/experiments/list-holdout-experiments/
+      identifier: experiments-list-holdout-experiments
+      parent: experiments
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListHoldoutExperiments
+        unstable: []
+        order: 74
+    - name: Update holdout analysis plan
+      url: /api/latest/experiments/update-holdout-analysis-plan/
+      identifier: experiments-update-holdout-analysis-plan
+      parent: experiments
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - UpdateHoldoutAnalysisPlan
+        unstable: []
+        order: 76
+    - name: Get holdout analysis plan
+      url: /api/latest/experiments/get-holdout-analysis-plan/
+      identifier: experiments-get-holdout-analysis-plan
+      parent: experiments
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetHoldoutAnalysisPlan
+        unstable: []
+        order: 75
+    - name: Update a holdout
+      url: /api/latest/experiments/update-a-holdout/
+      identifier: experiments-update-a-holdout
+      parent: experiments
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - UpdateHoldout
+        unstable: []
+        order: 72
+    - name: Get a holdout
+      url: /api/latest/experiments/get-a-holdout/
+      identifier: experiments-get-a-holdout
+      parent: experiments
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetHoldout
+        unstable: []
+        order: 71
+    - name: Delete a holdout
+      url: /api/latest/experiments/delete-a-holdout/
+      identifier: experiments-delete-a-holdout
+      parent: experiments
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - DeleteHoldout
+        unstable: []
+        order: 73
+    - name: Create a holdout
+      url: /api/latest/experiments/create-a-holdout/
+      identifier: experiments-create-a-holdout
+      parent: experiments
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - CreateHoldout
+        unstable: []
+        order: 70
+    - name: List holdouts
+      url: /api/latest/experiments/list-holdouts/
+      identifier: experiments-list-holdouts
+      parent: experiments
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListHoldouts
+        unstable: []
+        order: 69
     - name: Unarchive exposure SQL model
       url: /api/latest/experiments/unarchive-exposure-sql-model/
       identifier: experiments-unarchive-exposure-sql-model
