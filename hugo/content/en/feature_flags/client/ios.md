@@ -336,7 +336,7 @@ Datadog.initialize(
 let flagsConfiguration = Flags.Configuration(initializationTimeout: 2)
 Flags.enable(with: flagsConfiguration)
 
-let context = MutableContext(targetingKey: "user-123")
+let context = ImmutableContext(targetingKey: "user-123")
 let provider = DatadogProvider()
 await OpenFeatureAPI.shared.setProviderAndWait(provider: provider, initialContext: context)
 ```
@@ -348,9 +348,9 @@ await OpenFeatureAPI.shared.setProviderAndWait(provider: provider, initialContex
 The evaluation context identifies who or what the flag evaluation applies to. Pass it at provider registration, as shown above, or update it later:
 
 {{< code-block lang="swift" >}}
-let updatedContext = MutableContext(
+let updatedContext = ImmutableContext(
     targetingKey: "user-123",
-    structure: MutableStructure(attributes: [
+    structure: ImmutableStructure(attributes: [
         "email": Value.string("user@example.com"),
         "tier":  Value.string("premium")
     ])
@@ -415,10 +415,6 @@ final class FeatureFlagEventObserver {
 
     func startObserving() {
         cancellable = OpenFeatureAPI.shared.observe().sink { event in
-            guard let event else {
-                return
-            }
-
             switch event {
             case .ready:
                 // The provider is ready to evaluate flags.
@@ -426,7 +422,7 @@ final class FeatureFlagEventObserver {
             case .stale:
                 // Cached assignments are available, but they may be out of date.
                 break
-            case .error(_, _):
+            case .error:
                 // The provider cannot evaluate flags.
                 break
             case .reconciling:
@@ -678,7 +674,7 @@ The timeout applies only to the first `setEvaluationContext` call. That call con
 
 The examples above use Datadog's `FlagsClient` API directly. If you use the [OpenFeature](https://openfeature.dev/) bridge or write tests around the OpenFeature API, substitute an in-memory provider for code-controlled flag values.
 
-You can test against a dedicated Datadog test environment with the real `DatadogProvider`, or swap it for an in-memory `FeatureProvider` to control flag values directly in test code. This section shows the in-memory approach, which keeps tests hermetic and offline. The OpenFeature Swift SDK does not ship an `InMemoryProvider`, so tests use a small custom `FeatureProvider` instead.
+You can test against a dedicated Datadog test environment with the real `DatadogProvider`, or swap it for an in-memory `FeatureProvider` to control flag values directly in test code. This section shows the in-memory approach with a small custom `FeatureProvider`, which keeps tests hermetic and offline.
 
 {{< code-block lang="swift" >}}
 import Combine
@@ -690,7 +686,7 @@ import XCTest
 final class InMemoryTestProvider: FeatureProvider {
     var hooks: [any Hook] = []
     var metadata: ProviderMetadata = Metadata(name: "in-memory-test")
-    private let subject = CurrentValueSubject<ProviderEvent?, Never>(.ready)
+    private let statusTracker = ProviderStatusTracker()
     private let bools: [String: Bool]
     private let strings: [String: String]
 
@@ -699,11 +695,20 @@ final class InMemoryTestProvider: FeatureProvider {
         self.strings = strings
     }
 
-    func observe() -> AnyPublisher<ProviderEvent?, Never> { subject.eraseToAnyPublisher() }
+    var status: ProviderStatus { statusTracker.status }
 
-    func initialize(initialContext: EvaluationContext?) async throws {}
+    func observe() -> AnyPublisher<ProviderEvent, Never> { statusTracker.observe() }
 
-    func onContextSet(oldContext: EvaluationContext?, newContext: EvaluationContext) async throws {}
+    func initialize(initialContext: EvaluationContext?) -> Future<Void, Never> {
+        Future { promise in
+            self.statusTracker.send(.ready(nil))
+            promise(.success(()))
+        }
+    }
+
+    func onContextSet(oldContext: EvaluationContext?, newContext: EvaluationContext) -> Future<Void, Never> {
+        Future { promise in promise(.success(())) }
+    }
 
     func getBooleanEvaluation(key: String, defaultValue: Bool, context: EvaluationContext?) throws -> ProviderEvaluation<Bool> {
         ProviderEvaluation(value: bools[key] ?? defaultValue, variant: bools[key] == nil ? "default" : "static", reason: Reason.staticReason.rawValue)
