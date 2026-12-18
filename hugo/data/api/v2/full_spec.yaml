@@ -34573,7 +34573,11 @@ components:
           description: Cloud provider identifier of the resource.
           type: string
         resource_type:
-          description: Resource type (for example, `aws_ec2_instance`).
+          description: |-
+            Resource type, the same value as the `@resource_type` attribute used in filters and groupings
+            (for example, `EC2 Instance`). A resource type name isn't unique across cloud providers, so a
+            resource is identified by `cloud_provider`, `resource_type`, and `resource_id` together.
+          example: EC2 Instance
           type: string
         risk:
           description: |-
@@ -201535,7 +201539,7 @@ paths:
                           recommendation_type: terminate
                           recommender_id: aws_ec2_instance_unused
                           resource_id: i-1234567890abcdef0
-                          resource_type: aws_ec2_instance
+                          resource_type: EC2 Instance
                           risk: low
                           status: In Progress
                           tag:

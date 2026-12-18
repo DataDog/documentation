@@ -340,3 +340,10 @@ entries:
     operations:
       - SearchCostRecommendations
     title: Remove the deprecated extra_fields from cost recommendations search
+  - change_type: modified
+    date: '2026-12-18'
+    link: https://github.com/DataDog/documentation/pull/43224
+    operations:
+      - SearchCostRecommendations
+    title: Return resource display names from cost recommendations search and 
+      derive the fix prompt resource from the recommender
