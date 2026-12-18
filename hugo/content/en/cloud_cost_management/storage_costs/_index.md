@@ -35,6 +35,10 @@ To use Storage Costs, set up [Cloud Cost Management][1] for at least one of the 
 | Azure Storage | [Azure][3] |
 | Google Cloud Storage and BigQuery | [Google Cloud][4] |
 
+{{< callout url="#" btn_hidden="true" header="Add Advanced Monitoring for prefix-level insights" >}}
+  For Amazon S3 and Azure Blob Storage, turn on [Advanced Monitoring](#advanced-monitoring) to see estimated storage costs by prefix and receive prefix-level storage recommendations.
+{{< /callout >}}
+
 ## Storage cost summary
 
 After you set up Cloud Cost Management, go to [{{< ui >}}Cloud Cost{{< /ui >}} > {{< ui >}}Summarize{{< /ui >}} > {{< ui >}}Storage{{< /ui >}}][5] to view the storage cost summary. Select a provider in the {{< ui >}}Storage Dashboards{{< /ui >}} list to open its dashboard.
@@ -52,31 +56,11 @@ For Amazon S3, the dashboard includes:
 
 Advanced Monitoring collects prefix-level usage metrics from your storage inventory reports and, for Amazon S3, from access logs. Turn it on for each S3 bucket or Azure storage account that you want to analyze in more detail.
 
-| Capability | Cloud Cost Management | Advanced Monitoring | Cloud Cost Management with Advanced Monitoring |
-|---|---|---|---|
-| Storage costs by bucket or storage account | {{< X >}} | | {{< X >}} |
-| Bucket-level and account-level storage recommendations | {{< X >}} | | {{< X >}} |
-| Prefix-level usage metrics and out-of-the-box dashboards | | {{< X >}} | {{< X >}} |
-| Estimated storage costs by prefix | | | {{< X >}} |
-| Prefix-level storage recommendations | | | {{< X >}} |
-
-Without Cloud Cost Management, Advanced Monitoring provides prefix-level metrics, which you can explore in the [Amazon S3 dashboard template][7] or in your own dashboards and monitors. Storage recommendations require Cloud Cost Management.
-
 On the {{< ui >}}Storage{{< /ui >}} summary page, prefix-level data appears only for buckets with Advanced Monitoring turned on. Prefix costs are estimates based on list prices.
 
-### Prefix-level storage recommendations
-
-With Cloud Cost Management and Advanced Monitoring, the following recommendations appear in [Cloud Cost Recommendations][6]:
-
-| Provider | Recommendation | Additional requirements |
-|---|---|---|
-| AWS | Transition S3 objects to Infrequent Access by Prefix | S3 access logs |
-| AWS | Transition old Standard-class data | |
-| AWS | Clean up old versions to reduce storage costs | S3 Inventory includes all object versions |
-| AWS | Reduce small file count to reduce storage costs | |
-| Azure | Transition old Hot-tier data to Cool | |
-| Azure | Delete Previous Blob Versions | Blob inventory includes blob versions |
-| Azure | Set the storage account's default access tier to Smart | Last access time tracking enabled on the storage account |
+{{< callout url="#" btn_hidden="true" header="Prefix-level storage recommendations" >}}
+  With Advanced Monitoring, Cloud Cost Recommendations include prefix-level recommendations for Amazon S3 and Azure Blob Storage, such as moving rarely accessed data to lower-cost storage tiers, cleaning up old object versions, and reducing small files. For the full list, filter the recommendations table on the [Cloud Cost Recommendations][6] page to the {{< ui >}}S3 Bucket{{< /ui >}} or {{< ui >}}Storage Account{{< /ui >}} resource type.
+{{< /callout >}}
 
 ### Data requirements
 
@@ -108,7 +92,6 @@ Metrics can take 24 to 48 hours to appear after you turn on Advanced Monitoring.
 [4]: /cloud_cost_management/setup/google_cloud/
 [5]: https://app.datadoghq.com/cost/summarize/storage
 [6]: /cloud_cost_management/recommendations/
-[7]: https://app.datadoghq.com/dash/integration/32296
 [8]: /logs/log_configuration/indexes/#exclusion-filters
 [9]: /infrastructure/storage_management/amazon_s3/
 [10]: /infrastructure/storage_management/azure_blob_storage/
