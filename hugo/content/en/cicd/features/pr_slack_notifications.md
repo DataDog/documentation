@@ -58,7 +58,7 @@ Each developer turns on PR Slack Notifications for themselves. After the prerequ
 
 From then on, you get a Slack message every time CI fails on a pull request you authored.
 
-**Note**: If PR comments are turned off for a repository, PR Slack Notifications are not sent for pull requests in that repository.
+**Note**: If PR comments are turned off for a repository, Datadog doesn't send PR Slack Notifications for pull requests in that repository.
 
 ## Further reading
 
