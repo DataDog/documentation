@@ -73,6 +73,19 @@ The toolbar on the right of the canvas provides {{< ui >}}zoom in{{< /ui >}}, {{
 
 The time selector in the top-right corner (`1w`, `Past 1 Week`, and so on) sets the window used to evaluate lineage. Datadog derives relationships from query history and job runs within this window: widen it to surface older or less frequent dependencies, narrow it to show only what's active.
 
+### Job run status
+
+Job nodes, such as Airflow DAGs and tasks, dbt jobs, Spark applications, and Snowflake tasks, show a colored status badge based on their runs in the selected time window. Changing the time selector changes which runs are counted.
+
+| Status | When it appears | Badge text |
+|--------|-----------------|------------|
+| Red | The latest run failed or was aborted, or every run in the window failed. | `Last run failed`. dbt nodes show `Last compilation failed` or `Last compilation aborted`. Airflow DAGs can show the number of failed tasks instead. |
+| Yellow | The latest run did not fail, but at least one run in the window did. A single failed run is enough; there is no minimum failure rate. | The failure rate, for example `12.5% failed`. |
+| Yellow | The average run duration increased by 15% or more compared to the previous window of the same length. For example, a `Past 1 Week` view is compared to the week before it. | The duration increase, for example `Duration 23.4% ↗`. If runs also failed, the badge shows both. |
+| Green | The job ran in the window and no runs failed. | `OK`, or `Duration 18.0% ↘` if the average run duration decreased by 15% or more compared to the previous window. |
+
+A run counts as failed when its status is `error` or `fail`.
+
 ## Lineage Controls
 
 The {{< ui >}}Lineage Controls{{< /ui >}} panel on the left configures the shape and contents of the graph.
@@ -122,7 +135,7 @@ When a downstream asset—a dashboard, a model, an ML feature—is broken or sta
 1. Anchor on the broken asset (a Looker dashboard, a Snowflake table, a dbt model).
 2. Set downstream depth to `0` to focus on upstream assets.
 3. Group by {{< ui >}}Tables{{< /ui >}} for the broad structure; switch to {{< ui >}}Columns{{< /ui >}} if the issue is at column level.
-4. Step backward through upstream nodes. Failures, freshness anomalies, and schema changes flagged by Quality Monitoring or Jobs Monitoring appear as status indicators on the graph.
+4. Step backward through upstream nodes. Failures, freshness anomalies, and schema changes flagged by Quality Monitoring or Jobs Monitoring appear as status indicators on the graph. See [Job run status](#job-run-status) for what each job node color means.
 5. Open a flagged node to jump to its quality monitors, recent job runs, or schema history.
 
 ### Impact analysis (blast radius)
