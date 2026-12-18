@@ -252,6 +252,8 @@ The callback runs in the hook's `finally` stage, on the thread that evaluated th
 
 Each `FlagsClient` keeps its exposure cache in memory, for up to 5,000 subject and flag pairs. After the app restarts, the first evaluation of a flag is a new exposure.
 
+`ExposureHook` requires Swift Package Manager, because CocoaPods offers `dd-sdk-ios` up to version 3.20.0.
+
 {{% /tab %}}
 {{% tab "Java" %}}
 
