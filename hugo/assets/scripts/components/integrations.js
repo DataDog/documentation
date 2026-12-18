@@ -62,8 +62,11 @@ export function initializeIntegrations() {
 
     const config = {
         animation: {
-            duration: 150,
-            enable: !(parseInt(window.innerWidth) <= 575)
+            // Keep MixItUp animation off. With ~1000 tiles, the animated path measures
+            // every tile and interleaves style writes with layout reads (forced layout
+            // per tile), so one search or filter update blocks the main thread for
+            // seconds and delays the next keystroke or click (INP).
+            enable: false
         },
         selectors: {
             target: '[data-ref="item"]' // Query targets with an attribute selector to keep our JS and styling classes separate
