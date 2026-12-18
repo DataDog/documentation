@@ -168,7 +168,7 @@ When a service or environment needs different settings, create a custom policy i
 
    <div class="alert alert-info">Before you switch a policy to {{< ui >}}Block unsafe{{< /ui >}}, update every agent in the policy scope to handle blocked requests. Otherwise, a blocked request can make the agent fail or let the request through. See the <a href="#blocking-policy">Turn on blocking</a> section.</div>
 
-1. (Optional) Test the change in the {{< ui >}}Simulator{{< /ui >}} panel, which evaluates sample conversations with your unsaved settings.
+1. (Optional) Test the change in the {{< ui >}}Simulator{{< /ui >}} panel, which evaluates sample conversations with your unsaved settings. See [Test policy changes][9].
 1. Save the policy. It applies to new evaluations within seconds after you save.
 
 ### Set behavior for specific tools
@@ -245,4 +245,5 @@ The default policy has no {{< ui >}}Set up alerting{{< /ui >}} button. For other
 [6]: /security/ai_guard/sensitive_data_redaction/
 [7]: /security/sensitive_data_scanner/scanning_rules/custom_rules/
 [8]: /security/ai_guard/signals/#set-up-datadog-monitors
+[9]: /security/ai_guard/simulator/#test-policy-changes
 [10]: /security/ai_guard/#usage-limits

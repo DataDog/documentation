@@ -305,6 +305,8 @@ When you click on a span in the explorer, you can see:
 
 Additionally, you can click {{< ui >}}Explore in graph view{{< /ui >}} to see the requests in the conversation graphed out, or view the span in [APM][8] or [Agent Observability][9].
 
+To test the span conversation against the policy for the service, click {{< ui >}}Test in Simulator{{< /ui >}}. See [Load a conversation from a span][23].
+
 ## Alert on AI Guard activity with Datadog Monitors {#set-up-datadog-monitors}
 
 To create monitors for alerting at certain thresholds, you can use [Datadog Monitors][10]. You can monitor AI Guard evaluations with either APM traces or with metrics. For both types of monitor, you should set your alert conditions, name for the alert, and define notifications; Datadog recommends using Slack.
@@ -349,3 +351,4 @@ Follow the instructions to create a [metric monitor][12].
 [20]: /account_management/rbac/data_access/#strict-mode
 [21]: /account_management/rbac/data_access/#unrestricted-user-groups
 [22]: /account_management/audit_trail/
+[23]: /security/ai_guard/simulator/#load-a-conversation-from-a-span
