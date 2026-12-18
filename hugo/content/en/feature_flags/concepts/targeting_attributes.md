@@ -53,6 +53,8 @@ Creating an attribute this way saves it to your organization's catalog with the 
 
 Click **View all attributes** above the filter to go to the Targeting Attributes settings page.
 
+To suggest or restrict the values available for an attribute, see [Value Autocomplete][2].
+
 ## How data type affects operators
 
 After you select an attribute in a targeting rule, the operators offered are filtered to match its data type:
@@ -73,3 +75,4 @@ If you change a condition's attribute to one with an incompatible data type, Dat
 {{< partial name="whats-next/whats-next.html" >}}
 
 [1]: https://semver.org/spec/v2.0.0.html
+[2]: /feature_flags/concepts/value_autocomplete/
