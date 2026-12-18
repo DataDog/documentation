@@ -1,5 +1,5 @@
 ---
-title: BYOC
+title: Bring Your Own Cloud (BYOC)
 description: Run Datadog log and trace storage in your own cloud account, and use the Datadog UI to search and analyze the data.
 further_reading:
 - link: "/logs/"
