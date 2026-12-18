@@ -313,3 +313,10 @@ entries:
       - ListTagAggregationRules
       - UpdateTagAggregationRule
     title: Add metric tag aggregation rule and estimate endpoints in preview
+  - change_type: modified
+    date: '2026-12-14'
+    link: https://github.com/DataDog/documentation/pull/42886
+    operations:
+      - QueryScalarData
+      - QueryTimeseriesData
+    title: Fix Metrics SDK formula query examples

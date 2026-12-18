@@ -144001,7 +144001,12 @@ components:
       example:
         - aggregator: avg
           data_source: metrics
+          name: a
           query: "avg:system.cpu.user{*} by {env}"
+        - aggregator: avg
+          data_source: metrics
+          name: b
+          query: "avg:system.cpu.system{*} by {env}"
       items:
         $ref: "#/components/schemas/ScalarQuery"
       type: array
@@ -175992,7 +175997,11 @@ components:
       description: List of queries to be run and used as inputs to the formulas.
       example:
         - data_source: metrics
+          name: a
           query: "avg:system.cpu.user{*} by {env}"
+        - data_source: metrics
+          name: b
+          query: "avg:system.cpu.system{*} by {env}"
       items:
         $ref: "#/components/schemas/TimeseriesQuery"
       type: array
