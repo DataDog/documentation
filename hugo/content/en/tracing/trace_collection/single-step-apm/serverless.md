@@ -19,7 +19,7 @@ further_reading:
 
 <div class="alert alert-info">Single Step Instrumentation for serverless platforms is in Preview.</div>
 
-On supported serverless platforms, Single Step Instrumentation (SSI) adds the Datadog Agent sidecar and installs the Datadog SDK automatically through Datadog's instrumentation tooling. You do not need to change application code or rebuild container images.
+On supported serverless platforms, Single Step Instrumentation (SSI) uses the Datadog CLI, Terraform, or AWS CDK to add the Datadog Agent sidecar and install the Datadog SDK. You do not need to change application code or rebuild container images.
 
 {{< skill-callout
     title="Set up APM with an agent"
@@ -32,7 +32,7 @@ npx skills add https://github.com/datadog-labs/agent-skills --skill dd-apm --ful
 
 <div class="alert alert-info">Before proceeding, confirm that your environment is compatible by reviewing the <a href="/tracing/trace_collection/single-step-apm/compatibility/?tab=serverless">SSI compatibility guide</a>.</div>
 
-Select your serverless platform for quickstart setup:
+Select your serverless platform for setup instructions:
 
 {{< tabs >}}
 {{% tab "Amazon ECS Fargate" %}}
@@ -119,11 +119,11 @@ For full setup, IAM permissions, log collection, and configuration options, see 
 
 {{% tab "Google Cloud Run" %}}
 
-Serverless SSI on Google Cloud Run supports **container services** and **2nd gen Cloud Run functions**. 1st gen Cloud Functions and Cloud Run jobs are not supported.
+SSI on Google Cloud Run supports container services and 2nd gen Cloud Run functions. 1st gen Cloud Functions and Cloud Run jobs are not supported.
 
 ### Datadog CLI
 
-Run the [Datadog CLI][201] after your normal Cloud Run deployment from [Google Cloud Shell][205] or a local shell with GCP credentials:
+After you deploy your Cloud Run service, run the [Datadog CLI][201] from [Google Cloud Shell][205] or a local shell with GCP credentials:
 
 ```shell
 export DD_API_KEY=<DATADOG_API_KEY>
@@ -167,7 +167,7 @@ module "cloud_run_service" {
 }
 ```
 
-By default, Cloud Run SSI copies the tracer into an in-memory volume, which adds per-instance memory overhead and cold-start delay. You can opt into a 10 GiB ephemeral disk volume (`--tracer-volume-medium disk` in the CLI, or `volume_medium = "DISK"` in `datadog_apm_instrumentation`). Ephemeral disk volumes require the second-generation execution environment and `BETA` launch stage.
+By default, SSI on Cloud Run copies the tracer into an in-memory volume, which adds per-instance memory overhead and cold-start delay. To use a 10 GiB ephemeral disk volume instead, set `--tracer-volume-medium disk` in the CLI or `volume_medium = "DISK"` in `datadog_apm_instrumentation`. Ephemeral disk volumes require the 2nd gen execution environment and the `BETA` launch stage.
 
 For full setup, prerequisites, and per-language details, see the [Google Cloud Run sidecar instrumentation documentation][203] and [Cloud Run functions documentation][204].
 
@@ -254,7 +254,7 @@ npx -y @datadog/datadog-ci@latest aas instrument \
   --apm-enabled
 ```
 
-Set `DD_SITE` to {{< region-param key="dd_site" code="true" >}} (defaults to `datadoghq.com`). The CLI detects your Web App's configured runtime stack (`linuxFxVersion`) and installs the matching Datadog SDK through the app's SCM (Kudu) site. Its configuration persists across code deployments.
+Set `DD_SITE` to {{< region-param key="dd_site" code="true" >}} (defaults to `datadoghq.com`). The CLI detects your Web App's configured runtime stack (`linuxFxVersion`) and installs the matching Datadog SDK through the app's SCM (Kudu) site. The instrumentation persists across code deployments.
 
 Automatic instrumentation can increase deployment times on Azure App Service. For full setup, prerequisites, and manual instrumentation instructions, see the [Azure App Service - Linux Code documentation][402].
 
@@ -269,8 +269,8 @@ Automatic instrumentation can increase deployment times on Azure App Service. Fo
 
 On container platforms (Amazon ECS Fargate, Cloud Run, and Azure Container Apps), a `datadog-tracer` container copies the SDK into a shared volume before your application starts:
 
-- **Single-language injection (recommended)**: Specify the language with `--language` in the Datadog CLI, `language` in Terraform, or `TracerLanguage` in AWS CDK. This copies one language tracer image for lower startup latency and memory overhead. It also lets you pin the tracer version (`--tracer-version`, `tracer_version`, or `tracerVersion`) or select `musl` for Alpine-based images (`--tracer-libc`, `tracer_libc`, or `tracerLibc`).
-- **Multi-language auto-detection (Datadog CLI only)**: Omit `--language` with `--tracing inject` to copy a composite tracer image that detects the runtime at startup. This avoids specifying a language per service, at the cost of a larger image, higher memory overhead, and slower cold starts.
+- **Single-language injection (recommended)**: Specify the language with `--language` in the Datadog CLI, `language` in Terraform, or `TracerLanguage` in AWS CDK. Single-language injection copies one language tracer image for lower startup latency and memory overhead. Single-language injection also lets you pin the tracer version (`--tracer-version`, `tracer_version`, or `tracerVersion`) or select `musl` for Alpine-based images (`--tracer-libc`, `tracer_libc`, or `tracerLibc`).
+- **Multi-language auto-detection (Datadog CLI only)**: Omit `--language` with `--tracing inject` to copy a composite tracer image that detects the runtime at startup. Auto-detection avoids specifying a language per service, at the cost of a larger image, higher memory overhead, and slower cold starts.
 
 Go is not supported for SSI on serverless platforms. Install `dd-trace-go` in your application image instead.
 
@@ -294,13 +294,13 @@ After SSI loads the Datadog SDK, enable additional SDK-dependent products by set
 
 To remove both Single Step APM Instrumentation and the Datadog Agent sidecar:
 - **Datadog CLI**: Run the matching `uninstrument` command (`ecs-fargate uninstrument`, `cloud-run uninstrument`, `container-app uninstrument`, or `aas uninstrument`) with the same target specifiers.
-- **Terraform / AWS CDK**: Replace the Datadog module or construct with the underlying cloud resource and redeploy.
+- **Terraform or AWS CDK**: Replace the Datadog module or construct with the underlying cloud resource and redeploy.
 
 ## Switch to manual SDK instrumentation
 
-For advanced setups like [custom instrumentation][4] or lower startup overhead, keep the Datadog Agent sidecar and [install the Datadog SDK manually][5]:
+For advanced setups such as [custom instrumentation][4] or lower startup overhead, keep the Datadog Agent sidecar and [install the Datadog SDK manually][5]:
 
-| Platform | Datadog CLI | Terraform / AWS CDK |
+| Platform | Datadog CLI | Terraform or AWS CDK |
 | --- | --- | --- |
 | **Amazon ECS Fargate** | Re-run `ecs-fargate instrument` without `--tracing inject` (or with `--tracing manual`) and deploy the new revision | Remove `dd_apm_instrumentation` (Terraform) or `apmInstrumentation` (CDK) and redeploy |
 | **Google Cloud Run** | Re-run `cloud-run instrument` with `--tracing manual` | Remove `datadog_apm_instrumentation` and run `terraform apply` |

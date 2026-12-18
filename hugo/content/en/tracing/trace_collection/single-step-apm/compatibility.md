@@ -108,7 +108,7 @@ Select your environment to see compatibility requirements and limitations:
 - **Supported platforms**:
   - **Amazon ECS Fargate**: Linux tasks (`x86_64`, `arm64`)
   - **Google Cloud Run**: Container services and 2nd gen functions (`x86_64`)
-  - **Azure Container Apps** (`x86_64`)
+  - **Azure Container Apps**: Container apps (`x86_64`)
   - **Azure App Service**: Code-based Linux Web Apps (`x86_64`)
 
 ### Requirements
@@ -120,6 +120,7 @@ Select your environment to see compatibility requirements and limitations:
 
 - **Unsupported workloads**: Windows tasks or apps, 1st gen Cloud Functions, Cloud Run jobs, containerized Azure Web Apps, and Azure Function Apps are not supported.
 - **Platform runtime constraints**: .NET is not supported on ECS Fargate `arm64`. Ruby is not supported on Azure App Service (Linux Code).
+- **Go**: Go is not supported. Install `dd-trace-go` in your application image instead.
 
 [1]: /tracing/trace_collection/single-step-apm/serverless/
 [2]: https://learn.microsoft.com/en-us/azure/app-service/resources-kudu
