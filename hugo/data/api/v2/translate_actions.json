@@ -4585,6 +4585,30 @@
     "request_description": "Update label schema payload.",
     "request_schema_description": "Request to update the label schema of an annotation queue."
   },
+  "ListLLMObsCustomPricingCatalog": {
+    "description": "Search the public pricing catalog for models that a custom pricing rule can name, joined\nwith the organization's rules. Each model includes its public pricing tiers, the\norganization's `custom_catalog_rates` or `multiplier_for_model` rule for it (`model_rule`),\nand the organization's `multiplier_for_provider` rule for its provider (`provider_rule`).\n\nSet `provider_id`, `model_id`, or both to search. `model_id` is a fuzzy query, and\n`provider_id` scopes the search to that provider. With neither set, the whole catalog is\nlisted. Results are paginated with `page[cursor]` and `page[limit]`.",
+    "summary": "Search the custom pricing catalog"
+  },
+  "ListLLMObsCustomPricingRules": {
+    "description": "List the organization's custom pricing rules. Custom pricing rules replace or scale the\npublic model rates that Agent Observability uses to estimate span costs. Each rule includes\nits `status`: `unmatched` rules name a provider or model that is no longer in the public\npricing catalog, so no span resolves to them.",
+    "summary": "List custom pricing rules"
+  },
+  "CreateLLMObsCustomPricingRule": {
+    "description": "Create a custom pricing rule. The required fields depend on `rule_type`:\n\n- `multiplier_for_model`: `provider_id`, `model_id`, and `multiplier`.\n- `multiplier_for_provider`: `provider_id` and `multiplier`. `model_id` must not be set.\n- `custom_catalog_rates`: `provider_id`, `model_id`, and at least one rate or tier.\n- `custom_model`: `provider_id`, `model_id`, `non_cached_input_mtok`, and `output_mtok`.\n\nProvider and model IDs are stored lowercase and match catalog IDs regardless of case.\nCatalog rules must name a provider or model in the public pricing catalog. An organization\ncan have one rule per provider, model, and service tier, one `multiplier_for_provider` rule\nper provider, and at most 500 rules. Request bodies are limited to 64 KiB.\n\nThe response can include `warnings`. For example, a `custom_model` rule whose model the\ncatalog already prices under another ID replaces that price, and a `custom_catalog_rates`\nrule that sets base input or output rates without `extra_tiers` on a model with public\nlong-context tiers also applies those rates to long-context spans.",
+    "summary": "Create a custom pricing rule",
+    "request_description": "Custom pricing rule to create.",
+    "request_schema_description": "Request to create a custom pricing rule."
+  },
+  "DeleteLLMObsCustomPricingRule": {
+    "description": "Delete a custom pricing rule. After the rule is deleted, spans are priced at the next matching rule or\nthe public rate.",
+    "summary": "Delete a custom pricing rule"
+  },
+  "UpdateLLMObsCustomPricingRule": {
+    "description": "Update a custom pricing rule with a JSON merge patch: a field left out keeps its value, and\n`null` clears it. The merged rule is validated the same way as on create.\n`rule_type`, `provider_id`, `model_id`, and `service_tier` can't change. To change them,\ndelete the rule and create a new one. Request bodies are limited to 64 KiB.",
+    "summary": "Update a custom pricing rule",
+    "request_description": "Fields to change on the custom pricing rule.",
+    "request_schema_description": "Request to update a custom pricing rule."
+  },
   "ListLLMObsCustomEvalConfigs": {
     "description": "List all custom Agent Observability evaluator configurations for the organization.",
     "summary": "List custom evaluator configurations"
