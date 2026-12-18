@@ -16,7 +16,7 @@ To update individual rows without uploading another CSV file, [edit rows in the 
 
 Replace `<DATADOG_API_KEY>` and `<DATADOG_APP_KEY>` with your Datadog API and application keys.
 
-To upload a Parquet file (Preview) instead of a CSV file, set `content_type` to `application/vnd.apache.parquet` in the upload request in step 1 and in `file_metadata` in steps 3 and 4. Use the same value in each request. If the file spans multiple parts, split it into consecutive byte ranges. See [File formats][5].
+To upload a Parquet or NDJSON file (Preview) instead of a CSV file, set `content_type` to `application/vnd.apache.parquet` or `application/x-ndjson` in the upload request in step 1 and in `file_metadata` in steps 3 and 4. Use the same value in each request. If the file spans multiple parts, split it into consecutive byte ranges. See [File formats][5].
 
 1. Create a reference table upload. Provide the CSV `headers`, the number of parts you plan to upload in `part_count`, and the maximum size of each part in bytes in `part_size`.
 
