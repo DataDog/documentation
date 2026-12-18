@@ -39,6 +39,7 @@ The pipeline graph opens and compares your changes with the last deployed versio
 | **Added**    | The component is new since the last deployment.                            |
 | **Removed**  | The component was in the last deployed version but is not in your changes. |
 | **Modified** | The component's configuration changed since the last deployment.           |
+| **Moved**    | The component is in both versions but in different positions in the configuration. |
 
 {{< img src="observability_pipelines/view_changes_since_last_deploy.png" alt="Changes view with an added Quota processor and processor group, a modified Edit Fields, and a removed Filter processor." style="width:100%;" >}}
 
