@@ -1,0 +1,22 @@
+entries:
+  - change_type: added
+    date: '2026-12-18'
+    link: https://github.com/DataDog/documentation/pull/43082
+    operations:
+      - CreateAgentFilteringRule
+      - CreateServerFilteringRule
+      - DeleteAgentFilteringRule
+      - DeleteServerFilteringRule
+      - GetAgentFilteringRule
+      - GetServerFilteringRule
+      - ListAgentFilteringEntries
+      - ListAgentFilteringRules
+      - ListFilteringRules
+      - ListServerFilteringEntries
+      - ListServerFilteringRules
+      - UpdateAgentFilteringRule
+      - UpdateAgentFilteringRuleEntries
+      - UpdateServerFilteringRule
+      - UpdateServerFilteringRuleEntries
+    title: Add Agent and Server metric filtering rule and entry endpoints in 
+      preview
