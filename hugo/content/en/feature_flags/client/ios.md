@@ -442,6 +442,10 @@ final class FeatureFlagEventObserver {
 }
 {{< /code-block >}}
 
+### Record exposures in your own data store
+
+Use `ExposureHook` from `DatadogOpenFeatureProvider` to record exposures in your own data store or analytics pipeline. It calls your code after each flag evaluation with the same exposure decision that the provider uses for Datadog. To stop sending exposures to Datadog, set `trackExposures` to `false` in the `Flags.Configuration` that you pass to `Flags.enable(with:)`. See [Record Feature Flag Exposures in Your Own Data Store][7] for minimum SDK requirements and other details.
+
 ## Control flag evaluation telemetry and experiment participation
 
 Flag evaluation telemetry opt-out requires `dd-sdk-ios` version `3.21.0` or later. Experimentation opt-out requires version `3.22.0` or later. Both controls are independent and disabled by default. See [Flag Evaluation and Experimentation Opt-Out][3] for shared concepts.
@@ -748,3 +752,4 @@ final class CheckoutFlagTests: XCTestCase {
 [4]: /feature_flags/guide/proxy_sdk_traffic/
 [5]: /feature_flags/concepts/subject_authorization/#troubleshoot-assignment-downloads
 [6]: /feature_flags/concepts/subject_authorization/
+[7]: /feature_flags/guide/record_exposures_in_your_own_data_store/

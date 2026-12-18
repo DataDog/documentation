@@ -28,6 +28,7 @@ Each supported SDK includes an `ExposureHook`, an [OpenFeature hook][1] that cal
 | [Browser][4] (JavaScript, React, Angular) | `@datadog/openfeature-browser` 2.3.0 |
 | [Flutter][13] (Dart) | `datadog_flags` 1.2.0 or `datadog_flags_flutter` 1.2.0, with `openfeature_dart_client_sdk` 0.0.1 |
 | [Go][3] | `dd-trace-go` 2.12.0 |
+| [iOS][19] (Swift) | `dd-sdk-ios` 3.24.0 and `DatadogOpenFeatureProvider` 0.4.0, with OpenFeature Swift SDK 0.7.1, through Swift Package Manager with Xcode 26 |
 | [Java][2] | `dd-java-agent` and `dd-openfeature` 1.68.0 |
 | [Node.js][9] | `dd-trace` 6.24.0 (6.x) or 5.135.0 (5.x) |
 | [PHP][18] | `dd-trace-php` 2.1.1, with `open-feature/sdk` 2.1 |
@@ -214,6 +215,41 @@ client.AddHooks(ddopenfeature.NewExposureHook(func(e ddopenfeature.ExposureEvalu
 Create the hook once and reuse it. The callback can run concurrently, so make it safe to call from more than one goroutine.
 
 Do not change `e.Details.Value`. For object flags, the value can share data with the provider. Copy it before you change it or process it in the background.
+
+{{% /tab %}}
+{{% tab "iOS" %}}
+
+{{< code-block lang="swift" >}}
+import DatadogOpenFeatureProvider
+import OpenFeature
+
+// Register the hook before the first evaluation.
+OpenFeatureAPI.shared.addHooks(hooks: ExposureHook { evaluation in
+    guard evaluation.shouldSend else {
+        return
+    }
+    // exposureQueue is your application's own thread-safe, bounded queue.
+    exposureQueue.enqueue(
+        ExposureRecord(
+            timestamp: Date(),
+            subject: evaluation.targetingKey,
+            flag: evaluation.flagKey,
+            allocation: evaluation.allocationKey,
+            variant: evaluation.variant,
+            features: evaluation.features
+        )
+    )
+})
+// A background queue takes records from `exposureQueue` and writes them to your data store.
+{{< /code-block >}}
+
+Register the hook on `OpenFeatureAPI.shared` or on a client before the first evaluation. The SDK records exposures with or without a hook, so a hook that you register later reports repeats of earlier exposures as cache hits. The hook reports evaluations of `DatadogProvider`, and it skips other providers with one warning.
+
+The callback runs in the hook's `finally` stage, on the thread that evaluated the flag, including the main thread. Several threads can call it at the same time, so make it thread-safe.
+
+`targetingKey` is the subject that the Datadog SDK evaluated, as in the Datadog exposure. Before the first evaluation context is set, or while a context change is in progress, it can differ from the targeting key of the OpenFeature context.
+
+Each `FlagsClient` keeps its exposure cache in memory, for up to 5,000 subject and flag pairs. After the app restarts, the first evaluation of a flag is a new exposure.
 
 {{% /tab %}}
 {{% tab "Java" %}}
@@ -419,6 +455,7 @@ The following table lists the member names for each SDK:
 | Browser | `isExposure()` | `isCacheHit()` | `shouldSend()` | `getFeatures()` | `flagKey`, `variant`, `allocation`, `targetingKey`, and `context` | `details` |
 | Flutter | `isExposure` | `isCacheHit` | `shouldSend` | `features` | `flagKey`, `variant`, `allocationKey`, `targetingKey`, and `evaluationContext` | Not available |
 | Go | `IsExposure()` | `IsCacheHit()` | `ShouldSend()` | `Features()` | `Details.FlagKey`, `Details.Variant`, `AllocationKey()`, and `Context` | `Details` |
+| iOS | `isExposure` | `isCacheHit` | `shouldSend` | `features` | `flagKey`, `variant`, `allocationKey`, `targetingKey`, and `evaluationContext` | Not available |
 | Java | `isExposure()` | `isCacheHit()` | `shouldSend()` | `getFeatures()` | `getFlagKey()`, `getVariant()`, `getAllocationKey()`, `getTargetingKey()`, and `getContext()` | `getDetails()` |
 | Node.js | `isExposure()` | `isCacheHit()` | `shouldSend()` | `getFeatures()` | `flagKey`, `variant`, `allocation`, `targetingKey`, and `context` | `details` |
 | PHP | `isExposure()` | Not available | Not available | `getFeatures()` | `getFlagKey()`, `getVariant()`, `getAllocationKey()`, `getSplitSerialId()`, `getTargetingKey()`, and `getEvaluationContext()` | Not available |
@@ -456,7 +493,7 @@ To analyze exposures in Datadog Experiments with an [Exposure SQL Model][6], rec
 | Timestamp | The time of the evaluation. |
 | Subject | The targeting key of the evaluation context. |
 | Flag key | The evaluation details. |
-| Allocation key | Java: `getAllocationKey()`, or the `allocationKey` flag metadata key in 1.68.x. Go: `AllocationKey()`. Node.js and browser: `allocation`. Ruby and Python: `allocation_key`. .NET: `AllocationKey`. Android and Flutter: `allocationKey`. PHP: `getAllocationKey()`. |
+| Allocation key | Java: `getAllocationKey()`, or the `allocationKey` flag metadata key in 1.68.x. Go: `AllocationKey()`. Node.js and browser: `allocation`. Ruby and Python: `allocation_key`. .NET: `AllocationKey`. Android, Flutter, and iOS: `allocationKey`. PHP: `getAllocationKey()`. |
 | Variant | The evaluation details. |
 | `holdout.key`, `holdout.assignment_group`, `holdout.should_include_in_holdout_analysis` | The split features, for flags in a holdout. |
 
@@ -525,6 +562,18 @@ final provider = DatadogProvider.fromConfiguration(
 
 To also stop the aggregated flag evaluation telemetry, set `trackEvaluations` to `false`.
 
+### iOS SDK
+
+Set `trackExposures` to `false` in the `Flags.Configuration` that you pass to `Flags.enable(with:)`:
+
+{{< code-block lang="swift" >}}
+Flags.enable(with: Flags.Configuration(trackExposures: false))
+{{< /code-block >}}
+
+This setting stops the exposures sent to Datadog, and `ExposureHook` keeps the same decisions.
+
+`FlagsClient.Configuration` also has `trackExposures`. A provider created with `DatadogProvider(configuration: .init(trackExposures: false))` gives the hook no exposures: `isExposure` and `shouldSend` are `false` for all its evaluations. To record exposures in your own data store only, use the SDK-wide `Flags.Configuration` setting.
+
 ## Limitations
 
 - **OpenFeature MultiProvider**:
@@ -563,3 +612,4 @@ To also stop the aggregated flag evaluation telemetry, set `trackEvaluations` to
 [16]: /feature_flags/server/go/#configure-evaluation-telemetry-and-exposures
 [17]: /feature_flags/server/ruby/#configure-evaluation-telemetry-and-exposures
 [18]: /feature_flags/server/php/
+[19]: /feature_flags/client/ios/
