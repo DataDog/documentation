@@ -68472,6 +68472,12 @@ components:
           minimum: 0
           nullable: true
           type: number
+        is_suspected_flaky:
+          description: |-
+            Whether the test is suspected flaky: it has flaked, but its flakiness has not been confirmed yet.
+            Only returned for organizations with suspected flaky detection enabled.
+          example: false
+          type: boolean
         last_flaked_branch:
           description: The branch name where the test exhibited flakiness for the last time.
           example: main
