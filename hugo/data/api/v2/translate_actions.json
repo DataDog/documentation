@@ -2081,7 +2081,7 @@
     "request_schema_description": "The object sent with the request to retrieve a list of events from your organization."
   },
   "GetEvent": {
-    "description": "Get the details of an event by `event_id`.",
+    "description": "Get the details of an event by `event_id`. Use `attributes.attributes.evt.uid` from a list or search result when that field is present. The top-level `id` of a list or search result is a different identifier and is not accepted here.",
     "summary": "Get an event"
   },
   "ListExperiments": {
