@@ -12,7 +12,7 @@ further_reading:
 
 ## Overview
 
-Change Tracking collects the changes happening across your systems, such as code deployments, feature flag flips, and infrastructure and configuration edits. It shows these changes alongside your telemetry, so when something breaks, you can find the change behind it and fix it faster. For example, on a monitor status page, Change Tracking places deployments on a timeline above the alert graph.
+Change Tracking collects the changes happening across your systems, such as code deployments, feature flag flips, and infrastructure and configuration edits. It shows these changes alongside your telemetry, so when something breaks, you can find the change behind it and fix it faster. The following monitor status page shows changes on a timeline above the alert graph.
 
 {{< img src="/change_tracking/change-tracking-overview-monitor-status.png" alt="A monitor status page with deployments on a change timeline above the alert graph" style="width:100%;" >}}
 
@@ -20,9 +20,10 @@ With Change Tracking, you can:
 
 - See the changes to a service alongside the graphs you are already looking at.
 - Narrow a regression down to a specific deployment, flag, or configuration edit, and, for deployments, open the commit or CI run behind it.
-- Ask what changed in plain language, in Bits Chat or from your own AI tools with the Datadog MCP Server.
 
-For the full list of change types, the Datadog feature each one comes from, and what you need to enable it, see [Tracked Change Types][1].
+You can also ask what changed in plain language, in Bits Chat or from your own AI agents through the Datadog MCP Server.
+
+For the full list of tracked change types, see [Tracked Change Types][1].
 
 ## Investigate changes in Datadog
 
@@ -33,7 +34,7 @@ Change Tracking is available on several pages in Datadog:
 - **Service pages**: A change timeline in the {{< ui >}}Service Summary{{< /ui >}}.
 - **RUM Explorer**: Change markers at the top of the graph in the RUM Explorer List view, for correlating frontend regressions with frontend deployments and frontend feature flag changes.
 
-For the full investigation path, including Change Explorer, Semantic Search, widgets, and Bits Chat, see [Investigate Relevant Changes][2].
+To learn more, see [Investigate with Relevant Changes][2].
 
 ## Further reading
 
