@@ -60,6 +60,8 @@ The tree-sitter query is shown below. It has three captures:
 
 Write the JavaScript code to report the violation. The code first fetch the captures (`func` and `funcName`), and then checks if the name of the function is different from `foo` and returns if true. Lastly, it reports a violation.
 
+The violation uses the severity and category set on the rule, so `buildError` doesn't take them as arguments.
+
 ```javascript
 function visit(query, filename, code) {
   // Get the func captures so that we can know the line/col where to put a violation
