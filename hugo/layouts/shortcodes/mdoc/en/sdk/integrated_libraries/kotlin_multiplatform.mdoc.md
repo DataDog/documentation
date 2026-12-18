@@ -44,7 +44,7 @@ val ktorClient = HttpClient {
 
 ## Compose Multiplatform
 
-If you use Compose Multiplatform, you can track navigation destinations as RUM views on Android and iOS from your common code. Datadog provides one integration for the [Navigation library][2] and one for [Navigation 3][3].
+If you use Compose Multiplatform, you can track navigation destinations as RUM views on Android and iOS from your common code. Datadog provides one integration for the [Navigation library][2] and one for [Navigation 3][3]. These integrations require Datadog Kotlin Multiplatform SDK version 1.10.0 or later.
 
 On iOS, Compose Multiplatform renders all screens on a single canvas, so the SDK can't track them automatically.
 
