@@ -39,7 +39,7 @@ When a CI run fails on a pull request:
 1. Datadog sends a Slack direct message to the pull request author, if they have turned on PR Slack Notifications.
 1. The message links to the pull request page in Datadog, where the developer can see the full failure details.
 
-A notification is sent for every failed CI run on the pull request.
+Datadog sends a notification for every failed CI run on the pull request. When a later commit fixes the failure, Datadog sends a follow-up message that names the commit with the fix.
 
 ## Prerequisites
 
