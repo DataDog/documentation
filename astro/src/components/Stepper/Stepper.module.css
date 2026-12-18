@@ -63,6 +63,9 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  /* Keeps the circle round: padding-bottom nudges the number up inside it
+     rather than making it taller, as on Hugo. */
+  box-sizing: border-box;
   width: var(--stepper-circle-size);
   height: var(--stepper-circle-size);
   border-radius: 50%;

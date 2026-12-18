@@ -27,7 +27,7 @@ Optional. Its content is shown after the reader finishes the last step. No attri
 
 ### Accordion (default)
 
-### Step 1: Install the Datadog Agent
+#### Step 1: Install the Datadog Agent
 
 Download and install the Agent for your platform.
 
@@ -35,11 +35,11 @@ Download and install the Agent for your platform.
 DD_API_KEY=<YOUR_API_KEY> bash -c "$(curl -L https://install.datadoghq.com/scripts/install_script_agent7.sh)"
 ```
 
-### Step 2: Configure the integration
+#### Step 2: Configure the integration
 
 Edit the configuration file and restart the Agent.
 
-### Step 3: Verify data is flowing
+#### Step 3: Verify data is flowing
 
 Check the integration status in the Datadog UI.
 
@@ -47,17 +47,17 @@ You're all set. Your data should now be flowing into Datadog.
 
 ### Expanded (`open=true`)
 
-### Step 1: First step
+#### Step 1: First step
 
 This stepper starts fully expanded.
 
-### Step 2: Second step
+#### Step 2: Second step
 
 All step bodies are visible at once.
 
 ### Single step
 
-### Step 1: The only step
+#### Step 1: The only step
 
 A single-step stepper renders no connecting line.
 
@@ -85,7 +85,7 @@ Step titles look the same at every level.
 
 The first step is long, so clicking **Next** scrolls the next step's title into view.
 
-### Step 1: Install the database
+#### Step 1: Install the database
 
 Run the following command to install FakeDB:
 
@@ -99,7 +99,7 @@ After the installation completes, verify that FakeDB is running:
 fakedb --version
 ```
 
-### System requirements
+##### System requirements
 
 Before you install FakeDB, make sure your system meets the following requirements:
 
@@ -109,7 +109,7 @@ Before you install FakeDB, make sure your system meets the following requirement
 - **Disk space**: At least 500 MB of free disk space for the binary and initial data directory
 - **Network**: Outbound access to `fakedb.example.com` on port 443 during installation
 
-### What the installer does
+##### What the installer does
 
 The one-line installer performs the following steps:
 
@@ -120,7 +120,7 @@ The one-line installer performs the following steps:
 1. Writes a default configuration file to `~/.fakedb/fakedb.conf`
 1. Registers FakeDB as a systemd service (Linux) or launchd agent (macOS)
 
-### Manual installation
+##### Manual installation
 
 If you prefer to install FakeDB without running the one-line installer, download the binary directly:
 
@@ -138,7 +138,7 @@ fakedb --version
 # Expected output: fakedb version 2.4.1 (build 20240315)
 ```
 
-### Troubleshooting installation issues
+##### Troubleshooting installation issues
 
 **Permission denied when running the installer**
 
@@ -166,7 +166,7 @@ sudo lsof -i :5432
 
 You can then either stop the conflicting process or configure FakeDB to use a different port in the next step.
 
-### Step 2: Configure the database
+#### Step 2: Configure the database
 
 Create a configuration file for FakeDB:
 
@@ -201,7 +201,7 @@ fakedb:
 {% /tab %}
 {% /tabs %}
 
-### Step 3: Connect to the database
+#### Step 3: Connect to the database
 
 Start the FakeDB service and open a connection:
 
