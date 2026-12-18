@@ -539,7 +539,7 @@ Concise mode leaves out the task definition's tags and these fields of each cont
 
 ## APM
 
-Tools for [APM][50], including investigating errors and latency across services and traces, finding optimization opportunities, and reviewing ingestion and retention configuration.
+Tools for [APM][50], including investigating errors and latency across services and traces, finding optimization opportunities, and reviewing and changing sampling, retention, and service remapping configuration.
 
 <div class="alert alert-info">Tools with a <em>Tool status</em> of <strong>Preview</strong> require Preview access and are not included in <code>toolsets=all</code>. To use them, add <code>apm</code> to the <code>toolsets</code> parameter by name. <a href="https://www.datadoghq.com/product-preview/apm-mcp-toolset/">Sign up for access.</a></div>
 
@@ -658,7 +658,6 @@ Retrieves the primary tag keys configured for the organization.
 
 ### `create_apm_sampling_rule`
 *Toolset: **apm***\
-*Tool status: **Preview***\
 *Permissions Required: `APM Remote Configuration Read` and `APM Remote Configuration Write`*\
 Creates a remote [sampling rule][82] that sets a sample rate for a service, environment, and resource, with no redeploy needed. A low rate can drop most of a service's traces. If a rule already exists for that target, use `update_apm_sampling_rule` instead. The tool requires explicit confirmation before it creates the rule.
 
@@ -667,7 +666,6 @@ Creates a remote [sampling rule][82] that sets a sample rate for a service, envi
 
 ### `update_apm_sampling_rule`
 *Toolset: **apm***\
-*Tool status: **Preview***\
 *Permissions Required: `APM Remote Configuration Read` and `APM Remote Configuration Write`*\
 Changes the sample rate of an existing remote sampling rule, identified by its service, environment, and resource. To change the rule's target, delete the rule and create a new one. The tool requires explicit confirmation before it applies changes.
 
@@ -676,15 +674,43 @@ Changes the sample rate of an existing remote sampling rule, identified by its s
 
 ### `delete_apm_sampling_rule`
 *Toolset: **apm***\
-*Tool status: **Preview***\
 *Permissions Required: `APM Remote Configuration Read` and `APM Remote Configuration Write`*\
 Permanently deletes a remote sampling rule, identified by its service, environment, and resource. Matching spans fall back to the next applicable sampling mechanism. The tool requires explicit confirmation before it deletes the rule. This operation is idempotent.
 
 - Remove the sampling rule for `GET /health` on the checkout service in prod.
 
+### `create_apm_retention_filter`
+*Toolset: **apm***\
+*Permissions Required: `APM Retention Filters Write`*\
+Creates a [retention filter][115] that indexes a share of the spans matching a search query, so they stay searchable in the Trace Explorer. This changes which spans are indexed and affects your indexed span usage. New filters are evaluated after existing filters, so a span that already matches an earlier filter is kept at that filter's rate. The tool requires explicit confirmation before it creates the filter.
+
+- Keep 100% of error spans from the checkout service in prod.
+- Index 10% of `POST /payments` spans on the payments service, with their full traces.
+
+### `update_apm_retention_filter`
+*Toolset: **apm***\
+*Permissions Required: `APM Retention Filters Read` and `APM Retention Filters Write`*\
+Updates a retention filter's name, query, rates, or enabled state. Fields you don't specify keep their current values. Lowering a rate, narrowing the query, or disabling the filter stops indexing spans the filter indexes today. Default filters can't be renamed. The tool requires explicit confirmation before it applies changes.
+
+- Lower the retention rate for the checkout service's health check filter to 1%.
+- Disable the `staging-debug` retention filter.
+
+### `reorder_apm_retention_filters`
+*Toolset: **apm***\
+*Permissions Required: `APM Retention Filters Read` and `APM Retention Filters Write`*\
+Sets the execution order of all retention filters in your organization. A span is kept at the rate of the first filter it matches, so the order determines which rate applies when a span matches more than one filter. The tool requires explicit confirmation before it applies changes.
+
+- Move the checkout errors retention filter ahead of the catch-all filter.
+
+### `delete_apm_retention_filter`
+*Toolset: **apm***\
+*Permissions Required: `APM Retention Filters Read` and `APM Retention Filters Write`*\
+Permanently deletes a retention filter by ID. New spans that only this filter matched are no longer indexed, and recreating the filter doesn't restore spans dropped in the meantime. Spans the filter already indexed don't change. To pause a filter instead, disable it with `update_apm_retention_filter`. Default filters can't be deleted. The tool requires explicit confirmation before it deletes the filter.
+
+- Delete the `staging-debug` retention filter.
+
 ### `create_apm_service_remapping_rule`
 *Toolset: **apm***\
-*Tool status: **Preview***\
 *Permissions Required: `APM Read` and `APM Service Remapping Write`*\
 Creates a [service remapping rule][81] that renames services or inferred entities on matching spans, which changes how they appear across APM, monitors, and dashboards. New rules are evaluated after existing rules. You can also specify a different tag for the rule to rewrite. The tool requires explicit confirmation before it creates the rule.
 
@@ -693,7 +719,6 @@ Creates a [service remapping rule][81] that renames services or inferred entitie
 
 ### `update_apm_service_remapping_rule`
 *Toolset: **apm***\
-*Tool status: **Preview***\
 *Permissions Required: `APM Read` and `APM Service Remapping Write`*\
 Updates an existing service remapping rule's name, filter, the name it assigns to matching services or inferred entities, or the tag it rewrites (`service` or `peer.service` by default). The rule type cannot be changed, and rules with multiple rewrite mappings must be edited in Datadog instead. The tool requires explicit confirmation before it applies changes.
 
@@ -702,7 +727,6 @@ Updates an existing service remapping rule's name, filter, the name it assigns t
 
 ### `reorder_apm_service_remapping_rules`
 *Toolset: **apm***\
-*Tool status: **Preview***\
 *Permissions Required: `APM Read` and `APM Service Remapping Write`*\
 Sets the evaluation order of all service remapping rules. The first matching rule applies, so order determines which rule wins when a span matches more than one. The tool requires explicit confirmation before it applies changes.
 
@@ -710,7 +734,6 @@ Sets the evaluation order of all service remapping rules. The first matching rul
 
 ### `delete_apm_service_remapping_rule`
 *Toolset: **apm***\
-*Tool status: **Preview***\
 *Permissions Required: `APM Read` and `APM Service Remapping Write`*\
 Permanently deletes a service remapping rule by ID. New spans that matched the rule keep their original service name. Data that's already indexed doesn't change. The tool requires explicit confirmation before it deletes the rule. This operation is idempotent.
 
