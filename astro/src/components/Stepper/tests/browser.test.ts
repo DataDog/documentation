@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, type Locator } from "@playwright/test";
 
 // The accordion stepper is the first one on the test page.
 const accordion = ".stepper--collapsed";
@@ -72,5 +72,57 @@ test.describe("Stepper component", () => {
     await stepper.locator(".stepper__reset-btn").click();
     await expect(steps.nth(0)).toHaveClass(/stepper__step--active/);
     await expect(stepper.locator(".stepper__finished")).toBeHidden();
+  });
+
+  test.describe("scrolling", () => {
+    // The long-steps stepper copies Hugo's closed-stepper test page: its
+    // first step is long enough that Next sits far below step 2's title.
+    const longStepper = `${accordion}:has-text("Install the database")`;
+
+    // Where scrollIntoView should leave a title: the page's
+    // scroll-padding-top (the fixed header) plus the title's own
+    // scroll-margin-top.
+    const titleLanding = (title: Locator) =>
+      title.evaluate(
+        (el) =>
+          parseFloat(
+            getComputedStyle(document.documentElement).scrollPaddingTop,
+          ) + parseFloat(getComputedStyle(el).scrollMarginTop),
+      );
+    const titleTop = (title: Locator) =>
+      title.evaluate((el) => el.getBoundingClientRect().top);
+
+    test("Next on a long step scrolls the next title below the header", async ({
+      page,
+    }) => {
+      const stepper = page
+        .locator(`${longStepper}[data-hydrated="true"]`)
+        .first();
+      const steps = stepper.locator(".stepper__step");
+      const nextTitle = steps.nth(1).locator(".stepper__step-title");
+
+      await steps.nth(0).locator(".stepper__next-btn").click();
+
+      const landing = await titleLanding(nextTitle);
+      expect(landing).toBeGreaterThan(0);
+      await expect.poll(() => titleTop(nextTitle)).toBeCloseTo(landing, 0);
+    });
+
+    test("Next doesn't scroll when the next title is already in view", async ({
+      page,
+    }) => {
+      const stepper = page
+        .locator(`${accordion}[data-hydrated="true"]`)
+        .first();
+      const steps = stepper.locator(".stepper__step");
+      await steps.nth(0).locator(".stepper__next-btn").scrollIntoViewIfNeeded();
+      const before = await page.evaluate(() => window.scrollY);
+
+      await steps.nth(0).locator(".stepper__next-btn").click();
+      await expect(steps.nth(1)).toHaveClass(/stepper__step--active/);
+      await page.waitForTimeout(500);
+
+      expect(await page.evaluate(() => window.scrollY)).toBe(before);
+    });
   });
 });

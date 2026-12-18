@@ -243,7 +243,6 @@
 .stepper__btn .stepper__btn-icon {
   display: none;
   position: relative;
-  top: 8px;
 }
 
 .stepper__btn-icon svg {
@@ -252,6 +251,16 @@
 }
 
 @media (max-width: 479px) {
+  /* An icon-only button has no text baseline to share with the title, so
+     center it on the title's first line instead: the row starts below the
+     title's top padding and is one title line tall. */
+  .stepper__viz-controls {
+    align-self: flex-start;
+    align-items: center;
+    height: var(--stepper-circle-size);
+    margin-top: var(--stepper-title-pad-top);
+  }
+
   .stepper__btn .stepper__btn-icon {
     display: inline-block;
     left: 9px;
