@@ -450,16 +450,16 @@ Searches Datadog SLOs by name, tags, or type. Supports query syntax for filterin
 ### `create_datadog_slo`
 *Toolset: **alerting***\
 *Permissions Required: `SLOs Write`*\
-Creates a single Datadog SLO. Supports metric-based SLOs, monitor-based SLOs, and time slice SLOs. Requires a name, a type, a timeframe (`7d`, `30d`, or `90d`), and a target threshold, with an optional warning threshold. Each SLO supports one timeframe. Use `search_datadog_slos` to check for an existing SLO before creating one. The tool requires explicit confirmation before it creates the SLO.
+Creates a single Datadog SLO. Supports metric-based SLOs, monitor-based SLOs, and time slice SLOs. Use `search_datadog_slos` to check for an existing SLO before creating one. The tool requires explicit confirmation before it creates the SLO.
 
 - Create a 30-day metric SLO with a 99.9% target for successful requests to the checkout service.
 - Create a monitor-based SLO from monitor `12345` with a 99.5% target over seven days.
-- Create a 7-day time slice SLO that tracks p95 latency under 500 ms for the payments API with a 99.99% target.
+- Create a time slice SLO that tracks p95 latency under 500 ms for the payments API with a 99.99% target over seven days.
 
 ### `update_datadog_slo`
 *Toolset: **alerting***\
 *Permissions Required: `SLOs Read` and `SLOs Write`*\
-Updates a single existing SLO by ID. Only the fields you provide change, and all other fields keep their current values. If you provide tags, monitor IDs, or groups, the new list replaces the existing list instead of adding to it. Supports changing the name, description, tags, SLI definition, timeframe, and target and warning thresholds. You can't change the SLO type. Use `search_datadog_slos` to find the SLO ID and its current configuration. The tool requires explicit confirmation before it applies changes.
+Updates a single existing SLO by ID. Supports changing the name, description, tags, SLI definition, timeframe, and target and warning thresholds. Use `search_datadog_slos` to find the SLO ID and its current configuration. The tool requires explicit confirmation before it applies changes.
 
 - Raise the target of the checkout availability SLO to 99.95%.
 - Rename SLO `abc123` to `Checkout availability`.
