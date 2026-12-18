@@ -8,6 +8,9 @@ further_reading:
 - link: "/source_code/"
   tag: "Documentation"
   text: "Set up Source Code Integration"
+- link: "/integrations/statefile-ingestion/"
+  tag: "Documentation"
+  text: "Terraform Statefile Integration"
 - link: "/security/cloud_security_management/review_remediate/workflows/"
   tag: "Documentation"
   text: "Automate remediation with Workflow Automation"
@@ -46,11 +49,15 @@ After both are configured, Datadog resolves code locations for supported resourc
 
 ## Improve code location coverage
 
-Datadog resolves code locations most reliably when it can read the state your IaC tool maintains. States map each resource in your cloud account to the block of code that declares it, which gives Datadog a definitive match. Without it, Datadog infers the match from resource names and attributes, and resolves code locations for fewer findings.
+Datadog resolves code locations most reliably when it can read your Terraform statefiles. A statefile maps each resource in your cloud account to the block of code that declares it, which gives Datadog a definitive match. Without statefiles, Datadog infers the match from resource names and attributes, and resolves code locations for fewer findings.
 
-### Terraform state files
+### Terraform statefiles {#terraform-state-files}
 
-If you store Terraform states in Amazon S3, enable [Agentless Scanning][9]. Agentless Scanning already has the read access needed to locate state files in your S3 buckets, so no additional configuration is required. Datadog reads only the fields needed to resolve code locations from each state file.
+To give Datadog access to your statefiles, set up the [Terraform Statefile integration][10]. This is the recommended way to improve code location coverage. The integration reads statefiles from Amazon S3, Google Cloud Storage, Azure Blob Storage, and GitLab-managed Terraform state.
+
+Before using a statefile, Datadog redacts the values your Terraform configuration marks as sensitive. It keeps resource identifiers, such as ARNs, that it needs to match resources to code. Datadog also redacts credentials it detects, such as keys and tokens. Credential detection covers common secret formats but may not find every secret. If a statefile can't be redacted, Datadog still matches its resources to code but stores none of their attribute values.
+
+If you store Terraform statefiles in Amazon S3, you can enable [Agentless Scanning][9] instead. Agentless Scanning already has the read access needed to locate statefiles in your S3 buckets, so no additional configuration is required.
 
 ## View the code location for a finding
 
@@ -91,3 +98,4 @@ If a misconfiguration doesn't apply to your environment or is an accepted risk, 
 [7]: /bits_ai/bits_code/
 [8]: /security/cloud_security_management/review_remediate/remediate_with_ai/
 [9]: /security/cloud_security_management/setup/agentless_scanning/
+[10]: /integrations/statefile-ingestion/
