@@ -20,7 +20,9 @@ further_reading:
 
 ## Overview
 
-Cloud SIEM provides security operational metrics to help you determine the effectiveness of your team in responding to and resolving security threats to your cloud environments. These metrics are shown in the out-of-the-box [Cloud SIEM dashboard][1] and are sent in the Cloud SIEM [weekly digest reports][2]. You can also create dashboards and monitors for them.
+Cloud SIEM provides security operational metrics to help you determine the effectiveness of your team in responding to and resolving security threats to your cloud environments. These metrics are shown in the out-of-the-box [Cloud SIEM dashboard][1]. To receive them on a recurring basis, [schedule a report][2] on the dashboard. You can also create dashboards and monitors for them.
+
+**Note**: The Weekly Security Digest is deprecated. To replace it, see [Migrate from the Weekly Security Digest to Scheduled Reports][7].
 
 {{< img src="security/security_monitoring/secops_metrics.png" alt="The security operational metrics section of the Cloud SIEM Overview dashboard" style="width:100%;" >}}
 
@@ -73,8 +75,9 @@ Use tags to filter the metrics to specific teams, sources, and environments. You
 {{< partial name="whats-next/whats-next.html" >}}
 
 [1]: https://app.datadoghq.com/dash/integration/30378/cloud-siem-overview
-[2]: https://app.datadoghq.com/security/configuration/reports
+[2]: /dashboards/sharing/scheduled_reports/
 [3]: /metrics/types/?tab=distribution#metric-types
 [4]: https://app.datadoghq.com/metric/catalog?filter=datadog.security.siem&window=604800
 [5]: /getting_started/dashboards/
 [6]: /getting_started/monitors/
+[7]: /security/guide/weekly_digest_to_scheduled_reports/

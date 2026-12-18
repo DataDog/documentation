@@ -3,37 +3,35 @@ aliases:
 - /ja/security/application_security/threats/setup/compatibility/gcp-service-extensions
 code_lang: gcp-service-extensions
 code_lang_weight: 40
-title: App and API Protection GCP Service Extensions 互換性要件
+title: App and API Protection GCP Service Extensions の互換性要件
 type: multi-code-lang
 ---
-次のテーブルは、指定された Datadog Service Extensions コールアウトイメージバージョンに応じた、GCP Service Extensions 向けの App and API Protection 機能の一覧です。
+以下の表は、指定された Datadog Service Extensions callout イメージバージョンに応じた、GCP Service Extensions 向けの App and API Protection 機能の一覧です。
 
-| App and API Protection 機能        | 最小 App and API Protection Service Extensions コールアウトイメージバージョン  |
+| App and API Protection 機能 | App and API Protection Service Extensions callout イメージの最小バージョン |
 |------------------------------------------|--------------------------------------------------------------------------|
-| Threat Detection                         | 1.71.0                                                                   |
-| Threat Protection                        | 1.71.0                                                                   |
-| ブロックされたリクエストへの対応をカスタマイズする   | 1.71.0                                                                   |
-| API セキュリティ                             | v2.2.2                                                                   |
-| App and API Protection Standalone        | v2.2.2                                                                   |
-| ユーザーアクティビティイベント自動追跡   | サポート対象外                                                            |
+| 脅威検知 | 1.71.0 |
+| 脅威保護 | 1.71.0 |
+| ブロックされたリクエストへのレスポンスのカスタマイズ | 1.71.0 |
+| API セキュリティ | v2.2.2 |
+| App and API Protection スタンドアロン | v2.2.2 |
+| ユーザーアクティビティイベントの自動追跡 | サポートされていません |
 
-App and API Protection GCP Service Extensions 統合の[制限事項][1]を参照してください。
+App and API Protection GCP Service Extensions 統合の [制限事項][1] をご参照ください。
 
-### ボディ処理サポート {#body-processing-support}
+### ボディ処理のサポート {#body-processing-support}
 
-Datadog Service Extensions コールアウトは、以下のペイロードタイプのリクエストボディおよびレスポンスボディの処理をサポートしています。
+Datadog Service Extensions callout は、以下のペイロードタイプのリクエストボディおよびレスポンスボディの処理をサポートしています。
 
-| ペイロードタイプ | 最小 App and API Protection Service Extensions コールアウトイメージバージョン  |
+| ペイロードタイプ | App and API Protection Service Extensions callout イメージの最小バージョン |
 |--------------|--------------------------------------------------------------------------|
 | JSON         | v2.2.2                                                                   |
 
-## App and API Protection GCP Service Extensions サポート {#app-and-api-protection-gcp-service-extensions-support}
+## App and API Protection GCP Service Extensions のサポート {#app-and-api-protection-gcp-service-extensions-support}
 
-<div class="alert alert-info">App and API Protection GCP Service Extensions はプレビュー版です。</div>
-
-<div class="alert alert-info">サポート対象外の機能についてサポートの追加をご希望の場合は、
-お知らせください。<a
-href="https://forms.gle/gHrxGQMEnAobukfn7">個のショートフォームに入力して、詳細を送信してください
-</a>.</div>
+<div class="alert alert-info">以下のいずれかについてサポートの追加をご希望の場合は、
+未対応の機能について、ぜひお知らせください！<a
+href="https://forms.gle/gHrxGQMEnAobukfn7">こちらの短いフォームに記入して、
+詳細をお送りください</a>。</div>
 
 [1]: /ja/security/application_security/setup/gcp/service-extensions

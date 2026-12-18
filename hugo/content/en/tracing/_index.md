@@ -31,7 +31,7 @@ further_reading:
     text: "Monitor and optimize Supabase query performance with Datadog Database Monitoring"
   - link: "/byoc-apm/"
     tag: "Documentation"
-    text: "BYOC APM (Preview)"
+    text: "BYOC for APM (Preview)"
   - link: "https://app.datadoghq.com/release-notes?category=APM"
     tag: "Release Notes"
     text: "Check out the latest Datadog APM releases! (App login required)"

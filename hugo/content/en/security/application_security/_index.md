@@ -10,15 +10,15 @@ aliases:
   - /security/application_security/threats
   - /security/application_security/setup/standalone
 further_reading:
-- link: "https://www.datadoghq.com/blog/secure-api-with-datadog"
-  tag: "Blog"
-  text: "From discovery to defense: Securing APIs with Datadog App and API Protection"
 - link: "/security/application_security/how-it-works/"
   tag: "Documentation"
   text: "How App and API Protection Works"
-- link: "https://www.datadoghq.com/product/security-platform/application-security-monitoring/"
-  tag: "Product Page"
-  text: "Datadog App and API Protection"
+- link: "https://learn.datadoghq.com/courses/app-protection-block-attacks"
+  tag: "Learning Center"
+  text: "Block Application Attacks with App and API Protection"
+- link: "https://www.datadoghq.com/blog/secure-api-with-datadog"
+  tag: "Blog"
+  text: "From discovery to defense: Securing APIs with Datadog App and API Protection"
 - link: "https://www.datadoghq.com/blog/apm-security-view/"
   tag: "Blog"
   text: "Gain visibility into risks, vulnerabilities, and attacks with APM Security View"
@@ -34,9 +34,12 @@ further_reading:
 - link: "https://www.datadoghq.com/blog/mitigate-account-takeovers/"
   tag: "Blog"
   text: "Mitigate account takeovers with Datadog App and API Protection"
-- link: "https://learn.datadoghq.com/courses/app-protection-block-attacks"
-  tag: "Learning Center"
-  text: "Block Application Attacks with App and API Protection"
+- link: "https://www.datadoghq.com/blog/engineering/scaling-api-security-findings-with-streaming-and-bounded-memory/"
+  tag: "Blog"
+  text: "Scaling API security findings with streaming and bounded memory"
+- link: "https://www.datadoghq.com/product/security-platform/application-security-monitoring/"
+  tag: "Product Page"
+  text: "Datadog App and API Protection"
 algolia:
   tags: ["asm", "App and API Protection"]
 site_support_id: application_security_override
