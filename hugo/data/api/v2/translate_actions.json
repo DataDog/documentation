@@ -3456,30 +3456,6 @@
     "request_description": "",
     "request_schema_description": "Request payload to update an Anthropic Usage and Costs integration account."
   },
-  "ListAzureOpenAIIntegrationAccounts": {
-    "description": "List Azure OpenAI integration accounts.",
-    "summary": "List Azure OpenAI integration accounts"
-  },
-  "CreateAzureOpenAIIntegrationAccount": {
-    "description": "Create an Azure OpenAI integration account.",
-    "summary": "Create an Azure OpenAI integration account",
-    "request_description": "",
-    "request_schema_description": "Request payload to create an Azure OpenAI integration account."
-  },
-  "DeleteAzureOpenAIIntegrationAccount": {
-    "description": "Delete an Azure OpenAI integration account.",
-    "summary": "Delete an Azure OpenAI integration account"
-  },
-  "GetAzureOpenAIIntegrationAccount": {
-    "description": "Get an Azure OpenAI integration account.",
-    "summary": "Get an Azure OpenAI integration account"
-  },
-  "UpdateAzureOpenAIIntegrationAccount": {
-    "description": "Update an Azure OpenAI integration account. Only the fields provided are changed.",
-    "summary": "Update an Azure OpenAI integration account",
-    "request_description": "",
-    "request_schema_description": "Request payload to update an Azure OpenAI integration account."
-  },
   "ListChatGPTEnterpriseIntegrationAccounts": {
     "description": "List ChatGPT Enterprise integration accounts.",
     "summary": "List ChatGPT Enterprise integration accounts"
