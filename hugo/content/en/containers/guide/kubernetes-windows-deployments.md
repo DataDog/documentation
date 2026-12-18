@@ -82,7 +82,7 @@ Requires [Helm][4] and the [kubectl CLI][5].
 
 2. **Create a Kubernetes Secret**
 
-   When you use multiple Helm releases, set and store a 32-character alphanumeric token for the communication between the Agents and the Cluster Agent. Otherwise, the first Helm release generates a random token.
+   Because this setup uses two Helm releases, store a 32-character alphanumeric token in the Secret. The Agents share this common token to communicate with the Cluster Agent.
 
    Run:
    ```shell
@@ -244,10 +244,9 @@ Make any further changes in the respective Helm configuration file, and upgrade 
 
 #### Confirm Agent installation
 
-Verify that the correct Agent pods appear on your respective nodes. For example:
+Verify that the correct Agent pods appear on your respective nodes with the command `kubectl get pods -o wide` to see an output like:
 
 ```shell
-kubectl get pods -o wide
 NAME                                           READY   STATUS    RESTARTS   AGE   IP               NODE
 datadog-agent-48fls                            3/3     Running   0          5m    192.168.83.3     example-linux-0001
 datadog-agent-9nxzl                            3/3     Running   0          5m    192.168.49.126   example-linux-0002
@@ -261,7 +260,7 @@ Run `kubectl exec <AGENT_POD> -- agent status` to print the diagnostic informati
 - The connection to the `Datadog Cluster Agent` is successful.
 - The Forwarder `API Keys status` is valid.
 
-You can also verify that the Agent pods appear on the [Containers][9] page in Datadog.
+You can also verify that the Agent pods appear on the [Containers][8] page in Datadog.
 
 ### Uninstall
 
@@ -295,11 +294,11 @@ Some configuration options are not available on Windows. The following options a
 | Unix Domain Sockets (UDS) for DogStatsD and APM | Windows does not support Unix sockets. Use host ports instead. |
 | Live process collection | The Agent cannot access processes of the host or other containers. |
 | System Probe features, such as setting seccomp profiles, OOM Kill, Universal Service Monitoring, and eBPF-based checks | System Probe is not available for Windows. |
-| Admission Controller and library injection (SSI) | Single Step Instrumentation and the APM Admission Controller are not supported on Windows pods. For APM-enabled Windows pods, install the tracer and [configure it manually over TCP or the host IP][10], or use [Kubernetes Service-based communication][11]. |
+| Admission Controller and library injection (SSI) | Single Step Instrumentation and the APM Admission Controller are not supported on Windows pods. For APM-enabled Windows pods, install the tracer and [configure it manually over TCP or the host IP][9], or use [Kubernetes Service-based communication][10]. |
 
 ## Data collected
 
-On Windows nodes, the Agent reports a subset of Kubernetes and container metrics. For the full list of Kubernetes metrics and generic container metrics, see [Kubernetes data collected][12] and [Container metrics][13]. The Agent reports the following metrics for Windows containers.
+On Windows nodes, the Agent reports a subset of Kubernetes and container metrics. For the full list of Kubernetes metrics and generic container metrics, see [Kubernetes data collected][11] and [Container metrics][12]. The Agent reports the following metrics for Windows containers.
 
 ### Container metrics
 
@@ -392,8 +391,8 @@ On Windows nodes, the Agent reports a subset of Kubernetes and container metrics
 [5]: https://kubernetes.io/docs/tasks/tools/#kubectl
 [6]: /containers/guide/kubernetes-cluster-name-detection
 [7]: /getting_started/site
-[9]: https://app.datadoghq.com/containers
-[10]: /containers/kubernetes/apm/?tab=tcp#configure-your-application-pods-to-submit-traces-to-datadog-agent
-[11]: /tracing/guide/setting_up_apm_with_kubernetes_service/
-[12]: /containers/kubernetes/data_collected/
-[13]: /integrations/container/#data-collected
+[8]: https://app.datadoghq.com/containers
+[9]: /containers/kubernetes/apm/?tab=tcp#configure-your-application-pods-to-submit-traces-to-datadog-agent
+[10]: /tracing/guide/setting_up_apm_with_kubernetes_service/
+[11]: /containers/kubernetes/data_collected/
+[12]: /integrations/container/#data-collected

@@ -29,7 +29,7 @@ This page describes how to set up and configure [Application Performance Monitor
 
 {{< img src="tracing/visualization/troubleshooting_pipeline_kubernetes.png" alt="The APM troubleshooting pipeline: The tracer sends traces and metrics data from the application pod to the Agent pod, which sends it to the Datadog backend to be shown in the Datadog UI.">}}
 
-You can send traces over Unix Domain Socket (UDS), TCP (`IP:Port`), or Kubernetes service. Datadog recommends and defaults to UDS, but it is possible to use all three at the same time if necessary. For Windows based nodes enable the port based communication and use TCP (`IP:Port`) or the Kubernetes Service.
+You can send traces over Unix Domain Socket (UDS), TCP (`IP:Port`), or Kubernetes service. Datadog recommends and defaults to UDS, but it is possible to use all three at the same time if necessary. On Windows nodes, UDS is not supported. Enable port-based communication and use TCP (`IP:Port`) or Kubernetes service.
 
 **Note**: For automatic instrumentation without manual configuration, see [Single Step Instrumentation for Kubernetes][13].
 
