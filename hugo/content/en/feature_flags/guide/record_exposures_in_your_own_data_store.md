@@ -228,6 +228,7 @@ OpenFeatureAPI.shared.addHooks(hooks: ExposureHook { evaluation in
     guard evaluation.shouldSend else {
         return
     }
+    // ExposureRecord is your application's own type.
     // exposureQueue is your application's own thread-safe, bounded queue.
     exposureQueue.enqueue(
         ExposureRecord(
@@ -570,9 +571,9 @@ Set `trackExposures` to `false` in the `Flags.Configuration` that you pass to `F
 Flags.enable(with: Flags.Configuration(trackExposures: false))
 {{< /code-block >}}
 
-This setting stops the exposures sent to Datadog, and `ExposureHook` keeps the same decisions.
+This setting stops the exposures sent to Datadog. `ExposureHook` keeps working, and `isExposure` and `shouldSend` give the same results.
 
-`FlagsClient.Configuration` also has `trackExposures`. A provider created with `DatadogProvider(configuration: .init(trackExposures: false))` gives the hook no exposures: `isExposure` and `shouldSend` are `false` for all its evaluations. To record exposures in your own data store only, use the SDK-wide `Flags.Configuration` setting.
+Passing a `FlagsClient.Configuration` with `trackExposures: false` to `DatadogProvider(configuration:)` gives the hook no exposures: `isExposure` and `shouldSend` are `false` for all its evaluations. To record exposures in your own data store only, use the SDK-wide `Flags.Configuration` setting.
 
 ## Limitations
 
