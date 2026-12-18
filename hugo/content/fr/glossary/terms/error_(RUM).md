@@ -1,8 +1,8 @@
 ---
-id: error_rum
 core_product:
 - real user monitoring
-- suivi des erreurs
-title: error
+- error tracking
+id: error_rum
+title: erreur
 ---
-Dans la solution RUM de Datadog, une erreur est un type d'événement. Un événement dʼerreur est généré lorsque le navigateur émet une erreur de frontend.
+Dans Datadog RUM, une erreur est un type d'événement. Un événement d'erreur est généré lorsque votre application web ou mobile émet une erreur frontend, une exception non gérée ou un plantage.

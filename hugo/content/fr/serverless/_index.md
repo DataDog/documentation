@@ -40,7 +40,7 @@ Découvrez comment Serverless Monitoring permet à vos équipes de rester agiles
 
 [Datadog Serverless Monitoring][1] offre une visibilité complète sur tous les services gérés sur lesquels reposent vos applications serverless. Elle regroupe au sein d'une unique vue des métriques en temps réel, des logs et des traces fournis par votre service de calcul sans serveur, ainsi que les API entièrement gérées, files d'attente, flux et datastores associés.
 
-Datadog fournit des solutions pour le monitoring de [AWS Lambda](#aws-lambda), [Azure App Service](#azure-app-service), [Azure Container Apps](#azure-container-apps), [Google Cloud Run](#google-cloud-run) et [Vercel](#vercel).
+Datadog fournit des solutions pour surveiller [AWS Lambda](#aws-lambda), [Azure App Service](#azure-app-service), [Azure Container Apps](#azure-container-apps), [Azure Functions](#azure-functions), [Google Cloud Run](#google-cloud-run) et [Vercel](#vercel).
 
 ### AWS Lambda {#aws-lambda}
 
@@ -86,17 +86,23 @@ Azure Container Apps est une plateforme serverless entièrement gérée pour dé
 
 Datadog fournit également une solution pour [instrumenter vos applications Container Apps][10] avec un agent serverless pour activer le traçage, les métriques personnalisées et la collecte directe de logs.
 
+### Azure Functions {#azure-functions}
+
+Azure Functions est un service de calcul serverless piloté par les événements qui exécute votre code en réponse à des déclencheurs tels que des requêtes HTTP, des messages de file d'attente et des minuteurs. Datadog collecte les métriques Azure Functions via l'[intégration Azure][20].
+
+Datadog fournit également une solution pour [instrumenter vos Azure Functions][21] afin d'activer le tracing, des métriques améliorées et des métriques personnalisées. L'instrumentation prend en charge les fonctions .NET, Node.js, Python et Java sur Windows et Linux, dans les plans d'hébergement Dedicated, Premium, Consumption et Flex Consumption.
+
 ### Google Cloud Run {#google-cloud-run}
 
-Google Cloud Run est une solution de calcul légère, asynchrone et basée sur les événements qui vous permet de créer de petites fonctions à usage unique. Pour surveiller les fonctions serverless s'exécutant sur Google Cloud Platform, activez l'[intégration Google Cloud Platform][11].
+Google Cloud Run est une solution de calcul légère, asynchrone et basée sur les événements qui vous permet de créer de petites fonctions à usage unique. Pour surveiller les fonctions serverless s'exécutant sur Google Cloud, activez l'[intégration Google Cloud][11].
 
 Datadog fournit également une solution pour [instrumenter vos applications Cloud Run][12] avec un agent serverless pour activer le traçage, les métriques personnalisées et la collecte directe de logs.
 
 ### Vercel {#vercel}
 
-Vercel est une plateforme de déploiement de frameworks frontend et de fonctions serverless, comme les applications Next.js. L'[intégration Vercel][15] collecte des logs, des métriques et des traces via les Log Drains et Trace Drains de Vercel. Elle ne nécessite aucune bibliothèque Datadog ni aucune modification de code. La vue de l'application {{< ui >}}Serverless{{< /ui >}} affiche les requêtes, les erreurs et les logs de chaque projet Vercel.
+Vercel est une plateforme de déploiement de frameworks frontend et de fonctions serverless, tels que les applications Next.js. L'[intégration Vercel][15] collecte les logs, les métriques et les traces via les Log Drains et Trace Drains de Vercel. Elle ne nécessite aucune bibliothèque Datadog ni aucune modification de code. La vue d'application {{< ui >}}Serverless{{< /ui >}} affiche les requêtes, les erreurs et les logs de chaque projet Vercel.
 
-Les erreurs dans les logs de Vercel Functions sont regroupées en problèmes dans [Error Tracking][16]. Cela inclut la sortie `console.error`, les erreurs enregistrées avec Pino ou Winston, les exceptions non interceptées et les plantages de fonctions. Error Tracking fonctionne uniquement à partir des logs, sans traces, mais Error Tracking pour les logs doit être activé dans votre organisation. Les problèmes utilisent le nom du projet Vercel comme `service` et apparaissent sur la page de chaque projet dans la vue de l'application {{< ui >}}Serverless{{< /ui >}}. Consultez [Vercel Error Tracking][17] pour savoir ce que le pipeline de logs de l'intégration extrait.
+Les erreurs dans les logs de Vercel Functions sont regroupées en problèmes dans [Error Tracking][16]. Cela inclut les sorties `console.error`, les erreurs enregistrées avec Pino ou Winston, les exceptions non interceptées et les plantages de fonctions. Error Tracking fonctionne uniquement à partir des logs, sans traces, mais Error Tracking pour les logs doit être activé dans votre organisation. Les problèmes utilisent le nom du projet Vercel comme `service` et apparaissent sur la page de chaque projet dans la vue d'application {{< ui >}}Serverless{{< /ui >}}. Consultez [Vercel Error Tracking][17] pour savoir ce que le pipeline de logs de l'intégration extrait.
 
 Pour commencer, installez [Datadog depuis la Marketplace Vercel][18], puis suivez la [configuration de l'intégration Vercel][19].
 
@@ -123,3 +129,5 @@ Pour commencer, installez [Datadog depuis la Marketplace Vercel][18], puis suive
 [17]: /fr/integrations/vercel/#error-tracking
 [18]: https://vercel.com/marketplace/datadog
 [19]: /fr/integrations/vercel/#setup
+[20]: /fr/integrations/azure_functions/
+[21]: /fr/serverless/azure_functions/

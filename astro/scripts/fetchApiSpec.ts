@@ -22,12 +22,16 @@
  * Runs as TypeScript directly under Node 24's type-stripping — no build step,
  * which is why relative imports carry their `.ts` extension.
  *
- * Usage: node scripts/fetchApiSpec.ts [--bundle <path>] [--force]
- *                                     [--best-effort]
+ * Usage: node scripts/fetchApiSpec.ts [--bundle <path> | --from <dir>]
+ *                                     [--force] [--best-effort]
  *
  *   --bundle <path>  Stage a local `api-docs` tarball instead of downloading
  *                    one. Lets the fetch run offline, and against a bundle
  *                    that has not been published yet.
+ *   --from <dir>     Stage a directory holding v1/ and v2/full_spec.yaml (and
+ *                    optionally CodeExamples.json), filling the rest from the
+ *                    committed hugo/data/api. Used by `yarn validate:spec` to
+ *                    check a spec change before it is published.
  *   --force          Re-download even when the staged bundle is current.
  *   --best-effort    Warn and exit 0 when the fetch fails, instead of exiting
  *                    1. Set on `dev` only, never on any `build` — see
@@ -46,6 +50,7 @@ import {
   type StageStamp,
   writeStamp,
 } from "./lib/apiSpec/stagedSpec.ts";
+import { stageLocalDirectory } from "./lib/apiSpec/localDirectory.ts";
 import {
   apiDocsSourcePath,
   downloadApiDocsBundle,
@@ -61,8 +66,12 @@ const ASTRO_ROOT = path.resolve(
 const STAGED_DIR = path.join(ASTRO_ROOT, "api-spec");
 const INCOMING_DIR = `${STAGED_DIR}.incoming`;
 
+/** Where `--from` fills CodeExamples.json and the translation overlays from. */
+const COMMITTED_API_DATA_DIR = path.resolve(ASTRO_ROOT, "..", "hugo/data/api");
+
 interface FetchOptions {
   bundlePath: string | null;
+  fromDir: string | null;
   force: boolean;
   bestEffort: boolean;
 }
@@ -70,9 +79,11 @@ interface FetchOptions {
 async function main(options: FetchOptions): Promise<void> {
   await rm(INCOMING_DIR, { recursive: true, force: true });
 
-  const incomingStamp = options.bundlePath
-    ? await stageLocalBundle(path.resolve(options.bundlePath))
-    : await stageRemoteBundle(options.force);
+  const incomingStamp = options.fromDir
+    ? await stageFromDirectory(path.resolve(options.fromDir))
+    : options.bundlePath
+      ? await stageLocalBundle(path.resolve(options.bundlePath))
+      : await stageRemoteBundle(options.force);
   if (incomingStamp === null) {
     return;
   }
@@ -93,6 +104,15 @@ async function stageLocalBundle(bundlePath: string): Promise<StageStamp> {
     INCOMING_DIR,
   );
   return { source: bundlePath, etag: null, fileCount };
+}
+
+async function stageFromDirectory(fromDir: string): Promise<StageStamp> {
+  const fileCount = await stageLocalDirectory(
+    fromDir,
+    INCOMING_DIR,
+    COMMITTED_API_DATA_DIR,
+  );
+  return { source: fromDir, etag: null, fileCount };
 }
 
 /**
@@ -144,6 +164,7 @@ export function parseCommandLineArguments(
 ): FetchOptions {
   const options: FetchOptions = {
     bundlePath: null,
+    fromDir: null,
     force: false,
     bestEffort: false,
   };
@@ -176,11 +197,31 @@ export function parseCommandLineArguments(
       continue;
     }
 
+    if (argument.startsWith("--from=")) {
+      options.fromDir = argument.slice("--from=".length);
+      continue;
+    }
+
+    if (argument === "--from") {
+      const value = argv[index + 1];
+      if (value === undefined || value.startsWith("--")) {
+        throw new Error(
+          "--from needs a directory holding v1/ and v2/full_spec.yaml.",
+        );
+      }
+      options.fromDir = value;
+      index += 1;
+      continue;
+    }
+
     throw new Error(
-      `Unrecognized argument \`${argument}\`. Valid flags are --bundle <path>, --force and --best-effort.`,
+      `Unrecognized argument \`${argument}\`. Valid flags are --bundle <path>, --from <dir>, --force and --best-effort.`,
     );
   }
 
+  if (options.fromDir !== null && options.bundlePath !== null) {
+    throw new Error("Pass either --from or --bundle, not both.");
+  }
   return options;
 }
 

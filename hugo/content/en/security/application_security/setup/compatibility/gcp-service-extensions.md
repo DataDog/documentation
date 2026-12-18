@@ -30,8 +30,6 @@ The Datadog Service Extensions callout supports the processing of request and re
 
 ## App and API Protection GCP Service Extensions support
 
-<div class="alert alert-info">App and API Protection GCP Service Extensions is in Preview.</div>
-
 <div class="alert alert-info">If you would like to see support added for any of
 the unsupported capabilities, let us know! Fill out <a
 href="https://forms.gle/gHrxGQMEnAobukfn7">this short form to send

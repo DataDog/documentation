@@ -202,18 +202,6 @@ Lists available metrics, with options for filtering and metadata.
 - List CPU-related metrics for our infrastructure.
 - Find metrics tagged with `service:api`.
 
-### `search_datadog_entities`
-*Toolset: **core***\
-*Permissions Required: `Service Catalog Read`*\
-Searches Datadog's Catalog for service identity, ownership and upstream and downstream dependencies.
-
-- Find services related to payment processing.
-- List services owned by the platform team.
-- Show me all upstream services that call the checkout service.
-- What downstream services does the payment API depend on?
-
-<div class="alert alert-info"><code>search_datadog_services</code> and <code>search_datadog_service_dependencies</code> tools are deprecated, use <code>search_datadog_entities</code> instead.</div>
-
 ### `search_datadog_spans`
 *Toolset: **core***\
 *Permissions Required: `APM Read`*\
@@ -1319,6 +1307,89 @@ Retrieves full details of a specific Data Observability recommendation by ID, in
 
 - Get the details of recommendation `abc123`.
 
+## Data Streams Monitoring
+
+Tools for [Data Streams Monitoring][151], including inspecting Kafka topic, broker, and client configurations; browsing Schema Registry schemas; reading messages; and creating, updating, and deleting topics.
+
+To use these tools, set up [Kafka Console](/data_streams/kafka/setup/). The `read_kafka_messages`, `create_kafka_topic`, `update_kafka_topic_config`, and `delete_kafka_topic` tools run actions on your Kafka cluster through the Datadog Agent. To use them, follow the steps in [Enable Kafka actions](/data_streams/kafka/setup/#enable-kafka-actions).
+
+### `list_kafka_topic_configs`
+*Toolset: **data-streams***\
+*Permissions Required: `APM Read`*\
+Lists Kafka topic configuration overrides for a cluster, such as `cleanup.policy`, `retention.ms`, and `max.message.bytes`. You can optionally filter to a single topic. Use this to check whether topic-level settings explain producer or consumer behavior.
+
+- Show me the topic config for `checkout-orders`.
+- What is the retention setting on the orders Kafka topic?
+- Compare `max.message.bytes` across all topics in the payments cluster.
+
+### `list_kafka_broker_configs`
+*Toolset: **data-streams***\
+*Permissions Required: `APM Read`*\
+Lists Kafka broker-level configuration for a cluster, optionally filtered to a single broker. Use this to inspect broker tuning when consumers across multiple topics are affected.
+
+- Show me the broker configs for my Kafka cluster.
+- What's the `num.io.threads` setting on broker 3?
+- Compare broker configs between two clusters.
+
+### `get_kafka_client_configs`
+*Toolset: **data-streams***\
+*Permissions Required: `APM Read`*\
+Returns Kafka client (producer and consumer) configurations for a cluster, including consumer-group settings and client-side tuning.
+
+- Show me the consumer config for service `checkout-api` on the payments cluster.
+- What's the `session.timeout.ms` for consumer group `orders-processor`?
+- Compare producer configs across services on my Kafka cluster.
+
+### `list_all_kafka_schemas`
+*Toolset: **data-streams***\
+*Permissions Required: `APM Read`*\
+Lists all subjects for a cluster's Schema Registry. Use this when you don't know which subject name to inspect.
+
+- List all Schema Registry subjects.
+- What schemas are registered for the orders topic?
+
+### `get_subject_kafka_schemas`
+*Toolset: **data-streams***\
+*Permissions Required: `APM Read`*\
+Returns all schema versions for a single Schema Registry subject (schema body, ID, version, and references). Use this after `list_all_kafka_schemas` to inspect the version history of a specific subject.
+
+- Show every version of the `orders-value` schema.
+- What changed in the latest version of the `payments-key` schema?
+- Get the schema body for `checkout-orders-value` version 7.
+
+### `read_kafka_messages`
+*Toolset: **data-streams***\
+*Permissions Required: `APM Read` and `Data Streams Monitoring Capture Messages`*\
+Reads messages from a Kafka cluster and topic, optionally from a single partition, through the Datadog Agent. The tool sends the request to the Agent through Remote Configuration and waits for the response. This tool is rate-limited to 10 calls per minute per user. Use this to inspect message payloads when investigating poison messages or stuck consumer offsets.
+
+- What are the last messages on topic `checkout-orders`?
+- Show me the most recent payloads produced to the orders Kafka topic.
+- Read the message at offset 12345 on partition 3 of the `payments` topic.
+
+### `create_kafka_topic`
+*Toolset: **data-streams***\
+*Permissions Required: `APM Read` and `Data Streams Monitoring Kafka Create Topic`*\
+Creates a Kafka topic on a cluster through the Datadog Agent, with the partition count, replication factor, and optional topic-level settings that you specify, such as retention and cleanup policy. Settings you don't specify use the broker defaults. The tool summarizes the request and requires explicit confirmation before it creates the topic. Requires Datadog Agent 7.78 or later.
+
+- Create a topic named `orders-v2` on the payments cluster with 6 partitions and replication factor 3.
+- Create a compacted topic `user-profiles` with 7-day retention.
+
+### `update_kafka_topic_config`
+*Toolset: **data-streams***\
+*Permissions Required: `APM Read` and `Data Streams Monitoring Kafka Configure Topic`*\
+Changes topic-level settings on an existing Kafka topic through the Datadog Agent, such as `retention.ms`, `cleanup.policy`, and `max.message.bytes`. Settings you don't specify keep their current values. Lowering retention or changing the cleanup policy can delete messages. The tool requires explicit confirmation before it applies the change. Requires Datadog Agent 7.84 or later.
+
+- Set the retention on `checkout-orders` to 7 days.
+- Change the cleanup policy of `user-profiles` to `compact`.
+
+### `delete_kafka_topic`
+*Toolset: **data-streams***\
+*Permissions Required: `APM Read` and `Data Streams Monitoring Kafka Delete Topic`*\
+Permanently deletes a Kafka topic and all of its messages through the Datadog Agent. This action cannot be undone. The tool requires explicit confirmation of the exact topic and cluster before it deletes anything. Requires Datadog Agent 7.78 or later.
+
+- Delete the topic `legacy-events` on the payments cluster.
+- Remove the unused `orders-test` topic.
+
 ## Database Monitoring
 
 Tools for interacting with [Database Monitoring][26].
@@ -1537,7 +1608,7 @@ Deletes a derived metric definition. Deleting a definition can break dashboards,
 Tools for searching and reading published Datadog documentation, with source URLs your agent can cite.
 
 ### `search_datadog_documentation`
-*Toolset: **documentation***\
+*Toolsets: **core**, **documentation***\
 *Permissions Required: None*\
 Searches published Datadog documentation and returns up to 10 matching passages with links to their source pages. Returns source passages, not a generated answer. Supports English, French, Japanese, Korean, and Spanish. Other languages return no results. Search uses AI models to match by meaning. If your organization has [disabled AI providers][92], search matches by keyword only.
 
@@ -1546,7 +1617,7 @@ Searches published Datadog documentation and returns up to 10 matching passages 
 - Which Datadog Agent settings control container log collection?
 
 ### `read_datadog_documentation`
-*Toolset: **documentation***\
+*Toolsets: **core**, **documentation***\
 *Permissions Required: None*\
 Reads a full Datadog documentation page from a `docs.datadoghq.com` URL or a document ID returned by `search_datadog_documentation`. Reads long pages in parts. Site-specific values, such as endpoints, appear as placeholders like `<YOUR_MCP_SERVER_ENDPOINT>`.
 
@@ -2137,9 +2208,34 @@ Follows one GPU kernel of a training or inference workload over time, through th
 - Has this attention kernel gotten slower over the past day?
 - Show me the p99 duration of this kernel over time.
 
+## Internal Developer Portal
+
+Tools for the [Internal Developer Portal][152], including searching the entities in Datadog's Catalog and discovering the entity kinds, attributes, and relationships that each kind supports.
+
+### `get_datadog_entity_schema`
+*Toolset: **idp***\
+*Permissions Required: `Service Catalog Read`*\
+Lists the entity kinds in Datadog's Catalog that you can search, or describes one kind's attributes, relationships, and supported filters. Use it before `search_datadog_entities` to find the exact field and relationship names to query.
+
+- What kinds of entities can be searched in the catalog?
+- What attributes and relationships does the service kind have?
+- Which fields can be filtered on for the team kind?
+
+### `search_datadog_entities`
+*Toolsets: **core**, **idp***\
+*Permissions Required: `Service Catalog Read`*\
+Searches Datadog's Catalog for service identity, ownership and upstream and downstream dependencies.
+
+- Find services related to payment processing.
+- List services owned by the platform team.
+- Show me all upstream services that call the checkout service.
+- What downstream services does the payment API depend on?
+
+<div class="alert alert-info"><code>search_datadog_services</code> and <code>search_datadog_service_dependencies</code> tools are deprecated, use <code>search_datadog_entities</code> instead.</div>
+
 ## Investigations
 
-Tools for triggering, searching, and steering [Bits Investigation][76] investigations for monitor alerts, incidents, and general troubleshooting, and for managing [Bits Detection][111] scopes that triage and investigate alerts automatically.
+Tools for triggering, searching, and steering [Bits Investigation][76] investigations and for searching and retrieving [Bits Autonomous Operations][153] runs. Manage [Autonomous Ops scopes][111] that triage and investigate alerts automatically.
 
 ### `trigger_bits_ai_investigation`
 *Toolset: **investigator***\
@@ -2197,33 +2293,57 @@ Sends a steering message to a running Bits AI investigation to correct, redirect
 - Tell the running investigation to focus on the database layer instead.
 - Redirect investigation `abc-123-def` to also check recent deployments.
 
+### `search_bits_autonomous_ops_runs`
+*Toolset: **investigator***\
+*Permissions Required: `Bits Investigations Read`*\
+Searches Autonomous Ops runs. Each run groups the triage, investigation, and remediation agent runs for an issue. Supports free-text queries, filters such as service, monitor ID, scope ID, and status, and a creation-time range. Returns run summaries, newest first, with IDs, statuses, tags, timestamps, and summaries of their agent runs. Use `get_bits_autonomous_ops_run` with a result's `id` to retrieve additional run metadata and artifact IDs.
+
+Supported `status` filter values are `in_progress`, `needs_review`, `resolved`, and `required_no_action`.
+
+- Show Autonomous Ops runs for `service:checkout` from the past 24 hours.
+- Find Autonomous Ops runs with `status:needs_review`.
+- Find Autonomous Ops runs containing an investigation for monitor `12345`.
+
+### `get_bits_autonomous_ops_run`
+*Toolset: **investigator***\
+*Permissions Required: `Bits Investigations Read`*\
+Retrieves an Autonomous Ops run's status, active agent run, timestamps, tags, and its triage, investigation, and remediation agent runs. Provide the run's UUID as `autonomous_ops_run_id`.
+
+This tool returns run metadata and summaries. For detailed investigation or remediation results, call `get_bits_ai_investigation` with `investigation_id` set to the agent run's `artifact_id`, not the Autonomous Ops run ID or a triage run ID.
+
+The `resolved` and `required_no_action` statuses indicate that all agent runs in the Autonomous Ops run have finished, including any that failed or were canceled. They don't mean that the underlying issue is fixed.
+
+- Show the status and agent runs for Autonomous Ops run `<AUTONOMOUS_OPS_RUN_ID>`.
+- Which agent is active in this Autonomous Ops run?
+- Retrieve the investigation findings for this Autonomous Ops run.
+
 ### `list_bits_detection_scopes`
 *Toolset: **investigator***\
 *Permissions Required: `Bits Investigations Read`*\
-Lists the Bits Detection scopes that triage alerts, including each scope's query and triage policy. Optionally checks whether a specific alert is covered by an existing scope without returning the full scope list.
+Lists the Autonomous Ops scopes that triage alerts, including each scope's query and triage policy. Optionally checks whether a specific alert is covered by an existing scope without returning the full scope list.
 
-- List the Bits Detection scopes in my organization.
+- List the Autonomous Ops scopes in this organization.
 
 ### `get_bits_detection_scope`
 *Toolset: **investigator***\
 *Permissions Required: `Bits Investigations Read`*\
-Retrieves a Bits Detection scope's query and triage policy. Use `list_bits_detection_scopes` to find the scope's ID.
+Retrieves an Autonomous Ops scope's query and triage policy. Use `list_bits_detection_scopes` to find the scope's ID.
 
-- Show me the details of the Bits Detection scope for the `payments` team.
-- What is the triage policy for this Bits Detection scope?
+- Show the details of the Autonomous Ops scope for the `payments` team.
+- What is the triage policy for this Autonomous Ops scope?
 
 ### `preview_bits_detection_scope`
 *Toolset: **investigator***\
 *Permissions Required: `Bits Investigations Read` and `Monitors Read`*\
 Previews which existing monitors match a scope query, along with the number of alerts from the past seven days. This tool does not save a scope. Use it before `enable_bits_detection_scope` to confirm what a scope matches.
 
-- Preview which monitors a Bits Detection scope for `team:payments` would match.
+- Preview which monitors an Autonomous Ops scope for `team:payments` would match.
 - How many alerts did monitors tagged `team:checkout` send in the past week?
 
 ### `enable_bits_detection_scope`
 *Toolset: **investigator***\
 *Permissions Required: `Bits Investigations Read`, `Bits Investigations Write`, and `Monitors Write`*\
-Creates a Bits Detection scope that triages and automatically investigates alerts from a Slack channel or from monitors that match specific tags. Use `preview_bits_detection_scope` first to confirm what the scope matches, and `resolve_bits_detection_slack_channel` to find a Slack channel's notification handle.
+Creates an Autonomous Ops scope that triages and automatically investigates alerts from a Slack channel or from monitors that match specific tags. Use `preview_bits_detection_scope` first to confirm what the scope matches, and `resolve_bits_detection_slack_channel` to find a Slack channel's notification handle.
 
 - Triage and investigate alerts posted to the `#checkout-alerts` Slack channel.
 - Create a scope that triages alerts from monitors tagged `team:payments`.
@@ -2231,24 +2351,24 @@ Creates a Bits Detection scope that triages and automatically investigates alert
 ### `update_bits_detection_scope`
 *Toolset: **investigator***\
 *Permissions Required: `Bits Investigations Read`, `Bits Investigations Write`, and `Monitors Write`*\
-Replaces a Bits Detection scope's query and triage policy. Fields you omit reset to their defaults, so include any existing policy settings you want to keep. Use `get_bits_detection_scope` to read the current settings first.
+Replaces an Autonomous Ops scope's query and triage policy. Fields you omit reset to their defaults, so include any existing policy settings you want to keep. Use `get_bits_detection_scope` to read the current settings first.
 
-- Update the Bits Detection scope for `team:payments` to also triage alerts from monitors tagged `team:billing`.
+- Update the Autonomous Ops scope for `team:payments` to also triage alerts from monitors tagged `team:billing`.
 
 ### `disable_bits_detection_scope`
 *Toolset: **investigator***\
 *Permissions Required: `Bits Investigations Read`, `Bits Investigations Write`, and `Monitors Write`*\
-Deletes a Bits Detection scope and its triage configuration.
+Deletes an Autonomous Ops scope and its triage configuration.
 
 - Stop triaging alerts from the `#checkout-alerts` Slack channel.
-- Remove the Bits Detection scope for monitors tagged `team:legacy-api`.
+- Remove the Autonomous Ops scope for monitors tagged `team:legacy-api`.
 
 <div class="alert alert-warning">This tool deletes the scope's configuration. Confirm the scope before your agent disables it.</div>
 
 ### `resolve_bits_detection_slack_channel`
 *Toolset: **investigator***\
 *Permissions Required: `User Access Read`*\
-Resolves a Slack channel name to its Datadog notification handle for use as a Bits Detection notification destination. If the channel name exists in more than one Slack workspace, the tool returns all matching handles.
+Resolves a Slack channel name to its Datadog notification handle for use as an Autonomous Ops notification destination. If the channel name exists in more than one Slack workspace, the tool returns all matching handles.
 
 - Find the Datadog notification handle for the `#checkout-alerts` Slack channel.
 - Which Slack workspaces have a channel named `#payments-oncall`?
@@ -3121,7 +3241,16 @@ Creates a new reference table. Supports two modes: `LOCAL_FILE` creates an empty
 
 ## Remote Actions
 
-Tools for running read-only diagnostics on hosts instrumented with the Datadog Agent. Commands reach the host through the Private Action Runner (PAR) using a [restricted shell interpreter][63]. All commands run as safe Go builtins with no write access, no external binary execution, and no network egress. The allowed command list is controlled per Agent version from the Datadog backend.
+Tools for inspecting and remediating hosts and Kubernetes clusters instrumented with the Datadog Agent, through the Private Action Runner (PAR).
+
+- Read-only shell commands use a [restricted shell interpreter][63] that runs safe Go builtins, with no write access, no external binary execution, and no network egress.
+- Remediation shell commands can change the state of the host.
+- Agent status, configuration, diagnostics, and DogStatsD context dumps run through the Agent's co-located PAR.
+- Kubernetes resource and event reads go through the Datadog Cluster Agent's PAR.
+
+The allowed command list is controlled per Agent version from the Datadog backend.
+
+<div class="alert alert-info">Of the tools in this section, the PAR allows only the read-only shell, Agent status, Agent configuration, and Agent diagnostics actions by default. To use the other tools, add their actions to <code>private_action_runner.actions_allowlist</code> on the Agent or Cluster Agent. For details, see <a href="/actions/private_actions/set_up_agent_based/#change-the-allowlist">Change the allowlist</a>.</div>
 
 ### `datadog_remote_action_restricted_shell_run_command`
 *Toolset: **remote-actions***\
@@ -3131,6 +3260,71 @@ Runs a read-only shell command on a specified host. Supported commands include: 
 - Show me the last 100 lines of the Datadog Agent log on host `prod-web-01`.
 - Find all ERROR entries in `/var/log/app/` on host `db-replica-3` from the last hour.
 - Get the contents of `/etc/datadog-agent/datadog.yaml` on host `prod-worker-07`.
+
+### `datadog_remote_action_restricted_shell_run_remediation_command`
+*Toolset: **remote-actions***\
+*Tool status: **Preview***\
+*Permissions Required: `Connections Resolve` and `Private Action Runner Contribute`*\
+Runs a remediation shell command on a host through the Private Action Runner, for commands that change the state of the host, such as restarting a service, deleting a file, or applying a configuration change. Returns the command's exit code, standard output, and standard error.
+
+The command runs in the same sandbox as the read-only tool: only the commands and paths allowed by the Datadog backend, narrowed by any local allowlists on the Agent. The PAR does not allow this action by default. Add `com.datadoghq.remoteaction.rshell.runRemediationCommand` to `private_action_runner.actions_allowlist` to enable it. Datadog does not ask for confirmation before it runs the command. The tool is marked as destructive, so your MCP client can ask you to confirm each call.
+
+- Restart the `datadog-agent` service on host `prod-web-01`.
+- Apply the updated `log_level` setting by restarting the Agent on host `db-replica-3`.
+
+### `datadog_remote_action_kube_get_resource_command`
+*Toolset: **remote-actions***\
+*Tool status: **Preview***\
+*Permissions Required: `Connections Resolve` and `Private Action Runner Contribute`*\
+Gets a Kubernetes resource through the Datadog Cluster Agent running in the cluster, and returns the resource manifest. Use an empty namespace for cluster-wide resources and an empty group for core Kubernetes resources. Requires `com.datadoghq.kubernetes.customresources.getCustomObject` in the Cluster Agent's `private_action_runner.actions_allowlist`.
+
+- Get the `deployment` named `web` in the `prod` namespace in cluster `prod-us1`.
+- Show the manifest for the `node` named `ip-10-0-1-5` in cluster `prod-us1`.
+
+### `datadog_remote_action_kube_get_event_command`
+*Toolset: **remote-actions***\
+*Tool status: **Preview***\
+*Permissions Required: `Connections Resolve` and `Private Action Runner Contribute`*\
+Gets a Kubernetes event through the Datadog Cluster Agent running in the cluster, and returns the event manifest. Provide the event's namespace; events about cluster-scoped resources, such as nodes, are usually in the `default` namespace. Requires `com.datadoghq.kubernetes.core.getEvent` in the Cluster Agent's `private_action_runner.actions_allowlist`.
+
+- Get the Kubernetes event `web-5f8-evicted` in the `prod` namespace in cluster `prod-us1`.
+
+### `datadog_remote_action_agent_get_status`
+*Toolset: **remote-actions***\
+*Tool status: **Preview***\
+*Permissions Required: `Connections Resolve` and `Private Action Runner Contribute`*\
+Returns the status of the Datadog Agent on a host, through its co-located Private Action Runner. You can restrict the output to a single status section.
+
+- Show the Datadog Agent status on host `prod-web-01`.
+- Get the `collector` status section for the Agent on host `db-replica-3`.
+
+### `datadog_remote_action_agent_get_diagnose`
+*Toolset: **remote-actions***\
+*Tool status: **Preview***\
+*Permissions Required: `Connections Resolve` and `Private Action Runner Contribute`*\
+Runs the Datadog Agent's diagnose suites (read-only self-checks such as connectivity and configuration) on a host, through its co-located Private Action Runner.
+
+- Run the Agent diagnostics on host `prod-web-01`.
+- Diagnose Agent connectivity problems on host `db-replica-3`.
+
+### `datadog_remote_action_agent_get_config`
+*Toolset: **remote-actions***\
+*Tool status: **Preview***\
+*Permissions Required: `Connections Resolve` and `Private Action Runner Contribute`*\
+Returns the resolved configuration of the Datadog Agent on a host, through its co-located Private Action Runner. Returns the full configuration, or a single value when a key is provided.
+
+- Show the full Agent configuration on host `prod-worker-07`.
+- What is `log_level` set to for the Agent on host `prod-web-01`?
+
+### `dump_datadog_agent_dogstatsd_contexts`
+*Toolset: **remote-actions***\
+*Tool status: **Preview***\
+*Permissions Required: `Connections Resolve` and `Private Action Runner Contribute`*\
+Writes the Agent's active DogStatsD contexts to a compressed file in the Agent's run directory and returns the full path of the file on the host. The tool does not return the file contents. Requires `com.datadoghq.remoteaction.datadogagent.dumpDogstatsdContexts` in `private_action_runner.actions_allowlist`.
+
+<div class="alert alert-warning">The dump can contain sensitive tag values, and DogStatsD metric processing pauses briefly while the dump runs.</div>
+
+- Dump the active DogStatsD contexts on host `prod-web-01`.
 
 ## RUM
 
@@ -3837,6 +4031,24 @@ Permanently deletes a Datadog spreadsheet by ID. This action cannot be undone. U
 - Remove my last created spreadsheet.
 - Remove spreadsheet with ID "abee1403-badb-445f-acd5-38a2b8e17f78".
 
+## Signals
+
+Tools for retrieving Watchdog stories and monitor alert histories for a service.
+
+### `get_signals_for_scope`
+*Toolset: **signals***\
+*Permissions Required: `Events Read`, `Timeseries Query`, and `Monitors Read`*\
+Retrieves Watchdog stories and monitor alert histories for one service. Results cover only that service, not its upstream or downstream services. Specify `service`, and optionally filter by `env` and additional `tags`.
+
+- Show Watchdog stories and monitor alert histories for the checkout service in prod over the last hour.
+- Investigate the payments service from 09:00 to 10:00 UTC today, filtered by `team:payments`.
+
+**Time windows**: `from` and `to` accept ISO 8601 or relative times, and default to `now-4h` and `now`. A past time window returns data as it exists at request time, not as it existed during that window. Stories can include later updates, resolution times, and observations. Stories older than six months aren't available. Monitor histories can include the preceding alert state, using a one-hour lookback.
+
+**Partial results and access**: An empty result can mean that a data source failed, not that no signals exist. Check `stories_error` and `monitors_error` before interpreting empty results. The response includes only monitors you have permission to view, based on each monitor's current tags. Monitors you can't view, and their histories, are omitted. If the tool can't determine whether you can view a monitor, it omits the monitor and sets `monitors_error`. Stories built from logs appear only if you can read all of their log indexes and your log access has no restriction queries.
+
+**Output limits**: `max_tokens` sets an approximate token budget for the response. The default is 10,000, and the maximum is 20,000. If the response exceeds the budget, `metadata.is_truncated` is `true`, and `stories_omitted` and `monitors_omitted` count the items left out. These counts don't include monitors omitted for access reasons. To get more results, narrow the service filters or time window, or increase `max_tokens`. The tool does not support pagination.
+
 ## Software Delivery
 
 Tools for interacting with Software Delivery ([CI Visibility][48], [Test Optimization][24], [Code Coverage][65], [DORA metrics][66], and [Deployment Gates][2]).
@@ -4336,7 +4548,7 @@ Cancels a workflow run in progress. Invoke this tool only when the user intends 
 [56]: /account_management/rbac/permissions/
 [57]: /notebooks/
 [58]: /real_user_monitoring/
-[59]: /real_user_monitoring/rum_without_limits/
+[59]: /real_user_monitoring/retain_and_recover_valuable_sessions/
 [60]: /security/detection_rules/
 [61]: /security/suppressions/
 [62]: /experiments/
@@ -4350,7 +4562,7 @@ Cancels a workflow run in progress. Invoke this tool only when the user intends 
 [70]: /data_observability/
 [71]: /account_management/audit_trail/
 [72]: /actions/forms/
-[73]: /real_user_monitoring/operations_monitoring/
+[73]: /real_user_monitoring/track_critical_operations/
 [74]: /sheets/
 [75]: /bits_ai/bits_chat/
 [76]: /bits_ai/bits_investigation/
@@ -4375,7 +4587,7 @@ Cancels a workflow run in progress. Invoke this tool only when the user intends 
 [95]: /logs/log_configuration/archives/
 [96]: /metrics/derived-metrics/
 [97]: /infrastructure/process/
-[98]: /real_user_monitoring/rum_without_limits/retention_filters/#cross-product-retention-filters
+[98]: /real_user_monitoring/retain_and_recover_valuable_sessions/configure_retention_filters/#cross-product-retention-filters
 [99]: /account_management/billing/ai_credits/
 [100]: /integrations/kubernetes_audit_logs/
 [101]: /gpu_monitoring/
@@ -4388,7 +4600,7 @@ Cancels a workflow run in progress. Invoke this tool only when the user intends 
 [108]: /security/cloud_siem/detect_and_monitor/migrate_detection_rules/#bulk-migrate-detection-rules-in-the-ui
 [109]: /containers/monitoring/amazon_elastic_container_explorer/
 [110]: /containers/amazon_ecs/
-[111]: /bits_ai/bits_detection/
+[111]: /bits_ai/bits_autonomous_operations/#scopes
 [112]: /bits_ai/bits_remediation/guardrails/
 [113]: /tracing/trace_collection/runtime_config/
 [114]: /tracing/trace_pipeline/adaptive_sampling/
@@ -4397,6 +4609,9 @@ Cancels a workflow run in progress. Invoke this tool only when the user intends 
 [142]: /cloudcraft/
 [149]: /mcp_server/code_execution/#review-and-retry-write-operations-safely
 [150]: /mcp_server/code_execution/#what-the-sandbox-can-access
+[151]: /data_streams/
+[152]: /internal_developer_portal/
+[153]: /bits_ai/bits_autonomous_operations/
 
 ## Further reading
 

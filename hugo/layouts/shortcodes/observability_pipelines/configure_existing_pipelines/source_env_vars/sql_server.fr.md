@@ -1,0 +1,9 @@
+- Chaîne de connexion ADO.NET :
+    - La chaîne de connexion ADO.NET qui contient les paramètres nécessaires, tels que le host, le port, le nom de la base de données et les informations d'identification, pour se connecter à une base de données.
+    - La variable d'environnement par défaut est `DD_OP_SOURCE_DATABASE_CONNECTION_STRING`.
+- Mot de passe du certificat client Azure pour la méthode d'authentification par certificat client :
+    - Le mot de passe du fichier de certificat PKCS12 si le certificat est protégé par un mot de passe.
+    - La variable d'environnement par défaut est `DD_OP_SOURCE_DATABASE_CERTIFICATE_PASSWORD`.
+- Secret client Azure pour la méthode d'authentification par secret client :
+    - Le secret client de votre application Microsoft Entra.
+    - La variable d'environnement par défaut est `DD_OP_SOURCE_DATABASE_CLIENT_SECRET`.
