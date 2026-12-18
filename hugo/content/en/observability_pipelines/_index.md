@@ -94,12 +94,14 @@ With out-of-the-box templates, you can build pipelines that redact sensitive dat
 
 ## Key components
 
+You build pipelines in Datadog, and the Observability Pipelines Worker runs them in your environment. The Worker pulls its pipeline configuration from Datadog and processes your data locally. See [How Observability Pipelines Works][8] for details.
+
 ### Observability Pipelines Worker
 
-The Observability Pipelines Worker runs within your infrastructure to aggregate, process, and route data.
+The Observability Pipelines Worker (OPW) is software that you install and run within your infrastructure to aggregate, process, and route data.
 
 <div class="alert alert-info">
-Datadog recommends you update Observability Pipelines Worker (OPW) with every minor and patch release, or, at a minimum, monthly. <br><br> Upgrading to a major OPW version and keeping it updated is the only supported way to get the latest OPW functionality, fixes, and security updates. See <a href="/observability_pipelines/configuration/install_the_worker/#upgrade-the-worker">Upgrade the Worker</a> to update to the latest Worker version</a>.
+Datadog recommends that you update the Observability Pipelines Worker with every minor and patch release, or, at a minimum, monthly. <br><br> Upgrading to a major OPW version and keeping it updated is the only supported way to get the latest OPW functionality, fixes, and security updates. See <a href="/observability_pipelines/configuration/install_the_worker/#upgrade-the-worker">Upgrade the Worker</a> to update to the latest Worker version.
 </div>
 
 ### Observability Pipelines UI
@@ -167,3 +169,4 @@ See [Explore templates][7] for more information.
 [5]: /observability_pipelines/configuration/install_the_worker/
 [6]: /observability_pipelines/configuration/set_up_pipelines/
 [7]: /observability_pipelines/configuration/explore_templates/
+[8]: /observability_pipelines/how_observability_pipelines_works/
