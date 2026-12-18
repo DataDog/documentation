@@ -35,7 +35,9 @@ async function renderComponent(props: {
   showExampleTitles?: boolean;
 }) {
   const container = await createContainer();
-  return container.renderToString(ApiRequestBodyTabs, { props });
+  return container.renderToString(ApiRequestBodyTabs, {
+    props: { id: "test", ...props },
+  });
 }
 
 describe("ApiRequestBodyTabs (astro)", () => {

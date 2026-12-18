@@ -10,7 +10,6 @@ import {
 } from "@lib/api/markdownRenderer";
 import styles from "./ApiResponse.module.css";
 import { classListFactory } from "@lib/cssUtils/classListFactory";
-import { generateElementId } from "@lib/componentUtils/generateElementId";
 import { useTranslations } from "@lib/i18n/i18n";
 
 const cl = classListFactory(styles);
@@ -37,13 +36,14 @@ const contentTypeLabel = (contentType: string) =>
 const NO_RESPONSE_BODY_LABEL = "No response body";
 
 interface Props {
+  /** Root id, unique on the page. Ids inside the component build on it. */
+  id: string;
   responses: ResponseData[];
 }
 
-const { responses } = Astro.props;
+const { id: outerGroupId, responses } = Astro.props;
 const translate = useTranslations(Astro.currentLocale);
 
-const outerGroupId = generateElementId("api-response");
 const outerLabels = responses.map((r) => r.statusCode);
 const outerPanelIds = responses.map((_, i) => `${outerGroupId}-panel-${i}`);
 const innerPanelIds = responses.map((_, i) => [
@@ -116,6 +116,7 @@ const innerPanelIds = responses.map((_, i) => [
                       )}
                       {hasSchema && (
                         <ApiSchemaTable
+                          id={`${outerGroupId}-schema-${i}`}
                           fields={r.schema!}
                           nameColumnLabel="field"
                         />
@@ -149,7 +150,11 @@ const innerPanelIds = responses.map((_, i) => [
                 )}
 
                 {!showInnerTabs && hasSchema && (
-                  <ApiSchemaTable fields={r.schema!} nameColumnLabel="field" />
+                  <ApiSchemaTable
+                    id={`${outerGroupId}-schema-${i}`}
+                    fields={r.schema!}
+                    nameColumnLabel="field"
+                  />
                 )}
 
                 {!showInnerTabs &&

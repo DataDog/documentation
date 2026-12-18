@@ -36,7 +36,9 @@ async function renderTable(props: {
     renderer: preactRenderer,
     name: "@astrojs/preact",
   });
-  return container.renderToString(ApiSchemaTable, { props });
+  return container.renderToString(ApiSchemaTable, {
+    props: { id: "test", ...props },
+  });
 }
 
 describe("ApiSchemaTable type column", () => {

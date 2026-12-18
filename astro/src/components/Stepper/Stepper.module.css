@@ -49,7 +49,7 @@
   top: 0;
   bottom: 0;
   width: var(--stepper-line-width);
-  background-color: var(--color-border);
+  background-color: var(--color-border-dark);
 }
 
 /* Numbered circle. Uses data-step-number (set server-side) rather than a CSS
@@ -63,6 +63,9 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  /* Keeps the circle round: padding-bottom nudges the number up inside it
+     rather than making it taller, as on Hugo. */
+  box-sizing: border-box;
   width: var(--stepper-circle-size);
   height: var(--stepper-circle-size);
   border-radius: 50%;
@@ -117,14 +120,23 @@
 }
 
 .stepper__step-title {
+  /* When the controller scrolls to a step, land the title a little below the
+     page's scroll-padding-top (the fixed header), so more of the previous
+     step stays in view, as on Hugo. */
+  scroll-margin-top: var(--space-md);
   display: block;
-  margin: 0;
   padding: var(--stepper-title-pad-top) 0;
   font-size: var(--font-size-base);
   font-weight: 600;
   line-height: var(--stepper-circle-size);
   cursor: pointer;
   user-select: none;
+}
+
+/* Beats the Cdocs page's `.cdoc h2 { margin-top }`, which would push an h2
+   step title (`level="h2"`) down out of line with its circle. */
+.stepper .stepper__step-title {
+  margin: 0;
 }
 
 .stepper--all-expanded .stepper__step-title {
@@ -234,7 +246,6 @@
 .stepper__btn .stepper__btn-icon {
   display: none;
   position: relative;
-  top: 8px;
 }
 
 .stepper__btn-icon svg {
@@ -243,6 +254,16 @@
 }
 
 @media (max-width: 479px) {
+  /* An icon-only button has no text baseline to share with the title, so
+     center it on the title's first line instead: the row starts below the
+     title's top padding and is one title line tall. */
+  .stepper__viz-controls {
+    align-self: flex-start;
+    align-items: center;
+    height: var(--stepper-circle-size);
+    margin-top: var(--stepper-title-pad-top);
+  }
+
   .stepper__btn .stepper__btn-icon {
     display: inline-block;
     left: 9px;

@@ -6,7 +6,7 @@ import { CollapseToggle, type CollapseToggleLabels } from "./CollapseToggle";
 import { resolveShikiLanguage } from "./resolveShikiLanguage";
 import styles from "./CodeBlock.module.css";
 import { classListFactory } from "@lib/cssUtils/classListFactory";
-import { generateElementId } from "@lib/componentUtils/generateElementId";
+import { contentElementId } from "@lib/componentUtils/elementIds";
 import { useTranslations } from "@lib/i18n/i18n";
 
 const cl = classListFactory(styles);
@@ -42,7 +42,11 @@ if (content) {
   }
 }
 
-const codeBlockId = generateElementId("code-block");
+const codeBlockId = contentElementId(
+  Astro.locals,
+  "code-block",
+  `${language ?? ""}\0${filename ?? ""}\0${content}`,
+);
 const contentId = `${codeBlockId}-content`;
 const containerClass = wrap
   ? cl("code-block", "code-block--wrap")

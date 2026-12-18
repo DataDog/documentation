@@ -38,7 +38,9 @@ async function createContainer() {
 
 async function renderComponent(props: { examples: CodeExampleSet[] }) {
   const container = await createContainer();
-  return container.renderToString(ApiCodeExample, { props });
+  return container.renderToString(ApiCodeExample, {
+    props: { id: "test", ...props },
+  });
 }
 
 describe("ApiCodeExample (astro)", () => {

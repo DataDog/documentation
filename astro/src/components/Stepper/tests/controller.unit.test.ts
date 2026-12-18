@@ -1,12 +1,14 @@
 // @vitest-environment happy-dom
-import { describe, it, expect, afterEach, beforeEach } from "vitest";
+import { describe, it, expect, afterEach, beforeEach, vi } from "vitest";
 import { render, cleanup } from "@testing-library/preact";
 import userEvent from "@testing-library/user-event";
 import { h } from "preact";
 import { StepperController } from "../StepperController";
+import { hashContent } from "@lib/componentUtils/elementIds";
 
 afterEach(() => {
   cleanup();
+  vi.restoreAllMocks();
   document.body.innerHTML = "";
   localStorage.clear();
 });
@@ -22,9 +24,9 @@ beforeEach(() => {
 function mountStepper(
   id: string,
   stepCount: number,
-  options: { open?: boolean; withFinished?: boolean } = {},
+  options: { open?: boolean; withFinished?: boolean; titles?: string[] } = {},
 ) {
-  const { open = false, withFinished = false } = options;
+  const { open = false, withFinished = false, titles } = options;
 
   const root = document.createElement("div");
   root.id = id;
@@ -50,7 +52,7 @@ function mountStepper(
 
     const title = document.createElement("h3");
     title.className = "stepper__step-title";
-    title.textContent = `Step ${i + 1}`;
+    title.textContent = titles?.[i] ?? `Step ${i + 1}`;
     step.appendChild(title);
 
     if (isFirst) {
@@ -185,6 +187,89 @@ describe("StepperController — navigation", () => {
   });
 });
 
+describe("StepperController — scrolling", () => {
+  // happy-dom has no layout, so stub each title's position and record scrolls.
+  function stubTitles(steps: HTMLElement[], top: number) {
+    return steps.map((step) => {
+      const title = step.querySelector<HTMLElement>(".stepper__step-title")!;
+      vi.spyOn(title, "getBoundingClientRect").mockReturnValue({
+        top,
+        bottom: top + 24,
+      } as DOMRect);
+      const scrollIntoView = vi.fn();
+      title.scrollIntoView = scrollIntoView;
+      return scrollIntoView;
+    });
+  }
+
+  it("scrolls to the new step's title when it's out of view", async () => {
+    const user = userEvent.setup();
+    const { steps } = mountStepper("scroll-out", 3);
+    const scrolls = stubTitles(steps, -200);
+
+    await user.click(steps[0].querySelector(".stepper__next-btn")!);
+    expect(scrolls[1]).toHaveBeenCalledWith({
+      behavior: "smooth",
+      block: "start",
+    });
+
+    await user.click(steps[1].querySelector(".stepper__prev-btn")!);
+    expect(scrolls[0]).toHaveBeenCalledTimes(1);
+
+    await user.click(steps[2].querySelector(".stepper__step-title")!);
+    expect(scrolls[2]).toHaveBeenCalledTimes(1);
+  });
+
+  it("doesn't scroll when the new step's title is already in view", async () => {
+    const user = userEvent.setup();
+    const { steps } = mountStepper("scroll-in", 3);
+    const scrolls = stubTitles(steps, 100);
+
+    await user.click(steps[0].querySelector(".stepper__next-btn")!);
+    expect(scrolls[1]).not.toHaveBeenCalled();
+  });
+
+  it("counts the page's scroll padding as hidden under the header", async () => {
+    const user = userEvent.setup();
+    const { steps } = mountStepper("scroll-padding", 3);
+    document.documentElement.style.scrollPaddingTop = "150px";
+    const scrolls = stubTitles(steps, 100);
+
+    await user.click(steps[0].querySelector(".stepper__next-btn")!);
+    expect(scrolls[1]).toHaveBeenCalledTimes(1);
+    document.documentElement.style.scrollPaddingTop = "";
+  });
+
+  it("jumps without animation when the reader prefers reduced motion", async () => {
+    const user = userEvent.setup();
+    const { steps } = mountStepper("scroll-reduced", 3);
+    const scrolls = stubTitles(steps, -200);
+    vi.spyOn(window, "matchMedia").mockReturnValue({
+      matches: true,
+    } as MediaQueryList);
+
+    await user.click(steps[0].querySelector(".stepper__next-btn")!);
+    expect(scrolls[1]).toHaveBeenCalledWith({
+      behavior: "auto",
+      block: "start",
+    });
+  });
+
+  it("doesn't scroll on Finish, Start over, or Expand all", async () => {
+    const user = userEvent.setup();
+    const { steps, resetBtn, showAllBtn } = mountStepper("scroll-none", 2, {
+      withFinished: true,
+    });
+    await user.click(steps[0].querySelector(".stepper__next-btn")!);
+    const scrolls = stubTitles(steps, -200);
+
+    await user.click(steps[1].querySelector(".stepper__finish-btn")!);
+    await user.click(resetBtn);
+    await user.click(showAllBtn!);
+    scrolls.forEach((scroll) => expect(scroll).not.toHaveBeenCalled());
+  });
+});
+
 describe("StepperController — finish and reset", () => {
   it("finishing marks all steps completed and reveals the finished + reset regions", async () => {
     const user = userEvent.setup();
@@ -265,9 +350,16 @@ describe("StepperController — expand/collapse all", () => {
   });
 });
 
+// The progress key for a stepper mounted by `mountStepper`, whose step titles
+// are "Step 1", "Step 2", and so on.
+function progressKeyFor(id: string, stepCount: number): string {
+  const titles = Array.from({ length: stepCount }, (_, i) => `Step ${i + 1}`);
+  return `stepper-progress-/guide/:${id}:${hashContent(titles.join("\0"))}`;
+}
+
 describe("StepperController — persistence", () => {
   it("restores the saved active step on remount", () => {
-    const key = "stepper-progress-/guide/:persist";
+    const key = progressKeyFor("persist", 3);
     localStorage.setItem(
       key,
       JSON.stringify({
@@ -283,7 +375,7 @@ describe("StepperController — persistence", () => {
   });
 
   it("restores a finished stepper on remount", () => {
-    const key = "stepper-progress-/guide/:persist-finished";
+    const key = progressKeyFor("persist-finished", 3);
     localStorage.setItem(
       key,
       JSON.stringify({
@@ -310,8 +402,23 @@ describe("StepperController — persistence", () => {
     await user.click(steps[0].querySelector(".stepper__next-btn")!);
 
     const saved = JSON.parse(
-      localStorage.getItem("stepper-progress-/guide/:persist-write")!,
+      localStorage.getItem(progressKeyFor("persist-write", 3))!,
     );
     expect(saved.stepIndex).toBe(1);
+  });
+
+  it("doesn't restore another stepper's progress saved under the same id", async () => {
+    // Same path, id, and step count, different titles: as when a filter
+    // swaps which stepper renders first on the page.
+    const user = userEvent.setup();
+    const first = mountStepper("persist-swap", 3, {
+      titles: ["Install", "Configure", "Verify"],
+    });
+    await user.click(first.steps[0].querySelector(".stepper__next-btn")!);
+    cleanup();
+    document.body.innerHTML = "";
+
+    const { steps } = mountStepper("persist-swap", 3);
+    expect(steps[0].classList.contains("stepper__step--active")).toBe(true);
   });
 });

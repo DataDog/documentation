@@ -4,7 +4,6 @@ import TabPanel from "@components/Tab/TabPanel.astro";
 import ApiSchemaTable from "@components/ApiSchemaTable/ApiSchemaTable.astro";
 import RequestExamples from "./RequestExamples.astro";
 import type { SchemaField } from "@lib/api/schemas/schemaField";
-import { generateElementId } from "@lib/componentUtils/generateElementId";
 
 interface Example {
   name: string;
@@ -13,6 +12,8 @@ interface Example {
 }
 
 interface Props {
+  /** Root id, unique on the page. Ids inside the component build on it. */
+  id: string;
   schema: SchemaField[];
   examples: Example[];
   /** Defaults to titling the examples when there is more than one. */
@@ -20,6 +21,7 @@ interface Props {
 }
 
 const {
+  id: groupId,
   schema,
   examples,
   showExampleTitles = examples.length > 1,
@@ -28,13 +30,16 @@ const {
 const hasSchema = schema.length > 0;
 const hasExamples = examples.length > 0;
 
-const groupId = generateElementId("request-body-tabs");
 const panelIds = [`${groupId}-panel-0`, `${groupId}-panel-1`];
 ---
 
 {
   hasSchema && !hasExamples && (
-    <ApiSchemaTable fields={schema} nameColumnLabel="field" />
+    <ApiSchemaTable
+      id={`${groupId}-schema`}
+      fields={schema}
+      nameColumnLabel="field"
+    />
   )
 }
 
@@ -57,7 +62,11 @@ const panelIds = [`${groupId}-panel-0`, `${groupId}-panel-1`];
       panelIds={panelIds}
     >
       <TabPanel id={panelIds[0]} isActive>
-        <ApiSchemaTable fields={schema} nameColumnLabel="field" />
+        <ApiSchemaTable
+          id={`${groupId}-schema`}
+          fields={schema}
+          nameColumnLabel="field"
+        />
       </TabPanel>
       <TabPanel id={panelIds[1]}>
         <RequestExamples

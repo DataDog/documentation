@@ -2,7 +2,7 @@
 import { CollapseContentController } from "./CollapseContentController";
 import styles from "./CollapseContent.module.css";
 import { classListFactory } from "@lib/cssUtils/classListFactory";
-import { generateElementId } from "@lib/componentUtils/generateElementId";
+import { contentElementId } from "@lib/componentUtils/elementIds";
 import type { HeadingLevel } from "@lib/componentUtils/headingLevels";
 import { renderMarkdownInline } from "@lib/api/markdownRenderer";
 
@@ -21,10 +21,11 @@ const Heading = level;
 // variable" rely on it for inline code.
 const titleHtml = renderMarkdownInline(title);
 
-// The controller scopes its DOM work to the root element's id. Use the
-// author-provided id when present (it also enables hash deep-linking);
-// otherwise generate one so the controller always has a stable handle.
-const rootId = id ?? generateElementId("collapse-content");
+// The controller scopes its DOM work to the root element's id, which also
+// enables hash deep-linking. The Markdoc tag always passes one: the author's,
+// or one numbered in document order. Direct renders without one get an id
+// from the title.
+const rootId = id ?? contentElementId(Astro.locals, "collapse-content", title);
 ---
 
 <details

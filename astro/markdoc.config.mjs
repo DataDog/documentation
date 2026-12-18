@@ -5,7 +5,10 @@ import {
   Markdoc,
 } from "@astrojs/markdoc/config";
 import schema from "./markdoc.schema.mjs";
-import { generateElementId } from "./src/lib/componentUtils/generateElementId.ts";
+import {
+  markdocIdScope,
+  nextElementId,
+} from "./src/lib/componentUtils/elementIds.ts";
 import { syncKeyFromLabel } from "./src/components/Tabs/tabSync.ts";
 import { resolveFenceContent } from "./src/lib/markdoc/resolveFenceContent.ts";
 import { SDK_VERSIONS } from "./src/lib/site/sdkVersions.ts";
@@ -112,7 +115,7 @@ export default defineMarkdocConfig({
       // divs and match them via :global(.tabs__panel) in Tabs.module.css.
       transform(node, config) {
         const tabsRender = config.tags.tabs.render;
-        const groupId = generateElementId("tabs");
+        const groupId = nextElementId(markdocIdScope(config), "tabs");
         const labels = [];
         const panelIds = [];
         const panels = [];
@@ -172,7 +175,7 @@ export default defineMarkdocConfig({
         const stepRender = config.tags.step.render;
         const finishedRender = config.tags["stepper-finished"].render;
 
-        const stepperId = generateElementId("stepper");
+        const stepperId = nextElementId(markdocIdScope(config), "stepper");
         const attributes = node.transformAttributes(config);
         const open = attributes.open ?? false;
         const level = attributes.level ?? "h3";
@@ -245,7 +248,7 @@ export default defineMarkdocConfig({
         const cardRender = config.tags["image-card"].render;
 
         const attributes = node.transformAttributes(config);
-        const gridId = generateElementId("card-grid");
+        const gridId = nextElementId(markdocIdScope(config), "card-grid");
         const parentImageWidth = attributes.image_width;
 
         const cards = [];
@@ -338,6 +341,21 @@ export default defineMarkdocConfig({
         "./src/components/CollapseContent/CollapseContent.astro",
       ),
       ...schema.tags["collapse-content"],
+      // Number generated ids in document order, so they stay the same from
+      // build to build. An author-provided `id` wins.
+      transform(node, config) {
+        const attributes = node.transformAttributes(config);
+        return new Markdoc.Tag(
+          config.tags["collapse-content"].render,
+          {
+            ...attributes,
+            id:
+              attributes.id ??
+              nextElementId(markdocIdScope(config), "collapse-content"),
+          },
+          node.transformChildren(config),
+        );
+      },
     },
     ui: {
       render: component("./src/components/Ui/Ui.astro"),
