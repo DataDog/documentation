@@ -63,7 +63,7 @@ Guides in the Datadog documentation are pages that provide background knowledge,
 {{< nextlink href="/observability_pipelines/guide" >}}<i class="icon-pipelines" style="font-size:25px;color:#7c3eb9;vertical-align:middle"></i>&nbsp;&nbsp;&nbsp;&nbsp;Observability Pipelines{{< /nextlink >}}
 {{< /whatsnext >}}
 
-{{< whatsnext desc="BYOC:">}}
+{{< whatsnext desc="Bring Your Own Cloud:">}}
 {{< nextlink href="/byoc-logs/guides/" >}}<i class="icon-upload-wui" style="font-size:25px;color:#7c3eb9;vertical-align:middle"></i>&nbsp;&nbsp;&nbsp;&nbsp;BYOC for Logs{{< /nextlink >}}
 {{< /whatsnext >}}
 

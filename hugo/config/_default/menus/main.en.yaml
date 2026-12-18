@@ -42,7 +42,7 @@ menu:
     - name: Log Management
       identifier: log_management_heading
       weight: 14000000
-    - name: BYOC
+    - name: Bring Your Own Cloud
       identifier: byoc_heading
       weight: 14500000
     - name: Administration
