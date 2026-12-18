@@ -6245,9 +6245,9 @@ menu:
           - GetTestFileMultipartPresignedUrls
         unstable: []
         order: 60
-    - name: Get a presigned URL for downloading a test file
-      url: /api/latest/synthetics/get-a-presigned-url-for-downloading-a-test-file/
-      identifier: synthetics-get-a-presigned-url-for-downloading-a-test-file
+    - name: Get a download URL for an uploaded file
+      url: /api/latest/synthetics/get-a-download-url-for-an-uploaded-file/
+      identifier: synthetics-get-a-download-url-for-an-uploaded-file
       parent: synthetics
       generated: true
       params:
