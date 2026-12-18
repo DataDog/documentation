@@ -1,6 +1,6 @@
 ---
 title: Kafka Console Setup
-description: Set up Kafka Console, including prerequisites, Agent configuration, Kafka actions, granular access controls, and message retention.
+description: Set up Kafka Console, including prerequisites, Agent configuration, Kafka actions, and granular access controls.
 aliases:
 - /data_streams/kafka/data_collection
 further_reading:
@@ -75,8 +75,6 @@ Each action requires a user permission:
 
 Datadog records each Kafka action in [Audit Trail][13] under the Data Streams Monitoring category. Each entry includes the user, topic, and cluster, without message payloads.
 
-To restrict which clusters, topics, and consumer groups specific teams, roles, or users can act on, configure [granular access controls](#granular-access-controls).
-
 <div class="alert alert-warning">Deleting a topic permanently removes the topic and all of its messages. Grant the <code>Data Streams Monitoring Kafka Delete Topic</code> permission only to users who manage your Kafka topics.</div>
 
 You can verify your current permissions on your [{{< ui >}}Profile{{< /ui >}} page][7]. To enable permissions, edit an existing role or create a role on the [{{< ui >}}Roles{{< /ui >}} page][8]. If you do not have permission to modify roles, contact your organization's administrator.
@@ -119,8 +117,6 @@ In addition to [user permissions](#user-permissions), you can configure granular
 - **Default control**: Every organization starts with a default {{< ui >}}All Kafka resources{{< /ui >}} control (`*`) that allows all actions for any user with the corresponding role permission. To restrict access, create scoped controls and then edit or delete {{< ui >}}All Kafka resources{{< /ui >}}.
 - **Evaluation**: Access controls are additive (an action is allowed if at least one matching control grants it) and apply only to Kafka actions, not to viewing cluster or topic metrics.
 - **Audit Trail**: Datadog records access control changes and denied Kafka actions in [Audit Trail][13] under the Data Streams Monitoring category.
-
-<div class="alert alert-warning">Deleting <strong>All Kafka resources</strong> is permanent. If no access controls exist, no one can perform Kafka actions until you create a new control.</div>
 
 ### Message retention
 
