@@ -47,3 +47,10 @@ entries:
     operations:
       - UpdateRUMArchiveConfig
     title: Use a real RUM application in RUM retention filter BDD tests
+  - change_type: modified
+    date: '2026-12-18'
+    link: https://github.com/DataDog/documentation/pull/42225
+    operations:
+      - ListRUMArchiveConfigs
+      - UpdateRUMArchiveConfig
+    title: Add x-pagination to RUM list endpoints
