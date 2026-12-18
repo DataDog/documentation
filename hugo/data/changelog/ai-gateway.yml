@@ -377,3 +377,16 @@ entries:
       - ListAiGatewayModelGroups
       - UpdateAiGatewayModelGroup
     title: Add expiry to AI Gateway model groups
+  - change_type: modified
+    date: '2026-12-17'
+    link: https://github.com/DataDog/documentation/pull/43112
+    operations:
+      - CreateAiGatewayBudget
+      - CreateAiGatewayRateLimit
+      - GetAiGatewayBudget
+      - GetAiGatewayRateLimit
+      - ListAiGatewayBudgets
+      - ListAiGatewayRateLimits
+      - UpdateAiGatewayBudget
+      - UpdateAiGatewayRateLimit
+    title: Add monitor tags to AI Gateway rate limits and budgets
