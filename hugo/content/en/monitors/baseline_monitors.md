@@ -24,7 +24,7 @@ further_reading:
 
 With Baseline Monitors, every APM service in scope gets a standard set of monitors. Datadog creates the monitors, sets their thresholds from the production behavior of each service, and keeps them current as services change.
 
-For each entry point of a service, Datadog creates three monitors:
+For each entry point of a service, Datadog creates three APM monitors:
 
 | Monitor | Signal | Alerts when |
 |---|---|---|
@@ -32,13 +32,13 @@ For each entry point of a service, Datadog creates three monitors:
 | High latency | Latency | The latency of the entry point goes above the threshold. |
 | Low traffic | Requests | The request rate of the entry point goes below the threshold. |
 
-An entry point is a server or consumer operation (`span.kind:server` or `span.kind:consumer`) where requests come into the service from outside it. Datadog skips health checks and entry points that receive little traffic.
+An entry point is a server or consumer operation (`span.kind:server` or `span.kind:consumer`) where requests come into the service from outside it. Datadog skips health checks and entry points that receive fewer than 700 requests in 7 days.
 
 Datadog does not change or delete monitors that your team creates. Datadog skips a signal when one of your monitors already covers it for the same service, entry point, and environment.
 
 ## Set up Baseline Monitors
 
-Anyone with Monitors Read (`monitors_read`) can view the Baseline Monitors settings. To change the settings, you need Monitors Write (`monitors_write`) or Monitor Configuration Policy Write (`monitor_config_policy_write`). Members of a team can also add or remove their own team.
+Anyone with Monitors Read (`monitors_read`) can view the Baseline Monitors settings. To change the settings, you need Monitors Write (`monitors_write`) or Monitor Configuration Policy Write (`monitor_config_policy_write`).
 
 ### Enable Baseline Monitors
 
@@ -69,14 +69,14 @@ Datadog creates a monitor for an entry point only when all of these conditions a
 
 - The service is in scope.
 - The service reports data in one of the [environments that you selected](#choose-environments).
-- The entry point received steady traffic in the last 7 days.
+- The entry point received at least 700 requests (about 100 a day) in the last 7 days.
 - None of your monitors already covers the same signal for the entry point.
 
 Each monitor is scoped to the service, the entry point, and the environment. Its message describes what is happening and links to related telemetry for the service.
 
 ### Monitor tuning
 
-Datadog checks the threshold of each draft and published Baseline Monitor about every 7 days. Datadog changes the threshold only when:
+Datadog checks the threshold of each draft and published Baseline Monitor about every 7 days. Datadog changes the threshold only when all of these conditions are true:
 
 - The new recommended threshold differs from the current threshold by 20% or more.
 - Datadog has high confidence in the new recommendation.
