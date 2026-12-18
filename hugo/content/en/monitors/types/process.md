@@ -43,11 +43,18 @@ There are two ways to create a Live Process Monitor:
 
 ### Select processes
 
-You can use either tags or a fuzzy text search to filter across all processes in your infrastructure. Matching processes and counts are displayed below the search:
+Use tags and text search in the search bar to filter across all processes in your infrastructure. Matching processes and counts are displayed below the search:
 
 {{< img src="monitors/monitor_types/process/select_processes.png" alt="Select processes" style="width:90%;">}}
 
-After defining your search, a graph is displayed above the search inputs with an approximation of the total number of processes found. It is recommended to keep your monitor scoped to a few thousand processes. Use additional tags to narrow the search down or consider splitting a monitor into multiple ones if needed. For more granular data, see the [Processes page][4].
+After defining your search, a graph is displayed above the search bar with an approximation of the total number of processes found. It is recommended to keep your monitor scoped to a few thousand processes. Use additional tags to narrow the search down or consider splitting a monitor into multiple ones if needed. For more granular data, see the [Processes page][4].
+
+**Note**: Newly created Live Process Monitors use the same [search syntax][3] as the [Processes page][4] (for example, `key:value` is a tag filter, not plain text). Existing monitors created before this change remain unchanged.
+
+- Quote Windows paths (unquoted `C:\Windows` is parsed as a tag with key `C`).
+- A bare `-word` matches literal text; use `NOT word` to exclude a term.
+- `started:` filters are not supported in monitor queries.
+- Tags in the query scope downtimes.
 
 #### Tags search
 
@@ -61,10 +68,10 @@ If you cannot scope processes down to the granularity you would like using tags,
 
 | Example Query | Explanation |
 |---|---|
-| `foo AND bar` | Matches any process whose command line contains both `foo` and `bar` |
+| `foo AND bar` | Matches any process whose command line contains both `foo` and `bar`. |
 | `foo AND NOT bar` | Matches any process whose command line contains `foo` but not `bar`. |
 | `foo OR bar` | Matches any process that contains `foo` or `bar`. |
-| `foo or NOT bar` | Matches any process that contains `foo` or does not contain `bar`. |
+| `foo OR NOT bar` | Matches any process that contains `foo` or does not contain `bar`. |
 
 #### Alert grouping
 
