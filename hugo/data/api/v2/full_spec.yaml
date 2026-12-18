@@ -20826,12 +20826,14 @@ components:
         findings:
           $ref: "#/components/schemas/Findings"
           description: Security findings to attach to the Jira issue.
+        integration_template:
+          $ref: "#/components/schemas/CaseManagementIntegrationTemplate"
+          description: Jira integration template the Jira issue is synced with. The Jira issue must be in the Jira space of the template. To set up integration templates, see [Third-party tickets](https://docs.datadoghq.com/incident_response/work_management/notifications_integrations/#third-party-tickets). Required when `project` is not set.
         project:
           $ref: "#/components/schemas/CaseManagementProject"
-          description: Case management project with Jira integration configured. It is used to attach security findings to the Jira issue. To configure the integration, see [Bidirectional ticket syncing with Jira](https://docs.datadoghq.com/security/ticketing_integrations/#bidirectional-ticket-syncing-with-jira).
+          description: Work Management project in which the case is created when the Jira issue is not linked to any case. Without `integration_template`, the Jira issue is synced with the project's default Jira integration template, so the project must have one. To set a project's default integration template, see [Third-party tickets](https://docs.datadoghq.com/incident_response/work_management/notifications_integrations/#third-party-tickets). Required when `integration_template` is not set. If not set and the Jira issue is not linked to any case, the case is created in the Security Findings project (`SECFIND`), which Datadog creates on first use.
       required:
         - findings
-        - project
       type: object
     AttachLinearIssueRequest:
       description: Request for attaching security findings to a Linear issue.
@@ -20871,12 +20873,14 @@ components:
         findings:
           $ref: "#/components/schemas/Findings"
           description: Security findings to attach to the Linear issue.
+        integration_template:
+          $ref: "#/components/schemas/CaseManagementIntegrationTemplate"
+          description: Linear integration template the Linear issue is synced with. The Linear issue must be in the Linear team of the template. To set up integration templates, see [Third-party tickets](https://docs.datadoghq.com/incident_response/work_management/notifications_integrations/#third-party-tickets). Required when `project` is not set.
         project:
           $ref: "#/components/schemas/CaseManagementProject"
-          description: Case management project with the Linear integration configured. It is used to attach security findings to the Linear issue.
+          description: Work Management project in which the case is created when the Linear issue is not linked to any case. Without `integration_template`, the Linear issue is synced with the project's default Linear integration template, so the project must have one. To set a project's default integration template, see [Third-party tickets](https://docs.datadoghq.com/incident_response/work_management/notifications_integrations/#third-party-tickets). Required when `integration_template` is not set. If not set and the Linear issue is not linked to any case, the case is created in the Security Findings project (`SECFIND`), which Datadog creates on first use.
       required:
         - findings
-        - project
       type: object
     AttachServiceNowTicketRequest:
       description: Request for attaching security findings to a ServiceNow ticket.
@@ -20916,12 +20920,14 @@ components:
         findings:
           $ref: "#/components/schemas/Findings"
           description: Security findings to attach to the ServiceNow ticket.
+        integration_template:
+          $ref: "#/components/schemas/CaseManagementIntegrationTemplate"
+          description: ServiceNow integration template the ServiceNow ticket is synced with. The ServiceNow ticket must be in the ServiceNow instance of the template. To set up integration templates, see [Third-party tickets](https://docs.datadoghq.com/incident_response/work_management/notifications_integrations/#third-party-tickets). Required when `project` is not set.
         project:
           $ref: "#/components/schemas/CaseManagementProject"
-          description: Case management project with the ServiceNow integration configured. It is used to attach security findings to the ServiceNow ticket.
+          description: Work Management project in which the case is created when the ServiceNow ticket is not linked to any case. Without `integration_template`, the ServiceNow ticket is synced with the project's default ServiceNow integration template, so the project must have one. To set a project's default integration template, see [Third-party tickets](https://docs.datadoghq.com/incident_response/work_management/notifications_integrations/#third-party-tickets). Required when `integration_template` is not set. If not set and the ServiceNow ticket is not linked to any case, the case is created in the Security Findings project (`SECFIND`), which Datadog creates on first use.
       required:
         - findings
-        - project
       type: object
     Attachment:
       description: An attachment response containing the attachment data and related objects.
@@ -26954,8 +26960,38 @@ components:
       required:
         - data
       type: object
+    CaseManagementIntegrationTemplate:
+      description: Work Management integration template.
+      properties:
+        data:
+          $ref: "#/components/schemas/CaseManagementIntegrationTemplateData"
+      required:
+        - data
+      type: object
+    CaseManagementIntegrationTemplateData:
+      description: Data object representing a Work Management integration template.
+      properties:
+        id:
+          description: Unique identifier of the integration template.
+          example: "3f2a1b0c-8d7e-4f6a-9b5c-2d1e0f9a8b7c"
+          type: string
+        type:
+          $ref: "#/components/schemas/CaseManagementIntegrationTemplateDataType"
+      required:
+        - type
+        - id
+      type: object
+    CaseManagementIntegrationTemplateDataType:
+      default: integration_templates
+      description: Integration templates resource type.
+      enum:
+        - integration_templates
+      example: integration_templates
+      type: string
+      x-enum-varnames:
+        - INTEGRATION_TEMPLATES
     CaseManagementProject:
-      description: Case management project.
+      description: Work Management project.
       properties:
         data:
           $ref: "#/components/schemas/CaseManagementProjectData"
@@ -26963,10 +26999,10 @@ components:
         - data
       type: object
     CaseManagementProjectData:
-      description: Data object representing a case management project.
+      description: Data object representing a Work Management project.
       properties:
         id:
-          description: Unique identifier of the case management project.
+          description: Unique identifier of the Work Management project.
           example: "aeadc05e-98a8-11ec-ac2c-da7ad0900001"
           type: string
         type:
@@ -35955,6 +35991,11 @@ components:
           description: Description of the case. If not provided, the description will be automatically generated.
           example: "A description of the case."
           type: string
+        due_date:
+          description: Due date of the case, in `YYYY-MM-DD` format. If not provided, the earliest due date of the findings is used, and the case has no due date when none of the findings has one.
+          example: "2026-01-31"
+          pattern: "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+          type: string
         priority:
           $ref: "#/components/schemas/CasePriority"
           description: Priority of the case. If not provided, the priority will be automatically set to "NOT_DEFINED".
@@ -35962,6 +36003,11 @@ components:
         title:
           description: Title of the case. If not provided, the title will be automatically generated.
           example: "A title for the case."
+          type: string
+        type_id:
+          description: Unique identifier of the Work Management work item type. If not provided, the work item type is Security case type (`00000000-0000-0000-0000-000000000003`).
+          example: "00000000-0000-0000-0000-000000000003"
+          format: uuid
           type: string
       type: object
     CreateCaseRequestDataRelationships:
@@ -35972,10 +36018,9 @@ components:
           description: Security findings to create a case for.
         project:
           $ref: "#/components/schemas/CaseManagementProject"
-          description: Case management project in which the case will be created.
+          description: Work Management project in which the case will be created. If not provided, the case is created in the Security Findings project (`SECFIND`), which Datadog creates on first use.
       required:
         - findings
-        - project
       type: object
     CreateComponentRequest:
       description: Request object for creating a component.
@@ -36956,6 +37001,11 @@ components:
           description: Description of the Jira issue. If not provided, the description will be automatically generated.
           example: "A description of the Jira issue."
           type: string
+        due_date:
+          description: Due date of the case backing the Jira issue, in `YYYY-MM-DD` format. If not provided, the earliest due date of the findings is used, and the case has no due date when none of the findings has one. If the Jira integration syncs due dates, the due date is also set on the Jira issue.
+          example: "2026-01-31"
+          pattern: "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+          type: string
         fields:
           additionalProperties: {}
           description: Custom fields of the Jira issue to create. For the list of available fields, see [Jira documentation](https://developer.atlassian.com/cloud/jira/platform/rest/v2/api-group-issues/#api-rest-api-2-issue-createmeta-projectidorkey-issuetypes-issuetypeid-get).
@@ -36969,6 +37019,11 @@ components:
           description: Title of the Jira issue. If not provided, the title will be automatically generated.
           example: "A title for the Jira issue."
           type: string
+        type_id:
+          description: Unique identifier of the Work Management work item type of the case backing the Jira issue. If not provided, the work item type is Security case type (`00000000-0000-0000-0000-000000000003`).
+          example: "00000000-0000-0000-0000-000000000003"
+          format: uuid
+          type: string
       type: object
     CreateJiraIssueRequestDataRelationships:
       description: Relationships of the Jira issue to create.
@@ -36976,12 +37031,14 @@ components:
         findings:
           $ref: "#/components/schemas/Findings"
           description: Security findings to create a Jira issue for.
+        integration_template:
+          $ref: "#/components/schemas/CaseManagementIntegrationTemplate"
+          description: Jira integration template used to create the Jira issue. To set up integration templates, see [Third-party tickets](https://docs.datadoghq.com/incident_response/work_management/notifications_integrations/#third-party-tickets). Required when `project` is not set.
         project:
           $ref: "#/components/schemas/CaseManagementProject"
-          description: Case management project configured with the Jira integration. It is used to create the Jira issue. To configure the Jira integration, see [Bidirectional ticket syncing with Jira](https://docs.datadoghq.com/security/ticketing_integrations/#bidirectional-ticket-syncing-with-jira).
+          description: Work Management project in which the case is created. Without `integration_template`, the Jira issue is created from the project's default Jira integration template, so the project must have one. To set a project's default integration template, see [Third-party tickets](https://docs.datadoghq.com/incident_response/work_management/notifications_integrations/#third-party-tickets). Required when `integration_template` is not set. If not set, the case is created in the Security Findings project (`SECFIND`), which Datadog creates on first use.
       required:
         - findings
-        - project
       type: object
     CreateLinearIssueRequestArray:
       description: List of requests to create Linear issues for security findings.
@@ -37017,6 +37074,11 @@ components:
           description: Description of the Linear issue. If not provided, the description will be automatically generated.
           example: "A description of the Linear issue."
           type: string
+        due_date:
+          description: Due date of the case backing the Linear issue, in `YYYY-MM-DD` format. If not provided, the earliest due date of the findings is used, and the case has no due date when none of the findings has one.
+          example: "2026-01-31"
+          pattern: "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+          type: string
         label_ids:
           description: Linear label IDs to set on the created issue.
           example:
@@ -37037,6 +37099,11 @@ components:
           description: Title of the Linear issue. If not provided, the title will be automatically generated.
           example: "A title for the Linear issue."
           type: string
+        type_id:
+          description: Unique identifier of the Work Management work item type of the case backing the Linear issue. If not provided, the work item type is Security case type (`00000000-0000-0000-0000-000000000003`).
+          example: "00000000-0000-0000-0000-000000000003"
+          format: uuid
+          type: string
       type: object
     CreateLinearIssueRequestDataRelationships:
       description: Relationships of the Linear issue to create.
@@ -37044,12 +37111,14 @@ components:
         findings:
           $ref: "#/components/schemas/Findings"
           description: Security findings to create a Linear issue for.
+        integration_template:
+          $ref: "#/components/schemas/CaseManagementIntegrationTemplate"
+          description: Linear integration template used to create the Linear issue. To set up integration templates, see [Third-party tickets](https://docs.datadoghq.com/incident_response/work_management/notifications_integrations/#third-party-tickets). Required when `project` is not set.
         project:
           $ref: "#/components/schemas/CaseManagementProject"
-          description: Case management project configured with the Linear integration. It is used to create the Linear issue.
+          description: Work Management project in which the case is created. Without `integration_template`, the Linear issue is created from the project's default Linear integration template, so the project must have one. To set a project's default integration template, see [Third-party tickets](https://docs.datadoghq.com/incident_response/work_management/notifications_integrations/#third-party-tickets). Required when `integration_template` is not set. If not set, the case is created in the Security Findings project (`SECFIND`), which Datadog creates on first use.
       required:
         - findings
-        - project
       type: object
     CreateMaintenanceRequest:
       description: Request object for creating a maintenance.
@@ -37919,6 +37988,11 @@ components:
           description: Description of the ServiceNow ticket. If not provided, the description will be automatically generated.
           example: "A description of the ServiceNow ticket."
           type: string
+        due_date:
+          description: Due date of the case backing the ServiceNow ticket, in `YYYY-MM-DD` format. If not provided, the earliest due date of the findings is used, and the case has no due date when none of the findings has one.
+          example: "2026-01-31"
+          pattern: "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+          type: string
         priority:
           $ref: "#/components/schemas/CasePriority"
           description: Datadog case priority mapped to the ServiceNow ticket priority. If not provided, the priority will be automatically set to "NOT_DEFINED".
@@ -37927,6 +38001,11 @@ components:
           description: Title of the ServiceNow ticket. If not provided, the title will be automatically generated.
           example: "A title for the ServiceNow ticket."
           type: string
+        type_id:
+          description: Unique identifier of the Work Management work item type of the case backing the ServiceNow ticket. If not provided, the work item type is Security case type (`00000000-0000-0000-0000-000000000003`).
+          example: "00000000-0000-0000-0000-000000000003"
+          format: uuid
+          type: string
       type: object
     CreateServiceNowTicketRequestDataRelationships:
       description: Relationships of the ServiceNow ticket to create.
@@ -37934,12 +38013,14 @@ components:
         findings:
           $ref: "#/components/schemas/Findings"
           description: Security findings to create a ServiceNow ticket for.
+        integration_template:
+          $ref: "#/components/schemas/CaseManagementIntegrationTemplate"
+          description: ServiceNow integration template used to create the ServiceNow ticket. To set up integration templates, see [Third-party tickets](https://docs.datadoghq.com/incident_response/work_management/notifications_integrations/#third-party-tickets). Required when `project` is not set.
         project:
           $ref: "#/components/schemas/CaseManagementProject"
-          description: Case management project configured with the ServiceNow integration. It is used to create the ServiceNow ticket.
+          description: Work Management project in which the case is created. Without `integration_template`, the ServiceNow ticket is created from the project's default ServiceNow integration template, so the project must have one. To set a project's default integration template, see [Third-party tickets](https://docs.datadoghq.com/incident_response/work_management/notifications_integrations/#third-party-tickets). Required when `integration_template` is not set. If not set, the case is created in the Security Findings project (`SECFIND`), which Datadog creates on first use.
       required:
         - findings
-        - project
       type: object
     CreateSnapshotAdditionalConfig:
       description: Additional configuration options for snapshot creation.
@@ -68529,6 +68610,11 @@ components:
         type:
           description: Type of the case. For security cases, this is always "SECURITY".
           example: "SECURITY"
+          type: string
+        type_id:
+          description: Unique identifier of the Work Management work item type.
+          example: "00000000-0000-0000-0000-000000000003"
+          format: uuid
           type: string
       type: object
     FindingCaseResponseDataRelationships:
@@ -291053,6 +291139,8 @@ paths:
         To add security findings to a case that already exists, use `AttachCase` instead.
 
         You can create up to 50 cases per request and associate up to 100 security findings per case. Security findings that are already attached to another case will be detached from their previous case and attached to the newly created case.
+
+        An entry that doesn't set `relationships.project` creates its case in the Security Findings project (`SECFIND`), which Datadog creates on first use.
       operationId: CreateCases
       requestBody:
         content:
@@ -291123,7 +291211,7 @@ paths:
       description: >-
         Attach security findings to a case.
 
-        Identify the existing Case Management case with the `case_id` path parameter, using the case `id` or `key` that `SearchCases` or `CreateCases` returns. To open a new case for security findings, use `CreateCases` instead.
+        Identify the existing Work Management case with the `case_id` path parameter, using the case `id` or `key` that `SearchCases` or `CreateCases` returns. To open a new case for security findings, use `CreateCases` instead.
 
         You can attach up to 100 security findings per case. Security findings that are already attached to another case will be detached from their previous case and attached to the specified case.
       operationId: AttachCase
@@ -291196,6 +291284,8 @@ paths:
         Attach security findings to a Jira issue by providing the Jira issue URL.
 
         You can attach up to 100 security findings per Jira issue. If the Jira issue is not linked to any case, this operation will create a case for the security findings and link the Jira issue to the newly created case. To configure the Jira integration, see [Bidirectional ticket syncing with Jira](https://docs.datadoghq.com/security/ticketing_integrations/#bidirectional-ticket-syncing-with-jira). Security findings that are already attached to another Jira issue will be detached from their previous Jira issue and attached to the specified Jira issue.
+
+        Set `relationships.integration_template`, `relationships.project`, or both. A request that sets neither fails with a `400` error. A template that doesn't exist or was deleted fails the request with a `404` error, and a template that is for another integration, isn't a case template, or whose Jira space doesn't hold the ticket fails it with a `400` error.
       operationId: AttachJiraIssue
       requestBody:
         content:
@@ -291263,6 +291353,8 @@ paths:
         Create Jira issues for security findings.
 
         This operation creates a case in Datadog and a Jira issue linked to that case for bidirectional sync between Datadog and Jira. To configure the Jira integration, see [Bidirectional ticket syncing with Jira](https://docs.datadoghq.com/security/ticketing_integrations/#bidirectional-ticket-syncing-with-jira). You can create up to 50 Jira issues per request and associate up to 100 security findings per Jira issue. Security findings that are already attached to another Jira issue will be detached from their previous Jira issue and attached to the newly created Jira issue.
+
+        Each entry sets `relationships.integration_template`, `relationships.project`, or both. With a template, the Jira issue is created from the template, otherwise from the project's default Jira integration template. A request with an entry that sets neither fails with a `400` error. An entry whose template doesn't exist or was deleted fails with a `404` error, and an entry whose template is for another integration or isn't a case template fails with a `400` error. The request returns that error only when every entry fails.
       operationId: CreateJiraIssues
       requestBody:
         content:
@@ -291336,6 +291428,8 @@ paths:
         Attach security findings to a Linear issue by providing the Linear issue URL.
 
         You can attach up to 100 security findings per Linear issue. If the Linear issue is not linked to any case, this operation will create a case for the security findings and link the Linear issue to the newly created case. Security findings that are already attached to another Linear issue will be detached from their previous Linear issue and attached to the specified Linear issue.
+
+        Set `relationships.integration_template`, `relationships.project`, or both. A request that sets neither fails with a `400` error. A template that doesn't exist or was deleted fails the request with a `404` error, and a template that is for another integration, isn't a case template, or whose Linear team doesn't hold the ticket fails it with a `400` error.
       operationId: AttachLinearIssue
       requestBody:
         content:
@@ -291404,6 +291498,8 @@ paths:
         Create Linear issues for security findings.
 
         This operation creates a case in Datadog and a Linear issue linked to that case for bidirectional sync between Datadog and Linear. You can create up to 50 Linear issues per request and associate up to 100 security findings per Linear issue. Security findings that are already attached to another Linear issue will be detached from their previous Linear issue and attached to the newly created Linear issue.
+
+        Each entry sets `relationships.integration_template`, `relationships.project`, or both. With a template, the Linear issue is created from the template, otherwise from the project's default Linear integration template. A request with an entry that sets neither fails with a `400` error. An entry whose template doesn't exist or was deleted fails with a `404` error, and an entry whose template is for another integration or isn't a case template fails with a `400` error. The request returns that error only when every entry fails.
       operationId: CreateLinearIssues
       requestBody:
         content:
@@ -292131,6 +292227,8 @@ paths:
         Attach security findings to a ServiceNow ticket by providing the ServiceNow ticket URL.
 
         You can attach up to 100 security findings per ServiceNow ticket. If the ServiceNow ticket is not linked to any case, this operation will create a case for the security findings and link the ServiceNow ticket to the newly created case. Security findings that are already attached to another ServiceNow ticket will be detached from their previous ServiceNow ticket and attached to the specified ServiceNow ticket.
+
+        Set `relationships.integration_template`, `relationships.project`, or both. A request that sets neither fails with a `400` error. A template that doesn't exist or was deleted fails the request with a `404` error, and a template that is for another integration, isn't a case template, or whose ServiceNow instance doesn't hold the ticket fails it with a `400` error.
       operationId: AttachServiceNowTicket
       requestBody:
         content:
@@ -292199,6 +292297,8 @@ paths:
         Create ServiceNow tickets for security findings.
 
         This operation creates a case in Datadog and a ServiceNow ticket linked to that case for bidirectional sync between Datadog and ServiceNow. You can create up to 50 ServiceNow tickets per request and associate up to 100 security findings per ServiceNow ticket. Security findings that are already attached to another ServiceNow ticket will be detached from their previous ServiceNow ticket and attached to the newly created ServiceNow ticket.
+
+        Each entry sets `relationships.integration_template`, `relationships.project`, or both. With a template, the ServiceNow ticket is created from the template, otherwise from the project's default ServiceNow integration template. A request with an entry that sets neither fails with a `400` error. An entry whose template doesn't exist or was deleted fails with a `404` error, and an entry whose template is for another integration or isn't a case template fails with a `400` error. The request returns that error only when every entry fails.
       operationId: CreateServiceNowTickets
       requestBody:
         content:
