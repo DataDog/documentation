@@ -385,6 +385,14 @@ NDJSON support for Reference Tables is in Preview. To request access, contact <a
 
 Each line of an NDJSON file is a JSON object whose keys are the table's column names. Blank lines are skipped.
 
+### Gzip compression
+
+{{< callout url="#" btn_hidden="true" header="Preview" >}}
+Gzip compression support for Reference Tables is in Preview. To request access, contact <a href="/help/">Datadog Support</a>.
+{{< /callout >}}
+
+CSV and NDJSON files can be gzip-compressed. Datadog detects compression from the file contents, so create the table with the format of the uncompressed data: CSV for a `.csv.gz` file and NDJSON for a `.ndjson.gz` file. Gzip compression is not supported for Parquet files.
+
 ## Validation rules
 
 Reference Table names and column headers are validated using the following naming conventions and automatically updated or normalized, if necessary.

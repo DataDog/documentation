@@ -18,6 +18,8 @@ Replace `<DATADOG_API_KEY>` and `<DATADOG_APP_KEY>` with your Datadog API and ap
 
 To upload a Parquet or NDJSON file (Preview) instead of a CSV file, set `content_type` to `application/vnd.apache.parquet` or `application/x-ndjson` in the upload request in step 1 and in `file_metadata` in steps 3 and 4. Use the same value in each request. If the file spans multiple parts, split it into consecutive byte ranges. See [File formats][5].
 
+To upload a gzip-compressed CSV or NDJSON file (Preview), set `content_type` to the format of the uncompressed data: `text/csv` or `application/x-ndjson`. Upload the compressed bytes in step 2.
+
 1. Create a reference table upload. Provide the CSV `headers`, the number of parts you plan to upload in `part_count`, and the maximum size of each part in bytes in `part_size`.
 
    ```shell
