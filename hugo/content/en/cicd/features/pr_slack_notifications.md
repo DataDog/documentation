@@ -33,13 +33,11 @@ The message carries the same failure analysis as the CI Visibility [PR comment][
 
 ## Why use PR Slack Notifications
 
-A failed CI run on a pull request often goes unnoticed. The developer has moved on to other work and finds out about the failure when they come back to merge. Then they still have to search through logs to work out what broke.
+A failed CI run on a pull request often sits unnoticed. The developer has moved on to other work, and finds out about the failure when they go back to merge. Then they still have to dig through logs to work out what broke.
 
-With PR Slack Notifications:
+With PR Slack Notifications, the PR author hears about the failure as soon as it happens, along with the cause and the error that matters. They can fix it right away or hand it to their coding agent, without opening CI logs first.
 
-- **Developers hear about failures right away.** The PR author gets a Slack message as soon as the CI run fails, instead of at merge time.
-- **The cause comes first.** The message includes the cause of the failure and the error that matters, so the developer can fix it, or hand it to their coding agent, without opening CI logs first.
-- **Pull requests keep moving.** When teams use coding agents, more pull requests get opened and more CI runs happen. Notifications keep failures from piling up faster than developers can check on them.
+This matters more as teams ship with coding agents. More pull requests get opened and more CI runs happen, so failures pile up faster than developers can check on them.
 
 ## How PR Slack Notifications work
 
@@ -61,7 +59,7 @@ To use PR Slack Notifications:
 
 ## Enable PR Slack Notifications
 
-PR Slack Notifications are turned on by each developer for themselves. After the prerequisites are met:
+Each developer turns on PR Slack Notifications for themselves. After the prerequisites are met:
 
 1. Open [{{< ui >}}Software Delivery{{< /ui >}} > {{< ui >}}Settings{{< /ui >}} > {{< ui >}}Notifications{{< /ui >}} > {{< ui >}}PR Signals{{< /ui >}}][6].
 1. Turn on Slack notifications.
