@@ -11427,6 +11427,12 @@ menu:
       url: data_security/guide/
       parent: data_security
       weight: 11
+    - name: Private Connectivity
+      url: private_connectivity/
+      pre: network
+      identifier: private_connectivity
+      parent: administration_heading
+      weight: 30000
     - name: Help
       url: help/
       pre: info-fill
