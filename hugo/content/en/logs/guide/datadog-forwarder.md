@@ -650,7 +650,7 @@ After upgrading, always confirm that logs are still arriving in Datadog from eac
 Avoid editing the Datadog Forwarder resources and configuration, such as the Lambda function and its environment variables, directly in the console or with the AWS CLI. Always configure the Forwarder through CloudFormation parameters or Terraform inputs to avoid configuration drift and unexpected changes during your next upgrade.
 </div>
 
-The following sections describe common configuration options for the Datadog Forwarder. For the complete list of options, see the [CloudFormation template][12] and the [Terraform module][3].
+The following sections describe common configuration options for the Datadog Forwarder. For the complete list of options, see the [Terraform module][3], or download the [CloudFormation template][12] as a YAML file.
 
 
 
@@ -782,7 +782,7 @@ To increase the Forwarder's log verbosity, set `DD_LOG_LEVEL` to `DEBUG`. After 
 [4]: https://csrc.nist.gov/projects/cryptographic-module-validation-program/certificate/5581
 [5]: https://docs.datadoghq.com/agent/guide/private-link/
 [12]: https://datadog-cloudformation-template.s3.amazonaws.com/aws/forwarder/v6/latest.yaml
-[17]: https://docs.datadoghq.com/account_management/workload_identity_federation/#configure-aws-intake-mapping-in-datadog
+[17]: https://docs.datadoghq.com/account_management/workload_identity_federation/#create-an-aws-intake-mapping
 [18]: https://github.com/google/re2/wiki/syntax
 [19]: https://docs.datadoghq.com/integrations/amazon_web_services/#resource-collection
 [20]: https://regex101.com
