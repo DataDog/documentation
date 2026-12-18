@@ -35,7 +35,7 @@ By enabling Mobile Session Replay, you can automatically mask sensitive elements
 
 To enable your privacy settings, set `defaultPrivacyLevel` to `mask`, `mask-user-input`, or `allow` in your JavaScript configuration.
 
-**Note**: If the privacy setting is not specified when enabling Session Replay, `mask` is enabled by default.
+**Note**: If the privacy setting is not specified when enabling Session Replay, `mask-user-input` is enabled by default.
 
 ```javascript
 import { datadogRum } from '@datadog/browser-rum';
