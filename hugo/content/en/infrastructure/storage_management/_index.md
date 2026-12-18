@@ -16,7 +16,6 @@ further_reading:
       text: "Reduce cloud storage costs and improve operational efficiency with Datadog"
 aliases:
     - /integrations/guide/storage-monitoring-setup
-    - /infrastructure/storage_management/google_cloud_storage/
 ---
 
 ## Overview
