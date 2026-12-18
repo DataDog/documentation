@@ -672,6 +672,23 @@ components:
       required: true
       schema:
         type: string
+    CloudWorkloadSecurityIgnoredDeleteQueryAgentPolicyID:
+      description: "Deprecated and ignored. The rule is deleted from every policy that contains it."
+      example: 6517fcc1-cec7-4394-a655-8d6e9d085255
+      in: query
+      name: policy_id
+      required: false
+      schema:
+        type: string
+    CloudWorkloadSecurityIgnoredQueryAgentPolicyID:
+      description: >-
+        Deprecated and ignored. To choose the policies to update, set the `policy_id`, `monitoring`, or `disabled` attributes of the request body instead.
+      example: 6517fcc1-cec7-4394-a655-8d6e9d085255
+      in: query
+      name: policy_id
+      required: false
+      schema:
+        type: string
     CloudWorkloadSecurityPathAgentPolicyID:
       description: "The ID of the Agent policy"
       example: 6517fcc1-cec7-4394-a655-8d6e9d085255
@@ -685,6 +702,47 @@ components:
       example: 6517fcc1-cec7-4394-a655-8d6e9d085255
       in: query
       name: policy_id
+      required: false
+      schema:
+        type: string
+    CloudWorkloadSecurityQueryAgentPolicyIDs:
+      description: |-
+        The IDs of the policies to download. Repeat the parameter to download several policies.
+        Without it, the `CWS_CUSTOM-canary` policy (or, if it does not exist, the legacy custom policy) and the
+        Datadog-managed policies are downloaded.
+        An unknown policy ID returns a `404` error.
+      explode: true
+      in: query
+      name: policy_ids
+      required: false
+      schema:
+        items:
+          type: string
+        type: array
+      style: form
+    CloudWorkloadSecurityQueryAgentPolicySearch:
+      description: |-
+        A search query to filter the Agent policies: free text, `attribute:value` terms such as `enabled:true`
+        (negated with `-`, several values with `attribute:(a OR b)`), or both.
+        Supported attributes are `enabled`, `datadogManaged`, `policyId`, `name`, `creator`, `policyType`, and
+        `automatedResponse`.
+        An unknown attribute or an invalid value returns a `400` error.
+      example: "enabled:true"
+      in: query
+      name: query
+      required: false
+      schema:
+        type: string
+    CloudWorkloadSecurityQueryAgentRuleSearch:
+      description: |-
+        A search query to filter the Agent rules: free text, `attribute:value` terms such as `name:my_agent_rule`
+        (negated with `-`, several values with `attribute:(a OR b)`), or both.
+        Supported attributes are `agentRuleId`, `name`, `description`, `category`, `defaultRule`, `automatedResponse`,
+        `agentPlatform`, `policyName`, `policyId`, `creator`, `tag`, `tactic`, and `technique`.
+        An unknown attribute or an invalid value returns a `400` error.
+      example: "defaultRule:false"
+      in: query
+      name: query
       required: false
       schema:
         type: string
@@ -3397,6 +3455,12 @@ components:
           schema:
             $ref: "#/components/schemas/APIErrorResponse"
       description: Bad Request
+    CloudWorkloadSecurityOngoingDeploymentResponse:
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/JSONAPIErrorResponse"
+      description: Locked
     ConcurrentModificationResponse:
       content:
         "application/json":
@@ -29640,7 +29704,8 @@ components:
           example: true
           type: boolean
         hostTags:
-          description: "The host tags defining where this policy is deployed"
+          deprecated: true
+          description: "The host tags defining where this policy is deployed. Deprecated: use `hostTagsLists` instead."
           items:
             description: "A host tag used to identify where this policy is deployed."
             type: string
@@ -29676,11 +29741,6 @@ components:
           description: "The version of the policy"
           example: "1"
           type: string
-        priority:
-          description: "The priority of the policy"
-          example: 10
-          format: int64
-          type: integer
         ruleCount:
           description: "The number of rules in this policy"
           example: 100
@@ -29696,11 +29756,6 @@ components:
           example: 1624366480320
           format: int64
           type: integer
-        updatedAt:
-          description: "When the policy was last updated, timestamp in milliseconds"
-          example: 1624366480320
-          format: int64
-          type: integer
         updater:
           $ref: "#/components/schemas/CloudWorkloadSecurityAgentPolicyUpdaterAttributes"
         versions:
@@ -29709,22 +29764,36 @@ components:
     CloudWorkloadSecurityAgentPolicyCreateAttributes:
       description: "Create a new Cloud Workload Security Agent policy"
       properties:
+        clones:
+          description: |-
+            The ID of a custom policy to copy. The new policy starts with the rules of that policy and, unless
+            `hostTags` or `hostTagsLists` is set, its host tags.
+            Datadog-managed policies cannot be cloned.
+          example: "6517fcc1-cec7-4394-a655-8d6e9d085255"
+          type: string
         description:
           description: "The description of the policy"
           example: "My agent policy"
           type: string
         enabled:
-          description: "Whether the policy is enabled"
+          description: >-
+            Whether the policy is enabled. Defaults to `true`. A policy created with `clones` is always created disabled.
           example: true
           type: boolean
         hostTags:
-          description: "The host tags defining where this policy is deployed"
+          deprecated: true
+          description: |-
+            The host tags defining where this policy is deployed.
+            Deprecated: use `hostTagsLists` instead. `hostTags` and `hostTagsLists` cannot both be set.
           items:
             description: "A host tag used to identify where this policy is deployed."
             type: string
           type: array
         hostTagsLists:
-          description: "The host tags defining where this policy is deployed, the inner values are linked with AND, the outer values are linked with OR"
+          description: |-
+            The host tags defining where this policy is deployed, the inner values are linked with AND, the outer values
+            are linked with OR.
+            `hostTags` and `hostTagsLists` cannot both be set.
           items:
             description: "A list of host tags linked with AND logic."
             items:
@@ -29733,7 +29802,8 @@ components:
             type: array
           type: array
         name:
-          description: "The name of the policy"
+          description: >-
+            The name of the policy. It must be unique: a name already used by another policy returns a `400` error.
           example: "my_agent_policy"
           type: string
       required:
@@ -29780,6 +29850,41 @@ components:
         data:
           $ref: "#/components/schemas/CloudWorkloadSecurityAgentPolicyData"
       type: object
+    CloudWorkloadSecurityAgentPolicyRuleStatus:
+      description: |-
+        The status of the rule in the policy. Setting `blocking`, or enabling a rule that has a `kill` or
+        `network_filter` action,
+        requires the `security_monitoring_cws_agent_rules_actions` permission.
+      enum:
+        - monitoring
+        - disabled
+        - blocking
+      example: monitoring
+      type: string
+      x-enum-varnames:
+        - MONITORING
+        - DISABLED
+        - BLOCKING
+    CloudWorkloadSecurityAgentPolicyRuleStatusUpdate:
+      description: "The new status of a rule in the policy"
+      properties:
+        id:
+          description: "The ID of the Agent rule"
+          example: "3dd-0uc-h1s"
+          type: string
+        status:
+          $ref: "#/components/schemas/CloudWorkloadSecurityAgentPolicyRuleStatus"
+      required:
+        - id
+        - status
+      type: object
+    CloudWorkloadSecurityAgentPolicyRuleStatusUpdates:
+      description: |-
+        The new status of rules in the policy. Each rule ID can appear only once.
+        A rule of another custom policy that is not in this policy yet is added to it.
+      items:
+        $ref: "#/components/schemas/CloudWorkloadSecurityAgentPolicyRuleStatusUpdate"
+      type: array
     CloudWorkloadSecurityAgentPolicyType:
       default: policy
       description: "The type of the resource, must always be `policy`"
@@ -29800,13 +29905,19 @@ components:
           example: true
           type: boolean
         hostTags:
-          description: "The host tags defining where this policy is deployed"
+          deprecated: true
+          description: |-
+            The host tags defining where this policy is deployed.
+            Deprecated: use `hostTagsLists` instead. `hostTags` and `hostTagsLists` cannot both be set.
           items:
             description: "A host tag used to identify where this policy is deployed."
             type: string
           type: array
         hostTagsLists:
-          description: "The host tags defining where this policy is deployed, the inner values are linked with AND, the outer values are linked with OR"
+          description: |-
+            The host tags defining where this policy is deployed, the inner values are linked with AND, the outer values
+            are linked with OR.
+            `hostTags` and `hostTagsLists` cannot both be set.
           items:
             description: "A list of host tags linked with AND logic."
             items:
@@ -29815,9 +29926,12 @@ components:
             type: array
           type: array
         name:
-          description: "The name of the policy"
+          description: >-
+            The name of the policy. It must be unique: a name already used by another policy returns a `400` error.
           example: "my_agent_policy"
           type: string
+        rules:
+          $ref: "#/components/schemas/CloudWorkloadSecurityAgentPolicyRuleStatusUpdates"
       type: object
     CloudWorkloadSecurityAgentPolicyUpdateData:
       description: "Object for a single Agent policy"
@@ -29871,7 +29985,10 @@ components:
         $ref: "#/components/schemas/CloudWorkloadSecurityAgentPolicyVersion"
       type: array
     CloudWorkloadSecurityAgentRuleAction:
-      description: "The action the rule can perform if triggered"
+      description: |-
+        The action the rule can perform if triggered. Each action must set one of `kill`, `set`, `hash`, `coredump`, or
+        `network_filter`:
+        an action with only `log`, `metadata`, or `filter` returns a `400` error.
       properties:
         coredump:
           $ref: "#/components/schemas/CloudWorkloadSecurityAgentRuleActionCoreDump"
@@ -29923,7 +30040,10 @@ components:
           type: integer
       type: object
     CloudWorkloadSecurityAgentRuleActionLog:
-      description: "The log action applied when the rule is triggered."
+      description: |-
+        The log action applied when the rule is triggered.
+        It is not a valid action on its own: the action must also set `kill`, `set`, `hash`, `coredump`, or
+        `network_filter`.
       properties:
         level:
           description: "The level of the log action."
@@ -29933,17 +30053,29 @@ components:
           type: string
       type: object
     CloudWorkloadSecurityAgentRuleActionMetadata:
-      description: "The metadata action applied on the scope matching the rule"
+      description: |-
+        The metadata action applied on the scope matching the rule.
+        It is not a valid action on its own: the action must also set `kill`, `set`, `hash`, `coredump`, or
+        `network_filter`.
       properties:
         image_tag:
-          description: "The image tag of the metadata action"
-          type: string
+          description: "The image tags of the metadata action"
+          items:
+            description: "An image tag of the metadata action."
+            type: string
+          type: array
         service:
-          description: "The service of the metadata action"
-          type: string
+          description: "The services of the metadata action"
+          items:
+            description: "A service of the metadata action."
+            type: string
+          type: array
         short_image:
-          description: "The short image of the metadata action"
-          type: string
+          description: "The short images of the metadata action"
+          items:
+            description: "A short image of the metadata action."
+            type: string
+          type: array
       type: object
     CloudWorkloadSecurityAgentRuleActionNetworkFilter:
       description: "The network filter action applied on the network traffic matching the rule."
@@ -29952,10 +30084,10 @@ components:
           description: "The filter expression of the network filter action."
           type: string
         policy:
-          description: "The policy of the network filter action."
+          description: "The policy of the network filter action: `drop` or `allow`."
           type: string
         scope:
-          description: "The scope of the network filter action."
+          description: "The scope of the network filter action: `process` or `cgroup`."
           type: string
       type: object
     CloudWorkloadSecurityAgentRuleActionSet:
@@ -29983,7 +30115,7 @@ components:
           description: "Whether the value of the set action is private."
           type: boolean
         scope:
-          description: "The scope of the set action."
+          description: "The scope of the set action: `process`, `container`, or `cgroup`."
           type: string
         scope_field:
           description: "The scope field of the set action."
@@ -30000,13 +30132,20 @@ components:
           $ref: "#/components/schemas/CloudWorkloadSecurityAgentRuleActionSetValue"
       type: object
     CloudWorkloadSecurityAgentRuleActionSetValue:
-      description: "The value of the set action"
+      description: "The value of the set action. An array of strings sets a list of values."
       oneOf:
         - type: string
         - format: int32
           maximum: 2147483647
           type: integer
         - type: boolean
+        - $ref: "#/components/schemas/CloudWorkloadSecurityAgentRuleActionSetValueList"
+    CloudWorkloadSecurityAgentRuleActionSetValueList:
+      description: "A list of values for the set action."
+      items:
+        description: "A value of the set action."
+        type: string
+      type: array
     CloudWorkloadSecurityAgentRuleActions:
       description: "The array of actions the rule can perform if triggered"
       items:
@@ -30019,7 +30158,8 @@ components:
         actions:
           $ref: "#/components/schemas/CloudWorkloadSecurityAgentRuleActions"
         agentConstraint:
-          description: "The version of the Agent"
+          description: >-
+            The version of the Agent. Only returned by the deprecated `/api/v2/security_monitoring/cloud_workload_security/agent_rules` endpoints.
           type: string
         agent_version:
           description: "The version constraint of the Datadog Agent the rule applies to"
@@ -30030,7 +30170,8 @@ components:
           example: "Process Activity"
           type: string
         creationAuthorUuId:
-          description: "The ID of the user who created the rule"
+          description: >-
+            The ID of the user who created the rule. Only returned by the deprecated `/api/v2/security_monitoring/cloud_workload_security/agent_rules` endpoints.
           example: e51c9744-d158-11ec-ad23-da7ad0900002
           type: string
         creationDate:
@@ -30098,7 +30239,8 @@ components:
           example: false
           type: boolean
         updateAuthorUuId:
-          description: "The ID of the user who updated the rule"
+          description: >-
+            The ID of the user who updated the rule. Only returned by the deprecated `/api/v2/security_monitoring/cloud_workload_security/agent_rules` endpoints.
           example: e51c9744-d158-11ec-ad23-da7ad0900002
           type: string
         updateDate:
@@ -30106,15 +30248,11 @@ components:
           example: 1624366480320
           format: int64
           type: integer
-        updatedAt:
-          description: "When the Agent rule was last updated, timestamp in milliseconds"
-          example: 1624366480320
-          format: int64
-          type: integer
         updater:
           $ref: "#/components/schemas/CloudWorkloadSecurityAgentRuleUpdaterAttributes"
         version:
-          description: "The version of the Agent rule"
+          description: >-
+            The version of the Agent rule. Only returned by the deprecated `/api/v2/security_monitoring/cloud_workload_security/agent_rules` endpoints.
           example: 23
           format: int64
           type: integer
@@ -30128,41 +30266,72 @@ components:
           description: "Constrain the rule to specific versions of the Datadog Agent."
           type: string
         description:
-          description: "The description of the Agent rule."
+          description: "The description of the Agent rule, at most 1000 characters long."
           example: "My Agent rule"
+          maxLength: 1000
           type: string
         disabled:
-          description: "The disabled policies that the rule belongs to."
+          description: "The disabled policies that the rule belongs to. Cannot be combined with `policy_id`."
           items:
             description: "The ID of a disabled policy that this rule belongs to."
             type: string
           type: array
         enabled:
-          description: "Whether the Agent rule is enabled."
+          description: |-
+            Whether the Agent rule is enabled.
+            Without `monitoring` or `disabled`, it applies to the policy set by `policy_id` (or the `CWS_CUSTOM-canary`
+            policy). When not set, the rule is created disabled, unless it has a `kill` or `network_filter` action
+            that is not disabled.
+            With `monitoring` or `disabled`, the rule is enabled in the `monitoring` policies and disabled in the
+            `disabled` policies when `enabled` is not set or is `true`; `false` disables it in every listed policy.
           example: true
           type: boolean
+        every:
+          description: "The rate limiting duration of the Agent rule, in nanoseconds."
+          example: 60000000000
+          format: int64
+          type: integer
         expression:
-          description: "The SECL expression of the Agent rule. See [Agent expressions](https://docs.datadoghq.com/security/workload_protection/agent_expressions/)."
+          description: >-
+            The SECL expression of the Agent rule, at most 4096 characters long. See [Agent expressions](https://docs.datadoghq.com/security/workload_protection/agent_expressions/).
           example: 'exec.file.name == "sh"'
+          maxLength: 4096
           type: string
         filters:
-          description: "The platforms the Agent rule is supported on."
+          description: |-
+            The platforms the Agent rule is supported on. At most one filter is allowed: `os == "linux"` or `os ==
+            "windows"`,
+            optionally combined with conditions as `(<conditions>) && (os == "linux")`. Defaults to `os == "linux"`.
           items:
             description: "A platform filter that the Agent rule is supported on."
             type: string
           type: array
+        group_id:
+          description: >-
+            The group of rules the Agent rule belongs to. It can only contain alphanumeric characters and underscores, and is at most 255 characters long.
+          example: "my_group"
+          maxLength: 255
+          pattern: "^[a-zA-Z0-9_]*$"
+          type: string
         monitoring:
-          description: "The monitoring policies that the rule belongs to."
+          description: "The monitoring policies that the rule belongs to. Cannot be combined with `policy_id`."
           items:
             description: "The ID of a monitoring policy that this rule belongs to."
             type: string
           type: array
         name:
-          description: "The name of the Agent rule."
+          description: |-
+            The name of the Agent rule. It can only contain alphanumeric characters and underscores, and is at most 255
+            characters long.
+            It must be unique: a name already used by another rule, ignoring case, returns a `400` error.
           example: "my_agent_rule"
+          maxLength: 255
+          pattern: "^[a-zA-Z0-9_]+$"
           type: string
         policy_id:
-          description: "The ID of the policy where the Agent rule is saved."
+          description: |-
+            The ID of the policy where the Agent rule is saved. Cannot be combined with `monitoring` or `disabled`.
+            An unknown policy ID returns a `404` error.
           example: "a8c8e364-6556-434d-b798-a4c23de29c0b"
           type: string
         product_tags:
@@ -30237,7 +30406,7 @@ components:
           description: "Whether the automatic executable safeguard of the kill action is disabled."
           type: boolean
         scope:
-          description: "The scope of the kill action."
+          description: "The scope of the kill action: `process`, `container`, or `cgroup`."
           type: string
         signal:
           description: "Supported signals for the kill system call"
@@ -30266,11 +30435,12 @@ components:
           description: "Constrain the rule to specific versions of the Datadog Agent"
           type: string
         description:
-          description: "The description of the Agent rule"
+          description: "The description of the Agent rule, at most 1000 characters long"
           example: "My Agent rule"
+          maxLength: 1000
           type: string
         disabled:
-          description: "The disabled policies that the rule belongs to"
+          description: "The disabled policies that the rule belongs to. Cannot be combined with `policy_id`."
           items:
             description: "The ID of a disabled policy that this rule belongs to."
             type: string
@@ -30279,18 +30449,32 @@ components:
           description: "Whether the Agent rule is enabled"
           example: true
           type: boolean
+        every:
+          description: "The rate limiting duration of the Agent rule, in nanoseconds."
+          example: 60000000000
+          format: int64
+          type: integer
         expression:
-          description: "The SECL expression of the Agent rule"
+          description: "The SECL expression of the Agent rule, at most 4096 characters long"
           example: 'exec.file.name == "sh"'
+          maxLength: 4096
+          type: string
+        group_id:
+          description: >-
+            The group of rules the Agent rule belongs to. It can only contain alphanumeric characters and underscores, and is at most 255 characters long.
+          example: "my_group"
+          maxLength: 255
+          pattern: "^[a-zA-Z0-9_]*$"
           type: string
         monitoring:
-          description: "The monitoring policies that the rule belongs to"
+          description: "The monitoring policies that the rule belongs to. Cannot be combined with `policy_id`."
           items:
             description: "The ID of a monitoring policy that this rule belongs to."
             type: string
           type: array
         policy_id:
-          description: "The ID of the policy where the Agent rule is saved"
+          description: >-
+            The ID of the policy where the Agent rule is saved. Cannot be combined with `monitoring` or `disabled`.
           example: "a8c8e364-6556-434d-b798-a4c23de29c0b"
           type: string
         product_tags:
@@ -30305,7 +30489,8 @@ components:
           type: boolean
       type: object
     CloudWorkloadSecurityAgentRuleUpdateData:
-      description: "Object for a single Agent rule"
+      description: >-
+        Object for a single Agent rule. On the `remote_config/products/cws/agent_rules` endpoint, `id` is required and must match the `agent_rule_id` path parameter, otherwise the request returns a `400` error.
       properties:
         attributes:
           $ref: "#/components/schemas/CloudWorkloadSecurityAgentRuleUpdateAttributes"
@@ -275798,9 +275983,12 @@ paths:
         Get the list of Workload Protection agent rules.
 
         Set `policy_id` to only return the rules of one policy. Without it, the rules of all policies are returned.
+        An unknown `policy_id` returns a `404` error.
+        Set `query` to only return the rules that match a search query.
       operationId: ListCSMThreatsAgentRules
       parameters:
         - $ref: "#/components/parameters/CloudWorkloadSecurityQueryAgentPolicyID"
+        - $ref: "#/components/parameters/CloudWorkloadSecurityQueryAgentRuleSearch"
       responses:
         "200":
           content:
@@ -275819,12 +276007,24 @@ paths:
               schema:
                 $ref: "#/components/schemas/CloudWorkloadSecurityAgentRulesListResponse"
           description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
         "403":
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Not Authorized
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
       summary: Get all Workload Protection agent rules
@@ -275844,6 +276044,16 @@ paths:
 
         If `policy_id` is not set, the rule is added to the `CWS_CUSTOM-canary` policy. This policy is created if it does not exist yet.
         To add the rule to another policy, set `policy_id` to the ID of that policy, as returned by `ListCSMThreatsAgentPolicies`.
+        An unknown `policy_id` returns a `404` error. Instead of `policy_id`, `monitoring` and `disabled` can list the
+        policies
+        where the rule is enabled or disabled; they cannot be combined with `policy_id`.
+        Without `monitoring` or `disabled`, the rule is created disabled unless `enabled` is `true`, or `enabled` is
+        not set and the rule has a `kill` or `network_filter` action that is not disabled.
+        With them, the rule is enabled in the `monitoring` policies even when `enabled` is not set;
+        set `enabled` to `false` to create the rule disabled in every listed policy.
+
+        The rule name must be unique: a name already used by another rule returns a `400` error.
+        A `409` error means the policies were changed by another request at the same time; retry the request.
 
         To add `kill` or `network_filter` actions, you need the `security_monitoring_cws_agent_rules_actions` permission.
         Without it, a request that contains these actions returns a `403` error, even if the actions are disabled.
@@ -275897,12 +276107,18 @@ paths:
               schema:
                 $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Not Authorized
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
         "409":
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/JSONAPIErrorResponse"
-          description: Conflict
+          description: Concurrent Modification
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
       summary: Create a Workload Protection agent rule
@@ -275918,15 +276134,22 @@ paths:
       description: |-
         Delete a specific Workload Protection agent rule.
 
-        The rule is removed from every policy that contains it. Datadog-managed rules cannot be deleted.
+        The rule is removed from every policy that contains it. Datadog-managed rules cannot be deleted: the request
+        returns a `400` error.
         This action cannot be undone.
       operationId: DeleteCSMThreatsAgentRule
       parameters:
         - $ref: "#/components/parameters/CloudWorkloadSecurityAgentRuleID"
-        - $ref: "#/components/parameters/CloudWorkloadSecurityQueryAgentPolicyID"
+        - $ref: "#/components/parameters/CloudWorkloadSecurityIgnoredDeleteQueryAgentPolicyID"
       responses:
         "204":
           description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
         "403":
           content:
             application/json:
@@ -276004,10 +276227,16 @@ paths:
 
         To add `kill` or `network_filter` actions, you need the `security_monitoring_cws_agent_rules_actions` permission.
         Without it, a request that contains these actions returns a `403` error, even if the actions are disabled.
+
+        The request body `data.id` is required and must match the `agent_rule_id` path parameter, otherwise the request
+        returns a `400` error.
+        The `policy_id` attribute cannot be combined with `monitoring` or `disabled`.
+        While a deployment impacting the rule's policies is ongoing, the request returns a `423` error.
+        A `409` error means the policies were changed by another request at the same time; retry the request.
       operationId: UpdateCSMThreatsAgentRule
       parameters:
         - $ref: "#/components/parameters/CloudWorkloadSecurityAgentRuleID"
-        - $ref: "#/components/parameters/CloudWorkloadSecurityQueryAgentPolicyID"
+        - $ref: "#/components/parameters/CloudWorkloadSecurityIgnoredQueryAgentPolicyID"
       requestBody:
         content:
           application/json:
@@ -276069,6 +276298,8 @@ paths:
               schema:
                 $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Concurrent Modification
+        "423":
+          $ref: "#/components/responses/CloudWorkloadSecurityOngoingDeploymentResponse"
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
       summary: Update a Workload Protection agent rule
@@ -276083,7 +276314,11 @@ paths:
     get:
       description: |-
         Get the list of Workload Protection policies.
+
+        Set `query` to only return the policies that match a search query.
       operationId: ListCSMThreatsAgentPolicies
+      parameters:
+        - $ref: "#/components/parameters/CloudWorkloadSecurityQueryAgentPolicySearch"
       responses:
         "200":
           content:
@@ -276101,6 +276336,8 @@ paths:
               schema:
                 $ref: "#/components/schemas/CloudWorkloadSecurityAgentPoliciesListResponse"
           description: OK
+        "400":
+          $ref: "#/components/responses/BadRequestResponse"
         "403":
           $ref: "#/components/responses/NotAuthorizedResponse"
         "429":
@@ -276115,6 +276352,9 @@ paths:
     post:
       description: |-
         Create a new Workload Protection policy with the given parameters.
+
+        The policy name must be unique: a name already used by another policy returns a `400` error.
+        A `409` error means the policies were changed by another request at the same time; retry the request.
       operationId: CreateCSMThreatsAgentPolicy
       requestBody:
         content:
@@ -276156,7 +276396,7 @@ paths:
         "403":
           $ref: "#/components/responses/NotAuthorizedResponse"
         "409":
-          $ref: "#/components/responses/ConflictResponse"
+          $ref: "#/components/responses/ConcurrentModificationResponse"
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
       summary: Create a Workload Protection policy
@@ -276170,10 +276410,15 @@ paths:
   /api/v2/remote_config/products/cws/policy/download:
     get:
       description: |-
-        The download endpoint generates a Workload Protection policy file from your currently active
-        Workload Protection agent rules, and downloads them as a `.policy` file. This file can then be deployed to
+        The download endpoint generates Workload Protection policy files from your currently active
+        Workload Protection agent rules, and downloads them as a ZIP archive of `.policy` files. These files can then be
+        deployed to
         your agents to update the policy running in your environment.
+
+        Set `policy_ids` to choose the policies to download.
       operationId: DownloadCSMThreatsPolicy
+      parameters:
+        - $ref: "#/components/parameters/CloudWorkloadSecurityQueryAgentPolicyIDs"
       responses:
         "200":
           content:
@@ -276187,6 +276432,8 @@ paths:
           description: OK
         "403":
           $ref: "#/components/responses/NotAuthorizedResponse"
+        "404":
+          $ref: "#/components/responses/NotFoundResponse"
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
       summary: "Download the Workload Protection policy"
@@ -276201,19 +276448,22 @@ paths:
       description: |-
         Delete a specific Workload Protection policy.
 
-        Datadog-managed policies cannot be deleted. This action cannot be undone.
+        Datadog-managed policies cannot be deleted: the request returns a `400` error. This action cannot be undone.
+        While a deployment impacting the policy is ongoing, the request returns a `423` error.
       operationId: DeleteCSMThreatsAgentPolicy
       parameters:
         - $ref: "#/components/parameters/CloudWorkloadSecurityPathAgentPolicyID"
       responses:
-        "202":
-          description: OK
         "204":
           description: OK
+        "400":
+          $ref: "#/components/responses/BadRequestResponse"
         "403":
           $ref: "#/components/responses/NotAuthorizedResponse"
         "404":
           $ref: "#/components/responses/NotFoundResponse"
+        "423":
+          $ref: "#/components/responses/CloudWorkloadSecurityOngoingDeploymentResponse"
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
       summary: Delete a Workload Protection policy
@@ -276263,6 +276513,13 @@ paths:
       description: |-
         Update a specific Workload Protection policy.
         Returns the policy object when the request is successful.
+
+        Datadog-managed policies cannot be updated: the request returns a `400` error.
+        The policy name must be unique: a name already used by another policy returns a `400` error.
+        Use `rules` to change the status of rules in the policy. Making a rule `blocking` without the
+        `security_monitoring_cws_agent_rules_actions` permission returns a `403` error.
+        While a deployment impacting the policy is ongoing, the request returns a `423` error.
+        A `409` error means the policies were changed by another request at the same time; retry the request.
       operationId: UpdateCSMThreatsAgentPolicy
       parameters:
         - $ref: "#/components/parameters/CloudWorkloadSecurityPathAgentPolicyID"
@@ -276308,6 +276565,8 @@ paths:
           $ref: "#/components/responses/NotFoundResponse"
         "409":
           $ref: "#/components/responses/ConcurrentModificationResponse"
+        "423":
+          $ref: "#/components/responses/CloudWorkloadSecurityOngoingDeploymentResponse"
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
       summary: Update a Workload Protection policy
