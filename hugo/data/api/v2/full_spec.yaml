@@ -185994,9 +185994,6 @@ paths:
         operator: AND
         permissions:
           - ai_guard_evaluate
-      x-unstable: |-
-        **Note**: This endpoint is in preview and is subject to change.
-        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
   /api/v2/ai_impact/user_activity:
     post:
       description: |-

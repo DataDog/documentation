@@ -8581,8 +8581,7 @@ menu:
           - v2
         operationids:
           - EvaluateAIGuardRequest
-        unstable:
-          - v2
+        unstable: []
         order: 1
     - name: API Management
       url: /api/latest/api-management/

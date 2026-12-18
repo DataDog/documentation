@@ -29,3 +29,9 @@ entries:
     operations:
       - EvaluateAIGuardRequest
     title: Use JSONAPIErrorResponse for 429 TooManyRequestsResponse schemas
+  - change_type: modified
+    date: '2026-12-17'
+    link: https://github.com/DataDog/documentation/pull/42850
+    operations:
+      - EvaluateAIGuardRequest
+    title: Mark AI Guard evaluate endpoint as stable and add it to pup
