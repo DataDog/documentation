@@ -11,7 +11,7 @@ further_reading:
 ---
 
 {{< callout url="#" btn_hidden="true" header="Preview" >}}
-Data Observability for ClickHouse Cloud is in Preview. Contact your Datadog representative to enable it for your organization.
+Data Observability for ClickHouse Cloud is in Preview. To request access, contact your Datadog representative or <a href="/help/">Datadog Support</a>.
 {{< /callout >}}
 
 ## Overview
