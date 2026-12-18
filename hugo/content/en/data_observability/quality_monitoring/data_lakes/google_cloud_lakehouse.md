@@ -222,8 +222,8 @@ Datadog models Google Cloud Lakehouse assets using a four-level hierarchy: `proj
 
 Datadog aligns lineage from both OpenLineage engines and BigQuery query history to the same Lakehouse tables:
 
-- **Apache Spark, Dataproc, and Apache Flink (OpenLineage)**: Use `openlineage-spark` version `1.56.0` or later to emit Lakehouse catalog metadata. For single-bucket (`gs://`) catalogs, set the `gcp_project_id` catalog property. Datadog uses it to map datasets to the matching project and catalog. For setup instructions, see [Spark on Google Dataproc][5] and [Custom Jobs using OpenLineage][6].
-- **BigQuery query history**: Datadog parses four-part Lakehouse table references in BigQuery SQL and links them to the matching Lakehouse tables.
+- **Apache Spark, Dataproc, and Apache Flink (OpenLineage)**: Use `openlineage-spark` version `1.56.0` or later to emit Lakehouse catalog metadata. For single-bucket (`gs://`) catalogs in Spark, set `spark.sql.catalog.<CATALOG_ALIAS>.header.x-goog-user-project` to your Google Cloud project ID. `openlineage-spark` emits that value as `catalogProperties.gcp_project_id` in the OpenLineage catalog facet. Custom OpenLineage emitters must populate `catalogProperties.gcp_project_id` directly. For setup instructions, see [Spark on Google Dataproc][5] and [Custom Jobs using OpenLineage][6].
+- **BigQuery query history**: Datadog parses four-part Lakehouse table references in BigQuery SQL and links them to the matching Lakehouse tables. BigQuery SQL lineage requires BigQuery query history collection, which uses `roles/bigquery.resourceViewer` on the Datadog service account. See the [BigQuery integration][2] for setup.
 
 ## Next steps
 
@@ -242,7 +242,7 @@ If catalog discovery, metric queries, or lineage fail, check the following:
 | {{< ui >}}BigQuery query execution{{< /ui >}} fails with a permission or API error | Enable `bigquery.googleapis.com` and grant `roles/bigquery.jobUser` on the billing project (`<PROJECT_ID>`, or `<QUERY_ORIGIN_PROJECT>` if set). |
 | BigQuery SQL metric queries fail with a Cloud Storage access error | For `CREDENTIAL_MODE_END_USER` catalogs, grant `roles/storage.objectViewer` on the catalog buckets to `<DATADOG_SA_EMAIL>`. For `CREDENTIAL_MODE_VENDED_CREDENTIALS` catalogs, verify the catalog's BigLake service account (`blirc-<PROJECT_NUMBER>-<SUFFIX>@gcp-sa-biglakerestcatalog.iam.gserviceaccount.com`) has `roles/storage.objectUser` on the buckets. |
 | `US` or `EU` multi-region catalogs are not discovered | {{< ui >}}Endpoint routing{{< /ui >}} is set to {{< ui >}}Regional{{< /ui >}}. Switch to {{< ui >}}Global (default){{< /ui >}} to discover multi-region catalogs. |
-| Spark or Dataproc OpenLineage events do not link to Lakehouse tables | Upgrade to `openlineage-spark` version `1.56.0` or later. For single-bucket `gs://` catalogs, verify that the `gcp_project_id` catalog property is set in your Spark configuration. |
+| Spark or Dataproc OpenLineage events do not link to Lakehouse tables | Upgrade to `openlineage-spark` version `1.56.0` or later. For single-bucket `gs://` catalogs, set `spark.sql.catalog.<CATALOG_ALIAS>.header.x-goog-user-project` in Spark (or `catalogProperties.gcp_project_id` in custom OpenLineage emitters). |
 
 ## Limitations
 
