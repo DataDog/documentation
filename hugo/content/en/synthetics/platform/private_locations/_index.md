@@ -295,6 +295,13 @@ For OpenShift, run the private location with the `anyuid` SCC. This is required 
 
 {{% tab "Helm Chart" %}}
 
+The [Datadog Synthetic Monitoring Private Location Helm chart][2] supports two deployment modes:
+
+- **Standard (single-container)**: Runs all worker processes in one container and uses `iptables` (`NET_ADMIN`) for reserved IP blocking.
+- **Non-root (multi-container)**: Runs separate non-root containers in one pod without `sudo`, `NET_ADMIN`, or `allowPrivilegeEscalation`. Firewall rules are enforced with a Kubernetes NetworkPolicy.
+
+#### Standard (single-container)
+
 You can set environment variables in your configuration parameters that point to secrets you have already configured. To create environment variables with secrets, see the [Kubernetes documentation][3].
 
 Alternatively:
@@ -312,13 +319,28 @@ Alternatively:
     helm install <RELEASE_NAME> datadog/synthetics-private-location --set-file configFile=<MY_WORKER_CONFIG_FILE_NAME>.json
     ```
 
-**Note**: Configuration files generated for new private locations block reserved IPs by default. When reserved IP blocking is enabled, add the NET_ADMIN [Linux capabilities][26] to your private location container.
+**Note**: Configuration files generated for new private locations block reserved IPs by default. In single-container mode, add the `NET_ADMIN` [Linux capability][26] to your private location container when reserved IP blocking is enabled.
 
-In multi-container mode, the Helm chart creates a Kubernetes NetworkPolicy by default. To disable it, set `multiContainer.networkPolicy.create` to `false`.
+#### Non-root (multi-container)
+
+Set `multiContainer.enabled=true` to run `worker`, `deno-executor`, `browser-pool`, and `traceroute-server` as separate containers in one pod. None of these containers use `sudo`, `NET_ADMIN`, or `allowPrivilegeEscalation`. This mode works on clusters that enforce `allowPrivilegeEscalation: false` and `readOnlyRootFilesystem: true`.
+
+This mode requires private location worker image version 1.75.0 or later and Helm chart version 1.1.0 or later.
+
+For setup instructions and configuration details, see the Helm chart README:
+
+- [Multi-container deployment][36]: Installation steps, browser-pool Secret setup, and `restricted` Pod Security Standard configuration.
+- [Firewall changes][37]: Kubernetes NetworkPolicy behavior and YAML examples.
+- [OpenShift][38]: SecurityContextConstraints (SCC), fixed non-root UIDs, and OpenShift DNS port `5353` configuration.
+- [Chart values][39]: Full Helm chart values reference.
 
 [2]: https://github.com/DataDog/helm-charts/tree/main/charts/synthetics-private-location
 [3]: https://kubernetes.io/docs/tasks/inject-data-application/distribute-credentials-secure/#define-container-environment-variables-using-secret-data
 [26]: https://docs.docker.com/engine/containers/run/#runtime-privilege-and-linux-capabilities
+[36]: https://github.com/DataDog/helm-charts/tree/main/charts/synthetics-private-location#multi-container-deployment
+[37]: https://github.com/DataDog/helm-charts/tree/main/charts/synthetics-private-location#firewall-changes
+[38]: https://github.com/DataDog/helm-charts/tree/main/charts/synthetics-private-location#openshift
+[39]: https://github.com/DataDog/helm-charts/tree/main/charts/synthetics-private-location#values
 
 {{< /tab >}}
 
@@ -975,7 +997,7 @@ For more information, see [Private Location Monitoring][19].
 
 By default, only users with the Datadog Admin Role can create private locations, delete private locations, and access private location installation guidelines.
 
-Users with the [Datadog Admin and Datadog Standard roles][20] can view private locations, search for private locations, and assign Synthetic tests to private locations. Grant access to the [**Private Locations** page][22] by upgrading your user to one of these two [default roles][19].
+Users with the [Datadog Admin and Datadog Standard roles][40] can view private locations, search for private locations, and assign Synthetic tests to private locations. Grant access to the [**Private Locations** page][22] by upgrading your user to one of these two [default roles][40].
 
 If you are using the [custom role feature][21], add your user to a custom role that includes `synthetics_private_location_read` and `synthetics_private_location_write` permissions.
 
@@ -1021,7 +1043,6 @@ Restricting a Private Location may limit other users from adding it to a test or
 [17]: /synthetics/metrics/
 [18]: /synthetics/private_locations/dimensioning
 [19]: /synthetics/private_locations/monitoring
-[20]: /account_management/rbac/permissions
 [21]: /account_management/rbac#custom-roles
 [22]: https://app.datadoghq.com/synthetics/settings/private-locations
 [23]: /continuous_testing/cicd_integrations/configuration
@@ -1038,3 +1059,4 @@ Restricting a Private Location may limit other users from adding it to a test or
 [34]: https://ddsynthetics-windows.s3.amazonaws.com/datadog-synthetics-worker-{{< synthetics-worker-version "synthetics-windows-pl" >}}.amd64.msi
 
 [35]: /synthetics/platform/private_locations/network_security/
+[40]: /account_management/rbac/#datadog-default-roles

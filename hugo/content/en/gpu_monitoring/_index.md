@@ -67,11 +67,7 @@ Analyze trends in GPU resources and metrics (including GPU utilization, power, a
 
 ### Benchmark your inference endpoints
 
-{{< callout btn_hidden="true" >}}
-[Benchmarks](/gpu_monitoring/benchmarks) in GPU Monitoring are in Preview. To request access, contact <a href="/help/">Datadog support</a> or your account team.
-{{< /callout >}}
-
-Send controlled load to an OpenAI-compatible inference endpoint, from Datadog or from inside your Kubernetes cluster, and measure what your users experience: time to first token, time per output token, and throughput.
+Use [Benchmarks](/gpu_monitoring/benchmarks) to send controlled load to an OpenAI-compatible inference endpoint, from Datadog or from inside your Kubernetes cluster, and measure what your users experience: time to first token, time per output token, and throughput.
 
 - Compare each run with earlier ones to see whether a change to your model server, its settings, or its GPUs made things better or worse.
 - Read each run next to the GPU and inference server metrics of the deployment that served it.

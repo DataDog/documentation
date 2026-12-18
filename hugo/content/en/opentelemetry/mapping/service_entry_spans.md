@@ -29,7 +29,11 @@ Use the [recommended OpenTelemetry Collector configuration][6]. Its `span_metric
 
 This setup requires OpenTelemetry Collector Contrib v0.100.0 or later.
 
-The new service-entry span identification logic can be enabled by setting the `traces::compute_top_level_by_span_kind` config option to true in the [Datadog exporter][2] and [Datadog connector][1]. This config option needs to be enabled in both the exporter and connector if both components are being used.
+To enable the new service-entry span identification logic, set the `traces::compute_top_level_by_span_kind` config option to `true` in the [Datadog exporter][2] and [Datadog connector][1]. If you use both components, set the option in both. The option defaults to `false`.
+
+The DDOT Collector's default configuration sets `compute_top_level_by_span_kind: true` in the Datadog connector, but not in the Datadog exporter.
+
+The separate `traces::compute_stats_by_span_kind` option defaults to `true`. It computes trace metrics for spans with a server, consumer, client, or producer `span.kind`. It doesn't change which spans are service-entry spans.
 
 [1]: https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/v0.100.0/connector/datadogconnector/examples/config.yaml#L48-L53
 [2]: https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/v0.100.0/exporter/datadogexporter/examples/collector.yaml#L365-L370
@@ -38,7 +42,7 @@ The new service-entry span identification logic can be enabled by setting the `t
 
 This setup requires Datadog Agent v7.53.0 or later.
 
-The new service-entry span identification logic can be enabled by adding `"enable_otlp_compute_top_level_by_span_kind"` to [apm_config.features][1] in the Datadog Agent config.
+To enable the new service-entry span identification logic, add `"enable_otlp_compute_top_level_by_span_kind"` to [apm_config.features][1] in the Datadog Agent config or to the `DD_APM_FEATURES` environment variable.
 
 [1]: https://github.com/DataDog/datadog-agent/blob/main/pkg/config/example/datadog-agent_linux.yaml.example
 {{% /tab %}}

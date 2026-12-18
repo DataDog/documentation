@@ -5,7 +5,7 @@ description: 지리적 데이터를 음영 처리된 영역이나 포인트로 �
 further_reading:
 - link: /dashboards/graphing_json/
   tag: 설명서
-  text: JSON을 사용하여 대시보드 구축
+  text: JSON을 사용하여 대시보드 구축하기
 - link: /notebooks/
   tag: 설명서
   text: Notebooks
@@ -47,7 +47,7 @@ Geomap 위젯은 지리적 데이터를 음영 처리된 영역이나 포인트�
   [3]: /logs/search_syntax/
   [4]: /logs/logs_to_metrics/
   [5]: /dashboards/querying/
-  [6]: /real_user_monitoring/explorer/search_syntax/
+  [6]: /real_user_monitoring/investigate_problems/explore_retained_data/search_syntax/
   [7]: /service_level_objectives/#searching-slos
   {{% /tab %}}
 
@@ -63,7 +63,7 @@ Geomap 위젯은 지리적 데이터를 음영 처리된 영역이나 포인트�
   [1]: /logs/log_configuration/processors/geoip_parser/
   [2]: /getting_started/tagging/#define-tags
   [3]: /logs/search_syntax/
-  [4]: /real_user_monitoring/explorer/search_syntax/
+  [4]: /real_user_monitoring/investigate_problems/explore_retained_data/search_syntax/
   {{% /tab %}}
   {{< /tabs >}}
 
@@ -112,7 +112,7 @@ Reference Table로 메트릭을 플로팅하려면 다음 단계를 따르세요
 [3]: /ko/logs/search_syntax/
 [4]: /ko/logs/logs_to_metrics/
 [5]: /ko/dashboards/querying/
-[6]: /ko/real_user_monitoring/explorer/search_syntax/
+[6]: /ko/real_user_monitoring/investigate_problems/explore_retained_data/search_syntax/
 [7]: /ko/dashboards/guide/context-links/
 [8]: /ko/api/latest/dashboards/
 [9]: /ko/dashboards/graphing_json/widget_json/

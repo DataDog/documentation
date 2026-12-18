@@ -1,22 +1,22 @@
 ---
-description: Angular アプリケーション用に Datadog Feature Flags を設定します。
+description: Angular アプリケーション向けに Datadog Feature Flags をセットアップします。
 further_reading:
 - link: /feature_flags/client/
   tag: ドキュメント
-  text: クライアントサイドの Feature Flags
+  text: クライアントサイドのフィーチャーフラグ
 - link: https://openfeature.dev/docs/reference/sdks/client/web/angular/
   tag: OpenFeature
   text: OpenFeature Angular SDK
 - link: /real_user_monitoring/application_monitoring/browser/
   tag: ドキュメント
-  text: ブラウザのモニタリング
-title: Angular Feature Flags
+  text: ブラウザモニタリング
+title: Angular フィーチャーフラグ
 ---
 ## 概要 {#overview}
 
-このページでは、Datadog Feature Flags SDK を使用して Angular アプリケーションに機能フラグを組み込む方法について説明します。Datadog Feature Flags は、アプリ内の機能の可用性をリモートで制御し、安全に実験を行い、自信を持って新しいエクスペリエンスを提供するための統一された方法を提供します。
+このページでは、Datadog Feature Flags SDK を使用して Angular アプリケーションを計装する方法を説明します。Datadog のフィーチャーフラグを使用すると、アプリ内の機能の提供をリモートで制御し、安全に実験して、新しい機能を確実に提供できます。
 
-Angular 用 Datadog Feature Flags SDK は、Feature Flag 管理のオープン標準である [OpenFeature][1] 上に構築されています。このガイドでは、SDK のインストール方法、Datadog プロバイダーの構成方法、および構造ディレクティブや FeatureFlagService を使用して Angular コンポーネントでフラグを評価する方法について説明します。
+Angular 向けの Datadog Feature Flags SDK は、フィーチャーフラグ管理のオープン標準である [OpenFeature][1] に基づいています。このガイドでは、SDK のインストール方法、Datadog プロバイダーの設定方法、構造ディレクティブまたは FeatureFlagService を使用して Angular コンポーネントでフラグを評価する方法を説明します。
 
 ## 要件 {#requirements}
 
@@ -25,7 +25,7 @@ Angular 用 Datadog Feature Flags SDK は、Feature Flag 管理のオープン�
 
 ## インストール {#installation}
 
-お好みのパッケージマネージャーを使用して、Datadog OpenFeature プロバイダーと OpenFeature Angular SDK をインストールします。
+パッケージマネージャーを使用して、Datadog OpenFeature プロバイダーと OpenFeature Angular SDK をインストールします。
 
 {{< tabs >}}
 {{% tab "npm" %}}
@@ -47,11 +47,11 @@ pnpm add @datadog/openfeature-browser @openfeature/angular-sdk @openfeature/web-
 {{% /tab %}}
 {{< /tabs >}}
 
-## プロバイダーを初期化する {#initialize-the-provider}
+## プロバイダーの初期化 {#initialize-the-provider}
 
-Datadog の資格情報を使用して `DatadogProvider` インスタンスを作成します。ライブ Browser Feature Flags の構成には、`applicationId`、`clientToken`、`site`、および `env` が必要です。クライアントトークンの作成については、[クライアントトークン][2] を参照してください。
+Datadog の認証情報を使用して、`DatadogProvider` インスタンスを作成します。ライブの Browser Feature Flags の設定には、`applicationId`、`clientToken`、`site`、`env` が必要です。クライアントトークンを作成するには、[クライアントトークン][2] を参照します。
 
-{{< site-region region="gov,gov2" >}}<div class="alert alert-danger">Browser Feature Flags は、選択された <a href="/getting_started/site">Datadog サイト</a> ではサポートされていません ({{< region-param key="dd_site_name" >}})。</div>{{< /site-region >}}
+{{< site-region region="gov,gov2" >}}<div class="alert alert-danger">Browser Feature Flags は、選択した <a href="/getting_started/site">Datadog サイト</a> ではサポートされていません ({{< region-param key="dd_site_name" >}}).</div>{{< /site-region >}}
 
 ```typescript
 import { DatadogProvider } from '@datadog/openfeature-browser';
@@ -68,19 +68,19 @@ const provider = new DatadogProvider({
 });
 ```
 
-## モジュールを構成する {#configure-the-module}
+## モジュールの設定 {#configure-the-module}
 
-Angular モジュールに `OpenFeatureModule` をインポートし、`forRoot` メソッドを使用して構成します。これにより、アプリケーション全体で Feature Flags が利用可能になります。
+`OpenFeatureModule` を Angular モジュールにインポートし、`forRoot` メソッドで設定します。これにより、アプリケーション全体でフィーチャーフラグが利用可能になります。
 
-## 評価コンテキストを設定する {#set-the-evaluation-context}
+## 評価コンテキストの設定 {#set-the-evaluation-context}
 
-評価コンテキストを使用して、フラグの評価が誰または何に適用されるかを定義します。評価コンテキストには、どのフラグバリエーションを返すかを決定するために使用されるユーザー情報やセッション情報が含まれます。これらの属性をターゲティングルールで参照して、各バリアントを表示する対象を制御します。
+評価コンテキストを使用して、フラグ評価の対象となるユーザーまたは対象物を定義します。評価コンテキストには、どのフラグバリエーションを返すかを決定するために使用されるユーザー情報やセッション情報が含まれます。ターゲティングルールでこれらの属性を参照して、各バリアントを表示する対象を制御します。
 
-<div class="alert alert-warning">Datadog Feature Flags では、評価コンテキスト属性が文字列、数値、ブール値といったフラットなプリミティブ値でなければなりません。ネストされたオブジェクトや配列は渡さないでください。これらはサポートされておらず、エクスポージャーデータが破棄される原因となる可能性があります。</div>
+<div class="alert alert-warning">Datadog Feature Flagsでは、評価コンテキストの属性は、文字列、数値、ブール値といったフラットなプリミティブ値である必要があります。ネストされたオブジェクトや配列はサポートされておらず、エクスポージャーデータが破棄される可能性があるため、渡さないでください。</div>
 
-<div class="alert alert-info"> <code>targetingKey</code> は、パーセンテージベースのターゲティングにおけるランダム化の対象として使用されます。フラグが対象のパーセンテージ (例: 50%) をターゲットにする場合、 <code>targetingKey</code> がどの「バケット」に分類されるかを決定します。同じ <code>targetingKey</code> のユーザーは、特定のフラグに対して常に同じバリアントを受け取ります。</div>
+<div class="alert alert-info"> <code>targetingKey</code> は、パーセンテージベースのターゲティングにおけるランダム化の対象として使用されます。フラグが対象の一定割合 (例: 50%) をターゲットにする場合、 <code>targetingKey</code> が、ユーザーがどの「バケット」に分類されるかを決定します。同じ <code>targetingKey</code> を持つユーザーには、特定のフラグについて常に同じバリエーションが返されます。</div>
 
-### 静的オブジェクトを使用する {#using-a-static-object}
+### 静的オブジェクトの使用 {#using-a-static-object}
 
 ```typescript
 import { NgModule } from '@angular/core';
@@ -113,7 +113,7 @@ const provider = new DatadogProvider({
 export class AppModule {}
 ```
 
-### ファクトリ関数を使用する {#using-a-factory-function}
+### ファクトリ関数の使用 {#using-a-factory-function}
 
 ```typescript
 import { NgModule } from '@angular/core';
@@ -145,9 +145,9 @@ const provider = new DatadogProvider({
 export class AppModule {}
 ```
 
-### 評価コンテキストを更新する {#update-the-evaluation-context}
+### 評価コンテキストの更新 {#update-the-evaluation-context}
 
-初期化後に評価コンテキストを更新するには (ユーザーがログインするときなど)、`OpenFeature.setContext()` を使用します。
+初期化後に評価コンテキストを更新するには (ユーザーがログインしたときなど)、`OpenFeature.setContext()` を使用します:
 
 {{< code-block lang="typescript" >}}
 import { OpenFeature } from '@openfeature/angular-sdk';
@@ -160,16 +160,16 @@ await OpenFeature.setContext({
 });
 {{< /code-block >}}
 
-## フラグを評価する {#evaluate-flags}
+## フラグの評価 {#evaluate-flags}
 
-OpenFeature Angular SDK には、Feature Flags を操作するための主な方法が 2 つあります。
+OpenFeature Angular SDK では、フィーチャーフラグを扱う方法として主に次の 2 つを使用できます:
 
 1. **構造ディレクティブ** - テンプレートベースの条件付きレンダリング用
-2. **FeatureFlagService** - **Observables** または **Signals** を使用したプログラムによるアクセス用
+2. **FeatureFlagService** - **Observables** または **Signals** を使用したプログラムからのアクセス
 
 ### ブールフラグ {#boolean-flags}
 
-オン/オフまたは真/偽の条件には、ブールフラグを使用します。
+オン/オフや真/偽の条件には、ブールフラグを使用します。
 
 {{< tabs >}}
 {{% tab "構造ディレクティブ" %}}
@@ -185,7 +185,7 @@ OpenFeature Angular SDK には、Feature Flags を操作するための主な方
 {{< /code-block >}}
 {{% /tab %}}
 
-{{% tab "Observables" %}}
+{{% tab "Observable" %}}
 {{< code-block lang="typescript" >}}
 import { Component, inject } from '@angular/core';
 import { AsyncPipe } from '@angular/common';
@@ -209,7 +209,7 @@ export class MyComponent {
 {{< /code-block >}}
 {{% /tab %}}
 
-{{% tab "Signals" %}}
+{{% tab "Signal" %}}
 {{< code-block lang="typescript" >}}
 import { Component, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -235,7 +235,7 @@ export class MyComponent {
 
 ### 文字列フラグ {#string-flags}
 
-文字列フラグを使用して、複数のバリアントや構成文字列から選択します。
+複数のバリエーションや設定文字列から選択するには、文字列フラグを使用します。
 
 {{< tabs >}}
 {{% tab "構造ディレクティブ" %}}
@@ -251,7 +251,7 @@ export class MyComponent {
 {{< /code-block >}}
 {{% /tab %}}
 
-{{% tab "Observables" %}}
+{{% tab "Observable" %}}
 {{< code-block lang="typescript" >}}
 import { Component, inject } from '@angular/core';
 import { AsyncPipe } from '@angular/common';
@@ -273,7 +273,7 @@ export class MyComponent {
 {{< /code-block >}}
 {{% /tab %}}
 
-{{% tab "Signals" %}}
+{{% tab "Signal" %}}
 {{< code-block lang="typescript" >}}
 import { Component, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -297,7 +297,7 @@ export class MyComponent {
 
 ### 数値フラグ {#number-flags}
 
-制限、パーセンテージ、乗数などの数値には、数値フラグを使用します。
+制限値、割合、乗数などの数値には、数値フラグを使用します。
 
 {{< tabs >}}
 {{% tab "構造ディレクティブ" %}}
@@ -313,7 +313,7 @@ export class MyComponent {
 {{< /code-block >}}
 {{% /tab %}}
 
-{{% tab "Observables" %}}
+{{% tab "Observable" %}}
 {{< code-block lang="typescript" >}}
 import { Component, inject } from '@angular/core';
 import { AsyncPipe } from '@angular/common';
@@ -335,7 +335,7 @@ export class MyComponent {
 {{< /code-block >}}
 {{% /tab %}}
 
-{{% tab "Signals" %}}
+{{% tab "Signal" %}}
 {{< code-block lang="typescript" >}}
 import { Component, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -359,7 +359,7 @@ export class MyComponent {
 
 ### オブジェクトフラグ {#object-flags}
 
-構造化された構成データには、オブジェクトフラグを使用します。
+構造化された設定データには、オブジェクトフラグを使用します。
 
 {{< tabs >}}
 {{% tab "構造ディレクティブ" %}}
@@ -377,7 +377,7 @@ export class MyComponent {
 {{< /code-block >}}
 {{% /tab %}}
 
-{{% tab "Observables" %}}
+{{% tab "Observable" %}}
 {{< code-block lang="typescript" >}}
 import { Component, inject } from '@angular/core';
 import { AsyncPipe } from '@angular/common';
@@ -399,7 +399,7 @@ export class MyComponent {
 {{< /code-block >}}
 {{% /tab %}}
 
-{{% tab "Signals" %}}
+{{% tab "Signal" %}}
 {{< code-block lang="typescript" >}}
 import { Component, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -423,9 +423,9 @@ export class MyComponent {
 
 ### その他のオプション {#additional-options}
 
-#### 自動再レンダリングを無効にする {#disable-automatic-re-rendering}
+#### 自動再レンダリングの無効化 {#disable-automatic-re-rendering}
 
-デフォルトでは、フラグ値が変更されるかコンテキストが変更されると、ディレクティブは再レンダリングされます。この動作を無効にできます。
+デフォルトでは、フラグ値またはコンテキストが変更されると、ディレクティブは再レンダリングされます。この動作を無効にすることができます。
 
 {{< code-block lang="html" >}}
 <div
@@ -435,7 +435,7 @@ export class MyComponent {
 </div>
 {{< /code-block >}}
 
-サービスメソッドも自動更新を制御するためのオプションを受け入れます。
+サービスメソッドは、自動更新を制御するためのオプションも受け入れます。
 
 {{< code-block lang="typescript" >}}
 const flag$ = this.flagService.getBooleanDetails('my-flag', false, 'my-domain', {
@@ -444,7 +444,7 @@ const flag$ = this.flagService.getBooleanDetails('my-flag', false, 'my-domain', 
 });
 {{< /code-block >}}
 
-#### 評価の詳細を使用する {#consume-evaluation-details}
+#### 評価の詳細の利用 {#consume-evaluation-details}
 
 テンプレート内で評価の詳細にアクセスできます。
 
@@ -467,7 +467,7 @@ const flag$ = this.flagService.getBooleanDetails('my-flag', false, 'my-domain', 
 </div>
 {{< /code-block >}}
 
-サービスを使用する場合、detail メソッドは評価された値と、その評価を説明するメタデータの両方を返します。
+サービスを使用する場合、詳細メソッドは評価された値と評価を説明するメタデータの両方を返します。
 
 {{< code-block lang="typescript" >}}
 import { Component, inject } from '@angular/core';
@@ -496,26 +496,28 @@ export class MyComponent {
 }
 {{< /code-block >}}
 
-## ブラウザプロバイダーオプションを構成する {#configure-browser-provider-options}
+## ブラウザプロバイダーオプションの設定 {#configure-browser-provider-options}
 
-Angular プロバイダーは Datadog ブラウザプロバイダーを使用しており、これらのオプション設定もサポートしています。
+Angular プロバイダーは Datadog ブラウザプロバイダーを使用し、次のオプション設定にも対応しています。
 
-| オプション | デフォルト | 使用 |
+| オプション | デフォルト | 用途 |
 | --- | --- | --- |
-| `trackExposures` | `true` | エクスポージャーイベントをエクスポージャーインテークに送信します。バージョン 2.3.0 以降で利用可能です。非推奨の `enableExposureLogging` オプションを置き換えます。独自のデータストアにエクスポージャーを記録するには、[独自のデータストアに Feature Flag のエクスポージャーを記録する][5] を参照してください。|
+| `trackExposures` | `true` | エクスポージャーイベントをエクスポージャーインテークに送信します。バージョン 2.3.0 以降で利用できます。非推奨の `enableExposureLogging` オプションに代わるものです。独自のデータストアにエクスポージャーを記録するには、[独自のデータストアでのフィーチャーフラグのエクスポージャーの記録][5] を参照します。|
 | `enableFlagEvaluationTracking` | `true` | 集計された評価テレメトリを送信します。|
-| `enableRumFeatureFlagTracking` | `true` | Browser RUM が利用可能な場合、RUM イベントにフラグ評価を追加します。このオプションを有効にすると、RUM 課金対象のイベント数が増加する可能性があります。|
+| `recordExposures` | `true` | このプロバイダーを通じた評価をエクスポージャーとして記録します。エクスポージャーを記録せずに評価するには、`false` に設定します。[後の評価でエクスポージャーを記録する][6] を参照します。|
+| `trackEvaluations` | `true` | このプロバイダーのフラグ評価イベントと RUM フィーチャーフラグ評価を送信します。このプロバイダーで両方を無効にするには、`false` に設定します。[後の評価でエクスポージャーを記録する][6] を参照します。|
+| `enableRumFeatureFlagTracking` | `true` | Browser RUM が利用可能な場合、RUM イベントにフラグ評価を追加します。このオプションを有効にすると、RUM の課金対象イベント数が増加する可能性があります。|
 | `flagEvaluationTrackingInterval` | `10000` ms | 評価テレメトリのフラッシュ間隔。|
-| `initialFlagsConfiguration` | 未設定 | 取得に失敗した場合のフォールバックとして、コンテキストに一致する事前計算済みデータを提供します。[初期事前計算済みフォールバックデータ][3] を参照してください。|
-| `flaggingProxy` | 未設定 | プロキシ経由でフラグを取得し、`site` の代わりに使用します。|
+| `initialFlagsConfiguration` | 未設定 | 取得に失敗した場合のフォールバックとして、コンテキストに一致する事前計算済みデータを提供します。[初期の事前計算済みフォールバックデータ][3] を参照します。|
+| `flaggingProxy` | 未設定 | `site` の代わりにプロキシ経由でフラグを取得します。|
 | `customHeaders` | 未設定 | フラグ取得リクエストにヘッダーを追加します。|
 | `overwriteRequestHeaders` | `false` | デフォルトのリクエストヘッダーを `customHeaders` に置き換えます。|
 
-`DatadogProvider` は、Angular アプリケーションに推奨されるブラウザプロバイダーです。アプリケーションが所有する構成の配信や、コンテキストの変更全体にわたるローカルルールの評価については、[ブラウザのルールベース評価][4] を参照してください。この高度な設定では、明示的な構成の更新と追跡ライフサイクルの管理が必要です。
+`DatadogProvider` は、引き続き Angular アプリケーションに推奨されるブラウザプロバイダーです。アプリケーションが管理する設定の配信や、コンテキストの変更に伴うローカルでのルール評価については、[Browser Rules-Based Evaluation][4] を参照します。この高度なセットアップには、明示的な設定の更新とトラッキングのライフサイクル管理が必要です。
 
 ## テスト {#testing}
 
-実際の `DatadogProvider` を使用して専用の Datadog テスト環境に対してテストを行うか、OpenFeature の `TypedInMemoryProvider` に置き換えてテストコード内で Feature Flags の値を直接制御することができます。このセクションでは、テストを外部から隔離し、オフライン環境でも実行可能なインメモリ方式について説明します。`TypedInMemoryProvider` は、Angular Feature Flags 用にすでにインストールされている `@openfeature/web-sdk` からエクスポートされます。
+実際の `DatadogProvider` を使用して Datadog の専用テスト環境でテストするか、OpenFeature の `TypedInMemoryProvider` に置き換えてテストコード内でフラグ値を直接制御できます。このセクションでは、テストを外部環境から独立させ、オフラインで実行できるインメモリ方式について説明します。`TypedInMemoryProvider` は、Angular Feature Flags 用にすでにインストールされている `@openfeature/web-sdk` からエクスポートされます。
 
 {{< code-block lang="typescript" >}}
 import { TestBed } from '@angular/core/testing';
@@ -554,7 +556,7 @@ it('uses in-memory flag values', async () => {
 });
 {{< /code-block >}}
 
-Web SDK のフラグ形状には、`variants`、`defaultVariant`、および `disabled` が必要です。フラグを読み取るサービスを注入したり、フラグを読み取るコンポーネントをレンダリングしたりする前に、インメモリプロバイダーを登録します。
+Web SDK のフラグの形式には、`variants`、`defaultVariant`、`disabled` が必要です。サービスを注入したり、フラグを読み取るコンポーネントをレンダリングしたりする前に、インメモリプロバイダーを登録します。
 
 ## 参考資料 {#further-reading}
 
@@ -565,3 +567,4 @@ Web SDK のフラグ形状には、`variants`、`defaultVariant`、および `di
 [3]: /ja/feature_flags/client/javascript/#supply-initial-precomputed-fallback-data
 [4]: /ja/feature_flags/implementation_patterns/browser_rules_based_evaluation/
 [5]: /ja/feature_flags/guide/record_exposures_in_your_own_data_store/
+[6]: /ja/feature_flags/client/javascript/#record-the-exposure-at-a-later-evaluation

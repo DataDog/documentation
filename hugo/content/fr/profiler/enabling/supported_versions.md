@@ -22,7 +22,7 @@ Pour utiliser le profileur Datadog, utilisez au moins les versions minimales ré
 | <strong>Version du runtime avec fonctionnalités complètes</strong>       | [JDK 11+][17] | Python 3.6+ | [dernière version majeure de Go][21] | Ruby 3.2+ | Node.js 18+ |                              .NET 7+                               | PHP 8.0+ |                 |
 | <strong>Version du SDK avec fonctionnalités complètes</strong>        | [dernière][9]  |   [dernière][10]   | [dernière][11]  |  [dernière][12]  | [dernière][13]  |                              [dernière][14]                               | [dernière][15]  |  [dernière][16]   |
 
-## Types de profil {#profile-types}
+## Types de profils {#profile-types}
 
 Le tableau suivant indique la disponibilité des types de profil par langage. Pour des performances optimales et un accès à toutes les fonctionnalités, Datadog recommande d'utiliser la dernière version du SDK pour votre langage. Si une version spécifique du runtime n'est pas indiquée, le type de profil est disponible avec la version minimale du runtime répertoriée dans les [Versions du runtime et du SDK](#runtime-and-sdk-versions).
 

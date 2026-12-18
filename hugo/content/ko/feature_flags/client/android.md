@@ -20,7 +20,7 @@ title: Android 및 Android TV Feature Flags
 ---
 ## 개요 {#overview}
 
-이 페이지에서는 Datadog Feature Flags SDK를 사용하여 Android 또는 Android TV 애플리케이션을 계측하는 방법을 설명합니다. Datadog Feature Flags는 앱의 기능 가용성을 원격으로 제어하고, 안전하게 실험하며, 새로운 경험을 안심하고 제공할 수 있는 통합된 방법을 제공합니다.
+이 페이지에서는 Datadog Feature Flags SDK를 사용하여 Android 또는 Android TV 애플리케이션을 계측하는 방법을 설명합니다. Datadog 기능 플래그는 앱의 기능 가용성을 원격으로 제어하고, 안전하게 실험하며, 새로운 경험을 안심하고 제공할 수 있는 통합된 방법을 제공합니다.
 
 Android용 Datadog Feature Flags SDK는 Feature Flag 관리를 위한 개방형 표준인 [OpenFeature][1]를 기반으로 구축되었습니다. 이 가이드에서는 SDK를 설치하고, Datadog 공급자를 구성하며, 애플리케이션에서 Feature Flags를 평가하는 방법을 설명합니다.
 
@@ -28,7 +28,7 @@ Android용 Datadog Feature Flags SDK는 Feature Flag 관리를 위한 개방형 
 
 ## 시작하기 {#getting-started}
 
-Android 앱에서 Feature Flags를 작동시키기 위한 최소한의 예시는 다음과 같습니다.
+Android 앱에서 기능 플래그를 작동시키기 위한 최소한의 예시는 다음과 같습니다.
 
 ```kotlin
 // 1. Add dependencies (see Installation section)
@@ -85,7 +85,7 @@ dependencies {
 
 ## SDK 초기화 {#initialize-the-sdk}
 
-앱 수명 주기에서 가능한 한 빨리, 일반적으로 `Application` 클래스의 `onCreate()` 메서드에서 Datadog을 초기화합니다. 이렇게 하면 모든 Feature Flag 평가 및 텔레메트리가 올바르게 캡처되도록 할 수 있습니다. 클라이언트 토큰을 생성하려면 [클라이언트 토큰][2]을 참조하세요.
+앱 수명 주기에서 가능한 한 빨리, 일반적으로 `Application` 클래스의 `onCreate()` 메서드에서 Datadog을 초기화합니다. 이렇게 하면 모든 기능 플래그 평가 및 텔레메트리가 올바르게 캡처되도록 할 수 있습니다. 클라이언트 토큰을 생성하려면 [클라이언트 토큰][2]을 참조하세요.
 
 ```kotlin
 val configuration = Configuration.Builder(
@@ -134,7 +134,7 @@ OpenFeatureAPI.setProviderAndWait(provider)
 
 `ImmutableContext`를 사용하여 플래그 평가가 적용되는 사람 및 대상을 정의하세요. 평가 컨텍스트에는 반환할 플래그 변형을 결정하는 데 사용되는 사용자 또는 세션 정보가 포함됩니다. 이러한 정보는 적절한 타겟팅을 보장하기 위해 플래그 평가 전에 설정합니다.
 
-<div class="alert alert-warning">Datadog Feature Flags에서는 평가 컨텍스트 속성이 문자열, 숫자, 불리언과 같은 단일한 기본값이어야 합니다. 중첩된 객체나 배열은 전달하지 마세요. 지원되지 않으며 노출 데이터가 제거될 수 있습니다.</div>
+<div class="alert alert-warning">Datadog Feature Flags에서는 평가 컨텍스트 속성이 문자열, 숫자, 불리언과 같은 단일한 기본값이어야 합니다. 중첩된 객체나 배열은 지원되지 않고 노출 데이터가 누락될 수 있으므로 전달하지 마세요. 기타 제한 사항은 <a href="/feature_flags/concepts/evaluation_context/#attribute-limits">속성 제한</a>을 참조하세요.</div>
 
 {{< code-block lang="kotlin" >}}
 import dev.openfeature.kotlin.sdk.ImmutableContext
@@ -157,7 +157,7 @@ OpenFeatureAPI.setEvaluationContext(
 
 공급자와 평가 컨텍스트를 설정한 후에는 앱 전체에서 플래그 값을 읽을 수 있습니다. 플래그 평가는 _로컬에서 즉시_ 수행됩니다. SDK는 로컬에 캐시된 데이터를 사용하므로 플래그를 평가할 때 네트워크 요청이 발생하지 않습니다. 이를 통해 메인 스레드에서 안전하게 평가를 수행할 수 있습니다.
 
-각 플래그는 _키_(고유 문자열)로 식별되며 예상되는 유형의 값을 반환하는 유형화된 메서드로 평가할 수 있습니다. 각 Feature Flag가 존재하지 않거나 평가할 수 없는 경우, SDK는 제공된 기본값을 반환합니다.
+각 플래그는 _키_(고유 문자열)로 식별되며 예상되는 유형의 값을 반환하는 유형화된 메서드로 평가할 수 있습니다. 각 플래그가 존재하지 않거나 평가할 수 없는 경우, SDK는 제공된 기본값을 반환합니다.
 
 먼저 OpenFeature 클라이언트를 가져오세요.
 
@@ -184,7 +184,7 @@ if (isNewCheckoutEnabled) {
 }
 {{< /code-block >}}
 
-### String 플래그 {#string-flags}
+### 문자열 플래그 {#string-flags}
 
 String 플래그는 다음 여러 변형 또는 구성 문자열 중에서 선택합니다.
 
@@ -255,7 +255,11 @@ print(details.errorCode)  // Error code, if any
 
 다른 유형에 대해서도 유사한 세부 정보 메서드가 존재합니다(`getBooleanDetails()`, `getIntegerDetails()`, `getDoubleDetails()`, `getObjectDetails()`).
 
-Feature Flag 세부 정보는 평가 동작을 디버깅하고 사용자가 특정 값을 받은 이유를 이해하는 데 도움이 됩니다.
+Feature Flags 세부 정보는 평가 동작을 디버깅하고 사용자가 특정 값을 받은 이유를 이해하는 데 도움이 됩니다.
+
+## 자체 데이터 저장소에 노출 기록 {#record-exposures-in-your-own-data-store}
+
+자체 데이터 저장소나 분석 파이프라인에 노출을 기록하려면 `dd-sdk-android-flags-openfeature`의 `ExposureHook`을 사용하세요. 이 후크는 플래그를 평가할 때마다 사용자 코드를 호출하고, 공급자가 Datadog에 노출을 기록할 때 사용하는 것과 동일한 노출 여부를 전달합니다. Datadog으로 노출 전송을 중지하려면 `Flags.enable()`에 전달하는 `FlagsConfiguration`에서 `trackExposures(false)`을 설정하세요. 최소 SDK 요구 사항 및 기타 자세한 내용은 [자체 데이터 저장소에 Feature Flag 노출 기록][5]을 참조하세요.
 
 ## 공급자 이벤트 관찰 {#observe-provider-events}
 
@@ -405,6 +409,43 @@ OpenFeatureAPI.setEvaluationContext(
 
 이러한 제어 항목은 애플리케이션 동의 시스템을 대체하지 않습니다. 할당 요청 및 허용된 실험 노출에는 여전히 사용자 데이터가 포함될 수 있습니다.
 
+## 이후 평가 시 노출 기록{#record-the-exposure-at-a-later-evaluation}
+
+일부 애플리케이션은 주체가 경험하기 전에 변형을 할당합니다. 예를 들어, 애플리케이션이 표시할 알림 버전을 선택하고 주체는 알림을 열 때 해당 버전을 확인합니다. 이후 평가 시에만 노출을 기록하려면 노출 및 평가 텔레메트리를 끈 두 번째 클라이언트를 만드세요. 다른 모든 평가에는 기본 클라이언트를 유지하세요.
+
+{{< code-block lang="kotlin" >}}
+import com.datadog.android.flags.FlagsClient
+import com.datadog.android.flags.model.EvaluationContext
+
+val flagsClient = FlagsClient.Builder().build()
+val noExposuresClient = FlagsClient.Builder("no-exposures")
+    .trackExposures(false)
+    .trackEvaluations(false)
+    .build()
+
+val context = EvaluationContext(targetingKey = "user-123")
+flagsClient.setEvaluationContext(context)
+noExposuresClient.setEvaluationContext(context)
+
+// When preparing the notification: the variant, with no exposure or evaluation telemetry.
+val planned = noExposuresClient.resolveStringValue(flagKey = "notification-copy", defaultValue = "control")
+
+// When the subject opens the notification: the same variant, and the exposure.
+val seen = flagsClient.resolveStringValue(flagKey = "notification-copy", defaultValue = "control")
+{{< /code-block >}}
+
+`trackExposures(false)`
+: 클라이언트를 통한 평가는 노출이 아닙니다. 노출 이벤트를 전송하지 않으며 중복 제거를 위해 기록되지 않습니다. OpenFeature 공급자를 사용하면 `ExposureHook`은 `isExposure`이 `false`로 설정된 상태로 해당 평가를 보고합니다. 다른 클라이언트를 통한 동일한 플래그 및 주체에 대한 이후 평가는 여전히 노출을 전송합니다.
+
+`trackEvaluations(false)`
+: 클라이언트를 통한 평가는 평가 텔레메트리를 전송하지 않으며 RUM에 기능 플래그 평가를 추가하지 않습니다.
+
+두 옵션 모두 기본값은 `true`이며 해당 옵션으로 빌드하는 클라이언트에만 적용됩니다. 전역 `trackExposures()`, `trackEvaluations()`, `rumIntegrationEnabled()` 설정을 더 제한할 수만 있으며 추적을 다시 켤 수는 없습니다. 두 옵션 모두 플래그 값이나 할당을 변경하지 않습니다.
+
+- 이 예제는 OpenFeature Kotlin SDK가 단일 전역 공급자를 사용하기 때문에 `FlagsClient`을 직접 사용합니다. [FlagsClient 직접 통합](#direct-flagsclient-integration-advanced)을 참조하세요.
+- 각 클라이언트는 자신의 할당을 가져옵니다. 두 클라이언트에 동일한 평가 컨텍스트를 설정하여 동일한 변형을 반환하도록 하세요. 두 번의 가져오기 사이에 할당이 변경되면 클라이언트가 서로 다른 변형을 반환할 수 있습니다.
+- 실험 결과에는 기록된 노출만 집계됩니다. 주체가 기본 클라이언트를 통한 평가 없이 변형을 경험하면 해당 주체는 결과에서 누락됩니다. 노출을 기록하는 평가보다 앞선 평가에만 두 번째 클라이언트를 사용하세요.
+
 ## 고급 구성 {#advanced-configuration}
 
 ### 전역 구성 {#global-configuration}
@@ -425,7 +466,7 @@ Flags.enable(config)
 
 시간 초과는 첫 번째 `setEvaluationContext` 호출에만 적용됩니다. 해당 호출은 작업이 실패하거나 시작되지 않더라도 시간 초과 시간이 소진됩니다. 이후 호출에는 초기화 타이머가 없습니다. 기본값은 `5_000`밀리초입니다. 시간 초과를 비활성화하려면 0 또는 음수 값으로 설정하세요. 일치하는 캐시된 할당을 사용할 수 있는 경우, 시간 초과 시 클라이언트는 `Stale` 상태가 됩니다. 그렇지 않으면 `Error` 상태가 됩니다.
 
-<div class="alert alert-info"><code>initializationTimeout</code> 은 <code>dd-sdk-android-flags</code> 3.14.0 이상에서 사용할 수 있습니다.</div>
+<div class="alert alert-info"><code>initializationTimeout</code> 를 사용한 직접 클라이언트 상태 관찰은 <code>dd-sdk-android-flags</code> 3.14.0 이상에서 사용할 수 있습니다.</div>
 
 `trackExposures()`
 : `true`(기본값)인 경우 SDK는 플래그가 평가될 때 자동으로 _노출 이벤트_를 기록합니다. 이러한 이벤트에는 어떤 플래그에 액세스했는지, 어떤 변형이 제공되었는지, 그리고 어떤 컨텍스트에서 제공되었는지에 대한 메타데이터가 포함되어 있습니다. 이벤트는 Datadog으로 전송되므로 나중에 기능 채택을 분석할 수 있습니다. 텔레메트리 없이 로컬 평가만 필요한 경우 : `trackExposures(false)`를 사용하여 비활성화할 수 있습니다.
@@ -637,7 +678,7 @@ print(details.errorCode)  // The error that occurred during evaluation, if any
 
 ## 테스트 {#testing}
 
-실제 Datadog 공급자를 사용하여 전용 Datadog 테스트 환경에서 테스트하거나, 인메모리 `FeatureProvider`로 교체하여 테스트 코드에서 직접 플래그 값을 제어할 수 있습니다. 이 섹션에서는 테스트를 독립적이고 오프라인 상태로 유지하는 인메모리 방식을 설명합니다. 업스트림 OpenFeature Kotlin SDK는 [`InMemoryProvider`][3]를 제공하지 않으므로, 테스트에서는 소규모로 사용자 지정 `FeatureProvider`를 사용합니다. 아래 예시는 `OpenFeatureAPI`의 공급자를 대체합니다. 프로덕션 코드에서 Datadog `FlagsClient` 래퍼를 직접 사용하는 경우, 테스트는 `FlagsClient`가 아니라 래퍼가 사용하는 동일한 `OpenFeatureAPI` 클라이언트를 통해 어설션해야 합니다.
+실제 Datadog 공급자를 사용하여 전용 Datadog 테스트 환경에서 테스트하거나, 인메모리 `FeatureProvider`로 교체하여 테스트 코드에서 직접 플래그 값을 제어할 수 있습니다. 이 섹션에서는 테스트를 독립적이고 오프라인 상태로 유지하는 인메모리 방식을 보여줍니다. 업스트림 OpenFeature Kotlin SDK는 [`InMemoryProvider`][3]를 제공하지 않으므로, 테스트에서는 소규모로 사용자 지정 `FeatureProvider`를 사용합니다. 아래 예시는 `OpenFeatureAPI`의 공급자를 대체합니다. 프로덕션 코드에서 Datadog `FlagsClient` 래퍼를 직접 사용하는 경우, 테스트는 `FlagsClient`가 아니라 래퍼가 사용하는 동일한 `OpenFeatureAPI` 클라이언트를 통해 어설션해야 합니다.
 
 테스트 구성에 `kotlinx-coroutines-test`를 추가합니다(SDK의 `initialize`는 `suspend` 함수임).
 
@@ -711,3 +752,4 @@ class CheckoutFlagsTest {
 [3]: https://github.com/open-feature/kotlin-sdk/pull/226
 
 [4]: /ko/feature_flags/concepts/opt_out/
+[5]: /ko/feature_flags/guide/record_exposures_in_your_own_data_store/

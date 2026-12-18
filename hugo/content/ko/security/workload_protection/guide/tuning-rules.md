@@ -1,7 +1,7 @@
 ---
 aliases:
 - /ko/security_platform/cloud_workload_security/guide/tuning-rules/
-- /ko/security_platform/cloud_security_management/guide/
+- /ko/security_platform/cloud_security_management/guide/tuning-rules/
 - /ko/security/cloud_security_management/guide/tuning-rules
 description: 탐지 범위를 유지하면서 Workload Protection 노이즈를 줄이는 신호 억제 구축 모범 사례입니다.
 title: Workload Protection Security 신호 조정을 위한 모범 사례

@@ -130,7 +130,7 @@ La page Live Processes propose les champs de filtrage et de regroupement suivant
 
 ## monitors {#monitors}
 
-Pour filtrer les monitors et les [downtimes des monitors][31] par [tags assignés][32], utilisez la barre de recherche ou les cases à cocher des facettes. Le format de la barre de recherche est `tag:"<KEY>:<VALUE>"`, par exemple : `tag:"service:coffee-house"`. Pour faire correspondre n'importe quelle valeur d'une clé de tag, échappez le deux-points avec une barre oblique inverse (`\`) au lieu d'utiliser des guillemets, car les caractères génériques ne sont pas pris en charge entre guillemets. Par exemple, `tag:service\:*` renvoie tous les monitors qui possèdent un tag `service`. Pour exclure les monitors avec un tag spécifique de votre recherche, utilisez `-`, par exemple : `-tag:"service:coffee-house"`.
+Pour filtrer les monitors et les [downtimes des monitors][31] par [tags assignés][32], utilisez la barre de recherche ou les cases à cocher des facettes. Le format de la barre de recherche est `tag:"<KEY>:<VALUE>"`, par exemple : `tag:"service:coffee-house"`. Pour faire correspondre n'importe quelle valeur d'une clé de tag, échappez le deux-points avec une barre oblique inverse (`\`) au lieu d'utiliser des guillemets, car les caractères génériques ne sont pas pris en charge entre guillemets. Par exemple, `tag:service\:*` renvoie tous les monitors qui possèdent un tag `service`. Pour exclure les monitors avec un tag spécifique de votre recherche, utilisez `-`, par exemple : `-tag:"service:coffee-house"`.
 
 {{< img src="/tagging/using_tags/manage_monitor_tags.png" alt="Filtrer les monitors dans la barre de recherche avec des tags" style="width:80%;">}}
 
@@ -256,7 +256,7 @@ De plus, les tags permettent de filtrer un [Pipeline][14] de logs. Par exemple, 
 
 Le [RUM Explorer][15] représente les événements provenant de votre environnement sur une période donnée.
 
-Pour filtrer les données d'événements RUM par tags, utilisez la barre de recherche ou les cases à cocher des facettes. Le format de la barre de recherche est `<KEY>:<VALUE>`, par exemple : `service:shopist`. Pour une recherche avancée, consultez [Rechercher des événements RUM][16].
+Pour filtrer les données d'événements RUM par tags, utilisez la barre de recherche ou les cases à cocher des facettes. Le format de la barre de recherche est `<KEY>:<VALUE>`, par exemple : `service:shopist`. Pour une recherche avancée, consultez [Rechercher des événements RUM][16].
 
 {{< img src="tagging/using_tags/rumtags.png" alt="Tags RUM" style="width:80%;">}}
 
@@ -267,7 +267,7 @@ Pour filtrer les données d'événements RUM par tags, utilisez la barre de rech
 
 La page [Synthetic Tests][1] répertorie la liste de vos tests Synthetic.
 
-Pour filtrer les tests par tags, utilisez la barre de recherche ou les cases à cocher des facettes. Le format de la barre de recherche est `<KEY>:<VALUE>`. Par exemple : `tag:mini-website`. Pour une recherche avancée, consultez [Rechercher et gérer les tests Synthetic][2].
+Pour filtrer les tests par tags, utilisez la barre de recherche ou les cases à cocher des facettes. Le format de la barre de recherche est `<KEY>:<VALUE>`. Par exemple : `tag:mini-website`. Pour une recherche avancée, consultez [Rechercher et gérer les tests Synthetic][2].
 
 {{< img src="tagging/using_tags/syntheticstags.png" alt="Tags Synthetics" style="width:80%;">}}
 
@@ -279,7 +279,7 @@ Pour filtrer les tests par tags, utilisez la barre de recherche ou les cases à 
 
 La vue [Synthetic Monitoring & Testing Results Explorer][1] présente vos exécutions de test et lots d'exécutions au sein d'un [pipeline de CI][2].
 
-Pour filtrer les exécutions de tests par tags, utilisez la barre de recherche ou les cases à cocher des facettes. Le format de la barre de recherche est `<KEY>:<VALUE>`. Par exemple : `@ci.provider.name:github`. Pour une recherche avancée, consultez [Rechercher des lots de tests][3].
+Pour filtrer les exécutions de tests par tags, utilisez la barre de recherche ou les cases à cocher des facettes. Le format de la barre de recherche est `<KEY>:<VALUE>`. Par exemple : `@ci.provider.name:github`. Pour une recherche avancée, consultez [Rechercher des lots de tests][3].
 
 {{< img src="tagging/using_tags/syntheticscitags.png" alt="Tags Synthetics et CI" style="width:80%;">}}
 
@@ -331,7 +331,7 @@ Lors de la création d'un [SLO basé sur un monitor][1] à partir d'un seul [mon
 
 La vue [CI Visibility Explorer][101] affiche vos exécutions de test dans un pipeline de CI.
 
-Pour filtrer les exécutions de tests par tags, utilisez la barre de recherche ou les cases à cocher des facettes. Le format de la barre de recherche est `<KEY>:<VALUE>`. Par exemple : `@test.status:failed`. Pour une recherche avancée, consultez [Syntaxe de recherche du Test Optimization Explorer][102].
+Pour filtrer les exécutions de tests par tags, utilisez la barre de recherche ou les cases à cocher des facettes. Le format de la barre de recherche est `<KEY>:<VALUE>`. Par exemple : `@test.status:failed`. Pour une recherche avancée, consultez [Syntaxe de recherche du Test Optimization Explorer][102].
 
 {{< img src="/continuous_integration/test_runs.png" alt="Exécutions de tests dans le CI Visibility Explorer" style="width:80%;">}}
 
@@ -398,8 +398,8 @@ Consultez la liste de liens ci-dessous pour accéder aux rubriques correspondant
 [12]: /fr/logs/explorer/patterns/
 [13]: /fr/logs/live_tail/
 [14]: /fr/logs/log_configuration/pipelines
-[15]: /fr/real_user_monitoring/explorer/
-[16]: /fr/real_user_monitoring/explorer/search/
+[15]: /fr/real_user_monitoring/investigate_problems/explore_retained_data/
+[16]: /fr/real_user_monitoring/investigate_problems/explore_retained_data/search/
 [17]: /fr/api/
 [18]: /fr/api/v1/downtimes/#schedule-a-downtime
 [19]: /fr/api/v1/events/#query-the-event-stream
