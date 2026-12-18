@@ -92,8 +92,6 @@ When creating a dashboard, select {{< ui >}}Cloud Cost{{< /ui >}} as the data so
 
 Optionally, you can programmatically export a timeseries graph of your cloud cost data by using the [Metrics API][2].
 
-To analyze cloud storage costs, including prefix-level breakdowns for Amazon S3 and Azure Blob Storage with Advanced Monitoring, see [Storage Costs][14].
-
 ## Use daily Datadog cost data
 
 Visualize daily Datadog spending alongside related utilization metrics with a retention period of 15 months to spot potential inefficiencies and savings opportunities. Learn more about [Datadog Costs][8].
@@ -168,4 +166,3 @@ You can also ask Bits Chat to run a [savings analysis][12] on a team, service, o
 [11]: /help/
 [12]: /cloud_cost_management/cloud_cost_skill/#savings-analysis
 [13]: /cloud_cost_management/recommendations/
-[14]: /cloud_cost_management/storage_costs/
