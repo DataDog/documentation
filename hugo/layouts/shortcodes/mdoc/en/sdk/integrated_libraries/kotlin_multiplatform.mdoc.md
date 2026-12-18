@@ -44,7 +44,7 @@ val ktorClient = HttpClient {
 
 ## Compose Multiplatform
 
-If you use Compose Multiplatform, you can track navigation destinations as RUM views, and taps, scrolls, and swipes as RUM actions, on Android and iOS from your common code. Datadog provides integrations for the [Navigation library][2], for [Navigation 3][3], and for [action tracking](#action-tracking). These integrations require Datadog Kotlin Multiplatform SDK version 1.10.0 or later.
+If you use Compose Multiplatform, you can track navigation destinations as RUM views, and taps, scrolls, and swipes as RUM actions, on Android and iOS from your common code. Datadog provides integrations for the [Navigation library][2] and [Navigation 3][3], and an action tracking integration described in the [Action tracking](#action-tracking) section. These integrations require Datadog Kotlin Multiplatform SDK version 1.10.0 or later.
 
 On iOS, Compose Multiplatform renders all screens on a single canvas, so the SDK can't track their views and actions automatically.
 
@@ -250,6 +250,7 @@ fun ItemList(items: List<Item>) {
 For a component that uses `Modifier.anchoredDraggable`, pass its state with `InteractionType.Swipe`, and pass the same `MutableInteractionSource` to the effect and to the modifier:
 
 ```kotlin
+// anchoredDraggableState is the AnchoredDraggableState of your component
 val interactionSource = remember { MutableInteractionSource() }
 TrackInteractionEffect(
     targetName = "Item card",
@@ -268,7 +269,7 @@ Box(
 
 A RUM action of type `scroll` or `swipe` starts when a drag starts, and stops when the drag ends or when the component leaves the composition. The action includes the gesture direction in `action.gesture.direction`. For a swipe, it also includes the anchor the drag started from in `action.gesture.from_state` and the anchor closest to the drag's end in `action.gesture.to_state`.
 
-The direction takes the layout direction into account, including right-to-left layouts. Set `reverseDirection` to `true` only if the content moves in the opposite direction to the gesture.
+The direction takes the layout direction into account, including right-to-left layouts. Set the `reverseDirection` parameter of `InteractionType.Scroll` or `InteractionType.Swipe` to `true` only if the content moves in the opposite direction to the gesture.
 
 #### Verify action tracking
 
