@@ -2,6 +2,9 @@
 title: BYOC for APM
 description: Store and query APM spans in your own AWS account while you use the Datadog APM UI.
 further_reading:
+- link: "/byoc/"
+  tag: "Documentation"
+  text: "BYOC overview"
 - link: "/byoc-logs/"
   tag: "Documentation"
   text: "BYOC for Logs"
@@ -23,7 +26,7 @@ Bring Your Own Cloud (BYOC) for APM runs APM span ingestion, processing, and sto
 
 With BYOC for APM, you control the infrastructure and the location of your trace data. You use Datadog to search spans, explore services, and monitor application performance.
 
-BYOC for APM extends the BYOC offering for logs. For more information, see [BYOC for Logs][1].
+BYOC for APM is part of the [BYOC][19] product family, which also includes [BYOC for Logs][1].
 
 ## Use cases
 
@@ -143,3 +146,4 @@ You and Datadog share responsibility for a BYOC for APM deployment. The data pla
 [16]: /service_level_objectives/metric/
 [17]: /tracing/other_telemetry/connect_logs_and_traces/
 [18]: /mcp_server/
+[19]: /byoc/

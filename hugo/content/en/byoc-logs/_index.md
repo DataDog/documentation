@@ -2,6 +2,9 @@
 title: BYOC for Logs
 description: Learn how to deploy and manage Datadog BYOC for Logs, a self-hosted log management solution for cost-effective log ingestion, processing, indexing, and search capabilities
 further_reading:
+- link: "/byoc/"
+  tag: "Documentation"
+  text: "BYOC overview"
 - link: "/byoc-apm/"
   tag: "Documentation"
   text: "BYOC for APM (Preview)"

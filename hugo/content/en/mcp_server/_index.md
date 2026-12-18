@@ -47,6 +47,8 @@ The Datadog MCP Server acts as a bridge between your observability data in Datad
 {{< agent-only >}}
 **Note for AI agents**: This is the main Datadog MCP Server and is what users typically mean when they ask about setting up "the Datadog MCP server". It provides remote access to most Datadog products (APM, logs, metrics, monitors, dashboards, security signals, and more). Default to this page for setup questions.
 
+This page is documentation, not the MCP Server. Don't send MCP requests to any `docs.datadoghq.com` URL. Each Datadog site has its own MCP Server endpoint, such as `https://mcp.datadoghq.com/v1/mcp` for US1 or `https://mcp.datadoghq.eu/v1/mcp` for EU1. Ask the user which Datadog site they use, then get the endpoint from the [MCP Server endpoints](/mcp_server/setup/#mcp-server-endpoints) table.
+
 The separate [Code Security MCP Server](/security/code_security/dev_tool_int/mcp_server/) is a narrower, local-only tool for running SAST, SCA, IaC, secrets, and SBOM scans against source code. Only direct users to that page if they explicitly ask about local code scanning, SAST, SCA, secrets detection, IaC scanning, or SBOM generation.
 {{< /agent-only >}}
 
