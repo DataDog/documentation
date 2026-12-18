@@ -303,13 +303,15 @@ The examples above use Datadog's `FlagsClient` API directly. If you prefer the [
 
 ### Install the OpenFeature provider
 
-Add `dd-openfeature-provider-swift` to your `Package.swift`:
+Install the provider with Swift Package Manager. Add `dd-openfeature-provider-swift` to your `Package.swift`:
 
 {{< code-block lang="swift" filename="Package.swift" >}}
-.package(url: "https://github.com/DataDog/dd-openfeature-provider-swift.git", .upToNextMajor(from: "0.2.0"))
+.package(url: "https://github.com/DataDog/dd-openfeature-provider-swift.git", "0.4.0"..<"0.5.0")
 {{< /code-block >}}
 
-Link the `DatadogOpenFeatureProvider` product to your app target. The bridge depends on OpenFeature Swift SDK 0.3.0.
+Link the `DatadogOpenFeatureProvider` product to your app target. Provider 0.4.0 depends on OpenFeature Swift SDK `>= 0.7.1, < 0.8.0` and the Datadog SDK `>= 3.24.0, < 4.0.0`, and requires Xcode 26 or later. If your app also declares either SDK directly, its version requirement must overlap these ranges.
+
+To install the provider with CocoaPods, stay on provider 0.3.0 and follow the [provider 0.3.0 installation guide][8].
 
 ### Initialize OpenFeature
 
@@ -753,3 +755,4 @@ final class CheckoutFlagTests: XCTestCase {
 [5]: /feature_flags/concepts/subject_authorization/#troubleshoot-assignment-downloads
 [6]: /feature_flags/concepts/subject_authorization/
 [7]: /feature_flags/guide/record_exposures_in_your_own_data_store/
+[8]: https://github.com/DataDog/dd-openfeature-provider-swift/blob/0.3.0/INSTALLATION.md
