@@ -5356,7 +5356,7 @@ menu:
       identifier: tracing_troubleshooting_go_instrumentation
       parent: tracing_troubleshooting
       weight: 1411
-    - name: BYOC APM
+    - name: BYOC for APM
       url: byoc-apm/
       pre: upload-wui
       parent: apm_heading
@@ -7776,7 +7776,7 @@ menu:
       url: observability_pipelines/destinations/datadog_archives/amazon_s3/
       parent: observability_pipelines_destinations
       weight: 410
-    - name: Datadog BYOC Logs
+    - name: Datadog BYOC for Logs
       url: observability_pipelines/destinations/datadog_byoc_logs/
       parent: observability_pipelines_destinations
       identifier: observability_pipelines_datadog_byoc_logs
@@ -8312,7 +8312,7 @@ menu:
       parent: log_troubleshooting
       identifier: log_troubleshooting_live_tail
       weight: 1201
-    - name: BYOC Logs
+    - name: BYOC for Logs
       pre: upload-wui
       url: byoc-logs/
       parent: log_management_heading
@@ -8348,7 +8348,7 @@ menu:
       parent: cloudprem
       identifier: cloudprem_install
       weight: 3
-    - name: AWS EKS
+    - name: Amazon EKS
       url: /byoc-logs/install/aws_eks
       parent: cloudprem_install
       identifier: cloudprem_aws_eks
