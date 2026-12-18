@@ -807,7 +807,7 @@ Provide tool names as a comma-separated list. When both parameters are present, 
 These toolsets are generally available. See [Datadog MCP Server Tools][49] for a complete reference of available tools organized by toolset, with example prompts.
 
 - `core`: The default toolset for logs, metrics, traces, dashboards, monitors, incidents, hosts, services, events, notebooks, code execution, and documentation.
-- `alerting`: Tools for validating and creating monitors, searching monitor groups, retrieving monitor templates, analyzing monitor coverage, and searching SLOs.
+- `alerting`: Tools for validating and creating monitors, searching monitor groups, retrieving monitor templates, analyzing monitor coverage, and searching, creating, and updating SLOs.
 - `apm`: Tools for [APM][34], including investigating errors and latency across services and traces, finding optimization opportunities, and reviewing ingestion and retention configuration. Some tools in this toolset are in Preview and are available only when you request `apm` by name and have Preview access ([sign up][45]). See [Datadog MCP Server Tools][49] for details.
 - `audit-trail`: Tools for [Audit Trail][70], including searching and retrieving Audit Trail events and forming Audit Trail search queries.
 - `cases`: Tools for [Work Management][42], including creating, searching, updating, and commenting on work items (cases); managing projects; linking work items to each other and to Jira issues; managing attachments; and finding users to assign. Some tools in this toolset are in Preview and are available only when you request `cases` by name. See [Datadog MCP Server Tools][49] for details.
@@ -827,7 +827,7 @@ These toolsets are generally available. See [Datadog MCP Server Tools][49] for a
 - `feature-flags`: Tools for managing [feature flags][35], including creating, listing, and updating flags and their environments.
 - `governance`: Tools for [Governance Console][78], including governance insights, controls, detections, mitigations, limits, best practices, and tag rules.
 - `idp`: Tools for [Internal Developer Portal][103], including searching the entities in Datadog's Catalog and discovering the entity kinds, attributes, and relationships that each kind supports.
-- `investigator`: Tools for triggering, searching, and steering [Bits Investigation][74] investigations for monitor alerts, incidents, and general troubleshooting, and for managing [Bits Detection][99] scopes that triage and investigate alerts automatically.
+- `investigator`: Tools for triggering, searching, and steering [Bits Investigation][74] investigations and for searching and retrieving [Bits Autonomous Operations][105] runs. Manage [Autonomous Ops scopes][99] that triage and investigate alerts automatically.
 - `kubernetes`: Tools for searching and describing [Kubernetes][51] resources and retrieving manifests across all clusters.
 - `kubernetes-ops-center`: Tools for inspecting [Kubernetes][51] API server load and affecting principal.
 - `llmobs`: Tools for searching and analyzing [Agent Observability][36] spans and experiments.
@@ -1132,9 +1132,10 @@ After you change any of these settings, refresh the tool list in your AI client.
 [96]: /incident_response/on-call/
 [97]: /account_management/rbac/mcp_access/#keep-credentials-out-of-ai-agent-conversations
 [98]: /containers/amazon_ecs/
-[99]: /bits_ai/bits_detection/
+[99]: /bits_ai/bits_autonomous_operations/#scopes
 [100]: /agent/fleet_automation/
 [101]: https://www.datadoghq.com/product-preview/fleet-automation-mcp-toolset/
 [102]: /data_streams/
 [103]: /internal_developer_portal/
 [104]: /mcp_server/tools/#signals
+[105]: /bits_ai/bits_autonomous_operations/

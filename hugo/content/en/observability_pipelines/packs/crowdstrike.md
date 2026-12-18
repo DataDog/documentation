@@ -1,6 +1,10 @@
 ---
 title: CrowdStrike FDR
 description: Learn more about the CrowdStrike FDR pack.
+further_reading:
+- link: "https://www.datadoghq.com/blog/observability-pipelines-crowdstrike-fdr/"
+  tag: "Blog"
+  text: "Route relevant CrowdStrike FDR data to your SIEM with Datadog Observability Pipelines"
 ---
 
 ## Overview
@@ -15,6 +19,6 @@ What this pack does:
 - Drops sensor health and telemetry-only events
 - Drops benign process execution events
 
-## Further Reading
+## Further reading
 
 {{< partial name="whats-next/whats-next.html" >}}

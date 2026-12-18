@@ -1,0 +1,22 @@
+{
+  "data": {
+    "attributes": {
+      "aggregation": {
+        "window": 0
+      },
+      "enabled": true,
+      "name": "Example-Security-Monitoring",
+      "routing": {
+        "fallback": "@slack-fallback",
+        "mode": "dynamic"
+      },
+      "rule": {
+        "finding_types": [
+          "static_code_vulnerability"
+        ],
+        "query": "@risk.has_exploit_available:true @severity:critical"
+      }
+    },
+    "type": "notification_rules"
+  }
+}

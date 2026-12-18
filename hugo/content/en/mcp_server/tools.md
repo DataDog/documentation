@@ -412,7 +412,7 @@ Retrieves a conversation's event history using its `agent_id` and `conversation_
 
 ## Alerting
 
-Tools for validating monitors, searching monitor groups, and retrieving monitor templates.
+Tools for validating and creating monitors, searching monitor groups, retrieving monitor templates, finding monitoring gaps, and searching, creating, and updating SLOs.
 
 ### `validate_datadog_monitor`
 *Toolset: **alerting***\
@@ -446,6 +446,24 @@ Searches Datadog SLOs by name, tags, or type. Supports query syntax for filterin
 - Search for SLOs related to `service:checkout`.
 - List all SLOs tagged with `team:backend`.
 - List SLOs for the payments service.
+
+### `create_datadog_slo`
+*Toolset: **alerting***\
+*Permissions Required: `SLOs Write`*\
+Creates a single Datadog SLO. Supports metric-based SLOs, monitor-based SLOs, and time slice SLOs. Use `search_datadog_slos` to check for an existing SLO before creating one. The tool requires explicit confirmation before it creates the SLO.
+
+- Create a 30-day metric SLO with a 99.9% target for successful requests to the checkout service.
+- Create a monitor-based SLO from monitor `12345` with a 99.5% target over seven days.
+- Create a time slice SLO that tracks p95 latency under 500 ms for the payments API with a 99.99% target over seven days.
+
+### `update_datadog_slo`
+*Toolset: **alerting***\
+*Permissions Required: `SLOs Read` and `SLOs Write`*\
+Updates a single existing SLO by ID. Supports changing the name, description, tags, SLI definition, timeframe, and target and warning thresholds. Use `search_datadog_slos` to find the SLO ID and its current configuration. The tool requires explicit confirmation before it applies changes.
+
+- Raise the target of the checkout availability SLO to 99.95%.
+- Rename SLO `abc123` to `Checkout availability`.
+- Change the timeframe of the API latency SLO from seven days to 30 days.
 
 ### `create_datadog_monitor`
 *Toolset: **alerting***\
@@ -2235,7 +2253,7 @@ Searches Datadog's Catalog for service identity, ownership and upstream and down
 
 ## Investigations
 
-Tools for triggering, searching, and steering [Bits Investigation][76] investigations for monitor alerts, incidents, and general troubleshooting, and for managing [Bits Detection][111] scopes that triage and investigate alerts automatically.
+Tools for triggering, searching, and steering [Bits Investigation][76] investigations and for searching and retrieving [Bits Autonomous Operations][153] runs. Manage [Autonomous Ops scopes][111] that triage and investigate alerts automatically.
 
 ### `trigger_bits_ai_investigation`
 *Toolset: **investigator***\
@@ -2293,33 +2311,57 @@ Sends a steering message to a running Bits AI investigation to correct, redirect
 - Tell the running investigation to focus on the database layer instead.
 - Redirect investigation `abc-123-def` to also check recent deployments.
 
+### `search_bits_autonomous_ops_runs`
+*Toolset: **investigator***\
+*Permissions Required: `Bits Investigations Read`*\
+Searches Autonomous Ops runs. Each run groups the triage, investigation, and remediation agent runs for an issue. Supports free-text queries, filters such as service, monitor ID, scope ID, and status, and a creation-time range. Returns run summaries, newest first, with IDs, statuses, tags, timestamps, and summaries of their agent runs. Use `get_bits_autonomous_ops_run` with a result's `id` to retrieve additional run metadata and artifact IDs.
+
+Supported `status` filter values are `in_progress`, `needs_review`, `resolved`, and `required_no_action`.
+
+- Show Autonomous Ops runs for `service:checkout` from the past 24 hours.
+- Find Autonomous Ops runs with `status:needs_review`.
+- Find Autonomous Ops runs containing an investigation for monitor `12345`.
+
+### `get_bits_autonomous_ops_run`
+*Toolset: **investigator***\
+*Permissions Required: `Bits Investigations Read`*\
+Retrieves an Autonomous Ops run's status, active agent run, timestamps, tags, and its triage, investigation, and remediation agent runs. Provide the run's UUID as `autonomous_ops_run_id`.
+
+This tool returns run metadata and summaries. For detailed investigation or remediation results, call `get_bits_ai_investigation` with `investigation_id` set to the agent run's `artifact_id`, not the Autonomous Ops run ID or a triage run ID.
+
+The `resolved` and `required_no_action` statuses indicate that all agent runs in the Autonomous Ops run have finished, including any that failed or were canceled. They don't mean that the underlying issue is fixed.
+
+- Show the status and agent runs for Autonomous Ops run `<AUTONOMOUS_OPS_RUN_ID>`.
+- Which agent is active in this Autonomous Ops run?
+- Retrieve the investigation findings for this Autonomous Ops run.
+
 ### `list_bits_detection_scopes`
 *Toolset: **investigator***\
 *Permissions Required: `Bits Investigations Read`*\
-Lists the Bits Detection scopes that triage alerts, including each scope's query and triage policy. Optionally checks whether a specific alert is covered by an existing scope without returning the full scope list.
+Lists the Autonomous Ops scopes that triage alerts, including each scope's query and triage policy. Optionally checks whether a specific alert is covered by an existing scope without returning the full scope list.
 
-- List the Bits Detection scopes in my organization.
+- List the Autonomous Ops scopes in this organization.
 
 ### `get_bits_detection_scope`
 *Toolset: **investigator***\
 *Permissions Required: `Bits Investigations Read`*\
-Retrieves a Bits Detection scope's query and triage policy. Use `list_bits_detection_scopes` to find the scope's ID.
+Retrieves an Autonomous Ops scope's query and triage policy. Use `list_bits_detection_scopes` to find the scope's ID.
 
-- Show me the details of the Bits Detection scope for the `payments` team.
-- What is the triage policy for this Bits Detection scope?
+- Show the details of the Autonomous Ops scope for the `payments` team.
+- What is the triage policy for this Autonomous Ops scope?
 
 ### `preview_bits_detection_scope`
 *Toolset: **investigator***\
 *Permissions Required: `Bits Investigations Read` and `Monitors Read`*\
 Previews which existing monitors match a scope query, along with the number of alerts from the past seven days. This tool does not save a scope. Use it before `enable_bits_detection_scope` to confirm what a scope matches.
 
-- Preview which monitors a Bits Detection scope for `team:payments` would match.
+- Preview which monitors an Autonomous Ops scope for `team:payments` would match.
 - How many alerts did monitors tagged `team:checkout` send in the past week?
 
 ### `enable_bits_detection_scope`
 *Toolset: **investigator***\
 *Permissions Required: `Bits Investigations Read`, `Bits Investigations Write`, and `Monitors Write`*\
-Creates a Bits Detection scope that triages and automatically investigates alerts from a Slack channel or from monitors that match specific tags. Use `preview_bits_detection_scope` first to confirm what the scope matches, and `resolve_bits_detection_slack_channel` to find a Slack channel's notification handle.
+Creates an Autonomous Ops scope that triages and automatically investigates alerts from a Slack channel or from monitors that match specific tags. Use `preview_bits_detection_scope` first to confirm what the scope matches, and `resolve_bits_detection_slack_channel` to find a Slack channel's notification handle.
 
 - Triage and investigate alerts posted to the `#checkout-alerts` Slack channel.
 - Create a scope that triages alerts from monitors tagged `team:payments`.
@@ -2327,24 +2369,24 @@ Creates a Bits Detection scope that triages and automatically investigates alert
 ### `update_bits_detection_scope`
 *Toolset: **investigator***\
 *Permissions Required: `Bits Investigations Read`, `Bits Investigations Write`, and `Monitors Write`*\
-Replaces a Bits Detection scope's query and triage policy. Fields you omit reset to their defaults, so include any existing policy settings you want to keep. Use `get_bits_detection_scope` to read the current settings first.
+Replaces an Autonomous Ops scope's query and triage policy. Fields you omit reset to their defaults, so include any existing policy settings you want to keep. Use `get_bits_detection_scope` to read the current settings first.
 
-- Update the Bits Detection scope for `team:payments` to also triage alerts from monitors tagged `team:billing`.
+- Update the Autonomous Ops scope for `team:payments` to also triage alerts from monitors tagged `team:billing`.
 
 ### `disable_bits_detection_scope`
 *Toolset: **investigator***\
 *Permissions Required: `Bits Investigations Read`, `Bits Investigations Write`, and `Monitors Write`*\
-Deletes a Bits Detection scope and its triage configuration.
+Deletes an Autonomous Ops scope and its triage configuration.
 
 - Stop triaging alerts from the `#checkout-alerts` Slack channel.
-- Remove the Bits Detection scope for monitors tagged `team:legacy-api`.
+- Remove the Autonomous Ops scope for monitors tagged `team:legacy-api`.
 
 <div class="alert alert-warning">This tool deletes the scope's configuration. Confirm the scope before your agent disables it.</div>
 
 ### `resolve_bits_detection_slack_channel`
 *Toolset: **investigator***\
 *Permissions Required: `User Access Read`*\
-Resolves a Slack channel name to its Datadog notification handle for use as a Bits Detection notification destination. If the channel name exists in more than one Slack workspace, the tool returns all matching handles.
+Resolves a Slack channel name to its Datadog notification handle for use as an Autonomous Ops notification destination. If the channel name exists in more than one Slack workspace, the tool returns all matching handles.
 
 - Find the Datadog notification handle for the `#checkout-alerts` Slack channel.
 - Which Slack workspaces have a channel named `#payments-oncall`?
@@ -4576,7 +4618,7 @@ Cancels a workflow run in progress. Invoke this tool only when the user intends 
 [108]: /security/cloud_siem/detect_and_monitor/migrate_detection_rules/#bulk-migrate-detection-rules-in-the-ui
 [109]: /containers/monitoring/amazon_elastic_container_explorer/
 [110]: /containers/amazon_ecs/
-[111]: /bits_ai/bits_detection/
+[111]: /bits_ai/bits_autonomous_operations/#scopes
 [112]: /bits_ai/bits_remediation/guardrails/
 [113]: /tracing/trace_collection/runtime_config/
 [114]: /tracing/trace_pipeline/adaptive_sampling/
@@ -4587,6 +4629,7 @@ Cancels a workflow run in progress. Invoke this tool only when the user intends 
 [150]: /mcp_server/code_execution/#what-the-sandbox-can-access
 [151]: /data_streams/
 [152]: /internal_developer_portal/
+[153]: /bits_ai/bits_autonomous_operations/
 
 ## Further reading
 

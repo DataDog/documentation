@@ -587,6 +587,12 @@ multifiltersearch:
       recommendation_prerequisites: ""
     - category: Terminate
       cloud_provider: Azure
+      resource_type: Azure NAT Gateway
+      recommendation_type: Delete NAT Gateway
+      recommendation_description: Identifies Azure NAT Gateways that processed no data over the lookback, and recommends deleting them.
+      recommendation_prerequisites: ""
+    - category: Terminate
+      cloud_provider: Azure
       resource_type: Database for PostgreSQL
       recommendation_type: Delete Database for PostgreSQL
       recommendation_description: Azure Database for PostgreSQL server with no connections, which can be terminated.

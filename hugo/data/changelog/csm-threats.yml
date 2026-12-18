@@ -131,3 +131,9 @@ entries:
       - UpdateCSMThreatsAgentRule
     title: Document actions permission and remove blocking attribute on CSM 
       Threats agent rules
+  - change_type: added
+    date: '2026-12-17'
+    link: https://github.com/DataDog/documentation/pull/42376
+    operations:
+      - SearchCSMThreatsAgentEvents
+    title: Add Workload Protection agent events search operation

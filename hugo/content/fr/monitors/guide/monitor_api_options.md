@@ -1,94 +1,193 @@
 ---
-
-title: Options de l'API Monitor
+description: Référence complète des options de configuration de l'API des moniteurs,
+  notamment les paramètres courants, les autorisations, les alertes d'anomalie et
+  les alertes de métrique.
+title: Options de l'API des moniteurs
 ---
+Ce guide décrit les options disponibles lors de la configuration des moniteurs via la [Monitors API][7]. Il couvre les options qui: 
+- Sont communes à tous les types de moniteurs.
+- Contrôlent les autorisations de modification.
+- S'appliquent uniquement à des types de moniteurs spécifiques, tels que les moniteurs de métrique, d'anomalie, de logs, de vérification de service et de test Synthetic.
 
-## Options couramment utilisées
+## Options courantes {#common-options}
 
-- **`silenced`** : dictionnaire de portées caractérisées par des timestamps ou la valeur `null`. Chaque portée est désactivée jusqu'au timestamp POSIX. Les portées peuvent également être complètement désactivées avec la valeur `null`. Valeur par défaut : **null**. Exemples :
+`silenced`
+: **Obsolète**: Reflète uniquement les périodes d'indisponibilité v1. Utilisez plutôt la [Downtimes API][6].<br>
+**Par défaut**: `null`<br>
+Dictionnaire associant des étendues à des horodatages, ou `null` pour désactiver indéfiniment.
 
-  - Pour désactiver complètement l'alerte : `{'*': null}`.
-  - Pour désactiver `role:db` à court terme : `{'role:db': 1412798116}`.
+  **Exemple**: `{'*': null}` désactive tout ; `{'role:db': 1412798116}` désactive `role:db` jusqu'à cet horodatage.
 
-- **`new_group_delay`** : délai (en secondes) avant que des alertes ne soient générées pour les nouveaux groupes. Ce délai permet aux nouvelles applications ou aux nouveaux conteneurs de terminer leur lancement avant d'envoyer les premières alertes. Doit être un nombre entier non négatif. Valeur par défaut : **60**. Exemple : si vous utilisez une architecture conteneurisée, un délai d'évaluation vous permet d'éviter que les conteneurs de regroupement d'un monitor se déclenchent après la création d'un conteneur, afin d'éviter toute hausse de la latence ou tout pic de la charge CPU lors des premières minutes.
+`new_host_delay`
+: **Obsolète**: Utilisez `new_group_delay` à la place.<br>
+**Par défaut**: `300`<br>
+Temps (en secondes) accordé à un host pour démarrer avant l'évaluation des résultats du moniteur.
 
-- **`new_host_delay`** : délai (en secondes) accordé au démarrage d'un host et au lancement complet des applications avant le début de l'évaluation des résultats du monitor. Doit être un nombre entier non négatif. **Obsolète : utilisez plutôt `new_group_delay`.**
+`new_group_delay`
+: **Par défaut**: `60`<br>
+Délai (en secondes) avant de déclencher une alerte pour les nouveaux groupes, afin que les nouvelles applications ou les nouveaux conteneurs aient le temps de démarrer. Entier non négatif. Empêche les alertes sur les valeurs de regroupement nouvellement créées, comme les conteneurs qui provoquent un pic de CPU au démarrage.
 
-- **`notify_no_data`** : une valeur booléenne qui indique si ce monitor envoie une notification en l'absence de transmission de données. Valeur par défaut : **False**.
-- **`no_data_timeframe`** : le nombre de minutes avant qu'un monitor envoie une notification en l'absence de données reçues. Datadog vous conseille de choisir une valeur correspondant au moins au double de l'intervalle du monitor pour les alertes de métrique, ou à 2 minutes pour les checks de service. **S'il est omis, ce paramètre est défini sur le double de l'intervalle d'évaluation pour les alertes de métriques, et sur 24 heures pour les checks de service.**
-- **`timeout_h`** : le nombre d'heures durant lesquelles le monitor ne transmet pas les données avant qu'il ne procède à une résolution automatique à partir d'un état déclenché. Valeur minimale : 0 heure. Valeur maximale : 24 heures. Valeur par défaut : **null**.
+`notify_no_data`
+: **Par défaut**: `false`<br>
+Booléen indiquant si le moniteur envoie une notification lorsque les données cessent d'être transmises.
 
--  **`require_full_window`** : une valeur booléenne indiquant si ce monitor a besoin d'une période complète de données avant son évaluation. Datadog vous recommande de définir ce paramètre sur `False` pour les métriques creuses, sans quoi certaines évaluations sont ignorées. Valeur par défaut : **False**.
-- **`renotify_interval`** : le nombre de minutes après la dernière notification avant qu'un monitor envoie à nouveau une notification sur le statut actuel. La notification est uniquement envoyée si le monitor n'est pas résolu. Valeur par défaut : **null**.
-- **`renotify_statuses`** : l'état à partir duquel un monitor renvoie une notification. Peut uniquement être défini si l'option `renotify_interval` a été configurée. Valeur par défaut : **null**. Si `renotify_statuses` n'a pas été défini, des notifications sont renvoyées pour les états `Alert` et `No Data`.
-- **`renotify_occurrences`** : le nombre de nouvelles notifications envoyées par le monitor. Peut uniquement être défini si l'option `renotify_interval` a été configurée. Valeur par défaut : **null** (aucune limite de renotification).
-- **`escalation_message`** : le message à inclure avec la nouvelle notification. Prend en charge la syntaxe « @nomutilisateur » utilisée ailleurs. Non applicable si `renotify_interval` est défini sur `null`. Valeur par défaut : **null**.
-- **`notify_audit`** : une valeur booléenne qui indique si les utilisateurs tagués sont informés des modifications apportées à ce monitor. Valeur par défaut : **False**.
-- **`include_tags`** : une valeur booléenne qui indique si les notifications de ce monitor insèrent automatiquement les tags à l'origine du déclenchement dans le titre. Valeur par défaut : **True**. Exemples :
+`no_data_timeframe`
+: **Par défaut**: `null`<br>
+Délai en minutes avant que le moniteur envoie une notification après l'arrêt de la transmission des données.<br>
+Recommandation : deux fois la période du moniteur pour les alertes de requête, ou 2 minutes pour les vérifications de service.
 
-  - `True` : `[Triggered on {host:h1}] Monitor Title`
-  - `False` : `[Triggered] Monitor Title`
+`timeout_h`
+: **Par défaut** : `null`<br>
+Nombre d'heures sans données avant que le moniteur ne repasse automatiquement de l'état déclenché à l'état résolu.<br>
+Plage : 0-24.
 
-### Options relatives aux autorisations
+`renotify_interval`
+: **Par défaut** : `null`<br>
+Nombre de minutes après la dernière notification avant que le moniteur n'en envoie une nouvelle s'il n'est pas résolu.
 
-- **`locked`** : une valeur booléenne indiquant si le créateur ou les utilisateurs disposant de l'autorisation Org Management (`org_management`) sont capables de modifier ce monitor. Valeur par défaut : **False**. **Obsolète : utilisez plutôt `restricted_roles`.**
-- **`restricted_roles`** : un tableau répertoriant les UUID des rôles autorisés à modifier le monitor. Il est notamment possible de modifier la configuration du monitor, de supprimer le monitor et de désactiver ses notifications pendant la durée souhaitée. Les UUID de rôle sont récupérés depuis l'[API Roles][1]. L'option `restricted_roles` remplace `locked`.
+`renotify_statuses`
+: **Par défaut** : `null`<br>
+Statuts qui déclenchent une nouvelle notification. La valeur par défaut est `alert` et `no data` lorsque `renotify_interval` est défini.
 
-**Remarque** : il est inutile de définir à la fois le paramètre `locked` et le paramètre `restricted_roles` pour un seul monitor. Si vous définissez ces deux paramètres, seul le paramètre le plus restrictif est appliqué. Tout rôle défini dans `restricted_roles` est considéré comme plus restrictif que le paramètre `locked:true`. 
+`renotify_occurrences`
+: **Par défaut** : `null`<br>
+Nombre de nouvelles notifications à envoyer au `renotify_interval`.<br>
+Nécessite `renotify_interval`.
 
-Les exemples suivants décrivent les interactions entre les paramètres `locked` et `restricted_roles` :
-- Lorsque les paramètres `locked:false` et `"restricted_roles": [ "er6ec1b6-903c-15ec-8686-da7fd0960002" ]` sont définis pour un monitor, le paramètre `restricted_roles` est appliqué.
-- Lorsque les paramètres `locked:true` et `"restricted_roles": [ "er6ec1b6-903c-15ec-8686-da7fd0960002" ]` sont définis pour un monitor, le paramètre `restricted_roles` est appliqué.
-- Lorsque le paramètre `locked:true` est défini et qu'aucun paramètre `"restricted_roles"` n'est défini pour un monitor, le paramètre `locked:true` est appliqué.
+`escalation_message`
+: **Par défaut** : `null`<br>
+Message à inclure dans une nouvelle notification. Prend en charge `@username`.<br>
+Nécessite `renotify_interval`.
 
-Pour en savoir plus sur la configuration du RBAC pour les monitors et découvrir comment passer du paramètre locked aux restrictions de rôles pour vos monitors, consultez le [guide dédié][2]
+`notify_audit`
+: **Par défaut** : `false`<br>
+Booléen indiquant si les utilisateurs mentionnés sont avertis des modifications apportées au moniteur.
 
-## Options d'anomalie
+`notify_by`
+: **Par défaut** : `null`<br>
+Tags qui contrôlent la granularité des alertes pour les moniteurs groupés. Doit être un sous-ensemble des tags de regroupement de la requête. Définissez sur `["*"]` pour notifier en tant qu'alerte simple.
 
-_Ces options s'appliquent uniquement aux monitors d'anomalie et sont ignorées pour les autres types de monitors._
+`notification_preset_name`
+: **Par défaut** : `show_all`<br>
+Contrôle la quantité de contenu supplémentaire, comme la requête ou les identifiants des destinataires des notifications, qui apparaît dans la notification. L'un des éléments suivants : `show_all`, `hide_query`, `hide_handles`, `hide_all`, `hide_query_and_handles`, `show_only_snapshot`, `hide_handles_and_footer`.
 
-- **`threshold_windows`** : un dictionnaire contenant `recovery_window` et `trigger_window`.
+`include_tags`
+: **Par défaut** : `true`<br>
+Un booléen indiquant si les notifications incluent les tags déclencheurs dans le titre.<br>
+**Exemple** : `true` donne `[Triggered on {host:h1}] Monitor Title` ; `false` donne `[Triggered] Monitor Title`.
 
-  - `recovery_window` désigne la durée pendant laquelle une métrique anormale doit afficher un comportement normal pour que l'alerte soit annulée.
-  - `trigger_window` désigne la durée pendant laquelle une métrique doit afficher un comportement anormal pour que l'alerte soit déclenchée.
+`evaluation_delay`
+: **Par défaut** : `null`<br>
+Délai (en secondes) avant l'évaluation. Utile pour les sources de données alimentées a posteriori, telles qu'AWS CloudWatch. Disponible sur la plupart des types de moniteurs ; non pris en charge sur les moniteurs SLO en dehors des alertes de taux de consommation.
 
-Exemple : `{'threshold_windows': {'recovery_window': 'last_15m', 'trigger_window': 'last_15m'}}`
+## Options d'autorisations {#permissions-options}
 
-## Options d'alerte de métrique
+`restricted_roles`
+: Un tableau listant les UUID des rôles autorisés à modifier le moniteur. La modification d'un moniteur inclut les mises à jour de sa configuration, sa suppression et la désactivation de ses notifications pendant la durée souhaitée. Récupérez les UUID des rôles depuis la [Roles API][1].
+
+**Remarque** : Vous pouvez également définir des autorisations pour les moniteurs selon les [Teams][4] et les utilisateurs, en plus des rôles, à l'aide des [Restriction Policies][5]. Pour plus d'informations sur la restriction des autorisations relatives aux moniteurs, consultez le [guide dédié][2].
+
+## Options par type de moniteur {#options-by-monitor-type}
+
+{{% collapse-content title="Options d'anomalie" level="h3" %}}
+
+_Ces options s'appliquent uniquement aux moniteurs d'anomalies et sont ignorées pour les autres types de moniteurs._
+
+`threshold_windows`
+: Un dictionnaire contenant `recovery_window` et `trigger_window`.
+
+  - `recovery_window` : durée pendant laquelle une métrique anormale doit redevenir normale avant que l'alerte ne soit rétablie.
+  - `trigger_window` : durée pendant laquelle une métrique doit être anormale avant qu'une alerte ne se déclenche.
+
+  **Exemple** : `{'threshold_windows': {'recovery_window': 'last_15m', 'trigger_window': 'last_15m'}}`
+
+{{% /collapse-content %}}
+
+{{% collapse-content title="Options d'alerte de métrique" level="h3" %}}
 
 _Ces options s'appliquent uniquement aux alertes de métrique._
 
-- **`thresholds`** : un dictionnaire de seuils par type de seuil. Il existe deux types de seuils pour les alertes de métrique : *critical* et *warning*. Le seuil *critical* est défini dans la requête, mais peut également être précisé dans cette option. Le seuil *warning* peut uniquement être spécifié à l'aide de l'option thresholds. Si vous souhaitez appliquer des [seuils de rétablissement][3] à votre monitor, utilisez les attributs `critical_recovery` et `warning_recovery`.
+`thresholds`
+: Un dictionnaire de seuils par type de seuil. Il existe deux types de seuils pour les alertes de métrique: *critical* et *warning*. Le seuil *critical* est défini dans la requête, mais peut également être spécifié dans cette option. Le seuil *warning* ne peut être spécifié qu'avec l'option thresholds. Si vous souhaitez utiliser des [seuils de rétablissement][3] pour votre moniteur, utilisez les attributs `critical_recovery` et `warning_recovery`.
 
-Exemple : `{'critical': 90, 'warning': 80,  'critical_recovery': 70, 'warning_recovery': 50}`.
+  **Exemple** : `{'critical': 90, 'warning': 80,  'critical_recovery': 70, 'warning_recovery': 50}`
 
-- **`evaluation_delay`** : durée (en secondes) correspondant au délai avant l'évaluation (nombre entier non négatif). Par exemple, pour une valeur de 300 (5 min), si l'intervalle est défini sur last_5m et s'il est 7 h, le monitor évalue les données de 6 h 50 à 6 h 55. Cette option s'avère très utile pour AWS CloudWatch et pour d'autres métriques renvoyées pour s'assurer que le monitor dispose toujours de données lors de l'évaluation.
+`require_full_window`
+: **Par défaut** : `false`<br>
+Un booléen indiquant si ce moniteur nécessite une fenêtre complète de données avant d'être évalué. Datadog recommande de définir ceci sur `false` pour les métriques éparses ; sinon, certaines évaluations sont ignorées.
 
-## Options de check de service
+{{% /collapse-content %}}
 
-_Ces options s'appliquent uniquement aux checks de service et sont ignorées pour les autres types de monitors._
+{{% collapse-content title="Options de vérification de service" level="h3" %}}
 
-- **`thresholds`** : un dictionnaire de seuils par statut. Comme les checks de service peuvent avoir plusieurs seuils, ils ne sont pas définis directement dans la requête.
+_Ces options s'appliquent uniquement aux vérifications de service et sont ignorées pour les autres types de moniteurs._
 
-Exemple : `{'ok': 1, 'critical': 1, 'warning': 1}`
+`thresholds`
+: Un dictionnaire de seuils par statut. Comme les vérifications de service peuvent avoir plusieurs seuils, ils ne sont pas définis directement dans la requête.
 
-## Options d'alerte de logs
+  **Exemple** : `{'ok': 1, 'critical': 1, 'warning': 1}`
+
+{{% /collapse-content %}}
+
+{{% collapse-content title="Options d'alerte de logs" level="h3" %}}
 
 _Ces options s'appliquent uniquement aux alertes de logs._
 
-- **`thresholds`** : un dictionnaire des seuils par statut.
+`aggregation`
+: Un dictionnaire de `type`, `metric` et `groupBy`.
 
-Exemple : `{'ok': 1, 'critical': 1, 'warning': 1}`
+  **Exemple**: `{"metric": "count","type": "count","groupBy": "core_service"}`
 
-- **`aggregation`** : un dictionnaire des valeurs `type`, `metric` et `groupBy`.
-  - `type` : `count`, `cardinality` et `avg` sont les 3 types pris en charge.
-  - `metric` : pour `cardinality`, indiquez le nom de la facette. Pour `avg`, indiquez le nom de la métrique. Pour `count`, indiquez `count` comme métrique.
-  - `groupBy` : nom de la facette en fonction de laquelle vous souhaitez regrouper les données.
+  - `type` : trois types sont pris en charge : `count`, `cardinality` et `avg`.
+  - `metric` : pour `cardinality`, utilisez le nom de la facette. Pour `avg`, utilisez le nom de la métrique. Pour `count`, mettez `count` comme métrique.
+  - `groupBy` : nom de la facette sur laquelle vous souhaitez effectuer le regroupement.
 
-Exemple : `{"metric": "count","type": "count","groupBy": "core_service"}`
+`enable_logs_sample`
+: **Par défaut** : `false`<br>
+Un booléen pour ajouter des échantillons ou des valeurs au message de notification.
 
-- **`enable_logs_sample`** : une valeur booléenne permettant d'ajouter des échantillons ou des valeurs au message de notification. Valeur par défaut : `False`.
+{{% /collapse-content %}}
+
+{{% collapse-content title="Options de moniteur de test Synthetic" level="h3" %}}
+
+_Ces options s'appliquent uniquement aux moniteurs de test Synthetic._
+
+`min_failure_duration`
+: **Par défaut**: `0`<br>
+Durée, en secondes, pendant laquelle un test doit être en échec avant d'alerter. Maximum : `7200`.
+
+`min_location_failed`
+: **Par défaut** : `1`<br>
+Nombre minimal d'emplacements de test devant être en échec simultanément pendant la fenêtre `min_failure_duration` avant l'envoi d'une alerte. Utilisé avec `min_failure_duration` dans le cadre des règles d'alerte avancées.
+
+{{% /collapse-content %}}
+
+{{% collapse-content title="Options pour les moniteurs APM Trace Analytics, Audit Trail, CI, Error Tracking, Event, Logs et RUM" level="h3" %}}
+
+_Ces options s'appliquent uniquement aux types de moniteurs listés dans le titre de cette section._
+
+`thresholds`
+: Un dictionnaire de seuils par type de seuil: `critical`, `warning`, `critical_recovery` et `warning_recovery`. *Critical* est défini dans la requête, mais peut également être spécifié dans cette option. Pour utiliser des [seuils de récupération][3] pour votre moniteur, définissez `critical_recovery` et `warning_recovery`.
+
+  **Exemple**: `{'critical': 100, 'warning': 80, 'critical_recovery': 70, 'warning_recovery': 50}`
+
+`group_retention_duration`
+: La durée après laquelle les groupes dont les données sont manquantes sont supprimés de l'état du moniteur. Minimum : une heure. Maximum : 72 heures.
+
+  **Exemples de valeurs** : `60m`, `1h`, `2d`.
+
+`on_missing_data`
+: Contrôle le comportement des groupes ou des moniteurs lorsqu'une évaluation ne renvoie aucun point de données. Le comportement par défaut dépend du type de requête : les moniteurs utilisant une requête de comptage traitent une évaluation vide comme `0` et la comparent aux conditions de seuil, et les moniteurs utilisant un autre type de requête, tel que jauge, mesure ou taux, affichent le dernier état connu. L'un de `default`, `show_no_data`, `show_and_notify_no_data` ou `resolve`.
+
+`enable_samples`
+: Booléen permettant d'envoyer une liste d'échantillons lorsque le moniteur se déclenche. Uniquement disponible pour les moniteurs CI Test et CI Pipeline.
+
+{{% /collapse-content %}}
 
 [1]: /fr/api/latest/roles/
 [2]: /fr/monitors/guide/how-to-set-up-rbac-for-monitors/
 [3]: /fr/monitors/guide/recovery-thresholds/
+[4]: /fr/account_management/teams/
+[5]: /fr/api/latest/restriction-policies/
+[6]: /fr/api/latest/downtimes/
+[7]: /fr/api/latest/monitors/
