@@ -1,5 +1,5 @@
 ---
-title: Storage Management for Microsoft Azure Blob Storage
+title: Advanced Monitoring for Azure Blob Storage
 private: true
 further_reading:
     - link: "https://www.datadoghq.com/blog/datadog-storage-monitoring/"
@@ -11,26 +11,28 @@ further_reading:
 ---
 
 {{< callout url="https://www.datadoghq.com/product-preview/storage-monitoring/" >}}
-  Storage Management is in Preview. Request access to start monitoring your object storage.
+  Advanced Monitoring for Azure Blob Storage is in Preview. Request access to start monitoring your object storage.
 {{< /callout >}}
+
+Advanced Monitoring collects prefix-level usage metrics from Azure blob inventory reports. With [Cloud Cost Management][2], Advanced Monitoring also adds estimated storage costs by prefix and prefix-level storage recommendations. For details, see [Storage Costs][3].
 
 ## Setup
 
-<div class="alert alert-info">Azure Marketplace integration is not supported with Storage Management. You must use an <a href="/integrations/azure">App Registration</a> to connect Azure to Datadog.</div>
+<div class="alert alert-info">Azure Marketplace integration is not supported with Advanced Monitoring. You must use an <a href="/integrations/azure">App Registration</a> to connect Azure to Datadog.</div>
 
 {{< tabs >}}
 
 {{% tab "Azure CLI" %}}
 
-1. Go to **Storage Management** > **Azure Blob Storage** > [**Enable buckets**][304].
-2. Select the storage accounts you want to enable for Storage Management.
+1. In the [Azure Blob Storage integration tile][304], go to the **Configure** tab. Under **Advanced Monitoring**, click **Enable storage accounts**.
+2. Select the storage accounts you want to enable for Advanced Monitoring.
 3. Run the CLI commands in your [Azure Cloud Shell][301] generated at the bottom of the table. Before running the script, set your shell environment to Bash. 
-4. After running the script, click **Confirm** and wait 24-48 hours for Storage Management metrics to become available.
+4. After running the script, click **Confirm** and wait 24-48 hours for Advanced Monitoring metrics to become available.
 
 [301]: https://shell.azure.com
 [302]: /integrations/azure/#setup
 [303]: https://learn.microsoft.com/en-us/azure/cloud-shell/get-started/classic?tabs=azurecli#select-your-shell-environment
-[304]: https://app.datadoghq.com/storage-management?mConfigure=true&mView=azure
+[304]: https://app.datadoghq.com/integrations?integrationId=azure-blob-storage
 
 {{% /tab %}}
 
@@ -86,11 +88,11 @@ After you configure the blob inventory policy and role assignment, enable each s
 
 #### Datadog UI
 
-Go to **Datadog** > **Storage Management** > **Azure Blob Storage** > [**Enable buckets**][401]. Select the storage accounts you enabled inventory on and click **Confirm**.
+In the [Azure Blob Storage integration tile][401], go to the **Configure** tab. Under **Advanced Monitoring**, click **Enable storage accounts**. Select the storage accounts you enabled inventory on and click **Confirm**.
 
 #### API
 
-Register each storage account with Storage Management by calling the [Enable Storage Management for a bucket][402] endpoint. The App Registration must be connected to Datadog through the [Azure integration][403].
+Register each storage account with Advanced Monitoring by calling the [Enable Storage Management for a bucket][402] endpoint. The App Registration must be connected to Datadog through the [Azure integration][403].
 
 Before running the following `curl` command, set these environment variables:
 - `DD_SITE`: Your [Datadog site][404], {{< region-param key="dd_site" code="true" >}}. To show the value for a different site, use the site selector on this page.
@@ -129,9 +131,9 @@ To use the preceding `curl` command:
 - Replace `<STORAGE_ACCOUNT>` with the name of the storage account the blob inventory policy is configured on.
 - Replace `<INVENTORY_CONTAINER>` with the name of the destination container for the blob inventory reports, for example, `datadog-storage-monitoring`. Datadog reads inventory reports from the entire container.
 
-All fields are required. Make one request per storage account. A `200` response confirms that Storage Management is enabled for the storage account.
+All fields are required. Make one request per storage account. A `200` response confirms that Advanced Monitoring is enabled for the storage account.
 
-[401]: https://app.datadoghq.com/storage-management?mConfigure=true&mView=azure
+[401]: https://app.datadoghq.com/integrations?integrationId=azure-blob-storage
 [402]: /api/latest/storage-management/#enable-storage-management-for-a-bucket
 [403]: /integrations/azure/#setup
 [404]: /getting_started/site/
@@ -145,11 +147,13 @@ All fields are required. Make one request per storage account. A `200` response 
 ### Validation
 
 To verify your setup:
-1. Wait for the first inventory report to generate. Storage Management metrics can take 24-48 hours to become available.
-2. Navigate to **Infrastructure** > [**Storage Management**][1], select **Monitored buckets**, and confirm that the storage accounts you configured appear in the explorer list.
+1. Wait for the first inventory report to generate. Advanced Monitoring metrics can take 24-48 hours to become available.
+2. In the [Azure Blob Storage integration tile][1], go to the **Configure** tab. Under **Advanced Monitoring**, click **Settings** and confirm that the storage accounts you configured appear in the list.
 
 ## Further reading
 
 {{< partial name="whats-next/whats-next.html" >}}
 
-[1]: https://app.datadoghq.com/storage-management
+[1]: https://app.datadoghq.com/integrations?integrationId=azure-blob-storage
+[2]: /cloud_cost_management/
+[3]: /cloud_cost_management/storage_costs/

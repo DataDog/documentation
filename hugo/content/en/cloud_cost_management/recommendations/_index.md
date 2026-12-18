@@ -326,7 +326,7 @@ multifiltersearch:
       resource_type: S3 Bucket
       recommendation_type: Clean up old versions to reduce storage costs
       recommendation_description: A bucket with versioning enabled has significant storage costs from old object versions.
-      recommendation_prerequisites: ""
+      recommendation_prerequisites: '[Advanced Monitoring](/cloud_cost_management/storage_costs/), with all object versions in S3 Inventory'
     - category: Terminate
       cloud_provider: AWS
       resource_type: S3 Bucket
@@ -350,7 +350,7 @@ multifiltersearch:
       resource_type: S3 Bucket
       recommendation_type: Reduce small file count to reduce storage costs
       recommendation_description: A bucket has a significant percentage of small files in infrequent access storage classes, increasing storage costs due to minimum billing size.
-      recommendation_prerequisites: ""
+      recommendation_prerequisites: '[Advanced Monitoring](/cloud_cost_management/storage_costs/)'
     - category: Migrate
       cloud_provider: AWS
       resource_type: S3 Bucket
@@ -368,13 +368,13 @@ multifiltersearch:
       resource_type: S3 Bucket
       recommendation_type: Transition S3 objects to Infrequent Access by Prefix
       recommendation_description: A bucket prefix's costs are almost entirely in per-GB standard storage, but GET requests indicate few objects in the prefix are accessed.
-      recommendation_prerequisites: ""
+      recommendation_prerequisites: '[Advanced Monitoring](/cloud_cost_management/storage_costs/) with S3 access logs'
     - category: Migrate
       cloud_provider: AWS
       resource_type: S3 Bucket
       recommendation_type: Transition old Standard-class data
       recommendation_description: A bucket prefix has old Standard-class data with no lifecycle transition rule to move it to cheaper storage.
-      recommendation_prerequisites: ""
+      recommendation_prerequisites: '[Advanced Monitoring](/cloud_cost_management/storage_costs/)'
     - category: Terminate
       cloud_provider: AWS
       resource_type: SageMaker Endpoint
@@ -668,7 +668,7 @@ multifiltersearch:
       resource_type: Storage Account
       recommendation_type: Delete Previous Blob Versions
       recommendation_description: Identifies storage accounts whose previous blob versions hold a large share of their storage, and recommends deleting them.
-      recommendation_prerequisites: ""
+      recommendation_prerequisites: '[Advanced Monitoring](/cloud_cost_management/storage_costs/), with blob versions in blob inventory'
     - category: Terminate
       cloud_provider: Azure
       resource_type: Storage Account
@@ -678,9 +678,15 @@ multifiltersearch:
     - category: Migrate
       cloud_provider: Azure
       resource_type: Storage Account
+      recommendation_type: Set the storage account's default access tier to Smart
+      recommendation_description: A zone-redundant storage account keeps most of its block blobs in the Hot tier through the account default, with a mix of recently accessed and inactive data. Smart tier moves inactive blobs to Cool and Cold and back to Hot when read, with no retrieval or early-deletion fees.
+      recommendation_prerequisites: '[Advanced Monitoring](/cloud_cost_management/storage_costs/), and last access time tracking enabled on the storage account'
+    - category: Migrate
+      cloud_provider: Azure
+      resource_type: Storage Account
       recommendation_type: Transition old Hot-tier data to Cool
       recommendation_description: Identifies storage account prefixes with Hot-tier block blob data that hasn't been modified in at least 90 days, and recommends moving that data to the Cool tier.
-      recommendation_prerequisites: ""
+      recommendation_prerequisites: '[Advanced Monitoring](/cloud_cost_management/storage_costs/)'
     - category: Terminate
       cloud_provider: Azure
       resource_type: Synapse Dedicated SQL Pool
@@ -973,6 +979,10 @@ You can also query your recommendations from an AI agent with the [`cost_recomme
 
 To find savings beyond these rule-based recommendations, run a [savings analysis][20] in Bits Chat. Click {{< ui >}}Optimize{{< /ui >}} in the filter bar to analyze the scope that your filters describe. Bits Chat investigates the scope's cost and usage data. It then writes savings opportunities, each with an owner, an estimated savings range, and supporting evidence. You can also start a savings analysis from the {{< ui >}}Ask Bits for new savings opportunities{{< /ui >}} banner.
 
+{{< callout url="#" btn_hidden="true" header="Get prefix-level storage recommendations with Advanced Monitoring" >}}
+  Turn on Advanced Monitoring for Amazon S3 and Azure Blob Storage to get recommendations for individual prefixes, such as moving rarely accessed data to lower-cost storage tiers. For details, see [Storage Costs][21].
+{{< /callout >}}
+
 ## Recommendation categories
 
 Below are the available cloud cost recommendation categories and their descriptions.
@@ -1109,3 +1119,4 @@ You can act on recommendations to save money and optimize costs. Cloud Cost Reco
 [18]: /cloud_cost_management/setup/saas_costs/?tab=openai#configure-your-saas-accounts
 [19]: /cloud_cost_management/setup/saas_costs/?tab=anthropic#configure-your-saas-accounts
 [20]: /cloud_cost_management/cloud_cost_skill/#savings-analysis
+[21]: /cloud_cost_management/storage_costs/

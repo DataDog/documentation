@@ -4705,6 +4705,11 @@ menu:
       parent: cloud_cost_ai_costs
       identifier: cloud_cost_ai_gateway_allocation
       weight: 501
+    - name: Storage Costs
+      url: cloud_cost_management/storage_costs/
+      parent: cloud_cost
+      identifier: cloud_cost_storage_costs
+      weight: 5
     - name: Reporting
       url: cloud_cost_management/reporting
       parent: cloud_cost

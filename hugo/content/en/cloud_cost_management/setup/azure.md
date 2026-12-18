@@ -15,6 +15,9 @@ further_reading:
 - link: "/cloud_cost_management/oracle"
   tag: "Documentation"
   text: "Gain insights into your Oracle bill"
+- link: "/cloud_cost_management/storage_costs"
+  tag: "Documentation"
+  text: "Analyze Azure Blob Storage costs by prefix with Advanced Monitoring"
 ---
 
 
