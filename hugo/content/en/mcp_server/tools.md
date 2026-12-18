@@ -2836,6 +2836,61 @@ Creates a copy of a notebook, including its content, time frame, template variab
 - Make a copy of notebook 12345678 for this week's review.
 - Create a private copy of the incident response template notebook.
 
+## Notebooks Folders
+
+Tools for organizing notebooks and nested folders with [notebook folders][154]. These tools use the `notebooks` toolset.
+
+<div class="alert alert-info">The Notebooks Folders tools are in Preview, are not included in <code>toolsets=all</code>, and are available only to organizations with Notebooks Folders enabled. Contact <a href="/help">Datadog support</a> to request access. After your organization has access, add <code>notebooks</code> to the <code>toolsets</code> parameter.</div>
+
+### `search_datadog_folders`
+*Toolset: **notebooks***\
+*Permissions Required: `Notebooks Read`; `Teams Read` when filtering by team*\
+Searches notebook folders by name and filters such as author, team, favorite status, or contained notebook. Returns folder metadata, counts, and ancestor breadcrumbs.
+
+- Find notebook folders with "incident" in the name.
+- Which folders were created by members of the platform team?
+- Find the folder that contains notebook 12345678.
+
+### `get_datadog_folder`
+*Toolset: **notebooks***\
+*Permissions Required: `Notebooks Read`*\
+Retrieves a folder's metadata and visible notebooks and subfolders. By default, it returns direct contents, but it can retrieve nested contents up to five levels deep. It does not return notebook contents.
+
+- List the notebooks and subfolders directly inside folder abc12345-ab12-ab12-ab12-abcdef123456.
+- Show the contents of this folder and its immediate subfolders.
+
+### `create_notebook_folder`
+*Toolset: **notebooks***\
+*Permissions Required: `Notebooks Read` and `Notebooks Write`*\
+Creates a notebook folder. You can add existing notebooks or nest existing folders during creation.
+
+- Create a folder named "Checkout investigations" with notebooks 12345678 and 23456789.
+- Create a folder named "Service runbooks" and nest the existing Payments and Checkout folders inside it.
+
+### `move_resources_to_folder`
+*Toolset: **notebooks***\
+*Permissions Required: `Notebooks Read` and `Notebooks Write`*\
+Moves existing notebooks or folders into a destination folder. Moving an item that belongs to another folder removes it from the source folder. Moving a folder also moves its contents. The tool asks for confirmation before moving items out of another folder.
+
+- Move notebook 12345678 into the Checkout investigations folder.
+- Move the Payments runbooks folder and all its contents into the Service runbooks folder.
+
+### `remove_items_from_datadog_folder`
+*Toolset: **notebooks***\
+*Permissions Required: `Notebooks Read` and `Notebooks Write`*\
+Removes selected notebooks or subfolders from a folder without deleting them. A removed subfolder keeps its contents and becomes a top-level folder if it has no other active parent folder. The tool asks for confirmation before removing items.
+
+- Remove notebook 12345678 from the Checkout investigations folder without deleting the notebook.
+- Remove the Payments subfolder from Service runbooks and keep its contents.
+
+### `delete_datadog_folder`
+*Toolset: **notebooks***\
+*Permissions Required: `Notebooks Read` and `Notebooks Write`*\
+Deletes a folder without deleting its notebooks or subfolders. Subfolders keep their contents and become top-level folders if they have no other active parent folders. The folder cannot be restored. The tool asks for confirmation before deletion.
+
+- Delete the Deprecated runbooks folder without deleting its notebooks.
+- Identify folder abc12345-ab12-ab12-ab12-abcdef123456, then delete it.
+
 ## Observability Pipelines
 
 Tools for [Observability Pipelines][87], including inspecting existing pipelines and building, validating, and creating new pipelines. The toolset cannot update or delete existing pipelines. To update pipelines, use Bits in the pipeline builder. You can also update or delete pipelines with [Pup][104] or the [Observability Pipelines API][88], but these updates go live immediately on your Workers and can break running pipelines. See [Manage Pipelines with AI Agents][105].
@@ -4653,6 +4708,7 @@ Cancels a workflow run in progress. Invoke this tool only when the user intends 
 [151]: /data_streams/
 [152]: /internal_developer_portal/
 [153]: /bits_ai/bits_autonomous_operations/
+[154]: /notebooks/#organizing-notebooks-with-folders
 
 ## Further reading
 
