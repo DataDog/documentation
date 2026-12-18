@@ -1,5 +1,6 @@
 ---
 title: Advanced Monitoring for Azure Blob Storage
+private: true
 further_reading:
     - link: "https://www.datadoghq.com/blog/datadog-storage-monitoring/"
       tag: "Blog"

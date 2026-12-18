@@ -1,5 +1,6 @@
 ---
 title: Advanced Monitoring for Cloud Storage
+private: true
 description: Set up Advanced Monitoring to collect prefix-level usage metrics for Amazon S3 and Azure Blob Storage.
 further_reading:
     - link: "/cloud_cost_management/storage_costs/"
