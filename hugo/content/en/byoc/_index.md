@@ -10,9 +10,7 @@ further_reading:
   text: "APM"
 ---
 
-## Overview
-
-Bring Your Own Cloud (BYOC) runs Datadog data ingestion, processing, and storage in your own cloud account. You search and analyze the data in the Datadog UI.
+*Bring Your Own Cloud (BYOC)* runs Datadog data ingestion, processing, and storage in your own cloud account. You search and analyze the data in the Datadog UI.
 
 Use BYOC to:
 
