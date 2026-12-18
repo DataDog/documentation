@@ -6697,11 +6697,16 @@ menu:
       parent: cicd_flaky_management
       identifier: cicd_flaky_management_code_annotations
       weight: 502
+    - name: PR Slack Notifications
+      url: cicd/features/pr_slack_notifications/
+      parent: cicd_features
+      identifier: cicd_features_pr_slack_notifications
+      weight: 605
     - name: Test Impact Analysis
       url: cicd/features/test_impact_analysis/
       parent: cicd_features
       identifier: cicd_features_tia
-      weight: 605
+      weight: 606
     - name: How It Works
       url: cicd/features/test_impact_analysis/how_it_works/
       parent: cicd_features_tia
@@ -6756,7 +6761,7 @@ menu:
       url: cicd/features/test_parallelization/
       parent: cicd_features
       identifier: cicd_features_parallelization
-      weight: 606
+      weight: 607
     - name: Setup
       url: cicd/features/test_parallelization/setup/
       parent: cicd_features_parallelization
@@ -6781,7 +6786,7 @@ menu:
       url: cicd/features/legacy/
       parent: cicd_features
       identifier: cicd_features_legacy
-      weight: 607
+      weight: 608
     - name: Monitors
       url: monitors/types/ci/?tab=pipelines
       parent: cicd

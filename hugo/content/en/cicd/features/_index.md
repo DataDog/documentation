@@ -15,6 +15,7 @@ Explore the features that help you optimize your CI pipelines and testing proces
     {{< nextlink href="/tests/flaky_tests/early_flake_detection/" >}}Early Flake Detection{{< /nextlink >}}
     {{< nextlink href="/tests/developer_workflows/" >}}Enhance Developer Workflows with Test Optimization{{< /nextlink >}}
     {{< nextlink href="/tests/flaky_management/" >}}Flaky Management{{< /nextlink >}}
+    {{< nextlink href="/cicd/features/pr_slack_notifications/" >}}PR Slack Notifications{{< /nextlink >}}
     {{< nextlink href="/tests/test_impact_analysis/" >}}Test Impact Analysis{{< /nextlink >}}
     {{< nextlink href="/tests/test_parallelization/" >}}Test Parallelization{{< /nextlink >}}
     {{< nextlink href="/cicd/features/legacy/" >}}Legacy Features{{< /nextlink >}}
