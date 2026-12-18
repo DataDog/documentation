@@ -71,6 +71,8 @@ Unless stated otherwise, the following sections describe the data quality monito
 
 To create a Data Observability monitor in Datadog, navigate to [{{< ui >}}Data Observability{{< /ui >}} > {{< ui >}}Monitors{{< /ui >}} > {{< ui >}}New Monitor{{< /ui >}}][6] or [{{< ui >}}Monitors{{< /ui >}} > {{< ui >}}New Monitor{{< /ui >}} > {{< ui >}}Data Observability{{< /ui >}}][6]. To view all existing Data Observability monitors, see the [Data Observability Monitors page][7].
 
+To get monitor recommendations for a Snowflake, BigQuery, or Databricks table, [profile the table][26] from its {{< ui >}}Monitors{{< /ui >}} tab in the Catalog. You can create the recommended monitors in bulk from the profile results.
+
 ## Choose data to monitor
 
 First, select whether to monitor the {{< ui >}}Table{{< /ui >}} or {{< ui >}}Column{{< /ui >}} level:
@@ -629,3 +631,4 @@ On a monitor's status page, click {{< ui >}}Annotate Bounds{{< /ui >}}, select a
 [21]: /data_observability/jobs_monitoring/dbt/#configure-webhooks
 [24]: /data_observability/quality_monitoring/transactional_databases/postgres/
 [25]: /data_observability/quality_monitoring/data_warehouses/clickhouse/
+[26]: /data_observability/quality_monitoring/table_profiling/
