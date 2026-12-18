@@ -35,7 +35,7 @@ The Rust SDK records your application's dependencies at build time. When the `da
   CARGO_WORKSPACE_DIR = { value = "", relative = true }
   ```
 
-Dependency collection never fails your build. If dependencies can't be collected, the SDK logs an error at startup and Runtime SCA reports no libraries for the service.
+Dependency collection never fails your build. If collection is skipped, for example in a debug build, or if telemetry is disabled, the SDK logs an error at startup. Other collection failures are logged at the debug level, and Runtime SCA reports no libraries for the service.
 
 **Note**: Runtime SCA requires telemetry. Do not set `DD_INSTRUMENTATION_TELEMETRY_ENABLED` or `DD_TELEMETRY_DEPENDENCY_COLLECTION_ENABLED` to `false`.
 
