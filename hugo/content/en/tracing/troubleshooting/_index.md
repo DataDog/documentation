@@ -200,7 +200,7 @@ If you encounter any of the following issues, you may be exceeding [Datadog's vo
 - Your trace metrics are not reporting as you would expect in the Datadog platform.
 - You are missing some of your resources that you expected to see in the Datadog platform.
 - You are seeing traces from your service but are not able to find this service on the [Catalog page][32].
-- Inferred entities (for example, databases or external APIs) are missing from Software Catalog, or service map stats look incorrect.
+- Inferred entities (for example, databases or external APIs) are missing from Catalog, or service map stats look incorrect.
 
 {{% collapse-content title="Data volume guidelines" level="h3" %}}
 
