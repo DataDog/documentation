@@ -13,6 +13,9 @@ further_reading:
 - link: /monitors/types/real_user_monitoring/
   tag: 설명서
   text: RUM 모니터
+- link: https://www.datadoghq.com/blog/rum-bits-ai/
+  tag: 블로그
+  text: Datadog RUM에서 AI 기반 조사 및 검색을 통한 문제 해결
 title: Bits AI로 성능 저하 및 경보 조사
 ---
 ## 개요 {#overview}
@@ -34,15 +37,11 @@ RUM은 브라우저 애플리케이션의 RUM 요약 페이지에 있는 Core We
 
 ## RUM 모니터 경보 자동 조사 {#automatically-investigate-rum-monitor-alerts}
 
-Bits Investigation은 [RUM 모니터][1]를 지원합니다. RUM 모니터에서 자동 조사를 활성화하면 모니터가 경보 상태로 전환될 때마다 Bits가 조사를 시작하므로, 온콜 엔지니어가 경보를 열었을 때 근본 원인과 관련 증거를 바로 확인할 수 있습니다.
+Bits Investigation은 [RUM 모니터][1]를 지원합니다. Bits가 알림을 분류하고 주의가 필요한 문제를 조사할 수 있도록 Autonomous Ops 범위에 RUM 모니터를 포함하세요.
 
-RUM 모니터에서 자동 조사를 활성화하려면 다음 단계를 따르세요.
+RUM 모니터에 대한 자동 조사를 설정하려면 [Autonomous Ops 범위를 만드세요][2]. **Watch monitor alerts**를 선택하고 Bits가 감시할 RUM 모니터와 일치하는 태그나 쿼리를 입력하세요.
 
-1. [RUM 모니터][2]를 생성하거나 편집합니다.
-2. **Configure notifications & automations**에서 **Investigate with Bits**를 **Enabled**로 설정합니다.
-3. 모니터를 저장합니다.
-
-{{< img src="real_user_monitoring/bits_ai/monitor-auto-investigate.png" alt="모니터 경보를 자동으로 조사하도록 'Investigate with Bits'가 'Enabled'로 설정된 모니터 편집기" style="width:100%;" >}}
+<div class="alert alert-info">Autonomous Ops 외부에서 개별적으로 자동 조사에 등록된 모니터가 있는 경우, <a href="/bits_ai/bits_settings/#legacy-monitor-investigations">레거시 모니터 조사</a>를 참조하세요.</div>
 
 개별 RUM 모니터 경보에서도 수동으로 조사를 시작할 수 있습니다. 사용 가능한 모든 진입점과 자동 조사를 트리거하는 조건은 [문제 조사][3]를 참조하세요.
 
@@ -51,5 +50,5 @@ RUM 모니터에서 자동 조사를 활성화하려면 다음 단계를 따르�
 {{< partial name="whats-next/whats-next.html" >}}
 
 [1]: /ko/monitors/types/real_user_monitoring/
-[2]: https://app.datadoghq.com/monitors/create/rum
+[2]: /ko/bits_ai/bits_autonomous_operations/#create-a-scope
 [3]: /ko/bits_ai/bits_investigation/investigate_issues/#enable-automatic-investigations
