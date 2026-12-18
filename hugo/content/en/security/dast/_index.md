@@ -5,100 +5,43 @@ private: true
 ---
 
 {{< beta-callout header="DAST Preview" url="https://www.datadoghq.com/product-preview/offensive-security-dast-ai-red-teaming/" >}}
-DAST is available in Preview. Request access to evaluate API security testing with the Datadog team.
+Request access to evaluate DAST with the Datadog team.
 {{< /beta-callout >}}
 
-## Overview
-
-Datadog Dynamic Application Security Testing (DAST) runs automated security tests against running HTTP APIs to identify vulnerabilities. Configure scans from APIs discovered in Datadog or from an OpenAPI definition, then investigate the resulting findings in Datadog.
-
-DAST helps application security and engineering teams:
-
-- Test deployed APIs for security issues covered by the selected framework.
-- Test authenticated endpoints with configured API identities.
-- Review findings with evidence and remediation guidance.
-
-DAST uses Datadog Synthetic Monitoring infrastructure to execute security tests. It does not require access to your application's source code.
-
-## Scan workflow
-
-A scan brings together three elements:
-
-1. **Targets:** The APIs and endpoints to test.
-2. **Test configuration:** The security tests, API identities, and execution locations used for those targets.
-3. **Results:** Execution information and security findings to investigate.
-
-For example, select a service and environment, configure an API identity, and choose a test framework. DAST sends test requests to the selected API and evaluates the responses for signs of a vulnerability.
-
-### Test coverage
-
-The selected framework determines which security tests are available. Review the test list and confirm with the preview team which vulnerability classes are in scope for your evaluation.
-
-Available tests also depend on the target configuration. A framework selection does not mean that every endpoint or every security requirement is tested.
+Datadog Dynamic Application Security Testing (DAST) runs automated security tests against running HTTP APIs. Use APIs discovered in Datadog or an OpenAPI definition, then investigate findings with evidence and remediation guidance. Source code access is not required.
 
 ## Before you begin
 
-Prepare the following for your preview evaluation:
+You need DAST preview access and an API you are authorized to test.
 
-- **A Datadog organization with DAST access.** Request preview access if DAST is not enabled. Your user needs permission to configure scans and use the selected resources.
-- **A defined API scope.** Choose APIs that you own or are authorized to test. Start with a limited scope in a non-production environment.
-- **A target source.** Use APIs discovered in Datadog, or provide an OpenAPI definition and the API base URL. The OpenAPI path does not depend on discovering the API through APM.
-- **Network access.** The execution location must be able to resolve and reach the API. For private APIs, work with the preview team to confirm private-location availability and setup for your organization.
-- **API credentials, when required.** Use dedicated test identities and test data. DAST supports Header, Basic, Digest, and OAuth 2.0 authentication.
+## Configure a scan
 
-Security tests send requests to your application and may exercise operations that change data. Review the target scope and selected tests with the application owner before scanning.
+If **Create Scan** is available in **Security Testing**:
 
-## Configure your first scan
+1. **Add targets:** Select services and endpoints, or provide an OpenAPI definition and base URL. OpenAPI targets do not require APM discovery.
+2. **Configure access:** Choose a public or private location that can reach your API. Add an API identity if authentication is required.
+3. **Choose tests:** Select a framework, review the included tests, and save the scan.
 
-After DAST access is enabled, confirm the scan configuration workflow for your organization with the preview team.
+{{< img src="security/dast/scan-targets.png" alt="Example scan configuration with API targets, identities, and test selection" width="100%" caption="Example target and test selection. Preview screens may vary." >}}
 
-If **Create Scan** is available, use the following workflow:
+Start with test data in a non-production environment, as security tests can change application data. Scans run daily. Check execution results to confirm that the intended tests ran. If results are missing, check API reachability and authentication.
 
-1. Open **Security Testing** in Datadog and select **Create Scan**.
-2. **Choose targets.** Select the relevant services, environments, and API endpoints, or use an OpenAPI definition. Confirm that the base URL points to the environment you intend to test.
-3. **Assign identities.** For authenticated APIs, associate the appropriate test identity with the targets. Authentication determines which endpoints and behaviors a test can exercise.
-4. **Choose an execution location.** Select a location that can reach the API. For a private API, confirm the location configuration with the preview team.
-5. **Select a framework and review the tests.** Keep the tests relevant to your evaluation and remove tests outside the agreed scope.
-6. **Review and create the scan.** Check the targets, authentication, location, and selected tests before saving.
+## Investigate findings
 
-Scans run daily. Review execution information in the scan details to confirm that tests actually ran.
+Open a finding to review its severity, affected endpoint, evidence, and remediation guidance. Inspect request and response details where available.
 
-<!-- SCREENSHOT_SETUP -->
+{{< img src="security/dast/finding-details.png" alt="Example SQL injection finding showing severity, affected service, endpoint, and failing test" width="100%" caption="Example finding details." >}}
 
-## Review scan execution and findings
+Share findings with the application owner. After remediation, review a subsequent scan for the same issue.
 
-Use the Scans view to find your scan and inspect its execution status, targets, and findings.
+## Preview limitations
 
-A saved scan does not establish that all intended tests executed. If results are missing, check target reachability, authentication, and the selected test configuration with your preview contact.
-
-<!-- SCREENSHOT_SCANS -->
-
-Open a finding to review the affected endpoint, severity, evidence, and remediation guidance. Inspect the HTTP request and response and the replay command where they are available.
-
-Share relevant findings with the application owner to investigate and address the issue. After remediation, review a subsequent scan to check whether the same issue is still detected.
-
-<!-- SCREENSHOT_FINDING -->
-
-An absence of findings is not proof that an application is free of vulnerabilities. Assess the results together with the tests and endpoints that were actually exercised.
-
-## Preview scope and limitations
-
-Consider these limits when evaluating DAST:
-
-- **API authentication:** Browser-based login, interactive SSO, and MFA flows are not supported.
-- **Execution:** Scans run on a daily schedule. CI/CD-triggered scans and manual on-demand runs are not supported in this preview.
-- **GraphQL:** Support is limited. Confirm suitability for your API with the preview team.
-- **Compliance:** Framework mappings cover a subset of security tests. They do not establish full PCI DSS coverage or replace a compliance assessment.
-- **Evaluation scope:** The preview focuses on automated API security tests. Discuss broader application testing requirements with the preview team.
-
-Contact your Datadog account team or preview contact if DAST is not visible in your organization. They can also help troubleshoot missing execution results.
+- Browser login, interactive SSO, MFA, CI/CD triggers, and on-demand scans are not supported.
+- GraphQL support is limited; confirm suitability with your preview contact.
+- Coverage depends on the selected tests and targets. Framework mappings do not establish full PCI DSS coverage. An absence of findings does not prove that an API is free of vulnerabilities.
 
 ## Request preview access
 
-Use the Offensive Security product preview form to request access to DAST. Specify that you are interested in DAST and describe the API environment you want to evaluate.
-
-Preview access is subject to approval.
-
 {{< beta-callout header="Evaluate DAST" url="https://www.datadoghq.com/product-preview/offensive-security-dast-ai-red-teaming/" >}}
-Request access to evaluate DAST with your team.
+Specify DAST and the API environment you want to evaluate. Preview access is subject to approval.
 {{< /beta-callout >}}
