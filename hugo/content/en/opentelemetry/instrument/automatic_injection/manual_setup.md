@@ -35,7 +35,7 @@ Datadog recommends running the OpenTelemetry Collector as a DaemonSet. Each node
 {{< tabs >}}
 {{% tab "DDOT Collector (recommended)" %}}
 
-Deploy the [DDOT Collector][11], which is in Preview, as a DaemonSet with the OpenTelemetry Operator. See [Install the DDOT Collector on Kubernetes][12].
+Deploy the [DDOT Collector][11], which is in Public Preview, as a DaemonSet with the OpenTelemetry Operator. See [Install the DDOT Collector on Kubernetes][12].
 
 [11]: /opentelemetry/setup/ddot_collector/
 [12]: /opentelemetry/setup/ddot_collector/kubernetes/

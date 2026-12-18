@@ -28,7 +28,7 @@ npx skills add https://github.com/datadog-labs/agent-skills --skill dd-apm --ful
 
 <div class="alert alert-info">The <code>dd-apm</code> skill sets up only DDOT components, such as DDOT SDKs and the DDOT Collector. For an upstream setup, follow the steps on this page.</div>
 
-Use DDOT components, which Datadog recommends and which are in Preview, or upstream OpenTelemetry components. The installation steps are the same. Select your setup in the **DDOT** or **Upstream** tab in step 1. To compare the two, see [Choose a setup][25].
+Use DDOT components, which Datadog recommends (DDOT SDKs are in Preview, and the DDOT Collector is in Public Preview), or upstream OpenTelemetry components. The installation steps are the same. Select your setup in the **DDOT** or **Upstream** tab in step 1. To compare the two, see [Choose a setup][25].
 
 This quickstart runs on Kubernetes, and so does the DDOT Collector. On other platforms, use an upstream OpenTelemetry Collector or the Datadog Agent. See [Send OpenTelemetry Data to Datadog][17].
 
@@ -46,7 +46,7 @@ Set these environment variables in the terminal you use for the rest of this qui
 {{< tabs >}}
 {{% tab "DDOT" %}}
 
-**Note**: The DDOT SDKs and the DDOT Collector are in Preview.
+**Note**: The DDOT SDKs are in Preview, and the DDOT Collector is in Public Preview.
 
 ```shell
 export DD_API_KEY="<DATADOG_API_KEY>"
