@@ -132,7 +132,7 @@ This deployment method covers a single AWS account and region. To deploy the For
 {{% site-region region="us,us3,us5,eu,ap1,ap2,uk1" %}}
 1. Open [CloudFormation Stacks][6] in the AWS Console.
 
-[6]: https://console.aws.amazon.com/cloudformation/home#/stacks/create/review?stackName=datadog-forwarder&templateURL=https://datadog-cloudformation-template.s3.amazonaws.com/aws/forwarder/latest.yaml
+[6]: https://console.aws.amazon.com/cloudformation/home#/stacks/create/review?stackName=datadog-forwarder&templateURL=https://datadog-cloudformation-template.s3.amazonaws.com/aws/forwarder/v6/latest.yaml
 
 {{% /site-region %}}
 2. Under **Parameters**, specify your API key in `DdApiKey` and {{< region-param key="dd_site" code="true" >}} in `DdSite`. You can also configure other optional parameters if needed.
