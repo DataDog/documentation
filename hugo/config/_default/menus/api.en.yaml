@@ -5115,8 +5115,7 @@ menu:
           - v2
         operationids:
           - UpdateSecurityFindingsAutomationTicketCreationRule
-        unstable:
-          - v2
+        unstable: []
         order: 150
     - name: Get a ticket creation rule
       url: /api/latest/security-monitoring/get-a-ticket-creation-rule/
@@ -5128,8 +5127,7 @@ menu:
           - v2
         operationids:
           - GetSecurityFindingsAutomationTicketCreationRule
-        unstable:
-          - v2
+        unstable: []
         order: 149
     - name: Delete a ticket creation rule
       url: /api/latest/security-monitoring/delete-a-ticket-creation-rule/
@@ -5141,8 +5139,7 @@ menu:
           - v2
         operationids:
           - DeleteSecurityFindingsAutomationTicketCreationRule
-        unstable:
-          - v2
+        unstable: []
         order: 151
     - name: Reorder ticket creation rules
       url: /api/latest/security-monitoring/reorder-ticket-creation-rules/
@@ -5154,8 +5151,7 @@ menu:
           - v2
         operationids:
           - ReorderSecurityFindingsAutomationTicketCreationRules
-        unstable:
-          - v2
+        unstable: []
         order: 148
     - name: Create a ticket creation rule
       url: /api/latest/security-monitoring/create-a-ticket-creation-rule/
@@ -5167,8 +5163,7 @@ menu:
           - v2
         operationids:
           - CreateSecurityFindingsAutomationTicketCreationRule
-        unstable:
-          - v2
+        unstable: []
         order: 147
     - name: Get all ticket creation rules
       url: /api/latest/security-monitoring/get-all-ticket-creation-rules/
@@ -5180,8 +5175,7 @@ menu:
           - v2
         operationids:
           - ListSecurityFindingsAutomationTicketCreationRules
-        unstable:
-          - v2
+        unstable: []
         order: 146
     - name: Update a severity modifier rule
       url: /api/latest/security-monitoring/update-a-severity-modifier-rule/
@@ -5193,8 +5187,7 @@ menu:
           - v2
         operationids:
           - UpdateSecurityFindingsAutomationSeverityModifierRule
-        unstable:
-          - v2
+        unstable: []
         order: 162
     - name: Get a severity modifier rule
       url: /api/latest/security-monitoring/get-a-severity-modifier-rule/
@@ -5206,8 +5199,7 @@ menu:
           - v2
         operationids:
           - GetSecurityFindingsAutomationSeverityModifierRule
-        unstable:
-          - v2
+        unstable: []
         order: 161
     - name: Delete a severity modifier rule
       url: /api/latest/security-monitoring/delete-a-severity-modifier-rule/
@@ -5219,8 +5211,7 @@ menu:
           - v2
         operationids:
           - DeleteSecurityFindingsAutomationSeverityModifierRule
-        unstable:
-          - v2
+        unstable: []
         order: 163
     - name: Reorder severity modifier rules
       url: /api/latest/security-monitoring/reorder-severity-modifier-rules/
@@ -5232,8 +5223,7 @@ menu:
           - v2
         operationids:
           - ReorderSecurityFindingsAutomationSeverityModifierRules
-        unstable:
-          - v2
+        unstable: []
         order: 160
     - name: Create a severity modifier rule
       url: /api/latest/security-monitoring/create-a-severity-modifier-rule/
@@ -5245,8 +5235,7 @@ menu:
           - v2
         operationids:
           - CreateSecurityFindingsAutomationSeverityModifierRule
-        unstable:
-          - v2
+        unstable: []
         order: 159
     - name: Get all severity modifier rules
       url: /api/latest/security-monitoring/get-all-severity-modifier-rules/
@@ -5258,8 +5247,7 @@ menu:
           - v2
         operationids:
           - ListSecurityFindingsAutomationSeverityModifierRules
-        unstable:
-          - v2
+        unstable: []
         order: 158
     - name: Update a mute rule
       url: /api/latest/security-monitoring/update-a-mute-rule/
@@ -5271,8 +5259,7 @@ menu:
           - v2
         operationids:
           - UpdateSecurityFindingsAutomationMuteRule
-        unstable:
-          - v2
+        unstable: []
         order: 138
     - name: Get a mute rule
       url: /api/latest/security-monitoring/get-a-mute-rule/
@@ -5284,8 +5271,7 @@ menu:
           - v2
         operationids:
           - GetSecurityFindingsAutomationMuteRule
-        unstable:
-          - v2
+        unstable: []
         order: 137
     - name: Delete a mute rule
       url: /api/latest/security-monitoring/delete-a-mute-rule/
@@ -5297,8 +5283,7 @@ menu:
           - v2
         operationids:
           - DeleteSecurityFindingsAutomationMuteRule
-        unstable:
-          - v2
+        unstable: []
         order: 139
     - name: Reorder mute rules
       url: /api/latest/security-monitoring/reorder-mute-rules/
@@ -5310,8 +5295,7 @@ menu:
           - v2
         operationids:
           - ReorderSecurityFindingsAutomationMuteRules
-        unstable:
-          - v2
+        unstable: []
         order: 136
     - name: Create a mute rule
       url: /api/latest/security-monitoring/create-a-mute-rule/
@@ -5323,8 +5307,7 @@ menu:
           - v2
         operationids:
           - CreateSecurityFindingsAutomationMuteRule
-        unstable:
-          - v2
+        unstable: []
         order: 135
     - name: Get all mute rules
       url: /api/latest/security-monitoring/get-all-mute-rules/
@@ -5336,8 +5319,7 @@ menu:
           - v2
         operationids:
           - ListSecurityFindingsAutomationMuteRules
-        unstable:
-          - v2
+        unstable: []
         order: 134
     - name: Update an inbox rule
       url: /api/latest/security-monitoring/update-an-inbox-rule/
@@ -5349,8 +5331,7 @@ menu:
           - v2
         operationids:
           - UpdateSecurityFindingsAutomationInboxRule
-        unstable:
-          - v2
+        unstable: []
         order: 168
     - name: Get an inbox rule
       url: /api/latest/security-monitoring/get-an-inbox-rule/
@@ -5362,8 +5343,7 @@ menu:
           - v2
         operationids:
           - GetSecurityFindingsAutomationInboxRule
-        unstable:
-          - v2
+        unstable: []
         order: 167
     - name: Delete an inbox rule
       url: /api/latest/security-monitoring/delete-an-inbox-rule/
@@ -5375,8 +5355,7 @@ menu:
           - v2
         operationids:
           - DeleteSecurityFindingsAutomationInboxRule
-        unstable:
-          - v2
+        unstable: []
         order: 169
     - name: Reorder inbox rules
       url: /api/latest/security-monitoring/reorder-inbox-rules/
@@ -5388,8 +5367,7 @@ menu:
           - v2
         operationids:
           - ReorderSecurityFindingsAutomationInboxRules
-        unstable:
-          - v2
+        unstable: []
         order: 166
     - name: Create an inbox rule
       url: /api/latest/security-monitoring/create-an-inbox-rule/
@@ -5401,8 +5379,7 @@ menu:
           - v2
         operationids:
           - CreateSecurityFindingsAutomationInboxRule
-        unstable:
-          - v2
+        unstable: []
         order: 165
     - name: Get all inbox rules
       url: /api/latest/security-monitoring/get-all-inbox-rules/
@@ -5414,8 +5391,7 @@ menu:
           - v2
         operationids:
           - ListSecurityFindingsAutomationInboxRules
-        unstable:
-          - v2
+        unstable: []
         order: 164
     - name: Update a due date rule
       url: /api/latest/security-monitoring/update-a-due-date-rule/
@@ -5427,8 +5403,7 @@ menu:
           - v2
         operationids:
           - UpdateSecurityFindingsAutomationDueDateRule
-        unstable:
-          - v2
+        unstable: []
         order: 144
     - name: Get a due date rule
       url: /api/latest/security-monitoring/get-a-due-date-rule/
@@ -5440,8 +5415,7 @@ menu:
           - v2
         operationids:
           - GetSecurityFindingsAutomationDueDateRule
-        unstable:
-          - v2
+        unstable: []
         order: 143
     - name: Delete a due date rule
       url: /api/latest/security-monitoring/delete-a-due-date-rule/
@@ -5453,8 +5427,7 @@ menu:
           - v2
         operationids:
           - DeleteSecurityFindingsAutomationDueDateRule
-        unstable:
-          - v2
+        unstable: []
         order: 145
     - name: Reorder due date rules
       url: /api/latest/security-monitoring/reorder-due-date-rules/
@@ -5466,8 +5439,7 @@ menu:
           - v2
         operationids:
           - ReorderSecurityFindingsAutomationDueDateRules
-        unstable:
-          - v2
+        unstable: []
         order: 142
     - name: Create a due date rule
       url: /api/latest/security-monitoring/create-a-due-date-rule/
@@ -5479,8 +5451,7 @@ menu:
           - v2
         operationids:
           - CreateSecurityFindingsAutomationDueDateRule
-        unstable:
-          - v2
+        unstable: []
         order: 141
     - name: Get all due date rules
       url: /api/latest/security-monitoring/get-all-due-date-rules/
@@ -5492,8 +5463,7 @@ menu:
           - v2
         operationids:
           - ListSecurityFindingsAutomationDueDateRules
-        unstable:
-          - v2
+        unstable: []
         order: 140
     - name: Enable a default inbox rule
       url: /api/latest/security-monitoring/enable-a-default-inbox-rule/
@@ -5505,8 +5475,7 @@ menu:
           - v2
         operationids:
           - EnableSecurityFindingsAutomationDefaultInboxRule
-        unstable:
-          - v2
+        unstable: []
         order: 172
     - name: Disable a default inbox rule
       url: /api/latest/security-monitoring/disable-a-default-inbox-rule/
@@ -5518,8 +5487,7 @@ menu:
           - v2
         operationids:
           - DisableSecurityFindingsAutomationDefaultInboxRule
-        unstable:
-          - v2
+        unstable: []
         order: 173
     - name: Get a default inbox rule
       url: /api/latest/security-monitoring/get-a-default-inbox-rule/
@@ -5531,8 +5499,7 @@ menu:
           - v2
         operationids:
           - GetSecurityFindingsAutomationDefaultInboxRule
-        unstable:
-          - v2
+        unstable: []
         order: 171
     - name: Get all default inbox rules
       url: /api/latest/security-monitoring/get-all-default-inbox-rules/
@@ -5544,8 +5511,7 @@ menu:
           - v2
         operationids:
           - ListSecurityFindingsAutomationDefaultInboxRules
-        unstable:
-          - v2
+        unstable: []
         order: 170
     - name: Assign or unassign security findings
       url: /api/latest/security-monitoring/assign-or-unassign-security-findings/
