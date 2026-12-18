@@ -46,7 +46,9 @@ Before you begin, complete [Get started][applications-1], or ask your administra
    trajectory plugins ai-gateway setup --clients cc --site <CUSTOM_SSO_HOST>
    ```
 
-   Replace `<CUSTOM_SSO_HOST>` with your organization's custom Datadog hostname, such as `example-org.datadoghq.eu` or `example-org.datadoghq.com`. For Codex, replace `cc` with `codex`. If prompted, sign in with your organization's SSO.
+   Replace `<CUSTOM_SSO_HOST>` with your organization's custom Datadog hostname, such as `example-org.datadoghq.eu` or `example-org.datadoghq.com`. For Codex, replace `cc` with `codex`. For both agents, use `--clients cc,codex`. If prompted, sign in with your organization's SSO.
+
+   For custom `datadoghq.com` hostnames, Pup must report your Datadog region. If Trajectory can't determine the region, update Pup and rerun the command with `--site`. If your organization allows it, use your regional Datadog site instead.
 
 3. Check that AI Gateway is ready:
 
@@ -61,7 +63,7 @@ To list only the models of some provider accounts in the `/model` picker, pass t
 
 AI Gateway signs you in to the site you pass with `--site`, or else the site of your existing Pup sign-in, or else US1. It does not use the site you choose in the installer's wizard. If AI Gateway signed you in to the wrong site, run `trajectory plugins ai-gateway login --site <SITE>`, for example `--site us3.datadoghq.com`.
 
-If you've already set up the agent and only need to sign in again with a custom SSO hostname, run this command in an interactive terminal:
+If you've already set up the agent, sign in again with your custom SSO hostname from an interactive terminal:
 
 ```shell
 trajectory plugins ai-gateway login --site <CUSTOM_SSO_HOST>
