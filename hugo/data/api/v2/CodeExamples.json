@@ -429,6 +429,13 @@
       "description": "Update a Workload Protection policy returns \"OK\" response"
     }
   ],
+  "AggregateCases": [
+    {
+      "group": "case_management",
+      "suffix": "",
+      "description": "Aggregate cases returns \"OK\" response"
+    }
+  ],
   "ArchiveCase": [
     {
       "group": "case_management",
@@ -876,6 +883,27 @@
       "description": "Update the state of an issue returns \"OK\" response"
     }
   ],
+  "CreateEventPipeline": [
+    {
+      "group": "event_pipelines",
+      "suffix": "",
+      "description": "Create an event pipeline returns \"Created\" response"
+    }
+  ],
+  "UpdateEventPipeline": [
+    {
+      "group": "event_pipelines",
+      "suffix": "",
+      "description": "Update an event pipeline returns \"OK\" response"
+    }
+  ],
+  "UpdateEventPipelineOrder": [
+    {
+      "group": "event_pipelines",
+      "suffix": "",
+      "description": "Update the event pipeline order returns \"OK\" response"
+    }
+  ],
   "CreateEvent": [
     {
       "group": "events",
@@ -1313,6 +1341,20 @@
       "group": "google_chat_integration",
       "suffix": "",
       "description": "Update organization handle returns \"OK\" response"
+    }
+  ],
+  "CreateTelemetryQuota": [
+    {
+      "group": "governance_console",
+      "suffix": "",
+      "description": "Create a telemetry quota returns \"Created\" response"
+    }
+  ],
+  "UpdateTelemetryQuota": [
+    {
+      "group": "governance_console",
+      "suffix": "",
+      "description": "Update a telemetry quota returns \"OK\" response"
     }
   ],
   "UpdateIPAllowlist": [
@@ -2002,6 +2044,11 @@
     },
     {
       "group": "monitors",
+      "suffix": "_3275365876",
+      "description": "Create a monitor notification rule with dynamic recipients returns \"OK\" response"
+    },
+    {
+      "group": "monitors",
       "suffix": "_292428701",
       "description": "Create a monitor notification rule with rule options returns \"OK\" response"
     },
@@ -2045,6 +2092,11 @@
       "group": "monitors",
       "suffix": "_1400905713",
       "description": "Update a monitor notification rule with conditional_recipients returns \"OK\" response"
+    },
+    {
+      "group": "monitors",
+      "suffix": "_3354271235",
+      "description": "Update a monitor notification rule with dynamic recipients returns \"OK\" response"
     },
     {
       "group": "monitors",
@@ -2189,6 +2241,16 @@
     },
     {
       "group": "observability_pipelines",
+      "suffix": "_2189503125",
+      "description": "Validate an observability pipeline with HTTP server source client_identity inline allowlist returns \"OK\" response"
+    },
+    {
+      "group": "observability_pipelines",
+      "suffix": "_3087999119",
+      "description": "Validate an observability pipeline with HTTP server source headers returns \"OK\" response"
+    },
+    {
+      "group": "observability_pipelines",
       "suffix": "_1785209526",
       "description": "Validate an observability pipeline with HTTP server source valid_tokens returns \"OK\" response"
     },
@@ -2209,6 +2271,11 @@
     },
     {
       "group": "observability_pipelines",
+      "suffix": "_3063948101",
+      "description": "Validate an observability pipeline with OpenTelemetry source HTTP headers returns \"OK\" response"
+    },
+    {
+      "group": "observability_pipelines",
       "suffix": "_1874470273",
       "description": "Validate an observability pipeline with Splunk HEC destination endpoint_target returns \"OK\" response"
     },
@@ -2226,6 +2293,11 @@
       "group": "observability_pipelines",
       "suffix": "_1130701356",
       "description": "Validate an observability pipeline with Splunk HEC source valid_tokens returns \"OK\" response"
+    },
+    {
+      "group": "observability_pipelines",
+      "suffix": "_7612739",
+      "description": "Validate an observability pipeline with Splunk TCP source client_identity allowlist file returns \"OK\" response"
     },
     {
       "group": "observability_pipelines",
@@ -2472,6 +2544,13 @@
       "group": "rum",
       "suffix": "_574690310",
       "description": "Search RUM events returns \"OK\" response with pagination"
+    }
+  ],
+  "UpdateRUMGeoIPProcessing": [
+    {
+      "group": "rum",
+      "suffix": "",
+      "description": "Update GeoIP processing configuration returns \"OK\" response"
     }
   ],
   "UpdateRUMApplication": [
@@ -2890,6 +2969,18 @@
       "description": "Create a due date rule returns \"Successfully created the due date rule\" response"
     }
   ],
+  "CreateSecurityFindingsNotificationRule": [
+    {
+      "group": "security_monitoring",
+      "suffix": "",
+      "description": "Create a findings notification rule returns \"Successfully created the notification rule\" response"
+    },
+    {
+      "group": "security_monitoring",
+      "suffix": "_1558981843",
+      "description": "Create a findings notification rule with dynamic routing returns \"Successfully created the notification rule\" response"
+    }
+  ],
   "CreateSecurityFindingsAutomationMuteRule": [
     {
       "group": "security_monitoring",
@@ -3020,6 +3111,13 @@
       "description": "Get suppressions affecting future rule returns \"OK\" response"
     }
   ],
+  "BatchGetSecurityMonitoringRuleHealth": [
+    {
+      "group": "security_monitoring",
+      "suffix": "",
+      "description": "Get the health of a batch of rules returns \"OK\" response"
+    }
+  ],
   "EditSecurityMonitoringSignalAssignee": [
     {
       "group": "security_monitoring",
@@ -3051,6 +3149,20 @@
       "group": "security_monitoring",
       "suffix": "",
       "description": "Patch a vulnerability-based notification rule returns \"Notification rule successfully patched.\" response"
+    }
+  ],
+  "RecordSecurityMonitoringRuleHygieneAction": [
+    {
+      "group": "security_monitoring",
+      "suffix": "",
+      "description": "Record a rule's hygiene action returns \"Created\" response"
+    }
+  ],
+  "BatchRecordSecurityMonitoringRuleHygieneActions": [
+    {
+      "group": "security_monitoring",
+      "suffix": "",
+      "description": "Record hygiene actions for a batch of rules returns \"Created\" response"
     }
   ],
   "ReorderSecurityFindingsAutomationDueDateRules": [
@@ -3173,6 +3285,13 @@
       "group": "security_monitoring",
       "suffix": "",
       "description": "Update a due date rule returns \"Successfully updated the due date rule\" response"
+    }
+  ],
+  "UpdateSecurityFindingsNotificationRule": [
+    {
+      "group": "security_monitoring",
+      "suffix": "",
+      "description": "Update a findings notification rule returns \"Successfully updated the notification rule\" response"
     }
   ],
   "UpdateSecurityFindingsAutomationMuteRule": [

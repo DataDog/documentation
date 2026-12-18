@@ -335,3 +335,43 @@ entries:
       - UpdatePriority
       - UpdateStatus
     title: Declare work item fields, timeline content and statuses endpoint
+  - change_type: modified
+    date: '2026-12-14'
+    link: https://github.com/DataDog/documentation/pull/42864
+    operations:
+      - CreateCaseAutomationRule
+      - CreateProject
+      - DisableCaseAutomationRule
+      - EnableCaseAutomationRule
+      - GetCaseAutomationRule
+      - GetProject
+      - GetProjects
+      - ListCaseAutomationRules
+      - UpdateCaseAutomationRule
+      - UpdateProject
+    title: Update Work Management project settings and automation rules for 
+      integration templates
+  - change_type: modified
+    date: '2026-12-14'
+    link: https://github.com/DataDog/documentation/pull/42865
+    operations:
+      - CreateCaseJiraIssue
+      - CreateCaseServiceNowTicket
+    title: Document template_id on Work Management Jira and ServiceNow ticket 
+      creation
+  - change_type: modified
+    date: '2026-12-15'
+    link: https://github.com/DataDog/documentation/pull/43013
+    operations:
+      - AggregateCases
+    title: Add from and to query parameters to AggregateCases
+  - change_type: modified
+    date: '2026-12-17'
+    link: https://github.com/DataDog/documentation/pull/43098
+    operations:
+      - CommentCase
+      - DeleteCaseComment
+      - ListCaseTimeline
+      - UpdateCaseComment
+    title: Add thread replies, mentions, and attachments to Case Management 
+      timeline endpoints
