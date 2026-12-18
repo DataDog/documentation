@@ -67,13 +67,13 @@ Agent-side rule updates are deployed to Agents in 1-2 minutes.
 5. Click {{< ui >}}Create Rules{{< /ui >}}.
 6. Review the confirmation dialog and click {{< ui >}}Create Rules{{< /ui >}} again.
 
-<!-- SCREENSHOT: Create rule form (Metric Name Filtering), captured with prefix filtering off -->
+{{<img src="metrics/guide/agent_filtering_for_custom_metrics/server-only-creation-form.png" alt="Metric Name Filtering rule form with a rule name, a selected metric, and a banner stating that metrics will be filtered on the server side." width="80%" style="center">}}
 
 ### Create a rule from the Metrics Catalog page
 
 1. Click {{< ui >}}Actions{{< /ui >}}.
 2. Click {{< ui >}}Manage Metric Name Filtering Rules{{< /ui >}}.
-3. Open the {{< ui >}}Choose rule{{< /ui >}} dropdown and click {{< ui >}}New Rule{{< /ui >}}. Enter a name for the rule.
+3. Enter a name for the rule.
 4. Select the metrics to filter from the {{< ui >}}Metrics to Filter{{< /ui >}} dropdown. To add metrics from a CSV file instead, click {{< ui >}}Upload CSV{{< /ui >}}, select the file, and click {{< ui >}}Open{{< /ui >}}. You can upload multiple CSV files.
 5. Click {{< ui >}}Create Rules{{< /ui >}}.
 6. Review the confirmation dialog and click {{< ui >}}Create Rules{{< /ui >}} again.
@@ -104,7 +104,9 @@ For Agent-side rules, also confirm that the rule reached your Agents:
 2. Check the deployment status next to the rule name.
 3. Click the rule to see the percentage of Agents that the rule is deployed to.
 
-<!-- SCREENSHOT: Metrics Settings, Active Rules with Ingestion Controls and Indexing Controls expanded, showing a deployment status pill -->
+{{<img src="metrics/guide/agent_filtering_for_custom_metrics/agent-deployment-status.png" alt="Ingestion Controls section of Metrics Settings with Agent-side rules, each showing a Deployed to all agents status." style="center">}}
+
+{{<img src="metrics/guide/agent_filtering_for_custom_metrics/agent-coverage.png" alt="Agent-side rule details showing a deployment status of Deployed to all agents and an Agent coverage of 100%." width="70%" style="center">}}
 
 ## Edit a metric filtering rule
 
@@ -131,11 +133,11 @@ Click a rule to open its details, where you can edit or delete it.
 
 ### View all filtered metrics
 
-Select the {{< ui >}}Filtered Metrics{{< /ui >}} tab in the sidebar to see a list of all your filtered metrics. The {{< ui >}}Attached Rules{{< /ui >}} column lists the rules that filter each metric and shows whether each rule is Agent-side or server-side.
+Select the {{< ui >}}Filtered Metrics{{< /ui >}} tab in the sidebar to see a list of all your filtered metrics. The {{< ui >}}Agent Rules{{< /ui >}} and {{< ui >}}Server-Side Rules{{< /ui >}} columns list the rules that filter each metric.
 
-Click a rule in the {{< ui >}}Attached Rules{{< /ui >}} column to edit or delete it.
+Click a rule in either column to edit or delete it.
 
-<!-- SCREENSHOT: Filtered Metrics tab with the Attached Rules column -->
+{{<img src="metrics/guide/agent_filtering_for_custom_metrics/metric-with-agent-and-server-rules.png" alt="Filtered Metrics table showing a metric with an Agent-side rule in the Agent Rules column and a server-side rule in the Server-Side Rules column." style="center">}}
 
 ## Delete a metric filtering rule
 
@@ -147,7 +149,7 @@ You can delete metric filtering rules from the [Metrics Settings page][6].
 2. In the upper-right corner, open the dropdown next to {{< ui >}}Edit{{< /ui >}} and click {{< ui >}}Delete rule{{< /ui >}}.
 3. In the confirmation dialog, click {{< ui >}}Confirm{{< /ui >}}.
 
-<!-- SCREENSHOT: Delete rule option in the rule details dropdown -->
+{{<img src="metrics/guide/agent_filtering_for_custom_metrics/delete-rule-menu.png" alt="Rule details panel with the dropdown next to Edit open, showing the Delete rule option." style="center">}}
 
 ## Manage Agent-side filtering rules through the API
 
@@ -253,6 +255,8 @@ Use `metrics_to_add` and `metrics_to_remove` to change a rule's metric list with
 
 #### Example response body
 
+The `data` array can contain up to about 10,000 entries. This example shows two.
+
 {{< code-block lang="json" disable_copy="true" collapsible="true" >}}
 {
   "data": [
@@ -265,12 +269,11 @@ Use `metrics_to_add` and `metrics_to_remove` to change a rule's metric list with
     },
     {
       "type": "filtered_metrics",
-      "id": "metric.name.two"
+      "id": "metric.name.two",
       "attributes": {
         "updated_timestamp": 1745954389
       }
     }
-    // ... up to ~10,000 entries
   ],
   "links": {
     "self": "/api/unstable/remote_config/products/metric_control/filtered_metrics/policies/{policy-id}?page[offset]=200&page[limit]=100",
