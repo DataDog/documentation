@@ -3696,6 +3696,30 @@
     "request_description": "",
     "request_schema_description": "Request payload to update an OpenAI Codex integration account."
   },
+  "ListOpenAIComplianceIntegrationAccounts": {
+    "description": "List OpenAI Compliance integration accounts.",
+    "summary": "List OpenAI Compliance integration accounts"
+  },
+  "CreateOpenAIComplianceIntegrationAccount": {
+    "description": "Create an OpenAI Compliance integration account.",
+    "summary": "Create an OpenAI Compliance integration account",
+    "request_description": "",
+    "request_schema_description": "Request payload to create an OpenAI Compliance integration account."
+  },
+  "DeleteOpenAIComplianceIntegrationAccount": {
+    "description": "Delete an OpenAI Compliance integration account.",
+    "summary": "Delete an OpenAI Compliance integration account"
+  },
+  "GetOpenAIComplianceIntegrationAccount": {
+    "description": "Get an OpenAI Compliance integration account.",
+    "summary": "Get an OpenAI Compliance integration account"
+  },
+  "UpdateOpenAIComplianceIntegrationAccount": {
+    "description": "Update an OpenAI Compliance integration account. Only the fields provided are changed.",
+    "summary": "Update an OpenAI Compliance integration account",
+    "request_description": "",
+    "request_schema_description": "Request payload to update an OpenAI Compliance integration account."
+  },
   "ListOpenAIModelInferenceIntegrationAccounts": {
     "description": "List OpenAI Model Inference integration accounts.",
     "summary": "List OpenAI Model Inference accounts"

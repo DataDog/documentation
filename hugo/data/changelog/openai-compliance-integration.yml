@@ -1,0 +1,11 @@
+entries:
+  - change_type: added
+    date: '2026-12-18'
+    link: https://github.com/DataDog/documentation/pull/42998
+    operations:
+      - CreateOpenAIComplianceIntegrationAccount
+      - DeleteOpenAIComplianceIntegrationAccount
+      - GetOpenAIComplianceIntegrationAccount
+      - ListOpenAIComplianceIntegrationAccounts
+      - UpdateOpenAIComplianceIntegrationAccount
+    title: Add Integration Accounts v2 API for OpenAI Compliance
