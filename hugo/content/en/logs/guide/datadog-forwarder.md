@@ -640,7 +640,7 @@ If you're not sure whether a pattern is affected, test it on [regex101.com][20] 
 
 {{% /collapse-content %}}
 
-You should expect the function's runtime, handler and code source to change in place (the function itself **should not** be replaced). A new aws_lambda_function_event_invoke_config resource should also be present.
+When you review the `terraform plan` output, expect the Forwarder function's runtime, handler, and code source to change in place, without replacing the function. The plan also adds an `aws_lambda_function_event_invoke_config` resource.
 
 After upgrading, always confirm that logs are still arriving in Datadog from each source you use and at the same volume as before.
 
