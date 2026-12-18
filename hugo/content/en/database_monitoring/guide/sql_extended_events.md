@@ -12,6 +12,9 @@ further_reading:
 - link: "/database_monitoring/guide/parameterized_queries/"
   tag: "Documentation"
   text: "Configuring Query Capture with Parameter Values"
+- link: "/database_monitoring/connect_dbm_and_apm/"
+  tag: "Documentation"
+  text: "Correlate Database Monitoring and Traces"
 - link: "/database_monitoring/troubleshooting/"
   tag: "Documentation"
   text: "Troubleshooting Database Monitoring"
@@ -43,9 +46,12 @@ Supported deployments
 : All deployment types.
 
 Supported Agent versions
-: 7.67.0+
+: 7.67.0+ (7.87.0+ to correlate Extended Events with APM traces in `full` propagation mode)
 
 ## Setup
+
+<div class="alert alert-info">To correlate query completion and query error events with APM traces in <code>full</code> propagation mode (Agent 7.87.0+), the event sessions must include the <code>sqlserver.context_info</code> action. If you created <code>datadog_query_completions</code> or <code>datadog_query_errors</code> with an earlier version of this guide, run the scripts below again to drop and recreate the sessions with <code>sqlserver.context_info</code>. For tracer setup, see <a href="/database_monitoring/connect_dbm_and_apm/">Correlate Database Monitoring and Traces</a>.</div>
+
 {{< tabs >}}
 {{% tab "Non-Azure SQL Server" %}}
 
@@ -69,7 +75,8 @@ ADD EVENT sqlserver.rpc_completed ( -- capture remote procedure call completions
         sqlserver.client_app_name,
         sqlserver.client_hostname,
         sqlserver.session_id,
-        sqlserver.request_id
+        sqlserver.request_id,
+        sqlserver.context_info
     )
     WHERE (
         duration > 1000000 AND -- in microseconds, limit to queries with duration greater than 1 second
@@ -84,7 +91,8 @@ ADD EVENT sqlserver.sql_batch_completed( -- capture batch completions
         sqlserver.client_app_name,
         sqlserver.client_hostname,
         sqlserver.session_id,
-        sqlserver.request_id
+        sqlserver.request_id,
+        sqlserver.context_info
     )
     WHERE (
         duration > 1000000 AND -- in microseconds, limit to queries with duration greater than 1 second
@@ -100,7 +108,8 @@ ADD EVENT sqlserver.module_end( -- capture stored procedure completions
         sqlserver.client_app_name,
         sqlserver.client_hostname,
         sqlserver.session_id,
-        sqlserver.request_id
+        sqlserver.request_id,
+        sqlserver.context_info
     )
     WHERE (
         duration > 1000000 AND -- in microseconds, limit to queries with duration greater than 1 second
@@ -142,7 +151,8 @@ ADD EVENT sqlserver.error_reported(
         sqlserver.client_app_name,
         sqlserver.client_hostname,
         sqlserver.session_id,
-        sqlserver.request_id
+        sqlserver.request_id,
+        sqlserver.context_info
     )
     WHERE severity >= 11
 ),
@@ -154,7 +164,8 @@ ADD EVENT sqlserver.attention(
         sqlserver.client_app_name,
         sqlserver.client_hostname,
         sqlserver.session_id,
-        sqlserver.request_id
+        sqlserver.request_id,
+        sqlserver.context_info
     )
 )
 ADD TARGET package0.ring_buffer -- do not change, datadog is only configured to read from ring buffer at this time
@@ -221,7 +232,8 @@ ADD EVENT sqlserver.rpc_completed ( -- capture remote procedure call completions
         sqlserver.client_app_name,
         sqlserver.client_hostname,
         sqlserver.session_id,
-        sqlserver.request_id
+        sqlserver.request_id,
+        sqlserver.context_info
     )
     WHERE (
         duration > 1000000 AND -- in microseconds, limit to queries with duration greater than 1 second
@@ -236,7 +248,8 @@ ADD EVENT sqlserver.sql_batch_completed( -- capture batch completions
         sqlserver.client_app_name,
         sqlserver.client_hostname,
         sqlserver.session_id,
-        sqlserver.request_id
+        sqlserver.request_id,
+        sqlserver.context_info
     )
     WHERE (
         duration > 1000000 AND -- in microseconds, limit to queries with duration greater than 1 second
@@ -252,7 +265,8 @@ ADD EVENT sqlserver.module_end( -- capture stored procedure completions
         sqlserver.client_app_name,
         sqlserver.client_hostname,
         sqlserver.session_id,
-        sqlserver.request_id
+        sqlserver.request_id,
+        sqlserver.context_info
     )
     WHERE (
         duration > 1000000 AND -- in microseconds, limit to queries with duration greater than 1 second
@@ -294,7 +308,8 @@ ADD EVENT sqlserver.error_reported(
         sqlserver.client_app_name,
         sqlserver.client_hostname,
         sqlserver.session_id,
-        sqlserver.request_id
+        sqlserver.request_id,
+        sqlserver.context_info
     )
     WHERE severity >= 11
 ),
@@ -306,7 +321,8 @@ ADD EVENT sqlserver.attention(
         sqlserver.client_app_name,
         sqlserver.client_hostname,
         sqlserver.session_id,
-        sqlserver.request_id
+        sqlserver.request_id,
+        sqlserver.context_info
     )
 )
 ADD TARGET package0.ring_buffer -- do not change, datadog is only configured to read from ring buffer at this time
