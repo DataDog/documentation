@@ -53,6 +53,28 @@ See the [Getting Started with the Datadog Operator][6] guide to learn how to use
 
 For all installation and configuration options, see the detailed [installation][7] and [configuration][8] pages in the [`datadog-operator`][1] repo.
 
+## Resource requirements
+
+The Datadog Operator runs as a single-replica controller. Its resource usage does not grow with the number of nodes in your cluster.
+
+The Operator does not enforce a minimum resource requirement. The [`datadog-operator` Helm chart][14] leaves `resources` unset by default so that the Operator can run in environments with limited resources, such as Minikube.
+
+For production clusters, start with the following values in your `datadog-operator` Helm chart `values.yaml` file:
+
+```yaml
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 100m
+    memory: 128Mi
+```
+
+After you deploy the Operator, check its actual usage with `kubectl top pod -n <NAMESPACE> -l app.kubernetes.io/name=datadog-operator`. Adjust the requests and limits based on observed consumption.
+
+Resource usage can increase when you enable more Operator controllers, such as `datadogMonitor`, `datadogSLO`, `datadogDashboard`, and `datadogGenericResource`, and with the number of custom resources each controller manages.
+
 ## Further Reading
 
 {{< partial name="whats-next/whats-next.html" >}}
@@ -70,3 +92,4 @@ For all installation and configuration options, see the detailed [installation][
 [11]: /containers/datadog_operator/providers
 [12]: https://aws.amazon.com/marketplace/pp/prodview-wedp6r37fkufe
 [13]: https://console.cloud.google.com/marketplace/product/datadog-saas/datadog
+[14]: https://github.com/DataDog/helm-charts/blob/main/charts/datadog-operator/values.yaml
