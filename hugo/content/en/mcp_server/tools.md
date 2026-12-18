@@ -412,7 +412,7 @@ Retrieves a conversation's event history using its `agent_id` and `conversation_
 
 ## Alerting
 
-Tools for creating and validating monitors, searching monitor groups, retrieving monitor templates, finding monitoring gaps, and searching, creating, and updating SLOs.
+Tools for validating monitors, searching monitor groups, retrieving monitor templates, finding monitoring gaps, and searching, creating, and updating SLOs.
 
 ### `validate_datadog_monitor`
 *Toolset: **alerting***\
