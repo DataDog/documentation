@@ -19,8 +19,8 @@ Los SDK de OpenTelemetry y el OpenTelemetry Collector proporcionan capacidades d
 
 Este documento demuestra dos métodos principales para enviar trazas a Datadog con OpenTelemetry:
 
-- Envíe trazas al **[OpenTelemetry Collector][1]** y utilice el exportador HTTP de OTLP para reenviarlas a Datadog.
-- Envíe trazas a **[Datadog Agent OTLP ingest][3]**, que las reenvía a Datadog.
+- Envíe trazas al **[OpenTelemetry Collector][1]** y utilice el exportador OTLP HTTP para reenviarlas a Datadog.
+- Envíe trazas a la **[Ingesta de OTLP del Datadog Agent][3]**, la cual las reenvía a Datadog.
 
 **Nota**: Datadog no admite la ejecución del OpenTelemetry Collector y el Datadog Agent en el mismo servidor.
 
@@ -40,7 +40,7 @@ Con este método, el Datadog Agent recibe trazas directamente de los SDK de Open
 
 {{< img src="/opentelemetry/guide/ingestion_otel/otel_apm_metrics_computation_agent.png" alt="Cálculo de métricas de APM de OpenTelemetry mediante el Datadog Agent" style="width:100%;" >}}
 
-Elija este método si prefiere una configuración más sencilla sin la necesidad de un servicio de OpenTelemetry Collector por separado. Para configurar el Datadog Agent para recibir trazas mediante OTLP, siga las instrucciones en [Configure el punto de conexión de OTLP del Agent][15].
+Elija este método si prefiere una configuración más sencilla sin la necesidad de un servicio de OpenTelemetry Collector por separado. Para configurar el Datadog Agent para recibir trazas mediante OTLP, siga las instrucciones en [Configure el punto de conexión OTLP del Agent][15].
 
 ## Reducción del volumen de ingesta {#reducing-ingestion-volume}
 
@@ -52,7 +52,7 @@ Con OpenTelemetry, puede configurar el muestreo tanto en las bibliotecas de Open
 
 ### Muestreo basado en el inicio {#head-based-sampling}
 
-A nivel de SDK, puede implementar _muestreo basado en el inicio_. Esto ocurre cuando la decisión de muestreo se toma al inicio de la traza. Este tipo de muestreo es particularmente útil para aplicaciones de alto rendimiento, donde tiene una comprensión clara de qué trazas son más importantes para ingerir y desea tomar decisiones de muestreo al principio del proceso de rastreo.
+A nivel de SDK, puede implementar _muestreo basado en el inicio_. Esto ocurre cuando la decisión de muestreo se toma al principio de la traza. Este tipo de muestreo es particularmente útil para aplicaciones con un alto volumen de procesamiento, cuando tiene claro qué trazas es más importante ingerir y desea tomar decisiones de muestreo al principio del proceso de tracing.
 
 #### Configuración {#configuring}
 
@@ -66,7 +66,7 @@ Utilice la [guía de control de volumen de ingesta][8] para leer más sobre las 
 
 #### Extrapolación de métricas de traza para los SDK de Datadog {#trace-metric-extrapolation-for-datadog-sdks}
 
-Los SDK de DDOT registran la probabilidad de muestreo en los `tracestate` de los tramos exportados. Los receptores compatibles lo utilizan para estimar el tráfico total a partir de las trazas muestreadas. Para saber cómo funciona la extrapolación (upsampling), consulte la [especificación de OpenTelemetry][21] y la [propuesta detallada de umbral de muestreo (OTEP 235)][22].
+Los SDK de DDOT registran la probabilidad de muestreo en los `tracestate` de los tramos exportados. Los receptores compatibles la utilizan para estimar el tráfico total a partir de las trazas muestreadas. Para saber cómo funciona la extrapolación (sobremuestreo), consulte la [especificación de OpenTelemetry][21] y la [propuesta detallada de umbral de muestreo (OTEP 235)][22].
 
 Utilice estas versiones mínimas para la extrapolación automática:
 
@@ -81,7 +81,7 @@ Para configurar métricas de traza a partir de tramos muestreados:
 1. Utilice una [versión de SDK de DDOT compatible][23].
 2. Conserve `tracestate` y coloque el conector de métricas antes de cualquier procesador de muestreo del Collector.
 
-La extrapolación es automática cuando hay un umbral válido de `ot.th`. Para obtener conteos precisos, la probabilidad registrada debe coincidir con los tramos realmente exportados.
+La extrapolación es automática cuando hay presente un umbral `ot.th` válido. Para obtener recuentos precisos, la probabilidad registrada debe coincidir con los tramos realmente exportados.
 
 ### Muestreo basado en el seguimiento de las últimas líneas {#tail-based-sampling}
 
@@ -89,23 +89,23 @@ A nivel del OpenTelemetry Collector, puede realizar _muestreo basado en el segui
 
 #### Configuración de {#configuring-1}
 
-Para configurar el muestreo basado en el seguimiento de las últimas líneas, utilice el [Tail Sampling Processor][9] o el [Probabilistic Sampling Processor][10] para muestrear trazas según un conjunto de reglas a nivel del Collector.
+Para configurar el muestreo basado en el seguimiento de las últimas líneas, utilice el [procesador de muestreo de seguimiento de las últimas líneas][9] o el [procesador de muestreo probabilístico][10] para muestrear trazas según un conjunto de reglas a nivel del colector.
 
 #### Consideraciones {#considerations-1}
 
-Una limitación del muestreo basado en el seguimiento de las últimas líneas es que la misma instancia del Collector debe recibir todos los tramos de una traza determinada para tomar decisiones de muestreo efectivas. Si una traza se distribuye entre varias instancias del Collector y se utiliza el muestreo basado en el seguimiento de las últimas líneas, es posible que algunas partes de esa traza no se envíen a Datadog.
+Una limitación del muestreo basado en el seguimiento de las últimas líneas es que la misma instancia del colector debe recibir todos los tramos de una traza para tomar decisiones de muestreo eficaces. Si una traza se distribuye entre varias instancias del colector y se utiliza el muestreo basado en el seguimiento de las últimas líneas, es posible que algunas partes de esa traza no se envíen a Datadog.
 
-La configuración recomendada del Collector utiliza el patrón de implementación de agente y no proporciona enrutamiento basado en trazas entre varias instancias del Collector. Para el muestreo distribuido basado en el seguimiento de las últimas líneas, utilice una [implementación de gateway][19] y configure el enrutamiento de modo que todos los tramos de una traza lleguen al mismo Collector de gateway.
+La configuración recomendada del Collector utiliza el patrón de implementación de agente y no proporciona enrutamiento con reconocimiento de trazas entre varios Collectors. Para el muestreo distribuido basado en el seguimiento de las últimas líneas, utilice una [implementación de puerta de enlace][19] y configure el enrutamiento para que todos los tramos de una traza lleguen al mismo Collector de puerta de enlace.
 
 Configure el [conector `span_metrics`][20] antes del procesador de muestreo. Para los SDK de DDOT que muestrean trazas antes de la exportación, siga los [requisitos de extrapolación de métricas de traza][27].
 
-Consulte la [guía de control de volumen de ingesta][8] para obtener información sobre las implicaciones de configurar el muestreo de trazas en los monitores de análisis de trazas y las métricas derivadas de tramos.
+Consulte la [guía de control de volumen de ingesta][8] para obtener información sobre las implicaciones de configurar el muestreo de trazas en los monitores de análisis de trazas y las métricas de los tramos.
 
 ### Muestreo probabilístico {#probabilistic-sampling}
 
-Al usar la ingesta OTLP de Datadog Agent, hay un muestreador probabilístico disponible para la versión 7.70.0 de Agent y posteriores.
+Al utilizar la ingesta OTLP del Datadog Agent, hay un muestreador probabilístico disponible para la versión 7.70.0 del Agent y posteriores.
 
-<div class="alert alert-danger">El muestreo probabilístico se introdujo con Agent v7.54.0, pero las versiones de Agent anteriores a la v7.70.0 pueden descartar todos los datos de traza OTLP entrantes cuando el muestreador está habilitado. Actualice a la v7.70.0 o posterior antes de usar el muestreo probabilístico con la ingesta OTLP.</div>
+<div class="alert alert-danger">El muestreo probabilístico se introdujo con el Agent v7.54.0, pero las versiones del Agent anteriores a la v7.70.0 pueden descartar todos los datos de trazas OTLP entrantes cuando el muestreador está habilitado. Actualice a la v7.70.0 o posterior antes de utilizar el muestreo probabilístico con la ingesta OTLP.</div>
 
 #### Configuración {#configuring-2}
 
@@ -127,11 +127,11 @@ Para configurar el muestreo probabilístico, realice una de las siguientes accio
 **Si utiliza una configuración mixta de SDK de Datadog y SDK de OTel**:
 
 - El muestreo probabilístico se aplica a los spans tanto de los SDK de Datadog como de los de OTel.
-- Si envía spans tanto al Datadog Agent **como** a instancias de OTel Collector, configure el Agent para que tome las mismas decisiones de muestreo que el OTel Collector:
-  1. Establezca la misma semilla en el Agent (`DD_APM_PROBABILISTIC_SAMPLER_HASH_SEED`) y en el OTel Collector (`hash_seed`).
-  2. Agregue `probabilistic_sampler_full_trace_id` a las características de APM del Agent. Establezca `DD_APM_FEATURES` en `probabilistic_sampler_full_trace_id`, o agregue `features: ["probabilistic_sampler_full_trace_id"]` bajo `apm_config`. Si ya configuró las características de APM, agregue la bandera a la lista existente.
+- Si envía spans tanto a instancias del Datadog Agent **como** del Collector de OTel, configure el Agent para que tome las mismas decisiones de muestreo que el Collector:
+  1. Establezca la misma semilla en el Agent (`DD_APM_PROBABILISTIC_SAMPLER_HASH_SEED`) y en el Collector (`hash_seed`).
+  2. Agregue `probabilistic_sampler_full_trace_id` a las características de APM del Agent. Establezca `DD_APM_FEATURES` en `probabilistic_sampler_full_trace_id`, o agregue `features: ["probabilistic_sampler_full_trace_id"]` bajo `apm_config`. Si ya configuró las características de APM, agregue el indicador a la lista existente.
 
-  De forma predeterminada, el Agent solo aplica hash a los 64 bits inferiores del ID de traza, y el OTel Collector aplica hash a los 128 bits. Sin la bandera, ambos toman decisiones diferentes para la misma traza, incluso con la misma semilla. El Agent coincide con el OTel Collector solo en el modo `hash_seed` del OTel Collector, que es el predeterminado.
+  De forma predeterminada, el Agent solo aplica hash a los 64 bits inferiores del ID de traza, y el Collector aplica hash a los 128 bits completos. Sin el indicador, ambos toman decisiones diferentes para la misma traza, incluso con la misma semilla. El Agent coincide con el Collector solo en el modo `hash_seed` del Collector, que es el predeterminado.
 
 <div class="alert alert-danger"><code>DD_OTLP_CONFIG_TRACES_PROBABILISTIC_SAMPLER_SAMPLING_PERCENTAGE</code> está obsoleto y ha sido reemplazado por <code>DD_APM_PROBABILISTIC_SAMPLER_SAMPLING_PERCENTAGE</code>.</div>
 
@@ -151,7 +151,7 @@ Si el volumen de ingesta es mayor de lo esperado, considere ajustar sus tasas de
 
 Al enviar datos de OpenTelemetry a Datadog, es importante vincular los datos de traza mediante el etiquetado unificado de servicios.
 
-Configurar etiquetas de servicio unificadas garantiza que las trazas se vinculen con precisión a sus servicios y entornos correspondientes. Esto evita que los hosts se atribuyan incorrectamente, lo que puede provocar aumentos inesperados en el uso y los costos.
+Configurar etiquetas de servicio unificadas garantiza que las trazas se vinculen con precisión a sus servicios y entornos correspondientes. Esto evita que los hosts se atribuyan incorrectamente, lo que puede generar aumentos inesperados en el uso y los costos.
 
 Para obtener más información, consulte [Unified Service Tagging][18].
 
@@ -171,13 +171,13 @@ Para obtener más información, consulte [Unified Service Tagging][18].
 [13]: https://app.datadoghq.com/dash/integration/apm_estimated_usage
 [15]: /es/opentelemetry/interoperability/otlp_ingest_in_the_agent/?tab=host
 [16]: /es/tracing/trace_pipeline/ingestion_mechanisms#head-based-sampling
-[17]: /es/opentelemetry/interoperability/otel_api_tracing_interoperability/#128-bit-trace-ids
+[17]: /es/tracing/guide/span_and_trace_id_format/#128-bit-trace-ids
 [18]: /es/getting_started/tagging/unified_service_tagging/#opentelemetry
 [19]: https://opentelemetry.io/docs/collector/deploy/gateway/
 [20]: /es/opentelemetry/setup/collector_exporter/#span-metrics-connector
 [21]: https://opentelemetry.io/docs/specs/otel/trace/tracestate-handling/#sampling-threshold-value-th
 [22]: https://github.com/open-telemetry/oteps/blob/main/text/trace/0235-sampling-threshold-in-trace-state.md
-[23]: /es/opentelemetry/instrument/ddot_sdks/#sampling-and-trace-metrics
+[23]: /es/opentelemetry/instrument/configuration/#sampling-and-trace-metrics
 [24]: https://github.com/open-telemetry/opentelemetry-collector-contrib/releases/tag/v0.148.0
 [25]: https://github.com/open-telemetry/opentelemetry-collector-contrib/releases/tag/v0.159.0
 [26]: https://github.com/DataDog/datadog-agent/releases/tag/7.82.0

@@ -16,16 +16,16 @@ cascade:
 description: Surveillez les menaces visant votre système de production en utilisant
   le contexte d'exécution fourni par les traces distribuées.
 further_reading:
+- link: /security/application_security/how-it-works/
+  tag: Documentation
+  text: Fonctionnement de la protection des applications et des API
+- link: https://learn.datadoghq.com/courses/app-protection-block-attacks
+  tag: Centre d'apprentissage
+  text: Bloquez les attaques d'applications avec App and API Protection
 - link: https://www.datadoghq.com/blog/secure-api-with-datadog
   tag: Blog
   text: 'De la découverte à la défense : sécuriser les API avec Datadog App and API
     Protection'
-- link: /security/application_security/how-it-works/
-  tag: Documentation
-  text: Fonctionnement de la protection des applications et des API
-- link: https://www.datadoghq.com/product/security-platform/application-security-monitoring/
-  tag: Page de la solution
-  text: Datadog App and API Protection
 - link: https://www.datadoghq.com/blog/apm-security-view/
   tag: Blog
   text: Gagner en visibilité sur les risques, vulnérabilités et attaques avec la vue
@@ -43,9 +43,13 @@ further_reading:
 - link: https://www.datadoghq.com/blog/mitigate-account-takeovers/
   tag: Blog
   text: Atténuez les prises de contrôle de compte avec Datadog App and API Protection
-- link: https://learn.datadoghq.com/courses/app-protection-block-attacks
-  tag: Centre d'apprentissage
-  text: Bloquez les attaques d'applications avec App and API Protection
+- link: https://www.datadoghq.com/blog/engineering/scaling-api-security-findings-with-streaming-and-bounded-memory/
+  tag: Blog
+  text: Mise à l'échelle des résultats de sécurité des API grâce au traitement en
+    flux et à une mémoire bornée
+- link: https://www.datadoghq.com/product/security-platform/application-security-monitoring/
+  tag: Page de la solution
+  text: Datadog App and API Protection
 site_support_id: application_security_override
 title: Protection des applications et des API
 ---
@@ -94,7 +98,7 @@ Si vous êtes curieux de savoir comment la protection des applications et des AP
 
 ## Configurez votre environnement {#configure-your-environment}
 
-Propulsé par les [règles prêtes à l'emploi][4] fournies, AAP détecte les menaces sans configuration manuelle. Si vous avez déjà configuré [APM][1] de Datadog sur un hôte physique ou virtuel, [setup][16] nécessite uniquement de définir une variable d'environnement pour commencer.
+Propulsé par les [règles prêtes à l'emploi][4] fournies, AAP détecte les menaces sans configuration manuelle. Si vous avez déjà configuré [APM][1] de Datadog sur un host physique ou virtuel, [setup][16] nécessite uniquement de définir une variable d'environnement pour commencer.
 
 Pour commencer à configurer votre environnement afin de détecter et de protéger contre les menaces avec AAP, suivez la documentation d'activation pour chaque produit. Une fois AAP configuré, vous pouvez commencer à enquêter sur les signaux de sécurité et à y remédier dans le [Security Signals Explorer][6].
 

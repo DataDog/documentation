@@ -348,6 +348,7 @@ The following OpenAI tags aren't shown on the AI cost summary page, but are avai
 | Tag | Label | Description |
 |---|---|---|
 | `account_name` | Account | The Snowflake account that the cost belongs to. |
+| `servicename` | Service | The Snowflake AI service that generated the cost (for example, `AI_FUNCTIONS`, `CORTEX_AGENTS`, or `CORTEX_SEARCH`). |
 
 {{% /tab %}}
 {{% tab "Vertex AI" %}}
