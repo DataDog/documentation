@@ -184,6 +184,10 @@ To deploy Trajectory to developer computers with an MDM or UEM product such as J
 {{% /tab %}}
 {{< /tabs >}}
 
+### Third-party AI gateways
+
+If your developers route coding agents through LiteLLM, OpenRouter, Kong AI Gateway, or Cloudflare AI Gateway, export the gateway's OpenTelemetry traces to Datadog. See [Third-Party AI Gateways][17].
+
 ### Request an integration
 
 If the tool you want to monitor isn't listed, click {{< ui >}}Request an Integration{{< /ui >}} on the {{< ui >}}Set up your AI tools{{< /ui >}} page.
@@ -198,6 +202,7 @@ Session intelligence classifies conversation and turn-level records into task ty
 | Claude Enterprise | Claude Chat, Claude Cowork (Web), Claude Design | In Agent Console, go to {{< ui >}}Settings{{< /ui >}} > {{< ui >}}Data Sources{{< /ui >}} > {{< ui >}}Browse Integrations{{< /ui >}} to install the [Claude Compliance Data][16] integration (separate from the [Anthropic Usage and Costs][3] integration). Add an account with a Compliance Access Key (`sk-ant-api01-...`) that has the `read:compliance_user_data` scope. Create the key in claude.ai under {{< ui >}}Organization settings{{< /ui >}} > {{< ui >}}API{{< /ui >}}. An Admin API key (`sk-ant-admin01-...`) doesn't work. Then enable {{< ui >}}Collect Claude chats in Agent Console{{< /ui >}}. |
 | AI Gateway | Model traffic routed through AI Gateway | Route agent traffic through [Datadog AI Gateway][14]. |
 | Claude Code (OTel) | Claude Code | See the [Claude Code with OpenTelemetry](#claude-code-with-opentelemetry) section. |
+| Third-party AI gateways | Coding agent traffic routed through LiteLLM, OpenRouter, or Cloudflare AI Gateway | See [Third-Party AI Gateways][17]. |
 | Trajectory | Claude Code, Codex, Cursor, OpenCode, Pi, and other supported agents | Install [Trajectory][8]. See the [Other coding and desktop agents with Trajectory](#other-coding-and-desktop-agents-with-trajectory) section. |
 
 To check source status, go to {{< ui >}}Settings{{< /ui >}} > {{< ui >}}Data Sources{{< /ui >}} in Agent Console and review {{< ui >}}Session detail{{< /ui >}} and {{< ui >}}Gateways{{< /ui >}}.
@@ -265,3 +270,4 @@ After you connect your tools, open the [Agent Console][1] and check that each co
 [14]: /ai_gateway/
 [15]: /integrations/openai-compliance/
 [16]: /integrations/anthropic-compliance-data/
+[17]: /ai_agents_console/third_party_gateways/
