@@ -35,7 +35,7 @@ This data is useful for:
 
 You create an [Extended Events][2] session named `datadog_query_plans`. SQL Server writes the actual plan of each statement that runs longer than the duration you set in the session. The Agent reads the session every 10 seconds and sends the plans to Datadog.
 
-The Agent doesn't create, change, start, or stop the session. To limit the volume of plans, it collects up to 4 plans per hour for each query and plan shape, and keeps the slowest execution.
+The Agent doesn't create, change, start, or stop the session. To limit the volume of plans, it collects up to four plans per hour for each query and plan shape, and keeps the slowest execution.
 
 ## Choose an event
 
@@ -89,7 +89,7 @@ On busy OLTP servers with many short statements, Datadog recommends [running the
 
 Run the script for your deployment as an administrator. The session must be named `datadog_query_plans`, and it must include the actions in the script. In the `WHERE` clause:
 
-- `duration > 1000000` captures statements that run longer than 1 second. The duration is in microseconds.
+- `duration > 1000000` captures statements that run longer than 1 second. (`duration` is in microseconds.)
 - `sqlserver.username <> N'datadog'` excludes the Agent's own queries. Replace `datadog` with the Agent's login.
 
 To use the detailed event, replace `query_post_execution_plan_profile` with `query_post_execution_showplan` in the script.
@@ -208,13 +208,13 @@ The session can write the plans to Azure Blob Storage, or keep them in memory. B
 
 #### Keep the plans in memory
 
-Use the script above with a `ring_buffer` target instead of the `event_file` target:
+Use the previous script with a `ring_buffer` target instead of the `event_file` target:
 
 ```sql
 ADD TARGET package0.ring_buffer (SET MAX_MEMORY = 4096)
 ```
 
-A ring buffer holds about 120 small plans. If the session captures more plans than that between two reads of the Agent, the oldest plans are lost. In that case, increase the duration in the `WHERE` clause or lower `collection_interval` in the Agent configuration.
+A ring buffer holds about 120 small plans. When it's full, each new plan replaces the oldest one, and replaced plans can't be recovered. To avoid losing plans before the Agent reads them, increase the duration in the `WHERE` clause so that the session captures fewer plans, or lower `collection_interval` in the Agent configuration so that the Agent reads the session more often.
 
 [1]: https://learn.microsoft.com/en-us/sql/relational-databases/extended-events/targets-for-extended-events-in-sql-server#create-an-event-session-with-event_file-target-in-azure-storage
 [2]: https://learn.microsoft.com/en-us/azure/storage/blobs/lifecycle-management-overview
@@ -263,13 +263,13 @@ The session can write the plans to Azure Blob Storage, or keep them in memory. B
 
 #### Keep the plans in memory
 
-Use the script above with a `ring_buffer` target instead of the `event_file` target:
+Use the previous script with a `ring_buffer` target instead of the `event_file` target:
 
 ```sql
 ADD TARGET package0.ring_buffer (SET MAX_MEMORY = 4096)
 ```
 
-A ring buffer holds about 120 small plans. If the session captures more plans than that between two reads of the Agent, the oldest plans are lost. In that case, increase the duration in the `WHERE` clause or lower `collection_interval` in the Agent configuration.
+A ring buffer holds about 120 small plans. When it's full, each new plan replaces the oldest one, and replaced plans can't be recovered. To avoid losing plans before the Agent reads them, increase the duration in the `WHERE` clause so that the session captures fewer plans, or lower `collection_interval` in the Agent configuration so that the Agent reads the session more often.
 
 [1]: https://learn.microsoft.com/en-us/sql/relational-databases/extended-events/targets-for-extended-events-in-sql-server#create-an-event-session-with-event_file-target-in-azure-storage
 [2]: https://learn.microsoft.com/en-us/azure/storage/blobs/lifecycle-management-overview
