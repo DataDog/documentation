@@ -4485,7 +4485,7 @@ components:
       description: Resources related to the API key.
       properties:
         created_by:
-          $ref: "#/components/schemas/RelationshipToUser"
+          $ref: "#/components/schemas/NullableRelationshipToUser"
         modified_by:
           $ref: "#/components/schemas/NullableRelationshipToUser"
       type: object
