@@ -38,7 +38,9 @@ async function createContainer() {
 
 async function renderComponent(props: { responses: ResponseData[] }) {
   const container = await createContainer();
-  return container.renderToString(ApiResponse, { props });
+  return container.renderToString(ApiResponse, {
+    props: { id: "test", ...props },
+  });
 }
 
 describe("ApiResponse (astro)", () => {

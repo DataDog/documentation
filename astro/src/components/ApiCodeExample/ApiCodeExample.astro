@@ -5,7 +5,6 @@ import CodeBlock from "@components/CodeBlock/CodeBlock.astro";
 import ExpandChevron from "@components/ExpandChevron/ExpandChevron.astro";
 import styles from "./ApiCodeExample.module.css";
 import { classListFactory } from "@lib/cssUtils/classListFactory";
-import { generateElementId } from "@lib/componentUtils/generateElementId";
 import ApiCodeInstructions from "@components/ApiCodeInstructions/ApiCodeInstructions.astro";
 import { useTranslations } from "@lib/i18n/i18n";
 import type { CodeExampleSet } from "@lib/api/schemas/codeExamples";
@@ -18,13 +17,14 @@ export type {
 const cl = classListFactory(styles);
 
 interface Props {
+  /** Root id, unique on the page. Ids inside the component build on it. */
+  id: string;
   examples: CodeExampleSet[];
 }
 
-const { examples } = Astro.props;
+const { id: groupId, examples } = Astro.props;
 const translate = useTranslations(Astro.currentLocale);
 
-const groupId = generateElementId("api-code-example");
 const labels = examples.map((ex) => ex.label);
 const panelIds = examples.map((_, i) => `${groupId}-panel-${i}`);
 ---

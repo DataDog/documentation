@@ -4,12 +4,13 @@ import { ApiSchemaTableNav } from "./ApiSchemaTableNav";
 import SchemaFieldRow from "./SchemaFieldRow.astro";
 import styles from "./ApiSchemaTable.module.css";
 import { classListFactory } from "@lib/cssUtils/classListFactory";
-import { generateElementId } from "@lib/componentUtils/generateElementId";
 import { useTranslations } from "@lib/i18n/i18n";
 
 const cl = classListFactory(styles);
 
 interface Props {
+  /** Root id, unique on the page. Ids inside the component build on it. */
+  id: string;
   fields: SchemaField[];
   title?: string;
   showExpandAll?: boolean;
@@ -19,6 +20,7 @@ interface Props {
 }
 
 const {
+  id: tableId,
   fields,
   title,
   showExpandAll = true,
@@ -26,7 +28,6 @@ const {
 } = Astro.props;
 const translate = useTranslations(Astro.currentLocale);
 
-const tableId = generateElementId("schema-table");
 const expandAllId = `${tableId}-expand-all`;
 
 const anyExpandable = fields.some(

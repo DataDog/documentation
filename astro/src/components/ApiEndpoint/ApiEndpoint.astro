@@ -76,6 +76,10 @@ const hasParams =
     (ep.queryParams && ep.queryParams.length > 0) ||
     (ep.headerParams && ep.headerParams.length > 0));
 
+// Ids for the child components build on the operation page's tab panel id,
+// `{slug}-{version}`, which is unique on the page.
+const idBase = ep && `${ep.slug}-${ep.version}`;
+
 // Hugo shows the Overview heading on every operation, even with nothing
 // under it. Show it only when a description, permissions, or scopes follow.
 const hasOverview =
@@ -206,18 +210,21 @@ const hasOverview =
           <h3>{translate("arguments")}</h3>
           {ep.pathParams && ep.pathParams.length > 0 && (
             <ApiSchemaTable
+              id={`${idBase}-path-params`}
               fields={ep.pathParams}
               title={translate("path_parameters")}
             />
           )}
           {ep.queryParams && ep.queryParams.length > 0 && (
             <ApiSchemaTable
+              id={`${idBase}-query-params`}
               fields={ep.queryParams}
               title={translate("query_strings")}
             />
           )}
           {ep.headerParams && ep.headerParams.length > 0 && (
             <ApiSchemaTable
+              id={`${idBase}-header-params`}
               fields={ep.headerParams}
               title={translate("header_parameters")}
             />
@@ -236,6 +243,7 @@ const hasOverview =
             <p set:html={renderMarkdownInline(ep.requestBody.description)} />
           )}
           <ApiRequestBodyTabs
+            id={`${idBase}-request-body`}
             schema={ep.requestBody.schema}
             examples={ep.requestBody.examples}
             showExampleTitles={ep.requestBody.showExampleTitles}
@@ -244,11 +252,16 @@ const hasOverview =
       )}
 
       {/* Response */}
-      {ep.responses.length > 0 && <ApiResponse responses={ep.responses} />}
+      {ep.responses.length > 0 && (
+        <ApiResponse id={`${idBase}-response`} responses={ep.responses} />
+      )}
 
       {/* Code Examples */}
       {ep.codeExamples.length > 0 && (
-        <ApiCodeExample examples={ep.codeExamples} />
+        <ApiCodeExample
+          id={`${idBase}-code-example`}
+          examples={ep.codeExamples}
+        />
       )}
     </section>
   )

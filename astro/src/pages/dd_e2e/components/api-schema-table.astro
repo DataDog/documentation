@@ -212,19 +212,23 @@ const deepFields: SchemaField[] = [
       <h2>Examples</h2>
 
       <h3>Flat fields</h3>
-      <ApiSchemaTable fields={flatFields} title="Path Parameters" />
+      <ApiSchemaTable
+        id="flat-fields"
+        fields={flatFields}
+        title="Path Parameters"
+      />
 
       <h3>Nested fields</h3>
-      <ApiSchemaTable fields={nestedFields} />
+      <ApiSchemaTable id="nested-fields" fields={nestedFields} />
 
       <h3>Deprecated and required fields</h3>
-      <ApiSchemaTable fields={deprecatedFields} />
+      <ApiSchemaTable id="deprecated-fields" fields={deprecatedFields} />
 
       <h3>Enum values</h3>
-      <ApiSchemaTable fields={enumFields} />
+      <ApiSchemaTable id="enum-fields" fields={enumFields} />
 
       <h3>Deeply nested fields</h3>
-      <ApiSchemaTable fields={deepFields} />
+      <ApiSchemaTable id="deep-fields" fields={deepFields} />
     </div>
   </div>
 </BaseLayout>

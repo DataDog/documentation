@@ -43,6 +43,26 @@ test.describe("Stepper component", () => {
     await expect(steps.nth(2)).toHaveClass(/stepper__step--active/);
   });
 
+  // Progress is saved under the stepper's id, so the id must not change
+  // between page loads.
+  test("restores the active step after a reload", async ({ page }) => {
+    const stepper = page.locator(`${accordion}[data-hydrated="true"]`).first();
+    const id = await stepper.getAttribute("id");
+    await stepper
+      .locator(".stepper__step")
+      .nth(0)
+      .locator(".stepper__next-btn")
+      .click();
+
+    await page.reload();
+
+    const reloaded = page.locator(`${accordion}[data-hydrated="true"]`).first();
+    await expect(reloaded).toHaveAttribute("id", id!);
+    await expect(reloaded.locator(".stepper__step").nth(1)).toHaveClass(
+      /stepper__step--active/,
+    );
+  });
+
   test("expand all reveals every step body", async ({ page }) => {
     const stepper = page.locator(`${accordion}[data-hydrated="true"]`).first();
 
