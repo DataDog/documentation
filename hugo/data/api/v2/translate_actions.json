@@ -1755,7 +1755,7 @@
     "summary": "Delete an ignored inferred DEM journey"
   },
   "SearchInferredJourneys": {
-    "description": "Search for inferred DEM journeys by status. Returns candidates (status=candidate, the default) or ignored journeys (status=ignored). Supports optional fuzzy name filtering and app ID filtering.",
+    "description": "Search inferred DEM journeys by status, with optional fuzzy name and application filtering. `status=candidate` (default) returns proposed journeys, and `status=ignored` returns suggestions that the current user dismissed. Candidates can include RUM predicates and variants, but they aren't saved journeys. A dismissal applies only to the current user, not to the whole team. The rank of a result doesn't reflect business impact or a display threshold.",
     "summary": "Search inferred DEM journeys"
   },
   "IgnoreInferredJourney": {
@@ -1763,11 +1763,11 @@
     "summary": "Ignore an inferred DEM journey"
   },
   "SearchJourneys": {
-    "description": "Search for DEM journeys with optional filtering by query, creator, team, and app.",
+    "description": "Search saved DEM journeys with optional filtering by query, creator, team, and application. Results are paginated, so retrieve all pages to get the complete list. Each journey includes its saved RUM boundaries, global filter, and nested variants in `journey_rum`. The returned `state` and `signals` summarize technical health based on Synthetic test suite SLOs and RUM operation SLOs. Technical health is separate from journey conversion and user counts. A `No Data` status doesn't mean there are zero users or that RUM or test data is missing. To get detailed signal information, use the get journey endpoint.",
     "summary": "Search DEM journeys"
   },
   "BatchGetJourneysByTestSuiteIDs": {
-    "description": "Return DEM journeys associated with multiple given test suite IDs.",
+    "description": "Get the saved DEM journeys associated with the specified Synthetic test suite IDs. To find the journeys associated with a test, pass the IDs of the test suites that contain it. An association doesn't indicate exclusive coverage, a failed test run, or real user impact.",
     "summary": "Batch get DEM journeys by test suite IDs",
     "request_description": "",
     "request_schema_description": "Request body for retrieving DEM journeys by test suite IDs."
@@ -1787,7 +1787,7 @@
     "summary": "Delete a DEM journey"
   },
   "GetJourney": {
-    "description": "Retrieve a single DEM journey by its ID.",
+    "description": "Get a saved DEM journey and its technical health, evaluated from composite SLOs. The response includes `journey_rum`, which contains the global filter, the ordered start and stop boundaries, and the saved variants. Each variant adds intermediate steps between the boundaries. The response also includes `test_suite`, if available. `state.signals` lists the contributing SLOs. For each signal, `signal_ref` is the SLO ID and `signal_type` is either `test_suite_slo` or `operation_slo`. An unhealthy operation SLO indicates a problem relative to that operation's configured objective. To investigate, review the SLO definition and its telemetry. Technical health doesn't measure journey conversion or observed user impact. A `No Data` status doesn't indicate a specific cause, missing RUM or test data, or zero users.",
     "summary": "Get a DEM journey"
   },
   "UpdateJourney": {
@@ -1797,7 +1797,7 @@
     "request_schema_description": "Request body for creating or updating a DEM journey."
   },
   "GetJourneyRecommendedTests": {
-    "description": "Retrieve AI-recommended synthetic tests for a DEM journey. Returns an empty list when no recommendation is available.",
+    "description": "This endpoint is deprecated and doesn't return new test recommendations. To find the tests configured for a journey, read the journey's `test_suite` and its members. To find coverage by existing tests, use the Synthetics coverage API.",
     "summary": "Get recommended tests for a DEM journey"
   },
   "CreateJourneyVariant": {

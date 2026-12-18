@@ -46694,7 +46694,8 @@ components:
         - CREATE_TEST_SUITE_FOR_JOURNEY_REQUEST
     DemInferredJourneyCandidateAttributes:
       additionalProperties: false
-      description: Attributes of an inferred journey candidate.
+      description: >-
+        Attributes of an inferred journey candidate, including its proposed RUM predicates and nested variants, if available. A candidate isn't a saved journey.
       properties:
         created_at:
           description: Timestamp when the inferred journey was first observed.
@@ -46726,6 +46727,9 @@ components:
           nullable: true
           readOnly: true
           type: integer
+        state:
+          $ref: "#/components/schemas/DemJourneyState"
+          readOnly: true
         tags:
           $ref: "#/components/schemas/DemTags"
         test_suite:
@@ -46739,7 +46743,6 @@ components:
         - tags
         - org_id
         - journey_rum
-        - variants
         - created_at
       type: object
     DemInferredJourneyCandidateData:
@@ -46760,7 +46763,8 @@ components:
       type: object
     DemInferredJourneyIgnoredAttributes:
       additionalProperties: false
-      description: Attributes of an ignored inferred journey.
+      description: >-
+        Attributes of an inferred journey that the current user dismissed. A dismissal applies only to the current user, not to the whole team.
       properties:
         created_at:
           description: Timestamp when the inferred journey was first observed.
@@ -46791,6 +46795,9 @@ components:
           format: int64
           readOnly: true
           type: integer
+        state:
+          $ref: "#/components/schemas/DemJourneyState"
+          readOnly: true
         tags:
           $ref: "#/components/schemas/DemTags"
         test_suite:
@@ -46804,7 +46811,6 @@ components:
         - tags
         - org_id
         - journey_rum
-        - variants
         - ignored_at
         - created_at
       type: object
@@ -46840,6 +46846,34 @@ components:
       x-enum-varnames:
         - CANDIDATE
         - IGNORED
+    DemJourneyBurnRateSnapshot:
+      additionalProperties: {}
+      description: >-
+        The stored SLO burn-rate snapshot, if available. This detail is returned when you get a single journey and can be omitted from search results. An omitted numeric field doesn't mean the value is zero.
+      properties:
+        error_budget_consumed:
+          description: >-
+            The percentage of the error budget consumed over the snapshot window. For example, `12.5` means 12.5% of the budget is consumed. Values above 100 indicate that the budget is exceeded.
+          example: 12.5
+          format: double
+          type: number
+        indexed_at:
+          description: >-
+            The time this snapshot was computed or stored, if available. Use this value to assess the freshness of the snapshot, independent of the requested analysis window.
+          example: "2026-01-15T10:30:00Z"
+          format: date-time
+          type: string
+        timeframe:
+          description: Window over which this burn rate and budget-consumed value were computed.
+          example: 2h
+          type: string
+        value:
+          description: >-
+            The burn rate as a multiple of the sustainable error rate. A value of 1 means the error budget is being consumed at exactly the sustainable rate. This value isn't a percentage of budget consumed.
+          example: 1
+          format: double
+          type: number
+      type: object
     DemJourneyCreateAttributes:
       description: Attributes for creating or updating a DEM journey.
       properties:
@@ -46904,7 +46938,8 @@ components:
         - data
       type: object
     DemJourneyResponseAttributes:
-      description: Attributes returned in a DEM journey response.
+      description: >-
+        Attributes returned in a DEM journey response. The saved RUM boundaries, global filter, and nested variants are in `journey_rum`. `test_suite` contains the active Synthetic test suite associated with the journey. This field is omitted when no active suite is found or when the association can't be retrieved, so its absence doesn't confirm that the journey has no associated test suite.
       properties:
         created_at:
           description: The timestamp when the journey was created.
@@ -46933,6 +46968,9 @@ components:
           format: int64
           readOnly: true
           type: integer
+        state:
+          $ref: "#/components/schemas/DemJourneyState"
+          readOnly: true
         tags:
           $ref: "#/components/schemas/DemTags"
         test_suite:
@@ -46940,7 +46978,7 @@ components:
           nullable: true
           readOnly: true
         updated_at:
-          description: The timestamp when the journey was last updated.
+          description: The timestamp when the journey was last updated. This field can be omitted or null.
           example: "2024-01-16T08:00:00Z"
           format: date-time
           nullable: true
@@ -46952,18 +46990,15 @@ components:
           readOnly: true
         variants:
           $ref: "#/components/schemas/DemVariants"
+          description: >-
+            Optional compatibility field. Use `journey_rum.variants` to read the saved variants for the journey. If this field is omitted, the journey can still have variants.
       required:
         - name
-        - description
         - tags
         - org_id
         - journey_rum
-        - test_suite
-        - variants
         - created_by
         - created_at
-        - updated_by
-        - updated_at
       type: object
     DemJourneyResponseData:
       description: Data object in a DEM journey response.
@@ -46982,10 +47017,11 @@ components:
         - attributes
       type: object
     DemJourneyRum:
-      description: The RUM definition for a DEM journey.
+      description: >-
+        The saved RUM definition for a journey. `rum_steps` contains the ordered start and stop boundaries of the parent journey. `variants` contains saved named subflows and their ordered intermediate steps. Each variant applies between the parent boundaries and uses the applicable parent, node, and variant filters.
       properties:
         filter:
-          description: An optional RUM query filter applied to the entire journey.
+          description: An optional RUM query filter applied to the parent journey and all of its variants.
           example: "env:prod"
           type: string
         rum_steps:
@@ -46999,8 +47035,62 @@ components:
               type: stop
         variants:
           $ref: "#/components/schemas/DemVariants"
+          description: The saved variants nested in this journey definition.
       required:
         - rum_steps
+      type: object
+    DemJourneySignal:
+      additionalProperties: {}
+      description: >-
+        A technical signal that contributes to the journey's health state. A configured association with the journey doesn't guarantee that a signal appears in this response.
+      properties:
+        detail:
+          $ref: "#/components/schemas/DemJourneySignalDetail"
+        signal_ref:
+          description: The ID of the contributing SLO, not the ID of the related test, test suite, or RUM operation.
+          example: "00000000000000000000000000000001"
+          type: string
+        signal_type:
+          description: The type of the contributing SLO, such as `test_suite_slo` or `operation_slo`.
+          example: operation_slo
+          type: string
+        status:
+          description: >-
+            The evaluated status of this signal, such as `ok`. An unknown or no-data status doesn't indicate an execution result or a specific cause.
+          example: ok
+          type: string
+      type: object
+    DemJourneySignalDetail:
+      additionalProperties: {}
+      description: >-
+        Optional signal-specific details. Only details applicable to the signal type and available in this response are populated.
+      properties:
+        burn_rate:
+          $ref: "#/components/schemas/DemJourneyBurnRateSnapshot"
+      type: object
+    DemJourneyState:
+      additionalProperties: {}
+      description: >-
+        The current technical health of the journey, evaluated from its contributing signals. Technical health is separate from journey conversion and observed user outcomes. An unknown or no-data state doesn't indicate a specific cause.
+      properties:
+        kind:
+          description: >-
+            The overall technical health category of the journey, such as `good`. The list of categories can expand, so don't treat unrecognized values as healthy.
+          example: good
+          type: string
+        last_changed_at:
+          description: >-
+            The time of the most recent change to the health category, if available. This value doesn't reflect when each contributing metric was observed.
+          example: "2026-01-15T10:30:00Z"
+          format: date-time
+          type: string
+        signals:
+          description: >-
+            The technical signals that contribute to this health state. This list doesn't include every configured relationship and isn't a count of triggered monitors.
+          example: []
+          items:
+            $ref: "#/components/schemas/DemJourneySignal"
+          type: array
       type: object
     DemJourneyTestSuiteResponse:
       description: Response body for a DEM journey test suite.
@@ -47078,10 +47168,10 @@ components:
             - attributes:
                 created_at: "2024-01-15T10:30:00Z"
                 created_by:
+                  UUID: "00000000-0000-0000-0000-000000000001"
                   email: "jane.doe@example.com"
                   handle: "jane.doe"
                   name: "Jane Doe"
-                  uuid: "00000000-0000-0000-0000-000000000001"
                 description: "Tracks checkout flow."
                 journey_rum:
                   rum_steps:
@@ -47299,6 +47389,10 @@ components:
     DemUser:
       description: A Datadog user associated with a DEM operation.
       properties:
+        UUID:
+          description: The UUID of the user.
+          example: "00000000-0000-0000-0000-000000000001"
+          type: string
         email:
           description: The email address of the user.
           example: "jane.doe@example.com"
@@ -47311,12 +47405,8 @@ components:
           description: The display name of the user.
           example: "Jane Doe"
           type: string
-        uuid:
-          description: The UUID of the user.
-          example: "00000000-0000-0000-0000-000000000001"
-          type: string
       required:
-        - uuid
+        - UUID
         - name
         - email
         - handle
@@ -206357,10 +206447,10 @@ paths:
                       attributes:
                         created_at: "2024-01-15T10:30:00Z"
                         created_by:
+                          UUID: 00000000-0000-0000-0000-000000000001
                           email: jane.doe@example.com
                           handle: jane.doe
                           name: Jane Doe
-                          uuid: 00000000-0000-0000-0000-000000000001
                         description: Tracks checkout flow.
                         journey_rum:
                           rum_steps:
@@ -206437,11 +206527,11 @@ paths:
   /api/v2/dem/journeys/inferred/search:
     get:
       description: >-
-        Search for inferred DEM journeys by status. Returns candidates (status=candidate, the default) or ignored journeys (status=ignored). Supports optional fuzzy name filtering and app ID filtering.
+        Search inferred DEM journeys by status, with optional fuzzy name and application filtering. `status=candidate` (default) returns proposed journeys, and `status=ignored` returns suggestions that the current user dismissed. Candidates can include RUM predicates and variants, but they aren't saved journeys. A dismissal applies only to the current user, not to the whole team. The rank of a result doesn't reflect business impact or a display threshold.
       operationId: SearchInferredJourneys
       parameters:
         - description: >-
-            Filter by inferred journey status. Use `candidate` (default) to retrieve journeys suggested for promotion, or `ignored` to retrieve journeys that have been dismissed.
+            Filter by inferred journey status. Use `candidate` (default) to retrieve proposed journeys, or `ignored` to retrieve suggestions dismissed by the current user.
           in: query
           name: status
           required: false
@@ -206600,7 +206690,8 @@ paths:
           - dem_journey_write
   /api/v2/dem/journeys/search:
     get:
-      description: Search for DEM journeys with optional filtering by query, creator, team, and app.
+      description: >-
+        Search saved DEM journeys with optional filtering by query, creator, team, and application. Results are paginated, so retrieve all pages to get the complete list. Each journey includes its saved RUM boundaries, global filter, and nested variants in `journey_rum`. The returned `state` and `signals` summarize technical health based on Synthetic test suite SLOs and RUM operation SLOs. Technical health is separate from journey conversion and user counts. A `No Data` status doesn't mean there are zero users or that RUM or test data is missing. To get detailed signal information, use the get journey endpoint.
       operationId: SearchJourneys
       parameters:
         - description: A search query string to filter journeys by name.
@@ -206616,7 +206707,8 @@ paths:
           schema:
             format: int64
             type: integer
-        - description: The maximum number of results to return.
+        - description: >-
+            The maximum number of results to return, from 1 to 100. Defaults to 50. Values outside this range use the default.
           in: query
           name: page[limit]
           required: false
@@ -206652,10 +206744,10 @@ paths:
                       - attributes:
                           created_at: "2024-01-15T10:30:00Z"
                           created_by:
+                            UUID: 00000000-0000-0000-0000-000000000001
                             email: jane.doe@example.com
                             handle: jane.doe
                             name: Jane Doe
-                            uuid: 00000000-0000-0000-0000-000000000001
                           description: Tracks checkout flow.
                           journey_rum:
                             rum_steps:
@@ -206707,7 +206799,8 @@ paths:
           - dem_journey_read
   /api/v2/dem/journeys/suites/batch:
     post:
-      description: Return DEM journeys associated with multiple given test suite IDs.
+      description: >-
+        Get the saved DEM journeys associated with the specified Synthetic test suite IDs. To find the journeys associated with a test, pass the IDs of the test suites that contain it. An association doesn't indicate exclusive coverage, a failed test run, or real user impact.
       operationId: BatchGetJourneysByTestSuiteIDs
       requestBody:
         content:
@@ -206735,10 +206828,10 @@ paths:
                       - attributes:
                           created_at: "2024-01-15T10:30:00Z"
                           created_by:
+                            UUID: 00000000-0000-0000-0000-000000000001
                             email: jane.doe@example.com
                             handle: jane.doe
                             name: Jane Doe
-                            uuid: 00000000-0000-0000-0000-000000000001
                           description: Tracks checkout flow.
                           journey_rum:
                             rum_steps:
@@ -206943,7 +207036,8 @@ paths:
         permissions:
           - dem_journey_write
     get:
-      description: Retrieve a single DEM journey by its ID.
+      description: >-
+        Get a saved DEM journey and its technical health, evaluated from composite SLOs. The response includes `journey_rum`, which contains the global filter, the ordered start and stop boundaries, and the saved variants. Each variant adds intermediate steps between the boundaries. The response also includes `test_suite`, if available. `state.signals` lists the contributing SLOs. For each signal, `signal_ref` is the SLO ID and `signal_type` is either `test_suite_slo` or `operation_slo`. An unhealthy operation SLO indicates a problem relative to that operation's configured objective. To investigate, review the SLO definition and its telemetry. Technical health doesn't measure journey conversion or observed user impact. A `No Data` status doesn't indicate a specific cause, missing RUM or test data, or zero users.
       operationId: GetJourney
       parameters:
         - description: The unique identifier of the DEM journey.
@@ -206964,10 +207058,10 @@ paths:
                       attributes:
                         created_at: "2024-01-15T10:30:00Z"
                         created_by:
+                          UUID: 00000000-0000-0000-0000-000000000001
                           email: jane.doe@example.com
                           handle: jane.doe
                           name: Jane Doe
-                          uuid: 00000000-0000-0000-0000-000000000001
                         description: Tracks checkout flow.
                         journey_rum:
                           rum_steps:
@@ -207057,10 +207151,10 @@ paths:
                       attributes:
                         created_at: "2024-01-15T10:30:00Z"
                         created_by:
+                          UUID: 00000000-0000-0000-0000-000000000001
                           email: jane.doe@example.com
                           handle: jane.doe
                           name: Jane Doe
-                          uuid: 00000000-0000-0000-0000-000000000001
                         description: Tracks checkout flow.
                         journey_rum:
                           rum_steps:
@@ -207077,10 +207171,10 @@ paths:
                         test_suite:
                         updated_at: "2024-01-16T08:00:00Z"
                         updated_by:
+                          UUID: 00000000-0000-0000-0000-000000000001
                           email: jane.doe@example.com
                           handle: jane.doe
                           name: Jane Doe
-                          uuid: 00000000-0000-0000-0000-000000000001
                         variants: []
                       id: journey-abc123
                       type: journeys
@@ -207110,8 +207204,9 @@ paths:
           - dem_journey_write
   /api/v2/dem/journeys/{journey_id}/recommended-tests:
     get:
+      deprecated: true
       description: >-
-        Retrieve AI-recommended synthetic tests for a DEM journey. Returns an empty list when no recommendation is available.
+        This endpoint is deprecated and doesn't return new test recommendations. To find the tests configured for a journey, read the journey's `test_suite` and its members. To find coverage by existing tests, use the Synthetics coverage API.
       operationId: GetJourneyRecommendedTests
       parameters:
         - description: The unique identifier of the journey.
