@@ -106,10 +106,6 @@ The {{< ui >}}Topology{{< /ui >}} view displays the forwarding chain across OTel
 
 ## Configure the Agent's Collector
 
-{{< callout url="https://www.datadoghq.com/product-preview/remote-configuration-for-datadogs-distribution-of-opentelemetry-collector-ddot/" header="Join the Preview!" >}}
-Configuring the Agent's Collector with Fleet Automation is in Preview. If you're interested in this feature, complete the form to request access.
-{{< /callout >}}
-
 Use Fleet Automation to update the OTel configuration of the Agent's Collector on many hosts at once. You can update specific fields or replace the whole YAML configuration.
 
 ### Prerequisites for configuring the Agent's Collector
