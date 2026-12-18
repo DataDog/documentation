@@ -23,7 +23,7 @@ Configuring [SAML (Security Assertion Markup Language)][1] for your Datadog acco
 {{% site-region region="us,us3,us5,eu,ap1,ap2,uk1" %}}
 - If you don't have SAML enabled on your Datadog account, reach out to [support][10] to enable it.
 {{% /site-region %}}
-- This documentation assumes that you already have a SAML Identity Provider (IdP). If you do not have a SAML IdP, there are several IdPs that have integrations with Datadog such as [Active Directory][3], [Auth0][4], [Google][5], [LastPass][6], [Microsoft Entra ID][3], [Okta][7], and [SafeNet][8].
+- To configure a SAML Identity Provider (IdP), see the setup guide for [Active Directory][11], [Auth0][12], [Google][13], [LastPass][14], [Microsoft Entra ID][15], [Okta][7], or [SafeNet][8].
 - SAML configuration requires [Datadog Administrator][9] access.
 
 ## Configuring SAML
@@ -140,7 +140,12 @@ Certain Identity Providers (such as Microsoft's ADFS) can be configured to pull 
 [4]: https://app.datadoghq.com/organization-settings/login-methods/saml
 [5]: /account_management/saml/mapping/
 [6]: /account_management/login_methods/#reviewing-user-overrides
-[7]: https://developer.okta.com/docs/concepts/saml/
-[8]: https://thalesdocs.com/sta/operator/applications/apps_saml/index.html
+[7]: /account_management/saml/okta/
+[8]: /account_management/saml/safenet/
 [9]: /account_management/users/default_roles/
 [10]: /help/
+[11]: /account_management/saml/activedirectory/
+[12]: /account_management/saml/auth0/
+[13]: /account_management/saml/google/
+[14]: /account_management/saml/lastpass/
+[15]: /account_management/saml/entra/
