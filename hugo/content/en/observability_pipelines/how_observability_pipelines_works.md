@@ -62,11 +62,11 @@ Data goes to Datadog only if your pipeline includes a Datadog destination, such 
 
 ## Where to run the Worker
 
-Datadog recommends running Workers close to your data sources, for example, one group of Workers in each region, data center, or cluster. See [Best Practices for Scaling Observability Pipelines][12].
+The Worker runs as an aggregator. It receives data from many sources, processes it within your environment, and routes it to your destinations. Datadog recommends running Workers close to your data sources, for example, one group of Workers in each region, data center, or cluster. See [Best Practices for Scaling Observability Pipelines][12].
 
 To handle more data, run multiple Workers with the same pipeline ID. They all receive the same configuration. Use a load balancer in front of them to distribute incoming data.
 
-To run more than one pipeline on the same host, run a separate Worker process for each pipeline. See [Run Multiple Pipelines on a Host][13].
+Each Worker process runs one pipeline. To run more than one pipeline on the same host, run a separate Worker process for each pipeline. See [Run Multiple Pipelines on a Host][13].
 
 The Worker differs from the Datadog Agent in where it runs and what it does. The Agent runs on each host you want to monitor and collects data from that host. The Worker doesn't need to run on every host. Instead, you configure your Agents to send their logs or metrics to the Worker, which processes the data and routes it to your destinations. See the [Datadog Agent source][14] for setup instructions.
 
