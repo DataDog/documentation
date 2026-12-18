@@ -153,7 +153,11 @@ To graph percentiles on certain vLLM metrics, you must opt in to [advanced query
 
 ### 6. Enable GPU tracing (optional)
 
-To correlate inference requests with GPU activity, set up [Continuous Tracing with GPU Monitoring][4].
+To correlate inference requests with GPU activity, set up GPU tracing on your inference pods.
+
+{{< include-markdown "gpu_monitoring/shared/kubernetes_tracing_setup" >}}
+
+For more details, including how to explore traces, see [Continuous Tracing with GPU Monitoring][4].
 
 [1]: /gpu_monitoring/setup
 [2]: /containers/kubernetes/integrations/?tab=annotations
@@ -328,7 +332,11 @@ To graph percentiles on certain vLLM and Dynamo metrics, you must opt in to [adv
 
 ### 6. Enable GPU tracing (optional)
 
-To correlate inference requests with GPU activity, set up [Continuous Tracing with GPU Monitoring][4].
+To correlate inference requests with GPU activity, set up GPU tracing on your inference pods.
+
+{{< include-markdown "gpu_monitoring/shared/kubernetes_tracing_setup" >}}
+
+For more details, including how to explore traces, see [Continuous Tracing with GPU Monitoring][4].
 
 [1]: /gpu_monitoring/setup
 [2]: /containers/kubernetes/integrations/?tab=annotations
@@ -478,7 +486,11 @@ To graph percentiles on certain vLLM metrics, you must opt in to [advanced query
 
 ### 6. Enable GPU tracing (optional)
 
-To correlate inference requests with GPU activity, set up [Continuous Tracing with GPU Monitoring][4].
+To correlate inference requests with GPU activity, set up GPU tracing on your inference pods.
+
+{{< include-markdown "gpu_monitoring/shared/kubernetes_tracing_setup" >}}
+
+For more details, including how to explore traces, see [Continuous Tracing with GPU Monitoring][4].
 
 [1]: /gpu_monitoring/setup
 [2]: /containers/kubernetes/integrations/?tab=annotations
@@ -616,7 +628,11 @@ To graph percentiles on certain SGLang metrics, you must opt in to [advanced que
 
 ### 6. Enable GPU tracing (optional)
 
-To correlate inference requests with GPU activity, set up [Continuous Tracing with GPU Monitoring][4].
+To correlate inference requests with GPU activity, set up GPU tracing on your inference pods.
+
+{{< include-markdown "gpu_monitoring/shared/kubernetes_tracing_setup" >}}
+
+For more details, including how to explore traces, see [Continuous Tracing with GPU Monitoring][4].
 
 [1]: /gpu_monitoring/setup
 [2]: /containers/kubernetes/integrations/?tab=annotations
