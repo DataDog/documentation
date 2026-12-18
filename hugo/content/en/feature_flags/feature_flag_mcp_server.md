@@ -26,7 +26,7 @@ See the [Datadog MCP Server documentation][2] to enable the `feature-flags` tool
 The MCP Server includes tools to help you manage feature flags in your codebase. The following use cases provide sample prompts for using the tools.
 
 <div class="alert alert-info">
-  The code implementation tools, such as <code>check_datadog_flag_implementation</code>, target React applications. Other tools, such as <code>list_datadog_feature_flags</code> and <code>update_datadog_feature_flag_environment</code>, are framework-agnostic.
+  The code implementation tools, such as <code>check-flag-implementation</code>, target React applications. Other tools, such as <code>list-feature-flags</code> and <code>update-feature-flag-environment</code>, are framework-agnostic.
 </div>
 
 ### Set up feature flags in your app
@@ -41,18 +41,18 @@ The MCP Server reviews your codebase, selects the appropriate SDK for your langu
 
 ### Create feature flags
 
-Use the `create_datadog_feature_flag` tool to create feature flags. You do not need to specify the tool name in the prompt. Including it can provide more consistent results.
+Use the `create-feature-flag` tool to create feature flags. You do not need to specify the tool name in the prompt. Including it can provide more consistent results.
 The MCP Server has access to Datadog's documentation and uses it to implement the flag in your codebase.
 
 If you do not yet have feature flags implemented, mention in the prompt that you want to implement Datadog feature flags.
 
 Example prompts:
-- Use the `create_datadog_feature_flag` tool to create a flag to control the title on the main page.
+- Use the `create-feature-flag` tool to create a flag to control the title on the main page.
 - Show a confirmation modal when `<SOME_EVENT>` happens. Use a Datadog feature flag to control whether the confirmation modal is shown.
 
 ### Check feature flag implementation
 
-Use the `check_datadog_flag_implementation` tool to check if a feature flag is implemented correctly.
+Use the `check-flag-implementation` tool to check if a feature flag is implemented correctly.
 
 The tool checks whether the flag uses the correct value type, subject attributes, and default value. The default value should match the default in production environments.
 
@@ -68,18 +68,18 @@ This tool can also be used to add feature flags created in the UI to your codeba
 
 ### List feature flags
 
-Use the `list_datadog_feature_flags` tool to list all feature flags. For example:
+Use the `list-feature-flags` tool to list all feature flags. For example:
 
 - List all feature flags.
 
 ### List environments
 
-Use the `list_datadog_feature_flag_environments` tool to list all environments. For example:
+Use the `list-environments` tool to list all environments. For example:
 
 - List the flagging environments.
 
 ### Update feature flag environments
-Use the `update_datadog_feature_flag_environment` tool to update a feature flag environment. This tool controls default variants and can enable or disable the flag.
+Use the `update-feature-flag-environment` tool to update a feature flag environment. This tool controls default variants and can enable or disable the flag.
 It cannot modify flags in production environments.
 
 Example prompts:

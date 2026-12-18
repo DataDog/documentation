@@ -73,10 +73,10 @@ The `software-delivery` toolset includes the following tools:
 `get_datadog_flaky_tests_management_policies`
 : Retrieve the Flaky Tests Management policies configured for a repository, including auto-quarantine windows, branch rules, failure rate thresholds, disable policies, and retry settings.
 
-`search_dora_deployments`
-: Search DORA deployment events with filters, or fetch full details for a single deployment by ID. For aggregated trends (deployment frequency, change lead time, failure rate), use `aggregate_dora_deployments` instead.
+`search_dora_events`
+: Search DORA deployment events with filters, or fetch full details for a single deployment by ID. For aggregated trends (deployment frequency, change lead time, failure rate), use `aggregate_dora_events` instead.
 
-`aggregate_dora_deployments`
+`aggregate_dora_events`
 : Aggregate DORA metrics—deployment frequency, change lead time, change failure rate, and recovery time—as scalar values or timeseries. For a complete DORA summary, call this tool four times in parallel, once per metric.
 
 `retry_datadog_ci_job`
