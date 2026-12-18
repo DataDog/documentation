@@ -4,6 +4,7 @@ import { render, cleanup } from "@testing-library/preact";
 import userEvent from "@testing-library/user-event";
 import { h } from "preact";
 import { StepperController } from "../StepperController";
+import { hashContent } from "@lib/componentUtils/elementIds";
 
 afterEach(() => {
   cleanup();
@@ -23,9 +24,9 @@ beforeEach(() => {
 function mountStepper(
   id: string,
   stepCount: number,
-  options: { open?: boolean; withFinished?: boolean } = {},
+  options: { open?: boolean; withFinished?: boolean; titles?: string[] } = {},
 ) {
-  const { open = false, withFinished = false } = options;
+  const { open = false, withFinished = false, titles } = options;
 
   const root = document.createElement("div");
   root.id = id;
@@ -51,7 +52,7 @@ function mountStepper(
 
     const title = document.createElement("h3");
     title.className = "stepper__step-title";
-    title.textContent = `Step ${i + 1}`;
+    title.textContent = titles?.[i] ?? `Step ${i + 1}`;
     step.appendChild(title);
 
     if (isFirst) {
@@ -349,9 +350,16 @@ describe("StepperController — expand/collapse all", () => {
   });
 });
 
+// The progress key for a stepper mounted by `mountStepper`, whose step titles
+// are "Step 1", "Step 2", and so on.
+function progressKeyFor(id: string, stepCount: number): string {
+  const titles = Array.from({ length: stepCount }, (_, i) => `Step ${i + 1}`);
+  return `stepper-progress-/guide/:${id}:${hashContent(titles.join("\0"))}`;
+}
+
 describe("StepperController — persistence", () => {
   it("restores the saved active step on remount", () => {
-    const key = "stepper-progress-/guide/:persist";
+    const key = progressKeyFor("persist", 3);
     localStorage.setItem(
       key,
       JSON.stringify({
@@ -367,7 +375,7 @@ describe("StepperController — persistence", () => {
   });
 
   it("restores a finished stepper on remount", () => {
-    const key = "stepper-progress-/guide/:persist-finished";
+    const key = progressKeyFor("persist-finished", 3);
     localStorage.setItem(
       key,
       JSON.stringify({
@@ -394,8 +402,23 @@ describe("StepperController — persistence", () => {
     await user.click(steps[0].querySelector(".stepper__next-btn")!);
 
     const saved = JSON.parse(
-      localStorage.getItem("stepper-progress-/guide/:persist-write")!,
+      localStorage.getItem(progressKeyFor("persist-write", 3))!,
     );
     expect(saved.stepIndex).toBe(1);
+  });
+
+  it("doesn't restore another stepper's progress saved under the same id", async () => {
+    // Same path, id, and step count, different titles: as when a filter
+    // swaps which stepper renders first on the page.
+    const user = userEvent.setup();
+    const first = mountStepper("persist-swap", 3, {
+      titles: ["Install", "Configure", "Verify"],
+    });
+    await user.click(first.steps[0].querySelector(".stepper__next-btn")!);
+    cleanup();
+    document.body.innerHTML = "";
+
+    const { steps } = mountStepper("persist-swap", 3);
+    expect(steps[0].classList.contains("stepper__step--active")).toBe(true);
   });
 });

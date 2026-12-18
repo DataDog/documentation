@@ -47,14 +47,14 @@ export function contentElementId(
   bemBlock: string,
   content: string,
 ): string {
-  const id = `${bemBlock}-${hash(content)}`;
+  const id = `${bemBlock}-${hashContent(content)}`;
   const n = count(scope, id);
   return n === 1 ? id : `${id}-${n}`;
 }
 
 // 32-bit FNV-1a, as 8 hex digits. Not cryptographic: it only needs to be
 // fast and spread similar content apart.
-function hash(content: string): string {
+export function hashContent(content: string): string {
   let h = 0x811c9dc5;
   for (let i = 0; i < content.length; i++) {
     h ^= content.charCodeAt(i);

@@ -6,6 +6,7 @@ import {
   withExternalContext,
   type ExternalContext,
 } from "@lib/componentUtils/loadExternalContext";
+import { hashContent } from "@lib/componentUtils/elementIds";
 
 const addStyle = addStyleFactory(styles);
 const removeStyle = removeStyleFactory(styles);
@@ -50,7 +51,7 @@ export function StepperController({ externalContext }: StepperControllerProps) {
         ".stepper__collapse-btn",
       );
 
-      const storageKey = `${STORAGE_PREFIX}${location.pathname}:${stepperEl.id}`;
+      const storageKey = progressKey(stepperEl, steps);
 
       let currentIndex = 0;
       let finished = false;
@@ -215,6 +216,21 @@ function isTitleFullyVisible(title: HTMLElement): boolean {
 
 function prefersReducedMotion(): boolean {
   return window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+}
+
+// Stepper ids are numbered in document order, and filterable pages render
+// only the content that matches the reader's filters, so the same id can
+// belong to a different stepper on the same path. Keying on the step titles
+// too keeps one stepper's progress from being restored into another.
+export function progressKey(
+  stepperEl: HTMLElement,
+  steps: HTMLElement[],
+): string {
+  const titles = steps.map(
+    (step) =>
+      step.querySelector(".stepper__step-title")?.textContent?.trim() ?? "",
+  );
+  return `${STORAGE_PREFIX}${location.pathname}:${stepperEl.id}:${hashContent(titles.join("\0"))}`;
 }
 
 function loadProgress(key: string): StepperState | null {
