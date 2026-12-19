@@ -2996,7 +2996,7 @@ menu:
       parent: incidents_settings
       identifier: incidents_settings_property_fields
       weight: 202
-    - name: Incident Forms
+    - name: Forms
       url: incident_response/incident_management/setup_and_configuration/transition_forms
       parent: incidents_settings
       identifier: incidents_settings_transition_forms
