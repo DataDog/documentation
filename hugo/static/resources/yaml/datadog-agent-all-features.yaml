@@ -831,8 +831,6 @@ spec:
         admission.datadoghq.com/enabled: "false"
         app: datadog
       name: datadog
-      annotations:
-        container.apparmor.security.beta.kubernetes.io/system-probe: unconfined
     spec:
       securityContext:
         runAsUser: 0
@@ -1220,6 +1218,8 @@ spec:
           image: "gcr.io/datadoghq/agent:7.63.0"
           imagePullPolicy: IfNotPresent
           securityContext:
+            appArmorProfile:
+              type: Unconfined
             capabilities:
               add:
                 - SYS_ADMIN
