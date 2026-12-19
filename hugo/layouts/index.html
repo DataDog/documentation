@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang='{{ if eq .Site.Language.Lang "en" }}en-US{{ else }}{{ .Site.Language.Lang }}{{ end }}' data-type="{{.Type}}" data-relpermalink="{{.RelPermalink}}" data-env="{{.Site.Params.environment}}" data-commit-ref="{{ .Site.Params.branch }}" style="opacity:0" class="{{ if or $.Site.Params.announcement_banner.link $.Site.Params.announcement_banner.desktop_message }}banner announcement{{ end }}">
+<html lang='{{ if eq .Site.Language.Lang "en" }}en-US{{ else }}{{ .Site.Language.Lang }}{{ end }}' data-type="{{.Type}}" data-relpermalink="{{.RelPermalink}}" data-env="{{.Site.Params.environment}}" data-commit-ref="{{ .Site.Params.branch }}" class="{{ if or $.Site.Params.announcement_banner.link $.Site.Params.announcement_banner.desktop_message }}banner announcement{{ end }}">
 
 <head>
         {{ partialCached "header-scripts.html" . }}
@@ -26,22 +26,12 @@
         {{- end -}}
 </head>
 
-{{ $dot := . }}
-
-<!-- get lang specific data file -->
-{{ $.Scratch.Set "data" "" }}
-{{ if ne $dot.Page.Lang "en"}}
-    {{ if (fileExists (print "data/partials/home." $dot.Page.Lang ".yaml")) }}
-      {{ $.Scratch.Set "data" (index $dot.Page.Site.Data.partials (print "home." $dot.Page.Lang)) }}
-    {{ else }}
-      {{ $.Scratch.Set "data" $dot.Page.Site.Data.partials.home }}
-    {{ end }}
-{{ else }}
-    {{ $.Scratch.Set "data" $dot.Page.Site.Data.partials.home }}
-{{ end }}
-{{ $datafile := ($.Scratch.Get "data") }}
-
-
+{{- $datafile := .Site.Data.partials.home -}}
+{{- if ne .Page.Lang "en" -}}
+    {{- with index .Site.Data.partials (print "home." .Page.Lang) -}}
+        {{- $datafile = . -}}
+    {{- end -}}
+{{- end -}}
 
 {{- $bodyClass := $.Scratch.Get "bodyClass" -}}
 {{- $customClass := $.Params.customclass -}}
@@ -51,7 +41,7 @@
 
     {{ partial "header/header.html" . }}
 
-    {{ partial "home-header.html" . }}
+    {{ partial "home-header.html" (dict "page" . "data" $datafile) }}
 
     <div class="home-content">
         {{/* Decorative pastel gradient blobs that form the ambient background of the home page. */}}
@@ -76,10 +66,10 @@
                 </span>
             </section>
             <section class="row guides justify-content-center">
-                {{ range $i, $guide := $datafile.guides }}
+                {{ range $index, $guide := $datafile.guides }}
                     <div class=" guide-col d-flex flex-column">
                             <div class="inner-content">
-                            <div class="guide-no">{{ add $i 1}}.</div>
+                            <div class="guide-no">{{ add $index 1 }}.</div>
                         <h5 class="text-black text-uppercase pt-0 mt-0">{{ $guide.title}} </h5>
 
                             <p class="small">{{ $guide.desc }}</p>
@@ -91,14 +81,14 @@
 
                     </div>
 
-                    {{ if ne $i 2 }}
+                    {{ if lt (add $index 1) (len $datafile.guides) }}
                     <div class="px-0 mx-0 right-arrow-container d-none d-md-flex">
-                        <svg class="right-arrow" xmlns="http://www.w3.org/2000/svg" version="1.1" viewBox="0 0 100 100" preserveAspectRatio="none">
+                        <svg class="right-arrow" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" version="1.1" viewBox="0 0 100 100" preserveAspectRatio="none">
                             <path d="M0,0 L100,50 L0,100" />
                         </svg>
                     </div>
 
-                    <svg class="d-block d-md-none down-arrow" xmlns="http://www.w3.org/2000/svg" version="1.1"  viewBox="0 0 100 100" preserveAspectRatio="none">
+                    <svg class="d-block d-md-none down-arrow" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" version="1.1"  viewBox="0 0 100 100" preserveAspectRatio="none">
                         <path d="M0 0 L50 100 L100 0" />
                     </svg>
 
