@@ -81,6 +81,13 @@ You can also use the `datadog-ci` CLI to trace commands in your pipelines and ad
 
 ## Supported features
 
+The [pipeline data model](/cicd/guides/pipeline_data_model/#data-model) includes an optional stage level. Check your provider's terminology before troubleshooting an empty stage summary.
+
+| Stage reporting | CI providers |
+|-----------------|--------------|
+| Jobs are grouped into stages | [AWS CodePipeline](/cicd/ci_visibility/awscodepipeline/#terminology), [Azure Pipelines](/cicd/ci_visibility/azure/#terminology), [GitLab](/cicd/ci_visibility/gitlab/#terminology), [Jenkins](/cicd/ci_visibility/jenkins/#terminology) |
+| Jobs appear directly under the pipeline | [Buildkite](/cicd/ci_visibility/buildkite/#terminology), [CircleCI](/cicd/ci_visibility/circleci/#terminology), [GitHub Actions](/cicd/ci_visibility/github/#terminology), [TeamCity](/cicd/ci_visibility/teamcity/#terminology) |
+
 ### Pipeline visibility and execution
 
 | <div style="width:200px"><div> | AWS CodePipeline | Azure Pipelines | Buildkite | CircleCI | Codefresh | GitHub Actions | GitLab | Jenkins | TeamCity | Other CI Providers |
