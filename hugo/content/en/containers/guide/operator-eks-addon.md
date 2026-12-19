@@ -20,9 +20,7 @@ Agents installed using the Operator add-on only collect data from pods running o
 
 Compared to the regular [Helm installation][4], there are certain differences when installing as an add-on:
 * During Operator installation, images must be pulled only from the EKS repository. This can't be changed by the user.
-* Operator Helm Chart values, which can be overriden, are restricted to a [schema file][3].
-
-These restriction are necessary to make Operator compliant with the EKS add-on policies, allow EKS to ensure the safety of the installation, and disable features not yet supported in the add-on environment.
+* The add-on version determines which Operator Helm chart values you can override. [Check the configuration schema](#check-the-add-on-configuration-schema) for your version.
 
 ## Prerequisites
 
@@ -55,6 +53,22 @@ Add-on installation is asynchronous. To check installation status, run:
 {{< /tabs >}}
 
 To verify that the installation was successful, use the AWS Management Console, `eksctl`, or the AWS CLI to confirm that a `datadog-operator` pod is running.
+
+### Check the add-on configuration schema
+
+To see which settings your installed add-on accepts, retrieve its version and use that version to [query the configuration schema][3]. Replace `<CLUSTER_NAME>` and `<AWS_REGION>` with your cluster name and AWS Region.
+
+```bash
+VERSION=$(aws eks describe-addon \
+  --cluster-name "<CLUSTER_NAME>" --region "<AWS_REGION>" \
+  --addon-name datadog_operator --query 'addon.addonVersion' --output text)
+
+aws eks describe-addon-configuration \
+  --addon-name datadog_operator --addon-version "$VERSION" \
+  --region "<AWS_REGION>" --query 'configurationSchema' --output text
+```
+
+If the schema has no properties and sets `additionalProperties` to `false`, omit `--configuration-values`. Otherwise, use only values that the schema allows. To configure the Agent itself, edit the `DatadogAgent` custom resource described below.
 
 ## Configuring the Agent
 
@@ -146,7 +160,7 @@ To delete the add-on, run:
 
 [1]: https://aws.amazon.com/marketplace/pp/prodview-wedp6r37fkufe
 [2]: /getting_started/containers/datadog_operator
-[3]: https://github.com/DataDog/helm-charts/blob/operator-eks-addon/charts/operator-eks-addon/aws_mp_configuration.schema.json
+[3]: https://docs.aws.amazon.com/cli/latest/reference/eks/describe-addon-configuration.html
 [4]: https://github.com/DataDog/helm-charts/tree/main/charts/datadog-operator
 [5]: https://app.datadoghq.com/organization-settings/api-keys
 [6]: https://github.com/DataDog/datadog-operator/blob/main/docs/configuration.v2alpha1.md
