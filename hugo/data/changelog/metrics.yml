@@ -313,3 +313,11 @@ entries:
       - ListTagAggregationRules
       - UpdateTagAggregationRule
     title: Add metric tag aggregation rule and estimate endpoints in preview
+  - change_type: added
+    date: '2026-12-18'
+    link: https://github.com/DataDog/documentation/pull/43126
+    operations:
+      - DeleteMetricPercentileAggregations
+      - GetMetricPercentileAggregations
+      - UpdateMetricPercentileAggregations
+    title: Publish percentile aggregation endpoints
