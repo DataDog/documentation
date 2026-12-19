@@ -104415,6 +104415,78 @@ components:
       required:
         - series
       type: object
+    MetricPercentileAggregationRequest:
+      description: A request to enable or disable percentile aggregations for one distribution metric.
+      properties:
+        data:
+          $ref: "#/components/schemas/MetricPercentileAggregationRequestData"
+      required:
+        - data
+      type: object
+    MetricPercentileAggregationRequestAttributes:
+      additionalProperties: false
+      description: The requested percentile aggregation setting.
+      properties:
+        enabled:
+          description: Whether to enable percentile aggregations for the distribution metric.
+          example: true
+          type: boolean
+      required:
+        - enabled
+      type: object
+    MetricPercentileAggregationRequestData:
+      description: A percentile aggregation update for one distribution metric.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/MetricPercentileAggregationRequestAttributes"
+        type:
+          $ref: "#/components/schemas/MetricPercentileAggregationType"
+      required:
+        - type
+        - attributes
+      type: object
+    MetricPercentileAggregationResponse:
+      description: The percentile aggregation setting for one distribution metric.
+      properties:
+        data:
+          $ref: "#/components/schemas/MetricPercentileAggregationResponseData"
+      required:
+        - data
+      type: object
+    MetricPercentileAggregationResponseAttributes:
+      description: The percentile aggregation setting of a distribution metric.
+      properties:
+        enabled:
+          description: Whether percentile aggregations are enabled for the distribution metric.
+          example: true
+          type: boolean
+      required:
+        - enabled
+      type: object
+    MetricPercentileAggregationResponseData:
+      description: The percentile aggregation resource for one distribution metric.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/MetricPercentileAggregationResponseAttributes"
+        id:
+          description: The metric name.
+          example: dist.http.endpoint.request
+          type: string
+        type:
+          $ref: "#/components/schemas/MetricPercentileAggregationType"
+      required:
+        - id
+        - type
+        - attributes
+      type: object
+    MetricPercentileAggregationType:
+      description: The type of percentile aggregation resource.
+      enum:
+        - percentile_aggregations
+      example: percentile_aggregations
+      type: string
+      x-enum-varnames:
+        - PERCENTILE_AGGREGATIONS
     MetricPoint:
       description: A point object is of the form `{POSIX_timestamp, numeric_value}`.
       example: {timestamp: 1575317847, value: 0.5}
@@ -257344,6 +257416,209 @@ paths:
       "x-permission":
         operator: OPEN
         permissions: []
+  /api/v2/metrics/{metric_name}/percentile-aggregations:
+    delete:
+      description: |-
+        Disable percentile aggregations for one metric without deleting the metric or its tag
+        configuration. Existing tag keys, allow-list or deny-list mode, and tag indexing rule
+        ownership are preserved. A tag configuration is not required or created.
+
+        Returns `204 No Content` with an empty response body when disabling succeeds, when
+        percentiles are already disabled, when the metric or its distribution aggregation
+        configuration is missing or deleted, or when the metric is no longer a distribution metric.
+        Unlike PUT with `enabled: false`, DELETE treats a non-distribution metric as a successful
+        no-op. Derived and other ineligible distribution metrics are still rejected with `400 Bad Request`;
+        other failures are not treated as successful cleanup.
+
+        Subsequent GET requests are eventually consistent and can temporarily contain the previous setting.
+        Errors use an `errors` array of strings.
+        Requires either the `metric_percentiles_write` or `metric_tags_write` permission.
+        Grant `metric_percentiles_write` alone for least-privilege percentile management
+        without metric tag write access.
+      operationId: DeleteMetricPercentileAggregations
+      parameters:
+        - $ref: "#/components/parameters/MetricName"
+      responses:
+        "204":
+          description: No Content
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/APIErrorResponse"
+          description: |-
+            Bad Request
+
+            The distribution metric is ineligible for percentile configuration.
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/APIErrorResponse"
+          description: Forbidden
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+      summary: Disable percentile aggregations
+      tags:
+        - Metrics
+      x-menu-order: 43
+      x-permission:
+        operator: OR
+        permissions:
+          - metric_percentiles_write
+          - metric_tags_write
+    get:
+      description: |-
+        Get the percentile aggregation setting for one distribution metric.
+        A tag configuration is not required. A distribution metric with disabled percentile
+        aggregations returns `200 OK` with `enabled: false`, not `404 Not Found`.
+
+        Returns `404 Not Found` if the metric or its distribution aggregation configuration is
+        missing or deleted, or if the metric is no longer a distribution metric.
+        Reads are eventually consistent: after a PUT or DELETE, this response can temporarily
+        contain the previous setting.
+
+        Errors use an `errors` array of strings.
+        Requires the `metrics_read` permission.
+      operationId: GetMetricPercentileAggregations
+      parameters:
+        - $ref: "#/components/parameters/MetricName"
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        enabled: true
+                      id: dist.http.endpoint.request
+                      type: percentile_aggregations
+              schema:
+                $ref: "#/components/schemas/MetricPercentileAggregationResponse"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/APIErrorResponse"
+          description: Bad Request
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/APIErrorResponse"
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/APIErrorResponse"
+          description: Not Found
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+      summary: Get percentile aggregations
+      tags:
+        - Metrics
+      x-menu-order: 41
+      x-permission:
+        operator: OR
+        permissions:
+          - metrics_read
+    put:
+      description: |-
+        Enable or disable percentile aggregations for one existing distribution metric.
+        Set the required `enabled` attribute to `true` to enable them or `false` to disable them.
+        A tag configuration is not required or created. Existing tag keys, allow-list or deny-list
+        mode, and tag indexing rule ownership are preserved.
+
+        Standard and integration distribution metrics are supported. Non-distribution metrics,
+        derived metrics, and other metrics ineligible for percentile configuration are rejected
+        with `400 Bad Request`.
+        A missing metric or distribution aggregation configuration returns `404 Not Found`.
+        These checks also apply when `enabled` is `false`; use DELETE for idempotent cleanup.
+
+        A successful response contains the committed setting. Subsequent GET requests are
+        eventually consistent and can temporarily contain the previous setting.
+        Errors use an `errors` array of strings.
+        Requires either the `metric_percentiles_write` or `metric_tags_write` permission.
+        Grant `metric_percentiles_write` alone for least-privilege percentile management
+        without metric tag write access.
+      operationId: UpdateMetricPercentileAggregations
+      parameters:
+        - $ref: "#/components/parameters/MetricName"
+      requestBody:
+        content:
+          application/json:
+            examples:
+              default:
+                value:
+                  data:
+                    attributes:
+                      enabled: true
+                    type: percentile_aggregations
+            schema:
+              $ref: "#/components/schemas/MetricPercentileAggregationRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        enabled: true
+                      id: dist.http.endpoint.request
+                      type: percentile_aggregations
+              schema:
+                $ref: "#/components/schemas/MetricPercentileAggregationResponse"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/APIErrorResponse"
+          description: |-
+            Bad Request
+
+            The request body cannot be decoded, the required enabled attribute is missing,
+            or the metric is not a distribution metric or is ineligible for percentile configuration.
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/APIErrorResponse"
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/APIErrorResponse"
+          description: Not Found
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+      summary: Update percentile aggregations
+      tags:
+        - Metrics
+      x-codegen-request-body-name: body
+      x-menu-order: 42
+      x-permission:
+        operator: OR
+        permissions:
+          - metric_percentiles_write
+          - metric_tags_write
   /api/v2/metrics/{metric_name}/tag-cardinalities:
     get:
       description: Returns the cardinality details of tags for a specific metric.
