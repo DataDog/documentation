@@ -72,6 +72,28 @@ aside.sidebar {
     padding: 4.05rem 1rem 1.4rem;
   }
 
+  .read-time-container {
+    margin-right: 15px;
+
+    p {
+      margin-bottom: 4px;
+    }
+
+    @include media-breakpoint-up(lg) {
+      margin-right: 0;
+      margin-bottom: 20px;
+    }
+  }
+
+  .read-time-value {
+    display: block;
+    padding-left: 0.6rem;
+    font-size: 16px;
+    line-height: 20px;
+    color: $brand-primary;
+    font-variant: lining-nums;
+  }
+
   .region-select-container {
     margin-left: 15px;
 
