@@ -131,4 +131,4 @@ You can declare an incident from individual Handoff Notification cards.
 [13]: https://app.datadoghq.com/on-call/pages
 [14]: /integrations/google-hangouts-chat/
 [15]: /security/code_security/secret_scanning/
-[16]: /incident_response/incident_management/setup_and_configuration/transition_forms/#declaration-form
+[16]: /incident_response/incident_management/setup_and_configuration/transition_forms/#configure-a-form
