@@ -31,7 +31,7 @@ To set up Incident Forms, you must have the `Incident Settings Write` permission
 1. In Datadog, navigate to **Incidents** > [**Settings**][2].
 1. Under **Incident Types**, expand an incident type to edit.
 1. Click the **Forms** tab.
-1. Select the status you want to configure. You can configure the declaration form by selecting the status that is tagged as the [declaration status][5].
+1. Select the status you want to configure. You can configure the declaration form by selecting the status that is set as the [declaration status][5].
 1. Choose which fields appear on the form. You can add [property fields][3] and [responder roles][4]. Any field can be marked as required or optional.
 1. Click **Save**.
 
