@@ -1,3 +1,7 @@
+{{- $filtersByAlias := dict -}}
+{{- with .Page -}}
+    {{- $filtersByAlias = partialCached "alias-filters.html" . .Permalink -}}
+{{- end -}}
 <!DOCTYPE html>
 <html>
     <head>
@@ -7,7 +11,30 @@
         <meta http-equiv="content-type" content="text/html; charset=utf-8" />
         <script>
             const redirect_url = '{{ .Permalink | absURL }}'
+            {{- if $filtersByAlias }}
+            // The target page has Cdocs filters. Carry over the selection that the old URL implies
+            // (for example, /profiler/enabling/java/ selects Java) unless the URL already sets it.
+            const filtersByAlias = {{ $filtersByAlias }}
+            const langPrefix = new RegExp('^/' + {{ .Page.Lang }} + '/')
+            const path = `/${ window.location.pathname.replace(langPrefix, '/').toLowerCase().replace(/index\.html$/, '').replace(/^\/+|\/+$/g, '') }/`
+            let query = window.location.search
+            if (Object.prototype.hasOwnProperty.call(filtersByAlias, path)) {
+                const params = new URLSearchParams(query)
+                const added = new URLSearchParams()
+                for (const [traitId, optionId] of Object.entries(filtersByAlias[path])) {
+                    if (!params.has(traitId)) {
+                        added.set(traitId, optionId)
+                    }
+                }
+                // Append to the original query so existing parameters keep their exact encoding.
+                if (added.toString()) {
+                    query = `${ query || '?' }${ query.length > 1 ? '&' : '' }${ added.toString() }`
+                }
+            }
+            window.location = `${ redirect_url }${ query }${ window.location.hash }`
+            {{- else }}
             window.location = `${ redirect_url }${ window.location.search }${ window.location.hash }`
+            {{- end }}
         </script>
         <meta http-equiv="refresh" content="10; url={{ .Permalink | absURL }}" />
     </head>
