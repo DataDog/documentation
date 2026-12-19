@@ -1,5 +1,5 @@
 ---
-title: Incident Forms
+title: Forms
 description: Prompt incident responders to fill out specific fields when they declare an incident or change its status.
 ---
 
