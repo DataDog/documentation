@@ -66,7 +66,7 @@ A field's name is a snake-case identifier used in [search and analytics queries]
 
 ### Add fields to Incident Forms
 
-You can add fields to [Incident Forms][14] to prompt responders to fill out their values. These forms can be shown to responders when they declare a new incident or when changing an incident's status.
+To prompt responders to fill out fields, you can add fields to [Incident Forms][14]. These forms are shown to responders when they declare a new incident or change an incident's status.
 
 ### Custom fields in search and analytics
 

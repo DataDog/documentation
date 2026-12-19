@@ -5,11 +5,20 @@ description: Prompt incident responders to fill out specific fields when they de
 
 ## Overview
 
-Any time an incident progresses through status changes, you can guide responders to fill out fields on the incident with Incident Forms. These forms help ensure that information about the incident is collected at the right time in the incident response process. For example, you can create a form that requires responders to select a team and postmortem owner before an incident is resolved. This form would be shown to responders as they resolve the incident in Datadog, Slack, or Microsoft Teams.
+As an incident progresses through its lifecycle, you can guide responders to fill out fields on the incident with declaration forms and status transition forms. These forms help ensure that information about the incident is collected at the right time in the incident response process.
 
-Forms also control what responders fill out when they declare an incident. The form for an incident type's default status appears in the declaration modal. For more information, see [Declaration form](#declaration-form).
+* Declaration forms. The declaration form is shown to responders when they declare a new incident.
+* Status transition forms. These forms are shown to responders as they change the incident to a given status.
+
+For example, you can design a declaration form to require that an Incident Commander is selected and the incident summary is filled out.
+
+{{< img src="/incident_response/incident_management/setup_and_configuration/declaration_form.png" alt="Declare Incident modal with required Incident Commander and Summary fields below the title, incident type, and severity" style="width:70%;" >}}
+
+Or you can create a form that requires responders to select a team and postmortem owner before an incident is resolved.
 
 {{< img src="/incident_response/incident_management/setup_and_configuration/status_transition_form.png" alt="Status Change form prompting the user to fill out the required Teams and Postmortem Owner fields when moving an incident to Resolved" style="width:70%;" >}}
+
+These forms would be shown to responders when they create an incident and resolve an incident in Datadog, Slack, Microsoft Teams, or Google Chat.
 
 <div class="alert alert-info">Required fields on forms apply only to status changes made by a human. Automated status changes, such as those triggered through the API or <a href="/incident_response/incident_management/setup_and_configuration/automations">incident automations</a>, are not blocked.</div>
 
