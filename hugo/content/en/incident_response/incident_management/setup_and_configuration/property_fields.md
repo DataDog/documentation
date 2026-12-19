@@ -64,17 +64,9 @@ You can define new fields of any of the following field types:
 
 A field's name is a snake-case identifier used in [search and analytics queries][12], [Workflow automations][13], and APIs. Its display name is a user-friendly label that determines how the field appears in an [incident's overview page][1], an [incident's timeline][10], and the [incident declaration modal][11].
 
-### Required at declaration
+### Add fields to Incident Forms
 
-If you mark a field as "Required at Declaration," users are required to enter a value when declaring incidents. This option does not affect Datadog Workflow automations or API requests.
-
-### Prompt user
-
-Incident Management can be configured to prompt responders to set particular fields when changing the incident's state.
-
-**During declaration**: To prompt responders to enter a value for the field during declaration, edit the field's "Prompt user" option.
-
-**When the incident is moved to Stable/Resolved/Completed**: To prompt users for a field when an incident moves to a given status, use [transition forms][14].
+To prompt responders to fill out fields, you can add fields to [Incident Forms][14]. These forms are shown to responders when they declare a new incident or change an incident's status.
 
 ### Custom fields in search and analytics
 

@@ -21,10 +21,9 @@ When you declare an incident, a declaration modal appears. This modal has severa
 | Incident elements  | Description |
 | ------------------ | ----------- |
 | Title              | (Required) A descriptive title for the incident. |
-| Severity Level     | (Required) By default, severity ranges from SEV-1 (most severe) to SEV-5 (least severe). You can customize the number of severities and their descriptions in Incident Management settings.
-| Incident Commander | The person assigned to lead the incident response. |
+| Severity Level     | (Required) By default, severity ranges from SEV-1 (most severe) to SEV-5 (least severe). You can customize the number of severities and their descriptions in Incident Management settings. |
 
-You can configure [Incident Management Settings][2] to include more fields in the incident declaration modal or require certain fields.
+You can configure [Incident Management Settings][16] to include more fields in the incident declaration modal or require certain fields.
 
 
 ## From the Incident page
@@ -132,3 +131,4 @@ You can declare an incident from individual Handoff Notification cards.
 [13]: https://app.datadoghq.com/on-call/pages
 [14]: /integrations/google-hangouts-chat/
 [15]: /security/code_security/secret_scanning/
+[16]: /incident_response/incident_management/setup_and_configuration/transition_forms/#configure-a-form
