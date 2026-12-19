@@ -38,7 +38,7 @@ Configure statuses for each incident type so responders can track the steps in t
 **Completed**
 : All post-incident work is complete. Use this optional category to track when follow-ups are done.
 
-{{< img src="/incident_response/incident_management/setup_and_configuration/settings_info_lifecycle.png" alt="Investigating and Monitoring listed under the Live category in Incident Settings." style="width:100%;" >}}
+{{< img src="/incident_response/incident_management/setup_and_configuration/settings_info_lifecycle.png" alt="Incident statuses grouped into Live, Resolved, and Completed categories, with Active marked as the declaration status." style="width:100%;" >}}
 
 ### Add a custom status
 
@@ -50,7 +50,7 @@ You need the **Incident Settings Write** permission to configure statuses.
 3. On the **Information** tab, go to **Lifecycle** and click **Add Status**.
 4. Enter a **Status Name** and a **Description** that tells responders when to use it.
 5. Select a **Category** and a **Color**.
-6. (Optional) For a **Live** status, turn on **Set As Default** to use the status when declaring new incidents of this type.
+6. (Optional) For a **Live** status, turn on **Set As Declaration Status** to use the status when declaring new incidents of this type.
 7. Click **Save**. The status appears under the selected category.
 <!-- vale Datadog.words_case_insensitive = YES -->
 
