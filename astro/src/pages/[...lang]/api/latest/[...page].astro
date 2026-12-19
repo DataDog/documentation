@@ -1,6 +1,7 @@
 ---
 export const prerender = true;
 import { getCollection, getEntry, render } from "astro:content";
+import { diffHighlightsVariables } from "@lib/diffHighlights/fileDiffs";
 import ApiLayout from "@layouts/ApiLayout.astro";
 import ApiPageHeader from "@components/ApiPageHeader/ApiPageHeader.astro";
 import FurtherReading from "@components/WhatsNext/FurtherReading.astro";
@@ -68,6 +69,6 @@ const breadcrumbs = isRootPage
   contentPath={hugoOverviewContentPath(entry.id)}
 >
   <ApiPageHeader title={entry.data.title} />
-  <Content />
+  <Content {...diffHighlightsVariables(entry.filePath)} />
   <FurtherReading items={entry.data.further_reading} />
 </ApiLayout>

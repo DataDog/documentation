@@ -9,6 +9,16 @@ import { generateElementId } from "./src/lib/componentUtils/generateElementId.ts
 import { syncKeyFromLabel } from "./src/components/Tabs/tabSync.ts";
 import { resolveFenceContent } from "./src/lib/markdoc/resolveFenceContent.ts";
 import { SDK_VERSIONS } from "./src/lib/site/sdkVersions.ts";
+import { createDiffHighlightsMarkdocConfig } from "./src/lib/diffHighlights/markDiffBlocks.ts";
+
+// Staging diff highlights. Registered only on builds that mark changes
+// (preview, or local opt-in), never on live. The check reads the define
+// inline (see `src/lib/diffHighlights/fileDiffs.ts`) so that on live it folds
+// to `false` and the bundler drops the transform.
+const diffHighlightsConfig =
+  typeof __DIFF_HIGHLIGHTS__ !== "undefined" && __DIFF_HIGHLIGHTS__ !== null
+    ? createDiffHighlightsMarkdocConfig()
+    : { nodes: {}, tags: {} };
 
 /**
  * Yield a tag's children, replacing any paragraph with the nodes inside it.
@@ -58,6 +68,7 @@ export default defineMarkdocConfig({
     },
   },
   nodes: {
+    ...diffHighlightsConfig.nodes,
     // Spread the integration's heading node, not Markdoc's: config nodes merge
     // shallowly, so leaving out its transform would drop the generated ids.
     heading: {
@@ -85,6 +96,7 @@ export default defineMarkdocConfig({
     },
   },
   tags: {
+    ...diffHighlightsConfig.tags,
     alert: {
       render: component("./src/components/Alert/Alert.astro"),
       ...schema.tags.alert,
