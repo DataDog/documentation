@@ -92,7 +92,7 @@ See [Custom Detection Rules][2] for more information.
 
 Translate detection rules from a third-party SIEM, such as Splunk, into Cloud SIEM detection rules. Translate a single rule in the rule editor, or migrate rules in bulk and review a proposal for each one before you publish it.
 
-See [Migrate Detection Rules to Datadog][9] for more information.
+See [Migrate Detection Rules to Datadog][9] for more information. To plan a full SIEM migration, see [Migrate from Splunk to Cloud SIEM][10].
 
 ### Rule deprecation
 
@@ -141,3 +141,4 @@ After setting up your detection rules, use the Cloud SIEM [MITRE ATT&CK Map][5] 
 [7]: /security/cloud_siem/detect_and_monitor/dynamic_severity
 [8]: https://app.datadoghq.com/security/siem/rules
 [9]: /security/cloud_siem/detect_and_monitor/migrate_detection_rules/
+[10]: /security/cloud_siem/guide/migrate-from-splunk-to-cloud-siem/
