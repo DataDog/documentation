@@ -184,6 +184,7 @@ content/en/containers/datadog_operator/kubectl_plugin.md
 content/en/containers/datadog_operator/migration.md
 content/en/containers/datadog_operator/datadog_agent_profiles.md
 content/en/containers/datadog_operator/providers.md
+content/en/containers/datadog_operator/untaint_controller.md
 
 # serverless
 content/en/serverless/libraries_integrations/plugin.md
