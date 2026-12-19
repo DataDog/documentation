@@ -7,8 +7,8 @@ description: Prompt incident responders to fill out specific fields when they de
 
 As an incident progresses through its lifecycle, you can guide responders to fill out fields on the incident with declaration forms and status transition forms. These forms help ensure that information about the incident is collected at the right time in the incident response process.
 
-* Declaration forms. The declaration form is shown to responders when they declare a new incident.
-* Status transition forms. These forms are shown to responders as they change the incident to a given status.
+- **Declaration forms**: Shown to responders when they declare a new incident.
+- **Status transition forms**: Shown to responders as they change the incident to a given status.
 
 For example, you can design a declaration form to require that an Incident Commander is selected and the incident summary is filled out.
 
