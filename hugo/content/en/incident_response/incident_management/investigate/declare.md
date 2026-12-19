@@ -22,6 +22,7 @@ When you declare an incident, a declaration modal appears. This modal has severa
 | ------------------ | ----------- |
 | Title              | (Required) A descriptive title for the incident. |
 | Severity Level     | (Required) By default, severity ranges from SEV-1 (most severe) to SEV-5 (least severe). You can customize the number of severities and their descriptions in Incident Management settings. |
+| Incident Commander | The person assigned to lead the incident response. |
 
 You can configure [Incident Management Settings][16] to include more fields in the incident declaration modal or require certain fields.
 
