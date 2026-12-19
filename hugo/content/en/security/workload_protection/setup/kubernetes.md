@@ -58,7 +58,7 @@ Use the following instructions to enable Workload Protection.
           containerImage:
             enabled: true
 
-            # Uncomment the following line if you are using Google Kubernetes Engine (GKE) or Amazon Elastic Kubernetes (EKS)
+            # Uncomment the following line on containerd nodes, such as those of Google Kubernetes Engine (GKE) and Amazon Elastic Kubernetes Service (EKS)
             # uncompressedLayersSupport: true
 
           # Enables Host Vulnerability Management
@@ -101,9 +101,6 @@ Use the following instructions to enable Workload Protection.
       sbom:
         containerImage:
           enabled: true
-
-          # Uncomment the following line if you are using Google Kubernetes Engine (GKE) or Amazon Elastic Kubernetes (EKS)
-          # uncompressedLayersSupport: true
 
         # Enables Host Vulnerability Management
         host:
@@ -155,8 +152,6 @@ helm install datadog-operator datadog/datadog-operator --set clusterRole.allowCr
                   - name: DD_COMPLIANCE_CONFIG_ENABLED
                     value: "true"
                   - name: DD_COMPLIANCE_CONFIG_HOST_BENCHMARKS_ENABLED
-                    value: "true"
-                  - name: DD_SBOM_CONTAINER_IMAGE_USE_MOUNT
                     value: "true"
               [...]
 
