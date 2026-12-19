@@ -38,7 +38,7 @@ Configure statuses for each incident type so responders can track the steps in t
 **Completed**
 : All post-incident work is complete. Use this optional category to track when follow-ups are done.
 
-{{< img src="/incident_response/incident_management/setup_and_configuration/settings_info_lifecycle.png" alt="Incident statuses grouped into Live, Resolved, and Completed categories, with Active marked as the declaration status." style="width:100%;" >}}
+{{< img src="/incident_response/incident_management/setup_and_configuration/settings_info_lifecycle.png" alt="Investigating and Monitoring listed under the Live category in Incident Settings." style="width:100%;" >}}
 
 ### Add a custom status
 
