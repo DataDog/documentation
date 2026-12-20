@@ -34,6 +34,7 @@ With Quality Monitoring, you can:
 - Detect delayed updates and unexpected row count behavior in your tables
 - Surface changes in column-level metrics such as null counts or uniqueness
 - Set up monitors using static thresholds or historical baselines
+- Profile a table to get column statistics and [recommended monitors][7]
 - Trace quality issues using lineage views that show upstream jobs and downstream impact
 - Explore end-to-end dependencies in [Lineage][1] to identify root causes and downstream impact
 
@@ -121,3 +122,4 @@ Column masking support varies by warehouse:
 [4]: https://docs.snowflake.com/en/user-guide/security-column-ddm-intro
 [5]: https://docs.cloud.google.com/bigquery/docs/column-data-masking-intro
 [6]: https://docs.aws.amazon.com/redshift/latest/dg/t_ddm.html
+[7]: /data_observability/quality_monitoring/table_profiling/
