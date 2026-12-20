@@ -8,6 +8,9 @@ further_reading:
 - link: "/pr_gates/"
   tag: "Documentation"
   text: "Learn about PR Gates"
+- link: "/cicd/features/pr_slack_notifications/"
+  tag: "Documentation"
+  text: "Get notified in Slack when CI fails on your pull request"
 ---
 
 PR comments are automated comments added by Datadog's [source code management integrations][10] to inform developers of issues detected in their code changes and, in certain cases, suggest remediation.
@@ -29,6 +32,8 @@ PR comments are enabled by default when first onboarding to [CI Visibility][7] i
 
 {{< img src="source_code_integration/ci-visibility-pr-comment.png" alt="PR Comment summarizing failed jobs detected by CI Visibility" style="width:100%;">}}
 
+To also get these failure details as a Slack message when CI fails on your pull request, turn on [PR Slack Notifications][14].
+
 To disable PR comments for CI Visibility:
 
 1. Open [{{< ui >}}CI/CD Optimization{{< /ui >}} > {{< ui >}}Settings{{< /ui >}} > {{< ui >}}Repositories{{< /ui >}}][12].
@@ -38,6 +43,8 @@ To disable PR comments for CI Visibility:
 1. Under {{< ui >}}General{{< /ui >}}, toggle {{< ui >}}PR Comments{{< /ui >}} off.
 
 The {{< ui >}}PR Comments{{< /ui >}} setting controls PR comments for both CI Visibility and Test Optimization.
+
+**Note**: Turning off PR comments for a repository also stops [PR Slack Notifications][14] for pull requests in that repository.
 
 ## PR comments for Code Security
 
@@ -72,3 +79,4 @@ To disable PR comments for Test Optimization, toggle {{< ui >}}PR Comments{{< /u
 [11]: /pr_gates
 [12]: https://app.datadoghq.com/ci/settings/ci-cd/repositories
 [13]: https://app.datadoghq.com/security/configuration/code-security/settings
+[14]: /cicd/features/pr_slack_notifications/
