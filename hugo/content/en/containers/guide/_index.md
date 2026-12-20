@@ -40,6 +40,12 @@ disable_toc: true
 {{< /whatsnext >}}
 
 {{< whatsnext desc="Operator guides:" >}}
+    {{< nextlink href="/containers/datadog_operator/advanced_install" >}}Install the Datadog Operator{{< /nextlink >}}
+    {{< nextlink href="/containers/datadog_operator/configuration" >}}Configure the Datadog Operator{{< /nextlink >}}
+    {{< nextlink href="/containers/datadog_operator/providers" >}}Configure providers with the Datadog Operator{{< /nextlink >}}
+    {{< nextlink href="/containers/datadog_operator/datadog_agent_profiles" >}}Manage multiple Agent configurations with Datadog Agent Profiles{{< /nextlink >}}
+    {{< nextlink href="/containers/datadog_operator/migration" >}}Migrate to the Datadog Operator from the Datadog Helm chart{{< /nextlink >}}
+    {{< nextlink href="/containers/datadog_operator/untaint_controller" >}}Delay scheduling on new nodes until the Agent is ready{{< /nextlink >}}
     {{< nextlink href="/containers/guide/datadogoperator_migration" >}}Migration to version 1.0 of the Datadog Operator{{< /nextlink >}}
     {{< nextlink href="/containers/guide/operator-eks-addon" >}}Installing the Datadog Agent on Amazon EKS with the Datadog Operator add-on{{< /nextlink >}}
 {{< /whatsnext >}}
