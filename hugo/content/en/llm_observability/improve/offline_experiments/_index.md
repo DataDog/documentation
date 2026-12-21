@@ -49,6 +49,9 @@ Agent Observability [Offline Experiments][1] supports the entire lifecycle of bu
 - Run and manage offline experiments
 - Compare results to evaluate impact
 
+{{< youtube id="8Ofb9215Xzw" title="Can a Cheaper LLM Deliver the Same Quality? Test with Datadog Agent Observability" >}}
+<br/>
+
 ## Set up offline experiments
 
 Follow the [Set Up and Use Agent Observability Offline Experiments][3] guide to install the SDK, configure credentials, create datasets, define tasks and evaluators, run offline experiments, and review results.

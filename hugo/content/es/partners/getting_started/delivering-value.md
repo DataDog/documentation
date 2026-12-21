@@ -74,7 +74,6 @@ Datadog ofrece varios canales a través de los cuales tú o tus clientes pueden 
 - integraciones, como:
   - [Slack][24]
   - [PagerDuty][25]
-  - [Flowdock][26]
   - [ServiceNow][27]
   - [Google Chat][28]
   - [Microsoft Teams][29]
@@ -168,7 +167,6 @@ Descubre cómo monitorizar el uso de clientes individuales y agregado de la plat
 [23]: /es/monitors/guide/prevent-alerts-from-monitors-that-were-in-downtime/
 [24]: /es/integrations/slack/?tab=slackapplication
 [25]: /es/integrations/pagerduty/
-[26]: /es/integrations/flowdock/
 [27]: /es/integrations/servicenow/
 [28]: /es/integrations/google_hangouts_chat/
 [29]: /es/integrations/microsoft_teams/

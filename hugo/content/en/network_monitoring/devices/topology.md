@@ -219,7 +219,7 @@ sudo -u dd-agent datadog-agent snmp walk <DEVICE_IP> 1.3.6.1.4.1.9.9.23
 
 ### Missing connections or links
 
-If your device is exposing topology data with LLDP or CDP but some of the connections are missing, verify that the {{< ui >}}Unmonitored Device{{< /ui >}} selection is off.
+If your device is exposing topology data with LLDP or CDP but some of the connections are missing, verify that the {{< ui >}}Unmonitored Device{{< /ui >}} selection is on (checked). Connections to unmonitored devices show only when this option is on.
 
 ### Unmonitored devices showing on map
 

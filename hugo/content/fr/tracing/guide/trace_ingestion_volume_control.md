@@ -15,7 +15,7 @@ title: Contrôle du volume d'ingestion avec le tracing distribué d'APM
 
 La [page Ingestion Control ][1] offre une visibilité granulaire sur la configuration de l'ingestion pour tous les services, dans l'agent et dans les SDK. Tous les [mécanismes d'ingestion][2] sont documentés publiquement et configurables.
 
-Avec la page Ingestion Control , vous disposez d'une visibilité totale et d'un contrôle complet sur votre volume de spans. Par conséquent, vous pouvez :
+Avec la page Ingestion Control , vous disposez d'une visibilité totale et d'un contrôle complet sur votre volume de spans. Par conséquent, vous pouvez :
 - Ingérer les données les plus pertinentes pour votre activité et vos objectifs d'observabilité.
 - Réduire les coûts réseau en évitant d'envoyer des données de trace inutilisées vers la plateforme Datadog.
 - Contrôler et gérer vos coûts globaux.
@@ -26,7 +26,7 @@ Avec la page Ingestion Control , vous disposez d'une visibilité totale et d'un 
 
 Si vous décidez de réduire le volume d'ingestion pour certains services, les **métriques de [requêtes, erreurs et latence][3]** (appelées métriques RED, pour Requests, Errors, and Duration) restent précises à 100 %, car elles sont calculées sur la base de 100 % du trafic de l'application, indépendamment de toute configuration d'échantillonnage. Ces métriques sont incluses lors de l'achat de Datadog APM. Afin de vous assurer d'avoir une visibilité totale sur le trafic de votre application, vous pouvez utiliser ces métriques pour repérer des erreurs potentielles sur un service ou une ressource, en créant des dashboards, des monitors et des SLO.
 
-**Remarque** : Si vos applications et services sont instrumentés avec des bibliothèques OpenTelemetry et que vous configurez l'échantillonnage au niveau du SDK et/ou au niveau du collecteur, les métriques APM sont basées par défaut sur l'ensemble de données **échantillonné**. Consultez [Ingestion Sampling with OpenTelemetry][4] pour plus d'informations.
+**Remarque** : Si vos applications et services sont instrumentés avec des bibliothèques OpenTelemetry et que vous configurez l'échantillonnage au niveau du SDK et/ou au niveau du collecteur, les métriques APM sont basées par défaut sur l'ensemble de données **échantillonné**. Consultez [Ingestion Sampling with OpenTelemetry][4] pour plus d'informations.
 
 <div class="alert alert-info">Pour calculer les métriques APM à partir de données OpenTelemetry non échantillonnées, placez le <a href="/opentelemetry/setup/collector_exporter/#span-metrics-connector"><code>span_metrics</code> connector</a> avant tout processeur d'échantillonnage. Le connecteur Datadog permet d'obtenir le même résultat dans les configurations existantes. Pour plus d'informations, consultez <a href="/opentelemetry/ingestion_sampling/">Ingestion Sampling with OpenTelemetry</a>.</div>
 
@@ -38,7 +38,7 @@ Les données de trace sont très répétitives, ce qui signifie que des échanti
 
 La réduction des taux d'échantillonnage d'ingestion impactera toute métrique de type **count**. Les métriques de type **Distribution**, par exemple les mesures `duration`, ne sont pas impactées car l'échantillonnage est principalement uniforme, la distribution des latences reste représentative du trafic.
 
-#### monitors {#monitors}
+#### Monitors {#monitors}
 
 Tout monitor de **métrique** utilisant des [métriques issues des spans](#metrics-from-spans) est impacté par la réduction du volume d'ingestion. Les monitors de métriques basés sur les métriques **trace.__** resteront précis, car ces métriques sont calculées sur la base de 100 % du trafic.
 
@@ -50,9 +50,9 @@ Pour évaluer l'état actuel de l'instrumentation des applications, utilisez la 
 
 ### Comprendre si vous respectez votre allocation d'ingestion mensuelle {#understanding-if-you-are-within-your-monthly-ingestion-allocation}
 
-Utilisez le KPI d'utilisation mensuelle de l'ingestion pour estimer votre utilisation par rapport à l'allocation mensuelle de 150 Go de spans ingérées par host APM (cette allocation est cumulée pour tous les hosts APM).
+Utilisez le KPI d'utilisation mensuelle de l'ingestion pour estimer votre utilisation par rapport à l'allocation mensuelle de 150 Go de spans ingérées par host APM (cette allocation est cumulée pour tous les hosts APM).
 
-{{< img src="/tracing/guide/trace_ingestion_volume_control/ingestion_overage.png" alt="KPI de dépassement d'ingestion affichant 170 pour cent de l'utilisation mensuelle estimée de 23,3 To mensuels disponibles sur l'ensemble de l'infrastructure" style="width:40%;" >}}
+{{< img src="/tracing/guide/trace_ingestion_volume_control/ingestion_overage.png" alt="KPI de dépassement d'ingestion affichant 170 pour cent de l'utilisation mensuelle estimée de 23,3 To mensuels disponibles sur l'ensemble de l'infrastructure" style="width:40%;" >}}
 
 ### Enquête avancée sur l'utilisation de l'APM {#advanced-apm-usage-investigation}
 
@@ -82,7 +82,7 @@ La colonne {{< ui >}}Configuration{{< /ui >}} vous indique si vos services sont 
 
 Pour réduire le volume d'ingestion au niveau de l'Agent, configurez `DD_APM_TARGET_TPS` (défini sur `10` par défaut) afin de réduire la part du volume d'échantillonnage en tête (head-based sampling). En savoir plus sur le [mécanisme d'échantillonnage par défaut][7].
 
-**Remarque** : cette option de configuration ne prend effet que lors de l'utilisation des **SDK Datadog**. Si l'ingestion OTLP dans l'Agent collecte des données provenant d'applications instrumentées avec OpenTelemetry, la modification de `DD_APM_TARGET_TPS` ne change pas les taux d'échantillonnage appliqués dans les SDK.
+**Remarque** : cette option de configuration ne prend effet que lors de l'utilisation des **SDK Datadog**. Si l'endpoint OTLP de l'Agent reçoit des données provenant d'applications instrumentées avec OpenTelemetry, la modification de `DD_APM_TARGET_TPS` ne change pas les taux d'échantillonnage appliqués dans les SDK.
 
 De plus, pour réduire le volume de traces [d'erreur][9] et [rares][10] :
 - Configurez `DD_APM_ERROR_TPS` pour réduire la part de l'échantillonnage des erreurs.
@@ -98,7 +98,7 @@ Si la raison principale de la majeure partie du volume d'ingestion est l'échant
 
 Cliquez sur le bouton {{< ui >}}Manage Ingestion Rate{{< /ui >}} pour configurer un taux d'échantillonnage pour le service. Sélectionnez la langue du service et le taux d'échantillonnage d'ingestion que vous souhaitez appliquer.
 
-**Remarque :** L'application doit être redéployée afin d'appliquer les modifications de configuration. Datadog recommande d'appliquer les modifications en définissant des [variables d'environnement][11].
+**Remarque :** L'application doit être redéployée afin d'appliquer les modifications de configuration. Datadog recommande d'appliquer les modifications en définissant des [variables d'environnement][11].
 
 ### Échantillonnage de traces avec OpenTelemetry {#trace-sampling-with-opentelemetry}
 
@@ -132,11 +132,11 @@ Plusieurs autres raisons d'ingestion sont affichées sur la page Ingestion Contr
 | `manual`             | Dans le code | Remplacement de la décision dans le code pour conserver ou supprimer un span et ses enfants.    | null |
 | `analytics`          | Agent et bibliothèques de tracing | [Mécanisme d'ingestion obsolète][16] qui échantillonne des spans individuels sans la trace complète.   | null                 |
 
-D'autres solutions peuvent également être à l'origine d'un volume de spans échantillonnées :
+D'autres solutions peuvent également être à l'origine d'un volume de spans échantillonnées :
 
-- `synthetics` et `synthetics-browser` : Les tests API et navigateur sont connectés à la trace générée par le test.
-- `rum` : Les requêtes provenant d'applications web et mobiles sont liées aux traces backend correspondantes.
-- `lambda` et `xray` : Traces générées à partir de fonctions AWS Lambda instrumentées avec des bibliothèques X-Ray ou Datadog.
+- `synthetics` et `synthetics-browser` : Les tests API et navigateur sont connectés à la trace générée par le test.
+- `rum` : Les requêtes provenant d'applications web et mobiles sont liées aux traces backend correspondantes.
+- `lambda` et `xray` : Traces générées à partir de fonctions AWS Lambda instrumentées avec des bibliothèques X-Ray ou Datadog.
 
 Consultez la [documentation relative aux mécanismes d'ingestion][2] pour en savoir plus sur les motifs d'ingestion.
 

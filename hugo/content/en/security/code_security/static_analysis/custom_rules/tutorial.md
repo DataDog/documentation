@@ -60,9 +60,7 @@ The tree-sitter query is shown below. It has three captures:
 
 Write the JavaScript code to report the violation. The code first fetch the captures (`func` and `funcName`), and then checks if the name of the function is different from `foo` and returns if true. Lastly, it reports a violation.
 
-Note that the `buildError` function 6th and 7th arguments are the severity and category.
-We support the following severity: `ERROR`, `WARNING`, `NOTICE` and `INFO`.
-We support the following categories: `BEST_PRACTICES`, `CODE_STYLE`, `ERROR_PRONE`, `PERFORMANCE` and `SECURITY`.
+The violation uses the severity and category set on the rule, so `buildError` doesn't take them as arguments.
 
 ```javascript
 function visit(query, filename, code) {
@@ -84,9 +82,7 @@ function visit(query, filename, code) {
     buildError(
       func.start.line, func.start.col,
       func.end.line, func.end.col,
-      "do not use bar as argument",
-      "WARNING",
-      "BEST_PRACTICES"
+      "do not use bar as argument"
     )
   )
 }

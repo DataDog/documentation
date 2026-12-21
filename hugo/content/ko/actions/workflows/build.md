@@ -7,23 +7,27 @@ algolia:
 aliases:
 - /ko/workflows/build
 - /ko/service_management/workflows/build
-description: Blueprints에서 워크플로를 생성하거나 AI 지원, 수동 구성, 드래그 앤 드롭 작업을 통해 사용자 지정 워크플로를 빌드하세요.
+description: Blueprints에서 워크플로를 생성하거나 AI 지원, 수동 구성, 드래그 앤 드롭 액션을 통해 사용자 지정 워크플로를 빌드하세요.
 disable_toc: false
 further_reading:
 - link: /getting_started/workflow_automation/
-  tag: 문서
+  tag: 설명서
   text: Workflow Automation 시작하기
 - link: /actions/actions_catalog
-  tag: 문서
-  text: Action Catalog에서 사용 가능한 작업 살펴보기
+  tag: 설명서
+  text: Action Catalog에서 사용 가능한 액션 살펴보기
 - link: /security/cloud_security_management/workflows
-  tag: 문서
+  tag: 설명서
   text: Workflow Automation을 통한 보안 워크플로 자동화하기
 - link: /actions/workflows/variables
-  tag: 문서
+  tag: 설명서
   text: 변수 및 파라미터
 title: 워크플로 빌드하기
 ---
+{{< site-region region="gov2" >}}
+<div class="alert alert-info">Workflow Automation은 선택한 Datadog 사이트에서 Preview로 제공됩니다({{< region-param key=dd_site_name >}}).</div>
+{{< /site-region >}}
+
 [Workflow Automation][1] 페이지에서 워크플로를 생성하거나 기존 워크플로를 편집할 수 있습니다. 이 페이지는 워크플로 소유자, 트리거 유형, 각 워크플로가 마지막으로 수정 및 실행된 날짜, 워크플로 게시 여부 등 기존 워크플로에 대한 정보를 안내합니다.
 - 워크플로 위로 마우스를 가져가면 워크플로 삭제, 복제, 권한 편집 옵션이 표시됩니다.
 - 본인이 생성한 워크플로만 확인하려면 {{< ui >}}My workflows{{< /ui >}}를 토글하세요.
@@ -79,7 +83,7 @@ Bits Chat을 사용하여 Datadog 내 어디에서나 워크플로를 생성할 
 
 1. 워크플로 트리거가 필요한 경우 {{< ui >}}Add Trigger{{< /ui >}}를 클릭합니다. 자세한 내용은 [워크플로 트리거][3]를 참조하세요.
 1. {{< ui >}}Add Step{{< /ui >}}을 클릭하여 워크플로에 단계를 추가합니다.
-1. 검색창에서 작업을 검색하거나 통합 및 관련 작업을 탐색하여 원하는 작업을 찾습니다. 작업을 클릭하여 워크플로 캔버스에 단계로 추가합니다.
+1. 검색창에서 액션을 검색하거나 통합 및 관련 액션을 탐색하여 원하는 액션을 찾습니다. 액션을 클릭하여 워크플로 캔버스에 단계로 추가합니다.
 1. 워크플로 캔버스에서 단계를 클릭하여 구성하거나 출력/컨텍스트 변수를 확인합니다. 출력 및 컨텍스트 변수에 대한 자세한 내용은 [컨텍스트 변수][14]를 참조하세요.
 1. 단계를 구성한 후 AI 아이콘 <i class="icon-bits-ai"></i> 또는 더하기 아이콘({{< ui >}}\+{{< /ui >}})을 클릭하여 다른 단계를 추가하거나 완료 후 워크플로를 저장합니다.
 1. 워크플로를 게시할 준비가 되면 {{< ui >}}Publish{{< /ui >}}를 클릭합니다. 게시된 워크플로는 워크플로 실행 횟수를 기준으로 비용이 발생합니다. 자세한 내용은 [Datadog 비용 페이지][4]를 참조하세요.
@@ -134,7 +138,7 @@ Bits Chat을 사용하여 Datadog 내 어디에서나 워크플로를 생성할 
 - PagerDuty
 - 이메일
 
-Notifications는 워크플로 편집기의 다음 위치 중 하나에서 구성됩니다.
+알림은 워크플로 편집기의 다음 위치 중 하나에서 구성됩니다.
 - 편집기 상단의 워크플로 이름을 클릭하여 워크플로 제목 팝오버를 열고 {{< ui >}}Notifications{{< /ui >}} 섹션으로 스크롤하세요.
 - 편집기 오른쪽 상단 모서리의 {{< ui >}}cog icon{{< /ui >}}을 클릭하고 {{< ui >}}Edit permissions{{< /ui >}}를 선택하세요. {{< ui >}}Notifications{{< /ui >}} 섹션은 모달 하단에 있습니다.
 
@@ -179,12 +183,12 @@ Notifications는 워크플로 편집기의 다음 위치 중 하나에서 구성
 
 ## 조건 충족 시점까지 대기 {#wait-until-condition}
 
-일부 작업에서는 워크플로에서 단계를 '완료'로 표시하고 계속 진행하기 전에 충족해야 하는 조건을 추가할 수 있습니다.
+일부 액션에서는 워크플로에서 단계를 '완료'로 표시하고 계속 진행하기 전에 충족해야 하는 조건을 추가할 수 있습니다.
 
 조건을 추가하려면 다음 단계를 따르세요.
 1. 워크플로 캔버스에서 단계를 클릭합니다.
 1. {{< ui >}}Wait until condition{{< /ui >}} 섹션에서 드롭다운을 사용하여 사전 구성된 조건을 선택하거나 {{< ui >}}Configure custom wait condition{{< /ui >}}을 선택하여 조건을 직접 추가합니다.
-   - 사용 가능한 사전 구성된 조건 목록은 작업에 따라 다릅니다.
+   - 사용 가능한 사전 구성된 조건 목록은 액션에 따라 다릅니다.
    - 조건문 변수는 문자열, 숫자, 불리언, 단계 출력 변수일 수 있습니다.
    - 사용자 지정 조건문에는 현재 단계의 출력 변수만 사용할 수 있습니다.
 1. 워크플로의 최대 대기 시간을 입력합니다. 정해진 시간 내에 조건이 충족되지 않으면 단계가 실패합니다.
@@ -205,7 +209,7 @@ API를 사용하여 작업을 수행하려면 [Workflow Automation API 문서][1
 
 {{< partial name="whats-next/whats-next.html" >}}
 
-<br>질문이나 피드백이 있으신가요? [Datadog 커뮤니티 슬랙][10]의 **#workflows** 채널에 참여하세요.
+<br>질문이나 피드백이 있으신가요? [Datadog Community Slack][10]의 **#workflows** 채널에 참여하세요.
 
 [1]: https://app.datadoghq.com/workflow
 [2]: https://handlebarsjs.com/guide/expressions.html#expressions

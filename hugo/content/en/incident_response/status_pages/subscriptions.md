@@ -1,13 +1,19 @@
 ---
 title: Subscriptions
-description: Let visitors subscribe to status page updates by email, Slack, Microsoft Teams, or an RSS or Atom feed, and manage subscribers.
+description: Let visitors subscribe to status page updates by email, Slack, Microsoft Teams, webhook, or an RSS or Atom feed, and manage subscribers.
 further_reading:
 - link: "/incident_response/status_pages/"
   tag: "Documentation"
   text: "Datadog Status Pages"
+- link: "/events/"
+  tag: "Documentation"
+  text: "Event Management"
+- link: "/incident_response/on-call/"
+  tag: "Documentation"
+  text: "Datadog On-Call"
 ---
 
-Status page visitors can subscribe to updates by email, Slack, Microsoft Teams, or an RSS or Atom feed. Each subscription type is turned on or off independently for each status page. When a notice or scheduled maintenance is published with **Notify subscribers** enabled, email, Slack, and Microsoft Teams subscribers receive updates for the components they follow.
+Status page visitors can subscribe to updates by email, Slack, Microsoft Teams, webhook, or an RSS or Atom feed. Each subscription type is turned on or off independently for each status page. When a notice or scheduled maintenance is published with **Notify subscribers** enabled, email, Slack, Microsoft Teams, and webhook subscribers receive updates for the components they follow.
 
 When more than one subscription type is enabled, clicking **Subscribe** on the published page opens a modal with a tab for each enabled type.
 
@@ -163,6 +169,121 @@ Status page owners can review subscribers in the status page settings. For a pub
 
 A subscription is **Active** while Datadog delivers updates to it. If Datadog can't deliver updates to the URL, for example because the workflow was deleted or turned off, the subscription is marked **Undeliverable** and stops receiving updates. To resume updates, remove the subscription from the list, then subscribe again with a working URL.
 
+## Webhook subscriptions
+
+Visitors can subscribe an HTTPS endpoint to status page updates, for example, to feed them into their own tools or into Datadog Event Management (see [Send updates to Datadog](#send-updates-to-datadog)). Datadog sends a JSON `POST` request to the endpoint for each update to the components it follows.
+
+### Enable webhook subscriptions
+
+1. From your status page, click **Settings**, then select **Webhook** under **Subscriptions**.
+1. Turn on the **Enable webhook subscriptions** toggle.
+1. Click **Save**.
+
+### Subscribe with a webhook
+
+From a published page with webhook subscriptions enabled:
+
+1. Click **Subscribe** and open the **Webhook** tab.
+1. In **Webhook URL**, enter the endpoint URL. It must use HTTPS and resolve to a public address.
+1. In **Email Address**, enter an email address to confirm the subscription and to receive alerts if updates can't be delivered. On **private** status pages, the address must match the page's email rules.
+1. (Optional) Select **Subscribe to specific services** to choose individual components, or leave it cleared to follow the entire page.
+1. Click **Subscribe**, then click the confirmation link sent to the email address. Updates start after the subscription is confirmed.
+
+A URL can be subscribed to a page only once. Microsoft Teams workflow URLs aren't accepted. Use [Microsoft Teams subscriptions](#microsoft-teams-subscriptions) instead. On **internal** status pages, users must be logged in to the same Datadog organization to subscribe.
+
+### Send updates to Datadog
+
+To track a status page's degradations and maintenance in [Event Management][4], subscribe to the page with a webhook that points to your Event Management intake URL. You can subscribe to any status page that has webhook subscriptions enabled, including status pages hosted by other organizations. Events go to the organization that owns the API key in the URL.
+
+Use this URL as the **Webhook URL**:
+
+```text
+https://event-management-intake.<DATADOG_SITE>/api/v2/events/webhook?dd-api-key=<DATADOG_API_KEY>&integration_id=status-pages
+```
+
+- `<DATADOG_SITE>`: Your [Datadog site][5], for example, `datadoghq.com`.
+- `<DATADOG_API_KEY>`: An [API key][6] from the Datadog organization that receives the events. If the key is revoked, deliveries fail, and after three consecutive failures the subscription is marked **Undeliverable** (see [Delivery and retries](#delivery-and-retries)).
+
+To send Pages to a [Datadog On-Call][7] Team, add `&oncall_team=<TEAM_HANDLE>` to the URL, where `<TEAM_HANDLE>` is the team's handle. Events with an `error` or `warn` status send a Page to the Team. Events with an `ok` status, such as a resolved degradation or scheduled maintenance at any stage, don't send a Page: they resolve the Team's open Pages for the same notice. To limit Pages to the components the Team owns, select **Subscribe to specific services**.
+
+Events with `source:status_pages` appear in the [Event Explorer][8] within a few minutes of each update. To check the setup, publish a test notice with **Notify subscribers** enabled on a dedicated test status page. On a live page, the test notice reaches every email, Slack, Microsoft Teams, and webhook subscriber.
+
+Each event:
+
+- Uses the notice title as its title and the update message as its message.
+- Links to the notice on the status page.
+- Is tagged with `status_page_id`, `status_page_notice_id`, `status_page_notice_type`, and `status_page_component:<COMPONENT_NAME>` for each affected component.
+- Shares an aggregation key with the other events for the same notice, so Event Management groups all updates for a notice together.
+
+The event status depends on the update:
+
+| Update | Event status |
+| ------ | ------------ |
+| Degradation with a component in `partial_outage` or `major_outage` | `error` |
+| Degradation update where all listed components are `operational` | `ok` |
+| Any other open degradation, for example one whose components are only `degraded`, or a new one whose components are all `operational` | `warn` |
+| Resolved degradation | `ok` |
+| Scheduled maintenance, at any stage | `ok` |
+
+### Webhook payload
+
+For example, a new degradation sends:
+
+```json
+{
+  "event_type": "degradation.created",
+  "event_timestamp": "2026-10-19T14:05:00Z",
+  "page": {
+    "id": "7c1f0e52-3b4a-4d8e-9a61-2f5d8b0c4e17",
+    "name": "Acme Status",
+    "url": "https://status.acme.com"
+  },
+  "notice": {
+    "id": "b3a9d6f4-81c2-4e0b-a7d5-9c64e1f2a038",
+    "type": "degradation",
+    "title": "Elevated API error rates",
+    "status": "investigating",
+    "description": "We are seeing elevated error rates on the public API. We are investigating.",
+    "components_affected": [
+      {
+        "id": "0d8f2c63-a1e4-4b97-9c35-6e7a4b1d8f20",
+        "name": "API",
+        "status": "partial_outage"
+      }
+    ],
+    "published_at": "2026-10-19T14:05:00Z"
+  },
+  "manage_url": "https://status.acme.com/subscriptions/manage#<TOKEN>",
+  "unsubscribe_url": "https://status.acme.com/subscriptions/unsubscribe#<TOKEN>"
+}
+```
+
+| Field | Description |
+| ----- | ----------- |
+| `event_type` | `degradation.created`, `degradation.updated`, `degradation.resolved`, `maintenance.scheduled`, `maintenance.updated`, `maintenance.schedule_changed`, `maintenance.canceled`, or `maintenance.completed`. |
+| `event_timestamp` | When the notice was last changed. |
+| `page` | The status page `id`, `name`, and `url`. |
+| `notice.type` | `degradation` or `maintenance`. |
+| `notice.status` | For degradations: `investigating`, `identified`, `monitoring`, or `resolved`. For maintenance: `scheduled`, `in_progress`, `completed`, or `canceled`. |
+| `notice.description` | The message of the update. Omitted when the update has no message. |
+| `notice.components_affected` | Each affected component's `id`, `name`, and `status`: `operational`, `degraded`, `partial_outage`, `major_outage`, or `maintenance`. |
+| `notice.start`, `notice.end` | Maintenance only. The scheduled window. |
+| `notice.previous_start`, `notice.previous_end` | `maintenance.schedule_changed` only. The window before it moved. |
+| `notice.published_at` | When the notice was first published. |
+| `manage_url`, `unsubscribe_url` | Links to change the followed components or cancel the subscription. Anyone with these links can manage the subscription, so don't store them where others can read them. |
+
+### Delivery and retries
+
+Webhooks are sent from your Datadog site. If a subscriber's endpoint restricts incoming traffic by IP address, they need to allowlist the addresses listed under `webhooks` at `https://ip-ranges.`{{< region-param key="dd_site" code="true" >}}.
+
+Requests have a `Content-Type: application/json` header. A delivery succeeds when the endpoint returns a `2xx` response within 10 seconds. Timeouts and `5xx` responses are retried with backoff. Other responses, such as `4xx`, are not retried.
+
+After three consecutive failed deliveries, the subscription is marked **Undeliverable**, stops receiving updates, and Datadog emails the subscription's email address. To resume updates, fix the endpoint, then subscribe again with the same URL.
+
+### Manage subscriptions
+
+Status page owners can review subscribers under **Settings** > **Subscriptions** > **Webhook**. The list shows each subscription's URL, components, subscription date, and status (**Active** or **Undeliverable**). To remove subscribers, select one or more rows and click **Unsubscribe**.
+
 ## RSS and Atom feeds
 
 Public status pages can publish their notice history as an RSS 2.0 or Atom feed. Visitors subscribe in any feed reader and receive new notices and updates.
@@ -197,3 +318,8 @@ Each feed entry corresponds to a notice published on the page and includes the n
 [1]: /account_management/org_settings/smtp_configuration
 [2]: /incident_response/status_pages/#publish-your-status-page
 [3]: /incident_response/status_pages/#set-a-custom-domain
+[4]: /events/
+[5]: /getting_started/site/
+[6]: https://app.datadoghq.com/organization-settings/api-keys
+[7]: /incident_response/on-call/
+[8]: https://app.datadoghq.com/event/explorer?query=source%3Astatus_pages
