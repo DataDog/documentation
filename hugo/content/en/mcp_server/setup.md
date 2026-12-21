@@ -154,7 +154,7 @@ If the directory connector is not available to you, you can add Datadog as a [cu
 
 {{% tab "Claude Code" %}}
 
-Install the Datadog plugin from the [official Anthropic Plugin Marketplace][1]. The plugin packages the Datadog MCP Server with bundled skills. It requires Claude Code v2.1.271 or later. For more details, see the [plugin repository][2].
+Install the [Datadog plugin][1] from the official Anthropic Plugin Marketplace. The plugin packages the Datadog MCP Server with bundled skills. It requires Claude Code v2.1.271 or later. For more details, see the [plugin repository][2].
 
 **Note**: If you previously installed the Datadog MCP Server manually, remove it from your Claude Code configuration to avoid conflicts. Run `/mcp` to find it, then restart Claude Code.
 
