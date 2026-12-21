@@ -42,6 +42,9 @@ menu:
     - name: Log Management
       identifier: log_management_heading
       weight: 14000000
+    - name: Bring Your Own Cloud
+      identifier: byoc_heading
+      weight: 14500000
     - name: Administration
       identifier: administration_heading
       weight: 15000000
@@ -1834,6 +1837,31 @@ menu:
       identifier: bits_ai_bits_security_analyst
       parent: bits_ai
       weight: 10
+    - name: Setup
+      url: bits_ai/bits_security_analyst/configure
+      identifier: bits_security_analyst_configure
+      parent: bits_ai_bits_security_analyst
+      weight: 1001
+    - name: Investigate Signals
+      url: bits_ai/bits_security_analyst/investigate_signals
+      identifier: bits_security_analyst_investigate_signals
+      parent: bits_ai_bits_security_analyst
+      weight: 1002
+    - name: Knowledge Sources
+      url: bits_ai/bits_security_analyst/knowledge_sources
+      identifier: bits_security_analyst_knowledge_sources
+      parent: bits_ai_bits_security_analyst
+      weight: 1003
+    - name: Respond
+      url: bits_ai/bits_security_analyst/respond
+      identifier: bits_security_analyst_respond
+      parent: bits_ai_bits_security_analyst
+      weight: 1004
+    - name: API and MCP
+      url: bits_ai/bits_security_analyst/mcp_api
+      identifier: bits_security_analyst_mcp_api
+      parent: bits_ai_bits_security_analyst
+      weight: 1005
     - name: Bits AI Settings
       url: bits_ai/bits_settings
       identifier: bits_ai_settings
@@ -2175,9 +2203,14 @@ menu:
       weight: 10
       parent: alerting
       identifier: monitor_quality
+    - name: Baseline Monitors
+      url: monitors/baseline_monitors/
+      weight: 11
+      parent: alerting
+      identifier: monitor_baseline_monitors
     - name: Guides
       url: monitors/guide/
-      weight: 11
+      weight: 12
       parent: alerting
       identifier: alerting_guide
     - name: Service Level Objectives
@@ -5331,12 +5364,11 @@ menu:
       identifier: tracing_troubleshooting_go_instrumentation
       parent: tracing_troubleshooting
       weight: 1411
-    - name: BYOC APM
+    - name: BYOC for APM
       url: byoc-apm/
-      pre: upload-wui
-      parent: apm_heading
+      parent: byoc
       identifier: byoc_apm
-      weight: 15000
+      weight: 2
     - name: Continuous Profiler
       url: profiler/
       pre: profiling-1
@@ -5832,6 +5864,11 @@ menu:
       identifier: data_catalog
       parent: data_observability_heading
       weight: 65000
+    - name: Data Products, Domains, and Glossary
+      url: data_observability/data_products
+      identifier: data_products
+      parent: data_catalog
+      weight: 1
     - name: Lineage
       url: data_observability/lineage
       pre: data-observability-wui
@@ -6046,6 +6083,11 @@ menu:
       identifier: jobs_monitoring_azure_data_factory
       parent: data_jobs
       weight: 660000
+    - name: Fivetran
+      url: integrations/fivetran/#job-monitoring
+      identifier: jobs_monitoring_fivetran
+      parent: data_jobs
+      weight: 670000
     - name: Custom Jobs (OpenLineage)
       url: data_observability/jobs_monitoring/openlineage
       identifier: openlineage_integrations
@@ -6288,11 +6330,16 @@ menu:
       parent: llm_obs
       identifier: llm_obs_lapdog
       weight: 8
+    - name: MCP Servers
+      url: llm_observability/mcp_server_observability
+      parent: llm_obs
+      identifier: llm_obs_mcp_server_observability
+      weight: 9
     - name: Guides
       url: llm_observability/guide/
       parent: llm_obs
       identifier: llm_obs_guide
-      weight: 9
+      weight: 10
     - name: GPU Monitoring
       url: gpu_monitoring/
       pre: gpu-monitoring-wui
@@ -7118,51 +7165,56 @@ menu:
       parent: feature_flags_concepts
       identifier: feature_flags_concepts_permissions
       weight: 315
+    - name: Rollout Step Durations
+      url: feature_flags/concepts/rollout_durations
+      parent: feature_flags_concepts
+      identifier: feature_flags_concepts_rollout_durations
+      weight: 316
     - name: Saved Filters
       url: feature_flags/concepts/saved_filters
       parent: feature_flags_concepts
       identifier: feature_flags_concepts_saved_filters
-      weight: 316
+      weight: 317
     - name: Scheduled Rollouts
       url: feature_flags/concepts/scheduled_rollouts
       parent: feature_flags_concepts
       identifier: feature_flags_concepts_scheduled_rollouts
-      weight: 317
+      weight: 318
     - name: Stale Flags
       url: feature_flags/concepts/stale_flags
       parent: feature_flags_concepts
       identifier: feature_flags_concepts_stale_flags
-      weight: 318
+      weight: 319
     - name: Subject Authorization
       url: feature_flags/concepts/subject_authorization
       parent: feature_flags_concepts
       identifier: feature_flags_concepts_subject_authorization
-      weight: 319
+      weight: 320
     - name: Targeting Attributes
       url: feature_flags/concepts/targeting_attributes
       parent: feature_flags_concepts
       identifier: feature_flags_concepts_targeting_attributes
-      weight: 320
+      weight: 321
     - name: Targeting Rules and Filters
       url: feature_flags/concepts/targeting_rules
       parent: feature_flags_concepts
       identifier: feature_flags_concepts_targeting_rules
-      weight: 321
+      weight: 322
     - name: Traffic Splitting and Randomization
       url: feature_flags/concepts/traffic_splitting
       parent: feature_flags_concepts
       identifier: feature_flags_concepts_traffic_splitting
-      weight: 322
+      weight: 323
     - name: Variants and Flag Types
       url: feature_flags/concepts/variants_and_flag_types
       parent: feature_flags_concepts
       identifier: feature_flags_concepts_variants
-      weight: 323
+      weight: 324
     - name: Workflow Automation
       url: feature_flags/concepts/workflow_automation
       parent: feature_flags_concepts
       identifier: feature_flags_concepts_workflow_automation
-      weight: 324
+      weight: 325
     - name: Use Cases
       url: feature_flags/use_cases
       parent: feature_flags
@@ -7531,21 +7583,26 @@ menu:
       parent: observability_pipelines_sources
       identifier: observability_pipelines_sources_splunk_tcp
       weight: 223
+    - name: SQL Server
+      url: observability_pipelines/sources/sql_server/
+      parent: observability_pipelines_sources
+      identifier: observability_pipelines_sources_sql_server
+      weight: 224
     - name: Sumo Logic Hosted Collector
       url: observability_pipelines/sources/sumo_logic/
       parent: observability_pipelines_sources
       identifier: observability_pipelines_sources_sumo_logic
-      weight: 224
+      weight: 225
     - name: Syslog
       url: observability_pipelines/sources/syslog/
       parent: observability_pipelines_sources
       identifier: observability_pipelines_sources_syslog
-      weight: 225
+      weight: 226
     - name: WebSocket
       url: observability_pipelines/sources/websocket/
       parent: observability_pipelines_sources
       identifier: observability_pipelines_sources_websocket
-      weight: 226
+      weight: 227
     - name: Processors
       url: observability_pipelines/processors/
       parent: observability_pipelines
@@ -7703,7 +7760,7 @@ menu:
       weight: 404
     - name: Azure Storage
       identifier: observability_pipelines_azure_storage
-      url: observability_pipelines/destinations/azure_storage/
+      url: observability_pipelines/destinations/datadog_archives/azure_storage/
       parent: observability_pipelines_destinations
       weight: 405
     - name: ClickHouse
@@ -7723,10 +7780,10 @@ menu:
       weight: 408
     - name: Datadog Archives
       identifier: observability_pipelines_destinations_datadog_archives
-      url: observability_pipelines/destinations/datadog_archives/
+      url: observability_pipelines/destinations/datadog_archives/amazon_s3/
       parent: observability_pipelines_destinations
       weight: 410
-    - name: Datadog BYOC Logs
+    - name: Datadog BYOC for Logs
       url: observability_pipelines/destinations/datadog_byoc_logs/
       parent: observability_pipelines_destinations
       identifier: observability_pipelines_datadog_byoc_logs
@@ -7748,7 +7805,7 @@ menu:
       weight: 414
     - name: Google Cloud Storage
       identifier: observability_pipelines_google_cloud_storage
-      url: /observability_pipelines/destinations/google_cloud_storage/
+      url: observability_pipelines/destinations/datadog_archives/google_cloud_storage/
       parent: observability_pipelines_destinations
       weight: 415
     - name: Google Pub/Sub
@@ -8262,12 +8319,17 @@ menu:
       parent: log_troubleshooting
       identifier: log_troubleshooting_live_tail
       weight: 1201
-    - name: BYOC Logs
+    - name: BYOC
       pre: upload-wui
+      url: byoc/
+      parent: byoc_heading
+      identifier: byoc
+      weight: 10000
+    - name: BYOC for Logs
       url: byoc-logs/
-      parent: log_management_heading
+      parent: byoc
       identifier: cloudprem
-      weight: 30000
+      weight: 1
     - name: Introduction
       url: /byoc-logs/introduction/
       parent: cloudprem
@@ -8298,7 +8360,7 @@ menu:
       parent: cloudprem
       identifier: cloudprem_install
       weight: 3
-    - name: AWS EKS
+    - name: Amazon EKS
       url: /byoc-logs/install/aws_eks
       parent: cloudprem_install
       identifier: cloudprem_aws_eks
@@ -8363,6 +8425,11 @@ menu:
       parent: cloudprem_configure
       identifier: cloudprem_configure_lambda
       weight: 504
+    - name: Metastore Read Replicas
+      url: /byoc-logs/configure/metastore_read_replicas/
+      parent: cloudprem_configure
+      identifier: cloudprem_configure_metastore_read_replicas
+      weight: 505
     - name: Operate
       url: /byoc-logs/operate/
       parent: cloudprem
@@ -8423,6 +8490,21 @@ menu:
       parent: cloudprem
       identifier: cloudprem_guides
       weight: 10
+    - name: Query Logs with DDSQL
+      url: /byoc-logs/guides/query_logs_with_ddsql/
+      parent: cloudprem_guides
+      identifier: cloudprem_guides_ddsql
+      weight: 1001
+    - name: Query Logs with the Datadog MCP Server
+      url: /byoc-logs/guides/query_logs_with_mcp/
+      parent: cloudprem_guides
+      identifier: cloudprem_guides_mcp
+      weight: 1002
+    - name: Send OpenTelemetry Logs with Observability Pipelines
+      url: /byoc-logs/guides/send_otel_logs_observability_pipelines/
+      parent: cloudprem_guides
+      identifier: cloudprem_guides_otel
+      weight: 1003
     - name: Release Notes
       url: /byoc-logs/release_notes/
       parent: cloudprem
@@ -8730,6 +8812,11 @@ menu:
       parent: cloud_siem_respond_and_report
       identifier: siem_security_operational_metrics
       weight: 401
+    - name: Bits Security Analyst
+      url: bits_ai/bits_security_analyst
+      parent: cloud_siem
+      identifier: siem_bits_security_analyst
+      weight: 5
     - name: Guides
       url: security/cloud_siem/guide/
       parent: cloud_siem
@@ -8982,8 +9069,8 @@ menu:
       parent: csm
       identifier: csm_setup
       weight: 2
-    - name: Supported Deployment Types
-      url: security/cloud_security_management/setup/supported_deployment_types
+    - name: Coverage and Data Collection Methods
+      url: security/cloud_security_management/setup/coverage_data_collection_methods
       parent: csm_setup
       identifier: csm_setup_deployment_types
       weight: 100
@@ -10597,21 +10684,26 @@ menu:
       parent: pa_dashboard
       identifier: pa_dashboard_reporter_agent
       weight: 201
+    - name: Alerts
+      url: product_analytics/alerts/
+      parent: product_analytics
+      identifier: pa_alerts
+      weight: 3
     - name: Segments
       url: product_analytics/segmentation/
       parent: product_analytics
       identifier: pa_segmentation
-      weight: 3
+      weight: 4
     - name: Action Management
       url: product_analytics/action_management
       parent: product_analytics
       identifier: pa_action_management
-      weight: 4
+      weight: 5
     - name: Managing Profiles
       url: product_analytics/profiles
       parent: product_analytics
       identifier: pa_profiles
-      weight: 5
+      weight: 6
     - name: Identity Resolution
       url: product_analytics/profiles/identity_resolution
       parent: pa_profiles
@@ -10621,12 +10713,12 @@ menu:
       url: product_analytics/tracking_plans
       parent: product_analytics
       identifier: pa_tracking_plans
-      weight: 6
+      weight: 7
     - name: Data Collected
       url: product_analytics/data_collected
       parent: product_analytics
       identifier: pa_data_collected
-      weight: 7
+      weight: 8
     - name: Server-Side Events
       url: product_analytics/data_collected/server_side_events
       parent: pa_data_collected
@@ -10636,22 +10728,22 @@ menu:
       url: product_analytics/export_pipelines/
       parent: product_analytics
       identifier: pa_export_pipelines
-      weight: 8
+      weight: 9
     - name: Usability
       url: product_analytics/usability
       parent: product_analytics
       identifier: pa_usability
-      weight: 9
+      weight: 10
     - name: Guides
       url: product_analytics/guide/
       parent: product_analytics
       identifier: pa_guides
-      weight: 10
+      weight: 11
     - name: Troubleshooting
       url: product_analytics/troubleshooting/
       parent: product_analytics
       identifier: pa_troubleshooting
-      weight: 11
+      weight: 12
     - name: Experiments
       url: experiments/
       pre: experiment-wui
@@ -11065,6 +11157,11 @@ menu:
       url: account_management/governance_console/insights
       parent: account_management_governance_console
       weight: 1002
+    - name: Telemetry Rules
+      identifier: account_management_governance_console_telemetry_rules
+      url: account_management/governance_console/telemetry_rules/
+      parent: account_management_governance_console
+      weight: 1003
     - name: Multi-Factor Authentication
       identifier: account_management_mfa
       url: account_management/multi-factor_authentication/
@@ -11285,6 +11382,11 @@ menu:
       url: account_management/workload_identity_federation/
       parent: account_management
       weight: 19
+    - name: Custom OAuth Clients
+      identifier: account_management_custom_oauth_clients
+      url: account_management/custom_oauth_clients/
+      parent: account_management
+      weight: 20
     - name: Disaster Recovery
       url: disaster_recovery/
       pre: disaster-recovery-wui

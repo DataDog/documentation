@@ -8,7 +8,7 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { pathToFileURL } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { resolveWebsitesModulesPath } from "./websitesModulesPath";
 
 const ORIGINAL_ENV = { ...process.env };
@@ -25,6 +25,9 @@ describe("resolveWebsitesModulesPath", () => {
 
   beforeEach(() => {
     resetEnv();
+    // CI sets WEBSITES_MODULES_PATH, and the override beats every other
+    // source. Clear it so each test sets it only when it means to.
+    delete process.env.WEBSITES_MODULES_PATH;
     tmpRoot = mkdtempSync(join(tmpdir(), "websites-modules-test-"));
   });
 
@@ -122,5 +125,108 @@ describe("resolveWebsitesModulesPath", () => {
     expect(resolveWebsitesModulesPath(fakeAstroConfigUrl())).toBe(
       realpathSync(cachedModule),
     );
+  });
+
+  describe("pinned-version check", () => {
+    let warnSpy: ReturnType<typeof vi.spyOn>;
+
+    beforeEach(() => {
+      warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+      // The warning prints once per process; clear that state between cases.
+      delete (globalThis as Record<symbol, unknown>)[
+        Symbol.for("dd-docs.websitesModules.versionWarned")
+      ];
+    });
+
+    afterEach(() => {
+      warnSpy.mockRestore();
+    });
+
+    /** Writes the `hugo/go.mod` that `fakeAstroConfigUrl()` points at. */
+    function pinVersion(version: string) {
+      const goModPath = fileURLToPath(
+        new URL("../hugo/go.mod", fakeAstroConfigUrl()),
+      );
+      mkdirSync(join(goModPath, ".."), { recursive: true });
+      writeFileSync(
+        goModPath,
+        `require github.com/ddoghq/websites-modules ${version} // indirect\n`,
+      );
+    }
+
+    /** Seeds a complete cached module for `version` and returns its path. */
+    function cacheVersion(version: string): string {
+      const cacheDir = join(tmpRoot, "hugo-cache");
+      const cachedModule = join(
+        cacheDir,
+        "modules/filecache/modules/pkg/mod/github.com/ddoghq",
+        `websites-modules@${version}`,
+      );
+      mkdirSync(cachedModule, { recursive: true });
+      seedRequiredFiles(cachedModule);
+      process.env.HUGO_CACHEDIR = cacheDir;
+      return cachedModule;
+    }
+
+    it("warns when the pinned version isn't cached and another version is used", () => {
+      pinVersion("v1.4.340");
+      const olderModule = cacheVersion("v1.4.336");
+
+      expect(resolveWebsitesModulesPath(fakeAstroConfigUrl())).toBe(
+        realpathSync(olderModule),
+      );
+      expect(warnSpy).toHaveBeenCalledTimes(1);
+      const message = String(warnSpy.mock.calls[0][0]);
+      expect(message).toContain("v1.4.340");
+      expect(message).toContain("v1.4.336");
+    });
+
+    it("warns only once when the config loads more than once", () => {
+      pinVersion("v1.4.340");
+      cacheVersion("v1.4.336");
+
+      resolveWebsitesModulesPath(fakeAstroConfigUrl());
+      resolveWebsitesModulesPath(fakeAstroConfigUrl());
+
+      expect(warnSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it("doesn't warn when the pinned version is cached", () => {
+      pinVersion("v1.4.340");
+      cacheVersion("v1.4.336");
+      const pinnedModule = cacheVersion("v1.4.340");
+
+      expect(resolveWebsitesModulesPath(fakeAstroConfigUrl())).toBe(
+        realpathSync(pinnedModule),
+      );
+      expect(warnSpy).not.toHaveBeenCalled();
+    });
+
+    it("doesn't warn when WEBSITES_MODULES_PATH is set", () => {
+      pinVersion("v1.4.340");
+      seedRequiredFiles(tmpRoot);
+      process.env.WEBSITES_MODULES_PATH = tmpRoot;
+      isolateHugoCache();
+
+      expect(resolveWebsitesModulesPath(fakeAstroConfigUrl())).toBe(
+        realpathSync(tmpRoot),
+      );
+      expect(warnSpy).not.toHaveBeenCalled();
+    });
+
+    it("warns when it falls back to the sibling checkout", () => {
+      pinVersion("v1.4.340");
+      isolateHugoCache();
+      const sibling = fileURLToPath(
+        new URL("../../../../../../dd/websites-modules", fakeAstroConfigUrl()),
+      );
+      seedRequiredFiles(sibling);
+
+      expect(resolveWebsitesModulesPath(fakeAstroConfigUrl())).toBe(
+        realpathSync(sibling),
+      );
+      expect(warnSpy).toHaveBeenCalledTimes(1);
+      expect(String(warnSpy.mock.calls[0][0])).toContain("v1.4.340");
+    });
   });
 });

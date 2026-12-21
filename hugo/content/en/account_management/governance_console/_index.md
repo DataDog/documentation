@@ -19,10 +19,6 @@ further_reading:
   text: "Best practices for managing Datadog organizations at scale"
 ---
 
-{{< callout url="/help/" header="Get Started with Governance Console" >}}
-Governance Console is available for customers on an enterprise plan only. Request access by contacting support.
-{{< /callout >}}
-
 ## Overview
 
 Governance Console provides centralized configuration and governance for multi-team Datadog accounts. It offers a unified view of usage, adoption, and configuration across your Datadog deployment. Governance Console enforces policies, applies default configurations, and transforms your organization's activity into insights for optimization. 

@@ -13,7 +13,7 @@ further_reading:
   text: Autorisations des rôles Datadog
 - link: /account_management/rbac/mcp_access/
   tag: Documentation
-  text: Access Control pour le MCP
+  text: Access Control pour MCP
 title: Accès mobile et tiers
 ---
 ## Présentation {#overview}
@@ -25,9 +25,9 @@ Utilisez la page {{< ui >}}Mobile and Third-Party Access{{< /ui >}} sous [Organi
 ## Configuration {#setup}
 ### Autorisations {#permissions}
 
-Par défaut, les utilisateurs disposant du [rôle Datadog Admin][2] peuvent accéder à la page Accès mobile et tiers. Si votre organisation a défini des [rôles personnalisés][3], ajoutez votre utilisateur à tout rôle personnalisé disposant des autorisations `org_authorized_apps_read` et `org_authorized_apps_write`.
+Par défaut, les utilisateurs disposant du [rôle Datadog Admin][2] peuvent accéder à la page Accès mobile et tiers. Si votre organisation a défini des [rôles personnalisés][3], ajoutez votre utilisateur à tout rôle personnalisé disposant de l'autorisation {{< ui >}}Org Management{{< /ui >}} (`org_management`).
 
-Seuls les utilisateurs disposant du rôle Datadog Admin ou des autorisations `org_authorized_apps_read` et `org_authorized_apps_write` peuvent gérer les applications OAuth sur cette page, par exemple pour désactiver des applications ou révoquer l'accès OAuth d'un utilisateur.
+Seuls les utilisateurs disposant du rôle Datadog Admin ou de l'autorisation {{< ui >}}Org Management{{< /ui >}} (`org_management`) peuvent gérer les applications OAuth sur cette page, par exemple pour désactiver des applications ou révoquer l'accès OAuth d'un utilisateur.
 
 ### Activer {#enable}
 
@@ -65,7 +65,7 @@ Utilisez {{< ui >}}Automatically allow new scopes{{< /ui >}} pour choisir la man
 
 Pour l'application mobile Datadog, les périmètres requis sont toujours autorisés et ne peuvent pas être désactivés.
 
-Chaque client IA qui se connecte au Datadog MCP Server via OAuth, comme Claude Code, apparaît comme une application distincte. La suppression d'un périmètre pour un client IA bloque cette action via ce client, même si l'utilisateur est autorisé à l'effectuer ailleurs dans Datadog. Voir [Access Control pour le MCP][4].
+Chaque client IA qui se connecte au Datadog MCP Server via OAuth, comme Claude Code, apparaît comme une application distincte. Retirer un périmètre à un client IA bloque l'action correspondante via ce client, même si l'utilisateur est autorisé à l'effectuer ailleurs dans Datadog. Consultez [Access Control pour MCP][4].
 
 1. Sur la page {{< ui >}}Mobile and Third-Party Access{{< /ui >}}, cliquez sur une application pour ouvrir sa vue détaillée :
 

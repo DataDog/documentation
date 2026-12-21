@@ -7,20 +7,23 @@ aliases:
 description: Datadog Agent 내부에서 실행되는 프라이빗 액션 러너를 설치, 등록, 관리 및 업데이트하세요.
 disable_toc: false
 further_reading:
-- link: actions/private_actions/
+- link: /actions/private_actions/
   tag: 설명서
   text: Private Actions
-- link: actions/private_actions/enroll_runner
+- link: /actions/private_actions/enroll_runner
   tag: 설명서
   text: 등록 및 소유권
-- link: actions/private_actions/execution_policies
+- link: /actions/execution_policies
   tag: 설명서
-  text: Execution Policies
-- link: actions/private_actions/set_up_standalone
+  text: 실행 정책
+- link: /actions/private_actions/set_up_standalone
   tag: 설명서
   text: 독립형 프라이빗 액션 러너 설정하기
 title: Datadog Agent에서 프라이빗 액션 러너 설정하기
 ---
+{{< site-region region="gov,gov2" >}}<div class="alert alert-danger">Datadog Agent 러너는 <a href="/getting_started/site">Datadog 사이트</a>({{< region-param key="dd_site_name" >}})에서 지원되지 않습니다.</div>
+{{< /site-region >}}
+
 ## 개요 {#overview}
 
 새로 배포하는 경우 Datadog Agent에서 프라이빗 액션 러너를 실행하는 것을 권장합니다. 이미 Datadog Agent를 실행 중인 경우, 하나의 구성 플래그로 러너를 활성화하고 Agent 수명 주기 전반에 걸쳐 관리할 수 있습니다.
@@ -36,8 +39,8 @@ title: Datadog Agent에서 프라이빗 액션 러너 설정하기
 ## 전제 조건 {#prerequisites}
 
 - **Datadog Agent 7.81.0 이상**이 설치된 Linux 또는 Windows 호스트, 또는 **Datadog Operator v1.28.0 이상**이나 **Datadog Helm chart 3.231.6 이상**이 설치된 Kubernetes 클러스터
-- 조직에서 [Remote Configuration][2] 활성화
-- `https://{{< region-param key=dd_site >}}`의 Datadog에 대한 네트워크 액세스
+- 조직에 [Remote Configuration][2]이 활성화됨.
+- 네트워크를 통해 Datadog의 `https://{{< region-param key=dd_site >}}`에 접속할 수 있어야 함.
 
 ## 러너 설치 {#install-the-runner}
 
@@ -62,6 +65,8 @@ Fleet Automation 설치 절차는 모든 플랫폼에서 동일합니다.
 
 ### 수동 설치 {#manual-installation}
 
+다음 예시에서 `<DATADOG_SITE>`를 사용 중인 Datadog 사이트인 {{< region-param key=dd_site code="true" >}}으로 바꾸세요.
+
 {{< tabs >}}
 {{% tab "Linux" %}}
 Agent를 설치하거나 실행할 때 다음 환경 변수를 설정하세요. 호스트에서 프라이빗 액션 러너 설정은 `DD_PRIVATE_ACTION_RUNNER_*` 접두사를 사용합니다.
@@ -69,7 +74,7 @@ Agent를 설치하거나 실행할 때 다음 환경 변수를 설정하세요. 
 ```bash
 DD_API_KEY=<API_KEY> \
 DD_APP_KEY=<APP_KEY> \
-DD_SITE="{{< region-param key=dd_site >}}" \
+DD_SITE="<DATADOG_SITE>" \
 DD_PRIVATE_ACTION_RUNNER_ENABLED=true \
 DD_PRIVATE_ACTION_RUNNER_ACTIONS_ALLOWLIST=com.datadoghq.kubernetes.*,com.datadoghq.remoteaction.* \
 bash -c "$(curl -L https://install.datadoghq.com/scripts/install_script_agent7.sh)"
@@ -133,7 +138,7 @@ Helm 설정에서는 camelCase 형식의 `privateActionRunner.*` 키를 사용�
 ```yaml
 datadog:
   apiKeyExistingSecret: datadog-secret
-  site: {{< region-param key=dd_site >}}
+  site: <DATADOG_SITE>
   clusterName: <YOUR_CLUSTER_NAME>
   remoteConfiguration:
     enabled: true
@@ -208,14 +213,14 @@ metadata:
 spec:
   global:
     clusterName: <YOUR_CLUSTER_NAME>
-    site: {{< region-param key=dd_site >}}
+    site: <DATADOG_SITE>
     credentials:
       apiSecret:
         secretName: datadog-secret
         keyName: api-key
 ```
 
-매니페스트를 적용하세요.
+매니페스트를 적용합니다.
 
 ```bash
 kubectl apply -f datadog-agent.yaml
@@ -272,7 +277,7 @@ Datadog Agent에서 러너의 허용 목록을 편집하려면 다음 단계를 
 
 ### 비활성 러너 자동 삭제 {#automatic-deletion-of-inactive-runners}
 
-사용하지 않는 리소스를 확보하기 위해 Datadog은 35일 동안 활동이 없는 API 키만 사용하는(소유자가 없는) 구성의 노드 Agent 기반 프라이빗 액션 러너를 자동으로 삭제합니다. 이 자동 정리 기능은 소유자가 있는 러너나 Cluster Agent 러너에는 적용되지 않습니다.
+사용하지 않는 리소스를 확보하기 위해 Datadog은 API 키만 사용하는 소유자 없는 구성의 비활성 노드 Agent 기반 프라이빗 액션 러너를 자동으로 삭제합니다. 러너가 35일 동안 Datadog에 상태 확인을 보내지 않으면 비활성 상태로 간주됩니다. 이 자동 정리 기능은 소유자가 있는 러너나 Cluster Agent 러너에는 적용되지 않습니다.
 
 비활성 상태로 인해 러너가 삭제된 경우, 다시 시작하면 오류가 발생합니다. 설치 단계를 통해 러너를 다시 등록해야 합니다.
 
@@ -315,7 +320,7 @@ Datadog Agent를 최신 버전으로 업그레이드하세요. 러너는 Agent�
 sudo apt-get update && sudo apt-get install datadog-agent
 ```
 
-RHEL/CentOS의 경우
+RHEL/CentOS의 경우:
 
 ```bash
 sudo yum update datadog-agent
@@ -366,7 +371,7 @@ Restart-Service -Force datadogagent
        --set image.tag=latest
    ```
 
-   특정 버전을 고정할 수 있습니다. 사용 가능한 태그를 찾아보려면 [Docker Hub][1]을 사용하세요.
+   특정 버전을 고정할 수 있습니다. 사용 가능한 태그를 찾아보려면 [Docker Hub][1]를 사용하세요.
 
 1. `datadog-agent.yaml` 매니페스트에서 Agent 이미지 버전을 업데이트합니다.
 
@@ -438,7 +443,7 @@ terraform apply -var="datadog_api_key=<YOUR_API_KEY>" -var="datadog_app_key=<YOU
 [2]: /ko/remote_configuration
 [3]: https://app.datadoghq.com/fleet/install-agent/latest
 [4]: /ko/actions/connections/
-[5]: /ko/actions/private_actions/execution_policies/
+[5]: /ko/actions/execution_policies/
 [6]: https://app.datadoghq.com/actions/action-catalog
 [7]: /ko/actions/private_actions/reference/
 [8]: /ko/actions/private_actions/enroll_runner/

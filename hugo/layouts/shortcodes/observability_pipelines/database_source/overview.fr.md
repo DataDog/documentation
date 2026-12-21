@@ -1,0 +1,5 @@
+Les bases de données contiennent souvent un grand nombre d'enregistrements historiques, d'audit ou opérationnels. Pour de nombreux systèmes hérités, de planification des ressources d'entreprise (ERP) et basés sur l'Internet des objets, ces bases de données servent de couches de stockage pour des informations importantes. Les équipes dépendent souvent de ces enregistrements pour la surveillance, l'alerte et la création de dashboards dans leur outil de journalisation ou de sécurité préféré.
+
+Observability Pipelines {{ .Get "source" }} source{{ if eq (.Get "source") "MySQL" }} (inclut Amazon RDS et Amazon Aurora){{ end }} vous permet de vous connecter à votre base de données pour effectuer des requêtes sur les données des enregistrements et les traiter dans Observability Pipelines, ainsi que pour acheminer vos événements de log stockés sous forme d'enregistrements dans la base de données.
+
+**Remarque** : Observability Pipelines Worker ne peut exécuter que des requêtes SQL en lecture seule sur les bases de données prises en charge.

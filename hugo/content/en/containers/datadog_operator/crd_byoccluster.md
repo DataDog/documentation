@@ -10,7 +10,7 @@ further_reading:
     text: "Simplify BYOC cluster operations with Datadog Operator"
 ---
 
-To deploy and manage a BYOC Logs cluster and its Observability Pipelines Workers, use the Datadog Operator and `DatadogBYOCCluster` custom resource definition (CRD).
+To deploy and manage a BYOC for Logs cluster and its Observability Pipelines Workers, use the Datadog Operator and `DatadogBYOCCluster` custom resource definition (CRD).
 
 ## Prerequisites
 

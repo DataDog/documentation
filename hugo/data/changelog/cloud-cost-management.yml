@@ -334,3 +334,9 @@ entries:
     operations:
       - SearchCostRecommendations
     title: Add the cost recommendations aggregate endpoint
+  - change_type: modified
+    date: '2026-12-18'
+    link: https://github.com/DataDog/documentation/pull/43202
+    operations:
+      - SearchCostRecommendations
+    title: Remove the deprecated extra_fields from cost recommendations search

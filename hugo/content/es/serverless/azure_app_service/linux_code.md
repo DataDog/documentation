@@ -28,11 +28,22 @@ Si aún no lo ha hecho, instale la [integración de Datadog-Azure][10] para reco
 ### Instrumentación {#instrumentation}
 
 {{< tabs >}}
+{{% tab "Habilidad de Agent" %}}
+
+Pegue este prompt en su asistente de codificación, como Claude Code, Cursor o Codex, desde el directorio de su proyecto:
+
+{{< code-block lang="text" >}}
+Using the skill at https://github.com/datadog-labs/agent-skills/blob/main/dd-instrument-azure-serverless/SKILL.md, set up Datadog Serverless Monitoring for my Azure App Service web apps.
+{{< /code-block >}}
+
+La habilidad detecta cómo se despliega su aplicación web (Terraform, Bicep o ARM, o la CLI de Datadog) y agrega el sidecar `serverless-init` y el SDK de Datadog a su aplicación. Edita su código y configuración, pero no realiza el despliegue, y solicita confirmación antes de que la CLI de Datadog cambie los recursos activos. Debido a que la habilidad instala el SDK, omita [Configurar el rastreo de APM](#set-up-apm-tracing).
+
+{{% /tab %}}
 {{% tab "Datadog CLI" %}}
 
-Utilice la versión más reciente de [Datadog CLI][201] desde una consola autenticada con Azure (como [Azure Cloud Shell][203] o localmente después de ejecutar `az login` con [Azure CLI][202]).
+Utilice la [CLI de Datadog][201] más reciente desde un shell autenticado con Azure (como [Azure Cloud Shell][203] o localmente después de ejecutar `az login` con la [CLI de Azure][202]).
 
-Ejecute el siguiente comando para configurar el contenedor sidecar e instalar el SDK de Datadog con Single Step Instrumentation (versión preliminar):
+Ejecute el siguiente comando para configurar el contenedor sidecar e instalar el SDK de Datadog con Single Step Instrumentation (vista previa):
 
 ```shell
 export DD_API_KEY=<DATADOG_API_KEY>
@@ -40,11 +51,11 @@ export DD_SITE=<DATADOG_SITE>
 npx -y @datadog/datadog-ci@latest aas instrument -s <subscription-id> -g <resource-group-name> -n <app-service-name> --apm-enabled
 ```
 
-Establezca `DD_SITE` en {{< region-param key="dd_site" code="true" >}} (se establece de forma predeterminada en `datadoghq.com`). Utilice opciones como `--service`, `--env` y `--version` para Unified Service Tagging. Para todas las opciones, agregue `--help` al comando.
+Establezca `DD_SITE` en {{< region-param key="dd_site" code="true" >}} (se establece de forma predeterminada en `datadoghq.com`). Use flags como `--service`, `--env` y `--version` para Unified Service Tagging. Para todas las opciones, agregue `--help` al comando.
 
-**Single Step Instrumentation (versión preliminar)**: `--apm-enabled` instala automáticamente el SDK de Datadog, por lo que puede omitir la sección Configurar el rastreo de APM. Consulte [Compatibilidad con Single Step Instrumentation][204] para conocer los entornos de ejecución compatibles. Para acelerar los tiempos de implementación o administrar el SDK usted mismo, omita `--apm-enabled` e instálelo manualmente en la sección [Configurar el rastreo de APM](#set-up-apm-tracing).
+**Single Step Instrumentation (vista previa)**: `--apm-enabled` instala el SDK de Datadog automáticamente, por lo que puede omitir la sección Configurar el rastreo de APM. Consulte [Compatibilidad con Single Step Instrumentation][204] para conocer los entornos de ejecución compatibles. Para acelerar los tiempos de despliegue o administrar el SDK usted mismo, omita `--apm-enabled` e instálelo manualmente en la sección [Configurar el rastreo de APM](#set-up-apm-tracing).
 
-El comando `aas instrument` solo necesita ejecutarse una vez y su configuración persiste entre implementaciones. Para detener el rastreo automático o administrar el SDK de Datadog usted mismo, vuelva a ejecutar el comando sin `--apm-enabled`. Para dejar de enviar datos y eliminar toda la instrumentación de Datadog de esta aplicación web, ejecute `npx -y @datadog/datadog-ci@latest aas uninstrument` con los mismos especificadores.
+El comando `aas instrument` debe ejecutarse solo una vez y su configuración persiste en todos los despliegues. Para detener el rastreo automático o administrar el SDK de Datadog usted mismo, vuelva a ejecutar el comando sin `--apm-enabled`. Para dejar de enviar datos y eliminar toda la instrumentación de Datadog de esta aplicación web, ejecute `npx -y @datadog/datadog-ci@latest aas uninstrument` con los mismos especificadores.
 
 [201]: https://github.com/DataDog/datadog-ci#how-to-install-the-cli
 [202]: https://learn.microsoft.com/en-us/cli/azure/install-azure-cli
@@ -360,7 +371,7 @@ Ruta a la biblioteca de instrumentación cargada por el tiempo de ejecución de 
 
 ### Configurar el rastreo de APM {#set-up-apm-tracing}
 
-**Nota**: Omita esta sección si habilitó Single Step Instrumentation.
+**Nota**: Omita esta sección si habilitó Single Step Instrumentation o si realizó la configuración con la habilidad de Agent.
 
 Instale el SDK de Datadog para su lenguaje:
 
@@ -459,7 +470,7 @@ Para instrumentar una [ranura de implementación][801] en lugar de la aplicació
 {{< tabs >}}
 {{% tab "Datadog CLI" %}}
 
-Con la versión más reciente de [Datadog CLI][1], agregue la opción `--slot`. Utilice `--service`, `--env` y `--version` para establecer distintos valores de Unified Service Tagging para la ranura y agregue `--apm-enabled` para usar Single Step Instrumentation (versión preliminar).
+Con la versión más reciente de [Datadog CLI][1], agregue el flag `--slot`. Use `--service`, `--env` y `--version` para establecer valores distintos de Unified Service Tagging para la ranura, y agregue `--apm-enabled` para usar Single Step Instrumentation (vista previa).
 
 Para encontrar los nombres de sus ranuras de implementación, ejecute:
 

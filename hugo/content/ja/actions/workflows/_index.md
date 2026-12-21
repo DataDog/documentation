@@ -18,7 +18,7 @@ further_reading:
   text: Datadog Workflow Automation による有意義なアクションの自動化
 - link: https://www.datadoghq.com/blog/cloud-siem-cases/
   tag: ブログ
-  text: Datadog Cloud SIEM の Case Management を使用して、セキュリティシグナルを構造化された調査に変換します。
+  text: Datadog Cloud SIEM の Case Management を使用して、セキュリティシグナルを構造化された調査に変換する
 - link: https://www.datadoghq.com/blog/servicenow-datadog-incident-response
   tag: ブログ
   text: ServiceNow ITSM と Datadog を統合して、Incident Response を迅速化する
@@ -27,16 +27,16 @@ further_reading:
   text: Datadog Forms を使用して、エンジニアリング組織全体でフィードバックを行動に変える
 - link: https://www.datadoghq.com/blog/automate-end-to-end-processes-with-datadog-workflows/
   tag: ブログ
-  text: Automate end-to-end processes and quickly respond to events with Datadog Workflows
+  text: Datadog Workflows でエンドツーエンドのプロセスを自動化し、イベントに迅速に対応する
 - link: https://www.datadoghq.com/blog/automate-security-tasks-with-workflows-and-cloud-siem/
   tag: ブログ
   text: Datadog Workflows と Cloud SIEM で、一般的なセキュリティタスクを自動化し、脅威の先を行く
 - link: https://www.datadoghq.com/blog/soar/
   tag: ブログ
-  text: Datadog SOAR ワークフローを使用して、ID 保護、脅威の封じ込め、脅威インテリジェンスを自動化します
+  text: Datadog SOAR ワークフローを使用して、ID 保護、脅威の封じ込め、脅威インテリジェンスを自動化する
 - link: https://www.datadoghq.com/blog/azure-workflow-automation/
   tag: ブログ
-  text: Datadog Workflow Automation を使用して、Azure アプリケーションの問題を迅速に修復します
+  text: Datadog Workflow Automation を使用して、Azure アプリケーションの問題を迅速に修復する
 - link: https://www.datadoghq.com/blog/ai-assistant-workflows-apps/
   tag: ブログ
   text: Datadog の AI アシスタントを使用して、わずか数分でワークフローとアプリを構築
@@ -48,9 +48,13 @@ further_reading:
   text: 'Bits Agent Builder の紹介: アラート対応と修復のためのエージェントワークフローを構築する'
 - link: https://www.datadoghq.com/blog/build-datadog-workflows-ai-agents/
   tag: ブログ
-  text: Bits Chat または AI エージェントから Datadog ワークフローを構築および実行します。
+  text: Bits Chat または AI エージェントから Datadog ワークフローを構築および実行する
 title: Workflow Automation
 ---
+{{< site-region region="gov2" >}}
+<div class="alert alert-info">Workflow Automation は、選択した Datadog サイト ({{< region-param key=dd_site_name >}}) ではプレビュー版です。</div>
+{{< /site-region >}}
+
 {{< vimeo url="https://player.vimeo.com/progressive_redirect/playback/852419580/rendition/1080p/file.mp4?loc=external&signature=fb7ae8df018e24c9f90954f62ff3217bc1b904b92e600f3d3eb3f5a9d143213e" poster="/images/poster/workflow_automation.png" >}}
 
 Datadog Workflow Automation を使用して、エンドツーエンドのプロセスをオーケストレーションおよび自動化できます。インフラストラクチャーやツールに接続する[アクション][1]で構成されるワークフローを構築します。これらのアクションはデータ操作や論理演算も実行できるため、分岐、判断、データ操作を含む複雑なフローを構築できます。
@@ -61,7 +65,7 @@ Datadog Workflow Automation は、HTTP アクションや JavaScript データ�
 
 ## ブループリントから始める {#start-with-blueprints}
 
-Datadog は、すぐに使える[ブループリント][2]の形で、あらかじめ構成されたワークフローを提供します。多数のブループリントが、インシデント管理、DevOps、変更管理、セキュリティ、対処に関するプロセスの構築を支援します。
+Datadog は、すぐに使える[ブループリント][2]の形で、あらかじめ構成されたワークフローを提供します。多数のブループリントが、インシデント管理、DevOps、変更管理、セキュリティ、修復に関するプロセスの構築を支援します。
 
 ## 重要なタスクを自動化する{#automate-critical-tasks}
 
@@ -69,7 +73,7 @@ Datadog は、すぐに使える[ブループリント][2]の形で、あらか�
 
 ## Workflows Overview ダッシュボード{#workflows-overview-dashboard}
 
-Workflows Overview ダッシュボードでは、Datadog のワークフローと実行の概要を把握できます。ダッシュボードを見つけるには、[ダッシュボードリスト][3]に移動して `Workflows Overview` を検索します。
+Workflows Overview ダッシュボードにより、Datadog のワークフローと実行の概要を把握できます。ダッシュボードを見つけるには、[ダッシュボードリスト][3]に移動して `Workflows Overview` を検索します。
 
 {{< img src="actions/workflows/workflows-dashboard.png" alt="Workflows Overview ダッシュボード" style="width:100%;" >}}
 
@@ -77,11 +81,11 @@ Workflows Overview ダッシュボードでは、Datadog のワークフロー�
 
 以下は、構築可能なワークフローの例です。
 - Auto Scaling Group の重要なメトリクスを追跡するモニターがアラート状態になったときに、AWS Auto Scaling Group のスケーリングを自動化します。
-- Security Signals で検出する悪意のある IP の調査用ノートブックを自動的に作成し、CloudFlare でこれらの IP をボタンクリックでブロックすることができます。
+- Security Signals を使って悪意のある IP を検出する調査ノートブックを自動的に作成し、ワンクリックでこれらの IP を Cloudflare でブロックします。
 - システムの健全性を追跡するために使用しているダッシュボードから直接、アプリケーションの安定バージョンにロールバックするワークフローを実行します。
 - GitHub にある機能フラグのコンフィギュレーションファイルを自動的に更新し、プルリクエストやマージのプロセスを自動化することで、機能フラグを管理します。
 
-## 参考資料 {#further-reading}
+## 参考資料{#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
