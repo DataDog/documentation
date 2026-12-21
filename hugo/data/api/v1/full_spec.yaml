@@ -5949,16 +5949,19 @@ components:
           description: The percent of CPU used (everything but idle).
           example: 99.0
           format: double
+          nullable: true
           type: number
         iowait:
           description: The percent of CPU spent waiting on the IO (not reported for all platforms).
           example: 3.2
           format: double
+          nullable: true
           type: number
         load:
           description: The system load over the last 15 minutes.
           example: 0.5
           format: double
+          nullable: true
           type: number
       type: object
     HostMuteResponse:
