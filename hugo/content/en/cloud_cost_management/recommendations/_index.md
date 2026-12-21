@@ -115,7 +115,7 @@ multifiltersearch:
       recommendation_description: CloudTrail trails with paid events can be deleted to reduce costs.
       recommendation_prerequisites: ""
       copy_fix_prompt: "Yes"
-      fix_with_bits: "No"
+      fix_with_bits: "Yes"
     - category: Terminate
       cloud_provider: AWS
       resource_type: DynamoDB Table
@@ -339,7 +339,7 @@ multifiltersearch:
       recommendation_description: An application load balancer with no traffic being processed.
       recommendation_prerequisites: ""
       copy_fix_prompt: "Yes"
-      fix_with_bits: "No"
+      fix_with_bits: "Yes"
     - category: Terminate
       cloud_provider: AWS
       resource_type: Load Balancer
@@ -347,7 +347,7 @@ multifiltersearch:
       recommendation_description: A network load balancer with 0 processed bytes.
       recommendation_prerequisites: ""
       copy_fix_prompt: "Yes"
-      fix_with_bits: "No"
+      fix_with_bits: "Yes"
     - category: Downsize
       cloud_provider: AWS
       resource_type: Lambda
@@ -419,7 +419,7 @@ multifiltersearch:
       recommendation_description: Redshift cluster with 0 database connections.
       recommendation_prerequisites: ""
       copy_fix_prompt: "Yes"
-      fix_with_bits: "No"
+      fix_with_bits: "Yes"
     - category: Migrate
       cloud_provider: AWS
       resource_type: S3 Bucket
@@ -1075,7 +1075,7 @@ multifiltersearch:
       recommendation_description: Unused compute global IP addresses can be deleted.
       recommendation_prerequisites: ""
       copy_fix_prompt: "Yes"
-      fix_with_bits: "No"
+      fix_with_bits: "Yes"
     - category: Terminate
       cloud_provider: GCP
       resource_type: Compute Instance
