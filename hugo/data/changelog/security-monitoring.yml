@@ -838,3 +838,65 @@ entries:
       - GetRemediationGroup
       - SearchRemediationGroups
     title: Add integration templates to finding tickets
+  - change_type: modified
+    date: '2026-12-21'
+    link: https://github.com/DataDog/documentation/pull/43262
+    operations:
+      - BatchGetSecurityMonitoringRuleHealth
+      - BatchRecordSecurityMonitoringRuleHygieneActions
+      - CancelSecurityMonitoringBatchMigration
+      - CreateSecurityFindingsAutomationInboxRule
+      - CreateSecurityFindingsAutomationSeverityModifierRule
+      - CreateSecurityFindingsNotificationRule
+      - CreateSecurityMonitoringBatchMigration
+      - CreateSecurityMonitoringBatchMigrationResources
+      - DeleteSecurityFindingsAutomationInboxRule
+      - DeleteSecurityFindingsAutomationSeverityModifierRule
+      - DeleteSecurityFindingsNotificationRule
+      - DeleteSecurityMonitoringBatchMigration
+      - DeleteSecurityMonitoringBatchMigrationResources
+      - DisableSecurityFindingsAutomationDefaultInboxRule
+      - EnableSecurityFindingsAutomationDefaultInboxRule
+      - GetAWSIdentityCenterAWSAccounts
+      - GetEntityContextRecentlyUpdated
+      - GetEntraIdAzureAppRegistrations
+      - GetMatchingSignals
+      - GetRemediationGroup
+      - GetSecurityFindingsAutomationDefaultInboxRule
+      - GetSecurityFindingsAutomationInboxRule
+      - GetSecurityFindingsAutomationSeverityModifierRule
+      - GetSecurityFindingsNotificationRule
+      - GetSecurityMonitoringRuleHealth
+      - GetSecurityMonitoringRuleHygieneAction
+      - GetSecurityMonitoringRuleProposal
+      - ListSecurityFindingsAutomationDefaultInboxRules
+      - ListSecurityFindingsAutomationInboxRules
+      - ListSecurityFindingsAutomationSeverityModifierRules
+      - ListSecurityFindingsNotificationRules
+      - ListSecurityMonitoringBatchMigrationResources
+      - ListSecurityMonitoringBatchMigrations
+      - ListSecurityMonitoringRuleHealth
+      - PublishSecurityMonitoringBatchMigration
+      - RecordSecurityMonitoringRuleHygieneAction
+      - ReorderSecurityFindingsAutomationInboxRules
+      - ReorderSecurityFindingsAutomationSeverityModifierRules
+      - SearchRemediationGroups
+      - SendSecurityFindingsNotificationPreview
+      - StartSecurityMonitoringBatchMigration
+      - StartSecurityMonitoringRuleProposal
+      - UpdateFindingsSeverity
+      - UpdateSecurityFindingsAutomationInboxRule
+      - UpdateSecurityFindingsAutomationSeverityModifierRule
+      - UpdateSecurityFindingsNotificationRule
+      - UpdateSecurityMonitoringBatchMigration
+      - UpdateSecurityMonitoringBatchMigrationResource
+    title: Remove deprecated entity context integration activate and deactivate 
+      endpoints
+  - change_type: removed
+    date: '2026-12-21'
+    link: https://github.com/DataDog/documentation/pull/43262
+    operations:
+      - ActivateIntegration
+      - DeactivateIntegration
+    title: Remove deprecated entity context integration activate and deactivate 
+      endpoints
