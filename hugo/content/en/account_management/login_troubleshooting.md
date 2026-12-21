@@ -86,7 +86,7 @@ If none of these steps resolve the problem, [contact Datadog Support][6]. Includ
 
 - Are you the only person who cannot log in, or is everyone in your Datadog organization affected?
 - Which Datadog organization and site are you trying to reach (for example, US1, US3, or EU1)?
-- How do you sign in: password, Google, or SSO/SAML? If SSO/SAML, which SAML provider?
+- How do you log in: password, Google, or SAML single sign-on? If SAML, which identity provider (IdP)?
 - What is the exact error message?
 
 ## Further reading
