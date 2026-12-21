@@ -3062,10 +3062,6 @@
     "request_description": "Incident payload.",
     "request_schema_description": "Create request for an incident."
   },
-  "DeleteGlobalIncidentHandle": {
-    "description": "Delete a global incident handle.",
-    "summary": "Delete global incident handle"
-  },
   "ListGlobalIncidentHandles": {
     "description": "Retrieve a list of global incident handles.",
     "summary": "List global incident handles"
@@ -3081,6 +3077,10 @@
     "summary": "Update global incident handle",
     "request_description": "",
     "request_schema_description": "Request payload for creating or updating a global incident handle."
+  },
+  "DeleteGlobalIncidentHandle": {
+    "description": "Delete a global incident handle.",
+    "summary": "Delete global incident handle"
   },
   "GetGlobalIncidentSettings": {
     "description": "Retrieve global incident settings for the organization.",

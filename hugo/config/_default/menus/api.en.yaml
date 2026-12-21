@@ -20279,6 +20279,19 @@ menu:
         unstable:
           - v2
         order: 38
+    - name: Delete global incident handle
+      url: /api/latest/incidents/delete-global-incident-handle/
+      identifier: incidents-delete-global-incident-handle
+      parent: incidents
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - DeleteGlobalIncidentHandle
+        unstable:
+          - v2
+        order: 43
     - name: Update global incident handle
       url: /api/latest/incidents/update-global-incident-handle/
       identifier: incidents-update-global-incident-handle
@@ -20318,19 +20331,6 @@ menu:
         unstable:
           - v2
         order: 40
-    - name: Delete global incident handle
-      url: /api/latest/incidents/delete-global-incident-handle/
-      identifier: incidents-delete-global-incident-handle
-      parent: incidents
-      generated: true
-      params:
-        versions:
-          - v2
-        operationids:
-          - DeleteGlobalIncidentHandle
-        unstable:
-          - v2
-        order: 43
     - name: Create an incident
       url: /api/latest/incidents/create-an-incident/
       identifier: incidents-create-an-incident
