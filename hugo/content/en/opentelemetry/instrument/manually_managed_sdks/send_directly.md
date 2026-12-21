@@ -1,6 +1,6 @@
 ---
 title: Send OpenTelemetry Data Directly to Datadog
-description: Send traces, metrics, and logs from a DDOT SDK or an upstream OpenTelemetry SDK straight to the Datadog OTLP intake, with no OpenTelemetry Collector: to get started or run a trial, and where you can't install an OpenTelemetry Collector, such as on some serverless and managed platforms.
+description: "Send traces, metrics, and logs from a DDOT SDK or an upstream OpenTelemetry SDK straight to the Datadog OTLP intake, with no OpenTelemetry Collector: to get started or run a trial, and where you can't install an OpenTelemetry Collector, such as on some serverless and managed platforms."
 further_reading:
     - link: '/opentelemetry/setup/otlp_ingest/'
       text: 'Datadog OTLP Intake Endpoint'
