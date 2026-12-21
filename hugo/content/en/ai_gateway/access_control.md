@@ -90,19 +90,19 @@ A resource without access settings is open to everyone in your organization. Acc
 When you restrict a resource:
 
 - Users without access don't see it in lists, and a request for it by ID returns HTTP `404`.
-- An access policy that includes providers, models, or routing rules a user can't view shows them as restricted. Saving the policy keeps them.
+- An access policy that includes providers, models, or routing rules a user can't view shows them as restricted. Saving the policy doesn't remove them.
 - A restricted data capture override still applies to matching traffic.
 
 ### Keep access for administrators and automation
 
 Restrictions apply to everyone, including administrators. If a resource's access settings leave out your automation, such as the service account Terraform uses, the automation can no longer read the resource. Terraform then plans to create it again, and the plan or apply fails.
 
-To keep access to every gateway resource, grant a team or role [unrestricted access][15]. Under {{< ui >}}Choose Content Scope{{< /ui >}}, select {{< ui >}}Assets{{< /ui >}}, then select the AI Gateway resource types. Members get **Editor** access to every existing and future resource of those types. Changing an individual resource's access settings does not remove it.
+To keep access to every gateway resource, grant a team or role [unrestricted access][15]. Under {{< ui >}}Choose Content Scope{{< /ui >}}, select {{< ui >}}Assets{{< /ui >}}, then select the AI Gateway resource types. Members get **Editor** access to every existing and future resource of those types. Changing an individual resource's access settings does not remove this access.
 
 - For access policies, **Editor** includes **Runner**, so unrestricted access to access policies lets members call every model those policies include. Grant it only to the teams and roles that need it.
 - For automation, add the service account to a dedicated role, and grant unrestricted access to that role.
 
-A user with the `user_access_manage` permission can [elevate their access][16] to a restricted resource they can open. A resource they cannot view doesn't appear in the gateway, so update its restriction policy with the [Restriction Policies API][17] instead.
+A user with the `user_access_manage` permission can [elevate their access][16] to a restricted resource they can view. A resource they cannot view doesn't appear in the gateway, so update its restriction policy with the [Restriction Policies API][17] instead.
 
 ## Reasoning effort and fast mode
 
