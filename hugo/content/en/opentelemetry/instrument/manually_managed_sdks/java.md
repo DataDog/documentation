@@ -15,7 +15,7 @@ further_reading:
 
 ## Overview
 
-Instrument a Java application by attaching the Java agent of an OpenTelemetry SDK to the JVM with `-javaagent`. The Java agent instruments the supported frameworks and libraries with no code changes. It sends traces, metrics, and logs over OTLP to an OpenTelemetry Collector.
+Instrument a Java application by attaching the Java agent of an OpenTelemetry SDK to the JVM with `-javaagent`. The Java agent instruments the supported frameworks and libraries with no code changes. It sends traces, metrics, and logs over OTLP to an OpenTelemetry Collector or, where you can't run one, directly to Datadog.
 
 - **DDOT SDK for Java** (Preview): the `dd-java-agent` JAR, with the environment variables that activate OTLP export and the OpenTelemetry Semantic Conventions. It adds [Datadog-specific capabilities](#enable-datadog-specific-capabilities).
 - **Upstream OpenTelemetry SDK for Java**: the `opentelemetry-javaagent` JAR from the OpenTelemetry project.
@@ -33,7 +33,7 @@ Instrument a Java application by attaching the Java agent of an OpenTelemetry SD
 - The DDOT SDK for Java:
   - **Minimum version**: v1.68.0. The download command in the example gets the latest version.
   - **Supported protocols**: `http/protobuf` (default), `grpc`, `http/json`
-- An OTLP receiver that the application can reach. On Kubernetes, Datadog recommends the [DDOT Collector][31], which is in Preview. On other platforms, Datadog recommends the [Agent's Collector][42]. It runs alongside the Datadog Agent, which some DDOT SDK capabilities need. The [upstream OpenTelemetry Collector][32] also works. You choose the OpenTelemetry SDK and the OpenTelemetry Collector independently.
+- An OpenTelemetry Collector that the application can reach, or, where you can't run one, the [Datadog OTLP intake](/opentelemetry/instrument/manually_managed_sdks/send_directly/). On Kubernetes, Datadog recommends the [DDOT Collector][31], which is in Preview. On other platforms, Datadog recommends the [Agent's Collector][42]. It runs alongside the Datadog Agent, which some DDOT SDK capabilities need. The [upstream OpenTelemetry Collector][32] also works. You choose the OpenTelemetry SDK and the OpenTelemetry Collector independently.
 - Recommended: a [Datadog Agent for the DDOT SDK add-ons](/opentelemetry/instrument/ddot_sdks/#the-datadog-agent-for-the-add-ons), such as Live Debugger and Continuous Profiler.
 
 
@@ -58,7 +58,7 @@ Instrument a Java application by attaching the Java agent of an OpenTelemetry SD
    export DD_METRICS_OTEL_ENABLED=true
    export DD_LOGS_OTEL_ENABLED=true
 
-   # Let the OpenTelemetry Collector compute the RED metrics
+   # Let the OpenTelemetry Collector, or the Datadog OTLP intake with compute_stats=true, compute the APM RED metrics
    export OTEL_TRACES_SPAN_METRICS_ENABLED=false
 
    # Recommended: add the trace and span IDs to application logs, for trace-log correlation
@@ -67,6 +67,15 @@ Instrument a Java application by attaching the Java agent of an OpenTelemetry SD
    # Recommended: the Datadog Agent deployed alongside the OpenTelemetry setup, for the Datadog-specific capabilities
    export DD_AGENT_HOST=<DATADOG_AGENT_HOST>
    ```
+
+   **To send directly to Datadog instead**, where you can't run an OpenTelemetry Collector, replace the `OTEL_EXPORTER_OTLP_ENDPOINT` line with the following lines, and replace `<DATADOG_API_KEY>` with your Datadog API key. See [Send OpenTelemetry Data Directly to Datadog](/opentelemetry/instrument/manually_managed_sdks/send_directly/).
+
+   ```shell
+   export OTEL_EXPORTER_OTLP_ENDPOINT=https://otlp.{{< region-param key="dd_site" >}}
+   export OTEL_EXPORTER_OTLP_HEADERS=dd-api-key=<DATADOG_API_KEY>,compute_stats=true
+   ```
+
+   Without a Datadog Agent, the DDOT SDK logs failed connections to `localhost:8126`, which don't affect the OTLP export: the [add-ons that need the Datadog Agent](/opentelemetry/instrument/ddot_sdks/#the-datadog-agent-for-the-add-ons) are off. The DDOT SDK for Java exports only the logs of the OpenTelemetry Logs API over OTLP, not Log4j 2, Logback, or `java.util.logging` logs. To send those logs directly, use the upstream OpenTelemetry SDK Java agent.
 
 2. Download the DDOT SDK Java agent:
 
@@ -96,7 +105,7 @@ The Datadog Agent serves only the Datadog-specific capabilities. Your traces, me
 **Prerequisites**
 
 - A Java runtime that the [upstream OpenTelemetry SDK Java agent supports][33].
-- An OTLP receiver that the application can reach. Datadog recommends the [DDOT Collector][34], which is in Preview. The [upstream OpenTelemetry Collector][35] also works. You choose the OpenTelemetry SDK and the OpenTelemetry Collector independently.
+- An OpenTelemetry Collector that the application can reach, or, where you can't run one, the [Datadog OTLP intake](/opentelemetry/instrument/manually_managed_sdks/send_directly/). Datadog recommends the [DDOT Collector][34], which is in Preview. The [upstream OpenTelemetry Collector][35] also works. You choose the OpenTelemetry SDK and the OpenTelemetry Collector independently.
 
 
 [33]: https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/main/docs/supported-libraries.md#jvms-and-operating-systems
@@ -111,6 +120,13 @@ The Datadog Agent serves only the Datadog-specific capabilities. Your traces, me
    export OTEL_RESOURCE_ATTRIBUTES=deployment.environment.name=production,service.version=1.0.0,datadog.log.source=java
    export OTEL_EXPORTER_OTLP_ENDPOINT=http://<OTEL_COLLECTOR_HOST>:4318
    export OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE=delta
+   ```
+
+   **To send directly to Datadog instead**, where you can't run an OpenTelemetry Collector, replace the `OTEL_EXPORTER_OTLP_ENDPOINT` line with the following lines, and replace `<DATADOG_API_KEY>` with your Datadog API key. See [Send OpenTelemetry Data Directly to Datadog](/opentelemetry/instrument/manually_managed_sdks/send_directly/).
+
+   ```shell
+   export OTEL_EXPORTER_OTLP_ENDPOINT=https://otlp.{{< region-param key="dd_site" >}}
+   export OTEL_EXPORTER_OTLP_HEADERS=dd-api-key=<DATADOG_API_KEY>,compute_stats=true
    ```
 
 2. Download the upstream OpenTelemetry SDK Java agent:
@@ -134,10 +150,6 @@ To switch between the DDOT SDK and the upstream OpenTelemetry SDK, change the JA
 
 - **Containers**: Set the same environment variables with `ENV` in the Dockerfile or in the container specification. Download the JAR at build time, and add `-javaagent` to the startup command or to `JAVA_TOOL_OPTIONS`.
 - **Application servers**: Pass `-javaagent` the way your server expects, for example `CATALINA_OPTS` for Tomcat or `JAVA_OPTS` for Spring Boot. For server-specific instructions, see [Add the Java SDK to the JVM][4]. They apply to both Java agents.
-
-### Send directly to Datadog
-
-Where you can't run an OpenTelemetry Collector, such as in serverless containers, on a single host, or for a quick trial, the Java agent can send OTLP directly to the Datadog OTLP intake. Datadog recommends an OpenTelemetry Collector everywhere else, including on Kubernetes. See [Send OpenTelemetry Data Directly to Datadog][70]. The Datadog OTLP intake doesn't support `grpc`; both Java agents default to `http/protobuf`. The DDOT SDK for Java doesn't export Log4j 2, Logback, or `java.util.logging` logs over OTLP: to send them directly, use the upstream OpenTelemetry SDK Java agent.
 
 ## Configure
 
@@ -185,7 +197,6 @@ For missing telemetry and other problems, see [Troubleshoot application instrume
 
 {{< partial name="whats-next/whats-next.html" >}}
 
-[70]: /opentelemetry/instrument/manually_managed_sdks/send_directly/
 [4]: /tracing/trace_collection/dd_libraries/java/#add-the-java-sdk-to-the-jvm
 [5]: /opentelemetry/instrument/configuration/
 [6]: /profiler/enabling/?prog_lang=java

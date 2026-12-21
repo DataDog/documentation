@@ -33,56 +33,18 @@ See also: [Instrumenting for Agent Observability][5].
 
 ## Send traces, metrics, and logs from an OpenTelemetry SDK
 
-To send the three signals from an application straight to Datadog, set one OTLP endpoint and one header value for all of them. These standard OpenTelemetry environment variables work with DDOT SDKs and upstream OpenTelemetry SDKs, whether the [OpenTelemetry Operator injects the SDK][9] or you [add the SDK to the application yourself][10]. Replace `my-service`, the resource attributes, and `<DATADOG_API_KEY>` with your values.
+DDOT SDKs and upstream OpenTelemetry SDKs send the three signals to the Datadog OTLP intake with these standard OpenTelemetry environment variables. For the full setup of each language, see [Manually Managed OpenTelemetry SDKs][10]. For when to send directly instead of through an OpenTelemetry Collector, and the host attributes to add, see [Send OpenTelemetry Data Directly to Datadog][13].
 
-{{< tabs >}}
-{{% tab "DDOT SDK" %}}
+| Environment variable | Value |
+|---|---|
+| `OTEL_EXPORTER_OTLP_ENDPOINT` | `https://otlp.<DD_SITE>`, where `<DD_SITE>` is your Datadog site: {{< region-param key="dd_site" code="true" >}}. The OpenTelemetry SDK appends `/v1/traces`, `/v1/metrics`, and `/v1/logs`. |
+| `OTEL_EXPORTER_OTLP_HEADERS` | `dd-api-key=<DATADOG_API_KEY>,compute_stats=true`. Treat the whole value as a secret: read it from your platform's secret store. |
+| `OTEL_EXPORTER_OTLP_PROTOCOL` | `http/protobuf` or `http/json`. The intake doesn't accept `grpc`, which some OpenTelemetry SDKs use by default, such as the upstream OpenTelemetry SDK for Python. |
+| `OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE` | `delta`. The metrics intake drops cumulative monotonic sums and histograms. See [Ensure only delta metrics are sent][12]. |
 
-```shell
-# Core configuration: service identity
-export OTEL_SERVICE_NAME=my-service
-export OTEL_RESOURCE_ATTRIBUTES=deployment.environment.name=production,service.version=1.0.0
-export OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE=delta
+With `compute_stats=true`, the traces intake computes the APM RED metrics (requests, errors, and duration), which the Datadog documentation calls [trace metrics][11]. The metrics and logs intakes ignore it, so one header value serves the three signals. With DDOT SDKs, also set `OTEL_TRACES_SPAN_METRICS_ENABLED=false`, so the RED metrics aren't computed twice.
 
-# OTLP export to the Datadog OTLP intake
-export OTEL_EXPORTER_OTLP_ENDPOINT=https://otlp.{{< region-param key="dd_site" >}}
-export OTEL_EXPORTER_OTLP_HEADERS=dd-api-key=<DATADOG_API_KEY>,compute_stats=true
-
-# Activate DDOT SDKs: OTLP export, OpenTelemetry APIs, and OpenTelemetry semantics
-export OTEL_TRACES_EXPORTER=otlp
-export DD_TRACE_OTEL_ENABLED=true
-export DD_TRACE_OTEL_SEMANTICS_ENABLED=true
-export DD_METRICS_OTEL_ENABLED=true
-export DD_LOGS_OTEL_ENABLED=true
-
-# Let the Datadog OTLP intake compute the RED metrics (compute_stats=true)
-export OTEL_TRACES_SPAN_METRICS_ENABLED=false
-```
-
-{{% /tab %}}
-{{% tab "Upstream OpenTelemetry SDK" %}}
-
-```shell
-# Core configuration: service identity
-export OTEL_SERVICE_NAME=my-service
-export OTEL_RESOURCE_ATTRIBUTES=deployment.environment.name=production,service.version=1.0.0
-export OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE=delta
-
-# OTLP export to the Datadog OTLP intake
-export OTEL_EXPORTER_OTLP_ENDPOINT=https://otlp.{{< region-param key="dd_site" >}}
-export OTEL_EXPORTER_OTLP_HEADERS=dd-api-key=<DATADOG_API_KEY>,compute_stats=true
-```
-
-{{% /tab %}}
-{{< /tabs >}}
-
-- **One endpoint for the three signals**: The OpenTelemetry SDK appends `/v1/traces`, `/v1/metrics`, and `/v1/logs` to `OTEL_EXPORTER_OTLP_ENDPOINT`.
-- **`compute_stats=true`**: The traces intake computes the APM RED metrics (requests, errors, and duration), which the Datadog documentation calls [trace metrics][11]. The metrics and logs intakes ignore it, so one header value serves the three signals.
-- **Delta temporality**: The metrics intake drops cumulative monotonic sums and histograms. See [Ensure only delta metrics are sent][12].
-- **Protocol**: The intake accepts `http/protobuf` and `http/json`, not `grpc`. Some OpenTelemetry SDKs, such as the upstream OpenTelemetry SDK for Python, default to `grpc`: set `OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf` for them.
-- **The API key**: Treat the whole `OTEL_EXPORTER_OTLP_HEADERS` value as a secret. Read it from your platform's secret store.
-
-For when to send directly instead of through an OpenTelemetry Collector, the host attributes to add, and the protocol and logs settings of each language, see [Send OpenTelemetry Data Directly to Datadog][13].
+To configure one signal, use the per-signal variables, such as `OTEL_EXPORTER_OTLP_TRACES_ENDPOINT`, with the full URL of the signal's intake. See [Traces][8], [Metrics][4], and [Logs][3].
 
 ## Intake limits
 
@@ -106,7 +68,6 @@ Datadog enforces a maximum payload size per request on each OTLP intake endpoint
 [6]: /opentelemetry/setup/otlp_ingest/managed_platforms/
 [7]: /opentelemetry/setup/otlp_ingest/serverless/
 [8]: /opentelemetry/setup/otlp_ingest/traces/
-[9]: /opentelemetry/instrument/automatic_injection/?tab=ddot
 [10]: /opentelemetry/instrument/manually_managed_sdks/?tab=ddotrecommended
 [11]: /tracing/metrics/metrics_namespace/
 [12]: /opentelemetry/setup/otlp_ingest/metrics/#ensure-only-delta-metrics-are-sent

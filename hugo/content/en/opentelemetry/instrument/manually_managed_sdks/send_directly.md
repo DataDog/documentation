@@ -15,7 +15,7 @@ further_reading:
 
 ## Overview
 
-A manually managed OpenTelemetry SDK can send its traces, metrics, and logs over OTLP straight to the [Datadog OTLP intake][1], with no OpenTelemetry Collector in between. The setup is the same for DDOT SDKs and upstream OpenTelemetry SDKs: only the OTLP endpoint and two HTTP headers change.
+A manually managed OpenTelemetry SDK can send its traces, metrics, and logs over OTLP straight to the [Datadog OTLP intake][1], with no OpenTelemetry Collector in between. The setup is the same for DDOT SDKs and upstream OpenTelemetry SDKs: only the OTLP endpoint and headers change.
 
 Datadog recommends an [OpenTelemetry Collector][2] wherever you can run one, including on Kubernetes, hosts, and VMs. When the application sends directly to Datadog:
 
@@ -39,52 +39,14 @@ On Kubernetes, use an OpenTelemetry Collector. To move an application to a Colle
 
 ## Configure the OpenTelemetry SDK
 
-Follow the steps of your language page, such as [Java][5], and replace the OTLP export to the OpenTelemetry Collector with the variables below. Replace `my-service`, the resource attributes, and `<DATADOG_API_KEY>` with your values.
-
-{{< tabs >}}
-{{% tab "DDOT SDK" %}}
+Follow the steps for your language in [Manually Managed OpenTelemetry SDKs][5], and replace the `OTEL_EXPORTER_OTLP_ENDPOINT` line with the following lines. Replace `<DATADOG_API_KEY>` with your Datadog API key.
 
 ```shell
-# Core configuration: service identity and log source
-export OTEL_SERVICE_NAME=my-service
-export OTEL_RESOURCE_ATTRIBUTES=deployment.environment.name=production,service.version=1.0.0
-export OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE=delta
-
-# OTLP export to the Datadog OTLP intake
-export OTEL_EXPORTER_OTLP_ENDPOINT=https://otlp.{{< region-param key="dd_site" >}}
-export OTEL_EXPORTER_OTLP_HEADERS=dd-api-key=<DATADOG_API_KEY>,compute_stats=true
-
-# Activate DDOT SDKs: OTLP export, OpenTelemetry APIs, and OpenTelemetry semantics
-export OTEL_TRACES_EXPORTER=otlp
-export DD_TRACE_OTEL_ENABLED=true
-export DD_TRACE_OTEL_SEMANTICS_ENABLED=true
-export DD_METRICS_OTEL_ENABLED=true
-export DD_LOGS_OTEL_ENABLED=true
-
-# Let the Datadog OTLP intake compute the RED metrics (compute_stats=true)
-export OTEL_TRACES_SPAN_METRICS_ENABLED=false
-```
-
-Without a Datadog Agent, the DDOT SDK logs failed connections to `localhost:8126`. They don't affect the OTLP export: they mean that the add-ons that need the [Datadog Agent][1], such as Live Debugger and Continuous Profiler, are off.
-
-[1]: /opentelemetry/instrument/ddot_sdks/#the-datadog-agent-for-the-add-ons
-
-{{% /tab %}}
-{{% tab "Upstream OpenTelemetry SDK" %}}
-
-```shell
-# Core configuration: service identity and log source
-export OTEL_SERVICE_NAME=my-service
-export OTEL_RESOURCE_ATTRIBUTES=deployment.environment.name=production,service.version=1.0.0
-export OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE=delta
-
-# OTLP export to the Datadog OTLP intake
 export OTEL_EXPORTER_OTLP_ENDPOINT=https://otlp.{{< region-param key="dd_site" >}}
 export OTEL_EXPORTER_OTLP_HEADERS=dd-api-key=<DATADOG_API_KEY>,compute_stats=true
 ```
 
-{{% /tab %}}
-{{< /tabs >}}
+The rest of the configuration stays the same, including `OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE=delta` and, for DDOT SDKs, `OTEL_TRACES_SPAN_METRICS_ENABLED=false`. Without a Datadog Agent, the DDOT SDK logs failed connections to `localhost:8126`. They don't affect the OTLP export: they mean that the [add-ons that need the Datadog Agent][16], such as Live Debugger and Continuous Profiler, are off.
 
 - **One endpoint for the three signals**: The OpenTelemetry SDK appends `/v1/traces`, `/v1/metrics`, and `/v1/logs` to `OTEL_EXPORTER_OTLP_ENDPOINT`.
 - **`compute_stats=true`**: The traces intake computes the APM RED metrics (requests, errors, and duration), which the Datadog documentation calls [trace metrics][6]. Without it, the APM service pages have no RED metrics. The metrics and logs intakes ignore it, so one header value serves the three signals.
@@ -125,7 +87,7 @@ For other problems, see [Troubleshoot application instrumentation][15].
 [2]: /opentelemetry/setup/
 [3]: /opentelemetry/setup/otlp_ingest/serverless/
 [4]: https://app.datadoghq.com/organization-settings/api-keys
-[5]: /opentelemetry/instrument/manually_managed_sdks/java/
+[5]: /opentelemetry/instrument/manually_managed_sdks/#choose-your-language
 [6]: /tracing/metrics/metrics_namespace/
 [7]: /opentelemetry/guide/otlp_delta_temporality/
 [8]: /opentelemetry/setup/otlp_ingest/traces/
@@ -136,3 +98,4 @@ For other problems, see [Troubleshoot application instrumentation][15].
 [13]: /logs/explorer/
 [14]: /opentelemetry/setup/otlp_ingest/#intake-limits
 [15]: /opentelemetry/instrument/troubleshooting/
+[16]: /opentelemetry/instrument/ddot_sdks/#the-datadog-agent-for-the-add-ons
