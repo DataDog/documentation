@@ -18,6 +18,14 @@ further_reading:
 
 Single Step Instrumentation (SSI) helps instrument applications by automatically loading application processes with the Datadog SDKs. SSI works for applications running on Linux hosts, in container environments such as Kubernetes and Docker, and for Java and .NET applications on Windows hosts—without requiring changes to application dependencies or images. If you encounter issues enabling APM with SSI, use this guide to troubleshoot and resolve common problems. For further assistance, contact [Datadog Support][1].
 
+## No traces appear after enabling SSI on Windows
+
+If your applications do not send traces after you enable SSI:
+
+1. Check the [supported runtimes and requirements for Windows][15].
+1. [Restart your applications][16] using the instructions for each application type.
+1. Follow the [verification steps][17] to check Agent health, generate application traffic, and confirm that traces appear for each service in APM.
+
 ## Troubleshooting methods
 
 You can investigate injection issues in the Datadog UI with Fleet Automation, or manually at the container level. For a lower-level view of what the injector decided for each process, see [Injector debug logs](#injector-debug-logs).
@@ -542,3 +550,6 @@ Collect the following details if troubleshooting injection in a Kubernetes envir
 [12]: /tracing/trace_collection/automatic_instrumentation/single-step-apm/#instrument-sdks-across-applications
 [13]: /tracing/troubleshooting/tracer_debug_logs/
 [14]: /tracing/trace_collection/single-step-apm/kubernetes/?tab=datadoginstrumentationcrdv785#enable-apm-with-datadoginstrumentation
+[15]: /tracing/trace_collection/single-step-apm/compatibility/?tab=windows#compatibility-by-application-environment
+[16]: /tracing/trace_collection/single-step-apm/windows/#restart-your-applications
+[17]: /tracing/trace_collection/single-step-apm/windows/#verify-the-installation

@@ -98,32 +98,12 @@ Select your environment to see compatibility requirements and limitations:
 ### Limitations
 
 - **.NET outside of IIS**: .NET applications running outside of IIS are instrumented only when an [instrumentation rule][1] allows them.
-
-[1]: /tracing/trace_collection/single-step-apm/windows/#define-instrumentation-rules
-
-{{% /tab %}}
-
-{{% tab "Windows host-wide (Preview)" %}}
-
-### Compatibility
-
-- **Status**: Preview
-- **Supported runtimes**: Java and .NET only
-
-### Requirements
-
-- Enrollment in the [Windows host-wide SSI Preview][20]
-- For .NET applications outside IIS, an [instrumentation rule that allows instrumentation][21]
-
-### Limitations
-
 - **Other runtimes**: Python, Node.js, Ruby, and PHP are not supported by SSI on Windows.
 
-For setup and application restart instructions, see [Single Step APM Instrumentation on Windows][22].
+For setup and application restart instructions, see [Single Step APM Instrumentation on Windows][2].
 
-[20]: https://www.datadoghq.com/product-preview/single-step-instrumentation-on-windows-vms/
-[21]: /tracing/trace_collection/single-step-apm/windows/#define-instrumentation-rules
-[22]: /tracing/trace_collection/single-step-apm/windows/
+[1]: /tracing/trace_collection/single-step-apm/windows/#define-instrumentation-rules
+[2]: /tracing/trace_collection/single-step-apm/windows/
 
 {{% /tab %}}
 {{< /tabs >}}

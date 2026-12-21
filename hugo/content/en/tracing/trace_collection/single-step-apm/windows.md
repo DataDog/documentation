@@ -44,7 +44,7 @@ If you do not have a Datadog Agent installed, follow these steps to install the 
 
    SSI automatically instruments all Java applications on the host and all .NET applications running in IIS. To instrument .NET applications running outside of IIS, you must [define an instrumentation rule](#define-instrumentation-rules) that allows them. You can also use instrumentation rules for granular control over which Java applications on the host or .NET applications in IIS are instrumented.
 
-1. Restart the services you want instrumented.
+1. [Restart the applications you want instrumented](#restart-your-applications).
 
 <div class="alert alert-info">SSI adds a small amount of startup time to instrumented applications. If this overhead is not acceptable for your use case, contact <a href="/help/">Datadog Support</a>.</div>
 
@@ -56,13 +56,34 @@ If you already have a Datadog Agent installed, enable SSI remotely from Datadog.
 1. Under {{< ui >}}How do you want to instrument these hosts?{{< /ui >}}, select {{< ui >}}Deploy on existing hosts{{< /ui >}} to instrument your services remotely through the Datadog Agent.
 1. Under {{< ui >}}Which hosts should we instrument?{{< /ui >}}, use the scope filters ({{< ui >}}Environments{{< /ui >}}, {{< ui >}}Hostname{{< /ui >}}, {{< ui >}}APM enabled{{< /ui >}}) to narrow down your hosts. Then select the Agents you want to instrument on the {{< ui >}}Eligible for deployment{{< /ui >}} tab. Hosts that can't be instrumented appear on the {{< ui >}}Excluded from deployment{{< /ui >}} tab.
 1. In {{< ui >}}Configure SDKs installation{{< /ui >}}, click {{< ui >}}Yes{{< /ui >}} to have Datadog automatically install the tracing SDKs. To pin specific SDK versions instead of the latest, expand {{< ui >}}Customize library versions{{< /ui >}}.
+
+   **Note**: The SDK installation dialog can list languages that SSI does not support on Windows. Select only SDKs for the [supported Windows runtimes][10].
+
 1. In {{< ui >}}Configure rollout strategy{{< /ui >}}, choose what percentage of Agents to deploy to at a time. Datadog shows the resulting stages and an estimated duration. Deployments automatically pause if three consecutive Agents fail or if failures reach 10% of the total. You can re-run the deployment later.
 1. In {{< ui >}}Review and apply APM instrumentation{{< /ui >}}, check the {{< ui >}}Configuration Summary{{< /ui >}} (toggle between {{< ui >}}Summary{{< /ui >}} and {{< ui >}}YAML{{< /ui >}}), then click {{< ui >}}Apply Instrumentation{{< /ui >}}.
 1. Configure instrumentation rules.
 
    SSI automatically instruments all Java applications on the host and all .NET applications running in IIS. To instrument .NET applications running outside of IIS, you must [define an instrumentation rule](#define-instrumentation-rules) that allows them. You can also use instrumentation rules for granular control over which Java applications on the host or .NET applications in IIS are instrumented.
 
+1. Wait for the deployment to complete, then [restart your applications](#restart-your-applications).
+
+### Restart your applications
+
+After installing the SDKs and applying the instrumentation configuration, restart each supported application so SSI can load the SDK into its process:
+
+| Application type | Restart action |
+| --- | --- |
+| IIS-hosted application | Recycle the relevant IIS application pool. You do not need to restart the entire IIS server. |
+| Windows Service | Restart the specific Windows Service that runs the application. |
+| Standalone application | Stop and start the application process. |
+
+If IIS proxies traffic to a separate service, restart that service separately. Restarting IIS does not restart it.
+
+After a successful SSI deployment, you do not need to reboot the Windows host or restart the Datadog Agent. Restarting the Agent does not replace restarting your applications.
+
 ## Verify the installation
+
+Follow these steps to check Agent health and confirm that your applications send traces to APM.
 
 1. From an administrator PowerShell session, confirm the Agent is healthy and the APM Agent is running:
 
@@ -72,7 +93,7 @@ If you already have a Datadog Agent installed, enable SSI remotely from Datadog.
 
    Check the **APM Agent** section of the output.
 
-1. After your instrumented applications receive traffic, confirm your services appear on the [APM Services page][7]. If they don't appear within a few minutes, follow the [SSI troubleshooting guide][4].
+1. Generate traffic to your applications, open each service on the [APM Services page][7], and confirm that traces appear. If a service or its traces don't appear within a few minutes, follow the [SSI troubleshooting guide][4].
 
 ## Configure Unified Service Tags
 
@@ -274,3 +295,4 @@ If you encounter problems enabling APM with SSI, see the [SSI troubleshooting gu
 [7]: https://app.datadoghq.com/apm/services
 [8]: /remote_configuration/
 [9]: /account_management/rbac/permissions/
+[10]: /tracing/trace_collection/single-step-apm/compatibility/?tab=windows#compatibility-by-application-environment
