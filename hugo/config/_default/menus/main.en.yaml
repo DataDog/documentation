@@ -9496,6 +9496,11 @@ menu:
       identifier: ai_guard_signals
       parent: ai_guard
       weight: 6
+    - name: Preview Evaluations
+      url: /security/ai_guard/simulator/
+      identifier: ai_guard_simulator
+      parent: ai_guard
+      weight: 7
     - name: Workload Protection
       url: security/workload_protection/
       pre: security-workload-security
