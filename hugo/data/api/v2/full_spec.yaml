@@ -135058,6 +135058,12 @@ components:
           description: The unique name of the RUM operation. Must not contain spaces.
           example: checkout_completed
           type: string
+        paused:
+          description: |-
+            When true, the operation's configuration is kept but no operation steps are produced.
+            On update, omitting this field keeps the current value.
+          example: false
+          type: boolean
         tags:
           description: A list of tags associated with the RUM operation.
           example:
@@ -135119,6 +135125,10 @@ components:
           format: int64
           readOnly: true
           type: integer
+        paused:
+          description: When true, the operation's configuration is kept but no operation steps are produced.
+          example: false
+          type: boolean
         tags:
           description: A list of tags associated with the RUM operation.
           example:
