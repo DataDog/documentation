@@ -823,3 +823,17 @@ entries:
       - ListSecurityMonitoringRuleHealth
       - RecordSecurityMonitoringRuleHygieneAction
     title: Add Rule Health API specs
+  - change_type: added
+    date: '2026-12-18'
+    link: https://github.com/DataDog/documentation/pull/43139
+    operations:
+      - GetSecurityMonitoringScheduledRuleExecutions
+      - ListSecurityMonitoringFailedScheduledRules
+    title: Document scheduled rule execution endpoints
+  - change_type: modified
+    date: '2026-12-18'
+    link: https://github.com/DataDog/documentation/pull/43139
+    operations:
+      - GetHistoricalJob
+      - ListHistoricalJobs
+    title: Document scheduled rule execution endpoints

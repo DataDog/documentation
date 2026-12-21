@@ -81098,17 +81098,17 @@ components:
       description: The reason why the job failed.
       enum:
         - rule_configuration
-        - query_too_expensive
+        - query_result_too_large
         - internal_error
-      example: query_too_expensive
+      example: query_result_too_large
       type: string
       x-enum-descriptions:
         - The rule, or the dataset it references, can't run as written.
-        - The query scans too much data.
+        - The query result is too large.
         - An internal error occurred. These are usually temporary.
       x-enum-varnames:
         - RULE_CONFIGURATION
-        - QUERY_TOO_EXPENSIVE
+        - QUERY_RESULT_TOO_LARGE
         - INTERNAL_ERROR
     HistoricalJobListMeta:
       description: Metadata about the list of jobs.
@@ -152771,6 +152771,46 @@ components:
         - integration_type
         - domain
       type: object
+    SecurityMonitoringFailedScheduledRuleAttributes:
+      description: Details about the failing rule.
+      properties:
+        lastFailedExecution:
+          $ref: "#/components/schemas/SecurityMonitoringScheduledRuleLastFailure"
+        name:
+          description: The rule name.
+          example: Suspicious login activity
+          type: string
+      required: [name, lastFailedExecution]
+      type: object
+    SecurityMonitoringFailedScheduledRuleData:
+      description: A scheduled rule whose most recent execution failed.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/SecurityMonitoringFailedScheduledRuleAttributes"
+        id:
+          description: The rule ID.
+          example: org-ru1-e1d
+          type: string
+        type:
+          $ref: "#/components/schemas/SecurityMonitoringFailedScheduledRuleType"
+      required: [id, type, attributes]
+      type: object
+    SecurityMonitoringFailedScheduledRuleType:
+      description: The failing scheduled rule resource type.
+      enum: [failed_scheduled_rule]
+      example: failed_scheduled_rule
+      type: string
+      x-enum-varnames: [FAILED_SCHEDULED_RULE]
+    SecurityMonitoringFailedScheduledRulesResponse:
+      description: Enabled scheduled rules whose most recent execution failed.
+      properties:
+        data:
+          description: Failing rules, most recent failure first. Empty when no rules match.
+          items:
+            $ref: "#/components/schemas/SecurityMonitoringFailedScheduledRuleData"
+          type: array
+      required: [data]
+      type: object
     SecurityMonitoringFilter:
       description: The rule's suppression filter.
       properties:
@@ -154974,6 +155014,128 @@ components:
         - ADD_ON_2024
         - STANDALONE_INDEXED
         - UNKNOWN
+    SecurityMonitoringScheduledRuleExecutionCount:
+      description: Recorded execution outcomes on the current compatible version for today and the previous 13 UTC dates.
+      properties:
+        failures:
+          description: The number of executions recorded as failed.
+          example: 1
+          format: int64
+          type: integer
+        total:
+          description: The total number of recorded execution outcomes.
+          example: 48
+          format: int64
+          type: integer
+      required: [total, failures]
+      type: object
+    SecurityMonitoringScheduledRuleExecutionsAttributes:
+      description: Execution details for the scheduled rule.
+      properties:
+        currentRuleCompatibleVersion:
+          description: The current compatible version of the rule, as returned in `compatibleVersion` by `GET /api/v2/security_monitoring/rules/{rule_id}`. Updates that only change the name, message, tags, or notifications do not change this value.
+          example: 2
+          format: int64
+          type: integer
+        executionCount:
+          $ref: "#/components/schemas/SecurityMonitoringScheduledRuleExecutionCount"
+        failedExecutions:
+          description: Up to 100 failures across compatible versions, newest first. Empty if no failure history is available.
+          items:
+            $ref: "#/components/schemas/SecurityMonitoringScheduledRuleFailedExecution"
+          type: array
+        lastExecutionAt:
+          description: The time of the most recent completed execution on the current compatible version, in milliseconds since the Unix epoch. Null if none is recorded.
+          example: 1764590400000
+          format: int64
+          nullable: true
+          type: integer
+        lastStatus:
+          $ref: "#/components/schemas/SecurityMonitoringScheduledRuleLastStatus"
+        lastSucceededAt:
+          description: The time of the most recent execution recorded as successful on the current compatible version, in milliseconds since the Unix epoch. Null if none is recorded.
+          example: 1764586800000
+          format: int64
+          nullable: true
+          type: integer
+      required: [currentRuleCompatibleVersion, lastStatus, lastExecutionAt, lastSucceededAt, executionCount, failedExecutions]
+      type: object
+    SecurityMonitoringScheduledRuleExecutionsData:
+      description: The scheduled rule execution resource.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/SecurityMonitoringScheduledRuleExecutionsAttributes"
+        id:
+          description: The rule ID.
+          example: org-ru1-e1d
+          type: string
+        type:
+          $ref: "#/components/schemas/SecurityMonitoringScheduledRuleExecutionsType"
+      required: [id, type, attributes]
+      type: object
+    SecurityMonitoringScheduledRuleExecutionsResponse:
+      description: Execution status, counts, and failure history for one scheduled rule.
+      properties:
+        data:
+          $ref: "#/components/schemas/SecurityMonitoringScheduledRuleExecutionsData"
+      required: [data]
+      type: object
+    SecurityMonitoringScheduledRuleExecutionsType:
+      description: The scheduled rule executions resource type.
+      enum: [scheduled_rule_executions]
+      example: scheduled_rule_executions
+      type: string
+      x-enum-varnames: [SCHEDULED_RULE_EXECUTIONS]
+    SecurityMonitoringScheduledRuleFailedExecution:
+      description: A failure from the rule's execution history.
+      properties:
+        failedAt:
+          description: The time of the failure, in milliseconds since the Unix epoch.
+          example: 1764590400000
+          format: int64
+          type: integer
+        failureReason:
+          $ref: "#/components/schemas/SecurityMonitoringScheduledRuleFailureReason"
+        hint:
+          description: A message about the failure.
+          example: Check the query and the dataset it references.
+          type: string
+        ruleCompatibleVersion:
+          description: The compatible version of the rule when the execution failed. Compare with `currentRuleCompatibleVersion` to see whether the failure occurred on the current version.
+          example: 2
+          format: int64
+          type: integer
+      required: [failureReason, hint, ruleCompatibleVersion, failedAt]
+      type: object
+    SecurityMonitoringScheduledRuleFailureReason:
+      description: The failure category. `rule_configuration` means the rule, or the dataset it references, can't run as written. `query_result_too_large` means the query result is too large. `internal_error` means an internal error occurred, usually temporary. `unknown` means the failure details are unavailable, for example because they aged out of the history.
+      enum: [rule_configuration, query_result_too_large, internal_error, unknown]
+      example: rule_configuration
+      type: string
+      x-enum-varnames: [RULE_CONFIGURATION, QUERY_RESULT_TOO_LARGE, INTERNAL_ERROR, UNKNOWN]
+    SecurityMonitoringScheduledRuleLastFailure:
+      description: The most recent execution failure on the current compatible version.
+      properties:
+        failedAt:
+          description: The time of the failure, in milliseconds since the Unix epoch.
+          example: 1764590400000
+          format: int64
+          type: integer
+        failureReason:
+          $ref: "#/components/schemas/SecurityMonitoringScheduledRuleFailureReason"
+        hint:
+          description: A message about the failure.
+          example: Check the query and the dataset it references.
+          type: string
+      required: [failureReason, hint, failedAt]
+      type: object
+    SecurityMonitoringScheduledRuleLastStatus:
+      description: The most recent completed execution's status on the current compatible version. Null if no execution is recorded for that version.
+      enum: [success, failed]
+      example: failed
+      nullable: true
+      type: string
+      x-enum-varnames: [SUCCESS, FAILED]
     SecurityMonitoringSchedulingOptions:
       description: Options for scheduled rules. When this field is present, the rule runs based on the schedule. When absent, it runs real-time on ingested logs.
       nullable: true
@@ -300451,6 +300613,51 @@ paths:
       x-unstable: |-
         **Note**: This endpoint is in Preview and is subject to change.
         If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+  /api/v2/security_monitoring/rules/scheduled_executions/failed:
+    get:
+      description: |-
+        List enabled scheduled rules in your organization whose most recent execution failed. Results are sorted by most recent failure first.
+      operationId: ListSecurityMonitoringFailedScheduledRules
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      - attributes:
+                          lastFailedExecution:
+                            failedAt: 1764590400000
+                            failureReason: rule_configuration
+                            hint: Check the query and the dataset it references.
+                          name: Suspicious login activity
+                        id: org-ru1-e1d
+                        type: failed_scheduled_rule
+              schema:
+                $ref: "#/components/schemas/SecurityMonitoringFailedScheduledRulesResponse"
+          description: OK
+        "401":
+          $ref: "#/components/responses/UnauthorizedResponse"
+        "403":
+          $ref: "#/components/responses/NotAuthorizedResponse"
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - security_monitoring_rules_read
+      summary: List failing scheduled rules
+      tags: ["Security Monitoring"]
+      x-menu-order: 205
+      x-permission:
+        operator: OR
+        permissions:
+          - security_monitoring_rules_read
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
   /api/v2/security_monitoring/rules/test:
     post:
       description: |-
@@ -301097,6 +301304,78 @@ paths:
         operator: OR
         permissions:
           - security_monitoring_rules_write
+  /api/v2/security_monitoring/rules/{rule_id}/scheduled_executions:
+    get:
+      description: |-
+        Get execution counts and the most recent outcome for a scheduled rule on its current compatible version, even if the rule is disabled. The compatible version is the rule version at which its detection logic last changed.
+
+        The counts cover a rolling window of 14 UTC dates: today and the previous 13 dates.
+
+        The failure history includes up to 100 failures, newest first, including those from earlier compatible versions. Non-scheduled rules return `400` with error code `unsupported_rule_type`.
+      operationId: GetSecurityMonitoringScheduledRuleExecutions
+      parameters:
+        - description: The ID of the scheduled rule.
+          example: org-ru1-e1d
+          in: path
+          name: rule_id
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        currentRuleCompatibleVersion: 2
+                        executionCount:
+                          failures: 1
+                          total: 48
+                        failedExecutions:
+                          - failedAt: 1764590400000
+                            failureReason: rule_configuration
+                            hint: Check the query and the dataset it references.
+                            ruleCompatibleVersion: 2
+                        lastExecutionAt: 1764590400000
+                        lastStatus: failed
+                        lastSucceededAt: 1764586800000
+                      id: org-ru1-e1d
+                      type: scheduled_rule_executions
+              schema:
+                $ref: "#/components/schemas/SecurityMonitoringScheduledRuleExecutionsResponse"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "401":
+          $ref: "#/components/responses/UnauthorizedResponse"
+        "403":
+          $ref: "#/components/responses/NotAuthorizedResponse"
+        "404":
+          $ref: "#/components/responses/SecurityMonitoringRuleHealthNotFoundResponse"
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - security_monitoring_rules_read
+      summary: Get a scheduled rule's execution history
+      tags: ["Security Monitoring"]
+      x-menu-order: 206
+      x-permission:
+        operator: OR
+        permissions:
+          - security_monitoring_rules_read
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
   /api/v2/security_monitoring/rules/{rule_id}/test:
     post:
       description: |-

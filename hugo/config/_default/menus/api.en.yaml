@@ -3623,6 +3623,19 @@ menu:
           - TestExistingSecurityMonitoringRule
         unstable: []
         order: 78
+    - name: Get a scheduled rule's execution history
+      url: /api/latest/security-monitoring/get-a-scheduled-rules-execution-history/
+      identifier: security-monitoring-get-a-scheduled-rules-execution-history
+      parent: security-monitoring
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetSecurityMonitoringScheduledRuleExecutions
+        unstable:
+          - v2
+        order: 206
     - name: Restore a rule to a historical version
       url: /api/latest/security-monitoring/restore-a-rule-to-a-historical-version/
       identifier: security-monitoring-restore-a-rule-to-a-historical-version
@@ -3743,6 +3756,19 @@ menu:
           - TestSecurityMonitoringRule
         unstable: []
         order: 79
+    - name: List failing scheduled rules
+      url: /api/latest/security-monitoring/list-failing-scheduled-rules/
+      identifier: security-monitoring-list-failing-scheduled-rules
+      parent: security-monitoring
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListSecurityMonitoringFailedScheduledRules
+        unstable:
+          - v2
+        order: 205
     - name: Get a rule proposal
       url: /api/latest/security-monitoring/get-a-rule-proposal/
       identifier: security-monitoring-get-a-rule-proposal
