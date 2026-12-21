@@ -13,7 +13,7 @@ private: true
   {{< image-card href="/getting_started/" src="integrations_logos/python.png" alt="Python" >}}
 {{< /card-grid >}}
 
-## Image grid (7 cards, last row centering)
+## Image grid (7 cards, centered last row)
 
 {{< card-grid >}}
   {{< image-card href="/getting_started/" src="integrations_logos/go-metro.png" alt="Go" >}}
