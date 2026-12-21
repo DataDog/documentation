@@ -40,6 +40,26 @@ Share findings with the application owner. After remediation, review a subsequen
 - GraphQL support is limited; confirm suitability with your preview contact.
 - Coverage depends on the selected tests and targets. Framework mappings do not establish full PCI DSS coverage. An absence of findings does not prove that an API is free of vulnerabilities.
 
+## Frequently asked questions
+
+### Which IP addresses should you allow?
+
+For Datadog-managed locations, allow the [Synthetic Monitoring IP ranges](https://docs.datadoghq.com/synthetics/guide/identify_synthetics_bots/#ip-addresses) for your Datadog site and selected locations. For a private location, allow the worker's source IP as seen by your API, such as its NAT gateway address.
+
+### How do you set up a private location?
+
+1. Open **Digital Experience > Settings > Private Locations**, create a location, and generate its configuration.
+2. Install the worker inside your network using the [private location setup guide](https://docs.datadoghq.com/getting_started/synthetics/private_location/). Allow your API's internal addresses in the worker's [network settings](https://docs.datadoghq.com/synthetics/platform/private_locations/network_security/).
+3. After the location reports **OK**, select it for your DAST target.
+
+### How do you test an authenticated API?
+
+In **Security Testing > Settings > Identities**, click **Create Identity**. Choose Header, Basic, Digest, or OAuth 2.0 authentication and enter the credentials. For example, use Header authentication with `Authorization: Bearer <YOUR_TOKEN>`. Assign the identity to the relevant services and environments or API definitions, then save.
+
+### How do you exclude endpoints from testing?
+
+In **Security Testing > Targets**, open the target. Under **Endpoints**, clear the checkboxes for endpoints you want to exclude, then click **Save changes**. Exclusions apply when endpoints are next selected for scans of that target.
+
 ## Request preview access
 
 {{< beta-callout header="Evaluate DAST" url="https://www.datadoghq.com/product-preview/offensive-security-dast-ai-red-teaming/" >}}
