@@ -2179,6 +2179,53 @@
       "description": "Update the tags for an interface returns \"OK\" response"
     }
   ],
+  "AddFolderItems": [
+    {
+      "group": "notebooks_folders",
+      "suffix": "",
+      "description": "Add items to a notebook folder returns \"OK\" response"
+    }
+  ],
+  "CreateFolder": [
+    {
+      "group": "notebooks_folders",
+      "suffix": "",
+      "description": "Create a notebook folder returns \"Created\" response"
+    }
+  ],
+  "RemoveFolderItems": [
+    {
+      "group": "notebooks_folders",
+      "suffix": "_175313915",
+      "description": "Detach initial folder contents returns empty linkage"
+    },
+    {
+      "group": "notebooks_folders",
+      "suffix": "",
+      "description": "Remove items from a notebook folder returns \"OK\" response"
+    }
+  ],
+  "AddFolderItemParent": [
+    {
+      "group": "notebooks_folders",
+      "suffix": "",
+      "description": "Move an item into a notebook folder returns \"OK\" response"
+    }
+  ],
+  "UpdateFolderItemParent": [
+    {
+      "group": "notebooks_folders",
+      "suffix": "",
+      "description": "Update an item's parent folder returns \"OK\" response"
+    }
+  ],
+  "UpdateFolder": [
+    {
+      "group": "notebooks_folders",
+      "suffix": "",
+      "description": "Update a notebook folder returns \"OK\" response"
+    }
+  ],
   "CreatePipeline": [
     {
       "group": "observability_pipelines",
