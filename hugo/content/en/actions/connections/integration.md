@@ -60,7 +60,7 @@ To configure the {{< ui >}}Executor{{< /ui >}} permission for a ServiceNow integ
 
 ## AWS integration connections
 
-AWS integration connections use your Datadog AWS integration's default IAM role to run AWS actions (read and write) in workflows, apps, and the Action Catalog. Datadog authorizes AWS integration connection actions through [Execution Policies][1], rather than integration-level permissions. Integration-level view and edit permissions on an AWS integration account (such as {{< ui >}}Viewer{{< /ui >}} and {{< ui >}}Editor{{< /ui >}} access on the account, or AWS Configuration RBAC permissions) control only who can view or modify the integration configuration, not who can run AWS actions.
+AWS integration connections use your Datadog AWS integration's default IAM role to run AWS actions (read and write) in workflows and the Action Catalog. Datadog authorizes AWS integration connection actions through [Execution Policies][1], rather than integration-level permissions. Integration-level view and edit permissions on an AWS integration account (such as {{< ui >}}Viewer{{< /ui >}} and {{< ui >}}Editor{{< /ui >}} access on the account, or AWS Configuration RBAC permissions) control only who can view or modify the integration configuration, not who can run AWS actions.
 
 ### AWS requirements
 
@@ -89,7 +89,7 @@ Only the workflow owner can turn on Execution Policies for a workflow.
 
 ## Azure integration connections
 
-Azure integration connections use an App Registration configured in the Datadog Azure integration to run Azure actions (read and write) in workflows, apps, and the Action Catalog. Datadog authorizes Azure integration connection actions through [Execution Policies][1], rather than integration-level permissions. Integration-level view and edit permissions on an Azure integration configuration (such as {{< ui >}}Viewer{{< /ui >}} and {{< ui >}}Editor{{< /ui >}} access on the configuration, or Azure Configuration RBAC permissions) control only who can view or modify the integration setup, not who can run Azure actions.
+Azure integration connections use an App Registration configured in the Datadog Azure integration to run Azure actions (read and write) in workflows and the Action Catalog. Datadog authorizes Azure integration connection actions through [Execution Policies][1], rather than integration-level permissions. Integration-level view and edit permissions on an Azure integration configuration (such as {{< ui >}}Viewer{{< /ui >}} and {{< ui >}}Editor{{< /ui >}} access on the configuration, or Azure Configuration RBAC permissions) control only who can view or modify the integration setup, not who can run Azure actions.
 
 ### Azure requirements
 

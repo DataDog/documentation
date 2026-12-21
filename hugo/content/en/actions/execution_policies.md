@@ -157,15 +157,15 @@ When you create an Execution Policy, you become its Editor. To apply the policy 
 
 ## Create an Execution Policy
 
-1. Go to [**Actions > Execution Policies**][6] and click **Create Execution Policy**. For AWS or Azure, you can also open the **Amazon Web Services** or **Azure** integration tile, select an account or App Registration, and click **Execution Policies**.
+1. Go to [**Actions > Execution Policies**][6] (or, for AWS or Azure, open the **Amazon Web Services** or **Azure** integration tile, select an account or App Registration, and click **Execution Policies**), then click **Create Execution Policy**.
 2. Enter a **Name** (for example, `read-only-kubernetes`) or use the auto-generated one.
 3. Set the **Effect** to **Allow** or **Deny**.
 4. Under **Actions**, select the **Integration**, then select the actions to include.
 5. Set the targets for the integration:
     - **Private actions**: Optionally, set a scope, such as **Target Namespaces** for Kubernetes. Under **Targets**, add one or more tags to select the Agents this policy applies to. See the [Private actions: Agents](#targets-private-actions) section.
     - **Slack actions**: Under **Workspaces**, select one or more Slack workspaces, or **All workspaces**. Under **Channels**, enter channel names or patterns, or leave the field empty. See the [Slack actions: Workspaces and channels](#targets-slack) section.
-    - **AWS actions**: Optionally, under **Target Regions**, select AWS regions or enter wildcard patterns, or leave the field empty for all regions. Under **Targets**, click **Add target** and select an account under **Target Accounts**. See the [AWS actions: Accounts and regions](#targets-aws) section.
-    - **Azure actions**: Optionally, under **Target Subscriptions**, select Azure subscriptions or enter wildcard patterns, or leave the field empty for all subscriptions. Under **Targets**, click **Add target** and select an **App Registration**. See the [Azure actions: App Registrations and subscriptions](#targets-azure) section.
+    - **AWS actions**: Under **Targets**, select an account under **Target Accounts** (click **Add target** to add more accounts). Optionally, under **Target Regions**, select AWS regions or enter wildcard patterns, or leave the field empty for all regions. See the [AWS actions: Accounts and regions](#targets-aws) section.
+    - **Azure actions**: Under **Targets**, select an **App Registration** (click **Add target** to add more App Registrations). Optionally, under **Target Subscriptions**, select Azure subscriptions or enter wildcard patterns, or leave the field empty for all subscriptions. See the [Azure actions: App Registrations and subscriptions](#targets-azure) section.
 6. Under **Access**, click **Edit access** and set who can view and edit the policy, and who it applies to. See the [Access](#access) section.
 7. Click **Create**.
 
