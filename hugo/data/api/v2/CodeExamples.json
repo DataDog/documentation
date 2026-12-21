@@ -2256,6 +2256,11 @@
     },
     {
       "group": "observability_pipelines",
+      "suffix": "_3897237848",
+      "description": "Validate an observability pipeline with Archive Search destinations returns \"OK\" response"
+    },
+    {
+      "group": "observability_pipelines",
       "suffix": "_620504950",
       "description": "Validate an observability pipeline with ClickHouse destination arrow_stream format returns \"OK\" response"
     },

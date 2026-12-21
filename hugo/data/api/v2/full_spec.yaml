@@ -22868,6 +22868,8 @@ components:
 
         **Supported pipeline types:** logs
       properties:
+        archive_search:
+          $ref: "#/components/schemas/AzureStorageDestinationArchiveSearch"
         blob_prefix:
           description: Optional prefix for blobs written to the container.
           example: "logs/"
@@ -22904,6 +22906,36 @@ components:
         - container_name
       type: object
       x-pipeline-types: [logs]
+    AzureStorageDestinationArchiveSearch:
+      additionalProperties: false
+      description: |-
+        Archive Search settings for this Azure Blob Storage destination.
+        The object and its fields are optional and accept null.
+        The API matches field names case-insensitively and can return the names as submitted.
+        Use the documented spelling with generated clients.
+      nullable: true
+      properties:
+        client_id:
+          description: The Microsoft Entra application client ID for Archive Search.
+          nullable: true
+          type: string
+        enabled:
+          description: Whether Archive Search is enabled for this destination.
+          nullable: true
+          type: boolean
+        reconciledArchiveRecordId:
+          description: The Datadog archive record ID for this destination.
+          nullable: true
+          type: string
+        storage_account:
+          description: The Azure storage account name for Archive Search.
+          nullable: true
+          type: string
+        tenant_id:
+          description: The Microsoft Entra tenant ID for Archive Search.
+          nullable: true
+          type: string
+      type: object
     AzureStorageDestinationType:
       default: azure_storage
       description: The destination type. The value should always be `azure_storage`.
@@ -113273,6 +113305,8 @@ components:
 
         **Supported pipeline types:** logs
       properties:
+        archive_search:
+          $ref: "#/components/schemas/ObservabilityPipelineAmazonS3DestinationArchiveSearch"
         auth:
           $ref: "#/components/schemas/ObservabilityPipelineAwsAuth"
         bucket:
@@ -113324,6 +113358,36 @@ components:
         - storage_class
       type: object
       x-pipeline-types: [logs]
+    ObservabilityPipelineAmazonS3DestinationArchiveSearch:
+      additionalProperties: false
+      description: |-
+        Archive Search settings for this Amazon S3 destination.
+        The object and its fields are optional and accept null.
+        The API matches field names case-insensitively and can return the names as submitted.
+        Use the documented spelling with generated clients.
+      nullable: true
+      properties:
+        access_key_id:
+          description: The AWS access key ID for Archive Search.
+          nullable: true
+          type: string
+        account_id:
+          description: The AWS account ID for Archive Search.
+          nullable: true
+          type: string
+        enabled:
+          description: Whether Archive Search is enabled for this destination.
+          nullable: true
+          type: boolean
+        reconciledArchiveRecordId:
+          description: The Datadog archive record ID for this destination.
+          nullable: true
+          type: string
+        role_name:
+          description: The AWS IAM role name for Archive Search.
+          nullable: true
+          type: string
+      type: object
     ObservabilityPipelineAmazonS3DestinationCompression:
       description: |-
         Compression configuration for archived logs. When omitted, logs are compressed with gzip
@@ -116139,6 +116203,8 @@ components:
       properties:
         acl:
           $ref: "#/components/schemas/ObservabilityPipelineGoogleCloudStorageDestinationAcl"
+        archive_search:
+          $ref: "#/components/schemas/ObservabilityPipelineGoogleCloudStorageDestinationArchiveSearch"
         auth:
           $ref: "#/components/schemas/ObservabilityPipelineGcpAuth"
         bucket:
@@ -116198,6 +116264,32 @@ components:
         - AUTHENTICATEDNOT_READ
         - BUCKETNOT_OWNERNOT_READ
         - BUCKETNOT_OWNERNOT_FULLNOT_CONTROL
+    ObservabilityPipelineGoogleCloudStorageDestinationArchiveSearch:
+      additionalProperties: false
+      description: |-
+        Archive Search settings for this Google Cloud Storage destination.
+        The object and its fields are optional and accept null.
+        The API matches field names case-insensitively and can return the names as submitted.
+        Use the documented spelling with generated clients.
+      nullable: true
+      properties:
+        client_email:
+          description: The Google Cloud service account email for Archive Search.
+          nullable: true
+          type: string
+        enabled:
+          description: Whether Archive Search is enabled for this destination.
+          nullable: true
+          type: boolean
+        project_id:
+          description: The Google Cloud project ID for Archive Search.
+          nullable: true
+          type: string
+        reconciledArchiveRecordId:
+          description: The Datadog archive record ID for this destination.
+          nullable: true
+          type: string
+      type: object
     ObservabilityPipelineGoogleCloudStorageDestinationCompression:
       description: |-
         Compression configuration for archived logs. When omitted, logs are compressed with gzip
@@ -263977,7 +264069,10 @@ paths:
         permissions:
           - observability_pipelines_read
     put:
-      description: Update a pipeline.
+      description: |-
+        Update a pipeline. The submitted configuration replaces the existing configuration.
+        To retain a destination's Archive Search settings, include its existing `archive_search` values.
+        Omitting `archive_search` removes those settings from that destination.
       operationId: UpdatePipeline
       parameters:
         - description: The ID of the pipeline to update.

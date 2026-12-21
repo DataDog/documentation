@@ -1,0 +1,63 @@
+{
+  "data": {
+    "type": "pipelines",
+    "attributes": {
+      "name": "Pipeline with Archive Search destinations",
+      "config": {
+        "pipeline_type": "logs",
+        "sources": [
+          {
+            "id": "logs-source",
+            "type": "datadog_agent"
+          }
+        ],
+        "destinations": [
+          {
+            "id": "amazon_s3-archive",
+            "inputs": [
+              "logs-source"
+            ],
+            "type": "amazon_s3",
+            "archive_search": {
+              "enabled": false,
+              "account_id": "123456789012",
+              "role_name": "",
+              "reconciledArchiveRecordId": "test-archive-s3"
+            },
+            "bucket": "test-archive",
+            "region": "us-east-1",
+            "storage_class": "STANDARD",
+            "key_prefix": "logs/"
+          },
+          {
+            "id": "google_cloud_storage-archive",
+            "inputs": [
+              "logs-source"
+            ],
+            "type": "google_cloud_storage",
+            "archive_search": {
+              "client_email": "test-archive@example.com",
+              "project_id": null
+            },
+            "bucket": "test-archive",
+            "storage_class": "STANDARD"
+          },
+          {
+            "id": "azure_storage-archive",
+            "inputs": [
+              "logs-source"
+            ],
+            "type": "azure_storage",
+            "archive_search": {
+              "enabled": true,
+              "tenant_id": "test-tenant",
+              "client_id": "test-client",
+              "storage_account": "teststorage"
+            },
+            "container_name": "test-archive"
+          }
+        ]
+      }
+    }
+  }
+}

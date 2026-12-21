@@ -5636,7 +5636,7 @@
     "summary": "Get a specific pipeline"
   },
   "UpdatePipeline": {
-    "description": "Update a pipeline.",
+    "description": "Update a pipeline. The submitted configuration replaces the existing configuration.\nTo retain a destination's Archive Search settings, include its existing `archive_search` values.\nOmitting `archive_search` removes those settings from that destination.",
     "summary": "Update a pipeline",
     "request_description": "",
     "request_schema_description": "Top-level schema representing a pipeline."
