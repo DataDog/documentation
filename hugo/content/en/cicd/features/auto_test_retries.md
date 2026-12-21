@@ -231,6 +231,29 @@ To enable Dynamic Auto Test Retries, set the following environment variables:
 [2]: /cicd/features/early_flake_detection/
 {{% /tab %}}
 
+{{% tab "Rust" %}}
+
+### Compatibility
+
+`dd-test-rs >= 0.1.0`
+
+### Configuration
+
+After you set up Test Optimization, configure Auto Test Retries in [{{< ui >}}CI/CD Optimization settings{{< /ui >}}][1]. You can apply the setting at the organization, repository, or test service level.
+
+{{< img src="continuous_integration/auto_test_retries_test_settings-3.png" alt="Auto Test Retries toggle in CI/CD Settings." style="width:100%" >}}
+
+By default, the feature retries each failing test case up to five times.
+Customize the Auto Test Retries with the following environment variables. For the two retry counts, an invalid value falls back to its default.
+
+* `DD_CIVISIBILITY_FLAKY_RETRY_ENABLED` - set to `0` or `false` to explicitly disable retries even if the remote setting is enabled (default: `true`)
+* `DD_CIVISIBILITY_FLAKY_RETRY_COUNT` - a non-negative integer (unsigned 32-bit) to change the maximum number of retries per test case (default: `5`)
+* `DD_CIVISIBILITY_TOTAL_FLAKY_RETRY_COUNT` - a non-negative integer (unsigned 32-bit) to set the maximum number of retried tests in one test binary process (default: `1000`). Under `cargo-nextest`, which runs tests in separate processes, this limit applies per test process.
+
+
+[1]: https://app.datadoghq.com/ci/settings/ci-cd/repositories
+{{% /tab %}}
+
 {{< /tabs >}}
 
 ### Failed Test Replay

@@ -6579,36 +6579,41 @@ menu:
       parent: cicd_test_setup
       identifier: cicd_test_setup_ruby
       weight: 206
+    - name: Rust
+      url: cicd/test_optimization/setup/rust/
+      parent: cicd_test_setup
+      identifier: cicd_test_setup_rust
+      weight: 207
     - name: Swift
       url: cicd/test_optimization/setup/swift/
       parent: cicd_test_setup
       identifier: cicd_test_setup_swift
-      weight: 207
+      weight: 208
     - name: JUnit Report Uploads
       url: cicd/test_optimization/setup/junit_xml/
       parent: cicd_test_setup
       identifier: cicd_test_setup_junit_xml
-      weight: 208
+      weight: 209
     - name: Bazel
       url: cicd/test_optimization/setup/bazel/
       parent: cicd_test_setup
       identifier: cicd_test_setup_bazel
-      weight: 209
+      weight: 210
     - name: Bazel Rules for Go Tests
       url: cicd/test_optimization/setup/bazel/go/
       parent: cicd_test_setup_bazel
       identifier: cicd_test_setup_bazel_go
-      weight: 20901
+      weight: 21001
     - name: Bazel Rules for Java Tests
       url: cicd/test_optimization/setup/bazel/java/
       parent: cicd_test_setup_bazel
       identifier: cicd_test_setup_bazel_java
-      weight: 20902
+      weight: 21002
     - name: Bazel Rules for Python Tests
       url: cicd/test_optimization/setup/bazel/python/
       parent: cicd_test_setup_bazel
       identifier: cicd_test_setup_bazel_python
-      weight: 20903
+      weight: 21003
     - name: Network Settings
       url: cicd/test_optimization/network/
       parent: cicd_test_optimization

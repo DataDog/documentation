@@ -350,6 +350,23 @@ This guide walks you through making local changes and committing them for CI to 
    ```
 
    {{% /tab %}}
+   {{% tab "Rust" %}}
+
+   ```rust
+   use std::env;
+   use std::fs;
+
+   #[test]
+   fn flaky_validation_test() {
+       let marker = env::temp_dir().join("dd-validation-flaky");
+       if !marker.exists() {
+           fs::write(&marker, "1").unwrap();
+           panic!("first attempt fails so Datadog can retry it");
+       }
+   }
+   ```
+
+   {{% /tab %}}
    {{< /tabs >}}
 
 2. Commit and push the test, then open a pull request from the validation branch:
@@ -529,6 +546,24 @@ Mitigation is achieved through [Auto Test Retries][4], [Flaky Test Management][5
    ```
 
    {{% /tab %}}
+   {{% tab "Rust" %}}
+
+   ```rust
+   use std::env;
+   use std::fs;
+
+   #[test]
+   fn flaky_validation_test() {
+       // Changed from dd-validation-flaky.
+       let marker = env::temp_dir().join("dd-validation-flaky-mitigation");
+       if !marker.exists() {
+           fs::write(&marker, "1").unwrap();
+           panic!("first attempt fails so Datadog can retry it");
+       }
+   }
+   ```
+
+   {{% /tab %}}
    {{< /tabs >}}
 
 2. Commit and push the change on the same branch:
@@ -623,6 +658,14 @@ Test Optimization helps remediate flaky tests through Attempt to Fix and [Bits A
    func testFlakyValidationTest() {
        XCTAssertTrue(true)
    }
+   ```
+
+   {{% /tab %}}
+   {{% tab "Rust" %}}
+
+   ```rust
+   #[test]
+   fn flaky_validation_test() {}
    ```
 
    {{% /tab %}}
