@@ -14,6 +14,9 @@ further_reading:
     - link: "https://www.datadoghq.com/blog/agent-observability-voice-agent/"
       tag: "Blog"
       text: "Trace voice agents with Datadog Agent Observability"
+    - link: "https://www.datadoghq.com/blog/audio-image-evaluators/"
+      tag: "Blog"
+      text: "Evaluate voice and image agent quality with Datadog"
 ---
 
 ## Overview
@@ -46,6 +49,7 @@ Enable [automatic instrumentation][3] to capture media from the following librar
 | ----------- | -------------- | ------------------- |
 | OpenAI chat completions | Input `input_audio` content and output audio, including the model's audio transcript | >= 4.12.0 |
 | OpenAI Realtime API | Per-turn input and output audio, transcripts, token usage, and tool calls | >= 4.13.0 |
+| OpenAI Agents Realtime SDK | Per-turn input and output audio, transcripts, token usage, and tool calls for WebSocket conversations and SIP/WebRTC call attachments | >= 4.19.0 |
 | Amazon Nova 2 Sonic (`aws-sdk-bedrock-runtime`) | Per-turn input and output audio, transcripts, token usage, and tool calls | >= 4.17.0 |
 | ElevenLabs Agents (WebSocket) | Conversation input and output audio, transcripts, and client tool calls | >= 4.17.0 |
 | LiteLLM | Input and output audio, through the OpenAI chat completions format | >= 4.12.0 |
@@ -54,6 +58,8 @@ Enable [automatic instrumentation][3] to capture media from the following librar
 | Anthropic | Inline base64-encoded images | >= 4.15.0 |
 
 Nova 2 Sonic and ElevenLabs require `ddtrace` 4.17 or later. Nova 2 Sonic also requires Python 3.12+ and `aws-sdk-bedrock-runtime` 0.11.0+; ElevenLabs requires `elevenlabs` 2.70.0+.
+
+OpenAI Agents Realtime requires `openai-agents` 0.2.0 or later (0.5.0 or later for SIP/WebRTC call attachments) and `websockets` 14.0 or later. To disable additional audio retrievals for call attachments, set `DD_OPENAI_REALTIME_SIDEBAND_AUDIO_RETRIEVAL_ENABLED=false`.
 
 Audio in streamed chat completions (`stream=True`) is not captured.
 
@@ -65,9 +71,9 @@ Audio in streamed chat completions (`stream=True`) is not captured.
 | OpenAI chat completions | Input `input_audio` content and output audio, including the model's audio transcript | v6: >= 6.7.0; v5: >= 5.118.0 |
 | OpenAI Agents | Input and output audio, through the OpenAI chat completions format | v6: >= 6.7.0; v5: >= 5.118.0 |
 | OpenAI Realtime API | Per-turn input and output audio, transcripts, token usage, and tool calls | v6: >= 6.17.0; v5: >= 5.128.0 |
-| OpenAI Agents Realtime SDK | Per-turn input and output audio, transcripts, token usage, and tool calls for WebSocket and SIP sideband connections | Coming Soon |
+| OpenAI Agents Realtime SDK | Per-turn input and output audio, transcripts, token usage, and tool calls for WebSocket and SIP sideband connections | v6: >= 6.25.0; v5: >= 5.136.0 |
 | Amazon Nova 2 Sonic (`@aws-sdk/client-bedrock-runtime`) | Per-turn input and output audio, transcripts, token usage, and tool calls | v6: >= 6.22.0; v5: >= 5.133.0 |
-| ElevenLabs Agents (WebSocket) | Conversation input and output audio, transcripts, and client tool calls | Coming Soon |
+| ElevenLabs Agents (WebSocket) | Conversation input and output audio, transcripts, and client tool calls | v6: >= 6.25.0; v5: >= 5.136.0 |
 
 OpenAI Agents Realtime SDK instrumentation requires `@openai/agents-realtime` 0.20.0 or later. To disable tracer-issued audio retrievals for SIP sidebands, set `DD_OPENAI_REALTIME_SIDEBAND_AUDIO_RETRIEVAL_ENABLED=false`.
 

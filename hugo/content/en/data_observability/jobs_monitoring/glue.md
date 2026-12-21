@@ -8,6 +8,12 @@ further_reading:
   - link: '/integrations/amazon-web-services/'
     tag: 'Documentation'
     text: 'AWS Integration'
+  - link: '/monitors/types/data_observability/'
+    tag: 'Documentation'
+    text: 'Data Observability Monitor'
+  - link: "https://www.datadoghq.com/blog/aws-glue-data-observability/"
+    tag: "Blog"
+    text: "Catch stale AWS Glue data before it impacts your business"
 ---
 
 ## Overview
@@ -134,7 +140,7 @@ Replace `<DD_DATA_OBSERVABILITY_INTAKE>` with `https://data-obs-intake.`{{< regi
 
 ### Validate
 
-After enabling OpenLineage, open a job run in [Data Observability: Jobs Monitoring][6]. In the flame graph, additional spans such as `spark.application` or `spark.sql_job` should appear. The payloads of these spans should be helpful when debugging dataset extraction.
+After enabling OpenLineage, open a job run in [Data Observability: Jobs Monitoring][6]. In the flame chart, additional spans such as `spark.application` or `spark.sql_job` should appear. The payloads of these spans should be helpful when debugging dataset extraction.
 
 ## Next steps
 

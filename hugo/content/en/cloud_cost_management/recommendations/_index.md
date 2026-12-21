@@ -18,6 +18,12 @@ further_reading:
   - link: "/cloud_cost_management/"
     tag: "Documentation"
     text: "Learn about Cloud Cost Management"
+  - link: "/cloud_cost_management/cloud_cost_skill/#savings-analysis"
+    tag: "Documentation"
+    text: "Find savings opportunities with the Cloud Cost skill in Bits Chat"
+  - link: "/incident_response/work_management/"
+    tag: "Documentation"
+    text: "Learn about Work Management"
   - link: "/integrations/guide/aws-integration-and-cloudwatch-faq/"
     tag: "Documentation"
     text: "AWS Integration and CloudWatch FAQ"
@@ -323,13 +329,13 @@ multifiltersearch:
       resource_type: S3 Bucket
       recommendation_type: Clean up old versions to reduce storage costs
       recommendation_description: A bucket with versioning enabled has significant storage costs from old object versions.
-      recommendation_prerequisites: '[Storage Management](https://www.datadoghq.com/product/storage-management)'
+      recommendation_prerequisites: ""
     - category: Terminate
       cloud_provider: AWS
       resource_type: S3 Bucket
       recommendation_type: Delete S3 Bucket
       recommendation_description: An S3 bucket with minimal storage costs and no meaningful object API usage (Get, Put, Copy, Head, or multipart upload activity).
-      recommendation_prerequisites: '[Cloud Cost Management](https://www.datadoghq.com/product/cloud-cost-management) or [Storage Management](https://www.datadoghq.com/product/storage-management)'
+      recommendation_prerequisites: ""
     - category: Terminate
       cloud_provider: AWS
       resource_type: S3 Bucket
@@ -365,13 +371,13 @@ multifiltersearch:
       resource_type: S3 Bucket
       recommendation_type: Transition S3 objects to Infrequent Access by Prefix
       recommendation_description: A bucket prefix's costs are almost entirely in per-GB standard storage, but GET requests indicate few objects in the prefix are accessed.
-      recommendation_prerequisites: '[Storage Management](https://www.datadoghq.com/product/storage-management)'
+      recommendation_prerequisites: ""
     - category: Migrate
       cloud_provider: AWS
       resource_type: S3 Bucket
       recommendation_type: Transition old Standard-class data
       recommendation_description: A bucket prefix has old Standard-class data with no lifecycle transition rule to move it to cheaper storage.
-      recommendation_prerequisites: '[Storage Management](https://www.datadoghq.com/product/storage-management)'
+      recommendation_prerequisites: ""
     - category: Terminate
       cloud_provider: AWS
       resource_type: SageMaker Endpoint
@@ -414,6 +420,12 @@ multifiltersearch:
       recommendation_type: Delete AKS Cluster
       recommendation_description: An AKS cluster with less than 5% CPU usage.
       recommendation_prerequisites: ""
+    - category: Downsize
+      cloud_provider: Azure
+      resource_type: AKS Cluster
+      recommendation_type: Downsize AKS Node Pool
+      recommendation_description: Identifies AKS node pools with GPUs where pods requested only part of the GPU capacity, even on their busiest day, and recommends running fewer nodes.
+      recommendation_prerequisites: '[Datadog Agent](/agent/)'
     - category: Terminate
       cloud_provider: Azure
       resource_type: App Service Plan
@@ -468,6 +480,12 @@ multifiltersearch:
       recommendation_type: Delete Container Registry
       recommendation_description: A Container Registry that has never received successful pulls.
       recommendation_prerequisites: ""
+    - category: Downsize
+      cloud_provider: Azure
+      resource_type: Cosmos DB Account
+      recommendation_type: Downsize Cosmos DB Throughput
+      recommendation_description: Identifies Cosmos DB accounts with containers whose peak request unit consumption fits within less provisioned throughput, and recommends lowering their manual throughput to cut on-demand charges.
+      recommendation_prerequisites: ""
     - category: Configure
       cloud_provider: Azure
       resource_type: Microsoft Fabric Capacity
@@ -497,6 +515,18 @@ multifiltersearch:
       resource_type: Log Analytics Workspace
       recommendation_type: Delete Idle Log Analytics Workspace
       recommendation_description: Identifies Log Analytics workspaces with no billed data volume, ingested data, or user queries that still incur retention charges, and recommends deleting them.
+      recommendation_prerequisites: ""
+    - category: Migrate
+      cloud_provider: Azure
+      resource_type: Log Analytics Workspace
+      recommendation_type: Move Log Analytics Tables to the Basic Plan
+      recommendation_description: Identifies Log Analytics workspaces that ingest all their logs into the Analytics plan and recommends moving rarely queried tables to the lower-cost Basic plan.
+      recommendation_prerequisites: ""
+    - category: Terminate
+      cloud_provider: Azure
+      resource_type: Managed Disk
+      recommendation_type: Delete Managed Disk of Deallocated VM
+      recommendation_description: Identifies managed disks of VMs that stayed deallocated, which still bill for storage, and recommends deleting the VM with its disks or the data disk.
       recommendation_prerequisites: ""
     - category: Terminate
       cloud_provider: Azure
@@ -548,9 +578,21 @@ multifiltersearch:
       recommendation_prerequisites: ""
     - category: Terminate
       cloud_provider: Azure
+      resource_type: Azure Application Gateway
+      recommendation_type: Delete Idle Azure Application Gateway
+      recommendation_description: Identifies Azure Application Gateways that served no requests over the lookback, and recommends deleting them.
+      recommendation_prerequisites: ""
+    - category: Terminate
+      cloud_provider: Azure
       resource_type: Azure Firewall
       recommendation_type: Delete Idle Azure Firewall
       recommendation_description: Identifies Azure Firewalls that processed no data and had no allowed network or application rule hits over the lookback, and recommends deleting them.
+      recommendation_prerequisites: ""
+    - category: Terminate
+      cloud_provider: Azure
+      resource_type: Azure NAT Gateway
+      recommendation_type: Delete NAT Gateway
+      recommendation_description: Identifies Azure NAT Gateways that processed no data over the lookback, and recommends deleting them.
       recommendation_prerequisites: ""
     - category: Terminate
       cloud_provider: Azure
@@ -600,6 +642,12 @@ multifiltersearch:
       recommendation_type: Enable Auto-Pause on Serverless SQL Server Database
       recommendation_description: Identifies serverless SQL Server Databases with auto-pause disabled that sat idle for long stretches, and recommends enabling auto-pause so compute stops billing while they are idle.
       recommendation_prerequisites: ""
+    - category: Terminate
+      cloud_provider: Azure
+      resource_type: SQL Elastic Pool
+      recommendation_type: Delete Empty Azure SQL Elastic Pool
+      recommendation_description: Identifies Azure SQL elastic pools that have held no databases for at least two weeks, and recommends deleting them.
+      recommendation_prerequisites: ""
     - category: Downsize
       cloud_provider: Azure
       resource_type: SQL Elastic Pool
@@ -630,11 +678,23 @@ multifiltersearch:
       recommendation_type: Delete Storage Account
       recommendation_description: Storage Account with no transactions and negligible used capacity over the last 14 days.
       recommendation_prerequisites: ""
+    - category: Migrate
+      cloud_provider: Azure
+      resource_type: Storage Account
+      recommendation_type: Transition old Hot-tier data to Cool
+      recommendation_description: Identifies storage account prefixes with Hot-tier block blob data that hasn't been modified in at least 90 days, and recommends moving that data to the Cool tier.
+      recommendation_prerequisites: ""
     - category: Terminate
       cloud_provider: Azure
       resource_type: Synapse Dedicated SQL Pool
       recommendation_type: Delete Idle Synapse Dedicated SQL Pool
       recommendation_description: Identifies online Synapse dedicated SQL pools with no logins and low DWU usage, and recommends deleting them.
+      recommendation_prerequisites: ""
+    - category: Configure
+      cloud_provider: Azure
+      resource_type: Synapse Dedicated SQL Pool
+      recommendation_type: Pause Idle Synapse Dedicated SQL Pool
+      recommendation_description: Identifies online Synapse dedicated SQL pools that sit idle for most of the hours they are online, and recommends pausing them on a schedule.
       recommendation_prerequisites: ""
     - category: Terminate
       cloud_provider: Azure
@@ -679,10 +739,10 @@ multifiltersearch:
       recommendation_description: VM instances with low usage that can be shutdown.
       recommendation_prerequisites: ""
     - category: Configure
-      cloud_provider: Cursor
-      resource_type: Cursor Seat
-      recommendation_type: Enable Cursor Auto Mode
-      recommendation_description: Identifies Cursor seats with significant non-auto model spend and recommends using Auto Mode as the model choice.
+      cloud_provider: Grok Build
+      resource_type: Grok Build Seat
+      recommendation_type: Enable Grok Build Auto Mode
+      recommendation_description: Identifies Grok Build seats with significant non-auto model spend and recommends using Auto Mode as the model choice.
       recommendation_prerequisites: ""
     - category: Downsize
       cloud_provider: AWS
@@ -726,6 +786,12 @@ multifiltersearch:
       recommendation_type: Delete Idle BigQuery Dataset
       recommendation_description: Identifies BigQuery datasets billed only for long-term storage, meaning no table was modified in the last 90 days, and recommends deleting them after confirming nothing still reads them.
       recommendation_prerequisites: ""
+    - category: Migrate
+      cloud_provider: GCP
+      resource_type: BigQuery Project
+      recommendation_type: Migrate BigQuery Project to Capacity Pricing
+      recommendation_description: Identifies Google Cloud projects whose on-demand BigQuery queries scan many bytes for the slot time they use and recommends running them on Enterprise edition capacity with autoscaling and no commitment.
+      recommendation_prerequisites: ""
     - category: Terminate
       cloud_provider: GCP
       resource_type: Compute Address
@@ -762,6 +828,12 @@ multifiltersearch:
       recommendation_type: Downsize Compute Instance
       recommendation_description: Compute instance with low CPU and memory usage that can be downsized to a smaller instance type.
       recommendation_prerequisites: '[Datadog Agent](/agent/)'
+    - category: Migrate
+      cloud_provider: GCP
+      resource_type: Compute Instance
+      recommendation_type: Migrate Old-Generation Compute Instance
+      recommendation_description: Identifies standalone N1 Compute Engine instances and recommends migrating them to a cheaper E2 or N2D machine type.
+      recommendation_prerequisites: '[Datadog Agent](/agent/)'
     - category: Downsize
       cloud_provider: GCP
       resource_type: Compute Instance Group
@@ -774,6 +846,18 @@ multifiltersearch:
       recommendation_type: Reduce Minimum Capacity
       recommendation_description: A Compute Instance Group Autoscaler with a minimum capacity of instances that can be reduced.
       recommendation_prerequisites: ""
+    - category: Terminate
+      cloud_provider: GCP
+      resource_type: Dataproc Cluster
+      recommendation_type: Delete Idle Dataproc Cluster
+      recommendation_description: Identifies Compute Engine Dataproc clusters that have been stopped or had no job or YARN activity over the lookback period and recommends deleting them.
+      recommendation_prerequisites: ""
+    - category: Downsize
+      cloud_provider: GCP
+      resource_type: GKE Node Pool
+      recommendation_type: Downsize GKE Node Pool
+      recommendation_description: Identifies GKE node pools with GPUs where pods requested only part of the GPU capacity, even on their busiest day, and recommends running fewer nodes.
+      recommendation_prerequisites: '[Datadog Agent](/agent/)'
     - category: Terminate
       cloud_provider: GCP
       resource_type: CloudSQL Instance
@@ -882,13 +966,15 @@ Recommendations are run on a daily basis and are automatically refreshed in your
 - For **all resources**, [cloud cost metrics][6] are also pulled for that resource
 - For all **AWS resources** besides Kubernetes and EC2, AWS metrics are also pulled from [AWS CloudWatch][7]
 
-{{< img src="cloud_cost/recommendations/cost_recommendations_1.png" alt="Overview tab with potential monthly savings, potential annual savings, and total number of open cases on the Cloud Cost Recommendations page" style="width:100%;" >}}
+{{< img src="cloud_cost/recommendations/cost_recommendations_1.png" alt="Overview tab of the Cloud Cost Recommendations page, showing potential monthly and annual savings." style="width:100%;" >}}
 
 You can see the detailed logic for each recommendation type, along with observability metrics or cost data shown on this page.
 
 Recommendations support [Tag Pipelines][11], allowing you to filter, group, and analyze recommendations using your organization's standardized tags. Any tag rules configured in Tag Pipelines are automatically applied to recommendations and [are normalized][12].
 
 You can also query your recommendations from an AI agent with the [`cost_recommendations`][17] tool in the Datadog MCP Server.
+
+To find savings beyond these rule-based recommendations, run a [savings analysis][20] in Bits Chat. Click {{< ui >}}Optimize{{< /ui >}} in the filter bar to analyze the scope that your filters describe. Bits Chat investigates the scope's cost and usage data. It then writes savings opportunities, each with an owner, an estimated savings range, and supporting evidence. You can also start a savings analysis from the {{< ui >}}Ask Bits for new savings opportunities{{< /ui >}} banner.
 
 ## Recommendation categories
 
@@ -951,6 +1037,8 @@ Use the {{< ui >}}Risk{{< /ui >}} and {{< ui >}}Effort{{< /ui >}} columns to pri
 
 Assign a status to each recommendation to track cost optimization progress across your teams. Statuses persist when recommendations regenerate daily. You don't need to re-triage the same recommendations.
 
+When you track a recommendation in Datadog Work Management, its status matches the work item's status and can sync in both directions with third-party ticketing tools. See the [Track recommendations as work items](#track-recommendations-as-work-items) section.
+
 | Status | Description |
 |--------|-------------|
 | {{< ui >}}Open{{< /ui >}} | (Default) The recommendation has not been triaged. |
@@ -980,22 +1068,56 @@ You can change a recommendation status in three ways:
 - **From the side panel**: Click a recommendation to open the side panel, then use the status dropdown to select a new status.
 
 ## Recommendation action-taking
-You can act on recommendations to save money and optimize costs. Cloud Cost Recommendations support Jira, 1-click Workflow Automation, and Datadog Work Management. Unused EBS and GP2 EBS volume recommendations also support 1-click Workflow Automation. See the following details for each action-taking option:
 
-- **Jira**: Create Jira issues directly from the recommendation side panel or by selecting multiple recommendations in the {{< ui >}}Active Recommendations{{< /ui >}} list and clicking {{< ui >}}Create Jira issue{{< /ui >}}. Created issues are tagged and link back to the recommendation in Datadog.
+You can act on recommendations to save money and optimize costs with the following options:
 
-  To filter recommendations by Jira status, use the following query options:
-  - `@jira_issues.issue_key:*` - Show only recommendations with a Jira issue
-  - `-@jira_issues.issue_key:*` - Show only recommendations without a Jira issue
-  - `jira_issues.issue_key:ABC*` - Filter by specific Jira project prefix
-
+- **Work Management**: Track recommendations with work items and third-party tickets. See the [Track recommendations as work items](#track-recommendations-as-work-items) section.
 - **[Bits Code][14] code fixes**: Code fixes are available for applicable S3 and DynamoDB recommendations, as well as the Downsize Kubernetes Deployment recommendation. In these situations, Bits Code creates production-ready pull requests to implement cloud resource changes and cost optimizations in Terraform or Helm charts, respectively. [Set up Bits Code][13] to use this feature.
-- **Copy Fix Prompt**: For recommendations where a prompt fix is available, click {{< ui >}}Copy Fix Prompt{{< /ui >}} in the recommendation side panel. This copies a ready-to-use prompt to your clipboard, describing the recommendation, the affected resource, and the suggested change. Paste the prompt into the AI coding agent you already use, such as Cursor, GitHub Copilot, or Claude Code. The agent can then implement the change in your repository. This differs from [Bits Code][14], which automatically opens a pull request for a narrower set of recommendation types. No additional setup is required.
+- **Copy Fix Prompt**: For recommendations where a prompt fix is available, click {{< ui >}}Copy Fix Prompt{{< /ui >}} in the recommendation side panel. This copies a ready-to-use prompt to your clipboard, describing the recommendation, the affected resource, and the suggested change. Paste the prompt into the AI coding agent you already use, such as Grok Build, GitHub Copilot, or Claude Code. The agent can then implement the change in your repository. This differs from [Bits Code][14], which automatically opens a pull request for a narrower set of recommendation types. No additional setup is required.
+- **[Savings analysis in Bits Chat][20]**: Click {{< ui >}}Optimize{{< /ui >}} in the filter bar to have Bits Chat find savings opportunities in the filtered scope. Bits Chat can create Work Management work items or Notebooks so that each owning team can act on them.
 - **1-click Workflow Automation actions**: Actions are available for a limited set of recommendations, allowing users to execute suggested actions, such as clicking {{< ui >}}Delete EBS Volume{{< /ui >}}, directly within Cloud Cost Management.
 - **[Cost Optimization Automations][15]**: Set up automations that act on recommendations continuously on a recurring schedule. Automations are scoped to specific accounts, regions, and tags and include safeguards such as pre-action snapshots and optional human approval through Slack or Microsoft Teams.
 - **[Notifications][16]**: Set up notification rules that send a recurring Slack or Microsoft Teams summary of matching recommendations, without taking any action.
-- **Datadog Case Management**: Users can go to the recommendation side panel and click {{< ui >}}Create Case{{< /ui >}} to generate a case to manage and take action on recommendations.
 - **Dismiss**: Use {{< ui >}}Dismiss{{< /ui >}} in the recommendation side panel to hide a recommendation for a chosen time frame and provide a reason. Dismissed recommendations move to the {{< ui >}}Dismissed{{< /ui >}} tab.
+
+## Track recommendations as work items
+
+Track recommendations in [Datadog Work Management][21] to assign remediation work and follow it to completion. Each tracked recommendation has its own work item, and completed items surface as realized savings under the {{< ui >}}Completed{{< /ui >}} tab. You can also add a third-party ticket, such as a Jira, Linear, or ServiceNow ticket, to the work item. Teams can then work in the tool they already use. For supported tools and setup, see the [Third-party tickets][24] section of the Work Management Notifications and Integrations page.
+
+A recommendation's status always matches its work item's status. When you change a recommendation's status or dismiss it, Datadog updates the work item, and vice versa.
+
+If the work item's third-party ticket uses an integration template with [two-way sync][24] enabled for status, changes in that tool also update the recommendation's work item and status.
+
+### Track a single recommendation
+
+1. Click a recommendation to open its side panel.
+1. If the recommendation has no ticket, click {{< ui >}}Add Jira Issue{{< /ui >}} (available when the Jira integration is set up) or {{< ui >}}Create Work Item{{< /ui >}} in the {{< ui >}}Next Steps{{< /ui >}} section. For other ticketing tools, click the arrow next to that button and select an option, such as {{< ui >}}Add Linear Issue{{< /ui >}}.
+1. In the form, create a work item or ticket from the {{< ui >}}Create New{{< /ui >}} tab. For a third-party ticket, you can instead link an existing one from the {{< ui >}}Add to Existing{{< /ui >}} tab.
+
+After a recommendation has a ticket, the button in the {{< ui >}}Next Steps{{< /ui >}} section shows it, such as `Work Item: <KEY>` or a Jira issue key. Click the button to open the ticket. To see all of a recommendation's tickets, click the arrow next to the button. The menu lists the recommendation's tickets, followed by options to add a ticket in each tool that doesn't have one yet.
+
+You can unlink a Jira or Linear issue from this menu. For ServiceNow:
+
+- You can't unlink ServiceNow tickets.
+- You can link only existing Incidents.
+- New ServiceNow tickets are Incidents, or Security Incidents when the Work Management project sends work items to Security Incident Response.
+
+### Track recommendations in bulk
+
+1. In the table, select the recommendations to track.
+1. In the toolbar above the table, click {{< ui >}}Create Work Item{{< /ui >}} or an option for a ticketing tool, such as {{< ui >}}Add Jira Issue{{< /ui >}}.
+1. In the form, select the Work Management {{< ui >}}Project{{< /ui >}} for the work items. For a third-party ticket, create a ticket from the {{< ui >}}Create New{{< /ui >}} tab, or link an existing one from the {{< ui >}}Add to Existing{{< /ui >}} tab.
+
+Datadog creates a parent work item that groups the selected recommendations, with one child work item for each recommendation. Datadog attaches the third-party ticket to the parent work item only. If a recommendation already has a work item, Datadog moves that work item under the new parent and into the selected project.
+
+**Note**: Completing a parent work item does not automatically complete its child work items.
+
+### View linked tickets
+
+- **{{< ui >}}Link{{< /ui >}} column**: In the table, the {{< ui >}}Link{{< /ui >}} column shows the third-party tickets linked to each recommendation and its parent work item. Each tool shows as its logo, such as the Jira logo. When a recommendation has several tickets in the same tool, click that tool's logo to list them.
+- **Side panel**: The menu next to the button in the {{< ui >}}Next Steps{{< /ui >}} section lists the recommendation's own tickets, then its parent's tickets, labeled `Parent: <KEY>`.
+
+To filter recommendations by linked ticket, click {{< ui >}}+ Filter{{< /ui >}} and search for `work item`, `jira`, `linear`, or `servicenow` to see the available filters.
 
 ## Recommendation and resource descriptions
 
@@ -1024,3 +1146,6 @@ You can act on recommendations to save money and optimize costs. Cloud Cost Reco
 [17]: /mcp_server/tools/#cost_recommendations
 [18]: /cloud_cost_management/setup/saas_costs/?tab=openai#configure-your-saas-accounts
 [19]: /cloud_cost_management/setup/saas_costs/?tab=anthropic#configure-your-saas-accounts
+[20]: /cloud_cost_management/cloud_cost_skill/#savings-analysis
+[21]: /incident_response/work_management/
+[24]: /incident_response/work_management/notifications_integrations/#third-party-tickets

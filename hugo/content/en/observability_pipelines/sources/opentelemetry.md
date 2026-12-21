@@ -202,11 +202,11 @@ To send logs from the Agent's Collector:
 - Logs sent from the Agent's Collector might have nested objects that prevent Datadog from parsing the logs correctly. To resolve this, Datadog recommends using the [Custom Processor][8] to flatten the nested `resource` object.
 - If the Agent's Collector and the Observability Pipelines Worker are running on the same host, their default OTLP receiver ports (4317/4318) may conflict. In a typical Kubernetes deployment, the Collector and the Worker run in separate pods, so this is not an issue.
 
-[5]: /opentelemetry/setup/ddot_collector/install/kubernetes_daemonset/?tab=datadogoperator
+[5]: /opentelemetry/setup/agent/collector/kubernetes_daemonset/?tab=datadogoperator
 [6]: /observability_pipelines/configuration/set_up_pipelines/
 [7]: /observability_pipelines/processors/edit_fields#add-field
 [8]: /observability_pipelines/processors/custom_processor
-[9]: https://docs.datadoghq.com/opentelemetry/setup/ddot_collector/install/kubernetes_daemonset/?tab=helm#configure-the-opentelemetry-collector
+[9]: https://docs.datadoghq.com/opentelemetry/setup/agent/collector/kubernetes_daemonset/?tab=helm#configure-the-opentelemetry-collector
 
 {{% /tab %}}
 
@@ -245,11 +245,11 @@ To send metrics from the Agent's Collector:
 - Metrics sent from the Agent's Collector might have nested objects that prevent Datadog from parsing the metrics correctly. To resolve this, Datadog recommends using the [Custom Processor][8] to flatten the nested `resource` object.
 - If the Agent's Collector and the Observability Pipelines Worker are running on the same host, their default OTLP receiver ports (4317/4318) may conflict. In a typical Kubernetes deployment, the Collector and the Worker run in separate pods, so this is not an issue.
 
-[5]: /opentelemetry/setup/ddot_collector/install/kubernetes_daemonset/?tab=datadogoperator
+[5]: /opentelemetry/setup/agent/collector/kubernetes_daemonset/?tab=datadogoperator
 [6]: /observability_pipelines/configuration/set_up_pipelines/
 [7]: /observability_pipelines/processors/edit_fields#add-field
 [8]: /observability_pipelines/processors/custom_processor
-[9]: https://docs.datadoghq.com/opentelemetry/setup/ddot_collector/install/kubernetes_daemonset/?tab=helm#configure-the-opentelemetry-collector
+[9]: https://docs.datadoghq.com/opentelemetry/setup/agent/collector/kubernetes_daemonset/?tab=helm#configure-the-opentelemetry-collector
 
 {{% /tab %}}
 {{< /tabs >}}
@@ -262,11 +262,11 @@ To send metrics from the Agent's Collector:
 [2]: /observability_pipelines/sources/
 [3]: /observability_pipelines/configuration/install_the_worker/advanced_worker_configurations/#bootstrap-options
 [4]: /observability_pipelines/sources/splunk_hec/#send-logs-from-the-splunk-distributor-of-the-opentelemetry-collector-to-observability-pipelines
-[5]: /opentelemetry/setup/ddot_collector/install/kubernetes_daemonset/?tab=datadogoperator
+[5]: /opentelemetry/setup/agent/collector/kubernetes_daemonset/?tab=datadogoperator
 [6]: /observability_pipelines/configuration/set_up_pipelines/
 [7]: /observability_pipelines/processors/edit_fields#add-field
 [8]: /observability_pipelines/processors/custom_processor
-[9]: https://docs.datadoghq.com/opentelemetry/setup/ddot_collector/install/kubernetes_daemonset/?tab=helm#configure-the-opentelemetry-collector
+[9]: https://docs.datadoghq.com/opentelemetry/setup/agent/collector/kubernetes_daemonset/?tab=helm#configure-the-opentelemetry-collector
 [10]: https://app.datadoghq.com/observability-pipelines
 [11]: /api/latest/observability-pipelines/
 [12]: https://registry.terraform.io/providers/datadog/datadog/latest/docs/resources/observability_pipeline

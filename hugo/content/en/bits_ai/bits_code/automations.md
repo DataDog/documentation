@@ -96,6 +96,19 @@ You can configure your automation to send a Slack message summarizing the [sessi
 
 When you add a Slack message output, by default, Bits Code sends the message to the channel configured for the affected service in [Catalog][5]. You can set a fallback Slack channel, which is used when no channel is set in Catalog.
 
+## Confluence access
+You can give an automation a Confluence tool so Bits Code can work with Confluence pages during its sessions. Add the Confluence tool to the automation, then open its configuration. The configuration includes a {{< ui >}}Read/Search all Confluence pages{{< /ui >}} option and an {{< ui >}}Edit{{< /ui >}} section that controls write access.
+
+Before Bits Code can write to Confluence, a Datadog administrator must select a Confluence account in the {{< ui >}}Integrations{{< /ui >}} section of [Bits Code settings][7]. This account must also be connected and enabled for Bits AI in the [Confluence integration][9]. Until an account is selected, you can't turn on the write toggles. Automations write to Confluence with this account's permissions, not with your own Confluence identity.
+
+In the {{< ui >}}Edit{{< /ui >}} section, use the {{< ui >}}Space{{< /ui >}} field to select one or more Confluence spaces, or {{< ui >}}Any space{{< /ui >}}. Selecting a space alone doesn't grant write access. Turn on the toggle for each operation you want to allow. Both toggles are off by default, including when you select {{< ui >}}Any space{{< /ui >}}.
+- {{< ui >}}Create pages{{< /ui >}}: Publish a new page in a granted space, beneath an existing page in the same space or, if no parent page is specified, at the space root.
+- {{< ui >}}Update pages{{< /ui >}}: Replace the title and body of an existing page in a granted space. To do this, Bits Code reads the page's full content, so turning on this toggle lets Bits Code read the full content of pages in the granted spaces.
+
+When updating a page, Bits Code can also move it beneath a different page in the same space. If no new parent is specified, the page keeps its current parent. Bits Code can't move a page to a different space or beneath itself. Because Bits Code doesn't edit a page's explicit restrictions, moving a page can change the permissions it inherits. Bits Code can't delete pages or change page permissions.
+
+Page titles are limited to 255 bytes, and page bodies are limited to 256 KiB. Create and update operations share a rate limit of 30 operations per hour per organization by default. If someone else changes a page after Bits Code reads it, Bits Code's update fails instead of overwriting their changes.
+
 ## Manage automations
 On [{{< ui >}}Automations{{< /ui >}}][3], view the automations you created on the {{< ui >}}My Automations{{< /ui >}} tab. Switch to {{< ui >}}All{{< /ui >}} to see automations created by anyone in your organization.
 
@@ -112,3 +125,4 @@ You can pause or resume any automation, but you can only edit or delete automati
 [6]: /account_management/rbac/permissions/#bits-ai
 [7]: https://app.datadoghq.com/code/settings
 [8]: /account_management/billing/ai_credits/
+[9]: /integrations/confluence/

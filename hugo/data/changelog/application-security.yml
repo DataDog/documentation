@@ -1,0 +1,97 @@
+entries:
+  - change_type: modified
+    date: '2026-11-20'
+    link: https://github.com/DataDog/documentation/pull/41900
+    operations:
+      - CreateApplicationSecurityWafCustomRule
+      - CreateApplicationSecurityWafExclusionFilter
+      - CreateApplicationSecurityWafPolicy
+      - DeleteApplicationSecurityWafCustomRule
+      - DeleteApplicationSecurityWafExclusionFilter
+      - DeleteApplicationSecurityWafPolicy
+      - GetApplicationSecurityWafCustomRule
+      - GetApplicationSecurityWafExclusionFilter
+      - GetApplicationSecurityWafPolicy
+      - GetAsmServiceByName
+      - ListApplicationSecurityWAFCustomRules
+      - ListApplicationSecurityWAFPolicies
+      - ListApplicationSecurityWafExclusionFilters
+      - UpdateApplicationSecurityWafCustomRule
+      - UpdateApplicationSecurityWafExclusionFilter
+      - UpdateApplicationSecurityWafPolicy
+    title: Document rate-limit headers on the shared 429 responses
+  - change_type: modified
+    date: '2026-12-09'
+    link: https://github.com/DataDog/documentation/pull/42439
+    operations:
+      - CreateApplicationSecurityWafCustomRule
+      - CreateApplicationSecurityWafExclusionFilter
+      - CreateApplicationSecurityWafPolicy
+      - DeleteApplicationSecurityWafCustomRule
+      - DeleteApplicationSecurityWafExclusionFilter
+      - DeleteApplicationSecurityWafPolicy
+      - GetApplicationSecurityWafCustomRule
+      - GetApplicationSecurityWafExclusionFilter
+      - GetApplicationSecurityWafPolicy
+      - GetAsmServiceByName
+      - ListApplicationSecurityWAFCustomRules
+      - ListApplicationSecurityWAFPolicies
+      - ListApplicationSecurityWafExclusionFilters
+      - UpdateApplicationSecurityWafCustomRule
+      - UpdateApplicationSecurityWafExclusionFilter
+      - UpdateApplicationSecurityWafPolicy
+    title: Use JSONAPIErrorResponse for 429 TooManyRequestsResponse schemas
+  - change_type: modified
+    date: '2026-12-10'
+    link: https://github.com/DataDog/documentation/pull/42746
+    operations:
+      - DeleteApplicationSecurityWafPolicy
+    title: Document 400 on the WAF policy DELETE for Datadog-managed policies
+  - change_type: modified
+    date: '2026-12-10'
+    link: https://github.com/DataDog/documentation/pull/42377
+    operations:
+      - CreateApplicationSecurityWafCustomRule
+      - CreateApplicationSecurityWafExclusionFilter
+      - CreateApplicationSecurityWafPolicy
+      - DeleteApplicationSecurityWafCustomRule
+      - DeleteApplicationSecurityWafExclusionFilter
+      - DeleteApplicationSecurityWafPolicy
+      - GetApplicationSecurityWafCustomRule
+      - GetApplicationSecurityWafExclusionFilter
+      - GetApplicationSecurityWafPolicy
+      - ListApplicationSecurityWAFCustomRules
+      - ListApplicationSecurityWAFPolicies
+      - ListApplicationSecurityWafExclusionFilters
+      - UpdateApplicationSecurityWafCustomRule
+      - UpdateApplicationSecurityWafExclusionFilter
+      - UpdateApplicationSecurityWafPolicy
+    title: Document Application Security WAF custom rules, exclusion filters and
+      policies as served
+  - change_type: modified
+    date: '2026-12-11'
+    link: https://github.com/DataDog/documentation/pull/42806
+    operations:
+      - CreateApplicationSecurityWafCustomRule
+      - CreateApplicationSecurityWafExclusionFilter
+      - CreateApplicationSecurityWafPolicy
+      - GetApplicationSecurityWafCustomRule
+      - GetApplicationSecurityWafExclusionFilter
+      - GetApplicationSecurityWafPolicy
+      - ListApplicationSecurityWAFCustomRules
+      - ListApplicationSecurityWAFPolicies
+      - ListApplicationSecurityWafExclusionFilters
+      - UpdateApplicationSecurityWafCustomRule
+      - UpdateApplicationSecurityWafExclusionFilter
+      - UpdateApplicationSecurityWafPolicy
+    title: Document more Application Security WAF behaviour as served
+  - change_type: added
+    date: '2026-12-14'
+    link: https://github.com/DataDog/documentation/pull/42882
+    operations:
+      - CreateApplicationSecurityDataScanner
+      - DeleteApplicationSecurityDataScanner
+      - GetApplicationSecurityDataScanner
+      - ListApplicationSecurityDataScanners
+      - UpdateApplicationSecurityDataScanner
+    title: Add Application Security API data scanner endpoints in Preview

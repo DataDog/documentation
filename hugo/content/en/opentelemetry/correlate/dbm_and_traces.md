@@ -1,9 +1,9 @@
 ---
 title: Correlate OpenTelemetry Traces and DBM
 further_reading:
-- link: "/opentelemetry/otel_tracing/"
+- link: "/opentelemetry/setup/"
   tag: "Documentation"
-  text: "Send OpenTelemetry Traces to Datadog"
+  text: "Send OpenTelemetry Data to Datadog"
 ---
 
 ## Overview
@@ -99,7 +99,7 @@ with tracer.start_as_current_span("postgres.query") as span:
 Depending on how you send traces to Datadog, you may need to enable specific feature gates to ensure database spans are processed correctly.
 
 {{< tabs >}}
-{{% tab "Datadog Agent (DDOT Collector)" %}}
+{{% tab "Datadog Agent (Agent's Collector)" %}}
 
 
 If you are using the Datadog Helm chart (v3.107.0 or later), set the feature gate in your `values.yaml`:
@@ -148,7 +148,7 @@ After your application is sending traces, you can see the correlation in the APM
 
 1. Navigate to [{{< ui >}}APM{{< /ui >}} > {{< ui >}}Traces{{< /ui >}}][3].
 2. Find and click on a trace from your instrumented service.
-3. In the trace's flame graph, select a database span (for example, a span with `span.type: sql`)
+3. In the trace's flame chart, select a database span (for example, a span with `span.type: sql`)
 4. In the details panel, click the {{< ui >}}SQL Queries{{< /ui >}} tab. You should see performance metrics and execution plans for the query.
 
 ## Correlation levels

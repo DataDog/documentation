@@ -13,7 +13,7 @@ further_reading:
 Bits Investigation improves over time by combining the following knowledge sources:
 - [**Runbooks:**](#runbooks) Step-by-step troubleshooting guidance
 - [**bits.md:**](#bitsmd) Context about your environment
-- [**Feedback and memories:**](#feedback-and-memories) Learnings from investigations
+- [**Feedback and memories:**](#feedback-and-memories) Learnings from past investigations
 
 ## Runbooks
 Think of onboarding Bits as you would a new teammate: the more context you provide, the better it can investigate.
@@ -36,7 +36,7 @@ Bits follows the links in the monitor message that it has access to, such as Not
 
 ## Bits.md
 
-You can proactively guide how Bits investigates your environment by creating a `bits.md` file at [{{< ui >}}Bits Investigation{{< /ui >}} > {{< ui >}}Settings{{< /ui >}} > {{< ui >}}Bits.md{{< /ui >}}][2].
+You can proactively guide how Bits investigates your environment by creating a `bits.md` file at [{{< ui >}}Bits AI{{< /ui >}} > {{< ui >}}Settings{{< /ui >}} > {{< ui >}}Bits.md{{< /ui >}}][2].
 
 `bits.md` is a Markdown file that provides structured context about your environment to Bits. It serves as lightweight guidance to improve investigation accuracy, query construction, and terminology alignment. Add team-specific knowledge such as tagging conventions, architectural patterns, glossary terms, and investigation best practices.
 
@@ -110,6 +110,20 @@ Rule:
 
 ## Feedback and memories
 
+Bits learns from past investigations in two complementary ways:
+- [**Automatic memories:**](#automatic-memories) Root causes and learnings that Bits stores on its own after each investigation
+- [**Feedback memories:**](#feedback-memories) Corrections and confirmations that you provide at the end of an investigation
+
+### Automatic memories
+
+{{< img src="bits_ai/automatic_memory_recalled.png" alt="Investigation tree showing a recalled memory feeding into hypothesis investigation, with the matching hypothesis verified" style="width:100%;" >}}
+
+Bits Investigation automatically stores the root cause and learnings from past investigations, then retrieves them the next time the same monitor alerts. Investigations start from what Bits already knows based on the past, which helps resolve issues faster and at a lower cost.
+
+Automatic memories don't require any action from you, and they work alongside the feedback memories described below.
+
+### Feedback memories
+
 At the end of an investigation, let Bits know whether the conclusion it made was correct.
 
 {{< img src="bits_ai/help_bits_ai_learn_2.png" alt="Post-investigation root cause feedback flow" style="width:100%;" >}}
@@ -123,12 +137,12 @@ If the conclusion was inaccurate, provide Bits with the correct root cause, high
 
 All positive feedback, as well as any negative feedback that includes details provided in the Bits' chat, creates a **memory**. Bits dynamically selects which memories to use in future investigations to improve its performance. It applies past corrections in similar contexts, reuses effective queries, and refines how it prioritizes investigative steps. Over time, this enables Bits to adapt to your environment, becoming more accurate and efficient with each investigation.
 
-To manage memories, including viewing and deleting them, go to the {{< ui >}}Memories{{< /ui >}} column of the [Monitor Management][1] page.
+To manage memories, including viewing and deleting them, go to [{{< ui >}}Bits AI{{< /ui >}} > {{< ui >}}Settings{{< /ui >}} > {{< ui >}}Memories{{< /ui >}}][1].
 
 ## Further reading
 
 {{< partial name="whats-next/whats-next.html" >}}
 
-[1]: https://app.datadoghq.com/bits-ai/monitors/supported
-[2]: https://app.datadoghq.com/bits-ai/settings/bits-md
+[1]: https://app.datadoghq.com/bits/settings/memories
+[2]: https://app.datadoghq.com/bits/settings/bits-md
 [3]: /bits_ai/bits_investigation/configure/#confluence

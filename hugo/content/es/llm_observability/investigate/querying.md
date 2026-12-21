@@ -91,6 +91,8 @@ Puede buscar tramos por los resultados de [evaluaciones][4]. Por ejemplo, si tie
 
 Utilice el atributo `@feedback` para encontrar tramos o trazas mediante envíos de [retroalimentación del usuario final][8]. Por ejemplo, si sus usuarios envían retroalimentación bajo la etiqueta `user_satisfaction` con valores categóricos `thumbs_up` o `thumbs_down`, podría utilizar la consulta: `@feedback.user_satisfaction.value:thumbs_down`.
 
+<div class="alert alert-info">Las consultas de retroalimentación solo están disponibles en el Trace Explorer. El filtrado por retroalimentación no está disponible a través de la API HTTP.</div>
+
 | Consultar | Coincidir |
 | ----- | ----- |
 | `@feedback.user_satisfaction.value:thumbs_down` | Tramos o trazas que recibieron una calificación de pulgar hacia abajo para una etiqueta de retroalimentación llamada `user_satisfaction` |
@@ -133,6 +135,38 @@ Utilice el atributo `@trace` para acceder a información a nivel de traza, como 
 | `@trace.tool_calls:>=4` | Trazas con 4 o más llamadas a herramientas |
 | `@trace.number_of_tools:<5` | Trazas que llaman a menos de 5 herramientas diferentes |
 
+## Modo en vivo {#live-mode}
+
+<div class="alert alert-info">El modo en vivo está en vista previa.</div>
+
+Cuando utiliza el modo en vivo, Datadog muestra los tramos tan pronto como sus aplicaciones de LLM los envían, antes de que se indexen. Todos los tramos ingeridos de los últimos 15 minutos (ventana móvil) están disponibles, incluidos los tramos que el [muestreo de trazas][10] o las [reglas de muestreo basadas en etiquetas][11] descartan posteriormente. Después de 15 minutos, solo puede buscar los tramos que el muestreo conservó.
+
+**Nota**: El modo en vivo muestra solo los tramos que se envían con la traza de APM. Si envía datos a través del Datadog Agent, los tramos de las trazas que el [muestreo de ingesta de APM][12] no conserva se envían a Datadog a través de una ingesta independiente. Estos tramos no aparecen en el modo en vivo, pero puede encontrarlos en el Trace Explorer después de que se indexen. En el modo sin agente, todos los tramos se envían con la traza de APM.
+
+Utilice el modo en vivo para observar el despliegue, confirmar que la nueva instrumentación está enviando datos o seguir una sesión de prueba mientras ocurre.
+
+Cambie entre el modo en vivo y la búsqueda indexada utilizando el selector de tiempo en la esquina superior derecha del [Trace Explorer][1]. El modo en vivo es la {{< ui >}}15 minutes{{< /ui >}} opción marcada con un icono de rayo. Cualquier otra opción busca tramos indexados.
+
+### Requisitos {#requirements}
+
+El modo en vivo requiere el SDK de Python ddtrace (`ddtrace` 4.11.0 o posterior), con el Datadog Agent o en modo sin agente. Otros SDK y la [instrumentación de OpenTelemetry][9] admiten la visualización de tramos en el Trace Explorer solo después de la indexación y el muestreo, no en el modo en vivo.
+
+**Nota**: El modo en vivo requiere que el SDK ddtrace envíe trazas de APM con la API de trazas `v0.4`. El modo en vivo no es compatible con la API de trazas `v0.5`.
+
+### Limitaciones {#limitations}
+
+El modo en vivo lee los tramos antes de que Datadog los enriquezca después de la ingesta. Como resultado, el modo en vivo no admite estos campos:
+
+- [Evaluaciones](#evaluation-queries) (`@evaluation.*`) y [comentarios de usuarios finales][8] (`@feedback.*`).
+- [Atributos a nivel de traza](#trace-level-queries) (`@trace.*` y `@child.*`). La vista {{< ui >}}Traces{{< /ui >}} sigue funcionando en el modo en vivo y enumera los tramos raíz.
+
+El Trace Explorer oculta estas facetas y columnas mientras el modo en vivo está activado. Para consultarlos, elija un rango de tiempo superior a 15 minutos.
+
+El modo en vivo funciona según el principio de mejor esfuerzo:
+
+- Los valores de cadena largos, como las entradas y salidas grandes de los tramos, pueden truncarse en el modo en vivo. Los valores completos están disponibles después de que se indexa el tramo.
+- Las trazas grandes y las trazas que llegan más de 15 minutos después de que terminan podrían no aparecer en el modo en vivo.
+
 ## Lecturas adicionales {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
@@ -145,3 +179,7 @@ Utilice el atributo `@trace` para acceder a información a nivel de traza, como 
 [6]: /es/tracing/trace_explorer/query_syntax/
 [7]: /es/llm_observability/instrument/sdk/#annotating-metadata
 [8]: /es/llm_observability/investigate/evaluations/end_user_feedback
+[9]: /es/llm_observability/instrument/otel_instrumentation/
+[10]: /es/llm_observability/instrument/sdk/#trace-sampling
+[11]: /es/llm_observability/instrument/sdk/#tag-based-sampling-rules
+[12]: /es/tracing/trace_pipeline/ingestion_mechanisms/

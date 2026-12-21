@@ -15,52 +15,52 @@
     "other": "교체했는지 확인하세요."
   },
   "install_agent_sentence": {
-    "other": "데이터 수집을 위한 Agent 설치 & 설정"
+    "other": "데이터 수집을 위한 Agent 설치 및 설정"
   },
   "integrations_sentence": {
     "other": "모든 시스템, 앱, 서비스에서 데이터를 수집하세요."
   },
   "graphing_sentence": {
-    "other": "데이터를 시각화하여 <br> 인사이트 확보"
+    "other": "데이터를 시각화하여<br> 인사이트 확보"
   },
   "alerting_sentence": {
     "other": "모니터와 알림 <br> 생성 및 관리"
   },
   "apm_sentence": {
-    "other": "성능 향상을 위해 <br> 코드 계측"
+    "other": "코드를 계측하여 <br> 성능 개선"
   },
   "developer_tools_sentence": {
-    "other": "Custom Metrics 수집 <br> 및 새 통합 생성"
+    "other": "Custom Metrics 수집 및 <br> 새 통합 생성"
   },
   "help_sentence": {
     "other": "친절하고 전문적인 솔루션 엔지니어들이 도와드리겠습니다!"
   },
   "email_support_sentence": {
-    "other": "<a href=\"http://help.datadoghq.com\" target=\"_blank\" rel=\"noopener\">Datadog의 지원 웹사이트</a>를 방문하여 지원팀에 문의하실 수 있습니다. (모든 사이트). <br><br> 지원 웹사이트에 로그인하는 방법에 대한 자세한 내용은 <a href=\"https://docs.datadoghq.com/account_management/faq/access-your-support-ticket\" target=\"_blank\"> 지원 티켓 액세스</a>를 참조하세요."
+    "other": "<a href=\"http://help.datadoghq.com\" target=\"_blank\" rel=\"noopener\">Datadog 지원 웹사이트</a>를 방문하여 지원팀에 문의할 수 있습니다. (모든 사이트). <br><br> 지원 웹사이트 로그인 방법에 대한 자세한 내용은 <a href=\"https://docs.datadoghq.com/account_management/faq/access-your-support-ticket\" target=\"_blank\"> 지원 티켓 액세스</a>를 참조하세요."
   },
   "live_chat_support_sentence": {
-    "other": "인앱 채팅을 사용하여 월요일부터 금요일까지, 오전 10시부터 오후 7시(ET, 동부 표준시)까지 Datadog 지원팀과 채팅할 수 있습니다. 모범 사례에 대해서는 <a href=\"https://docs.datadoghq.com/getting_started/support/#reaching-out-on-chat\" target=\"_blank\" rel=\"noopener\">채팅으로 연락하기</a>를 참조하세요."
+    "other": "<a href=\"https://app.datadoghq.com/\" target=\"_blank\" rel=\"noopener\">Datadog</a>에서 '지원' > '지원팀과 실시간 채팅'을 클릭하면 월요일~금요일 10:00부터 19:00까지(미국 동부 시간) 지원팀과 실시간으로 채팅할 수 있습니다. 모범 사례는 <a href=\"https://docs.datadoghq.com/getting_started/support/#reaching-out-on-chat\" target=\"_blank\" rel=\"noopener\">채팅으로 문의</a>를 참조하세요."
   },
   "event_stream_support_sentence": {
     "other": "<a href=\"http://chat.datadoghq.com/\" target=\"_blank\" rel=\"noopener\">Slack 커뮤니티 프로그램</a>은 Datadog 사용자가 서로 질문에 대한 답변을 찾도록 돕거나 제품 팁 및 요령을 공유하기 위해 Datadog 사용자가 구축한 네트워크입니다."
   },
   "foundation_enablement_sentence": {
-    "other": "다양한 Datadog 기능 및 제품에 대한 기초 활성화 라이브 세션에 <a href=\"https://dtdg.co/fe_sessions\" target=\"_blank\" rel=\"noopener\">등록해 보세요</a>."
+    "other": "전문가가 실시간으로 진행하는 기초 교육에 <a href=\"https://dtdg.co/fe_sessions\" target=\"_blank\" rel=\"noopener\">등록</a>해 보세요. Datadog의 다양한 기능과 제품을 주제로 원하는 세션을 선택할 수 있습니다."
   },
   "learning_center_sentence": {
-    "other": "주요 Datadog 개념을 배우고 실습할 수 있는 자기 주도형 <a href=\"https://dtdg.co/47QnE99\" target=\"_blank\" rel=\"noopener\">실습 과정</a>을 수강하세요."
+    "other": "핵심 Datadog 개념을 배우고 연습하려면 자기 주도형 <a href=\"https://dtdg.co/47QnE99\" target=\"_blank\" rel=\"noopener\">실습 과정</a>을 수강하세요."
   },
   "learning_resources": {
     "other": "학습 리소스"
   },
   "learning_sentence": {
-    "other": "무료 학습 리소스를 통해 Datadog 플랫폼에 대한 지식을 강화하세요."
+    "other": "무료 학습 리소스를 활용해 Datadog 플랫폼에 대한 이해를 높여 보세요."
   },
   "webinars_sentence": {
-    "other": "다양한 제품에 대해 예정된 <a href=\"https://dtdg.co/3PeuldT\" target=\"_blank\" rel=\"noopener\">Datadog 웨비나</a>에 참석하거나 녹화본을 시청하세요."
+    "other": "Datadog 제품의 다양한 주제를 다루는 <a href=\"https://dtdg.co/3PeuldT\" target=\"_blank\" rel=\"noopener\">Datadog 웨비나</a>에 참여하거나 지난 웨비나 녹화 영상을 시청해 보세요."
   },
   "agent_started_sentence": {
-    "other": "Agent를 사용하려면 플랫폼을 선택합니다."
+    "other": "Agent를 사용하려면 플랫폼을 선택하세요."
   },
   "choose_a_platform": {
     "other": "플랫폼 선택"
@@ -130,7 +130,7 @@
     "other": "문서"
   },
   "home": {
-    "other": "Home"
+    "other": "홈"
   },
   "datadog_docs": {
     "other": "Datadog 문서"
@@ -155,10 +155,10 @@
     "other": "통합"
   },
   "graphing": {
-    "other": "그래프화"
+    "other": "Graphing"
   },
   "alerting": {
-    "other": "경보"
+    "other": "Alerting"
   },
   "apm_tracing": {
     "other": "APM(트레이싱)"
@@ -173,7 +173,7 @@
     "other": "상태 페이지"
   },
   "ops_twitter": {
-    "other": "트위터"
+    "other": "운영팀 트위터"
   },
   "platform": {
     "other": "Datadog 지원<br>플랫폼"
@@ -182,13 +182,13 @@
     "other": "지원팀과<br>실시간 채팅"
   },
   "event_stream_messaging": {
-    "other": "Slack으로<br>문의"
+    "other": "Slack에서<br>문의하기"
   },
   "learning_center": {
     "other": "Datadog<br>학습 센터"
   },
   "foundation_enablement": {
-    "other": "실시간 <br>활성화 세션 참여"
+    "other": "실시간<br>교육 세션 참여"
   },
   "webinars": {
     "other": "Datadog<br>웨비나"
@@ -200,10 +200,10 @@
     "other": "유형"
   },
   "feel_free_contribute": {
-    "other": "참여하기"
+    "other": "문서 개선에 참여해 주세요"
   },
   "mistake_in_docs": {
-    "other": "설명서 오류"
+    "other": "설명서 오류 신고"
   },
   "groups_return_to_": {
     "other": "돌아가기"
@@ -260,10 +260,10 @@
     "other": "설명"
   },
   "field": {
-    "other": "항목"
+    "other": "필드"
   },
   "footer_blurb_heading": {
-    "other": "원하는 항목을 찾지 못하셨나요?"
+    "other": "원하는 내용을 찾지 못하셨나요?"
   },
   "footer_blurb_desc": {
     "other": "친절하고 전문적인 솔루션 엔지니어들이 도와드리겠습니다!"
@@ -293,7 +293,7 @@
     "other": "레거시"
   },
   "try_this_rule": {
-    "other": "이 규칙을 사용해 보세요"
+    "other": "이 규칙 사용해 보기"
   },
   "available_for": {
     "other": "이용 가능"
@@ -317,9 +317,15 @@
     "other": "팁"
   },
   "site_support_banner": {
-    "other": "이 제품은 선택한 <a href=\"/getting_started/site\">Datadog 사이트</a>에서 지원되지 않습니다."
+    "other": "이 제품은 선택한 <a href=\"/getting_started/site\">Datadog 사이트</a>에서는 지원되지 않습니다."
   },
   "site_support_banner_plaintext": {
-    "other": "This product or feature is not supported for the following sites:"
+    "other": "이 제품 또는 기능은 다음 사이트에서 지원되지 않습니다."
+  },
+  "home_enablement_banner_title": {
+    "other": "60분 실시간 세션에서 Datadog 기초를 배워보세요."
+  },
+  "home_enablement_banner_cta": {
+    "other": "세션 보기 >"
   }
 }

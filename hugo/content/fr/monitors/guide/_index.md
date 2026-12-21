@@ -3,51 +3,66 @@ cascade:
   algolia:
     category: Guide
     rank: 20
-    subcategory: Guides sur les monitors
+    subcategory: Monitor Guides
+description: Guides couvrant les meilleures pratiques relatives aux monitors, leur
+  configuration, leur dépannage et les cas d'utilisation avancés de la surveillance
+  Datadog.
 disable_toc: true
-
 private: true
-title: Guides sur les monitors
+title: Guides des monitors
 ---
-
-{{< whatsnext desc="Alertes, downtimes et messages :" >}}
-    {{< nextlink href="monitors/guide/troubleshooting-monitor-alerts" >}}Dépanner les alertes de monitor{{< /nextlink >}}
-    {{< nextlink href="monitors/guide/template-variable-evaluation" >}}Évaluer des template variables{{< /nextlink >}}
-    {{< nextlink href="monitors/guide/monitor-for-value-within-a-range" >}}Surveillance de plages{{< /nextlink >}}
-    {{< nextlink href="/monitors/guide/scoping_downtimes" >}}Limiter la portée des downtimes{{< /nextlink >}}
-    {{< nextlink href="monitors/guide/alert-on-no-change-in-value" >}}Alerte en cas d'absence de changement d'une valeur{{< /nextlink >}}
-    {{< nextlink href="monitors/guide/create-cluster-alert" >}}Créer des alertes de cluster pour les monitors basés sur des métriques{{< /nextlink >}}
-    {{< nextlink href="monitors/guide/create-monitor-dependencies" >}}Créer des dépendances pour des monitors{{< /nextlink >}}
-    {{< nextlink href="monitors/guide/set-up-an-alert-for-when-a-specific-tag-stops-reporting" >}}Recevoir une alerte lorsqu'un tag spécifique ne transmet plus de données{{< /nextlink >}}
-    {{< nextlink href="monitors/guide/recovery-thresholds" >}}Seuils de rétablissement{{< /nextlink >}}
-    {{< nextlink href="monitors/guide/adjusting-no-data-alerts-for-metric-monitors" >}}Modifier la configuration des alertes avec un statut No Data pour les monitors basés sur des métriques{{< /nextlink >}}
-    {{< nextlink href="monitors/guide/prevent-alerts-from-monitors-that-were-in-downtime" >}}Empêcher des monitors de générer des alertes pendant un downtime{{< /nextlink >}}
-    {{< nextlink href="monitors/guide/reduce-alert-flapping" >}}Limiter le bagottement des alertes{{< /nextlink >}}
-    {{< nextlink href="monitors/guide/monitoring-sparse-metrics" >}}Surveiller les métriques creuses{{< /nextlink >}}
-    {{< nextlink href="monitors/guide/best-practices-for-live-process-monitoring" >}}Best practices for Live Process Monitoring (en anglais){{< /nextlink >}}
-{{< /whatsnext >}}
-
-{{< whatsnext desc="API :" >}}
-    {{< nextlink href="monitors/guide/monitor_api_options" >}}Options de l'API Monitor{{< /nextlink >}}
-{{< /whatsnext >}}
-
-{{< whatsnext desc="Guides généraux :" >}}
+{{< whatsnext desc="Mise en route :" >}}
+    {{< nextlink href="monitors/guide/monitor_best_practices" >}}Meilleures pratiques pour les monitors{{< /nextlink >}}
     {{< nextlink href="monitors/guide/how-to-set-up-rbac-for-monitors" >}}Configuration du RBAC pour les monitors{{< /nextlink >}}
-    {{< nextlink href="synthetics/guide/synthetic-test-monitors" >}}Création de monitors dans des tests Synthetic{{< /nextlink >}}
-    {{< nextlink href="monitors/guide/non_static_thresholds" >}}Comment surveiller des seuils non statiques{{< /nextlink >}}
-    {{< nextlink href="monitors/guide/anomaly-monitor" >}}Monitors d'anomalie{{< /nextlink >}}
-    {{< nextlink href="monitors/guide/change-alert" >}}Monitor à alertes en cas de changement{{< /nextlink >}}
-    {{< nextlink href="monitors/guide/monitor-ephemeral-servers-for-reboots" >}}Surveiller le redémarrage de serveurs éphémères{{< /nextlink >}}
-    {{< nextlink href="monitors/guide/how-to-update-anomaly-monitor-timezone" >}}Modifier un monitor de détection d'anomalies afin de tenir compte du fuseau horaire local{{< /nextlink >}}
-    {{< nextlink href="monitors/guide/history_and_evaluation_graphs" >}}Monitor History and Evaluation Graph (en anglais){{< /nextlink >}}
-    {{< nextlink href="monitors/guide/why-did-my-monitor-settings-change-not-take-effect" >}}Surveiller les modifications de paramètres non appliquées{{< /nextlink >}}
-    {{< nextlink href="monitors/guide/integrate-monitors-with-statuspage" >}}Intégrer des monitors avec Statuspage{{< /nextlink >}}
-    {{< nextlink href="monitors/guide/github_gating" >}}Contrôler les déploiements de vos actions GitHub avec les monitors Datadog{{< /nextlink >}}
+    {{< nextlink href="monitors/guide/monitor_aggregators" >}}Agrégateurs de monitors{{< /nextlink >}}
+    {{< nextlink href="monitors/guide/history_and_evaluation_graphs" >}}Historique et graphique d'évaluation du monitor{{< /nextlink >}}
+    {{< nextlink href="monitors/guide/why-did-my-monitor-settings-change-not-take-effect" >}}Les modifications des paramètres du monitor ne prennent pas effet{{< /nextlink >}}
+    {{< nextlink href="monitors/guide/recovery-thresholds" >}}Seuils de rétablissement{{< /nextlink >}}
+    {{< nextlink href="monitors/guide/alert_aggregation" >}}Agrégation des alertes{{< /nextlink >}}
+    {{< nextlink href="monitors/guide/notification-message-best-practices" >}}Meilleures pratiques pour les messages de notification{{< /nextlink >}}
 {{< /whatsnext >}}
 
-{{< whatsnext desc="Interrogation de métriques :" >}}
-    {{< nextlink href="/monitors/guide/custom_schedules" >}}Ajouter des calendriers custom pour personnaliser la fréquence d'évaluation de monitors{{< /nextlink >}}
-    {{< nextlink href="monitors/guide/monitor-arithmetic-and-sparse-metrics" >}}Surveillance des métriques arithmétiques et creuses{{< /nextlink >}}
-    {{< nextlink href="monitors/guide/as-count-in-monitor-evaluations" >}}as_count() dans les évaluations de monitors{{< /nextlink >}}
-    {{< nextlink href="monitors/guide/monitor_aggregators" >}}Monitor aggregators (en anglais){{< /nextlink >}}
+{{< whatsnext desc="Tutoriel :" >}}
+    {{< nextlink href="monitors/guide/create-cluster-alert" >}}Créer des alertes de cluster pour un monitor de métriques{{< /nextlink >}}
+    {{< nextlink href="monitors/types/synthetic_monitoring" >}}Comment créer des monitors dans les tests Synthetic{{< /nextlink >}}
+    {{< nextlink href="monitors/guide/reduce-alert-flapping" >}}Réduire les fluctuations des alertes{{< /nextlink >}}
+    {{< nextlink href="monitors/guide/clean_up_monitor_clutter" >}}Réduire l'encombrement des monitors{{< /nextlink >}}
+    {{< nextlink href="monitors/guide/troubleshooting-monitor-alerts" >}}Dépannage des alertes de monitor{{< /nextlink >}}
+    {{< nextlink href="monitors/guide/troubleshooting-no-data" >}}Dépannage du statut No Data dans les monitors{{< /nextlink >}}
+{{< /whatsnext >}}
+
+{{< whatsnext desc="Configuration du monitor :" >}}
+    {{< nextlink href="monitors/guide/best-practices-for-live-process-monitoring" >}}Meilleures pratiques pour Live Process Monitoring{{< /nextlink >}}
+    {{< nextlink href="monitors/guide/non_static_thresholds" >}}Comment surveiller des seuils non statiques{{< /nextlink >}}
+    {{< nextlink href="monitors/guide/relative-thresholds" >}}Seuils relatifs{{< /nextlink >}}
+    {{< nextlink href="monitors/guide/anomaly-monitor" >}}Monitors d'anomalies{{< /nextlink >}}
+    {{< nextlink href="monitors/guide/monitoring-sparse-metrics" >}}Surveillance des métriques éparses{{< /nextlink >}}
+    {{< nextlink href="monitors/guide/monitor-arithmetic-and-sparse-metrics" >}}Arithmétique des monitors et métriques éparses{{< /nextlink >}}
+    {{< nextlink href="monitors/guide/monitoring-available-disk-space" >}}Surveillance de l'espace disque disponible{{< /nextlink >}}
+    {{< nextlink href="monitors/guide/adjusting-no-data-alerts-for-metric-monitors" >}}Ajustement des alertes No Data pour les monitors de métriques{{< /nextlink >}}
+    {{< nextlink href="monitors/guide/how-to-update-anomaly-monitor-timezone" >}}Comment mettre à jour un monitor de détection d'anomalies pour prendre en compte le fuseau horaire local{{< /nextlink >}}
+    {{< nextlink href="/monitors/guide/custom_schedules" >}}Ajouter des planifications personnalisées pour adapter les fréquences d'évaluation des monitors{{< /nextlink >}}
+    {{< nextlink href="monitors/guide/as-count-in-monitor-evaluations" >}}Évaluations des monitors avec as_count(){{< /nextlink >}}
+    {{< nextlink href="monitors/guide/template-variable-evaluation" >}}Évaluation des variables de modèle{{< /nextlink >}}
+{{< /whatsnext >}}
+
+{{< whatsnext desc="Downtimes :" >}}
+    {{< nextlink href="/monitors/guide/scoping_downtimes" >}}Définition de la portée des downtimes{{< /nextlink >}}
+    {{< nextlink href="monitors/guide/prevent-alerts-from-monitors-that-were-in-downtime" >}}Empêcher les alertes des monitors qui étaient en downtime{{< /nextlink >}}
+{{< /whatsnext >}}
+
+{{< whatsnext desc="API :" >}}
+    {{< nextlink href="monitors/guide/monitor_api_options" >}}Options de l'API des monitors{{< /nextlink >}}
+    {{< nextlink href="monitors/guide/on_missing_data" >}}Migration vers la configuration « On Missing Data »{{< /nextlink >}}
+{{< /whatsnext >}}
+
+{{< whatsnext desc="Par cas d'utilisation :" >}}
+    {{< nextlink href="monitors/guide/alert-on-no-change-in-value" >}}Alerter en cas d'absence de changement de valeur{{< /nextlink >}}
+    {{< nextlink href="monitors/guide/monitor-for-value-within-a-range" >}}Surveillance des plages{{< /nextlink >}}
+    {{< nextlink href="monitors/guide/set-up-an-alert-for-when-a-specific-tag-stops-reporting" >}}Configurer une alerte lorsqu'un tag spécifique cesse de transmettre des données{{< /nextlink >}}
+    {{< nextlink href="monitors/guide/monitor-ephemeral-servers-for-reboots" >}}Surveiller les redémarrages des serveurs éphémères{{< /nextlink >}}
+    {{< nextlink href="monitors/guide/integrate-monitors-with-statuspage" >}}Intégrer des monitors à Statuspage{{< /nextlink >}}
+    {{< nextlink href="monitors/guide/github_gating" >}}Contrôler vos déploiements GitHub Actions avec des monitors Datadog{{< /nextlink >}}
+    {{< nextlink href="monitors/guide/add-a-minimum-request-threshold-for-error-rate-alerts" >}}Ajouter un seuil minimal de requêtes pour les alertes de taux d'erreur{{< /nextlink >}}
+    {{< nextlink href="monitors/guide/composite_use_cases" >}}Cas d'utilisation des monitors composites{{< /nextlink >}}
 {{< /whatsnext >}}

@@ -66,7 +66,7 @@ Click a trace arc to open a side panel showing the list of APM traces between th
 - A column picker to customize which fields are displayed. Default columns include Duration, Service, Resource Name, and Error Type.
 - An {{< ui >}}open in APM{{< /ui >}} link to view the same query in the [Traces Explorer][2].
 
-Click a trace row in the side panel to open the trace detail view, which displays the standard APM flame graph.
+Click a trace row in the side panel to open the trace detail view, which displays the standard APM flame chart.
 
 ## Further reading
 

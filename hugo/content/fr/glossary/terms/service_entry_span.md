@@ -1,9 +1,9 @@
 ---
-id: service_entry_span
 core_product:
 - apm
+id: service_entry_span
 title: span d'entrée de service
 ---
-Une [span][1] est dite « d'entrée de service » lorsqu'elle constitue le point d'entrée pour une requête envoyée à un service. Dans l'APM, on distingue ce type de span par le fait que le parent immédiat est affiché dans une couleur distincte sur un flamegraph.
+Un [span][1] est un span d'entrée de service lorsqu'il s'agit de la méthode servant de point d'entrée pour une requête adressée à un service. Vous pouvez visualiser cela dans APM lorsque la couleur du parent immédiat sur un graphique de flammes est différente.
 
 [1]: /fr/glossary/#span
