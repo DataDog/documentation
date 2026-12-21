@@ -97,7 +97,7 @@ To monitor hosts through vSphere, Proxmox, or Nutanix in Basic mode, see [Config
 `cloud_cost_only`
 : **Minimum Agent version**: 7.82.0 (7.86.0 or later recommended for Kubernetes)<br>
 **Recommended for**: Hosts and Kubernetes clusters where you use [Cloud Cost Management][34] without Infrastructure or Container Monitoring<br>
-: The Agent sends the data that Cloud Cost Management needs for container cost allocation, persistent volume cost allocation, and compute rightsizing recommendations. This data is available only in Cloud Cost Management. It doesn't appear in Metrics Explorer, dashboards, monitors, or infrastructure views, and hosts and containers in this mode are not billed for Infrastructure or Container Monitoring.
+: The Agent sends the data that Cloud Cost Management needs for container cost allocation, persistent volume cost allocation, and compute rightsizing recommendations. Metrics from the Agent in this mode are available only in Cloud Cost Management and don't appear in Metrics Explorer, dashboards, monitors, or infrastructure views. Hosts and containers in this mode are not billed for Infrastructure or Container Monitoring.
 : Custom metrics and [custom checks][15] prefixed with `custom_` work the same way as in Full mode and are billed as custom metrics.
 : In Kubernetes, set the mode on the node Agent, the Cluster Agent, and any Cluster Check Runners. For requirements, Kubernetes configuration, and billing considerations, see [Collect Container and Host Data with the Agent in Cloud Cost Only Mode][35].
 

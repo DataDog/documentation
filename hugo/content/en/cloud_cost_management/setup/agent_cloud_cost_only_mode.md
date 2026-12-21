@@ -21,10 +21,10 @@ Cloud Cost Only mode (`infrastructure_mode: cloud_cost_only`) is a Datadog Agent
 
 Use Cloud Cost Only mode when you want to:
 
-- **Use CCM without Infrastructure Monitoring.** Allocate Kubernetes cluster costs to workloads and get compute recommendations without monitoring those hosts in Datadog.
-- **Extend CCM coverage to hosts you don't monitor.** If you run the Agent in Full mode on some hosts, run it in Cloud Cost Only mode on the rest so CCM covers your whole environment.
+- **Use CCM without Infrastructure Monitoring**: Allocate Kubernetes cluster costs to workloads and get compute recommendations without monitoring the hosts in Datadog.
+- **Extend CCM coverage to hosts you don't monitor**: If you run the Agent in Full mode on some hosts, run it in Cloud Cost Only mode on the rest so CCM covers your whole environment.
 
-To also monitor these hosts and containers in Datadog (dashboards, monitors, Live Containers, and so on), keep the Agent in the default [Full mode][1]. CCM uses data from Agents in Full mode as well.
+To also monitor these hosts and containers with Datadog features such as dashboards, monitors, and Live Containers, keep the Agent in the default [Full mode][1]. CCM also uses data from Agents in Full mode.
 
 ## Requirements
 
@@ -50,18 +50,18 @@ To also monitor these hosts and containers in Datadog (dashboards, monitors, Liv
 
 ## Set up Cloud Cost Only mode
 
-Set the mode when you install the Agent, so that the host reports in Cloud Cost Only mode from the first time it connects to Datadog. Any time a host reports in Full mode is billed for Infrastructure Monitoring.
+Set the mode when you install the Agent so that the host reports in Cloud Cost Only mode from its first connection to Datadog. Datadog bills Infrastructure Monitoring for any time a host reports in Full mode.
 
 ### Kubernetes
 
-Set `DD_INFRASTRUCTURE_MODE` to `cloud_cost_only` on **every** Agent component in the cluster: the node Agent, the Cluster Agent, and, if you use them, Cluster Check Runners. If you set it only on the node Agent, the Cluster Agent keeps reporting in Full mode.
+Set `DD_INFRASTRUCTURE_MODE` to `cloud_cost_only` on every Agent component in the cluster: the node Agent, the Cluster Agent, and, if you use them, Cluster Check Runners. If you set it only on the node Agent, the Cluster Agent keeps reporting in Full mode.
 
 Follow the [Kubernetes installation instructions][9] for your installation method, and add the following configuration.
 
 {{< tabs >}}
 {{% tab "Datadog Operator" %}}
 
-In `spec.global.env`, set `DD_INFRASTRUCTURE_MODE`. Global environment variables apply to the node Agent and the Cluster Agent.
+In `spec.global.env`, set `DD_INFRASTRUCTURE_MODE`. Global environment variables apply to the node Agent, the Cluster Agent, and Cluster Check Runners.
 
 {{< code-block lang="yaml" filename="datadog-agent.yaml" >}}
 apiVersion: datadoghq.com/v2alpha1
@@ -211,13 +211,13 @@ infrastructure_mode: cloud_cost_only
 
 ### Enable cloud integrations for recommendations
 
-Rightsizing recommendations also use metrics from the [AWS][10], [Azure][11], and [Google Cloud][12] integrations, such as disk throughput and operations. Enable the integration for each cloud account whose resources you want recommendations for. Without it, CCM generates fewer recommendations.
+Rightsizing recommendations also use metrics from the [AWS][10], [Azure][11], and [Google Cloud][12] integrations, such as disk throughput and operations. Enable the integration for each cloud account whose resources you want recommendations for. Without the integration, CCM generates fewer recommendations.
 
 Cloud integrations are billed under their standard pricing. Cloud Cost Only mode applies only to data the Agent sends.
 
 ## Avoid unexpected infrastructure charges
 
-Cloud Cost Only mode applies only to data **from the Agent**. The following can still result in Infrastructure Monitoring or Container Monitoring charges:
+Cloud Cost Only mode applies only to data from the Agent. The following can still result in Infrastructure Monitoring or Container Monitoring charges:
 
 - **Cloud and virtualization integrations**: If the AWS, Azure, Google Cloud, vSphere, Proxmox, or Nutanix integration discovers a VM, that VM can be billed as an infrastructure host even if its Agent runs in Cloud Cost Only mode. To prevent this, exclude those VMs from the integration's host collection (for example, with the [AWS integration's resource collection filters][13]), and let the Agent collect the data CCM needs.
 - **Agent components left in Full mode**: In Kubernetes, any node Agent, Cluster Agent, or Cluster Check Runner without `DD_INFRASTRUCTURE_MODE=cloud_cost_only` reports in Full mode.
@@ -242,9 +242,9 @@ With Agents in Cloud Cost Only mode, CCM generates the following recommendations
 
 | Cloud | Recommendations |
 |---|---|
-| AWS | Downsize EC2 instance, Terminate EC2 instance, Downsize Autoscaling group |
-| Azure | Downsize Azure VM, Terminate Azure VM |
-| Google Cloud | Downsize Compute Engine instance, Terminate Compute Engine instance |
+| AWS | Downsize EC2 Instance, Terminate Unused EC2 Instance, Downsize Auto Scaling Group |
+| Azure | Downsize Azure VM Instance, Delete Azure VM Instance |
+| Google Cloud | Downsize Compute Instance, Delete Compute Instance |
 
 ## Data collected
 
@@ -265,7 +265,11 @@ CCM uses the following data from Agents in Cloud Cost Only mode and from cloud i
 
 **Resources**: Kubernetes pods, nodes, persistent volumes, and persistent volume claims; containers; and hosts.
 
-**Cloud integration metrics** (when the integration is enabled): EBS volume read and write bytes and operations (`aws.ebs.volume_*`), Azure managed disk read and write bytes and operations (`azure.compute_disks.composite_disk_*`), and Google Cloud disk read and write bytes and operations (`gcp.gce.instance.disk.*`).
+**Cloud integration metrics** (when the integration is enabled):
+
+- EBS volume read and write bytes and operations (`aws.ebs.volume_*`)
+- Azure managed disk read and write bytes and operations (`azure.compute_disks.composite_disk_*`)
+- Google Cloud disk read and write bytes and operations (`gcp.gce.instance.disk.*`)
 
 ## Further reading
 
