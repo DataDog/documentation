@@ -1,23 +1,27 @@
 #!/bin/sh
-# Installs this repository's git hooks. Hugo's `yarn install` runs it as the
-# postinstall step, and you can run it by hand: `sh .husky/install.sh`.
+# Installs this repository's git hooks. `yarn install` in hugo/ or astro/ runs
+# it as the postinstall step, and you can run it by hand:
+# `sh .githooks/install.sh`.
 #
 # For each hook in HOOKS, it writes a small file into .git/hooks/ that runs the
-# tracked script in .husky/. Git runs .git/hooks/ by default, and global hook
+# tracked script in .githooks/. Git runs .git/hooks/ by default, and global hook
 # managers, such as Datadog's, run it after their own checks.
 #
 # It does not set core.hooksPath. That setting replaces a global hooks path, so
 # it would turn off a global secret scanner. Earlier versions of this repo set
-# it through husky, so this script removes that old value.
+# it through husky, so this script removes that old value and husky's leftover
+# .husky/_ folder.
 #
-# To add a hook, add its script to .husky/ and its name to HOOKS.
+# To add a hook, add its script to .githooks/ and its name to HOOKS.
 #
 # Safe to run more than once. Outside a git checkout, it does nothing.
 
 set -eu
 
 HOOKS="pre-commit pre-push"
-MARKER="# Installed by .husky/install.sh"
+# Identifies hook files this script wrote. It names no path, so a future move
+# of this folder doesn't make the script mistake its own files for hand-written ones.
+MARKER="# Installed by the repository's git hook installer"
 
 repo_root=$(cd "$(dirname "$0")/.." && pwd)
 cd "$repo_root"
@@ -42,6 +46,14 @@ case "$local_hooks_path" in
     ;;
 esac
 
+# husky wrote its generated hook files to .husky/_ and made git ignore them, so
+# older clones still have that folder. Delete it only if husky's files are in it.
+if [ -f .husky/_/h ] || [ -f .husky/_/husky.sh ]; then
+  rm -rf .husky/_
+  rmdir .husky 2>/dev/null || true
+  echo "git hooks: removed husky's leftover .husky/_ folder."
+fi
+
 installed=""
 # --git-common-dir, not --git-dir: a linked worktree shares the main clone's hooks.
 hooks_dir="$(cd "$(git rev-parse --git-common-dir)" && pwd)/hooks"
@@ -52,16 +64,19 @@ for hook in $HOOKS; do
 
   # Never replace a hook that someone wrote by hand.
   if [ -e "$target" ] && ! grep -qF "$MARKER" "$target"; then
-    echo "git hooks: $target was not installed by this script, so it was not replaced. To use the repository's $hook hook, delete it and run: sh .husky/install.sh" >&2
+    echo "git hooks: $target was not installed by this script, so it was not replaced. To use the repository's $hook hook, delete it and run: sh .githooks/install.sh" >&2
     continue
   fi
 
   cat > "$target" <<EOF
 #!/bin/sh
 $MARKER
-# Runs the tracked hook. Edit .husky/$hook, not this file.
-hook="\$(git rev-parse --show-toplevel)/.husky/$hook"
-[ -f "\$hook" ] || exit 0
+# Runs the tracked hook. Edit .githooks/$hook, not this file.
+hook="\$(git rev-parse --show-toplevel)/.githooks/$hook"
+if [ ! -f "\$hook" ]; then
+  echo "git hooks: .githooks/$hook not found, so it did not run. If this branch has it, run: sh .githooks/install.sh" >&2
+  exit 0
+fi
 exec sh "\$hook" "\$@"
 EOF
   chmod +x "$target"

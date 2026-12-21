@@ -24,7 +24,7 @@
         "build:apiPages": "node -e 'require(\"./assets/scripts/build-api-pages.js\").init()'",
         "jest-test": "./node_modules/.bin/jest ./assets/scripts/tests",
         "test:e2e": "npx playwright test",
-        "postinstall": "test ! -f ../.husky/install.sh || sh ../.husky/install.sh",
+        "postinstall": "test ! -f ../.githooks/install.sh || sh ../.githooks/install.sh",
         "prepack": "pinst --disable",
         "postpack": "pinst --enable"
     },
