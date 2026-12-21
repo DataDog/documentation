@@ -48,7 +48,7 @@ The upstream OpenTelemetry SDK sends its traces, metrics, and logs over OTLP to 
 
 You need an OTLP receiver that the application can reach. Datadog recommends the [DDOT Collector][2], which is in Preview. The [upstream OpenTelemetry Collector][3] also works. You can keep an existing OTLP receiver if it meets your telemetry routing requirements.
 
-Where you can't run an OpenTelemetry Collector, such as in serverless functions and containers, on a single host, or for a quick trial, the OpenTelemetry SDK can send OTLP directly to Datadog. The application then holds the Datadog API key, and you lose the batching, central processing, and enrichment of the OpenTelemetry Collector. See [Send OpenTelemetry Data Directly to Datadog][6].
+To get started or run a trial, and where you can't install an OpenTelemetry Collector, such as on some serverless and managed platforms, the OpenTelemetry SDK can send OTLP directly to Datadog. The application then holds the Datadog API key, and you lose the batching, central processing, and enrichment of the OpenTelemetry Collector. See [Send OpenTelemetry Data Directly to Datadog][6].
 
 ## Choose your language
 

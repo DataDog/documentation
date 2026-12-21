@@ -17,7 +17,7 @@ further_reading:
 
 For production workloads, Datadog recommends sending OpenTelemetry data through a [Datadog Agent][1] or [OpenTelemetry Collector][2]. These components provide metadata enrichment, signal processing, and centralized sampling. The recommended Collector setup exports telemetry to Datadog over OTLP.
 
-Use the direct OTLP intake endpoints on this page when deploying a Collector or Agent is not feasible. Examples include serverless functions, managed platforms that export telemetry on your behalf, and environments with strict resource constraints. Some OpenTelemetry distributions, such as the [AWS Distro for OpenTelemetry (ADOT)][14], export only over OTLP and can send to these endpoints.
+Use the direct OTLP intake endpoints on this page when deploying an OpenTelemetry Collector or the Datadog Agent is not feasible. Examples include serverless functions, managed platforms that export telemetry on your behalf, and environments with strict resource constraints. Some OpenTelemetry distributions, such as the [AWS Distro for OpenTelemetry (ADOT)][14], export only over OTLP and can send to these endpoints.
 
 {{< img src="/opentelemetry/setup/direct-ingest.png" alt="Diagram: OpenTelemetry SDK sends data directly to Datadog through the intake endpoint." style="width:100%;" >}}
 
@@ -42,7 +42,7 @@ DDOT SDKs and upstream OpenTelemetry SDKs send the three signals to the Datadog 
 | `OTEL_EXPORTER_OTLP_PROTOCOL` | `http/protobuf` or `http/json`. The intake doesn't accept `grpc`, which some OpenTelemetry SDKs use by default, such as the upstream OpenTelemetry SDK for Python. |
 | `OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE` | `delta`. The metrics intake drops cumulative monotonic sums and histograms. See [Ensure only delta metrics are sent][12]. |
 
-With `compute_stats=true`, the traces intake computes the APM RED metrics (also known as [trace metrics][11]). The metrics and logs intakes ignore it, so one header value serves the three signals. With DDOT SDKs, also set `OTEL_TRACES_SPAN_METRICS_ENABLED=false`, so the RED metrics aren't computed twice.
+With `compute_stats=true`, the traces intake computes the APM RED metrics (fka [trace metrics][11]). The metrics and logs intakes ignore it, so one header value serves the three signals. With DDOT SDKs, also set `OTEL_TRACES_SPAN_METRICS_ENABLED=false`, so the RED metrics aren't computed twice.
 
 Datadog recommends configuring the three signals at once, as above. For advanced use cases, such as sending only one signal to Datadog, use the per-signal variables, such as `OTEL_EXPORTER_OTLP_TRACES_ENDPOINT`, with the full URL of the signal's intake. See [Traces][8], [Metrics][4], and [Logs][3].
 

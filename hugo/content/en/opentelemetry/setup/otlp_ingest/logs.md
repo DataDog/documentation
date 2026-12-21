@@ -22,19 +22,10 @@ This page covers what's specific to the Datadog OTLP logs intake endpoint, {{< r
 
 ## Configuration
 
-To send OTLP data to the Datadog OTLP logs intake endpoint, use the OTLP HTTP Protobuf exporter.
+Configure the OpenTelemetry SDK for traces, metrics, and logs at once. See [Send traces, metrics, and logs from an OpenTelemetry SDK][6]. What's specific to logs:
 
-#### Configure the OpenTelemetry SDK with environment variables
-
-Datadog recommends configuring traces, metrics, and logs at once, with one endpoint and one header value for the three signals. See [Send traces, metrics, and logs from an OpenTelemetry SDK][6]. These standard OpenTelemetry environment variables work with DDOT SDKs and upstream OpenTelemetry SDKs.
-
-The logs that an OpenTelemetry SDK exports depend on the language and the SDK. For example, the DDOT SDKs for Java, Node.js, and Go export only the logs of the OpenTelemetry Logs API, not the logs of logging libraries such as Logback or pino. See [Language specifics][7].
-
-For advanced use cases, such as sending only logs to Datadog, use the per-signal variables: `OTEL_EXPORTER_OTLP_LOGS_ENDPOINT`, set to {{< region-param key="otlp_logs_endpoint" code="true" >}}, and `OTEL_EXPORTER_OTLP_LOGS_HEADERS`. A per-signal variable replaces the global one for that signal, so repeat `dd-api-key` in `OTEL_EXPORTER_OTLP_LOGS_HEADERS`.
-
-#### SDKs set up in code
-
-If your application sets up the OpenTelemetry SDK in code, leave the endpoint and headers out of the code, so that the OpenTelemetry SDK reads the environment variables. For the setup of each language, including the upstream OpenTelemetry SDK for Go set up in code, see [Manually managed SDKs][8].
+- **Logs exported**: The logs that an OpenTelemetry SDK exports depend on the language and the SDK. With DDOT SDKs, set `DD_LOGS_OTEL_ENABLED=true`. You can also collect logs with another technology, such as your platform's log forwarding, and send only traces and metrics over OTLP. The DDOT SDKs for Java, Node.js, and Go export only the logs of the OpenTelemetry Logs API, not the logs of logging libraries such as Logback or pino. See [Language specifics][7].
+- **Logs only**: To send only logs to Datadog, set `OTEL_EXPORTER_OTLP_LOGS_ENDPOINT` to {{< region-param key="otlp_logs_endpoint" code="true" >}} and `OTEL_EXPORTER_OTLP_LOGS_HEADERS` to `dd-api-key=<DATADOG_API_KEY>`.
 
 ## Configure log processing (optional)
 
@@ -53,11 +44,13 @@ For example, to keep JSON log bodies as raw strings:
 }
 ```
 
-Set the header on your OTLP requests alongside `dd-api-key`. For example, with environment variables:
+Set the header in `OTEL_EXPORTER_OTLP_LOGS_HEADERS`, next to `dd-api-key`:
 
 ```shell
-export OTEL_EXPORTER_OTLP_LOGS_HEADERS="dd-api-key=${DD_API_KEY},dd-otel-log-config={\"keep_raw_message\":true}"
+export OTEL_EXPORTER_OTLP_LOGS_HEADERS='dd-api-key=<DATADOG_API_KEY>,dd-otel-log-config={"keep_raw_message":true}'
 ```
+
+<!-- TODO: confirm how to pass a JSON value in OTEL_EXPORTER_OTLP_*_HEADERS (W3C Baggage format: spaces and commas may need percent-encoding, and SDKs differ). Test this example with each DDOT SDK and upstream OpenTelemetry SDK, then keep, fix, or remove it. Same open question as dd-otlp-span-mapping on the traces page. -->
 
 In an OpenTelemetry Collector, add the header to the `otlp_http` exporter. See [`dd-otel-log-config` header][11].
 
@@ -76,6 +69,5 @@ If you receive a `403 Forbidden` error when sending logs to the Datadog OTLP log
 
 [6]: /opentelemetry/setup/otlp_ingest/#send-traces-metrics-and-logs-from-an-opentelemetry-sdk
 [7]: /opentelemetry/instrument/manually_managed_sdks/send_directly/#language-specifics
-[8]: /opentelemetry/instrument/manually_managed_sdks/?tab=ddotrecommended#choose-your-language
 [11]: /opentelemetry/setup/collector_exporter/#dd-otel-log-config-header
 [13]: /opentelemetry/setup/otlp_ingest/

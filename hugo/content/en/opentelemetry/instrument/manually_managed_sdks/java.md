@@ -15,7 +15,7 @@ further_reading:
 
 ## Overview
 
-Instrument a Java application by attaching the Java agent of an OpenTelemetry SDK to the JVM with `-javaagent`. The Java agent instruments the supported frameworks and libraries with no code changes. It sends traces, metrics, and logs over OTLP to an OpenTelemetry Collector or, where you can't run one, directly to Datadog.
+Instrument a Java application by attaching the Java agent of an OpenTelemetry SDK to the JVM with `-javaagent`. The Java agent instruments the supported frameworks and libraries with no code changes. It sends traces, metrics, and logs over OTLP to an OpenTelemetry Collector or directly to Datadog.
 
 - **DDOT SDK for Java** (Preview): the `dd-java-agent` JAR, with the environment variables that activate OTLP export and the OpenTelemetry Semantic Conventions. It adds [Datadog-specific capabilities](#enable-datadog-specific-capabilities).
 - **Upstream OpenTelemetry SDK for Java**: the `opentelemetry-javaagent` JAR from the OpenTelemetry project.
@@ -33,7 +33,7 @@ Instrument a Java application by attaching the Java agent of an OpenTelemetry SD
 - The DDOT SDK for Java:
   - **Minimum version**: v1.68.0. The download command in the example gets the latest version.
   - **Supported protocols**: `http/protobuf` (default), `grpc`, `http/json`
-- An OpenTelemetry Collector that the application can reach, or, where you can't run one, the [Datadog OTLP intake](/opentelemetry/instrument/manually_managed_sdks/send_directly/). On Kubernetes, Datadog recommends the [DDOT Collector][31], which is in Preview. On other platforms, Datadog recommends the [Agent's Collector][42]. It runs alongside the Datadog Agent, which some DDOT SDK capabilities need. The [upstream OpenTelemetry Collector][32] also works. You choose the OpenTelemetry SDK and the OpenTelemetry Collector independently.
+- An OpenTelemetry Collector that the application can reach, or the [Datadog OTLP intake](/opentelemetry/instrument/manually_managed_sdks/send_directly/). On Kubernetes, Datadog recommends the [DDOT Collector][31], which is in Preview. On other platforms, Datadog recommends the [Agent's Collector][42]. It runs alongside the Datadog Agent, which some DDOT SDK capabilities need. The [upstream OpenTelemetry Collector][32] also works. You choose the OpenTelemetry SDK and the OpenTelemetry Collector independently.
 - Recommended: a [Datadog Agent for the DDOT SDK add-ons](/opentelemetry/instrument/ddot_sdks/#the-datadog-agent-for-the-add-ons), such as Live Debugger and Continuous Profiler.
 
 
@@ -68,7 +68,7 @@ Instrument a Java application by attaching the Java agent of an OpenTelemetry SD
    export DD_AGENT_HOST=<DATADOG_AGENT_HOST>
    ```
 
-   **To send directly to Datadog instead**, where you can't run an OpenTelemetry Collector, replace the `OTEL_EXPORTER_OTLP_ENDPOINT` line with the following lines, and replace `<DATADOG_API_KEY>` with your Datadog API key. See [Send OpenTelemetry Data Directly to Datadog](/opentelemetry/instrument/manually_managed_sdks/send_directly/).
+   **To send directly to Datadog instead**, for example to get started or where you can't install an OpenTelemetry Collector, replace the `OTEL_EXPORTER_OTLP_ENDPOINT` line with the following lines, and replace `<DATADOG_API_KEY>` with your Datadog API key. See [Send OpenTelemetry Data Directly to Datadog](/opentelemetry/instrument/manually_managed_sdks/send_directly/).
 
    ```shell
    export OTEL_EXPORTER_OTLP_ENDPOINT=https://otlp.{{< region-param key="dd_site" >}}
@@ -105,7 +105,7 @@ The Datadog Agent serves only the Datadog-specific capabilities. Your traces, me
 **Prerequisites**
 
 - A Java runtime that the [upstream OpenTelemetry SDK Java agent supports][33].
-- An OpenTelemetry Collector that the application can reach, or, where you can't run one, the [Datadog OTLP intake](/opentelemetry/instrument/manually_managed_sdks/send_directly/). Datadog recommends the [DDOT Collector][34], which is in Preview. The [upstream OpenTelemetry Collector][35] also works. You choose the OpenTelemetry SDK and the OpenTelemetry Collector independently.
+- An OpenTelemetry Collector that the application can reach, or the [Datadog OTLP intake](/opentelemetry/instrument/manually_managed_sdks/send_directly/). Datadog recommends the [DDOT Collector][34], which is in Preview. The [upstream OpenTelemetry Collector][35] also works. You choose the OpenTelemetry SDK and the OpenTelemetry Collector independently.
 
 
 [33]: https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/main/docs/supported-libraries.md#jvms-and-operating-systems
@@ -122,7 +122,7 @@ The Datadog Agent serves only the Datadog-specific capabilities. Your traces, me
    export OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE=delta
    ```
 
-   **To send directly to Datadog instead**, where you can't run an OpenTelemetry Collector, replace the `OTEL_EXPORTER_OTLP_ENDPOINT` line with the following lines, and replace `<DATADOG_API_KEY>` with your Datadog API key. See [Send OpenTelemetry Data Directly to Datadog](/opentelemetry/instrument/manually_managed_sdks/send_directly/).
+   **To send directly to Datadog instead**, for example to get started or where you can't install an OpenTelemetry Collector, replace the `OTEL_EXPORTER_OTLP_ENDPOINT` line with the following lines, and replace `<DATADOG_API_KEY>` with your Datadog API key. See [Send OpenTelemetry Data Directly to Datadog](/opentelemetry/instrument/manually_managed_sdks/send_directly/).
 
    ```shell
    export OTEL_EXPORTER_OTLP_ENDPOINT=https://otlp.{{< region-param key="dd_site" >}}

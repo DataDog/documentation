@@ -31,7 +31,7 @@ To send traces to the Datadog OTLP traces intake endpoint:
 
 Configure the OpenTelemetry SDK for traces, metrics, and logs at once. See [Send traces, metrics, and logs from an OpenTelemetry SDK][13]. What's specific to traces:
 
-- **`compute_stats` HTTP header**: The traces intake computes the APM RED metrics (also known as [trace metrics][7]) only when the OTLP HTTP export requests carry the `compute_stats: true` HTTP header, next to the `dd-api-key` header. In `OTEL_EXPORTER_OTLP_HEADERS`, each `key=value` pair becomes an HTTP header, so `dd-api-key=<DATADOG_API_KEY>,compute_stats=true` sends both headers. Don't set it when an OpenTelemetry Collector computes the APM RED metrics, as in the [recommended setup][10].
+- **`compute_stats` HTTP header**: The traces intake computes the APM RED metrics (fka [trace metrics][7]) only when the OTLP HTTP export requests carry the `compute_stats: true` HTTP header, next to the `dd-api-key` header. In `OTEL_EXPORTER_OTLP_HEADERS`, each `key=value` pair becomes an HTTP header, so `dd-api-key=<DATADOG_API_KEY>,compute_stats=true` sends both headers. Don't set it when an OpenTelemetry Collector computes the APM RED metrics, as in the [recommended setup][10].
 - **DDOT SDKs**: Set `OTEL_TRACES_SPAN_METRICS_ENABLED=false`, so that the APM RED metrics aren't computed twice. The DDOT SDK for Node.js exports traces over `http/json`: leave the protocol unset.
 - **Traces only**: To send only traces to Datadog, set `OTEL_EXPORTER_OTLP_TRACES_ENDPOINT` to {{< region-param key="otlp_trace_endpoint" code="true" >}} and `OTEL_EXPORTER_OTLP_TRACES_HEADERS` to `dd-api-key=<DATADOG_API_KEY>,compute_stats=true`.
 

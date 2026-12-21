@@ -15,7 +15,7 @@ further_reading:
 
 ## Overview
 
-Instrument a Node.js application by installing an OpenTelemetry SDK for Node.js and loading it before the application code with `--require`. The OpenTelemetry SDK instruments the supported frameworks and libraries with no code changes. It sends traces, metrics, and logs over OTLP to an OpenTelemetry Collector or, where you can't run one, directly to Datadog.
+Instrument a Node.js application by installing an OpenTelemetry SDK for Node.js and loading it before the application code with `--require`. The OpenTelemetry SDK instruments the supported frameworks and libraries with no code changes. It sends traces, metrics, and logs over OTLP to an OpenTelemetry Collector or directly to Datadog.
 
 - **DDOT SDK for Node.js** (Preview): the `dd-trace` package, with the environment variables that activate OTLP export and the OpenTelemetry Semantic Conventions. It adds [Datadog-specific capabilities](#enable-datadog-specific-capabilities).
 - **Upstream OpenTelemetry SDK for Node.js**: the `@opentelemetry/auto-instrumentations-node` package from the OpenTelemetry project.
@@ -33,7 +33,7 @@ Instrument a Node.js application by installing an OpenTelemetry SDK for Node.js 
 - The DDOT SDK for Node.js:
   - **Minimum version**: v6.0.0, or v5.110.0 on the v5 release line. `npm install dd-trace` gets the latest v6 version. On Node.js 18 or 20, use `npm install dd-trace@5`.
   - **Supported protocols**: `http/json`
-- An OpenTelemetry Collector that the application can reach, or, where you can't run one, the [Datadog OTLP intake](/opentelemetry/instrument/manually_managed_sdks/send_directly/). On Kubernetes, Datadog recommends the [DDOT Collector][31], which is in Preview. On other platforms, Datadog recommends the [Agent's Collector][42]. It runs alongside the Datadog Agent, which some DDOT SDK capabilities need. The [upstream OpenTelemetry Collector][32] also works. You choose the OpenTelemetry SDK and the OpenTelemetry Collector independently.
+- An OpenTelemetry Collector that the application can reach, or the [Datadog OTLP intake](/opentelemetry/instrument/manually_managed_sdks/send_directly/). On Kubernetes, Datadog recommends the [DDOT Collector][31], which is in Preview. On other platforms, Datadog recommends the [Agent's Collector][42]. It runs alongside the Datadog Agent, which some DDOT SDK capabilities need. The [upstream OpenTelemetry Collector][32] also works. You choose the OpenTelemetry SDK and the OpenTelemetry Collector independently.
 - Recommended: a [Datadog Agent for the DDOT SDK add-ons](/opentelemetry/instrument/ddot_sdks/#the-datadog-agent-for-the-add-ons), such as Live Debugger and Continuous Profiler.
 
 
@@ -69,14 +69,14 @@ Instrument a Node.js application by installing an OpenTelemetry SDK for Node.js 
    export DD_AGENT_HOST=<DATADOG_AGENT_HOST>
    ```
 
-   **To send directly to Datadog instead**, where you can't run an OpenTelemetry Collector, replace the `OTEL_EXPORTER_OTLP_ENDPOINT` line with the following lines, and replace `<DATADOG_API_KEY>` with your Datadog API key. See [Send OpenTelemetry Data Directly to Datadog](/opentelemetry/instrument/manually_managed_sdks/send_directly/).
+   **To send directly to Datadog instead**, for example to get started or where you can't install an OpenTelemetry Collector, replace the `OTEL_EXPORTER_OTLP_ENDPOINT` line with the following lines, and replace `<DATADOG_API_KEY>` with your Datadog API key. See [Send OpenTelemetry Data Directly to Datadog](/opentelemetry/instrument/manually_managed_sdks/send_directly/).
 
    ```shell
    export OTEL_EXPORTER_OTLP_ENDPOINT=https://otlp.{{< region-param key="dd_site" >}}
    export OTEL_EXPORTER_OTLP_HEADERS=dd-api-key=<DATADOG_API_KEY>,compute_stats=true
    ```
 
-   Without a Datadog Agent, the DDOT SDK logs failed connections to `localhost:8126`, which don't affect the OTLP export: the [add-ons that need the Datadog Agent](/opentelemetry/instrument/ddot_sdks/#the-datadog-agent-for-the-add-ons) are off. Leave `OTEL_EXPORTER_OTLP_PROTOCOL` unset. Logs collected from the standard output need a log collector, such as the Datadog Agent or the log forwarding of your platform. The DDOT SDK for Node.js exports only the logs of the OpenTelemetry Logs API over OTLP, not pino or winston logs. To send those logs directly, use the upstream OpenTelemetry SDK.
+   Without a Datadog Agent, the DDOT SDK logs failed connections to `localhost:8126`, which don't affect the OTLP export: the [add-ons that need the Datadog Agent](/opentelemetry/instrument/ddot_sdks/#the-datadog-agent-for-the-add-ons) are off. Leave `OTEL_EXPORTER_OTLP_PROTOCOL` unset. To send logs over OTLP too, set `DD_LOGS_OTEL_ENABLED=true`: the DDOT SDK for Node.js then exports the logs of the OpenTelemetry Logs API, not pino or winston logs, and turns off log injection. To send pino or winston logs over OTLP, use the upstream OpenTelemetry SDK. Or keep `DD_LOGS_OTEL_ENABLED=false` and collect the logs from the standard output or files with another technology, such as your platform's log forwarding.
 
 2. Install the DDOT SDK for Node.js:
 
@@ -115,7 +115,7 @@ new tracer.TracerProvider().register()
 **Prerequisites**
 
 - A Node.js runtime that the [upstream OpenTelemetry SDK for JavaScript supports][33].
-- An OpenTelemetry Collector that the application can reach, or, where you can't run one, the [Datadog OTLP intake](/opentelemetry/instrument/manually_managed_sdks/send_directly/). Datadog recommends the [DDOT Collector][34], which is in Preview. The [upstream OpenTelemetry Collector][35] also works. You choose the OpenTelemetry SDK and the OpenTelemetry Collector independently.
+- An OpenTelemetry Collector that the application can reach, or the [Datadog OTLP intake](/opentelemetry/instrument/manually_managed_sdks/send_directly/). Datadog recommends the [DDOT Collector][34], which is in Preview. The [upstream OpenTelemetry Collector][35] also works. You choose the OpenTelemetry SDK and the OpenTelemetry Collector independently.
 
 
 [33]: https://github.com/open-telemetry/opentelemetry-js#supported-runtimes
@@ -137,7 +137,7 @@ new tracer.TracerProvider().register()
    export OTEL_LOGS_EXPORTER=otlp
    ```
 
-   **To send directly to Datadog instead**, where you can't run an OpenTelemetry Collector, replace the `OTEL_EXPORTER_OTLP_ENDPOINT` line with the following lines, and replace `<DATADOG_API_KEY>` with your Datadog API key. See [Send OpenTelemetry Data Directly to Datadog](/opentelemetry/instrument/manually_managed_sdks/send_directly/).
+   **To send directly to Datadog instead**, for example to get started or where you can't install an OpenTelemetry Collector, replace the `OTEL_EXPORTER_OTLP_ENDPOINT` line with the following lines, and replace `<DATADOG_API_KEY>` with your Datadog API key. See [Send OpenTelemetry Data Directly to Datadog](/opentelemetry/instrument/manually_managed_sdks/send_directly/).
 
    ```shell
    export OTEL_EXPORTER_OTLP_ENDPOINT=https://otlp.{{< region-param key="dd_site" >}}

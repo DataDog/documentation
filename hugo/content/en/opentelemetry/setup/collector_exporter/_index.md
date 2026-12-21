@@ -1025,7 +1025,7 @@ service:
       exporters: [otlp_http]
 ```
 
-Add the receivers and processors that your distribution needs. Without the `span_metrics` connector, Datadog doesn't compute the APM trace metrics for the traces you send, so use the recommended setup for traces.
+Add the receivers and processors that your distribution needs. Without the `span_metrics` connector, Datadog doesn't compute the APM RED metrics (fka trace metrics) for the traces you send, so use the recommended setup for traces.
 
 #### `dd-otel-log-config` header {#dd-otel-log-config-header}
 

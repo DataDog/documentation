@@ -36,14 +36,14 @@ This page covers what's specific to the Datadog OTLP metrics intake endpoint, {{
 
 To send metrics to the Datadog OTLP metrics intake endpoint:
 
-1. [Configure the OpenTelemetry SDK](#configure-the-opentelemetry-sdk-with-environment-variables) for the three signals at once, with [delta temporality](#ensure-only-delta-metrics-are-sent).
+1. [Configure the exporter](#configure-the-exporter) for the three signals at once, with [delta temporality](#ensure-only-delta-metrics-are-sent).
 1. (Optional) [Set the `dd-otel-metric-config` header](#optional-configure-the-metric-translator) to configure the metric translator.
 
 <div class="alert alert-info">As of September 1, 2026, the OTLP metrics intake endpoint stores explicit bucket and exponential histograms natively, keeping their original buckets. Datadog computes percentiles from those buckets. The Metrics Catalog and Metrics Explorer show each histogram's type: Explicit Histogram or Exponential Histogram. Distribution queries on your histogram metrics work without changes. The endpoint ignores the <code>histograms</code> and <code>summaries</code> fields in the <a href="#optional-configure-the-metric-translator"><code>dd-otel-metric-config</code> header</a>.</div>
 
 ### Configure the exporter
 
-To send OTLP data to the Datadog OTLP metrics intake endpoint, use the OTLP HTTP exporter. For metrics, the exporter supports both HTTP Protobuf and HTTP JSON. HTTP Protobuf is recommended for better performance.
+Configure the OpenTelemetry SDK for traces, metrics, and logs at once. See [Send traces, metrics, and logs from an OpenTelemetry SDK][11]. That configuration includes delta temporality. What's specific to metrics follows.
 
 #### Ensure only delta metrics are sent
 
@@ -52,15 +52,9 @@ The Datadog OTLP metrics intake endpoint requires **delta** temporality for mono
 - For [supported languages][7], set the `OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE` environment variable to `delta`.
 - Otherwise, set the temporality preference in your code. For more information, read [Configure delta temporality in OpenTelemetry][5].
 
-#### Configure the OpenTelemetry SDK with environment variables
+#### Metrics only
 
-Datadog recommends configuring traces, metrics, and logs at once, with one endpoint and one header value for the three signals. See [Send traces, metrics, and logs from an OpenTelemetry SDK][11]. These standard OpenTelemetry environment variables work with DDOT SDKs and upstream OpenTelemetry SDKs. They include `OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE=delta`.
-
-For advanced use cases, such as sending only metrics to Datadog, use the per-signal variables: `OTEL_EXPORTER_OTLP_METRICS_ENDPOINT`, set to {{< region-param key="otlp_metrics_endpoint" code="true" >}}, and `OTEL_EXPORTER_OTLP_METRICS_HEADERS`. A per-signal variable replaces the global one for that signal, so repeat `dd-api-key` in `OTEL_EXPORTER_OTLP_METRICS_HEADERS`.
-
-#### SDKs set up in code
-
-If your application sets up the OpenTelemetry SDK in code, leave the endpoint and headers out of the code, so that the OpenTelemetry SDK reads the environment variables. For the setup of each language, including the upstream OpenTelemetry SDK for Go set up in code, see [Manually managed SDKs][12].
+To send only metrics to Datadog, set `OTEL_EXPORTER_OTLP_METRICS_ENDPOINT` to {{< region-param key="otlp_metrics_endpoint" code="true" >}} and `OTEL_EXPORTER_OTLP_METRICS_HEADERS` to `dd-api-key=<DATADOG_API_KEY>`.
 
 ### (Optional) Configure the metric translator
 
@@ -141,7 +135,6 @@ If you notice missing datapoints or lower than expected metric values, it may be
 [5]: /opentelemetry/guide/otlp_delta_temporality/
 [7]: https://github.com/open-telemetry/opentelemetry-specification/blob/main/spec-compliance-matrix.md#environment-variables
 [11]: /opentelemetry/setup/otlp_ingest/#send-traces-metrics-and-logs-from-an-opentelemetry-sdk
-[12]: /opentelemetry/instrument/manually_managed_sdks/?tab=ddotrecommended#choose-your-language
 [15]: /opentelemetry/setup/collector_exporter/#dd-otel-metric-config-header
 [16]: /opentelemetry/setup/collector_exporter/#resource-attributes-as-metric-tags
 [18]: /opentelemetry/setup/otlp_ingest/
