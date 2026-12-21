@@ -9149,10 +9149,10 @@
     "summary": "Poll for test results"
   },
   "GetTestFileDownloadUrl": {
-    "description": "Get a presigned URL to download a file attached to a Synthetic test.\nThe returned URL is temporary and expires after a short period.",
-    "summary": "Get a presigned URL for downloading a test file",
+    "description": "Get a temporary presigned URL to download a file uploaded to a Synthetic test,\nsuch as a file sent in an API test request.\n\nCopy the file's existing `bucketKey` unchanged from the test configuration.\nFor API request files, use `config.request.files[].bucketKey` from\n[Get an API test](https://docs.datadoghq.com/api/latest/synthetics/get-an-api-test/).\n\nThis endpoint does not retrieve screenshots, DOM snapshots, or other files produced during a run.\nDo not pass keys from a run result's `bucket_keys`.\nTo inspect a run's results, use\n[Get a test result](https://docs.datadoghq.com/api/latest/synthetics/get-a-test-result/).",
+    "summary": "Get a download URL for an uploaded file",
     "request_description": "",
-    "request_schema_description": "Request body for getting a presigned download URL for a test file."
+    "request_schema_description": "Request body for getting a presigned download URL for a file uploaded to a Synthetic test."
   },
   "GetTestFileMultipartPresignedUrls": {
     "description": "Get presigned URLs for uploading a file to a Synthetic test using multipart upload.\nReturns the presigned URLs for each part along with the bucket key that references the file.",

@@ -167527,10 +167527,13 @@ components:
         - parts
       type: object
     SyntheticsTestFileDownloadRequest:
-      description: Request body for getting a presigned download URL for a test file.
+      description: Request body for getting a presigned download URL for a file uploaded to a Synthetic test.
       properties:
         bucketKey:
-          description: The bucket key referencing the file to download.
+          description: |-
+            The existing bucket key of a file uploaded to a Synthetic test. Copy it unchanged from the test configuration.
+            The key must belong to the test identified by `public_id`. Filenames and browser-run screenshot keys
+            are not valid.
           example: "api-upload-file/abc-def-123/2024-01-01T00:00:00_uuid.json"
           minLength: 1
           type: string
@@ -167538,7 +167541,7 @@ components:
         - bucketKey
       type: object
     SyntheticsTestFileDownloadResponse:
-      description: Response containing a presigned URL for downloading a test file.
+      description: Response containing a presigned URL for downloading a file uploaded to a Synthetic test.
       properties:
         url:
           description: A presigned URL to download the file. The URL expires after a short period.
@@ -315827,8 +315830,17 @@ paths:
   /api/v2/synthetics/tests/{public_id}/files/download:
     post:
       description: |-
-        Get a presigned URL to download a file attached to a Synthetic test.
-        The returned URL is temporary and expires after a short period.
+        Get a temporary presigned URL to download a file uploaded to a Synthetic test,
+        such as a file sent in an API test request.
+
+        Copy the file's existing `bucketKey` unchanged from the test configuration.
+        For API request files, use `config.request.files[].bucketKey` from
+        [Get an API test](https://docs.datadoghq.com/api/latest/synthetics/get-an-api-test/).
+
+        This endpoint does not retrieve screenshots, DOM snapshots, or other files produced during a run.
+        Do not pass keys from a run result's `bucket_keys`.
+        To inspect a run's results, use
+        [Get a test result](https://docs.datadoghq.com/api/latest/synthetics/get-a-test-result/).
       operationId: GetTestFileDownloadUrl
       parameters:
         - description: The public ID of the Synthetic test.
@@ -315855,7 +315867,7 @@ paths:
               examples:
                 default:
                   value:
-                    presignedUrl: https://example.com/download
+                    url: https://example.com/download
               schema:
                 $ref: "#/components/schemas/SyntheticsTestFileDownloadResponse"
           description: OK
@@ -315864,7 +315876,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/APIErrorResponse"
-          description: API error response.
+          description: Invalid request body or invalid or unauthorized bucket key.
         "403":
           content:
             application/json:
@@ -315884,7 +315896,7 @@ paths:
           appKeyAuth: []
         - AuthZ:
             - synthetics_read
-      summary: Get a presigned URL for downloading a test file
+      summary: Get a download URL for an uploaded file
       tags:
         - Synthetics
       x-menu-order: 59
