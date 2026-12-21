@@ -35,13 +35,14 @@ further_reading:
   tag: Blog
   text: Responda cualquier pregunta sobre costos más rápido con la habilidad Cloud
     Cost en Bits Chat.
+site_support_id: bits_ai
 title: Cloud Cost Skill en Bits Chat
 ---
 ## Descripción general {#overview}
 
 La habilidad Cloud Cost es el flujo de trabajo de análisis de Cloud Cost Management en [Bits Chat][1]. Está diseñada para tareas de FinOps, como el análisis de causa raíz, el seguimiento de presupuestos, la búsqueda de ahorros y la respuesta a preguntas generales sobre costos. Por ejemplo, puede pedirle a Bits Chat que:
 
-- Investigue [alertas del monitor de costos][2], [anomalías de costos][3] y [cambios en los costos][4]
+- Investigue [alertas de monitores de costos][2], [anomalías de costos][3] y [cambios en los costos][4]
 - Identifique equipos, servicios, cuentas, regiones o recursos que impulsan el gasto
 - Responda preguntas ad hoc sobre costos de la nube, SaaS, personalizados o de Datadog
 - Compare el gasto real y las previsiones frente a los [presupuestos][5]
@@ -93,8 +94,8 @@ Después del resumen inicial, Bits Chat puede:
 - Encontrar los principales servicios, cuentas, regiones, recursos o etiquetas que impulsan el cambio
 - Correlacionar el cambio de costo con métricas como solicitudes de CPU, solicitudes de memoria, recuento de solicitudes, tamaño del bucket o uso de la base de datos
 - Encontrar presupuestos relacionados y comparar el gasto real o previsto con los objetivos presupuestarios
-- Crear un notebook de Datadog para que el equipo responsable del servicio confirme los hallazgos y tome medidas
-- Registrar la investigación en un notebook para conservarla
+- Crear un notebook de Datadog para que el equipo responsable del servicio confirme los hallazgos y actúe en consecuencia
+- Registrar la investigación en un Notebook para sus archivos
 
 ### Presupuestos y pronósticos {#budgets-and-forecasting}
 
@@ -110,7 +111,7 @@ Después del resumen inicial, Bits Chat puede:
 - Encontrar los principales servicios, cuentas, regiones, recursos o etiquetas que impulsan el gasto
 - Identificar los equipos responsables de los recursos que contribuyen al cambio en el costo
 - Actualizar su presupuesto
-- Registrar la investigación en un notebook para conservarla
+- Registrar la investigación en un Notebook para sus archivos
 
 ### Análisis de ahorros {#savings-analysis}
 
@@ -118,17 +119,17 @@ Pídale a Bits Chat que encuentre oportunidades de ahorro en un equipo, servicio
 
 - El costo anual actual del contexto y el ahorro anual total estimado
 - Una tabla de oportunidades de ahorro, cada una con un equipo propietario, el ahorro anual estimado y las calificaciones de **Effort**, **Risk** y **Confidence**
-- Elementos de trabajo existentes de [Work Management][18], incidencias de Jira y Cloud Cost Recommendations relacionadas para el contexto
+- Elementos de trabajo existentes de [Work Management][18], incidencias de Jira y Cloud Cost Recommendations relacionadas con el contexto
 
 Después del resumen inicial, Bits Chat puede:
 
 - Explicar la evidencia detrás de cualquier oportunidad de ahorro
-- Crear un elemento de trabajo o [notebook][15] con una descripción detallada para cada equipo propietario
+- Crear un elemento de trabajo o [Notebook][15] con una descripción detallada para cada equipo propietario
 - Mostrar las descripciones completas en la conversación
 
-## Utilice Datadog MCP Server para el análisis de costos {#use-the-datadog-mcp-server-for-cost-analysis}
+## Use el Datadog MCP Server para el análisis de costos {#use-the-datadog-mcp-server-for-cost-analysis}
 
-[Datadog MCP Server][10] permite que los agentes de IA externos consulten datos de Datadog. Esto es útil cuando desea hacer preguntas sobre costos desde un IDE, un asistente basado en terminal o un flujo de trabajo de IA personalizado.
+El [Datadog MCP Server][10] permite que los agentes de IA externos consulten datos de Datadog. Esto es útil cuando desea hacer preguntas sobre costos desde un IDE, un asistente basado en terminal o un flujo de trabajo de IA personalizado.
 
 Para utilizar un agente de IA externo, [configure Datadog MCP Server][11]. Si su cliente MCP filtra conjuntos de herramientas, debe habilitar el conjunto de herramientas relevante antes de que el agente pueda llamar a sus herramientas:
 

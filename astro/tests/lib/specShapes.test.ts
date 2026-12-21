@@ -264,6 +264,7 @@ describe("detectOperationShapes", () => {
     for (const shape of [
       "op:deprecated",
       "op:x-unstable",
+      "op:deprecated-and-x-unstable",
       "op:x-menu-order",
       "op:x-permission:AND:many",
       "op:x-custom-thing",

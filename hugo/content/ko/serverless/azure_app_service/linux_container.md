@@ -4,10 +4,10 @@ aliases:
 - /ko/serverless/azure_app_services/azure_app_services_container
 further_reading:
 - link: /integrations/azure_app_services/
-  tag: 문서
+  tag: 설명서
   text: Azure 앱 서비스
 - link: /integrations/azure_app_service_environment/
-  tag: 문서
+  tag: 설명서
   text: Azure App Service 환경
 title: Azure App Service - Linux 컨테이너 계측하기
 ---
@@ -30,7 +30,7 @@ title: Azure App Service - Linux 컨테이너 계측하기
 {{< tabs >}}
 {{% tab "Node.js" %}}
 #### 트레이싱 {#tracing}
-`dd-trace-js` 라이브러리를 사용하여 메인 애플리케이션을 계측하세요. 지침은 [Node.js 애플리케이션 트레이싱][101]을 참고하세요.
+`dd-trace-js` 라이브러리를 사용하여 메인 애플리케이션을 계측합니다. 지침은 [Node.js 애플리케이션 트레이싱][101]을 참고하세요.
 
 #### 메트릭 {#metrics}
 사용자 지정 메트릭도 SDK를 통해 수집됩니다. [코드 예시][102]를 참조하세요.
@@ -40,7 +40,7 @@ Datadog 사이드카는 파일 테일링을 사용하여 로그를 수집합니�
 
 Datadog으로 전송되는 내용을 더 효과적으로 제어하려면 `/home/LogFiles/myapp`와 같은 하위 디렉터리를 생성하세요. 그러나 모든 로그 파일을 `/home/LogFiles`에서 테일링하지 않으면 시작 및 오류와 관련된 Azure App Service 애플리케이션 로그가 수집되지 않습니다.
 
-애플리케이션에서 로깅을 설정하려면 [Node.js 로그 수집][103]을 참조하세요. 트레이스 로그 상관관계를 설정하려면 [Node.js 로그와 트레이스 상관관계][104]를 참조하세요.
+애플리케이션에서 로깅을 설정하려면 [Node.js Log Collection][103]을 참조하세요. 트레이스 로그 상관관계를 설정하려면 [Node.js 로그와 트레이스 상관관계][104]를 참조하세요.
 
 [101]: /ko/tracing/trace_collection/automatic_instrumentation/dd_libraries/nodejs/#getting-started
 [102]: /ko/metrics/custom_metrics/dogstatsd_metrics_submission/?code-lang=nodejs#code-examples
@@ -49,7 +49,7 @@ Datadog으로 전송되는 내용을 더 효과적으로 제어하려면 `/home/
 {{% /tab %}}
 {{% tab "Python" %}}
 #### 트레이싱 {#tracing-1}
-`dd-trace-py` 라이브러리를 사용하여 메인 애플리케이션을 계측하세요. [Python 애플리케이션 추적][201]을 참고하여 지침을 확인하세요.
+`dd-trace-py` 라이브러리를 사용하여 메인 애플리케이션을 계측합니다. [Python 애플리케이션 추적][201]을 참고하여 지침을 확인하세요.
 
 #### 메트릭 {#metrics-1}
 사용자 지정 메트릭도 SDK를 통해 수집됩니다. [코드 예시][202]를 참조하세요.
@@ -59,7 +59,7 @@ Datadog 사이드카는 파일 테일링을 사용하여 로그를 수집합니�
 
 Datadog으로 전송되는 내용을 더 효과적으로 제어하려면 `/home/LogFiles/myapp`와 같은 하위 디렉터리를 생성하세요. 그러나 모든 로그 파일을 `/home/LogFiles`에서 테일링하지 않으면 시작 및 오류와 관련된 Azure App Service 애플리케이션 로그가 수집되지 않습니다.
 
-애플리케이션에서 로깅을 설정하려면 [Node.js 로그 수집][203]을 참조하세요. 트레이스 로그 상관관계를 설정하려면 [Node.js 로그와 트레이스 상관관계][204]를 참조하세요.
+애플리케이션에서 로깅을 설정하려면 [Python Log Collection][203]을 참조하세요. 트레이스 로그 상관관계를 설정하려면 [Python 로그와 트레이스 상관관계][204]를 참조하세요.
 
 [201]: /ko/tracing/trace_collection/automatic_instrumentation/dd_libraries/python
 [202]: /ko/metrics/custom_metrics/dogstatsd_metrics_submission/?code-lang=python#code-examples
@@ -68,7 +68,7 @@ Datadog으로 전송되는 내용을 더 효과적으로 제어하려면 `/home/
 {{% /tab %}}
 {{% tab "Java" %}}
 #### 트레이싱 {#tracing-2}
-`dd-trace-java` 라이브러리를 사용하여 메인 애플리케이션을 계측하세요. [Java 애플리케이션 추적][301]을 참고하여 지침을 확인하세요.
+`dd-trace-java` 라이브러리를 사용하여 메인 애플리케이션을 계측합니다. [Java 애플리케이션 추적][301]을 참고하여 지침을 확인하세요.
 
 #### 메트릭 {#metrics-2}
 사용자 지정 메트릭도 SDK를 통해 수집됩니다. [코드 예시][302]를 참조하세요.
@@ -78,16 +78,16 @@ Datadog 사이드카는 파일 테일링을 사용하여 로그를 수집합니�
 
 Datadog으로 전송되는 내용을 더 효과적으로 제어하려면 `/home/LogFiles/myapp`와 같은 하위 디렉터리를 생성하세요. 그러나 모든 로그 파일을 `/home/LogFiles`에서 테일링하지 않으면 시작 및 오류와 관련된 Azure App Service 애플리케이션 로그가 수집되지 않습니다.
 
-애플리케이션에서 로깅을 설정하려면 [Node.js 로그 수집][303]을 참조하세요. 트레이스 로그 상관관계를 설정하려면 [Node.js 로그와 트레이스 상관관계][304]를 참조하세요.
+애플리케이션에서 로깅을 설정하려면 [Java Log Collection][303]을 참조하세요. 트레이스 로그 상관관계를 설정하려면 [Java 로그와 트레이스 상관관계][304]를 참조하세요.
 
 [301]: /ko/tracing/trace_collection/automatic_instrumentation/dd_libraries/java/#getting-started
 [302]: /ko/metrics/custom_metrics/dogstatsd_metrics_submission/?code-lang=java#code-examples
-[303]: /ko/logs/log_collection/java/?tab=winston30
+[303]: /ko/logs/log_collection/java/
 [304]: /ko/tracing/other_telemetry/connect_logs_and_traces/java
 {{% /tab %}}
 {{% tab ".NET" %}}
 #### 트레이싱 {#tracing-3}
-`dd-trace-dotnet` 라이브러리를 사용하여 메인 애플리케이션을 계측하세요.
+`dd-trace-dotnet` 라이브러리를 사용하여 메인 애플리케이션을 계측합니다.
 
 1. 메인 애플리케이션의 Dockerfile에 다음 라인을 추가하세요. 이렇게 하면 애플리케이션 컨테이너 내에서 Datadog SDK가 설치 및 구성됩니다.
    {{< code-block lang="dockerfile" >}}
@@ -145,7 +145,7 @@ Datadog 사이드카는 파일 테일링을 사용하여 로그를 수집합니�
 
 Datadog으로 전송되는 내용을 더 효과적으로 제어하려면 `/home/LogFiles/myapp`와 같은 하위 디렉터리를 생성하세요. 그러나 모든 로그 파일을 `/home/LogFiles`에서 테일링하지 않으면 시작 및 오류와 관련된 Azure App Service 애플리케이션 로그가 수집되지 않습니다.
 
-애플리케이션에서 로깅을 설정하려면 [C# 로그 수집][403]을 참조하세요. 트레이스 로그 상관관계를 설정하려면 [.NET 로그와 트레이스 상관관계][404]를 참조하세요.
+애플리케이션에서 로깅을 설정하려면 [C# Log Collection][403]을 참조하세요. 트레이스 로그 상관관계를 설정하려면 [.NET 로그와 트레이스 상관관계][404]를 참조하세요.
 
 [401]: /ko/tracing/trace_collection/automatic_instrumentation/dd_libraries/dotnet-core
 [402]: /ko/metrics/custom_metrics/dogstatsd_metrics_submission/?code-lang=dotnet#code-examples
@@ -155,7 +155,7 @@ Datadog으로 전송되는 내용을 더 효과적으로 제어하려면 `/home/
 {{% /tab %}}
 {{% tab "Go" %}}
 #### 트레이싱 {#tracing-4}
-`dd-trace-go` 라이브러리를 사용하여 메인 애플리케이션을 계측하세요. [Go 애플리케이션 추적][501]을 참고하여 지침을 확인하세요.
+`dd-trace-go` 라이브러리를 사용하여 메인 애플리케이션을 계측합니다. [Go 애플리케이션 추적][501]을 참고하여 지침을 확인하세요.
 
 #### 메트릭 {#metrics-4}
 사용자 지정 메트릭도 SDK를 통해 수집됩니다. [코드 예시][502]를 참조하세요.
@@ -165,7 +165,7 @@ Datadog 사이드카는 파일 테일링을 사용하여 로그를 수집합니�
 
 Datadog으로 전송되는 내용을 더 효과적으로 제어하려면 `/home/LogFiles/myapp`와 같은 하위 디렉터리를 생성하세요. 그러나 모든 로그 파일을 `/home/LogFiles`에서 테일링하지 않으면 시작 및 오류와 관련된 Azure App Service 애플리케이션 로그가 수집되지 않습니다.
 
-애플리케이션에서 로깅을 설정하려면 [Node.js 로그 수집][503]을 참조하세요. 트레이스 로그 상관관계를 설정하려면 [Node.js 로그와 트레이스 상관관계][504]를 참조하세요.
+애플리케이션에서 로깅을 설정하려면 [Go Log Collection][503]을 참조하세요. 트레이스 로그 상관관계를 설정하려면 [Go 로그와 트레이스 상관관계][504]를 참조하세요.
 
 [501]: /ko/tracing/trace_collection/automatic_instrumentation/dd_libraries/go
 [502]: /ko/metrics/custom_metrics/dogstatsd_metrics_submission/?code-lang=go#code-examples
@@ -184,7 +184,7 @@ Datadog 사이드카는 파일 테일링을 사용하여 로그를 수집합니�
 
 Datadog으로 전송되는 내용을 더 효과적으로 제어하려면 `/home/LogFiles/myapp`와 같은 하위 디렉터리를 생성하세요. 그러나 모든 로그 파일을 `/home/LogFiles`에서 테일링하지 않으면 시작 및 오류와 관련된 Azure App Service 애플리케이션 로그가 수집되지 않습니다.
 
-애플리케이션에서 로깅을 설정하려면 [Node.js 로그 수집][603]을 참조하세요. 트레이스 로그 상관관계를 설정하려면 [Node.js 로그와 트레이스 상관관계][604]를 참조하세요.
+애플리케이션에서 로깅을 설정하려면 [PHP Log Collection][603]을 참조하세요. 트레이스 로그 상관관계를 설정하려면 [PHP 로그와 트레이스 상관관계][604]를 참조하세요.
 
 [601]: /ko/tracing/trace_collection/automatic_instrumentation/dd_libraries/php/#getting-started
 [602]: /ko/metrics/custom_metrics/dogstatsd_metrics_submission/?code-lang=php#code-examples
@@ -198,6 +198,17 @@ Datadog으로 전송되는 내용을 더 효과적으로 제어하려면 `/home/
 계측은 사이드카 컨테이너를 사용하여 수행됩니다. 이 사이드카 컨테이너는 메인 애플리케이션 컨테이너에서 트레이스, 향상된 메트릭, 사용자 지정 메트릭 및 로그를 수집하여 Datadog에 전송합니다. [향상된 메트릭][5]은 `azure.app_services.enhanced.*` 네임스페이스로 구분됩니다.
 
 {{< tabs >}}
+{{% tab "Agent 스킬" %}}
+
+프로젝트 디렉터리에서 Claude Code, Cursor, Codex와 같은 코딩 어시스턴트에 이 프롬프트를 붙여넣습니다.
+
+{{< code-block lang="text" >}}
+Using the skill at https://github.com/datadog-labs/agent-skills/blob/main/dd-instrument-azure-serverless/SKILL.md, set up Datadog Serverless Monitoring for my Azure App Service web apps.
+{{< /code-block >}}
+
+이 스킬은 웹 앱의 배포 방식(Terraform, Bicep 또는 ARM, Datadog CLI)을 감지하고 `serverless-init`를 사이드카로 또는 이미지에 추가하며 Datadog SDK도 추가합니다. 이 스킬은 코드와 구성을 편집하지만 배포는 수행하지 않으며, Datadog CLI가 라이브 리소스를 변경하기 전에 사용자에게 확인을 요청합니다. 이 스킬이 SDK를 설치하므로 [Application](#application)의 **트레이싱** 단계는 건너뜁니다. **메트릭** 및 **로그** 단계는 여전히 적용됩니다.
+
+{{% /tab %}}
 {{% tab "Datadog CLI" %}}
 
 #### 로컬 {#locally}
@@ -210,7 +221,7 @@ npm install -g @datadog/datadog-ci @datadog/datadog-ci-plugin-aas
 
 [Azure CLI][602]를 설치하고 `az login`으로 인증하세요.
 
-그런 다음, 아래의 명령어를 실행하여 사이드카 컨테이너를 설정합니다.
+그런 다음 아래 명령을 실행하여 사이드카 컨테이너를 설정하세요.
 
 ```shell
 export DD_API_KEY=<DATADOG_API_KEY>
@@ -218,13 +229,13 @@ export DD_SITE=<DATADOG_SITE>
 datadog-ci aas instrument -s <subscription-id> -g <resource-group-name> -n <app-service-name>
 ```
 
-Datadog 사이트를 다음과 같이 설정합니다. {{< region-param key="dd_site" code="true" >}}기본값은 `datadoghq.com`입니다.
+Datadog 사이트를 {{< region-param key="dd_site" code="true" >}}으로 설정하세요. 기본값은 `datadoghq.com`입니다.
 
 **참고:** .NET 애플리케이션의 경우, .NET 트레이서에 필요한 추가 환경 변수를 포함하도록 `--dotnet` 플래그를 추가하고, 컨테이너가 musl libc 이미지(예: Alpine Linux)에서 dotnet을 사용하는 경우 `--musl` 플래그도 추가하세요.
 
-`--service` 및 `--env`와 같은 추가 플래그를 사용하여 서비스 및 환경 태그를 설정할 수 있습니다. 전체 옵션 목록을 보려면 `datadog-ci aas instrument --help`를 실행합니다.
+`--service` 및 `--env`와 같은 추가 플래그를 사용하여 서비스 및 환경 태그를 설정할 수 있습니다. 전체 옵션 목록을 보려면 `datadog-ci aas instrument --help`를 실행하세요.
 
-`datadog-ci aas instrument` 계측 설정 시 한 번만 실행하면 됩니다. 코드를 배포할 때마다 다시 실행할 필요는 없으며, Datadog 구성 변경 시에만 다시 실행합니다.
+`datadog-ci aas instrument` 계측 설정 시 한 번만 실행하면 됩니다. 코드를 배포할 때마다 다시 실행할 필요는 없으며, Datadog 구성을 변경할 경우에만 다시 실행하세요.
 
 #### Azure Cloud Shell {#azure-cloud-shell}
 
@@ -248,7 +259,7 @@ npx @datadog/datadog-ci aas instrument -s <subscription-id> -g <resource-group-n
 
 Terraform을 아직 설정하지 않은 경우, [Terraform을 설치][3]하고 새 디렉터리를 만들고 `main.tf`라는 파일을 생성합니다.
 
-그런 다음, 필요에 따라 업데이트하여 Terraform 구성에 다음을 추가합니다.
+그런 다음 필요에 따라 업데이트하여 Terraform 구성에 다음을 추가하세요.
 
 ```tf
 variable "datadog_api_key" {
@@ -296,7 +307,7 @@ module "my_web_app" {
 }
 ```
 
-마지막으로 `terraform apply`를 실행하고 프롬프트를 따릅니다.
+마지막으로 `terraform apply`를 실행하고 프롬프트를 따르세요.
 
 [Datadog Linux Web App 모듈][1]은 Web App 리소스만 배포하므로, 컨테이너를 개별적으로 빌드 및 푸시해야 합니다.
 
@@ -367,7 +378,7 @@ resource sidecar 'Microsoft.Web/sites/sitecontainers@2025-03-01' = {
 }
 ```
 
-업데이트된 템플릿을 다시 배포합니다.
+업데이트된 템플릿을 다시 배포하세요.
 
 ```bash
 az deployment group create --resource-group <RESOURCE GROUP> --template-file <TEMPLATE FILE>
@@ -462,7 +473,7 @@ az deployment group create --resource-group <RESOURCE GROUP> --template-file <TE
 }
 ```
 
-업데이트된 템플릿을 다시 배포합니다.
+업데이트된 템플릿을 다시 배포하세요.
 
 ```shell
 az deployment group create --resource-group <RESOURCE GROUP> --template-file <TEMPLATE FILE>
@@ -486,7 +497,7 @@ az deployment group create --resource-group <RESOURCE GROUP> --template-file <TE
 
      {{< img src="serverless/azure_app_service/app_settings.png" alt="Azure의 Environment Variables 섹션에서 활성화된 'Allow access to all app settings' 옵션 확인란" >}}
 
-3. {{< ui >}}Apply{{< /ui >}}를 선택합니다.
+3. 을 선택합니다{{< ui >}}Apply{{< /ui >}}.
 
 #### 애플리케이션 설정{#application-settings}
 
@@ -526,7 +537,7 @@ Azure의 {{< ui >}}App settings{{< /ui >}}에서 메인 컨테이너에 다음 �
 
 ### 배포 슬롯 {#deployment-slots}
 
-<div class="alert alert-info">배포 슬롯 계측은 미리 보기로 제공되고 있습니다. 미리 보기 기간 동안에는 기본 웹 앱 아래에 슬롯의 텔레메트리가 표시됩니다. 슬롯과 프로덕션 텔레메트리를 구분하려면 각 슬롯에 대해 서로 다른 값으로 <a href="/getting_started/tagging/unified_service_tagging/">unified service tagging</a>을 구성하세요.</div>
+<div class="alert alert-info">배포 슬롯 계측은 미리 보기로 제공되고 있습니다. 미리 보기 기간 동안에는 기본 웹 앱 아래에 슬롯의 텔레메트리가 표시됩니다. 슬롯과 프로덕션 텔레메트리를 구분하려면 각 슬롯에 대해 서로 다른 값으로 <a href="/getting_started/tagging/unified_service_tagging/">통합 서비스 태깅</a>을 구성합니다.</div>
 
 {{% collapse-content title="배포 슬롯 계측" level="h4" %}}
 
@@ -537,7 +548,7 @@ Azure의 {{< ui >}}App settings{{< /ui >}}에서 메인 컨테이너에 다음 �
 {{< tabs >}}
 {{% tab "Datadog CLI" %}}
 
-[Datadog CLI][1](v5.9.0 이상)를 사용하여 `--slot` 플래그를 추가하세요. `--service`, `--env` 및 `--version`을 사용하여 슬롯에 대해 서로 다른 unified service tagging 값을 설정하세요.
+[Datadog CLI][1](v5.9.0 이상)를 사용하여 `--slot` 플래그를 추가합니다. `--service`, `--env` 및 `--version`을 사용하여 슬롯에 대해 서로 다른 통합 서비스 태깅 값을 설정합니다.
 
 배포 슬롯의 이름을 찾으려면 다음을 실행하세요.
 
@@ -558,7 +569,7 @@ datadog-ci aas instrument --resource-id /subscriptions/<subscription-id>/resourc
   --service <service-name> --env <slot-env> --version <app-version>
 ```
 
-**참고**: `--env`를 전달하면 CLI가 자동으로 `DD_ENV`를 고정 설정으로 표시하므로, 슬롯 교체 시에도 `env` 태그가 동일하게 유지됩니다.
+**참고**: `--env`를 전달하면 CLI가 자동으로 `DD_ENV`를 고정 설정으로 표시하므로 슬롯 교체 시에도 `env` 태그가 동일하게 유지됩니다.
 
 [1]: https://github.com/DataDog/datadog-ci#how-to-install-the-cli
 
@@ -593,9 +604,9 @@ module "my_web_app_slot" {
 }
 ```
 
-`terraform apply`을 실행하고 모든 프롬프트를 따르세요.
+`terraform apply`를 실행하고 모든 프롬프트를 따르세요.
 
-**참고**: 메인 웹 앱 모듈에 `datadog_env`가 설정되면, 모듈은 `DD_ENV`를 고정 설정으로 표시하므로, 슬롯 교체 시에도 `env` 태그가 동일하게 유지됩니다.
+**참고**: 메인 웹 앱 모듈에 `datadog_env`가 설정되면 모듈은 `DD_ENV`를 고정 설정으로 표시하므로 슬롯 교체 시에도 `env` 태그가 동일하게 유지됩니다.
 
 [1]: https://registry.terraform.io/modules/DataDog/web-app-datadog/azurerm/latest/submodules/linux-slot
 
@@ -692,9 +703,9 @@ resource sidecar 'Microsoft.Web/sites/slots/sitecontainers@2025-03-01' = {
 az deployment group create --resource-group <RESOURCE GROUP> --template-file <TEMPLATE FILE>
 ```
 
-**참고**: Azure 앱 설정은 기본적으로 슬롯 간에 전환됩니다. 상기 `slotConfigNames` 리소스는 `DD_ENV`를 고정 설정으로 표시하므로, 슬롯 교체 시에도 `env` 태그가 동일하게 유지됩니다.
+**참고**: Azure 앱 설정은 기본적으로 슬롯 간에 전환됩니다. 위의 `slotConfigNames` 리소스는 `DD_ENV`를 고정 설정으로 표시하므로 슬롯 교체 시에도 `env` 태그가 동일하게 유지됩니다.
 
-`slotConfigNames` 리소스는 고정 설정 목록을 완전히 대체합니다. `existingStickyAppSettingNames`에 이미 고정으로 표시된 설정을 전달하거나, 새 앱의 경우 `[]`을 전달합니다. 생략된 이름은 고정이 해제됩니다.
+`slotConfigNames` 리소스는 고정 설정 목록을 완전히 대체합니다. `existingStickyAppSettingNames`에 이미 고정으로 표시된 설정을 전달하거나, 새 앱의 경우 `[]`를 전달합니다. 생략된 이름은 고정이 해제됩니다.
 
 {{% /tab %}}
 {{% tab "ARM 템플릿" %}}
@@ -810,20 +821,16 @@ az deployment group create --resource-group <RESOURCE GROUP> --template-file <TE
 az deployment group create --resource-group <RESOURCE GROUP> --template-file <TEMPLATE FILE>
 ```
 
-**참고**: Azure 앱 설정은 기본적으로 슬롯 간에 전환됩니다. 상기 `slotConfigNames` 리소스는 `DD_ENV`를 고정 설정으로 표시하므로, 슬롯 교체 시에도 `env` 태그가 동일하게 유지됩니다.
+**참고**: Azure 앱 설정은 기본적으로 슬롯 간에 전환됩니다. 위의 `slotConfigNames` 리소스는 `DD_ENV`를 고정 설정으로 표시하므로 슬롯 교체 시에도 `env` 태그가 동일하게 유지됩니다.
 
-`slotConfigNames` 리소스는 고정 설정 목록을 완전히 대체합니다. `existingStickyAppSettingNames`에 이미 고정으로 표시된 설정을 전달하거나, 새 앱의 경우 `[]`을 전달합니다. 생략된 이름은 고정이 해제됩니다.
+`slotConfigNames` 리소스는 고정 설정 목록을 완전히 대체합니다. `existingStickyAppSettingNames`에 이미 고정으로 표시된 설정을 전달하거나, 새 앱의 경우 `[]`를 전달합니다. 생략된 이름은 고정이 해제됩니다.
 
 {{% /tab %}}
 {{< /tabs >}}
 
 {{% /collapse-content %}}
 
-## 문제 해결 {#troubleshooting}
-
-App Service 플랜에서 자동 크기 조정이 활성화되어 있고 관련 없는 트레이스가 함께 병합되는 경우, Azure 플랫폼 상태 프로브(`User-Agent: HttpScaleManager`)가 오래된 W3C 트레이스 컨텍스트를 전달할 수 있습니다. 앱에 대한 모든 호출자가 Datadog으로 계측된 경우, 영향을 받는 앱에서 `DD_TRACE_PROPAGATION_STYLE_EXTRACT=datadog`을 설정하여 트레이스 컨텍스트 추출을 Datadog 형식으로 제한하세요. Datadog으로 계측되지 않은 호출자가 있는 앱의 경우, 이 설정을 사용하면 Datadog이 해당 호출자의 W3C 트레이스 컨텍스트를 무시하여 해당 요청을 상위 트레이스로 병합하는 대신 연결되지 않은 트레이스로 분리합니다.
-
-## 프로파일링 {#profiling}
+### 프로파일링 {#profiling}
 
 <div class="alert alert-info">
 Datadog의 Continuous Profiler는 Linux Azure App Service에서 Python 및 Node.js용으로 미리 보기로 제공되고 있습니다.
@@ -889,7 +896,7 @@ ddtrace.patch(logging=True)
 FORMAT = ('%(asctime)s %(levelname)s [%(name)s] [%(filename)s:%(lineno)d] '
          '[dd.service=%(dd.service)s dd.env=%(dd.env)s dd.version=%(dd.version)s dd.trace_id=%(dd.trace_id)s dd.span_id=%(dd.span_id)s] '
          '- %(message)s')
-logging.basicConfig(filename=f'/home/LogFiles/app-{os.getenv(COMPUTERNAME)}.log', format=FORMAT)
+logging.basicConfig(filename=f'/home/LogFiles/app-{os.getenv("COMPUTERNAME")}.log', format=FORMAT)
 log = logging.getLogger(__name__)
 log.level = logging.INFO
 
@@ -1063,6 +1070,10 @@ $statsd->increment('page.views', 1, array('environment'=>'dev'));
 ```
 {{% /tab %}}
 {{< /tabs >}}
+
+## 문제 해결 {#troubleshooting}
+
+App Service 플랜에서 Automatic Scaling이 활성화되어 있고 관련 없는 트레이스가 서로 병합되는 경우 Azure 플랫폼 상태 프로브(`User-Agent: HttpScaleManager`)에 이전 W3C 트레이스 컨텍스트가 포함되어 있을 수 있습니다. 앱을 호출하는 모든 호출자가 Datadog으로 계측된 경우, 영향을 받는 앱에서 `DD_TRACE_PROPAGATION_STYLE_EXTRACT=datadog`을 설정하여 트레이스 컨텍스트 추출을 Datadog 형식으로 제한하세요. Datadog으로 계측되지 않은 호출자가 있는 앱에서는 이 설정으로 인해 Datadog이 해당 호출자의 W3C 트레이스 컨텍스트를 무시하므로 해당 요청이 상위 트레이스에 병합되지 않고 별도의 트레이스로 분리됩니다.
 
 [1]: https://learn.microsoft.com/en-us/azure/app-service/tutorial-custom-container-sidecar
 [2]: /ko/serverless/guide/azure_app_service_linux_containers_serverless_init

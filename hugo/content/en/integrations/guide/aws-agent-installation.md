@@ -124,12 +124,15 @@ Datadog marks any function that doesn't meet these conditions as ineligible in t
 ### Amazon EKS clusters
 
 - **AWS partition**: The cluster must be in the commercial `aws` partition. Clusters in AWS GovCloud or the AWS China partitions are not supported.
+- **Kubernetes version**: The cluster must run Amazon EKS Kubernetes 1.27 or later.
 - **AWS Marketplace access**: The AWS account must be able to accept the agreement for the Datadog Operator EKS add-on. The CloudFormation setup handles this one-time, account-level agreement.
-- **Supported add-on version**: Datadog Operator EKS add-on version 0.1.31 or later must be available for the cluster's AWS region and Kubernetes version.
+- **Supported add-on version**: Datadog Operator EKS add-on version `v0.1.31-eksbuild.1` or later must be available for the cluster's AWS region, Kubernetes version, and EKS platform version.
 - **Existing Datadog Operator add-on**: The cluster must not have a `datadog_operator` add-on that Datadog did not install.
 - **Existing AWS Secrets Store CSI Driver Provider add-on**: If the `aws-secrets-store-csi-driver-provider` add-on is already installed, its configuration must set `secrets-store-csi-driver.syncSecret.enabled` to `true`. Datadog doesn't modify the configuration of an existing add-on.
 - **Existing Pod Identity association**: The `datadog-agent/datadog-ascp-sync` service account must not have an existing Pod Identity association unless it matches an association Datadog previously created.
 - **Supported clusters**: The cluster must be in the `ACTIVE` state, all workloads must run on Amazon EC2-backed nodes, and at least one node must run Linux. Other EC2 nodes can run Linux or Windows. Clusters with EKS Fargate profiles are not supported.
+
+Datadog marks clusters in an unsupported AWS partition, clusters with EKS Fargate profiles, and clusters running Kubernetes versions earlier than 1.27 as ineligible in the rule preview. Datadog verifies the remaining prerequisites during instrumentation.
 
 ## Required AWS permissions
 
@@ -180,6 +183,7 @@ Datadog uses the following permissions for EKS instrumentation:
 | Permission | Why Datadog needs it |
 |---|---|
 | `eks:DescribeCluster`, `eks:ListFargateProfiles` | Read the selected cluster's status and exclude clusters with Fargate profiles |
+| `eks:DescribeAddonVersions` | Select a Datadog Operator add-on version that supports the cluster's Kubernetes and EKS platform versions |
 | `eks:CreateAddon`, `eks:DescribeAddon`, `eks:UpdateAddon`, `eks:DescribeUpdate`, `eks:DeleteAddon`, `eks:TagResource` | Install and manage the Datadog Operator, AWS Secrets Store CSI Driver Provider, and EKS Pod Identity Agent add-ons |
 | `eks:CreatePodIdentityAssociation`, `eks:DescribePodIdentityAssociation`, `eks:ListPodIdentityAssociations`, `eks:DeletePodIdentityAssociation` | Give the credential synchronization service account access to its scoped IAM role |
 | `secretsmanager:DescribeSecret`, `secretsmanager:CreateSecret`, `secretsmanager:TagResource`, `secretsmanager:DeleteSecret` | Create the cluster-specific API key and Service Access Token secrets, reuse existing ones that Datadog created, and delete Datadog-owned copies during uninstall |
@@ -323,10 +327,10 @@ To remove all instrumentation from an AWS account:
 
 1. Open the [AWS Install Agents page][8] and select the account.
 1. Select **Lambda Functions** and click **Remove all**. Repeat for **EC2 Instances** and **EKS Clusters**.
-1. Review the summary and click **Uninstall Agent**.
+1. Review the summary and click **Uninstall Datadog**.
 1. Wait for Datadog to report that the resources are uninstrumented. Only then delete the CloudFormation stack or remove the AWS integration, if you still want to.
 
-If the stack is already deleted, Datadog can't clean up. On the AWS Install Agents page, click **Remove all** and **Uninstall Agent** anyway, so that Datadog does not instrument the resources again if the stack is recreated. Then remove the instrumentation yourself:
+If the stack is already deleted, Datadog can't clean up. On the AWS Install Agents page, click **Remove all** and **Uninstall Datadog** anyway, so that Datadog does not instrument the resources again if the stack is recreated. Then remove the instrumentation yourself:
 
 - **EC2**: [Uninstall the Agent][24] from each instance, then delete the AWS resources listed in [Created as needed, for EC2 instances][25]. Leave `AmazonSSMManagedInstanceCore` attached to an instance's existing role unless you know Datadog added it, because Systems Manager needs it to reach the instance.
 - **Lambda**: Restore your functions from your infrastructure-as-code, or by hand. To clean up a function by hand, make these changes in a single update: restore the original handler from `DD_LAMBDA_HANDLER` (Node.js and Python), remove `AWS_LAMBDA_EXEC_WRAPPER` (Java and .NET), remove the Datadog layers, remove `DD_SITE`, `DD_ORG_UUID`, and `DD_LAMBDA_HANDLER`, and restore `DD_TRACE_ENABLED` and `DD_SERVERLESS_LOGS_ENABLED` to the values they had before, or remove them if the function didn't set them. A function whose handler or wrapper still points at a removed Datadog layer fails on every invocation. For the full list of changes, see [What Datadog changes on a function][17].
@@ -340,7 +344,7 @@ Agent installation on EC2 relies on the AWS Systems Manager (SSM) Agent, which D
 
 ### A permission or IAM error occurs
 
-If instrumentation can't complete because of missing permissions, Datadog shows a notification linking to the CloudFormation resource that needs the new permission. Update your existing stack to grant the [required permissions](#required-aws-permissions). You don't need to create a new stack.
+If instrumentation can't complete because of missing permissions, Datadog shows a notification linking to the CloudFormation resource that needs the new permission. Update your existing stack to grant the [required permissions](#required-aws-permissions). You don't need to create a new stack. This also applies to existing stacks that don't grant newly required permissions, such as `eks:DescribeAddonVersions`.
 
 ### An EC2 installation fails with AccessDeniedException from Secrets Manager
 

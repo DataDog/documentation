@@ -195,9 +195,8 @@ To customize the Ingress-NGINX Helm chart and load the required Datadog module, 
 {{< code-block lang="yaml" filename="values.yaml" >}}
 controller:
   config:
+    enable-opentelemetry: "false"
     main-snippet: "load_module /modules_mount/ngx_http_datadog_module.so;"
-  opentelemetry:
-    enabled: false
   extraModules:
     - name: nginx-datadog
       image:
@@ -273,13 +272,12 @@ data:
 Ensure that your Datadog Agent has [gRPC OTLP Ingestion enabled][1] to act as an OpenTelemetry Collector.
 
 **2. Overriding Helm chart values**<br>
-To customize the Ingress-NGINX Helm chart and load the required Datadog module, create a YAML file or modify an existing one with the following configuration:
+To customize the Ingress-NGINX Helm chart and enable OpenTelemetry instrumentation, create a YAML file or modify an existing one with the following configuration:
 
 {{< code-block lang="yaml" filename="values.yaml" >}}
 controller:
-  opentelemetry:
-    enabled: true
   config:
+    enable-opentelemetry: "true"
     otel-service-name: "nginx"
     otel-sampler: AlwaysOn
     otel-sampler-ratio: 0.01

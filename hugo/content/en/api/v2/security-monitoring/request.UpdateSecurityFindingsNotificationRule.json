@@ -1,0 +1,25 @@
+{
+  "data": {
+    "attributes": {
+      "aggregation": {
+        "window": 0
+      },
+      "enabled": false,
+      "name": "Example-Security-Monitoring",
+      "routing": {
+        "mode": "manual",
+        "targets": [
+          "@email@email.com"
+        ]
+      },
+      "rule": {
+        "finding_types": [
+          "misconfiguration"
+        ],
+        "query": "env:staging"
+      }
+    },
+    "id": "aaa-bbb-ccc",
+    "type": "notification_rules"
+  }
+}

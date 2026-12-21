@@ -178,8 +178,6 @@ See [Processor buffer metrics][2] for more information on metrics emitted by all
 
 The Sawmill processor emits the following metrics for each integration pipeline and custom pipeline.
 
-**Note** These metrics are available for Worker versions 2.26 and later.
-
 Events ingested
 : **Metric**: `pipelines.sawmill_ingested_events_total`
 : **Description**: The number of events processed by a pipeline.

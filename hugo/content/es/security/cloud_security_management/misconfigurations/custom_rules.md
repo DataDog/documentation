@@ -5,76 +5,105 @@ aliases:
 cascade:
   algolia:
     rank: 30
-    subcategory: Administración de la postura de seguridad en la nube
+    subcategory: Cloud Security Posture Management
 further_reading:
 - link: security/cloud_security_management/guide/writing_rego_rules
   tag: Guía
-  text: Empezando con la escritura de tus propias reglas Rego
+  text: Empiece a escribir sus propias reglas de Rego
 - link: security/default_rules
   tag: Documentación
-  text: Explorar las reglas de cumplimiento predeterminadas de configuración en la
-    nube de CSM Misconfigurations
-- link: security/misconfigurations/frameworks_and_benchmarks
+  text: Explore las reglas de cumplimiento de configuración en la nube para las Cloud
+    Security Misconfigurations predeterminadas
+- link: security/cloud_security_management/misconfigurations/frameworks_and_benchmarks
   tag: Documentación
-  text: Conocer los marcos y las referencias del sector
+  text: Obtenga información sobre marcos de trabajo y estándares de referencia del
+    sector
 is_beta: true
 title: Crear reglas personalizadas
 ---
+## Descripción general {#overview}
 
-## Información general
+Para ampliar las reglas que se aplican a su entorno para evaluar su postura de seguridad, puede clonar reglas de cumplimiento y editar las copias, y puede crear sus propias reglas desde cero.
+Para ver la lista de los tipos de recursos disponibles para sus reglas personalizadas, consulte [Esquema de recursos en la nube][6].
 
-Para ampliar las reglas que se aplican a tu entorno a fin de evaluar tu postura de seguridad, puedes clonar reglas de cumplimiento y editar las copias, y también puedes crear tus propias reglas desde cero.
-Para ver la lista de los tipos de recursos disponibles para tus reglas personalizadas, consulta [Esquema de recursos en la nube][8]. 
-
-## Reglas de clonación
+## Clonación de reglas {#cloning-rules}
 
 Para clonar una regla:
 
-1. Busca la regla que quieres copiar realizando una de las siguientes acciones:
-   - Ve a la página [**Reglas de errores de configuración**][1]. Selecciona la regla que quieres copiar para abrir su página de detalles.
-   - Ve al [**Explorador de errores de configuración**][2]. Selecciona un error de configuración para abrir sus detalles y, a continuación, selecciona **Edit Rule** (Editar regla).
-2. Realiza los cambios que quieras para tu nueva regla.
-3. Desplázate hasta la parte inferior de la página de detalles y haz clic en **Clone Rule** (Clonar regla).
+1. Busque la regla que desea copiar haciendo una de las siguientes acciones:
+   - Vaya a la página [Misconfigurations Rules][1]. Seleccione una regla que desee copiar para abrir su página de detalles.
+   - Vaya a [Misconfigurations explorer][2]. Seleccione una configuración incorrecta para abrir sus detalles, luego seleccione {{< ui >}}Edit Rule{{< /ui >}}.
+2. Realice los cambios que desee para su nueva regla.
+3. Desplácese hasta la parte inferior de la página de detalles y haga clic en {{< ui >}}Clone Rule{{< /ui >}}.
 
-## Creación de reglas
+## Creación de reglas {#creating-rules}
 
 Para crear una regla desde cero:
 
-1. Ve a la página [**Reglas de errores de configuración**][1].
-2. Haz clic en **New Rule** (Nueva regla) en la parte superior derecha.
-3. Selecciona **Cloud Configuration** (Configuración en la nube), como tipo de regla.
-4. Especifica los tipos de recursos de nube para los que estás escribiendo la regla.
-5. Escribe la lógica de la regla utilizando [Rego][3], un lenguaje de política-como-código, ya sea desde cero o utilizando la plantilla de Datadog. Para más información, consulta [Escribir reglas personalizadas con Rego][4]. Ten en cuenta que puedes marcar un recurso como "aprobado", "fallado" u "omitir". Si no marcas un recurso, se interpretará como "omitir".
+1. Vaya a la página [Misconfigurations Rules][1].
+2. Haga clic en {{< ui >}}New Rule{{< /ui >}} en la parte superior derecha.
+3. Seleccione {{< ui >}}Cloud Configuration{{< /ui >}} como el tipo de regla.
+4. Especifique los tipos de recursos en la nube para los que está escribiendo la regla.
+5. Escriba la lógica de la regla utilizando [Rego][3], un lenguaje de políticas como código, ya sea desde cero o utilizando la plantilla de Datadog. Lea [Cómo escribir reglas personalizadas con Rego][4] para obtener más información. Tenga en cuenta que puede marcar un recurso como "pass", "fail" o "skip". Si no marca un recurso, se interpretará como "skip".
 
-   {{< img src="security/cspm/custom_rules/custom_rules_first_half.png" alt="Pasos para las reglas personalizadas" width="100%">}}
+   {{< img src="security/cspm/custom_rules/custom_rules_first_half.png" alt="Pasos para reglas personalizadas" width="100%">}}
 
-6. Excluye la actividad benigna especificando consultas para incluir o eliminar determinados recursos de los errores de configuración.
-7. Confirma la lógica de tu regla seleccionando recursos y haciendo clic en **Test Rule** (Probar regla). Observa qué recursos se han aprobado y cuáles no, junto con las etiquetas (tags) del recurso correspondiente.
-8. Especifica una gravedad (`Critical`, `High`, `Medium`, `Low` o `Info`) para la regla.
-9. Selecciona una faceta (por ejemplo, para cada tipo de recurso o para cada ID de cuenta) y [especifica un destino de notificación ][5] para señalar.
-10. En **Say what's happening** (Cuéntanos que está sucediendo), escribe una descripción para la notificación, utilizando las opciones de notificación para hacerla útil. Para obtener más detalles, consulta [Notificaciones][6].
-11. Especifica etiquetas para aplicarlas a los errores de configuración resultantes. Para obtener más información, consulta [Etiquetado de errores de configuración](#tagging-misconfigurations).
-12. Haz clic en **Save Rule** (Guardar regla).
+6. Excluya la actividad benigna especificando consultas para incluir ciertos recursos en las configuraciones incorrectas o excluirlos de ellas.
+7. Valide la lógica de su regla seleccionando recursos y haciendo clic en {{< ui >}}Test Rule{{< /ui >}}. Vea qué recursos aprobaron y fallaron, junto con las etiquetas de recursos correspondientes.
+8. Especifique una gravedad (`Critical`, `High`, `Medium`, `Low` o `Info`) para la regla.
+9. En {{< ui >}}Say what's happening{{< /ui >}}, escriba una descripción e instrucciones para investigar y remediar el Finding.
+10. Especifique las etiquetas que se aplicarán a las configuraciones incorrectas resultantes. Lea [Etiquetado de configuraciones incorrectas](#tagging-misconfigurations) para obtener más información.
+11. Haga clic en {{< ui >}}Save Rule{{< /ui >}}.
 
-    {{< img src="security/cspm/custom_rules/custom_rules_second_half.png" alt="Pasos para las reglas personalizadas" width="100%">}}
+    {{< img src="security/cspm/custom_rules/custom_rules_second_half.png" alt="Pasos para reglas personalizadas" width="100%">}}
 
-## Etiquetado de errores de configuración
+## Formato de la descripción del hallazgo {#formatting-the-finding-description}
 
-Al crear, clonar o modificar reglas de cumplimiento de CSM Misconfigurations, puedes especificar etiquetas para que se apliquen a los errores de configuración, de modo que puedas agrupar, filtrar y buscar errores de configuración utilizando esas etiquetas. Al clonar una regla, algunas etiquetas se transfieren a la nueva regla y otras no (consulta la siguiente tabla).
+El texto que ingrese en {{< ui >}}Say what's happening{{< /ui >}} se muestra en el panel lateral del hallazgo. Cuando lo escribe como Markdown utilizando los siguientes encabezados de sección, cada sección se muestra en un área dedicada del hallazgo:
 
-Puedes asignar casi cualquier clave-valor como etiqueta. La siguiente tabla muestra etiquetas que son útiles en escenarios de seguridad comunes.
+| Encabezado        | Dónde aparece en el hallazgo |
+|---------------|---------------------------------|
+| `Description` | **What Happened**               |
+| `Remediation` | **Sección Remediation**         |
+
+Por ejemplo:
+
+```markdown
+## Description
+Explain what the misconfiguration is.
+
+## Remediation
+Describe how to remediate it.
+```
+
+Tenga en cuenta lo siguiente:
+
+- Todas las secciones son opcionales y pueden aparecer en cualquier orden. Un mensaje típico utiliza solo `## Description` y `## Remediation`.
+- También puede incluir una sección `## Rationale`. Su contenido aparece dentro de **What Happened**, después de la descripción.
+- Utilice encabezados de nivel 2 (`##`) para cada sección. Los encabezados más profundos (por ejemplo, `###`) se tratan como subpuntos dentro de una sección, no como secciones nuevas.
+- La coincidencia de encabezados no distingue entre mayúsculas y minúsculas, pero los nombres de las secciones deben coincidir exactamente (por ejemplo, `Remediation`, no `Fix`).
+- Proporcione contenido a cada sección. Un encabezado seguido inmediatamente por otro encabezado puede no mostrarse como se espera.
+- Si ninguno de estos encabezados está presente, todo el mensaje se muestra como la descripción.
+
+Este formato también se aplica a las reglas creadas con el recurso de Terraform [`datadog_cloud_configuration_rule`][7], donde el mismo contenido se establece a través del atributo `message` del recurso.
+
+## Etiquetado de configuraciones incorrectas {#tagging-misconfigurations}
+
+Cuando crea, clona o modifica reglas de cumplimiento de configuraciones incorrectas de Cloud Security, puede especificar etiquetas para aplicar a las configuraciones incorrectas de modo que pueda agrupar, filtrar y buscar configuraciones incorrectas mediante esas etiquetas. Cuando clona una regla, algunas etiquetas se transfieren a la nueva regla y otras no (consulte la tabla a continuación).
+
+Puede asignar casi cualquier par clave-valor como etiqueta. La siguiente tabla muestra las etiquetas que son útiles en escenarios de seguridad comunes.
 
 | Clave              | Valores válidos                                                                                                             | Descripción                                                                                                                                          |
 |------------------|--------------------------------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `scored`         | `true`, `false`                                                                                                          | Indica si se debe incluir la regla al calcular la puntuación de postura general de la organización. Se añade automáticamente a las reglas clonadas.                    |
-| `security`       | `compliance`                                                                                                             | Categoriza los errores de configuración en la [página de señales de seguridad][7]. No se puede eliminar.                                                                   |
-| `requirement`    | Cadena                                                                                                                   | No permitido para reglas personalizadas. Indica un requisito relacionado con un marco de cumplimiento. No la añadas a reglas que no formen parte de un marco de cumplimiento. |
-| `cloud_provider` | `aws`, `gcp`, `azure`                                                                                                    | No se puede eliminar. Se define automáticamente en función del tipo de recurso.                                                                                      |
-| `control`        | Cadena                                                                                                                   | No permitido para reglas personalizadas. Indica un control relacionado con un marco de cumplimiento. No la añadas a reglas que no formen parte de un marco de cumplimiento.     |
-| `source`         | Cadena de un conjunto definido dado por los proveedores de nube como se muestra en la [faceta de origen en el Explorador de errores de configuración][2]. | No se puede eliminar. Se añade automáticamente a las reglas clonadas. Facilita la agrupación de reglas por proveedor de nube.                                                |
-| `framework`      | Cadena                                                                                                                   | No permitido para reglas personalizadas. Indica el marco de cumplimiento al que pertenece la regla. No se añade automáticamente a las reglas clonadas.                       |
+| `scored`         | `true`, `false`                                                                                                          | Indica si se debe incluir la regla al calcular la puntuación de postura general de la organización. Se agrega automáticamente a las reglas clonadas.                    |
+| `security`       | `compliance`                                                                                                             | Categoriza las configuraciones incorrectas en la [página de Security Signals][5]. No se puede eliminar.                                                                   |
+| `requirement`    | Cadena                                                                                                                   | No permitida para reglas personalizadas. Indica un requisito relacionado con un marco de cumplimiento. No añada esto a reglas que no formen parte de un marco de cumplimiento. |
+| `cloud_provider` | `aws`, `gcp`, `azure`                                                                                                    | No se puede eliminar. Se establece automáticamente según el tipo de recurso.                                                                                      |
+| `control`        | Cadena                                                                                                                   | No permitida para reglas personalizadas. Indica un control relacionado con un marco de cumplimiento. No añada esto a reglas que no formen parte de un marco de cumplimiento.     |
+| `source`         | Cadena de un conjunto definido proporcionado por los proveedores de nube, como se indica en la [faceta Source de Misconfigurations explorer][2]. | No se puede eliminar. Se agrega automáticamente a las reglas clonadas. Facilita la agrupación de reglas por proveedor de nube.                                                |
+| `framework`      | Cadena                                                                                                                   | No permitida para reglas personalizadas. Indica el marco de cumplimiento al que pertenece la regla. No se agrega automáticamente a las reglas clonadas.                       |
 
-## Referencias adicionales
+## Lecturas adicionales {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
@@ -82,7 +111,6 @@ Puedes asignar casi cualquier clave-valor como etiqueta. La siguiente tabla mues
 [2]: https://app.datadoghq.com/security/compliance
 [3]: https://www.openpolicyagent.org/docs/latest/
 [4]: /es/security/cloud_security_management/guide/writing_rego_rules/
-[5]: /es/security/cloud_security_management/misconfigurations/compliance_rules#set-notification-targets-for-compliance-rules
-[6]: /es/security/notifications/
-[7]: https://app.datadoghq.com/security/
-[8]: /es/infrastructure/resource_catalog/schema/
+[5]: https://app.datadoghq.com/security/
+[6]: /es/infrastructure/resource_catalog/schema/
+[7]: https://registry.terraform.io/providers/DataDog/datadog/latest/docs/resources/cloud_configuration_rule

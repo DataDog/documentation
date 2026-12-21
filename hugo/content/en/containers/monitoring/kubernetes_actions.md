@@ -8,6 +8,9 @@ further_reading:
 - link: "/account_management/teams/"
   tag: "Documentation"
   text: "Datadog Teams"
+- link: "https://www.datadoghq.com/blog/kubernetes-actions/"
+  tag: "Blog"
+  text: "Fix Kubernetes workloads in Datadog with Kubernetes Actions"
 site_support_id: kubernetes_actions
 ---
 
@@ -38,6 +41,9 @@ Kubernetes Actions doesn't run actions on resources in the following protected n
 - `gatekeeper-system`
 - `istio-system`
 - `linkerd`
+
+{{< youtube id="tjQyFaTo-fs" title="How to Remediate Kubernetes Workloads with Datadog Kubernetes Actions" >}}
+<br/>
 
 ## Prerequisites
 

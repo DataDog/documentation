@@ -57,10 +57,10 @@ further_reading:
     cloud native
 - link: https://www.datadoghq.com/blog/chaos-engineering-for-security/
   tag: Blog
-  text: 'Ingénierie du chaos : expériences sur la sécurité dans le cloud'
+  text: 'Ingénierie du chaos : expériences sur la sécurité dans le cloud'
 - link: https://www.datadoghq.com/blog/datadogs-approach-devsecops/
   tag: Blog
-  text: 'DevSecOps : la vision de Datadog'
+  text: 'DevSecOps : la vision de Datadog'
 - link: https://www.datadoghq.com/blog/investigate-denial-of-service-attacks/
   tag: Blog
   text: Enquêtez sur une attaque par déni de service complexe
@@ -79,11 +79,11 @@ further_reading:
     à une attaque
 - link: https://www.datadoghq.com/blog/cloud-security-roundup-infrastructure-identity/
   tag: Blog
-  text: 'Bilan des recherches et guides sur la sécurité cloud : infrastructure et
+  text: 'Bilan des recherches et guides sur la Cloud Security : infrastructure et
     accès'
 - link: https://www.datadoghq.com/blog/cloud-security-roundup-devsecops-threat-detection-ai/
   tag: Blog
-  text: 'Bilan des recherches et guides sur la sécurité cloud : DevSecOps, détection
+  text: 'Bilan des recherches et guides sur la Cloud Security : DevSecOps, détection
     des menaces et IA'
 - link: https://www.datadoghq.com/blog/key-security-metrics/
   tag: Blog
@@ -94,7 +94,7 @@ further_reading:
     les défis de sécurité et de fiabilité'
 - link: https://www.datadoghq.com/blog/cloud-security-roundup-2025
   tag: Blog
-  text: 'Bilan de la sécurité cloud 2025 : comment les attaquants ont abusé des identités,
+  text: 'Bilan de la Cloud Security 2025 : comment les attaquants ont abusé des identités,
     des chaînes d''approvisionnement et de l''IA'
 - link: https://www.datadoghq.com/blog/nodejs-vulnerability-apm
   tag: Blog
@@ -108,7 +108,7 @@ further_reading:
   text: Comment Datadog utilise les données d'observabilité pour sécuriser sa plateforme
 - link: https://www.datadoghq.com/blog/ai-powered-threat-analysis
   tag: Blog
-  text: 'L''IA dans les enquêtes de sécurité cloud : le rôle de l''UEBA et d''une
+  text: 'L''IA dans les enquêtes de Cloud Security : le rôle de l''UEBA et d''une
     meilleure télémétrie'
 - link: https://www.datadoghq.com/blog/ci-cd-threat-matrix/
   tag: Blog
@@ -174,7 +174,7 @@ Pour commencer avec Datadog Security, accédez à la page [{{< ui >}}Security{{<
 
 Datadog [App and API Protection (AAP)][1] offre une visibilité sur les attaques au niveau des applications qui visent à exploiter les vulnérabilités au niveau du code, telles que la falsification de requête côté serveur (SSRF), l'injection SQL, Log4Shell et le cross-site scripting (XSS) réfléchi. AAP s'appuie sur [Datadog APM][2], le [Datadog Agent][3] et des règles de détection intégrées à l'application pour détecter les menaces dans votre environnement applicatif. Consultez la [Guided Tour](https://www.datadoghq.com/guided-tour/security/application-security-management/) du produit pour en voir plus.
 
-{{< img src="/security/application_security/app-sec-landing-page.png" alt="Un panneau de signalement de sécurité dans Datadog, qui affiche les flux d'attaque et les graphes de flammes" width="75%">}}
+{{< img src="/security/application_security/app-sec-landing-page.png" alt="Un panneau de signal de sécurité dans Datadog, qui affiche les flux d'attaque et les graphiques de flammes" width="75%">}}
 
 ## AI Guard {#ai-guard}
 
