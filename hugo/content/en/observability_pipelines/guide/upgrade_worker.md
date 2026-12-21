@@ -37,6 +37,8 @@ Worker version 2.27.0 gives you access to the following:
 
 #### New features
 
+- The [CrowdStrike Falcon Data Replicator (FDR) source][76] is now available.
+- The [SQL Server source][77] is now available.
 - The Custom Processor now includes a `parse_ddtags` function that parses Datadog tag strings, such as `env:prod,team:web`, into objects. Its `multivalue` parameter controls how duplicate keys are handled.
 - The MySQL source now supports multiple queries and saves each incremental query's checkpoint.
 
@@ -135,7 +137,7 @@ Worker version 2.26.1 gives you access to the following:
     - Keeps capturing when the intake rejects a batch, and drops the rejected batch with a warning.
       The capture fails only if no batches are published.
     - Includes the HTTP status reason and the intake's response in publish errors.
-- The Datadog BYOC Logs destination now handles log events that are too large for a single
+- The Datadog BYOC for Logs destination now handles log events that are too large for a single
   request in the following ways:
     - Shortens the `message` field so the log fits within the payload limit, and appends
       `...TRUNCATED...`. The default limit is 5 MB. To change it, set
@@ -301,7 +303,7 @@ Worker version 2.25.0 gives you access to the following:
     - A `rule_kind` field that indicates the rule's type as `custom` or `library`.
 
   Rule compilation error logs no longer include a separate `source` field. If you filter on `source`, filter on `rule` instead.
-- The Datadog BYOC Logs destination now presents a rotated mTLS client certificate on the next request after it detects the rotation. Previously, the destination kept using the old certificate until existing connections reached their maximum age, which could take up to an hour. Connections are still re-established at least once an hour.
+- The Datadog BYOC for Logs destination now presents a rotated mTLS client certificate on the next request after it detects the rotation. Previously, the destination kept using the old certificate until existing connections reached their maximum age, which could take up to an hour. Connections are still re-established at least once an hour.
 - The `DD_OP_REDUCE_WINDOW_SECS` environment variable is now available for setting how long Reduce processors aggregate events before they emit a group.
 - The Sample processor now limits memory for tracking sampling groups to 128 MiB. When it reaches the limit, it evicts the least-recently used groups.
 - The Worker has improved log ingestion performance.
@@ -356,7 +358,7 @@ Worker version 2.24.0 gives you access to the following:
 
 #### Security
 
-- The Datadog BYOC Logs destination no longer forwards the Worker's Datadog API key to BYOC Logs.
+- The Datadog BYOC for Logs destination no longer forwards the Worker's Datadog API key to BYOC for Logs.
 
 #### Enhancements
 
@@ -470,7 +472,7 @@ Worker version 2.22.0 gives you access to the following:
 - The Generate Metrics processor for logs pipelines now has an option to enable metric aggregation. When the option is enabled, generated metrics are rolled up by event timestamp into 1-second buckets. This prevents the Datadog metrics intake from dropping metrics generated within the same second because of last-point-wins behavior.
 - Configuration parse errors for a source, processor, or destination now include the component's ID and type, and the field causing the error when it can be determined.
 - Reference Table lookup errors caused by a failed HTTP request, such as a timeout, DNS failure, or connection reset, now report the underlying cause instead of a generic `error sending request` message.
-- The Datadog BYOC Logs destination now supports a configurable HTTP payload size limit with the `DD_OP_DESTINATION_CLOUDPREM_MAX_PAYLOAD_BYTES` environment variable.
+- The Datadog BYOC for Logs destination now supports a configurable HTTP payload size limit with the `DD_OP_DESTINATION_CLOUDPREM_MAX_PAYLOAD_BYTES` environment variable.
 - The following sources now have TCP keepalive enabled by default with a 60-second idle timeout, which helps to detect dead connections when clients disconnect without sending FIN or RST packets:
     - Datadog Agent
     - Fluentd and Fluent Bit
@@ -631,9 +633,9 @@ Worker version 2.19.0 gives you access to the following:
 
 #### Enhancements
 
-- A `server_name` TLS option has been added to the BYOC Logs, HTTP Client, Socket, and Syslog destinations, and to the HTTP Client source. It overrides the SNI and certificate hostname used for the TLS handshake, which is applicable when the dialed address does not match the certificate's Common Name or Subject Alternative Name.
+- A `server_name` TLS option has been added to the BYOC for Logs, HTTP Client, Socket, and Syslog destinations, and to the HTTP Client source. It overrides the SNI and certificate hostname used for the TLS handshake, which is applicable when the dialed address does not match the certificate's Common Name or Subject Alternative Name.
 - The Splunk TCP source now supports hot-reloading TLS certificates, so certificate rotations are applied without restarting the Worker.
-- The BYOC Logs destination now supports hot-reloading mTLS files.
+- The BYOC for Logs destination now supports hot-reloading mTLS files.
 - The Worker now supports a configurable graceful shutdown limit.
 - The Amazon S3 destination now supports SSE-KMS encryption using the `server_side_encryption` and `ssekms_key_id` options.
 
@@ -667,7 +669,7 @@ Worker version 2.18.0 gives you access to the following:
 
 #### Enhancements
 
-- mTLS support has been added to the BYOC Logs destination.
+- mTLS support has been added to the BYOC for Logs destination.
 - The `measure_cpu_usage` option is now enabled, so that `pipelines.component_cpu_usage_ns_total` is always emitted for the following log processors: Custom Processor, Sensitive Data Scanner, Grok Parser, Parse JSON, Parse XML, OCSF Mapper, Enrichment Table, Reduce, Dedupe, Split Array, and Throttle; and the following metrics processors: Aggregate and Tag Cardinality Limit.
 - Pipeline configuration errors now include the ID of the component that caused the failure. This makes it easier to identify which source, processor, or destination needs correcting. For processors made up of multiple blocks, such as the Custom Processor, Generate Metrics, and OCSF Mapper, the error also identifies which individual block failed, including its position and, where the block has one, its name.
 - Pipeline metrics are now tagged with the pipeline name using `pipeline_name:<NORMALIZED_PIPELINE_NAME>`.
@@ -1125,7 +1127,7 @@ Worker version 2.9.0 gives you access to the following:
 #### New features
 
 - [OpenTelemetry Collector source][10]: Ingest logs from your OpenTelemetry Collector into Observability Pipelines.
-- [Datadog BYOC Logs destination][11]: Route logs to the Datadog BYOC Logs destination.
+- [Datadog BYOC for Logs destination][11]: Route logs to the Datadog BYOC for Logs destination.
 - [Google Pub/Sub destination][12]: Send logs from Observability Pipelines to the Google Pub/Sub messaging system.
 - The `haversine` custom function to calculate haversine distance and bearing.
 
@@ -1286,3 +1288,5 @@ Worker version 2.7.0 gives you access to the following:
 [73]: https://hub.docker.com/r/datadog/observability-pipelines-worker/tags?name=2.26.2
 [74]: /observability_pipelines/processors/sawmill/
 [75]: https://hub.docker.com/r/datadog/observability-pipelines-worker/tags?name=2.27.0
+[76]: /observability_pipelines/sources/crowdstrike_fdr/
+[77]: /observability_pipelines/sources/sql_server/

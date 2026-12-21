@@ -67,9 +67,26 @@ Select {{< ui >}}Compare{{< /ui >}}, then choose one of the options below to com
 
 {{< ui >}}By time{{< /ui >}}: Compare conversion data side by side between time periods.
 
+## Change the visualization
+
+By default, a funnel displays as steps. Change the visualization to see the same conversion data in a different format.
+
+- {{< ui >}}Timeseries{{< /ui >}}: Plot the conversion metric over time.
+- {{< ui >}}Query value{{< /ui >}}: Display the conversion metric as a single number.
+- {{< ui >}}Top list{{< /ui >}}: Rank the conversion metric by a breakdown, such as country or browser.
+- {{< ui >}}Bar chart{{< /ui >}}: Compare the conversion metric across a breakdown's values, displayed as columns.
+
+Top list and bar chart require a breakdown. Add one under [Compare](#compare-data) if the funnel doesn't already have one.
+
+## View conversion drivers
+
+To get more context about user conversions and dropoffs, click a funnel step. The side panel shows conversion drivers, user journeys, available user replays for conversions and dropoffs, and user details.
+
+{{< img src="product_analytics/journeys/funnel_analysis/funnel_analysis_side_panel.png" alt="The side panel view after clicking a funnel step, showing conversion drivers, available replays, and converted users." style="width:100%;" >}}
+
 ## Refine conversion insights
 
-You can further analyze the information on the funnel page to understand your site's effectiveness in driving conversions. A [conversion](#conversion-computing-metrics) occurs when a user completes the last step defined in the funnel.
+You can further analyze the information on the funnel page to understand your site's effectiveness in driving conversions. A [conversion](#how-datadog-computes-conversions) occurs when a user completes the last step defined in the funnel.
 
 {{< img src="product_analytics/journeys/funnel_analysis/funnel_conversion_dropdown.png" alt="The conversion refinement dropdown with options for analysis by unique or total conversions." style="width:100%;" >}}
 
@@ -87,9 +104,13 @@ Use the dropdown above the chart side panel to select different conversion analy
 
 For any conversion analysis view, you can choose to view conversions by count or rate, and view data for all steps or individual steps. For conversion views by user or account, you can adjust the time frame within which a conversion must occur.
 
-## Conversion computing metrics
+Unique and total views count repeated funnel completions differently. For example, if a user completes the funnel sequence `A → B → C` twice in the same session (`A, B, C, A, B, C`):
 
-### How Datadog computes conversion metrics
+- Unique views count **one conversion**, because they count each session, user, or account only once.
+- {{< ui >}}Total conversions{{< /ui >}} counts **two conversions**, one for each complete flow. Repeating an intermediate step doesn't add conversions.
+
+## How Datadog computes conversions
+
 Consider a funnel with events `A → B → C` and event steps **A**, A, A, **B**, **C**, C.
 
 In this case, Datadog counts one conversion. Each **A** starts an independent attempt. Because all three attempts complete on the same **C** event, Datadog counts only the earliest attempt.
@@ -101,45 +122,6 @@ To further illustrate, if the user performs the event sequence **A**, A, A, **B*
 Datadog calculates the average time between steps by averaging the total duration between the first and last step of each conversion over the total number of steps.
 
 If you analyze your funnel by **user** or by **account**, you can define your conversion time frame in hours or days since the first event. The default time frame for conversions is one day (a 24-hour window, not a calendar date) to determine if a conversion happened.
-
-
-### Conversion counting methods
-
-When computing your conversions, select how conversions are counted by choosing a **unique** conversion option (sessions, users, or accounts) or the {{< ui >}}Total Conversion Count{{< /ui >}} option in your conversion visualization. 
-
-- {{< ui >}}Unique{{< /ui >}}: Counts a conversion only once per session, user, or account. For example, if the user completes the funnel sequence `A → B → C` multiple times within the same session (`A, B, C, A, B, C`), it counts as **one conversion**.
-
-- {{< ui >}}Total{{< /ui >}}: Counts a conversion each time the same session ID, user, or account completes the defined funnel. Using the same example (`A, B, C, A, B, C`), this method counts **two conversions**. The {{< ui >}}Total{{< /ui >}} setting counts complete flows, not the number of times an intermediate step is repeated.
-
-## Change the visualization
-
-By default, a funnel displays as steps. Change the visualization to see the same conversion data in a different format.
-
-- Timeseries: Plot the conversion metric over time.
-
-  {{< img src="product_analytics/journeys/funnel_analysis/funnel_timeseries_view.png" alt="A funnel's conversion data displayed as a timeseries." style="width:90%;" >}}
-
-- Query value: Display the conversion metric as a single number.
-
-  {{< img src="product_analytics/journeys/funnel_analysis/funnel_query_value.png" alt="The query value visualization, configured to show the total number of unique converted sessions over the past week." style="width:80%;" >}}
-
-- Top list: Rank the conversion metric by a breakdown, such as country or browser.
-
-  {{< img src="product_analytics/journeys/funnel_analysis/funnel_top_list.png" alt="A funnel's conversion data broken down by country, displayed as a top list." style="width:90%;" >}}
-
-- Bar chart: Compare the conversion metric across a breakdown's values, displayed as columns.
-
-  {{< img src="product_analytics/journeys/funnel_analysis/funnel_bar_chart.png" alt="A funnel's conversion data broken down by country, displayed as a bar chart." style="width:90%;" >}}
-
-Top list and bar chart require a breakdown. Add one under [Compare](#compare-data) if the funnel doesn't already have one.
-
-## View conversion drivers
-
-To gain more context about user conversions and dropoffs, click on a funnel step to access conversion analysis.
-
-View conversion drivers, user journeys, available user replays for conversions and dropoffs, and user details.
-
-{{< img src="product_analytics/journeys/funnel_analysis/funnel_analysis_side_panel.png" alt="The side panel view after clicking a funnel step, showing conversion drivers, available replays, and converted users." style="width:100%;" >}}
 
 ## Further reading
 

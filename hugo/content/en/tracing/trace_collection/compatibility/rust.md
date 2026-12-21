@@ -21,8 +21,8 @@ The Rust SDK relies on specific versions of the Rust compiler and the OpenTeleme
 
 | Component | Requirement |
 |---|---|
-| Rust Version | 1.84 (MSRV) |
-| [OpenTelemetry Crate][3] | Version 0.31 |
+| Rust Version | 1.91.1 (MSRV) |
+| [OpenTelemetry Crate][3] | Version 0.33 |
 
 ## Integrations
 

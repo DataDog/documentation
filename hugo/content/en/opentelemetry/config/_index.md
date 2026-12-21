@@ -12,7 +12,7 @@ Configure your OpenTelemetry setup to optimize data collection and ensure proper
 
 {{< whatsnext desc=" " >}}
   {{< nextlink href="/opentelemetry/config/collector_batch_memory/" >}}Edit batch and memory configuration{{< /nextlink >}}
-  {{< nextlink href="/opentelemetry/config/environment_variable_support/" >}}Configure OpenTelemetry behavior using environment variables supported by Datadog{{< /nextlink >}}
+  {{< nextlink href="/opentelemetry/instrument/configuration/" >}}Configure OpenTelemetry behavior using environment variables supported by Datadog{{< /nextlink >}}
   {{< nextlink href="/opentelemetry/config/hostname_tagging/" >}}Set up host identification and tag attribution for your telemetry{{< /nextlink >}}
   {{< nextlink href="/opentelemetry/config/log_collection/" >}}Configure log collection and processing for OpenTelemetry data{{< /nextlink >}}
   {{< nextlink href="/opentelemetry/config/otlp_receiver/" >}}Configure the OTLP receiver in your Collector to collect metrics, logs, and traces{{< /nextlink >}}

@@ -11,6 +11,8 @@ title: Cloud Security Misconfigurations
 ---
 Cloud Security Misconfigurations를 사용하면 더 쉽게 클라우드 리소스의 현재 및 과거 보안 태세를 평가 및 시각화하고, 감사 증거 수집을 자동화하며, 조직을 공격에 취약하게 만드는 잘못된 구성을 해결할 수 있습니다. 잘못된 구성으로 인한 보안 취약성을 지속적으로 드러냄으로써 관련 팀은 위험을 완화하는 동시에 업계 표준을 준수할 수 있습니다.
 
+Misconfigurations는 [클라우드 통합][16]을 사용하여 클라우드 리소스를 평가하고, [Unified Datadog Agent][18]를 사용하여 지원되는 호스트 벤치마크를 실행합니다. Misconfigurations는 지원되는 자산의 취약점을 검색하는 Agentless Scanning과는 별개입니다. 이러한 데이터 수집 방법을 비교하려면 [Cloud Security 적용 범위 및 데이터 수집 방법][17]을 참조하세요.
+
 ## 클라우드 리소스 전반의 잘못된 구성 탐지 {#detect-misconfigurations-across-your-cloud-resources}
 
 Datadog의 [기본 제공 규정 준수 규칙](#maintain-compliance-with-industry-frameworks-and-benchmarks)을 사용하여 모든 클라우드 리소스 전반의 잘못된 구성을 탐지, 우선순위 지정 및 수정함으로써 보안 태세를 강화하고 지속적인 규정 준수를 달성하세요.
@@ -82,3 +84,6 @@ Cloud Security Misconfigurations는 보안 전문가 팀이 유지 관리하는 
 [13]: /ko/security/cloud_security_management/review_remediate/mute_issues
 [14]: /ko/security/cloud_security_management/review_remediate/workflows/
 [15]: /ko/security/ticketing_integrations
+[16]: /ko/security/cloud_security_management/setup/cloud_integrations/
+[17]: /ko/security/cloud_security_management/setup/coverage_data_collection_methods/
+[18]: /ko/security/cloud_security_management/setup/agent/

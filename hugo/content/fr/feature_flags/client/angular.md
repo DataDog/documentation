@@ -16,7 +16,7 @@ title: Angular Feature Flags
 
 Cette page décrit comment instrumenter votre application Angular avec le SDK Datadog Feature Flags. Datadog Feature Flags offre un moyen unifié de contrôler à distance la disponibilité des fonctionnalités dans votre application, d'expérimenter en toute sécurité et de proposer de nouvelles expériences en toute confiance.
 
-Le SDK Datadog Feature Flags pour Angular est basé sur [OpenFeature][1], une norme ouverte pour la gestion des flags de fonctionnalité. Ce guide explique comment installer le SDK, configurer le fournisseur Datadog et évaluer les flags dans vos composants Angular à l'aide de directives structurelles ou du FeatureFlagService.
+Le SDK Datadog Feature Flags pour Angular est basé sur [OpenFeature][1], une norme ouverte pour la gestion des indicateurs de fonctionnalité. Ce guide explique comment installer le SDK, configurer le fournisseur Datadog et évaluer les flags dans vos composants Angular à l'aide de directives structurelles ou du FeatureFlagService.
 
 ## Prérequis {#requirements}
 
@@ -70,7 +70,7 @@ const provider = new DatadogProvider({
 
 ## Configurer le module {#configure-the-module}
 
-Importez le `OpenFeatureModule` dans votre module Angular et configurez-le à l'aide de la méthode `forRoot`. Cela rend les features flags disponibles dans toute votre application.
+Importez le `OpenFeatureModule` dans votre module Angular et configurez-le à l'aide de la méthode `forRoot`. Cela rend les indicateurs de fonctionnalité disponibles dans toute votre application.
 
 ## Définir le contexte d'évaluation {#set-the-evaluation-context}
 
@@ -162,7 +162,7 @@ await OpenFeature.setContext({
 
 ## Évaluer les Feature Flags {#evaluate-flags}
 
-Le SDK Angular OpenFeature propose deux principales façons de travailler avec les feature flags :
+Le SDK Angular OpenFeature propose deux principales façons de travailler avec les indicateurs de fonctionnalité :
 
 1. **Directives structurelles** - Pour le rendu conditionnel basé sur les modèles
 2. **FeatureFlagService** - Pour un accès programmatique avec des **Observables** ou des **Signaux**
@@ -502,8 +502,10 @@ Le fournisseur Angular utilise le fournisseur de navigateur Datadog, qui prend �
 
 | Option | Par défaut | Utilisation |
 | --- | --- | --- |
-| `trackExposures` | `true` | Envoyez les événements d'exposition au point de collecte des expositions. Disponible à partir de la version 2.3.0. Remplace l'option `enableExposureLogging` dépréciée. Pour enregistrer les expositions dans votre propre magasin de données, consultez [Enregistrer les expositions aux Feature Flags dans votre propre magasin de données][5]. |
+| `trackExposures` | `true` | Envoyez les événements d'exposition vers le point de collecte des expositions. Disponible à partir de la version 2.3.0. Remplace l'option obsolète `enableExposureLogging`. Pour enregistrer les expositions dans votre propre magasin de données, consultez [Enregistrer les expositions liées aux Feature Flags dans votre propre magasin de données][5]. |
 | `enableFlagEvaluationTracking` | `true` | Envoyer la télémétrie d'évaluation agrégée. |
+| `recordExposures` | `true` | Enregistrez les évaluations via ce fournisseur en tant qu'expositions. Réglez sur `false` pour évaluer sans enregistrer d'exposition. Consultez [Enregistrer l'exposition lors d'une évaluation ultérieure][6]. |
+| `trackEvaluations` | `true` | Envoyez les événements d'évaluation des indicateurs de fonctionnalité et les évaluations des indicateurs de fonctionnalité RUM pour ce fournisseur. Réglez sur `false` pour désactiver les deux pour ce fournisseur. Consultez [Enregistrer l'exposition lors d'une évaluation ultérieure][6]. |
 | `enableRumFeatureFlagTracking` | `true` | Ajouter les évaluations d'indicateurs aux événements RUM lorsque le RUM Browser est disponible. L'activation de cette option peut augmenter le nombre d'événements facturés par RUM. |
 | `flagEvaluationTrackingInterval` | `10000` ms | Intervalle de vidage pour la télémétrie d'évaluation. |
 | `initialFlagsConfiguration` | non défini | Fournissez des données précalculées correspondant au contexte comme solution de secours en cas d'échec de récupération. Consultez [Données de secours précalculées initiales][3]. |
@@ -515,7 +517,7 @@ Le fournisseur Angular utilise le fournisseur de navigateur Datadog, qui prend �
 
 ## Tests {#testing}
 
-Vous pouvez effectuer des tests sur un environnement de test Datadog dédié avec le `DatadogProvider` réel, ou le remplacer par le `TypedInMemoryProvider` d'OpenFeature pour contrôler directement les valeurs des feature flags dans le code de test. Cette section présente l'approche en mémoire, qui permet de garder les tests hermétiques et hors ligne. `TypedInMemoryProvider` est exporté depuis `@openfeature/web-sdk`, qui est déjà installé pour Angular Feature Flags.
+Vous pouvez effectuer des tests sur un environnement de test Datadog dédié avec le `DatadogProvider` réel, ou le remplacer par le `TypedInMemoryProvider` d'OpenFeature pour contrôler directement les valeurs des indicateurs dans le code de test. Cette section présente l'approche en mémoire, qui permet de garder les tests hermétiques et hors ligne. `TypedInMemoryProvider` est exporté depuis `@openfeature/web-sdk`, qui est déjà installé pour Angular Feature Flags.
 
 {{< code-block lang="typescript" >}}
 import { TestBed } from '@angular/core/testing';
@@ -565,3 +567,4 @@ La structure des indicateurs du SDK Web nécessite `variants`, `defaultVariant` 
 [3]: /fr/feature_flags/client/javascript/#supply-initial-precomputed-fallback-data
 [4]: /fr/feature_flags/implementation_patterns/browser_rules_based_evaluation/
 [5]: /fr/feature_flags/guide/record_exposures_in_your_own_data_store/
+[6]: /fr/feature_flags/client/javascript/#record-the-exposure-at-a-later-evaluation
