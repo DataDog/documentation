@@ -134,7 +134,7 @@ OpenFeatureAPI.setProviderAndWait(provider)
 
 Define who or what the flag evaluation applies to using an `ImmutableContext`. The evaluation context includes user or session information used to determine which flag variations should be returned. Set this before evaluating flags to help ensure proper targeting.
 
-<div class="alert alert-warning">Datadog Feature Flags requires evaluation context attributes to be flat primitive values: strings, numbers, and Booleans. Do not pass nested objects or arrays; they are not supported and can cause exposure data to be dropped.</div>
+<div class="alert alert-warning">Datadog Feature Flags requires evaluation context attributes to be flat primitive values: strings, numbers, and Booleans. Do not pass nested objects or arrays; they are not supported and can cause exposure data to be dropped. For other limits, see <a href="/feature_flags/concepts/evaluation_context/#attribute-limits">Attribute limits</a>.</div>
 
 {{< code-block lang="kotlin" >}}
 import dev.openfeature.kotlin.sdk.ImmutableContext
@@ -257,6 +257,10 @@ Similar detail methods exist for other types: `getBooleanDetails()`, `getInteger
 
 Flag details help you debug evaluation behavior and understand why a user received a given value.
 
+## Record exposures in your own data store
+
+Use `ExposureHook` from `dd-sdk-android-flags-openfeature` to record exposures in your own data store or analytics pipeline. It calls your code after each flag evaluation with the same exposure decision that the provider uses for Datadog. To stop sending exposures to Datadog, set `trackExposures(false)` in the `FlagsConfiguration` that you pass to `Flags.enable()`. See [Record Feature Flag Exposures in Your Own Data Store][5] for minimum SDK requirements and other details.
+
 ## Observe provider events
 
 <div class="alert alert-info">Provider event observation is available in <code>dd-sdk-android-flags-openfeature</code> 3.6.0 and later. Use the same version for <code>dd-sdk-android-flags</code>.</div>
@@ -297,6 +301,219 @@ val stateJob = lifecycleScope.launch {
 {{< /code-block >}}
 
 Cancel the collection job when the observing component stops. For example, collect from `lifecycleScope` in an Android `Activity` or `Fragment`, or from `viewModelScope` in a `ViewModel`.
+
+## Control flag evaluation telemetry and experiment participation
+
+Flag evaluation telemetry opt-out requires version `3.16.0` or later. Experimentation opt-out requires version `3.17.0` or later. Use the same version of `dd-sdk-android-flags` and `dd-sdk-android-flags-openfeature`. Both controls are independent and disabled by default. See [Flag Evaluation and Experimentation Opt-Out][4] for shared concepts.
+
+### Control flag evaluation telemetry
+
+In version `3.16.0` or later, enable telemetry opt-out on the underlying client. Supply the user's preference as a typed Boolean in the OpenFeature context:
+
+{{< code-block lang="kotlin" >}}
+import com.datadog.android.flags.FlagsClient
+import com.datadog.android.flags.openfeature.asOpenFeatureProvider
+import dev.openfeature.kotlin.sdk.ImmutableContext
+import dev.openfeature.kotlin.sdk.OpenFeatureAPI
+import dev.openfeature.kotlin.sdk.Value
+
+val provider = FlagsClient.Builder()
+    .enableEvaluationTelemetryOptOutParameter(true)
+    .build()
+    .asOpenFeatureProvider()
+val initialContext = ImmutableContext(
+    targetingKey = "user-123",
+    attributes = mapOf("dd_evaluation_telemetry_opt_out" to Value.Boolean(true))
+)
+OpenFeatureAPI.setProviderAndWait(provider, initialContext = initialContext)
+{{< /code-block >}}
+
+Run `setProviderAndWait` from a coroutine. Update the preference with `OpenFeatureAPI.setEvaluationContext`, while preserving the targeting key and other attributes. The latest preference suppresses telemetry immediately, including during a pending or failed assignment refresh.
+
+For the native Flags client, use the typed setter instead of a string context attribute:
+
+{{< code-block lang="kotlin" >}}
+import com.datadog.android.flags.FlagsClient
+import com.datadog.android.flags.setEvaluationTelemetryOptOut
+
+val flagsClient = FlagsClient.Builder()
+    .enableEvaluationTelemetryOptOutParameter(true)
+    .build()
+flagsClient.setEvaluationTelemetryOptOut(true)
+{{< /code-block >}}
+
+Call `setEvaluationTelemetryOptOut(false)` to resume telemetry. Update this decision when the user or preference changes. The native targeting context contains strings; a string `"true"` does not activate suppression.
+
+### Configure the provider
+
+After initializing Datadog and enabling Flags, configure both controls before building the client. The following example requires version `3.17.0` or later. It suppresses flag evaluation telemetry and immediately excludes the user from experiment allocations:
+
+{{< code-block lang="kotlin" >}}
+import com.datadog.android.flags.ExperimentationOptOutMode
+import com.datadog.android.flags.FlagsClient
+import com.datadog.android.flags.openfeature.asOpenFeatureProvider
+import dev.openfeature.kotlin.sdk.ImmutableContext
+import dev.openfeature.kotlin.sdk.OpenFeatureAPI
+import dev.openfeature.kotlin.sdk.Value
+
+val provider = FlagsClient.Builder()
+    .enableEvaluationTelemetryOptOutParameter(true)
+    .experimentationOptOutMode(ExperimentationOptOutMode.IMMEDIATE)
+    .build()
+    .asOpenFeatureProvider()
+
+val preferenceTimestamp = "2026-10-30T12:00:00Z" // Use the user's stored preference.
+val attributes = mapOf(
+    "tier" to Value.String("premium"),
+    "dd_evaluation_telemetry_opt_out" to Value.Boolean(true),
+    "dd_experimentation_opt_out_at" to Value.String(preferenceTimestamp)
+)
+OpenFeatureAPI.setProviderAndWait(
+    provider,
+    initialContext = ImmutableContext(targetingKey = "user-123", attributes = attributes)
+)
+{{< /code-block >}}
+
+Run `setProviderAndWait` from a coroutine. Configure the client at its original creation site; do not create another client with the same name to change these options.
+
+When enabled, flag evaluation opt-out suppresses new evaluation events, aggregated counts, and automatic RUM flag annotations. Use `Value.Boolean(true)`, not the string `"true"`. It does not change flag values or suppress experiment exposures, and it does not delete previously recorded telemetry.
+
+### Choose an experimentation policy
+
+| Mode | Behavior with a valid opt-out timestamp |
+| --- | --- |
+| `ExperimentationOptOutMode.DISABLED` | Ignore the timestamp. This is the default. |
+| `ExperimentationOptOutMode.IMMEDIATE` | Exclude all experiment allocations. Ordinary feature allocations remain available. |
+| `ExperimentationOptOutMode.FUTURE_EXPERIMENTS_ONLY` | Exclude allocations activated at or after the timestamp, or without activation metadata. Earlier allocations remain eligible. |
+
+Future-experiments-only mode checks allocation activation time, not previous enrollment. An older allocation can assign a user for the first time. Both enabled modes take effect immediately; a future timestamp does not schedule a preference change.
+
+Store the timestamp when the user chooses to opt out. Reuse it across application restarts and clients that share the preference. Use a valid timestamp with a timezone, such as `2026-10-30T12:00:00Z`. Invalid timestamps in an enabled mode prevent assignment requests and cause evaluations to return the application default with an invalid-context error.
+
+Enabled experimentation modes require backend support for the selected policy. During context changes, evaluations return application defaults until matching assignments are available. This also applies when the context has no opt-out timestamp.
+
+Version `3.17.0` adds `ErrorCode.INVALID_CONTEXT`. Update exhaustive Kotlin `when` expressions when upgrading.
+
+### Update the preference
+
+Update the context on the existing client instead of creating another client. Preserve the targeting key and other application attributes. To resume flag evaluation telemetry, set `dd_evaluation_telemetry_opt_out` to Boolean `false`. To permit experimentation again, remove `dd_experimentation_opt_out_at`.
+
+{{< code-block lang="kotlin" >}}
+val updatedAttributes = attributes.toMutableMap()
+updatedAttributes["dd_evaluation_telemetry_opt_out"] = Value.Boolean(false)
+updatedAttributes.remove("dd_experimentation_opt_out_at")
+OpenFeatureAPI.setEvaluationContext(
+    ImmutableContext(targetingKey = "user-123", attributes = updatedAttributes)
+)
+{{< /code-block >}}
+
+These controls do not replace an application consent system. Assignment requests and permitted experiment exposures can still contain user data.
+
+## Record the exposure at a later evaluation
+
+Some applications assign a variant before the subject experiences it. For example, an application chooses which version of a notification to show, and the subject sees that version when they open the notification. To record the exposure at the later evaluation only, create a second client with exposures and evaluation telemetry turned off. Keep the default client for all other evaluations:
+
+{{< code-block lang="kotlin" >}}
+import com.datadog.android.flags.FlagsClient
+import com.datadog.android.flags.model.EvaluationContext
+
+val flagsClient = FlagsClient.Builder().build()
+val noExposuresClient = FlagsClient.Builder("no-exposures")
+    .trackExposures(false)
+    .trackEvaluations(false)
+    .build()
+
+val context = EvaluationContext(targetingKey = "user-123")
+flagsClient.setEvaluationContext(context)
+noExposuresClient.setEvaluationContext(context)
+
+// When preparing the notification: the variant, with no exposure or evaluation telemetry.
+val planned = noExposuresClient.resolveStringValue(flagKey = "notification-copy", defaultValue = "control")
+
+// When the subject opens the notification: the same variant, and the exposure.
+val seen = flagsClient.resolveStringValue(flagKey = "notification-copy", defaultValue = "control")
+{{< /code-block >}}
+
+`trackExposures(false)`
+: Evaluations through the client are not exposures. They send no exposure events and are not recorded for deduplication. With the OpenFeature provider, `ExposureHook` reports them with `isExposure` set to `false`. A later evaluation of the same flag and subject through another client still sends the exposure.
+
+`trackEvaluations(false)`
+: Evaluations through the client send no evaluation telemetry and add no feature flag evaluations to RUM.
+
+Both options default to `true` and apply only to the client that you build with them. They can only narrow the global `trackExposures()`, `trackEvaluations()`, and `rumIntegrationEnabled()` settings, and never turn tracking back on. Neither option changes flag values or assignment.
+
+- The example uses `FlagsClient` directly because the OpenFeature Kotlin SDK uses a single global provider. See [Direct FlagsClient integration](#direct-flagsclient-integration-advanced).
+- Each client fetches its own assignments. Set the same evaluation context on both clients so that they return the same variant. If assignments change between the two fetches, the clients can return different variants.
+- Experiment results count only recorded exposures. If a subject experiences a variant without an evaluation through the default client, the subject is missing from the results. Use the second client only for evaluations that come before an evaluation that records the exposure.
+
+## Authorize assignment downloads
+
+Use subject authorization to restrict assignment downloads to authenticated users or accounts. Follow [Subject Authorization][6] to register an OIDC provider and configure the environment.
+
+Subject authorization requires `dd-sdk-android-flags` version `3.17.0` or later. Use the same version of `dd-sdk-android-flags-openfeature` for the following OpenFeature setup.
+
+After you initialize Datadog and enable Flags, pass a JWT from your backend as a `Value.String` in the reserved `dd_assignment_token` evaluation context attribute.
+
+The token must be a nonempty string of printable ASCII characters without whitespace. Other values are omitted from assignment requests.
+
+Call `setProviderAndWait` from a coroutine:
+
+{{< code-block lang="kotlin" >}}
+import com.datadog.android.flags.FlagsClient
+import com.datadog.android.flags.openfeature.asOpenFeatureProvider
+import dev.openfeature.kotlin.sdk.ImmutableContext
+import dev.openfeature.kotlin.sdk.OpenFeatureAPI
+import dev.openfeature.kotlin.sdk.Value
+
+// Obtain this token from your authenticated backend session.
+val assignmentToken = "<SUBJECT_JWT>"
+val provider = FlagsClient.Builder().build().asOpenFeatureProvider()
+
+OpenFeatureAPI.setProviderAndWait(
+    provider,
+    initialContext = ImmutableContext(
+        targetingKey = "user-123",
+        attributes = mapOf(
+            "country" to Value.String("US"),
+            "dd_assignment_token" to Value.String(assignmentToken)
+        )
+    )
+)
+{{< /code-block >}}
+
+The token's `sub` must match `targetingKey`, and its `environment_id` must identify the environment selected by `env` in `Configuration.Builder`. The SDK sends the token in the `DD-Assignment-Token` request header. It does not parse JWT claims or refresh tokens automatically.
+
+For direct `FlagsClient` integrations, include the token as a plain string in the `EvaluationContext.attributes` map passed to `flagsClient.setEvaluationContext`, such as `"dd_assignment_token" to assignmentToken`. For setup details, see the [Direct FlagsClient integration](#direct-flagsclient-integration-advanced) section.
+
+### Refresh tokens and change subjects
+
+Obtain a replacement token from your backend before expiration. Call `setEvaluationContext` again with the complete context, including the targeting key and targeting attributes:
+
+{{< code-block lang="kotlin" >}}
+OpenFeatureAPI.setEvaluationContext(
+    ImmutableContext(
+        targetingKey = "user-123",
+        attributes = mapOf(
+            "country" to Value.String("US"),
+            "dd_assignment_token" to Value.String("<REPLACEMENT_SUBJECT_JWT>")
+        )
+    )
+)
+{{< /code-block >}}
+
+For a different subject, update `targetingKey` and supply a token issued for that subject in the same context update. Each token update triggers an assignment download.
+
+Omitting `dd_assignment_token` or setting it to an empty string removes the credential. With OpenFeature, `Value.Null` also removes it. Removing a token does not disable authorization on the environment. Token expiration or removal does not clear assignments already downloaded by the SDK.
+
+If an assignment request returns `401 ASSIGNMENT_AUTHORIZATION_FAILED`, the direct `FlagsClient` API passes `FlagsAssignmentAuthorizationException` to `EvaluationContextCallback.onFailure`. To observe OpenFeature provider state, see the [Observe provider events](#observe-provider-events) section. For token and provider checks, see the [Troubleshoot assignment downloads][7] section of the Subject Authorization page.
+
+### Token handling and proxies
+
+The SDK excludes `dd_assignment_token` from targeting attributes, persisted assignment context, and Datadog telemetry. Keep tokens out of application logs and keep the signing private key on your backend.
+
+OpenFeature hooks can still read the original evaluation context. Do not log or forward `dd_assignment_token` from hooks.
+
+If you use a [proxy][8], configure it to forward the `DD-Assignment-Token` header. Use the proxy's final HTTPS URL with `FlagsConfiguration.Builder.useCustomFlagEndpoint`.
 
 ## Advanced configuration
 
@@ -602,3 +819,9 @@ class CheckoutFlagsTest {
 [1]: https://openfeature.dev/
 [2]: /account_management/api-app-keys/#client-tokens
 [3]: https://github.com/open-feature/kotlin-sdk/pull/226
+
+[4]: /feature_flags/concepts/opt_out/
+[5]: /feature_flags/guide/record_exposures_in_your_own_data_store/
+[6]: /feature_flags/concepts/subject_authorization/
+[7]: /feature_flags/concepts/subject_authorization/#troubleshoot-assignment-downloads
+[8]: /feature_flags/guide/proxy_sdk_traffic/

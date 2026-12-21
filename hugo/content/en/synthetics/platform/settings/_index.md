@@ -21,9 +21,9 @@ further_reading:
 - link: "/synthetics/private_locations/"
   tag: "Documentation"
   text: "Create a Private Location"
-- link: "/synthetics/guide/explore-rum-through-synthetics/"
+- link: "/synthetics/platform/rum/"
   tag: "Documentation"
-  text: "Explore RUM & Session Replay in Synthetics"
+  text: "Connect RUM to Synthetic Monitoring"
 ---
 
 ## Overview
@@ -118,7 +118,11 @@ If you are using the [custom role feature][12], add your user to any custom role
 
 ## Downtimes
 
-For more information, see [Scheduled Downtime][25].
+<!-- vale Datadog.words_case_sensitive = NO -->
+
+Downtimes use their own permissions, **Synthetics Downtime Read** and **Synthetics Downtime Write**. You don't need the default settings permissions to view or manage downtimes. For more information, see [Scheduled Downtime][25].
+
+<!-- vale Datadog.words_case_sensitive = YES -->
 
 ## Private locations
 
@@ -299,7 +303,7 @@ To allow Datadog to collect RUM data from your browser test runs, click {{< ui >
 
 Select a RUM application from the {{< ui >}}Default Application{{< /ui >}} dropdown menu that collects browser test data. When you are done specifying a default application, click {{< ui >}}Save RUM Data Applications{{< /ui >}}.
 
-For more information, see [Explore RUM & Session Replay][14].
+For more information, see [Connect RUM to Synthetic Monitoring][14].
 
 ### Synthetic mobile application test data collection
 
@@ -322,7 +326,7 @@ To allow Datadog to collect RUM data from your mobile application test runs, con
 [11]: /account_management/rbac/?tab=datadogapplication#datadog-default-roles
 [12]: /account_management/rbac/?tab=datadogapplication#custom-roles
 [13]: /account_management/billing/usage_attribution
-[14]: /synthetics/guide/explore-rum-through-synthetics/
+[14]: /synthetics/platform/rum/
 [15]: /synthetics/apm/#prerequisites
 [16]: /synthetics/browser_tests/test_steps/#use-variables
 [17]: /synthetics/mobile_app_testing/
@@ -331,6 +335,6 @@ To allow Datadog to collect RUM data from your mobile application test runs, con
 [20]: https://app.datadoghq.com/synthetics/settings/default
 [21]: https://app.datadoghq.com/monitors/settings/policies
 [22]: /account_management/rbac/granular_access
-[23]: https://docs.datadoghq.com/real_user_monitoring/application_monitoring/ios/setup?tab=swiftpackagemanagerspm
-[24]: https://docs.datadoghq.com/real_user_monitoring/application_monitoring/android/setup?tab=rum
+[23]: https://docs.datadoghq.com/real_user_monitoring/setup/install/?platform=ios
+[24]: https://docs.datadoghq.com/real_user_monitoring/setup/install/?platform=android
 [25]: /synthetics/platform/downtime/

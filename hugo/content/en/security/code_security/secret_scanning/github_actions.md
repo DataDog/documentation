@@ -6,6 +6,8 @@ title: Secret Scanning and GitHub Actions
 
 Run a [Datadog Secret Scanning][1] job in your GitHub Action workflows. This action wraps the [Datadog Static Analyzer][8] (that scans for secrets), invokes it against your codebase, and uploads the results to Datadog.
 
+<div class="alert alert-info"><a href="/security/code_security/secret_scanning/#detect-secrets-in-git-history">Git history scanning</a> is available with hosted scanning only. CI-based scans analyze the checked-out commit.</div>
+
 ## Workflow
 
 Create a file in `.github/workflows` to run a Datadog Secret Scanning job.
@@ -13,18 +15,22 @@ Create a file in `.github/workflows` to run a Datadog Secret Scanning job.
 The following is a sample workflow file.
 
 ```yaml
+name: Datadog Secret Scanning
 on: [push]
 
+permissions:
+  contents: read
+
 jobs:
-  check-quality:
+  secret-scanning:
     runs-on: ubuntu-latest
-    name: Datadog Static Analyzer
+    name: Datadog Secret Scanner
     steps:
       - name: Checkout
-        uses: actions/checkout@v6
-      - name: Check code meets quality standards
-        id: datadog-static-analysis
-        uses: DataDog/datadog-static-analyzer-github-action@v3
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+      - name: Check code does not contain exposed secrets
+        id: datadog-secret-scanning
+        uses: DataDog/datadog-static-analyzer-github-action@8340f18875fcefca86844b5f947ce2431387e552 # v3.0.0
         with:
           dd_app_key: ${{ secrets.DD_APP_KEY }}
           dd_api_key: ${{ secrets.DD_API_KEY }}
@@ -64,7 +70,6 @@ Additional helpful documentation, links, and articles:
 [2]: https://docs.datadoghq.com/account_management/api-app-keys/
 [3]: https://docs.datadoghq.com/getting_started/site/
 [4]: https://docs.github.com/en/actions/security-guides/using-secrets-in-github-actions#creating-secrets-for-a-repository
-[5]: https://github.com/DataDog/datadog-static-analyzer/blob/main/README.md#diff-aware-scanning
 [6]: /security/code_security/static_analysis/static_analysis_rules/
 [7]: https://github.com/DataDog/datadog-sca-github-action
 [8]: https://github.com/DataDog/datadog-static-analyzer

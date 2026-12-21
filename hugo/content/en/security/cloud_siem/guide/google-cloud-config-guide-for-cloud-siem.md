@@ -7,9 +7,9 @@ further_reading:
 - link: "/security/cloud_siem/triage_and_investigate/investigate_security_signals"
   tag: "Documentation"
   text: "Learn about the Security Signals Explorer"
-- link: "/security/cloud_siem/detect_and_monitor/custom_detection_rules/"
+- link: "/security/cloud_siem/detect_and_monitor/custom_detection_rules/create_rule"
   tag: "Documentation"
-  text: "Create new detection rules"
+  text: "Create custom detection rules"
 - link: "/integrations/google_cloud_platform/#log-collection"
   tag: "Documentation"
   text: "Collect Google Cloud Platform logs"
@@ -106,15 +106,16 @@ The default behavior for Dataflow pipeline workers is to use your project's [Com
     ##### Required permissions
     | Role | Path | Description |
     | -------------  | ----------- | ----------- |
-    | [Dataflow Admin][12] | `roles/dataflow.admin` |  Allow this service account to perform Dataflow administrative tasks
     | [Dataflow Worker][13] | `roles/dataflow.worker` |  Allow this service account to perform Dataflow job operations
     | [Pub/Sub Viewer][14] | `roles/pubsub.viewer` | Allow this service account to view messages from the Pub/Sub subscription with your Google Cloud logs
     | [Pub/Sub Subscriber][15] | `roles/pubsub.subscriber` | Allow this service account to consume messages from the Pub/Sub subscription with your Google Cloud logs
     | [Pub/Sub Publisher][16] | `roles/pubsub.publisher` | Allow this service account to publish failed messages to a separate subscription, which allows for analysis or resending the logs
     | [Secret Manager Secret Accessor][17] | `roles/secretmanager.secretAccessor` | Allow this service account to access the Datadog API key in Secret Manager
-    | [Storage Object Admin][18] | `roles/storage.objectAdmin` | Allow this service account to read and write to the Cloud Storage bucket specified for staging files |
 7. Click {{< ui >}}Continue{{< /ui >}}.
 8. Click {{< ui >}}Done{{< /ui >}}.
+9. Go to the Cloud Storage bucket you use for the Dataflow temporary files, and [grant the service account][27] the [Storage Object Admin][18] role (`roles/storage.objectAdmin`) on that bucket. This allows the service account to read and write the Dataflow temporary files. Grant this role on the bucket, not the project, so the service account can't access the other buckets in the project.
+
+**Note**: The service account doesn't need `roles/dataflow.admin`. The user who creates the Dataflow job needs [permission to launch it][28], including `roles/iam.serviceAccountUser` on the worker service account.
 
 ##  Create a log sink to publish logs to the Pub/Sub
 
@@ -150,6 +151,8 @@ The default behavior for Dataflow pipeline workers is to use your project's [Com
       **Note**: Ensure that the Datadog site selector on the right of this documentation page is set to your Datadog site before copying the URL above.
    1. In the **Output deadletter Pub/Sub topic** field, select the [additional topic](#create-an-additional-topic-and-subscription-for-outputdeadlettertopic) you created earlier for receiving messages rejected by the Datadog API.
    1. Specify a path for temporary files in your storage bucket in the **Temporary location** field.
+1. Under {{< ui >}}Optional Parameters{{< /ui >}}, check {{< ui >}}Include full Pub/Sub message in the payload{{< /ui >}}.<br />
+   **Note**: Cloud SIEM detection rules and the Google Cloud Audit Logs content pack expect audit log fields to be nested under `@data`. If you don't check this option, logs still arrive in Datadog, but detection rules can't match them.
 1. If you [created a secret in Secret Manager](#create-a-secret-in-secret-manager) for your Datadog API key value earlier:
    1. Click {{< ui >}}Optional Parameters{{< /ui >}} to see the additional fields.
    1. Enter the resource name of the secret in the **Google Cloud Secret Manager ID** field.<br />
@@ -191,7 +194,6 @@ Cloud SIEM applies out-of-the-box detection rules to all processed logs, includi
 [9]: https://app.datadoghq.com/organization-settings/api-keys
 [10]: https://cloud.google.com/compute/docs/access/service-accounts#default_service_account
 [11]: https://console.cloud.google.com/iam-admin/serviceaccounts
-[12]: https://cloud.google.com/dataflow/docs/concepts/access-control#dataflow.admin
 [13]: https://cloud.google.com/dataflow/docs/concepts/access-control#dataflow.worker
 [14]: https://cloud.google.com/pubsub/docs/access-control#pubsub.viewer
 [15]: https://cloud.google.com/pubsub/docs/access-control#pubsub.subscriber
@@ -206,3 +208,5 @@ Cloud SIEM applies out-of-the-box detection rules to all processed logs, includi
 [24]: https://app.datadoghq.com/dash/integration/30509/google-cloud-audit-log
 [25]: /security/default_rules/#cat-cloud-siem
 [26]: /security/detection_rules/
+[27]: https://cloud.google.com/storage/docs/access-control/using-iam-permissions
+[28]: https://cloud.google.com/dataflow/docs/concepts/security-and-permissions#user-managed

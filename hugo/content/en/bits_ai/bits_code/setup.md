@@ -88,6 +88,13 @@ If [commit author email validation][104] is enabled, add `no-reply@dtdg.co` to t
 [105]: https://learn.microsoft.com/en-us/azure/devops/pipelines/policies/permissions
 {{% /tab %}}
 
+{{% tab "Bitbucket" %}}
+1. Install the [Bitbucket Cloud Source Code integration][101]. For full installation and configuration steps, see the [Bitbucket Cloud Source Code integration guide][102].
+
+[101]: https://app.datadoghq.com/integrations/bitbucket-source-code/
+[102]: /integrations/bitbucket-source-code/
+{{% /tab %}}
+
 {{< /tabs >}}
 
 2. (Optional) If you're planning to use [Slack code channels][13]:
@@ -116,7 +123,7 @@ You can also configure service-to-repository mapping manually in Bits Code setti
 
 ### Enable auto-push
 
-Auto-push allows Bits Code to create branches, push code, and open PRs or MRs when it detects something it can help you with. Auto-push only opens PRs or MRs and pushes changes; it never merges code. When auto-push is disabled, you must review code in Datadog before it gets pushed.
+Auto-push allows Bits Code to create branches, push code, and open PRs or MRs when it detects something it can help you with. Auto-push only opens PRs or MRs and pushes changes; it never merges code. When auto-push is disabled, you must review code in Datadog (or in a [Slack code channel][13]) before it gets pushed.
 
 To enable auto-push, navigate to {{< ui >}}Bits Code{{< /ui >}} > {{< ui >}}Settings{{< /ui >}} > [{{< ui >}}General{{< /ui >}}][6].
 
@@ -152,9 +159,10 @@ By default, Bits Code has **no internet access** during agent execution. To conf
 
 The default allowlist includes the following domains. This list will evolve over time based on user feedback and ecosystem changes. To avoid changes, configure a custom allowlist.
 
-| Language | Domains |
+| Category | Domains |
 |---|---|
 | Clojure/JVM | `repo.clojars.org` |
+| Datadog documentation | `docs.datadoghq.com` |
 | Go | `pkg.go.dev`, `proxy.golang.org`, `sum.golang.org`, `vuln.go.dev` |
 | Java/JVM | `repo1.maven.org` |
 | JavaScript/TypeScript | `registry.npmjs.org`, `registry.yarnpkg.com`, `repo.yarnpkg.com` |
@@ -169,7 +177,38 @@ The default allowlist includes the following domains. This list will evolve over
 
 Bits Code sessions support Docker and Docker Compose commands. You can build images and run containers as part of repository setup, testing, and validation.
 
-Access to container registries during a session is controlled by your organization's [internet access](#configure-internet-access) policy.
+| Workflow | Supported capabilities |
+|---|---|
+| Build images | Standard Dockerfile builds with `docker build` and Compose. |
+| Run containers | Foreground and background execution, logs, and commands inside running containers with `docker exec`. |
+| Start dependent services | Compose health checks, `up --wait`, and `depends_on` with `condition: service_healthy`. |
+| Connect services | Shared bridge networks, named networks, and service-name DNS. |
+| Share files | Bind mounts for repository files and named volumes for container data. |
+
+You do not need to install or start a Docker daemon. Images and builds share the sandbox's available storage.
+
+Registry access follows your organization's [internet access](#configure-internet-access) policy. Allow the registry and any additional hosts used to download image layers. Private registries also require authentication.
+
+#### Publish container ports
+
+Publish individual TCP ports to make a container service reachable from other processes in the sandbox. For example, add this mapping under a service in your Compose file:
+
+```yaml
+ports:
+  - "127.0.0.1:18080:8080"
+```
+
+Configure the application to listen on `0.0.0.0:8080` inside the container. Other processes in the sandbox can then reach it at `http://127.0.0.1:18080`. This mapping does not expose the service on your computer or create a public internet endpoint.
+
+Omitting the host address, or specifying `0.0.0.0`, also binds the published port to sandbox loopback (`127.0.0.1`). Services on the same container network can communicate using their service names and container ports without publishing ports.
+
+#### Docker limitations
+
+- Port publishing supports IPv4 TCP only. UDP, IPv6, and port ranges are unsupported. Omit the host address or specify `127.0.0.1` or `0.0.0.0`; other host addresses are unsupported.
+- A container with published ports must use a single network.
+- BuildKit-specific features and `docker buildx` are unsupported.
+- Per-container CPU and memory limits are unsupported.
+- Running container processes do not survive sandbox restoration or replacement. Restart services using your container or Compose setup commands. Do not rely on cached images or saved volume data in a new sandbox.
 
 ### Configure repository environment
 
@@ -189,6 +228,25 @@ To configure a repository environment:
 Bits Code runs the setup command at startup and can use any tools installed in your environment. The setup command runs with network access enabled to download dependencies. After setup is complete, your [internet access](#configure-internet-access) policy controls outbound network access during agent execution. Because setup commands execute against code in your repository, enable them only if you trust the repository's code.
 
 **Note**: For best results, add a [custom instructions file](#configure-custom-instructions) (like `claude.md`) to your repository with instructions on how to build and test your code.
+
+#### Review and apply setup proposals
+
+In a setup session, Bits Code can propose an environment setup for a repository. To apply a setup proposal:
+
+1. Open the proposal in the session.
+1. Click {{< ui >}}Apply Setup{{< /ui >}} to open the repository's environment settings with the proposed setup filled in. Only the latest setup proposal in a session can be applied, so {{< ui >}}Apply Setup{{< /ui >}} is disabled on older proposals.
+1. Review the proposed setup, and save the configuration.
+
+For a repository whose setup fails, {{< ui >}}Fix with Bits{{< /ui >}} works the same way: click it, accept the proposed setup script on the repository's environment settings, and save the configuration.
+
+When the repository's environment has {{< ui >}}Cache this environment{{< /ui >}} turned on, saving starts a build of the environment. Back in the session, the saved proposal's header shows the build status in place of {{< ui >}}Apply Setup{{< /ui >}}. This applies to proposals from both setup sessions and {{< ui >}}Fix with Bits{{< /ui >}} sessions. The proposal keeps showing its own build even if you save or roll back the environment later, and it doesn't offer {{< ui >}}Apply Setup{{< /ui >}} again.
+
+| Status | Description |
+|---|---|
+| {{< ui >}}Building…{{< /ui >}} | The build is queued or running, and the button is disabled. The status refreshes automatically about every 10 seconds, so you don't need to reload the page. |
+| {{< ui >}}View Build{{< /ui >}} | The build has finished. Click it to open the repository's environment settings in a new tab, with {{< ui >}}Execution History{{< /ui >}} open and the build's log expanded. The log includes a {{< ui >}}Copy log{{< /ui >}} button. |
+| {{< ui >}}Saved{{< /ui >}} | There's no build to show, for example, because {{< ui >}}Cache this environment{{< /ui >}} is turned off. This status appears as text, not a button. |
+| {{< ui >}}Reload Build Status{{< /ui >}} | The build status couldn't be loaded. Click it to check again and resume automatic refreshing. |
 
 #### Configure organization environment variables and secrets
 
@@ -216,7 +274,7 @@ In some cases, especially in repositories with many branches, GitHub does not ru
 [11]: /bits_ai/bits_code/#supported-source-code-providers
 [12]: /bits_ai/bits_code/#custom-agent-skills-and-instructions
 [13]: /bits_ai/bits_code/slack_code_channels/
-[14]: /bits_ai/bits_chat/#slack
+[14]: /bits_ai/bits_chat/usage/#slack
 [15]: https://docs.slack.dev/reference/scopes/
 [16]: https://app.datadoghq.com/code/settings/slack
 

@@ -18,6 +18,9 @@ further_reading:
 - link: "observability_pipelines/destinations"
   tag: "Documentation"
   text: "Destinations"
+- link: "observability_pipelines/guide/configure_durable_disk_buffers_on_kubernetes"
+  tag: "Documentation"
+  text: "Configure durable disk buffers on Kubernetes"
 - link: "https://www.datadoghq.com/architecture/observability-pipelines-a-guide-to-sizing-scaling-and-performance/"
   tag: "Architecture Center"
   text: "Observability Pipelines: A Guide to Sizing, Scaling and Performance"
@@ -45,7 +48,7 @@ For each of those settings, choose the option that best aligns with your logging
 
 **In-memory buffers** prioritize throughput over durability. They can handle significant bandwidth, but memory buffers do not persist between Worker restarts.
 
-Use an in-memory buffer if you want to prevent backpressure from propagating, and losing all logs in the buffer on restart is acceptable.
+Use an in-memory buffer if you want to prevent backpressure from propagating and can accept losing buffered logs on restart.
 
 **Disk buffers** prioritize durability over throughput. Disk buffers write to the page cache first, then flush to disk if the destination doesn't send the data immediately. Disk buffers wait at most 500 ms before calling fsync and flushing a data file to disk. A disk buffer flushes more frequently if a data file fills up to its maximum 128 MB size before the 500 ms has elapsed since the last flush. Disk buffers are ordered, meaning events are sent downstream in the order they were written to the buffer (first in, first out).
 
@@ -61,11 +64,31 @@ This table compares the differences between the memory and disk buffer.
 
 | Property                                                 | Memory Buffer             | Disk Buffer                          |
 | -------------------------------------------------------- | ------------------------- | ------------------------------------ |
-| Default size                                             | Configurable<br>Minimum buffer size: 1 MB<br>Maximum buffer size: 128 GB | Configurable<br>Minimum buffer size: 256 MB<br> Maximum buffer size: 5 TB<br>**Note**: For Worker versions older than 2.20.x, the maximum buffer size is 500 GB.       |
+| Default size                                             | Configurable<br>Minimum buffer size: 1 MB<br>Maximum buffer size: 128 GB | Configurable<br>Minimum buffer size: 256 MB<br> Maximum buffer size: 5 TB<br>**Note**: For Worker versions 2.20.x and older, the maximum buffer size is 500 GB.       |
 | Performance                                              | Higher                    | Lower                                |
 | Durability through an unexpected Worker restart or crash | None                      | Events flushed to disk latest every 500 ms        |
-| Data loss due to an unexpected restart or crash          | All buffered data is lost | All buffered data is retained        |
-| Data loss on graceful shutdown                           | All buffered data is lost | None, all data in the pipeline is flushed to disk before exit  |
+| Data loss due to an unexpected restart or crash          | All buffered data is lost | Buffered data is retained, except for events written in the last 500 ms that were not yet flushed to disk |
+| Data loss on graceful shutdown                           | The Worker attempts to drain buffered events to the destination before exiting. Events that are not drained before the [shutdown time limit](#graceful-shutdown-and-draining) expires may be lost. | The Worker attempts to drain buffered events to the destination before exiting. Events that are not drained remain on disk and are sent after the Worker restarts. |
+
+**Note**: On Kubernetes, disk buffer data persists through a Worker restart or crash only if the persistent volume is retained. See [Configure Durable Disk Buffers on Kubernetes][4] for more information.
+
+### Graceful shutdown and draining
+
+When the Worker receives a `SIGTERM` signal, it stops accepting new events and attempts to drain the events already in the pipeline before exiting:
+
+1. The Worker reports that it is not ready, so it stops receiving new traffic.
+1. Sources stop accepting new connections. In-flight requests are completed.
+1. Processors finish processing their events.
+1. Destinations flush their buffered events downstream.
+1. The Worker exits.
+
+The Worker has an internal graceful shutdown time limit, which you can configure with the `DD_OP_GRACEFUL_SHUTDOWN_LIMIT_SECS` environment variable. The default is 60 seconds. Components that have not finished draining by the deadline are stopped. Events remaining in memory buffers may be lost, and events remaining in disk buffers stay on disk until the Worker restarts.
+
+If the Worker receives a second `SIGTERM` signal during graceful shutdown, it exits immediately without further draining.
+
+**Notes**:
+- On Kubernetes, the pod's `terminationGracePeriodSeconds` setting must be long enough for the Worker to drain its buffers. See [Set the shutdown time limit][5] for how to size it.
+- The `DD_OP_GRACEFUL_SHUTDOWN_LIMIT_SECS` environment variable is available for Worker versions 2.19.0 and later.
 
 ### Using buffers with multiple destinations
 
@@ -75,7 +98,9 @@ The `drop_newest` on-full behavior drops incoming events when a destination's bu
 
 ### Kubernetes persistent volumes
 
-If you enable disk buffering for destinations, you must enable Kubernetes [persistent volumes][1] in the Observability Pipelines helm chart. With disk buffering enabled, events are first sent to the buffer and written to the persistent volumes, then sent downstream.
+The Worker runs as a Kubernetes [StatefulSet][2]. If you enable disk buffering for destinations, you must enable Kubernetes [persistent volumes][1] in the Observability Pipelines [Helm chart][3] by setting `persistence.enabled: true`. With disk buffering enabled, events are first sent to the buffer and written to the persistent volumes, then sent downstream.
+
+For details on sizing disk buffers and persistent volumes, configuring graceful shutdown, and handling scale-downs, see [Configure Durable Disk Buffers on Kubernetes][4].
 
 ## Buffer metrics
 
@@ -108,3 +133,7 @@ Use these metrics to analyze buffer performance. All metrics are emitted on a on
 {{< partial name="whats-next/whats-next.html" >}}
 
 [1]: https://kubernetes.io/docs/concepts/storage/persistent-volumes/
+[2]: https://kubernetes.io/docs/concepts/workloads/controllers/statefulset/
+[3]: https://github.com/DataDog/helm-charts/blob/main/charts/observability-pipelines-worker/values.yaml
+[4]: /observability_pipelines/guide/configure_durable_disk_buffers_on_kubernetes/
+[5]: /observability_pipelines/guide/configure_durable_disk_buffers_on_kubernetes/#set-the-shutdown-time-limit

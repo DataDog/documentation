@@ -14,144 +14,138 @@ aliases:
 - /ja/security/cloud_security_management/setup/csm_cloud_workload_security
 - /ja/security/cloud_security_management/setup/csm_pro
 further_reading:
-- link: /security/cloud_security_management/setup/supported_deployment_types
+- link: /security/cloud_security_management/setup/coverage_data_collection_methods
   tag: ドキュメント
-  text: サポートされるデプロイメントタイプ
+  text: Cloud Security のカバレッジとデータ収集方法
 - link: /security/guide/aws_fargate_config_guide
   tag: ドキュメント
-  text: Datadog Security を使用するための AWS Fargate 構成ガイド
+  text: Datadog Security 向け AWS Fargate 構成ガイド
 - link: /security/cloud_security_management/guide/agent_variables/
   tag: ガイド
-  text: Cloud Security Management Agent 変数
-title: Cloud Security Management の設定
+  text: Cloud Security エージェント変数
+title: Cloud Security のセットアップ
 ---
+## 概要 {#overview}
 
-## 概要
+Cloud Security の利用開始に関する情報は、以下のリソースを参照してください。
 
-Cloud Security Management (CSM) を使い始めるには、以下を確認してください。
+- [カバレッジと収集方法を選択する](#choose-a-coverage-and-collection-method)
+- [Agentless Scanning を有効にする](#enable-agentless-scanning)ことで、各リソースに Agent を配置せずに、サポート対象の脆弱性を検出できます
+- [Unified Datadog Agent をデプロイする](#deploy-the-agent-for-deeper-context)ことで、ホストおよびランタイムのコンテキストを取得できます
+- [クラウドインテグレーションを使用してデプロイする](#deploy-using-cloud-integrations)ことで、クラウド構成および ID の評価を行えます
+デプロイ前に- [CI/CD でコンテナイメージをスキャンする](#container-image-scanning-in-cicd)
+- [AWS CloudTrail Logs を有効にする](#aws-cloudtrail-logs)ことで、Identity Risks に関する追加のコンテキストを取得できます
+- [Cloud Security を無効にする](#disable-cloud-security)
+- [関連資料](#further-reading)
 
-- [概要](#overview)
-- [エージェントレススキャニングを有効化する](#enable-agentless-scanning)
-- [追加のカバレッジのためにエージェントをデプロイする](#deploy-the-agent-for-additional-coverage)
-- [追加機能を有効化する](#enable-additional-features)
-  - [AWS CloudTrail ログ](#aws-cloudtrail-logs)
-  - [IaC スキャニング](#iac-scanning)
-  - [IaC リメディエーション](#iac-remediation)
-  - [クラウドインテグレーション経由でのデプロイ](#deploy-via-cloud-integrations)
-- [CSM を無効化する](#disable-csm)
-- [参考文献](#further-reading)
+## カバレッジと収集方法を選択する {#choose-a-coverage-and-collection-method}
 
-## Agent レススキャンの有効化
+Cloud Security では、3 つのデータ収集方法を使用します。複数の方法を組み合わせて使用することも可能です。
 
-最も簡単に Cloud Security Management を始める方法は、[エージェントレススキャニングの有効化][1]です。エージェントレススキャニングを使用すると、Datadog Agent をインストールすることなく、AWS ホスト、稼働中のコンテナ、Lambda 関数、および稼働中の Amazon Machine Images (AMI) 内に存在する脆弱性を可視化できます。
+- **Unified Datadog Agent** は、ホストおよびランタイムのコンテキストを収集します。これには、Host Agent、Cluster Agent、および serverless Agent のデプロイメントが含まれます。
+- **Agentless** には、クラウド構成と ID の評価に使用するクラウドインテグレーションと、AWS、Azure、GCP でサポート対象の脆弱性を検出する Agentless Scanning が含まれます。
+- **レジストリ、リポジトリ、および CI/CD インテグレーション** は、サポート対象のレジストリまたは CI/CD パイプライン内のコンテナイメージをスキャンし、検出結果をソースコードに関連付けます。
 
-エージェントレススキャニングの詳細については、[Cloud Security Management Agentless Scanning][2] を参照してください。
+機能およびデータ収集方法別のカバレッジを比較するには、[Cloud Security Coverage and Data Collection Methods][10] を参照してください。
 
-## 追加のカバレッジのために Agent をデプロイする
+## Agentless Scanning を有効にする {#enable-agentless-scanning}
 
-より広範なカバレッジと追加機能を得るには、ホストに Datadog Agent をデプロイしてください。以下の表では、Agent ベースのデプロイによって提供される機能拡張を示しています。詳細については、[Agent での Cloud Security Management のセットアップ][3]を参照してください。
+{{< site-region region="gov,gov2" >}}
+<div class="alert alert-danger">Agentless Scanning は、選択されたサイトでは利用できません ({{< region-param key="dd_site_name" >}}).</div>
+{{< /site-region >}}
+
+サポート対象の AWS、Azure、GCP アセット全体で脆弱性の検出を開始するには、まず [Agentless Scanning を有効にします][1]。スキャン対象の各リソースに Datadog Agent をインストールする必要はありませんが、カバレッジはプロバイダー、アセットタイプ、およびプラットフォームによって異なります。これは、クラウドインテグレーション、CI/CD でのイメージスキャン、または Workload Protection によるランタイム脅威検知の代わりにはなりません。
+
+Agentless スキャナーは、お客様自身のクラウドアカウントで実行することも (セルフホスト)、Datadog に実行させることもできます (Datadog ホスト、AWS 向け Preview)。オプションの比較については、[スキャナーの実行場所を選択する][11] を参照してください。Agentless Scanning の詳細については、[Cloud Security Agentless Scanning][2] を参照してください。
+
+## より詳細なコンテキストのためにAgentをデプロイする {#deploy-the-agent-for-deeper-context}
+
+より詳細なセキュリティコンテキスト、リアルタイムの脆弱性更新、ホストベンチマーク、またはランタイム脅威検知が必要な場合は、重要なホストおよびワークロードに Unified Datadog Agent をデプロイします。以下の表は、クラウドインテグレーション、Agentless Scanning、および Agent のデプロイメントによるカバレッジを比較したものです。詳細については、[Setting up Cloud Security on the Agent][3] を参照してください。
 
 <table>
-<thead>
-<tr>
-<th>機能</th>
-<th>エージェントレス</th>
-<th>エージェントレス + Agent ベースのデプロイ</th>
-<th>Agent ベースのデプロイ</th>
-</tr>
-</thead>
-<tr>
-<td><strong><a href="/security/cloud_security_management/identity_risks">CSM Identity Risks</a></strong></td>
-<td>{{< X >}}</td>
-<td>{{< X >}}</td>
-<td></td>
-</tr>
-<tr>
-<td><strong><a href="/security/cloud_security_management/misconfigurations">CSM Misconfigurations</a></strong></td>
-<td>{{< X >}}</td>
-<td>{{< X >}}</td>
-<td>{{< X >}}</td>
-</tr>
-<tr>
-<td style="padding-left: 20px;"><a href="/security/default_rules/?search=host+benchmarks">ホストベンチマーク</a></td>
-<td></td>
-<td>{{< X >}}</td>
-<td>{{< X >}}</td>
-</tr>
-<tr>
-<td><strong><a href="/security/cloud_security_management/vulnerabilities">CSM Vulnerabilities</a></strong></td>
-<td>{{< X >}}</td>
-<td>{{< X >}}</td>
-<td>{{< X >}}</td>
-</tr>
-<tr>
-<td style="padding-left: 20px;">脆弱性の優先順位付け</td>
-<td>{{< X >}}</td>
-<td>{{< X >}}<br />ランタイムコンテキストを含む</td>
-<td>{{< X >}}<br />ランタイムコンテキストを含む</td>
-</tr>
-<tr>
-<td style="padding-left: 20px;">脆弱性の更新頻度</td>
-<td>12 時間</td>
-<td>リアルタイム</td>
-<td>リアルタイム</td>
-</tr>
-<tr>
-<td><strong><a href="/security/threats">CSM Threats</a></strong></td>
-<td></td>
-<td>{{< X >}}</td>
-<td>{{< X >}}</td>
-</tr>
-<tr>
-<td style="padding-left: 20px;">Threat detection</td>
-<td></td>
-<td>{{< X >}}</td>
-<td>{{< X >}}</td>
-</tr>
-<tr>
-<td><strong><a href="/security/security_inbox">Security Inbox</a></strong></td>
-<td>{{< X >}}</td>
-<td>{{< X >}}<br />より正確なインサイト付き</td>
-<td>{{< X >}}<br />より正確なインサイト付き</td>
-</tr>
+  <thead>
+    <tr>
+      <th>機能</th>
+      <th>Agentless</th>
+      <th>Agentless &#43; Agentベースのデプロイメント</th>
+      <th>Agentベースのデプロイメント</th>
+    </tr>
+  </thead>
+  <tr>
+    <td><strong><a href="/security/cloud_security_management/identity_risks">Cloud Security Identity Risks</a></strong></td>
+    <td>{{< X >}}</td>
+    <td>{{< X >}}</td>
+    <td></td>
+  </tr>
+  <tr>
+    <td><strong><a href="/security/cloud_security_management/misconfigurations">Cloud Security Misconfigurations</a></strong></td>
+    <td>{{< X >}}</td>
+    <td>{{< X >}}</td>
+    <td>{{< X >}}</td>
+  </tr>
+  <tr>
+    <td style="padding-left: 20px;"><a href="/security/default_rules/?search=host+benchmarks">ホストのベンチマーク</a></td>
+    <td></td>
+    <td>{{< X >}}</td>
+    <td>{{< X >}}</td>
+  </tr>
+  <tr>
+    <td><strong><a href="/security/cloud_security_management/vulnerabilities">Cloud Security Vulnerabilities</a></strong></td>
+    <td>{{< X >}}</td>
+    <td>{{< X >}}</td>
+    <td>{{< X >}}</td>
+  </tr>
+  <tr>
+    <td style="padding-left: 20px;">脆弱性の優先順位付け</td>
+    <td>{{< X >}}</td>
+    <td>{{< X >}}<br />ランタイムコンテキストを考慮</td>
+    <td>{{< X >}}<br />ランタイムコンテキストを考慮</td>
+  </tr>
+  <tr>
+    <td style="padding-left: 20px;">脆弱性の更新頻度</td>
+    <td>12時間</td>
+    <td>リアルタイム</td>
+    <td>リアルタイム</td>
+  </tr>
+  <tr>
+    <td><strong><a href="/security/security_inbox">Security Inbox</a></strong></td>
+    <td>{{< X >}}</td>
+    <td>{{< X >}}<br />より正確なインサイトを活用</td>
+    <td>{{< X >}}<br />より正確なインサイトを活用</td>
+  </tr>
 </table>
 
-## 追加機能を有効にする
+## 追加機能を有効にする {#enable-additional-features}
 
-### AWS CloudTrail ログ
+### CI/CD でのコンテナイメージスキャン {#container-image-scanning-in-cicd}
 
-AWS CloudTrail ログを活用して、[CSM Identity Risks][6] の利点を最大化しましょう。クラウドリソースの使用状況をより深く把握し、プロビジョニングされた権限と実際に使用されている権限の差が大きいユーザーやロールを特定できます。詳細については、[Cloud Security Management 向けの AWS CloudTrail ログの設定][4]をご覧ください。
+CI/CD パイプラインでコンテナイメージをスキャンし、本番環境にデプロイする前に脆弱性を検出します。Datadog Security CLI は CI ジョブ内で直接実行されるため、スキャンの実行タイミングや方法を制御できます。詳細については、[CI/CD でのコンテナイメージスキャン][9] を参照してください。
 
-### IaC スキャニング
+### AWS CloudTrail Logs {#aws-cloudtrail-logs}
 
-Infrastructure as Code (IaC) スキャニングを GitHub と統合して、Terraform で定義されたクラウドリソースの誤構成を検出します。詳細については、[Cloud Security Management 向けの IaC スキャニングの設定][10]を参照してください。
+AWS CloudTrail Logs を使用して、[Cloud Security Identity Risks][6] のメリットを最大化します。クラウドのリソース使用状況をより深く把握し、プロビジョニングされた権限と実際に使用されている権限との間に大きな乖離があるユーザーやロールを特定します。詳細については、[Cloud Security 向け AWS CloudTrail Logs の設定][4] を参照してください。
 
-### IaC リメディエーション
+### クラウドインテグレーションを使用してデプロイする {#deploy-using-cloud-integrations}
 
-Terraform を用いた IaC リメディエーションを使うことで、GitHub 上でプルリクエストを作成し、誤構成を修正してアイデンティティリスクを軽減するコード変更を適用できます。詳細については、[Cloud Security Management 向けの IaC リメディエーションの設定][5]を参照してください。
+AWS、Azure、Google Cloud、OCI のリソーススキャンを有効にすることで、コンプライアンスに関するセキュリティカバレッジを監視し、IAM ベースの攻撃からクラウドインフラストラクチャを保護します。詳細については、[クラウドインテグレーションを使用した Cloud Security のデプロイ][7] を参照してください。
 
-### クラウドインテグレーション経由でのデプロイ
+## Cloud Security を無効にする {#disable-cloud-security}
 
-AWS、Azure、GCP 向けのリソーススキャニングを有効にすると、コンプライアンスセキュリティのカバレッジを監視し、IAM ベースの攻撃からクラウドインフラストラクチャーを保護できます。詳細については、[クラウドインテグレーションを介した Cloud Security Management のデプロイ][7]を参照してください。
+Cloud Security を無効にする方法については、以下を参照してください。
 
-## CSM の無効化
+- [Disable Cloud Security Vulnerabilities][8]
 
-CSM の無効化については、以下のドキュメントを参照してください。
-
-- [CSM Vulnerabilities を無効化する][8]
-- [CSM Threats を無効化する][9]
-
-## 参考資料
+## 関連資料 {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
-[1]: /ja/security/cloud_security_management/setup/agentless_scanning
-[2]: /ja/security/cloud_security_management/agentless_scanning
+[1]: /ja/security/cloud_security_management/setup/agentless_scanning/enable
+[2]: /ja/security/cloud_security_management/setup/agentless_scanning
 [3]: /ja/security/cloud_security_management/setup/agent
 [4]: /ja/security/cloud_security_management/setup/cloudtrail_logs
-[5]: /ja/security/cloud_security_management/setup/iac_remediation
 [6]: /ja/security/cloud_security_management/identity_risks
-[7]: /ja/security/cloud_security_management/setup/cloud_accounts
-[8]: /ja/security/cloud_security_management/troubleshooting/vulnerabilities/#disable-csm-vulnerabilities
-[9]: /ja/security/cloud_security_management/troubleshooting/threats/#disable-csm-threats
-[10]: /ja/security/cloud_security_management/setup/iac_scanning
+[7]: /ja/security/cloud_security_management/setup/cloud_integrations
+[8]: /ja/security/cloud_security_management/troubleshooting/vulnerabilities/#disable-cloud-security-vulnerabilities
+[9]: /ja/security/cloud_security_management/setup/ci_cd
+[10]: /ja/security/cloud_security_management/setup/coverage_data_collection_methods/
+[11]: /ja/security/cloud_security_management/setup/agentless_scanning/#choose-where-scanners-run

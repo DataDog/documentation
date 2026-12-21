@@ -9,19 +9,14 @@ further_reading:
 - link: https://learn.datadoghq.com/courses/troubleshooting-apm-instrumentation-on-a-host
   tag: Learning Center
   text: Troubleshooting APM Instrumentation on a Host
+- link: "https://www.datadoghq.com/blog/how-american-family-insurance-untangled-service-detection-for-hundreds-of-java-apps-with-datadog-apm/"
+  tag: "Blog"
+  text: "How American Family Insurance untangled service detection for hundreds of Java apps with Datadog APM"
 ---
 
 ## Overview
 
-Single Step Instrumentation (SSI) instruments applications by automatically loading Datadog SDKs into application processes. SSI supports Linux hosts, Kubernetes, Docker, and Windows without requiring changes to application dependencies or images. If you encounter issues enabling APM with SSI, use this guide to troubleshoot and resolve common problems. For further assistance, contact [Datadog Support][1].
-
-## No traces appear after enabling SSI on Windows
-
-If your applications do not send traces after you enable SSI:
-
-1. Check the supported runtimes and requirements for [Windows IIS][16] or [Windows host-wide instrumentation (Preview)][14].
-1. [Restart your applications][15] using the instructions for each application type.
-1. Follow the [verification steps][17] to check Agent health, generate application traffic, and confirm that traces appear for each service in APM.
+Single Step Instrumentation (SSI) helps instrument applications by automatically loading application processes with the Datadog SDKs. SSI works for applications running on Linux hosts, in container environments such as Kubernetes and Docker, and for .NET applications served by Windows IIS—without requiring changes to application dependencies or images. If you encounter issues enabling APM with SSI, use this guide to troubleshoot and resolve common problems. For further assistance, contact [Datadog Support][1].
 
 ## Troubleshooting methods
 
@@ -404,6 +399,30 @@ To troubleshoot Admission Controller issues:
 
    Look for `admission_webhooks_library_injection_attempts` to see injection attempts by language.
 
+#### DatadogInstrumentation configuration is not applied
+
+If you use a `DatadogInstrumentation` resource to enable SSI:
+
+1. Confirm that the Agent and Cluster Agent are v7.85+ and the CRD includes `spec.config.apm`. Datadog Operator v1.31+ includes the APM schema:
+
+   ```shell
+   kubectl explain datadoginstrumentation.spec.config.apm
+   ```
+
+1. Inspect the resource conditions:
+
+   ```shell
+   kubectl describe datadoginstrumentation <RESOURCE_NAME> -n <WORKLOAD_NAMESPACE>
+   ```
+
+   Confirm `APMReady=True` with reason `Configured`. An `UnsupportedLanguage` or `InvalidTracerConfig` reason indicates that the configuration must be corrected. SDK language identifiers must be supported, and `ddTraceConfigs` names must start with `DD_`.
+
+1. Confirm the resource and workload are in the same namespace, and `targetRef` matches a supported workload's API version, kind, and name.
+1. Confirm the DDI controller and Admission Controller are enabled. For pods without an admission opt-in label, set `features.admissionController.mutateUnlabelled: true` in the `DatadogAgent` resource. Check namespace exclusions and the pod's `admission.datadoghq.com/enabled` label.
+1. Check for pod SDK-selection annotations that take precedence over DDI. After applying the configuration, replace the workload's pods. `APMReady=True` confirms the configuration was accepted; it does not confirm that running pods were instrumented.
+
+For setup steps and precedence rules, see [Enable APM with DatadogInstrumentation][14].
+
 #### Failed mutations
 
 The Cluster Agent logs warnings and errors for injection failures, typically from `admission/server.go`. For example, a warning might appear if `JAVA_TOOL_OPTIONS` is set using `valueFrom`.
@@ -522,8 +541,4 @@ Collect the following details if troubleshooting injection in a Kubernetes envir
 [11]: /tracing/guide/injectors/
 [12]: /tracing/trace_collection/automatic_instrumentation/single-step-apm/#instrument-sdks-across-applications
 [13]: /tracing/troubleshooting/tracer_debug_logs/
-
-[14]: /tracing/trace_collection/single-step-apm/compatibility/?tab=windowshostwidepreview#compatibility-by-application-environment
-[15]: /tracing/trace_collection/single-step-apm/windows/#restart-your-applications
-[16]: /tracing/trace_collection/single-step-apm/compatibility/?tab=windowsiis#compatibility-by-application-environment
-[17]: /tracing/trace_collection/single-step-apm/windows/#verify-the-installation
+[14]: /tracing/trace_collection/single-step-apm/kubernetes/?tab=datadoginstrumentationcrdv785#enable-apm-with-datadoginstrumentation

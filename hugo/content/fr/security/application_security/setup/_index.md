@@ -8,22 +8,18 @@ aliases:
 - /fr/security/application_security/setup/threat_detection
 disable_sidebar: true
 disable_toc: false
-title: Activation de la protection des applications et des API
+title: Activation d'App and API Protection
 ---
-{{< site-region region="gov" >}}
-<div class="alert alert-info">
-App and API Protection est en préversion sur le site Datadog Government US1-FED.
-</div>
-{{< /site-region >}}
+Découvrez comment activer App and API Protection sur toutes les plateformes et tous les environnements pris en charge suivants.
 
-Découvrez comment activer la protection des applications et des API sur l'ensemble des plateformes et environnements supportés.
+Pour configurer votre application avec un assistant de codage, consultez [Onboarding assisté par agent][1].
 
 <div class="alert alert-info">
-  <p class="fs-bold m-0">Votre environnement est-il absent ?</p>
-  <span>Envoyez-nous une demande pour l'environnement qui vous manque <a href="https://forms.gle/nMGq2Hhe7Z4sCKdy6">ici</a>.</span>
+  <p class="fs-bold m-0">Votre environnement ne figure pas dans la liste ?</p>
+  <span>Demandez-nous d'ajouter votre environnement <a href="https://forms.gle/nMGq2Hhe7Z4sCKdy6">ici</a>.</span>
 </div>
 
-## Langues {#languages}
+## Langages {#languages}
 
 {{< appsec-integrations >}}
   {{< appsec-integration name="Python" avatar="python" link="./python" >}}
@@ -35,7 +31,7 @@ Découvrez comment activer la protection des applications et des API sur l'ensem
   {{< appsec-integration name="PHP" avatar="php" link="./php" >}}
 {{< /appsec-integrations >}}
 
-## Proxies {#proxies}
+## Serveurs proxy {#proxies}
 
 {{< appsec-integrations >}}
   {{< appsec-integration name="NGINX" avatar="nginx" link="./nginx" >}}
@@ -88,3 +84,5 @@ Découvrez comment activer la protection des applications et des API sur l'ensem
   {{< appsec-integration name="Azure App Service" avatar="azure-appserviceenvironment" link="./azure/app-service" >}}
   {{< appsec-integration name="Azure API Management" avatar="azure-apimanagement" link="./azure/api-management" >}}
 {{< /appsec-integrations >}}
+
+[1]: /fr/agentic_onboarding/

@@ -21,13 +21,13 @@ However, no two organizations share the same technical architecture, tagging, es
 
 This guide covers the practices with the biggest impact on accuracy:
 - [Strengthen your knowledge sources](#strengthen-your-knowledge-sources)
-- [Enable Auto-Investigate on your critical monitors](#enable-auto-investigate-on-your-critical-monitors)
+- [Focus automatic investigations on your critical monitors](#enable-auto-investigate-on-your-critical-monitors)
 - [Connect external tools and documentation](#connect-external-tools-and-documentation)
 - [Test your changes with Bits Chat](#test-your-changes-with-bits-chat)
 
 ## Strengthen your knowledge sources
 
-Bits Investigation reads from four places during an investigation: `bits.md`, monitor messages and runbooks, Skills, and past feedback. The more specific each one is, the more accurate future investigations get. Start by using Bits Investigation and observing its results. This gives you direction on where to focus your tuning.
+Bits Investigation reads from four places during an investigation: `bits.md`, monitor messages and runbooks, and past feedback. The more specific each one is, the more accurate future investigations get. Start by using Bits Investigation and observing its results. This gives you direction on where to focus your tuning.
 
 ### Write specific rules
 
@@ -57,26 +57,24 @@ Also scope or group the monitor query by `service`. This is what lets Bits pivot
 
 Review monitor messages periodically. A stale runbook link is worse than no link, since it points Bits at the wrong dashboard or a decommissioned service.
 
-### Package repeatable procedures as Skills
-
-A multi-step diagnostic procedure, or the specific way your team queries a third-party tool, doesn't fit cleanly in one monitor's runbook or a `bits.md` line. Capture it as a [Skill][11] instead, created at [{{< ui >}}Actions{{< /ui >}} > {{< ui >}}Skills{{< /ui >}}][11].
-
-Bits Investigation invokes a skill automatically when its name and description match the situation. Use a skill when you'd otherwise repeat the same instructions across monitors, or when a procedure needs to stay consistent across Bits Investigation, Bits Chat, and other Bits products.
-
 ### Give feedback on investigations
 
 At the end of an investigation, tell Bits whether the conclusion was right. Confirm what's correct, not just what's wrong; positive feedback still becomes a memory Bits reuses. When Bits gets it wrong, name the actual root cause, the services or metrics involved, and link the telemetry that proves it. "That's wrong" gives Bits nothing to change.
 
-Both positive feedback and corrections become **memories**, which Bits selectively reuses in similar future investigations. Review or delete them from the {{< ui >}}Memories{{< /ui >}} column on the [Monitor Management][8] page, and check periodically that older corrections still hold (services get renamed, causes get fixed).
+Both positive feedback and corrections become **memories**, which Bits selectively reuses in similar future investigations. Review or delete them in [{{< ui >}}Bits AI{{< /ui >}} > {{< ui >}}Settings{{< /ui >}} > {{< ui >}}Memories{{< /ui >}}][8]. Check periodically that older corrections still hold as services are renamed and causes are fixed.
 
-## Enable Auto-Investigate on your critical monitors
+## Focus automatic investigations on your critical monitors {#enable-auto-investigate-on-your-critical-monitors}
 
-On the [Supported Monitors][8] page, scope {{< ui >}}Auto-Investigate{{< /ui >}} to monitors where an investigation is worth running, and where you have the bandwidth to keep its context accurate:
+[Create an Autonomous Ops scope][13] for monitors where an investigation is worth running, and where you have the bandwidth to keep its context accurate. Choose {{< ui >}}Watch monitor alerts{{< /ui >}} and use a query that focuses coverage on your team's critical monitors:
 
-- Filter by [`priority:p1`][9] (or `p2`) for monitors most likely to represent a real incident.
-- Filter by [`notification:*`][10] for monitors that already page a person or channel.
+- Use `priority:p1` (or `p2`) for monitors most likely to represent a real incident.
+- Use `notification:*` for monitors that already page a person or channel.
 
-[Enable {{< ui >}}Auto-Investigate{{< /ui >}}][13] on this filtered list. Turning it on for every monitor spreads investigations across noisy, low-priority alerts and dilutes the signal you actually care about. It also means you can't realistically curate `bits.md` rules, runbooks, and feedback for all of them.
+For query syntax, see [Search Monitors][9]. In the scope guidance, describe which alerts matter most and which runbooks Bits should follow.
+
+A smaller scope is easier to keep accurate. You can keep monitor messages, `bits.md` rules, and feedback up to date for a few critical monitors, then expand coverage. For more rollout guidance, see [Adoption best practices][10].
+
+<div class="alert alert-info">If you have monitors enrolled individually in automatic investigations outside of Autonomous Ops, see <a href="/bits_ai/bits_settings/#legacy-monitor-investigations">Legacy monitor investigations</a>.</div>
 
 ## Connect external tools and documentation
 
@@ -117,9 +115,8 @@ After chat reflects the change, re-run a known investigation to confirm the conc
 [5]: /integrations/github/
 [6]: /source_code/service-mapping
 [7]: /bits_ai/bits_investigation/configure/#integrate-with-third-party-observability-and-scm-platforms
-[8]: https://app.datadoghq.com/bits-ai/monitors/supported
-[9]: https://app.datadoghq.com/bits-ai/monitors/supported?q=priority%3Ap1&auto_only=false
-[10]: https://app.datadoghq.com/bits-ai/monitors/supported?q=notification%3A%2A&auto_only=false
-[11]: https://app.datadoghq.com/actions/skills
+[8]: https://app.datadoghq.com/bits/settings/memories
+[9]: /monitors/manage/search/
+[10]: /bits_ai/bits_autonomous_operations/#adoption-best-practices
 [12]: /bits_ai/bits_investigation/configure/#send-investigation-findings-to-itsm-and-collaboration-platforms
 [13]: /bits_ai/bits_investigation/investigate_issues/#enable-automatic-investigations

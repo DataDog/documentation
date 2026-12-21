@@ -2,6 +2,12 @@
 description: Cree e implemente agentes de IA personalizados que automaticen tareas
   operativas utilizando las herramientas e integraciones de Datadog.
 further_reading:
+- link: /actions/agents/improve_agents_with_traces/
+  tag: Documentación
+  text: Mejore los Agents usando sus trazas de ejecución
+- link: /bits_ai/skills_library/
+  tag: Documentación
+  text: Biblioteca de habilidades
 - link: /actions/actions_catalog/
   tag: Documentación
   text: Action Catalog
@@ -21,6 +27,11 @@ further_reading:
   tag: Blog
   text: 'Presentamos Bits Agent Builder: cree flujos de trabajo agénticos para la
     respuesta y remediación de alertas'
+- link: https://www.datadoghq.com/blog/build-datadog-workflows-ai-agents/
+  tag: Blog
+  text: Construya y ejecute flujos de trabajo de Datadog desde Bits Chat o agentes
+    de IA
+site_support_id: bits_agent_builder
 title: Bits Agent Builder
 ---
 ## Descripción general {#overview}
@@ -86,6 +97,19 @@ Haga clic en cualquier herramienta agregada para codificar sus parámetros de fo
 
 El [Datadog MCP Server][8] está habilitado de forma predeterminada. Puede conectarse a cualquier API usando [acciones HTTP personalizadas][12].
 
+### Habilidades {#skills}
+
+Agregue habilidades de [Skills Library][18] para proporcionar a un Agent conocimientos y procedimientos específicos de la tarea sin agregarlos a sus instrucciones principales.
+
+Los Agents cargan habilidades automáticamente a través de [Datadog MCP Server][8], que está habilitado de forma predeterminada. Si deshabilita Datadog MCP Server en un Agent, el Agent no podrá usar sus habilidades.
+
+Para agregar una habilidad:
+* En la sección **Skills** de la configuración del Agent, haga clic en el icono de más ({{< ui >}}\+{{< /ui >}}) y seleccione la habilidad.
+
+{{< img src="/actions/agents/agent-builder-add-skills.png" alt="El editor de Bits Agent Builder con la sección Skills resaltada, que muestra el botón de más para agregar una habilidad" style="width:80%;" >}}
+
+Para crear habilidades, consulte [Skills Library][18]. Para decidir qué instrucciones trasladar a las habilidades, consulte [Mejore los Agents usando sus trazas de ejecución][19].
+
 ### Automatizaciones {#automations}
 
 Configure su agente para que se ejecute automáticamente con un [horario][13], o actívelo desde un [monitor][14], [incidente][15] o [señal de seguridad][16] de Datadog. Estas automatizaciones usan [Workflow Automation][9].
@@ -147,3 +171,5 @@ El agente se ejecuta con sus herramientas e instrucciones configuradas, y luego 
 [15]: /es/actions/workflows/trigger/#incident-triggers
 [16]: /es/actions/workflows/trigger/#security-triggers
 [17]: /es/incident_response/work_management/ai/custom_agents/
+[18]: /es/bits_ai/skills_library/
+[19]: /es/actions/agents/improve_agents_with_traces/#move-conditional-instructions-into-skills

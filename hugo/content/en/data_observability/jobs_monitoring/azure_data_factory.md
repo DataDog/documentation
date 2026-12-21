@@ -11,9 +11,10 @@ further_reading:
   - link: '/data_observability/lineage/'
     tag: 'Documentation'
     text: 'Data Observability: Lineage'
+  - link: '/monitors/types/data_observability/'
+    tag: 'Documentation'
+    text: 'Data Observability Monitor'
 ---
-
-<div class="alert alert-info">Jobs Monitoring for Azure Data Factory is in Preview.</div>
 
 ## Overview
 
@@ -28,6 +29,13 @@ Before you begin, make sure you have:
 - An Azure subscription containing the data factories you want to monitor.
 - The [Datadog Azure integration][2] installed, with an App Registration that has access to that subscription.
 - Permission to create role assignments on the subscription or on individual data factories.
+
+{{% site-region region="us3" %}}
+**Note**: If you use the US3 site and set up the [Azure native integration][1] through a Datadog resource in the Azure portal, you must also [set up the Azure integration with an App Registration][2] to use Jobs Monitoring for Azure Data Factory.
+
+[1]: /integrations/guide/azure-native-integration/
+[2]: /integrations/azure/?tab=azurecliv20#setup
+{{% /site-region %}}
 
 ## Add required Azure permissions
 
@@ -165,9 +173,9 @@ Open [Data Observability: Jobs Monitoring][1] and set the job type selector to {
 
 {{< img src="data_observability/azure_data_factory/adf-pipelines-jobs-list.png" alt="Data Observability Jobs Monitoring overview filtered to ADF Pipelines, listing pipelines with their monitors, last status, duration, and failure rate" style="width:100%;" >}}
 
-Click a pipeline to see how it performed across runs, then click a run to open it. The flame graph shows the pipeline run with each of its activities nested underneath, so you can see which activity took the longest. The {{< ui >}}Overview{{< /ui >}} tab lists the run's metadata, including the trigger that started it, and for failed runs the error message.
+Click a pipeline to see how it performed across runs, then click a run to open it. The flame chart shows the pipeline run with each of its activities nested underneath, so you can see which activity took the longest. The {{< ui >}}Overview{{< /ui >}} tab lists the run's metadata, including the trigger that started it, and for failed runs the error message.
 
-{{< img src="data_observability/azure_data_factory/adf-pipeline-run.png" alt="Flame graph for a single Azure Data Factory pipeline run, showing the pipeline span with its activity spans nested underneath, and the span Overview tab listing the trigger that started the run" style="width:100%;" >}}
+{{< img src="data_observability/azure_data_factory/adf-pipeline-run.png" alt="Flame chart for a single Azure Data Factory pipeline run, showing the pipeline span with its activity spans nested underneath, and the span Overview tab listing the trigger that started the run" style="width:100%;" >}}
 
 ## Troubleshooting
 

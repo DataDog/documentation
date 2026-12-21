@@ -8,9 +8,10 @@ further_reading:
     - link: '/data_observability/jobs_monitoring/openlineage/datadog_agent_for_openlineage/'
       tag: 'Documentation'
       text: 'Set up Datadog Agent for OpenLineage Proxy'
+    - link: '/monitors/types/data_observability/'
+      tag: 'Documentation'
+      text: 'Data Observability Monitor'
 ---
-
-<div class="alert alert-info"> Custom jobs using OpenLineage is in Preview.</div>
 
 ## Overview
 
@@ -202,104 +203,11 @@ client = OpenLineageClient.from_environment()
 {{% /tab %}}
 {{< /tabs >}}
 
-## Step 2: Send a `RUNNING` event (optional)
+Datadog shows the run as in progress from its `START` event until it receives a `COMPLETE` or `FAIL` event with the same `runId`.
 
-**Note**: This step is optional. `RUNNING` events let you see a job's status before it finishes. If you only need to capture job completion status, skip to [Step 3](#step-3-send-a-complete-or-fail-event).
+**Note**: `RUNNING` events are optional. They don't mark a run as in progress or change its status or duration. Datadog still merges any `inputs`, `outputs`, and facets such as `parent` or `tags` from a `RUNNING` event into the run and its lineage.
 
-While the job is in progress, send a `RUNNING` event to track it in Datadog's Jobs Monitoring. Use the same `runId` from the `START` event.
-
-{{< tabs >}}
-{{% tab "Direct HTTP with curl" %}}
-
-```shell
-curl -X POST "https://data-obs-intake.datadoghq.com/api/v1/lineage" \
-  -H "Authorization: Bearer <DD_API_KEY>" \
-  -H "Content-Type: application/json" \
-  -d '{
-        "eventTime": "2024-01-01T10:02:00Z",
-        "eventType": "RUNNING",
-        "run": { "runId": "<RUN_UUID>" },
-        "job": {
-          "namespace": "<YOUR_NAMESPACE>",
-          "name": "<YOUR_JOB_NAME>",
-          "facets": {
-            "jobType": {
-              "_producer": "<YOUR_PRODUCER_ID>",
-              "_schemaURL": "https://openlineage.io/spec/facets/2-0-3/JobTypeJobFacet.json",
-              "processingType": "BATCH",
-              "integration": "custom",
-              "jobType": "JOB"
-            }
-          }
-        },
-        "producer": "<YOUR_PRODUCER_ID>"
-      }'
-```
-
-{{% /tab %}}
-
-{{% tab "OpenLineage Python client (HTTP transport)" %}}
-
-```python
-from datetime import datetime
-from openlineage.client.event_v2 import RunEvent, RunState, Job, Run
-from openlineage.client.facet_v2 import job_type_job
-
-running_event = RunEvent(
-    eventType=RunState.RUNNING,
-    eventTime=datetime.utcnow().isoformat(),
-    run=Run(runId="<RUN_UUID>"),  # same runId as START
-    job=Job(
-        namespace="<YOUR_NAMESPACE>",
-        name="<YOUR_JOB_NAME>",
-        facets={
-            "jobType": job_type_job.JobTypeJobFacet(
-                processingType="BATCH",
-                integration="custom",
-                jobType="JOB"
-            )
-        }
-    ),
-    producer="<YOUR_PRODUCER_ID>"
-)
-
-client.emit(running_event)
-```
-
-{{% /tab %}}
-
-{{% tab "OpenLineage Python client (Datadog transport)" %}}
-
-```python
-from datetime import datetime
-from openlineage.client.event_v2 import RunEvent, RunState, Job, Run
-from openlineage.client.facet_v2 import job_type_job
-
-running_event = RunEvent(
-    eventType=RunState.RUNNING,
-    eventTime=datetime.utcnow().isoformat(),
-    run=Run(runId="<RUN_UUID>"),  # same runId as START
-    job=Job(
-        namespace="<YOUR_NAMESPACE>",
-        name="<YOUR_JOB_NAME>",
-        facets={
-            "jobType": job_type_job.JobTypeJobFacet(
-                processingType="BATCH",
-                integration="custom",
-                jobType="JOB"
-            )
-        }
-    ),
-    producer="<YOUR_PRODUCER_ID>"
-)
-
-client.emit(running_event)
-```
-
-{{% /tab %}}
-{{< /tabs >}}
-
-## Step 3: Send a `COMPLETE` or `FAIL` event
+## Step 2: Send a `COMPLETE` or `FAIL` event
 
 When the job finishes, send a `COMPLETE` or `FAIL` event using the same `runId` from the `START` event.
 
@@ -511,12 +419,13 @@ client.emit(fail_event)
 {{% /tab %}}
 {{< /tabs >}}
 
-## Step 4: Verify in Datadog
+## Step 3: Verify in Datadog
 
-After sending your events, check the following:
+After sending your events, use the following pages to verify that Datadog received and processed them:
 
-- [**Jobs Monitoring**][7]: Your job run appears with start time, duration, and status.
-- [**Lineage graph**][9]: If you included `inputs` or `outputs` in your event, your job appears as a node connected to the dataset nodes.
+- [**Jobs Overview**][7]: Confirm that your job run appears with its start time, duration, and status.
+- [**Lineage**][9]: Search for your job name to see the job and its connections to any datasets included in the event.
+- [**OpenLineage events**][12]: Check the validation status of your events: `Ok`, `Warning`, or `Error`. Select an event to view the exact payload Datadog received, or filter by validation status to troubleshoot events that did not process successfully. Start here if the results don't appear as expected in the other two views.
 
 ## Correlate logs with job runs
 
@@ -629,3 +538,4 @@ Tags on `job.facets.tags` and `run.facets.tags` behave differently:
 [9]: https://app.datadoghq.com/data-obs/lineage
 [10]: /logs/log_collection/
 [11]: /tracing/trace_explorer/?tab=listview
+[12]: https://app.datadoghq.com/data-obs/settings/open-lineage

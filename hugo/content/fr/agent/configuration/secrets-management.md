@@ -37,7 +37,7 @@ Au lieu de coder en dur des valeurs sensibles comme des clés d'API ou des mots 
 
 ### Option 1 : Utilisation de la prise en charge native de l'Agent pour récupérer les secrets {#option-1-using-native-agent-support-for-fetching-secrets}
 
-Remarques :
+Remarques :
 - **Agent 7.70+** : Prise en charge native de la gestion des secrets introduite.
 - **Agent 7.76+** : gestion native des secrets disponible pour les agents compatibles FIPS.
 - **Agent 7.77+** : le [Cluster Agent](/containers/cluster_agent/) nécessite l'Agent 7.77 ou une version ultérieure dans les environnements conteneurisés. Pour les versions antérieures, utilisez [l'Option 2](#option-2-using-the-built-in-script-for-kubernetes-and-docker) ou [l'Option 3](#option-3-creating-a-custom-executable) à la place.
@@ -95,7 +95,7 @@ Une fois l'Agent configuré pour utiliser AWS Secrets, vous pouvez référencer 
 
 La notation ENC est composée :
 * `secretId` : soit le « nom convivial » secret (par exemple, `/DatadogAgent/Production`), soit l'ARN (par exemple, `arn:aws:secretsmanager:us-east-1:123456789012:secret:/DatadogAgent/Production-FOga1K`).
-  - **Remarque** : Le format ARN complet est requis lors de l'accès aux secrets depuis un compte différent où le credential AWS ou `sts:AssumeRole` est défini.
+  - **Remarque** : Le format ARN complet est requis lors de l'accès aux secrets depuis un compte différent où l'identifiant AWS ou `sts:AssumeRole` est défini.
 * `secretKey` : la clé JSON du secret AWS que vous souhaitez utiliser.
 
 
@@ -122,18 +122,11 @@ secret_backend_config:
     aws_region: us-east-1
 ```
 
-##### Toutes les options `aws_session` {#all-aws-session-options}
+##### Toutes les `aws_session` options {#all-aws-session-options}
 
 Les champs `aws_session` suivants configurent la manière dont l'Agent s'authentifie auprès d'AWS. Tous les champs sont facultatifs ; lorsqu'aucun n'est défini, l'Agent utilise la [default credential chain][1007] (profil d'instance, variables d'environnement, fichier de configuration partagé, etc.).
 
-| Champ | Description |
-|---|---|
-| `aws_region` | Région AWS (par exemple, `us-east-1`). |
-| `aws_access_key_id` | ID de clé d'accès AWS statique. À utiliser avec `aws_secret_access_key`. |
-| `aws_secret_access_key` | Clé d'accès secrète AWS statique. À utiliser avec `aws_access_key_id`. |
-| `aws_profile` | Profil nommé issu du fichier de configuration AWS partagé (`~/.aws/config`). |
-| `aws_role_arn` | ARN du rôle IAM à assumer avec `sts:AssumeRole`. |
-| `aws_external_id` | ID externe à transmettre lors de l'assomption d'un rôle inter-comptes. |
+{{% secrets-management/aws-session-options %}}
 
 ##### `force_string` option {#force-string-option}
 
@@ -146,6 +139,8 @@ secret_backend_config:
   aws_session:
     aws_region: us-east-1
 ```
+
+[1007]: https://docs.aws.amazon.com/sdkref/latest/guide/standardized-credentials.html
 
 {{% /tab %}}
 
@@ -206,7 +201,7 @@ clusterAgent:
           password: "ENC[secretId;secretKey]"
 ```
 
-##### Check de cluster : avec exécuteurs de check de cluster activés {#cluster-check-with-cluster-check-runners-enabled}
+##### Check de cluster : avec les exécuteurs de check de cluster activés {#cluster-check-with-cluster-check-runners-enabled}
 
 ```sh
 datadog:
@@ -236,7 +231,9 @@ clusterChecksRunner:
 
 {{% tab "Opérateur" %}}
 
-Configurez le Datadog Agent pour utiliser AWS Secrets afin de résoudre les secrets avec le Datadog Operator en utilisant la configuration suivante :
+Configurez Datadog Agent pour utiliser AWS Secrets afin de résoudre les secrets avec Datadog Operator en utilisant la configuration suivante :
+
+**Remarque** : les champs natifs `secretBackend` nécessitent Datadog Operator v1.29.0+.
 
 ##### Check d'intégration {#integration-check-1}
 
@@ -249,11 +246,11 @@ metadata:
 spec:
   [...]
   global:
-    env:
-      - name: DD_SECRET_BACKEND_TYPE
-        value: "aws.secrets"
-      - name: DD_SECRET_BACKEND_CONFIG
-        value: '{"aws_session":{"aws_region":"<AWS_REGION>"}}'
+    secretBackend:
+      type: "aws.secrets"
+      config:
+        aws_session:
+          aws_region: <AWS_REGION>
   override:
     nodeAgent:
       # IAM role ARN is required to grant the Agent permissions to access the AWS secret
@@ -286,11 +283,11 @@ metadata:
 spec:
   [...]
   global:
-    env:
-      - name: DD_SECRET_BACKEND_TYPE
-        value: "aws.secrets"
-      - name: DD_SECRET_BACKEND_CONFIG
-        value: '{"aws_session":{"aws_region":"<AWS_REGION>"}}'
+    secretBackend:
+      type: "aws.secrets"
+      config:
+        aws_session:
+          aws_region: <AWS_REGION>
   override:
     nodeAgent:
       # IAM role ARN required to grant the Agent permissions to access the AWS secret
@@ -309,7 +306,7 @@ spec:
 
 <br>
 
-##### Check de cluster : avec exécuteurs de check de cluster activés {#cluster-check-with-cluster-check-runners-enabled-1}
+##### Check de cluster : avec les exécuteurs de check de cluster activés {#cluster-check-with-cluster-check-runners-enabled-1}
 
 ```sh
 apiVersion: datadoghq.com/v2alpha1
@@ -319,11 +316,11 @@ metadata:
 spec:
   [...]
   global:
-    env:
-      - name: DD_SECRET_BACKEND_TYPE
-        value: "aws.secrets"
-      - name: DD_SECRET_BACKEND_CONFIG
-        value: '{"aws_session":{"aws_region":"<AWS_REGION>"}}'
+    secretBackend:
+      type: "aws.secrets"
+      config:
+        aws_session:
+          aws_region: <AWS_REGION>
   features:
     clusterChecks:
       useClusterChecksRunners: true
@@ -345,7 +342,7 @@ spec:
 
 ```
 
-**Alternativement**, avec Datadog Operator v1.25.0+ et Agent v7.70+, vous pouvez utiliser les champs natifs `secretBackend.type` et `secretBackend.config` au lieu des variables d'environnement. Par exemple : `spec.global.secretBackend.type: "aws.secrets"` et `spec.global.secretBackend.config` avec `aws_session.aws_region: "<AWS_REGION>"`.
+**Sinon**, vous pouvez utiliser les variables d'environnement `DD_SECRET_BACKEND_TYPE` et `DD_SECRET_BACKEND_CONFIG` au lieu des champs natifs `spec.global.secretBackend.type` et `spec.global.secretBackend.config`. Par exemple : `DD_SECRET_BACKEND_TYPE="aws.secrets"` et `DD_SECRET_BACKEND_CONFIG='{"aws_session":{"aws_region":"<AWS_REGION>"}}'`.
 
 {{% /tab %}}
 {{< /tabs >}}
@@ -365,6 +362,9 @@ Les services AWS suivants sont pris en charge :
 Datadog recommande d'utiliser la [méthode du profil d'instance][1006] pour récupérer les secrets, car AWS gère toutes les variables d'environnement et les profils de session pour vous. Plus d'instructions sur la façon de procéder sont disponibles dans la [documentation officielle d'AWS Secrets Manager][1001].
 
 ##### Exemple de configuration {#configuration-example-1}
+
+{{< tabs >}}
+{{% tab "Fichier YAML de l'Agent" %}}
 
 AWS Systems Manager Parameter Store prend en charge un modèle hiérarchique. Par exemple, en supposant les chemins AWS Systems Manager Parameter Store suivants :
 
@@ -388,18 +388,212 @@ property1: "ENC[/DatadogAgent/Production/ParameterKey1]"
 property2: "ENC[/DatadogAgent/Production/ParameterKey2]"
 ```
 
-##### Toutes les options `aws_session` {#all-aws-session-options-1}
+##### Toutes les `aws_session` options {#all-aws-session-options-1}
 
 Les champs `aws_session` suivants configurent la manière dont l'Agent s'authentifie auprès d'AWS. Tous les champs sont facultatifs ; lorsqu'aucun n'est défini, l'Agent utilise la [default credential chain][1007] (profil d'instance, variables d'environnement, fichier de configuration partagé, etc.).
 
-| Champ | Description |
-|---|---|
-| `aws_region` | Région AWS (par exemple, `us-east-1`). |
-| `aws_access_key_id` | ID de clé d'accès AWS statique. À utiliser avec `aws_secret_access_key`. |
-| `aws_secret_access_key` | Clé d'accès secrète AWS statique. À utiliser avec `aws_access_key_id`. |
-| `aws_profile` | Profil nommé issu du fichier de configuration AWS partagé (`~/.aws/config`). |
-| `aws_role_arn` | ARN du rôle IAM à assumer avec `sts:AssumeRole`. |
-| `aws_external_id` | ID externe à transmettre lors de l'utilisation d'un rôle inter-comptes. |
+{{% secrets-management/aws-session-options %}}
+
+[1007]: https://docs.aws.amazon.com/sdkref/latest/guide/standardized-credentials.html
+
+{{% /tab %}}
+
+{{% tab "Helm" %}}
+
+Configurez Datadog Agent pour utiliser AWS SSM afin de résoudre les secrets dans Helm en utilisant la configuration suivante :
+
+##### Check d'intégration {#integration-check-2}
+
+```yaml
+datadog:
+  secretBackend:
+    type: "aws.ssm"
+    config:
+      aws_session:
+        aws_region: "<AWS_REGION>"
+    enableGlobalPermissions: true
+  confd:
+  # This is an example
+    <INTEGRATION_NAME>.yaml: |-
+      ad_identifiers:
+        - <SHORT_IMAGE>
+      instances:
+        - [...]
+          password: "ENC[/DatadogAgent/Production/ParameterKey]"
+agents:
+  rbac:
+    # IAM role ARN required to grant the Agent permissions to access the AWS SSM parameter
+    serviceAccountAnnotations:
+      eks.amazonaws.com/role-arn: <IAM_ROLE_ARN>
+```
+
+<div class="alert alert-info"> Vous devez inclure le <code>serviceAccountAnnotations</code> pour accorder à l'Agent les autorisations d'accès au paramètre AWS SSM. </div>
+
+##### Check de cluster : sans exécuteurs de check de cluster activés {#cluster-check-without-cluster-check-runners-enabled-2}
+
+```yaml
+datadog:
+  secretBackend:
+    type: "aws.ssm"
+    config:
+      aws_session:
+        aws_region: "<AWS_REGION>"
+    enableGlobalPermissions: true
+agents:
+  rbac:
+    # IAM role ARN required to grant the Agent permissions to access the AWS SSM parameter
+    serviceAccountAnnotations:
+      eks.amazonaws.com/role-arn: <IAM_ROLE_ARN>
+clusterAgent:
+  confd:
+    # This is an example
+    <INTEGRATION_NAME>.yaml: |-
+      cluster_check: true
+      instances:
+        - [...]
+          password: "ENC[/DatadogAgent/Production/ParameterKey]"
+```
+
+##### Check de cluster : avec les exécuteurs de check de cluster activés {#cluster-check-with-cluster-check-runners-enabled-2}
+
+```yaml
+datadog:
+  secretBackend:
+    type: "aws.ssm"
+    config:
+      aws_session:
+        aws_region: "<AWS_REGION>"
+    enableGlobalPermissions: true
+clusterAgent:
+  confd:
+  # This is an example
+    <INTEGRATION_NAME>.yaml: |-
+      cluster_check: true
+      instances:
+        - [...]
+          password: "ENC[/DatadogAgent/Production/ParameterKey]"
+clusterChecksRunner:
+  enabled: true
+  rbac:
+    # IAM role ARN required to grant the Agent permissions to access the AWS SSM parameter
+    serviceAccountAnnotations:
+      eks.amazonaws.com/role-arn: <IAM_ROLE_ARN>
+
+```
+
+{{% /tab %}}
+
+{{% tab "Opérateur" %}}
+
+Configurez Datadog Agent pour utiliser AWS SSM afin de résoudre les secrets avec Datadog Operator en utilisant la configuration suivante :
+
+**Remarque** : les champs natifs `secretBackend` nécessitent Datadog Operator v1.29.0+.
+
+##### Check de l'intégration {#integration-check-3}
+
+```yaml
+apiVersion: datadoghq.com/v2alpha1
+kind: DatadogAgent
+metadata:
+  name: datadog
+spec:
+  [...]
+  global:
+    secretBackend:
+      type: "aws.ssm"
+      config:
+        aws_session:
+          aws_region: <AWS_REGION>
+  override:
+    nodeAgent:
+      # IAM role ARN is required to grant the Agent permissions to access the AWS SSM parameter
+      serviceAccountAnnotations:
+        eks.amazonaws.com/role-arn: <IAM_ROLE_ARN>
+      extraConfd:
+        configDataMap:
+        # This is an example
+          <INTEGRATION_NAME>.yaml: |-
+            ad_identifiers:
+              - <SHORT_IMAGE>
+            instances:
+              - [...]
+                password: "ENC[/DatadogAgent/Production/ParameterKey]"
+
+```
+
+<div class="alert alert-info"> Vous devez inclure le <code>serviceAccountAnnotations</code> pour accorder à l'Agent les autorisations d'accès au paramètre AWS SSM. </div>
+
+##### Check de cluster : sans exécuteurs de check de cluster activés {#cluster-check-without-cluster-check-runners-enabled-3}
+
+```yaml
+apiVersion: datadoghq.com/v2alpha1
+kind: DatadogAgent
+metadata:
+  name: datadog
+spec:
+  [...]
+  global:
+    secretBackend:
+      type: "aws.ssm"
+      config:
+        aws_session:
+          aws_region: <AWS_REGION>
+  override:
+    nodeAgent:
+      # IAM role ARN required to grant the Agent permissions to access the AWS SSM parameter
+      serviceAccountAnnotations:
+        eks.amazonaws.com/role-arn: <IAM_ROLE_ARN>
+    clusterAgent:
+      extraConfd:
+        configDataMap:
+        # This is an example
+          <INTEGRATION_NAME>.yaml: |-
+            cluster_check: true
+            instances:
+              - [...]
+                password: "ENC[/DatadogAgent/Production/ParameterKey]"
+```
+
+##### Check de cluster : avec les exécuteurs de check de cluster activés {#cluster-check-with-cluster-check-runners-enabled-3}
+
+```yaml
+apiVersion: datadoghq.com/v2alpha1
+kind: DatadogAgent
+metadata:
+  name: datadog
+spec:
+  [...]
+  global:
+    secretBackend:
+      type: "aws.ssm"
+      config:
+        aws_session:
+          aws_region: <AWS_REGION>
+  features:
+    clusterChecks:
+      useClusterChecksRunners: true
+  override:
+    [...]
+    clusterChecksRunner:
+      # IAM role ARN required to grant the Agent permissions to access the AWS SSM parameter
+      serviceAccountAnnotations:
+        eks.amazonaws.com/role-arn: <IAM_ROLE_ARN>
+    clusterAgent:
+      extraConfd:
+        configDataMap:
+        # This is an example
+          <INTEGRATION_NAME>.yaml: |-
+            cluster_check: true
+            instances:
+              - [...]
+                password: "ENC[/DatadogAgent/Production/ParameterKey]"
+
+```
+
+**Sinon**, vous pouvez utiliser les variables d'environnement `DD_SECRET_BACKEND_TYPE` et `DD_SECRET_BACKEND_CONFIG` au lieu des champs natifs `spec.global.secretBackend.type` et `spec.global.secretBackend.config`. Par exemple : `DD_SECRET_BACKEND_TYPE="aws.ssm"` et `DD_SECRET_BACKEND_CONFIG='{"aws_session":{"aws_region":"<AWS_REGION>"}}'`.
+
+{{% /tab %}}
+{{< /tabs >}}
 
 {{% /collapse-content %}}
 
@@ -411,7 +605,7 @@ Les services Azure suivants sont pris en charge :
 
 | Valeur secret_backend_type                            | Azure Service          |
 | ----------------------------------------|------------------------|
-| `azure.keyvault` | [Azure KeyVault][2000] |
+| `azure.keyvault` | [Azure Keyvault][2000] |
 
 ##### Authentification Azure {#azure-authentication}
 
@@ -456,20 +650,9 @@ api_key: "ENC[secretKeyNameInKeyVault]"
 
 Les champs `azure_session` suivants contrôlent la manière dont l'Agent s'authentifie auprès d'Azure. Tous les champs sont facultatifs — l'Agent recourt à [Default Azure Credential][2001] (variables d'environnement, Workload Identity, system-assigned Managed Identity, Azure CLI, etc.) lorsqu'aucun n'est défini.
 
-| Champ | Description |
-|---|---|
-| `azure_client_id` | Client ID d'une user-assigned Managed Identity, ou d'un service principal. |
-| `azure_tenant_id` | Tenant ID pour l'authentification par service principal. Requis avec `azure_client_id` et un secret client ou un certificat. |
-| `azure_client_secret` | Secret client pour l'authentification par principal de service. |
-| `azure_client_certificate_path` | Chemin d'accès à un fichier de certificat PEM ou PKCS12 pour l'authentification par certificat du service principal. |
-| `azure_client_certificate_password` | Mot de passe du fichier de certificat (si protégé par mot de passe). |
-| `azure_client_send_certificate_chain` | Définissez sur `true` pour envoyer la chaîne de certificats complète lors de l'utilisation de l'authentification par certificat. |
+{{% secrets-management/azure-session-options %}}
 
-L'authentification est sélectionnée en fonction des champs fournis :
-- **Service principal avec secret** : `azure_tenant_id` + `azure_client_id` + `azure_client_secret`
-- **Service principal avec certificat** : `azure_tenant_id` + `azure_client_id` + `azure_client_certificate_path`
-- **User-assigned Managed Identity** : `azure_client_id` uniquement
-- **Default Azure Credential** (recommandé) : omettez tous les champs `azure_session`
+[2001]: https://learn.microsoft.com/en-us/azure/developer/go/azure-sdk-authentication
 
 {{% /tab %}}
 
@@ -477,7 +660,7 @@ L'authentification est sélectionnée en fonction des champs fournis :
 
 Configurez le Datadog Agent pour utiliser Azure Key Vault afin de résoudre les secrets dans Helm en utilisant la configuration suivante :
 
-##### Check d'intégration {#integration-check-2}
+##### Check de l'intégration {#integration-check-4}
 
 ```sh
 datadog:
@@ -497,7 +680,7 @@ datadog:
           password: "ENC[secretKeyNameInKeyVault]"
 ```
 
-##### Check de cluster : sans exécuteurs de check de cluster activés {#cluster-check-without-cluster-check-runners-enabled-2}
+##### Check de cluster : sans exécuteurs de check de cluster activés {#cluster-check-without-cluster-check-runners-enabled-4}
 
 ```sh
 datadog:
@@ -517,7 +700,7 @@ clusterAgent:
           password: "ENC[secretKeyNameInKeyVault]"
 ```
 
-##### Check de cluster : avec exécuteurs de check de cluster activés {#cluster-check-with-cluster-check-runners-enabled-2}
+##### Check de cluster : avec les exécuteurs de check de cluster activés {#cluster-check-with-cluster-check-runners-enabled-4}
 
 ```sh
 datadog:
@@ -543,9 +726,11 @@ clusterChecksRunner:
 
 {{% tab "Opérateur" %}}
 
-Configurez le Datadog Agent pour utiliser Azure Key Vault afin de résoudre les secrets avec le Datadog Operator en utilisant la configuration suivante :
+Configurez Datadog Agent pour utiliser Azure Key Vault afin de résoudre les secrets avec Datadog Operator en utilisant la configuration suivante :
 
-##### Check d'intégration {#integration-check-3}
+**Remarque** : les champs natifs `secretBackend` nécessitent Datadog Operator v1.29.0+.
+
+##### Check d'intégration {#integration-check-5}
 
 ```sh
 apiVersion: datadoghq.com/v2alpha1
@@ -555,11 +740,12 @@ metadata:
 spec:
   [...]
   global:
-    env:
-      - name: DD_SECRET_BACKEND_TYPE
-        value: "azure.keyvault"
-      - name: DD_SECRET_BACKEND_CONFIG
-        value: '{"keyvaulturl": "<keyVaultURL>", "azure_session": {"azure_client_id": "<CLIENT_ID>"}}'
+    secretBackend:
+      type: "azure.keyvault"
+      config:
+        keyvaulturl: <KEY_VAULT_URL>
+        azure_session:
+          azure_client_id: <CLIENT_ID>
   override:
     nodeAgent:
       extraConfd:
@@ -573,7 +759,7 @@ spec:
                  password: "ENC[secretKeyNameInKeyVault]"
 ```
 
-##### Check de cluster : sans exécuteurs de check de cluster activés {#cluster-check-without-cluster-check-runners-enabled-3}
+##### Check de cluster : sans exécuteurs de check de cluster activés {#cluster-check-without-cluster-check-runners-enabled-5}
 
 ```sh
 apiVersion: datadoghq.com/v2alpha1
@@ -583,11 +769,12 @@ metadata:
 spec:
   [...]
   global:
-    env:
-      - name: DD_SECRET_BACKEND_TYPE
-        value: "azure.keyvault"
-      - name: DD_SECRET_BACKEND_CONFIG
-        value: '{"keyvaulturl": "<keyVaultURL>", "azure_session": {"azure_client_id": "<CLIENT_ID>"}}'
+    secretBackend:
+      type: "azure.keyvault"
+      config:
+        keyvaulturl: <KEY_VAULT_URL>
+        azure_session:
+          azure_client_id: <CLIENT_ID>
   override:
     clusterAgent:
       extraConfd:
@@ -600,7 +787,7 @@ spec:
                 password: "ENC[secretKeyNameInKeyVault]"
 ```
 
-##### Check de cluster : avec exécuteurs de check de cluster activés {#cluster-check-with-cluster-check-runners-enabled-3}
+##### Check de cluster : avec exécuteurs de check de cluster activés {#cluster-check-with-cluster-check-runners-enabled-5}
 
 ```sh
 apiVersion: datadoghq.com/v2alpha1
@@ -610,11 +797,12 @@ metadata:
 spec:
   [...]
   global:
-    env:
-      - name: DD_SECRET_BACKEND_TYPE
-        value: "azure.keyvault"
-      - name: DD_SECRET_BACKEND_CONFIG
-        value: '{"keyvaulturl": "<keyVaultURL>", "azure_session": {"azure_client_id": "<CLIENT_ID>"}}'
+    secretBackend:
+      type: "azure.keyvault"
+      config:
+        keyvaulturl: <KEY_VAULT_URL>
+        azure_session:
+          azure_client_id: <CLIENT_ID>
   features:
     clusterChecks:
       useClusterChecksRunners: true
@@ -630,7 +818,7 @@ spec:
                 password: "ENC[secretKeyNameInKeyVault]"
 ```
 
-**Alternativement**, avec Datadog Operator v1.25.0+ et Agent v7.70+, vous pouvez utiliser les champs natifs `secretBackend.type` et `secretBackend.config` au lieu des variables d'environnement. Par exemple : `spec.global.secretBackend.type: "azure.keyvault"` et `spec.global.secretBackend.config` avec les clés `keyvaulturl` et `azure_session.azure_client_id`.
+**Sinon**, vous pouvez utiliser les variables d'environnement `DD_SECRET_BACKEND_TYPE` et `DD_SECRET_BACKEND_CONFIG` au lieu des champs natifs `spec.global.secretBackend.type` et `spec.global.secretBackend.config`.
 
 {{% /tab %}}
 {{< /tabs >}}
@@ -679,7 +867,7 @@ DD_SECRET_BACKEND_TYPE="gcp.secretmanager"
 DD_SECRET_BACKEND_CONFIG='{"gcp_session":{"project_id":"<PROJECT_ID>"}}'
 ```
 
-Après avoir configuré l'Agent Datadog pour utiliser GCP Secret Manager, référencez les secrets dans vos configurations avec `ENC[secret-name]` ou `ENC[secret-name;key;version;]`.
+Après avoir configuré Datadog Agent pour utiliser GCP Secret Manager, référencez les secrets dans vos configurations avec `ENC[secret-name]` ou `ENC[secret-name;key;version;]`.
 
 La notation ENC est composée :
 
@@ -732,7 +920,7 @@ secret_backend_config:
 
 Configurez le Datadog Agent pour utiliser GCP Secret Manager afin de résoudre les secrets dans Helm à l'aide de la configuration suivante :
 
-##### Check d'intégration {#integration-check-4}
+##### Check d'intégration {#integration-check-6}
 
 ```sh
 datadog:
@@ -751,7 +939,7 @@ datadog:
           password: "ENC[secret-name]"
 ```
 
-##### Check de cluster : sans exécuteurs de check de cluster activés {#cluster-check-without-cluster-check-runners-enabled-4}
+##### Check de cluster : sans exécuteurs de check de cluster activés {#cluster-check-without-cluster-check-runners-enabled-6}
 
 ```sh
 datadog:
@@ -770,7 +958,7 @@ clusterAgent:
           password: "ENC[secret-name]"
 ```
 
-##### Check de cluster : avec exécuteurs de check de cluster activés {#cluster-check-with-cluster-check-runners-enabled-4}
+##### Check de cluster : avec les exécuteurs de check de cluster activés {#cluster-check-with-cluster-check-runners-enabled-6}
 
 ```sh
 datadog:
@@ -795,9 +983,11 @@ clusterChecksRunner:
 
 {{% tab "Opérateur" %}}
 
-Configurez le Datadog Agent pour utiliser GCP Secret Manager afin de résoudre les secrets avec le Datadog Operator à l'aide de la configuration suivante :
+Configurez Datadog Agent pour utiliser GCP Secret Manager afin de résoudre les secrets avec Datadog Operator à l'aide de la configuration suivante :
 
-##### Check de l'intégration {#integration-check-5}
+**Remarque** : les champs natifs `secretBackend` nécessitent Datadog Operator v1.29.0+.
+
+##### Check d'intégration {#integration-check-7}
 
 ```sh
 apiVersion: datadoghq.com/v2alpha1
@@ -807,11 +997,11 @@ metadata:
 spec:
   [...]
   global:
-    env:
-      - name: DD_SECRET_BACKEND_TYPE
-        value: "gcp.secretmanager"
-      - name: DD_SECRET_BACKEND_CONFIG
-        value: '{"gcp_session":{"project_id":"<PROJECT_ID>"}}'
+    secretBackend:
+      type: "gcp.secretmanager"
+      config:
+        gcp_session:
+          project_id: <PROJECT_ID>
   override:
     nodeAgent:
       extraConfd:
@@ -825,7 +1015,7 @@ spec:
                  password: "ENC[secret-name]"
 ```
 
-##### Check de cluster : sans exécuteurs de check de cluster activés {#cluster-check-without-cluster-check-runners-enabled-5}
+##### Check de cluster : sans exécuteurs de check de cluster activés {#cluster-check-without-cluster-check-runners-enabled-7}
 
 ```sh
 apiVersion: datadoghq.com/v2alpha1
@@ -835,11 +1025,11 @@ metadata:
 spec:
   [...]
   global:
-    env:
-      - name: DD_SECRET_BACKEND_TYPE
-        value: "gcp.secretmanager"
-      - name: DD_SECRET_BACKEND_CONFIG
-        value: '{"gcp_session":{"project_id":"<PROJECT_ID>"}}'
+    secretBackend:
+      type: "gcp.secretmanager"
+      config:
+        gcp_session:
+          project_id: <PROJECT_ID>
   override:
     clusterAgent:
       extraConfd:
@@ -852,7 +1042,7 @@ spec:
                 password: "ENC[secret-name]"
 ```
 
-##### Check de cluster : avec exécuteurs de check de cluster activés {#cluster-check-with-cluster-check-runners-enabled-5}
+##### Check de cluster : avec les exécuteurs de check de cluster activés {#cluster-check-with-cluster-check-runners-enabled-7}
 
 ```sh
 apiVersion: datadoghq.com/v2alpha1
@@ -862,11 +1052,11 @@ metadata:
 spec:
   [...]
   global:
-    env:
-      - name: DD_SECRET_BACKEND_TYPE
-        value: "gcp.secretmanager"
-      - name: DD_SECRET_BACKEND_CONFIG
-        value: '{"gcp_session":{"project_id":"<PROJECT_ID>"}}'
+    secretBackend:
+      type: "gcp.secretmanager"
+      config:
+        gcp_session:
+          project_id: <PROJECT_ID>
   features:
     clusterChecks:
       useClusterChecksRunners: true
@@ -882,7 +1072,7 @@ spec:
                 password: "ENC[secret-name]"
 ```
 
-**Alternativement**, avec Datadog Operator v1.25.0+ et Agent v7.70+, vous pouvez utiliser les champs natifs `secretBackend.type` et `secretBackend.config` au lieu des variables d'environnement. Par exemple : `spec.global.secretBackend.type: "gcp.secretmanager"` et `spec.global.secretBackend.config` avec `gcp_session.project_id: "<PROJECT_ID>"`.
+**Sinon**, vous pouvez utiliser les variables d'environnement `DD_SECRET_BACKEND_TYPE` et `DD_SECRET_BACKEND_CONFIG` au lieu des champs natifs `spec.global.secretBackend.type` et `spec.global.secretBackend.config`.
 
 {{% /tab %}}
 {{< /tabs >}}
@@ -936,7 +1126,7 @@ path "sys/mounts" {
 ```
 3. Exécutez `vault policy write <policy_name> <path_to_*.hcl_file>`
 
-4. Choisissez la méthode d'authentification auprès de votre Vault. Si vous utilisez la méthode de profil d'instance AWS, exécutez `vault auth enable aws`.
+4. Choisissez la méthode d'authentification auprès de votre Vault. Si vous utilisez la méthode de profil d'instance AWS, exécutez `vault auth enable aws`. En cas de déploiement avec Helm ou Datadog Operator, utilisez plutôt la [méthode d'authentification Kubernetes](#kubernetes-auth-method-instructions).
 
 ##### Instructions pour le profil d'instance AWS {#aws-instance-profile-instructions}
 
@@ -944,7 +1134,43 @@ Datadog recommande de vous authentifier en utilisant la [méthode de profil d'in
 
 Une fois cela configuré, rédigez une [politique Vault spécifique à l'authentification][3004].
 
+##### Instructions pour la méthode d'authentification Kubernetes {#kubernetes-auth-method-instructions}
+
+**Prérequis** : la méthode d'authentification `kubernetes` de Vault valide le jeton de ServiceAccount de l'Agent en appelant l'API `TokenReview` de Kubernetes. L'identité utilisée par Vault pour cet appel (son propre ServiceAccount par défaut, ou l'identité définie avec `token_reviewer_jwt`) doit avoir le ClusterRole `system:auth-delegator` qui lui est attribué :
+
+```sh
+kubectl create clusterrolebinding vault-tokenreview-binding \
+    --clusterrole=system:auth-delegator \
+    --serviceaccount=<VAULT_NAMESPACE>:<VAULT_SERVICE_ACCOUNT>
+```
+
+Ceci est déjà configuré si vous avez installé Vault avec le [chart Helm Vault][3006] officiel.
+
+Pour vous authentifier à l'aide du jeton de ServiceAccount Kubernetes du pod de l'Agent (la méthode utilisée par les exemples de configuration Helm et Operator), activez la méthode d'authentification `kubernetes` dans Vault :
+
+```sh
+vault auth enable kubernetes
+
+vault write auth/kubernetes/config \
+    kubernetes_host="https://$KUBERNETES_SERVICE_HOST:$KUBERNETES_SERVICE_PORT"
+```
+
+Créez ensuite un rôle qui lie la politique de l'étape 2 au nom du ServiceAccount et à l'espace de noms de l'Agent :
+
+```sh
+vault write auth/kubernetes/role/<VAULT_ROLE> \
+    bound_service_account_names=<AGENT_SERVICE_ACCOUNT_NAME> \
+    bound_service_account_namespaces=<AGENT_NAMESPACE> \
+    policies=<policy_name> \
+    ttl=1h
+```
+
+Utilisez cette valeur `<VAULT_ROLE>` pour `vault_kubernetes_role` dans les exemples de configuration Helm et Operator.
+
 ##### Exemple de configuration {#configuration-example-3}
+
+{{< tabs >}}
+{{% tab "Fichier YAML de l'Agent" %}}
 
 Dans l'exemple suivant, supposez que le préfixe du chemin secret HashiCorp Vault est `/Datadog/Production` avec une clé de paramètre `apikey` :
 
@@ -971,33 +1197,13 @@ secret_backend_config:
 
 Les `vault_session` champs suivants contrôlent la manière dont l'Agent s'authentifie auprès de Vault.
 
-| Champ | Description |
-|---|---|
-| `vault_auth_type` | Méthode d'authentification. Valeurs prises en charge : `aws`, `kubernetes`. S'il n'est pas défini, AppRole, userpass ou LDAP est utilisé en fonction des informations d'identification fournies. |
-| `vault_role_id` | ID de rôle AppRole. À utiliser avec `vault_secret_id`. |
-| `vault_secret_id` | ID secret AppRole. À utiliser avec `vault_role_id`. |
-| `vault_username` | Nom d'utilisateur pour l'authentification userpass. À utiliser avec `vault_password`. |
-| `vault_password` | Mot de passe pour l'authentification userpass. À utiliser avec `vault_username`. |
-| `vault_ldap_username` | Nom d'utilisateur pour l'authentification LDAP. À utiliser avec `vault_ldap_password`. |
-| `vault_ldap_password` | Mot de passe pour l'authentification LDAP. À utiliser avec `vault_ldap_username`. |
-| `vault_aws_role` | Nom du rôle Vault pour l'authentification AWS IAM. Requis lorsque `vault_auth_type: aws`. |
-| `vault_aws_iam_server_id` | Valeur pour l'en-tête `X-Vault-AWS-IAM-Server-ID`, utilisée pour empêcher les attaques par rejeu. |
-| `aws_region` | Région AWS pour les demandes d'authentification IAM. La valeur par défaut est `us-east-1`. |
-| `vault_kubernetes_role` | Nom du rôle Vault pour l'authentification Kubernetes. Requis lorsque `vault_auth_type: kubernetes`. |
-| `vault_kubernetes_jwt` | Jeton JWT du compte de service Kubernetes sous forme de chaîne. |
-| `vault_kubernetes_jwt_path` | Chemin vers le fichier de jeton JWT Kubernetes. La valeur par défaut est `/var/run/secrets/kubernetes.io/serviceaccount/token`. |
-| `vault_kubernetes_mount_path` | Chemin de montage Vault pour la méthode d'authentification Kubernetes. |
-| `implicit_auth` | Définissez sur `true` pour ignorer l'authentification et utiliser le jeton déjà défini dans l'environnement client Vault (par exemple, `VAULT_TOKEN`). |
+{{% secrets-management/vault-session-options %}}
 
 ##### Autres options `secret_backend_config` pour Vault {#other-secret-backend-config-options-for-vault}
 
 Les champs de premier niveau `secret_backend_config` suivants s'appliquent également :
 
-| Champ | Description |
-|---|---|
-| `vault_address` | Adresse du serveur Vault (par exemple, `http://myvaultaddress.net`). Peut également être défini avec la variable d'environnement `VAULT_ADDR`. |
-| `vault_token` | Jeton Vault statique. À utiliser lorsqu'aucune méthode d'authentification n'est utilisée. |
-| `vault_namespace` | Espace de noms Vault pour les environnements Vault Enterprise. |
+{{% secrets-management/vault-secret-backend-config-options %}}
 
 ##### Configuration TLS (`vault_tls_config`) {#tls-configuration-vault-tls-config}
 
@@ -1014,14 +1220,193 @@ secret_backend_config:
     insecure: false
 ```
 
-| Champ | Description |
-|---|---|
-| `ca_cert` | Chemin vers un fichier de certificat d'autorité de certification encodé en PEM. |
-| `ca_path` | Chemin vers un répertoire de fichiers de certificat d'autorité de certification encodés en PEM. |
-| `client_cert` | Chemin vers un fichier de certificat client encodé en PEM pour le mTLS. |
-| `client_key` | Chemin vers le fichier de clé privée du certificat client. |
-| `tls_server` | Nom de serveur attendu pour la vérification SNI TLS. |
-| `insecure` | Définissez sur `true` pour désactiver la vérification du certificat TLS. Ne pas utiliser en production. |
+{{% secrets-management/vault-tls-config %}}
+
+{{% /tab %}}
+
+{{% tab "Helm" %}}
+
+Configurez Datadog Agent pour utiliser HashiCorp Vault afin de résoudre les secrets dans Helm en utilisant la configuration suivante. Ceci utilise la méthode d'authentification `kubernetes` de Vault, qui repose sur le jeton ServiceAccount automatiquement monté de l'Agent, donc aucun RBAC Kubernetes ou annotation supplémentaire n'est requis pour l'Agent. Vault lui-même a besoin d'autorisations RBAC pour valider ce jeton ; consultez les [instructions de la méthode d'authentification Kubernetes](#kubernetes-auth-method-instructions) ci-dessus.
+
+**Remarque** : Dans votre serveur Vault, activez la méthode d'authentification `kubernetes` et liez `vault_kubernetes_role` au nom du ServiceAccount et à l'espace de noms de l'Agent. Consultez les [instructions de la méthode d'authentification Kubernetes](#kubernetes-auth-method-instructions) ci-dessus et la [documentation officielle de la méthode d'authentification Kubernetes de HashiCorp Vault][3005] pour plus d'informations.
+
+##### Check d'intégration {#integration-check-8}
+
+```yaml
+datadog:
+  secretBackend:
+    type: "hashicorp.vault"
+    config:
+      vault_address: "https://myvaultaddress.net"
+      vault_session:
+        vault_auth_type: kubernetes
+        vault_kubernetes_role: "<VAULT_ROLE>"
+        vault_kubernetes_mount_path: "auth/kubernetes/login"
+    enableGlobalPermissions: true
+  confd:
+  # This is an example
+    <INTEGRATION_NAME>.yaml: |-
+      ad_identifiers:
+        - <SHORT_IMAGE>
+      instances:
+        - [...]
+          password: "ENC[/Datadog/Production;apikey]"
+```
+
+##### Check de cluster : sans exécuteurs de check de cluster activés {#cluster-check-without-cluster-check-runners-enabled-8}
+
+```yaml
+datadog:
+  secretBackend:
+    type: "hashicorp.vault"
+    config:
+      vault_address: "https://myvaultaddress.net"
+      vault_session:
+        vault_auth_type: kubernetes
+        vault_kubernetes_role: "<VAULT_ROLE>"
+        vault_kubernetes_mount_path: "auth/kubernetes/login"
+    enableGlobalPermissions: true
+clusterAgent:
+  confd:
+    # This is an example
+    <INTEGRATION_NAME>.yaml: |-
+      cluster_check: true
+      instances:
+        - [...]
+          password: "ENC[/Datadog/Production;apikey]"
+```
+
+##### Check de cluster : avec les exécuteurs de check de cluster activés {#cluster-check-with-cluster-check-runners-enabled-8}
+
+```yaml
+datadog:
+  secretBackend:
+    type: "hashicorp.vault"
+    config:
+      vault_address: "https://myvaultaddress.net"
+      vault_session:
+        vault_auth_type: kubernetes
+        vault_kubernetes_role: "<VAULT_ROLE>"
+        vault_kubernetes_mount_path: "auth/kubernetes/login"
+    enableGlobalPermissions: true
+clusterAgent:
+  confd:
+  # This is an example
+    <INTEGRATION_NAME>.yaml: |-
+      cluster_check: true
+      instances:
+        - [...]
+          password: "ENC[/Datadog/Production;apikey]"
+clusterChecksRunner:
+  enabled: true
+```
+
+{{% /tab %}}
+
+{{% tab "Opérateur" %}}
+
+Configurez Datadog Agent pour utiliser HashiCorp Vault afin de résoudre les secrets avec Datadog Operator en utilisant la configuration suivante. Ceci utilise la méthode d'authentification `kubernetes` de Vault, qui repose sur le jeton ServiceAccount automatiquement monté de l'Agent, donc aucun RBAC Kubernetes ou annotation supplémentaire n'est requis pour l'Agent. Vault lui-même a besoin d'autorisations RBAC pour valider ce jeton ; consultez les [instructions de la méthode d'authentification Kubernetes](#kubernetes-auth-method-instructions) ci-dessus.
+
+**Remarque** : les champs natifs `secretBackend` nécessitent Datadog Operator v1.29.0+. Dans votre serveur Vault, activez la méthode d'authentification `kubernetes` et liez `vault_kubernetes_role` au nom du ServiceAccount et à l'espace de noms de l'Agent. Consultez les [instructions de la méthode d'authentification Kubernetes](#kubernetes-auth-method-instructions) ci-dessus et la [documentation officielle de la méthode d'authentification Kubernetes de HashiCorp Vault][3005] pour plus d'informations.
+
+##### Check de l'intégration {#integration-check-9}
+
+```yaml
+apiVersion: datadoghq.com/v2alpha1
+kind: DatadogAgent
+metadata:
+  name: datadog
+spec:
+  [...]
+  global:
+    secretBackend:
+      type: "hashicorp.vault"
+      config:
+        vault_address: "https://myvaultaddress.net"
+        vault_session:
+          vault_auth_type: kubernetes
+          vault_kubernetes_role: "<VAULT_ROLE>"
+          vault_kubernetes_mount_path: "auth/kubernetes/login"
+  override:
+    nodeAgent:
+      extraConfd:
+        configDataMap:
+        # This is an example
+          <INTEGRATION_NAME>.yaml: |-
+            ad_identifiers:
+              - <SHORT_IMAGE>
+            instances:
+              - [...]
+                password: "ENC[/Datadog/Production;apikey]"
+```
+
+##### Check de cluster : sans exécuteurs de check de cluster activés {#cluster-check-without-cluster-check-runners-enabled-9}
+
+```yaml
+apiVersion: datadoghq.com/v2alpha1
+kind: DatadogAgent
+metadata:
+  name: datadog
+spec:
+  [...]
+  global:
+    secretBackend:
+      type: "hashicorp.vault"
+      config:
+        vault_address: "https://myvaultaddress.net"
+        vault_session:
+          vault_auth_type: kubernetes
+          vault_kubernetes_role: "<VAULT_ROLE>"
+          vault_kubernetes_mount_path: "auth/kubernetes/login"
+  override:
+    clusterAgent:
+      extraConfd:
+        configDataMap:
+        # This is an example
+          <INTEGRATION_NAME>.yaml: |-
+            cluster_check: true
+            instances:
+              - [...]
+                password: "ENC[/Datadog/Production;apikey]"
+```
+
+##### Check de cluster : avec exécuteurs de check de cluster activés {#cluster-check-with-cluster-check-runners-enabled-9}
+
+```yaml
+apiVersion: datadoghq.com/v2alpha1
+kind: DatadogAgent
+metadata:
+  name: datadog
+spec:
+  [...]
+  global:
+    secretBackend:
+      type: "hashicorp.vault"
+      config:
+        vault_address: "https://myvaultaddress.net"
+        vault_session:
+          vault_auth_type: kubernetes
+          vault_kubernetes_role: "<VAULT_ROLE>"
+          vault_kubernetes_mount_path: "auth/kubernetes/login"
+  features:
+    clusterChecks:
+      useClusterChecksRunners: true
+  override:
+    clusterAgent:
+      extraConfd:
+        configDataMap:
+        # This is an example
+          <INTEGRATION_NAME>.yaml: |-
+            cluster_check: true
+            instances:
+              - [...]
+                password: "ENC[/Datadog/Production;apikey]"
+```
+
+**Sinon**, vous pouvez utiliser les variables d'environnement `DD_SECRET_BACKEND_TYPE` et `DD_SECRET_BACKEND_CONFIG` au lieu des champs natifs `spec.global.secretBackend.type` et `spec.global.secretBackend.config`. Par exemple : `DD_SECRET_BACKEND_TYPE="hashicorp.vault"` et `DD_SECRET_BACKEND_CONFIG='{"vault_address":"https://myvaultaddress.net","vault_session":{"vault_auth_type":"kubernetes","vault_kubernetes_role":"<VAULT_ROLE>","vault_kubernetes_mount_path":"auth/kubernetes/login"}}'`.
+
+{{% /tab %}}
+{{< /tabs >}}
 
 {{% /collapse-content %}}
 
@@ -1134,22 +1519,25 @@ Configurez le Datadog Agent pour utiliser les Secrets Kubernetes avec Helm :
 datadog:
   apiKey: "placeholder-will-be-overridden"
 
+  secretBackend:
+    type: "k8s.secrets"
+
   env:
-  - name: DD_SECRET_BACKEND_TYPE
-    value: "k8s.secrets"
   - name: DD_API_KEY
     value: "ENC[secrets-ns/dd-api-key;api_key]"
 ```
 
 **Remarque :** Un espace réservé `apiKey` est requis pour la validation du chart Helm lors de l'utilisation du backend de secrets pour résoudre la clé d'API. La variable d'environnement `DD_API_KEY` la remplace. Vous devez créer manuellement le RBAC (Role + RoleBinding) pour chaque Kubernetes namespace contenant des secrets. Pour plus d'informations, consultez la section [Configuration RBAC](#rbac-setup).
 
-**Alternativement**, avec le chart Helm v3.171.0+ et l'Agent v7.70+, vous pouvez utiliser le champ natif `datadog.secretBackend.type` au lieu des variables d'environnement.
+**Sinon**, vous pouvez utiliser la variable d'environnement `DD_SECRET_BACKEND_TYPE` au lieu du champ natif `datadog.secretBackend.type`.
 
 {{% /tab %}}
 
 {{% tab "Opérateur" %}}
 
-Configurez le Datadog Agent pour utiliser les Secrets Kubernetes avec le Datadog Operator :
+Configurez Datadog Agent pour utiliser les Secrets Kubernetes avec Datadog Operator :
+
+**Remarque** : Les champs natifs `secretBackend` nécessitent Datadog Operator v1.25.0+.
 
 ```yaml
 apiVersion: datadoghq.com/v2alpha1
@@ -1160,19 +1548,19 @@ spec:
   global:
     credentials:
       apiKey: "placeholder-will-be-overridden"
+    secretBackend:
+      type: "k8s.secrets"
 
   override:
     nodeAgent:
       env:
-      - name: DD_SECRET_BACKEND_TYPE
-        value: "k8s.secrets"
       - name: DD_API_KEY
         value: "ENC[secrets-ns/dd-api-key;api_key]"
 ```
 
-**Remarque :** Une clé API d'espace réservé satisfait la validation de l'Opérateur lors de l'utilisation du backend de secrets pour résoudre la clé d'API. La variable d'environnement `DD_API_KEY` la remplace. Vous devez créer manuellement le RBAC (Role + RoleBinding) pour chaque Kubernetes namespace contenant des secrets. Pour plus d'informations, consultez la section [Configuration RBAC](#rbac-setup).
+**Remarque :** Une clé d'API d'espace réservé satisfait la validation de l'Opérateur lors de l'utilisation du backend de secrets pour résoudre la clé d'API. La variable d'environnement `DD_API_KEY` la remplace. Vous devez créer manuellement le RBAC (Role + RoleBinding) pour chaque Kubernetes namespace contenant des secrets. Pour plus d'informations, consultez la section [Configuration RBAC](#rbac-setup).
 
-**Alternativement**, avec Datadog Operator v1.25.0+ et l'Agent v7.70+, vous pouvez utiliser le champ natif `spec.global.secretBackend.type` au lieu des variables d'environnement.
+**Alternativement**, vous pouvez utiliser la variable d'environnement `DD_SECRET_BACKEND_TYPE` au lieu du champ natif `spec.global.secretBackend.type`.
 
 {{% /tab %}}
 {{< /tabs >}}
@@ -1193,32 +1581,37 @@ secret_backend_config:
 
 {{% tab "Helm" %}}
 
+**Remarque** : Les champs natifs `secretBackend` nécessitent le chart Helm v3.171.0+.
+
 ```yaml
 datadog:
-  env:
-  - name: DD_SECRET_BACKEND_TYPE
-    value: "k8s.secrets"
-  - name: DD_SECRET_BACKEND_CONFIG
-    value: '{"token_path":"/custom/path/to/token","ca_path":"/custom/path/to/ca.crt"}'
+  secretBackend:
+    type: "k8s.secrets"
+    config:
+      token_path: /custom/path/to/token
+      ca_path: /custom/path/to/ca.crt
+    enableGlobalPermissions: true
 ```
 
-**Alternativement**, avec le chart Helm v3.171.0+, vous pouvez utiliser : `datadog.secretBackend.type: "k8s.secrets"` et `datadog.secretBackend.config` avec les clés `token_path` et `ca_path`.
+**Alternativement**, vous pouvez utiliser les variables d'environnement `DD_SECRET_BACKEND_TYPE` et `DD_SECRET_BACKEND_CONFIG` au lieu des champs natifs `datadog.secretBackend.type` et `datadog.secretBackend.config`.
 
 {{% /tab %}}
 
 {{% tab "Opérateur" %}}
 
+**Remarque** : Les champs natifs `secretBackend` nécessitent Datadog Operator v1.25.0+.
+
 ```yaml
-override:
-  nodeAgent:
-    env:
-    - name: DD_SECRET_BACKEND_TYPE
-      value: "k8s.secrets"
-    - name: DD_SECRET_BACKEND_CONFIG
-      value: '{"token_path":"/custom/path/to/token","ca_path":"/custom/path/to/ca.crt"}'
+spec:
+  global:
+    secretBackend:
+      type: "k8s.secrets"
+      config:
+        token_path: /custom/path/to/token
+        ca_path: /custom/path/to/ca.crt
 ```
 
-**Alternativement**, avec Datadog Operator v1.25.0+, vous pouvez utiliser : `spec.global.secretBackend.type: "k8s.secrets"` et `spec.global.secretBackend.config` avec les clés `token_path` et `ca_path`.
+**Sinon**, vous pouvez utiliser les variables d'environnement `DD_SECRET_BACKEND_TYPE` et `DD_SECRET_BACKEND_CONFIG` au lieu des champs natifs `spec.global.secretBackend.type` et `spec.global.secretBackend.config`.
 
 {{% /tab %}}
 {{< /tabs >}}
@@ -1239,32 +1632,35 @@ secret_backend_config:
 
 {{% tab "Helm" %}}
 
+**Remarque** : Les champs natifs `secretBackend` nécessitent le chart Helm v3.171.0+.
+
 ```yaml
 datadog:
-  env:
-  - name: DD_SECRET_BACKEND_TYPE
-    value: "k8s.secrets"
-  - name: DD_SECRET_BACKEND_CONFIG
-    value: '{"api_server":"https://{KUBERNETES_SERVICE_HOST}:{KUBERNETES_SERVICE_PORT}"}'
+  secretBackend:
+    type: "k8s.secrets"
+    config:
+      api_server: https://{KUBERNETES_SERVICE_HOST}:{KUBERNETES_SERVICE_PORT}
+    enableGlobalPermissions: true
 ```
 
-**Alternativement**, avec le chart Helm v3.171.0+, vous pouvez utiliser : `datadog.secretBackend.type: "k8s.secrets"` et `datadog.secretBackend.config` avec la clé `api_server`.
+**Alternativement**, vous pouvez utiliser les variables d'environnement `DD_SECRET_BACKEND_TYPE` et `DD_SECRET_BACKEND_CONFIG` au lieu des champs natifs `datadog.secretBackend.type` et `datadog.secretBackend.config`.
 
 {{% /tab %}}
 
 {{% tab "Opérateur" %}}
 
+**Remarque** : Les champs natifs `secretBackend` nécessitent Datadog Operator v1.25.0+.
+
 ```yaml
-override:
-  nodeAgent:
-    env:
-    - name: DD_SECRET_BACKEND_TYPE
-      value: "k8s.secrets"
-    - name: DD_SECRET_BACKEND_CONFIG
-      value: '{"api_server":"https://{KUBERNETES_SERVICE_HOST}:{KUBERNETES_SERVICE_PORT}"}'
+spec:
+  global:
+    secretBackend:
+      type: "k8s.secrets"
+      config:
+        api_server: https://{KUBERNETES_SERVICE_HOST}:{KUBERNETES_SERVICE_PORT}
 ```
 
-**Alternativement**, avec Datadog Operator v1.25.0+, vous pouvez utiliser : `spec.global.secretBackend.type: "k8s.secrets"` et `spec.global.secretBackend.config` avec la clé `api_server`.
+**Sinon**, vous pouvez utiliser les variables d'environnement `DD_SECRET_BACKEND_TYPE` et `DD_SECRET_BACKEND_CONFIG` au lieu des champs natifs `spec.global.secretBackend.type` et `spec.global.secretBackend.config`.
 
 {{% /tab %}}
 {{< /tabs >}}
@@ -1467,9 +1863,72 @@ secret_backend_config:
 
 - Les chemins relatifs dans `ENC[]` sont résolus par rapport à `secrets_path` (par ex., `ENC[dd_api_key]` avec `secret_path: /path/to/secrets` sera résolu en `/path/to/secrets/dd_api_key`)
 - Les chemins absolus dans `ENC[]` doivent se trouver dans `secrets_path` (par ex., `ENC[/path/to/secrets/dd_api_key]` avec `secret_path: /path/to/secrets` fonctionnera)
-- Les tentatives de parcours de répertoire (par ex. `ENC[../etc/passwd]`) sont bloquées et échoueront avec le message « path outside allowed directory »
+- Les tentatives de parcours de répertoire (par ex. `ENC[../etc/passwd]`) sont bloquées et échoueront avec le message « path outside allowed directory »
 
 **Remarque :** Certains outils ajoutent automatiquement des sauts de ligne lors de l'exportation de secrets vers des fichiers. Consultez [Supprimer les sauts de ligne de fin](#remove-trailing-line-breaks) pour savoir comment gérer cela.
+
+{{% /tab %}}
+{{< /tabs >}}
+
+##### Déploiement avec Helm ou Datadog Operator {#deploying-with-helm-or-the-datadog-operator}
+
+Pour utiliser un backend de secrets basé sur des fichiers (`file.json`, `file.yaml` ou `file.text`) avec Helm ou Datadog Operator, montez le fichier de secrets dans chaque composant Agent qui le résout. Les exemples suivants le montent uniquement dans l'Agent de nœud. Si le Cluster Agent ou le Cluster Checks Runner contient une valeur `ENC[]`, montez le même volume dans ce composant. Remplacez `file.yaml` ou `file.text` et la clé de configuration correspondante (`file_path` ou `secrets_path`) selon les besoins.
+
+{{< tabs >}}
+{{% tab "Helm" %}}
+
+```yaml
+datadog:
+  secretBackend:
+    type: "file.json"
+    config:
+      file_path: /etc/secret-volume/secret.json
+    enableGlobalPermissions: true
+agents:
+  volumes:
+    - name: secret-volume
+      secret:
+        secretName: <SECRET_NAME>
+  volumeMounts:
+    - name: secret-volume
+      mountPath: /etc/secret-volume
+      readOnly: true
+```
+
+**Alternativement**, vous pouvez utiliser les variables d'environnement `DD_SECRET_BACKEND_TYPE` et `DD_SECRET_BACKEND_CONFIG` au lieu des champs natifs `datadog.secretBackend.type` et `datadog.secretBackend.config`.
+
+{{% /tab %}}
+
+{{% tab "Opérateur" %}}
+
+**Remarque** : Les champs natifs `secretBackend` nécessitent Datadog Operator v1.25.0+.
+
+```yaml
+apiVersion: datadoghq.com/v2alpha1
+kind: DatadogAgent
+metadata:
+  name: datadog
+spec:
+  global:
+    secretBackend:
+      type: "file.json"
+      config:
+        file_path: /etc/secret-volume/secret.json
+  override:
+    nodeAgent:
+      volumes:
+        - name: secret-volume
+          secret:
+            secretName: <SECRET_NAME>
+      containers:
+        agent:
+          volumeMounts:
+            - name: secret-volume
+              mountPath: /etc/secret-volume
+              readOnly: true
+```
+
+**Sinon**, vous pouvez utiliser les variables d'environnement `DD_SECRET_BACKEND_TYPE` et `DD_SECRET_BACKEND_CONFIG` au lieu des champs natifs `spec.global.secretBackend.type` et `spec.global.secretBackend.config`.
 
 {{% /tab %}}
 {{< /tabs >}}
@@ -1633,7 +2092,7 @@ Pour les environnements conteneurisés, les images de conteneur du Datadog Agent
 {{< tabs >}}
 {{% tab "Datadog Operator" %}}
 
-Pour utiliser cet exécutable avec le Datadog Operator, configurez-le comme suit :
+Pour utiliser cet exécutable avec Datadog Operator, configurez-le comme suit :
 
 ```yaml
 apiVersion: datadoghq.com/v2alpha1
@@ -1648,7 +2107,7 @@ spec:
 {{% /tab %}}
 {{% tab "Helm" %}}
 
-Pour utiliser cet exécutable avec le chart Helm, définissez-le comme suit :
+Pour utiliser cet exécutable avec le chart Helm, définissez-le comme suit :
 
 ```yaml
 datadog:
@@ -1703,7 +2162,7 @@ Les [secrets Docker swarm][3] sont montés dans le dossier `/run/secrets`. Par e
 
 #### Exemple : Lecture d'un secret Kubernetes entre différents espaces de nommage {#example-reading-a-kubernetes-secret-across-namespaces}
 
-Si vous souhaitez que l'Agent lise un Secret provenant d'un espace de nommage différent, utilisez le préfixe `k8s_secret@`. Exemple :
+Si vous souhaitez que l'Agent lise un Secret provenant d'un espace de nommage différent, utilisez le préfixe `k8s_secret@`. Par exemple :
 
 ```
 password: ENC[k8s_secret@database/database-secret/password]
@@ -1727,7 +2186,7 @@ spec:
         secrets:
         - "database-secret"
 ```
-***Remarque*** : Chaque espace de nommage dans la liste des rôles doit également être configuré dans la variable d'environnement `WATCH_NAMESPACE` ou `DD_AGENT_WATCH_NAMESPACE` sur le déploiement du Datadog Operator.
+***Remarque*** : Chaque espace de nommage dans la liste des rôles doit également être configuré dans la variable d'environnement `WATCH_NAMESPACE` ou `DD_AGENT_WATCH_NAMESPACE` sur le déploiement de Datadog Operator.
 {{% /tab %}}
 {{% tab "Helm" %}}
 
@@ -1908,7 +2367,7 @@ Sur Windows, votre exécutable doit :
 {{% /tab %}}
 {{< /tabs >}}
 
-**Remarque** : Votre exécutable partage les mêmes variables d'environnement que l'Agent.
+**Remarque** : Votre exécutable partage les mêmes variables d'environnement que l'Agent.
 
 ## Actualisation des secrets au moment de l'exécution {#refreshing-secrets-at-runtime}
 
@@ -1928,10 +2387,10 @@ Ou déclenchez une actualisation manuellement :
 datadog-agent secret refresh
 ```
 
-### Actualisation de la clé API/APP {#apiapp-key-refresh}
-Les clés API/APP récupérées en tant que secrets prennent en charge l'actualisation au moment de l'exécution.
+### Actualisation de la clé d'API/APP {#apiapp-key-refresh}
+Les clés d'API/APP récupérées en tant que secrets prennent en charge l'actualisation au moment de l'exécution.
 
-Vous pouvez activer cette fonctionnalité en définissant `secret_refresh_interval` (en secondes) dans `datadog.yaml` :
+Vous pouvez activer cette fonctionnalité en définissant `secret_refresh_interval` (en secondes) dans `datadog.yaml` :
 
 ```yaml
 api_key: ENC[<secret_handle>]
@@ -1946,7 +2405,7 @@ et à chaque intervalle par la suite.
 Pour éviter tout downtime, n'invalidez les anciennes clés qu'une fois que l'ensemble de votre parc a récupéré les clés mises à jour. Vous pouvez suivre l'utilisation
 des clés sur la page [Gestion du parc](https://app.datadoghq.com/fleet).
 
-Vous pouvez désactiver ce comportement en définissant :
+Vous pouvez désactiver ce comportement en définissant :
 
 ```yaml
 secret_refresh_scatter: false
@@ -1998,8 +2457,8 @@ secret_refresh_on_api_key_failure_interval: 10
 
 Ce paramètre est compatible avec `secret_refresh_interval`.
 
-### Activer le rafraîchissement du collecteur DDOT{#enabling-ddot-collector-refresh}
-Si vous utilisez le [collecteur DDOT][6] et souhaitez activer le rafraîchissement API/APP, vous devez ajouter la configuration supplémentaire suivante à votre fichier `datadog.yaml` :
+### Activation de l'actualisation du collecteur de l'Agent {#enabling-ddot-collector-refresh}
+Si vous utilisez le [collecteur de l'Agent][6], le collecteur OpenTelemetry qui s'exécute parallèlement au Datadog Agent en tant que processus distinct, et que vous souhaitez activer l'actualisation API/APP, vous devez ajouter la configuration supplémentaire suivante à votre fichier `datadog.yaml` :
 
 ```
 agent_ipc:
@@ -2007,7 +2466,7 @@ agent_ipc:
   config_refresh_interval: 3600
 ```
 
-Cela garantit que le collecteur DDOT reste synchronisé avec l'Agent après le rafraîchissement des secrets. Tout comme l'Agent vérifie périodiquement l'état de sa configuration, le collecteur DDOT utilise ce paramètre pour vérifier régulièrement les valeurs mises à jour provenant de l'Agent.
+Cela permet de maintenir le collecteur de l'Agent synchronisé avec l'Agent après l'actualisation des secrets. Tout comme l'Agent vérifie périodiquement l'état de sa configuration, le collecteur de l'Agent utilise ce paramètre pour vérifier régulièrement les valeurs mises à jour provenant de l'Agent.
 
 ## Dépannage {#troubleshooting}
 
@@ -2020,7 +2479,7 @@ Sous Linux, la commande affiche le mode de fichier, le propriétaire et le group
 {{< tabs >}}
 {{% tab "Linux" %}}
 
-Exemple sous Linux :
+Exemple sous Linux :
 
 ```sh
 datadog-agent secret
@@ -2044,7 +2503,7 @@ Secrets handle decrypted:
 {{% /tab %}}
 {{% tab "Windows" %}}
 
-Exemple sous Windows (en tant qu'administrateur PowerShell)  :
+Exemple sous Windows (en tant qu'administrateur PowerShell)  :
 
 ```powershell
 PS C:\> & "$env:ProgramFiles\Datadog\Datadog Agent\bin\agent.exe" secret
@@ -2079,7 +2538,7 @@ Secrets handle decrypted:
 
 ### Voir les configurations après l'injection des secrets{#seeing-configurations-after-secrets-were-injected}
 
-Pour voir rapidement comment les configurations de check sont résolues, vous pouvez utiliser la commande `configcheck` :
+Pour voir rapidement comment les configurations de check sont résolues, vous pouvez utiliser la commande `configcheck` :
 
 ```shell
 sudo -u dd-agent -- datadog-agent configcheck
@@ -2103,11 +2562,11 @@ password: <obfuscated_password2>
 ===
 ```
 
-**Remarque** : L'Agent doit être [redémarré][7] pour prendre en compte les modifications apportées aux fichiers de configuration.
+**Remarque** : L'Agent doit être [redémarré][7] pour prendre en compte les modifications apportées aux fichiers de configuration.
 
 ### Débogage de votre secret_backend_command {#debugging-your-secret-backend-command}
 
-Pour tester une commande ou la déboguer en dehors de l'Agent, vous pouvez reproduire la façon dont l'Agent l'exécute :
+Pour tester une commande ou la déboguer en dehors de l'Agent, vous pouvez reproduire la façon dont l'Agent l'exécute :
 
 {{< tabs >}}
 {{% tab "Linux" %}}
@@ -2126,22 +2585,22 @@ L'utilisateur `dd-agent` est créé lors de l'installation du Datadog Agent.
 
 Les erreurs suivantes indiquent qu'il manque quelque chose dans votre configuration.
 
-1. Si un groupe ou un utilisateur autre que celui requis dispose de droits sur l'exécutable, une erreur similaire à la suivante est consignée :
+1. Si un groupe ou un utilisateur autre que celui requis dispose de droits sur l'exécutable, une erreur similaire à la suivante est consignée :
    ```
    error while decrypting secrets in an instance: Invalid executable 'C:\decrypt.exe': other users/groups than LOCAL_SYSTEM, Administrators or ddagentuser have rights on it
    ```
 
-2. Si `ddagentuser` ne dispose pas des droits de lecture et d'exécution sur le fichier, une erreur similaire est consignée :
+2. Si `ddagentuser` ne dispose pas des droits de lecture et d'exécution sur le fichier, une erreur similaire est consignée :
    ```
    error while decrypting secrets in an instance: could not query ACLs for C:\decrypt.exe
    ```
 
-3. Votre exécutable doit être une application Win32 valide. Si ce n'est pas le cas, l'erreur suivante est consignée :
+3. Votre exécutable doit être une application Win32 valide. Si ce n'est pas le cas, l'erreur suivante est consignée :
    ```
    error while running 'C:\decrypt.py': fork/exec C:\decrypt.py: %1 is not a valid Win32 application.
    ```
 
-Datadog propose un [script Powershell][9] pour vous aider à définir les autorisations correctes sur votre exécutable. Exemple d'utilisation :
+Datadog propose un [script Powershell][9] pour vous aider à définir les autorisations correctes sur votre exécutable. Exemple d'utilisation :
 
 ```powershell
 .\Set-SecretPermissions.ps1 -SecretBinaryPath C:\secrets\decrypt_secrets.exe
@@ -2178,15 +2637,15 @@ Cela signifie que votre exécutable peut fonctionner avec votre utilisateur par 
 
 Pour tester votre exécutable dans les mêmes conditions que l'Agent, mettez à jour le mot de passe du `ddagentuser` sur votre machine de développement. De cette façon, vous pouvez vous authentifier en tant que `ddagentuser` et exécuter votre exécutable dans le même contexte que celui de l'Agent.
 
-Pour ce faire, suivez ces étapes :
+Pour ce faire, suivez ces étapes :
 
 1. Supprimez `ddagentuser` de la liste `Local Policies/User Rights Assignement/Deny Log on locally` dans le `Local Security Policy`.
-2. Définissez un nouveau mot de passe pour `ddagentuser` (car celui généré lors de l'installation n'est jamais enregistré nulle part). Dans PowerShell, exécutez :
+2. Définissez un nouveau mot de passe pour `ddagentuser` (car celui généré lors de l'installation n'est jamais enregistré nulle part). Dans PowerShell, exécutez :
     ```powershell
     $user = [ADSI]"WinNT://./ddagentuser";
     $user.SetPassword("a_new_password")
     ```
-3. Mettez à jour le mot de passe à utiliser par le service `DatadogAgent` dans le Gestionnaire de contrôle des services. Dans PowerShell, exécutez :
+3. Mettez à jour le mot de passe à utiliser par le service `DatadogAgent` dans le Gestionnaire de contrôle des services. Dans PowerShell, exécutez :
     ```powershell
     sc.exe config DatadogAgent password= "a_new_password"
     ```
@@ -2194,7 +2653,7 @@ Pour ce faire, suivez ces étapes :
 Vous pouvez maintenant vous connecter en tant que `ddagentuser` pour tester votre exécutable. Datadog dispose d'un [script Powershell][10] pour vous aider à tester votre
 exécutable en tant qu'autre utilisateur. Il change de contexte utilisateur et imite la façon dont l'Agent exécute votre exécutable.
 
-Exemple d'utilisation :
+Exemple d'utilisation :
 
 ```powershell
 .\secrets_tester.ps1 -user ddagentuser -password a_new_password -executable C:\path\to\your\executable.exe -payload '{"version": "1.0", "secrets": ["secret_ID_1", "secret_ID_2"]}'
@@ -2232,7 +2691,7 @@ kubectl auth can-i get secret/<SECRET_NAME> -n <SECRET_NAMESPACE> --as system:se
 
 Considérez l'exemple précédent de [Secrets Kubernetes](#example-reading-a-kubernetes-secret-across-namespaces), où le Secret `Secret:database-secret` existe dans le `Namespace: database`, et le Compte de service `ServiceAccount:datadog-agent` existe dans le `Namespace: default`.
 
-Pour cet exemple, utilisez la commande suivante :
+Pour cet exemple, utilisez la commande suivante :
 
 ```
 kubectl auth can-i get secret/database-secret -n database --as system:serviceaccount:default:datadog-agent
@@ -2246,7 +2705,7 @@ Certains outils de gestion des secrets ajoutent automatiquement un saut de ligne
 
 ### Variables d'Autodiscovery dans secret handles {#autodiscovery-variables-in-secret-handles}
 
-Il est également possible d'utiliser des variables [Autodiscovery][1] dans secret handles. L'Agent résout ces variables avant de résoudre le secret. Exemple :
+Il est également possible d'utiliser des variables [Autodiscovery][1] dans secret handles. L'Agent résout ces variables avant de résoudre le secret. Par exemple :
 
 ```
 instances:
@@ -2262,7 +2721,7 @@ instances:
 [1]: /fr/agent/kubernetes/integrations/
 [2]: https://kubernetes.io/docs/tasks/inject-data-application/distribute-credentials-secure/#create-a-pod-that-has-access-to-the-secret-data-through-a-volume
 [3]: https://docs.docker.com/engine/swarm/secrets/
-[6]: /fr/opentelemetry/setup/ddot_collector/
+[6]: /fr/opentelemetry/setup/agent/#agents-collector
 [7]: /fr/agent/configuration/agent-commands/#restart-the-agent
 [8]: /fr/agent/configuration/agent-configuration-files/
 <!-- Links in tabs are scoped inside shortcodes, collapse-content links are not scoped -->
@@ -2270,17 +2729,17 @@ instances:
 [1000]: https://docs.aws.amazon.com/secretsmanager/latest/userguide/intro.html
 [1001]: https://docs.aws.amazon.com/systems-manager/latest/userguide/systems-manager-parameter-store.html
 [1006]: https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_use_switch-role-ec2_instance-profiles.html
-[1007]: https://docs.aws.amazon.com/sdkref/latest/guide/standardized-credentials.html
 
 <!-- Azure KeyVault Links -->
 [2000]: https://docs.microsoft.com/en-us/Azure/key-vault/secrets/quick-create-portal
-[2001]: https://learn.microsoft.com/en-us/azure/developer/go/azure-sdk-authentication
 
 <!-- HashiCorp Vault Links -->
 [3000]: https://learn.hashicorp.com/tutorials/vault/static-secrets
 [3001]: https://developer.hashicorp.com/
 [3003]: https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_use_switch-role-ec2_instance-profiles.html
 [3004]: https://developer.hashicorp.com/vault/docs/auth/aws#iam-authentication-inferences
+[3005]: https://developer.hashicorp.com/vault/docs/auth/kubernetes
+[3006]: https://developer.hashicorp.com/vault/docs/platform/k8s/helm
 
 <!-- File Backend Links (JSON/YAML) -->
 [4001]: https://en.wikipedia.org/wiki/JSON

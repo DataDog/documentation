@@ -3,9 +3,10 @@ disable_toc: true
 private: true
 title: Guides sur la sécurité
 ---
-{{< whatsnext desc="Guides généraux :" >}}
+{{< whatsnext desc="Guides généraux :" >}}
     {{< nextlink href="/security/guide/aws_fargate_config_guide" >}}Guide de configuration AWS Fargate pour Datadog Security{{< /nextlink >}}
     {{< nextlink href="/security/guide/byoti_guide" >}}Apportez votre propre renseignement sur les menaces{{< /nextlink >}}
+    {{< nextlink href="/security/guide/weekly_digest_to_scheduled_reports" >}}Migrer du bulletin Security hebdomadaire vers les rapports planifiés{{< /nextlink >}}
 {{< /whatsnext >}}
 
 {{< whatsnext desc="Référence :" >}}
@@ -21,7 +22,6 @@ title: Guides sur la sécurité
     {{< nextlink href="/security/cloud_siem/guide/azure-config-guide-for-cloud-siem/" >}}Guide de configuration Azure pour Cloud SIEM{{< /nextlink >}}
     {{< nextlink href="security/cloud_siem/guide/monitor-authentication-logs-for-security-threats" >}}Surveillance des logs d'authentification pour identifier les menaces de sécurité{{< /nextlink >}}
     {{< nextlink href="/security/cloud_siem/guide/customize-which-logs-cloud-siem-analyzes/" >}}Personnalisez les logs analysés par Cloud SIEM{{< /nextlink >}}
-    {{< nextlink href="/security/cloud_siem/guide/ingest-stix-threat-intelligence/" >}}Ingérez des renseignements sur les menaces STIX{{< /nextlink >}}
 {{< /whatsnext >}}
 
 {{< whatsnext desc="Guides Code Security :" >}}

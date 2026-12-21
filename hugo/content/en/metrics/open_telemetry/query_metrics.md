@@ -64,26 +64,63 @@ To provide clarity when querying, the metric source and equivalent metrics are d
 
 ## View detailed mappings
 
-For a comprehensive view of how specific OTel and Datadog metrics relate, check the Metrics Summary page:
+For a comprehensive view of how specific OTel and Datadog metrics relate, check the Metrics Catalog page:
 
-1. Navigate to [{{< ui >}}Metrics > Summary{{< /ui >}}][2].
+1. Navigate to the [Metrics Catalog][2].
 2. Search for a known Datadog or OTel metric.
 3. Open the {{< ui >}}Metric Details{{< /ui >}} side panel.
 
-Alternatively, click {{< ui >}}Edit in Metrics Summary{{< /ui >}} when inputting a metric in the query editor.
+Alternatively, click {{< ui >}}Edit in Metrics Catalog{{< /ui >}} when inputting a metric in the query editor.
 
 This panel displays metric mappings, including complex relationships. For example, it shows how `system.cpu.utilization` maps to multiple Datadog metrics like `system.cpu.idle`, `system.cpu.user`, and others.
 
-{{< img src="/metrics/otel/mappings.png" alt="Metrics Summary Details panel showing OTel and Datadog mappings" style="width:100%;" >}}
+{{< img src="/metrics/otel/mappings.png" alt="Metrics Catalog Details panel showing OTel and Datadog mappings" style="width:100%;" >}}
 
 You can also see the tag-based logic used for these mappings. Hover over an equivalent metric to see the specific conditions. For example, hovering over `system.cpu.idle` shows that it maps to `system.cpu.utilization` when `state=idle`, and the value is multiplied by 100.
 
 {{< img src="/metrics/otel/tooltip.png" alt="Hover-over tooltip showing tag-based mapping logic" style="width:100%;" >}}
+
+## Get accurate per-second views of OpenTelemetry counts
+
+Some Datadog metrics are stored as rates, while their OpenTelemetry equivalents are counts. For example, `runtime.dotnet.exceptions.count` is a rate and `dotnet.exceptions` is a count. With {{< ui >}}Combined telemetry{{< /ui >}}, count views such as `.as_count()` work for both. Per-second views of the Datadog metric name, such as `.as_rate()`, also need the export interval of each OpenTelemetry point.
+
+The Datadog exporter in the OpenTelemetry Collector and the DDOT Collector records this interval when you enable the `exporter.datadogexporter.InferIntervalForDeltaMetrics` feature gate. Enable it when:
+
+- Your applications export metrics with [delta temporality][4], or a `cumulativetodelta` processor runs before the Datadog exporter.
+- Every source exports a given metric at the same whole-second interval (for example, `OTEL_METRIC_EXPORT_INTERVAL=10000` on every service).
+
+<div class="alert alert-warning">This feature gate is disabled by default and applies to every delta metric the exporter sends. Datadog stores one interval per metric name for your organization. If several applications or Collectors send the same metric at different intervals, the stored interval can be wrong or keep changing, which makes per-second views unreliable.</div>
+
+- **OpenTelemetry Collector**:
+
+  ```shell
+  otelcol --config=config.yaml --feature-gates=exporter.datadogexporter.InferIntervalForDeltaMetrics
+  ```
+
+- **[DDOT Collector][5] (Helm `values.yaml`)**:
+
+  ```yaml
+  datadog:
+    otelCollector:
+      featureGates: exporter.datadogexporter.InferIntervalForDeltaMetrics
+  ```
+
+- **[DDOT Collector gateway][6] (Helm `values.yaml`)**:
+
+  ```yaml
+  otelAgentGateway:
+    featureGates: exporter.datadogexporter.InferIntervalForDeltaMetrics
+  ```
+
+The Datadog Agent's OTLP ingestion and the Datadog OTLP intake endpoint don't record this interval.
 
 ## Further reading
 
 {{< partial name="whats-next/whats-next.html" >}}
 
 [1]: https://app.datadoghq.com/metric/explorer
-[2]: https://app.datadoghq.com/metric/summary
+[2]: https://app.datadoghq.com/metric/catalog
 [3]: /dashboards/functions/telemetry_source/
+[4]: /opentelemetry/guide/otlp_delta_temporality/
+[5]: /opentelemetry/setup/ddot_collector/
+[6]: /opentelemetry/setup/agent/collector/kubernetes_gateway/

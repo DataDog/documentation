@@ -7,6 +7,7 @@ disable_toc: true
 {{< whatsnext desc="General Guides:" >}}
     {{< nextlink href="/security/guide/aws_fargate_config_guide" >}}AWS Fargate Configuration Guide for Datadog Security{{< /nextlink >}}
     {{< nextlink href="/security/guide/byoti_guide" >}}Bring Your Own Threat Intelligence{{< /nextlink >}}
+    {{< nextlink href="/security/guide/weekly_digest_to_scheduled_reports" >}}Migrate from the Weekly Security Digest to Scheduled Reports{{< /nextlink >}}
 {{< /whatsnext >}}
 
 {{< whatsnext desc="Reference:" >}}
@@ -22,7 +23,6 @@ disable_toc: true
     {{< nextlink href="/security/cloud_siem/guide/azure-config-guide-for-cloud-siem/" >}}Azure Configuration Guide for Cloud SIEM{{< /nextlink >}}
     {{< nextlink href="security/cloud_siem/guide/monitor-authentication-logs-for-security-threats" >}}Monitor Authentication Logs for Security Threats{{< /nextlink >}}
     {{< nextlink href="/security/cloud_siem/guide/customize-which-logs-cloud-siem-analyzes/" >}}Customize which logs Cloud SIEM analyzes{{< /nextlink >}}
-    {{< nextlink href="/security/cloud_siem/guide/ingest-stix-threat-intelligence/" >}}Ingest STIX Threat Intelligence{{< /nextlink >}}
 {{< /whatsnext >}}
 
 {{< whatsnext desc="Code Security Guides:" >}}

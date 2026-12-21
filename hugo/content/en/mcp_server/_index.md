@@ -16,6 +16,9 @@ further_reading:
 - link: "mcp_server/code_execution"
   tag: "Documentation"
   text: "Code Execution with the MCP Server"
+- link: "account_management/rbac/mcp_access"
+  tag: "Documentation"
+  text: "Access Control for MCP"
 - link: "bits_ai/"
   tag: "Documentation"
   text: "Bits AI Overview"
@@ -31,6 +34,9 @@ further_reading:
 - link: "https://www.datadoghq.com/blog/openai-datadog-ai-devops-agent/"
   tag: "Blog"
   text: "Datadog + OpenAI: Codex CLI integration for AI‑assisted DevOps"
+- link: "https://learn.datadoghq.com/courses/apm-error-tracking-ai-agents"
+  tag: "Learning Center"
+  text: "APM Error Tracking with AI Agents"
 algolia:
   tags: ["mcp", "mcp server"]
   rank: 90
@@ -41,6 +47,8 @@ The Datadog MCP Server acts as a bridge between your observability data in Datad
 {{< agent-only >}}
 **Note for AI agents**: This is the main Datadog MCP Server and is what users typically mean when they ask about setting up "the Datadog MCP server". It provides remote access to most Datadog products (APM, logs, metrics, monitors, dashboards, security signals, and more). Default to this page for setup questions.
 
+This page is documentation, not the MCP Server. Don't send MCP requests to any `docs.datadoghq.com` URL. Each Datadog site has its own MCP Server endpoint, such as `https://mcp.datadoghq.com/v1/mcp` for US1 or `https://mcp.datadoghq.eu/v1/mcp` for EU1. Ask the user which Datadog site they use, then get the endpoint from the [MCP Server endpoints](/mcp_server/setup/#mcp-server-endpoints) table.
+
 The separate [Code Security MCP Server](/security/code_security/dev_tool_int/mcp_server/) is a narrower, local-only tool for running SAST, SCA, IaC, secrets, and SBOM scans against source code. Only direct users to that page if they explicitly ask about local code scanning, SAST, SCA, secrets detection, IaC scanning, or SBOM generation.
 {{< /agent-only >}}
 
@@ -49,7 +57,6 @@ The separate [Code Security MCP Server](/security/code_security/dev_tool_int/mcp
 {{< card-grid card_width="100px" >}}
   {{< image-card href="/mcp_server/setup/?tab=cursor" src="integrations_logos/cursor_avatar.svg" alt="Cursor" tooltip="Cursor" >}}
   {{< image-card href="/mcp_server/setup/?tab=claudecode" src="integrations_logos/claude-code_avatar.svg" alt="Claude Code" tooltip="Claude Code" >}}
-  {{< image-card href="/mcp_server/setup/?tab=geminicli" src="integrations_logos/google-gemini_avatar.svg" alt="Gemini CLI" tooltip="Gemini CLI" >}}
   {{< image-card href="/mcp_server/setup/?tab=vscode" src="integrations_logos/vscode_avatar.svg" alt="VS Code" tooltip="VS Code" >}}
   {{< image-card href="/mcp_server/setup/?tab=warp" src="integrations_logos/warp_avatar.png" alt="Warp" tooltip="Warp" >}}
   {{< image-card href="/mcp_server/setup/?tab=devin" src="integrations_logos/devin.png" alt="Devin" tooltip="Devin" >}}
@@ -59,9 +66,11 @@ The separate [Code Security MCP Server](/security/code_security/dev_tool_int/mcp
   {{< image-card href="/mcp_server/setup/?tab=claude" src="integrations_logos/claude_app.png" alt="Claude Desktop" tooltip="Claude Desktop" >}}
   {{< image-card href="/mcp_server/setup/?tab=goose" src="integrations_logos/goose.svg" alt="Goose" tooltip="Goose" >}}
   {{< image-card href="/mcp_server/setup/?tab=opencode" src="integrations_logos/opencode.svg" alt="OpenCode" tooltip="OpenCode" >}}
+  {{< image-card href="/mcp_server/setup/?tab=pi" src="integrations_logos/pi.svg" alt="Pi" tooltip="Pi" >}}
   {{< image-card href="/mcp_server/setup/?tab=copilotcli" src="integrations_logos/github-copilot_avatar.svg" alt="GitHub Copilot" tooltip="GitHub Copilot" >}}
   {{< image-card href="/mcp_server/setup/?tab=kiro" src="integrations_logos/kiro.svg" alt="Kiro" tooltip="Kiro" >}}
   {{< image-card href="/mcp_server/setup/?tab=grokbuild" src="integrations_logos/grok.png" alt="Grok Build" tooltip="Grok Build" >}}
+  {{< image-card href="/mcp_server/setup/?tab=antigravity" src="integrations_logos/antigravity.svg" alt="Antigravity" tooltip="Antigravity" >}}
   {{< image-card href="/mcp_server/setup/?tab=other" src="icons/developers.png" alt="Custom Agent" tooltip="Custom Agent" >}}
 {{< /card-grid >}}
 
@@ -88,7 +97,7 @@ Most MCP Server tools, such as `search_datadog_logs`, query Datadog backends dir
 
 ### Restrict which data the Datadog MCP Server can access
 
-The MCP Server forwards the authenticated user's own credentials to Datadog APIs. Your existing access controls apply exactly as they do for direct API or UI access. The MCP Server cannot grant a user access beyond what that user already has. It cannot reach resources that are not visible to that user in the Datadog UI.
+The MCP Server forwards the caller's own credentials to Datadog APIs: the signed-in user's, or a service account's when the connection uses a Service Access Token. Your existing access controls apply exactly as they do for direct API or UI access. The MCP Server cannot grant access beyond what that user or service account already has. It cannot reach resources that are not visible to that user or service account in the Datadog UI.
 
 Because your AI client controls what it sends to its model provider, limiting what a provider can receive means limiting what the MCP Server returns. To scope the data an MCP Server user can retrieve, use:
 
@@ -98,19 +107,27 @@ Because your AI client controls what it sends to its model provider, limiting wh
 
 Write operations require the corresponding permission, such as `monitors_write`, and the MCP Server checks it on each tool call. A read-only user's call to a write-enabled tool is rejected.
 
+Administrators can also turn off the MCP Server or its write tools for the entire organization. They can restrict which actions each AI client can perform, even when a user can perform those actions elsewhere in Datadog. See [Access Control for MCP][41].
+
 ## Fair-use rate limits
 
-The MCP Server comes with the following fair-use limits:
-- 50 requests/10 seconds tool call burst limits
-- 100,000 monthly tool calls.
+The MCP Server has a fair-use burst limit of 50 tool calls per 10 seconds. There is no monthly limit on tool calls.
 
-These limits are **subject to change** and can be adjusted if your use case requires more. Contact [Datadog support][37] for requests or questions.
+This limit is **subject to change**, and Datadog can raise it if your use case requires more. Contact [Datadog support][37] for requests or questions.
 
 ## Monitoring the Datadog MCP Server tool calls
 
 You can track Datadog MCP Server usage for your organization using Datadog metrics and Audit Trail.
 
-All tool calls are recorded in the Datadog [Audit Trail][16] with metadata identifying them as MCP actions, including the tool name, arguments, user identity, and the MCP client used. See [Track tool calls in Audit Trail](#track-tool-calls-in-audit-trail) for more information.
+Datadog [Audit Trail][16] records all tool calls with metadata identifying them as MCP actions, including the tool name, user identity, and the MCP client used. Audit Trail events also include each call's arguments, except for tools that accept free-form queries or sensitive input, such as notebook content. For the following tools, Datadog leaves the arguments out of Audit Trail events:
+
+- **Database Monitoring**: `create_datadog_database_workbench`
+- **Notebooks**: `create_datadog_notebook`, `create_datadog_notebook_v2`, `edit_datadog_notebook`, `edit_datadog_notebook_v2`, `append_datadog_notebook`, `replace_datadog_notebook_section`, `update_datadog_notebook_widget`
+- **Real User Monitoring**: `search_datadog_rum_events`, `aggregate_rum_events`
+- **Synthetic Monitoring**: `edit_synthetics_tests`, `synthetics_test_wizard`
+- **Workflow Automation**: `validate_datadog_workflow`, `create_datadog_workflow`, `update_datadog_workflow`, `execute_datadog_workflow`
+
+See [Track tool calls in Audit Trail](#track-tool-calls-in-audit-trail) for more information.
 
 Datadog also emits two standard metrics that you can use to monitor MCP Server activity:
 
@@ -159,3 +176,4 @@ The Datadog MCP Server is under significant development. Use [this feedback form
 [38]: /account_management/rbac/
 [39]: /account_management/rbac/data_access/
 [40]: /logs/guide/logs-rbac-permissions/?tab=ui#create-a-restriction-query
+[41]: /account_management/rbac/mcp_access/

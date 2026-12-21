@@ -2,77 +2,65 @@
 aliases: null
 description: Les utilisateurs n'ayant pas accès à la solution RUM peuvent désormais
   prévisualiser des sessions, erreurs et données RUM depuis les résultats de leurs
-  tests Browser Synthetic, sans frais supplémentaires.
+  tests de navigateur Synthetic, sans frais supplémentaires.
 further_reading:
 - link: https://docs.datadoghq.com/synthetics/browser_tests/
   tag: Documentation
-  text: Configurer un test Browser
+  text: Configurer un test de navigateur
 - link: /synthetics/settings/
   tag: Documentation
-  text: Paramètres de la surveillance Synthetic
-title: Découvrez un aperçu des fonctionnalités du RUM dans Synthetics
+  text: Paramètres de Synthetic Monitoring
+title: Explorez un aperçu des fonctionnalités RUM dans Synthetic Monitoring
 ---
+## Présentation {#overview}
 
-## Présentation
+<div class="alert alert-info">Si vous disposez de Real User Monitoring, vous pouvez accéder à un aperçu de RUM, de Session Replay, d'Error Tracking et de données de performance supplémentaires à partir de vos exécutions de tests de navigateur Synthetic.</div>
 
-<div class="alert alert-info">Si vous avez accès à la solution Real User Monitoring, vous pouvez prévisualiser des données relatives à RUM, à Session Replay et au suivi des erreurs, ainsi que des données de performance supplémentaires, depuis vos exécutions de test Browser Synthetic.</div>
+Les tests de navigateur Synthetic intègrent le SDK Real User Monitoring. Vous pouvez donc explorer ce qui suit :
 
-Les tests Browser Synthetic intègrent le SDK Real User Monitoring. Vous pouvez donc explorer ce qui suit :
+- [Session Replay][1] pour tous les tests. Vous pouvez accéder à un contexte supplémentaire, au-delà des captures d'écran disponibles pour chaque étape, ainsi qu'aux [outils de développement du navigateur][2].
+- La session dans le [RUM Explorer][3].
+- Erreurs agrégées à travers vos différentes étapes, tests et exécutions de tests avec [Error Tracking][4]. Vous pouvez évaluer l'impact des erreurs et prioriser la correction des problèmes les plus graves. 
+- Ressources supplémentaires et informations de timing provenant de RUM, incluant des capacités de recherche et de surveillance supplémentaires.
 
-- Les données [Session Replay][1] de tous vos tests. Vous pouvez accéder à des informations de contexte supplémentaires qui viennent compléter les captures d'écran incluses avec chaque étape. Il est également possible d'utiliser les [outils de développement Browser][2].
-- Les sessions pertinentes dans le [RUM Explorer][3].
-- Les erreurs agrégées pour l'ensemble des étapes, tests et exécutions grâce au [suivi des erreurs][4]. Vous pouvez visualiser uniquement les erreurs ayant un certain impact et corriger en priorité les problèmes les plus graves.
-- Des ressources et informations de durée RUM supplémentaires, avec de nouvelles fonctionnalités de recherche et de surveillance.
+## Autoriser les données synthétiques sur les applications RUM {#allow-synthetic-data-on-rum-applications}
 
-## Autoriser les données Synthetic sur les applications RUM
+Dans l'enregistrement de votre test de navigateur, cliquez sur {{< ui >}}Collect RUM Data on{{< /ui >}} au-dessus du bouton {{< ui >}}Start Recording{{< /ui >}} et sélectionnez une application sur laquelle collecter des données. Après avoir enregistré votre configuration d'enregistrement et de test, RUM collecte les données de test et génère des enregistrements de session à partir de vos exécutions de tests de navigateur. 
 
-<div class="alert alert-danger">
-Si l'application cible est déjà instrumentée à l'aide de RUM, veillez à ne pas activer la collecte de données RUM dans la configuration du test Synthetic, afin d'éviter tout comportement inattendu.</div>
+1. Accédez à {{< ui >}}Digital Experience{{< /ui >}} > {{< ui >}}Settings{{< /ui >}} (sous Synthetic Monitoring & Testing) > [{{< ui >}}Integration Settings{{< /ui >}}][5].
+2. Sous {{< ui >}}Synthetic Data RUM Collection{{< /ui >}}, cliquez sur {{< ui >}}Enable Synthetic RUM data collection{{< /ui >}} pour permettre à Datadog de collecter des données RUM à partir de vos exécutions de tests.
+3. Cliquez sur {{< ui >}}Save RUM Data Collection{{< /ui >}}.
+4. Sous {{< ui >}}Synthetic Data RUM Applications{{< /ui >}}, sélectionnez une application RUM par défaut suggérée dans l'enregistreur de tests de navigateur à partir du menu déroulant. 
+5. Cliquez sur {{< ui >}}Save RUM Data Applications{{< /ui >}}.
 
-Dans l'enregistrement de votre test Browser, cliquez sur l'option **Collect RUM Data on** au-dessus du bouton **Start Recording**, puis sélectionnez l'application pour laquelle vous souhaitez recueillir des données. Une fois la configuration de votre test et votre enregistrement validée, la solution RUM recueille des données sur les tests et génère des enregistrements de session à partir de vos exécutions de test Browser.
+Optionnellement, cliquez sur {{< ui >}}Synthetic Tests Default{{< /ui >}} et sélectionnez une autre application RUM dans le menu déroulant. Cette application est affichée dans l'enregistrement du test de navigateur.
 
-1. Accédez à **Digital Experience** > **Settings** (sous Synthetic Monitoring & Testing) > [**Integration Settings**][5].
-2. Sous **Synthetic Data RUM Collection**, cliquez sur **Enable Synthetic RUM data collection** pour permettre à Datadog de collecter des données RUM à partir de vos exécutions de test.
-3. Cliquez sur **Save RUM Data Collection**.
-4. Sous **Synthetic Data RUM Applications**, sélectionnez une suggestion d'application RUM par défaut depuis le menu déroulant de l'enregistreur de test Browser.
-5. Cliquez sur **Save RUM Data Applications**.
+Pour en savoir plus, consultez les [Paramètres de Synthetic Monitoring][6].
 
-Vous pouvez également cliquer sur `Synthetic Tests Default` et sélectionner une autre application RUM depuis la liste déroulante. Cette application s'affiche dans l'enregistrement de test Browser.
+## Synthetic Monitoring vers RUM Explorer {#synthetic-monitoring-to-rum-explorer}
 
-Pour en savoir plus, consultez les [Paramètres de surveillance Synthetic][6].
+Datadog génère un enregistrement de session pour chaque exécution de test de navigateur. Depuis votre [liste de tests de navigateur][7], ouvrez un test de navigateur. Sur la page des détails du test, sélectionnez une exécution de test dans l'onglet {{< ui >}}Test Runs{{< /ui >}} pour ouvrir la page des détails de l'exécution du test. Cliquez sur le widget {{< ui >}}RUM{{< /ui >}} pour voir les options {{< ui >}}View session in RUM{{< /ui >}} et {{< ui >}}Replay session{{< /ui >}}.
 
-## Passer de Synthetics au RUM Explorer
+{{< img src="synthetics/guide/rum_in_synthetics/view_session_from_synthetics.png" alt="Les options View session in RUM et Replay session dans le widget RUM sur la page des détails de l'exécution." style="width:100%;" >}}
 
-Accédez à votre [liste de tests Browser][7], puis cliquez sur une exécution de test.
+Cliquez sur {{< ui >}}View session in RUM{{< /ui >}} pour ouvrir le [RUM Explorer][8], où vous pouvez voir les erreurs, les ressources et les données de performance de cette exécution de test. Sinon, cliquez sur {{< ui >}}Replay session{{< /ui >}} pour accéder directement au Session Replay capturé lors de votre test de navigateur.
 
-{{< img src="synthetics/guide/rum_in_synthetics/browser_test_step_side_panel.png" alt="Volet latéral des détails d'une étape de test" style="width:100%;" >}}
+## RUM Explorer vers Synthetic Monitoring {#rum-explorer-to-synthetic-monitoring}
 
-Le volet latéral des détails de l'étape s'affiche sous le message `This Synthetic test generated data in Real User Monitoring`. L'ID de session ainsi que le bouton **Go to the View in RUM** figurent en haut du volet.
+Dans le RUM Explorer, accédez à votre [liste de sessions][8]. Pour filtrer les sessions avec une relecture disponible, sélectionnez {{< ui >}}Session Replay{{< /ui >}} dans le panneau des facettes. Cliquez sur une session pour ouvrir son panneau de détails. Le panneau affiche `This event was generated by a Synthetic test run`, l'ID du test et le bouton {{< ui >}}View Synthetic Test Result{{< /ui >}}.
 
-{{< img src="synthetics/guide/rum_in_synthetics/generated_rum_data.png" alt="Synthetics Explorer" style="width:80%;" >}}
+{{< img src="synthetics/guide/rum_in_synthetics/view_session_in_rum.png" alt="Panneau de session montrant que cet événement a été généré par une exécution de test Synthetic, avec la facette Session Replay sélectionnée dans le panneau des facettes affichant les erreurs, les actions et les vues chargées." style="width:100%;" >}}
 
-Pour visualiser les erreurs, ressources et données de performance de ce test dans le [RUM Explorer][3], cliquez sur **Go to the View in RUM**. Vous avez également la possibilité de cliquer sur le bouton **Replay Session** ou sur **View all sessions in RUM** pour parcourir les replays disponibles qui ont été enregistrés durant votre test Browser.
+Cliquez sur {{< ui >}}View Synthetic Test Result{{< /ui >}} pour revenir aux résultats de l'exécution du test dans Synthetic Monitoring.
 
-## Passer du RUM Explorer à Synthetics
-
-Depuis le RUM Explorer, accédez à votre [liste de sessions][8], puis cliquez sur une session pour laquelle un replay est disponible.
-
-{{< img src="synthetics/guide/rum_in_synthetics/sessions_details_panel.png" alt="Volet latéral des détails d'une session" style="width:100%;" >}}
-
-Le volet latéral s'affiche sous le message `This event was generated by a Synthetic test run`. L'ID de test ainsi que le bouton **View Synthetic Test Result** figurent en haut du volet.
-
-{{< img src="synthetics/guide/rum_in_synthetics/synthetic_test_session.png" alt="Détails d'une session" style="width:80%;" >}}
-
-Pour revenir à la vue Synthetics et aux résultats de votre test, cliquez sur **View Synthetic Test Result**.
-
-## Pour aller plus loin
+## Pour aller plus loin {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
-[1]: /fr/real_user_monitoring/session_replay/browser/
-[2]: /fr/real_user_monitoring/session_replay/browser/developer_tools/
-[3]: /fr/real_user_monitoring/explorer/
-[4]: /fr/real_user_monitoring/error_tracking/
+[1]: /fr/session_replay/
+[2]: /fr/session_replay/dev_tools
+[3]: /fr/real_user_monitoring/investigate_problems/explore_retained_data/
+[4]: /fr/real_user_monitoring/investigate_problems/triage_errors_and_crashes/
 [5]: https://app.datadoghq.com/synthetics/settings/integrations
 [6]: /fr/synthetics/settings
 [7]: https://app.datadoghq.com/synthetics/tests?query=type%3A%28browser%29

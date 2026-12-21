@@ -134,7 +134,7 @@ let flagsClient = FlagsClient.shared(named: "checkout")
 
 Define who or what the flag evaluation applies to using a `FlagsEvaluationContext`. The evaluation context includes user or session information used to determine which flag variations should be returned. Call this method before evaluating flags to ensure proper targeting.
 
-<div class="alert alert-warning">Datadog Feature Flags requires evaluation context attributes to be flat primitive values: strings, numbers, and Booleans. Do not pass nested objects or arrays; they are not supported and can cause exposure data to be dropped.</div>
+<div class="alert alert-warning">Datadog Feature Flags requires evaluation context attributes to be flat primitive values: strings, numbers, and Booleans. Do not pass nested objects or arrays. If the context contains one, the flag assignment request fails and flags return their default values. For other limits, see <a href="/feature_flags/concepts/evaluation_context/#attribute-limits">Attribute limits</a>.</div>
 
 {{< code-block lang="swift" >}}
 flagsClient.setEvaluationContext(
@@ -303,19 +303,21 @@ The examples above use Datadog's `FlagsClient` API directly. If you prefer the [
 
 ### Install the OpenFeature provider
 
-Add `dd-openfeature-provider-swift` to your `Package.swift`:
+Install the provider with Swift Package Manager. Add `dd-openfeature-provider-swift` to your `Package.swift`:
 
 {{< code-block lang="swift" filename="Package.swift" >}}
-.package(url: "https://github.com/DataDog/dd-openfeature-provider-swift.git", .upToNextMajor(from: "0.2.0"))
+.package(url: "https://github.com/DataDog/dd-openfeature-provider-swift.git", "0.4.0"..<"0.5.0")
 {{< /code-block >}}
 
-Link the `DatadogOpenFeatureProvider` product to your app target. The bridge depends on OpenFeature Swift SDK 0.3.0.
+Link the `DatadogOpenFeatureProvider` product to your app target. Provider 0.4.0 depends on OpenFeature Swift SDK `>= 0.7.1, < 0.8.0` and the Datadog SDK `>= 3.24.0, < 4.0.0`, and requires Xcode 26 or later. If your app also declares either SDK directly, its version requirement must overlap these ranges.
+
+To install the provider with CocoaPods, stay on provider 0.3.0 and follow the [provider 0.3.0 installation guide][8].
 
 ### Initialize OpenFeature
 
 Initialize Datadog and enable Flags as shown in [Initialize the SDK](#initialize-the-sdk). Then create a `DatadogProvider` and register it with `OpenFeatureAPI.shared`:
 
-{{< code-block lang="swift" >}}
+```swift
 import DatadogCore
 import DatadogFlags
 import DatadogOpenFeatureProvider
@@ -334,10 +336,10 @@ Datadog.initialize(
 let flagsConfiguration = Flags.Configuration(initializationTimeout: 2)
 Flags.enable(with: flagsConfiguration)
 
-let context = MutableContext(targetingKey: "user-123")
+let context = ImmutableContext(targetingKey: "user-123")
 let provider = DatadogProvider()
 await OpenFeatureAPI.shared.setProviderAndWait(provider: provider, initialContext: context)
-{{< /code-block >}}
+```
 
 `setProviderAndWait` is `async` and does not throw. After it returns, the provider is ready and flag evaluations use cached values.
 
@@ -346,9 +348,9 @@ await OpenFeatureAPI.shared.setProviderAndWait(provider: provider, initialContex
 The evaluation context identifies who or what the flag evaluation applies to. Pass it at provider registration, as shown above, or update it later:
 
 {{< code-block lang="swift" >}}
-let updatedContext = MutableContext(
+let updatedContext = ImmutableContext(
     targetingKey: "user-123",
-    structure: MutableStructure(attributes: [
+    structure: ImmutableStructure(attributes: [
         "email": Value.string("user@example.com"),
         "tier":  Value.string("premium")
     ])
@@ -413,10 +415,6 @@ final class FeatureFlagEventObserver {
 
     func startObserving() {
         cancellable = OpenFeatureAPI.shared.observe().sink { event in
-            guard let event else {
-                return
-            }
-
             switch event {
             case .ready:
                 // The provider is ready to evaluate flags.
@@ -424,7 +422,7 @@ final class FeatureFlagEventObserver {
             case .stale:
                 // Cached assignments are available, but they may be out of date.
                 break
-            case .error(_, _):
+            case .error:
                 // The provider cannot evaluate flags.
                 break
             case .reconciling:
@@ -441,6 +439,191 @@ final class FeatureFlagEventObserver {
     }
 }
 {{< /code-block >}}
+
+### Record exposures in your own data store
+
+Use `ExposureHook` from `DatadogOpenFeatureProvider` to record exposures in your own data store or analytics pipeline. It calls your code after each flag evaluation with the same exposure decision that the provider uses for Datadog. To stop sending exposures to Datadog, set `trackExposures` to `false` in the `Flags.Configuration` that you pass to `Flags.enable(with:)`. See [Record Feature Flag Exposures in Your Own Data Store][7] for minimum SDK requirements and other details.
+
+## Control flag evaluation telemetry and experiment participation
+
+Flag evaluation telemetry opt-out requires `dd-sdk-ios` version `3.21.0` or later. Experimentation opt-out requires version `3.22.0` or later. Both controls are independent and disabled by default. See [Flag Evaluation and Experimentation Opt-Out][3] for shared concepts.
+
+### Control flag evaluation telemetry
+
+In version `3.21.0` or later, enable telemetry opt-out when creating the client. Supply the user's preference as Boolean `true`:
+
+{{< code-block lang="swift" >}}
+import DatadogFlags
+
+let flagsClient = FlagsClient.create(configuration: .init(
+    enableEvaluationTelemetryOptOutParameter: true
+))
+let context = FlagsEvaluationContext(targetingKey: "user-123", attributes: [
+    "dd_evaluation_telemetry_opt_out": .bool(true)
+])
+try await flagsClient.setEvaluationContext(context)
+{{< /code-block >}}
+
+The latest context update suppresses telemetry immediately, including during a pending or failed assignment refresh. The control also suppresses telemetry while the initial cached policy is unknown. It does not delete previously recorded events or RUM annotations.
+
+### Configure the client
+
+After initializing Datadog and enabling Flags, configure both controls when you first create the client. The following example requires version `3.22.0` or later. It suppresses flag evaluation telemetry and immediately excludes the user from experiment allocations:
+
+{{< code-block lang="swift" >}}
+import DatadogFlags
+
+let flagsClient = FlagsClient.create(configuration: .init(
+    enableEvaluationTelemetryOptOutParameter: true,
+    experimentationOptOutMode: .immediate
+))
+
+let preferenceTimestamp = "2026-10-30T12:00:00Z" // Use the user's stored preference.
+var context = FlagsEvaluationContext(targetingKey: "user-123", attributes: [
+    "tier": .string("premium"),
+    "dd_evaluation_telemetry_opt_out": .bool(true),
+    "dd_experimentation_opt_out_at": .string(preferenceTimestamp)
+])
+
+try await flagsClient.setEvaluationContext(context)
+{{< /code-block >}}
+
+Run the asynchronous call from an async function and handle errors using the application's default experience. Configure an existing client at its original creation site; creating it again with the same name retains its original configuration.
+
+When enabled, flag evaluation opt-out suppresses new evaluation events, aggregated counts, and automatic RUM flag annotations. Only Boolean `true` activates the context attribute. It does not change flag values or suppress experiment exposures, and it does not delete previously recorded telemetry.
+
+Version `3.22.0` adds `FlagsError.invalidContext` and `FlagEvaluationError.invalidContext`. Update exhaustive error switches when upgrading.
+
+### Choose an experimentation policy
+
+| Mode | Behavior with a valid opt-out timestamp |
+| --- | --- |
+| `.disabled` | Ignore the timestamp. This is the default. |
+| `.immediate` | Exclude all experiment allocations. Ordinary feature allocations remain available. |
+| `.futureExperimentsOnly` | Exclude allocations activated at or after the timestamp, or without activation metadata. Earlier allocations remain eligible. |
+
+Future-experiments-only mode checks allocation activation time, not previous enrollment. An older allocation can assign a user for the first time. Both enabled modes take effect immediately; a future timestamp does not schedule a preference change.
+
+Store the timestamp when the user chooses to opt out. Reuse it across application restarts and clients that share the preference. Use a valid timestamp with a timezone, such as `2026-10-30T12:00:00Z`. Invalid timestamps in an enabled mode prevent assignment requests and cause evaluations to return the application default with an invalid-context error.
+
+Enabled experimentation modes require backend support for the selected policy. During context changes, evaluations return application defaults until matching assignments are available. This also applies when the context has no opt-out timestamp.
+
+### Update the preference
+
+Update the context on the existing client instead of creating another client. Preserve the targeting key and other application attributes. To resume flag evaluation telemetry, set `dd_evaluation_telemetry_opt_out` to Boolean `false`. To permit experimentation again, remove `dd_experimentation_opt_out_at`.
+
+{{< code-block lang="swift" >}}
+var updatedAttributes = context.attributes
+updatedAttributes["dd_evaluation_telemetry_opt_out"] = .bool(false)
+updatedAttributes.removeValue(forKey: "dd_experimentation_opt_out_at")
+context = FlagsEvaluationContext(
+    targetingKey: context.targetingKey,
+    attributes: updatedAttributes
+)
+try await flagsClient.setEvaluationContext(context)
+{{< /code-block >}}
+
+These controls do not replace an application consent system. Assignment requests and permitted experiment exposures can still contain user data.
+
+## Record the exposure at a later evaluation
+
+Some applications assign a variant before the subject experiences it. For example, an application chooses which version of a notification to show, and the subject sees that version when they open the notification. To record the exposure at the later evaluation only, create a second client with exposures and evaluation telemetry turned off. Keep the default client for all other evaluations:
+
+{{< code-block lang="swift" >}}
+import DatadogFlags
+
+let flagsClient = FlagsClient.create()
+let noExposuresClient = FlagsClient.create(
+    configuration: .init(trackExposures: false, trackEvaluations: false),
+    name: "no-exposures"
+)
+
+let context = FlagsEvaluationContext(targetingKey: "user-123")
+try await flagsClient.setEvaluationContext(context)
+try await noExposuresClient.setEvaluationContext(context)
+
+// When preparing the notification: the variant, with no exposure or evaluation telemetry.
+let planned = noExposuresClient.getStringValue(key: "notification-copy", defaultValue: "control")
+
+// When the subject opens the notification: the same variant, and the exposure.
+let seen = flagsClient.getStringValue(key: "notification-copy", defaultValue: "control")
+{{< /code-block >}}
+
+`trackExposures`
+: When `false`, evaluations through the client are not exposures. The client sends no exposure events and records nothing in its exposure cache, and the Datadog OpenFeature provider's `ExposureHook` receives no exposure for these evaluations. A later evaluation of the same flag and subject through another client still sends the exposure.
+
+`trackEvaluations`
+: When `false`, evaluations through the client send no evaluation events and add no feature flag evaluations to RUM.
+
+Both options default to `true` and apply only to the client that you create with them. They can only narrow the `Flags.Configuration` settings `trackExposures`, `trackEvaluations`, and `rumIntegrationEnabled`, and never turn tracking back on. Neither option changes flag values or assignment.
+
+- Each client fetches its own assignments. Set the same evaluation context on both clients so that they return the same variant. If assignments change between the two fetches, the clients can return different variants.
+- If a client with the same name already exists, `create` returns that client with its original configuration and logs a warning.
+- Experiment results count only recorded exposures. If a subject experiences a variant without an evaluation through the default client, the subject is missing from the results. Use the second client only for evaluations that come before an evaluation that records the exposure.
+
+## Authorize assignment downloads
+
+Use subject authorization to restrict assignment downloads to authenticated users or accounts. Follow [Subject Authorization][6] to register an OIDC provider and configure the environment.
+
+In `dd-sdk-ios` version `3.23.0` or later, pass a JWT from your backend in the reserved `dd_assignment_token` attribute of `FlagsEvaluationContext`.
+
+The token must be a nonempty string of printable ASCII characters without whitespace. Other values are omitted from assignment requests.
+
+{{< code-block lang="swift" >}}
+// Obtain this token from your authenticated backend session.
+let assignmentToken = "<SUBJECT_JWT>"
+let flagsClient = FlagsClient.shared()
+
+do {
+    try await flagsClient.setEvaluationContext(
+        FlagsEvaluationContext(
+            targetingKey: "user-123",
+            attributes: [
+                "country": .string("US"),
+                "dd_assignment_token": .string(assignmentToken)
+            ]
+        )
+    )
+} catch FlagsError.assignmentAuthorizationFailed {
+    print("Assignment authorization failed.")
+} catch {
+    print("Failed to set context: \(error)")
+}
+{{< /code-block >}}
+
+The token's `sub` must match `targetingKey`, and its `environment_id` must identify the environment selected by `Datadog.Configuration.env`. The SDK sends the token in the `DD-Assignment-Token` request header. It does not parse JWT claims or refresh tokens automatically.
+
+If an assignment request returns `401 ASSIGNMENT_AUTHORIZATION_FAILED`, `setEvaluationContext` throws `FlagsError.assignmentAuthorizationFailed`. See [Troubleshoot assignment downloads][5] for token and provider checks.
+
+### Refresh tokens and change subjects
+
+Obtain a replacement token from your backend before expiration. Call `setEvaluationContext` again with the complete context, including the targeting key and targeting attributes:
+
+{{< code-block lang="swift" >}}
+do {
+    try await flagsClient.setEvaluationContext(
+        FlagsEvaluationContext(
+            targetingKey: "user-123",
+            attributes: [
+                "country": .string("US"),
+                "dd_assignment_token": .string("<REPLACEMENT_SUBJECT_JWT>")
+            ]
+        )
+    )
+} catch FlagsError.assignmentAuthorizationFailed {
+    print("Assignment authorization failed.")
+} catch {
+    print("Failed to set context: \(error)")
+}
+{{< /code-block >}}
+
+For a different subject, update `targetingKey` and supply a token issued for that subject in the same context update. Omitting `dd_assignment_token`, or setting it to `.null` or an empty string, removes the credential. Removing a token does not disable authorization on the environment. Each token update triggers an assignment download. Token expiration or removal does not clear assignments already downloaded by the SDK.
+
+### Token handling and proxies
+
+The SDK excludes `dd_assignment_token` from targeting attributes, stored context, and Datadog telemetry. Keep tokens out of application logs and keep the signing private key on your backend.
+
+If you use a [proxy][4], forward `DD-Assignment-Token` and set `customFlagsEndpoint` to the final HTTPS URL to avoid redirects. Set the credential through the evaluation context. The SDK ignores a custom `DD-Assignment-Token` header.
 
 ## Advanced configuration
 
@@ -491,7 +674,7 @@ The timeout applies only to the first `setEvaluationContext` call. That call con
 
 The examples above use Datadog's `FlagsClient` API directly. If you use the [OpenFeature](https://openfeature.dev/) bridge or write tests around the OpenFeature API, substitute an in-memory provider for code-controlled flag values.
 
-You can test against a dedicated Datadog test environment with the real `DatadogProvider`, or swap it for an in-memory `FeatureProvider` to control flag values directly in test code. This section shows the in-memory approach, which keeps tests hermetic and offline. The OpenFeature Swift SDK does not ship an `InMemoryProvider`, so tests use a small custom `FeatureProvider` instead.
+You can test against a dedicated Datadog test environment with the real `DatadogProvider`, or swap it for an in-memory `FeatureProvider` to control flag values directly in test code. This section shows the in-memory approach with a small custom `FeatureProvider`, which keeps tests hermetic and offline.
 
 {{< code-block lang="swift" >}}
 import Combine
@@ -503,7 +686,7 @@ import XCTest
 final class InMemoryTestProvider: FeatureProvider {
     var hooks: [any Hook] = []
     var metadata: ProviderMetadata = Metadata(name: "in-memory-test")
-    private let subject = CurrentValueSubject<ProviderEvent?, Never>(.ready)
+    private let statusTracker = ProviderStatusTracker()
     private let bools: [String: Bool]
     private let strings: [String: String]
 
@@ -512,11 +695,20 @@ final class InMemoryTestProvider: FeatureProvider {
         self.strings = strings
     }
 
-    func observe() -> AnyPublisher<ProviderEvent?, Never> { subject.eraseToAnyPublisher() }
+    var status: ProviderStatus { statusTracker.status }
 
-    func initialize(initialContext: EvaluationContext?) async throws {}
+    func observe() -> AnyPublisher<ProviderEvent, Never> { statusTracker.observe() }
 
-    func onContextSet(oldContext: EvaluationContext?, newContext: EvaluationContext) async throws {}
+    func initialize(initialContext: EvaluationContext?) -> Future<Void, Never> {
+        Future { promise in
+            self.statusTracker.send(.ready(nil))
+            promise(.success(()))
+        }
+    }
+
+    func onContextSet(oldContext: EvaluationContext?, newContext: EvaluationContext) -> Future<Void, Never> {
+        Future { promise in promise(.success(())) }
+    }
 
     func getBooleanEvaluation(key: String, defaultValue: Bool, context: EvaluationContext?) throws -> ProviderEvaluation<Bool> {
         ProviderEvaluation(value: bools[key] ?? defaultValue, variant: bools[key] == nil ? "default" : "static", reason: Reason.staticReason.rawValue)
@@ -563,3 +755,9 @@ final class CheckoutFlagTests: XCTestCase {
 {{< partial name="whats-next/whats-next.html" >}}
 
 [2]: /account_management/api-app-keys/#client-tokens
+[3]: /feature_flags/concepts/opt_out/
+[4]: /feature_flags/guide/proxy_sdk_traffic/
+[5]: /feature_flags/concepts/subject_authorization/#troubleshoot-assignment-downloads
+[6]: /feature_flags/concepts/subject_authorization/
+[7]: /feature_flags/guide/record_exposures_in_your_own_data_store/
+[8]: https://github.com/DataDog/dd-openfeature-provider-swift/blob/0.3.0/INSTALLATION.md

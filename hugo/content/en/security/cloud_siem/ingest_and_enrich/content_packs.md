@@ -1,13 +1,14 @@
 ---
 title: Content Packs
+description: Content Packs bundle detection rules, dashboards, workflows, and OCSF pipelines for key security integrations.
 disable_toc: true
 aliases:
   - /security/cloud_siem/content_packs
 further_reading:
-- link: "/security/cloud_siem/detection_rules"
+- link: "/security/cloud_siem/detect_and_monitor/custom_detection_rules"
   tag: "Documentation"
   text: "Create log detection rules"
-- link: "security/cloud_siem/investigator"
+- link: "/security/cloud_siem/triage_and_investigate/investigator"
   tag: "Documentation"
   text: "Learn more about the Investigator"
 - link: "/security/cloud_siem/triage_and_investigate/investigate_security_signals"
@@ -38,7 +39,7 @@ further_reading:
 
 ## Overview
 
-[Cloud SIEM Content Packs][1] provide out-of-the box content for key security integrations. Depending on the integration, a Content Pack can include the following:
+[Cloud SIEM Content Packs][1] provide out-of-the-box content for key security integrations. Depending on the integration, a Content Pack can include the following:
 
 - [Detection Rules][2] to provide comprehensive coverage of your environment
 - An interactive dashboard with detailed insights into the state of logs and security signals for the Content Pack
@@ -49,12 +50,12 @@ further_reading:
 - Third-party alerts from the integration, mapped to Cloud SIEM security signals
 
 You can filter Content Packs by the following types:
-- **Content Packs**: Integrations bundled with security-relevant content such as detection rules, SOAR (Security Orchestration, Automation, and Response) workflows, and custom tooling
-- **Enrichment Packs**: Content to add valuable context to SIEM analysis, such as vulnerabilities or third-party insights, to improve investigations
-- **Integration Packs**: Content curated from Datadog's catalog to be relevant for use with Cloud SIEM
-<!-- - **Entity Packs**: Integrations and bundled content that power UEBA (User and Entity Behavior Analytics) by modeling normal activity for users and entities and surfacing risky anomalies in Cloud SIEM -->
+- **Content Packs**: Integrations bundled with security-relevant content such as detection rules, SOAR (Security Orchestration, Automation, and Response) workflows, and custom tooling.
+- **Enrichment Packs**: Content to add valuable context to SIEM analysis, such as vulnerabilities or third-party insights, to improve investigations.
+- **Integration Packs**: Content curated from Datadog's catalog to be relevant for use with Cloud SIEM.
+- **Entity Packs**: Integrations that identify the users in your environment. They enable user context in signals and risks, risk scoring per user, and user-based investigations. At least one entity pack is required to detect risky users.
 
-In addition to the Content Packs listed on this page, Cloud SIEM includes **Always-On Content Packs**: threat intelligence enrichments that Datadog automatically applies to your logs and security signals, with no installation or configuration required.
+In addition to the Content Packs listed on this page, Cloud SIEM includes **Always-On Content Packs**. Always-On Content Packs are threat intelligence enrichments that Datadog automatically applies to your logs and security signals, with no installation or configuration required.
 
 {{% cloud-siem-content-packs %}}
 

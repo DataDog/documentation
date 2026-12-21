@@ -1,68 +1,68 @@
 ---
+description: 호스트의 Datadog Agent를 사용하여 컨테이너화된 Python 애플리케이션의 분산 트레이싱을 활성화하는 단계별 튜토리얼
 further_reading:
 - link: /tracing/trace_collection/library_config/python/
   tag: 설명서
-  text: 추가 추적 라이브러리 설정 옵션
+  text: 추가 SDK 구성 옵션
 - link: /tracing/trace_collection/dd_libraries/python/
   tag: 설명서
-  text: 상세한 추적 라이브러리 설정 지침
+  text: 상세 SDK 설정 지침
 - link: /tracing/trace_collection/compatibility/python/
   tag: 설명서
-  text: 자동 계측에 지원되는 파이썬 프레임워크
+  text: 자동 계측을 지원하는 Python 프레임워크
 - link: /tracing/trace_collection/custom_instrumentation/python/
   tag: 설명서
-  text: 수동으로 트레이스와 스팬 설정하기
+  text: 트레이스 및 스팬 수동 구성
 - link: https://github.com/DataDog/dd-trace-py
-  tag: 소스 코드
-  text: 추적 라이브러리 오픈 소스 리포지토리
-title: 튜토리얼 - 컨테이너의 파이썬(Python) 애플리케이션 및 호스트 에이전트의 추적 활성화하기
+  tag: Source Code
+  text: 트레이싱 라이브러리 오픈 소스 코드 저장소
+title: 튜토리얼 - 컨테이너의 Python 애플리케이션과 호스트의 Agent에 대한 트레이싱 활성화
 ---
+## 개요 {#overview}
 
-## 개요
+이 튜토리얼에서는 컨테이너에 설치된 샘플 Python 애플리케이션에서 트레이싱을 활성화하는 단계를 안내합니다. 이 시나리오에서 Datadog Agent는 호스트에 설치됩니다.
 
-본 튜토리얼에서는 컨테이너에 설치된 샘플 파이썬 애플리케이션에서 추적을 활성화하는 단계를 안내합니다. 이 시나리오에서는 Datadog 에이전트는 호스트에 설치되어 있습니다.
+{{< img src="tracing/guide/tutorials/tutorial-python-container-agent-host-overview.png" alt="이 튜토리얼의 설치 시나리오를 보여주는 다이어그램" style="width:100%;" >}}
 
-{{< img src="tracing/guide/tutorials/tutorial-python-container-agent-host-overview.png" alt="본 튜토리얼용 설치 시나리오를 보여주는 다이어그램" style="width:100%;" >}}
+호스트의 애플리케이션과 Agent, 컨테이너의 애플리케이션과 Agent, 다른 언어로 작성된 애플리케이션을 포함한 다른 시나리오는 다른 [트레이싱 활성화 튜토리얼][1]을 참조하세요.
 
-애플리케이션 및 호스트 에이전트, 컨테이너의 애플리케이션 및 에이전트, 다른 언어로 작성된 애플리케이션을 포함하는 기타 시나리오의 경우, 다른 [추적 활성화 튜토리얼][1]을 참조하세요. 
+Python에 대한 일반적인 포괄적 트레이싱 설정 문서는 [Python 애플리케이션 트레이싱][2]을 참조하세요.
 
-[파이썬 추적 애플리케이션][2] 설명서에서 파이썬 추적 설정에 대한 포괄적인 정보를 확인하세요.
+### 전제 조건 {#prerequisites}
 
-### 사전 필수 조건
-
-- Datadog 계정과 [조직 API 키][3]
+- Datadog 계정 및 [조직 API 키][3]
 - Git
-- [추적 라이브러리 요구 사항][4]을 충족하는 파이썬
+- [SDK 요구 사항][4]을 충족하는 Python
 
-## 에이전트 설치
+## Agent 설치 {#install-the-agent}
 
-시스템에 Datadog 에이전트를 설치하지 않은 경우, [**통합 > 에이전트**][5]로 이동하여 운영체제를 선택합니다. 예를 들어, 대부분의 Linux 플랫폼은 다음 스크립트를 실행하여 `<YOUR_API_KEY>`을 [Datadog API 키][3]로 대체하여 에이전트를 설치합니다.
+머신에 Datadog Agent를 설치하지 않은 경우, [{{< ui >}}Integrations{{< /ui >}} > {{< ui >}}Agent{{< /ui >}}][5]로 이동하여 운영 체제를 선택하세요. 예를 들어, 대부분의 Linux 플랫폼에서는 다음 스크립트를 실행하고 `<YOUR_API_KEY>`을 [Datadog API 키][3]로 바꿔 Agent를 설치할 수 있습니다.
 
 {{< code-block lang="shell" >}}
 DD_AGENT_MAJOR_VERSION=7 DD_API_KEY=<YOUR_API_KEY> DD_SITE="datadoghq.com" bash -c "$(curl -L https://install.datadoghq.com/scripts/install_script_agent7.sh)"
 {{< /code-block >}}
 
-`datadoghq.com` 이외의 Datadog 사이트로 데이터를 전송하려면 `DD_SITE` 환경변수를 [Datadog 사이트][6]로 교체합니다.
+`datadoghq.com` 이외의 Datadog 사이트로 데이터를 보내려면 `DD_SITE` 환경 변수를 [Datadog 사이트][6]로 바꾸세요.
 
-에이전트가 컨테이너에서 트레이스 데이터를 수신하도록 설정했는지 확인합니다. [설정 파일][15]을 열고 `apm_config:`이 주석 처리되지 않았는지, `apm_non_local_traffic`을 주석 처리하지 않고 `true` 로 설정했는지 확인합니다.
-
-
-호스트에 이미 에이전트가 설치되어 있는 경우 버전이 7.28 이상인지 확인합니다. `ddtrace`를 사용하여 파이썬(Python) 애플리케이션을 추적하는 데 필요한 Datadog 에이전트 최소 버전은 [추적 라이브러리 개발자 문서][7]에 명시되어 있습니다.
+Agent가 컨테이너로부터 트레이스 데이터를 수신하도록 구성되었는지 확인하세요. [구성 파일][15]을 열고 `apm_config:`의 주석이 해제되어 있는지, 그리고 `apm_non_local_traffic`의 주석이 해제되어 있고 `true`로 설정되어 있는지 확인하세요.
 
 
-## 도커(Docker)화된 샘플 파이쎤 애플리케이션 설치
+호스트에 Agent가 이미 설치되어 있다면 버전이 7.28 이상인지 확인하세요. Python 애플리케이션을 추적하기 위해 `ddtrace`을 사용하는 데 필요한 Datadog Agent의 최소 버전은 [SDK 개발자 문서][7]에 설명되어 있습니다.
 
-이 튜토리얼의 코드 샘플은 GitHub의 [github.com/Datadog/apm-tutorial-python][9]에 있습니다. 시작하려면 리포지토리를 복제하세요.
+
+## 샘플 Docker 기반 Python 애플리케이션 설치 {#install-the-sample-dockerized-python-application}
+
+이 튜토리얼의 코드 샘플은 GitHub의 [github.com/Datadog/apm-tutorial-python][9]에 있습니다. 시작하려면 저장소를 복제합니다.
 
 {{< code-block lang="sh" >}}
 git clone https://github.com/DataDog/apm-tutorial-python.git
 {{< /code-block >}}
 
-리포지토리에는 도커 컨테이너 내에서 실행되도록 사전 설정된 다중 서비스 파이썬 애플리케이션이 포함되어 있습니다. 샘플 앱은 데이터를 추가하고 변경하기 위한 REST API가 포함된 기본 메모 앱입니다.
+이 저장소에는 Docker 컨테이너 내에서 실행되도록 사전 구성된 다중 서비스 Python 애플리케이션이 포함되어 있습니다. 샘플 앱은 데이터를 추가하고 변경하기 위한 REST API가 있는 기본 노트 앱입니다.
 
-### 샘플 애플리케이션 시작 및 실행
+### 샘플 애플리케이션 시작 및 테스트 {#starting-and-exercising-the-sample-application}
 
-1. 애플리케이션 컨테이너 빌드 실행:
+1. 다음 명령을 실행하여 애플리케이션의 컨테이너를 빌드합니다.
 
    {{< code-block lang="sh" >}}
 docker-compose -f docker/host-and-containers/exercise/docker-compose.yaml build notes_app
@@ -74,7 +74,7 @@ docker-compose -f docker/host-and-containers/exercise/docker-compose.yaml build 
 docker-compose -f docker/host-and-containers/exercise/docker-compose.yaml up db notes_app
 {{< /code-block >}}
 
-   터미널에서 다음 출력값을 확인했다면 애플리케이션 사용 준비가 완료된 것입니다.
+   터미널에 다음 출력이 표시되면 애플리케이션을 사용할 준비가 된 것입니다:
 
    ```
    notes          |  * Debug mode: on
@@ -88,9 +88,9 @@ docker-compose -f docker/host-and-containers/exercise/docker-compose.yaml up db 
    notes          | INFO:werkzeug: * Debugger PIN: 143-375-699
    ```
 
-   또한 `docker ps` 명령을 사용해 컨테이너를 확인하여 실행 여부를 체크할 수 있습니다.
+   `docker ps` 명령으로 컨테이너를 확인하여 실행 중인지 검증할 수도 있습니다.
 
-3. 또 다른 터미널을 열고 API 요청을 전송해 앱을 실행합니다. 메모 애플리케이션은 또 다른 컨테이너에서 실행되는 Postgres 데이터베이스에 데이터를 저장하는 REST API입니다. 몇몇 명령을 전송합니다.
+3.  다른 터미널을 열고 API 요청을 보내 앱을 테스트합니다. 노트 애플리케이션은 다른 컨테이너에서 실행 중인 Postgres 데이터베이스에 데이터를 저장하는 REST API입니다. 몇 가지 명령을 보냅니다.
 
 `curl -X GET 'localhost:8080/notes'`
 : `{}`
@@ -110,9 +110,9 @@ docker-compose -f docker/host-and-containers/exercise/docker-compose.yaml up db 
 `curl -X DELETE 'localhost:8080/notes?id=1'`
 : `Deleted`
 
-### 애플리케이션 중지
+### 애플리케이션 중단 {#stop-the-application}
 
-애플리케이션 실행을 확인한 후 추적을 활성화할 수 있도록 중단합니다.
+애플리케이션이 실행되는 것을 확인한 후, 트레이싱을 활성화할 수 있도록 중단합니다.
 
 1. 컨테이너 중단:
    {{< code-block lang="sh" >}}
@@ -124,11 +124,11 @@ docker-compose -f docker/host-and-containers/exercise/docker-compose.yaml down
 docker-compose -f docker/host-and-containers/exercise/docker-compose.yaml rm
 {{< /code-block >}}
 
-## 추적 활성화
+## 트레이싱 활성화 {#enable-tracing}
 
-이제 작동하는 파이썬 애플리케이션이 있으므로 설정을 통해 추적을 활성화하세요.
+이제 작동하는 Python 애플리케이션이 준비되었으므로, 트레이싱을 활성화하도록 구성합니다.
 
-1. 파이선 추적 패키지를 프로젝트에 추가하세요. `apm-tutorial-python/requirements.txt` 파일을 열고 존재하지 않는 경우 목록에 `ddtrace`를 추가합니다.
+1. 프로젝트에 Python 트레이싱 패키지를 추가합니다. `apm-tutorial-python/requirements.txt` 파일을 열고 `ddtrace`이 목록에 없으면 추가합니다.
 
    ```
    flask==2.2.2
@@ -137,16 +137,16 @@ docker-compose -f docker/host-and-containers/exercise/docker-compose.yaml rm
    ddtrace
    ```
 
-2. 메모 애플리케이션인 Dockerfile 내에 `docker/host-and-containers/exercise/Dockerfile.notes`가 존재합니다. 애플리케이션을 시작하는 CMD 명령을 변경해 `ddtrace` 패키지를 사용합니다.
+2. 노트 애플리케이션의 Dockerfile인 `docker/host-and-containers/exercise/Dockerfile.notes`에서 애플리케이션을 시작하는 CMD 명령을 `ddtrace` 패키지를 사용하도록 변경합니다.
 
    ```
    # Run the application with Datadog
    CMD ["ddtrace-run", "python", "-m", "notes_app.app"]
    ```
 
-   자동으로 Datadog 서비스를 포함하는 애플리케이션을 계측합니다.
+   이렇게 하면 Datadog 서비스를 사용하도록 애플리케이션이 자동으로 계측됩니다.
 
-3. 각기 다른 버전과 배포 환경에서 추적된 서비스를 식별하는 [범용 서비스 태그][10]를 적용하여 Datadog와 상호 연계되도록 합니다. 그러면 태그를 사용해 검색하고 필터링할 수 있습니다. 범용 서비스 태그에 사용되는 세 가지 환경 변수는 `DD_SERVICE`, `DD_ENV` 및 `DD_VERSION`입니다. Dockerfile에서 다음 환경 변수를 추가합니다.
+3. 서로 다른 버전과 배포 환경에서 추적된 서비스를 식별하는 [Universal Service Tags][10]를 적용하면 Datadog에서 서비스 간의 연관성을 파악하고 태그를 검색 및 필터링에 사용할 수 있습니다. Unified Service Tagging에 사용되는 세 가지 환경 변수는 `DD_SERVICE`, `DD_ENV`, `DD_VERSION`입니다. Dockerfile에 다음 환경 변수를 추가합니다.
 
    ```
    ENV DD_SERVICE="notes"
@@ -154,7 +154,7 @@ docker-compose -f docker/host-and-containers/exercise/docker-compose.yaml rm
    ENV DD_VERSION="0.1.0"
    ```
 
-4. 범용 서비스 태그와 대응되는 도커(Docker) 레이블을 추가합니다. 이를 통해 애플리케이션이 실행되면 도커 메트릭을 확보할 수 있습니다.
+4. Universal Service Tags에 해당하는 Docker 레이블을 추가합니다. 이렇게 하면 애플리케이션이 실행될 때 Docker 메트릭도 가져올 수 있습니다.
 
    ```
    LABEL com.datadoghq.tags.service="notes"
@@ -162,19 +162,19 @@ docker-compose -f docker/host-and-containers/exercise/docker-compose.yaml rm
    LABEL com.datadoghq.tags.version="0.1.0"
    ```
 
-올바르게 설정했는지 확인하려면 Dockerfile 파일을 샘플 리포지토리 솔루션 파일 `docker/host-and-containers/solution/Dockerfile.notes`과 비교합니다.
+설정이 올바른지 확인하려면 Dockerfile을 샘플 저장소의 솔루션 파일인 `docker/host-and-containers/solution/Dockerfile.notes`과 비교합니다.
 
-## 컨테이너를 설정하여 에이전트에 트레이스 전송
+## Agent에 트레이스를 보내도록 컨테이너 구성 {#configure-the-container-to-send-traces-to-the-agent}
 
-1. 컨테이너용 설정 파일( `docker/host-and-containers/exercise/docker-compose.yaml`)을 엽니다.
+1. 컨테이너용 compose 파일인 `docker/host-and-containers/exercise/docker-compose.yaml`을 엽니다.
 
-2. `notes_app` 컨테이너 섹션에 환경 변수 `DD_AGENT_HOST`를 추가하고 에이전트 컨테이너 의 호스트 이름을 지정합니다.
+2. `notes_app` 컨테이너 섹션에 환경 변수 `DD_AGENT_HOST`을 추가하고 Agent 컨테이너의 호스트 이름을 지정합니다:
    ```yaml
        environment:
         - DD_AGENT_HOST=host.docker.internal
    ```
 
-3. **Linux 에서**: 또한 도커(Docker) 내부 네트워크에서 통신할 수 있도록 설정 파일에 `extra_host`를 추가합니다. 설정 파일의 `notes-app` 섹션은 다음과 같이 표시되어야 합니다.
+3. **Linux의 경우**: Docker의 내부 네트워크에서 통신할 수 있도록 compose 파일에 `extra_host`을 추가합니다. compose 파일의 `notes-app` 섹션은 대략 다음과 같아야 합니다.
 
    ```yaml
      notes_app:
@@ -196,35 +196,35 @@ docker-compose -f docker/host-and-containers/exercise/docker-compose.yaml rm
    ```
 
 
-올바르게 설정하였는지 확인하려면 `docker-compose.yaml` 파일을 샘플 리포지토리 솔루션 파일 `docker/host-and-containers/solution/docker-compose.yaml`과 비교합니다.
+설정이 올바른지 확인하려면 `docker-compose.yaml` 파일을 샘플 저장소의 솔루션 파일인 `docker/host-and-containers/solution/docker-compose.yaml`와 비교합니다.
 
-## Agent 시작
+## Agent 시작 {#start-the-agent}
 
-호스트에서 에이전트 서비스를 시작합니다. 명령어는 다음과 같이 [운영 체제에 따라 달라집니다][14].
+호스트에서 Agent 서비스를 시작합니다. 명령어는 [운영 체제에 따라 다릅니다][14]. 예를 들면 다음과 같습니다.
 
-MacOS
+macOS
 : `launchctl start com.datadoghq.agent`
 
 Linux
 : `sudo service datadog-agent start`
 
-[**이벤트 > 탐색기**][8]로 이동하여 에이전트가 실행 중이며 Datadog로 데이터를 전송하는지 확인합니다. 옵션으로 `Datadog` 소스 패싯으로 필터링하여 호스트의 에이전트 설치를 확인하는 이벤트를 찾습니다.
+[{{< ui >}}Events{{< /ui >}} > {{< ui >}}Explorer{{< /ui >}}][8]으로 이동하고, 필요한 경우 `Datadog` 소스 패싯으로 필터링하여 호스트에 Agent가 설치되었음을 확인하는 이벤트를 찾아 Agent가 실행 중이며 Datadog에 데이터를 보내는지 확인합니다.
 
-{{< img src="tracing/guide/tutorials/tutorial-python-host-agent-verify.png" alt="에이전트가 호스트에 설치되었음을 나타내는 Datadog 메시지가 표시된 이벤트 탐색기" style="width:70%;" >}}
+{{< img src="tracing/guide/tutorials/tutorial-python-host-agent-verify.png" alt="Agent가 호스트에 설치되었음을 알리는 Datadog 메시지가 표시된 Event Explorer" style="width:70%;" >}}
 
-<div class="alert alert-info">몇 분이 지난 후에도 Datadog의 <strong>인프라스트럭처 > 호스트 맵</strong> 하단에 호스트가 표시되지 않는다면, 정확한 조직 API키를 사용했는지 확인하세요. 해당 키는 <a href="https://app.datadoghq.com/organization-settings/api-keys"><strong>조직 설정 > API 키</strong></a>에서 사용할 수 있습니다.</div>
+<div class="alert alert-info">몇 분이 지나도 Datadog({{< ui >}}Infrastructure{{< /ui >}} > {{< ui >}}Host map{{< /ui >}} 아래)에서 호스트가 보이지 않으면, <a href="https://app.datadoghq.com/organization-settings/api-keys">{{< ui >}}Organization Settings{{< /ui >}} > {{< ui >}}API Keys{{< /ui >}}</a>에서 확인할 수 있는 조직의 올바른 API 키를 사용했는지 확인하세요.</div>
 
 
-## 컨테이너를 시작해 자동 추적을 확인합니다.
+## 컨테이너를 실행하여 자동 트레이싱 확인{#launch-the-containers-to-see-automatic-tracing}
 
-이제 추적 라이브러리가 설치되어 에이전트가 실행 중입니다. 애플리케이션을 재시작하여 트레이스 수신을 시작합니다. 다음 명령을 실행합니다.
+SDK가 설치되고 Agent가 실행 중이므로 애플리케이션을 재시작하여 트레이스 수신을 시작합니다. 다음 명령을 실행합니다.
 
 ```
 docker-compose -f docker/host-and-containers/exercise/docker-compose.yaml build notes_app
 docker-compose -f docker/host-and-containers/exercise/docker-compose.yaml up db notes_app
 ```
 
-실행되는 애플리케이션에서 CURL 요청을 전송합니다.
+애플리케이션이 실행 중인 상태에서 curl 요청을 몇 개 보냅니다.
 
 `curl -X POST 'localhost:8080/notes?desc=hello'`
 : `(1, hello)`
@@ -238,39 +238,39 @@ docker-compose -f docker/host-and-containers/exercise/docker-compose.yaml up db 
 `curl -X DELETE 'localhost:8080/notes?id=1'`
 : `Deleted`
 
-잠시 기다린 다음 Datadog에서  [**APM > 트레이스**][11]로 이동합니다. API 호출과 대응되는 트레이스 목록을 확인할 수 있습니다.
+잠시 기다린 후 Datadog의 [{{< ui >}}APM{{< /ui >}} > {{< ui >}}Traces{{< /ui >}}][11]로 이동하면 API 호출에 해당하는 트레이스 목록을 볼 수 있습니다.
 
-{{< img src="tracing/guide/tutorials/tutorial-python-container-traces.png" alt="트레이스 탐색기의 샘플 앱 트레이서" style="width:100%;" >}}
+{{< img src="tracing/guide/tutorials/tutorial-python-container-traces.png" alt="APM Trace Explorer의 샘플 앱에서 발생한 트레이스" style="width:100%;" >}}
 
-몇 분이 지난 후에도 트레이스를 확인할 수 없다면 트레이스 검색 필드에서 모든 필터를 해제합니다. 때론 사용하지 않는 `ENV` 등 환경 변수에 대해 필터링되었을 수 있습니다.
+몇 분이 지나도 트레이스가 보이지 않으면 Traces Search 필드의 필터를 모두 지우세요(사용하지 않는 `ENV`와 같은 환경 변수로 필터링되는 경우가 있습니다).
 
-### 트레이스 검사
+### 트레이스 검사{#examine-a-trace}
 
-트레이스 페이지에서 `POST /notes` 트레이스를 클릭해 각 스팬에 걸리는 시간 및 스팬 완료 전 발생한 다른 스팬을 나타내는 플레임(Flame) 그래프를 확인할 수 있습니다. 그래프 상단의 막대는 이전 화면에서 선택한 스팬입니다. (이 경우 메모 애플리케이션의 최초 엔트리 포인트입니다.)
+Traces 페이지에서 `POST /notes` 트레이스를 클릭하면 각 스팬이 완료되는 데 걸린 시간과 스팬이 완료되기 전에 발생한 다른 스팬을 보여주는 플레임 차트를 볼 수 있습니다. 그래프 상단의 막대는 이전 화면에서 선택한 스팬입니다(이 경우 노트 애플리케이션으로의 초기 진입점).
 
-바의 너비는 완료되는 데 소요된 시간을 나타냅니다. 낮은 깊이의 막대는 높은 깊이의 막대 수명 동안 완료된 스팬을 나타냅니다.
+막대의 너비는 완료까지 걸린 시간을 나타냅니다. 더 낮은 깊이의 막대는 더 높은 깊이의 막대가 지속되는 동안 완료되는 스팬을 나타냅니다.
 
-`POST` 트레이스의 불꽃 그래프는 이와 비슷한 형태입니다.
+`POST` 트레이스의 플레임 차트는 대략 다음과 같습니다.
 
-{{< img src="tracing/guide/tutorials/tutorial-python-container-post-flame.png" alt="POST 트레이스의 불꽃 그래프" style="width:100%;" >}}
+{{< img src="tracing/guide/tutorials/tutorial-python-container-post-flame.png" alt="POST 트레이스의 플레임 차트" style="width:100%;" >}}
 
-`GET /notes` 트레이스는 이와 비슷한 형태입니다.
+`GET /notes` 트레이스는 다음과 같습니다.
 
-{{< img src="tracing/guide/tutorials/tutorial-python-container-get-flame.png" alt="GET 트레이스의 불꽃 그래프" style="width:100%;" >}}
+{{< img src="tracing/guide/tutorials/tutorial-python-container-get-flame.png" alt="GET 트레이스의 플레임 차트" style="width:100%;" >}}
 
 
-## 파이썬 애플리케이션에 커스텀 계측 추가
+## Python 애플리케이션에 사용자 지정 계측 추가 {#add-custom-instrumentation-to-the-python-application}
 
-자동 계측은 편리하지만 때때로 더욱 세분화된 스팬을 원할 수 있습니다. Datadog의 파이썬 DD 트레이스 API를 사용하면 주석이나 코드로 코드 내 스팬을 지정할 수 있습니다.
+자동 계측은 편리하지만, 때로는 더 세밀한 스팬이 필요할 수 있습니다. Datadog의 Python DD Trace API를 사용하면 주석이나 코드를 사용하여 코드 내에서 스팬을 지정할 수 있습니다.
 
-다음 단계는 코드에 주석을 추가하여 일부 샘플 메서드를 추적하는 방법을 안내합니다.
+다음 단계에서는 코드에 주석을 추가하여 몇 가지 샘플 메서드를 추적하는 방법을 안내합니다.
 
 1. `notes_app/notes_helper.py`를 엽니다.
-2. 다음 가져오기 추가:
+2. 다음 import를 추가합니다.
    {{< code-block lang="python" >}}
 from ddtrace import tracer{{< /code-block >}}
 
-3. `NotesHelper` 클래스 내, `notes_helper`로 불리우는 트레이서 래퍼를 추가해 `notes_helper.long_running_process` 메서드가 작동하는 방법을 더 효과적으로 확인합니다.
+3. `NotesHelper` 클래스 내부에 `notes_helper`이라는 추적기 래퍼를 추가하여 `notes_helper.long_running_process` 메서드의 작동 방식을 더 자세히 확인하세요.
    {{< code-block lang="python" >}}class NotesHelper:
 
     @tracer.wrap(service="notes_helper")
@@ -279,34 +279,34 @@ from ddtrace import tracer{{< /code-block >}}
         logging.info("Hello from the long running process")
         self.__private_method_1(){{< /code-block >}}
 
-   이제 트레이서가 자동으로 리소스에 사용된 함수 이름으로 리소스 레이블을 지정합니다. 이 경우에는 `long_running_process`입니다.
+    이제 추적기가 래핑된 함수 이름(이 경우 `long_running_process`)으로 리소스를 자동으로 레이블 지정합니다.
 
-4. 실행별로 컨테이너를 다시 빌드합니다.
+4. 다음 명령을 실행하여 컨테이너를 다시 빌드하세요.
    {{< code-block lang="sh" >}}
 docker-compose -f docker/host-and-containers/exercise/docker-compose.yaml build notes_app
 docker-compose -f docker/host-and-containers/exercise/docker-compose.yaml up db notes_app
 {{< /code-block >}}
-4. 일부 HTTP 요청, 특히 `GET` 요청을 다시 전송합니다.
-5. 트레이스 탐색기에서 새로운 `GET` 요청 중 하나를 클릭한 다음 이와 같은 불꽃 그래프를 확인하세요.
+4. 일부 HTTP 요청, 특히 `GET` 요청을 다시 보냅니다.
+5. Trace Explorer에서 새로운 `GET` 요청 중 하나를 클릭하여 다음과 같은 플레임 차트를 확인하세요.
 
-   {{< img src="tracing/guide/tutorials/tutorial-python-container-custom-flame.png" alt="커스텀 계측을 통한 GET 트레이스 불꽃 그래프" style="width:100%;" >}}
+   {{< img src="tracing/guide/tutorials/tutorial-python-container-custom-flame.png" alt="사용자 지정 계측이 포함된 GET 트레이스의 플레임 차트" style="width:100%;" >}}
 
-   `get_notes` 함수가 커스텀 트레이싱을 포함하므로 스택 트레이스에서 상위 수준의 상세 정보를 확인할 수 있습니다.
+   `get_notes` 함수에 사용자 지정 추적이 적용된 후 스택 트레이스의 세부 정보가 더 많아진 것을 확인하세요.
 
-자세한 정보는 [커스텀 계측][12]을 참조하세요.
+자세한 내용은 [사용자 지정 계측][12]을 참조하세요.
 
-## 두 번째 애플리케이션을 추가해 분산된 트레이스를 확인하세요.
+## 분산 트레이스를 확인하기 위한 두 번째 애플리케이션 추가 {#add-a-second-application-to-see-distributed-traces}
 
-단일 애플리케이션 추적은 좋은 시작이지만 추적의 진정한 가치는 서비스를 통한 요청의 흐름을 확인하는 데 있습니다. 이것을 _분산 추적_이라고 부릅니다.
+단일 애플리케이션을 추적하는 것도 좋은 시작이지만, 추적의 진정한 가치는 요청이 서비스 간에 어떻게 흐르는지 확인하는 데 있습니다. 이를 _분산 추적_이라고 합니다.
 
-샘플 프로젝트에 `calendar_app`로 불리는 두 번째 애플리케이션이 포함되어 있습니다. 이 애플리케이션은 호출 시 임의의 날짜를 반환합니다. 메모 애플리케이션의 `POST` 엔드포인트는 `add_date`란 이름의 두 번째 쿼리 파라미터를 포함합니다. `y`로 설정되어 있는 경우 메모는 캘린더 애플리케이션을 호출하여 메모에 추가할 날짜를 가져옵니다.
+샘플 프로젝트에는 호출될 때마다 임의의 날짜를 반환하는 `calendar_app`이라는 두 번째 애플리케이션이 포함되어 있습니다. Notes 애플리케이션의 `POST` 엔드포인트에는 `add_date`이라는 두 번째 쿼리 매개변수가 있습니다. 이 매개변수가 `y`로 설정되면 Notes는 캘린더 애플리케이션을 호출하여 노트에 추가할 날짜를 가져옵니다.
 
-1. 이전에 메모 앱에서 했던 작업과 마찬가지로 `dd_trace`을 Dockerfile의 시작 명령에 추가하여 추적용 캘린더 앱을 설정합니다. `docker/host-and-containers/exercise/Dockerfile.calendar`를 열고 다음과 같이 CMD 명령줄을 업데이트합니다.
+1. 이전에 notes 앱에 대해 수행한 것처럼 Dockerfile의 시작 명령에 `dd_trace`을 추가하여 캘린더 앱의 추적을 구성하세요. `docker/host-and-containers/exercise/Dockerfile.calendar`를 열고 다음과 같이 CMD 라인을 업데이트하세요.
    ```
    CMD ["ddtrace-run", "python", "-m", "calendar_app.app"]
    ```
 
-3. 메모 앱에서와 마찬가지로 범용 서비스 태그를 적용합니다. `Dockerfile.calendar` 파일에 다음 환경 변수를 추가합니다.
+3. notes 앱에 적용한 것처럼 Universal Service Tags를 적용하세요. `Dockerfile.calendar` 파일에 다음 환경 변수를 추가합니다.
 
    ```
    ENV DD_SERVICE="calendar"
@@ -314,7 +314,7 @@ docker-compose -f docker/host-and-containers/exercise/docker-compose.yaml up db 
    ENV DD_VERSION="0.1.0"
    ```
 
-4. 다시 범용 서비스 태그에 해당하는 도커(Docker) 레이블을 추가합니다. 이렇게 하면 애플리케이션 실행 시 도커(Docker) 메트릭도 수집할 수 있습니다.
+4. 다시 한번, Universal Service Tags에 해당하는 Docker 레이블을 추가하여 애플리케이션이 실행될 때 Docker 메트릭도 가져올 수 있도록 합니다.
 
    ```
    LABEL com.datadoghq.tags.service="calendar"
@@ -322,13 +322,13 @@ docker-compose -f docker/host-and-containers/exercise/docker-compose.yaml up db 
    LABEL com.datadoghq.tags.version="0.1.0"
    ```
 
-2. 트레이스를 올바른 위치로 전송하려면, 기존 메모 앱에서 했던 작업과 동일하게 에이전트 컨테이너 호스트 이름 `DD_AGENT_HOST`을 캘린더 애플리케이션 컨테이너에 추가합니다. `docker/host-and-containers/exercise/docker-compose.yaml`을 열고 다음 줄을 `calendar_app` 섹션에 추가합니다.
+2. 이전에 notes 앱에서 했던 것처럼, Agent 컨테이너 호스트 이름인 `DD_AGENT_HOST`를 캘린더 애플리케이션 컨테이너에 추가하여 올바른 위치로 추적이 전송되도록 합니다. `docker/host-and-containers/exercise/docker-compose.yaml` 파일을 열고 `calendar_app` 섹션에 다음 줄을 추가합니다.
 
    ```yaml
        environment:
         - DD_AGENT_HOST=host.docker.internal
    ```
-   Linux를 사용하는 경우 `extra_host`도 추가합니다.
+   또한 Linux를 사용하는 경우 `extra_host`도 추가합니다.
 
    ```yaml
        extra_hosts:
@@ -336,45 +336,45 @@ docker-compose -f docker/host-and-containers/exercise/docker-compose.yaml up db 
    ```
 
 
-   올바르게 설정했는지 확인하려면 샘플 리포지토리 `docker/host-and-containers/solution` 디렉토리에 제공된 Dockerfile 및 `docker-config.yaml` 파일과 설정을 비교하세요.
+   설정이 올바른지 확인하려면 샘플 저장소의 `docker/host-and-containers/solution` 디렉터리에 제공된 Dockerfile 및 `docker-config.yaml` 파일과 설정을 비교하세요.
 
-5. 컨테이너를 다시 시작하여 다중 서비스 애플리케이션을 빌드합니다. 먼저 실행 중인 모든 컨테이너를 중단합니다.
+5. 컨테이너를 다시 시작하여 다중 서비스 애플리케이션을 빌드합니다. 먼저 실행 중인 모든 컨테이너를 중지합니다.
    ```
    docker-compose -f docker/host-and-containers/exercise/docker-compose.yaml down
    ```
 
-   그런 다음 다음 명령을 실행하여 시작하세요.
+   그런 다음 아래 명령을 실행하여 컨테이너를 시작합니다.
    ```
    docker-compose -f docker/host-and-containers/exercise/docker-compose.yaml build
    docker-compose -f docker/host-and-containers/exercise/docker-compose.yaml up
    ```
 
-6. `add_date` 파라미터를 사용하여 POST 요청을 보냅니다.
+6. `add_date` 매개변수를 사용하여 POST 요청을 보냅니다.
 
 `curl -X POST 'localhost:8080/notes?desc=hello_again&add_date=y'`
 : `(2, hello_again with date 2022-11-06)`
 
 
-7. 트레이스 탐색기에서 다음 최신 트레이스를 클릭하여 두 서비스 간의 분산 트레이스를 확인하세요.
+7. Trace Explorer에서 가장 최근 트레이스를 클릭하여 두 서비스 간의 분산 트레이스를 확인합니다.
 
-   {{< img src="tracing/guide/tutorials/tutorial-python-container-distributed.png" alt="분산 트레이스에 대한 불꽃 그래프" style="width:100%;" >}}
+   {{< img src="tracing/guide/tutorials/tutorial-python-container-distributed.png" alt="분산 트레이스의 플레임 차트" style="width:100%;" >}}
 
-## 더 많은 커스텀 계측 추가
+## 사용자 지정 계측 추가 {#add-more-custom-instrumentation}
 
-코드를 사용하여 커스텀 계측을 추가할 수 있습니다. 트레이스를 더 효과적으로 확인하기 위해 캘린더 서비스를 추가로 계측한다고 가정해 보겠습니다.
+코드를 사용하여 사용자 지정 계측을 추가할 수 있습니다. 트레이스를 더 자세히 확인하기 위해 캘린더 서비스를 추가로 계측한다고 가정해 보겠습니다.
 
 1. `notes_app/notes_logic.py`를 엽니다.
-2. 다음 가져오기 추가
+2. 다음 import를 추가합니다.
 
    ```python
    from ddtrace import tracer
    ```
-3. `try` 블록 내, 약 28줄 근처에 다음 `with` 구문을 추가합니다.
+3. `try` 블록 내부의 약 28번째 줄에 다음 `with` 문을 추가합니다.
 
    ```python
    with tracer.trace(name="notes_helper", service="notes_helper", resource="another_process") as span:
    ```
-   결과:
+   결과는 다음과 같습니다.
    {{< code-block lang="python" >}}
 def create_note(self, desc, add_date=None):
         if (add_date):
@@ -392,21 +392,21 @@ def create_note(self, desc, add_date=None):
         note = Note(description=desc, id=None)
         return self.db.create_note(note){{< /code-block >}}
 
-4. 컨테이너 다시 빌드:
+4. 컨테이너를 다시 빌드합니다.
    ```
    docker-compose -f docker/host-and-containers/exercise/docker-compose.yaml build notes_app
    docker-compose -f docker/host-and-containers/exercise/docker-compose.yaml up
    ```
 
-5. `add_date` 인수를 사용하여 추가 HTTP 요청, 특히 `POST` 요청을 보냅니다.
-6. 트레이스 탐색기에서 다음 새 `POST` 트레이스 중 하나를 클릭하면 여러 서비스에 대한 커스텀 트레이스를 볼 수 있습니다.
-   {{< img src="tracing/guide/tutorials/tutorial-python-container-cust-dist.png" alt="커스텀 계측을 사용한 분산 추적에 대한 불꽃 그래프" style="width:100%;" >}}
-   새로운 스팬이 `notes_helper.another_process` 레이블 값을 가지니 참고하세요.
+5. `add_date` 인수를 사용하여 HTTP 요청, 특히 `POST` 요청을 몇 개 더 보냅니다.
+6. Trace Explorer에서 새로운 `POST` 트레이스 중 하나를 클릭하여 여러 서비스에 걸친 사용자 지정 트레이스를 확인하세요.
+   {{< img src="tracing/guide/tutorials/tutorial-python-container-cust-dist.png" alt="사용자 지정 계측이 포함된 분산 트레이스의 플레임 차트" style="width:100%;" >}}
+   `notes_helper.another_process`로 레이블이 지정된 새 스팬을 확인하세요.
 
-예상대로 트레이스 수신되지 않으면 `ddtrace` 파이선 패키지에서 디버그 모드를 설정하세요. 자세한 내용은 [디버그 모드 활성화][13]를 읽어보세요.
+트레이스가 예상대로 수신되지 않으면 `ddtrace` Python 패키지에서 디버그 모드를 설정하세요. 자세한 내용은 [디버그 모드 활성화][13]를 읽어보세요.
 
 
-## 참고 자료
+## 추가 자료 {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 

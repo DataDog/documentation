@@ -1,33 +1,33 @@
 ---
 title: Configure Agents
-description: "Roll out and manage Datadog Agent configuration at scale with Fleet Automation."
+description: "Roll out and manage the configuration of Datadog Agents and their Collectors at scale with Fleet Automation."
 further_reading:
 - link: "/agent/fleet_automation/"
   tag: "Documentation"
   text: "Fleet Automation"
+- link: "/agent/fleet_automation/otel_collectors/"
+  tag: "Documentation"
+  text: "Manage OpenTelemetry Collectors"
 - link: "/api/latest/fleet-automation/"
   tag: "Documentation"
   text: "Fleet Automation API"
-site_support_id: fleet-automation-standard-features
 ---
 
-Use [Fleet Automation][3] to roll out and manage Datadog Agent configuration at scale. Apply configuration changes through guided workflows in the UI or with custom YAML files.
+Use [Fleet Automation][3] to roll out and manage the configuration of Datadog Agents and their Collectors at scale. Apply configuration changes through guided workflows in the UI or with custom YAML files. You can also apply configuration updates [through the Fleet Automation API](#configure-agents-with-the-api). For the Agent settings you can manage with Fleet Automation, see [Supported datadog.yaml Configuration Fields][11].
 
 ## Prerequisites
 
-- [Remote Configuration][9] enabled for your organization
-- Agent version 7.73+ for Agent and OTel Collector configuration (version 7.76+ for configuring integrations and secrets). To upgrade your Agents, see [Upgrade Agents][10].
-- Linux VMs installed with the install script or Ansible Datadog Role, or Windows VMs
-
-{{< callout url="https://www.datadoghq.com/product-preview/configure-agent-kubernetes-operator/" header="Join the Preview!" >}}
-Remote configuration of Agents in containerized workloads is in Preview. If you're interested in this feature, complete the form to request access.
-{{< /callout >}}
+- [Remote Configuration][9] enabled for your organization and for the API key your Agents use. Both are enabled by default.
+- Agent version 7.73 or later. Configuring the Agent's Collector requires Agent version 7.83.1 or later. Configuring integrations that use secrets requires Agent version 7.76 or later. To upgrade your Agents and their Collectors, see [Upgrade Agents][10].
+- Linux VMs installed with the install script or Ansible Datadog Role, or Windows VMs.
 
 {{< callout url="https://www.datadoghq.com/product-preview/modify-tags-fleet-automation/" header="Join the Preview!" >}}
 Managing Datadog Agent tags with Fleet Automation is in Preview. If you're interested in this feature, complete the form to request access.
 {{< /callout >}}
 
-## Configure multiple Agents
+## Configure multiple Agents and their Collectors
+
+To configure the Agent's Collector with YAML, see [Configure the Agent's Collector][13].
 
 1. In Fleet Automation, open the [Configuration][1] tab and click {{< ui >}}Configure Agents{{< /ui >}}.
 1. Scope the configuration to the target Agents. Filter by host information or tags to target a specific group.
@@ -41,7 +41,9 @@ Managing Datadog Agent tags with Fleet Automation is in Preview. If you're inter
 1. Review the deployment plan to confirm scoped Agents and deployment settings, such as rollout concurrency.
 1. Click {{< ui >}}Deploy Configuration{{< /ui >}} to start the deployment and track its progress from the [Deployments page][2].
 
-## Edit the configuration of a single Agent
+## Edit the configuration of a single Agent or its Collector
+
+**Note**: Editing the Agent's Collector configuration is in Preview and requires Agent 7.83.1 or later. To request access, see [Configure the Agent's Collector][13].
 
 1. Navigate to [Fleet View][3]. 
 
@@ -63,7 +65,7 @@ The example below shows the `logs_enabled` field changed from `false` to `true`,
 
 Fleet Automation provides an API to apply configuration updates programmatically. Deploy changes to any group of hosts with filter queries, supplying either full configuration files or targeted patches. Push configuration on demand or integrate it into your existing automation workflows. For full details, see the [Fleet Automation API][4].
 
-**Note**: The API does not support all Agent configuration fields. Settings related to Agent connection or secrets (`site`, `api_key`, and other authentication parameters) cannot be managed through the API.
+**Note**: The API does not support all Agent configuration fields. Settings related to Agent connection or secrets (`site`, `api_key`, and other authentication parameters) cannot be managed through the API. For the fields you can manage, see [Supported datadog.yaml Configuration Fields][11].
 
 ## Configuration precedence
 
@@ -96,9 +98,11 @@ For instructions on using mirrored or air-gapped repositories, see:
 [2]: https://app.datadoghq.com/fleet/deployments
 [3]: https://app.datadoghq.com/fleet
 [4]: /api/latest/fleet-automation/
-[5]: /agent/fleet_automation/fleet_view/#view-agent-audit-trail-events
+[5]: /agent/fleet_automation/fleet_view/#view-audit-trail-events
 [6]: /agent/configuration/proxy/
 [7]: /containers/guide/sync_container_images/
 [8]: /agent/guide/installing-the-agent-on-a-server-with-limited-internet-connectivity/
 [9]: /agent/guide/setup_remote_config
 [10]: /agent/fleet_automation/upgrade_agents/
+[11]: /agent/fleet_automation/supported_datadog_yaml_fields/
+[13]: /agent/fleet_automation/otel_collectors/#configure-the-agents-collector

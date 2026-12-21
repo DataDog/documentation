@@ -5,25 +5,28 @@ algolia:
 aliases:
 - /ja/real_user_monitoring/guide/send-custom-user-actions/
 beta: true
-description: ユーザーインタラクションのコレクションを拡張するためのカスタムアクションの送信方法について説明します。
+description: ユーザーインタラクションのコレクションを拡張するためのカスタムアクションの送信方法を学びます。
 further_reading:
-- link: /real_user_monitoring/explorer
-  tag: Documentation
-  text: RUM エクスプローラーで RUM データを視覚化する
+- link: /real_user_monitoring/investigate_problems/explore_retained_data/
+  tag: ドキュメント
+  text: RUM Explorer での RUM データの可視化
+- link: https://learn.datadoghq.com/courses/custom-data-rum-javascript
+  tag: ラーニングセンター
+  text: JavaScript Web アプリケーション向け RUM によるカスタムデータの収集
 private: true
 title: RUM カスタムアクションの送信
 ---
-## 概要
+## 概要 {#overview}
 
-リアルユーザーモニタリングは、Web アプリケーション上の[アクションを自動的に収集][1]します。フォームの記入完了やビジネストランザクションなど、追加のイベントやタイミングを収集することができます。
+Real User Monitoring は、Web アプリケーション上の[アクションを自動的に収集します][1]。フォームの入力完了やビジネストランザクションなど、追加のイベントやタイミングを収集できます。
 
-カスタム RUM アクションを使用すると、関連するすべてのコンテキストをアタッチして興味深いイベントを監視することができます。例えば、Datadog ブラウザ SDK は、ユーザーが e コマースサイトでチェックアウトボタンをクリックすると、ユーザーのチェックアウト情報 (カート内のアイテム数、アイテムのリスト、カートアイテムの価値など) を収集することが可能です。
+カスタム RUM アクションを使用すると、関連するすべてのコンテキストを付加して、重要なイベントを監視できます。例えば、Datadog Browser SDK を使用すると、E コマースサイトでユーザーがチェックアウトボタンをクリックした際に、ユーザーのチェックアウト情報 (カート内のアイテム数、アイテムリスト、カート内アイテムの合計金額など) を収集できます。
 
-## コードのインスツルメンテーション
+## コードの計測 {#instrument-your-code}
 
-`addAction` API を使用して RUM アクションを作成します。アクションに名前を付け、JavaScript オブジェクトの形でコンテキスト属性をアタッチします。
+`addAction` API を使用して RUM アクションを作成します。アクションに名前を付け、JavaScript オブジェクトの形式でコンテキスト属性を付加します。
 
-次の例では、ユーザーがチェックアウトボタンをクリックすると、ユーザーカートの詳細を表示する `checkout` アクションを作成します。
+次の例では、ユーザーがチェックアウトボタンをクリックしたときに、ユーザーのカートに関する詳細を含む `checkout` アクションを作成します。
 
 {{< tabs >}}
 {{% tab "NPM" %}}
@@ -33,8 +36,8 @@ import { datadogRum } from '@datadog/browser-rum';
 
 function onCheckoutButtonClick(cart) {
     datadogRum.addAction('checkout', {
-        'value': cart.value, // 例: 42.12
-        'items': cart.items, // 例: ['tomato', 'strawberries']
+        'value': cart.value, // for example, 42.12
+        'items': cart.items, // for example, ['tomato', 'strawberries']
     })
 }
 ```
@@ -42,14 +45,14 @@ function onCheckoutButtonClick(cart) {
 {{% /tab %}}
 {{% tab "CDN async" %}}
 
-API コールを `onReady` コールバックでラップしていることを確認します。
+API 呼び出しを `onReady` コールバックでラップします:
 
 ```javascript
 function onCheckoutButtonClick(cart) {
     window.DD_RUM.onReady(function() {
         window.DD_RUM.addAction('checkout', {
-            'value': cart.value, // 例: 42.12
-            'items': cart.items, // 例: ['tomato', 'strawberries']
+            'value': cart.value, // for example, 42.12
+            'items': cart.items, // for example, ['tomato', 'strawberries']
         })
     })
 }
@@ -58,15 +61,15 @@ function onCheckoutButtonClick(cart) {
 {{% /tab %}}
 {{% tab "CDN sync" %}}
 
-API コールの前に `window.DD_RUM` をチェックすることを確認します。
+API 呼び出しの前に `window.DD_RUM` を確認します:
 
 ```javascript
 window.DD_RUM && window.DD_RUM.addAction('<NAME>', '<JSON_OBJECT>');
 
 function onCheckoutButtonClick(cart) {
     window.DD_RUM && window.DD_RUM.addAction('checkout', {
-        'value': cart.value, // 例: 42.12
-        'items': cart.items, // 例: ['tomato', 'strawberries']
+        'value': cart.value, // for example, 42.12
+        'items': cart.items, // for example, ['tomato', 'strawberries']
     })
 }
 ```
@@ -74,34 +77,34 @@ function onCheckoutButtonClick(cart) {
 {{% /tab %}}
 {{< /tabs >}}
 
-現在のページビュー情報、geoIP データ、ブラウザ情報などのすべての RUM コンテキストは、[Global Context API][2]で提供される追加属性とともに自動的にアタッチされます。
+現在のページビュー情報、geoIP データ、ブラウザ情報などのすべての RUM コンテキストは、[Global Context API][2] で提供される追加属性とともに自動的に付加されます。
 
-## 属性にファセットとメジャーを作成する
+## 属性に基づくファセットとメジャーの作成 {#create-facets-and-measures-on-attributes}
 
-カスタムアクションを作成するコードをデプロイすると、[RUM エクスプローラー][3]の **Actions** タブに表示されます。
+カスタムアクションを作成するコードをデプロイすると、それらのアクションが [RUM Explorer][3] の [{{< ui >}}Actions{{< /ui >}}] タブに表示されます。
 
-カスタムアクションにフィルターをかけるには、`Action Target Name` 属性を使用します: `@action.target.name:<ACTION_NAME>`
+カスタムアクションでフィルタリングするには、`Action Target Name` 属性を使用します: `@action.target.name:<ACTION_NAME>`。
 
-以下の例では、`@action.target.name:checkout`というフィルターを使用しています。
+以下の例では、次のフィルタを使用しています: `@action.target.name:checkout`。
 
-{{< img src="real_user_monitoring/guide/send-custom-user-actions/facet-from-user-action.mp4" alt="カスタム RUM アクションのファセットを作成する" video=true style="width:100%;">}}
+{{< img src="real_user_monitoring/guide/send-custom-user-actions/facet-from-user-action-3.mp4" alt="カスタム RUM アクション用ファセットの作成" video=true style="width:100%;">}}
 
-アクションをクリックすると、メタデータを含むサイドパネルが表示されます。**Custom Attributes** セクションでアクション属性を見つけ、クリックすることでこれらの属性のファセットまたはメジャーを作成できます。
+アクションをクリックすると、メタデータを含むサイドパネルが表示されます。アクション属性は {{< ui >}}Custom Attributes{{< /ui >}} セクションにあり、属性をクリックすると、その属性のファセットやメジャーを作成できます。
 
-特徴的な値 (ID) にはファセットを、タイミングやレイテンシーなどの定量的な値にはメジャーを使用します。例えば、カートアイテム用のファセットと、カート値用のメジャーを作成します。
+一意性の高い値 (ID) にはファセットを、タイミングやレイテンシなどの定量的な値にはメジャーを使用します。たとえば、カート内のアイテムにはファセットを作成し、カートの合計金額にはメジャーを作成します。
 
-## RUM エクスプローラーで属性を使用する
+## RUM Explorer での属性の使用 {#use-attributes-in-the-rum-explorer}
 
-[RUM エクスプローラー][3]でファセットやメジャーとともにアクション属性を使用して、ダッシュボードウィジェット、モニター、高度なクエリを構築できます。
+[RUM Explorer][3] でアクション属性をファセットやメジャーと組み合わせて使用すると、ダッシュボードウィジェット、モニター、高度なクエリを作成できます。
 
-次の例では、過去 2 日間の国ごとの平均カート価額が表示されます。検索クエリをダッシュボードウィジェットまたはモニターにエクスポートするには、**Export** ボタンをクリックします。
+次の例は、過去 2 日間の国別の平均カート金額を表示しています。[{{< ui >}}Export{{< /ui >}}] ボタンをクリックして、検索クエリをダッシュボードウィジェットまたはモニターにエクスポートします。
 
-{{< img src="real_user_monitoring/guide/send-custom-user-actions/custom-action-analytics.png" alt="RUM エクスプローラーで RUM アクションを使用する" style="width:100%;">}}
+{{< img src="real_user_monitoring/guide/send-custom-user-actions/custom-action-analytics-2.png" alt="RUM Explorer での RUM アクションの使用" style="width:100%;">}}
 
-## その他の参考資料
+## 参考資料 {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
-[1]: /ja/real_user_monitoring/browser/data_collected/?tab=useraction#action-attributes
-[2]: /ja/real_user_monitoring/browser/advanced_configuration/#replace-global-context
-[3]: /ja/real_user_monitoring/explorer
+[1]: /ja/real_user_monitoring/setup/data_collected/?platform=browser&tab=useraction#action-attributes
+[2]: /ja/real_user_monitoring/enrich_rum_data/add_custom_context/?platform=browser#add-global-attributes
+[3]: /ja/real_user_monitoring/investigate_problems/explore_retained_data/

@@ -1,125 +1,124 @@
 ---
-description: Error Tracking Explorer の概要を確認します。
+description: Error Tracking Explorer について学ぶ
 further_reading:
 - link: /monitors/types/error_tracking
   tag: ドキュメント
-  text: Error Tracking Monitor について
+  text: Error Tracking Monitors について学ぶ
 title: Error Tracking Explorer
 ---
+## 概要 {#overview}
 
-## 概要
+{{< img src="error_tracking/error-tracking-overview-3.png" alt="Error Tracking Explorer におけるイシューの詳細" style="width:100%;" >}}
 
-{{< img src="error_tracking/error-tracking-overview-3.png" alt="Error Tracking Explorer における Issue の詳細" style="width:100%;" >}}
+Error Tracking Explorer では、イシューを表示、フィルタリング、調査できます。イシューとは、同じバグに関連する類似エラーのグループです。Datadog は、エラータイプ、エラーメッセージ、スタックトレースなどの属性を使用して各エラーのフィンガープリントを計算し、イシューを作成します。同じフィンガープリントを持つエラーは、同じイシューにグループ化されます。
 
-Error Tracking Explorer では、Issue の表示、フィルタリング、調査が行えます。Issue とは、同じバグに紐づく類似エラーをまとめたグループです。Datadog は、エラー タイプ、エラー メッセージ、スタック トレースなどの属性をもとに各エラーのフィンガープリントを計算して Issue を作成します。フィンガープリントが同じエラーは、同一の Issue としてグループ化されます。
+## イシューを調査する {#explore-your-issues}
 
-## Issue を探索する
+Error Tracking Explorer にリストされている各項目はイシューであり、エラーに関する以下の概要情報が含まれます。
 
-Error Tracking Explorer に表示される各項目は Issue です。Issue には、次のようなエラーの概要情報が含まれます:
+-   エラータイプとエラーメッセージ
+-   基となるエラーが発生したファイルへのパス
+-   イシューのライフタイムに関する重要な情報: 
+    -   最初と最後に確認された日時
+    -   経時的な発生回数のグラフ
+    -   選択した期間内の発生回数
 
--   エラー タイプとエラー メッセージ
--   根本となるエラーが発生したファイルへのパス
--   Issue のライフサイクルに関する重要情報:
-    -   最初に検出された日時と最後に検出された日時
-    -   発生回数の推移グラフ
-    -   選択した期間における発生回数
+イシューには以下のタグも付けられます: 
+- `New` イシューが初めて確認されたのが 2 日未満前で、状態が {{< ui >}}FOR REVIEW{{< /ui >}} の場合([イシューの状態][5]を参照)
+- `Regression` イシューが {{< ui >}}RESOLVED{{< /ui >}} で、新しいバージョンで再発した場合([回帰検出][6]を参照)
+- `Crash` アプリケーションがクラッシュした場合
+-  [Suspected Cause][3] がある場合
 
-また、Issue には次のタグが付きます:
-- `New`: Issue が 2 日未満前に初めて検出され、状態が **FOR REVIEW** の場合 (詳細: [Issue の状態][5])
-- `Regression`: Issue が **RESOLVED** だったものの、新しいバージョンで再発した場合 (詳細: [Regression Detection][6])
-- `Crash`: アプリケーション クラッシュが発生した場合
-- [Suspected Cause][3] が付与されている場合
-
-### 時間範囲
+###  時間範囲 {#time-range}
 
 {{< img src="real_user_monitoring/error_tracking/time_range.png" alt="Error Tracking の時間範囲" style="width:80%;" >}}
 
-Explorer の右上には、タイム ラインとして時間範囲が表示されます。この機能により、選択した期間内にエラー発生がある Issue のみを表示できます。時間範囲は、ドロップダウンからプリセットの範囲を選択して変更します。
+時間範囲は、Explorer の右上にタイムラインとして表示されます。この機能を使用すると、選択した期間内にエラーが発生したイシューを表示できます。ドロップダウンからプリセット範囲を選択して、時間範囲を変更します。
 
-### 並び替え
+###  並べ替え {#sorting}
 
-リスト内の Issue は、次のいずれかの方法で並び替えできます:
--   **Relevance**: 複数の特性を組み合わせて、コードに関係するもの、最近のもの、急増しているものを優先表示します。Error Tracking は、Issue の経過時間、直近 1 日の発生回数、直近 1 時間の目立った増加、アプリケーション クラッシュを引き起こしたかどうかを分析します。
--   **Count**: 選択した時間範囲における総発生回数で並び替えます。
--   **Newest**: 初めて検出された日時が新しい順に並び替えます。
--   **Impacted Sessions**: 影響を受けた [RUM セッション][4] 数で並び替えます。
+以下のいずれかのオプションを使用して、リスト内のイシューを並べ替えます。
+-   {{< ui >}}Relevance{{< /ui >}}は、イシューの複数の特徴を組み合わせて、コードに関連するイシュー、最近発生したイシュー、または発生件数が急増しているイシューを優先します。Error Tracking は、イシューの発生からの経過時間、過去 1 日の発生状況、過去 1 時間での顕著な増加、アプリケーションのクラッシュを引き起こしたかどうかを分析します。
+-   {{< ui >}}Count{{< /ui >}}選択した期間における発生総数に基づいてイシューを並べ替えます。
+-   {{< ui >}}Newest{{< /ui >}}最初に確認された日時でイシューを並べ替えます。
+-   {{< ui >}}Impacted Sessions{{< /ui >}}影響を受けた [RUM(リアルユーザーモニタリング) セッション][4] の数に基づいてイシューを並べ替えます。
 
-### ファセット
+###  ファセット {#facets}
 
-{{< img src="/error_tracking/facets-panel-2.png" alt="Error Tracking のファセット" style="width:100%;" >}}
+{{< img src="/error_tracking/facets-panel-2.png" alt="Error Tracking ファセット" style="width:100%;" >}}
 
-Error Tracking は、Issue からあらかじめ定義された属性を自動でインデックス化し、ファセットを作成します。ファセットでは、選択した期間における属性のユニークな値を一覧表示し、該当する Issue 数などの簡易的な分析情報も確認できます。Facet を使うと、指定した属性で Issue を絞り込んだり、切り口を変えて分析したりできます。
+Error Tracking は、イシューから定義済みの属性リストを自動的にインデックス化し、それらからファセットを作成します。ファセットには、選択した期間における属性の異なる値がすべて表示され、該当するイシューの数などの基本的な分析情報が提供されます。ファセットを使用すると、特定の属性を軸にイシューを分析したり、フィルタリングしたりできます。
 
-よく使われるエラー属性の例:
-| 属性 | 説明 |
+一般的に使用されるエラー属性には、以下のようなものがあります。
+| 属性| 説明|
 |-----------|-------------|
-| `error.message` | エラーに関連付けられたメッセージ。 |
-| `error.type` | エラーのタイプまたはクラス。 |
-| `error.stack` | エラーに関連付けられたスタック トレース。 |
-| `error.handling` | エラーが処理済みかどうかを示します。APM エラーは、親スパンが成功した処理 (`HTTP 200`, `gRPC OK`) もしくは成功したエラー処理 (`HTTP 400`, `gRPC NOT_FOUND`) を報告した場合に `handled` と見なされます。RUM エラーは、コード内で手動キャプチャされていない場合に `unhandled` となります。 |
+| `error.message`| エラーに関連付けられたメッセージ。|
+| `error.type` | エラーのタイプまたはクラス。|
+| `error.stack` | エラーに関連付けられたスタックトレース。|
+| `error.handling` | エラーが処理されたかどうかを示します。APM(アプリケーションパフォーマンスモニタリング) エラーは、親スパンが操作の成功(`HTTP 200`、`gRPC OK`)またはエラー処理の成功(`HTTP 400`、`gRPC NOT_FOUND`)を報告した場合、`handled` と見なされます。RUM エラーは、コード内で手動でキャプチャされない場合、`unhandled`となります。|
 
-Edit アイコンをクリックすると、表示 / 非表示を切り替えられるファセットの一覧を確認できます。
+[Edit](編集) アイコンをクリックすると、表示または非表示にできるファセットのリストが表示されます。
 
-{{< img src="/error_tracking/error-tracking-facets.png" alt="鉛筆アイコンをクリックして、表示中の Error Tracking ファセットを表示 / 非表示に切り替えます。" style="width:100%;" >}}
+{{< img src="/error_tracking/error-tracking-facets.png" alt="鉛筆アイコンをクリックすると、Error Tracking のファセットの表示と非表示を切り替えられます。" style="width:100%;" >}}
 
-### Issue レベル フィルター
+### イシューレベルのフィルター {#issue-level-filters}
 
-エラー イベントに加えて、Error Tracking には表示中の Issue 一覧をより細かく絞り込むための Issue レベル フィルターが用意されています。
+Error Tracking では、エラーイベントに加えて、表示するイシューのリストを絞り込むためのイシューレベルのフィルターを提供しています。
 
-{{< img src="error_tracking/issue-level-filters-2.png" alt="Error Tracking の Issue レベル フィルター" style="width:100%;" >}}
+{{< img src="error_tracking/issue-level-filters-2.png" alt="Error Tracking におけるイシューレベルのフィルター" style="width:100%;" >}}
 
-#### ソース
+#### ソース{#sources}
 
-Error Tracking は、複数の Datadog 製品 (RUM, Logs, APM) のエラーを 1 つのビューに統合し、スタック全体を横断してエラーの監視とトラブル シューティングができるようにします。Explorer では、**All**、**Browser**、**Mobile**、**Backend** の Issue を表示対象として選べます。
+Error Tracking は、複数の Datadog 製品(RUM、Logs、APM)からのエラーを統合ビューに集約し、スタック全体のエラーを監視してトラブルシューティングできるようにします。エクスプローラーでは、{{< ui >}}All{{< /ui >}}、{{< ui >}}Browser{{< /ui >}}、{{< ui >}}Mobile{{< /ui >}}、または {{< ui >}}Backend{{< /ui >}} のイシューを表示するよう選択できます。
 
-さらに粒度を上げたい場合は、特定のログ ソースや SDK で絞り込んだり、プログラミング言語単位でスコープを限定したりできます。
+より詳細にフィルタリングするには、特定のログソースでイシューを絞り込んだり、SDK(ソフトウェア開発キット)でプログラミング言語に対象を限定したりできます。
 
-#### 修正案あり
+#### 修正案あり{#fix-available}
 
-AI 生成の修正案が用意されている Issue のみを表示し、問題を素早く解消できるようにします。
+AI(人工知能) が生成した修正案があるイシューのみを表示して、問題を迅速に解決します。
 
-#### チーム フィルター
+#### チームフィルター{#teams-filters}
 
-[Issue Team Ownership][2] を使うと、Git `CODEOWNERS` とサービス オーナー情報に基づいて、チームに関連する Issue をすばやく特定できます。
+[Issue Team Ownership][2] は、Git `CODEOWNERS` とサービスのオーナー情報を活用して、チームに関連するイシューをすばやく特定するのに役立ちます。
 
-#### 担当者
+#### 担当者 {#assigned-to}
 
-Issue を自分、または最も詳しいメンバーに割り当てて追跡できます。担当者で絞り込めるため、Issue の一覧を簡単に整理できます。
+イシューを自分自身や最も詳しいチームメンバーに割り当てて追跡し、担当者ごとにイシューリストを簡単に絞り込めます。
 
-#### 推定原因
+#### Suspected Cause {#suspected-cause}
 
-[推定原因][3] により、エラーの絞り込みと優先順位付けを素早く行えます。想定される根本原因により焦点を当てやすくなり、チームがより効率的に対処できます。
+[Suspected Cause][3] を使用すると、エラーのフィルタリングと優先順位付けが迅速化され、チームが潜在的な根本原因により効果的に対処できるようになります。
 
-## Issue を確認する
+## イシューを調査する {#inspect-an-issue}
 
-任意の Issue をクリックすると Issue パネルが開き、より詳しい情報を確認できます。
+イシューをクリックするとイシューパネルが開き、詳細情報を確認できます。
 
-{{< img src="real_user_monitoring/error_tracking/issue_summary_2.png" alt="Issue の要約が表示される Error Tracking Issue パネル上部" style="width:80%;" >}}
+{{< img src="real_user_monitoring/error_tracking/issue_summary_2.png" alt="イシューの概要を表示する Error Tracking イシューパネルの上部" style="width:80%;" >}}
 
-トラブル シューティングに必要な概要情報は、パネル上部にまとまっています。ここから、ライフサイクル (初回 / 最終の発生日時、総発生回数、時間経過に伴う発生回数) を把握できます。
+イシューのトラブルシューティングに必要な概要情報は、パネルの上部にあります。ここから、イシューのライフサイクル(最初と最後に発生した日付、合計件数、および発生件数の経時的な推移)を把握できます。
 
-{{< img src="real_user_monitoring/error_tracking/error_sample_2.png" alt="エラー サンプルが表示される Error Tracking Issue パネル下部" style="width:80%;" >}}
+{{< img src="real_user_monitoring/error_tracking/error_sample_2.png" alt="エラーサンプルを表示する Error Tracking イシューパネルの下部" style="width:80%;" >}}
 
-Issue パネルに表示される内容は、エラーのソースによって異なります。たとえば APM エラーから作成された Issue では、リソース名やオペレーション名などのエラー スパン タグが表示され、関連 Trace や紐づく Logs へ直接アクセスできます。
+イシューパネルに表示される情報は、エラーソースによって異なります。例えば、APM エラーから作成されたイシューには、リソース名や操作名などのエラースパンタグが表示され、関連するトレースやリンクされたログに直接アクセスできます。
 
-パネル下部では、該当 Issue に紐づくエラー サンプルを切り替えて確認できます。各エラー サンプルでは、エラーのスタック トレースや影響を受けたユーザーの特性など、原因調査に役立つ情報を参照できます。
+イシューパネルの下部では、関連するイシューのエラーサンプルを確認できます。各エラーサンプルには、エラーのスタックトレースや影響を受けたユーザーの特性など、トラブルシューティングに必要な情報が表示されます。
 
-## 新規 / 影響の大きいエラーのアラートを受け取る
+## 新規または影響の大きいエラーの通知を受け取る {#get-alerted-on-new-or-impactful-errors}
 
-新しい Issue を発生直後に把握できれば、重大化する前に先回りして特定と修正が行えます。Error Tracking monitor では、新規 Issue や、システムまたはユーザーへの影響が大きい Issue を追跡できます (詳細: [Error Tracking Monitors][7])。
+新しいイシューが発生した直後に確認することで、深刻化する前に先回りして特定し、修正する機会が得られます。Error Tracking モニターを使用すると、新しいイシューや、システムやユーザーに大きな影響を与えるイシューを追跡できます([Error Tracking Monitors][7]を参照)
 
-Explorer での検索クエリは、そのままエクスポートして、同じスコープで Error Tracking Monitor を作成できます:
+エクスプローラーから検索クエリを直接エクスポートして、関連するスコープで Error Tracking Monitor を作成できます: 
 
-{{< img src="/error_tracking/create-monitor.mp4" alt="検索クエリをエクスポートして Error Tracking Monitor を作成する" video=true >}}
+{{< img src="/error_tracking/create-monitor.mp4" alt="検索クエリを Error Tracking モニターにエクスポートする" video=true >}}
 
-## 参考資料
+## 関連情報 {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
 [1]: /ja/events
 [2]: /ja/error_tracking/issue_team_ownership
 [3]: /ja/error_tracking/suspected_causes
-[4]: /ja/real_user_monitoring/explorer/search/#event-types
+[4]: /ja/real_user_monitoring/investigate_problems/explore_retained_data/search/#event-types
 [5]: /ja/error_tracking/issue_states
 [6]: /ja/error_tracking/regression_detection
 [7]: /ja/monitors/types/error_tracking

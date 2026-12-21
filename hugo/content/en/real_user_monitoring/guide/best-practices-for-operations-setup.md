@@ -1,16 +1,22 @@
 ---
-title: Best Practices for Setting Up RUM Operations
-description: Learn how to define RUM operations that generate reliable availability and latency metrics for journeys.
+title: Best Practices for Setting Up Critical Operations
+description: Learn how to set up Critical Operations to generate reliable availability and latency metrics for journeys.
 further_reading:
 - link: '/real_user_monitoring/guide/best-practices-for-creating-slos-on-operations/'
   tag: 'Guide'
   text: 'Best practices for creating SLOs for RUM operations'
-- link: '/real_user_monitoring/operations_monitoring/?tab=browser'
+- link: '/real_user_monitoring/track_critical_operations/?tab=browser'
   tag: 'Documentation'
   text: 'Learn about Operations Monitoring'
 - link: '/journey_monitoring/'
   tag: 'Documentation'
   text: 'Learn about Journey Monitoring'
+- link: '/real_user_monitoring/guide/best-practices-for-creating-slos-on-operations/'
+  tag: 'Guide'
+  text: 'Best practices for creating SLOs for Critical Operations'
+- link: "https://www.datadoghq.com/blog/rum-operations-monitoring/"
+  tag: "Blog"
+  text: "Monitor the performance of critical steps in user journeys with RUM operations"
 ---
 
 ## Overview
@@ -60,7 +66,7 @@ Link an operation to a journey when you create it so that the operation contribu
 
 ### Create SLOs for your journey
 
-For a full breakdown, see [Best practices for creating SLOs for RUM operations][7].
+For a full breakdown, see [Best practices for creating SLOs for Critical Operations][7].
 
 ### Prioritize the final operation in a journey
 
@@ -74,7 +80,7 @@ Prioritize the operation that represents the final step of a journey because its
 
 Use the following tools to investigate unexpected operation outcomes or verify that an operation is instrumented correctly:
 
-- Launch an [Operation AI Investigation][5] from the operation details page to analyze errors, timeouts, abandonment, and latency issues.
+- Start a [Bits Investigation][5] from a recommendation card on the operation details page to analyze errors, abandonment, timeouts, crashes, and slowness.
 - Review example sessions on the operation details page for the outcome you want to investigate.
 - Query operation events in the [RUM Explorer][6] to inspect their attributes and surrounding session context.
 
@@ -82,10 +88,10 @@ Use the following tools to investigate unexpected operation outcomes or verify t
 
 {{< partial name="whats-next/whats-next.html" >}}
 
-[1]: /real_user_monitoring/operations_monitoring/?tab=browser
-[2]: /real_user_monitoring/operations_monitoring/?tab=browser#monitor-your-availability-on-datadog
-[3]: /real_user_monitoring/operations_monitoring/?tab=browser#start-an-operation
-[4]: /real_user_monitoring/operations_monitoring/?tab=browser#parallelization
-[5]: /real_user_monitoring/ai_investigations/operation_ai_investigation/
-[6]: /real_user_monitoring/explorer/
+[1]: /real_user_monitoring/track_critical_operations/?tab=browser
+[2]: /real_user_monitoring/track_critical_operations/?tab=browser#monitor-your-availability-on-datadog
+[3]: /real_user_monitoring/track_critical_operations/?tab=browser#start-an-operation
+[4]: /real_user_monitoring/track_critical_operations/?tab=browser#parallelization
+[5]: /real_user_monitoring/investigate_problems/troubleshoot_with_ai/optimize_performance/#operations-monitoring
+[6]: /real_user_monitoring/investigate_problems/explore_retained_data/
 [7]: /real_user_monitoring/guide/best-practices-for-creating-slos-on-operations/

@@ -90,7 +90,7 @@ The Datadog Agent is supported on a range of widely used operating systems and p
     <td></td>
   </tr>
   <tr>
-    <td>>= 6.0</td>
+    <td>6.0</td>
     <td><i class='icon-check-bold'></td>
     <td><= 6.51.1</td>
     <td><= 7.51.1</td>
@@ -230,12 +230,11 @@ A check mark ({{< X >}}) indicates support for all minor and patch versions.
     <td><= 7.45.1</td>
     <td>Server 2008 R2 is affected by a <a href="https://github.com/golang/go/issues/24489">known issue with clock drift and Go</a>.</td>
   </tr>
-  <!-- Supported versions intentionally lowered from 7.49.x to 7.46.x, for more information see https://github.com/DataDog/documentation/pull/22642 -->
   <tr>
     <td>2012/R2</td>
     <td></td>
-    <td><= 6.46.0</td>
-    <td><= 7.46.0</td>
+    <td><= 6.49.1</td>
+    <td><= 7.49.1</td>
     <td></td>
   </tr>
   <tr>
@@ -253,6 +252,7 @@ A check mark ({{< X >}}) indicates support for all minor and patch versions.
     <td></td>
     <td></td>
   </tr>
+  <!-- Supported versions intentionally lowered from 7.49.x to 7.46.x, for more information see https://github.com/DataDog/documentation/pull/22642 -->
   <tr>
     <td>8.1</td>
     <td></td>
@@ -294,14 +294,16 @@ To install a specific version of the Windows Agent, see the [installer list][8].
 | 10.13         |           | <= 6.38.2 | <= 7.38.2       |
 | 10.14         |           |           | 7.39.0 - 7.61.0 |
 | 11            |           |           | 7.39.0 - 7.74.1 |
-| >= 12.0       |           |           | >= 7.39.0       |
+| 12            |           |           | 7.39.0 - 7.87.x |
+| >= 13.0       |           |           | >= 7.39.0       |
 
 ## Apple ARM64
 
 | macOS version | Agent 7               |
 |---------------|-----------------------|
 | 11            | 7.70.0 - 7.74.1*      |
-| >= 12.0       | >= 7.70.0*            |
+| 12            | 7.70.0 - 7.87.x*      |
+| >= 13.0       | >= 7.70.0*            |
 
 *Earlier versions for 64-BIT X86 may be used on Apple ARM64 through [Rosetta 2](https://support.apple.com/en-us/102527) emulation.
 
@@ -334,18 +336,28 @@ Agent 6 and 7 support the following 64-BIT ARM V8 platforms:
 
 {{% /tab %}}
 
-{{% tab "Unix" %}}
+{{% tab "AIX" %}}
 
-The UNIX Agent supports the following [AIX][1] versions:
+## Agent 7
+
+Agent 7.85.0 and later support the following [AIX][1] versions:
+
+- 7.2 TL5 and later
+- 7.3 TL1 and later
+
+## Datadog UNIX Agent
+
+The [Datadog UNIX Agent][2] is the legacy Agent for AIX. It supports the following AIX versions:
 
 - 6.1 TL9 SP6
 - 7.1 TL5 SP3
 - 7.2 TL3 SP0
 - 7.3 TL3 SP0
 
-Note: The Datadog UNIX Agent is developed for specific system architectures, and is not the same as the Windows, Linux, and MacOS Agents.
+**Note**: The Datadog UNIX Agent is developed for specific system architectures, and is not the same as the Windows, Linux, and macOS Agents.
 
-[1]: /agent/basic_agent_usage/aix/
+[1]: /agent/supported_platforms/aix/
+[2]: /agent/guide/install-unix-agent-aix/
 {{% /tab %}}
 {{< /tabs >}}
 

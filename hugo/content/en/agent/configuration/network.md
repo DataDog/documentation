@@ -20,7 +20,7 @@ further_reading:
       tag: 'Documentation'
       text: 'Collect your traces'
 algolia:
-  tags: ['network traffic', 'destinations', 'ports', 'data buffering', 'static IP addresses']
+  tags: ['network traffic', 'destinations', 'ports', 'data buffering', 'static IP addresses', 'post-quantum', 'ML-KEM']
 ---
 
 ## Overview
@@ -29,7 +29,11 @@ algolia:
 Traffic is always initiated by the Agent to Datadog. No sessions are ever initiated from Datadog back to the Agent.
 </div>
 
-All Agent traffic is sent over SSL. The destination is dependent on the Datadog service and site. To see destinations based on your [Datadog site][11], click the {{< ui >}}DATADOG SITE{{< /ui >}} selector on the right.
+<div class="alert alert-warning">
+In Agent 7.88.0 and later, hybrid post-quantum TLS key exchange is enabled by default. This makes the TLS ClientHello more than 1 KB larger, so it can span more than one TCP segment. Some firewalls and intrusion prevention systems block the Agent's connection before the handshake completes, which stops the Agent from sending data to Datadog. Before you upgrade, <a href="#post-quantum-tls-key-exchange">check whether your network is affected</a>.
+</div>
+
+All Agent traffic is sent over SSL. The destination is dependent on the Datadog service and site. To see destinations based on your [Datadog site][1], click the {{< ui >}}DATADOG SITE{{< /ui >}} selector on the right.
 
 ## Installation
 
@@ -48,83 +52,83 @@ For example, it sends APM payloads to <code>trace.agent.datadoghq.com.</code>.<b
 This behavior can be disabled in version 7.72.0 and later by setting <code>convert_dd_site_fqdn.enabled</code> to <code>false</code> in the configuration, or with the environment variable <code>DD_CONVERT_DD_SITE_FQDN_ENABLED=false</code>.
 </div>
 
-[APM][1]
+[APM][2]
 : `trace.agent.`{{< region-param key="dd_site" code="true" >}}<br>
 `instrumentation-telemetry-intake.`{{< region-param key="dd_site" code="true" >}}
 
-[LLM Observabilty][23]
+[LLM Observabilty][3]
 : `llmobs-intake.`{{< region-param key="dd_site" code="true" >}}
 
-[Container Images][13]
+[Container Images][4]
 : `contimage-intake.`{{< region-param key="dd_site" code="true" >}}
 
-[Live Containers][3], [Live Process][4], [Cloud Network Monitoring][24], [Universal Service Monitoring][25]
+[Live Containers][5], [Live Process][6], [Cloud Network Monitoring][7], [Universal Service Monitoring][8]
 : `process.`{{< region-param key="dd_site" code="true" >}}
 
-[Network Device Monitoring][10]
+[Network Device Monitoring][9]
 : `ndm-intake.`{{< region-param key="dd_site" code="true" >}}<br>
 `snmp-traps-intake.`{{< region-param key="dd_site" code="true" >}}<br>
 `ndmflow-intake.`{{< region-param key="dd_site" code="true" >}}
 
-[Network Path][14]
+[Network Path][10]
 : `netpath-intake.`{{< region-param key="dd_site" code="true" >}}<br>
-In Agent v7.75+, Network Path contacts external services over HTTPS to resolve the source host's public IP. This is optional and Network Path functions without it, but if your network restricts outbound traffic and you want source public IP resolution, add the following to your allowlist: `icanhazip.com`, `ipinfo.io`, `checkip.amazonaws.com`, `api.ipify.org`, `whatismyip.akamai.com`. See [Network Path Setup][33] for details.
+In Agent v7.75+, Network Path contacts external services over HTTPS to resolve the source host's public IP. This is optional and Network Path functions without it, but if your network restricts outbound traffic and you want source public IP resolution, add the following to your allowlist (Agent v7.86+): `checkip.amazonaws.com`, `whatismyip.akamai.com`, `icanhazip.com`. Agent versions v7.75 to v7.85 use a different list: `icanhazip.com`, `ipinfo.io`, `checkip.amazonaws.com`, `api.ipify.org`, `whatismyip.akamai.com`. See [Network Path Setup][11] for details.
 
-[Orchestrator][5]
+[Orchestrator][12]
 : `orchestrator.`{{< region-param key="dd_site" code="true" >}}<br>
 `contlcycle-intake.`{{< region-param key="dd_site" code="true" >}}
 
-[Profiling][7]
+[Profiling][13]
 : `intake.profile.`{{< region-param key="dd_site" code="true" >}}
 
-[Real User Monitoring (RUM)][6]
+[Real User Monitoring (RUM)][14]
 : {{< region-param key="browser_sdk_endpoint_domain" code="true" >}}
 
-[Cloud Security Vulnerabilities][29]
+[Cloud Security Vulnerabilities][15]
 : `sbom-intake.`{{< region-param key="dd_site" code="true" >}}
 
-[Synthetic Monitoring Private Locations][8]
+[Synthetic Monitoring Private Locations][16]
 : Synthetics Worker v1.5.0 or later: `intake.synthetics.`{{< region-param key="dd_site" code="true" >}} is the only endpoint you need to configure.<br>
 API test results for the Synthetics Worker > v0.1.6: `intake.synthetics.`{{< region-param key="dd_site" code="true" >}}<br>
 Browser test results for the Synthetics Worker > v0.2.0: `intake-v2.synthetics.`{{< region-param key="dd_site" code="true" >}}<br>
 API test results for the Synthetics Worker < v0.1.5: `api.`{{< region-param key="dd_site" code="true" >}}
 
-[Remote Configuration][34]
+[Remote Configuration][17]
 : `config.`{{< region-param key="dd_site" code="true" >}}
 
 {{% site-region region="us,eu,us3,us5,ap1,ap2,uk1" %}}
 
-[Database Monitoring][102]
+[Database Monitoring][18]
 : `dbm-metrics-intake.`{{< region-param key="dd_site" code="true" >}}<br>
 `dbquery-intake.`{{< region-param key="dd_site" code="true" >}}
 
-[End User Device Monitoring][103]
+[End User Device Monitoring][19]
 : `softinv-intake.`{{< region-param key="dd_site" code="true" >}}<br>
 `eudm-intake.`{{< region-param key="dd_site" code="true" >}}
 
-[102]: /database_monitoring/
-[103]: /infrastructure/end_user_device_monitoring/
+[18]: /database_monitoring/
+[19]: /infrastructure/end_user_device_monitoring/
 
 {{% /site-region %}}
 
 {{% logs-tcp-disclaimer %}}
 
-[Logs][30] & [HIPAA logs][31]
+[Logs][20] & [HIPAA logs][21]
 : (Deprecated) TCP: {{< region-param key=tcp_endpoint code="true" >}}<br>
 HTTP: {{< region-param key=agent_http_endpoint code="true" >}}<br>
-Other: See [logs endpoints][32]
+Other: See [logs endpoints][22]
 
-[HIPAA logs legacy][31] (Deprecated, TCP not supported)
+[HIPAA logs legacy][21] (Deprecated, TCP not supported)
 : {{< region-param key=hipaa_logs_legacy code="true" >}}
 
-[Metrics][26], [Service Checks][27], [Events][28], and other Agent metadata
+[Metrics][23], [Service Checks][24], [Events][25], and other Agent metadata
 : `<VERSION>-app.agent.`{{< region-param key="dd_site" code="true" >}}<br>
 For example, Agent v7.31.0 reports to `7-31-0-app.agent.`{{< region-param key="dd_site" code="true" >}}. You must add `*.agent.`{{< region-param key="dd_site" code="true" >}} to your inclusion list in your firewall(s).<br>
 Since v6.1.0, the Agent also queries Datadog's API to provide non-critical functionality (For example, display validity of configured API key):<br>
 Agent v7.18.0 or 6.18.0 and later: `api.`{{< region-param key="dd_site" code="true" >}}<br>
 Agent < v7.18.0 or 6.18.0: `app.`{{< region-param key="dd_site" code="true" >}}
 
-[Agent flare][12]
+[Agent flare][26]
 : `<VERSION>-flare.agent.`{{< region-param key="dd_site" code="true" >}}<br>
 For example, Agent v7.31.0 sends flare data to `7-31-0-flare.agent.`{{< region-param key="dd_site" code="true" >}}. You must add `*.agent.`{{< region-param key="dd_site" code="true" >}} to your inclusion list in your firewall(s).<br>
 
@@ -185,15 +189,16 @@ Open the following ports to benefit from all the **Agent** functionalities:
 | Product/Functionality                                                                                                                                                    | Port                                           | Protocol         | Description                                                                                                                                                                                 |
 | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Agent<br>APM<br>Containers<br>Live Processes<br>Metrics<br>Cloud Network Monitoring<br>Universal Service Monitoring                                                      | 443                                            | TCP              | Most Agent data uses port 443.                                                                                                                                                              |
-| [Custom Agent Autoscaling][22]                                                                                                                                           | 8443                                           | TCP              |                                                                                                                                                                                             |
-| Log collection                                                                                                                                                           | {{< region-param key=web_integrations_port >}} | (Deprecated) TCP | Logging over TCP. <br>**Note**:TCP log collection is **not supported**. Datadog provides **no delivery or reliability guarantees** when using TCP, and log data may be lost without notice. For reliable ingestion, use the HTTP intake endpoint, an official Datadog Agent, or forwarder integration instead. For other connection types, see [logs endpoints][21]. |
-| NTP                                                                                                                                                                      | 123                                            | UDP              | Network Time Protocol (NTP). See [default NTP targets][20].<br>For information on troubleshooting NTP, see [NTP issues][19].                                                                |
-| Connectivity test                                                                                                                                                        | 8042                                           | TCP              | Remote configuration connectivity test.<br>**Note**: this is a telemetry endpoint containing no customer data for protocol development, and is only used when [Remote Config][101] is enabled.
+| [Custom Agent Autoscaling][27]                                                                                                                                           | 8443                                           | TCP              |                                                                                                                                                                                             |
+| Log collection                                                                                                                                                           | {{< region-param key=web_integrations_port >}} | (Deprecated) TCP | Logging over TCP. <br>**Note**:TCP log collection is **not supported**. Datadog provides **no delivery or reliability guarantees** when using TCP, and log data may be lost without notice. For reliable ingestion, use the HTTP intake endpoint, an official Datadog Agent, or forwarder integration instead. For other connection types, see [logs endpoints][28]. |
+| NTP                                                                                                                                                                      | 123                                            | UDP              | Network Time Protocol (NTP). See [default NTP targets][29].<br>For information on troubleshooting NTP, see [NTP issues][30].                                                                |
+| Connectivity test                                                                                                                                                        | 8042                                           | TCP              | Remote configuration connectivity test.<br>**Note**: this is a telemetry endpoint containing no customer data for protocol development, and is only used when [Remote Config][17] is enabled.
 
-[19]: /agent/faq/network-time-protocol-ntp-offset-issues/
-[20]: /integrations/ntp/#overview
-[21]: /logs/log_collection/#logging-endpoints
-[22]: /containers/guide/cluster_agent_autoscaling_metrics
+[17]: /remote_configuration
+[27]: /containers/guide/cluster_agent_autoscaling_metrics
+[28]: /logs/log_collection/#logging-endpoints
+[29]: /integrations/ntp/#overview
+[30]: /agent/faq/network-time-protocol-ntp-offset-issues/
 
 {{% /site-region %}}
 
@@ -202,10 +207,10 @@ Open the following ports to benefit from all the **Agent** functionalities:
 | Product/Functionality                                                                                               | Port | Protocol | Description                                                                                                                  |
 | ------------------------------------------------------------------------------------------------------------------- | ---- | -------- | ---------------------------------------------------------------------------------------------------------------------------- |
 | Agent<br>APM<br>Containers<br>Live Processes<br>Metrics<br>Cloud Network Monitoring<br>Universal Service Monitoring | 443  | TCP      | Most Agent data uses port 443.                                                                                               |
-| NTP                                                                                                                 | 123  | UDP      | Network Time Protocol (NTP). See [default NTP targets][20].<br>For information on troubleshooting NTP, see [NTP issues][19]. |
+| NTP                                                                                                                 | 123  | UDP      | Network Time Protocol (NTP). See [default NTP targets][29].<br>For information on troubleshooting NTP, see [NTP issues][30]. |
 
-[19]: /agent/faq/network-time-protocol-ntp-offset-issues/
-[20]: /integrations/ntp/#overview
+[29]: /integrations/ntp/#overview
+[30]: /agent/faq/network-time-protocol-ntp-offset-issues/
 
 {{% /site-region %}}
 
@@ -215,11 +220,11 @@ Used for Agent services communicating with each other locally within the host on
 
 | Product/Functionality        | Port | Protocol | Description                                                                                                                    |
 | ---------------------------- | ---- | -------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| [Agent browser GUI][16]      | 5002 | TCP      |                                                                                                                                |
+| [Agent browser GUI][31]      | 5002 | TCP      |                                                                                                                                |
 | APM receiver                 | 8126 | TCP      | Includes Tracing and the Profiler.                                                                                             |
-| [DogStatsD][18]              | 8125 | UDP      | Port for DogStatsD unless `dogstatsd_non_local_traffic` is set to true. This port is available on IPv4 localhost: `127.0.0.1`. |
-| go_expvar server (APM)       | 5012 | TCP      | For more information, see [the go_expvar integration documentation][15].                                                        |
-| go_expvar integration server | 5000 | TCP      | For more information, see [the go_expvar integration documentation][15].                                                        |
+| [DogStatsD][32]              | 8125 | UDP      | Port for DogStatsD unless `dogstatsd_non_local_traffic` is set to true. This port is available on IPv4 localhost: `127.0.0.1`. |
+| go_expvar server (APM)       | 5012 | TCP      | For more information, see [the go_expvar integration documentation][33].                                                        |
+| go_expvar integration server | 5000 | TCP      | For more information, see [the go_expvar integration documentation][33].                                                        |
 | IPC API                      | 5001 | TCP      | Port used for Inter Process Communication (IPC).                                                                               |
 | Process Agent debug          | 6062 | TCP      | Debug endpoints for the Process Agent.                                                                                         |
 | Process Agent runtime        | 6162 | TCP      | Runtime configuration settings for the Process Agent.                                                                          |
@@ -278,7 +283,102 @@ The APM receiver and the DogStatsD ports are located in the **Trace Collection C
 
 ## Using proxies
 
-For a detailed configuration guide on proxy setup, see [Agent Proxy Configuration][9].
+For a detailed configuration guide on proxy setup, see [Agent Proxy Configuration][34].
+
+## Post-quantum TLS key exchange
+
+<div class="alert alert-warning">
+<strong>Check your network before you upgrade to Agent 7.88.0 or later.</strong> On networks with an affected firewall or intrusion prevention system, the upgraded Agent cannot connect to Datadog and stops sending data. Run the <a href="#check-whether-your-network-is-affected">connectivity check</a> in each environment first. If the check fails, <a href="#update-your-firewall-rules">update your firewall rules</a> or <a href="#enable-or-disable-post-quantum-key-exchange">disable post-quantum key exchange</a> before you upgrade.
+</div>
+
+In Agent 7.88.0 and later, the Agent enables hybrid post-quantum key exchange by default for its TLS connections to Datadog. When the Datadog endpoint also supports it, this protects the traffic against the "harvest now, decrypt later" threat, where an attacker records encrypted traffic today to decrypt it once quantum computers are powerful enough. For background, see [NIST IR 8547, Transition to Post-Quantum Cryptography Standards][38].
+
+With hybrid post-quantum key exchange, the Agent adds an ML-KEM key share to every TLS ClientHello, whether or not the server supports it. This makes the ClientHello more than 1 KB larger, so it usually no longer fits in a single TCP segment and arrives split across two.
+
+Some firewalls and intrusion prevention systems evaluate their rules against that first segment, before the rest of the ClientHello arrives. A catch-all `drop` or `reject` rule, or a default `drop` action, can match the first segment before an SNI-based allow rule does. The firewall then blocks the connection before the TLS handshake completes, and the Agent logs TLS handshake timeouts or connection resets.
+
+To fix this, see [Update your firewall rules](#update-your-firewall-rules).
+
+For background from the Suricata maintainers, see [OISF issue #7476][35].
+
+Because of these connection issues, Agent 7.63.3 to 7.87 disable post-quantum key exchange by default. For details, see [GitHub issue #34323][37].
+
+### Check whether your network is affected
+
+Before you upgrade to Agent 7.88.0 or later, run the connectivity check twice on the host or in the container where the Agent runs: once with post-quantum key exchange enabled (`GODEBUG=tlsmlkem=1`) and once with it disabled (`GODEBUG=tlsmlkem=0`). The check runs in a separate process and does not change the running Agent. It requires Agent 7.68.0 or later: on earlier versions, `GODEBUG=tlsmlkem=1` has no effect, so both runs pass even on an affected network.
+
+{{< tabs >}}
+{{% tab "Linux" %}}
+
+```shell
+sudo -u dd-agent GODEBUG=tlsmlkem=1 datadog-agent diagnose --local --include connectivity-datadog-core-endpoints
+sudo -u dd-agent GODEBUG=tlsmlkem=0 datadog-agent diagnose --local --include connectivity-datadog-core-endpoints
+```
+
+Set `GODEBUG` after `sudo`, as shown. With the default `sudo` configuration, a variable set before `sudo` is removed from the environment, and the check runs without post-quantum key exchange.
+
+If `sudo` reports `you are not allowed to set the following environment variables`, your sudoers rule does not allow setting variables. Run the commands from a root shell (`sudo -i`), or ask your administrator to add the `SETENV` tag to the rule.
+
+{{% /tab %}}
+{{% tab "Kubernetes" %}}
+
+```shell
+kubectl exec <AGENT_POD> -c agent -- env GODEBUG=tlsmlkem=1 agent diagnose --local --include connectivity-datadog-core-endpoints
+kubectl exec <AGENT_POD> -c agent -- env GODEBUG=tlsmlkem=0 agent diagnose --local --include connectivity-datadog-core-endpoints
+```
+
+Run the check from an Agent pod rather than from the node, so that it uses the same network path as the Agent.
+
+{{% /tab %}}
+{{% tab "Docker" %}}
+
+```shell
+docker exec <AGENT_CONTAINER> env GODEBUG=tlsmlkem=1 agent diagnose --local --include connectivity-datadog-core-endpoints
+docker exec <AGENT_CONTAINER> env GODEBUG=tlsmlkem=0 agent diagnose --local --include connectivity-datadog-core-endpoints
+```
+
+{{% /tab %}}
+{{% tab "Windows" %}}
+
+Run the following commands in PowerShell as an administrator:
+
+```powershell
+$env:GODEBUG = "tlsmlkem=1"
+& "$env:ProgramFiles\Datadog\Datadog Agent\bin\agent.exe" diagnose --local --include connectivity-datadog-core-endpoints
+$env:GODEBUG = "tlsmlkem=0"
+& "$env:ProgramFiles\Datadog\Datadog Agent\bin\agent.exe" diagnose --local --include connectivity-datadog-core-endpoints
+Remove-Item Env:GODEBUG
+```
+
+Setting `$env:GODEBUG` affects only the current PowerShell session, not the Agent services.
+
+{{% /tab %}}
+{{< /tabs >}}
+
+Your network is affected if the check with `tlsmlkem=1` reports `FAIL` with `connection reset by peer` (on Windows, `An existing connection was forcibly closed by the remote host`) or `TLS handshake timeout`, and the check with `tlsmlkem=0` passes.
+
+**Note**: The command's exit code does not indicate whether the check passed. Check the command output.
+
+<div class="alert alert-info">
+A <code>TLS handshake timeout</code> can also come from an MTU issue on the network path, such as on overlay networks. The larger ClientHello fills a full-size TCP segment, so a path with a smaller MTU can drop it.
+</div>
+
+### Update your firewall rules
+
+Configure your firewall to wait for the complete ClientHello before it decides to drop a connection:
+
+- **AWS Network Firewall**: Use one of the application-layer default drop actions, which allow segmented TLS ClientHellos until the SNI is available. See [Drop actions][36] in the AWS Network Firewall Developer Guide.
+- **Suricata-based firewalls**: Configure catch-all `drop` or `reject` rules so that they are evaluated only after the ClientHello is complete. See [OISF issue #7476][35] for rule examples.
+- **Other firewalls and intrusion prevention systems**: See your vendor's guidance on post-quantum TLS.
+
+### Enable or disable post-quantum key exchange
+
+Set the `GODEBUG` environment variable for all Agent processes, then restart the Agent:
+
+- `GODEBUG=tlsmlkem=1` enables post-quantum key exchange on Agent 7.68.0 to 7.87, so you can test it before you upgrade.
+- `GODEBUG=tlsmlkem=0` disables post-quantum key exchange on Agent 7.88.0 and later. Use it as a temporary workaround while you update your firewall rules.
+
+Set the variable on every Agent container, including the Cluster Agent. In Kubernetes and Amazon ECS, changing the environment restarts the Agent pods or tasks. If you already set `GODEBUG`, append the value with a comma, for example `GODEBUG=<EXISTING_VALUE>,tlsmlkem=0`.
 
 ## Data buffering
 
@@ -309,37 +409,34 @@ If you are installing the Datadog Operator in a Kubernetes environment with limi
 
 {{< partial name="whats-next/whats-next.html" >}}
 
-[1]: /tracing/
-[2]: /database_monitoring/
-[3]: /infrastructure/livecontainers/
-[4]: /infrastructure/process/
-[5]: /infrastructure/containers/#kubernetes-orchestrator-explorer
-[6]: /real_user_monitoring/
-[7]: /profiler/
-[8]: /synthetics/private_locations
-[9]: /agent/configuration/proxy/
-[10]: /network_monitoring/devices
-[11]: /getting_started/site/
-[12]: /agent/troubleshooting/send_a_flare
-[13]: /infrastructure/containers/container_images
-[14]: /network_monitoring/network_path/
-[15]: /integrations/go_expvar/
-[16]: /agent/basic_agent_usage/#gui
-[17]: /tracing/
-[18]: /extend/dogstatsd/
-[19]: /agent/faq/network-time-protocol-ntp-offset-issues/
-[20]: /integrations/ntp/#overview
-[21]: /logs/log_collection/#logging-endpoints
-[22]: /containers/guide/cluster_agent_autoscaling_metrics
-[23]: /llm_observability/
-[24]: /network_monitoring/cloud_network_monitoring/
-[25]: /universal_service_monitoring/
-[26]: /metrics/
-[27]: /extend/service_checks/
-[28]: /events/
-[29]: /security/cloud_security_management/vulnerabilities/
-[30]: /logs/
-[31]: /data_security/logs/#hipaa-enabled-customers
-[32]: /logs/log_collection/#logging-endpoints
-[33]: /network_monitoring/network_path/setup/#source-public-ip-resolution
-[34]: /remote_configuration
+[1]: /getting_started/site/
+[2]: /tracing/
+[3]: /llm_observability/
+[4]: /infrastructure/containers/container_images
+[5]: /infrastructure/livecontainers/
+[6]: /infrastructure/process/
+[7]: /network_monitoring/cloud_network_monitoring/
+[8]: /universal_service_monitoring/
+[9]: /network_monitoring/devices
+[10]: /network_monitoring/network_path/
+[11]: /network_monitoring/network_path/setup/#source-public-ip-resolution
+[12]: /infrastructure/containers/#kubernetes-orchestrator-explorer
+[13]: /profiler/
+[14]: /real_user_monitoring/
+[15]: /security/cloud_security_management/vulnerabilities/
+[16]: /synthetics/private_locations
+[20]: /logs/
+[21]: /data_security/logs/#hipaa-enabled-customers
+[22]: /logs/log_collection/#logging-endpoints
+[23]: /metrics/
+[24]: /extend/service_checks/
+[25]: /events/
+[26]: /agent/troubleshooting/send_a_flare
+[31]: /agent/basic_agent_usage/#gui
+[32]: /extend/dogstatsd/
+[33]: /integrations/go_expvar/
+[34]: /agent/configuration/proxy/
+[35]: https://redmine.openinfosecfoundation.org/issues/7476#note-11
+[36]: https://docs.aws.amazon.com/network-firewall/latest/developerguide/suricata-rule-evaluation-order.html#suricata-strict-rule-evaluation-order-drop-actions
+[37]: https://github.com/DataDog/datadog-agent/issues/34323
+[38]: https://csrc.nist.gov/pubs/ir/8547/final
