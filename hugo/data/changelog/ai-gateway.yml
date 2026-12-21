@@ -377,3 +377,13 @@ entries:
       - ListAiGatewayModelGroups
       - UpdateAiGatewayModelGroup
     title: Add expiry to AI Gateway model groups
+  - change_type: modified
+    date: '2026-12-21'
+    link: https://github.com/DataDog/documentation/pull/42867
+    operations:
+      - CreateAiGatewayDataCaptureOverride
+      - GetAiGatewayDataCaptureConfiguration
+      - GetAiGatewayGovernance
+      - UpdateAiGatewayDataCaptureOverride
+      - UpdateAiGatewayGovernance
+    title: Add turn_classification to AI Gateway metadata capture items
