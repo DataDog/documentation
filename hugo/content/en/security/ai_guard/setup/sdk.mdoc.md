@@ -358,10 +358,58 @@ MCP server details require `dd-trace-py` 4.18.0 or later.
    In this example, the model calls the `search` tool of the `docs` server by the name `docs_search`, so `tools` maps `docs_search` to `search`.
 
 1. Handle the result as for any other evaluation. If the SDK raises `AIGuardAbortError`, don't send the tool call to the MCP server.
+{% /if %}
 
+<!-- Node.js -->
+{% if equals($prog_lang, "node_js") %}
+MCP server details require `dd-trace-js` 5.138.0 or later, or 6.27.0 or later.
+
+1. In each tool call that runs an MCP tool, set `mcp` to `{ server_id: '<SERVER_ID>' }`, where `<SERVER_ID>` is the `id` of the tool's MCP server.
+1. Pass the MCP servers in the `mcpServers` option of the evaluate method, as an array of objects. Evaluate each MCP tool call before your MCP client sends it to the server:
+
+   ```javascript
+   import tracer from 'dd-trace'
+
+   tracer.init()
+
+   const result = await tracer.aiguard.evaluate([
+     { role: 'system', content: 'You are an AI Assistant' },
+     { role: 'user', content: 'Find the deployment guide.' },
+     {
+       role: 'assistant',
+       tool_calls: [
+         {
+           id: 'call_1',
+           function: { name: 'docs_search', arguments: '{"query": "deployment guide"}' },
+           mcp: { server_id: 'mcp_1' }
+         }
+       ]
+     }
+   ], {
+     mcpServers: [
+       {
+         id: 'mcp_1',
+         managed_by: 'client',
+         transport: 'streamable_http',
+         name: 'docs',
+         url: 'https://mcp.example.com/mcp',
+         tools: { docs_search: 'search' }
+       }
+     ]
+   })
+   ```
+
+   In this example, the model calls the `search` tool of the `docs` server by the name `docs_search`, so `tools` maps `docs_search` to `search`.
+
+1. Handle the result as for any other evaluation. If the promise rejects with `AIGuardAbortError`, don't send the tool call to the MCP server.
+
+Use snake case for the fields of tool calls and MCP servers, such as `server_id` and `managed_by`. The SDK sends them to AI Guard as you pass them. For the type definitions, see the `McpServer` type in [`index.d.ts`][12].
+{% /if %}
+
+{% if includes($prog_lang, ["python", "node_js"]) %}
 ### MCP server fields
 
-Each `MCPServer` describes one MCP server that the tool calls in the request use:
+Each {% if equals($prog_lang, "python") %}`MCPServer`{% /if %}{% if equals($prog_lang, "node_js") %}object in `mcpServers`{% /if %} describes one MCP server that the tool calls in the request use:
 
 | Field | Required | Description |
 | --- | --- | --- |
@@ -374,9 +422,9 @@ Each `MCPServer` describes one MCP server that the tool calls in the request use
 | `args` | No | For a `stdio` server, the package, module, or script that the command runs. See [Local server details](#local-server-details). |
 | `name` | No | The configured name or alias of the server. A server with the `in_process` or `unknown` transport needs a `name`, a `url`, or a `command`. |
 
-AI Guard rejects the request, and the evaluate method raises `AIGuardClientError`, in these cases:
+AI Guard rejects the request, and the evaluate method {% if equals($prog_lang, "python") %}raises{% /if %}{% if equals($prog_lang, "node_js") %}rejects the promise with{% /if %} `AIGuardClientError`, in these cases:
 
-- A tool call's `mcp.server_id` matches no server in `mcp_servers`.
+- A tool call's `mcp.server_id` matches no server in {% if equals($prog_lang, "python") %}`mcp_servers`{% /if %}{% if equals($prog_lang, "node_js") %}`mcpServers`{% /if %}.
 - A tool call's function name isn't a key in the `tools` of its server.
 
 {% alert level="warning" %}
@@ -401,6 +449,7 @@ For a local server that your application starts with a command (the `stdio` tran
 
 When your application calls an MCP tool without a model, evaluate the tool call on its own. Pass only an assistant message with the tool call. Without a model, the function name is the tool's original name, so each key in `tools` maps to itself:
 
+{% if equals($prog_lang, "python") %}
 ```python
 result = client.evaluate(
     messages=[
@@ -429,9 +478,33 @@ result = client.evaluate(
 ```
 {% /if %}
 
-<!-- Node.js -->
 {% if equals($prog_lang, "node_js") %}
-The Node.js SDK accepts MCP server details with `dd-trace-js` 5.138.0 or later, or 6.27.0 or later. Set the `mcp` field of each MCP tool call, and pass the MCP servers in the `mcpServers` option of the evaluate method. For the field definitions, see the `McpServer` type in [`index.d.ts`][12].
+```javascript
+const result = await tracer.aiguard.evaluate([
+  {
+    role: 'assistant',
+    tool_calls: [
+      {
+        id: 'call_2',
+        function: { name: 'read_file', arguments: '{"path": "README.md"}' },
+        mcp: { server_id: 'mcp_1' }
+      }
+    ]
+  }
+], {
+  mcpServers: [
+    {
+      id: 'mcp_1',
+      managed_by: 'client',
+      transport: 'stdio',
+      command: 'npx',
+      args: ['@modelcontextprotocol/server-filesystem'],
+      tools: { read_file: 'read_file' }
+    }
+  ]
+})
+```
+{% /if %}
 {% /if %}
 
 <!-- Java and Ruby -->
