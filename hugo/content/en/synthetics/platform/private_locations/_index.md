@@ -179,7 +179,7 @@ Datadog does not store your secrets, so store them locally before clicking {{< u
 
 **Note:** You need to be able to reference these secrets again if you decide to add more workers or install workers on another host.
 
-To install the worker, see [Install your private location](#install-your-private-location). It has steps for Docker, Podman, Kubernetes, Amazon ECS, AWS Fargate, Amazon EKS, and Windows.
+To install the worker, see [Install your private location](#install-your-private-location). The section has steps for Docker, Podman, Kubernetes, Amazon ECS, AWS Fargate, Amazon EKS, and Windows.
 
 ### Install your private location
 
