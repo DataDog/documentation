@@ -16009,6 +16009,32 @@ menu:
         unstable:
           - v2
         order: 7
+    - name: Get the users affected by an issue
+      url: /api/latest/error-tracking/get-the-users-affected-by-an-issue/
+      identifier: error-tracking-get-the-users-affected-by-an-issue
+      parent: error-tracking
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetErrorTrackingIssueImpactedUsers
+        unstable:
+          - v2
+        order: 13
+    - name: Get the accounts affected by an issue
+      url: /api/latest/error-tracking/get-the-accounts-affected-by-an-issue/
+      identifier: error-tracking-get-the-accounts-affected-by-an-issue
+      parent: error-tracking
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetErrorTrackingIssueImpactedAccounts
+        unstable:
+          - v2
+        order: 12
     - name: Get the impact of an error tracking issue
       url: /api/latest/error-tracking/get-the-impact-of-an-error-tracking-issue/
       identifier: error-tracking-get-the-impact-of-an-error-tracking-issue

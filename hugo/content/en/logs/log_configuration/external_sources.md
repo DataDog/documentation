@@ -76,7 +76,7 @@ When you [connect the source](#connect-a-source), select {{< ui >}}Databricks{{<
 
 ### ClickHouse prerequisites
 
-- A [ClickHouse Open Source integration][1] account configured in Datadog, with {{< ui >}}Allow Federated Logs to query this cluster{{< /ui >}} enabled. The integration works with self-managed ClickHouse clusters and with ClickHouse Cloud services.
+- A [ClickHouse Open Source integration][1] account configured in Datadog, with the {{< ui >}}Federated Logs{{< /ui >}} toggle enabled. The integration works with self-managed ClickHouse clusters and with ClickHouse Cloud services.
 - A ClickHouse table that contains your logs.
 
 ### Allow Datadog to reach your cluster
