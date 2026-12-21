@@ -71,6 +71,7 @@ hugo/go.sum                                                                     
 hugo/archetypes/                                                                             @DataDog/documentation
 hugo/data/                                                                                   @DataDog/documentation
 hugo/config/_default/menus/                                                                  @DataDog/documentation
+shared/nav/                                                                                  @DataDog/documentation
 hugo/config/_default/params.yaml                                                             @DataDog/documentation
 hugo/config/_default/params.*.yaml                                                           @DataDog/documentation
 shared/site_support.yaml                                                                     @DataDog/documentation
@@ -105,6 +106,9 @@ hugo/layouts/shortcodes/dsm-tracer-version.html                                 
 hugo/layouts/partials/dbm/                                                                   @DataDog/database-monitoring @DataDog/documentation
 hugo/static/resources/yaml/observability_pipelines/                                          @DataDog/observability-pipelines-worker-admin @DataDog/documentation
 
+# Astro API content
+astro/src/content/en/api/latest/*.mdoc                                                       @DataDog/documentation
+
 # ============================================================================
 # 2. Docs planning groups
 # ============================================================================
@@ -120,7 +124,7 @@ hugo/content/en/bits_ai/bits_data_analysis/                                     
 hugo/content/en/bits_ai/bits_investigation/                                                  @DataDog/documentation @DataDog/documentation-csm-platform
 hugo/content/en/bits_ai/bits_detection.md                                                    @DataDog/documentation @DataDog/documentation-csm-platform
 hugo/content/en/bits_ai/bits_remediation.md                                                  @DataDog/documentation @DataDog/documentation-csm-platform
-hugo/content/en/bits_ai/bits_security_analyst.md                                             @DataDog/documentation @DataDog/documentation-cloud-sec
+hugo/content/en/bits_ai/bits_security_analyst/                                               @DataDog/documentation @DataDog/documentation-cloud-sec
 hugo/content/en/bits_ai/skills_library.md                                                    @DataDog/documentation @DataDog/documentation-csm-platform
 hugo/content/en/bits_release/                                                                @DataDog/documentation @DataDog/documentation-software-delivery
 hugo/content/en/byoc-logs/                                                                   @DataDog/documentation @DataDog/documentation-observability

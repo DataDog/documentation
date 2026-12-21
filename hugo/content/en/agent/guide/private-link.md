@@ -358,6 +358,7 @@ Use the following table to identify which VPC endpoints to set up for the Datado
 | `iam-rum-intake.datadoghq.com` | `gray.intake.datadoghq.com` | `com.amazonaws.vpce.us-east-1.vpce-svc-0a3b2d86676122d8d` |
 | `rum-http-intake.logs.datadoghq.com` | `gray.intake.datadoghq.com` | `com.amazonaws.vpce.us-east-1.vpce-svc-0a3b2d86676122d8d` |
 | `rum.browser-intake-datadoghq.com` | `gray.intake.datadoghq.com` | `com.amazonaws.vpce.us-east-1.vpce-svc-0a3b2d86676122d8d` |
+| `cireport-intake.datadoghq.com` | `khaki.intake.datadoghq.com` | `com.amazonaws.vpce.us-east-1.vpce-svc-0e90293b1d7e07493` |
 | `data-obs-intake.datadoghq.com` | `lime.intake.datadoghq.com` | `com.amazonaws.vpce.us-east-1.vpce-svc-0ee865cd1c0a7ba32` |
 | `trace.agent.datadoghq.com` | `lime.intake.datadoghq.com` | `com.amazonaws.vpce.us-east-1.vpce-svc-0ee865cd1c0a7ba32` |
 | `orchestrator.datadoghq.com` | `linen.intake.datadoghq.com` | `com.amazonaws.vpce.us-east-1.vpce-svc-0fdf3a096bf56cc3c` |
@@ -370,6 +371,11 @@ Use the following table to identify which VPC endpoints to set up for the Datado
 | `quota.browser-intake-datadoghq.com` | `orchid.intake.datadoghq.com` | `com.amazonaws.vpce.us-east-1.vpce-svc-07895350fd0109264` |
 | `synthetics.datadoghq.com` | `orchid.intake.datadoghq.com` | `com.amazonaws.vpce.us-east-1.vpce-svc-07895350fd0109264` |
 | `sourcemap-intake.datadoghq.com` | `plum.intake.datadoghq.com` | `com.amazonaws.vpce.us-east-1.vpce-svc-064ac68ae9d8cd604` |
+| `runtime-security-http-intake.logs.datadoghq.com` | `red.intake.datadoghq.com` | `com.amazonaws.vpce.us-east-1.vpce-svc-0578c90bbd36f1258` |
+| `cspm-intake.datadoghq.com` | `snow.intake.datadoghq.com` | `com.amazonaws.vpce.us-east-1.vpce-svc-0846d60dc799572f5` |
+| `aws-kinesis-http-intake.logs.datadoghq.com` | `tan.intake.datadoghq.com` | `com.amazonaws.vpce.us-east-1.vpce-svc-03803a9b8cd428b32` |
+| `eventbridge-intake.logs.datadoghq.com` | `tan.intake.datadoghq.com` | `com.amazonaws.vpce.us-east-1.vpce-svc-03803a9b8cd428b32` |
+| `awsmetrics-intake.datadoghq.com` | `teal.intake.datadoghq.com` | `com.amazonaws.vpce.us-east-1.vpce-svc-0dcc91a63c64b565e` |
 | `config.datadoghq.com` | `violet.intake.datadoghq.com` | `com.amazonaws.vpce.us-east-1.vpce-svc-07e4b660e69dd78e3` |
 | `dbm-metrics-intake.datadoghq.com` | `white.intake.datadoghq.com` | `com.amazonaws.vpce.us-east-1.vpce-svc-0453781fcd06eb283` |
 | `dbquery-intake.datadoghq.com` | `white.intake.datadoghq.com` | `com.amazonaws.vpce.us-east-1.vpce-svc-0453781fcd06eb283` |

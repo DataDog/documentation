@@ -22,13 +22,13 @@ Pour remplir les données de rétention, définissez l'attribut `usr.id` dans vo
 
 Les valeurs de rétention sont calculées comme une moyenne pondérée par cohorte, résumant le comportement global de chaque cohorte en tenant compte de sa taille. Les cohortes plus importantes ont plus d'influence sur la valeur finale, ce qui rend le résultat plus représentatif qu'une moyenne. Datadog applique ce calcul à tous les types de visualisation. Par exemple, dans la grille de rétention, la moyenne pondérée remplit la cellule récapitulative pour chaque intervalle de temps.
 
-Pour calculer la valeur d'un intervalle spécifique, comme la semaine 1 dans la grille de rétention, multipliez la valeur de chaque cohorte par sa taille. Additionnez les résultats, puis divisez par la taille totale de la cohorte :
+Pour calculer la valeur d'un intervalle spécifique, comme la semaine 1 dans la grille de rétention, multipliez la valeur de chaque cohorte par sa taille. Additionnez les résultats, puis divisez par la taille totale de la cohorte :
 
 ```
 Weighted Average = (Σ (cohort_value × cohort_size)) / (Σ cohort_size)
 ```
 
-Par exemple, la rétention moyenne pondérée de 91 % après 1 semaine est calculée comme suit :
+Par exemple, la rétention moyenne pondérée de 91 % après 1 semaine est calculée comme suit :
 
 ```
 (99 * 1.8k + 92 * 2.35k + 81 * 1.75k) / (1.8k + 2.35k + 1.75k)
@@ -56,21 +56,21 @@ Une fois que vous avez créé un graphique de rétention, il affiche la rétenti
 
 1. Utilisez {{< ui >}}Advanced options{{< /ui >}} pour déterminer le périmètre des événements de retour comptant pour la rétention.
 
-   - {{< ui >}}Returned on{{< /ui >}} : Calcule le pourcentage d'utilisateurs ayant déclenché l'événement de retour au cours d'une période de retour spécifique. Utilisez cette option pour voir la probabilité que les utilisateurs réalisent l'événement de retour après une certaine période (par exemple, des jours ou des semaines) après l'événement de début, ce qui est utile pour évaluer la rétention globale de vos fonctionnalités et produits.
-   - {{< ui >}}Returned on or after{{< /ui >}} : Calcule le pourcentage d'utilisateurs ayant déclenché l'événement de retour au cours d'une période de retour spécifique ou de toute période ultérieure. Utilisez cette option pour voir les utilisateurs qui quittent complètement votre produit ou cessent d'utiliser une fonctionnalité clé, ce qui est utile pour évaluer l'efficacité des parcours d'intégration.
+   - {{< ui >}}Returned on{{< /ui >}} : Calcule le pourcentage d'utilisateurs ayant déclenché l'événement de retour au cours d'une période de retour spécifique. Utilisez cette option pour voir la probabilité que les utilisateurs réalisent l'événement de retour après une certaine période (par exemple, des jours ou des semaines) après l'événement de début, ce qui est utile pour évaluer la rétention globale de vos fonctionnalités et produits.
+   - {{< ui >}}Returned on or after{{< /ui >}} : Calcule le pourcentage d'utilisateurs ayant déclenché l'événement de retour au cours d'une période de retour spécifique ou de toute période ultérieure. Utilisez cette option pour voir les utilisateurs qui quittent complètement votre produit ou cessent d'utiliser une fonctionnalité clé, ce qui est utile pour évaluer l'efficacité des parcours d'intégration.
 
 2. Utilisez la ligne intitulée {{< ui >}}Viewing{{< /ui >}} pour contrôler ce qui s'affiche.
 
-   - {{< ui >}}All Cohorts{{< /ui >}}, {{< ui >}}Weighted Average{{< /ui >}} ou une cohorte spécifique : Sélectionne la cohorte à tracer. Consultez [Calcul des événements de rétention](#calculating-retention-events) pour comprendre comment la moyenne pondérée est calculée.
-   - {{< ui >}}Unique users{{< /ui >}} ou {{< ui >}}Unique accounts{{< /ui >}} : Sélectionne si la rétention est mesurée par `@usr.id`, qui peut être réinitialisée lorsqu'un utilisateur efface ses cookies ou change d'appareil, ou par `@account.id`, qui suit le même compte connecté sur une période plus longue.
-   - {{< ui >}}Rate{{< /ui >}} ou {{< ui >}}Count{{< /ui >}} : Sélectionne si la rétention doit être affichée sous forme de pourcentage ou de nombre absolu.
-   - {{< ui >}}Each day{{< /ui >}}, {{< ui >}}Each week{{< /ui >}} ou {{< ui >}}Each month{{< /ui >}} : Sélectionne la période qui regroupe les événements de retour. La rétention quotidienne peut être appliquée pour une durée maximale d'un mois, la rétention hebdomadaire pour une durée maximale d'un an et la rétention mensuelle pour une durée maximale de 16 mois.
+   - {{< ui >}}All Cohorts{{< /ui >}}, {{< ui >}}Weighted Average{{< /ui >}} ou une cohorte spécifique : Sélectionne la cohorte à tracer. Consultez [Calcul des événements de rétention](#calculating-retention-events) pour comprendre comment la moyenne pondérée est calculée.
+   - {{< ui >}}Unique users{{< /ui >}} ou {{< ui >}}Unique accounts{{< /ui >}} : Sélectionne si la rétention est mesurée par `@usr.id`, qui peut être réinitialisée lorsqu'un utilisateur efface ses cookies ou change d'appareil, ou par `@account.id`, qui suit le même compte connecté sur une période plus longue.
+   - {{< ui >}}Rate{{< /ui >}} ou {{< ui >}}Count{{< /ui >}} : Sélectionne si la rétention doit être affichée sous forme de pourcentage ou de nombre absolu.
+   - {{< ui >}}Each day{{< /ui >}}, {{< ui >}}Each week{{< /ui >}} ou {{< ui >}}Each month{{< /ui >}} : Sélectionne la période qui regroupe les événements de retour. La rétention quotidienne peut être appliquée pour une durée maximale d'un mois, la rétention hebdomadaire pour une durée maximale d'un an et la rétention mensuelle pour une durée maximale de 16 mois.
 
 3. Utilisez le sélecteur de type de graphique pour changer de type de graphique.
 
-   - {{< ui >}}Retention{{< /ui >}} : Inclut à la fois une courbe de rétention, montrant l'évolution de la rétention pour des cohortes spécifiées, et une grille de rétention, montrant des données détaillées sur les cohortes au fil du temps.
-   - {{< ui >}}Timeseries{{< /ui >}} : Affiche la rétention au fil du temps pour une période de retour unique que vous choisissez, sans se concentrer sur une cohorte spécifique.
-   - {{< ui >}}Query value{{< /ui >}} : Affiche un nombre unique, sous forme de taux ou de compte, pour une période de retour unique que vous choisissez, en utilisant la cohorte sélectionnée : la moyenne pondérée des cohortes ou une cohorte spécifique.
+   - {{< ui >}}Retention{{< /ui >}} : Inclut à la fois une courbe de rétention, montrant l'évolution de la rétention pour des cohortes spécifiées, et une grille de rétention, montrant des données détaillées sur les cohortes au fil du temps.
+   - {{< ui >}}Timeseries{{< /ui >}} : Affiche la rétention au fil du temps pour une période de retour unique que vous choisissez, sans se concentrer sur une cohorte spécifique.
+   - {{< ui >}}Query value{{< /ui >}} : Affiche un nombre unique, sous forme de taux ou de compte, pour une période de retour unique que vous choisissez, en utilisant la cohorte sélectionnée : la moyenne pondérée des cohortes ou une cohorte spécifique.
    - {{< ui >}}Top list{{< /ui >}} : Si une propriété {{< ui >}}Compare{{< /ui >}} est spécifiée, affiche un classement ordonné des résultats groupés par taux de rétention ou par nombre pour la période spécifiée.
 
 4. Utilisez le sélecteur de plage temporelle pour modifier la période de données analysée par le graphique.
@@ -99,4 +99,4 @@ Si les événements diffèrent, la semaine 0 représente les utilisateurs ayant 
 - 41 % de ces utilisateurs ont également effectué l'événement de retour au cours de la même semaine.
 - 23 % des utilisateurs ont effectué l'événement de retour après 1 semaine, 20 % après 2 semaines et 11 % après 3 semaines.
 
-[1]: /fr/real_user_monitoring/application_monitoring/browser/advanced_configuration#user-session
+[1]: /fr/real_user_monitoring/enrich_rum_data/track_user_ids/?platform=browser#set-user-information

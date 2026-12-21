@@ -1,0 +1,123 @@
+---
+further_reading:
+- link: /account_management/billing/usage_metrics/
+  tag: Documentation
+  text: Métriques d'utilisation
+- link: /account_management/billing/usage_metrics/estimated_usage_metrics/
+  tag: Documentation
+  text: Métriques d'utilisation estimée
+- link: /account_management/billing/usage_attribution/
+  tag: Documentation
+  text: Usage Attribution
+title: Métriques d'utilisation finalisées
+---
+## Présentation {#overview}
+
+Les métriques d'utilisation finalisées affichent les totaux d'utilisation agrégés par heure pour les produits Datadog, avec des ventilations par tag.
+
+Dans la plupart des endroits où vous interrogez des métriques, tels que Metrics Explorer, les dashboards, les notebooks et les moniteurs, vous pouvez remplacer la source de votre requête de **Metrics** par **Usage**. La source Usage répertorie les produits que votre organisation utilise et affiche l'utilisation pour chacun d'eux. Vous pouvez filtrer et regrouper l'utilisation par tags [Usage Attribution][4] et d'autres tags pertinents pour le produit, de la même manière que vous le faites avec d'autres métriques.
+
+### Métriques d'utilisation finalisées dans les comptes multi-organisations {#finalized-usage-metrics-in-multi-org-accounts}
+
+Si votre compte Datadog possède plusieurs organisations, les métriques d'utilisation finalisées affichent l'utilisation à chaque niveau du compte. Chaque organisation voit sa propre utilisation et l'utilisation de ses organisations enfants, avec un tag `child_org_name` qui identifie chaque organisation enfant. Les organisations ne voient pas l'utilisation des organisations sœurs ou parentes.
+
+### Métriques d'utilisation finalisées et votre facture {#finalized-usage-metrics-and-your-bill}
+
+Les métriques d'utilisation finalisées indiquent l'utilisation totale traitée pour un produit, ce qui peut différer de l'utilisation facturée sur la page [Plan & Usage][5]. Votre contrat peut facturer l'utilisation en fonction de différentes agrégations et fenêtres temporelles. Les métriques d'utilisation finalisées sont des totaux d'utilisation traitée précis, et elles constituent des données d'entrée pour votre facture.
+
+## Exigence {#requirement}
+
+Pour afficher et utiliser les métriques d'utilisation finalisées, vous avez besoin de la [permission][1] Usage Read (`usage_read`).
+
+## Afficher les métriques d'utilisation finalisées {#view-finalized-usage-metrics}
+
+Pour afficher les métriques d'utilisation finalisées dans un notebook, un dashboard, [Metrics Explorer][3] ou tout autre endroit où vous interrogez des métriques :
+
+1. Dans l'éditeur de requête, cliquez sur **Metrics** et sélectionnez **Usage**.
+
+   {{< img src="account_management/billing/usage_metrics/select-usage-source.png" alt="Menu déroulant de la source de requête sur un éditeur de graphique avec Usage sélectionné au lieu de Metrics." style="width:100%;" >}}
+
+2. Sélectionnez le produit pour lequel vous souhaitez afficher l'utilisation.
+3. (Facultatif) Filtrez ou regroupez par tags propres au produit et par tags Usage Attribution.
+
+   {{< img src="account_management/billing/usage_metrics/filter-group-usage.png" alt="Requête d'utilisation pour Infra Hosts filtrée par child_org_name:self et regroupée par env, avec un cumul horaire." style="width:100%;" >}}
+
+## Créer un moniteur d'utilisation {#create-a-usage-monitor}
+
+Créez un moniteur sur les métriques d'utilisation finalisées pour être alerté lorsque votre utilisation diffère de ce que vous attendez.
+
+1. Accédez à [**Monitors > New Monitor**][2] et sélectionnez **Usage**.
+
+   {{< img src="account_management/billing/usage_metrics/new-monitor-usage-option.png" alt="Option Usage sur la page New Monitor." style="width:20%;" >}}
+
+2. Sélectionnez un type de moniteur d'utilisation : **Usage Threshold** ou **Usage Change**.
+3. Spécifiez l'utilisation à suivre. Sélectionnez un produit, puis filtrez ou regroupez par tags.
+4. Définissez les conditions d'alerte.
+
+   {{< img src="account_management/billing/usage_metrics/usage-monitor-types.png" alt="Configuration du moniteur d'utilisation avec les types de moniteur Usage Threshold et Usage Change, la requête d'utilisation et les conditions d'alerte." style="width:80%;" >}}
+
+## Produits pris en charge {#supported-products}
+
+Les métriques d'utilisation finalisées pour chaque produit ont une latence de type Same Day ou Next Day.
+
+### Latence Same Day {#same-day-latency}
+
+Les métriques d'utilisation finalisées pour les produits suivants sont disponibles sous 4 à 12 heures :
+
+- Agent Observability
+- AI Credits
+- App Builder Published Apps
+- Audit Trail
+- Custom Events
+- DBM Hosts
+- Fargate APM
+- Incident Management
+- Ingested Logs
+- Logs Forwarding
+- Mobile App Testing and Monitoring
+- Points d'accès sans fil NDM
+- Enregistrements NetFlow
+- Appareils réseau
+- Emplacements de tests parallèles
+- Product Analytics
+- Exécutions de tests d'API Synthetics
+- Exécutions de tests de navigateur Synthetics
+- Test Optimization
+- Exécutions de workflows
+
+### Latence Next Day {#next-day-latency}
+
+Les métriques d'utilisation finalisées pour les produits suivants sont disponibles sous 16 à 24 heures :
+
+- APM
+- CI Pipeline Visibility
+- Containers
+- Custom Metrics
+- Error Tracking
+- Event Management
+- Calcul Flex Logs
+- Flex Logs stockés
+- Incident Response
+- Logs indexés
+- Points indexés
+- Indexed Spans
+- Infra Hosts
+- vCPU d'infrastructure
+- Points d'ingestion
+- Points ingérés
+- Ingested Spans
+- Noms des métriques
+- RUM
+- Session Replay
+- Static Code Analysis (SAST)
+- Software Composition Analysis (SCA) statique
+
+## Pour aller plus loin {#further-reading}
+
+{{< partial name="whats-next/whats-next.html" >}}
+
+[1]: /fr/account_management/rbac/permissions/
+[2]: https://app.datadoghq.com/monitors/create
+[3]: /fr/metrics/explorer/
+[4]: /fr/account_management/billing/usage_attribution/
+[5]: /fr/account_management/plan_and_usage/

@@ -59,7 +59,7 @@ further_reading:
   text: "Search your historical logs more efficiently with Datadog Archive Search"
 - link: "https://www.datadoghq.com/blog/introducing-datadog-cloudprem/"
   tag: "blog"
-  text: "Store and search logs at petabyte scale in your own infrastructure with Datadog BYOC Logs"
+  text: "Store and search logs at petabyte scale in your own infrastructure with Datadog BYOC for Logs"
 - link: "https://www.datadoghq.com/blog/manage-high-volume-logs-with-observability-pipeline-packs/"
   tag: "blog"
   text: "Control logging costs on any SIEM or data lake using Packs with Observability Pipelines"
@@ -81,6 +81,10 @@ further_reading:
 
 ---
 ## Overview
+
+{{< site-region region="gov,gov2" >}}
+<div class="alert alert-warning">Observability Pipelines is available for early onboarding on your selected <a href="/getting_started/site">Datadog site</a> ({{< region-param key="dd_site_name" >}}). The Observability Pipelines Worker is not yet FIPS compliant. Contact <a href="/help/">Datadog Support</a> or your account team to request early onboarding.</div>
+{{< /site-region >}}
 
 {{< img src="observability_pipelines/op_marketecture_06042025.png" alt="A graphic showing data being aggregated from a variety of sources, processed and enriched by the observability pipelines worker in your own environment, and then being routed to the security, analytics, and storage destinations of your choice" style="width:100%;" >}}
 
