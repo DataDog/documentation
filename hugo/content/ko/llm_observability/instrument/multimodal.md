@@ -3,20 +3,23 @@ description: Agent Observability의 LLM 스팬에 오디오와 이미지를 첨�
   인라인으로 렌더링하세요.
 further_reading:
 - link: /llm_observability/instrument/sdk/
-  tag: 설명서
+  tag: Documentation
   text: Agent Observability SDK 참조
 - link: /llm_observability/instrument/auto_instrumentation/
-  tag: 설명서
+  tag: Documentation
   text: Agent Observability를 위한 자동 계측
 - link: /llm_observability/instrument/api/
-  tag: 설명서
+  tag: Documentation
   text: Agent Observability HTTP API 참조
 - link: https://www.datadoghq.com/blog/agent-observability-voice-agent/
-  tag: 블로그
+  tag: Blog
   text: Datadog Agent Observability로 음성 에이전트 추적하기
+- link: https://www.datadoghq.com/blog/audio-image-evaluators/
+  tag: Blog
+  text: Datadog을 이용한 음성 및 이미지 Agent 품질 평가
 title: 멀티모달 지원
 ---
-## 개요 {#overview}
+## Overview {#overview}
 
 LLM 스팬에 이미지와 오디오를 첨부하여 음성 에이전트 및 이미지 처리 에이전트의 문제를 해결하세요. 모델이 수신한 이미지를 검사하고, 트레이스 보기에서 다른 스팬 데이터와 함께 입력 및 출력 오디오를 직접 재생할 수 있습니다. 로그나 별도의 스토리지에서 상호 작용을 재구성할 필요가 없습니다. 음성 대화의 경우 각 턴의 대본을 오디오와 함께 볼 수 있습니다.
 

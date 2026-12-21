@@ -105,3 +105,13 @@ entries:
       - ListSecurityAgentSkills
       - UpdateSecurityAgentSkill
     title: Publish the Bits Security Analyst skills API
+  - change_type: modified
+    date: '2026-12-21'
+    link: https://github.com/DataDog/documentation/pull/43271
+    operations:
+      - CountSecurityAgentInvestigations
+      - CreateSecurityAgentInvestigation
+      - GetSecurityAgentInvestigation
+      - ListSecurityAgentInvestigations
+    title: Promote Bits Security Analyst investigation endpoints to general 
+      availability

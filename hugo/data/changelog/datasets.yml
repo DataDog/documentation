@@ -19,3 +19,10 @@ entries:
       - GetDataset
       - UpdateDataset
     title: Use JSONAPIErrorResponse for 429 TooManyRequestsResponse schemas
+  - change_type: modified
+    date: '2026-12-17'
+    link: https://github.com/DataDog/documentation/pull/43161
+    operations:
+      - GetAllDatasets
+      - GetDataset
+    title: Document user_access_manage on dataset GET routes

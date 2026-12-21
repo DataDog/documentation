@@ -1417,7 +1417,7 @@
     "summary": "List Cloud Cost Management OCI configs"
   },
   "SearchCostRecommendations": {
-    "description": "List cost recommendations matching a filter, with pagination and sorting.\n\nRecommendations are generated once a day for each organization. Each run, called a generation,\nis a complete snapshot of the organization's recommendations, and all of its events carry the\ntime of the run. The request reads the events with `from` <= timestamp < `to` (returned in\n`meta.window`). Any 24-hour range holds exactly one generation, so the default range, the last\n24 hours, returns the current recommendations. A longer range returns every generation in it:\neach recommendation appears once per generation, and each row's `timestamp` is the time of its\ngeneration. For example, to get a resource's recommendation history, filter on\n`@dd_resource_key:<key>`, set `from` to `now-30d`, and sort by `timestamp` in ascending order.\nLeave out `from` and `to` to get only the current recommendations.\n\nIn `filter`, `sort`, and `projection`, `@a.b` refers to the recommendation attribute `a.b`, which\n`projection` returns in `custom.a.b`, and a bare `a` refers to the tag `a`, which `projection`\nreturns in `tag.a`.\n\nSavings and costs are daily amounts in the organization's Cloud Cost Management display currency,\nthe same amounts as the `@potential_daily_savings` and `@daily_cost` attributes and the monetary\ncomputes of `AggregateCostRecommendations`. Multiply them by 30 for a monthly amount or by 365 for\na yearly amount.\n\nStatus is live when the time range holds only the latest generation, as the default range does:\nthe `status` attribute, `view`, and a projected `@status` include dismissals and work item\nchanges made in the last few minutes, which the `@status` attribute can take up to about\n3 minutes to reflect. Otherwise, for any range that includes an older generation (even one alone),\nevery row, including those of the latest generation, is returned as stored: `status`, a projected\n`@status`, and `view` use the stored status.\n\nTo get the next page, send the same request with `page[token]` set to `meta.page.next_page_token`.\nWith absolute `from` and `to`, the pages are stable. Without them, or with relative times such as\n`now-7d`, the time range moves with the current time, so a paging loop that runs while a\ngeneration enters or leaves the range can skip or repeat rows.",
+    "description": "List cost recommendations matching a filter, with pagination and sorting.\n\nRecommendations are generated once a day for each organization. Each run, called a generation,\nis a complete snapshot of the organization's recommendations, and all of its events carry the\ntime of the run. The request reads the events with `from` <= timestamp < `to` (returned in\n`meta.window`). Any 24-hour range holds exactly one generation, so the default range, the last\n24 hours, returns the current recommendations. A longer range returns every generation in it:\neach recommendation appears once per generation, and each row's `timestamp` is the time of its\ngeneration. For example, to get a resource's recommendation history, filter on\n`@dd_resource_key:<key>`, set `from` to `now-30d`, and sort by `timestamp` in ascending order.\nLeave out `from` and `to` to get only the current recommendations.\n\nIn `filter`, `sort`, and `projection`, `@a.b` refers to the recommendation attribute `a.b`, which\n`projection` returns in `custom.a.b`, and a bare `a` refers to the tag `a`, which `projection`\nreturns in `tag.a`.\n\nEach result's `custom` always holds `code_location.file_path`, the file that defines the resource\nwhen it is known, and in `actions` every action's `recommender.id` and its work item's `id`,\n`key`, and `status` under `ccm_work_item`. They are at the same paths as the filter attributes\n`@code_location.file_path`, `@actions.recommender.id`, and `@actions.ccm_work_item.*`. For example,\n`@actions.ccm_work_item.status:\"In Progress\"` matches a recommendation when any of its actions\nhas a work item in progress.\n\nSavings and costs are daily amounts in the organization's Cloud Cost Management display currency,\nthe same amounts as the `@potential_daily_savings` and `@daily_cost` attributes and the monetary\ncomputes of `AggregateCostRecommendations`. Multiply them by 30 for a monthly amount or by 365 for\na yearly amount.\n\nStatus is live when the time range holds only the latest generation, as the default range does:\nthe `status` attribute, `view`, and a projected `@status` include dismissals and work item\nchanges made in the last few minutes, which the `@status` attribute can take up to about\n3 minutes to reflect. Otherwise, for any range that includes an older generation (even one alone),\nevery row, including those of the latest generation, is returned as stored: `status`, a projected\n`@status`, and `view` use the stored status. Projected `@actions.ccm_work_item.*` fields follow\nthe same rule, but `filter` always matches the stored values: right after a work item changes, a\nfilter on `@status` or `@actions.ccm_work_item.*` can match or miss a recommendation according to\nits previous values for up to about 3 minutes.\n\nTo get the next page, send the same request with `page[token]` set to `meta.page.next_page_token`.\nWith absolute `from` and `to`, the pages are stable. Without them, or with relative times such as\n`now-7d`, the time range moves with the current time, so a paging loop that runs while a\ngeneration enters or leaves the range can skip or repeat rows.",
     "summary": "Search cost recommendations",
     "request_description": "",
     "request_schema_description": "JSON:API request body for filtering cost recommendations."
@@ -1755,7 +1755,7 @@
     "summary": "Delete an ignored inferred DEM journey"
   },
   "SearchInferredJourneys": {
-    "description": "Search for inferred DEM journeys by status. Returns candidates (status=candidate, the default) or ignored journeys (status=ignored). Supports optional fuzzy name filtering and app ID filtering.",
+    "description": "Search inferred DEM journeys by status, with optional fuzzy name and application filtering. `status=candidate` (default) returns proposed journeys, and `status=ignored` returns suggestions that the current user dismissed. Candidates can include RUM predicates and variants, but they aren't saved journeys. A dismissal applies only to the current user, not to the whole team. The rank of a result doesn't reflect business impact or a display threshold.",
     "summary": "Search inferred DEM journeys"
   },
   "IgnoreInferredJourney": {
@@ -1763,11 +1763,11 @@
     "summary": "Ignore an inferred DEM journey"
   },
   "SearchJourneys": {
-    "description": "Search for DEM journeys with optional filtering by query, creator, team, and app.",
+    "description": "Search saved DEM journeys with optional filtering by query, creator, team, and application. Results are paginated, so retrieve all pages to get the complete list. Each journey includes its saved RUM boundaries, global filter, and nested variants in `journey_rum`. The returned `state` and `signals` summarize technical health based on Synthetic test suite SLOs and RUM operation SLOs. Technical health is separate from journey conversion and user counts. A `No Data` status doesn't mean there are zero users or that RUM or test data is missing. To get detailed signal information, use the get journey endpoint.",
     "summary": "Search DEM journeys"
   },
   "BatchGetJourneysByTestSuiteIDs": {
-    "description": "Return DEM journeys associated with multiple given test suite IDs.",
+    "description": "Get the saved DEM journeys associated with the specified Synthetic test suite IDs. To find the journeys associated with a test, pass the IDs of the test suites that contain it. An association doesn't indicate exclusive coverage, a failed test run, or real user impact.",
     "summary": "Batch get DEM journeys by test suite IDs",
     "request_description": "",
     "request_schema_description": "Request body for retrieving DEM journeys by test suite IDs."
@@ -1787,7 +1787,7 @@
     "summary": "Delete a DEM journey"
   },
   "GetJourney": {
-    "description": "Retrieve a single DEM journey by its ID.",
+    "description": "Get a saved DEM journey and its technical health, evaluated from composite SLOs. The response includes `journey_rum`, which contains the global filter, the ordered start and stop boundaries, and the saved variants. Each variant adds intermediate steps between the boundaries. The response also includes `test_suite`, if available. `state.signals` lists the contributing SLOs. For each signal, `signal_ref` is the SLO ID and `signal_type` is either `test_suite_slo` or `operation_slo`. An unhealthy operation SLO indicates a problem relative to that operation's configured objective. To investigate, review the SLO definition and its telemetry. Technical health doesn't measure journey conversion or observed user impact. A `No Data` status doesn't indicate a specific cause, missing RUM or test data, or zero users.",
     "summary": "Get a DEM journey"
   },
   "UpdateJourney": {
@@ -1797,7 +1797,7 @@
     "request_schema_description": "Request body for creating or updating a DEM journey."
   },
   "GetJourneyRecommendedTests": {
-    "description": "Retrieve AI-recommended synthetic tests for a DEM journey. Returns an empty list when no recommendation is available.",
+    "description": "This endpoint is deprecated and doesn't return new test recommendations. To find the tests configured for a journey, read the journey's `test_suite` and its members. To find coverage by existing tests, use the Synthetics coverage API.",
     "summary": "Get recommended tests for a DEM journey"
   },
   "CreateJourneyVariant": {
@@ -2002,6 +2002,14 @@
     "description": "Get an issue's impact over a time window: its error counts by source, and the users, sessions, accounts,\nRUM views, and endpoints it affects most.\nReturns 403 if the caller lacks the `error_tracking_read` permission or does not have access to the issue's\ndata.",
     "summary": "Get the impact of an error tracking issue"
   },
+  "GetErrorTrackingIssueImpactedAccounts": {
+    "description": "Get the accounts affected by an issue over a time window, most errors first, and the impact on the requested\nProduct Analytics account segments.\nReturns 400 for a missing or invalid time window, or an invalid filter or `page[size]`. Returns 403 if the\ncaller lacks the `error_tracking_read` or `rum_apps_read` permission, or does not have access to the issue's\ndata. Returns 404 if the issue doesn't exist.",
+    "summary": "Get the accounts affected by an issue"
+  },
+  "GetErrorTrackingIssueImpactedUsers": {
+    "description": "Get the users affected by an issue over a time window, most errors first, and the impact on the requested\nProduct Analytics user segments.\nReturns 400 for a missing or invalid time window, or an invalid filter or `page[size]`. Returns 403 if the\ncaller lacks the `error_tracking_read` or `rum_apps_read` permission, or does not have access to the issue's\ndata. Returns 404 if the issue doesn't exist.",
+    "summary": "Get the users affected by an issue"
+  },
   "SnoozeIssue": {
     "description": "Snooze an issue by `issue_id`: move it to `IGNORED` until a condition is met, then back to `OPEN`.\nThe condition can be a number of occurrences, a number of distinct values of an attribute such as `@usr.id`,\nan elapsed time, or any or all of several conditions.\nSnoozing an issue that is already snoozed replaces its snooze. Updating the state of the issue with\n`UpdateIssueState` cancels the snooze.\nThe response includes the watch that reopens the issue.",
     "summary": "Snooze an issue",
@@ -2179,6 +2187,56 @@
   "UnarchiveExposureSQLModel": {
     "description": "Unarchive an exposure SQL model. Restores an archived model to the default list.",
     "summary": "Unarchive exposure SQL model"
+  },
+  "ListHoldouts": {
+    "description": "List non-archived holdouts that the caller can view. Access checks apply before pagination, so `meta.page.total` counts only visible matches. Pass filters as top-level query parameters, not as `filter[...]` parameters. Repeat a multi-value filter to match any of its values.",
+    "summary": "List holdouts"
+  },
+  "CreateHoldout": {
+    "description": "Create a holdout. `uses_datadog_feature_flags` defaults to `true`: Datadog serves the holdout through a\nDatadog feature flag. Supply `holdout_type` (`GLOBAL` or `SELECTIVE`). The inclusion window cannot start in\nthe past. Set `uses_datadog_feature_flags` to `false` when your flagging system serves traffic and Datadog\nonly analyzes the exposures. Omit `holdout_type`; supply `key`, `exposure_sql_model_id`, and\n`status_quo_weight` (greater than 0 and less than 1). An external holdout can describe a historical window.\nWarehouse-backed analysis requires external analysis to be enabled for the organization.\n\nSupply `name`, `subject_type_id`, `traffic_allocation`, `experiment_inclusion_start`,\n`experiment_inclusion_end`, `analysis_start`, and `analysis_end`. Inclusion must end at or before analysis\nstarts. Each window must have a positive duration. Use `covered_experiment_ids` to seed selective or\nexternal holdouts. Global coverage is computed.\n\nUse `decision_metrics` entries with `metric_id` and `is_primary`; exactly one metric must be primary.\n`split_by_properties` entries use `column_name`, optional `name`, and `column_type` when the column is unknown.\nOmit split properties or supply an empty list for warehouse-backed holdouts.\nOptional `analysis_plan` accepts the settings of the holdout analysis-plan resource. Creation is not idempotent.",
+    "summary": "Create a holdout",
+    "request_description": "Holdout creation payload.",
+    "request_schema_description": "Request to create a holdout."
+  },
+  "DeleteHoldout": {
+    "description": "Delete the holdout and its analysis experiments, not the experiments it covered. Traffic and approval guards still apply.",
+    "summary": "Delete a holdout"
+  },
+  "GetHoldout": {
+    "description": "Read the holdout identity, whether Datadog feature flags serve it, coverage type, current state, and inclusion\nand analysis windows.\nTo read or change analysis settings and results, use the holdout analysis plan and phase results endpoints.\nWith `include=configuration`, send `data.attributes.configuration` unchanged as PATCH `data.attributes`.\nIt contains `decision_metrics` (omitted when none exist), `additional_metric_groups`, and `split_by_properties`.\nIt does not contain the analysis plan. For an external holdout only, the include also returns the create-only\n`data.attributes.status_quo_weight` outside `configuration`. Without the include, both attributes are omitted.",
+    "summary": "Get a holdout"
+  },
+  "UpdateHoldout": {
+    "description": "Change `name`, `decision_metrics`, `additional_metric_groups`, or `split_by_properties` atomically.\nOmitted values do not change. A supplied list replaces its contents. Metrics and split properties use the\nsame entries as create. `data.id` must match `holdout_id`. Use the analysis-plan resource\nto change statistical settings.\n\nA successful `200` includes `meta.needs_pipeline_refresh`. If true, POST to `meta.refresh_endpoint`\nafter the edits. PATCH does not start a run. A name-only change neither requests a run nor clears a refresh\nneeded by an earlier edit. A server error can mean the change was saved. Use GET before you retry the write.",
+    "summary": "Update a holdout",
+    "request_description": "Holdout update payload.",
+    "request_schema_description": "Request to update a holdout's name or analysis settings."
+  },
+  "GetHoldoutAnalysisPlan": {
+    "description": "Read effective analysis settings, including inherited defaults, from the primary phase. The `analysis-plans` resource ID is the holdout ID. Send its attributes to PATCH on this route, not to the holdout record. Writing inherited values back makes them explicit.",
+    "summary": "Get holdout analysis plan"
+  },
+  "UpdateHoldoutAnalysisPlan": {
+    "description": "Update both phases in one transaction. Send at least one setting as `data.attributes` of an `analysis-plans`\nresource. Omitted settings do not change. The same settings are accepted in `analysis_plan` on holdout creation:\n\n- `confidence_interval_method`: `Sequential`, `FixedSample`, `Bayesian`, or `SequentialFixedHybrid`.\n- `confidence_level`: greater than 0.5 and less than 1.\n- `is_cuped_enabled` and `is_multiple_testing_correction_enabled`: set to `true` or `false`.\n- `preferential_bonferroni_primary_metric_weight`: greater than 0 and less than 1.\n- `bayesian_prior`: an object with positive `standard_deviation`. Omit `degrees_of_freedom` or set it to null\n  for a normal prior; supply a value from 3 through 50 for a Student's t prior.\n\nNeither `futility_config` nor `count_distinct_strategy` is exposed by the holdout plan.\nOn `200`, `meta.needs_pipeline_refresh` indicates whether this edit needs a pipeline run.\nIf true, POST to `meta.refresh_endpoint` after the edits. The operation does not start the run.\nA server error can mean the change was saved. Use GET before you retry the write.",
+    "summary": "Update holdout analysis plan",
+    "request_description": "Holdout analysis plan update payload.",
+    "request_schema_description": "Request to update a holdout's analysis plan."
+  },
+  "ListHoldoutExperiments": {
+    "description": "List the IDs and names of visible covered experiments, without metric results. Access checks apply before pagination and totals. A known archived holdout or one with no visible coverage returns an empty page.",
+    "summary": "List holdout experiments"
+  },
+  "GetHoldoutResults": {
+    "description": "Return per-variant results from the latest successful run for the requested holdout phase, not necessarily the current phase. The metric result and freshness formats match experiments. Backing experiment IDs are omitted. The caller must be able to read the holdout, the selected phase, and the metrics in the results.",
+    "summary": "Get holdout results"
+  },
+  "RefreshHoldoutResults": {
+    "description": "Queue an analysis run for the holdout's current phase. Requires holdout edit access. Acceptance (`202`) does not mean results are ready. A duplicate run or state conflict returns `409`. The organization concurrency limit returns `429`. A temporary pipeline outage or workflow timeout returns `503`. An unexpected failure returns `500`.",
+    "summary": "Refresh holdout results"
+  },
+  "CancelHoldoutRun": {
+    "description": "Cancel the latest analysis run for the holdout's current phase without changing traffic or membership. A temporary pipeline outage returns `503`. Read the current state before retrying: a later request can target a different run.",
+    "summary": "Cancel holdout run"
   },
   "ListMetricCollections": {
     "description": "List metric collections for the organization. Collections are reusable ordered metric sets; attaching one to an experiment creates an independent snapshot.",
@@ -2361,6 +2419,22 @@
   "ListExperimentHoldouts": {
     "description": "List the holdouts an experiment is attached to, in evaluation order: MANAGED holdouts first, starting with the GLOBAL holdout, followed by EXTERNAL holdouts. For a draft experiment, the response includes the GLOBAL holdout that the experiment would join if it started. The response excludes archived and deleted holdouts, and MANAGED holdouts past their analysis window. EXTERNAL holdouts are listed until they are archived. MANAGED holdouts are listed only for experiments that use a Datadog feature flag, because Datadog serves holdouts only through its flags. The order matches the experiment's `holdout_ids` attribute.",
     "summary": "List experiment holdouts"
+  },
+  "AttachExperimentHoldout": {
+    "description": "Attach the eligible holdout identified by `data.id` to the experiment. Global coverage is computed, not explicitly attached.",
+    "summary": "Attach a holdout to an experiment",
+    "request_description": "Holdout resource identifier to attach.",
+    "request_schema_description": "Request to attach a holdout to an experiment."
+  },
+  "UpdateExperimentHoldoutOrder": {
+    "description": "Set the holdout evaluation order on a draft experiment. Supply every active managed selective holdout once in `data.attributes.holdout_ids` on an `experiment-holdout-orders` resource without attaching or detaching holdouts. The caller needs view and edit access to the experiment and edit access to the affected holdouts. Returns visible memberships in their actual evaluation positions without renumbering after filtering.",
+    "summary": "Update experiment holdout evaluation order",
+    "request_description": "Ordered list of managed selective holdout UUIDs.",
+    "request_schema_description": "Request to update a draft experiment's holdout evaluation order."
+  },
+  "DetachExperimentHoldout": {
+    "description": "Remove the named membership, including a draft global opt-out. Does not delete the holdout.",
+    "summary": "Detach a holdout from an experiment"
   },
   "ListExperimentMetricGroups": {
     "description": "List every decision and non-decision metric group attached to an experiment. Metric references are returned in their stored order. An incomplete draft can have no decision group and returns only the groups that exist.",
@@ -2988,10 +3062,6 @@
     "request_description": "Incident payload.",
     "request_schema_description": "Create request for an incident."
   },
-  "DeleteGlobalIncidentHandle": {
-    "description": "Delete a global incident handle.",
-    "summary": "Delete global incident handle"
-  },
   "ListGlobalIncidentHandles": {
     "description": "Retrieve a list of global incident handles.",
     "summary": "List global incident handles"
@@ -3007,6 +3077,10 @@
     "summary": "Update global incident handle",
     "request_description": "",
     "request_schema_description": "Request payload for creating or updating a global incident handle."
+  },
+  "DeleteGlobalIncidentHandle": {
+    "description": "Delete a global incident handle.",
+    "summary": "Delete global incident handle"
   },
   "GetGlobalIncidentSettings": {
     "description": "Retrieve global incident settings for the organization.",
@@ -6266,43 +6340,43 @@
     "request_schema_description": "A request wrapper around a single timeseries query to be executed."
   },
   "ListAiGatewayRateLimits": {
-    "description": "List the organization's AI Gateway rate limits.",
+    "description": "List the AI Gateway rate limits the caller can view. Protected provider and model references and their monitor links are redacted.",
     "summary": "List AI Gateway rate limits"
   },
   "CreateAiGatewayRateLimit": {
-    "description": "Create a rate limit. All requests matching its scope share one allowance, unless a selector makes it a template, which gives each matched user, Team, or value its own allowance. Every matching rate limit applies. Returns 409 when another active rate limit has the same user, Team, tags, and selector, or when the organization already has the maximum number of rate limits.",
+    "description": "Create a rate limit. All requests matching its scope share one allowance, unless a selector makes it a template, which gives each matched user, Team, or value its own allowance. Every matching rate limit applies. Returns 409 when another active rate limit has the same user, Team, tags, and selector, or when the organization already has the maximum number of rate limits. To restrict sharing, use the UUID from the 201 response in a separate POST to `/api/v2/restriction_policy/ai-gateway-rate-limit:{uuid}`. Until a restriction policy is applied, the rate limit has default unrestricted access. If the policy request fails, check the current policy and retry with the same UUID. For alert-mode rate limits, returns 400 (`monitor_rejected`) when the alert monitor violates a monitor tag policy. Fix the tag policy violation before retrying. If alert monitor provisioning is temporarily unavailable, retry later.",
     "summary": "Create an AI Gateway rate limit",
     "request_description": "",
     "request_schema_description": "Request to create an AI Gateway rate limit."
   },
   "ListAiGatewayRateLimitInstancesSummaries": {
-    "description": "Aggregate the counters of every template rate limit in the organization in one call. The response has one summary per template, in the same order as the rate limit list. Each summary matches the response of the single-template counter summary endpoint without split_dim, including scope_restricted and truncated. Rate limits with one shared allowance aren't included. Summaries are cached for up to 15 seconds.",
+    "description": "In one call, aggregate the counters of each template rate limit the caller can view. The response has one summary per template, in the same order as the rate limit list. Each summary matches the response of the single-template counter summary endpoint without split_dim, including scope_restricted and truncated. Rate limits with one shared allowance aren't included. Summaries are cached for up to 15 seconds.",
     "summary": "List AI Gateway rate limit counter summaries"
   },
   "GetAiGatewayRateLimitUsage": {
-    "description": "Get live usage for the organization's rate limits. Returns requests and tokens counted in the rolling one-minute window and requests limited in the last 15 minutes for each enabled rate limit, plus `untracked` (traffic no enforced rate limit covers) and `total` (all gateway traffic).",
+    "description": "Get live usage for the rate limits the caller can view. Returns requests and tokens counted in the rolling one-minute window, and requests that exceeded the limit in the last 15 minutes, for each enabled rate limit. When the caller can view all rate limits and their scopes, the response also includes `total` (all gateway traffic) and `untracked` (traffic that no enforced rate limit covers). Otherwise, both entries are omitted. Rate limits can overlap, so adding their counters together doesn't give a count of distinct traffic.",
     "summary": "Get AI Gateway rate limit usage"
   },
   "DeleteAiGatewayRateLimit": {
-    "description": "Archive a rate limit by ID. An archived rate limit no longer appears in lists or lookups, and its alert monitor is deleted.",
+    "description": "Archive a rate limit by ID. An archived rate limit no longer appears in lists or lookups, and its alert monitor is deleted. Requires Edit. Returns 404 when the caller can't view the rate limit. Archiving retains the restriction policy.",
     "summary": "Archive an AI Gateway rate limit"
   },
   "GetAiGatewayRateLimit": {
-    "description": "Get a rate limit by ID, including its scope, per-minute request and token limits, and whether it is enabled.",
+    "description": "Get a rate limit by ID, including its scope, per-minute request and token limits, and whether it is enabled. Requires View on the rate limit. Returns 404 when the caller can't view the rate limit.",
     "summary": "Get an AI Gateway rate limit"
   },
   "UpdateAiGatewayRateLimit": {
-    "description": "Update a rate limit. Only the attributes sent are changed, and changes never reset current usage. Scope stays editable, except on a template rate limit, whose user_id, team_id, and tags are rejected with 400. Returns 409 when the rule was changed concurrently or the new scope duplicates another rule.",
+    "description": "Update a rate limit. Only the attributes sent are changed, and changes never reset current usage. Scope stays editable, except on a template rate limit, whose user_id, team_id, and tags are rejected with 400. Returns 409 when the rule was changed concurrently or the new scope duplicates another rule. Requires Edit. Omit all scope fields to preserve a restricted scope. Attempting to replace a restricted scope returns 403. Returns 404 when the caller can't view the rate limit.",
     "summary": "Update an AI Gateway rate limit",
     "request_description": "",
     "request_schema_description": "Request to update an AI Gateway rate limit."
   },
   "ListAiGatewayRateLimitInstances": {
-    "description": "List the hot counters of a template rate limit, one per matched user, Team, or value, with their live usage. The list includes only counters that, in the last hour, reached 80% or more of a limit or limited or would have limited a request. A counter appears within a few minutes of becoming hot. Usage is read for at most 200 counters per request; past that, rows carry usage_known false. Counters for a provider or model the caller can't see are left out, and when the caller can't see the template's selector, the list is empty. A rate limit with one shared allowance, including one whose selector has no per_value entry, returns an empty list. Returns 503 when counter usage can't be read.",
+    "description": "List the hot counters of a template rate limit, one per matched user, Team, or value, with their live usage. The list includes only counters that, in the last hour, reached 80% or more of a limit or limited or would have limited a request. A counter appears within a few minutes of becoming hot. Usage is read for at most 200 counters per request; past that, rows carry usage_known false. Counters for a provider or model the caller can't see are left out, and when the caller can't see the template's selector, the list is empty. A rate limit with one shared allowance, including one whose selector has no per_value entry, returns an empty list. Returns 503 when counter usage can't be read. Requires View on the template rate limit. Returns 404 when the caller can't view the rate limit.",
     "summary": "List AI Gateway rate limit counters"
   },
   "GetAiGatewayRateLimitInstancesSummary": {
-    "description": "Aggregate a template rate limit's hot counters, including how many there are, how many are near or at their limit, and the fullest counter's utilization. Hot counters are those that reached 80% or more of a limit, or that limited or would have limited a request, in the last hour. Use split_dim to aggregate only counters that match every given dimension value. When the caller can't see the template's selector, every count is zero and scope_restricted is true. Summaries are cached for up to 15 seconds. Returns 503 when counter usage can't be read.",
+    "description": "Aggregate a template rate limit's hot counters, including how many there are, how many are near or at their limit, and the fullest counter's utilization. Hot counters are those that reached 80% or more of a limit, or that limited or would have limited a request, in the last hour. Use split_dim to aggregate only counters that match every given dimension value. When the caller can't see the template's selector, every count is zero and scope_restricted is true. Summaries are cached for up to 15 seconds. Returns 503 when counter usage can't be read. Requires View on the template rate limit. Returns 404 when the caller can't view the rate limit.",
     "summary": "Get an AI Gateway rate limit counter summary"
   },
   "BatchRowsQuery": {
@@ -6560,15 +6634,15 @@
     "request_schema_description": "Request body for toggling a report schedule."
   },
   "DeleteRestrictionPolicy": {
-    "description": "Deletes the restriction policy associated with a specified resource.\nFor AI Gateway provider, route, capture override, and budget policies, requires `ai_gateway_config_write` and standard restriction-policy authorization.\nDeleting a provider, route, capture override, or budget policy restores normal unrestricted defaults.",
+    "description": "Deletes the restriction policy associated with a specified resource.\nFor AI Gateway provider, route, capture override, budget, and rate limit policies, requires `ai_gateway_config_write` and standard restriction-policy authorization.\nDeleting a provider, route, capture override, budget, or rate limit policy restores normal unrestricted defaults.",
     "summary": "Delete a restriction policy"
   },
   "GetRestrictionPolicy": {
-    "description": "Retrieves the restriction policy associated with a specified resource.\nFor AI Gateway provider, route, capture override, and budget policies, requires `ai_gateway_config_read`.",
+    "description": "Retrieves the restriction policy associated with a specified resource.\nFor AI Gateway provider, route, capture override, budget, and rate limit policies, requires `ai_gateway_config_read`.",
     "summary": "Get a restriction policy"
   },
   "UpdateRestrictionPolicy": {
-    "description": "Updates the restriction policy associated with a resource.\n\n#### Supported resources\nRestriction policies can be applied to the following resources:\n- AI Gateway Providers: `ai-gateway-provider`\n- AI Gateway Routes: `ai-gateway-route`\n- AI Gateway Capture Overrides: `ai-gateway-capture-override`\n- AI Gateway Budgets: `ai-gateway-budget`\n- Dashboards: `dashboard`\n- Integration Services: `integration-service`\n- Integration Webhooks: `integration-webhook`\n- Notebooks: `notebook`\n- Powerpacks: `powerpack`\n- Reference Tables: `reference-table`\n- Security Rules: `security-rule`\n- Service Level Objectives: `slo`\n- Synthetic Global Variables: `synthetics-global-variable`\n- Synthetic Tests: `synthetics-test`\n- Synthetic Private Locations: `synthetics-private-location`\n- Monitors: `monitor`\n- Workflows: `workflow`\n- App Builder Apps: `app-builder-app`\n- Connections: `connection`\n- Connection Groups: `connection-group`\n- RUM Applications: `rum-application`\n- Cross Org Connections: `cross-org-connection`\n- Spreadsheets: `spreadsheet`\n- On-Call Schedules: `on-call-schedule`\n- On-Call Escalation Policies: `on-call-escalation-policy`\n- On-Call Team Routing Rules: `on-call-team-routing-rules`\n- Logs Pipelines: `logs-pipeline`\n- Case Management Projects: `case-management-project`\n- Monitor Notification Rules: `monitor-notification-rule`\n- Status Pages: `status-page`\n- Feature Flags: `feature-flag`\n- Feature Flag Environments: `feature-flag-environment`\n- Network Path Configs: `network-path-config`\n\nAI Gateway provider policies control configuration and inherited model/catalog/pricing visibility. Route policies control route configuration and identifying nested references.\nCapture override policies control who can view and edit override configuration. Hidden overrides remain effective for traffic.\nBudget policies control management visibility and mutations, including inherited current-period and instance actions.\nHidden budgets still limit requests and contribute to complete organization spend. Archiving retains their restriction policies.\nThe editor relation includes View. Providers, routes, capture overrides, and budgets have no Run relation; restriction policies don't affect inference.\nReading provider, route, capture override, or budget policies requires `ai_gateway_config_read`. Updating or deleting them requires\n`ai_gateway_config_write` and follows standard restriction-policy authorization, including\nadministrator recovery and self-lockout checks.\nProviders, routes, capture overrides, and budgets without a restriction policy retain the normal unrestricted defaults.\n\n#### Supported relations for resources\nResource Type               | Supported Relations\n----------------------------|--------------------------\nAI Gateway Providers        | `viewer`, `editor`\nAI Gateway Routes           | `viewer`, `editor`\nAI Gateway Capture Overrides | `viewer`, `editor`\nAI Gateway Budgets          | `viewer`, `editor`\nDashboards                  | `viewer`, `editor`\nIntegration Services        | `viewer`, `editor`\nIntegration Webhooks        | `viewer`, `editor`\nNotebooks                   | `viewer`, `editor`\nPowerpacks                  | `viewer`, `editor`\nSecurity Rules              | `viewer`, `editor`\nService Level Objectives    | `viewer`, `editor`\nSynthetic Global Variables  | `viewer`, `editor`\nSynthetic Tests             | `viewer`, `editor`\nSynthetic Private Locations | `viewer`, `editor`\nMonitors                    | `viewer`, `editor`\nReference Tables            | `viewer`, `editor`\nWorkflows                   | `viewer`, `runner`, `editor`\nApp Builder Apps            | `viewer`, `editor`\nConnections                 | `viewer`, `resolver`, `editor`\nConnection Groups           | `viewer`, `editor`\nRUM Application             | `viewer`, `editor`\nCross Org Connections       | `viewer`, `editor`\nSpreadsheets                | `viewer`, `editor`\nOn-Call Schedules           | `viewer`, `overrider`, `editor`\nOn-Call Escalation Policies | `viewer`, `editor`\nOn-Call Team Routing Rules  | `viewer`, `editor`\nLogs Pipelines              | `viewer`, `processors_editor`, `editor`\nCase Management Projects    | `viewer`, `contributor`, `manager`\nMonitor Notification Rules  | `viewer`, `editor`\nStatus Pages                | `viewer`, `responder`, `manager`\nFeature Flags               | `viewer`, `contributor`, `editor`\nFeature Flag Environments   | `viewer`, `contributor`, `editor`\nNetwork Path Configs        | `viewer`, `editor`",
+    "description": "Updates the restriction policy associated with a resource.\n\n#### Supported resources\nRestriction policies can be applied to the following resources:\n- AI Gateway Providers: `ai-gateway-provider`\n- AI Gateway Routes: `ai-gateway-route`\n- AI Gateway Capture Overrides: `ai-gateway-capture-override`\n- AI Gateway Budgets: `ai-gateway-budget`\n- AI Gateway Rate Limits: `ai-gateway-rate-limit`\n- Dashboards: `dashboard`\n- Integration Services: `integration-service`\n- Integration Webhooks: `integration-webhook`\n- Notebooks: `notebook`\n- Powerpacks: `powerpack`\n- Reference Tables: `reference-table`\n- Security Rules: `security-rule`\n- Service Level Objectives: `slo`\n- Synthetic Global Variables: `synthetics-global-variable`\n- Synthetic Tests: `synthetics-test`\n- Synthetic Private Locations: `synthetics-private-location`\n- Monitors: `monitor`\n- Workflows: `workflow`\n- App Builder Apps: `app-builder-app`\n- Connections: `connection`\n- Connection Groups: `connection-group`\n- RUM Applications: `rum-application`\n- Cross Org Connections: `cross-org-connection`\n- Spreadsheets: `spreadsheet`\n- On-Call Schedules: `on-call-schedule`\n- On-Call Escalation Policies: `on-call-escalation-policy`\n- On-Call Team Routing Rules: `on-call-team-routing-rules`\n- Logs Pipelines: `logs-pipeline`\n- Case Management Projects: `case-management-project`\n- Monitor Notification Rules: `monitor-notification-rule`\n- Status Pages: `status-page`\n- Feature Flags: `feature-flag`\n- Feature Flag Environments: `feature-flag-environment`\n- Network Path Configs: `network-path-config`\n\nAI Gateway provider policies control configuration and inherited model/catalog/pricing visibility. Route policies control route configuration and identifying nested references.\nRate limit policies use the rate limit UUID as the resource ID. Viewers can read the rate limit and its counters.\nEditors can also update or archive it. Rate limits apply to matching inference traffic regardless of management access.\nCapture override policies control who can view and edit override configuration. Hidden overrides remain effective for traffic.\nBudget policies control management visibility and mutations, including inherited current-period and instance actions.\nHidden budgets still limit requests and contribute to complete organization spend. Archiving retains their restriction policies.\nThe editor relation includes View. Providers, routes, capture overrides, budgets, and rate limits have no Run relation; restriction policies don't affect inference.\nReading provider, route, capture override, budget, or rate limit policies requires `ai_gateway_config_read`. Updating or deleting them requires\n`ai_gateway_config_write` and follows standard restriction-policy authorization, including\nadministrator recovery and self-lockout checks.\nProviders, routes, capture overrides, budgets, and rate limits without a restriction policy retain the normal unrestricted defaults.\n\n#### Supported relations for resources\nResource Type               | Supported Relations\n----------------------------|--------------------------\nAI Gateway Providers        | `viewer`, `editor`\nAI Gateway Routes           | `viewer`, `editor`\nAI Gateway Capture Overrides | `viewer`, `editor`\nAI Gateway Budgets          | `viewer`, `editor`\nAI Gateway Rate Limits      | `viewer`, `editor`\nDashboards                  | `viewer`, `editor`\nIntegration Services        | `viewer`, `editor`\nIntegration Webhooks        | `viewer`, `editor`\nNotebooks                   | `viewer`, `editor`\nPowerpacks                  | `viewer`, `editor`\nSecurity Rules              | `viewer`, `editor`\nService Level Objectives    | `viewer`, `editor`\nSynthetic Global Variables  | `viewer`, `editor`\nSynthetic Tests             | `viewer`, `editor`\nSynthetic Private Locations | `viewer`, `editor`\nMonitors                    | `viewer`, `editor`\nReference Tables            | `viewer`, `editor`\nWorkflows                   | `viewer`, `runner`, `editor`\nApp Builder Apps            | `viewer`, `editor`\nConnections                 | `viewer`, `resolver`, `editor`\nConnection Groups           | `viewer`, `editor`\nRUM Application             | `viewer`, `editor`\nCross Org Connections       | `viewer`, `editor`\nSpreadsheets                | `viewer`, `editor`\nOn-Call Schedules           | `viewer`, `overrider`, `editor`\nOn-Call Escalation Policies | `viewer`, `editor`\nOn-Call Team Routing Rules  | `viewer`, `editor`\nLogs Pipelines              | `viewer`, `processors_editor`, `editor`\nCase Management Projects    | `viewer`, `contributor`, `manager`\nMonitor Notification Rules  | `viewer`, `editor`\nStatus Pages                | `viewer`, `responder`, `manager`\nFeature Flags               | `viewer`, `contributor`, `editor`\nFeature Flag Environments   | `viewer`, `contributor`, `editor`\nNetwork Path Configs        | `viewer`, `editor`",
     "summary": "Update a restriction policy",
     "request_description": "Restriction policy payload",
     "request_schema_description": "Update request for a restriction policy."
@@ -7488,37 +7562,37 @@
     "request_schema_description": "Request for detaching security findings from their case."
   },
   "CreateCases": {
-    "description": "Create cases for security findings.\nTo add security findings to a case that already exists, use `AttachCase` instead.\nYou can create up to 50 cases per request and associate up to 100 security findings per case. Security findings that are already attached to another case will be detached from their previous case and attached to the newly created case.",
+    "description": "Create cases for security findings.\nTo add security findings to a case that already exists, use `AttachCase` instead.\nYou can create up to 50 cases per request and associate up to 100 security findings per case. Security findings that are already attached to another case will be detached from their previous case and attached to the newly created case.\nAn entry that doesn't set `relationships.project` creates its case in the Security Findings project (`SECFIND`), which Datadog creates on first use.",
     "summary": "Create cases for security findings",
     "request_description": "",
     "request_schema_description": "List of requests to create cases for security findings."
   },
   "AttachCase": {
-    "description": "Attach security findings to a case.\nIdentify the existing Case Management case with the `case_id` path parameter, using the case `id` or `key` that `SearchCases` or `CreateCases` returns. To open a new case for security findings, use `CreateCases` instead.\nYou can attach up to 100 security findings per case. Security findings that are already attached to another case will be detached from their previous case and attached to the specified case.",
+    "description": "Attach security findings to a case.\nIdentify the existing Work Management case with the `case_id` path parameter, using the case `id` or `key` that `SearchCases` or `CreateCases` returns. To open a new case for security findings, use `CreateCases` instead.\nYou can attach up to 100 security findings per case. Security findings that are already attached to another case will be detached from their previous case and attached to the specified case.",
     "summary": "Attach security findings to a case",
     "request_description": "",
     "request_schema_description": "Request for attaching security findings to a case."
   },
   "AttachJiraIssue": {
-    "description": "Attach security findings to a Jira issue by providing the Jira issue URL.\nYou can attach up to 100 security findings per Jira issue. If the Jira issue is not linked to any case, this operation will create a case for the security findings and link the Jira issue to the newly created case. To configure the Jira integration, see [Bidirectional ticket syncing with Jira](https://docs.datadoghq.com/security/ticketing_integrations/#bidirectional-ticket-syncing-with-jira). Security findings that are already attached to another Jira issue will be detached from their previous Jira issue and attached to the specified Jira issue.",
+    "description": "Attach security findings to a Jira issue by providing the Jira issue URL.\nYou can attach up to 100 security findings per Jira issue. If the Jira issue is not linked to any case, this operation will create a case for the security findings and link the Jira issue to the newly created case. To configure the Jira integration, see [Bidirectional ticket syncing with Jira](https://docs.datadoghq.com/security/ticketing_integrations/#bidirectional-ticket-syncing-with-jira). Security findings that are already attached to another Jira issue will be detached from their previous Jira issue and attached to the specified Jira issue.\nSet `relationships.integration_template`, `relationships.project`, or both. A request that sets neither fails with a `400` error. A template that doesn't exist or was deleted fails the request with a `404` error, and a template that is for another integration, isn't a case template, or whose Jira space doesn't hold the ticket fails it with a `400` error.",
     "summary": "Attach security findings to a Jira issue",
     "request_description": "",
     "request_schema_description": "Request for attaching security findings to a Jira issue."
   },
   "CreateJiraIssues": {
-    "description": "Create Jira issues for security findings.\nThis operation creates a case in Datadog and a Jira issue linked to that case for bidirectional sync between Datadog and Jira. To configure the Jira integration, see [Bidirectional ticket syncing with Jira](https://docs.datadoghq.com/security/ticketing_integrations/#bidirectional-ticket-syncing-with-jira). You can create up to 50 Jira issues per request and associate up to 100 security findings per Jira issue. Security findings that are already attached to another Jira issue will be detached from their previous Jira issue and attached to the newly created Jira issue.",
+    "description": "Create Jira issues for security findings.\nThis operation creates a case in Datadog and a Jira issue linked to that case for bidirectional sync between Datadog and Jira. To configure the Jira integration, see [Bidirectional ticket syncing with Jira](https://docs.datadoghq.com/security/ticketing_integrations/#bidirectional-ticket-syncing-with-jira). You can create up to 50 Jira issues per request and associate up to 100 security findings per Jira issue. Security findings that are already attached to another Jira issue will be detached from their previous Jira issue and attached to the newly created Jira issue.\nEach entry sets `relationships.integration_template`, `relationships.project`, or both. With a template, the Jira issue is created from the template, otherwise from the project's default Jira integration template. A request with an entry that sets neither fails with a `400` error. An entry whose template doesn't exist or was deleted fails with a `404` error, and an entry whose template is for another integration or isn't a case template fails with a `400` error. The request returns that error only when every entry fails.",
     "summary": "Create Jira issues for security findings",
     "request_description": "",
     "request_schema_description": "List of requests to create Jira issues for security findings."
   },
   "AttachLinearIssue": {
-    "description": "Attach security findings to a Linear issue by providing the Linear issue URL.\nYou can attach up to 100 security findings per Linear issue. If the Linear issue is not linked to any case, this operation will create a case for the security findings and link the Linear issue to the newly created case. Security findings that are already attached to another Linear issue will be detached from their previous Linear issue and attached to the specified Linear issue.",
+    "description": "Attach security findings to a Linear issue by providing the Linear issue URL.\nYou can attach up to 100 security findings per Linear issue. If the Linear issue is not linked to any case, this operation will create a case for the security findings and link the Linear issue to the newly created case. Security findings that are already attached to another Linear issue will be detached from their previous Linear issue and attached to the specified Linear issue.\nSet `relationships.integration_template`, `relationships.project`, or both. A request that sets neither fails with a `400` error. A template that doesn't exist or was deleted fails the request with a `404` error, and a template that is for another integration, isn't a case template, or whose Linear team doesn't hold the ticket fails it with a `400` error.",
     "summary": "Attach security findings to a Linear issue",
     "request_description": "",
     "request_schema_description": "Request for attaching security findings to a Linear issue."
   },
   "CreateLinearIssues": {
-    "description": "Create Linear issues for security findings.\nThis operation creates a case in Datadog and a Linear issue linked to that case for bidirectional sync between Datadog and Linear. You can create up to 50 Linear issues per request and associate up to 100 security findings per Linear issue. Security findings that are already attached to another Linear issue will be detached from their previous Linear issue and attached to the newly created Linear issue.",
+    "description": "Create Linear issues for security findings.\nThis operation creates a case in Datadog and a Linear issue linked to that case for bidirectional sync between Datadog and Linear. You can create up to 50 Linear issues per request and associate up to 100 security findings per Linear issue. Security findings that are already attached to another Linear issue will be detached from their previous Linear issue and attached to the newly created Linear issue.\nEach entry sets `relationships.integration_template`, `relationships.project`, or both. With a template, the Linear issue is created from the template, otherwise from the project's default Linear integration template. A request with an entry that sets neither fails with a `400` error. An entry whose template doesn't exist or was deleted fails with a `404` error, and an entry whose template is for another integration or isn't a case template fails with a `400` error. The request returns that error only when every entry fails.",
     "summary": "Create Linear issues for security findings",
     "request_description": "",
     "request_schema_description": "List of requests to create Linear issues for security findings."
@@ -7566,13 +7640,13 @@
     "request_schema_description": "The request body for searching security findings."
   },
   "AttachServiceNowTicket": {
-    "description": "Attach security findings to a ServiceNow ticket by providing the ServiceNow ticket URL.\nYou can attach up to 100 security findings per ServiceNow ticket. If the ServiceNow ticket is not linked to any case, this operation will create a case for the security findings and link the ServiceNow ticket to the newly created case. Security findings that are already attached to another ServiceNow ticket will be detached from their previous ServiceNow ticket and attached to the specified ServiceNow ticket.",
+    "description": "Attach security findings to a ServiceNow ticket by providing the ServiceNow ticket URL.\nYou can attach up to 100 security findings per ServiceNow ticket. If the ServiceNow ticket is not linked to any case, this operation will create a case for the security findings and link the ServiceNow ticket to the newly created case. Security findings that are already attached to another ServiceNow ticket will be detached from their previous ServiceNow ticket and attached to the specified ServiceNow ticket.\nSet `relationships.integration_template`, `relationships.project`, or both. A request that sets neither fails with a `400` error. A template that doesn't exist or was deleted fails the request with a `404` error, and a template that is for another integration, isn't a case template, or whose ServiceNow instance doesn't hold the ticket fails it with a `400` error.",
     "summary": "Attach security findings to a ServiceNow ticket",
     "request_description": "",
     "request_schema_description": "Request for attaching security findings to a ServiceNow ticket."
   },
   "CreateServiceNowTickets": {
-    "description": "Create ServiceNow tickets for security findings.\nThis operation creates a case in Datadog and a ServiceNow ticket linked to that case for bidirectional sync between Datadog and ServiceNow. You can create up to 50 ServiceNow tickets per request and associate up to 100 security findings per ServiceNow ticket. Security findings that are already attached to another ServiceNow ticket will be detached from their previous ServiceNow ticket and attached to the newly created ServiceNow ticket.",
+    "description": "Create ServiceNow tickets for security findings.\nThis operation creates a case in Datadog and a ServiceNow ticket linked to that case for bidirectional sync between Datadog and ServiceNow. You can create up to 50 ServiceNow tickets per request and associate up to 100 security findings per ServiceNow ticket. Security findings that are already attached to another ServiceNow ticket will be detached from their previous ServiceNow ticket and attached to the newly created ServiceNow ticket.\nEach entry sets `relationships.integration_template`, `relationships.project`, or both. With a template, the ServiceNow ticket is created from the template, otherwise from the project's default ServiceNow integration template. A request with an entry that sets neither fails with a `400` error. An entry whose template doesn't exist or was deleted fails with a `404` error, and an entry whose template is for another integration or isn't a case template fails with a `400` error. The request returns that error only when every entry fails.",
     "summary": "Create ServiceNow tickets for security findings",
     "request_description": "",
     "request_schema_description": "List of requests to create ServiceNow tickets for security findings."
@@ -7614,7 +7688,7 @@
     "summary": "Search remediation groups"
   },
   "GetRemediationGroup": {
-    "description": "Get a remediation group of your organization. A remediation group gathers the security findings that one\nchange fixes, such as updating a package in a repository or upgrading an image.\n\nTo identify the group, use the `id` that the\n[search remediation groups endpoint](https://docs.datadoghq.com/api/latest/security-monitoring/#search-remediation-groups)\nreturns for it.\n\nThe group has the same attributes as in a search, with these differences:\n\n- The group's case is always added to `included`.\n- Its owner lists list up to 100 owners instead of 5.\n- When the group has no open findings left, its counts and its details object cover its auto-closed findings.\n- When the group has no findings left, open or auto-closed, but has a case, it is returned with zero counts.\n  Its details object has zero counts and no `target_version`.\n- When the group has neither findings nor a case, the request returns 404.\n\nThis endpoint requires the `cases_read` permission and one of the permissions listed below.",
+    "description": "Get a remediation group of your organization. A remediation group gathers the security findings that one\nchange fixes, such as updating a package in a repository or upgrading an image.\n\nTo identify the group, use the `id` that the\n[search remediation groups endpoint](https://docs.datadoghq.com/api/latest/security-monitoring/#search-remediation-groups)\nreturns for it.\n\nThe group has the same attributes as in a search, with these differences:\n\n- The group's case is always added to `included`.\n- Its owner lists include up to 100 owners instead of 5.\n- When the group has no open findings left, its counts and its details object cover its auto-closed findings.\n- When the group has no findings left, open or auto-closed, but has a case, it is returned with zero counts.\n  Its details object has zero counts and no `target_version`.\n- When the group has neither findings nor a case, the request returns 404.\n\nThis endpoint requires the `cases_read` permission and one of the permissions listed below.",
     "summary": "Get a remediation group"
   },
   "ListAssetsSBOMs": {
@@ -7771,13 +7845,11 @@
     "description": "Start translating the `pending` resources of a `draft` batch migration into Cloud SIEM\ndetection rules. The batch migration moves to `in_progress`, and its resources are\ntranslated asynchronously. Once no resource is `pending` or `in_progress`, the batch\nmigration moves to `completed`. Starting an `in_progress` batch migration again does not\nqueue duplicate work, so the request can be safely retried, including after a timeout or\na `5xx` error. Returns `409 Conflict` if the batch migration is `completed` or `canceled`.\n\nAn organization can translate up to 2000 resources in total across all of its batch\nmigrations. Resources that were already processed count toward this limit even after\nthey are deleted, and `pending` resources of `in_progress` batch migrations reserve\ncapacity. Returns `409 Conflict` if starting the batch migration would exceed this limit.\nTo request a higher limit for your organization, contact\n[Datadog support](https://docs.datadoghq.com/help/).",
     "summary": "Start a batch migration"
   },
-  "ListCloudWorkloadSecurityAgentRules": {
-    "description": "**Note**: This endpoint is deprecated. Use [Get all Workload Protection agent rules](https://docs.datadoghq.com/api/latest/csm-threats/#get-all-workload-protection-agent-rules)\ninstead, on all sites including US1-FED.\n\nGet the list of agent rules.",
-    "summary": "Get all Workload Protection agent rules (US1-FED)"
-  },
-  "GetCloudWorkloadSecurityAgentRule": {
-    "description": "**Note**: This endpoint is deprecated. Use [Get a Workload Protection agent rule](https://docs.datadoghq.com/api/latest/csm-threats/#get-a-workload-protection-agent-rule)\ninstead, on all sites including US1-FED.\n\nGet the details of a specific agent rule.",
-    "summary": "Get a Workload Protection agent rule (US1-FED)"
+  "SearchCSMThreatsAgentEvents": {
+    "description": "Search the events sent by the Workload Protection agent, as shown in the Agent Events explorer.\nResults are paginated [similarly to logs][1]: pass `meta.page.after` from a response as `page.cursor`\nto get the next page.\n\nThe query is always scoped to Workload Protection agent events. Internal agent events are excluded\nunless `filter.include_internal_events` is `true`. Results respect the caller's data access restrictions.\n\n[1]: https://docs.datadoghq.com/logs/guide/collect-multiple-logs-with-pagination",
+    "summary": "Search Workload Protection agent events",
+    "request_description": "",
+    "request_schema_description": "The request to search Workload Protection agent events."
   },
   "ListSecurityMonitoringCriticalAssets": {
     "description": "Get the list of all dynamic severity rules (previously called critical assets).",
@@ -9077,10 +9149,10 @@
     "summary": "Poll for test results"
   },
   "GetTestFileDownloadUrl": {
-    "description": "Get a presigned URL to download a file attached to a Synthetic test.\nThe returned URL is temporary and expires after a short period.",
-    "summary": "Get a presigned URL for downloading a test file",
+    "description": "Get a temporary presigned URL to download a file uploaded to a Synthetic test,\nsuch as a file sent in an API test request.\n\nCopy the file's existing `bucketKey` unchanged from the test configuration.\nFor API request files, use `config.request.files[].bucketKey` from\n[Get an API test](https://docs.datadoghq.com/api/latest/synthetics/get-an-api-test/).\n\nThis endpoint does not retrieve screenshots, DOM snapshots, or other files produced during a run.\nDo not pass keys from a run result's `bucket_keys`.\nTo inspect a run's results, use\n[Get a test result](https://docs.datadoghq.com/api/latest/synthetics/get-a-test-result/).",
+    "summary": "Get a download URL for an uploaded file",
     "request_description": "",
-    "request_schema_description": "Request body for getting a presigned download URL for a test file."
+    "request_schema_description": "Request body for getting a presigned download URL for a file uploaded to a Synthetic test."
   },
   "GetTestFileMultipartPresignedUrls": {
     "description": "Get presigned URLs for uploading a file to a Synthetic test using multipart upload.\nReturns the presigned URLs for each part along with the bucket key that references the file.",
@@ -9113,11 +9185,11 @@
     "summary": "Get a test result"
   },
   "ListSyntheticsTestVersions": {
-    "description": "Get the paginated version history for a Synthetic test.",
+    "description": "List retained configuration versions for a Synthetic test, newest first.\nEach item's `attributes` contains `version_number` and `version_payload_created_at`.\nTo fetch a listed configuration, pass its `version_number` to\n**Get a specific version of a test** (`GetSyntheticsTestVersion`) for the same test.\n\nFor older entries, pass `meta.next_last_version_number` as `last_version_number`.\nStop paging when the response contains no entries or the cursor is absent or `null`.\nFor the current configuration, use **Get a test configuration** (`GetTest`).",
     "summary": "Get version history of a test"
   },
   "GetSyntheticsTestVersion": {
-    "description": "Get a specific version of a Synthetic test by its version number.",
+    "description": "Get a specific version of a Synthetic test by its version number.\n\nTo compare saved configurations, fetch each version you want to compare.\nUse the version recorded on the run or the `version_number` returned by\n**Get version history of a test** (`ListSyntheticsTestVersions`) for the same `public_id`.\nIf history does not identify the version you need, stop rather than guessing.\nIf a known version returns `404`, its configuration may no longer be available.\nDo not retry the same lookup or substitute another version.\n\nIf you only need current settings, use **Get a test configuration** (`GetTest`) instead.",
     "summary": "Get a specific version of a test"
   },
   "PatchGlobalVariable": {
@@ -9734,7 +9806,7 @@
     "summary": "List workflow instances"
   },
   "CreateWorkflowInstance": {
-    "description": "Execute the given workflow. This API requires a [registered application key](https://docs.datadoghq.com/api/latest/action-connection/#register-a-new-app-key). Alternatively, you can configure these permissions [in the UI](https://docs.datadoghq.com/account_management/api-app-keys/#actions-api-access).",
+    "description": "Execute the given workflow. This API requires a [registered application key](https://docs.datadoghq.com/api/latest/action-connection/#register-a-new-app-key). Alternatively, you can configure these permissions [in the UI](https://docs.datadoghq.com/account_management/api-app-keys/#actions-api-access).\n\nThe request body must be a JSON object. If the body includes a `meta.payload` object, Datadog maps its fields to the workflow's input parameters. Datadog does not map other fields, but the workflow can access the raw request body as a string through `Source.api.requestBody`. Requests with a body that is not valid JSON are rejected with a `400` error. For examples, see [Pass data in the API request body](https://docs.datadoghq.com/actions/workflows/trigger/#pass-data-in-the-api-request-body).",
     "summary": "Execute a workflow",
     "request_description": "",
     "request_schema_description": "Request used to create a workflow instance."
