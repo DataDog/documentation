@@ -41,10 +41,7 @@ Key features include:
 
 To view the Health Overview, you need only the Synthetics Read (`synthetics_read`) [permission][8]. You don't need SLO permissions to use the Health Overview.
 
-The rankings and charts include every test suite in your organization. Test suite details follow the access levels described in [Restrict access][9]:
-
-- A test suite you can't view appears with only its name and error budget. Selecting it opens a side panel that says you don't have access.
-- To run a test suite from the side panel with {{< ui >}}Run Suite Now{{< /ui >}}, you need Runner access on the suite and the `synthetics_write` permission.
+Test suite details follow the access levels described in [Restrict access][9]. To run a test suite from the side panel with {{< ui >}}Run Suite Now{{< /ui >}}, you need Runner access on the suite and the `synthetics_write` permission.
 
 ## Open the Health Overview
 
