@@ -154,23 +154,36 @@ If the directory connector is not available to you, you can add Datadog as a [cu
 
 {{% tab "Claude Code" %}}
 
-Install the Datadog plugin from the [official Anthropic Plugin Marketplace][1]. The plugin packages the Datadog MCP Server with bundled skills and auto-updates when new plugin versions ship. For more details, see the [plugin repository][2].
+Install the Datadog plugin from the [official Anthropic Plugin Marketplace][1]. The plugin packages the Datadog MCP Server with bundled skills. It requires Claude Code v2.1.271 or later. For more details, see the [plugin repository][2].
 
-**Note**: If you previously installed the Datadog MCP Server manually, remove it from your Claude Code configuration to avoid conflicts.
+**Note**: If you previously installed the Datadog MCP Server manually, remove it from your Claude Code configuration to avoid conflicts. Run `/mcp` to find it, then restart Claude Code.
 
 {{< site-region region="us,us3,us5,eu,ap1,ap2,uk1" >}}
 1. Install the Datadog plugin:
     <pre><code>/plugin install datadog@claude-plugins-official</code></pre>
 
-1. For first-time setup, either run `/ddsetup` or enter any Datadog-related prompt. During setup, select your [Datadog site][3] and complete OAuth login. Alternatively, set the MCP Server domain as an environment variable before starting Claude Code. To connect without OAuth, such as in a CI environment, use the [manual configuration](#claudecode-manual) with an access token instead of the plugin.
+   To get notified about new plugin versions, run `/plugin`, select the {{< ui >}}Marketplaces{{< /ui >}} tab, select `claude-plugins-official`, then select {{< ui >}}Enable auto-update{{< /ui >}}.
 
-1. Run `/ddtoolsets` to enable or disable groups of [product-specific MCP tools](#toolsets).
+1. When you enable the plugin, Claude Code prompts you to choose your [Datadog site][3]. To change it later, run `/config` and update the {{< ui >}}Datadog site{{< /ui >}} option for the Datadog plugin.
 
-1. After making any configuration change, run `/reload-plugins` and reauthenticate by opening `/plugin` and selecting the Datadog plugin.
+1. Connect to your Datadog account: run `/mcp`, select the `plugin:datadog:mcp` server, and select the authentication option to complete OAuth login in your browser.
+
+1. Run `/ddtoolsets` to enable or disable groups of [product-specific MCP tools](#toolsets). The `core` and `visualizations` toolsets are enabled by default. You can also edit the {{< ui >}}Datadog MCP toolsets{{< /ui >}} option in `/config`.
+
+1. After changing the site or toolsets, run `/reload-plugins`, then reconnect the server:
+   - **CLI**: Run `/mcp` and select the `plugin:datadog:mcp` server.
+   - **Claude desktop app**: Run `/mcp` and click {{< ui >}}Reload servers{{< /ui >}}, or start a new session.
 
 1. Verify that you have the required [permissions](#required-permissions) for the Datadog resources you want to access.
 
-<div class="alert alert-info">See the <a href="https://github.com/datadog-labs/claude-code-plugin">plugin repository</a> for all available slash commands and configuration options.</div>
+<div class="alert alert-info">
+<ul>
+  <li>To switch to another Datadog organization, run <code>/mcp</code>, select the <code>plugin:datadog:mcp</code> server, select {{< ui >}}Clear authentication{{< /ui >}}, then authenticate again.</li>
+  <li>To connect without OAuth, such as in a CI environment, set <code>DD_MCP_DOMAIN</code> and <code>DD_APPLICATION_KEY</code> (a <a href="#personal-or-service-access-token">Personal or Service Access Token</a>) before starting Claude Code. You can also use an API key and application key by setting <code>DD_API_KEY</code> as well. You still need to choose a Datadog site once in <code>/config</code>.</li>
+  <li>The <code>DD_MCP_DOMAIN</code> and <code>DD_MCP_TOOLSETS</code> environment variables override the plugin's site and toolset settings.</li>
+  <li>See the <a href="https://github.com/datadog-labs/claude-code-plugin">plugin repository</a> for all available slash commands and configuration options.</li>
+</ul>
+</div>
 
 [3]: /getting_started/site/
 
