@@ -2845,18 +2845,18 @@ Creates a copy of a notebook, including its content, time frame, template variab
 - Make a copy of notebook 12345678 for this week's review.
 - Create a private copy of the incident response template notebook.
 
-## Notebook folders
+## Notebooks folders
 
-Tools for organizing notebooks and nested folders with [notebook folders][155]. These tools use the `notebooks` toolset.
+Tools for organizing notebooks and nested folders with [Notebooks folders][155]. These tools use the `notebooks` toolset.
 
-<div class="alert alert-info">The notebook folder tools are in Preview, are not included in <code>toolsets=all</code>, and are available only to organizations with notebook folders enabled. Contact <a href="/help">Datadog support</a> to request access. After your organization has access, add <code>notebooks</code> to the <code>toolsets</code> parameter.</div>
+<div class="alert alert-info">The tools for Notebooks folders are in Preview, are not included in <code>toolsets=all</code>, and are available only to organizations with Notebooks folders enabled. Contact <a href="/help">Datadog support</a> to request access. After your organization has access, add <code>notebooks</code> to the <code>toolsets</code> parameter.</div>
 
 ### `search_datadog_folders`
 *Toolset: **notebooks***\
 *Permissions Required: `Notebooks Read` (also `Teams Read` when filtering by team)*\
-Searches notebook folders by name and filters such as author, team, starred status, or contained notebook. Returns folder metadata, ancestor breadcrumbs, and counts of notebooks and subfolders.
+Searches Notebooks folders by name and filters such as author, team, starred status, or contained notebook. Returns folder metadata, ancestor breadcrumbs, and counts of notebooks and subfolders.
 
-- Find notebook folders with "incident" in the name.
+- Find Notebooks folders with "incident" in the name.
 - Which folders were created by members of the platform team?
 - Find the folder that contains notebook 12345678.
 
@@ -2871,7 +2871,7 @@ Retrieves a folder's metadata and the notebooks and subfolders you have access t
 ### `create_notebook_folder`
 *Toolset: **notebooks***\
 *Permissions Required: `Notebooks Read` and `Notebooks Write`*\
-Creates a notebook folder. You can add existing notebooks or nest existing folders during creation.
+Creates a Notebooks folder. You can add existing notebooks or nest existing folders during creation.
 
 - Create a folder named "Checkout investigations" with notebooks 12345678 and 23456789.
 - Create a folder named "Service runbooks" and nest the existing Payments and Checkout folders inside it.
