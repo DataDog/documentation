@@ -103,7 +103,7 @@ Pour configurer la bibliothèque Test Optimization, définissez les variables d'
 : Active Test Optimization.<br/>
 **Par défaut**: `false`
 
-`DD_ENV` (facultatif)
+`DD_ENV` (Facultatif)
 : Nom de l'environnement où les tests sont exécutés.<br/>
 **Par défaut**: `(empty)`<br/>
 **Exemples**: `local`, `ci`
@@ -113,7 +113,7 @@ Pour configurer la bibliothèque Test Optimization, définissez les variables d'
 **Par défaut**: Le nom du dépôt<br/>
 **Exemple**: `my-ruby-app`
 
-`DD_CIVISIBILITY_AGENTLESS_ENABLED=true` (obligatoire pour le mode Agentless)
+`DD_CIVISIBILITY_AGENTLESS_ENABLED=true` (Requis pour le mode Agentless)
 : Active le mode Agentless pour envoyer les résultats des tests directement à Datadog.<br/>
 **Par défaut** : `false`
 
@@ -170,7 +170,7 @@ Pour plus d'informations sur les mesures personnalisées, consultez le [Guide d'
 
 ## Utilisation d'une instrumentation supplémentaire {#using-additional-instrumentation}
 
-Il peut être utile de disposer d'informations de tracing enrichies sur vos tests, incluant le temps passé à effectuer des opérations de base de données ou d'autres appels externes, comme illustré dans le flame graph suivant :
+Il peut être utile de disposer d'informations détaillées sur le traçage de vos tests, notamment sur le temps consacré aux opérations de base de données ou à d'autres appels externes, comme le montre le graphique en flammes suivant :
 
 {{< img src="continuous_integration/tests/setup/ci-ruby-test-trace-with-redis.png" alt="Test de trace avec Redis instrumenté" >}}
 
