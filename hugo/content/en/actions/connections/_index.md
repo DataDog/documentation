@@ -63,7 +63,7 @@ For a list of integrations that use the integration tile for authentication, see
 Connections support the following example use cases:
 - The integration you need is not available as a built-in connection.
 - You wish to authenticate a custom action. For instance, you need to use the HTTP action with your own service.
-- The permissions needed are not supported by the integration, such as write permissions on AWS.
+- You need to authenticate with different credentials than the integration provides, such as assuming a separate IAM role in an AWS account beyond the integration's default role.
 - You want granular access control, for example restricting user access to certain workflows.
 
 ### Connection security considerations
