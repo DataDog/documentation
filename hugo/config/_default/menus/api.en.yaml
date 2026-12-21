@@ -23795,8 +23795,7 @@ menu:
           - v2
         operationids:
           - QueryAggregatedWaterfall
-        unstable:
-          - v2
+        unstable: []
         order: 1
     - name: Query aggregated long tasks
       url: /api/latest/rum-insights/query-aggregated-long-tasks/
@@ -23808,8 +23807,7 @@ menu:
           - v2
         operationids:
           - QueryAggregatedLongTasks
-        unstable:
-          - v2
+        unstable: []
         order: 2
     - name: RUM Managed Archives
       url: /api/latest/rum-managed-archives/
