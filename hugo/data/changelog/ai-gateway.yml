@@ -387,3 +387,17 @@ entries:
       - UpdateAiGatewayDataCaptureOverride
       - UpdateAiGatewayGovernance
     title: Add turn_classification to AI Gateway metadata capture items
+  - change_type: modified
+    date: '2026-12-21'
+    link: https://github.com/DataDog/documentation/pull/43112
+    operations:
+      - CreateAiGatewayBudget
+      - CreateAiGatewayRateLimit
+      - GetAiGatewayBudget
+      - GetAiGatewayRateLimit
+      - ListAiGatewayBudgets
+      - ListAiGatewayRateLimits
+      - UpdateAiGatewayBudget
+      - UpdateAiGatewayRateLimit
+    title: Add monitor tags and monitor status to AI Gateway rate limits and 
+      budgets
