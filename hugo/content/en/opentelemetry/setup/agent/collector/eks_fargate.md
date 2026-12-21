@@ -113,36 +113,36 @@ Replace the following placeholders:
 
 ### Configure EKS resource detection
 
-The `infraattributes` processor in the Agent's Collector enriches your telemetry with EKS infrastructure tags when Kubernetes resource attributes are present. Add the EKS resource detector to your OpenTelemetry SDK, or configure the `resourcedetection` processor in your collector configuration.
+The `infraattributes` processor in the Agent's Collector enriches your telemetry with EKS infrastructure tags when Kubernetes resource attributes are present. Add the EKS resource detector to your OpenTelemetry SDK, or configure the `resource_detection` processor in your collector configuration.
 
 **Using the OpenTelemetry SDK (recommended)**: Add the AWS EKS resource detector to your application. This provides attributes such as `cloud.provider`, `cloud.platform`, `k8s.cluster.name`, and Fargate-specific metadata.
 
-**Using the collector's `resourcedetection` processor**: If you control the collector configuration, add the `eks` and `env` detectors:
+**Using the collector's `resource_detection` processor**: If you control the collector configuration, add the `eks` and `env` detectors:
 
 {{< code-block lang="yaml" filename="otel-config.yaml" collapsible="true" >}}
 processors:
-  resourcedetection:
+  resource_detection:
     detectors: [env, eks]
     timeout: 2s
     override: false
 {{< /code-block >}}
 
-Add `resourcedetection` to your pipeline processors alongside `infraattributes`:
+Add `resource_detection` to your pipeline processors alongside `infraattributes`:
 
 {{< code-block lang="yaml" filename="otel-config.yaml" collapsible="true" >}}
 service:
   pipelines:
     traces:
       receivers: [otlp]
-      processors: [resourcedetection, infraattributes]
+      processors: [resource_detection, infraattributes]
       exporters: [datadog, datadog/connector]
     metrics:
       receivers: [otlp, datadog/connector]
-      processors: [resourcedetection, infraattributes, cumulativetodelta]
+      processors: [resource_detection, infraattributes, cumulativetodelta]
       exporters: [datadog]
     logs:
       receivers: [otlp]
-      processors: [resourcedetection, infraattributes]
+      processors: [resource_detection, infraattributes]
       exporters: [datadog]
 {{< /code-block >}}
 

@@ -76,43 +76,47 @@ For details on Datadog, community, and custom component support, see [Support le
 
 By default, the DDOT Collector includes these components. This list matches DDOT 7.86. The upstream components are also listed in the [DDOT {{% version key="ddot_version" %}} manifest][11]. The manifest doesn't list the Datadog Exporter and Datadog Connector, which Datadog builds separately.
 
+Each component is listed with the name to use in a configuration. Starting with version 7.83.0, the DDOT Collector accepts the upstream snake_case names, such as `host_metrics` and `file_log`. The earlier names, such as `hostmetrics` and `filelog`, still work as deprecated aliases, and the Collector logs a warning for each one a configuration uses.
+
+<div class="alert alert-info">Keep the earlier names <code>cumulativetodelta</code> and <code>loadbalancing</code> in your configuration until version 7.87.0. Before that version, the DDOT Collector recognizes only those names when it adds its own <code>cumulativetodelta</code> processor to metrics pipelines.</div>
+
 {{% collapse-content title="Receivers" level="p" %}}
 
-- [dockerstatsreceiver][58] (available since version 7.81.0)
-- [filelogreceiver][16]
-- [fluentforwardreceiver][17]
-- [hostmetricsreceiver][18]
-- [httpcheckreceiver][73] (available since version 7.85.0)
-- [jaegerreceiver][19]
-- [k8sclusterreceiver][70] (available since version 7.83.0)
-- [k8seventsreceiver][74] (available since version 7.85.0)
-- [k8sobjectsreceiver][59] (available since version 7.80.0)
-- [kafkareceiver][75] (available since version 7.85.0)
-- [kubeletstatsreceiver][60] (available since version 7.81.0)
-- [otlpreceiver][20]
-- [podmanreceiver][61] (available since version 7.81.0)
-- [prometheusreceiver][21]
-- [receivercreator][22]
-- [zipkinreceiver][23]
-- [nopreceiver][24]
+- [dockerstatsreceiver][58]: `docker_stats` (available since version 7.81.0)
+- [filelogreceiver][16]: `file_log`
+- [fluentforwardreceiver][17]: `fluent_forward`
+- [hostmetricsreceiver][18]: `host_metrics`
+- [httpcheckreceiver][73]: `http_check` (available since version 7.85.0)
+- [jaegerreceiver][19]: `jaeger`
+- [k8sclusterreceiver][70]: `k8s_cluster` (available since version 7.83.0)
+- [k8seventsreceiver][74]: `k8s_events` (available since version 7.85.0)
+- [k8sobjectsreceiver][59]: `k8s_objects` (available since version 7.80.0)
+- [kafkareceiver][75]: `kafka` (available since version 7.85.0)
+- [kubeletstatsreceiver][60]: `kubelet_stats` (available since version 7.81.0)
+- [otlpreceiver][20]: `otlp`
+- [podmanreceiver][61]: `podman_stats` (available since version 7.81.0)
+- [prometheusreceiver][21]: `prometheus`
+- [receivercreator][22]: `receiver_creator`
+- [zipkinreceiver][23]: `zipkin`
+- [nopreceiver][24]: `nop`
 
 {{% /collapse-content %}}
 
 {{% collapse-content title="Processors" level="p" %}}
 
-- [attributesprocessor][25]
-- [batchprocessor][26]
-- [cumulativetodeltaprocessor][27]
-- [deltatorateprocessor][76] (available since version 7.85.0)
-- [filterprocessor][28]
-- [groupbyattrsprocessor][29]
-- [k8sattributesprocessor][30]
-- [memorylimiterprocessor][31]
-- [probabilisticsamplerprocessor][32]
-- [resourcedetectionprocessor][33]
-- [resourceprocessor][34]
-- [tailsamplingprocessor][36]
-- [transformprocessor][37]
+- [attributesprocessor][25]: `attributes`
+- [batchprocessor][26]: `batch`
+- [cumulativetodeltaprocessor][27]: `cumulative_to_delta`
+- [deltatorateprocessor][76]: `delta_to_rate` (available since version 7.85.0)
+- [filterprocessor][28]: `filter`
+- [groupbyattrsprocessor][29]: `groupbyattrs`
+- [k8sattributesprocessor][30]: `k8s_attributes`
+- [memorylimiterprocessor][31]: `memory_limiter`
+- [probabilisticsamplerprocessor][32]: `probabilistic_sampler`
+- [resourcedetectionprocessor][33]: `resource_detection`
+- [resourceprocessor][34]: `resource`
+- [tailsamplingprocessor][36]: `tail_sampling`
+- [transformprocessor][37]: `transform`
 
 The `routingprocessor` was removed in version 7.71.0. Use the [routingconnector][56] instead.
 
@@ -120,34 +124,34 @@ The `routingprocessor` was removed in version 7.71.0. Use the [routingconnector]
 
 {{% collapse-content title="Exporters" level="p" %}}
 
-- [datadogexporter][38]
-- [debugexporter][39]
-- [loadbalancingexporter][55]
-- [otlpexporter][40]
-- [otlphttpexporter][41]
-- [nopexporter][43]
+- [datadogexporter][38]: `datadog`
+- [debugexporter][39]: `debug`
+- [loadbalancingexporter][55]: `load_balancing`
+- [otlpexporter][40]: `otlp_grpc`
+- [otlphttpexporter][41]: `otlp_http`
+- [nopexporter][43]: `nop`
 
 {{% /collapse-content %}}
 
 {{% collapse-content title="Connectors" level="p" %}}
 
-- [countconnector][71] (available since version 7.83.0)
-- [datadogconnector][44]
-- [routingconnector][56]
-- [spanmetricsconnector][45]
+- [countconnector][71]: `count` (available since version 7.83.0)
+- [datadogconnector][44]: `datadog`
+- [routingconnector][56]: `routing`
+- [spanmetricsconnector][45]: `span_metrics`
 
 {{% /collapse-content %}}
 
 {{% collapse-content title="Extensions" level="p" %}}
 
-- [datadogextension][62]
-- [healthcheckextension][46]
-- [k8sleaderelector][72] (available since version 7.83.0)
-- [observer][47]
-- [opampextension][78] (available since version 7.86.0)
-- [pprofextension][48]
-- [storage/filestorage][63]
-- [zpagesextension][49]
+- [datadogextension][62]: `datadog`
+- [healthcheckextension][46]: `health_check`
+- [k8sleaderelector][72]: `k8s_leader_elector` (available since version 7.83.0)
+- [observer][47]: `docker_observer`, `ecs_observer`, `host_observer`, `k8s_observer`
+- [opampextension][78]: `opamp` (available since version 7.86.0)
+- [pprofextension][48]: `pprof`
+- [storage/filestorage][63]: `file_storage`
+- [zpagesextension][49]: `zpages`
 
 {{% /collapse-content %}}
 
