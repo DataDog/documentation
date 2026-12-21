@@ -420,7 +420,7 @@ When using IMDSv2, the equivalent `entryPoint` configuration looks like the foll
 
 ### Containers with a fixed or custom entry point
 
-The `entryPoint` examples in [Configure the Trace Agent endpoint](#configure-the-trace-agent-endpoint) replace your container image's entry point. Your image's `ENTRYPOINT` might run a custom script that you cannot replace, such as a script that configures your application or starts other processes. In that case, use one of these options.
+The language-specific `entryPoint` examples replace your container image's entry point. Your image's `ENTRYPOINT` might run a custom script that you cannot replace, such as a script that configures your application or starts other processes. In that case, use one of these options.
 
 #### Use UDS (recommended)
 
@@ -438,7 +438,7 @@ export DD_AGENT_HOST=$(curl -s http://169.254.169.254/latest/meta-data/local-ipv
 exec "$@"
 ```
 
-If your instances require IMDSv2, use the token-based request from the [IMDSv2](#imdsv2) example. For PHP-FPM, also pass `DD_AGENT_HOST` to the pool workers as described in the PHP instructions in [Configure the Trace Agent endpoint](#configure-the-trace-agent-endpoint).
+If your instances require IMDSv2, use the token-based request from the [IMDSv2](#imdsv2) example. For PHP-FPM with `clear_env=on`, also set `env[DD_AGENT_HOST] = $DD_AGENT_HOST` in the pool workers file `www.conf`.
 
 #### Wrap the existing entry point
 
