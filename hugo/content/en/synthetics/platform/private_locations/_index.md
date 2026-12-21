@@ -50,6 +50,8 @@ To use private locations for [Continuous Testing tests][23], you need v1.27.0 or
 
 Private locations are Docker containers that you can install anywhere inside your private network. You can access the [private location worker image][101] on Docker hub. It can run on a Linux-based OS or Windows OS if the [Docker engine][102] is available on your host and can run in Linux containers mode.**\***
 
+You can also run the private location worker with Podman. See the **Podman** tab in [Install your private location](#install-your-private-location).
+
 {{< site-region region="gov,gov2" >}}
 
 If you require FIPS support, use the [FIPS compliant image][26] on Docker hub.
@@ -224,18 +226,31 @@ This command starts a Docker container and makes your private location ready to 
 {{< /tab >}}
 
 {{% tab "Podman" %}}
-The Podman configuration is very similar to Docker, however, you must set `NET_RAW` as an additional capability to support ICMP tests.
 
-1. Run `sysctl -w "net.ipv4.ping_group_range = 0 2147483647"` from the host where the container runs.
-2. Run this command to boot your private location worker by mounting your configuration file to the container. Ensure that your `<MY_WORKER_CONFIG_FILE_NAME>.json` file is accessible to mount to the container:
+The Podman setup is similar to Docker, with these differences:
+
+- Add the `NET_RAW` capability so the worker can run ICMP tests.
+- Podman has no daemon. A restart policy restarts the worker if it stops, but not after the host restarts. To start the worker at boot, see step 2.
+
+1. Run this command to start your private location worker in detached mode, with your configuration file mounted to the container. Replace `$PWD` with the directory that contains your `<MY_WORKER_CONFIG_FILE_NAME>.json` file. Keep the path after the colon, `/etc/datadog/synthetics-check-runner.json`, as shown:
 
    ```shell
-   podman run --cap-add=NET_RAW --rm -it -v $PWD/<MY_WORKER_CONFIG_FILE_NAME>.json:/etc/datadog/synthetics-check-runner.json gcr.io/datadoghq/synthetics-private-location-worker:latest
+   podman run -d --restart always --cap-add=NET_RAW -v $PWD/<MY_WORKER_CONFIG_FILE_NAME>.json:/etc/datadog/synthetics-check-runner.json gcr.io/datadoghq/synthetics-private-location-worker:latest
    ```
 
-   If you have configured blocked reserved IP addresses, add the `NET_ADMIN` Linux capabilities to your private location container.
+   - If you block reserved IP addresses, also add `--cap-add=NET_ADMIN`.
+   - On hosts with SELinux in enforcing mode, such as Fedora or RHEL, add `:Z` to the end of the volume mount. This lets the container read the configuration file.
 
-This command starts a Podman container and makes your private location ready to run tests. Datadog recommends running the container in detached mode with proper restart policy.
+2. To start the worker when the host restarts, enable the `podman-restart` service. This service starts containers that use the `always` restart policy.
+
+   ```shell
+   sudo systemctl enable podman-restart.service
+   ```
+
+   On Podman 4.4 and later, you can use a Quadlet file instead to run the worker as a systemd service. For more information, see the [Podman Quadlet documentation][101].
+
+[101]: https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html
+
 {{< /tab >}}
 
 {{% tab "Kubernetes Deployment" %}}
