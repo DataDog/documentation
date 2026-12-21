@@ -48,6 +48,8 @@ SaaS and AI Costs allow you to send cost data **directly from your providers** b
   {{< image-card href="/cloud_cost_management/setup/saas_costs/?tab=elasticcloud#configure-your-saas-accounts" src="integrations_logos/elastic-cloud_small.svg" alt="elastic cloud" >}}
   {{< image-card href="/cloud_cost_management/setup/saas_costs/?tab=fastly#configure-your-saas-accounts" src="integrations_logos/fastly_small.svg" alt="fastly" >}}
   {{< image-card href="/cloud_cost_management/setup/saas_costs/?tab=twilio#configure-your-saas-accounts" src="integrations_logos/twilio_small.svg" alt="twilio" >}}
+  {{< image-card href="/cloud_cost_management/setup/saas_costs/?tab=cloudflare#configure-your-saas-accounts" src="integrations_logos/cloudflare_small.svg" alt="cloudflare" >}}
+  {{< image-card href="/cloud_cost_management/setup/saas_costs/?tab=deepinfra#configure-your-saas-accounts" src="integrations_logos/deepinfra_small.svg" alt="deepinfra" >}}
 {{< /card-grid >}}
 
 If your provider is not supported, use [Custom Costs][1] to upload any cost data source to Datadog and understand the total cost of your services. Only SaaS costs in USD are supported at this time.
@@ -371,6 +373,44 @@ Your Twilio cost data for the past 15 months can be accessed in Cloud Cost Manag
 {{< img src="cloud_cost/saas_costs/twilio_setup.png" alt="Integrate with Twilio to collect cost data." style="width:100%" >}}
 
 [101]: https://app.datadoghq.com/integrations/twilio
+
+{{% /tab %}}
+
+{{% tab "Cloudflare" %}}
+
+<div class="alert alert-warning">Cloudflare cost collection requires the <strong>Account &gt; Billing &gt; Read</strong> permission on your Cloudflare API token (or a Global API Key whose user has a role that can read billing). Only accounts billed in USD are supported.</div>
+
+1. In Cloudflare, ensure your API token has the **Account > Billing > Read** permission on the Account resource.
+2. In Datadog, navigate to the [**Integrations > Cloudflare**][111] tile and click {{< ui >}}Configure{{< /ui >}}.
+3. Add or edit a Cloudflare account, then enable Cloud Cost Management collection in the account's resource settings.
+4. Click {{< ui >}}Save{{< /ui >}}.
+
+After you save your configuration, Datadog collects Cloudflare billable usage and populates cost data in Cloud Cost Management within 24 hours. To view the available tags collected by each SaaS Cost Integration, see the [Data Collected section](#data-collected).
+
+[111]: https://app.datadoghq.com/integrations/cloudflare
+
+{{% /tab %}}
+
+{{% tab "DeepInfra" %}}
+
+<div class="alert alert-warning">The DeepInfra API key must include the <code>billing:read</code> scope to collect cost data. New API keys do not receive <code>billing:read</code> by default, so select it explicitly when creating the key.</div>
+
+### 1. Create a DeepInfra API key
+
+1. In the DeepInfra dashboard, open the [API keys][113] page.
+2. Create an API key with the `billing:read` and `account:read` scopes, and copy the key.
+
+### 2. Configure the Datadog integration
+
+1. In Datadog, navigate to the [**Integrations > DeepInfra**][112] tile.
+2. Click {{< ui >}}Install{{< /ui >}}, open {{< ui >}}Configure{{< /ui >}}, and click {{< ui >}}Add Account{{< /ui >}}.
+3. Enter an **Account name** and paste your **DeepInfra API key**.
+4. Enable **Collect cost data to view in Cloud Cost Management**, then click {{< ui >}}Save{{< /ui >}}.
+
+DeepInfra reports costs monthly, so Cloud Cost Management shows month-to-date totals. When you first enable cost collection, Datadog runs a one-time 15-month backfill. To view the available tags collected by each SaaS Cost Integration, see the [Data Collected section](#data-collected).
+
+[112]: https://app.datadoghq.com/integrations/deepinfra
+[113]: https://deepinfra.com/dash/api_keys
 
 {{% /tab %}}
 {{< /tabs >}}
@@ -872,6 +912,38 @@ Available tags depend on the source record. Credit-priced usage contributes an e
 </table>
 
 [101]: https://www.twilio.com/docs/usage/api/usage-record#usage-categories
+
+{{% /tab %}}
+
+{{% tab "Cloudflare" %}}
+
+| Tag Name | Tag Description |
+|---|---|
+| `cloudflare_account_id` | The unique identifier of the Cloudflare account associated with the charge. |
+| `cloudflare_account_name` | The name of the Cloudflare account associated with the charge. |
+| `service_family` | The Cloudflare service family (for example, `Workers`). |
+| `servicename` | The Cloudflare service or usage metric name. |
+| `subscription_id` | The Cloudflare subscription ID associated with the charge (when present). |
+| `zone_id` | The Cloudflare zone ID for zone-scoped charges (when present). |
+| `zone_name` | The Cloudflare zone name for zone-scoped charges (for example, `example.com`, when present). |
+| `charge_description` | The description of the charge, including zone or account scope. |
+
+{{% /tab %}}
+
+{{% tab "DeepInfra" %}}
+
+| Tag Name | Tag Description |
+|---|---|
+| `deepinfra_account_uid` | The unique identifier of the DeepInfra account associated with the charge. |
+| `model` | The model name associated with the charge (for example, `meta-llama/Meta-Llama-3-70B-Instruct`). |
+| `pricing_type` | The pricing dimension for the line item (for example, `input_tokens`, `output_tokens`, `uptime`). |
+| `task` | The model task category (when present). |
+| `model_provider` | The upstream model provider (when present). |
+| `plan_id` | The DeepInfra plan identifier (when present). |
+| `contract` | The contract identifier (when present). |
+| `discount` | The discount name applied to the line item (when present). |
+| `private` | Whether the deployment is private (`true` or `false`, when present). |
+| `charge_description` | The description of the charge (`<model> (<pricing_type>)`). |
 
 {{% /tab %}}
 {{< /tabs >}}

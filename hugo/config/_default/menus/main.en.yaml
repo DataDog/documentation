@@ -4658,6 +4658,16 @@ menu:
       parent: cloud_cost_saas_cost_integrations
       identifier: cloud_cost_saas_cost_integrations_twilio
       weight: 112
+    - name: Cloudflare
+      url: cloud_cost_management/setup/saas_costs/?tab=cloudflare#configure-your-saas-accounts
+      parent: cloud_cost_saas_cost_integrations
+      identifier: cloud_cost_saas_cost_integrations_cloudflare
+      weight: 113
+    - name: DeepInfra
+      url: cloud_cost_management/setup/saas_costs/?tab=deepinfra#configure-your-saas-accounts
+      parent: cloud_cost_saas_cost_integrations
+      identifier: cloud_cost_saas_cost_integrations_deepinfra
+      weight: 114
     - name: Custom
       url: cloud_cost_management/setup/custom
       parent: cloud_cost_setup
