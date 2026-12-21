@@ -203,7 +203,7 @@ To mute a Baseline Monitor, use a [downtime][8].
 
 ## Baseline Monitors and Bits Detection
 
-Bits Detection also creates monitors automatically, and each feature creates its own. An endpoint that both features cover can have two sets of monitors. To learn how the two features differ, see [Compare Baseline Monitors and Bits Detection][9].
+Bits Detection is a separate feature that also creates monitors automatically. The two features don't share monitors, so an endpoint that both features cover can have two sets of monitors. To learn how the two features differ, see [Compare Baseline Monitors and Bits Detection][9].
 
 ## Further reading
 
