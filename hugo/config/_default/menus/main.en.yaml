@@ -7205,16 +7205,21 @@ menu:
       parent: feature_flags_concepts
       identifier: feature_flags_concepts_traffic_splitting
       weight: 323
+    - name: Value Autocomplete
+      url: feature_flags/concepts/value_autocomplete
+      parent: feature_flags_concepts
+      identifier: feature_flags_concepts_value_autocomplete
+      weight: 324
     - name: Variants and Flag Types
       url: feature_flags/concepts/variants_and_flag_types
       parent: feature_flags_concepts
       identifier: feature_flags_concepts_variants
-      weight: 324
+      weight: 325
     - name: Workflow Automation
       url: feature_flags/concepts/workflow_automation
       parent: feature_flags_concepts
       identifier: feature_flags_concepts_workflow_automation
-      weight: 325
+      weight: 326
     - name: Use Cases
       url: feature_flags/use_cases
       parent: feature_flags
