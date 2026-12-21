@@ -16,7 +16,7 @@ Federated Logs is in Preview. Use this form to submit your request today.
 
 ## Overview
 
-Federated Logs lets you search logs stored in your own data platform, such as Databricks, from [Log Explorer][1], without ingesting them into Datadog. Datadog translates your Log Explorer query into the query language of the source and runs it against your table. The data stays in your data platform.
+Federated Logs lets you search logs stored in your own data platform, such as Databricks or ClickHouse, from [Log Explorer][1], without ingesting them into Datadog. Datadog translates your Log Explorer query into the query language of the source and runs it against your table. The data stays in your data platform.
 
 Use Federated Logs to investigate logs that you keep in your data platform, such as logs retained for compliance or analytics.
 
@@ -59,7 +59,6 @@ To search a column of your table, prefix its name with `@`. A `key:value` term w
 
 - Full-text search, CIDR queries, and filters on nested JSON or STRUCT fields are not supported.
 - Wildcards and ranges on tags are not supported.
-- Columns that are not mapped to a Datadog field are not displayed as attributes in the side panel.
 - Analytics views, such as grouping and timeseries, are not available.
 
 ## Further reading

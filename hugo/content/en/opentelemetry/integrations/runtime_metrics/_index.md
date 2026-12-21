@@ -201,7 +201,7 @@ SystemMetricsInstrumentor().instrument()
 
 After setup is complete, you can view runtime metrics in:
 - The service's details page (see Java example below)
-- The flame graph metrics tab
+- The flame chart metrics tab
 - Default runtime dashboards ([Java Example][7])
 
 {{< img src="opentelemetry/otel_runtime_metrics_service_page.png" alt="Service page showing OpenTelemetry runtime metrics on the JVM Metrics tab" style="width:100%;" >}}

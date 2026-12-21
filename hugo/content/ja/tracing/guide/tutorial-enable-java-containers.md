@@ -2,70 +2,69 @@
 further_reading:
 - link: /tracing/trace_collection/library_config/java/
   tag: ドキュメント
-  text: トレーシングライブラリの追加構成オプション
+  text: 追加の SDK 設定オプション
 - link: /tracing/trace_collection/dd_libraries/java/
   tag: ドキュメント
-  text: トレーシングライブラリの詳細設定手順
+  text: 詳細な SDK セットアップ手順
 - link: /tracing/trace_collection/compatibility/java/
   tag: ドキュメント
-  text: 自動インスツルメンテーションのためにサポートされている Java フレームワーク
+  text: 自動インスツルメンテーションでサポートされている Java フレームワーク
 - link: /tracing/trace_collection/custom_instrumentation/java/
   tag: ドキュメント
-  text: トレースとスパンを手動で構成する
+  text: トレースとスパンの手動設定
 - link: https://github.com/DataDog/dd-trace-java
   tag: ソースコード
-  text: トレーシングライブラリオープンソースコードリポジトリ
-title: チュートリアル - コンテナ内の Java アプリケーションと Datadog Agent のトレースを有効にする
+  text: トレーシングライブラリのオープンソースコードリポジトリ
+title: チュートリアル - コンテナ内の Java アプリケーションと Datadog Agent でのトレーシングの有効化
 ---
+## 概要 {#overview}
 
-## 概要
+このチュートリアルでは、コンテナにインストールされたサンプル Java アプリケーションでトレーシングを有効にする手順を説明します。このシナリオでは、Datadog Agent もコンテナにインストールされています。
 
-このチュートリアルでは、コンテナーにインストールされたサンプル Java アプリケーションでトレーシングを有効にする手順を説明します。このシナリオでは、Datadog Agent もコンテナーにインストールされます。
+ホスト上のアプリケーションと Agent、コンテナ内のアプリケーションとホスト上の Agent、クラウドインフラストラクチャ上のアプリケーションと Agent、および他の言語で記述されたアプリケーションなど、その他のシナリオについては、他の [トレーシング有効化チュートリアル][1] を参照します。
 
-ホスト上のアプリケーションと Agent、コンテナ内のアプリケーションとホスト上の Agent、クラウドインフラストラクチャー上のアプリケーションと Agent、他の言語で書かれたアプリケーションなど、他のシナリオについては、その他の[トレース有効化のチュートリアル][1]を参照してください。
+Java の包括的なトレーシング設定に関する一般的なドキュメントについては、[Java アプリケーションのトレーシング][2] を参照します。
 
-Java の一般的なトレース設定ドキュメントについては、[Java アプリケーションのトレース][2]を参照してください。
+### 前提条件 {#prerequisites}
 
-### 前提条件
-
-- Datadog のアカウントと[組織の API キー][3]
+- Datadog アカウントと [組織の API キー][3]
 - Git
 - Docker
 - Curl
 
-## Docker 化されたサンプル Java アプリケーションのインストール
+## サンプルの Docker 化された Java アプリケーションのインストール {#install-the-sample-dockerized-java-application}
 
-このチュートリアルのコードサンプルは、GitHub の [github.com/DataDog/apm-tutorial-java-host][9] にあります。まずは、このリポジトリを複製してください。
+このチュートリアルのコードサンプルは、GitHub の [github.com/DataDog/apm-tutorial-java-host][9] にあります。まずは、リポジトリをクローンします。
 
 {{< code-block lang="sh" >}}
 git clone https://github.com/DataDog/apm-tutorial-java-host.git
 {{< /code-block >}}
 
-このリポジトリには、Docker コンテナ内で実行できるようにあらかじめ構成されたマルチサービスの Java アプリケーションが含まれています。サンプルアプリは、データの追加や変更を行うための REST API を備えた基本的なノートアプリです。`docker-compose` の YAML ファイルは `docker` ディレクトリに配置されます。
+このリポジトリには、Docker コンテナ内で実行するように事前設定されたマルチサービス Java アプリケーションが含まれています。このサンプルアプリは、データの追加や変更を行う REST API を備えた基本的なノートアプリです。`docker-compose` YAML ファイルは `docker` ディレクトリにあります。
 
-このチュートリアルでは、アプリケーションと Datadog Agent の両方のコンテナーをビルドする `all-docker-compose.yaml` ファイルを使用します。
+このチュートリアルでは、アプリケーションと Datadog Agent の両方のコンテナをビルドする `all-docker-compose.yaml` ファイルを使用します。
 
-`notes` と `calendar` の各ディレクトリには、アプリケーションをビルドするための Dockerfile が、Maven と Gradle の 2 つのセットで用意されています。このチュートリアルでは Maven を使用しますが、Gradle に慣れている場合は、ビルドコマンドを変更することで、Maven の代わりに Gradle を使用することができます。
+`notes` および `calendar` の各ディレクトリには、Maven または Gradle を使用してアプリケーションをビルドするための Dockerfile が 2 セット用意されています。このチュートリアルでは Maven ビルドを使用しますが、Gradle に慣れている場合は、ビルドコマンドを適宜変更して代わりに使用することもできます。
 
-### サンプルアプリケーションの起動と実行
+### サンプルアプリケーションの起動と動作確認 {#starting-and-exercising-the-sample-application}
 
-1. アプリケーションのコンテナを構築するには、`/docker` ディレクトリの中から以下を実行します。
+1. `/docker` ディレクトリ内で以下を実行して、アプリケーションのコンテナをビルドします: 
 
    {{< code-block lang="sh" >}}
 docker-compose -f all-docker-compose.yaml build notes
 {{< /code-block >}}
 
-   ビルドに失敗した場合は、`Ctrl+C` で終了し、コマンドを再実行してください。
+   ビルドが進まなくなった場合は、`Ctrl+C` で終了してからコマンドを再実行します。
 
-2. コンテナを起動します。
+2. コンテナを起動します: 
 
    {{< code-block lang="sh" >}}
 docker-compose -f all-docker-compose.yaml up notes
 {{< /code-block >}}
 
-   `docker ps` コマンドで実行中のコンテナーを確認することで、実行されていることを検証できます。
+   `docker ps` コマンドで実行中のコンテナを表示し、動作していることを確認できます。
 
-3. 別のターミナルを開いて、アプリを行使するために API リクエストを送信します。ノートアプリケーションは、同じコンテナで実行されているメモリ内 H2 データベースにデータを保存する REST API です。これにいくつかのコマンドを送信します。
+3. 別のターミナルを開き、API リクエストを送信してアプリの動作を確認します。このノートアプリケーションは、同じコンテナ内で実行されているインメモリ H2 データベースにデータを保存する REST API です。いくつかのコマンドを送信します: 
 
 `curl localhost:8080/notes`
 : `[]`
@@ -79,42 +78,42 @@ docker-compose -f all-docker-compose.yaml up notes
 `curl localhost:8080/notes`
 : `[{"id":1,"description":"hello"}]`
 
-### アプリケーションを停止します。
+### アプリケーションの停止 {#stop-the-application}
 
-アプリケーションの実行を確認したら、それを停止して、トレースを有効にします。
+アプリケーションの動作を確認したら、トレースを有効にするために停止します。
 
-1. コンテナを停止します。
+1. コンテナを停止します: 
    {{< code-block lang="sh" >}}
 docker-compose -f all-docker-compose.yaml down
 {{< /code-block >}}
 
-2. コンテナを削除します。
+2. コンテナを削除します: 
    {{< code-block lang="sh" >}}
 docker-compose -f all-docker-compose.yaml rm
 {{< /code-block >}}
 
-## トレースを有効にする
+## トレースの有効化 {#enable-tracing}
 
-Java アプリケーションが動作するようになったので、トレースを有効にするための構成を行います。
+Java アプリケーションが動作するようになったので、トレースを有効にするように設定します。
 
-1. Java tracing パッケージをプロジェクトに追加します。Agent はコンテナで動作するため、Dockerfile が適切に構成されていることを確認し、何もインストールする必要はありません。`notes/dockerfile.notes.maven` ファイルを開き、`dd-java-agent` をダウンロードする行のコメントを解除します。
+1. Java トレースパッケージをプロジェクトに追加します。Agent はコンテナ内で実行されるため、Dockerfile が適切に設定されていることを確認します。追加のインストールは不要です。`notes/dockerfile.notes.maven` ファイルを開き、`dd-java-agent` をダウンロードする行のコメントを解除します: 
 
    ```
    RUN curl -Lo dd-java-agent.jar 'https://dtdg.co/latest-java-tracer'
    ```
 
-2. 同じ `notes/dockerfile.notes.maven` ファイル内で、トレースなしで実行するための `ENTRYPOINT` 行をコメントアウトしてください。次に、トレースを有効にしてアプリケーションを実行する `ENTRYPOINT` 行のコメントを解除します。
+2. 同じ `notes/dockerfile.notes.maven` ファイル内で、トレースなしで実行するための `ENTRYPOINT` 行をコメントアウトします。次に、トレースを有効にしてアプリケーションを実行する `ENTRYPOINT` 行のコメントを解除します: 
 
    ```
    ENTRYPOINT ["java" , "-javaagent:../dd-java-agent.jar", "-Ddd.trace.sample.rate=1", "-jar" , "target/notes-0.0.1-SNAPSHOT.jar"]
    ```
 
-   これにより、アプリケーションは自動的に Datadog のサービスにインスツルメンテーションされます。
+   これにより、Datadog のサービスを使ってアプリケーションが自動的にインスツルメントされます。
 
-   <div class="alert alert-danger"><strong>注</strong>: これらのサンプルコマンドのフラグ、特にサンプルレートは、このチュートリアル以外の環境では、必ずしも適切ではありません。実際の環境で何を使うべきかについては、<a href="#tracing-configuration">トレース構成</a>を読んでください。</div>
+   <div class="alert alert-warning">これらのサンプルコマンドのフラグ、特にサンプルレートは、このチュートリアル以外の環境には必ずしも適していません。実際の環境で使用する設定については、<a href="#tracing-configuration">トレース設定</a>を参照します。</div>
 
-3. 異なるバージョンやデプロイ環境間でトレースされたサービスを識別する[統合サービスタグ][10]により、Datadog 内で相関が取れるようになり、検索やフィルターに利用できるようになります。統合サービスタグ付けに使用する環境変数は、`DD_SERVICE`、`DD_ENV`、`DD_VERSION` の 3 つです。Docker でデプロイされたアプリケーションの場合、これらの環境変数を Dockerfile または `docker-compose` ファイル内に追加することができます。
-   このチュートリアルでは、`all-docker-compose.yaml` ファイルにこれらの環境変数がすでに定義されています。
+3. [Universal Service Tags][10] は、異なるバージョンやデプロイ環境にわたるトレース対象サービスを識別するため、Datadog 内で関連付けられ、検索やフィルタリングにも使用できます。Unified Service Tagging に使用される 3 つの環境変数は、`DD_SERVICE`、`DD_ENV`、および `DD_VERSION` です。Docker でデプロイされたアプリケーションの場合、これらの環境変数は Dockerfile または `docker-compose` ファイル内に追加できます。
+   このチュートリアルでは、`all-docker-compose.yaml` ファイルにこれらの環境変数がすでに定義されています: 
 
    ```yaml
      environment:
@@ -123,7 +122,7 @@ Java アプリケーションが動作するようになったので、トレー
        - DD_VERSION=0.0.1
    ```
 
-4. また、同じユニバーサルサービスタグの `service`、`env`、`version` の値に対する Docker ラベルが Dockerfile に設定されていることがわかります。これにより、アプリケーションを起動したら Docker メトリクスを取得することもできます。
+4. 同じ Universal Service Tags の `service`、`env`、`version` の値に対応する Docker ラベルも、Dockerfile に設定されていることがわかります。これにより、アプリケーションの実行中に Docker メトリクスも取得できるようになります。
 
    ```yaml
      labels:
@@ -132,15 +131,15 @@ Java アプリケーションが動作するようになったので、トレー
        - com.datadoghq.tags.version="0.0.1"
    ```
 
-## Agent コンテナの追加
+## Agent コンテナの追加 {#add-the-agent-container}
 
-`all-docker-compose.yaml` ファイルのサービスセクションに Datadog Agent を追加し、ビルドに Agent を追加します。
+Agent をビルドに追加するには、`all-docker-compose.yaml` ファイルの services セクションに Datadog Agent を追加します: 
 
-1. Agent の構成のコメントを解除し、自分の [Datadog API キー][3]と[サイト][6]を指定します。
+1. Agent の設定のコメントを解除し、独自の [Datadog API キー][3] と [サイト][6] を指定します: 
    ```yaml
      datadog-agent:
        container_name: datadog-agent
-       image: "gcr.io/datadoghq/agent:latest"
+       image: "registry.datadoghq.com/agent:latest"
        pid: host
        environment:
          - DD_API_KEY=<DD_API_KEY_HERE>
@@ -153,9 +152,9 @@ Java アプリケーションが動作するようになったので、トレー
          - /sys/fs/cgroup:/host/sys/fs/cgroup:ro
    ```
 
-3. `notes` コンテナ内の `datadog-agent` の `depends_on` フィールドのコメントを解除してください。
+3. `notes` コンテナ内の `datadog-agent` に関する `depends_on` フィールドのコメントを解除します。
 
-2. `notes` サービスセクションで、`DD_AGENT_HOST` 環境変数に Agent コンテナのホスト名が設定されていることに注目してください。`notes` コンテナセクションはこのようになります。
+2. `notes` サービスセクションで、`DD_AGENT_HOST` 環境変数が Agent コンテナのホスト名に設定されていることを確認します。`notes` コンテナセクションは次のようになります: 
    ```yaml
    notes:
      container_name: notes
@@ -179,23 +178,23 @@ Java アプリケーションが動作するようになったので、トレー
      # - calendar
        - datadog-agent
    ```
-   このチュートリアルの後半で、`calendar` セクションと変数を構成することになります。
+   `calendar` セクションと変数は、このチュートリアルの後半で設定します。
 
 
-## 自動トレースを見るためにコンテナを起動する
+## コンテナの起動と自動トレースの確認 {#launch-the-containers-to-see-automatic-tracing}
 
-トレーシングライブラリがインストールされたので、アプリケーションを再起動し、トレースの受信を開始します。以下のコマンドを実行します。
+SDK がインストールされたので、アプリケーションを再起動してトレースの受信を開始します。次のコマンドを実行します。
 
 ```
 docker-compose -f all-docker-compose.yaml build notes
 docker-compose -f all-docker-compose.yaml up notes
 ```
 
-Agent が動作しているかどうかは、ターミナルで連続出力を観察するか、Datadog の[イベントエクスプローラー][8]を開いて Agent の開始イベントを確認することで分かります。
+ターミナルで継続的な出力を確認するか、Datadog で [[Events Explorer](イベントエクスプローラー)][8] を開いて Agent の開始イベントを確認すると、Agent が動作していることがわかります: 
 
-{{< img src="tracing/guide/tutorials/tutorial-python-container-agent-start-event.png" alt="イベントエクスプローラーに表示される Agent の開始イベント" style="width:100%;" >}}
+{{< img src="tracing/guide/tutorials/tutorial-python-container-agent-start-event.png" alt="[Events Explorer] に表示された Agent の開始イベント" style="width:100%;" >}}
 
-アプリケーションを起動した状態で、いくつかの curl リクエストを送信します。
+アプリケーションを実行した状態で、curl リクエストをいくつか送信します: 
 
 `curl localhost:8080/notes`
 : `[]`
@@ -209,45 +208,45 @@ Agent が動作しているかどうかは、ターミナルで連続出力を�
 `curl localhost:8080/notes`
 : `[{"id":1,"description":"hello"}]`
 
-しばらく待って、Datadog の [**APM > Traces**][11] にアクセスすると、API 呼び出しに対応するトレースの一覧が表示されます。
+少し待ってから、Datadog の [{{< ui >}}APM{{< /ui >}} > {{< ui >}}Traces{{< /ui >}}][11] に移動すると、API 呼び出しに対応するトレースのリストが表示されます: 
 
-{{< img src="tracing/guide/tutorials/tutorial-java-container-traces2.png" alt="APM トレースエクスプローラーのサンプルアプリのトレース" style="width:100%;" >}}
+{{< img src="tracing/guide/tutorials/tutorial-java-container-traces2.png" alt="[APM Trace Explorer] に表示されたサンプルアプリのトレース" style="width:100%;" >}}
 
-`h2` はこのチュートリアルのために埋め込まれたメモリ内データベースで、`notes` は Spring Boot アプリケーションです。トレースリストには、すべてのスパン、いつ開始したか、どのリソースがスパンで追跡されたか、どれくらいの時間がかかったか、が表示されます。
+`h2` はこのチュートリアル用の組み込みインメモリデータベースであり、`notes` は Spring Boot アプリケーションです。トレースリストには、すべてのスパン、開始時刻、スパンで追跡されたリソース、および所要時間が表示されます。
 
-もし、数分待ってもトレースが表示されない場合は、Traces Search フィールドのフィルターをクリアしてください (使用していない `ENV` などの環境変数にフィルターをかけている場合があります)。
+数分経ってもトレースが表示されない場合は、[Traces Search](トレース検索) フィールドのフィルターをクリアします(使用していない `ENV` などの環境変数でフィルターが設定されている場合があります)。
 
-### トレースの検証
+### トレースの確認 {#examine-a-trace}
 
-Traces ページで、`POST /notes` トレースをクリックすると、各スパンにかかった時間や、あるスパンが完了する前に他のスパンが発生したことを示すフレームグラフが表示されます。グラフの上部にあるバーは、前の画面で選択したスパンです (この場合、ノートアプリケーションへの最初のエントリポイントです)。
+[Traces](トレース) ページで `POST /notes` トレースをクリックすると、各スパンの所要時間と、そのスパンが完了する前に発生した他のスパンを示すフレームチャートが表示されます。グラフ上部のバーは、前の画面で選択したスパンです(この場合は、ノートアプリケーションへの最初のエントリポイントです)。
 
-バーの幅は、それが完了するまでにかかった時間を示します。低い深さのバーは、高い深さのバーの寿命の間に完了するスパンを表します。
+バーの幅は、完了までにかかった時間を示しています。下の階層にあるバーは、上の階層にあるバーの存続期間中に完了するスパンを表しています。
 
-`POST` トレースのフレームグラフは次のようになります。
+`POST` トレースのフレームチャートは次のようになります: 
 
-{{< img src="tracing/guide/tutorials/tutorial-java-container-post-flame.png" alt="POST トレースのフレームグラフ。" style="width:100%;" >}}
+{{< img src="tracing/guide/tutorials/tutorial-java-container-post-flame.png" alt="POSTトレースのフレームチャート。" style="width:100%;" >}}
 
-`GET /notes` トレースは次のようになります。
+`GET /notes` トレースは次のようになります: 
 
-{{< img src="tracing/guide/tutorials/tutorial-java-container-get-flame.png" alt="GET トレースのフレームグラフ。" style="width:100%;" >}}
+{{< img src="tracing/guide/tutorials/tutorial-java-container-get-flame.png" alt="GETトレースのフレームチャート。" style="width:100%;" >}}
 
-### トレーシングのコンフィギュレーション
+### トレース設定 {#tracing-configuration}
 
-Java トレーシングライブラリは、Java のビルトイン Agent とモニタリングのサポートを利用します。Dockerfile のフラグ `-javaagent:../dd-java-agent.jar` は、JVM が Java Agent として実行できるように、Java トレーシングライブラリをどこで見つけるかを指示します。Java Agent については、[https://www.baeldung.com/java-instrumentation][7] で詳しく説明されています。
+Java SDKは、Javaの組み込みエージェントおよび監視サポートを使用します。Dockerfile内のフラグ `-javaagent:../dd-java-agent.jar` は、Javaエージェントとして実行できるように、Java SDKの場所をJVMに伝えます。Javaエージェントの詳細については、[https://www.baeldung.com/java-instrumentation][7]をご覧ください。
 
-`dd.trace.sample.rate` フラグは、このアプリケーションのサンプルレートを設定します。Dockerfile の ENTRYPOINT コマンドでは、この値を `1` に設定しています。これは、`notes` サービスに対する全てのリクエストの 100% が、分析と表示のために Datadog のバックエンドに送信されることを意味します。低容量のテストアプリケーションの場合、これは問題ありません。実稼働時や大量のデータを扱う環境では、このようなことはしないでください。代わりに、リクエストの一部をサンプリングします。例えば、`-Ddd.trace.sample.rate=0.1` とすると、リクエストの 10% 分のトレースが Datadog に送信されます。[トレース構成設定][14]と[サンプリング機構][15]について詳しくお読みください。
+`dd.trace.sample.rate` フラグは、このアプリケーションのサンプルレートを設定します。Dockerfile の ENTRYPOINT コマンドは値を `1` に設定します。これは、`notes` サービスへのすべてのリクエストの 100% が分析と表示のために Datadog バックエンドに送信されることを意味します。低トラフィックのテストアプリケーションであれば、これで問題ありません。データ量が非常に多くなるため、本番環境やトラフィックの多い環境ではこれを行わないでください。代わりに、リクエストの一部をサンプリングします。0 から 1 の間の値を選択します。例えば、`-Ddd.trace.sample.rate=0.1` はリクエストの 10% のトレースを Datadog に送信します。[トレース設定][14]と[サンプリングメカニズム][15]の詳細をご覧ください。
 
-このコマンドのサンプリングレートフラグは `-jar` フラグの_前に_表示されていることに注意してください。これは、このフラグがアプリケーションではなく、Java Virtual Machine のパラメーターだからです。アプリケーションに Java Agent を追加するときは、このフラグを正しい場所に指定するようにしてください。
+コマンド内では、サンプリングレートのフラグが `-jar` フラグの _前_ にあることに注意してください。これはアプリケーションではなく、Java仮想マシンのパラメータであるためです。Java エージェントをアプリケーションに追加する際は、フラグを正しい位置に指定します。
 
-## Java アプリケーションに手動インスツルメンテーションを追加する
+## Java アプリケーションへの手動インスツルメンテーションの追加 {#add-manual-instrumentation-to-the-java-application}
 
-自動インスツルメンテーションは便利ですが、より細かいスパンが欲しい場合もあります。Datadog の Java DD Trace API では、アノテーションやコードを使用してコード内のスパンを指定することができます。
+自動インスツルメンテーションは便利ですが、より詳細なスパンが必要になる場合があります。DatadogのJava DD Trace APIを使用すると、アノテーションやコードを使用してコード内のスパンを指定できます。
 
-次のステップでは、コードにアノテーションを追加して、いくつかのサンプルメソッドをトレースする方法を説明します。
+以下の手順では、コードにアノテーションを追加してサンプルメソッドをトレースする方法を説明します。
 
-1. `/notes/src/main/java/com/datadog/example/notes/NotesHelper.java` を開きます。このサンプルには、コードにカスタムトレースを設定するさまざまな方法を示す、コメントアウトされたコードがすでに含まれています。
+1. `/notes/src/main/java/com/datadog/example/notes/NotesHelper.java`を開きます。この例には、コード上でカスタムトレースを設定するさまざまな方法を示す、コメントアウトされたコードがすでに含まれています。
 
-2. 手動トレーシングをサポートするためのライブラリをインポートしている行のコメントを解除します。
+2. 手動トレースをサポートするライブラリのインポート行のコメントを解除します: 
 
    ```java
    import datadog.trace.api.Trace;
@@ -261,14 +260,14 @@ Java トレーシングライブラリは、Java のビルトイン Agent とモ
    import java.io.StringWriter
    ```
 
-3. 2 つのパブリックプロセスを手動でトレースしている行のコメントを解除します。これらは、`@Trace` アノテーションを使用して、`operationName` や `resourceName` などのアスペクトをトレースで指定することを示しています。
+3. 2つのパブリックプロセスを手動でトレースする行のコメントを解除します。これらは、`@Trace` アノテーションを使用してトレース内の `operationName` や `resourceName` などを指定する例です: 
    ```java
    @Trace(operationName = "traceMethod1", resourceName = "NotesHelper.doLongRunningProcess")
    // ...
    @Trace(operationName = "traceMethod2", resourceName = "NotesHelper.anotherProcess")
    ```
 
-4. また、アプリケーション内の特定のコードブロックに対して、別のスパンを作成することもできます。スパン内には、サービスやリソース名のタグ、エラー処理タグを追加します。これらのタグは、Datadog の視覚化でスパンとメトリクスを表示するフレームグラフになります。プライベートメソッドを手動でトレースする行のコメントを解除します。
+4. アプリケーション内の特定のコードブロックに対して、個別のスパンを作成することもできます。スパン内に、サービス名タグ、リソース名タグ、およびエラー処理タグを追加します。これらのタグにより、Datadogの可視化ツールでスパンとメトリクスを示すフレームチャートが表示されます。プライベートメソッドを手動でトレースする行のコメントを解除します。
 
    ```java
            Tracer tracer = GlobalTracer.get();
@@ -283,7 +282,7 @@ Java トレーシングライブラリは、Java のビルトイン Agent とモ
                Thread.sleep(30);
                Log.info("Hello from the custom privateMethod1");
    ```
-   また、エラー時にタグを設定する行も:
+   また、エラーにタグを設定する行のコメントも解除します。
    ```java
         } catch (Exception e) {
             // Set error on span
@@ -300,47 +299,47 @@ Java トレーシングライブラリは、Java のビルトイン Agent とモ
         }
    ```
 
-5. `notes/pom.xml` を開き、手動トレースの依存関係を構成する行のコメントを解除して、Maven ビルドを更新します。`dd-trace-api` ライブラリは `@Trace` アノテーションに使用され、`opentracing-util` と `opentracing-api` は手動でスパンを作成するために使用されます。
+5. `notes/pom.xml` を開き、手動トレース用の依存関係を設定する行のコメントを解除して、Maven ビルドを更新します。`dd-trace-api`ライブラリは`@Trace`アノテーションに使用され、`opentracing-util`と`opentracing-api`は手動でのスパン作成に使用されます。
 
-6. コンテナを再構築します。
+6. コンテナを再ビルドします。
 
    ```sh
    docker-compose -f all-docker-compose.yaml build notes
    docker-compose -f all-docker-compose.yaml up notes
    ```
 
-7. いくつかの HTTP リクエスト、特にいくつかの `GET` リクエストを再送します。
-8. トレースエクスプローラーで、新しい `GET` リクエストの 1 つをクリックすると、次のようなフレームグラフが表示されます。
+7. いくつかの HTTP リクエスト、特に `GET` リクエストを再送信します。
+8. [Trace Explorer](トレースエクスプローラー) で、新しい `GET` リクエストのいずれかをクリックし、次のようなフレームチャートを確認します: 
 
-   {{< img src="tracing/guide/tutorials/tutorial-java-container-custom-flame.png" alt="カスタムインスツルメンテーションを用いた GET トレースのフレームグラフ。" style="width:100%;" >}}
+   {{< img src="tracing/guide/tutorials/tutorial-java-container-custom-flame.png" alt="カスタムインスツルメンテーションを使用したGETトレースのフレームチャート。" style="width:100%;" >}}
 
-   `getAll` 関数にカスタムトレースが追加され、スタックトレースがより詳細になったことに注意してください。
+   `getAll`関数にカスタムトレースが追加されたことで、スタックトレースの詳細レベルが向上していることに注目してください。
 
-   手動でスパンを作成した `privateMethod` は、他のコールとは別のブロックとして表示され、別の色でハイライトされています。`@Trace` アノテーションを使用した他のメソッドは、`GET` リクエスト (`notes` アプリケーション) と同じサービス、同じ色で表示されます。カスタムインスツルメンテーションは、ハイライトして監視する必要があるコードの重要な部分がある場合に有効です。
+   手動スパンを作成した`privateMethod`は、他の呼び出しとは別のブロックとして表示され、異なる色で強調表示されます。`@Trace`アノテーションを使用した他のメソッドは、`notes`アプリケーションの`GET`リクエストと同じサービスに、同じ色で表示されます。カスタムインスツルメンテーションは、コード内で強調表示や監視が必要な重要な部分がある場合に役立ちます。
 
-詳しくは、[カスタムインストルメンテーション][12]をご覧ください。
+詳細については、[カスタムインスツルメンテーション][12]をお読みください。
 
-## 分散型トレーシングを見るために 2 つ目のアプリケーションを追加する
+## 分散トレースを確認するための 2 つ目のアプリケーションの追加 {#add-a-second-application-to-see-distributed-traces}
 
-単一のアプリケーションをトレースすることは素晴らしいスタートですが、トレースの本当の価値は、リクエストがサービスを通じてどのように流れるかを見ることです。これは、_分散型トレーシング_と呼ばれています。
+単一のアプリケーションのトレースは素晴らしい第一歩ですが、トレースの真の価値は、リクエストがサービス間をどのように流れるかを確認することにあります。これは_分散トレース_と呼ばれます。
 
-サンプルプロジェクトには `calendar` という 2 番目のアプリケーションが含まれており、呼び出されるたびにランダムな日付を返します。Notes アプリケーションの `POST` エンドポイントには、`add_date` という名前の 2 つ目のクエリパラメーターがあります。このパラメータが `y` に設定されると、Notes はカレンダーアプリケーションを呼び出して、ノートに追加する日付を取得します。
+サンプルプロジェクトには、呼び出されるたびにランダムな日付を返す`calendar`という2つ目のアプリケーションが含まれています。Notesアプリケーションの`POST`エンドポイントには、`add_date`という2つ目のクエリパラメータがあります。それが`y`に設定されると、Notesはカレンダーアプリケーションを呼び出して、ノートに追加する日付を取得します。
 
-1. ノートアプリと同様に、Dockerfile の起動コマンドに `dd-java-agent` を追加して、トレース用のカレンダーアプリの構成を確認します。`calendar/Dockerfile.calendar.maven` を開き、すでに `dd-java-agent` がダウンロードされていることを確認します。
+1. 以前にnotesアプリで行ったように、Dockerfileの起動コマンドに`dd-java-agent`を追加して、トレース用にカレンダーアプリを設定します。`calendar/Dockerfile.calendar.maven`を開き、すでに`dd-java-agent`をダウンロードする設定になっていることを確認します。
 
    ```
    RUN curl -Lo dd-java-agent.jar 'https://dtdg.co/latest-java-tracer'
    ```
 
-2. 同じ `calendar/dockerfile.calendar.maven` ファイル内で、トレースなしで実行するための `ENTRYPOINT` 行をコメントアウトしてください。次に、トレースを有効にしてアプリケーションを実行する `ENTRYPOINT` 行のコメントを解除します。
+2. 同じ`calendar/dockerfile.calendar.maven`ファイル内で、トレースなしで実行するための`ENTRYPOINT`行をコメントアウトします。次に、トレースを有効にしてアプリケーションを実行する`ENTRYPOINT`行のコメントを解除します。
 
    ```
    ENTRYPOINT ["java" , "-javaagent:../dd-java-agent.jar", "-Ddd.trace.sample.rate=1", "-jar" , "target/calendar-0.0.1-SNAPSHOT.jar"]
    ```
 
-   <div class="alert alert-danger"><strong>注</strong>: 繰り返しになりますが、フラグ、特にサンプルレートは、このチュートリアル以外の環境では、必ずしも適切ではありません。実際の環境で何を使うべきかについては、<a href="#tracing-configuration">トレース構成</a>を読んでください。</div>
+   <div class="alert alert-warning">繰り返しになりますが、これらのフラグ、特にサンプリングレートは、このチュートリアル以外の環境では必ずしも適切ではありません。実際の環境で使用する設定については、<a href="#tracing-configuration">トレース設定</a>をお読みください。</div>
 
-3. `docker/all-docker-compose.yaml` を開き、`calendar` サービス用の環境変数のコメントを解除して、アプリ用の Agent ホストと Docker 用の統合サービスタグをセットアップします。
+3. `docker/all-docker-compose.yaml`を開き、`calendar`サービスの環境変数のコメントアウトを解除して、アプリおよびDockerのAgentホストとUnified Service Tagsを設定します。
 
    ```yaml
      calendar:
@@ -364,7 +363,7 @@ Java トレーシングライブラリは、Java のビルトイン Agent とモ
         - datadog-agent
    ```
 
-4. `notes` サービスセクションで、`CALENDAR_HOST` 環境変数と `depends_on` の `calendar` エントリのコメントを解除して、2 つのアプリの間で必要な接続を行います。
+4. `notes`サービスのセクションで、`CALENDAR_HOST`環境変数と`depends_on`内の`calendar`エントリのコメントを解除し、2つのアプリ間に必要な接続を確立します。
 
    ```yaml
      notes:
@@ -380,33 +379,33 @@ Java トレーシングライブラリは、Java のビルトイン Agent とモ
          - datadog-agent
    ```
 
-5. コンテナを再起動し、マルチサービスアプリケーションを構築します。まず、実行中のコンテナをすべて停止します。
+5. コンテナを再起動して、マルチサービスアプリケーションをビルドします。まず、実行中のすべてのコンテナを停止します。
    ```
    docker-compose -f all-docker-compose.yaml down
    ```
 
-   その後、以下のコマンドを実行して起動します。
+   次に、以下のコマンドを実行してそれらを起動します。
    ```
    docker-compose -f all-docker-compose.yaml build
    docker-compose -f all-docker-compose.yaml up
    ```
 
-6. すべてのコンテナが立ち上がった後、`add_date` パラメーターを指定して POST リクエストを送信します。
+6. すべてのコンテナが起動したら、`add_date`パラメータを指定してPOSTリクエストを送信します。
 
 `curl -X POST 'localhost:8080/notes?desc=hello_again&add_date=y'`
 : `{"id":1,"description":"hello_again with date 2022-11-06"}`
 
 
-7. トレースエクスプローラーで、この最新のトレースをクリックすると、2 つのサービス間の分散型トレーシングが表示されます。
+7. [Trace Explorer] で、この最新のトレースをクリックして、2 つのサービス間の分散トレースを確認します: 
 
-   {{< img src="tracing/guide/tutorials/tutorial-java-container-distributed.png" alt="分散型トレーシングのフレームグラフ。" style="width:100%;" >}}
+   {{< img src="tracing/guide/tutorials/tutorial-java-container-distributed.png" alt="分散トレースのフレームチャート。" style="width:100%;" >}}
 
-`notes` アプリケーションでは何も変更していないことに注意してください。Datadog は `notes` から `calendar` への HTTP コールに使用される `okHttp` ライブラリと、`notes` と `calendar` の HTTP リクエストをリッスンするために使用する Jetty ライブラリの両方を自動的にインスツルメントします。これにより、トレース情報を 1 つのアプリケーションから他のアプリケーションに渡すことができ、分散型トレースをキャプチャすることができます。
+`notes`アプリケーションには何も変更を加えていないことに注意してください。Datadogは、`notes`から`calendar`へのHTTP呼び出しに使用される`okHttp`ライブラリと、`notes`および`calendar`でHTTPリクエストをリッスンするために使用されるJettyライブラリの両方を自動的にインスツルメントします。これにより、トレース情報をあるアプリケーションから別のアプリケーションへ渡し、分散トレースをキャプチャできます。
 
-## トラブルシューティング
+## トラブルシューティング {#troubleshooting}
 
-もし、期待通りのトレースが受信できない場合は、Java トレーサーのでデバッグモードを設定してください。詳しくは[デバッグモードの有効化][13]を読んでください。
-## 参考資料
+期待どおりにトレースを受信できない場合は、Java トレーサーのデバッグモードを設定します。詳細については、[デバッグモードを有効にする][13]をお読みください。
+## 詳細情報 {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 

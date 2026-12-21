@@ -95,3 +95,13 @@ entries:
       - ListSecurityAgentSituationalKnowledge
       - UpdateSecurityAgentSituationalKnowledge
     title: Publish the Bits Security Analyst situational knowledge API
+  - change_type: added
+    date: '2026-12-16'
+    link: https://github.com/DataDog/documentation/pull/42719
+    operations:
+      - CreateSecurityAgentSkill
+      - DeleteSecurityAgentSkill
+      - GetSecurityAgentSkill
+      - ListSecurityAgentSkills
+      - UpdateSecurityAgentSkill
+    title: Publish the Bits Security Analyst skills API

@@ -184,7 +184,7 @@ The following table maps main Agent commands to their ADP equivalents:
 | `agent dogstatsd-replay`          | `agent-data-plane dogstatsd replay`          |
 | `agent dogstatsd dump-contexts`   | `agent-data-plane dogstatsd dump-contexts`   |
 
-The `agent-data-plane dogstatsd stats` command is always available. You do not need to enable `dogstatsd_stats_enable` or restart the Agent.
+The `agent-data-plane dogstatsd stats` command is always available. You do not need to enable `dogstatsd_metrics_stats_enable` or restart the Agent.
 
 ### Agent telemetry
 
