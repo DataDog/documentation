@@ -30,6 +30,7 @@ Change Tracking is available on several pages in Datadog.
 | Where | What you see | Requirements |
 | --- | --- | --- |
 | Dashboards | A change timeline above the dashboard, change overlays on timeseries widgets, and changes in the triage card that opens from dashboard anomalies. | Change overlays require at least one timeseries widget. See [Change Overlays][1]. |
+| Dashboard and notebook widgets | Change data as a data source in widgets such as Timeseries, Table, and Top List. | {{< ui >}}Service{{< /ui >}} is a required filter. |
 | Monitor status pages | A change timeline at the top of the page, aligned with the alert's event graphs. | The monitor's query, groups, or tags must scope it to something Change Tracking can match, such as a service, host, Kubernetes resource, RUM application, LLM Observability application, or cloud resource. Monitor types without an evaluation graph, such as Synthetic and composite monitors, don't show a change timeline. |
 | Service pages | A change timeline in the {{< ui >}}Service Summary{{< /ui >}} section. | An APM service. To see deployments, the service needs a `version` tag. See [Tracked Change Types][2]. |
 | RUM Explorer | Change markers at the top of the graph in the RUM Explorer List view, for correlating frontend regressions with frontend deployments and frontend feature flag changes. | [RUM deployment tracking][3], and [RUM feature flag tracking][4] for flag changes. Filter the Explorer to a RUM application or view. |
@@ -52,7 +53,7 @@ Changes also appear in the triage card that opens from a highlighted anomaly on 
 
 {{< img src="/change_tracking/change-tracking-dashboard-triage-card.png" alt="A triage card opened from a spike on a dashboard graph, with a Relevant changes section listing a deployment that happened 9 minutes before the spike." style="width:80%;" >}}
 
-### Query change data in widgets
+### In dashboard and notebook widgets
 
 Use Change Tracking as a data source in dashboard and notebook widgets to query change data directly.
 
