@@ -26,6 +26,9 @@ Before you begin, make sure you have:
 - At least one [experiment metric][2] for measuring the outcome of your experiment.
 - A [subject type][6] for setting the level at which Datadog randomizes your experiment.
 
+<!-- TODO (DOCS-15942): Confirm with the Experimentation PM that experiments are scoped to one site by design, and that traffic in other sites receives the flag's default rule. -->
+<div class="alert alert-info">An experiment analyzes traffic only from the <a href="/getting_started/site/">Datadog site</a> where you create it. Feature flags and targeting rules replicate across sites, but traffic in other sites receives the flag's default rule and isn't part of the experiment. To test a change in more than one site, see <a href="/experiments/reading_results/#run-an-experiment-across-datadog-sites">Run an experiment across Datadog sites</a>.</div>
+
 ## Plan your experiment
 
 Give your experiment a name and hypothesis, then define the settings.

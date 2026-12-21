@@ -133,6 +133,24 @@ For [warehouse-native metrics][3], click {{< ui >}}Copy SQL{{< /ui >}} to copy a
 
 For metrics built on [RUM][4] or [Product Analytics][5] data, click {{< ui >}}Replays{{< /ui >}} to watch [session replays][6] for users enrolled in the experiment. Review how subjects in each variant experienced the product.
 
+## Run an experiment across Datadog sites
+
+<!-- TODO (DOCS-15942): Confirm this workflow with the Experimentation PM:
+- Is one experiment per site, on the same flag, the supported workflow?
+- Should the experiments share the same allocation and schedule?
+- Is there a supported way to combine results, or should the docs say results stay separate?
+- Is cross-site analysis on the roadmap? -->
+
+Each experiment analyzes traffic only from the [Datadog site][16] where you create it. Traffic in other sites receives the feature flag's default rule, so it doesn't appear in the experiment's results.
+
+To measure the same change for users in more than one site:
+
+1. In each site, create an experiment on the same feature flag, with the same decision metrics.
+2. Use the same traffic allocation and launch the experiments at the same time, so each site's results cover the same period.
+3. Read each experiment's results page in its own site.
+
+Datadog doesn't combine results across sites. Compare each site's lift and confidence intervals, and check whether the sites agree before you decide to ship.
+
 ## Further reading
 {{< partial name="whats-next/whats-next.html" >}}
 
@@ -151,3 +169,4 @@ For metrics built on [RUM][4] or [Product Analytics][5] data, click {{< ui >}}Re
 [13]: /experiments/statistics/expected_regret_and_evsi/
 [14]: /experiments/statistics/lift_and_interval_calculations/#calculate-the-interval
 [15]: /experiments/statistics/cuped/
+[16]: /getting_started/site/
