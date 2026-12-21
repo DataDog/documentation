@@ -11217,8 +11217,7 @@ menu:
           - v2
         operationids:
           - GetSecurityAgentInvestigation
-        unstable:
-          - v2
+        unstable: []
         order: 3
     - name: Count Bits Security Analyst investigations
       url: /api/latest/bits-security-analyst/count-bits-security-analyst-investigations/
@@ -11230,8 +11229,7 @@ menu:
           - v2
         operationids:
           - CountSecurityAgentInvestigations
-        unstable:
-          - v2
+        unstable: []
         order: 2
     - name: Create a Bits Security Analyst investigation
       url: /api/latest/bits-security-analyst/create-a-bits-security-analyst-investigation/
@@ -11243,8 +11241,7 @@ menu:
           - v2
         operationids:
           - CreateSecurityAgentInvestigation
-        unstable:
-          - v2
+        unstable: []
         order: 4
     - name: List Bits Security Analyst investigations
       url: /api/latest/bits-security-analyst/list-bits-security-analyst-investigations/
@@ -11256,8 +11253,7 @@ menu:
           - v2
         operationids:
           - ListSecurityAgentInvestigations
-        unstable:
-          - v2
+        unstable: []
         order: 1
     - name: Update the global knowledge
       url: /api/latest/bits-security-analyst/update-the-global-knowledge/
