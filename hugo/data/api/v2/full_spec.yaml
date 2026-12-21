@@ -990,6 +990,69 @@ components:
       schema:
         format: int64
         type: integer
+    GetErrorTrackingIssueImpactedPageSizeParameter:
+      description: |-
+        Maximum number of most affected entries to list. Entries of the requested segments can be listed in addition:
+        see `accounts` and `users` in the response.
+      in: query
+      name: page[size]
+      required: false
+      schema:
+        default: 100
+        format: int64
+        maximum: 10000
+        minimum: 1
+        type: integer
+    GetErrorTrackingIssueImpactedQueryParameter:
+      description: |-
+        Error search query that narrows the issue's errors. Only matching errors are counted. Parentheses must be
+        balanced.
+      example: "env:prod"
+      in: query
+      name: filter[query]
+      required: false
+      schema:
+        maxLength: 4096
+        type: string
+    GetErrorTrackingIssueImpactedSegmentIDsParameter:
+      description: |-
+        Comma-separated list of Product Analytics segment IDs to count the impact on. Up to 10 segments in total with
+        `filter[segment_names]`. Segments that aren't enabled in the organization for the requested entity are
+        ignored.
+      example: ["156254e8-738e-4b28-bda0-acbb2cba7592"]
+      explode: false
+      in: query
+      name: filter[segment_ids]
+      required: false
+      schema:
+        items:
+          type: string
+        maxItems: 10
+        type: array
+    GetErrorTrackingIssueImpactedSegmentNamesParameter:
+      description: |-
+        Comma-separated list of Product Analytics segment names to count the impact on, case-insensitive. Up to 10
+        segments in total with `filter[segment_ids]`.
+      example: ["VIP Customers"]
+      explode: false
+      in: query
+      name: filter[segment_names]
+      required: false
+      schema:
+        items:
+          type: string
+        maxItems: 10
+        type: array
+    GetErrorTrackingIssueImpactedSegmentOnlyParameter:
+      description: |-
+        Whether to list only the entries that belong to at least one requested segment. Without requested segments,
+        no entries are listed.
+      in: query
+      name: filter[segment_only]
+      required: false
+      schema:
+        default: false
+        type: boolean
     GetIssueImpactFromParameter:
       description: |-
         Start of the time window, inclusive, in milliseconds since the Unix epoch. The window is evaluated in whole
@@ -89136,6 +89199,282 @@ components:
         - distinct_count
         - top
       type: object
+    IssueImpactedAccount:
+      description: An account affected by the issue.
+      properties:
+        error_count:
+          description: Number of the issue's error events for this account.
+          example: 109099
+          format: int64
+          type: integer
+        id:
+          description: Account ID, from the `account.id` attribute.
+          example: "acc-7"
+          type: string
+        name:
+          description: |-
+            Account name from the errors or, if absent, from the Product Analytics account profile. Omitted when
+            unavailable.
+          example: "Acme"
+          type: string
+        segment_ids:
+          description: IDs of the requested segments the account belongs to.
+          example: ["156254e8-738e-4b28-bda0-acbb2cba7592"]
+          items:
+            type: string
+          type: array
+      required:
+        - id
+        - error_count
+        - segment_ids
+      type: object
+    IssueImpactedAccounts:
+      description: The accounts affected by an issue over the requested time window.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/IssueImpactedAccountsAttributes"
+        id:
+          description: Identifier of the issue.
+          example: "c1726a66-1f64-11ee-b338-da7ad0900002"
+          type: string
+        type:
+          $ref: "#/components/schemas/IssueImpactedAccountsType"
+      required:
+        - id
+        - type
+        - attributes
+      type: object
+    IssueImpactedAccountsAttributes:
+      description: |-
+        The accounts affected by the issue in the time window, from the errors' `account.id` attribute. Errors
+        without an account aren't counted.
+      properties:
+        accounts:
+          description: |-
+            The `page[size]` accounts with the most errors, then up to 10,000 more accounts of the requested
+            segments, most errors first. With `filter[segment_only]`, only accounts of the requested segments, up to
+            `page[size]`.
+          items:
+            $ref: "#/components/schemas/IssueImpactedAccount"
+          type: array
+        distinct_count:
+          description: Exact number of distinct accounts affected by the issue in the time window.
+          example: 2
+          format: int64
+          type: integer
+        error_count:
+          description: |-
+            Number of the issue's error events tied to an account. An error reported by several sources, such as an
+            APM span and a log, counts once per source.
+          example: 109101
+          format: int64
+          type: integer
+        segments:
+          description: |-
+            One entry per requested segment found in the organization, in the requested order, including segments
+            without affected accounts. Empty without `filter[segment_ids]` or `filter[segment_names]`, or when
+            `segments_unavailable` is true.
+          items:
+            $ref: "#/components/schemas/IssueImpactedSegment"
+          type: array
+        segments_unavailable:
+          description: |-
+            Whether segment data couldn't be retrieved, for example because Product Analytics isn't enabled for the
+            organization. The accounts are still listed, with empty `segment_ids`.
+          example: false
+          type: boolean
+        truncated:
+          description: |-
+            Whether the list omits affected accounts that it could include, because it reached its size limit. With
+            `filter[segment_only]`, only accounts of the requested segments count.
+          example: false
+          type: boolean
+      required:
+        - distinct_count
+        - error_count
+        - segments
+        - segments_unavailable
+        - accounts
+        - truncated
+      type: object
+    IssueImpactedAccountsResponse:
+      description: Response containing the accounts affected by an error tracking issue.
+      properties:
+        data:
+          $ref: "#/components/schemas/IssueImpactedAccounts"
+        meta:
+          $ref: "#/components/schemas/IssueImpactedMeta"
+      required:
+        - data
+        - meta
+      type: object
+    IssueImpactedAccountsType:
+      description: Type of the object.
+      enum: ["error_tracking_issue_impacted_accounts"]
+      example: "error_tracking_issue_impacted_accounts"
+      type: string
+      x-enum-varnames:
+        - ERROR_TRACKING_ISSUE_IMPACTED_ACCOUNTS
+    IssueImpactedMeta:
+      description: Pagination metadata of the affected accounts or users.
+      properties:
+        page:
+          $ref: "#/components/schemas/IssueImpactedMetaPage"
+      required:
+        - page
+      type: object
+    IssueImpactedMetaPage:
+      description: Pagination metadata of the affected accounts or users.
+      properties:
+        total_filtered_count:
+          description: Number of affected accounts or users, listed or not. Equal to `distinct_count`.
+          example: 2
+          format: int64
+          type: integer
+      required:
+        - total_filtered_count
+      type: object
+    IssueImpactedSegment:
+      description: The affected accounts or users that belong to a Product Analytics segment.
+      properties:
+        distinct_count:
+          description: Exact number of distinct affected accounts or users of the segment.
+          example: 1
+          format: int64
+          type: integer
+        error_count:
+          description: Number of the issue's error events for the accounts or users of the segment.
+          example: 2
+          format: int64
+          type: integer
+        id:
+          description: Segment ID.
+          example: "156254e8-738e-4b28-bda0-acbb2cba7592"
+          type: string
+        name:
+          description: Segment name.
+          example: "VIP Customers"
+          type: string
+      required:
+        - id
+        - name
+        - distinct_count
+        - error_count
+      type: object
+    IssueImpactedUser:
+      description: An user affected by the issue.
+      properties:
+        error_count:
+          description: Number of the issue's error events for this user.
+          example: 109099
+          format: int64
+          type: integer
+        id:
+          description: User ID, from the `usr.id` attribute.
+          example: "422139"
+          type: string
+        name:
+          description: User name or, if absent, user email, from the errors. Omitted when unavailable.
+          example: "Jane Doe"
+          type: string
+        segment_ids:
+          description: IDs of the requested segments the user belongs to.
+          example: ["156254e8-738e-4b28-bda0-acbb2cba7592"]
+          items:
+            type: string
+          type: array
+      required:
+        - id
+        - error_count
+        - segment_ids
+      type: object
+    IssueImpactedUsers:
+      description: The users affected by an issue over the requested time window.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/IssueImpactedUsersAttributes"
+        id:
+          description: Identifier of the issue.
+          example: "c1726a66-1f64-11ee-b338-da7ad0900002"
+          type: string
+        type:
+          $ref: "#/components/schemas/IssueImpactedUsersType"
+      required:
+        - id
+        - type
+        - attributes
+      type: object
+    IssueImpactedUsersAttributes:
+      description: |-
+        The users affected by the issue in the time window, from the errors' `usr.id` attribute. Errors without a
+        user aren't counted.
+      properties:
+        distinct_count:
+          description: Exact number of distinct users affected by the issue in the time window.
+          example: 2
+          format: int64
+          type: integer
+        error_count:
+          description: |-
+            Number of the issue's error events tied to a user. An error reported by several sources, such as an
+            APM span and a log, counts once per source.
+          example: 109101
+          format: int64
+          type: integer
+        segments:
+          description: |-
+            One entry per requested segment found in the organization, in the requested order, including segments
+            without affected users. Empty without `filter[segment_ids]` or `filter[segment_names]`, or when
+            `segments_unavailable` is true.
+          items:
+            $ref: "#/components/schemas/IssueImpactedSegment"
+          type: array
+        segments_unavailable:
+          description: |-
+            Whether segment data couldn't be retrieved, for example because Product Analytics isn't enabled for the
+            organization. The users are still listed, with empty `segment_ids`.
+          example: false
+          type: boolean
+        truncated:
+          description: |-
+            Whether the list omits affected users that it could include, because it reached its size limit. With
+            `filter[segment_only]`, only users of the requested segments count.
+          example: false
+          type: boolean
+        users:
+          description: |-
+            The `page[size]` users with the most errors, then the `page[size]` users with the most errors of each
+            requested segment, most errors first. With `filter[segment_only]`, only the users of each requested
+            segment.
+          items:
+            $ref: "#/components/schemas/IssueImpactedUser"
+          type: array
+      required:
+        - distinct_count
+        - error_count
+        - segments
+        - segments_unavailable
+        - users
+        - truncated
+      type: object
+    IssueImpactedUsersResponse:
+      description: Response containing the users affected by an error tracking issue.
+      properties:
+        data:
+          $ref: "#/components/schemas/IssueImpactedUsers"
+        meta:
+          $ref: "#/components/schemas/IssueImpactedMeta"
+      required:
+        - data
+        - meta
+      type: object
+    IssueImpactedUsersType:
+      description: Type of the object.
+      enum: ["error_tracking_issue_impacted_users"]
+      example: "error_tracking_issue_impacted_users"
+      type: string
+      x-enum-varnames:
+        - ERROR_TRACKING_ISSUE_IMPACTED_USERS
     IssueIncluded:
       description: An array of related resources, returned when the `include` query parameter is used.
       oneOf:
@@ -210271,6 +210610,173 @@ paths:
       tags:
         - Error Tracking
       x-menu-order: 6
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+  /api/v2/error-tracking/issues/{issue_id}/impact/accounts:
+    get:
+      description: |-
+        Get the accounts affected by an issue over a time window, most errors first, and the impact on the requested
+        Product Analytics account segments.
+        Returns 400 for a missing or invalid time window, or an invalid filter or `page[size]`. Returns 403 if the
+        caller lacks the `error_tracking_read` or `rum_apps_read` permission, or does not have access to the issue's
+        data. Returns 404 if the issue doesn't exist.
+      operationId: GetErrorTrackingIssueImpactedAccounts
+      parameters:
+        - $ref: "#/components/parameters/IssueIDPathParameter"
+        - $ref: "#/components/parameters/GetIssueImpactFromParameter"
+        - $ref: "#/components/parameters/GetIssueImpactToParameter"
+        - $ref: "#/components/parameters/GetErrorTrackingIssueImpactedQueryParameter"
+        - $ref: "#/components/parameters/GetErrorTrackingIssueImpactedSegmentIDsParameter"
+        - $ref: "#/components/parameters/GetErrorTrackingIssueImpactedSegmentNamesParameter"
+        - $ref: "#/components/parameters/GetErrorTrackingIssueImpactedSegmentOnlyParameter"
+        - $ref: "#/components/parameters/GetErrorTrackingIssueImpactedPageSizeParameter"
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        accounts:
+                          - error_count: 109099
+                            id: acc-7
+                            name: Acme
+                            segment_ids: []
+                          - error_count: 2
+                            id: acc-9
+                            name: Globex
+                            segment_ids:
+                              - 156254e8-738e-4b28-bda0-acbb2cba7592
+                        distinct_count: 2
+                        error_count: 109101
+                        segments:
+                          - distinct_count: 1
+                            error_count: 2
+                            id: 156254e8-738e-4b28-bda0-acbb2cba7592
+                            name: VIP Customers
+                        segments_unavailable: false
+                        truncated: false
+                      id: c1726a66-1f64-11ee-b338-da7ad0900002
+                      type: error_tracking_issue_impacted_accounts
+                    meta:
+                      page:
+                        total_filtered_count: 2
+              schema:
+                $ref: "#/components/schemas/IssueImpactedAccountsResponse"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "401":
+          $ref: "#/components/responses/UnauthorizedResponse"
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - error_tracking_read
+            - rum_apps_read
+      summary: Get the accounts affected by an issue
+      tags:
+        - Error Tracking
+      x-menu-order: 12
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+  /api/v2/error-tracking/issues/{issue_id}/impact/users:
+    get:
+      description: |-
+        Get the users affected by an issue over a time window, most errors first, and the impact on the requested
+        Product Analytics user segments.
+        Returns 400 for a missing or invalid time window, or an invalid filter or `page[size]`. Returns 403 if the
+        caller lacks the `error_tracking_read` or `rum_apps_read` permission, or does not have access to the issue's
+        data. Returns 404 if the issue doesn't exist.
+      operationId: GetErrorTrackingIssueImpactedUsers
+      parameters:
+        - $ref: "#/components/parameters/IssueIDPathParameter"
+        - $ref: "#/components/parameters/GetIssueImpactFromParameter"
+        - $ref: "#/components/parameters/GetIssueImpactToParameter"
+        - $ref: "#/components/parameters/GetErrorTrackingIssueImpactedQueryParameter"
+        - $ref: "#/components/parameters/GetErrorTrackingIssueImpactedSegmentIDsParameter"
+        - $ref: "#/components/parameters/GetErrorTrackingIssueImpactedSegmentNamesParameter"
+        - $ref: "#/components/parameters/GetErrorTrackingIssueImpactedSegmentOnlyParameter"
+        - $ref: "#/components/parameters/GetErrorTrackingIssueImpactedPageSizeParameter"
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        distinct_count: 1
+                        error_count: 109099
+                        segments: []
+                        segments_unavailable: false
+                        truncated: false
+                        users:
+                          - error_count: 109099
+                            id: "422139"
+                            name: Jane Doe
+                            segment_ids: []
+                      id: c1726a66-1f64-11ee-b338-da7ad0900002
+                      type: error_tracking_issue_impacted_users
+                    meta:
+                      page:
+                        total_filtered_count: 1
+              schema:
+                $ref: "#/components/schemas/IssueImpactedUsersResponse"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "401":
+          $ref: "#/components/responses/UnauthorizedResponse"
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - error_tracking_read
+            - rum_apps_read
+      summary: Get the users affected by an issue
+      tags:
+        - Error Tracking
+      x-menu-order: 13
       x-unstable: |-
         **Note**: This endpoint is in preview and is subject to change.
   /api/v2/error-tracking/issues/{issue_id}/snooze:
