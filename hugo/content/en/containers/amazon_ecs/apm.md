@@ -420,7 +420,7 @@ When using IMDSv2, the equivalent `entryPoint` configuration looks like the foll
 
 ### Containers with a fixed or custom entry point
 
-The language-specific `entryPoint` examples replace your container image's entry point. Your image's `ENTRYPOINT` might run a custom script that you cannot replace, such as a script that configures your application or starts other processes. In that case, use one of these options.
+If your container image's `ENTRYPOINT` runs a custom script that you cannot replace, use one of these options to connect your application to the Agent.
 
 #### Use UDS (recommended)
 
@@ -438,7 +438,14 @@ export DD_AGENT_HOST=$(curl -s http://169.254.169.254/latest/meta-data/local-ipv
 exec "$@"
 ```
 
-If your instances require IMDSv2, use the token-based request from the [IMDSv2](#imdsv2) example. For PHP-FPM with `clear_env=on`, also set `env[DD_AGENT_HOST] = $DD_AGENT_HOST` in the pool workers file `www.conf`.
+If your instances require IMDSv2, request a token first:
+
+```shell
+TOKEN=$(curl -s -X PUT "http://169.254.169.254/latest/api/token" -H "X-aws-ec2-metadata-token-ttl-seconds: 21600")
+export DD_AGENT_HOST=$(curl -s -H "X-aws-ec2-metadata-token: $TOKEN" http://169.254.169.254/latest/meta-data/local-ipv4)
+```
+
+For PHP-FPM with `clear_env=on`, also set `env[DD_AGENT_HOST] = $DD_AGENT_HOST` in the pool workers file `www.conf`.
 
 #### Wrap the existing entry point
 
