@@ -12,9 +12,9 @@ further_reading:
 
 ## Overview
 
-Change Tracking collects the changes happening across your systems, such as code deployments, feature flag flips, and infrastructure and configuration edits. It shows these changes alongside your telemetry, so when something breaks, you can find the change behind it and fix it faster. The following monitor status page shows changes on a timeline above the alert graph.
+Change Tracking collects the changes happening across your systems, such as code deployments, feature flag changes, and infrastructure and configuration edits. It shows these changes alongside your telemetry, so when something breaks, you can find the change behind it and fix it faster. The following monitor status page shows changes on a timeline above the alert graph.
 
-{{< img src="/change_tracking/change-tracking-overview-monitor-status.png" alt="A monitor status page with deployments on a change timeline above the alert graph" style="width:100%;" >}}
+{{< img src="/change_tracking/change-tracking-overview-monitor-status.png" alt="A monitor status page with deployments on a change timeline above the alert graph." style="width:100%;" >}}
 
 With Change Tracking, you can:
 
