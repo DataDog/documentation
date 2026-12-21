@@ -952,6 +952,8 @@ The [full configuration files][5] also show how to replace groups of container t
 
 ### OTLP HTTP exporter
 
+{{< site-region region="gov,gov2" >}}<div class="alert alert-warning">Sending traces from a self-managed OpenTelemetry Collector with the OTLP HTTP exporter is not available for {{< region-param key="dd_site_name" >}}.</div>{{< /site-region >}}
+
 The `otlp_http` exporter sends telemetry data to Datadog's OTLP intake endpoints. Key configuration details:
 
 - **Endpoint**: `https://otlp.<YOUR_DD_SITE>` for traces, logs, and metrics.

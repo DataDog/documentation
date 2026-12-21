@@ -49,7 +49,7 @@ export OTEL_EXPORTER_OTLP_HEADERS=dd-api-key=<DATADOG_API_KEY>,compute_stats=tru
 The rest of the configuration stays the same, including `OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE=delta` and, for DDOT SDKs, `OTEL_TRACES_SPAN_METRICS_ENABLED=false`. Without a Datadog Agent, the DDOT SDK logs failed connections to `localhost:8126`. They don't affect the OTLP export: they mean that the [add-ons that need the Datadog Agent][16], such as Live Debugger and Continuous Profiler, are off.
 
 - **One endpoint for the three signals**: The OpenTelemetry SDK appends `/v1/traces`, `/v1/metrics`, and `/v1/logs` to `OTEL_EXPORTER_OTLP_ENDPOINT`.
-- **`compute_stats=true`**: The traces intake computes the APM RED metrics (requests, errors, and duration), which the Datadog documentation calls [trace metrics][6]. Without it, the APM service pages have no RED metrics. The metrics and logs intakes ignore it, so one header value serves the three signals.
+- **`compute_stats=true`**: The traces intake computes the APM RED metrics (also known as [trace metrics][6]). Without it, the APM service pages have no RED metrics. The metrics and logs intakes ignore it, so one header value serves the three signals.
 - **Delta temporality**: The metrics intake drops cumulative monotonic sums and histograms. See [Configure delta temporality][7].
 - **The API key**: Treat the whole `OTEL_EXPORTER_OTLP_HEADERS` value as a secret. Read it from your platform's secret store, and keep it out of source control and images.
 

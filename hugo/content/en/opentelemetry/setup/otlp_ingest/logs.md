@@ -18,11 +18,7 @@ further_reading:
 
 ## Overview
 
-Datadog's OpenTelemetry Protocol (OTLP) logs intake API endpoint allows applications, managed platforms, and OpenTelemetry Collectors to send logs to Datadog over OTLP HTTP.
-
-Use the direct configuration on this page when you need to send logs without the [Datadog Agent][2] or an OpenTelemetry Collector. For production Collector deployments, use [Set Up the OpenTelemetry Collector][1].
-
-<div class="alert alert-info">If you are sending logs from a managed platform (Cloudflare, Vercel, Heroku, and others), see <a href="/opentelemetry/setup/otlp_ingest/managed_platforms/">Managed platforms</a> for the correct endpoint configuration.</div>
+This page covers what's specific to the Datadog OTLP logs intake endpoint, {{< region-param key="otlp_logs_endpoint" code="true" >}}: log processing and troubleshooting. To choose between an OpenTelemetry Collector and sending directly, and to configure traces, metrics, and logs at once, see [Direct OTLP Ingest][13].
 
 ## Configuration
 
@@ -30,25 +26,15 @@ To send OTLP data to the Datadog OTLP logs intake endpoint, use the OTLP HTTP Pr
 
 #### Configure the OpenTelemetry SDK with environment variables
 
-Configure the OpenTelemetry SDK with the standard OpenTelemetry environment variables. They work with DDOT SDKs and upstream OpenTelemetry SDKs, whether the [OpenTelemetry Operator injects the SDK][4] or you [add the SDK to the application yourself][5]. To send traces, metrics, and logs together with one endpoint and one header value, see [Send traces, metrics, and logs from an OpenTelemetry SDK][6].
-
-To send logs to the Datadog OTLP logs intake endpoint, set:
-
-```shell
-export OTEL_EXPORTER_OTLP_LOGS_PROTOCOL="http/protobuf"
-export OTEL_EXPORTER_OTLP_LOGS_ENDPOINT="{{< region-param key="otlp_logs_endpoint" >}}"
-export OTEL_EXPORTER_OTLP_LOGS_HEADERS="dd-api-key=${DD_API_KEY}"
-```
+Datadog recommends configuring traces, metrics, and logs at once, with one endpoint and one header value for the three signals. See [Send traces, metrics, and logs from an OpenTelemetry SDK][6]. These standard OpenTelemetry environment variables work with DDOT SDKs and upstream OpenTelemetry SDKs.
 
 The logs that an OpenTelemetry SDK exports depend on the language and the SDK. For example, the DDOT SDKs for Java, Node.js, and Go export only the logs of the OpenTelemetry Logs API, not the logs of logging libraries such as Logback or pino. See [Language specifics][7].
 
+For advanced use cases, such as sending only logs to Datadog, use the per-signal variables: `OTEL_EXPORTER_OTLP_LOGS_ENDPOINT`, set to {{< region-param key="otlp_logs_endpoint" code="true" >}}, and `OTEL_EXPORTER_OTLP_LOGS_HEADERS`. A per-signal variable replaces the global one for that signal, so repeat `dd-api-key` in `OTEL_EXPORTER_OTLP_LOGS_HEADERS`.
+
 #### SDKs set up in code
 
-If your application sets up the OpenTelemetry SDK in code, leave the endpoint and headers out of the code, so that the OpenTelemetry SDK reads the environment variables above. For the setup of each language, including the upstream OpenTelemetry SDK for Go set up in code, see [Manually managed SDKs][8].
-
-## OpenTelemetry Collector
-
-To send logs through an OpenTelemetry Collector, use the [DDOT Collector][9] or the [recommended upstream OpenTelemetry Collector setup][1]. For a Collector distribution that doesn't include all the components of the recommended setup, see the [OTLP HTTP exporter][10] configuration.
+If your application sets up the OpenTelemetry SDK in code, leave the endpoint and headers out of the code, so that the OpenTelemetry SDK reads the environment variables. For the setup of each language, including the upstream OpenTelemetry SDK for Go set up in code, see [Manually managed SDKs][8].
 
 ## Configure log processing (optional)
 
@@ -88,13 +74,8 @@ If you receive a `403 Forbidden` error when sending logs to the Datadog OTLP log
 
 {{< partial name="whats-next/whats-next.html" >}}
 
-[1]: /opentelemetry/setup/collector_exporter/
-[2]: /opentelemetry/otlp_ingest_in_the_agent/
-[4]: /opentelemetry/instrument/automatic_injection/?tab=ddot
-[5]: /opentelemetry/instrument/manually_managed_sdks/?tab=ddotrecommended
 [6]: /opentelemetry/setup/otlp_ingest/#send-traces-metrics-and-logs-from-an-opentelemetry-sdk
 [7]: /opentelemetry/instrument/manually_managed_sdks/send_directly/#language-specifics
 [8]: /opentelemetry/instrument/manually_managed_sdks/?tab=ddotrecommended#choose-your-language
-[9]: /opentelemetry/setup/ddot_collector/
-[10]: /opentelemetry/setup/collector_exporter/#otlp-http-exporter
 [11]: /opentelemetry/setup/collector_exporter/#dd-otel-log-config-header
+[13]: /opentelemetry/setup/otlp_ingest/
