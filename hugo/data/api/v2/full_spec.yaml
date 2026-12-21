@@ -231509,27 +231509,6 @@ paths:
         **Note**: This endpoint is in public beta.
         If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
   /api/v2/incidents/config/global/incident-handles:
-    delete:
-      description: Delete a global incident handle.
-      operationId: DeleteGlobalIncidentHandle
-      responses:
-        "204":
-          description: No Content
-        "400":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/JSONAPIErrorResponse"
-          description: Bad Request
-        "429":
-          $ref: "#/components/responses/TooManyRequestsResponse"
-      summary: Delete global incident handle
-      tags:
-        - Incidents
-      x-menu-order: 43
-      x-unstable: |-
-        **Note**: This endpoint is in public beta and is subject to change.
-        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
     get:
       description: Retrieve a list of global incident handles.
       operationId: ListGlobalIncidentHandles
@@ -231717,6 +231696,43 @@ paths:
       tags:
         - Incidents
       x-menu-order: 42
+      x-unstable: |-
+        **Note**: This endpoint is in public beta and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+  /api/v2/incidents/config/global/incident-handles/{incident_handle_id}:
+    delete:
+      description: Delete a global incident handle.
+      operationId: DeleteGlobalIncidentHandle
+      parameters:
+        - description: The ID of the incident handle.
+          in: path
+          name: incident_handle_id
+          required: true
+          schema:
+            example: b2494081-cdf0-4205-b366-4e1dd4fdf0bf
+            format: uuid
+            type: string
+      responses:
+        "204":
+          description: No Content
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      summary: Delete global incident handle
+      tags:
+        - Incidents
+      x-menu-order: 43
       x-unstable: |-
         **Note**: This endpoint is in public beta and is subject to change.
         If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
