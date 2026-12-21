@@ -2845,9 +2845,7 @@ Creates a copy of a notebook, including its content, time frame, template variab
 - Make a copy of notebook 12345678 for this week's review.
 - Create a private copy of the incident response template notebook.
 
-<!-- vale Datadog.headings = NO -->
-## Notebooks Folders
-<!-- vale Datadog.headings = YES -->
+## Notebooks folders
 
 Tools for organizing notebooks and nested folders with [notebook folders][155]. These tools use the `notebooks` toolset.
 
