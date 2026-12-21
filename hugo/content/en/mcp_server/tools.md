@@ -2895,7 +2895,7 @@ Removes selected notebooks or subfolders from a folder without deleting them. A 
 ### `delete_datadog_folder`
 *Toolset: **notebooks***\
 *Permissions Required: `Notebooks Read` and `Notebooks Write`*\
-Deletes a folder without deleting its notebooks or subfolders. Unlike deletion in the UI, this tool does not move the folder's contents to its parent. Notebooks become unfiled. Subfolders keep their contents and become top-level folders. The tool asks for confirmation before deletion.
+Deletes a folder without deleting its notebooks or subfolders. Unlike the default deletion flow in the UI, this tool does not move the folder's contents to its parent. Notebooks become unfiled. Subfolders keep their contents and become top-level folders. The tool asks for confirmation before deletion.
 
 - Delete the Deprecated runbooks folder without deleting its notebooks.
 - Delete folder abc12345-ab12-ab12-ab12-abcdef123456.
