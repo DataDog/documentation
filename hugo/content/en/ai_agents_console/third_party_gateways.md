@@ -122,7 +122,7 @@ Requires Kong Gateway 3.16 or later.
 
    On OpenAI routes, set `header_name: Authorization` and `header_value: Bearer <OPENAI_API_KEY>`.
 
-   Optionally, set `log_payloads: true` to send prompts and responses to Datadog. Without it, Agent Console prices Anthropic cached input tokens as uncached input.
+   To classify turns, also set `log_payloads: true`, which sends prompts and responses to Datadog. Without it, Agent Console reports sessions and cost but doesn't classify turns, and prices Anthropic cached input tokens as uncached input.
 
    For Codex, set `strip_path: true` on the route that serves the OpenAI Responses API.
 
@@ -148,16 +148,39 @@ Requires Kong Gateway 3.16 or later.
 
    Create a [consumer][303] for each developer with their email address as its `username` and two key credentials: `<KEY>` and `Bearer <KEY>`. Developers use `<KEY>` as their coding agent's API key.
 
-5. Add a [Pre-Function plugin][304] to your AI routes with the following Lua code in `config.log`:
+5. Add a [Pre-Function plugin][304] to your AI routes. It sets the developer's email and copies the coding agent's session headers onto the model call's span, so Agent Console can group calls into turns. Put the following Lua code in `config.access`:
+
+   ```lua
+   local names = {
+     "user-agent",
+     "x-claude-code-session-id", "x-claude-code-agent-id", "x-claude-code-request-class",
+     "x-codex-turn-metadata", "x-openai-subagent",
+     "x-session-id", "x-session-affinity", "session-id", "session_id",
+   }
+   local headers = {}
+   for _, name in ipairs(names) do
+     local value = kong.request.get_header(name)
+     if value then headers[name] = value end
+   end
+   kong.ctx.shared.agent_console_headers = headers
+   ```
+
+   And the following in `config.log`:
 
    ```lua
    local consumer = kong.client.get_consumer()
+   local headers = kong.ctx.shared.agent_console_headers or {}
    kong.tracing.process_span(function(span)
-     if consumer and span.attributes and span.attributes["gen_ai.operation.name"] then
-       span:set_attribute("user.email", consumer.username)
+     if span.attributes and span.attributes["gen_ai.operation.name"] then
+       if consumer then span:set_attribute("user.email", consumer.username) end
+       for name, value in pairs(headers) do
+         span:set_attribute("http.request.header." .. name, value)
+       end
      end
    end)
    ```
+
+   The plugin copies only the listed headers. It never copies provider API keys or Kong keys.
 
 [301]: https://developer.konghq.com/plugins/opentelemetry/
 [302]: https://developer.konghq.com/plugins/key-auth/
@@ -208,7 +231,9 @@ Requires Kong Gateway 3.16 or later.
 
 ## Sessions
 
-Kong traffic isn't grouped into turns. For the other gateways, Claude Code, Codex, and OpenCode send a session by default. For Pi, set the model's `compat.sendSessionAffinityHeaders` setting to `true` in Pi's `models.json`. For other clients, send an `x-session-id` header (with Cloudflare, a `session_id` key in `cf-aig-metadata`).
+Claude Code, Codex, and OpenCode send a session by default. For Pi, set the model's `compat.sendSessionAffinityHeaders` setting to `true` in Pi's `models.json`. For other clients, send an `x-session-id` header (with Cloudflare, a `session_id` key in `cf-aig-metadata`).
+
+With Kong, the Pre-Function plugin in step 5 copies these headers, so developers change nothing else. Kong doesn't log Codex prompts on the OpenAI Responses API route, so Codex traffic through Kong is grouped into sessions with cost, but its turns aren't classified.
 
 ## Validate your data
 
