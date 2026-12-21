@@ -28,9 +28,13 @@ Datadog's [GPU Monitoring][1] helps you understand and optimize the performance,
 
 GPU Monitoring supports fleets deployed across the major cloud providers (AWS, GCP, Azure, Oracle Cloud), on-premises, or through GPU-as-a-Service platforms such as CoreWeave and Lambda Labs. You don't need to manually set up individual vendor tools such as NVIDIA's DCGM.
 
-You can access insights into your GPU fleet by deploying the Datadog Agent on your GPU-accelerated hosts. For setup instructions, see [Set up GPU Monitoring][2].
+You can access insights into your GPU fleet by deploying the Datadog Agent on your GPU-accelerated hosts. For setup instructions, see [Set up GPU Monitoring][2]. To trace your GPU workloads, enable [continuous tracing][4] in the same Agent configuration.
 
 ## Key capabilities
+
+The [Summary page][5] shows your GPU fleet at a glance: total, active, and effective devices, and where GPU cores sit idle or underused.
+
+{{< img src="gpu_monitoring/funnel-3.png" alt="Funnel visualization titled 'Your GPU fleet at a glance.' Displays total, active, and effective devices. Highlights underutilized GPU cores and idle devices." style="width:100%;" >}}
 
 ### Capacity plan with confidence
 
@@ -40,8 +44,6 @@ You can access insights into your GPU fleet by deploying the Datadog Agent on yo
 
 View your entire fleet's size and spend across hyperscalers, on-premises, and neocloud providers.
 
-{{< img src="gpu_monitoring/funnel-3.png" alt="Funnel visualization titled 'Your GPU fleet at a glance.' Displays total, active, and effective devices. Highlights underutilized GPU cores and idle devices." style="width:100%;" >}}
-
 - Attribute GPU usage and quotas by team, service, or any tag to allocate capacity more fairly across teams and distinguish capacity shortages from inefficiencies.
 - Identify resource contention and forecast demand for each GPU type to shorten procurement cycles and make spend more predictable.
 - Diagnose why workloads are delayed or evicted.
@@ -50,15 +52,15 @@ View your entire fleet's size and spend across hyperscalers, on-premises, and ne
 
 ### Maximize AI workload throughput
 
-{{< callout btn_hidden="true" >}}
-[Training](/gpu_monitoring/training) and [Inference](/gpu_monitoring/inference) in GPU Monitoring are in Early Access Preview. To request access, complete the form on each page.
+{{< callout url="https://www.datadoghq.com/product-preview/gpu-monitoring-training-obs/" >}}
+[Training][3] in GPU Monitoring is in Early Access Preview. Complete the form to request access.
 {{< /callout >}}
 
 Analyze trends in GPU resources and metrics (including GPU utilization, power, and memory) by host, node, or pod over time to understand how your devices affect model and application performance.
 
 - Troubleshoot stalled workloads with shared context for both platform and ML teams instead of switching between siloed tools.
 - Identify whether workload slowdowns are caused by unhealthy hardware, communication bottlenecks, memory bandwidth limitations, or scheduling issues.
-- Detect bottlenecks in your training and inference workloads with lightweight, continuous tracing.
+- Detect bottlenecks in your training and inference workloads with lightweight [continuous tracing][4].
 - Discover recommendations on the optimizations that produce the largest throughput improvements.
 
 {{< img src="gpu_monitoring/training-page.png" alt="GPU Monitoring Training page showing run insights, a bar graph of runs over time, and a list of training runs." style="width:100%;" >}}
@@ -99,3 +101,6 @@ See [Set up GPU Monitoring][2] for instructions on how to set up Datadog's GPU M
 
 [1]: https://app.datadoghq.com/gpu-monitoring
 [2]: /gpu_monitoring/setup
+[3]: /gpu_monitoring/training
+[4]: /gpu_monitoring/tracing
+[5]: /gpu_monitoring/summary

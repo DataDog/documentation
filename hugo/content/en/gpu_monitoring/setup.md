@@ -12,9 +12,9 @@ further_reading:
   text: "Optimize and troubleshoot AI infrastructure with Datadog GPU Monitoring"
 ---
 
-This page provides instructions on setting up Datadog's GPU Monitoring on your infrastructure. Follow the configuration instructions that match your operating environment below.
+This page explains how to set up Datadog GPU Monitoring on your infrastructure. Follow the instructions that match your environment. To also trace your GPU workloads, enable [GPU tracing][16] in the same Agent configuration.
 
-### Prerequisites
+## Prerequisites
 
 To begin using Datadog's GPU Monitoring, your environment must meet the following criteria:
 
@@ -24,7 +24,7 @@ To begin using Datadog's GPU Monitoring, your environment must meet the followin
   - [Install the Datadog Agent on non-containerized Linux][8]
 - The NVIDIA drivers are installed on the hosts. If using Kubernetes, the NVIDIA device plugin for Kubernetes is installed ([directly][3], or through [NVIDIA GPU Operator][4]). If your GPUs are allocated through Dynamic Resource Allocation (DRA) instead, also follow [Set Up GPU Monitoring with Dynamic Resource Allocation][15].
 
-#### Minimum version requirements
+### Minimum version requirements
 
 - **Datadog Agent**: v7.80
   - (Preferred version: the [most recent Agent version][2]). Datadog advises against using v7.82.0 to avoid a bug that causes unexpected kernel panics.
@@ -42,13 +42,28 @@ If using Google Kubernetes Engine (GKE) with Container-Optimized OS (COS) nodes,
 - [**Datadog Operator**][5]: version 1.29, _or_ [**Datadog Helm chart**][6]: version 3.231.4
 - The GKE COS [provider][14] is set, as shown in the GKE examples on this page. This setting mounts the NVIDIA driver libraries that GKE installs on COS nodes into the Agent containers.
 
-## Setting up GPU Monitoring
+### Requirements by feature
 
-Configuring GPU Monitoring does not require DCGM. You need to opt-in to the collection of GPU Monitoring metrics at the Agent. Setup depends on your environment: non-Kubernetes/uniform, Kubernetes cluster, or mixed cluster.
+Some GPU Monitoring features need more recent versions than the minimums above:
+
+| Feature | Datadog Agent | Datadog Cluster Agent | Other requirements |
+|---|---|---|---|
+| Fleet metrics ([Summary][17], [Explorer][18]) | 7.80 | Not required | |
+| [Capacity Planning][19] | 7.84.1 | 7.84.1 | |
+| [Inference][20] | 7.85.0 | | |
+| [Benchmarks][21] | | 7.85 | |
+| [Continuous Tracing][16] | | 7.85.0 | Helm chart 3.281.0 for the `gpuMonitoring.tracing` setting. Datadog C SDK 0.36.0, or 0.46.0 for tracing modes. |
+| [Dynamic Resource Allocation][15] | 7.85.4 | 7.85.4 | Datadog Operator 1.33.0, or Helm chart 3.266.0 |
+
+<!-- TODO(eng): confirm Cluster Agent requirements for Inference and Benchmarks, and whether Capacity Planning still needs 7.84.1. -->
+
+## Set up GPU Monitoring
+
+GPU Monitoring does not require DCGM. Enable the collection of GPU Monitoring metrics in the Agent configuration. Setup depends on your environment: non-Kubernetes/uniform, Kubernetes cluster, or mixed cluster.
 
 The core Agent collects standard NVIDIA GPU metrics, such as temperature and memory usage, through NVIDIA Management Library (NVML). The System Probe GPU Monitoring module supports GPU device permission patching on GKE and collects some advanced NVLink metrics.
 
-After you've enabled the collection of GPU Monitoring metrics, you can opt-in to enable several integrations for more advanced insights:
+After you enable the collection of GPU Monitoring metrics, enable the following integrations for more insights:
 - For cloud costs and cloud instance-type information: enable the [AWS][9], [Google Cloud][10], [Azure][11], or [Oracle][12] cloud integrations in your Datadog UI.
 - For process-level insights, set up Datadog's [Live Processes][13].
 
@@ -75,6 +90,9 @@ The following instructions are the basic steps to set up GPU Monitoring in the f
    `gpu.requiredRuntimeClassName:<runtime-name>`
    : _Optional_. Specifies the container runtime for pods that need access to GPU devices, for example: `nvidia`, `nvidia-cdi`, `nvidia-legacy`. The default value is `nvidia`, as that is the default runtime defined by the NVIDIA GPU Operator. In EKS, Oracle Cloud, and GKE with GKE-managed GPU drivers, this value should be set to the empty string as the default runtime class already allows GPU device access.
 
+   `override.clusterAgent.env` with `DD_GPU_TRACING_ENABLED: "true"`
+   : _Optional_. Enables [GPU tracing][4] for the workloads you label, in the same configuration. Requires Cluster Agent 7.85.0 or later.
+
    If the GKE nodes use Container-Optimized OS, also add the following [provider][3] annotation to the `DatadogAgent` metadata:
 
    `agent.datadoghq.com/cluster-provider: gke-cos`
@@ -96,6 +114,11 @@ The following instructions are the basic steps to set up GPU Monitoring in the f
          privilegedMode: true # Required for GKE
          patchCgroupPermissions: true # Only for GKE
          requiredRuntimeClassName: "" # Only for AWS EKS, Oracle Cloud, or GKE-managed GPU drivers
+     override:
+       clusterAgent:
+         env:
+           - name: DD_GPU_TRACING_ENABLED # Optional: GPU tracing
+             value: "true"
    ```
 
 3. Apply your changes and restart the Datadog Agent.
@@ -103,6 +126,7 @@ The following instructions are the basic steps to set up GPU Monitoring in the f
 [1]: /containers/kubernetes/installation/?tab=datadogoperator
 [2]: https://github.com/DataDog/datadog-agent/releases
 [3]: /containers/datadog_operator/providers/#on-a-datadogagent
+[4]: /gpu_monitoring/tracing/
 
 {{% /tab %}}
 
@@ -123,6 +147,9 @@ The following instructions are the basic steps to set up GPU Monitoring in the f
    `gpuMonitoring.runtimeClassName:<runtime-name>`
    : _Optional_. Specifies the container runtime for pods that need access to GPU devices, for example: `nvidia`, `nvidia-cdi`, `nvidia-legacy`. The default value is `nvidia`, as that is the default runtime defined by the NVIDIA GPU Operator. In EKS, Oracle Cloud, and GKE with GKE-managed GPU drivers, this value should be set to the empty string as the default runtime class already allows GPU device access.
 
+   `gpuMonitoring.tracing.enabled: true`
+   : _Optional_. Enables [GPU tracing][3] for the workloads you label, in the same configuration. Requires Helm chart 3.281.0 and Cluster Agent 7.85.0 or later.
+
    `providers.gke.cos: true`
    : _Only for GKE with Container-Optimized OS nodes_. Mounts the NVIDIA driver libraries from the COS host into the Agent containers.
 
@@ -135,6 +162,8 @@ The following instructions are the basic steps to set up GPU Monitoring in the f
        privilegedMode: true        # Required for GKE
        configureCgroupPerms: true  # Only for GKE
        runtimeClassName: ""        # Only for AWS EKS, Oracle Cloud, or GKE-managed GPU drivers
+       tracing:
+         enabled: true             # Optional: GPU tracing
 
    providers:
      gke:
@@ -145,6 +174,7 @@ The following instructions are the basic steps to set up GPU Monitoring in the f
 
 [1]: /containers/kubernetes/installation/?tab=helm
 [2]: https://github.com/DataDog/datadog-agent/releases
+[3]: /gpu_monitoring/tracing/
 
 {{% /tab %}}
 
@@ -217,17 +247,22 @@ Enable the GPU check in the core Agent to collect standard NVIDIA GPU metrics on
 
 3. In [Metrics Explorer][16], filter to the host and confirm that a standard GPU metric, such as `gpu.device.total`, has recent datapoints.
 
+To install the Agent, enable GPU Monitoring, and enable GPU tracing with one command on Slurm or other Linux hosts, see [Continuous Tracing][17].
+
 [16]: /metrics/explorer/
+[17]: /gpu_monitoring/tracing/?tab=slurm
 
 {{% /tab %}}
 
 {{< /tabs >}}
 
-## Set up GPU Monitoring on a mixed Kubernetes cluster
+### Set up GPU Monitoring on a mixed Kubernetes cluster
 
 In a mixed Kubernetes cluster, some nodes have GPU devices while others do not. Two separate DaemonSets are required: one for the runtime class in GPU nodes, and another for non-GPU nodes. This split is due to runtime class requirements for the NVIDIA device plugin for Kubernetes.
 
-The recommended method is the Datadog Operator, version 1.20 or greater. This version provides features that make setup easier. For compatibility, instructions are also provided for Helm installations and older Datadog Operator versions.
+The recommended method is the Datadog Operator, version 1.20 or later. For compatibility, instructions are also provided for Helm installations and older Datadog Operator versions.
+
+To enable [GPU tracing][16] on a mixed cluster, set it where the Cluster Agent is configured: in the `DatadogAgent` resource (not in the Datadog Agent Profile), or in the Helm release that deploys the Cluster Agent (`datadog-values.yaml`).
 
 {{< tabs >}}
 {{% tab "Datadog Operator (1.20 or greater)" %}}
@@ -279,7 +314,7 @@ To set up GPU Monitoring on a mixed cluster, use the Operator's [Agent Profiles]
 
 4. Create a [Datadog Agent Profile][2] that targets GPU nodes and enables GPU Monitoring on these targeted nodes.
 
-   In the following example, the `profileNodeAffinity` selector is targeting nodes with the label [`nvidia.com/gpu.present=true`][3], because this label is commonly present on nodes with the NVIDIA GPU Operator. You may use another label if you wish.
+   In the following example, the `profileNodeAffinity` selector is targeting nodes with the label `nvidia.com/gpu.present=true`, because this label is commonly present on nodes with the NVIDIA GPU Operator. You can use another label.
 
    ```yaml
    apiVersion: datadoghq.com/v1alpha1
@@ -363,7 +398,7 @@ To set up GPU Monitoring on a mixed cluster, use the Operator's [Agent Profiles]
 
 3. Create a [Datadog Agent Profile][2] that targets GPU nodes and enables GPU Monitoring on these targeted nodes.
 
-   In the following example, the `profileNodeAffinity` selector is targeting nodes with the label [`nvidia.com/gpu.present=true`][3], because this label is commonly present on nodes with the NVIDIA GPU Operator. You may use another label if you wish.
+   In the following example, the `profileNodeAffinity` selector is targeting nodes with the label `nvidia.com/gpu.present=true`, because this label is commonly present on nodes with the NVIDIA GPU Operator. You can use another label.
 
    ```yaml
    apiVersion: datadoghq.com/v1alpha1
@@ -414,7 +449,7 @@ To set up GPU Monitoring on a mixed cluster with Helm, create two Helm deploymen
 
 2. Modify your `datadog-values.yaml` configuration file to target non-GPU nodes.
 
-   The following example targets nodes that do **not** have the label `nvidia.com/gpu.present=true`, because this label is commonly present on nodes with the NVIDIA GPU Operator. If you wish, you may use another label to exclude GPU nodes.
+   The following example targets nodes that do **not** have the label `nvidia.com/gpu.present=true`, because this label is commonly present on nodes with the NVIDIA GPU Operator. You can use another label to exclude GPU nodes.
 
    ```yaml
    agents:
@@ -451,7 +486,7 @@ To set up GPU Monitoring on a mixed cluster with Helm, create two Helm deploymen
 
    Example `datadog-gpu-values.yaml`:
 
-   ```
+   ```yaml
    # GPU-specific datadog-gpu-values.yaml (for GPU nodes)
    datadog:
      kubeStateMetricsEnabled: false # Disabled, as you're joining an existing Cluster Agent
@@ -486,16 +521,16 @@ To set up GPU Monitoring on a mixed cluster with Helm, create two Helm deploymen
        datadogMetrics: false
    ```
 
-4. Deploy the Helm chart with your modified `datadog-values.yaml`.
+4. Upgrade your existing Helm release with the modified `datadog-values.yaml`.
 
    ```shell
-   helm install -f datadog-values.yaml datadog datadog
+   helm upgrade -f datadog-values.yaml <RELEASE_NAME> datadog/datadog
    ```
 
-5. Deploy the Helm chart again with GPU-specific overrides.
+5. Install a second Helm release for GPU nodes, with GPU-specific overrides.
 
    ```shell
-   helm install -f datadog-values.yaml -f datadog-gpu-values.yaml datadog-gpu datadog
+   helm install -f datadog-values.yaml -f datadog-gpu-values.yaml datadog-gpu datadog/datadog
    ```
 [1]: /containers/kubernetes/installation/?tab=helm
 [2]: https://github.com/DataDog/helm-charts/tree/main/charts/datadog#how-to-join-a-cluster-agent-from-another-helm-chart-deployment-linux
@@ -504,7 +539,12 @@ To set up GPU Monitoring on a mixed cluster with Helm, create two Helm deploymen
 {{% /tab %}}
 {{< /tabs >}}
 
-## Further Reading
+## Next steps
+
+1. Open the [GPU Monitoring Summary page][17] and confirm that your GPU devices appear. Metrics can take a few minutes to arrive after the Agent restarts.
+2. To find bottlenecks in your training and inference workloads, enable [Continuous Tracing][16].
+
+## Further reading
 
 {{< partial name="whats-next/whats-next.html" >}}
 
@@ -523,3 +563,9 @@ To set up GPU Monitoring on a mixed cluster with Helm, create two Helm deploymen
 [13]: /infrastructure/process?tab=linuxwindows#installation
 [14]: /containers/datadog_operator/providers/
 [15]: /gpu_monitoring/dra/
+[16]: /gpu_monitoring/tracing/
+[17]: /gpu_monitoring/summary/
+[18]: /gpu_monitoring/explorer/
+[19]: /gpu_monitoring/capacity_planning/
+[20]: /gpu_monitoring/inference/
+[21]: /gpu_monitoring/benchmarks/
