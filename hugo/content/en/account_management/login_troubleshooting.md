@@ -18,7 +18,7 @@ further_reading:
 
 ## Overview
 
-This page provides troubleshooting instructions for common errors when logging in to Datadog. It is for anyone who cannot log in to Datadog and for the Datadog Admins who help them.
+This page provides troubleshooting instructions for common Datadog login errors. It is intended for users who cannot log in and for the Datadog Admins who help them.
 
 For SAML errors, see [SAML Troubleshooting][2]. If you can log in but land in the wrong organization, see [Switching between organizations][3].
 
@@ -28,10 +28,16 @@ Find the error or symptom you see in the following sections, and follow the step
 
 ### "Your account may be in a different region" error
 
-Each Datadog site has its own login page, and an account that exists on one site does not work on another. This error appears when the login page cannot authenticate the credentials. One common cause is signing in on a different site than the one the account belongs to.
+This error appears when the login page cannot authenticate your credentials. A common cause is logging in on a different Datadog site than the one your account belongs to. Each site has its own login page, and an account on one site does not work on another.
 
 1. Choose the site with the site selector on the login page, or go directly to the site's login URL. For the full list of sites, see [Getting Started with Datadog Sites][4].
-2. If the error persists, or you do not know which site your account belongs to, use the all-regions login. The all-regions login is not available for US1-FED. Select the {{< ui >}}Login (all regions){{< /ui >}} link in the error message, or go to the [all-regions login page][1]. Enter your email, then the eight-digit verification code that Datadog emails you, and select your organization.
+2. If the error persists, or you do not know which site your account belongs to, use the all-regions login:
+    1. Select the {{< ui >}}Login (all regions){{< /ui >}} link in the error message, or go to the [all-regions login page][1].
+    1. Enter your email.
+    1. Enter the eight-digit verification code that Datadog emails you.
+    1. Select your organization.
+
+<div class="alert alert-info">The all-regions login is not available for US1-FED.</div>
 
 ### The verification code or password reset email does not arrive
 
@@ -40,7 +46,8 @@ Spam filters or company email filtering can block verification codes and passwor
 - Check your spam or junk folder.
 - Confirm that you entered the email address used for the Datadog account.
 - Ask your company's IT team whether email filtering blocks messages from Datadog. Verification code emails come from `no-reply@dtdg.co`.
-- If the organization requires SSO or Google sign-in, a password reset does not apply. See [A password does not work in an organization that requires SSO or Google sign-in](#a-password-does-not-work-in-an-organization-that-requires-sso-or-google-sign-in).
+
+If the organization requires single sign-on (SSO) or Google sign-in, a password reset does not apply. See <a href="#a-password-does-not-work-in-an-organization-that-requires-sso-or-google-sign-in">A password does not work in an organization that requires SSO or Google sign-in.
 
 ### A password does not work in an organization that requires SSO or Google sign-in
 
@@ -48,7 +55,7 @@ A Datadog Admin can restrict which login methods an organization allows. If only
 
 - Ask your Datadog Admin or IT team which login method the organization uses.
 - On the login page, select {{< ui >}}Using Single Sign-On?{{< /ui >}} for SAML, or {{< ui >}}Sign in with Google{{< /ui >}}.
-- Datadog Admins can review the allowed methods on the [Login Methods][5] page in Organization Settings.
+- Datadog Admins can review the allowed methods on the [Login Methods][5] page in {{< ui >}}Organization Settings{{< /ui >}}.
 
 For SAML errors after you choose single sign-on, see [SAML Troubleshooting][2].
 
@@ -63,7 +70,7 @@ Invites expire, and an account that was never activated or was disabled cannot l
 
 If you do not have access to your authenticator app, select {{< ui >}}Don't have access to your authenticator?{{< /ui >}} during login. You can then use a recovery code or request a one-time recovery link by email. For steps, see [MFA recovery][7] and [MFA rescue][8].
 
-If neither option works, your Datadog Admin or Datadog Support must help you regain access.
+If neither option works, contact your Datadog Admin or [Datadog Support](#contact-datadog-support) to regain access.
 
 ### The login page fails or keeps redirecting in the browser
 
