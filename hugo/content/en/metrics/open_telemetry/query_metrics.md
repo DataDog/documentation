@@ -89,7 +89,7 @@ The Datadog exporter in the OpenTelemetry Collector and the DDOT Collector recor
 - Your applications export metrics with [delta temporality][4], or a `cumulativetodelta` processor runs before the Datadog exporter.
 - Every source exports a given metric at the same whole-second interval, for example `OTEL_METRIC_EXPORT_INTERVAL=10000` on every service.
 
-<div class="alert alert-warning">This feature gate is disabled by default and applies to every delta metric the exporter sends. Datadog stores one interval per metric name for your organization. If several applications or Collectors send the same metric at different intervals, the stored interval can be wrong or keep changing, which makes per-second views unreliable.</div>
+<div class="alert alert-danger">This feature gate is disabled by default and applies to every delta metric the exporter sends. Datadog stores one interval per metric name for your organization. If several applications or Collectors send the same metric at different intervals, the stored interval can be wrong or keep changing, which makes per-second views unreliable.</div>
 
 - **OpenTelemetry Collector**:
 
