@@ -155,7 +155,7 @@ await init({
 });
 ```
 
-The SDK applies the `defaultPrivacyLevel` from the main process to the recorder in each renderer, so masking is enforced end to end. A `defaultPrivacyLevel` set in the renderer `datadogRum.init` call is ignored.
+The SDK applies the `defaultPrivacyLevel` from the main process to the recorder in each renderer. A `defaultPrivacyLevel` set in the renderer `datadogRum.init` call takes precedence over the main process value.
 
 Renderers are recorded by the Browser SDK. For what each privacy level masks, HTML element overrides, and the elements that are always masked, see the [Browser privacy options][1].
 {% /if %}
