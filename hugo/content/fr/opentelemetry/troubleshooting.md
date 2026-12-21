@@ -7,11 +7,13 @@ title: Dépannage
 ---
 Si vous rencontrez un comportement inattendu lors de l'utilisation d'OpenTelemetry avec Datadog, ce guide peut vous aider à résoudre le problème. Si vous continuez à rencontrer des difficultés, contactez le [support Datadog][1] pour obtenir de l'aide.
 
+Pour les problèmes d'instrumentation d'application, tels que la télémétrie manquante, les spans dupliqués ou les échecs d'injection du SDK, consultez [Dépanner l'instrumentation](/opentelemetry/instrument/troubleshooting/).
+
 ## Configuration du SDK DDOT {#ddot-sdk-configuration}
 
-Les logs de démarrage du SDK DDOT indiquent les valeurs effectives des paramètres de configuration OpenTelemetry importants. Utilisez ces informations pour vérifier si le SDK a appliqué la configuration souhaitée lorsque vous recherchez la cause d'une absence de télémétrie ou d'un comportement inattendu. Les paramètres indiqués dépendent du langage et de la version du SDK. Un log de configuration ne confirme pas que la télémétrie a bien été transmise.
+Les logs de démarrage du SDK DDOT rapportent les valeurs effectives des paramètres de configuration OpenTelemetry importants. Utilisez ces informations pour vérifier si le SDK a appliqué la configuration souhaitée lors du dépannage d'une télémétrie manquante ou d'un comportement inattendu. Les paramètres rapportés dépendent du langage et de la version du SDK. Un log de configuration ne confirme pas la réussite de l'envoi de la télémétrie.
 
-Pour savoir comment activer et retrouver ces logs, consultez [Logs de démarrage du traceur][18].
+Pour obtenir des instructions sur l'activation et la localisation de ces logs, consultez [Logs de démarrage du traceur][18].
 
 ## Noms du host incorrects ou inattendus {#incorrect-or-unexpected-hostnames}
 
@@ -20,6 +22,8 @@ Lors de l'utilisation d'OpenTelemetry avec Datadog, vous pourriez rencontrer div
 ### Différence entre le nom du host Kubernetes et le nom du nœud {#different-kubernetes-hostname-and-node-name}
 
 **Symptôme** : Lors du déploiement dans Kubernetes, le nom du host signalé par Datadog ne correspond pas au nom de nœud attendu.
+
+**Remarque** : Lorsque la télémétrie possède à la fois `k8s.node.name` et `k8s.cluster.name`, mais aucun attribut `cloud.provider`, Datadog donne au host le nom `<NODE_NAME>-<CLUSTER_NAME>`. Ce nom est attendu et ne constitue pas une erreur. Pour connaître l'ordre complet des règles de nom de host, consultez [Mappage des conventions sémantiques OpenTelemetry aux noms de host][19].
 
 **Cause** : Ceci est généralement le résultat de tags `k8s.node.name` (et éventuellement `k8s.cluster.name`) manquants.
 
@@ -300,18 +304,18 @@ Pour vérifier la configuration :
 
 ## Les services ou les métriques de trace sont manquants dans APM {#services-or-trace-metrics-are-missing-in-apm}
 
-**Symptôme** : Les traces arrivent dans Datadog, mais les services n'apparaissent pas dans Catalog ou sur les pages de service, ou les métriques de trace telles que le taux de requêtes, les erreurs et la latence sont manquantes.
+**Symptôme** : Les traces arrivent dans Datadog, mais les services n'apparaissent pas dans Catalog ou sur les pages de service, ou les métriques de trace telles que le taux de requête, les erreurs et la latence sont manquantes.
 
-**Cause** : Datadog n'a pas reçu les métriques de trace pour les traces, ou les traces n'identifient pas leur service et leur environnement.
+**Cause** : Datadog n'a pas reçu de métriques de trace pour les traces, ou les traces n'identifient pas leur service et leur environnement.
 
 **Résolution** : Vérifiez l'élément qui correspond à votre configuration :
 
-- **Collecteur en amont avec l'exportateur HTTP OTLP** : Ajoutez le connecteur `span_metrics`. Il génère les métriques de trace qui alimentent Catalog et les pages de service. Il doit s'agir d'un exportateur dans votre pipeline de traces et d'un récepteur dans un pipeline de métriques qui exporte vers Datadog. Il doit également recevoir les spans avant tout échantillonnage, afin de compter tous les spans. Consultez [Connecteur de métriques de span][10] et [Connecteur de transfert de traces][15].
+- **Collecteur en amont avec l'exportateur OTLP HTTP** : Ajoutez le connecteur `span_metrics`. Il génère les métriques de trace qui alimentent Catalog et les pages de service. Il doit s'agir d'un exportateur dans votre pipeline de traces et d'un récepteur dans un pipeline de métriques qui exporte vers Datadog. Il doit également recevoir les spans avant tout échantillonnage, afin de compter tous les spans. Consultez [Connecteur de métriques de span][10] et [Connecteur de transfert de trace][15].
 - **Collecteur en amont avec l'exportateur Datadog** : Ajoutez le connecteur Datadog pour calculer les métriques de trace. Il doit s'agir d'un exportateur dans votre pipeline de traces et d'un récepteur dans votre pipeline de métriques. Consultez [Exportateur et connecteur Datadog][11].
-- **Collector DDOT ou Collector de l'Agent** : Conservez le connecteur Datadog dans votre configuration. Il doit s'agir d'un exportateur dans votre pipeline de traces et d'un récepteur dans votre pipeline de métriques. Consultez [Installer le Collector DDOT sur Kubernetes][16] ou [Configurer le Collector de l'Agent][14].
-- **Endpoint OTLP de l'Agent** : L'Agent calcule les métriques de trace par défaut. Vérifiez que l'APM est activé dans l'Agent. Vérifiez également que votre SDK ne définit pas l'attribut de ressource `_dd.stats_computed`, qui indique à l'Agent de ne pas effectuer le calcul. Consultez [Endpoint OTLP de l'Agent][17].
-- **SDK envoyant directement vers l'ingestion OTLP, sans Collector** : Datadog ne calcule pas les métriques de trace par défaut pour les traces envoyées vers l'endpoint d'ingestion de traces OTLP. Ajoutez l'en-tête `compute_stats=true` à la configuration de votre exportateur. L'ingestion calcule les métriques de trace uniquement à partir des spans qu'elle reçoit ; l'échantillonnage effectué avant l'ingestion réduit donc ces métriques. Ne combinez pas cet en-tête avec le connecteur `span_metrics` dans un Collector. Consultez [Endpoint des traces][12].
-- **Toutes les configurations** : Définissez les attributs de ressource `service.name` et `deployment.environment.name`. Sans `service.name`, les SDK OpenTelemetry rapportent un nom par défaut tel que `unknown_service`. Consultez [Tagging unifié des services][13].
+- **Collecteur DDOT ou collecteur de l'Agent** : Conservez le connecteur Datadog dans votre configuration. Il doit s'agir d'un exportateur dans votre pipeline de traces et d'un récepteur dans votre pipeline de métriques. Consultez [Installer le collecteur DDOT sur Kubernetes][16] ou [Configurer le collecteur de l'Agent][14].
+- **Endpoint OTLP de l'Agent** : L'Agent calcule les métriques de trace par défaut. Vérifiez que l'APM est activé dans l'Agent. Vérifiez également que votre SDK ne définit pas l'attribut de ressource `_dd.stats_computed`, qui indique à l'Agent de ne pas effectuer ce calcul. Consultez [Endpoint OTLP de l'Agent][17].
+- **SDK qui envoient directement des données à l'ingestion OTLP, sans collecteur** : Datadog ne calcule pas les métriques de trace par défaut pour les traces envoyées à l'endpoint d'ingestion des traces OTLP. Ajoutez l'en-tête `compute_stats=true` à la configuration de votre exportateur. L'ingestion calcule les métriques de trace uniquement à partir des spans qu'elle reçoit, donc l'échantillonnage avant l'ingestion les réduit. Ne combinez pas cet en-tête avec le connecteur `span_metrics` dans un collecteur. Consultez [Endpoint des traces][12].
+- **Toutes les configurations** : définissez les attributs de ressource `service.name` et `deployment.environment.name`. Sans `service.name`, les SDK OpenTelemetry signalent un nom par défaut tel que `unknown_service`. Consultez [Unified Service Tagging][13].
 
 ## Métriques manquantes dans le Catalogue et les dashboards {#missing-metrics-in-catalog-and-dashboards}
 
@@ -331,13 +335,13 @@ Pour vérifier la configuration :
 
 ## Erreurs de liaison de port et échecs de connexion {#port-binding-errors-and-connection-failures}
 
-**Symptôme** : Vous rencontrez des conflits de port ou des problèmes de liaison lors du déploiement du Collector de l'Agent, ou les applications ne parviennent pas à se connecter au Collector de l'Agent.
+**Symptôme** : Vous rencontrez des conflits de port ou des problèmes de liaison lors du déploiement du collecteur de l'Agent, ou les applications ne parviennent pas à se connecter au collecteur de l'Agent.
 
 **Cause** : Cela se produit généralement en raison de conflits de nommage de port, de configurations de port incorrectes ou lorsque plusieurs services tentent d'utiliser les mêmes ports.
 
 **Résolution** :
 
-Par défaut, Datadog Operator lie automatiquement le Collector de l'Agent aux ports `4317` (nommés `otel-grpc`) et `4318` (nommés `otel-http`).
+Par défaut, le Datadog Operator lie automatiquement le collecteur de l'Agent au port `4317` (nommé `otel-grpc`) et au port `4318` (nommé `otel-http`).
 
 Pour remplacer explicitement les ports par défaut, utilisez le paramètre `features.otelCollector.ports` :
 
@@ -374,8 +378,9 @@ features:
 [11]: /fr/opentelemetry/setup/collector_exporter/datadog_exporter/
 [12]: /fr/opentelemetry/setup/otlp_ingest/traces/
 [13]: /fr/opentelemetry/correlate/#prerequisite-unified-service-tagging
-[14]: /fr/opentelemetry/setup/ddot_collector/install/
+[14]: /fr/opentelemetry/setup/agent/collector/
 [15]: /fr/opentelemetry/setup/collector_exporter/#trace-forward-connector
 [16]: /fr/opentelemetry/setup/ddot_collector/kubernetes/
 [17]: /fr/opentelemetry/setup/otlp_ingest_in_the_agent/
 [18]: /fr/tracing/troubleshooting/tracer_startup_logs/#opentelemetry-configuration
+[19]: /fr/opentelemetry/mapping/hostname/

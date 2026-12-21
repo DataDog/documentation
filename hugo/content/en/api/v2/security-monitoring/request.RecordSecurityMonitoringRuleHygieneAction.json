@@ -1,0 +1,9 @@
+{
+  "data": {
+    "attributes": {
+      "action": "NO_ACTION",
+      "note": "Cleared by the API spec test suite."
+    },
+    "type": "rule_hygiene_action"
+  }
+}

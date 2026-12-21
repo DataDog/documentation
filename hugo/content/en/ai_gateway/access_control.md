@@ -41,6 +41,29 @@ Adding a resource to another access policy does not remove access granted by the
 
 Access to a routing rule follows that rule's targets, so a change to the targets changes what its runners can reach. A routing rule that routes to another routing rule needs its own access. A request to `<PROVIDER_SLUG>/<MODEL_ID>` and a request to `router/<RULE_SLUG>` can be allowed or denied separately. Test both with the user or service account that sends them.
 
+## Inspect model access
+
+Use the {{< ui >}}Access inspector{{< /ui >}} to see which models a user, service account, or team can call. Search by model, provider, or provider account to see who has access. Grant lists and policy details include only policies you can view.
+
+To use the inspector, your organization must have access to it, and you need the `ai_gateway_config_read`, `user_access_read`, and `teams_read` permissions. Open [{{< ui >}}AI Gateway{{< /ui >}} > {{< ui >}}Policies{{< /ui >}} > {{< ui >}}Model access{{< /ui >}}][8] and select {{< ui >}}Access inspector{{< /ui >}}.
+
+### Which models can a user, service account, or team use?
+
+1. Search for a user, service account, or team and select the matching result.
+2. Optionally, filter the table by model or provider account.
+
+   For a user or service account, the table shows the models they can call, including access through teams and roles. For a team, it shows grants to the team and grants to everyone in the organization. Individual team members can have additional access.
+
+3. Select a row to open a side panel with the granting policies. Close the panel to return to your results.
+
+### Who can use a model or provider?
+
+1. Search for a model, provider, or provider account.
+2. Select the result you want to inspect.
+   - For a **model**, the table includes grants for the model and grants for its entire provider account. Use the {{< ui >}}Provider account{{< /ui >}} column to distinguish the same model on different accounts.
+   - For a **provider or provider account**, the table shows grants that cover every model on a listed account. To see grants for an individual model, search for that model.
+3. Select a row to see its granting policies. Organization-wide grants appear as {{< ui >}}Everyone{{< /ui >}}. A grant to a team appears as one row for the team.
+
 ## Recommended setup
 
 For tighter control over who can call models:

@@ -70,8 +70,8 @@ describe("ApiScopesTable", () => {
     expect(
       countOf(html, /<table[^>]*class="[^"]*api-scopes-table__table/),
     ).toBe(2);
-    expect(html).toMatch(/>CI Visibility GitHub Accounts, Monitors<\/h3>/);
-    expect(html).toMatch(/>Monitors, Synthetics<\/h3>/);
+    expect(html).toMatch(/>\s*CI Visibility GitHub Accounts, Monitors\s*</);
+    expect(html).toMatch(/>\s*Monitors, Synthetics\s*</);
   });
 
   it("renders the group headings at the given heading level", async () => {
@@ -81,7 +81,7 @@ describe("ApiScopesTable", () => {
       2,
     );
     expect(countOf(html, /<h3/)).toBe(0);
-    expect(html).toMatch(/>Monitors, Synthetics<\/h2>/);
+    expect(html).toMatch(/>\s*Monitors, Synthetics\s*<\/h2>/);
   });
 
   it("renders the three column headers", async () => {
@@ -102,6 +102,22 @@ describe("ApiScopesTable", () => {
       expect(anchorIndex, anchor).toBeLessThan(firstHeadingIndex);
     }
     expect(countOf(html, /class="[^"]*api-scopes-table__anchor/)).toBe(3);
+  });
+
+  it("links each heading to its group's first anchor", async () => {
+    const html = await renderTable(syntheticGroups);
+
+    expect(html).toMatch(
+      /<h3[^>]*>\s*<a[^>]*href="#ci-visibility-github-accounts"[^>]*>\s*CI Visibility GitHub Accounts, Monitors\s*<\/a>\s*<\/h3>/,
+    );
+    // The anchors stay on the spans, so the heading carries no id of its own.
+    expect(html).not.toMatch(/<h3[^>]*\bid=/);
+  });
+
+  it("renders a plain heading for a group with no anchors", async () => {
+    const html = await renderTable(syntheticGroups);
+
+    expect(html).toMatch(/<h3[^>]*>\s*Monitors, Synthetics\s*<\/h3>/);
   });
 
   it("renders a row per scope with its name, description, and endpoint links", async () => {

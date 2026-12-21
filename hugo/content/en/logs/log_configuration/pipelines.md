@@ -340,7 +340,7 @@ Estimated usage metrics are displayed for each pipeline. This shows the volume a
 ## Auto-Processing
 <!-- vale Datadog.headings = YES -->
 
-{{< site-region region="us5" >}}
+{{< site-region region="us5,gov,gov2" >}}
 <div class="alert alert-warning">Auto-Processing is not available for your selected <a href="/getting_started/site">Datadog site</a> ({{< region-param key="dd_site_name" >}}).</div>
 {{< /site-region >}}
 

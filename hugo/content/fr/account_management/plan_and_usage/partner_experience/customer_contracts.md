@@ -14,19 +14,19 @@ further_reading:
   text: Expérience Plan & utilisation pour les partenaires
 title: Contrats Clients
 ---
-La page [Customer Contracts][1] offre aux partenaires Datadog une vue d'ensemble de leur portefeuille de contrats clients finaux, incluant les revenus récurrents, les dates de renouvellement, les factures et le statut de visibilité des coûts. Les vignettes récapitulatives en haut de la page indiquent combien de contrats doivent être renouvelés, combien de clients nécessitent la saisie de tarifs avant de pouvoir utiliser les fonctionnalités de visibilité des coûts, ainsi que le nombre et le montant total des factures en retard.
-
 {{< site-region region="gov,gov2" >}}
 <div class="alert alert-danger">Customer Contracts n'est pas disponible pour le <a href="/getting_started/site">site Datadog</a> sélectionné ({{< region-param key="dd_site_name" >}}).</div>
 {{< /site-region >}}
 
+La page [Customer Contracts][1] offre aux partenaires Datadog une vue d'ensemble de leur portefeuille de contrats clients finaux, incluant les revenus récurrents, les dates de renouvellement, les factures et le statut de visibilité des coûts. Les vignettes récapitulatives en haut de la page indiquent combien de contrats doivent être renouvelés, combien de clients nécessitent la saisie de tarifs avant de pouvoir utiliser les fonctionnalités de visibilité des coûts, ainsi que le nombre et le montant total des factures en retard.
+
 {{< img src="account_management/plan_and_usage/customer-contracts-overview.png" alt="Page Customer Contracts affichant des vignettes récapitulatives pour les renouvellements, la visibilité des coûts et les factures en retard au-dessus du tableau des clients." >}}
 
-**Remarque** : Les données sur cette page sont actualisées toutes les 30 minutes.
+**Remarque** : Les données sur cette page sont actualisées toutes les 30 minutes.
 
 ## Prérequis {#prerequisites}
 
-Pour utiliser Customer Contracts, vous avez besoin de :
+Pour utiliser Customer Contracts, vous avez besoin de :
 
 - Une organisation admin Datadog. Si vous n'en avez pas, contactez votre équipe Partenaires Datadog.
 - L'autorisation Billing Read (`billing_read`) dans votre organisation admin. Les utilisateurs disposant de cette autorisation peuvent voir toutes les informations sur la page. Pour plus d'informations sur la gestion des autorisations, consultez [Role Based Access Control][4].

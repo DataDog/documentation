@@ -76,6 +76,17 @@ Si ce n'est pas déjà fait, configurez l'[intégration Datadog-Azure][3]. Vous 
 </div>
 
 {{< tabs >}}
+{{% tab "Compétence de l'Agent" %}}
+
+Collez cette invite dans votre assistant de codage, tel que Claude Code, Cursor ou Codex, depuis le répertoire de votre projet :
+
+{{< code-block lang="text" >}}
+Using the skill at https://github.com/datadog-labs/agent-skills/blob/main/dd-instrument-azure-serverless/SKILL.md, set up Datadog Serverless Monitoring for my Azure App Service web apps.
+{{< /code-block >}}
+
+La compétence détecte comment votre application web est déployée (Terraform, Bicep ou ARM, ou l'interface de ligne de commande Datadog) et installe l'extension de site Datadog, qui apporte le SDK Datadog. Elle modifie votre code et votre configuration, mais n'effectue aucun déploiement et demande confirmation avant que l'interface de ligne de commande Datadog ne modifie des ressources actives.
+
+{{% /tab %}}
 {{% tab "Datadog CLI" %}}
 
 #### Localement {#locally}
@@ -809,7 +820,7 @@ Pour configurer la journalisation des applications pour Node.js dans Azure App S
 {{% /tab %}}
 {{< /tabs >}}
 
-## Gestion par programmation {#programmatic-management}
+## Gestion programmatique {#programmatic-management}
 
 {{< tabs >}}
 {{% tab ".NET" %}}
@@ -901,7 +912,7 @@ De nombreuses organisations utilisent des [modèles Azure Resource Management (A
 {{% /tab %}}
 {{% tab "Java" %}}
 
-<div class="alert alert-danger">La gestion par programmation n'est pas disponible pour Java Web Apps.<br/><br/>
+<div class="alert alert-danger">La gestion par programmation n'est pas disponible pour les applications Web Java.<br/><br/>
     Êtes-vous intéressé par la prise en charge d'autres types de ressources App Service ou de runtimes ? <a href="https://forms.gle/n4nQcxEyLqDBMCDA7">Inscrivez-vous</a> pour être averti lorsqu'une version préliminaire sera disponible.</div>
 
 {{% /tab %}}
