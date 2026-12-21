@@ -65,6 +65,8 @@ With Agent and OTel Collector health signals, you can:
 - Understand the health status of your Agent and OTel Collector fleet.
 - Identify and fix telemetry issues with guided diagnosis and remediation steps.
 
+To view and fix health issues, see [Agent Health][12].
+
 ## Visualize OTel pipelines
 
 The {{< ui >}}Configuration{{< /ui >}} tab for an OTel Collector includes {{< ui >}}Pipeline{{< /ui >}} and {{< ui >}}Topology{{< /ui >}} views. To open and use these views, see [Visualize OTel pipelines][11].
@@ -142,3 +144,4 @@ Compared to the default view, the Kubernetes view has the following limitations:
 [8]: /agent/guide/setup_remote_config/#enable-remote-agent-management
 [10]: /agent/fleet_automation/otel_collectors/
 [11]: /agent/fleet_automation/otel_collectors/#visualize-otel-pipelines
+[12]: /agent/fleet_automation/agent_health/
