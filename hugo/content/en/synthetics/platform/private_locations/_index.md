@@ -179,6 +179,8 @@ Datadog does not store your secrets, so store them locally before clicking {{< u
 
 **Note:** You need to be able to reference these secrets again if you decide to add more workers or install workers on another host.
 
+To install the worker, see [Install your private location](#install-your-private-location). It has steps for Docker, Podman, Kubernetes, Amazon ECS, AWS Fargate, Amazon EKS, and Windows.
+
 ### Install your private location
 
 You can use `DATADOG_API_KEY`, `DATADOG_ACCESS_KEY`, `DATADOG_SECRET_ACCESS_KEY`, `DATADOG_PUBLIC_KEY_PEM` and `DATADOG_PRIVATE_KEY` environment variables in your task definition.
