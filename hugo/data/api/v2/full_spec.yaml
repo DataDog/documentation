@@ -114705,6 +114705,7 @@ components:
         - $ref: "#/components/schemas/ObservabilityPipelineAmazonDataFirehoseSource"
         - $ref: "#/components/schemas/ObservabilityPipelineAmazonS3Source"
         - $ref: "#/components/schemas/ObservabilityPipelineCrowdStrikeFdrSource"
+        - $ref: "#/components/schemas/ObservabilityPipelineDatabaseSource"
         - $ref: "#/components/schemas/ObservabilityPipelineFluentBitSource"
         - $ref: "#/components/schemas/ObservabilityPipelineFluentdSource"
         - $ref: "#/components/schemas/ObservabilityPipelineGooglePubSubSource"
@@ -114982,6 +114983,167 @@ components:
         - name
         - config
       type: object
+    ObservabilityPipelineDatabaseSource:
+      description: |-
+        The `database` source runs SQL queries against a MySQL or Microsoft SQL Server database on a schedule and emits each result row as a log event.
+        Queries run in parallel over a connection pool shared by the whole source.
+
+        **Supported pipeline types:** logs
+      properties:
+        engine:
+          $ref: "#/components/schemas/ObservabilityPipelineDatabaseSourceEngine"
+        id:
+          description: The unique identifier for this component. Used in other parts of the pipeline to reference this component (for example, as the `input` to downstream components).
+          example: database-source
+          type: string
+        max_connections:
+          description: Size of the connection pool shared by all queries. Defaults to the number of queries, up to 50. Requires Worker version 2.27 or later.
+          example: 4
+          format: int64
+          maximum: 50
+          minimum: 1
+          type: integer
+        queries:
+          description: The queries to run. Query names must be unique within the source. More than one query requires Worker version 2.27 or later.
+          items:
+            $ref: "#/components/schemas/ObservabilityPipelineDatabaseSourceQuery"
+          maxItems: 1000
+          minItems: 1
+          type: array
+        type:
+          $ref: "#/components/schemas/ObservabilityPipelineDatabaseSourceType"
+      required:
+        - id
+        - type
+        - engine
+        - queries
+      type: object
+      x-pipeline-types: [logs]
+    ObservabilityPipelineDatabaseSourceEngine:
+      description: The database to connect to.
+      properties:
+        auth:
+          $ref: "#/components/schemas/ObservabilityPipelineDatabaseSourceEngineAuth"
+        connection_string_key:
+          description: Name of the environment variable or secret that holds the database connection string. For `mssql`, use an ADO.NET connection string. Defaults to `SOURCE_DATABASE_CONNECTION_STRING`.
+          example: SOURCE_DATABASE_CONNECTION_STRING
+          pattern: "^[A-Za-z0-9_]+$"
+          type: string
+        type:
+          $ref: "#/components/schemas/ObservabilityPipelineDatabaseSourceEngineType"
+      required:
+        - type
+      type: object
+    ObservabilityPipelineDatabaseSourceEngineAuth:
+      description: How the source authenticates to Microsoft SQL Server. Required when `type` is `mssql`, and not allowed for other engines.
+      properties:
+        credential:
+          $ref: "#/components/schemas/ObservabilityPipelineDatabaseSourceEngineAuthCredential"
+        strategy:
+          $ref: "#/components/schemas/ObservabilityPipelineDatabaseSourceEngineAuthStrategy"
+      required:
+        - strategy
+      type: object
+    ObservabilityPipelineDatabaseSourceEngineAuthCredential:
+      description: Azure credential used to get Microsoft Entra ID tokens. Required when `strategy` is `entra_id`, and not allowed when `strategy` is `sql`. The `azure_credential_kind` field selects the credential type.
+      oneOf:
+        - $ref: "#/components/schemas/ObservabilityPipelineAzureDataExplorerDestinationAuthAzureCli"
+        - $ref: "#/components/schemas/ObservabilityPipelineAzureDataExplorerDestinationAuthClientSecret"
+        - $ref: "#/components/schemas/ObservabilityPipelineAzureDataExplorerDestinationAuthClientCertificate"
+        - $ref: "#/components/schemas/ObservabilityPipelineAzureDataExplorerDestinationAuthManagedIdentity"
+        - $ref: "#/components/schemas/ObservabilityPipelineAzureDataExplorerManagedIdentityClientAssertion"
+        - $ref: "#/components/schemas/ObservabilityPipelineAzureDataExplorerDestinationAuthWorkloadIdentity"
+    ObservabilityPipelineDatabaseSourceEngineAuthStrategy:
+      description: |-
+        The authentication strategy.
+        - `sql`: SQL Server authentication, with `User ID` and `Password` in the connection string.
+        - `entra_id`: Microsoft Entra ID authentication with `credential`. The connection string must not contain `User ID` or `Password`.
+      enum:
+        - sql
+        - entra_id
+      example: sql
+      type: string
+      x-enum-varnames:
+        - SQL
+        - ENTRA_ID
+    ObservabilityPipelineDatabaseSourceEngineType:
+      description: The database engine. `mssql` covers Microsoft SQL Server, Azure SQL Database, and Azure SQL Managed Instance, and requires Worker version 2.27 or later.
+      enum:
+        - mysql
+        - mssql
+      example: mysql
+      type: string
+      x-enum-varnames:
+        - MYSQL
+        - MSSQL
+    ObservabilityPipelineDatabaseSourceQuery:
+      description: A SQL query that the source runs on a schedule.
+      properties:
+        execution:
+          $ref: "#/components/schemas/ObservabilityPipelineDatabaseSourceQueryExecution"
+        file_path:
+          description: Relative path to the `.sql` file that holds the query, resolved under the Worker's configuration directory.
+          example: queries/recent_orders.sql
+          maxLength: 4095
+          pattern: "\\.sql$"
+          type: string
+        name:
+          description: The name of the query. Only alphanumeric characters, underscores, and hyphens are allowed.
+          example: recent-orders
+          maxLength: 64
+          pattern: "^[A-Za-z0-9_-]+$"
+          type: string
+        schedule:
+          description: A 5-field cron expression (minute hour day month weekday), in UTC, for when to run the query.
+          example: "*/30 * * * *"
+          pattern: '^((\d+,)+\d+|((\*|\d+)(\/|-)\d+)|\d+|\*)(\s+((\d+,)+\d+|((\*|\d+)(\/|-)\d+)|\d+|\*)){4}$'
+          type: string
+      required:
+        - name
+        - file_path
+        - execution
+        - schedule
+      type: object
+    ObservabilityPipelineDatabaseSourceQueryExecution:
+      description: How the query runs and where it resumes between executions.
+      properties:
+        column:
+          description: |-
+            Column used to track new rows, such as an auto-incrementing ID or a timestamp. Required when `mode` is `incremental`.
+            Sort rows by this column in the direction of the comparison: `>` or `>=` with `ORDER BY <column>`, `<` or `<=` with `ORDER BY <column> DESC`.
+          example: order_id
+          type: string
+        mode:
+          $ref: "#/components/schemas/ObservabilityPipelineDatabaseSourceQueryExecutionMode"
+        start_value:
+          description: Checkpoint value to start querying from when no checkpoint is stored. Required when `mode` is `incremental`. Changing `start_value` or `column` discards the stored checkpoint.
+          example: "0"
+          type: string
+      required:
+        - mode
+      type: object
+    ObservabilityPipelineDatabaseSourceQueryExecutionMode:
+      description: |-
+        The execution mode.
+        - `batch`: Runs the same query on each execution and returns all results. Ignores end-to-end acknowledgments.
+        - `incremental`: Runs a parameterized query that returns only rows past a stored checkpoint. The query must include a placeholder for the checkpoint value (`?` for MySQL, `@P1` for Microsoft SQL Server) and an `ORDER BY` clause on `column`.
+      enum:
+        - batch
+        - incremental
+      example: incremental
+      type: string
+      x-enum-varnames:
+        - BATCH
+        - INCREMENTAL
+    ObservabilityPipelineDatabaseSourceType:
+      default: database
+      description: The source type. Always `database`.
+      enum:
+        - database
+      example: database
+      type: string
+      x-enum-varnames:
+        - DATABASE
     ObservabilityPipelineDatabricksZerobusDestination:
       description: |-
         The `databricks_zerobus` destination sends logs to Databricks using the Zerobus ingestion API, streaming data directly into your Databricks Lakehouse.

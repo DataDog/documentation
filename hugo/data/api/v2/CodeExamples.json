@@ -2351,6 +2351,16 @@
     },
     {
       "group": "observability_pipelines",
+      "suffix": "_258482615",
+      "description": "Validate an observability pipeline with database source mssql engine returns \"OK\" response"
+    },
+    {
+      "group": "observability_pipelines",
+      "suffix": "_2745836411",
+      "description": "Validate an observability pipeline with database source multiple queries returns \"OK\" response"
+    },
+    {
+      "group": "observability_pipelines",
       "suffix": "_1330454428",
       "description": "Validate an observability pipeline with destination secret key returns \"OK\" response"
     },
