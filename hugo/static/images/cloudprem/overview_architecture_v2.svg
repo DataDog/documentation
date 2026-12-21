@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-labelledby="title description">
-  <title id="title">BYOC Logs architecture</title>
-  <desc id="description">Datadog Agents, applications, and OpenTelemetry collectors send logs to Observability Pipelines workers. The workers forward processed logs to the BYOC Logs engine. The engine runs indexers, compactors on dedicated nodes, searchers, a control plane, a janitor, and a metastore. It stores indexed splits in object storage and metadata in PostgreSQL. Searchers connect to Datadog for queries and results.</desc>
+  <title id="title">BYOC for Logs architecture</title>
+  <desc id="description">Datadog Agents, applications, and OpenTelemetry collectors send logs to Observability Pipelines workers. The workers forward processed logs to the BYOC for Logs engine. The engine runs indexers, compactors on dedicated nodes, searchers, a control plane, a janitor, and a metastore. It stores indexed splits in object storage and metadata in PostgreSQL. Searchers connect to Datadog for queries and results.</desc>
 
   <defs>
     <linearGradient id="datadogGradient" x1="0" y1="0" x2="1" y2="1">
@@ -40,8 +40,8 @@
   <!-- Environment and page context -->
   <rect x="31" y="28" width="1327" height="842" rx="31" fill="#FFFFFF" stroke="#111111" stroke-width="3" stroke-dasharray="14 12"/>
   <text x="58" y="72" class="environment-title">USER ENVIRONMENT</text>
-  <text x="58" y="112" class="diagram-title">BYOC LOGS ARCHITECTURE</text>
-  <text x="360" y="111" class="subtitle">Observability Pipelines and the BYOC engine process, store, and query logs in your infrastructure.</text>
+  <text x="58" y="112" class="diagram-title">BYOC FOR LOGS ARCHITECTURE</text>
+  <text x="402" y="111" class="subtitle">Observability Pipelines and the BYOC engine process, store, and query logs in your infrastructure.</text>
 
   <!-- Log sources -->
   <rect x="65" y="173" width="210" height="364" rx="17" fill="url(#datadogGradient)"/>
@@ -105,7 +105,7 @@
 
   <!-- BYOC engine -->
   <rect x="720" y="204" width="570" height="451" rx="11" fill="#FFFFFF" stroke="#BBBBBB" stroke-width="2"/>
-  <text x="744" y="244" class="panel-title">BYOC LOGS ENGINE</text>
+  <text x="744" y="244" class="panel-title">BYOC FOR LOGS ENGINE</text>
   <text x="744" y="270" class="section-label">CLOUDPREM ENGINE ROLES</text>
   <rect x="1147" y="225" width="119" height="31" rx="5" fill="#FFFFFF" stroke="#006EFF" stroke-width="2"/>
   <text x="1206" y="245" text-anchor="middle" class="small-bold">datadog/cloudprem</text>

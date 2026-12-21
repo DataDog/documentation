@@ -12,7 +12,7 @@ Set up the Datadog Agent on employee desktops and laptops to collect [End User D
 ## Supported platforms
 
 - Windows 10 and later
-- macOS 11 and later
+- macOS 13 and later
 
 ## Permissions
 

@@ -34,3 +34,11 @@ entries:
       - GetAllCaseTypes
       - UpdateCaseType
     title: Use JSONAPIErrorResponse for 429 TooManyRequestsResponse schemas
+  - change_type: modified
+    date: '2026-12-11'
+    link: https://github.com/DataDog/documentation/pull/42782
+    operations:
+      - CreateCaseType
+      - GetAllCaseTypes
+      - UpdateCaseType
+    title: Remove deprecated Change Management API

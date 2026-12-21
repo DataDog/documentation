@@ -12,10 +12,10 @@ title: Source du Splunk HTTP Event Collector (HEC)
 
 ## Présentation {#overview}
 
-Utilisez la source Splunk HTTP Event Collector (HEC) d’Observability Pipelines pour recevoir des logs de votre Splunk HEC. Vous pouvez choisir de stocker le jeton HEC en tant que métadonnée d'événement et :
+Utilisez la source Splunk HTTP Event Collector (HEC) d'Observability Pipelines pour recevoir des logs de votre Splunk HEC. Vous pouvez choisir de stocker le jeton HEC en tant que métadonnée d'événement et :
 
 - Envoyer des logs d'Observability Pipelines vers Splunk HEC avec le jeton d'origine envoyé avec l'événement.
-- Utilisez le processeur de tableau d'enrichissement pour ajouter un champ de log à partir de votre lookup file, basé sur le jeton dans les métadonnées, puis traitez et acheminez vos logs en fonction de la valeur de ce champ.
+- Utilisez le processeur de tableau d'enrichissement pour ajouter un champ de log à partir de votre lookup file, basé sur le jeton dans les métadonnées, puis traitez et acheminez vos logs en fonction de la valeur de ce champ. Consultez [Routage des logs basé sur les jetons HEC](#route-logs-based-on-hec-tokens) pour plus d'informations.
 
 **Remarques** :
 - Le Worker transfère le jeton HEC stocké qui est reçu vers le composant suivant.
@@ -37,11 +37,11 @@ Après avoir sélectionné la source Splunk HEC dans l'interface utilisateur du 
 1. Saisissez l'identifiant de votre adresse Splunk HEC. Si vous le laissez vide, le [default](#secret-defaults) est utilisé.
 1. Activez {{< ui >}}Store HEC token{{< /ui >}} uniquement si vous souhaitez effectuer l'une des opérations suivantes :
     - Utilisez une destination Splunk HEC avec la stratégie de jeton {{< ui >}}From Source{{< /ui >}}.
-    - Utilisez un processeur de tableau d'enrichissement pour mapper les jetons Splunk HEC à partir d'un fichier local.
+    - Utilisez un [processeur de tableau d'enrichissement][10] pour mapper les jetons Splunk HEC à partir d'un fichier local.
 
 {{% observability_pipelines/secrets_env_var_note %}}
 
-### Paramètres optionnels {#optional-settings}
+### Paramètres facultatifs {#optional-settings}
 
 #### Activer TLS {#enable-tls}
 
@@ -56,8 +56,18 @@ Si vous stockez des jetons Splunk HEC dans l'en-tête d'autorisation de votre re
 Pour configurer les jetons d'authentification, activez le commutateur {{< ui >}}Configure authentication tokens{{< /ui >}} :
 
 1. Cliquez sur {{< ui >}}Manage Tokens{{< /ui >}} puis sur {{< ui >}}Add Token{{< /ui >}}.
-1. Saisissez l'identifiant de votre clé de jeton.<br>**Remarque** : Si vous utilisez des variables d'environnement, la variable d'environnement pour ce jeton est l'identifiant que vous avez saisi, précédé de `DD_OP_`.
+1. Saisissez l'identifiant de votre clé de jeton.<br>**Remarque** : Si vous utilisez des variables d'environnement, la variable d'environnement pour ce jeton est l'identifiant que vous avez saisi, précédé de `DD_OP_`.
 1. (Facultatif) Saisissez un champ et une valeur si vous souhaitez ajouter des informations supplémentaires aux logs authentifiés avec succès avec ce jeton spécifique.
+
+## Routage des logs basé sur les jetons HEC {#route-logs-based-on-hec-tokens}
+
+Pour filtrer et router les logs en fonction du jeton Splunk HEC avec lequel ils ont été envoyés :
+
+1. Activez {{< ui >}}Store HEC token{{< /ui >}} sur la source Splunk HEC.
+1. Ajoutez un [processeur de tableau d'enrichissement][10] qui utilise un fichier de recherche local. Activez {{< ui >}}Use Secret as source attribute{{< /ui >}} et sélectionnez {{< ui >}}Splunk HEC token{{< /ui >}}.
+1. Filtrez ou routez les logs en fonction de l'attribut ajouté par le processeur.
+
+Consultez l'[exemple Splunk HEC][11] pour obtenir un exemple de fichier de recherche et la sortie du log enrichi.
 
 ## Valeurs par défaut des secrets {#secret-defaults}
 
@@ -66,10 +76,10 @@ Pour configurer les jetons d'authentification, activez le commutateur {{< ui >}}
 {{< tabs >}}
 {{% tab "Gestion des secrets" %}}
 
-- Identifiant de l'adresse Splunk HEC :
+- Identifiant de l'adresse Splunk HEC :
 	- Référence l'adresse de liaison, telle que `0.0.0.0:8088`, sur laquelle votre Observability Pipelines Worker écoute pour recevoir les logs initialement destinés à l'indexeur Splunk.
 	- L'identifiant par défaut est `SOURCE_SPLUNK_HEC_ADDRESS`.
-- Identifiant de la phrase secrète TLS Splunk HEC (lorsque TLS est activé) :
+- Identifiant de la phrase secrète TLS Splunk HEC (lorsque TLS est activé) :
 	- L'identifiant par défaut est `SOURCE_SPLUNK_HEC_KEY_PASS`.
 
 {{% /tab %}}
@@ -115,3 +125,5 @@ Pour envoyer des logs depuis la Splunk Distribution of the OpenTelemetry Collect
 [7]: /fr/api/latest/observability-pipelines/
 [8]: https://registry.terraform.io/providers/datadog/datadog/latest/docs/resources/observability_pipeline
 [9]: /fr/observability_pipelines/configuration/live_capture/
+[10]: /fr/observability_pipelines/processors/enrichment_table/
+[11]: /fr/observability_pipelines/processors/enrichment_table/#splunk-hec-example
