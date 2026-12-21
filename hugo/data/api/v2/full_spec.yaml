@@ -78361,8 +78361,9 @@ components:
         Estimated cost of the GPUs serving the run, at the run's load: every GPU of the
         deployment as the run started (or else the benchmark's declared GPUs) counts for the
         whole time, and input tokens, CPU, networking, storage and idle time are left out. Set
-        only when every GPU has a price: the benchmark's `gpu.hour_price_usd`, or a list price.
-        Computed when the run is read, so list price updates apply to past runs.
+        only when every GPU has a price: the benchmark's `gpu.hour_price_usd`, a Cloud Cost
+        Management catalog price, or a list price. Computed when the run is read, so price updates
+        apply to past runs.
       properties:
         gpus:
           description: The priced GPUs, by role.
@@ -78399,9 +78400,17 @@ components:
           example: 8
           format: int64
           type: integer
+        instance_type:
+          description: Cloud instance type that Cloud Cost Management's catalog priced. Unset for other prices.
+          example: p5.48xlarge
+          type: string
         model:
           description: GPU model. Unset when nothing names it.
           example: H100
+          type: string
+        region:
+          description: Cloud region that Cloud Cost Management's catalog priced the instance in. Unset for other prices.
+          example: us-east-1
           type: string
         role:
           description: Role of the workers. Unset for the GPUs the benchmark declares.
@@ -78417,14 +78426,20 @@ components:
         - usd_per_gpu_hour
       type: object
     GpuBenchmarkCostSource:
-      description: Where the price comes from. `benchmark` is the benchmark's `gpu.hour_price_usd`; `list_price` is an on-demand cloud list price for the GPU model.
+      description: |-
+        Where the price comes from. `benchmark` is the benchmark's `gpu.hour_price_usd`;
+        `cloud_cost_management` is Cloud Cost Management's on-demand catalog price of each GPU's
+        instance; `list_price` is an on-demand cloud list price for the GPU model, used for at
+        least one GPU.
       enum:
         - benchmark
+        - cloud_cost_management
         - list_price
       example: list_price
       type: string
       x-enum-varnames:
         - BENCHMARK
+        - CLOUD_COST_MANAGEMENT
         - LIST_PRICE
     GpuBenchmarkCreateAttributes:
       description: Attributes of a GPU benchmark to create.
@@ -79390,8 +79405,13 @@ components:
         - TRTLLM
         - UNKNOWN
     GpuBenchmarkLatencyStats:
-      description: Percentiles of a latency, in milliseconds.
+      description: Percentiles, mean and standard deviation of a latency over the successful requests, in milliseconds.
       properties:
+        mean:
+          description: Mean.
+          example: 221.7
+          format: double
+          type: number
         p50:
           description: Median.
           example: 210.5
@@ -79405,6 +79425,11 @@ components:
         p99:
           description: 99th percentile.
           example: 344.0
+          format: double
+          type: number
+        std:
+          description: Standard deviation.
+          example: 38.4
           format: double
           type: number
       type: object
@@ -79767,6 +79792,11 @@ components:
           type: number
         sessions:
           $ref: "#/components/schemas/GpuBenchmarkSessionSummary"
+        successful_request_count:
+          description: Number of requests that succeeded, the samples behind the latency means and standard deviations.
+          example: 4320
+          format: int64
+          type: integer
         total_token_throughput:
           description: Input and output tokens per second, across all requests.
           example: 9020.7
