@@ -26440,149 +26440,6 @@ menu:
         unstable:
           - v2
         order: 13
-    - name: Get an AI custom rule revision
-      url: /api/latest/static-analysis/get-an-ai-custom-rule-revision/
-      identifier: static-analysis-get-an-ai-custom-rule-revision
-      parent: static-analysis
-      generated: true
-      params:
-        versions:
-          - v2
-        operationids:
-          - GetAiCustomRuleRevision
-        unstable:
-          - v2
-        order: 19
-    - name: Create an AI custom rule revision
-      url: /api/latest/static-analysis/create-an-ai-custom-rule-revision/
-      identifier: static-analysis-create-an-ai-custom-rule-revision
-      parent: static-analysis
-      generated: true
-      params:
-        versions:
-          - v2
-        operationids:
-          - CreateAiCustomRuleRevision
-        unstable:
-          - v2
-        order: 20
-    - name: List AI custom rule revisions
-      url: /api/latest/static-analysis/list-ai-custom-rule-revisions/
-      identifier: static-analysis-list-ai-custom-rule-revisions
-      parent: static-analysis
-      generated: true
-      params:
-        versions:
-          - v2
-        operationids:
-          - ListAiCustomRuleRevisions
-        unstable:
-          - v2
-        order: 21
-    - name: Get an AI custom rule
-      url: /api/latest/static-analysis/get-an-ai-custom-rule/
-      identifier: static-analysis-get-an-ai-custom-rule
-      parent: static-analysis
-      generated: true
-      params:
-        versions:
-          - v2
-        operationids:
-          - GetAiCustomRule
-        unstable:
-          - v2
-        order: 23
-    - name: Delete an AI custom rule
-      url: /api/latest/static-analysis/delete-an-ai-custom-rule/
-      identifier: static-analysis-delete-an-ai-custom-rule
-      parent: static-analysis
-      generated: true
-      params:
-        versions:
-          - v2
-        operationids:
-          - DeleteAiCustomRule
-        unstable:
-          - v2
-        order: 22
-    - name: Create an AI custom rule
-      url: /api/latest/static-analysis/create-an-ai-custom-rule/
-      identifier: static-analysis-create-an-ai-custom-rule
-      parent: static-analysis
-      generated: true
-      params:
-        versions:
-          - v2
-        operationids:
-          - CreateAiCustomRule
-        unstable:
-          - v2
-        order: 24
-    - name: Update an AI custom ruleset
-      url: /api/latest/static-analysis/update-an-ai-custom-ruleset/
-      identifier: static-analysis-update-an-ai-custom-ruleset
-      parent: static-analysis
-      generated: true
-      params:
-        versions:
-          - v2
-        operationids:
-          - UpdateAiCustomRuleset
-        unstable:
-          - v2
-        order: 26
-    - name: Get an AI custom ruleset
-      url: /api/latest/static-analysis/get-an-ai-custom-ruleset/
-      identifier: static-analysis-get-an-ai-custom-ruleset
-      parent: static-analysis
-      generated: true
-      params:
-        versions:
-          - v2
-        operationids:
-          - GetAiCustomRuleset
-        unstable:
-          - v2
-        order: 27
-    - name: Delete an AI custom ruleset
-      url: /api/latest/static-analysis/delete-an-ai-custom-ruleset/
-      identifier: static-analysis-delete-an-ai-custom-ruleset
-      parent: static-analysis
-      generated: true
-      params:
-        versions:
-          - v2
-        operationids:
-          - DeleteAiCustomRuleset
-        unstable:
-          - v2
-        order: 25
-    - name: Create an AI custom ruleset
-      url: /api/latest/static-analysis/create-an-ai-custom-ruleset/
-      identifier: static-analysis-create-an-ai-custom-ruleset
-      parent: static-analysis
-      generated: true
-      params:
-        versions:
-          - v2
-        operationids:
-          - CreateAiCustomRuleset
-        unstable:
-          - v2
-        order: 28
-    - name: List AI custom rulesets
-      url: /api/latest/static-analysis/list-ai-custom-rulesets/
-      identifier: static-analysis-list-ai-custom-rulesets
-      parent: static-analysis
-      generated: true
-      params:
-        versions:
-          - v2
-        operationids:
-          - ListAiCustomRulesets
-        unstable:
-          - v2
-        order: 29
     - name: List AI prompts
       url: /api/latest/static-analysis/list-ai-prompts/
       identifier: static-analysis-list-ai-prompts
@@ -26660,7 +26517,7 @@ menu:
           - ListSCALicenses
         unstable:
           - v2
-        order: 30
+        order: 19
     - name: Retrieve a dependency scan result
       url: /api/latest/static-analysis/retrieve-a-dependency-scan-result/
       identifier: static-analysis-retrieve-a-dependency-scan-result
@@ -26673,7 +26530,7 @@ menu:
           - GetSCAScan
         unstable:
           - v2
-        order: 32
+        order: 21
     - name: Submit libraries for vulnerability scanning
       url: /api/latest/static-analysis/submit-libraries-for-vulnerability-scanning/
       identifier: static-analysis-submit-libraries-for-vulnerability-scanning
@@ -26686,7 +26543,7 @@ menu:
           - CreateSCAScan
         unstable:
           - v2
-        order: 31
+        order: 20
     - name: Post dependencies for analysis
       url: /api/latest/static-analysis/post-dependencies-for-analysis/
       identifier: static-analysis-post-dependencies-for-analysis

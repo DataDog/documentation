@@ -8688,58 +8688,6 @@
     "description": "Get all AI prompts, including default prompts and custom AI rule prompts for the authenticated organization.",
     "summary": "List AI prompts"
   },
-  "ListAiCustomRulesets": {
-    "description": "Get all AI custom rulesets for the authenticated organization.",
-    "summary": "List AI custom rulesets"
-  },
-  "CreateAiCustomRuleset": {
-    "description": "Create a new AI custom ruleset for the authenticated organization.",
-    "summary": "Create an AI custom ruleset",
-    "request_description": "",
-    "request_schema_description": "Request body for creating an AI custom ruleset."
-  },
-  "DeleteAiCustomRuleset": {
-    "description": "Delete an AI custom ruleset by name.",
-    "summary": "Delete an AI custom ruleset"
-  },
-  "GetAiCustomRuleset": {
-    "description": "Get an AI custom ruleset by name.",
-    "summary": "Get an AI custom ruleset"
-  },
-  "UpdateAiCustomRuleset": {
-    "description": "Update the description of an existing AI custom ruleset.",
-    "summary": "Update an AI custom ruleset",
-    "request_description": "",
-    "request_schema_description": "Request body for updating an AI custom ruleset."
-  },
-  "CreateAiCustomRule": {
-    "description": "Create a new AI custom rule within a ruleset.",
-    "summary": "Create an AI custom rule",
-    "request_description": "",
-    "request_schema_description": "Request body for creating an AI custom rule."
-  },
-  "DeleteAiCustomRule": {
-    "description": "Delete an AI custom rule by name within a ruleset.",
-    "summary": "Delete an AI custom rule"
-  },
-  "GetAiCustomRule": {
-    "description": "Get an AI custom rule by name within a ruleset.",
-    "summary": "Get an AI custom rule"
-  },
-  "ListAiCustomRuleRevisions": {
-    "description": "Get all revisions for an AI custom rule.",
-    "summary": "List AI custom rule revisions"
-  },
-  "CreateAiCustomRuleRevision": {
-    "description": "Create a new revision for an AI custom rule.",
-    "summary": "Create an AI custom rule revision",
-    "request_description": "",
-    "request_schema_description": "Request body for creating an AI custom rule revision."
-  },
-  "GetAiCustomRuleRevision": {
-    "description": "Get a specific revision of an AI custom rule.",
-    "summary": "Get an AI custom rule revision"
-  },
   "ListStaticAnalysisCodegenRulesets": {
     "description": "Get the rulesets relevant for code generation for the authenticated user.",
     "summary": "List codegen rulesets"
