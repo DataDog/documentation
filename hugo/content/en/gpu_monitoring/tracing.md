@@ -41,7 +41,7 @@ If you haven't already, [set up GPU Monitoring][1] on your GPU hosts. GPU tracin
 
 ### 2. Set up GPU tracing
 
-{{< include-markdown "gpu_monitoring/shared/kubernetes_tracing_setup" >}}
+{{% gpu-tracing-kubernetes-setup %}}
 
 ### 3. Explore traces
 

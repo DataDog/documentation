@@ -1,9 +1,3 @@
----
-build:
-  render: never
-  list: never
----
-
 **Configure GPU tracing**
 
 In both configurations, the `ddTraceVersions.c` setting installs the Datadog C SDK, the native SDK that GPU tracing uses to capture CUDA and NCCL activity. GPU tracing requires C SDK version 0.36.0 or later; `c: "0"` installs the latest 0.x version.

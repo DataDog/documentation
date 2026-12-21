@@ -155,7 +155,7 @@ To graph percentiles on certain vLLM metrics, you must opt in to [advanced query
 
 To correlate inference requests with GPU activity, set up GPU tracing on your inference pods.
 
-{{< include-markdown "gpu_monitoring/shared/kubernetes_tracing_setup" >}}
+{{% gpu-tracing-kubernetes-setup %}}
 
 For more details, including how to explore traces, see [Continuous Tracing with GPU Monitoring][4].
 
@@ -334,7 +334,7 @@ To graph percentiles on certain vLLM and Dynamo metrics, you must opt in to [adv
 
 To correlate inference requests with GPU activity, set up GPU tracing on your inference pods.
 
-{{< include-markdown "gpu_monitoring/shared/kubernetes_tracing_setup" >}}
+{{% gpu-tracing-kubernetes-setup %}}
 
 For more details, including how to explore traces, see [Continuous Tracing with GPU Monitoring][4].
 
@@ -488,7 +488,7 @@ To graph percentiles on certain vLLM metrics, you must opt in to [advanced query
 
 To correlate inference requests with GPU activity, set up GPU tracing on your inference pods.
 
-{{< include-markdown "gpu_monitoring/shared/kubernetes_tracing_setup" >}}
+{{% gpu-tracing-kubernetes-setup %}}
 
 For more details, including how to explore traces, see [Continuous Tracing with GPU Monitoring][4].
 
@@ -630,7 +630,7 @@ To graph percentiles on certain SGLang metrics, you must opt in to [advanced que
 
 To correlate inference requests with GPU activity, set up GPU tracing on your inference pods.
 
-{{< include-markdown "gpu_monitoring/shared/kubernetes_tracing_setup" >}}
+{{% gpu-tracing-kubernetes-setup %}}
 
 For more details, including how to explore traces, see [Continuous Tracing with GPU Monitoring][4].
 
