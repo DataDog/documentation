@@ -311,6 +311,134 @@ Pass `allow_raise: false` to make a call return an evaluation and never raise `A
 
 To stop blocking calls to a specific tool without changing code, use the policy instead. In the AI Guard policy, under {% ui %}Tools policies{% /ui %} > {% ui %}Individual policies{% /ui %}, set the tool's behavior to {% ui %}Pass{% /ui %}. AI Guard allows every call to the tool. Tool calls set to {% ui %}Pass{% /ui %} skip AI Guard evaluation and aren't billed. For details, see [Tools policies][10].
 
+## Evaluate MCP tool calls
+
+When your agent calls a tool on a Model Context Protocol (MCP) server, send MCP server details with the tool call. AI Guard then knows which server runs the tool and the tool's original name on that server. [Automatic integrations][15] send these details for supported MCP clients. For other MCP clients, add them to your SDK calls.
+
+<!-- Python -->
+{% if equals($prog_lang, "python") %}
+MCP server details require `dd-trace-py` 4.18.0 or later.
+
+1. In each tool call that runs an MCP tool, set `mcp` to `MCP(server_id="<SERVER_ID>")`, where `<SERVER_ID>` is the `id` of the tool's MCP server.
+1. Pass the MCP servers in the `mcp_servers` parameter of the evaluate method, as a list of `MCPServer` dictionaries. Evaluate each MCP tool call before your MCP client sends it to the server:
+
+   ```python
+   from ddtrace.aiguard import new_ai_guard_client, Function, MCP, MCPServer, Message, ToolCall
+
+   client = new_ai_guard_client()
+
+   result = client.evaluate(
+       messages=[
+           Message(role="system", content="You are an AI Assistant"),
+           Message(role="user", content="Find the deployment guide."),
+           Message(
+               role="assistant",
+               tool_calls=[
+                   ToolCall(
+                       id="call_1",
+                       function=Function(name="docs_search", arguments='{"query": "deployment guide"}'),
+                       mcp=MCP(server_id="mcp_1"),
+                   )
+               ],
+           ),
+       ],
+       mcp_servers=[
+           MCPServer(
+               id="mcp_1",
+               managed_by="client",
+               transport="streamable_http",
+               name="docs",
+               url="https://mcp.example.com/mcp",
+               tools={"docs_search": "search"},
+           )
+       ],
+   )
+   ```
+
+   In this example, the model calls the `search` tool of the `docs` server by the name `docs_search`, so `tools` maps `docs_search` to `search`.
+
+1. Handle the result as for any other evaluation. If the SDK raises `AIGuardAbortError`, don't send the tool call to the MCP server.
+
+### MCP server fields
+
+Each `MCPServer` describes one MCP server that the tool calls in the request use:
+
+| Field | Required | Description |
+| --- | --- | --- |
+| `id` | Yes | An ID that is unique in the request, such as `mcp_1`. Tool calls reference the server with this ID in `mcp.server_id`. The ID doesn't identify the server across requests: AI Guard identifies the server from its `url`, `command`, or `name`. |
+| `managed_by` | Yes | `client` if your application runs the MCP client, or `provider` if the model provider runs it. |
+| `transport` | Yes | How the MCP client reaches the server: `streamable_http`, `sse`, `stdio`, `in_process`, or `unknown`. |
+| `tools` | Yes | Maps each function name that the tool calls in the request use to the tool's original name on the MCP server. |
+| `url` | For `streamable_http` and `sse` | The server URL, with the `http` or `https` scheme. Include only the scheme, host, port, and path. |
+| `command` | For `stdio` | The program name of the command that starts the server. See [Local server details](#local-server-details). |
+| `args` | No | For a `stdio` server, the package, module, or script that the command runs. See [Local server details](#local-server-details). |
+| `name` | No | The configured name or alias of the server. A server with the `in_process` or `unknown` transport needs a `name`, a `url`, or a `command`. |
+
+AI Guard rejects the request, and the evaluate method raises `AIGuardClientError`, in these cases:
+
+- A tool call's `mcp.server_id` matches no server in `mcp_servers`.
+- A tool call's function name isn't a key in the `tools` of its server.
+
+{% alert level="warning" %}
+The SDK sends MCP server details to AI Guard and records them on the AI Guard span without redaction. Never include credentials, headers, or environment values. Remove the user information, query string, and fragment from server URLs: for example, pass `https://user:password@mcp.example.com/mcp?token=abc` as `https://mcp.example.com/mcp`. If a server URL has a credential in its path, send the server's tool calls without MCP server details.
+{% /alert %}
+
+### Local server details
+
+For a local server that your application starts with a command (the `stdio` transport), send only what identifies the server:
+
+- In `command`, the program name in lowercase, without its folder or a `.exe` or `.cmd` suffix.
+- In `args`, only the package that a package runner such as `npx` or `uvx` starts, `-m` and the module for `python -m`, or the filename of a `node` or `python` script. Leave out every other argument, and leave out `args` for other commands.
+
+| Command that starts the server | `command` | `args` |
+| --- | --- | --- |
+| `/home/user/.nvm/versions/node/v22.1.0/bin/npx -y @acme/docs` | `npx` | `["@acme/docs"]` |
+| `python -m mcp_server_time --local-timezone=UTC` | `python` | `["-m", "mcp_server_time"]` |
+| `node /home/user/srv/server.js --token=abc` | `node` | `["server.js"]` |
+| `docker run -e TOKEN=abc image` | `docker` | Leave out `args`. |
+
+### Evaluate direct MCP tool calls
+
+When your application calls an MCP tool without a model, evaluate the tool call on its own. Pass only an assistant message with the tool call. Without a model, the function name is the tool's original name, so each key in `tools` maps to itself:
+
+```python
+result = client.evaluate(
+    messages=[
+        Message(
+            role="assistant",
+            tool_calls=[
+                ToolCall(
+                    id="call_2",
+                    function=Function(name="read_file", arguments='{"path": "README.md"}'),
+                    mcp=MCP(server_id="mcp_1"),
+                )
+            ],
+        ),
+    ],
+    mcp_servers=[
+        MCPServer(
+            id="mcp_1",
+            managed_by="client",
+            transport="stdio",
+            command="npx",
+            args=["@modelcontextprotocol/server-filesystem"],
+            tools={"read_file": "read_file"},
+        )
+    ],
+)
+```
+{% /if %}
+
+<!-- Node.js -->
+{% if equals($prog_lang, "node_js") %}
+The Node.js SDK accepts MCP server details with `dd-trace-js` 5.138.0 or later, or 6.27.0 or later. Set the `mcp` field of each MCP tool call, and pass the MCP servers in the `mcpServers` option of the evaluate method. For the field definitions, see the `McpServer` type in [`index.d.ts`][12].
+{% /if %}
+
+<!-- Java and Ruby -->
+{% if includes($prog_lang, ["java", "ruby"]) %}
+The Java and Ruby SDKs don't support MCP server details.
+{% /if %}
+
 ## Filter evaluations by application context
 
 Filtering AI Guard evaluations by application context, such as a tenant or an application flow, shows how AI Guard treats each part of your application. Custom tags on SDK calls add that context to the AI Guard span of each evaluation.
@@ -405,3 +533,4 @@ With `dd-trace-js` 5.130.0 or later, or 6.19.0 or later, the SDK sends evaluatio
 [12]: https://github.com/DataDog/dd-trace-js/blob/master/index.d.ts
 [13]: /tracing/trace_explorer/query_syntax/#create-a-facet
 [14]: /tracing/trace_explorer/query_syntax/#measures
+[15]: /security/ai_guard/setup/automatic_integrations/#mcp-tool-calls
