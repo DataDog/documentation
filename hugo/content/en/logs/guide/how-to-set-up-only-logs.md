@@ -13,15 +13,20 @@ further_reading:
 
 <div class="alert alert-warning">Infrastructure Monitoring is a prerequisite to using APM. If you are an APM customer, do not turn off metric collection or you might lose critical telemetry and metric collection information.</div>
 
-To disable payloads, you must be running Agent v6.4+. This disables metric data submission (including Custom Metrics) so that hosts stop showing up in Datadog. Follow these steps:
+This configuration uses two settings:
+- `infrastructure_mode: none` stops the Agent from running infrastructure checks. This setting requires Agent v7.77.0+.
+- `enable_payloads` stops the Agent from sending metrics (including Custom Metrics), events, and service checks to Datadog, so that hosts stop showing up in Datadog. This setting requires Agent v6.4+.
+
+Follow these steps:
 
 {{< tabs >}}
 {{% tab "Host " %}}
 
 1. Open the [datadog.yaml configuration file][1].
-2. Set `infrastructure_mode: none` as a top-level attribute to prevent the Agent from running [infrastructure checks][4]. Then add `enable_payloads` as a top-level attribute with the following settings to prevent the Agent from sending infrastructure metrics:
+2. Add the following top-level attributes anywhere in the configuration file. `infrastructure_mode: none` prevents the Agent from running [infrastructure checks][4], and the `enable_payloads` settings prevent the Agent from sending metrics, events, and service checks:
 
     ```yaml
+    infrastructure_mode: none
     enable_payloads:
         series: false
         events: false
@@ -35,6 +40,7 @@ To disable payloads, you must be running Agent v6.4+. This disables metric data 
 [1]: /agent/configuration/agent-configuration-files/
 [2]: /logs/log_collection/
 [3]: /agent/configuration/agent-commands/#restart-the-agent
+[4]: /agent/configuration/infrastructure-modes/#none
 {{% /tab %}}
 {{% tab "Docker" %}}
 
