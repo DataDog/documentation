@@ -27,9 +27,62 @@ Your setup depends on where your telemetry is coming from. Check the [Managed pl
 |---|---|
 | A managed platform (Cloudflare, Vercel, Heroku, Netlify, Modal, and [others][6]) | [Managed platforms][6] |
 | A serverless environment sending traces (Lambda, ECS Fargate, Azure Functions, Cloud Run, GKE Autopilot) | [Serverless][7] |
-| Your own app, host, or container | [Logs][3], [Metrics][4], or [Traces][8] |
+| Your own app, host, or container | [Send traces, metrics, and logs from an OpenTelemetry SDK](#send-traces-metrics-and-logs-from-an-opentelemetry-sdk), then [Logs][3], [Metrics][4], or [Traces][8] for the options of each signal |
 
 See also: [Instrumenting for Agent Observability][5].
+
+## Send traces, metrics, and logs from an OpenTelemetry SDK
+
+To send the three signals from an application straight to Datadog, set one OTLP endpoint and one header value for all of them. These standard OpenTelemetry environment variables work with DDOT SDKs and upstream OpenTelemetry SDKs, whether the [OpenTelemetry Operator injects the SDK][9] or you [add the SDK to the application yourself][10]. Replace `my-service`, the resource attributes, and `<DATADOG_API_KEY>` with your values.
+
+{{< tabs >}}
+{{% tab "DDOT SDK" %}}
+
+```shell
+# Core configuration: service identity
+export OTEL_SERVICE_NAME=my-service
+export OTEL_RESOURCE_ATTRIBUTES=deployment.environment.name=production,service.version=1.0.0
+export OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE=delta
+
+# OTLP export to the Datadog OTLP intake
+export OTEL_EXPORTER_OTLP_ENDPOINT=https://otlp.{{< region-param key="dd_site" >}}
+export OTEL_EXPORTER_OTLP_HEADERS=dd-api-key=<DATADOG_API_KEY>,compute_stats=true
+
+# Activate DDOT SDKs: OTLP export, OpenTelemetry APIs, and OpenTelemetry semantics
+export OTEL_TRACES_EXPORTER=otlp
+export DD_TRACE_OTEL_ENABLED=true
+export DD_TRACE_OTEL_SEMANTICS_ENABLED=true
+export DD_METRICS_OTEL_ENABLED=true
+export DD_LOGS_OTEL_ENABLED=true
+
+# Let the Datadog OTLP intake compute the RED metrics (compute_stats=true)
+export OTEL_TRACES_SPAN_METRICS_ENABLED=false
+```
+
+{{% /tab %}}
+{{% tab "Upstream OpenTelemetry SDK" %}}
+
+```shell
+# Core configuration: service identity
+export OTEL_SERVICE_NAME=my-service
+export OTEL_RESOURCE_ATTRIBUTES=deployment.environment.name=production,service.version=1.0.0
+export OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE=delta
+
+# OTLP export to the Datadog OTLP intake
+export OTEL_EXPORTER_OTLP_ENDPOINT=https://otlp.{{< region-param key="dd_site" >}}
+export OTEL_EXPORTER_OTLP_HEADERS=dd-api-key=<DATADOG_API_KEY>,compute_stats=true
+```
+
+{{% /tab %}}
+{{< /tabs >}}
+
+- **One endpoint for the three signals**: The OpenTelemetry SDK appends `/v1/traces`, `/v1/metrics`, and `/v1/logs` to `OTEL_EXPORTER_OTLP_ENDPOINT`.
+- **`compute_stats=true`**: The traces intake computes the APM RED metrics (requests, errors, and duration), which the Datadog documentation calls [trace metrics][11]. The metrics and logs intakes ignore it, so one header value serves the three signals.
+- **Delta temporality**: The metrics intake drops cumulative monotonic sums and histograms. See [Ensure only delta metrics are sent][12].
+- **Protocol**: The intake accepts `http/protobuf` and `http/json`, not `grpc`. Some OpenTelemetry SDKs, such as the upstream OpenTelemetry SDK for Python, default to `grpc`: set `OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf` for them.
+- **The API key**: Treat the whole `OTEL_EXPORTER_OTLP_HEADERS` value as a secret. Read it from your platform's secret store.
+
+For when to send directly instead of through an OpenTelemetry Collector, the host attributes to add, and the protocol and logs settings of each language, see [Send OpenTelemetry Data Directly to Datadog][13].
 
 ## Intake limits
 
@@ -53,3 +106,8 @@ Datadog enforces a maximum payload size per request on each OTLP intake endpoint
 [6]: /opentelemetry/setup/otlp_ingest/managed_platforms/
 [7]: /opentelemetry/setup/otlp_ingest/serverless/
 [8]: /opentelemetry/setup/otlp_ingest/traces/
+[9]: /opentelemetry/instrument/automatic_injection/?tab=ddot
+[10]: /opentelemetry/instrument/manually_managed_sdks/?tab=ddotrecommended
+[11]: /tracing/metrics/metrics_namespace/
+[12]: /opentelemetry/setup/otlp_ingest/metrics/#ensure-only-delta-metrics-are-sent
+[13]: /opentelemetry/instrument/manually_managed_sdks/send_directly/

@@ -135,6 +135,10 @@ To switch between the DDOT SDK and the upstream OpenTelemetry SDK, change the JA
 - **Containers**: Set the same environment variables with `ENV` in the Dockerfile or in the container specification. Download the JAR at build time, and add `-javaagent` to the startup command or to `JAVA_TOOL_OPTIONS`.
 - **Application servers**: Pass `-javaagent` the way your server expects, for example `CATALINA_OPTS` for Tomcat or `JAVA_OPTS` for Spring Boot. For server-specific instructions, see [Add the Java SDK to the JVM][4]. They apply to both Java agents.
 
+### Send directly to Datadog
+
+Where you can't run an OpenTelemetry Collector, such as in serverless containers, on a single host, or for a quick trial, the Java agent can send OTLP directly to the Datadog OTLP intake. Datadog recommends an OpenTelemetry Collector everywhere else, including on Kubernetes. See [Send OpenTelemetry Data Directly to Datadog][70]. The Datadog OTLP intake doesn't support `grpc`; both Java agents default to `http/protobuf`. The DDOT SDK for Java doesn't export Log4j 2, Logback, or `java.util.logging` logs over OTLP: to send them directly, use the upstream OpenTelemetry SDK Java agent.
+
 ## Configure
 
 The DDOT SDK and the upstream OpenTelemetry SDK for Java both read the standard OpenTelemetry environment variables, such as `OTEL_EXPORTER_OTLP_PROTOCOL` (`http/protobuf` by default), `OTEL_PROPAGATORS`, and `OTEL_TRACES_SAMPLER`. You configure DDOT SDKs with environment variables or system properties. See the [environment variable reference][5].
@@ -181,6 +185,7 @@ For missing telemetry and other problems, see [Troubleshoot application instrume
 
 {{< partial name="whats-next/whats-next.html" >}}
 
+[70]: /opentelemetry/instrument/manually_managed_sdks/send_directly/
 [4]: /tracing/trace_collection/dd_libraries/java/#add-the-java-sdk-to-the-jvm
 [5]: /opentelemetry/instrument/configuration/
 [6]: /profiler/enabling/?prog_lang=java

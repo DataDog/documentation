@@ -37,13 +37,15 @@ To export OTLP data to the Datadog OTLP traces intake endpoint:
 
 ### Configure the exporter
 
-To send OTLP data to the Datadog OTLP traces intake endpoint, you need to use the OTLP HTTP Protobuf exporter. The process differs depending on whether you are using automatic or manual instrumentation for OpenTelemetry.
+To send OTLP data to the Datadog OTLP traces intake endpoint, use the OTLP HTTP Protobuf exporter.
 
 [Trace metrics][7] are not computed by default for traces sent directly to the Datadog OTLP traces intake endpoint. The following examples include `compute_stats=true` to enable trace metrics.
 
-#### Automatic instrumentation
+#### Configure the OpenTelemetry SDK with environment variables
 
-If you are using [OpenTelemetry automatic instrumentation][3], set the following environment variables:
+Configure the OpenTelemetry SDK with the standard OpenTelemetry environment variables. They work with DDOT SDKs and upstream OpenTelemetry SDKs, whether the [OpenTelemetry Operator injects the SDK][11] or you [add the SDK to the application yourself][12]. To send traces, metrics, and logs together with one endpoint and one header value, see [Send traces, metrics, and logs from an OpenTelemetry SDK][13].
+
+To send traces to the Datadog OTLP traces intake endpoint, set:
 
 ```shell
 export OTEL_EXPORTER_OTLP_TRACES_PROTOCOL="http/protobuf"
@@ -51,91 +53,11 @@ export OTEL_EXPORTER_OTLP_TRACES_ENDPOINT="{{< region-param key="otlp_trace_endp
 export OTEL_EXPORTER_OTLP_TRACES_HEADERS="dd-api-key=${DD_API_KEY},compute_stats=true"
 ```
 
-#### Manual instrumentation
+With a DDOT SDK, also set `OTEL_TRACES_SPAN_METRICS_ENABLED=false`, so that the trace metrics aren't computed twice. With the DDOT SDK for Node.js, leave `OTEL_EXPORTER_OTLP_TRACES_PROTOCOL` unset: it exports traces over `http/json`.
 
-If you are using manual instrumentation with OpenTelemetry SDKs, configure the OTLP HTTP Protobuf exporter programmatically.
+#### SDKs set up in code
 
-<div class="alert alert-info">Based on your <a href="/getting_started/site/">Datadog site</a>, which is {{< region-param key=dd_datacenter code="true" >}}, replace <code>${YOUR_ENDPOINT}</code> with {{< region-param key="otlp_trace_endpoint" code="true" >}}.</div>
-
-{{< tabs >}}
-{{% tab "JavaScript" %}}
-
-The JavaScript exporter is [`exporter-trace-otlp-proto`][100]. To configure the exporter, use the following code snippet:
-
-```javascript
-const { OTLPTraceExporter } = require('@opentelemetry/exporter-trace-otlp-proto');  // OTLP http/protobuf exporter
-
-const exporter = new OTLPTraceExporter({
-  url: '${YOUR_ENDPOINT}', // Replace this with the correct endpoint
-  headers: {
-    'dd-api-key': process.env.DD_API_KEY,
-    'compute_stats': 'true',
-  },
-});
-```
-[100]: https://www.npmjs.com/package/@opentelemetry/exporter-trace-otlp-proto
-
-{{% /tab %}}
-
-{{% tab "Java" %}}
-
-The Java exporter is [`OtlpHttpSpanExporter`][200]. To configure the exporter, use the following code snippet:
-
-```java
-import io.opentelemetry.exporter.otlp.http.trace.OtlpHttpSpanExporter;
-
-OtlpHttpSpanExporter exporter = OtlpHttpSpanExporter.builder()
-    .setEndpoint("${YOUR_ENDPOINT}") // Replace this with the correct endpoint
-    .addHeader("dd-api-key", System.getenv("DD_API_KEY"))
-    .addHeader("compute_stats", "true")
-    .build();
-```
-
-[200]: https://javadoc.io/doc/io.opentelemetry/opentelemetry-exporter-otlp-http-trace/
-
-{{% /tab %}}
-{{% tab "Go" %}}
-
-The Go exporter is [`otlptracehttp`][300]. To configure the exporter, use the following code snippet:
-
-```go
-import "go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracehttp"
-
-traceExporter, err := otlptracehttp.New(
-	ctx,
-	otlptracehttp.WithEndpoint("${YOUR_ENDPOINT}"), // Replace this with the correct endpoint
-	otlptracehttp.WithURLPath("/v1/traces"),
-	otlptracehttp.WithHeaders(
-		map[string]string{
-			"dd-api-key": os.Getenv("DD_API_KEY"),
-			"compute_stats": "true",
-		}),
-)
-```
-
-[300]: http://go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracehttp
-
-{{% /tab %}}
-{{% tab "Python" %}}
-
-The Python exporter is [`OTLPSpanExporter`][400]. To configure the exporter, use the following code snippet:
-
-```python
-from opentelemetry.exporter.otlp.proto.http.trace_exporter import OTLPSpanExporter
-
-exporter = OTLPSpanExporter(
-    endpoint="${YOUR_ENDPOINT}", # Replace this with the correct endpoint
-    headers={
-        "dd-api-key": os.environ.get("DD_API_KEY"),
-        "compute_stats": "true",
-    },
-)
-```
-
-[400]: https://pypi.org/project/opentelemetry-exporter-otlp-proto-http/
-
-{{% /tab %}}
-{{< /tabs >}}
+If your application sets up the OpenTelemetry SDK in code, leave the endpoint and headers out of the code, so that the OpenTelemetry SDK reads the environment variables above. For the setup of each language, including the upstream OpenTelemetry SDK for Go set up in code, see [Manually managed SDKs][14].
 
 ### (Optional) Map or filter span names
 
@@ -160,7 +82,7 @@ For example:
 
 {{< site-region region="gov,gov2" >}}<div class="alert alert-warning">Sending traces from a self-managed OpenTelemetry Collector with the OTLP HTTP exporter is not available for {{< region-param key="dd_site_name" >}}.</div>{{< /site-region >}}
 
-Configure the [recommended OpenTelemetry Collector setup][10] to export traces to this endpoint and generate APM trace metrics before sampling.
+To send traces through an OpenTelemetry Collector, use the [DDOT Collector][15] or the [recommended upstream OpenTelemetry Collector setup][10]. It exports traces to this endpoint and generates the APM trace metrics before sampling. For a Collector distribution that doesn't include all the components of the recommended setup, see the [OTLP HTTP exporter][16] configuration.
 
 ## Troubleshooting
 
@@ -174,16 +96,13 @@ If you receive a `413 Request Entity Too Large` error when sending traces to the
 
 This error usually occurs when the OpenTelemetry SDK batches too much telemetry data in a single request payload.
 
-**Solution**: Reduce the export batch size of the SDK's batch span processor. Here's an example of how to modify the `BatchSpanProcessorBuilder` in the OpenTelemetry Java SDK:
+**Solution**: Reduce the export batch size of the batch span processor with `OTEL_BSP_MAX_EXPORT_BATCH_SIZE` (512 by default), for example:
 
-```java
-CopyBatchSpanProcessor batchSpanProcessor =
-    BatchSpanProcessor
-        .builder(exporter)
-        .setMaxExportBatchSize(10)  // Default is 512
-        .build();
+```shell
+export OTEL_BSP_MAX_EXPORT_BATCH_SIZE=128
 ```
-Adjust the `setMaxExportBatchSize` value according to your needs. A smaller value results in more frequent exports with smaller payloads, reducing the likelihood of exceeding the 15 MiB limit.
+
+A smaller value results in more frequent exports with smaller payloads, reducing the likelihood of exceeding the 15 MiB limit.
 
 ### Warning: "traces export: failed … 202 Accepted" in Go
 
@@ -200,12 +119,17 @@ The OpenTelemetry community is still discussing whether other `2xx` status codes
 
 {{< partial name="whats-next/whats-next.html" >}}
 
-[1]: /opentelemetry/collector_exporter/
+[1]: /opentelemetry/setup/collector_exporter/
 [2]: /opentelemetry/otlp_ingest_in_the_agent/
-[3]: https://opentelemetry.io/docs/specs/otel/glossary/#automatic-instrumentation
 [5]: https://github.com/open-telemetry/opentelemetry-go/issues/3706
 [6]: https://github.com/open-telemetry/opentelemetry-specification/issues/3203
 [7]: /tracing/metrics/
 [8]: /opentelemetry/setup/otlp_ingest/serverless/
 [9]: /opentelemetry/setup/otlp_ingest/managed_platforms/
 [10]: /opentelemetry/setup/collector_exporter/
+[11]: /opentelemetry/instrument/automatic_injection/?tab=ddot
+[12]: /opentelemetry/instrument/manually_managed_sdks/?tab=ddotrecommended
+[13]: /opentelemetry/setup/otlp_ingest/#send-traces-metrics-and-logs-from-an-opentelemetry-sdk
+[14]: /opentelemetry/instrument/manually_managed_sdks/?tab=ddotrecommended#choose-your-language
+[15]: /opentelemetry/setup/ddot_collector/
+[16]: /opentelemetry/setup/collector_exporter/#otlp-http-exporter

@@ -167,6 +167,10 @@ Set the same environment variables with `ENV` in the Dockerfile or in the contai
 
 On Windows, install the DDOT SDK for .NET with its MSI package, following the installation steps of the [Datadog SDK for .NET][7]. Then set the core configuration and the variables that activate DDOT SDKs above. For the upstream OpenTelemetry SDK for .NET, use its PowerShell module, `OpenTelemetry.DotNet.Auto.psm1`. See the [OpenTelemetry .NET documentation][6].
 
+### Send directly to Datadog
+
+Where you can't run an OpenTelemetry Collector, such as in serverless containers, on a single host, or for a quick trial, the OpenTelemetry SDK can send OTLP directly to the Datadog OTLP intake. Datadog recommends an OpenTelemetry Collector everywhere else, including on Kubernetes. See [Send OpenTelemetry Data Directly to Datadog][70]. The Datadog OTLP intake doesn't support `grpc`. The upstream OpenTelemetry .NET SDK configured in code defaults to `grpc`: set `OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf`.
+
 ## Configure
 
 The DDOT SDK and the upstream OpenTelemetry SDK for .NET both read the standard OpenTelemetry environment variables, such as `OTEL_EXPORTER_OTLP_PROTOCOL`, `OTEL_PROPAGATORS`, and `OTEL_TRACES_SAMPLER`. You configure DDOT SDKs with environment variables. See the [environment variable reference][8].
@@ -212,6 +216,7 @@ For missing telemetry and other problems, see [Troubleshoot application instrume
 
 {{< partial name="whats-next/whats-next.html" >}}
 
+[70]: /opentelemetry/instrument/manually_managed_sdks/send_directly/
 [6]: https://opentelemetry.io/docs/zero-code/dotnet/
 [7]: /tracing/trace_collection/dd_libraries/dotnet-core/#install-the-sdk
 [8]: /opentelemetry/instrument/configuration/

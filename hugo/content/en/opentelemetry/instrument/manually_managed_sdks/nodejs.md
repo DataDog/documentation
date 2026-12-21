@@ -149,6 +149,10 @@ To switch between the DDOT SDK and the upstream OpenTelemetry SDK, change the in
 
 Set the same environment variables with `ENV` in the Dockerfile or in the container specification. Install the package at build time, and add `--require` to the startup command or to `NODE_OPTIONS`, for example `NODE_OPTIONS="--require dd-trace/init"`.
 
+### Send directly to Datadog
+
+Where you can't run an OpenTelemetry Collector, such as in serverless containers, on a single host, or for a quick trial, the OpenTelemetry SDK can send OTLP directly to the Datadog OTLP intake. Datadog recommends an OpenTelemetry Collector everywhere else, including on Kubernetes. See [Send OpenTelemetry Data Directly to Datadog][70]. Leave `OTEL_EXPORTER_OTLP_PROTOCOL` unset. The DDOT SDK for Node.js doesn't export pino or winston logs over OTLP: to send them directly, use the upstream OpenTelemetry SDK.
+
 ## Configure
 
 The DDOT SDK and the upstream OpenTelemetry SDK for Node.js both read the standard OpenTelemetry environment variables, such as `OTEL_PROPAGATORS` and `OTEL_TRACES_SAMPLER`. You configure DDOT SDKs with environment variables. See the [environment variable reference][5].
@@ -193,6 +197,7 @@ For missing telemetry and other problems, see [Troubleshoot application instrume
 
 {{< partial name="whats-next/whats-next.html" >}}
 
+[70]: /opentelemetry/instrument/manually_managed_sdks/send_directly/
 [5]: /opentelemetry/instrument/configuration/
 [6]: /profiler/enabling/?prog_lang=node
 [7]: /database_monitoring/connect_dbm_and_apm/

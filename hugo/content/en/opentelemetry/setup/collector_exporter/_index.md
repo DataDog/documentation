@@ -964,11 +964,19 @@ The `dd-otel-metric-config` header is a JSON payload sent with metrics requests 
 
 | Field | Type | Default | Description |
 |---|---|---|---|
-| `resource_attributes_as_tags` | Boolean | `false` | Propagates OTLP resource attributes as Datadog tags on emitted metrics. |
+| `resource_attributes_as_tags` | Boolean | `false` | Adds all OTLP resource attributes as tags on emitted metrics. Recommended: `true`, as in the configurations on this page. See [Resource attributes as metric tags](#resource-attributes-as-metric-tags). |
 | `instrumentation_scope_metadata_as_tags` | Boolean | `false` | Propagates OTLP instrumentation scope metadata (scope name and version) as tags on emitted metrics. |
 | `trace_metrics.namespace` | String | `traces.span.metrics` | Namespace prefix applied to trace-derived metrics. |
 | `trace_metrics.instrumentation_metrics_calc` | Boolean | `false` | When `true`, routes supported HTTP instrumentation metrics to power APM trace metrics. |
 | `raw_instrumentation_metrics_drop` | Boolean | `false` | When `true`, drops the raw HTTP instrumentation metrics from the regular metrics intake after routing them for APM trace metrics. Only applies when `trace_metrics.instrumentation_metrics_calc` is `true`. |
+
+##### Resource attributes as metric tags
+
+Datadog always maps a set of OpenTelemetry resource attributes to Datadog metric tags, with Datadog tag names. Examples include `service.name` to `service`, `deployment.environment.name` to `env`, `k8s.pod.name` to `pod_name`, and `container.id` to `container_id`. For the full list, see [OpenTelemetry Semantic Conventions and Datadog Conventions][19].
+
+With `resource_attributes_as_tags` set to `true`, Datadog also adds every resource attribute as a tag, with its OpenTelemetry name, such as `k8s.node.name:<NODE_NAME>` or `k8s.pod.uid:<POD_UID>`. That includes the mapped attributes and the attributes outside the list, such as the Kubernetes, host, and cloud attributes that the Collector's processors add, and your own resource attributes, such as `team`. Datadog recommends `true`, so that you can filter and group metrics by all these attributes.
+
+Every resource attribute on a metric then becomes a tag, so attributes with many values, such as `service.instance.id` or `process.pid`, increase the number of metric time series and can increase your custom metrics bill. If metrics carry such attributes and you don't need them as tags, remove them with a processor, such as the `resource` or `transform` processor, and keep `resource_attributes_as_tags` set to `true`.
 
 Example with instrumentation metrics enabled:
 
@@ -978,13 +986,56 @@ Example with instrumentation metrics enabled:
     "namespace": "myapp.traces",
     "instrumentation_metrics_calc": true
   },
-  "raw_instrumentation_metrics_drop": false,
-  "resource_attributes_as_tags": true,
-  "instrumentation_scope_metadata_as_tags": false
+  "raw_instrumentation_metrics_drop": false
 }
 ```
 
 <div class="alert alert-info">The <code>trace_metrics.instrumentation_metrics_calc</code> and <code>raw_instrumentation_metrics_drop</code> fields control whether HTTP instrumentation metrics power APM trace metrics and whether Datadog keeps them as custom metrics. Do not enable <code>instrumentation_metrics_calc</code> alongside the <code>span_metrics</code> connector, because Datadog then computes trace metrics from both sources. For each combination of these fields, see <a href="/opentelemetry/integrations/trace_metrics/#use-http-metrics-from-the-sdk">Trace Metrics</a>.</div>
+
+#### Minimal configuration for other distributions
+
+If your OpenTelemetry Collector distribution doesn't include all the components of the recommended setup, configure the `otlp_http` exporter in your own distribution. This example sends logs and metrics, and converts cumulative metrics to the delta temporality that the metrics intake requires. It uses component identifiers from OpenTelemetry Collector Contrib v0.154.0. For other versions or distributions, use the identifiers that distribution supports.
+
+```yaml
+receivers:
+  otlp:
+    protocols:
+      http:
+        endpoint: 0.0.0.0:4318
+
+processors:
+  cumulativetodelta: {}
+
+exporters:
+  otlp_http:
+    endpoint: https://otlp.{{< region-param key="dd_site" >}}
+    headers:
+      dd-api-key: ${env:DD_API_KEY}
+
+service:
+  pipelines:
+    logs:
+      receivers: [otlp]
+      exporters: [otlp_http]
+    metrics:
+      receivers: [otlp]
+      processors: [cumulativetodelta]
+      exporters: [otlp_http]
+```
+
+Add the receivers and processors that your distribution needs. Without the `span_metrics` connector, Datadog doesn't compute the APM trace metrics for the traces you send, so use the recommended setup for traces.
+
+#### `dd-otel-log-config` header {#dd-otel-log-config-header}
+
+The `dd-otel-log-config` header configures how Datadog processes OTLP log records. Set it in the `headers` section of the `otlp_http` exporter. For its fields, see [Configure log processing][18].
+
+```yaml
+exporters:
+  otlp_http:
+    headers:
+      dd-api-key: ${env:DD_API_KEY}
+      dd-otel-log-config: '{"keep_raw_message": true}'
+```
 
 ### Trace forward connector
 
@@ -1037,5 +1088,7 @@ Datadog enforces the following limits when ingesting OTLP data. Data that exceed
 [15]: /opentelemetry/setup/agent/collector/ecs_fargate/
 [16]: /opentelemetry/setup/agent/collector/eks_fargate/
 [17]: /opentelemetry/setup/otlp_ingest/serverless/
+[18]: /opentelemetry/setup/otlp_ingest/logs/#configure-log-processing-optional
+[19]: /opentelemetry/mapping/semantic_mapping/
 [100]: https://github.com/open-telemetry/opentelemetry-collector-releases/releases/latest
 [502]: /opentelemetry/instrument/

@@ -184,6 +184,10 @@ Set the same environment variables with `ENV` in the Dockerfile or in the contai
 
 On Kubernetes, the OpenTelemetry Operator doesn't install the OpenTelemetry SDK in Go applications, because Go applications include it at build time.
 
+### Send directly to Datadog
+
+Where you can't run an OpenTelemetry Collector, such as in serverless containers, on a single host, or for a quick trial, the OpenTelemetry SDK can send OTLP directly to the Datadog OTLP intake. Datadog recommends an OpenTelemetry Collector everywhere else, including on Kubernetes. See [Send OpenTelemetry Data Directly to Datadog][70]. The DDOT SDK for Go doesn't export `log` or `log/slog` output over OTLP, only the logs of the OpenTelemetry Logs API.
+
 ## Configure
 
 The DDOT SDK and the upstream OpenTelemetry SDK for Go both read the standard OpenTelemetry environment variables, such as `OTEL_PROPAGATORS` and `OTEL_TRACES_SAMPLER`. You configure DDOT SDKs with environment variables. See the [environment variable reference][7].
@@ -228,6 +232,7 @@ For missing telemetry and other problems, see [Troubleshoot application instrume
 
 {{< partial name="whats-next/whats-next.html" >}}
 
+[70]: /opentelemetry/instrument/manually_managed_sdks/send_directly/
 [1]: https://github.com/DataDog/orchestrion
 [6]: /tracing/guide/orchestrion_dockerfile/
 [7]: /opentelemetry/instrument/configuration/
