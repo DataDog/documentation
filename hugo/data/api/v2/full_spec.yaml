@@ -7986,8 +7986,8 @@ components:
           format: double
           type: number
         cache_hit_rate_pct:
-          description: Cache hit rate as a ratio between 0 and 1, computed over cached and downloaded requests.
-          example: 1.0
+          description: Percentage of requests served from cache (0 to 100), computed over cached and downloaded requests. Returns 0 when no request reported cache status.
+          example: 100.0
           format: double
           type: number
         cached_count:
@@ -8330,8 +8330,8 @@ components:
           format: int64
           type: integer
         total_cache_hit_rate_pct:
-          description: Overall cache hit rate across all sampled views, as a ratio between 0 and 1.
-          example: 0.677
+          description: Overall cache hit rate percentage (0 to 100) across all sampled views. Returns 0 when no request reported cache status.
+          example: 67.7
           format: double
           type: number
         view_count:
@@ -283018,7 +283018,7 @@ paths:
               $ref: "#/components/schemas/AggregatedLongTasksRequest"
         required: true
       responses:
-        "201":
+        "200":
           content:
             application/json:
               examples:
@@ -283074,6 +283074,8 @@ paths:
               schema:
                 $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Unauthorized
+        "403":
+          $ref: "#/components/responses/ForbiddenResponse"
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
       security:
@@ -283089,9 +283091,6 @@ paths:
         operator: OR
         permissions:
           - rum_apps_read
-      x-unstable: |-
-        **Note**: This endpoint is in preview and is subject to change.
-        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
   /api/v2/rum/query/insight/aggregated_waterfall:
     post:
       description: |-
@@ -283119,7 +283118,7 @@ paths:
               $ref: "#/components/schemas/AggregatedWaterfallRequest"
         required: true
       responses:
-        "201":
+        "200":
           content:
             application/json:
               examples:
@@ -283135,7 +283134,7 @@ paths:
                         resources:
                           - avg_duration_ms: 839.1
                             avg_start_time_ms: 1486.3
-                            cache_hit_rate_pct: 1.0
+                            cache_hit_rate_pct: 100.0
                             cached_count: 27
                             downloaded_count: 0
                             http_method: GET
@@ -283164,7 +283163,7 @@ paths:
                         sampled_view_ids:
                           - 6fbf69b6-9455-436a-b894-a6bf64126d40
                         to: 1762523964
-                        total_cache_hit_rate_pct: 1.0
+                        total_cache_hit_rate_pct: 100.0
                         view_count: 50
                         view_name: /account/login(/:type)
                       id: 2f0b3455
@@ -283184,6 +283183,8 @@ paths:
               schema:
                 $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Unauthorized
+        "403":
+          $ref: "#/components/responses/ForbiddenResponse"
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
       security:
@@ -283199,9 +283200,6 @@ paths:
         operator: OR
         permissions:
           - rum_apps_read
-      x-unstable: |-
-        **Note**: This endpoint is in preview and is subject to change.
-        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
   /api/v2/rum/query/timeseries:
     get:
       description: |-
