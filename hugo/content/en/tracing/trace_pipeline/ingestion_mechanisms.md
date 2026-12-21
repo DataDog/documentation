@@ -732,7 +732,9 @@ This feature is available for Datadog Agent v[7.40.0][19]+.
 
 {{< tabs >}}
 {{% tab "Java" %}}
-Starting in SDK [version 1.7.0][1], for Java applications, set by-service and by-operation name **span** sampling rules with the `DD_SPAN_SAMPLING_RULES` environment variable.
+Java supports two types of span sampling rules, depending on your SDK version.
+
+Starting in SDK [version 1.7.0][1], set by-service and by-operation name **span** sampling rules with the `DD_SPAN_SAMPLING_RULES` environment variable.
 
 For example, to collect 100% of the spans from the service named `my-service`, for the operation `http.request`, up to 50 spans per second:
 
@@ -740,7 +742,7 @@ For example, to collect 100% of the spans from the service named `my-service`, f
 @env DD_SPAN_SAMPLING_RULES=[{"service": "my-service", "name": "http.request", "sample_rate":1.0, "max_per_second": 50}]
 ```
 
-Starting in SDK [version 1.69.0][3], for Java applications, set by-resource and by-tags **span** sampling rules with the `DD_SPAN_SAMPLING_RULES` environment variable.
+Starting in SDK [version 1.69.0][3], set by-resource and by-tags **span** sampling rules with the `DD_SPAN_SAMPLING_RULES` environment variable.
 
 For example, to collect 100% of the spans from the service named `my-service`, for resources matching `GET /checkout*`, with the tag `customer.tier` set to `gold`, up to 50 spans per second:
 
