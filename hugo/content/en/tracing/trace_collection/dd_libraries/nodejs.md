@@ -34,6 +34,8 @@ further_reading:
 
 The latest Node.js Tracer supports Node.js versions `>=18`. For a full list of Datadog's Node.js version and framework support (including legacy and maintenance versions), see the [Compatibility Requirements][1] page.
 
+If you run your application on Bun, see [Bun tracing (experimental)](#bun-tracing-experimental).
+
 ## Getting started
 
 <div class="alert alert-tip">Datadog recommends <a href="/tracing/trace_collection/single-step-apm/">Single Step Instrumentation</a> (SSI), which installs the Node.js SDK and manages its version from your Datadog Agent configuration, without changes to your application code. Use the manual setup on this page if <a href="/tracing/trace_collection/single-step-apm/compatibility/">SSI doesn't support your environment</a> or you need to manage the SDK in your application code.</div>
@@ -305,6 +307,39 @@ cp -R ./node_modules path/to/bundle
 **Note**: In case of Next.js the `path/to/bundle` is usually the `.next/standalone` directory of your app.
 
 At this stage you should be able to deploy your bundle, (which is your application code and most of your dependencies), with the `node_modules/` directory, which contains the native modules and their dependencies.
+
+## Bun tracing (experimental)
+
+<div class="alert alert-info"><strong>Experimental:</strong> Automatic tracing on Bun is opt-in. Setup instructions and dependency coverage may change between releases. Test tracing with your application's dependencies before deploying to production.</div>
+
+On Bun 1.5.0 or later, `dd-trace` can automatically trace supported dependencies loaded with `import` (ES modules) or `require()` (CommonJS).
+
+After you [install and configure the Datadog Agent][13], install `dd-trace` and start your application with the Bun preload. Replace `app.js` with your application's entry point.
+
+```shell
+bun add dd-trace
+bun --preload dd-trace/bun app.js
+```
+
+`dd-trace/bun` initializes the tracer before your application runs. Use this preload if your entry point contains static `import` statements.
+
+If your application calls `require('dd-trace').init()` before loading the dependencies you want to trace, register the instrumentation without initializing the tracer:
+
+```shell
+bun --preload dd-trace/bun/register app.js
+```
+
+To avoid passing `--preload` on each start, add the preload you chose to `bunfig.toml`. List it before any other preloads. For example:
+
+```toml
+preload = ["dd-trace/bun"]
+```
+
+### Bun instrumentation limitations
+
+- The preload instruments supported packages in `node_modules`. It doesn't automatically instrument application files such as AWS Lambda handlers.
+- If another Bun plugin needs to transform the same dependency, exclude that dependency from Datadog instrumentation. For example, set `DD_TRACE_DISABLED_INSTRUMENTATIONS=pino` for Pino. Disabling tracing alone doesn't prevent the transformation.
+- For instrumented ES modules, `import.meta.url` may include `?dd-trace-bun-original`. If you import an instrumented file as text, its contents may differ from the original source.
 
 ## Configuration
 
