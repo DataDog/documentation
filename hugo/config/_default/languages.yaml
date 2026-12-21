@@ -1,5 +1,5 @@
 # Each language sets `_merge: deep` so it merges module language config (the
-# shared left nav menus in shared/left_nav). Without it, a language gets module
+# shared left nav menus in shared/nav). Without it, a language gets module
 # menus only if it also has menu files in hugo/config/_default/menus/. The key
 # sits under each language, not at the top level, because build scripts read
 # every top-level key as a language.
