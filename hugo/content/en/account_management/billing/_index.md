@@ -154,6 +154,7 @@ For questions about a marketplace refund or a difference between your marketplac
     {{< nextlink href="account_management/billing/usage_attribution/" >}}Usage attribution{{< /nextlink >}}
     {{< nextlink href="account_management/billing/ai_credits/" >}}AI Credits{{< /nextlink >}}
     {{< nextlink href="account_management/billing/ai_credit_limits/" >}}AI Credit Limits{{< /nextlink >}}
+    {{< nextlink href="account_management/billing/data_observability/" >}}Data Observability{{< /nextlink >}}
 {{< /whatsnext >}}
 
 
