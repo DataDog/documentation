@@ -129,7 +129,7 @@ Enabling Remote Configuration impacts the following products. Each product defin
  | Container Autoscaling                  | `ORCHESTRATION_AUTOSCALING_MANAGE`<br>`ORCHESTRATION_WORKLOAD_SCALING_WRITE`<br>`ORCHESTRATION_WORKLOAD_SCALING_READ`                                                                                                                                                                          |
  | Serverless Lambda Auto-instrumentation | `SERVERLESS_AWS_INSTRUMENTATION_READ`<br>`SERVERLESS_AWS_INSTRUMENTATION_WRITE`<br><br>For more information, see [Serverless][46].                                                                                                                                                             |
  | Feature Flags                          | `FEATURE_FLAG_CONFIG_READ`<br>`FEATURE_FLAG_CONFIG_WRITE`<br>`FEATURE_FLAG_ENVIRONMENT_CONFIG_READ`<br>`FEATURE_FLAG_ENVIRONMENT_CONFIG_WRITE`<br><br>For more information, see [Feature Flags][48].                                                                                           |
- | Data Security                          | `DATA_SCANNER_READ`<br>`DATA_SCANNER_WRITE`<br>`MANAGE_INTEGRATIONS`<br><br>For more information, see [Data Security][52].                                                                                                                                                                     |
+ | Data Security                          | `DATA_SCANNER_READ`<br>`DATA_SCANNER_WRITE`<br><br>For more information, see [Data Security](/security/data_security/setup/#prerequisites).                                                                                                                                               |
 
 ## Enable Remote Configuration
 
@@ -228,4 +228,3 @@ Instead of disabling Remote Configuration globally, Datadog recommends opting ou
 [49]: /network_monitoring/network_path/setup/#create-tests-in-the-ui
 [50]: /security/data_security/
 [51]: /security/data_security/setup/postgres/
-[52]: /security/data_security/setup/#prerequisites
