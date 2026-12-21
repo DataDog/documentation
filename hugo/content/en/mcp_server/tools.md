@@ -220,6 +220,15 @@ Aggregates APM spans to compute counts, sums, averages, minimums, maximums, card
 - Show me request counts for the payments service in 5-minute buckets over the last day.
 - Count errors grouped by endpoint and status code for `service:web-store`.
 
+### `get_change_stories`
+*Toolsets: **core**, **apm***\
+*Permissions Required: `Built-in Features` or `Events`*\
+Retrieves [Change Tracking][154] changes for an APM service over a time range, such as deployments, feature flag changes, Kubernetes and scaling events, database changes, and configuration changes. Use it to correlate changes with performance issues, errors, or incidents.
+
+- Show me recent deployments and changes for the payments service.
+- What changed on the checkout service around the time of this latency spike?
+- Find feature flag and configuration changes for `service:api` in the last hour.
+
 ### `analyze_datadog_logs`
 *Toolset: **core***\
 *Permissions Required: `Logs Read Data` and `Logs Read Index Data` and `Timeseries`*\
@@ -4653,6 +4662,7 @@ Cancels a workflow run in progress. Invoke this tool only when the user intends 
 [151]: /data_streams/
 [152]: /internal_developer_portal/
 [153]: /bits_ai/bits_autonomous_operations/
+[154]: /change_tracking/
 
 ## Further reading
 
