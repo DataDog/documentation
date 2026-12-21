@@ -82,14 +82,14 @@ You can also see the tag-based logic used for these mappings. Hover over an equi
 
 ## Get accurate per-second views of OpenTelemetry counts
 
-Some Datadog metrics are stored as rates, while their OpenTelemetry equivalents are counts. For example, `runtime.dotnet.exceptions.count` is a rate and `dotnet.exceptions` is a count. With {{< ui >}}Combined telemetry{{< /ui >}}, count views such as `.as_count()` work for both. Per-second views of the Datadog metric name, such as `.as_rate()`, also need the interval each OpenTelemetry point was exported over.
+Some Datadog metrics are stored as rates, while their OpenTelemetry equivalents are counts. For example, `runtime.dotnet.exceptions.count` is a rate and `dotnet.exceptions` is a count. With {{< ui >}}Combined telemetry{{< /ui >}}, count views such as `.as_count()` work for both. Per-second views of the Datadog metric name, such as `.as_rate()`, also need the export interval of each OpenTelemetry point.
 
 The Datadog exporter in the OpenTelemetry Collector and the DDOT Collector records this interval when you enable the `exporter.datadogexporter.InferIntervalForDeltaMetrics` feature gate. Enable it when:
 
 - Your applications export metrics with [delta temporality][4], or a `cumulativetodelta` processor runs before the Datadog exporter.
-- Every source exports a given metric at the same whole-second interval, for example `OTEL_METRIC_EXPORT_INTERVAL=10000` on every service.
+- Every source exports a given metric at the same whole-second interval (for example, `OTEL_METRIC_EXPORT_INTERVAL=10000` on every service).
 
-<div class="alert alert-danger">This feature gate is disabled by default and applies to every delta metric the exporter sends. Datadog stores one interval per metric name for your organization. If several applications or Collectors send the same metric at different intervals, the stored interval can be wrong or keep changing, which makes per-second views unreliable.</div>
+<div class="alert alert-warning">This feature gate is disabled by default and applies to every delta metric the exporter sends. Datadog stores one interval per metric name for your organization. If several applications or Collectors send the same metric at different intervals, the stored interval can be wrong or keep changing, which makes per-second views unreliable.</div>
 
 - **OpenTelemetry Collector**:
 
