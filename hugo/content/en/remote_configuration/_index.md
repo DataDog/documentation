@@ -95,8 +95,8 @@ Private action runner
 Feature Flags
 : - Deliver flag configurations (targeting and assignment rules) to server-side SDKs for synchronous variant assignment based on evaluation context. See [Feature Flags][48] for more information.
 
-[Data Security][50]
-: - Database scanning: Datadog sends scan tasks, without credentials, to the Database Monitoring Agent. The Agent scans the data in your environment and sends only the match metadata to Datadog. Setup guides: [PostgreSQL][51].
+Data Security
+: - Database scanning: Datadog sends scan tasks, without credentials, to the Database Monitoring Agent. The Agent scans the data in your environment and sends only the match metadata to Datadog. See [Data Security][50] for more information.
 
 ## Security considerations
 
@@ -227,4 +227,3 @@ Instead of disabling Remote Configuration globally, Datadog recommends opting ou
 [48]: /feature_flags/
 [49]: /network_monitoring/network_path/setup/#create-tests-in-the-ui
 [50]: /security/data_security/
-[51]: /security/data_security/setup/postgres/
