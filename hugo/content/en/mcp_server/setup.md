@@ -221,7 +221,7 @@ If the plugin is not available to you, point Claude Code at the MCP Server endpo
 
 {{< /site-region >}}
 
-[1]: https://code.claude.com/docs/en/discover-plugins#official-anthropic-marketplace
+[1]: https://claude.com/marketplace/plugins/datadog
 [2]: https://github.com/datadog-labs/claude-code-plugin
 
 {{% /tab %}}
