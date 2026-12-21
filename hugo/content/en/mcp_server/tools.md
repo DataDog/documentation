@@ -2887,7 +2887,7 @@ Moves existing notebooks or folders into a destination folder. Moving an item th
 ### `remove_items_from_datadog_folder`
 *Toolset: **notebooks***\
 *Permissions Required: `Notebooks Read` and `Notebooks Write`*\
-Removes selected notebooks or subfolders from a folder without deleting them. A removed subfolder keeps its contents. It becomes top-level only when the target folder was its only active parent. The tool asks for confirmation before removing items.
+Removes selected notebooks or subfolders from a folder without deleting them. A removed subfolder keeps its contents and becomes a top-level folder. The tool asks for confirmation before removing items.
 
 - Remove notebook 12345678 from the Checkout investigations folder without deleting the notebook.
 - Remove the Payments subfolder from Service runbooks and keep its contents.
@@ -2895,7 +2895,7 @@ Removes selected notebooks or subfolders from a folder without deleting them. A 
 ### `delete_datadog_folder`
 *Toolset: **notebooks***\
 *Permissions Required: `Notebooks Read` and `Notebooks Write`*\
-Deletes a folder without deleting its notebooks or subfolders. Unlike deletion in the UI, this tool does not move the folder's contents to its parent. Notebooks become unfiled unless they belong to another active folder. Subfolders keep their contents and become top-level folders unless they have another active parent. The tool asks for confirmation before deletion.
+Deletes a folder without deleting its notebooks or subfolders. Unlike deletion in the UI, this tool does not move the folder's contents to its parent. Notebooks become unfiled. Subfolders keep their contents and become top-level folders. The tool asks for confirmation before deletion.
 
 - Delete the Deprecated runbooks folder without deleting its notebooks.
 - Delete folder abc12345-ab12-ab12-ab12-abcdef123456.
