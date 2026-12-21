@@ -83,14 +83,14 @@ Voici une liste d'options d'amorçage, avec leurs variables d'environnement de p
 : **Description** : Connecte le Worker à votre gestionnaire de secrets. Consultez [Secrets Management][12] pour obtenir des informations sur la configuration.
 
 `site`
-: **Variable d'environnement de pipeline** : `DD_SITE`
-: **Priorité** : `DD_SITE`
+: **Variable d'environnement de pipeline**: `DD_SITE`
+: **Priorité**: `DD_SITE`
 : **Description** : Votre site Datadog (facultatif, par défaut : `datadoghq.com`).
 : Consultez [Débuter avec les sites][3] pour plus d'informations.
 
 `tags: []`
-: **Variable d'environnement de pipeline** : `DD_OP_TAGS`
-: **Priorité** : `DD_OP_TAGS`
+: **Variable d'environnement de pipeline**: `DD_OP_TAGS`
+: **Priorité**: `DD_OP_TAGS`
 : **Description** : Les tags sont signalés avec des métriques internes et peuvent être utilisés pour filtrer les instances d'Observability Pipelines pour les déploiements de Remote Configuration.
 
 `threads`
@@ -104,11 +104,13 @@ Voici une liste d'options d'amorçage, avec leurs variables d'environnement de p
 
 Utilisez la variable d'environnement `VECTOR_HOSTNAME` pour attribuer un nom de host unique et vous aider à identifier le Worker.
 
-### Définir la limite de temps d'arrêt progressif {#set-the-graceful-shutdown-time-limit}
+### Définir le délai maximal d'arrêt en douceur {#set-the-graceful-shutdown-time-limit}
 
-Utilisez la variable d'environnement `DD_OP_GRACEFUL_SHUTDOWN_LIMIT_SECS` pour définir la durée pendant laquelle le Worker tente de vider les événements mis en mémoire tampon lors d'un arrêt progressif avant d'arrêter ses composants. La valeur par défaut est de 60 secondes. Consultez [Arrêt progressif et vidage][14] pour plus d'informations.
+Utilisez la variable d'environnement `DD_OP_GRACEFUL_SHUTDOWN_LIMIT_SECS` pour définir la durée pendant laquelle le Worker tente de vider les événements mis en mémoire tampon lors d'un arrêt en douceur avant d'arrêter ses composants. La valeur par défaut est de 60 secondes. Consultez [Arrêt en douceur et vidage][14] pour plus d'informations.
 
-**Remarque** : La variable d'environnement `DD_OP_GRACEFUL_SHUTDOWN_LIMIT_SECS` est disponible pour les versions 2.19.0 et ultérieures du Worker.
+**Remarque**: La variable d'environnement `DD_OP_GRACEFUL_SHUTDOWN_LIMIT_SECS` est disponible pour les versions 2.19.0 et ultérieures du Worker.
+
+Sur Kubernetes, si vous utilisez le chart Helm, définissez `terminationGracePeriodSeconds` à la place. Le chart définit `DD_OP_GRACEFUL_SHUTDOWN_LIMIT_SECS` à 10 secondes de moins que cette valeur. Consultez [Définir le délai maximal d'arrêt][15] pour plus d'informations.
 
 ## Activer l'endpoint de check de santé ainsi que les sondes d'activité et de disponibilité {#enable-the-health-check-endpoint-and-the-liveness-and-readiness-probes}
 
@@ -142,3 +144,4 @@ api:
 [12]: /fr/observability_pipelines/configuration/secrets_management/
 [13]: /fr/observability_pipelines/scaling_and_performance/best_practices_for_scaling_observability_pipelines/#load-balancer-configurations
 [14]: /fr/observability_pipelines/scaling_and_performance/buffering_and_backpressure/#graceful-shutdown-and-draining
+[15]: /fr/observability_pipelines/guide/configure_durable_disk_buffers_on_kubernetes/#set-the-shutdown-time-limit

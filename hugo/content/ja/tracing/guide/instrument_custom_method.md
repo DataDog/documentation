@@ -1,54 +1,57 @@
 ---
+description: メソッドや関数にカスタムインスツルメンテーションを追加して、ビジネスロジックやアプリケーションのパフォーマンスを詳細に可視化する方法を学びます。
 further_reading:
 - link: /tracing/guide/alert_anomalies_p99_database/
-  tag: 3 分
-  text: データベースサービスの異常な p99 レイテンシーに関するアラート
+  tag: 3分
+  text: データベースサービスの異常な p99 レイテンシーに関するアラートの設定
 - link: /tracing/guide/week_over_week_p50_comparison/
-  tag: 2 分
+  tag: 2分
   text: サービスのレイテンシーを前週と比較する
 - link: /tracing/guide/slowest_request_daily/
-  tag: 3 分
-  text: ウェブサービスの最も遅いエンドポイントで最も遅いトレースをデバッグする
+  tag: 3分
+  text: Web サービスで最も遅いエンドポイントの最も遅いトレースのデバッグ
 - link: /tracing/guide/
   tag: ''
   text: すべてのガイド
-title: カスタムメソッドをインスツルメントして、ビジネスロジックを詳細に可視化する
+- link: https://learn.datadoghq.com/courses/create-custom-spans-and-tags
+  tag: '[Learning Center](ラーニングセンター)'
+  text: APM によるカスタムスパンとスパンタグの作成
+title: カスタムメソッドのインスツルメントによるビジネスロジックの詳細な可視化
 ---
+_完了まで 8 分_
 
-_8 分で読了_
+{{< img src="tracing/guide/custom_span/custom_span_1_cropped.png" alt="[Analytics View](分析ビュー)" style="width:90%;">}}
 
-{{< img src="tracing/guide/custom_span/custom_span_1_cropped.png" alt="分析ビュー" style="width:90%;">}}
+<div class="alert alert-danger">このページでは、OpenTracing を使用してアプリケーションをカスタムインスツルメントする方法について説明します。OpenTracing は非推奨です。ここで紹介する概念は引き続き適用されますが、代わりに各言語向けの <a href="/tracing/trace_collection/otel_instrumentation/">OpenTelemetry を使用したカスタムインスツルメンテーション</a>の手順と例に従います。</div>
 
-<div class="alert alert-danger"><strong>注</strong>: このページでは、カスタムインスツルメンテーションアプリケーションへの OpenTracing の使用について説明します。OpenTracing は非推奨になりました。ここで説明するコンセプトはまだ有効ですが、代わりに <a href="/tracing/trace_collection/otel_instrumentation/">OpenTelemetry を使ったカスタムインスツルメンテーション</a>の説明と例に従ってください。 </div>
+ビジネスロジックを詳細に可視化するために、Datadog APM では、ニーズや実装に合わせてトレースを構成するスパンをカスタマイズできます。これにより、コードベース内の任意のメソッドや、メソッド内の特定のコンポーネントまでトレースできるようになります。これを使用して、アプリケーションの重要な領域を、最適な粒度で最適化および監視できます。
 
-ビジネスロジックを詳細に可視化するために、Datadog APM では、ニーズと実装に基づいてトレースを構成するスパンをカスタマイズできます。これにより、コードベース内のあらゆるメソッド、さらにはメソッド内の特定のコンポーネントをトレースすることができます。これを使用すれば、アプリケーションの重要な領域を最適な粒度で最適化、監視できます。
+Datadog は、Web サービス、データベース、キャッシュなど、多くのフレームワークを標準でインスツルメントします。また、独自のビジネスロジックをインスツルメントして、必要な可視性を正確に得ることもできます。メソッドのスパンを作成することで、APM のフレームチャートとモニターを使用して、実行時間の最適化とエラーの追跡を行うことができます。
 
-Datadog は、ウェブサービス、データベース、キャッシュなど、すぐに使用できる多くのフレームワークをインスツルメントするため、独自のビジネスロジックをインスツルメントして、求められる正確な可視性を獲得できます。メソッドのスパンを作成することにより、APM フレームグラフとモニターを使用してタイミングを最適化し、エラーを追跡できます。
+## コードのインスツルメンテーション{#instrumenting-your-code}
 
-## コードのインスツルメンテーション
+**例に従ってコードをインスツルメントします**。
 
-**例に従いコードをインスツルメントします**。
+これらの例では、`BackupLedger.write` メソッド全体をトレースして、その実行時間とステータスを測定する方法を説明します。`BackupLedger.write` は、新たな顧客への請求を決済データベースに計上するために呼び出しを行う前に、取引台帳の現在の状態をメモリに保存する処理です。これは、決済サービスの `charge` エンドポイントが呼び出されたときに発生します。
 
-以下の例では、`BackupLedger.write` メソッド全体をトレースして、実行時間とステータスを測定します。`BackupLedger.write` は、トランザクション台帳の現在の状態をメモリに保存してから、支払いデータベースを呼び出して新しい顧客請求を送信するアクションです。これは、支払いサービスの `charge` エンドポイントがヒットしたときに発生します。
+{{< img src="tracing/guide/custom_span/custom_span_2_cropped.png" alt="[Analytics View]" style="width:90%;">}}
 
-{{< img src="tracing/guide/custom_span/custom_span_2_cropped.png" alt="分析ビュー" style="width:90%;">}}
-
-`http.request POST /charge/` スパンは、直接の子スパンがないと多くの時間がかかります。これは、このリクエストがその動作に対するより優れた情報を得るために、さらなるインスツルメンテーションを必要とする手がかりです。使用しているプログラミング言語に応じて、関数を異なる方法で装飾する必要があります。
+`http.request POST /charge/` スパンは、直接の子スパンを持たずに多くの時間を消費しています。これは、このリクエストの動作をより深く理解するために、さらなるインスツルメンテーションが必要であることを示す手がかりです。使用しているプログラミング言語に応じて、関数を異なる方法でデコレートする必要があります。
 {{< programming-lang-wrapper langs="java,python,ruby,go,nodejs,.NET,php" >}}
 {{< programming-lang lang="java" >}}
 
-Java の場合、Datadog APM により、メソッドデコレータを使用するか、特定のコードブロックをインスツルメントすることにより、コードをインスツルメントしてカスタムスパンを生成できます。
+Java では、Datadog APM を使用して、メソッドデコレーターを使用するか、特定のコードブロックをインスツルメントすることで、カスタムスパンを生成するようにコードをインスツルメントできます。
 
-**デコレータを使用してメソッドをインスツルメントする**
+**デコレーターを使用してメソッドをインスツルメントする**:
 
-この例では、`BackupLedger.write` メソッドにスパンを追加し、トランザクション台帳に新しい行を追加します。投稿されたすべてのトランザクションを単一のユニットとして追跡するために、1 つのスパンが追加されます。
+この例では、取引台帳に行を追加する `BackupLedger.write` メソッドにスパンを追加します。記帳されたすべてのトランザクションを 1 つの単位として追跡するために、1 つのスパンが追加されます。
 
 ```java
 import datadog.trace.api.Trace
 
 public class BackupLedger {
 
-  // @Trace アノテーションを使用してカスタムメソッドをトレースします
+  // Use @Trace annotation to trace custom methods
   @Trace
   public void write(List<Transaction> transactions) {
     for (Transaction transaction : transactions) {
@@ -60,9 +63,9 @@ public class BackupLedger {
 }
 ```
 
-**特定のコードブロックをインスツルメントする**
+**特定のコードブロックをインスツルメントする**:
 
-この例では、上記で作成した `BackupLedger.write` スパンに子スパンを追加します。このメソッドは、台帳内のすべてのトランザクションの子スパンと、特定のトランザクション ID を持つ[カスタムタグ][1]を追加します。
+この例では、上記で作成された `BackupLedger.write` スパンに子スパンを追加します。このメソッドは、台帳内の各トランザクションに子スパンを追加し、それぞれのトランザクション ID を含む [カスタムタグ][1] を付けます。
 
 ```java
 import datadog.trace.api.Trace;
@@ -72,18 +75,18 @@ import io.opentracing.util.GlobalTracer;
 
 public class BackupLedger {
 
-  // `@Trace` アノテーションを使用してカスタムメソッドをトレースします
+  // Use `@Trace` annotation to trace custom methods
   @Trace
   public void write(List<Transaction> transactions) {
     for (Transaction transaction : transactions) {
-      // `GlobalTracer` を使用してインラインコードのブロックをトレースします
+      // Use `GlobalTracer` to trace blocks of inline code
       Tracer tracer = GlobalTracer.get();
-     // 注: 以下の try with resource ブロックのスコープは、
-     // コードブロックの最後で自動的に閉じられます。
-     // resource 文で try を使用しない場合は、scope.close() 
-     // を呼び出す必要があります。
+      // Note: The scope in the try with resource block below
+      // will be automatically closed at the end of the code block.
+      // If you do not use a try with resource statement, you need
+      // to call scope.close().
       try (Scope scope = tracer.buildSpan("BackupLedger.persist").startActive(true)) {
-        // スパンにカスタムメタデータを追加します
+        // Add custom metadata to the span
         scope.span().setTag("transaction.id", transaction.getId());
         ledger.put(transaction.getId(), transaction);
       }
@@ -98,18 +101,18 @@ public class BackupLedger {
 {{< /programming-lang >}}
 {{< programming-lang lang="python" >}}
 
-Python の場合、Datadog APM により、メソッドデコレータを使用するか、特定のコードブロックをインスツルメントすることにより、コードをインスツルメントしてカスタムスパンを生成できます。
+Python では、Datadog APM を使用して、メソッドデコレーターを使用するか、特定のコードブロックをインスツルメントすることで、カスタムスパンを生成するようにコードをインスツルメントできます。
 
-**デコレータを使用してメソッドをインスツルメントする**
+**デコレーターを使用してメソッドをインスツルメントする**:
 
-この例では、`BackupLedger.write` メソッドにスパンを追加し、トランザクション台帳に新しい行を追加します。投稿されたすべてのトランザクションを単一のユニットとして追跡するために、1 つのスパンが追加されます。
+この例では、取引台帳に行を追加する `BackupLedger.write` メソッドにスパンを追加します。記帳されたすべてのトランザクションを 1 つの単位として追跡するために、1 つのスパンが追加されます。
 
 ```python
 from ddtrace import tracer
 
 class BackupLedger:
 
-    # `tracer.wrap` デコレータを使用してカスタムメソッドをトレースします
+    # Use `tracer.wrap` decorator to trace custom methods
     @tracer.wrap()
     def write(self, transactions):
         for transaction in transactions:
@@ -118,22 +121,22 @@ class BackupLedger:
         # [...]
 ```
 
-**特定のコードブロックをインスツルメントする**
+**特定のコードブロックをインスツルメントする**:
 
-この例では、上記で作成した `BackupLedger.write` スパンに子スパンを追加します。このメソッドは、台帳内のすべてのトランザクションの子スパンと、特定のトランザクション ID を持つ[カスタムタグ][1]を追加します。
+この例では、上記で作成された `BackupLedger.write` スパンに子スパンを追加します。このメソッドは、台帳内の各トランザクションに子スパンを追加し、それぞれのトランザクション ID を含む [カスタムタグ][1] を付けます。
 
 ```python
 from ddtrace import tracer
 
 class BackupLedger:
 
-    # `tracer.wrap` デコレータを使用してカスタムメソッドをトレースします
+    # Use `tracer.wrap` decorator to trace custom methods
     @tracer.wrap()
     def write(self, transactions):
         for transaction in transactions:
-            # `tracer.trace` コンテキストマネージャーを使用してインラインコードのブロックをトレースします
+            # Use `tracer.trace` context manager to trace blocks of inline code
             with tracer.trace('BackupLedger.persist') as span:
-                # "persist_transaction" スパンにカスタムメタデータを追加します
+                # Add custom metadata to the "persist_transaction" span
                 span.set_tag('transaction.id', transaction.id)
                 self.ledger[transaction.id] = transaction
 
@@ -144,9 +147,9 @@ class BackupLedger:
 {{< /programming-lang >}}
 {{< programming-lang lang="ruby" >}}
 
-  Ruby の場合、Datadog APM により、特定のコードブロックをインスツルメントすることにより、コードをインスツルメントしてカスタムスパンを生成できます。
+  Ruby では、Datadog APM を使用して、特定のコードブロックをインスツルメントすることで、カスタムスパンを生成するようにコードをインスツルメントできます。
 
-この例では、`BackupLedger.write` メソッドの呼び出し用に新しいスパンを作成し、特定のトランザクション ID を持つ[カスタムタグ][1]で台帳に投稿されたすべてのトランザクションに子スパンを作成します。
+  この例では、`BackupLedger.write` メソッドの呼び出しに対して新しいスパンを作成し、台帳に記帳された各トランザクションに対して、そのトランザクション ID を含む [カスタムタグ][1] 付きの子スパンを作成します。
 
 ```ruby
 require 'ddtrace'
@@ -154,11 +157,11 @@ require 'ddtrace'
 class BackupLedger
 
   def write(transactions)
-    # グローバルな `Datadog::Tracing.trace` を使用してインラインコードのブロックをトレースします
+    # Use global `Datadog::Tracing.trace` to trace blocks of inline code
     Datadog::Tracing.trace('BackupLedger.write') do |method_span|
       transactions.each do |transaction|
         Datadog::Tracing.trace('BackupLedger.persist') do |span|
-          # "persist_transaction" スパンにカスタムメタデータを追加します
+          # Add custom metadata to the "persist_transaction" span
           span.set_tag('transaction.id', transaction.id)
           ledger[transaction.id] = transaction
         end
@@ -174,19 +177,23 @@ end
 {{< /programming-lang >}}
 {{< programming-lang lang="go" >}}
 
-  Go の場合、Datadog APM により、特定のコードブロックをインスツルメントすることにより、コードをインスツルメントしてカスタムスパンを生成できます。
+  Go では、Datadog APM を使用して、特定のコードブロックをインスツルメントすることで、カスタムスパンを生成するようにコードをインスツルメントできます。
 
-この例では、台帳に投稿されたすべてのトランザクションに対して新しいスパンを作成し、特定のトランザクション ID を持つ[カスタムタグ][1]をスパンに追加します。
+  この例では、台帳に記帳された各トランザクションに対して新しいスパンを作成し、そのスパンに該当するトランザクション ID を含む [カスタムタグ][1] を追加します。
+
+  {{% tracing-go-v2 %}}
 
 ```go
 package ledger
 
-import "gopkg.in/DataDog/dd-trace-go.v1/ddtrace/tracer"
+import (
+  "github.com/DataDog/dd-trace-go/v2/ddtrace/tracer"
+)
 
 // [...]
 
 func (bl *BackupLedger) write(ctx context.Context, transactions []*Transaction) (err error) {
-  // `write` 関数をトレースし、存在する場合はエラーをキャプチャします
+  // Trace the `write` function and capture the error if present
   span, ctx := tracer.StartSpanFromContext(ctx, "BackupLedger.write")
   defer func() {
     span.Finish(tracer.WithError(err))
@@ -200,9 +207,9 @@ func (bl *BackupLedger) write(ctx context.Context, transactions []*Transaction) 
   return nil
 }
 
-// persistTransaction は、トレースしたい内部関数です。 
-// 以前と同じアプローチを使用できます。
-// これは、渡した `ctx` に親/子関係を作成するための、すぐに使用できるスパン参照が含まれるためです。
+// persistTransaction is an inner function you may want to Trace. You can use the
+// same approach as before because the `ctx` you pass down includes out-of-the-box span
+// references to create a parent/child relationships.
 func (bl *BackupLedger) persistTransaction(ctx context.Context, transaction *Transaction) error {
   id := transaction.ID
   span, _ := tracer.StartSpanFromContext(ctx, "BackupLedger.persist", tracer.Tag("transaction_id", id))
@@ -217,24 +224,26 @@ func (bl *BackupLedger) persistTransaction(ctx context.Context, transaction *Tra
 ```
 
 [1]: /ja/tracing/trace_collection/custom_instrumentation/otel_instrumentation/
+[2]: /ja/tracing/trace_collection/custom_instrumentation/go/migration
+
 {{< /programming-lang >}}
 {{< programming-lang lang="nodejs" >}}
 
-  Node.js の場合、Datadog APM により、特定のコードブロックをインスツルメントすることにより、コードをインスツルメントしてカスタムスパンを生成できます。
+  Node.js では、Datadog APM を使用して、特定のコードブロックをインスツルメントすることで、カスタムスパンを生成するようにコードをインスツルメントできます。
 
-この例では、`BackupLedger.write` メソッドの呼び出し用に新しいスパンを作成し、特定のトランザクション ID を持つ[カスタムタグ][1]で台帳に投稿されたすべてのトランザクションに子スパンを作成します。
+この例では、`BackupLedger.write` メソッドの呼び出しに対して新しいスパンを作成し、台帳に記帳された各トランザクションに対して、そのトランザクション ID を含む [カスタムタグ][1] 付きの子スパンを作成します。
 
 ```javascript
 const tracer = require('dd-trace')
 
 function write (transactions) {
-  // `tracer.trace` コンテキストマネージャーを使用してインラインコードのブロックをトレースします
+  // Use `tracer.trace` context manager to trace blocks of inline code
   tracer.trace('BackupLedger.write', () => {
     for (const transaction of transactions) {
-     tracer.trace('BackupLedger.persist' , (span) => {
-      // "persist_transaction" スパンにカスタムメタデータを追加します
-       span.setTag('transaction.id', transaction.id)
-       this.ledger[transaction.id] = transaction
+      tracer.trace('BackupLedger.persist' , (span) => {
+        // Add custom metadata to the "persist_transaction" span
+        span.setTag('transaction.id', transaction.id)
+        this.ledger[transaction.id] = transaction
       })
     }
   })
@@ -247,23 +256,23 @@ function write (transactions) {
 {{< /programming-lang >}}
 {{< programming-lang lang=".NET" >}}
 
-  .NET の場合、Datadog APM により、特定のコードブロックをインスツルメントすることにより、コードをインスツルメントしてカスタムスパンを生成できます。
+  .NET では、Datadog APM を使用して、特定のコードブロックをインスツルメントすることで、カスタムスパンを生成するようにコードをインスツルメントできます。
 
-この例では、台帳に投稿されたすべてのトランザクションに対して新しいスパンを作成し、特定のトランザクション ID を持つ[カスタムタグ][1]をスパンに追加します。
+この例では、台帳に記帳された各トランザクションに対して新しいスパンを作成し、そのスパンに該当するトランザクション ID を含む [カスタムタグ][1] を追加します。
 
 ```csharp
 using Datadog.Trace;
 
 public void Write(List<Transaction> transactions)
 {
-    //グローバルトレーサーを使用してインラインコードのブロックをトレースします
+    // Use global tracer to trace blocks of inline code
     using (var scope = Tracer.Instance.StartActive("BackupLedger.write"))
     {
         foreach (var transaction in transactions)
         {
             using (var scope = Tracer.Instance.StartActive("BackupLedger.persist"))
             {
-                // スパンにカスタムメタデータを追加します
+                // Add custom metadata to the span
                 scope.Span.SetTag("transaction.id", transaction.Id);
                 this.ledger[transaction.Id] = transaction;
             }
@@ -278,11 +287,11 @@ public void Write(List<Transaction> transactions)
 {{< /programming-lang >}}
 {{< programming-lang lang="php" >}}
 
-PHP の場合、Datadog APM により、メソッドラッパーを使用するか、特定のコードブロックをインスツルメントすることにより、コードをインスツルメントしてカスタムスパンを生成できます。
+PHP では、Datadog APM を使用して、メソッドラッパーを使用するか、特定のコードブロックをインスツルメントすることで、カスタムスパンを生成するようにコードをインスツルメントできます。
 
-**ラッパーを使用してメソッドをインスツルメントする**
+**ラッパーを使用してメソッドをインスツルメントする**:
 
-この例では、`BackupLedger.write` メソッドにスパンを追加し、トランザクション台帳に新しい行を追加します。`DDTrace\trace_method()` 関数を使用して、投稿されたすべてのトランザクションを単一のユニットとして追跡するために、1 つのスパンが追加されます。
+この例では、取引台帳に新しい行を追加する `BackupLedger.write` メソッドにスパンを追加します。`DDTrace\trace_method()` 関数を使用して、記帳されたすべてのトランザクションを 1 つの単位として追跡するスパンを 1 つ追加します。
 
 ```php
 <?php
@@ -297,20 +306,20 @@ PHP の場合、Datadog APM により、メソッドラッパーを使用する�
     }
   }
 
-  // ddtrace v0.47.0 以前の場合、\dd_trace_method() を使用
+  // For ddtrace < v0.47.0 use \dd_trace_method()
   \DDTrace\trace_method('BackupLedger', 'write', function (\DDTrace\SpanData $span) {
-    // SpanData::$name のデフォルトは、設定されていない場合 'ClassName.methodName' (v0.47.0 以降)
+    // SpanData::$name defaults to 'ClassName.methodName' if not set (>= v0.47.0)
     $span->name = 'BackupLedger.write';
-    // SpanData::$resource のデフォルトは、設定されていない場合 SpanData::$name if not set (v0.47.0 以降)
+    // SpanData::$resource defaults to SpanData::$name if not set (>= v0.47.0)
     $span->resource = 'BackupLedger.write';
     $span->service = 'php';
   });
 ?>
 ```
 
-**特定のコードブロックをインスツルメントする**
+**特定のコードブロックをインスツルメントする**:
 
-この例では、上記で作成した `BackupLedger.write` スパンに子スパンを追加します。このメソッドは、台帳内のすべてのトランザクションの子スパンと、特定のトランザクション ID を持つ[カスタムタグ][1]を追加します。
+この例では、上記で作成された `BackupLedger.write` スパンに子スパンを追加します。このメソッドは、台帳内の各トランザクションに子スパンを追加し、それぞれのトランザクション ID を含む [カスタムタグ][1] を付けます。
 
 ```php
 <?php
@@ -318,15 +327,15 @@ PHP の場合、Datadog APM により、メソッドラッパーを使用する�
 
     public function write(array $transactions) {
       foreach ($transactions as $transaction) {
-        // グローバルトレーサーを使用してインラインコードのブロックをトレース
+        // Use global tracer to trace blocks of inline code
         $span = \DDTrace\start_span();
         $span->name = 'BackupLedger.persist';
 
-        // スパンにカスタムメタデータを追加
+        // Add custom metadata to the span
         $span->meta['transaction.id'] = $transaction->getId();
         $this->transactions[$transaction->getId()] = $transaction;
 
-        // スパンを閉じる
+        // Close the span
         \DDTrace\close_span();
       }
 
@@ -334,11 +343,11 @@ PHP の場合、Datadog APM により、メソッドラッパーを使用する�
     }
   }
 
-  // ddtrace v0.47.0 未満の場合、\dd_trace_method() を使用
+  // For ddtrace < v0.47.0 use \dd_trace_method()
   \DDTrace\trace_method('BackupLedger', 'write', function (\DDTrace\SpanData $span) {
-    // SpanData::$name のデフォルトは、設定されていない場合 'ClassName.methodName' (v0.47.0 以降)
+    // SpanData::$name defaults to 'ClassName.methodName' if not set (>= v0.47.0)
     $span->name = 'BackupLedger.write';
-    // SpanData::$resource のデフォルトは、設定されていない場合 SpanData::$name (v0.47.0 以降)
+    // SpanData::$resource defaults to SpanData::$name if not set (>= v0.47.0)
     $span->resource = 'BackupLedger.write';
     $span->service = 'php';
   });
@@ -349,23 +358,23 @@ PHP の場合、Datadog APM により、メソッドラッパーを使用する�
 {{< /programming-lang >}}
 {{< /programming-lang-wrapper >}}
 
-## Datadog UI を活用して新しいカスタムスパンを表示する
+## Datadog UIを活用して新しいカスタムスパンを確認する {#leverage-the-datadog-ui-to-see-your-new-custom-spans}
 
-ビジネスロジックをインスツルメントしたら、Datadog APM UI で結果を確認します。
+ビジネスロジックのインスツルメントが完了したので、Datadog APM UI で結果を確認します。
 
-1. **[サービスカタログ][1]**に移動し、カスタムスパンを追加したサービスをクリックして、そのサービスページを開きます。サービスページで、追加した**特定のリソース**をクリックし、時間フィルターを `The past 15 minutes` に変更し、スパンサマリーテーブルまでスクロールダウンします。
+1. [{{< ui >}}Catalog{{< /ui >}}][1] に移動し、カスタムスパンを追加したサービスをクリックして、そのサービスページを開きます。サービスページで、追加した **特定のリソース** をクリックし、時間フィルターを `The past 15 minutes` に変更して、下にスクロールしてスパンサマリーテーブルを表示します。
 
     {{< img src="tracing/guide/custom_span/custom_span_3.png" alt="スパンサマリーテーブル" style="width:90%;">}}
 
-スパンサマリーテーブルでは、トレースを構成するスパンに関する集約情報を確認できます。ここで、異常な回数繰り返されるスパンを特定して、ループやデータベースアクセスの非効率性を見つけることができます（[`n+1` 問題][2]など）。
+スパンサマリーテーブルには、トレースを構成するスパンに関する集計情報が表示されます。ここでは、異常な回数繰り返されるスパンを特定し、ループやデータベースアクセスの非効率性([`n+1` の問題][2] など)を確認できます。
 
-2. **トレースの一覧画面**までスクロールダウンし、トレースのいずれかをクリックします。
+2. 下にスクロールして {{< ui >}}Traces list{{< /ui >}} を見つけ、トレースのいずれかをクリックします。
 
-    {{< img src="tracing/guide/custom_span/custom_span_4_cropped.png" alt="分析ビュー" style="width:90%;">}}
+    {{< img src="tracing/guide/custom_span/custom_span_4_cropped.png" alt="[Analytics View]" style="width:90%;">}}
 
-これで、カスタムスパンがコードベースに正常に追加され、フレームグラフと [App Analytics][3] で利用できるようになりました。これは、Datadog のツールを最大限に活用するための最初のステップです。次に[カスタムタグをスパンに追加][4]すれば、さらに強力にすることができます。
+これでコードベースにカスタムスパンが正常に追加され、フレームチャートや [App Analytics][3] で利用できるようになりました。これは、Datadog のツールを最大限に活用するための第 1 歩です。これで、[スパンにカスタムタグを追加][4]して、さらに強力に活用できるようになりました。
 
-## その他の参考資料
+## 参考資料 {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
