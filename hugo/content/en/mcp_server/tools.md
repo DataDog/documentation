@@ -2845,16 +2845,16 @@ Creates a copy of a notebook, including its content, time frame, template variab
 - Make a copy of notebook 12345678 for this week's review.
 - Create a private copy of the incident response template notebook.
 
-## Notebooks folders
+## Notebook folders
 
 Tools for organizing notebooks and nested folders with [notebook folders][155]. These tools use the `notebooks` toolset.
 
-<div class="alert alert-info">The Notebooks Folders tools are in Preview, are not included in <code>toolsets=all</code>, and are available only to organizations with Notebooks Folders enabled. Contact <a href="/help">Datadog support</a> to request access. After your organization has access, add <code>notebooks</code> to the <code>toolsets</code> parameter.</div>
+<div class="alert alert-info">The notebook folder tools are in Preview, are not included in <code>toolsets=all</code>, and are available only to organizations with notebook folders enabled. Contact <a href="/help">Datadog support</a> to request access. After your organization has access, add <code>notebooks</code> to the <code>toolsets</code> parameter.</div>
 
 ### `search_datadog_folders`
 *Toolset: **notebooks***\
-*Permissions Required: `Notebooks Read`; `Teams Read` when filtering by team*\
-Searches notebook folders by name and filters such as author, team, favorite status, or contained notebook. Returns folder metadata, counts, and ancestor breadcrumbs.
+*Permissions Required: `Notebooks Read` (also `Teams Read` when filtering by team)*\
+Searches notebook folders by name and filters such as author, team, starred status, or contained notebook. Returns folder metadata, ancestor breadcrumbs, and counts of notebooks and subfolders.
 
 - Find notebook folders with "incident" in the name.
 - Which folders were created by members of the platform team?
@@ -2863,7 +2863,7 @@ Searches notebook folders by name and filters such as author, team, favorite sta
 ### `get_datadog_folder`
 *Toolset: **notebooks***\
 *Permissions Required: `Notebooks Read`*\
-Retrieves a folder's metadata and visible notebooks and subfolders. By default, it returns direct contents, but it can retrieve nested contents up to five levels deep. It does not return notebook contents.
+Retrieves a folder's metadata and the notebooks and subfolders you have access to. By default, it returns only direct contents, but it can retrieve nested contents up to five levels deep. It doesn't return the content of the notebooks.
 
 - List the notebooks and subfolders directly inside folder abc12345-ab12-ab12-ab12-abcdef123456.
 - Show the contents of this folder and its immediate subfolders.
@@ -2887,7 +2887,7 @@ Moves existing notebooks or folders into a destination folder. Moving an item th
 ### `remove_items_from_datadog_folder`
 *Toolset: **notebooks***\
 *Permissions Required: `Notebooks Read` and `Notebooks Write`*\
-Removes selected notebooks or subfolders from a folder without deleting them. A removed subfolder keeps its contents and becomes a top-level folder if it has no other active parent folder. The tool asks for confirmation before removing items.
+Removes selected notebooks or subfolders from a folder without deleting them. A removed subfolder keeps its contents. It becomes top-level only when the target folder was its only active parent. The tool asks for confirmation before removing items.
 
 - Remove notebook 12345678 from the Checkout investigations folder without deleting the notebook.
 - Remove the Payments subfolder from Service runbooks and keep its contents.
@@ -2895,10 +2895,12 @@ Removes selected notebooks or subfolders from a folder without deleting them. A 
 ### `delete_datadog_folder`
 *Toolset: **notebooks***\
 *Permissions Required: `Notebooks Read` and `Notebooks Write`*\
-Deletes a folder without deleting its notebooks or subfolders. Subfolders keep their contents and become top-level folders if they have no other active parent folders. The folder cannot be restored. The tool asks for confirmation before deletion.
+Deletes a folder without deleting its notebooks or subfolders. Unlike deletion in the UI, this tool does not move the folder's contents to its parent. Notebooks become unfiled unless they belong to another active folder. Subfolders keep their contents and become top-level folders unless they have another active parent. The tool asks for confirmation before deletion.
 
 - Delete the Deprecated runbooks folder without deleting its notebooks.
-- Identify folder abc12345-ab12-ab12-ab12-abcdef123456, then delete it.
+- Delete folder abc12345-ab12-ab12-ab12-abcdef123456.
+
+<div class="alert alert-warning">A deleted folder cannot be restored. Confirm the folder name and ID before using this tool.</div>
 
 ## Observability Pipelines
 
