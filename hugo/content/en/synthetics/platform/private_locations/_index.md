@@ -231,10 +231,24 @@ This command starts a Docker container and makes your private location ready to 
 
 The Podman setup is similar to Docker, with these differences:
 
-- Add the `NET_RAW` capability so the worker can run ICMP tests.
-- Podman has no daemon. A restart policy restarts the worker if it stops, but not after the host restarts. To start the worker at boot, see step 2.
+- To run ICMP tests, allow unprivileged ping on the host and add the `NET_RAW` capability.
+- Podman has no daemon. A restart policy restarts the worker if it stops, but not after the host restarts. To start the worker at boot, see step 3.
 
-1. Run this command to start your private location worker in detached mode, with your configuration file mounted to the container. Replace `$PWD` with the directory that contains your `<MY_WORKER_CONFIG_FILE_NAME>.json` file. Keep the path after the colon, `/etc/datadog/synthetics-check-runner.json`, as shown:
+These steps run the worker as a rootless container, which is the default when you run `podman` without `sudo`.
+
+1. Allow unprivileged ping on the host. Rootless containers send ICMP traffic through the host's ping sockets, so without this setting, ICMP tests report 100% packet loss:
+
+   ```shell
+   sudo sysctl -w "net.ipv4.ping_group_range=0 2147483647"
+   ```
+
+   This setting resets when the host restarts. To keep it, add it to a file in `/etc/sysctl.d/`:
+
+   ```shell
+   echo "net.ipv4.ping_group_range=0 2147483647" | sudo tee /etc/sysctl.d/99-synthetics-ping.conf
+   ```
+
+2. Run this command to start your private location worker in detached mode, with your configuration file mounted to the container. Replace `$PWD` with the directory that contains your `<MY_WORKER_CONFIG_FILE_NAME>.json` file. Keep the path after the colon, `/etc/datadog/synthetics-check-runner.json`, as shown:
 
    ```shell
    podman run -d --restart always --cap-add=NET_RAW -v $PWD/<MY_WORKER_CONFIG_FILE_NAME>.json:/etc/datadog/synthetics-check-runner.json gcr.io/datadoghq/synthetics-private-location-worker:latest
@@ -243,10 +257,11 @@ The Podman setup is similar to Docker, with these differences:
    - If you block reserved IP addresses, also add `--cap-add=NET_ADMIN`.
    - On hosts with SELinux in enforcing mode, such as Fedora or RHEL, add `:Z` to the end of the volume mount. This lets the container read the configuration file.
 
-2. To start the worker when the host restarts, enable the `podman-restart` service. This service starts containers that use the `always` restart policy.
+3. To start the worker when the host restarts, enable the user-level `podman-restart` service. This service starts containers that use the `always` restart policy. Also enable lingering, so your user's services start at boot without a login session:
 
    ```shell
-   sudo systemctl enable podman-restart.service
+   systemctl --user enable podman-restart.service
+   sudo loginctl enable-linger $USER
    ```
 
    On Podman 4.4 and later, you can use a Quadlet file instead to run the worker as a systemd service. For more information, see the [Podman Quadlet documentation][101].
