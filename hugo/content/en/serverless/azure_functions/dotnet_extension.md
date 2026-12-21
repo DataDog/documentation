@@ -463,7 +463,7 @@ If the app still fails to start, contact [Datadog support][4].
 
 ### Function App stops sending traces after a restart or instance move
 
-If your Function App keeps running but stops sending traces and Datadog logs, the app might have started without the Datadog extension's settings. This can happen after a restart, scale operation, or instance move. Unlike the `Exceeded language worker restart retry count` failure, the app starts normally. To reduce how often this happens, upgrade to extension version 3.58.000 or later. To confirm the cause and see other options, read [App stops sending traces and logs after a restart or instance move][7].
+If your Function App keeps running but stops sending traces and Datadog logs, the app might have started without the Datadog extension's settings. This can happen after a restart, scale operation, or instance move. Unlike the `Exceeded language worker restart retry count` failure, the app starts normally. To reduce how often this happens, upgrade to extension version 3.58.000 or later. For how to confirm the cause and other options, see the Azure App Service Windows page: [App stops sending traces and logs after a restart or instance move][7].
 
 [1]: /serverless/azure_functions/
 [2]: /integrations/azure/

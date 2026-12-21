@@ -309,10 +309,12 @@ On Windows, the Serverless Compatibility Layer and the Datadog SDK communicate t
 - Java: `dd-serverless-compat-java-agent` 0.26.0 and `dd-java-agent` 1.69.0, plus `java-dogstatsd-client` 4.4.6 for custom metrics
 - Node.js: `@datadog/serverless-compat` 0.18.0
 
-Each function app gets its own generated pipe names by default. A pipe name you set is used exactly as written, so give each function app on a plan a different name. A full pipe name can be up to 256 characters, including the `\\.\pipe\` prefix.
+Python function apps don't use named pipes.
+
+Each function app gets its own generated pipe names by default. A pipe name you set is used exactly as written, so give each function app on a plan a different name. Set the name without the `\\.\pipe\` prefix, for example `my-app-traces`. Windows limits the full name, including the prefix, to 256 characters.
 
 `DD_APM_WINDOWS_PIPE_NAME`
-: Named pipe for traces. For .NET, set `DD_TRACE_PIPE_NAME` instead. Traces still arrive through the pipe if another function app uses TCP port `DD_APM_RECEIVER_PORT` (default `8126`).
+: Named pipe for traces. For .NET, set only `DD_TRACE_PIPE_NAME`, which configures both the SDK and the Serverless Compatibility Layer. Because traces use the pipe, a conflict with another function app on TCP port `DD_APM_RECEIVER_PORT` (default `8126`) doesn't affect them.
 
 `DD_DOGSTATSD_WINDOWS_PIPE_NAME`
 : Named pipe for custom metrics from .NET and Java. With this pipe, UDP metrics are received only on `DD_DOGSTATSD_PORT`. Set that port only for a metrics client that can't use the pipe, and use a different port for each function app.
