@@ -44,6 +44,8 @@ DDOT SDKs and upstream OpenTelemetry SDKs send the three signals to the Datadog 
 
 With `compute_stats=true`, the traces intake computes the APM RED metrics (fka [trace metrics][11]). The metrics and logs intakes ignore it, so one header value serves the three signals. With DDOT SDKs, also set `OTEL_TRACES_SPAN_METRICS_ENABLED=false`, so the RED metrics aren't computed twice.
 
+Datadog recommends also appending `dd-otel-metric-config=%7B%22resource_attributes_as_tags%22%3Atrue%2C%22instrumentation_scope_metadata_as_tags%22%3Atrue%7D` to `OTEL_EXPORTER_OTLP_HEADERS`, so resource attributes and instrumentation scope metadata become metric tags. See [Configure the metric translator](/opentelemetry/setup/otlp_ingest/metrics/#optional-configure-the-metric-translator).
+
 Datadog recommends configuring the three signals at once, as above. For advanced use cases, such as sending only one signal to Datadog, use the per-signal variables, such as `OTEL_EXPORTER_OTLP_TRACES_ENDPOINT`, with the full URL of the signal's intake. See [Traces][8], [Metrics][4], and [Logs][3].
 
 ## Intake limits

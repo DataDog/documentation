@@ -25,7 +25,7 @@ This page covers what's specific to the Datadog OTLP traces intake endpoint, {{<
 To send traces to the Datadog OTLP traces intake endpoint:
 
 1. [Configure the exporter](#configure-the-exporter) for the three signals at once.
-1. (Optional) [Rename or drop spans](#optional-rename-or-drop-spans).
+1. (Optional) [Rename spans](#optional-rename-spans).
 
 ### Configure the exporter
 
@@ -35,11 +35,13 @@ Configure the OpenTelemetry SDK for traces, metrics, and logs at once. See [Send
 - **DDOT SDKs**: Set `OTEL_TRACES_SPAN_METRICS_ENABLED=false`, so that the APM RED metrics aren't computed twice. The DDOT SDK for Node.js exports traces over `http/json`: leave the protocol unset.
 - **Traces only**: To send only traces to Datadog, set `OTEL_EXPORTER_OTLP_TRACES_ENDPOINT` to {{< region-param key="otlp_trace_endpoint" code="true" >}} and `OTEL_EXPORTER_OTLP_TRACES_HEADERS` to `dd-api-key=<DATADOG_API_KEY>,compute_stats=true`.
 
-### (Optional) Rename or drop spans
+### (Optional) Rename spans
 
-**Rename spans**: To change the Datadog APM operation name of a span, set the `operation.name` span attribute. In an OpenTelemetry Collector, set it with the `transform` processor. When an upstream OpenTelemetry SDK sends directly to this endpoint, set it in your application code before the OpenTelemetry SDK exports the span. See [Migrate to New Operation Name Mappings][17].
+To change the Datadog APM operation name of a span, set the `operation.name` span attribute. In an OpenTelemetry Collector, set it with the `transform` processor. When an upstream OpenTelemetry SDK sends directly to this endpoint, set it in your application code before the OpenTelemetry SDK exports the span. See [Migrate to New Operation Name Mappings][17].
 
 <!-- TODO (OTEL-3496): verify whether operation.name set in application code reaches the intake with DDOT SDKs. The Python, Node.js, .NET, and Go DDOT SDKs leave operation.name out of OTLP spans; the Java one sets it to the Datadog APM operation name. Document the DDOT SDK behavior once tested. -->
+
+<!-- HIDDEN until OTEL-3539 is answered: the intake did not apply ignore_resources in a test on 2026-12-21 (upstream Python SDK, datadoghq.eu, percent-encoded header): GET /health spans were indexed and counted in trace.http.server.request.hits. Once confirmed, restore this content, rename the section "(Optional) Rename or drop spans" (and the step list link), and say whether dropped spans count in the APM RED metrics computed with compute_stats=true. Also see OTEL-3541: the DDOT Python SDK traces exporter does not percent-decode header values.
 
 **Drop spans**: To drop traces based on their Datadog APM resource name, set the `dd-otlp-span-mapping` header in `OTEL_EXPORTER_OTLP_TRACES_HEADERS`, next to `dd-api-key` and `compute_stats=true`. Its value is a JSON object with an `ignore_resources` field: a list of regular expressions matched against Datadog APM resource names. For example, to drop health checks:
 
@@ -49,13 +51,12 @@ Configure the OpenTelemetry SDK for traces, metrics, and logs at once. See [Send
 }
 ```
 
-<!-- TODO: confirm how to pass this JSON value in OTEL_EXPORTER_OTLP_TRACES_HEADERS (W3C Baggage format: spaces and commas may need percent-encoding, and SDKs differ), then add an environment variable example. -->
+In `OTEL_EXPORTER_OTLP_TRACES_HEADERS`, percent-encode the JSON value: `dd-otlp-span-mapping=%7B%22ignore_resources%22%3A%5B%22GET%20%2Fhealth%22%5D%7D`.
 
 The `span_name_remappings` field of the header is deprecated. Set `operation.name` instead.
 
-<!-- TODO: confirm with the APM intake team whether spans dropped with ignore_resources are counted in the APM RED metrics computed with compute_stats=true, then document it. -->
-
 Through an OpenTelemetry Collector, drop spans with the `filter` processor instead of this header.
+-->
 
 ## Troubleshooting
 

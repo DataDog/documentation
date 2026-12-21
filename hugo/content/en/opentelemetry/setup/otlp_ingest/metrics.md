@@ -99,6 +99,12 @@ For example:
 }
 ```
 
+In `OTEL_EXPORTER_OTLP_*_HEADERS`, percent-encode the JSON value, because commas separate headers and some OpenTelemetry SDKs reject quotes and braces:
+
+```shell
+export OTEL_EXPORTER_OTLP_METRICS_HEADERS='dd-api-key=<DATADOG_API_KEY>,dd-otel-metric-config=%7B%22resource_attributes_as_tags%22%3Atrue%2C%22instrumentation_scope_metadata_as_tags%22%3Atrue%7D'
+```
+
 ## Troubleshooting
 
 ### Error: 403 Forbidden

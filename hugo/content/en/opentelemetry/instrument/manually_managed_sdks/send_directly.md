@@ -51,6 +51,7 @@ Without a Datadog Agent, the DDOT SDK logs failed connections to `localhost:8126
 
 - **One endpoint for the three signals**: The OpenTelemetry SDK appends `/v1/traces`, `/v1/metrics`, and `/v1/logs` to `OTEL_EXPORTER_OTLP_ENDPOINT`.
 - **`compute_stats=true`**: The traces intake computes the APM RED metrics (fka [trace metrics][6]). Without it, the APM service pages have no RED metrics. The metrics and logs intakes ignore it, so one header value serves the three signals.
+- **Resource attributes as metric tags (recommended)**: Append `dd-otel-metric-config=%7B%22resource_attributes_as_tags%22%3Atrue%2C%22instrumentation_scope_metadata_as_tags%22%3Atrue%7D` to `OTEL_EXPORTER_OTLP_HEADERS`. This percent-encoded JSON value turns on `resource_attributes_as_tags` and `instrumentation_scope_metadata_as_tags`, so metrics get tags such as `k8s.pod.name` and `instrumentation_scope`, like through an OpenTelemetry Collector. Resource attributes can add many tags: see [Configure the metric translator][20].
 - **Delta temporality**: The metrics intake drops cumulative monotonic sums and histograms. See [Configure delta temporality][7].
 - **The API key**: Treat the whole `OTEL_EXPORTER_OTLP_HEADERS` value as a secret. Read it from your platform's secret store, and keep it out of source control and images.
 
@@ -103,3 +104,4 @@ For other problems, see [Troubleshoot application instrumentation][15].
 [17]: /opentelemetry/setup/otlp_ingest/managed_platforms/
 [18]: /logs/log_collection/
 [19]: /tracing/other_telemetry/connect_logs_and_traces/go/
+[20]: /opentelemetry/setup/otlp_ingest/metrics/#optional-configure-the-metric-translator

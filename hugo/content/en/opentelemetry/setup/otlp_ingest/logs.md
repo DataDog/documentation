@@ -47,10 +47,12 @@ For example, to keep JSON log bodies as raw strings:
 Set the header in `OTEL_EXPORTER_OTLP_LOGS_HEADERS`, next to `dd-api-key`:
 
 ```shell
-export OTEL_EXPORTER_OTLP_LOGS_HEADERS='dd-api-key=<DATADOG_API_KEY>,dd-otel-log-config={"keep_raw_message":true}'
+export OTEL_EXPORTER_OTLP_LOGS_HEADERS='dd-api-key=<DATADOG_API_KEY>,dd-otel-log-config=%7B%22keep_raw_message%22%3Atrue%7D'
 ```
 
-<!-- TODO: confirm how to pass a JSON value in OTEL_EXPORTER_OTLP_*_HEADERS (W3C Baggage format: spaces and commas may need percent-encoding, and SDKs differ). Test this example with each DDOT SDK and upstream OpenTelemetry SDK, then keep, fix, or remove it. Same open question as dd-otlp-span-mapping on the traces page. -->
+The value is the JSON object `{"keep_raw_message":true}`, percent-encoded: commas separate headers in `OTEL_EXPORTER_OTLP_*_HEADERS`, and some OpenTelemetry SDKs reject quotes and braces.
+
+<!-- Tested 2026-12-21 (upstream Python, Node.js, Go, Java agent; DDOT Java, Python, Node.js): percent-encoded JSON works everywhere for logs and metrics; raw JSON is rejected or truncated by most. .NET not tested. -->
 
 In an OpenTelemetry Collector, add the header to the `otlp_http` exporter. See [`dd-otel-log-config` header][11].
 
