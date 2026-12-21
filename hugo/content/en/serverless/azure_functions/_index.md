@@ -301,6 +301,22 @@ You can collect [debug logs][6] for troubleshooting. To configure debug logs, us
 
   **Values**: `trace`, `debug`, `info`, `warn`, `error`, `critical`, `off`
 
+### Named pipes on Windows
+
+On Windows, the Serverless Compatibility Layer and the Datadog SDK communicate through named pipes, so several function apps can share one plan without port conflicts. Named pipes require these versions or later:
+
+- .NET: `Datadog.AzureFunctions` 3.44.0
+- Java: `dd-serverless-compat-java-agent` 0.26.0 and `dd-java-agent` 1.69.0, plus `java-dogstatsd-client` 4.4.6 for custom metrics
+- Node.js: `@datadog/serverless-compat` 0.18.0
+
+Each function app gets its own generated pipe names by default. A pipe name you set is used exactly as written, so give each function app on a plan a different name. A full pipe name can be up to 256 characters, including the `\\.\pipe\` prefix.
+
+`DD_APM_WINDOWS_PIPE_NAME`
+: Named pipe for traces. For .NET, set `DD_TRACE_PIPE_NAME` instead. Traces still arrive through the pipe if another function app uses TCP port `DD_APM_RECEIVER_PORT` (default `8126`).
+
+`DD_DOGSTATSD_WINDOWS_PIPE_NAME`
+: Named pipe for custom metrics from .NET and Java. With this pipe, UDP metrics are received only on `DD_DOGSTATSD_PORT`. Set that port only for a metrics client that can't use the pipe, and use a different port for each function app.
+
 ## Further reading
 
 {{< partial name="whats-next/whats-next.html" >}}
