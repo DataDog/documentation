@@ -18,7 +18,7 @@ If your application's runtime isn't natively supported by a [Datadog SDK][1], yo
 
 This guide uses the [OpenTelemetry Node.js SDK][3] to instrument a [Bun][2] application. You can apply the same pattern to other runtimes compatible with the OpenTelemetry SDK.
 
-If you use Bun 1.5.0 or later and want to trace supported dependencies with the Datadog SDK instead, see [Trace Bun applications (experimental)][8].
+On Bun 1.5.0 or later, you can use the Datadog SDK instead to trace supported dependencies. See [Bun tracing (experimental)][8] in the Node.js tracing setup guide.
 
 ## Support level
 
