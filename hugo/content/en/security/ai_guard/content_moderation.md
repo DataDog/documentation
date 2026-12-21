@@ -100,8 +100,10 @@ Configuring content moderation requires the {{< ui >}}AI Guard Write{{< /ui >}} 
    - Edit the default policy to apply content moderation across your organization.
    - Edit or create a custom policy to apply content moderation to a specific service, environment, or service and environment.
 1. Turn on {{< ui >}}Content moderation{{< /ui >}}.
-1. (Optional) Select the categories you want AI Guard to block. Leave the blocking list empty to detect and report harmful content without blocking requests.
+1. (Optional) Adjust individual category toggles, confidence thresholds, and blocking toggles. Leave blocking turned off to detect and report harmful content without blocking requests.
 1. Save the policy.
+
+{{< img src="security/ai_guard/ai_guard_content_moderation.png" alt="AI Guard Default service policy page showing Content moderation enabled with per-category toggles, confidence threshold sliders, blocking toggles, and the Simulator panel displaying detected categories and scores." style="width:100%;" >}}
 
 ### Policy scope and inheritance
 
