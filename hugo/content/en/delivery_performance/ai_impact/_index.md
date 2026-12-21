@@ -54,7 +54,7 @@ Impact metrics compare PRs, deployments, and authors that involve AI with those 
 |--------|------------|
 | AI-assisted PRs | PRs containing at least one AI-assisted commit, divided by total PRs. |
 | PR Throughput | Number of PRs deployed per user per day for AI-assisted authors compared to non-assisted authors. |
-| PR Cycle Time | Median time from a PR's first commit to merge for AI-assisted PRs compared to non-assisted PRs. |
+| PR Cycle Time | Median time to merge for AI-assisted PRs compared to non-assisted PRs. The clock starts at the PR's first commit or when the PR was created, whichever is earlier. |
 | Change Failure Rate | Failure rate weighted by the proportion of AI-assisted commits in each deployment, compared to the weighted rate for non-assisted commits. For example, if a failed deployment has 3 out of 10 commits assisted by AI, only 30% of that failure is attributed to AI. |
 | Recovery Time | Median recovery time of failed deployments containing AI-assisted commits compared to deployments without. |
 | PR Size (GitHub only) | Average lines changed per PR for AI-assisted PRs compared to non-assisted PRs. |
@@ -87,7 +87,7 @@ Impact metrics compare PRs reviewed by review agents with PRs that aren't review
 |--------|------------|--------------|
 | PRs Reviewed by Agents | The number and percentage of PRs that a review agent reviews. | All providers |
 | PRs with Findings | The number and percentage of reviewed PRs where the agent left at least one finding. | GitHub only |
-| Findings Addressed | The number and percentage of an agent's findings that developers address. | GitHub only |
+| Findings Addressed | The number and percentage of an agent's suggested changes that developers address. A suggestion counts as addressed when the code it points to changes afterward, which makes GitHub mark it as **Outdated**. | GitHub only |
 | Change Failure Rate | The change failure rate of PRs reviewed by review agents compared to PRs without review agents. | All providers |
 | Reviewer Comments | The average number of comments that human reviewers leave on PRs reviewed by review agents, compared to PRs without review agents. | GitHub only |
 | Review Time | The median time from PR ready to review to approval, compared to PRs without review agents. | All providers |
