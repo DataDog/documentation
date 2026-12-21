@@ -182,6 +182,35 @@ Requires Kong Gateway 3.16 or later.
 
    The plugin copies only the listed headers. It never copies provider API keys or Kong keys.
 
+   If you already set the session and client on Kong's spans with your own Pre-Function or plugin, you can set the OpenTelemetry attributes `gen_ai.conversation.id` (the session ID) and `user_agent.original` (the client's `User-Agent` header) instead of copying headers. Kong doesn't set these attributes itself. For example, in `config.access`:
+
+   ```lua
+   kong.ctx.shared.agent_console = {
+     session = kong.request.get_header("x-claude-code-session-id")
+       or kong.request.get_header("session_id")
+       or kong.request.get_header("session-id")
+       or kong.request.get_header("x-session-id")
+       or kong.request.get_header("x-session-affinity"),
+     user_agent = kong.request.get_header("user-agent"),
+   }
+   ```
+
+   And in `config.log`:
+
+   ```lua
+   local consumer = kong.client.get_consumer()
+   local ctx = kong.ctx.shared.agent_console or {}
+   kong.tracing.process_span(function(span)
+     if span.attributes and span.attributes["gen_ai.operation.name"] then
+       if consumer then span:set_attribute("user.email", consumer.username) end
+       if ctx.session then span:set_attribute("gen_ai.conversation.id", ctx.session) end
+       if ctx.user_agent then span:set_attribute("user_agent.original", ctx.user_agent) end
+     end
+   end)
+   ```
+
+   With these attributes alone, Agent Console groups calls into sessions and identifies the coding agent, but it doesn't get the Claude Code and Codex headers that mark sub-agent and background requests. Copying the headers gives it that detail. Attributes under other names, such as `session_id` or `client.user_agent`, are ignored.
+
 [301]: https://developer.konghq.com/plugins/opentelemetry/
 [302]: https://developer.konghq.com/plugins/key-auth/
 [303]: https://developer.konghq.com/gateway/entities/consumer/
@@ -233,7 +262,7 @@ Requires Kong Gateway 3.16 or later.
 
 Claude Code, Codex, and OpenCode send a session by default. For Pi, set the model's `compat.sendSessionAffinityHeaders` setting to `true` in Pi's `models.json`. For other clients, send an `x-session-id` header (with Cloudflare, a `session_id` key in `cf-aig-metadata`).
 
-With Kong, the Pre-Function plugin in step 5 copies these headers, so developers change nothing else. Kong doesn't log Codex prompts on the OpenAI Responses API route, so Codex traffic through Kong is grouped into sessions with cost, but its turns aren't classified.
+With Kong, the Pre-Function plugin in step 5 copies these headers, or sets them as OpenTelemetry attributes, so developers change nothing else. On any gateway, when the gateway reports no session of its own, Agent Console uses the span's `gen_ai.conversation.id` or `session.id` attribute as the session, and its `user_agent.original` attribute to identify the coding agent. Kong doesn't log Codex prompts on the OpenAI Responses API route, so Codex traffic through Kong is grouped into sessions with cost, but its turns aren't classified.
 
 ## Validate your data
 
