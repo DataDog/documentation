@@ -124,9 +124,9 @@ Datadog also recommends suites and tests on these pages:
 
   {{< img src="synthetics/test_suites/test_suite_recommendations_test_details.png" alt="A test's Activity tab with the Track reliability across related tests panel, which suggests a Checkout Feature Tests suite with 7 tests, a Review Test Suite button, and Other suggestions." style="width:100%;" >}}
 
-- **An existing suite**: When Datadog finds other tests that could belong in a suite, they appear on the suite's {{< ui >}}Tests In Suite{{< /ui >}} tab. Click {{< ui >}}Include test{{< /ui >}} to add a test to the suite.
+- **An existing suite**: The suite's {{< ui >}}Tests In Suite{{< /ui >}} tab suggests other tests that could belong in the suite. They appear in the {{< ui >}}Track reliability across related tests{{< /ui >}} panel. Click {{< ui >}}Include test{{< /ui >}} to add a test to the suite.
 
-<!-- TODO: Add a screenshot of the Tests In Suite recommendations after the feature flag is available. -->
+  {{< img src="synthetics/test_suites/test_suite_recommendations_tests_in_suite.png" alt="A test suite's Tests In Suite tab with the Track reliability across related tests panel, which lists suggested tests with their status, type, name, URL, and match level, and an Include test button for each." style="width:100%;" >}}
 
 ### Improve recommendations
 
