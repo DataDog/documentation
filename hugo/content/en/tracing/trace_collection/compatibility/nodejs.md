@@ -49,7 +49,9 @@ For more information about Node.js release, see the [official Node.js documentat
 
 ### Bun runtime
 
-On Bun 1.5.0 or later, `dd-trace` provides experimental automatic tracing for supported ES module and CommonJS dependencies. For setup instructions and limitations, see [Bun tracing (experimental)][92] in the Node.js tracing setup guide.
+Experimental automatic tracing for ES module and CommonJS dependencies requires Bun 1.5.0 or later. The minimum `dd-trace` version is 5.143.0 for 5.x and 6.32.0 for 6.x.
+
+For setup instructions and limitations, see [Bun tracing (experimental)][92] in the Node.js tracing setup guide.
 
 ### Operating system support
 
