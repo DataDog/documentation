@@ -96,7 +96,7 @@ Feature Flags
 : - Deliver flag configurations (targeting and assignment rules) to server-side SDKs for synchronous variant assignment based on evaluation context. See [Feature Flags][48] for more information.
 
 [Data Security][50]
-: - Send PostgreSQL scan tasks, without credentials, to the Database Monitoring Agent, which returns only match metadata. See [Set up Data Security for PostgreSQL][51].
+: - Database scanning: Datadog sends scan tasks, without credentials, to the Database Monitoring Agent, which returns only match metadata. Setup guides: [PostgreSQL][51].
 
 ## Security considerations
 
