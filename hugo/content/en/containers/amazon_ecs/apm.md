@@ -447,20 +447,6 @@ export DD_AGENT_HOST=$(curl -s -H "X-aws-ec2-metadata-token: $TOKEN" http://169.
 
 For PHP-FPM with `clear_env=on`, also set `env[DD_AGENT_HOST] = $DD_AGENT_HOST` in the pool workers file `www.conf`.
 
-#### Wrap the existing entry point
-
-If you can set `entryPoint` in the task definition but must keep your image's entry point script, set `DD_AGENT_HOST` and then run the original script with `exec`. Substitute `<Path To Entry Point Script>` and `<Startup Command>` with the values from your Dockerfile:
-
-```json
-"entryPoint": [
-  "sh",
-  "-c",
-  "export DD_AGENT_HOST=$(curl http://169.254.169.254/latest/meta-data/local-ipv4); exec <Path To Entry Point Script> <Startup Command>"
-]
-```
-
-Using `exec` keeps your entry point script as the container's main process, so it continues to receive signals from ECS.
-
 ### Windows containers
 
 Windows containers running on ECS do not have direct access to the EC2 instance metadata endpoint by default. Use one of the following methods to set `DD_AGENT_HOST` with the EC2 private IP address.
