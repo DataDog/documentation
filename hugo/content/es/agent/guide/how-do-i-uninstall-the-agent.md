@@ -1,22 +1,23 @@
 ---
 algolia:
   tags:
-  - desinstalar
+  - uninstall
 aliases:
 - /es/agent/faq/how-do-i-uninstall-the-agent/
+description: Aprenda a desinstalar el Datadog Agent de diferentes sistemas operativos,
+  plataformas y herramientas de gestión de configuración.
 further_reading:
-- link: /agent/basic_agent_usage/
+- link: agent/
   tag: Documentación
-  text: Uso básico del Agent
-title: Desinstalar el Agent
+  text: El Datadog Agent
+title: Desinstalación del Datadog Agent
 ---
-
-Para obtener información sobre cómo desinstalar el Agent de tu sistema, consulta la página [uso básico del Agent][1] correspondiente a tu sistema operativo, plataforma o herramienta de configuración.
+Para obtener información sobre cómo desinstalar el Datadog Agent en su sistema, seleccione su sistema operativo, plataforma o herramienta de gestión de configuración.
 
 {{< uninstall-agent >}}
 
-## Referencias adicionales
+## Lecturas adicionales {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
-[1]: /es/agent/basic_agent_usage
+[1]: /es/agent/supported_platforms
