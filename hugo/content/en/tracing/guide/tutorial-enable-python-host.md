@@ -203,17 +203,17 @@ If you don't see traces, clear any filter in the Traces Search field (sometimes 
 
 ### Examine a trace
 
-In the Traces page, click on a `POST /notes` trace and you'll see a flame graph that shows how long each span took and what other spans occurred before a span completed. The bar at the top of the graph is the span you selected on the previous screen (in this case, the initial entry point into the notes application).
+In the Traces page, click on a `POST /notes` trace and you'll see a flame chart that shows how long each span took and what other spans occurred before a span completed. The bar at the top of the graph is the span you selected on the previous screen (in this case, the initial entry point into the notes application).
 
 The width of a bar indicates how long it took to complete. A bar at a lower depth represents a span that completes during the lifetime of a bar at a higher depth.
 
-The flame graph for a `POST` trace looks something like this:
+The flame chart for a `POST` trace looks something like this:
 
-{{< img src="tracing/guide/tutorials/tutorial-python-host-post-flame.png" alt="A flame graph for a POST trace." style="width:100%;" >}}
+{{< img src="tracing/guide/tutorials/tutorial-python-host-post-flame.png" alt="A flame chart for a POST trace." style="width:100%;" >}}
 
 A `GET /notes` trace looks something like this:
 
-{{< img src="tracing/guide/tutorials/tutorial-python-host-get-flame.png" alt="A flame graph for a GET trace." style="width:100%;" >}}
+{{< img src="tracing/guide/tutorials/tutorial-python-host-get-flame.png" alt="A flame chart for a GET trace." style="width:100%;" >}}
 
 
 ## Add custom instrumentation to the Python application
@@ -239,9 +239,9 @@ from ddtrace import tracer{{< /code-block >}}
     Now, the tracer automatically labels the resource with the function name it is wrapped around, in this case, `long_running_process`.
 
 4. Resend some HTTP requests, specifically some `GET` requests.
-5. On the Trace Explorer, click on one of the new `GET` requests, and see a flame graph like this:
+5. On the Trace Explorer, click on one of the new `GET` requests, and see a flame chart like this:
 
-   {{< img src="tracing/guide/tutorials/tutorial-python-host-custom-flame.png" alt="A flame graph for a GET trace with custom instrumentation." style="width:100%;" >}}
+   {{< img src="tracing/guide/tutorials/tutorial-python-host-custom-flame.png" alt="A flame chart for a GET trace with custom instrumentation." style="width:100%;" >}}
 
    Note the higher level of detail in the stack trace now that the `get_notes` function has custom tracing.
 
@@ -283,7 +283,7 @@ The sample project includes a second application called `calendar_app` that retu
 
 3. In the Trace Explorer, click this latest trace to see a distributed trace between the two services:
 
-   {{< img src="tracing/guide/tutorials/tutorial-python-host-distributed.png" alt="A flame graph for a distributed trace." style="width:100%;" >}}
+   {{< img src="tracing/guide/tutorials/tutorial-python-host-distributed.png" alt="A flame chart for a distributed trace." style="width:100%;" >}}
 
 ## Add more custom instrumentation
 
@@ -320,7 +320,7 @@ def create_note(self, desc, add_date=None):
 
 4. Send more HTTP requests, specifically `POST` requests, with the `add_date` argument.
 5. In the Trace Explorer, click into one of these new `POST` traces to see a custom trace across multiple services:
-   {{< img src="tracing/guide/tutorials/tutorial-python-host-cust-dist.png" alt="A flame graph for a distributed trace with custom instrumentation." style="width:100%;" >}}
+   {{< img src="tracing/guide/tutorials/tutorial-python-host-cust-dist.png" alt="A flame chart for a distributed trace with custom instrumentation." style="width:100%;" >}}
    Note the new span labeled `notes_helper.another_process`.
 
 If you're not receiving traces as expected, set up debug mode in the `ddtrace` Python package. Read [Enable debug mode][13] to find out more.

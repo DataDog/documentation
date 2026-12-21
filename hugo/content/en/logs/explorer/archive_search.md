@@ -86,6 +86,22 @@ For more information on access controls and log security, see [How to Set Up RBA
 
 Logs stream into the results page in real time. A progress bar shows scan status, and you can cancel the search at any time.
 
+### Search Observability Pipelines archives with dynamic paths
+
+Searching Observability Pipelines archives with dynamic paths is in Preview.
+
+Observability Pipelines Datadog Archives (Amazon S3, Azure Storage, or Google Cloud Storage) destinations with a dynamic path, such as `logs/{{team}}/{{service}}/`, sync to a single archive. To set this up, see [Observability Pipelines archives][11].
+
+{{< img src="observability_pipelines/destinations/datadog_archives_dynamic_prefix.png" alt="The Datadog Archives destination with the Prefix field set to logs/{{team}}/{{service}}/." style="width:60%;" >}}
+
+To search the archive, include a value for each attribute in the path. Archive Search lists the required attributes when you select the archive. For example:
+
+```text
+@team:payments service:checkout status:error
+```
+
+This query searches logs in `logs/payments/checkout/` and filters them by `status:error`. The query preview loads after you add all required attributes.
+
 ## Query preview
 
 When you perform a search, Datadog downloads a small sample (up to 1,000 logs) from the selected archive and time range.

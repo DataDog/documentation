@@ -91,7 +91,6 @@ Update your [datadog-values.yaml][1] file with the following process collection 
 datadog:
     # (...)
     processAgent:
-        enabled: true
         processCollection: true
 ```
 
@@ -314,44 +313,36 @@ process_config:
 
 {{% tab "Helm" %}}
 
-You can use the Helm chart to define your own list, which is merged with the default one. Add the environment variables `DD_SCRUB_ARGS` and `DD_CUSTOM_SENSITIVE_WORDS` to your `datadog-values.yaml` file, and upgrade your Datadog Helm chart:
+You can use the Helm chart to define your own list, which is merged with the default one. Add `DD_CUSTOM_SENSITIVE_WORDS` to `datadog.envDict` in your `datadog-values.yaml` file:
 
 ```yaml
 datadog:
     # (...)
-    processAgent:
-        enabled: true
-        processCollection: true
-    agents:
-        containers:
-            processAgent:
-                env:
-                - name: DD_SCRUB_ARGS
-                  value: "true"
-                - name: DD_CUSTOM_SENSITIVE_WORDS
-                  value: "personal_key,*token,*token,sql*,*pass*d*"
+    envDict:
+        DD_CUSTOM_SENSITIVE_WORDS: "personal_key,*token,sql*,*pass*d*"
 ```
 
+If your file already has a `datadog.envDict` or `datadog.processAgent` block, add these keys to it, because Helm keeps only the last of two blocks with the same name. Separate the words with commas and no spaces. Words must contain only alphanumeric characters, underscores, or wildcards (`*`).
 
 Use wildcards (`*`) to define your own matching scope. However, a single wildcard (`'*'`) is not supported as a sensitive word.
 
-Set `DD_SCRUB_ARGS` to `false` to completely disable the process arguments scrubbing.
+Set `DD_SCRUB_ARGS` to `"false"` in `datadog.envDict` to turn off sensitive word matching.
 
-Alternatively, you can scrub **all** arguments from processes by enabling the `DD_STRIP_PROCESS_ARGS` variable in your `datadog-values.yaml` file:
+Alternatively, you can scrub **all** arguments from processes by setting `datadog.processAgent.stripProcessArguments` to `true` in your `datadog-values.yaml` file:
 
 ```yaml
 datadog:
     # (...)
     processAgent:
-        enabled: true
         processCollection: true
-agents:
-    containers:
-        processAgent:
-            env:
-            - name: DD_STRIP_PROCESS_ARGS
-              value: "true"
+        stripProcessArguments: true
 ```
+
+Stripping applies even when `DD_SCRUB_ARGS` is `"false"`. Set `stripProcessArguments` rather than `DD_STRIP_PROCESS_ARGS`. The chart already sets `DD_STRIP_PROCESS_ARGS` from `stripProcessArguments`, so a second entry in `datadog.env` or `datadog.envDict` fails the install or upgrade under server-side apply, the Helm 4 default, and under client-side apply either value can take effect.
+
+If your `datadog-values.yaml` sets `DD_SCRUB_ARGS`, `DD_CUSTOM_SENSITIVE_WORDS`, or `DD_STRIP_PROCESS_ARGS` under `agents.containers.processAgent` or `datadog.agents.containers.processAgent`, delete those entries and use the settings above. The chart ignores `datadog.agents`. With chart 3.84.0 or later and Agent v7.60.0 or later on Linux, the `agent` container collects processes and reads these variables from its own environment.
+
+After you edit `datadog-values.yaml`, upgrade your Helm chart.
 
 {{% /tab %}}
 {{< /tabs >}}

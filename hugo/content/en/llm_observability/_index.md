@@ -72,6 +72,9 @@ further_reading:
 
 With Agent Observability, you can monitor, troubleshoot, and evaluate your LLM-powered applications, such as chatbots. You can investigate the root cause of issues, monitor operational performance, and evaluate the quality, privacy, and safety of your LLM applications.
 
+{{< youtube id="zeUIn1XCrjg" title="How to Debug, Evaluate, and Improve AI Agents with Datadog" >}}
+<br/>
+
 Each request fulfilled by your application is represented as a trace on the [**Agent Observability** page][1] in Datadog.
 
 {{< img src="llm_observability/traces.png" alt="A list of prompt-response pair traces on the Agent Observability page" style="width:100%;" >}}

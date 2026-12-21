@@ -254,17 +254,17 @@ If you don't see traces after several minutes, clear any filter in the Traces Se
 
 ### Examine a trace
 
-On the Traces page, click on a `POST /notes` trace to see a flame graph that shows how long each span took and what other spans occurred before a span completed. The bar at the top of the graph is the span you selected on the previous screen (in this case, the initial entry point into the notes application).
+On the Traces page, click on a `POST /notes` trace to see a flame chart that shows how long each span took and what other spans occurred before a span completed. The bar at the top of the graph is the span you selected on the previous screen (in this case, the initial entry point into the notes application).
 
 The width of a bar indicates how long it took to complete. A bar at a lower depth represents a span that completes during the lifetime of a bar at a higher depth.
 
-The flame graph for a `POST` trace looks something like this:
+The flame chart for a `POST` trace looks something like this:
 
-{{< img src="tracing/guide/tutorials/tutorial-java-container-post-flame.png" alt="A flame graph for a POST trace." style="width:100%;" >}}
+{{< img src="tracing/guide/tutorials/tutorial-java-container-post-flame.png" alt="A flame chart for a POST trace." style="width:100%;" >}}
 
 A `GET /notes` trace looks something like this:
 
-{{< img src="tracing/guide/tutorials/tutorial-java-container-get-flame.png" alt="A flame graph for a GET trace." style="width:100%;" >}}
+{{< img src="tracing/guide/tutorials/tutorial-java-container-get-flame.png" alt="A flame chart for a GET trace." style="width:100%;" >}}
 
 ### Tracing configuration
 
@@ -307,7 +307,7 @@ kubectl delete -f notes-app.yaml{{< /code-block >}}
    @Trace(operationName = "traceMethod2", resourceName = "NotesHelper.anotherProcess")
    ```
 
-5. You can also create a separate span for a specific code block in the application. Within the span, add service and resource name tags and error handling tags. These tags result in a flame graph showing the span and metrics in Datadog visualizations. Uncomment the lines that manually trace the private method:
+5. You can also create a separate span for a specific code block in the application. Within the span, add service and resource name tags and error handling tags. These tags result in a flame chart showing the span and metrics in Datadog visualizations. Uncomment the lines that manually trace the private method:
 
    ```java
            Tracer tracer = GlobalTracer.get();
@@ -353,9 +353,9 @@ docker push gcr.io/<PROJECT_NAME>/notes-tutorial:notes
 8. Using [the same steps as before](#configure-the-application-locally-and-deploy), deploy the `notes` app with `kubectl create -f notes-app.yaml` and find the external IP address for the node it runs on.
 
 9. Resend some HTTP requests, specifically some `GET` requests.
-10. On the Trace Explorer, click on one of the new `GET` requests, and see a flame graph like this:
+10. On the Trace Explorer, click on one of the new `GET` requests, and see a flame chart like this:
 
-    {{< img src="tracing/guide/tutorials/tutorial-java-container-custom-flame.png" alt="A flame graph for a GET trace with custom instrumentation." style="width:100%;" >}}
+    {{< img src="tracing/guide/tutorials/tutorial-java-container-custom-flame.png" alt="A flame chart for a GET trace with custom instrumentation." style="width:100%;" >}}
 
     Note the higher level of detail in the stack trace now that the `getAll` function has custom tracing.
 
@@ -413,7 +413,7 @@ kubectl create -f calendar-app.yaml{{< /code-block >}}
 
 8. In the Trace Explorer, click this latest trace to see a distributed trace between the two services:
 
-   {{< img src="tracing/guide/tutorials/tutorial-java-container-distributed.png" alt="A flame graph for a distributed trace." style="width:100%;" >}}
+   {{< img src="tracing/guide/tutorials/tutorial-java-container-distributed.png" alt="A flame chart for a distributed trace." style="width:100%;" >}}
 
    Note that you didn't change anything in the `notes` application. Datadog automatically instruments both the `okHttp` library used to make the HTTP call from `notes` to `calendar`, and the Jetty library used to listen for HTTP requests in `notes` and `calendar`. This allows the trace information to be passed from one application to the other, capturing a distributed trace.
 

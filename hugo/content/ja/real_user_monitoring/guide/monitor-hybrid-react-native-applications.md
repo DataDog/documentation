@@ -3,8 +3,8 @@ description: ハイブリッド React Native アプリケーションの監視�
 further_reading:
 - link: /monitors/create/types/real_user_monitoring/
   tag: ドキュメント
-  text: RUM モニターについて学ぶ
-title: ハイブリッド React Native アプリケーションを監視する
+  text: RUM (リアルユーザーモニタリング) モニターの概要
+title: ハイブリッド React Native アプリケーションの監視
 ---
 ## 概要 {#overview}
 
@@ -17,27 +17,27 @@ React Native で構築されたハイブリッドアプリケーションがあ�
 ## 制限事項 {#limitations}
 
 - **エラー、リソース、およびインタラクションの追跡**については、SDK は以下の方法で機能します。
-  - *自動インスツルメンテーション*による方法: 一部の React クラスとメソッドは、これを自動化するために変更されます。JavaScript のエラー、リソース、およびインタラクションの自動インスツルメンテーションは、JavaScript コードからのみ開始できます。
-  - *手動インスツルメンテーション*による方法：たとえば、アプリをクラッシュさせることはないものの、エラーとみなすものを報告したい場合などです。
-- ネイティブ側と React Native 側の両方で SDK を個別に初期化することなく、コア SDK の同じインスタンスを共有できます。これにより、ネイティブ側または React Native 側のいずれかでネイティブ SDK を初期化すると(`DdSdkReactNative.initialize`を呼び出します)、両方の側で初期化され、イベントが同じ RUM セッションに表示されます。React Native はデフォルトのコアインスタンスを使用します。つまり、両方の側で*手動インスツルメンテーション*を使用できますが、*自動インスツルメンテーション*は SDK が初期化された側でのみ有効になります。
+  - *自動インスツルメンテーション*による方法 - 一部の React クラスとメソッドは、これを自動化するために変更されます。JavaScript のエラー、リソース、およびインタラクションの自動インスツルメンテーションは、JavaScript コードからのみ開始できます。
+  - *手動インスツルメンテーション*による方法 - たとえば、アプリをクラッシュさせることはないものの、エラーとみなすものを報告したい場合などです。
+- ネイティブ側と React Native 側の両方で SDK を個別に初期化することなく、コア SDK の同じインスタンスを共有できます。これにより、ネイティブ側または React Native 側のいずれかでネイティブ SDK を初期化すると (`DdSdkReactNative.initialize` を呼び出すことで)、両方の側で初期化された状態になり、イベントが同じ RUM セッションに表示されます。React Native はデフォルトのコアインスタンスを使用します。つまり、両方の側で *手動インスツルメンテーション*を使用できますが、*自動インスツルメンテーション*は SDK が初期化された側でのみ有効になります。
 - Datadog RUM イベントまたはログは、初期化後にのみ報告できます。SDK をまだ初期化していない場合、イベントやログは送信されません。
-- RUM セッションのソース属性は変更できず、すべての RUM イベントが同じソースとして表示されます。
+- RUM セッションのソース属性を変更することはできません。すべての RUM イベントは同じソースの下に表示されます。
 
-## ネイティブコンテンツを含む React Native アプリを監視する {#monitor-react-native-apps-with-native-content}
+## ネイティブコンテンツを含む React Native アプリの監視 {#monitor-react-native-apps-with-native-content}
 
 ネイティブコンテンツを含む React Native アプリの監視を開始する前に、React Native SDK を初期化する必要があります。
 
-### React Native SDK を初期化する {#initialize-the-react-native-sdk}
+### React Native SDK の初期化 {#initialize-the-react-native-sdk}
 
 React Native 側とネイティブ側の両方で SDK を初期化するには、[React Native Monitoring ドキュメント][1]に従います。
 
 この設定により、ログ、トレース、RUM のためにネイティブ SDK と React Native SDK の両方を呼び出すことができます。
 
-React Native 側で SDK を初期化する前にネイティブ側で SDK を使用したことがない場合は、この方法を推奨します。
+React Native 側で SDK を初期化する前に、ネイティブ側で SDK を使用したことがない場合は、このソリューションをお勧めします。
 
 {{< tabs >}}
 {{% tab "Android" %}}
-Android では、`android/app/build.gradle`ファイルの依存関係に Datadog Android SDK を追加します。
+Android では、`android/app/build.gradle` ファイルの依存関係に Datadog Android SDK を追加します: 
 
 ```java
 // The version is set by @datadog/mobile-react-native
@@ -50,7 +50,7 @@ implementation "com.datadoghq:dd-sdk-android-webview"
 {{% /tab %}}
 {{% tab "iOS" %}}
 
-iOS では、Objective C ファイルで使用するために、ios/Podfile の依存関係に Datadog iOS SDK を追加します。
+iOS では、Objective C ファイルで使用するために、ios/Podfile の依存関係に Datadog iOS SDK を追加します: 
 
 ```ruby
 # Make sure the version matches the one from node_modules/@datadog/mobile-react-native/DatadogSDKReactNative.podspec
@@ -62,9 +62,9 @@ pod 'DatadogSDKObjc', '~> 2.5.0'
 
 ### ネイティブ RUM ビューの追跡 {#tracking-native-rum-views}
 
-`react-navigation`のような React Native アプリ用のナビゲーションライブラリを使用している場合、`nativeViewTracking`設定オプションを使用すると、重複したビューが多数作成されます。
+`react-navigation` のようなナビゲーションライブラリを React Native アプリで使用している場合、`nativeViewTracking` 設定オプションを使用すると、重複したビューが多数作成されます。
 
-その場合は、ネイティブ RUM ビューを手動で追跡します。[iOS][2]および[Android][3]のドキュメントを参照します。
+その場合は、ネイティブ RUM ビューを手動で追跡します。[iOS][2] および [Android][3] のドキュメントを参照します。
 
 ### ネイティブ RUM リソースの追跡 {#tracking-native-rum-resources}
 
@@ -89,13 +89,13 @@ OkHttp を使用している場合は、Datadog のインターセプターを�
 
 ### 制限事項 {#limitations-1}
 
-Datadog SDK に依存するネイティブコードを記述する場合は、React Native 側で SDK を初期化した**後**にそのコードを実行するようにしてください。React Native 側で SDK を初期化すると、ネイティブ側でも初期化されます。
+Datadog SDK に依存するネイティブコードを記述する場合は、React Native 側で SDK を初期化した**後**に、そのコードを実行するようにしてください。React Native 側で SDK を初期化すると、ネイティブ側でも初期化されます。
 
-## React Native の画面を含むネイティブアプリを監視する {#monitor-native-apps-with-react-native-screens}
+## React Native 画面を含むネイティブアプリの監視 {#monitor-native-apps-with-react-native-screens}
 
 ネイティブコンテンツを含む React Native アプリの監視を開始する前に、React Native SDK を初期化する必要があります。
 
-### React Native SDK を初期化する {#initialize-the-react-native-sdk-1}
+### React Native SDK の初期化 {#initialize-the-react-native-sdk-1}
 
 以下のコマンドオプションを使用して、React Native Datadog SDK をインストールします。
 
@@ -112,7 +112,7 @@ npm install @datadog/mobile-react-native
 {{< tabs >}}
 {{% tab "Android" %}}
 
-`android/app/build.gradle`ファイル内の依存関係に Datadog Android SDK を追加します。
+`android/app/build.gradle` ファイル内の依存関係に Datadog Android SDK を追加します。
 
 ```gradle
 // The version is set by @datadog/mobile-react-native
@@ -122,14 +122,14 @@ implementation "com.datadoghq:dd-sdk-android-trace"
 implementation "com.datadoghq:dd-sdk-android-webview"
 ```
 
-ネイティブ側で SDK を初期化します。手順については、公式の[Android][1]ドキュメントを参照します。
+ネイティブ側で SDK を初期化します。手順については、公式の [Android][1] ドキュメントを参照します。
 
 [1]: /ja/real_user_monitoring/setup/install/?platform=android
 
 {{% /tab %}}
 {{% tab "iOS" %}}
 
-ネイティブ側で SDK を初期化します。手順については、公式の[iOS][1]ドキュメントを参照します。
+ネイティブ側で SDK を初期化します。手順については、公式の [iOS][1] ドキュメントを参照します。
 
 [1]: /ja/real_user_monitoring/setup/install/?platform=ios
 
@@ -141,7 +141,7 @@ implementation "com.datadoghq:dd-sdk-android-webview"
 {{< tabs >}}
 {{% tab "Android" %}}
 
-`ComponentPredicate`を使用して、ナビゲーションライブラリによって作成されたネイティブビューを除外します。
+ナビゲーションライブラリによって作成されたネイティブビューを除外するには、`ComponentPredicate`を使用します。
 
 ```kotlin
 // Adapt the Fragment type to your View tracking strategy
@@ -167,12 +167,12 @@ rumConfiguration.useViewTrackingStrategy(FragmentViewTrackingStrategy(true, RNCo
 ```
 次に、`@datadog/mobile-react-navigation`を使用してビューを追跡します。
 
-ProGuard 難読化を有効にしている場合は、リリースビルドでターゲットパッケージが難読化されないようにルールを追加します。
+ProGuard 難読化を有効にしている場合は、リリースビルドで対象パッケージが難読化されないようにルールを追加します。
 
 {{% /tab %}}
 {{% tab "iOS" %}}
 
-`UIKitRUMViewsPredicate`を使用して、ナビゲーションライブラリによって作成されたネイティブビューを除外します。
+ナビゲーションライブラリによって作成されたネイティブビューを除外するには、`UIKitRUMViewsPredicate`を使用します。
 
 ```swift
 class RNHybridPredicate: UIKitRUMViewsPredicate {
@@ -201,7 +201,7 @@ let rumConfiguration = RUM.Configuration(
 
 ### React Native のエラー、インタラクション、リソースの計測 {#instrumenting-react-native-errors-interactions-and-resources}
 
-React Native アプリを`DatadogProvider`コンポーネントでラップすると、React Native RUM のエラー、インタラクション、リソースが自動的に登録されます。
+React Native アプリを `DatadogProvider` コンポーネントでラップすると、React Native RUM のエラー、インタラクション、リソースが自動的に登録されます。
 
 ```jsx
 const configuration = {
@@ -234,7 +234,7 @@ const RNApp = props => {
 AppRegistry.registerComponent('RNApp', () => RNApp);
 ```
 
-**Android**で重複するインタラクションを削除するには、EventMapper を使用してネイティブ側で React Native のインタラクションを除外します。
+**Android** で重複するインタラクションを削除するには、EventMapper を使用してネイティブ側で React Native のインタラクションを除外します。
 
 ```kotlin
 class RNActionEventMapper : EventMapper<ActionEvent> {
@@ -251,11 +251,11 @@ class RNActionEventMapper : EventMapper<ActionEvent> {
 rumConfiguration.setActionEventMapper(RNActionEventMapper())
 ```
 
-ProGuard 難読化を有効にしている場合は、リリースビルドでターゲットパッケージが難読化されないようにルールを追加します。
+ProGuard 難読化を有効にしている場合は、リリースビルドで対象パッケージが難読化されないようにルールを追加します。
 
 ### 制限事項 {#limitations-2}
 
-React Native の設定で`resourceEventMapper`または`actionEventMapper`を指定した場合、マッパーで`null`を返してもリソースやアクションは破棄されません。
+React Native の設定で `resourceEventMapper` または `actionEventMapper` を指定した場合、マッパーで `null` を返しても、リソースとアクションはドロップされません。
 
 この機能を維持するには、プラットフォームのネイティブ設定に以下のスニペットを追加します。
 
@@ -298,11 +298,11 @@ RUM.Configuration(
         return resourceEvent
     },
     actionEventMapper: { actionEvent in
-        if actionEvent.context?.contextInfo["_dd.resource.drop_action"] != nil {
+        if actionEvent.context?.contextInfo["_dd.action.drop_action"] != nil {
             return nil
         }
         // You can add your custom event mapper logic here
-        return resourceEvent
+        return actionEvent
     }
 )
 ```
