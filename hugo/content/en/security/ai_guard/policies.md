@@ -145,7 +145,7 @@ AI Guard still records ordinary tool calls set to {{< ui >}}Pass{{< /ui >}} or {
 
 In the [policy editor](#edit-or-create-a-policy), set a behavior for a Model Context Protocol (MCP) server or for an individual tool on that server. A server policy applies to all tools on the server. MCP policies apply to calls that include server details from an [automatic integration][11] or an [SDK call][12].
 
-Use the same server details that the integration or application sends to AI Guard. For a server that uses Streamable HTTP or SSE, use its credential-free HTTP or HTTPS URL, including the path. For a local server that starts with a command, use the program and its package, module, or script as described in [Local server details][13]. For a server identified by name alone, use its configured name.
+Use the same server details that the integration or application sends to AI Guard. For Streamable HTTP or SSE, use a credential-free HTTP or HTTPS URL. Include only the scheme, host, port, and path. For a supported local launch, use the program and its package, module, or script as described in [Local server details][13]. For a server identified by name alone, use its configured name.
 
 AI Guard selects the most specific matching server policy and tool policy using [policy scope](#policy-scope-and-inheritance). If both match, AI Guard applies the stricter behavior. From least to most strict, the behaviors are {{< ui >}}Pass{{< /ui >}}, {{< ui >}}Evaluate{{< /ui >}}, and {{< ui >}}Block{{< /ui >}}. MCP calls default to {{< ui >}}Evaluate{{< /ui >}} when no MCP policy matches, including when the server details are insufficient for policy matching.
 
