@@ -83,7 +83,7 @@ To view and enable out-of-the-box monitors:
 The following out-of-the-box monitors are available for each pipeline. The conditions are the default settings, which you can change when you create the monitor.
 
 Buffer(s) dropping data
-: **Alert condition**: A buffer drops one or more events in 15 minutes.
+: **Alert condition**: A destination's buffer drops one or more events over the last 15 minutes.
 : **Metrics**: `pipelines.buffer_discarded_events_total`
 
 Component(s) dropping data
@@ -95,7 +95,7 @@ Component(s) producing errors
 : **Metrics**: `pipelines.component_errors_total`
 
 Destination disk buffer filling up
-: **Alert condition**: A destination's disk buffer usage goes above 90% of its capacity in 15 minutes. Warns at 80%.
+: **Alert condition**: A destination's disk buffer usage is above 90% of its capacity over the last 15 minutes. Warns at 80%.
 : **Metrics**: `pipelines.buffer_size_bytes`, `pipelines.buffer_max_size_bytes`
 
 Destination receiving HTTP errors
