@@ -33,6 +33,7 @@ further_reading:
 - link: https://www.datadoghq.com/blog/cloud-cost-skill-bits-chat/
   tag: 블로그
   text: Bits Chat의 Cloud Cost 스킬을 사용하여 비용 관련 질문을 더 빠르게 해결하기
+site_support_id: bits_ai
 title: Bits Chat의 Cloud Cost 스킬
 ---
 ## 개요 {#overview}
@@ -47,7 +48,7 @@ Cloud Cost 스킬은 [Bits Chat][1]의 Cloud Cost Management 분석 워크플로
 - CPU, 메모리, 요청량 또는 스토리지 크기와 같은 관측 가능한 메트릭과 비용 변화를 연관 지어 분석하기
 - 조사를 기록하여 인계하거나 나중에 참조할 수 있도록 [Notebooks][15] 생성하기
 
-## 전제 조건 {#prerequisites}
+## Prerequisites {#prerequisites}
 
 Bits Chat에서 Cloud Cost 스킬을 사용하려면 다음을 수행해야 합니다.
 

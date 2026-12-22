@@ -23,7 +23,7 @@ Plateformes prises en charge :
 - **Azure** : Container Apps, Web Apps (App Service), Azure Functions
 - **GCP** : Cloud Run, Cloud Run Functions, GKE Autopilot
 
-<div class="alert alert-info">Utilisez l'ingestion directe lorsqu'il n'est pas pratique d'exécuter un Collector (par exemple, avec Lambda). Un collecteur ajoute l'enrichissement des métadonnées, la normalisation et l'échantillonnage centralisé. Sur ECS Fargate, exécutez le <a href="/opentelemetry/setup/ddot_collector/install/ecs_fargate/">collecteur de l'Agent</a>, ou adaptez la <a href="/opentelemetry/setup/collector_exporter/#serverless-and-task-based-runtimes">configuration du collecteur en amont</a>. Sur EKS Fargate, exécutez le <a href="/opentelemetry/setup/ddot_collector/install/eks_fargate/">collecteur de l'Agent</a>. Pour les autres plateformes, consultez <a href="/opentelemetry/setup/">Envoyer des données OpenTelemetry à Datadog</a> pour choisir une configuration.</div>
+<div class="alert alert-info">Utilisez l'ingestion directe lorsqu'il n'est pas pratique d'exécuter un Collector (par exemple, avec Lambda). Un collecteur ajoute l'enrichissement des métadonnées, la normalisation et l'échantillonnage centralisé. Sur ECS Fargate, exécutez le <a href="/opentelemetry/setup/agent/collector/ecs_fargate/">Collector de l'Agent</a>, ou adaptez la <a href="/opentelemetry/setup/collector_exporter/#serverless-and-task-based-runtimes">configuration du Collector en amont</a>. Sur EKS Fargate, exécutez le <a href="/opentelemetry/setup/agent/collector/eks_fargate/">Collector de l'Agent</a>. Pour les autres plateformes, consultez <a href="/opentelemetry/setup/">Envoyer des données OpenTelemetry à Datadog</a> pour choisir une configuration.</div>
 
 ## Prérequis {#prerequisites}
 
@@ -34,7 +34,7 @@ La configuration suivante s'applique à toutes les plateformes.
 **En-têtes requis** :
 
 - `dd-api-key` : Votre clé Datadog API.
-- `dd-otlp-source` : Définissez sur `serverless`.
+- `dd-otlp-source` : définissez la valeur sur `serverless`.
 - `compute_stats` : Définissez sur `true`. Requis pour les [métriques de trace][2].
 
 **Nom du service** : Définissez `OTEL_SERVICE_NAME` pour identifier votre service. Sans cela, des traces apparaissent sous la forme `unknown_service`.
@@ -137,7 +137,7 @@ export OTEL_SERVICE_NAME="my-container-app"
 export OTEL_RESOURCE_ATTRIBUTES="cloud.provider=azure,cloud.platform=azure.container_apps,cloud.resource_id=/subscriptions/{subscriptionId}/resourceGroups/{resourceGroup}/providers/Microsoft.App/containerApps/{appName}"
 ```
 
-Si vous exécutez un collecteur OpenTelemetry en tant que sidecar, vous pouvez utiliser à la place le détecteur Azure Container Apps du processeur `resourcedetection` (Collector Contrib v0.159.0 ou version ultérieure). Le détecteur ne peut pas lire l'ID d'abonnement ni le groupe de ressources dans l'environnement Container Apps ; définissez donc `cloud.account.id={subscriptionId}` et `azure.resource_group.name={resourceGroup}` comme attributs de ressource. Tout le reste est automatiquement défini par le détecteur.
+Si vous exécutez un collecteur OpenTelemetry en tant que sidecar, vous pouvez utiliser le détecteur Azure Container Apps du processeur `resourcedetection` (Collector Contrib v0.159.0 ou version ultérieure) à la place. Le détecteur ne peut pas lire l'ID d'abonnement ou le groupe de ressources depuis l'environnement Container Apps ; définissez donc `cloud.account.id={subscriptionId}` et `azure.resource_group.name={resourceGroup}` en tant qu'attributs de ressource. Tout le reste est automatiquement défini par le détecteur.
 
 ### Web Apps (App Service) {#web-apps-app-service}
 

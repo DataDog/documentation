@@ -2,62 +2,61 @@
 further_reading:
 - link: /tracing/trace_collection/library_config/go/
   tag: ドキュメント
-  text: トレーシングライブラリの追加構成オプション
+  text: 追加の SDK 設定オプション
 - link: /tracing/trace_collection/dd_libraries/go/
   tag: ドキュメント
-  text: トレーシングライブラリの詳細設定手順
+  text: 詳細な SDK セットアップ手順
 - link: /tracing/trace_collection/compatibility/go/
   tag: ドキュメント
-  text: 自動インスツルメンテーションのためにサポートされている Go フレームワーク
+  text: 自動インスツルメンテーションでサポートされている Go フレームワーク
 - link: /tracing/trace_collection/custom_instrumentation/go/
   tag: ドキュメント
-  text: トレースとスパンを手動で構成する
+  text: トレースとスパンの手動設定
 - link: /tracing/trace_pipeline/ingestion_mechanisms/
   tag: ドキュメント
-  text: 取り込みのメカニズム
+  text: インジェストメカニズム
 - link: https://github.com/DataDog/dd-trace-Go
   tag: ソースコード
-  text: トレーシングライブラリオープンソースコードリポジトリ
-title: チュートリアル - Amazon ECS with Fargate 上の Go アプリケーションのトレースを有効にする
+  text: トレーシングライブラリのオープンソースコードリポジトリ
+title: チュートリアル - Fargate を使用する Amazon ECS 上の Go アプリケーションでトレーシングを有効にする
 ---
+## 概要 {#overview}
 
-## 概要
+このチュートリアルでは、Fargate を使用する AWS Elastic Container Service (ECS) のクラスターにインストールされた Go のサンプルアプリケーションで、トレーシングを有効にする手順を説明します。このシナリオでは、Datadog Agent もクラスター内にインストールされています。
 
-このチュートリアルでは、AWS Elastic Container Service (ECS) with Fargate 上のクラスターにインストールされたサンプル Go アプリケーションでトレースを有効にするための手順を説明します。このシナリオでは、Datadog Agent もクラスターにインストールされています。
+ホスト上のアプリケーションと Agent、コンテナ内のアプリケーションとホスト上の Agent、クラウドインフラストラクチャ上のアプリケーションと Agent、および他の言語で記述されたアプリケーションなど、その他のシナリオについては、他の [トレーシング有効化チュートリアル][1] を参照します。コンテナや EKS を使用するものなど、他のチュートリアルの一部では、自動インスツルメンテーションとカスタムインスツルメンテーションの間で Datadog に表示される違いについて説明しています。このチュートリアルでは、全面的にカスタムインスツルメンテーションを施した例を直接扱います。
 
-ホスト上のアプリケーションと Agent、コンテナ内のアプリケーションとホスト上の Agent、クラウドインフラストラクチャー上のアプリケーションと Agent、他の言語で書かれたアプリケーションなど、他のシナリオについては、他の[トレース有効化のチュートリアル][1]を参照してください。例えば、コンテナや EKS を使用したチュートリアルの中には、Datadog で見られる自動インスツルメンテーションとカスタムインスツルメンテーションの違いを説明するものがあります。このチュートリアルでは、完全にカスタムインスツルメンテーションされた例までスキップします。
+このチュートリアルでは中級レベルの AWS トピックも扱うため、AWS のネットワークとアプリケーションに関するある程度の知識が必要です。AWS にあまり詳しくなく、Datadog APM のセットアップの基本を学習する場合は、代わりにホストまたはコンテナのチュートリアルのいずれかを使用します。
 
-このチュートリアルでは、中級レベルの AWS トピックも使用しているので、AWS のネットワークとアプリケーションにある程度慣れていることが必要です。もしあなたが AWS にそれほど精通しておらず、Datadog APM のセットアップの基本を学ぼうとしているならば、代わりにホストまたはコンテナのチュートリアルのいずれかを使用してください。
+Go のトレーシング設定に関する包括的なドキュメントについては、[Go アプリケーションのトレーシング][2] を参照します。 {{% tracing-go-v2 %}}
 
-Go 向けのトレース設定を幅広くまとめたドキュメントについては、[Go アプリケーションのトレース設定][2] を参照してください。{{% tracing-go-v2 %}}
+### 前提条件 {#prerequisites}
 
-### 前提条件
-
-- Datadog のアカウントと[組織の API キー][3]
+- Datadog アカウントおよび [組織の API キー][3]
 - Git
 - Docker
 - Terraform
 - Amazon ECS
-- イメージをホスティングするための Amazon ECR リポジトリ
-- `AdministratorAccess` 権限を持つ AWS IAM ユーザー。アクセスキーとシークレットアクセスキーを使用して、ローカルの資格情報ファイルにプロファイルを追加する必要があります。詳しくは、[AWS SDK for Go V2 の構成][4]をご覧ください。
+- イメージをホストするための Amazon ECR リポジトリ
+- `AdministratorAccess` 権限を持つ AWS IAM ユーザー。アクセスキーとシークレットアクセスキーを使用して、ローカルの認証情報ファイルにプロファイルを追加する必要があります。詳細については、[Configuring the AWS SDK for Go V2][4] を参照します。
 
-## サンプルの Go アプリケーションをインストールする
+## サンプル Go アプリケーションのインストール {#install-the-sample-go-application}
 
-次に、トレースするためのサンプルアプリケーションをインストールします。このチュートリアルのコードサンプルは [github.com/DataDog/apm-tutorial-golang.git][5] で見ることができます。以下を実行することで git リポジトリの複製を行います。
+次に、トレース対象のサンプルアプリケーションをインストールします。このチュートリアルのコードサンプルは、[github.com/DataDog/apm-tutorial-golang.git][5] にあります。以下のコマンドを実行して、Git リポジトリをクローンします。
 
 {{< code-block lang="shell" >}}
 git clone https://github.com/DataDog/apm-tutorial-golang.git
 {{< /code-block >}}
 
-リポジトリには、Docker コンテナ内で動作するようにあらかじめ構成されたマルチサービスの Go アプリが含まれています。コンテナを作成するための `docker-compose` YAML ファイルは `docker` ディレクトリに配置されています。このチュートリアルでは、サンプルアプリケーションを構成する `notes` および `calendar` サービス用のコンテナをビルドする `service-docker-compose-ECS.yaml` ファイルを使用します。
+このリポジトリには、Docker コンテナ内で実行するように事前設定されたマルチサービスの Go アプリケーションが含まれています。コンテナを作成するための `docker-compose` YAML ファイルは、`docker` ディレクトリにあります。このチュートリアルでは、サンプルアプリケーションを構成する `notes` サービスと `calendar` サービスのコンテナをビルドする `service-docker-compose-ECS.yaml` ファイルを使用します。
 
-また、このチュートリアルでは、`terraform/Fargate` ディレクトリにあるいくつかのコンフィギュレーションファイルを使用して、Fargate でサンプルアプリケーションを ECS にデプロイするための環境を構築しています。
+さらに、このチュートリアルでは、`terraform/Fargate` ディレクトリにあるいくつかの設定ファイルを使用して、Fargate を使用する ECS にサンプルアプリケーションをデプロイする環境を作成します。
 
-### ECS の初期設定
+### ECS の初期セットアップ {#initial-ecs-setup}
 
-このアプリケーションでは、AWS プロファイル (ECS クラスターを作成し、ECR から読み取るための正しい権限で構成済み)、AWS リージョン、Amazon ECR リポジトリの追加など、いくつかの初期構成が必要です。
+このアプリケーションには、AWS プロファイル (ECS クラスターを作成し、ECR から読み取るための適切な権限がすでに設定されているもの)、AWS リージョン、および Amazon ECR リポジトリの追加を含む、いくつかの初期設定が必要です。
 
-`terraform/Fargate/global_constants/variables.tf` を開きます。以下の変数の値を、正しい AWS アカウント情報に置き換えます。
+`terraform/Fargate/global_constants/variables.tf`を開きます。以下の変数値を、正しい AWS アカウント情報に置き換えます。
 
 ```tf
 output "aws_profile" {
@@ -76,41 +75,41 @@ output "aws_ecr_repository" {
 }
 ```
 
-`datadog_api_key` セクションは、とりあえずコメントにしておきます。Datadog の設定はチュートリアルの後半で行うことになります。
+`datadog_api_key` セクションは、今のところコメントアウトしたままにします。Datadog のセットアップは、このチュートリアルの後半で行います。
 
-### アプリケーションイメージの構築とアップロード
+### アプリケーションイメージのビルドとアップロード {#build-and-upload-the-application-images}
 
-コンテナイメージのレジストリである Amazon ECR に馴染みがない方は、[Amazon ECR を AWS CLI で使う][6]を読むとよいかもしれません。
+コンテナイメージのレジストリである Amazon ECR に馴染みがない場合は、[Using Amazon ECR with the AWS CLI][6] を参照すると役立ちます。
 
-サンプルプロジェクトの `/docker` ディレクトリで、以下のコマンドを実行します。
+サンプルプロジェクトの `/docker` ディレクトリで、次のコマンドを実行します。
 
-1. このコマンドでユーザー名とパスワードを入力し、ECR で認証します。
+1. 次のコマンドでユーザー名とパスワードを指定し、ECR で認証します。
    {{< code-block lang="shell" >}}
 aws ecr get-login-password --region us-east-1 | docker login --username <YOUR_AWS_USER> --password-stdin <USER_CREDENTIALS>{{< /code-block >}}
 
-2. サンプルアプリの Docker イメージを構築し、プラットフォーム設定を合わせます。
+2. サンプルアプリの Docker イメージをビルドし、プラットフォーム設定を自分の環境に合わせて調整します。
    {{< code-block lang="shell" >}}
 DOCKER_DEFAULT_PLATFORM=linux/amd64 docker-compose -f service-docker-compose-ECS.yaml build{{< /code-block >}}
 
-3. コンテナに ECR 宛先のタグを付けます。
+3. コンテナイメージに ECR の送信先を示すタグを付けます。
    {{< code-block lang="shell" >}}
 docker tag docker_notes:latest <ECR_REGISTRY_URL>:notes
 docker tag docker_calendar:latest <ECR_REGISTRY_URL>:calendar{{< /code-block >}}
 
-4. コンテナを ECR レジストリにアップロードします。
+4. コンテナイメージを ECR レジストリにアップロードします。
    {{< code-block lang="shell" >}}
 docker push <ECR_REGISTRY_URL>:notes
 docker push <ECR_REGISTRY_URL>:calendar{{< /code-block >}}
 
-(トレースを有効にしていない) アプリケーションはコンテナ化され、ECS がプルできるようになります。
+アプリケーション (トレースが無効な状態) はコンテナ化され、ECS がプルできる状態になっています。
 
-### アプリケーションをデプロイする
+### アプリケーションのデプロイ {#deploy-the-application}
 
-アプリケーションを起動し、トレースせずにいくつかのリクエストを送信します。アプリケーションがどのように動作するかを確認した後、トレーシングライブラリと Datadog Agent を使用してインスツルメントを行います。
+アプリケーションを起動し、トレースなしでいくつかのリクエストを送信します。アプリケーションの動作を確認したら、SDK と Datadog Agent を使用してインスツルメンテーションを行います。
 
-まずは、Terraform スクリプトを使って Amazon ECS にデプロイします:
+まず、Terraform スクリプトを使用して Amazon ECS にデプロイします: 
 
-1. `terraform/Fargate/deployment` ディレクトリで、以下のコマンドを実行します。
+1. `terraform/Fargate/deployment` ディレクトリから、次のコマンドを実行します。
 
    ```shell
    terraform init
@@ -118,11 +117,11 @@ docker push <ECR_REGISTRY_URL>:calendar{{< /code-block >}}
    terraform state show 'aws_alb.application_load_balancer'
    ```
 
-   **注**: `terraform apply` コマンドが CIDR ブロックメッセージを返す場合、IP アドレスを取得するスクリプトはローカルマシンでは動作しませんでした。これを解決するには、`terraform/Fargate/deployment/security.tf` ファイルで値を手動で設定します。`load_balancer_security_group` の `ingress` ブロック内で、どの `cidr_blocks` 行がコメントアウトされているかを切り替え、コメントアウトされていない例の行をマシンの IP4 アドレスで更新してください。
+   **注**: `terraform apply` コマンドが CIDR ブロックのメッセージを返す場合、IP アドレスを取得するスクリプトがローカルマシンで正常に動作していません。これを修正するには、`terraform/Fargate/deployment/security.tf` ファイルで値を手動で設定します。`load_balancer_security_group` の `ingress` ブロック内で、コメントアウトする `cidr_blocks` 行を切り替え、コメントアウトを解除した例の行を、使用するマシンの IP4 アドレスに更新します。
 
-2. ロードバランサーの DNS 名をメモしておきます。サンプルアプリの API コールでは、そのベースドメインを使用します。インスタンスが起動するまで数分待ちます。
+2. ロードバランサーの DNS 名を控えます。そのベースドメインは、サンプルアプリへの API 呼び出しで使用します。インスタンスが起動するまで数分待ちます。
 
-3. 別のターミナルを開いて、アプリを行使するために API リクエストを送信します。ノートアプリケーションは、同じコンテナで実行されているメモリ内 H2 データベースにデータを保存する REST API です。これにいくつかのコマンドを送信します。
+3. 別のターミナルを開き、API リクエストを送信してアプリをテストします。ノートアプリケーションは、同じコンテナ上で実行されているインメモリ H2 データベースにデータを保存する REST API です。いくつかのコマンドを送信します:
 
    `curl -X GET 'BASE_DOMAIN:8080/notes'`
    : `[]`
@@ -145,20 +144,20 @@ docker push <ECR_REGISTRY_URL>:calendar{{< /code-block >}}
    `curl -X POST 'BASE_DOMAIN:8080/notes?desc=NewestNote&add_date=y'`
    : `{"id":2,"description":"NewestNote with date 12/02/2022."}`
 
-   このコマンドは `notes` と `calendar` の両方のサービスを呼び出します。
+      このコマンドは、`notes` サービスと `calendar` サービスの両方を呼び出します。
 
-4. アプリケーションの実行を確認したら、以下のコマンドを実行してアプリケーションを停止し、AWS リソースをクリーンアップして、トレースを有効にできるようにします。
+4. アプリケーションが実行されていることを確認したら、次のコマンドを実行してアプリケーションを停止し、AWS リソースをクリーンアップして、トレースを有効にできるようにします。
    {{< code-block lang="shell" >}}
 terraform destroy{{< /code-block >}}
 
 
-## トレースを有効にする
+## トレースを有効にする {#enable-tracing}
 
-次に、トレースを有効にするために Go アプリケーションを構成します。
+次に、Go アプリケーションを設定してトレースを有効にします。
 
-トレースサポートを有効にするには
+トレースサポートを有効にするには:
 
-1. `apm-tutorial-golang/cmd/notes/main.go` で以下のインポートのコメントを解除してください。
+1. `apm-tutorial-golang/cmd/notes/main.go`の以下のインポートのコメントアウトを解除します:
 
    {{< code-block lang="go" filename="cmd/notes/main.go">}}
      sqltrace "github.com/DataDog/dd-trace-go/contrib/database/sql/v2"
@@ -167,7 +166,7 @@ terraform destroy{{< /code-block >}}
      "github.com/DataDog/dd-trace-go/v2/ddtrace/tracer"
    {{< /code-block >}}
 
-1. `main()` 関数で、以下の行のコメントを解除します。
+1. `main()`関数で、以下の行のコメントアウトを解除します:
 
    {{< code-block lang="go" filename="cmd/notes/main.go" >}}
    tracer.Start()
@@ -181,7 +180,7 @@ terraform destroy{{< /code-block >}}
    {{< code-block lang="go" filename="cmd/notes/main.go" >}}
    r.Use(chitrace.Middleware(chitrace.WithService("notes"))){{< /code-block >}}
 
-1. `setupDB()` で、以下の行のコメントを解除します。
+1. `setupDB()`で、以下の行のコメントアウトを解除します:
    {{< code-block lang="go" filename="cmd/notes/main.go" >}}
    sqltrace.Register("sqlite3", &sqlite3.SQLiteDriver{}, sqltrace.WithService("db"))
    db, err := sqltrace.Open("sqlite3", "file::memory:?cache=shared"){{< /code-block >}}
@@ -189,11 +188,11 @@ terraform destroy{{< /code-block >}}
    {{< code-block lang="go" filename="cmd/notes/main.go" >}}
    db, err := sql.Open("sqlite3", "file::memory:?cache=shared"){{< /code-block >}}
 
-1. 上記の手順で、完全にサポートされているライブラリでの自動トレーシングが可能になりました。コードがサポートされているライブラリに該当しない場合、スパンを手動で作成することができます。
+1. 上記の手順により、完全にサポートされているライブラリを使用した自動トレースが有効になりました。サポートされているライブラリに該当しないコードの場合は、手動でスパンを作成できます。
 
-   `notes/notesController.go` を開きます。このサンプルには、コードにカスタムトレースを設定するさまざまな方法を示す、コメントアウトされたコードがすでに含まれています。
+   `notes/notesController.go`を開きます。この例には、コード上でカスタムトレースを設定するさまざまな方法を示す、コメントアウトされたコードが既に含まれています。
 
-1. `notes/notesController.go` の `makeSpanMiddleware` 関数は、リクエストを指定された名前のスパンでラップするミドルウェアを生成します。以下の行のコメントを解除します。
+1. `notes/notesController.go`の`makeSpanMiddleware`関数は、指定された名前のスパンでリクエストをラップするミドルウェアを生成します。以下の行のコメントを解除します。
 
    {{< code-block lang="go" disable_copy="true" filename="notes/notesController.go" collapsible="true" >}}
    r.Get("/notes", nr.GetAllNotes)                // GET /notes
@@ -209,13 +208,13 @@ terraform destroy{{< /code-block >}}
    r.Put("/notes/{noteID}", makeSpanMiddleware("UpdateNote", nr.UpdateNoteByID))    // PUT /notes/123
    r.Delete("/notes/{noteID}", makeSpanMiddleware("DeleteNote", nr.DeleteNoteByID)) // DELETE /notes/123{{< /code-block >}}
 
-   また、以下のインポート周りのコメントも削除してください。
+   また、以下のインポートの周囲のコメントも削除します。
 
    {{< code-block lang="go" disable_copy="true" filename="notes/notesController.go" collapsible="true" >}}
     "github.com/DataDog/dd-trace-go/v2/ddtrace/tracer"
    {{< /code-block >}}
 
-1. `doLongRunningProcess` 関数は、親コンテキストから子スパンを作成します。コメントを削除して有効にします。
+1. `doLongRunningProcess`関数は、親コンテキストから子スパンを作成します。コメントを削除して有効にします。
    {{< code-block lang="go" filename="notes/notesHelper.go" disable_copy="true" collapsible="true" >}}
    func doLongRunningProcess(ctx context.Context) {
     childSpan, ctx := tracer.StartSpanFromContext(ctx, "traceMethod1")
@@ -227,7 +226,7 @@ terraform destroy{{< /code-block >}}
     privateMethod1(ctx)
   }{{< /code-block >}}
 
-1. `privateMethod1` 関数は、コンテキストから完全に独立したサービスを作成することを示します。コメントを削除して有効にします。
+1. `privateMethod1`関数は、コンテキストから完全に分離されたサービスを作成する方法を示しています。コメントを削除して有効にします。
 
    {{< code-block lang="go" filename="notes/notesHelper.go" disable_copy="true" collapsible="true" >}}
 func privateMethod1(ctx context.Context) {
@@ -243,15 +242,15 @@ func privateMethod1(ctx context.Context) {
 }
 {{< /code-block >}}
 
-   カスタムトレースの詳細については、[Go カスタムインスツルメンテーション][7]を参照してください。
+   カスタムトレースの詳細については、[Go Custom Instrumentation][7] を参照します。
 
-1. `terraform/Fargate/deployment/main.tf` を開きます。サンプルアプリには ECS Fargate 上で Datadog Agent を実行しトレースを収集するために必要な基本構成が既にあります。つまり、ECS Fargate を有効にし APM を有効にする API キー (次のステップで構成する) です。この定義は、`notes` タスクと `calendar` タスクの両方で提供されています。
+1. `terraform/Fargate/deployment/main.tf`を開きます。サンプルアプリには、ECS Fargate で Datadog Agent を実行し、トレースを収集するために必要な基本設定 (次のステップで設定する API キー、ECS Fargate の有効化、APM の有効化) が既に含まれています。定義は `notes` タスクと `calendar` タスクの両方で提供されています。
 
-1. API キー変数に値を指定します。`terraform/Fargate/global_constants/variables.tf` を開き、`output "datadog_api_key"` セクションのコメントを解除し、組織の Datadog API キーを提供します。
+1. API キー変数に値を指定します。`terraform/Fargate/global_constants/variables.tf` を開き、`output "datadog_api_key"` セクションのコメントを解除して、組織の Datadog API キーを指定します。
 
-1. 異なるバージョンやデプロイ環境間でトレースされたサービスを識別する[統合サービスタグ][8]により、Datadog 内で相関が取れるようになり、検索やフィルターに利用できるようになります。統合サービスタグ付けに使用する環境変数は、`DD_SERVICE`、`DD_ENV`、`DD_VERSION` の 3 つです。ECS 上にデプロイされたアプリケーションの場合、これらの環境変数はコンテナのタスク定義内で設定されます。
+1. [Universal Service Tags][8] は、異なるバージョンやデプロイ環境にわたってトレースされたサービスを識別するため、Datadog 内で関連付けたり、検索やフィルタリングに使用したりできます。Unified Service Tagging に使用される 3 つの環境変数は、`DD_SERVICE`、`DD_ENV`、および `DD_VERSION` です。ECS にデプロイされたアプリケーションの場合、これらの環境変数はコンテナのタスク定義内で設定されます。
 
-   このチュートリアルでは、`/terraform/Fargate/deployment/main.tf` ファイルに、ノートとカレンダーアプリケーションのためのこれらの環境変数がすでに定義されています。例えば `notes` の場合:
+   このチュートリアルでは、`/terraform/Fargate/deployment/main.tf` ファイルに、notes アプリケーションと calendar アプリケーション用のこれらの環境変数が既に定義されています。例えば、`notes` の場合は次のとおりです:
 
    ```yaml
    {
@@ -295,7 +294,7 @@ func privateMethod1(ctx context.Context) {
 
     ...
    ```
-   そして `calendar` の場合:
+   `calendar` の場合は次のとおりです:
 
    ```yaml
    ...
@@ -325,11 +324,11 @@ func privateMethod1(ctx context.Context) {
     ...
    ```
 
-   また、同じユニバーサルサービスタグの `service`、`env`、`version` の値に対する Docker ラベルが設定されていることがわかります。これにより、アプリケーションを起動したら Docker メトリクスを取得することもできます。
+   また、同じ Universal Service Tags の値 (`service`、`env`、`version`) の Docker ラベルが設定されていることも確認できます。これにより、アプリケーションの実行後に Docker メトリクスを取得することもできます。
 
-### アプリケーションイメージの再構築とアップロード
+### アプリケーションイメージの再ビルドとアップロード{#rebuild-and-upload-the-application-image}
 
-[前回と同じ手順](#build-and-upload-the-application-images)でトレースを有効にしてイメージを再構築します。
+[前と同じ手順](#build-and-upload-the-application-images) で、トレースを有効にしたイメージを再ビルドします:
 
 {{< code-block lang="shell" >}}
 aws ecr get-login-password --region us-east-1 | docker login --username <YOUR_AWS_USER> --password-stdin <USER_CREDENTIALS>
@@ -339,13 +338,13 @@ docker tag docker_calendar:latest <ECR_REGISTRY_URL>:calendar
 docker push <ECR_REGISTRY_URL>:notes
 docker push <ECR_REGISTRY_URL>:calendar{{< /code-block >}}
 
-トレースを有効にしたマルチサービスアプリケーションはコンテナ化され、ECS がプルできるようになります。
+トレースが有効なマルチサービスアプリケーションがコンテナ化され、ECS からプルできるようになりました。
 
-## トレースを見るためにアプリを起動する
+## アプリを起動してトレースを確認{#launch-the-app-to-see-traces}
 
-アプリケーションを再デプロイし、API を実行します。
+アプリケーションを再デプロイし、API にリクエストを送信します。
 
-1. インスツルメンテーション用の設定を組み込んだ構成ファイルを使い、[先ほどと同じ Terraform コマンド](#deploy-the-application) でアプリケーションを Amazon ECS に再デプロイします。`terraform/Fargate/deployment` ディレクトリで、次のコマンドを実行します:
+1. インストルメント化されたバージョンの設定ファイルを使用し、[前と同じ terraform コマンド](#deploy-the-application) でアプリケーションを Amazon ECS に再デプロイします。`terraform/Fargate/deployment` ディレクトリから、以下のコマンドを実行します:
 
    ```shell
    terraform init
@@ -353,9 +352,9 @@ docker push <ECR_REGISTRY_URL>:calendar{{< /code-block >}}
    terraform state show 'aws_alb.application_load_balancer'
    ```
 
-2. ロードバランサーの DNS 名をメモしておきます。サンプルアプリの API コールでは、そのベースドメインを使用します。
+2. ロードバランサーの DNS 名を控えます。そのベースドメインは、サンプルアプリへの API 呼び出しで使用します。
 
-3. インスタンスが起動するまで数分待ちます。アプリケーション用のコンテナが準備できたことを確認するため、数分間待ちます。いくつかの curl コマンドを実行して、インスツルメンテーションされたアプリを実行します。
+3. インスタンスが起動するまで数分待ちます。アプリケーションのコンテナが準備完了するまで数分待ちます。インストルメント化されたアプリにリクエストを送信するため、curl コマンドをいくつか実行します:
 
    `curl -X GET 'BASE_DOMAIN:8080/notes'`
    : `[]`
@@ -377,53 +376,53 @@ docker push <ECR_REGISTRY_URL>:calendar{{< /code-block >}}
 
    `curl -X POST 'BASE_DOMAIN:8080/notes?desc=NewestNote&add_date=y'`
    : `{"id":2,"description":"NewestNote with date 12/02/2022."}`
-   : このコマンドは `notes` と `calendar` の両方のサービスを呼び出します。
+   : このコマンドは `notes` サービスと `calendar` サービスの両方を呼び出します。
 
-4. しばらく待って、Datadog の UI を見てみてください。[**APM > Traces**][9] に移動します。Traces リストには、次のように表示されます。
-   {{< img src="tracing/guide/tutorials/tutorial-go-host-traces2.png" alt="Traces ビューに、ホストから届いた trace データが表示されている。" style="width:100%;" >}}
+4. 少し待ってから、Datadog UIを確認します。[{{< ui >}}APM{{< /ui >}} > {{< ui >}}Traces{{< /ui >}}][9]に移動します。[Traces](トレース) の一覧には、次のように表示されます:
+   {{< img src="tracing/guide/tutorials/tutorial-go-host-traces2.png" alt="[Traces] ビューには、ホストから送信されたトレースデータが表示されます。" style="width:100%;" >}}
 
-   データベース (`db`) と `notes` アプリのエントリがあります。トレースリストには、すべてのスパン、いつ開始したか、どのリソースがスパンで追跡されたか、どれくらいの時間がかかったか、が表示されます。
+   データベース (`db`) と `notes` アプリのエントリがあります。トレースリストには、すべてのスパン、開始時刻、スパンで追跡されたリソース、および所要時間が表示されます。
 
-もし、トレースが表示されない場合は、**Traces** Search フィールドのフィルターをクリアしてください (使用していない `ENV` などの環境変数にフィルターをかけている場合があります)。
+トレースが表示されない場合は、{{< ui >}}Traces{{< /ui >}}[Search](検索) フィールド  のフィルターをクリアします (使用していない `ENV` などの環境変数でフィルタリングされている場合があります)。
 
-### トレースの検証
+### トレースの確認{#examine-a-trace}
 
-Traces ページで、`POST /notes` トレースをクリックすると、各スパンにかかった時間や、あるスパンが完了する前に他のスパンが発生したことを示すフレームグラフが表示されます。グラフの上部にあるバーは、前の画面で選択したスパンです (この場合、ノートアプリケーションへの最初のエントリポイントです)。
+[Traces] ページで `POST /notes` トレースをクリックすると、各スパンの所要時間と、そのスパンが完了する前に発生した他のスパンを示すフレームチャートが表示されます。グラフ上部のバーは、前の画面で選択したスパンです (この場合は、notes アプリケーションへの最初のエントリポイントです)。
 
-バーの幅は、それが完了するまでにかかった時間を示します。低い深さのバーは、高い深さのバーの寿命の間に完了するスパンを表します。
+バーの幅は、完了までにかかった時間を示しています。下の階層にあるバーは、上の階層にあるバーの存続期間中に完了するスパンを表しています。
 
-`POST` トレースのフレームグラフは次のようになります。
+`POST` トレースのフレームチャートは、以下のようになります:
 
-{{< img src="tracing/guide/tutorials/tutorial-go-host-post-flame.png" alt="POST トレースのフレームグラフ。" style="width:100%;" >}}
+{{< img src="tracing/guide/tutorials/tutorial-go-host-post-flame.png" alt="POST トレースのフレームチャート" style="width:100%;" >}}
 
-`GET /notes` トレースは次のようになります。
+`GET /notes` トレースは、以下のようになります:
 
-{{< img src="tracing/guide/tutorials/tutorial-go-host-get-flame.png" alt="GET トレースのフレームグラフ。" style="width:100%;" >}}
+{{< img src="tracing/guide/tutorials/tutorial-go-host-get-flame.png" alt="GET トレースのフレームチャート" style="width:100%;" >}}
 
-詳しくは、[カスタムインストルメンテーション][7]をご覧ください。
+詳細については、[カスタムインスツルメンテーション][7] を参照します。
 
-単一のアプリケーションをトレースすることは素晴らしいスタートです。しかし、トレースの本当の価値は、リクエストがサービスを通じてどのように流れているかを見ることです。これを_分散型トレーシング_と呼びます。最後の API コール (ノートに日付を追加したコール) のトレースをクリックすると、2 つのサービス間の分散型トレースを見ることができます。
+単一のアプリケーションのトレースはよい出発点ですが、トレースの真の価値は、リクエストがサービス間をどのように流れるかを確認できることにあります。これは _分散トレーシング_ と呼ばれます。最後の API 呼び出し (ノートに日付を追加したもの) のトレースをクリックして、2 つのサービス間の分散トレースを確認します:
 
-{{< img src="tracing/guide/tutorials/tutorial-go-host-distributed.png" alt="分散型トレーシングのフレームグラフ。" style="width:100%;" >}}
+{{< img src="tracing/guide/tutorials/tutorial-go-host-distributed.png" alt="分散トレースのフレームチャート" style="width:100%;" >}}
 
-複数のアプリケーションからのインタラクションを組み合わせたフレームグラフです。
-- 最初のスパンは、ユーザーが送信した POST リクエストで、サポートされている `go-chi` ライブラリを通じて `chi` ルーターが処理します。
-- 2 つ目のスパンは、`makeSpanMiddleware` 関数によって手動でトレースされた `createNote` 関数です。この関数は、HTTP リクエストのコンテキストからスパンを作成します。
-- 次のスパンは、サポートされている `http` ライブラリと `main.go` ファイルで初期化されたクライアントを使用して、ノートアプリケーションから送信されたリクエストです。この GET リクエストは、カレンダーアプリケーションに送信されます。カレンダーアプリケーションのスパンは、別のサービスであるため、青色で表示されます。
-- カレンダーアプリケーションの内部では、`go-chi` ルーターが GET リクエストを処理し、`GetDate` 関数は GET リクエストの下にある独自のスパンで手動でトレースされます。
-- 最後に、紫の `db` 呼び出しは、サポートされている `sql` ライブラリからの独自のサービスです。`GET /Calendar` リクエストと同じレベルに表示されますが、これはどちらも親スパンの `CreateNote` から呼び出されるからです。
+このフレームチャートは、複数のアプリケーションからのインタラクションを組み合わせたものです。
+- 最初のスパンは、ユーザーによって送信され、サポートされている `go-chi` ライブラリを通じて `chi` ルーターによって処理された POST リクエストです。
+- 2 番目のスパンは、`makeSpanMiddleware` 関数によって手動でトレースされた `createNote` 関数です。この関数は、HTTP リクエストのコンテキストからスパンを作成しました。
+- 次のスパンは、サポートされている `http` ライブラリと `main.go` ファイルで初期化されたクライアントを使用して、notes アプリケーションが送信したリクエストです。この GET リクエストは、calendar アプリケーションに送信されます。calendar アプリケーションは別のサービスであるため、そのスパンは青色で表示されます。
+- calendar アプリケーション内では、`go-chi` ルーターが GET リクエストを処理し、`GetDate` 関数は GET リクエストの下にある独自のスパンで手動でトレースされます。
+- 最後に、紫色の `db` 呼び出しは、サポートされている `sql` ライブラリによる独立したサービスです。どちらも親スパン `CreateNote` から呼び出されるため、`GET /Calendar` リクエストと同じレベルに表示されます。
 
-確認が終わったら、すべてのリソースをクリーンアップし、デプロイを削除してください。
+探索が完了したら、すべてのリソースをクリーンアップし、デプロイメントを削除します:
 
 {{< code-block lang="shell" >}}
 terraform destroy
 {{< /code-block >}}
 
-## トラブルシューティング
+## トラブルシューティング {#troubleshooting}
 
-もし、期待通りのトレースが受信できない場合は、Go トレーサーのでデバッグモードを設定してください。詳しくは[デバッグモードの有効化][10]を読んでください。
+トレースが期待どおりに受信されない場合は、Go トレーサーのデバッグモードを設定します。詳細については、[デバッグモードを有効にする][10] を参照します。
 
-## 参考資料
+## 詳細情報 {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 

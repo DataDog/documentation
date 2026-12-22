@@ -21,6 +21,9 @@ further_reading:
   - link: "/cloud_cost_management/cloud_cost_skill/#savings-analysis"
     tag: "Documentation"
     text: "Find savings opportunities with the Cloud Cost skill in Bits Chat"
+  - link: "/incident_response/work_management/"
+    tag: "Documentation"
+    text: "Learn about Work Management"
   - link: "/integrations/guide/aws-integration-and-cloudwatch-faq/"
     tag: "Documentation"
     text: "AWS Integration and CloudWatch FAQ"
@@ -522,6 +525,12 @@ multifiltersearch:
     - category: Terminate
       cloud_provider: Azure
       resource_type: Managed Disk
+      recommendation_type: Delete Managed Disk of Deallocated VM
+      recommendation_description: Identifies managed disks of VMs that stayed deallocated, which still bill for storage, and recommends deleting the VM with its disks or the data disk.
+      recommendation_prerequisites: ""
+    - category: Terminate
+      cloud_provider: Azure
+      resource_type: Managed Disk
       recommendation_type: Delete Unattached Managed Disk
       recommendation_description: Managed disk is unattached and can be deleted.
       recommendation_prerequisites: ""
@@ -578,6 +587,12 @@ multifiltersearch:
       resource_type: Azure Firewall
       recommendation_type: Delete Idle Azure Firewall
       recommendation_description: Identifies Azure Firewalls that processed no data and had no allowed network or application rule hits over the lookback, and recommends deleting them.
+      recommendation_prerequisites: ""
+    - category: Terminate
+      cloud_provider: Azure
+      resource_type: Azure NAT Gateway
+      recommendation_type: Delete NAT Gateway
+      recommendation_description: Identifies Azure NAT Gateways that processed no data over the lookback, and recommends deleting them.
       recommendation_prerequisites: ""
     - category: Terminate
       cloud_provider: Azure
@@ -951,7 +966,7 @@ Recommendations are run on a daily basis and are automatically refreshed in your
 - For **all resources**, [cloud cost metrics][6] are also pulled for that resource
 - For all **AWS resources** besides Kubernetes and EC2, AWS metrics are also pulled from [AWS CloudWatch][7]
 
-{{< img src="cloud_cost/recommendations/cost_recommendations_1.png" alt="Overview tab with potential monthly savings, potential annual savings, and total number of open cases on the Cloud Cost Recommendations page" style="width:100%;" >}}
+{{< img src="cloud_cost/recommendations/cost_recommendations_1.png" alt="Overview tab of the Cloud Cost Recommendations page, showing potential monthly and annual savings." style="width:100%;" >}}
 
 You can see the detailed logic for each recommendation type, along with observability metrics or cost data shown on this page.
 
@@ -1022,6 +1037,8 @@ Use the {{< ui >}}Risk{{< /ui >}} and {{< ui >}}Effort{{< /ui >}} columns to pri
 
 Assign a status to each recommendation to track cost optimization progress across your teams. Statuses persist when recommendations regenerate daily. You don't need to re-triage the same recommendations.
 
+When you track a recommendation in Datadog Work Management, its status matches the work item's status and can sync in both directions with third-party ticketing tools. See the [Track recommendations as work items](#track-recommendations-as-work-items) section.
+
 | Status | Description |
 |--------|-------------|
 | {{< ui >}}Open{{< /ui >}} | (Default) The recommendation has not been triaged. |
@@ -1051,23 +1068,56 @@ You can change a recommendation status in three ways:
 - **From the side panel**: Click a recommendation to open the side panel, then use the status dropdown to select a new status.
 
 ## Recommendation action-taking
-You can act on recommendations to save money and optimize costs. Cloud Cost Recommendations support Jira, 1-click Workflow Automation, and Datadog Work Management. Unused EBS and GP2 EBS volume recommendations also support 1-click Workflow Automation. See the following details for each action-taking option:
 
-- **Jira**: Create Jira issues directly from the recommendation side panel or by selecting multiple recommendations in the {{< ui >}}Active Recommendations{{< /ui >}} list and clicking {{< ui >}}Create Jira issue{{< /ui >}}. Created issues are tagged and link back to the recommendation in Datadog.
+You can act on recommendations to save money and optimize costs with the following options:
 
-  To filter recommendations by Jira status, use the following query options:
-  - `@jira_issues.issue_key:*` - Show only recommendations with a Jira issue
-  - `-@jira_issues.issue_key:*` - Show only recommendations without a Jira issue
-  - `jira_issues.issue_key:ABC*` - Filter by specific Jira project prefix
-
+- **Work Management**: Track recommendations with work items and third-party tickets. See the [Track recommendations as work items](#track-recommendations-as-work-items) section.
 - **[Bits Code][14] code fixes**: Code fixes are available for applicable S3 and DynamoDB recommendations, as well as the Downsize Kubernetes Deployment recommendation. In these situations, Bits Code creates production-ready pull requests to implement cloud resource changes and cost optimizations in Terraform or Helm charts, respectively. [Set up Bits Code][13] to use this feature.
 - **Copy Fix Prompt**: For recommendations where a prompt fix is available, click {{< ui >}}Copy Fix Prompt{{< /ui >}} in the recommendation side panel. This copies a ready-to-use prompt to your clipboard, describing the recommendation, the affected resource, and the suggested change. Paste the prompt into the AI coding agent you already use, such as Grok Build, GitHub Copilot, or Claude Code. The agent can then implement the change in your repository. This differs from [Bits Code][14], which automatically opens a pull request for a narrower set of recommendation types. No additional setup is required.
 - **[Savings analysis in Bits Chat][20]**: Click {{< ui >}}Optimize{{< /ui >}} in the filter bar to have Bits Chat find savings opportunities in the filtered scope. Bits Chat can create Work Management work items or Notebooks so that each owning team can act on them.
 - **1-click Workflow Automation actions**: Actions are available for a limited set of recommendations, allowing users to execute suggested actions, such as clicking {{< ui >}}Delete EBS Volume{{< /ui >}}, directly within Cloud Cost Management.
 - **[Cost Optimization Automations][15]**: Set up automations that act on recommendations continuously on a recurring schedule. Automations are scoped to specific accounts, regions, and tags and include safeguards such as pre-action snapshots and optional human approval through Slack or Microsoft Teams.
 - **[Notifications][16]**: Set up notification rules that send a recurring Slack or Microsoft Teams summary of matching recommendations, without taking any action.
-- **Datadog Case Management**: Users can go to the recommendation side panel and click {{< ui >}}Create Case{{< /ui >}} to generate a case to manage and take action on recommendations.
 - **Dismiss**: Use {{< ui >}}Dismiss{{< /ui >}} in the recommendation side panel to hide a recommendation for a chosen time frame and provide a reason. Dismissed recommendations move to the {{< ui >}}Dismissed{{< /ui >}} tab.
+
+## Track recommendations as work items
+
+Track recommendations in [Datadog Work Management][21] to assign remediation work and follow it to completion. Each tracked recommendation has its own work item, and completed items surface as realized savings under the {{< ui >}}Completed{{< /ui >}} tab. You can also add a third-party ticket, such as a Jira, Linear, or ServiceNow ticket, to the work item. Teams can then work in the tool they already use. For supported tools and setup, see the [Third-party tickets][24] section of the Work Management Notifications and Integrations page.
+
+A recommendation's status always matches its work item's status. When you change a recommendation's status or dismiss it, Datadog updates the work item, and vice versa.
+
+If the work item's third-party ticket uses an integration template with [two-way sync][24] enabled for status, changes in that tool also update the recommendation's work item and status.
+
+### Track a single recommendation
+
+1. Click a recommendation to open its side panel.
+1. If the recommendation has no ticket, click {{< ui >}}Add Jira Issue{{< /ui >}} (available when the Jira integration is set up) or {{< ui >}}Create Work Item{{< /ui >}} in the {{< ui >}}Next Steps{{< /ui >}} section. For other ticketing tools, click the arrow next to that button and select an option, such as {{< ui >}}Add Linear Issue{{< /ui >}}.
+1. In the form, create a work item or ticket from the {{< ui >}}Create New{{< /ui >}} tab. For a third-party ticket, you can instead link an existing one from the {{< ui >}}Add to Existing{{< /ui >}} tab.
+
+After a recommendation has a ticket, the button in the {{< ui >}}Next Steps{{< /ui >}} section shows it, such as `Work Item: <KEY>` or a Jira issue key. Click the button to open the ticket. To see all of a recommendation's tickets, click the arrow next to the button. The menu lists the recommendation's tickets, followed by options to add a ticket in each tool that doesn't have one yet.
+
+You can unlink a Jira or Linear issue from this menu. For ServiceNow:
+
+- You can't unlink ServiceNow tickets.
+- You can link only existing Incidents.
+- New ServiceNow tickets are Incidents, or Security Incidents when the Work Management project sends work items to Security Incident Response.
+
+### Track recommendations in bulk
+
+1. In the table, select the recommendations to track.
+1. In the toolbar above the table, click {{< ui >}}Create Work Item{{< /ui >}} or an option for a ticketing tool, such as {{< ui >}}Add Jira Issue{{< /ui >}}.
+1. In the form, select the Work Management {{< ui >}}Project{{< /ui >}} for the work items. For a third-party ticket, create a ticket from the {{< ui >}}Create New{{< /ui >}} tab, or link an existing one from the {{< ui >}}Add to Existing{{< /ui >}} tab.
+
+Datadog creates a parent work item that groups the selected recommendations, with one child work item for each recommendation. Datadog attaches the third-party ticket to the parent work item only. If a recommendation already has a work item, Datadog moves that work item under the new parent and into the selected project.
+
+**Note**: Completing a parent work item does not automatically complete its child work items.
+
+### View linked tickets
+
+- **{{< ui >}}Link{{< /ui >}} column**: In the table, the {{< ui >}}Link{{< /ui >}} column shows the third-party tickets linked to each recommendation and its parent work item. Each tool shows as its logo, such as the Jira logo. When a recommendation has several tickets in the same tool, click that tool's logo to list them.
+- **Side panel**: The menu next to the button in the {{< ui >}}Next Steps{{< /ui >}} section lists the recommendation's own tickets, then its parent's tickets, labeled `Parent: <KEY>`.
+
+To filter recommendations by linked ticket, click {{< ui >}}+ Filter{{< /ui >}} and search for `work item`, `jira`, `linear`, or `servicenow` to see the available filters.
 
 ## Recommendation and resource descriptions
 
@@ -1097,3 +1147,5 @@ You can act on recommendations to save money and optimize costs. Cloud Cost Reco
 [18]: /cloud_cost_management/setup/saas_costs/?tab=openai#configure-your-saas-accounts
 [19]: /cloud_cost_management/setup/saas_costs/?tab=anthropic#configure-your-saas-accounts
 [20]: /cloud_cost_management/cloud_cost_skill/#savings-analysis
+[21]: /incident_response/work_management/
+[24]: /incident_response/work_management/notifications_integrations/#third-party-tickets

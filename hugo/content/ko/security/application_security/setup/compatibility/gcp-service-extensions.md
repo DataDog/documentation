@@ -29,11 +29,9 @@ Datadog 서비스 확장 콜아웃은 다음 페이로드 유형에 대한 요�
 
 ## App and API Protection GCP 서비스 확장 지원 {#app-and-api-protection-gcp-service-extensions-support}
 
-<div class="alert alert-info">App and API Protection GCP 서비스 확장은 미리 보기로 제공되고 있습니다.</div>
-
-<div class="alert alert-info">지원되지 않는 기능 중에서
-추가로 원하는 기능이 있다면 저희에게 알려주세요! <a
-href="https://forms.gle/gHrxGQMEnAobukfn7">이 짧은 양식에
-세부 정보를 작성한 후 보내주세요</a>.</div>
+<div class="alert alert-info">지원되지 않는 기능에 대한 지원이 추가되기를 원하시면
+저희에게 알려주세요! 보내려면 <a
+href="https://forms.gle/gHrxGQMEnAobukfn7">이 간단한 양식을 작성합니다.
+작성하세요</a>.</div>
 
 [1]: /ko/security/application_security/setup/gcp/service-extensions

@@ -1,8 +1,20 @@
+// Announcement banner adds 30px above the header
+.announcement .filter-search-main #filter-search-nav {
+    top: 95px;
+}
+
+// Banner hidden on mobile via `hide_on_mobile`: back to the no-banner offset
+@include media-breakpoint-down(md) {
+    body:has(.announcement-banner--hide-mobile) .filter-search-main #filter-search-nav {
+        top: 65px;
+    }
+}
+
 .filter-search-main{
 
     #filter-search-nav {
         position: sticky;
-        top: 95px;
+        top: 65px;
         align-self: flex-start;
         z-index: 2;
         background-color: white;

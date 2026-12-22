@@ -1,5 +1,5 @@
 ---
-description: Tutorial paso a paso para habilitar el rastreo distribuido de una aplicación
+description: Tutorial paso a paso para habilitar la traza distribuida para una aplicación
   Go que se ejecuta en el mismo servidor que el Datadog Agent.
 further_reading:
 - link: /tracing/trace_collection/library_config/go/
@@ -19,20 +19,20 @@ further_reading:
   text: Mecanismos de ingesta
 - link: https://github.com/DataDog/dd-trace-Go
   tag: Código fuente
-  text: Repositorio de código abierto de la biblioteca de rastreo
+  text: Repositorio de código abierto de la biblioteca de traza
 - link: /tracing/trace_collection/proxy_setup/apigateway
   tag: Documentación
   text: Instrumentación de Amazon API Gateway
-title: 'Tutorial: habilitación del rastreo de una aplicación Go en el mismo servidor
+title: 'Tutorial: Habilitación de la traza para una aplicación Go en el mismo servidor
   que el Datadog Agent'
 ---
 ## Descripción general {#overview}
 
-Este tutorial le muestra paso a paso cómo habilitar el rastreo en una aplicación Go de ejemplo instalada en un servidor. En este escenario, usted instala un Datadog Agent en el mismo servidor que la aplicación.
+Este tutorial lo guía a través de los pasos para habilitar la traza en una aplicación Go de muestra instalada en un servidor. En este escenario, usted instala un Datadog Agent en el mismo servidor que la aplicación.
 
-Para otros escenarios, incluidas las aplicaciones en contenedores o en infraestructura en la nube, el Agent en un contenedor y las aplicaciones escritas en otros lenguajes, consulte los otros [tutoriales para habilitar el rastreo][1].
+Para otros escenarios, incluyendo aplicaciones en contenedores o en infraestructura en la nube, Agent en un contenedor y aplicaciones escritas en diferentes lenguajes, consulte los otros [tutoriales de Habilitación de la traza][1].
 
-Consulte [Rastreo de aplicaciones Go][2] para obtener documentación general y completa sobre la configuración del rastreo en Go.
+Consulte [Traza de aplicaciones Go][2] para obtener documentación general y completa sobre la configuración de la traza para Go.
 
 ### Requisitos previos {#prerequisites}
 
@@ -52,11 +52,11 @@ DD_AGENT_MAJOR_VERSION=7 DD_API_KEY=<YOUR_API_KEY> DD_SITE="datadoghq.com" bash 
 
 Para enviar datos a un sitio de Datadog distinto a `datadoghq.com`, reemplace la variable de entorno `DD_SITE` con [su sitio de Datadog][6].
 
-Verifique que el Agent se esté ejecutando y enviando datos a Datadog: vaya a [{{< ui >}}Events{{< /ui >}} > {{< ui >}}Explorer{{< /ui >}}][8], filtre por la faceta `Datadog` Source si lo desea y busque un evento que confirme la instalación del Agent en el servidor:
+Verifique que el Agent se esté ejecutando y enviando datos a Datadog; para ello, vaya a [{{< ui >}}Events{{< /ui >}} > {{< ui >}}Explorer{{< /ui >}}][8], filtre opcionalmente por la faceta Source `Datadog` y busque un evento que confirme la instalación del Agent en el servidor:
 
 {{< img src="tracing/guide/tutorials/tutorial-python-host-agent-verify.png" alt="Event Explorer muestra un mensaje de Datadog que indica que el Agent se instaló en un servidor." style="width:70%;" >}}
 
-<div class="alert alert-info">Si después de unos minutos no ve su servidor en Datadog (en <strong>Infrastructure > Mapa de servidores</strong>), asegúrese de haber utilizado la clave de API correcta para su organización, disponible en <a href="https://app.datadoghq.com/organization-settings/api-keys"><strong>Organization Settings > API Keys</strong></a>.</div>
+<div class="alert alert-info">Si después de unos minutos no ve su servidor en Datadog (en <strong>Infrastructure > mapa de servidores</strong>), asegúrese de haber usado la clave de API correcta para su organización, disponible en <a href="https://app.datadoghq.com/organization-settings/api-keys"><strong>Organization Settings > API Keys</strong></a>.</div>
 
 ## Instale y ejecute una aplicación Go de ejemplo {#install-and-run-a-sample-go-application}
 
@@ -75,13 +75,13 @@ make runNotes
 La aplicación de ejemplo `notes` es una API REST básica que almacena datos en una base de datos en memoria. Use `curl` para enviar algunas solicitudes de API:
 
 `curl localhost:8080/notes`
-: Devuelve `[]` porque aún no hay nada en la base de datos
+: Devuelve `[]` porque todavía no hay nada en la base de datos
 
 `curl -X POST 'localhost:8080/notes?desc=hello'`
 : Agrega una nota con la descripción `hello` y un valor de ID de `1`. Devuelve `{"id":1,"description":"hello"}`.
 
 `curl localhost:8080/notes/1`
-: Devuelve la nota con un valor de `id` de `1`: `{"id":1,"description":"hello"}`
+: Devuelve la nota cuyo valor de `id` es `1`: `{"id":1,"description":"hello"}`
 
 `curl -X POST 'localhost:8080/notes?desc=otherNote'`
 : Agrega una nota con la descripción `otherNote` y un valor de ID de `2`. Devuelve `{"id":2,"description":"otherNote"}`
@@ -95,17 +95,17 @@ Ejecute más llamadas a la API para ver la aplicación en acción. Cuando haya t
 make exitNotes
 {{< /code-block >}}
 
-## Instale el rastreo de Datadog {#install-datadog-tracing}
+## Instale la funcionalidad de trazas de Datadog {#install-datadog-tracing}
 
 {{% tracing-go-v2 %}}
 
-A continuación, instale el trazador de Go. Desde su directorio `apm-tutorial-golang`, ejecute:
+A continuación, instale el rastreador de Go. Desde su directorio `apm-tutorial-golang`, ejecute:
 
 {{< code-block lang="shell" >}}
 go get github.com/DataDog/dd-trace-go/v2/ddtrace
 {{< /code-block >}}
 
-Ahora que el SDK se ha agregado a `go.mod`, habilite el soporte de rastreo.
+Ahora que se agregó el SDK a `go.mod`, habilite la compatibilidad con las trazas.
 
 Quite los comentarios de las siguientes importaciones en `apm-tutorial-golang/cmd/notes/main.go`:
 {{< code-block lang="go" filename="cmd/notes/main.go" >}}
@@ -161,7 +161,7 @@ Una vez que haya realizado estos cambios, ejecute:
 go mod tidy
 {{< /code-block >}}
 
-## Inicie la aplicación Go y explore la instrumentación automática {#launch-the-go-application-and-explore-automatic-instrumentation}
+## Inicie la aplicación de Go y explore la instrumentación automática {#launch-the-go-application-and-explore-automatic-instrumentation}
 
 Para comenzar a generar y recopilar trazas, inicie la aplicación nuevamente con `make runNotes`.
 
@@ -179,17 +179,17 @@ Use `curl` para enviar solicitudes a la aplicación nuevamente:
 `curl localhost:8080/notes`
 : `[{"id":1,"description":"hello"}]`
 
-Espere unos momentos y eche un vistazo a su interfaz de usuario de Datadog. Navegue a [{{< ui >}}APM{{< /ui >}} > {{< ui >}}Traces{{< /ui >}}][11]. La lista de trazas muestra algo como esto:
+Espere unos momentos y eche un vistazo a su interfaz de usuario de Datadog. Vaya a [{{< ui >}}APM{{< /ui >}} > {{< ui >}}Traces{{< /ui >}}][11]. La lista de trazas muestra algo como esto:
 
 {{< img src="tracing/guide/tutorials/tutorial-go-host-traces2.png" alt="La vista de trazas muestra datos de trazas provenientes del servidor." style="width:100%;" >}}
 
-Hay entradas para la base de datos (`db`) y la aplicación `notes`. La lista de trazas muestra todos los tramos, cuándo comenzaron, qué recurso se rastreó con el tramo y cuánto tiempo tomó.
+Hay entradas para la base de datos (`db`) y la aplicación `notes`. La lista de trazas muestra todos los tramos, cuándo comenzaron, qué recurso se rastreó con cada tramo y cuánto tiempo tomó.
 
-Si no ve trazas, borre cualquier filtro del campo {{< ui >}}Traces{{< /ui >}}Search  (a veces filtra por una variable de entorno como `ENV` que usted no está usando).
+Si no ve trazas, borre cualquier filtro en el campo de búsqueda {{< ui >}}Traces{{< /ui >}} (a veces filtra por una variable de entorno como `ENV` que no está utilizando).
 
 ### Examine una traza {#examine-a-trace}
 
-En la página Traces, haga clic en una traza `POST /notes` y verá un gráfico de llama que muestra cuánto tardó cada tramo y qué otros tramos ocurrieron antes de que terminara. La barra en la parte superior del gráfico es el tramo que seleccionó en la pantalla anterior (en este caso, el punto de entrada inicial a la aplicación de notas).
+En la página Traces, haga clic en una traza `POST /notes` y verá un gráfico de llama que muestra cuánto tiempo tomó cada tramo y qué otros tramos ocurrieron antes de que se completara un tramo. La barra en la parte superior del gráfico es el tramo que seleccionó en la pantalla anterior (en este caso, el punto de entrada inicial a la aplicación de notas).
 
 El ancho de una barra indica cuánto tiempo tomó completarse. Una barra a una profundidad menor representa un tramo que se completa durante el tiempo de vida de una barra a una profundidad mayor.
 
@@ -201,22 +201,22 @@ Una traza `GET /notes` se ve más o menos así:
 
 {{< img src="tracing/guide/tutorials/tutorial-go-host-get-flame.png" alt="Un gráfico de llama para una traza GET." style="width:100%;" >}}
 
-## Configuración del rastreo {#tracing-configuration}
+## Configuración de trazas {#tracing-configuration}
 
-Puede configurar el SDK para agregar etiquetas a la telemetría que envía a Datadog. Las etiquetas ayudan a agrupar, filtrar y mostrar datos de manera significativa en paneles y gráficos. Para agregar etiquetas, especifique variables de entorno al ejecutar la aplicación. El proyecto `Makefile` incluye las variables de entorno `DD_ENV`, `DD_SERVICE` y `DD_VERSION`, que se configuran para habilitar [Unified Service Tagging][17]:
+Puede configurar el SDK para agregar etiquetas a la telemetría que envía a Datadog. Las etiquetas ayudan a agrupar, filtrar y mostrar datos de manera significativa en paneles y gráficos. Para agregar etiquetas, especifique variables de entorno al ejecutar la aplicación. El proyecto `Makefile` incluye las variables de entorno `DD_ENV`, `DD_SERVICE` y `DD_VERSION`, que se establecen para habilitar [Unified Service Tagging][17]:
 
 {{< code-block lang="go" filename="Makefile" disable_copy="true" collapsible="true" >}}
 run: build
   DD_TRACE_SAMPLE_RATE=1 DD_SERVICE=notes DD_ENV=dev DD_VERSION=0.0.1 ./cmd/notes/notes &
 {{< /code-block >}}
 
-<div class="alert alert-danger">El <code>Makefile</code> también establece la <code>DD_TRACE_SAMPLE_RATE</code> variable de entorno en <code>1</code>, lo que representa una tasa de muestreo del 100%. Una tasa de muestreo del 100% garantiza que todas las solicitudes al servicio de notas se envíen al backend de Datadog para su análisis y visualización en este tutorial. En un entorno de producción real o de alto volumen, no especificaría una tasa tan alta. Establecer una tasa de muestreo alta mediante esta variable en la aplicación anula la configuración del Agent y provoca el envío de un volumen muy grande de datos a Datadog. Para la mayoría de los casos de uso, permita que el Agent determine automáticamente la tasa de muestreo.</div>
+<div class="alert alert-danger">El <code>Makefile</code> también establece la <code>DD_TRACE_SAMPLE_RATE</code> variable de entorno en <code>1</code>, lo que representa una tasa de muestreo del 100%. Una tasa de muestreo del 100% garantiza que todas las solicitudes al servicio de notas se envíen al backend de Datadog para su análisis y visualización para los fines de este tutorial. En un entorno de producción real o de alto volumen, no especificaría una tasa tan alta. Establecer una tasa de muestreo alta con esta variable en la aplicación anula la configuración del Agent y hace que se envíe un volumen muy grande de datos a Datadog. Para la mayoría de los casos de uso, permita que Agent determine automáticamente la tasa de muestreo.</div>
 
 Para obtener más información sobre las opciones de configuración disponibles, consulte [Configuración del SDK de Go][14].
 
 ### Use la instrumentación automática {#use-automatic-instrumentation}
 
-Datadog cuenta con varias bibliotecas totalmente compatibles para Go que permiten el rastreo automático cuando se implementan en el código. En el archivo `cmd/notes/main.go`, puede ver que las bibliotecas `go-chi`, `sql` y `http` se usan como alias de las bibliotecas correspondientes de Datadog : `chitrace`, `sqltrace` y `httptrace`, respectivamente:
+Datadog cuenta con varias bibliotecas totalmente compatibles para Go que permiten el rastreo automático cuando se implementan en el código. En el archivo `cmd/notes/main.go`, puede ver que las bibliotecas `go-chi`, `sql` y `http` usan como alias las bibliotecas correspondientes de Datadog: `chitrace`, `sqltrace` y `httptrace`, respectivamente:
 
 {{< code-block lang="go" filename="main.go" disable_copy="true" collapsible="true" >}}
 import (
@@ -310,7 +310,7 @@ Quite los comentarios de las siguientes importaciones:
   "github.com/DataDog/dd-trace-go/v2/ddtrace/tracer"
 {{< /code-block >}}
 
-Inicie la aplicación con `make runNotes` y pruebe los comandos `curl` nuevamente para observar los tramos y seguimientos personalizados que acaba de configurar:
+Inicie la aplicación con `make runNotes` y pruebe los comandos `curl` nuevamente para observar los tramos y rastreos personalizados que acaba de configurar:
 
 `curl localhost:8080/notes`
 : `[]`
@@ -324,17 +324,17 @@ Inicie la aplicación con `make runNotes` y pruebe los comandos `curl` nuevament
 `curl localhost:8080/notes`
 : `[{"id":1,"description":"hello"}]`
 
-{{< img src="tracing/guide/tutorials/privatemethod1.png" alt="Un gráfico de llama que muestra seguimientos personalizados para privteMethod1 y doLongRunningProcess" style="width:100%;" >}}
+{{< img src="tracing/guide/tutorials/privatemethod1.png" alt="Un gráfico de llama que muestra rastreos personalizados para privteMethod1 y doLongRunningProcess" style="width:100%;" >}}
 
-Para obtener más información sobre el seguimiento personalizado, consulte [Instrumentación personalizada de Go][12].
+Para obtener más información sobre el rastreo personalizado, consulte [Instrumentación personalizada de Go][12].
 
-## Examine los seguimientos distribuidos {#examine-distributed-traces}
+## Examine los rastreos distribuidos {#examine-distributed-traces}
 
-El seguimiento de una sola aplicación es un gran comienzo, pero el verdadero valor del seguimiento es ver cómo fluyen las solicitudes a través de sus servicios. Esto se denomina _seguimiento distribuido_.
+Rastrear una sola aplicación es un excelente comienzo, pero el verdadero valor del rastreo es ver el flujo de solicitudes a través de sus servicios. Esto se denomina _rastreo distribuido_.
 
 El proyecto de muestra incluye una segunda aplicación llamada `calendar` que devuelve una fecha aleatoria cada vez que se invoca. El punto de conexión `POST` en la aplicación de notas tiene un segundo parámetro de consulta llamado `add_date`. Cuando se establece en `y`, la aplicación de notas llama a la aplicación de calendario para obtener una fecha que agregar a la nota.
 
-Para habilitar el seguimiento en la aplicación de calendario, quite los comentarios de las siguientes líneas en `cmd/calendar/main.go`:
+Para habilitar el rastreo en la aplicación de calendario, quite los comentarios de las siguientes líneas en `cmd/calendar/main.go`:
 
 {{< code-block lang="go" filename="cmd/calendar/main.go" disable_copy="true" collapsible="true" >}}
   chitrace "github.com/DataDog/dd-trace-go/contrib/go-chi/chi/v2"
@@ -355,19 +355,19 @@ Para habilitar el seguimiento en la aplicación de calendario, quite los comenta
 1. Envíe una solicitud POST con el parámetro `add_date`:
    {{< code-block lang="shell">}}curl -X POST 'localhost:8080/notes?desc=hello_again&add_date=y'{{< /code-block >}}
 
-1. En {{< ui >}}Trace Explorer{{< /ui >}}, haga clic en este último rastreo `notes` para ver un rastreo distribuido entre los dos servicios:
+1. En {{< ui >}}Trace Explorer{{< /ui >}}, haga clic en el rastreo `notes` más reciente para ver un rastreo distribuido entre los dos servicios:
    {{< img src="tracing/guide/tutorials/tutorial-go-host-distributed.png" alt="Un gráfico de llama para un rastreo distribuido." style="width:100%;" >}}
 
 Este gráfico de llama combina interacciones de múltiples aplicaciones:
 - El primer tramo es una solicitud POST enviada por el usuario y manejada por el enrutador `chi` a través de la biblioteca `go-chi` compatible.
 - El segundo tramo es una función `createNote` que se rastreó manualmente mediante la función `makeSpanMiddleware`. La función creó un tramo a partir del contexto de la solicitud HTTP.
-- El siguiente tramo es la solicitud enviada por la aplicación de notas utilizando la biblioteca `http` compatible y el cliente inicializado en el archivo `main.go`. Esta solicitud GET se envía a la aplicación de calendario. Los tramos de la aplicación de calendario aparecen en azul porque pertenecen a un servicio independiente.
+- El siguiente tramo es la solicitud enviada por la aplicación de notas utilizando la biblioteca `http` compatible y el cliente inicializado en el archivo `main.go`. Esta solicitud GET se envía a la aplicación de calendario. Los tramos de la aplicación de calendario aparecen en azul porque pertenecen a un servicio distinto.
 - Dentro de la aplicación de calendario, un enrutador `go-chi` maneja la solicitud GET y la función `GetDate` se rastrea manualmente con su propio tramo bajo la solicitud GET.
-- Finalmente, la llamada `db` de color morado es su propio servicio de la biblioteca `sql` compatible. Aparece al mismo nivel que la solicitud `GET /Calendar` porque ambas son llamadas por el tramo principal `CreateNote`.
+- Finalmente, la llamada `db` de color morado constituye un servicio independiente de la biblioteca `sql` compatible. Aparece al mismo nivel que la solicitud `GET /Calendar` porque ambas se invocan desde el tramo principal `CreateNote`.
 
 ## Solución de problemas {#troubleshooting}
 
-Si no está recibiendo los rastreos como esperaba, configure el modo de depuración para el rastreador de Go. Lea [Habilitar el modo de depuración][13] para obtener más información.
+Si no recibe los rastreos esperados, configure el modo de depuración para el rastreador de Go. Lea [Habilitar modo de depuración][13] para obtener más información.
 
 ## Lecturas adicionales {#further-reading}
 

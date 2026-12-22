@@ -99,7 +99,7 @@ Datadog Java SDK는 지원 중단된 구성 값을 비롯해 다음 트레이스
 | [B3 Single][3]         | `b3 single header`  |
 |                        | `b3single`          |
 | [B3 Multi][4]          | `b3multi`           |
-|                        | `b3`(지원 중단됨)   |
+|                        | `b3` (지원 중단됨)   |
 | [Baggage][7]          | `baggage`           |
 | [AWS X-Ray][5]         | `xray`              |
 | [None][6]              | `none`              |
@@ -198,7 +198,7 @@ Datadog Go SDK는 지원 중단된 구성 값을 포함해 다음 트레이스 �
 | [Baggage][6]          | `baggage`           |
 | [B3 Single][3]         | `B3 single header`  |
 | [B3 Multi][4]          | `b3multi`           |
-|                        | `b3`(지원 중단됨)   |
+|                        | `b3` (지원 중단됨)   |
 | [None][5]              | `none`              |
 
 [1]: #datadog-format
@@ -223,7 +223,7 @@ Datadog Node.js SDK는 지원 중단된 구성 값을 포함해 다음 트레이
 | [Baggage][6]          | `baggage`           |
 | [B3 Single][3]         | `B3 single header`  |
 | [B3 Multi][4]          | `b3multi`           |
-|                        | `B3`(지원 중단됨)   |
+|                        | `B3` (지원 중단됨)   |
 | [None][5]              | `none`              |
 
 [1]: #datadog-format
@@ -248,7 +248,7 @@ Datadog PHP SDK는 지원 중단된 구성 값을 포함해 다음 트레이스 
 | [Baggage][6]          | `baggage`           |
 | [B3 Single][3]         | `B3 single header`  |
 | [B3 Multi][4]          | `b3multi`           |
-|                        | `B3`(지원 중단됨)   |
+|                        | `B3` (지원 중단됨)   |
 | [None][5]              | `none`              |
 
 ### 추가 사용 사례 {#additional-use-cases}
@@ -258,9 +258,9 @@ Datadog PHP SDK는 지원 중단된 구성 값을 포함해 다음 트레이스 
 {{% collapse-content title="PHP 스크립트 실행 시 분산 트레이싱" level="h4" %}}
 
 새 PHP 스크립트가 실행되면, Datadog SDK는 분산 트레이싱을 위한 Datadog 헤더가 존재하는지 자동으로 확인합니다.
-- `x-datadog-trace-id`(환경 변수: `HTTP_X_DATADOG_TRACE_ID`)
-- `x-datadog-parent-id`(환경 변수: `HTTP_X_DATADOG_PARENT_ID`)
-- `x-datadog-origin`(환경 변수: `HTTP_X_DATADOG_ORIGIN`)
+- `x-datadog-trace-id` (환경 변수: `HTTP_X_DATADOG_TRACE_ID`)
+- `x-datadog-parent-id` (환경 변수: `HTTP_X_DATADOG_PARENT_ID`)
+- `x-datadog-origin` (환경 변수: `HTTP_X_DATADOG_ORIGIN`)
 - `x-datadog-tags`(환경 변수: `HTTP_X_DATADOG_TAGS`)
 
 {{% /collapse-content %}}
@@ -503,11 +503,11 @@ Datadog .NET SDK는 지원 중단된 구성 값을 포함해 다음 트레이스
 | [Datadog][1]           | `datadog`                     |
 | [W3C Trace Context][2] | `tracecontext`                |
 | [Baggage][9]          | `baggage`                     |
-|                        | `W3C`(지원 중단됨)            |
+|                        | `W3C` (지원 중단됨)            |
 | [B3 Single][3]         | `B3 single header`            |
-|                        | `B3SingleHeader`(지원 중단됨) |
+|                        | `B3SingleHeader` (지원 중단됨) |
 | [B3 Multi][4]          | `b3multi`                     |
-|                        | `B3`(지원 중단됨)             |
+|                        | `B3` (지원 중단됨)             |
 | [None][5]              | `none`                        |
 
 ### 추가 사용 사례 {#additional-use-cases-2}
@@ -811,7 +811,7 @@ Datadog SDK가 추출 또는 주입(둘 다 가능)을 위해 None 형식으로 
 [4]: https://github.com/openzipkin/b3-propagation#multiple-headers
 [5]: #none-format
 [6]: #language-support
-[7]: /ko/real_user_monitoring/correlate_with_other_telemetry/apm
+[7]: /ko/real_user_monitoring/enrich_rum_data/track_frontend_to_backend_traces/
 [8]: /ko/synthetics/platform/apm
 [9]: /ko/opentelemetry/interoperability/environment_variable_support
 [10]: https://www.w3.org/TR/baggage/
