@@ -471,9 +471,9 @@ To reduce how often this happens:
 
 - Upgrade to extension version 3.58.000 or later. This version shortens the installation step, but can still time out under heavy CPU load.
 - Scale up the plan, or move CPU-intensive apps to a separate plan.
-- Set the experimental App Setting `DD_AAS_DOTNET_ONE_STEP_XDT_ENABLED=true`, then uninstall and reinstall extension version 3.58.000 or later. This setting shortens the step further. Note that this setting may not interact well with other Azure extensions or changes to Azure's underlying runtimes, and it will remain experimental for this reason.
+- Set the experimental App Setting `DD_AAS_DOTNET_ONE_STEP_XDT_ENABLED=true`, then uninstall and reinstall extension version 3.58.000 or later. This setting shortens the step further. **Note**: This setting might not work well with other Azure extensions or with changes to Azure's underlying runtimes, so it stays experimental.
 
-If an app is already affected, restart it when CPU capacity is available. A restart applies the settings again. To find affected apps, create a [metric monitor][7] that alerts when an app's trace metrics drop to zero while Azure still reports traffic for the app.
+If an app is already affected, restart it when CPU capacity is available. A restart applies the settings again. To find affected apps, create a [metric monitor][7] that alerts when an app's trace metrics drop to zero but Azure still reports traffic.
 
 If the app still doesn't send traces, contact [Datadog support][4].
 
