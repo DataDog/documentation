@@ -5227,6 +5227,40 @@
     "description": "Get a list of actively reporting metrics for your organization, with optional volumes, query activity,\nand tag configuration filters. When you need volumes, query activity, or tag configuration status for\nmany metrics, use this endpoint instead of calling per-metric endpoints (such as\n`GET /api/v2/metrics/{metric_name}/volumes` or `GET /api/v2/metrics/{metric_name}/tags`) in a loop,\nwhich is slower and quickly reaches rate limits. This endpoint does not return the tag keys or values\nthat a metric was submitted with.\n\nAlways paginate: send `page[size]` (up to 10000; a few hundred to a few thousand is typical) and follow\n`meta.pagination.next_cursor` (or `links.next`) until it is null or missing. Without `page[size]` or `page[cursor]`,\nthe response is not paginated: it returns matching metrics in one response, with no pagination metadata,\nup to a limit of 250,000 metrics by default (some organizations have a different limit). Metrics beyond\nthe limit are left out without any indication. Unpaginated requests in large organizations can also be\nslow or time out, and clients with response-size limits may fail or truncate the response.\nIf a request with `page[cursor]` returns `410 Gone`, the cursor has expired: restart from the first page\n(send `page[size]` without `page[cursor]`).\n\n- **Volumes**: `include=metric_volumes` adds the indexed and ingested volume of each metric. The volume is a\n  fixed one-hour value and is not affected by `window[seconds]`. Volumes are not returned inside `data`:\n  each metric with volume data has a `relationships.metric_volumes.data` reference, and the volumes\n  themselves are returned as `metric_volumes` resources in the top-level `included` array. To join them,\n  match `included[].id` to the `id` of `data[]` items with type `metrics`; both are the metric name.\n  `manage_tags` items in `data` repeat the same `id`, so skip them when joining. Metrics without volume\n  data, such as standard (non-custom) metrics, have no `metric_volumes` reference or entry.\n- **Top metrics by volume**: `sort=-metric_volumes.indexed_volume` together with `include=metric_volumes`\n  and `page[size]` (for example, `page[size]=20`) returns the metrics with the highest indexed volume\n  first. Sorting requires a paginated request.\n- **Volume for a family of metrics**: `filter[metrics.id]=http.request*` with `include=metric_volumes`\n  and `page[size]` returns volumes for every metric whose name starts with `http.request` (a value whose\n  only `*` is at the end is case-sensitive). A value without `*` matches names that contain it, ignoring\n  case.\n- **Unqueried metrics**: `filter[queried]=false` with `filter[queried][window][seconds]` (for example,\n  `2592000` for 30 days) and `page[size]` returns metrics that were not queried in that window.\n- **Metrics without a tag configuration**: `filter[configured]=false` with `page[size]` returns custom\n  metrics that have no Metrics without Limits&trade; tag configuration.\n- **Metric types**: if `filter[metric_type]` is omitted, metrics of all types are returned.\n\nExamples:\n- Top 20 metrics by indexed volume:\n  `GET /api/v2/metrics?include=metric_volumes&sort=-metric_volumes.indexed_volume&page[size]=20`\n- Metrics not queried in the last 30 days, with their volumes:\n  `GET /api/v2/metrics?filter[queried]=false&filter[queried][window][seconds]=2592000&include=metric_volumes&page[size]=1000`\n- Metrics without a tag configuration:\n  `GET /api/v2/metrics?filter[configured]=false&page[size]=1000`\n- Volumes for metrics whose name starts with `http.request`:\n  `GET /api/v2/metrics?filter[metrics.id]=http.request*&include=metric_volumes&page[size]=1000`\n\nQuery parameters use bracket notation (for example, `filter[tags]`, `filter[queried][window][seconds]`).\nPass them as standard URL query strings, URL-encoding the brackets if your client does not handle them.\nFor example: `GET /api/v2/metrics?filter[tags]=env:prod&window[seconds]=86400&page[size]=500`.",
     "summary": "List all metrics with volumes and query activity"
   },
+  "ListAgentFilteringEntries": {
+    "description": "List the entries of every Agent rule, with the rules attached to each.",
+    "summary": "List Agent filtering entries"
+  },
+  "ListAgentFilteringRules": {
+    "description": "List Agent filtering rule summaries, sorted then paginated.",
+    "summary": "List Agent filtering rules"
+  },
+  "CreateAgentFilteringRule": {
+    "description": "Create one Agent filtering rule. Prefix (`metric_agent_filtering_prefixes`) and except-prefix (`metric_agent_filtering_except_prefixes`) entries must be literal metric-name prefixes ending in `.` (for example, `myapp.` or `a.b.`), starting with a letter and containing only letters, digits, periods, and underscores; wildcard `*` (including match-all `*` and `myapp.*`) and partial prefixes without a trailing dot (such as `s` or `myapp`) are not allowed. Exact metric name entries (`metric_agent_filtering_metric_names`, `metric_agent_filtering_except_metric_names`) remain exact metric names with no trailing dot required.",
+    "summary": "Create an Agent filtering rule",
+    "request_description": "",
+    "request_schema_description": "Agent filtering rule create request."
+  },
+  "DeleteAgentFilteringRule": {
+    "description": "Delete one Agent filtering rule.",
+    "summary": "Delete an Agent filtering rule"
+  },
+  "GetAgentFilteringRule": {
+    "description": "Get one Agent filtering rule: a page of its entries, with the rule in meta.",
+    "summary": "Get an Agent filtering rule"
+  },
+  "UpdateAgentFilteringRule": {
+    "description": "Rename one Agent filtering rule, add or remove entries. Prefix (`metric_agent_filtering_prefixes`) and except-prefix (`metric_agent_filtering_except_prefixes`) entries must be literal metric-name prefixes ending in `.` (for example, `myapp.` or `a.b.`), starting with a letter and containing only letters, digits, periods, and underscores; wildcard `*` (including match-all `*` and `myapp.*`) and partial prefixes without a trailing dot (such as `s` or `myapp`) are not allowed on writes. Exact metric name entries (`metric_agent_filtering_metric_names`, `metric_agent_filtering_except_metric_names`) remain exact metric names with no trailing dot required.",
+    "summary": "Update an Agent filtering rule",
+    "request_description": "",
+    "request_schema_description": "Agent filtering rule update request."
+  },
+  "UpdateAgentFilteringRuleEntries": {
+    "description": "Replace the whole entry set of one Agent filtering rule. The name is kept when omitted. Prefix (`metric_agent_filtering_prefixes`) and except-prefix (`metric_agent_filtering_except_prefixes`) entries must be literal metric-name prefixes ending in `.` (for example, `myapp.` or `a.b.`), starting with a letter and containing only letters, digits, periods, and underscores; wildcard `*` (including match-all `*` and `myapp.*`) and partial prefixes without a trailing dot (such as `s` or `myapp`) are not allowed. Exact metric name entries (`metric_agent_filtering_metric_names`, `metric_agent_filtering_except_metric_names`) remain exact metric names with no trailing dot required.",
+    "summary": "Replace an Agent filtering rule",
+    "request_description": "",
+    "request_schema_description": "Agent filtering rule replace request."
+  },
   "CreateDerivedMetric": {
     "description": "Create a derived metric for the org. The metric name is supplied as the resource `id`,\nand the `definition` sets the formula and the queries the formula is computed from.\nRequires the `Manage Tags for Metrics` permission.",
     "summary": "Create a derived metric",
@@ -5246,6 +5280,10 @@
     "summary": "Update a derived metric",
     "request_description": "",
     "request_schema_description": "Request body for creating or updating a derived metric."
+  },
+  "ListFilteringRules": {
+    "description": "List Agent and Server filtering rule summaries together, as one list sorted then paginated as a whole. Agent and Server rules are not grouped by kind.",
+    "summary": "List filtering rules"
   },
   "CreateHistoricalMetricsConfiguration": {
     "description": "Enable historical metrics ingestion for a metric. Idempotent:\nenabling an already-enabled metric returns 200 instead of 201. Not supported for\ndistribution metrics, metrics with an existing tag configuration, or most standard\n(non-custom) metrics.",
@@ -5268,6 +5306,40 @@
   "ListMetricMetadata": {
     "description": "Get metadata for up to 50 metrics in one request: type, description, units, StatsD interval, percentile and\nhistorical metrics settings, how the metric is ingested, and the product that reports it.\nResults are returned in the order the metrics were requested. Metrics that don't exist are left out of `data`,\nand no not-found entry is returned. To find missing metrics, compare the returned `id` values with the names you\nrequested. If the service can't check which of the requested metrics belong to your organization, the whole\nrequest fails with a server error instead of leaving metrics out; retry the request.",
     "summary": "List metadata for multiple metrics"
+  },
+  "ListServerFilteringEntries": {
+    "description": "List the entries of every Server rule, with the rules attached to each.",
+    "summary": "List Server filtering entries"
+  },
+  "ListServerFilteringRules": {
+    "description": "List Server filtering rule summaries, sorted then paginated.",
+    "summary": "List Server filtering rules"
+  },
+  "CreateServerFilteringRule": {
+    "description": "Create one Server filtering rule. Prefix (`metric_server_filtering_prefixes`) and except-prefix (`metric_server_filtering_except_prefixes`) entries must be literal metric-name prefixes ending in `.` (for example, `myapp.` or `a.b.`), starting with a letter and containing only letters, digits, periods, and underscores; wildcard `*` (including match-all `*` and `myapp.*`) and partial prefixes without a trailing dot (such as `s` or `myapp`) are not allowed. Exact metric name entries (`metric_server_filtering_metric_names`, `metric_server_filtering_except_metric_names`) remain exact metric names with no trailing dot required.",
+    "summary": "Create a Server filtering rule",
+    "request_description": "",
+    "request_schema_description": "Server filtering rule create request."
+  },
+  "DeleteServerFilteringRule": {
+    "description": "Delete one Server filtering rule.",
+    "summary": "Delete a Server filtering rule"
+  },
+  "GetServerFilteringRule": {
+    "description": "Get one Server filtering rule: a page of its entries, with the rule in meta.",
+    "summary": "Get a Server filtering rule"
+  },
+  "UpdateServerFilteringRule": {
+    "description": "Rename one Server filtering rule, add or remove entries. Prefix (`metric_server_filtering_prefixes`) and except-prefix (`metric_server_filtering_except_prefixes`) entries must be literal metric-name prefixes ending in `.` (for example, `myapp.` or `a.b.`), starting with a letter and containing only letters, digits, periods, and underscores; wildcard `*` (including match-all `*` and `myapp.*`) and partial prefixes without a trailing dot (such as `s` or `myapp`) are not allowed on writes. Exact metric name entries (`metric_server_filtering_metric_names`, `metric_server_filtering_except_metric_names`) remain exact metric names with no trailing dot required.",
+    "summary": "Update a Server filtering rule",
+    "request_description": "",
+    "request_schema_description": "Server filtering rule update request."
+  },
+  "UpdateServerFilteringRuleEntries": {
+    "description": "Replace the whole entry set of one Server filtering rule. The name is kept when omitted. Prefix (`metric_server_filtering_prefixes`) and except-prefix (`metric_server_filtering_except_prefixes`) entries must be literal metric-name prefixes ending in `.` (for example, `myapp.` or `a.b.`), starting with a letter and containing only letters, digits, periods, and underscores; wildcard `*` (including match-all `*` and `myapp.*`) and partial prefixes without a trailing dot (such as `s` or `myapp`) are not allowed. Exact metric name entries (`metric_server_filtering_metric_names`, `metric_server_filtering_except_metric_names`) remain exact metric names with no trailing dot required.",
+    "summary": "Replace a Server filtering rule",
+    "request_description": "",
+    "request_schema_description": "Server filtering rule replace request."
   },
   "ListMetricTagAggregationEstimates": {
     "description": "Estimate the Ingested cardinality of metrics once Agent-side tag aggregation is applied, compared with their current Ingested cardinality.\nThe Agent aggregates a metric down to its configured tags but always keeps `host`, so the estimate groups the metric by its configured tags and `host`.\nA metric that can't be estimated gets a non-`ok` status instead of failing the request.",
