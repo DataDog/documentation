@@ -176,3 +176,27 @@ entries:
       - UpdateTest
       - UpdateTestPauseStatus
     title: Use JSONAPIErrorResponse for 429 TooManyRequestsResponse schemas
+  - change_type: modified
+    date: '2026-12-09'
+    link: https://github.com/DataDog/documentation/pull/42606
+    operations:
+      - AddTestToSyntheticsDowntime
+      - CreateSyntheticsDowntime
+      - GetSyntheticsDowntime
+      - ListSyntheticsDowntimes
+      - RemoveTestFromSyntheticsDowntime
+      - UpdateSyntheticsDowntime
+    title: Add recurrence.end and deprecate until in Synthetics downtime 
+      response
+  - change_type: modified
+    date: '2026-12-14'
+    link: https://github.com/DataDog/documentation/pull/42595
+    operations:
+      - CreateSyntheticsBrowserTest
+      - CreateTest
+      - GetBrowserTest
+      - GetBrowserTestResult
+      - PatchTest
+      - UpdateBrowserTest
+      - UpdateTest
+    title: Add assertVideoPlaying as a new Synthetics browser step type

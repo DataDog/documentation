@@ -25,10 +25,6 @@ further_reading:
       text: "Troubleshooting App and API Protection"
 ---
 
-{{< callout url="#" btn_hidden="true" header="App and API Protection Service Extensions is in Preview" >}}
-To try the preview of App and API Protection Service Extensions for GCP, use the following setup instructions.
-{{< /callout >}}
-
 You can enable App and API Protection with GCP Service Extensions within GCP Cloud Load Balancing. The Datadog App and API Protection Service Extensions integration provides threat detection and blocking capabilities directly in your GCP environment.
 
 ## Prerequisites

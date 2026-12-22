@@ -290,3 +290,32 @@ entries:
     operations:
       - ListTagConfigurations
     title: Document generated metrics in the Get a list of metrics response
+  - change_type: modified
+    date: '2026-12-10'
+    link: https://github.com/DataDog/documentation/pull/42710
+    operations:
+      - ListMetricMetadata
+    title: Document 500 and 503 responses for ListMetricMetadata
+  - change_type: modified
+    date: '2026-12-10'
+    link: https://github.com/DataDog/documentation/pull/42740
+    operations:
+      - ListMetricMetadata
+    title: Remove ListMetricMetadata 5xx responses and qualify omitted metrics
+  - change_type: added
+    date: '2026-12-15'
+    link: https://github.com/DataDog/documentation/pull/43020
+    operations:
+      - CreateTagAggregationRule
+      - DeleteTagAggregationRule
+      - GetTagAggregationRule
+      - ListMetricTagAggregationEstimates
+      - ListTagAggregationRules
+      - UpdateTagAggregationRule
+    title: Add metric tag aggregation rule and estimate endpoints in preview
+  - change_type: modified
+    date: '2026-12-21'
+    link: https://github.com/DataDog/documentation/pull/43290
+    operations:
+      - ListTagConfigurations
+    title: Add an is_custom filter to List tag configurations

@@ -99,3 +99,26 @@ entries:
       - UpdateDeploymentGate
       - UpdateDeploymentRule
     title: Use JSONAPIErrorResponse for 429 TooManyRequestsResponse schemas
+  - change_type: modified
+    date: '2026-12-11'
+    link: https://github.com/DataDog/documentation/pull/41737
+    operations:
+      - CreateDeploymentRule
+      - GetDeploymentGateRules
+      - GetDeploymentRule
+      - ListDeploymentRuleEvaluations
+      - TriggerDeploymentGatesEvaluation
+      - UpdateDeploymentRule
+    title: Add bits_deployment_analysis Deployment Gates rule type
+  - change_type: modified
+    date: '2026-12-15'
+    link: https://github.com/DataDog/documentation/pull/42979
+    operations:
+      - GetDeploymentGatesEvaluationResult
+    title: Document recommendation in the deployment gate evaluation result
+  - change_type: modified
+    date: '2026-12-16'
+    link: https://github.com/DataDog/documentation/pull/42846
+    operations:
+      - GetDeploymentGatesEvaluationResult
+    title: Document root causes in the deployment gate evaluation result

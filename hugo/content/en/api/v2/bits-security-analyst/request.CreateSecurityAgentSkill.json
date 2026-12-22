@@ -1,0 +1,13 @@
+{
+  "data": {
+    "type": "skills",
+    "attributes": {
+      "name": "Example-Bits-Security-Analyst",
+      "content": "1. Check the user's recent VPN logins.\n2. Ask the user to confirm the login. Example-Bits-Security-Analyst",
+      "tags": [
+        "source:okta"
+      ],
+      "status": "disabled"
+    }
+  }
+}

@@ -17,6 +17,9 @@ further_reading:
 
 Use experiment approvals to require review before starting an experiment, increasing traffic, rolling out a winner, or canceling. Experiments that use Datadog Feature Flags follow the approval requirements on their flag and environment. The UI also calls an approval request a *suggestion*.
 
+{{< youtube id="p3zbzcjVtnE" title="How to Run Experiments on Feature Flags That Require Approval" >}}
+<br/>
+
 <div class="alert alert-info">Submitting a request or approving it without applying does not change traffic. Applying the request performs the action with the reviewed settings.</div>
 
 ## Prerequisites
@@ -101,6 +104,8 @@ Each action also requires the access in the following table. Configure flag acce
 
 `feature_flag_approvals_override` also allows approval or rejection without flag Editor access. It does not replace the baseline permissions or the permissions needed to apply an experiment change.
 
+If the flag's environments have [environment permissions][6], those also apply. Submitting or applying a request requires Contributor access to each affected environment. Approving or rejecting a request requires Editor access to each affected environment, unless you have `feature_flag_approvals_override`.
+
 Configuring approval requirements on an environment requires `feature_flag_environment_config_write`.
 
 ### Allow submission but not approval
@@ -124,3 +129,4 @@ A user with this configuration can submit requests and apply approved requests, 
 [3]: /feature_flags/concepts/permissions/#granular-access-on-individual-flags
 [4]: /experiments/plan_and_launch_experiments/
 [5]: #permissions
+[6]: /feature_flags/concepts/permissions/#environment-permissions
