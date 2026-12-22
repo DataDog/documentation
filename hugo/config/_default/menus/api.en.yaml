@@ -7870,6 +7870,32 @@ menu:
         unstable:
           - v2
         order: 28
+    - name: Preview deletion of an AI Gateway routing rule
+      url: /api/latest/ai-gateway/preview-deletion-of-an-ai-gateway-routing-rule/
+      identifier: ai-gateway-preview-deletion-of-an-ai-gateway-routing-rule
+      parent: ai-gateway
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - PreviewAIGatewayRoutingRuleDeletion
+        unstable:
+          - v2
+        order: 63
+    - name: Confirm deletion of an AI Gateway routing rule
+      url: /api/latest/ai-gateway/confirm-deletion-of-an-ai-gateway-routing-rule/
+      identifier: ai-gateway-confirm-deletion-of-an-ai-gateway-routing-rule
+      parent: ai-gateway
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ConfirmAIGatewayRoutingRuleDeletion
+        unstable:
+          - v2
+        order: 64
     - name: Update an AI Gateway routing rule
       url: /api/latest/ai-gateway/update-an-ai-gateway-routing-rule/
       identifier: ai-gateway-update-an-ai-gateway-routing-rule
@@ -8208,6 +8234,32 @@ menu:
         unstable:
           - v2
         order: 59
+    - name: Preview deletion of an AI Gateway provider
+      url: /api/latest/ai-gateway/preview-deletion-of-an-ai-gateway-provider/
+      identifier: ai-gateway-preview-deletion-of-an-ai-gateway-provider
+      parent: ai-gateway
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - PreviewAIGatewayProviderDeletion
+        unstable:
+          - v2
+        order: 61
+    - name: Confirm deletion of an AI Gateway provider
+      url: /api/latest/ai-gateway/confirm-deletion-of-an-ai-gateway-provider/
+      identifier: ai-gateway-confirm-deletion-of-an-ai-gateway-provider
+      parent: ai-gateway
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ConfirmAIGatewayProviderDeletion
+        unstable:
+          - v2
+        order: 62
     - name: Update an AI Gateway provider
       url: /api/latest/ai-gateway/update-an-ai-gateway-provider/
       identifier: ai-gateway-update-an-ai-gateway-provider
