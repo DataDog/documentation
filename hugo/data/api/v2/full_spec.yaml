@@ -7443,7 +7443,7 @@ components:
           $ref: "#/components/schemas/AgentHealthRemediation"
         resource_id:
           description: >-
-            The identifier of the affected resource, interpreted according to `resource_kind`: hostname for `host`, DaemonSet UID for `deployment` (node Agent), cluster UUID for `cluster`, hostname of the host running the Cluster Agent for `cluster_agent`, or OpenTelemetry collector ID for `otel`.
+            The identifier of the affected resource, interpreted according to `resource_kind`: hostname for `host`, DaemonSet UID for `deployment` (node Agent), cluster UUID for `cluster`, hostname of the host running the Cluster Agent for `cluster_agent`, cluster UUID for `ccr` (a Cluster Checks Runner issue reported by the Datadog Operator), cluster UUID for `operator` (an issue on the Datadog Operator itself), or OpenTelemetry collector ID for `otel`.
           example: my-hostname
           type: string
         resource_kind:
@@ -7527,12 +7527,14 @@ components:
       type: object
     AgentHealthIssueResourceKind:
       description: >-
-        The kind of affected resource. The meaning of `resource_id` depends on this: hostname for `host`, DaemonSet UID for `deployment` (node Agent), cluster UUID for `cluster`, hostname of the host running the Cluster Agent for `cluster_agent`, or OpenTelemetry collector ID for `otel`.
+        The kind of affected resource. The meaning of `resource_id` depends on this: hostname for `host`, DaemonSet UID for `deployment` (node Agent), cluster UUID for `cluster`, hostname of the host running the Cluster Agent for `cluster_agent`, cluster UUID for `ccr` (a Cluster Checks Runner issue reported by the Datadog Operator), cluster UUID for `operator` (an issue on the Datadog Operator itself), or OpenTelemetry collector ID for `otel`.
       enum:
         - host
         - deployment
         - cluster
         - cluster_agent
+        - ccr
+        - operator
         - otel
       example: host
       type: string
@@ -7541,6 +7543,8 @@ components:
         - DEPLOYMENT
         - CLUSTER
         - CLUSTER_AGENT
+        - CCR
+        - OPERATOR
         - OTEL
     AgentHealthIssueResourceType:
       description: The Agent Health issue resource type.
