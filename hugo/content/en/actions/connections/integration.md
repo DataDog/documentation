@@ -16,15 +16,15 @@ further_reading:
 
 ## Overview
 
-Integration connections allow Datadog Workflows and Actions to use credentials that are already configured in a Datadog integration, without creating a separate connection. Depending on the integration, Datadog controls action execution permissions either through [Execution Policies][1] (for AWS and Azure) or through the {{< ui >}}Executor{{< /ui >}} permission on the integration instance (for ServiceNow).
+Integration connections allow Datadog Workflow Automation, Actions, and [Bits Guardrails][11] (for supported remediation actions) to use credentials that are already configured in a Datadog integration, without creating a separate connection. Depending on the integration, Datadog controls action execution permissions either through [Execution Policies][1] (for AWS and Azure) or through the {{< ui >}}Executor{{< /ui >}} permission on the integration instance (for ServiceNow).
 
 ## Supported use cases
 
 Integration connections are supported for:
 
 - **ServiceNow**: Use the credentials from an existing ServiceNow integration instance to run ServiceNow actions. Permissions are controlled by the {{< ui >}}Executor{{< /ui >}} permission on the integration instance. See the [Configuration](#configuration) section.
-- **AWS**: Use the credentials from an existing AWS integration account to run AWS actions (read and write), authorized through [Execution Policies][1]. See the [AWS integration connections](#aws-integration-connections) section.
-- **Azure**: Use the credentials from an existing Azure integration App Registration to run Azure actions (read and write), authorized through [Execution Policies][1]. See the [Azure integration connections](#azure-integration-connections) section.
+- **AWS**: Use the credentials from an existing AWS integration account to run AWS actions (read and write), authorized through [Execution Policies][1]. See the [AWS and Azure integration connections](#aws-and-azure-integration-connections) section.
+- **Azure**: Use the credentials from an existing Azure integration App Registration to run Azure actions (read and write), authorized through [Execution Policies][1]. See the [AWS and Azure integration connections](#aws-and-azure-integration-connections) section.
 
 For other integrations or operations, [create a connection][2].
 
@@ -33,7 +33,7 @@ For other integrations or operations, [create a connection][2].
 The setup process depends on how the integration authorizes actions:
 
 - **ServiceNow**: Grant the {{< ui >}}Executor{{< /ui >}} permission on the integration instance, as described below.
-- **AWS** and **Azure**: Create an {{< ui >}}Allow{{< /ui >}} [Execution Policy][1] for the target cloud account or App Registration. See the [AWS integration connections](#aws-integration-connections) and [Azure integration connections](#azure-integration-connections) sections.
+- **AWS** and **Azure**: Create an {{< ui >}}Allow{{< /ui >}} [Execution Policy][1] for the target AWS account or Azure App Registration. See the [AWS and Azure integration connections](#aws-and-azure-integration-connections) section.
 
 Before you begin, confirm that the integration is active and that you have permission to manage access for it.
 
@@ -58,58 +58,43 @@ To configure the {{< ui >}}Executor{{< /ui >}} permission for a ServiceNow integ
 1. Select the ServiceNow instance you configured in the previous step.
 1. Click {{< ui >}}Save{{< /ui >}}.
 
-## AWS integration connections
+<a id="aws-integration-connections"></a>
+<a id="azure-integration-connections"></a>
 
-AWS integration connections use your Datadog AWS integration's default IAM role to run AWS actions (read and write) in workflows and the Action Catalog. Datadog authorizes AWS integration connection actions through [Execution Policies][1], rather than integration-level permissions. Integration-level view and edit permissions on an AWS integration account (such as {{< ui >}}Viewer{{< /ui >}} and {{< ui >}}Editor{{< /ui >}} access on the account, or AWS Configuration RBAC permissions) control only who can view or modify the integration configuration, not who can run AWS actions.
+## AWS and Azure integration connections
 
-### AWS requirements
+AWS and Azure integration connections use credentials from an existing Datadog AWS or Azure integration to run read and write actions in workflows and the Action Catalog:
 
-To run actions with an AWS integration connection:
+- **AWS**: Assumes the Datadog AWS integration's default IAM role.
+- **Azure**: Authenticates with an App Registration configured in the Datadog Azure integration.
 
-- The Datadog AWS integration is active for the target AWS account and configured with [Role Delegation][5]. AWS integrations configured with IAM access keys are not supported. If you have not set up the AWS integration, see the [AWS integration documentation][6].
-- The AWS integration's default IAM role has the AWS IAM permissions required for the action (for example, `ecs:ListClusters` or `ec2:RebootInstances`). AWS enforces the IAM role's permissions at runtime alongside your Datadog Execution Policies.
-- An {{< ui >}}Allow{{< /ui >}} [Execution Policy][1] grants the executing user or workflow identity ({{< ui >}}Resolver{{< /ui >}} or {{< ui >}}Editor{{< /ui >}} access) permission to run the action against the target AWS account and region, with no matching {{< ui >}}Deny{{< /ui >}} policy. AWS integration connections do not have an automatic default Execution Policy.
+Datadog authorizes AWS and Azure integration connection actions through [Execution Policies][1], rather than integration-level permissions. Integration-level view and edit permissions (such as {{< ui >}}Viewer{{< /ui >}} and {{< ui >}}Editor{{< /ui >}} access on the AWS account or Azure configuration, or AWS and Azure Configuration RBAC permissions) control only who can view or modify the integration setup, not who can run actions.
 
-<div class="alert alert-info">
-AWS integration connections assume the AWS integration's default IAM role. If you need to assume a different IAM role in the same AWS account (for example, to separate read-only and write permissions in AWS IAM), <a href="/actions/connections/#create-a-connection">create a dedicated AWS Assume Role connection</a> instead.
-</div>
+<a id="aws-requirements"></a>
 
-### Use an AWS integration connection in a workflow
+### Requirements
 
-Before adding an AWS integration connection to a workflow, create an {{< ui >}}Allow{{< /ui >}} Execution Policy for your target AWS account from [**Actions > Execution Policies**][7] (or open [**Integrations**][3], click {{< ui >}}Amazon Web Services{{< /ui >}}, select the AWS account, and click {{< ui >}}Execution Policies{{< /ui >}}). See the [Create an Execution Policy][8] section of the Execution Policies page.
+To run actions with an AWS or Azure integration connection:
 
-Only the workflow owner can turn on Execution Policies for a workflow.
+- **Execution Policy authorization**: An {{< ui >}}Allow{{< /ui >}} [Execution Policy][1] grants the executing user or workflow identity ({{< ui >}}Resolver{{< /ui >}} or {{< ui >}}Editor{{< /ui >}} access) permission to run the action against the target AWS account and region, or Azure App Registration and subscription, with no matching {{< ui >}}Deny{{< /ui >}} policy. Neither AWS nor Azure integration connections have an automatic default Execution Policy.
+- **AWS authentication and permissions**:
+    - The Datadog AWS integration is active for the target AWS account and configured with [Role Delegation][5]. AWS integrations configured with IAM access keys are not supported. If you have not set up the AWS integration, see the [AWS integration documentation][6].
+    - The AWS integration's default IAM role has the AWS IAM permissions required for the action (for example, `ecs:ListClusters` or `ec2:RebootInstances`). AWS enforces the IAM role's permissions at runtime alongside your Datadog Execution Policies.
+- **Azure authentication and permissions**:
+    - The Datadog Azure integration is active with an App Registration in **Public Azure**. Azure Government and other sovereign Azure clouds are not supported. If you have not set up the Azure integration, see the [Azure integration documentation][9].
+    - The App Registration has the Azure RBAC roles and Microsoft Entra ID permissions required for the action. Azure enforces the App Registration's roles and permissions at runtime alongside your Datadog Execution Policies.
 
-1. In [Workflow Automation][4], click the workflow you want to edit.
-1. If Execution Policies are off for the workflow, click the cog ({{< ui >}}Settings{{< /ui >}}) icon, click {{< ui >}}Edit permissions{{< /ui >}}, turn on {{< ui >}}Enable actions to run using Execution Policies{{< /ui >}}, and click {{< ui >}}Save{{< /ui >}}.
-1. Add an AWS action, such as {{< ui >}}List ECS Clusters{{< /ui >}}.
-1. In the configuration pane, click the {{< ui >}}Connection{{< /ui >}} dropdown and scroll to {{< ui >}}Existing AWS Integrations{{< /ui >}}.
-1. Select the AWS account you want to target.
-1. Click {{< ui >}}Save{{< /ui >}}.
+### Use an AWS or Azure integration connection in a workflow
 
-## Azure integration connections
-
-Azure integration connections use an App Registration configured in the Datadog Azure integration to run Azure actions (read and write) in workflows and the Action Catalog. Datadog authorizes Azure integration connection actions through [Execution Policies][1], rather than integration-level permissions. Integration-level view and edit permissions on an Azure integration configuration (such as {{< ui >}}Viewer{{< /ui >}} and {{< ui >}}Editor{{< /ui >}} access on the configuration, or Azure Configuration RBAC permissions) control only who can view or modify the integration setup, not who can run Azure actions.
-
-### Azure requirements
-
-To run actions with an Azure integration connection:
-
-- The Datadog Azure integration is active with an App Registration in **Public Azure**. Azure Government and other sovereign Azure clouds are not supported. If you have not set up the Azure integration, see the [Azure integration documentation][9].
-- The App Registration has the Azure RBAC roles and Microsoft Entra ID permissions required for the action. Azure enforces the App Registration's roles and permissions at runtime alongside your Datadog Execution Policies.
-- An {{< ui >}}Allow{{< /ui >}} [Execution Policy][1] grants the executing user or workflow identity ({{< ui >}}Resolver{{< /ui >}} or {{< ui >}}Editor{{< /ui >}} access) permission to run the action against the target App Registration and subscription, with no matching {{< ui >}}Deny{{< /ui >}} policy. Azure integration connections do not have an automatic default Execution Policy.
-
-### Use an Azure integration connection in a workflow
-
-Before adding an Azure integration connection to a workflow, create an {{< ui >}}Allow{{< /ui >}} Execution Policy for your target Azure App Registration from [**Actions > Execution Policies**][10] (or open [**Integrations**][3], click {{< ui >}}Azure{{< /ui >}}, select the App Registration, and click {{< ui >}}Execution Policies{{< /ui >}}). See the [Create an Execution Policy][8] section of the Execution Policies page.
+Before adding an AWS or Azure integration connection to a workflow, create an {{< ui >}}Allow{{< /ui >}} Execution Policy from [**Actions > Execution Policies** for AWS][7] or [**Actions > Execution Policies** for Azure][10]. You can also open [**Integrations**][3], select {{< ui >}}Amazon Web Services{{< /ui >}} or {{< ui >}}Azure{{< /ui >}}, select the AWS account or Azure App Registration, and click {{< ui >}}Execution Policies{{< /ui >}}. See the [Create an Execution Policy][8] section of the Execution Policies page.
 
 Only the workflow owner can turn on Execution Policies for a workflow.
 
 1. In [Workflow Automation][4], click the workflow you want to edit.
 1. If Execution Policies are off for the workflow, click the cog ({{< ui >}}Settings{{< /ui >}}) icon, click {{< ui >}}Edit permissions{{< /ui >}}, turn on {{< ui >}}Enable actions to run using Execution Policies{{< /ui >}}, and click {{< ui >}}Save{{< /ui >}}.
-1. Add an Azure action, such as {{< ui >}}List VMs for subscription{{< /ui >}}.
-1. In the configuration pane, click the {{< ui >}}Connection{{< /ui >}} dropdown and scroll to {{< ui >}}Existing Azure Integrations{{< /ui >}}.
-1. Select the App Registration you want to target.
+1. Add an AWS or Azure action (for example, {{< ui >}}List ECS Clusters{{< /ui >}} or {{< ui >}}List VMs for subscription{{< /ui >}}).
+1. In the configuration pane, click the {{< ui >}}Connection{{< /ui >}} dropdown and scroll to {{< ui >}}Existing AWS Integrations{{< /ui >}} or {{< ui >}}Existing Azure Integrations{{< /ui >}}.
+1. Select the AWS account or Azure App Registration you want to target.
 1. Click {{< ui >}}Save{{< /ui >}}.
 
 ## Further reading
@@ -126,3 +111,4 @@ Only the workflow owner can turn on Execution Policies for a workflow.
 [8]: /actions/execution_policies/#create-an-execution-policy
 [9]: /integrations/azure/
 [10]: https://app.datadoghq.com/actions/execution-policies?integration=azure
+[11]: /bits_ai/bits_remediation/guardrails/
