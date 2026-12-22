@@ -90,7 +90,7 @@ Job failures
 
 {{< img src="data_observability/data_products/data-product-monitors.png" alt="A data product's Monitors tab, recommending Freshness, Row count, and dbt model failure monitors, next to a Custom monitor card" style="width:100%;" >}}
 
-Click {{< ui >}}Add monitor{{< /ui >}} and confirm the recipients, which start as the data product's owners. These monitors follow the data product's membership, so they cover assets you add later. If the data product contains a schema, they also cover the tables in it.
+Click {{< ui >}}Add monitor{{< /ui >}} and confirm the recipients and team, which start from the data product's owners. These monitors follow the data product's membership, so they cover assets you add later. If the data product contains a schema, they also cover the tables in it.
 
 To build any other monitor, click {{< ui >}}Create monitor{{< /ui >}} on the {{< ui >}}Custom monitor{{< /ui >}} card. The monitor starts out scoped to the data product's tables.
 
