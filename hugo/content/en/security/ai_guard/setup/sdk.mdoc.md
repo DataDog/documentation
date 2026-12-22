@@ -309,7 +309,7 @@ Pass `new AIGuard.Options().block(false)` to make a call return an evaluation an
 Pass `allow_raise: false` to make a call return an evaluation and never raise `AIGuardAbortError`, even when the policy uses {% ui %}Block unsafe{% /ui %} mode.
 {% /if %}
 
-To stop blocking calls to a specific tool without changing code, use the policy instead. In the AI Guard policy, under {% ui %}Tools policies{% /ui %} > {% ui %}Individual policies{% /ui %}, set the tool's behavior to {% ui %}Pass{% /ui %}. AI Guard allows every call to the tool. Tool calls set to {% ui %}Pass{% /ui %} skip AI Guard evaluation and aren't billed. For details, see [Tools policies][10].
+To allow calls to a specific ordinary tool, use the AI Guard policy. In the policy, under {% ui %}Tools policies{% /ui %} > {% ui %}Individual policies{% /ui %}, set the tool's behavior to {% ui %}Pass{% /ui %}. If every tool call in the evaluated message is set to {% ui %}Pass{% /ui %}, AI Guard skips evaluation. Skipped requests aren't billed. For details, see [Tools policies][10].
 
 ## Evaluate MCP tool calls
 
@@ -417,15 +417,19 @@ Each {% if equals($prog_lang, "python") %}`MCPServer`{% /if %}{% if equals($prog
 | `managed_by` | Yes | `client` if your application runs the MCP client, or `provider` if the model provider runs it. |
 | `transport` | Yes | How the MCP client reaches the server: `streamable_http`, `sse`, `stdio`, `in_process`, or `unknown`. |
 | `tools` | Yes | Maps each function name that the tool calls in the request use to the tool's original name on the MCP server. |
-| `url` | For `streamable_http` and `sse` | The server URL, with the `http` or `https` scheme. Include only the scheme, host, port, and path. |
-| `command` | For `stdio` | The program name of the command that starts the server. See [Local server details](#local-server-details). |
+| `url` | No | The server URL. To match policies for `streamable_http` or `sse` servers, provide an `http` or `https` URL with only the scheme, host, port, and path. |
+| `command` | No | The program name of the command that starts the server. To match policies for `stdio` servers, provide the command and its launch target. See [Local server details](#local-server-details). |
 | `args` | No | For a `stdio` server, the package, module, or script that the command runs. See [Local server details](#local-server-details). |
-| `name` | No | The configured name or alias of the server. A server with the `in_process` or `unknown` transport needs a `name`, a `url`, or a `command`. |
+| `name` | No | The configured name or alias of the server. For `in_process` or `unknown` servers, AI Guard can match policies by name when the name is the only server identifier supplied. |
 
-AI Guard rejects the request, and the evaluate method {% if equals($prog_lang, "python") %}raises{% /if %}{% if equals($prog_lang, "node_js") %}rejects the promise with{% /if %} `AIGuardClientError`, in these cases:
+If the server details are insufficient for policy matching, AI Guard still evaluates the call. See [MCP server and tool policies][16].
 
-- A tool call's `mcp.server_id` matches no server in {% if equals($prog_lang, "python") %}`mcp_servers`{% /if %}{% if equals($prog_lang, "node_js") %}`mcpServers`{% /if %}.
-- A tool call's function name isn't a key in the `tools` of its server.
+AI Guard rejects requests with invalid MCP references or server entries. The evaluate method {% if equals($prog_lang, "python") %}raises{% /if %}{% if equals($prog_lang, "node_js") %}rejects the promise with{% /if %} `AIGuardClientError` in the following cases.
+
+- A server entry is null, has a blank or duplicate `id`, or has a control character in its `id`.
+- A server's `managed_by` is missing or invalid.
+- A tool call's `mcp.server_id` is blank or matches no server in {% if equals($prog_lang, "python") %}`mcp_servers`{% /if %}{% if equals($prog_lang, "node_js") %}`mcpServers`{% /if %}.
+- A tool call's function name is missing from its server's `tools` mapping, or maps to a blank original tool name.
 
 {% alert level="warning" %}
 The SDK sends MCP server details to AI Guard and records them on the AI Guard span without redaction. Never include credentials, headers, or environment values. Remove the user information, query string, and fragment from server URLs: for example, pass `https://user:password@mcp.example.com/mcp?token=abc` as `https://mcp.example.com/mcp`. If a server URL has a credential in its path, send the server's tool calls without MCP server details.
@@ -684,3 +688,4 @@ With `dd-trace-js` 5.130.0 or later, or 6.19.0 or later, the SDK sends evaluatio
 [13]: /tracing/trace_explorer/query_syntax/#create-a-facet
 [14]: /tracing/trace_explorer/query_syntax/#measures
 [15]: /security/ai_guard/setup/automatic_integrations/#mcp-tool-calls
+[16]: /security/ai_guard/policies/#mcp-server-and-tool-policies
