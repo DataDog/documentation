@@ -166422,6 +166422,10 @@ components:
           description: The reason why the span was ingested.
           example: "rule"
           type: string
+        operation_name:
+          description: The operation name of the span.
+          example: "http.request"
+          type: string
         parent_id:
           description: Id of the span that's parent of this span.
           example: "0"
@@ -166458,6 +166462,10 @@ components:
           description: Start timestamp of your span.
           example: "2023-01-02T09:42:36.320Z"
           format: date-time
+          type: string
+        status:
+          description: The status of the span (`ok` or `error`).
+          example: "ok"
           type: string
         tags:
           description: Array of tags associated with your span.
