@@ -22522,6 +22522,75 @@ menu:
         unstable:
           - v2
         order: 1
+    - name: OpenAI Compliance Integration
+      url: /api/latest/openai-compliance-integration/
+      identifier: openai-compliance-integration
+      generated: true
+    - name: Update an OpenAI Compliance integration account
+      url: /api/latest/openai-compliance-integration/update-an-openai-compliance-integration-account/
+      identifier: openai-compliance-integration-update-an-openai-compliance-integration-account
+      parent: openai-compliance-integration
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - UpdateOpenAIComplianceIntegrationAccount
+        unstable:
+          - v2
+        order: 4
+    - name: Get an OpenAI Compliance integration account
+      url: /api/latest/openai-compliance-integration/get-an-openai-compliance-integration-account/
+      identifier: openai-compliance-integration-get-an-openai-compliance-integration-account
+      parent: openai-compliance-integration
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetOpenAIComplianceIntegrationAccount
+        unstable:
+          - v2
+        order: 3
+    - name: Delete an OpenAI Compliance integration account
+      url: /api/latest/openai-compliance-integration/delete-an-openai-compliance-integration-account/
+      identifier: openai-compliance-integration-delete-an-openai-compliance-integration-account
+      parent: openai-compliance-integration
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - DeleteOpenAIComplianceIntegrationAccount
+        unstable:
+          - v2
+        order: 5
+    - name: Create an OpenAI Compliance integration account
+      url: /api/latest/openai-compliance-integration/create-an-openai-compliance-integration-account/
+      identifier: openai-compliance-integration-create-an-openai-compliance-integration-account
+      parent: openai-compliance-integration
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - CreateOpenAIComplianceIntegrationAccount
+        unstable:
+          - v2
+        order: 2
+    - name: List OpenAI Compliance integration accounts
+      url: /api/latest/openai-compliance-integration/list-openai-compliance-integration-accounts/
+      identifier: openai-compliance-integration-list-openai-compliance-integration-accounts
+      parent: openai-compliance-integration
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListOpenAIComplianceIntegrationAccounts
+        unstable:
+          - v2
+        order: 1
     - name: OpenAI Model Inference Integration
       url: /api/latest/openai-model-inference-integration/
       identifier: openai-model-inference-integration
