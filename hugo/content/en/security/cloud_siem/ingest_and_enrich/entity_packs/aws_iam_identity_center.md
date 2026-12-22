@@ -39,9 +39,7 @@ The AWS IAM Identity Center Entity Pack syncs your AWS IAM Identity Center user 
 
 For what Entity Packs provide in general, and the permissions they require, see [Entity Packs][5].
 
-Datadog reads your directory through the [AWS integration][1], with resource collection enabled on an AWS Organizations management account. You do not enter separate credentials in Cloud SIEM.
-
-The pack helps identify the IAM Identity Center users behind entities in CloudTrail logs.
+Datadog reads your directory through the [AWS integration][1], with resource collection enabled on an AWS Organizations management account. You do not enter separate credentials in Cloud SIEM. The Entity Pack identifies the IAM Identity Center users behind entities in CloudTrail logs.
 
 ## Prerequisites
 
@@ -62,14 +60,19 @@ CloudTrail log collection is separate from directory synchronization. To associa
 1. Wait for resource collection to collect IAM Identity Center users at least once. If **Sync users** is unavailable, follow the prerequisite message in the panel. Use **Open AWS integration** or **Configure** to update the account setup.
 1. Turn on **Sync users** to start syncing the collected users into Cloud SIEM.
 
-After you turn on **Sync users**, the Entity Pack is marked **ACTIVE**. Users can take a few additional minutes to appear in Cloud SIEM.
+After you turn on **Sync users**, the Entity Pack is marked **Active**. Users can take a few additional minutes to appear in Cloud SIEM.
 
 ## Verify the sync
 
 Open the Entity Pack side panel:
 
 - Check the sync status, last sync time, and last sync duration.
-- Review the AWS account list. A red dot means resource collection is disabled. A yellow dot means collection is enabled, but no IAM Identity Center users have been collected yet. A green dot means users are being collected.
+- Review the AWS account list. Each account has a status indicator:
+
+    - **Red**: Resource collection is disabled.
+    - **Yellow**: Resource collection is enabled, but no IAM Identity Center users have been collected yet.
+    - **Green**: Users are being collected.
+
 - Check **Entities**, then click **View in User Inventory** to inspect synced users.
 - Open a signal associated with a synced IAM Identity Center user and check for a user pill.
 
@@ -85,7 +88,7 @@ Check the AWS integration for missing permissions, excluded regions, or collecti
 
 ### Users appear without identity context on signals
 
-Confirm that the relevant CloudTrail logs are ingested and the source's [OCSF pipeline][10] is active. Directory synchronization alone does not collect CloudTrail activity.
+Confirm that CloudTrail logs are ingested and the CloudTrail [OCSF pipeline][10] is active. Directory synchronization alone does not collect CloudTrail activity.
 
 Also confirm that the analyst viewing the signals has **SIEM Entities Read**.
 

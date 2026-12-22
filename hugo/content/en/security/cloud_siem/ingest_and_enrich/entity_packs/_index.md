@@ -111,7 +111,7 @@ An Entity Pack you have not connected yet is marked **Available**. Its side pane
 
 For Google Workspace and Okta, click **Add Credentials** to enter your credentials.
 
-For Microsoft Entra ID and AWS IAM Identity Center, configure the Azure or AWS integration respectively, then turn on **Sync users**.
+For Microsoft Entra ID and AWS IAM Identity Center, configure the Azure integration or the AWS integration, then turn on **Sync users**.
 
 Connecting a directory requires the **SIEM Entities Admin** permission.
 
