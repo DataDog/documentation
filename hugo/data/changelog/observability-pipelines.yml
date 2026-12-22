@@ -212,3 +212,34 @@ entries:
       - ValidatePipeline
     title: Add request header selection to Observability Pipelines HTTP server 
       and OpenTelemetry sources
+  - change_type: modified
+    date: '2026-12-15'
+    link: https://github.com/DataDog/documentation/pull/43026
+    operations:
+      - CreatePipeline
+      - GetPipeline
+      - ListPipelines
+      - UpdatePipeline
+      - ValidatePipeline
+    title: Add xsiam destination to Observability Pipelines spec
+  - change_type: modified
+    date: '2026-12-15'
+    link: https://github.com/DataDog/documentation/pull/42235
+    operations:
+      - CreatePipeline
+      - GetPipeline
+      - ListPipelines
+      - UpdatePipeline
+      - ValidatePipeline
+    title: Add client identity allowlists to Observability Pipelines mTLS 
+      sources
+  - change_type: modified
+    date: '2026-12-21'
+    link: https://github.com/DataDog/documentation/pull/43081
+    operations:
+      - CreatePipeline
+      - GetPipeline
+      - ListPipelines
+      - UpdatePipeline
+      - ValidatePipeline
+    title: Add database source to Observability Pipelines

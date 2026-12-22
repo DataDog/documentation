@@ -75,13 +75,17 @@
     "name": "AuthN Mappings",
     "description": "[The AuthN Mappings API](https://docs.datadoghq.com/account_management/authn_mapping/?tab=example)\nis used to automatically map groups of users to roles in Datadog using attributes\nsent from Identity Providers. Use these endpoints to manage your AuthN Mappings."
   },
+  "azure-openai-integration": {
+    "name": "Azure OpenAI Integration",
+    "description": "Manage your Datadog Azure OpenAI integration accounts and account resources\ndirectly through the Datadog API. See the\n[Azure OpenAI integration page](https://docs.datadoghq.com/integrations/azure-openai/) for\nmore information."
+  },
   "bits-ai": {
     "name": "Bits AI",
     "description": "Use the Bits AI endpoints to retrieve AI-powered investigations."
   },
   "bits-security-analyst": {
     "name": "Bits Security Analyst",
-    "description": "Use the Bits Security Analyst endpoints to start investigations of your Cloud SIEM signals, find their\ninvestigations, read an investigation's verdict and findings, and count investigations."
+    "description": "Use the Bits Security Analyst endpoints to start investigations of your Cloud SIEM signals, find their\ninvestigations, read an investigation's verdict and findings, and count investigations. Manage the\norganization context Bits Security Analyst reads in every investigation."
   },
   "ci-visibility-github-accounts": {
     "name": "CI Visibility GitHub Accounts",
@@ -146,6 +150,10 @@
   "cloud-cost-management": {
     "name": "Cloud Cost Management",
     "description": "The Cloud Cost Management API allows you to set up, edit, and delete Cloud Cost Management accounts for AWS, Azure, and Google Cloud. You can query your cost data by using the [Metrics endpoint](https://docs.datadoghq.com/api/latest/metrics/#query-timeseries-data-across-multiple-products) and the `cloud_cost` data source. For more information, see the [Cloud Cost Management documentation](https://docs.datadoghq.com/cloud_cost_management/)."
+  },
+  "cloud-integrations": {
+    "name": "Cloud Integrations",
+    "description": "Manage your Datadog cloud integration accounts and their configuration schemas.\nRead about cloud integrations at\nhttps://docs.datadoghq.com/integrations/."
   },
   "cloud-network-monitoring": {
     "name": "Cloud Network Monitoring",
@@ -395,6 +403,10 @@
     "name": "Notebooks",
     "description": "Create, read, and edit Datadog notebooks using Notebooks Flavored Markdown, which builds on GitHub\nFlavored Markdown with encodings for notebook content. Full-document Markdown includes the title as\na leading H1; JSON attributes.title represents the same stored title.\n\nWork with a whole notebook or individual sections, tasks, and widgets. Apply scoped content\noperations and update task state and widget definitions by ID.\nSee the [Notebooks API guide](https://docs.datadoghq.com/notebooks/guide/notebooks_api/) and\n[Markdown reference](https://docs.datadoghq.com/notebooks/notebooks_flavored_markdown/) for examples."
   },
+  "notebooks-folders": {
+    "name": "Notebooks Folders",
+    "description": "Create and manage notebook folders and organize notebooks and nested folders."
+  },
   "oauth2-client-public": {
     "name": "OAuth2 Client Public",
     "description": "Configure OAuth2 clients for Datadog.\nSupports RFC 7591 Dynamic Client Registration and management of OAuth2 client scopes restrictions."
@@ -426,6 +438,10 @@
   "openai-codex-integration": {
     "name": "OpenAI Codex Integration",
     "description": "Manage your Datadog OpenAI Codex integration accounts and account resources\ndirectly through the Datadog API. See the\n[OpenAI Codex integration page](https://docs.datadoghq.com/integrations/openai-codex/) for\nmore information."
+  },
+  "openai-compliance-integration": {
+    "name": "OpenAI Compliance Integration",
+    "description": "Manage your Datadog OpenAI Compliance integration accounts and account resources\ndirectly through the Datadog API. See the\n[OpenAI Compliance integration page](https://docs.datadoghq.com/integrations/openai-compliance/) for\nmore information."
   },
   "openai-model-inference-integration": {
     "name": "OpenAI Model Inference Integration",

@@ -110,7 +110,6 @@ spec:
 |---|---|---|
 | `Deployment` | `apps/v1` | Supported |
 | `Rollout` (Argo Rollouts) | `argoproj.io/v1alpha1` | Supported |
-| `StatefulSet` | `apps/v1` | Supported |
 
 For an Argo Rollout, point `targetRef` at the Rollout itself rather than at any Deployment it manages:
 

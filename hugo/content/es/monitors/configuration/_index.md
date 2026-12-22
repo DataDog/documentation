@@ -139,7 +139,9 @@ Para obtener más información, consulte la guía sobre cómo [Personalizar las 
 
 ### Umbrales {#thresholds}
 
-Utilice umbrales para establecer un valor numérico para activar una alerta. Dependiendo de la métrica elegida, el editor muestra la unidad utilizada (`byte`, `kibibyte`, `gibibyte`, etc.).
+Utilice umbrales para definir cuándo un monitor activa una alerta. Un umbral estático compara el valor evaluado con un número fijo. Los monitores de métricas también admiten umbrales relativos, que se adaptan a una línea base histórica. Consulte la sección [Umbrales relativos](#relative-thresholds). Dependiendo de la métrica elegida, el editor muestra la unidad utilizada (`byte`, `kibibyte`, `gibibyte`).
+
+#### Umbrales estáticos {#static-thresholds}
 
 Datadog tiene dos tipos de notificaciones (alerta y advertencia). Los seguimientos se recuperan automáticamente según el umbral de alerta o advertencia, pero se pueden especificar condiciones adicionales. Para obtener información adicional sobre los umbrales de recuperación, consulte [¿Qué son los umbrales de recuperación?][5]. Por ejemplo, si un seguimiento alerta cuando la métrica está por encima de `3` y no se especifican umbrales de recuperación, el seguimiento se recupera una vez que el valor de la métrica vuelve a estar por debajo de `3`.
 
@@ -156,6 +158,27 @@ A medida que cambia un umbral, el gráfico de vista previa en el editor muestra 
 
 **Nota**: Al ingresar valores decimales para los umbrales, si su valor es `<1`, agregue un `0` inicial al número. Por ejemplo, use `0.5`, no `.5`.
 
+#### Umbrales relativos {#relative-thresholds}
+
+{{< callout url="#" btn_hidden="true" header="Preview" >}}
+Los umbrales relativos están en Preview para los monitores de métricas.
+{{< /callout >}}
+
+Un umbral relativo utiliza datos históricos de la misma consulta del monitor como línea base. Datadog aplica un multiplicador a la línea base agregada para calcular el umbral. Para monitores agrupados por etiquetas, cada grupo tiene su propia línea base y umbral.
+
+Para configurar un umbral relativo en **Establecer condiciones de alerta**:
+
+1. Seleccione un umbral relativo. Un multiplicador mayor que uno detecta aumentos. Un multiplicador menor que uno detecta caídas.
+2. Seleccione una agregación histórica y una ventana retrospectiva de 1 semana a 6 meses. La ventana histórica debe ser al menos tan larga como la ventana de evaluación del monitor.
+3. Establezca el multiplicador y, opcionalmente, un umbral de recuperación crítica. Por ejemplo, se activa una alerta por encima de `1.5x` el promedio histórico y se recupera cuando el valor es igual o inferior a `1.2x` ese promedio.
+
+Las agregaciones de evaluación e históricas pueden diferir, incluyendo agregaciones de percentiles y promedios para métricas de distribución. Con una variable de métrica `p95:`, `.rollup("percentile")` calcula el p95 a través de los datos de distribución de la ventana, mientras que `.rollup("avg")` promedia los valores de series temporales del p95. Consulte [Consultas de percentiles en la guía de Umbrales relativos][8] para ver ejemplos.
+
+Los umbrales históricos se recalculan diariamente a medianoche UTC y permanecen constantes entre actualizaciones. La frecuencia de evaluación del monitor continúa controlando con qué frecuencia Datadog compara los valores actuales con esos umbrales.
+
+Los umbrales relativos admiten consultas de umbral crítico y consultas de umbral de recuperación crítica. Los umbrales de advertencia relativos no se admiten en Preview, y los umbrales estáticos y relativos no se pueden combinar en el mismo monitor.
+
+Para ejemplos de configuración, sintaxis de consulta y limitaciones, consulte la [guía de umbrales relativos][7].
 
 [1]: /es/monitors/guide/monitor_aggregators/
 [2]: /es/monitors/guide/as-count-in-monitor-evaluations/
@@ -163,6 +186,8 @@ A medida que cambia un umbral, el gráfico de vista previa en el editor muestra 
 [4]: /es/monitors/guide/custom_schedules
 [5]: /es/monitors/guide/recovery-thresholds/
 [6]: /es/monitors/types/log/
+[7]: /es/monitors/guide/relative-thresholds/
+[8]: /es/monitors/guide/relative-thresholds/#percentile-queries
 {{% /tab %}}
 {{% tab "Alerta de verificación" %}}
 
@@ -253,7 +278,7 @@ Algunos casos de uso para definir un tiempo de retención de grupo personalizado
 - Cuando desee eliminar el grupo inmediatamente o poco después de que los datos dejen de reportarse
 - Cuando desee mantener el grupo en el estado durante el tiempo que usualmente le toma solucionar problemas
 
-**Nota**: La opción de tiempo de retención de grupo personalizado requiere un seguimiento de alertas múltiples que admita la opción [`On missing data`][4]. Estos tipos de monitores son Agent Observability, APM Trace Analytics, Audit Logs, CI Pipelines, DBM, Error Tracking, Eventos, Live Process, Logs, Metric, Network, NDM, Process Check, RUM y Service Check.
+**Nota**: La opción de tiempo de retención de grupo personalizado requiere un seguimiento de alertas múltiples que admita la opción [`On missing data`][4]. Estos tipos de monitor son los monitores de Agent Observability, APM Trace Analytics, Audit Logs, CI Pipelines, DBM, Error Tracking, Events, Live Process, Logs, Metric, Network, NDM, Process Check, RUM y Service Check.
 
 #### Retraso de grupo nuevo {#new-group-delay}
 

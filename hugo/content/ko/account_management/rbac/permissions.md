@@ -79,7 +79,7 @@ curl -X POST "https://api.datadoghq.com/api/v2/roles" \
 }'
 ```
 
-다음 권한은 오랜 기간에 걸쳐 모든 역할에 암묵적으로 할당되어 왔으나, 이전에는 UI 또는 API를 통한 구성이 가능하도록 노출되지 않았습니다. 이제 [최소 액세스 역할(미리 보기)](#minimal-access-roles-preview)를 활성화하여 이러한 권한을 제거할 수 있도록 하고 `default_permissions_opt_out: true`가 설정된 경우 기본적으로 제외할 수 있습니다.
+다음 권한은 오랜 기간에 걸쳐 모든 역할에 암묵적으로 할당되어 왔으나, 이전에는 UI 또는 API를 통한 구성이 가능하도록 노출되지 않았습니다. 이제 [Minimal Access Roles(미리 보기)](#minimal-access-roles-preview)를 활성화하여 이러한 권한을 제거할 수 있도록 하고 `default_permissions_opt_out: true`가 설정된 경우 기본적으로 제외할 수 있습니다.
 
 | 권한 | 식별자 |
 |---|---|
@@ -99,9 +99,9 @@ curl -X POST "https://api.datadoghq.com/api/v2/roles" \
 
 기본적으로 기존 사용자는 다음 세 가지 관리형 역할에 연결됩니다.
 
-- Datadog Admin 역할
-- Datadog Standard 역할
-- Datadog Read Only 역할
+- Datadog Admin Role
+- Datadog Standard Role
+- Datadog Read Only Role
 
 이러한 역할 중 하나가 있는 모든 사용자는 데이터를 읽을 수 있습니다([개별적으로 읽기가 제한된][1] 리소스는 제외). Admin 및 Standard 사용자에게는 애셋에 대한 쓰기 권한이 있습니다. Admin 사용자에게는 사용자 관리, 조직 관리, 청구 및 사용량과 관련한 민감한 자산에 대한 추가적인 읽기 및 쓰기 권한이 있습니다.
 
@@ -115,21 +115,23 @@ curl -X POST "https://api.datadoghq.com/api/v2/roles" \
 
 사용자 지정 역할에 대한 자동 업데이트를 구성하는 방법:
 
-1. 조직 설정 페이지로 이동하여 {{< ui >}}Roles{{< /ui >}} 탭을 클릭합니다.
+1. Organization Settings 페이지로 이동하여 {{< ui >}}Roles{{< /ui >}} 탭을 클릭합니다.
 2. 업데이트하고자 하는 역할을 클릭하고 {{< ui >}}Edit Role{{< /ui >}}을 클릭합니다.
-3. {{< ui >}}Automatically Receives Permissions{{< /ui >}} 아래의 드롭다운에서 없음, Datadog Read Only 역할, Datadog Standard 역할 또는 Datadog Admin 역할 옵션을 선택합니다.
+3. {{< ui >}}Automatically Receives Permissions{{< /ui >}} 아래의 드롭다운에서 없음, Datadog Read Only Role, Datadog Standard Role 또는 Datadog Admin Role 옵션을 선택합니다.
 
 사용자 지정 역할이 자동 업데이트를 수신하도록 구성된 경우, 사용자 지정 역할은 선택한 역할 템플릿에 새 권한이 릴리스될 때마다 그러한 새 권한을 수신합니다. 이미 릴리스된 권한은 추가되지 않습니다. 이 역할에서 어떤 권한이든 추가 또는 제거할 수 있으며, 계속 자동 업데이트를 수신할 수 있습니다.
 
 **참고**: 사용자에게 새 사용자 지정 역할을 추가할 때는 해당 사용자와 연결된 관리형 Datadog 역할을 제거해야 새 역할 권한만 엄밀하게 적용됩니다.
 
-### 최소 액세스 역할(미리 보기) {#minimal-access-roles-preview}
+### Minimal Access Roles(미리 보기) {#minimal-access-roles-preview}
 
-<div class="alert alert-info">최소 액세스 역할은 미리 보기로 제공되고 있습니다. 액세스 권한을 요청하려면 Datadog 담당자에게 문의하세요.</div>
+<div class="alert alert-info">Minimal Access Roles는 미리 보기로 제공되고 있습니다. 액세스 권한을 요청하려면 Datadog 담당자에게 문의하세요.</div>
 
-최소 액세스 역할을 사용하면 조직에서 사용자가 Datadog에서 수행할 수 있는 작업을 보다 세부적으로 제어할 수 있습니다.
+Minimal Access Roles를 사용하면 조직에서 사용자가 Datadog에서 수행할 수 있는 작업을 보다 세부적으로 제어할 수 있습니다.
 
-기본적으로 모든 역할에는 Datadog 전반의 핵심 기능을 지원하므로 제거할 수 없는 [제한된 권한](#restricted-permissions)의 기본 세트가 포함되어 있습니다. 최소 액세스 역할을 활성화하면 조직 전체의 사용자 지정 역할에서 해당 권한을 제거할 수 있습니다. 최소 액세스 역할만 보유한 사용자는 특정 Datadog 페이지에서 기능 제한이나 예기치 않은 오류가 발생하는 현상을 겪을 수 있습니다.
+기본적으로 모든 역할에는 Datadog 전반의 핵심 기능을 지원하므로 제거할 수 없는 [제한된 권한](#restricted-permissions)의 기본 세트가 포함되어 있습니다. Minimal Access Roles를 활성화하면 조직 전체의 사용자 지정 역할에서 해당 권한을 제거할 수 있습니다. Minimal Access Role만 보유한 사용자는 특정 Datadog 페이지에서 기능 제한이나 예기치 않은 오류가 발생하는 현상을 겪을 수 있습니다.
+
+<div class="alert alert-danger"> <code>default_permissions_opt_out</code> 을 <a href="https://registry.terraform.io/providers/DataDog/datadog/latest/docs/resources/role">Terraform 역할 리소스</a> 또는 API 기반 자동화에서 사용하는 경우, Minimal Access Roles를 활성화하기 전에 필요한 권한을 역할 구성에 명시적으로 추가하세요. 제한 대상 권한을 명시적으로 할당하지 않으면 해당 권한이 제거되어 의도치 않게 액세스 권한을 잃을 수 있습니다.</div>
 
 이 기능을 활성화하면 다음 권한을 제거할 수 있어, 특수 워크플로에 맞게 제한된 역할을 생성할 수 있습니다.
 
@@ -145,13 +147,11 @@ curl -X POST "https://api.datadoghq.com/api/v2/roles" \
 | 정적 분석 설정 읽기 | `static_analysis_settings_read` |
 | Application Security Management Vulnerability Management Library 읽기 | `appsec_vm_library_read` |
 
-[Terraform 역할 리소스][6] 또는 직접 API 호출에서 `default_permissions_opt_out`을 사용하는 경우, 최소 액세스 역할을 활성화하기 전에 이 추가 권한을 고려하여 자동화를 업데이트하세요.
-
 ## 권한 목록 {#permissions-list}
 
 다음 표에 Datadog에서 사용 가능한 모든 권한의 이름, 설명 및 기본 역할이 목록으로 나열되어 있습니다. 각 자산 유형에는 해당하는 읽기 및 쓰기 권한이 있습니다.
 
-각 관리형 역할은 권한이 더 적은 역할의 모든 권한을 상속합니다. 따라서 Datadog Standard 역할은 표에 기본 역할이 Datadog Read Only로 표시된 모든 권한을 포함합니다. 또한 Datadog Admin 역할은 Datadog Standard 및 Datadog Read Only 역할 양쪽의 권한을 모두 포함합니다.
+각 관리형 역할은 권한이 더 적은 역할의 모든 권한을 상속합니다. 따라서 Datadog Standard Role은 표에 기본 역할이 Datadog Read Only로 표시된 모든 권한을 포함합니다. 또한 Datadog Admin Role은 Datadog Standard 및 Datadog Read Only Role 양쪽의 권한을 모두 포함합니다.
 
 {{% permissions %}}
 
@@ -167,4 +167,3 @@ curl -X POST "https://api.datadoghq.com/api/v2/roles" \
 [3]: /ko/api/latest/roles/#list-permissions
 [4]: /ko/api/latest/roles/#create-role
 [5]: /ko/api/latest/roles/#update-a-role
-[6]: https://registry.terraform.io/providers/DataDog/datadog/latest/docs/resources/role

@@ -30,6 +30,7 @@ On the [Monitor Settings page][1], you can access and control the following topi
 * [Tag Policies](#tag-policies)
 * [Notification Rules](#notification-rules)
 * [Deleted Monitors](#deleted-monitors)
+* [Automation & Agents](#automation--agents)
 
 
 ## Organization settings
@@ -105,6 +106,10 @@ Monitors are retained for 7 days before being permanently deleted. To restore re
 
 {{< img src="monitors/settings/recently_deleted.png" alt="Restore deleted monitor" style="width:100%;">}}
 
+## Automation & Agents
+
+On the {{< ui >}}Automation & Agents{{< /ui >}} tab, you can enable Baseline Monitors (Preview) so that Datadog creates and tunes error rate, latency, and traffic monitors for your APM services. To set up Baseline Monitors, see [Baseline Monitors][5].
+
 ## Further Reading
 
 {{< partial name="whats-next/whats-next.html" >}}
@@ -113,3 +118,4 @@ Monitors are retained for 7 days before being permanently deleted. To restore re
 [2]: /account_management/rbac/
 [3]: /account_management/rbac/permissions/
 [4]: /monitors/notify/notification_rules/
+[5]: /monitors/baseline_monitors/

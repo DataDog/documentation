@@ -1,0 +1,9 @@
+- Cadena de conexión de ADO.NET:
+    - La cadena de conexión de ADO.NET que contiene los parámetros necesarios, como el servidor, el puerto, el nombre de la base de datos y las credenciales, para conectarse a una base de datos.
+    - La variable de entorno predeterminada es `DD_OP_SOURCE_DATABASE_CONNECTION_STRING`.
+- Contraseña del certificado de cliente de Azure para el método de autenticación de certificado de cliente:
+    - La contraseña para el archivo de certificado PKCS12 si el certificado está protegido por contraseña.
+    - La variable de entorno predeterminada es `DD_OP_SOURCE_DATABASE_CERTIFICATE_PASSWORD`.
+- Secreto de cliente de Azure para el método de autenticación de secreto de cliente:
+    - El secreto de cliente de su aplicación de Microsoft Entra.
+    - La variable de entorno predeterminada es `DD_OP_SOURCE_DATABASE_CLIENT_SECRET`.

@@ -21,14 +21,14 @@ type: multi-code-lang
 ---
 ## 互換性 {#compatibility}
 
-サポートされている言語:
+サポートされている言語
 
 | 言語 | バージョン |
 |---|---|
 | Python 2 | >= 2.7 |
 | Python 3 | >= 3.6 |
 
-サポートされているテストフレームワーク:
+サポートされているテストフレームワーク
 
 | テストフレームワーク | バージョン |
 |---|---|
@@ -58,34 +58,34 @@ type: multi-code-lang
 
 ## Python トレーサーのインストール {#installing-the-python-tracer}
 
-以下のコマンドを実行して、Python トレーサーをインストールします。
+以下のコマンドを実行して Python トレーサーをインストールします。
 
 {{< code-block lang="shell" >}}
 pip install -U ddtrace
 {{< /code-block >}}
 
-詳細については、[Python トレーサーのインストールに関するドキュメント][1]を参照してください。
+詳細については、[Python tracer installation documentation][1] を参照してください。
 
 ## テストのインスツルメンテーション{#instrumenting-your-tests}
 
 {{< tabs >}}
 {{% tab "pytest" %}}
 
-`pytest`テストのインスツルメンテーションを有効にするには、`pytest` の実行時に `--ddtrace` オプションを追加します。
+`pytest` テストのインスツルメンテーションを有効にするには、`pytest` の実行時に `--ddtrace` オプションを追加します。
 
 {{< code-block lang="shell" >}}
 pytest --ddtrace
 {{< /code-block >}}
 
-フレームグラフでより多くの情報を取得するために他の APM インテグレーションも有効にする場合は、`--ddtrace-patch-all` オプションを追加します。
+フレームチャートでより多くの情報を取得するために他の APM インテグレーションも有効にする場合は、`--ddtrace-patch-all` オプションを追加します。
 
 {{< code-block lang="shell" >}}
 pytest --ddtrace --ddtrace-patch-all
 {{< /code-block >}}
 
-その他の設定については、[構成設定][3]を参照してください。
+その他の設定については、[Configuration Settings][3] を参照してください。
 
-### テストへのカスタムタグの追加 {#adding-custom-tags-to-tests}
+### テストへのカスタムタグの追加{#adding-custom-tags-to-tests}
 
 テストにカスタムタグを追加するには、テストの引数として `ddspan` を宣言します。
 
@@ -100,11 +100,11 @@ def test_simple_case(ddspan):
     # ...
 ```
 
-これらのタグに対してフィルターや `group by` フィールドを作成するには、まずファセットを作成する必要があります。タグの追加に関する詳細については、Python カスタムインスツルメンテーションドキュメントの[タグの追加][1]セクションを参照してください。
+これらのタグに対してフィルターや `group by` フィールドを作成するには、まずファセットを作成する必要があります。タグの追加に関する詳細については、Python カスタムインスツルメンテーションドキュメントの [Adding Tags][1] セクションを参照してください。
 
-### テストへのカスタムメジャーの追加 {#adding-custom-measures-to-tests}
+### テストへのカスタムメジャーの追加{#adding-custom-measures-to-tests}
 
-タグと同様に、テストにカスタムメジャーを追加するには、現在アクティブなスパンを使用します。
+タグと同様に、テストにカスタムメジャーを追加するには、現在アクティブなスパンを使用します: 
 
 ```python
 from ddtrace import tracer
@@ -116,7 +116,7 @@ def test_simple_case(ddspan):
     # test continues normally
     # ...
 ```
-カスタムメジャーの詳細については、[カスタムメジャーの追加ガイド][2]を参照してください。
+カスタムメジャーの詳細については、[Add Custom Measures Guide][2] を参照してください。
 
 [1]: /ja/tracing/trace_collection/custom_instrumentation/python?tab=locally#adding-tags
 [2]: /ja/tests/guides/add_custom_measures/?tab=python
@@ -125,7 +125,7 @@ def test_simple_case(ddspan):
 
 {{% tab "pytest-benchmark" %}}
 
-`pytest-benchmark` を使用してベンチマークテストをインスツルメントするには、`pytest` の実行時に `--ddtrace` オプションを付けてベンチマークテストを実行すると、Datadog が `pytest-benchmark` からメトリクスを自動的に検出します。
+`pytest-benchmark` でベンチマークテストをインスツルメントするには、`pytest` の実行時に `--ddtrace` オプションを付けてベンチマークテストを実行すると、Datadog が `pytest-benchmark` からメトリクスを自動的に検出します: 
 
 ```python
 def square_value(value):
@@ -137,7 +137,7 @@ def test_square_value(benchmark):
     assert result == 25
 ```
 
-その他の設定については、[構成設定][1]を参照してください。
+その他の設定については、[Configuration Settings][1] を参照してください。
 
 [1]: #configuration-settings
 {{% /tab %}}
@@ -150,7 +150,7 @@ def test_square_value(benchmark):
 ddtrace-run python -m unittest
 {{< /code-block >}}
 
-あるいは、`unittest` のインスツルメンテーションを手動で有効にする場合は、`patch()` を使用してインテグレーションを有効にします。
+あるいは、`unittest` のインスツルメンテーションを手動で有効にする場合は、`patch()` を使用してインテグレーションを有効にします: 
 
 {{< code-block lang="python" >}}
 from ddtrace import patch
@@ -162,7 +162,7 @@ def test_will_pass(self):
 assert True
 {{< /code-block >}}
 
-その他の設定については、[構成設定][1]を参照してください。
+その他の設定については、[Configuration Settings][1] を参照してください。
 
 [1]: #configuration-settings
 {{% /tab %}}
@@ -171,39 +171,39 @@ assert True
 
 ### 手動テスト API {#manual-testing-api}
 
-<div class="alert alert-warning">Test Optimization の手動テスト API は <strong>ベータ版</strong>であり、変更される可能性があります。</div>
+<div class="alert alert-warning">テスト最適化手動テスト API は <strong>ベータ版</strong>であり、変更される可能性があります。</div>
 
-バージョン `2.13.0` 以降、[Datadog Python SDK][1]は、必要に応じてテスト最適化の結果を送信するための Test Optimization API (`ddtrace.ext.test_visibility`) を提供しています。
+バージョン `2.13.0` 以降、[Datadog Python SDK][1] は、必要に応じてテスト最適化結果を送信するためのテスト最適化 API (`ddtrace.ext.test_visibility`) を提供しています。
 
 #### API 実行 {#api-execution}
 
-この API はクラスを使用して、Test Optimization のイベントを送信するための名前空間付きメソッドを提供します。
+この API はクラスを使用して、テスト最適化イベントを送信するための名前空間付きメソッドを提供します。
 
 テスト実行には 2 つのフェーズがあります。
-- 検出: 予期される項目を API に通知
-- 実行: 結果を送信 (開始と終了の呼び出しを使用)
+- 検出: API に想定される項目を通知する
+- 実行: 結果を送信する (開始と終了の呼び出しを使用)
 
 検出フェーズと実行フェーズを分けることで、テストランナープロセスがテストを収集してからテストが開始されるまでの間にギャップを設けることができます。
 
-API ユーザーは、API の状態ストレージ内で Test Optimization の項目の参照として使用される、一貫した識別子 (後述) を提供する必要があります。
+API ユーザーは、API の状態ストレージ内でテスト最適化アイテムの参照として使用される、一貫した識別子 (後述) を提供する必要があります。
 
 ##### 有効化 `test_visibility` {#enable-test-visibility}
 
-Test Optimization API を使用する前に、`ddtrace.ext.test_visibility.api.enable_test_visibility()` 関数を呼び出す必要があります。
+テスト最適化 API を使用する前に、`ddtrace.ext.test_visibility.api.enable_test_visibility()` 関数を呼び出す必要があります。
 
-データを確実にフラッシュするため、プロセス終了前に `ddtrace.ext.test_visibility.api.disable_test_visibility()` 関数を呼び出します。
+データを確実に適切にフラッシュするため、プロセス終了前に `ddtrace.ext.test_visibility.api.disable_test_visibility()` 関数を呼び出します。
 
-#### ドメインモデル {#domain-model}
+#### ドメインモデル{#domain-model}
 
 この API は、テストセッション、テストモジュール、テストスイート、テストという 4 つの概念に基づいています。
 
-モジュール、スイート、テストは Python Test Optimization API 内で階層を形成しており、項目識別子の親関係によって表現されます。
+モジュール、スイート、テストは Python テスト最適化 API において階層を形成しており、アイテム識別子の親子関係によって表現されます。
 
 ##### テストセッション {#test-session}
 
 テストセッションはプロジェクトのテスト実行を表し、通常はテストコマンドの実行に対応します。Test Optimization プログラムの実行において、検出、開始、終了できるセッションは 1 つだけです。
 
-テストコマンド、指定されたフレームワーク名、およびバージョンを渡して `ddtrace.ext.test_visibility.api.TestSession.discover()` を呼び出し、セッションを検出します。
+`ddtrace.ext.test_visibility.api.TestSession.discover()` を呼び出してセッションを検出し、テストコマンド、指定されたフレームワーク名、およびバージョンを渡します。
 
 `ddtrace.ext.test_visibility.api.TestSession.start()` を呼び出してセッションを開始します。
 
@@ -214,70 +214,70 @@ Test Optimization API を使用する前に、`ddtrace.ext.test_visibility.api.e
 
 テストモジュールは、プロジェクトのテスト実行内におけるより小さな作業単位 (ディレクトリなど) を表します。
 
-モジュール名をパラメータとして渡し、`ddtrace.ext.test_visibility.api.TestModuleId()` を呼び出して `TestModuleId` を作成します。
+`TestModuleId` を作成するには、モジュール名をパラメータとして渡して `ddtrace.ext.test_visibility.api.TestModuleId()` を呼び出します。
 
-`TestModuleId` オブジェクトを引数として渡して `ddtrace.ext.test_visibility.api.TestModule.discover()` を呼び出し、モジュールを検出します。
+`ddtrace.ext.test_visibility.api.TestModule.discover()` を呼び出し、引数として `TestModuleId` オブジェクトを渡してモジュールを検出します。
 
-`TestModuleId` オブジェクトを引数として渡して `ddtrace.ext.test_visibility.api.TestModule.start()` を呼び出し、モジュールを開始します。
+`ddtrace.ext.test_visibility.api.TestModule.start()` を呼び出し、引数として `TestModuleId` オブジェクトを渡してモジュールを開始します。
 
-モジュール内のすべての子項目が完了した後、`TestModuleId` オブジェクトを引数として渡して `ddtrace.ext.test_visibility.api.TestModule.finish()` を呼び出します。
+モジュール内のすべての子アイテムが完了した後、`ddtrace.ext.test_visibility.api.TestModule.finish()` を呼び出し、引数として `TestModuleId` オブジェクトを渡します。
 
 
 ##### テストスイート {#test-suite}
 
 テストスイートは、プロジェクトのモジュール内のテストのサブセット (`.py` ファイルなど) を表します。
 
-親モジュールの `TestModuleId` とスイート名を引数として渡し、`ddtrace.ext.test_visibility.api.TestSuiteId()` を呼び出して `TestSuiteId` を作成します。
+`TestSuiteId` を作成するには、親モジュールの `TestModuleId` とスイート名を引数として渡して `ddtrace.ext.test_visibility.api.TestSuiteId()` を呼び出します。
 
-`TestSuiteId` オブジェクトを引数として渡して `ddtrace.ext.test_visibility.api.TestSuite.discover()` を呼び出し、スイートを検出します。
+`ddtrace.ext.test_visibility.api.TestSuite.discover()` を呼び出し、引数として `TestSuiteId` オブジェクトを渡してスイートを検出します。
 
-`TestSuiteId` オブジェクトを引数として渡して `ddtrace.ext.test_visibility.api.TestSuite.start()` を呼び出し、スイートを開始します。
+`ddtrace.ext.test_visibility.api.TestSuite.start()` を呼び出し、引数として `TestSuiteId` オブジェクトを渡してスイートを開始します。
 
-スイート内のすべての子項目が完了した後、`TestSuiteId` オブジェクトを引数として渡して `ddtrace.ext.test_visibility.api.TestSuite.finish()` を呼び出します。
+スイート内のすべての子アイテムが完了した後、`ddtrace.ext.test_visibility.api.TestSuite.finish()` を呼び出し、引数として `TestSuiteId` オブジェクトを渡します。
 
 ##### テスト {#test}
 
 テストは、テストスイートの一部として実行される単一のテストケースを表します。
 
-親スイートの `TestSuiteId` とテスト名を引数として渡し、`ddtrace.ext.test_visibility.api.TestId()` を呼び出して `TestId` を作成します。`TestId()` メソッドは、オプションの `parameters` 引数として JSON として解析可能な文字列を受け入れます。`parameters` 引数は、名前は同じでもパラメータ値が異なるパラメータ化されたテストを区別するために使用できます。
+`TestId` を作成するには、親スイートの `TestSuiteId` とテスト名を引数として渡して `ddtrace.ext.test_visibility.api.TestId()` を呼び出します。`TestId()` メソッドは、オプションの `parameters` 引数として JSON として解析可能な文字列を受け入れます。`parameters` 引数は、名前は同じでもパラメータ値が異なるパラメータ化されたテストを区別するために使用できます。
 
-`TestId` オブジェクトを引数として渡して `ddtrace.ext.test_visibility.api.Test.discover()` を呼び出し、テストを検出します。`Test.discover()` クラスメソッドは、オプションの `resource` パラメータとして文字列を受け取り、そのデフォルト値は `TestId` の `name` です。
+`ddtrace.ext.test_visibility.api.Test.discover()` を呼び出し、`TestId` オブジェクトを引数として渡して、テストを検出します。`Test.discover()` クラスメソッドは、デフォルト値が `TestId` の `name` であるオプションの `resource` パラメータとして文字列を受け取ります。
 
-`TestId` オブジェクトを引数として渡して `ddtrace.ext.test_visibility.api.Test.start()` を呼び出し、テストを開始します。
+`ddtrace.ext.test_visibility.api.Test.start()` を呼び出し、`TestId` オブジェクトを引数として渡して、テストを開始します。
 
-`TestId` オブジェクトを引数として渡して `ddtrace.ext.test_visibility.api.Test.mark_pass()` を呼び出し、テストが成功したことを記録します。
-`ddtrace.ext.test_visibility.api.Test.mark_fail()` を呼び出し、`TestId` オブジェクトを引数として渡して、テストが失敗したことを記録します。`mark_fail()` は、任意の `TestExcInfo` オブジェクトを `exc_info` パラメータとして受け取ります。
-`ddtrace.ext.test_visibility.api.Test.mark_skip()` を呼び出し、`TestId` オブジェクトを引数として渡して、テストがスキップされたことを記録します。`mark_skip()` は、任意の文字列を `skip_reason` パラメータとして受け取ります。
+`ddtrace.ext.test_visibility.api.Test.mark_pass()` を呼び出し、`TestId` オブジェクトを引数として渡して、テストが正常に合格したことを記録します。
+`ddtrace.ext.test_visibility.api.Test.mark_fail()` を呼び出し、`TestId` オブジェクトを引数として渡して、テストが失敗したことをマークします。`mark_fail()` は、オプションの `TestExcInfo` オブジェクトを `exc_info` パラメータとして受け取ります。
+`ddtrace.ext.test_visibility.api.Test.mark_skip()` を呼び出し、`TestId` オブジェクトを引数として渡して、テストがスキップされたことをマークします。`mark_skip()` は、オプションの文字列を `skip_reason` パラメータとして受け取ります。
 
-###### 例外情報{#exception-information}
+###### 例外情報 {#exception-information}
 
-`ddtrace.ext.test_visibility.api.Test.mark_fail()` クラスメソッドは、テストの失敗時に発生した例外に関する情報を保持します。
+`ddtrace.ext.test_visibility.api.Test.mark_fail()` クラスメソッドは、テストが失敗した際に発生した例外に関する情報を保持します。
 
 `ddtrace.ext.test_visibility.api.TestExcInfo()` メソッドは、3 つの位置引数を受け取ります。
 - `exc_type`: 発生した例外の型
 - `exc_value`: 例外の `BaseException` オブジェクト
 - `exc_traceback`: 例外の `Traceback` オブジェクト
 
-###### コードオーナー情報{#codeowner-information}
+###### コード所有者情報 {#codeowner-information}
 
-`ddtrace.ext.test_visibility.api.Test.discover()` クラスメソッドは、文字列のリストを任意の `codeowners` パラメータとして受け取ります。
+`ddtrace.ext.test_visibility.api.Test.discover()` クラスメソッドは、オプションの文字列リストを `codeowners` パラメータとして受け取ります。
 
-###### テストソースファイル情報{#test-source-file-information}
+###### テストソースファイル情報 {#test-source-file-information}
 
-`ddtrace.ext.test_visibility.api.Test.discover()` クラスメソッドは、任意の `TestSourceFileInfo` オブジェクトを `source_file_info` パラメータとして受け取ります。`TestSourceFileInfo` オブジェクトは、指定されたテストのパスと、任意の開始行および終了行を表します。
+`ddtrace.ext.test_visibility.api.Test.discover()` クラスメソッドは、オプションの `TestSourceFileInfo` オブジェクトを `source_file_info` パラメータとして受け取ります。`TestSourceFileInfo` オブジェクトは、特定のテストのパスと、オプションで開始行と終了行を表します。
 
 `ddtrace.ext.test_visibility.api.TestSourceFileInfo()` メソッドは、3 つの位置引数を受け取ります。
-- `path`: `pathlib.Path` オブジェクト (`Test Optimization` API によってリポジトリルートからの相対パスに変換されます)
+- `path`: `pathlib.Path` オブジェクト(`Test Optimization` API によってリポジトリのルートからの相対パスに変換されます)
 - `start_line`: ファイル内のテストの開始行を表すオプションの整数
 - `end_line`: ファイル内のテストの終了行を表すオプションの整数
 
-###### テスト検出後にパラメータを設定する {#setting-parameters-after-test-discovery}
+###### テスト検出後のパラメータ設定 {#setting-parameters-after-test-discovery}
 
-`ddtrace.ext.test_visibility.api.Test.set_parameters()` クラスメソッドは、`TestId` オブジェクトと JSON として解析可能な文字列を引数として受け取り、テストの `parameters` を設定します。
+`ddtrace.ext.test_visibility.api.Test.set_parameters()` クラスメソッドは、`TestId` オブジェクトと JSON として解析できる文字列を引数として受け取り、テストの `parameters` を設定します。
 
 **注:** これはテストに関連付けられたパラメータを上書きしますが、`TestId` オブジェクトの `parameters` フィールドは変更しません。
 
-テストの検出後にパラメータを設定するには、`parameters` フィールドが設定されていなくても、`TestId` オブジェクトが一意である必要があります。
+テストが検出された後にパラメータを設定するには、`parameters` フィールドが設定されていなくても、`TestId` オブジェクトが一意である必要があります。
 
 #### コード例 {#code-example}
 
@@ -380,11 +380,11 @@ if __name__ == "__main__":
 
 ## 構成設定{#configuration-settings}
 
-SDK を構成するには、テストプロセスを開始する前に以下の環境変数を設定します。並列テストランナーの場合は、すべてのワーカーが継承できるよう、親プロセスで設定します。
+SDK を構成するには、テストプロセスを開始する前に以下の環境変数を設定します。並列テストランナーの場合は、すべてのワーカーが継承できるように親プロセスで設定します。
 
 `DD_SERVICE`(オプション)
 : テスト対象のサービスまたはライブラリの名前。<br/>
-**デフォルト**: リポジトリ名。リポジトリ名が利用できない場合、pytest では `test`、unittest では `unittest` となります。<br/>
+**デフォルト**: リポジトリ名。利用できない場合は、pytest では `test`、unittest では `unittest` となります。<br/>
 **例**: `my-python-app`
 
 `DD_ENV` (オプション)
@@ -405,17 +405,17 @@ SDK を構成するには、テストプロセスを開始する前に以下の�
 **デフォルト**: `datadoghq.com`
 
 `DD_TRACE_AGENT_URL` (Datadog Agent を使用する場合のみ)
-: トレース収集用の Datadog Agent URL (形式: `http://hostname:port`)。<br/>
+: トレース収集用の Datadog Agent URL。形式は `http://hostname:port` です。<br/>
 **デフォルト**: `http://localhost:8126`
 
-`DD_TEST_SESSION_NAME` (任意)
-: `unit-tests`、`integration-tests`、`smoke-tests`などのテストグループを識別します。<br/>
+`DD_TEST_SESSION_NAME` (オプション)
+: `unit-tests`、`integration-tests`、`smoke-tests` などのテストグループを識別します。<br/>
 **デフォルト**: CI ジョブ名とテストコマンド、または CI ジョブ名が利用できない場合はテストコマンド。<br/>
 **例**: `unit-tests`、`integration-tests`、`smoke-tests`
 
-`service` および `env` の予約済みタグの詳細については、[Unified Service Tagging][2] を参照します。
+`service` および `env` の予約タグの詳細については、[統合サービスタグ付け][2] を参照します。
 
-その他の [Datadog Tracer 構成][3] オプションもすべて使用できます。
+その他の [Datadog Tracer の設定][3] オプションもすべて使用できます。
 
 ## Git メタデータの収集 {#collecting-git-metadata}
 
@@ -436,15 +436,15 @@ SDK を構成するには、テストプロセスを開始する前に以下の�
 
 `DD_TEST_SESSION_NAME` が指定されていない場合、デフォルトは CI ジョブ名とテストコマンドになります。CI ジョブ名が利用できない場合は、テストコマンドが使用されます。
 
-テストセッション名は、リポジトリ内で一意である必要があり、これによりテストのグループを区別しやすくなります。
+テストセッション名は、リポジトリ内で一意である必要があり、これにより異なるテストグループを区別できます。
 
-#### `DD_TEST_SESSION_NAME` を使用するタイミング {#when-to-use-dd-test-session-name}
+#### `DD_TEST_SESSION_NAME`を使用するタイミング {#when-to-use-dd-test-session-name}
 
-Datadogは、テストセッション間の対応関係を確立するために一連のパラメーターを確認します。テストの実行に使用されるテストコマンドもその1つです。テストコマンドに一時フォルダーなど、実行のたびに変化する文字列が含まれている場合、Datadogはそれらのセッションを互いに無関係なものと見なします。例: 
+Datadogは、テストセッション間の対応関係を確立するために一連のパラメータを確認します。テストを実行するために使用されるテストコマンドもその 1 つです。テストコマンドに一時フォルダのように実行のたびに変化する文字列が含まれている場合、Datadogはそれらのセッションを互いに無関係なものと見なします。例: 
 
 - `pytest --temp-dir=/var/folders/t1/rs2htfh55mz9px2j4prmpg_c0000gq/T`
 
-テストコマンドが実行ごとに異なる場合は、`DD_TEST_SESSION_NAME` の使用を Datadog は推奨しています。
+テストコマンドが実行ごとに異なる場合、Datadog では `DD_TEST_SESSION_NAME` の使用を推奨します。
 
 ## 既知の制限事項 {#known-limitations}
 
@@ -456,19 +456,19 @@ Datadogは、テストセッション間の対応関係を確立するために�
 
 ### 並列化 {#parallelization}
 
-`pytest` に並列化を導入するプラグイン ([`pytest-xdist`][1] や [`pytest-forked`][2] など) は、並列化されたインスタンスごとに 1 つのセッションイベントを作成します。
+`pytest`に並列化を導入するプラグイン（[`pytest-xdist`][1]や[`pytest-forked`][2]など）は、並列化されたインスタンスごとに1つのセッションイベントを作成します。
 
-これらのプラグインを `ddtrace` と併用するといくつかの問題が発生しますが、`dd-trace-py` の最近のバージョン (3.12.6 以降) では `pytest-xdist` について解決されています。たとえば、個々のテストが失敗しても、セッション、モジュール、またはスイートが成功する場合があります。同様に、すべてのテストが成功しても、スイート、セッション、またはモジュールが失敗する場合があります。これは、これらのプラグインがワーカーサブプロセスを作成し、親プロセスで作成されたスパンが子プロセスからの結果を反映しない可能性があるために発生します。このため、現時点では **`ddtrace` と `pytest-forked` の併用はサポートされておらず、`pytest-xdist` は `ddtrace>=3.12.6` のみをサポートしています。**
+これらのプラグインを `ddtrace` と併用するといくつかの問題が発生しますが、`dd-trace-py` の最近のバージョン(3.12.6 以降)では `pytest-xdist` について解決されています。例えば、個々のテストが失敗しても、セッション、モジュール、またはスイートが成功する場合があります。同様に、すべてのテストが成功しても、スイート、セッション、またはモジュールが失敗する場合があります。これは、これらのプラグインがワーカーサブプロセスを作成し、親プロセスで作成されたスパンが子プロセスからの結果を反映しない可能性があるために発生します。このため、現時点では **`ddtrace` と `pytest-forked` の併用はサポートされておらず、`pytest-xdist` は `ddtrace>=3.12.6` のみをサポートしています。**
 
 各ワーカーはテスト結果を Datadog に個別に報告するため、異なるプロセスで実行されている同じモジュールのテストは、別々のモジュールイベントやスイートイベントを生成します。
 
-テストイベントの総数 (およびその正確性) は影響を受けません。個々のセッション、モジュール、またはスイートイベントは、同じ `pytest` の実行 (`pytest-forked` を使用) 内の他のイベントと結果が一致しない場合があります。
+テストイベントの総数（およびその正確性）は影響を受けません。個々のセッション、モジュール、またはスイートのイベントは、同じ `pytest` 実行(`pytest-forked` を使用)内の他のイベントと結果が一致しない場合があります。
 
-### テストの実行順序{#test-ordering}
+### テストの順序{#test-ordering}
 
-テストの実行順序を変更するプラグイン ([`pytest-randomly`][3] など) は、複数のモジュールイベントまたはスイートイベントを生成する可能性があります。モジュールイベントやスイートイベントの継続時間と結果は、`pytest` が報告する結果と一致しない場合があります。
+テストの実行順序を変更するプラグイン ([`pytest-randomly`][3] など) は、複数のモジュールイベントやスイートイベントを作成する可能性があります。モジュールイベントやスイートイベントの継続時間や結果も、`pytest` によって報告される結果と一致しない場合があります。
 
-テストイベントの総数（およびその正確性）は影響を受けません。
+テストイベントの総数 (およびその正確性) に影響はありません。
 
 
 [1]: https://pypi.org/project/pytest-xdist/
@@ -479,16 +479,16 @@ Datadogは、テストセッション間の対応関係を確立するために�
 
 {{% tab "unittest" %}}
 
-場合によっては、`unittest` テストを並列実行すると、計測処理が正常に機能しなくなり、テストの最適化に影響する可能性があります。
+場合によっては、`unittest` テストを並列実行すると、インストルメンテーションが正常に機能しなくなり、テストの最適化に影響を与える可能性があります。
 
-Datadog では、テストの最適化への影響を防ぐため、同時に使用するプロセスを最大 1 つにすることを推奨します。
+Datadog では、テストの最適化への影響を防ぐため、一度に使用するプロセスを最大 1 つにすることを推奨します。
 
 {{% /tab %}}
 
 {{< /tabs >}}
 
 
-## 関連情報 {#further-reading}
+## 関連資料 {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
