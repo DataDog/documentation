@@ -877,3 +877,16 @@ entries:
       - UpdateSecurityFindingsAutomationSeverityModifierRule
       - UpdateSecurityFindingsAutomationTicketCreationRule
     title: Mark security findings automation rule endpoints as stable
+  - change_type: added
+    date: '2026-12-22'
+    link: https://github.com/DataDog/documentation/pull/43255
+    operations:
+      - CreateSignalGroupingStrategy
+      - DeleteSignalGroupingStrategy
+      - DeleteSignalGroupingStrategyConfiguration
+      - GetSignalGroupingStrategy
+      - GetSignalGroupingStrategyConfiguration
+      - ListSignalGroupingStrategies
+      - UpdateSignalGroupingStrategy
+      - UpdateSignalGroupingStrategyConfiguration
+    title: Add signal grouping strategy and configuration endpoints
