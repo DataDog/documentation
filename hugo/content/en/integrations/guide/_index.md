@@ -37,6 +37,7 @@ cascade:
     {{< nextlink href="integrations/guide/microsoft_teams_migrate_legacy_connectors" tag=" Microsoft Teams" >}}Migrate from Office 365 Connectors in Microsoft Teams{{< /nextlink >}}
     {{< nextlink href="integrations/guide/slack-actions" tag=" Slack" >}}Slack Actions for Incidents, On-Call, Monitors, Dashboards, Workflows, and Accounts{{< /nextlink >}}
     {{< nextlink href="integrations/guide/slack-message-storage" tag=" Slack" >}}Slack Message Storage{{< /nextlink >}}
+    {{< nextlink href="integrations/guide/databricks-apps" tag=" Databricks" >}}Instrument Databricks Apps with OpenTelemetry{{< /nextlink >}}
 {{< /header-list >}}
 
 {{< header-list header="AWS guides" >}}

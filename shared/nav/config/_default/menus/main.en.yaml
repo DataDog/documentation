@@ -1140,11 +1140,6 @@ menu:
       parent: otel_guides
       weight: 1001
       identifier: otel_guides_otlp_delta_temporality
-    - name: Instrument Databricks Apps
-      url: /opentelemetry/guide/instrument_databricks_apps
-      parent: otel_guides
-      weight: 1002
-      identifier: otel_guides_instrument_databricks_apps
     - name: Instrument Unsupported Runtimes
       url: /opentelemetry/guide/instrument_unsupported_runtimes
       parent: otel_guides

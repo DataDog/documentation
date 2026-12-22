@@ -13,7 +13,7 @@ further_reading:
     - link: "https://www.datadoghq.com/blog/databricks-serverless-jobs-datadog/"
       tag: "Blog"
       text: "Detect issues and optimize spend with Databricks serverless job monitoring"
-    - link: "/opentelemetry/guide/instrument_databricks_apps/"
+    - link: "/integrations/guide/databricks-apps/"
       tag: "Guide"
       text: "Instrument Databricks Apps with OpenTelemetry"
 ---

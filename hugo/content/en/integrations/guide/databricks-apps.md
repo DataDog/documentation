@@ -2,6 +2,12 @@
 title: Instrument Databricks Apps with OpenTelemetry
 description: Instrument a Databricks App with the OpenTelemetry SDK to export traces, logs, and metrics over HTTPS to the Datadog OTLP intake endpoints.
 further_reading:
+- link: "/integrations/databricks/"
+  tag: "Documentation"
+  text: "Databricks Integration"
+- link: "/data_observability/jobs_monitoring/databricks/"
+  tag: "Documentation"
+  text: "Data Observability: Jobs Monitoring for Databricks"
 - link: "/opentelemetry/setup/otlp_ingest/"
   tag: "Documentation"
   text: "Datadog OTLP Intake Endpoint"
@@ -14,9 +20,6 @@ further_reading:
 - link: "/logs/log_configuration/indexes/"
   tag: "Documentation"
   text: "Log Indexes"
-- link: "/getting_started/site/"
-  tag: "Documentation"
-  text: "Datadog Sites"
 ---
 
 ## Overview
@@ -28,7 +31,7 @@ Databricks Apps run in Databricks-managed serverless containers that do not supp
 - **Metrics**: {{< region-param key="otlp_metrics_endpoint" code="true" >}}
 
 <div class="alert alert-info">
-This guide follows the <strong>Custom</strong> <a href="/opentelemetry/compatibility/#support-levels">support level</a> and uses the upstream OpenTelemetry Python SDK with Datadog's direct OTLP intake endpoints. Leave Databricks built-in app telemetry disabled unless you explicitly configure dual export, because enabling it sets <code>OTEL_EXPORTER_OTLP_ENDPOINT</code> to a local gRPC endpoint.
+Leave Databricks built-in app telemetry disabled unless you explicitly configure dual export, because enabling it sets <code>OTEL_EXPORTER_OTLP_ENDPOINT</code> to a local gRPC endpoint.
 </div>
 
 ## Prerequisites
