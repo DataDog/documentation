@@ -162907,9 +162907,11 @@ components:
           - attributes:
               group_bys:
                 - key: client_service
-                  value: example-service
+                  value:
+                    - example-service
                 - key: network.dns_query
-                  value: example.com
+                  value:
+                    - example.com
               metrics:
                 - key: dns_total_requests
                   value: 100
@@ -162972,8 +162974,11 @@ components:
           description: The group by key.
           type: string
         value:
-          description: The group by value.
-          type: string
+          description: The values for the group by key.
+          items:
+            description: A group-by value.
+            type: string
+          type: array
       type: object
     SingleAggregatedDnsResponseDataAttributesMetricsItems:
       description: Metrics associated with an aggregated DNS flow.
@@ -264344,9 +264349,11 @@ paths:
                       - attributes:
                           group_bys:
                             - key: client_service
-                              value: test-service
+                              value:
+                                - test-service
                             - key: network.dns_query
-                              value: example.com
+                              value:
+                                - example.com
                           metrics:
                             - key: dns_total_requests
                               value: 100
