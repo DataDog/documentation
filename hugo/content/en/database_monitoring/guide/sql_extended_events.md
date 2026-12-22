@@ -46,6 +46,9 @@ Supported Agent versions
 : 7.67.0+
 
 ## Setup
+
+The `sqlserver.context_info` action lets Datadog link events to APM traces from tracers that set `CONTEXT_INFO`; to add it to existing sessions, recreate them or drop and re-add each event, because an event's actions can't be changed in place.
+
 {{< tabs >}}
 {{% tab "Non-Azure SQL Server" %}}
 
@@ -69,7 +72,8 @@ ADD EVENT sqlserver.rpc_completed ( -- capture remote procedure call completions
         sqlserver.client_app_name,
         sqlserver.client_hostname,
         sqlserver.session_id,
-        sqlserver.request_id
+        sqlserver.request_id,
+        sqlserver.context_info
     )
     WHERE (
         duration > 1000000 AND -- in microseconds, limit to queries with duration greater than 1 second
@@ -84,7 +88,8 @@ ADD EVENT sqlserver.sql_batch_completed( -- capture batch completions
         sqlserver.client_app_name,
         sqlserver.client_hostname,
         sqlserver.session_id,
-        sqlserver.request_id
+        sqlserver.request_id,
+        sqlserver.context_info
     )
     WHERE (
         duration > 1000000 AND -- in microseconds, limit to queries with duration greater than 1 second
@@ -100,7 +105,8 @@ ADD EVENT sqlserver.module_end( -- capture stored procedure completions
         sqlserver.client_app_name,
         sqlserver.client_hostname,
         sqlserver.session_id,
-        sqlserver.request_id
+        sqlserver.request_id,
+        sqlserver.context_info
     )
     WHERE (
         duration > 1000000 AND -- in microseconds, limit to queries with duration greater than 1 second
@@ -142,7 +148,8 @@ ADD EVENT sqlserver.error_reported(
         sqlserver.client_app_name,
         sqlserver.client_hostname,
         sqlserver.session_id,
-        sqlserver.request_id
+        sqlserver.request_id,
+        sqlserver.context_info
     )
     WHERE severity >= 11
 ),
@@ -154,7 +161,8 @@ ADD EVENT sqlserver.attention(
         sqlserver.client_app_name,
         sqlserver.client_hostname,
         sqlserver.session_id,
-        sqlserver.request_id
+        sqlserver.request_id,
+        sqlserver.context_info
     )
 )
 ADD TARGET package0.ring_buffer -- do not change, datadog is only configured to read from ring buffer at this time
@@ -221,7 +229,8 @@ ADD EVENT sqlserver.rpc_completed ( -- capture remote procedure call completions
         sqlserver.client_app_name,
         sqlserver.client_hostname,
         sqlserver.session_id,
-        sqlserver.request_id
+        sqlserver.request_id,
+        sqlserver.context_info
     )
     WHERE (
         duration > 1000000 AND -- in microseconds, limit to queries with duration greater than 1 second
@@ -236,7 +245,8 @@ ADD EVENT sqlserver.sql_batch_completed( -- capture batch completions
         sqlserver.client_app_name,
         sqlserver.client_hostname,
         sqlserver.session_id,
-        sqlserver.request_id
+        sqlserver.request_id,
+        sqlserver.context_info
     )
     WHERE (
         duration > 1000000 AND -- in microseconds, limit to queries with duration greater than 1 second
@@ -252,7 +262,8 @@ ADD EVENT sqlserver.module_end( -- capture stored procedure completions
         sqlserver.client_app_name,
         sqlserver.client_hostname,
         sqlserver.session_id,
-        sqlserver.request_id
+        sqlserver.request_id,
+        sqlserver.context_info
     )
     WHERE (
         duration > 1000000 AND -- in microseconds, limit to queries with duration greater than 1 second
@@ -294,7 +305,8 @@ ADD EVENT sqlserver.error_reported(
         sqlserver.client_app_name,
         sqlserver.client_hostname,
         sqlserver.session_id,
-        sqlserver.request_id
+        sqlserver.request_id,
+        sqlserver.context_info
     )
     WHERE severity >= 11
 ),
@@ -306,7 +318,8 @@ ADD EVENT sqlserver.attention(
         sqlserver.client_app_name,
         sqlserver.client_hostname,
         sqlserver.session_id,
-        sqlserver.request_id
+        sqlserver.request_id,
+        sqlserver.context_info
     )
 )
 ADD TARGET package0.ring_buffer -- do not change, datadog is only configured to read from ring buffer at this time
