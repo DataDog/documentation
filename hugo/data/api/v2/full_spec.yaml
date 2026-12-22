@@ -2430,7 +2430,7 @@ components:
         type: string
     ResourceID:
       description: |-
-        Identifier, formatted as `type:id`. Supported types: `ai-gateway-provider`, `ai-gateway-route`, `ai-gateway-capture-override`, `ai-gateway-budget`, `ai-gateway-rate-limit`, `dashboard`, `integration-service`, `integration-webhook`, `notebook`, `powerpack`, `reference-table`, `security-rule`, `slo`, `synthetics-global-variable`, `synthetics-test`, `synthetics-private-location`, `monitor`, `workflow`, `app-builder-app`, `connection`, `connection-group`, `rum-application`, `cross-org-connection`, `spreadsheet`, `on-call-schedule`, `on-call-escalation-policy`, `on-call-team-routing-rules`, `logs-pipeline`, `case-management-project`, `monitor-notification-rule`, `status-page`, `feature-flag`, `feature-flag-environment`, `network-path-config`.
+        Identifier, formatted as `type:id`. Supported types: `ai-gateway-provider`, `ai-gateway-route`, `ai-gateway-capture-override`, `ai-gateway-budget`, `ai-gateway-rate-limit`, `ai-gateway-guardrail-binding`, `dashboard`, `integration-service`, `integration-webhook`, `notebook`, `powerpack`, `reference-table`, `security-rule`, `slo`, `synthetics-global-variable`, `synthetics-test`, `synthetics-private-location`, `monitor`, `workflow`, `app-builder-app`, `connection`, `connection-group`, `rum-application`, `cross-org-connection`, `spreadsheet`, `on-call-schedule`, `on-call-escalation-policy`, `on-call-team-routing-rules`, `logs-pipeline`, `case-management-project`, `monitor-notification-rule`, `status-page`, `feature-flag`, `feature-flag-environment`, `network-path-config`.
       example: "dashboard:abc-def-ghi"
       in: path
       name: resource_id
@@ -279329,8 +279329,8 @@ paths:
     delete:
       description: |-
         Deletes the restriction policy associated with a specified resource.
-        For AI Gateway provider, route, capture override, budget, and rate limit policies, requires `ai_gateway_config_write` and standard restriction-policy authorization.
-        Deleting a provider, route, capture override, budget, or rate limit policy restores normal unrestricted defaults.
+        For AI Gateway provider, route, capture override, budget, rate limit, and guardrail binding policies, requires `ai_gateway_config_write` and standard restriction-policy authorization.
+        Deleting a provider, route, capture override, budget, rate limit, or guardrail binding policy restores normal unrestricted defaults.
       operationId: DeleteRestrictionPolicy
       parameters:
         - $ref: "#/components/parameters/ResourceID"
@@ -279357,7 +279357,7 @@ paths:
     get:
       description: |-
         Retrieves the restriction policy associated with a specified resource.
-        For AI Gateway provider, route, capture override, budget, and rate limit policies, requires `ai_gateway_config_read`.
+        For AI Gateway provider, route, capture override, budget, rate limit, and guardrail binding policies, requires `ai_gateway_config_read`.
       operationId: GetRestrictionPolicy
       parameters:
         - $ref: "#/components/parameters/ResourceID"
@@ -279407,6 +279407,7 @@ paths:
         - AI Gateway Capture Overrides: `ai-gateway-capture-override`
         - AI Gateway Budgets: `ai-gateway-budget`
         - AI Gateway Rate Limits: `ai-gateway-rate-limit`
+        - AI Gateway Guardrail Bindings: `ai-gateway-guardrail-binding`
         - Dashboards: `dashboard`
         - Integration Services: `integration-service`
         - Integration Webhooks: `integration-webhook`
@@ -279440,14 +279441,16 @@ paths:
         AI Gateway provider policies control configuration and inherited model/catalog/pricing visibility. Route policies control route configuration and identifying nested references.
         Rate limit policies use the rate limit UUID as the resource ID. Viewers can read the rate limit and its counters.
         Editors can also update or archive it. Rate limits apply to matching inference traffic regardless of management access.
+        Guardrail binding policies use the stable binding ID as the resource ID and control access to individual bindings.
+        Binding editors can change enforcement settings even if the attached route or AI Guard policy is restricted.
         Capture override policies control who can view and edit override configuration. Hidden overrides remain effective for traffic.
         Budget policies control management visibility and mutations, including inherited current-period and instance actions.
         Hidden budgets still limit requests and contribute to complete organization spend. Archiving retains their restriction policies.
-        The editor relation includes View. Providers, routes, capture overrides, budgets, and rate limits have no Run relation; restriction policies don't affect inference.
-        Reading provider, route, capture override, budget, or rate limit policies requires `ai_gateway_config_read`. Updating or deleting them requires
+        The editor relation includes View. Providers, routes, capture overrides, budgets, rate limits, and guardrail bindings have no Run relation; restriction policies don't affect inference.
+        Reading provider, route, capture override, budget, rate limit, or guardrail binding policies requires `ai_gateway_config_read`. Updating or deleting them requires
         `ai_gateway_config_write` and follows standard restriction-policy authorization, including
         administrator recovery and self-lockout checks.
-        Providers, routes, capture overrides, budgets, and rate limits without a restriction policy retain the normal unrestricted defaults.
+        Providers, routes, capture overrides, budgets, rate limits, and guardrail bindings without a restriction policy retain the normal unrestricted defaults.
 
         #### Supported relations for resources
         Resource Type               | Supported Relations
@@ -279457,6 +279460,7 @@ paths:
         AI Gateway Capture Overrides | `viewer`, `editor`
         AI Gateway Budgets          | `viewer`, `editor`
         AI Gateway Rate Limits      | `viewer`, `editor`
+        AI Gateway Guardrail Bindings | `viewer`, `editor`
         Dashboards                  | `viewer`, `editor`
         Integration Services        | `viewer`, `editor`
         Integration Webhooks        | `viewer`, `editor`
