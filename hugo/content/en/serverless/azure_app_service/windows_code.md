@@ -967,7 +967,7 @@ To reduce how often this happens:
 
 - Upgrade to extension version 3.58.000 or later. This version shortens the step, but the step can still time out under heavy CPU load.
 - Scale up the App Service plan, or move CPU-intensive apps to a separate plan.
-- Set the experimental App Setting `DD_AAS_DOTNET_ONE_STEP_XDT_ENABLED=true`, then uninstall and reinstall extension version 3.58.000 or later so the setting takes effect. This setting shortens the step further. If other site extensions lose their settings after you enable it, remove the setting and reinstall the extension.
+- Set the experimental App Setting `DD_AAS_DOTNET_ONE_STEP_XDT_ENABLED=true`, then uninstall and reinstall extension version 3.58.000 or later. This setting shortens the step further. Note that this setting may not interact well with other Azure extensions or changes to Azure's underlying runtimes, and it will remain experimental for this reason.
 
 If an app is already affected, restart it when CPU capacity is available. A restart applies the settings again. To find affected apps, create a [metric monitor][7] that alerts when an app's trace metrics (e.g. `trace.aspnet_core.request.hits`) drop to zero while `azure.app_services.requests` still reports traffic.
 

@@ -449,7 +449,7 @@ Still need help? Contact [Datadog support][4].
 
 ### Function App fails to start or starts slowly on a small plan
 
-If your Function App fails to start and logs `Exceeded language worker restart retry count`, the app might have exceeded the Functions host's fixed 60-second worker startup limit. Despite the message, no retries happen.
+If your Function App fails to start and logs `Exceeded language worker restart retry count`, the app might have exceeded the Functions host's fixed 60-second worker startup limit. Despite the message, no retries happen. 
 
 On 1-vCPU Windows plans, such as S1 or B1, the extension adds roughly 15-20 seconds to Functions host startup, and `DD_TRACE_DEBUG=true` adds roughly another 15-20 seconds. This overhead is in addition to your app's own startup time, so apps that already start slowly are more likely to exceed the limit.
 
@@ -461,9 +461,21 @@ To reduce startup time:
 
 If the app still fails to start, contact [Datadog support][4].
 
-### Function App stops sending traces after a restart or instance move
+### Function App starts normally, but does not send traces or metrics
 
-If your Function App keeps running but stops sending traces and Datadog logs, the app might have started without the Datadog extension's settings. This can happen after a restart, scale operation, or instance move. Unlike the `Exceeded language worker restart retry count` failure, the app starts normally. To reduce how often this happens, upgrade to extension version 3.58.000 or later. For how to confirm the cause and other options, see the Azure App Service Windows page: [App stops sending traces and logs after a restart or instance move][7].
+An Azure restart, a scale up and down, or an instance move can sometimes lead to losing instance settings if they occur under high memory and CPU pressure. Unlike the `Exceeded language worker restart retry count` failure, the app starts normally, but without settings necessary to instrumentation. This is an issue within the Azure extension installation process, generally occuring 60 seconds into the process. Azure doesn't retry and doesn't report an error in this case.
+
+To check whether this happened, download the transform logs from `%HOME%\LogFiles\Transform` in Kudu. The files are named by instance and start time. A completed log ends with `sandboxproc.exe complete successfully`. If a log ends about 60 seconds after it starts without that line, the settings weren't applied, even if the log includes `Successful ... site extension transform`.
+
+To reduce how often this happens:
+
+- Upgrade to extension version 3.58.000 or later. This version shortens the installation step, but can still time out under heavy CPU load.
+- Scale up the plan, or move CPU-intensive apps to a separate plan.
+- Set the experimental App Setting `DD_AAS_DOTNET_ONE_STEP_XDT_ENABLED=true`, then uninstall and reinstall extension version 3.58.000 or later. This setting shortens the step further. Note that this setting may not interact well with other Azure extensions or changes to Azure's underlying runtimes, and it will remain experimental for this reason.
+
+If an app is already affected, restart it when CPU capacity is available. A restart applies the settings again. To find affected apps, create a [metric monitor][7] that alerts when an app's trace metrics drop to zero while Azure still reports traffic for the app.
+
+If the app still doesn't send traces, contact [Datadog support][4].
 
 [1]: /serverless/azure_functions/
 [2]: /integrations/azure/
@@ -471,5 +483,5 @@ If your Function App keeps running but stops sending traces and Datadog logs, th
 [4]: /help
 [5]: /metrics/custom_metrics/
 [6]: /logs/log_collection/csharp/#agentless-logging-with-apm
-[7]: /serverless/azure_app_service/windows_code/#app-stops-sending-traces-and-logs-after-a-restart-or-instance-move
+[7]: /monitors/types/metric/
 [dogstatsd]: /extend/dogstatsd/
