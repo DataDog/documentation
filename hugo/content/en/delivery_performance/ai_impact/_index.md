@@ -34,7 +34,7 @@ AI Impact is available to all Datadog customers in Preview.
 
 AI Impact measures how AI coding tools affect your software delivery performance. Engineering leaders can compare outcomes for work that involves AI tools against other work, and compare tools against each other to guide adoption and standardization decisions. Break down impact by repository, team, service, and more.
 
-<div class="alert alert-info">AI Impact shows correlation, not causation. Differences in outcomes compare work that involves AI tools with other work, and do not prove that an AI tool caused them.</div>
+<div class="alert alert-info">AI Impact shows correlation, not causation. A difference in outcomes between work that involves AI tools and other work does not prove that an AI tool caused the difference.</div>
 
 ## Getting started
 
@@ -42,7 +42,7 @@ Datadog detects some AI activity automatically after [DORA Metrics][1] is set up
 
 ## Coding Agents
 
-The {{< ui >}}Coding Agents{{< /ui >}} view covers coding assistants, which help a developer write code, and autonomous agents, which create pull requests (PRs) on their own. It shows how widely each tool is adopted and compares the impact of the tools on your delivery outcomes. The same impact metrics apply to both coding assistants and autonomous agents. Group results by a dimension such as AI tools, LLM models, teams, or repositories.
+The {{< ui >}}Coding Agents{{< /ui >}} view covers coding assistants, which help a developer write code, and autonomous agents, which create pull requests (PRs) on their own. It shows how widely each tool is adopted and compares the impact of the tools on your delivery outcomes. The same impact metrics apply to both coding assistants and autonomous agents. Group results by a dimension such as AI tools, LLMs, teams, or repositories.
 
 {{< img src="/delivery_performance/ai_impact/coding-agents.png" alt="Coding Agents view showing the impact of coding assistants and autonomous agents" >}}
 
@@ -58,9 +58,9 @@ Impact metrics compare PRs, deployments, and authors that involve AI with those 
 | Change Failure Rate | Failure rate weighted by the proportion of AI-assisted commits in each deployment, compared to the weighted rate for non-assisted commits. For example, if a failed deployment has 3 out of 10 commits assisted by AI, only 30% of that failure is attributed to AI. |
 | Recovery Time | Median recovery time of failed deployments containing AI-assisted commits compared to deployments without. |
 | PR Size (GitHub only) | Average lines changed per PR for AI-assisted PRs compared to non-assisted PRs. |
-| CI Failure Rate | CI job failures for AI-assisted PRs compared to non-assisted PRs. Requires CI Visibility. |
+| CI Failure Rate | Percentage of CI jobs that fail for AI-assisted PRs compared to non-assisted PRs. Requires CI Visibility. |
 | Time CI Broken | Total time CI remained in a failing state across the commits of AI-assisted PRs compared to non-assisted PRs. Requires CI Visibility. |
-| New Flaky Test Rate | New flaky tests introduced on at least one commit per AI-assisted PR compared to non-assisted PRs. Requires Test Optimization. |
+| New Flaky Test Rate | Percentage of AI-assisted PRs that introduce at least one new flaky test compared to non-assisted PRs. Requires Test Optimization. |
 | Patch Coverage | Median percentage of changed lines covered by tests in AI-assisted PRs compared to non-assisted PRs. Requires Code Coverage. |
 
 For the fields that determine PR size, CI, and coverage metrics, see [Data Collected][4].
@@ -90,11 +90,11 @@ Impact metrics compare PRs reviewed by review agents with PRs that aren't review
 | Findings Addressed | The number and percentage of an agent's suggested changes that developers address. A suggestion counts as addressed when the code it points to changes afterward, which makes GitHub mark it as **Outdated**. | GitHub only |
 | Change Failure Rate | The change failure rate of PRs reviewed by review agents compared to PRs without review agents. | All providers |
 | Reviewer Comments | The average number of comments that human reviewers leave on PRs reviewed by review agents, compared to PRs without review agents. | GitHub only |
-| Review Time | The median time from PR ready to review to approval, compared to PRs without review agents. | All providers |
+| Review Time | The median time from when a PR is marked ready for review to when it's approved, compared to PRs without review agents. | All providers |
 
 ### How detection works for review agents
 
-Datadog automatically detects common review agents. On GitHub, a PR counts as reviewed when a review agent leaves a thumbs-up reaction on the PR or on a review comment, or leaves a review comment. On other supported source control management (SCM) systems, the agent must leave a review comment. To track a custom review agent, define a mapping rule that matches the author login of its review comments or GitHub reactions. See [Set up review agents][5].
+Datadog automatically detects common review agents. On GitHub, a PR counts as reviewed when a review agent leaves a thumbs-up reaction on the PR or on a review comment, or leaves a review comment. On other supported Git providers, the agent must leave a review comment. To track a custom review agent, define a mapping rule that matches the author login of its review comments or GitHub reactions. See [Set up review agents][5].
 
 ## Further Reading
 

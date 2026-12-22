@@ -170,4 +170,3 @@ To detect automation bot-authored commits and PRs, enable automatic bot detectio
 [10]: /ai_agents_console/setup/#option-3-forward-data-through-the-datadog-agent
 [11]: /api/latest/delivery-performance/send-ai-tool-user-activity/
 [12]: https://app.datadoghq.com/ci/settings/dora
-[13]: /delivery_performance/ai_impact/#review-agents
