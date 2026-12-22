@@ -29,6 +29,9 @@ further_reading:
   - link: "https://www.datadoghq.com/blog/dbm-supabase/"
     tag: "Blog"
     text: "Monitor and optimize Supabase query performance with Datadog Database Monitoring"
+  - link: "/byoc-apm/"
+    tag: "Documentation"
+    text: "BYOC for APM (Preview)"
   - link: "https://app.datadoghq.com/release-notes?category=APM"
     tag: "Release Notes"
     text: "Check out the latest Datadog APM releases! (App login required)"
@@ -79,6 +82,7 @@ Discover some ways Datadog APM can help support your use cases:
 | Monitor service health and performance of individual services. | Use the [service][26] and [resource pages][28] to assess service health by analyzing performance metrics, tracking deployments, and identifying problematic resources. |
 | Correlate traces with DBM, RUM, logs, synthetics, and profiles. | [Correlate APM Data with Other Telemetry][20] to give context to your data for more comprehensive analysis. |
 | Control how data flows into Datadog. | Use [Ingestion Controls][6] to adjust ingestion configuration and sampling rates by service and resource. Use [Retention filters][7] to choose which spans to retain for 15 days. |
+| Keep trace data in your own cloud account. | Use [BYOC for APM][31] (Preview) to run span ingestion, processing, and storage in your own cloud account. You investigate the spans in the Datadog APM UI. |
 
 ### Trace Explorer
 
@@ -127,7 +131,7 @@ For troubleshooting assistance, read the [APM Troubleshooting][29] guide.
 [7]: /tracing/trace_pipeline/trace_retention/#retention-filters
 [8]: /tracing/trace_pipeline/generate_metrics/
 [9]: /tracing/other_telemetry/connect_logs_and_traces/
-[10]: /real_user_monitoring/correlate_with_other_telemetry/apm
+[10]: /real_user_monitoring/enrich_rum_data/track_frontend_to_backend_traces/
 [11]: /synthetics/apm/
 [12]: /tracing/trace_explorer/#live-search-for-15-minutes
 [13]: /tracing/services/services_map/
@@ -148,3 +152,4 @@ For troubleshooting assistance, read the [APM Troubleshooting][29] guide.
 [28]: /tracing/services/resource_page/
 [29]: /tracing/troubleshooting/
 [30]: /tracing/dynamic_instrumentation/
+[31]: /byoc-apm/

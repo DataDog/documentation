@@ -157,12 +157,14 @@ The walkthrough below highlights the parts of the configuration that are specifi
 1. In the {{< ui >}}User{{< /ui >}} message, write the prompt that injects trace data using `{{spans...}}` paths. The autocomplete dropdown adapts to trace scope and lists every field available on the selected sample trace. The `{{span_input}}` and `{{span_output}}` aliases are not available in trace scope—reference span data through the `spans` array instead. Common patterns:
 
    ```
-   {{spans}}                                         # JSON of every span in the trace
-   {{spans[0].meta.input.value}}                     # First span only
-   {{spans[*].name}}                                 # All span names, joined with newlines
-   {{spans[name:my-span].meta.input.value}}          # Filter spans by attribute
-   {{spans[meta.span.kind:llm].meta.output.value}}   # All LLM-kind spans' outputs
-   {{*}}                                             # Entire trace payload as JSON
+   {{spans}}                                                                        # JSON of every span in the trace
+   {{spans[0].meta.input.value}}                                                    # First span only
+   {{spans[*].name}}                                                                # All span names, joined with newlines
+   {{spans[name:my-span].meta.input.value}}                                         # Filter spans by attribute
+   {{spans[meta.span.kind:llm].meta.output.value}}                                  # All LLM-kind spans' outputs
+   {{spans[meta.span.kind:tool].(name,status,meta.input,meta.output,meta.error)}}   # Paired fields per tool span
+   {{spans[meta.span.kind:tool].(-meta.metadata)}}                                  # Tool spans without metadata
+   {{*}}                                                                            # Entire trace payload as JSON
    ```
 
    See [Prompt Templating][3] for the full reference.

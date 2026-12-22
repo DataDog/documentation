@@ -50,6 +50,8 @@ To use private locations for [Continuous Testing tests][23], you need v1.27.0 or
 
 Private locations are Docker containers that you can install anywhere inside your private network. You can access the [private location worker image][101] on Docker hub. It can run on a Linux-based OS or Windows OS if the [Docker engine][102] is available on your host and can run in Linux containers mode.**\***
 
+You can also run the private location worker with Podman. See the **Podman** tab in [Install your private location](#install-your-private-location).
+
 {{< site-region region="gov,gov2" >}}
 
 If you require FIPS support, use the [FIPS compliant image][26] on Docker hub.
@@ -155,9 +157,13 @@ If the traffic between your private location and Datadog has to go through a pro
 
 #### Blocking reserved IPs
 
-New private locations block the reserved IP ranges by default ([IPv4 address registry][6] and [IPv6 address registry][7]). To disable the block, turn off {{< ui >}}Block reserved IPs{{< /ui >}} or set `enableDefaultBlockedIpRanges` to `false` in your configuration file.
+New private locations block the reserved IP ranges by default ([IPv4 address registry][6] and [IPv6 address registry][7]). Tests can't reach endpoints in these ranges unless you allow them.
+
+<div class="alert alert-info">In worker version 1.76.0 and later, the worker blocks reserved IP ranges by default for all private locations, not only new ones. This default applies if no configuration file, environment variable, or command-line option sets <code>enableDefaultBlockedIpRanges</code>.</div>
 
 Some of the endpoints you want to test might be in the blocked reserved IP ranges. To allow access to them, add their IPs, CIDRs, or domain names. This adds the associated `allowedIPRanges` parameters to your generated configuration file. You can also enter domain names in the {{< ui >}}Allowed domain names{{< /ui >}} input to add the associated `allowedDomainNames` parameter. Domain names match the full hostname and support the `*` wildcard (for example, `*.example.com`). Requests to an allowed domain name bypass the reserved IP block.
+
+To disable the block entirely, turn off {{< ui >}}Block reserved IPs{{< /ui >}} or set `enableDefaultBlockedIpRanges` to `false` in your configuration file. Datadog doesn't recommend this, because tests can then reach all reserved IP ranges. Instead, allow only the addresses that your tests need.
 
 For recommended egress settings and examples, see [Private Location Network Security Hardening][35].
 
@@ -172,6 +178,8 @@ After adding the appropriate options to your private location configuration file
 Datadog does not store your secrets, so store them locally before clicking {{< ui >}}View Installation Instructions{{< /ui >}}.
 
 **Note:** You need to be able to reference these secrets again if you decide to add more workers or install workers on another host.
+
+To install the worker, see [Install your private location](#install-your-private-location). The section has steps for Docker, Podman, Kubernetes, Amazon ECS, AWS Fargate, Amazon EKS, and Windows.
 
 ### Install your private location
 
@@ -220,18 +228,46 @@ This command starts a Docker container and makes your private location ready to 
 {{< /tab >}}
 
 {{% tab "Podman" %}}
-The Podman configuration is very similar to Docker, however, you must set `NET_RAW` as an additional capability to support ICMP tests.
 
-1. Run `sysctl -w "net.ipv4.ping_group_range = 0 2147483647"` from the host where the container runs.
-2. Run this command to boot your private location worker by mounting your configuration file to the container. Ensure that your `<MY_WORKER_CONFIG_FILE_NAME>.json` file is accessible to mount to the container:
+The Podman setup is similar to Docker, with these differences:
+
+- To run ICMP tests, allow unprivileged ping on the host and add the `NET_RAW` capability.
+- Podman has no daemon. A restart policy restarts the worker if it stops, but not after the host restarts. To start the worker at boot, see step 3.
+
+These steps run the worker as a rootless container, which is the default when you run `podman` without `sudo`.
+
+1. Allow unprivileged ping on the host. Rootless containers send ICMP traffic through the host's ping sockets, so without this setting, ICMP tests report 100% packet loss:
 
    ```shell
-   podman run --cap-add=NET_RAW --rm -it -v $PWD/<MY_WORKER_CONFIG_FILE_NAME>.json:/etc/datadog/synthetics-check-runner.json gcr.io/datadoghq/synthetics-private-location-worker:latest
+   sudo sysctl -w "net.ipv4.ping_group_range=0 2147483647"
    ```
 
-   If you have configured blocked reserved IP addresses, add the `NET_ADMIN` Linux capabilities to your private location container.
+   This setting resets when the host restarts. To keep it, add it to a file in `/etc/sysctl.d/`:
 
-This command starts a Podman container and makes your private location ready to run tests. Datadog recommends running the container in detached mode with proper restart policy.
+   ```shell
+   echo "net.ipv4.ping_group_range=0 2147483647" | sudo tee /etc/sysctl.d/99-synthetics-ping.conf
+   ```
+
+2. Run this command to start your private location worker in detached mode, with your configuration file mounted to the container. Replace `$PWD` with the directory that contains your `<MY_WORKER_CONFIG_FILE_NAME>.json` file. Keep the path after the colon, `/etc/datadog/synthetics-check-runner.json`, as shown:
+
+   ```shell
+   podman run -d --restart always --cap-add=NET_RAW -v $PWD/<MY_WORKER_CONFIG_FILE_NAME>.json:/etc/datadog/synthetics-check-runner.json gcr.io/datadoghq/synthetics-private-location-worker:latest
+   ```
+
+   - If you block reserved IP addresses, also add `--cap-add=NET_ADMIN`.
+   - On hosts with SELinux in enforcing mode, such as Fedora or RHEL, add `:Z` to the end of the volume mount. This lets the container read the configuration file.
+
+3. To start the worker when the host restarts, enable the user-level `podman-restart` service. This service starts containers that use the `always` restart policy. Also enable lingering, so your user's services start at boot without a login session:
+
+   ```shell
+   systemctl --user enable podman-restart.service
+   sudo loginctl enable-linger $USER
+   ```
+
+   On Podman 4.4 and later, you can use a Quadlet file instead to run the worker as a systemd service. For more information, see the [Podman Quadlet documentation][101].
+
+[101]: https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html
+
 {{< /tab >}}
 
 {{% tab "Kubernetes Deployment" %}}
@@ -291,6 +327,13 @@ For OpenShift, run the private location with the `anyuid` SCC. This is required 
 
 {{% tab "Helm Chart" %}}
 
+The [Datadog Synthetic Monitoring Private Location Helm chart][2] supports two deployment modes:
+
+- **Standard (single-container)**: Runs all worker processes in one container and uses `iptables` (`NET_ADMIN`) for reserved IP blocking.
+- **Non-root (multi-container)**: Runs separate non-root containers in one pod without `sudo`, `NET_ADMIN`, or `allowPrivilegeEscalation`. Firewall rules are enforced with a Kubernetes NetworkPolicy.
+
+#### Standard (single-container)
+
 You can set environment variables in your configuration parameters that point to secrets you have already configured. To create environment variables with secrets, see the [Kubernetes documentation][3].
 
 Alternatively:
@@ -308,13 +351,28 @@ Alternatively:
     helm install <RELEASE_NAME> datadog/synthetics-private-location --set-file configFile=<MY_WORKER_CONFIG_FILE_NAME>.json
     ```
 
-**Note**: Configuration files generated for new private locations block reserved IPs by default. When reserved IP blocking is enabled, add the NET_ADMIN [Linux capabilities][26] to your private location container.
+**Note**: Configuration files generated for new private locations block reserved IPs by default. In single-container mode, add the `NET_ADMIN` [Linux capability][26] to your private location container when reserved IP blocking is enabled.
 
-In multi-container mode, the Helm chart creates a Kubernetes NetworkPolicy by default. To disable it, set `multiContainer.networkPolicy.create` to `false`.
+#### Non-root (multi-container)
+
+Set `multiContainer.enabled=true` to run `worker`, `deno-executor`, `browser-pool`, and `traceroute-server` as separate containers in one pod. None of these containers use `sudo`, `NET_ADMIN`, or `allowPrivilegeEscalation`. This mode works on clusters that enforce `allowPrivilegeEscalation: false` and `readOnlyRootFilesystem: true`.
+
+This mode requires private location worker image version 1.75.0 or later and Helm chart version 1.1.0 or later.
+
+For setup instructions and configuration details, see the Helm chart README:
+
+- [Multi-container deployment][36]: Installation steps, browser-pool Secret setup, and `restricted` Pod Security Standard configuration.
+- [Firewall changes][37]: Kubernetes NetworkPolicy behavior and YAML examples.
+- [OpenShift][38]: SecurityContextConstraints (SCC), fixed non-root UIDs, and OpenShift DNS port `5353` configuration.
+- [Chart values][39]: Full Helm chart values reference.
 
 [2]: https://github.com/DataDog/helm-charts/tree/main/charts/synthetics-private-location
 [3]: https://kubernetes.io/docs/tasks/inject-data-application/distribute-credentials-secure/#define-container-environment-variables-using-secret-data
 [26]: https://docs.docker.com/engine/containers/run/#runtime-privilege-and-linux-capabilities
+[36]: https://github.com/DataDog/helm-charts/tree/main/charts/synthetics-private-location#multi-container-deployment
+[37]: https://github.com/DataDog/helm-charts/tree/main/charts/synthetics-private-location#firewall-changes
+[38]: https://github.com/DataDog/helm-charts/tree/main/charts/synthetics-private-location#openshift
+[39]: https://github.com/DataDog/helm-charts/tree/main/charts/synthetics-private-location#values
 
 {{< /tab >}}
 
@@ -971,7 +1029,7 @@ For more information, see [Private Location Monitoring][19].
 
 By default, only users with the Datadog Admin Role can create private locations, delete private locations, and access private location installation guidelines.
 
-Users with the [Datadog Admin and Datadog Standard roles][20] can view private locations, search for private locations, and assign Synthetic tests to private locations. Grant access to the [**Private Locations** page][22] by upgrading your user to one of these two [default roles][19].
+Users with the [Datadog Admin and Datadog Standard roles][40] can view private locations, search for private locations, and assign Synthetic tests to private locations. Grant access to the [**Private Locations** page][22] by upgrading your user to one of these two [default roles][40].
 
 If you are using the [custom role feature][21], add your user to a custom role that includes `synthetics_private_location_read` and `synthetics_private_location_write` permissions.
 
@@ -1017,7 +1075,6 @@ Restricting a Private Location may limit other users from adding it to a test or
 [17]: /synthetics/metrics/
 [18]: /synthetics/private_locations/dimensioning
 [19]: /synthetics/private_locations/monitoring
-[20]: /account_management/rbac/permissions
 [21]: /account_management/rbac#custom-roles
 [22]: https://app.datadoghq.com/synthetics/settings/private-locations
 [23]: /continuous_testing/cicd_integrations/configuration
@@ -1034,3 +1091,4 @@ Restricting a Private Location may limit other users from adding it to a test or
 [34]: https://ddsynthetics-windows.s3.amazonaws.com/datadog-synthetics-worker-{{< synthetics-worker-version "synthetics-windows-pl" >}}.amd64.msi
 
 [35]: /synthetics/platform/private_locations/network_security/
+[40]: /account_management/rbac/#datadog-default-roles

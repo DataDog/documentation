@@ -1,70 +1,70 @@
 ---
-description: サンプリングルールとフィルタリングを使用してトレースから不要なリソース (健全性チェックなど) を除外し、ノイズを減らし、コストを管理する方法を説明します。
-title: APM で不要なリソースを無視する
+description: サンプリングルールとフィルタリングを使用して、ヘルスチェックなどの不要なリソースをトレースから除外する方法を学び、ノイズを減らしてコストを管理します。
+title: APM での不要なリソースの無視
 ---
-サービスでは、トレースから除外したいトラフィック (たとえば、健全性チェック) があるエンドポイントを扱うことがよくあります。このガイドでは、そのトラフィックを除外するために以下のアプローチを説明します。
+サービスでは、トラフィックをトレースしたくないエンドポイント (ヘルスチェックなど) を扱うことがよくあります。このガイドでは、そのようなトラフィックを除外するための以下の方法について説明します。
 
-- **サンプリング**: トレースメトリクスにリクエストを表示させたいものの、トレースの取り込み量を減らしたい場合に使用します。
-- **Datadog Agent でのフィルタリング**: Agent に報告するすべてのサービスで、リクエストを完全に除外するために使用します (トレースメトリクスからも除外します)。
-- **トレーサーの構成**: フィルタリングロジックをサービスごとに適用する必要がある場合や、アプリケーション固有のコンテキストに依存する場合 (たとえば、リクエスト属性やランタイム状態) に使用します。
+- **サンプリング**: リクエストをトレースメトリクスで表示したまま、トレースのインジェスト量を削減したい場合に使用します。
+- **Datadog Agent でのフィルタリング**: Agent に報告するすべてのサービスで、リクエストを完全に (トレースメトリクスからも) 除外する場合に使用します。
+- **トレーサー設定**: フィルタリングロジックをサービスごとに適用する必要がある場合、またはアプリケーション固有のコンテキスト (リクエスト属性やランタイム状態など) に依存する場合に使用します。
 
-どのオプションがユーザーのユースケースに最も適しているか判断にお困りの場合は、[Datadog サポート][1] にご連絡ください。
+どのオプションがユースケースに最適か判断するためにサポートが必要な場合は、[Datadogサポート][1]までお問い合わせください。
 
 ## サンプリング {#sampling}
 
-トレースメトリクスにスパンを含めたいものの、トレースから除外したい場合は、サンプリングルールを使用します。サンプリングに関する詳細は、[Ingestion Control][4] を参照してください。
+トレースメトリクスにスパンを含めたいが、インジェストはしたくない場合は、サンプリングルールを使用します。サンプリングの詳細については、[Ingestion Controls][4] を参照してください。
 
 ### サンプリングルールの使用 {#using-sampling-rules}
 
-推奨されるアプローチは、リソース名、サービス名、タグ、およびオペレーション名に基づいてトレースをサンプリングできるサンプリングルールを使用することです。
+推奨されるアプローチは、リソース名、サービス名、タグ、オペレーション名に基づいてトレースをサンプリングできるサンプリングルールを使用することです: 
 
 ```shell
 DD_TRACE_SAMPLING_RULES='[{"resource": "GET healthcheck", "sample_rate": 0.0}]'
 ```
 
-または、HTTP URL タグに基づいてサンプリングします。
+または、HTTP URL タグに基づいてサンプリングします: 
 
 ```shell
 DD_TRACE_SAMPLING_RULES='[{"tags": {"http.url": "http://.*/healthcheck$"}, "sample_rate": 0.0}]'
 ```
 
-<div class="alert alert-info">サンプリングの決定は、トレース内の最初のスパンを使用して行われます。フィルタリングするタグを含む {{< tooltip glossary="スパンが trace_root_span ではない場合" case="sentence" >}}、このルールは適用されません。</div>
+<div class="alert alert-info">サンプリングの決定は、トレース内の最初のスパンを使用して行われます。フィルタリング対象のタグを含むスパンが、 {{< tooltip glossary="trace_root_span" case="sentence" >}}ではない場合、このルールは適用されません。</div>
 
-## Datadog Agent でのフィルタリング{#filtering-in-the-datadog-agent}
+## Datadog Agent でのフィルタリング {#filtering-in-the-datadog-agent}
 
-スパンが取り込まれないようにする場合、またはトレースメトリクスに反映されないようにする場合は、Datadog Agent でフィルタリングを使用します。
+スパンのインジェストもトレースメトリクスへの反映も避けたい場合は、Datadog Agent でのフィルタリングを使用します。
 
-Datadog Agent 内の Trace Agent コンポーネントには、特定のトレースが送信されないようにするための 2 つの方法が用意されています。スパンタグによるフィルタリングまたはリソースによるフィルタリングです。これらの設定によりトレースが削除される場合、トレースメトリクスはこれらのリクエストを除外します。
+Datadog Agent 内の Trace Agent コンポーネントには、特定のトレースが送信されないようにするための 2 つの方法 (スパンタグによるフィルタリングとリソースによるフィルタリング) があります。これらの設定によりトレースがドロップされた場合、トレースメトリクスにはこれらのリクエストは含まれません。
 
-特定のトレースやリソースを無視するように Trace Agent を構成すると、この Datadog Agent にトレースを送信するすべてのサービスに適用されます。アプリケーション固有の要件がある場合は、代わりに[トレーサー構成](#tracer-configuration)を使用します。
-
-<div class="alert alert-info">
-このガイドのいずれのオプションもユーザーの要件を満たさない場合は、アプリケーションに<a href="/tracing/trace_collection/custom_instrumentation/otel_instrumentation/">カスタムスパンタグ</a>を追加し、それを使用して Agent でトレースを削除することを検討してください。
-</div>
-
-### スパンタグに基づいてトレースを無視する {#ignoring-traces-based-on-span-tags}
-
-Datadog Agent 6.27.0/7.27.0 以降では、**フィルタータグ**オプションによって、指定されたスパンタグに一致するルートスパンを伴うトレースを削除します。このオプションは、この Datadog Agent にトレースを送信するすべてのサービスに適用されます。フィルタータグのために削除されたトレースは、トレースメトリクスには含められません。
+特定のトレースやリソースを無視するように Trace Agent を設定すると、この Datadog Agent にトレースを送信するすべてのサービスに適用されます。アプリケーション固有の要件がある場合は、代わりに [トレーサー設定](#tracer-configuration)を使用します。
 
 <div class="alert alert-info">
-トレース内の個々のスパンを選択して削除することはできません。ルートスパンがフィルタリング基準に一致する場合、トレース全体が破棄されます。
+このガイドのオプションが要件を満たさない場合は、アプリケーションに <a href="/tracing/trace_collection/custom_instrumentation/otel_instrumentation/">カスタムスパンタグ</a>を追加し、それを使用して Agent でトレースをドロップすることを検討してください。
 </div>
 
-**一致する動作:**
+### スパンタグに基づくトレースの無視 {#ignoring-traces-based-on-span-tags}
 
-フィルタータグオプションには、正確な文字列一致が必要です。正規表現に基づくフィルタリングについては、[Ignoring based on resources](#ignoring-traces-based-on-resources) を参照してください。
+Datadog Agent 6.27.0/7.27.0 以降、**filter tags** オプションを使用すると、指定したスパンタグと一致するルートスパンを持つトレースがドロップされます。このオプションは、この Datadog Agent にトレースを送信するすべてのサービスに適用されます。filter tags によってドロップされたトレースは、トレースメトリクスに含まれません。
 
-複数のタグを指定すると、フィルターは **OR ロジック**を使用します: ルートスパンが**いずれか**のタグに一致する場合、トレースは削除されます。複数の条件を同時に一致させるには、それらの組み合わせ基準を表すカスタムタグを追加してください。
+<div class="alert alert-info">
+トレース内の個々のスパンを選択的にドロップすることはできません。ルートスパンがフィルタ条件に一致する場合、トレース全体が破棄されます。
+</div>
 
-**構成:**
+**一致条件:**
 
-環境変数でキーと値をスペースで区切ったリストを使用して、require または reject するスパンタグを指定することができます。
+filter tags オプションでは、文字列の完全一致が必要です。正規表現によるフィルタリングについては、[リソースに基づく無視](#ignoring-traces-based-on-resources)を参照してください。
+
+複数のタグを指定した場合、フィルタは**ORロジック**を使用します。: ルートスパンがタグの**いずれか**に一致すると、トレースはドロップされます。複数の条件に同時に一致させるには、それらの条件を組み合わせたものを表すカスタムタグを追加します。
+
+**設定:**
+
+環境変数でスペース区切りのキーと値のリストを使用して、必須または除外するスパンタグを指定できます。
 
 `DD_APM_FILTER_TAGS_REQUIRE`
-: 指定されたスパンのタグと値が完全に一致するルートスパンがあるトレースのみを収集します。このルールに一致しない場合、トレースは削除されます。たとえば、`DD_APM_FILTER_TAGS_REQUIRE="key1:value1 key2:value2"` の場合です。Datadog Agent 7.49 以降では、正規表現を `DD_APM_FILTER_TAGS_REGEX_REQUIRE` で指定できます。
+: 指定されたスパンタグと値に完全に一致するルートスパンを持つトレースのみを収集します。このルールに一致しない場合、トレースはドロップされます。例: `DD_APM_FILTER_TAGS_REQUIRE="key1:value1 key2:value2"`。Datadog Agent 7.49 以降では、`DD_APM_FILTER_TAGS_REGEX_REQUIRE`を使用して正規表現を指定できます。
 
 `DD_APM_FILTER_TAGS_REJECT`
-: 指定されたスパンのタグと値が完全に一致するルートスパンがあるトレースを拒否します。このルールに一致する場合、トレースは削除されます。たとえば、`DD_APM_FILTER_TAGS_REJECT="key1:value1 key2:value2"` の場合です。Datadog Agent 7.49 以降では、正規表現を `DD_APM_FILTER_TAGS_REGEX_REJECT` で指定できます。
+: 指定されたスパンタグと値に完全に一致するルートスパンを持つトレースを拒否します。このルールに一致する場合、そのトレースはドロップされます。例: `DD_APM_FILTER_TAGS_REJECT="key1:value1 key2:value2"`。Datadog Agent 7.49 以降では、`DD_APM_FILTER_TAGS_REGEX_REJECT`を使用して正規表現を指定できます。
 
 {{< tabs >}}
 
@@ -109,7 +109,7 @@ agents:
 
 {{% tab "datadog.yaml" %}}
 
-これらの値を Agent の構成ファイルでカンマで区切られたリストを使用して設定することもできます。
+これらの値は、カンマ区切りのリストを使用して Agent 設定ファイルに設定することもできます: 
 
 {{< code-block lang="yaml" filename="datadog.yaml" >}}
 apm_config:
@@ -118,7 +118,7 @@ apm_config:
     reject: ["outcome:success", "key2:value2"]
 {{< /code-block >}}
 
-たとえば、`http.url` がこのエンドポイントと一致する健全性チェックを無視するように設定するには次のようにします。
+例えば、`http.url` がこのエンドポイントと一致するヘルスチェックを無視するには、次のようにします: 
 
 {{< code-block lang="yaml" filename="datadog.yaml" >}}
 apm_config:
@@ -131,26 +131,26 @@ apm_config:
 {{< /tabs >}}
 
 
-#### 利用可能なスパンタグ {#available-span-tags}
+#### 利用可能なスパンタグ{#available-span-tags}
 
-バックエンドでは、Datadog は取り込み後のスパンに次のスパンタグを作成します。
+バックエンドでは、Datadog はインジェスト後にスパンに対して以下のスパンタグを作成します。
 
-**注**: これらのタグは、Datadog Agent レベルでトレースを削除するために使用することはできません。Agent は、取り込み前に利用可能なタグに基づいてのみフィルタリングを行います。
+**注**: これらのタグは、Datadog Agent レベルでトレースをドロップするためには使用できません。エージェントは、インジェスト前に利用可能なタグに基づいてのみフィルタリングを行います。
 
 | 名前                                    | 説明                                      |
 |-----------------------------------------|--------------------------------------------------|
-| `http.path_group`                       | `http.url` タグからの完全な URL パス       |
-| `http.url_details.host`                 | `http.url` タグのホスト名部分     |
-| `http.url_details.path`                 | HTTP リクエスト行で渡された完全なリクエスト対象、またはそれに相当するもの|
-| `http.url_details.scheme`               | `http.url` タグからのリクエストスキーム      |
-| `http.url_details.queryString`          | `http.url` タグからのクエリ文字列部分|
-| `http.url_details.port`                 | `http.url` タグからの HTTP ポート           |
-| `http.useragent_details.os.family`      | User-Agent によって報告された OS ファミリー        |
-| `http.useragent_details.browser.family` | User-Agent によって報告されたブラウザファミリー   |
-| `http.useragent_details.device.family`  | User-Agent によって報告されたデバイスファミリー     |
+| `http.path_group`                       | `http.url` タグの完全な URL パス。       |
+| `http.url_details.host`                 | `http.url`タグのホスト名部分。     |
+| `http.url_details.path`                 | HTTPリクエスト行などで渡される完全なリクエストターゲット。|
+| `http.url_details.scheme`               | `http.url` タグのリクエストスキーム。      |
+| `http.url_details.queryString`          | `http.url`タグからのクエリ文字列部分。|
+| `http.url_details.port`                 | `http.url` タグの HTTP ポート。           |
+| `http.useragent_details.os.family`      | User-Agentによって報告されたOSファミリー。        |
+| `http.useragent_details.browser.family` | User-Agentによって報告されたブラウザファミリー。   |
+| `http.useragent_details.device.family`  | User-Agentによって報告されたデバイスファミリー。     |
 
-<div class="alert alert-danger">2022 年 10 月 1 日以降、Datadog のバックエンドでは <a href="/tracing/trace_collection/tracing_naming_convention"> スパンタグのセマンティック
-</a>を、すべての取り込まれたスパンにわたるすべてのトレーサーに適用するために再マッピングを実施します。Datadog Agent レベルでルートスパンタグに基づいてトレースを削除したい場合は、<strong>リマップ元</strong>列のタグを使用してください。</div>
+<div class="alert alert-danger">2022-10-01 以降、Datadog バックエンドは、<a href="/tracing/trace_collection/tracing_naming_convention">Span Tags Semantics
+</a> をすべてのトレーサーのすべての取り込み済みスパンに適用するため、リマッピングを行います。Datadog Agent レベルでルートスパンタグに基づいてトレースをドロップしたい場合は、{{< ui >}}Remap from{{< /ui >}} 列のタグを使用します。</div>
 
 ##### ネットワーク通信 {#network-communications}
 
@@ -160,7 +160,7 @@ apm_config:
 | `network.destination.ip`   | `out.host` - すべての言語  |
 | `network.destination.port` | `grpc.port` - Python<br>`tcp.remote.port` - Node.js<br>`out.port` - すべての言語  |
 
-##### HTTP リクエスト{#http-requests}
+##### HTTP リクエスト {#http-requests}
 
 | **名前**                       | **リマップ元**                                                                                        |
 |--------------------------------|-------------------------------------------------------------------------------------------------------|
@@ -174,13 +174,13 @@ apm_config:
 |----------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `db.system`                      | `db.type` - Java、Python、Node.js、Go<br>`active_record.db.vendor` - Ruby<br>`sequel.db.vendor` - Ruby                                                                                                                          |
 | `db.instance`                    | `mongodb.db` - Python<br> `sql.db` - Python<br> `db.name` - すべての言語                                           |
-| `db.statement`                   | `cassandra.query` - Go<br>`consul.command` - Python<br>`memcached.query` - Python<br>`mongodb.query` - Python、.NET、Go<br>`redis.command` - Python<br>`redis.raw_command` - Python<br>`sql.query` - Python、PHP、Node.js、Java |
+| `db.statement`                   | `cassandra.query` - Go<br>`consul.command` - Python<br>`memcached.query` - Python<br>`mongodb.query` - Python、.NET、Go<br>`redis.raw_command` - Python<br>`sql.query` - Python、PHP、Node.js、Java |
 | `db.row_count`                   | `cassandra.row_count` - Python<br>`db.rowcount` - Python、PHP<br>`mongodb.rows` - Python<br>`sql.rows` - Python                                                                                                                 |
-| `db.cassandra.cluster`           | `cassandra.cluster` - Python、Go                                                                                                                                                                                                |
-| `db.cassandra.consistency_level` | `cassandra.consistency_level` - Python、Go                                                                                                                                                                                      |
-| `db.cassandra.table`             | `cassandra.keyspace` - Python、Go                                                                                                                                                                                               |
-| `db.redis.database_index`        | `db.redis.dbIndex` - Java<br>`out.redis_db` - Python、Ruby                                                                                                                                                                      |
-| `db.mongodb.collection`          | `mongodb.collection` - Python、.NET、Ruby、PHP                                                                                                                                                                                  |
+| `db.cassandra.cluster`           | `cassandra.cluster` - Python, Go                                                                                                                                                                                                |
+| `db.cassandra.consistency_level` | `cassandra.consistency_level` - Python, Go                                                                                                                                                                                      |
+| `db.cassandra.table`             | `cassandra.keyspace` - Python, Go                                                                                                                                                                                               |
+| `db.redis.database_index`        | `db.redis.dbIndex` - Java<br>`out.redis_db` - Python, Ruby                                                                                                                                                                      |
+| `db.mongodb.collection`          | `mongodb.collection` - Python, .NET, Ruby, PHP                                                                                                                                                                                  |
 | `db.cosmosdb.container`          | `cosmosdb.container` - .NET                                                                                                                                                                                                     |
 
 ##### メッセージキュー {#message-queue}
@@ -188,33 +188,33 @@ apm_config:
 | **名前**                               | **リマップ元**                                                                                             |
 |----------------------------------------|------------------------------------------------------------------------------------------------------------|
 | `messaging.destination`                | `amqp.destination` - Node.js<br>`amqp.queue` - .NET<br>`msmq.queue.path` - .NET<br>`aws.queue.name` - .NET |
-| `messaging.url`                        | `aws.queue.url` - .NET、Java                                                                               |
+| `messaging.url`                        | `aws.queue.url` - .NET, Java                                                                               |
 | `messaging.message_id`                 | `server_id` - Go                                                                                           |
-| `messaging.message_payload_size`       | `message.size` - .NET、Java                                                                                |
+| `messaging.message_payload_size`       | `message.size` - .NET, Java                                                                                |
 | `messaging.operation`                  | `amqp.command` - .NET<br>`msmq.command` - .NET                                                             |
-| `messaging.rabbitmq.routing_key`       | `amqp.routing_key` - Java<br>`amqp.routingKey` - Node.js                                                  |
+| `messaging.rabbitmq.routing_key`       | `amqp.routing_key` - Java<br>`amqp.routingKey` - Nodes.js                                                  |
 | `messaging.rabbitmq.delivery_mode`     | `messaging.rabbitmq.exchange` - .NET                                                                       |
 | `messaging.msmq.message.transactional` | `msmq.message.transactional` - .NET                                                                        |
 | `messaging.msmq.queue.transactional`   | `msmq.queue.transactional` - .NET                                                                          |
 | `messaging.kafka.consumer_group`       | `kafka.group` - Java                                                                                       |
 | `messaging.kafka.tombstone`            | `kafka.tombstone` - .NET<br>`tombstone` - Java                                                             |
-| `messaging.kafka.partition`            | `kafka.partition` - .NET<br>`partition` - Node.js、Go、Java                                                |
+| `messaging.kafka.partition`            | `kafka.partition` - .NET<br>`partition` - Node.js, Go, Java                                                |
 | `messaging.kafka.offset`               | `kafka.offset` - .NET                                                                                      |
 | `messaging.msmq.message.transactional` | `msmq.message.transactional` - .NET                                                                        |
 
 
-##### リモートプロシージャコール{#remote-procedure-calls}
+##### リモートプロシージャコール {#remote-procedure-calls}
 
 | **名前**                       | **リマップ元**                                                                                          |
 |--------------------------------|---------------------------------------------------------------------------------------------------------|
-| `rpc.service`                  | `grpc.method.service` - Python、.NET                                                                    |
-| `rpc.method`                   | `grpc.method.name` - Python、.NET、Go                                                                   |
-| `rpc.grpc.package`             | `grpc.method.package` - Python、.NET、Go                                                                |
-| `rpc.grpc.status_code`         | `grpc.code` - Go<br>`status.code` - Python、.NET、Node.js<br>`grpc.status.code` - Python、.NET、Node.js |
-| `rpc.grpc.kind`                | `grpc.method.kind` - Python、Node.js、Go、.NET                                                          |
-| `rpc.grpc.path`                | `rpc.grpc.path` - Python、Node.js、Go、.NET                                                             |
-| `rpc.grpc.request.metadata.*`  | `grpc.request.metadata.*` - Python、Node.js <br>`rpc.grpc.request.metadata` - Go |
-| `rpc.grpc.response.metadata.*` | `grpc.response.metadata.*` - Python、Node.js
+| `rpc.service`                  | `grpc.method.service` - Python, .NET                                                                    |
+| `rpc.method`                   | `grpc.method.name` - Python, .NET, Go                                                                   |
+| `rpc.grpc.package`             | `grpc.method.package` - Python, .NET, Go                                                                |
+| `rpc.grpc.status_code`         | `grpc.code` - Go<br>`status.code` - Python, .NET, Node.js<br>`grpc.status.code` - Python, .NET, Node.js |
+| `rpc.grpc.kind`                | `grpc.method.kind` - Python, Node.js, Go, .NET                                                          |
+| `rpc.grpc.path`                | `rpc.grpc.path` - Python, Node.js, Go, .NET                                                             |
+| `rpc.grpc.request.metadata.*`  | `grpc.request.metadata.*` - Python, Node.js<br>`rpc.grpc.request.metadata` - Go                         |
+| `rpc.grpc.response.metadata.*` | `grpc.response.metadata.*` - Python, Node.js
 
 ##### エラー {#errors}
 
@@ -222,13 +222,13 @@ apm_config:
 |--------------------------------|---------------------------------------------------------------------------------------------------------|
 | `error.message`                  | `error.msg` - すべての言語                      |
 
-### リソースに基づいてトレースを無視する {#ignoring-traces-based-on-resources}
+### リソースに基づくトレースの無視 {#ignoring-traces-based-on-resources}
 
-**リソースを無視**オプションは、トレースのグローバルルートスパンが特定の基準に一致する場合にリソースを除外できるようにします。[リソースを収集から除外する][5] を参照してください。このオプションは、この特定の Datadog Agent にトレースを送信するすべてのサービスに適用されます。リソースを無視が原因で削除されたトレースは、トレースメトリクスに含まれません。
+**ignore resources**オプションを使用すると、トレースのグローバルルートスパンが特定の基準に一致する場合に、リソースを除外できます。[リソースの収集除外][5] を参照してください。このオプションは、この特定の Datadog Agent にトレースを送信するすべてのサービスに適用されます。ignore resources によってドロップされたトレースは、トレースメトリクスに含まれません。
 
-無視するリソースは、Agent の構成ファイル `datadog.yaml` 内で指定するか、`DD_APM_IGNORE_RESOURCES` 環境変数で指定します。以下の例を参照してください。
+無視するリソースは、Agent 設定ファイル `datadog.yaml`、または `DD_APM_IGNORE_RESOURCES` 環境変数で指定できます。以下の例を参照してください。
 
-`datadog.yaml` を使用する。
+`datadog.yaml`の使用:
 
 {{< code-block lang="yaml" filename="datadog.yaml" >}}
 apm_config:
@@ -239,33 +239,33 @@ apm_config:
   ignore_resources: ["(GET|POST) /healthcheck","API::NotesController#index"]
 {{< /code-block >}}
 
-`DD_APM_IGNORE_RESOURCES` を使用する。
+`DD_APM_IGNORE_RESOURCES`の使用:
 
 ```shell
 DD_APM_IGNORE_RESOURCES="(GET|POST) /healthcheck,API::NotesController#index"
 ```
 
-**注**:
-- 環境変数形式 (`DD_APM_IGNORE_RESOURCES`) を使用する場合、値はカンマ区切りの文字列のリストとして指定する必要があります。
-- Trace Agent が受け入れる正規表現の構文は、Go の [regexp][6] によって評価されます。
-- デプロイ戦略によっては、特殊文字をエスケープして正規表現を調整しなければならない場合があります。
+**注記**:
+- 環境変数形式 (`DD_APM_IGNORE_RESOURCES`) を使用する場合、値はカンマ区切りの文字列リストとして指定する必要があります。
+- Trace Agent が受け入れる正規表現構文は、Go の [regexp][6] によって評価されます。
+- デプロイ戦略によっては、特殊文字をエスケープして正規表現を調整する必要がある場合があります。
 - Kubernetes で専用コンテナを使用している場合は、ignore resource オプションの環境変数が **trace-agent** コンテナに適用されていることを確認してください。
 
 #### 例 {#example}
 
-トレースから除外する `/api/healthcheck` への呼び出しを含むトレースを考えてみましょう。
+除外したい `/api/healthcheck` への呼び出しを含むトレースを考えてみます。
 
-{{< img src="tracing/guide/ignoring_apm_resources/ignoreresources.png" alt="SDK が無視するよう指定するリソースのフレームグラフ" style="width:90%;">}}
+{{< img src="tracing/guide/ignoring_apm_resources/ignoreresources.png" alt="SDKに無視させたいリソースのフレームグラフ" style="width:90%;">}}
 
-グローバルルートスパンのリソース名に注意してください。
+グローバルルートスパンのリソース名を控えます。
 
 - オペレーション名: `rack.request`
 - リソース名: `Api::HealthchecksController#index`
 - Http.url: `/api/healthcheck`
 
-リソースを無視オプションを正しく使用するには、記載かれた正規表現ルールがリソース名 `Api::HealthchecksController#index` と一致する必要があります。いくつかの正規表現オプションが可能ですが、このリソースからトレースを現状のまま正確にフィルタリングする場合、使用可能な正規表現は、`Api::HealthchecksController#index$` です。
+ignore resource オプションを正しく使用するには、記述する正規表現ルールがリソース名 `Api::HealthchecksController#index` と一致する必要があります。いくつかの正規表現オプションが考えられますが、このリソースからのトレースをそのまま除外するには、`Api::HealthchecksController#index$` という正規表現を使用できます。
 
-デプロイ方法に応じて、構文は少しずつ異なります。
+デプロイ方法によって、構文が少し異なります。
 
 {{< tabs >}}
 {{% tab "datadog.yaml" %}}
@@ -285,7 +285,7 @@ apm_config:
 {{% /tab %}}
 {{% tab "Docker Compose" %}}
 
-Datadog Agent コンテナの環境変数リストに `DD_APM_IGNORE_RESOURCES` を追加し、以下の例のようなパターンを使用します。Docker Compose には、`$` などの特殊文字を使用する際に考慮すべき独自の [変数置換][1] があります。
+Datadog Agent コンテナの環境変数リストに、以下の例のようなパターンで `DD_APM_IGNORE_RESOURCES` を追加します。Docker Compose には、`$` のような特殊文字を使用する際に考慮すべき独自の [変数置換][1] があります。
 
 {{< code-block lang="yaml" >}}
     environment:
@@ -305,7 +305,7 @@ Datadog Agent コンテナの環境変数リストに `DD_APM_IGNORE_RESOURCES` 
 {{% /tab %}}
 {{% tab "Docker run" %}}
 
-Datadog Agent をスピンアップするための docker run コマンドに `DD_APM_IGNORE_RESOURCES` を追加します。
+Datadog Agent を起動するための docker run コマンドに、`DD_APM_IGNORE_RESOURCES` を追加します。
 
 {{< code-block lang="shell" >}}
 docker run -d --name datadog-agent \
@@ -330,7 +330,7 @@ docker run -d --name datadog-agent \
 {{% /tab %}}
 {{% tab "Kubernetes DaemonSet" %}}
 
-trace-agent 専用コンテナに環境変数 `DD_APM_IGNORE_RESOURCES` を追加します。
+専用の trace-agent コンテナに、環境変数 `DD_APM_IGNORE_RESOURCES` を追加します。
 
 {{< code-block lang="yaml" >}}
     - name: trace-agent
@@ -381,7 +381,7 @@ trace-agent 専用コンテナに環境変数 `DD_APM_IGNORE_RESOURCES` を追�
 {{% /tab %}}
 {{% tab "Kubernetes Helm" %}}
 
-`values.yaml` ファイルの `traceAgent` セクションで、`env` セクションに `DD_APM_IGNORE_RESOURCES` を追加し、その後 [通常通り helm をスピンアップします][1]。
+`values.yaml` ファイルの `traceAgent` セクション内にある `env` セクションに `DD_APM_IGNORE_RESOURCES` を追加し、[通常どおり Helm を起動][1] します。
 
 {{< code-block lang="yaml" filename="values.yaml" >}}
     traceAgent:
@@ -399,7 +399,7 @@ trace-agent 専用コンテナに環境変数 `DD_APM_IGNORE_RESOURCES` を追�
           value: value1, Api::HealthchecksController#index$
 {{< /code-block >}}
 
-または、`helm install` コマンドに `agents.containers.traceAgent.env` を設定することもできます。
+あるいは、`helm install` コマンドで `agents.containers.traceAgent.env` を設定することもできます。
 
 {{< code-block lang="shell" >}}
 helm install dd-agent -f values.yaml \
@@ -411,9 +411,9 @@ helm install dd-agent -f values.yaml \
 
 [1]: /ja/agent/kubernetes/?tab=helm#installation
 {{% /tab %}}
-{{% tab "Amazon ECS タスク定義" %}}
+{{% tab "Amazon ECSタスク定義" %}}
 
-Amazon ECS を使用している場合 (たとえば、EC2 上で)、Datadog Agent のコンテナ定義に環境変数 `DD_APM_IGNORE_RESOURCES` を追加し、その値が次のような JSON に評価されるようにします。
+Amazon ECS (EC2 上など) を使用している場合は、Datadog Agent コンテナ定義に環境変数 `DD_APM_IGNORE_RESOURCES` を追加し、JSON が次のように評価されるような値を設定します。
 
 {{< code-block lang="json" >}}
     "environment": [
@@ -428,24 +428,42 @@ Amazon ECS を使用している場合 (たとえば、EC2 上で)、Datadog Age
 {{% /tab %}}
 {{< /tabs >}}
 
-<div class="alert alert-danger">この方法でトレースをフィルタリングすると、これらのリクエストが<a href="/tracing/guide/metrics_namespace/">トレースメトリクス</a>から削除されます。トレースメトリクスに影響を与えずに取り込みを削減する方法については、<a href="/tracing/trace_ingestion/ingestion_controls">Ingestion Control</a> を参照してください。</div>
+### フィルタタグとリソースの無視の使い分け{#choosing-between-filter-tags-and-ignore-resources}
 
-## トレーサーの構成 {#tracer-configuration}
+どちらのオプションも、トレースのルートスパンのみをチェックします。
 
-一部の言語トレーサーは、Datadog Agent に送信される前にトレースを除外する場合があります。アプリケーション固有の要件がある場合は、このオプションを使用してください。
+- **フィルタタグ**は、ルートスパン上のタグキーと値に一致します。オペレーション名とリソース名はタグではないため、フィルタタグで一致させることはできません。
+- **リソースの無視**は、ルートスパンのリソース名を正規表現と照合します。
+
+例えば、ルートスパンが Redis の `SET` コマンドであるトレースを除外するには、まずトレースエクスプローラーでルートスパンを見つけ、そのオペレーション名、リソース名、およびタグを確認します。Python SDK の場合:
+
+- オペレーション名は `redis.command` です。これはタグではないため、`DD_APM_FILTER_TAGS_REJECT="redis.command:SET"` はこれらのトレースを除外しません。
+- デフォルトでは、リソース名はコマンド名の `SET` です。ignore resources を使用して照合します:
+
+  ```shell
+  DD_APM_IGNORE_RESOURCES="^SET$"
+  ```
+
+Redis 呼び出しが Web リクエストなどのより大きなトレースの子スパンである場合、どちらのオプションでも除外されません。
+
+<div class="alert alert-danger">このようにトレースをフィルタリングすると、これらのリクエストが <a href="/tracing/guide/metrics_namespace/">トレースメトリクス</a> から削除されます。トレースメトリクスに影響を与えずにインジェストを削減する方法については、<a href="/tracing/trace_ingestion/ingestion_controls">インジェストコントロール</a> を参照してください。</div>
+
+## トレーサーの設定{#tracer-configuration}
+
+一部の言語トレーサーは、Datadog Agent に送信される前にトレースをドロップできます。アプリケーション固有の要件がある場合は、このオプションを使用します。
 
 <div class="alert alert-warning">
-1. リクエストが分散されたトレースに関連付けられている場合、これらのフィルタリングルールを通じて部分的に除外すると、結果として得られるトレースのサンプリングが不正確になる場合があります。<br>
-2. この方法でトレースをフィルタリングすると、これらのリクエストが<a href="/tracing/guide/metrics_namespace/">トレースメトリクス</a>から削除されます。トレースメトリクスに影響を与えずに取り込みを削減する方法については、<a href="/tracing/trace_ingestion/ingestion_controls">Ingestion Control</a> を参照してください。</div>
+1. リクエストが分散トレースに関連付けられている場合、これらのフィルタリングルールによってトレースの一部をドロップすると、結果として得られるトレースのサンプリング精度が低下する可能性があります。<br>
+2. このようにトレースをフィルタリングすると、これらのリクエストが<a href="/tracing/guide/metrics_namespace/">トレースメトリクス</a>から削除されます。トレースメトリクスに影響を与えずにインジェストを削減する方法については、<a href="/tracing/trace_ingestion/ingestion_controls">インジェストコントロール</a> を参照してください。</div>
 
 
 {{< programming-lang-wrapper langs="ruby,python,nodeJS,java" >}}
 
 {{< programming-lang lang="ruby" >}}
 
-Ruby トレーサーには、特定の基準を満たすトレースを削除する後処理パイプラインがあります。詳細情報と例は、[トレースの後処理][1] を参照してください。
+Rubyトレーサーには、特定の基準を満たすトレースを削除するポストプロセッシングパイプラインがあります。詳細情報や例については、[トレースの後処理][1] を参照してください。
 
-たとえば、リソース名が `Api::HealthchecksController#index` の場合、リソース名を含むトレースを削除するには `Datadog::Tracing::Pipeline::SpanFilter` クラスを使用します。このフィルターは、[スパンオブジェクト][2] に利用可能な他のメタデータに対して一致させる目的でも使用できます。
+例えば、リソース名が `Api::HealthchecksController#index` の場合は、`Datadog::Tracing::Pipeline::SpanFilter` クラスを使用して、そのリソース名を含むトレースを削除します。このフィルタは、[スパンオブジェクト][2] で利用可能な他のメタデータを条件とした照合にも使用できます。
 
 ```
 Datadog::Tracing.before_flush(
@@ -459,11 +477,11 @@ Datadog::Tracing.before_flush(
 
 {{< programming-lang lang="python" >}}
 
-Python トレーサーは、不要なトレースをフィルタリングするオプションを提供します。
+Python トレーサーには、不要なトレースをフィルタリングするオプションが用意されています。
 
-### カスタムフィルターの使用 {#using-custom-filters}
+### カスタムフィルタの使用 {#using-custom-filters}
 
-高度なユースケースでは、カスタムフィルターを作成できます。
+高度なユースケースでは、カスタムフィルタを作成できます。
 
 ```py
 from ddtrace.trace import tracer
@@ -488,7 +506,7 @@ tracer.configure(trace_processors=[CustomFilter(r'http://.*/healthcheck$')])
 
 {{< programming-lang lang="nodeJS" >}}
 
-[Http][1] プラグインにブロックリストを構成します。API ドキュメントでブロックリストと一致するものをメモしてください。たとえば、受信する Http リクエストは URL パスと一致するため、トレースの `http.url` スパンタグが `http://<domain>/healthcheck` の場合、`healthcheck` URL に一致するルールを作成します。
+[Http][1] プラグインでブロックリストを設定します。ブロックリストの照合対象については、API ドキュメントを確認してください。例えば、受信した Http リクエストは URL パスを条件として照合されるため、トレースの `http.url` スパンタグが `http://<domain>/healthcheck` である場合は、URL `healthcheck` に一致するルールを作成します:
 
 
 ```
@@ -507,16 +525,16 @@ tracer.use('http', {
 //import http
 
 ```
-<div class="alert alert-info">統合する SDK 構成は、そのインスツルメンテーションモジュールがインポートされる<em>前</em>に行う必要があります。</div>
+<div class="alert alert-info">インテグレーションの SDK 設定は、そのインストゥルメント化されたモジュールがインポートされる <em>前に</em> 行う必要があります。</div>
 
 [1]: https://datadoghq.dev/dd-trace-js/interfaces/export_.plugins.connect.html#blocklist
 {{< /programming-lang >}}
 
 {{< programming-lang lang="java" >}}
 
-Java トレーサーには、特定のスパンをフィルタリングするためのカスタム `TraceInterceptor` オプションがあります。[トレーサーの拡張][1] を参照してください。
+Java トレーサーには、特定のスパンをフィルタリングするためのカスタム `TraceInterceptor` のオプションがあります。[トレーサーの拡張][1] を参照してください。
 
-たとえば、リソース名が `GET /healthcheck` の場合、このリソース名を含むトレースを除外するトレースインターセプターを作成します。ユースケースに一致するようロジックを調整してください。
+例えば、リソース名が `GET /healthcheck` である場合、このリソース名を含むトレースを破棄するトレースインターセプターを作成します。ユースケースに合わせてロジックを調整します。
 
 ```
 public class GreetingController {

@@ -4,6 +4,9 @@ further_reading:
 - link: /profiler/enabling
   tag: Documentation
   text: Activation du profileur
+- link: /real_user_monitoring/enrich_rum_data/collect_frontend_profiles/
+  tag: Documentation
+  text: Collecter des profils frontend
 title: Versions de langage et de bibliothèques pour les fonctionnalités du profileur
 ---
 Les tableaux suivants résument les fonctionnalités disponibles pour chaque runtime de langage.
@@ -22,7 +25,7 @@ Pour utiliser le profileur Datadog, utilisez au moins les versions minimales ré
 | <strong>Version du runtime avec fonctionnalités complètes</strong>       | [JDK 11+][17] | Python 3.6+ | [dernière version majeure de Go][21] | Ruby 3.2+ | Node.js 18+ |                              .NET 7+                               | PHP 8.0+ |                 |
 | <strong>Version du SDK avec fonctionnalités complètes</strong>        | [dernière][9]  |   [dernière][10]   | [dernière][11]  |  [dernière][12]  | [dernière][13]  |                              [dernière][14]                               | [dernière][15]  |  [dernière][16]   |
 
-## Types de profil {#profile-types}
+## Types de profils {#profile-types}
 
 Le tableau suivant indique la disponibilité des types de profil par langage. Pour des performances optimales et un accès à toutes les fonctionnalités, Datadog recommande d'utiliser la dernière version du SDK pour votre langage. Si une version spécifique du runtime n'est pas indiquée, le type de profil est disponible avec la version minimale du runtime répertoriée dans les [Versions du runtime et du SDK](#runtime-and-sdk-versions).
 
@@ -47,6 +50,14 @@ Le tableau suivant présente les fonctionnalités de profilage supplémentaires 
 | {{< ci-details title="Profilage des endpoints" >}}Identifiez les endpoints qui constituent des goulots d'étranglement ou qui sont responsables d'une forte consommation de ressources. <a href="/profiler/connect_traces_and_profiles/#endpoint-profiling">En savoir plus</a>{{< /ci-details >}}   | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | |
 | {{< ci-details title="Vue chronologique" >}}Affichez les modèles temporels et la répartition du travail sur la période d'un span. <a href="/profiler/connect_traces_and_profiles/#span-execution-timeline-view">En savoir plus</a>{{< /ci-details >}}   | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | |
 | {{< ci-details title="Fuites de mémoire" >}}Un workflow guidé pour faciliter l'enquête sur les fuites de mémoire. <a href="/profiler/guide/solve-memory-leaks/">En savoir plus</a>{{< /ci-details >}}   | {{< X >}} | | {{< X >}} | | {{< X >}} | {{< X >}} | | |
+
+## Frontend et mobile (RUM) {#frontend-and-mobile-rum}
+
+Pour les applications frontend et mobiles, le profilage est pris en charge via Real User Monitoring (RUM). Consultez [Collecter des profils frontend][22] pour connaître les versions des environnements d'exécution et des SDK prises en charge, les instructions de configuration et les fonctionnalités disponibles :
+
+- [Navigateurs basés sur Chromium][23]
+- [iOS][24]
+- [Android][25]
 
 ## Pour aller plus loin {#further-reading}
 
@@ -73,3 +84,7 @@ Le tableau suivant présente les fonctionnalités de profilage supplémentaires 
 [19]: /fr/profiler/connect_traces_and_profiles/#endpoint-profiling
 [20]: /fr/profiler/connect_traces_and_profiles/#span-execution-timeline-view
 [21]: https://go.dev/doc/devel/release
+[22]: /fr/real_user_monitoring/enrich_rum_data/collect_frontend_profiles/
+[23]: /fr/real_user_monitoring/enrich_rum_data/collect_frontend_profiles/?platform=browser
+[24]: /fr/real_user_monitoring/enrich_rum_data/collect_frontend_profiles/?platform=ios
+[25]: /fr/real_user_monitoring/enrich_rum_data/collect_frontend_profiles/?platform=android

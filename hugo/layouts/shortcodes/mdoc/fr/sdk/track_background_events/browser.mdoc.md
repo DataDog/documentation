@@ -1,0 +1,1 @@
+Le suivi des événements en arrière-plan s'applique aux applications mobiles, qui peuvent exécuter du code lorsqu'elles ne sont pas au premier plan. Ce suivi ne concerne pas les applications Browser. Pour suivre les événements en arrière-plan dans une application mobile, sélectionnez votre SDK mobile.

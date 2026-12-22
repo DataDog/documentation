@@ -1,0 +1,13 @@
+{{- /*
+  Fails the build if a left nav menu file exists at its old path. The menus moved to
+  shared/nav/config/_default/menus/, but open PRs and translation deliveries can
+  recreate the old files. Hugo loads every file in config/ and prefers the site's
+  config to a module's, so a stale file silently replaces that language's menu.
+  Call with partialCached, so the check runs once per build.
+*/ -}}
+
+{{- range os.ReadDir "config/_default/menus" }}
+  {{- if findRE `^main\..+\.yaml$` .Name }}
+    {{- errorf "hugo/config/_default/menus/%s: the left nav menus moved to shared/nav/config/_default/menus/. Move your changes to the same file there, and delete this one." .Name }}
+  {{- end }}
+{{- end -}}

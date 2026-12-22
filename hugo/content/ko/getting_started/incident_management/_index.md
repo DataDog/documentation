@@ -2,7 +2,7 @@
 description: 협업 워크플로, 타임라인, 사후 분석을 통해 선언부터 해결까지 문제를 추적하고 소통하세요.
 further_reading:
 - link: https://learn.datadoghq.com/courses/getting-started-incident-management
-  tag: 학습 센터
+  tag: Learning Center
   text: Incident Management 시작하기
 - link: https://www.youtube.com/watch?v=QIambwILy_M
   tag: 비디오
@@ -12,7 +12,7 @@ further_reading:
   text: Incident Management
 - link: https://dtdg.co/fe
   tag: 기반 활성화
-  text: 대화형 세션에 참여하여 Incident Management 개선
+  text: 대화형 세션에 참여하여 인시던트 관리 개선하기
 - link: https://www.datadoghq.com/blog/incident-response-with-datadog/
   tag: 블로그
   text: Datadog을 이용한 Incident Management
@@ -24,7 +24,7 @@ further_reading:
   text: 인시던트와 Slack 통합
 - link: https://www.datadoghq.com/blog/mobile-incident-management-datadog/
   tag: 블로그
-  text: Datadog 모바일 앱을 사용하여 이동 중에도 인시던트를 관리하고 해결할 수 있습니다.
+  text: Datadog 모바일 앱을 사용하여 이동 중에도 인시던트를 관리 및 해결하기
 - link: https://www.datadoghq.com/blog/incident-postmortem-process-best-practices/
   tag: 블로그
   text: 인시던트 포스트모템(사후 분석) 생성 모범 사례
@@ -92,7 +92,7 @@ Slack 통합을 활성화하지 않은 경우 {{< ui >}}Add Chat{{< /ui >}}을 �
     Slack에서 `/datadog incident update` 명령을 사용하여 진행 중인 문제의 제목, 심각도 또는 상태를 업데이트할 수도 있습니다.
 
 고객에 미치는 영향을 추가하려면 다음 단계를 따르세요.
-1. {{< ui >}}Impact{{< /ui >}} 섹션에서 {{< ui >}}\+ Add{{< /ui >}}를 클릭합니다.
+1. {{< ui >}}Impact{{< /ui >}} 섹션에서 {{< ui >}}\+ Add{{< /ui >}}을 클릭합니다.
 2. 타임스탬프를 15분 전으로 변경합니다. 처음으로 고객이 신고한 시점이 15분 전이기 때문입니다.
 3. 설명 필드에 `TEST: Some customers seeing pages loading slowly.`를 추가합니다.
 4. {{< ui >}}Save{{< /ui >}}를 클릭하여 필드를 업데이트합니다. {{< ui >}}Impact{{< /ui >}} 섹션이 업데이트되어 고객 영향이 얼마나 지속되었는지 보여줍니다. {{< ui >}}Overview{{< /ui >}} 페이지에서 변경한 모든 사항은 {{< ui >}}Timeline{{< /ui >}}에 추가됩니다.
@@ -141,7 +141,7 @@ Slack 통합을 활성화하지 않은 경우 {{< ui >}}Add Chat{{< /ui >}}을 �
 1. {{< ui >}}Overview{{< /ui >}} 섹션으로 다시 이동합니다.
 2. 드롭다운 메뉴의 상태를 {{< ui >}}ACTIVE{{< /ui >}}에서 {{< ui >}}STABLE{{< /ui >}}로 변경합니다.
 4. {{< ui >}}Notifications{{< /ui >}} 탭으로 이동합니다.
-5. {{< ui >}}New Notification{{< /ui >}}을 클릭합니다.
+5. {{< ui >}}New Notification{{< /ui >}}를 클릭합니다.
     기본 메시지는 인시던트 타이틀을 제목으로 하며, 인시던트 현황에 대한 정보를 본문에 담고 있습니다.
     실제 인시던트 발생 상황에서 인시던트 관계자에게 업데이트 내용을 보낼 수 있습니다. 이번 예시에서는 사용자 자신에게만 알림을 보내도록 하겠습니다.
 6. {{< ui >}}Recipients{{< /ui >}} 필드에 본인을 추가합니다.
@@ -166,7 +166,11 @@ Slack 통합을 활성화하지 않은 경우 {{< ui >}}Add Chat{{< /ui >}}을 �
 {{< img src="getting_started/incident_management/generate_postmortem.png" alt="사후 분석 생성" responsive="true" style="width:80%;">}}
 ## Incident Management 워크플로 맞춤 설정하기 {#customizing-your-incident-management-workflow}
 
-Datadog Incident Management는 조직의 요구 사항에 따라 다양한 심각도 및 상태 수준으로 맞춤 설정할 수 있으며, 인시던트와 관련된 APM 서비스 및 팀과 같은 추가 정보도 포함할 수 있습니다. 자세한 내용은 Incident Management 페이지의 해당 [섹션][9]을 참조하세요.
+<!-- vale Datadog.words_case_insensitive = NO -->
+사용자 지정 상태를 구성하려면 [Lifecycle][9]을 참조하세요.
+<!-- vale Datadog.words_case_insensitive = YES -->
+
+각 인시던트 유형에 대한 심각도 수준을 사용자 지정하고 관련 APM 서비스 및 팀을 인시던트에 추가할 수도 있습니다.
 
 인시던트의 심각도 수준에 따라 특정 담당자나 서비스에 자동으로 알림을 보내도록 알림 규칙을 설정할 수도 있습니다. 자세한 내용은 [Incident Settings][10] 설명서를 참조하세요.
 
@@ -192,7 +196,7 @@ Incident Management를 맞춤 설정하려면 [Incident Settings 페이지][11]�
 [6]: /ko/api/latest/incidents/#create-an-incident
 [7]: https://app.datadoghq.com/notebook/list
 [8]: https://app.datadoghq.com/incidents/settings#Messages
-[9]: /ko/incident_response/incident_management/#status-levels
+[9]: /ko/incident_response/incident_management/setup_and_configuration/information/#status-levels
 [10]: /ko/incident_response/incident_management/incident_settings
 [11]: https://app.datadoghq.com/incidents/settings
 [12]: /ko/mobile/

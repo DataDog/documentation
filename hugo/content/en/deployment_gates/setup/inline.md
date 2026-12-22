@@ -30,7 +30,7 @@ Example `configuration`:
         "name": "Service monitors",
         "options": {
           "query": "service:transaction-backend env:production",
-          "duration": 300
+          "duration": 900
         }
       }
     ]
@@ -45,7 +45,7 @@ Top-level fields:
 
 Each rule has these fields:
 
-- `type` (required): The rule type, `monitor` or `faulty_deployment_detection`. See the [Rules](#rules) section for each type's options.
+- `type` (required): The rule type: `bits_deployment_analysis`, `monitor`, or `faulty_deployment_detection`. See the [Rules](#rules) section for each type's options.
 - `name` (required): A human-readable label that shows up on the [Deployment Gates Evaluations][6] page.
 - `options` (required): Rule-specific settings. See the [Rules](#rules) section.
 - `dry_run` (optional): Per-rule dry-run override. Overrides the gate-level `dry_run`.
@@ -55,6 +55,33 @@ Each rule has these fields:
 This section lists the options for each rule type. For how each rule type is evaluated, see [Rules in the Deployment Gates overview][7]. For the full schema and all available options, see the [Deployment Gates API reference][4].
 
 {{< tabs >}}
+{{% tab "Bits Deployment Analysis" %}}
+<div class="alert alert-info">Bits Deployment Analysis is in Preview. To request access, see the <a href="https://www.datadoghq.com/product-preview/bits-deployment-analysis/">preview page</a>.</div>
+
+For how Bits Deployment Analysis rules are evaluated, see [Bits Deployment Analysis rules][1]. Before you add this rule, review the [prerequisites for Bits Deployment Analysis][3].
+
+Options for inline Bits Deployment Analysis rules:
+
+- `duration`: The period of time (in seconds) to observe the new version before checking health signals, up to 7200 (2 hours). For more guidance, see [Set the evaluation period based on service traffic][2].
+
+Evaluation requests for gates with Bits Deployment Analysis rules must include `version`.
+
+Example inline Bits Deployment Analysis rule:
+
+```json
+{
+  "type": "bits_deployment_analysis",
+  "name": "Bits Deployment Analysis",
+  "options": {
+    "duration": 900
+  }
+}
+```
+
+[1]: /deployment_gates/#bits-deployment-analysis-rules
+[2]: /deployment_gates/#set-the-evaluation-period-based-on-service-traffic
+[3]: /deployment_gates/#prerequisites-for-bits-deployment-analysis
+{{% /tab %}}
 {{% tab "Monitor" %}}
 For how monitor rules are evaluated, see [Monitor rules][1].
 
@@ -62,7 +89,7 @@ Options for inline monitor rules:
 
 - `query`: A monitor search query. For syntax and examples, see [Monitor search queries][2]. Can't be used with `monitor_ids`.
 - `monitor_ids`: A list of specific monitors. Each item contains a monitor `id` (the monitor's numeric ID, as a string) and a `groups` array of exact group names. Only the listed groups are evaluated, so alerts on other groups don't fail the rule. Pass an empty `groups` array to evaluate all groups for that monitor. Can't be used with `query`.
-- `duration`: The period of time (in seconds) for which the selected monitors are evaluated.
+- `duration`: The period of time (in seconds) for which the selected monitors are evaluated. For guidance on choosing a duration, see [Set the evaluation period based on service traffic][3].
 
 Example inline monitor rule with a [monitor query][2]:
 
@@ -72,7 +99,7 @@ Example inline monitor rule with a [monitor query][2]:
   "name": "Service monitors",
   "options": {
     "query": "service:transaction-backend env:production",
-    "duration": 300
+    "duration": 900
   }
 }
 ```
@@ -88,13 +115,14 @@ Example inline monitor rule with specific monitor IDs:
       {"id": "12345678", "groups": []},
       {"id": "87654321", "groups": ["service:api"]}
     ],
-    "duration": 300
+    "duration": 900
   }
 }
 ```
 
 [1]: /deployment_gates/#monitor-rules
 [2]: /deployment_gates/#monitor-search-queries
+[3]: /deployment_gates/#set-the-evaluation-period-based-on-service-traffic
 {{% /tab %}}
 {{% tab "Watchdog Faulty Deployment Detection" %}}
 For how Watchdog Faulty Deployment Detection (FDD) rules are evaluated, see [Watchdog Faulty Deployment Detection rules][1].
@@ -103,7 +131,7 @@ Options for inline FDD rules:
 
 - `allowed_resources`: A list of APM resources to include in the analysis. Can't be used with `excluded_resources`.
 - `excluded_resources`: A list of APM resources to exclude from the analysis. Can't be used with `allowed_resources`.
-- `duration`: The period of time (in seconds) for which the analysis runs.
+- `duration`: The period of time (in seconds) for which the analysis runs. For guidance on choosing a duration, see [Set the evaluation period based on service traffic][2].
 
 Example inline FDD rule with excluded resources:
 
@@ -119,6 +147,7 @@ Example inline FDD rule with excluded resources:
 ```
 
 [1]: /deployment_gates/#watchdog-faulty-deployment-detection-rules
+[2]: /deployment_gates/#set-the-evaluation-period-based-on-service-traffic
 {{% /tab %}}
 {{< /tabs >}}
 
@@ -145,7 +174,7 @@ Example `gate-config.json`:
       "name": "Service monitors",
       "options": {
         "query": "service:transaction-backend env:production",
-        "duration": 300
+        "duration": 900
       }
     },
     {
@@ -209,7 +238,7 @@ data:
           "name": "Service monitors",
           "options": {
             "query": "service:transaction-backend env:production",
-            "duration": 300
+            "duration": 900
           }
         },
         {
@@ -305,7 +334,7 @@ spec:
                 valueFrom:
                   fieldRef:
                     fieldPath: metadata.labels['tags.datadoghq.com/service']
-              - name: version # Required for Watchdog Faulty Deployment Detection rules
+              - name: version # Required for Bits Deployment Analysis and Watchdog Faulty Deployment Detection rules
                 valueFrom:
                   fieldRef:
                     fieldPath: metadata.labels['tags.datadoghq.com/version']
@@ -369,7 +398,7 @@ Example `.github/gate-config.json`:
       "name": "Service monitors",
       "options": {
         "query": "service:my-service env:production",
-        "duration": 300
+        "duration": 900
       }
     },
     {
@@ -442,7 +471,7 @@ PAYLOAD=$(cat <<EOF
             "name": "Service monitors",
             "options": {
               "query": "service:$1 env:$2",
-              "duration": 300
+              "duration": 900
             }
           },
           {
@@ -552,7 +581,7 @@ done
 
 The script:
 
-- Receives three inputs: `service`, `environment`, and `version`. `version` is required if one or more Watchdog Faulty Deployment Detection rules are evaluated.
+- Receives three inputs: `service`, `environment`, and `version`. `version` is required if one or more Bits Deployment Analysis or Watchdog Faulty Deployment Detection rules are evaluated.
 - Sends a request to start the evaluation and records the `evaluation_id`. Handles HTTP response codes:
   - 5xx: server error, retries with delay.
   - 4xx: client error, evaluation fails.
@@ -608,7 +637,7 @@ curl -X POST "https://api.<YOUR_DD_SITE>/api/v2/deployments/gates/evaluation" \
             "name": "Service monitors",
             "options": {
               "query": "service:transaction-backend env:production",
-              "duration": 300
+              "duration": 900
             }
           },
           {
