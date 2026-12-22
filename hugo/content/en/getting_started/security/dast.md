@@ -70,6 +70,19 @@ Share findings with the application owner. After remediation, review a subsequen
 - Click **Save changes**.
 - Exclusions apply when endpoints are next selected for scans of that target.
 
+### Does a scan test every location where your service runs?
+
+No.
+- For APIs discovered through APM, scans test a subset of observed hosts.
+- Hosts are selected per endpoint and can change between runs. Different tests for the same endpoint may also use different hosts.
+- A scan does not guarantee coverage of every server or region, even if they share the same service and environment.
+
+### How much load does a scan create?
+
+- Scans send API requests to your application.
+- The traffic they generate depends on the endpoints and tests you select.
+- You can control the scan scope by selecting tests and excluding endpoints.
+
 ## Request preview access
 
 {{< beta-callout header="Evaluate DAST" url="https://www.datadoghq.com/product-preview/offensive-security-dast-ai-red-teaming/" >}}
