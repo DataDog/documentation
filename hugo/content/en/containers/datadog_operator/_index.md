@@ -71,7 +71,13 @@ resources:
     memory: 128Mi
 ```
 
-After you deploy the Operator, check its actual usage with `kubectl top pod -n <NAMESPACE> -l app.kubernetes.io/name=datadog-operator`. Adjust the requests and limits based on observed consumption.
+After you deploy the Operator, check its actual usage:
+
+```shell
+kubectl top pod -n <NAMESPACE> -l app.kubernetes.io/name=datadog-operator
+```
+
+Adjust the requests and limits based on observed consumption.
 
 Resource usage can increase when you enable more Operator controllers, such as `datadogMonitor`, `datadogSLO`, `datadogDashboard`, and `datadogGenericResource`, and with the number of custom resources each controller manages.
 
