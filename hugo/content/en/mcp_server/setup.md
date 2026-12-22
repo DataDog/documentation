@@ -861,7 +861,7 @@ These toolsets are generally available. See [Datadog MCP Server Tools][49] for a
 - `security`: Tools for code security scanning and searching [security signals][39] and [security findings][40].
 - `sheets`: Tools for creating, reading, updating, and deleting [Datadog spreadsheets][75].
 - `signals`: Tools for retrieving [Watchdog stories and monitor alert histories][104] for a service.
-- `software-delivery`: Tools for interacting with Software Delivery ([CI Visibility][30] and [Test Optimization][31]).
+- `software-delivery`: Tools for interacting with Software Delivery ([CI Visibility][30], [Test Optimization][31], Code Coverage, DORA metrics, Deployment Gates, and Bits Code Review). Some tools in this toolset are in Preview and are available only when you request `software-delivery` by name. See [Datadog MCP Server Tools][49] for details.
 - `synthetics`: Tools for interacting with Datadog [Synthetic tests][29].
 - `widgets`: Tools for [dashboard][46] and [notebook][54] widget visualization, validation, and type conversion.
 - `workflows`: Tools for [Workflow Automation][43], including listing, inspecting, executing, and configuring workflows for agent use.
