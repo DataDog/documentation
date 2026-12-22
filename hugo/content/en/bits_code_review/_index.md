@@ -14,6 +14,9 @@ further_reading:
   - link: "/tracing/live_debugger/"
     tag: "Documentation"
     text: "Capture runtime data with Live Debugger"
+  - link: "/mcp_server/tools/#software-delivery"
+    tag: "Documentation"
+    text: "Run Bits Code Review from AI agents with the Datadog MCP Server"
 ---
 
 {{< callout url="#" btn_hidden="true" header="Join the Preview!" >}}
@@ -70,6 +73,8 @@ Your GitHub App must meet the requirements of the following Datadog features in 
 
 To request a review of a single pull request, comment `@datadog review` on the pull request. Bits Code Review reviews the pull request and posts its findings as comments.
 
+You can also trigger, poll, list findings for, resolve, and cancel reviews from AI coding agents with the [Datadog MCP Server][10] (`software-delivery` toolset). Commit and push your changes to GitHub before triggering a review; findings are returned in your MCP conversation instead of posted as pull request comments.
+
 ## Give custom instructions
 
 Bits Code Review takes into account the global custom instructions you define for Bits Code. To set them, go to {{< ui >}}Bits Code{{< /ui >}} > {{< ui >}}Settings{{< /ui >}} > [{{< ui >}}General{{< /ui >}}][9] and use the {{< ui >}}Global Agent Instructions{{< /ui >}} section.
@@ -93,3 +98,4 @@ React to a Bits Code Review comment with 👍 or 👎, or reply to it, to share 
 [7]: /tracing/live_debugger/#requirements
 [8]: /integrations/github/#update-an-existing-github-app
 [9]: https://app.datadoghq.com/code/settings
+[10]: /mcp_server/tools/#software-delivery

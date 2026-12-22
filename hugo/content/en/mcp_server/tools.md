@@ -4023,7 +4023,7 @@ Permanently deletes a Datadog spreadsheet by ID. This action cannot be undone. U
 
 ## Software Delivery
 
-Tools for interacting with Software Delivery ([CI Visibility][48], [Test Optimization][24], [Code Coverage][65], [DORA metrics][66], and [Deployment Gates][2]).
+Tools for interacting with Software Delivery ([CI Visibility][48], [Test Optimization][24], [Code Coverage][65], [DORA metrics][66], [Deployment Gates][2], and [Bits Code Review][158]).
 
 ### `search_datadog_ci_pipeline_events`
 *Toolset: **software-delivery***\
@@ -4183,6 +4183,61 @@ Gets a Deployment Gate evaluation with the result of each rule. Use this to expl
 Searches individual rule results across Deployment Gate evaluations. Results include failure evidence, such as triggering monitors or Watchdog insights. Use this to find which rules fail most often for a service.
 
 - Which Deployment Gate rules failed most often for the `payments` service over the last 7 days?
+
+[Bits Code Review][158] tools are in Preview and are not included in `toolsets=all`. To request access, contact your Datadog Customer Success Manager. After your organization has access, add `software-delivery` to the `toolsets` parameter (for example, `?toolsets=core,software-delivery`).
+
+**Bits Code Review workflow and requirements**: Bits Code Review MCP tools review pull requests or commits already pushed to GitHub. Commit and push local changes before calling `trigger_datadog_code_review` so the commit SHA exists on the remote repository; uncommitted or unpushed local changes are not reviewed. Findings are returned in your MCP conversation and are not posted as GitHub pull request comments. Write tools (`trigger_datadog_code_review`, `resolve_datadog_code_review_finding`, and `cancel_datadog_code_review`) require both the `Code Coverage Read` and `MCP Write` permissions, as well as organization-level **MCP Write Access** enabled in Organization Settings (see [Write tools are missing][157]).
+
+**Repository access and RBAC**: To restrict which repositories a user can trigger or read MCP code reviews for, configure Restricted Datasets for Software Delivery repository info in [Data Access Control][156] (**Organization Settings > Access Control > Data Access Control**). Without Restricted Datasets configured, access defaults to organization-wide access across all repositories connected to your organization's GitHub App installation, rather than per-user GitHub permissions.
+
+**Production telemetry scope**: For private repositories, Bits Code Review may query organization-scoped Datadog production telemetry (Logs, APM, Database Monitoring, RUM, and Error Tracking) with the same scope as GitHub pull request reviews, unless configured to run static-only.
+
+### `trigger_datadog_code_review`
+*Toolset: **software-delivery***\
+*Tool status: **Preview***\
+*Permissions Required: `Code Coverage Read` and `MCP Write`*\
+Queues and starts a Bits Code Review of a pull request or commit already pushed to GitHub. This is a write operation that requires explicit user approval. Pass `pr_number` whenever a pull request or draft pull request exists. For a commit-only review without a pull request, pass `commit_sha` and `base_sha` set to the merge base with the target branch so the full branch diff is reviewed. Passing `pr_number`, `commit_sha`, and `base_sha` together (or reusing `session_token` on a follow-up push) continues a review conversation across pushes. Returns handles (`session_token` or `result_message_id`) to poll status or cancel the review.
+
+- Commit and push my changes, then trigger a Bits Code Review on PR #123 in `my-org/my-repo`.
+- Run a commit-only Bits Code Review in `my-org/my-repo` for commit `abc123abc123abc123abc123abc123abc123abcd` against merge base `def456def456def456def456def456def456def0`.
+- Continue Bits Code Review session `review:00000000-0000-0000-0000-000000000000` on PR #123 in `my-org/my-repo` after pushing my latest fix commit.
+
+### `get_datadog_code_review_status`
+*Toolset: **software-delivery***\
+*Tool status: **Preview***\
+*Permissions Required: `Code Coverage Read`*\
+Polls a triggered Bits Code Review by `session_token` or `result_message_id`. Returns the review status (`queued`, `running`, `completed`, `failed`, `canceled`, or `skipped`), along with the verdict, summary, and finding counts (total, by priority, resolved, and unresolved) after the review completes. Poll every 15-30 seconds until the status reaches a terminal state.
+
+- Check the status of Bits Code Review session `review:00000000-0000-0000-0000-000000000000`.
+- Poll the Bits Code Review triggered with `result_message_id` `force:00000000-0000-0000-0000-000000000000` until it finishes.
+
+### `list_datadog_code_review_findings`
+*Toolset: **software-delivery***\
+*Tool status: **Preview***\
+*Permissions Required: `Code Coverage Read`*\
+Lists the findings for a Bits Code Review. Look up a review by the `session_token` or `result_message_id` returned from `trigger_datadog_code_review`, or by `repository` with `pr_number` or `commit_sha` for the latest published MCP review. Filter results by `priority` (case-insensitive) or `outcome_state` (`unresolved`, `resolved`, `addressed`, `invalid`, `out_of_scope`, or `wont_fix`). If the review has not finished, the tool returns the current status and an empty finding list.
+
+- List all unresolved findings for Bits Code Review session `review:00000000-0000-0000-0000-000000000000`.
+- Show P1 findings from the latest Bits Code Review on PR #123 in `my-org/my-repo`.
+- List findings marked as `wont_fix` for commit `abc123abc123abc123abc123abc123abc123abcd` in `my-org/my-repo`.
+
+### `resolve_datadog_code_review_finding`
+*Toolset: **software-delivery***\
+*Tool status: **Preview***\
+*Permissions Required: `Code Coverage Read` and `MCP Write`*\
+Records the outcome of a Bits Code Review finding by `finding_id`: `addressed`, `invalid`, `out_of_scope`, or `wont_fix`. This is a write operation that requires explicit user approval and may be enabled separately during Preview. Optionally pass `fix_commit_sha` (the 40-character SHA of the committed and pushed fix), `reason` (up to 2,000 characters), and `client_name` (up to 128 characters). Each finding holds one outcome; resolving a finding again with a different outcome is rejected.
+
+- Mark finding `00000000-0000-0000-0000-000000000000` as `addressed` with fix commit `abc123abc123abc123abc123abc123abc123abcd` after pushing the fix.
+- Resolve finding `00000000-0000-0000-0000-000000000000` as `out_of_scope` with the reason that the refactor belongs in a follow-up PR.
+
+### `cancel_datadog_code_review`
+*Toolset: **software-delivery***\
+*Tool status: **Preview***\
+*Permissions Required: `Code Coverage Read` and `MCP Write`*\
+Stops an in-progress Bits Code Review by `session_token` or `result_message_id`. This is a write operation that requires explicit user approval. Reviews addressed by `session_token` can be canceled while `queued` or `running`; reviews addressed by a `force:` `result_message_id` can be canceled after they enter `running`. A canceled review publishes no findings.
+
+- Cancel Bits Code Review session `review:00000000-0000-0000-0000-000000000000`.
+- Stop the running Bits Code Review with `result_message_id` `force:00000000-0000-0000-0000-000000000000`.
 
 ## Synthetics
 
@@ -4583,6 +4638,9 @@ Cancels a workflow run in progress. Invoke this tool only when the user intends 
 [150]: /mcp_server/code_execution/#what-the-sandbox-can-access
 [151]: /data_streams/
 [152]: /internal_developer_portal/
+[156]: /account_management/rbac/data_access/
+[157]: /mcp_server/setup/#write-tools-are-missing
+[158]: /bits_code_review/
 
 ## Further reading
 
