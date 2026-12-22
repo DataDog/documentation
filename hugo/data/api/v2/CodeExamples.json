@@ -321,6 +321,34 @@
       "description": "Edit an AuthN Mapping returns \"OK\" response"
     }
   ],
+  "CreateSecurityAgentSituationalKnowledge": [
+    {
+      "group": "bits_security_analyst",
+      "suffix": "",
+      "description": "Create a situational knowledge entry returns \"Created\" response"
+    }
+  ],
+  "CreateSecurityAgentSkill": [
+    {
+      "group": "bits_security_analyst",
+      "suffix": "",
+      "description": "Create a skill returns \"Created\" response"
+    }
+  ],
+  "UpdateSecurityAgentSituationalKnowledge": [
+    {
+      "group": "bits_security_analyst",
+      "suffix": "",
+      "description": "Update a situational knowledge entry returns \"OK\" response"
+    }
+  ],
+  "UpdateSecurityAgentSkill": [
+    {
+      "group": "bits_security_analyst",
+      "suffix": "",
+      "description": "Update a skill returns \"OK\" response"
+    }
+  ],
   "SubmitCILog": [
     {
       "group": "ci_visibility_logs",
