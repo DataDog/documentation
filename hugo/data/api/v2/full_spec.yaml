@@ -104536,6 +104536,420 @@ components:
       type: string
       x-enum-varnames:
         - ACTIVELY_QUERIED_CONFIGURATIONS
+    MetricAgentFilteringDeploymentFailure:
+      description: Agent deployment failure information.
+      properties:
+        failed_agent_count:
+          description: Number of Agents that failed to apply the rule.
+          example: 0
+          format: int64
+          type: integer
+        failure_message:
+          description: Failure message.
+          example: ""
+          type: string
+      required:
+        - failed_agent_count
+        - failure_message
+      type: object
+    MetricAgentFilteringEntry:
+      description: Cross-rule Agent filtering entry.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/MetricFilteringEntryAttributes"
+        id:
+          description: Entry ID, equal to its value.
+          example: my.metric
+          type: string
+        type:
+          $ref: "#/components/schemas/MetricAgentFilteringEntryType"
+      required:
+        - type
+        - id
+        - attributes
+      type: object
+    MetricAgentFilteringEntryInput:
+      description: >-
+        Entry of an Agent filtering rule write. Prefix (`metric_agent_filtering_prefixes`) and except-prefix (`metric_agent_filtering_except_prefixes`) entries must be literal metric-name prefixes ending in `.` (for example, `myapp.` or `a.b.`), starting with a letter and containing only letters, digits, periods, and underscores. Wildcard `*` (including match-all `*` and glob syntax such as `myapp.*`) and partial prefixes without a trailing dot (such as `s` or `myapp`) are not allowed on writes. Exact metric name entries (`metric_agent_filtering_metric_names`, `metric_agent_filtering_except_metric_names`) remain exact metric names with no trailing dot required.
+      example:
+        type: metric_agent_filtering_prefixes
+        value: myapp.
+      properties:
+        type:
+          $ref: "#/components/schemas/MetricAgentFilteringEntryType"
+        value:
+          description: >-
+            Entry value. For `metric_agent_filtering_prefixes` and `metric_agent_filtering_except_prefixes`, the value must be a literal metric-name prefix ending in `.` (for example, `myapp.` or `a.b.`), starting with a letter and containing only letters, digits, periods, and underscores; wildcard `*` (including match-all `*` and `myapp.*`) and partial prefixes without a trailing dot (such as `s` or `myapp`) are not allowed on writes. For `metric_agent_filtering_metric_names` and `metric_agent_filtering_except_metric_names`, an exact metric name (no trailing dot required).
+          example: my.metric
+          maxLength: 200
+          type: string
+      required:
+        - type
+        - value
+      type: object
+    MetricAgentFilteringEntryListResponse:
+      description: Cross-rule list of Agent filtering entries.
+      properties:
+        data:
+          description: Filtering entries.
+          items:
+            $ref: "#/components/schemas/MetricAgentFilteringEntry"
+          type: array
+        links:
+          $ref: "#/components/schemas/MetricFilteringPageLinks"
+        meta:
+          $ref: "#/components/schemas/MetricFilteringPageMeta"
+      required:
+        - data
+        - links
+        - meta
+      type: object
+    MetricAgentFilteringEntryType:
+      description: Agent filtering entry type.
+      enum:
+        - metric_agent_filtering_metric_names
+        - metric_agent_filtering_prefixes
+        - metric_agent_filtering_except_prefixes
+        - metric_agent_filtering_except_metric_names
+      example: metric_agent_filtering_metric_names
+      type: string
+      x-enum-varnames:
+        - METRIC_AGENT_FILTERING_METRIC_NAMES
+        - METRIC_AGENT_FILTERING_PREFIXES
+        - METRIC_AGENT_FILTERING_EXCEPT_PREFIXES
+        - METRIC_AGENT_FILTERING_EXCEPT_METRIC_NAMES
+    MetricAgentFilteringRuleCreateAttributes:
+      description: Agent filtering rule create attributes.
+      properties:
+        entries:
+          description: Rule entries.
+          items:
+            $ref: "#/components/schemas/MetricAgentFilteringEntryInput"
+          minItems: 1
+          type: array
+        name:
+          description: Name of the filtering rule.
+          example: my-rule
+          maxLength: 200
+          minLength: 1
+          type: string
+      required:
+        - name
+        - entries
+      type: object
+    MetricAgentFilteringRuleCreateData:
+      description: Agent filtering rule create data.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/MetricAgentFilteringRuleCreateAttributes"
+        type:
+          $ref: "#/components/schemas/MetricAgentFilteringRuleType"
+      required:
+        - type
+        - attributes
+      type: object
+    MetricAgentFilteringRuleCreateRequest:
+      description: Agent filtering rule create request.
+      properties:
+        data:
+          $ref: "#/components/schemas/MetricAgentFilteringRuleCreateData"
+      required:
+        - data
+      type: object
+    MetricAgentFilteringRuleEntry:
+      description: Entry of an Agent filtering rule.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/MetricFilteringRuleEntryAttributes"
+        id:
+          description: Entry ID, equal to its value.
+          example: my.metric
+          type: string
+        type:
+          $ref: "#/components/schemas/MetricAgentFilteringEntryType"
+      required:
+        - type
+        - id
+        - attributes
+      type: object
+    MetricAgentFilteringRuleListResponse:
+      description: List of Agent filtering rule summaries.
+      properties:
+        data:
+          description: Filtering rule summaries.
+          items:
+            $ref: "#/components/schemas/MetricAgentFilteringRuleSummary"
+          type: array
+        links:
+          $ref: "#/components/schemas/MetricFilteringPageLinks"
+        meta:
+          $ref: "#/components/schemas/MetricFilteringPageMeta"
+      required:
+        - data
+        - links
+        - meta
+      type: object
+    MetricAgentFilteringRuleMeta:
+      description: Agent filtering rule metadata.
+      properties:
+        agent_coverage_percent:
+          description: Percentage of Agents with the latest rule.
+          example: 100
+          format: int64
+          type: integer
+        agents_with_latest_rule_count:
+          description: Number of Agents with the latest rule.
+          example: 10
+          format: int64
+          type: integer
+        deployment_failure:
+          $ref: "#/components/schemas/MetricAgentFilteringDeploymentFailure"
+        deployment_status:
+          description: Deployment status of the Agent rule.
+          example: Deployed to all agents
+          type: string
+        enforcement:
+          description: "Where the rule is enforced: `agent` or `server`."
+          example: agent
+          type: string
+        modified_at:
+          description: Time the rule was last modified.
+          example: "2024-01-01T00:00:00Z"
+          format: date-time
+          type: string
+        modified_by_handle:
+          description: Handle of the user who last modified the rule.
+          example: user@example.com
+          nullable: true
+          type: string
+        name:
+          description: Name of the filtering rule.
+          example: my-rule
+          type: string
+        page:
+          $ref: "#/components/schemas/MetricFilteringPagination"
+        total_agent_count:
+          description: Total number of Agents.
+          example: 10
+          format: int64
+          type: integer
+        version:
+          description: Version of the filtering rule.
+          example: 1
+          format: int64
+          type: integer
+      required:
+        - page
+        - name
+        - version
+        - modified_at
+        - modified_by_handle
+        - enforcement
+        - deployment_status
+        - agent_coverage_percent
+        - total_agent_count
+        - agents_with_latest_rule_count
+        - deployment_failure
+      type: object
+    MetricAgentFilteringRuleMutationResponse:
+      description: Agent filtering rule mutation response.
+      properties:
+        data:
+          $ref: "#/components/schemas/MetricAgentFilteringRuleMutationResult"
+      required:
+        - data
+      type: object
+    MetricAgentFilteringRuleMutationResult:
+      description: Agent filtering rule mutation result.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/MetricFilteringRuleMutationAttributes"
+        id:
+          description: Rule ID.
+          example: abc
+          type: string
+        type:
+          $ref: "#/components/schemas/MetricAgentFilteringRuleType"
+      required:
+        - type
+        - id
+        - attributes
+      type: object
+    MetricAgentFilteringRuleReplaceAttributes:
+      description: Agent filtering rule replace attributes. The name is kept when omitted.
+      properties:
+        entries:
+          description: Entries replacing the whole entry set.
+          items:
+            $ref: "#/components/schemas/MetricAgentFilteringEntryInput"
+          minItems: 1
+          type: array
+        name:
+          description: Name of the filtering rule.
+          example: my-rule
+          maxLength: 200
+          minLength: 1
+          type: string
+      required:
+        - entries
+      type: object
+    MetricAgentFilteringRuleReplaceData:
+      description: Agent filtering rule replace data.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/MetricAgentFilteringRuleReplaceAttributes"
+        id:
+          description: Rule ID.
+          example: abc
+          type: string
+        type:
+          $ref: "#/components/schemas/MetricAgentFilteringRuleType"
+      required:
+        - type
+        - id
+        - attributes
+      type: object
+    MetricAgentFilteringRuleReplaceRequest:
+      description: Agent filtering rule replace request.
+      properties:
+        data:
+          $ref: "#/components/schemas/MetricAgentFilteringRuleReplaceData"
+      required:
+        - data
+      type: object
+    MetricAgentFilteringRuleResponse:
+      description: "An Agent filtering rule: a page of its entries, with the rule in meta."
+      properties:
+        data:
+          description: Rule entries.
+          items:
+            $ref: "#/components/schemas/MetricAgentFilteringRuleEntry"
+          type: array
+        links:
+          $ref: "#/components/schemas/MetricFilteringPageLinks"
+        meta:
+          $ref: "#/components/schemas/MetricAgentFilteringRuleMeta"
+      required:
+        - data
+        - links
+        - meta
+      type: object
+    MetricAgentFilteringRuleSummary:
+      description: Agent filtering rule summary.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/MetricAgentFilteringRuleSummaryAttributes"
+        id:
+          description: Rule ID.
+          example: abc
+          type: string
+        links:
+          $ref: "#/components/schemas/MetricFilteringRuleLinks"
+        type:
+          $ref: "#/components/schemas/MetricAgentFilteringRuleType"
+      required:
+        - type
+        - id
+        - attributes
+        - links
+      type: object
+    MetricAgentFilteringRuleSummaryAttributes:
+      description: Attributes of an Agent filtering rule summary.
+      properties:
+        count:
+          description: Number of configured entries of all four entry types (metric names; prefixes; except prefixes; except metric names). Configured entries and not expanded matches; equals the single-rule meta.page.total_filtered_count without filters or search.
+          example: 3
+          format: int64
+          type: integer
+        deployment_status:
+          description: Deployment status of the Agent rule.
+          example: Deployed to all agents
+          type: string
+        enforcement:
+          description: "Where the rule is enforced: `agent` or `server`."
+          example: agent
+          type: string
+        modified_at:
+          description: Time the rule was last modified.
+          example: "2024-01-01T00:00:00Z"
+          format: date-time
+          type: string
+        modified_by_handle:
+          description: Handle of the user who last modified the rule.
+          example: user@example.com
+          nullable: true
+          type: string
+        name:
+          description: Name of the filtering rule.
+          example: my-rule
+          type: string
+        version:
+          description: Version of the filtering rule.
+          example: 1
+          format: int64
+          type: integer
+      required:
+        - name
+        - version
+        - modified_at
+        - modified_by_handle
+        - enforcement
+        - deployment_status
+        - count
+      type: object
+    MetricAgentFilteringRuleType:
+      default: metric_agent_filtering_rules
+      description: Agent filtering rule resource type.
+      enum:
+        - metric_agent_filtering_rules
+      example: metric_agent_filtering_rules
+      type: string
+      x-enum-varnames:
+        - METRIC_AGENT_FILTERING_RULES
+    MetricAgentFilteringRuleUpdateAttributes:
+      description: Agent filtering rule update attributes.
+      properties:
+        entries_to_add:
+          description: Entries to add.
+          items:
+            $ref: "#/components/schemas/MetricAgentFilteringEntryInput"
+          type: array
+        entries_to_remove:
+          description: Entries to remove.
+          items:
+            $ref: "#/components/schemas/MetricAgentFilteringEntryInput"
+          type: array
+        name:
+          description: Name of the filtering rule.
+          example: my-rule
+          maxLength: 200
+          minLength: 1
+          type: string
+      type: object
+    MetricAgentFilteringRuleUpdateData:
+      description: Agent filtering rule update data.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/MetricAgentFilteringRuleUpdateAttributes"
+        id:
+          description: Rule ID.
+          example: abc
+          type: string
+        type:
+          $ref: "#/components/schemas/MetricAgentFilteringRuleType"
+      required:
+        - type
+        - id
+        - attributes
+      type: object
+    MetricAgentFilteringRuleUpdateRequest:
+      description: Agent filtering rule update request.
+      properties:
+        data:
+          $ref: "#/components/schemas/MetricAgentFilteringRuleUpdateData"
+      required:
+        - data
+      type: object
     MetricAllTags:
       description: Object for a single metric's indexed and ingested tags.
       properties:
@@ -104902,6 +105316,236 @@ components:
         - COUNT_OR_GAUGE
         - DISTRIBUTION
         - PERCENTILE
+    MetricFilteringEntryAttributes:
+      description: Attributes of a cross-rule filtering entry.
+      properties:
+        attached_policies:
+          description: "IDs of the rules of the same kind that contain the entry. For except-prefix and except-metric-name entries, these are the rules that declare the entry, not where it applies: exemptions are global."
+          example:
+            - abc
+          items:
+            type: string
+          type: array
+        updated_timestamp:
+          description: When the entry was added to the rule in Unix seconds.
+          example: 1700000000
+          format: int64
+          type: integer
+        value:
+          description: >-
+            Entry value. Prefix (`metric_<agent|server>_filtering_prefixes`) and except-prefix (`metric_<agent|server>_filtering_except_prefixes`) entries must be literal metric-name prefixes ending in `.` (for example, `myapp.` or `a.b.`), starting with a letter and containing only letters, digits, periods, and underscores. Wildcard `*` (including match-all `*` and glob syntax such as `myapp.*`) and partial prefixes without a trailing dot (such as `s` or `myapp`) are not allowed on writes. Exact metric name entries (`metric_<agent|server>_filtering_metric_names`, `metric_<agent|server>_filtering_except_metric_names`) remain exact metric names with no trailing dot required.
+          example: my.metric
+          type: string
+      required:
+        - value
+      type: object
+    MetricFilteringEntrySort:
+      description: Sort order of a filtering entry list. Prefix with `-` for descending order.
+      enum:
+        - value
+        - -value
+        - updated_timestamp
+        - -updated_timestamp
+      example: value
+      type: string
+      x-enum-varnames:
+        - VALUE_ASCENDING
+        - VALUE_DESCENDING
+        - UPDATED_TIMESTAMP_ASCENDING
+        - UPDATED_TIMESTAMP_DESCENDING
+    MetricFilteringPageLinks:
+      description: Pagination links.
+      properties:
+        first:
+          description: Link to the first page.
+          example: /api/v2/metrics/filtering-rules?page[limit]=2000&page[offset]=0
+          type: string
+        last:
+          description: Link to the last page.
+          example: /api/v2/metrics/filtering-rules?page[limit]=2000&page[offset]=0
+          type: string
+        next:
+          description: Link to the next page.
+          nullable: true
+          type: string
+        prev:
+          description: Link to the previous page.
+          nullable: true
+          type: string
+        self:
+          description: Link to the self page.
+          example: /api/v2/metrics/filtering-rules?page[limit]=2000&page[offset]=0
+          type: string
+      required:
+        - self
+        - first
+        - last
+      type: object
+    MetricFilteringPageMeta:
+      description: Pagination metadata.
+      properties:
+        page:
+          $ref: "#/components/schemas/MetricFilteringPagination"
+      required:
+        - page
+      type: object
+    MetricFilteringPagination:
+      description: Pagination information.
+      properties:
+        total_filtered_count:
+          description: Total number of rows (rules or entries) matching the filters and search, across all pages.
+          example: 3
+          format: int64
+          type: integer
+      required:
+        - total_filtered_count
+      type: object
+    MetricFilteringRuleEntryAttributes:
+      description: Attributes of an entry of a filtering rule.
+      properties:
+        updated_timestamp:
+          description: When the entry was added to the rule in Unix seconds.
+          example: 1700000000
+          format: int64
+          type: integer
+        value:
+          description: >-
+            Entry value. Prefix (`metric_<agent|server>_filtering_prefixes`) and except-prefix (`metric_<agent|server>_filtering_except_prefixes`) entries must be literal metric-name prefixes ending in `.` (for example, `myapp.` or `a.b.`), starting with a letter and containing only letters, digits, periods, and underscores. Wildcard `*` (including match-all `*` and glob syntax such as `myapp.*`) and partial prefixes without a trailing dot (such as `s` or `myapp`) are not allowed on writes. Exact metric name entries (`metric_<agent|server>_filtering_metric_names`, `metric_<agent|server>_filtering_except_metric_names`) remain exact metric names with no trailing dot required.
+          example: my.metric
+          type: string
+      required:
+        - value
+      type: object
+    MetricFilteringRuleLinks:
+      description: Links of a filtering rule resource.
+      properties:
+        self:
+          description: Link to the resource.
+          example: /api/v2/metrics/agent-filtering-rules/abc
+          type: string
+      required:
+        - self
+      type: object
+    MetricFilteringRuleListResponse:
+      description: Combined list of Agent and Server filtering rule summaries.
+      properties:
+        data:
+          description: Filtering rule summaries.
+          items:
+            $ref: "#/components/schemas/MetricFilteringRuleSummary"
+          type: array
+        links:
+          $ref: "#/components/schemas/MetricFilteringPageLinks"
+        meta:
+          $ref: "#/components/schemas/MetricFilteringPageMeta"
+      required:
+        - data
+        - links
+        - meta
+      type: object
+    MetricFilteringRuleMutationAttributes:
+      description: Result of a create, replace, or update of a filtering rule.
+      properties:
+        filtered_out_entries_count:
+          description: Number of requested entries that were filtered out and not saved.
+          example: 0
+          format: int64
+          type: integer
+        filtered_out_entries_message:
+          description: >-
+            Human-readable message about the filtered out entries. Omitted when `filtered_out_entries_count` is `0`.
+          example: "2 requested entries were filtered out and not saved."
+          type: string
+      required:
+        - filtered_out_entries_count
+      type: object
+    MetricFilteringRuleSort:
+      default: -modified_at
+      description: Sort order of a filtering rule list. Prefix with `-` for descending order.
+      enum:
+        - -modified_at
+        - modified_at
+        - name
+        - -name
+      example: -modified_at
+      type: string
+      x-enum-varnames:
+        - MODIFIED_AT_DESCENDING
+        - MODIFIED_AT_ASCENDING
+        - NAME_ASCENDING
+        - NAME_DESCENDING
+    MetricFilteringRuleSummary:
+      description: Agent or Server filtering rule summary.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/MetricFilteringRuleSummaryAttributes"
+        id:
+          description: Rule ID.
+          example: abc
+          type: string
+        links:
+          $ref: "#/components/schemas/MetricFilteringRuleLinks"
+        type:
+          $ref: "#/components/schemas/MetricFilteringRuleType"
+      required:
+        - type
+        - id
+        - attributes
+        - links
+      type: object
+    MetricFilteringRuleSummaryAttributes:
+      description: Attributes of a combined filtering rule summary.
+      properties:
+        count:
+          description: Number of configured entries of all four entry types (metric names; prefixes; except prefixes; except metric names). Configured entries and not expanded matches; equals the single-rule meta.page.total_filtered_count without filters or search.
+          example: 3
+          format: int64
+          type: integer
+        deployment_status:
+          description: Deployment status of the Agent rule. Agent rows only.
+          example: Deployed to all agents
+          type: string
+        enforcement:
+          description: "Where the rule is enforced: `agent` or `server`."
+          example: agent
+          type: string
+        modified_at:
+          description: Time the rule was last modified.
+          example: "2024-01-01T00:00:00Z"
+          format: date-time
+          type: string
+        modified_by_handle:
+          description: Handle of the user who last modified the rule.
+          example: user@example.com
+          nullable: true
+          type: string
+        name:
+          description: Name of the filtering rule.
+          example: my-rule
+          type: string
+        version:
+          description: Version of the filtering rule.
+          example: 1
+          format: int64
+          type: integer
+      required:
+        - name
+        - version
+        - modified_at
+        - modified_by_handle
+        - enforcement
+        - count
+      type: object
+    MetricFilteringRuleType:
+      description: Filtering rule resource type.
+      enum:
+        - metric_agent_filtering_rules
+        - metric_server_filtering_rules
+      example: metric_agent_filtering_rules
+      type: string
+      x-enum-varnames:
+        - METRIC_AGENT_FILTERING_RULES
+        - METRIC_SERVER_FILTERING_RULES
     MetricIngestedIndexedVolume:
       description: Object for a single metric's ingested and indexed volume.
       properties:
@@ -105376,6 +106020,373 @@ components:
       required:
         - metric
         - points
+      type: object
+    MetricServerFilteringEntry:
+      description: Cross-rule Server filtering entry.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/MetricFilteringEntryAttributes"
+        id:
+          description: Entry ID, equal to its value.
+          example: my.metric
+          type: string
+        type:
+          $ref: "#/components/schemas/MetricServerFilteringEntryType"
+      required:
+        - type
+        - id
+        - attributes
+      type: object
+    MetricServerFilteringEntryInput:
+      description: >-
+        Entry of a Server filtering rule write. Prefix (`metric_server_filtering_prefixes`) and except-prefix (`metric_server_filtering_except_prefixes`) entries must be literal metric-name prefixes ending in `.` (for example, `myapp.` or `a.b.`), starting with a letter and containing only letters, digits, periods, and underscores. Wildcard `*` (including match-all `*` and glob syntax such as `myapp.*`) and partial prefixes without a trailing dot (such as `s` or `myapp`) are not allowed on writes. Exact metric name entries (`metric_server_filtering_metric_names`, `metric_server_filtering_except_metric_names`) remain exact metric names with no trailing dot required.
+      example:
+        type: metric_server_filtering_prefixes
+        value: myapp.
+      properties:
+        type:
+          $ref: "#/components/schemas/MetricServerFilteringEntryType"
+        value:
+          description: >-
+            Entry value. For `metric_server_filtering_prefixes` and `metric_server_filtering_except_prefixes`, the value must be a literal metric-name prefix ending in `.` (for example, `myapp.` or `a.b.`), starting with a letter and containing only letters, digits, periods, and underscores; wildcard `*` (including match-all `*` and `myapp.*`) and partial prefixes without a trailing dot (such as `s` or `myapp`) are not allowed on writes. For `metric_server_filtering_metric_names` and `metric_server_filtering_except_metric_names`, an exact metric name (no trailing dot required).
+          example: my.metric
+          maxLength: 200
+          type: string
+      required:
+        - type
+        - value
+      type: object
+    MetricServerFilteringEntryListResponse:
+      description: Cross-rule list of Server filtering entries.
+      properties:
+        data:
+          description: Filtering entries.
+          items:
+            $ref: "#/components/schemas/MetricServerFilteringEntry"
+          type: array
+        links:
+          $ref: "#/components/schemas/MetricFilteringPageLinks"
+        meta:
+          $ref: "#/components/schemas/MetricFilteringPageMeta"
+      required:
+        - data
+        - links
+        - meta
+      type: object
+    MetricServerFilteringEntryType:
+      description: Server filtering entry type.
+      enum:
+        - metric_server_filtering_metric_names
+        - metric_server_filtering_prefixes
+        - metric_server_filtering_except_prefixes
+        - metric_server_filtering_except_metric_names
+      example: metric_server_filtering_metric_names
+      type: string
+      x-enum-varnames:
+        - METRIC_SERVER_FILTERING_METRIC_NAMES
+        - METRIC_SERVER_FILTERING_PREFIXES
+        - METRIC_SERVER_FILTERING_EXCEPT_PREFIXES
+        - METRIC_SERVER_FILTERING_EXCEPT_METRIC_NAMES
+    MetricServerFilteringRuleCreateAttributes:
+      description: Server filtering rule create attributes.
+      properties:
+        entries:
+          description: Rule entries.
+          items:
+            $ref: "#/components/schemas/MetricServerFilteringEntryInput"
+          minItems: 1
+          type: array
+        name:
+          description: Name of the filtering rule.
+          example: my-rule
+          maxLength: 200
+          minLength: 1
+          type: string
+      required:
+        - name
+        - entries
+      type: object
+    MetricServerFilteringRuleCreateData:
+      description: Server filtering rule create data.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/MetricServerFilteringRuleCreateAttributes"
+        type:
+          $ref: "#/components/schemas/MetricServerFilteringRuleType"
+      required:
+        - type
+        - attributes
+      type: object
+    MetricServerFilteringRuleCreateRequest:
+      description: Server filtering rule create request.
+      properties:
+        data:
+          $ref: "#/components/schemas/MetricServerFilteringRuleCreateData"
+      required:
+        - data
+      type: object
+    MetricServerFilteringRuleEntry:
+      description: Entry of a Server filtering rule.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/MetricFilteringRuleEntryAttributes"
+        id:
+          description: Entry ID, equal to its value.
+          example: my.metric
+          type: string
+        type:
+          $ref: "#/components/schemas/MetricServerFilteringEntryType"
+      required:
+        - type
+        - id
+        - attributes
+      type: object
+    MetricServerFilteringRuleListResponse:
+      description: List of Server filtering rule summaries.
+      properties:
+        data:
+          description: Filtering rule summaries.
+          items:
+            $ref: "#/components/schemas/MetricServerFilteringRuleSummary"
+          type: array
+        links:
+          $ref: "#/components/schemas/MetricFilteringPageLinks"
+        meta:
+          $ref: "#/components/schemas/MetricFilteringPageMeta"
+      required:
+        - data
+        - links
+        - meta
+      type: object
+    MetricServerFilteringRuleMeta:
+      description: Server filtering rule metadata.
+      properties:
+        enforcement:
+          description: "Where the rule is enforced: `agent` or `server`."
+          example: server
+          type: string
+        modified_at:
+          description: Time the rule was last modified.
+          example: "2024-01-01T00:00:00Z"
+          format: date-time
+          type: string
+        modified_by_handle:
+          description: Handle of the user who last modified the rule.
+          example: user@example.com
+          nullable: true
+          type: string
+        name:
+          description: Name of the filtering rule.
+          example: my-rule
+          type: string
+        page:
+          $ref: "#/components/schemas/MetricFilteringPagination"
+        version:
+          description: Version of the filtering rule.
+          example: 1
+          format: int64
+          type: integer
+      required:
+        - page
+        - name
+        - version
+        - modified_at
+        - modified_by_handle
+        - enforcement
+      type: object
+    MetricServerFilteringRuleMutationResponse:
+      description: Server filtering rule mutation response.
+      properties:
+        data:
+          $ref: "#/components/schemas/MetricServerFilteringRuleMutationResult"
+      required:
+        - data
+      type: object
+    MetricServerFilteringRuleMutationResult:
+      description: Server filtering rule mutation result.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/MetricFilteringRuleMutationAttributes"
+        id:
+          description: Rule ID.
+          example: 550e8400-e29b-41d4-a716-446655440000
+          type: string
+        type:
+          $ref: "#/components/schemas/MetricServerFilteringRuleType"
+      required:
+        - type
+        - id
+        - attributes
+      type: object
+    MetricServerFilteringRuleReplaceAttributes:
+      description: Server filtering rule replace attributes. The name is kept when omitted.
+      properties:
+        entries:
+          description: Entries replacing the whole entry set.
+          items:
+            $ref: "#/components/schemas/MetricServerFilteringEntryInput"
+          minItems: 1
+          type: array
+        name:
+          description: Name of the filtering rule.
+          example: my-rule
+          maxLength: 200
+          minLength: 1
+          type: string
+      required:
+        - entries
+      type: object
+    MetricServerFilteringRuleReplaceData:
+      description: Server filtering rule replace data.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/MetricServerFilteringRuleReplaceAttributes"
+        id:
+          description: Rule ID.
+          example: 550e8400-e29b-41d4-a716-446655440000
+          type: string
+        type:
+          $ref: "#/components/schemas/MetricServerFilteringRuleType"
+      required:
+        - type
+        - id
+        - attributes
+      type: object
+    MetricServerFilteringRuleReplaceRequest:
+      description: Server filtering rule replace request.
+      properties:
+        data:
+          $ref: "#/components/schemas/MetricServerFilteringRuleReplaceData"
+      required:
+        - data
+      type: object
+    MetricServerFilteringRuleResponse:
+      description: "A Server filtering rule: a page of its entries, with the rule in meta."
+      properties:
+        data:
+          description: Rule entries.
+          items:
+            $ref: "#/components/schemas/MetricServerFilteringRuleEntry"
+          type: array
+        links:
+          $ref: "#/components/schemas/MetricFilteringPageLinks"
+        meta:
+          $ref: "#/components/schemas/MetricServerFilteringRuleMeta"
+      required:
+        - data
+        - links
+        - meta
+      type: object
+    MetricServerFilteringRuleSummary:
+      description: Server filtering rule summary.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/MetricServerFilteringRuleSummaryAttributes"
+        id:
+          description: Rule ID.
+          example: 550e8400-e29b-41d4-a716-446655440000
+          type: string
+        links:
+          $ref: "#/components/schemas/MetricFilteringRuleLinks"
+        type:
+          $ref: "#/components/schemas/MetricServerFilteringRuleType"
+      required:
+        - type
+        - id
+        - attributes
+        - links
+      type: object
+    MetricServerFilteringRuleSummaryAttributes:
+      description: Attributes of a Server filtering rule summary.
+      properties:
+        count:
+          description: Number of configured entries of all four entry types (metric names; prefixes; except prefixes; except metric names). Configured entries and not expanded matches; equals the single-rule meta.page.total_filtered_count without filters or search.
+          example: 3
+          format: int64
+          type: integer
+        enforcement:
+          description: "Where the rule is enforced: `agent` or `server`."
+          example: server
+          type: string
+        modified_at:
+          description: Time the rule was last modified.
+          example: "2024-01-01T00:00:00Z"
+          format: date-time
+          type: string
+        modified_by_handle:
+          description: Handle of the user who last modified the rule.
+          example: user@example.com
+          nullable: true
+          type: string
+        name:
+          description: Name of the filtering rule.
+          example: my-rule
+          type: string
+        version:
+          description: Version of the filtering rule.
+          example: 1
+          format: int64
+          type: integer
+      required:
+        - name
+        - version
+        - modified_at
+        - modified_by_handle
+        - enforcement
+        - count
+      type: object
+    MetricServerFilteringRuleType:
+      default: metric_server_filtering_rules
+      description: Server filtering rule resource type.
+      enum:
+        - metric_server_filtering_rules
+      example: metric_server_filtering_rules
+      type: string
+      x-enum-varnames:
+        - METRIC_SERVER_FILTERING_RULES
+    MetricServerFilteringRuleUpdateAttributes:
+      description: Server filtering rule update attributes.
+      properties:
+        entries_to_add:
+          description: Entries to add.
+          items:
+            $ref: "#/components/schemas/MetricServerFilteringEntryInput"
+          type: array
+        entries_to_remove:
+          description: Entries to remove.
+          items:
+            $ref: "#/components/schemas/MetricServerFilteringEntryInput"
+          type: array
+        name:
+          description: Name of the filtering rule.
+          example: my-rule
+          maxLength: 200
+          minLength: 1
+          type: string
+      type: object
+    MetricServerFilteringRuleUpdateData:
+      description: Server filtering rule update data.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/MetricServerFilteringRuleUpdateAttributes"
+        id:
+          description: Rule ID.
+          example: 550e8400-e29b-41d4-a716-446655440000
+          type: string
+        type:
+          $ref: "#/components/schemas/MetricServerFilteringRuleType"
+      required:
+        - type
+        - id
+        - attributes
+      type: object
+    MetricServerFilteringRuleUpdateRequest:
+      description: Server filtering rule update request.
+      properties:
+        data:
+          $ref: "#/components/schemas/MetricServerFilteringRuleUpdateData"
+      required:
+        - data
       type: object
     MetricSuggestedAggregations:
       description: |-
@@ -258573,6 +259584,563 @@ paths:
         operator: OR
         permissions:
           - metrics_read
+  /api/v2/metrics/agent-filtering-entries:
+    get:
+      description: List the entries of every Agent rule, with the rules attached to each.
+      operationId: ListAgentFilteringEntries
+      parameters:
+        - description: Offset of the first entry to return.
+          in: query
+          name: page[offset]
+          required: false
+          schema:
+            default: 0
+            format: int64
+            minimum: 0
+            type: integer
+        - description: Maximum number of entries to return.
+          in: query
+          name: page[limit]
+          required: false
+          schema:
+            default: 100
+            format: int64
+            maximum: 50000
+            minimum: 1
+            type: integer
+        - description: Search on the entry value. A trailing `*` matches values starting with the rest; a leading `*` matches values ending with the rest; any other value matches values containing it.
+          in: query
+          name: filter[search]
+          required: false
+          schema:
+            type: string
+        - description: Only return entries of this type.
+          in: query
+          name: filter[type]
+          required: false
+          schema:
+            $ref: "#/components/schemas/MetricAgentFilteringEntryType"
+        - description: "Order of the entries, applied after the filters and before pagination: by `value` or `updated_timestamp`, ascending, or descending with a leading `-`. An entry without `updated_timestamp` sorts as 0. Ties are broken by value ascending (when sorting by `updated_timestamp`), then by entry type. Without `sort`, entries keep their stored order: grouped by entry type (metric names, prefixes, except prefixes, except metric names), each in the order the rules store them."
+          in: query
+          name: sort
+          required: false
+          schema:
+            $ref: "#/components/schemas/MetricFilteringEntrySort"
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      - attributes:
+                          attached_policies:
+                            - abc
+                          updated_timestamp: 1700000000
+                          value: my.metric
+                        id: my.metric
+                        type: metric_agent_filtering_metric_names
+                      - attributes:
+                          attached_policies:
+                            - abc
+                          updated_timestamp: 1700000000
+                          value: myapp.
+                        id: myapp.
+                        type: metric_agent_filtering_prefixes
+                      - attributes:
+                          attached_policies:
+                            - abc
+                          updated_timestamp: 1700000000
+                          value: myapp.keep.
+                        id: myapp.keep.
+                        type: metric_agent_filtering_except_prefixes
+                    links:
+                      first: /api/v2/metrics/agent-filtering-entries?page[limit]=100&page[offset]=0
+                      last: /api/v2/metrics/agent-filtering-entries?page[limit]=100&page[offset]=0
+                      self: /api/v2/metrics/agent-filtering-entries?page[limit]=100&page[offset]=0
+                    meta:
+                      page:
+                        total_filtered_count: 3
+              schema:
+                $ref: "#/components/schemas/MetricAgentFilteringEntryListResponse"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: "Bad Request: invalid `sort`, `page[offset]`, `page[limit]`, or `filter[type]` value."
+        "403":
+          $ref: "#/components/responses/ForbiddenResponse"
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - telemetry_rules_read
+      summary: List Agent filtering entries
+      tags:
+        - Metrics Filtering
+      x-menu-order: 8
+      x-permission:
+        operator: OR
+        permissions:
+          - telemetry_rules_read
+      x-unstable: "This endpoint is in development and may introduce breaking changes.\nIf you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/)."
+  /api/v2/metrics/agent-filtering-rules:
+    get:
+      description: List Agent filtering rule summaries, sorted then paginated.
+      operationId: ListAgentFilteringRules
+      parameters:
+        - description: "Sort by `modified_at` or `name`. Prefix with `-` for descending order. Defaults to `-modified_at`, with the most recently modified rules first. Ties are ordered by name (by most recent `modified_at` when sorting by name), then by rule ID and type."
+          in: query
+          name: sort
+          required: false
+          schema:
+            $ref: "#/components/schemas/MetricFilteringRuleSort"
+        - description: Offset of the first rule to return, in sort order.
+          in: query
+          name: page[offset]
+          required: false
+          schema:
+            default: 0
+            format: int64
+            minimum: 0
+            type: integer
+        - description: Maximum number of rules to return. The default holds every rule of an organization.
+          in: query
+          name: page[limit]
+          required: false
+          schema:
+            default: 2000
+            format: int64
+            maximum: 50000
+            minimum: 1
+            type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      - attributes:
+                          count: 3
+                          deployment_status: Deployed to all agents
+                          enforcement: agent
+                          modified_at: "2024-01-01T00:00:00Z"
+                          modified_by_handle: user@example.com
+                          name: my-rule
+                          version: 1
+                        id: abc
+                        links:
+                          self: /api/v2/metrics/agent-filtering-rules/abc
+                        type: metric_agent_filtering_rules
+                    links:
+                      first: /api/v2/metrics/agent-filtering-rules?page[limit]=2000&page[offset]=0
+                      last: /api/v2/metrics/agent-filtering-rules?page[limit]=2000&page[offset]=0
+                      self: /api/v2/metrics/agent-filtering-rules?page[limit]=2000&page[offset]=0
+                    meta:
+                      page:
+                        total_filtered_count: 1
+              schema:
+                $ref: "#/components/schemas/MetricAgentFilteringRuleListResponse"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: "Bad Request: invalid `sort`, `page[offset]`, or `page[limit]` value."
+        "403":
+          $ref: "#/components/responses/ForbiddenResponse"
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - telemetry_rules_read
+      summary: List Agent filtering rules
+      tags:
+        - Metrics Filtering
+      x-menu-order: 2
+      x-permission:
+        operator: OR
+        permissions:
+          - telemetry_rules_read
+      x-unstable: "This endpoint is in development and may introduce breaking changes.\nIf you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/)."
+    post:
+      description: >-
+        Create one Agent filtering rule. Prefix (`metric_agent_filtering_prefixes`) and except-prefix (`metric_agent_filtering_except_prefixes`) entries must be literal metric-name prefixes ending in `.` (for example, `myapp.` or `a.b.`), starting with a letter and containing only letters, digits, periods, and underscores; wildcard `*` (including match-all `*` and `myapp.*`) and partial prefixes without a trailing dot (such as `s` or `myapp`) are not allowed. Exact metric name entries (`metric_agent_filtering_metric_names`, `metric_agent_filtering_except_metric_names`) remain exact metric names with no trailing dot required.
+      operationId: CreateAgentFilteringRule
+      requestBody:
+        content:
+          application/json:
+            examples:
+              default:
+                value:
+                  data:
+                    attributes:
+                      entries:
+                        - type: metric_agent_filtering_metric_names
+                          value: my.metric
+                        - type: metric_agent_filtering_prefixes
+                          value: myapp.
+                        - type: metric_agent_filtering_except_prefixes
+                          value: myapp.keep.
+                      name: my-rule
+                    type: metric_agent_filtering_rules
+            schema:
+              $ref: "#/components/schemas/MetricAgentFilteringRuleCreateRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        filtered_out_entries_count: 0
+                      id: abc
+                      type: metric_agent_filtering_rules
+              schema:
+                $ref: "#/components/schemas/MetricAgentFilteringRuleMutationResponse"
+          description: Created
+        "400":
+          $ref: "#/components/responses/BadRequestResponse"
+        "403":
+          $ref: "#/components/responses/ForbiddenResponse"
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - telemetry_rules_activate
+      summary: Create an Agent filtering rule
+      tags:
+        - Metrics Filtering
+      x-menu-order: 3
+      x-permission:
+        operator: OR
+        permissions:
+          - telemetry_rules_activate
+      x-unstable: "This endpoint is in development and may introduce breaking changes.\nIf you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/)."
+  /api/v2/metrics/agent-filtering-rules/{id}:
+    delete:
+      description: Delete one Agent filtering rule.
+      operationId: DeleteAgentFilteringRule
+      parameters:
+        - description: Filtering rule ID.
+          example: abc
+          in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        "204":
+          description: No Content
+        "403":
+          $ref: "#/components/responses/ForbiddenResponse"
+        "404":
+          $ref: "#/components/responses/NotFoundResponse"
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - telemetry_rules_activate
+      summary: Delete an Agent filtering rule
+      tags:
+        - Metrics Filtering
+      x-menu-order: 7
+      x-permission:
+        operator: OR
+        permissions:
+          - telemetry_rules_activate
+      x-unstable: "This endpoint is in development and may introduce breaking changes.\nIf you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/)."
+    get:
+      description: "Get one Agent filtering rule: a page of its entries, with the rule in meta."
+      operationId: GetAgentFilteringRule
+      parameters:
+        - description: Filtering rule ID.
+          example: abc
+          in: path
+          name: id
+          required: true
+          schema:
+            type: string
+        - description: Offset of the first entry to return.
+          in: query
+          name: page[offset]
+          required: false
+          schema:
+            default: 0
+            format: int64
+            minimum: 0
+            type: integer
+        - description: Maximum number of entries to return.
+          in: query
+          name: page[limit]
+          required: false
+          schema:
+            default: 100
+            format: int64
+            maximum: 50000
+            minimum: 1
+            type: integer
+        - description: Search on the entry value. A trailing `*` matches values starting with the rest; a leading `*` matches values ending with the rest; any other value matches values containing it.
+          in: query
+          name: filter[search]
+          required: false
+          schema:
+            type: string
+        - description: Only return entries of this type.
+          in: query
+          name: filter[type]
+          required: false
+          schema:
+            $ref: "#/components/schemas/MetricAgentFilteringEntryType"
+        - description: "Order of the entries, applied after the filters and before pagination: by `value` or `updated_timestamp`, ascending, or descending with a leading `-`. An entry without `updated_timestamp` sorts as 0. Ties are broken by value ascending (when sorting by `updated_timestamp`), then by entry type. Without `sort`, entries keep their stored order: grouped by entry type (metric names, prefixes, except prefixes, except metric names), each in the order the rules store them."
+          in: query
+          name: sort
+          required: false
+          schema:
+            $ref: "#/components/schemas/MetricFilteringEntrySort"
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      - attributes:
+                          updated_timestamp: 1700000000
+                          value: my.metric
+                        id: my.metric
+                        type: metric_agent_filtering_metric_names
+                      - attributes:
+                          updated_timestamp: 1700000000
+                          value: myapp.
+                        id: myapp.
+                        type: metric_agent_filtering_prefixes
+                      - attributes:
+                          updated_timestamp: 1700000000
+                          value: myapp.keep.
+                        id: myapp.keep.
+                        type: metric_agent_filtering_except_prefixes
+                    links:
+                      first: /api/v2/metrics/agent-filtering-rules/abc?page[limit]=100&page[offset]=0
+                      last: /api/v2/metrics/agent-filtering-rules/abc?page[limit]=100&page[offset]=0
+                      self: /api/v2/metrics/agent-filtering-rules/abc?page[limit]=100&page[offset]=0
+                    meta:
+                      agent_coverage_percent: 100
+                      agents_with_latest_rule_count: 10
+                      deployment_failure:
+                        failed_agent_count: 0
+                        failure_message: ""
+                      deployment_status: Deployed to all agents
+                      enforcement: agent
+                      modified_at: "2024-01-01T00:00:00Z"
+                      modified_by_handle: user@example.com
+                      name: my-rule
+                      page:
+                        total_filtered_count: 3
+                      total_agent_count: 10
+                      version: 1
+              schema:
+                $ref: "#/components/schemas/MetricAgentFilteringRuleResponse"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: "Bad Request: invalid `sort`, `page[offset]`, `page[limit]`, or `filter[type]` value."
+        "403":
+          $ref: "#/components/responses/ForbiddenResponse"
+        "404":
+          $ref: "#/components/responses/NotFoundResponse"
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - telemetry_rules_read
+      summary: Get an Agent filtering rule
+      tags:
+        - Metrics Filtering
+      x-menu-order: 4
+      x-permission:
+        operator: OR
+        permissions:
+          - telemetry_rules_read
+      x-unstable: "This endpoint is in development and may introduce breaking changes.\nIf you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/)."
+    patch:
+      description: >-
+        Rename one Agent filtering rule, add or remove entries. Prefix (`metric_agent_filtering_prefixes`) and except-prefix (`metric_agent_filtering_except_prefixes`) entries must be literal metric-name prefixes ending in `.` (for example, `myapp.` or `a.b.`), starting with a letter and containing only letters, digits, periods, and underscores; wildcard `*` (including match-all `*` and `myapp.*`) and partial prefixes without a trailing dot (such as `s` or `myapp`) are not allowed on writes. Exact metric name entries (`metric_agent_filtering_metric_names`, `metric_agent_filtering_except_metric_names`) remain exact metric names with no trailing dot required.
+      operationId: UpdateAgentFilteringRule
+      parameters:
+        - description: Filtering rule ID.
+          example: abc
+          in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            examples:
+              default:
+                value:
+                  data:
+                    attributes:
+                      entries_to_add:
+                        - type: metric_agent_filtering_prefixes
+                          value: myapp.
+                        - type: metric_agent_filtering_except_prefixes
+                          value: a.b.
+                      entries_to_remove:
+                        - type: metric_agent_filtering_metric_names
+                          value: my.metric
+                      name: my-rule
+                    id: abc
+                    type: metric_agent_filtering_rules
+            schema:
+              $ref: "#/components/schemas/MetricAgentFilteringRuleUpdateRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        filtered_out_entries_count: 0
+                      id: abc
+                      type: metric_agent_filtering_rules
+              schema:
+                $ref: "#/components/schemas/MetricAgentFilteringRuleMutationResponse"
+          description: OK
+        "400":
+          $ref: "#/components/responses/BadRequestResponse"
+        "403":
+          $ref: "#/components/responses/ForbiddenResponse"
+        "404":
+          $ref: "#/components/responses/NotFoundResponse"
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: >-
+            Conflict: the request body `data.id` does not match the `id` path parameter, or the rule was modified concurrently.
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - telemetry_rules_activate
+      summary: Update an Agent filtering rule
+      tags:
+        - Metrics Filtering
+      x-menu-order: 6
+      x-permission:
+        operator: OR
+        permissions:
+          - telemetry_rules_activate
+      x-unstable: "This endpoint is in development and may introduce breaking changes.\nIf you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/)."
+    put:
+      description: >-
+        Replace the whole entry set of one Agent filtering rule. The name is kept when omitted. Prefix (`metric_agent_filtering_prefixes`) and except-prefix (`metric_agent_filtering_except_prefixes`) entries must be literal metric-name prefixes ending in `.` (for example, `myapp.` or `a.b.`), starting with a letter and containing only letters, digits, periods, and underscores; wildcard `*` (including match-all `*` and `myapp.*`) and partial prefixes without a trailing dot (such as `s` or `myapp`) are not allowed. Exact metric name entries (`metric_agent_filtering_metric_names`, `metric_agent_filtering_except_metric_names`) remain exact metric names with no trailing dot required.
+      operationId: UpdateAgentFilteringRuleEntries
+      parameters:
+        - description: Filtering rule ID.
+          example: abc
+          in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            examples:
+              default:
+                value:
+                  data:
+                    attributes:
+                      entries:
+                        - type: metric_agent_filtering_metric_names
+                          value: my.metric
+                        - type: metric_agent_filtering_prefixes
+                          value: myapp.
+                        - type: metric_agent_filtering_except_prefixes
+                          value: myapp.keep.
+                      name: my-rule
+                    id: abc
+                    type: metric_agent_filtering_rules
+            schema:
+              $ref: "#/components/schemas/MetricAgentFilteringRuleReplaceRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        filtered_out_entries_count: 0
+                      id: abc
+                      type: metric_agent_filtering_rules
+              schema:
+                $ref: "#/components/schemas/MetricAgentFilteringRuleMutationResponse"
+          description: OK
+        "400":
+          $ref: "#/components/responses/BadRequestResponse"
+        "403":
+          $ref: "#/components/responses/ForbiddenResponse"
+        "404":
+          $ref: "#/components/responses/NotFoundResponse"
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: >-
+            Conflict: the request body `data.id` does not match the `id` path parameter, or the rule was modified concurrently.
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - telemetry_rules_activate
+      summary: Replace an Agent filtering rule
+      tags:
+        - Metrics Filtering
+      x-menu-order: 5
+      x-permission:
+        operator: OR
+        permissions:
+          - telemetry_rules_activate
+      x-unstable: "This endpoint is in development and may introduce breaking changes.\nIf you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/)."
   /api/v2/metrics/derived-metrics:
     post:
       description: |-
@@ -258816,6 +260384,90 @@ paths:
         operator: OR
         permissions:
           - metric_tags_write
+  /api/v2/metrics/filtering-rules:
+    get:
+      description: List Agent and Server filtering rule summaries together, as one list sorted then paginated as a whole. Agent and Server rules are not grouped by kind.
+      operationId: ListFilteringRules
+      parameters:
+        - description: "Sort by `modified_at` or `name`. Prefix with `-` for descending order. Defaults to `-modified_at`, with the most recently modified rules first. Ties are ordered by name (by most recent `modified_at` when sorting by name), then by rule ID and type."
+          in: query
+          name: sort
+          required: false
+          schema:
+            $ref: "#/components/schemas/MetricFilteringRuleSort"
+        - description: Offset of the first rule to return, in sort order.
+          in: query
+          name: page[offset]
+          required: false
+          schema:
+            default: 0
+            format: int64
+            minimum: 0
+            type: integer
+        - description: Maximum number of rules to return. The default holds every rule of an organization.
+          in: query
+          name: page[limit]
+          required: false
+          schema:
+            default: 2000
+            format: int64
+            maximum: 50000
+            minimum: 1
+            type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      - attributes:
+                          count: 3
+                          deployment_status: Deployed to all agents
+                          enforcement: agent
+                          modified_at: "2024-01-01T00:00:00Z"
+                          modified_by_handle: user@example.com
+                          name: my-rule
+                          version: 1
+                        id: abc
+                        links:
+                          self: /api/v2/metrics/agent-filtering-rules/abc
+                        type: metric_agent_filtering_rules
+                    links:
+                      first: /api/v2/metrics/filtering-rules?page[limit]=2000&page[offset]=0
+                      last: /api/v2/metrics/filtering-rules?page[limit]=2000&page[offset]=0
+                      self: /api/v2/metrics/filtering-rules?page[limit]=2000&page[offset]=0
+                    meta:
+                      page:
+                        total_filtered_count: 1
+              schema:
+                $ref: "#/components/schemas/MetricFilteringRuleListResponse"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: "Bad Request: invalid `sort`, `page[offset]`, or `page[limit]` value."
+        "403":
+          $ref: "#/components/responses/ForbiddenResponse"
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - telemetry_rules_read
+      summary: List filtering rules
+      tags:
+        - Metrics Filtering
+      x-menu-order: 1
+      x-permission:
+        operator: OR
+        permissions:
+          - telemetry_rules_read
+      x-unstable: "This endpoint is in development and may introduce breaking changes.\nIf you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/)."
   /api/v2/metrics/historical-metrics-configurations:
     post:
       description: |-
@@ -259254,6 +260906,555 @@ paths:
       x-unstable: |-
         **Note**: This endpoint is in preview and is subject to change.
         If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+  /api/v2/metrics/server-filtering-entries:
+    get:
+      description: List the entries of every Server rule, with the rules attached to each.
+      operationId: ListServerFilteringEntries
+      parameters:
+        - description: Offset of the first entry to return.
+          in: query
+          name: page[offset]
+          required: false
+          schema:
+            default: 0
+            format: int64
+            minimum: 0
+            type: integer
+        - description: Maximum number of entries to return.
+          in: query
+          name: page[limit]
+          required: false
+          schema:
+            default: 100
+            format: int64
+            maximum: 50000
+            minimum: 1
+            type: integer
+        - description: Search on the entry value. A trailing `*` matches values starting with the rest; a leading `*` matches values ending with the rest; any other value matches values containing it.
+          in: query
+          name: filter[search]
+          required: false
+          schema:
+            type: string
+        - description: Only return entries of this type.
+          in: query
+          name: filter[type]
+          required: false
+          schema:
+            $ref: "#/components/schemas/MetricServerFilteringEntryType"
+        - description: "Order of the entries, applied after the filters and before pagination: by `value` or `updated_timestamp`, ascending, or descending with a leading `-`. An entry without `updated_timestamp` sorts as 0. Ties are broken by value ascending (when sorting by `updated_timestamp`), then by entry type. Without `sort`, entries keep their stored order: grouped by entry type (metric names, prefixes, except prefixes, except metric names), each in the order the rules store them."
+          in: query
+          name: sort
+          required: false
+          schema:
+            $ref: "#/components/schemas/MetricFilteringEntrySort"
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      - attributes:
+                          attached_policies:
+                            - 550e8400-e29b-41d4-a716-446655440000
+                          updated_timestamp: 1700000000
+                          value: my.metric
+                        id: my.metric
+                        type: metric_server_filtering_metric_names
+                      - attributes:
+                          attached_policies:
+                            - 550e8400-e29b-41d4-a716-446655440000
+                          updated_timestamp: 1700000000
+                          value: myapp.
+                        id: myapp.
+                        type: metric_server_filtering_prefixes
+                      - attributes:
+                          attached_policies:
+                            - 550e8400-e29b-41d4-a716-446655440000
+                          updated_timestamp: 1700000000
+                          value: myapp.keep.
+                        id: myapp.keep.
+                        type: metric_server_filtering_except_prefixes
+                    links:
+                      first: /api/v2/metrics/server-filtering-entries?page[limit]=100&page[offset]=0
+                      last: /api/v2/metrics/server-filtering-entries?page[limit]=100&page[offset]=0
+                      self: /api/v2/metrics/server-filtering-entries?page[limit]=100&page[offset]=0
+                    meta:
+                      page:
+                        total_filtered_count: 3
+              schema:
+                $ref: "#/components/schemas/MetricServerFilteringEntryListResponse"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: "Bad Request: invalid `sort`, `page[offset]`, `page[limit]`, or `filter[type]` value."
+        "403":
+          $ref: "#/components/responses/ForbiddenResponse"
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - telemetry_rules_read
+      summary: List Server filtering entries
+      tags:
+        - Metrics Filtering
+      x-menu-order: 15
+      x-permission:
+        operator: OR
+        permissions:
+          - telemetry_rules_read
+      x-unstable: "This endpoint is in development and may introduce breaking changes.\nIf you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/)."
+  /api/v2/metrics/server-filtering-rules:
+    get:
+      description: List Server filtering rule summaries, sorted then paginated.
+      operationId: ListServerFilteringRules
+      parameters:
+        - description: "Sort by `modified_at` or `name`. Prefix with `-` for descending order. Defaults to `-modified_at`, with the most recently modified rules first. Ties are ordered by name (by most recent `modified_at` when sorting by name), then by rule ID and type."
+          in: query
+          name: sort
+          required: false
+          schema:
+            $ref: "#/components/schemas/MetricFilteringRuleSort"
+        - description: Offset of the first rule to return, in sort order.
+          in: query
+          name: page[offset]
+          required: false
+          schema:
+            default: 0
+            format: int64
+            minimum: 0
+            type: integer
+        - description: Maximum number of rules to return. The default holds every rule of an organization.
+          in: query
+          name: page[limit]
+          required: false
+          schema:
+            default: 2000
+            format: int64
+            maximum: 50000
+            minimum: 1
+            type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      - attributes:
+                          count: 3
+                          enforcement: server
+                          modified_at: "2024-01-01T00:00:00Z"
+                          modified_by_handle: user@example.com
+                          name: my-rule
+                          version: 1
+                        id: 550e8400-e29b-41d4-a716-446655440000
+                        links:
+                          self: /api/v2/metrics/server-filtering-rules/550e8400-e29b-41d4-a716-446655440000
+                        type: metric_server_filtering_rules
+                    links:
+                      first: /api/v2/metrics/server-filtering-rules?page[limit]=2000&page[offset]=0
+                      last: /api/v2/metrics/server-filtering-rules?page[limit]=2000&page[offset]=0
+                      self: /api/v2/metrics/server-filtering-rules?page[limit]=2000&page[offset]=0
+                    meta:
+                      page:
+                        total_filtered_count: 1
+              schema:
+                $ref: "#/components/schemas/MetricServerFilteringRuleListResponse"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: "Bad Request: invalid `sort`, `page[offset]`, or `page[limit]` value."
+        "403":
+          $ref: "#/components/responses/ForbiddenResponse"
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - telemetry_rules_read
+      summary: List Server filtering rules
+      tags:
+        - Metrics Filtering
+      x-menu-order: 9
+      x-permission:
+        operator: OR
+        permissions:
+          - telemetry_rules_read
+      x-unstable: "This endpoint is in development and may introduce breaking changes.\nIf you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/)."
+    post:
+      description: >-
+        Create one Server filtering rule. Prefix (`metric_server_filtering_prefixes`) and except-prefix (`metric_server_filtering_except_prefixes`) entries must be literal metric-name prefixes ending in `.` (for example, `myapp.` or `a.b.`), starting with a letter and containing only letters, digits, periods, and underscores; wildcard `*` (including match-all `*` and `myapp.*`) and partial prefixes without a trailing dot (such as `s` or `myapp`) are not allowed. Exact metric name entries (`metric_server_filtering_metric_names`, `metric_server_filtering_except_metric_names`) remain exact metric names with no trailing dot required.
+      operationId: CreateServerFilteringRule
+      requestBody:
+        content:
+          application/json:
+            examples:
+              default:
+                value:
+                  data:
+                    attributes:
+                      entries:
+                        - type: metric_server_filtering_metric_names
+                          value: my.metric
+                        - type: metric_server_filtering_prefixes
+                          value: myapp.
+                        - type: metric_server_filtering_except_prefixes
+                          value: myapp.keep.
+                      name: my-rule
+                    type: metric_server_filtering_rules
+            schema:
+              $ref: "#/components/schemas/MetricServerFilteringRuleCreateRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        filtered_out_entries_count: 0
+                      id: 550e8400-e29b-41d4-a716-446655440000
+                      type: metric_server_filtering_rules
+              schema:
+                $ref: "#/components/schemas/MetricServerFilteringRuleMutationResponse"
+          description: Created
+        "400":
+          $ref: "#/components/responses/BadRequestResponse"
+        "403":
+          $ref: "#/components/responses/ForbiddenResponse"
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - telemetry_rules_activate
+      summary: Create a Server filtering rule
+      tags:
+        - Metrics Filtering
+      x-menu-order: 10
+      x-permission:
+        operator: OR
+        permissions:
+          - telemetry_rules_activate
+      x-unstable: "This endpoint is in development and may introduce breaking changes.\nIf you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/)."
+  /api/v2/metrics/server-filtering-rules/{id}:
+    delete:
+      description: Delete one Server filtering rule.
+      operationId: DeleteServerFilteringRule
+      parameters:
+        - description: Filtering rule ID.
+          example: 550e8400-e29b-41d4-a716-446655440000
+          in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        "204":
+          description: No Content
+        "403":
+          $ref: "#/components/responses/ForbiddenResponse"
+        "404":
+          $ref: "#/components/responses/NotFoundResponse"
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - telemetry_rules_activate
+      summary: Delete a Server filtering rule
+      tags:
+        - Metrics Filtering
+      x-menu-order: 14
+      x-permission:
+        operator: OR
+        permissions:
+          - telemetry_rules_activate
+      x-unstable: "This endpoint is in development and may introduce breaking changes.\nIf you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/)."
+    get:
+      description: "Get one Server filtering rule: a page of its entries, with the rule in meta."
+      operationId: GetServerFilteringRule
+      parameters:
+        - description: Filtering rule ID.
+          example: 550e8400-e29b-41d4-a716-446655440000
+          in: path
+          name: id
+          required: true
+          schema:
+            type: string
+        - description: Offset of the first entry to return.
+          in: query
+          name: page[offset]
+          required: false
+          schema:
+            default: 0
+            format: int64
+            minimum: 0
+            type: integer
+        - description: Maximum number of entries to return.
+          in: query
+          name: page[limit]
+          required: false
+          schema:
+            default: 100
+            format: int64
+            maximum: 50000
+            minimum: 1
+            type: integer
+        - description: Search on the entry value. A trailing `*` matches values starting with the rest; a leading `*` matches values ending with the rest; any other value matches values containing it.
+          in: query
+          name: filter[search]
+          required: false
+          schema:
+            type: string
+        - description: Only return entries of this type.
+          in: query
+          name: filter[type]
+          required: false
+          schema:
+            $ref: "#/components/schemas/MetricServerFilteringEntryType"
+        - description: "Order of the entries, applied after the filters and before pagination: by `value` or `updated_timestamp`, ascending, or descending with a leading `-`. An entry without `updated_timestamp` sorts as 0. Ties are broken by value ascending (when sorting by `updated_timestamp`), then by entry type. Without `sort`, entries keep their stored order: grouped by entry type (metric names, prefixes, except prefixes, except metric names), each in the order the rules store them."
+          in: query
+          name: sort
+          required: false
+          schema:
+            $ref: "#/components/schemas/MetricFilteringEntrySort"
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      - attributes:
+                          updated_timestamp: 1700000000
+                          value: my.metric
+                        id: my.metric
+                        type: metric_server_filtering_metric_names
+                      - attributes:
+                          updated_timestamp: 1700000000
+                          value: myapp.
+                        id: myapp.
+                        type: metric_server_filtering_prefixes
+                      - attributes:
+                          updated_timestamp: 1700000000
+                          value: myapp.keep.
+                        id: myapp.keep.
+                        type: metric_server_filtering_except_prefixes
+                    links:
+                      first: /api/v2/metrics/server-filtering-rules/550e8400-e29b-41d4-a716-446655440000?page[limit]=100&page[offset]=0
+                      last: /api/v2/metrics/server-filtering-rules/550e8400-e29b-41d4-a716-446655440000?page[limit]=100&page[offset]=0
+                      self: /api/v2/metrics/server-filtering-rules/550e8400-e29b-41d4-a716-446655440000?page[limit]=100&page[offset]=0
+                    meta:
+                      enforcement: server
+                      modified_at: "2024-01-01T00:00:00Z"
+                      modified_by_handle: user@example.com
+                      name: my-rule
+                      page:
+                        total_filtered_count: 3
+                      version: 1
+              schema:
+                $ref: "#/components/schemas/MetricServerFilteringRuleResponse"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: "Bad Request: invalid `sort`, `page[offset]`, `page[limit]`, or `filter[type]` value."
+        "403":
+          $ref: "#/components/responses/ForbiddenResponse"
+        "404":
+          $ref: "#/components/responses/NotFoundResponse"
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - telemetry_rules_read
+      summary: Get a Server filtering rule
+      tags:
+        - Metrics Filtering
+      x-menu-order: 11
+      x-permission:
+        operator: OR
+        permissions:
+          - telemetry_rules_read
+      x-unstable: "This endpoint is in development and may introduce breaking changes.\nIf you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/)."
+    patch:
+      description: >-
+        Rename one Server filtering rule, add or remove entries. Prefix (`metric_server_filtering_prefixes`) and except-prefix (`metric_server_filtering_except_prefixes`) entries must be literal metric-name prefixes ending in `.` (for example, `myapp.` or `a.b.`), starting with a letter and containing only letters, digits, periods, and underscores; wildcard `*` (including match-all `*` and `myapp.*`) and partial prefixes without a trailing dot (such as `s` or `myapp`) are not allowed on writes. Exact metric name entries (`metric_server_filtering_metric_names`, `metric_server_filtering_except_metric_names`) remain exact metric names with no trailing dot required.
+      operationId: UpdateServerFilteringRule
+      parameters:
+        - description: Filtering rule ID.
+          example: 550e8400-e29b-41d4-a716-446655440000
+          in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            examples:
+              default:
+                value:
+                  data:
+                    attributes:
+                      entries_to_add:
+                        - type: metric_server_filtering_prefixes
+                          value: myapp.
+                        - type: metric_server_filtering_except_prefixes
+                          value: a.b.
+                      entries_to_remove:
+                        - type: metric_server_filtering_metric_names
+                          value: my.metric
+                      name: my-rule
+                    id: 550e8400-e29b-41d4-a716-446655440000
+                    type: metric_server_filtering_rules
+            schema:
+              $ref: "#/components/schemas/MetricServerFilteringRuleUpdateRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        filtered_out_entries_count: 0
+                      id: 550e8400-e29b-41d4-a716-446655440000
+                      type: metric_server_filtering_rules
+              schema:
+                $ref: "#/components/schemas/MetricServerFilteringRuleMutationResponse"
+          description: OK
+        "400":
+          $ref: "#/components/responses/BadRequestResponse"
+        "403":
+          $ref: "#/components/responses/ForbiddenResponse"
+        "404":
+          $ref: "#/components/responses/NotFoundResponse"
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: >-
+            Conflict: the request body `data.id` does not match the `id` path parameter, or the rule was modified concurrently.
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - telemetry_rules_activate
+      summary: Update a Server filtering rule
+      tags:
+        - Metrics Filtering
+      x-menu-order: 13
+      x-permission:
+        operator: OR
+        permissions:
+          - telemetry_rules_activate
+      x-unstable: "This endpoint is in development and may introduce breaking changes.\nIf you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/)."
+    put:
+      description: >-
+        Replace the whole entry set of one Server filtering rule. The name is kept when omitted. Prefix (`metric_server_filtering_prefixes`) and except-prefix (`metric_server_filtering_except_prefixes`) entries must be literal metric-name prefixes ending in `.` (for example, `myapp.` or `a.b.`), starting with a letter and containing only letters, digits, periods, and underscores; wildcard `*` (including match-all `*` and `myapp.*`) and partial prefixes without a trailing dot (such as `s` or `myapp`) are not allowed. Exact metric name entries (`metric_server_filtering_metric_names`, `metric_server_filtering_except_metric_names`) remain exact metric names with no trailing dot required.
+      operationId: UpdateServerFilteringRuleEntries
+      parameters:
+        - description: Filtering rule ID.
+          example: 550e8400-e29b-41d4-a716-446655440000
+          in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            examples:
+              default:
+                value:
+                  data:
+                    attributes:
+                      entries:
+                        - type: metric_server_filtering_metric_names
+                          value: my.metric
+                        - type: metric_server_filtering_prefixes
+                          value: myapp.
+                        - type: metric_server_filtering_except_prefixes
+                          value: myapp.keep.
+                      name: my-rule
+                    id: 550e8400-e29b-41d4-a716-446655440000
+                    type: metric_server_filtering_rules
+            schema:
+              $ref: "#/components/schemas/MetricServerFilteringRuleReplaceRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        filtered_out_entries_count: 0
+                      id: 550e8400-e29b-41d4-a716-446655440000
+                      type: metric_server_filtering_rules
+              schema:
+                $ref: "#/components/schemas/MetricServerFilteringRuleMutationResponse"
+          description: OK
+        "400":
+          $ref: "#/components/responses/BadRequestResponse"
+        "403":
+          $ref: "#/components/responses/ForbiddenResponse"
+        "404":
+          $ref: "#/components/responses/NotFoundResponse"
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: >-
+            Conflict: the request body `data.id` does not match the `id` path parameter, or the rule was modified concurrently.
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - telemetry_rules_activate
+      summary: Replace a Server filtering rule
+      tags:
+        - Metrics Filtering
+      x-menu-order: 12
+      x-permission:
+        operator: OR
+        permissions:
+          - telemetry_rules_activate
+      x-unstable: "This endpoint is in development and may introduce breaking changes.\nIf you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/)."
   /api/v2/metrics/tag-aggregation-estimates:
     get:
       description: |-
@@ -327998,6 +330199,10 @@ tags:
 
       See the [Metrics page](https://docs.datadoghq.com/metrics/) for more information.
     name: Metrics
+  - description: |-
+      Manage Agent and Server metric filtering rules, which drop unwanted metrics at the Datadog Agent
+      or during server-side ingestion, and inspect their filtered metric entries.
+    name: Metrics Filtering
   - description: |-
       Configure your [Datadog Microsoft Teams integration](https://docs.datadoghq.com/integrations/microsoft_teams/)
       directly through the Datadog API. Note: These endpoints do not support legacy connector handles.
