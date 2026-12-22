@@ -256,12 +256,12 @@ Additionally, `ping` requires elevated privileges to create the raw socket. The 
 Tests on a private location fail with an error such as the following:
 
 ```text
-Request denied because hostname resolves to blocked <IP_ADDRESS>
+Request denied because hostname resolves to blocked <IP_ADDRESS>.
 ```
 
 **Cause**: In worker version 1.76.0 and later, the worker blocks reserved and private IP ranges by default. These ranges include `10.0.0.0/8`, `172.16.0.0/12`, and `192.168.0.0/16`. The default applies to every private location that doesn't set `enableDefaultBlockedIpRanges`.
 
-The configuration file that Datadog generates doesn't include `enableDefaultBlockedIpRanges`. As a result, a private location created before version 1.76.0 picks up the new default when its worker upgrades. If your worker uses the `latest` image tag, the upgrade happens the next time the container restarts, with no change to your configuration.
+You can set the option in the configuration file, with an environment variable, or with a command-line option. If none of these sets it, the worker uses the new default after it upgrades to version 1.76.0 or later. If your worker uses the `latest` image tag, the upgrade happens the next time the container restarts, with no change to your configuration.
 
 **Solution**:
 
@@ -277,11 +277,11 @@ The configuration file that Datadog generates doesn't include `enableDefaultBloc
    ```
 
    To allow a hostname instead, add it to `allowedDomainNames`.
-3. Restart the worker to apply the change. For example, restart the container, run `kubectl rollout restart` on the worker deployment, or restart the Windows service.
+3. Restart the worker to apply the change.
 
 To set these options with environment variables or command-line options, see [Private Location Network Security Hardening][107]. Datadog doesn't recommend setting `enableDefaultBlockedIpRanges` to `false`, because tests can then reach every reserved IP range.
 
-`allowedIPRanges` and `allowedDomainNames` don't apply to critical infrastructure, such as HashiCorp Vault or the Kubernetes API. If your tests target these services, see [Critical infrastructure blocking][108].
+<div class="alert alert-info"><code>allowedIPRanges</code> and <code>allowedDomainNames</code> don't apply to critical infrastructure, such as HashiCorp Vault or the Kubernetes API. If your tests target these services, see <a href="/synthetics/platform/private_locations/network_security/#critical-infrastructure-blocking">Critical infrastructure blocking</a>.</div>
 
 ### Chrome 149 issue on private locations
 
@@ -296,7 +296,6 @@ Chrome version 149 introduced stricter validation for request headers, which can
 [105]: https://docs.aws.amazon.com/general/latest/gr/signature-version-4.html
 [106]: https://hub.docker.com/r/datadog/synthetics-private-location-worker
 [107]: /synthetics/platform/private_locations/network_security/#recommended-defaults
-[108]: /synthetics/platform/private_locations/network_security/#critical-infrastructure-blocking
 
 {{% /tab %}}
 {{% tab "Docker" %}}
