@@ -518,12 +518,14 @@ Evaluate the connection to an MCP server before your application connects to it,
 
 <!-- Python -->
 {% if equals($prog_lang, "python") %}
-{% alert level="info" %}
-MCP server connection checks are in beta and require `dd-trace-py` 4.20.0 or later.
+MCP server connection checks require `dd-trace-py` 4.19.0 or later.
+
+{% alert level="warning" %}
+MCP server connection checks are experimental. The method is named `_evaluate_policies`, and a later version of `dd-trace-py` renames it to `evaluate_policies`. Its parameters and its result can change before then.
 {% /alert %}
 
 1. Describe the server in a target dictionary. Set `type` to `mcp_server`, and in `mcp_server`, set `operation` to `connect` and add the server details.
-1. Pass the target to the `evaluate_policies` method of the AI Guard client, before your application connects to the server:
+1. Pass the target to the `_evaluate_policies` method of the AI Guard client, before your application connects to the server:
 
    ```python
    from ddtrace.aiguard import AIGuardAbortError, new_ai_guard_client
@@ -531,7 +533,7 @@ MCP server connection checks are in beta and require `dd-trace-py` 4.20.0 or lat
    client = new_ai_guard_client()
 
    try:
-       result = client.evaluate_policies(
+       result = client._evaluate_policies(
            {
                "type": "mcp_server",
                "mcp_server": {
@@ -562,7 +564,7 @@ The method raises `AIGuardAbortError` when the decision isn't `ALLOW` and the AI
 Describe the server with the fields of [MCP server details](#mcp-server-fields), without `id` and `tools`. For a local server, set `transport` to `stdio` and follow the rules in [Local server details](#local-server-details):
 
 ```python
-result = client.evaluate_policies(
+result = client._evaluate_policies(
     {
         "type": "mcp_server",
         "mcp_server": {
