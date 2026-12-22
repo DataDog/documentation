@@ -339,6 +339,9 @@ Estimated usage metrics are displayed for each pipeline. This shows the volume a
 <!-- vale Datadog.headings = NO -->
 ## Auto-Processing
 <!-- vale Datadog.headings = YES -->
+{{< site-region region="gov,gov2" >}}
+<div class="alert alert-warning">Auto-Processing is not available for your selected <a href="/getting_started/site">Datadog site</a> ({{< region-param key="dd_site_name" >}}).</div>
+{{< /site-region >}}
 
 Auto-Processing parses your custom application logs and extracts core attributes, including timestamp, status, trace ID, and span ID. It helps you search, filter, and correlate logs without manually configuring pipelines.
 
