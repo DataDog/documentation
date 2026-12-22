@@ -33,7 +33,7 @@ Envíe [trazas][1] a Datadog desde sus aplicaciones de Android con el [SDK del l
        implementation "com.datadoghq:dd-sdk-android-trace:x.x.x"
    }
    ```
-2. Inicialice el SDK de Datadog con el contexto de su aplicación, el consentimiento de seguimiento y el [token de cliente de Datadog][4]. Por razones de seguridad, debe usar un token de cliente: no puede usar [claves de Datadog API][5] para configurar el SDK de Datadog, ya que quedarían expuestas en el lado del cliente en el código de bytes del APK de la aplicación de Android. Para obtener más información sobre cómo configurar un token de cliente, consulte la [documentación del token de cliente][4]:
+2. Inicialice el SDK de Datadog con el contexto de su aplicación, el consentimiento de seguimiento y el [token de cliente de Datadog][4]. Por razones de seguridad, debe usar un token de cliente: no puede usar [claves de API de Datadog][5] para configurar el SDK de Datadog, ya que quedarían expuestas en el lado del cliente en el código de bytes del APK de la aplicación de Android. Para obtener más información sobre cómo configurar un token de cliente, consulte la [documentación del token de cliente][4]:
    {{< site-region region="us" >}}
    {{< tabs >}}
    {{% tab "Kotlin" %}}
@@ -949,7 +949,7 @@ Si utiliza Cronet en lugar de OkHttp, puede instrumentar su `CronetEngine` para 
    {{% /tab %}}
    {{< /tabs >}}
 
-Esto crea un tramo alrededor de cada solicitud procesada por el `CronetEngine` que coincida con los hosts proporcionados. Toda la información relevante se completa automáticamente (URL, método, código de estado, error) y la información de traza se propaga a su backend.
+Esto crea un tramo alrededor de cada solicitud procesada por el `CronetEngine` que coincida con los servidores proporcionados. Toda la información relevante se completa automáticamente (URL, método, código de estado, error) y la información de traza se propaga a su backend.
 
 #### Trazas de redirecciones {#tracing-redirects}
 
@@ -1092,4 +1092,4 @@ Los siguientes métodos en `DatadogTracerBuilder` se pueden utilizar al iniciali
 [5]: /es/account_management/api-app-keys/#api-keys
 [6]: https://square.github.io/okhttp/interceptors/
 
-[7]: /es/real_user_monitoring/error_tracking/mobile/android/?tab=us#upload-your-mapping-file
+[7]: /es/error_tracking/frontend/mobile/android/?tab=us#upload-your-mapping-file

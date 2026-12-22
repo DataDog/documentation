@@ -2,50 +2,49 @@
 further_reading:
 - link: https://www.datadoghq.com/blog/stream-logs-datadog-dataflow-template/
   tag: Blog
-  text: Transmitir tus logs de Google Cloud a Datadog con Dataflow
+  text: Transmita sus registros de Google Cloud a Datadog con Dataflow
 - link: https://learn.datadoghq.com/courses/getting-started-gcp
   tag: Centro de aprendizaje
-  text: Empezando con la observabilidad en Google Cloud con Datadog
-title: Configuración del reenvío de logs de Google Cloud
+  text: Introducción a la observabilidad en Google Cloud con Datadog
+title: Configuración de Log Forwarding de Google Cloud
 ---
+## Descripción general {#overview}
 
-## Información general
+El reenvío de registros desde su entorno de Google Cloud permite el monitoreo casi en tiempo real de los recursos y actividades que tienen lugar en su organización o carpeta. Puede configurar [monitores de registros][5] para recibir notificaciones sobre problemas, usar [Cloud SIEM][6] para detectar amenazas o aprovechar [Watchdog][7] para identificar problemas desconocidos o comportamiento anómalo.
 
-El reenvío de logs desde tu entorno de Google Cloud permite la monitorización casi en tiempo real de los recursos y las actividades que tienen lugar en tu organización o carpeta. Puedes configurar [monitores de logs][5] para recibir notificaciones de problemas, utilizar [Cloud SIEM][6] para detectar amenazas o aprovechar [Watchdog][7] para identificar incidentes desconocidos o comportamientos anómalos.
+Los registros se reenvían mediante [Google Cloud Dataflow][4] con la [plantilla de Dataflow de Datadog][3]. Este enfoque permite procesar por lotes y comprimir sus eventos de registro antes de reenviarlos a Datadog, que es la forma más eficiente de reenviar sus registros en términos de uso de la red. Puede especificar qué registros se reenvían con filtros de inclusión y exclusión.
 
-Los logs son reenviados por [Google Cloud Dataflow][4] utilizando la [plantilla Datadog Dataflow][3]. Este método te permite agrupar y comprimir los eventos de logs antes de reenviarlos a Datadog, que es la forma más eficiente de reenviar logs. Puedes especificar qué logs se reenvían utilizando filtros de inclusión y exclusión.
+## Configuración {#setup}
 
-## Instalación
+{{% collapse-content title="Inicio rápido (recomendado)" level="h3" id="quick-start-log-setup" %}}
+#### Elija el método de configuración Quick Start si… {#choose-the-quick-start-setup-method-if}
 
-{{% collapse-content title="Inicio rápido (recomendado)" level="h4" id="quick-start-log-setup" %}}
-#### Elige el método de configuración del inicio rápido si...
+- Está configurando el reenvío de registros desde Google Cloud por primera vez.
+- Prefiere un flujo de trabajo basado en la interfaz de usuario y desea minimizar el tiempo que toma crear y configurar los recursos necesarios.
+- Desea automatizar los pasos de configuración en scripts o canalizaciones de CI/CD.
 
-- Estás configurando el reenvío de logs desde Google Cloud por primera vez.
-- Prefieres un flujo de trabajo basado en la interfaz de usuario y quieres minimizar el tiempo necesario para crear y configurar los recursos necesarios.
-- Quieres automatizar los pasos de configuración en scripts o pipelines de CI/CD.
-
-##### Permisos previos
+##### Permisos necesarios {#prerequisite-permissions}
 
 {{% google-cloud-logging-setup-permissions %}}
 
-##### Instrucciones
+##### Instrucciones {#instructions}
 
-1. En el [cuadro de integración con Google Cloud][100], haz clic en el botón **Configure Log Collection** (Configurar la recopilación de logs).
-1. Selecciona **Quick Start** (Inicio rápido). Se genera automáticamente un script de instalación, configurado con tus credenciales y tu sitio Datadog.
-1. Copia el script de instalación. Puedes ejecutar el script localmente o en Google Cloud Shell:
-   - Localmente: Puede ser más rápido, pero requiere tus credenciales de Google Cloud y la [CLI de gcloud][101] instalada en tu máquina.
-   - [Google Cloud Shell][102]: Haz clic en **Open Google Cloud Shell** (Abrir Google Cloud Shell) para ejecutar el script.
-1. Después de ejecutar el script, vuelve al cuadro de integración con Google Cloud.
-1. En la sección **Select Projects** (Seleccionar proyectos), selecciona las carpetas y proyectos desde los que se reenviarán logs. Si seleccionas una carpeta, los logs se reenviarán desde todos sus proyectos secundarios.<br>
-   **Nota**: En esta sección solo aparecen las carpetas y proyectos para los que tienes el acceso y los permisos necesarios. Asimismo, las carpetas y proyectos sin nombre para mostrar no aparecen.
-1. En la sección **Dataflow Job Configuration** (Configuración del trabajo de Dataflow), especifica las opciones de configuración del trabajo de Dataflow:
-   - Selecciona la configuración del despliegue (región de Google Cloud y proyecto para alojar los recursos creados: temas y suscripciones Pub/Sub, un sumidero de enrutamiento de logs, una entrada de Secret Manager, una cuenta de servicio, un bucket de Cloud Storage y un trabajo de Dataflow).
-   - Selecciona la configuración del escalado (número de workers y número máximo de workers).
-   - Selecciona la configuración del rendimiento (número máximo de solicitudes paralelas y tamaño del lote).
-   - Selecciona las opciones de ejecución.
-1. En la sección **Advanced Configuration** (Configuración avanzada), especifica opcionalmente el tipo de máquinas virtuales de tus workers de Dataflow. Si no se selecciona ningún tipo de máquina, Dataflow elige automáticamente un tipo de máquina adecuado en función de tus requisitos de trabajo.
-1. Opcionalmente puedes especificar filtros de inclusión y exclusión utilizando el [lenguaje de consulta de la generación de logs] de Google Cloud[105].
-1. Revisa los pasos a ejecutar en la sección **Complete Setup** (Finalizar configuración). Si todo sale según lo esperado, haz clic en **Complete Setup**.
+1. En el [mosaico de integración de Google Cloud][100], haga clic en el botón {{< ui >}}Configure Log Collection{{< /ui >}}.
+1. Seleccione {{< ui >}}Quick Start{{< /ui >}}. Se genera automáticamente un script de configuración con sus credenciales y su sitio de Datadog.
+1. Copie el script de configuración. Puede ejecutar el script localmente o en Google Cloud Shell:
+   - Localmente: Puede ser más rápido, pero requiere sus credenciales de Google Cloud y tener [gcloud CLI][101] instalado en su máquina.
+   - [Google Cloud Shell][102]: Haga clic en {{< ui >}}Open Google Cloud Shell{{< /ui >}} para ejecutar el script.
+1. Después de ejecutar el script, regrese al mosaico de integración de Google Cloud.
+1. En la sección {{< ui >}}Select Projects{{< /ui >}}, seleccione las carpetas y proyectos desde los cuales reenviar registros. Si selecciona una carpeta, los registros se reenvían desde todos sus proyectos secundarios.<br>
+   **Nota**: Solo las carpetas y los proyectos para los que tiene el acceso y los permisos necesarios aparecen en esta sección. Asimismo, las carpetas y los proyectos sin un nombre para mostrar no aparecen.
+1. En la sección {{< ui >}}Dataflow Job Configuration{{< /ui >}}, especifique las opciones de configuración para el trabajo de Dataflow:
+   - Seleccione la configuración de implementación (región de Google Cloud y proyecto para alojar los recursos creados---temas y suscripciones de Pub/Sub, un receptor de enrutamiento de registros, una entrada de Secret Manager, una cuenta de servicio, un bucket de Cloud Storage y un trabajo de Dataflow)
+   - Seleccione la configuración de escalado (número de trabajadores y número máximo de trabajadores)
+   - Seleccione la configuración de rendimiento (número máximo de solicitudes paralelas y tamaño de lote)
+   - Seleccione las opciones de ejecución
+1. En la sección {{< ui >}}Advanced Configuration{{< /ui >}}, especifique opcionalmente el tipo de máquina para sus máquinas virtuales de trabajador de Dataflow. Si no se selecciona ningún tipo de máquina, Dataflow elige automáticamente un tipo de máquina adecuado según los requisitos de su trabajo. 
+1. Opcionalmente, elija especificar filtros de inclusión y exclusión mediante el [lenguaje de consulta de registros][105] de Google Cloud.
+1. Revise los pasos que se ejecutarán en la sección {{< ui >}}Complete Setup{{< /ui >}}. Si todo es satisfactorio, haga clic en {{< ui >}}Complete Setup{{< /ui >}}.
 
 
 [100]: https://app.datadoghq.com/integrations/gcp
@@ -55,33 +54,33 @@ Los logs son reenviados por [Google Cloud Dataflow][4] utilizando la [plantilla 
 [105]: https://cloud.google.com/logging/docs/view/logging-query-language
 {{% /collapse-content %}}
 
-{{% collapse-content title="Terraform" level="h4" id="terraform-log-setup" %}}
-#### Elige el método de configuración de Terraform si...
+{{% collapse-content title="Terraform" level="h3" id="terraform-log-setup" %}}
+#### Elija el método de configuración de Terraform si… {#choose-the-terraform-setup-method-if}
 
-- Gestionas la infraestructura como código y quieres mantener la integración de Datadog Google Cloud bajo control de versiones.
-- Necesitas configurar varias carpetas o proyectos de forma coherente con bloques de proveedores reutilizables.
-- Quieres un proceso de despliegue repetible y auditable que se adapte a tu entorno gestionado por Terraform.
+- Usted administra la infraestructura como código y desea mantener la integración de Datadog con Google Cloud bajo control de versiones.
+- Necesita configurar varias carpetas o proyectos de manera consistente con bloques de proveedor reutilizables.
+- Desea un proceso de implementación repetible y auditable que se ajuste a su entorno administrado por Terraform.
 
-##### Permisos previos
+##### Permisos necesarios {#prerequisite-permissions-1}
 
 {{% google-cloud-logging-setup-permissions %}}
 
-##### Instrucciones
+##### Instrucciones {#instructions-1}
 
 {{< tabs >}}
-{{% tab "Configuración de Datadog basada en la interfaz de usuario" %}}
+{{% tab "Configuración basada en la interfaz de usuario de Datadog" %}}
 
-1. En el [cuadro de integración con Google Cloud][200], haz clic en el botón **Configure Log Collection** (Configurar la recopilación de logs).
-1. Selecciona **Terraform**.
-1. En la sección **Select Projects** (Seleccionar proyectos), selecciona las carpetas y proyectos desde los que se reenviarán logs. Si seleccionas una carpeta, los logs se reenviarán desde todos sus proyectos secundarios.<br>
-   **Nota**: En esta sección solo aparecen las carpetas y proyectos para los que tienes el acceso y los permisos necesarios. Asimismo, las carpetas y proyectos sin nombre para mostrar no aparecen.
-1. En la sección **Dataflow Job Configuration** (Configuración del trabajo de Dataflow), especifica las opciones de configuración del trabajo de Dataflow:
-   - Selecciona la configuración del despliegue (región de Google Cloud y proyecto para alojar los recursos creados: temas y suscripciones Pub/Sub, un sumidero de enrutamiento de logs, una entrada de Secret Manager, una cuenta de servicio, un bucket de Cloud Storage y un trabajo de Dataflow).
-   - Selecciona la configuración del escalado (número máximo de workers).
-   - Selecciona la configuración del rendimiento (número máximo de solicitudes paralelas y tamaño del lote).
-   - Selecciona las opciones de ejecución (Streaming Engine está activado por defecto. Lee más sobre sus [ventajas][201]).
-1. En la sección **Advanced Configuration** (Configuración avanzada), especifica opcionalmente el tipo de máquinas virtuales de tus workers de Dataflow. Si no se selecciona ningún tipo de máquina, Dataflow elige automáticamente un tipo de máquina adecuado en función de tus requisitos de trabajo.
-1. Opcionalmente puedes especificar filtros de inclusión y exclusión utilizando el [lenguaje de consulta de la generación de logs] de Google Cloud[203].
+1. En el [mosaico de integración de Google Cloud][200], haga clic en el botón {{< ui >}}Configure Log Collection{{< /ui >}}.
+1. Seleccione {{< ui >}}Terraform{{< /ui >}}.
+1. En la sección {{< ui >}}Select Projects{{< /ui >}}, seleccione las carpetas y los proyectos desde los cuales reenviar registros. Si selecciona una carpeta, los registros se reenvían desde todos sus proyectos secundarios.<br>
+   **Nota**: Solo las carpetas y los proyectos para los que tiene el acceso y los permisos necesarios aparecen en esta sección. Asimismo, las carpetas y los proyectos sin un nombre para mostrar no aparecen.
+1. En la sección {{< ui >}}Dataflow Job Configuration{{< /ui >}}, especifique las opciones de configuración para el trabajo de Dataflow:
+   - Seleccione la configuración de implementación (región y proyecto de Google Cloud para alojar los recursos creados---temas y suscripciones de Pub/Sub, un receptor de enrutamiento de registros, una entrada de Secret Manager, una cuenta de servicio, un bucket de Cloud Storage y un trabajo de Dataflow)
+   - Seleccione la configuración de escalado (máximo de trabajadores)
+   - Seleccione la configuración de rendimiento (número máximo de solicitudes paralelas y tamaño de lote)
+   - Seleccione las opciones de ejecución (Streaming Engine está habilitado de forma predeterminada; lea más sobre sus [beneficios][201])
+1. En la sección {{< ui >}}Advanced Configuration{{< /ui >}}, especifique opcionalmente el tipo de máquina para sus máquinas virtuales de trabajador de Dataflow. Si no se selecciona ningún tipo de máquina, Dataflow elige automáticamente un tipo de máquina adecuado según los requisitos de su trabajo. 
+1. Opcionalmente, elija especificar filtros de inclusión y exclusión mediante el [lenguaje de consulta de registros][203] de Google Cloud.
 
 
 [200]: https://app.datadoghq.com/integrations/gcp
@@ -90,126 +89,130 @@ Los logs son reenviados por [Google Cloud Dataflow][4] utilizando la [plantilla 
 [203]: https://cloud.google.com/logging/docs/view/logging-query-language
 {{% /tab %}}
 
-{{% tab "Configuración manual con el módulo Terraform" %}}
-Consulta las instrucciones del repositorio [`terraform-gcp-datadog-integration`][300] para configurar y gestionar la infraestructura necesaria a través de Terraform.
+{{% tab "Configuración manual con el módulo de Terraform" %}}
+Consulte las instrucciones en el repositorio [`terraform-gcp-datadog-integration`][300] para configurar y administrar la infraestructura necesaria a través de Terraform.
 
 [300]: https://github.com/GoogleCloudPlatform/terraform-gcp-datadog-integration?tab=readme-ov-file#log-collection-integration---google-cloud-platform-to-datadog
 {{% /tab %}}
 {{< /tabs >}}
 {{% /collapse-content %}}
 
-{{% collapse-content title="Manual" level="h4" id="manual-logging-setup" %}}
-Las instrucciones de esta sección le guiarán a través del proceso de:
+{{% collapse-content title="Manual" level="h3" id="manual-logging-setup" %}}
+Las instrucciones en esta sección lo guían a través del proceso de:
 
-1. Creación de un [tema][401] y una [suscripción pull][402] Pub/Sub para recibir logs de un sumidero de logs configurado.
-2. Creación de una cuenta de servicio de worker de Dataflow personalizada para proporcionar [mínimo privilegio][403] a tus workers de pipelines de Dataflow. 
-3. Creación de un [sumidero de logs][404] para publicar logs en el tema Pub/Sub.
-4. Creación de un trabajo de Dataflow utilizando la [plantilla de Datadog][400] para transmitir logs desde la suscripción Pub/Sub a Datadog.
+1. Creación de un [tema][401] y una [suscripción de extracción][402] de Pub/Sub para recibir registros de un receptor de registros configurado
+2. Creación de una cuenta de servicio de trabajador de Dataflow personalizada para proporcionar [privilegios mínimos][403] a los trabajadores de su canalización de Dataflow
+3. Creación de un [receptor de registros][404] para publicar registros en el tema de Pub/Sub
+4. Creación de un trabajo de Dataflow mediante la [plantilla de Datadog][400] para transmitir registros desde la suscripción de Pub/Sub a Datadog
 
-Tienes control total sobre qué logs se envían a Datadog a través de los filtros de generación de logs que creas en el sumidero de logs, incluidos los logs GCE y GKE. Consulta la [página Lenguaje de consulta de generación de logs][405] de Google para obtener información sobre la escritura de filtros. Para ver un examen detallado de la arquitectura creada, consulta [Transmitir logs desde Google Cloud a Datadog][9] en el Centro de arquitectura en la nube.
+Usted tiene control total sobre qué registros se envían a Datadog a través de los filtros de registro que crea en el receptor de registros, incluidos los registros de GCE y GKE. Consulte la [página del lenguaje de consulta de Logging][405] de Google para obtener información sobre cómo escribir filtros. Para un examen detallado de la arquitectura creada, consulte [Transmitir registros de Google Cloud a Datadog][406] en el Cloud Architecture Center.
 
-**Nota**: Debes activar la **API de flujo de datos** para utilizar Google Cloud Dataflow. Consulta [Activación de API][407] en la documentación de Google Cloud para obtener más información.
+**Nota**: Debe habilitar la **Dataflow API** para usar Google Cloud Dataflow. Consulte [Habilitación de API][407] en la documentación de Google Cloud para obtener más información.
 
-Para recopilar logs de aplicaciones que se ejecutan en GCE o GKE, también puedes utilizar el [Datadog Agent][408].
+Para recopilar registros de aplicaciones que se ejecutan en GCE o GKE, también puede usar el [Datadog Agent][408].
 
-#### 1. Crear un tema y una suscripción Cloud Pub/Sub
+#### 1. Cree un tema y una suscripción de Cloud Pub/Sub {#1-create-a-cloud-pubsub-topic-and-subscription}
 
-1. Ve a la [consola de Cloud Pub/Sub][409] y crea un nuevo tema. Selecciona la opción **Add a default subscription** (Añadir una suscripción por defecto) para simplificar la configuración.
+1. Vaya a la [consola de Cloud Pub/Sub][409] y cree un tema nuevo. Seleccione la opción **Add a default subscription** para simplificar la configuración.
 
-   **Nota**: También puedes configurar manualmente una [suscripción Cloud Pub/Sub][410] con el tipo de entrega **Pull**. Si creas tu suscripción Pub/Sub manualmente, deja la casilla `Enable dead lettering` **desmarcada**. Para obtener más información, consulta [Funciones de Pub/Sub no compatibles][411].
+   **Nota**: También puede configurar manualmente una [suscripción de Cloud Pub/Sub][410] con el tipo de entrega **Pull**. Si crea manualmente su suscripción de Pub/Sub, deje la casilla `Enable dead lettering` **sin marcar**. Para obtener más detalles, consulte [Funciones de Pub/Sub no admitidas][411].
 
-{{< img src="integrations/google_cloud_platform/create_a_topic.png" alt="Página Crear un tema en la consola de Google Cloud con la casilla Añadir una suscripción por defecto seleccionada" style="width:80%;">}}
+{{< img src="integrations/google_cloud_platform/create_a_topic.png" alt="La página Create a topic de Google Cloud Console con la casilla Add a default subscription seleccionada" style="width:80%;">}}
 
-2. Proporciona un nombre explícito para ese tema como `export-logs-to-datadog` y haz clic en **Create** (Crear).
+2. Asigne a ese tema un nombre explícito como `export-logs-to-datadog` y haga clic en **Create**.
 
-3. Crea un tema adicional y una suscripción por defecto para gestionar cualquier mensaje de log rechazado por la API de Datadog. El nombre de este tema se utiliza en la plantilla de Datadog Dataflow como parte de la configuración de la ruta del [parámetro de plantilla][412] `outputDeadletterTopic`. Cuando hayas inspeccionado y corregido cualquier problema en los mensajes fallidos, reenvíalos al tema `export-logs-to-datadog` original ejecutando un trabajo de [plantilla Pub/Sub a Pub/Sub][413].
+3. Cree un tema adicional y una suscripción predeterminada para manejar cualquier mensaje de registro rechazado por Datadog API. El nombre de este tema se utiliza dentro de la plantilla de Dataflow de Datadog como parte de la configuración de ruta para el `outputDeadletterTopic` [parámetro de plantilla][412]. Cuando haya inspeccionado y corregido cualquier problema en los mensajes fallidos, envíelos de vuelta al tema `export-logs-to-datadog` original ejecutando un trabajo de [plantilla de Pub/Sub a Pub/Sub][413].
 
-4. Datadog recomienda crear un secreto en [Secret Manager][414], con el valor válido de tu clave de API de Datadog, para utilizarlo posteriormente en la plantilla de Datadog Dataflow.
+4. Datadog recomienda crear un secreto en [Secret Manager][414] con el valor de su clave de API de Datadog válida para su uso posterior en la plantilla de Dataflow de Datadog.
 
 <div class="alert alert-danger">
-Las suscripciones Cloud Pub/Sub en la nube están sujetas a las <a href="https://cloud.google.com/pubsub/quotas#quotas">cuotas y limitaciones de Google Cloud</a>. Si el número de logs que tienes supera esas limitaciones, Datadog te recomienda dividir tus logs en varios temas. Consulta la sección <a href="#monitor (noun)-the-cloud-pubsub-log-forwarding">Monitor the Pub/Sub Log Forwarding</a> (Monitorizar el reenvío de logs de Pub/Sub) para obtener información sobre cómo configurar notificaciones de monitor si te acercas a esos límites.
+Los recursos de Cloud Pub/Sub están sujetos a <a href="https://cloud.google.com/pubsub/quotas#quotas">cuotas y limitaciones de Google Cloud</a>. Si la cantidad de registros que tiene supera esas limitaciones, Datadog recomienda que divida sus registros en varios temas. Consulte la sección <a href="#monitor-the-cloud-pubsub-log-forwarding">Supervisar Log Forwarding de Pub/Sub</a> para obtener información sobre cómo configurar notificaciones de supervisión si se acerca a esos límites.
 </div>
 
-#### 2. Crear una cuenta de servicio de worker de Dataflow personalizada
+#### 2. Cree una cuenta de servicio de trabajador de Dataflow personalizada {#2-create-a-custom-dataflow-worker-service-account}
 
-El comportamiento predeterminado de los workers de pipelines de Dataflow consiste en utilizar la [cuenta de servicio de Compute Engine por defecto][416] de tu proyecto, que concede permisos a todos los recursos del proyecto. Si estás reenviando logs desde un entorno de **Producción**, deberías crear una cuenta de servicio de worker personalizada con solo los roles y permisos necesarios, y asignar esta cuenta de servicio a tus workers de pipelines de Dataflow.
+El comportamiento predeterminado para los trabajadores de canalización de Dataflow es utilizar la [cuenta de servicio predeterminada de Compute Engine][416] de su proyecto, la cual otorga permisos a todos los recursos del proyecto. Si está reenviando registros desde un entorno de **producción**, debería crear en su lugar una cuenta de servicio de trabajador personalizada solo con los roles y permisos necesarios, y asignar esta cuenta de servicio a sus trabajadores de canalización de Dataflow.
 
-1. Ve a la página [Cuentas de servicio][417] en la consola de Google Cloud y selecciona tu proyecto.
-2. Haz clic en **CREATE SERVICE ACCOUNT** (Crear cuenta de servicio) y asigna un nombre descriptivo a la cuenta de servicio. Haz clic en **CREATE AND CONTINUE** (Crear y continuar).
-3. Añade los roles en la tabla de permisos necesarios y haz clic en **DONE** (Listo).
+1. Vaya a la página [Service Accounts][417] en la consola de Google Cloud y seleccione su proyecto.
+2. Haga clic en {{< ui >}}CREATE SERVICE ACCOUNT{{< /ui >}} y asigne a la cuenta de servicio un nombre descriptivo. Haga clic en {{< ui >}}CREATE AND CONTINUE{{< /ui >}}.
+3. Agregue los roles del proyecto en la tabla de permisos requeridos y haga clic en {{< ui >}}DONE{{< /ui >}}.
+4. Vaya al bucket de Cloud Storage que utiliza para los archivos temporales de Dataflow y [otorgue a la cuenta de servicio][431] el rol `roles/storage.objectAdmin` en ese bucket.
 
-##### Permisos necesarios
+##### Permisos requeridos {#required-permissions}
 
-[Administrador de Dataflow][418]
-: `roles/dataflow.admin` <br> Permite que esta cuenta de servicio realice tareas administrativas de Dataflow.
+Roles del proyecto:
 
-[Worker de Dataflow][419]
-: `roles/dataflow.worker` <br> Permite que esta cuenta de servicio realice operaciones de Dataflow.
+[Dataflow Worker][419]
+: `roles/dataflow.worker` <br> Permite que esta cuenta de servicio realice operaciones de trabajos de Dataflow.
 
-[Visor de Pub/Sub][420]
-: `roles/pubsub.viewer` <br> Permite que esta cuenta de servicio vea mensajes de la suscripción Pub/Sub con tus logs de Google Cloud.
+[Pub/Sub Viewer][420]
+: `roles/pubsub.viewer` <br> Permite que esta cuenta de servicio visualice mensajes de la suscripción de Pub/Sub con sus registros de Google Cloud.
 
-[Abonado de Pub/Sub][421]
-: `roles/pubsub.subscriber` <br> Permite que esta cuenta de servicio consuma mensajes de la suscripción Pub/Sub con tus logs de Google Cloud.
+[Pub/Sub Subscriber][421]
+: `roles/pubsub.subscriber` <br> Permite que esta cuenta de servicio consuma mensajes de la suscripción de Pub/Sub con sus registros de Google Cloud.
 
-[Editor de Pub/Sub][422]
-: `roles/pubsub.publisher`<br> Permite que esta cuenta de servicio publique mensajes fallidos en una suscripción independiente, lo que permite analizar o reenviar logs.
+[Pub/Sub Publisher][422]
+: `roles/pubsub.publisher`<br> Permite que esta cuenta de servicio publique mensajes fallidos en una suscripción separada, lo que permite analizar o reenviar los registros.
 
 [Secret Manager Secret Accessor][423]
 : `roles/secretmanager.secretAccessor` <br> Permite que esta cuenta de servicio acceda a la clave de API de Datadog en Secret Manager.
 
-[Administración de objetos de almacenamiento][424]
-: `roles/storage.objectAdmin`<br> Permite que esta cuenta de servicio lea y escriba en el bucket de Cloud Storage especificado para los archivos de staging.
+Rol del bucket, otorgado solo en el bucket de archivos temporales:
 
-**Nota**: Si no creas una cuenta de servicio personalizada para los workers de pipelines de Dataflow, asegúrate de que la cuenta de servicio predeterminada de Compute Engine tenga los permisos requeridos anteriores.
+[Storage Object Admin][424]
+: `roles/storage.objectAdmin`<br> Permite que esta cuenta de servicio lea y escriba los archivos temporales de Dataflow. Otorgar este rol en el proyecto en su lugar le da a la cuenta de servicio acceso a todos los buckets del proyecto.
 
-#### 3. Exportar logs desde un tema Google Cloud Pub/Sub
+**Nota**: La cuenta de servicio no necesita `roles/dataflow.admin`. El usuario que crea el trabajo de Dataflow necesita [permiso para iniciarlo][432], incluido `roles/iam.serviceAccountUser` en la cuenta de servicio del trabajador.
 
-1. Ve a la [página del Logs Explorer][425] en la consola de Google Cloud.
-2. En la pestaña de **Log Router** (Enrutador de logs), selecciona **Create Sink** (Crear sumidero de datos).
-3. Indica un nombre para el sumidero de datos.
-4. Elige _Cloud Pub/Sub_ como destino y selecciona el tema Cloud Pub/Sub creado para tal fin. **Nota**: El tema Cloud Pub/Sub puede encontrarse en un proyecto diferente.
-   {{< img src="integrations/google_cloud_pubsub/creating_sink2.png" alt="Exportar logs de Google Cloud Pub/Sub a Pub Sub" >}}
-5. Elige los logs que quieres incluir en el sumidero con un filtro opcional de inclusión o exclusión. Puedes filtrar los logs con una consulta de búsqueda o utilizar la [función de muestreo][426]. Por ejemplo, para incluir sólo el 10% de los logs con un nivel de `severity` de `ERROR`, crea un filtro de inclusión con `severity="ERROR" AND sample(insertId, 0.1)`.
-   {{< img src="integrations/google_cloud_platform/sink_inclusion_filter_2.png" alt="Filtro de inclusión de un sumidero de generación de logs de Google Cloud con una consulta de gravedad=ERROR y muestra(insertId, 0.1)" >}}
-6. Haz clic en **Create Sink** (Crear sink).
+**Nota**: Si no crea una cuenta de servicio personalizada para los trabajadores de la canalización de Dataflow, asegúrese de que la cuenta de servicio predeterminada de Compute Engine tenga los permisos requeridos anteriormente.
 
-**Nota**: Es posible crear varias exportaciones desde Google Cloud Logging al mismo tema Cloud Pub/Sub con diferentes sumideros.
+#### 3. Exporte registros del tema de Google Cloud Pub/Sub {#3-export-logs-from-google-cloud-pubsub-topic}
 
-#### 4. Crear y ejecutar el trabajo de Dataflow
+1. Vaya a [la página de Logs Explorer][425] en la consola de Google Cloud.
+2. Desde la pestaña {{< ui >}}Log Router{{< /ui >}}, seleccione {{< ui >}}Create Sink{{< /ui >}}.
+3. Proporcione un nombre para el receptor.
+4. Elija _Cloud Pub/Sub_ como destino y seleccione el tema de Cloud Pub/Sub que se creó para ese propósito. **Nota**: El tema de Cloud Pub/Sub puede estar ubicado en un proyecto diferente.
+   {{< img src="integrations/google_cloud_pubsub/creating_sink2.png" alt="Exportar registros de Google Cloud Pub/Sub a Pub/Sub" >}}
+5. Elija los registros que desea incluir en el receptor con un filtro de inclusión o exclusión opcional. Puede filtrar los registros con una consulta de búsqueda o utilizar la [función de muestra][426]. Por ejemplo, para incluir solo el 10% de los registros con un nivel `severity` de `ERROR`, cree un filtro de inclusión con `severity="ERROR" AND sample(insertId, 0.1)`.
+   {{< img src="integrations/google_cloud_platform/sink_inclusion_filter_2.png" alt="El filtro de inclusión para un receptor de registros de Google Cloud con una consulta de severity=ERROR y sample(insertId, 0.1)" >}}
+6. Haga clic en {{< ui >}}Create Sink{{< /ui >}}.
 
-1. Ve a la página [Crear trabajo a partir de una plantilla][427] en la consola de Google Cloud.
-2. Asigna un nombre al trabajo y selecciona un endpoint regional de Dataflow.
-3. Selecciona `Pub/Sub to Datadog` en el desplegable **Plantilla de Dataflow**. Aparecerá la sección **Parámetros requeridos**.
-   1. Selecciona la suscripción de entrada en el desplegable **Pub/Sub input subscription** (Suscripción de entrada Pub/Sub).
-   1. Introduce lo siguiente en el campo **Datadog Logs API URL** (URL de la API de logs de Datadog):
+**Nota**: Es posible crear varias exportaciones desde Google Cloud Logging al mismo tema de Cloud Pub/Sub con diferentes receptores.
+
+#### 4. Cree y ejecute el trabajo de Dataflow {#4-create-and-run-the-dataflow-job}
+
+1. Vaya a la página [Create job from template][427] en la consola de Google Cloud.
+2. Asigne un nombre al trabajo y seleccione un punto de conexión regional de Dataflow.
+3. Seleccione `Pub/Sub to Datadog` en el menú desplegable {{< ui >}}Dataflow template{{< /ui >}}, y aparecerá la sección {{< ui >}}Required parameters{{< /ui >}}.
+   1. Seleccione la suscripción de entrada en el menú desplegable {{< ui >}}Pub/Sub input subscription{{< /ui >}}.
+   1. Ingrese lo siguiente en el campo {{< ui >}}Datadog Logs API URL{{< /ui >}}:
       <pre>https://{{< region-param key="http_endpoint" code="true" >}}</pre>
 
-      **Nota**: Asegúrate de que el selector de sitios de Datadog a la derecha de la página está configurado con tu [sitio Datadog][428] antes de copiar la URL de arriba.
+      **Note**: Ensure that the Datadog site selector on the right of the page is set to your [Datadog site][428] before copying the URL above.
 
-   1. Selecciona el tema creado para recibir fallos de mensajes en el desplegable **Output deadletter Pub/Sub topic** (Tema de salida Pub/Sub sin entregar).
-   1. Especifica una ruta para los archivos temporales en tu bucket de almacenamiento en el campo **Temporary location** (Ubicación temporal).
+   1. Seleccione el tema creado para recibir los mensajes fallidos en el menú desplegable {{< ui >}}Output deadletter Pub/Sub topic{{< /ui >}}.
+   1. Especifique una ruta para los archivos temporales en su bucket de almacenamiento en el campo {{< ui >}}Temporary location{{< /ui >}}.
 
-      {{< img src="integrations/google_cloud_platform/dataflow_parameters.png" alt="Parámetros requeridos en la plantilla de Datadog Dataflow" style="width:80%;">}}
+      {{< img src="integrations/google_cloud_platform/dataflow_parameters.png" alt="Parámetros obligatorios en la plantilla de Dataflow de Datadog" style="width:80%;">}}
 
-4. En **Parámetros opcionales**, marca `Include full Pub/Sub message in the payload`.
+4. En {{< ui >}}Optional Parameters{{< /ui >}}, marque {{< ui >}}Include full Pub/Sub message in the payload{{< /ui >}}.
 
-5. Si creaste un secreto en Secret Manager con el valor de tu clave de API Datadog, como se menciona en el [paso 1](#1-create-a-cloud-pubsub-topic-and-subscription), introduce el **nombre de recurso** del secreto en el campo **ID de Google Cloud Secret Manager**.
+5. Si creó un secreto en Secret Manager con el valor de su clave de API de Datadog como se menciona en el [paso 1](#1-create-a-cloud-pubsub-topic-and-subscription), ingrese el **nombre del recurso** del secreto en el campo {{< ui >}}Google Cloud Secret Manager ID{{< /ui >}}.
 
-   {{< img src="integrations/google_cloud_platform/dataflow_template_optional_parameters.png" alt="Parámetros opcionales en la plantilla de Datadog Dataflow con los campos ID de Google Cloud Secret Manager y Fuente de la clave de API pasada, resaltados" style="width:80%;">}}
+   {{< img src="integrations/google_cloud_platform/dataflow_template_optional_parameters.png" alt="Parámetros opcionales en la plantilla de Dataflow de Datadog, con los campos Google Cloud Secret Manager ID y Source of the API key passed resaltados" style="width:80%;">}}
 
-   Consulta [Parámetros de plantilla][412] en la plantilla de Dataflow para obtener información detallada sobre el uso de las demás opciones disponibles:
+   Consulte [Parámetros de plantilla][412] en la plantilla de Dataflow para obtener detalles sobre el uso de las otras opciones disponibles:
 
-      - `apiKeySource=KMS` con `apiKeyKMSEncryptionKey` configurada con tu ID de clave de [Cloud KMS][429] y `apiKey`, configurada con la clave de API cifrada.
-      - **No recomendado**: `apiKeySource=PLAINTEXT` con `apiKey` configurada con la clave de API en texto sin formato.
+      - `apiKeySource=KMS` with `apiKeyKMSEncryptionKey` set to your [Cloud KMS][429] key ID and `apiKey` set to the encrypted API key
+      - **Not recommended**: `apiKeySource=PLAINTEXT` with `apiKey` set to the plaintext API key
 
-6. Si creaste una cuenta de servicio de worker personalizada, selecciónala en el desplegable **Correo electrónico de cuenta de servicio**.
+6. Si creó una cuenta de servicio personalizada para los trabajadores, selecciónela en el menú desplegable {{< ui >}}Service account email{{< /ui >}}.
 
-   {{< img src="integrations/google_cloud_platform/dataflow_template_service_account.png" alt="Parámetros opcionales en la plantilla de Datadog Dataflow con el correo electrónico de la cuenta de servicio resaltado" style="width:80%;">}}
+   {{< img src="integrations/google_cloud_platform/dataflow_template_service_account.png" alt="Parámetros opcionales en la plantilla de Dataflow de Datadog con el menú desplegable de correo electrónico de la cuenta de servicio resaltado" style="width:80%;">}}
 
-7. Haz clic en **RUN JOB** (Ejecutar trabajo).
+7. Haga clic en {{< ui >}}RUN JOB{{< /ui >}}.
 
-**Nota**: Si tienes una VPC compartida, consulta la página [Especificar una red y subred][430] en la documentación de Dataflow para obtener directrices sobre cómo especificar los parámetros `Network` y `Subnetwork`.
+**Nota**: Si tiene una VPC compartida, consulte la página [Especificar una red y una subred][430] en la documentación de Dataflow para obtener pautas sobre cómo especificar los parámetros `Network` y `Subnetwork`.
 
 [400]: https://cloud.google.com/dataflow/docs/guides/templates/provided/pubsub-to-datadog
 [401]: https://cloud.google.com/pubsub/docs/create-topic
@@ -229,7 +232,6 @@ El comportamiento predeterminado de los workers de pipelines de Dataflow consist
 [415]: https://cloud.google.com/pubsub/quotas#quotas
 [416]: https://cloud.google.com/compute/docs/access/service-accounts#default_service_account
 [417]: https://console.cloud.google.com/iam-admin/serviceaccounts
-[418]: https://cloud.google.com/dataflow/docs/concepts/access-control#dataflow.admin
 [419]: https://cloud.google.com/dataflow/docs/concepts/access-control#dataflow.worker
 [420]: https://cloud.google.com/pubsub/docs/access-control#pubsub.viewer
 [421]: https://cloud.google.com/pubsub/docs/access-control#pubsub.subscriber
@@ -242,40 +244,42 @@ El comportamiento predeterminado de los workers de pipelines de Dataflow consist
 [428]: https://docs.datadoghq.com/es/getting_started/site/
 [429]: https://cloud.google.com/kms/docs
 [430]: https://cloud.google.com/dataflow/docs/guides/specifying-networks#shared
+[431]: https://cloud.google.com/storage/docs/access-control/using-iam-permissions
+[432]: https://cloud.google.com/dataflow/docs/concepts/security-and-permissions#user-managed
 {{% /collapse-content %}}
 
-{{% collapse-content title="Suscripción Pub/Sub Push (legacy)" level="h4" id="pub-sub-push-logging-setup" %}}
-<a href="https://docs.datadoghq.com/logs/guide/collect-google-cloud-logs-with-push/" target="_blank">La recopilación de logs de Google Cloud con una suscripción Pub/Sub Push</a> pronto estará **obsoleta**.
+{{% collapse-content title="Suscripción Push de Pub/Sub (heredada)" level="h3" id="pub-sub-push-logging-setup" %}}
+<a href="https://docs.datadoghq.com/logs/guide/collect-google-cloud-logs-with-push/" target="_blank">La recopilación de registros de Google Cloud con una suscripción Push de Pub/Sub</a> está en proceso de **desuso**.
 
-La documentación anterior de la suscripción **Push** sólo se mantiene para solucionar problemas o modificar configuraciones legacy.
+La documentación anterior para la suscripción **Push** solo se mantiene para la resolución de problemas o la modificación de configuraciones heredadas.
 
-Datadog recomienda utilizar una suscripción **Pull** con la plantilla de Datadog Dataflow, tal y como se describe en las secciones de configuración [Inicio rápido](#quick-start-log-setup) y [Terraform](#terraform-log-setup).
+Datadog recomienda usar en su lugar una suscripción **Pull** con la plantilla de Dataflow de Datadog, como se describe en las secciones de configuración de [Inicio rápido](#quick-start-log-setup) y [Terraform](#terraform-log-setup).
 {{% /collapse-content %}}
 
-Consulta la guía [Transmitir logs desde Google Cloud a Datadog][1] en el Centro de arquitectura de Google Cloud para obtener una explicación más detallada de los pasos y la arquitectura implicados en el reenvío de logs. Para profundizar en las ventajas de la plantilla Pub/Sub a Datadog, consulta [Transmitir tus logs desde Google Cloud a Datadog con Dataflow][2] en el blog de Datadog.
+Consulte la guía [Transmitir registros de Google Cloud a Datadog][1] en el centro de arquitectura de Google Cloud para obtener una explicación más detallada de los pasos y la arquitectura involucrados en el reenvío de registros. Para profundizar en los beneficios de la plantilla de Pub/Sub a Datadog, lea [Transmita sus registros de Google Cloud a Datadog con Dataflow][2] en el blog de Datadog.
 
-## Validación
+## Validación {#validation}
 
-Los nuevos eventos de generación de logs enviados al tema Cloud Pub/Sub aparecen en el [Datadog Log Explorer][8].
+Los nuevos eventos de registro enviados al tópico de Cloud Pub/Sub aparecen en [Datadog Log Explorer][8].
 
-**Nota**: Puedes utilizar la [Calculadora de precios de Google Cloud][9] para calcular los posibles costes.
+**Nota**: Puede usar la [Calculadora de precios de Google Cloud][9] para calcular los costos potenciales.
 
-## Monitorizar el reenvío de logs de Cloud Pub/Sub
+## Monitoree el reenvío de registros de Cloud Pub/Sub {#monitor-the-cloud-pubsub-log-forwarding}
 
-La [integración de Google Cloud Pub/Sub][10] proporciona métricas útiles para monitorizar el estado del reenvío de logs:
+La [integración de Google Cloud Pub/Sub][10] proporciona métricas útiles para monitorear el estado del reenvío de registros:
 
-   - `gcp.pubsub.subscription.num_undelivered_messages` para el número de mensajes pendientes de entrega
-   - `gcp.pubsub.subscription.oldest_unacked_message_age` para la antigüedad del mensaje no confirmado más antiguo de una suscripción
+   - `gcp.pubsub.subscription.num_undelivered_messages` para la cantidad de mensajes pendientes de entrega
+   - `gcp.pubsub.subscription.oldest_unacked_message_age` para la antigüedad del mensaje no reconocido más antiguo en una suscripción
 
-Utiliza las métricas anteriores con un [monitor de métricas][11] para recibir alertas de los mensajes de tus suscripciones de entrada y salida.
+Use las métricas anteriores con un [monitor de métricas][11] para recibir alertas sobre los mensajes en sus suscripciones de entrada y deadletter.
 
-## Monitorizar el pipeline de Dataflow
+## Monitoree la canalización de Dataflow {#monitor-the-dataflow-pipeline}
 
-Utiliza la [integración de Google Cloud Dataflow][12] de Datadog para monitorizar todos los aspectos de tus pipelines de Dataflow. Puedes ver todas tus métricas claves de Dataflow en el dashboard predefinido, enriquecido con datos contextuales, como información sobre las instancias GCE que ejecutan tus cargas de trabajo de Dataflow y el rendimiento de tu Pub/Sub.
+Utilice la [integración de Google Cloud Dataflow][12] de Datadog para monitorear todos los aspectos de sus canalizaciones de Dataflow. Puede ver todas sus métricas clave de Dataflow en el panel predeterminado, enriquecido con datos contextuales como información sobre las instancias de GCE que ejecutan sus cargas de trabajo de Dataflow y su rendimiento de Pub/Sub.
 
-También puedes utilizar un [monitor recomendado][13] preconfigurado para definir notificaciones sobre aumentos en el tiempo de backlog de tu pipeline. Para obtener más información, consulta [Monitorizar tus pipelines de Dataflow con Datadog][14] en el blog de Datadog.
+También puede utilizar un [Recommended Monitor][13] preconfigurado para configurar notificaciones sobre aumentos en el tiempo de acumulación en su canalización. Para obtener más información, lea [Monitoree sus canalizaciones de Dataflow con Datadog][14] en el blog de Datadog.
 
-## Referencias adicionales
+## Lecturas adicionales {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 

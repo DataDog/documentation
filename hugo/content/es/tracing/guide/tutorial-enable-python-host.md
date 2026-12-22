@@ -16,13 +16,13 @@ further_reading:
   text: Configuración manual de trazas y tramos
 - link: https://github.com/DataDog/dd-trace-py
   tag: Código fuente
-  text: Repositorio de código abierto de la biblioteca de traza
+  text: Repositorio de código abierto de la biblioteca de trazas
 title: 'Tutorial: Habilitación de la traza para una aplicación Python en el mismo
   servidor que el Datadog Agent'
 ---
 ## Descripción general {#overview}
 
-Este tutorial le muestra cómo habilitar la traza en una aplicación Python de ejemplo instalada en un servidor. En este escenario, usted instala un Datadog Agent en el mismo servidor que la aplicación.
+Este tutorial le muestra los pasos para habilitar la traza en una aplicación Python de muestra instalada en un servidor. En este escenario, usted instala un Datadog Agent en el mismo servidor que la aplicación.
 
 {{< img src="tracing/guide/tutorials/tutorial-python-host-overview.png" alt="Diagrama que muestra el escenario de instalación para este tutorial" style="width:100%;" >}}
 
@@ -48,22 +48,22 @@ Para enviar datos a un sitio de Datadog distinto de `datadoghq.com`, reemplace l
 
 Si ya tiene un Agent instalado en el servidor, asegúrese de que sea al menos la versión 7.28. La versión mínima de Datadog Agent requerida para usar `ddtrace` para trazar aplicaciones Python está documentada en la [documentación para desarrolladores del SDK][7].
 
-Verifique que el Agent se esté ejecutando y enviando datos a Datadog yendo a [{{< ui >}}Events{{< /ui >}} > {{< ui >}}Explorer{{< /ui >}}][8], filtrando opcionalmente por la faceta de `Datadog`Source  y buscando un evento que confirme la instalación del Agent en el servidor:
+Verifique que el Agent se esté ejecutando y enviando datos a Datadog. Para ello, vaya a [{{< ui >}}Events{{< /ui >}} > {{< ui >}}Explorer{{< /ui >}}][8], filtre por la faceta Source de `Datadog` si lo desea y busque un evento que confirme la instalación del Agent en el servidor:
 
-{{< img src="tracing/guide/tutorials/tutorial-python-host-agent-verify.png" alt="Event Explorer mostrando un mensaje de Datadog que indica que el Agent se instaló en un servidor." style="width:70%;" >}}
+{{< img src="tracing/guide/tutorials/tutorial-python-host-agent-verify.png" alt="Event Explorer muestra un mensaje de Datadog que indica que el Agent se instaló en un servidor." style="width:70%;" >}}
 
 <div class="alert alert-info">Si después de unos minutos no ve su servidor en Datadog (en <strong>Infrastructure > Mapa de servidores</strong>), asegúrese de haber utilizado la clave de API correcta para su organización, disponible en <a href="https://app.datadoghq.com/organization-settings/api-keys"><strong>Organization Settings > API Keys</strong></a>.</div>
 
 
-## Instale y ejecute una aplicación de Python de ejemplo {#install-and-run-a-sample-python-application}
+## Instale y ejecute una aplicación de Python de muestra {#install-and-run-a-sample-python-application}
 
-A continuación, instale una aplicación de ejemplo para generar trazas. El código de ejemplo para este tutorial se puede encontrar en [github.com/Datadog/apm-tutorial-python][9]. Clone el repositorio de git ejecutando:
+A continuación, instale una aplicación de muestra para trazarla. El código de muestra para este tutorial se puede encontrar en [github.com/Datadog/apm-tutorial-python][9]. Clone el repositorio de git ejecutando:
 
 {{< code-block lang="shell" >}}
 git clone https://github.com/DataDog/apm-tutorial-python.git
 {{< /code-block >}}
 
-Prepare y configure el entorno, e instale las dependencias de Python para el ejemplo utilizando Poetry o pip. Ejecute una de las siguientes opciones:
+Prepare y configure la muestra e instale sus dependencias de Python con Poetry o pip. Ejecute una de las siguientes opciones:
 
 {{< tabs >}}
 {{% tab "Poetry" %}}
@@ -104,16 +104,16 @@ python -m notes_app.app
 {{% /tab %}}
 {{< /tabs >}}
 
-La aplicación de ejemplo `notes_app` es una API REST básica que almacena datos en una base de datos en memoria. Abra otra terminal y utilice `curl` para enviar algunas solicitudes de API:
+La aplicación de muestra `notes_app` es una API REST básica que almacena datos en una base de datos en memoria. Abra otra terminal y utilice `curl` para enviar algunas solicitudes de API:
 
 `curl -X GET 'localhost:8080/notes'`
-: Devuelve `{}` porque todavía no hay nada en la base de datos
+: Devuelve `{}` porque aún no hay nada en la base de datos
 
 `curl -X POST 'localhost:8080/notes?desc=hello'`
 : Agrega una nota con la descripción `hello` y un valor de ID de `1`. Devuelve `( 1, hello)`.
 
 `curl -X GET 'localhost:8080/notes?id=1'`
-: Devuelve la nota con el valor `id` de `1`: `( 1, hello)`
+: Devuelve la nota con el valor de `id` de `1`: `( 1, hello)`
 
 `curl -X POST 'localhost:8080/notes?desc=otherNote'`
 : Agrega una nota con la descripción `otherNote` y un valor de ID de `2`. Devuelve `( 2, otherNote)`
@@ -127,9 +127,9 @@ La aplicación de ejemplo `notes_app` es una API REST básica que almacena datos
 `curl -X DELETE 'localhost:8080/notes?id=1'`
 : Elimina la primera nota de la base de datos.
 
-Ejecute más llamadas a la API para ver la aplicación en acción. Cuando termine, escriba Ctrl+C para detener la aplicación.
+Ejecute más llamadas a la API para ver la aplicación en acción. Cuando termine, presione Ctrl+C para detener la aplicación.
 
-## Instale el rastreo de Datadog {#install-datadog-tracing}
+## Instale la instrumentación de trazas de Datadog {#install-datadog-tracing}
 
 A continuación, instale el SDK usando Poetry o pip (versión mínima 18). Desde su directorio `apm-tutorial-python`, ejecute:
 
@@ -154,7 +154,7 @@ pip install ddtrace
 
 ## Inicie la aplicación de Python con instrumentación automática {#launch-the-python-application-with-automatic-instrumentation}
 
-Para comenzar a generar y recopilar trazas, reinicie la aplicación de ejemplo de una manera ligeramente diferente a la anterior. Ejecute:
+Para comenzar a generar y recopilar trazas, reinicie la aplicación de muestra de una manera ligeramente diferente a la anterior. Ejecute:
 
 {{< tabs >}}
 {{% tab "Poetry" %}}
@@ -178,7 +178,7 @@ DD_SERVICE=notes DD_ENV=dev DD_VERSION=0.1.0 \
 
 Ese comando establece las variables de entorno `DD_SERVICE`, `DD_VERSION` y `DD_ENV` para habilitar [Unified Service Tagging][10], lo que permite la correlación de datos en todo Datadog.
 
-Use `curl` para enviar solicitudes nuevamente a la aplicación:
+Use `curl` para enviar solicitudes a la aplicación nuevamente:
 
 `curl -X GET 'localhost:8080/notes'`
 : `{}`
@@ -195,15 +195,15 @@ Use `curl` para enviar solicitudes nuevamente a la aplicación:
 `curl -X GET 'localhost:8080/notes'`
 : `{ "1": "hello", "2": "newNote" }`
 
-Espere unos momentos y revise la interfaz de usuario de Datadog. Navegue a [{{< ui >}}APM{{< /ui >}} > {{< ui >}}Traces{{< /ui >}}][11]). La lista de trazas muestra algo como esto:
+Espere unos momentos y revise la interfaz de usuario de Datadog. Navegue a [{{< ui >}}APM{{< /ui >}} > {{< ui >}}Traces{{< /ui >}}][11]). La lista Traces muestra algo como esto:
 
-{{< img src="tracing/guide/tutorials/tutorial-python-host-traces.png" alt="La vista de trazas muestra datos de trazas provenientes del servidor." style="width:100%;" >}}
+{{< img src="tracing/guide/tutorials/tutorial-python-host-traces.png" alt="La vista de trazas muestra datos de traza provenientes del servidor." style="width:100%;" >}}
 
-Si no ve trazas, borre cualquier filtro en el campo de búsqueda de trazas (a veces filtra por una variable de entorno como `ENV` que no está utilizando).
+Si no ve trazas, borre los filtros del campo Traces Search (a veces filtra por una variable de entorno como `ENV` que no está utilizando).
 
 ### Examine una traza {#examine-a-trace}
 
-En la página de trazas, haga clic en una traza `POST /notes` y verá un gráfico de llama que muestra cuánto tiempo tomó cada tramo y qué otros tramos ocurrieron antes de que un tramo se completara. La barra en la parte superior del gráfico es el tramo que seleccionó en la pantalla anterior (en este caso, el punto de entrada inicial a la aplicación de notas).
+En la página Traces, haga clic en una traza `POST /notes` y verá un gráfico de llama que muestra cuánto tardó cada tramo y qué otros tramos ocurrieron antes de que se completara. La barra en la parte superior del gráfico es el tramo que seleccionó en la pantalla anterior (en este caso, el punto de entrada inicial a la aplicación de notas).
 
 El ancho de una barra indica cuánto tiempo tomó completarse. Una barra a una profundidad menor representa un tramo que se completa durante el tiempo de vida de una barra a una profundidad mayor.
 
@@ -211,23 +211,23 @@ El gráfico de llama para una traza `POST` se ve algo así:
 
 {{< img src="tracing/guide/tutorials/tutorial-python-host-post-flame.png" alt="Un gráfico de llama para una traza POST." style="width:100%;" >}}
 
-Una traza `GET /notes` se ve más o menos así:
+Una traza `GET /notes` se ve algo así:
 
 {{< img src="tracing/guide/tutorials/tutorial-python-host-get-flame.png" alt="Un gráfico de llama para una traza GET." style="width:100%;" >}}
 
 
 ## Agregue instrumentación personalizada a la aplicación de Python {#add-custom-instrumentation-to-the-python-application}
 
-La instrumentación automática es conveniente, pero a veces desea tramos más detallados. La API de DD Trace para Python de Datadog le permite especificar tramos dentro de su código mediante anotaciones o código.
+La instrumentación automática es conveniente, pero a veces desea tramos más detallados. La API DD Trace de Python de Datadog le permite especificar tramos dentro de su código mediante anotaciones o código.
 
-Los siguientes pasos le muestran cómo agregar anotaciones al código para generar trazas de algunos métodos de ejemplo.
+Los siguientes pasos le muestran cómo agregar anotaciones al código para trazar algunos métodos de muestra.
 
 1. Abra `notes_app/notes_helper.py`.
 2. Agregue la siguiente importación:
    {{< code-block lang="python" >}}
 from ddtrace import tracer{{< /code-block >}}
 
-3. Dentro de la clase `NotesHelper`, agregue un envoltorio del rastreador llamado `notes_helper` para ver mejor cómo funciona el método `notes_helper.long_running_process`:
+3. Dentro de la clase `NotesHelper`, agregue un wrapper del trazador llamado `notes_helper` para ver mejor cómo funciona el método `notes_helper.long_running_process`:
    {{< code-block lang="python" >}}class NotesHelper:
 
     @tracer.wrap(service="notes_helper")
@@ -236,7 +236,7 @@ from ddtrace import tracer{{< /code-block >}}
         logging.info("Hello from the long running process")
         self.__private_method_1(){{< /code-block >}}
 
-    Ahora, el rastreador etiqueta automáticamente el recurso con el nombre de la función que envuelve, en este caso, `long_running_process`.
+    Ahora, el trazador etiqueta automáticamente el recurso con el nombre de la función que envuelve, en este caso, `long_running_process`.
 
 4. Vuelva a enviar algunas solicitudes HTTP, específicamente algunas solicitudes `GET`.
 5. En Trace Explorer, haga clic en una de las nuevas solicitudes `GET` y vea un gráfico de llama como este:
@@ -251,7 +251,7 @@ Para obtener más información, lea [Instrumentación personalizada][12].
 
 El seguimiento de una sola aplicación es un gran comienzo, pero el valor real del seguimiento es ver cómo fluyen las solicitudes a través de sus servicios. Esto se llama _seguimiento distribuido_.
 
-El proyecto de muestra incluye una segunda aplicación llamada `calendar_app` que devuelve una fecha aleatoria cada vez que se invoca. El punto de conexión `POST` de la aplicación Notes tiene un segundo parámetro de consulta llamado `add_date`. Cuando se establece en `y`, Notes llama a la aplicación de calendario para obtener una fecha que agregar a la nota.
+El proyecto de muestra incluye una segunda aplicación llamada `calendar_app` que devuelve una fecha aleatoria cada vez que se invoca. El punto de conexión `POST` en la aplicación Notes tiene un segundo parámetro de consulta llamado `add_date`. Cuando se establece en `y`, Notes llama a la aplicación de calendario para obtener una fecha que agregar a la nota.
 
 1. Inicie la aplicación de calendario ejecutando:
 
@@ -295,7 +295,7 @@ Puede agregar instrumentación personalizada mediante código. Suponga que desea
    ```python
    from ddtrace import tracer
    ```
-3. Dentro del bloque `try`, aproximadamente en la línea 28, agregue la siguiente declaración `with`:
+3. Dentro del bloque `try`, aproximadamente en la línea 28, agregue la siguiente instrucción `with`:
 
    ```python
    with tracer.trace(name="notes_helper", service="notes_helper", resource="another_process") as span:
@@ -319,11 +319,11 @@ def create_note(self, desc, add_date=None):
         note.id = self.db.create_note(note){{< /code-block >}}
 
 4. Envíe más solicitudes HTTP, específicamente solicitudes `POST`, con el argumento `add_date`.
-5. En Trace Explorer, haga clic en una de estas nuevas trazas `POST` para ver una traza personalizada a través de varios servicios:
+5. En Trace Explorer, haga clic en una de estas nuevas trazas `POST` para ver una traza personalizada a través de múltiples servicios:
    {{< img src="tracing/guide/tutorials/tutorial-python-host-cust-dist.png" alt="Un gráfico de llama para una traza distribuida con instrumentación personalizada." style="width:100%;" >}}
    Observe el nuevo tramo etiquetado como `notes_helper.another_process`.
 
-Si no está recibiendo trazas como esperaba, configure el modo de depuración en el paquete de Python `ddtrace`. Lea [Habilitar el modo de depuración][13] para obtener más información.
+Si no está recibiendo trazas como se espera, configure el modo de depuración en el paquete de Python `ddtrace`. Lea [Habilitar modo de depuración][13] para obtener más información.
 
 
 ## Lecturas adicionales {#further-reading}

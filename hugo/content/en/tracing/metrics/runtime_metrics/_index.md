@@ -45,9 +45,13 @@ Runtime metrics are available for several programming languages and runtimes, wi
 
 - **Enabled By Default**: Yes
 - **Library Version**: 0.29.0+
-- **Runtimes**: Java 8+
+- **Runtimes**: Java 8+ on the [JVM runtimes that the Java SDK supports][110] (Oracle JDK, OpenJDK, and GraalVM)
+
+The Java SDK collects runtime metrics through JMX from the JVM's standard `java.lang` and `java.nio` platform MXBeans.
 
 <div class="alert alert-danger">JMX metrics collection is not supported in AWS Lambda environments.</div>
+
+[110]: /tracing/trace_collection/compatibility/java/#supported-java-runtimes
 
 {{% /tab %}}
 
@@ -285,13 +289,13 @@ For the environment variables and endpoint settings, see [Export runtime metrics
 After setup is complete, you can view runtime metrics in:
 
 - The instrumented service's details page
-- The flame graph {{< ui >}}Metrics{{< /ui >}} tab
+- The flame chart {{< ui >}}Metrics{{< /ui >}} tab
 - Default runtime dashboards
 
 {{< img src="tracing/runtime_metrics/jvm_runtime_trace.png" alt="JVM Runtime Trace" >}}
 
 ## Troubleshooting
-- To associate runtime metrics within flame graphs, ensure the `env` tag (case-sensitive) is set and matching across your environment.
+- To associate runtime metrics within flame charts, ensure the `env` tag (case-sensitive) is set and matching across your environment.
 - For runtime metrics to appear on the service page when using Fargate, ensure that `DD_DOGSTATSD_TAGS` is set on your Agent task, and that the configured `env` tag matches the `env` of the instrumented service.
 
 ## Data collected
@@ -317,6 +321,7 @@ Each supported language collects a set of runtime metrics that provide insights 
 {{< /tab >}}
 
 {{< tab "Node.js" >}}
+<div class="alert alert-info">Some heap metrics report the same memory through different Node.js APIs. <code>runtime.node.mem.heap_used</code> comes from <code>process.memoryUsage().heapUsed</code> and reports the total V8 heap in use. <code>runtime.node.heap.used_size.by.space</code> comes from <code>v8.getHeapSpaceStatistics()</code> and reports the same usage split by V8 heap space. Its <code>heap_space</code> tag names the space, such as <code>new_space</code> or <code>old_space</code>. Use <code>runtime.node.mem.heap_used</code> for overall heap usage, and <code>runtime.node.heap.used_size.by.space</code> to find which heap space is growing.</div>
 {{< get-metrics-from-git "node" >}}
 {{< /tab >}}
 

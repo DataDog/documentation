@@ -1,0 +1,3 @@
+Pour ajouter un autre ensemble de processeurs et de destinations, cliquez sur le signe plus (**+**) à gauche du groupe de processeurs afin d'ajouter un autre ensemble de processeurs et de destinations à la source.
+
+Pour supprimer un groupe de processeurs, vous devez supprimer toutes les destinations liées à ce groupe de processeurs. Lorsque la dernière destination est supprimée, le groupe de processeurs est également supprimé.

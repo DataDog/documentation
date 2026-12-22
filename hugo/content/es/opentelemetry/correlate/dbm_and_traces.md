@@ -17,9 +17,9 @@ Antes de comenzar, asegúrese de haber configurado el [etiquetado de servicio un
 
 Para correlacionar trazas y métricas, debe:
 
-1. **Instrumente los tramos de base de datos**: Agregue atributos específicos de OpenTelemetry a sus tramos de base de datos para habilitar la correlación con DBM.
+1. **Instrumentar tramos de base de datos**: Agregue atributos específicos de OpenTelemetry a sus tramos de base de datos para habilitar la correlación con DBM.
 
-2. **Configure la ruta de ingesta de trazas**: Habilite el feature gate correcto en su Collector o Agent para asegurarse de que los tramos de base de datos se procesen correctamente para DBM.
+2. **Configurar la ruta de ingesta de trazas**: Habilite el indicador de funcionalidad correcto en su Collector o Agent para asegurarse de que los tramos de base de datos se procesen correctamente para DBM.
 
 ### Paso 1: Instrumente sus tramos de base de datos {#step-1-instrument-your-database-spans}
 
@@ -34,7 +34,7 @@ Para que la correlación de DBM funcione, sus tramos de base de datos deben incl
 | `db.name`      | No        | El nombre de la base de datos lógica o del esquema que se está consultando.                                                                | `user_accounts`                         |
 
 <div class="alert alert-info">
-El <code>span.type</code> El atributo es una convención específica de Datadog para identificar y procesar tramos de bases de datos.
+El <code>span.type</code> El atributo es una convención específica de Datadog para identificar y procesar tramos de base de datos.
 Al usar la auto-instrumentación de OpenTelemetry o el Datadog Agent, este atributo se establece automáticamente.
 Solo agréguelo manualmente si está instrumentando tramos directamente con el SDK.
 </div>
@@ -95,13 +95,13 @@ with tracer.start_as_current_span("postgres.query") as span:
 
 ### Paso 2: Configure su ruta de ingesta {#step-2-configure-your-ingest-path}
 
-Dependiendo de cómo envíe las trazas a Datadog, es posible que deba habilitar feature gates específicos para asegurarse de que los tramos de la base de datos se procesen correctamente.
+Dependiendo de cómo envíe las trazas a Datadog, es posible que deba habilitar indicadores de funcionalidad específicos para garantizar que los tramos de base de datos se procesen correctamente.
 
 {{< tabs >}}
 {{% tab "Datadog Agent (Collector del Agent)" %}}
 
 
-Si está utilizando el chart de Helm de Datadog (v3.107.0 o posterior), configure el feature gate en su `values.yaml`:
+Si está utilizando el gráfico de Helm de Datadog (v3.107.0 o posterior), configure el indicador de funcionalidad en su `values.yaml`:
 
 ```yaml
 datadog:
@@ -110,13 +110,13 @@ datadog:
 ```
 
 {{% /tab %}}
-{{% tab "Colector de OTel" %}}
+{{% tab "OTel Collector" %}}
 
-Al iniciar el Collector, debe habilitar el feature gate correcto para su versión.
+Al iniciar el Collector, debe habilitar el indicador de funcionalidad correcto para su versión.
 
 #### Collector v0.124.0 y posterior {#collector-v01240-and-later}
 
-Para versiones recientes del Collector, habilite el feature gate `datadog.EnableOperationAndResourceNameV2`:
+Para versiones recientes del Collector, habilite el indicador de funcionalidad `datadog.EnableOperationAndResourceNameV2`:
 
 ```sh
 otelcontribcol --config=config.yaml \
@@ -124,7 +124,7 @@ otelcontribcol --config=config.yaml \
 ```
 #### Collector v0.118.0 - v0.123.0 {#collector-v01180-v01230}
 
-Para versiones anteriores del Collector, se requieren ambos feature gates siguientes:
+Para versiones anteriores del Collector, se requieren los dos indicadores de funcionalidad siguientes:
 
 ```sh
 otelcontribcol --config=config.yaml \
@@ -133,7 +133,7 @@ otelcontribcol --config=config.yaml \
 
 {{% /tab %}}
 
-{{% tab "Datadog Agent (OTLP Ingest)" %}}
+{{% tab "Datadog Agent (Ingesta de OTLP)" %}}
 
 En la configuración de su Datadog Agent, asegúrese de que la variable de entorno `DD_APM_FEATURES` incluya `enable_operation_and_resource_name_logic_v2`.
 
@@ -154,10 +154,10 @@ Una vez que su aplicación esté enviando trazas, puede ver la correlación en A
 
 La correlación de DBM para trazas de OpenTelemetry funciona en dos niveles:
 
-- **Correlación a nivel de sentencia**: Vincula una muestra de consulta o un plan de ejecución con la firma de consulta calculada a partir de `db.statement`. Esto funciona automáticamente después de completar los pasos de configuración anteriores.
+- **Correlación a nivel de sentencia**: Vincula una muestra de consulta o un plan de ejecución con la firma de la consulta calculada a partir de `db.statement`. Esto funciona automáticamente después de completar los pasos de configuración anteriores.
 - **Correlación a nivel de servicio**: completa la pestaña {{< ui >}}Databases{{< /ui >}} y la lista {{< ui >}}Calling Services{{< /ui >}} en una página de instancia de base de datos, vinculando una consulta al servicio que la emitió. Esto requiere un comentario SQL que contenga metadatos del servicio en la consulta.
 
-Los SDK de Datadog añaden este comentario automáticamente. La instrumentación automática de OpenTelemetry no lo hace, por lo que la correlación a nivel de servicio requiere añadir el comentario manualmente:
+Los SDK de Datadog añaden este comentario automáticamente. La auto-instrumentación de OpenTelemetry no lo hace, por lo que la correlación a nivel de servicio requiere añadir el comentario manualmente:
 
 ```sql
 /*dddbs='<service>',dde='<env>',ddps='<service>',ddpv='<version>'*/ SELECT * FROM users WHERE id = ?
@@ -178,12 +178,12 @@ La correlación no es compatible con llamadas a procedimientos almacenados (por 
 
 ## Solución de problemas {#troubleshooting}
 
-Si no ve la correlación esperada entre sus trazas de APM y DBM, generalmente se debe a una configuración faltante o incorrecta. Verifique las siguientes causas comunes:
+Si no ve la correlación esperada entre sus trazas de APM y DBM, generalmente se debe a una configuración faltante o incorrecta. Revise las siguientes causas comunes:
 
-- **Atributos faltantes**: El tramo de la base de datos debe contener `db.system` y `db.statement`. El atributo `span.type` también es obligatorio, pero generalmente Datadog lo deriva automáticamente.
-- **Etiquetado de servicio unificado incorrecto**: La etiqueta `service` en sus tramos de base de datos debe estar configurada. Verifique que el [etiquetado de servicio unificado][1] esté configurado correctamente.
-- **Es posible que la consulta SQL no sea analizable**: La correlación depende de la capacidad de Datadog para analizar la consulta SQL del atributo `db.statement`. Si la consulta utiliza una sintaxis compleja o no estándar, es posible que falle el parseo. Si sospecha que este es el caso, [comuníquese con el soporte de Datadog][5] para obtener ayuda.
-- **Se deben habilitar los feature gates correctos** para su ruta específica de ingesta de trazas, tal como se describe en los pasos de configuración.
+- **Atributos faltantes**: El tramo de la base de datos debe contener `db.system` y `db.statement`. El atributo `span.type` también es obligatorio, pero Datadog generalmente lo deriva automáticamente.
+- **Etiquetado de servicio unificado incorrecto**: La etiqueta `service` en los tramos de su base de datos debe estar configurada. Verifique que el [etiquetado de servicio unificado][1] esté configurado correctamente.
+- **Es posible que la consulta SQL no sea analizable**: La correlación depende de la capacidad de Datadog para analizar la consulta SQL desde el atributo `db.statement`. Si la consulta utiliza una sintaxis compleja o no estándar, el parseo puede fallar. Si sospecha que este es el caso, [contacte al soporte de Datadog][5] para obtener asistencia.
+- **Se deben habilitar los feature gates correctos** para su ruta específica de ingesta de trazas, como se describe en los pasos de configuración.
 - **No hay servicios que realicen llamadas o la sección de base de datos está vacía en la página de servicio de APM**: OpenTelemetry no inyecta comentarios SQL automáticamente. Consulte [Niveles de correlación](#correlation-levels) para agregarlos manualmente.
 
 ## Lecturas adicionales {#further-reading}

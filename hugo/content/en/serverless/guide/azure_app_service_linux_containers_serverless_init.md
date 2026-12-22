@@ -30,11 +30,12 @@ Make sure you have a [Datadog API Key][6] and are using a programming language [
 
 ### Dockerfile
 
-Datadog publishes new releases of the serverless-init container image to Docker Hub, Google's gcr.io, and AWS's ECR:
+Datadog publishes new releases of the serverless-init container image to the Azure Container Registry (ACR). Use ACR for Azure workloads. Docker Hub is available as a fallback:
 
-| dockerhub.io | gcr.io | public.ecr.aws |
-| ---- | ---- | ---- |
-| datadog/serverless-init | gcr.io/datadoghq/serverless-init | public.ecr.aws/datadog/serverless-init |
+| Registry | Image |
+| ---- | ---- |
+| Azure Container Registry (recommended) | `datadoghq.azurecr.io/serverless-init` |
+| Docker Hub (fallback) | `datadog/serverless-init` |
 
 Images are tagged based on semantic versioning, with each new version receiving three relevant tags:
 

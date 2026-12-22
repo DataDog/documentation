@@ -16,11 +16,14 @@ further_reading:
 - link: /monitors/types/error_tracking/
   tag: 설명서
   text: Error Tracking 모니터 만들기
+- link: https://learn.datadoghq.com/courses/apm-error-tracking-bits-code
+  tag: 학습 센터
+  text: Bits Code를 이용한 APM Error Tracking
 title: 백엔드 서비스 Error Tracking
 ---
 ## 개요 {#overview}
 
-{{< img src="error_tracking/error-tracking-overview-3.png" alt="Error Tracking Explorer의 문제 세부 정보" style="width:100%;" >}}
+{{< img src="error_tracking/error-tracking-overview-3.png" alt="Error Tracking 탐색기의 이슈 세부 정보" style="width:100%;" >}}
 
 {{% error-tracking-description %}}
 
@@ -32,7 +35,7 @@ Error Tracking은 APM에서 지원하는 모든 언어에서 사용할 수 있�
 
 {{< img src="tracing/error_tracking/inline_code_snippet_2.png" alt="스택 트레이스의 인라인 코드 스니펫" style="width:70%;" >}}
 
-리포지토리 설정을 시작하려면 [소스 코드 통합 설명서][6]를 참조하세요.
+리포지토리 설정을 시작하려면 [Source Code Integration 설명서][6]를 참조하세요.
 
 ## 스팬 속성을 사용한 오류 스팬 추적 {#use-span-attributes-to-track-error-spans}
 
