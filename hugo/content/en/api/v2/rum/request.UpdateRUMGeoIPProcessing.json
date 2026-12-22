@@ -4,7 +4,7 @@
       "remove_geo": false,
       "remove_ip": true
     },
-    "id": "abcd1234-0000-0000-abcd-1234abcd5678",
+    "id": "15941ba1-e256-4701-9443-96c824b13e88",
     "type": "rum_geoip_processing"
   }
 }

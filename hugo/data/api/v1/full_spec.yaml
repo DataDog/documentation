@@ -5949,16 +5949,19 @@ components:
           description: The percent of CPU used (everything but idle).
           example: 99.0
           format: double
+          nullable: true
           type: number
         iowait:
           description: The percent of CPU spent waiting on the IO (not reported for all platforms).
           example: 3.2
           format: double
+          nullable: true
           type: number
         load:
           description: The system load over the last 15 minutes.
           example: 0.5
           format: double
+          nullable: true
           type: number
       type: object
     HostMuteResponse:
@@ -21212,6 +21215,13 @@ components:
         - test
       example: replace
       type: string
+      x-enum-descriptions:
+        - Add a value at the specified path.
+        - Remove the value at the specified path.
+        - Replace the value at the specified path.
+        - "`move` is unsupported by this endpoint. Retained for SDK compatibility."
+        - "`copy` is unsupported by this endpoint. Retained for SDK compatibility."
+        - Verify that the value at the specified path matches the supplied value.
       x-enum-varnames:
         - ADD
         - REMOVE
@@ -38770,7 +38780,7 @@ paths:
     get:
       deprecated: true
       description: |-
-        **Note**: This endpoint is deprecated. Use `/api/v2/metrics` instead.
+        **Note**: This endpoint is deprecated. Use `/api/v2/metrics` with `filter[metrics.id]` instead.
 
         Search for metrics from the last 24 hours in Datadog.
       operationId: ListMetrics
@@ -42527,7 +42537,14 @@ paths:
     patch:
       description: |-
         Update and return a saved Synthetic test using JSON Patch.
-        Use API field names in patch paths.
+        Send a `data` array of operations. Each operation requires `op` and
+        `path`. Use `add`, `remove`, `replace`, or `test`.
+
+        In patch paths, use field names exactly as they appear in the API JSON,
+        even when the SDK uses a different name. For example, use
+        `/options/tick_every` for the run interval, even if the SDK exposes it
+        as `tickEvery`. Use `/config/configVariables` for a Synthetic API test's
+        variables.
 
         To pause or resume scheduled runs without changing other fields, use the
         Pause or start a test endpoint. To change the run interval and resume

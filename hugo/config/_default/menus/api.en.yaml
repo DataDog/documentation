@@ -6245,9 +6245,9 @@ menu:
           - GetTestFileMultipartPresignedUrls
         unstable: []
         order: 60
-    - name: Get a presigned URL for downloading a test file
-      url: /api/latest/synthetics/get-a-presigned-url-for-downloading-a-test-file/
-      identifier: synthetics-get-a-presigned-url-for-downloading-a-test-file
+    - name: Get a download URL for an uploaded file
+      url: /api/latest/synthetics/get-a-download-url-for-an-uploaded-file/
+      identifier: synthetics-get-a-download-url-for-an-uploaded-file
       parent: synthetics
       generated: true
       params:
@@ -8581,8 +8581,7 @@ menu:
           - v2
         operationids:
           - EvaluateAIGuardRequest
-        unstable:
-          - v2
+        unstable: []
         order: 1
     - name: API Management
       url: /api/latest/api-management/
@@ -11022,8 +11021,7 @@ menu:
           - v2
         operationids:
           - UpdateSecurityAgentSkill
-        unstable:
-          - v2
+        unstable: []
         order: 20
     - name: Get a skill
       url: /api/latest/bits-security-analyst/get-a-skill/
@@ -11035,8 +11033,7 @@ menu:
           - v2
         operationids:
           - GetSecurityAgentSkill
-        unstable:
-          - v2
+        unstable: []
         order: 19
     - name: Delete a skill
       url: /api/latest/bits-security-analyst/delete-a-skill/
@@ -11048,8 +11045,7 @@ menu:
           - v2
         operationids:
           - DeleteSecurityAgentSkill
-        unstable:
-          - v2
+        unstable: []
         order: 21
     - name: Create a skill
       url: /api/latest/bits-security-analyst/create-a-skill/
@@ -11061,8 +11057,7 @@ menu:
           - v2
         operationids:
           - CreateSecurityAgentSkill
-        unstable:
-          - v2
+        unstable: []
         order: 18
     - name: List skills
       url: /api/latest/bits-security-analyst/list-skills/
@@ -11074,8 +11069,7 @@ menu:
           - v2
         operationids:
           - ListSecurityAgentSkills
-        unstable:
-          - v2
+        unstable: []
         order: 17
     - name: Update a situational knowledge entry
       url: /api/latest/bits-security-analyst/update-a-situational-knowledge-entry/
@@ -11087,8 +11081,7 @@ menu:
           - v2
         operationids:
           - UpdateSecurityAgentSituationalKnowledge
-        unstable:
-          - v2
+        unstable: []
         order: 15
     - name: Get a situational knowledge entry
       url: /api/latest/bits-security-analyst/get-a-situational-knowledge-entry/
@@ -11100,8 +11093,7 @@ menu:
           - v2
         operationids:
           - GetSecurityAgentSituationalKnowledge
-        unstable:
-          - v2
+        unstable: []
         order: 14
     - name: Delete a situational knowledge entry
       url: /api/latest/bits-security-analyst/delete-a-situational-knowledge-entry/
@@ -11113,8 +11105,7 @@ menu:
           - v2
         operationids:
           - DeleteSecurityAgentSituationalKnowledge
-        unstable:
-          - v2
+        unstable: []
         order: 16
     - name: Create a situational knowledge entry
       url: /api/latest/bits-security-analyst/create-a-situational-knowledge-entry/
@@ -11126,8 +11117,7 @@ menu:
           - v2
         operationids:
           - CreateSecurityAgentSituationalKnowledge
-        unstable:
-          - v2
+        unstable: []
         order: 13
     - name: List situational knowledge
       url: /api/latest/bits-security-analyst/list-situational-knowledge/
@@ -11139,8 +11129,7 @@ menu:
           - v2
         operationids:
           - ListSecurityAgentSituationalKnowledge
-        unstable:
-          - v2
+        unstable: []
         order: 12
     - name: Update outreach policy rules
       url: /api/latest/bits-security-analyst/update-outreach-policy-rules/
@@ -11217,8 +11206,7 @@ menu:
           - v2
         operationids:
           - GetSecurityAgentInvestigation
-        unstable:
-          - v2
+        unstable: []
         order: 3
     - name: Count Bits Security Analyst investigations
       url: /api/latest/bits-security-analyst/count-bits-security-analyst-investigations/
@@ -11230,8 +11218,7 @@ menu:
           - v2
         operationids:
           - CountSecurityAgentInvestigations
-        unstable:
-          - v2
+        unstable: []
         order: 2
     - name: Create a Bits Security Analyst investigation
       url: /api/latest/bits-security-analyst/create-a-bits-security-analyst-investigation/
@@ -11243,8 +11230,7 @@ menu:
           - v2
         operationids:
           - CreateSecurityAgentInvestigation
-        unstable:
-          - v2
+        unstable: []
         order: 4
     - name: List Bits Security Analyst investigations
       url: /api/latest/bits-security-analyst/list-bits-security-analyst-investigations/
@@ -11256,8 +11242,7 @@ menu:
           - v2
         operationids:
           - ListSecurityAgentInvestigations
-        unstable:
-          - v2
+        unstable: []
         order: 1
     - name: Update the global knowledge
       url: /api/latest/bits-security-analyst/update-the-global-knowledge/
@@ -11269,8 +11254,7 @@ menu:
           - v2
         operationids:
           - UpdateSecurityAgentGlobalKnowledge
-        unstable:
-          - v2
+        unstable: []
         order: 11
     - name: Get the global knowledge
       url: /api/latest/bits-security-analyst/get-the-global-knowledge/
@@ -11282,8 +11266,7 @@ menu:
           - v2
         operationids:
           - GetSecurityAgentGlobalKnowledge
-        unstable:
-          - v2
+        unstable: []
         order: 10
     - name: CI Visibility GitHub Accounts
       url: /api/latest/ci-visibility-github-accounts/
@@ -11696,30 +11679,6 @@ menu:
       url: /api/latest/csm-threats/
       identifier: csm-threats
       generated: true
-    - name: Get a Workload Protection agent rule (US1-FED)
-      url: /api/latest/csm-threats/get-a-workload-protection-agent-rule-us1-fed/
-      identifier: csm-threats-get-a-workload-protection-agent-rule-us1-fed
-      parent: csm-threats
-      generated: true
-      params:
-        versions:
-          - v2
-        operationids:
-          - GetCloudWorkloadSecurityAgentRule
-        unstable: []
-        order: 13
-    - name: Get all Workload Protection agent rules (US1-FED)
-      url: /api/latest/csm-threats/get-all-workload-protection-agent-rules-us1-fed/
-      identifier: csm-threats-get-all-workload-protection-agent-rules-us1-fed
-      parent: csm-threats
-      generated: true
-      params:
-        versions:
-          - v2
-        operationids:
-          - ListCloudWorkloadSecurityAgentRules
-        unstable: []
-        order: 12
     - name: Search Workload Protection agent events
       url: /api/latest/csm-threats/search-workload-protection-agent-events/
       identifier: csm-threats-search-workload-protection-agent-events
@@ -11731,7 +11690,7 @@ menu:
         operationids:
           - SearchCSMThreatsAgentEvents
         unstable: []
-        order: 14
+        order: 12
     - name: Update a Workload Protection policy
       url: /api/latest/csm-threats/update-a-workload-protection-policy/
       identifier: csm-threats-update-a-workload-protection-policy
@@ -16033,6 +15992,32 @@ menu:
         unstable:
           - v2
         order: 7
+    - name: Get the users affected by an issue
+      url: /api/latest/error-tracking/get-the-users-affected-by-an-issue/
+      identifier: error-tracking-get-the-users-affected-by-an-issue
+      parent: error-tracking
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetErrorTrackingIssueImpactedUsers
+        unstable:
+          - v2
+        order: 13
+    - name: Get the accounts affected by an issue
+      url: /api/latest/error-tracking/get-the-accounts-affected-by-an-issue/
+      identifier: error-tracking-get-the-accounts-affected-by-an-issue
+      parent: error-tracking
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetErrorTrackingIssueImpactedAccounts
+        unstable:
+          - v2
+        order: 12
     - name: Get the impact of an error tracking issue
       url: /api/latest/error-tracking/get-the-impact-of-an-error-tracking-issue/
       identifier: error-tracking-get-the-impact-of-an-error-tracking-issue
@@ -16391,6 +16376,42 @@ menu:
           - ListExperimentMetricGroups
         unstable: []
         order: 11
+    - name: Detach a holdout from an experiment
+      url: /api/latest/experiments/detach-a-holdout-from-an-experiment/
+      identifier: experiments-detach-a-holdout-from-an-experiment
+      parent: experiments
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - DetachExperimentHoldout
+        unstable: []
+        order: 82
+    - name: Update experiment holdout evaluation order
+      url: /api/latest/experiments/update-experiment-holdout-evaluation-order/
+      identifier: experiments-update-experiment-holdout-evaluation-order
+      parent: experiments
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - UpdateExperimentHoldoutOrder
+        unstable: []
+        order: 81
+    - name: Attach a holdout to an experiment
+      url: /api/latest/experiments/attach-a-holdout-to-an-experiment/
+      identifier: experiments-attach-a-holdout-to-an-experiment
+      parent: experiments
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - AttachExperimentHoldout
+        unstable: []
+        order: 80
     - name: List experiment holdouts
       url: /api/latest/experiments/list-experiment-holdouts/
       identifier: experiments-list-experiment-holdouts
@@ -16847,6 +16868,138 @@ menu:
           - ListMetricCollections
         unstable: []
         order: 26
+    - name: Cancel holdout run
+      url: /api/latest/experiments/cancel-holdout-run/
+      identifier: experiments-cancel-holdout-run
+      parent: experiments
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - CancelHoldoutRun
+        unstable: []
+        order: 79
+    - name: Refresh holdout results
+      url: /api/latest/experiments/refresh-holdout-results/
+      identifier: experiments-refresh-holdout-results
+      parent: experiments
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - RefreshHoldoutResults
+        unstable: []
+        order: 78
+    - name: Get holdout results
+      url: /api/latest/experiments/get-holdout-results/
+      identifier: experiments-get-holdout-results
+      parent: experiments
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetHoldoutResults
+        unstable: []
+        order: 77
+    - name: List holdout experiments
+      url: /api/latest/experiments/list-holdout-experiments/
+      identifier: experiments-list-holdout-experiments
+      parent: experiments
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListHoldoutExperiments
+        unstable: []
+        order: 74
+    - name: Update holdout analysis plan
+      url: /api/latest/experiments/update-holdout-analysis-plan/
+      identifier: experiments-update-holdout-analysis-plan
+      parent: experiments
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - UpdateHoldoutAnalysisPlan
+        unstable: []
+        order: 76
+    - name: Get holdout analysis plan
+      url: /api/latest/experiments/get-holdout-analysis-plan/
+      identifier: experiments-get-holdout-analysis-plan
+      parent: experiments
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetHoldoutAnalysisPlan
+        unstable: []
+        order: 75
+    - name: Update a holdout
+      url: /api/latest/experiments/update-a-holdout/
+      identifier: experiments-update-a-holdout
+      parent: experiments
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - UpdateHoldout
+        unstable: []
+        order: 72
+    - name: Get a holdout
+      url: /api/latest/experiments/get-a-holdout/
+      identifier: experiments-get-a-holdout
+      parent: experiments
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetHoldout
+        unstable: []
+        order: 71
+    - name: Delete a holdout
+      url: /api/latest/experiments/delete-a-holdout/
+      identifier: experiments-delete-a-holdout
+      parent: experiments
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - DeleteHoldout
+        unstable: []
+        order: 73
+    - name: Create a holdout
+      url: /api/latest/experiments/create-a-holdout/
+      identifier: experiments-create-a-holdout
+      parent: experiments
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - CreateHoldout
+        unstable: []
+        order: 70
+    - name: List holdouts
+      url: /api/latest/experiments/list-holdouts/
+      identifier: experiments-list-holdouts
+      parent: experiments
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListHoldouts
+        unstable: []
+        order: 69
     - name: Unarchive exposure SQL model
       url: /api/latest/experiments/unarchive-exposure-sql-model/
       identifier: experiments-unarchive-exposure-sql-model
@@ -20109,6 +20262,19 @@ menu:
         unstable:
           - v2
         order: 38
+    - name: Delete global incident handle
+      url: /api/latest/incidents/delete-global-incident-handle/
+      identifier: incidents-delete-global-incident-handle
+      parent: incidents
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - DeleteGlobalIncidentHandle
+        unstable:
+          - v2
+        order: 43
     - name: Update global incident handle
       url: /api/latest/incidents/update-global-incident-handle/
       identifier: incidents-update-global-incident-handle
@@ -20148,19 +20314,6 @@ menu:
         unstable:
           - v2
         order: 40
-    - name: Delete global incident handle
-      url: /api/latest/incidents/delete-global-incident-handle/
-      identifier: incidents-delete-global-incident-handle
-      parent: incidents
-      generated: true
-      params:
-        versions:
-          - v2
-        operationids:
-          - DeleteGlobalIncidentHandle
-        unstable:
-          - v2
-        order: 43
     - name: Create an incident
       url: /api/latest/incidents/create-an-incident/
       identifier: incidents-create-an-incident
@@ -21321,6 +21474,153 @@ menu:
         operationids:
           - ListDevices
         unstable: []
+        order: 1
+    - name: Notebooks Folders
+      url: /api/latest/notebooks-folders/
+      identifier: notebooks-folders
+      generated: true
+    - name: Add items to a notebook folder
+      url: /api/latest/notebooks-folders/add-items-to-a-notebook-folder/
+      identifier: notebooks-folders-add-items-to-a-notebook-folder
+      parent: notebooks-folders
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - AddFolderItems
+        unstable:
+          - v2
+        order: 7
+    - name: Remove items from a notebook folder
+      url: /api/latest/notebooks-folders/remove-items-from-a-notebook-folder/
+      identifier: notebooks-folders-remove-items-from-a-notebook-folder
+      parent: notebooks-folders
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - RemoveFolderItems
+        unstable:
+          - v2
+        order: 8
+    - name: List items in a notebook folder
+      url: /api/latest/notebooks-folders/list-items-in-a-notebook-folder/
+      identifier: notebooks-folders-list-items-in-a-notebook-folder
+      parent: notebooks-folders
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListFolderItems
+        unstable:
+          - v2
+        order: 4
+    - name: Update a notebook folder
+      url: /api/latest/notebooks-folders/update-a-notebook-folder/
+      identifier: notebooks-folders-update-a-notebook-folder
+      parent: notebooks-folders
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - UpdateFolder
+        unstable:
+          - v2
+        order: 5
+    - name: Get a notebook folder
+      url: /api/latest/notebooks-folders/get-a-notebook-folder/
+      identifier: notebooks-folders-get-a-notebook-folder
+      parent: notebooks-folders
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetFolder
+        unstable:
+          - v2
+        order: 3
+    - name: Delete a notebook folder
+      url: /api/latest/notebooks-folders/delete-a-notebook-folder/
+      identifier: notebooks-folders-delete-a-notebook-folder
+      parent: notebooks-folders
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - DeleteFolder
+        unstable:
+          - v2
+        order: 6
+    - name: Move an item into a notebook folder
+      url: /api/latest/notebooks-folders/move-an-item-into-a-notebook-folder/
+      identifier: notebooks-folders-move-an-item-into-a-notebook-folder
+      parent: notebooks-folders
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - AddFolderItemParent
+        unstable:
+          - v2
+        order: 9
+    - name: Update an item's parent folder
+      url: /api/latest/notebooks-folders/update-an-items-parent-folder/
+      identifier: notebooks-folders-update-an-items-parent-folder
+      parent: notebooks-folders
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - UpdateFolderItemParent
+        unstable:
+          - v2
+        order: 10
+    - name: Detach an item from its parent folder
+      url: /api/latest/notebooks-folders/detach-an-item-from-its-parent-folder/
+      identifier: notebooks-folders-detach-an-item-from-its-parent-folder
+      parent: notebooks-folders
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - RemoveFolderItemParent
+        unstable:
+          - v2
+        order: 11
+    - name: Create a notebook folder
+      url: /api/latest/notebooks-folders/create-a-notebook-folder/
+      identifier: notebooks-folders-create-a-notebook-folder
+      parent: notebooks-folders
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - CreateFolder
+        unstable:
+          - v2
+        order: 2
+    - name: List notebook folders
+      url: /api/latest/notebooks-folders/list-notebook-folders/
+      identifier: notebooks-folders-list-notebook-folders
+      parent: notebooks-folders
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListFolders
+        unstable:
+          - v2
         order: 1
     - name: OAuth2 Client Public
       url: /api/latest/oauth2-client-public/
@@ -23625,8 +23925,7 @@ menu:
           - v2
         operationids:
           - QueryAggregatedWaterfall
-        unstable:
-          - v2
+        unstable: []
         order: 1
     - name: Query aggregated long tasks
       url: /api/latest/rum-insights/query-aggregated-long-tasks/
@@ -23638,8 +23937,7 @@ menu:
           - v2
         operationids:
           - QueryAggregatedLongTasks
-        unstable:
-          - v2
+        unstable: []
         order: 2
     - name: RUM Managed Archives
       url: /api/latest/rum-managed-archives/
@@ -26277,149 +26575,6 @@ menu:
         unstable:
           - v2
         order: 13
-    - name: Get an AI custom rule revision
-      url: /api/latest/static-analysis/get-an-ai-custom-rule-revision/
-      identifier: static-analysis-get-an-ai-custom-rule-revision
-      parent: static-analysis
-      generated: true
-      params:
-        versions:
-          - v2
-        operationids:
-          - GetAiCustomRuleRevision
-        unstable:
-          - v2
-        order: 19
-    - name: Create an AI custom rule revision
-      url: /api/latest/static-analysis/create-an-ai-custom-rule-revision/
-      identifier: static-analysis-create-an-ai-custom-rule-revision
-      parent: static-analysis
-      generated: true
-      params:
-        versions:
-          - v2
-        operationids:
-          - CreateAiCustomRuleRevision
-        unstable:
-          - v2
-        order: 20
-    - name: List AI custom rule revisions
-      url: /api/latest/static-analysis/list-ai-custom-rule-revisions/
-      identifier: static-analysis-list-ai-custom-rule-revisions
-      parent: static-analysis
-      generated: true
-      params:
-        versions:
-          - v2
-        operationids:
-          - ListAiCustomRuleRevisions
-        unstable:
-          - v2
-        order: 21
-    - name: Get an AI custom rule
-      url: /api/latest/static-analysis/get-an-ai-custom-rule/
-      identifier: static-analysis-get-an-ai-custom-rule
-      parent: static-analysis
-      generated: true
-      params:
-        versions:
-          - v2
-        operationids:
-          - GetAiCustomRule
-        unstable:
-          - v2
-        order: 23
-    - name: Delete an AI custom rule
-      url: /api/latest/static-analysis/delete-an-ai-custom-rule/
-      identifier: static-analysis-delete-an-ai-custom-rule
-      parent: static-analysis
-      generated: true
-      params:
-        versions:
-          - v2
-        operationids:
-          - DeleteAiCustomRule
-        unstable:
-          - v2
-        order: 22
-    - name: Create an AI custom rule
-      url: /api/latest/static-analysis/create-an-ai-custom-rule/
-      identifier: static-analysis-create-an-ai-custom-rule
-      parent: static-analysis
-      generated: true
-      params:
-        versions:
-          - v2
-        operationids:
-          - CreateAiCustomRule
-        unstable:
-          - v2
-        order: 24
-    - name: Update an AI custom ruleset
-      url: /api/latest/static-analysis/update-an-ai-custom-ruleset/
-      identifier: static-analysis-update-an-ai-custom-ruleset
-      parent: static-analysis
-      generated: true
-      params:
-        versions:
-          - v2
-        operationids:
-          - UpdateAiCustomRuleset
-        unstable:
-          - v2
-        order: 26
-    - name: Get an AI custom ruleset
-      url: /api/latest/static-analysis/get-an-ai-custom-ruleset/
-      identifier: static-analysis-get-an-ai-custom-ruleset
-      parent: static-analysis
-      generated: true
-      params:
-        versions:
-          - v2
-        operationids:
-          - GetAiCustomRuleset
-        unstable:
-          - v2
-        order: 27
-    - name: Delete an AI custom ruleset
-      url: /api/latest/static-analysis/delete-an-ai-custom-ruleset/
-      identifier: static-analysis-delete-an-ai-custom-ruleset
-      parent: static-analysis
-      generated: true
-      params:
-        versions:
-          - v2
-        operationids:
-          - DeleteAiCustomRuleset
-        unstable:
-          - v2
-        order: 25
-    - name: Create an AI custom ruleset
-      url: /api/latest/static-analysis/create-an-ai-custom-ruleset/
-      identifier: static-analysis-create-an-ai-custom-ruleset
-      parent: static-analysis
-      generated: true
-      params:
-        versions:
-          - v2
-        operationids:
-          - CreateAiCustomRuleset
-        unstable:
-          - v2
-        order: 28
-    - name: List AI custom rulesets
-      url: /api/latest/static-analysis/list-ai-custom-rulesets/
-      identifier: static-analysis-list-ai-custom-rulesets
-      parent: static-analysis
-      generated: true
-      params:
-        versions:
-          - v2
-        operationids:
-          - ListAiCustomRulesets
-        unstable:
-          - v2
-        order: 29
     - name: List AI prompts
       url: /api/latest/static-analysis/list-ai-prompts/
       identifier: static-analysis-list-ai-prompts
@@ -26497,7 +26652,7 @@ menu:
           - ListSCALicenses
         unstable:
           - v2
-        order: 30
+        order: 19
     - name: Retrieve a dependency scan result
       url: /api/latest/static-analysis/retrieve-a-dependency-scan-result/
       identifier: static-analysis-retrieve-a-dependency-scan-result
@@ -26510,7 +26665,7 @@ menu:
           - GetSCAScan
         unstable:
           - v2
-        order: 32
+        order: 21
     - name: Submit libraries for vulnerability scanning
       url: /api/latest/static-analysis/submit-libraries-for-vulnerability-scanning/
       identifier: static-analysis-submit-libraries-for-vulnerability-scanning
@@ -26523,7 +26678,7 @@ menu:
           - CreateSCAScan
         unstable:
           - v2
-        order: 31
+        order: 20
     - name: Post dependencies for analysis
       url: /api/latest/static-analysis/post-dependencies-for-analysis/
       identifier: static-analysis-post-dependencies-for-analysis

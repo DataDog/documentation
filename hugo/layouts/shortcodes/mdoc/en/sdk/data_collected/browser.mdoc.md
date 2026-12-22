@@ -26,6 +26,15 @@ The following diagram illustrates the RUM event hierarchy:
 
 See a complete list of [standard attributes][1] for RUM Browser. By default, the attributes are attached to each event type, so you can use them regardless of the RUM event type being queried.
 
+### Account attributes
+
+You can enable [tracking account info][22] globally to associate an account, such as an organization, workspace, or tenant, with all RUM events.
+
+| Attribute name | Type   | Description                                                 |
+|----------------|--------|-------------------------------------------------------------|
+| `account.id`   | string | Identifier of the account.                                  |
+| `account.name` | string | Name of the account, displayed by default in the RUM UI.    |
+
 ## Event-specific attributes
 
 ### Session timing attributes
@@ -279,3 +288,4 @@ Source errors include code-level information about the error. For more informati
 [19]: /real_user_monitoring/setup/enable_rum/track_network_requests/?platform=browser#track-websocket-connections
 [20]: https://datatracker.ietf.org/doc/html/rfc6455
 [21]: https://datatracker.ietf.org/doc/html/rfc6455#section-7.4
+[22]: /real_user_monitoring/enrich_rum_data/track_user_ids/?platform=browser

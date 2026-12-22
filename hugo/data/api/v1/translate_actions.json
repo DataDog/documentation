@@ -710,7 +710,7 @@
     "summary": "Query timeseries points"
   },
   "ListMetrics": {
-    "description": "**Note**: This endpoint is deprecated. Use `/api/v2/metrics` instead.\n\nSearch for metrics from the last 24 hours in Datadog.",
+    "description": "**Note**: This endpoint is deprecated. Use `/api/v2/metrics` with `filter[metrics.id]` instead.\n\nSearch for metrics from the last 24 hours in Datadog.",
     "summary": "Search metrics"
   },
   "AddSecurityMonitoringSignalToIncident": {
@@ -946,7 +946,7 @@
     "summary": "Get a test configuration"
   },
   "PatchTest": {
-    "description": "Update and return a saved Synthetic test using JSON Patch.\nUse API field names in patch paths.\n\nTo pause or resume scheduled runs without changing other fields, use the\nPause or start a test endpoint. To change the run interval and resume\nscheduled runs in one request, replace `/options/tick_every` and set\n`/status` to `live` in the same `data` array.\n\nBefore editing an assertion or step by array index, retrieve the current\ntest configuration to identify the entry you want to change.",
+    "description": "Update and return a saved Synthetic test using JSON Patch.\nSend a `data` array of operations. Each operation requires `op` and\n`path`. Use `add`, `remove`, `replace`, or `test`.\n\nIn patch paths, use field names exactly as they appear in the API JSON,\neven when the SDK uses a different name. For example, use\n`/options/tick_every` for the run interval, even if the SDK exposes it\nas `tickEvery`. Use `/config/configVariables` for a Synthetic API test's\nvariables.\n\nTo pause or resume scheduled runs without changing other fields, use the\nPause or start a test endpoint. To change the run interval and resume\nscheduled runs in one request, replace `/options/tick_every` and set\n`/status` to `live` in the same `data` array.\n\nBefore editing an assertion or step by array index, retrieve the current\ntest configuration to identify the entry you want to change.",
     "summary": "Patch a Synthetic test",
     "request_description": "An object containing a `data` array of [JSON Patch](https://jsonpatch.com/) operations.",
     "request_schema_description": "Wrapper around an array of [JSON Patch](https://jsonpatch.com) operations to perform on the test"

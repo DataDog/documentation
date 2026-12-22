@@ -14,6 +14,10 @@ further_reading:
 - link: /monitors/types/real_user_monitoring/
   tag: Documentación
   text: Seguimientos de RUM
+- link: https://www.datadoghq.com/blog/rum-bits-ai/
+  tag: Blog
+  text: Solucione problemas con investigaciones y búsquedas impulsadas por IA en Datadog
+    RUM
 title: Investigue regresiones y Alerts con Bits AI
 ---
 ## Descripción general {#overview}
@@ -35,15 +39,11 @@ Para iniciar una investigación, haga clic en **Anomalía · Investigar**. Se ab
 
 ## Investigue automáticamente las alertas del seguimiento de RUM {#automatically-investigate-rum-monitor-alerts}
 
-Bits Investigation es compatible con [seguimientos de RUM][1]. Cuando habilita las investigaciones automáticas en un seguimiento de RUM, Bits inicia una investigación cada vez que el seguimiento pasa al estado de alerta, por lo que la causa raíz y su evidencia están listas cuando su ingeniero de guardia abre la alerta.
+Bits Investigation es compatible con [seguimientos de RUM][1]. Incluya monitores de RUM en un contexto de Autonomous Ops para que Bits pueda clasificar sus alertas e investigar problemas que requieran atención.
 
-Para habilitar investigaciones automáticas en un seguimiento de RUM:
+Para configurar investigaciones automáticas para monitores de RUM, [cree un contexto de Autonomous Ops][2]. Elija **Watch monitor alerts** e ingrese una etiqueta o consulta que coincida con los monitores de RUM que desea que Bits vigile.
 
-1. Cree o edite un [seguimiento de RUM][2].
-2. En **Configurar notificaciones y automatizaciones**, cambie **Investigar con Bits** a **Habilitado**.
-3. Guarde el Monitor.
-
-{{< img src="real_user_monitoring/bits_ai/monitor-auto-investigate.png" alt="La configuración Investigar con Bits en el editor de seguimientos, cambiada a Habilitado para investigar automáticamente las alertas del seguimiento." style="width:100%;" >}}
+<div class="alert alert-info">Si tiene monitores inscritos individualmente en investigaciones automáticas fuera de Autonomous Ops, consulte <a href="/bits_ai/bits_settings/#legacy-monitor-investigations">Investigaciones de monitores heredados</a>.</div>
 
 También puede iniciar una investigación manualmente desde una alerta individual de un seguimiento de RUM. Para conocer todos los puntos de entrada disponibles y las condiciones que activan las investigaciones automáticas, consulte [Investigar problemas][3].
 
@@ -52,5 +52,5 @@ También puede iniciar una investigación manualmente desde una alerta individua
 {{< partial name="whats-next/whats-next.html" >}}
 
 [1]: /es/monitors/types/real_user_monitoring/
-[2]: https://app.datadoghq.com/monitors/create/rum
+[2]: /es/bits_ai/bits_autonomous_operations/#create-a-scope
 [3]: /es/bits_ai/bits_investigation/investigate_issues/#enable-automatic-investigations

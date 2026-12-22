@@ -967,11 +967,25 @@
       "description": "Update an execution policy to Slack with scope and targets returns \"OK\" response"
     }
   ],
+  "AttachExperimentHoldout": [
+    {
+      "group": "experiments",
+      "suffix": "",
+      "description": "Attach a holdout to an experiment returns \"The holdout was attached.\" response"
+    }
+  ],
   "CancelExperiment": [
     {
       "group": "experiments",
       "suffix": "",
       "description": "Cancel experiment returns \"The experiment was canceled and unlinked from its feature flag allocations.\" response"
+    }
+  ],
+  "CreateHoldout": [
+    {
+      "group": "experiments",
+      "suffix": "",
+      "description": "Create a holdout returns \"Created\" response"
     }
   ],
   "CreateBandit": [
@@ -1044,6 +1058,13 @@
       "description": "Replace experiment protocol returns \"OK\" response"
     }
   ],
+  "UpdateHoldout": [
+    {
+      "group": "experiments",
+      "suffix": "",
+      "description": "Update a holdout returns \"OK\" response"
+    }
+  ],
   "PatchBandit": [
     {
       "group": "experiments",
@@ -1058,6 +1079,13 @@
       "description": "Update experiment analysis plan attributes returns \"OK\" response"
     }
   ],
+  "UpdateExperimentHoldoutOrder": [
+    {
+      "group": "experiments",
+      "suffix": "",
+      "description": "Update experiment holdout evaluation order returns \"OK\" response"
+    }
+  ],
   "UpdateExperimentMetricGroup": [
     {
       "group": "experiments",
@@ -1070,6 +1098,13 @@
       "group": "experiments",
       "suffix": "",
       "description": "Update experiment protocol returns \"OK\" response"
+    }
+  ],
+  "UpdateHoldoutAnalysisPlan": [
+    {
+      "group": "experiments",
+      "suffix": "",
+      "description": "Update holdout analysis plan returns \"OK\" response"
     }
   ],
   "UpdateMetricCollection": [
@@ -2144,6 +2179,53 @@
       "description": "Update the tags for an interface returns \"OK\" response"
     }
   ],
+  "AddFolderItems": [
+    {
+      "group": "notebooks_folders",
+      "suffix": "",
+      "description": "Add items to a notebook folder returns \"OK\" response"
+    }
+  ],
+  "CreateFolder": [
+    {
+      "group": "notebooks_folders",
+      "suffix": "",
+      "description": "Create a notebook folder returns \"Created\" response"
+    }
+  ],
+  "RemoveFolderItems": [
+    {
+      "group": "notebooks_folders",
+      "suffix": "_175313915",
+      "description": "Detach initial folder contents returns empty linkage"
+    },
+    {
+      "group": "notebooks_folders",
+      "suffix": "",
+      "description": "Remove items from a notebook folder returns \"OK\" response"
+    }
+  ],
+  "AddFolderItemParent": [
+    {
+      "group": "notebooks_folders",
+      "suffix": "",
+      "description": "Move an item into a notebook folder returns \"OK\" response"
+    }
+  ],
+  "UpdateFolderItemParent": [
+    {
+      "group": "notebooks_folders",
+      "suffix": "",
+      "description": "Update an item's parent folder returns \"OK\" response"
+    }
+  ],
+  "UpdateFolder": [
+    {
+      "group": "notebooks_folders",
+      "suffix": "",
+      "description": "Update a notebook folder returns \"OK\" response"
+    }
+  ],
   "CreatePipeline": [
     {
       "group": "observability_pipelines",
@@ -2313,6 +2395,16 @@
       "group": "observability_pipelines",
       "suffix": "_2324504662",
       "description": "Validate an observability pipeline with an empty processor group returns \"OK\" response"
+    },
+    {
+      "group": "observability_pipelines",
+      "suffix": "_258482615",
+      "description": "Validate an observability pipeline with database source mssql engine returns \"OK\" response"
+    },
+    {
+      "group": "observability_pipelines",
+      "suffix": "_2745836411",
+      "description": "Validate an observability pipeline with database source multiple queries returns \"OK\" response"
     },
     {
       "group": "observability_pipelines",

@@ -519,7 +519,7 @@ For the full field reference, see the [DatadogPodAutoscaler manifest reference][
 
 ### Cluster profiles
 
-A `DatadogPodAutoscalerClusterProfile` is a cluster-scoped resource that holds a `DatadogPodAutoscaler` template. The Cluster Agent watches `Deployment`, `StatefulSet`, and Argo `Rollout` resources (and namespaces that contain them) for the `autoscaling.datadoghq.com/profile` label, and creates a managed `DatadogPodAutoscaler` for every matching workload. One profile applies to many workloads; one workload still maps to one `DatadogPodAutoscaler`.
+A `DatadogPodAutoscalerClusterProfile` is a cluster-scoped resource that holds a `DatadogPodAutoscaler` template. The Cluster Agent watches `Deployment` and Argo `Rollout` resources (and namespaces that contain them) for the `autoscaling.datadoghq.com/profile` label, and creates a managed `DatadogPodAutoscaler` for every matching workload. One profile applies to many workloads; one workload still maps to one `DatadogPodAutoscaler`.
 
 Cluster profiles and the workload-level label require Datadog Cluster Agent 7.78.0+. Namespace-level activation (labeling a namespace to opt every supported workload inside it into a profile) requires Datadog Cluster Agent 7.79.0+. Argo Rollout activation requires Datadog Cluster Agent 7.80.0+. Older Cluster Agents ignore the profile label.
 
@@ -627,9 +627,9 @@ Cluster Agent 7.79.0+ adds namespace-level activation, the `excluded` opt-out, a
 
   ```yaml
   apiVersion: apps/v1
-  kind: StatefulSet
+  kind: Deployment
   metadata:
-    name: payments-ledger
+    name: payments-api
     namespace: production
     labels:
       autoscaling.datadoghq.com/profile: excluded
@@ -640,7 +640,7 @@ Cluster Agent 7.79.0+ adds namespace-level activation, the `excluded` opt-out, a
 
 #### Supported workload kinds
 
-Profile activation supports `Deployment`, `StatefulSet`, and Argo `Rollout`. For other workload kinds, use [Path B: GitOps](#path-b-gitops) to author a `DatadogPodAutoscaler` directly.
+Profile activation supports `Deployment` and Argo `Rollout`.
 
 **Note**: For Argo Rollouts, install the Argo Rollouts CRD before starting the Cluster Agent. CRD detection for profile support occurs at Cluster Agent startup; restart the Cluster Agent if you install the CRD afterward.
 
@@ -655,7 +655,7 @@ After a workload is autoscaled, day-two operations are managed through a combina
 - **Change the scaling template.** Edit the workload's `DatadogPodAutoscaler` spec (CPU target, replica bounds, scale-up and scale-down rules) directly, or pick a different template from the [Workload Scaling list view][8]. Changes take effect on the next reconcile.
 - **Pause autoscaling without deleting the resource.** Set `applyPolicy.mode: Preview` to keep recommendations visible in `.status` while preventing the controller from applying them. This is useful when running alongside an HPA or VPA during evaluation.
 - **Watch the rollout.** The Workload Scaling list view shows the live status of each workload's recommendation, last applied action, and any reconcile errors.
-- **Remove autoscaling cleanly.** Delete the `DatadogPodAutoscaler` resource to stop autoscaling. Existing pod resources remain at their last applied values, and the workload reverts to whatever its parent controller (Deployment, StatefulSet, etc.) specifies on the next rollout.
+- **Remove autoscaling cleanly.** Delete the `DatadogPodAutoscaler` resource to stop autoscaling. Existing pod resources remain at their last applied values until the next rollout, when the workload reverts to the values its parent controller specifies.
 
 ## Reference
 

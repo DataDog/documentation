@@ -111,6 +111,15 @@ You can enable [tracking user info][3] globally to collect and apply user attrib
 | `usr.name`     | string | Name of the user.       |
 | `usr.email`    | string | Email of the user.      |
 
+### Account attributes
+
+You can enable [tracking account info][3] globally to associate an account, such as an organization, workspace, or tenant, with all RUM events.
+
+| Attribute name | Type   | Description                                                 |
+|----------------|--------|-------------------------------------------------------------|
+| `account.id`   | string | Identifier of the account.                                  |
+| `account.name` | string | Name of the account, displayed by default in the RUM UI.    |
+
 ## Event-specific attributes {% #event-specific-attributes-ios %}
 
 ### Session attributes
