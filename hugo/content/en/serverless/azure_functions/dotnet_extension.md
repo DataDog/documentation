@@ -463,7 +463,7 @@ If the app still fails to start, contact [Datadog support][4].
 
 ### Function App starts normally, but does not send traces or metrics
 
-An Azure restart, a scale up and down, or an instance move can sometimes lead to losing instance settings if they occur under high memory and CPU pressure. Unlike the `Exceeded language worker restart retry count` failure, the app starts normally, but without settings necessary to instrumentation. This is an issue within the Azure extension installation process, generally occuring 60 seconds into the process. Azure doesn't retry and doesn't report an error in this case.
+An Azure restart, a scale up and down, or an instance move can sometimes lead to losing instance settings if they occur under high memory and CPU pressure. Unlike the `Exceeded language worker restart retry count` failure, the app starts normally, but without the settings that instrumentation needs. This is an issue within the Azure extension installation process, generally occurring 60 seconds into the process. Azure doesn't retry and doesn't report an error in this case.
 
 To check whether this happened, download the transform logs from `%HOME%\LogFiles\Transform` in Kudu. The files are named by instance and start time. A completed log ends with `sandboxproc.exe complete successfully`. If a log ends about 60 seconds after it starts without that line, the settings weren't applied, even if the log includes `Successful ... site extension transform`.
 
