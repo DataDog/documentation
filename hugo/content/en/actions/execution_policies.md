@@ -47,7 +47,7 @@ Execution Policies give you two main advantages:
 
 ## Prerequisites
 
-- The **Execution Groups Write** (`execution_groups_write`) permission. See the [Permissions](#permissions) section.
+- The **Execution Groups Write** (`ExecutionGroupWrite`) permission. See the [Permissions](#permissions) section.
 - For private actions: a private action runner running in the Datadog Agent, enrolled as ownerless.
 - For Slack actions: the [Slack integration][4] installed for your Slack workspace.
 - For AWS actions: an active [Datadog AWS integration][12] configured with [Role Delegation][13] (IAM access keys are not supported).
@@ -55,9 +55,9 @@ Execution Policies give you two main advantages:
 
 ## Permissions
 
-Creating, updating, and deleting Execution Policies requires the **Execution Groups Write** (`execution_groups_write`) permission. Viewing Execution Policies requires the **Execution Groups Read** (`execution_groups_read`) permission.
+Creating, updating, and deleting Execution Policies requires the **Execution Groups Write** (`ExecutionGroupWrite`) permission. Viewing Execution Policies requires the **Execution Groups Read** (`execution_groups_read`) permission.
 
-- The default **Datadog Admin** role includes **Execution Groups Write** (`execution_groups_write`), and all default managed roles include **Execution Groups Read** (`execution_groups_read`).
+- The default **Datadog Admin** role includes **Execution Groups Write** (`ExecutionGroupWrite`), and all default managed roles include **Execution Groups Read** (`execution_groups_read`).
 - To grant **Execution Groups Write** to other users, add it to a [custom role][5] and assign that role to the users or teams who manage Execution Policies.
 
 These permissions control who can manage Execution Policies. To control who can use a specific Execution Policy, see the [Access](#access) section. For AWS and Azure actions, integration configuration permissions (**AWS Configuration Read**, **AWS Configuration Edit**, **AWS Configurations Manage**, **Azure Configuration Read**, **Azure Configuration Edit**, and **Azure Configurations Manage**) control only who can view or modify the integration configuration in Datadog, not who can run actions.
@@ -143,7 +143,7 @@ An Execution Policy with no targets is valid, but has no effect and never author
 
 ### Access
 
-Execution Policies have **Access** settings that control who can view and manage them, and who a policy applies to. Access works alongside the **Execution Groups Write** (`execution_groups_write`) permission (see the [Permissions](#permissions) section). The permission decides who can manage Execution Policies at all, while Access decides which specific policies each user can view, edit, or be governed by.
+Execution Policies have **Access** settings that control who can view and manage them, and who a policy applies to. Access works alongside the **Execution Groups Write** (`ExecutionGroupWrite`) permission (see the [Permissions](#permissions) section). The permission decides who can manage Execution Policies at all, while Access decides which specific policies each user can view, edit, or be governed by.
 
 | Access level | Can view | Can edit | Policy applies to them |
 |---|:---:|:---:|:---:|
@@ -242,11 +242,11 @@ For private actions, Datadog provisions default Execution Policies in your organ
 
 - Target every Agent that runs a private action runner (target selector `*`).
 - Grant read-only Kubernetes and read-only Remote Action actions.
-- Let everyone in your organization run those read-only actions. Users who have the `execution_groups_write` permission, which the Datadog Admin role includes by default, can also edit them.
+- Let everyone in your organization run those read-only actions. Users who have the `ExecutionGroupWrite` permission, which the Datadog Admin role includes by default, can also edit them.
 
 The default Execution Policies cover read-only private actions only. To run write-capable actions, or to scope access to specific Agents, namespaces, teams, or users, see the [Create an Execution Policy](#create-an-execution-policy) section.
 
-AWS and Azure actions do not have automatic default Execution Policies. Before running actions that use an AWS or Azure integration connection, a user with the **Execution Groups Write** (`execution_groups_write`) permission must create an **Allow** Execution Policy for the target account or App Registration. See the [Create an Execution Policy](#create-an-execution-policy) section.
+AWS and Azure actions do not have automatic default Execution Policies. Before running actions that use an AWS or Azure integration connection, a user with the **Execution Groups Write** (`ExecutionGroupWrite`) permission must create an **Allow** Execution Policy for the target account or App Registration. See the [Create an Execution Policy](#create-an-execution-policy) section.
 
 ## Authorization workflow
 
