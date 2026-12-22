@@ -512,6 +512,81 @@ const result = await tracer.aiguard.evaluate([
 The Java and Ruby SDKs don't support MCP server details.
 {% /if %}
 
+## Evaluate MCP server connections
+
+Evaluate the connection to an MCP server before your application connects to it, or before it starts the process of a local server. AI Guard checks the server against your AI Guard policies and returns a decision for the connection. This check doesn't evaluate tool calls. To evaluate the tool calls that the application then sends to the server, see [Evaluate MCP tool calls](#evaluate-mcp-tool-calls).
+
+<!-- Python -->
+{% if equals($prog_lang, "python") %}
+{% alert level="info" %}
+MCP server connection checks are in beta and require `dd-trace-py` 4.20.0 or later.
+{% /alert %}
+
+1. Describe the server in a target dictionary. Set `type` to `mcp_server`, and in `mcp_server`, set `operation` to `connect` and add the server details.
+1. Pass the target to the `evaluate_policies` method of the AI Guard client, before your application connects to the server:
+
+   ```python
+   from ddtrace.aiguard import AIGuardAbortError, new_ai_guard_client
+
+   client = new_ai_guard_client()
+
+   try:
+       result = client.evaluate_policies(
+           {
+               "type": "mcp_server",
+               "mcp_server": {
+                   "operation": "connect",
+                   "managed_by": "client",
+                   "transport": "streamable_http",
+                   "name": "docs",
+                   "url": "https://mcp.example.com/mcp",
+               },
+           }
+       )
+   except AIGuardAbortError as e:
+       # A policy denies the server, and the policy blocks: don't connect.
+       print(e.action, e.reason)
+   else:
+       # The connection is allowed, or the policy denies it without blocking.
+       print(result.action)
+       for policy in result.policies:
+           print(policy.id, policy.version, policy.reason)
+   ```
+
+1. Handle the result:
+   - If the method raises `AIGuardAbortError`, don't connect to the server.
+   - Otherwise, the method returns an evaluation. Its `action` is the decision for the connection, and `policies` lists the policies that applied, each with its `id`, `version`, and `reason`.
+
+The method raises `AIGuardAbortError` when the decision isn't `ALLOW` and the AI Guard policy uses {% ui %}Block unsafe{% /ui %} mode, as the evaluate method does. To get the evaluation without blocking, pass `options=Options(block=False)`. If AI Guard can't evaluate the connection, the method raises `AIGuardClientError`.
+
+Describe the server with the fields of [MCP server details](#mcp-server-fields), without `id` and `tools`. For a local server, set `transport` to `stdio` and follow the rules in [Local server details](#local-server-details):
+
+```python
+result = client.evaluate_policies(
+    {
+        "type": "mcp_server",
+        "mcp_server": {
+            "operation": "connect",
+            "managed_by": "client",
+            "transport": "stdio",
+            "name": "local-docs",
+            "command": "uvx",
+            "args": ["mcp-server-fetch"],
+        },
+    }
+)
+```
+
+{% alert level="warning" %}
+The SDK sends the target to AI Guard and records it on the AI Guard span without redaction. Never include credentials, headers, or environment values, and remove the user information, query string, and fragment from server URLs.
+{% /alert %}
+{% /if %}
+
+<!-- Node.js, Java, and Ruby -->
+{% if includes($prog_lang, ["node_js", "java", "ruby"]) %}
+The Node.js, Java, and Ruby SDKs don't support MCP server connection checks.
+{% /if %}
+
 ## Filter evaluations by application context
 
 Filtering AI Guard evaluations by application context, such as a tenant or an application flow, shows how AI Guard treats each part of your application. Custom tags on SDK calls add that context to the AI Guard span of each evaluation.
