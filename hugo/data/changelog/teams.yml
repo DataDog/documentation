@@ -141,3 +141,11 @@ entries:
     operations:
       - ListTeamHierarchyMembers
     title: Promote team hierarchy members endpoint to general availability
+  - change_type: added
+    date: '2026-12-22'
+    link: https://github.com/DataDog/documentation/pull/43321
+    operations:
+      - EndTeamRemapping
+      - GetTeamRemapping
+      - ListTeamRemappings
+    title: Add preview Teams remappings endpoints to OpenAPI v2

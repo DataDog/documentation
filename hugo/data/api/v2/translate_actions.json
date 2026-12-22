@@ -9334,6 +9334,18 @@
     "request_description": "",
     "request_schema_description": "Request for creating team connections."
   },
+  "ListTeamRemappings": {
+    "description": "List team handle remappings in the organization.\n\nUse `filter[status]` to return `active` (default), `ended`, or `all` remappings.\nInternal `pending` remappings are never exposed; specifying `filter[status]=pending`,\nan unknown value, an empty value, or repeated `filter[status]` parameters returns status 400.\nUse `filter[team_id]` to filter by destination team UUID (`dest_team_id`).\n\nRemappings can end in several ways (recorded in `ended_via`):\n- `expired`: Ended automatically when `expires_at` was reached.\n- `reverted`: The destination team changed its handle back to `source_team_handle`.\n- `dest_deleted`: The destination team was deleted.\n- `manual`: Ended early via `POST /api/v2/team/remappings/{remapping_id}/end`.\n\nThe `created_via` and `ended_via` attributes are open-ended strings; new values may be\nintroduced over time and clients must accept unknown values.\n\nUse `page[limit]` and `page[offset]` for offset-limit pagination. Passing `page[number]`\nor `page[size]` (even alongside valid `page[limit]` or `page[offset]` parameters) returns\nstatus 400. The total count of matching remappings is returned in `meta.page.total`.",
+    "summary": "List team remappings"
+  },
+  "GetTeamRemapping": {
+    "description": "Get a single team handle remapping by UUID.\n\nReturns both `active` and `ended` remappings. Internal `pending` remappings are never\nexposed and return status 404.\n\nRemappings can end automatically (`expired`), when the destination team reverts to the\nsource handle (`reverted`), when the destination team is deleted (`dest_deleted`), or\nwhen ended early (`manual`). The `created_via` and `ended_via` attributes are open-ended\nstrings; clients must accept unknown values.",
+    "summary": "Get a team remapping"
+  },
+  "EndTeamRemapping": {
+    "description": "End an active team handle remapping early, transitioning its status to `ended` with\n`ended_via` set to `manual`.\n\nThis operation is idempotent: calling it on a remapping that has already ended (whether\nvia `expired`, `reverted`, `dest_deleted`, or `manual`) returns status 200 with the\nexisting ended remapping unchanged. Returns status 404 if the remapping does not exist\nor is in an internal `pending` state.\n\nIn addition to `teams_read` at the route level, the caller must have edit permission on\nthe destination team; otherwise the request returns status 403.\n\nThe `created_via` and `ended_via` attributes are open-ended strings; new values may be\nintroduced over time and clients must accept unknown values.",
+    "summary": "End a team remapping"
+  },
   "GetTeamSync": {
     "description": "Get all team synchronization configurations.\nReturns a list of configurations used for linking or provisioning teams with external sources like GitHub or ServiceNow.",
     "summary": "Get team sync configurations"

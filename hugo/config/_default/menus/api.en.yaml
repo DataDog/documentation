@@ -27809,6 +27809,45 @@ menu:
           - GetTeamSync
         unstable: []
         order: 22
+    - name: End a team remapping
+      url: /api/latest/teams/end-a-team-remapping/
+      identifier: teams-end-a-team-remapping
+      parent: teams
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - EndTeamRemapping
+        unstable:
+          - v2
+        order: 38
+    - name: Get a team remapping
+      url: /api/latest/teams/get-a-team-remapping/
+      identifier: teams-get-a-team-remapping
+      parent: teams
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetTeamRemapping
+        unstable:
+          - v2
+        order: 37
+    - name: List team remappings
+      url: /api/latest/teams/list-team-remappings/
+      identifier: teams-list-team-remappings
+      parent: teams
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListTeamRemappings
+        unstable:
+          - v2
+        order: 36
     - name: Create team connections
       url: /api/latest/teams/create-team-connections/
       identifier: teams-create-team-connections
