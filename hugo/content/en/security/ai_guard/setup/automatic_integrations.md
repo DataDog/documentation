@@ -86,7 +86,7 @@ The model provider runs the MCP client and calls the server for your application
 | Python | Anthropic | Calls to MCP connector servers, set in the `mcp_servers` parameter of `client.beta.messages.create()` | `anthropic` 0.52.0 or later | `dd-trace-py` 4.18.0 or later |
 | Node.js | OpenAI | Calls of `mcp` tools in `client.responses.create()` | `openai` 4.87.0 or later | `dd-trace-js` 5.139.0 or later, or 6.28.0 or later |
 
-In Python, AI Guard evaluates OpenAI MCP approval requests before your application can approve them. If AI Guard blocks an approval request, the application doesn't receive it. A later Responses API request that approves it is also blocked, so OpenAI never runs the call. To evaluate approval requests in streamed responses, the Datadog SDK buffers the response until AI Guard returns a result. It buffers every streamed response whose request has `mcp` tools that can request approval, even when `DD_AI_GUARD_ANALYZE_STREAM_RESPONSES_ENABLED` is `false`.
+In Python, AI Guard evaluates OpenAI MCP approval requests before your application can approve them. If AI Guard blocks an approval request, the application doesn't receive it. The Datadog SDK also checks later approval submissions when it can associate them with the original approval request. It stops blocked submissions before they reach OpenAI. To evaluate approval requests in streamed responses, the Datadog SDK buffers the response until AI Guard returns a result. It buffers every streamed response whose request has `mcp` tools that can request approval, even when `DD_AI_GUARD_ANALYZE_STREAM_RESPONSES_ENABLED` is `false`.
 
 Other automatic integrations don't send MCP server details. To send MCP server details for other MCP clients, add them to your [SDK calls][9].
 
