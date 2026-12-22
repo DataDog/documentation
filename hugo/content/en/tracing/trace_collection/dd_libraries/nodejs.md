@@ -34,7 +34,7 @@ further_reading:
 
 The latest Node.js Tracer supports Node.js versions `>=18`. For a full list of Datadog's Node.js version and framework support (including legacy and maintenance versions), see the [Compatibility Requirements][1] page.
 
-If you run your application on Bun, see the [Bun tracing (experimental)](#bun-tracing-experimental) section.
+If you run your application on Bun, see the [Bun tracing](#bun-tracing) section.
 
 ## Getting started
 
@@ -308,11 +308,11 @@ cp -R ./node_modules path/to/bundle
 
 At this stage you should be able to deploy your bundle, (which is your application code and most of your dependencies), with the `node_modules/` directory, which contains the native modules and their dependencies.
 
-## Bun tracing (experimental)
+## Bun tracing
 
-<div class="alert alert-info"><strong>Experimental:</strong> Automatic tracing on Bun is opt-in. Setup instructions and dependency coverage may change between releases. Test tracing with your application's dependencies before deploying to production.</div>
+<div class="alert alert-danger"><strong>Experimental:</strong> Automatic tracing on Bun is opt-in. Setup instructions and dependency coverage might change between releases. Test tracing with your application's dependencies before deploying to production.</div>
 
-The Bun preload instruments supported dependencies loaded with `import` (ES modules) or `require()` (CommonJS). Automatic tracing requires Bun 1.5.0 or later and one of the following `dd-trace` versions:
+`dd-trace` provides Bun preloads that instrument supported dependencies loaded with `import` (ES modules) or `require()` (CommonJS). Automatic tracing requires Bun 1.5.0 or later and one of the following `dd-trace` versions:
 
 - **5.x**: 5.143.0 or later
 - **6.x**: 6.32.0 or later
@@ -345,9 +345,9 @@ preload = ["dd-trace/bun"]
 
 ### Bun instrumentation limitations
 
-- The preload instruments supported packages in `node_modules`. It doesn't automatically instrument application files such as AWS Lambda handlers.
+- The Bun preloads instrument supported packages in `node_modules`. They don't automatically instrument application files, such as AWS Lambda handlers.
 - If another Bun plugin needs to transform the same dependency, exclude that dependency from Datadog instrumentation. For example, set `DD_TRACE_DISABLED_INSTRUMENTATIONS=pino` for Pino. Setting `DD_TRACE_ENABLED=false` alone doesn't prevent the preload from transforming the dependency.
-- For instrumented ES modules, `import.meta.url` may include `?dd-trace-bun-original`. If you import an instrumented file as text, its contents may differ from the original source.
+- For instrumented ES modules, `import.meta.url` might include `?dd-trace-bun-original`. If you import an instrumented file as text, its contents might differ from the original source.
 
 ## Configuration
 
@@ -366,6 +366,6 @@ Read [tracer settings][3] for a list of initialization options.
 [5]: https://github.com/DataDog/dd-trace-js/blob/master/MIGRATING.md
 [6]: /tracing/trace_collection/compatibility/nodejs/#complex-framework-usage
 [11]: /tracing/trace_collection/library_injection_local/
-[13]: /tracing/trace_collection/automatic_instrumentation/?tab=datadoglibraries#install-and-configure-the-agent
+[13]: /tracing/trace_collection/dd_libraries/#install-and-configure-the-agent
 [14]: /tracing/trace_collection/custom_instrumentation/server-side/?api_type=dd_api&prog_lang=node_js
 [15]: /tracing/live_debugger/?prog_lang=node_js

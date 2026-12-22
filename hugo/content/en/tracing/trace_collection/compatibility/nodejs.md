@@ -51,7 +51,7 @@ For more information about Node.js release, see the [official Node.js documentat
 
 Experimental automatic tracing for ES module and CommonJS dependencies requires Bun 1.5.0 or later. The minimum `dd-trace` version is 5.143.0 for 5.x and 6.32.0 for 6.x.
 
-For setup instructions and limitations, see [Bun tracing (experimental)][92] in the Node.js tracing setup guide.
+For setup instructions and limitations, see [Bun tracing][92] in the Node.js tracing setup guide.
 
 ### Operating system support
 
@@ -345,4 +345,4 @@ For additional information or to discuss [leave a comment on this GitHub issue][
 [89]: https://www.npmjs.com/package/@apollo/server
 [90]: https://www.npmjs.com/package/@apollo/gateway
 [91]: https://docs.datadoghq.com/tracing/guide/websocket_observability/
-[92]: /tracing/trace_collection/dd_libraries/nodejs/#bun-tracing-experimental
+[92]: /tracing/trace_collection/dd_libraries/nodejs/#bun-tracing
