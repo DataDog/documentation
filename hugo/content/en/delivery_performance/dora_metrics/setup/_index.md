@@ -282,7 +282,7 @@ To set up the integration:
 
 6. After the script completes, verify the integration status on the tile. The connected repositories and projects appear in the list.
 
-**Note**: Azure DevOps does not send pull request labels to Datadog. PR label rules in change failure detection and [PR label detection in AI Impact][4] are not available for Azure DevOps repositories.
+**Note**: Azure DevOps does not send pull request labels to Datadog. PR label rules in [change failure detection][5] and [PR label detection in AI Impact][4] are not available for Azure DevOps repositories.
 
 [1]: https://docs.datadoghq.com/integrations/azure-devops-source-code/#connect-microsoft-entra-app
 [2]: https://app.datadoghq.com/integrations?search=azure%20devops&integrationId=azure-devops-source-code&subPath=configuration
