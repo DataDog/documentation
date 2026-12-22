@@ -10198,6 +10198,14 @@ components:
           type: number
         model_bounds_override:
           $ref: "#/components/schemas/MonitorFormulaAndFunctionDataQualityModelBoundsOverride"
+        model_instructions:
+          description: |-
+            Monitor-specific context and instructions that tell the anomaly alert judge which
+            patterns or conditions should not trigger alerts. Values longer than
+            2,000 bytes are truncated on a UTF-8 character boundary.
+          example: "Ignore expected weekend volume drops."
+          maxLength: 2000
+          type: string
       type: object
     MonitorFormulaAndFunctionDataQualityModelTypeOverride:
       description: Override for the model type used in anomaly detection.
