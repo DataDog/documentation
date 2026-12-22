@@ -25,3 +25,9 @@ entries:
       - ListSpans
       - ListSpansGet
     title: Declare status and operation_name on SpansAttributes
+  - change_type: modified
+    date: '2026-12-22'
+    link: https://github.com/DataDog/documentation/pull/43326
+    operations:
+      - AggregateSpans
+    title: Deprecate computes field in SpansAggregateBucketAttributes

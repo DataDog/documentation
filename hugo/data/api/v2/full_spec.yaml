@@ -166333,6 +166333,7 @@ components:
         computes:
           additionalProperties:
             $ref: "#/components/schemas/SpansAggregateBucketValue"
+          deprecated: true
           description: Not returned by this endpoint. Read the values from `compute` instead.
           type: object
       type: object
