@@ -118,12 +118,12 @@ Select your environment to see compatibility requirements and limitations:
   - Amazon ECS Fargate Terraform module v1.3.0 or later
   - Google Cloud Run Terraform module v2.3.0 or later
   - Azure Container Apps Terraform module v1.3.0 or later
-  - `datadog-cdk-constructs-v2` v5.3.0 or later
-- **Azure App Service (Linux Code)**: Access to the app's [SCM (Kudu) site][1].
+  - `datadog-cdk-constructs-v2` v5.3.0 or later (Amazon ECS Fargate only)
+- **Azure App Service (Linux Code)**: Access to the app's [SCM (Kudu) site][1]
 
 ### Limitations
 
-- **Unsupported workloads**: Windows tasks or apps, 1st gen Cloud Functions, Cloud Run jobs, containerized Azure Web Apps, and Azure Function Apps are not supported.
+- **Unsupported workloads**: Windows tasks and apps, Cloud Run functions (1st gen), Cloud Run jobs, containerized Azure Web Apps, and Azure Function Apps are not supported.
 - **Platform runtime constraints**: .NET is not supported on ECS Fargate `arm64`. Ruby is not supported on Azure App Service (Linux Code).
 - **Go**: Go is not supported. Install `dd-trace-go` in your application image instead.
 

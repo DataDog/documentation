@@ -119,8 +119,6 @@ For full setup, IAM permissions, log collection, and configuration options, see 
 
 {{% tab "Google Cloud Run" %}}
 
-SSI on Google Cloud Run supports container services and 2nd gen Cloud Run functions. 1st gen Cloud Functions and Cloud Run jobs are not supported.
-
 ### Datadog CLI
 
 After you deploy your Cloud Run service, run the [Datadog CLI][201] from [Google Cloud Shell][205] or a local shell with GCP credentials:
@@ -240,7 +238,7 @@ Automatic instrumentation can increase cold-start delays when your Container App
 
 {{% tab "Azure App Service (Linux Code)" %}}
 
-SSI on Azure App Service supports only code-based Linux Web Apps. Use the Datadog CLI to set it up. Terraform and Bicep are not supported.
+Use the Datadog CLI to set up SSI on Azure App Service. Terraform and Bicep are not supported.
 
 Run the [Datadog CLI][401] from [Azure Cloud Shell][403] or a local shell authenticated with Azure (for example, after `az login`):
 
@@ -267,7 +265,7 @@ Automatic instrumentation can increase deployment times on Azure App Service. Fo
 
 ### Single-language and multi-language injection
 
-On container platforms (Amazon ECS Fargate, Cloud Run, and Azure Container Apps), a `datadog-tracer` container copies the SDK into a shared volume before your application starts:
+On container platforms (Amazon ECS Fargate, Google Cloud Run, and Azure Container Apps), a `datadog-tracer` container copies the SDK into a shared volume before your application starts:
 
 - **Single-language injection (recommended)**: Specify the language with `--language` in the Datadog CLI, `language` in Terraform, or `TracerLanguage` in AWS CDK. Single-language injection copies one language tracer image for lower startup latency and memory overhead. Single-language injection also lets you pin the tracer version (`--tracer-version`, `tracer_version`, or `tracerVersion`) or select `musl` for Alpine-based images (`--tracer-libc`, `tracer_libc`, or `tracerLibc`).
 - **Multi-language auto-detection (Datadog CLI only)**: Omit `--language` with `--tracing inject` to copy a composite tracer image that detects the runtime at startup. Auto-detection avoids specifying a language per service, at the cost of a larger image, higher memory overhead, and slower cold starts.
@@ -298,7 +296,7 @@ To remove both Single Step APM Instrumentation and the Datadog Agent sidecar:
 
 ## Switch to manual SDK instrumentation
 
-For advanced setups such as [custom instrumentation][4] or lower startup overhead, keep the Datadog Agent sidecar and [install the Datadog SDK manually][5]:
+For advanced setups such as [custom instrumentation][4], or to reduce startup overhead, turn off automatic SDK injection and [install the Datadog SDK manually][5]. The Datadog Agent sidecar stays in place and continues to receive traces from your application. To turn off SDK injection:
 
 | Platform | Datadog CLI | Terraform or AWS CDK |
 | --- | --- | --- |
