@@ -221,6 +221,11 @@ menu:
       url: getting_started/code_security/
       parent: getting_started_security
       weight: 2104
+    - name: DAST (Preview)
+      identifier: getting_started_dast
+      url: getting_started/security/dast/
+      parent: getting_started_security
+      weight: 2105
     - name: Serverless for AWS Lambda
       identifier: getting_started_serverless
       url: getting_started/serverless/

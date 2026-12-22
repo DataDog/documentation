@@ -1,7 +1,8 @@
 ---
-title: Dynamic Application Security Testing (DAST)
+title: Getting Started with Dynamic Application Security Testing (DAST)
 description: Evaluate Datadog DAST, configure API security scans, and investigate findings during the preview.
-private: true
+aliases:
+- /security/dast/
 ---
 
 {{< beta-callout header="DAST Preview" url="https://www.datadoghq.com/product-preview/offensive-security-dast-ai-red-teaming/" >}}
