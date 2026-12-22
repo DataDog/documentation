@@ -29640,7 +29640,7 @@ components:
           type: integer
       type: object
     CloudWorkloadSecurityAgentRuleActionLog:
-      description: "The log action applied when the rule is triggered."
+      description: "The log action applied when the rule is triggered. Read-only: responses can contain it, but create and update requests do not support it."
       properties:
         level:
           description: "The level of the log action."
@@ -29648,6 +29648,7 @@ components:
         message:
           description: "The message of the log action."
           type: string
+      readOnly: true
       type: object
     CloudWorkloadSecurityAgentRuleActionMetadata:
       description: "The metadata action applied on the scope matching the rule"
