@@ -39,7 +39,7 @@ Visualize the performance of your cluster in real time and correlate the perform
 
 ### Distributed traces
 
-APM's distributed tracing gives you expanded visibility into the performance of your services by measuring request volume and latency. Create graphs and alerts to monitor your APM data, and visualize the activity of a single request in a flame graph, like the one shown below, to better understand the sources of latency and errors.
+APM's distributed tracing gives you expanded visibility into the performance of your services by measuring request volume and latency. Create graphs and alerts to monitor your APM data, and visualize the activity of a single request in a flame chart, like the one shown below, to better understand the sources of latency and errors.
 
 {{< img src="tracing/guide/monitor_kafka_queues/kafka_trace.png" alt="A Kafka consumer span" >}}
 

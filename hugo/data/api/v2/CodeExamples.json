@@ -967,11 +967,25 @@
       "description": "Update an execution policy to Slack with scope and targets returns \"OK\" response"
     }
   ],
+  "AttachExperimentHoldout": [
+    {
+      "group": "experiments",
+      "suffix": "",
+      "description": "Attach a holdout to an experiment returns \"The holdout was attached.\" response"
+    }
+  ],
   "CancelExperiment": [
     {
       "group": "experiments",
       "suffix": "",
       "description": "Cancel experiment returns \"The experiment was canceled and unlinked from its feature flag allocations.\" response"
+    }
+  ],
+  "CreateHoldout": [
+    {
+      "group": "experiments",
+      "suffix": "",
+      "description": "Create a holdout returns \"Created\" response"
     }
   ],
   "CreateBandit": [
@@ -1044,6 +1058,13 @@
       "description": "Replace experiment protocol returns \"OK\" response"
     }
   ],
+  "UpdateHoldout": [
+    {
+      "group": "experiments",
+      "suffix": "",
+      "description": "Update a holdout returns \"OK\" response"
+    }
+  ],
   "PatchBandit": [
     {
       "group": "experiments",
@@ -1058,6 +1079,13 @@
       "description": "Update experiment analysis plan attributes returns \"OK\" response"
     }
   ],
+  "UpdateExperimentHoldoutOrder": [
+    {
+      "group": "experiments",
+      "suffix": "",
+      "description": "Update experiment holdout evaluation order returns \"OK\" response"
+    }
+  ],
   "UpdateExperimentMetricGroup": [
     {
       "group": "experiments",
@@ -1070,6 +1098,13 @@
       "group": "experiments",
       "suffix": "",
       "description": "Update experiment protocol returns \"OK\" response"
+    }
+  ],
+  "UpdateHoldoutAnalysisPlan": [
+    {
+      "group": "experiments",
+      "suffix": "",
+      "description": "Update holdout analysis plan returns \"OK\" response"
     }
   ],
   "UpdateMetricCollection": [
@@ -2144,6 +2179,53 @@
       "description": "Update the tags for an interface returns \"OK\" response"
     }
   ],
+  "AddFolderItems": [
+    {
+      "group": "notebooks_folders",
+      "suffix": "",
+      "description": "Add items to a notebook folder returns \"OK\" response"
+    }
+  ],
+  "CreateFolder": [
+    {
+      "group": "notebooks_folders",
+      "suffix": "",
+      "description": "Create a notebook folder returns \"Created\" response"
+    }
+  ],
+  "RemoveFolderItems": [
+    {
+      "group": "notebooks_folders",
+      "suffix": "_175313915",
+      "description": "Detach initial folder contents returns empty linkage"
+    },
+    {
+      "group": "notebooks_folders",
+      "suffix": "",
+      "description": "Remove items from a notebook folder returns \"OK\" response"
+    }
+  ],
+  "AddFolderItemParent": [
+    {
+      "group": "notebooks_folders",
+      "suffix": "",
+      "description": "Move an item into a notebook folder returns \"OK\" response"
+    }
+  ],
+  "UpdateFolderItemParent": [
+    {
+      "group": "notebooks_folders",
+      "suffix": "",
+      "description": "Update an item's parent folder returns \"OK\" response"
+    }
+  ],
+  "UpdateFolder": [
+    {
+      "group": "notebooks_folders",
+      "suffix": "",
+      "description": "Update a notebook folder returns \"OK\" response"
+    }
+  ],
   "CreatePipeline": [
     {
       "group": "observability_pipelines",
@@ -2241,6 +2323,11 @@
     },
     {
       "group": "observability_pipelines",
+      "suffix": "_2189503125",
+      "description": "Validate an observability pipeline with HTTP server source client_identity inline allowlist returns \"OK\" response"
+    },
+    {
+      "group": "observability_pipelines",
       "suffix": "_3087999119",
       "description": "Validate an observability pipeline with HTTP server source headers returns \"OK\" response"
     },
@@ -2291,6 +2378,11 @@
     },
     {
       "group": "observability_pipelines",
+      "suffix": "_7612739",
+      "description": "Validate an observability pipeline with Splunk TCP source client_identity allowlist file returns \"OK\" response"
+    },
+    {
+      "group": "observability_pipelines",
       "suffix": "_3116312807",
       "description": "Validate an observability pipeline with Splunk TCP source max_connection_duration_secs returns \"OK\" response"
     },
@@ -2303,6 +2395,16 @@
       "group": "observability_pipelines",
       "suffix": "_2324504662",
       "description": "Validate an observability pipeline with an empty processor group returns \"OK\" response"
+    },
+    {
+      "group": "observability_pipelines",
+      "suffix": "_258482615",
+      "description": "Validate an observability pipeline with database source mssql engine returns \"OK\" response"
+    },
+    {
+      "group": "observability_pipelines",
+      "suffix": "_2745836411",
+      "description": "Validate an observability pipeline with database source multiple queries returns \"OK\" response"
     },
     {
       "group": "observability_pipelines",
@@ -2534,6 +2636,13 @@
       "group": "rum",
       "suffix": "_574690310",
       "description": "Search RUM events returns \"OK\" response with pagination"
+    }
+  ],
+  "UpdateRUMGeoIPProcessing": [
+    {
+      "group": "rum",
+      "suffix": "",
+      "description": "Update GeoIP processing configuration returns \"OK\" response"
     }
   ],
   "UpdateRUMApplication": [
@@ -2952,6 +3061,18 @@
       "description": "Create a due date rule returns \"Successfully created the due date rule\" response"
     }
   ],
+  "CreateSecurityFindingsNotificationRule": [
+    {
+      "group": "security_monitoring",
+      "suffix": "",
+      "description": "Create a findings notification rule returns \"Successfully created the notification rule\" response"
+    },
+    {
+      "group": "security_monitoring",
+      "suffix": "_1558981843",
+      "description": "Create a findings notification rule with dynamic routing returns \"Successfully created the notification rule\" response"
+    }
+  ],
   "CreateSecurityFindingsAutomationMuteRule": [
     {
       "group": "security_monitoring",
@@ -3082,6 +3203,13 @@
       "description": "Get suppressions affecting future rule returns \"OK\" response"
     }
   ],
+  "BatchGetSecurityMonitoringRuleHealth": [
+    {
+      "group": "security_monitoring",
+      "suffix": "",
+      "description": "Get the health of a batch of rules returns \"OK\" response"
+    }
+  ],
   "EditSecurityMonitoringSignalAssignee": [
     {
       "group": "security_monitoring",
@@ -3113,6 +3241,20 @@
       "group": "security_monitoring",
       "suffix": "",
       "description": "Patch a vulnerability-based notification rule returns \"Notification rule successfully patched.\" response"
+    }
+  ],
+  "RecordSecurityMonitoringRuleHygieneAction": [
+    {
+      "group": "security_monitoring",
+      "suffix": "",
+      "description": "Record a rule's hygiene action returns \"Created\" response"
+    }
+  ],
+  "BatchRecordSecurityMonitoringRuleHygieneActions": [
+    {
+      "group": "security_monitoring",
+      "suffix": "",
+      "description": "Record hygiene actions for a batch of rules returns \"Created\" response"
     }
   ],
   "ReorderSecurityFindingsAutomationDueDateRules": [
@@ -3235,6 +3377,13 @@
       "group": "security_monitoring",
       "suffix": "",
       "description": "Update a due date rule returns \"Successfully updated the due date rule\" response"
+    }
+  ],
+  "UpdateSecurityFindingsNotificationRule": [
+    {
+      "group": "security_monitoring",
+      "suffix": "",
+      "description": "Update a findings notification rule returns \"Successfully updated the notification rule\" response"
     }
   ],
   "UpdateSecurityFindingsAutomationMuteRule": [

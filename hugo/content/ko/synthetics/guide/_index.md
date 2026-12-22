@@ -30,6 +30,7 @@ title: Synthetic Monitoring 가이드
 {{< whatsnext desc="API:" >}}
     {{< nextlink href="synthetics/guide/create-api-test-with-the-api" >}}API를 사용하여 API 테스트 생성{{< /nextlink >}}
     {{< nextlink href="synthetics/guide/manage-browser-tests-through-the-api/" >}}프로그래밍 방식으로 브라우저 테스트 관리{{< /nextlink >}}
+    {{< nextlink href="synthetics/guide/migrate-from-application-keys/" >}}애플리케이션 키에서 액세스 토큰으로의 마이그레이션{{< /nextlink >}}
 {{< /whatsnext >}}
 
 {{< whatsnext desc="모범 사례:" >}}
@@ -49,7 +50,7 @@ title: Synthetic Monitoring 가이드
 {{< /whatsnext >}}
 
 {{< whatsnext desc="Datadog Integrations:" >}}
-    {{< nextlink href="logs/guide/ease-troubleshooting-with-cross-product-correlation" >}}교차 제품 연결을 통한 트러블슈팅{{< /nextlink >}}
+    {{< nextlink href="logs/guide/ease-troubleshooting-with-cross-product-correlation" >}}교차 제품 연결을 통한 손쉬운 문제 해결{{< /nextlink >}}
     {{< nextlink href="synthetics/guide/explore-rum-through-synthetics/" >}}Synthetic Monitoring에서 RUM 기능 미리 보기 살펴보기{{< /nextlink >}}
     {{< nextlink href="synthetics/guide/rum-to-synthetics" >}}Session Replay에서 Synthetic 테스트 생성{{< /nextlink >}}
 {{< /whatsnext >}}

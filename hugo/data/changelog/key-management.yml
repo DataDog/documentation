@@ -123,3 +123,21 @@ entries:
       - CreateAPIKey
       - UpdateAPIKey
     title: Make name optional in APIKeyUpdateAttributes
+  - change_type: modified
+    date: '2026-12-15'
+    link: https://github.com/DataDog/documentation/pull/42968
+    operations:
+      - CreateAPIKey
+      - GetAPIKey
+      - ListAPIKeys
+      - UpdateAPIKey
+    title: Allow nullable created_by relationship on API keys
+  - change_type: modified
+    date: '2026-12-18'
+    link: https://github.com/DataDog/documentation/pull/42966
+    operations:
+      - CreateAPIKey
+      - GetAPIKey
+      - ListAPIKeys
+      - UpdateAPIKey
+    title: Allow nullable name in API key response attributes

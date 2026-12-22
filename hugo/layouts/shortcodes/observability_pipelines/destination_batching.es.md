@@ -7,7 +7,7 @@
 | Azure Data Explorer (Queued)               | Ninguno           | 100               | 10                  |
 | Azure Storage (Datadog Log Archives)       | Ninguno           | 100               | 900                 |
 | CrowdStrike                                | Ninguno           | 1                 | 1                   |
-| Datadog BYOC Logs                          | 1.000          | 4.25              | 5                   |
+| Datadog BYOC for Logs                      | 1.000          | 4.25              | 5                   |
 | Datadog Logs                               | 1.000          | 4.25              | 5                   |
 | Datadog Metrics                            | 100.000        | Ninguno           | 2                   |
 | Elasticsearch                              | Ninguno           | 10                | 1                   |

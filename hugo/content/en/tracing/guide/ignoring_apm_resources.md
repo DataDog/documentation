@@ -256,7 +256,7 @@ DD_APM_IGNORE_RESOURCES="(GET|POST) /healthcheck,API::NotesController#index"
 
 Consider a trace that contains calls to `/api/healthcheck` that you don't want traces from:
 
-{{< img src="tracing/guide/ignoring_apm_resources/ignoreresources.png" alt="Flame graph of a resource you want the SDK to ignore" style="width:90%;">}}
+{{< img src="tracing/guide/ignoring_apm_resources/ignoreresources.png" alt="Flame chart of a resource you want the SDK to ignore" style="width:90%;">}}
 
 Take note of the resource name of the global root span.
 

@@ -27,11 +27,22 @@ title: Azure App Service - Linux 코드
 ### 계측 {#instrumentation}
 
 {{< tabs >}}
+{{% tab "Agent 스킬" %}}
+
+프로젝트 디렉터리에서 Claude Code, Cursor 또는 Codex와 같은 코딩 어시스턴트에 이 프롬프트를 붙여넣으세요.
+
+{{< code-block lang="text" >}}
+Using the skill at https://github.com/datadog-labs/agent-skills/blob/main/dd-instrument-azure-serverless/SKILL.md, set up Datadog Serverless Monitoring for my Azure App Service web apps.
+{{< /code-block >}}
+
+이 스킬은 웹 앱이 배포되는 방식(Terraform, Bicep 또는 ARM, Datadog CLI)을 감지하고 `serverless-init` 사이드카와 Datadog SDK를 앱에 추가합니다. 이 스킬은 코드와 구성을 편집하지만 배포는 수행하지 않으며, Datadog CLI가 라이브 리소스를 변경하기 전에 확인을 요청합니다. 이 스킬은 SDK를 설치하므로 [APM 트레이싱 설정](#set-up-apm-tracing)을 건너뛰세요.
+
+{{% /tab %}}
 {{% tab "Datadog CLI" %}}
 
-Azure로 인증된 셸([Azure Cloud Shell][203] 또는 [Azure CLI][202]로 `az login` 실행 후의 로컬 환경 등)에서 최신 [Datadog CLI][201]를 사용하세요.
+Azure로 인증된 셸([Azure Cloud Shell][203] 또는 [Azure CLI][202]로 `az login`을 실행한 후 로컬에서)에서 최신 [Datadog CLI][201]를 사용하세요.
 
-다음 명령을 실행하여 사이드카 컨테이너를 구성하고 Single Step Instrumentation(미리 보기)을 사용하여 Datadog SDK를 설치하세요.
+다음 명령을 실행하여 사이드카 컨테이너를 구성하고 Single Step Instrumentation (Preview)으로 Datadog SDK를 설치하세요.
 
 ```shell
 export DD_API_KEY=<DATADOG_API_KEY>
@@ -39,11 +50,11 @@ export DD_SITE=<DATADOG_SITE>
 npx -y @datadog/datadog-ci@latest aas instrument -s <subscription-id> -g <resource-group-name> -n <app-service-name> --apm-enabled
 ```
 
-`DD_SITE` 값을 다음으로 설정합니다. {{< region-param key="dd_site" code="true" >}} (기본값: `datadoghq.com`)입니다. Unified Service Tagging을 위해 `--service`, `--env`, `--version`과 같은 플래그를 사용하세요. 모든 옵션을 확인하려면 명령에 `--help` 추가하세요.
+`DD_SITE`을 다음으로 설정합니다 {{< region-param key="dd_site" code="true" >}} (기본값: `datadoghq.com`)입니다. Unified Service Tagging을 위해 `--service`, `--env`, `--version`와 같은 플래그를 사용하세요. 모든 옵션을 확인하려면 명령에 `--help`를 추가하세요.
 
-**Single Step Instrumentation(미리 보기)**: `--apm-enabled`를 사용하면 Datadog SDK가 자동으로 설치되므로 APM 추적 설정 섹션을 건너뛸 수 있습니다. 지원되는 런타임은 [Single Step Instrumentation 호환성][204]을 참조하세요. 배포 시간을 단축하거나 SDK를 직접 관리하려면 `--apm-enabled` 없이 진행하고 [APM 추적 설정](#set-up-apm-tracing) 섹션에서 수동으로 설치하세요.
+**Single Step Instrumentation (Preview)**: `--apm-enabled`가 Datadog SDK를 자동으로 설치하므로 APM 트레이싱 설정 섹션을 건너뛸 수 있습니다. 지원되는 런타임은 [Single Step Instrumentation 호환성][204]을 참조하세요. 배포 시간을 단축하거나 SDK를 직접 관리하려면 `--apm-enabled`를 생략하고 [APM 트레이싱 설정](#set-up-apm-tracing) 섹션에서 수동으로 설치하세요.
 
-`aas instrument` 명령은 한 번만 실행하면 되며, 해당 구성은 배포 전반에 걸쳐 유지됩니다. 자동 추적을 중지하거나 Datadog SDK를 직접 관리하려면 `--apm-enabled` 없이 명령을 다시 실행하세요. 데이터 전송을 중지하고 이 웹 앱에서 모든 Datadog 계측을 제거하려면 동일한 지정자를 사용하여 `npx -y @datadog/datadog-ci@latest aas uninstrument` 실행하세요.
+`aas instrument` 명령은 한 번만 실행하면 되며, 해당 구성은 배포 전반에 걸쳐 유지됩니다. 자동 추적을 중지하거나 Datadog SDK를 직접 관리하려면 `--apm-enabled` 없이 명령을 다시 실행하세요. 데이터 전송을 중지하고 이 Web App에서 모든 Datadog 계측을 제거하려면 동일한 지정자를 사용하여 `npx -y @datadog/datadog-ci@latest aas uninstrument`를 실행하세요.
 
 [201]: https://github.com/DataDog/datadog-ci#how-to-install-the-cli
 [202]: https://learn.microsoft.com/en-us/cli/azure/install-azure-cli
@@ -328,7 +339,7 @@ Datadog의 [조직 설정 > API 키][301]를 참조하세요.<br>
 .NET 애플리케이션에는 다음 환경 변수를 **필수**로 설정해야 합니다. 자세한 내용은 `Datadog.Tracer.Bundle` [Nuget 패키지 README 파일][1]을 참조하세요.
 
 `DD_DOTNET_TRACER_HOME`
-: **Value**: `/home/site/wwwroot/datadog`<br>
+: **값**: `/home/site/wwwroot/datadog`<br>
 Datadog .NET SDK가 포함된 디렉터리의 경로입니다.<br>
 
 `CORECLR_ENABLE_PROFILING`
@@ -357,9 +368,9 @@ Datadog .NET 계측 라이브러리의 식별자입니다.<br>
 
 {{% svl-tracing-env %}}
 
-### APM 추적 설정 {#set-up-apm-tracing}
+### APM 트레이싱 설정 {#set-up-apm-tracing}
 
-**참고**: Single Step Instrumentation을 활성화한 경우 이 섹션을 건너뛰세요.
+**참고**: Single Step Instrumentation을 활성화했거나 Agent 스킬로 설정한 경우 이 섹션을 건너뛰세요.
 
 사용 중인 언어에 맞는 Datadog SDK를 설치하세요.
 
@@ -371,7 +382,7 @@ Java는 명령줄 인수 `javaagent`를 사용하여 계측 코드를 추가하�
 1. [Datadog Java SDK 최신 버전][101]을 다운로드합니다.
 1. SDK를 프로젝트 내부에 배치합니다. 배포 시 반드시 포함해야 합니다.
    `azure-webapp-maven` 플러그인을 사용하는 경우, Java SDK를 `lib` 유형의 리소스 항목으로 추가할 수 있습니다.
-1. 환경 변수 `JAVA_OPTS`를 `-javaagent:/home/site/libs/dd-java-agent.jar` 값으로 설정합니다. 애플리케이션이 배포되면 Java 트레이서가 `/home/site/libs/dd-java-agent.jar` 경로에 복사됩니다.
+1. 환경 변수 `JAVA_OPTS`를 `-javaagent:/home/site/libs/dd-java-agent.jar`로 설정합니다. 애플리케이션이 배포되면 Java 트레이서가 `/home/site/libs/dd-java-agent.jar`로 복사됩니다.
 
 애플리케이션이 실행되면 계측이 시작됩니다.
 
@@ -458,7 +469,7 @@ service nginx reload
 {{< tabs >}}
 {{% tab "Datadog CLI" %}}
 
-최신 [Datadog CLI][1]를 사용하여 `--slot` 플래그를 추가합니다. `--service`, `--env`, `--version` 플래그를 사용하여 슬롯에 대한 고유한 Unified Service Tagging 값을 설정하고, `--apm-enabled`를 추가하여 Single Step Instrumentation(미리 보기)을 사용합니다.
+최신 [Datadog CLI][1]를 사용하여 `--slot` 플래그를 추가합니다. `--service`, `--env`, `--version`를 사용하여 슬롯에 대한 고유한 Unified Service Tagging 값을 설정하고, `--apm-enabled`를 추가하여 Single Step Instrumentation (Preview)을 사용하세요.
 
 배포 슬롯의 이름을 찾으려면 다음을 실행하세요.
 
@@ -481,7 +492,7 @@ npx -y @datadog/datadog-ci@latest aas instrument --resource-id /subscriptions/<s
   --apm-enabled
 ```
 
-**참고**: `--env`를 전달하면 CLI가 `DD_ENV`를 고정 설정으로 표시하므로, 슬롯 교체 시에도 `env` 태그가 동일하게 유지됩니다. `--apm-enabled`을 사용하면 CLI는 SDK 주입 환경 변수도 고정 설정으로 표시합니다. 이렇게 하면 슬롯 교체 시 한 슬롯의 SDK 구성이 다른 슬롯으로 복사되는 것을 방지할 수 있습니다.
+**참고**: `--env`를 전달하면 CLI가 `DD_ENV`를 고정 설정으로 표시하므로, 슬롯 교체 시에도 `env` 태그가 동일하게 유지됩니다. `--apm-enabled`를 사용하면 CLI가 SDK 주입 환경 변수도 고정 설정으로 표시합니다. 이렇게 하면 슬롯 교체 시 한 슬롯의 SDK 구성이 다른 슬롯으로 복사되는 것을 방지할 수 있습니다.
 
 [1]: https://github.com/DataDog/datadog-ci#how-to-install-the-cli
 

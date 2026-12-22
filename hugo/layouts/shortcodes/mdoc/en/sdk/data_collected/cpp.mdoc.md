@@ -95,8 +95,8 @@ You can enable [tracking account info][5] globally to associate an account (such
 
 | Attribute name | Type   | Description |
 |----------------|--------|-------------|
-| `acc.id`       | string | Identifier of the account. |
-| `acc.name`     | string | Name of the account. |
+| `account.id`   | string | Identifier of the account. |
+| `account.name` | string | Name of the account. |
 
 ## Event-specific attributes {% #event-specific-attributes-cpp %}
 
