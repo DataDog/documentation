@@ -25,9 +25,11 @@ A pipeline consists of components that collect, process, and route your observab
 
 - View health graphs of your [pipelines](#view-the-status-of-your-pipelines), [Workers](#view-the-status-of-your-workers), and [components](#view-the-status-of-your-pipeline-components) (sources, processors, and destinations).
 - Enable [out-of-the-box monitors](#enable-out-of-the-box-monitors) that alert you if:
-    - An Observability Pipelines Worker has high CPU or memory usage, or is dropping data.
-    - A component is emitting errors.
-    - A defined quota has been reached.
+    - An Observability Pipelines Worker has high CPU or memory usage.
+    - A component is emitting errors or dropping data.
+    - A destination's buffer is dropping data or filling up, or a destination is receiving HTTP errors.
+    - A quota or the pipeline's quota bucket limit is almost reached.
+    - The Spike Protection processor detects a spike or is close to its log group limit.
 - Create your own dashboards, notebooks, and monitors with the available [Observability Pipelines metrics][5].
 
 {{< img src="observability_pipelines/monitoring_and_troubleshooting/pipelines_list.png" alt="The Pipelines list page showing status, events/s, and bytes/s for each pipeline." style="width:100%;" >}}
@@ -75,6 +77,54 @@ To view and enable out-of-the-box monitors:
 1. Click {{< ui >}}Enable monitors{{< /ui >}} in the {{< ui >}}Monitors{{< /ui >}} column for your pipeline.
 1. Click {{< ui >}}Start{{< /ui >}} to set up a monitor for one of the suggested use cases.<br>
     The new metric monitor page is configured based on the use case you selected. You can update the configuration to further customize it. See the [Metric monitor documentation][3] for more information.
+
+### Available monitors
+
+The following out-of-the-box monitors are available for each pipeline. The conditions are the default settings, which you can change when you create the monitor.
+
+Buffer(s) dropping data
+: **Alert condition**: A buffer drops one or more events in 15 minutes.
+: **Metrics**: `pipelines.buffer_discarded_events_total`
+
+Component(s) dropping data
+: **Alert condition**: A component unintentionally drops one or more events in 15 minutes.
+: **Metrics**: `pipelines.component_discarded_events_total`
+
+Component(s) producing errors
+: **Alert condition**: A component emits one or more errors in 15 minutes.
+: **Metrics**: `pipelines.component_errors_total`
+
+Destination disk buffer filling up
+: **Alert condition**: A destination's disk buffer usage goes above 90% of its capacity in 15 minutes. Warns at 80%.
+: **Metrics**: `pipelines.buffer_size_bytes`, `pipelines.buffer_max_size_bytes`
+
+Destination receiving HTTP errors
+: **Alert condition**: More than 10% of a destination's HTTP requests fail over 15 minutes.
+: **Metrics**: `pipelines.http_client_responses_total`, `pipelines.http_client_errors_total`
+
+Quota Usage
+: **Alert condition**: An individual quota goes above 90% of its limit in 15 minutes. Warns at 80%.
+: **Metrics**: `pipelines.quota_fill`
+
+Quotas
+: **Alert condition**: The pipeline uses more than 90% of its available quota buckets in 15 minutes. Warns at 80%.
+: **Metrics**: `pipelines.quotas_usage`
+
+Spike Protection Bucket Usage (Preview)
+: **Alert condition**: The pipeline uses more than 90% of its available log group buckets in 15 minutes. Warns at 80%.
+: **Metrics**: `pipelines.spike_protection_buckets_usage`
+
+Spike Protection Triggered (Preview)
+: **Alert condition**: The Spike Protection processor receives one or more events from a spiking log group in 5 minutes.
+: **Metrics**: `pipelines.spike_protection_triggered_events_total`
+
+Worker has high CPU usage
+: **Alert condition**: A Worker's average CPU usage is above 85% of its allocated cores over 15 minutes.
+: **Metrics**: `pipelines.cpu_usage_seconds_total`, `pipelines.cpu_max_cores`
+
+Worker has high memory usage
+: **Alert condition**: A Worker's average memory usage is above 85% of its memory limit over 15 minutes.
+: **Metrics**: `pipelines.resident_memory_used_bytes`, `pipelines.memory_max_bytes`
 
 ## Further reading
 
