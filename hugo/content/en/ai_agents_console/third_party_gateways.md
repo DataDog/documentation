@@ -148,9 +148,9 @@ Requires Kong Gateway 3.16 or later.
 
    Create a [consumer][303] for each developer with their email address as its `username` and two key credentials: `<KEY>` and `Bearer <KEY>`. Developers use `<KEY>` as their coding agent's API key.
 
-5. Add a [Pre-Function plugin][304] to your AI routes. It sets the developer's email and the coding agent's session on each model call's span. Agent Console supports either of the following span schemas.
+5. Add a [Pre-Function plugin][304] to your AI routes. It sets the developer's email and the coding agent's session on each model call's span. Use one of the following two options. Both give Agent Console the same developer and session, in different attribute names.
 
-{{% collapse-content title="Copy the coding agent's headers (recommended)" level="h4" expanded=true %}}
+{{% collapse-content title="Option 1 (recommended): Copy the coding agent's headers" level="h4" expanded=true %}}
 
 Put the following Lua code in `config.access`:
 
@@ -189,7 +189,7 @@ The plugin copies only the listed headers. It never copies provider API keys or 
 
 {{% /collapse-content %}}
 
-{{% collapse-content title="Set OpenTelemetry attributes" level="h4" %}}
+{{% collapse-content title="Option 2: Set OpenTelemetry attributes instead" level="h4" %}}
 
 Set `gen_ai.conversation.id` to the session ID and `user_agent.original` to the client's `User-Agent` header. Put the following Lua code in `config.access`:
 
