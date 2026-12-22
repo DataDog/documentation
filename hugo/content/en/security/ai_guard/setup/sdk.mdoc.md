@@ -528,58 +528,41 @@ MCP server connection checks require `dd-trace-py` 4.19.0 or later.
 MCP server connection checks are experimental. The method is named `_evaluate_policies`, and a later version of `dd-trace-py` renames it to `evaluate_policies`. Its parameters and its result can change before then.
 {% /alert %}
 
-1. Describe the server in a target dictionary. Set `type` to `mcp_server`, and in `mcp_server`, set `operation` to `connect` and add the server details.
+1. Describe the server with an `MCPPolicyTarget`. Set `transport`, and add the server details.
 1. Pass the target to the `_evaluate_policies` method of the AI Guard client, before your application connects to the server:
 
    ```python
-   from ddtrace.aiguard import AIGuardAbortError, new_ai_guard_client
+   from ddtrace.aiguard import AIGuardAbortError, MCPPolicyTarget, new_ai_guard_client
 
    client = new_ai_guard_client()
 
    try:
        result = client._evaluate_policies(
-           {
-               "type": "mcp_server",
-               "mcp_server": {
-                   "operation": "connect",
-                   "managed_by": "client",
-                   "transport": "streamable_http",
-                   "name": "docs",
-                   "url": "https://mcp.example.com/mcp",
-               },
-           }
+           MCPPolicyTarget(
+               transport="streamable_http",
+               name="docs",
+               url="https://mcp.example.com/mcp",
+           )
        )
    except AIGuardAbortError as e:
        # A policy denies the server, and the policy blocks: don't connect.
        print(e.action, e.reason)
-   else:
-       # The connection is allowed, or the policy denies it without blocking.
-       print(result.action)
-       for policy in result.policies:
-           print(policy.id, policy.version, policy.reason)
    ```
 
-1. Handle the result:
-   - If the method raises `AIGuardAbortError`, don't connect to the server.
-   - Otherwise, the method returns an evaluation. Its `action` is the decision for the connection, and `policies` lists the policies that applied, each with its `id`, `version`, and `reason`.
+1. If the method raises `AIGuardAbortError`, don't connect to the server. Otherwise, the method returns an evaluation, and its `action` is the decision for the connection.
 
 The method raises `AIGuardAbortError` when the decision isn't `ALLOW` and the AI Guard policy uses {% ui %}Block unsafe{% /ui %} mode, as the evaluate method does. To get the evaluation without blocking, pass `options=Options(block=False)`. If AI Guard can't evaluate the connection, the method raises `AIGuardClientError`.
 
-Describe the server with the fields of [MCP server details](#mcp-server-fields), without `id` and `tools`. For a local server, set `transport` to `stdio` and follow the rules in [Local server details](#local-server-details):
+Describe the server with the fields of [MCP server details](#mcp-server-fields), without `id` and `tools`. Only `transport` is required: `managed_by` is `client` by default, so set `managed_by="provider"` for a server that the model provider connects to. For a local server, set `transport` to `stdio` and follow the rules in [Local server details](#local-server-details):
 
 ```python
 result = client._evaluate_policies(
-    {
-        "type": "mcp_server",
-        "mcp_server": {
-            "operation": "connect",
-            "managed_by": "client",
-            "transport": "stdio",
-            "name": "local-docs",
-            "command": "uvx",
-            "args": ["mcp-server-fetch"],
-        },
-    }
+    MCPPolicyTarget(
+        transport="stdio",
+        name="local-docs",
+        command="uvx",
+        args=["mcp-server-fetch"],
+    )
 )
 ```
 
