@@ -3,6 +3,9 @@ title: Observability Pipelines
 description: Learn how Observability Pipelines lets you collect, process, and route logs and metrics within your own infrastructure to destinations such as Datadog, Amazon S3, Splunk, and Microsoft Sentinel.
 disable_toc: false
 further_reading:
+- link: "/observability_pipelines/how_observability_pipelines_works/"
+  tag: "documentation"
+  text: "How Observability Pipelines works"
 - link: "/observability_pipelines/configuration/set_up_pipelines/"
   tag: "documentation"
   text: "Set up pipelines"
