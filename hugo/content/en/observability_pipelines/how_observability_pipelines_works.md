@@ -46,7 +46,7 @@ Observability Pipelines has two main parts:
 
 ## How data flows through a pipeline
 
-The Worker processes your data in your environment. It turns incoming data into events, where each event is a single log or metric, and passes those events through the pipeline's sources, processors, and destinations. The Worker doesn't send your full log or metric stream to Datadog unless you add a Datadog destination. Some optional features, such as [Live Capture][10] and [Log Anomaly Detection][22], send a sample of event data to Datadog.
+The Worker converts the data it receives into events, where each event is a single log or metric. It then runs the events through the pipeline's processors and sends them to your destinations. The Worker doesn't send your full log or metric stream to Datadog unless you add a Datadog destination. Some optional features, such as [Live Capture][10] and [Log Anomaly Detection][22], send a sample of event data to Datadog.
 
 ### Sources
 
