@@ -319216,15 +319216,18 @@ paths:
     get:
       description: |-
         Get the latest run summaries for a Synthetic test, including API and browser tests.
-        If you know the test public ID and result ID, fetch that run directly with `GetSyntheticsTestResult`.
+        To find the latest completed run, omit the `status` filter and use the completed result with the most
+        recent `started_at`. Completed fast retries are included. To inspect a failed assertion, pass that
+        result's `id` to the Get a test result endpoint.
 
         The response includes up to 150 of the most recent matching result summaries. If it contains 150 summaries,
         more runs may match even when you specify `from_ts` and `to_ts`. This endpoint doesn't support pagination.
         To retrieve all matching summaries, query smaller, non-overlapping time windows.
+        The response can include a retry without its initial attempt, even when it returns fewer than 150 summaries.
 
         To find a failed run without a result ID, use `status=failed` with bounded `from_ts` and `to_ts` values
         in Unix milliseconds. For an unresolved alert, treat nearby failures as candidates only.
-        Pass the selected summary's `id` as `result_id` to `GetSyntheticsTestResult`.
+        Pass the selected summary's `id` as `result_id` to the Get a test result endpoint.
         To filter tests across your organization by monitor status, state, or tags, use
         the Search Synthetic tests with filters endpoint.
       operationId: ListSyntheticsTestLatestResults
