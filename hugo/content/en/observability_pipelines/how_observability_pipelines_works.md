@@ -19,23 +19,41 @@ further_reading:
 
 ## Overview
 
-Observability Pipelines has two parts that run in different places:
+Observability Pipelines collects and processes logs and metrics within your own infrastructure, and then routes them to the destinations you choose. You build and manage your pipelines in Datadog, but the data processing happens in your environment.
 
-- **Pipeline configuration**: You build and manage pipelines in Datadog, using the Observability Pipelines UI, the API, or Terraform. A pipeline configuration is a set of instructions: which sources to collect data from, which processors to apply, and which destinations to send data to. The configuration is stored in Datadog. Your logs and metrics are not sent to Datadog unless you add a Datadog destination.
-- **Observability Pipelines Worker (OPW)**: The Worker is software that you install and run in your own environment, such as on a Linux host, in a Docker container, or in Kubernetes. The Worker runs the pipeline's instructions on your infrastructure: it receives data from your sources, processes it, and sends it to your destinations.
+This page covers the following topics:
+
+- [Where pipelines are configured and run](#where-pipelines-are-configured-and-run)
+- [How data flows through a pipeline](#how-data-flows-through-a-pipeline)
+- [How the Worker connects to a pipeline](#how-the-worker-connects-to-a-pipeline)
+- [How to deploy a pipeline](#how-to-deploy-a-pipeline)
+- [Where to run the Worker](#where-to-run-the-worker)
+- [Where to put files that the Worker reads](#where-to-put-files-that-the-worker-reads)
+- [How the Worker differs from the Datadog Agent](#how-the-worker-differs-from-the-datadog-agent)
+
+## Where pipelines are configured and run
+
+Observability Pipelines has two main parts:
+
+- **Pipeline configuration**
+    - A pipeline configuration is a set of instructions that tells the Observability Pipelines Worker which sources to collect data from, which processors to apply, and which destinations to send data to.
+    - You build and manage pipelines in Datadog, using the Observability Pipelines UI, the API, or Terraform. The pipeline configuration is stored in Datadog.
+- **Observability Pipelines Worker**
+    - The Worker is software that you install and run in your own environment, such as on a Linux host, in a Docker container, or in Kubernetes.
+    - The Worker runs the pipeline's instructions on your infrastructure: it receives data from your sources, processes it, and sends it to your destinations.
 
 {{< img src="observability_pipelines/how_op_works.png" alt="Workers in your environment receive data from sources, send it to destinations, and pull pipeline configuration from Datadog." style="width:100%;" >}}
 
-## Data flow
+## How data flows through a pipeline
 
-Your data stays in your environment while the Worker processes it. The Worker turns incoming data into events, where each event is a single log or metric, and passes those events through the pipeline's sources, processors, and destinations.
+The Worker processes your data in your environment. It turns incoming data into events, where each event is a single log or metric, and passes those events through the pipeline's sources, processors, and destinations. The Worker doesn't send your full log or metric stream to Datadog unless you add a Datadog destination. Some optional features, such as [Live Capture][10] and [Log Anomaly Detection][22], send a sample of event data to Datadog.
 
 ### Sources
 
 A source is where data enters the pipeline. Sources receive data in one of two ways:
 
-- **Push-based sources** listen on an address and port, and your tools send data to them. Examples include the Datadog Agent, HTTP Server, Splunk HEC, and Syslog sources. You configure the sending tool to point to the Worker or to a load balancer in front of multiple Workers.
-- **Pull-based sources** connect to another system and read data from it. Examples include the Amazon S3, Google Pub/Sub, HTTP Client, and Kafka sources.
+- **Push-based sources** listen on an address and port, and your tools, such as Datadog Agents or Splunk forwarders, send data to them. Configure those tools to send data to the Worker, or to a load balancer in front of multiple Workers. Examples include Datadog Agent, HTTP Server, Splunk HEC, and Syslog.
+- **Pull-based sources** connect to another system and read data from it. Examples include Amazon S3, Google Pub/Sub, HTTP Client, and Kafka.
 
 The source converts the data it receives into events and adds [standard metadata fields][16], such as `timestamp` and `source_type`. A pipeline can have multiple sources. See [Sources][7] for the full list.
 
@@ -70,7 +88,7 @@ If a destination is unavailable for long enough to fill its buffer, the Worker s
 
 Separately from your pipeline data, the Worker sends its own logs and metrics to Datadog so that you can [monitor the health of your pipelines][11] in the Observability Pipelines UI.
 
-## Connect the Worker to a pipeline
+## How the Worker connects to a pipeline
 
 Each Worker is tied to one pipeline by its pipeline ID. When you install the Worker, you provide:
 
@@ -78,37 +96,50 @@ Each Worker is tied to one pipeline by its pipeline ID. When you install the Wor
 - The pipeline ID, set with the `DD_OP_PIPELINE_ID` environment variable.
 - Your [Datadog site][2].
 
-After the Worker starts, it connects to Datadog and checks for the latest configuration of its pipeline every 5 seconds. When it finds a new version, the Worker downloads the configuration and runs the pipeline locally. If the Worker can't reach Datadog, it continues running with its current configuration.
+After the Worker starts, it connects to Datadog and checks for the latest configuration of its pipeline every 5 seconds. When it finds a new version, the Worker downloads the configuration and runs the pipeline locally. If the Worker can't reach Datadog, it continues running with its current configuration. If a new configuration fails to load, the Worker stops the previous pipeline, and no data flows through that Worker until a configuration loads successfully.
 
-The Worker initiates all connections, so you don't need to open inbound ports from Datadog to your environment. See [Network Traffic][3] for the domains the Worker connects to.
+The Worker initiates all connections to Datadog, so you don't need to open inbound ports from Datadog to your environment. See [Network Traffic][3] for the domains the Worker connects to.
 
 Observability Pipelines uses Remote Configuration only between Datadog and the Worker. You don't need to enable Remote Configuration on the Datadog Agents or other tools that send data to the Worker.
 
-## Deploy a pipeline
+## How to deploy a pipeline
 
 1. Build the pipeline in Datadog. See [Set Up Pipelines][4].
 1. Install the Worker in your environment with the pipeline ID. See [Install the Worker][5].
-1. On the Observability Pipelines installation page, click {{< ui >}}Deploy{{< /ui >}}.
+1. If you built the pipeline in the UI, click {{< ui >}}Deploy{{< /ui >}} on the Observability Pipelines installation page. Pipelines created with the API or Terraform don't need this step.
 
 After you deploy, every Worker running with that pipeline ID picks up the configuration and starts processing data with it.
 
-To change source, processor, or destination settings in a deployed pipeline, edit the pipeline in Datadog or with the API or Terraform, and deploy it again. You don't need to log in to the Worker hosts unless you change the values of source or destination environment variables. Those values are stored on the Worker, so you must update them there manually. See [Update Existing Pipelines][6].
+To change source, processor, or destination settings in a deployed pipeline, edit the pipeline in the UI and deploy it again, or update it with the API or Terraform. Changes made with the API go live immediately, without a separate deploy step.
+
+For processor changes, you only need to redeploy the pipeline. For other changes, you must also update or restart the Worker:
+
+- If you add, update, or delete a source, destination, or corresponding secret, restart the Worker for the change to take effect.
+- If you change the values of source or destination environment variables, update them in your Worker deployment, and then restart or redeploy the Worker.
+
+See [Update Existing Pipelines][6] for instructions.
 
 ## Where to run the Worker
 
-The Worker runs as an aggregator. It receives data from many sources, processes it within your environment, and routes it to your destinations. Datadog recommends running Workers close to your data sources, for example, one group of Workers in each region, data center, or cluster. See [Best Practices for Scaling Observability Pipelines][12].
+The Worker runs as an aggregator. It receives data from many sources, processes it within your environment, and routes it to your destinations. Datadog recommends running Workers close to your data sources, such as running one group of Workers in each region, data center, or cluster. See [Best Practices for Scaling Observability Pipelines][12].
 
-To handle more data, run multiple Workers with the same pipeline ID. They all receive the same configuration. Use a load balancer in front of them to distribute incoming data.
+To handle more data, run multiple Workers with the same pipeline ID. They all receive the same configuration. For push-based sources, use a load balancer in front of the Workers to distribute incoming data.
 
 Each Worker process runs one pipeline. To run more than one pipeline on the same host, run a separate Worker process for each pipeline. See [Run Multiple Pipelines on a Host][13].
 
-The Worker differs from the Datadog Agent in where it runs and what it does. The Agent runs on each host you want to monitor and collects data from that host. The Worker doesn't need to run on every host. Instead, you configure your Agents to send their logs or metrics to the Worker, which processes the data and routes it to your destinations. See the [Datadog Agent source][14] for setup instructions.
+## Where to put files that the Worker reads
 
-## Files on the Worker host
-
-Some components read files from the Worker's local file system, such as enrichment tables, GeoIP databases, and TLS certificates. Place these files on every host or container where the pipeline's Workers run, in the Worker's configuration data directory. The default directory is `/var/lib/observability-pipelines-worker/config/`. To change it, set `DD_OP_DATA_DIR`. When you enter a file path in the Observability Pipelines UI, enter it relative to that directory.
+Some components read files from the Worker's local file system, such as enrichment tables, GeoIP databases, and TLS certificates. Place these files on every host or container where the pipeline's Workers run, in the Worker's configuration data directory. The directory is `<DD_OP_DATA_DIR>/config/`, which is `/var/lib/observability-pipelines-worker/config/` by default. When you enter a file path in the Observability Pipelines UI, enter it relative to that directory.
 
 For Docker, Kubernetes, and Amazon ECS, mount the files into the Worker container at that path. See [Advanced Worker Configurations][15] for more information about the Worker's data directory.
+
+## How the Worker differs from the Datadog Agent
+
+The [Datadog Agent][23] is software that runs on your hosts. It collects data, such as metrics and logs, from those hosts and sends it to Datadog by default.
+
+The Observability Pipelines Worker doesn't need to run on every host. It can receive data from many hosts and tools, including the Agent, processes the data, and routes it to the destinations you choose.
+
+If you use the Agent, you can configure it to send logs and metrics to the Worker instead of directly to Datadog. This lets you process the data before it leaves your environment, such as to redact sensitive data, reduce log volume, or route data to multiple destinations. See the [Datadog Agent source][14] for setup instructions.
 
 ## Further reading
 
@@ -123,7 +154,7 @@ For Docker, Kubernetes, and Amazon ECS, mount the files into the Worker containe
 [7]: /observability_pipelines/sources/
 [8]: /observability_pipelines/processors/
 [9]: /observability_pipelines/destinations/
-[10]: /observability_pipelines/destinations/datadog_logs/
+[10]: /observability_pipelines/configuration/live_capture/
 [11]: /observability_pipelines/monitoring_and_troubleshooting/monitoring_pipelines/
 [12]: /observability_pipelines/scaling_and_performance/best_practices_for_scaling_observability_pipelines/
 [13]: /observability_pipelines/configuration/install_the_worker/run_multiple_pipelines_on_a_host/
@@ -135,3 +166,5 @@ For Docker, Kubernetes, and Amazon ECS, mount the files into the Worker containe
 [19]: /observability_pipelines/configuration/set_up_pipelines/#add-another-set-of-processors-and-destinations
 [20]: /observability_pipelines/destinations/#event-batching
 [21]: /observability_pipelines/scaling_and_performance/buffering_and_backpressure/
+[22]: /observability_pipelines/log_anomaly_detection/
+[23]: /agent/
