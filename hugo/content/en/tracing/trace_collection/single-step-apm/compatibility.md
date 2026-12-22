@@ -304,17 +304,19 @@ SSI automatically disables when it detects:
 
 The following Linux distributions and architectures are supported for SSI across all deployment platforms (Linux hosts, Docker, Kubernetes):
 
-| OS           | Version        | Architecture  |
-|--------------|----------------|---------------|
-| Amazon Linux | 2, 2022, 2023  | x86_64, arm64 |
-| CentOS       | 7, 8           | x86_64, arm64 |
-| Debian       | 10, 11, 12     | x86_64, arm64 |
-| Red Hat      | 7, 8, 9        | x86_64, arm64 |
-| Ubuntu       | 20, 22, 24 (LTS) | x86_64, arm64 |
-| Fedora       | 40             | x86_64, arm64 |
-| AlmaLinux    | 8, 9           | x86_64, arm64 |
-| Oracle Linux | 8, 9           | x86_64, arm64 |
-| Rocky Linux  | 8, 9           | x86_64, arm64 |
+| OS                           | Version                                          | Architecture                        |
+|------------------------------|--------------------------------------------------|-------------------------------------|
+| Amazon Linux                 | 2, 2022, 2023                                    | x86_64, arm64                       |
+| CentOS                       | 7, 8                                             | x86_64, arm64                       |
+| Debian                       | 8, 9, 10, 11, 12, 13                             | x86_64, arm64 (9 and later)         |
+| Red Hat                      | 7, 8, 9, 10                                      | x86_64, arm64                       |
+| Ubuntu                       | 14.04, 16.04, 18.04, 20.04, 22.04, 24.04, 26.04 (LTS) | x86_64, arm64 (16.04 and later) |
+| Fedora                       | 26 and later                                     | x86_64, arm64 (27 and later)        |
+| AlmaLinux                    | 8, 9, 10                                         | x86_64, arm64                       |
+| Oracle Linux                 | 8, 9, 10                                         | x86_64, arm64                       |
+| Rocky Linux                  | 8, 9, 10                                         | x86_64, arm64                       |
+| SUSE Linux Enterprise Server | 12, 15, 16                                       | x86_64                              |
+| openSUSE Leap                | 15, 16                                           | x86_64                              |
 
 <div class="alert alert-info">For additional operating system requirements specific to your programming language, see <a href="#supported-language-runtimes">Supported language runtimes</a>.</div>
 
