@@ -171,7 +171,7 @@ For more information on custom measures, see the [Add Custom Measures Guide][3].
 
 ## Using additional instrumentation
 
-It can be useful to have rich tracing information about your tests that includes time spent performing database operations or other external calls, as seen in the following flame graph:
+It can be useful to have rich tracing information about your tests that includes time spent performing database operations or other external calls, as seen in the following flame chart:
 
 {{< img src="continuous_integration/tests/setup/ci-ruby-test-trace-with-redis.png" alt="Test trace with Redis instrumented" >}}
 

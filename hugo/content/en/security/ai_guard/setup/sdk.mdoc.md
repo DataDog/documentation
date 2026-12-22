@@ -264,7 +264,7 @@ Evaluate messages with the SDK so AI Guard checks each prompt, model response, a
 
    To learn how the SDK reports each decision, see the [Handling evaluation outcomes](#handling-evaluation-outcomes) section.
 
-**What's next?** [Create a retention filter for AI Guard spans][6], optionally [limit access to AI Guard spans][7], then [verify the setup][8].
+**What's next?** Optionally [limit access to AI Guard spans][7], then [verify the setup][8].
 
 ## Handling evaluation outcomes
 
@@ -397,7 +397,6 @@ With `dd-trace-js` 5.130.0 or later, or 6.19.0 or later, the SDK sends evaluatio
 [3]: /security/ai_guard/setup/http_api/
 [4]: /security/ai_guard/setup/#prerequisites
 [5]: /security/ai_guard/setup/#create-keys
-[6]: /security/ai_guard/setup/#retention-filter
 [7]: /security/ai_guard/setup/#limit-access
 [8]: /security/ai_guard/setup/#verify
 [9]: /security/ai_guard/sensitive_data_redaction/

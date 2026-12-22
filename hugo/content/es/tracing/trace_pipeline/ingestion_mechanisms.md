@@ -366,11 +366,11 @@ Con la versión 7.33 del Agent en adelante, puede configurar el muestreador de e
 2. El muestreador de errores captura trazas de error locales a nivel del Agent. Si la traza está distribuida, es posible que la traza completa no se envíe a Datadog.
 3. De forma predeterminada, los tramos descartados por las reglas del SDK o la lógica personalizada, como `manual.drop`, están **excluidos** bajo el muestreador de errores.
 
-#### Datadog Agent 7.42.0 o posterior {#datadog-agent-7420-and-higher}
+#### Datadog Agent 7.42.0 y versiones posteriores {#datadog-agent-7420-and-higher}
 
 El muestreo de errores se puede configurar de forma remota si utiliza la versión [7.42.0][20] o superior del Agent. Siga la [documentación][21] para habilitar la Remote Configuration en sus Agents. Con la Remote Configuration, puede habilitar la recopilación de tramos poco frecuentes sin reiniciar el Datadog Agent.
 
-#### Datadog Agent 6/7.41.0 o posterior {#datadog-agent-67410-and-higher}
+#### Datadog Agent 6/7.41.0 y versiones posteriores {#datadog-agent-67410-and-higher}
 
 Para anular el comportamiento predeterminado, de modo que los tramos descartados por las reglas del SDK o la lógica personalizada, como `manual.drop`, sean **incluidos** por el muestreador de errores, habilite la función con: `DD_APM_FEATURES=error_rare_sample_tracer_drop` en el Datadog Agent (o en el contenedor dedicado del Trace Agent dentro del pod del Datadog Agent en Kubernetes).
 
@@ -404,7 +404,7 @@ Para configurar el muestreador de casos poco frecuentes, actualice el ajuste `ap
 
 Para evaluar los tramos descartados por las reglas del SDK o por lógica personalizada, como `manual.drop`, habilite la función con: `DD_APM_FEATURES=error_rare_sample_tracer_drop` en el Trace Agent.
 
-#### Datadog Agent de la versión 6/7.33 a la 6/7.40.x {#datadog-agent-6733-to-6740x-1}
+#### Datadog Agent 6/7.33 a 6/7.40.x {#datadog-agent-6733-to-6740x-1}
 
 De forma predeterminada, el muestreador de casos poco frecuentes está habilitado.
 
@@ -904,6 +904,7 @@ Algunos motivos de ingesta adicionales se atribuyen a tramos generados por produ
 |------------|-------------------------------------|---------------------------------|
 | Serverless | `lambda` y `xray`                   | Sus trazas recibidas de las [aplicaciones Serverless][14] trazadas con SDKs de Datadog o la integración de AWS X-Ray. |
 | Protección de aplicaciones y API     | `appsec`                            | Trazas ingeridas desde SDKs de Datadog y marcadas por [AAP][15] como una amenaza. |
+| AI guard     | `aiguard`                            | Spans ingeridos de las evaluaciones de [AI guard][23] de sus agentes de IA. |
 | Data Observability: Jobs Monitoring    | `data_jobs`                            | Trazas ingeridas desde la integración de Spark del Datadog Java Tracer o la integración de Databricks. |
 
 ## Mecanismos de ingesta en OpenTelemetry {#ingestion-mechanisms-in-opentelemetry}
@@ -937,3 +938,4 @@ Dependiendo de su configuración con los SDK de OpenTelemetry (usando el OpenTel
 [20]: https://github.com/DataDog/datadog-agent/releases/tag/7.42.0
 [21]: /es/tracing/guide/remote_config/
 [22]: /es/opentelemetry/guide/ingestion_sampling_with_opentelemetry
+[23]: /es/security/ai_guard/

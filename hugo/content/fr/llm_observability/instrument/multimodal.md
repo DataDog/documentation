@@ -14,14 +14,18 @@ further_reading:
   text: Référence de l'API HTTP Agent Observability
 - link: https://www.datadoghq.com/blog/agent-observability-voice-agent/
   tag: Blog
-  text: Tracez les agents vocaux avec Datadog Agent Observability
+  text: Tracer les agents vocaux avec Datadog Agent Observability
+- link: https://www.datadoghq.com/blog/audio-image-evaluators/
+  tag: Blog
+  text: Évaluer la qualité des agents vocaux et des agents de traitement d'images
+    avec Datadog
 title: Prise en charge multimodale
 ---
 ## Présentation {#overview}
 
 Joignez des images et de l'audio aux spans LLM pour dépanner les agents vocaux et les agents qui traitent des images. Inspectez les images reçues par un modèle et écoutez son audio d'entrée et de sortie directement dans la vue des traces, aux côtés d'autres données de span. Vous n'avez pas besoin de reconstruire l'interaction à partir des logs ou d'un stockage séparé. Pour les conversations vocales, affichez la transcription de chaque tour aux côtés de son audio.
 
-{{< img src="llm_observability/instrumentation/image_example.png" alt="Un span LLM dans la vue de trace Agent Observability. Le message d'entrée de l'UTILISATEUR affiche l'invite « What is in this image? ». avec une photo intégrée d'un chiot noir, et le message de sortie de l'ASSISTANT le décrit comme un chiot Labrador Retriever noir sur une surface en bois." style="width:100%;" >}}
+{{< img src="llm_observability/instrumentation/image_example.png" alt="Un span LLM dans la vue de trace Agent Observability. Le message d'entrée de l'UTILISATEUR affiche l'invite « What is in this image? ». avec une photo intégrée d'un chiot noir, et le message de sortie de l'ASSISTANT le décrit comme un chiot Labrador Retriever noir sur une surface en bois." style="width:100%;" >}}
 
 Les médias appartiennent à des messages individuels au sein d'un span LLM. [L'instrumentation automatique](#automatic-instrumentation) capture les médias à partir des bibliothèques prises en charge. Pour les autres bibliothèques, utilisez [l'instrumentation manuelle](#manual-instrumentation) pour joindre des médias. Pour les spans OpenTelemetry, consultez [l'instrumentation OpenTelemetry](#opentelemetry-instrumentation).
 
@@ -38,7 +42,7 @@ Aucune version minimale du SDK Datadog ne s'applique à l'[API HTTP Agent Observ
 
 ## Instrumentation automatique {#automatic-instrumentation}
 
-Activez [l'instrumentation automatique][3] pour capturer les médias à partir des bibliothèques suivantes.
+Activez l'[instrumentation automatique][3] pour capturer les médias à partir des bibliothèques suivantes.
 
 {{< tabs >}}
 {{% tab "Python" %}}
@@ -48,7 +52,7 @@ Activez [l'instrumentation automatique][3] pour capturer les médias à partir d
 | Complétions de chat OpenAI | Contenu d'entrée `input_audio` et audio de sortie, y compris la transcription audio du modèle | >= 4.12.0 |
 | OpenAI Realtime API | Audio d'entrée et de sortie par tour, transcriptions, utilisation de jetons et appels d'outils | >= 4.13.0 |
 | Amazon Nova 2 Sonic (`aws-sdk-bedrock-runtime`) | Audio d'entrée et de sortie par tour, transcriptions, utilisation de jetons et appels d'outils | >= 4.17.0 |
-| ElevenLabs Agents (WebSocket) | Audio d'entrée et de sortie de conversation, transcriptions et appels d'outils client | >= 4.17.0 |
+| ElevenLabs Agents (WebSocket) | Audio d'entrée et de sortie de conversation, transcriptions et appels d'outils côté client | >= 4.17.0 |
 | LiteLLM | Audio d'entrée et de sortie, via le format de complétions de chat OpenAI | >= 4.12.0 |
 | Complétions de chat OpenAI et API Responses | Images encodées en base64 en ligne | >= 4.15.0 |
 | Agents OpenAI | Images encodées en base64 en ligne | >= 4.15.0 |
@@ -66,18 +70,18 @@ L'audio dans les complétions de chat diffusées (`stream=True`) n'est pas captu
 | Complétions de chat OpenAI | Contenu d'entrée `input_audio` et audio de sortie, y compris la transcription audio du modèle | v6 : >= 6.7.0 ; v5 : >= 5.118.0 |
 | Agents OpenAI | Audio d'entrée et de sortie, via le format de complétions de chat OpenAI | v6 : >= 6.7.0 ; v5 : >= 5.118.0 |
 | OpenAI Realtime API | Audio d'entrée et de sortie par tour, transcriptions, utilisation de jetons et appels d'outils | v6 : >= 6.17.0 ; v5 : >= 5.128.0 |
-| OpenAI Agents Realtime SDK | Audio d'entrée et de sortie par tour, transcriptions, utilisation de jetons et appels d'outils pour les connexions WebSocket et SIP sideband | v6 : >= 6.25.0 ; v5 : >= 5.136.0 |
+| OpenAI Agents Realtime SDK | Audio d'entrée et de sortie par tour, transcriptions, utilisation de jetons et appels d'outils pour les connexions WebSocket et les connexions auxiliaires SIP | v6 : >= 6.25.0 ; v5 : >= 5.136.0 |
 | Amazon Nova 2 Sonic (`@aws-sdk/client-bedrock-runtime`) | Audio d'entrée et de sortie par tour, transcriptions, utilisation de jetons et appels d'outils | v6 : >= 6.22.0 ; v5 : >= 5.133.0 |
-| ElevenLabs Agents (WebSocket) | Audio d'entrée et de sortie de conversation, transcriptions et appels d'outils client | v6 : >= 6.25.0 ; v5 : >= 5.136.0 |
+| ElevenLabs Agents (WebSocket) | Audio d'entrée et de sortie de conversation, transcriptions et appels d'outils côté client | v6 : >= 6.25.0 ; v5 : >= 5.136.0 |
 
-L'instrumentation d'OpenAI Agents Realtime SDK nécessite `@openai/agents-realtime` 0.20.0 ou une version ultérieure. Pour désactiver les récupérations de données audio effectuées par le traceur pour les sidebands SIP, définissez `DD_OPENAI_REALTIME_SIDEBAND_AUDIO_RETRIEVAL_ENABLED=false`.
+L'instrumentation d'OpenAI Agents Realtime SDK nécessite `@openai/agents-realtime` 0.20.0 ou une version ultérieure. Pour désactiver les récupérations audio effectuées par le traceur pour les connexions auxiliaires SIP, définissez `DD_OPENAI_REALTIME_SIDEBAND_AUDIO_RETRIEVAL_ENABLED=false`.
 
 L'audio dans les complétions de chat diffusées n'est pas capturé.
 
 {{% /tab %}}
 {{< /tabs >}}
 
-{{< img src="llm_observability/instrumentation/voice_conversation_playback.png" alt="Conversation vocale dans Agent Observability avec une chronologie de lecture audio, des segments de parole de l'utilisateur et de l'agent, des badges de latence de réponse et des transcriptions des tours de parole." caption="Lecture des conversations vocales et transcriptions des tours de parole capturées par l'instrumentation automatique." style="width:100%;" >}}
+{{< img src="llm_observability/instrumentation/voice_conversation_playback.png" alt="Conversation vocale dans Agent Observability avec une chronologie de lecture audio, des segments de parole de l'utilisateur et de l'agent, des badges de latence de réponse et des transcriptions des tours de parole." caption="Lecture de conversation vocale et transcriptions des tours de parole capturées avec l'instrumentation automatique." style="width:100%;" >}}
 
 Les intégrations ne récupèrent pas les images référencées par une URL distante ou un ID de fichier. Elles capturent uniquement les images que l'application envoie en ligne sous forme de données base64. Lorsqu'une intégration ne peut pas capturer de média, elle enregistre un marqueur textuel tel que `[image]` ou `[audio]` dans le message.
 
@@ -257,13 +261,13 @@ Les images apparaissent sous forme de vignettes. Sélectionnez une vignette pour
 
 L'audio apparaît sous forme de lecteur, avec le texte du message affiché à côté. Pour une conversation vocale, ce texte est la transcription du tour de parole. Sélectionnez le lecteur pour charger et lire l'audio.
 
-{{< img src="llm_observability/instrumentation/audio_example.png" alt="Un span LLM dans la vue de trace Agent Observability. Le message d'entrée de l'UTILISATEUR affiche un lecteur audio intégré avec la transcription « Hey, how are you? », et le message de sortie de l'ASSISTANT affiche une commande « Click to play audio » avec la transcription « Hey! ». Je vais très bien, merci de demander. « How about you? »." style="width:100%;" >}}
+{{< img src="llm_observability/instrumentation/audio_example.png" alt="Un span LLM dans la vue de trace Agent Observability. Le message d'entrée de l'UTILISATEUR affiche un lecteur audio intégré avec la transcription « Hey, how are you? », et le message de sortie de l'ASSISTANT affiche une commande « Click to play audio » avec la transcription « Hey! ». Je vais très bien, merci de demander. « How about you? »." style="width:100%;" >}}
 
 ### Formats pris en charge {#supported-formats}
 
 Les images s'affichent lorsque le type MIME est `image/png`, `image/jpeg`, `image/webp` ou `image/gif`, et que le type MIME déclaré correspond aux octets encodés. Les images SVG ne s'affichent pas. La vue de trace n'effectue aucune requête sortante, donc une image référencée par une URL distante est affichée sous forme de texte plutôt que récupérée.
 
-L'audio est lu via le lecteur audio natif du navigateur. Les conteneurs pris en charge incluent `audio/wav`, `audio/mpeg`, `audio/ogg` et `audio/webm`. Les formats bruts tels que `pcm16`, `g711_ulaw` et `g711_alaw` ne sont pas lus. Convertissez l'audio brut en WAV avant de le joindre. Les intégrations automatiques avec OpenAI Realtime API, Nova 2 Sonic et ElevenLabs convertissent les données audio brutes prises en charge au format WAV.
+L'audio est lu via le lecteur audio natif du navigateur. Les conteneurs pris en charge incluent `audio/wav`, `audio/mpeg`, `audio/ogg` et `audio/webm`. Les formats bruts tels que `pcm16`, `g711_ulaw` et `g711_alaw` ne sont pas lus. Convertissez l'audio brut en WAV avant de le joindre. Les intégrations automatiques OpenAI Realtime API, Nova 2 Sonic et ElevenLabs convertissent l'audio brut pris en charge au format WAV.
 
 ## Limites et comportement {#limits-and-behavior}
 

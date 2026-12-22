@@ -1,455 +1,702 @@
 ---
-description: Recueillez des logs à partir de vos applications iOS.
+description: Collectez les logs de vos applications iOS.
 further_reading:
 - link: https://github.com/DataDog/dd-sdk-ios
-  tag: GitHub
-  text: Code source dd-sdk-ios
+  tag: Code source
+  text: Code source de dd-sdk-ios
 - link: logs/explorer
   tag: Documentation
   text: Apprendre à explorer vos logs
-title: Collecte de logs iOS
+title: Log Collection iOS
 ---
-## Présentation
+## Présentation {#overview}
 
-Envoyez des logs à Datadog à partir de vos applications iOS avec la [bibliothèque de logging côté client `dd-sdk-ios` de Datadog][1]. Vous pourrez notamment :
+Envoyez des logs vers Datadog depuis vos applications iOS avec la [bibliothèque de journalisation côté client `dd-sdk-ios` de Datadog][1] et tirez parti des fonctionnalités suivantes :
 
-* Envoyer des logs vers Datadog au format JSON en natif
-* Utiliser des attributs par défaut et ajouter des attributs personnalisés à chaque log envoyé
-* Enregistrer les adresses IP et user agents réels du client
-* Optimiser l'utilisation du réseau grâce aux envois groupés automatiques
+* Envoyez des logs vers Datadog au format JSON nativement.
+* Utilisez des attributs par défaut et ajoutez des attributs personnalisés à chaque log envoyé.
+* Enregistrez les adresses IP réelles des clients et les agents utilisateurs.
+* Tirez parti d'une utilisation réseau optimisée avec des envois groupés automatiques.
 
-La bibliothèque `dd-sdk-ios` prend en charge toutes les versions d'iOS à partir de la version 11.
+La bibliothèque `dd-sdk-ios` prend en charge iOS 15 ou version ultérieure.
 
-## Implémentation
+**Remarque** : la bibliothèque prend également en charge macOS 12 ou version ultérieure, en version Preview. Sur macOS, installez-la avec Swift Package Manager. Pour plus de détails, consultez les [versions prises en charge][8].
 
-1. Déclarez la bibliothèque en tant que dépendance en fonction de votre gestionnaire de packages :
+## Configuration {#setup}
 
-   {{< tabs >}}
-   {{% tab "CocoaPods" %}}
+1. Déclarez la bibliothèque comme dépendance en fonction de votre gestionnaire de paquets. Swift Package Manager est recommandé.
 
-   Vous pouvez utiliser [CocoaPods][6] pour installer `dd-sdk-ios` :
-   ```
-   pod 'DatadogSDK'
-   ```
+{{< tabs >}}
+{{% tab "Swift Package Manager (SPM)" %}}
 
-   [6]: https://cocoapods.org/
+Pour effectuer l'intégration à l'aide de Swift Package Manager d'Apple, ajoutez ce qui suit en tant que dépendance à votre `Package.swift` :
 
-   {{% /tab %}}
-   {{% tab "Swift Package Manager (SPM)" %}}
+```swift
+.package(url: "https://github.com/Datadog/dd-sdk-ios.git", .upToNextMajor(from: "2.0.0"))
+```
 
-   Pour réaliser l'intégration grâce au Swift Package Manager d'Apple, ajoutez ce qui suit en tant que dépendance à votre `Package.swift` :
-   ```swift
-   .package(url: "https://github.com/Datadog/dd-sdk-ios.git", .upToNextMajor(from: "1.0.0"))
-   ```
+Dans votre projet, associez les bibliothèques suivantes :
 
-   {{% /tab %}}
-   {{% tab "Carthage" %}}
+```
+DatadogCore
+DatadogLogs
+```
 
-   Vous pouvez utiliser [Carthage][7] pour installer `dd-sdk-ios` :
-   ```
-   github "DataDog/dd-sdk-ios"
-   ```
+{{% /tab %}}
+{{% tab "CocoaPods" %}}
 
-   [7]: https://github.com/Carthage/Carthage
+Vous pouvez utiliser [CocoaPods][6] pour installer `dd-sdk-ios` :
 
-   {{% /tab %}}
-   {{< /tabs >}}
+```
+pod 'DatadogCore'
+pod 'DatadogLogs'
+```
 
-2. Initialisez la bibliothèque avec le contexte de votre application et votre [token client Datadog][2]. Pour des raisons de sécurité, vous devez utiliser un token client : vous ne pouvez pas utiliser les [clés d'API Datadog][3] pour configurer la bibliothèque `dd-sdk-ios`, car elles risqueraient d'être exposées côté client dans le bytecode de l'IPA de l'application iOS. 
+[6]: https://cocoapods.org/
 
-   Pour en savoir plus sur la configuration d'un token client, consultez la [documentation dédiée][2].
+{{% /tab %}}
+{{% tab "Carthage" %}}
 
-   {{< site-region region="us" >}}
-   {{< tabs >}}
-   {{% tab "Swift" %}}
-   ```swift
-   Datadog.initialize(
-       appContext: .init(),
-       trackingConsent: trackingConsent,
-       configuration: Datadog.Configuration
-           .builderUsing(clientToken: "<client_token>", environment: "<environment_name>")
-           .set(serviceName: "app-name")
-           .set(endpoint: .us1)
-           .build()
-   )
-   ```
-   {{% /tab %}}
-   {{% tab "Objective-C" %}}
-   ```objective-c
-   DDConfigurationBuilder *builder = [DDConfiguration builderWithClientToken:@"<client_token>"
-                                                               environment:@"<environment_name>"];
-   [builder setWithServiceName:@"app-name"];
-   [builder setWithEndpoint:[DDEndpoint us1]];
+Vous pouvez utiliser [Carthage][7] pour installer `dd-sdk-ios` :
 
-   [DDDatadog initializeWithAppContext:[DDAppContext new]
-                       trackingConsent:trackingConsent
-                       configuration:[builder build]];
-   ```
-   {{% /tab %}}
-   {{< /tabs >}}
-   {{< /site-region >}}
+```
+github "DataDog/dd-sdk-ios"
+```
 
-   {{< site-region region="eu" >}}
-   {{< tabs >}}
-   {{% tab "Swift" %}}
+Dans Xcode, associez les frameworks suivants :
 
-   ```swift
-   Datadog.initialize(
-       appContext: .init(),
-       trackingConsent: trackingConsent,
-       configuration: Datadog.Configuration
-           .builderUsing(clientToken: "<client_token>", environment: "<environment_name>")
-           .set(serviceName: "app-name")
-           .set(endpoint: .eu1)
-           .build()
-   )
-   ```
-   {{% /tab %}}
-   {{% tab "Objective-C" %}}
-   ```objective-c
-   DDConfigurationBuilder *builder = [DDConfiguration builderWithClientToken:@"<client_token>"
-                                                               environment:@"<environment_name>"];
-   [builder setWithServiceName:@"app-name"];
-   [builder setWithEndpoint:[DDEndpoint eu1]];
+```
+DatadogInternal.xcframework
+DatadogCore.xcframework
+DatadogLogs.xcframework
+```
 
-   [DDDatadog initializeWithAppContext:[DDAppContext new]
-                        trackingConsent:trackingConsent
-                        configuration:[builder build]];
-   ```
-   {{% /tab %}}
-   {{< /tabs >}}
-   {{< /site-region >}}
+[7]: https://github.com/Carthage/Carthage
 
-   {{< site-region region="us3" >}}
-   {{< tabs >}}
-   {{% tab "Swift" %}}
+{{% /tab %}}
+{{< /tabs >}}
 
-   ```swift
-   Datadog.initialize(
-       appContext: .init(),
-       trackingConsent: trackingConsent,
-       configuration: Datadog.Configuration
-           .builderUsing(clientToken: "<client_token>", environment: "<environment_name>")
-           .set(serviceName: "app-name")
-           .set(endpoint: .us3)
-           .build()
-   )
-   ```
-   {{% /tab %}}
-   {{% tab "Objective-C" %}}
-   ```objective-c
-   DDConfigurationBuilder *builder = [DDConfiguration builderWithClientToken:@"<client_token>"
-                                                               environment:@"<environment_name>"];
-   [builder setWithServiceName:@"app-name"];
-   [builder setWithEndpoint:[DDEndpoint us3]];
+2. Initialisez la bibliothèque avec le contexte de votre application et votre [jeton client Datadog][2]. Pour des raisons de sécurité, vous devez utiliser un jeton client : vous ne pouvez pas utiliser de [clés d'API Datadog][3] pour configurer la bibliothèque `dd-sdk-ios`, car elles seraient exposées côté client dans le bytecode de l'IPA de l'application iOS.
 
-   [DDDatadog initializeWithAppContext:[DDAppContext new]
-                       trackingConsent:trackingConsent
-                       configuration:[builder build]];
-   ```
-   {{% /tab %}}
-   {{< /tabs >}}
-   {{< /site-region >}}
+Pour plus d'informations sur la configuration d'un jeton client, consultez la [documentation sur le jeton client][2].
 
-   {{< site-region region="us5" >}}
-   {{< tabs >}}
-   {{% tab "Swift" %}}
+{{< site-region region="us" >}}
+{{< tabs >}}
+{{% tab "Swift" %}}
 
-   ```swift
-   Datadog.initialize(
-       appContext: .init(),
-       trackingConsent: trackingConsent,
-       configuration: Datadog.Configuration
-           .builderUsing(clientToken: "<client_token>", environment: "<environment_name>")
-           .set(serviceName: "app-name")
-           .set(endpoint: .us5)
-           .build()
-   )
-   ```
-   {{% /tab %}}
-   {{% tab "Objective-C" %}}
-   ```objective-c
-   DDConfigurationBuilder *builder = [DDConfiguration builderWithClientToken:@"<client_token>"
-                                                               environment:@"<environment_name>"];
-   [builder setWithServiceName:@"app-name"];
-   [builder setWithEndpoint:[DDEndpoint us5]];
+```swift
+import DatadogCore
+import DatadogLogs
 
-   [DDDatadog initializeWithAppContext:[DDAppContext new]
-                       trackingConsent:trackingConsent
-                       configuration:[builder build]];
-   ```
-   {{% /tab %}}
-   {{< /tabs >}}
-   {{< /site-region >}}
+Datadog.initialize(
+	with: Datadog.Configuration(
+		clientToken: "<client token>",
+		env: "<environment>",
+		service: "<service name>"
+	),
+	trackingConsent: trackingConsent
+)
 
-   {{< site-region region="gov" >}}
-   {{< tabs >}}
-   {{% tab "Swift" %}}
+Logs.enable()
+```
+{{% /tab %}}
+{{% tab "Objective-C" %}}
 
-   ```swift
-   Datadog.initialize(
-       appContext: .init(),
-       trackingConsent: trackingConsent,
-       configuration: Datadog.Configuration
-           .builderUsing(clientToken: "<client_token>", environment: "<environment_name>")
-           .set(serviceName: "app-name")
-           .set(endpoint: .us1_fed)
-           .build()
-   )
-   ```
-   {{% /tab %}}
-   {{% tab "Objective-C" %}}
-   ```objective-c
-   DDConfigurationBuilder *builder = [DDConfiguration builderWithClientToken:@"<client_token>"
-                                                               environment:@"<environment_name>"];
-   [builder setWithServiceName:@"app-name"];
-   [builder setWithEndpoint:[DDEndpoint us1_fed]];
+```objective-c
+DDConfiguration *configuration = [[DDConfiguration alloc] initWithClientToken:@"<client token>" env:@"<environment>"];
+configuration.service = @"<service name>";
 
-   [DDDatadog initializeWithAppContext:[DDAppContext new]
-                       trackingConsent:trackingConsent
-                       configuration:[builder build]];
-   ```
-   {{% /tab %}}
-   {{< /tabs >}}
-   {{< /site-region >}}
+[DDDatadog initializeWithConfiguration:configuration
+                       trackingConsent:trackingConsent];
 
-   {{< site-region region="ap1" >}}
-   {{< tabs >}}
-   {{% tab "Swift" %}}
+DDLogsConfiguration *logsConfiguration = [[DDLogsConfiguration alloc] initWithCustomEndpoint:nil];
+[DDLogs enableWith:logsConfiguration];
+```
+{{% /tab %}}
+{{< /tabs >}}
+{{< /site-region >}}
 
-   ```swift
-   Datadog.initialize(
-       appContext: .init(),
-       trackingConsent: trackingConsent,
-       configuration: Datadog.Configuration
-           .builderUsing(clientToken: "<client_token>", environment: "<environment_name>")
-           .set(serviceName: "app-name")
-           .set(endpoint: .ap1)
-           .build()
-   )
-   ```
-   {{% /tab %}}
-   {{% tab "Objective-C" %}}
-   ```objective-c
-   DDConfigurationBuilder *builder = [DDConfiguration builderWithClientToken:@"<client_token>"
-                                                               environment:@"<environment_name>"];
-   [builder setWithServiceName:@"app-name"];
-   [builder setWithEndpoint:[DDEndpoint ap1]];
+{{< site-region region="eu" >}}
+{{< tabs >}}
+{{% tab "Swift" %}}
 
-   [DDDatadog initializeWithAppContext:[DDAppContext new]
-                       trackingConsent:trackingConsent
-                       configuration:[builder build]];
-   ```
-   {{% /tab %}}
-   {{< /tabs >}}
-   {{< /site-region >}}
+```swift
+import DatadogCore
+import DatadogLogs
 
-   Pour répondre aux exigences du RGPD, le SDK nécessite la valeur `trackingConsent` à son initialisation.
-   Voici les différentes valeurs possibles pour `trackingConsent` :
+Datadog.initialize(
+	with: Datadog.Configuration(
+		clientToken: "<client token>",
+		env: "<environment>",
+		site: .eu1,
+		service: "<service name>"
+	),
+	trackingConsent: trackingConsent
+)
 
-   - `.pending` : le SDK commence à recueillir les données et à les regrouper par lots, mais ne les envoie pas à Datadog. Il attend d'obtenir la nouvelle valeur de consentement au suivi pour déterminer ce qu'il doit faire de ces lots de données.
-   - `.granted` : le SDK commence à recueillir les données et les envoie à Datadog.
-   - `.notGranted` : le SDK ne recueille aucune donnée. Les logs, traces et événements RUM ne sont pas envoyés à Datadog.
+Logs.enable()
+```
+{{% /tab %}}
+{{% tab "Objective-C" %}}
 
-   Pour modifier la valeur du consentement au suivi une fois le SDK initialisé, utilisez l'appel d'API `Datadog.set(trackingConsent:)`.
+```objective-c
+DDConfiguration *configuration = [[DDConfiguration alloc] initWithClientToken:@"<client token>" env:@"<environment>"];
+configuration.service = @"<service name>";
+configuration.site = [DDSite eu1];
 
-   Le SDK ajuste son comportement en fonction de la nouvelle valeur. Imaginons qu'elle est actuellement définie sur `.pending` :
+[DDDatadog initializeWithConfiguration:configuration
+                       trackingConsent:trackingConsent];
 
-   - Si la nouvelle valeur est `.granted`, le SDK enverra toutes les données actuelles et futures à Datadog.
-   - Si la nouvelle valeur est `.notGranted`, le SDK effacera toutes les données actuelles et ne recueillera pas les futures données.
+DDLogsConfiguration *logsConfiguration = [[DDLogsConfiguration alloc] initWithCustomEndpoint:nil];
+[DDLogs enableWith:logsConfiguration];
+```
+{{% /tab %}}
+{{< /tabs >}}
+{{< /site-region >}}
 
-   Avant que les données ne soient transmises à Datadog, elles sont stockées en clair dans le répertoire cache (`Library/Caches`) du [sandbox de votre application][6]. Aucune autre application installée sur l'appareil ne peut lire ces données.
+{{< site-region region="us3" >}}
+{{< tabs >}}
+{{% tab "Swift" %}}
 
-   Lors de la création de votre application, activez les logs de développement pour afficher dans la console tous les messages internes du SDK dont la priorité est supérieure ou égale au niveau spécifié.
+```swift
+import DatadogCore
+import DatadogLogs
 
-   {{< tabs >}}
-   {{% tab "Swift" %}}
-   ```swift
-   Datadog.verbosityLevel = .debug
-   ```
-   {{% /tab %}}
-   {{% tab "Objective-C" %}}
-   ```objective-c
-   DDDatadog.verbosityLevel = DDSDKVerbosityLevelDebug;
-   ```
-   {{% /tab %}}
-   {{< /tabs >}}
+Datadog.initialize(
+	with: Datadog.Configuration(
+		clientToken: "<client token>",
+		env: "<environment>",
+		site: .us3,
+		service: "<service name>"
+	),
+	trackingConsent: trackingConsent
+)
 
-3. Configurez le `Logger` :
+Logs.enable()
+```
+{{% /tab %}}
+{{% tab "Objective-C" %}}
 
-    {{< tabs >}}
-    {{% tab "Swift" %}}
-    ```swift
-    let logger = Logger.builder
-        .sendNetworkInfo(true)
-        .printLogsToConsole(true, usingFormat: .shortWith(prefix: "[iOS App] "))
-        .set(datadogReportingThreshold: .info)
-        .build()
-    ```
-    {{% /tab %}}
-    {{% tab "Objective-C" %}}
-    ```objective-c
-    DDLoggerBuilder *builder = [DDLogger builder];
-    [builder sendNetworkInfo:YES];
-    [builder setWithDatadogReportingThreshold:.info];
-    [builder printLogsToConsole:YES];
+```objective-c
+@import DatadogLogs;
 
-    DDLogger *logger = [builder build];
-    ```
-    {{% /tab %}}
-    {{< /tabs >}}
+DDConfiguration *configuration = [[DDConfiguration alloc] initWithClientToken:@"<client token>" env:@"<environment>"];
+configuration.service = @"<service name>";
+configuration.site = [DDSite us3];
 
-4. Envoyez une entrée de log personnalisée directement à Datadog en utilisant l'une des méthodes suivantes :
+[DDDatadog initializeWithConfiguration:configuration
+                       trackingConsent:trackingConsent];
 
-    {{< tabs >}}
-    {{% tab "Swift" %}}
-    ```swift
-    logger.debug("A debug message.")
-    logger.info("Some relevant information?")
-    logger.notice("Have you noticed?")
-    logger.warn("An important warning...")
-    logger.error("An error was met!")
-    logger.critical("Something critical happened!")
-    ```
-    {{% /tab %}}
-    {{% tab "Objective-C" %}}
-    ```objective-c
-    [logger debug:@"A debug message."];
-    [logger info:@"Some relevant information?"];
-    [logger notice:@"Have you noticed?"];
-    [logger warn:@"An important warning..."];
-    [logger error:@"An error was met!"];
-    [logger critical:@"Something critical happened!"];
-    ```
-    {{% /tab %}}
-    {{< /tabs >}}
+DDLogsConfiguration *logsConfiguration = [[DDLogsConfiguration alloc] initWithCustomEndpoint:nil];
+[DDLogs enableWith:logsConfiguration];
+```
+{{% /tab %}}
+{{< /tabs >}}
+{{< /site-region >}}
 
-5. (Facultatif) Fournissez une map d'`attributes` avec votre message de log pour ajouter des attributs au log envoyé. Chaque entrée de la map est ajoutée en tant qu'attribut.
+{{< site-region region="us5" >}}
+{{< tabs >}}
+{{% tab "Swift" %}}
 
-    {{< tabs >}}
-    {{% tab "Swift" %}}
-    ```swift
-    logger.info("Clicked OK", attributes: ["context": "onboarding flow"])
-    ```
-    {{% /tab %}}
-    {{% tab "Objective-C" %}}
-    ```objective-c
-    [logger info:@"Clicked OK" attributes:@{@"context": @"onboarding flow"}];
-    ```
-    {{% /tab %}}
-    {{< /tabs >}}
+```swift
+import DatadogCore
+import DatadogLogs
 
-## Logging avancé
+Datadog.initialize(
+	with: Datadog.Configuration(
+		clientToken: "<client token>",
+		env: "<environment>",
+		site: .us5,
+		service: "<service name>"
+	),
+	trackingConsent: trackingConsent
+)
 
-### Initialisation
+Logs.enable()
+```
+{{% /tab %}}
+{{% tab "Objective-C" %}}
 
-Les méthodes suivantes dans `Logger.Builder` peuvent être utilisées lors de l'initialisation du logger afin d'envoyer des logs à Datadog :
+```objective-c
+@import DatadogLogs;
 
-| Méthode                           | Description                                                                                                                                                                                                                         |
-|----------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `sendNetworkInfo(true)`    | Ajouter des attributs `network.client.*` à tous les logs. Les données loguées par défaut sont les suivantes : `reachability` (`yes`, `no`, `maybe`), `available_interfaces` (`wifi`, `cellular`, etc.), `sim_carrier.name` (par exemple `AT&T - US`), `sim_carrier.technology` (`3G`, `LTE`, etc.) et `sim_carrier.iso_country` (par exemple `US`). |
-| `set(serviceName: "<NOM_SERVICE>")` | Définir `<NOM_SERVICE>` en tant que valeur pour l'[attribut standard][4] `service` joint à tous les logs envoyés à Datadog.                                                                                                                        |
-| `printLogsToConsole(true)`     | Définir ce paramètre sur `true` pour envoyer les logs à la console de debugging.                                                                                                                                                                                         |
-| `sendLogsToDatadog(true)`    | Définir ce paramètre sur `true` pour envoyer les logs à Datadog.                                                                                                                                                                                              |
-| `set(loggerName: "<NOM_LOGGER>")`   | Définir `<NOM_LOGGER>` en tant que valeur pour l'attribut `logger.name` joint à tous les logs envoyés à Datadog.                                                                                                                                   |
-| `build()`                        | Créer une instance de logger avec toutes les options définies.                                                                                                                                                                                   |
+DDConfiguration *configuration = [[DDConfiguration alloc] initWithClientToken:@"<client token>" env:@"<environment>"];
+configuration.service = @"<service name>";
+configuration.site = [DDSite us5];
 
-### Configuration globale
+[DDDatadog initializeWithConfiguration:configuration
+                       trackingConsent:trackingConsent];
 
-Suivez les méthodes ci-dessous pour ajouter ou supprimer les tags et les attributs de tous les logs envoyés par un logger donné.
+DDLogsConfiguration *logsConfiguration = [[DDLogsConfiguration alloc] initWithCustomEndpoint:nil];
+[DDLogs enableWith:logsConfiguration];
+```
+{{% /tab %}}
+{{< /tabs >}}
+{{< /site-region >}}
 
-#### Tags globaux
+{{< site-region region="gov" >}}
+{{< tabs >}}
+{{% tab "Swift" %}}
 
-##### Ajouter des tags
+```swift
+import DatadogCore
+import DatadogLogs
 
-Utilisez la méthode `addTag(withKey:value:)` pour ajouter des tags à tous les logs envoyés par un logger spécifique :
+Datadog.initialize(
+	with: Datadog.Configuration(
+		clientToken: "<client token>",
+		env: "<environment>",
+		site: .us1_fed,
+		service: "<service name>"
+	),
+	trackingConsent: trackingConsent
+)
+
+Logs.enable()
+```
+{{% /tab %}}
+{{% tab "Objective-C" %}}
+
+```objective-c
+@import DatadogLogs;
+
+DDConfiguration *configuration = [[DDConfiguration alloc] initWithClientToken:@"<client token>" env:@"<environment>"];
+configuration.service = @"<service name>";
+configuration.site = [DDSite us1_fed];
+
+[DDDatadog initializeWithConfiguration:configuration
+                       trackingConsent:trackingConsent];
+
+DDLogsConfiguration *logsConfiguration = [[DDLogsConfiguration alloc] initWithCustomEndpoint:nil];
+[DDLogs enableWith:logsConfiguration];
+```
+{{% /tab %}}
+{{< /tabs >}}
+{{< /site-region >}}
+
+{{< site-region region="gov2" >}}
+{{< tabs >}}
+{{% tab "Swift" %}}
+
+```swift
+import DatadogCore
+import DatadogLogs
+
+Datadog.initialize(
+	with: Datadog.Configuration(
+		clientToken: "<client token>",
+		env: "<environment>",
+		site: .us2_fed,
+		service: "<service name>"
+	),
+	trackingConsent: trackingConsent
+)
+
+Logs.enable()
+```
+{{% /tab %}}
+{{% tab "Objective-C" %}}
+
+```objective-c
+@import DatadogLogs;
+
+DDConfiguration *configuration = [[DDConfiguration alloc] initWithClientToken:@"<client token>" env:@"<environment>"];
+configuration.service = @"<service name>";
+configuration.site = [DDSite us2_fed];
+
+[DDDatadog initializeWithConfiguration:configuration
+                       trackingConsent:trackingConsent];
+
+DDLogsConfiguration *logsConfiguration = [[DDLogsConfiguration alloc] initWithCustomEndpoint:nil];
+[DDLogs enableWith:logsConfiguration];
+```
+{{% /tab %}}
+{{< /tabs >}}
+{{< /site-region >}}
+
+{{< site-region region="ap1" >}}
+{{< tabs >}}
+{{% tab "Swift" %}}
+
+```swift
+import DatadogCore
+import DatadogLogs
+
+Datadog.initialize(
+	with: Datadog.Configuration(
+		clientToken: "<client token>",
+		env: "<environment>",
+		site: .ap1,
+		service: "<service name>"
+	),
+	trackingConsent: trackingConsent
+)
+
+Logs.enable()
+```
+{{% /tab %}}
+{{% tab "Objective-C" %}}
+
+```objective-c
+@import DatadogLogs;
+
+DDConfiguration *configuration = [[DDConfiguration alloc] initWithClientToken:@"<client token>" env:@"<environment>"];
+configuration.service = @"<service name>";
+configuration.site = [DDSite ap1];
+
+[DDDatadog initializeWithConfiguration:configuration
+                       trackingConsent:trackingConsent];
+
+DDLogsConfiguration *logsConfiguration = [[DDLogsConfiguration alloc] initWithCustomEndpoint:nil];
+[DDLogs enableWith:logsConfiguration];
+```
+{{% /tab %}}
+{{< /tabs >}}
+{{< /site-region >}}
+
+{{< site-region region="ap2" >}}
+{{< tabs >}}
+{{% tab "Swift" %}}
+
+```swift
+import DatadogCore
+import DatadogLogs
+
+Datadog.initialize(
+	with: Datadog.Configuration(
+		clientToken: "<client token>",
+		env: "<environment>",
+		site: .ap2,
+		service: "<service name>"
+	),
+	trackingConsent: trackingConsent
+)
+
+Logs.enable()
+```
+{{% /tab %}}
+{{% tab "Objective-C" %}}
+
+```objective-c
+@import DatadogLogs;
+
+DDConfiguration *configuration = [[DDConfiguration alloc] initWithClientToken:@"<client token>" env:@"<environment>"];
+configuration.service = @"<service name>";
+configuration.site = [DDSite ap2];
+
+[DDDatadog initializeWithConfiguration:configuration
+                       trackingConsent:trackingConsent];
+
+DDLogsConfiguration *logsConfiguration = [[DDLogsConfiguration alloc] initWithCustomEndpoint:nil];
+[DDLogs enableWith:logsConfiguration];
+```
+{{% /tab %}}
+{{< /tabs >}}
+{{< /site-region >}}
+
+{{< site-region region="uk1" >}}
+{{< tabs >}}
+{{% tab "Swift" %}}
+
+```swift
+import DatadogCore
+import DatadogLogs
+
+Datadog.initialize(
+	with: Datadog.Configuration(
+		clientToken: "<client token>",
+		env: "<environment>",
+		site: .uk1,
+		service: "<service name>"
+	),
+	trackingConsent: trackingConsent
+)
+
+Logs.enable()
+```
+{{% /tab %}}
+{{% tab "Objective-C" %}}
+
+```objective-c
+@import DatadogLogs;
+
+DDConfiguration *configuration = [[DDConfiguration alloc] initWithClientToken:@"<client token>" env:@"<environment>"];
+configuration.service = @"<service name>";
+configuration.site = [DDSite uk1];
+
+[DDDatadog initializeWithConfiguration:configuration
+                       trackingConsent:trackingConsent];
+
+DDLogsConfiguration *logsConfiguration = [[DDLogsConfiguration alloc] initWithCustomEndpoint:nil];
+[DDLogs enableWith:logsConfiguration];
+```
+{{% /tab %}}
+{{< /tabs >}}
+{{< /site-region >}}
+
+Pour être conforme au RGPD, le SDK nécessite la valeur `trackingConsent` lors de l'initialisation.
+Le `trackingConsent` peut prendre l'une des valeurs suivantes :
+
+- `.pending` : le SDK commence à collecter et à regrouper les données, mais ne les envoie pas à Datadog. Le SDK attend la nouvelle valeur de consentement de suivi pour décider quoi faire des données regroupées.
+- `.granted` : le SDK commence à collecter les données et les envoie à Datadog.
+- `.notGranted` : le SDK ne collecte aucune donnée : les logs, les traces et les événements RUM ne sont pas envoyés à Datadog.
+
+Pour modifier la valeur de consentement de suivi après l'initialisation du SDK, utilisez l'appel d'API `Datadog.set(trackingConsent:)`.
+
+Le SDK modifie son comportement en fonction de la nouvelle valeur. Par exemple, si le consentement de suivi actuel est `.pending` :
+
+- Si la valeur est remplacée par `.granted`, le SDK envoie toutes les données actuelles et futures à Datadog ;
+- Si la valeur est remplacée par `.notGranted`, le SDK efface toutes les données actuelles et cesse de collecter toute donnée future.
+
+Avant que les données ne soient envoyées à Datadog, elles sont stockées en texte clair dans le répertoire de cache (`Library/Caches`) de votre [bac à sable d'application][6]. Le répertoire de cache ne peut être lu par aucune autre application installée sur l'appareil.
+
+Lorsque vous développez votre application, activez les logs de développement pour consigner dans la console tous les messages internes du SDK dont la priorité est égale ou supérieure au niveau indiqué.
 
 {{< tabs >}}
 {{% tab "Swift" %}}
+
 ```swift
-// Ajouter un tag build_configuration:debug
+Datadog.verbosityLevel = .debug
+```
+{{% /tab %}}
+{{% tab "Objective-C" %}}
+
+```objective-c
+DDDatadog.verbosityLevel = DDSDKVerbosityLevelDebug;
+```
+{{% /tab %}}
+{{< /tabs >}}
+
+3. Configurez le `Logger` : <br>
+**Remarque** : vous devez créer le logger *après* avoir appelé `Logs.enable()`.
+
+{{< tabs >}}
+{{% tab "Swift" %}}
+
+```swift
+let logger = Logger.create(
+	with: Logger.Configuration(
+		name: "<logger name>",
+		networkInfoEnabled: true,
+		remoteLogThreshold: .info,
+		consoleLogFormat: .shortWith(prefix: "[iOS App] ")
+	)
+)
+```
+{{% /tab %}}
+{{% tab "Objective-C" %}}
+
+```objective-c
+DDLoggerConfiguration *configuration = [[DDLoggerConfiguration alloc] init];
+configuration.networkInfoEnabled = YES;
+configuration.remoteLogThreshold = [DDLogLevel info];
+configuration.printLogsToConsole = YES;
+
+DDLogger *logger = [DDLogger createWithConfiguration:configuration];
+```
+{{% /tab %}}
+{{< /tabs >}}
+
+4. Envoyez une entrée de log personnalisée directement à Datadog avec l'une des méthodes suivantes :
+
+{{< tabs >}}
+{{% tab "Swift" %}}
+
+```swift
+logger.debug("A debug message.")
+logger.info("Some relevant information?")
+logger.notice("Have you noticed?")
+logger.warn("An important warning…")
+logger.error("An error was met!")
+logger.critical("Something critical happened!")
+```
+{{% /tab %}}
+{{% tab "Objective-C" %}}
+
+```objective-c
+[logger debug:@"A debug message."];
+[logger info:@"Some relevant information?"];
+[logger notice:@"Have you noticed?"];
+[logger warn:@"An important warning…"];
+[logger error:@"An error was met!"];
+[logger critical:@"Something critical happened!"];
+```
+{{% /tab %}}
+{{< /tabs >}}
+
+**Remarque :** pour ajouter un log iOS personnalisé à une vue RUM nouvellement créée, associez-le à cette vue à l'aide de la méthode `viewDidAppear`. Si le log est appliqué avant que `viewDidAppear` ne se produise, par exemple à `viewDidLoad`, le log est appliqué à la vue RUM précédente, qui est encore techniquement la vue active.
+
+5. (Facultatif) Fournissez une carte de `attributes` avec votre message de log pour ajouter des attributs au log émis. Chaque entrée de la carte est ajoutée en tant qu'attribut.
+
+{{< tabs >}}
+{{% tab "Swift" %}}
+
+```swift
+logger.info("Clicked OK", attributes: ["context": "onboarding flow"])
+```
+{{% /tab %}}
+{{% tab "Objective-C" %}}
+
+```objective-c
+[logger info:@"Clicked OK" attributes:@{@"context": @"onboarding flow"}];
+```
+{{% /tab %}}
+{{< /tabs >}}
+
+## Journalisation avancée {#advanced-logging}
+
+### Initialisation {#initialization}
+
+Les méthodes suivantes dans `Logger.Configuration` peuvent être utilisées lors de l'initialisation du logger pour envoyer des logs à Datadog :
+
+| Méthode | Description |
+|---|---|
+| `Logger.Configuration.networkInfoEnabled` | Ajoutez des attributs `network.client.*` à tous les logs. Les données journalisées par défaut sont : `reachability` (`yes`, `no`, `maybe`), `available_interfaces` (`wifi`, `cellular` et d'autres), `sim_carrier.name` (par exemple : `AT&T - US`), `sim_carrier.technology` (`3G`, `LTE` et d'autres) et `sim_carrier.iso_country` (par exemple : `US`). |
+| `Logger.Configuration.service` | Définissez la valeur de `service`, l'[attribut standard][4] associé à tous les logs envoyés à Datadog. |
+| `Logger.Configuration.consoleLogFormat` | Envoyez les logs à la console du débogueur. |
+| `Logger.Configuration.remoteSampleRate` | Définissez le taux d'échantillonnage des logs envoyés à Datadog. |
+| `Logger.Configuration.name` | Définissez la valeur de l'attribut `logger.name` joint à tous les logs envoyés à Datadog. |
+
+### Configuration globale {#global-configuration}
+
+Utilisez les méthodes ci-dessous pour ajouter ou supprimer des tags et des attributs à tous les logs envoyés par un logger donné.
+
+#### Tags globaux {#global-tags}
+
+##### Ajouter des tags {#add-tags}
+
+Utilisez la méthode `addTag(withKey:value:)` pour ajouter des tags à tous les logs envoyés par un logger spécifique :
+
+{{< tabs >}}
+{{% tab "Swift" %}}
+
+```swift
+// This adds a tag "build_configuration:debug"
 logger.addTag(withKey: "build_configuration", value: "debug")
 ```
 {{% /tab %}}
 {{% tab "Objective-C" %}}
+
 ```objective-c
 [logger addTagWithKey:@"build_configuration" value:@"debug"];
 ```
 {{% /tab %}}
 {{< /tabs >}}
 
-`<VALEUR_TAG>` doit être une `chaîne`.
+Le `<TAG_VALUE>` doit être un `String`.
 
-##### Supprimer des tags
+##### Supprimer des tags {#remove-tags}
 
-Utilisez la méthode `removeTag(withKey:)` pour supprimer des tags de tous les logs envoyés par un logger spécifique :
+Utilisez la méthode `removeTag(withKey:)` pour supprimer des tags de tous les logs envoyés par un logger spécifique :
 
 {{< tabs >}}
 {{% tab "Swift" %}}
+
 ```swift
-// Supprimer tous les tags commençant par build_configuration
+// This removes any tag starting with "build_configuration"
 logger.removeTag(withKey: "build_configuration")
 ```
 {{% /tab %}}
 {{% tab "Objective-C" %}}
+
 ```objective-c
 [logger removeTagWithKey:@"build_configuration"];
 ```
 {{% /tab %}}
 {{< /tabs >}}
 
-Pour en savoir plus, consultez la section [Débuter avec les tags][5].
+Pour plus d'informations, consultez [Débuter avec les tags][5].
 
-#### Attributs globaux
+#### Attributs globaux {#global-attributes}
 
-##### Ajouter des attributs
+##### Ajouter des attributs {#add-attributes}
 
 Par défaut, les attributs suivants sont ajoutés à tous les logs envoyés par un logger :
 
-* `http.useragent` et ses propriétés extraites `device` et `OS`
+* `http.useragent` et ses propriétés `device` et `OS` extraites
 * `network.client.ip` et ses propriétés géographiques extraites (`country`, `city`)
-* `logger.version`, la version du SDK Datadog
+* `logger.version`, version du SDK Datadog
 * `logger.thread_name`, (`main`, `background`)
-* `version`, la version de l'application du client extraite de `Info.plist`
+* `version`, version de l'application du client extraite de `Info.plist`
 * `environment`, le nom de l'environnement utilisé pour initialiser le SDK
 
-Utilisez la méthode `addAttribute(forKey:value:)` pour ajouter un attribut personnalisé à tous les logs envoyés par un logger spécifique :
+Utilisez la méthode `addAttribute(forKey:value:)` pour ajouter un attribut personnalisé à tous les logs envoyés par un logger spécifique :
 
 {{< tabs >}}
 {{% tab "Swift" %}}
+
 ```swift
-// Ajouter un attribut device-model avec une valeur sous forme de chaîne
+// This adds an attribute "device-model" with a string value for this logger instance.
 logger.addAttribute(forKey: "device-model", value: UIDevice.current.model)
 ```
 {{% /tab %}}
 {{% tab "Objective-C" %}}
+
 ```objective-c
 [logger addAttributeForKey:@"device-model" value:UIDevice.currentDevice.model];
 ```
 {{% /tab %}}
 {{< /tabs >}}
 
-`<VALEUR_ATTRIBUT>` peut être n'importe quelle valeur de type `encodable` (`chaîne`, `date`, modèle de données `codable` personnalisé, etc.)
-
-##### Supprimer des attributs
-
-Utilisez la méthode `removeAttribute(forKey:)` pour supprimer un attribut personnalisé de tous les logs envoyés par un logger spécifique :
+Les attributs peuvent être ajoutés globalement à toutes les instances de Logs (par exemple : nom du service, environnement) à l'aide de :
 
 {{< tabs >}}
 {{% tab "Swift" %}}
+
 ```swift
-// Supprimer l'attribut "device-model" de tous les prochains logs envoyés.
+// This adds an attribute "device-model" with a string value in all Logs instances.
+Logs.addAttribute(forKey: "device-model", value: UIDevice.current.model)
+```
+{{% /tab %}}
+{{% tab "Objective-C" %}}
+
+```objective-c
+[Logs addAttributeForKey:@"device-model" value:UIDevice.currentDevice.model];
+```
+{{% /tab %}}
+{{< /tabs >}}
+
+Le `<ATTRIBUTE_VALUE>` peut être toute valeur conforme à `Encodable`, comme `String`, `Date` ou un modèle de données `Codable` personnalisé, entre autres.
+
+##### Supprimer des attributs {#remove-attributes}
+
+Utilisez la méthode `removeAttribute(forKey:)` pour supprimer un attribut personnalisé de tous les logs envoyés par un logger spécifique :
+
+{{< tabs >}}
+{{% tab "Swift" %}}
+
+```swift
+// This removes the attribute "device-model" from all further logs sent from this logger instance.
 logger.removeAttribute(forKey: "device-model")
 ```
 {{% /tab %}}
 {{% tab "Objective-C" %}}
+
 ```objective-c
 [logger removeAttributeForKey:@"device-model"];
 ```
 {{% /tab %}}
 {{< /tabs >}}
 
-## Pour aller plus loin
+Pour supprimer un attribut global de toutes les instances de Logs :
+
+{{< tabs >}}
+{{% tab "Swift" %}}
+
+```swift
+// This removes the attribute "device-model" from all further logs sent from all logger instances.
+Logs.removeAttribute(forKey: "device-model")
+```
+{{% /tab %}}
+{{% tab "Objective-C" %}}
+
+```objective-c
+[Logs removeAttributeForKey:@"device-model"];
+```
+{{% /tab %}}
+{{< /tabs >}}
+
+## Pour aller plus loin {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
@@ -459,3 +706,4 @@ logger.removeAttribute(forKey: "device-model")
 [4]: /fr/logs/processing/attributes_naming_convention/
 [5]: /fr/getting_started/tagging/
 [6]: https://support.apple.com/guide/security/security-of-runtime-process-sec15bfe098e/web
+[8]: /fr/real_user_monitoring/setup/install/?platform=ios#supported-versions

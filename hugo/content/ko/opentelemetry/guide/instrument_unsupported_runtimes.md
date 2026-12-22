@@ -1,17 +1,17 @@
 ---
 further_reading:
 - link: /opentelemetry/compatibility/
-  tag: 설명서
+  tag: Documentation
   text: Datadog과 OpenTelemetry 호환성
-- link: /opentelemetry/setup/ddot_collector/custom_components
-  tag: 설명서
+- link: /opentelemetry/setup/agent/custom_components
+  tag: Documentation
   text: Agent의 Collector에 구성 요소 추가
 - link: /opentelemetry/instrument/
-  tag: 설명서
+  tag: Documentation
   text: OpenTelemetry를 사용하여 애플리케이션 계측
 title: OpenTelemetry를 사용하여 지원되지 않는 런타임 계측
 ---
-## 개요 {#overview}
+## Overview {#overview}
 
 애플리케이션의 런타임이 [Datadog SDK][1]에서 기본적으로 지원되지 않는 경우, OpenTelemetry SDK를 사용하여 Datadog으로 텔레메트리를 보낼 수 있습니다. 이 접근 방식을 사용하면 기본 런타임 지원을 기다릴 필요 없이 트레이스와 메트릭을 얻을 수 있습니다.
 
@@ -172,7 +172,7 @@ export function startServer() {
 - **Bun 네이티브 API**: `Bun.serve()`, `bun:sqlite` 및 네이티브 파일 I/O API와 같은 내장 Bun API는 자동으로 계측되지 않습니다. 예시는 [Bun 네이티브 API에 대한 수동 계측 추가](#add-manual-instrumentation-for-bun-native-apis)를 참조하세요.
 - **라이브러리 호환성**: 모든 Node.js 계측 라이브러리가 Bun에서 작동한다고 보장할 수는 없습니다. 특정 종속성을 테스트하고 `getNodeAutoInstrumentations()`에 구성 옵션을 전달하여 오류를 일으키는 계측을 비활성화합니다. `@opentelemetry/instrumentation-fs` 패키지는 일반적인 문제 발생 원인이므로 위의 예시 구성에서는 비활성화되어 있습니다.
 
-## 추가 자료 {#further-reading}
+## Further reading {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 

@@ -29,7 +29,8 @@ title: 메트릭 가이드
     {{< nextlink href="metrics/metrics-without-limits/" >}}Metrics Without Limits™ - Metrics without Limits™를 사용하여 사용자 지정 메트릭 볼륨과 비용을 제어하는 방법 알아보기 {{< /nextlink >}}
     {{< nextlink href="metrics/guide/custom_metrics_governance" >}}Custom Metrics 거버넌스 모범 사례 - 사용량을 파악하고 가장 큰 비용 유발 요인을 줄이기 위한 조치 방법 이해하기{{< /nextlink >}}
     {{< nextlink href="metrics/guide/dynamic_quotas" >}}메트릭에 대한 동적 할당량{{< /nextlink >}}
-    {{< nextlink href="metrics/guide/agent-filtering-for-custom-metrics/" >}}Custom Metrics에 대한 Agent 측 필터링{{< /nextlink >}}
-    {{< nextlink href="metrics/guide/tag-indexing-rules/" >}}태그 인덱싱 규칙{{< /nextlink >}}
+    {{< nextlink href="metrics/guide/filtering-for-custom-metrics/" >}}Custom Metrics에 대한 필터링{{< /nextlink >}}
+    {{< nextlink href="metrics/guide/agent-side-tag-aggregation/" >}}Agent 측 태그 집계{{< /nextlink >}}
+    {{< nextlink href="metrics/guide/tag-indexing-rules/" >}}Tag Indexing Rules{{< /nextlink >}}
     {{< nextlink href="metrics/guide/metric_name_pricing_experience" >}}Metric Name 요금제를 위한 Metrics Experience 변경 사항{{< /nextlink >}}
 {{< /whatsnext >}}

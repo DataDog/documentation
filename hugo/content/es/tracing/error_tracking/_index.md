@@ -18,6 +18,9 @@ further_reading:
 - link: /monitors/types/error_tracking/
   tag: Documentación
   text: Cree un monitor de Error Tracking
+- link: https://learn.datadoghq.com/courses/apm-error-tracking-bits-code
+  tag: Centro de aprendizaje
+  text: APM Error Tracking con Bits Code
 title: Error Tracking para servicios de backend
 ---
 ## Descripción general {#overview}
@@ -34,7 +37,7 @@ Opcionalmente, para ver fragmentos de código en sus trazas de pila, configure l
 
 {{< img src="tracing/error_tracking/inline_code_snippet_2.png" alt="Un fragmento de código en línea en una traza de pila" style="width:70%;" >}}
 
-Para comenzar a configurar su repositorio, consulte la [documentación de integración de código fuente][6].
+Para comenzar a configurar su repositorio, consulte la [documentación de Source Code Integration][6].
 
 ## Utilice atributos de tramo para realizar el seguimiento de tramos de error {#use-span-attributes-to-track-error-spans}
 

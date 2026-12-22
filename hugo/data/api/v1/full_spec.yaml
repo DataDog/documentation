@@ -5949,16 +5949,19 @@ components:
           description: The percent of CPU used (everything but idle).
           example: 99.0
           format: double
+          nullable: true
           type: number
         iowait:
           description: The percent of CPU spent waiting on the IO (not reported for all platforms).
           example: 3.2
           format: double
+          nullable: true
           type: number
         load:
           description: The system load over the last 15 minutes.
           example: 0.5
           format: double
+          nullable: true
           type: number
       type: object
     HostMuteResponse:
@@ -10195,6 +10198,14 @@ components:
           type: number
         model_bounds_override:
           $ref: "#/components/schemas/MonitorFormulaAndFunctionDataQualityModelBoundsOverride"
+        model_instructions:
+          description: |-
+            Monitor-specific context and instructions that tell the anomaly alert judge which
+            patterns or conditions should not trigger alerts. Values longer than
+            2,000 bytes are truncated on a UTF-8 character boundary.
+          example: "Ignore expected weekend volume drops."
+          maxLength: 2000
+          type: string
       type: object
     MonitorFormulaAndFunctionDataQualityModelTypeOverride:
       description: Override for the model type used in anomaly detection.
@@ -11378,7 +11389,7 @@ components:
           format: double
           type: number
         critical_query:
-          description: Query evaluated as a dynamic `CRITICAL` threshold. Only supported on metric monitors with a formula query and options['variables']. Cannot be combined with static thresholds. This field is in preview.
+          description: Query evaluated as a dynamic `CRITICAL` threshold. Only supported on metric monitors with a formula query and options['variables']. Cannot be combined with static thresholds.
           example: 'formula("2 * query1").rollup("avg").last("6mo")'
           type: string
         critical_recovery:
@@ -11387,7 +11398,7 @@ components:
           nullable: true
           type: number
         critical_recovery_query:
-          description: Query evaluated as a dynamic `CRITICAL` recovery threshold. Only supported on metric monitors with a formula query and options['variables']. Cannot be combined with static thresholds. This field is in preview.
+          description: Query evaluated as a dynamic `CRITICAL` recovery threshold. Only supported on metric monitors with a formula query and options['variables']. Cannot be combined with static thresholds.
           example: 'formula("1.5 * query1").rollup("avg").last("3mo")'
           type: string
         ok:
@@ -20399,20 +20410,20 @@ components:
       properties:
         from_ts:
           description: Timestamp in seconds (Unix epoch) for the start of uptime.
-          example: 0
+          example: 1797292800
           format: int64
           type: integer
         public_ids:
-          description: An array of Synthetic test IDs you want uptimes for.
-          example: []
+          description: At least one Synthetic test public ID.
+          example: ["abc-def-234"]
           items:
             description: A Synthetic test ID.
-            example: "abc-def-123"
+            example: "abc-def-234"
             type: string
           type: array
         to_ts:
           description: Timestamp in seconds (Unix epoch) for the end of uptime.
-          example: 0
+          example: 1797379200
           format: int64
           type: integer
       required:
@@ -21212,6 +21223,13 @@ components:
         - test
       example: replace
       type: string
+      x-enum-descriptions:
+        - Add a value at the specified path.
+        - Remove the value at the specified path.
+        - Replace the value at the specified path.
+        - "`move` is unsupported by this endpoint. Retained for SDK compatibility."
+        - "`copy` is unsupported by this endpoint. Retained for SDK compatibility."
+        - Verify that the value at the specified path matches the supplied value.
       x-enum-varnames:
         - ADD
         - REMOVE
@@ -36752,7 +36770,6 @@ paths:
 
         To use a dynamic threshold on a metric monitor with a formula query, replace `#` with the `threshold` keyword
         (for example, `... > threshold`) and provide the threshold as a query via `critical_query` on `options.thresholds`.
-        This feature is in preview.
 
         If you are using the `_change_` or `_pct_change_` time aggregator, instead use `change_aggr(time_aggr(time_window),
         timeshift):space_aggr:metric{tags} [by {key}] operator #` with:
@@ -38771,7 +38788,7 @@ paths:
     get:
       deprecated: true
       description: |-
-        **Note**: This endpoint is deprecated. Use `/api/v2/metrics` instead.
+        **Note**: This endpoint is deprecated. Use `/api/v2/metrics` with `filter[metrics.id]` instead.
 
         Search for metrics from the last 24 hours in Datadog.
       operationId: ListMetrics
@@ -41170,8 +41187,12 @@ paths:
           - synthetics_read
     put:
       description: |-
-        Update the configuration of a saved Synthetic API test. To change
-        specific fields, use the Patch a Synthetic test endpoint.
+        Save and return the updated configuration of a Synthetic API test.
+        Include all required configuration fields, even if they are unchanged.
+        To change specific fields, use the Patch a Synthetic test endpoint.
+
+        To accept several HTTP status codes, use a `statusCode` assertion with
+        `matches` and a string pattern.
       operationId: UpdateAPITest
       parameters:
         - description: The public ID of the test to get details from.
@@ -41184,7 +41205,31 @@ paths:
         content:
           application/json:
             examples:
+              accept-http-2xx:
+                summary: Accept any HTTP 2xx response
+                value:
+                  config:
+                    assertions:
+                      - operator: matches
+                        target: "^2[0-9]{2}$"
+                        type: statusCode
+                    request:
+                      method: GET
+                      url: "https://example.com"
+                  locations:
+                    - "aws:eu-west-3"
+                  message: Notification message
+                  name: Example API test
+                  options:
+                    min_failure_duration: 0
+                    min_location_failed: 1
+                    tick_every: 60
+                  subtype: http
+                  tags:
+                    - "env:production"
+                  type: api
               default:
+                summary: Accept only HTTP 200
                 value:
                   config:
                     assertions:
@@ -41202,7 +41247,6 @@ paths:
                     min_failure_duration: 0
                     min_location_failed: 1
                     tick_every: 60
-                  status: live
                   subtype: http
                   tags:
                     - "env:production"
@@ -41279,10 +41323,13 @@ paths:
   /api/v1/synthetics/tests/browser:
     post:
       description: |-
-        Create a Synthetic browser test. Set `status` to `paused` to create the
-        test without enabling scheduled runs. If you omit `status`, it defaults
-        to `live`. To verify a paused test, use the Trigger Synthetic tests endpoint
-        before enabling scheduled runs.
+        Create a Synthetic browser test and return its configuration. Each step's
+        `type` determines which fields it accepts in `params`.
+
+        Set `status` to `paused` to create the test without enabling scheduled
+        runs. If you omit `status`, it defaults to `live`. To verify a paused
+        test, pass the returned `public_id` to the Trigger Synthetic tests
+        endpoint before enabling scheduled runs.
       operationId: CreateSyntheticsBrowserTest
       requestBody:
         content:
@@ -41312,6 +41359,62 @@ paths:
                       type: assertCurrentUrl
                   tags:
                     - "env:production"
+                  type: browser
+              press-control-a:
+                summary: Press Control+A
+                value:
+                  config:
+                    assertions: []
+                    request:
+                      method: GET
+                      url: "https://example.com"
+                  locations:
+                    - "aws:eu-central-1"
+                  message: ""
+                  name: Browser keyboard shortcut example
+                  options:
+                    device_ids:
+                      - chrome.laptop_large
+                    tick_every: 1800
+                  status: paused
+                  steps:
+                    - name: Press Control+A
+                      params:
+                        modifiers:
+                          - Control
+                        value: a
+                      type: pressKey
+                  type: browser
+              upload-inline-csv:
+                summary: Upload an inline CSV using a CSS locator
+                value:
+                  config:
+                    assertions: []
+                    request:
+                      method: GET
+                      url: "https://example.com"
+                  locations:
+                    - "aws:eu-central-1"
+                  message: ""
+                  name: Browser file upload example
+                  options:
+                    device_ids:
+                      - chrome.laptop_large
+                    tick_every: 1800
+                  status: paused
+                  steps:
+                    - name: Upload sample CSV
+                      params:
+                        element:
+                          userLocator:
+                            failTestOnCannotLocate: true
+                            values:
+                              - type: css
+                                value: "input[type=file]"
+                        files:
+                          - content: bmFtZSx2YWx1ZQpzYW1wbGUsMQo=
+                            name: sample.csv
+                      type: uploadFiles
                   type: browser
             schema:
               $ref: "#/components/schemas/SyntheticsBrowserTest"
@@ -41453,8 +41556,13 @@ paths:
           - synthetics_read
     put:
       description: |-
-        Update the configuration of a saved Synthetic browser test. To change
-        specific fields, use the Patch a Synthetic test endpoint.
+        Save and return the updated configuration of a Synthetic browser test.
+        Include all required configuration fields, even if they are unchanged.
+        To change specific fields, use the Patch a Synthetic test endpoint.
+
+        Omit `steps` to keep the current steps. If you include `steps`, send
+        the full list of steps you want to save. Send `steps: []` to clear all
+        steps.
       operationId: UpdateBrowserTest
       parameters:
         - description: The public ID of the test to edit.
@@ -41468,6 +41576,26 @@ paths:
           application/json:
             examples:
               default:
+                summary: Change the run interval and preserve recorded steps
+                value:
+                  config:
+                    assertions: []
+                    request:
+                      method: GET
+                      url: "https://example.com"
+                  locations:
+                    - "aws:eu-west-3"
+                  message: ""
+                  name: Example browser test
+                  options:
+                    device_ids:
+                      - chrome.laptop_large
+                    tick_every: 1800
+                  tags:
+                    - "env:production"
+                  type: browser
+              replace-steps:
+                summary: Update configuration and replace browser steps
                 value:
                   config:
                     assertions: []
@@ -41482,7 +41610,6 @@ paths:
                     device_ids:
                       - chrome.laptop_large
                     tick_every: 3600
-                  status: live
                   steps:
                     - name: Check current URL
                       params:
@@ -42285,18 +42412,22 @@ paths:
           - synthetics_write
   /api/v1/synthetics/tests/uptimes:
     post:
-      description: Fetch uptime for multiple Synthetic tests by ID.
+      description: |-
+        Return uptime for one or more Synthetic test public IDs. The start must
+        be within the last 460 days and earlier than the end. The end cannot
+        fall on a future UTC date. Each request can span up to 365 days.
       operationId: FetchUptimes
       requestBody:
         content:
           application/json:
             examples:
               default:
+                summary: Fetch uptime for a one-day window
                 value:
-                  from_ts: 1726041488
+                  from_ts: 1797292800
                   public_ids:
-                    - "abc-def-123"
-                  to_ts: 1726127888
+                    - "abc-def-234"
+                  to_ts: 1797379200
             schema:
               $ref: "#/components/schemas/SyntheticsFetchUptimesPayload"
         description: Public ID list of the Synthetic tests and timeframe.
@@ -42308,15 +42439,15 @@ paths:
               examples:
                 default:
                   value:
-                    - from_ts: 1726041488
+                    - from_ts: 1797292800
                       overall:
                         group: "name"
                         history:
-                          - [1726041488, 0]
+                          - [1797292800, 0]
                         span_precision: 2.0
                         uptime: 99.99
-                      public_id: abc-def-123
-                      to_ts: 1726127888
+                      public_id: abc-def-234
+                      to_ts: 1797379200
               schema:
                 items:
                   $ref: "#/components/schemas/SyntheticsTestUptime"
@@ -42413,7 +42544,21 @@ paths:
           - synthetics_read
     patch:
       description: |-
-        Apply JSON Patch operations to specific fields of a saved Synthetic test.
+        Update and return a saved Synthetic test using JSON Patch.
+        Send a `data` array of operations. Each operation requires `op` and
+        `path`. Use `add`, `remove`, `replace`, or `test`.
+
+        In patch paths, use field names exactly as they appear in the API JSON,
+        even when the SDK uses a different name. For example, use
+        `/options/tick_every` for the run interval, even if the SDK exposes it
+        as `tickEvery`. Use `/config/configVariables` for a Synthetic API test's
+        variables.
+
+        To pause or resume scheduled runs without changing other fields, use the
+        Pause or start a test endpoint. To change the run interval and resume
+        scheduled runs in one request, replace `/options/tick_every` and set
+        `/status` to `live` in the same `data` array.
+
         Before editing an assertion or step by array index, retrieve the current
         test configuration to identify the entry you want to change.
       operationId: PatchTest
@@ -42428,6 +42573,13 @@ paths:
         content:
           application/json:
             examples:
+              change-run-interval:
+                summary: Change the run interval to 1800 seconds
+                value:
+                  data:
+                    - op: replace
+                      path: /options/tick_every
+                      value: 1800
               default:
                 summary: Rename a test
                 value:
@@ -42443,7 +42595,7 @@ paths:
                       path: /config/assertions/0
             schema:
               $ref: "#/components/schemas/SyntheticsPatchTestBody"
-        description: "[JSON Patch](https://jsonpatch.com/) compliant list of operations"
+        description: An object containing a `data` array of [JSON Patch](https://jsonpatch.com/) operations.
         required: true
       responses:
         "200":

@@ -15,11 +15,11 @@ further_reading:
   text: Experiencia de Plan & Usage para partners
 title: Customer Contracts
 ---
-La página [Customer Contracts][1] ofrece a los socios de Datadog una visualización única de su cartera de contratos de cliente final, incluidos los ingresos recurrentes, las fechas de renovación, las facturas y el estado de visibilidad de costos. Los mosaicos de resumen en la parte superior de la página muestran cuántos contratos están próximos a renovarse, cuántos clientes necesitan que se ingresen las tarifas antes de que puedan usar las funciones de visibilidad de costos, y la cantidad y el monto total de las facturas vencidas.
-
 {{< site-region region="gov,gov2" >}}
 <div class="alert alert-danger">Customer Contracts no está disponible para el <a href="/getting_started/site">sitio de Datadog</a> ({{< region-param key="dd_site_name" >}}).</div>
 {{< /site-region >}}
+
+La página [Customer Contracts][1] ofrece a los socios de Datadog una visualización única de su cartera de contratos de cliente final, incluidos los ingresos recurrentes, las fechas de renovación, las facturas y el estado de visibilidad de costos. Los mosaicos de resumen en la parte superior de la página muestran cuántos contratos están próximos a renovarse, cuántos clientes necesitan que se ingresen las tarifas antes de que puedan usar las funciones de visibilidad de costos, y la cantidad y el monto total de las facturas vencidas.
 
 {{< img src="account_management/plan_and_usage/customer-contracts-overview.png" alt="Página de Customer Contracts que muestra mosaicos de resumen para renovaciones, visibilidad de costos y facturas vencidas sobre una tabla de clientes." >}}
 

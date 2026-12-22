@@ -2,7 +2,7 @@
 description: Error Tracking 탐색기에 대해 알아보세요.
 further_reading:
 - link: /monitors/types/error_tracking
-  tag: 문서
+  tag: 설명서
   text: Error Tracking 모니터에 대해 알아보기
 title: Error Tracking 탐색기
 ---
@@ -118,7 +118,7 @@ Error Tracking은 여러 Datadog 제품(RUM, Logs, APM)의 오류를 하나의 �
 [1]: /ko/events
 [2]: /ko/error_tracking/issue_team_ownership
 [3]: /ko/error_tracking/suspected_causes
-[4]: /ko/real_user_monitoring/explorer/search/#event-types
+[4]: /ko/real_user_monitoring/investigate_problems/explore_retained_data/search/#event-types
 [5]: /ko/error_tracking/issue_states
 [6]: /ko/error_tracking/regression_detection
 [7]: /ko/monitors/types/error_tracking

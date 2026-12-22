@@ -28,14 +28,14 @@ Les collections de tests Synthetic Monitoring vous permettent d'organiser plusie
 
 ## Fonctionnalités clés {#key-features}
 
-- **Alertes basées sur l'impact** : Recevez une alerte consolidée lorsqu'une partie critique de la collection de tests échoue.
-- **Visibilité centralisée** : Affichez tous les tests d'une collection et leurs résultats au même endroit.
-- **Gestion simplifiée** : Créez et exécutez des groupes de tests au lieu de gérer les tests individuellement.
-- **Maintenance facilitée** : Identifiez les tests nécessitant des mises à jour lors de modifications de l'application.
+- **Alertes basées sur l'impact** : Recevez une alerte consolidée lorsqu'une partie critique de la collection de tests échoue.
+- **Visibilité centralisée** : Affichez tous les tests d'une collection et leurs résultats au même endroit.
+- **Gestion simplifiée** : Créez et exécutez des groupes de tests au lieu de gérer les tests individuellement.
+- **Maintenance facilitée** : Identifiez les tests nécessitant des mises à jour lors de modifications de l'application.
 
 ## Créer une collection de tests {#create-a-test-suite}
 
-Pour créer une collection de tests Synthetic Monitoring :
+Pour créer une collection de tests Synthetic Monitoring :
 1. Dans Datadog, accédez à {{< ui >}}Digital Experience{{< /ui >}}.
 2. Cliquez sur {{< ui >}}New Test Suite{{< /ui >}}.
 3. Si vous le souhaitez, accédez à la page [Synthetic Monitoring tests][1] et cliquez sur {{< ui >}}\+ New Suite{{< /ui >}}.
@@ -46,14 +46,14 @@ Pour que Bits Testing regroupe vos tests existants en collections, consultez [Cr
 
 1. Saisissez un nom pour votre collection (par exemple, `Checkout flow` ou `API health checks`).
 2. Cliquez sur {{< ui >}}Add Tests{{< /ui >}} pour inclure des tests de Synthetic Monitoring existants.  
-   Vous pouvez effectuer les opérations suivantes :
+   Vous pouvez effectuer les opérations suivantes :
    - **Recherchez** par nom ou par tag.  
    - **Filtrez** par type de test (comme Browser, API, Private Location ou Mobile).
    - **Sélectionnez** un ou plusieurs tests à inclure.
 3. Cliquez sur {{< ui >}}Add Tests{{< /ui >}} pour confirmer.
 4. _Si vous le souhaitez, supprimez des tests à l'aide de l'icône Remove Test from Suite à côté de chaque entrée_.
 
-5. Configurez les alertes pour la collection :
+5. Configurez les alertes pour la collection :
 {{% site-region region="gov,gov2" %}}
 <div class="alert alert-warning">Les alertes pour les collections de tests ne sont pas prises en charge pour ce <a href="/getting_started/site">site Datadog</a> ({{< region-param key="dd_site_name" >}})</div>
 {{% /site-region %}}
@@ -66,7 +66,7 @@ Pour que Bits Testing regroupe vos tests existants en collections, consultez [Cr
 
    {{< img src="synthetics/test_suites/suite_alerting.png" alt="Page de création d'alerte de collection, avec le menu déroulant d'alerte de collection développé. " style="width:80%;">}}
 
-   **Remarque** : pour les collections de tests existantes, les alertes sont activées avec les paramètres par défaut. Vous pouvez modifier la configuration selon vos besoins.
+   **Remarque** : pour les collections de tests existantes, les alertes sont activées avec les paramètres par défaut. Vous pouvez modifier la configuration selon vos besoins.
 
 6. Configurez les [paramètres du monitor][2] (message de notification, destinataires, renotification) de la même manière que pour un test unique.
 7. Cliquez sur {{< ui >}}Save Suite{{< /ui >}} une fois terminé.
@@ -81,12 +81,12 @@ Pour que Bits Testing regroupe vos tests existants en collections, consultez [Cr
 
 [Bits Testing][4] peut regrouper vos tests Synthetic existants en collections. Décrivez en langage clair comment vous souhaitez que vos tests soient regroupés, et Bits Testing propose des collections de tests correspondants. Vous examinez chaque collection et choisissez celles à créer. Ceci est distinct des collections de tests générées par un job de découverte Bits Testing, qui contiennent de nouveaux tests.
 
-Vous pouvez demander à Bits Testing :
+Vous pouvez demander à Bits Testing :
 
-- **Une collection** : décrivez ce que la collection représente, par exemple, « Créez une collection qui surveille le flux de paiement. »
-- **Plusieurs collections à la fois** : décrivez comment diviser vos tests, par exemple, une collection par équipe, par service, par environnement ou par combinaison de service et d'environnement.
+- **Une collection** : décrivez ce que la collection représente, par exemple, « Créez une collection qui surveille le flux de paiement. »
+- **Plusieurs collections à la fois** : décrivez comment diviser vos tests, par exemple, une collection par équipe, par service, par environnement ou par combinaison de service et d'environnement.
 
-Pour créer des collections de tests avec Bits Testing :
+Pour créer des collections de tests avec Bits Testing :
 
 1. Dans Synthetic Monitoring & Testing, cliquez sur {{< ui >}}Bits Testing{{< /ui >}} dans la navigation supérieure.
 2. Décrivez comment vous souhaitez regrouper vos tests, par exemple `Create a test suite for each one of my teams`. Vous pouvez également sélectionner l'une des invites suggérées.
@@ -94,7 +94,7 @@ Pour créer des collections de tests avec Bits Testing :
 
    {{< img src="synthetics/test_suites/bits_testing_multiple_suites.png" alt="Réponse de Bits Testing à une demande d'une collection de tests par équipe, présentant cinq prompts de collection et un bouton Generate 5 Suites." style="width:100%;" >}}
 
-4. Dans le panneau {{< ui >}}Review suggested suites{{< /ui >}}, sélectionnez chaque collection dans la liste pour voir sa description et ses tests. Pour chaque collection, vous pouvez :
+4. Dans le panneau {{< ui >}}Review suggested suites{{< /ui >}}, sélectionnez chaque collection dans la liste pour voir sa description et ses tests. Pour chaque collection, vous pouvez :
    - Cliquez sur {{< ui >}}Add Tests{{< /ui >}} pour ajouter des tests, ou sélectionnez des tests et cliquez sur {{< ui >}}Remove From Suite{{< /ui >}} pour les supprimer.
    - Définissez la valeur {{< ui >}}Suite Alerting{{< /ui >}} de chaque test. Par défaut, tous les tests sont marqués comme {{< ui >}}Critical{{< /ui >}}. Pour plus de détails, consultez [Configuration de la collection de tests](#test-suite-configuration).
    - Cliquez sur {{< ui >}}Exclude Suite{{< /ui >}} pour ignorer la création de cette collection.
@@ -109,7 +109,7 @@ Les collections créées par Bits Testing fonctionnent comme les collections que
 
 ### Rédigez une invite pour Bits Testing {#write-a-prompt-for-bits-testing}
 
-Décrivez le domaine métier ou opérationnel que vous souhaitez surveiller, et pas seulement les détails techniques. Par exemple :
+Décrivez le domaine métier ou opérationnel que vous souhaitez surveiller, et pas seulement les détails techniques. Par exemple :
 
 - `Create a suite for the checkout journey`
 - `Create separate suites for each team and environment`
@@ -126,14 +126,14 @@ Lorsque vous créez une collection de tests, Datadog génère automatiquement un
 
 <div class="alert alert-info">Les autorisations de la collection de tests (affichage et modification) s'appliquent à la collection elle-même et sont indépendantes des autorisations du SLO généré automatiquement. L'accès au SLO est déterminé par les <a href="/service_level_objectives/#permissions">autorisations produit SLO</a> de l'utilisateur. Un utilisateur sans autorisation de modification de la collection de tests peut toujours modifier le SLO généré automatiquement s'il dispose des autorisations de modification du SLO.</div>
 
-Le panneau SLO sur la page de détails de la collection de tests affiche le statut actuel du SLO et le budget d'erreur. Depuis cette vue, vous pouvez :
+Le panneau SLO sur la page de détails de la collection de tests affiche le statut actuel du SLO et le budget d'erreur. Depuis cette vue, vous pouvez :
 
 - **[Create alert](#create-an-alert)** pour configurer une alerte lorsque les performances du SLO se dégradent de manière significative. Lorsqu'une alerte existe déjà, survolez l'indicateur d'alerte pour afficher des détails supplémentaires.
 - **[View details](#view-details)** en cliquant sur l'icône en forme d'œil pour ouvrir la page complète des détails du SLO.
 - **[Afficher les contributeurs](#contributors)** pour voir quels tests consomment le budget d'erreur.
 - **[Modifier le SLO](#edit-the-service-level-objective)** en cliquant sur l' {{< img src="icons/pencil-mdi.svg" inline="true" style="width:16px;">}} icône en forme de crayon.
 
-{{< img src="synthetics/test_suites/test_suite_slo_panel_v2.png" alt="Page de détails de la collection de tests affichant le panneau SLO avec une fenêtre glissante de 7 jours et le budget d'erreur, la section Primary Contributors avec les tests qui contribuent le plus, la chronologie Global Uptime et la section Test Runs." style="width:100%;">}}
+{{< img src="synthetics/test_suites/test_suite_slo_panel_v2.png" alt="Page de détails de la collection de tests affichant le panneau SLO avec une fenêtre glissante de 7 jours et le budget d'erreur, la section Primary Contributors avec les tests qui contribuent le plus, la chronologie Global Uptime et la section Test Runs." style="width:100%;">}}
 
 ### Créer une alerte {#create-an-alert}
 
@@ -151,9 +151,9 @@ Cliquez sur l'icône en forme d'œil pour ouvrir la page complète des détails 
 
 La section des contributeurs met en évidence les tests ayant le plus grand impact sur la consommation du budget d'erreur :
 
-- **Total number of critical tests** : nombre total de tests critiques dans la collection.
-- **Error budget consumed by** : nombre de tests ayant consommé du budget d'erreur.
-- **Top 3 contributors consumed** : les trois tests ayant le plus fort pourcentage d'impact, calculé d'après la durée pendant laquelle chaque test était en état d'alerte alors que la collection était en alerte.
+- **Total number of critical tests** : nombre total de tests critiques dans la collection.
+- **Error budget consumed by** : nombre de tests ayant consommé du budget d'erreur.
+- **Top 3 contributors consumed** : les trois tests ayant le plus fort pourcentage d'impact, calculé d'après la durée pendant laquelle chaque test était en état d'alerte alors que la collection était en alerte.
 
 {{< img src="synthetics/test_suites/test_suite_slo_contributors.png" alt="Section Primary Contributors affichant le nombre total de tests critiques, le budget d'erreur consommé et les trois principaux contributeurs par pourcentage d'impact." style="width:90%;">}}
 
@@ -202,17 +202,25 @@ Pour exécuter un sous-ensemble de tests :
 
 {{< img src="synthetics/test_suites/run_tests_now.png" alt="L'onglet Tests in the Suite, avec plusieurs tests sélectionnés et le bouton Run Tests Now visible." style="width:100%;" >}}
 
-**Remarque** : vous pouvez exécuter un maximum de 50 tests à la fois avec {{< ui >}}Run Tests Now{{< /ui >}}.
+**Remarque** : vous pouvez exécuter un maximum de 50 tests à la fois avec {{< ui >}}Run Tests Now{{< /ui >}}.
+
+## Restreindre l'accès {#restrict-access}
+
+Utilisez le [contrôle d'accès granulaire][5] pour limiter les personnes pouvant afficher, exécuter ou modifier une collection de tests. Les collections de tests utilisent les mêmes niveaux d'accès que les tests : Viewer, Runner et Editor.
+
+L'accès - **Runner** à une collection de tests permet à un utilisateur d'exécuter l'ensemble de la collection avec {{< ui >}}Run Suite Now{{< /ui >}}.
+- Les tests n'héritent pas de l'accès des collections de tests qui les incluent. L'exécution d'un test seul, y compris avec {{< ui >}}Run Tests Now{{< /ui >}}, dépend toujours du niveau d'accès de ce test.
+- Pour exécuter une collection de tests, un utilisateur a également besoin de la `synthetics_write` [autorisation][6].
 
 ## Dépannage {#troubleshooting}
 
-Si certains tests n'apparaissent pas dans une collection :
+Si certains tests n'apparaissent pas dans une collection :
 
 - Vérifiez que les tests sont actifs et non supprimés.
 - Vérifiez que vous disposez des autorisations nécessaires pour afficher ces tests.
 - Actualisez les filtres ou effacez les termes de recherche lors de l'ajout de tests.
 
-Si les résultats d'exécution semblent incomplets :
+Si les résultats d'exécution semblent incomplets :
 
 - Vérifiez la fréquence d'exécution des tests et l'activité récente.
 - Vérifiez les incohérences de tags ou d'emplacements qui pourraient exclure des exécutions.
@@ -226,3 +234,5 @@ Si les résultats d'exécution semblent incomplets :
 [2]: /fr/synthetics/notifications/
 [3]: /fr/synthetics/platform/downtime/
 [4]: /fr/synthetics/bits_testing/
+[5]: /fr/account_management/rbac/granular_access
+[6]: /fr/account_management/rbac/permissions/#synthetic-monitoring

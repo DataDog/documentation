@@ -1,12 +1,12 @@
 ---
 aliases:
 - /ja/feature_flags/setup/android/
-description: OpenFeature 標準 API を使用して、Android および Android TV アプリケーション用の Datadog Feature
-  Flags をセットアップします。
+description: OpenFeature 標準 API を使用して、Android および Android TV アプリケーション向けに Datadog Feature
+  Flags を設定します。
 further_reading:
 - link: /feature_flags/client/
   tag: ドキュメント
-  text: クライアントサイドの Feature Flags
+  text: クライアントサイドのフィーチャーフラグ
 - link: https://openfeature.dev/docs/reference/technologies/client/kotlin/
   tag: 外部
   text: OpenFeature Kotlin SDK
@@ -16,19 +16,19 @@ further_reading:
 - link: /feature_flags/guide/proxy_sdk_traffic/
   tag: ガイド
   text: Feature Flag SDK トラフィックのプロキシ
-title: Android および Android TV の Feature Flags
+title: Android および Android TV のフィーチャーフラグ
 ---
-## 概要{#overview}
+## 概要 {#overview}
 
-このページでは、Datadog Feature Flags SDK を使用して Android または Android TV アプリケーションをインスツルメントする方法について説明します。Datadog Feature Flags は、アプリ内の機能の可用性をリモートで制御し、安全に実験を行い、自信を持って新しいエクスペリエンスを提供するための統一された方法を提供します。
+このページでは、Datadog Feature Flags SDK を使用して Android または Android TV アプリケーションを計測する方法を説明します。Datadog のフィーチャーフラグを使用すると、アプリ内の機能の提供を一元的にリモート制御し、安全に実験を行い、安心して新しい体験を提供できます。
 
-Android 用 Datadog Feature Flags SDK は、Feature Flag 管理のオープン標準である [OpenFeature][1] 上に構築されています。このガイドでは、SDK のインストール方法、Datadog プロバイダーの設定方法、およびアプリケーションでのフラグの評価方法について説明します。
+Android 向け Datadog Feature Flags SDK は、フィーチャーフラグ管理のオープン標準である [OpenFeature][1] に基づいています。このガイドでは、SDK のインストール、Datadog プロバイダーの設定、アプリケーションでのフラグ評価の方法を説明します。
 
-<div class="alert alert-info">ほとんどのアプリケーションでは、OpenFeature API が推奨されるアプローチです。同じアプリケーション内で複数の独立した評価コンテキストが必要な場合は、「<a href="#direct-flagsclient-integration-advanced">ダイレクト FlagsClient インテグレーション</a>」を参照してください。</div>
+<div class="alert alert-info">ほとんどのアプリケーションでは、OpenFeature API の使用を推奨します。同じアプリケーション内で複数の独立した評価コンテキストが必要な場合は、<a href="#direct-flagsclient-integration-advanced">FlagsClient の直接統合</a>を参照します。</div>
 
-## はじめに{#getting-started}
+## はじめに {#getting-started}
 
-Android アプリで Feature Flags を機能させるための最小限の例を以下に示します。
+Android アプリでフィーチャーフラグを使用するための最小限の例を次に示します。
 
 ```kotlin
 // 1. Add dependencies (see Installation section)
@@ -69,9 +69,9 @@ val isEnabled = client.getBooleanValue("my-feature", false)
 
 このガイドの残りの部分では、各ステップについて詳しく説明します。
 
-## インストール{#installation}
+## インストール {#installation}
 
-アプリケーションモジュールの `build.gradle` ファイルに Datadog Feature Flags SDK と OpenFeature Provider を Gradle 依存関係として追加します。
+アプリケーションモジュールの `build.gradle` ファイルに、Datadog Feature Flags SDK と OpenFeature Provider を Gradle の依存関係として追加します。
 
 {{< code-block lang="groovy" filename="build.gradle" >}}
 dependencies {
@@ -83,9 +83,9 @@ dependencies {
 }
 {{< /code-block >}}
 
-## SDK の初期化{#initialize-the-sdk}
+## SDK の初期化 {#initialize-the-sdk}
 
-アプリのライフサイクルのできるだけ早い段階 (通常は `Application` クラスの `onCreate()` メソッド内) で Datadog を初期化してください。これにより、すべての Feature Flags の評価とテレメトリが正しくキャプチャされるようになります。クライアントトークンの作成については、[クライアントトークン][2] を参照してください。
+アプリのライフサイクルのできるだけ早い段階、通常は `Application` クラスの `onCreate()` メソッドで Datadog を初期化します。これにより、すべてのフィーチャーフラグの評価とテレメトリが正しくキャプチャされるようになります。クライアントトークンを作成するには、[クライアントトークン][2] を参照します。
 
 ```kotlin
 val configuration = Configuration.Builder(
@@ -99,20 +99,20 @@ val configuration = Configuration.Builder(
 Datadog.initialize(this, configuration, TrackingConsent.GRANTED)
 ```
 
-## フラグを有効にする{#enable-flags}
+## フラグの有効化 {#enable-flags}
 
-Datadog を初期化した後、`Flags` を有効にして現在の Datadog Android SDK インスタンスにアタッチし、プロバイダーの作成とフラグ評価の準備を行います。
+Datadog を初期化した後、`Flags` を有効にして現在の Datadog Android SDK インスタンスに接続し、プロバイダーの作成とフラグ評価に備えます。
 
 {{< code-block lang="kotlin" >}}
 import com.datadog.android.flags.Flags
 Flags.enable()
 {{< /code-block >}}
 
-構成オブジェクトを渡すこともできます。[高度な構成](#advanced-configuration)を参照してください。
+設定オブジェクトを渡すこともできます。[高度な設定](#advanced-configuration)を参照します。
 
-## プロバイダーを作成および構成する {#create-and-configure-the-provider}
+## プロバイダーの作成と設定 {#create-and-configure-the-provider}
 
-`FlagsClient` を作成し、`asOpenFeatureProvider()` 拡張機能を使って OpenFeature プロバイダーに変換します。アプリの起動時に 1 回実行してください。
+`FlagsClient` を作成し、`asOpenFeatureProvider()` 拡張機能を使用して OpenFeature プロバイダーに変換します。アプリの起動時に 1 回だけ実行します。
 
 {{< code-block lang="kotlin" >}}
 import com.datadog.android.flags.FlagsClient
@@ -126,15 +126,15 @@ val provider = FlagsClient.Builder().build().asOpenFeatureProvider()
 OpenFeatureAPI.setProviderAndWait(provider)
 {{< /code-block >}}
 
-<div class="alert alert-info">OpenFeature プロバイダーは Datadog を <code>FlagsClient</code> 内部的にラップします。これは実装の詳細です。一度設定すれば、標準の OpenFeature API のみを通じて操作できます。</div>
+<div class="alert alert-info">OpenFeature プロバイダーは Datadog をラップします <code>FlagsClient</code> 。これは実装上の詳細です。設定後は、標準の OpenFeature API のみを使用します。</div>
 
-<div class="alert alert-warning">OpenFeature Kotlin SDK は、単一のグローバルプロバイダーと評価コンテキストを使用します。同じアプリ内で複数の独立した評価コンテキストが必要な場合 (例: マルチユーザーアプリで異なるユーザーの場合など) は、「<a href="#direct-flagsclient-integration-advanced">ダイレクト FlagsClient インテグレーション</a>」を参照してください。</div>
+<div class="alert alert-warning">OpenFeature Kotlin SDK は、単一のグローバルプロバイダーと評価コンテキストを使用します。同じアプリ内で複数の独立した評価コンテキストが必要な場合(マルチユーザーアプリで異なるユーザーを対象とする場合など)は、<a href="#direct-flagsclient-integration-advanced">FlagsClient の直接統合</a>を参照します。</div>
 
-## 評価コンテキストを設定する {#set-the-evaluation-context}
+## 評価コンテキストの設定 {#set-the-evaluation-context}
 
-`ImmutableContext` を使用して、フラグの評価が誰または何に適用されるかを定義します。評価コンテキストには、どのフラグバリエーションを返すかを決定するために使用されるユーザー情報やセッション情報が含まれます。適切なターゲティングを確実に行うため、フラグを評価する前にこれを設定してください。
+`ImmutableContext` を使用して、フラグ評価の対象となる人やものを定義します。評価コンテキストには、どのフラグバリエーションを返すかを決定するために使用されるユーザー情報やセッション情報が含まれます。適切にターゲティングできるよう、フラグを評価する前に評価コンテキストを設定します。
 
-<div class="alert alert-warning">Datadog Feature Flags では、評価コンテキスト属性が文字列、数値、ブール値といったフラットなプリミティブ値でなければなりません。ネストされたオブジェクトや配列は渡さないでください。これらはサポートされておらず、エクスポージャーデータが破棄される原因となる可能性があります。</div>
+<div class="alert alert-warning">Datadog Feature Flags では、評価コンテキスト属性に文字列、数値、ブール値などのフラットなプリミティブ値を使用する必要があります。ネストされたオブジェクトや配列は渡さないでください。これらはサポートされておらず、エクスポージャーデータが破棄される原因となる可能性があります。その他の制限については、<a href="/feature_flags/concepts/evaluation_context/#attribute-limits">属性の制限</a>を参照します。</div>
 
 {{< code-block lang="kotlin" >}}
 import dev.openfeature.kotlin.sdk.ImmutableContext
@@ -151,15 +151,15 @@ OpenFeatureAPI.setEvaluationContext(
 )
 {{< /code-block >}}
 
-<div class="alert alert-info">OpenFeature 属性はフラットな <code>Value</code> プリミティブを使用する必要があります。たとえば、 <code>Value.String()</code>、<code>Value.Integer()</code>、<code>Value.Double()</code>、または <code>Value.Boolean()</code>です。ターゲティングキーは、セッション間で一貫したフラグ評価を確実に行えるよう、同一ユーザーに対して同じにすることが必要です。匿名ユーザーの場合は、たとえば <code>SharedPreferences</code>に保存される永続的な UUID を使用してください。</div>
+<div class="alert alert-info">OpenFeature 属性には、次のようなフラットな <code>Value</code> プリミティブ値を使用する必要があります。例えば、 <code>Value.String()</code>,<code>Value.Integer()</code>,<code>Value.Double()</code>, または <code>Value.Boolean()</code>。ターゲティングキーは、セッション間で一貫したフラグ評価を確実に行えるよう、同じユーザーに対して一貫性を持たせる必要があります。匿名ユーザーには、例えば次の場所に保存した永続的な UUID を使用します:  <code>SharedPreferences</code>.</div>
 
-## フラグを評価する{#evaluate-flags}
+## フラグの評価 {#evaluate-flags}
 
-プロバイダーと評価コンテキストを設定した後、アプリ全体でフラグの値を読み取ることができます。フラグの評価は_ローカルで即座に_行われます。SDK はローカルにキャッシュされたデータを使用するため、フラグを評価する際にネットワークリクエストは発生しません。これにより、メインスレッドで安全に評価を実行できます。
+プロバイダーと評価コンテキストを設定した後、アプリ全体でフラグ値を読み取ることができます。フラグの評価は _ローカルで即座に行われます_。SDK はローカルにキャッシュされたデータを使用するため、フラグの評価時にネットワークリクエストは発生しません。そのため、メインスレッドで安全に評価を実行できます。
 
-各フラグは_キー_ (一意の文字列) によって識別され、想定されるタイプの値を返すタイプ指定されたメソッドで評価できます。フラグが存在しない場合や評価できない場合、SDK は提供されたデフォルト値を返します。
+各フラグは _キー_ (一意の文字列)で識別され、期待される型の値を返す型付きメソッドで評価できます。フラグが存在しない場合や評価できない場合、SDK は指定されたデフォルト値を返します。
 
-まず、OpenFeature クライアントを取得します。
+まず、OpenFeature クライアントを取得します: 
 
 {{< code-block lang="kotlin" >}}
 import dev.openfeature.kotlin.sdk.OpenFeatureAPI
@@ -167,9 +167,9 @@ import dev.openfeature.kotlin.sdk.OpenFeatureAPI
 val client = OpenFeatureAPI.getClient()
 {{< /code-block >}}
 
-### ブールフラグ {#boolean-flags}
+### ブール値フラグ {#boolean-flags}
 
-ブールフラグは、オン/オフまたは真/偽の条件を表します。
+ブール値フラグは、オン/オフまたは真/偽の条件を表します。
 
 {{< code-block lang="kotlin" >}}
 val isNewCheckoutEnabled = client.getBooleanValue(
@@ -186,7 +186,7 @@ if (isNewCheckoutEnabled) {
 
 ### 文字列フラグ {#string-flags}
 
-文字列フラグは、複数のバリアントや構成文字列から選択します。
+文字列フラグは、複数のバリアントまたは設定文字列から 1 つを選択します。
 
 {{< code-block lang="kotlin" >}}
 val theme = client.getStringValue(
@@ -201,9 +201,9 @@ when (theme) {
 }
 {{< /code-block >}}
 
-### 整数および倍精度数のフラグ{#integer-and-double-flags}
+### 整数および double フラグ {#integer-and-double-flags}
 
-数値フラグは、機能が制限、パーセンテージ、乗数などの数値パラメーターに依存する場合に適しています。
+数値フラグは、制限、パーセンテージ、乗数などの数値パラメーターに機能が依存する場合に適しています。
 
 {{< code-block lang="kotlin" >}}
 val maxItems = client.getIntegerValue(
@@ -219,7 +219,7 @@ val priceMultiplier = client.getDoubleValue(
 
 ### 構造化フラグ {#structured-flags}
 
-構造化フラグは、JSON のようなデータとして複数のプロパティをまとめて提供する必要があるリモート構成シナリオで役立ちます。
+構造化フラグは、複数のプロパティを JSON に似たデータとしてまとめて提供する必要があるリモート設定に役立ちます。
 
 {{< code-block lang="kotlin" >}}
 import dev.openfeature.kotlin.sdk.Value
@@ -239,7 +239,7 @@ val fontSize = config.asStructure()?.get("fontSize")?.asInteger()
 
 ### フラグ評価の詳細 {#flag-evaluation-details}
 
-フラグの値以上の情報が必要な場合は、評価された値、バリアント名、理由、エラーコードなど、詳細な評価メタデータを取得できます。
+フラグ値以上の情報が必要な場合は、評価された値、バリアント名、理由、エラーコードなど、詳細な評価メタデータを取得できます。
 
 {{< code-block lang="kotlin" >}}
 val details = client.getStringDetails(
@@ -253,15 +253,19 @@ print(details.reason)     // Reason for this value (for example: "TARGETING_MATC
 print(details.errorCode)  // Error code, if any
 {{< /code-block >}}
 
-他のタイプについても同様の詳細取得メソッドである `getBooleanDetails()`、`getIntegerDetails()`、`getDoubleDetails()`、および `getObjectDetails()` が存在します。
+同様の詳細メソッドは、他の型にもあります: `getBooleanDetails()`、`getIntegerDetails()`、`getDoubleDetails()`、`getObjectDetails()`。
 
-フラグの詳細は、評価の動作をデバッグし、ユーザーが特定の値を受け取った理由を理解する上で役立ちます。
+フラグの詳細は、評価の動作をデバッグし、なぜユーザーが特定の値を受け取ったのかを理解するのに役立ちます。
 
-## プロバイダーイベントを監視する {#observe-provider-events}
+## 独自のデータストアへのエクスポージャーの記録 {#record-exposures-in-your-own-data-store}
 
-<div class="alert alert-info">プロバイダーイベントの監視は、 <code>dd-sdk-android-flags-openfeature</code> 3.6.0 以降で利用可能です。同じバージョンを <code>dd-sdk-android-flags</code>にも使用してください。</div>
+`dd-sdk-android-flags-openfeature` の `ExposureHook` を使用して、独自のデータストアまたは分析パイプラインにエクスポージャーを記録します。各フラグの評価後に、プロバイダーがDatadog向けに使用するものと同じエクスポージャーの判定結果を渡して、コードを呼び出します。Datadog へのエクスポージャーの送信を停止するには、`Flags.enable()` に渡す `FlagsConfiguration` で `trackExposures(false)` を設定します。SDK の最低要件などの詳細については、[独自のデータストアへのフィーチャーフラグのエクスポージャーの記録][5]を参照します。
 
-プロバイダーの状態変化に対応するには、`OpenFeatureAPI.observe()` を使用してください。Datadog OpenFeature プロバイダーは、基盤となる `FlagsClient` の状態に基づいて、`ProviderReady`、`ProviderStale`、および `ProviderError` を出力します。
+## プロバイダーイベントの監視 {#observe-provider-events}
+
+<div class="alert alert-info">プロバイダーイベントの監視は <code>dd-sdk-android-flags-openfeature</code> 3.6.0 以降で利用できます。同じバージョンを使用します <code>dd-sdk-android-flags</code>.</div>
+
+`OpenFeatureAPI.observe()` を使用して、プロバイダーの状態変化に対応します。Datadog OpenFeature プロバイダーは、基盤となる `FlagsClient` の状態に基づいて、`ProviderReady`、`ProviderStale`、`ProviderError` を発行します。
 
 {{< code-block lang="kotlin" >}}
 import dev.openfeature.kotlin.sdk.OpenFeatureAPI
@@ -296,15 +300,15 @@ val stateJob = lifecycleScope.launch {
 }
 {{< /code-block >}}
 
-監視コンポーネントが停止したときに収集ジョブをキャンセルしてください。たとえば、Android の `Activity` または `Fragment` で `lifecycleScope` から、あるいは `ViewModel` の `viewModelScope` から収集します。
+監視コンポーネントが停止したときに、収集ジョブをキャンセルします。例えば、Android の `Activity` または `Fragment` 内の `lifecycleScope` から、あるいは `ViewModel` 内の `viewModelScope` から収集します。
 
-## フラグ評価テレメトリおよび実験参加を制御する{#control-flag-evaluation-telemetry-and-experiment-participation}
+## フラグ評価テレメトリと実験への参加の制御 {#control-flag-evaluation-telemetry-and-experiment-participation}
 
-フラグ評価テレメトリのオプトアウトには、バージョン `3.16.0` 以降が必要です。Experimentation のオプトアウトには、バージョン `3.17.0` 以降が必要です。`dd-sdk-android-flags` と `dd-sdk-android-flags-openfeature` は同じバージョンを使用してください。両方の制御は独立しており、デフォルトで無効になっています。共通の概念については、「[フラグ評価と Experimentation のオプトアウト][4]」を参照してください。
+フラグ評価テレメトリのオプトアウトには、バージョン `3.16.0` 以降が必要です。実験のオプトアウトには、バージョン `3.17.0` 以降が必要です。`dd-sdk-android-flags` と `dd-sdk-android-flags-openfeature` には同じバージョンを使用します。この 2 つの制御機能は互いに独立しており、デフォルトでは無効です。共通の概念については、[フラグ評価と実験のオプトアウト][4]を参照します。
 
-### フラグ評価テレメトリを制御する{#control-flag-evaluation-telemetry}
+### フラグ評価テレメトリの制御{#control-flag-evaluation-telemetry}
 
-バージョン `3.16.0` 以降では、基盤となるクライアントでテレメトリのオプトアウトを有効にします。ユーザーの設定を OpenFeature コンテキストで型付きブール値として指定します。
+バージョン `3.16.0` 以降では、基盤となるクライアントでテレメトリのオプトアウトを有効にします。ユーザーの基本設定を、OpenFeature コンテキストで型指定されたブール値として提供します: 
 
 {{< code-block lang="kotlin" >}}
 import com.datadog.android.flags.FlagsClient
@@ -324,9 +328,9 @@ val initialContext = ImmutableContext(
 OpenFeatureAPI.setProviderAndWait(provider, initialContext = initialContext)
 {{< /code-block >}}
 
-コルーチンから `setProviderAndWait` を実行します。ターゲティングキーおよびその他の属性を保持したまま、`OpenFeatureAPI.setEvaluationContext` で設定を更新します。最新の設定は、保留中または失敗した割り当ての更新中を含め、テレメトリを直ちに抑制します。
+コルーチンから `setProviderAndWait` を実行します。ターゲティングキーやその他の属性を保持したまま、`OpenFeatureAPI.setEvaluationContext` で基本設定を更新します。最新の基本設定は、割り当ての更新が保留中または失敗した場合を含め、直ちにテレメトリを抑制します。
 
-ネイティブの Flags クライアントの場合は、文字列のコンテキスト属性ではなく、型付きセッターを使用してください。
+ネイティブの Flags クライアントでは、文字列のコンテキスト属性ではなく、型指定されたセッターを使用します: 
 
 {{< code-block lang="kotlin" >}}
 import com.datadog.android.flags.FlagsClient
@@ -338,11 +342,11 @@ val flagsClient = FlagsClient.Builder()
 flagsClient.setEvaluationTelemetryOptOut(true)
 {{< /code-block >}}
 
-`setEvaluationTelemetryOptOut(false)` を呼び出してテレメトリを再開します。ユーザーまたは設定が変更されたときに、この決定を更新してください。ネイティブのターゲティングコンテキストには文字列が含まれますが、文字列の `"true"` では抑制は有効になりません。
+テレメトリを再開するには、`setEvaluationTelemetryOptOut(false)` を呼び出します。ユーザーまたは基本設定が変わったら、この決定を更新します。ネイティブのターゲティングコンテキストには文字列が含まれます。文字列の `"true"` では抑制は有効になりません。
 
-### プロバイダーを構成する{#configure-the-provider}
+### プロバイダーの設定{#configure-the-provider}
 
-Datadog を初期化し、Flags を有効にした後、クライアントを構築する前に両方の制御を構成してください。以下の例では、バージョン `3.17.0` 以降が必要です。これにより、フラグ評価テレメトリが抑制され、ユーザーは実験の割り当てから直ちに除外されます。
+Datadog を初期化し、Flags を有効にした後、クライアントを構築する前に両方の制御を設定します。以下の例では、バージョン `3.17.0` 以降が必要です。フラグ評価テレメトリを抑制し、ユーザーを実験の割り当てから直ちに除外します: 
 
 {{< code-block lang="kotlin" >}}
 import com.datadog.android.flags.ExperimentationOptOutMode
@@ -370,29 +374,29 @@ OpenFeatureAPI.setProviderAndWait(
 )
 {{< /code-block >}}
 
-コルーチンから `setProviderAndWait` を実行します。クライアントは最初に作成した場所で構成し、これらのオプションを変更するために同じ名前のクライアントを別途作成しないでください。
+コルーチンから `setProviderAndWait` を実行します。クライアントは最初に作成した箇所で設定します。これらのオプションを変更するために、同じ名前の別のクライアントを作成しないようにします。
 
-有効にすると、フラグ評価のオプトアウトにより、新しい評価イベント、集計カウント、および自動 RUM フラグ注釈が抑制されます。文字列 `"true"` ではなく、`Value.Boolean(true)` を使用してください。これはフラグ値を変更したり、実験へのエクスポージャーを抑制したりするものではなく、以前に記録されたテレメトリを削除することもありません。
+有効にすると、フラグ評価のオプトアウトにより、新しい評価イベント、集計カウント、および自動 RUM フラグ注釈が抑制されます。文字列の `"true"` ではなく、`Value.Boolean(true)` を使用します。フラグ値の変更や実験エクスポージャーの抑制は行われず、以前に記録されたテレメトリも削除されません。
 
-### 実験ポリシーを選択する{#choose-an-experimentation-policy}
+### 実験ポリシーの選択{#choose-an-experimentation-policy}
 
-| モード| 有効なオプトアウトタイムスタンプがある場合の動作|
+| モード | 有効なオプトアウトタイムスタンプがある場合の動作|
 | --- | --- |
-| `ExperimentationOptOutMode.DISABLED` | タイムスタンプを無視します。これがデフォルトです。|
-| `ExperimentationOptOutMode.IMMEDIATE` | すべての実験割り当てを除外します。通常の機能割り当ては引き続き利用可能です。|
-| `ExperimentationOptOutMode.FUTURE_EXPERIMENTS_ONLY` | タイムスタンプ以降にアクティブ化された割り当て、またはアクティブ化メタデータがない割り当てを除外します。それ以前の割り当ては引き続き対象となります。|
+| `ExperimentationOptOutMode.DISABLED` | タイムスタンプの無視これがデフォルトです。|
+| `ExperimentationOptOutMode.IMMEDIATE` | すべての実験割り当ての除外通常の機能割り当ては引き続き利用可能です。|
+| `ExperimentationOptOutMode.FUTURE_EXPERIMENTS_ONLY` | タイムスタンプ以降に有効化された割り当て、または有効化メタデータのない割り当ての除外それ以前の割り当ては引き続き対象となります。|
 
-「今後の実験のみ」モードでは、以前の登録状況ではなく、割り当てのアクティブ化時刻を確認します。古い割り当てによって、ユーザーが初めて割り当てられることもあります。どちらの有効モードも即座に適用されます。将来のタイムスタンプを設定しても、設定変更のスケジュールはされません。
+将来の実験のみのモードでは、以前の登録状況ではなく、割り当ての有効化時刻を確認します。古い割り当てであっても、ユーザーを初めて割り当てることがあります。有効化された 2 つのモードはどちらも直ちに適用されます。将来のタイムスタンプを指定しても、その時点で基本設定が変更されるように予約されるわけではありません。
 
-ユーザーがオプトアウトを選択したときのタイムスタンプを保存してください。アプリケーションの再起動間や、設定を共有するクライアント間で再利用してください。`2026-10-30T12:00:00Z` のように、タイムゾーンを含む有効なタイムスタンプを使用してください。有効モードで無効なタイムスタンプが指定されると、割り当てリクエストが阻止され、評価は無効なコンテキストエラーとともにアプリケーションのデフォルト値を返します。
+ユーザーがオプトアウトを選択したときのタイムスタンプを保存します。アプリケーションの再起動後や、基本設定を共有するクライアント間で再利用します。`2026-10-30T12:00:00Z` のように、タイムゾーンを含む有効なタイムスタンプを使用します。有効なモードで無効なタイムスタンプが指定されると、割り当てリクエストが阻止され、評価は無効なコンテキストエラーとともにアプリケーションのデフォルト値を返します。
 
-有効な実験モードを使用するには、選択したポリシーに対するバックエンドのサポートが必要です。コンテキストの変更中、一致する割り当てが利用可能になるまで評価はアプリケーションのデフォルトを返します。これは、コンテキストにオプトアウトのタイムスタンプがない場合にも適用されます。
+有効化された実験モードには、選択したポリシーに対するバックエンドのサポートが必要です。コンテキストの変更中、一致する割り当てが利用可能になるまで、評価はアプリケーションのデフォルト値を返します。これは、コンテキストにオプトアウトのタイムスタンプがない場合にも適用されます。
 
-バージョン `3.17.0` で `ErrorCode.INVALID_CONTEXT` が追加されました。アップグレード時には、網羅的なKotlin `when` 式を更新してください。
+バージョン`3.17.0`では`ErrorCode.INVALID_CONTEXT`が追加されます。アップグレード時には、網羅的な Kotlin `when` 式を更新します。
 
-### 設定を更新する{#update-the-preference}
+### 基本設定の更新{#update-the-preference}
 
-別のクライアントを作成するのではなく、既存のクライアントのコンテキストを更新してください。ターゲティングキーおよびその他のアプリケーション属性を保持してください。フラグ評価のテレメトリを再開するには、`dd_evaluation_telemetry_opt_out` をブール値 `false` に設定します。実験を再度許可するには、`dd_experimentation_opt_out_at` を削除します。
+別のクライアントを作成するのではなく、既存のクライアントでコンテキストを更新します。ターゲティングキーとその他のアプリケーション属性を保持します。フラグ評価テレメトリを再開するには、`dd_evaluation_telemetry_opt_out` をブール値の `false` に設定します。実験を再度許可するには、`dd_experimentation_opt_out_at` を削除します。
 
 {{< code-block lang="kotlin" >}}
 val updatedAttributes = attributes.toMutableMap()
@@ -403,13 +407,50 @@ OpenFeatureAPI.setEvaluationContext(
 )
 {{< /code-block >}}
 
-これらの制御は、アプリケーションの同意システムに代わるものではありません。割り当てリクエストや、許可された実験へのエクスポージャーには、引き続きユーザーデータが含まれる可能性があります。
+これらのコントロールは、アプリケーションの同意システムに代わるものではありません。割り当てリクエストや、許可された実験のエクスポージャーには、引き続きユーザーデータが含まれる可能性があります。
 
-## 高度な構成{#advanced-configuration}
+## 後の評価でのエクスポージャーの記録{#record-the-exposure-at-a-later-evaluation}
 
-### グローバルな構成{#global-configuration}
+一部のアプリケーションでは、対象者が体験する前にバリアントを割り当てます。例えば、アプリケーションが通知のどのバージョンを表示するかを選択し、対象者が通知を開いたときにそのバージョンが表示される場合などです。後の評価でのみエクスポージャーを記録するには、エクスポージャーと評価テレメトリをオフにした 2 つ目のクライアントを作成します。その他のすべての評価には、デフォルトのクライアントを使用します: 
 
-`Flags.enable()` API は、以下にリストされているオプションで構成を任意に設定できます。これらの設定は、すべてのプロバイダーにグローバルに適用されます。
+{{< code-block lang="kotlin" >}}
+import com.datadog.android.flags.FlagsClient
+import com.datadog.android.flags.model.EvaluationContext
+
+val flagsClient = FlagsClient.Builder().build()
+val noExposuresClient = FlagsClient.Builder("no-exposures")
+    .trackExposures(false)
+    .trackEvaluations(false)
+    .build()
+
+val context = EvaluationContext(targetingKey = "user-123")
+flagsClient.setEvaluationContext(context)
+noExposuresClient.setEvaluationContext(context)
+
+// When preparing the notification: the variant, with no exposure or evaluation telemetry.
+val planned = noExposuresClient.resolveStringValue(flagKey = "notification-copy", defaultValue = "control")
+
+// When the subject opens the notification: the same variant, and the exposure.
+val seen = flagsClient.resolveStringValue(flagKey = "notification-copy", defaultValue = "control")
+{{< /code-block >}}
+
+`trackExposures(false)`
+: このクライアントを介した評価はエクスポージャーにはなりません。これらの評価はエクスポージャーイベントを送信せず、重複排除のためにも記録されません。OpenFeature プロバイダーを使用する場合、`ExposureHook` は `isExposure` を `false` に設定して、これらの評価を報告します。別のクライアントを介して同じフラグと対象者を後で評価した場合でも、エクスポージャーイベントは送信されます。
+
+`trackEvaluations(false)`
+: このクライアントを介した評価では、評価テレメトリは送信されず、RUM に機能フラグの評価は追加されません。
+
+どちらのオプションもデフォルトで `true` になり、それらを使用して構築したクライアントにのみ適用されます。これらのオプションは、グローバルな `trackExposures()`、`trackEvaluations()`、`rumIntegrationEnabled()` の設定による追跡範囲を狭めることしかできず、追跡を再び有効にすることはできません。どちらのオプションも、フラグの値や割り当てを変更することはありません。
+
+- OpenFeature Kotlin SDK は単一のグローバルプロバイダーを使用するため、この例では `FlagsClient` を直接使用しています。[FlagsClient の直接統合](#direct-flagsclient-integration-advanced)を参照します。
+- 各クライアントは独自の割り当てをフェッチします。両方のクライアントに同じ評価コンテキストを設定し、同じバリアントが返されるようにします。2回のフェッチの間に割り当てが変更された場合、クライアントは異なるバリアントを返す可能性があります。
+- 実験結果には、記録されたエクスポージャーのみがカウントされます。対象者がデフォルトのクライアントを介した評価なしにバリアントを目にした場合、その対象者は結果に含まれません。エクスポージャーを記録する評価より前に行う評価にのみ、2 つ目のクライアントを使用します。
+
+## 高度な設定 {#advanced-configuration}
+
+### グローバル設定 {#global-configuration}
+
+`Flags.enable()` API では、以下のオプションを指定して任意の設定を行えます。これらの設定は、すべてのプロバイダーにグローバルに適用されます。
 
 {{< code-block lang="kotlin" >}}
 val config = FlagsConfiguration.Builder()
@@ -421,32 +462,32 @@ Flags.enable(config)
 {{< /code-block >}}
 
 `initializationTimeout(timeoutMs)`
-: 最初の評価コンテキストが利用可能になるまで待機する最大時間 (ミリ秒)。このタイムアウトは、キャッシュされたデータの読み込み、割り当ての取得、応答の読み取りとデコード、割り当ての保存、および準備完了状態の公開を対象としています。これにより HTTP クライアントのタイムアウトは変更されません。割り当て操作はタイムアウト後も継続され、完了時にクライアントを `Ready` に移行させることができます。
+: 最初の評価コンテキストが準備完了になるまで待機する最大時間 (ms 単位)。このタイムアウトには、キャッシュされたデータの読み込み、割り当てのフェッチ、応答の読み取りとデコード、割り当ての保存、および準備完了状態の公開が含まれます。これは、HTTP クライアントのタイムアウトを変更するものではありません。割り当て操作はタイムアウト後も継続し、完了するとクライアントが `Ready` に移行することがあります。
 
-このタイムアウトは、最初の `setEvaluationContext` 呼び出しにのみ適用されます。その呼び出しは、操作が失敗した場合や開始されなかった場合でも、時間が経てばタイムアウトになります。それ以降の呼び出しには初期化タイマーはありません。デフォルトは `5_000` ミリ秒です。タイムアウトを無効にするには、0 または負の値を設定します。タイムアウトが経過したとき、一致するキャッシュ済みの割り当てが利用可能であれば、クライアントは `Stale` になります。それ以外の場合は、`Error` になります。
+タイムアウトは最初の `setEvaluationContext` 呼び出しにのみ適用されます。その呼び出しは、操作が失敗した場合や開始されなかった場合でも、タイムアウトを消費します。以降の呼び出しには初期化タイマーはありません。デフォルトは `5_000` ms です。タイムアウトを無効にするには、0 または負の値に設定します。タイムアウトが経過すると、一致するキャッシュ済みの割り当てが利用可能な場合、クライアントは `Stale` になります。それ以外の場合は、`Error` になります。
 
-<div class="alert alert-info"><code>initializationTimeout</code> が利用可能なのは <code>dd-sdk-android-flags</code> 3.14.0 以降です。</div>
+<div class="alert alert-info"><code>initializationTimeout</code> は <code>dd-sdk-android-flags</code> 3.14.0 以降で利用できます。</div>
 
 `trackExposures()`
-: `true` (デフォルト) の場合、SDK はフラグが評価されると自動的に_エクスポージャーイベント_を記録します。これらのイベントには、どのフラグにアクセスされたか、どのバリアントが提供されたか、どのようなコンテキストで提供されたかに関するメタデータが含まれています。これらは Datadog に送信されるため、後で機能の採用状況を分析できます。テレメトリなしでローカルでの評価のみが必要な場合は、: `trackExposures(false)` で無効にできます。
+: `true` (デフォルト) の場合、SDK はフラグが評価されると自動的に _エクスポージャーイベント_を記録します。これらのイベントには、どのフラグにアクセスされたか、どのバリアントが提供されたか、どのようなコンテキストであったかに関するメタデータが含まれます。これらは Datadog に送信されるため、後で機能の採用状況を分析できます。テレメトリなしでローカル評価のみが必要な場合は、: `trackExposures(false)` で無効にできます。
 
 `rumIntegrationEnabled()`
-: `true` (デフォルト) の場合、フラグ評価は RUM で追跡され、ユーザーセッションと関連付けることができます。これにより、_「バリアント B のユーザーはより多くのエラーを経験しているか」_といった分析が可能になります。アプリで RUM を使用していない場合、このフラグは影響しないため、デフォルト値のままにしておいても問題ありません。RUM インテグレーションを無効にするには、`rumIntegrationEnabled(false)` を使用してください。
+: `true` (デフォルト) の場合、フラグの評価は RUM で追跡され、ユーザーセッションと関連付けることができます。これにより、_「バリアント B のユーザーはより多くのエラーを経験しているか？」_ といった分析が可能になります。アプリで RUM(リアルユーザーモニタリング)を使用していない場合、このフラグは影響せず、デフォルト値のままにしても問題ありません。RUM 統合を無効にするには、`rumIntegrationEnabled(false)` を使用します。
 
 `gracefulModeEnabled()`
-: SDK が API の不適切な使用をどのように処理するかを制御します。たとえば、`Flags.enable()` を呼び出す前にクライアントを作成する、同じ名前で重複するクライアントを作成する、またはまだ作成されていないクライアントを取得するなどです。
+: SDK が API の誤った使用をどのように処理するかを制御します。たとえば、`Flags.enable()` の呼び出し前にクライアントを作成する、同じ名前のクライアントを重複して作成する、まだ作成されていないクライアントを取得する場合などです。
 
-  Graceful Mode の正確な動作は、ビルド構成によって異なります。
+  Graceful Mode の具体的な動作は、ビルド構成によって異なります: 
 
-  * **リリースビルド**: SDK は常に Graceful Mode を強制します。誤用があった場合、`Datadog.setVerbosity()` が構成されていれば、内部的にログに記録されるだけです。
-  * **デバッグビルド** (デフォルトの `gracefulModeEnabled = true` を使用): SDK は常にコンソールに警告を記録します。
-  * **デバッグビルド** (`gracefulModeEnabled = false` を使用): SDK は API の誤用に対して `IllegalStateException` を発生させ、構成ミスを早期に検出する上で役立つフェイルファストのアプローチを強制します。
+  * **リリースビルド**: SDK は常に Graceful Mode を適用し、誤用があっても、`Datadog.setVerbosity()` が設定されている場合にのみ内部でログに記録します。
+  * **デバッグビルド**で `gracefulModeEnabled = true` を使用する場合(デフォルト): SDK は常にコンソールに警告を記録します。
+  * **デバッグビルド**で `gracefulModeEnabled = false` を使用する場合: SDK は不適切な API の使用に対して `IllegalStateException` を発生させ、設定ミスの早期発見に役立つフェイルファストのアプローチを適用します。
 
-  開発フェーズや QA フェーズに応じて `gracefulModeEnabled()` を調整できます。
+  開発フェーズや QA(品質保証)フェーズに応じて `gracefulModeEnabled()` を調整できます。
 
-### プロバイダーごとの構成{#per-provider-configuration}
+### プロバイダーごとの設定 {#per-provider-configuration}
 
-作成する前に、カスタムエンドポイントで個々のプロバイダーを構成できます。
+個々のプロバイダーを作成する前に、カスタムエンドポイントで設定できます。
 
 {{< code-block lang="kotlin" >}}
 val provider = FlagsClient.Builder()
@@ -459,19 +500,19 @@ val provider = FlagsClient.Builder()
 OpenFeatureAPI.setProviderAndWait(provider)
 {{< /code-block >}}
 
-## ダイレクト FlagsClient インテグレーション (高度){#direct-flagsclient-integration-advanced}
+## FlagsClient との直接統合(高度) {#direct-flagsclient-integration-advanced}
 
-ほとんどのアプリケーションでは、上記で説明した OpenFeature API が推奨されるアプローチです。ただし、OpenFeature の抽象化ではサポートされていない特定の要件がある場合は、Datadog `FlagsClient` を直接使用できます。
+ほとんどのアプリケーションでは、前述の OpenFeature API を使用することを推奨します。ただし、OpenFeature の抽象化では対応できない特定の要件がある場合は、Datadog `FlagsClient` を直接使用できます。
 
-**FlagsClient を直接使用するのは、次の場合だけにしてください。**
+**FlagsClient を直接使用するのは、次の場合のみです:**
 
-- 同じアプリ内で**複数の独立した評価コンテキスト**が必要な場合 (たとえば、マルチユーザーアプリでユーザーごとに異なるコンテキストを使用する場合など)
-- **ネイティブの Kotlin 型**を直接操作したい場合 (`Value.Structure` ではなく `JSONObject` を使用する)
-- インスタンスごとのクライアントのライフサイクルと構成に対して**きめ細かな制御**が必要な場合
+- 同じアプリ内で**複数の独立した評価コンテキスト**が必要な場合(たとえば、マルチユーザーアプリでユーザーごとに異なるコンテキストが必要な場合)
+- **ネイティブ Kotlin 型**を直接扱いたい場合(`Value.Structure` の代わりに `JSONObject` を使用する場合)
+- クライアントのライフサイクルとインスタンスごとの設定に対して**きめ細かな制御**が必要な場合
 
-### インストール (FlagsClient){#installation-flagsclient}
+### インストール(FlagsClient) {#installation-flagsclient}
 
-ダイレクト API のみが必要な場合は、OpenFeature の依存関係を省略できます。
+直接 API のみが必要な場合は、OpenFeature の依存関係を省略できます。
 
 {{< code-block lang="groovy" filename="build.gradle" >}}
 dependencies {
@@ -482,30 +523,30 @@ dependencies {
 }
 {{< /code-block >}}
 
-### クライアントの作成と取得 (FlagsClient){#create-and-retrieve-a-client-flagsclient}
+### クライアントの作成と取得(FlagsClient) {#create-and-retrieve-a-client-flagsclient}
 
-通常はアプリの起動時にクライアントを一度作成します。
+通常はアプリの起動時に、クライアントを一度作成します。
 
 {{< code-block lang="kotlin" >}}
 FlagsClient.Builder().build() // Creates the default client
 {{< /code-block >}}
 
-アプリ内のどこからでも同じクライアントを取得できます。
+アプリ内のどこからでも同じクライアントを取得します。
 
 {{< code-block lang="kotlin" >}}
 val flagsClient = FlagsClient.get() // Retrieves the "default" client
 {{< /code-block >}}
 
-`name` パラメーターを指定すれば、複数のクライアントを作成および取得することもできます。
+`name` パラメータを指定することで、複数のクライアントを作成して取得することもできます。
 
 {{< code-block lang="kotlin" >}}
 FlagsClient.Builder("checkout").build()
 val flagsClient = FlagsClient.get("checkout")
 {{< /code-block >}}
 
-<div class="alert alert-info">指定された名前のクライアントがすでに存在する場合は、既存のインスタンスが再利用されます。</div>
+<div class="alert alert-info">指定された名前のクライアントが既に存在する場合は、既存のインスタンスが再利用されます。</div>
 
-### 評価コンテキストの設定 (FlagsClient){#set-the-evaluation-context-flagsclient}
+### 評価コンテキストの設定(FlagsClient) {#set-the-evaluation-context-flagsclient}
 
 {{< code-block lang="kotlin" >}}
 flagsClient.setEvaluationContext(
@@ -519,13 +560,13 @@ flagsClient.setEvaluationContext(
 )
 {{< /code-block >}}
 
-このメソッドは、バックグラウンドで非同期にサーバーからフラグの割り当てを取得します。この操作は非ブロッキングで、スレッドセーフです。フラグの更新は、バックグラウンド操作が完了した後の後続の評価で利用可能になります。
+このメソッドは、バックグラウンドでサーバーからフラグの割り当てを非同期に取得します。この操作はノンブロッキングであり、スレッドセーフです。バックグラウンド処理が完了すると、更新されたフラグを以降の評価で利用できます。
 
-### ダイレクトクライアントの状態変化を監視する{#observe-direct-client-state-changes}
+### 直接利用するクライアントの状態変化の監視 {#observe-direct-client-state-changes}
 
-<div class="alert alert-info"> <code>flagsClient.state</code> を使用したダイレクトクライアントの状態監視機能が利用可能なのは <code>dd-sdk-android-flags</code> 3.4.0 以降です。</div>
+<div class="alert alert-info">を使用した直接クライアントの状態監視 <code>flagsClient.state</code> は <code>dd-sdk-android-flags</code> 3.4.0以降で利用できます。</div>
 
-`flagsClient.state` を使用して、現在のダイレクトクライアントの状態をチェックするか、状態変更のリスナーを登録します。
+`flagsClient.state`を使用して現在の直接クライアントの状態を確認するか、状態変化のリスナーを登録します：
 
 {{< code-block lang="kotlin" >}}
 import com.datadog.android.flags.FlagsStateListener
@@ -558,11 +599,11 @@ flagsClient.state.addListener(listener)
 val currentState = flagsClient.state.getCurrentState()
 {{< /code-block >}}
 
-リスナーは登録時に現在の状態を受け取り、その後、将来の状態変更を受け取ります。コールバックは高速に処理し、長時間かかる作業は別のスレッドにディスパッチします。監視を行うコンポーネントが停止したときに `flagsClient.state.removeListener(listener)` を呼び出します。
+リスナーは登録時に現在の状態を受け取り、その後に発生する状態変化も受け取ります。コールバックは短時間で完了させ、時間のかかる処理は別のスレッドに振り分けます。監視コンポーネントが停止する際に `flagsClient.state.removeListener(listener)` を呼び出します。
 
-### フラグの評価 (FlagsClient){#evaluate-flags-flagsclient}
+### フラグの評価(FlagsClient) {#evaluate-flags-flagsclient}
 
-{{% collapse-content title="ブールフラグ" level="h4" %}}
+{{% collapse-content title="ブール型フラグ" level="h4" %}}
 {{< code-block lang="kotlin" >}}
 val isNewCheckoutEnabled = flagsClient.resolveBooleanValue(
     flagKey = "checkout.new",
@@ -571,7 +612,7 @@ val isNewCheckoutEnabled = flagsClient.resolveBooleanValue(
 {{< /code-block >}}
 {{% /collapse-content %}}
 
-{{% collapse-content title="文字列フラグ" level="h4" %}}
+{{% collapse-content title="文字列型フラグ" level="h4" %}}
 {{< code-block lang="kotlin" >}}
 val theme = flagsClient.resolveStringValue(
     flagKey = "ui.theme",
@@ -580,7 +621,7 @@ val theme = flagsClient.resolveStringValue(
 {{< /code-block >}}
 {{% /collapse-content %}}
 
-{{% collapse-content title="整数および倍精度数のフラグ" level="h4" %}}
+{{% collapse-content title="整数型および倍精度浮動小数点型フラグ" level="h4" %}}
 {{< code-block lang="kotlin" >}}
 val maxItems = flagsClient.resolveIntValue(
     flagKey = "cart.items.max",
@@ -622,24 +663,24 @@ print(details.errorCode)  // The error that occurred during evaluation, if any
 {{< /code-block >}}
 {{% /collapse-content %}}
 
-### API の比較{#api-comparison}
+### API の比較 {#api-comparison}
 
-このテーブルは、OpenFeature API と `FlagsClient` API の主な違いを示しており、要件に合ったインテグレーションを選択するのに役立ちます。
+この表では、OpenFeature と `FlagsClient` の API の主な違いを示し、要件に合う統合方法を選ぶ際の参考にします。
 
-| 機能 | **OpenFeature** | **FlagsClient** |
+| Feature | **OpenFeature** | **FlagsClient** |
 |---------|----------------|-----------------|
-| **API 標準** | OpenFeature (ベンダーに依存しない)| Datadog 固有|
+| **API 標準** | OpenFeature(ベンダー中立) | Datadog 固有 |
 | **評価コンテキスト** | グローバル/静的 | クライアントインスタンスごと |
 | **構造化フラグ** | `Value.Structure` | `JSONObject` |
 | **型安全性** | OpenFeature `Value` 型 | Kotlin ネイティブ型 |
-| **ベンダーロックイン** | 低い (ベンダーに依存しない) | 高い (Datadog 固有) |
-| **状態管理** | フローベースの監視 | 手動リスナー登録 |
+| **ベンダーロックイン** | 低(ベンダー中立) | 高(Datadog 固有) |
+| **状態管理** | Flow ベースの監視 | 手動でのリスナー登録 |
 
 ## テスト{#testing}
 
-実際の Datadog プロバイダーを使用して専用の Datadog テスト環境に対してテストを行うか、これをインメモリの `FeatureProvider` に置き換えてテストコード内でフラグ値を直接制御することができます。このセクションでは、テストを外部から隔離し、オフライン環境でも実行可能なインメモリ方式について説明します。アップストリームの OpenFeature Kotlin SDK には [`InMemoryProvider`][3] が含まれていないため、テストでは小さなカスタム `FeatureProvider` が使用されます。以下の例では `OpenFeatureAPI` のプロバイダーを置き換えています。本番コードで Datadog `FlagsClient` ラッパーを直接使用している場合、テストでは `FlagsClient` ではなく、ラッパーが使用するのと同じ `OpenFeatureAPI` クライアントを通じてアサーションを行う必要があります。
+実際の Datadog プロバイダーを使用して専用の Datadog テスト環境でテストするか、インメモリの `FeatureProvider` に置き換えてテストコード内でフラグ値を直接制御できます。このセクションでは、テストを外部環境に依存させず、オフラインで実行できるインメモリのアプローチを紹介します。アップストリームの OpenFeature Kotlin SDK には [`InMemoryProvider`][3] が同梱されていないため、テストでは小規模なカスタム `FeatureProvider` を使用します。以下の例では `OpenFeatureAPI` のプロバイダーを置き換えていますが、本番コードで Datadog `FlagsClient` ラッパーを直接使用している場合は、`FlagsClient` ではなく、ラッパーが使用するのと同じ `OpenFeatureAPI` クライアントを通じて検証します。
 
-テスト構成に `kotlinx-coroutines-test` を追加してください (SDK の `initialize` は `suspend` 関数です)
+テスト構成に `kotlinx-coroutines-test` を追加します(SDK の `initialize` は `suspend` 関数です): 
 
 {{< code-block lang="groovy" filename="build.gradle" >}}
 dependencies {
@@ -700,7 +741,7 @@ class CheckoutFlagsTest {
 }
 {{< /code-block >}}
 
-`OpenFeatureAPI` はプロセス全体のシングルトンであるため、テストで JVM を共有する場合はテストクラス間でリセットしてください。`setProviderAndWait` を `runTest { ... }` でラップしてください。これは `suspend` であるため、通常の `@Before` メソッドから呼び出すことはできません。
+`OpenFeatureAPI` はプロセス全体で共有されるシングルトンのため、テストで JVM を共有する場合は、テストクラス間でリセットします。`setProviderAndWait` を `runTest { ... }` でラップするのは、`suspend` であるため通常の `@Before` メソッドから呼び出せないからです。
 
 ## 参考資料{#further-reading}
 
@@ -711,3 +752,4 @@ class CheckoutFlagsTest {
 [3]: https://github.com/open-feature/kotlin-sdk/pull/226
 
 [4]: /ja/feature_flags/concepts/opt_out/
+[5]: /ja/feature_flags/guide/record_exposures_in_your_own_data_store/
