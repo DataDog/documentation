@@ -21,9 +21,9 @@ site_support_ids:
     regions: [gov, gov2]
     description: "docs page"
     url_paths:
+      - /security/cloud_security_management/agentless_scanning/**
       - /security/cloud_security_management/setup/agentless_scanning/**
       - /security/cloud_security_management/troubleshooting/agentless_scanning/**
-      - /security/cloud_security_management/agentless_scanning/**
   ai_agents_console:
     regions: [gov, gov2]
     url_paths:
@@ -84,7 +84,7 @@ site_support_ids:
     url_paths:
       - /integrations/azure-devops-source-code/**
   azure-private-link:
-    regions: [us, us5, eu, gov, gov2, ap1, ap2, uk1]
+    regions: [us, us5, eu, ap1, ap2, uk1, gov, gov2]
     url_paths:
       - /agent/guide/azure-private-link/**
       - /integrations/azure-private-link/**
@@ -167,8 +167,8 @@ site_support_ids:
     regions: [gov, gov2]
     url_paths:
       - /getting_started/code_security/**
-      - /security/code_security/**
       - /ide_plugins/vscode/code_security/**
+      - /security/code_security/**
   configuration_at_runtime:
     regions: [gov, gov2]
   confluence:
@@ -196,6 +196,10 @@ site_support_ids:
     url_paths:
       - /events/correlation/**
       - /service_management/events/correlation/**
+  coverage_data_collection_methods:
+    regions: [gov, gov2]
+    url_paths:
+      - /security/cloud_security_management/setup/coverage_data_collection_methods/**
   cpp_log_collection:
     regions: [gov, gov2]
   cross_app_access:
@@ -249,14 +253,14 @@ site_support_ids:
   dynamic_instrumentation:
     regions: [gov, gov2]
     url_paths:
-      - /tracing/trace_collection/dynamic_instrumentation/**
       - /tracing/dynamic_instrumentation/**
+      - /tracing/trace_collection/dynamic_instrumentation/**
   dynamic_quotas:
     regions: [gov, gov2]
     url_paths:
       - /metrics/guide/dynamic_quotas/**
   email_delivery:
-    regions: [us3, us5, eu, ap1, ap2, gov, gov2, uk1]
+    regions: [us3, us5, eu, ap1, ap2, uk1, gov, gov2]
     description: "US1 only"
   end_user_device_monitoring:
     regions: [gov, gov2]
@@ -297,7 +301,7 @@ site_support_ids:
     url_paths:
       - /integrations/guide/fips-integrations/**
   fips-proxy:
-    regions: [us, us3, us5, eu, ap1, ap2, gov2, uk1]
+    regions: [us, us3, us5, eu, ap1, ap2, uk1, gov2]
   fleet-automation-standard-features:
     regions: [gov, gov2]
   forwarding_audit_events:
@@ -305,7 +309,7 @@ site_support_ids:
     url_paths:
       - /account_management/audit_trail/forwarding_audit_events/**
   gcp-private-service-connect:
-    regions: [us, us3, gov, gov2, ap1, ap2, uk1]
+    regions: [us, us3, ap1, ap2, uk1, gov, gov2]
     url_paths:
       - /agent/guide/gcp-private-service-connect/**
   getting_started_feature_flags:
@@ -321,8 +325,8 @@ site_support_ids:
   google_chat:
     regions: [gov, gov2]
     url_paths:
-      - /incident_response/incident_management/setup_and_configuration/integrations/google_chat/**
       - /incident_response/incident_management/integrations/google_chat/**
+      - /incident_response/incident_management/setup_and_configuration/integrations/google_chat/**
   governance_console:
     regions: [gov, gov2]
     url_paths:
@@ -334,8 +338,8 @@ site_support_ids:
   heatmaps:
     regions: [gov, gov2]
     url_paths:
-      - /session_replay/heatmaps/**
       - /real_user_monitoring/session_replay/heatmaps/**
+      - /session_replay/heatmaps/**
   high_availability_datadog_agent:
     regions: [gov, gov2]
   iac_security:
@@ -532,11 +536,7 @@ site_support_ids:
     url_paths:
       - /infrastructure/storage_management/**
   stripe_projects:
-    regions: [us3, us5, eu, gov, gov2, ap1, ap2, uk1]
-  coverage_data_collection_methods:
-    regions: [gov, gov2]
-    url_paths:
-      - /security/cloud_security_management/setup/coverage_data_collection_methods/**
+    regions: [us3, us5, eu, ap1, ap2, uk1, gov, gov2]
   synthetics_email_validation:
     regions: [gov, gov2]
   synthetics_safari:
@@ -562,7 +562,7 @@ site_support_ids:
     url_paths:
       - /security/cloud_siem/triage_and_investigate/user_inventory/**
   watchdog_faulty_service_deployment:
-    regions: [us3, us5, eu, ap1, ap2, gov, gov2, uk1]
+    regions: [us3, us5, eu, ap1, ap2, uk1, gov, gov2]
   wiz:
     regions: [gov, gov2]
     url_paths:
