@@ -162,8 +162,6 @@ Install the [Datadog plugin][1] from the official Anthropic Plugin Marketplace. 
 1. Install the Datadog plugin:
     <pre><code>/plugin install datadog@claude-plugins-official</code></pre>
 
-   To get notified about new plugin versions, run `/plugin`, select the {{< ui >}}Marketplaces{{< /ui >}} tab, select `claude-plugins-official`, then select {{< ui >}}Enable auto-update{{< /ui >}}.
-
 1. When you enable the plugin, Claude Code prompts you to choose your [Datadog site][3]. To change it later, run `/config` and update the {{< ui >}}Datadog site{{< /ui >}} option for the Datadog plugin.
 
 1. Connect to your Datadog account: run `/mcp`, select the `plugin:datadog:mcp` server, and select the authentication option to complete OAuth login in your browser.
