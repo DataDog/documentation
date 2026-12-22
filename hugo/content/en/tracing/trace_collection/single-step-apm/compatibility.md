@@ -306,15 +306,15 @@ The following Linux distributions and architectures are supported for SSI across
 
 | OS           | Version        | Architecture  |
 |--------------|----------------|---------------|
-| Amazon Linux | 2022, 2023     | x86_64, arm64 |
+| Amazon Linux | 2, 2022, 2023  | x86_64, arm64 |
 | CentOS       | 7, 8           | x86_64, arm64 |
 | Debian       | 10, 11, 12     | x86_64, arm64 |
 | Red Hat      | 7, 8, 9        | x86_64, arm64 |
 | Ubuntu       | 20, 22, 24 (LTS) | x86_64, arm64 |
 | Fedora       | 40             | x86_64, arm64 |
-| AlmaLinux    | 8              | x86_64, arm64 |
-| Oracle Linux | 8              | x86_64, arm64 |
-| Rocky Linux  | 8              | x86_64, arm64 |
+| AlmaLinux    | 8, 9           | x86_64, arm64 |
+| Oracle Linux | 8, 9           | x86_64, arm64 |
+| Rocky Linux  | 8, 9           | x86_64, arm64 |
 
 <div class="alert alert-info">For additional operating system requirements specific to your programming language, see <a href="#supported-language-runtimes">Supported language runtimes</a>.</div>
 
