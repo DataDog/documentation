@@ -42,20 +42,22 @@ Before you begin, make sure you have:
 To add IaC scanning to your GitHub Actions workflow, create a `.github/workflows/datadog-iac-scanning.yml` file in your repository with the following content:
 
 ```yaml
+name: Datadog Infrastructure as Code Security
 on: [push]
 
-name: Datadog IaC Scan
+permissions:
+  contents: read
 
 jobs:
-  iac-scan:
+  iac-scanning:
     runs-on: ubuntu-latest
     name: Datadog IaC Scanner
     steps:
     - name: Checkout
-      uses: actions/checkout@v4
-    - name: Check the Infrastructure as Code configuration
-      id: datadog-iac-scan
-      uses: DataDog/datadog-iac-scanner-github-action@v1
+      uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+    - name: Check infrastructure code for security misconfigurations
+      id: datadog-iac-scanning
+      uses: DataDog/datadog-iac-scanner-github-action@69c436fe0c600efcffbad684ad032cbd0ce80aa9 # v1.0.2
       with:
         dd_api_key: ${{ secrets.DD_API_KEY }}
         dd_app_key: ${{ secrets.DD_APP_KEY }}
@@ -77,7 +79,7 @@ In addition to the required `dd_api_key`, `dd_app_key`, and `dd_site` inputs, yo
 ### Scan specific directories and files
 
 ```yaml
-- uses: DataDog/datadog-iac-scanner-github-action@v1
+- uses: DataDog/datadog-iac-scanner-github-action@69c436fe0c600efcffbad684ad032cbd0ce80aa9 # v1.0.2
   with:
     paths: prepare,deploy,configs/config1.yaml
     dd_api_key: ${{ secrets.DD_API_KEY }}
@@ -87,7 +89,7 @@ In addition to the required `dd_api_key`, `dd_app_key`, and `dd_site` inputs, yo
 ### Upload results to a different Datadog site
 
 ```yaml
-- uses: DataDog/datadog-iac-scanner-github-action@v1
+- uses: DataDog/datadog-iac-scanner-github-action@69c436fe0c600efcffbad684ad032cbd0ce80aa9 # v1.0.2
   with:
     dd_site: datadoghq.eu
     dd_api_key: ${{ secrets.DD_API_KEY }}

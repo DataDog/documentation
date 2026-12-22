@@ -4,28 +4,31 @@ aliases:
 - /ko/ddsql_reference/ddsql_default
 description: Datadog 데이터를 SQL로 쿼리하기 위한 DDSQL 구문, 데이터 유형, 함수, 연산자 및 문에 대한 완전한 참조 가이드.
 further_reading:
-- link: bits_ai/mcp_server
+- link: mcp_server
   tag: 설명서
-  text: Datadog MCP 서버
+  text: Datadog MCP Server
 - link: /ddsql_editor/
   tag: 설명서
-  text: DDSQL 에디터
+  text: DDSQL Editor
+- link: https://learn.datadoghq.com/courses/getting-started-ddsql-editor
+  tag: 학습 센터
+  text: DDSQL Editor 시작하기
 products:
 - icon: ddsql
-  name: DDSQL 에디터
+  name: DDSQL Editor
   url: /ddsql_editor/
 - icon: notebook
   name: Notebooks
   url: /notebooks/
-title: DDSQL 레퍼런스
+title: DDSQL 참조
 ---
 {{< product-availability >}}
 
 ## 개요 {#overview}
 
-DDSQL은 Datadog 데이터를 위한 SQL입니다. DDSQL은 `SELECT`와 같은 여러 표준 SQL 연산을 구현하며, 비정형 데이터에 대한 쿼리도 허용합니다. 직접 `SELECT` 문을 작성하여 원하는 데이터를 정확히 가져오거나 태그를 일반 테이블 열처럼 쿼리하는 등의 작업을 수행할 수 있습니다.
+DDSQL은 Datadog 데이터를 위한 SQL입니다. DDSQL은 `SELECT`와 같은 여러 표준 SQL 연산을 구현하며, 비정형 데이터에 대한 쿼리도 허용합니다. 직접 `SELECT` 문을 작성하여 원하는 데이터를 정확히 가져오거나 태그를 일반 표 열처럼 쿼리하는 등의 작업을 수행할 수 있습니다.
 
-AI 에이전트에서는 [Datadog MCP 서버][10] `ddsql` 도구 세트(미리보기)를 통해 DDSQL 쿼리를 실행할 수 있습니다.
+AI 에이전트에서는 [Datadog MCP Server][10] `ddsql` 도구 세트(미리 보기)를 통해 DDSQL 쿼리를 실행할 수 있습니다.
 
 이 설명서에서는 지원되는 SQL 기능을 다루며 다음 내용을 포함합니다.
 - [PostgreSQL과 호환되는 구문](#syntax)
@@ -33,15 +36,16 @@ AI 에이전트에서는 [Datadog MCP 서버][10] `ddsql` 도구 세트(미리�
 - [형식 리터럴](#type-literals)
 - [배열](#arrays)
 - [SQL 함수](#functions)
-- [정규 표현식](#regular-expressions)
+- [정규식](#regular-expressions)
 - [윈도우 함수](#window-functions)
 - [JSON 함수](#json-functions-and-operators)
 - [네트워크 주소 함수](#network-address-functions-and-operators)
-- [테이블 함수](#table-functions)
+- [표 함수](#table-functions)
 - [태그](#tags)
+- [템플릿 변수](#template-variables)
 
 
-{{< img src="/logs/workspace/sql_reference/sql_syntax_analysis_cell.png" alt="SQL 구문이 포함된 워크스페이스 셀 예시" style="width:100%;" >}}
+{{< img src="/logs/workspace/sql_reference/sql_syntax_analysis_cell.png" alt="SQL 구문이 포함된 작업 공간 셀 예시" style="width:100%;" >}}
 
 ## 구문 {#syntax}
 
@@ -54,7 +58,7 @@ AI 에이전트에서는 [Datadog MCP 서버][10] `ddsql` 도구 세트(미리�
 FROM orders {{< /code-block >}}
 
 `JOIN`
-: 관련 열을 기준으로 둘 이상의 테이블 행을 결합합니다. FULL JOIN, INNER JOIN, LEFT JOIN, RIGHT JOIN을 지원합니다.
+: 관련 열을 기준으로 둘 이상의 표 행을 결합합니다. FULL JOIN, INNER JOIN, LEFT JOIN, RIGHT JOIN을 지원합니다.
 
     {{< code-block lang="sql" >}}SELECT orders.order_id, customers.customer_name
 FROM orders
@@ -219,7 +223,7 @@ WHERE created_at > TIMESTAMP '2025-01-01';
 
 ## 배열 {#arrays}
 
-배열은 모두 동일한 데이터 유형을 공유하는 값의 정렬된 모음입니다. 모든 DDSQL 기본 유형에는 해당하는 배열 유형이 있습니다.
+배열은 모두 동일한 데이터 유형을 공유하는 값의 순서가 있는 모음입니다. 모든 DDSQL 기본 유형에는 해당하는 배열 유형이 있습니다.
 
 ### 배열 리터럴 {#array-literals}
 
@@ -260,9 +264,9 @@ FROM emails
 | `STRING_TO_ARRAY(string s, string delimiter)` | `VARCHAR[]` | 주어진 구분 기호를 기준으로 문자열을 문자열 배열로 분할합니다. |
 | `ARRAY_TO_STRING(array a, string delimiter)` | `VARCHAR` | 주어진 구분 기호로 배열 요소를 문자열로 결합합니다. |
 | `ARRAY_AGG(expression e)` | 입력 유형의 배열 | 여러 행의 값을 배열로 집계합니다. |
-| `UNNEST(array a [, array b...])` | [, b...]의 행 | 하나 이상의 배열을 행 집합으로 확장합니다. `FROM`절에서만 유효합니다. |
+| `UNNEST(array a [, array b...])` | a[, b...]의 행 | 하나 이상의 배열을 행 집합으로 확장합니다. `FROM` 절에서만 유효합니다. |
 
-{{% collapse-content title="예시" level="h3" %}}
+{{% collapse-content title="예시" level="h4" %}}
 
 ### `CARDINALITY` {#cardinality}
 {{< code-block lang="sql" >}}
@@ -323,11 +327,11 @@ FROM
 | 함수                                         | 반환 유형                           | 설명                                                                                                                                                                                       |
 |--------------------------------------------------|---------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `MIN(variable v)`                                | typeof v                              | 데이터 집합에서 가장 작은 값을 반환합니다.                                                                                                                                                      |
-| `MAX(variable v)`                                | typeof v                              | 모든 입력 값 중 최대 값을 반환합니다.                                                                                                                                                |
+| `MAX(variable v)`                                | typeof v                              | 모든 입력 값 중 최대값을 반환합니다.                                                                                                                                                |
 | `COUNT(any a)`                                   | numeric                               | null이 아닌 입력 값의 개수를 반환합니다.                                                                                                                                             |
 | `SUM(numeric n)`                                 | numeric                               | 모든 입력 값의 합계를 반환합니다.                                                                                                                                                    |
-| `AVG(numeric n)`                                 | numeric                               | 모든 입력 값의 평균 값(산술 평균)을 반환합니다.                                                                                                                              |
-| `BOOL_AND(boolean b)`                            | boolean                               | null이 아닌 모든 입력 값이 true인지 여부를 반환합니다.                                                                                                                                               |
+| `AVG(numeric n)`                                 | numeric                               | 모든 입력 값의 평균값(산술 평균)을 반환합니다.                                                                                                                              |
+| `BOOL_AND(boolean b)`                            | 불리언                                | null이 아닌 모든 입력 값이 true인지 여부를 반환합니다.                                                                                                                                               |
 | `BOOL_OR(boolean b)`                             | 불리언                               | null이 아닌 입력 값 중 하나라도 true인지 여부를 반환합니다.                                                                                                                                                 |
 | `CEIL(numeric n)` / `CEILING(numeric n)`         | 숫자                               | 값을 가장 가까운 정수로 올림하여 반환합니다. `CEIL`과 `CEILING`은 별칭으로 지원됩니다.                                                                                         |
 | `FLOOR(numeric n)`                               | 숫자                               | 값을 가장 가까운 정수로 내림하여 반환합니다.                                                                                                                                            |
@@ -349,7 +353,7 @@ FROM
 | `TO_TIMESTAMP(string timestamp, string format)`  | 타임스탬프                             | 주어진 형식에 따라 문자열을 타임스탬프로 변환합니다.                                                                                                                                   |
 | `TO_TIMESTAMP(numeric epoch)`                    | 타임스탬프                             | UNIX epoch 타임스탬프(초 단위)를 타임스탬프로 변환합니다.                                                                                                                                      |
 | `TO_CHAR(timestamp t, string format)`            | 문자열                                | 주어진 형식에 따라 타임스탬프를 문자열로 변환합니다.                                                                                                                                   |
-| `DATE_BIN(interval stride, timestamp source, timestamp origin)` | 타임스탬프                             | 타임스탬프(소스)를 동일한 길이의 버킷(스트라이드)의 버킷에 정렬합니다. 소스를 포함하는 버킷의 시작점을 반환합니다. 이 값은 소스보다 작거나 같으면서 원점으로부터 스트라이드 길이의 배수만큼 떨어진 가장 큰 타임스탬프로 계산됩니다. |
+| `DATE_BIN(interval stride, timestamp source, timestamp origin)` | 타임스탬프                             | 타임스탬프(소스)를 동일한 길이(스트라이드)의 버킷에 정렬합니다. 소스를 포함하는 버킷의 시작점을 반환합니다. 이 값은 소스보다 작거나 같으면서 원점으로부터 스트라이드 길이의 배수만큼 떨어진 가장 큰 타임스탬프로 계산됩니다. |
 | `DATE_TRUNC(string unit, timestamp t)`           | 타임스탬프                             | 제공된 단위에 따라 타임스탬프를 지정된 정밀도로 잘라냅니다.                                                                                                                        |
 | `CURRENT_SETTING(string setting_name)`           | 문자열                                | 지정된 설정의 현재 값을 반환합니다. `dd.time_frame_start` 및 `dd.time_frame_end` 파라미터를 지원하며, 각각 전역 시간 범위의 시작과 종료 시점을 반환합니다. |
 | `NOW()`                                          | 타임스탬프                             | 현재 쿼리의 시작 시점에서 현재 UTC 타임스탬프를 반환합니다.                                                                                                                              |
@@ -359,7 +363,7 @@ FROM
 | `ARRAY_TO_STRING(array a, string delimiter)`     | 문자열                                | 주어진 구분자로 요소를 연결하여 배열을 문자열로 변환합니다.                                                                                                                 |
 | `ARRAY_AGG(expression e)`                        | 입력 유형의 배열                   | 모든 입력 값을 수집하여 배열을 생성합니다.                                                                                                                                              |
 | `APPROX_PERCENTILE(double percentile) WITHIN GROUP (ORDER BY expression e)` | 표현식과 동일한 형식        | 근사 백분위수 값을 계산합니다. 백분위는 0.0과 1.0(포함) 사이여야 합니다. `WITHIN GROUP (ORDER BY ...)` 구문이 필요합니다.                                              |
-| `UNNEST(array a [, array b...])`                 | [, b...]의 행                    | 배열을 행 집합으로 확장합니다. 이 형식은 FROM 절에서만 허용됩니다.                                                                                                                    |
+| `UNNEST(array a [, array b...])`                 | a[, b...]의 행                    | 배열을 행 집합으로 확장합니다. 이 형식은 FROM 절에서만 허용됩니다.                                                                                                                    |
 
 {{% collapse-content title="예시" level="h3" %}}
 
@@ -723,11 +727,11 @@ GROUP BY
 
 {{% /collapse-content %}}
 
-## 정규 표현식 {#regular-expressions}
+## 정규식 {#regular-expressions}
 
 ### flavor {#flavor}
 
-모든 정규 표현식 함수는 ICU(유니코드 국제화 구성 요소) flavor를 사용합니다.
+모든 정규식 함수는 ICU(유니코드 국제화 구성 요소) flavor를 사용합니다.
 
 - [메타문자][5]
 - [연산자][6]
@@ -739,12 +743,12 @@ GROUP BY
 
 | 함수                                                                                                         | 반환 유형      | 설명                                                                                                                                                                                                                                                                |
 |------------------------------------------------------------------------------------------------------------------|------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `REGEXP_LIKE(string input, string pattern)`                                                                      | 부울          | 문자열이 정규 표현식 패턴과 일치하는지 평가합니다.                                                                                                                                                                                                           |
+| `REGEXP_LIKE(string input, string pattern)`                                                                      | 불리언          | 문자열이 정규식 패턴과 일치하는지 평가합니다.                                                                                                                                                                                                           |
 | `REGEXP_MATCH(string input, string pattern [, string flags ])`                                                   | 문자열 배열 | 문자열에서 첫 번째 패턴 일치의 하위 문자열을 반환합니다. <br><br> 이 함수는 주어진 패턴을 사용하여 입력 문자열을 검색하고 첫 번째 일치에서 캡처된 하위 문자열(캡처 그룹)을 반환합니다. 캡처 그룹이 없으면 전체 일치를 반환합니다. |
 | `REGEXP_REPLACE(string input, string pattern, string replacement [, string flags ])`                             | 문자열           | 패턴에 대한 첫 번째 일치하는 하위 문자열을 대체하거나 [선택적 `g` 플래그](#function-level-flags)를 사용하면 모든 일치를 대체합니다.                                                                                                                              |
 | `REGEXP_REPLACE (string input, string pattern, string replacement, integer start, integer N [, string flags ] )` | 문자열           | 패턴에 대한 N번째 일치하는 하위 문자열을 대체하거나 `N`이 0이면 `start`부터 시작하여 모든 일치를 대체합니다.                                                                                                                                                    |
 
-{{% collapse-content title="예시" level="h3" %}}
+{{% collapse-content title="예시" level="h4" %}}
 
 ### `REGEXP_LIKE` {#regexp-like}
 {{< code-block lang="sql" >}}
@@ -784,7 +788,7 @@ SELECT regexp_replace('INFO INFO INFO', 'INFO', 'DEBUG', 1, 2);
 
 ### 함수 수준 플래그 {#function-level-flags}
 
-다음 플래그를 [정규 표현식 함수](#regular-expressions)와 함께 사용할 수 있습니다.
+다음 플래그를 [정규식 함수](#regular-expressions)와 함께 사용할 수 있습니다.
 
 `i`
 : 대소문자 구분 없는 일치
@@ -795,7 +799,7 @@ SELECT regexp_replace('INFO INFO INFO', 'INFO', 'DEBUG', 1, 2);
 `g`
 : 전역; 첫 번째 일치만이 아니라 _모든_ 일치하는 하위 문자열을 치환합니다.
 
-{{% collapse-content title="예시" level="h3" %}}
+{{% collapse-content title="예시" level="h4" %}}
 
 ### `i` 플래그 {#i-flag}
 
@@ -853,7 +857,7 @@ SELECT regexp_replace('Request id=12345 completed, id=67890 pending', 'id=\d+', 
 | 이름                                          | 반환 유형  | 설명                                                                                                                                                                                                                                                                                                    |
 |-----------------------------------------------|--------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | json_extract_path_text(text json, text path…) | text         | 경로에 의해 정의된 JSON 하위 객체를 텍스트로 추출합니다. 그 동작은 [동일한 이름의 Postgres 함수][3]와 동일합니다. 예를 들어, `json_extract_path_text(col, ‘forest')`는 `col`의 각 JSON 객체에서 `forest` 키의 값을 반환합니다. JSON 배열 구문에 대한 예시는 아래를 참조하세요. |
-| json_extract_path(text json, text path…)      | JSON         | 와 동일한 기능을 가지지만, `json_extract_path_text`텍스트 유형 대신 JSON 유형의 열을 반환합니다.                                                                                                                                                                                                        |
+| json_extract_path(text json, text path…)      | JSON         | `json_extract_path_text`와 동일한 기능을 가지지만, 텍스트 유형 대신 JSON 유형의 열을 반환합니다.                                                                                                                                                                                                        |
 | json_array_elements(text json)                | JSON 행 | JSON 배열을 행 집합으로 확장합니다. 이 형식은 FROM 절에서만 허용됩니다.                                                                                                                                                                                                                           |
 | json_array_elements_text(text json)           | 텍스트 행 | JSON 배열을 행 집합으로 확장합니다. 이 형식은 FROM 절에서만 허용됩니다.                                                                                                                                                                                                                           |
 
@@ -882,7 +886,7 @@ SELECT regexp_replace('Request id=12345 completed, id=67890 pending', 'id=\d+', 
 | `inet a >>= inet b` | `BOOLEAN` | `a`가 `b`를 포함하거나 동일하면 `true`를 반환합니다. |
 | `inet a && inet b` | `BOOLEAN` | `a`와 `b`의 서브넷이 겹치면 `true`를 반환합니다. |
 
-{{% collapse-content title="예시" level="h3" %}}
+{{% collapse-content title="예시" level="h4" %}}
 
 ### `host` {#host}
 {{< code-block lang="sql" >}}
@@ -956,8 +960,8 @@ WHERE CAST(src_ip AS inet) << INET '10.0.0.0/8'
 
 {{% /collapse-content %}}
 
-## 테이블 함수 {#table-functions}
-테이블 함수는 로그, 메트릭, 클라우드 비용 및 기타 데이터 소스를 쿼리하는 데 사용됩니다.
+## 표 함수 {#table-functions}
+표 함수는 로그, 메트릭, 클라우드 비용 및 기타 데이터 소스를 쿼리하는 데 사용됩니다.
 
 <table style="width: 100%; table-layout: fixed;">
   <thead>
@@ -980,7 +984,7 @@ dd.logs(
     to_timestamp ? => timestamp
 ) AS (column_name type [, ...])</pre>
       </td>
-      <td>로그 데이터를 테이블로 반환합니다. columns 파라미터는 추출할 로그 필드를 지정합니다. 중첩 필드는 점 표기법을 사용하여 접근하며, 핵심 필드가 아닌 경우 앞에 <code>@</code>를 붙여야 합니다. AS 절은 반환된 테이블의 스키마를 정의합니다. 선택 사항: 인덱스 또는 시간 범위로 필터링. 시간이 지정되지 않으면 DDSQL은 전역 시간 설정을 기본값으로 사용하며, DDSQL 편집기에서는 지난 1시간으로 설정됩니다. 선택 사항: 사용할 저장소 지정(예: <code>hot</code>, <code>flex_tier</code>). 지정하지 않으면 기본값은 핫 저장소입니다.</td>
+      <td>로그 데이터를 표로 반환합니다. columns 파라미터는 추출할 로그 필드를 지정합니다. 중첩 필드는 점 표기법을 사용하여 접근하며, 핵심 필드가 아닌 경우 앞에 <code>@</code>를 붙여야 합니다. AS 절은 반환된 표의 스키마를 정의합니다. 선택 사항: 인덱스 또는 시간 범위로 필터링. 시간이 지정되지 않으면 DDSQL은 전역 시간 설정을 기본값으로 사용하며, DDSQL Editor에서는 지난 1시간으로 설정됩니다. 선택 사항: 사용할 저장소 지정(예: <code>hot</code>, <code>flex_tier</code>). 지정하지 않으면 기본값은 핫 저장소입니다.</td>
       <td>
         {{< code-block lang="sql" >}}
 SELECT timestamp, host, service, message, asset_id
@@ -1046,7 +1050,7 @@ dd.cloud_cost_scalar(
     to_timestamp timestamp]
 )</pre>
       </td>
-      <td>Cloud Cost Management<a href="/cloud_cost_management/"> 데이터를 스칼라 값으로 반환합니다.</a> 이 함수는 클라우드 비용 쿼리(선택적 그룹화 포함), 집계 리듀서(비용 데이터에는 <code>sum</code> 사용 권장, <code>avg</code>, <code>min</code>및 <code>max</code> 등의 다른 리듀서도 사용할 수 있으나 비용 쿼리에는 거의 적용되지 않음), 그리고 시간 범위를 정의하기 위한 선택적 타임스탬프 파라미터(기본값: 1시간)를 인수로 받습니다. <strong>참고</strong>: 클라우드 비용 데이터는 일반적으로 24~48시간 지연되므로 최근 타임스탬프는 결과를 반환하지 않을 수 있습니다.</td>
+      <td><a href="/cloud_cost_management/">Cloud Cost Management</a> 데이터를 스칼라 값으로 반환합니다. 이 함수는 클라우드 비용 쿼리(선택적 그룹화 포함), 집계 리듀서(비용 데이터에는 <code>sum</code> 사용, <code>avg</code>, <code>min</code>, <code>max</code> 등의 다른 리듀서도 사용할 수 있으나 비용 쿼리에는 거의 적용되지 않음), 그리고 시간 범위를 정의하기 위한 선택적 타임스탬프 파라미터(기본값: 1시간)를 인수로 받습니다. <strong>참고</strong>: 클라우드 비용 데이터는 일반적으로 24~48시간 지연되므로 최근 타임스탬프는 결과를 반환하지 않을 수 있습니다.</td>
       <td>
         {{< code-block lang="sql" >}}
 SELECT *
@@ -1068,7 +1072,7 @@ dd.cloud_cost_timeseries(
     to_timestamp timestamp]
 )</pre>
       </td>
-      <td>Cloud Cost Management<a href="/cloud_cost_management/"> 데이터를 시계열로 반환합니다.</a> 이 함수는 클라우드 비용 쿼리(선택적 그룹화 포함)와 선택적 타임스탬프 파라미터(기본값 1시간)를 받아 시간 범위를 정의합니다. 단일 집계 값이 아닌 시간에 따른 비용 데이터 포인트를 반환합니다. <strong>참고</strong>: 클라우드 비용 데이터는 일반적으로 24~48시간 지연되므로 최근 타임스탬프는 결과를 반환하지 않을 수 있습니다.</td>
+      <td><a href="/cloud_cost_management/">Cloud Cost Management</a> 데이터를 시계열로 반환합니다. 이 함수는 클라우드 비용 쿼리(선택적 그룹화 포함)와 선택적 타임스탬프 파라미터(기본값 1시간)를 받아 시간 범위를 정의합니다. 단일 집계 값이 아닌 시간에 따른 비용 데이터 포인트를 반환합니다. <strong>참고</strong>: 클라우드 비용 데이터는 일반적으로 24~48시간 지연되므로 최근 타임스탬프는 결과를 반환하지 않을 수 있습니다.</td>
       <td>
         {{< code-block lang="sql" >}}
 SELECT *
@@ -1198,6 +1202,405 @@ FROM aws.ec2_instance
 | akeys(hstore tags)                            | 텍스트 배열 | HSTORE의 키를 배열로 가져옵니다.                                                            |
 | avals(hstore tags)                            | 텍스트 배열 | HSTORE의 값을 배열로 가져옵니다.                                                          |
 
+## 템플릿 변수 {#template-variables}
+
+<div class="alert alert-info">DDSQL Editor의 템플릿 변수는 미리 보기로 제공되고 있으므로 구문과 지원되는 유형이 변경될 수 있습니다. 변수는 다음 함수의 두 번째 인수로만 사용할 수 있습니다( <code>dd.matches()</code>). 다음 변수( <code>$var</code> )를 쿼리의 다른 곳에서 참조하는 것은 지원되지 않습니다. 액세스를 요청하려면 <a href="/help/">Datadog 지원팀</a>에 문의하세요.</div>
+
+템플릿 변수를 사용하면 SQL을 편집하지 않고도 쿼리 필터를 변경할 수 있습니다.
+
+### `dd.matches`을 사용하여 행 필터링 {#filter-rows-with-ddmatches}
+
+`WHERE` 절에서 `dd.matches(column, $var)`을 사용하여 열 또는 표현식을 변수에서 선택한 값과 비교하세요. 예를 들어, 이름이 `env`인 변수의 경우:
+
+{{< code-block lang="sql" >}}
+SELECT *
+FROM aws.ec2_instance
+WHERE dd.matches(tags->'env', $env);
+{{< /code-block >}}
+
+| 선택된 값 | 일치 항목 |
+|-----------------|---------|
+| `prod` | 정확하고 대소문자를 구분하는 일치 항목입니다. |
+| `prod, staging` | 두 값 중 하나입니다. |
+| `*` | 필터 없음. 선택 항목이 비어 있으면 필터도 적용되지 않습니다. |
+| `prod*` | `prod`로 시작하는 값입니다. |
+| `*prod` | `prod`로 끝나는 값입니다. |
+| `*prod*` | `prod`을 포함하는 값입니다. |
+
+### 변수 구문 {#variable-syntax}
+
+작은따옴표나 `.value` 없이 `$env`을 직접 전달하세요. 열 또는 표현식이 필터링 대상을 결정하며, 변수의 태그는 추가되지 않습니다.
+
+텍스트가 아닌 열의 경우 표현식을 먼저 `VARCHAR`로 캐스팅하세요. 예를 들어 `dd.matches(CAST(status_code AS VARCHAR), $status)`와 같습니다.
+
+소문자 변수 이름에는 `$env`을 사용하세요. 대문자, 공백 또는 문장 부호가 포함된 이름은 큰따옴표로 묶으세요. 예를 들어 `$"aws-region"`과 같습니다.
+
+## 효율적인 쿼리 작성 {#writing-efficient-queries}
+
+많은 양의 데이터를 읽거나 연산량이 많은 쿼리는 실행 속도가 느려지거나 리소스 오류를 반환할 수 있습니다. 아래 패턴은 가장 흔한 원인입니다. 각 패턴에는 일반적으로 문제를 해결할 수 있는 쿼리 수정 방법이 함께 제시되어 있습니다.
+
+**가능한 한 일찍 필터링하고 집계하세요**. 쿼리 필터 또는 `GROUP BY` 요약의 계산은 인덱스에 대해 실행됩니다. `JOIN` 또는 넓은 `LIMIT`의 계산은 메모리에 보관됩니다.
+
+### 체크리스트{#checklist}
+
+느린 쿼리를 다시 실행하기 전에 다음 질문을 확인하세요.
+
+- 쿼리 필터에 선택도가 높은 토큰(`service:*` 또는 `env:*`와 같은 Wildcard가 아닌)이 포함되어 있습니까?
+- 시간 범위가 질문에 필요한 만큼 최소화되어 있습니까?
+- 실제로 사용하는 열만 선택하고 있습니까?
+- 큰 `LIMIT`이 있다면, 대신 `GROUP BY` 요약을 사용할 수 있습니까?
+- `JOIN` 절이 많다면 쿼리를 단일 스캔으로 다시 작성할 수 있습니까?
+- 소스 간에 조인할 때 양쪽 모두 필터링됩니까?
+- `JOIN` 키의 카디널리티가 높습니까(사용자/요청/트레이스 ID)?
+- 동일한 정규식이 행당 두 번 이상 실행되고 있습니까?
+
+### 필터링 {#filtering}
+
+#### 데이터 소스에서 필터링 {#filter-on-the-data-source}
+
+데이터 소스 쿼리에는 항상 `service:`, `host:`, `env:` 또는 `@attribute:value`과 같은 선택도가 높은 토큰을 포함하세요.
+
+`service:*` 또는 `env:*`과 같은 Wildcard 필터는 모든 이벤트와 일치하므로 실제로는 데이터를 좁히지 않습니다. 이러한 필터는 필터를 비워 두는 것과 동일하게 처리하세요.
+
+**변경 전**
+
+```sql
+-- No filter; scans all logs in the time range
+SELECT timestamp, service, host, message
+FROM dd.logs(
+    columns        => ARRAY['timestamp', 'service', 'host', 'message'],
+    from_timestamp => NOW() - INTERVAL '7 days',
+    to_timestamp   => NOW()
+) AS (
+    timestamp TIMESTAMP,
+    service   VARCHAR,
+    host      VARCHAR,
+    message   VARCHAR
+)
+```
+
+**변경 후**
+
+```sql
+-- filter => narrows the scan to matching events before any SQL runs
+SELECT timestamp, service, host, message
+FROM dd.logs(
+    filter         => 'service:checkout-api env:prod',
+    columns        => ARRAY['timestamp', 'service', 'host', 'message'],
+    from_timestamp => NOW() - INTERVAL '7 days',
+    to_timestamp   => NOW()
+) AS (
+    timestamp TIMESTAMP,
+    service   VARCHAR,
+    host      VARCHAR,
+    message   VARCHAR
+)
+```
+
+#### 질문에 맞는 시간 범위 선택 {#choose-a-time-range-that-fits-the-question}
+
+스캔 시간은 시간 범위에 따라 증가합니다. 질문에 맞는 시간 구간(보통 몇 시간 또는 하루)으로 시작하고, 질문에 더 긴 기간이 필요할 때만 범위를 넓히는 것을 고려하세요. 장기적인 추세의 경우, 사전 집계된 메트릭이나 일일 요약 쿼리가 매번 원시 이벤트를 다시 스캔하는 것보다 빠르게 실행됩니다.
+
+*목표: 지난달 청구 서비스의 로그 볼륨 파악*
+
+**변경 전**
+
+```sql
+-- Scans 31 days of raw events
+SELECT timestamp, message
+FROM dd.logs(
+    filter         => 'service:billing',
+    columns        => ARRAY['timestamp', 'message'],
+    from_timestamp => NOW() - INTERVAL '31 days',
+    to_timestamp   => NOW()
+) AS (
+    timestamp TIMESTAMP,
+    message   VARCHAR
+)
+```
+
+**변경 후**
+
+```sql
+-- Aggregate up front for trends; only fetch the timestamp column needed for grouping
+SELECT date_trunc('day', timestamp) AS day, count(*) AS events
+FROM dd.logs(
+    filter         => 'service:billing',
+    columns        => ARRAY['timestamp'],
+    from_timestamp => NOW() - INTERVAL '7 days',
+    to_timestamp   => NOW()
+) AS (
+    timestamp TIMESTAMP
+)
+GROUP BY 1
+ORDER BY 1;
+```
+
+### 열 선택{#column-selection}
+
+#### 사용하는 열만 선택 {#project-only-the-columns-you-use}
+
+쿼리의 각 열은 스토리지에서 가져옵니다. 다운스트림에서 사용하는 열로 목록을 줄이세요. 원시 `message` 또는 전체 HTTP 헤더와 같은 넓은 속성은 쿼리 속도를 크게 저하시킬 수 있습니다.
+
+**변경 전**
+
+```sql
+-- columns array fetches every field, including the expensive raw message
+SELECT *
+FROM dd.logs(
+    filter         => 'service:checkout-api',
+    columns        => ARRAY['timestamp', 'service', 'host', 'message', '@http.url', '@http.status_code'],
+    from_timestamp => NOW() - INTERVAL '1 day',
+    to_timestamp   => NOW()
+) AS (
+    timestamp   TIMESTAMP,
+    service     VARCHAR,
+    host        VARCHAR,
+    message     VARCHAR,
+    http_url    VARCHAR,
+    status_code VARCHAR
+)
+```
+
+**변경 후**
+
+```sql
+-- Only declare the columns the analysis actually uses
+SELECT timestamp, service, host
+FROM dd.logs(
+    filter         => 'service:checkout-api',
+    columns        => ARRAY['timestamp', 'service', 'host'],
+    from_timestamp => NOW() - INTERVAL '1 day',
+    to_timestamp   => NOW()
+) AS (
+    timestamp TIMESTAMP,
+    service   VARCHAR,
+    host      VARCHAR
+)
+```
+
+### 집계{#aggregations}
+
+#### 원시 행 대신 요약 정보 반환 {#return-summaries-not-raw-rows}
+
+데이터를 이해하는 것이 목표일 때(예: 상위 N개, 범주별 개수 또는 분포), `GROUP BY`를 사용하면 수백만 개의 원시 행을 스캔하는 것보다 계산 속도가 빠르고 다루기 쉬운, 필요한 정보에 집중된 결과를 얻을 수 있습니다.
+
+**변경 전**
+
+```sql
+SELECT *
+FROM dd.logs(
+    filter         => 'service:orders-api',
+    columns        => ARRAY['timestamp', 'service', '@http.status_code', 'message'],
+    from_timestamp => NOW() - INTERVAL '1 day',
+    to_timestamp   => NOW()
+) AS (
+    timestamp   TIMESTAMP,
+    service     VARCHAR,
+    status_code VARCHAR,
+    message     VARCHAR
+)
+LIMIT 5000000;
+```
+
+**변경 후**
+
+```sql
+-- Returns ~10 rows (one per status_code), answers the actual question
+SELECT status_code, count(*) AS hits
+FROM dd.logs(
+    filter         => 'service:orders-api',
+    columns        => ARRAY['@http.status_code'],
+    from_timestamp => NOW() - INTERVAL '1 day',
+    to_timestamp   => NOW()
+) AS (
+    status_code VARCHAR
+)
+GROUP BY status_code
+ORDER BY hits DESC
+LIMIT 100;
+```
+
+**참고:** SQL에서 `GROUP BY`로 집계하는 것이 원시 행을 가져와 다운스트림 단계에서 집계하는 것보다 효율적입니다. 엔진은 소스에서 데이터를 필터링하고 요약합니다.
+
+#### 카디널리티가 높은 열을 집계하기 전 스캔 범위 축소 {#narrow-the-scan-before-aggregating-on-a-high-cardinality-column}
+
+높은 카디널리티 열(예: 이메일, IP 또는 요청 ID)로 작업할 때:
+
+- 전체 작업자에서 서로 다른 값마다 하나의 항목을 반환하려면 `SELECT DISTINCT` 또는 `GROUP BY`를 사용하세요. 엄격한 필터가 없으면 결과 집합이 제한 없이 커집니다.
+- 집계가 더 적은 행에서 실행되도록 데이터 소스 필터를 먼저 좁히세요.
+- 카디널리티가 높은 경우 시간 버킷과 키의 조합마다 하나의 행으로 사전 집계한 다음, 버킷 전체에 걸쳐 고유 값의 수를 세세요.
+
+*목표: 지난 7일 동안 결제 서비스 로그에서 고유한 사용자 이메일 찾기*
+
+**변경 전**
+
+```sql
+-- No service filter; unbounded distinct set across all logs
+SELECT DISTINCT user_email
+FROM dd.logs(
+    columns        => ARRAY['@usr.email'],
+    from_timestamp => NOW() - INTERVAL '7 days',
+    to_timestamp   => NOW()
+) AS (
+    user_email VARCHAR
+)
+```
+
+**변경 후**
+
+```sql
+-- Pre-aggregate to one row per (day, email), then count distinct across days
+SELECT count(DISTINCT user_email) AS distinct_emails
+FROM (
+  SELECT date_trunc('day', timestamp) AS day, user_email
+  FROM dd.logs(
+      filter         => 'service:checkout-api',
+      columns        => ARRAY['timestamp', '@usr.email'],
+      from_timestamp => NOW() - INTERVAL '7 days',
+      to_timestamp   => NOW()
+  ) AS (
+      timestamp  TIMESTAMP,
+      user_email VARCHAR
+  )
+  GROUP BY 1, 2
+) daily;
+```
+
+### 조인{#joins}
+
+#### 셀프 조인을 단일 스캔으로 결합{#combine-self-joins-into-a-single-scan}
+
+서로 다른 이벤트를 연관 짓기 위해 하나의 소스를 여러 번 조인하는 것은 쿼리 속도 저하의 가장 흔한 원인 중 하나입니다. 대부분의 셀프 조인은 `CASE` 표현식, 윈도우 함수 또는 `GROUP BY ... HAVING` 같은 방법으로 단일 스캔으로 다시 작성할 수 있습니다.
+
+**이전: 4개의 셀프 조인**
+
+```sql
+WITH a AS (
+    SELECT user_id FROM dd.logs(filter => 'service:checkout-api',
+        columns => ARRAY['@usr.id'], from_timestamp => NOW() - INTERVAL '1 day',
+        to_timestamp => NOW()) AS (user_id VARCHAR)
+),
+b AS (
+    SELECT user_id FROM dd.logs(filter => 'service:payment-api',
+        columns => ARRAY['@usr.id'], from_timestamp => NOW() - INTERVAL '1 day',
+        to_timestamp => NOW()) AS (user_id VARCHAR)
+),
+c AS (
+    SELECT user_id FROM dd.logs(filter => 'service:shipping-api',
+        columns => ARRAY['@usr.id'], from_timestamp => NOW() - INTERVAL '1 day',
+        to_timestamp => NOW()) AS (user_id VARCHAR)
+),
+d AS (
+    SELECT user_id FROM dd.logs(filter => 'service:orders-api',
+        columns => ARRAY['@usr.id'], from_timestamp => NOW() - INTERVAL '1 day',
+        to_timestamp => NOW()) AS (user_id VARCHAR)
+)
+SELECT user_id
+FROM a JOIN b USING (user_id)
+       JOIN c USING (user_id)
+       JOIN d USING (user_id);
+```
+
+**이후: 단일 스캔**
+
+```sql
+SELECT user_id
+FROM dd.logs(
+    filter         => 'service:(checkout-api OR payment-api OR shipping-api OR orders-api)',
+    columns        => ARRAY['service', '@usr.id'],
+    from_timestamp => NOW() - INTERVAL '1 day',
+    to_timestamp   => NOW()
+) AS (
+    service VARCHAR,
+    user_id VARCHAR
+)
+GROUP BY user_id
+HAVING count(DISTINCT service) = 4;
+```
+
+#### 높은 카디널리티 조인 키 사용{#use-a-high-cardinality-join-key}
+
+조인할 때는 `user_id`, `request_id`, `trace_id`처럼 카디널리티가 높은 키를 사용하는 것이 좋습니다. `service` 또는 `status`처럼 세분성이 낮은 키를 사용하면 적당한 규모의 입력도 수십억 개의 중간 행으로 늘어날 수 있습니다. 대규모 데이터 세트의 경우 조인 양쪽의 데이터 소스 필터와 시간 범위를 좁히세요.
+
+#### 소스 간 조인의 양쪽 필터링{#filter-both-sides-of-a-cross-source-join}
+
+두 데이터 소스 간에 `JOIN`할 때는 양쪽에 선택도가 높은 필터를 적용하세요. 예로는 로그 + RUM, 로그 + 트레이스, 피드 + 로그 등이 있습니다. 필터링되지 않은 쪽은 조인을 위해 메모리에 보관해야 하는 전체 스캔이 됩니다. 가능한 경우 각 소스를 별도로 사전 집계하고 요약본을 조인하세요.
+
+**변경 전**
+
+```sql
+-- No filter on the logs side; full scan held in memory for the join
+SELECT logs.message, rum.user_id
+FROM (
+    SELECT message, trace_id
+    FROM dd.logs(
+        columns        => ARRAY['message', 'trace_id'],
+        from_timestamp => NOW() - INTERVAL '1 day',
+        to_timestamp   => NOW()
+    ) AS (message VARCHAR, trace_id VARCHAR)
+) logs
+JOIN rum ON logs.trace_id = rum.trace_id
+WHERE rum.view_name = 'cart';
+```
+
+**변경 후**
+
+```sql
+-- Both sides filtered before the join
+SELECT logs.message, rum.user_id
+FROM (
+    SELECT message, trace_id
+    FROM dd.logs(
+        filter         => 'service:checkout-api status:error',
+        columns        => ARRAY['message', 'trace_id'],
+        from_timestamp => NOW() - INTERVAL '1 day',
+        to_timestamp   => NOW()
+    ) AS (message VARCHAR, trace_id VARCHAR)
+) logs
+JOIN rum ON logs.trace_id = rum.trace_id
+WHERE rum.view_name = 'cart';
+```
+
+### 표현식 {#expressions}
+
+#### 행마다 정규식을 한 번씩 실행 {#run-regular-expressions-once-per-row}
+
+출력 열마다 `REGEXP_MATCH` 호출을 반복하면 동일한 패턴이 모든 행에서 `message`에 대해 반복 평가됩니다. 한 번 실행하여 결과를 배열로 얻은 뒤, 캡처한 값들을 구분자로 연결한 하나의 문자열로 만들고, 다운스트림 `SELECT`에서 `SPLIT_PART`로 각 값을 분리해 추출하세요.
+
+**변경 전**
+
+```sql
+-- Same regex evaluated 3 times per row
+SELECT
+  SPLIT_PART(ARRAY_TO_STRING(REGEXP_MATCH(message, 'user_id=(\S+) latency_ms=(\d+) error=(\S+)'), '|||'), '|||', 1) AS user_id,
+  SPLIT_PART(ARRAY_TO_STRING(REGEXP_MATCH(message, 'user_id=(\S+) latency_ms=(\d+) error=(\S+)'), '|||'), '|||', 2) AS latency_ms,
+  SPLIT_PART(ARRAY_TO_STRING(REGEXP_MATCH(message, 'user_id=(\S+) latency_ms=(\d+) error=(\S+)'), '|||'), '|||', 3) AS error_code
+FROM dd.logs(
+    columns        => ARRAY['message'],
+    from_timestamp => NOW() - INTERVAL '1 day',
+    to_timestamp   => NOW()
+) AS (message VARCHAR);
+```
+
+**변경 후**
+
+```sql
+-- Regex runs once per row; captures unpacked in the outer SELECT
+SELECT
+  SPLIT_PART(matched, '|||', 1) AS user_id,
+  SPLIT_PART(matched, '|||', 2) AS latency_ms,
+  SPLIT_PART(matched, '|||', 3) AS error_code
+FROM (
+  SELECT ARRAY_TO_STRING(REGEXP_MATCH(message, 'user_id=(\S+) latency_ms=(\d+) error=(\S+)'), '|||') AS matched
+  FROM dd.logs(
+      columns        => ARRAY['message'],
+      from_timestamp => NOW() - INTERVAL '1 day',
+      to_timestamp   => NOW()
+  ) AS (message VARCHAR)
+) sub;
+```
+
 ## 추가 자료 {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
@@ -1211,4 +1614,4 @@ FROM aws.ec2_instance
 [7]: https://unicode-org.github.io/icu/userguide/strings/regexp.html#set-expressions-character-classes
 [8]: https://unicode-org.github.io/icu/userguide/strings/regexp.html#flag-options
 [9]: https://unicode-org.github.io/icu/userguide/strings/regexp.html#find-and-replace
-[10]: /ko/bits_ai/mcp_server/
+[10]: /ko/mcp_server/

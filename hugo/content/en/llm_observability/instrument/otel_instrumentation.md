@@ -8,7 +8,7 @@ description: Instrument LLM applications with OpenTelemetry using GenAI or OpenI
 ## Overview
 By using OpenTelemetry's standardized semantic conventions for generative AI operations, you can instrument your LLM applications with any OpenTelemetry-compatible library or framework and visualize the traces in Agent Observability.
 
-Agent Observability supports ingesting OpenTelemetry traces that follow either the [OpenTelemetry 1.37+ semantic conventions for generative AI][1] or the supported [OpenInference semantic conventions][12]. This allows you to send LLM traces directly from OpenTelemetry-instrumented applications to Datadog without requiring the Agent Observability SDK or a Datadog Agent.
+Agent Observability supports ingesting OpenTelemetry traces that follow either the [OpenTelemetry 1.37+ semantic conventions for generative AI][1] or the supported [OpenInference semantic conventions][12]. You don't need the Agent Observability SDK to send these traces, and you can send them with or without a Datadog Agent.
 
 ## Prerequisites
 
@@ -71,7 +71,9 @@ To enable LLM Observability conversion, set `dd_llmobs_enabled=true` as a resour
 
 #### Using an export header
 
-If you export traces directly to Datadog over OTLP HTTP, add `DD-LLMObs-Enabled=true` to `OTEL_EXPORTER_OTLP_TRACES_HEADERS`. This enables LLM Observability conversion for every span in the export unless `dd_llmobs_enabled=false` is explicitly set on a span or resource under the standard conversion policy. Use this header only for trace exports to Datadog, not for requests to your model provider.
+If you export traces directly to Datadog over OTLP HTTP, add `DD-LLMObs-Enabled=true` to `OTEL_EXPORTER_OTLP_TRACES_HEADERS`. This enables LLM Observability conversion for every span in the export unless `dd_llmobs_enabled=false` is explicitly set on a span or resource under the standard conversion policy. Send this header only on direct OTLP HTTP trace exports to Datadog, not on requests to your model provider. The `dd-otlp-source=llmobs` header alone doesn't enable conversion.
+
+The `DD-LLMObs-Enabled` header doesn't apply when you send traces through the OpenTelemetry Collector's Datadog exporter or the Datadog Agent. For those setups, see [Using the OpenTelemetry Collector](#using-the-opentelemetry-collector) and [Using the Datadog Agent](#using-the-datadog-agent).
 
 #### Using Claude Platform
 
@@ -91,21 +93,71 @@ OTEL_RESOURCE_ATTRIBUTES=dd_llmobs_enabled=true
 
 #### Using code
 
-You can also set the attribute programmatically on any span in your trace:
+To set the attribute programmatically, add it to the resource so that every span your tracer provider exports includes it:
 
 ```python
 from opentelemetry import trace
+from opentelemetry.sdk.resources import Resource
+from opentelemetry.sdk.trace import TracerProvider
 
-tracer = trace.get_tracer(__name__)
-
-with tracer.start_as_current_span("my-span") as span:
-    # Enable LLM Observability conversion for this entire trace
-    span.set_attribute("dd_llmobs_enabled", True)
+resource = Resource.create({"dd_llmobs_enabled": True})
+trace.set_tracer_provider(TracerProvider(resource=resource))
 ```
+
+#### Using the OpenTelemetry Collector
+
+If you send traces through an OpenTelemetry Collector with the Datadog exporter, set the attribute in the Collector with a `resource` processor. The Datadog exporter copies resource attributes into every span it sends, so the attribute applies to all spans in the pipeline. If a span sets `dd_llmobs_enabled` itself, the span value takes precedence.
+
+Add the processor to the `traces` pipeline that uses the `datadog` exporter:
+
+```yaml
+receivers:
+  otlp:
+    protocols:
+      grpc:
+      http:
+
+processors:
+  resource:
+    attributes:
+      - key: dd_llmobs_enabled
+        value: "true"
+        action: upsert
+  batch:
+
+exporters:
+  datadog:
+    api:
+      site: <DATADOG_SITE>
+      key: ${env:DD_API_KEY}
+
+service:
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [resource, batch]
+      exporters: [datadog]
+```
+
+Replace `<DATADOG_SITE>` with your Datadog site ({{< region-param key="dd_site" code="true" >}}), and set the `DD_API_KEY` environment variable on the Collector to your [Datadog API key][2].
+
+#### Using the Datadog Agent
+
+If you send traces to the Datadog Agent's OTLP receiver, set `dd_llmobs_enabled=true` as a resource attribute in your application, with [environment variables](#using-environment-variables) or [code](#using-code). The `DD-LLMObs-Enabled` header has no effect through the Agent, so sending only the header does not enable conversion.
 
 ### 2. Configure the exporter {#configuration}
 
 Any method Datadog supports for ingesting OpenTelemetry traces works with Agent Observability. For the full list of supported ingestion paths, see [OpenTelemetry feature compatibility][10]. The following is one way to configure it.
+
+If you use the OpenTelemetry Collector, point your application's OTLP exporter at the Collector's OTLP receiver instead. The Collector configuration in [Using the OpenTelemetry Collector](#using-the-opentelemetry-collector) sets the Datadog site and API key, so your application doesn't need the following Datadog endpoint or headers.
+
+If you use the Datadog Agent, point your application's OTLP exporter at the Agent's OTLP receiver instead. To turn on the receiver, see [Set Up the Datadog Agent's OTLP Endpoint][56]. The Agent sets the Datadog site and API key, so your application doesn't need the following Datadog endpoint or headers. For example, to send traces over OTLP HTTP to an Agent on the same host:
+
+```
+OTEL_EXPORTER_OTLP_TRACES_PROTOCOL=http/protobuf
+OTEL_EXPORTER_OTLP_TRACES_ENDPOINT=http://localhost:4318/v1/traces
+OTEL_RESOURCE_ATTRIBUTES=dd_llmobs_enabled=true
+```
 
 To send OpenTelemetry traces to Agent Observability, configure your OpenTelemetry exporter with the following settings:
 
@@ -130,6 +182,7 @@ This environment variable enables version 1.37+-compliant OpenTelemetry traces f
 
 **Note**:
 * If you are using an OpenTelemetry library other than the default OpenTelemetry SDK, you may need to configure the endpoint, protocol, and headers differently depending on the library's API. See your library's documentation for the appropriate configuration method.
+* In .NET, the `AddOtlpExporter()` method doesn't read the signal-specific `OTEL_EXPORTER_OTLP_TRACES_*` variables. If you set only those variables, the exporter falls back to gRPC on `localhost:4317` and sends nothing to Datadog. Use the generic `OTEL_EXPORTER_OTLP_PROTOCOL`, `OTEL_EXPORTER_OTLP_ENDPOINT`, and `OTEL_EXPORTER_OTLP_HEADERS` variables instead. See [Using Microsoft.Extensions.AI (.NET)](#using-microsoft-extensions-ai-dotnet).
 * When using OpenTelemetry instrumentation, some data sent to Agent Observability may also be written to the corresponding APM traces. If you are protecting sensitive data, consider also configuring a Restricted Dataset on APM to match your Agent Observability access controls. See [Data Access Control][8] for more information.
 
 #### Using strands-agents
@@ -226,6 +279,16 @@ These frameworks and libraries have been tested with Agent Observability. Framew
 [52]: https://docs.langchain4j.dev/
 [53]: https://docs.aws.amazon.com/bedrock/latest/userguide/
 [54]: https://opentelemetry.io/docs/zero-code/java/agent/
+{{% /tab %}}
+{{% tab ".NET" %}}
+| Framework | Instrumentation | Supported Versions |
+|-----------|----------------|--------------------|
+| [OpenAI][60] | Native ([`Microsoft.Extensions.AI`][61], through `UseOpenTelemetry`) | `OpenAI` >= 2.9.1, `Microsoft.Extensions.AI` >= 10.4.1 |
+
+See [Using Microsoft.Extensions.AI (.NET)](#using-microsoft-extensions-ai-dotnet) for setup.
+
+[60]: https://www.nuget.org/packages/OpenAI
+[61]: https://www.nuget.org/packages/Microsoft.Extensions.AI
 {{% /tab %}}
 {{< /tabs >}}
 
@@ -569,6 +632,70 @@ After running this example, search for `ml_app:simple-openinference-test` in the
    After you deploy the Worker and it serves traffic, the traces appear on the [Agent Observability Traces page][3]. Search by the `ml_app` attribute, which is set to your Worker's service name.
 {{% /collapse-content %}}
 
+{{% collapse-content title="Using Microsoft.Extensions.AI (.NET)" level="h3" expanded=false id="using-microsoft-extensions-ai-dotnet" %}}
+
+[Microsoft.Extensions.AI][62] wraps the official [`OpenAI` .NET library][63]. It emits spans that follow the OpenTelemetry 1.37+ GenAI semantic conventions, including streaming calls and tool calls. Use it instead of the `OpenAI` library's own experimental instrumentation, which doesn't capture message content by default and doesn't instrument streaming chat completions.
+
+1. Add the packages. Install the same version of `Microsoft.Extensions.AI` and `Microsoft.Extensions.AI.OpenAI`. Each `Microsoft.Extensions.AI.OpenAI` version requires a minimum `OpenAI` package version, so choose one that supports the `OpenAI` version you're on. Otherwise, the restore fails with a `NU1605` package downgrade error.
+
+   ```shell
+   dotnet add package Microsoft.Extensions.AI
+   dotnet add package Microsoft.Extensions.AI.OpenAI
+   dotnet add package OpenTelemetry
+   dotnet add package OpenTelemetry.Exporter.OpenTelemetryProtocol
+   ```
+
+2. Set the following environment variables in your application. Use the generic `OTEL_EXPORTER_OTLP_*` variables because the .NET `AddOtlpExporter()` method ignores the signal-specific `OTEL_EXPORTER_OTLP_TRACES_*` variables.
+
+   ```
+   OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf
+   OTEL_EXPORTER_OTLP_ENDPOINT=https://otlp.{{< region-param key="dd_site" code="true" >}}
+   OTEL_EXPORTER_OTLP_HEADERS=dd-api-key=<YOUR_API_KEY>,dd-otlp-source=llmobs,DD-LLMObs-Enabled=true
+   ```
+
+   Replace `<YOUR_API_KEY>` with your [Datadog API key][2]. The exporter adds the `/v1/traces` path to the endpoint.
+
+3. Configure the tracer provider and wrap the `OpenAI` chat client:
+
+   ```csharp
+   using Microsoft.Extensions.AI;
+   using OpenTelemetry;
+   using OpenTelemetry.Resources;
+   using OpenTelemetry.Trace;
+   using OpenAIChatClient = OpenAI.Chat.ChatClient;
+
+   const string ServiceName = "simple-dotnet-example";
+
+   using var tracerProvider = Sdk.CreateTracerProviderBuilder()
+       .SetResourceBuilder(ResourceBuilder.CreateDefault().AddService(ServiceName))
+       .AddSource(ServiceName)
+       .AddOtlpExporter()
+       .Build();
+
+   IChatClient client = new OpenAIChatClient("gpt-4.1-mini", Environment.GetEnvironmentVariable("OPENAI_API_KEY"))
+       .AsIChatClient()
+       .AsBuilder()
+       .UseFunctionInvocation()
+       .UseOpenTelemetry(sourceName: ServiceName, configure: c => c.EnableSensitiveData = true)
+       .Build();
+
+   var options = new ChatOptions
+   {
+       Tools = [AIFunctionFactory.Create((int orderId) => $"Order {orderId} has shipped.", name: "get_order_status")]
+   };
+
+   var response = await client.GetResponseAsync("Where is my order 1042?", options);
+   Console.WriteLine(response.Text);
+   ```
+
+   - Keep `UseFunctionInvocation()` before `UseOpenTelemetry()`. With this order, each model round trip gets its own LLM span and each tool call gets its own tool span.
+   - The `sourceName` passed to `UseOpenTelemetry()` must match the name passed to `AddSource()`.
+   - `EnableSensitiveData = true` records prompts, completions, and tool arguments and results. Without it, spans carry only metadata such as model, token counts, and latency.
+   - Pass an explicit `name` to `AIFunctionFactory.Create()`. Otherwise, tools that are local functions or lambdas appear under compiler-generated names.
+
+After running this example, search for `ml_app:simple-dotnet-example` in the Agent Observability UI to find the generated trace.
+{{% /collapse-content %}}
+
 {{% collapse-content title="Custom OpenTelemetry instrumentation" level="h3" expanded=false id="custom-opentelemetry-instrumentation" %}}
 
 The following example demonstrates how to instrument your LLM application using custom OpenTelemetry code. This approach gives you full control over the traces and spans emitted by your application.
@@ -803,6 +930,32 @@ These Datadog-supported extensions accept optional fallback estimates in nanodol
 | `gen_ai.cost.estimated_non_cached_input` | `metrics.estimated_non_cached_input_cost` |
 | `gen_ai.cost.estimated_reasoning_output` | `metrics.estimated_reasoning_output_cost` |
 
+##### Cost tags
+
+To break down cost and token metrics by an attribute specific to your application, such as team, customer tier, or feature, set the attribute on the span. Then list its key in the `_dd.ml_obs.cost_tags` attribute. This attribute is the OpenTelemetry equivalent of the SDK's `cost_tags` (Python) or `costTags` (Node.js) parameter. For more information, see [Custom tags on cost and tokens metrics](/llm_observability/investigate/cost/#custom-tags-on-cost-and-tokens-metrics).
+
+For example:
+
+```python
+import json
+
+# Non-gen_ai attributes become span tags, for example team:nlp.
+span.set_attribute("team", "nlp")
+span.set_attribute("customer_tier", "enterprise")
+
+# Add the team and customer_tier tags to the cost and token metrics.
+span.set_attribute("_dd.ml_obs.cost_tags", json.dumps(["team", "customer_tier"]))
+```
+
+After Datadog processes the span, you can group metrics such as `ml_obs.span.llm.total.cost` by `team` and `customer_tier`.
+
+Notes:
+
+- Set `_dd.ml_obs.cost_tags` to a JSON array of tag keys. Datadog also accepts an OpenTelemetry string array attribute or a comma-separated string.
+- Each key must match a tag on the same span. Datadog skips keys that have no matching tag, and flags the span with the `otel_warning_cost_tag_not_on_span` warning. See the [Mapping warning reference](#mapping-warning-reference) section.
+- Cost tags apply only to `llm`, `tool`, and `embedding` spans.
+- Use tags with bounded values. Tags with high-cardinality values, such as user IDs or request IDs, can be truncated or omitted from the metrics.
+
 #### Request parameters
 
 All `gen_ai.request.*` parameters map to `meta.metadata.*` with the prefix stripped.
@@ -903,7 +1056,7 @@ Tags are placed directly on the span:
 - Unknown `gen_ai.*` keys are added with prefix stripped
 - Filtered out: `_dd.*`, `llm.*`, `ddtags`, `events`, and already specifically mapped `gen_ai.*` keys
 
-<div class="alert alert-info">Any <code>gen_ai.*</code> attributes that are not explicitly mapped to Agent Observability span fields are placed in the LLM span's tags, with a 256 character limit per value. Values exceeding this limit are truncated. All other non-<code>gen_ai</code> attributes are dropped.</div>
+<div class="alert alert-info">Any <code>gen_ai.*</code> attributes that are not explicitly mapped to Agent Observability span fields are placed in the LLM span's tags, with a 256 character limit per value. Values exceeding this limit are truncated. Other attributes are handled as described in the preceding list.</div>
 
 #### Custom metadata
 
@@ -1250,6 +1403,8 @@ A span can display warnings not listed in the following table if Datadog adds ch
 | Unreadable cost metrics | `otel_warning_cost_metrics_unparseable` | On cost attributes | Emit cost metrics as integers or floats, not strings or objects. |
 | Invalid cost metrics | `otel_warning_cost_metrics_invalid` | On cost attributes | Emit non-negative cost values. |
 | Invalid cost currency | `otel_warning_cost_currency_invalid` | On USD cost attributes | Set `gen_ai.usage.cost.currency` to `USD`. This attribute is required for `gen_ai.usage.cost.amount`. |
+| Malformed cost tags | `otel_warning_cost_tags_malformed` | On `_dd.ml_obs.cost_tags` | Emit `_dd.ml_obs.cost_tags` as a JSON array that contains at least one tag key. |
+| Cost tag not on span | `otel_warning_cost_tag_not_on_span` | On `_dd.ml_obs.cost_tags` | For each key listed in `_dd.ml_obs.cost_tags`, set a span attribute with the same key. |
 | Malformed invocation parameters | `otel_warning_params_malformed` | On invocation parameters | Emit invocation parameters as a valid JSON object, or set them individually as `gen_ai.request.*` attributes (such as `temperature`, `top_p`, and `max_tokens`). |
 | Malformed tool definitions | `otel_warning_tool_definitions_malformed` | On `gen_ai.tool.definitions` | Emit `gen_ai.tool.definitions` as a valid JSON array of tool definitions. |
 | Malformed tool definition | `otel_warning_tool_definition_entry_malformed` | On `gen_ai.tool.definitions` | Give each tool definition a `name`, and make its `parameters` a JSON object. |
@@ -1300,6 +1455,9 @@ For the complete list of supported attributes and their specifications, see the 
 [17]: https://sdk.vercel.ai/
 [18]: https://platform.claude.com/docs
 [19]: https://platform.claude.com/docs/en/manage-claude/opentelemetry
+[62]: https://learn.microsoft.com/dotnet/ai/microsoft-extensions-ai
+[63]: https://github.com/openai/openai-dotnet
 [55]: /llm_observability/guide/offline_experiments#using-opentelemetry-spans-inside-offline-experiments
+[56]: /opentelemetry/setup/otlp_ingest_in_the_agent/
 [57]: https://github.com/open-telemetry/semantic-conventions-genai/pull/443
 [58]: /llm_observability/investigate/cost/#supported-providers

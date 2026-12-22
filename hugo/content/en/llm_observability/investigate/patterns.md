@@ -25,6 +25,9 @@ further_reading:
 - link: "https://www.datadoghq.com/blog/patterns-agent-observability/"
   tag: "Blog"
   text: "Understand production LLM behavior with Patterns in Agent Observability"
+- link: "https://www.datadoghq.com/blog/fine-tuning-patterns-baseten/"
+  tag: "Blog"
+  text: "How we fine-tuned a faster model for Patterns on Baseten"
 ---
 
 
@@ -33,6 +36,9 @@ further_reading:
 Patterns automatically clusters your LLM application's production traffic into meaningful topics, helping you understand what users are asking, identify coverage gaps, and diagnose failure modes.
 
 You can create multiple named Patterns, each scoped to a different application, span type, or use case.
+
+{{< youtube id="vobv758dVyY" title="Find AI Agent Evaluation Gaps with Datadog Patterns" >}}
+<br/>
 
 ## How it works
 

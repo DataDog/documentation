@@ -229,6 +229,25 @@ Bits Code runs the setup command at startup and can use any tools installed in y
 
 **Note**: For best results, add a [custom instructions file](#configure-custom-instructions) (like `claude.md`) to your repository with instructions on how to build and test your code.
 
+#### Review and apply setup proposals
+
+In a setup session, Bits Code can propose an environment setup for a repository. To apply a setup proposal:
+
+1. Open the proposal in the session.
+1. Click {{< ui >}}Apply Setup{{< /ui >}} to open the repository's environment settings with the proposed setup filled in. Only the latest setup proposal in a session can be applied, so {{< ui >}}Apply Setup{{< /ui >}} is disabled on older proposals.
+1. Review the proposed setup, and save the configuration.
+
+For a repository whose setup fails, {{< ui >}}Fix with Bits{{< /ui >}} works the same way: click it, accept the proposed setup script on the repository's environment settings, and save the configuration.
+
+When the repository's environment has {{< ui >}}Cache this environment{{< /ui >}} turned on, saving starts a build of the environment. Back in the session, the saved proposal's header shows the build status in place of {{< ui >}}Apply Setup{{< /ui >}}. This applies to proposals from both setup sessions and {{< ui >}}Fix with Bits{{< /ui >}} sessions. The proposal keeps showing its own build even if you save or roll back the environment later, and it doesn't offer {{< ui >}}Apply Setup{{< /ui >}} again.
+
+| Status | Description |
+|---|---|
+| {{< ui >}}Building…{{< /ui >}} | The build is queued or running, and the button is disabled. The status refreshes automatically about every 10 seconds, so you don't need to reload the page. |
+| {{< ui >}}View Build{{< /ui >}} | The build has finished. Click it to open the repository's environment settings in a new tab, with {{< ui >}}Execution History{{< /ui >}} open and the build's log expanded. The log includes a {{< ui >}}Copy log{{< /ui >}} button. |
+| {{< ui >}}Saved{{< /ui >}} | There's no build to show, for example, because {{< ui >}}Cache this environment{{< /ui >}} is turned off. This status appears as text, not a button. |
+| {{< ui >}}Reload Build Status{{< /ui >}} | The build status couldn't be loaded. Click it to check again and resume automatic refreshing. |
+
 #### Configure organization environment variables and secrets
 
 Define environment variables and secrets once for your organization instead of repeating them in each repository. Every repository environment inherits them. Organization environment variables are available during environment setup and Bits Code execution. Organization secrets are available as environment variables only during environment setup. A repository environment with no setup command still inherits organization environment variables, but not organization secrets.

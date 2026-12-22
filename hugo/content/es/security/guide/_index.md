@@ -6,6 +6,7 @@ title: Guías de Security
 {{< whatsnext desc="Guías generales:" >}}
     {{< nextlink href="/security/guide/aws_fargate_config_guide" >}}Guía de configuración de AWS Fargate para Datadog Security{{< /nextlink >}}
     {{< nextlink href="/security/guide/byoti_guide" >}}Traiga su propia inteligencia de amenazas{{< /nextlink >}}
+    {{< nextlink href="/security/guide/weekly_digest_to_scheduled_reports" >}}Migrar del resumen semanal de Security a los informes programados{{< /nextlink >}}
 {{< /whatsnext >}}
 
 {{< whatsnext desc="Referencia:" >}}

@@ -1,140 +1,177 @@
 ---
-description: データベースの正常性とパフォーマンスを監視し、遅いクエリをトラブルシュートし、クエリの分析と最適化のためのダッシュボードを作成します。
+description: データベースの健全性とパフォーマンスを監視し、低速なクエリのトラブルシューティングを行い、クエリの分析と最適化のためのダッシュボードを作成します。
 further_reading:
 - link: /database_monitoring/
   tag: ドキュメント
-  text: Database Monitoring
+  text: データベース監視
 - link: /database_monitoring/troubleshooting/
   tag: ドキュメント
-  text: トラブル シューティング
+  text: トラブルシューティング
 - link: https://www.datadoghq.com/blog/database-performance-monitoring-datadog/
   tag: ブログ
-  text: Datadog によるデータベースパフォーマンスの監視
+  text: Datadog によるデータベースパフォーマンス監視
 - link: https://dtdg.co/fe
-  tag: Foundation Enablement
-  text: 対話型セッションに参加して Database Monitoring を強化しましょう
-title: Database モニタリングの概要
+  tag: 基礎スキルの習得
+  text: インタラクティブなセッションに参加して Database Monitoring のスキルを向上
+- link: https://learn.datadoghq.com/courses/database-monitoring
+  tag: ラーニングセンター
+  text: Datadog DBM を使用した Postgres データベースの監視
+title: データベース監視の開始方法
 ---
+## 概要 {#overview}
 
-## 概要
+Datadog Database Monitoring は、データベースの健全性とパフォーマンスをより深く理解し、問題の根本原因を特定するのに役立ちます。
 
-Datadog データベースモニタリングを使用すると、データベースの状態とパフォーマンスの理解を深め、問題の根本原因を特定しやすくなります。
-
-1 つの場所で、次を表示できます。
+1か所で以下を表示できます。
 
 * ホストレベルのメトリクス
-* 説明プラン
+* 実行計画
 * 過去のクエリパフォーマンスメトリクス
 
-このガイドに目を通し、PostgreSQL データベースの例で Datadog データベースモニタリングを設定してください。次に、高価なクエリを特定し、遅いクエリのトラブルシューティングを行い、ダッシュボードを作成してクエリ量の変化を表示します。
+このガイドに従って、サンプルの PostgreSQL データベースに Datadog Database Monitoring をセットアップします。次に、負荷の高いクエリを特定し、低速なクエリのトラブルシューティングを行い、クエリボリュームの変化を表示するダッシュボードを作成します。
 
-## セットアップ
+## セットアップ {#setup}
 
-### 前提条件
+### 前提条件 {#prerequisites}
 
-始める前に、[Datadog アカウント][1]が必要です。
+開始する前に、[Datadog account][1] が必要です。
 
-サンプルアプリケーションを実行するには、[GNU Make][2] と [Docker][3] を備えたマシンが必要です。Datadog [API キー][4]を利用できるようにします。
+サンプルアプリケーションを実行するには、[GNU Make][2] と [Docker Desktop][3] がインストールされたマシンが必要です。Datadog の [API key][4] を用意します。
 
-### サンプルアプリケーションをインストールします
+### サンプルアプリケーションのインストール {#install-the-example-application}
 
-サンプルアプリケーションは、Docker コンテナ内の Datadog Agent と PostgreSQL データベースを起動します。アプリケーションの実行中、Agent はデータベースメトリクスを Datadog に送信します。Datadog データベースモニタリングでアプリケーションからのデータを表示できます。
+このサンプルアプリケーションは、PostgreSQL または MySQL データベース、Datadog Agent、現実的なデータベーストラフィックを継続的に生成する Go の注文アプリの 3 つのコンテナを実行します。アプリの実行中、Agent は以下のシグナルを Datadog に送信します。
 
-以下の手順に従って、サンプルアプリケーションを MacOS または Linux にインストールします。
+| シグナル | 説明 |
+|---|---|
+| クエリメトリクス | クエリごとのレイテンシ、実行回数、調査された行数。|
+| | 実行時にサンプリングされ、コストの高い操作を明らかにする実行計画。|
+| フルテーブルスキャン | `SELECT * FROM orders WHERE status = ?` クエリには `status` のインデックスがないため、シーケンシャルスキャンが発生します。
+| ロック競合 | このアプリは `SELECT ... FOR UPDATE` を使用して、同時に発生する行ロックをシミュレートします。|
+| APM ↔ DBM の相関 | orders サービスのトレースがデータベースクエリにリンクされ、エンドツーエンドの可視性が得られます。|
 
-1. サンプルアプリケーションを含む[リポジトリ][5]のクローンを作成します。
+このデータは、Datadog Database Monitoring で確認できます。
+
+以下の手順に従って、macOS または Linux にサンプルアプリケーションをインストールします。
+
+1. サンプルアプリケーションを含む [リポジトリ][5] をクローンします。
     ```
     git clone https://github.com/DataDog/dd-database-monitoring-example
     ```
 
-2. `dd-database-monitoring-example` ディレクトリに変更します。
+2. `dd-database-monitoring-example` ディレクトリに移動します。
     ```
     cd dd-database-monitoring-example
     ```
 
-3. 環境変数 `DD_API_KEY` を Datadog API キーに設定します。
+3. 環境変数 `DD_API_KEY` に Datadog API キーを設定します。
     ```
     export DD_API_KEY=<API_KEY>
     ```
 
-4. アプリケーションを起動します。
-    ```
-    make postgres
-    ```
+4. アプリケーションを起動します。監視するデータベースを選択します。
+   - **PostgreSQL:**
+     ```
+     make postgres
+     ```
+   - **MySQL:**
+     ```
+     make mysql
+     ```
 
-Ctrl + C を押してコマンドを停止するまで、コマンドは実行され続けます。
+   Datadog アカウントが US1 サイトにない場合は、`make` を実行する前に `DD_SITE` もエクスポートします。
+   ```
+   export DD_SITE=datadoghq.eu   # example: EU site
+   ```
 
-## 高価なクエリを特定する
+   このコマンドは、Ctrl + C を押して停止するまで実行され続けます。
 
-どのクエリが最もデータベース時間を消費するかを調べるには、クエリメトリクスビューを使用します。
+## 負荷の高いクエリの特定{#identify-an-expensive-query}
 
-1. [Database Monitoring][6] ページで、UI の **Query metrics** タブをクリックします。
+どのクエリがデータベースの処理時間を最も多く消費していますか？調べるには、[Query Metrics] ビューを使用します。
 
-2. 正規化されたクエリテーブルを **Percent time** で並べ替えて、データベースの実行に最も多くの時間を費やしているクエリを確認します。
+1. [Database Monitoring][6] ページで、UI の {{< ui >}}Query metrics{{< /ui >}} タブをクリックします。
 
-   データベース時間を最も消費するクエリが最初の行に表示されます。
+2. [Normalized Query] テーブルを {{< ui >}}Percent time{{< /ui >}} でソートし、データベースが実行に最も時間を費やしているクエリを確認します。
 
-   {{< img src="database_monitoring/dbm_qm_sort_time.png" alt="パーセント時間でソートされた正規化されたクエリ" style="width:100%;">}}
+   データベースの処理時間を最も多く消費するクエリが先頭行に表示されます。`orders` テーブルを `status` でスキャンするクエリを探します。例えば、`SELECT * FROM orders WHERE status = ?` です。このクエリは `status` 列にインデックスがないため負荷が高く、データベースは実行のたびにテーブル全体をシーケンシャルスキャンします。
 
-## 遅いクエリをトラブルシューティングする
+   {{< img src="database_monitoring/dbm_qm_sort_time.png" alt="処理時間の割合でソートされた正規化クエリ" style="width:100%;">}}
 
-遅いクエリを識別するだけでなく、Datadog データベースモニタリングはその診断にも役立ちます。クエリの説明プランは、データベースがクエリを解決するために実行する手順を説明します。クエリサンプルビューでサンプルをクリックして、説明プランを表示します。
+## 低速なクエリのトラブルシューティング{#troubleshoot-a-slow-query}
 
-1. [Database Monitoring][6] 内の **Samples** タブを選択して、Query Samples ビューに移動します。
+Datadog Database Monitoring では、低速なクエリを特定するだけでなく、原因の診断も行えます。クエリのExplain Plan（実行計画）は、データベースがクエリを解決するために実行する手順を示します。[Query Samples](クエリサンプル) ビューでサンプルをクリックすると、Explain Plan を表示できます。
 
-2. **In** ドロップダウンで、**Explain Plans** を選択します。
+1. [Database Monitoring][6] で {{< ui >}}Samples{{< /ui >}} タブを選択して、[Query Samples] ビューに移動します。
 
-3. 正規化されたクエリテーブルを **Duration** で並べ替えます。
+2. {{< ui >}}In{{< /ui >}} ドロップダウンで {{< ui >}}Explain Plans{{< /ui >}} を選択します。
 
-   {{< img src="database_monitoring/dbm_qs_explain_plan_duration.png" alt="期間でソートされた正規化されたクエリサンプル">}}
+3. [Normalized Query] テーブルを {{< ui >}}Duration{{< /ui >}} でソートします。
 
-4. テーブル内の **Explain Plan** 列にデータがあるクエリを見つけてクリックし、Sample Details ページを開きます。
+   {{< img src="database_monitoring/dbm_qs_explain_plan_duration.png" alt="所要時間順に並べ替えられた正規化クエリサンプル">}}
 
-5. **Explain Plan** の下で、**List View** をクリックします。Explain Plan Sample ページの下部にあるこの実行計画では、クエリに _Index Scan_ が必要であることが示されています。
+4. テーブル内で {{< ui >}}Explain Plan{{< /ui >}} 列にデータがあるクエリを見つけ、クリックして [Sample Details](サンプルの詳細) ページを開きます。
 
-   {{< img src="database_monitoring/dbm_qs_explain_plan_list_view.png" alt="インデックススキャンを示すクエリ実行計画">}}
+5. {{< ui >}}Explain Plan{{< /ui >}} の下で {{< ui >}}List View{{< /ui >}} をクリックします。リストビューでは、データベースがクエリを実行するために行う各ステップ（操作タイプ、実行対象のテーブル、コスト見積もりなど）が詳細に表示されるため、クエリが遅い理由を理解するための出発点となります。
 
-## データベースの状態とパフォーマンスを視覚化する
+   {{< img src="database_monitoring/dbm_qs_explain_plan_list_view.png" alt="orders テーブルでの Seq Scan を示すクエリ実行計画">}}
 
-データベースの状態とパフォーマンスを一目で理解するには、Datadog データベースモニタリングメトリクスをダッシュボードに追加します。
+## トレースとデータベースクエリの関連付け {#correlate-traces-and-database-queries}
 
-### クエリ量の変更を表示する
+orders アプリは、生成したデータベースクエリに自動的にリンクされる APM トレースを出力します。この関連付けを使用して、遅いトレースと原因となったクエリの間をシームレスに移動します。
 
-たとえば、クエリカウントメトリクスを追跡する **Change** ウィジェットを追加することで、過去 1 時間のクエリ量の絶対的な変化を確認できます。
+1. [APM > Traces][7] に移動し、orders サービスのトレースを見つけます。
 
-1. UI で **Dashboards > New Dashboard** を選択します。
+2. トレースのフレームチャートで、データベーススパンをクリックして詳細パネルを開きます。
 
-2. ダッシュボードの名前を入力します。**New Dashboard** ボタンをクリックして、新しいダッシュボードに移動します。
+3. 詳細パネルで {{< ui >}}View in DBM{{< /ui >}} をクリックすると、Database Monitoring の該当クエリに直接移動します。
 
-2. ダッシュボードにコンテンツを追加するには、**Add Widgets** をクリックします。
+逆に、Database Monitoring のクエリサンプルで {{< ui >}}View Trace{{< /ui >}} をクリックすると、元の APM トレースが開きます。
 
-3. ウィジェットカルーセルで、**Change** ウィジェットを選択します。
+{{< img src="database_monitoring/dbm_apm_correlation.png" alt="DBM クエリサンプルにリンクされた APM トレース" style="width:100%;">}}
 
-4. **Metric** ドロップダウンで `postgresql.queries.count` を選択します。このメトリクスは、PostgreSQL データベースに送信されたクエリの数をカウントします。
+## データベースの健全性とパフォーマンスの可視化 {#visualize-database-health-and-performance}
 
-5. ウィジェットがホストごとにクエリを集計するように、**Break it down by** ドロップダウンで `host` を選択します。
+データベースの健全性とパフォーマンスを一目で把握するには、Datadog Database Monitoring のメトリクスをダッシュボードに追加します。
 
-   {{< img src="database_monitoring/dashboard_change_postgres.png" alt="postgres クエリメトリクスの変更ウィジェットを構成する" style="width:100%;">}}
+### クエリボリュームの変化を表示 {#view-changes-in-query-volume}
 
-7. **Save** ボタンをクリックします。ダッシュボードに新しいウィジェットが表示されます。
+例えば、{{< ui >}}Change{{< /ui >}} ウィジェットを追加してクエリ数のメトリクスを追跡すると、過去 1 時間のクエリボリュームの絶対的な変化を確認できます。
 
-   {{< img src="database_monitoring/dashboard_change_widget.png" alt="クエリカウントを表示するウィジェットを変更する" style="width:100%;">}}
+1. UI で {{< ui >}}Dashboards{{< /ui >}} > {{< ui >}}New Dashboard{{< /ui >}} を選択します。
 
-### すぐに使えるダッシュボードを表示する
+2. ダッシュボードの名前を入力します。{{< ui >}}New Dashboard{{< /ui >}} ボタンをクリックして、新しいダッシュボードに移動します。
 
-Datadog データベースモニタリングが提供するすぐに使用できるダッシュボードで、現在のデータベースアクティビティ、リソース使用率などを確認します。
+2. ダッシュボードにコンテンツを追加するには、{{< ui >}}Add Widgets{{< /ui >}} をクリックします。
 
-ダッシュボードにアクセスするには、[Database Monitoring][6] ページから **Dashboards** タブを選択し、表示したいダッシュボードを選択します。
+3. ウィジェットカルーセルで {{< ui >}}Change{{< /ui >}} ウィジェットを選択します。
 
-必要に応じて、すぐに使用できるダッシュボードのクローンを作成して変更できます。
+4. {{< ui >}}Metric{{< /ui >}} ドロップダウンで `postgresql.queries.count` を選択します。このメトリクスは、PostgreSQL データベースに送信されたクエリの数をカウントします。MySQL を監視している場合は、代わりに `mysql.queries` を使用します。
 
-## 参考資料
+5. ウィジェットがホストごとにクエリを集計するように、{{< ui >}}Break it down by{{< /ui >}} ドロップダウンで `host` を選択します。
+
+   {{< img src="database_monitoring/dashboard_change_postgres.png" alt="postgres クエリメトリクス用の変化ウィジェットの設定" style="width:100%;">}}
+
+7. {{< ui >}}Save{{< /ui >}} ボタンをクリックします。ダッシュボードに新しいウィジェットが表示されます。
+
+   {{< img src="database_monitoring/dashboard_change_widget.png" alt="クエリ数を表示する変化ウィジェット" style="width:100%;">}}
+
+### すぐに使えるダッシュボードを表示{#view-out-of-the-box-dashboards}
+
+Datadog Database Monitoring が提供するすぐに使えるダッシュボードで、現在のデータベースアクティビティやリソース使用率などを確認できます。
+
+ダッシュボードにアクセスするには、[Database Monitoring][6] ページで {{< ui >}}Dashboards{{< /ui >}} タブを選択し、表示するダッシュボードを選びます。
+
+すぐに使えるダッシュボードは、クローンを作成してニーズに合わせて変更できます。
+
+## 参考資料 {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
 [1]: https://www.datadoghq.com/free-datadog-trial/
 [2]: https://www.gnu.org/software/make/
-[3]: https://www.docker.com/
+[3]: https://www.docker.com/products/docker-desktop/
 [4]: https://app.datadoghq.com/organization-settings/api-keys
 [5]: https://github.com/DataDog/dd-database-monitoring-example
 [6]: https://app.datadoghq.com/databases
+[7]: https://app.datadoghq.com/apm/traces

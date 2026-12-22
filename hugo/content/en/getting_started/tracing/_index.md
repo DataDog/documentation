@@ -155,7 +155,7 @@ Each time you run the `curl` command, a new trace is sent to Datadog.
 
    {{< img src="/getting_started/apm/trace-explorer.png" alt="Trace explorer shows the trace for the hello service." style="width:100%;" >}}
 
-1. Select a trace to see its details, including the flame graph, which helps identify performance bottlenecks.
+1. Select a trace to see its details, including the flame chart, which helps identify performance bottlenecks.
 
 ## Advanced APM setup
 
@@ -209,9 +209,9 @@ To add custom instrumentation:
    ```
 1. In Datadog, go to [{{< ui >}}APM{{< /ui >}} > {{< ui >}}Traces{{< /ui >}}][4].
 1. Select the `hello` trace.
-1. Find the new custom `get_quote` span in the flame graph and hover over it:
+1. Find the new custom `get_quote` span in the flame chart and hover over it:
 
-   {{< img src="/getting_started/apm/custom-instrumentation.png" alt="The get_quote custom span displays in the flame graph. On hover, the quote span tag is displayed. " style="width:100%;" >}}
+   {{< img src="/getting_started/apm/custom-instrumentation.png" alt="The get_quote custom span displays in the flame chart. On hover, the quote span tag is displayed. " style="width:100%;" >}}
 
 1. Notice that the custom `quote` span tag displays on the {{< ui >}}Info{{< /ui >}} tab.
 

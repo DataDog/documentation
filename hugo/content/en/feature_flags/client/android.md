@@ -134,7 +134,7 @@ OpenFeatureAPI.setProviderAndWait(provider)
 
 Define who or what the flag evaluation applies to using an `ImmutableContext`. The evaluation context includes user or session information used to determine which flag variations should be returned. Set this before evaluating flags to help ensure proper targeting.
 
-<div class="alert alert-warning">Datadog Feature Flags requires evaluation context attributes to be flat primitive values: strings, numbers, and Booleans. Do not pass nested objects or arrays; they are not supported and can cause exposure data to be dropped.</div>
+<div class="alert alert-warning">Datadog Feature Flags requires evaluation context attributes to be flat primitive values: strings, numbers, and Booleans. Do not pass nested objects or arrays; they are not supported and can cause exposure data to be dropped. For other limits, see <a href="/feature_flags/concepts/evaluation_context/#attribute-limits">Attribute limits</a>.</div>
 
 {{< code-block lang="kotlin" >}}
 import dev.openfeature.kotlin.sdk.ImmutableContext
@@ -256,6 +256,10 @@ print(details.errorCode)  // Error code, if any
 Similar detail methods exist for other types: `getBooleanDetails()`, `getIntegerDetails()`, `getDoubleDetails()`, and `getObjectDetails()`.
 
 Flag details help you debug evaluation behavior and understand why a user received a given value.
+
+## Record exposures in your own data store
+
+Use `ExposureHook` from `dd-sdk-android-flags-openfeature` to record exposures in your own data store or analytics pipeline. It calls your code after each flag evaluation with the same exposure decision that the provider uses for Datadog. To stop sending exposures to Datadog, set `trackExposures(false)` in the `FlagsConfiguration` that you pass to `Flags.enable()`. See [Record Feature Flag Exposures in Your Own Data Store][5] for minimum SDK requirements and other details.
 
 ## Observe provider events
 
@@ -404,6 +408,112 @@ OpenFeatureAPI.setEvaluationContext(
 {{< /code-block >}}
 
 These controls do not replace an application consent system. Assignment requests and permitted experiment exposures can still contain user data.
+
+## Record the exposure at a later evaluation
+
+Some applications assign a variant before the subject experiences it. For example, an application chooses which version of a notification to show, and the subject sees that version when they open the notification. To record the exposure at the later evaluation only, create a second client with exposures and evaluation telemetry turned off. Keep the default client for all other evaluations:
+
+{{< code-block lang="kotlin" >}}
+import com.datadog.android.flags.FlagsClient
+import com.datadog.android.flags.model.EvaluationContext
+
+val flagsClient = FlagsClient.Builder().build()
+val noExposuresClient = FlagsClient.Builder("no-exposures")
+    .trackExposures(false)
+    .trackEvaluations(false)
+    .build()
+
+val context = EvaluationContext(targetingKey = "user-123")
+flagsClient.setEvaluationContext(context)
+noExposuresClient.setEvaluationContext(context)
+
+// When preparing the notification: the variant, with no exposure or evaluation telemetry.
+val planned = noExposuresClient.resolveStringValue(flagKey = "notification-copy", defaultValue = "control")
+
+// When the subject opens the notification: the same variant, and the exposure.
+val seen = flagsClient.resolveStringValue(flagKey = "notification-copy", defaultValue = "control")
+{{< /code-block >}}
+
+`trackExposures(false)`
+: Evaluations through the client are not exposures. They send no exposure events and are not recorded for deduplication. With the OpenFeature provider, `ExposureHook` reports them with `isExposure` set to `false`. A later evaluation of the same flag and subject through another client still sends the exposure.
+
+`trackEvaluations(false)`
+: Evaluations through the client send no evaluation telemetry and add no feature flag evaluations to RUM.
+
+Both options default to `true` and apply only to the client that you build with them. They can only narrow the global `trackExposures()`, `trackEvaluations()`, and `rumIntegrationEnabled()` settings, and never turn tracking back on. Neither option changes flag values or assignment.
+
+- The example uses `FlagsClient` directly because the OpenFeature Kotlin SDK uses a single global provider. See [Direct FlagsClient integration](#direct-flagsclient-integration-advanced).
+- Each client fetches its own assignments. Set the same evaluation context on both clients so that they return the same variant. If assignments change between the two fetches, the clients can return different variants.
+- Experiment results count only recorded exposures. If a subject experiences a variant without an evaluation through the default client, the subject is missing from the results. Use the second client only for evaluations that come before an evaluation that records the exposure.
+
+## Authorize assignment downloads
+
+Use subject authorization to restrict assignment downloads to authenticated users or accounts. Follow [Subject Authorization][6] to register an OIDC provider and configure the environment.
+
+Subject authorization requires `dd-sdk-android-flags` version `3.17.0` or later. Use the same version of `dd-sdk-android-flags-openfeature` for the following OpenFeature setup.
+
+After you initialize Datadog and enable Flags, pass a JWT from your backend as a `Value.String` in the reserved `dd_assignment_token` evaluation context attribute.
+
+The token must be a nonempty string of printable ASCII characters without whitespace. Other values are omitted from assignment requests.
+
+Call `setProviderAndWait` from a coroutine:
+
+{{< code-block lang="kotlin" >}}
+import com.datadog.android.flags.FlagsClient
+import com.datadog.android.flags.openfeature.asOpenFeatureProvider
+import dev.openfeature.kotlin.sdk.ImmutableContext
+import dev.openfeature.kotlin.sdk.OpenFeatureAPI
+import dev.openfeature.kotlin.sdk.Value
+
+// Obtain this token from your authenticated backend session.
+val assignmentToken = "<SUBJECT_JWT>"
+val provider = FlagsClient.Builder().build().asOpenFeatureProvider()
+
+OpenFeatureAPI.setProviderAndWait(
+    provider,
+    initialContext = ImmutableContext(
+        targetingKey = "user-123",
+        attributes = mapOf(
+            "country" to Value.String("US"),
+            "dd_assignment_token" to Value.String(assignmentToken)
+        )
+    )
+)
+{{< /code-block >}}
+
+The token's `sub` must match `targetingKey`, and its `environment_id` must identify the environment selected by `env` in `Configuration.Builder`. The SDK sends the token in the `DD-Assignment-Token` request header. It does not parse JWT claims or refresh tokens automatically.
+
+For direct `FlagsClient` integrations, include the token as a plain string in the `EvaluationContext.attributes` map passed to `flagsClient.setEvaluationContext`, such as `"dd_assignment_token" to assignmentToken`. For setup details, see the [Direct FlagsClient integration](#direct-flagsclient-integration-advanced) section.
+
+### Refresh tokens and change subjects
+
+Obtain a replacement token from your backend before expiration. Call `setEvaluationContext` again with the complete context, including the targeting key and targeting attributes:
+
+{{< code-block lang="kotlin" >}}
+OpenFeatureAPI.setEvaluationContext(
+    ImmutableContext(
+        targetingKey = "user-123",
+        attributes = mapOf(
+            "country" to Value.String("US"),
+            "dd_assignment_token" to Value.String("<REPLACEMENT_SUBJECT_JWT>")
+        )
+    )
+)
+{{< /code-block >}}
+
+For a different subject, update `targetingKey` and supply a token issued for that subject in the same context update. Each token update triggers an assignment download.
+
+Omitting `dd_assignment_token` or setting it to an empty string removes the credential. With OpenFeature, `Value.Null` also removes it. Removing a token does not disable authorization on the environment. Token expiration or removal does not clear assignments already downloaded by the SDK.
+
+If an assignment request returns `401 ASSIGNMENT_AUTHORIZATION_FAILED`, the direct `FlagsClient` API passes `FlagsAssignmentAuthorizationException` to `EvaluationContextCallback.onFailure`. To observe OpenFeature provider state, see the [Observe provider events](#observe-provider-events) section. For token and provider checks, see the [Troubleshoot assignment downloads][7] section of the Subject Authorization page.
+
+### Token handling and proxies
+
+The SDK excludes `dd_assignment_token` from targeting attributes, persisted assignment context, and Datadog telemetry. Keep tokens out of application logs and keep the signing private key on your backend.
+
+OpenFeature hooks can still read the original evaluation context. Do not log or forward `dd_assignment_token` from hooks.
+
+If you use a [proxy][8], configure it to forward the `DD-Assignment-Token` header. Use the proxy's final HTTPS URL with `FlagsConfiguration.Builder.useCustomFlagEndpoint`.
 
 ## Advanced configuration
 
@@ -711,3 +821,7 @@ class CheckoutFlagsTest {
 [3]: https://github.com/open-feature/kotlin-sdk/pull/226
 
 [4]: /feature_flags/concepts/opt_out/
+[5]: /feature_flags/guide/record_exposures_in_your_own_data_store/
+[6]: /feature_flags/concepts/subject_authorization/
+[7]: /feature_flags/concepts/subject_authorization/#troubleshoot-assignment-downloads
+[8]: /feature_flags/guide/proxy_sdk_traffic/

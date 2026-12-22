@@ -4,15 +4,15 @@ aliases:
     - /guides/process
     - /graphing/infrastructure/process/
 further_reading:
-    - link: 'https://www.datadoghq.com/blog/live-process-monitoring/'
-      tag: 'Blog'
-      text: 'Monitor your processes with Datadog'
     - link: '/infrastructure/process/generate_process_metrics/'
       tag: 'Documentation'
       text: 'Increase the retention of process data with metrics'
     - link: '/infrastructure/livecontainers'
       tag: "Documentation"
       text: 'Get real-time visibility of all of the containers across your environment'
+    - link: 'https://www.datadoghq.com/blog/live-process-monitoring/'
+      tag: 'Blog'
+      text: 'Monitor your processes with Datadog'
     - link: https://www.datadoghq.com/blog/monitor-third-party-software-with-live-processes/
       tag: 'Blog'
       text: 'Correlate software performance and resource consumption with saved views'
@@ -91,7 +91,6 @@ Update your [datadog-values.yaml][1] file with the following process collection 
 datadog:
     # (...)
     processAgent:
-        enabled: true
         processCollection: true
 ```
 
@@ -284,6 +283,12 @@ In order to hide sensitive data on the Live Processes page, the Agent scrubs sen
 
 **Note**: The matching is **case insensitive**.
 
+In Datadog Agent v7.87.0 or later, the default list also includes `manifest*url*`, which matches the kubelet flags `--manifest-url` and `--manifest-url-header`. On earlier versions, add `manifest*url*` to `custom_sensitive_words`.
+
+The Agent hides the value of a sensitive word up to the first space. In Agent v7.59.0 or later, when the value starts with a quote, the Agent hides it up to the closing quote. On Linux, the shell or systemd removes the quotes before the process starts. For example, the Agent shows `--manifest-url-header="Authorization:Bearer <TOKEN>"` from a unit file as `--manifest-url-header=******** <TOKEN>`. On Windows, the Agent reads the command line with its quotes, and shows `--manifest-url-header="Authorization:Bearer <TOKEN>"` as `--manifest-url-header=********`. A word matches only after a space, or after one or two dashes that follow a space. So the Agent shows `--kubelet-arg=manifest-url=<URL>` and `"--manifest-url-header=Authorization:Bearer <TOKEN>"` unredacted.
+
+To keep the URL and the token off the Live Processes page, move them to `staticPodURL` and `staticPodURLHeader` in the [kubelet configuration file][15], and remove the `--manifest-url` and `--manifest-url-header` flags. The Agent also sends these two settings with the kubelet configuration to the Orchestrator Explorer and to Cloud Security Misconfigurations.
+
 {{< tabs >}}
 {{% tab "Linux/Windows" %}}
 
@@ -314,44 +319,36 @@ process_config:
 
 {{% tab "Helm" %}}
 
-You can use the Helm chart to define your own list, which is merged with the default one. Add the environment variables `DD_SCRUB_ARGS` and `DD_CUSTOM_SENSITIVE_WORDS` to your `datadog-values.yaml` file, and upgrade your Datadog Helm chart:
+You can use the Helm chart to define your own list, which is merged with the default one. Add `DD_CUSTOM_SENSITIVE_WORDS` to `datadog.envDict` in your `datadog-values.yaml` file:
 
 ```yaml
 datadog:
     # (...)
-    processAgent:
-        enabled: true
-        processCollection: true
-    agents:
-        containers:
-            processAgent:
-                env:
-                - name: DD_SCRUB_ARGS
-                  value: "true"
-                - name: DD_CUSTOM_SENSITIVE_WORDS
-                  value: "personal_key,*token,*token,sql*,*pass*d*"
+    envDict:
+        DD_CUSTOM_SENSITIVE_WORDS: "personal_key,*token,sql*,*pass*d*"
 ```
 
+If your file already has a `datadog.envDict` or `datadog.processAgent` block, add these keys to it, because Helm keeps only the last of two blocks with the same name. Separate the words with commas and no spaces. Words must contain only alphanumeric characters, underscores, or wildcards (`*`).
 
 Use wildcards (`*`) to define your own matching scope. However, a single wildcard (`'*'`) is not supported as a sensitive word.
 
-Set `DD_SCRUB_ARGS` to `false` to completely disable the process arguments scrubbing.
+Set `DD_SCRUB_ARGS` to `"false"` in `datadog.envDict` to turn off sensitive word matching.
 
-Alternatively, you can scrub **all** arguments from processes by enabling the `DD_STRIP_PROCESS_ARGS` variable in your `datadog-values.yaml` file:
+Alternatively, you can scrub **all** arguments from processes by setting `datadog.processAgent.stripProcessArguments` to `true` in your `datadog-values.yaml` file:
 
 ```yaml
 datadog:
     # (...)
     processAgent:
-        enabled: true
         processCollection: true
-agents:
-    containers:
-        processAgent:
-            env:
-            - name: DD_STRIP_PROCESS_ARGS
-              value: "true"
+        stripProcessArguments: true
 ```
+
+Stripping applies even when `DD_SCRUB_ARGS` is `"false"`. Set `stripProcessArguments` rather than `DD_STRIP_PROCESS_ARGS`. The chart already sets `DD_STRIP_PROCESS_ARGS` from `stripProcessArguments`, so a second entry in `datadog.env` or `datadog.envDict` fails the install or upgrade under server-side apply, the Helm 4 default, and under client-side apply either value can take effect.
+
+If your `datadog-values.yaml` sets `DD_SCRUB_ARGS`, `DD_CUSTOM_SENSITIVE_WORDS`, or `DD_STRIP_PROCESS_ARGS` under `agents.containers.processAgent` or `datadog.agents.containers.processAgent`, delete those entries and use the settings above. The chart ignores `datadog.agents`. With chart 3.84.0 or later and Agent v7.60.0 or later on Linux, the `agent` container collects processes and reads these variables from its own environment.
+
+After you edit `datadog-values.yaml`, upgrade your Helm chart.
 
 {{% /tab %}}
 {{< /tabs >}}
@@ -532,3 +529,4 @@ Processes are normally collected at 10s resolution. While actively working with 
 [12]: /agent/configuration/agent-commands/#restart-the-agent
 [13]: /metrics/custom_metrics/
 [14]: /network_monitoring/cloud_network_monitoring/
+[15]: https://kubernetes.io/docs/reference/config-api/kubelet-config.v1beta1/

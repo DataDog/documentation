@@ -23,3 +23,15 @@ entries:
     operations:
       - EvaluateAIGuardRequest
     title: Document rate-limit headers on the shared 429 responses
+  - change_type: modified
+    date: '2026-12-09'
+    link: https://github.com/DataDog/documentation/pull/42439
+    operations:
+      - EvaluateAIGuardRequest
+    title: Use JSONAPIErrorResponse for 429 TooManyRequestsResponse schemas
+  - change_type: modified
+    date: '2026-12-21'
+    link: https://github.com/DataDog/documentation/pull/42850
+    operations:
+      - EvaluateAIGuardRequest
+    title: Mark AI Guard evaluate endpoint as stable and add it to pup

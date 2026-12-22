@@ -44,29 +44,25 @@ You can edit OOTB detection rules and do the following:
 
 #### Assess rule health
 
-{{< callout url="#" btn_hidden="true" header="Preview">}}
-Rule health insights are in Preview.
-{{< /callout >}}
+Rules can become less effective over time. Monitoring rules for drifting logic is inherently difficult: if a rule results in few signals, that might be by design, or it might be missing issues it was intended to catch. For rules that contain supported log detection queries, Cloud SIEM can flag issues you might need to address. Queries written in SQL are not supported.
 
-Rules may become less effective as your business needs change over time. Monitoring rules for drifting logic is inherently difficult: if a rule results in few signals, that might be by design, or it might be missing issues it was intended to catch.
+In the [Detection Rules explorer][8], you can use the {{< ui >}}Health Status{{< /ui >}} facet or search for `healthStatus:needs_attention` to filter for rules that Cloud SIEM has detected potential issues with.
 
-In the [Detection Rules explorer][8], you can use the **Health Status** facet or search for `healthStatus:needs_attention` to filter for rules that Cloud SIEM has detected potential issues with.
-
-In the Detection Rules explorer and the side panel that appears when you click an out-of-the-box rule in that explorer, you can view information about the health of the rule:
+In the Detection Rules explorer and the side panel that appears when you click a rule in that explorer, you can view information about the health of the rule:
 - {{< ui >}}Health Insights{{< /ui >}}: Provides information on whether the fields that are part of a rule appear properly in the logs Cloud SIEM ingests. Datadog categorizes supported rules as either {{< ui >}}Monitoring{{< /ui >}} or {{< ui >}}Needs attention{{< /ui >}}.
-- {{< ui >}}Signal activity{{< /ui >}}: A graph of how many signals the rule has created over the past 30 days.
+- {{< ui >}}Rule signal activity{{< /ui >}}: A graph of how many signals the rule has created over the past 30 days.
 
-In the rule side panel, you can view more information about individual fields referenced in the rule. For each scope (the `source` or `service` from the query), you can see:
+In the rule side panel, you can view more information about individual fields referenced in the rule. In the {{< ui >}}Health Insights{{< /ui >}} section, you can see more details for each scope (the `source` or `service` from the query). Additionally, for custom rules, you can see the following details for each scope:
 - {{< ui >}}Field{{< /ui >}}: The field Datadog evaluated.
 - {{< ui >}}Presence rate{{< /ui >}}: The percentage of logs ingested in that scope over the last 24 hours that contain that field.
 - {{< ui >}}Log count change{{< /ui >}}: The number of times the field has appeared in logs over the last 24 hours, compared to the average number of times over the last 29 days. Indicates whether the presence of that field is increasing, decreasing, or staying the same.
 - {{< ui >}}Status{{< /ui >}}: Indicates Datadog's assessment of the field. Values include:
   - {{< ui >}}Monitoring{{< /ui >}}: Datadog is still collecting information about the field and has not identified any issues that require action.
-  - {{< ui >}}All zero{{< /ui >}}: Over the last 30 days, all values have been zero. This could indicate that the detection was never active, or that it has become inactive after the rule was created.
-  - {{< ui >}}Trailing silence{{< /ui >}}: The field appeared more frequently earlier in the 30-day lookback, but appeared significantly fewer times over the last 15 consecutive business days.
+  - {{< ui >}}No matches{{< /ui >}}: Over the last 30 days, no logs in this scope contained the field. This could indicate that the detection was never active, or that it has become inactive after the rule was created.
+  - {{< ui >}}Trailing silence{{< /ui >}}: The field appeared more frequently earlier in the 30-day lookback, but appeared significantly fewer times over the last 15 days.
   - {{< ui >}}Drifting{{< /ui >}}: For three consecutive days, the number of times the field appeared in logs was below 5% of its median number of appearances over the previous 27 days. This indicates that there was data for the field, but that it has since experienced a steep decline.
 
-If a field's status is either {{< ui >}}Trailing silence{{< /ui >}} or {{< ui >}}Drifting{{< /ui >}}, under {{< ui >}}Health Insights{{< /ui >}}, Datadog marks the rule as {{< ui >}}Needs attention{{< /ui >}} so you can investigate whether missing or anomalous values indicate a problem.
+If a field's status is {{< ui >}}No matches{{< /ui >}}, {{< ui >}}Trailing silence{{< /ui >}}, or {{< ui >}}Drifting{{< /ui >}}, under {{< ui >}}Health Insights{{< /ui >}}, Datadog marks the rule as {{< ui >}}Needs attention{{< /ui >}} so you can investigate whether missing or anomalous values indicate a problem.
 
 <div class="alert alert-info">The service that analyzes field status runs once a day. If you edit a rule, the updated status appears after the service runs again.</div>
 
@@ -91,6 +87,12 @@ OOTB detection rules cover the majority of threat scenarios, but you can also cr
 For logs that match the query, you can set conditions to determine whether it's a threat and if a security signal should be generated, as well as indicate the severity of the threat. Security signals provide details about the threat and include a customizable playbook, which provides information such as security policies and remediation steps.
 
 See [Custom Detection Rules][2] for more information.
+
+### Migrate detection rules to Datadog
+
+Translate detection rules from a third-party SIEM, such as Splunk, into Cloud SIEM detection rules. Translate a single rule in the rule editor, or migrate rules in bulk and review a proposal for each one before you publish it.
+
+See [Migrate Detection Rules to Datadog][9] for more information.
 
 ### Rule deprecation
 
@@ -138,3 +140,4 @@ After setting up your detection rules, use the Cloud SIEM [MITRE ATT&CK Map][5] 
 [6]: /security/cloud_siem/guide/determine-cloud-siem-product/
 [7]: /security/cloud_siem/detect_and_monitor/dynamic_severity
 [8]: https://app.datadoghq.com/security/siem/rules
+[9]: /security/cloud_siem/detect_and_monitor/migrate_detection_rules/

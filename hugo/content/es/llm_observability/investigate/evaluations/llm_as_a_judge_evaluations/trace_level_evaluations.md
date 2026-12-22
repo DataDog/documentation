@@ -165,12 +165,14 @@ El siguiente tutorial destaca las partes de la configuración que son específic
 1. En el mensaje {{< ui >}}User{{< /ui >}}, escriba el prompt que inyecta datos de traza usando `{{tramos...}}` paths. The autocomplete dropdown adapts to trace scope and lists every field available on the selected sample trace. The `{{tramo_input}}` and `{{span_output}}` aliases are not available in trace scope—reference span data through the `matriz de tramos` en su lugar. Patrones comunes:
 
    ```
-   {{tramos}}                                         # JSON de cada tramo en la traza
-   {{tramos[0].meta.input.value}}                     # Solo el primer tramo
-   {{tramos[*].name}}                                 # Todos los nombres de tramo, unidos con saltos de línea
-   {{tramos[name:my-span].meta.input.value}}          # Filtrar tramos por atributo
-   {{tramos[meta.span.kind:llm].meta.output.value}}   # Salidas de todos los tramos de tipo LLM
-   {{*}}                                             # Carga útil completa de la traza como JSON
+   {{spans}}                                                                        # JSON de cada tramo en la traza
+   {{spans[0].meta.input.value}}                                                    # Solo el primer tramo
+   {{spans[*].name}}                                                                # Todos los nombres de tramo, unidos con saltos de línea
+   {{spans[name:my-span].meta.input.value}}                                         # Filtrar tramos por atributo
+   {{spans[meta.span.kind:llm].meta.output.value}}                                  # Salidas de todos los tramos de tipo LLM
+   {{spans[meta.span.kind:tool].(name,status,meta.input,meta.output,meta.error)}}   # Campos emparejados por tramo de herramienta
+   {{spans[meta.span.kind:tool].(-meta.metadata)}}                                  # Tramos de herramienta sin metadatos
+   {{*}}                                                                            # Carga útil completa de la traza como JSON
    ```
 
    See [Prompt Templating][3] for the full reference.
@@ -198,7 +200,7 @@ Los resultados de la evaluación a nivel de traza utilizan la misma sintaxis de 
 | `@evaluation.<evaluation_name>.assessment:fail` | Filtrar por trazas que no cumplieron con los criterios de aprobación de su evaluador |
 | `@evaluation.<evaluation_name>.value:*` | Todas las trazas que tienen un resultado para este evaluador (excluye las pendientes) |
 
-Sustituya `<evaluation_name>` con el nombre que estableció al crear el evaluador. Los valores de evaluación también se pueden utilizar como [facets][6] para agrupar en tableros y seguimientos.
+Sustituya `<evaluation_name>` con el nombre que estableció al crear el evaluador. Los valores de evaluación también se pueden utilizar como [facets][6] para agrupar en paneles y seguimientos.
 
 ### Resultados de depuración {#debug-results}
 

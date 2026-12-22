@@ -1,6 +1,6 @@
 ---
 title: Supported Features
-description: Learn which Datadog Log Explorer features are supported in BYOC Logs
+description: Learn which Datadog Log Explorer features are supported in BYOC for Logs
 aliases:
   - /cloudprem/introduction/features/
 further_reading:
@@ -11,7 +11,7 @@ further_reading:
 
 ## Overview
 
-Datadog BYOC (Bring Your Own Cloud) Logs brings core Log Explorer capabilities to your self-hosted environment. This page outlines available features, notes any differences from the SaaS platform, and helps you plan your log workflows.
+Datadog BYOC (Bring Your Own Cloud) for Logs brings core Log Explorer capabilities to your self-hosted environment. This page outlines available features, notes any differences from the SaaS platform, and helps you plan your log workflows.
 
 ## Supported features
 
@@ -26,11 +26,12 @@ Datadog BYOC (Bring Your Own Cloud) Logs brings core Log Explorer capabilities t
 - Download CSV
 - Pagination
 - Notebooks (Preview)
+- [DDSQL queries in Notebooks][2] (Preview)
 
 ### Dashboards and monitors
 
-- Dashboards with BYOC Logs data
-- Log monitors on BYOC Logs indexes
+- Dashboards with BYOC data
+- Log monitors on BYOC indexes
 
 ### Index management
 
@@ -42,9 +43,9 @@ Datadog BYOC (Bring Your Own Cloud) Logs brings core Log Explorer capabilities t
 
 ### Correlation
 
-- Correlation from a log in BYOC Logs to metrics sent to Datadog SaaS
-- Correlation from a log in BYOC Logs to traces sent to Datadog SaaS
-- Correlation from a log in BYOC Logs to processes sent to Datadog SaaS
+- Correlation from a log in BYOC to metrics sent to Datadog SaaS
+- Correlation from a log in BYOC to traces sent to Datadog SaaS
+- Correlation from a log in BYOC to processes sent to Datadog SaaS
 
 ### Processing
 
@@ -56,11 +57,11 @@ Datadog BYOC (Bring Your Own Cloud) Logs brings core Log Explorer capabilities t
 - Bits Investigation (Preview)
 - MCP Server (Preview)
 
-<div class="alert alert-info">Bits Investigation and MCP Server are in Preview. Queries these features run against BYOC Logs data might have reduced performance.</div>
+<div class="alert alert-info">Bits Investigation and MCP Server are in Preview. Queries these features run against BYOC data might have reduced performance.</div>
 
 ## Unsupported features
 
-BYOC Logs does not support the following features:
+BYOC does not support the following features:
 
 - SIEM
 - Watchdog
@@ -73,11 +74,12 @@ BYOC Logs does not support the following features:
 - CIDR query
 - Group by transactions
 - Advanced query capabilities:
-  - Calculated fields
+  - Calculated fields, including inline calculated fields in DDSQL queries
   - Grok extraction (query-time parsing)
 
-  ## Further reading
+## Further reading
 
 {{< partial name="whats-next/whats-next.html" >}}
 
 [1]: /api/latest/logs-restriction-queries/
+[2]: /byoc-logs/guides/query_logs_with_ddsql/

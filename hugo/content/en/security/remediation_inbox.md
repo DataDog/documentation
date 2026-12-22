@@ -17,12 +17,12 @@ further_reading:
   tag: "Documentation"
   text: "Cloud Security Vulnerabilities"
 products:
-- name: Cloud Security
-  url: /security/cloud_security_management/
-  icon: cloud-security-management
 - name: Code Security
   url: /security/code_security/
   icon: security-code-security
+- name: Cloud Security
+  url: /security/cloud_security_management/
+  icon: cloud-security-management
 ---
 
 {{< product-availability >}}
@@ -31,31 +31,38 @@ products:
 <div class="alert alert-danger">The Remediation Inbox is not available on the {{< region-param key="dd_site_name" >}} site.</div>
 {{< /site-region >}}
 
-{{< callout url="#" header="false" btn_hidden="true" >}}
-The Remediation Inbox is in Preview.
-{{< /callout >}}
+## Overview
 
-The Remediation Inbox is the **Remediations** tab of [Security Inbox][1]. Instead of listing individual findings, it groups findings by the single fix that resolves them, such as one package upgrade in a repository or one container image update. Each group is a **remediation**.
+The Remediation Inbox groups your [Software Composition Analysis][3] (SCA) and [Cloud Security Vulnerabilities][20] findings by the fix that resolves them, such as one package upgrade in a repository or one container image upgrade. Each group is a **remediation**. Instead of triaging findings one at a time, your team can prioritize the fixes that close the most critical findings first.
 
-Use the Remediation Inbox to find the fixes that close the most critical findings. From a remediation, you can review its impact, assign an owner, track the work in a **remediation case** in [Work Management][2], and generate a pull request with AI.
+From a remediation, you can review its impact, assign an owner, track the work in a **remediation case** in [Work Management][2], and generate a pull request with AI.
 
-To open the Remediation Inbox, go to [Security Inbox > Remediations][11] in Datadog.
+The Remediation Inbox is the **Remediations** tab of [Security Inbox][1]. To open it, go to [Security Inbox > Remediations][11].
 
 {{< img src="security/remediation_inbox/remediations_tab.png" alt="The Remediations tab of Security Inbox, listing package updates with the findings each one closes, its scope, and its tracking status." width="100%">}}
 
+A typical workflow in the Remediation Inbox:
+
+1. Filter the inbox to the remediations your team owns. See the [Filter remediations](#filter-remediations) section.
+1. Open the top-ranked remediation to review its impact. See the [How remediations are prioritized](#how-remediations-are-prioritized) section.
+1. Assign an owner and create a case or ticket to track the work.
+1. Fix the issue with AI or link a pull request you opened yourself.
+1. Track the remediation until its findings are resolved and the case closes.
+
 ## Prerequisites
 
-You need findings from at least one of the following products:
+You need one of the following:
 
-- [Software Composition Analysis][3] (SCA) library vulnerabilities
-- [Cloud Security Vulnerabilities][4] host and container image vulnerabilities
+- SCA library vulnerability findings
+- Cloud Security Vulnerabilities findings on container images running in production
 
 You also need the [permissions][13] for the actions you take:
 
 | Action | Required permissions |
 |---|---|
 | View remediations | `security_monitoring_findings_read` or `appsec_vm_read`, and `cases_read` |
-| Create cases, assign owners, link pull requests, and generate fixes with Bits Code | `security_monitoring_findings_read` or `appsec_vm_read`, and `cases_write` |
+| Create cases, assign owners, and link pull requests | `security_monitoring_findings_read` or `appsec_vm_read`, and `cases_write` |
+| Generate fixes with Bits Code | `security_monitoring_findings_read` or `appsec_vm_read`, `cases_write`, and `bits_dev_write` (Bits Code Write) |
 
 To enable optional capabilities, such as AI-generated fixes and third-party ticketing, see the [Enable remediation capabilities](#enable-remediation-capabilities) section.
 
@@ -66,9 +73,11 @@ A remediation groups the open findings that a single change resolves:
 | Product | Remediation | Example |
 |---|---|---|
 | Software Composition Analysis | Update one package in one repository | Update `lodash` in `my-org/web-app` |
-| Cloud Security Vulnerabilities | Update one container image, update a base image, or update one OS package | Update `my-registry/api:1.4` |
+| Cloud Security Vulnerabilities | Upgrade one container image or package in one repository | Upgrade `alpine` to `3.20.3` in the `Dockerfile` of `my-org/web-app` |
 
 Each remediation lists the vulnerabilities (CVEs and advisories) it closes, the findings and files affected, and the code owners of those files.
+
+Every remediation has an available fix, but AI can't generate every fix. For fixes AI can't generate, [create a case or ticket](#create-a-case-or-ticket) or [link a pull request](#link-a-pull-request) you opened yourself.
 
 ## How remediations are prioritized
 
@@ -79,6 +88,8 @@ Remediations are ranked by the findings they close:
 1. Total number of findings, when both counts are equal
 
 For example, a remediation that closes 5 critical findings ranks above one that closes 2 critical and 50 high findings.
+
+Exploit availability does not affect ranking. To focus on exploitable vulnerabilities, filter by **Risk**.
 
 ## Explore remediations
 
@@ -101,7 +112,7 @@ Each row is one remediation, with the following columns:
 
 - **Remediation**: The change to make, such as the package or image to update and the target version.
 - **Impact**: The findings and vulnerabilities the fix closes, by severity, and whether any have a known exploit.
-- **Scope**: Where the fix applies (repository and files) and the code owners or teams responsible for it.
+- **Scope**: Where the fix applies (repository and files, or image) and the code owners or teams responsible for it.
 - **Tracking**: The assignee, the remediation case or synced ticket, and any linked pull requests.
 
 ### Filter remediations
@@ -110,7 +121,7 @@ Use the filter bar to focus on the remediations your team can act on. Filters ap
 
 - **Ownership**: Filter by team, code owner, repository, or service to see the fixes your team owns.
 - **Risk**: Filter by severity or exploit availability to focus on the most urgent fixes.
-- **Finding type**: Filter by the type of finding, such as library or container image vulnerabilities.
+- **Finding type**: Filter by the type of finding.
 - **Vulnerability**: Filter by CVE or package to track a specific issue across your environment.
 - **Triage**: Filter by the assignee of the remediation case to see the remediations assigned to you.
 
@@ -120,12 +131,12 @@ Click **Edit Filters** to add or remove filters from the bar.
 
 Click a remediation to open its side panel:
 
-- **Know before you remediate**: An AI-generated summary of why the fix matters and what it changes. If AI features are not available for your organization, Datadog shows a summary of the impact instead.
+- **Know before you remediate**: An AI-generated summary of why the fix matters and what it changes, and the options to fix it with AI. If AI features are not available for your organization, Datadog shows a summary of the impact instead. See the [Remediate with AI](#remediate-with-ai) section.
 - **Ticketing, Assignee, and PRs**: The remediation case, its owner, and the linked pull requests grouped by status (Draft, Open, Merged, Closed), with their authors.
 - **Vulnerabilities**: The vulnerabilities the fix closes, with severity, finding count, and owner. Expand a vulnerability to see the affected files.
 - **View findings**: Open the findings of the remediation in the SCA or Cloud Security Vulnerabilities explorer.
 
-{{< img src="security/remediation_inbox/side_panel.png" alt="The side panel of a package update remediation, showing its summary, ticketing and assignee details, and the vulnerabilities the fix closes." width="100%">}}
+{{< img src="security/remediation_inbox/side_panel.png" alt="The side panel of a package update remediation, showing its summary, the Fix with Bits Code, Copy fix prompt, and Fix with Cursor options, ticketing and assignee details, and the vulnerabilities the fix closes." width="100%">}}
 
 ## Act on a remediation
 
@@ -157,17 +168,17 @@ The ticket appears in the **Tracking** column and in the side panel of the remed
 
 ### Remediate with AI
 
-From the side panel, click **Remediate with AI** and choose one of the following:
+In the **Know before you remediate** section of the side panel, choose one of the following:
 
-- **Fix with Bits**: [Bits Code][6] opens a code session on the repository and prepares a pull request. Datadog links the session and its pull request to the remediation through a child case. Requires [Bits Code setup][8].
+- **Fix with Bits Code**: [Bits Code][6] opens a code session on the repository and prepares a pull request. Datadog links the session and its pull request to the remediation through a child case. Requires [Bits Code setup][8].
 - **Copy fix prompt**: Copy a prompt with the context of the fix to use with your own coding agent.
 - **Fix with Cursor**: Open the fix prompt in Cursor.
 
+**Note**: For Cloud Security Vulnerabilities remediations, these options are available only for images linked to the Dockerfile that builds them. See [Link container images to Dockerfiles][21].
+
 To let your coding agent update the remediation case as it works, set up the [Datadog MCP Server][15] with the `cases` toolset. The toolset is not enabled by default, so add `cases` to the `toolsets` parameter, for example `toolsets=core,cases`.
 
-To check the fix from your coding agent, set up the [Code Security MCP Server][7]. The server rescans your local code and confirms the findings are resolved before you commit.
-
-{{< img src="security/remediation_inbox/remediate_with_ai.png" alt="The Remediate with AI dialog, with the Fix with Bits, Copy fix prompt, and Fix with Cursor options." width="80%">}}
+To check SCA fixes from your coding agent, set up the [Code Security MCP Server][7]. The server rescans your local code and confirms the findings are resolved before you commit.
 
 ### Link a pull request
 
@@ -177,7 +188,7 @@ If you fixed the issue outside Datadog, click **Link PR** in the side panel and 
 
 Datadog records each fix, whether a Bits Code session or a linked pull request, as a child case of the remediation case. Child cases can have their own owners, which lets several people work on parts of the same remediation.
 
-While a linked pull request is open or in draft, the side panel shows **PR opened — awaiting merge**. Findings stay open until the pull request merges and the next scan confirms the fix.
+While a linked pull request is open or in draft, the side panel shows **PR opened — awaiting merge**. After the pull request merges, findings stay open until the next scan confirms the fix. Scan frequency depends on the product, and status updates can take up to an hour to appear after the scan.
 
 Findings that belong to a remediation case show the linked case in the SCA and Cloud Security Vulnerabilities explorers and in the finding side panel, so anyone investigating a finding can see that a fix is already underway.
 
@@ -186,21 +197,21 @@ Findings that belong to a remediation case show the linked case in the SCA and C
 Datadog updates the status of remediation cases automatically:
 
 - A remediation case moves to **In Progress** when a fix starts, such as a Bits Code session or a linked pull request.
-- A remediation case closes when the remediation has no open findings. Findings leave a remediation when they are fixed, muted, or expired.
+- A remediation case closes when the remediation has no open findings. Findings leave a remediation when they are fixed, muted, or expired. A finding expires when scans no longer detect it and no fix was recorded.
 - A closed remediation case, including one closed manually, reopens if the remediation has open findings again within 30 days.
 
-Status updates can take up to an hour to appear.
-
 ## Enable remediation capabilities
+
+Fix with Bits Code, pull request status, and linked pull requests are supported only for GitHub repositories.
 
 | Capability | What it enables | How to enable |
 |---|---|---|
 | Third-party tickets | Create Jira, ServiceNow, or Linear tickets from remediations. | Set up the [Jira][17], [ServiceNow][18], or [Linear][19] integration. See [Create a case or ticket](#create-a-case-or-ticket). |
 | AI summary | The **Know before you remediate** summary. | Available by default. Not available for organizations that opted out of AI features or have HIPAA compliance enabled. |
-| Fix with Bits | AI-generated pull requests from a remediation. | [Set up Bits Code][8], connect your GitHub repositories, and turn on the **AI Products** toggle in [AI Credits admin controls][16]. |
+| Fix with Bits Code | AI-generated pull requests from a remediation. | [Set up Bits Code][8], connect your GitHub repositories, and turn on the **AI Products** toggle in [AI Credits admin controls][16]. |
 | Pull request status | Status and authors of linked pull requests. | Install the [GitHub integration][9] and give Datadog access to the repository. |
 | Code owners | Owners and teams on each remediation. | Add a `CODEOWNERS` file to your repositories and set up [Source Code Integration][10]. |
-| Fix verification from your coding agent | Check fixes before you commit. | Set up the [Code Security MCP Server][7]. |
+| Fix verification from your coding agent | Check SCA fixes before you commit. | Set up the [Code Security MCP Server][7]. |
 
 ## Further reading
 
@@ -209,7 +220,6 @@ Status updates can take up to an hour to appear.
 [1]: /security/security_inbox/
 [2]: /incident_response/work_management/
 [3]: /security/code_security/software_composition_analysis/
-[4]: /security/cloud_security_management/vulnerabilities/
 [5]: /incident_response/work_management/projects/
 [6]: /bits_ai/bits_code/
 [7]: /security/code_security/dev_tool_int/mcp_server/
@@ -223,3 +233,5 @@ Status updates can take up to an hour to appear.
 [17]: /integrations/jira/
 [18]: /integrations/servicenow/
 [19]: /integrations/linear/
+[20]: /security/cloud_security_management/vulnerabilities/
+[21]: /security/cloud_security_management/setup/dockerfile_labels/
