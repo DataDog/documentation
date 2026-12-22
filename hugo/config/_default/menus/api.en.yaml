@@ -20530,8 +20530,7 @@ menu:
           - v2
         operationids:
           - CancelArchiveSearch
-        unstable:
-          - v2
+        unstable: []
         order: 5
     - name: Rehydrate an Archive Search
       url: /api/latest/logs-archive-searches/rehydrate-an-archive-search/
@@ -20543,8 +20542,7 @@ menu:
           - v2
         operationids:
           - RehydrateArchiveSearch
-        unstable:
-          - v2
+        unstable: []
         order: 4
     - name: Get an Archive Search
       url: /api/latest/logs-archive-searches/get-an-archive-search/
@@ -20556,8 +20554,7 @@ menu:
           - v2
         operationids:
           - GetArchiveSearch
-        unstable:
-          - v2
+        unstable: []
         order: 2
     - name: Create an Archive Search
       url: /api/latest/logs-archive-searches/create-an-archive-search/
@@ -20569,8 +20566,7 @@ menu:
           - v2
         operationids:
           - CreateArchiveSearch
-        unstable:
-          - v2
+        unstable: []
         order: 1
     - name: List Archive Searches
       url: /api/latest/logs-archive-searches/list-archive-searches/
@@ -20582,8 +20578,7 @@ menu:
           - v2
         operationids:
           - ListArchiveSearches
-        unstable:
-          - v2
+        unstable: []
         order: 3
     - name: Logs Archives
       url: /api/latest/logs-archives/
