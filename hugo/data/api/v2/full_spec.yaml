@@ -176352,7 +176352,7 @@ components:
       x-enum-varnames:
         - TEST_OPTIMIZATION_UPDATE_SERVICE_SETTINGS_REQUEST
     TicketCreationRuleAction:
-      description: The action to take when the ticket creation rule matches a finding.
+      description: The action to take when the ticket creation rule matches a finding. The action needs a `project_id`, an `integration_template_id`, or both.
       properties:
         assignee_id:
           description: The UUID of the default assignee for created tickets.
@@ -176366,10 +176366,18 @@ components:
             For `target: jira`, the custom fields of the Jira issue. For the list of available fields, see [Jira documentation](https://developer.atlassian.com/cloud/jira/platform/rest/v2/api-group-issues/#api-rest-api-2-issue-createmeta-projectidorkey-issuetypes-issuetypeid-get).
 
             For `target: linear`, the optional keys `linear_project_id` (string, the identifier of the Linear project the issue is created in) and `linear_label_ids` (array of strings, the identifiers of the Linear labels applied to the issue).
+
+            For `target: servicenow`, must be empty.
           example:
             labels:
               - security
           type: object
+        integration_template_id:
+          description: >-
+            The UUID of the integration template used to create the tickets: a Jira template for `target: jira`, a Linear template for `target: linear`, or a ServiceNow template for `target: servicenow`. Not supported for `target: case_management`. To set up integration templates, see [Third-party tickets](https://docs.datadoghq.com/incident_response/work_management/notifications_integrations/#third-party-tickets). Required when `project_id` is not set. Datadog checks the template when the rule creates tickets, not when the rule is saved: if the template doesn't exist, was deleted, is for another integration, or isn't a case template, Datadog disables the rule and sets `auto_disabled_reason`.
+          example: "33333333-3333-3333-3333-333333333333"
+          format: uuid
+          type: string
         max_tickets_per_day:
           description: The maximum number of tickets the rule may create per day. If exceeded, one final ticket will be created, explaining the limit was hit and link back to the responsible rule.
           example: 100
@@ -176378,19 +176386,19 @@ components:
           minimum: 1
           type: integer
         project_id:
-          description: The UUID of the Datadog Work Management (formerly Case Management) project.
+          description: >-
+            The UUID of the Datadog Work Management project in which the cases are created. Without `integration_template_id`, Jira, Linear, and ServiceNow tickets are created from the project's default integration template for `target`, so the project must have one. To set a project's default integration template, see [Third-party tickets](https://docs.datadoghq.com/incident_response/work_management/notifications_integrations/#third-party-tickets). Required when `integration_template_id` is not set or `target` is `case_management`. If not set, the cases are created in the Security Findings project (`SECFIND`), which Datadog creates on first use. If the project doesn't exist or has no default integration template for `target`, Datadog disables the rule and sets `auto_disabled_reason`.
           example: "11111111-1111-1111-1111-111111111111"
           format: uuid
           type: string
         target:
           $ref: "#/components/schemas/TicketCreationTarget"
       required:
-        - project_id
         - target
         - max_tickets_per_day
       type: object
     TicketCreationRuleActionResponse:
-      description: The action to take when the ticket creation rule matches a finding.
+      description: The action to take when the ticket creation rule matches a finding. The action needs a `project_id`, an `integration_template_id`, or both.
       properties:
         assignee_id:
           description: The UUID of the default assignee for created tickets.
@@ -176408,10 +176416,18 @@ components:
             For `target: jira`, the custom fields of the Jira issue. For the list of available fields, see [Jira documentation](https://developer.atlassian.com/cloud/jira/platform/rest/v2/api-group-issues/#api-rest-api-2-issue-createmeta-projectidorkey-issuetypes-issuetypeid-get).
 
             For `target: linear`, the optional keys `linear_project_id` (string, the identifier of the Linear project the issue is created in) and `linear_label_ids` (array of strings, the identifiers of the Linear labels applied to the issue).
+
+            For `target: servicenow`, must be empty.
           example:
             labels:
               - security
           type: object
+        integration_template_id:
+          description: >-
+            The UUID of the integration template used to create the tickets: a Jira template for `target: jira`, a Linear template for `target: linear`, or a ServiceNow template for `target: servicenow`. Not supported for `target: case_management`. To set up integration templates, see [Third-party tickets](https://docs.datadoghq.com/incident_response/work_management/notifications_integrations/#third-party-tickets). Required when `project_id` is not set. Datadog checks the template when the rule creates tickets, not when the rule is saved: if the template doesn't exist, was deleted, is for another integration, or isn't a case template, Datadog disables the rule and sets `auto_disabled_reason`.
+          example: "33333333-3333-3333-3333-333333333333"
+          format: uuid
+          type: string
         max_tickets_per_day:
           description: The maximum number of tickets the rule may create per day. If exceeded, one final ticket will be created, explaining the limit was hit and link back to the responsible rule.
           example: 100
@@ -176420,14 +176436,14 @@ components:
           minimum: 1
           type: integer
         project_id:
-          description: The UUID of the Datadog Work Management (formerly Case Management) project.
+          description: >-
+            The UUID of the Datadog Work Management project in which the cases are created. Without `integration_template_id`, Jira, Linear, and ServiceNow tickets are created from the project's default integration template for `target`, so the project must have one. To set a project's default integration template, see [Third-party tickets](https://docs.datadoghq.com/incident_response/work_management/notifications_integrations/#third-party-tickets). Required when `integration_template_id` is not set or `target` is `case_management`. If not set, the cases are created in the Security Findings project (`SECFIND`), which Datadog creates on first use. If the project doesn't exist or has no default integration template for `target`, Datadog disables the rule and sets `auto_disabled_reason`.
           example: "11111111-1111-1111-1111-111111111111"
           format: uuid
           type: string
         target:
           $ref: "#/components/schemas/TicketCreationTarget"
       required:
-        - project_id
         - target
         - max_tickets_per_day
       type: object
@@ -176626,17 +176642,19 @@ components:
         - links
       type: object
     TicketCreationTarget:
-      description: The ticketing system to create tickets in. `case_management` is Datadog Work Management, formerly called Case Management.
+      description: The ticketing system to create tickets in. `case_management` is Datadog Work Management, formerly called Case Management. `linear` is not available on the Government sites (US1-FED and US2-FED).
       enum:
         - jira
         - case_management
         - linear
+        - servicenow
       example: jira
       type: string
       x-enum-varnames:
         - JIRA
         - CASE_MANAGEMENT
         - LINEAR
+        - SERVICENOW
     TimeAggregation:
       description: |-
         Time aggregation period (in seconds) is used to aggregate the results of the notification rule evaluation.
@@ -292435,7 +292453,7 @@ paths:
       description: |-
         Get all ticket creation rules for the current organization.
         A ticket creation rule automatically creates tickets for new findings that match its `rule`,
-        in Jira, Linear, or Datadog Work Management (`action.target`; formerly Case Management), up to
+        in Jira, Linear, ServiceNow, or Datadog Work Management (`action.target`; formerly Case Management), up to
         `action.max_tickets_per_day`.
         Each returned rule includes its scope (`rule`), its target project, assignee, and ticket
         fields (`action`), and `action.auto_disabled_reason` when Datadog disabled the rule after a
@@ -292529,10 +292547,12 @@ paths:
       description: |-
         Create a ticket creation rule for the current organization.
         The rule automatically creates tickets for new findings that match `rule.finding_types` and
-        `rule.query`, in the project set by `action.target` and `action.project_id`. It doesn't
-        create tickets for findings that existed before the rule. Use a rule to create tickets for findings
-        continuously as Datadog detects them. To create tickets for specific existing findings, use
-        `CreateJiraIssues` or `CreateCases` instead.
+        `rule.query`, in the ticketing system set by `action.target`. For Jira, Linear, and ServiceNow, the tickets
+        are created from the integration template set by `action.integration_template_id`, otherwise from the
+        default integration template of the project set by `action.project_id`. It doesn't create tickets for
+        findings that existed before the rule. Use a rule to create tickets for findings continuously as Datadog
+        detects them. To create tickets for specific existing findings, use `CreateJiraIssues`,
+        `CreateServiceNowTickets`, `CreateLinearIssues`, or `CreateCases` instead.
         Datadog adds the new rule to the end of the evaluation order. To move it, use
         `ReorderSecurityFindingsAutomationTicketCreationRules`. An organization can have at most 1,000 ticket creation rules;
         creating more fails with a `422` error.

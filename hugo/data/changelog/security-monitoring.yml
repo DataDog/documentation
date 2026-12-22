@@ -838,3 +838,13 @@ entries:
       - GetRemediationGroup
       - SearchRemediationGroups
     title: Add integration templates to finding tickets
+  - change_type: modified
+    date: '2026-12-22'
+    link: https://github.com/DataDog/documentation/pull/43310
+    operations:
+      - CreateSecurityFindingsAutomationTicketCreationRule
+      - GetSecurityFindingsAutomationTicketCreationRule
+      - ListSecurityFindingsAutomationTicketCreationRules
+      - UpdateSecurityFindingsAutomationTicketCreationRule
+    title: Add integration templates and the ServiceNow target to ticket 
+      creation rules
