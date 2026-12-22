@@ -52,6 +52,8 @@ Supported Agent versions
 
 <div class="alert alert-info">To correlate query completion and query error events with APM traces in <code>full</code> propagation mode (Agent 7.87.0+), the event sessions must include the <code>sqlserver.context_info</code> action. If you created <code>datadog_query_completions</code> or <code>datadog_query_errors</code> with an earlier version of this guide, run the scripts below again to drop and recreate the sessions with <code>sqlserver.context_info</code>. For tracer setup, see <a href="/database_monitoring/connect_dbm_and_apm/">Correlate Database Monitoring and Traces</a>.</div>
 
+<div class="alert alert-info">If you created the <code>datadog_query_completions</code> session with an earlier version of this guide, drop it and create it again with the definition below. Its new filters keep stored procedures called through RPC, which the earlier <code>sql_text</code> filter excluded.</div>
+
 {{< tabs >}}
 {{% tab "Non-Azure SQL Server" %}}
 
@@ -80,7 +82,7 @@ ADD EVENT sqlserver.rpc_completed ( -- capture remote procedure call completions
     )
     WHERE (
         duration > 1000000 AND -- in microseconds, limit to queries with duration greater than 1 second
-        sql_text <> ''
+        statement <> N''
     )
 ),
 ADD EVENT sqlserver.sql_batch_completed( -- capture batch completions
@@ -96,7 +98,7 @@ ADD EVENT sqlserver.sql_batch_completed( -- capture batch completions
     )
     WHERE (
         duration > 1000000 AND -- in microseconds, limit to queries with duration greater than 1 second
-        sql_text <> ''
+        batch_text <> N''
     )
 ),
 ADD EVENT sqlserver.module_end( -- capture stored procedure completions
@@ -113,7 +115,7 @@ ADD EVENT sqlserver.module_end( -- capture stored procedure completions
     )
     WHERE (
         duration > 1000000 AND -- in microseconds, limit to queries with duration greater than 1 second
-        sql_text <> ''
+        statement <> N''
     )
 )
 ADD TARGET package0.ring_buffer -- do not change, datadog is only configured to read from ring buffer at this time
@@ -237,7 +239,7 @@ ADD EVENT sqlserver.rpc_completed ( -- capture remote procedure call completions
     )
     WHERE (
         duration > 1000000 AND -- in microseconds, limit to queries with duration greater than 1 second
-        sql_text <> ''
+        statement <> N''
     )
 ),
 ADD EVENT sqlserver.sql_batch_completed( -- capture batch completions
@@ -253,7 +255,7 @@ ADD EVENT sqlserver.sql_batch_completed( -- capture batch completions
     )
     WHERE (
         duration > 1000000 AND -- in microseconds, limit to queries with duration greater than 1 second
-        sql_text <> ''
+        batch_text <> N''
     )
 ),
 ADD EVENT sqlserver.module_end( -- capture stored procedure completions
@@ -270,7 +272,7 @@ ADD EVENT sqlserver.module_end( -- capture stored procedure completions
     )
     WHERE (
         duration > 1000000 AND -- in microseconds, limit to queries with duration greater than 1 second
-        sql_text <> ''
+        statement <> N''
     )
 )
 ADD TARGET package0.ring_buffer -- do not change, datadog is only configured to read from ring buffer at this time
@@ -391,12 +393,14 @@ To reduce event volume, you can add filters to the `WHERE` clause. For example:
   ```sql
   WHERE (
       duration > 1000000 AND
-      sql_text <> '' AND
+      statement <> N'' AND -- use batch_text <> N'' for sql_batch_completed
       -- Add custom filters here
       database_name = 'YourImportantDB' AND -- Only track specific databases
       username <> 'datadog' -- Exclude Datadog Agent queries or specific users
   )
   ```
+
+Don't filter on `sql_text`: it's empty for stored procedures called through RPC, so a `sql_text` filter drops their events.
 
 ### Performance considerations
 
