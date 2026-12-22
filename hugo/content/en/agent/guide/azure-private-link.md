@@ -13,14 +13,14 @@ You can configure Azure Private Link to expose a private IP address for each Dat
 
 ## Supported traffic
 
-Private Link supports traffic that starts in your Azure virtual network (VNet) and goes to a Datadog intake service listed in [Published services](#published-services). Traffic that starts outside your VNet can't use Private Link.
+Private Link supports traffic that starts in your Azure virtual network (VNet) and goes to a Datadog intake service listed in the [Published services](#published-services) section of this page. Traffic that starts outside your VNet can't use Private Link.
 
 | Traffic | Can use Private Link? | Details |
 | --- | --- | --- |
-| Datadog Agent telemetry | Yes | Applies to the intake services listed in [Published services](#published-services). |
+| Datadog Agent telemetry | Yes | Applies to the intake services listed in the [Published services](#published-services) section. |
 | Logs from the OpenTelemetry Collector with the Datadog Exporter | Yes | Uses the `http-intake.logs.us3.datadoghq.com` endpoint. |
 | Requests from your applications to the Datadog API or the logs HTTP intake | Yes | The application must run in a network that can reach the private endpoint. |
-| Logs from the [manual log forwarder][4] (Container App) | Yes, with VNet integration | Turn on VNet integration when you deploy the forwarder. You can't add it to an existing deployment. |
+| Logs from the [manual log forwarder][4] (Container App) | Yes, with VNet integration | Turn on the VNet integration when you deploy the forwarder. You can't add it to an existing deployment. |
 | Logs from [automated log forwarding][5] | No | The forwarder doesn't run in your VNet. |
 | Metrics from the [Azure integration][6] | No | Datadog collects these metrics by calling Azure APIs. |
 | Logs from the [Azure Native integration][7] | No | Azure sends these logs to Datadog from outside your VNet. |
