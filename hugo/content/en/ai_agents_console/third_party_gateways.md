@@ -1,6 +1,6 @@
 ---
 title: Third-Party AI Gateways
-description: Send coding agent traffic from LiteLLM, OpenRouter, Kong AI Gateway, or Cloudflare AI Gateway to Datadog Agent Console to track cost and usage by user, model, and coding agent.
+description: Send coding agent traffic from LiteLLM, OpenRouter, Kong AI Gateway, Cloudflare AI Gateway, or any gateway that exports OpenTelemetry GenAI traces to Datadog Agent Console to track cost and usage by user, model, and coding agent.
 further_reading:
   - link: '/ai_agents_console/setup/'
     tag: 'Documentation'
@@ -264,6 +264,110 @@ end)
 [401]: https://developers.cloudflare.com/ai-gateway/configuration/custom-metadata/
 [402]: https://developers.cloudflare.com/ai-gateway/configuration/authentication/
 [403]: https://developers.cloudflare.com/ai-gateway/configuration/bring-your-own-keys/
+
+{{% /tab %}}
+
+{{% tab "Other OpenTelemetry gateways" %}}
+
+Agent Console reads any other gateway that reports its model calls with the [OpenTelemetry GenAI semantic conventions][501]. It counts a call only when the call names a coding agent (Claude Code, Codex, OpenCode, Pi, the Cursor CLI, or the GitHub Copilot CLI) and a developer's email, so the gateway's other LLM traffic isn't counted.
+
+1. Export the gateway's traces to the Datadog OTLP traces endpoint, either directly with the headers above or through an OpenTelemetry Collector.
+
+2. Configure the gateway so that each model call's span, or a parent span in the same trace, has the following attributes:
+
+   | Attribute | Required | Value |
+   |-----------|----------|-------|
+   | `gen_ai.operation.name` | Yes | The operation, such as `chat`. |
+   | `gen_ai.usage.input_tokens` and `gen_ai.usage.output_tokens`, or `gen_ai.usage.cost` | Yes | The call's tokens, or its cost in USD. Without a cost, Agent Console prices the tokens at the model's list price. |
+   | `http.request.header.x-user-email` or `user.email` | Yes | The developer's email. |
+   | `http.request.header.user-agent` or `user_agent.original` | Yes, unless `gen_ai.input.messages` is set | The coding agent's `User-Agent` header. Agent Console identifies the coding agent by it or by the system prompt. |
+   | `http.request.header.<NAME>` | Recommended | Each of the coding agent's session headers listed in [Sessions](#sessions), which group calls into sessions and turns. |
+   | `gen_ai.input.messages` | Recommended | The request's messages, which Agent Console uses to classify turns. |
+   | `gen_ai.request.model` and `gen_ai.response.model` | Recommended | The requested and served models. |
+
+3. Have each developer's coding agent send their email in an `x-user-email` header:
+
+   - **Claude Code**: `"ANTHROPIC_CUSTOM_HEADERS": "x-user-email: <USER_EMAIL>"` in the `env` of [managed settings][502] or `~/.claude/settings.json`.
+   - **Codex**: `http_headers = { "x-user-email" = "<USER_EMAIL>" }` on your model provider in `~/.codex/config.toml`.
+   - **OpenCode**: `"headers": { "x-user-email": "<USER_EMAIL>" }` in the provider's `options` in `opencode.json`.
+   - **Pi**: `"headers": { "x-user-email": "<USER_EMAIL>" }` on the provider in `models.json`.
+
+The following examples were tested with OpenCode, and with Claude Code, Codex, and Pi where noted. Each notes what its gateway doesn't report.
+
+{{% collapse-content title="agentgateway" level="h4" %}}
+
+Tested with Claude Code, Codex, OpenCode, and Pi. In the agentgateway configuration, add a tracing policy that copies the developer's email, the coding agent's headers, and the prompt onto each call's span:
+
+```yaml
+frontendPolicies:
+  tracing:
+    host: <COLLECTOR_HOST>:4317
+    protocol: grpc
+    randomSampling: true
+    attributes:
+      http.request.header.x-user-email: 'default(request.headers.join()["x-user-email"], "")'
+      http.request.header.user-agent: 'default(request.headers.join()["user-agent"], "")'
+      http.request.header.x-claude-code-session-id: 'default(request.headers.join()["x-claude-code-session-id"], "")'
+      http.request.header.x-codex-turn-metadata: 'default(request.headers.join()["x-codex-turn-metadata"], "")'
+      http.request.header.session_id: 'default(request.headers.join()["session_id"], "")'
+      http.request.header.session-id: 'default(request.headers.join()["session-id"], "")'
+      http.request.header.x-session-affinity: 'default(request.headers.join()["x-session-affinity"], "")'
+      gen_ai.input.messages: 'toJson(llm.prompt)'
+      gen_ai.output.messages: 'toJson(llm.completion)'
+```
+
+{{% /collapse-content %}}
+
+{{% collapse-content title="Envoy AI Gateway" level="h4" %}}
+
+Set the following environment variables on the gateway's external processor (with `aigw run`, on the `aigw` process):
+
+```shell
+OTEL_EXPORTER_OTLP_TRACES_ENDPOINT=<OTLP_TRACES_ENDPOINT>
+AI_GATEWAY_TRACING_SEMCONV=gen_ai
+OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT=true
+OTEL_AIGW_SPAN_REQUEST_HEADER_ATTRIBUTES=x-user-email:http.request.header.x-user-email,user-agent:http.request.header.user-agent,x-claude-code-session-id:http.request.header.x-claude-code-session-id,x-codex-turn-metadata:http.request.header.x-codex-turn-metadata,session_id:http.request.header.session_id,session-id:http.request.header.session-id,x-session-affinity:http.request.header.x-session-affinity
+```
+
+Envoy AI Gateway doesn't report token usage for streamed Anthropic Messages and OpenAI Responses calls, so Claude Code and Codex traffic through it doesn't appear in Agent Console. Use it with Chat Completions clients such as OpenCode.
+
+{{% /collapse-content %}}
+
+{{% collapse-content title="Bifrost" level="h4" %}}
+
+Tested with Claude Code, Codex, OpenCode, and Pi. Enable the `otel` plugin with the following configuration:
+
+```json
+{
+  "enabled": true,
+  "name": "otel",
+  "config": {
+    "collector_url": "<OTLP_TRACES_ENDPOINT>",
+    "protocol": "http",
+    "trace_type": "genai_extension",
+    "request_headers": [
+      "user-agent", "x-user-email",
+      "x-claude-code-*", "x-codex-*", "x-openai-subagent",
+      "x-session-id", "x-session-affinity", "session-id", "session_id"
+    ]
+  }
+}
+```
+
+Bifrost reports a cost but no tokens for streamed calls, so Claude Code and Codex calls show cost without token usage.
+
+{{% /collapse-content %}}
+
+{{% collapse-content title="TensorZero" level="h4" %}}
+
+Enable `export.otlp.traces` and set `OTEL_EXPORTER_OTLP_TRACES_ENDPOINT` to a gRPC endpoint. Coding agents send the developer's email as `tensorzero-otlp-traces-extra-attribute-user.email: "\"<USER_EMAIL>\""` instead of `x-user-email`.
+
+TensorZero serves only the Chat Completions API, so Claude Code and Codex can't use it. It doesn't pass on sessions, prompts, or cached-token counts, so calls from clients such as OpenCode show cost and usage, priced as uncached input, but aren't grouped into turns.
+
+{{% /collapse-content %}}
+
+[501]: https://opentelemetry.io/docs/specs/semconv/gen-ai/gen-ai-spans/
+[502]: https://code.claude.com/docs/en/settings#settings-files
 
 {{% /tab %}}
 
