@@ -189,17 +189,17 @@ If you don't see traces, clear any filter in the {{< ui >}}Traces{{< /ui >}} Sea
 
 ### Examine a trace
 
-On the Traces page, click on a `POST /notes` trace, and you'll see a flame graph that shows how long each span took and what other spans occurred before a span completed. The bar at the top of the graph is the span you selected on the previous screen (in this case, the initial entry point into the notes application).
+On the Traces page, click on a `POST /notes` trace, and you'll see a flame chart that shows how long each span took and what other spans occurred before a span completed. The bar at the top of the graph is the span you selected on the previous screen (in this case, the initial entry point into the notes application).
 
 The width of a bar indicates how long it took to complete. A bar at a lower depth represents a span that completes during the lifetime of a bar at a higher depth.
 
-The flame graph for a `POST` trace looks something like this:
+The flame chart for a `POST` trace looks something like this:
 
-{{< img src="tracing/guide/tutorials/tutorial-go-host-post-flame.png" alt="A flame graph for a POST trace." style="width:100%;" >}}
+{{< img src="tracing/guide/tutorials/tutorial-go-host-post-flame.png" alt="A flame chart for a POST trace." style="width:100%;" >}}
 
 A `GET /notes` trace looks something like this:
 
-{{< img src="tracing/guide/tutorials/tutorial-go-host-get-flame.png" alt="A flame graph for a GET trace." style="width:100%;" >}}
+{{< img src="tracing/guide/tutorials/tutorial-go-host-get-flame.png" alt="A flame chart for a GET trace." style="width:100%;" >}}
 
 ## Tracing configuration
 
@@ -324,7 +324,7 @@ Launch the application with `make runNotes` and try the `curl` commands again to
 `curl localhost:8080/notes`
 : `[{"id":1,"description":"hello"}]`
 
-{{< img src="tracing/guide/tutorials/privatemethod1.png" alt="A flame graph displaying custom traces for privteMethod1 and doLongRunningProcess" style="width:100%;" >}}
+{{< img src="tracing/guide/tutorials/privatemethod1.png" alt="A flame chart displaying custom traces for privteMethod1 and doLongRunningProcess" style="width:100%;" >}}
 
 For more information on custom tracing, see [Go Custom Instrumentation][12].
 
@@ -356,9 +356,9 @@ To enable tracing in the calendar application, uncomment the following lines in 
    {{< code-block lang="shell">}}curl -X POST 'localhost:8080/notes?desc=hello_again&add_date=y'{{< /code-block >}}
 
 1. In the {{< ui >}}Trace Explorer{{< /ui >}}, click this latest `notes` trace to see a distributed trace between the two services:
-   {{< img src="tracing/guide/tutorials/tutorial-go-host-distributed.png" alt="A flame graph for a distributed trace." style="width:100%;" >}}
+   {{< img src="tracing/guide/tutorials/tutorial-go-host-distributed.png" alt="A flame chart for a distributed trace." style="width:100%;" >}}
 
-This flame graph combines interactions from multiple applications:
+This flame chart combines interactions from multiple applications:
 - The first span is a POST request sent by the user and handled by the `chi` router through the supported `go-chi` library.
 - The second span is a `createNote` function that was manually traced by the `makeSpanMiddleware` function. The function created a span from the context of the HTTP request.
 - The next span is the request sent by the notes application using the supported `http` library and the client initialized in the `main.go` file. This GET request is sent to the calendar application. The calendar application spans appear in blue because they are separate service.

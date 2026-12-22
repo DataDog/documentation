@@ -41,10 +41,13 @@ Datadog SCA는 의존성 매니페스트(락파일 및 기타 지원되는 매�
 | Ruby       | bundler           | `Gemfile.lock`                           |
 | Rust       | Cargo             | `cargo.lock`                             |
 | Swift      | SwiftPM           | `Package.swift`, `Package.resolved`      |
+| YAML       | GitHub Actions    | `.yml` 및 `.yaml` 파일(`.github/workflows/` 및 `.github/workflow-templates/`, `action.yml`, `action.yaml` | 내)
 
-정적 SCA는 지원되는 종속성 매니페스트 및 잠금 파일에 나열된 라이브러리의 취약점을 탐지합니다. 정적 SCA는 PHP 인터프리터나 JVM과 같이 Go 및 .NET 이외의 언어 런타임에 있는 취약점은 탐지하지 않습니다. 언어 런타임의 적용 범위는 [구성 요소 유형별 탐지 범위][28]를 참조하세요.
+정적 SCA는 지원되는 종속성 매니페스트 및 잠금 파일에 나열된 라이브러리의 취약점을 탐지합니다. 정적 SCA는 PHP 인터프리터나 JVM과 같이 Go 및 .NET 이외의 언어 런타임에 있는 취약점은 탐지하지 않습니다. 언어 런타임의 적용 범위에 대해서는 [구성 요소 유형별 탐지 범위][28]를 참조하세요.
 
 **참고:** `packages.lock.json` 파일과 `.csproj` 파일이 모두 있는 경우, `packages.lock.json` 파일이 우선하며 버전을 더 정확하게 결정할 수 있습니다.
+
+**참고:** GitHub Actions의 경우, SCA는 `uses:` 키(예: `actions/checkout@v4`)에서 참조되는 작업 및 재사용 가능한 워크플로를 보고하고 해당 버전에 알려진 취약점이 있는지 확인합니다. 워크플로 파일은 `.github/workflows/` 및 `.github/workflow-templates/`에서 스캔되며, 복합 작업의 `action.yml` 및 `action.yaml` 파일은 모든 디렉터리에서 스캔됩니다. 로컬 작업(`./path`) 및 Docker 이미지(`docker://`)는 보고되지 않습니다.
 
 ## 락파일 없이 스캔 {#lockfile-less-scanning}
 

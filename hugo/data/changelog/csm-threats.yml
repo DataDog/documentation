@@ -137,3 +137,9 @@ entries:
     operations:
       - SearchCSMThreatsAgentEvents
     title: Add Workload Protection agent events search operation
+  - change_type: modified
+    date: '2026-12-18'
+    link: https://github.com/DataDog/documentation/pull/43193
+    operations:
+      - SearchCSMThreatsAgentEvents
+    title: Delete the legacy Workload Protection agent rule read endpoints

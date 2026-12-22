@@ -11,7 +11,7 @@ description: Installez et configurez le Datadog Cluster Agent pour la surveillan
 further_reading:
 - link: https://www.datadoghq.com/blog/datadog-cluster-agent/
   tag: Blog
-  text: Présentation de l'Agent de cluster Datadog
+  text: Présentation du Datadog Cluster Agent
 - link: https://www.datadoghq.com/blog/autoscale-kubernetes-datadog/
   tag: Blog
   text: Mettre à l'échelle vos charges de travail Kubernetes avec n'importe quelle
@@ -21,24 +21,24 @@ further_reading:
   text: Exécuter des checks de cluster avec Autodiscovery
 - link: /agent/cluster_agent/troubleshooting/
   tag: Documentation
-  text: Dépannage de l'Agent de cluster Datadog
+  text: Dépannage du Datadog Cluster Agent
 - link: https://www.datadoghq.com/architecture/kubernetes-workload-autoscaling-with-datadog/
-  tag: Centre d'architecture
+  tag: Architecture Center
   text: Mise à l'échelle automatique des charges de travail Kubernetes avec Datadog
 - link: https://www.datadoghq.com/architecture/efficient-kubernetes-monitoring-with-the-datadog-cluster-agent/
-  tag: Centre d'architecture
+  tag: Architecture Center
   text: Surveillance efficace de Kubernetes avec le Datadog Cluster Agent
 - link: https://www.datadoghq.com/architecture/real-world-applications-of-the-datadog-cluster-agent-part-one/
-  tag: Centre d'architecture
+  tag: Architecture Center
   text: Applications concrètes du Datadog Cluster Agent (Partie 1)
-title: Configurer l'Agent de cluster Datadog
+title: Configurer le Datadog Cluster Agent
 ---
-Si vous déployez le Datadog Agent à l'aide du chart Helm v2.7.0+ ou de Datadog Operator v0.7.0+, l'Agent de cluster est désactivé par défaut.
+Si vous déployez le Datadog Agent à l'aide du chart Helm v2.7.0+ ou de Datadog Operator v0.7.0+, le Cluster Agent est désactivé par défaut.
 
 {{< tabs >}}
 {{% tab "Datadog Operator" %}}
 
-Depuis la version 1.0.0 du Datadog Operator, l'Agent de cluster est activé par défaut. L'Operator crée les autorisations RBAC requises, déploie l'Agent de cluster et modifie la configuration du DaemonSet de l'Agent.
+Depuis la version 1.0.0 du Datadog Operator, le Cluster Agent est activé par défaut. L'Operator crée les autorisations RBAC requises, déploie le Cluster Agent et modifie la configuration de l'Agent DaemonSet.
 
 Cela génère également automatiquement un jeton aléatoire dans un `Secret` partagé par le Cluster Agent et le Datadog Agent pour sécuriser la communication. Vous pouvez spécifier manuellement ce jeton en définissant le champ `global.clusterAgentToken`. Vous pouvez également le définir en référençant le nom d'un `Secret` existant et la clé de données contenant ce jeton.
 
@@ -62,7 +62,7 @@ Lorsqu'il est défini manuellement, ce jeton doit comporter 32 caractères alpha
 {{% /tab %}}
 {{% tab "Helm" %}}
 
-Depuis la version 2.7.0 du chart Helm, l'Agent de cluster est activé par défaut.
+Depuis la version 2.7.0 du chart Helm, le Cluster Agent est activé par défaut.
 
 Pour l'activer sur des versions antérieures, ou si vous utilisez un fichier [datadog-values.yaml][1] personnalisé qui remplace la clé `clusterAgent`, mettez à jour votre fichier [datadog-values.yaml][1] avec la configuration suivante du Cluster Agent :
 
@@ -72,7 +72,7 @@ Pour l'activer sur des versions antérieures, ou si vous utilisez un fichier [da
     enabled: true
   ```
 
-Mettez ensuite à niveau votre chart Helm Datadog :
+Mettez ensuite à niveau votre chart Helm Datadog :
 
 Cela met automatiquement à jour les fichiers RBAC nécessaires pour le Cluster Agent et le Datadog Agent. Les deux agents utilisent la même clé d'API.
 
@@ -84,7 +84,7 @@ Lorsqu'il est défini manuellement, ce jeton doit comporter 32 caractères alpha
 {{% /tab %}}
 {{% tab "Manuel (DaemonSet)" %}}
 
-Pour configurer l'Agent de cluster Datadog avec un DaemonSet, procédez comme suit :
+Pour configurer le Datadog Cluster Agent avec un DaemonSet, procédez comme suit :
 1. [Configurez les autorisations RBAC du Cluster Agent](#configure-cluster-agent-rbac-permissions).
 2. [Sécurisez la communication entre le Cluster Agent et l'Agent](#secure-cluster-agent-to-agent-communication).
 3. [Créez le Cluster Agent et son service](#create-the-cluster-agent-and-its-service).
@@ -92,9 +92,9 @@ Pour configurer l'Agent de cluster Datadog avec un DaemonSet, procédez comme su
 
 ### Configurez les autorisations RBAC du Cluster Agent {#configure-cluster-agent-rbac-permissions}
 
-L'Agent de cluster Datadog a besoin d'une autorisation RBAC adéquate pour être opérationnel :
+Le Datadog Cluster Agent a besoin d'une autorisation RBAC adéquate pour être opérationnel :
 
-1. Examinez les manifestes dans le [dossier RBAC de l'Agent de cluster Datadog][1]. **Remarque** : Lorsque vous utilisez le Cluster Agent, vos node Agents ne peuvent pas interagir avec le serveur d'API Kubernetes — seul le Cluster Agent peut le faire.
+1. Examinez les manifestes dans le [dossier RBAC du Datadog Cluster Agent][1]. **Remarque** : Lorsque vous utilisez le Cluster Agent, vos node Agents ne peuvent pas interagir avec le serveur d'API Kubernetes — seul le Cluster Agent peut le faire.
 
 2. Pour configurer les autorisations RBAC du Cluster Agent, appliquez les manifestes suivants. (Vous l'avez peut-être déjà fait lors de la configuration du [node Agent daemonset][2].)
 
@@ -161,7 +161,7 @@ Cette variable d'environnement doit être configurée (à l'aide des mêmes opti
 
 ### Vérification {#verification}
 
-À ce stade, vous devez voir ce qui suit :
+À ce stade, vous devez voir ce qui suit :
 
 ```shell
 kubectl get deploy
@@ -188,7 +188,7 @@ datadog-cluster-agent   ClusterIP      10.100.202.234   none               5005/
 
 ## Configurer la communication du Datadog Agent {#configure-datadog-agent-communication}
 
-Modifiez la configuration de votre Datadog Agent de façon à ce qu'il communique avec l'Agent de cluster Datadog.
+Modifiez la configuration de votre Datadog Agent de façon à ce qu'il communique avec le Datadog Cluster Agent.
 
 Dans votre fichier [manifeste][2] DaemonSet existant, définissez la variable d'environnement `DD_CLUSTER_AGENT_ENABLED` sur `true`. Ensuite, définissez `DD_CLUSTER_AGENT_AUTH_TOKEN` en utilisant la même syntaxe que celle utilisée dans [Sécuriser la communication entre le Cluster Agent et l'Agent][13].
 
@@ -223,13 +223,13 @@ Après avoir redéployé votre DaemonSet avec ces configurations en place, le Da
 
 ### Vérification {#verification-1}
 
-Pour vérifier que les pods du Datadog Agent et de l'Agent de cluster sont en cours d'exécution, utilisez la commande suivante :
+Pour vérifier que les pods du Datadog Agent et du Cluster Agent sont en cours d'exécution, utilisez la commande suivante :
 
 ```shell
 kubectl get pods | grep agent
 ```
 
-Vous devez voir ce qui suit :
+Vous devez voir ce qui suit :
 
 ```shell
 datadog-agent-4k9cd                      1/1       Running   0          2h
@@ -243,7 +243,7 @@ datadog-agent-x5wk5                      1/1       Running   0          2h
 datadog-cluster-agent-8568545574-x9tc9   1/1       Running   0          2h
 ```
 
-Pour vérifier que le Datadog Agent est bien connecté à l'Agent de cluster, consultez la [sortie de la commande status de l'Agent][1].
+Pour vérifier que le Datadog Agent est bien connecté au Cluster Agent, consultez la [sortie de la commande status de l'Agent][1].
 
 ```shell
 kubectl exec -it <AGENT_POD_NAME> agent status
@@ -261,29 +261,9 @@ La transmission des événements Kubernetes à votre compte Datadog commence alo
 
 ## Conteneurs Windows {#windows-containers}
 
-L'Agent de cluster Datadog ne peut être déployé que sur des nœuds Linux.
+Le Datadog Cluster Agent ne peut être déployé que sur des nœuds Linux. Dans un cluster Kubernetes à nœuds mixtes (Windows et Linux), un seul déploiement du Cluster Agent gère les pods de l'Agent sur les nœuds Windows et Linux. Pour déployer cette configuration, utilisez le Datadog Operator avec `DatadogAgentProfiles` ou deux installations coordonnées du chart Helm.
 
-Pour surveiller les conteneurs Windows, utilisez deux installations du Helm chart dans un cluster mixte. Le premier Helm chart déploie le Datadog Cluster Agent et l'Agent DaemonSet pour les nœuds Linux (avec `targetSystem: linux`). Le second Helm chart (avec `targetSystem: windows`) déploie l'Agent uniquement sur les nœuds Windows et se connecte au Cluster Agent existant déployé dans le cadre du premier Helm chart.
-
-Utilisez le fichier `datadog-values.yaml` suivant pour configurer la communication entre les Agents déployés sur les nœuds Windows et le Cluster Agent.
-
-```yaml
-targetSystem: windows
-existingClusterAgent:
-  join: true
-  serviceName: "<EXISTING_DCA_SECRET_NAME>" # from the first Datadog Helm chart
-  tokenSecretName: "<EXISTING_DCA_SERVICE_NAME>" # from the first Datadog Helm chart
-
-# Disable datadogMetrics deployment since it should have been already deployed with the first chart.
-datadog-crds:
-  crds:
-    datadogMetrics: false
-# Disable kube-state-metrics deployment
-datadog:
-  kubeStateMetricsEnabled: false
-```
-
-Pour en savoir plus, consultez la documentation relative au [dépannage des problèmes avec les conteneurs Windows][2].
+Pour plus d'informations, consultez [Installer le Datadog Agent sur Kubernetes avec des nœuds Windows][2].
 
 ## Surveillance des services gérés AWS {#monitoring-aws-managed-services}
 
@@ -311,5 +291,5 @@ clusterAgent:
 
 {{< partial name="whats-next/whats-next.html" >}}
 
-[1]: https://docs.datadoghq.com/fr/agent/configuration/agent-commands/?tab=agentv6v7#agent-information
-[2]: https://docs.datadoghq.com/fr/agent/troubleshooting/windows_containers/#mixed-clusters-linux--windows
+[1]: /fr/agent/configuration/agent-commands/?tab=agentv6v7#agent-information
+[2]: /fr/containers/guide/kubernetes-windows-deployments

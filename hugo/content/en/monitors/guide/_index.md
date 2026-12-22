@@ -19,6 +19,7 @@ cascade:
     {{< nextlink href="monitors/guide/recovery-thresholds" >}}Recovery thresholds{{< /nextlink >}}
     {{< nextlink href="monitors/guide/alert_aggregation" >}}Alert aggregation{{< /nextlink >}}
     {{< nextlink href="monitors/guide/notification-message-best-practices" >}}Notification Message Best Practices{{< /nextlink >}}
+    {{< nextlink href="monitors/guide/baseline-monitors-and-bits-detection" >}}Compare Baseline Monitors and Bits Detection{{< /nextlink >}}
 {{< /whatsnext >}}
 
 {{< whatsnext desc="Tutorial:" >}}

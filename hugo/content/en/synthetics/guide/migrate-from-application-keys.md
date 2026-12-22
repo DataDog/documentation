@@ -38,6 +38,37 @@ This change affects you if you use application keys to create, modify, or run Sy
 - [Datadog API clients][7]
 - Custom scripts that call the [Synthetics API][8]
 
+### Affected endpoints
+
+After enforcement begins, requests authenticated with an application key fail with `403 access_token_required` on the following Synthetic Monitoring API endpoints.
+
+#### Tests
+
+- `POST /api/v1/synthetics/tests`
+- `POST /api/v1/synthetics/tests/api`
+- `POST /api/v1/synthetics/tests/browser`
+- `POST /api/v1/synthetics/tests/mobile`
+- `POST /api/v2/synthetics/tests/network`
+- `PUT /api/v1/synthetics/tests/{public_id}`
+- `PUT /api/v1/synthetics/tests/api/{public_id}`
+- `PUT /api/v1/synthetics/tests/browser/{public_id}`
+- `PUT /api/v1/synthetics/tests/mobile/{public_id}`
+- `PUT /api/v2/synthetics/tests/network/{public_id}`
+- `PATCH /api/v1/synthetics/tests/{public_id}`
+
+#### On-demand test runs
+
+- `POST /api/v1/synthetics/tests/trigger`
+- `POST /api/v1/synthetics/tests/trigger/ci`
+
+#### Test suites
+
+- `POST /api/v2/synthetics/suites`
+- `PUT /api/v2/synthetics/suites/{public_id}`
+- `PATCH /api/v2/synthetics/suites/{public_id}/jsonpatch`
+
+Other Synthetic Monitoring endpoints (such as reading or deleting tests, managing global variables, and managing private locations) continue to accept application keys. Access tokens work across all Synthetic Monitoring API operations.
+
 ### Find where application keys are used
 
 Before you migrate, find each workload that sends application keys to the Synthetics API. Use the following methods that are available to your organization, and combine them for a complete inventory.

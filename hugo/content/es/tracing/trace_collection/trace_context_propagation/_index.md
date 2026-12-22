@@ -24,39 +24,39 @@ further_reading:
 title: Propagación del contexto de trazas
 type: multi-code-lang
 ---
-La propagación del contexto de trazas es el mecanismo para transmitir información de rastreo como el ID de traza, el ID de tramo y las decisiones de muestreo de una parte de una aplicación distribuida a otra. Esto permite correlacionar todas las trazas (y telemetría adicional) en una solicitud. Cuando la instrumentación automática está habilitada, el SDK de Datadog gestiona automáticamente la propagación del contexto de trazas.
+La propagación del contexto de trazas es el mecanismo para transmitir información de trazas como el ID de traza, el ID de tramo y las decisiones de muestreo de una parte de una aplicación distribuida a otra. Esto permite correlacionar todas las trazas (y la telemetría adicional) en una solicitud. Cuando la instrumentación automática está habilitada, el SDK de Datadog gestiona automáticamente la propagación del contexto de trazas.
 
-De forma predeterminada, el SDK de Datadog extrae e inyecta encabezados de rastreo distribuido utilizando los siguientes formatos:
+De forma predeterminada, el SDK de Datadog extrae e inyecta encabezados de trazas distribuidas utilizando los siguientes formatos:
 
 - [Datadog][1] (tiene mayor prioridad al extraer encabezados)
 - [W3C Trace Context][2]
 - [Baggage][10]
 
-Esta configuración predeterminada maximiza la compatibilidad con versiones y productos anteriores del SDK de Datadog, al tiempo que permite la interoperabilidad con otros sistemas de rastreo distribuido como OpenTelemetry.
+Esta configuración predeterminada maximiza la compatibilidad con versiones y productos anteriores del SDK de Datadog, al tiempo que permite la interoperabilidad con otros sistemas de trazas distribuidas como OpenTelemetry.
 
 ## Personalice la propagación del contexto de trazas {#customize-trace-context-propagation}
 
-Es posible que deba personalizar la configuración de propagación del contexto de trazas si sus aplicaciones:
+Es posible que necesite personalizar la configuración de propagación del contexto de trazas si sus aplicaciones:
 
-- Comunican información de rastreo distribuido en un formato compatible diferente
-- Necesitan evitar la extracción o inyección de encabezados de rastreo distribuido
+- Comunican información de trazas distribuidas en un formato compatible diferente
+- Necesitan evitar la extracción o inyección de encabezados de trazas distribuidas
 
-Utilice las siguientes variables de entorno para configurar los formatos de lectura y escritura de encabezados de rastreo distribuido. Consulte la sección [Compatibilidad por lenguaje][6] para obtener valores de configuración específicos del lenguaje.
+Utilice las siguientes variables de entorno para configurar los formatos de lectura y escritura de encabezados de trazas distribuidas. Consulte la sección [Compatibilidad por lenguaje][6] para obtener valores de configuración específicos del lenguaje.
 
 `DD_TRACE_PROPAGATION_STYLE`
-: Especifica los formatos de propagación del contexto de trazas para la extracción e inyección en una lista separada por comas. Puede ser anulado por configuraciones específicas de extracción o inyección.<br>
+: Especifica los formatos de propagación del contexto de trazas para la extracción e inyección en una lista separada por comas. Puede sustituirse por configuraciones específicas de extracción o inyección.<br>
 **Predeterminado**: `datadog,tracecontext,baggage` <br>
-**Nota**: Con múltiples formatos de contexto de traza, la extracción sigue el orden especificado (por ejemplo, `datadog,tracecontext` comprueba primero los encabezados de Datadog). El primer contexto válido continúa la traza; los contextos válidos adicionales se convierten en enlaces de tramo. Cuando se incluye `baggage`, se añade como [baggage](#baggage) al contexto existente.
+**Nota**: Con múltiples formatos de contexto de traza, la extracción sigue el orden especificado (por ejemplo, `datadog,tracecontext` verifica primero los encabezados de Datadog). El primer contexto válido continúa la traza; los contextos válidos adicionales se convierten en enlaces de tramos. Cuando se incluye `baggage`, se agrega como [baggage](#baggage) al contexto existente.
 
 `OTEL_PROPAGATORS`
-: Especifica los formatos de propagación del contexto de trazas tanto para la extracción como para la inyección (lista separada por comas). Precedencia más baja; se ignora si se establece cualquier otra variable de entorno de propagación del contexto de trazas de Datadog.<br>
+: Especifica los formatos de propagación del contexto de trazas tanto para la extracción como para la inyección (lista separada por comas). Precedencia más baja; se ignora si se establece cualquier otra variable de entorno de Datadog para la propagación del contexto de trazas.<br>
 **Nota**: Utilice esta configuración solo cuando migre una aplicación del SDK de OpenTelemetry al SDK de Datadog. Para obtener más información sobre esta configuración y otras variables de entorno de OpenTelemetry, consulte [Uso de variables de entorno de OpenTelemetry con los SDK de Datadog][9].
 
 `DD_TRACE_PROPAGATION_BEHAVIOR_EXTRACT`
-: Especifica cómo deben manejarse los encabezados de rastreo distribuido entrantes a nivel de servicio. Los valores aceptados son:<br>
-`continue`: El SDK continuará la traza distribuida si los encabezados de rastreo distribuido entrantes representan un contexto de traza válido.<br>
-`restart`: El SDK siempre iniciará una nueva traza. Si los encabezados de rastreo distribuido entrantes representan un contexto de traza válido, ese contexto de traza se representará como un enlace de tramo en los tramos de entrada del servicio (a diferencia del tramo principal en la configuración `continue`).<br>
-`ignore`: El SDK siempre iniciará una nueva traza y se ignorarán todos los encabezados de rastreo distribuido entrantes.<br>
+: Especifica cómo se deben gestionar los encabezados entrantes de trazas distribuidas a nivel de servicio. Los valores aceptados son:<br>
+`continue`: El SDK continuará la traza distribuida si los encabezados entrantes de trazas distribuidas representan un contexto de traza válido.<br>
+`restart`: El SDK siempre iniciará una nueva traza. Si los encabezados entrantes de trazas distribuidas representan un contexto de traza válido, ese contexto de traza se representará como un enlace de tramo en los tramos de entrada del servicio (a diferencia del tramo principal en la configuración `continue`).<br>
+`ignore`: El SDK siempre iniciará una nueva traza e ignorará todos los encabezados entrantes de trazas distribuidas.<br>
 **Predeterminado**: `continue` <br>
 
 ### Configuración avanzada {#advanced-configuration}
@@ -64,10 +64,10 @@ Utilice las siguientes variables de entorno para configurar los formatos de lect
 La mayoría de los servicios envían y reciben encabezados de contexto de traza utilizando el mismo formato. Sin embargo, si su servicio necesita aceptar encabezados de contexto de traza en un formato y enviarlos en otro, utilice estas configuraciones:
 
 `DD_TRACE_PROPAGATION_STYLE_EXTRACT`
-: Especifica los formatos de propagación del contexto de trazas solo para extracción en una lista separada por comas. Mayor prioridad para configurar los propagadores de extracción.
+: Especifica los formatos de propagación del contexto de trazas solo para la extracción en una lista separada por comas. Precedencia más alta para configurar los propagadores de extracción.
 
 `DD_TRACE_PROPAGATION_STYLE_INJECT`
-: Especifica los formatos de propagación del contexto de trazas solo para inyección en una lista separada por comas. Mayor prioridad para configurar los propagadores de inyección.
+: Especifica los formatos de propagación del contexto de trazas solo para la inyección en una lista separada por comas. Precedencia más alta para configurar los propagadores de inyección.
 
 ## Formatos admitidos {#supported-formats}
 
@@ -103,12 +103,14 @@ El SDK de Datadog para Java admite los siguientes formatos de contexto de traza,
 | [B3 Multi][4]          | `b3multi`           |
 |                        | `b3` (obsoleto)   |
 | [Baggage][7]          | `baggage`           |
-| [AWS X-Ray][5]         | `xray`              |
+| [AWS X-Ray][5]         | `xray`<sup>*</sup>  |
 | [Ninguno][6]              | `none`              |
+
+<sup>*</sup> **Nota**: El SDK de Java extrae un encabezado `X-Amzn-Trace-Id` solo si utiliza el formato que el SDK inyecta. En ese formato, el ID de traza `Root` tiene ocho ceros después de la marca de tiempo, seguidos del ID de traza de Datadog (por ejemplo, `Root=1-5759e988-00000000e1be46a994272793`). El SDK ignora los ID de traza que generan los servicios de AWS, como el valor `Root` que un Application Load Balancer añade a una solicitud. Para almacenar un encabezado generado por AWS como una etiqueta de tramo, agregue `X-Amzn-Trace-Id` a [`DD_TRACE_HEADER_TAGS`][8]. La etiqueta no conecta la traza de AWS con la traza de Datadog.
 
 ### Configuración adicional {#additional-configuration}
 
-Además de la configuración mediante variables de entorno, también puede actualizar los propagadores mediante la configuración de propiedades del sistema:
+Además de la configuración de variables de entorno, también puede actualizar los propagadores mediante la configuración de propiedades del sistema:
 - `-Ddd.trace.propagation.style=datadog,b3multi`
 - `-Dotel.propagators=datadog,b3multi`
 - `-Ddd.trace.propagation.style.inject=datadog,b3multi`
@@ -121,6 +123,7 @@ Además de la configuración mediante variables de entorno, también puede actua
 [5]: https://docs.aws.amazon.com/xray/latest/devguide/xray-concepts.html#xray-concepts-tracingheader
 [6]: #none-format
 [7]: https://www.w3.org/TR/baggage/
+[8]: /es/tracing/configure_data_security/#collect-headers
 
 {{% /tab %}}
 
@@ -128,7 +131,7 @@ Además de la configuración mediante variables de entorno, también puede actua
 
 ### Formatos admitidos {#supported-formats-2}
 
-El SDK de Python de Datadog admite los siguientes formatos de contexto de traza, incluidos los valores de configuración obsoletos:
+El SDK de Datadog para Python admite los siguientes formatos de contexto de traza, incluidos los valores de configuración obsoletos:
 
 | Formato                 | Valor de configuración             |
 |------------------------|---------------------------------|
@@ -138,7 +141,7 @@ El SDK de Python de Datadog admite los siguientes formatos de contexto de traza,
 | [B3 Single][3]         | `b3`                            |
 |                        | `b3 single header` (eliminado en v3.0) |
 | [B3 Multi][4]          | `b3multi`                       |
-| [Ninguno][5]              | `none`                          |
+| [None][5]              | `none`                          |
 
 [1]: #datadog-format
 [2]: https://www.w3.org/TR/trace-context/
@@ -153,7 +156,7 @@ El SDK de Python de Datadog admite los siguientes formatos de contexto de traza,
 
 ### Formatos admitidos {#supported-formats-3}
 
-El SDK de Ruby de Datadog admite los siguientes formatos de contexto de traza, incluidos los valores de configuración obsoletos:
+El SDK de Datadog para Ruby admite los siguientes formatos de contexto de rastreo, incluidos los valores de configuración obsoletos:
 
 | Formato                 | Valor de configuración |
 |------------------------|---------------------|
@@ -166,7 +169,7 @@ El SDK de Ruby de Datadog admite los siguientes formatos de contexto de traza, i
 
 ### Configuración adicional {#additional-configuration-1}
 
-Además de la configuración de variables de entorno, también puede actualizar los propagadores en el código usando `Datadog.configure`:
+Además de la configuración de la variable de entorno, también puede actualizar los propagadores en el código usando `Datadog.configure`:
 
 ```ruby
 Datadog.configure do |c|
@@ -191,7 +194,7 @@ end
 
 ### Formatos admitidos {#supported-formats-4}
 
-El SDK de Datadog para Go admite los siguientes formatos de contexto de traza, incluidos los valores de configuración obsoletos:
+El SDK de Datadog para Go admite los siguientes formatos de contexto de rastreo, incluidos los valores de configuración obsoletos:
 
 | Formato                 | Valor de configuración |
 |------------------------|---------------------|
@@ -216,7 +219,7 @@ El SDK de Datadog para Go admite los siguientes formatos de contexto de traza, i
 
 ### Formatos admitidos {#supported-formats-5}
 
-El SDK de Datadog para Node.js admite los siguientes formatos de contexto de traza, incluidos los valores de configuración obsoletos:
+El SDK de Datadog para Node.js admite los siguientes formatos de contexto de rastreo, incluidos los valores de configuración obsoletos:
 
 | Formato                 | Valor de configuración |
 |------------------------|---------------------|
@@ -241,7 +244,7 @@ El SDK de Datadog para Node.js admite los siguientes formatos de contexto de tra
 
 ### Formatos admitidos {#supported-formats-6}
 
-El SDK de Datadog para PHP admite los siguientes formatos de contexto de traza, incluidos los valores de configuración obsoletos:
+El SDK de Datadog para PHP admite los siguientes formatos de contexto de rastreo, incluidos los valores de configuración obsoletos:
 
 | Formato                 | Valor de configuración |
 |------------------------|---------------------|
@@ -255,11 +258,11 @@ El SDK de Datadog para PHP admite los siguientes formatos de contexto de traza, 
 
 ### Casos de uso adicionales {#additional-use-cases}
 
-Los siguientes casos de uso son específicos del SDK de Datadog para PHP:
+Los siguientes casos de uso son específicos para el SDK de Datadog para PHP:
 
-{{% collapse-content title="Seguimiento distribuido al iniciar un script de PHP" level="h4" %}}
+{{% collapse-content title="Rastreo distribuido al iniciar un script de PHP" level="h4" %}}
 
-Cuando se inicia un nuevo script de PHP, el SDK de Datadog verifica automáticamente la presencia de encabezados de Datadog para el seguimiento distribuido:
+Cuando se inicia un nuevo script de PHP, el SDK de Datadog verifica automáticamente la presencia de encabezados de Datadog para el rastreo distribuido:
 - `x-datadog-trace-id` (variable de entorno: `HTTP_X_DATADOG_TRACE_ID`)
 - `x-datadog-parent-id` (variable de entorno: `HTTP_X_DATADOG_PARENT_ID`)
 - `x-datadog-origin` (variable de entorno: `HTTP_X_DATADOG_ORIGIN`)
@@ -267,9 +270,9 @@ Cuando se inicia un nuevo script de PHP, el SDK de Datadog verifica automáticam
 
 {{% /collapse-content %}}
 
-{{% collapse-content title="Configuración manual del contexto de seguimiento distribuido" level="h4" %}}
+{{% collapse-content title="Configuración manual del contexto de rastreo distribuido" level="h4" %}}
 
-Para configurar manualmente la información de seguimiento en un script de CLI para trazas nuevas o existentes, utilice la función `DDTrace\set_distributed_tracing_context(string $trace_id, string $parent_id, ?string $origin = null, ?array $tags = null)`.
+Para configurar manualmente la información de rastreo en un script de CLI para rastreos nuevos o existentes, utilice la función `DDTrace\set_distributed_tracing_context(string $trace_id, string $parent_id, ?string $origin = null, ?array $tags = null)`.
 
 ```php
 <?php
@@ -297,7 +300,7 @@ $headers = [
 \DDTrace\consume_distributed_tracing_headers($headers);
 ```
 
-Para extraer el contexto de seguimiento directamente como encabezados, utilice la función `DDTrace\generate_distributed_tracing_headers(?array $inject = null): array`.
+Para extraer el contexto de rastreo directamente como encabezados, utilice la función `DDTrace\generate_distributed_tracing_headers(?array $inject = null): array`.
 
 ```php
 $headers = DDTrace\generate_distributed_tracing_headers();
@@ -305,13 +308,13 @@ $headers = DDTrace\generate_distributed_tracing_headers();
 // These $headers can also be read back by \DDTrace\consume_distributed_tracing_headers from another process.
 ```
 
-El argumento opcional de esta función acepta una matriz de nombres de estilo de inyección. Utiliza el estilo de inyección configurado de forma predeterminada.
+El argumento opcional de esta función acepta una matriz de nombres de estilos de inyección. De forma predeterminada, utiliza el estilo de inyección configurado.
 
 {{% /collapse-content %}}
 
 {{% collapse-content title="RabbitMQ" level="h4" %}}
 
-El SDK de PHP admite el seguimiento automático de la biblioteca `php-amqplib/php-amqplib` (versión 0.87.0+). Sin embargo, en algunos casos, su traza distribuida puede desconectarse. Por ejemplo, al leer mensajes de una cola distribuida mediante el método `basic_get` fuera de una traza existente, debe agregar una traza personalizada alrededor de la llamada `basic_get` y el procesamiento de mensajes correspondiente:
+El SDK de PHP admite el rastreo automático de la biblioteca `php-amqplib/php-amqplib` (versión 0.87.0+). Sin embargo, en algunos casos, su rastreo distribuido puede desconectarse. Por ejemplo, al leer mensajes de una cola distribuida utilizando el método `basic_get` fuera de un rastreo existente, debe agregar un rastreo personalizado alrededor de la llamada `basic_get` y el procesamiento de mensajes correspondiente:
 
 ```php
 // Create a surrounding trace
@@ -331,7 +334,7 @@ if ($msg) {
 \DDTrace\close_span();
 ```
 
-La creación de esta traza envolvente para su lógica de consumo y procesamiento garantiza la observabilidad de su cola distribuida.
+Crear un rastreo que abarque su lógica de consumo y procesamiento garantiza la observabilidad de su cola distribuida.
 
 {{% /collapse-content %}}
 
@@ -348,7 +351,7 @@ La creación de esta traza envolvente para su lógica de consumo y procesamiento
 
 ### Formatos admitidos {#supported-formats-7}
 
-El SDK de C++ de Datadog admite los siguientes formatos de contexto de traza, incluidos los valores de configuración obsoletos:
+El SDK de C++ de Datadog admite los siguientes formatos de contexto de rastreo, incluidos los valores de configuración obsoletos:
 
 | Formato                 | Valor de configuración |
 |------------------------|---------------------|
@@ -361,7 +364,7 @@ El SDK de C++ de Datadog admite los siguientes formatos de contexto de traza, in
 
 ### Configuración adicional {#additional-configuration-2}
 
-Además de la configuración de variables de entorno, también puede actualizar los propagadores en el código:
+Además de la configuración de la variable de entorno, también puede actualizar los propagadores en el código:
 
 ```cpp
 #include <datadog/tracer_config.h>
@@ -399,7 +402,7 @@ int main() {
 
 Para extraer el contexto de propagación, implemente una interfaz `DictReader` personalizada y llame a `Tracer::extract_span` o `Tracer::extract_or_create_span`.
 
-A continuación, se muestra un ejemplo de cómo extraer el contexto de propagación de los encabezados HTTP:
+Aquí hay un ejemplo de cómo extraer el contexto de propagación de los encabezados HTTP:
 
 ```cpp
 #include <datadog/dict_reader.h>
@@ -447,7 +450,7 @@ void handle_http_request(const Request& request, datadog::tracing::Tracer& trace
 ```
 {{% /collapse-content %}}
 
-{{% collapse-content title="Inyectar manualmente el contexto para el seguimiento distribuido" level="h4" %}}
+{{% collapse-content title="Inyectar manualmente el contexto para el rastreo distribuido" level="h4" %}}
 
 Para inyectar el contexto de propagación, implemente la interfaz `DictWriter` y llame a `Span::inject` en una instancia de tramo:
 
@@ -498,7 +501,7 @@ void handle_http_request(const Request& request, dd::Tracer& tracer) {
 
 ### Formatos admitidos {#supported-formats-8}
 
-El SDK de Datadog para .NET admite los siguientes formatos de contexto de traza, incluidos los valores de configuración obsoletos:
+El SDK de .NET de Datadog admite los siguientes formatos de contexto de rastreo, incluidos los valores de configuración obsoletos:
 
 | Formato                 | Valor de configuración           |
 |------------------------|-------------------------------|
@@ -516,16 +519,16 @@ El SDK de Datadog para .NET admite los siguientes formatos de contexto de traza,
 
 {{% collapse-content title="Valores predeterminados de configuración anteriores" level="h4" %}}
 
-- A partir de la versión [2.48.0][6], el estilo de propagación predeterminado es `datadog, tracecontext`. Esto significa que los encabezados de Datadog se utilizan primero, seguidos por W3C Trace Context.
-- Antes de la versión 2.48.0, el orden era `tracecontext, Datadog` tanto para la extracción como para la inyección de propagación.
+- A partir de la versión [2.48.0][6], el estilo de propagación predeterminado es `datadog, tracecontext`. Esto significa que primero se utilizan los encabezados de Datadog, seguidos por W3C Trace Context.
+- Antes de la versión 2.48.0, el orden era `tracecontext, Datadog` tanto para la propagación por extracción como para la propagación por inyección.
 - Antes de la versión [2.22.0][7], solo estaba habilitado el estilo de inyección `Datadog`.
-- A partir de la versión [2.42.0][8], cuando se especifican varios extractores, la configuración `DD_TRACE_PROPAGATION_EXTRACT_FIRST=true` especifica si la extracción de contexto debe finalizar inmediatamente al detectar el primer `tracecontext` válido. El valor predeterminado es `false`.
+- A partir de la versión [2.42.0][8], cuando se especifican múltiples extractores, la configuración `DD_TRACE_PROPAGATION_EXTRACT_FIRST=true` especifica si la extracción de contexto debe finalizar inmediatamente al detectar el primer `tracecontext` válido. El valor predeterminado es `false`.
 
 {{% /collapse-content %}}
 
-{{% collapse-content title="Seguimiento distribuido con colas de mensajes" level="h4" %}}
+{{% collapse-content title="Rastreo distribuido con colas de mensajes" level="h4" %}}
 
-En la mayoría de los casos, la extracción e inyección de encabezados son automáticas. Sin embargo, existen algunos casos conocidos en los que su seguimiento distribuido puede desconectarse. Por ejemplo, al leer mensajes de una cola distribuida, algunas bibliotecas pueden perder el contexto del tramo. También ocurre si configura `DD_TRACE_KAFKA_CREATE_CONSUMER_SCOPE_ENABLED` en `false` al consumir mensajes de Kafka. En estos casos, puede agregar un seguimiento personalizado utilizando el siguiente código:
+En la mayoría de los casos, la extracción e inyección de encabezados son automáticas. Sin embargo, existen algunos casos conocidos donde su rastreo distribuido puede desconectarse. Por ejemplo, al leer mensajes de una cola distribuida, algunas bibliotecas pueden perder el contexto del tramo. También sucede si establece `DD_TRACE_KAFKA_CREATE_CONSUMER_SCOPE_ENABLED` en `false` al consumir mensajes de Kafka. En estos casos, puede agregar un rastreo personalizado usando el siguiente código:
 
 ```csharp
 var spanContextExtractor = new SpanContextExtractor();
@@ -590,9 +593,9 @@ public static IEnumerable<string> GetHeaderValues(IDictionary<string, MessageAtt
 }
 ```
 
-Al utilizar la API `SpanContextExtractor` para realizar el seguimiento de los tramos de consumidor de Kafka, configure `DD_TRACE_KAFKA_CREATE_CONSUMER_SCOPE_ENABLED` en `false`. Esto garantiza que el tramo de consumidor se cierre correctamente inmediatamente después de que se consuma el mensaje del tópico y que los metadatos (como `partition` y `offset`) se registren correctamente. Los tramos creados a partir de mensajes de Kafka utilizando la API `SpanContextExtractor` son hijos del tramo de productor y hermanos del tramo de consumidor.
+Al usar la API `SpanContextExtractor` para rastrear tramos de consumidor de Kafka, establezca `DD_TRACE_KAFKA_CREATE_CONSUMER_SCOPE_ENABLED` en `false`. Esto asegura que el tramo de consumidor se cierre correctamente inmediatamente después de que el mensaje se consuma del topic, y que los metadatos (como `partition` y `offset`) se registren correctamente. Los tramos creados a partir de mensajes de Kafka usando la API `SpanContextExtractor` son hijos del tramo de productor y hermanos del tramo de consumidor.
 
-Si necesita propagar el contexto de seguimiento manualmente (para bibliotecas que no están instrumentadas automáticamente, como el cliente WCF), puede utilizar la API `SpanContextInjection`. Aquí hay un ejemplo para WCF donde `this` es el cliente WCF:
+Si necesita propagar el contexto de rastreo manualmente (para bibliotecas que no están instrumentadas automáticamente, como el cliente WCF), puede usar la API `SpanContextInjection`. Aquí hay un ejemplo para WCF donde `this` es el cliente WCF:
 
 ```csharp
 
@@ -628,7 +631,7 @@ void SetHeaderValues(MessageHeaders headers, string name, string value)
 
 <div class="alert alert-info">El SDK de Datadog para Rust está en versión preliminar.</div>
 
-El SDK de Datadog para Rust está basado en el SDK de OpenTelemetry (OTel).
+El SDK de Datadog para Rust está construido sobre el SDK de OpenTelemetry (OTel).
 
 La propagación del contexto de trazas es manejada por el SDK de OTel, el cual está configurado por `datadog-opentelemetry` para admitir tanto `datadog` como `tracecontext` (W3C).
 
@@ -650,10 +653,10 @@ Por ejemplo:
 export DD_TRACE_PROPAGATION_STYLE="tracecontext,datadog"
 ```
 
-### Inyección y extracción manuales {#manual-injection-and-extraction}
+### Inyección y extracción manual {#manual-injection-and-extraction}
 
 Debido a que no existe una instrumentación automática para Rust, debe propagar manualmente el contexto al realizar o recibir llamadas remotas (como solicitudes HTTP).
-- `HeaderExtractor` para **extraer** un contexto principal de los encabezados de solicitud entrantes.
+- `HeaderExtractor` para **extraer** un contexto padre de los encabezados de solicitud entrantes.
 - `HeaderInjector` para **inyectar** el contexto actual en los encabezados de solicitud salientes.
 
 Primero, agregue `opentelemetry-http` a su `Cargo.toml`.
@@ -668,11 +671,11 @@ opentelemetry-http = "0.31"
 http-body-util = "0.1"
 ```
 
-<div class="alert alert-danger">Utilice la misma versión de crate para <code>opentelemetry-http</code> que el resto de sus dependencias de OpenTelemetry para evitar conflictos de versión.</div>
+<div class="alert alert-danger">Use la misma versión de crate para <code>opentelemetry-http</code> que el resto de sus dependencias de OpenTelemetry para evitar conflictos de versión.</div>
 
 ### Inyección de contexto (lado del cliente) {#injecting-context-client-side}
 
-Al realizar una solicitud HTTP (por ejemplo, con `hyper` 1.0), inyecte el contexto del tramo actual en los encabezados de solicitud usando `HeaderInjector`.
+Al realizar una solicitud HTTP (por ejemplo, con `hyper` 1.0), inyecte el contexto del tramo actual en los encabezados de la solicitud usando `HeaderInjector`.
 
 ```rust
 use opentelemetry::{global, Context};
@@ -695,11 +698,11 @@ fn build_outbound_request(url: &str) -> http::Result<Request<Empty<Bytes>>> {
 }
 ```
 
-### Extracción de contexto (del lado del servidor) {#extracting-context-server-side}
+### Extracción de contexto (lado del servidor) {#extracting-context-server-side}
 
-Al recibir una solicitud HTTP, extraiga el contexto de seguimiento de los encabezados usando `HeaderExtractor`.
+Al recibir una solicitud HTTP, extraiga el contexto de rastreo de los encabezados usando `HeaderExtractor`.
 
-Al usar tiempos de ejecución asíncronos (como Tokio), debe adjuntar el contexto extraído al objeto future para que se propague correctamente a través de la cadena de tareas asíncronas.
+Al usar entornos de ejecución asíncronos (como Tokio), debe asociar el contexto extraído al objeto future para que se propague correctamente a través de la cadena de tareas asíncronas.
 
 ```rust
 use opentelemetry::{
@@ -758,9 +761,9 @@ async fn hyper_handler(req: Request<Incoming>) -> Response<Full<Bytes>> {
 
 ## Formatos de encabezado personalizados {#custom-header-formats}
 
-### Formato Datadog {#datadog-format}
+### Formato de Datadog {#datadog-format}
 
-Cuando el SDK de Datadog está configurado con el formato Datadog para extracción o inyección (posiblemente ambos), el SDK de Datadog interactúa con los siguientes encabezados de solicitud:
+Cuando el SDK de Datadog está configurado con el formato de Datadog para extracción o inyección (posiblemente ambos), el SDK de Datadog interactúa con los siguientes encabezados de solicitud:
 
 `x-datadog-trace-id`
 : Especifica los 64 bits inferiores del trace-id de 128 bits, en formato decimal.
@@ -769,17 +772,17 @@ Cuando el SDK de Datadog está configurado con el formato Datadog para extracci�
 : Especifica el span-id de 64 bits del tramo actual, en formato decimal.
 
 `x-datadog-origin`
-: Especifica el producto de Datadog que inició el seguimiento, como [Real User Monitoring][7] o [Synthetic Monitoring][8]. Si este encabezado está presente, se espera que el valor sea uno de: `rum`, `synthetics`, `synthetics-browser`.
+: Especifica el producto de Datadog que inició el trace, como [Real User Monitoring][7] o [Synthetic Monitoring][8]. Si este encabezado está presente, se espera que el valor sea uno de: `rum`, `synthetics`, `synthetics-browser`.
 
 `x-datadog-sampling-priority`
 : Especifica la decisión de muestreo tomada para el tramo representado como un número entero, en formato decimal.
 
 `x-datadog-tags`
-: Especifica información complementaria del estado de traza de Datadog, incluyendo, entre otros, los 64 bits superiores del trace-id de 128 bits (en formato hexadecimal).
+: Especifica información complementaria del estado de la traza de Datadog, que incluye, entre otros, los 64 bits superiores del trace-id de 128 bits (en formato hexadecimal).
 
 ### Formato None {#none-format}
 
-Cuando el SDK de Datadog está configurado con el formato None para extracción o inyección (posiblemente ambos), el SDK de Datadog _no_ interactúa con los encabezados de solicitud, lo que significa que la operación de propagación de contexto correspondiente no hace nada.
+Cuando el SDK de Datadog está configurado con el formato None para la extracción o inyección (posiblemente ambas), el SDK de Datadog _no_ interactúa con los encabezados de solicitud, lo que significa que la operación de propagación de contexto correspondiente no hace nada.
 
 ### Baggage {#baggage}
 
@@ -787,9 +790,9 @@ De forma predeterminada, Baggage se propaga automáticamente a través de una so
 
 #### Agregar baggage como etiquetas de tramo {#adding-baggage-as-span-tags}
 
-De forma predeterminada, `user.id,session.id,account.id` las claves de baggage se añaden como etiquetas de tramo. Para personalizar esta configuración, consulte [Configuración de propagación de contexto][13]. Las claves de baggage especificadas se añaden automáticamente como etiquetas de tramo `baggage.<key>` (por ejemplo, `baggage.user.id`).
+De forma predeterminada, `user.id,session.id,account.id` las claves de baggage se agregan como etiquetas de tramo. Para personalizar esta configuración, consulte [Configuración de propagación de contexto][13]. Las claves de baggage especificadas se agregan automáticamente como etiquetas de tramo `baggage.<key>` (por ejemplo, `baggage.user.id`).
 
-El soporte para baggage como etiquetas de tramo se introdujo en las siguientes versiones:
+La compatibilidad con baggage como etiquetas de tramo se introdujo en las siguientes versiones:
 
 | Lenguaje  | Versión mínima del SDK                         |
 |-----------|---------------------------------------------|

@@ -93,21 +93,21 @@ Datadog prend en charge les types d'enrichissement IP suivants.
 
 #### Enrichissement IP personnalisé {#custom-ip-enrichment}
 
-Vous pouvez ajouter des enrichissements personnalisés pour mapper les IP et les CIDR à des tags personnalisés (par exemple, pour catégoriser les services s'exécutant sur des adresses IP spécifiques). L'enrichissement IP personnalisé permet aux ingénieurs réseau et à leurs équipes d'interpréter les données NetFlow et d'effectuer des requêtes sur celles-ci à l'aide de noms lisibles.
+Vous pouvez ajouter des enrichissements personnalisés pour mapper les IP et les CIDR à des tags personnalisés (par exemple, pour catégoriser les services s'exécutant sur des adresses IP spécifiques). L'enrichissement IP personnalisé permet aux ingénieurs réseau et à leurs équipes d'interpréter et d'interroger les données NetFlow à l'aide de noms faciles à comprendre.
 
 Accédez à [{{< ui >}}Network Devices{{< /ui >}} > {{< ui >}}Settings{{< /ui >}} > {{< ui >}}NetFlow{{< /ui >}} > {{< ui >}}IP Enrichment{{< /ui >}}][10], puis cliquez sur {{< ui >}}\+ Add Enrichment{{< /ui >}} pour importer un fichier CSV de mappages.
 
 Pour ajouter manuellement un seul mappage, cliquez sur la flèche vers le bas à côté de {{< ui >}}\+ Add Enrichment{{< /ui >}} et sélectionnez {{< ui >}}Single Entry{{< /ui >}}.
 
-Pour définir le nom de l'application pour les flux vers ou depuis une adresse IP, ajoutez un tag `application_name` au mappage (par exemple, `application_name:client_device`). Les mappages IP personnalisés sont prioritaires sur toutes les autres sources de noms d'application. Pour l'ordre complet, consultez la section [Attribution du nom de l'application](#application-name-assignment).
+Pour définir le nom de l'application pour les flux vers ou depuis une adresse IP, ajoutez un tag `application_name` au mappage (par exemple, `application_name:client_device`). Les mappages IP personnalisés sont prioritaires sur toutes les autres sources de noms d'application. Pour l'ordre complet, consultez la section [Attribution du nom d'application](#application-name-assignment).
 
-#### Enrichissement des adresses IP privées par DNS inverse {#reverse-dns-private-ip-enrichment}
+#### Enrichissement des IP privées par DNS inverse {#reverse-dns-private-ip-enrichment}
 
-L'enrichissement des adresses IP privées par DNS inverse ajoute des noms de host à vos enregistrements NetFlow. Lorsque vous l'activez, l'Agent effectue des recherches DNS inverses sur les adresses IP source et de destination dans les plages d'adresses privées et ajoute les noms de host correspondants aux enregistrements de flux.
+L'enrichissement des IP privées par DNS inverse ajoute des noms de host à vos enregistrements NetFlow. Lorsque vous l'activez, l'Agent effectue des recherches DNS inverses sur les adresses IP source et de destination dans les plages d'adresses privées et ajoute les noms de host correspondants aux enregistrements de flux.
 
 L'enrichissement DNS inverse est désactivé par défaut. Pour l'activer, définissez `reverse_dns_enrichment_enabled: true` sous `network_devices.netflow` dans votre fichier [`datadog.yaml`][3], puis [redémarrez l'Agent][4]. Pour l'exemple de configuration complet, consultez la section [Configuration](#configuration).
 
-Pour filtrer les flux par nom de host :
+Pour filtrer les flux par nom de host :
 
 1. Accédez à la [page NetFlow][5].
 2. Cliquez sur {{< ui >}}\+ Filter{{< /ui >}}.
@@ -117,7 +117,7 @@ Pour filtrer les flux par nom de host :
 
 **Remarque** : Les entrées DNS inverses sont mises en cache et soumises à une limitation de débit afin de minimiser les requêtes DNS et de réduire la charge sur les serveurs DNS. Pour plus d'options de configuration, notamment la modification de la mise en cache par défaut et de la limitation de débit, consultez la `reverse_dns_enrichment` section du [fichier de configuration de l'Agent exemple][7].
 
-#### Enrichissement des adresses IP des fournisseurs cloud {#cloud-provider-ip-enrichment}
+#### Enrichissement des adresses IP des fournisseurs de cloud {#cloud-provider-ip-enrichment}
 
 Datadog enrichit les adresses IP avec le service et la région du fournisseur cloud public pour les adresses IPv4, afin que vous puissiez filtrer les enregistrements de flux par service et région spécifiques.
 
@@ -129,25 +129,25 @@ Datadog prend en charge les types d'enrichissement de port suivants.
 
 #### Enrichissement de port par défaut {#default-port-enrichment}
 
-Datadog enrichit les ports dans NetFlow avec les données de l'IANA (Internet Assigned Numbers Authority) pour résoudre les mappages de ports bien connus (tels que Postgres sur 5432 et HTTPS sur 443).
+Datadog enrichit les ports dans NetFlow avec les données de l'IANA (Internet Assigned Numbers Authority) pour résoudre les mappages de ports connus (tels que Postgres sur 5432 et HTTPS sur 443).
 
 #### Enrichissement personnalisé des ports {#custom-port-enrichment}
 
-Vous pouvez ajouter des enrichissements personnalisés pour mapper les ports et les protocoles à des applications spécifiques (par exemple, si un service personnalisé s'exécute sur un port spécifique). L'enrichissement personnalisé des ports permet aux ingénieurs réseau et à leurs équipes d'interpréter les données NetFlow et d'effectuer des requêtes sur celles-ci à l'aide de noms lisibles.
+Vous pouvez ajouter des enrichissements personnalisés pour mapper les ports et les protocoles à des applications spécifiques (par exemple, si un service personnalisé s'exécute sur un port spécifique). L'enrichissement personnalisé des ports permet aux ingénieurs réseau et à leurs équipes d'interpréter et d'interroger les données NetFlow à l'aide de noms compréhensibles.
 
 Accédez à [{{< ui >}}Network Devices{{< /ui >}} > {{< ui >}}Settings{{< /ui >}} > {{< ui >}}NetFlow{{< /ui >}} > {{< ui >}}Port Enrichment{{< /ui >}}][13], puis cliquez sur {{< ui >}}\+ Add Enrichment{{< /ui >}} pour importer le fichier CSV contenant vos enrichissements personnalisés.
 
 ### Inspection approfondie des paquets {#deep-packet-inspection}
 
-**Remarque** : l'inspection approfondie des paquets nécessite la version 7.86.0 ou ultérieure de l'Agent.
+**Remarque** : l'inspection approfondie des paquets nécessite la version 7.86.0 ou ultérieure de l'Agent.
 
-Avec l'inspection approfondie des paquets (DPI), votre appareil réseau identifie l'application pour chaque flux en inspectant son trafic, au lieu que Datadog déduise l'application à partir du numéro de port. Datadog n'inspecte pas les charges utiles des paquets. L'Agent lit l'application que l'appareil a classée (en utilisant Cisco NBAR2 ou Palo Alto Networks App-ID) à partir des enregistrements NetFlow v9 ou IPFIX.
+Avec l'inspection approfondie des paquets (DPI), votre appareil réseau identifie l'application pour chaque flux en inspectant son trafic, au lieu que Datadog ne déduise l'application à partir du numéro de port. Datadog n'inspecte pas les charges utiles des paquets. L'Agent lit l'application que l'appareil a classée (en utilisant Cisco NBAR2 ou Palo Alto Networks App-ID) à partir des enregistrements NetFlow v9 ou IPFIX.
 
-La DPI ne nécessite pas de mapper manuellement les adresses IP ou les ports aux applications. Pour utiliser la DPI, configurez à la fois le Datadog Agent et votre appareil réseau.
+Le DPI ne nécessite pas de mapper manuellement les adresses IP ou les ports aux applications. Pour utiliser le DPI, configurez à la fois le Datadog Agent et votre appareil réseau.
 
-#### Configurez l'Agent {#configure-the-agent}
+#### Configurer l'Agent {#configure-the-agent}
 
-Dans votre fichier [`datadog.yaml`][3], définissez `enable_dpi: true` sur chaque écouteur qui reçoit des flux provenant d'un appareil compatible DPI. La DPI est prise en charge uniquement sur les écouteurs `netflow9` et `ipfix`. La DPI n'est pas prise en charge sur les écouteurs `netflow5` ou `sflow5`.
+Dans votre fichier [`datadog.yaml`][3], définissez `enable_dpi: true` sur chaque écouteur qui reçoit des flux provenant d'un appareil compatible DPI. Le DPI est pris en charge uniquement sur les écouteurs `netflow9` et `ipfix`. Le DPI n'est pas pris en charge sur les écouteurs `netflow5` ou `sflow5`.
 
 ```yaml
 network_devices:
@@ -164,11 +164,11 @@ network_devices:
 
 Après avoir enregistré vos modifications, [redémarrez l'Agent][4].
 
-#### Configurez Cisco NBAR2 {#configure-cisco-nbar2}
+#### Configurer Cisco NBAR2 {#configure-cisco-nbar2}
 
-Cisco Next Generation Network-Based Application Recognition (NBAR2) est pris en charge pour NetFlow v9 et IPFIX. Pour exporter les données d'application NBAR2 depuis un appareil Cisco :
+Cisco Next Generation Network-Based Application Recognition (NBAR2) est pris en charge pour NetFlow v9 et IPFIX. Pour exporter les données d'application NBAR2 depuis un appareil Cisco :
 
-1. Activez la découverte du protocole NBAR2 sur chaque interface que vous souhaitez classifier :
+1. Activez la découverte de protocole NBAR2 sur chaque interface que vous souhaitez classifier :
 
    ```text
    configure terminal
@@ -177,7 +177,7 @@ Cisco Next Generation Network-Based Application Recognition (NBAR2) est pris en 
    exit
    ```
 
-2. Ajoutez le champ `match application name` à votre enregistrement de flux. L'appareil exporte ensuite un ID d'application avec chaque flux :
+2. Ajoutez le champ `match application name` à votre enregistrement de flux. L'appareil exporte ensuite un ID d'application avec chaque flux :
 
    ```text
    configure terminal
@@ -186,7 +186,7 @@ Cisco Next Generation Network-Based Application Recognition (NBAR2) est pris en 
    exit
    ```
 
-3. Ajoutez l'option de tableau des applications à votre exportateur de flux. L'appareil envoie périodiquement un tableau qui associe chaque ID d'application à un nom et à une description d'application :
+3. Ajoutez l'option de tableau des applications à votre exportateur de flux. L'appareil envoie périodiquement un tableau qui associe chaque ID d'application à un nom et à une description d'application :
 
    ```text
    configure terminal
@@ -197,7 +197,7 @@ Cisco Next Generation Network-Based Application Recognition (NBAR2) est pris en 
 
    La valeur de délai d'attente est exprimée en secondes.
 
-4. (Facultatif) Pour ajouter plus de détails sur les applications à vos flux, ajoutez l'option d'attributs d'application à votre exportateur de flux :
+4. (Facultatif) Pour ajouter plus de détails sur les applications à vos flux, ajoutez l'option d'attributs d'application à votre exportateur de flux :
 
    ```text
    configure terminal
@@ -206,29 +206,47 @@ Cisco Next Generation Network-Based Application Recognition (NBAR2) est pris en 
    exit
    ```
 
-   Datadog enrichit ensuite les flux avec la catégorie, la sous-catégorie, le groupe, la classe de trafic, la pertinence métier, l'ensemble d'applications et la famille d'applications, et indique si l'application utilise le P2P, la tunnelisation ou le chiffrement.
+   Datadog enrichit ensuite les flux avec la catégorie, la sous-catégorie, le groupe, la classe de trafic, la pertinence métier, l'ensemble d'applications, la famille d'applications et des informations indiquant si l'application utilise le P2P, le tunneling ou le chiffrement.
 
 **Remarques** :
 
 - Les ID d'application sont spécifiques à chaque exportateur car ils dépendent du pack de protocoles NBAR et de la version du moteur de l'appareil. L'Agent conserve un tableau des applications distinct pour chaque exportateur.
-- L'Agent conserve chaque entrée du tableau des applications pendant une heure après son dernier envoi par l'exportateur. Pour conserver les noms d'application sur tous les flux provenant de l'exportateur, réglez le délai d'attente `option application-table` sur moins de 3600 secondes.
+- L'Agent conserve chaque entrée du tableau des applications pendant une heure après son dernier envoi par l'exportateur. Pour conserver les noms d'application sur tous les flux provenant de l'exportateur, réglez le délai d'attente `option application-table` sur moins de 3 600 secondes.
 
-#### Configurez Palo Alto Networks App-ID {#configure-palo-alto-networks-app-id}
+#### Configurer Palo Alto Networks App-ID {#configure-palo-alto-networks-app-id}
 
-Palo Alto Networks App-ID est pris en charge pour NetFlow v9. Les pare-feu Palo Alto Networks envoient le nom de l'application sur chaque enregistrement de flux, donc aucun tableau des applications n'est requis.
+Palo Alto Networks App-ID est pris en charge pour NetFlow v9. Les pare-feu Palo Alto Networks envoient le nom de l'application sur chaque enregistrement de flux, aucun tableau des applications n'est donc requis.
 
 Pour exporter les données App-ID, activez {{< ui >}}PAN-OS Field Types{{< /ui >}} dans le profil de serveur NetFlow du pare-feu. Pour plus d'informations, consultez la [documentation de surveillance NetFlow][12] de Palo Alto Networks.
 
-### Attribution du nom de l'application {#application-name-assignment}
+### Parsing des flux bidirectionnels pour les pare-feu Cisco Firepower {#bidirectional-flow-parsing-for-cisco-firepower-firewalls}
+**Remarque** : le parsing des flux bidirectionnels nécessite la version 7.82 ou ultérieure de l'Agent.
 
-Datadog attribue un nom d'application à chaque endpoint d'un flux (la source et la destination, ou l'initiateur et le répondeur). Chaque nom provient de la première source de cette liste qui présente une correspondance :
+Certains pare-feu Cisco FirePower exportent la télémétrie de flux dans un format où les flux sont bidirectionnels. Si ces pare-feu émettent des flux bidirectionnels, les flux peuvent ne pas être visibles sur la page Netflow. Pour permettre à l'Agent d'effectuer correctement le parsing de ces flux, utilisez le paramètre `enable_biflow_parsing: true` dans le fichier datadog.yaml. L'exemple ci-dessous montre le paramètre défini pour les ports 2055 et 2057. 
+
+```yaml
+network_devices:
+  netflow:
+    enabled: true
+    listeners:
+      - flow_type: netflow9
+        port: 2055
+        enable_biflow_parsing: true
+      - flow_type: netflow9
+        port: 2057
+        enable_biflow_parsing: true
+```
+
+### Attribution du nom d'application {#application-name-assignment}
+
+Datadog attribue un nom d'application à chaque endpoint d'un flux (la source et la destination, ou l'initiateur et le répondeur). Chaque nom provient de la première source de cette liste qui présente une correspondance :
 
 Mappages 1. [d'enrichissement IP personnalisé](#custom-ip-enrichment)
 Mappages 2. [d'enrichissement personnalisé des ports](#custom-port-enrichment)
 3. [Inspection approfondie des paquets (DPI)](#deep-packet-inspection), pour le répondeur uniquement (l'endpoint qui reçoit la connexion, généralement le serveur)
-Nom de host issu du 4. [DNS inverse](#reverse-dns-private-ip-enrichment)
+4. [DNS inverse](#reverse-dns-private-ip-enrichment) nom de host
 5. Domaine du système autonome (AS) GeoIP
-6. [Enrichissement de port par défaut](#default-port-enrichment) (mappages de ports IANA)
+6. [Enrichissement par défaut des ports](#default-port-enrichment) (mappages de ports IANA)
 7. `unknown`, si aucune autre source ne correspond
 
 La DPI s'applique uniquement au répondeur. Pour l'initiateur, Datadog utilise la source correspondante suivante. Pour plus d'informations sur les initiateurs et les répondeurs, consultez la section [Assemblage de conversations](#conversation-stitching).
@@ -243,7 +261,7 @@ Dans la vue **Conversations**, vous pouvez afficher l'adresse IP publique de l'I
 
 ## Applications {#applications}
 
-La section {{< ui >}}Applications{{< /ui >}} de la [page NetFlow][5] indique quelles applications génèrent le plus de trafic sur votre réseau. Utilisez-la pour identifier les applications qui consomment de la bande passante ou qui causent des problèmes de performance ou de congestion.
+La section {{< ui >}}Applications{{< /ui >}} de la [page NetFlow][5] montre quelles applications génèrent le plus de trafic sur votre réseau. Utilisez-la pour identifier les applications qui consomment de la bande passante ou causent des problèmes de performance ou de congestion.
 
 {{< img src="network_device_monitoring/netflow/netflow_top_applications.png" alt="La section Applications de la page NetFlow, affichant un graphique en secteurs Top Applications et un tableau des applications avec le débit binaire, le débit de paquets et le nombre total d'octets" width="100%" >}}
 
@@ -251,9 +269,9 @@ Pour filtrer les données NetFlow par application, utilisez les filtres {{< ui >
 
 Pour voir les principales applications pour le trafic transitant par un seul appareil, ouvrez la page de l'appareil et sélectionnez l'onglet {{< ui >}}Traffic{{< /ui >}}.
 
-Datadog attribue des noms d'application à partir de plusieurs sources d'enrichissement, puis regroupe les flux par nom d'application pour construire la section {{< ui >}}Applications{{< /ui >}}. Pour obtenir la liste des sources et l'ordre dans lequel Datadog les vérifie, consultez la section [Affectation du nom d'application](#application-name-assignment).
+Datadog attribue des noms d'application à partir de plusieurs sources d'enrichissement, puis regroupe les flux par nom d'application pour construire la section {{< ui >}}Applications{{< /ui >}}. Pour obtenir la liste des sources et l'ordre dans lequel Datadog les vérifie, consultez la section [Attribution du nom d'application](#application-name-assignment).
 
-Pour réduire le nombre de flux étiquetés `unknown`, configurez l'[inspection approfondie des paquets](#deep-packet-inspection) sur les appareils Cisco et Palo Alto Networks pris en charge, ou ajoutez des enrichissements [d'IP personnalisées](#custom-ip-enrichment) et [de ports personnalisés](#custom-port-enrichment).
+Pour réduire le nombre de flux étiquetés `unknown`, configurez l'[inspection approfondie des paquets](#deep-packet-inspection) sur les appareils Cisco et Palo Alto Networks pris en charge, ou ajoutez des enrichissements [d'adresse IP personnalisée](#custom-ip-enrichment) et [de port personnalisé](#custom-port-enrichment).
 
 ## Diagramme de flux {#flow-diagram}
 

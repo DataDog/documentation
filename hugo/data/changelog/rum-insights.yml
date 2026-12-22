@@ -54,3 +54,11 @@ entries:
       - QueryAggregatedLongTasks
       - QueryAggregatedWaterfall
     title: Type RUM application IDs as UUID
+  - change_type: modified
+    date: '2026-12-21'
+    link: https://github.com/DataDog/documentation/pull/43192
+    operations:
+      - QueryAggregatedLongTasks
+      - QueryAggregatedWaterfall
+    title: Mark RUM aggregated waterfall and long tasks endpoints as stable and 
+      opt-in into pup
