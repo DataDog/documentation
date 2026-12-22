@@ -631,7 +631,7 @@
     "summary": "Count work items"
   },
   "ListCaseLinks": {
-    "description": "Returns all links associated with a work item. Links define relationships (for example, BLOCKS) between work items. Requires entity_type and entity_id query parameters.",
+    "description": "Returns entity-to-entity links associated with a work item (such as `BLOCKS` or `RELATES_TO` relationships between work items). Requires `entity_type` and `entity_id` query parameters. For linked GitHub pull requests, external URLs (`EXTERNAL_URL`), or Datadog resources (`DD_DEFAULT`), read `attributes.insights` from the \"Get the details of a work item\" endpoint.",
     "summary": "List work item links"
   },
   "CreateCaseLink": {
@@ -801,7 +801,7 @@
     "request_schema_description": "Request payload for updating a work item view."
   },
   "GetCase": {
-    "description": "Get the details of a work item by `case_id`.",
+    "description": "Get the details of a work item by `case_id`, including its linked insights (`attributes.insights`) such as GitHub pull requests (`EXTERNAL_URL`), Datadog resources (`DD_DEFAULT`), monitors, and security signals.",
     "summary": "Get the details of a work item"
   },
   "ArchiveCase": {
@@ -849,7 +849,7 @@
     "request_schema_description": "Work item update custom attribute request"
   },
   "UpdateCaseDescription": {
-    "description": "Replace the description of a work item. To add text, get the current description with the \"Get the details of a work item\" endpoint and send the old and new text together. To post running updates, use the \"Add a comment to a work item\" endpoint.",
+    "description": "Replace the description of a work item. To add text, get the current description with the \"Get the details of a work item\" endpoint and send the old and new text together. To post running updates, use the \"Add a comment to a work item\" endpoint. To attach GitHub pull requests or other external links, use the \"Add insights to a work item\" endpoint (`type: EXTERNAL_URL`) instead of appending link-only updates to the description.",
     "summary": "Update work item description",
     "request_description": "Work item description update payload",
     "request_schema_description": "Work item update description request"
@@ -861,13 +861,13 @@
     "request_schema_description": "Request payload for updating a work item's due date."
   },
   "RemoveCaseInsights": {
-    "description": "Removes insights from a work item. Each insight in the request matches on its `type` and `resource_id`, and the\nserver ignores `ref`.",
+    "description": "Removes insights (including Datadog resources and external links such as GitHub pull requests) from a work\nitem. Each insight in the request matches on its `type` and `resource_id`, and the server ignores `ref`.",
     "summary": "Remove insights from a work item",
     "request_description": "Work item insights request.",
     "request_schema_description": "Request payload for adding or removing work item insights."
   },
   "AddCaseInsights": {
-    "description": "Adds insights to a work item. If the work item already has an insight with the same `type` and `resource_id`,\nthat insight stays unchanged. Each request can include up to 100 insights, and each work item can hold up\nto 500.",
+    "description": "Adds insights to a work item, including Datadog resources (`MONITOR`, `SECURITY_SIGNAL`, `ERROR_TRACKING`,\n`DD_DEFAULT`) and external links such as GitHub pull requests (`EXTERNAL_URL`). Linking a GitHub pull request\nas an `EXTERNAL_URL` insight (with the canonical PR URL in `ref` and `resource_id`) enables PR card enrichment,\nautomatic status sync, and PR-based automation rules when enabled in project settings. PR metadata and\nstatus updates also require the GitHub integration with access to the repository.\n\nIf the work item already has an insight with the same `type` and `resource_id`, that insight stays unchanged.\nEach request can include up to 100 insights, and each work item can hold up to 500.",
     "summary": "Add insights to a work item",
     "request_description": "Work item insights request.",
     "request_schema_description": "Request payload for adding or removing work item insights."
