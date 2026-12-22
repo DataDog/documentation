@@ -303389,9 +303389,6 @@ paths:
         operator: OR
         permissions:
           - security_monitoring_signals_read
-      x-unstable: |-
-        **Note**: This endpoint is in preview and is subject to change.
-        To request access, contact [Datadog support](https://docs.datadoghq.com/help/) or your Customer Success Manager.
     put:
       description: |-
         Replace the whole global knowledge document, shown as General Org Context in Datadog. To change part of it,
@@ -303463,9 +303460,6 @@ paths:
         operator: OR
         permissions:
           - bits_security_analyst_config_write
-      x-unstable: |-
-        **Note**: This endpoint is in preview and is subject to change.
-        To request access, contact [Datadog support](https://docs.datadoghq.com/help/) or your Customer Success Manager.
   /api/v2/security_monitoring/security_agent/investigations:
     get:
       description: |-
@@ -304363,9 +304357,6 @@ paths:
         operator: OR
         permissions:
           - security_monitoring_signals_read
-      x-unstable: |-
-        **Note**: This endpoint is in preview and is subject to change.
-        To request access, contact [Datadog support](https://docs.datadoghq.com/help/) or your Customer Success Manager.
     post:
       description: Create a situational knowledge entry (a context entry, shown as Situational Context in Datadog).
       operationId: CreateSecurityAgentSituationalKnowledge
@@ -304446,9 +304437,6 @@ paths:
         operator: OR
         permissions:
           - bits_security_analyst_config_write
-      x-unstable: |-
-        **Note**: This endpoint is in preview and is subject to change.
-        To request access, contact [Datadog support](https://docs.datadoghq.com/help/) or your Customer Success Manager.
   /api/v2/security_monitoring/security_agent/situational_knowledge/{knowledge_id}:
     delete:
       description: Delete a situational knowledge entry (a context entry, shown as Situational Context in Datadog).
@@ -304491,9 +304479,6 @@ paths:
         operator: OR
         permissions:
           - bits_security_analyst_config_write
-      x-unstable: |-
-        **Note**: This endpoint is in preview and is subject to change.
-        To request access, contact [Datadog support](https://docs.datadoghq.com/help/) or your Customer Success Manager.
     get:
       description: |-
         Get a situational knowledge entry (a context entry, shown as Situational Context in Datadog) by its ID.
@@ -304558,9 +304543,6 @@ paths:
         operator: OR
         permissions:
           - security_monitoring_signals_read
-      x-unstable: |-
-        **Note**: This endpoint is in preview and is subject to change.
-        To request access, contact [Datadog support](https://docs.datadoghq.com/help/) or your Customer Success Manager.
     put:
       description: |-
         Replace a situational knowledge entry (a context entry, shown as Situational Context in Datadog). The request
@@ -304659,9 +304641,6 @@ paths:
         operator: OR
         permissions:
           - bits_security_analyst_config_write
-      x-unstable: |-
-        **Note**: This endpoint is in preview and is subject to change.
-        To request access, contact [Datadog support](https://docs.datadoghq.com/help/) or your Customer Success Manager.
   /api/v2/security_monitoring/security_agent/skills:
     get:
       description: |-
@@ -304728,9 +304707,6 @@ paths:
         operator: OR
         permissions:
           - security_monitoring_signals_read
-      x-unstable: |-
-        **Note**: This endpoint is in preview and is subject to change.
-        To request access, contact [Datadog support](https://docs.datadoghq.com/help/) or your Customer Success Manager.
     post:
       description: Create a skill (also called a playbook).
       operationId: CreateSecurityAgentSkill
@@ -304812,9 +304788,6 @@ paths:
         operator: OR
         permissions:
           - bits_security_analyst_config_write
-      x-unstable: |-
-        **Note**: This endpoint is in preview and is subject to change.
-        To request access, contact [Datadog support](https://docs.datadoghq.com/help/) or your Customer Success Manager.
   /api/v2/security_monitoring/security_agent/skills/{knowledge_id}:
     delete:
       description: Delete a skill (also called a playbook).
@@ -304857,9 +304830,6 @@ paths:
         operator: OR
         permissions:
           - bits_security_analyst_config_write
-      x-unstable: |-
-        **Note**: This endpoint is in preview and is subject to change.
-        To request access, contact [Datadog support](https://docs.datadoghq.com/help/) or your Customer Success Manager.
     get:
       description: Get a skill (also called a playbook) by its ID.
       operationId: GetSecurityAgentSkill
@@ -304924,9 +304894,6 @@ paths:
         operator: OR
         permissions:
           - security_monitoring_signals_read
-      x-unstable: |-
-        **Note**: This endpoint is in preview and is subject to change.
-        To request access, contact [Datadog support](https://docs.datadoghq.com/help/) or your Customer Success Manager.
     put:
       description: |-
         Replace a skill (also called a playbook). The request replaces the whole skill: send `name`,
@@ -305028,9 +304995,6 @@ paths:
         operator: OR
         permissions:
           - bits_security_analyst_config_write
-      x-unstable: |-
-        **Note**: This endpoint is in preview and is subject to change.
-        To request access, contact [Datadog support](https://docs.datadoghq.com/help/) or your Customer Success Manager.
   /api/v2/security_monitoring/signals:
     get:
       description: |-
