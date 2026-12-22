@@ -134,6 +134,38 @@ Agent Observability Trace Explorer는 Datadog의 [APM Trace Explorer][6]와 동�
 | `@trace.tool_calls:>=4` | 도구 호출이 4회 이상인 트레이스 |
 | `@trace.number_of_tools:<5` | 5개 미만의 서로 다른 도구를 호출하는 트레이스 |
 
+## 라이브 모드 {#live-mode}
+
+<div class="alert alert-info">라이브 모드는 미리 보기 상태입니다.</div>
+
+라이브 모드를 사용하면 Datadog은 LLM 애플리케이션이 스팬을 전송하는 즉시, 스팬이 인덱싱되기 전에 표시합니다. 지난 15분(롤링 윈도우) 동안 수집된 모든 스팬을 사용할 수 있으며, [트레이스 샘플링][10] 또는 [태그 기반 샘플링 규칙][11]에 의해 나중에 제외되는 스팬도 포함됩니다. 15분이 지나면 샘플링이 유지한 스팬만 검색할 수 있습니다.
+
+**참고**: 라이브 모드는 APM 트레이스와 함께 전송된 스팬만 표시합니다. Datadog Agent를 통해 데이터를 전송하는 경우, [APM 수집 샘플링][12]이 유지하지 않는 트레이스의 스팬은 별도의 인테이크를 통해 Datadog으로 전송됩니다. 이러한 스팬은 라이브 모드에 표시되지 않지만, 인덱싱된 후에는 Trace Explorer에서 찾을 수 있습니다. 에이전트리스 모드에서는 모든 스팬이 APM 트레이스와 함께 전송됩니다.
+
+라이브 모드를 사용하여 배포가 진행되는 과정을 지켜보거나, 새 계측에서 데이터가 보고되는지 확인하거나, 테스트 세션의 진행 상황을 실시간으로 확인하세요.
+
+[Trace Explorer][1] 오른쪽 상단 모서리에 있는 시간 선택기를 사용하여 라이브 모드와 인덱싱된 검색 간에 전환하세요. 라이브 모드는 번개 아이콘으로 표시된 {{< ui >}}15 minutes{{< /ui >}} 옵션입니다. 다른 모든 옵션은 인덱싱된 스팬을 검색합니다.
+
+### 요구 사항 {#requirements}
+
+라이브 모드를 사용하려면 Datadog Agent와 함께 또는 에이전트리스 모드에서 Python ddtrace SDK(`ddtrace` 4.11.0 이상)가 필요합니다. 다른 SDK 및 [OpenTelemetry 계측][9]은 인덱싱 및 샘플링 후 Trace Explorer에서 스팬을 표시하는 것만 지원하며, 라이브 모드는 지원하지 않습니다.
+
+**참고**: 라이브 모드를 사용하려면 ddtrace SDK가 `v0.4` 트레이스 API를 사용하여 APM 트레이스를 전송해야 합니다. 라이브 모드는 `v0.5` 트레이스 API에서 지원되지 않습니다.
+
+### 제한 사항 {#limitations}
+
+라이브 모드는 Datadog이 수집 후 스팬을 보강하기 전에 스팬을 읽습니다. 결과적으로 라이브 모드는 다음 필드를 지원하지 않습니다:
+
+- [평가](#evaluation-queries) (`@evaluation.*`) 및 [최종 사용자 피드백][8] (`@feedback.*`).
+- [트레이스 수준 속성](#trace-level-queries) (`@trace.*` 및 `@child.*`). {{< ui >}}Traces{{< /ui >}} 뷰는 라이브 모드에서도 작동하며 루트 스팬을 나열합니다.
+
+라이브 모드가 켜져 있는 동안 Trace Explorer는 이러한 패싯과 열을 숨깁니다. 이를 쿼리하려면 15분보다 긴 시간 범위를 선택하세요.
+
+라이브 모드는 최선 노력(best-effort) 방식으로 작동합니다.
+
+- 대규모 스팬 입력 및 출력과 같은 긴 문자열 값은 라이브 모드에서 잘릴 수 있습니다. 스팬이 인덱싱된 후에는 전체 값을 확인할 수 있습니다.
+- 대규모 트레이스와 종료 후 15분이 지나서 도착하는 트레이스는 라이브 모드에 나타나지 않을 수 있습니다.
+
 ## 추가 자료 {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
@@ -146,3 +178,7 @@ Agent Observability Trace Explorer는 Datadog의 [APM Trace Explorer][6]와 동�
 [6]: /ko/tracing/trace_explorer/query_syntax/
 [7]: /ko/llm_observability/instrument/sdk/#annotating-metadata
 [8]: /ko/llm_observability/investigate/evaluations/end_user_feedback
+[9]: /ko/llm_observability/instrument/otel_instrumentation/
+[10]: /ko/llm_observability/instrument/sdk/#trace-sampling
+[11]: /ko/llm_observability/instrument/sdk/#tag-based-sampling-rules
+[12]: /ko/tracing/trace_pipeline/ingestion_mechanisms/

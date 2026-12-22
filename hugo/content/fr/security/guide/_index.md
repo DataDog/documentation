@@ -3,9 +3,10 @@ disable_toc: true
 private: true
 title: Guides sur la sécurité
 ---
-{{< whatsnext desc="Guides généraux :" >}}
+{{< whatsnext desc="Guides généraux :" >}}
     {{< nextlink href="/security/guide/aws_fargate_config_guide" >}}Guide de configuration AWS Fargate pour Datadog Security{{< /nextlink >}}
     {{< nextlink href="/security/guide/byoti_guide" >}}Apportez votre propre renseignement sur les menaces{{< /nextlink >}}
+    {{< nextlink href="/security/guide/weekly_digest_to_scheduled_reports" >}}Migrer du bulletin Security hebdomadaire vers les rapports planifiés{{< /nextlink >}}
 {{< /whatsnext >}}
 
 {{< whatsnext desc="Référence :" >}}

@@ -12,26 +12,37 @@ title: Mappage des conventions sémantiques OpenTelemetry vers les spans d'entr�
 ## Présentation {#overview}
 Datadog utilise les [spans d'entrée de service][1] dans toute la plateforme pour des fonctionnalités comme les [métriques de trace][2] et l'[APM Trace Explorer][3]. Cette convention est propre à Datadog, mais peut être mappée à partir de l'attribut [`SpanKind`][4] dans OpenTelemetry en suivant le guide d'activation ci-dessous.
 
-## Prérequis {#requirements}
-
-- OTel Collector Contrib v0.100.0 ou version ultérieure
-- Datadog Agent v7.53.0 ou version ultérieure
-
 ## Configuration {#setup}
 
-Activez l'option de configuration en fonction de votre chemin d'ingestion :
+Les exigences et la configuration dépendent de votre méthode d'ingestion :
 
 {{< tabs >}}
-{{% tab "OTel Collector et Datadog Exporter" %}}
+{{% tab "OTLP HTTP et span_metrics" %}}
 
-La nouvelle logique d'identification des spans d'entrée de service peut être activée en définissant l'option de configuration `traces::compute_top_level_by_span_kind` sur true dans le [Datadog exporter][2] et le [Datadog connector][1]. Cette option de configuration doit être activée à la fois dans l'exporter et dans le connector si les deux composants sont utilisés.
+Cette configuration nécessite OpenTelemetry Collector Contrib v0.154.0 ou une version ultérieure.
+
+Utilisez la [configuration recommandée d'OpenTelemetry Collector][6]. Ses `span_metrics`dimensions  permettent à Datadog d'identifier les spans d'entrée de service et les noms d'opération sans configuration supplémentaire.
+
+[6]: /fr/opentelemetry/setup/collector_exporter/#span-metrics-connector
+{{% /tab %}}
+{{% tab "Exportateur et connecteur Datadog" %}}
+
+Cette configuration nécessite OpenTelemetry Collector Contrib v0.100.0 ou une version ultérieure.
+
+Pour activer la nouvelle logique d'identification des spans d'entrée de service, définissez l'option de configuration `traces::compute_top_level_by_span_kind` sur `true` dans le [Datadog exporter][2] et le [Datadog connector][1]. Si vous utilisez les deux composants, définissez l'option dans les deux. L'option est définie par défaut sur `false`.
+
+La configuration par défaut de DDOT Collector définit `compute_top_level_by_span_kind: true` dans le connecteur Datadog, mais pas dans l'exportateur Datadog.
+
+L'option distincte `traces::compute_stats_by_span_kind` est définie par défaut sur `true`. Elle calcule les métriques de trace pour les spans avec un  serveur, consommateur, client ou producteur`span.kind`. Elle ne change pas les spans identifiés comme spans d'entrée de service.
 
 [1]: https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/v0.100.0/connector/datadogconnector/examples/config.yaml#L48-L53
 [2]: https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/v0.100.0/exporter/datadogexporter/examples/collector.yaml#L365-L370
 {{% /tab %}}
 {{% tab "Pipeline d'ingestion OTLP dans le Datadog Agent" %}}
 
-La nouvelle logique d'identification des spans d'entrée de service peut être activée en ajoutant `"enable_otlp_compute_top_level_by_span_kind"` à [apm_config.features][1] dans la configuration du Datadog Agent.
+Cette configuration nécessite Datadog Agent v7.53.0 ou une version ultérieure.
+
+Pour activer la nouvelle logique d'identification des spans d'entrée de service, ajoutez `"enable_otlp_compute_top_level_by_span_kind"` à [apm_config.features][1] dans la configuration du Datadog Agent ou à la variable d'environnement `DD_APM_FEATURES`.
 
 [1]: https://github.com/DataDog/datadog-agent/blob/main/pkg/config/example/datadog-agent_linux.yaml.example
 {{% /tab %}}

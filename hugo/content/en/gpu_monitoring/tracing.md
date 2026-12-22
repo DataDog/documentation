@@ -14,7 +14,7 @@ further_reading:
 
 Continuous tracing with GPU Monitoring enables lightweight GPU activity tracing for selected Kubernetes workloads and Slurm batch jobs. Troubleshooting large, distributed workloads can be cumbersome and time-consuming. With this tracing capability in GPU Monitoring, you can identify and investigate bottlenecks using detailed execution traces that tie CUDA and NCCL operations back to your model and PyTorch operations.
 
-{{< img src="gpu_monitoring/gpu-tracing.png" alt="Flame graph view of a torch.step trace, showing CPU spans aligned with GPU stream activity, including NCCL allgather operations and CUDA kernel launches." style="width:100%;" >}}
+{{< img src="gpu_monitoring/gpu-tracing.png" alt="Flame chart view of a torch.step trace, showing CPU spans aligned with GPU stream activity, including NCCL allgather operations and CUDA kernel launches." style="width:100%;" >}}
 
 With continuous tracing, you can increase the throughput of your AI workloads and get more out of every GPU:
 
@@ -39,91 +39,11 @@ To begin continuously tracing your workloads, you must be running the Datadog Cl
 
 If you haven't already, [set up GPU Monitoring][1] on your GPU hosts. GPU tracing does not work unless GPU Monitoring is enabled on the Datadog Agent that runs on the same hosts as your GPU workloads.
 
-### 2. Configure GPU tracing
+### 2. Set up GPU tracing
 
-In both configurations, the `ddTraceVersions.c` setting installs the Datadog C SDK, the native SDK that GPU tracing uses to capture CUDA and NCCL activity.
+{{% gpu-tracing-kubernetes-setup %}}
 
-**Datadog Operator**: Merge the following configuration into the existing `DatadogAgent` resource:
-
-```yaml
-spec:
-  features:
-    apm:
-      enabled: true
-      instrumentation:
-        enabled: true
-        targets:
-          - name: gpu-monitoring
-            podSelector:
-              matchLabels:
-                admission.datadoghq.com/gpu.enabled: "true"
-            ddTraceVersions:
-              c: "0"
-            ddTraceConfigs:
-              - name: DD_INJECT_NATIVE
-                value: "always"
-              - name: DD_TRACE_HOOK_MODULES
-                value: "gpu"
-```
-
-Apply the configuration and wait for the `DatadogAgent` rollout to complete.
-
-**Helm**: Merge the following configuration into your existing `datadog-values.yaml` file:
-
-```yaml
-datadog:
-  apm:
-    instrumentation:
-      enabled: true
-      targets:
-        - name: gpu-monitoring
-          podSelector:
-            matchLabels:
-              admission.datadoghq.com/gpu.enabled: "true"
-          ddTraceVersions:
-            c: "0"
-          ddTraceConfigs:
-            - name: DD_INJECT_NATIVE
-              value: "always"
-            - name: DD_TRACE_HOOK_MODULES
-              value: "gpu"
-```
-
-Upgrade your Helm release and wait for the rollout to complete:
-
-```shell
-helm upgrade -f datadog-values.yaml <RELEASE_NAME> datadog/datadog
-```
-
-### 3. Label the GPU workload
-
-Add the label to the controller's pod template. The workload must be outside the Agent namespace. For Jobs, use `spec.template.metadata.labels`. For KubeRay, label the head and worker pod template:
-
-```yaml
-spec:
-  template:
-    metadata:
-      labels:
-        admission.datadoghq.com/gpu.enabled: "true"
-```
-
-Apply the resource and wait for the rollout to complete.
-
-### 4. Verify setup
-
-```shell
-# Confirm setup containers completed
-kubectl get pod <NEW_GPU_POD> -n <GPU_WORKLOAD_NAMESPACE> \
-  -o jsonpath='{range .status.initContainerStatuses[*]}{.name}{" exit="}{.state.terminated.exitCode}{"\n"}{end}'
-
-# Confirm the GPU tracing settings
-kubectl exec <NEW_GPU_POD> -n <GPU_WORKLOAD_NAMESPACE> -- sh -c \
-  'env | grep -E "^(DD_INJECT_NATIVE|DD_TRACE_HOOK_MODULES|DD_SERVICE|DD_ENV)="'
-```
-
-**No setup containers?** Confirm the label is on the pod template, the pod is new, and the workload is outside the Agent namespace. Then check the Cluster Agent logs.
-
-### 5. Explore traces
+### 3. Explore traces
 
 Run the workload, then query [APM Trace Explorer][2] with:
 
@@ -167,7 +87,7 @@ Add the following environment variables to your `sbatch` script:
 export DD_SERVICE=${DD_SERVICE:-slurm-training}
 export DD_ENV=${DD_ENV:-dev}
 export DD_INJECT_NATIVE=always
-export DD_TRACE_HOOK_MODULES=gpu
+export DD_GPU_ENABLED=true
 ```
 
 `DD_SERVICE` and `DD_ENV` default to `slurm-training` and `dev`. To use different values, set these variables before you submit the job, or change the defaults in the script.
@@ -183,7 +103,7 @@ For example:
 export DD_SERVICE=${DD_SERVICE:-slurm-training}
 export DD_ENV=${DD_ENV:-dev}
 export DD_INJECT_NATIVE=always
-export DD_TRACE_HOOK_MODULES=gpu
+export DD_GPU_ENABLED=true
 
 srun python train.py
 ```
@@ -250,8 +170,8 @@ For traces, add `DD_TRAINING_RUN_ID` and `DD_TRAINING_GROUP_ID` to the `ddTraceC
 ddTraceConfigs:
   - name: DD_INJECT_NATIVE
     value: "always"
-  - name: DD_TRACE_HOOK_MODULES
-    value: "gpu"
+  - name: DD_GPU_ENABLED
+    value: "true"
   - name: DD_TRAINING_RUN_ID
     valueFrom:
       fieldRef:

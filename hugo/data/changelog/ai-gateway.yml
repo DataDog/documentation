@@ -313,3 +313,111 @@ entries:
       - UpdateAiGatewayRoutingRule
       - UpsertAiGatewayPolicy
     title: Use JSONAPIErrorResponse for 429 TooManyRequestsResponse schemas
+  - change_type: modified
+    date: '2026-12-10'
+    link: https://github.com/DataDog/documentation/pull/42696
+    operations:
+      - CreateAiGatewayRoutingRule
+      - DeleteAiGatewayRoutingRule
+      - GetAiGatewayRoutingRule
+      - ListAiGatewayRoutingRules
+      - UpdateAiGatewayRoutingRule
+    title: Add fallback status codes to AI Gateway routing rules
+  - change_type: modified
+    date: '2026-12-11'
+    link: https://github.com/DataDog/documentation/pull/42778
+    operations:
+      - CreateAiGatewayBudget
+      - GetAiGatewayBudget
+      - ListAiGatewayBudgets
+      - UpdateAiGatewayBudget
+    title: Allow changing an AI Gateway budget's scope
+  - change_type: modified
+    date: '2026-12-10'
+    link: https://github.com/DataDog/documentation/pull/42702
+    operations:
+      - BulkCreateAiGatewayModels
+      - CreateAiGatewayModel
+      - CreateAiGatewayModelGroup
+      - CreateAiGatewayProvider
+      - GetAiGatewayModelGroup
+      - GetAiGatewayProvider
+      - ListAiGatewayModelGroups
+      - ListAiGatewayModels
+      - ListAiGatewayModelsByCanonical
+      - UpdateAIGatewayModelByCanonical
+      - UpdateAiGatewayModel
+      - UpdateAiGatewayModelGroup
+      - UpdateAiGatewayProvider
+    title: Add retirement_date to AI Gateway model metadata
+  - change_type: modified
+    date: '2026-12-14'
+    link: https://github.com/DataDog/documentation/pull/42796
+    operations:
+      - CreateAiGatewayBudget
+      - CreateAiGatewayProvider
+      - CreateAiGatewayRoutingRule
+      - DeleteAiGatewayBudget
+      - GetAiGatewayBudget
+      - GetAiGatewayBudgetCurrentPeriod
+      - GetAiGatewayBudgetInstancesSummary
+      - ListAiGatewayBudgetInstanceDimensions
+      - ListAiGatewayBudgetInstances
+      - ListAiGatewayBudgets
+      - OverrideAiGatewayBudgetInstanceCapacity
+      - ResetAiGatewayBudgetInstanceSpend
+      - UpdateAiGatewayBudget
+    title: Add AI Gateway budget restriction policies and private usage
+  - change_type: modified
+    date: '2026-12-15'
+    link: https://github.com/DataDog/documentation/pull/43037
+    operations:
+      - CreateAiGatewayModelGroup
+      - GetAiGatewayModelGroup
+      - ListAiGatewayModelGroups
+      - UpdateAiGatewayModelGroup
+    title: Add expiry to AI Gateway model groups
+  - change_type: modified
+    date: '2026-12-21'
+    link: https://github.com/DataDog/documentation/pull/42867
+    operations:
+      - CreateAiGatewayDataCaptureOverride
+      - GetAiGatewayDataCaptureConfiguration
+      - GetAiGatewayGovernance
+      - UpdateAiGatewayDataCaptureOverride
+      - UpdateAiGatewayGovernance
+    title: Add turn_classification to AI Gateway metadata capture items
+  - change_type: modified
+    date: '2026-12-21'
+    link: https://github.com/DataDog/documentation/pull/43259
+    operations:
+      - CreateAiGatewayRateLimit
+      - DeleteAiGatewayRateLimit
+      - GetAiGatewayRateLimit
+      - GetAiGatewayRateLimitInstancesSummary
+      - GetAiGatewayRateLimitUsage
+      - ListAiGatewayRateLimitInstances
+      - ListAiGatewayRateLimitInstancesSummaries
+      - ListAiGatewayRateLimits
+      - UpdateAiGatewayRateLimit
+    title: Document AI Gateway rate limit permissions and authorized usage
+  - change_type: added
+    date: '2026-12-22'
+    link: https://github.com/DataDog/documentation/pull/43329
+    operations:
+      - ConfirmAIGatewayProviderDeletion
+      - ConfirmAIGatewayRoutingRuleDeletion
+      - PreviewAIGatewayProviderDeletion
+      - PreviewAIGatewayRoutingRuleDeletion
+    title: Document Gateway deletion previews and confirmation
+  - change_type: modified
+    date: '2026-12-22'
+    link: https://github.com/DataDog/documentation/pull/43329
+    operations:
+      - CreateAiGatewayRoutingRule
+      - DeleteAiGatewayProvider
+      - DeleteAiGatewayRoutingRule
+      - GetAiGatewayRoutingRule
+      - ListAiGatewayRoutingRules
+      - UpdateAiGatewayRoutingRule
+    title: Document Gateway deletion previews and confirmation

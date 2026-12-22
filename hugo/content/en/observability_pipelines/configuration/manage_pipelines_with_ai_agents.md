@@ -34,12 +34,16 @@ A new pipeline does not process data until you [install the Worker][1] for it. C
 
 How an update is made to an active pipeline depends on the tool used to make the change:
 
-- **Bits in the pipeline builder**: Changes stay on the pipeline's Edit page. The pipeline keeps running its deployed configuration until you click {{< ui >}}Next: Deploy changes{{< /ui >}}.
+- **Bits in the pipeline builder**: Changes stay on the pipeline's Edit page. The pipeline keeps running its deployed configuration until you click {{< ui >}}Next: Deploy Changes{{< /ui >}}.
 - **Pup CLI and the API**: There is no review or deploy step. The new configuration is pushed to your Workers and **goes live immediately** on every Worker running the pipeline.
 
 <div class="alert alert-warning">See <a href="#risks-of-updating-pipelines-with-pup-or-the-api">Risks of updating pipelines with Pup or the API</a> before you let an agent update a pipeline.</div>
 
 ## Bits in the pipeline builder
+
+{{< site-region region="gov,gov2" >}}
+<div class="alert alert-danger">Bits in the pipeline builder is not supported for your selected site ({{< region-param key="dd_site_name" >}}).</div>
+{{< /site-region >}}
 
 {{< callout url="#" btn_hidden="true">}}
 Bits in the pipeline builder is in Preview. Contact your account manager to request access.
@@ -55,11 +59,15 @@ To update a deployed pipeline:
 
 1. Open the pipeline and ask Bits for the change. Bits previews each step on the canvas and highlights the components it changes.
 1. Click a highlighted component to review its settings, then accept or reject the step. Check custom functions and filter queries carefully. Accepted steps aren't automatically deployed, and the pipeline continues to run its current configuration.
-1. Click {{< ui >}}Next: Deploy changes{{< /ui >}} to deploy the accepted changes. Leaving or reloading the page discards changes that aren't deployed.
+1. Click {{< ui >}}Next: Deploy Changes{{< /ui >}} to deploy the accepted changes. Leaving or reloading the page discards changes that aren't deployed.
 
 ## Datadog MCP Server
 
 The `observability-pipelines` toolset lets an AI agent list and describe your pipelines, look up the fields of each source, processor, and destination, validate a configuration, and create a pipeline. The toolset cannot update or delete existing pipelines. To update a pipeline, Datadog recommends using [Bits in the pipeline builder](#bits-in-the-pipeline-builder).
+
+{{< site-region region="gov,gov2" >}}
+<div class="alert alert-danger">Observability Pipelines tools in the Datadog MCP Server are not supported for your selected site ({{< region-param key="dd_site_name" >}}).</div>
+{{< /site-region >}}
 
 1. [Set up the Datadog MCP Server][4].
 1. Add `observability-pipelines` to the `toolsets` query parameter of the MCP Server endpoint, for example:

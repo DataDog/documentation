@@ -13,8 +13,6 @@ further_reading:
       text: 'Access for Enterprises'
 ---
 
-<div class="alert alert-info">Datadog is rolling out Request Access gradually, so it might not be available in your organization.</div>
-
 ## Overview
 
 Getting access to a feature in Datadog could mean knowing who to ask, filing a ticket, and waiting for a response. For organizations managing many roles and users, this slows users down and creates manual work for administrators.
@@ -25,9 +23,9 @@ Request Access lets a user ask for the permission they need directly from the pa
 
 **Note**: You must have the `user_access_manage` permission.
 
-Datadog creates a manual approval configuration for your organization automatically. To change it or to set up auto-approval requests, navigate to [Organization Settings][1] and select {{< ui >}}Access Control{{< /ui >}}. See [Configuring access requests as an administrator](#configuring-access-requests-as-an-administrator) for setup details.
+Request Access is enabled by default. Every organization has a manual approval configuration, which you can edit from [Organization Settings][1] under {{< ui >}}Access Control{{< /ui >}}. To let users get specific roles without manual review, create an auto-approval configuration. See [Configuring access requests as an administrator](#configuring-access-requests-as-an-administrator) for setup details.
 
-To disable manual approval requests, disable the manual approval configuration. You can't delete it. To disable auto-approval requests, delete or disable the auto-approval configurations. Disabling is especially relevant if you manage access through a separate internal access elevation process.
+To disable Request Access, disable the manual approval configuration and disable or delete any auto-approval configurations. The manual approval configuration can't be deleted. Disabling is especially relevant if you manage access through a separate internal access elevation process.
 
 ## Requesting access as an end user
 

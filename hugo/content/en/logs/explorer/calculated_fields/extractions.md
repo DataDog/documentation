@@ -7,10 +7,6 @@ further_reading:
   text: "Learn more about Calculated Fields"
 ---
 
-{{< callout url="https://docs.google.com/forms/d/e/1FAIpQLSffBg9ph2zl-jTGzvgBUcXSifOjvPdRh8vJjzTMIclSB2ZLIw/viewform" btn_hidden="false" header="Calculated Fields Extractions is in Preview">}}
-Use Calculated Fields Extractions to extract values from your logs in the Log Explorer at query time using Grok or regex patterns.
-{{< /callout >}}
-
 ## Overview
 
 Calculated Fields Extractions lets you apply parsing rules at query time in the Log Explorer. This lets you extract values from raw log messages or attributes without modifying pipelines or re-ingesting data. You can generate extraction rules automatically with [Tap to Parse](#tap-to-parse), or manually define your own Grok or regex patterns to match your specific needs. You can write an extraction pattern either as a [Grok expression](#grok) or as a [regular expression (regex)](#regex) with named capture groups.

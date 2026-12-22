@@ -3,10 +3,10 @@ description: タグと条件に基づいて事前定義された通知ルール�
 further_reading:
 - link: /monitors/notify/
   tag: ドキュメント
-  text: モニター通知の構成
+  text: モニター通知を構成する
 - link: /monitors/settings/
   tag: ドキュメント
-  text: モニターの設定
+  text: モニター設定
 - link: https://www.datadoghq.com/blog/monitor-notification-rules/
   tag: ブログ
   text: Datadog モニター通知ルールでモニターアラートをルーティングする
@@ -16,16 +16,16 @@ title: 通知ルール
 
 モニター通知ルールは、タグとルールロジックに基づいてチームにアラートを自動的に送信するための事前定義された条件のセットです。各モニターの受信者を個別に構成する代わりに通知ルールを使用すると、一度定義するだけでルールのスコープに一致するすべてのモニター通知を自動的にルーティングできます。
 
-<div class="alert alert-info">組織ごとにデフォルトで 1000 個のルール制限があります。</a>.</div>
+<div class="alert alert-info">組織ごとにデフォルトで 1000 個のルール制限があります。</a>。</div>
 
 ## セットアップ {#setup}
 
-<div class="alert alert-danger">ルールを作成するには、<a href="/account_management/rbac/permissions/#monitors"><code>monitor_config_policy_write</code> または <code>monitor_notification_rules_write</code> 権限</a>を持っている必要があります。ここでの <code>monitor_notification_rules_write</code> 権限は Preview 段階です。</div>
+<div class="alert alert-danger">ルールを作成するには、<a href="/account_management/rbac/permissions/#monitors"><code>monitor_config_policy_write</code> または <code>monitor_notification_rules_write</code> 権限</a>を持っている必要があります。ここでの <code>monitor_notification_rules_write</code> 権限はプレビュー段階です。</div>
 
-Datadog でモニター通知ルールを作成するには、次を実行します。
+Datadog でモニター通知ルールを作成するには、以下を実行します。
 
 1. [{{< ui >}}Notification Rules{{< /ui >}}][1] に移動します。
-2. [{{< ui >}}New Rule{{< /ui >}}] (新規ルール) をクリックします。
+2. {{< ui >}}New Rule{{< /ui >}} をクリックします。
 3. [スコープを構成する](#configure-the-scope): このルールにルーティングされるモニター通知に必要なタグを定義します。
 4. [ルーティングと受信者を構成する](#configure-the-routing-and-recipients): 通知のルーティング方法を選択し、受信者を指定して、通知のスレッド化を構成します。
 5. 明確で識別可能なルール名を追加します。
@@ -81,21 +81,19 @@ Datadog でモニター通知ルールを作成するには、次を実行しま
 - **ステータスベースの条件**: モニターが特定のステータス (アラート、OK、警告、またはデータなし) に遷移したときに受信者に通知します。
 - **タグベースの条件**: 特定のタグキーが指定された値を持つときに受信者に通知します (例: `env:prod`)。各条件は 1 つのタグキーのみをサポートします。
 
-通知はメールまたは任意のインテグレーションチャネルに送信できます。ルールごとの通知受信者の上限は 50 です。詳細については、[Notifications][2]を参照してください。
+通知はメールまたは任意のインテグレーションチャネルに送信できます。ルールごとの通知受信者の上限は 50 です。通知ルールごとの条件の上限は 10 です。この制限は組織ごとに設定することができません。詳細については、[Notifications][2] を参照してください。
 
 #### 動的ルーティング {#dynamic-routing}
-
-<div class="alert alert-danger">動的ルーティングはプレビュー中です。アクセスをリクエストするには、Datadog アカウントチームに連絡するか、<a href="https://docs.datadoghq.com/help/">Datadog サポート</a>にお問い合わせください。</div>
 
 動的ルーティングは、既存の[チーム][4]および[カタログ][5]の構成に基づいて、モニターアラートを適切なチームに自動的にルーティングします。静的な受信者リストを維持する代わりに、動的ルーティングはアラートモニターの `service` または `team` タグを使用して、通知を送信する場所を決定します。
 
 | 構成 | 説明 | 要件 |
 | --- | --- | --- |
-| {{< ui >}}Service-based{{< /ui >}} | モニターの `service` タグまたはグループタグをチェックし、そのサービスを管理しているチームを Catalog で調べて、そのチームに設定された通知チャネルにアラートを送信します。| サービスにはカタログでチームが割り当てられている必要があります。チームが割り当てられていない場合、アラートはフォールバック受信者に戻ります。|
+| {{< ui >}}Service-based{{< /ui >}} | モニターの `service` タグまたはグループタグをチェックし、そのサービスを管理しているチームをカタログで調べて、そのチームに設定された通知チャネルにアラートを送信します。| サービスにはカタログでチームが割り当てられている必要があります。チームが割り当てられていない場合、アラートはフォールバック受信者に戻ります。|
 | {{< ui >}}Team-based{{< /ui >}} | モニターの `team` タグまたはグループタグを直接チェックし、そのチームに設定された通知チャネルにアラートを送信します。| モニターには `team` タグが必要です。|
 | {{< ui >}}Fallback{{< /ui >}} | ルーティングが解決できない場合 (たとえば、サービスにチームが割り当てられていない、または構成された通知チャネルがチームにない場合)、アラートはフォールバック受信者に送信されます。フォールバック受信者は、手動ルーティング受信者と同様に動作します。| すべての動的ルーティングルールに必要です。|
 
-サービスベースとチームベースのルーティングは、Slack、メール、PagerDuty、Microsoft Teams をサポートしています。Teams は、[Teams 設定][4]で通知チャネルを構成できます。
+サービスベースとチームベースのルーティングは、Slack、メール、PagerDuty、Microsoft Teams、および [Datadog On-Call][9] をサポートしています。ルールが On-Call にルーティングする場合、そのルールでチームが選択され、そのチームの On-Call 設定によって呼び出し通知の送信先が決まります。Teams は、[Teams 設定][4]で通知チャネルを構成できます。
 
 #### 通知のスレッド化 {#notification-threading}
 
@@ -122,7 +120,7 @@ Datadog でモニター通知ルールを作成するには、次を実行しま
 
 {{< img src="/monitors/notifications/notification_rules/notification_rules_table.png" alt="モニター設定の通知ルールのリスト" style="width:100%;" >}}
 
-[[Monitor Notification Rules][1]] ページには、次の列を持つすべての通知ルールのテーブルが表示されます。
+[モニター通知ルール][1]ページには、次の列を持つすべての通知ルールのテーブルが表示されます。
 
 - {{< ui >}}Name{{< /ui >}}: 通知ルール名
 - {{< ui >}}Scope{{< /ui >}}: このルールが適用される条件を定義するタグの組み合わせを示します (例: `team:shopist service:web-store env:prod`)。
@@ -130,10 +128,10 @@ Datadog でモニター通知ルールを作成するには、次を実行しま
 - {{< ui >}}Coverage{{< /ui >}}: このルールのスコープに一致するモニターの数を示します。これを使用してルールのカバレッジを確認し、調整が必要なルールを特定します。
 - {{< ui >}}Notifies{{< /ui >}}: このルールが一致したときにアラートを受信する通知チャネル (Slack やメールなど) をリストします。
 
-さらに、通知ルールの縦 3 点メニューをクリックして、{{< ui >}}Edit{{< /ui >}}または{{< ui >}}Delete{{< /ui >}}できます。
+さらに、通知ルールの縦 3 点メニューをクリックして、{{< ui >}}Edit{{< /ui >}} または {{< ui >}}Delete{{< /ui >}} できます。
 
 ### 個別のモニターから {#from-an-individual-monitor}
-モニター構成では、通知ルールにマッチングすることによってモニターに適用される受信者が{{< ui >}}Recipient Summary{{< /ui >}}に表示されます。**モニター**の編集ページでは、新しいグループが報告する際に一致する_可能性のある_ルール (マルチアラートモニター) も表示されることがあります。**モニター**のステータスページには一致するルールが表示されます。
+モニター構成では、通知ルールにマッチングすることによってモニターに適用される受信者が {{< ui >}}Recipient Summary{{< /ui >}} に表示されます。**モニター**の編集ページでは、新しいグループが報告する際に一致する_可能性のある_ルール (マルチアラートモニター) も表示されることがあります。**モニター**のステータスページには一致するルールが表示されます。
 
 {{< img src="/monitors/notifications/notification_rules/monitor_matching_notification_rule.png" alt="通知ルールによって適用された通知受信者を示す受信者概要フィールド" style="width:100%;" >}}
 
@@ -252,3 +250,4 @@ Datadog でモニター通知ルールを作成するには、次を実行しま
 [6]: /ja/integrations/slack/
 [7]: /ja/integrations/microsoft-teams/
 [8]: /ja/integrations/google-hangouts-chat/
+[9]: /ja/incident_response/on-call/#how-it-works

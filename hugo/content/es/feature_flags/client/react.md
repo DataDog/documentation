@@ -1,5 +1,5 @@
 ---
-description: Configure las Feature Flags de Datadog para aplicaciones de React.
+description: Configure los Feature Flags de Datadog para aplicaciones de React.
 further_reading:
 - link: /feature_flags/client/
   tag: Documentación
@@ -10,17 +10,17 @@ further_reading:
 - link: /real_user_monitoring/application_monitoring/browser/
   tag: Documentación
   text: Browser Monitoring
-title: Feature Flags de React
+title: React Feature Flags
 ---
 ## Descripción general {#overview}
 
-Esta página describe cómo instrumentar su aplicación React con el SDK de Feature Flags de Datadog. Las Feature Flags de Datadog proporcionan una forma unificada de controlar de forma remota la disponibilidad de funciones en su aplicación, experimentar de forma segura y ofrecer nuevas experiencias con confianza.
+Esta página describe cómo instrumentar su aplicación React con el SDK de Feature Flags de Datadog. Los marcadores de Datadog proporcionan una forma unificada de controlar de forma remota la disponibilidad de funciones en su aplicación, experimentar de forma segura y ofrecer nuevas experiencias con confianza.
 
-El SDK de Feature Flags de Datadog para React está construido sobre [OpenFeature][1], un estándar abierto para la gestión de Feature Flags. Esta guía explica cómo instalar el SDK, configurar el proveedor de Datadog y evaluar Feature Flags en sus componentes de React.
+El SDK de Feature Flags de Datadog para React está construido sobre [OpenFeature][1], un estándar abierto para la gestión de marcadores. Esta guía explica cómo instalar el SDK, configurar el proveedor de Datadog y evaluar marcadores en sus componentes de React.
 
 ## Instalación {#installation}
 
-Instale el proveedor de OpenFeature de Datadog y el SDK de OpenFeature para React utilizando su gestor de paquetes preferido:
+Instale el proveedor de OpenFeature de Datadog y el SDK de React de OpenFeature utilizando su gestor de paquetes preferido:
 
 {{< tabs >}}
 {{% tab "npm" %}}
@@ -65,11 +65,11 @@ const provider = new DatadogProvider({
 
 ## Establezca el contexto de evaluación {#set-the-evaluation-context}
 
-Defina a quién o a qué se aplica la evaluación de las Feature Flags mediante un contexto de evaluación. El contexto de evaluación incluye información del usuario o de la sesión utilizada para determinar qué variaciones de las Feature Flags deben devolverse. Haga referencia a estos atributos en sus reglas de segmentación para controlar quién ve cada variante.
+Defina a quién o a qué se aplica la evaluación de los Feature Flags mediante un contexto de evaluación. El contexto de evaluación incluye información del usuario o de la sesión utilizada para determinar qué variaciones de los marcadores deben devolverse. Haga referencia a estos atributos en sus reglas de segmentación para controlar quién ve cada variante.
 
-<div class="alert alert-warning">Datadog Feature Flags requiere que los atributos del contexto de evaluación sean valores primitivos planos: cadenas, números y booleanos. No pase objetos o arreglos anidados; no son compatibles y pueden provocar que se pierdan los datos de exposición.</div>
+<div class="alert alert-warning">Datadog Feature Flags requiere que los atributos del contexto de evaluación sean valores primitivos planos: cadenas, números y booleanos. No pase objetos o arreglos anidados; no son compatibles y pueden causar que los datos de exposición se descarten.</div>
 
-Establezca el proveedor junto con el contexto de evaluación:
+Incluya todos los atributos de segmentación disponibles al inicio en el contexto de evaluación que pase al registrar el proveedor. El proveedor utiliza este contexto para su primera solicitud de configuración de marcadores. Utilice `OpenFeature.setContext()` para [actualizar el contexto de evaluación](#update-the-evaluation-context) cuando cambie después de la inicialización.
 
 {{< code-block lang="javascript" >}}
 import { OpenFeature } from '@openfeature/react-sdk';
@@ -84,11 +84,11 @@ const evaluationContext = {
 OpenFeature.setProvider(provider, evaluationContext);
 {{< /code-block >}}
 
-<div class="alert alert-info">El <code>targetingKey</code> se utiliza como sujeto de aleatorización para la segmentación basada en porcentajes. Cuando un Feature Flag segmenta un porcentaje de sujetos (por ejemplo, 50%), el <code>targetingKey</code> determina en qué bucket cae un usuario. Los usuarios con el mismo <code>targetingKey</code> siempre reciben la misma variante para un Feature Flag determinado.</div>
+<div class="alert alert-info">El <code>targetingKey</code> se utiliza como sujeto de aleatorización para la segmentación basada en porcentajes. Cuando un Flag segmenta un porcentaje de sujetos (por ejemplo, 50%), el <code>targetingKey</code> determina en qué bucket cae un usuario. Los usuarios con el mismo <code>targetingKey</code> siempre reciben la misma variante para un Flag determinado.</div>
 
 ## Envuelva su aplicación {#wrap-your-application}
 
-Envuelva su aplicación con el componente `OpenFeatureProvider`. Esto hace que Feature Flags estén disponibles para todos los componentes secundarios a través del contexto de React.
+Envuelva su aplicación con el componente `OpenFeatureProvider`. Esto hace que marcadores estén disponibles para todos los componentes secundarios a través del contexto de React.
 
 {{< code-block lang="jsx" >}}
 import { OpenFeatureProvider } from '@openfeature/react-sdk';
@@ -106,9 +106,9 @@ function App() {
 
 El SDK de React de OpenFeature proporciona hooks para evaluar Feature Flags dentro de sus componentes. Cada hook devuelve el valor de Feature Flags según el contexto de evaluación que configuró.
 
-### Feature Flags booleanos {#boolean-flags}
+### Marcadores booleanos {#boolean-flags}
 
-Utilice `useBooleanFlagValue(key, defaultValue)` para Feature Flags que representen condiciones de encendido/apagado o verdadero/falso:
+Utilice `useBooleanFlagValue(key, defaultValue)` para marcadores que representen condiciones de encendido/apagado o verdadero/falso:
 
 {{< code-block lang="jsx" >}}
 import { useBooleanFlagValue } from '@openfeature/react-sdk';
@@ -124,9 +124,9 @@ function CheckoutButton() {
 }
 {{< /code-block >}}
 
-### Feature Flags de cadena {#string-flags}
+### Marcadores de cadena {#string-flags}
 
-Utilice `useStringFlagValue(key, defaultValue)` para Feature Flags que seleccionen entre múltiples variantes o cadenas de configuración:
+Utilice `useStringFlagValue(key, defaultValue)` para marcadores que seleccionen entre múltiples variantes o cadenas de configuración:
 
 {{< code-block lang="jsx" >}}
 import { useStringFlagValue } from '@openfeature/react-sdk';
@@ -146,7 +146,7 @@ function ThemedComponent() {
 
 ### Feature Flags numéricos {#number-flags}
 
-Utilice `useNumberFlagValue(key, defaultValue)` para Feature Flags numéricas como límites, porcentajes o multiplicadores:
+Utilice `useNumberFlagValue(key, defaultValue)` para marcadores numéricos como límites, porcentajes o multiplicadores:
 
 {{< code-block lang="jsx" >}}
 import { useNumberFlagValue } from '@openfeature/react-sdk';
@@ -158,9 +158,9 @@ function CartDisplay() {
 }
 {{< /code-block >}}
 
-### Feature Flags de objeto {#object-flags}
+### Marcadores de objeto {#object-flags}
 
-Utilice `useObjectFlagValue(key, defaultValue)` para datos de configuración estructurados:
+Utilice `useObjectFlagValue(key, defaultValue)` para marcadores que proporcionen datos de configuración estructurados:
 
 {{< code-block lang="jsx" >}}
 import { useObjectFlagValue } from '@openfeature/react-sdk';
@@ -177,7 +177,7 @@ function Banner() {
 
 ### Soporte para Suspense {#suspense-support}
 
-El soporte integrado para [suspense](https://react.dev/reference/react/Suspense) le permite evitar mostrar componentes con Feature Flags hasta que la inicialización del proveedor se complete, o cuando el contexto cambie. Pase `{ suspend: true }` en las opciones del hook para usar esta funcionalidad.
+El soporte integrado de [suspense](https://react.dev/reference/react/Suspense) le permite evitar mostrar componentes con marcadores hasta que se complete la inicialización del proveedor o cuando cambie el contexto. Pase `{ suspend: true }` en las opciones del hook para usar esta funcionalidad.
 
 Por ejemplo:
 
@@ -238,7 +238,7 @@ Los detalles del marcador le ayudan a depurar el comportamiento de evaluación y
 
 ## Ejemplo completo {#complete-example}
 
-Aquí tiene un ejemplo completo que muestra cómo configurar y usar Feature Flags de Datadog en una aplicación React:
+Aquí tiene un ejemplo completo que muestra cómo configurar y usar Datadog Feature Flags en una aplicación React:
 
 ```jsx
 import { Suspense } from 'react';
@@ -285,7 +285,7 @@ function Page() {
 }
 ```
 
-## Actualizar el contexto de evaluación {#update-the-evaluation-context}
+## Actualice el contexto de evaluación {#update-the-evaluation-context}
 
 Para actualizar el contexto de evaluación después de la inicialización (por ejemplo, cuando un usuario inicia sesión), use `OpenFeature.setContext()`:
 
@@ -299,26 +299,28 @@ await OpenFeature.setContext({
 });
 {{< /code-block >}}
 
-## Configurar las opciones del proveedor del navegador {#configure-browser-provider-options}
+## Configure las opciones del proveedor del navegador {#configure-browser-provider-options}
 
-El proveedor de React utiliza el proveedor del navegador de Datadog, que también admite estos ajustes opcionales:
+El proveedor de React utiliza el proveedor de navegador de Datadog, que también admite estos ajustes opcionales:
 
 | Opción | Predeterminado | Uso |
 | --- | --- | --- |
-| `trackExposures` | `true` | Envíe eventos de exposición al servicio de ingesta de exposiciones. Disponible en la versión 2.3.0 y posteriores. Reemplaza la opción `enableExposureLogging` en desuso. Para registrar exposiciones en su propio almacén de datos, consulte [Registrar exposiciones de Feature Flag en su propio almacén de datos][5]. |
-| `enableFlagEvaluationTracking` | `true` | Envíe telemetría de evaluación agregada. |
-| `enableRumFeatureFlagTracking` | `true` | Agregue evaluaciones de flags a los eventos de RUM cuando Browser RUM esté disponible. Habilitar esta opción puede aumentar el conteo de eventos facturados de RUM. |
+| `trackExposures` | `true` | Enviar eventos de exposición a la ingesta de exposiciones. Disponible en la versión 2.3.0 y posteriores. Reemplaza la opción obsoleta `enableExposureLogging`. Para registrar exposiciones en su propio almacén de datos, consulte [Registrar exposiciones de Feature Flag en su propio almacén de datos][5]. |
+| `enableFlagEvaluationTracking` | `true` | Enviar telemetría de evaluación agregada. |
+| `recordExposures` | `true` | Registrar evaluaciones a través de este proveedor como exposiciones. Establecer en `false` para evaluar sin registrar una exposición. Consulte [Registrar la exposición en una evaluación posterior][6]. |
+| `trackEvaluations` | `true` | Enviar eventos de evaluación de marcadores y evaluaciones de marcadores de RUM para este proveedor. Establecer en `false` para deshabilitar ambos para este proveedor. Consulte [Registrar la exposición en una evaluación posterior][6]. |
+| `enableRumFeatureFlagTracking` | `true` | Agregar evaluaciones de marcadores a los eventos RUM cuando Browser RUM esté disponible. Habilitar esta opción puede aumentar el conteo de eventos facturados de RUM. |
 | `flagEvaluationTrackingInterval` | `10000` ms | Intervalo de vaciado para la telemetría de evaluación. |
-| `initialFlagsConfiguration` | unset | Proporcione datos precalculados que coincidan con el contexto como alternativa si la obtención falla. Consulte [Datos de respaldo precalculados iniciales][3]. |
-| `flaggingProxy` | unset | Obtenga los flags a través de un proxy en lugar de `site`. |
-| `customHeaders` | unset | Agregue encabezados a las solicitudes de obtención de flags. |
-| `overwriteRequestHeaders` | `false` | Reemplace los encabezados de solicitud predeterminados con `customHeaders`. |
+| `initialFlagsConfiguration` | unset | Proporcionar datos precalculados que coincidan con el contexto como alternativa si falla la obtención. Consulte [Datos de respaldo precalculados iniciales][3]. |
+| `flaggingProxy` | unset | Obtener marcadores a través de un proxy en lugar de `site`. |
+| `customHeaders` | unset | Agregar encabezados a las solicitudes de obtención de marcadores. |
+| `overwriteRequestHeaders` | `false` | Reemplazar los encabezados de solicitud predeterminados con `customHeaders`. |
 
-`DatadogProvider` sigue siendo el proveedor de navegador recomendado para aplicaciones React. Para la entrega de configuración gestionada por la aplicación o la evaluación local de reglas cuando cambia el contexto, consulte [Evaluación basada en reglas del navegador][4]. Esta configuración avanzada requiere actualizar explícitamente la configuración y gestionar el ciclo de vida del seguimiento.
+`DatadogProvider` sigue siendo el proveedor de navegador recomendado para aplicaciones React. Para la entrega de configuración a cargo de la aplicación o la evaluación local de reglas ante cambios en el contexto, consulte [Evaluación basada en reglas del navegador][4]. Esta configuración avanzada requiere una actualización explícita de la configuración y la gestión del ciclo de vida del seguimiento.
 
 ## Pruebas {#testing}
 
-Puede probar en un entorno de prueba dedicado de Datadog con el `DatadogProvider` real o sustituirlo por el `TypedInMemoryProvider` de OpenFeature para controlar los valores de los flags directamente en el código de prueba. Esta sección muestra el enfoque en memoria, que mantiene las pruebas herméticas y sin conexión. `TypedInMemoryProvider` se exporta desde `@openfeature/web-sdk`; instálelo como una dependencia de desarrollo y regístrelo antes de renderizar los componentes bajo prueba:
+Puede realizar pruebas en un entorno de prueba dedicado de Datadog con el `DatadogProvider` real, o cambiarlo por el `TypedInMemoryProvider` de OpenFeature para controlar los valores de los marcadores directamente en el código de prueba. Esta sección muestra el enfoque en memoria, que mantiene las pruebas herméticas y sin conexión. `TypedInMemoryProvider` se exporta desde `@openfeature/web-sdk`; instálelo como una dependencia de desarrollo y regístrelo antes de renderizar los componentes bajo prueba:
 
 {{< code-block lang="javascript" >}}
 import { OpenFeature } from '@openfeature/react-sdk';
@@ -333,7 +335,7 @@ await OpenFeature.setProviderAndWait(new TypedInMemoryProvider({
 }));
 {{< /code-block >}}
 
-La estructura de los flags del Web SDK requiere `variants`, `defaultVariant` y `disabled`. Utilice `setProviderAndWait` (no `setProvider`) para evitar condiciones de carrera de Suspense cuando la prueba renderiza inmediatamente componentes controlados por flags. Para pruebas de componentes que montan un árbol de React, `@openfeature/react-sdk` también exporta un componente `OpenFeatureTestProvider` que envuelve a los hijos con un proveedor en memoria; consulte la [documentación del SDK de React de OpenFeature](https://openfeature.dev/docs/reference/technologies/client/web/react) para obtener más detalles.
+La estructura de los marcadores del SDK web requiere `variants`, `defaultVariant` y `disabled`. Utilice `setProviderAndWait` (no `setProvider`) para evitar condiciones de carrera de Suspense cuando la prueba renderice inmediatamente componentes condicionados por marcadores. Para pruebas de componentes que montan un árbol de React, `@openfeature/react-sdk` también exporta un componente `OpenFeatureTestProvider` que envuelve a los hijos con un proveedor en memoria; consulte la [documentación del SDK de React de OpenFeature](https://openfeature.dev/docs/reference/technologies/client/web/react) para obtener más detalles.
 
 ## Lecturas adicionales {#further-reading}
 
@@ -344,3 +346,4 @@ La estructura de los flags del Web SDK requiere `variants`, `defaultVariant` y `
 [3]: /es/feature_flags/client/javascript/#supply-initial-precomputed-fallback-data
 [4]: /es/feature_flags/implementation_patterns/browser_rules_based_evaluation/
 [5]: /es/feature_flags/guide/record_exposures_in_your_own_data_store/
+[6]: /es/feature_flags/client/javascript/#record-the-exposure-at-a-later-evaluation
