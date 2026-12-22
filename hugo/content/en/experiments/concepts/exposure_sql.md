@@ -86,7 +86,7 @@ For large exposure tables, use [SQL template variables][5] to push Datadog's dat
 
 ## Create experiments using Exposure SQL Models
 
-Flag discovery scans an Exposure SQL Model for distinct experiment and variant values to list in the feature flag selector. Flag discovery is on for new models unless your organization has arranged a different default with Datadog, and that default does not change existing models. Turning off flag discovery for a model skips its daily scan, the scan after you save it, and scans you start with {{< ui >}}Refresh List{{< /ui >}}, but does not affect experiment results or their update schedule. You can still enter the model's experiment IDs manually, as described in the following steps. When you turn flag discovery back on, it resumes from the last successful scan, or scans the model's available history if the model has never been scanned.
+The feature flag selector lists experiment IDs found by [flag discovery](#configure-flag-discovery). If an experiment ID isn't listed, for example because flag discovery is off for its model, enter it manually.
 
 To [create an experiment][4] with warehouse exposures:
 
