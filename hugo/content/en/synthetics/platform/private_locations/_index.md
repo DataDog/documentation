@@ -1037,7 +1037,7 @@ If you are using the [custom role feature][21], add your user to a custom role t
 
 ## Restrict access
 
-Use [granular access control][24] to limit who has access to your test based on roles, teams, or individual users:
+Use [granular access control][24] to limit who has access to your private location based on roles, teams, or individual users:
 
 1. Open the permissions section of the form.
 2. Click {{< ui >}}Edit Access{{< /ui >}}.

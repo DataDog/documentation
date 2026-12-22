@@ -53,6 +53,8 @@ Use the different principals to control access patterns in your organization and
 | [Sheets][21]                                     | {{< X >}}         | {{< X >}}         | {{< X >}}                           |
 | [Status Pages][28]                               | {{< X >}}         | {{< X >}}         | {{< X >}}                           |
 | [Synthetic downtimes][32]                        | {{< X >}}         | {{< X >}}         | {{< X >}}                           |
+| [Synthetic global variables][34]                 | {{< X >}}         | {{< X >}}         | {{< X >}}                           |
+| [Synthetic private locations][35]                | {{< X >}}         | {{< X >}}         | {{< X >}}                           |
 | [Synthetic tests][9]                             | {{< X >}}         | {{< X >}}         | {{< X >}}                           |
 | [Workflows][17]                                  | {{< X >}}         | {{< X >}}         | {{< X >}}                           |
 
@@ -96,3 +98,5 @@ A user with the `user_access_manage` permission can elevate their access to any 
 [31]: /feature_flags/concepts/permissions/#environment-permissions
 [32]: /synthetics/platform/downtime/#restrict-access
 [33]: /ai_gateway/access_control/#restrict-who-can-view-and-edit-gateway-resources
+[34]: /synthetics/platform/settings/#restrict-access
+[35]: /synthetics/platform/private_locations/#restrict-access

@@ -235,17 +235,18 @@ For more information about TOTP-based MFA in a browser test, see [TOTPs For Mult
 
 To complete a user journey with a passkey in your Synthetics tests, create a Virtual Authenticator global variable. This global variable is used to generate and store passkeys for all your Synthetics browser tests. For more information, see [Using passkeys In Browser Tests][1].
 
-1. Navigate to the {{< ui >}}Global Variables{{< /ui >}} tab in [{{< ui >}}Synthetic Monitoring & Continuous Testing{{< /ui >}} > {{< ui >}}Settings{{< /ui >}}][1] and click {{< ui >}}\+ New Global Variable{{< /ui >}}.
+1. Navigate to the {{< ui >}}Global Variables{{< /ui >}} tab in [{{< ui >}}Synthetic Monitoring & Continuous Testing{{< /ui >}} > {{< ui >}}Settings{{< /ui >}}][3] and click {{< ui >}}\+ New Global Variable{{< /ui >}}.
 
 1. In the {{< ui >}}Choose variable type{{< /ui >}} section, select {{< ui >}}Virtual Authenticator{{< /ui >}}.
 2. In the {{< ui >}}Specify variable details{{< /ui >}} section, enter a {{< ui >}}Variable Name{{< /ui >}}. Your variable name can only use uppercase letters, numbers, and underscores.
 3. Optionally, enter a {{< ui >}}Description{{< /ui >}}, and select {{< ui >}}Tags{{< /ui >}} to associate with your variable. Datadog then creates a virtual authenticator used to generate and store your passkeys.
-4. In the {{< ui >}}Permissions settings{{< /ui >}} section, restrict access to your variable based on roles in your organization. For more information about roles, see the [RBAC documentation][2].
+4. In the {{< ui >}}Permissions settings{{< /ui >}} section, restrict access to your variable based on roles, teams, or users in your organization. For more information, see [Granular Access Control][2].
 
 {{< img src="synthetics/guide/browser-tests-passkeys/new-variable-virtual-authenticator.png" alt="Create a Virtual Authenticator" style="width:80%;" >}}
 
 [1]: /synthetics/guide/browser-tests-passkeys
-[2]: /account_management/rbac/?tab=datadogapplication#custom-roles
+[2]: /account_management/rbac/granular_access
+[3]: https://app.datadoghq.com/synthetics/settings/variables
 {{% /tab %}}
 {{< /tabs >}}
 
@@ -262,7 +263,7 @@ If you are using the [custom role feature][12], add your user to any custom role
 
 ### Restrict access
 
-Use [granular access control][22] to limit who has access to your test based on roles, teams, or individual users:
+Use [granular access control][22] to limit who has access to your global variable based on roles, teams, or individual users:
 
 1. Open the permissions section of the form.
 2. Click {{< ui >}}Edit Access{{< /ui >}}.
@@ -273,7 +274,7 @@ Use [granular access control][22] to limit who has access to your test based on 
 6. Select the level of access you want to associate with each of them.
 7. Click {{< ui >}}Done{{< /ui >}}.
 
-<div class="alert alert-info">You can view results from a Private Location even without Viewer access to that Private Location.</div>
+<div class="alert alert-info">You can view results from a test that uses a global variable even without Viewer access to that global variable.</div>
 
 | Access level | View GV value | View GV metadata | Use GV in test | Edit GV value/metadata  |
 | ------------ | --------------| ---------------- | -------------- | ----------------------- |
