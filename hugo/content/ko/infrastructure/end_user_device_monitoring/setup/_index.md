@@ -11,9 +11,9 @@ title: End User Device Monitoring 설정하기
 ## 지원 플랫폼 {#supported-platforms}
 
 - Windows 10 이상
-- macOS 11 이상
+- macOS 13 이상
 
-## 권한 {#permissions}
+## Permissions {#permissions}
 
 다음 권한은 End User Device Monitoring에 대한 액세스를 제어합니다.
 

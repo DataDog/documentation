@@ -32,7 +32,7 @@ Par défaut, le SDK Datadog extrait et injecte les en-têtes de traçage distrib
 - [W3C Trace Context][2]
 - [Baggage][10]
 
-Cette configuration par défaut maximise la compatibilité avec les anciennes versions des SDK et des produits Datadog tout en permettant l'interopérabilité avec d'autres systèmes de traçage distribué comme OpenTelemetry.
+Cette configuration par défaut maximise la compatibilité avec les anciennes versions du SDK Datadog et les anciens produits Datadog tout en permettant l'interopérabilité avec d'autres systèmes de traçage distribué comme OpenTelemetry.
 
 ## Personnaliser la propagation du contexte de trace {#customize-trace-context-propagation}
 
@@ -46,14 +46,14 @@ Utilisez les variables d'environnement suivantes pour configurer les formats de 
 `DD_TRACE_PROPAGATION_STYLE`
 : Spécifie les formats de propagation du contexte de trace pour l'extraction et l'injection dans une liste séparée par des virgules. Peut être remplacé par des configurations spécifiques à l'extraction ou à l'injection.<br>
 **Par défaut**: `datadog,tracecontext,baggage` <br>
-**Remarque**: Avec plusieurs formats de contexte de trace, l'extraction suit l'ordre spécifié (par exemple, `datadog,tracecontext` vérifie d'abord les en-têtes Datadog). Le premier contexte valide poursuit la trace ; les contextes valides supplémentaires deviennent des liens de span. Lorsque `baggage` est inclus, il est ajouté au contexte existant en tant que [baggage](#baggage).
+**Remarque**: Avec plusieurs formats de contexte de trace, l'extraction suit l'ordre spécifié (par exemple, `datadog,tracecontext` vérifie d'abord les en-têtes Datadog). Le premier contexte valide poursuit la trace ; les contextes valides supplémentaires deviennent des liens de span. Lorsque `baggage` est inclus, il est ajouté en tant que [baggage](#baggage) au contexte existant.
 
 `OTEL_PROPAGATORS`
-: Spécifie les formats de propagation du contexte de trace pour l'extraction et l'injection (liste séparée par des virgules). Priorité la plus basse ; ignoré si une autre variable d'environnement de propagation du contexte de trace Datadog est définie.<br>
-**Remarque**: Utilisez cette configuration uniquement lors de la migration d'une application du SDK OpenTelemetry vers le SDK Datadog. Pour plus d'informations sur cette configuration et d'autres variables d'environnement OpenTelemetry, consultez [Utilisation des variables d'environnement OpenTelemetry avec les SDK Datadog][9].
+: Spécifie les formats de propagation du contexte de trace pour l'extraction et l'injection (liste séparée par des virgules). Priorité la plus faible ; cette variable est ignorée si une autre variable d'environnement Datadog de propagation du contexte de trace est définie.<br>
+**Remarque**: N'utilisez cette configuration que lors de la migration d'une application du SDK OpenTelemetry vers le SDK Datadog. Pour plus d'informations sur cette configuration et d'autres variables d'environnement OpenTelemetry, consultez [Utilisation des variables d'environnement OpenTelemetry avec les SDK Datadog][9].
 
 `DD_TRACE_PROPAGATION_BEHAVIOR_EXTRACT`
-: Spécifie comment les en-têtes de traçage distribué entrants doivent être gérés au niveau du service. Les valeurs acceptées sont :<br>
+: Spécifie comment les en-têtes de traçage distribué entrants doivent être gérés au niveau du service. Les valeurs acceptées sont : <br>
 `continue` : Le SDK poursuivra la trace distribuée si les en-têtes de traçage distribué entrants représentent un contexte de trace valide.<br>
 `restart` : Le SDK démarrera toujours une nouvelle trace. Si les en-têtes de traçage distribué entrants représentent un contexte de trace valide, ce contexte de trace sera représenté sous forme de lien de span sur les spans d'entrée de service (par opposition au span parent dans la configuration `continue`).<br>
 `ignore` : Le SDK démarrera toujours une nouvelle trace et tous les en-têtes de traçage distribué entrants seront ignorés.<br>
@@ -80,7 +80,7 @@ Le SDK Datadog prend en charge les formats de contexte de trace suivants :
 | [B3 Single][3]         | _Valeur dépendante du langage_ |
 | [B3 Multi][4]          | `b3multi`                  |
 | [Baggage][10]          | `baggage`<sup>*</sup>       |
-| [None][5]              | `none`                     |
+| [Aucun][5]              | `none`                     |
 
 <sup>*</sup> **Remarque** : `baggage` n'est pas pris en charge en Rust.
 
@@ -103,12 +103,14 @@ Le SDK Java Datadog prend en charge les formats de contexte de trace suivants, y
 | [B3 Multi][4]          | `b3multi`           |
 |                        | `b3` (obsolète)   |
 | [Baggage][7]          | `baggage`           |
-| [AWS X-Ray][5]         | `xray`              |
-| [None][6]              | `none`              |
+| [AWS X-Ray][5]         | `xray`<sup>*</sup>  |
+| [Aucun][6]              | `none`              |
+
+<sup>*</sup> **Remarque** : Le SDK Java extrait un en-tête `X-Amzn-Trace-Id` uniquement s'il utilise le format injecté par le SDK. Dans ce format, l'ID de trace `Root` comporte huit zéros après l'horodatage, suivis de l'ID de trace Datadog (par exemple, `Root=1-5759e988-00000000e1be46a994272793`). Le SDK ignore les ID de trace générés par les services AWS, tels que la valeur `Root` qu'un Application Load Balancer ajoute à une requête. Pour stocker un en-tête généré par AWS en tant que tag de span, ajoutez `X-Amzn-Trace-Id` à [`DD_TRACE_HEADER_TAGS`][8]. Le tag ne connecte pas la trace AWS à la trace Datadog.
 
 ### Configuration supplémentaire {#additional-configuration}
 
-En plus de la configuration des variables d'environnement, vous pouvez également mettre à jour les propagateurs en utilisant la configuration des propriétés système :
+En plus de la configuration par variable d'environnement, vous pouvez également mettre à jour les propagateurs en utilisant la configuration des propriétés système :
 - `-Ddd.trace.propagation.style=datadog,b3multi`
 - `-Dotel.propagators=datadog,b3multi`
 - `-Ddd.trace.propagation.style.inject=datadog,b3multi`
@@ -121,6 +123,7 @@ En plus de la configuration des variables d'environnement, vous pouvez égalemen
 [5]: https://docs.aws.amazon.com/xray/latest/devguide/xray-concepts.html#xray-concepts-tracingheader
 [6]: #none-format
 [7]: https://www.w3.org/TR/baggage/
+[8]: /fr/tracing/configure_data_security/#collect-headers
 
 {{% /tab %}}
 
@@ -128,7 +131,7 @@ En plus de la configuration des variables d'environnement, vous pouvez égalemen
 
 ### Formats pris en charge {#supported-formats-2}
 
-Le SDK Python Datadog prend en charge les formats de contexte de trace suivants, y compris les valeurs de configuration obsolètes :
+Le SDK Python de Datadog prend en charge les formats de contexte de trace suivants, y compris les valeurs de configuration obsolètes :
 
 | Format                 | Valeur de configuration             |
 |------------------------|---------------------------------|
@@ -138,7 +141,7 @@ Le SDK Python Datadog prend en charge les formats de contexte de trace suivants,
 | [B3 Single][3]         | `b3`                            |
 |                        | `b3 single header` (supprimé dans la v3.0) |
 | [B3 Multi][4]          | `b3multi`                       |
-| [None][5]              | `none`                          |
+| [Aucun][5]              | `none`                          |
 
 [1]: #datadog-format
 [2]: https://www.w3.org/TR/trace-context/
@@ -153,12 +156,12 @@ Le SDK Python Datadog prend en charge les formats de contexte de trace suivants,
 
 ### Formats pris en charge {#supported-formats-3}
 
-Le SDK Ruby Datadog prend en charge les formats de contexte de trace suivants, y compris les valeurs de configuration obsolètes :
+Le SDK Ruby de Datadog prend en charge les formats de contexte de trace suivants, y compris les valeurs de configuration obsolètes :
 
 | Format                 | Valeur de configuration |
 |------------------------|---------------------|
 | [Datadog][1]           | `datadog`           |
-| [W3C Trace Context][2] | `tracecontext`      |
+| [Contexte de trace W3C][2] | `tracecontext`      |
 | [Baggage][6]          | `baggage`           |
 | [B3 Single][3]         | `b3`                |
 | [B3 Multi][4]          | `b3multi`           |
@@ -191,12 +194,12 @@ end
 
 ### Formats pris en charge {#supported-formats-4}
 
-Le SDK Go de Datadog prend en charge les formats de contexte de trace suivants, y compris les valeurs de configuration obsolètes :
+Le SDK Datadog Go prend en charge les formats de contexte de trace suivants, y compris les valeurs de configuration obsolètes :
 
 | Format                 | Valeur de configuration |
 |------------------------|---------------------|
 | [Datadog][1]           | `datadog`           |
-| [W3C Trace Context][2] | `tracecontext`      |
+| [Contexte de trace W3C][2] | `tracecontext`      |
 | [Baggage][6]          | `baggage`           |
 | [B3 Single][3]         | `B3 single header`  |
 | [B3 Multi][4]          | `b3multi`           |
@@ -216,12 +219,12 @@ Le SDK Go de Datadog prend en charge les formats de contexte de trace suivants, 
 
 ### Formats pris en charge {#supported-formats-5}
 
-Le SDK Node.js de Datadog prend en charge les formats de contexte de trace suivants, y compris les valeurs de configuration obsolètes :
+Le SDK Datadog Node.js prend en charge les formats de contexte de trace suivants, y compris les valeurs de configuration obsolètes :
 
 | Format                 | Valeur de configuration |
 |------------------------|---------------------|
 | [Datadog][1]           | `datadog`           |
-| [W3C Trace Context][2] | `tracecontext`      |
+| [Contexte de trace W3C][2] | `tracecontext`      |
 | [Baggage][6]          | `baggage`           |
 | [B3 Single][3]         | `B3 single header`  |
 | [B3 Multi][4]          | `b3multi`           |
@@ -241,12 +244,12 @@ Le SDK Node.js de Datadog prend en charge les formats de contexte de trace suiva
 
 ### Formats pris en charge {#supported-formats-6}
 
-Le SDK PHP de Datadog prend en charge les formats de contexte de trace suivants, y compris les valeurs de configuration obsolètes :
+Le SDK Datadog PHP prend en charge les formats de contexte de trace suivants, y compris les valeurs de configuration obsolètes :
 
 | Format                 | Valeur de configuration |
 |------------------------|---------------------|
 | [Datadog][1]           | `datadog`           |
-| [W3C Trace Context][2] | `tracecontext`      |
+| [Contexte de trace W3C][2] | `tracecontext`      |
 | [Baggage][6]          | `baggage`           |
 | [B3 Single][3]         | `B3 single header`  |
 | [B3 Multi][4]          | `b3multi`           |
@@ -255,11 +258,11 @@ Le SDK PHP de Datadog prend en charge les formats de contexte de trace suivants,
 
 ### Cas d'utilisation supplémentaires {#additional-use-cases}
 
-Les cas d'utilisation suivants sont spécifiques au SDK PHP de Datadog :
+Les cas d'utilisation suivants sont spécifiques au SDK Datadog PHP :
 
-{{% collapse-content title="Tracing distribué au lancement d'un script PHP" level="h4" %}}
+{{% collapse-content title="Traçage distribué au lancement d'un script PHP" level="h4" %}}
 
-Lorsqu'un nouveau script PHP est lancé, le SDK Datadog vérifie automatiquement la présence d'en-têtes Datadog pour le tracing distribué :
+Lorsqu'un nouveau script PHP est lancé, le SDK Datadog vérifie automatiquement la présence d'en-têtes Datadog pour le traçage distribué :
 - `x-datadog-trace-id` (variable d'environnement : `HTTP_X_DATADOG_TRACE_ID`)
 - `x-datadog-parent-id` (variable d'environnement : `HTTP_X_DATADOG_PARENT_ID`)
 - `x-datadog-origin` (variable d'environnement : `HTTP_X_DATADOG_ORIGIN`)
@@ -267,9 +270,9 @@ Lorsqu'un nouveau script PHP est lancé, le SDK Datadog vérifie automatiquement
 
 {{% /collapse-content %}}
 
-{{% collapse-content title="Définition manuelle du contexte de tracing distribué" level="h4" %}}
+{{% collapse-content title="Définition manuelle du contexte de traçage distribué" level="h4" %}}
 
-Pour définir manuellement des informations de tracing dans un script CLI pour des traces nouvelles ou existantes, utilisez la fonction `DDTrace\set_distributed_tracing_context(string $trace_id, string $parent_id, ?string $origin = null, ?array $tags = null)`.
+Pour définir manuellement des informations de traçage dans un script CLI pour des traces nouvelles ou existantes, utilisez la fonction `DDTrace\set_distributed_tracing_context(string $trace_id, string $parent_id, ?string $origin = null, ?array $tags = null)`.
 
 ```php
 <?php
@@ -286,7 +289,7 @@ function processIncomingQueueMessage($message) {
 );
 ```
 
-À partir de la version **0.87.0**, si les en-têtes bruts sont disponibles, utilisez la fonction `DDTrace\consume_distributed_tracing_headers(array|callable $headersOrCallback)`. **Remarque** : les noms des en-têtes doivent être en minuscules.
+Pour la version **0.87.0** et ultérieure, si les en-têtes bruts sont disponibles, utilisez la fonction `DDTrace\consume_distributed_tracing_headers(array|callable $headersOrCallback)`. **Remarque** : Les noms d'en-tête doivent être en minuscules.
 
 ```php
 $headers = [
@@ -311,7 +314,7 @@ L'argument optionnel de cette fonction accepte un tableau de noms de styles d'in
 
 {{% collapse-content title="RabbitMQ" level="h4" %}}
 
-Le SDK PHP prend en charge le tracing automatique de la bibliothèque `php-amqplib/php-amqplib` (version 0.87.0+). Cependant, dans certains cas, votre trace distribuée peut être déconnectée. Par exemple, lors de la lecture de messages à partir d'une file d'attente distribuée à l'aide de la méthode `basic_get` en dehors d'une trace existante, vous devez ajouter une trace personnalisée autour de l'appel `basic_get` et du traitement de message correspondant :
+Le SDK PHP prend en charge le traçage automatique de la bibliothèque `php-amqplib/php-amqplib` (version 0.87.0+). Cependant, dans certains cas, votre trace distribuée peut être déconnectée. Par exemple, lors de la lecture de messages depuis une file d'attente distribuée à l'aide de la méthode `basic_get` en dehors d'une trace existante, vous devez ajouter une trace personnalisée autour de l'appel `basic_get` et du traitement des messages correspondants :
 
 ```php
 // Create a surrounding trace
@@ -331,7 +334,7 @@ if ($msg) {
 \DDTrace\close_span();
 ```
 
-La création d'une trace englobant votre logique de consommation et de traitement garantit l'observabilité de votre file d'attente distribuée.
+La création de cette trace entourant votre logique de consommation et de traitement garantit l'observabilité de votre file d'attente distribuée.
 
 {{% /collapse-content %}}
 
@@ -353,7 +356,7 @@ Le SDK C++ de Datadog prend en charge les formats de contexte de trace suivants,
 | Format                 | Valeur de configuration |
 |------------------------|---------------------|
 | [Datadog][1]           | `datadog`           |
-| [W3C Trace Context][2] | `tracecontext`      |
+| [Contexte de trace W3C][2] | `tracecontext`      |
 | [Baggage][6]          | `baggage`           |
 | [B3 Multi][4]          | `b3`                |
 |                        | `b3multi`           |
@@ -447,7 +450,7 @@ void handle_http_request(const Request& request, datadog::tracing::Tracer& trace
 ```
 {{% /collapse-content %}}
 
-{{% collapse-content title="Injecter manuellement un contexte pour le traçage distribué" level="h4" %}}
+{{% collapse-content title="Injecter manuellement le contexte pour le traçage distribué" level="h4" %}}
 
 Pour injecter un contexte de propagation, implémentez l'interface `DictWriter` et appelez `Span::inject` sur une instance de span :
 
@@ -498,12 +501,12 @@ void handle_http_request(const Request& request, dd::Tracer& tracer) {
 
 ### Formats pris en charge {#supported-formats-8}
 
-Le SDK .NET de Datadog prend en charge les formats de contexte de trace suivants, y compris les valeurs de configuration obsolètes :
+Le SDK .NET Datadog prend en charge les formats de contexte de trace suivants, y compris les valeurs de configuration obsolètes :
 
 | Format                 | Valeur de configuration           |
 |------------------------|-------------------------------|
 | [Datadog][1]           | `datadog`                     |
-| [W3C Trace Context][2] | `tracecontext`                |
+| [Contexte de trace W3C][2] | `tracecontext`                |
 | [Baggage][9]          | `baggage`                     |
 |                        | `W3C` (obsolète)            |
 | [B3 Single][3]         | `B3 single header`            |
@@ -514,18 +517,18 @@ Le SDK .NET de Datadog prend en charge les formats de contexte de trace suivants
 
 ### Cas d'utilisation supplémentaires {#additional-use-cases-2}
 
-{{% collapse-content title="Valeurs par défaut de la configuration antérieure" level="h4" %}}
+{{% collapse-content title="Anciennes valeurs par défaut de configuration" level="h4" %}}
 
-- À partir de la version [2.48.0][6], le style de propagation par défaut est `datadog, tracecontext`. Cela signifie que les en-têtes Datadog sont utilisés en premier, suivis par W3C Trace Context.
-- Avant la version 2.48.0, l'ordre était `tracecontext, Datadog` pour la propagation lors de l'extraction comme de l'injection.
+- Depuis la version [2.48.0][6], le style de propagation par défaut est `datadog, tracecontext`. Cela signifie que les en-têtes Datadog sont utilisés en premier, suivis du contexte de trace W3C.
+- Avant la version 2.48.0, l'ordre était `tracecontext, Datadog` pour la propagation, tant par extraction que par injection.
 - Avant la version [2.22.0][7], seul le style d'injection `Datadog` était activé.
-- À partir de la version [2.42.0][8], lorsque plusieurs extracteurs sont spécifiés, la configuration `DD_TRACE_PROPAGATION_EXTRACT_FIRST=true` précise si l'extraction de contexte doit s'arrêter immédiatement après la détection du premier `tracecontext` valide. La valeur par défaut est `false`.
+- Depuis la version [2.42.0][8], lorsque plusieurs extracteurs sont spécifiés, la configuration `DD_TRACE_PROPAGATION_EXTRACT_FIRST=true` précise si l'extraction de contexte doit s'arrêter immédiatement après la détection du premier `tracecontext` valide. La valeur par défaut est `false`.
 
 {{% /collapse-content %}}
 
 {{% collapse-content title="Traçage distribué avec des files d'attente de messages" level="h4" %}}
 
-Dans la plupart des cas, l'extraction et l'injection d'en-têtes sont automatiques. Cependant, il existe des cas connus où votre trace distribuée peut être déconnectée. Par exemple, lors de la lecture de messages à partir d'une file d'attente distribuée, certaines bibliothèques peuvent perdre le contexte de span. Cela se produit également si vous définissez `DD_TRACE_KAFKA_CREATE_CONSUMER_SCOPE_ENABLED` sur `false` lors de la consommation de messages Kafka. Dans ces cas, vous pouvez ajouter une trace personnalisée en utilisant le code suivant :
+Dans la plupart des cas, l'extraction et l'injection d'en-têtes sont automatiques. Cependant, il existe certains cas connus où votre trace distribuée peut être déconnectée. Par exemple, lors de la lecture de messages à partir d'une file d'attente distribuée, certaines bibliothèques peuvent perdre le contexte de span. Cela se produit également si vous définissez `DD_TRACE_KAFKA_CREATE_CONSUMER_SCOPE_ENABLED` sur `false` lors de la consommation de messages Kafka. Dans ces cas, vous pouvez ajouter une trace personnalisée à l'aide du code suivant :
 
 ```csharp
 var spanContextExtractor = new SpanContextExtractor();
@@ -534,7 +537,7 @@ var spanCreationSettings = new SpanCreationSettings() { Parent = parentContext }
 using var scope = Tracer.Instance.StartActive("operation", spanCreationSettings);
 ```
 
-Fournissez la méthode `GetHeaderValues`. La façon dont cette méthode est implémentée dépend de la structure qui porte `SpanContext`.
+Fournissez la méthode `GetHeaderValues`. La façon dont cette méthode est implémentée dépend de la structure qui transporte `SpanContext`.
 
 Voici quelques exemples :
 
@@ -590,7 +593,7 @@ public static IEnumerable<string> GetHeaderValues(IDictionary<string, MessageAtt
 }
 ```
 
-Lorsque vous utilisez l'API `SpanContextExtractor` pour tracer les spans de consommateur Kafka, définissez `DD_TRACE_KAFKA_CREATE_CONSUMER_SCOPE_ENABLED` sur `false`. Cela garantit que le span de consommateur est correctement fermé immédiatement après la consommation du message depuis le topic, et que les métadonnées (telles que `partition` et `offset`) sont enregistrées correctement. Les spans créés à partir de messages Kafka à l'aide de l'API `SpanContextExtractor` sont des spans enfants du span de producteur et des spans frères du span de consommateur.
+Lorsque vous utilisez l'API `SpanContextExtractor` pour tracer les spans de consommateur Kafka, définissez `DD_TRACE_KAFKA_CREATE_CONSUMER_SCOPE_ENABLED` sur `false`. Cela garantit que le span consommateur est correctement fermé immédiatement après la consommation du message depuis le topic, et que les métadonnées (telles que `partition` et `offset`) sont enregistrées correctement. Les spans créés à partir de messages Kafka à l'aide de l'API `SpanContextExtractor` sont des spans enfants du span producteur et des spans frères du span consommateur.
 
 Si vous devez propager manuellement le contexte de trace (pour les bibliothèques qui ne sont pas instrumentées automatiquement, comme le client WCF), vous pouvez utiliser l'API `SpanContextInjection`. Voici un exemple pour WCF où `this` est le client WCF :
 
@@ -626,7 +629,7 @@ void SetHeaderValues(MessageHeaders headers, string name, string value)
 
 {{% tab "Rust" %}}
 
-<div class="alert alert-info">Le SDK Datadog pour Rust est en version préliminaire.</div>
+<div class="alert alert-info">Le SDK Datadog pour Rust est en préversion.</div>
 
 Le SDK Datadog pour Rust est basé sur le SDK OpenTelemetry (OTel).
 
@@ -637,7 +640,7 @@ La propagation du contexte de trace est gérée par le SDK OTel, qui est configu
 | Format | Valeur de configuration |
 |---|---|
 | [Datadog][1] | `datadog` |
-| [W3C Trace Context][2] | `tracecontext` |
+| [Contexte de trace W3C][2] | `tracecontext` |
 
 ### Configuration {#configuration}
 
@@ -670,9 +673,9 @@ http-body-util = "0.1"
 
 <div class="alert alert-danger">Utilisez la même version de crate pour <code>opentelemetry-http</code> que pour le reste de vos dépendances OpenTelemetry afin d'éviter les conflits de version.</div>
 
-### Injection de contexte (côté client) {#injecting-context-client-side}
+### Injection du contexte (côté client) {#injecting-context-client-side}
 
-Lors de l'exécution d'une requête HTTP (par exemple, avec `hyper` 1.0), injectez le contexte de span actuel dans les en-têtes de requête en utilisant `HeaderInjector`.
+Lors de l'exécution d'une requête HTTP (par exemple, avec `hyper` 1.0), injectez le contexte de span actuel dans les en-têtes de la requête en utilisant `HeaderInjector`.
 
 ```rust
 use opentelemetry::{global, Context};
@@ -695,11 +698,11 @@ fn build_outbound_request(url: &str) -> http::Result<Request<Empty<Bytes>>> {
 }
 ```
 
-### Extraction de contexte (côté serveur) {#extracting-context-server-side}
+### Extraction du contexte (côté serveur) {#extracting-context-server-side}
 
 Lors de la réception d'une requête HTTP, extrayez le contexte de trace des en-têtes en utilisant `HeaderExtractor`.
 
-Lorsque vous utilisez des environnements d'exécution asynchrones (comme Tokio), vous devez attacher le contexte extrait au future afin qu'il se propage correctement dans la chaîne des tâches asynchrones.
+Lorsque vous utilisez des environnements d'exécution asynchrones (comme Tokio), vous devez associer le contexte extrait au future afin qu'il se propage correctement dans la chaîne de tâches asynchrones.
 
 ```rust
 use opentelemetry::{
@@ -769,7 +772,7 @@ Lorsque le SDK Datadog est configuré avec le format Datadog pour l'extraction o
 : Spécifie le span-id de 64 bits du span actuel, au format décimal.
 
 `x-datadog-origin`
-: Spécifie le produit Datadog qui a initié la trace, tel que [Real User Monitoring][7] ou [Synthetic Monitoring][8]. Si cet en-tête est présent, la valeur doit être l'une des suivantes : : `rum`, `synthetics`, `synthetics-browser`.
+: Spécifie le produit Datadog à l'origine de la trace, tel que [Real User Monitoring][7] ou [Synthetic Monitoring][8]. Si cet en-tête est présent, la valeur doit être l'une des suivantes : : `rum`, `synthetics`, `synthetics-browser`.
 
 `x-datadog-sampling-priority`
 : Spécifie, sous forme d'entier au format décimal, la décision d'échantillonnage prise pour le span représenté.
@@ -779,17 +782,17 @@ Lorsque le SDK Datadog est configuré avec le format Datadog pour l'extraction o
 
 ### Format None {#none-format}
 
-Lorsque le SDK Datadog est configuré avec le format None pour l'extraction ou l'injection (voire les deux), le SDK Datadog n'interagit _pas_ avec les en-têtes de requête, ce qui signifie que l'opération de propagation de contexte correspondante ne fait rien.
+Lorsque le SDK Datadog est configuré avec le format None pour l'extraction ou l'injection (voire les deux), le SDK Datadog _n'interagit pas_ avec les en-têtes de requête, ce qui signifie que l'opération de propagation de contexte correspondante ne fait rien.
 
 ### Baggage {#baggage}
 
 Par défaut, le Baggage est automatiquement propagé via une requête distribuée en utilisant les [en-têtes compatibles W3C][10] d'OpenTelemetry. Pour désactiver le baggage, définissez [DD_TRACE_PROPAGATION_STYLE][12] sur `datadog,tracecontext`.
 
-#### Ajout du baggage sous forme de tags de span {#adding-baggage-as-span-tags}
+#### Ajout du baggage en tant que tags de span {#adding-baggage-as-span-tags}
 
-Par défaut, `user.id,session.id,account.id`les clés de baggage sont ajoutées sous forme de tags de span. Pour personnaliser cette configuration, consultez [Configuration de la propagation du contexte][13]. Les clés de baggage spécifiées sont automatiquement ajoutées sous forme de tags de span `baggage.<key>` (par exemple, `baggage.user.id`).
+Par défaut, les `user.id,session.id,account.id` clés de baggage sont ajoutées en tant que tags de span. Pour personnaliser cette configuration, consultez [Configuration de la propagation de contexte][13]. Les clés de baggage spécifiées sont automatiquement ajoutées en tant que tags de span `baggage.<key>` (par exemple, `baggage.user.id`).
 
-La prise en charge du baggage sous forme de tags de span a été introduite dans les versions suivantes :
+La prise en charge du baggage en tant que tags de span a été introduite dans les versions suivantes :
 
 | Langage  | Version minimale du SDK                         |
 |-----------|---------------------------------------------|
@@ -800,7 +803,7 @@ La prise en charge du baggage sous forme de tags de span a été introduite dans
 | .NET      | 3.23.0                                      |
 | Node      | 5.54.0                                      |
 | PHP       | 1.10.0                                      |
-| C++/Proxy | 1.9.0 (Nginx). Autres proxys non pris en charge. |
+| C++/Proxy | 1.9.0 (Nginx). Les autres proxys ne sont pas pris en charge. |
 | Rust      | Non pris en charge                               |
 
 ## Pour aller plus loin {#further-reading}

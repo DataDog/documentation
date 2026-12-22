@@ -61,7 +61,7 @@ LiteLLM Proxy 통합은 프록시 구성에서 설정한 각 모드의 트래픽
 
 보호하려는 각 Strands 에이전트에 Amazon Strands 통합을 사용하여 에이전트의 모든 모델 호출과 도구 호출이 평가를 위해 AI Guard로 전달되도록 합니다.
 
-**시작하기 전에**: [전제 조건 확인][3]과 [API 및 애플리케이션 키 생성][4]을 수행하고 애플리케이션에 [지원되는 Datadog SDK 버전](#supported-frameworks-and-libraries)을 설치합니다.
+**시작하기 전**: [필수 구성 요소 확인][3], [API 및 애플리케이션 키 생성][4]을 수행하고 애플리케이션에 [지원되는 Datadog SDK 버전](#supported-frameworks-and-libraries)을 설치합니다.
 
 1. 애플리케이션 환경에 다음 환경 변수를 설정합니다.
 
@@ -69,8 +69,8 @@ LiteLLM Proxy 통합은 프록시 구성에서 설정한 각 모드의 트래픽
    | --- | --- |
    | `DD_AI_GUARD_ENABLED` | `true`. 이 값이 없으면 AI Guard 스팬에 평가된 메시지가 포함되지 않습니다. |
    | `DD_API_KEY` | Datadog API 키입니다. |
-   | `DD_APP_KEY` | `ai_guard_evaluate` 범위가 있는 애플리케이션 키입니다. |
-   | `DD_SERVICE` | 에이전트가 APM에 보고하는 서비스 이름입니다. |
+   | `DD_APP_KEY` | `ai_guard_evaluate` 범위가 있는 애플리케이션 키 |
+   | `DD_SERVICE` | 에이전트가 APM에 보고하는 서비스 이름 |
    | `DD_ENV` | 환경 이름입니다. |
 
 1. 애플리케이션 코드에서 생성하는 각 Strands 에이전트에 AI Guard 플러그인을 추가합니다.
@@ -91,7 +91,7 @@ LiteLLM Proxy 통합은 프록시 구성에서 설정한 각 모드의 트래픽
    - `detailed_error=True`: 차단된 메시지에 AI Guard의 판단 사유를 추가합니다. 기본값: `False`.
    - `raise_error_on_tool_calls=True`: 도구 호출을 취소하거나 도구 결과를 대체하는 대신 차단된 도구 호출에 대해 `AIGuardAbortError`를 발생시킵니다. 기본값: `False`.
 
-**다음 단계** [AI Guard 스팬에 대한 보존 필터를 생성][5]하고 필요시 [AI Guard 스팬에 대한 액세스를 제한][6]한 다음 [설정을 확인][7]합니다.
+**다음 단계** 선택적으로 [AI Guard 스팬에 대한 액세스를 제한][6]한 다음, [설정을 확인][7]합니다.
 
 ## LiteLLM Proxy 통합 사용 {#litellm-proxy}
 
@@ -138,13 +138,12 @@ LiteLLM Proxy 통합은 프록시 구성에서 설정한 각 모드의 트래픽
 
 LiteLLM Proxy 가드레일에 대한 자세한 내용은 [LiteLLM 사용자 지정 가드레일 문서][8]를 참조하세요.
 
-**다음 단계** [AI Guard 스팬에 대한 보존 필터를 생성][5]하고 필요시 [AI Guard 스팬에 대한 액세스를 제한][6]한 다음 [설정을 확인][7]합니다.
+**다음 단계** 선택적으로 [AI Guard 스팬에 대한 액세스를 제한][6]한 다음, [설정을 확인][7]합니다.
 
 [1]: /ko/security/ai_guard/setup/automatic_integrations/
 [2]: /ko/security/ai_guard/setup/sdk/
 [3]: /ko/security/ai_guard/setup/#prerequisites
 [4]: /ko/security/ai_guard/setup/#create-keys
-[5]: /ko/security/ai_guard/setup/#retention-filter
 [6]: /ko/security/ai_guard/setup/#limit-access
 [7]: /ko/security/ai_guard/setup/#verify
 [8]: https://docs.litellm.ai/docs/proxy/guardrails/custom_guardrail

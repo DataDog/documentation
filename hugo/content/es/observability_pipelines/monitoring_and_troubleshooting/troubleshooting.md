@@ -127,41 +127,47 @@ Si habilitó el [almacenamiento en búfer de disco][24] para los destinos y visu
 
 Datadog recomienda mantener la configuración predeterminada `podManagementPolicy: Parallel` del StatefulSet del Worker incluso cuando vea este error. Cambiar a `OrderedReady` reduce la frecuencia con la que aparece el error, pero impide que el StatefulSet escale mientras las réplicas en terminación finalizan su apagado ordenado. Esto ralentiza la respuesta de su canalización ante un aumento repentino de eventos.
 
+### El escritor del búfer de disco ha encontrado un error irrecuperable {#disk-buffer-writer-has-encountered-an-unrecoverable-error}
+
+Si los registros del Worker muestran `Disk buffer writer has encountered an unrecoverable error` y el pod finalmente entra en `CrashLoopBackOff`, el volumen que almacena el [búfer de disco][24] se quedó sin espacio. Cuando el volumen está lleno, las escrituras parciales corrompen el búfer y el Worker intenta recuperarse repetidamente. La recuperación requiere eliminar manualmente el PVC, lo cual descarta todos los eventos almacenados en búfer en él.
+
+Para evitar que el volumen se quede sin espacio, hágalo al menos un 20% más grande que el tamaño del búfer y configure un monitor para supervisar el espacio libre del volumen. Consulte [Configurar búferes de disco duraderos en Kubernetes][33] para obtener más información.
+
 ### Error de verificación de certificado {#certificate-verify-failed}
 
 Si visualiza un error con `certificate verify failed` y `self-signed certificate in certificate chain`, consulte [Certificados TLS][16]. Observability Pipelines no acepta certificados autofirmados porque no son seguros.
 
 ### Errores de carga de Remote Configuration {#remote-configuration-loading-errors}
 
-El Worker utiliza [Remote Configuration][17] para cargar las canalizaciones que implementa en la interfaz de usuario de Observability Pipelines. Si el Worker no puede acceder a Remote Configuration, continúa ejecutando su canalización actual y sigue intentando conectarse. Si el Worker recibe una nueva canalización que no se carga, detiene la canalización anterior. No fluyen datos a través de ese Worker hasta que una canalización se carga correctamente.
+El Worker utiliza [Remote Configuration][17] para cargar las canalizaciones que usted implementa en la interfaz de usuario de Observability Pipelines. Si el Worker no puede acceder a Remote Configuration, continúa ejecutando su canalización actual y sigue reintentando. Si el Worker recibe una nueva canalización que no logra cargarse, detiene la canalización anterior. No fluyen datos a través de ese Worker hasta que una canalización se carga correctamente.
 
-El Worker busca cambios de configuración cada 5 segundos, por lo que un Worker que no puede comunicarse con Datadog escribe alrededor de 12 registros de error por minuto. Esa frecuencia es normal en un ciclo de reintentos y no significa que el problema esté empeorando. Para determinar si necesita tomar medidas, verifique qué error está registrando el Worker y cuánto tiempo persiste el error.
+El Worker busca cambios de configuración cada 5 segundos, por lo que un Worker que no puede acceder a Datadog escribe alrededor de 12 registros de error por minuto. Esa tasa es la esperada para un ciclo de reintento y no significa que el problema esté empeorando. Para determinar si necesita tomar medidas, verifique qué error está registrando el Worker y cuánto tiempo persiste el error.
 
-**Nota**: Utilice [métricas de canalización][30] y [monitores][31] para detectar problemas en la canalización, y utilice los registros de error y advertencia del Worker para investigar la causa.
+**Nota**: Utilice [métricas de canalización][30] y [monitores][31] para detectar problemas en la canalización, y utilice los registros de errores y advertencias del Worker para investigar la causa.
 
 #### Errores de Remote Configuration que requieren acción {#remote-configuration-errors-that-require-action}
 
 Realice la acción indicada para cada uno de los siguientes errores:
 
 `Fatal error, worker will now exit.`
-: **Descripción**: Se produjo un error irrecuperable al recargar la configuración. Este mensaje suele aparecer en el campo `errors` de un registro `Failed to reload remote configuration.`.
+: **Descripción**: La recarga de la configuración encontró un error irrecuperable. Este mensaje generalmente aparece en el campo `errors` de un registro `Failed to reload remote configuration.`.
 : **Impacto**: El Worker se detiene.
-: **Acción**: Investigue de inmediato. Revise el campo `errors` en el registro y si el Worker se está reiniciando.
+: **Acción**: Investigue de inmediato. Verifique el campo `errors` en el registro y si el Worker se está reiniciando.
 
 `Please ensure that the API key you are using is scoped for RC...` o `Please ensure your organisation is enabled for RC...`
-: **Descripción**: La clave de API no tiene el contexto de Remote Configuration, o Remote Configuration no está habilitada para su organización.
+: **Descripción**: La clave de API no tiene el contexto de Remote Configuration o Remote Configuration no está habilitada para su organización.
 : **Impacto**: El Worker se cierra y no vuelve a intentarlo.
-: **Acción**: Asegúrese de que Remote Configuration esté [habilitada para su organización y su clave de API del Worker][17]; luego, reinicie el Worker. Consulte [Security considerations][19] para obtener información sobre las salvaguardas implementadas para Remote Configuration.
+: **Acción**: Asegúrese de que Remote Configuration esté [habilitada para su organización y su clave de API del Worker][17] y luego reinicie el Worker. Consulte [Security considerations][19] para obtener información sobre las salvaguardas implementadas para Remote Configuration.
 
 `Configuration is invalid.`
 : **Descripción**: La canalización implementada no superó la validación.
 : **Impacto**: La canalización anterior se detiene y no se envían datos a través de ella. El Worker informa `status:errored`.
-: **Acción**: Consulte el campo `errors` en el registro para obtener detalles; luego, corrija y vuelva a implementar la canalización en la interfaz de usuario de Observability Pipelines. El Worker no reintenta la versión no válida, pero carga la siguiente versión válida que recibe. Si el problema persiste, comuníquese con el [soporte de Datadog][1].
+: **Acción**: Revise el campo `errors` en el registro para obtener detalles, luego corrija y vuelva a implementar la canalización en la interfaz de usuario de Observability Pipelines. El Worker no vuelve a intentar la versión no válida, pero carga la siguiente versión válida que recibe. Si el problema persiste, comuníquese con el [soporte de Datadog][1].
 
 `Failed to reload remote configuration.`
-: **Descripción**: La nueva canalización se creó, pero no pudo iniciarse. Por ejemplo, un puerto ya está en uso o una configuración de destino no es válida.
-: **Impacto**: La canalización anterior se detiene y no fluye ningún dato a través de ese Worker. El Worker informa `status:errored`.
-: **Acción**: Consulte el campo `errors` en el registro para obtener detalles. El Worker reintenta la misma canalización cada 5 segundos. Un problema temporal, como un puerto ocupado por poco tiempo, se resuelve por sí solo. De lo contrario, corrija y vuelva a implementar la canalización. Si el problema persiste, comuníquese con el [soporte de Datadog][1].
+: **Descripción**: La nueva canalización se creó pero no pudo iniciarse. Por ejemplo, un puerto ya está en uso o una configuración de destino no es válida.
+: **Impacto**: La canalización anterior se detiene y no fluyen datos a través de ese Worker. El Worker informa `status:errored`.
+: **Acción**: Revise el campo `errors` en el registro para obtener detalles. El Worker vuelve a intentar la misma canalización cada 5 segundos. Un problema temporal, como un puerto que está brevemente en uso, se resuelve por sí solo. De lo contrario, corrija y vuelva a implementar la canalización. Si el problema persiste, comuníquese con el [soporte de Datadog][1].
 
 `RC client wasn't initialized, will retry.`
 : **Descripción**: El Worker no puede comunicarse con Remote Configuration al iniciarse. El Worker vuelve a intentarlo cada 30 segundos.
@@ -314,3 +320,4 @@ Si las marcas de tiempo de sus registros están en formato de cadena y su tabla 
 [30]: /es/observability_pipelines/monitoring_and_troubleshooting/pipeline_usage_metrics/?tab=sources#component-metrics
 [31]: /es/observability_pipelines/monitoring_and_troubleshooting/monitoring_pipelines/
 [32]: /es/getting_started/site/
+[33]: /es/observability_pipelines/guide/configure_durable_disk_buffers_on_kubernetes/

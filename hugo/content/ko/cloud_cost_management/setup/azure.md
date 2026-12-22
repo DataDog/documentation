@@ -213,7 +213,7 @@ File Partitioning 변경 사항을 저장하고 {{< ui >}}Run Now{{< /ui >}}를 
 
 Azure는 Enterprise Agreement(EA)에서 Microsoft Customer Agreement(MCA)로 비용 내보내기 정의를 자동으로 마이그레이션하지 않습니다. 자세한 내용은 Microsoft의 [MCA 온보딩 설명서][15]를 참조하세요.
 
-다음 프로세스는 청구 계정, 구독 또는 리소스 그룹 범위를 사용하는 Datadog 구성에 대한 과거 EA 데이터를 보존합니다.
+다음 프로세스는 청구 계정, 구독 또는 리소스 그룹 범위를 사용하는 Datadog 구성에 대한 과거 EA 데이터를 보존합니다. 기존 스토리지 대상과 Datadog에 구성된 동일한 Azure 앱 등록을 재사용해야 합니다.
 
 1. 실제 및 상각 EA 내보내기 모두에 대해 다음 설정을 기록합니다.
    * 대소문자를 포함한 내보내기 이름
@@ -221,11 +221,15 @@ Azure는 Enterprise Agreement(EA)에서 Microsoft Customer Agreement(MCA)로 비
    * 스토리지 컨테이너
    * 스토리지 디렉터리 및 내보내기 접두사
    * 데이터 세트 버전, 형식 및 압축 유형
+   * Datadog Azure 통합에서 사용하는 앱 등록(`client_id` 및 `tenant_id`)
 1. 최종 EA 기간 내보내기가 실행된 후, 예약된 EA 내보내기를 비활성화하되 정의는 유지합니다. EA 및 MCA 예약 내보내기가 동시에 동일한 대상에 기록되지 않도록 합니다.
 1. Datadog의 Azure Cloud Cost Management 구성을 활성화된 상태로 유지하고 변경하지 않습니다. 청구 계정 범위의 경우, Datadog은 EA ID를 유지합니다.
-1. MCA가 활성화된 후, Terraform 또는 Azure 포털을 사용하여 해당 MCA 범위에서 실제 및 상각 내보내기를 다시 생성합니다. EA 내보내기에서 기록된 내보내기 이름, 스토리지 계정, 컨테이너, 디렉터리 및 접두사를 사용합니다.
+1. MCA가 활성화된 후, Terraform 또는 Azure 포털을 사용하여 해당 MCA 범위에서 실제 및 상각 내보내기를 다시 생성합니다. EA 내보내기에서 기록된 내보내기 이름, 디렉터리 및 접두사와 함께 동일한 스토리지 계정 및 컨테이너를 사용합니다.
    * Terraform의 경우 Azure 리소스 HCL 단계까지 [Terraform 설정 흐름][19]을 따릅니다. 새로운 Datadog HCL을 적용하거나 기존 Cloud Cost Management 구성을 교체하지 마세요.
    * Azure 포털의 경우 [수동 비용 내보내기 지침][17]을 따릅니다.
+1. 기존 앱 등록에 새 MCA 내보내기에 필요한 권한이 여전히 있는지 확인합니다.
+   스토리지 컨테이너에 대한 * {{< ui >}}Storage Blob Data Reader{{< /ui >}}. 스토리지 계정이나 컨테이너가 동일한 이름으로 다시 생성된 경우, 이 역할을 이전에 구성된 앱 등록에 다시 할당해야 합니다.
+   범위가 구독 또는 리소스 그룹인 경우 구독에 대한 * {{< ui >}}Cost Management Reader{{< /ui >}}.
 
 Datadog은 기존 대상에서 과거 EA 파일을 계속 읽고 동일한 비용 기록에 MCA 데이터를 추가합니다.
 

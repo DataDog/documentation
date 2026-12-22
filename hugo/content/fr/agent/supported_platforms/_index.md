@@ -9,7 +9,7 @@ further_reading:
   text: Le Datadog Agent
 title: Plateformes prises en charge
 ---
-Le Datadog Agent est pris en charge sur une gamme de systèmes d'exploitation et de plateformes largement utilisés. Si votre système d'exploitation n'est pas répertorié ci-dessous, [une installation à partir de la source][1] pourrait fonctionner pour vous.
+Le Datadog Agent est pris en charge sur de nombreux systèmes d'exploitation et plateformes courants. Si votre système d'exploitation n'est pas répertorié ci-dessous, [une installation à partir de la source][1] pourrait fonctionner pour vous.
 
 {{< tabs >}}
 {{% tab "Linux" %}}
@@ -91,7 +91,7 @@ Le Datadog Agent est pris en charge sur une gamme de systèmes d'exploitation et
     <td></td>
   </tr>
   <tr>
-    <td>>= 6.0</td>
+    <td>6.0</td>
     <td><i class='icon-check-bold'></td>
     <td><= 6.51.1</td>
     <td><= 7.51.1</td>
@@ -145,7 +145,7 @@ Le Datadog Agent est pris en charge sur une gamme de systèmes d'exploitation et
   </tr>
 </table>
 
-Une coche ({{< X >}}) indique la prise en charge de toutes les versions mineures et de correctifs.
+Une coche ({{< X >}}) indique la prise en charge de toutes les versions mineures et versions de correctif.
 
 ## ARM V8 64 BITS {#64-bit-arm-v8}
 
@@ -229,14 +229,13 @@ Une coche ({{< X >}}) indique la prise en charge de toutes les versions mineures
     <td><i class='icon-check-bold'></td>
     <td><= 6.45.1</td>
     <td><= 7.45.1</td>
-    <td>Server 2008 R2 est affecté par un <a href="https://github.com/golang/go/issues/24489">problème connu de dérive d'horloge lié à Go</a>.</td>
+    <td>Server 2008 R2 est concerné par un <a href="https://github.com/golang/go/issues/24489">problème connu de dérive de l'horloge lié à Go</a>.</td>
   </tr>
-  <!-- Supported versions intentionally lowered from 7.49.x to 7.46.x, for more information see https://github.com/DataDog/documentation/pull/22642 -->
   <tr>
     <td>2012/R2</td>
     <td></td>
-    <td><= 6.46.0</td>
-    <td><= 7.46.0</td>
+    <td><= 6.49.1</td>
+    <td><= 7.49.1</td>
     <td></td>
   </tr>
   <tr>
@@ -254,6 +253,7 @@ Une coche ({{< X >}}) indique la prise en charge de toutes les versions mineures
     <td></td>
     <td></td>
   </tr>
+  <!-- Supported versions intentionally lowered from 7.49.x to 7.46.x, for more information see https://github.com/DataDog/documentation/pull/22642 -->
   <tr>
     <td>8.1</td>
     <td></td>
@@ -277,7 +277,7 @@ Une coche ({{< X >}}) indique la prise en charge de toutes les versions mineures
   </tr>
 </table>
 
-Une coche ({{< X >}}) indique la prise en charge de toutes les versions mineures et de correctifs.
+Une coche ({{< X >}}) indique la prise en charge de toutes les versions mineures et de tous les correctifs.
 
 Pour installer une version spécifique de l'Agent Windows, consultez la [liste des installateurs][8].
 
@@ -295,16 +295,18 @@ Pour installer une version spécifique de l'Agent Windows, consultez la [liste d
 | 10.13         |           | <= 6.38.2 | <= 7.38.2       |
 | 10.14         |           |           | 7.39.0 - 7.61.0 |
 | 11            |           |           | 7.39.0 - 7.74.1 |
-| >= 12.0       |           |           | >= 7.39.0       |
+| 12            |           |           | 7.39.0 - 7.87.x |
+| >= 13.0       |           |           | >= 7.39.0       |
 
 ## Apple ARM64 {#apple-arm64}
 
 | Version de macOS | Agent 7               |
 |---------------|-----------------------|
 | 11            | 7.70.0 - 7.74.1*      |
-| >= 12.0       | >= 7.70.0*            |
+| 12            | 7.70.0 - 7.87.x*      |
+| >= 13.0       | >= 7.70.0*            |
 
-*Des versions antérieures pour x86 64 bits peuvent être utilisées sur Apple ARM64 via l'émulation [Rosetta 2](https://support.apple.com/en-us/102527).
+*Les versions antérieures pour x86 64 bits peuvent être utilisées sur Apple ARM64 via l'émulation [Rosetta 2](https://support.apple.com/en-us/102527).
 
 {{% /tab %}}
 
@@ -346,14 +348,14 @@ L'Agent 7.85.0 et les versions ultérieures prennent en charge les versions [AIX
 
 ## Datadog UNIX Agent {#datadog-unix-agent}
 
-Le [Datadog UNIX Agent][2] est l'Agent hérité pour AIX. Il prend en charge les versions d'AIX suivantes :
+Le [Datadog UNIX Agent][2] est l'Agent historique pour AIX. Il prend en charge les versions AIX suivantes :
 
 - 6.1 TL9 SP6
 - 7.1 TL5 SP3
 - 7.2 TL3 SP0
 - 7.3 TL3 SP0
 
-**Remarque** : Le Datadog UNIX Agent est développé pour des architectures système spécifiques et n'est pas identique aux Agents Windows, Linux et macOS.
+**Remarque** : Le Datadog UNIX Agent est développé pour des architectures système spécifiques et diffère des Agents Windows, Linux et macOS.
 
 [1]: /fr/agent/supported_platforms/aix/
 [2]: /fr/agent/guide/install-unix-agent-aix/

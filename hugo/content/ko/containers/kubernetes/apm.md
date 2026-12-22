@@ -14,25 +14,25 @@ further_reading:
   text: 애플리케이션 메트릭 및 로그 자동 수집
 - link: /agent/guide/autodiscovery-management/
   tag: 설명서
-  text: 데이터 수집을 컨테이너의 하위 집합으로만 제한
+  text: 데이터 수집을 컨테이너의 하위 세트로만 제한
 - link: /agent/kubernetes/tag/
   tag: 설명서
   text: 컨테이너에서 내보내는 모든 데이터에 태그 할당
 title: Kubernetes APM - 트레이스 수집
 ---
 {{< learning-center-callout header="학습 센터의 Kubernetes 모니터링 소개 과정 체험하기" btn_title="지금 등록" btn_url="https://learn.datadoghq.com/courses/intro-to-monitoring-kubernetes">}}
-  실제 클라우드 컴퓨팅 용량과 Datadog 평가판 계정으로 무료로 학습하세요. 이 실습 랩을 통해 Kubernetes 관련 메트릭, 로그 및 APM 트레이스를 빠르게 익힐 수 있습니다.
+  실제 클라우드 컴퓨팅 용량과 Datadog 평가판 계정을 사용해 무료로 학습하세요. 이 실습 랩을 통해 Kubernetes 관련 메트릭, 로그 및 APM 트레이스를 빠르게 익힐 수 있습니다.
 {{< /learning-center-callout >}}
 
 이 페이지에서는 Kubernetes 애플리케이션에 대한 [APM(Application Performance Monitoring)][10]을 설정하고 구성하는 방법을 설명합니다.
 
 {{< img src="tracing/visualization/troubleshooting_pipeline_kubernetes.png" alt="APM 문제 해결 파이프라인: 트레이서는 애플리케이션 포드에서 Agent 포드로 트레이스 및 메트릭 데이터를 전송하며, Agent는 이를 Datadog 백엔드로 전달하여 Datadog UI에 표시합니다.">}}
 
-트레이스를 Unix Domain Socket(UDS), TCP(`IP:Port`) 또는 Kubernetes 서비스로 전송할 수 있습니다. Datadog은 UDS 사용을 권장하지만 필요에 따라 세 가지 방식을 동시에 사용할 수도 있습니다.
+트레이스를 Unix Domain Socket(UDS), TCP(`IP:Port`) 또는 Kubernetes 서비스로 전송할 수 있습니다. Datadog은 UDS 사용을 권장하며 기본값으로 설정하지만, 필요에 따라 세 가지 방식을 동시에 사용할 수도 있습니다. Windows 노드에서는 UDS가 지원되지 않습니다. 포트 기반 통신을 활성화하고 TCP (`IP:Port`) 또는 Kubernetes 서비스를 사용하세요.
 
 **참고**: 수동 구성 없이 자동 계측을 사용하려면 [Kubernetes용 단일 단계 계측][13]을 참조하세요.
 
-## 설정 {#setup}
+## Setup {#setup}
 1. 아직 설치하지 않았다면 Kubernetes 환경에 [Datadog Agent를 설치][1]합니다..
 트레이스를 수집하도록 2. [Datadog Agent를 구성](#configure-the-datadog-agent-to-collect-traces)합니다.
 Datadog Agent로 트레이스를 전송하도록 3. [애플리케이션 포드를 구성](#configure-your-application-pods-to-submit-traces-to-datadog-agent)합니다.
@@ -43,7 +43,7 @@ Datadog Agent로 트레이스를 전송하도록 3. [애플리케이션 포드�
 
 {{< tabs >}}
 {{% tab "Datadog Operator" %}}
-`datadog-agent.yaml`를 편집하여 `features.apm.enabled`를 `true`로 설정합니다.
+`datadog-agent.yaml`을 편집하여 `features.apm.enabled`를 `true`로 설정합니다.
 
 ```yaml
 apiVersion: datadoghq.com/v2alpha1
@@ -62,7 +62,7 @@ spec:
         path: /var/run/datadog/apm.socket # default
 ```
 
-APM이 활성화되면 기본 구성은 호스트에 디렉터리를 생성하고 이를 Agent 내부에 마운트합니다. 그런 다음 Agent는 다음 소켓 파일 `/var/run/datadog/apm/apm.socket`을 생성하고 수신 대기합니다. 애플리케이션 포드도 동일한 볼륨을 마운트하여 같은 소켓에 기록할 수 있습니다. `features.apm.unixDomainSocketConfig.path` 경로와 소켓 파일은 구성 값을 통해 변경할 수 있습니다.
+APM이 활성화되면 기본 구성은 호스트에 디렉터리를 생성하고 이를 Agent 내부에 마운트합니다. 그런 다음 Agent는 소켓 파일 `/var/run/datadog/apm/apm.socket`을 생성하고 수신 대기합니다. 애플리케이션 포드도 동일한 볼륨을 마운트하여 같은 소켓에 기록할 수 있습니다. `features.apm.unixDomainSocketConfig.path` 경로와 소켓 파일은 구성 값을 통해 변경할 수 있습니다.
 
 {{% k8s-operator-redeploy %}}
 
@@ -71,9 +71,9 @@ APM이 활성화되면 기본 구성은 호스트에 디렉터리를 생성하�
 {{% /tab %}}
 {{% tab "Helm" %}}
 
-[Helm을 사용하여 Datadog Agent를 설치][1]한 경우 APM은 UDS 또는 Windows 명명된 파이프를 통해 **기본적으로 활성화**됩니다.
+[Helm을 사용하여 Datadog Agent를 설치][1]한 경우 APM은 UDS를 통해 **기본적으로 활성화**됩니다.
 
-이를 확인하려면 `datadog.apm.socketEnabled`가 `datadog-values.yaml`에서 `true`로 설정되어 있는지 확인합니다.
+확인하려면 `datadog.apm.socketEnabled` 파일에서 `datadog-values.yaml`가 `true`로 설정되어 있는지 확인하세요.
 
 ```yaml
 datadog:
@@ -139,7 +139,7 @@ kind: Deployment
           name: apmsocketpath
 ```
 
-### 트레이스를 내보내도록 애플리케이션 SDK 구성: {#configure-your-application-sdks-to-emit-traces}
+### 트레이스를 내보내도록 애플리케이션 SDK를 구성하세요. {#configure-your-application-sdks-to-emit-traces}
 트레이스를 수집하도록 Datadog Agent를 구성하고 트레이스를 보낼 *위치*에 대한 구성을 애플리케이션 포드에 제공합니다. 그런 다음 애플리케이션에 Datadog SDK를 설치하여 트레이스를 내보냅니다. 이 작업이 완료되면 SDK는 트레이스를 적절한 `DD_TRACE_AGENT_URL` 엔드포인트로 보냅니다.
 
 {{% /tab %}}
@@ -256,7 +256,7 @@ agents:
 
 {{% /tab %}}
 {{% tab "DaemonSet" %}}
-DaemonSet 또는 Deployment(Datadog Cluster Agent의 경우)에 환경 변수를 추가합니다.
+DaemonSet 또는 Deployment(Datadog Cluster Agent용)에 환경 변수를 추가합니다.
 
 ```yaml
 apiVersion: apps/v1

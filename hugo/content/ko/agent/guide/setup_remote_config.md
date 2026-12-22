@@ -11,13 +11,13 @@ further_reading:
   text: Fleet Automation
 - link: /infrastructure/list/#agent-configuration
   tag: 설명서
-  text: Agent 구성 보기에 대해 알아보기
+  text: Agent 구성 조회 화면에 대해 알아보기
 - link: https://www.datadoghq.com/blog/fleet-automation/
   tag: 블로그
   text: Fleet Automation을 사용하여 Datadog Agent를 중앙에서 관리하고 원격으로 운영하기
 title: Fleet Automation을 위한 Remote Configuration
 ---
-이 페이지에서는 [Fleet Automation][11]을 사용하여 {{< tooltip glossary="remote_configuration" case="title" >}} 을 구성하고 사용하는 방법을 설명합니다. 다음 Fleet Automation 기능에는 Remote Configuration이 필요합니다.
+이 페이지에서는 {{< tooltip glossary="remote_configuration" case="title" >}} 을 [Fleet Automation][11]과 함께 구성하고 사용하는 방법을 설명합니다. 다음 Fleet Automation 기능에는 Remote Configuration이 필요합니다.
 | 기능 | 설명 | 최소 Agent 버전 |
 |---------|-------------|------------------------|
 | **[Agent 플레어][9]** | Fleet Automation을 사용하여 Datadog 사이트에서 플레어 전송 | 7.47+ <br>7.66+ 권장 |
@@ -76,7 +76,7 @@ US1-FED 또는 US2-FED에 보고하거나 FIPS 모드에서 실행되는 Agent�
 
 [Remote Configuration UI][3]를 사용하여 Agent의 Remote Configuration 상태를 파악할 수 있습니다.
 
-다음 표에서는 Remote Configuration 연결 상태를 설명합니다. Fleet Automation은 별도의 **Remote Agent Management** 상태도 표시합니다. 원격 관리가 **NOT ENABLED** 상태여도 Agent는 Remote Configuration에 **CONNECTED** 상태일 수 있습니다. VM에서 업그레이드 및 구성 변경을 활성화하려면 [원격 Agent 관리 활성화 ](#enable-remote-agent-management)를 참조하세요.
+다음 표에서는 Remote Configuration 연결 상태를 설명합니다. Fleet Automation은 별도의 **Remote Agent Management** 상태도 표시합니다. 원격 관리가 **NOT ENABLED** 상태여도 Agent는 Remote Configuration에 **CONNECTED** 상태일 수 있습니다. VM에서 업그레이드 및 구성 변경을 활성화하려면 [원격 Agent 관리 활성화](#enable-remote-agent-management)를 참조하세요.
 
   | Agent 상태     | 설명                                      |
   |------------------|--------------------------------------------------|
@@ -116,12 +116,23 @@ remote_configuration:
 [101]: /ko/agent/configuration/agent-configuration-files/?tab=agentv6v7#main-configuration-file
 {{% /tab %}}
 {{% tab "환경 변수" %}}
-Datadog Agent 매니페스트에 다음을 추가하세요.
+Agent가 사용하는 환경에서 `DD_REMOTE_CONFIGURATION_ENABLED` 환경 변수를 `false`로 설정한 다음, [Agent를 재시작][102]합니다.
 
-```yaml
-DD_REMOTE_CONFIGURATION_ENABLED=false
-```
+예를 들어, 컨테이너화된 Agent에 대해 변수를 설정하려면 다음과 같이 합니다.
 
+- **Kubernetes 매니페스트**:
+  ```yaml
+  env:
+    - name: DD_REMOTE_CONFIGURATION_ENABLED
+      value: "false"
+  ```
+- **Docker Compose**:
+  ```yaml
+  environment:
+    - DD_REMOTE_CONFIGURATION_ENABLED=false
+  ```
+
+[102]: /ko/agent/configuration/agent-commands/#start-stop-and-restart-the-agent
 {{% /tab %}}
 {{% tab "Helm" %}}
 Helm 차트에 다음을 추가하세요.

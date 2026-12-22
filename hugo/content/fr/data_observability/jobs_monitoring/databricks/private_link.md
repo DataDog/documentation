@@ -1,11 +1,11 @@
 ---
-description: 'Configurer Data Observability : Jobs Monitoring pour les espaces de
+description: 'Configurer Data Observability : Jobs Monitoring pour les espaces de
   travail Databricks déployés avec Private Link Connectivity en utilisant un Private
   Action Runner.'
 further_reading:
 - link: /data_observability/jobs_monitoring/databricks
   tag: Documentation
-  text: 'Data Observability : Jobs Monitoring pour Databricks'
+  text: 'Data Observability : Jobs Monitoring pour Databricks'
 - link: /actions/private_actions
   tag: Documentation
   text: Private Action Runners
@@ -19,7 +19,7 @@ La surveillance Private Link repose sur l'[architecture d'interrogation][4] du P
 
 {{< img src="data_jobs/databricks/privatelink-architecture-2.png" alt="Schéma d'architecture montrant le Private Action Runner interrogeant Datadog pour obtenir des requêtes, les exécutant sur l'API Databricks et renvoyant les résultats via l'endpoint VPC." style="width:100%;" >}}
 
-Le flux de requêtes fonctionne comme suit :
+Le flux de requêtes fonctionne comme suit :
 
 1. Le [Private Action Runner][2] contacte le backend Datadog (via l'internet public ou via [Private Link][3]) pour interroger et obtenir les requêtes en attente. Si une requête est trouvée, les détails sont renvoyés au runner.
 1. Les identifiants Databricks (ID client et secret) sont récupérés depuis le stockage de secrets. Un jeton est généré pour la session en appelant l'API Databricks depuis le runner à l'aide de ces identifiants.
@@ -30,15 +30,15 @@ Toute l'authentification auprès de Datadog est gérée par le Private Action Ru
 
 ## Installation {#installation}
 
-### Étape 1 : Prérequis Datadog {#step-1-datadog-prerequisites}
+### Étape 1 : Prérequis Datadog {#step-1-datadog-prerequisites}
 
 1. Établissez la connectivité vers les endpoints de Datadog API depuis le VPC, en utilisant **l'une** des méthodes suivantes :
    - Sortie vers l'internet public (via une passerelle NAT ou autre)
-   - Sortie vers Datadog via des endpoints VPC Private Link ou services :
-     - **AWS** : [Configurer les endpoints VPC][3] (disponible dans US1, AP1 et AP2)
-     - **Azure** : [Configuration du service Private Link][6] (disponible uniquement dans US3). Cela nécessite une approbation dans le compte Azure Datadog. Contactez le support Datadog comme indiqué dans les instructions.
-     - **GCP** : [Configurer les endpoints Private Service Connect][7] (disponible dans US5 et EU1)
-1. Créez un compte de service Datadog :
+   - Sortie vers Datadog via des endpoints VPC Private Link ou services :
+     - **AWS** : [Configurer les endpoints VPC][3] (disponible dans US1, AP1 et AP2)
+     - **Azure** : [Configuration du service Private Link][6] (disponible uniquement dans US3). Cela nécessite une approbation dans le compte Azure Datadog. Contactez le support Datadog comme indiqué dans les instructions.
+     - **GCP** : [Configurer les endpoints Private Service Connect][7] (disponible dans US5 et EU1)
+1. Créez un compte de service Datadog :
    1. Accédez à la page [Comptes de service][8].
    1. Cliquez sur **Nouveau compte de service**.
    1. Saisissez un nom et une adresse e-mail pour votre compte de service.
@@ -52,7 +52,7 @@ Toute l'authentification auprès de Datadog est gérée par le Private Action Ru
 
 {{% tab "Principal de service géré par Databricks" %}}
 
-1. Créez un principal de service Databricks ([documentation Databricks][9]) :
+1. Créez un principal de service Databricks ([documentation Databricks][9]) :
    1. En tant qu'administrateur d'espace de travail, connectez-vous à l'espace de travail Databricks.
    1. Cliquez sur votre nom d'utilisateur dans la barre supérieure et sélectionnez **Paramètres**.
    1. Cliquez sur l'onglet **Identité et accès**.
@@ -60,7 +60,7 @@ Toute l'authentification auprès de Datadog est gérée par le Private Action Ru
    1. Cliquez sur **Ajouter un principal de service**, puis cliquez sur **Ajouter un nouveau** et saisissez un nom.
       - Alternativement, pour réutiliser un principal de service provenant d'un autre espace de travail, sélectionnez un principal de service existant et ignorez l'étape suivante.
    1. Cliquez sur **Add**.
-1. Générez des secrets pour le principal de service Databricks ([documentation Databricks][10]) :
+1. Générez des secrets pour le principal de service Databricks ([documentation Databricks][10]) :
    1. Sélectionnez le principal de service créé ci-dessus.
    1. Cliquez sur l'onglet **Secrets**, puis cliquez sur **Générer un secret**.
    1. Définissez la durée de vie du secret en jours (maximum 730 jours).
@@ -154,7 +154,7 @@ Configurez votre Private Action Runner en utilisant **l'une** des options suivan
    1. Le Private Action Runner devrait apparaître en bas comme "successfully installed".
 1. Mettez à jour le `values.yaml` existant (en vous référant aux [Helm chart values][4]) :
    1. Définissez `image.repository` sur `gcr.io/datadoghq/dd-data-observability-par`.
-   1. Définissez `image.tag` sur `1.22.2-0`.
+   1. Définissez `image.tag` sur `1.22.3-0`.
 1. Configurez les identifiants sur le Private Action Runner en utilisant l'une des méthodes suivantes :
     - Définissez les variables d'environnement `DATABRICKS_CLIENT_ID` et `DATABRICKS_CLIENT_SECRET` directement sur le runner. Si vous utilisez un principal de service géré par Microsoft Entra ID, définissez également `DATABRICKS_AZURE_TENANT_ID`. Laissez le champ « Secret Path » vide dans la tuile d'intégration.
     - Utilisez le stockage de secrets cloud. Assurez-vous qu'une identité est attribuée au pod ([Azure Workload Identity][5], [AWS IAM Role][6] ou [GKE Workload Identity][7]) avec les autorisations nécessaires pour lire le secret créé à l'[étape 2](#step-2-databrick-prerequisites), et fournissez le chemin d'accès au secret soit via la variable d'environnement `DATABRICKS_SECRET_PATH`, soit en le saisissant dans le champ « Secret Path » de la tuile d'intégration.
@@ -177,7 +177,7 @@ Configurez votre Private Action Runner en utilisant **l'une** des options suivan
    1. Sélectionnez l'option **Script**, puis cliquez sur **Next**.
    1. Suivez les instructions sous **Docker**.
 
-      **Important** : Remplacez `gcr.io/datadoghq/private-action-runner:v1.22.1-large` par `gcr.io/datadoghq/dd-data-observability-par:1.22.2-0`.
+      **Important** : Remplacez `gcr.io/datadoghq/private-action-runner:v1.22.3-large` par `gcr.io/datadoghq/dd-data-observability-par:1.22.3-0`.
 
    1. Le Private Action Runner devrait apparaître en bas comme "successfully installed".
 1. Configurez les identifiants sur le Private Action Runner en utilisant l'une des méthodes suivantes :
@@ -213,14 +213,14 @@ Configurez votre Private Action Runner en utilisant **l'une** des options suivan
    1. Sélectionnez **Script**.
    1. Définissez **Path to File** sur `/etc/data-observability/config/script.yaml`.
    1. Sélectionnez **Next, Confirm Access**.
-   1. Ajoutez le compte de service créé dans [Étape 1](#step-1-datadog-prerequisites) avec un accès **Resolver**. Cette étape est requise — l'exécuteur utilise ce compte de service pour authentifier les requêtes Datadog, et l'intégration ne peut pas fonctionner sans lui.
+   1. Ajoutez le compte de service créé dans [Étape 1](#step-1-datadog-prerequisites) avec un accès **Resolver**. Cette étape est requise — l'exécuteur utilise ce compte de service pour authentifier les requêtes Datadog, et l'intégration ne peut pas fonctionner sans lui.
    1. Sélectionnez **Create and Test**. Vérifiez que les résultats du test ne renvoient aucune erreur.
 1. Configurez l'intégration Databricks :
    1. Accédez à la tuile [Databricks integration][13].
    1. Sous **Credentials**, sélectionnez **Private Action Runner**.
       1. Sous **Connection**, sélectionnez la connexion créée à l'étape précédente.
       1. Sous **Service Account**, sélectionnez le compte de service créé à l'[étape 1](#step-1-datadog-prerequisites).
-      1. Sous **Secret Path**, saisissez le Secret Path issu de [Étape 2](#step-2-databricks-prerequisites). Laissez ce champ vide si vous avez défini les identifiants à l'aide des variables d'environnement `DATABRICKS_CLIENT_ID` et `DATABRICKS_CLIENT_SECRET`, ou si vous avez défini le chemin à l'aide de la variable d'environnement `DATABRICKS_SECRET_PATH` sur le runner.
+      1. Sous **Secret Path**, saisissez le Secret Path issu de [Étape 2](#step-2-databricks-prerequisites). Laissez ce champ vide si vous avez défini les identifiants à l'aide des variables d'environnement `DATABRICKS_CLIENT_ID` et `DATABRICKS_CLIENT_SECRET`, ou si vous avez défini le chemin à l'aide de la variable d'environnement `DATABRICKS_SECRET_PATH` sur le runner.
    1. Terminez le reste de la configuration de l'intégration comme décrit dans [Configure the Datadog-Databricks integration][14] :
       1. Saisissez le **Workspace Name**, le **Workspace URL** et l'**System Tables SQL Warehouse ID**.
       1. Activez les produits qui vous intéressent.
