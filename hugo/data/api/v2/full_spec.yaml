@@ -291565,9 +291565,6 @@ paths:
         operator: OR
         permissions:
           - security_pipelines_read
-      x-unstable: |-
-        **Note**: This endpoint is in Preview and is subject to change.
-        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
   /api/v2/security/findings/automation/default_inbox_rules/{rule_id}:
     get:
       description: |-
@@ -291640,9 +291637,6 @@ paths:
         operator: OR
         permissions:
           - security_pipelines_read
-      x-unstable: |-
-        **Note**: This endpoint is in Preview and is subject to change.
-        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
   /api/v2/security/findings/automation/default_inbox_rules/{rule_id}/disable:
     post:
       description: |-
@@ -291718,9 +291712,6 @@ paths:
         operator: OR
         permissions:
           - security_pipelines_write
-      x-unstable: |-
-        **Note**: This endpoint is in Preview and is subject to change.
-        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
   /api/v2/security/findings/automation/default_inbox_rules/{rule_id}/enable:
     post:
       description: |-
@@ -291796,9 +291787,6 @@ paths:
         operator: OR
         permissions:
           - security_pipelines_write
-      x-unstable: |-
-        **Note**: This endpoint is in Preview and is subject to change.
-        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
   /api/v2/security/findings/automation/due_date_rules:
     get:
       description: |-
@@ -291892,9 +291880,6 @@ paths:
         operator: OR
         permissions:
           - security_pipelines_read
-      x-unstable: |-
-        **Note**: This endpoint is in Preview and is subject to change.
-        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
     post:
       description: |-
         Create a due date rule for the current organization.
@@ -291996,9 +291981,6 @@ paths:
         operator: OR
         permissions:
           - security_pipelines_write
-      x-unstable: |-
-        **Note**: This endpoint is in Preview and is subject to change.
-        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
   /api/v2/security/findings/automation/due_date_rules/reorder:
     post:
       description: |-
@@ -292069,9 +292051,6 @@ paths:
         operator: OR
         permissions:
           - security_pipelines_write
-      x-unstable: |-
-        **Note**: This endpoint is in Preview and is subject to change.
-        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
   /api/v2/security/findings/automation/due_date_rules/{rule_id}:
     delete:
       description: |-
@@ -292110,9 +292089,6 @@ paths:
         operator: OR
         permissions:
           - security_pipelines_write
-      x-unstable: |-
-        **Note**: This endpoint is in Preview and is subject to change.
-        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
     get:
       description: Get the details of a due date rule by ID.
       operationId: GetSecurityFindingsAutomationDueDateRule
@@ -292180,9 +292156,6 @@ paths:
         operator: OR
         permissions:
           - security_pipelines_read
-      x-unstable: |-
-        **Note**: This endpoint is in Preview and is subject to change.
-        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
     put:
       description: |-
         Update a due date rule by ID.
@@ -292297,9 +292270,6 @@ paths:
         operator: OR
         permissions:
           - security_pipelines_write
-      x-unstable: |-
-        **Note**: This endpoint is in Preview and is subject to change.
-        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
   /api/v2/security/findings/automation/inbox_rules:
     get:
       description: |-
@@ -292387,9 +292357,6 @@ paths:
         operator: OR
         permissions:
           - security_pipelines_read
-      x-unstable: |-
-        **Note**: This endpoint is in Preview and is subject to change.
-        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
     post:
       description: |-
         Create an inbox rule for the current organization.
@@ -292482,9 +292449,6 @@ paths:
         operator: OR
         permissions:
           - security_pipelines_write
-      x-unstable: |-
-        **Note**: This endpoint is in Preview and is subject to change.
-        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
   /api/v2/security/findings/automation/inbox_rules/reorder:
     post:
       description: |-
@@ -292555,9 +292519,6 @@ paths:
         operator: OR
         permissions:
           - security_pipelines_write
-      x-unstable: |-
-        **Note**: This endpoint is in Preview and is subject to change.
-        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
   /api/v2/security/findings/automation/inbox_rules/{rule_id}:
     delete:
       description: |-
@@ -292597,9 +292558,6 @@ paths:
         operator: OR
         permissions:
           - security_pipelines_write
-      x-unstable: |-
-        **Note**: This endpoint is in Preview and is subject to change.
-        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
     get:
       description: Get the details of an inbox rule by ID.
       operationId: GetSecurityFindingsAutomationInboxRule
@@ -292662,9 +292620,6 @@ paths:
         operator: OR
         permissions:
           - security_pipelines_read
-      x-unstable: |-
-        **Note**: This endpoint is in Preview and is subject to change.
-        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
     put:
       description: |-
         Update an inbox rule by ID.
@@ -292765,9 +292720,6 @@ paths:
         operator: OR
         permissions:
           - security_pipelines_write
-      x-unstable: |-
-        **Note**: This endpoint is in Preview and is subject to change.
-        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
   /api/v2/security/findings/automation/mute_rules:
     get:
       description: |-
@@ -292857,9 +292809,6 @@ paths:
         operator: OR
         permissions:
           - security_pipelines_read
-      x-unstable: |-
-        **Note**: This endpoint is in Preview and is subject to change.
-        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
     post:
       description: |-
         Create a mute rule for the current organization.
@@ -292958,9 +292907,6 @@ paths:
         operator: OR
         permissions:
           - security_pipelines_write
-      x-unstable: |-
-        **Note**: This endpoint is in Preview and is subject to change.
-        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
   /api/v2/security/findings/automation/mute_rules/reorder:
     post:
       description: |-
@@ -293030,9 +292976,6 @@ paths:
         operator: OR
         permissions:
           - security_pipelines_write
-      x-unstable: |-
-        **Note**: This endpoint is in Preview and is subject to change.
-        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
   /api/v2/security/findings/automation/mute_rules/{rule_id}:
     delete:
       description: |-
@@ -293072,9 +293015,6 @@ paths:
         operator: OR
         permissions:
           - security_pipelines_write
-      x-unstable: |-
-        **Note**: This endpoint is in Preview and is subject to change.
-        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
     get:
       description: Get the details of a mute rule by ID.
       operationId: GetSecurityFindingsAutomationMuteRule
@@ -293139,9 +293079,6 @@ paths:
         operator: OR
         permissions:
           - security_pipelines_read
-      x-unstable: |-
-        **Note**: This endpoint is in Preview and is subject to change.
-        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
     put:
       description: |-
         Update a mute rule by ID.
@@ -293242,9 +293179,6 @@ paths:
         operator: OR
         permissions:
           - security_pipelines_write
-      x-unstable: |-
-        **Note**: This endpoint is in Preview and is subject to change.
-        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
   /api/v2/security/findings/automation/severity_modifier_rules:
     get:
       description: |-
@@ -293338,9 +293272,6 @@ paths:
         operator: OR
         permissions:
           - security_pipelines_read
-      x-unstable: |-
-        **Note**: This endpoint is in Preview and is subject to change.
-        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
     post:
       description: |-
         Create a severity modifier rule for the current organization.
@@ -293439,9 +293370,6 @@ paths:
         operator: OR
         permissions:
           - security_pipelines_write
-      x-unstable: |-
-        **Note**: This endpoint is in Preview and is subject to change.
-        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
   /api/v2/security/findings/automation/severity_modifier_rules/reorder:
     post:
       description: |-
@@ -293512,9 +293440,6 @@ paths:
         operator: OR
         permissions:
           - security_pipelines_write
-      x-unstable: |-
-        **Note**: This endpoint is in Preview and is subject to change.
-        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
   /api/v2/security/findings/automation/severity_modifier_rules/{rule_id}:
     delete:
       description: |-
@@ -293561,9 +293486,6 @@ paths:
         operator: OR
         permissions:
           - security_pipelines_write
-      x-unstable: |-
-        **Note**: This endpoint is in Preview and is subject to change.
-        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
     get:
       description: Get the details of a severity modifier rule by ID.
       operationId: GetSecurityFindingsAutomationSeverityModifierRule
@@ -293634,9 +293556,6 @@ paths:
         operator: OR
         permissions:
           - security_pipelines_read
-      x-unstable: |-
-        **Note**: This endpoint is in Preview and is subject to change.
-        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
     put:
       description: |-
         Update a severity modifier rule by ID.
@@ -293739,9 +293658,6 @@ paths:
         operator: OR
         permissions:
           - security_pipelines_write
-      x-unstable: |-
-        **Note**: This endpoint is in Preview and is subject to change.
-        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
   /api/v2/security/findings/automation/ticket_creation_rules:
     get:
       description: |-
@@ -293834,9 +293750,6 @@ paths:
         operator: OR
         permissions:
           - security_pipelines_read
-      x-unstable: |-
-        **Note**: This endpoint is in Preview and is subject to change.
-        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
     post:
       description: |-
         Create a ticket creation rule for the current organization.
@@ -293934,9 +293847,6 @@ paths:
         operator: OR
         permissions:
           - security_pipelines_write
-      x-unstable: |-
-        **Note**: This endpoint is in Preview and is subject to change.
-        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
   /api/v2/security/findings/automation/ticket_creation_rules/reorder:
     post:
       description: |-
@@ -294006,9 +293916,6 @@ paths:
         operator: OR
         permissions:
           - security_pipelines_write
-      x-unstable: |-
-        **Note**: This endpoint is in Preview and is subject to change.
-        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
   /api/v2/security/findings/automation/ticket_creation_rules/{rule_id}:
     delete:
       description: |-
@@ -294047,9 +293954,6 @@ paths:
         operator: OR
         permissions:
           - security_pipelines_write
-      x-unstable: |-
-        **Note**: This endpoint is in Preview and is subject to change.
-        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
     get:
       description: Get the details of a ticket creation rule by ID.
       operationId: GetSecurityFindingsAutomationTicketCreationRule
@@ -294114,9 +294018,6 @@ paths:
         operator: OR
         permissions:
           - security_pipelines_read
-      x-unstable: |-
-        **Note**: This endpoint is in Preview and is subject to change.
-        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
     put:
       description: |-
         Update a ticket creation rule by ID.
@@ -294223,9 +294124,6 @@ paths:
         operator: OR
         permissions:
           - security_pipelines_write
-      x-unstable: |-
-        **Note**: This endpoint is in Preview and is subject to change.
-        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
   /api/v2/security/findings/cases:
     delete:
       description: >-
