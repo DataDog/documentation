@@ -1,120 +1,119 @@
 ---
-description: CNM を使用してアプリケーションの可用性を検知する
+description: CNM (Cloud Network Monitoring) を使用したアプリケーションの可用性の検出
 further_reading:
 - link: https://www.datadoghq.com/blog/apm-cnm-application-debugging/
   tag: ブログ
-  text: APM と Cloud Network Monitoring を使ってアプリケーションの問題をデバッグする
+  text: APM (Application Performance Monitoring) と Cloud Network Monitoring を使用したアプリケーションの問題のデバッグ
 - link: https://www.datadoghq.com/blog/cnm-best-practices/
   tag: ブログ
   text: Datadog Cloud Network Monitoring を使い始めるためのベストプラクティス
 - link: https://www.datadoghq.com/blog/monitor-containers-with-cnm/
   tag: ブログ
-  text: Datadog CNM を使用して、コンテナ化された環境やサービスメッシュ内のネットワーク通信を監視する方法
-title: アプリケーションの可用性をネットワークインサイトで検知する
+  text: Datadog CNM を使用してコンテナ化されたネットワーク通信とサービスメッシュを使用したネットワーク通信を監視する方法
+title: Network Insights を使用したアプリケーションの可用性の検出
 ---
+## 概要 {#overview}
 
-## 概要
+アプリケーションが相互に依存している場合、接続不良やサービス呼び出しの遅延により、アプリケーション層でエラーやレイテンシーが発生する可能性があります。Datadog の Cloud Network Monitoring (CNM) は、さまざまなアプリケーションやサービスにわたるレイテンシー、パケットロス、スループットなどのネットワークメトリクスを収集、分析し、関連付けることで、アプリケーションやネットワークの問題の解決に役立つインサイトを提供します。
 
-アプリケーション同士が依存し合っている場合、接続が不安定だったりサービス呼び出しが遅延すると、アプリケーション層でエラーやレイテンシーが発生する可能性があります。Datadog の Cloud Network Monitoring (CNM) は、レイテンシーやパケットロス、スループットなどのネットワークメトリクスをアプリケーションやサービス全体で収集・分析・相関させることで、アプリケーションやネットワークの問題を解決するための具体的なインサイトを提供します。
+## サービスと接続の検出 {#discovery-of-services-and-connectivity}
 
-## サービスの発見と接続状況
+CNM は、エンティティ間のトラフィックを追跡し、通信しているリソースを特定し、その健全性ステータスを報告するように設計されています。
 
-CNM はエンティティ間のトラフィックを追跡し、どのリソースが通信しているかを特定して、そのヘルスステータスをレポートするように設計されています。
+エンティティ間の基本的なトラフィックフローを調査するには、次の手順を実行します。
 
-エンティティ間の基本的なトラフィックフローを確認するには、次の手順を行います。
+1. [Network Analytics][1] ページで、{{< ui >}}View clients as{{< /ui >}} と {{< ui >}}View servers as{{< /ui >}} のドロップダウンフィルターを `service` タグでグループ化するように設定し、サービス間のフローを調査します。ここでは、基本的なトラフィック単位である、送信元 IP からポートを介して宛先 IP のポートへ向かう通信を確認できます。
 
-1. [Network Analytics ページ][1]で、**View clients as** と **View servers as** のドロップダウンを `service` タグに設定し、サービス間フローを確認します。ここでは、ソース IP がポートを介して宛先 IP と通信するという基本的な通信単位を観察できます。
+   {{< img src="network_performance_monitoring/guide/detecting_network_insights/cnm_service_service.png" alt="クライアント IP とサーバー IP を強調表示し、サービス間の通信でグループ化した CNM 分析ページ">}}
 
-   {{< img src="network_performance_monitoring/guide/detecting_network_insights/cnm_service_service.png" alt="CNM アナリティクスページでサービス単位にグループ化し、クライアント IP とサーバー IP が強調表示されている画面">}}
+   各行には 5 分間の接続が集計されています。ネットワークに詳しければ、一部の IP を特定のアドレスやホストとして認識できる場合もありますが、ネットワークが大規模で複雑になると難しくなります。最も関連性の高い集計レベルでは、次の例に示すように、これらの IP に関連付けられた各ホストまたはコンテナを、Datadog の `service`、`availability zone`、`pod` などのタグに関連付けます。
 
-   各行には 5 分間分の接続が集約されています。ネットワークに詳しければ IP を特定のアドレスやホストとして認識できる場合もありますが、ネットワークが大規模で複雑になるほどこれらを把握するのは難しくなります。そこで Datadog 上の `service` や `availability zone`、`pod` といったタグと IP を関連づける形で集約すると、より有益な分析が可能になります。
+2. フィルターを使用して検索結果を絞り込みます。たとえば、すべての `orders-sqlserver*` ポッドのネットワークトラフィックをホストおよびアベイラビリティーゾーン別に表示するには、`client_pod_name:orders-sqlserver*` フィルターを使用します。
 
-2. 検索結果をフィルタで絞り込むこともできます。例えば、ホストおよびアベイラビリティゾーン単位で `orders-sqlserver*` の Pod が行うすべてのネットワークトラフィックを確認するには、`client_pod_name:orders-sqlserver*` フィルターを使用します。
+   {{< img src="network_performance_monitoring/guide/detecting_network_insights/cnm_host_az.png" alt="特定のクライアントポッド名について、ホストとアベイラビリティーゾーンでグループ化した CNM 分析ページ">}}
 
-   {{< img src="network_performance_monitoring/guide/detecting_network_insights/cnm_host_az.png" alt="CNM アナリティクスページで、特定のクライアント Pod 名を対象にホストおよびアベイラビリティゾーンでグループ化している画面">}}
+この最初のステップにより、最も複雑なネットワークでも監視できるようになり、VM、コンテナ、サービス、クラウドリージョン、データセンターなど、環境内のエンドポイント間の接続に関するインサイトを得られます。
 
-この最初のステップにより、VM やコンテナ、サービス、クラウドリージョン、データセンターなど、あらゆるエンドポイント間の接続を把握し、複雑なネットワークでもインサイトを得ることが可能になります。
+### サービス間の依存関係追跡 {#service-to-service-dependency-tracking}
 
-### サービス間の依存関係の追跡
+CNM はサービス間の依存関係を追跡し、システムパフォーマンスの確保を支援します。重要な接続の検証とトラフィック量の把握に役立ち、重要な依存関係がすべて正常に機能していることを確認できます。
 
-CNM はサービス間の依存関係を追跡し、システムのパフォーマンスを確保するために重要な接続を確認してトラフィック量を可視化し、すべての重要な依存関係が正常に稼働しているかを把握します。
+例えば、サービスレイテンシーの原因として、宛先エンドポイントに向けられるトラフィックが多すぎて、受信リクエストを効果的に処理しきれなくなっている可能性があります。
 
-例えば、サービスのレイテンシーが高まる原因として、宛先エンドポイントへのトラフィックが過剰に集中し、受信リクエストを処理しきれなくなっている可能性があります。
+サービスレイテンシーの原因を分析するには、次の手順を実行します。
 
-サービスレイテンシーの原因を分析するには、以下の手順を行います。
+1. [Network Analytics][1] ページで、トラフィックを `service` で集計し、アラートやサービスレイテンシーが発生している可能性のあるクラウドリージョンでフィルタリングします。このビューには、そのリージョン内のすべてのサービス間依存関係パスが表示されます。
 
-1. [Network Analytics][1] ページでトラフィックを `service` 単位に集約し、アラートやサービス遅延が発生している可能性のあるクラウドリージョンをフィルタします。このビューでは、そのリージョン内におけるすべてのサービス間の依存関係を表示できます。
+2. 依存関係テーブルを再送数またはレイテンシーに基づいて並べ替え、パフォーマンスの低下が最も著しい接続を特定します。たとえば、確立済みの TCP 接続数が異常に多く、再送数とレイテンシーも急増している場合、送信元からのリクエストが宛先のインフラストラクチャに過度な負荷をかけている可能性があります。
 
-2. 再送回数 (retransmits) やレイテンシーに基づいて依存関係テーブルを並び替えることで、最も深刻なパフォーマンス低下が起きている接続を特定できます。例えば、TCP の確立済み接続数が異常に多いのと同時に再送やレイテンシーの急増が見られる場合は、送信元が宛先のインフラストラクチャーに対して大量のリクエストを送り込み過ぎている可能性があります。
+   {{< img src="network_performance_monitoring/guide/detecting_network_insights/cnm_service_region_retransmits.png" alt="特定のクラウドリージョンについてサービスとリージョンでグループ化した CNM 分析ページ">}}
 
-   {{< img src="network_performance_monitoring/guide/detecting_network_insights/cnm_service_region_retransmits.png" alt="CNM アナリティクスページで、特定のクラウドリージョンを対象にサービスとリージョンでグループ化している画面">}}
+3. このページのトラフィックパスのいずれかをクリックして、サイドパネルを開きます。サイドパネルには、ネットワークの依存関係をさらにデバッグするための詳細なテレメトリーが表示されます。
 
-3. このページでトラフィックパスの 1 つをクリックするとサイドパネルが開きます。サイドパネルには、ネットワーク依存関係をさらにデバッグするための詳細なテレメトリが表示されます。
+4. サイドパネルのビューで {{< ui >}}Flows{{< /ui >}} タブを確認して通信プロトコルが TCP か UDP かを判断し、RTT、ジッター、送受信パケット数などのメトリクスを確認します。再送数が多い原因を調査している場合、この情報が原因の特定に役立ちます。
 
-4. サイドパネル上で **Flows** タブを確認し、通信プロトコルが TCP か UDP かを見極め、RTT (往復時間) やジッター、送受信パケット数などのメトリクスを確認します。再送回数が高い場合は、こうした情報が原因特定の手がかりになります。
+   {{< img src="network_performance_monitoring/guide/detecting_network_insights/cnm_sidepanel_flows.png" alt="[Flows] タブを強調表示したトラフィックフローのサイドパネル">}}
 
-   {{< img src="network_performance_monitoring/guide/detecting_network_insights/cnm_sidepanel_flows.png" alt="トラフィックフローのサイドパネルで、Flows タブが強調表示されている画面">}}
+## ネットワークトラフィックに関するインサイト {#insight-into-network-traffic}
 
-## ネットワークトラフィックのインサイト
+Datadog CNMは、関連する分散トレース、ログ、インフラストラクチャデータを単一のビューに統合するため、問題を特定し、その発端となったアプリケーションからのリクエストまで遡って追跡できます。
 
-Datadog CNM は、関連する分散トレースやログ、インフラストラクチャーデータを単一のビューに集約し、アプリケーションから発生したリクエストへと遡って問題を特定・追跡できるようにします。
+以下の例では、[Network Analytics] の {{< ui >}}Traces{{< /ui >}} タブで送信元と宛先のエンドポイント間のリクエストの分散トレースを表示し、アプリケーションレベルのエラーが発生した場所を特定します。
 
-以下の例では、Network Analytics の **Traces** タブを確認し、送信元と宛先のエンドポイント間の分散トレースを表示します。これにより、アプリケーションレベルでどこにエラーが発生しているかを特定しやすくなります。
+問題がアプリケーションとネットワークのどちらにあるかを特定するには、次の手順を実行します。
 
-問題がアプリケーションによるものか、それともネットワークによるものかを特定するには、以下の手順が利用できます。
+1. [{{< ui >}}Infrastructure{{< /ui >}} > {{< ui >}}Cloud Network{{< /ui >}} > {{< ui >}}Analytics{{< /ui >}}][1] に移動します。 
+2. {{< ui >}}Summary{{< /ui >}} グラフで、通信量が多く RTT が高い通信パスをクリックします: 
 
-1. [**Infrastructure** > **Cloud Network** > **Analytics**][1] に移動します。
-2. **Summary** グラフで、大きな通信量と高い RTT 時間が見られる通信ラインをクリックします。
+   {{< img src="network_performance_monitoring/guide/detecting_network_insights/cnm_isolate_series.png" alt="RTT が高いパスをクリックした CNM 分析ページ">}}
 
-   {{< img src="network_performance_monitoring/guide/detecting_network_insights/cnm_isolate_series.png" alt="CNM アナリティクスページで、RTT 時間が高いパスをクリックしている画面">}}
+3. {{< ui >}}Isolate this series{{< /ui >}} をクリックします。これにより、この通信パス上のネットワークトラフィックだけを確認できるページが開きます。
+4. このページで、ネットワーク通信パスのいずれかをクリックし、{{< ui >}}Flows{{< /ui >}} タブをクリックして RTT を確認します: 
 
-3. **Isolate this series** をクリックします。すると、この通信ラインに限定したネットワークトラフィックのみを観察できるページが開きます。
-4. このページで、いずれかのネットワーク通信パスをクリックし、次に **Flows** タブをクリックして RTT 時間を確認します。
+   {{< img src="network_performance_monitoring/guide/detecting_network_insights/cnm_sidepanel_rtt.png" alt="RTT の時間の列を強調表示した CNM サイドパネル">}}
 
-   {{< img src="network_performance_monitoring/guide/detecting_network_insights/cnm_sidepanel_rtt.png" alt="CNM のサイドパネルで、RTT 時間の列が強調表示されている画面">}}
+   このページでは、CNM がネットワークメトリクスのラウンドトリップ時間 (RTT) とアプリケーションのリクエストレイテンシーを関連付け、問題がネットワークとアプリケーションのどちらにあるかを特定するのに役立ちます。この例では、RTT がやや高いものの、時間の経過とともに低下しており、さらに調査が必要であることを確認します。 
+     
+5. 同じページで、{{< ui >}}Traces{{< /ui >}} タブをクリックし、{{< ui >}}Duration{{< /ui >}} 列を調査します: 
 
-   このページでは、CNM がネットワークメトリクスである往復時間 (RTT) とアプリケーションのリクエスト遅延を関連づけることで、問題がネットワークかアプリケーションかを特定しやすくします。この例では、RTT 時間がやや高いものの徐々に下がってきており、より詳細な調査が必要な状態です。
+   {{< img src="network_performance_monitoring/guide/detecting_network_insights/cnm_traces_duration.png" alt="[Traces] タブと [Duration] 列を強調表示した CNM サイドパネル">}}
 
-5. 同じページで **Traces** タブをクリックし、**Duration** 列を確認します。
+   ネットワークレイテンシー (RTT) は高いものの、アプリケーションのリクエストレイテンシー ([Duration]) は正常であるため、この場合はネットワークに問題がある可能性が高く、アプリケーションのコードを調査する必要はありません。
 
-   {{< img src="network_performance_monitoring/guide/detecting_network_insights/cnm_traces_duration.png" alt="CNM のサイドパネルで、Traces タブと Duration 列が強調表示されている画面">}}
+   逆に、*ネットワークレイテンシーが安定していても、アプリケーションのレイテンシー ([Duration]) が高い場合*、問題はアプリケーションに起因している可能性が高いため、{{< ui >}}Traces{{< /ui >}} タブのサービスパスのいずれかをクリックしてコードレベルのトレースを調査し、根本原因を特定できます。これにより、このサービスの APM フレームチャートが開きます: 
 
-   ネットワークのレイテンシー (RTT) は高いがアプリケーションのリクエスト遅延 (Duration) が正常な場合は、問題はネットワークに起因している可能性が高く、アプリケーションコードを調査する必要はありません。
+   {{< img src="network_performance_monitoring/guide/detecting_network_insights/cnm_apm_traces.png" alt="CNM サイドパネルの [Traces] タブからサービスをクリックした後の APM フレームチャートのスクリーンショット">}}
 
-   逆に、*ネットワークレイテンシー (RTT) が安定していてアプリケーションの遅延 (Duration) が高い場合* は、問題はアプリに起因している可能性があるため、**Traces** タブのサービスパスをクリックしてコードレベルのトレースを確認し、根本原因を突き止められます。この操作により、該当サービスに関連する APM のフレームグラフに移動します。
+### Network Map {#network-map}
 
-   {{< img src="network_performance_monitoring/guide/detecting_network_insights/cnm_apm_traces.png" alt="CNM のサイドパネルの Traces タブでサービスをクリックした後に表示される APM フレームグラフのスクリーンショット">}}
+Datadog の [Network Map][2] は、ネットワークトポロジーを視覚的に表現し、パーティション、依存関係、ボトルネックの特定に役立ちます。ネットワークデータを方向性のあるマップに統合するため、問題のある領域をより簡単に絞り込めます。さらに、`services`、`pods`、`cloud regions` など、環境内のタグ付けされた任意のオブジェクト間のネットワークトラフィックを可視化します。
 
-### ネットワークマップ
+大規模なコンテナ化環境の複雑なネットワークでも、Datadog の Network Map は、コンテナの構成が変化しても、方向を示す矢印 (エッジ) を使用してコンテナ、ポッド、デプロイメント間のリアルタイムのトラフィックフローを可視化し、トラブルシューティングを簡素化します。これにより、非効率性や誤設定を見つけることができます。例えば、マップを使用すると、同じクラスター内の Kubernetes ポッドが互いに直接通信せずにイングレスコントローラーを介して通信しているかどうかが分かり、レイテンシーの増加につながる可能性のある設定ミスを特定できます。
 
-Datadog の [Network Map][2] はネットワークトポロジーを可視化し、パーティションや依存関係、ボトルネックを発見するのに役立ちます。ネットワークデータを方向性のあるマップに集約することで、問題を抱えている領域を切り分けやすくします。また、環境内のどんなタグ付きオブジェクト (`services` や `pods`、`cloud regions` など) 間のネットワークトラフィックでも可視化できます。
+Kubernetes ポッドとその基盤となるサービスとの間に通信の問題があるかどうかを確認するには、次の手順を実行します: 
 
-大規模なコンテナ環境など複雑なネットワークでは、Datadog の Network Map によって、コンテナや Pod、デプロイ間を行き交うリアルタイムのトラフィックフローを矢印 (エッジ) で表し、コンテナの変更があってもトラブルシューティングを容易にします。これにより非効率や誤構成を発見しやすくなります。たとえば、同じ Kubernetes クラスター内の Pod が直接通信ではなく ingress コントローラーを経由している場合、不要なレイテンシーを発生させる誤構成が考えられます。
+1. [Network Map][2] で、{{< ui >}}View{{< /ui >}} ドロップダウンを `pod_name` に、{{< ui >}}By{{< /ui >}} ドロップダウンを {{< ui >}}Client Availability Zone{{< /ui >}} に、{{< ui >}}Metric{{< /ui >}} ドロップダウンを {{< ui >}}Volume Sent{{< /ui >}} に設定します(エッジに表示する [メトリクス][6] です): 
 
-Kubernetes Pod とその基盤サービス間の通信に問題があるかどうかを特定するには、以下の手順を実行します。
+   {{< img src="network_performance_monitoring/guide/detecting_network_insights/cnm_network_map.png" alt="クラスタリングの例を示す CNM (Cloud Network Monitoring) Network Map ページ">}}
 
-1. [Network Map][2] で、**View** ドロップダウンを `pod_name` に設定し、**By** ドロップダウンを「Client Availability Zone」に、**Metric** ドロップダウンを「Volume Sent」に設定します (これはエッジに表したい[メトリクス][6]です)。
+2. ノードにカーソルを合わせ、エッジ(または方向を示す矢印)を確認して、クラスター間とアベイラビリティゾーン間のトラフィックの流れを可視化します。この例では、すべてのポッド間にエッジがあることを確認します。エッジが表示されない場合は、誤設定の問題である可能性があります。
 
-   {{< img src="network_performance_monitoring/guide/detecting_network_insights/cnm_network_map.png" alt="CNM Network Map ページで、クラスタリングの例を示している画面">}}
+   {{< img src="network_performance_monitoring/guide/detecting_network_insights/cnm_network_map_node.png" alt="クラスタリングの例を示し、特定のノードを強調表示した CNM Network Map ページ">}}
 
-2. ノードにカーソルを合わせると (あるいはクリックすると)、クラスターやアベイラビリティゾーン間のトラフィックフローを矢印 (エッジ) で可視化できます。この例では、すべての Pod 間にエッジが存在することがわかります。もしエッジが表示されない場合は、誤構成がある可能性があります。
+    The edge thickness is associated with the metric chosen from the drop down. In this particular example, a thicker edge is associated with the metric `volume sent`. Optionally, you can also navigate directly back to the [Network Analytics][1] page by clicking on the dotted edge directly to investigate the network connections further.
 
-   {{< img src="network_performance_monitoring/guide/detecting_network_insights/cnm_network_map_node.png" alt="CNM Network Map ページでクラスタリングの例を示し、特定のノードを強調表示している画面">}}
+   {{< img src="network_performance_monitoring/guide/detecting_network_insights/cnm_network_map_thicker_edge.png" alt="クラスタリングの例を示し、太いエッジを強調表示した CNM Network Map ページ">}}
 
-    エッジの太さは、ドロップダウンで選択したメトリクスに対応しています。この例では、より太いエッジが `volume sent` というメトリクスに紐づいています。また、点線のエッジをクリックすることで直接 [Network Analytics][1] ページに戻り、ネットワーク接続をさらに調査することもできます。
+### サービスメッシュ {#service-mesh}
 
-   {{< img src="network_performance_monitoring/guide/detecting_network_insights/cnm_network_map_thicker_edge.png" alt="CNM Network Map ページでクラスタリングの例を示し、より太いエッジを強調表示している画面">}}
+[Istio][4] のようなサービスメッシュはマイクロサービス間の通信の管理に役立ちますが、抽象化レイヤーが導入されるため、監視が複雑になります。Datadog CNM は、Istio が管理するネットワーク全体のトラフィックの流れを可視化し、Istio 環境を全面的に把握できるようにすることで、監視の複雑さを軽減します。Datadog は、帯域幅やリクエストのパフォーマンスなどの主要なメトリクスを監視し、コントロールプレーンの健全性をログに記録し、メッシュ全体でアプリケーションのリクエストをトレースします。
 
-### サービスメッシュ
+さらに、Datadog は [Envoy][5] の監視をサポートし、Istio のデータを Envoy プロキシメッシュと関連付けます。トラフィックは Envoy サイドカーを経由してルーティングされるため、Datadog はサイドカーをコンテナとしてタグ付けし、ユーザーがポッド間のレイテンシーの問題を特定・診断して、サービスメッシュとの関連を判断できるようにします。
 
-[Istio][4] のようなサービスメッシュはマイクロサービス間の通信を管理するのに役立ちますが、抽象化のレイヤーが増えるため、監視が複雑化します。Datadog CNM は Istio が管理するネットワーク上のトラフィックフローを可視化し、Istio 環境を包括的に監視することで、この複雑さを軽減します。Datadog は帯域幅やリクエストパフォーマンスなどの主要メトリクスを監視し、コントロールプレーンのヘルスをログとして記録し、メッシュ全体でのアプリケーションリクエストをトレースします。
-
-さらに Datadog は [Envoy][5] のモニタリングもサポートしており、Istio のデータを Envoy プロキシメッシュと相関させることができます。トラフィックは Envoy サイドカーを経由してルーティングされるため、Datadog はそれらをコンテナとしてタグ付けし、Pod 間のレイテンシー問題がサービスメッシュに起因するものかどうかを特定できるようにします。
-
-   {{< img src="network_performance_monitoring/guide/detecting_network_insights/service_mesh_edit_2.png" alt="CNM Network Map page showing a service mesh example">}}
+   {{< img src="network_performance_monitoring/guide/detecting_network_insights/service_mesh_edit_2.png" alt="サービスメッシュの例を示す CNM Network Map ページ">}}
 
 
-## 参考資料
+## 参考資料 {#further-reading}
 {{< partial name="whats-next/whats-next.html" >}}
 
 [1]: https://app.datadoghq.com/network

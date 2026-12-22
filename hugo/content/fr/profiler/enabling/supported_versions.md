@@ -4,6 +4,9 @@ further_reading:
 - link: /profiler/enabling
   tag: Documentation
   text: Activation du profileur
+- link: /real_user_monitoring/enrich_rum_data/collect_frontend_profiles/
+  tag: Documentation
+  text: Collecter des profils frontend
 title: Versions de langage et de bibliothèques pour les fonctionnalités du profileur
 ---
 Les tableaux suivants résument les fonctionnalités disponibles pour chaque runtime de langage.
@@ -48,6 +51,14 @@ Le tableau suivant présente les fonctionnalités de profilage supplémentaires 
 | {{< ci-details title="Vue chronologique" >}}Affichez les modèles temporels et la répartition du travail sur la période d'un span. <a href="/profiler/connect_traces_and_profiles/#span-execution-timeline-view">En savoir plus</a>{{< /ci-details >}}   | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | |
 | {{< ci-details title="Fuites de mémoire" >}}Un workflow guidé pour faciliter l'enquête sur les fuites de mémoire. <a href="/profiler/guide/solve-memory-leaks/">En savoir plus</a>{{< /ci-details >}}   | {{< X >}} | | {{< X >}} | | {{< X >}} | {{< X >}} | | |
 
+## Frontend et mobile (RUM) {#frontend-and-mobile-rum}
+
+Pour les applications frontend et mobiles, le profilage est pris en charge via Real User Monitoring (RUM). Consultez [Collecter des profils frontend][22] pour connaître les versions des environnements d'exécution et des SDK prises en charge, les instructions de configuration et les fonctionnalités disponibles :
+
+- [Navigateurs basés sur Chromium][23]
+- [iOS][24]
+- [Android][25]
+
 ## Pour aller plus loin {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
@@ -73,3 +84,7 @@ Le tableau suivant présente les fonctionnalités de profilage supplémentaires 
 [19]: /fr/profiler/connect_traces_and_profiles/#endpoint-profiling
 [20]: /fr/profiler/connect_traces_and_profiles/#span-execution-timeline-view
 [21]: https://go.dev/doc/devel/release
+[22]: /fr/real_user_monitoring/enrich_rum_data/collect_frontend_profiles/
+[23]: /fr/real_user_monitoring/enrich_rum_data/collect_frontend_profiles/?platform=browser
+[24]: /fr/real_user_monitoring/enrich_rum_data/collect_frontend_profiles/?platform=ios
+[25]: /fr/real_user_monitoring/enrich_rum_data/collect_frontend_profiles/?platform=android

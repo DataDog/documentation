@@ -14,15 +14,15 @@ further_reading:
   text: 사용량 메트릭
 - link: https://www.datadoghq.com/blog/zendesk-cost-optimization/#improving-tracing-efficiency-through-targeted-changes
   tag: 블로그
-  text: '규모에 맞는 Datadog 최적화: Zendesk의 비용 효율적 관측 가능성'
+  text: '규모에 맞는 Datadog 최적화: Zendesk에서 비용 효율적인 관측 가능성 확보하기'
 - link: https://learn.datadoghq.com/courses/apm-rate-limit-retention
-  tag: 학습 센터
+  tag: Learning Center
   text: APM 속도 제한 및 보존
 - link: https://www.datadoghq.com/architecture/mastering-distributed-tracing-data-volume-challenges-and-datadogs-approach-to-efficient-sampling/
-  tag: 아키텍처 센터
+  tag: Architecture Center
   text: '분산 트레이스 마스터하기: 데이터 볼륨 문제와 효율적인 샘플링을 위한 Datadog의 접근 방식'
 - link: https://www.datadoghq.com/architecture/optimizing-distributed-tracing-best-practices-for-remaining-within-budget-and-capturing-critical-traces/
-  tag: 아키텍처 센터
+  tag: Architecture Center
   text: '분산 트레이스 최적화: 예산 범위 내에서 중요 트레이스를 캡처하기 위한 모범 사례'
 title: 수집 메커니즘
 ---
@@ -43,24 +43,24 @@ title: 수집 메커니즘
 
 {{< img src="/tracing/guide/ingestion_sampling_use_cases/head-based-sampling.png" alt="헤드 기반 샘플링" style="width:100%;" >}}
 
-헤드 기반 샘플링의 샘플링 속도는 다음의 두 곳에서 설정 가능합니다.
+헤드 기반 샘플링의 샘플링 비율은 다음의 두 곳에서 설정 가능합니다.
 - **[Agent](#in-the-agent)** 수준에서(기본값)
 - **[SDK](#in-sdks-user-defined-rules)** 수준에서: 모든 SDK 메커니즘이 Agent 설정을 재정의합니다.
 
 ### Agent 설정 {#in-the-agent}
 `ingestion_reason: auto`
 
-Datadog Agent는 트레이스의 루트에서 적용할 샘플링 속도를 SDK에 지속적으로 전송합니다. Agent는 전체적으로 초당 10개의 트레이스를 목표로 속도를 조정하며, 트래픽에 따라 서비스별로 분배합니다.
+Datadog Agent는 트레이스의 루트에서 적용할 샘플링 비율을 SDK에 지속적으로 전송합니다. Agent는 전체적으로 초당 10개의 트레이스를 목표로 샘플링 비율을 조정하며, 트래픽에 따라 서비스별로 분배합니다.
 
-예를 들어, 서비스 `A`에 트래픽이 서비스 `B`보다 많은 경우, Agent가 `A`의 샘플링 속도를 조정해 `A`의 초당 트레이스를 7개 이하로 유지하고, 마찬가지로 `B`의 샘플링 속도를 조정해 `B`의 초당 트레이스를 3개 이하로 유지하여 초당 트레이스가 총 10개가 되도록 할 수 있습니다.
+예를 들어, 서비스 `A`의 트래픽이 서비스 `B`의 트래픽보다 많은 경우, Agent가 `A`의 샘플링 비율을 조정해 `A`의 초당 트레이스를 7개 이하로 유지하고, 마찬가지로 `B`의 샘플링 비율을 조정해 `B`의 초당 트레이스를 3개 이하로 유지하여 초당 트레이스가 총 10개가 되도록 할 수 있습니다.
 
 #### Remote Configuration {#remote-configuration}
 
-Agent의 샘플링 속도를 원격으로 구성하려면 Agent 버전 [7.42.0][20] 이상을 사용 중이어야 합니다. 시작하려면 [Remote Configuration][21]을 설정한 다음 [Ingestion Control 페이지][5]에서 `ingestion_reason` 파라미터를 구성하세요. Remote Configuration을 사용하면 Agent를 재시작하지 않고도 파라미터를 변경할 수 있습니다. 원격으로 설정한 구성이 `datadog.yaml`의 환경 변수와 설정을 포함한 로컬 구성보다 우선합니다.
+Agent의 샘플링 비율을 원격으로 구성하려면 Agent 버전 [7.42.0][20] 이상을 사용 중이어야 합니다. 시작하려면 [Remote Configuration][21]을 설정한 다음 [Ingestion Control 페이지][5]에서 `ingestion_reason` 파라미터를 구성하세요. Remote Configuration을 사용하면 Agent를 재시작하지 않고도 파라미터를 변경할 수 있습니다. 원격으로 설정한 구성이 환경 변수와 `datadog.yaml`의 설정을 포함한 로컬 구성보다 우선합니다.
 
 #### 로컬 구성 {#local-configuration}
 
-Agent 목표 초당 트레이스를 메인 구성 파일(`datadog.yaml`) 또는 환경 변수로 설정하세요.
+Agent의 초당 목표 트레이스 수를 메인 구성 파일(`datadog.yaml`) 또는 환경 변수로 설정하세요.
 
 ```
 @param target_traces_per_second - integer - optional - default: 10
@@ -68,16 +68,16 @@ Agent 목표 초당 트레이스를 메인 구성 파일(`datadog.yaml`) 또는 
 ```
 
 **참고**:
-- Agent에서 설정한 초당 트레이스 샘플링 속도는 Datadog SDK에만 적용됩니다. OpenTelemetry SDK와 같은 다른 SDK에는 영향이 없습니다.
+- Agent에서 설정한 초당 트레이스 샘플링 비율은 Datadog SDK에만 적용됩니다. OpenTelemetry SDK와 같은 다른 SDK에는 영향이 없습니다.
 - 목표는 고정된 값이 아닙니다. 실제로는 트래픽 급증 및 기타 요인에 따라 변동합니다.
 
-Datadog Agent의 [자동 샘플링 속도](#in-the-agent)에 따라 샘플링된 트레이스의 스팬은 수집 이유 `auto`가 태그로 지정됩니다. [사용량 메트릭][2]도 `ingestion_reason`가 태그로 지정됩니다. 이 기본 메커니즘을 사용하는 서비스는 [Ingestion Control 페이지][5] Configuration 열에서 `Automatic`으로 레이블이 지정됩니다.
+Datadog Agent의 [자동 샘플링 비율](#in-the-agent)에 따라 샘플링된 트레이스의 스팬은 수집 이유 `auto`가 태그로 지정됩니다. [사용량 메트릭][2]에도 `ingestion_reason` 태그가 지정됩니다. 이 기본 메커니즘을 사용하는 서비스는 [Ingestion Control 페이지][5] Configuration 열에서 `Automatic`으로 레이블이 지정됩니다.
 
 ### SDK 설정에서 사용자 지정 규칙 {#in-sdks-user-defined-rules}
 `ingestion_reason: rule`
 
 더 세분화된 제어를 원하는 경우, SDK 샘플링 구성 옵션을 사용하세요.
-- **서비스 또는 리소스 이름별로 트레이스의 루트에 적용할 특정 샘플링 속도**를 설정하여 Agent의 [기본 메커니즘](#in-the-agent)을 재정의합니다.
+- **서비스 또는 리소스 이름별로 트레이스의 루트에 적용할 특정 샘플링 비율**을 설정하여 Agent의 [기본 메커니즘](#in-the-agent)을 재정의하세요.
 - 초당 수집된 트레이스 수에 **속도 제한**을 설정하세요. 기본 속도 제한은 서비스 인스턴스당 초당 100개의 트레이스입니다. Agent의 [기본 메커니즘](#in-the-agent)을 사용하는 경우 속도 리미터는 무시됩니다.
 
 **참고**: 샘플링 규칙도 헤드 기반 샘플링 제어 기능입니다. 서비스 트래픽이 구성된 초당 최대 트레이스 수보다 많은 경우, 트레이스가 루트에서 제거됩니다. 이는 불완전한 트레이스를 생성하지 않습니다.
@@ -88,15 +88,15 @@ Datadog Agent의 [자동 샘플링 속도](#in-the-agent)에 따라 샘플링된
 {{% tab "Java" %}}
 **Remote Configuration**
 
-Java 애플리케이션에서는 버전 <a href="https://github.com/DataDog/dd-trace-java/releases/tag/v1.34.0">1.34.0</a>부터 <a href="/tracing/trace_pipeline/ingestion_controls#configure-the-service-ingestion-rate">Ingestion Control 페이지</a> UI에서 서비스 및 리소스별 샘플링 속도를 설정하세요.
+Java 애플리케이션에서는 버전 <a href="https://github.com/DataDog/dd-trace-java/releases/tag/v1.34.0">1.34.0</a>부터 <a href="/tracing/trace_pipeline/ingestion_controls#configure-the-service-ingestion-rate">Ingestion Control 페이지</a> UI에서 서비스 및 리소스별 샘플링 비율을 설정하세요.
 
-서비스 및 리소스별로 샘플링 속도를 원격으로 구성하는 방법에 관한 자세한 내용은 [리소스 기반 샘플링 가이드][1]를 참조하세요.
+서비스 및 리소스별로 샘플링 비율을 원격으로 구성하는 방법에 관한 자세한 내용은 [리소스 기반 샘플링 가이드][1]를 참조하세요.
 
 **참고**: 원격으로 설정된 구성이 로컬 구성보다 우선합니다.
 
 **로컬 구성**
 
-Java 애플리케이션에서는 `DD_TRACE_SAMPLING_RULES` 환경 변수를 사용해 서비스 및 리소스별(리소스별 샘플링의 경우 버전 [v1.26.0][3]부터) 샘플링 속도를 설정하세요.
+Java 애플리케이션에서는 `DD_TRACE_SAMPLING_RULES` 환경 변수를 사용해 서비스 및 리소스별(리소스별 샘플링의 경우 버전 [v1.26.0][3]부터) 샘플링 비율을 설정하세요.
 
 예를 들어, 서비스 `my-service`에서 리소스 `GET /checkout`의 트레이스를 100% 캡처하고, 다른 엔드포인트의 트레이스를 20% 캡처하려면 다음과 같이 설정하세요.
 
@@ -123,14 +123,14 @@ export DD_TRACE_SAMPLING_RULES='[{"service": "my-service", "resource":"GET /chec
 {{% tab "Python" %}}
 **Remote Configuration**
 
-Python 애플리케이션에서는 버전 <a href="https://github.com/DataDog/dd-trace-py/releases/tag/v2.9.0">2.9.0</a>부터 서비스 및 리소스별 샘플링 속도를 <a href="/tracing/trace_pipeline/ingestion_controls#configure-the-service-ingestion-rate">Ingestion Control 페이지</a> UI에서 설정하세요.
+Python 애플리케이션에서는 버전 <a href="https://github.com/DataDog/dd-trace-py/releases/tag/v2.9.0">2.9.0</a>부터 서비스 및 리소스별 샘플링 비율을 <a href="/tracing/trace_pipeline/ingestion_controls#configure-the-service-ingestion-rate">Ingestion Control 페이지</a> UI에서 설정하세요.
 
-서비스 및 리소스별로 샘플링 속도를 원격으로 구성하는 방법에 관한 자세한 내용은 [리소스 기반 샘플링 가이드][3]를 참조하세요.
+서비스 및 리소스별로 샘플링 비율을 원격으로 구성하는 방법에 관한 자세한 내용은 [리소스 기반 샘플링 가이드][3]를 참조하세요.
 
 **참고**: 원격으로 설정된 구성이 로컬 구성보다 우선합니다.
 
 **로컬 구성**
-Python 애플리케이션에서는 `DD_TRACE_SAMPLING_RULES` 환경 변수를 사용해 서비스 및 리소스별(리소스별 샘플링의 경우 버전 [v2.8.0][1]부터) 샘플링 속도를 설정하세요.
+Python 애플리케이션에서는 `DD_TRACE_SAMPLING_RULES` 환경 변수를 사용해 서비스 및 리소스별(리소스별 샘플링의 경우 버전 [v2.8.0][1]부터) 샘플링 비율을 설정하세요.
 
 예를 들어, 서비스 `my-service`에서 리소스 `GET /checkout`의 트레이스를 100% 캡처하고, 다른 엔드포인트의 트레이스를 20% 캡처하려면 다음과 같이 설정하세요.
 
@@ -151,14 +151,14 @@ export DD_TRACE_SAMPLING_RULES='[{"service": "my-service", "resource": "GET /che
 {{% tab "Ruby" %}}
 **Remote Configuration**
 
-Ruby 애플리케이션에서는 버전 <a href="https://github.com/DataDog/dd-trace-rb/releases/tag/v2.0.0">2.0.0</a>부터 서비스 및 리소스별 샘플링 속도를 <a href="/tracing/trace_pipeline/ingestion_controls#configure-the-service-ingestion-rate">Ingestion Control 페이지</a> UI에서 설정하세요.
+Ruby 애플리케이션에서는 버전 <a href="https://github.com/DataDog/dd-trace-rb/releases/tag/v2.0.0">2.0.0</a>부터 서비스 및 리소스별 샘플링 비율을 <a href="/tracing/trace_pipeline/ingestion_controls#configure-the-service-ingestion-rate">Ingestion Control 페이지</a> UI에서 설정하세요.
 
-서비스 및 리소스별로 샘플링 속도를 원격으로 구성하는 방법에 관한 자세한 내용은 [리소스 기반 샘플링 가이드][1]를 참조하세요.
+서비스 및 리소스별로 샘플링 비율을 원격으로 구성하는 방법에 관한 자세한 내용은 [리소스 기반 샘플링 가이드][1]를 참조하세요.
 
 **참고**: 원격으로 설정된 구성이 로컬 구성보다 우선합니다.
 
 **로컬 구성**
-Ruby 애플리케이션에서는 `DD_TRACE_SAMPLE_RATE` 환경 변수를 사용해 라이브러리의 전역 샘플링 속도를 설정하세요. `DD_TRACE_SAMPLING_RULES` 환경 변수를 사용하여 서비스별로 샘플링 속도를 설정하세요.
+Ruby 애플리케이션에서는 `DD_TRACE_SAMPLE_RATE` 환경 변수를 사용해 라이브러리의 전역 샘플링 비율을 설정하세요. `DD_TRACE_SAMPLING_RULES` 환경 변수를 사용하여 서비스별로 샘플링 비율을 설정하세요.
 
 예를 들어, 이름이 `my-service`인 서비스의 트레이스는 50%, 나머지 트레이스는 10% 전송하려면 다음과 같이 설정하세요.
 
@@ -176,15 +176,15 @@ export DD_TRACE_SAMPLING_RULES='[{"service": "my-service", "sample_rate": 0.5}]'
 {{% tab "Go" %}}
 **Remote Configuration**
 
-Go 애플리케이션에서는 버전 <a href="https://github.com/DataDog/dd-trace-go/releases/tag/v1.64.0">1.64.0</a>부터 서비스 및 리소스별 샘플링 속도를 <a href="/tracing/trace_pipeline/ingestion_controls#configure-the-service-ingestion-rate">Ingestion Control 페이지</a> UI에서 설정하세요. 
+Go 애플리케이션에서는 버전 <a href="https://github.com/DataDog/dd-trace-go/releases/tag/v1.64.0">1.64.0</a>부터 서비스 및 리소스별 샘플링 비율을 <a href="/tracing/trace_pipeline/ingestion_controls#configure-the-service-ingestion-rate">Ingestion Control 페이지</a> UI에서 설정하세요. 
 
-서비스 및 리소스별로 샘플링 속도를 원격으로 구성하는 방법에 관한 자세한 내용은 이 [문서][3]를 참조하세요.
+서비스 및 리소스별로 샘플링 비율을 원격으로 구성하는 방법에 관한 자세한 내용은 이 [문서][3]를 참조하세요.
 
 **참고**: 원격으로 설정된 구성이 로컬 구성보다 우선합니다.
 
 **로컬 구성**
 
-Go 애플리케이션에서는 `DD_TRACE_SAMPLING_RULES` 환경 변수를 사용해 서비스 및 리소스별(리소스별 샘플링의 경우 버전 [v1.60.0][2]부터) 샘플링 속도를 설정하세요.
+Go 애플리케이션에서는 `DD_TRACE_SAMPLING_RULES` 환경 변수를 사용해 서비스 및 리소스별(리소스별 샘플링의 경우 버전 [v1.60.0][2]부터) 샘플링 비율을 설정하세요.
 
 예를 들어, 서비스 `my-service`에서 리소스 `GET /checkout`의 트레이스를 100% 캡처하고, 다른 엔드포인트의 트레이스를 20% 캡처하려면 다음과 같이 설정하세요.
 
@@ -205,17 +205,17 @@ export DD_TRACE_SAMPLING_RULES='[{"service": "my-service", "resource": "GET /che
 {{% tab "Node.js" %}}
 **Remote Configuration**
 
-Node.js 애플리케이션에서는 버전 <a href="https://github.com/DataDog/dd-trace-js/releases/tag/v5.16.0">5.16.0</a>부터 서비스 및 리소스별 샘플링 속도를 <a href="/tracing/trace_pipeline/ingestion_controls#configure-the-service-ingestion-rate">Ingestion Control 페이지</a> UI에서 설정하세요.
+Node.js 애플리케이션에서는 버전 <a href="https://github.com/DataDog/dd-trace-js/releases/tag/v5.16.0">5.16.0</a>부터 서비스 및 리소스별 샘플링 비율을 <a href="/tracing/trace_pipeline/ingestion_controls#configure-the-service-ingestion-rate">Ingestion Control 페이지</a> UI에서 설정하세요.
 
-서비스 및 리소스별로 샘플링 속도를 원격으로 구성하는 방법에 관한 자세한 내용은 [리소스 기반 샘플링 가이드][1]를 참조하세요.
+서비스 및 리소스별로 샘플링 비율을 원격으로 구성하는 방법에 관한 자세한 내용은 [리소스 기반 샘플링 가이드][1]를 참조하세요.
 
 **참고**: 원격으로 설정된 구성이 로컬 구성보다 우선합니다.
 
 **로컬 구성**
 
-Node.js 애플리케이션에서는 `DD_TRACE_SAMPLE_RATE` 환경 변수를 사용해 라이브러리의 전역 샘플링 속도를 설정하세요.
+Node.js 애플리케이션에서는 `DD_TRACE_SAMPLE_RATE` 환경 변수를 사용해 라이브러리의 전역 샘플링 비율을 설정하세요.
 
-서비스별 샘플링 속도도 설정할 수 있습니다. 예를 들어 이름이 `my-service`인 서비스의 트레이스는 50%, 나머지 트레이스는 10% 전송하려면 다음과 같이 설정하세요.
+서비스별 샘플링 비율도 설정할 수 있습니다. 예를 들어 이름이 `my-service`인 서비스의 트레이스는 50%, 나머지 트레이스는 10% 전송하려면 다음과 같이 설정하세요.
 
 ```javascript
 tracer.init({
@@ -239,15 +239,15 @@ tracer.init({
 {{% tab "PHP" %}}
 **Remote Configuration**
 
-PHP 애플리케이션에서는 버전 <a href="https://github.com/DataDog/dd-trace-php/releases/tag/1.4.0">1.4.0</a>부터 서비스 및 리소스별 샘플링 속도를 <a href="https://app.datadoghq.com/apm/traces/ingestion-control">Ingestion Control 페이지</a>에서 설정하세요.
+PHP 애플리케이션에서는 버전 <a href="https://github.com/DataDog/dd-trace-php/releases/tag/1.4.0">1.4.0</a>부터 서비스 및 리소스별 샘플링 비율을 <a href="https://app.datadoghq.com/apm/traces/ingestion-control">Ingestion Control 페이지</a>에서 설정하세요.
 
-서비스 및 리소스별로 샘플링 속도를 원격으로 구성하는 방법에 관한 자세한 내용은 [리소스 기반 샘플링 가이드][1]를 참조하세요.
+서비스 및 리소스별로 샘플링 비율을 원격으로 구성하는 방법에 관한 자세한 내용은 [리소스 기반 샘플링 가이드][1]를 참조하세요.
 
 **참고**: 원격으로 설정된 구성이 로컬 구성보다 우선합니다.
 
 **로컬 구성**
 
-PHP 애플리케이션에서는 `DD_TRACE_SAMPLE_RATE` 환경 변수를 사용해 라이브러리의 전역 샘플링 속도를 설정하세요. `DD_TRACE_SAMPLING_RULES` 환경 변수를 사용하여 서비스별로 샘플링 속도를 설정하세요.
+PHP 애플리케이션에서는 `DD_TRACE_SAMPLE_RATE` 환경 변수를 사용해 라이브러리의 전역 샘플링 비율을 설정하세요. `DD_TRACE_SAMPLING_RULES` 환경 변수를 사용하여 서비스별로 샘플링 비율을 설정하세요.
 
 예를 들어 이름이 `my-service`인 서비스의 트레이스는 50%, 다른 엔드포인트의 트레이스 20%, 나머지 트레이스는 10% 전송하려면 다음과 같이 설정하세요.
 
@@ -263,16 +263,16 @@ export DD_TRACE_SAMPLING_RULES='[{"service": "my-service", "resource":"GET /chec
 {{% tab "C++" %}}
 **Remote Configuration**
 
-C++ 애플리케이션에서는 버전 <a href="https://github.com/DataDog/dd-trace-cpp/releases/tag/v0.2.2">0.2.2</a>부터 서비스 및 리소스별 샘플링 속도를 <a href="/tracing/trace_pipeline/ingestion_controls#configure-the-service-ingestion-rate">Ingestion Control 페이지</a> UI에서 설정하세요.
+C++ 애플리케이션에서는 버전 <a href="https://github.com/DataDog/dd-trace-cpp/releases/tag/v0.2.2">0.2.2</a>부터 서비스 및 리소스별 샘플링 비율을 <a href="/tracing/trace_pipeline/ingestion_controls#configure-the-service-ingestion-rate">Ingestion Control 페이지</a> UI에서 설정하세요.
 
-서비스 및 리소스별로 샘플링 속도를 원격으로 구성하는 방법에 관한 자세한 내용은 [리소스 기반 샘플링 가이드][1]를 참조하세요.
+서비스 및 리소스별로 샘플링 비율을 원격으로 구성하는 방법에 관한 자세한 내용은 [리소스 기반 샘플링 가이드][1]를 참조하세요.
 
 **참고**: 원격으로 설정된 구성이 로컬 구성보다 우선합니다.
 
 **로컬 구성**
 Datadog C++ 라이브러리는 [v0.1.0][1]부터 다음 구성을 지원합니다.
-- 전역 샘플링 속도: `DD_TRACE_SAMPLE_RATE` 환경 변수
-- 서비스별 샘플링 속도: `DD_TRACE_SAMPLING_RULES` 환경 변수
+- 전역 샘플링 비율: `DD_TRACE_SAMPLE_RATE` 환경 변수
+- 서비스별 샘플링 비율: `DD_TRACE_SAMPLING_RULES` 환경 변수
 - 속도 제한 설정: `DD_TRACE_RATE_LIMIT` 환경 변수
 
 예를 들어 이름이 `my-service`인 서비스의 트레이스는 50%, 나머지 트레이스는 10% 전송하려면 다음과 같이 설정하세요.
@@ -282,7 +282,7 @@ export DD_TRACE_SAMPLE_RATE=0.1
 export DD_TRACE_SAMPLING_RULES='[{"service": "my-service", "sample_rate": 0.5}]'
 ```
 
-C++은 자동 계측을 위한 통합 기능을 제공하지 않지만, Envoy, NGINX, Istio와 같은 프록시 트레이싱에 사용됩니다. 프록시에 대한 샘플링을 구성하는 방법에 관한 자세한 내용은 [프록시 트레이싱][2]을 참조하세요.
+C++는 자동 계측을 위한 통합 기능을 제공하지 않지만, Envoy, NGINX, Istio와 같은 프록시 트레이싱에 사용됩니다. 프록시에 대한 샘플링을 구성하는 방법에 관한 자세한 내용은 [프록시 트레이싱][2]을 참조하세요.
 
 [1]: https://github.com/DataDog/dd-trace-cpp/releases/tag/v0.1.0
 [2]: /ko/tracing/trace_collection/proxy_setup
@@ -290,7 +290,7 @@ C++은 자동 계측을 위한 통합 기능을 제공하지 않지만, Envoy, N
 {{% tab "Rust" %}}
 **로컬 구성**
 
-Rust 애플리케이션에서는 `DD_TRACE_SAMPLING_RULES` 환경 변수를 사용하여 서비스별 샘플링 속도를 설정하세요.
+Rust 애플리케이션에서는 `DD_TRACE_SAMPLING_RULES` 환경 변수를 사용하여 서비스별 샘플링 비율을 설정하세요.
 
 예를 들어 이름이 `my-service`인 서비스의 트레이스는 50%, 나머지 트레이스는 10% 전송하려면 다음과 같이 설정하세요.
 
@@ -305,7 +305,7 @@ export DD_TRACE_SAMPLING_RULES='[{"service": "my-service", "sample_rate": 0.5},{
 [1]: /ko/tracing/trace_collection/dd_libraries/rust
 {{% /tab %}}
 {{% tab ".NET" %}}
-.NET 애플리케이션에서는 `DD_TRACE_SAMPLE_RATE` 환경 변수를 사용해 라이브러리의 전역 샘플링 속도를 설정하세요. `DD_TRACE_SAMPLING_RULES` 환경 변수를 사용하여 서비스별로 샘플링 속도를 설정하세요.
+.NET 애플리케이션에서는 `DD_TRACE_SAMPLE_RATE` 환경 변수를 사용해 라이브러리의 전역 샘플링 비율을 설정하세요. `DD_TRACE_SAMPLING_RULES` 환경 변수를 사용하여 서비스별로 샘플링 비율을 설정하세요.
 
 예를 들어 이름이 `my-service`인 서비스의 트레이스는 50%, 나머지 트레이스는 10% 전송하려면 다음과 같이 설정하세요.
 
@@ -333,11 +333,11 @@ $env:DD_TRACE_SAMPLING_RULES='[{"service": "my-service", "sample_rate": 0.5}]'
 {{% /tab %}}
 {{< /tabs >}}
 
-**참고**: SDK를 사용해 샘플링된 트레이스의 모든 스팬은 수집 이유 `rule`이 태그로 지정됩니다. 사용자 지정 샘플링 규칙으로 구성된 서비스는 [Ingestion Control 페이지][5] Configuration 열에 `Configured`로 표시됩니다.
+**참고**: SDK 구성을 사용해 샘플링된 트레이스의 모든 스팬은 수집 이유 `rule`이 태그로 지정됩니다. 사용자 지정 샘플링 규칙으로 구성된 서비스는 [Ingestion Control 페이지][5] Configuration 열에 `Configured`로 표시됩니다.
 
 ## 오류 및 희소 트레이스 {#error-and-rare-traces}
 
-헤드 기반 샘플링으로 포착하지 못한 트레이스의 경우, 2개의 추가 Datadog Agent 샘플링 메커니즘이 그렇지 않으면 제거될 중요하고 다양한 트레이스를 포착합니다. 이러한 샘플러는 미리 결정된 태그 세트의 모든 조합을 포착해 로컬 트레이스 세트(같은 호스트의 스팬)를 유지합니다.
+헤드 기반 샘플링으로 포착하지 못한 트레이스의 경우, 2개의 추가 Datadog Agent 샘플링 메커니즘이 그렇지 않으면 제거될 중요하고 다양한 트레이스를 포착합니다. 이러한 샘플러는 미리 결정된 태그 세트의 모든 조합을 포착해 다양한 로컬 트레이스 세트(같은 호스트의 스팬)를 유지합니다.
 
 - **오류 트레이스**: 오류 샘플링을 이용하면 잠재적인 시스템 오류에 대한 가시성을 확보할 수 있습니다.
 - **희소 트레이스**: 희소 트레이스 샘플링은 시스템 전반의 트래픽이 적은 서비스 및 리소스에 대한 가시성을 유지합니다.
@@ -347,7 +347,7 @@ $env:DD_TRACE_SAMPLING_RULES='[{"service": "my-service", "sample_rate": 0.5}]'
 ### 오류 트레이스 {#error-traces}
 `ingestion_reason: error`
 
-오류 샘플러는 헤드 기반 샘플링이 포착하지 못한 오류 스팬을 포함하는 트레이스 조각을 Agent당 초당 트레이스 최대 10개의 속도로 포착합니다. 이를 통해 헤드 기반 샘플링 속도가 낮은 경우에도 오류에 대한 가시성을 유지할 수 있습니다.
+오류 샘플러는 헤드 기반 샘플링이 포착하지 못한 오류 스팬을 포함하는 트레이스 조각을 Agent당 초당 트레이스 최대 10개의 속도로 포착합니다. 이를 통해 헤드 기반 샘플링 비율이 낮은 경우에도 오류에 대한 가시성을 유지할 수 있습니다.
 
 Agent 버전 7.33 이상에서는 Agent 메인 구성 파일(`datadog.yaml`)에서 또는 다음 환경 변수를 사용하여 오류 샘플러를 구성할 수 있습니다.
 
@@ -365,7 +365,7 @@ Agent 버전 7.33 이상에서는 Agent 메인 구성 파일(`datadog.yaml`)에�
 
 #### Datadog Agent 7.42.0 이상 {#datadog-agent-7420-and-higher}
 
-Agent 버전 [7.42.0][20] 이상을 사용 중인 경우 오류 샘플링을 원격으로 구성할 수 있습니다. Agent에서 원격 구성을 활성화하려면 이 [문서][21]의 지침을 따르세요. 원격 구성을 사용하면 Datadog Agent를 재시작하지 않고도 희소 스팬 수집을 활성화할 수 있습니다.
+Agent 버전 [7.42.0][20] 이상을 사용 중인 경우 오류 샘플링을 원격으로 구성할 수 있습니다. Agent에서 Remote Configuration을 활성화하려면 이 [문서][21]의 지침을 따르세요. Remote Configuration을 사용하면 Datadog Agent를 재시작하지 않고도 희소 스팬 수집을 활성화할 수 있습니다.
 
 #### Datadog Agent 6/7.41.0 이상 {#datadog-agent-67410-and-higher}
 
@@ -378,19 +378,19 @@ Agent 버전 [7.42.0][20] 이상을 사용 중인 경우 오류 샘플링을 원
 ### 희소 트레이스 {#rare-traces}
 `ingestion_reason: rare`
 
-희소 샘플러는 희소 스팬 세트를 Datadog에 전송합니다. 이 샘플러는 `env`, `service`, `name`, `resource`, `error.type`, `http.status`의 조합을 Agent당 초당 트레이스 최대 5개의 속도로 포착합니다. 이를 통해 헤드 기반 샘플링 속도가 낮을 경우 트래픽이 적은 리소스에 대한 가시성을 유지할 수 있습니다.
+희소 샘플러는 희소 스팬 세트를 Datadog에 전송합니다. 이 샘플러는 `env`, `service`, `name`, `resource`, `error.type`, `http.status`의 조합을 Agent당 초당 트레이스 최대 5개의 속도로 포착합니다. 이를 통해 헤드 기반 샘플링 비율이 낮을 경우 트래픽이 적은 리소스에 대한 가시성을 유지할 수 있습니다.
 
 **참고**: 희소 샘플러는 Agent 수준에서 로컬 트레이스를 캡처합니다. 트레이스가 분산된 경우, 완전한 트레이스가 Datadog으로 전송된다는 보장이 없습니다.
 
 #### Datadog Agent 7.42.0 이상 {#datadog-agent-7420-and-higher-1}
 
-Agent 버전 [7.42.0][20] 이상을 사용 중인 경우 희소 샘플링을 원격으로 구성할 수 있습니다. Agent에서 원격 구성을 활성화하려면 이 [문서][21]의 지침을 따르세요. 원격 구성을 사용하면 Datadog Agent를 재시작하지 않고도 파라미터 값을 변경할 수 있습니다.
+Agent 버전 [7.42.0][20] 이상을 사용 중인 경우 희소 샘플링을 원격으로 구성할 수 있습니다. Agent에서 Remote Configuration을 활성화하려면 이 [문서][21]의 지침을 따르세요. Remote Configuration을 사용하면 Datadog Agent를 재시작하지 않고도 파라미터 값을 변경할 수 있습니다.
 
 #### Datadog Agent 6/7.41.0 이상 {#datadog-agent-67410-and-higher-1}
 
 기본적으로 희소 샘플러는 **활성화되어 있지 않습니다**.
 
-**참고**: **활성화한**경우에도 SDK 규칙이나 `manual.drop`과 같은 사용자 지정 로직에 의해 제거된 스팬은 이 샘플러에서 **제외**됩니다.
+**참고**: **활성화한** 경우에도 SDK 규칙이나 `manual.drop`과 같은 사용자 지정 로직에 의해 제거된 스팬은 이 샘플러에서 **제외**됩니다.
 
 희소 샘플러를 구성하려면 Agent 메인 구성 파일(`datadog.yaml`)에서 또는 환경 변수 `DD_APM_ENABLE_RARE_SAMPLER`를 사용하여 `apm_config.enable_rare_sampler` 설정을 업데이트하세요.
 
@@ -405,7 +405,7 @@ SDK 규칙이나 `manual.drop`과 같은 사용자 지정 로직에 의해 제�
 
 기본적으로 희소 샘플러가 활성화되어 있습니다.
 
-**참고**: **활성화한**경우에도 SDK 규칙이나 `manual.drop`과 같은 사용자 지정 로직에 의해 제거된 스팬은 이 샘플러에서 **제외됩니다**. 이러한 스팬을 로직에 포함하려면 Datadog Agent 6.41.0/7.41.0 이상으로 업그레이드하세요.
+**참고**: **활성화한** 경우에도 SDK 규칙이나 `manual.drop`과 같은 사용자 지정 로직에 의해 제거된 스팬은 이 샘플러에서 **제외됩니다**. 이러한 스팬을 로직에 포함하려면 Datadog Agent 6.41.0/7.41.0 이상으로 업그레이드하세요.
 
 기본 희소 샘플러 설정을 변경하려면 Agent 메인 구성 파일(`datadog.yaml`)에서 또는 환경 변수 `DD_APM_DISABLE_RARE_SAMPLER`를 사용하여 `apm_config.disable_rare_sampler` 설정을 업데이트하세요.
 
@@ -711,20 +711,20 @@ span.trace_segment().override_sampling_priority(int(dd::SamplingPriority::USER_D
 {{< /programming-lang >}}
 {{< programming-lang lang="rust" >}}
 
-<div class="alert alert-info">Rust SDK는 OpenTelemetry API를 사용하며 Datadog의 <code>ManualKeep</code>/<code>ManualDrop</code> 태그를 지원하지 않습니다. Rust에서 트레이스를 강제로 유지하거나 삭제하려면 OpenTelemetry <code>sampling.priority</code> 속성을 <a href="/tracing/trace_collection/custom_instrumentation/rust">사용자 지정 계측</a>을 사용하여 루트 스팬에 설정하세요.</div>
+<div class="alert alert-info">Rust SDK는 OpenTelemetry API를 사용하며 Datadog의 <code>ManualKeep</code>/<code>ManualDrop</code> 태그를 지원하지 않습니다. Rust에서 트레이스를 강제로 유지하거나 제거하려면 OpenTelemetry <code>sampling.priority</code> 속성을 <a href="/tracing/trace_collection/custom_instrumentation/rust">사용자 지정 계측</a>을 사용하여 루트 스팬에 설정하세요.</div>
 
 {{< /programming-lang >}}
 {{< /programming-lang-wrapper >}}
 
-컨텍스트를 전파하기 전에 Manual Keep을 설정하세요. 컨텍스트 전파 이후에 설정하면 여러 서비스 전반에서 전체 트레이스가 유지되지 않을 수 있습니다. 이 결정은 트레이싱 클라이언트에서 설정되기 때문에 샘플링 규칙에 따라 Agent 또는 서버에서 트레이스가 삭제될 수 있습니다.
+컨텍스트를 전파하기 전에 Manual Keep을 설정하세요. 컨텍스트 전파 이후에 설정하면 여러 서비스 전반에서 전체 트레이스가 유지되지 않을 수 있습니다. 이 결정은 트레이싱 클라이언트에서 설정되기 때문에 샘플링 규칙에 따라 Agent 또는 서버에서 트레이스가 제거될 수 있습니다.
 
 
 ## 단일 스팬 {#single-spans}
 `ingestion_reason: single_span`
 
-특정 스팬을 샘플링해야 하지만 전체 트레이스는 필요하지 않은 경우, SDK를 사용하면 스팬 하나에 대해 샘플링 속도를 설정할 수 있습니다.
+특정 스팬을 샘플링해야 하지만 전체 트레이스는 필요하지 않은 경우, SDK를 사용하면 스팬 하나에 대해 샘플링 비율을 설정할 수 있습니다.
 
-예를 들어, 특정 서비스를 모니터링하기 위해 [스팬에서 메트릭][6]을 구축하는 경우, 서비스를 통과하는 모든 요청의 트레이스를 100% 수집하지 않고도 이러한 메트릭이 100% 애플리케이션 트래픽에만 기반하도록 스팬 샘플링 규칙을 구성할 수 있습니다.
+예를 들어, 특정 서비스를 모니터링하기 위해 [스팬에서 메트릭][6]을 구축하는 경우, 서비스를 통과하는 모든 요청의 트레이스를 100% 수집하지 않고도 이러한 메트릭이 애플리케이션 트래픽의 100%에 기반하도록 스팬 샘플링 규칙을 구성할 수 있습니다.
 
 이 기능은 Datadog Agent v[7.40.0][19]+에서 이용할 수 있습니다.
 
@@ -871,20 +871,20 @@ $env:DD_SPAN_SAMPLING_RULES='[{"service": "my-service", "name": "http.request", 
 ### RUM 트레이스 {#rum-traces}
 `ingestion_reason:rum`
 
-웹 또는 모바일 애플리케이션에서 보낸 요청은 백엔드 서비스가 계측된 경우 트레이스를 생성합니다. [Real User Monitoring과 APM의 통합][7]으로 웹 및 모바일 애플리케이션 요청을 해당 백엔드 트레이스와 연결하므로, 한눈에 프론트엔드 및 백엔드 데이터 전체를 확인할 수 있습니다.
+웹 또는 모바일 애플리케이션에서 보낸 요청은 백엔드 서비스가 계측된 경우 트레이스를 생성합니다. [Real User Monitoring과 APM의 통합][7]으로 웹 및 모바일 애플리케이션 요청을 해당 백엔드 트레이스와 연결하므로, 한눈에 프런트엔드 및 백엔드 데이터 전체를 확인할 수 있습니다.
 
-RUM 브라우저 SDK 버전 `4.30.0`부터 `traceSampleRate` 초기화 파라미터를 구성하여 수집되는 볼륨을 제어하고 백엔드 트레이스의 샘플링을 유지할 수 있습니다. `traceSampleRate`를 `0`에서 `100`의 숫자로 설정하세요.
+RUM 브라우저 SDK 버전 `4.30.0`부터 `traceSampleRate` 초기화 파라미터를 구성하여 수집되는 볼륨을 제어하고 백엔드 트레이스의 일부를 샘플로 유지할 수 있습니다. `traceSampleRate`를 `0`과 `100` 사이의 숫자로 설정하세요.
 `traceSampleRate` 값을 설정하지 않으면 브라우저 요청에서 발생하는 트레이스의 100%(기본값)가 Datadog으로 전송됩니다.
 
-다른 SDK에서도 트레이스 샘플링 속도를 제어할 수 있습니다.
+다른 SDK에서도 트레이스 샘플링 비율을 제어할 수 있습니다.
 
 | SDK         | 파라미터             | 최소 버전    |
 |-------------|-----------------------|--------------------|
 | 브라우저     | `traceSampleRate`     | [v4.30.0][8]       |
-| iOS         | `tracingSamplingRate` | [1.11.0][9]. _[1.13.0][16]부터 샘플링 속도가 Ingestion Control 페이지에 표시됩니다._ |
-| Android     | `traceSampleRate`   | [1.13.0][10]. _[1.15.0][17]부터 샘플링 속도가 Ingestion Control 페이지에 표시됩니다._ |
+| iOS         | `tracingSamplingRate` | [1.11.0][9]. _[1.13.0][16]부터 샘플링 비율이 Ingestion Control 페이지에 표시됩니다._ |
+| Android     | `traceSampleRate`   | [1.13.0][10]. _[1.15.0][17]부터 샘플링 비율이 Ingestion Control 페이지에 표시됩니다._ |
 | Flutter     | `tracingSamplingRate` | [1.0.0][11] |
-| React Native | `tracingSamplingRate` | [1.0.0][12]. _[1.2.0][18]부터 샘플링 속도가 Ingestion Control 페이지에 표시됩니다._  |
+| React Native | `tracingSamplingRate` | [1.0.0][12]. _[1.2.0][18]부터 샘플링 비율이 Ingestion Control 페이지에 표시됩니다._  |
 
 ### Synthetic 트레이스 {#synthetic-traces}
 `ingestion_reason:synthetics` 및 `ingestion_reason:synthetics-browser`
@@ -899,8 +899,9 @@ HTTP 및 브라우저 테스트는 백엔드 서비스가 계측된 경우 트�
 
 | 제품    | 수집 이유                    | 수집 메커니즘 설명 |
 |------------|-------------------------------------|---------------------------------|
-| Serverless | `lambda` 및 `xray`                   | [Serverless 애플리케이션][14]에서 수신되고 Datadog SDK 또는 AWS X-Ray 통합을 사용하여 추적된 트레이스입니다. |
+| Serverless | `lambda` 및 `xray`                   | Datadog SDK 또는 AWS X-Ray 통합을 사용해 추적한 [Serverless 애플리케이션][14]으로부터 수신한 트레이스입니다. |
 | App and API Protection     | `appsec`                            | Datadog SDK에서 수집되고 [AAP][15]가 위협으로 플래그한 트레이스입니다. |
+| AI Guard     | `aiguard`                            | 귀하의 AI 에이전트에 대한 [AI Guard][23] 평가에서 수집된 스팬입니다. |
 | Data Observability: Jobs Monitoring    | `data_jobs`                            | Datadog Java Tracer Spark 통합 또는 Databricks 통합에서 수집된 트레이스입니다. |
 
 ## OpenTelemetry의 수집 메커니즘 {#ingestion-mechanisms-in-opentelemetry}
@@ -934,3 +935,4 @@ OpenTelemetry SDK 설정에 따라(OpenTelemetry Collector 또는 Datadog Agent 
 [20]: https://github.com/DataDog/datadog-agent/releases/tag/7.42.0
 [21]: /ko/tracing/guide/remote_config/
 [22]: /ko/opentelemetry/guide/ingestion_sampling_with_opentelemetry
+[23]: /ko/security/ai_guard/

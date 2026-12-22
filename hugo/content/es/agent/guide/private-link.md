@@ -56,7 +56,7 @@ Datadog expone puntos de conexión de AWS PrivateLink en **{{< region-param key=
     {{< img src="agent/guide/private_link/vpc_service_name.png" alt="Nombre del servicio de VPC" style="width:70%;" >}}
 
 {{% site-region region="ap1" %}}
-Para obtener la lista completa de registros DNS y puntos de conexión de servicio de VPC de AP1, consulte [ID de puntos de conexión de servicio de VPC](#vpc-endpoint-service-ids).
+Para obtener la lista completa de registros DNS y puntos de conexión de servicio de VPC de AP1, consulte [ID de servicios de puntos de conexión de VPC](#vpc-endpoint-service-ids).
 {{% /site-region %}}
 {{% site-region region="us" %}}
 Para obtener la lista completa de registros DNS y puntos de conexión de servicio de VPC de US1, consulte [ID de puntos de conexión de servicio de VPC](#vpc-endpoint-service-ids).
@@ -137,7 +137,7 @@ Después de que el estado del punto de conexión se actualice a {{< ui >}}Availa
 ## Nombres de servicio de PrivateLink {#privatelink-service-names}
 
 {{% site-region region="ap1" %}}
-Para obtener la lista completa de registros DNS y puntos de conexión de servicio de VPC de AP1, consulte [ID de puntos de conexión de servicio de VPC](#vpc-endpoint-service-ids).
+Para obtener la lista completa de registros DNS y puntos de conexión de servicio de VPC de AP1, consulte [ID de servicios de puntos de conexión de VPC](#vpc-endpoint-service-ids).
 {{% /site-region %}}
 {{% site-region region="ap2" %}}
 Para obtener la lista completa de registros DNS y puntos de conexión de servicio de VPC de AP2, consulte [ID de puntos de conexión de servicio de VPC](#vpc-endpoint-service-ids).
@@ -167,7 +167,7 @@ Para obtener la lista completa de registros DNS y puntos de conexión de servici
 {{< img src="agent/guide/private_link/vpc_service_name.png" alt="Nombre del servicio de VPC" style="width:90%;" >}}
 
 {{% site-region region="ap1" %}}
-Para obtener la lista completa de registros DNS y puntos de conexión de servicio de VPC de AP1, consulte [ID de puntos de conexión de servicio de VPC](#vpc-endpoint-service-ids).
+Para obtener la lista completa de registros DNS y puntos de conexión de servicio de VPC de AP1, consulte [ID de servicios de puntos de conexión de VPC](#vpc-endpoint-service-ids).
 {{% /site-region %}}
 {{% site-region region="us" %}}
 Para obtener la lista completa de registros DNS y puntos de conexión de servicio de VPC de US1, consulte [ID de puntos de conexión de servicio de VPC](#vpc-endpoint-service-ids).
@@ -207,7 +207,7 @@ Para obtener la lista completa de registros DNS y puntos de conexión de servici
 Utilice la siguiente lista para asignar el servicio y el nombre DNS a las diferentes partes de Datadog:
 
 {{% site-region region="ap1" %}}
-Para obtener la lista completa de registros DNS y puntos de conexión de servicio de VPC de AP1, consulte [ID de puntos de conexión de servicio de VPC](#vpc-endpoint-service-ids).
+Para obtener la lista completa de registros DNS y puntos de conexión de servicio de VPC de AP1, consulte [ID de servicios de puntos de conexión de VPC](#vpc-endpoint-service-ids).
 {{% /site-region %}}
 {{% site-region region="us" %}}
 Para obtener la lista completa de registros DNS y puntos de conexión de servicio de VPC de US1, consulte [ID de puntos de conexión de servicio de VPC](#vpc-endpoint-service-ids).
@@ -311,9 +311,9 @@ Las VPC con una zona alojada privada (PHZ) adjunta necesitan tener un par de con
 [17]: https://docs.aws.amazon.com/secretsmanager/latest/userguide/vpc-endpoint-overview.html
 
 {{% site-region region="us" %}}
-## ID de puntos de conexión de servicio de VPC {#vpc-endpoint-service-ids}
+## ID de servicios de puntos de conexión de VPC {#vpc-endpoint-service-ids}
 
-US1 utiliza una arquitectura DNS de dos niveles para PrivateLink. Cada registro DNS orientado al cliente se asigna a una dirección dedicada de `color.intake.datadoghq.com`punto de conexión de VPC. La configuración de un punto de conexión de VPC para una dirección de anclaje determinada cubre todos los registros orientados al cliente que se asignan a ella.
+US1 utiliza una arquitectura DNS de dos niveles para PrivateLink. Cada registro DNS orientado al cliente se asigna a una dirección dedicada de punto de conexión de VPC `color.intake.datadoghq.com`. La configuración de un punto de conexión de VPC para una dirección de anclaje determinada cubre todos los registros orientados al cliente que se asignan a ella.
 
 Utilice la siguiente tabla para identificar qué puntos de conexión de VPC configurar para las funciones de Datadog que utiliza. Las entradas Wildcard coinciden con cualquier subdominio que no aparezca en la lista.
 
@@ -361,6 +361,7 @@ Utilice la siguiente tabla para identificar qué puntos de conexión de VPC conf
 | `iam-rum-intake.datadoghq.com` | `gray.intake.datadoghq.com` | `com.amazonaws.vpce.us-east-1.vpce-svc-0a3b2d86676122d8d` |
 | `rum-http-intake.logs.datadoghq.com` | `gray.intake.datadoghq.com` | `com.amazonaws.vpce.us-east-1.vpce-svc-0a3b2d86676122d8d` |
 | `rum.browser-intake-datadoghq.com` | `gray.intake.datadoghq.com` | `com.amazonaws.vpce.us-east-1.vpce-svc-0a3b2d86676122d8d` |
+| `cireport-intake.datadoghq.com` | `khaki.intake.datadoghq.com` | `com.amazonaws.vpce.us-east-1.vpce-svc-0e90293b1d7e07493` |
 | `data-obs-intake.datadoghq.com` | `lime.intake.datadoghq.com` | `com.amazonaws.vpce.us-east-1.vpce-svc-0ee865cd1c0a7ba32` |
 | `trace.agent.datadoghq.com` | `lime.intake.datadoghq.com` | `com.amazonaws.vpce.us-east-1.vpce-svc-0ee865cd1c0a7ba32` |
 | `orchestrator.datadoghq.com` | `linen.intake.datadoghq.com` | `com.amazonaws.vpce.us-east-1.vpce-svc-0fdf3a096bf56cc3c` |
@@ -373,6 +374,11 @@ Utilice la siguiente tabla para identificar qué puntos de conexión de VPC conf
 | `quota.browser-intake-datadoghq.com` | `orchid.intake.datadoghq.com` | `com.amazonaws.vpce.us-east-1.vpce-svc-07895350fd0109264` |
 | `synthetics.datadoghq.com` | `orchid.intake.datadoghq.com` | `com.amazonaws.vpce.us-east-1.vpce-svc-07895350fd0109264` |
 | `sourcemap-intake.datadoghq.com` | `plum.intake.datadoghq.com` | `com.amazonaws.vpce.us-east-1.vpce-svc-064ac68ae9d8cd604` |
+| `runtime-security-http-intake.logs.datadoghq.com` | `red.intake.datadoghq.com` | `com.amazonaws.vpce.us-east-1.vpce-svc-0578c90bbd36f1258` |
+| `cspm-intake.datadoghq.com` | `snow.intake.datadoghq.com` | `com.amazonaws.vpce.us-east-1.vpce-svc-0846d60dc799572f5` |
+| `aws-kinesis-http-intake.logs.datadoghq.com` | `tan.intake.datadoghq.com` | `com.amazonaws.vpce.us-east-1.vpce-svc-03803a9b8cd428b32` |
+| `eventbridge-intake.logs.datadoghq.com` | `tan.intake.datadoghq.com` | `com.amazonaws.vpce.us-east-1.vpce-svc-03803a9b8cd428b32` |
+| `awsmetrics-intake.datadoghq.com` | `teal.intake.datadoghq.com` | `com.amazonaws.vpce.us-east-1.vpce-svc-0dcc91a63c64b565e` |
 | `config.datadoghq.com` | `violet.intake.datadoghq.com` | `com.amazonaws.vpce.us-east-1.vpce-svc-07e4b660e69dd78e3` |
 | `dbm-metrics-intake.datadoghq.com` | `white.intake.datadoghq.com` | `com.amazonaws.vpce.us-east-1.vpce-svc-0453781fcd06eb283` |
 | `dbquery-intake.datadoghq.com` | `white.intake.datadoghq.com` | `com.amazonaws.vpce.us-east-1.vpce-svc-0453781fcd06eb283` |
@@ -382,9 +388,9 @@ Utilice la siguiente tabla para identificar qué puntos de conexión de VPC conf
 {{% /site-region %}}
 
 {{% site-region region="ap2" %}}
-## ID de puntos de conexión de servicio de VPC {#vpc-endpoint-service-ids-1}
+## ID de servicios de puntos de conexión de VPC {#vpc-endpoint-service-ids-1}
 
-AP2 utiliza una arquitectura DNS de dos niveles para PrivateLink. Cada registro DNS orientado al cliente se asigna a una `color.intake.ap2.datadoghq.com`dirección de punto de conexión de VPC dedicada. La configuración de un punto de conexión de VPC para una dirección de anclaje determinada cubre todos los registros orientados al cliente que se asignan a ella.
+AP2 utiliza una arquitectura DNS de dos niveles para PrivateLink. Cada registro DNS orientado al cliente se asigna a una dirección dedicada de punto de conexión de VPC `color.intake.ap2.datadoghq.com`. La configuración de un punto de conexión de VPC para una dirección de anclaje determinada cubre todos los registros orientados al cliente que se asignan a ella.
 
 Utilice la siguiente tabla para identificar qué puntos de conexión de VPC configurar para las funciones de Datadog que utiliza. Los registros DNS más específicos tienen prioridad sobre los comodines; por ejemplo, `trace.agent.ap2.datadoghq.com` se resuelve en `lime.intake.ap2.datadoghq.com` aunque `*.agent.ap2.datadoghq.com` apunte a `beige.intake.ap2.datadoghq.com`.
 
@@ -453,7 +459,7 @@ Utilice la siguiente tabla para identificar qué puntos de conexión de VPC conf
 {{% site-region region="ap1" %}}
 ## ID de servicio de punto de conexión de VPC {#vpc-endpoint-service-ids-2}
 
-AP1 utiliza una arquitectura DNS de dos niveles para PrivateLink. Cada registro DNS orientado al cliente se asigna a una dirección dedicada de `color.intake.ap1.datadoghq.com`punto de conexión de VPC. La configuración de un punto de conexión de VPC para una dirección de anclaje determinada cubre todos los registros orientados al cliente que se asignan a ella.
+AP1 utiliza una arquitectura DNS de dos niveles para PrivateLink. Cada registro DNS orientado al cliente se asigna a una dirección dedicada de punto de conexión de VPC `color.intake.ap1.datadoghq.com`. La configuración de un punto de conexión de VPC para una dirección de anclaje determinada cubre todos los registros orientados al cliente que se asignan a ella.
 
 Utilice la siguiente tabla para identificar qué puntos de conexión de VPC configurar para las funciones de Datadog que utiliza. Los registros DNS más específicos tienen prioridad sobre los comodines; por ejemplo, `trace.agent.ap1.datadoghq.com` se resuelve en `lime.intake.ap1.datadoghq.com` aunque `*.agent.ap1.datadoghq.com` apunte a `beige.intake.ap1.datadoghq.com`.
 
@@ -518,7 +524,7 @@ Utilice la siguiente tabla para identificar qué puntos de conexión de VPC conf
 {{% /site-region %}}
 
 {{% site-region region="uk1" %}}
-## ID de puntos de conexión de servicio de VPC {#vpc-endpoint-service-ids-3}
+## ID de servicios de puntos de conexión de VPC {#vpc-endpoint-service-ids-3}
 
 UK1 utiliza una arquitectura DNS de dos niveles para PrivateLink. Cada registro DNS orientado al cliente se asigna a una dirección de punto de conexión de VPC dedicada `color.intake.uk1.datadoghq.com`. La configuración de un punto de conexión de VPC para una dirección de anclaje determinada cubre todos los registros orientados al cliente que se asignan a ella.
 

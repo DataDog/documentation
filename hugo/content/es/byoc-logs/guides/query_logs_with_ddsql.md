@@ -1,6 +1,6 @@
 ---
-description: Aprenda a consultar registros almacenados en índices de BYOC Logs con
-  DDSQL en Datadog Notebooks.
+description: Aprenda a consultar registros almacenados en índices de BYOC for Logs
+  con DDSQL en Datadog Notebooks.
 further_reading:
 - link: /ddsql_reference/
   tag: Documentación
@@ -10,42 +10,42 @@ further_reading:
   text: Funciones de análisis en Notebooks
 - link: /byoc-logs/operate/search_logs/
   tag: Documentación
-  text: Buscar en BYOC Logs
-title: Consultar BYOC Logs con DDSQL en Notebooks
+  text: Buscar en BYOC for Logs
+title: Consultar BYOC for Logs con DDSQL en Notebooks
 ---
-<div class="alert alert-info">La compatibilidad de DDSQL para BYOC Logs está en versión preliminar.</div>
+<div class="alert alert-info">La compatibilidad de DDSQL con BYOC for Logs está en versión preliminar.</div>
 
 ## Descripción general {#overview}
 
-Use [DDSQL][1] en [Datadog Notebooks][2] para ejecutar consultas SQL en registros almacenados en índices de BYOC (Bring Your Own Cloud) Logs. Con DDSQL, usted puede:
+Utilice [DDSQL][1] en [Datadog Notebooks][2] para ejecutar consultas SQL en registros almacenados en índices de BYOC (Bring Your Own Cloud) for Logs. Con DDSQL, puede:
 
-- Agregar, agrupar y clasificar datos de registros
+- Agregar, agrupar en intervalos y clasificar datos de registros
 - Aplicar funciones de cadena, tiempo y red
 - Usar funciones de ventana
-- Unir registros de más de un clúster de BYOC Logs en una sola consulta
+- Unir registros de más de un clúster de BYOC en una sola consulta
 
 ## Requisitos previos {#prerequisites}
 
-- Una implementación de BYOC Logs en ejecución con registros ingeridos.
+- Una implementación de BYOC en ejecución con registros ingeridos.
 - Acceso a [Datadog Notebooks][3].
-- El nombre de su índice de BYOC Logs, en el formato `byoc--<CLUSTER_NAME>--<INDEX_NAME>`. Puede encontrarlo en el [Log Explorer][4], en {{< ui >}}BYOC INDEXES{{< /ui >}}.
+- El nombre de su índice de BYOC, con el formato `byoc--<CLUSTER_NAME>--<INDEX_NAME>`. Puede encontrarlo en el [Log Explorer][4] en {{< ui >}}BYOC INDEXES{{< /ui >}}.
 
-## Consultar BYOC Logs {#query-byoc-logs}
+## Consultar registros de BYOC {#query-byoc-logs}
 
-Para consultar BYOC Logs con DDSQL, agregue una celda de fuente de datos que seleccione registros de su índice de BYOC Logs. Luego, consulte esa celda desde una celda de análisis.
+Para consultar registros de BYOC con DDSQL, agregue una celda de fuente de datos que seleccione registros de su índice de BYOC. Luego, consulte esa celda desde una celda de análisis.
 
-### Agregar una fuente de datos de BYOC Logs {#add-a-byoc-logs-data-source}
+### Agregar una fuente de datos de BYOC {#add-a-byoc-logs-data-source}
 
 1. En un notebook, escriba `/datasource` y presione <kbd>Enter</kbd>, o haga clic en el mosaico {{< ui >}}Data Source{{< /ui >}} en la parte inferior de la página.
 1. Seleccione {{< ui >}}Logs{{< /ui >}} como fuente de datos.
-1. En la barra de búsqueda, ingrese una consulta que incluya su índice de BYOC Logs. Por ejemplo:
+1. En la barra de búsqueda, ingrese una consulta que incluya su índice BYOC. Por ejemplo:
 
    ```text
    index:byoc--cluster-1--application service:(checkout OR payments)
    ```
 
    Para consultar todos los índices en un clúster, utilice `index:byoc--<CLUSTER_NAME>`.
-1. Cambie el nombre de la celda a un nombre corto, como `app_logs`. Utilice este nombre como nombre de la tabla en las consultas SQL.
+1. Asigne a la celda un nombre corto, como `app_logs`. Utilice este nombre como nombre de la tabla en las consultas SQL.
 
 Agregue una celda de fuente de datos independiente para cada conjunto de registros que desee consultar o unir. Los ejemplos en esta página utilizan dos fuentes de datos:
 
@@ -71,9 +71,9 @@ ORDER BY events DESC
 
 ## Ejemplos de consultas {#example-queries}
 
-Para obtener la lista completa de la sintaxis y las funciones admitidas, consulte la [Referencia de DDSQL][1].
+Para obtener la lista completa de sintaxis y funciones admitidas, consulte la [Referencia de DDSQL][1].
 
-Los siguientes ejemplos utilizan las celdas de fuente de datos `app_logs` y `access_logs` descritas en la sección [Agregar una fuente de datos de BYOC Logs](#add-a-byoc-logs-data-source). Reemplace los nombres de la tabla y los atributos por los suyos.
+Los siguientes ejemplos utilizan las celdas de fuente de datos `app_logs` y `access_logs` descritas en la sección [Agregar una fuente de datos de BYOC](#add-a-byoc-logs-data-source). Reemplace los nombres de la tabla y los atributos por los suyos.
 
 ### Estadísticas de latencia por servicio {#latency-statistics-per-service}
 
@@ -91,9 +91,9 @@ GROUP BY service
 ORDER BY p99_ms DESC
 ```
 
-### Agrupar registros por latencia {#bucket-logs-by-latency}
+### Agrupar registros en intervalos de latencia {#bucket-logs-by-latency}
 
-Utilice esta consulta para agrupar registros en rangos de latencia y contar los registros en cada rango.
+Utilice esta consulta para agrupar los registros en rangos de latencia y contar los registros en cada rango.
 
 ```sql
 SELECT CASE
@@ -113,7 +113,7 @@ GROUP BY CASE
 ORDER BY latency_bucket
 ```
 
-### Tasa de error del servidor por servicio {#server-error-rate-per-service}
+### Tasa de errores del servidor por servicio {#server-error-rate-per-service}
 
 Utilice esta consulta para encontrar qué servicios devuelven la mayor proporción de respuestas 5xx.
 
@@ -129,7 +129,7 @@ ORDER BY error_pct DESC
 
 ### Volumen de registros por minuto {#log-volume-per-minute}
 
-Utilice esta consulta para contar los registros en intervalos de un minuto y detectar picos o caídas en el volumen.
+Utilice esta consulta para contar los registros en intervalos de un minuto e identificar picos o caídas en el volumen.
 
 ```sql
 SELECT DATE_TRUNC('minute', timestamp) AS minute,
@@ -141,7 +141,7 @@ ORDER BY minute
 
 ### Clasificar solicitudes por agente de usuario {#classify-requests-by-user-agent}
 
-Utilice esta consulta para agrupar solicitudes por tipo de cliente, como bots o dispositivos móviles, según el agente de usuario.
+Utilice esta consulta para agrupar las solicitudes por tipo de cliente, como bots o dispositivos móviles, según el agente de usuario.
 
 ```sql
 SELECT CASE
@@ -179,9 +179,9 @@ WHERE rn <= 3
 ORDER BY service, events DESC
 ```
 
-### Unir registros de dos clústeres de BYOC Logs {#join-logs-from-two-byoc-logs-clusters}
+### Unir registros de dos clústeres BYOC {#join-logs-from-two-byoc-logs-clusters}
 
-Utilice esta consulta para comparar la latencia de la aplicación de un clúster con la tasa de error del servidor HTTP de otro clúster.
+Utilice esta consulta para comparar la latencia de la aplicación de un clúster con la tasa de errores del servidor HTTP de otro clúster.
 
 ```sql
 SELECT a.service,
@@ -201,7 +201,7 @@ ORDER BY x.server_error_pct DESC
 
 ### Combinar consultas con una expresión de tabla común {#combine-queries-with-a-common-table-expression}
 
-Utilice una expresión de tabla común (CTE) para definir un resultado intermedio y consultarlo por nombre. Esta consulta mantiene solo los servicios con más de 100 registros.
+Utilice una expresión de tabla común (CTE) para definir un resultado intermedio y consultarlo por nombre. Esta consulta conserva solo los servicios con más de 100 registros.
 
 ```sql
 WITH per_service AS (
@@ -217,9 +217,9 @@ ORDER BY events DESC
 
 ## Limitaciones y recomendaciones {#limitations-and-recommendations}
 
-- Los campos calculados en línea no son compatibles. Para obtener valores, utilice expresiones SQL en una celda de análisis, como sentencias `CASE` u operaciones aritméticas.
-- Las funciones de expresión regular y `UNNEST` pueden superar el tiempo de espera en campos grandes, como `message`. Aplíquelas a atributos más cortos, como URL o agentes de usuario.
-- Para utilizar funciones de dirección de red en un atributo de dirección IP, convierta primero el atributo a `inet`. Por ejemplo: `CAST("@client_ip" AS inet) << CAST('10.0.0.0/8' AS inet)`.
+- No se admiten los campos calculados en línea. Para obtener valores, utilice expresiones SQL en una celda de análisis, como sentencias `CASE` u operaciones aritméticas.
+- Las funciones de expresiones regulares y `UNNEST` pueden superar el tiempo de espera al aplicarse a campos grandes, como `message`. Aplíquelas a atributos más cortos, como URL o agentes de usuario.
+- Para utilizar funciones de direcciones de red en un atributo de dirección IP, convierta primero el atributo a `inet`. Por ejemplo: `CAST("@client_ip" AS inet) << CAST('10.0.0.0/8' AS inet)`.
 
 ## Lecturas adicionales {#further-reading}
 
