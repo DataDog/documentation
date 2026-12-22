@@ -35,7 +35,7 @@ This page covers the **Agent** side of the setup. It does not provision the data
 The Terraform module for this combination works for any Postgres database reachable inside an AWS VPC by security group. Point `db_endpoint` and `db_security_group_id` at:
 
 - **Amazon RDS Postgres**: The RDS endpoint and the RDS security group.
-- **Amazon Aurora Postgres**: The Aurora cluster writer endpoint and the Aurora cluster's security group.
+- **Amazon Aurora Postgres**: The Aurora instance endpoint and the Aurora cluster's security group.
 - **Self-hosted Postgres on EC2 in the same VPC**: The EC2 instance hostname/IP and the security group attached to the Postgres EC2 instance.
 
 For Postgres self-hosted outside AWS (on-premises or in another cloud), this AWS-side example does not apply. Follow the manual setup in the per-database setup pages from [Database Monitoring][2].
@@ -99,7 +99,7 @@ To attach the Agent service to an ECS cluster you already operate, set `existing
 | `vpc_id` | The VPC containing the database. |
 | `subnet_ids` | One or more private subnets with NAT egress. |
 | `db_security_group_id` | The security group attached to your database — the example adds an ingress rule on port 5432. For RDS, the RDS instance SG; for Aurora, the cluster SG; for self-hosted on EC2, the EC2 instance SG. |
-| `db_endpoint` | The database endpoint host (no port). For RDS, the RDS endpoint; for Aurora, the cluster writer endpoint; for self-hosted on EC2, the instance hostname or IP. |
+| `db_endpoint` | The database endpoint host (no port). For RDS, the RDS endpoint; for Aurora, the individual instance endpoint; for self-hosted on EC2, the instance hostname or IP. |
 | `database_name` | The Postgres database to monitor. |
 | `datadog_user_password` | The password for the Postgres `datadog` user. |
 | `datadog_api_key` | The API key for the destination organization. |
@@ -157,7 +157,7 @@ For the full input list and defaults, see [`variables.tf`][5] in the example dir
 The Terraform module for this combination works for any Postgres database reachable inside an AWS VPC by security group. Point `db_endpoint` and `db_security_group_id` at:
 
 - **Amazon RDS Postgres**: The RDS endpoint and the RDS security group.
-- **Amazon Aurora Postgres**: The Aurora cluster writer endpoint and the Aurora cluster's security group.
+- **Amazon Aurora Postgres**: The Aurora instance endpoint and the Aurora cluster's security group.
 - **Self-hosted Postgres on EC2 in the same VPC**: The EC2 instance hostname/IP and the security group attached to the Postgres EC2 instance.
 
 For Postgres self-hosted outside AWS (on-premises or in another cloud), this AWS-side example does not apply. Follow the manual setup in the per-database setup pages from [Database Monitoring][2].
@@ -249,7 +249,7 @@ Depending on the mode, the Terraform creates:
 | `eks_cluster_name` | Name of the existing EKS cluster. |
 | `eks_node_security_group_id` | Security group attached to the EKS worker nodes — the example adds an ingress rule on the database SG from this SG. |
 | `db_security_group_id` | The security group attached to your database — the example adds an ingress rule on port 5432. For Aurora, the cluster SG; for self-hosted on EC2, the EC2 instance SG. |
-| `db_endpoint` | The database endpoint host (no port). For Aurora, the cluster writer endpoint; for self-hosted on EC2, the instance hostname or IP. |
+| `db_endpoint` | The database endpoint host (no port). For Aurora, the individual instance endpoint; for self-hosted on EC2, the instance hostname or IP. |
 | `database_name` | The Postgres database to monitor. |
 | `datadog_user_password` | The password for the Postgres `datadog` user. |
 | `datadog_api_key` | The API key for the destination organization. |
@@ -326,7 +326,7 @@ For the full input list and defaults, see [`variables.tf`][8] in the example dir
 The Terraform module for this combination works for any Postgres database reachable inside an AWS VPC by security group. Point `db_endpoint` and `db_security_group_id` at:
 
 - **Amazon RDS Postgres**: The RDS endpoint and the RDS security group.
-- **Amazon Aurora Postgres**: The Aurora cluster writer endpoint and the Aurora cluster's security group.
+- **Amazon Aurora Postgres**: The Aurora instance endpoint and the Aurora cluster's security group.
 - **Self-hosted Postgres on EC2 in the same VPC**: The EC2 instance hostname/IP and the security group attached to the Postgres EC2 instance.
 
 For Postgres self-hosted outside AWS (on-premises or in another cloud), this AWS-side example does not apply. Follow the manual setup in the per-database setup pages from [Database Monitoring][2].
@@ -389,7 +389,7 @@ terraform apply
 | `vpc_id` | The VPC containing the database. |
 | `subnet_id` | A subnet in that VPC with internet egress (IGW for public, NAT for private). |
 | `db_security_group_id` | The security group attached to your database — the example adds an ingress rule on port 5432. For RDS, the RDS instance SG; for Aurora, the cluster SG; for self-hosted on EC2, the EC2 instance SG. |
-| `db_endpoint` | The database endpoint host (no port). For RDS, the RDS endpoint; for Aurora, the cluster writer endpoint; for self-hosted on EC2, the instance hostname or IP. |
+| `db_endpoint` | The database endpoint host (no port). For RDS, the RDS endpoint; for Aurora, the individual instance endpoint; for self-hosted on EC2, the instance hostname or IP. |
 | `database_name` | The Postgres database to monitor. |
 | `datadog_user_password` | The password for the Postgres `datadog` user. |
 | `datadog_api_key` | The API key for the destination organization. |
