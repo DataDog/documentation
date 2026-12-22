@@ -1,13 +1,25 @@
 ---
 title: AWS IAM Identity Center Entity Pack
-description: Sync AWS IAM Identity Center users into Cloud SIEM to identify the users behind CloudTrail activity.
+description: Sync your AWS IAM Identity Center user directory into Cloud SIEM to add identity context to signals, risks, and investigations.
 further_reading:
 - link: "/security/cloud_siem/ingest_and_enrich/entity_packs/"
   tag: "Documentation"
   text: "Learn more about Entity Packs"
+- link: "/security/cloud_siem/ingest_and_enrich/entity_packs/okta/"
+  tag: "Documentation"
+  text: "Set up the Okta Identity Entity Pack"
+- link: "/security/cloud_siem/ingest_and_enrich/entity_packs/google_workspace/"
+  tag: "Documentation"
+  text: "Set up the Google Workspace Identity Entity Pack"
+- link: "/security/cloud_siem/ingest_and_enrich/entity_packs/microsoft_entra_id/"
+  tag: "Documentation"
+  text: "Set up the Microsoft Entra ID Entity Pack"
 - link: "/security/cloud_siem/triage_and_investigate/user_inventory/"
   tag: "Documentation"
   text: "Browse synced users in the User Inventory"
+- link: "/security/cloud_siem/triage_and_investigate/entities_and_risk_scoring/"
+  tag: "Documentation"
+  text: "Explore entities and risk scoring with Entity Risks"
 - link: "/integrations/amazon_web_services/"
   tag: "Documentation"
   text: "Configure the AWS integration"
@@ -19,11 +31,21 @@ further_reading:
 
 ## Overview
 
-The AWS IAM Identity Center Entity Pack syncs your user directory into Cloud SIEM through the [AWS integration][1]. It helps identify the IAM Identity Center users behind entities in CloudTrail logs.
+The AWS IAM Identity Center Entity Pack syncs your AWS IAM Identity Center user directory into Cloud SIEM. After you connect it, Cloud SIEM uses that directory to:
 
-Synced users appear in the [User Inventory][2], with identity context attached to related security signals and [Entity Risks][3]. You do not enter separate credentials in Cloud SIEM.
+- Populate the [User Inventory][2] with your IAM Identity Center users.
+- Attach a user pill to signals so you can see who is behind the activity.
+- Score risk for a user across all their accounts in [Entity Risks][3].
+
+For what Entity Packs provide in general, and the permissions they require, see [Entity Packs][5].
+
+Datadog reads your directory through the [AWS integration][1], with resource collection enabled on an AWS Organizations management account. You do not enter separate credentials in Cloud SIEM.
+
+The pack helps identify the IAM Identity Center users behind entities in CloudTrail logs.
 
 ## Prerequisites
+
+Before you begin, make sure you have:
 
 - An AWS IAM Identity Center directory with users.
 - The [AWS integration][1] configured for your AWS Organizations management account, with resource collection enabled.
@@ -37,9 +59,10 @@ CloudTrail log collection is separate from directory synchronization. To associa
 1. Open the [AWS integration][7]. If needed, follow [Getting Started with AWS][8] to connect your AWS Organizations management account.
 1. Select the management account and enable resource collection on its **Resource collection** tab. Confirm that the integration has the required permissions and includes the region where IAM Identity Center is configured.
 1. Go to **Cloud SIEM** > [**Content Packs**][9], filter by **Entity Pack**, and open **AWS IAM Identity Center**.
-1. Turn on **Sync users**. If the toggle is unavailable, follow the prerequisite message in the panel. Use **Open AWS integration** or **Configure** to update the account setup.
+1. Wait for resource collection to collect IAM Identity Center users at least once. If **Sync users** is unavailable, follow the prerequisite message in the panel. Use **Open AWS integration** or **Configure** to update the account setup.
+1. Turn on **Sync users** to start syncing the collected users into Cloud SIEM.
 
-Directory synchronization depends on AWS resource collection. Users do not appear immediately after setup.
+After you turn on **Sync users**, the Entity Pack is marked **ACTIVE**. Users can take a few additional minutes to appear in Cloud SIEM.
 
 ## Verify the sync
 

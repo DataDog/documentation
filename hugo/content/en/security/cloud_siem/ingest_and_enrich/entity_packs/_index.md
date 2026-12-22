@@ -59,7 +59,7 @@ Cloud SIEM supports the following Entity Packs:
 | [Okta Identity][3] | Okta users and their attributes | Okta domain and API token |
 | [Google Workspace Identity][4] | Google Workspace users and their attributes | Service account JSON key file |
 | [Microsoft Entra ID][5] | Microsoft Entra ID users and their attributes | Azure app registration |
-| [AWS IAM Identity Center][9] | AWS IAM Identity Center users and their attributes | AWS integration |
+| [AWS IAM Identity Center][9] | AWS IAM Identity Center users and their attributes | AWS account |
 
 To find them in Datadog, go to **Cloud SIEM** > [**Content Packs**][6]. Then, filter for entity packs, either by searching for `type:entityPack`, or clicking the **Entity Pack** filter.
 
@@ -74,7 +74,7 @@ Entity Packs use the following permissions. A user with the [Datadog Admin Role]
 | **SIEM Entities Notification** | Users with this permission can modify Entity Risk notifications. |
 | **SIEM Entities Read** | View synced users in the User Inventory, see the user pill on signals and in Entity Risks, and open an Entity Pack side panel. |
 | **SIEM Entities Admin** | Everything **SIEM Entities Read** allows, plus connect a user directory, add and remove credentials, and enable or disable synchronization. |
-| **Integrations Manage** | Required only for the Microsoft Entra ID and AWS IAM Identity Center Entity Packs, to configure the Azure subscription or AWS integration and resource collection. |
+| **Integrations Manage** | Required only for the Microsoft Entra ID and AWS IAM Identity Center Entity Packs. Configure the Azure app registration or AWS account and resource collection. |
 
 Every user who works with identity context needs **SIEM Entities Read** or **SIEM Entities Admin**. If a user lacks one of these permissions:
 
@@ -91,7 +91,7 @@ To set up an Entity Pack, you also need administrative access to the identity pr
 - Okta Identity requires an Okta domain and an API token.
 - Google Workspace Identity requires a Google service account JSON key file, your domain, and a Workspace admin email address.
 - Microsoft Entra ID requires an Azure app registration. You can create one with the provided Quickstart script or with Terraform, or connect an app registration that already has the required permissions.
-- AWS IAM Identity Center uses the AWS integration, with resource collection enabled on an AWS Organizations management account.
+- AWS IAM Identity Center requires the AWS integration, with resource collection enabled on an AWS Organizations management account.
 
 For the exact provider-side permissions and scopes each credential needs, see the setup page for that Entity Pack.
 
@@ -107,13 +107,17 @@ Like other Content Packs, each Entity Pack appears as a tile in the Content Pack
 
 ### Available
 
-An Entity Pack you have not connected yet is marked **Available**. Its side panel shows what the Entity Pack provides after you enable it, and lets you connect your user directory. Click **Add Credentials** (or **Add Account** for Microsoft Entra ID) to begin setup. Connecting a directory requires the **SIEM Entities Admin** permission.
+An Entity Pack you have not connected yet is marked **Available**. Its side panel shows what the Entity Pack provides after you enable it, and lets you connect your user directory.
 
-For AWS IAM Identity Center, configure the AWS integration, then turn on **Sync users**.
+For Google Workspace and Okta, click **Add Credentials** to enter your credentials.
+
+For Microsoft Entra ID and AWS IAM Identity Center, configure the Azure or AWS integration respectively, then turn on **Sync users**.
+
+Connecting a directory requires the **SIEM Entities Admin** permission.
 
 ### Active
 
-After you connect a credential and Datadog validates it, the Entity Pack is marked **Active**. Its side panel shows the health of the Entity Pack:
+After you connect a directory and enable synchronization, the Entity Pack is marked **Active**. Its side panel shows the health of the Entity Pack:
 
 - **Credentials**: Each connected account, with its domain, validation status, enabled or disabled state, last update time, sync status, last sync time, and last sync duration. You can add additional accounts, or enable and disable synchronization for an individual account.
 - **Key Metrics**: An interactive dashboard showing users synced, users by credential, sync history by credential, and sync duration by credential.
@@ -128,10 +132,9 @@ Setup steps differ by identity provider. Follow the guide for the directory you 
 - [Okta Identity Entity Pack][3]
 - [Google Workspace Identity Entity Pack][4]
 - [Microsoft Entra ID Entity Pack][5]
+- [AWS IAM Identity Center Entity Pack][9]
 
-Each guide walks through creating the credential in your identity provider, adding it in Datadog, and testing the connection.
-
-For AWS IAM Identity Center, follow the [AWS IAM Identity Center Entity Pack guide][9] to configure the AWS integration and enable user synchronization.
+Each guide walks through configuring your identity provider, connecting it in Datadog, and verifying synchronization.
 
 ## Further reading
 
@@ -145,4 +148,4 @@ For AWS IAM Identity Center, follow the [AWS IAM Identity Center Entity Pack gui
 [6]: https://app.datadoghq.com/security/siem/content-packs
 [7]: /account_management/rbac/
 [8]: /security/cloud_siem/triage_and_investigate/entities_and_risk_scoring/
-[9]: /security/cloud_siem/ingest_and_enrich/entity_packs/aws_identity_center/
+[9]: /security/cloud_siem/ingest_and_enrich/entity_packs/aws_iam_identity_center/
