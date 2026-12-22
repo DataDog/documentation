@@ -1,5 +1,6 @@
 ---
 title: Third-Party AI Gateways
+private: true
 description: Send coding agent traffic from LiteLLM, OpenRouter, Kong AI Gateway, or Cloudflare AI Gateway to Datadog Agent Console to track cost and usage by user, model, and coding agent.
 further_reading:
   - link: '/ai_agents_console/setup/'
