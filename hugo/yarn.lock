@@ -7168,7 +7168,6 @@ __metadata:
     mixitup: "npm:^3.3.1"
     mousetrap: "npm:^1.6.5"
     picturefill: "npm:3.0.3"
-    pinst: "npm:^3.0.0"
     popper.js: "npm:1.16.1"
     postcss-import: "npm:^12.0.1"
     postcss-preset-env: "npm:^6.7.2"
@@ -12719,15 +12718,6 @@ __metadata:
   version: 2.0.4
   resolution: "pinkie@npm:2.0.4"
   checksum: 10/11d207257a044d1047c3755374d36d84dda883a44d030fe98216bf0ea97da05a5c9d64e82495387edeb9ee4f52c455bca97cdb97629932be65e6f54b29f5aec8
-  languageName: node
-  linkType: hard
-
-"pinst@npm:^3.0.0":
-  version: 3.0.0
-  resolution: "pinst@npm:3.0.0"
-  bin:
-    pinst: bin.js
-  checksum: 10/a75e4f7b5eeb9c76e7fd1b2d9854fcd38c304a3b1f9b563946a0f4357772c742222094e851f4c23d0bbdc4151af2d7875bb919c9ef8a9c4af77a02a73e8f72f0
   languageName: node
   linkType: hard
 
