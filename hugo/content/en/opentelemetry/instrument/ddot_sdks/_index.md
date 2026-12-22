@@ -11,6 +11,9 @@ further_reading:
     - link: '/opentelemetry/compatibility/'
       text: 'OpenTelemetry feature compatibility'
       tag: 'Documentation'
+    - link: '/opentelemetry/setup/agent/collector/'
+      text: "Agent's Collector"
+      tag: 'Documentation'
     - link: '/opentelemetry/setup/ddot_collector/'
       text: 'DDOT Collector'
       tag: 'Documentation'

@@ -13,10 +13,10 @@ further_reading:
   text: Incident Management
 - link: https://dtdg.co/fe
   tag: Validation des bases
-  text: Participer à une session interactive pour améliorer la gestion des incidents
+  text: Participer à une session interactive pour améliorer l'Incident Management
 - link: https://www.datadoghq.com/blog/incident-response-with-datadog/
   tag: Blog
-  text: Gestion des incidents avec Datadog
+  text: Incident Management avec Datadog
 - link: /incident_response/incident_management/incident_settings
   tag: Documentation
   text: Règles de notification
@@ -86,14 +86,14 @@ La page Incident comporte quatre sections principales : {{< ui >}}Overview{{< /u
 
 Dans la section {{< ui >}}Overview{{< /ui >}}, vous pouvez mettre à jour les champs de l'incident et l'impact client au fur et à mesure de la poursuite de l'enquête.
 
-Pour modifier le niveau de gravité et la cause d'origine, procédez comme suit :
+Pour modifier le niveau de gravité et la cause d'origine, procédez comme suit :
 1. Cliquez sur la liste déroulante {{< ui >}}Severity{{< /ui >}} et sélectionnez {{< ui >}}SEV-3{{< /ui >}}.
 2. Sous {{< ui >}}What happened{{< /ui >}}, sélectionnez {{< ui >}}Monitor{{< /ui >}} dans la liste déroulante {{< ui >}}Detection Method{{< /ui >}} (Inconnu est sélectionné), car vous avez été alerté en premier par un monitor sur le problème.
 1. Ajoutez au champ {{< ui >}}Why it happened{{< /ui >}} : `TEST: Host is running out of memory.`
 4. Cliquez sur {{< ui >}}Save{{< /ui >}} pour mettre à jour les propriétés.
     Depuis Slack, vous pouvez également mettre à jour le titre, la gravité ou le statut d'un problème en cours à l'aide de la commande `/datadog incident update`.
 
-Pour ajouter un impact client, procédez comme suit :
+Pour ajouter un impact client, procédez comme suit :
 1. Cliquez sur {{< ui >}}\+ Add{{< /ui >}} dans la section {{< ui >}}Impact{{< /ui >}}.
 2. Modifiez l'horodatage pour le reculer de 15 minutes, car c'est à ce moment-là que le premier rapport client est arrivé.
 3. Ajoutez au champ de descriptions : `TEST: Some customers seeing pages loading slowly.`
@@ -168,7 +168,11 @@ S'il y a des tâches de suivi que vous et votre équipe devez accomplir pour gar
 {{< img src="getting_started/incident_management/generate_postmortem.png" alt="Générer un post-mortem" responsive="true" style="width:80%;">}}
 ## Personnalisation de votre workflow de gestion des incidents {#customizing-your-incident-management-workflow}
 
-Datadog Incident Management peut être personnalisé avec différents niveaux de gravité et de statut, en fonction des besoins de votre organisation, et peut également inclure des informations supplémentaires telles que les services APM et les équipes liées à l'incident. Pour plus d'informations, consultez cette [section][9] de la page Incident Management.
+<!-- vale Datadog.words_case_insensitive = NO -->
+Pour configurer des statuts personnalisés, consultez [Lifecycle][9].
+<!-- vale Datadog.words_case_insensitive = YES -->
+
+Vous pouvez également personnaliser les niveaux de gravité pour chaque type d'incident et ajouter des services APM et des équipes associés à un incident.
 
 Vous pouvez également configurer des règles de notification pour avertir automatiquement des personnes ou des services spécifiques en fonction du niveau de gravité d'un incident. Pour plus d'informations, consultez la documentation [Paramètres des incidents][10].
 
@@ -194,7 +198,7 @@ Vous avez également la possibilité de déclarer et de modifier des incidents, 
 [6]: /fr/api/latest/incidents/#create-an-incident
 [7]: https://app.datadoghq.com/notebook/list
 [8]: https://app.datadoghq.com/incidents/settings#Messages
-[9]: /fr/incident_response/incident_management/#status-levels
+[9]: /fr/incident_response/incident_management/setup_and_configuration/information/#status-levels
 [10]: /fr/incident_response/incident_management/incident_settings
 [11]: https://app.datadoghq.com/incidents/settings
 [12]: /fr/mobile/

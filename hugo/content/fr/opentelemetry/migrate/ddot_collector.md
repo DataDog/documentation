@@ -3,20 +3,20 @@ aliases:
 - /fr/opentelemetry/agent/migration/
 - /fr/opentelemetry/guide/migrate/ddot_collector
 further_reading:
-- link: /opentelemetry/setup/ddot_collector/custom_components
+- link: /opentelemetry/setup/agent/custom_components
   tag: Documentation
   text: Ajouter des composants au collecteur de l'Agent
-- link: /opentelemetry/setup/ddot_collector/install/
+- link: /opentelemetry/setup/agent/collector/
   tag: Documentation
   text: Configurer le collecteur de l'Agent
 title: Migrer vers le collecteur de l'Agent
 ---
 Déplacez votre pipeline d'un collecteur OpenTelemetry (OTel) en amont vers le collecteur de l'Agent, le collecteur OpenTelemetry qui s'exécute aux côtés du Datadog Agent en tant que processus distinct. Le collecteur de l'Agent vous offre des fonctionnalités de l'Agent, telles que les intégrations et Live Containers, parallèlement à votre pipeline OpenTelemetry. Pour garder l'Agent hors de votre pipeline, [migrez plutôt vers le collecteur DDOT][12].
 
-Pour migrer, configurez le collecteur de l'Agent et configurez vos applications pour qu'elles lui envoient leur télémétrie.
+Pour migrer, configurez le collecteur de l'Agent, puis vos applications pour qu'elles lui envoient leur télémétrie.
 
 <div class="alert alert-info">
-Le collecteur de l'Agent prend en charge le déploiement en tant que DaemonSet (en suivant le <a href="https://opentelemetry.io/docs/collector/deployment/agent/">modèle de déploiement de l'Agent</a>). Le déploiement <a href="https://opentelemetry.io/docs/collector/deployment/gateway/">passerelle</a> est disponible en avant-première. Si vous disposez d'une architecture de passerelle, migrez d'abord vos collecteurs DaemonSet à l'aide de ce guide. Migrez ensuite votre couche de passerelle avec <a href="https://docs.datadoghq.com/opentelemetry/setup/ddot_collector/install/kubernetes_gateway/?code-lang=kubernetes_gateway">Configurer le collecteur de l'Agent en tant que passerelle sur Kubernetes</a>.
+Le collecteur de l'Agent prend en charge le déploiement en tant que DaemonSet (en suivant le <a href="https://opentelemetry.io/docs/collector/deployment/agent/">modèle de déploiement de l'agent</a>). Le déploiement <a href="https://opentelemetry.io/docs/collector/deployment/gateway/">passerelle</a> est disponible en avant-première. Si vous disposez d'une architecture de passerelle, migrez d'abord vos collecteurs DaemonSet à l'aide de ce guide. Migrez ensuite votre couche de passerelle avec <a href="https://docs.datadoghq.com/opentelemetry/setup/agent/collector/kubernetes_gateway/?code-lang=kubernetes_gateway">Configurer le collecteur de l'Agent en tant que passerelle sur Kubernetes</a>.
 </div>
 
 ## Prérequis {#prerequisites}
@@ -32,12 +32,12 @@ Avant de commencer le processus de migration, assurez-vous de disposer des élé
 
 ## Examiner la configuration existante {#review-existing-configuration}
 
-Avant de commencer, vérifiez si votre configuration existante est prise en charge par défaut :
+Avant de commencer, examinez votre configuration pour voir si votre configuration existante est prise en charge par défaut :
 
 1. Examinez le fichier de configuration de votre collecteur OpenTelemetry en amont (`otel-config.yaml`).
 1. Comparez-le à la [liste des composants][1] inclus par défaut dans le Datadog Agent.
 1. Si votre configuration utilise des composants non inclus par défaut dans l'Agent, suivez [Ajouter des composants au collecteur de l'Agent][4].
-1. Si votre configuration utilise `span_name_as_resource_name` ou `span_name_remappings`, consultez le [guide de mappage des nouveaux noms d'opération][11]. Le collecteur de l'Agent active ces nouveaux mappages par défaut.
+1. Si votre configuration utilise `span_name_as_resource_name` ou `span_name_remappings`, consultez le [guide des nouveaux mappages de noms d'opération][11]. Le collecteur de l'Agent active ces nouveaux mappages par défaut.
 
 <div class="alert alert-info">Le collecteur de l'Agent peut utiliser des paramètres de configuration par défaut différents de ceux du collecteur OpenTelemetry en amont. Cela peut affecter le comportement de composants tels que le <code>filelogreceiver</code>. Examinez attentivement la configuration lors de la migration depuis le collecteur en amont.</div>
 
@@ -95,10 +95,10 @@ service:
 
 Dans ce cas, suivez [Ajouter des composants au collecteur de l'Agent][4].
 
-[4]: /fr/opentelemetry/setup/ddot_collector/custom_components
+[4]: /fr/opentelemetry/setup/agent/custom_components
 {{% /tab %}}
 
-{{% tab "Composants d'Agent par défaut" %}}
+{{% tab "Composants par défaut de l'Agent" %}}
 
 Cet exemple utilise uniquement des composants inclus par défaut dans le Datadog Agent :
 
@@ -160,7 +160,7 @@ helm repo update
 
 ### Configurez la clé Datadog API {#set-up-datadog-api-key}
 
-1. Obtenez la [clé d'API Datadog][8].
+1. Obtenez la [clé d'API][8] Datadog.
 1. Stockez la clé d'API en tant que secret Kubernetes :
    ```shell
    kubectl create secret generic datadog-secret \
@@ -202,7 +202,7 @@ datadog:
    Il est nécessaire de définir `hostPort` pour que le port du conteneur soit exposé au réseau externe. Cela permet de configurer l'exportateur OTLP pour qu'il pointe vers l'adresse IP du nœud auquel le Datadog Agent est affecté.
 
    Si vous ne souhaitez pas exposer le port, vous pouvez utiliser le service de l'Agent à la place :
-   1. Supprimez le <code>hostPort</code> entrées de votre <code>datadog-values.yaml</code> fichier.
+   1. Supprimez les <code>hostPort</code> entrées de votre <code>datadog-values.yaml</code> fichier.
    1. Dans le fichier de déploiement de votre application (`deployment.yaml`), configurez l'exportateur OTLP pour utiliser le service de l'Agent :
       ```sh
       env:
@@ -252,9 +252,9 @@ datadog:
 
 ## Configurer votre application {#configure-your-application}
 
-Pour envoyer de la télémétrie depuis votre application existante vers le Datadog Agent au lieu du collecteur en amont, définissez le nom de host correct de l'endpoint OTLP. Le Datadog Agent s'exécute en tant que DaemonSet, votre application doit donc cibler le host actuel.
+Pour envoyer de la télémétrie depuis votre application existante vers le Datadog Agent au lieu du collecteur en amont, définissez le nom de host de l'endpoint OTLP approprié. Le Datadog Agent s'exécute en tant que DaemonSet, votre application doit donc cibler le host actuel.
 
-1. Accédez au fichier manifeste de déploiement de votre application (`deployment.yaml`).
+1. Accédez au fichier manifeste Deployment de votre application (`deployment.yaml`).
 1. Ajoutez les variables d'environnement suivantes pour configurer l'endpoint OTLP :
    {{< code-block lang="yaml" filename="deployment.yaml" disable_copy="true" collapsible="true" >}}
 env:
@@ -273,7 +273,7 @@ env:
 
 ### Différences de mappage des noms d'opération {#operation-name-mapping-differences}
 
-Si vous utilisiez précédemment des configurations `span_name_as_resource_name` ou `span_name_remappings` dans votre collecteur en amont, vous devez adapter votre configuration.
+Si vous utilisiez précédemment des configurations `span_name_as_resource_name` ou `span_name_remappings` dans votre collecteur amont, vous devez adapter votre configuration.
 
 1. Supprimez ces configurations de vos paramètres Datadog Exporter et Connector.
 2. Activez l'indicateur de fonctionnalité `enable_operation_and_resource_name_logic_v2` dans la configuration de votre Agent.
@@ -282,11 +282,11 @@ Pour des instructions détaillées sur la migration vers les nouveaux mappages d
 
 ## Corréler les données d'observabilité {#correlate-observability-data}
 
-[Le balisage unifié des services][3] relie les données d'observabilité dans Datadog afin que vous puissiez naviguer entre les métriques, les traces et les logs avec des tags cohérents.
+L'[étiquetage unifié des services][3] relie les données d'observabilité dans Datadog afin que vous puissiez naviguer entre les métriques, les traces et les logs avec des tags cohérents.
 
-Pour configurer votre application avec le balisage unifié des services, définissez la variable d'environnement `OTEL_RESOURCE_ATTRIBUTES` :
+Pour configurer votre application avec l'étiquetage unifié des services, définissez la variable d'environnement `OTEL_RESOURCE_ATTRIBUTES` :
 
-1. Accédez au fichier manifeste de déploiement de votre application.
+1. Accédez au fichier manifeste Deployment de votre application.
 1. Ajoutez les lignes suivantes pour activer la corrélation entre les traces de l'application et les autres données d'observabilité :
    {{< code-block lang="yaml" filename="deployment.yaml" disable_copy="true" collapsible="true" >}}
 env:
@@ -346,12 +346,12 @@ Une fois que vous avez confirmé que toutes les données sont correctement colle
 {{< partial name="whats-next/whats-next.html" >}}
 
 [1]: /fr/opentelemetry/setup/ddot_collector/#included-components
-[2]: /fr/opentelemetry/setup/ddot_collector/install/#install-the-datadog-agent-with-opentelemetry-collector
+[2]: /fr/opentelemetry/setup/agent/collector/#install-the-datadog-agent-with-opentelemetry-collector
 [3]: /fr/getting_started/tagging/unified_service_tagging
-[4]: /fr/opentelemetry/setup/ddot_collector/custom_components
-[5]: /fr/opentelemetry/setup/ddot_collector/install/?tab=helm#add-the-datadog-helm-repository
-[6]: /fr/opentelemetry/setup/ddot_collector/install/#set-up-datadog-api-and-application-keys
-[7]: /fr/opentelemetry/setup/ddot_collector/install/#configure-the-datadog-agent
+[4]: /fr/opentelemetry/setup/agent/custom_components
+[5]: /fr/opentelemetry/setup/agent/collector/?tab=helm#add-the-datadog-helm-repository
+[6]: /fr/opentelemetry/setup/agent/collector/#set-up-datadog-api-and-application-keys
+[7]: /fr/opentelemetry/setup/agent/collector/#configure-the-datadog-agent
 [8]: https://app.datadoghq.com/organization-settings/api-keys/
 [9]: https://app.datadoghq.com/organization-settings/application-keys
 [10]: /fr/getting_started/site/

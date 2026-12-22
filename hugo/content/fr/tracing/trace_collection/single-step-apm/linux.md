@@ -9,8 +9,12 @@ further_reading:
   text: Activer les métriques d'exécution
 - link: https://www.datadoghq.com/blog/single-step-instrumentation-rules/
   tag: Blog
-  text: Gérer le traçage des services entre les hosts avec les règles d'instrumentation
-    en une seule étape
+  text: Gérez le traçage des services entre les hosts avec les règles d'instrumentation
+    en une étape
+- link: https://www.datadoghq.com/blog/how-american-family-insurance-untangled-service-detection-for-hundreds-of-java-apps-with-datadog-apm/
+  tag: Blog
+  text: Comment American Family Insurance a démêlé la détection de services pour des
+    centaines d'applications Java avec Datadog APM
 title: Instrumentation APM en une seule étape sur Linux
 type: multi-code-lang
 ---
@@ -72,11 +76,11 @@ Si vous avez déjà un Datadog Agent installé, activez SSI à distance depuis D
 
 1. Sous {{< ui >}}How do you want to instrument these hosts?{{< /ui >}}, sélectionnez {{< ui >}}Deploy on existing hosts{{< /ui >}} pour instrumenter vos services à distance via le Datadog Agent.
 
-1. Sous {{< ui >}}Which hosts should we instrument?{{< /ui >}}, utilisez les filtres de périmètre ({{< ui >}}Environments{{< /ui >}}, {{< ui >}}Hostname{{< /ui >}}, {{< ui >}}APM enabled{{< /ui >}}) pour affiner la liste des hosts. Sélectionnez ensuite les Agents que vous souhaitez instrumenter dans l'onglet {{< ui >}}Eligible for deployment{{< /ui >}}. Les hosts qui ne peuvent pas être instrumentés apparaissent dans l'onglet {{< ui >}}Excluded from deployment{{< /ui >}}.
+1. Sous {{< ui >}}Which hosts should we instrument?{{< /ui >}}, utilisez les filtres de périmètre ({{< ui >}}Environments{{< /ui >}}, {{< ui >}}Hostname{{< /ui >}}, {{< ui >}}APM enabled{{< /ui >}}) pour restreindre la liste des hosts. Sélectionnez ensuite les Agents que vous souhaitez instrumenter sous l'onglet {{< ui >}}Eligible for deployment{{< /ui >}}. Les hosts qui ne peuvent pas être instrumentés apparaissent sous l'onglet {{< ui >}}Excluded from deployment{{< /ui >}}.
 
-1. Dans {{< ui >}}Configure SDKs installation{{< /ui >}}, cliquez sur {{< ui >}}Yes{{< /ui >}} pour que Datadog installe automatiquement les SDK de tracing. Pour épingler des versions de SDK spécifiques au lieu de la dernière version, développez {{< ui >}}Customize library versions{{< /ui >}}.
+1. Dans {{< ui >}}Configure SDKs installation{{< /ui >}}, cliquez sur {{< ui >}}Yes{{< /ui >}} pour que Datadog installe automatiquement les SDK de traçage. Pour épingler des versions spécifiques de SDK au lieu de la plus récente, développez {{< ui >}}Customize library versions{{< /ui >}}.
 
-1. Dans {{< ui >}}Configure rollout strategy{{< /ui >}}, choisissez le pourcentage d'Agents sur lesquels effectuer le déploiement à la fois. Datadog affiche les étapes résultantes et une durée estimée. Les déploiements sont automatiquement mis en pause si trois Agents consécutifs échouent ou si les échecs atteignent 10 % du total. Vous pouvez relancer le déploiement plus tard.
+1. Dans {{< ui >}}Configure rollout strategy{{< /ui >}}, choisissez le pourcentage d'Agents sur lesquels effectuer le déploiement à chaque étape. Datadog affiche les étapes résultantes et une durée estimée. Les déploiements se mettent automatiquement en pause si trois Agents consécutifs échouent ou si les échecs atteignent 10 % du total. Vous pouvez relancer le déploiement plus tard.
 
 1. Dans {{< ui >}}Review and apply APM instrumentation{{< /ui >}}, cochez {{< ui >}}Configuration Summary{{< /ui >}} (basculez entre {{< ui >}}Summary{{< /ui >}} et {{< ui >}}YAML{{< /ui >}}), puis cliquez sur {{< ui >}}Apply Instrumentation{{< /ui >}}.
 
@@ -135,7 +139,7 @@ Pour mettre à jour les versions du SDK :
 <div class="alert alert-warning">Les règles d'instrumentation ne sont pas prises en charge pour le <a href="/getting_started/site">site Datadog</a> sélectionné ({{< region-param key="dd_site_name" >}}).</div>
 {{< /site-region >}}
 
-Les règles d'instrumentation vous permettent de contrôler quels processus SSI instrumente automatiquement sur les hosts Linux. Chaque règle vérifie les attributs des processus, puis autorise ou bloque l'instrumentation des processus correspondants. Vous pouvez déployer une règle sur tous les hosts éligibles, ou la limiter à un ou plusieurs [groupes de hosts](#create-host-groups) pour restreindre son application.
+Les règles d'instrumentation vous permettent de contrôler quels processus SSI instrumente automatiquement sur les hosts Linux. Chaque règle établit une correspondance avec des attributs de processus, puis autorise ou bloque l'instrumentation des processus correspondants. Vous pouvez déployer une règle sur tous les hosts éligibles, ou la limiter à un ou plusieurs [groupes de hosts](#create-host-groups) pour restreindre son application.
 
 Pour afficher et gérer les règles d'instrumentation, accédez à {{< ui >}}APM{{< /ui >}} > {{< ui >}}Instrument a Service{{< /ui >}} > [{{< ui >}}Instrumentation Rules{{< /ui >}}][20].
 
@@ -144,14 +148,14 @@ Pour afficher et gérer les règles d'instrumentation, accédez à {{< ui >}}APM
 #### Prérequis pour les règles d'instrumentation {#prerequisites-for-instrumentation-rules}
 
 - **Agent** : v7.73 ou version ultérieure sur chaque host, avec SSI et [Remote Configuration][24] activés. Les hosts qui répondent à ces exigences sont éligibles aux règles d'instrumentation.
-- **Autorisations** : L'[autorisation][25] **APM Workload Selection Write**, qui est requise pour créer et gérer les règles d'instrumentation et les groupes de hosts.
+- **Autorisations** : L'**APM Workload Selection Write** [autorisation][25], requise pour créer et gérer les règles d'instrumentation et les groupes de hosts.
 
 #### Définir le comportement par défaut {#set-the-default-behavior}
 
 Le comportement par défaut s'applique aux processus sur les hosts éligibles qui ne correspondent à aucune règle d'instrumentation. Il s'applique également lorsque vous n'avez créé aucune règle.
 
 1. Sur la page [Instrumentation Rules][20], accédez à la carte {{< ui >}}Default Behavior{{< /ui >}} et cliquez sur {{< ui >}}Edit{{< /ui >}}.
-1. Choisissez l'une des options suivantes :
+1. Sélectionnez l'une des options suivantes :
    - {{< ui >}}Allow everything else{{< /ui >}} : Les applications prises en charge sont instrumentées, sauf si une règle les bloque.
    - {{< ui >}}Block everything else{{< /ui >}} : Les applications ne sont pas instrumentées, sauf si une règle les autorise.
 1. Cliquez sur {{< ui >}}Save{{< /ui >}}.
@@ -164,7 +168,7 @@ Pour créer un groupe de hosts :
 
 1. Sur la page [Instrumentation Rules][20], accédez à la carte {{< ui >}}Hosts in Scope{{< /ui >}} et cliquez sur {{< ui >}}Manage host groups{{< /ui >}}.
 1. Cliquez sur {{< ui >}}New Host Group{{< /ui >}} et saisissez un nom pour le groupe.
-1. Cliquez sur {{< ui >}}Add Hosts{{< /ui >}}, puis recherchez et sélectionnez les hosts à ajouter. Vous pouvez effectuer une recherche par nom de host, facettes ou tags de host.
+1. Cliquez sur {{< ui >}}Add Hosts{{< /ui >}}, puis recherchez et sélectionnez les hosts à ajouter. Vous pouvez effectuer une recherche par nom de host, par facettes ou par tags de host.
 
    <div class="alert alert-info">Les groupes de hosts sont dynamiques, de sorte que les nouveaux hosts correspondant à votre recherche sont ajoutés automatiquement au groupe. Un host peut appartenir à plusieurs groupes, mais tous les hosts d'un groupe doivent fonctionner sur la même plateforme, telle que Linux ou Windows.</div>
 
@@ -172,24 +176,24 @@ Pour créer un groupe de hosts :
 
 1. Cliquez sur {{< ui >}}Save Group{{< /ui >}}.
 
-Datadog gère automatiquement un groupe {{< ui >}}All hosts{{< /ui >}}. Il répertorie les hosts éligibles qui n'appartiennent à aucun autre groupe, afin que vous puissiez voir quels hosts restent à regrouper. Vous ne pouvez pas modifier sa liste de hosts.
+Datadog maintient automatiquement un groupe {{< ui >}}All hosts{{< /ui >}}. Il répertorie les hosts éligibles qui n'appartiennent à aucun autre groupe, afin que vous puissiez voir quels hosts restent à regrouper. Vous ne pouvez pas modifier sa liste de hosts.
 
-Si vous supprimez un groupe de hosts, Datadog supprime les règles du groupe et l'Agent cesse de les appliquer lors de sa prochaine interrogation de Remote Configuration.
+Si vous supprimez un groupe de hosts, Datadog supprime les règles du groupe et l'Agent cesse de les appliquer la prochaine fois qu'il interroge Remote Configuration.
 
 Pour modifier l'ordre des groupes de hosts, faites glisser un groupe par sa poignée dans la liste des groupes. L'ordre des groupes affecte [la manière dont les règles d'instrumentation sont évaluées](#how-instrumentation-rules-are-evaluated).
 
-{{< img src="tracing/trace_collection/instrumentation-rules-host-groups.png" alt="La page Host Groups, affichant le groupe Canary placé au-dessus du groupe All hosts, avec la liste des hosts du groupe Canary" style="width:100%;" >}}
+{{< img src="tracing/trace_collection/instrumentation-rules-host-groups.png" alt="La page Host Groups, présentant le groupe Canary au-dessus du groupe All hosts, avec la liste des hosts du groupe Canary" style="width:100%;" >}}
 
 #### Créer des règles d'instrumentation {#create-instrumentation-rules}
 
-**Remarque** : Vous pouvez utiliser Bits AI pour créer des règles d'instrumentation en langage naturel. Dans la fenêtre Create instrumentation rule, cliquez sur {{< ui >}}Generate with Bits{{< /ui >}} et décrivez les processus à instrumenter. Bits AI génère la règle correspondante.
+**Remarque** : Vous pouvez utiliser Bits AI pour créer des règles d'instrumentation en langage naturel. Dans la fenêtre Create instrumentation rule, cliquez sur {{< ui >}}Generate with Bits{{< /ui >}} et décrivez les processus à instrumenter. Bits AI génère la règle correspondante.
 
 Pour créer une règle d'instrumentation :
 
-1. Sur la page [Instrumentation Rules][20], cliquez sur {{< ui >}}New Rule{{< /ui >}}. Vous pouvez également, sur la page Host Groups, sélectionner un groupe, ouvrir son onglet {{< ui >}}Rules{{< /ui >}} et cliquer sur {{< ui >}}Create a new rule{{< /ui >}}.
+1. Sur la page [Instrumentation Rules][20], cliquez sur {{< ui >}}New Rule{{< /ui >}}. Vous pouvez également sélectionner un groupe sur la page Host Groups, ouvrir son onglet {{< ui >}}Rules{{< /ui >}} et cliquer sur {{< ui >}}Create a new rule{{< /ui >}}.
 1. Définissez une ou plusieurs conditions, puis sélectionnez {{< ui >}}Block Instrumentation{{< /ui >}} ou {{< ui >}}Allow Instrumentation{{< /ui >}}. Consultez la section [Définir les conditions de règle](#define-rule-conditions).
 
-   {{< img src="tracing/trace_collection/instrumentation-rules-create-rule.png" alt="La fenêtre Create instrumentation rule, avec une condition Language égale à Python, l'action Allow Instrumentation et le panneau Rule Impact Preview" style="width:100%;" >}}
+   {{< img src="tracing/trace_collection/instrumentation-rules-create-rule.png" alt="La fenêtre Create instrumentation rule, avec une condition Language equals Python, l'action Allow Instrumentation et le panneau Rule Impact Preview" style="width:100%;" >}}
 
 1. Sous {{< ui >}}Set host targeting{{< /ui >}}, sélectionnez {{< ui >}}All eligible hosts{{< /ui >}} ou {{< ui >}}Select host groups{{< /ui >}}.
 
@@ -198,33 +202,33 @@ Pour créer une règle d'instrumentation :
    {{< img src="tracing/trace_collection/instrumentation-rules-host-targeting.png" alt="L'étape Set host targeting, avec l'option Select host groups choisie et un groupe de hosts nommé Test sélectionné" style="width:80%;" >}}
 
 1. Nommez la règle, puis cliquez sur {{< ui >}}Next{{< /ui >}}.
-1. Examinez la règle. Datadog ajoute les nouvelles règles à la fin de la liste de règles de chaque groupe ciblé. Optionnellement, sous {{< ui >}}Set evaluation order{{< /ui >}}, faites glisser les règles pour modifier leur ordre dans chaque groupe. Consultez la section [Comment les règles d'instrumentation sont évaluées](#how-instrumentation-rules-are-evaluated).
+1. Examinez la règle. Datadog ajoute de nouvelles règles à la fin de la liste de règles de chaque groupe de hosts ciblé. Si vous le souhaitez, sous {{< ui >}}Set evaluation order{{< /ui >}}, faites glisser les règles pour modifier leur ordre dans chaque groupe. Consultez la section [Comment les règles d'instrumentation sont évaluées](#how-instrumentation-rules-are-evaluated).
 
-   {{< img src="tracing/trace_collection/instrumentation-rules-review-order.png" alt="L'étape d'examen de la règle, montrant son résumé et l'ordre d'évaluation des règles dans le groupe de hosts Test" style="width:100%;" >}}
+   {{< img src="tracing/trace_collection/instrumentation-rules-review-order.png" alt="L'étape de révision de la règle, affichant le résumé de la règle et l'ordre d'évaluation des règles dans le groupe de hosts Test" style="width:100%;" >}}
 
 1. Cliquez sur {{< ui >}}Create Rule{{< /ui >}}.
 
-Datadog déploie les règles sur les hosts éligibles via Remote Configuration dans un délai de 50 secondes. Une fois les règles déployées, redémarrez les services concernés pour que les modifications prennent effet. La carte {{< ui >}}Deployment Status{{< /ui >}} sur la page [Instrumentation Rules][20] indique combien de hosts éligibles ont reçu les règles actuelles.
+Datadog déploie les règles sur les hosts éligibles via Remote Configuration en moins de 50 secondes. Une fois les règles déployées, redémarrez les services concernés pour que les modifications prennent effet. La carte {{< ui >}}Deployment Status{{< /ui >}} sur la page [Instrumentation Rules][20] indique combien de hosts éligibles ont reçu les règles actuelles.
 
 Pour appliquer les règles manuellement, par exemple sur des hosts pour lesquels Remote Configuration n'est pas activée, cliquez sur {{< ui >}}Export{{< /ui >}} au-dessus de la liste des règles pour exporter le fichier de configuration, puis appliquez-le à vos hosts.
 
-#### Comment les règles d'instrumentation sont évaluées {#how-instrumentation-rules-are-evaluated}
+#### Évaluation des règles d'instrumentation {#how-instrumentation-rules-are-evaluated}
 
 Pour chaque processus, Datadog évalue les règles d'instrumentation dans l'ordre suivant et applique la première règle qui correspond :
 
 1. Règles des groupes auxquels appartient le host du processus, dans l'ordre des groupes de haut en bas. Au sein de chaque groupe, les règles sont évaluées dans l'ordre défini sous {{< ui >}}Set evaluation order{{< /ui >}}.
-1. Règles ciblant {{< ui >}}All eligible hosts{{< /ui >}}. Ces règles s'appliquent à chaque host éligible, y compris aux hosts appartenant à des groupes de hosts.
+1. Règles qui ciblent {{< ui >}}All eligible hosts{{< /ui >}}. Ces règles s'appliquent à chaque host éligible, y compris aux hosts appartenant à des groupes de hosts.
 
 Si aucune règle ne correspond, le [comportement par défaut](#set-the-default-behavior) s'applique.
 
 #### Définir les conditions de règle {#define-rule-conditions}
 
 Chaque règle se compose d'une ou plusieurs conditions. Un processus doit correspondre à toutes les conditions d'une règle pour que celle-ci s'applique. Une condition comprend les éléments suivants :
-- {{< ui >}}Attribute{{< /ui >}} : La propriété de processus que la règle évalue.
-- {{< ui >}}Operator{{< /ui >}} : La logique de comparaison (`equals`, `not equals`, `prefix` ou `contains`).
-- {{< ui >}}Value{{< /ui >}} : Le texte ou le motif à faire correspondre, tel qu'un nom de processus ou un indicateur de ligne de commande.
+- {{< ui >}}Attribute{{< /ui >}} : La propriété de processus que la règle évalue.
+- {{< ui >}}Operator{{< /ui >}} : La logique de comparaison (`equals`, `not equals`, `prefix` ou `contains`).
+- {{< ui >}}Value{{< /ui >}} : Le texte ou le motif à faire correspondre, tel qu'un nom de processus ou un indicateur de ligne de commande.
 
-Les attributs pris en charge incluent :
+Les attributs pris en charge incluent :
 | Attribut | Description | Exemple |
 | --------- | ----------- | ------- |
 | Système d'exploitation | OS du host. | `linux` |
@@ -237,7 +241,7 @@ Les attributs pris en charge incluent :
 
 #### Exemples de cas d'utilisation {#example-use-cases}
 
-Examinez les exemples suivants illustrant comment appliquer des règles d'instrumentation :
+Examinez les exemples suivants illustrant comment appliquer des règles d'instrumentation :
 
 {{% collapse-content title="Exemple 1 : Instrumenter tous les processus sauf certains spécifiques" level="h5" %}}
 
@@ -249,7 +253,7 @@ Instrumenter tous les processus par défaut. Ajoutez des règles de blocage pour
    | Nom de la règle | Condition | Action |
    | --------- | --------- | ------ |
    | Exclure le job cron d'analyse | <code>Working Directory</code> <code>contains</code> <code>analytics-service</code> | Block Instrumentation |
-   | Exclure les services de traitement par lots | <code>Entry Point File</code> <code>contains</code> <code>batch-processor.jar</code> | Block Instrumentation |
+   | Exclure les services par lots | <code>Entry Point File</code> <code>contains</code> <code>batch-processor.jar</code> | Block Instrumentation |
 
 {{% /collapse-content %}}
 
@@ -269,19 +273,19 @@ Par exemple, pour instrumenter uniquement un service de paiement et un portail c
 
 {{% /collapse-content %}}
 
-{{% collapse-content title="Exemple 3 : Déployer l'instrumentation progressivement avec un groupe de hosts" level="h5" %}}
+{{% collapse-content title="Exemple 3 : déployer l'instrumentation progressivement avec un groupe de hosts" level="h5" %}}
 
-Bloquez toute instrumentation par défaut et autorisez-la uniquement sur un petit groupe de hosts canaris. Une fois les résultats validés, ajoutez d'autres hosts au groupe ou modifiez la règle pour cibler tous les hosts éligibles.
+Bloquez toute instrumentation par défaut et ne l'autorisez que sur un petit ensemble de hosts pilotes. Une fois les résultats validés, ajoutez d'autres hosts au groupe ou modifiez la règle pour cibler tous les hosts éligibles.
 
 1. Définissez le comportement par défaut sur {{< ui >}}Block everything else{{< /ui >}}.
-1. Créez un groupe de hosts nommé <code>canary</code> et ajoutez les hosts à instrumenter en premier.
-1. Créez une règle avec les paramètres suivants :
+1. Créez un groupe de hosts nommé <code>canary</code> et ajoutez-y les hosts à instrumenter en premier.
+1. Créez une règle avec les paramètres suivants :
 
    | Paramètre | Valeur |
    | ------- | ----- |
    | Condition | <code>Language</code> <code>equals</code> <code>python</code> |
    | Action | Allow Instrumentation |
-   | Ciblage des hosts | Select host groups: <code>canary</code> |
+   | Host targeting | Select host groups: <code>canary</code> |
 
 Seules les applications Python sur les hosts du groupe <code>canary</code> sont instrumentées. Aucune autre application n'est instrumentée.
 

@@ -72,3 +72,10 @@ entries:
       - GetScanningGroup
       - ListTargetScanningGroups
     title: Add AI Guard to the Sensitive Data Scanner target group routes
+  - change_type: modified
+    date: '2026-12-10'
+    link: https://github.com/DataDog/documentation/pull/42730
+    operations:
+      - GetScanningGroup
+      - ListTargetScanningGroups
+    title: Add Code Security to the Sensitive Data Scanner target group routes

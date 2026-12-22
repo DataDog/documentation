@@ -1,17 +1,17 @@
 ---
 further_reading:
 - link: /cloud_cost_management/
-  tag: 설명서
-  text: Cloud Cost Management에 대해 알아보기
+  tag: Documentation
+  text: Learn about Cloud Cost Management
 - link: /account_management/rbac/
-  tag: 설명서
+  tag: Documentation
   text: 역할 기반 액세스 제어에 대해 알아보기
 - link: /account_management/rbac/data_access/
-  tag: 설명서
+  tag: Documentation
   text: Data Access Control에 대해 알아보기
 title: 권한
 ---
-## 개요 {#overview}
+## Overview {#overview}
 
 권한은 사용자가 Datadog에서 수행할 수 있는 액션을 제어합니다. 사용자에게 역할이 할당되며, 각 역할에는 사용자가 확인하고 수행할 수 있는 작업을 결정하는 권한 세트가 있습니다.
 
@@ -43,8 +43,9 @@ CCM은 태그를 기준으로 비용 데이터에 대한 액세스를 추가로 
 | CCM 권장 사항 페이지                      | 비용 권장 사항 조회 필요            | 해당 없음                                               |
 | CCM Explorer 페이지                             | 비용 데이터 쿼리 및 조회 필요             | 해당 없음                                               |
 | CCM 계획 페이지                                 | 예산 조회에 필요                         | `ccm_budget_write`예산 생성, 편집 또는 삭제에 필요 |
+| CCM 약정 프로그램 - Alerts              | 약정 경보 설정을 보려면 필요합니다       | `cloud_cost_management_write` 및 `monitors_write` 약정 경보를 생성, 편집, 테스트하거나 삭제하려면 필요합니다 |
 | CCM 설정 페이지 - 사용자 지정 비용              | 사용자 지정 비용 설정 조회 필요           | 사용자 지정 비용 업로드 필요                   |
-| CCM 설정 페이지 - 태그 Pipelines             | 태그 Pipelines 조회 필요                   | 태그 Pipelines 생성 필요                  |
+| CCM 설정 페이지 - Tag Pipelines             | Tag Pipelines 조회 필요                   | Tag Pipelines 생성 필요                  |
 | CCM 설정 페이지 - SaaS Integrations         | SaaS Integrations 설정 조회 필요       | CCM용 통합 활성화 필요            |
 | CCM 설정 페이지 - 계정                  | 클라우드 계정 조회 필요                  | 계정 수정 또는 생성 필요             |
 | CCM 설정 페이지 - 권장 사항 구성 | 권장 사항 설정 조회 필요         | 권장 사항 사용자 지정 필요             |

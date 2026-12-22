@@ -139,7 +139,7 @@ Para obtener asistencia en la solución de problemas, lea la guía de [Solución
 [7]: /es/tracing/trace_pipeline/trace_retention/#retention-filters
 [8]: /es/tracing/trace_pipeline/generate_metrics/
 [9]: /es/tracing/other_telemetry/connect_logs_and_traces/
-[10]: /es/real_user_monitoring/correlate_with_other_telemetry/apm
+[10]: /es/real_user_monitoring/enrich_rum_data/track_frontend_to_backend_traces/
 [11]: /es/synthetics/apm/
 [12]: /es/tracing/trace_explorer/#live-search-for-15-minutes
 [13]: /es/tracing/services/services_map/
