@@ -54,11 +54,11 @@ pnpm add @datadog/openfeature-browser @openfeature/web-sdk @openfeature/core
 
 ## Elija un proveedor {#choose-a-provider}
 
-**Utilice `DatadogProvider` para la mayoría de las aplicaciones.** Obtiene asignaciones precalculadas, recupera asignaciones actualizadas cuando cambia el contexto de evaluación y administra la telemetría integrada. La configuración y los ejemplos en esta página utilizan este proveedor.
+**Use `DatadogProvider` para la mayoría de las aplicaciones.** Obtiene asignaciones precalculadas, recupera asignaciones actualizadas cuando cambia el contexto de evaluación y administra la telemetría integrada. La configuración y los ejemplos en esta página utilizan este proveedor.
 
-`DatadogCoreProvider` es una alternativa avanzada compatible con OpenFeature para la entrega y actualización de configuraciones controladas por la aplicación. También admite la evaluación local de reglas ante cambios de contexto sin obtener nuevas asignaciones. No obtiene configuración ni instala hooks de seguimiento. Consulte [Avanzado: configuración administrada por la aplicación](#advanced-application-managed-configuration).
+`DatadogCoreProvider` es una alternativa avanzada compatible con OpenFeature para la entrega y actualización de configuraciones controladas por la aplicación. También admite la evaluación de reglas locales ante cambios de contexto sin obtener nuevas asignaciones. No obtiene configuración ni instala hooks de seguimiento. Consulte [Avanzado: configuración administrada por la aplicación](#advanced-application-managed-configuration).
 
-Para los cambios de contexto repetidos durante una sesión, siga [Cargar las reglas una vez y evaluar en distintos contextos][6] con `DatadogCoreProvider`. La obtención inicial de reglas y las actualizaciones posteriores cuentan para [Solicitudes mensuales de configuración de flags (MFCR)][5]; los cambios de contexto locales no.
+Para cambios de contexto repetidos durante una sesión, siga [Cargar reglas una vez, evaluar en contextos cambiantes][6] con `DatadogCoreProvider`. La obtención inicial de reglas y las actualizaciones posteriores cuentan para [Solicitudes mensuales de configuración de flags (MFCR)][5]; los cambios de contexto locales no.
 
 `DatadogProvider` admite un comportamiento de Fetch personalizado y datos de respaldo precalculados iniciales; estos casos de uso por sí solos no requieren el proveedor avanzado.
 
@@ -90,6 +90,8 @@ const provider = new DatadogProvider({
 Defina a quién o a qué se aplica la evaluación de los Feature Flags mediante un contexto de evaluación. El contexto de evaluación incluye información del usuario o de la sesión utilizada para determinar qué variaciones de los marcadores deben devolverse. Haga referencia a estos atributos en sus reglas de segmentación para controlar quién ve cada variante.
 
 <div class="alert alert-warning">Datadog Feature Flags requiere que los atributos del contexto de evaluación sean valores primitivos planos: cadenas, números y booleanos. No pase objetos o arreglos anidados; no son compatibles y pueden causar que los datos de exposición se descarten.</div>
+
+Incluya todos los atributos de segmentación disponibles al inicio en el contexto de evaluación que pase al registrar el proveedor. El proveedor utiliza este contexto para su primera solicitud de configuración de flag. Use `OpenFeature.setContext()` para [actualizar el contexto de evaluación](#update-the-evaluation-context) cuando cambie después de la inicialización.
 
 {{< code-block lang="javascript" >}}
 const evaluationContext = {
@@ -219,7 +221,7 @@ if (showNewFeature) {
 
 ## Actualice el contexto de evaluación {#update-the-evaluation-context}
 
-Para actualizar el contexto de evaluación después de la inicialización (por ejemplo, cuando un usuario inicia sesión), utilice `OpenFeature.setContext()`:
+Para actualizar el contexto de evaluación después de la inicialización (por ejemplo, cuando un usuario inicia sesión), use `OpenFeature.setContext()`:
 
 {{< code-block lang="javascript" >}}
 await OpenFeature.setContext({
@@ -236,22 +238,24 @@ El proveedor web también admite estas configuraciones opcionales:
 
 | Opción | Predeterminado | Uso |
 | --- | --- | --- |
-| `trackExposures` | `true` | Envíe eventos de exposición a la ingesta de exposiciones. Disponible en la versión 2.3.0 y posteriores. Reemplaza la opción obsoleta `enableExposureLogging`. Para registrar exposiciones en su propio almacén de datos, consulte [Registrar exposiciones de Feature Flags en su propio almacén de datos][7]. |
-| `enableFlagEvaluationTracking` | `true` | Envíe telemetría agregada de evaluación de flags. |
-| `enableRumFeatureFlagTracking` | `true` | Agregue evaluaciones de flags a los eventos de RUM cuando Browser RUM esté disponible. Habilitar esta opción puede aumentar el conteo de eventos facturados de RUM. |
-| `enableEvaluationTelemetryOptOutParameter` | `false` | En la versión `2.2.0` o posterior, respete el atributo de contexto booleano `dd_evaluation_telemetry_opt_out`. Consulte [Exclusión de evaluación de flag](#flag-evaluation-opt-out). |
+| `trackExposures` | `true` | Enviar eventos de exposición a la ingesta de exposiciones. Disponible en la versión 2.3.0 y posteriores. Reemplaza la opción obsoleta `enableExposureLogging`. Para registrar exposiciones en su propio almacén de datos, consulte [Registrar exposiciones de Feature Flags en su propio almacén de datos][7]. |
+| `enableFlagEvaluationTracking` | `true` | Enviar telemetría de evaluación de flags agregada. |
+| `recordExposures` | `true` | Registrar evaluaciones a través de este proveedor como exposiciones. Establecer en `false` para evaluar sin registrar una exposición. Consulte [Registrar la exposición en una evaluación posterior](#record-the-exposure-at-a-later-evaluation). |
+| `trackEvaluations` | `true` | Enviar eventos de evaluación de flags y evaluaciones de marcadores de RUM para este proveedor. Establezca `false` para desactivar ambos para este proveedor. Consulte [Registrar la exposición en una evaluación posterior](#record-the-exposure-at-a-later-evaluation). |
+| `enableRumFeatureFlagTracking` | `true` | Agregar evaluaciones de flags a eventos RUM cuando Browser RUM esté disponible. Habilitar esta opción puede aumentar el conteo de eventos facturados de RUM. |
+| `enableEvaluationTelemetryOptOutParameter` | `false` | En la versión `2.2.0` o posterior, respetar el atributo de contexto booleano `dd_evaluation_telemetry_opt_out`. Consulte [Exclusión de evaluación de flags](#flag-evaluation-opt-out). |
 | `experimentationOptOutMode` | `ExperimentationOptOutMode.Disabled` | En la versión `2.2.0` o posterior, seleccione cómo respetar la marca de tiempo de contexto `dd_experimentation_opt_out_at`. Consulte [Exclusión de Experimentation](#experimentation-opt-out). |
 | `flagEvaluationTrackingInterval` | `10000` ms | Intervalo de vaciado para la telemetría de evaluación de flags. |
-| `initialFlagsConfiguration` | unset | Proporcione datos precalculados que coincidan con el contexto como respaldo si falla la obtención. Consulte [Proporcionar datos de respaldo precalculados iniciales](#supply-initial-precomputed-fallback-data). |
-| `flaggingProxy` | unset | Obtenga flags a través de un proxy en lugar de `site`. |
-| `customHeaders` | unset | Agregue encabezados a las solicitudes de obtención de flags. |
-| `overwriteRequestHeaders` | `false` | Reemplace los encabezados de solicitud predeterminados con `customHeaders`. |
-| `flagConfigurationFetch` | `globalThis.fetch` | Proporcione una implementación compatible con Fetch para las solicitudes de configuración de flags. |
-| `flagSelection` | unset | Cargue solo los flags que coincidan con un conjunto de etiquetas o patrones de clave. Consulte [Cargar un subconjunto de flags](#load-a-subset-of-flags). |
+| `initialFlagsConfiguration` | unset | Proporcionar datos precalculados que coincidan con el contexto como respaldo si falla la obtención. Consulte [Proporcionar datos de respaldo precalculados iniciales](#supply-initial-precomputed-fallback-data). |
+| `flaggingProxy` | unset | Obtener las flags a través de un proxy en lugar de `site`. |
+| `customHeaders` | unset | Agregar encabezados a las solicitudes de obtención de flags. |
+| `overwriteRequestHeaders` | `false` | Reemplazar los encabezados de solicitud predeterminados con `customHeaders`. |
+| `flagConfigurationFetch` | `globalThis.fetch` | Proporcionar una implementación compatible con Fetch para las solicitudes de configuración de flags. |
+| `flagSelection` | unset | Cargar solo las flags que coincidan con un conjunto de etiquetas o patrones de clave. Consulte [Cargar un subconjunto de flags](#load-a-subset-of-flags). |
 
 ### Proporcionar datos de respaldo precalculados iniciales {#supply-initial-precomputed-fallback-data}
 
-Use `initialFlagsConfiguration` para proporcionar asignaciones precalculadas, como la configuración entregada por su aplicación al inicio. En el SDK de navegador 2.0.0, `DatadogProvider` aún intenta una obtención de configuración durante la inicialización. Si la obtención falla y la configuración proporcionada coincide con el contexto de evaluación efectivo, el proveedor la utiliza e informa el estado `STALE`. Si el contexto no coincide, el proveedor verifica su caché persistente en su lugar; sin un respaldo coincidente, la inicialización falla.
+Utilice `initialFlagsConfiguration` para proporcionar asignaciones precalculadas, como la configuración entregada por su aplicación al inicio. En el SDK de navegador 2.0.0, `DatadogProvider` aún intenta una obtención de configuración durante la inicialización. Si la obtención falla y la configuración proporcionada coincide con el contexto de evaluación efectivo, el proveedor la utiliza e informa el estado `STALE`. Si el contexto no coincide, el proveedor verifica su caché persistente en su lugar; sin un respaldo coincidente, la inicialización falla.
 
 Para una cadena de configuración precalculada portátil, analícela y restaure su contexto asociado:
 
@@ -282,13 +286,13 @@ await OpenFeature.setProviderAndWait(provider, context);
 
 Proporcione asignaciones precalculadas generadas para el mismo contexto de evaluación que utiliza el proveedor. Incluya cualquier atributo de usuario RUM que agregue el proveedor. Los cambios de contexto posteriores aún intentan obtener asignaciones; los datos iniciales no se convierten en una configuración basada en reglas.
 
-Esta opción **no** omite la solicitud de inicialización. Para inicializar completamente a partir de la configuración proporcionada, use [configuración administrada por la aplicación](#advanced-application-managed-configuration).
+Esta opción **no** omite la solicitud de inicialización. Para inicializar completamente a partir de la configuración proporcionada, utilice [configuración administrada por la aplicación](#advanced-application-managed-configuration).
 
 ### Establezca un tiempo de espera y reintentos para las solicitudes de configuración de flags {#set-a-timeout-and-retries-for-flag-configuration-requests}
 
-El proveedor del navegador no agrega un tiempo de espera ni reintentos de forma predeterminada. En instalaciones npm de `@datadog/openfeature-browser` 1.4.0 y posteriores, use `withTimeout` y `withRetry` para limitar cada intento de solicitud y reintentar fallas transitorias. Estas funciones auxiliares no están disponibles en el paquete CDN.
+El proveedor del navegador no agrega un tiempo de espera ni reintentos de forma predeterminada. En instalaciones npm de `@datadog/openfeature-browser` 1.4.0 y posteriores, utilice `withTimeout` y `withRetry` para limitar cada intento de solicitud y reintentar fallas transitorias. Estas funciones auxiliares no están disponibles en el paquete CDN.
 
-<div class="alert alert-info">El <code>flagConfigurationFetch</code> La opción se aplica solo a las solicitudes de configuración de flags. No afecta las solicitudes de exposición, evaluación agregada de flags o telemetría RUM.</div>
+<div class="alert alert-info">El <code>flagConfigurationFetch</code> la opción se aplica solo a las solicitudes de configuración de flags. No afecta las solicitudes de exposición, evaluación agregada de flags o telemetría RUM.</div>
 
 {{< code-block lang="javascript" >}}
 import { DatadogProvider, withRetry, withTimeout } from '@datadog/openfeature-browser';
@@ -300,28 +304,28 @@ const provider = new DatadogProvider({
 {{< /code-block >}}
 
 `withTimeout(fetch, timeoutMs)`
-: Establece el tiempo de espera en milisegundos para cada intento de solicitud, incluida la descarga completa del cuerpo de la respuesta. Establezca el tiempo de espera en `0` para deshabilitar el temporizador. Los valores aceptados son números enteros no negativos hasta `2_147_483_647`.
+: Establece el tiempo de espera en milisegundos para cada intento de solicitud, incluida la descarga completa del cuerpo de la respuesta. Establezca el tiempo de espera en `0` para desactivar el temporizador. Los valores aceptados son números enteros no negativos hasta `2_147_483_647`.
 
 `withRetry(fetch, retryCount)`
-: Establece el número de reintentos después de la solicitud inicial. Establezca el conteo de reintentos en `0` para deshabilitar los reintentos. Los valores aceptados son números enteros desde `0` hasta `10`. Los reintentos cubren fallas de Fetch `TypeError`, errores de tiempo de espera y respuestas HTTP 408 y HTTP 5xx. La cancelación por parte del llamador y las respuestas HTTP 429 no se reintentan. Los reintentos utilizan backoff exponencial aleatorio limitado a 30 segundos. Para HTTP 503, un valor válido de `Retry-After` de hasta 30 segundos establece un retraso mínimo antes del backoff. Una respuesta que solicita un retraso mayor no se reintenta. Los navegadores reportan las fallas de red, CORS y CSP como `TypeError`, por lo que el wrapper no puede distinguir entre estas causas.
+: Establece el número de reintentos después de la solicitud inicial. Establezca el recuento de reintentos en `0` para deshabilitar los reintentos. Los valores aceptados son números enteros de `0` a `10`. Los reintentos cubren fallas de Fetch `TypeError`, errores de tiempo de espera y respuestas HTTP 408 y HTTP 5xx. La cancelación del llamador y las respuestas HTTP 429 no se reintentan. Los reintentos utilizan un retroceso exponencial aleatorio limitado a 30 segundos. Para HTTP 503, un valor `Retry-After` válido de hasta 30 segundos es un retraso mínimo antes del retroceso. No se reintenta una respuesta que solicite un retraso mayor. Los navegadores informan los errores de red, CORS y CSP como `TypeError`, por lo que el wrapper no puede distinguir estas causas.
 
 En el ejemplo, `withTimeout` está dentro de `withRetry`. Por lo tanto, cada intento tiene su propio tiempo de espera de cinco segundos, y `1` permite un reintento después de la solicitud inicial.
 
 ### Cargar un subconjunto de flags {#load-a-subset-of-flags}
 
-En `@datadog/openfeature-browser` 2.2.0 y versiones posteriores, use `flagSelection` para cargar solo los flags que su aplicación necesita en lugar de cada flag en el entorno. Cargar un subconjunto reduce el tamaño de la configuración de flags que el SDK descarga y almacena en caché, lo cual ayuda cuando un entorno contiene flags para muchas aplicaciones.
+En `@datadog/openfeature-browser` 2.2.0 y versiones posteriores, use `flagSelection` para cargar solo las flags que su aplicación necesita en lugar de todas las flags del entorno. Cargar un subconjunto reduce el tamaño de la configuración de flags que el SDK descarga y almacena en caché, lo cual ayuda cuando un entorno contiene flags para muchas aplicaciones.
 
-Pase `flagSelection` al proveedor cuando lo cree. La selección permanece fija durante la vida útil del proveedor. Para cargar un conjunto diferente de flags, cree un nuevo proveedor.
+Pase `flagSelection` al proveedor cuando lo cree. La selección es fija durante el tiempo de vida del proveedor. Para cargar un conjunto diferente de flags, cree un nuevo proveedor.
 
 `flagSelection` acepta dos listas opcionales:
 
 `tags`
-: Etiquetas de flags para buscar coincidencias, como `app:checkout-web`. Un flag coincide si tiene cualquiera de las etiquetas enumeradas. Las etiquetas coinciden exactamente y distinguen entre mayúsculas y minúsculas.
+: Etiquetas de flags que deben coincidir, como `app:checkout-web`. Una flag coincide si tiene alguna de las etiquetas de la lista. Las etiquetas coinciden exactamente y distinguen entre mayúsculas y minúsculas.
 
 `keyPatterns`
-: Patrones que se deben comparar con la clave completa del flag. `*` coincide con cualquier secuencia de caracteres, incluso una secuencia vacía, en cualquier parte del patrón. Cualquier otro carácter, incluyendo `?`, `[`, `]`, `{` y `}`, coincide solo consigo mismo. Por ejemplo, `checkout-*` coincide con `checkout-banner` pero no con `new-checkout-banner`, y `*-checkout-*` coincide con `new-checkout-banner`.
+: Patrones que deben coincidir con la clave completa de la flag. `*` coincide con cualquier secuencia de caracteres, incluida la secuencia vacía, en cualquier parte del patrón. Cualquier otro carácter, incluyendo `?`, `[`, `]`, `{` y `}`, coincide solo consigo mismo. Por ejemplo, `checkout-*` coincide con `checkout-banner` pero no con `new-checkout-banner`, y `*-checkout-*` coincide con `new-checkout-banner`.
 
-Un flag se carga si coincide con cualquier etiqueta enumerada **o** con cualquier patrón de clave. En el siguiente ejemplo, el SDK carga cada flag etiquetado con `app:checkout-web` y cada flag cuya clave comienza con `checkout-`:
+Un marcador se carga si coincide con alguna de las etiquetas de la lista **o** con alguno de los patrones de clave. En el siguiente ejemplo, el SDK carga todos los marcadores etiquetados como `app:checkout-web` y todos los marcadores cuyas claves comienzan con `checkout-`:
 
 ```javascript
 import { DatadogProvider } from '@datadog/openfeature-browser';
@@ -338,45 +342,45 @@ const provider = new DatadogProvider({
 });
 ```
 
-<div class="alert alert-warning">Las etiquetas de equipo pueden cambiar cuando cambia la propiedad del flag, lo cual cambia los flags que carga su aplicación. En lugar de seleccionar por etiquetas de equipo, agregue etiquetas a sus flags específicamente para la selección, como <code>app:checkout-web</code>.</div>
+<div class="alert alert-warning">Las etiquetas de equipo pueden cambiar cuando cambia la titularidad de un marcador, lo que modifica los marcadores que carga su aplicación. En lugar de seleccionar por etiquetas de equipo, agregue etiquetas a sus marcadores específicamente para la selección, como <code>app:checkout-web</code>.</div>
 
 #### Límites y validación {#limits-and-validation}
 
-Antes de enviar la selección, el SDK recorta los espacios en blanco iniciales y finales de cada valor, elimina los valores vacíos y duplicados, y ordena cada lista. Después de este procesamiento, la selección debe cumplir con estos límites:
+Antes de enviar la selección, el SDK recorta los espacios en blanco al principio y al final de cada valor, elimina los valores vacíos y duplicados, y ordena cada lista. Después de este procesamiento, la selección debe cumplir con estos límites:
 
 - `tags` contiene como máximo 31 valores.
 - `keyPatterns` contiene como máximo 31 valores.
-- Cada etiqueta tiene un máximo de 200 bytes (UTF-8).
-- Cada patrón de clave tiene un máximo de 200 bytes (UTF-8).
+- Cada etiqueta tiene como máximo 200 bytes (UTF-8).
+- Cada patrón de clave tiene como máximo 200 bytes (UTF-8).
 
-Una selección no puede incluir una etiqueta de más de 200 bytes, así que asegúrese de que las etiquetas que agregue a los flags para la selección tengan 200 bytes o menos.
+Una selección no puede incluir una etiqueta de más de 200 bytes, así que mantenga las etiquetas que agregue a los marcadores para la selección en 200 bytes o menos.
 
-Si ambas listas están vacías después de este procesamiento, el SDK no envía ninguna selección y carga la configuración completa de flags sin registrar un error.
+Si ambas listas están vacías después de este procesamiento, el SDK no envía ninguna selección y carga la configuración completa de los marcadores sin registrar un error.
 
-Si la selección de flags está mal formada o excede un límite, el SDK no la envía en la solicitud de configuración de flags, registra un error en la consola del navegador y carga la configuración completa de flags.
+Si la selección de marcadores está mal formada o excede un límite, el SDK no la envía en la solicitud de configuración de marcadores, registra un error en la consola del navegador y carga la configuración completa de los marcadores.
 
-Debido a que el SDK verifica estos límites primero, las selecciones que no los cumplen nunca llegan a Datadog. Datadog aún puede ignorar una selección que pase estas verificaciones, por ejemplo, cuando la selección es demasiado larga para enviarse en una sola solicitud. En ese caso, Datadog devuelve la configuración completa de flags con un encabezado `DD-Flag-Selection-Ignored` que proporciona una de las siguientes razones, y el SDK registra un error en la consola del navegador:
+Debido a que el SDK verifica estos límites primero, las selecciones que no los cumplen nunca llegan a Datadog. Datadog aún puede ignorar una selección que pase estas verificaciones, por ejemplo, cuando la selección es demasiado larga para enviarse en una sola solicitud. En ese caso, Datadog devuelve la configuración completa de los marcadores con un encabezado `DD-Flag-Selection-Ignored` que proporciona una de las siguientes razones, y el SDK registra un error en la consola del navegador:
 
 | Razón | Significado |
 | --- | --- |
 | `too_many_values` | Una lista contiene más de 31 valores, o la selección es demasiado larga para enviarse en una sola solicitud. |
-| `invalid_tag` | Una etiqueta supera los 200 bytes. |
-| `invalid_key_pattern` | Un patrón de clave supera los 200 bytes. |
+| `invalid_tag` | Una etiqueta es más larga de 200 bytes. |
+| `invalid_key_pattern` | Un patrón de clave es más largo de 200 bytes. |
 | `malformed_selection` | No se pudo analizar la selección. |
-| `tag_load_failed` | No se pudieron cargar las etiquetas de los flags para esta solicitud. Se devuelve la configuración completa para que la evaluación pueda continuar. |
+| `tag_load_failed` | No se pudieron cargar las etiquetas de los marcadores para esta solicitud. Se devuelve la configuración completa para que la evaluación pueda continuar. |
 
 El SDK registra estos errores en la consola del navegador:
 
 | Mensaje | Causa |
 | --- | --- |
 | `Datadog Browser SDK: flagSelection was not sent (<REASON>: <DETAIL>). Loading the full flag configuration.` | La selección está mal formada o excede un límite. |
-| `Datadog Browser SDK: flagSelection was ignored by the server (<REASON>). Loaded the full flag configuration.` | Datadog ignoró la selección. Consulte las razones en la tabla anterior. |
+| `Datadog Browser SDK: flagSelection was ignored by the server (<REASON>). Loaded the full flag configuration.` | Datadog ignoró la selección. Consulte los motivos en la tabla anterior. |
 
-Si enruta las solicitudes de configuración de flags a través de un proxy, consulte [Enrutar el tráfico del SDK de Feature Flag mediante un proxy][8] para conocer el encabezado que su proxy debe transmitir.
+Si enruta las solicitudes de configuración de marcadores a través de un proxy, consulte [Tráfico del SDK de Feature Flag a través de proxy][8] para conocer el encabezado que su proxy debe transmitir.
 
-#### Evaluar flags fuera de la selección {#evaluate-flags-outside-the-selection}
+#### Evaluar marcadores fuera de la selección {#evaluate-flags-outside-the-selection}
 
-Los flags fuera de la selección no se cargan. La evaluación de uno de estos flags devuelve el valor predeterminado que usted proporcione, con el código de error `FLAG_NOT_FOUND`:
+Los marcadores fuera de la selección no se cargan. La evaluación de uno de estos marcadores devuelve el valor predeterminado que usted proporciona, con el código de error `FLAG_NOT_FOUND`:
 
 {{< code-block lang="javascript" >}}
 const client = OpenFeature.getClient();
@@ -387,25 +391,66 @@ console.log(details.value);     // false (the supplied default)
 console.log(details.errorCode); // 'FLAG_NOT_FOUND'
 {{< /code-block >}}
 
-#### La configuración inicial no se filtra {#initial-configuration-is-not-filtered}
+#### La configuración inicial no está filtrada {#initial-configuration-is-not-filtered}
 
 `flagSelection` no filtra la configuración que usted proporciona con `initialFlagsConfiguration`. El SDK utiliza esa configuración tal como se proporciona. Para obtener más detalles, consulte la sección [Proporcionar datos de respaldo precalculados iniciales](#supply-initial-precomputed-fallback-data).
 
 #### Configuración basada en reglas {#rules-based-configuration}
 
-`fetchRulesConfiguration()` de `@datadog/openfeature-browser/rules-based` acepta la misma opción `flagSelection`, con las mismas reglas de coincidencia y límites. La URL de solicitud, incluida la selección codificada, debe tener como máximo 8.192 bytes. Si fuera más larga, el SDK no envía la selección, registra un error `too_many_values` en la consola del navegador y carga la configuración completa. Consulte [Evaluación basada en reglas del navegador][4].
+`fetchRulesConfiguration()` de `@datadog/openfeature-browser/rules-based` acepta la misma opción `flagSelection`, con las mismas reglas de coincidencia y límites. La URL de la solicitud, incluida la selección codificada, debe tener como máximo 8.192 bytes. Si fuera más larga, el SDK no envía la selección, registra un error `too_many_values` en la consola del navegador y carga la configuración completa. Consulte [Evaluación basada en reglas del navegador][4].
 
 El SDK envía la selección como parámetros de consulta `selected_flag_tags` y `selected_flag_key_patterns`, con un parámetro para cada valor. Si enruta esta solicitud a través de un proxy o una implementación de `fetch` personalizada, reenvíe todos estos parámetros sin cambios. Si almacena la respuesta en caché, incluya estos parámetros en la clave de caché para que las solicitudes con diferentes selecciones no compartan una respuesta almacenada en caché.
 
-## Registrar exposiciones en su propio almacén de datos {#record-exposures-in-your-own-data-store}
+## Registre las exposiciones en su propio almacén de datos {#record-exposures-in-your-own-data-store}
 
-Utilice `ExposureHook` para registrar exposiciones en sus propios registros, almacén de datos o canalización de análisis. Llama a su código después de cada evaluación de flag con la misma decisión de exposición que el proveedor utiliza para Datadog. Para dejar de enviar exposiciones a Datadog, establezca `trackExposures: false`. Esto requiere `@datadog/openfeature-browser` 2.3.0 o posterior. Consulte [Registrar exposiciones de Feature Flags en su propio almacén de datos][7].
+Use `ExposureHook` para registrar las exposiciones en sus propios registros, almacén de datos o canalización de análisis. Llama a su código después de cada evaluación de marcador con la misma decisión de exposición que el proveedor utiliza para Datadog. Para dejar de enviar exposiciones a Datadog, establezca `trackExposures: false`. Esto requiere `@datadog/openfeature-browser` 2.3.0 o posterior. Consulte [Registrar exposiciones de Feature Flag en su propio almacén de datos][7].
 
-## Controlar la telemetría de evaluación de flags y la participación en experimentos {#control-flag-evaluation-telemetry-and-experiment-participation}
+## Registre la exposición en una evaluación posterior {#record-the-exposure-at-a-later-evaluation}
 
-En `@datadog/openfeature-browser`, a partir de la versión `2.2.0`, utilice controles independientes para gestionar la telemetría de evaluación de flags y la participación en experimentos de cada sujeto. Ambos controles están deshabilitados de forma predeterminada. Para conocer el comportamiento compartido y la selección de políticas en los SDK de cliente, consulte [Exclusión voluntaria de la evaluación de flags y de Experimentation][9].
+Algunas aplicaciones asignan una variante antes de que el sujeto la experimente. Por ejemplo, una aplicación elige qué versión de una notificación mostrar, y el sujeto ve esa versión cuando abre la notificación. Para registrar la exposición solo en la evaluación posterior, registre un segundo proveedor bajo su propio dominio de OpenFeature con la telemetría de exposiciones y evaluación desactivada. Mantenga el proveedor predeterminado para todas las demás evaluaciones:
 
-### Exclusión voluntaria de evaluación de flags {#flag-evaluation-opt-out}
+```javascript
+import { DatadogProvider } from '@datadog/openfeature-browser';
+import { OpenFeature } from '@openfeature/web-sdk';
+
+const options = {
+  applicationId: '<APPLICATION_ID>',
+  clientToken: '<CLIENT_TOKEN>',
+  site: '{{< region-param key="dd_site" code="true" >}}',
+  env: '<ENV_NAME>',
+};
+const context = { targetingKey: 'user-123' };
+
+await OpenFeature.setProviderAndWait(new DatadogProvider(options), context);
+await OpenFeature.setProviderAndWait(
+  'no-exposures',
+  new DatadogProvider({ ...options, recordExposures: false, trackEvaluations: false }),
+  context
+);
+
+// When preparing the notification: the variant, with no exposure or evaluation telemetry.
+const planned = OpenFeature.getClient('no-exposures').getStringValue('notification-copy', 'control');
+
+// When the subject opens the notification: the same variant, and the exposure.
+const seen = OpenFeature.getClient().getStringValue('notification-copy', 'control');
+```
+
+| Opción de proveedor | Cuando se establece en `false` |
+| --- | --- |
+| `recordExposures` | Las evaluaciones a través del proveedor no son exposiciones. El proveedor no envía nada a la ingesta de exposiciones, no lee ni escribe en la caché de exposiciones y `ExposureHook` informa `isExposure()` como `false`. Una evaluación posterior del mismo marcador a través de otro proveedor aún registra la exposición. |
+| `trackEvaluations` | El proveedor no envía eventos de evaluación de marcadores y no añade evaluaciones de marcadores a RUM. |
+
+Ambas opciones tienen como valor predeterminado `true` y se aplican solo al proveedor que usted crea con ellas, incluso a través de los ganchos compartidos de `createDatadogExposureLoggingHook`, `createDatadogEvaluationLoggingHook` y `createDatadogRumTrackingHook`. Solo pueden restringir las otras opciones de seguimiento y nunca volver a activar el seguimiento. Ninguna de las opciones cambia los valores o la asignación de los marcadores.
+
+- `recordExposures: false` difiere de `trackExposures: false`. Con `trackExposures: false`, el proveedor sigue registrando las exposiciones y solo deja de enviarlas a Datadog.
+- Cada proveedor obtiene sus propias asignaciones. Pase el mismo contexto de evaluación a ambos proveedores para que devuelvan la misma variante. Si las asignaciones cambian entre las dos obtenciones, los proveedores pueden devolver variantes diferentes.
+- Los resultados del experimento solo cuentan las exposiciones registradas. Si un sujeto experimenta una variante sin una evaluación a través del proveedor predeterminado, el sujeto no aparece en los resultados. Utilice el segundo proveedor solo para evaluaciones que ocurran antes de una evaluación que registre la exposición.
+
+## Controlar la telemetría de evaluación de marcadores y la participación en experimentos {#control-flag-evaluation-telemetry-and-experiment-participation}
+
+En la versión `@datadog/openfeature-browser` `2.2.0` o posterior, utilice controles separados para gestionar la telemetría de evaluación de marcadores y la participación en experimentos para cada sujeto. Ambos controles están desactivados de forma predeterminada. Para conocer el comportamiento compartido y la selección de políticas en los SDK de cliente, consulte [Flag Evaluation and Experimentation Opt-Out][9].
+
+### Exclusión de la evaluación de marcadores {#flag-evaluation-opt-out}
 
 Establezca `enableEvaluationTelemetryOptOutParameter` en `true` cuando cree el proveedor. Luego, establezca `dd_evaluation_telemetry_opt_out` en el booleano `true` en el contexto de evaluación del sujeto:
 
@@ -427,7 +472,7 @@ await OpenFeature.setProviderAndWait(provider, {
 });
 ```
 
-Establecer el atributo en `true` suprime los nuevos eventos de evaluación de flags, los conteos de evaluación agregados y las anotaciones automáticas de flags RUM para el sujeto. Solo el booleano `true` activa la supresión. Un atributo faltante, `false`, u otro tipo, como la cadena `'true'`, no activa la supresión.
+Establecer el atributo en `true` suprime los nuevos eventos de evaluación de marcadores, los conteos de evaluación agregados y las anotaciones automáticas de marcadores de RUM para el sujeto. Solo el booleano `true` activa la supresión. Un atributo faltante, `false`, u otro tipo, como la cadena `'true'`, no activa la supresión.
 
 El control no cambia los resultados de los flags ni la participación en experimentos. No suprime las exposiciones a experimentos, los hooks de clientes ni la telemetría de aplicaciones no relacionada. No elimina los eventos en cola ni las anotaciones RUM existentes.
 
@@ -444,17 +489,17 @@ await OpenFeature.setContext({
 
 La exclusión voluntaria de la evaluación de flags no es un sistema de consentimiento general. Las solicitudes de asignación y las exposiciones aún pueden contener datos del sujeto.
 
-### Exclusión voluntaria de Experimentation {#experimentation-opt-out}
+### Exclusión de Experimentation {#experimentation-opt-out}
 
-Establezca `experimentationOptOutMode` cuando cree el proveedor. Su aplicación registra y almacena la marca de tiempo de preferencia del sujeto en `dd_experimentation_opt_out_at`.
+Establezca `experimentationOptOutMode` al crear el proveedor. Su aplicación registra y almacena la marca de tiempo de preferencia del sujeto en `dd_experimentation_opt_out_at`.
 
 | Modo | Comportamiento cuando hay una marca de tiempo válida |
 | --- | --- |
-| `ExperimentationOptOutMode.Disabled` | Ignore el atributo. Este es el modo predeterminado. |
-| `ExperimentationOptOutMode.Immediate` | Excluya al sujeto de todas las asignaciones que registren exposiciones a experimentos, incluidos los grupos de retención. |
-| `ExperimentationOptOutMode.FutureExperimentsOnly` | Permita las asignaciones que registran exposiciones y que se activaron estrictamente antes de la marca de tiempo. Omita las asignaciones activadas en esa marca de tiempo o después, o que no tengan metadatos de activación. Los grupos de retención utilizan la misma política. |
+| `ExperimentationOptOutMode.Disabled` | Ignorar el atributo. Esta es la opción predeterminada. |
+| `ExperimentationOptOutMode.Immediate` | Excluir al sujeto de todas las asignaciones que registran exposiciones a experimentos, incluidos los holdouts. |
+| `ExperimentationOptOutMode.FutureExperimentsOnly` | Permitir las asignaciones que registran exposiciones y se activaron estrictamente antes de la marca de tiempo. Omitir las asignaciones activadas en o después de ella, o sin metadatos de activación. Los holdouts siguen la misma política. |
 
-Una asignación define cómo las reglas de segmentación asignan variantes de flags. La exclusión se aplica a las variantes de control y a las asignaciones de experimentos al 100%, así como a otras variantes de experimentos. La evaluación continúa con las asignaciones de funcionalidades ordinarias en el orden establecido. Si ninguna coincide, el SDK devuelve el valor predeterminado de la aplicación. Las asignaciones omitidas no registran exposiciones.
+Una asignación define cómo las reglas de segmentación asignan variantes de flag. La exclusión se aplica a las variantes de control y a las asignaciones de experimentos al 100%, así como a otras variantes de experimentos. La evaluación continúa con las asignaciones de features habituales en el orden existente. Si ninguna coincide, el SDK devuelve el valor predeterminado de la aplicación. Las asignaciones omitidas no registran exposiciones.
 
 ```javascript
 import { DatadogProvider, ExperimentationOptOutMode } from '@datadog/openfeature-browser';
@@ -477,13 +522,13 @@ await OpenFeature.setProviderAndWait(provider, {
 
 Use `ExperimentationOptOutMode.FutureExperimentsOnly` para excluir experimentos según su tiempo de activación. Este modo verifica el tiempo de activación de la asignación, no el historial de inscripción del sujeto. Una asignación más antigua aún puede asignar al sujeto por primera vez.
 
-Proporcione una marca de tiempo válida en el formato `YYYY-MM-DDTHH:mm:ss[.fraction]`, seguida de `Z` o un desplazamiento numérico como `-04:00`. Por ejemplo, `2026-10-19T12:00:00Z` y `2026-10-19T08:00:00-04:00` representan el mismo instante. Las comparaciones conservan la precisión de nanosegundos; los dígitos fraccionarios más allá de los nanosegundos se truncan. Las cadenas vacías, los valores booleanos, `null`, las fechas no válidas y las marcas de tiempo sin zona horaria no son válidas.
+Proporcione una marca de tiempo válida en el formato `YYYY-MM-DDTHH:mm:ss[.fraction]`, seguida de `Z` o un desplazamiento numérico como `-04:00`. Por ejemplo, `2026-10-19T12:00:00Z` y `2026-10-19T08:00:00-04:00` representan el mismo instante. Las comparaciones conservan la precisión de nanosegundos; los dígitos fraccionarios más allá de los nanosegundos se truncan. Las cadenas vacías, los valores booleanos, `null`, las fechas no válidas y las marcas de tiempo sin zona horaria no son válidos.
 
 Con un modo habilitado, una marca de tiempo no válida impide las solicitudes de asignación. Las evaluaciones de flags devuelven el valor predeterminado de la aplicación con `INVALID_CONTEXT`.
 
-Ambos modos habilitados se aplican de inmediato. Una marca de tiempo futura no programa un cambio de preferencia. En el modo `Immediate`, cualquier marca de tiempo válida excluye al sujeto de inmediato. En el modo `FutureExperimentsOnly`, un punto de corte futuro aún permite experimentos activados antes de ese punto de corte.
+Ambos modos habilitados se aplican de inmediato. Una marca de tiempo futura no programa un cambio de preferencia. En el modo `Immediate`, cualquier marca de tiempo válida excluye al sujeto de inmediato. En el modo `FutureExperimentsOnly`, una fecha de corte futura aún permite experimentos activados antes de esa fecha de corte.
 
-Para actualizar la preferencia, llame a `OpenFeature.setContext()` con la marca de tiempo almacenada y los otros atributos del sujeto. Mantenga `targetingKey` sin cambios. Para permitir la experimentación nuevamente, elimine el atributo:
+Para actualizar la preferencia, llame a `OpenFeature.setContext()` con la marca de tiempo almacenada y los demás atributos del sujeto. Mantenga `targetingKey` sin cambios. Para volver a permitir Experimentation, elimine el atributo:
 
 ```javascript
 const context = { ...OpenFeature.getContext() };
@@ -491,27 +536,117 @@ delete context.dd_experimentation_opt_out_at;
 await OpenFeature.setContext(context);
 ```
 
-Con cualquiera de los modos habilitados, los cambios de contexto hacen que no se entreguen las asignaciones anteriores hasta que lleguen asignaciones coincidentes. Esto también se aplica a los sujetos sin una marca de tiempo de exclusión voluntaria. Las evaluaciones devuelven el valor predeterminado de la aplicación con `PROVIDER_NOT_READY` durante la espera, incluso después de una actualización fallida. El proveedor rechaza las respuestas que no confirman la política de exclusión voluntaria solicitada.
+Con cualquiera de los modos habilitados, los cambios de contexto retienen las asignaciones anteriores hasta que lleguen las asignaciones coincidentes. Esto también se aplica a los sujetos sin una marca de tiempo de exclusión. Las evaluaciones devuelven el valor predeterminado de la aplicación con `PROVIDER_NOT_READY` durante la espera, incluso después de una actualización fallida. El proveedor rechaza las respuestas que no confirman la política de exclusión solicitada.
 
-La exclusión voluntaria de Experimentation no suprime la telemetría de evaluación de flags. Habilite la exclusión voluntaria de la evaluación de flags por separado si se necesitan ambos controles. El retiro inmediato puede cambiar la experiencia de un sujeto durante un experimento; tenga esto en cuenta al interpretar los resultados del experimento.
+La exclusión de Experimentation no suprime la telemetría de evaluación de flags. Habilite la exclusión de evaluación de flags por separado si se necesitan ambos controles. El retiro inmediato puede cambiar la experiencia de un sujeto durante un experimento; tenga esto en cuenta al interpretar los resultados del experimento.
 
-### Exclusión voluntaria con configuración administrada por la aplicación {#opt-out-with-application-managed-configuration}
+### Exclusión con configuración administrada por la aplicación {#opt-out-with-application-managed-configuration}
 
-`DatadogCoreProvider` acepta ambos controles y aplica la exclusión de experimentación localmente a la configuración basada en reglas. Los ganchos de evaluación de Datadog y de seguimiento de RUM respetan su política de telemetría de evaluación de flags; los ganchos de exposición permanecen habilitados.
+`DatadogCoreProvider` acepta ambos controles y aplica la exclusión de experimentación localmente a la configuración basada en reglas. Los hooks de evaluación de Datadog y de seguimiento de RUM respetan su política de telemetría de evaluación de flags; los hooks de exposición permanecen habilitados.
 
-Para la configuración precalculada, pase el mismo `experimentationOptOutMode` a `fetchPrecomputedConfiguration` y al proveedor. Pase el mismo contexto, incluidos los atributos de exclusión voluntaria, a la función de obtención y a OpenFeature. Su aplicación debe obtener asignaciones de reemplazo cuando el contexto cambia. La exclusión voluntaria de experimentación precalculada requiere soporte de backend para el modo seleccionado.
+Para la configuración precalculada, pase el mismo `experimentationOptOutMode` a `fetchPrecomputedConfiguration` y al proveedor. Pase el mismo contexto, incluidos los atributos de exclusión, a la función de obtención y a OpenFeature. Su aplicación debe obtener las asignaciones de reemplazo cuando el contexto cambia. La exclusión de experimentación precalculada requiere soporte de backend para el modo seleccionado.
 
-Consulte [Evaluación basada en reglas en el navegador][4] para configurar los ganchos de seguimiento y la configuración.
+Consulte [Evaluación basada en reglas del navegador][4] para obtener información sobre la configuración y la preparación de los hooks de seguimiento.
+
+## Autorizar descargas de asignaciones {#authorize-assignment-downloads}
+
+Utilice la autorización de sujeto para restringir las descargas de asignaciones a usuarios o cuentas autenticados. Siga [Autorización de sujeto][11] para registrar un proveedor OIDC y configurar el entorno.
+
+En la versión `2.4.0` o posterior de `@datadog/openfeature-browser`, pase un JWT emitido por el backend en el campo de contexto de evaluación reservado `dd_assignment_token`.
+
+El token debe ser una cadena no vacía de caracteres ASCII imprimibles sin espacios en blanco. Otros valores se omiten de las solicitudes de asignación.
+
+Registre el proveedor en un dominio de OpenFeature dedicado para que otros proveedores no compartan el contexto que contiene el token. Utilice ese dominio para las actualizaciones de contexto y las evaluaciones de flags:
+
+{{< code-block lang="javascript" >}}
+const domain = 'authorized-feature-flags';
+const provider = new DatadogProvider({
+  applicationId: '<APPLICATION_ID>',
+  clientToken: '<CLIENT_TOKEN>',
+  site: '{{< region-param key="dd_site" code="true" >}}',
+  env: '<ENV_NAME>',
+});
+
+// Obtain this token from your authenticated backend session.
+const assignmentToken = '<SUBJECT_JWT>';
+
+await OpenFeature.setProviderAndWait(domain, provider, {
+  targetingKey: 'user-123',
+  country: 'US',
+  dd_assignment_token: assignmentToken,
+});
+
+const client = OpenFeature.getClient(domain);
+const enabled = client.getBooleanValue('checkout_new', false);
+{{< /code-block >}}
+
+El `sub` del token debe coincidir con `targetingKey`, y su `environment_id` debe identificar el entorno seleccionado por `env`. El SDK reenvía el token en el encabezado reservado `DD-Assignment-Token`. No analiza los claims del JWT ni actualiza los tokens automáticamente.
+
+### Actualizar tokens y cambiar sujetos {#refresh-tokens-and-change-subjects}
+
+Obtenga un token de reemplazo de su backend antes de que expire. Proporciónelo con el contexto completo, incluyendo la clave de segmentación y los atributos de segmentación:
+
+{{< code-block lang="javascript" >}}
+await OpenFeature.setContext(domain, {
+  targetingKey: 'user-123',
+  country: 'US',
+  dd_assignment_token: '<REPLACEMENT_SUBJECT_JWT>',
+});
+{{< /code-block >}}
+
+Para un sujeto diferente, actualice `targetingKey` y proporcione un token emitido para ese sujeto en la misma actualización de contexto. Omitir `dd_assignment_token` o establecerlo en `null` o en una cadena vacía elimina la credencial. Eliminar un token no deshabilita la autorización en el entorno.
+
+Cada actualización de token activa una descarga de asignación. Evite las actualizaciones innecesarias solo del token: una respuesta actualizada puede restablecer la deduplicación de exposiciones y causar otra exposición en la siguiente evaluación de flag.
+
+La expiración o eliminación del token no borra las asignaciones ya descargadas por el SDK.
+
+### Manejo de tokens y proxies {#token-handling-and-proxies}
+
+El SDK excluye `dd_assignment_token` de los atributos de segmentación, telemetría y datos de caché de asignación de Datadog. Mantenga los tokens fuera de los registros de la aplicación.
+
+**Nota**: utilice un dominio de OpenFeature dedicado para evitar compartir el token con otros proveedores. Los hooks de la aplicación, incluidos los hooks globales, aún pueden leerlo. No registre ni reenvíe `dd_assignment_token` desde los hooks.
+
+Si utiliza un [proxy][8], reenvíe `DD-Assignment-Token`, permítalo en las respuestas de preflight de CORS e incluya encabezados CORS en las respuestas de error. De lo contrario, el navegador puede bloquear la solicitud o impedir que el SDK reconozca un rechazo de autorización. Establezca la credencial a través del contexto de evaluación; los encabezados personalizados y los atributos RUM no pueden suministrarla.
 
 ## Avanzado: configuración administrada por la aplicación {#advanced-application-managed-configuration}
 
-Utilice `DatadogCoreProvider` de `@datadog/openfeature-browser/rules-based` en el SDK 2.0.0 y versiones posteriores solo cuando su aplicación necesite encargarse de la entrega de la configuración o evaluar reglas localmente cuando cambie el contexto. Su aplicación suministra y actualiza la configuración con `setConfiguration()` y registra y administra explícitamente cualquier gancho de seguimiento.
+Utilice `DatadogCoreProvider` de `@datadog/openfeature-browser/rules-based` en el SDK 2.0.0 y versiones posteriores solo cuando su aplicación necesite encargarse de la entrega de la configuración o evaluar reglas localmente cuando cambie el contexto. Su aplicación suministra y actualiza la configuración con `setConfiguration()` y registra y administra explícitamente cualquier hook de seguimiento.
 
-Para la configuración, los formatos de configuración y el seguimiento opcional, consulte [Evaluación basada en reglas en el navegador][4]. Mantenga `DatadogProvider` para la configuración administrada descrita en esta página.
+Para la configuración, los formatos de configuración y el seguimiento opcional, consulte [Evaluación basada en reglas del navegador][4]. Mantenga `DatadogProvider` para la configuración administrada descrita en esta página.
 
 ## Anule los Feature Flags en su navegador {#override-flags-in-your-browser}
 
 Para explorar los Feature Flags de su organización y anularlos localmente mientras desarrolla, incorpore el `DatadogDevtools` wrapper en su pila de proveedores y utilice la pestaña **Feature Flags** en la [extensión para desarrolladores del Datadog Browser SDK][3].
+
+## Limite la antigüedad de los flags {#limit-the-age-of-flags}
+
+Dos configuraciones opcionales del proveedor limitan cuánto tiempo utiliza el proveedor los flags sin una nueva respuesta de Datadog. Ambas están en milisegundos y ambas están desactivadas de forma predeterminada. Se aplican en todos los modos de firma de respuesta, incluido `'off'`, y a los flags de la caché persistente y `initialFlagsConfiguration`.
+
+| Configuración | Después del límite | Estado del proveedor | Motivo de la evaluación |
+| --- | --- | --- | --- |
+| `staleAfter` | El proveedor sigue proporcionando los indicadores. | `STALE` | `STALE` |
+| `expireAfter` | El proveedor devuelve valores predeterminados. | `ERROR` | `ERROR`, con código de error `GENERAL` |
+
+{{< code-block lang="javascript" >}}
+const provider = new DatadogProvider({
+  clientToken: '<CLIENT_TOKEN>',
+  env: '<ENV_NAME>',
+  staleAfter: 60 * 60 * 1000, // 1 hour: serve with reason STALE
+  expireAfter: 24 * 60 * 60 * 1000, // 24 hours: return default values
+})
+{{< /code-block >}}
+
+- Establezca `expireAfter` si un componente de red, como un proxy, puede bloquear las actualizaciones de los indicadores. Sin un límite, este componente puede mantener en uso valores antiguos de los indicadores mientras bloquee las actualizaciones. `staleAfter` solo le indica a su aplicación que los indicadores son antiguos.
+- La antigüedad se cuenta desde el momento en que el proveedor envió la solicitud de los indicadores. Después de recargar la página, el proveedor espera solo el resto de cada límite.
+- Un valor negativo es igual a `0`. `staleAfter: 0` marca cada valor proporcionado como `STALE`, y `expireAfter: 0` no proporciona ningún indicador. `Infinity` no establece ningún límite.
+- Si `staleAfter` no es menor que `expireAfter`, el proveedor registra una advertencia y los indicadores caducan sin un período de desactualización.
+- Cuando los indicadores alcanzan `staleAfter`, el proveedor cambia a `STALE` y emite un evento `PROVIDER_STALE`. Una respuesta nueva que sea más reciente que `staleAfter` cambia el estado a `READY`.
+- Cuando los indicadores alcanzan `expireAfter`, el proveedor cambia a `ERROR` y emite `PROVIDER_ERROR`. Las evaluaciones devuelven valores predeterminados con el mensaje `The flags are older than expireAfter`. El proveedor no utiliza indicadores almacenados en caché que ya sean más antiguos que `expireAfter`.
+- El proveedor obtiene los indicadores solo durante la inicialización y cuando cambia el contexto de evaluación. Para mantener los indicadores en uso, llame a `OpenFeature.setContext()` con más frecuencia que `expireAfter`.
+
+## Verifique las respuestas de los indicadores mediante la firma de respuestas {#verify-flag-responses-with-response-signing}
+
+La firma de respuestas permite que el SDK verifique que cada respuesta de asignación de indicadores provenga de Datadog y no haya sido modificada ni reproducida. Está en versión preliminar. Para habilitarla y gestionar los errores de verificación, consulte [Verificar las respuestas de los indicadores mediante la firma de respuestas][10].
 
 ## Pruebas {#testing}
 
@@ -555,7 +690,7 @@ test('missing flag returns default', () => {
 });
 {{< /code-block >}}
 
-La estructura de los flags del Web SDK requiere `variants`, `defaultVariant` y `disabled`. Omitir cualquiera de estos hace que falle la compilación de TypeScript; en tiempo de ejecución, evaluar una clave de Feature Flag desconocida devuelve el valor predeterminado proporcionado. Prefiera `TypedInMemoryProvider` en lugar del obsoleto `InMemoryProvider` para configuraciones de Feature Flags con verificación de tipos. El mismo patrón de prueba funciona con Jest + jsdom; intercambie las importaciones de `vitest` por `@jest/globals` y añada `jest-environment-jsdom` a su proyecto.
+La estructura de los indicadores del SDK web requiere `variants`, `defaultVariant` y `disabled`. Omitir cualquiera de estos hace que falle la compilación de TypeScript; en tiempo de ejecución, evaluar una clave de Feature Flag desconocida devuelve el valor predeterminado proporcionado. Prefiera `TypedInMemoryProvider` en lugar del obsoleto `InMemoryProvider` para configuraciones de Feature Flags con verificación de tipos. El mismo patrón de prueba funciona con Jest + jsdom; intercambie las importaciones de `vitest` por `@jest/globals` y añada `jest-environment-jsdom` a su proyecto.
 
 ## Lecturas adicionales {#further-reading}
 
@@ -571,3 +706,5 @@ La estructura de los flags del Web SDK requiere `variants`, `defaultVariant` y `
 [8]: /es/feature_flags/guide/proxy_sdk_traffic/
 
 [9]: /es/feature_flags/concepts/opt_out/
+[10]: /es/feature_flags/guide/prevent_response_tampering/
+[11]: /es/feature_flags/concepts/subject_authorization/

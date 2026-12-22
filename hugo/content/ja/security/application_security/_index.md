@@ -15,21 +15,21 @@ cascade:
   site_support_id: application_security_override
 description: 分散型トレースにより提供された実行コンテキストを利用して、実稼働システムをターゲットとした脅威を監視します。
 further_reading:
-- link: https://www.datadoghq.com/blog/secure-api-with-datadog
-  tag: ブログ
-  text: 発見から防御まで：Datadog App & API Protection による API の保護
 - link: /security/application_security/how-it-works/
   tag: ドキュメント
   text: App and API Protection の仕組み
-- link: https://www.datadoghq.com/product/security-platform/application-security-monitoring/
-  tag: 製品ページ
-  text: Datadog App and API Protection
+- link: https://learn.datadoghq.com/courses/app-protection-block-attacks
+  tag: ラーニングセンター
+  text: App and API Protection でアプリケーション攻撃をブロックする
+- link: https://www.datadoghq.com/blog/secure-api-with-datadog
+  tag: ブログ
+  text: '発見から防御まで: Datadog App & API Protection による API の保護'
 - link: https://www.datadoghq.com/blog/apm-security-view/
   tag: ブログ
-  text: APM セキュリティビューでリスク、脆弱性、攻撃を可視化する
+  text: APM セキュリティビューでリスク、脆弱性、攻撃を視覚化する
 - link: https://www.datadoghq.com/blog/aws-waf-datadog/
   tag: ブログ
-  text: Datadog を使用した AWS WAF のアクティビティの監視
+  text: Datadog を使用して AWS WAF アクティビティを監視する
 - link: https://www.datadoghq.com/blog/security-inbox-prioritization/
   tag: ブログ
   text: Datadog Security Inbox によるセキュリティリスクの優先順位付け方法
@@ -38,10 +38,13 @@ further_reading:
   text: 'WAF を理解する: Web アプリケーションセキュリティにある一般的なギャップに対処する方法'
 - link: https://www.datadoghq.com/blog/mitigate-account-takeovers/
   tag: ブログ
-  text: Datadog App and API Protection でアカウント乗っ取りを軽減
-- link: https://learn.datadoghq.com/courses/app-protection-block-attacks
-  tag: ラーニングセンター
-  text: App and API Protection でアプリケーション攻撃をブロックする
+  text: Datadog App and API Protection でアカウント乗っ取りを軽減する
+- link: https://www.datadoghq.com/blog/engineering/scaling-api-security-findings-with-streaming-and-bounded-memory/
+  tag: ブログ
+  text: ストリーミングとメモリ使用量の制限による API セキュリティ検出結果のスケーリング
+- link: https://www.datadoghq.com/product/security-platform/application-security-monitoring/
+  tag: 製品ページ
+  text: Datadog App and API Protection
 site_support_id: application_security_override
 title: App and API Protection
 ---
@@ -69,7 +72,7 @@ AI Guard はプレビュー版です。AI アプリおよびエージェント�
 * 保護されていない、文書化されていない、または過度に権限が付与されたエンドポイントを特定します。 
 * 特定のエンドポイント、設定ミス、観測された動作に関連付けられた、詳細でコンテキストに沿った調査結果を取得します。 
 * セキュリティのベストプラクティスやコンプライアンスフレームワーク (OWASP API Top 10 など) に基づいたポスチャルールに対して、API 構成を評価します。
-* [エンドポイントスキャン][17] を使用して、エンドポイントの到達可能性と認証をアクティブに検証します。
+* [エンドポイントスキャン][17]を使用して、エンドポイントの到達可能性と認証をアクティブに検証します。
 
 ### ランタイムの脅威の検出と保護 {#runtime-threat-detection-and-protection}
 
@@ -86,23 +89,23 @@ AI Guard はプレビュー版です。AI アプリおよびエージェント�
 
 ## Datadog での AAP の実装 {#aap-implementation-in-datadog}
 
-App and API Protection がどのように構成され、トレースデータをどのように使用してセキュリティ問題を特定するのかに興味がある方は、[App and API Protection の仕組み][3] をご覧ください。
+App and API Protection がどのように構成され、トレースデータをどのように使用してセキュリティ問題を特定するのかに興味がある方は、[App and API Protection の仕組み][3]をご覧ください。
 
 ## 環境を構成する {#configure-your-environment}
 
-提供されている [すぐに使えるルール][4] により、AAP は手動構成なしで脅威を検知します。物理ホストまたは仮想ホストで Datadog [APM][1] がすでに構成されている場合、[セットアップ][16] に必要なのは環境変数を 1 つ設定することだけです。
+提供されている[すぐに使えるルール][4]により、AAP は手動構成なしで脅威を検知します。物理ホストまたは仮想ホストで Datadog [APM][1] がすでに構成されている場合、[セットアップ][16]に必要なのは環境変数を 1 つ設定することだけです。
 
-AAP を使用して脅威を検知および保護するための環境構成を開始するには、各製品の有効化に関するドキュメントに従ってください。AAP の構成が完了したら、[セキュリティシグナルエクスプローラー][6] でセキュリティシグナルの調査と対応を開始できます。
+AAP を使用して脅威を検知および保護するための環境構成を開始するには、各製品の有効化に関するドキュメントに従ってください。AAP の構成が完了したら、[セキュリティシグナルエクスプローラー][6]でセキュリティシグナルの調査と対応を開始できます。
 
 ## セキュリティシグナルの調査と対応 {#investigate-and-remediate-security-signals}
 
-[セキュリティシグナルエクスプローラー][6] でセキュリティシグナルをクリックすると、何が発生したか、および攻撃を緩和するための推奨手順を確認できます。同じパネルで、関連付けられた攻撃フローとリクエスト情報を含むトレースを表示し、詳細なコンテキストを取得します。
+[セキュリティシグナルエクスプローラー][6]でセキュリティシグナルをクリックすると、何が発生したか、および攻撃を緩和するための推奨手順を確認できます。同じパネルで、関連付けられた攻撃フローとリクエスト情報を含むトレースを表示し、詳細なコンテキストを取得します。
 
 ## エクスプロイト防止とアプリ内 WAF の比較 {#exploit-prevention-vs-in-app-waf}
 
-このセクションでは、エクスプロイト防止の概要と、アプリ内 Web アプリケーションファイアウォール (WAF) ルールとの違いについて説明します。
+このセクションでは、エクスプロイト防止の概要と、In-App Web Application Firewall (WAF) ルールとの違いについて説明します。
 
-Datadog AAP には、アプリケーションをエクスプロイトから保護するための [エクスプロイト防止][14] 機能と [アプリ内 WAF][15] 機能が含まれています。エクスプロイト防止は、アプリ内 WAF の拡張機能です。エクスプロイト防止は、アプリ内 WAF を第一の防御線として活用し、WAF で防げなかった攻撃をブロックします。
+Datadog AAP には、アプリケーションをエクスプロイトから保護するための[エクスプロイト防止][14]機能と[アプリ内 WAF][15] 機能が含まれています。エクスプロイト防止は、アプリ内 WAF の拡張機能です。エクスプロイト防止は、アプリ内 WAF を第一の防御線として活用し、WAF で防げなかった攻撃をブロックします。
 
 エクスプロイト防止は、ランタイムアプリケーションセルフプロテクション (RASP) テクノロジーを活用して、アプリケーションのリクエストが脆弱なコードパスと対話しているかどうかを判断し、以下の特定の脆弱性タイプから保護します。
 
@@ -111,13 +114,13 @@ Datadog AAP には、アプリケーションをエクスプロイトから保�
 - ローカルファイルインクルージョン (LFI)
 - コマンドインジェクション
 
-ライブラリの互換性については、[エクスプロイト防止][13] を参照してください。
+ライブラリの互換性については、[エクスプロイト防止][13]を参照してください。
 
 リクエスト内の悪意のあるパターンを検出することに加え、エクスプロイト防止はアプリケーションによって実行されたアクション (実行された SQL クエリ、アクセスされたファイルなど) を追跡する点でアプリ内 WAF とは異なります。エクスプロイト防止は、ユーザー入力が SQL クエリを変更したか、またはファイルを不当に制限したかを判断し、それをブロックすることができます。
 
-例えば、SQL インジェクション攻撃において、攻撃者の目的は SQL クエリを制御し、その意味を変更することです。エクスプロイト防止は実行前に SQL クエリを解析し、クエリ内にユーザーパラメーターが存在するかどうかをチェックします。存在する場合、エクスプロイト防止は SQL パーサーがそのパラメーターを複数の SQL トークンとして解釈したかどうか (SQL クエリの意味を変更したかどうか) をチェックします。その場合、エクスプロイト防止はクエリをインジェクションとしてフラグを付けます。
+たとえば、SQL インジェクション攻撃において、攻撃者の目的は SQL クエリを制御し、その意味を変更することです。エクスプロイト防止は実行前に SQL クエリを解析し、クエリ内にユーザーパラメーターが存在するかどうかをチェックします。存在する場合、エクスプロイト防止は SQL パーサーがそのパラメーターを複数の SQL トークンとして解釈したかどうか (SQL クエリの意味を変更したかどうか) をチェックします。その場合、エクスプロイト防止はクエリをインジェクションとしてフラグを付けます。
 
-## AAP を無効化 {#disable-aap}
+## AAP を無効化する {#disable-aap}
 
 AAP またはその機能を無効化する方法については、以下を参照してください。
 
