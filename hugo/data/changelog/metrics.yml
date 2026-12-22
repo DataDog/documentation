@@ -313,3 +313,9 @@ entries:
       - ListTagAggregationRules
       - UpdateTagAggregationRule
     title: Add metric tag aggregation rule and estimate endpoints in preview
+  - change_type: modified
+    date: '2026-12-21'
+    link: https://github.com/DataDog/documentation/pull/43290
+    operations:
+      - ListTagConfigurations
+    title: Add an is_custom filter to List tag configurations
