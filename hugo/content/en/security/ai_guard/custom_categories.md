@@ -40,7 +40,7 @@ Custom categories evaluate text messages. Whether a message is evaluated depends
 
 ### Scores, thresholds, and blocking
 
-For each enabled category, AI Guard returns a confidence score from 0 to 100% for the evaluated messages. Each category has a threshold, and a setting for whether a match blocks the request:
+For each enabled category, AI Guard returns a confidence score for the evaluated messages. Each category has a threshold, and a setting for whether a match blocks the request:
 
 - **Below the threshold**: The category is not reported.
 - **At or above the threshold, not set to block**: AI Guard lists the category in `@ai_guard.custom_content.categories` on the span. The evaluation action is unchanged.
@@ -51,7 +51,7 @@ For each enabled category, AI Guard returns a confidence score from 0 to 100% fo
 
 ### Long inputs
 
-Long inputs are scored in overlapping windows, so long conversations are still evaluated. When an input is too long to score completely, AI Guard scores the covered portion and sets `@ai_guard.custom_content.truncated` to `true` on the span.
+Long inputs are scored in overlapping windows, so long conversations are still evaluated.
 
 ## Create a category
 
@@ -110,7 +110,7 @@ Use these span attributes to filter spans on the [Investigate][3] page, build [d
 | `@ai_guard.custom_content.categories` | Categories whose score met or exceeded the threshold. | `gambling`, `competitor_data` |
 | `@ai_guard.custom_content.blocked_categories` | Categories that caused AI Guard to block the request. Always a subset of `categories`. | `gambling` |
 | `@ai_guard.custom_content.undetermined` | Categories that could not be checked. | `competitor_data` |
-| `@ai_guard.custom_content.truncated` | Set to `true` when a long input was only partly scored. | `true` |
+| `@ai_guard.custom_content.scores` | Confidence score, from 0 to 1, for each determined category, including categories below their threshold. | `gambling: 0.87` |
 
 ## Limitations
 
