@@ -154,8 +154,8 @@ Each throttle reason is the fraction of the collection interval the GPU spent th
 | `gpu.clock.throttle_reasons.sw_power_cap` | `gpu_metrics` `PPT_RESIDENCY_ACC` (power limit) | 7.87.0 |
 | `gpu.clock.throttle_reasons.sw_thermal_slowdown` | `gpu_metrics` `SOCKET_THM_RESIDENCY_ACC` (socket temperature limit) | 7.87.0 |
 | `gpu.clock.throttle_reasons.hw_slowdown` | `gpu_metrics` `PROCHOT_RESIDENCY_ACC` (PROCHOT signal) | 7.87.0 |
-| `gpu.clock.throttle_reasons.vr_thermal_slowdown` | `gpu_metrics` `VR_THM_RESIDENCY_ACC` (voltage regulator temperature limit). AMD only. | 7.87.0 |
-| `gpu.clock.throttle_reasons.hbm_thermal_slowdown` | `gpu_metrics` `HBM_THM_RESIDENCY_ACC` (HBM temperature limit). AMD only. | 7.87.0 |
+| `gpu.clock.throttle_reasons.vr_thermal_slowdown` | `gpu_metrics` `VR_THM_RESIDENCY_ACC` (voltage regulator temperature limit). **AMD only**. | 7.87.0 |
+| `gpu.clock.throttle_reasons.hbm_thermal_slowdown` | `gpu_metrics` `HBM_THM_RESIDENCY_ACC` (HBM temperature limit). **AMD only**. | 7.87.0 |
 
 ### PCIe and XGMI
 
@@ -164,10 +164,10 @@ Each throttle reason is the fraction of the collection interval the GPU spent th
 | `gpu.pci.link.width.current`, `gpu.pci.link.width.max` | `current_link_width`, `max_link_width` | 7.86.0 |
 | `gpu.pci.link.speed.current`, `gpu.pci.link.speed.max` | `current_link_speed`, `max_link_speed`, multiplied by the link width | 7.86.0 |
 | `gpu.pci.replay_counter` | `gpu_metrics` `PCIE_REPLAY_COUNT_ACC` | 7.87.0 |
-| `gpu.pci.recovery_counter` | `gpu_metrics` `PCIE_L0_TO_RECOV_COUNT_ACC` (link entered recovery from L0). AMD only. | 7.87.0 |
-| `gpu.pci.nak_sent_counter`, `gpu.pci.nak_received_counter` | `gpu_metrics` `PCIE_NAK_SENT_COUNT_ACC`, `PCIE_NAK_RCVD_COUNT_ACC`. AMD only. | 7.87.0 |
-| `gpu.xgmi.throughput.data.rx`, `gpu.xgmi.throughput.data.tx` | `gpu_metrics` `XGMI_READ_DATA_ACC`, `XGMI_WRITE_DATA_ACC`, per link (`xgmi_link` tag). Only for a GPU in an XGMI hive with at least one other GPU. AMD only. | 7.87.0 |
-| `gpu.xgmi.throughput.data.rx.total`, `gpu.xgmi.throughput.data.tx.total` | Sum of the above over the links. AMD only. | 7.87.0 |
+| `gpu.pci.recovery_counter` | `gpu_metrics` `PCIE_L0_TO_RECOV_COUNT_ACC` (link entered recovery from L0). **AMD only**. | 7.87.0 |
+| `gpu.pci.nak_sent_counter`, `gpu.pci.nak_received_counter` | `gpu_metrics` `PCIE_NAK_SENT_COUNT_ACC`, `PCIE_NAK_RCVD_COUNT_ACC`. **AMD only**. | 7.87.0 |
+| `gpu.xgmi.throughput.data.rx`, `gpu.xgmi.throughput.data.tx` | `gpu_metrics` `XGMI_READ_DATA_ACC`, `XGMI_WRITE_DATA_ACC`, per link (`xgmi_link` tag). Only for a GPU in an XGMI hive with at least one other GPU. **AMD only**. | 7.87.0 |
+| `gpu.xgmi.throughput.data.rx.total`, `gpu.xgmi.throughput.data.tx.total` | Sum of the above over the links. **AMD only**. | 7.87.0 |
 
 ### Errors
 
@@ -177,7 +177,7 @@ The ECC counts are summed over the same RAS blocks as the totals of `amd-smi met
 |---|---|---|
 | `gpu.errors.ecc.uncorrected.total` | `ras/<block>_err_count` (`ue`), or `ras/aca_<block>` | 7.87.0 |
 | `gpu.errors.ecc.corrected.total` | `ras/<block>_err_count` (`ce`), or `ras/aca_<block>` | 7.87.0 |
-| `gpu.errors.ecc.deferred.total` | `ras/<block>_err_count` (`de`), or `ras/aca_<block>`. Uncorrectable errors that the hardware deferred by poisoning the data. AMD only. | 7.87.0 |
+| `gpu.errors.ecc.deferred.total` | `ras/<block>_err_count` (`de`), or `ras/aca_<block>`. Uncorrectable errors that the hardware deferred by poisoning the data. **AMD only**. | 7.87.0 |
 
 The ECC totals have no `memory_location` tag because they are summed over the RAS blocks.
 
