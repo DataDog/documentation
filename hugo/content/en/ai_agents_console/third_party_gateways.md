@@ -191,7 +191,9 @@ Requires Kong Gateway 3.16 or later.
        or kong.request.get_header("session_id")
        or kong.request.get_header("session-id")
        or kong.request.get_header("x-session-id")
-       or kong.request.get_header("x-session-affinity"),
+       or kong.request.get_header("x-session-affinity")
+       or kong.request.get_header("x-agent-id")
+       or kong.request.get_header("x-client-session-id"),
      user_agent = kong.request.get_header("user-agent"),
    }
    ```
@@ -210,7 +212,7 @@ Requires Kong Gateway 3.16 or later.
    end)
    ```
 
-   With these attributes alone, Agent Console groups calls into sessions and identifies the coding agent, but it doesn't get the Claude Code and Codex headers that mark sub-agent and background requests. Copying the headers gives it that detail. Attributes under other names, such as `session_id` or `client.user_agent`, are ignored.
+   With these attributes alone, Agent Console groups calls into sessions and identifies the coding agent, but it doesn't get the Claude Code and Codex headers that mark sub-agent and background requests, or the Cursor CLI's per-message turn IDs. Copying the headers gives it that detail. Attributes under other names, such as `session_id` or `client.user_agent`, are ignored.
 
 [301]: https://developer.konghq.com/plugins/opentelemetry/
 [302]: https://developer.konghq.com/plugins/key-auth/
