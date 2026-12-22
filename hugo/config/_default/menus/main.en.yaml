@@ -6290,6 +6290,11 @@ menu:
       parent: ai_agents_console
       identifier: ai_agents_console_setup
       weight: 1
+    - name: Third-Party AI Gateways
+      url: ai_agents_console/third_party_gateways/
+      parent: ai_agents_console
+      identifier: ai_agents_console_third_party_gateways
+      weight: 2
     - name: AI Gateway
       url: ai_gateway/
       pre: llm-observability
