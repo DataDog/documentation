@@ -6422,7 +6422,7 @@
     "request_schema_description": "Request to create an AI Gateway provider."
   },
   "DeleteAiGatewayProvider": {
-    "description": "Requires `ai_gateway_config_write` and provider View/Edit. Models and pricing inherit provider access. Every affected route and policy membership requires the corresponding Edit permission; force=true never bypasses authorization. Providers used by routing rules return provider_in_use with HTTP 409. Each JSON:API error item's `meta` contains blocked, restricted_dependencies, policies, rules_to_delete, and rules_to_update. Visible policy entries contain id, name, and editable; visible route entries contain id, slug, and editable. Hidden dependencies are omitted from every collection and reported only by restricted_dependencies. A blocked response changes no configuration; an authorized editor must first remove the blocking references. Retry with force=true to confirm an authorized cascade that removes provider targets and deletes rules left without targets. Surviving tiers keep their ordering and weights. A deletion that would rewrite a surviving tier with an unknown ordering_issue fails with HTTP 409 and code routing_rule_unknown_ordering until that rule is replaced or deleted.",
+    "description": "Requires configuration write permission and View and Edit on the selected resource. Use force=true only when you can view and edit every affected resource. If a 409 response has `meta.blocked=true`, use the reviewed deletion operation to confirm the changes. The server removes lost selections, deletes routes without destinations, and preserves policies. A Smart route that loses its decision provider pauses for repair. Use the deletion review endpoints to confirm a specific set of visible changes. If a 500 response has `meta.configuration_deleted=true`, refresh the configuration without retrying deletion.",
     "summary": "Delete an AI Gateway provider"
   },
   "GetAiGatewayProvider": {
@@ -6434,6 +6434,14 @@
     "summary": "Update an AI Gateway provider",
     "request_description": "",
     "request_schema_description": "Request to update an AI Gateway provider."
+  },
+  "ConfirmAIGatewayProviderDeletion": {
+    "description": "Recheck access and delete the selected resource only if the visible impact matches the reviewed version. If HTTP 409 returns `deletion_review_changed`, fetch the latest preview, show the changes and ask for confirmation again. Other conflicts may require changing the configuration. If HTTP 500 includes `meta.configuration_deleted=true`, the deletion succeeded but sharing-rule cleanup failed. Refresh the configuration without retrying deletion.",
+    "summary": "Confirm deletion of an AI Gateway provider"
+  },
+  "PreviewAIGatewayProviderDeletion": {
+    "description": "Read the complete visible impact and its review version. This operation makes no changes.",
+    "summary": "Preview deletion of an AI Gateway provider"
   },
   "DeleteAIGatewayModelByCanonical": {
     "description": "Delete a manually managed model catalog entry, naming the model in the `canonical` query parameter. Discovered entries are read-only. Unlike the endpoint that takes the canonical ID in the path, this one accepts canonical IDs that contain `/`. Requires `ai_gateway_config_write` and provider Edit. Models and pricing inherit provider access.",
@@ -6890,7 +6898,7 @@
     "request_schema_description": "Relationship to user."
   },
   "DeleteAiGatewayRoutingRule": {
-    "description": "Delete a route with `ai_gateway_config_write` and route View/Edit. Every affected route and policy membership requires the corresponding Edit permission. The force=true parameter confirms impact and never bypasses authorization. A denied or unavailable check changes no configuration. Visible dependencies include editable; hidden dependencies are omitted and reported only by restricted_dependencies. A blocked response means an authorized editor must first remove blocking references. Each JSON:API error item's `meta` contains blocked, restricted_dependencies, policies, rules_to_delete, and rules_to_update. Visible policy entries contain id, name, and editable. Route deletion entries contain rule, reason, and editable; update entries contain rule, removed_tiers, and editable. Each rule contains route_id, slug, tiers, created_at, and updated_at with hidden nested selections redacted. The removed_tiers array identifies original tier numbers removed entirely by the cascade. Already-authorized in-flight operations may finish. Referenced rules require force=true. Surviving tiers keep their ordering and weights. A deletion that would rewrite a surviving tier with an unknown ordering_issue fails with HTTP 409 and code routing_rule_unknown_ordering until that rule is replaced or deleted. Restriction cleanup occurs only after confirmed deletion. Cleanup failure returns 500 with configuration_deleted=true and permissions_cleanup_failed=true; refresh instead of assuming the route still exists.",
+    "description": "Requires configuration write permission and View and Edit on the selected resource. Use force=true only when you can view and edit every affected resource. If a 409 response has `meta.blocked=true`, use the reviewed deletion operation to confirm the changes. The server removes lost selections, deletes routes without destinations, and preserves policies. A Smart route that loses its decision provider pauses for repair. Use the deletion review endpoints to confirm a specific set of visible changes. If a 500 response has `meta.configuration_deleted=true`, refresh the configuration without retrying deletion.",
     "summary": "Delete an AI Gateway routing rule"
   },
   "ListAiGatewayRoutingRules": {
@@ -6908,6 +6916,14 @@
     "summary": "Update an AI Gateway routing rule",
     "request_description": "",
     "request_schema_description": "Request to replace an AI Gateway routing rule."
+  },
+  "ConfirmAIGatewayRoutingRuleDeletion": {
+    "description": "Recheck access and delete the selected resource only if the visible impact matches the reviewed version. If HTTP 409 returns `deletion_review_changed`, fetch the latest preview, show the changes and ask for confirmation again. Other conflicts may require changing the configuration. If HTTP 500 includes `meta.configuration_deleted=true`, the deletion succeeded but sharing-rule cleanup failed. Refresh the configuration without retrying deletion.",
+    "summary": "Confirm deletion of an AI Gateway routing rule"
+  },
+  "PreviewAIGatewayRoutingRuleDeletion": {
+    "description": "Read the complete visible impact and its review version. This operation makes no changes.",
+    "summary": "Preview deletion of an AI Gateway routing rule"
   },
   "GetAiGatewayRoutingRule": {
     "description": "Get a routing rule by slug with `ai_gateway_config_read` and route View. Hidden and missing routes both return 404. Hidden target identities are omitted; parent-local target IDs remain available for retention.",
