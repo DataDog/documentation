@@ -2002,6 +2002,14 @@
     "description": "Get an issue's impact over a time window: its error counts by source, and the users, sessions, accounts,\nRUM views, and endpoints it affects most.\nReturns 403 if the caller lacks the `error_tracking_read` permission or does not have access to the issue's\ndata.",
     "summary": "Get the impact of an error tracking issue"
   },
+  "GetErrorTrackingIssueImpactedAccounts": {
+    "description": "Get the accounts affected by an issue over a time window, most errors first, and the impact on the requested\nProduct Analytics account segments.\nReturns 400 for a missing or invalid time window, or an invalid filter or `page[size]`. Returns 403 if the\ncaller lacks the `error_tracking_read` or `rum_apps_read` permission, or does not have access to the issue's\ndata. Returns 404 if the issue doesn't exist.",
+    "summary": "Get the accounts affected by an issue"
+  },
+  "GetErrorTrackingIssueImpactedUsers": {
+    "description": "Get the users affected by an issue over a time window, most errors first, and the impact on the requested\nProduct Analytics user segments.\nReturns 400 for a missing or invalid time window, or an invalid filter or `page[size]`. Returns 403 if the\ncaller lacks the `error_tracking_read` or `rum_apps_read` permission, or does not have access to the issue's\ndata. Returns 404 if the issue doesn't exist.",
+    "summary": "Get the users affected by an issue"
+  },
   "SnoozeIssue": {
     "description": "Snooze an issue by `issue_id`: move it to `IGNORED` until a condition is met, then back to `OPEN`.\nThe condition can be a number of occurrences, a number of distinct values of an attribute such as `@usr.id`,\nan elapsed time, or any or all of several conditions.\nSnoozing an issue that is already snoozed replaces its snooze. Updating the state of the issue with\n`UpdateIssueState` cancels the snooze.\nThe response includes the watch that reopens the issue.",
     "summary": "Snooze an issue",
@@ -2642,6 +2650,30 @@
     "request_description": "",
     "request_schema_description": "Request to update an existing variant's name and value."
   },
+  "ListFleetAccessScopesV2": {
+    "description": "Retrieve the access scopes of your organization. An access scope defines a group of\nAgents and collectors, matched by a fleet query, and the deployment types (upgrades,\nconfigurations) it governs.\n\nThis API only defines the scope. The users, roles, and teams that have access to a scope\nare defined in its restriction policy, on the resource `fleet-scope:<id>`. See\n[Get a restriction policy](https://docs.datadoghq.com/api/latest/restriction-policies/#get-a-restriction-policy).\n\nUse `page_number` and `page_size` to paginate.",
+    "summary": "List access scopes"
+  },
+  "CreateFleetAccessScopeV2": {
+    "description": "Create an access scope from a fleet query and the deployment types it governs.\nAt least one of `features.upgrade` or `features.configure` must be `true`. An empty\n`query` matches every Agent. The server generates the scope ID.\n\nThis endpoint does not give anyone access to the scope. To grant access to users,\nroles, or teams, use\n[Update a restriction policy](https://docs.datadoghq.com/api/latest/restriction-policies/#update-a-restriction-policy)\non `fleet-scope:<id>`.",
+    "summary": "Create an access scope",
+    "request_description": "",
+    "request_schema_description": "Request to create an access scope."
+  },
+  "DeleteFleetAccessScopeV2": {
+    "description": "Delete an access scope. Its restriction policy on `fleet-scope:<id>`, which defines who\nhas access to the scope, is deleted as well.",
+    "summary": "Delete an access scope"
+  },
+  "GetFleetAccessScopeV2": {
+    "description": "Retrieve an access scope by its ID. The users, roles, and teams that have access to it\nare defined in its restriction policy. See\n[Get a restriction policy](https://docs.datadoghq.com/api/latest/restriction-policies/#get-a-restriction-policy)\nwith `fleet-scope:<id>`.",
+    "summary": "Get an access scope"
+  },
+  "UpdateFleetAccessScopeV2": {
+    "description": "Partially update an access scope. Only the attributes you send change, including each\nboolean in `features`. The rest keep their current value. If you include `data.id`, it\nmust match the ID in the path. The scope must keep at least one feature enabled.\n\nTo change which users, roles, or teams have access to the scope, use\n[Update a restriction policy](https://docs.datadoghq.com/api/latest/restriction-policies/#update-a-restriction-policy)\non `fleet-scope:<id>`.",
+    "summary": "Update an access scope",
+    "request_description": "",
+    "request_schema_description": "Request to update an access scope."
+  },
   "ListFleetAgentVersionsV2": {
     "description": "Retrieve the list of Datadog Agent versions available for deployment.\n\nReturns `200` with an empty `data` array if the Agent package exists in the catalog\nbut has no available versions, and `404` only if the Agent package itself is absent\nfrom the catalog.",
     "summary": "List available Datadog Agent versions"
@@ -2709,6 +2741,62 @@
   "GetFleetScheduleV2": {
     "description": "Retrieve detailed information about a specific schedule by its unique identifier.",
     "summary": "Get a schedule by ID"
+  },
+  "ListFolders": {
+    "description": "List notebook folders visible in the current organization, with filtering, sorting, and pagination.\nFavorite metadata and filtering are read-only; this API does not include favorite mutations.",
+    "summary": "List notebook folders"
+  },
+  "CreateFolder": {
+    "description": "Create a notebook folder, optionally adding existing notebooks and nesting existing folders.",
+    "summary": "Create a notebook folder",
+    "request_description": "",
+    "request_schema_description": "Request to create a notebook folder."
+  },
+  "RemoveFolderItemParent": {
+    "description": "Detach one notebook or folder from its parent folder without deleting the item. The detached item becomes a\ntop-level item. The API ignores an item that has no parent.",
+    "summary": "Detach an item from its parent folder"
+  },
+  "UpdateFolderItemParent": {
+    "description": "Move or file one notebook or folder by updating its parent relationship. Set `data` to null to detach the\nitem from its folder. The item URL is stable across moves and has no source-folder precondition.",
+    "summary": "Update an item's parent folder",
+    "request_description": "",
+    "request_schema_description": "Request to move, file, or detach a notebook or folder by updating its parent relationship."
+  },
+  "AddFolderItemParent": {
+    "description": "Move one notebook or folder into a destination folder by adding its parent relationship. The item URL uses\nthe item's existing ID, remains stable across moves, and has no source-folder precondition.",
+    "summary": "Move an item into a notebook folder",
+    "request_description": "",
+    "request_schema_description": "Request to move a notebook or folder into a parent folder."
+  },
+  "DeleteFolder": {
+    "description": "Delete an empty notebook folder. A non-empty folder returns `409 folder_not_empty`.",
+    "summary": "Delete a notebook folder"
+  },
+  "GetFolder": {
+    "description": "Get notebook folder metadata and direct-content relationship linkage. Set `include=items` to include the\nvisible direct contents as JSON:API included resources. Expanded folder trees are not supported.",
+    "summary": "Get a notebook folder"
+  },
+  "UpdateFolder": {
+    "description": "Rename a notebook folder or update its description. Omit a property to leave it unchanged, or set\n`description` to null to clear the description.",
+    "summary": "Update a notebook folder",
+    "request_description": "",
+    "request_schema_description": "Request to update a notebook folder."
+  },
+  "ListFolderItems": {
+    "description": "List the visible notebooks and nested folders directly contained in a notebook folder. Expanded folder trees\nare not supported.",
+    "summary": "List items in a notebook folder"
+  },
+  "RemoveFolderItems": {
+    "description": "Remove memberships from a notebook folder without deleting the underlying notebooks or nested folders.\nThe API ignores IDs that are not direct members and accepts an empty request as a no-op.",
+    "summary": "Remove items from a notebook folder",
+    "request_description": "",
+    "request_schema_description": "Notebook and nested folder resource identifiers for a create, add, or remove operation."
+  },
+  "AddFolderItems": {
+    "description": "Add notebooks or nested folders to a notebook folder. Items already filed in another folder return `409`,\nand the API validates hierarchy constraints before writing. Existing memberships remain unchanged, and an\nempty request is accepted as a no-op.",
+    "summary": "Add items to a notebook folder",
+    "request_description": "",
+    "request_schema_description": "Notebook and nested folder resource identifiers for a create, add, or remove operation."
   },
   "ListForms": {
     "description": "Get all forms for the authenticated user's organization.",
@@ -3054,10 +3142,6 @@
     "request_description": "Incident payload.",
     "request_schema_description": "Create request for an incident."
   },
-  "DeleteGlobalIncidentHandle": {
-    "description": "Delete a global incident handle.",
-    "summary": "Delete global incident handle"
-  },
   "ListGlobalIncidentHandles": {
     "description": "Retrieve a list of global incident handles.",
     "summary": "List global incident handles"
@@ -3073,6 +3157,10 @@
     "summary": "Update global incident handle",
     "request_description": "",
     "request_schema_description": "Request payload for creating or updating a global incident handle."
+  },
+  "DeleteGlobalIncidentHandle": {
+    "description": "Delete a global incident handle.",
+    "summary": "Delete global incident handle"
   },
   "GetGlobalIncidentSettings": {
     "description": "Retrieve global incident settings for the organization.",
@@ -3761,6 +3849,30 @@
     "summary": "Update an OpenAI Codex integration account",
     "request_description": "",
     "request_schema_description": "Request payload to update an OpenAI Codex integration account."
+  },
+  "ListOpenAIComplianceIntegrationAccounts": {
+    "description": "List OpenAI Compliance integration accounts.",
+    "summary": "List OpenAI Compliance integration accounts"
+  },
+  "CreateOpenAIComplianceIntegrationAccount": {
+    "description": "Create an OpenAI Compliance integration account.",
+    "summary": "Create an OpenAI Compliance integration account",
+    "request_description": "",
+    "request_schema_description": "Request payload to create an OpenAI Compliance integration account."
+  },
+  "DeleteOpenAIComplianceIntegrationAccount": {
+    "description": "Delete an OpenAI Compliance integration account.",
+    "summary": "Delete an OpenAI Compliance integration account"
+  },
+  "GetOpenAIComplianceIntegrationAccount": {
+    "description": "Get an OpenAI Compliance integration account.",
+    "summary": "Get an OpenAI Compliance integration account"
+  },
+  "UpdateOpenAIComplianceIntegrationAccount": {
+    "description": "Update an OpenAI Compliance integration account. Only the fields provided are changed.",
+    "summary": "Update an OpenAI Compliance integration account",
+    "request_description": "",
+    "request_schema_description": "Request payload to update an OpenAI Compliance integration account."
   },
   "ListOpenAIModelInferenceIntegrationAccounts": {
     "description": "List OpenAI Model Inference integration accounts.",
@@ -6332,43 +6444,43 @@
     "request_schema_description": "A request wrapper around a single timeseries query to be executed."
   },
   "ListAiGatewayRateLimits": {
-    "description": "List the organization's AI Gateway rate limits.",
+    "description": "List the AI Gateway rate limits the caller can view. Protected provider and model references and their monitor links are redacted.",
     "summary": "List AI Gateway rate limits"
   },
   "CreateAiGatewayRateLimit": {
-    "description": "Create a rate limit. All requests matching its scope share one allowance, unless a selector makes it a template, which gives each matched user, Team, or value its own allowance. Every matching rate limit applies. Returns 409 when another active rate limit has the same user, Team, tags, and selector, or when the organization already has the maximum number of rate limits.",
+    "description": "Create a rate limit. All requests matching its scope share one allowance, unless a selector makes it a template, which gives each matched user, Team, or value its own allowance. Every matching rate limit applies. Returns 409 when another active rate limit has the same user, Team, tags, and selector, or when the organization already has the maximum number of rate limits. To restrict sharing, use the UUID from the 201 response in a separate POST to `/api/v2/restriction_policy/ai-gateway-rate-limit:{uuid}`. Until a restriction policy is applied, the rate limit has default unrestricted access. If the policy request fails, check the current policy and retry with the same UUID. For alert-mode rate limits, returns 400 (`monitor_rejected`) when the alert monitor violates a monitor tag policy. Fix the tag policy violation before retrying. If alert monitor provisioning is temporarily unavailable, retry later.",
     "summary": "Create an AI Gateway rate limit",
     "request_description": "",
     "request_schema_description": "Request to create an AI Gateway rate limit."
   },
   "ListAiGatewayRateLimitInstancesSummaries": {
-    "description": "Aggregate the counters of every template rate limit in the organization in one call. The response has one summary per template, in the same order as the rate limit list. Each summary matches the response of the single-template counter summary endpoint without split_dim, including scope_restricted and truncated. Rate limits with one shared allowance aren't included. Summaries are cached for up to 15 seconds.",
+    "description": "In one call, aggregate the counters of each template rate limit the caller can view. The response has one summary per template, in the same order as the rate limit list. Each summary matches the response of the single-template counter summary endpoint without split_dim, including scope_restricted and truncated. Rate limits with one shared allowance aren't included. Summaries are cached for up to 15 seconds.",
     "summary": "List AI Gateway rate limit counter summaries"
   },
   "GetAiGatewayRateLimitUsage": {
-    "description": "Get live usage for the organization's rate limits. Returns requests and tokens counted in the rolling one-minute window and requests limited in the last 15 minutes for each enabled rate limit, plus `untracked` (traffic no enforced rate limit covers) and `total` (all gateway traffic).",
+    "description": "Get live usage for the rate limits the caller can view. Returns requests and tokens counted in the rolling one-minute window, and requests that exceeded the limit in the last 15 minutes, for each enabled rate limit. When the caller can view all rate limits and their scopes, the response also includes `total` (all gateway traffic) and `untracked` (traffic that no enforced rate limit covers). Otherwise, both entries are omitted. Rate limits can overlap, so adding their counters together doesn't give a count of distinct traffic.",
     "summary": "Get AI Gateway rate limit usage"
   },
   "DeleteAiGatewayRateLimit": {
-    "description": "Archive a rate limit by ID. An archived rate limit no longer appears in lists or lookups, and its alert monitor is deleted.",
+    "description": "Archive a rate limit by ID. An archived rate limit no longer appears in lists or lookups, and its alert monitor is deleted. Requires Edit. Returns 404 when the caller can't view the rate limit. Archiving retains the restriction policy.",
     "summary": "Archive an AI Gateway rate limit"
   },
   "GetAiGatewayRateLimit": {
-    "description": "Get a rate limit by ID, including its scope, per-minute request and token limits, and whether it is enabled.",
+    "description": "Get a rate limit by ID, including its scope, per-minute request and token limits, and whether it is enabled. Requires View on the rate limit. Returns 404 when the caller can't view the rate limit.",
     "summary": "Get an AI Gateway rate limit"
   },
   "UpdateAiGatewayRateLimit": {
-    "description": "Update a rate limit. Only the attributes sent are changed, and changes never reset current usage. Scope stays editable, except on a template rate limit, whose user_id, team_id, and tags are rejected with 400. Returns 409 when the rule was changed concurrently or the new scope duplicates another rule.",
+    "description": "Update a rate limit. Only the attributes sent are changed, and changes never reset current usage. Scope stays editable, except on a template rate limit, whose user_id, team_id, and tags are rejected with 400. Returns 409 when the rule was changed concurrently or the new scope duplicates another rule. Requires Edit. Omit all scope fields to preserve a restricted scope. Attempting to replace a restricted scope returns 403. Returns 404 when the caller can't view the rate limit.",
     "summary": "Update an AI Gateway rate limit",
     "request_description": "",
     "request_schema_description": "Request to update an AI Gateway rate limit."
   },
   "ListAiGatewayRateLimitInstances": {
-    "description": "List the hot counters of a template rate limit, one per matched user, Team, or value, with their live usage. The list includes only counters that, in the last hour, reached 80% or more of a limit or limited or would have limited a request. A counter appears within a few minutes of becoming hot. Usage is read for at most 200 counters per request; past that, rows carry usage_known false. Counters for a provider or model the caller can't see are left out, and when the caller can't see the template's selector, the list is empty. A rate limit with one shared allowance, including one whose selector has no per_value entry, returns an empty list. Returns 503 when counter usage can't be read.",
+    "description": "List the hot counters of a template rate limit, one per matched user, Team, or value, with their live usage. The list includes only counters that, in the last hour, reached 80% or more of a limit or limited or would have limited a request. A counter appears within a few minutes of becoming hot. Usage is read for at most 200 counters per request; past that, rows carry usage_known false. Counters for a provider or model the caller can't see are left out, and when the caller can't see the template's selector, the list is empty. A rate limit with one shared allowance, including one whose selector has no per_value entry, returns an empty list. Returns 503 when counter usage can't be read. Requires View on the template rate limit. Returns 404 when the caller can't view the rate limit.",
     "summary": "List AI Gateway rate limit counters"
   },
   "GetAiGatewayRateLimitInstancesSummary": {
-    "description": "Aggregate a template rate limit's hot counters, including how many there are, how many are near or at their limit, and the fullest counter's utilization. Hot counters are those that reached 80% or more of a limit, or that limited or would have limited a request, in the last hour. Use split_dim to aggregate only counters that match every given dimension value. When the caller can't see the template's selector, every count is zero and scope_restricted is true. Summaries are cached for up to 15 seconds. Returns 503 when counter usage can't be read.",
+    "description": "Aggregate a template rate limit's hot counters, including how many there are, how many are near or at their limit, and the fullest counter's utilization. Hot counters are those that reached 80% or more of a limit, or that limited or would have limited a request, in the last hour. Use split_dim to aggregate only counters that match every given dimension value. When the caller can't see the template's selector, every count is zero and scope_restricted is true. Summaries are cached for up to 15 seconds. Returns 503 when counter usage can't be read. Requires View on the template rate limit. Returns 404 when the caller can't view the rate limit.",
     "summary": "Get an AI Gateway rate limit counter summary"
   },
   "BatchRowsQuery": {
@@ -6626,15 +6738,15 @@
     "request_schema_description": "Request body for toggling a report schedule."
   },
   "DeleteRestrictionPolicy": {
-    "description": "Deletes the restriction policy associated with a specified resource.\nFor AI Gateway provider, route, capture override, and budget policies, requires `ai_gateway_config_write` and standard restriction-policy authorization.\nDeleting a provider, route, capture override, or budget policy restores normal unrestricted defaults.",
+    "description": "Deletes the restriction policy associated with a specified resource.\nFor AI Gateway provider, route, capture override, budget, rate limit, and guardrail binding policies, requires `ai_gateway_config_write` and standard restriction-policy authorization.\nDeleting a provider, route, capture override, budget, rate limit, or guardrail binding policy restores normal unrestricted defaults.",
     "summary": "Delete a restriction policy"
   },
   "GetRestrictionPolicy": {
-    "description": "Retrieves the restriction policy associated with a specified resource.\nFor AI Gateway provider, route, capture override, and budget policies, requires `ai_gateway_config_read`.",
+    "description": "Retrieves the restriction policy associated with a specified resource.\nFor AI Gateway provider, route, capture override, budget, rate limit, and guardrail binding policies, requires `ai_gateway_config_read`.",
     "summary": "Get a restriction policy"
   },
   "UpdateRestrictionPolicy": {
-    "description": "Updates the restriction policy associated with a resource.\n\n#### Supported resources\nRestriction policies can be applied to the following resources:\n- AI Gateway Providers: `ai-gateway-provider`\n- AI Gateway Routes: `ai-gateway-route`\n- AI Gateway Capture Overrides: `ai-gateway-capture-override`\n- AI Gateway Budgets: `ai-gateway-budget`\n- Dashboards: `dashboard`\n- Integration Services: `integration-service`\n- Integration Webhooks: `integration-webhook`\n- Notebooks: `notebook`\n- Powerpacks: `powerpack`\n- Reference Tables: `reference-table`\n- Security Rules: `security-rule`\n- Service Level Objectives: `slo`\n- Synthetic Global Variables: `synthetics-global-variable`\n- Synthetic Tests: `synthetics-test`\n- Synthetic Private Locations: `synthetics-private-location`\n- Monitors: `monitor`\n- Workflows: `workflow`\n- App Builder Apps: `app-builder-app`\n- Connections: `connection`\n- Connection Groups: `connection-group`\n- RUM Applications: `rum-application`\n- Cross Org Connections: `cross-org-connection`\n- Spreadsheets: `spreadsheet`\n- On-Call Schedules: `on-call-schedule`\n- On-Call Escalation Policies: `on-call-escalation-policy`\n- On-Call Team Routing Rules: `on-call-team-routing-rules`\n- Logs Pipelines: `logs-pipeline`\n- Case Management Projects: `case-management-project`\n- Monitor Notification Rules: `monitor-notification-rule`\n- Status Pages: `status-page`\n- Feature Flags: `feature-flag`\n- Feature Flag Environments: `feature-flag-environment`\n- Network Path Configs: `network-path-config`\n\nAI Gateway provider policies control configuration and inherited model/catalog/pricing visibility. Route policies control route configuration and identifying nested references.\nCapture override policies control who can view and edit override configuration. Hidden overrides remain effective for traffic.\nBudget policies control management visibility and mutations, including inherited current-period and instance actions.\nHidden budgets still limit requests and contribute to complete organization spend. Archiving retains their restriction policies.\nThe editor relation includes View. Providers, routes, capture overrides, and budgets have no Run relation; restriction policies don't affect inference.\nReading provider, route, capture override, or budget policies requires `ai_gateway_config_read`. Updating or deleting them requires\n`ai_gateway_config_write` and follows standard restriction-policy authorization, including\nadministrator recovery and self-lockout checks.\nProviders, routes, capture overrides, and budgets without a restriction policy retain the normal unrestricted defaults.\n\n#### Supported relations for resources\nResource Type               | Supported Relations\n----------------------------|--------------------------\nAI Gateway Providers        | `viewer`, `editor`\nAI Gateway Routes           | `viewer`, `editor`\nAI Gateway Capture Overrides | `viewer`, `editor`\nAI Gateway Budgets          | `viewer`, `editor`\nDashboards                  | `viewer`, `editor`\nIntegration Services        | `viewer`, `editor`\nIntegration Webhooks        | `viewer`, `editor`\nNotebooks                   | `viewer`, `editor`\nPowerpacks                  | `viewer`, `editor`\nSecurity Rules              | `viewer`, `editor`\nService Level Objectives    | `viewer`, `editor`\nSynthetic Global Variables  | `viewer`, `editor`\nSynthetic Tests             | `viewer`, `editor`\nSynthetic Private Locations | `viewer`, `editor`\nMonitors                    | `viewer`, `editor`\nReference Tables            | `viewer`, `editor`\nWorkflows                   | `viewer`, `runner`, `editor`\nApp Builder Apps            | `viewer`, `editor`\nConnections                 | `viewer`, `resolver`, `editor`\nConnection Groups           | `viewer`, `editor`\nRUM Application             | `viewer`, `editor`\nCross Org Connections       | `viewer`, `editor`\nSpreadsheets                | `viewer`, `editor`\nOn-Call Schedules           | `viewer`, `overrider`, `editor`\nOn-Call Escalation Policies | `viewer`, `editor`\nOn-Call Team Routing Rules  | `viewer`, `editor`\nLogs Pipelines              | `viewer`, `processors_editor`, `editor`\nCase Management Projects    | `viewer`, `contributor`, `manager`\nMonitor Notification Rules  | `viewer`, `editor`\nStatus Pages                | `viewer`, `responder`, `manager`\nFeature Flags               | `viewer`, `contributor`, `editor`\nFeature Flag Environments   | `viewer`, `contributor`, `editor`\nNetwork Path Configs        | `viewer`, `editor`",
+    "description": "Updates the restriction policy associated with a resource.\n\n#### Supported resources\nRestriction policies can be applied to the following resources:\n- AI Gateway Providers: `ai-gateway-provider`\n- AI Gateway Routes: `ai-gateway-route`\n- AI Gateway Capture Overrides: `ai-gateway-capture-override`\n- AI Gateway Budgets: `ai-gateway-budget`\n- AI Gateway Rate Limits: `ai-gateway-rate-limit`\n- AI Gateway Guardrail Bindings: `ai-gateway-guardrail-binding`\n- Dashboards: `dashboard`\n- Integration Services: `integration-service`\n- Integration Webhooks: `integration-webhook`\n- Notebooks: `notebook`\n- Powerpacks: `powerpack`\n- Reference Tables: `reference-table`\n- Security Rules: `security-rule`\n- Service Level Objectives: `slo`\n- Synthetic Global Variables: `synthetics-global-variable`\n- Synthetic Tests: `synthetics-test`\n- Synthetic Private Locations: `synthetics-private-location`\n- Monitors: `monitor`\n- Workflows: `workflow`\n- App Builder Apps: `app-builder-app`\n- Connections: `connection`\n- Connection Groups: `connection-group`\n- RUM Applications: `rum-application`\n- Cross Org Connections: `cross-org-connection`\n- Spreadsheets: `spreadsheet`\n- On-Call Schedules: `on-call-schedule`\n- On-Call Escalation Policies: `on-call-escalation-policy`\n- On-Call Team Routing Rules: `on-call-team-routing-rules`\n- Logs Pipelines: `logs-pipeline`\n- Case Management Projects: `case-management-project`\n- Monitor Notification Rules: `monitor-notification-rule`\n- Status Pages: `status-page`\n- Feature Flags: `feature-flag`\n- Feature Flag Environments: `feature-flag-environment`\n- Fleet Automation Scopes: `fleet-scope`\n- Network Path Configs: `network-path-config`\n\nAI Gateway provider policies control configuration and inherited model/catalog/pricing visibility. Route policies control route configuration and identifying nested references.\nRate limit policies use the rate limit UUID as the resource ID. Viewers can read the rate limit and its counters.\nEditors can also update or archive it. Rate limits apply to matching inference traffic regardless of management access.\nGuardrail binding policies use the stable binding ID as the resource ID and control access to individual bindings.\nBinding editors can change enforcement settings even if the attached route or AI Guard policy is restricted.\nCapture override policies control who can view and edit override configuration. Hidden overrides remain effective for traffic.\nBudget policies control management visibility and mutations, including inherited current-period and instance actions.\nHidden budgets still limit requests and contribute to complete organization spend. Archiving retains their restriction policies.\nThe editor relation includes View. Providers, routes, capture overrides, budgets, rate limits, and guardrail bindings have no Run relation; restriction policies don't affect inference.\nReading provider, route, capture override, budget, rate limit, or guardrail binding policies requires `ai_gateway_config_read`. Updating or deleting them requires\n`ai_gateway_config_write` and follows standard restriction-policy authorization, including\nadministrator recovery and self-lockout checks.\nProviders, routes, capture overrides, budgets, rate limits, and guardrail bindings without a restriction policy retain the normal unrestricted defaults.\n\n#### Supported relations for resources\nResource Type               | Supported Relations\n----------------------------|--------------------------\nAI Gateway Providers        | `viewer`, `editor`\nAI Gateway Routes           | `viewer`, `editor`\nAI Gateway Capture Overrides | `viewer`, `editor`\nAI Gateway Budgets          | `viewer`, `editor`\nAI Gateway Rate Limits      | `viewer`, `editor`\nAI Gateway Guardrail Bindings | `viewer`, `editor`\nDashboards                  | `viewer`, `editor`\nIntegration Services        | `viewer`, `editor`\nIntegration Webhooks        | `viewer`, `editor`\nNotebooks                   | `viewer`, `editor`\nPowerpacks                  | `viewer`, `editor`\nSecurity Rules              | `viewer`, `editor`\nService Level Objectives    | `viewer`, `editor`\nSynthetic Global Variables  | `viewer`, `editor`\nSynthetic Tests             | `viewer`, `editor`\nSynthetic Private Locations | `viewer`, `editor`\nMonitors                    | `viewer`, `editor`\nReference Tables            | `viewer`, `editor`\nWorkflows                   | `viewer`, `runner`, `editor`\nApp Builder Apps            | `viewer`, `editor`\nConnections                 | `viewer`, `resolver`, `editor`\nConnection Groups           | `viewer`, `editor`\nRUM Application             | `viewer`, `editor`\nCross Org Connections       | `viewer`, `editor`\nSpreadsheets                | `viewer`, `editor`\nOn-Call Schedules           | `viewer`, `overrider`, `editor`\nOn-Call Escalation Policies | `viewer`, `editor`\nOn-Call Team Routing Rules  | `viewer`, `editor`\nLogs Pipelines              | `viewer`, `processors_editor`, `editor`\nCase Management Projects    | `viewer`, `contributor`, `manager`\nMonitor Notification Rules  | `viewer`, `editor`\nStatus Pages                | `viewer`, `responder`, `manager`\nFeature Flags               | `viewer`, `contributor`, `editor`\nFeature Flag Environments   | `viewer`, `contributor`, `editor`\nFleet Automation Scopes     | `viewer`, `editor`\nNetwork Path Configs        | `viewer`, `editor`",
     "summary": "Update a restriction policy",
     "request_description": "Restriction policy payload",
     "request_schema_description": "Update request for a restriction policy."
@@ -7554,37 +7666,37 @@
     "request_schema_description": "Request for detaching security findings from their case."
   },
   "CreateCases": {
-    "description": "Create cases for security findings.\nTo add security findings to a case that already exists, use `AttachCase` instead.\nYou can create up to 50 cases per request and associate up to 100 security findings per case. Security findings that are already attached to another case will be detached from their previous case and attached to the newly created case.",
+    "description": "Create cases for security findings.\nTo add security findings to a case that already exists, use `AttachCase` instead.\nYou can create up to 50 cases per request and associate up to 100 security findings per case. Security findings that are already attached to another case will be detached from their previous case and attached to the newly created case.\nAn entry that doesn't set `relationships.project` creates its case in the Security Findings project (`SECFIND`), which Datadog creates on first use.",
     "summary": "Create cases for security findings",
     "request_description": "",
     "request_schema_description": "List of requests to create cases for security findings."
   },
   "AttachCase": {
-    "description": "Attach security findings to a case.\nIdentify the existing Case Management case with the `case_id` path parameter, using the case `id` or `key` that `SearchCases` or `CreateCases` returns. To open a new case for security findings, use `CreateCases` instead.\nYou can attach up to 100 security findings per case. Security findings that are already attached to another case will be detached from their previous case and attached to the specified case.",
+    "description": "Attach security findings to a case.\nIdentify the existing Work Management case with the `case_id` path parameter, using the case `id` or `key` that `SearchCases` or `CreateCases` returns. To open a new case for security findings, use `CreateCases` instead.\nYou can attach up to 100 security findings per case. Security findings that are already attached to another case will be detached from their previous case and attached to the specified case.",
     "summary": "Attach security findings to a case",
     "request_description": "",
     "request_schema_description": "Request for attaching security findings to a case."
   },
   "AttachJiraIssue": {
-    "description": "Attach security findings to a Jira issue by providing the Jira issue URL.\nYou can attach up to 100 security findings per Jira issue. If the Jira issue is not linked to any case, this operation will create a case for the security findings and link the Jira issue to the newly created case. To configure the Jira integration, see [Bidirectional ticket syncing with Jira](https://docs.datadoghq.com/security/ticketing_integrations/#bidirectional-ticket-syncing-with-jira). Security findings that are already attached to another Jira issue will be detached from their previous Jira issue and attached to the specified Jira issue.",
+    "description": "Attach security findings to a Jira issue by providing the Jira issue URL.\nYou can attach up to 100 security findings per Jira issue. If the Jira issue is not linked to any case, this operation will create a case for the security findings and link the Jira issue to the newly created case. To configure the Jira integration, see [Bidirectional ticket syncing with Jira](https://docs.datadoghq.com/security/ticketing_integrations/#bidirectional-ticket-syncing-with-jira). Security findings that are already attached to another Jira issue will be detached from their previous Jira issue and attached to the specified Jira issue.\nSet `relationships.integration_template`, `relationships.project`, or both. A request that sets neither fails with a `400` error. A template that doesn't exist or was deleted fails the request with a `404` error, and a template that is for another integration, isn't a case template, or whose Jira space doesn't hold the ticket fails it with a `400` error.",
     "summary": "Attach security findings to a Jira issue",
     "request_description": "",
     "request_schema_description": "Request for attaching security findings to a Jira issue."
   },
   "CreateJiraIssues": {
-    "description": "Create Jira issues for security findings.\nThis operation creates a case in Datadog and a Jira issue linked to that case for bidirectional sync between Datadog and Jira. To configure the Jira integration, see [Bidirectional ticket syncing with Jira](https://docs.datadoghq.com/security/ticketing_integrations/#bidirectional-ticket-syncing-with-jira). You can create up to 50 Jira issues per request and associate up to 100 security findings per Jira issue. Security findings that are already attached to another Jira issue will be detached from their previous Jira issue and attached to the newly created Jira issue.",
+    "description": "Create Jira issues for security findings.\nThis operation creates a case in Datadog and a Jira issue linked to that case for bidirectional sync between Datadog and Jira. To configure the Jira integration, see [Bidirectional ticket syncing with Jira](https://docs.datadoghq.com/security/ticketing_integrations/#bidirectional-ticket-syncing-with-jira). You can create up to 50 Jira issues per request and associate up to 100 security findings per Jira issue. Security findings that are already attached to another Jira issue will be detached from their previous Jira issue and attached to the newly created Jira issue.\nEach entry sets `relationships.integration_template`, `relationships.project`, or both. With a template, the Jira issue is created from the template, otherwise from the project's default Jira integration template. A request with an entry that sets neither fails with a `400` error. An entry whose template doesn't exist or was deleted fails with a `404` error, and an entry whose template is for another integration or isn't a case template fails with a `400` error. The request returns that error only when every entry fails.",
     "summary": "Create Jira issues for security findings",
     "request_description": "",
     "request_schema_description": "List of requests to create Jira issues for security findings."
   },
   "AttachLinearIssue": {
-    "description": "Attach security findings to a Linear issue by providing the Linear issue URL.\nYou can attach up to 100 security findings per Linear issue. If the Linear issue is not linked to any case, this operation will create a case for the security findings and link the Linear issue to the newly created case. Security findings that are already attached to another Linear issue will be detached from their previous Linear issue and attached to the specified Linear issue.",
+    "description": "Attach security findings to a Linear issue by providing the Linear issue URL.\nYou can attach up to 100 security findings per Linear issue. If the Linear issue is not linked to any case, this operation will create a case for the security findings and link the Linear issue to the newly created case. Security findings that are already attached to another Linear issue will be detached from their previous Linear issue and attached to the specified Linear issue.\nSet `relationships.integration_template`, `relationships.project`, or both. A request that sets neither fails with a `400` error. A template that doesn't exist or was deleted fails the request with a `404` error, and a template that is for another integration, isn't a case template, or whose Linear team doesn't hold the ticket fails it with a `400` error.",
     "summary": "Attach security findings to a Linear issue",
     "request_description": "",
     "request_schema_description": "Request for attaching security findings to a Linear issue."
   },
   "CreateLinearIssues": {
-    "description": "Create Linear issues for security findings.\nThis operation creates a case in Datadog and a Linear issue linked to that case for bidirectional sync between Datadog and Linear. You can create up to 50 Linear issues per request and associate up to 100 security findings per Linear issue. Security findings that are already attached to another Linear issue will be detached from their previous Linear issue and attached to the newly created Linear issue.",
+    "description": "Create Linear issues for security findings.\nThis operation creates a case in Datadog and a Linear issue linked to that case for bidirectional sync between Datadog and Linear. You can create up to 50 Linear issues per request and associate up to 100 security findings per Linear issue. Security findings that are already attached to another Linear issue will be detached from their previous Linear issue and attached to the newly created Linear issue.\nEach entry sets `relationships.integration_template`, `relationships.project`, or both. With a template, the Linear issue is created from the template, otherwise from the project's default Linear integration template. A request with an entry that sets neither fails with a `400` error. An entry whose template doesn't exist or was deleted fails with a `404` error, and an entry whose template is for another integration or isn't a case template fails with a `400` error. The request returns that error only when every entry fails.",
     "summary": "Create Linear issues for security findings",
     "request_description": "",
     "request_schema_description": "List of requests to create Linear issues for security findings."
@@ -7632,13 +7744,13 @@
     "request_schema_description": "The request body for searching security findings."
   },
   "AttachServiceNowTicket": {
-    "description": "Attach security findings to a ServiceNow ticket by providing the ServiceNow ticket URL.\nYou can attach up to 100 security findings per ServiceNow ticket. If the ServiceNow ticket is not linked to any case, this operation will create a case for the security findings and link the ServiceNow ticket to the newly created case. Security findings that are already attached to another ServiceNow ticket will be detached from their previous ServiceNow ticket and attached to the specified ServiceNow ticket.",
+    "description": "Attach security findings to a ServiceNow ticket by providing the ServiceNow ticket URL.\nYou can attach up to 100 security findings per ServiceNow ticket. If the ServiceNow ticket is not linked to any case, this operation will create a case for the security findings and link the ServiceNow ticket to the newly created case. Security findings that are already attached to another ServiceNow ticket will be detached from their previous ServiceNow ticket and attached to the specified ServiceNow ticket.\nSet `relationships.integration_template`, `relationships.project`, or both. A request that sets neither fails with a `400` error. A template that doesn't exist or was deleted fails the request with a `404` error, and a template that is for another integration, isn't a case template, or whose ServiceNow instance doesn't hold the ticket fails it with a `400` error.",
     "summary": "Attach security findings to a ServiceNow ticket",
     "request_description": "",
     "request_schema_description": "Request for attaching security findings to a ServiceNow ticket."
   },
   "CreateServiceNowTickets": {
-    "description": "Create ServiceNow tickets for security findings.\nThis operation creates a case in Datadog and a ServiceNow ticket linked to that case for bidirectional sync between Datadog and ServiceNow. You can create up to 50 ServiceNow tickets per request and associate up to 100 security findings per ServiceNow ticket. Security findings that are already attached to another ServiceNow ticket will be detached from their previous ServiceNow ticket and attached to the newly created ServiceNow ticket.",
+    "description": "Create ServiceNow tickets for security findings.\nThis operation creates a case in Datadog and a ServiceNow ticket linked to that case for bidirectional sync between Datadog and ServiceNow. You can create up to 50 ServiceNow tickets per request and associate up to 100 security findings per ServiceNow ticket. Security findings that are already attached to another ServiceNow ticket will be detached from their previous ServiceNow ticket and attached to the newly created ServiceNow ticket.\nEach entry sets `relationships.integration_template`, `relationships.project`, or both. With a template, the ServiceNow ticket is created from the template, otherwise from the project's default ServiceNow integration template. A request with an entry that sets neither fails with a `400` error. An entry whose template doesn't exist or was deleted fails with a `404` error, and an entry whose template is for another integration or isn't a case template fails with a `400` error. The request returns that error only when every entry fails.",
     "summary": "Create ServiceNow tickets for security findings",
     "request_description": "",
     "request_schema_description": "List of requests to create ServiceNow tickets for security findings."
@@ -7680,7 +7792,7 @@
     "summary": "Search remediation groups"
   },
   "GetRemediationGroup": {
-    "description": "Get a remediation group of your organization. A remediation group gathers the security findings that one\nchange fixes, such as updating a package in a repository or upgrading an image.\n\nTo identify the group, use the `id` that the\n[search remediation groups endpoint](https://docs.datadoghq.com/api/latest/security-monitoring/#search-remediation-groups)\nreturns for it.\n\nThe group has the same attributes as in a search, with these differences:\n\n- The group's case is always added to `included`.\n- Its owner lists list up to 100 owners instead of 5.\n- When the group has no open findings left, its counts and its details object cover its auto-closed findings.\n- When the group has no findings left, open or auto-closed, but has a case, it is returned with zero counts.\n  Its details object has zero counts and no `target_version`.\n- When the group has neither findings nor a case, the request returns 404.\n\nThis endpoint requires the `cases_read` permission and one of the permissions listed below.",
+    "description": "Get a remediation group of your organization. A remediation group gathers the security findings that one\nchange fixes, such as updating a package in a repository or upgrading an image.\n\nTo identify the group, use the `id` that the\n[search remediation groups endpoint](https://docs.datadoghq.com/api/latest/security-monitoring/#search-remediation-groups)\nreturns for it.\n\nThe group has the same attributes as in a search, with these differences:\n\n- The group's case is always added to `included`.\n- Its owner lists include up to 100 owners instead of 5.\n- When the group has no open findings left, its counts and its details object cover its auto-closed findings.\n- When the group has no findings left, open or auto-closed, but has a case, it is returned with zero counts.\n  Its details object has zero counts and no `target_version`.\n- When the group has neither findings nor a case, the request returns 404.\n\nThis endpoint requires the `cases_read` permission and one of the permissions listed below.",
     "summary": "Get a remediation group"
   },
   "ListAssetsSBOMs": {
@@ -8068,11 +8180,11 @@
     "summary": "Get signals matching an event"
   },
   "ListSecurityMonitoringRules": {
-    "description": "List rules.",
+    "description": "List the organization's detection rules, default and custom, for the rule types of the\nsecurity products enabled in the organization:\n\n- Cloud SIEM: `log_detection` and `signal_correlation`\n- Cloud Security: `cloud_configuration` and `infrastructure_configuration`\n- Workload Protection: `workload_security`\n- App and API Protection, which includes AI Guard rules: `application_security` and\n  `api_security`\n\nFilter with `query`, for example `type:application_security ai_guard_rule:true` for AI\nGuard detection rules, `source:cloudtrail enabled:true`, or `defaultRule:false` for\ncustom rules. Use a rule's `id` with `GetSecurityMonitoringRule` for its full\ndefinition. Results are paged with `page[size]` and `page[number]`.",
     "summary": "List rules"
   },
   "CreateSecurityMonitoringRule": {
-    "description": "Create a detection rule.",
+    "description": "Create a custom detection rule. A detection rule runs its `queries` over a data source\nand generates a security signal when one of its `cases` matches. `type` picks the rule\nfamily: `log_detection` or `signal_correlation` for Cloud SIEM,\n`application_security` for App and API Protection and AI Guard, `workload_security`\nfor Workload Protection, and `cloud_configuration` for Cloud Security misconfigurations.\n\n`queries[].query` uses the search syntax of the query's data source: log search syntax\nfor `logs`, and span search syntax for `spans` (`app_sec_spans` is deprecated). For\nexample, an AI Guard rule can count\n`@_dd.ai_guard.enabled:1 @ai_guard.action:(DENY OR ABORT)` on `spans`, as the default AI Guard\nrule does, with the tag\n`ai_guard_rule:true`. Each case sets a `condition` over the query names (for example `a > 3`),\na `status` (severity), and `notifications`. Write notifications as handles such as\n`@slack-security-alerts`, `@team-handle`, or `@user@example.com`.\n`regoRule` applies only to custom `cloud_configuration` rules. Blocking actions in\n`cases[].actions` need the App and API Protection write permission.",
     "summary": "Create a detection rule",
     "request_description": "",
     "request_schema_description": "Create a new rule."
@@ -8144,11 +8256,11 @@
     "summary": "Delete an existing rule"
   },
   "GetSecurityMonitoringRule": {
-    "description": "Get a rule's details.",
+    "description": "Get a detection rule's full definition, including its queries, cases, options, and\ntags. Take `rule_id` from `ListSecurityMonitoringRules`, or from\nthe `workflow.rule.id` attribute of a security signal.",
     "summary": "Get a rule's details"
   },
   "UpdateSecurityMonitoringRule": {
-    "description": "Update an existing rule. When updating `cases`, `queries` or `options`, the whole field\nmust be included. For example, when modifying a query all queries must be included.\nDefault rules can only be updated to be enabled, to change notifications, or to update\nthe tags (default tags cannot be removed).",
+    "description": "Update an existing rule. When updating `cases`, `queries` or `options`, the whole field\nmust be included. For example, when modifying a query all queries must be included.\nGet the current definition with `GetSecurityMonitoringRule` first, change it, and send\nthe full field back. `queries[].query`, `cases`, and `notifications` follow the same\nsyntax as in `CreateSecurityMonitoringRule`.\nDefault rules can only be updated to be enabled, to change notifications, or to update\nthe tags (default tags cannot be removed).",
     "summary": "Update an existing rule",
     "request_description": "",
     "request_schema_description": "Update an existing rule."
@@ -8330,7 +8442,7 @@
     "request_schema_description": "Request body for updating multiple attributes of multiple security signals."
   },
   "SearchSecurityMonitoringSignals": {
-    "description": "Returns security signals that match a search query.\nBoth this endpoint and the GET endpoint can be used interchangeably for listing\nsecurity signals.",
+    "description": "Returns security signals that match a search query.\nBoth this endpoint and the GET endpoint can be used interchangeably for listing\nsecurity signals.\n\n`filter.query` uses the same search syntax as the Signals Explorer: free text,\n`key:value` terms (for example `source:cloudtrail`, `env:prod`, or `status:high`), and\n`@`-prefixed attributes such as `@workflow.rule.type:log_detection` or\n`@workflow.triage.state:open`. Combine terms with `AND`, `OR`, and `-`.\nRule tags are copied to the signals a rule generates, so signals from AI Guard\ndetection rules match `ai_guard_rule:true`.\n\n`filter.from` and `filter.to` are ISO 8601 timestamps (date-time values in the SDKs).\nOver raw HTTP, the API also accepts a Unix timestamp in milliseconds or a relative time\nsuch as `now-15m`. SDK callers convert those to a date-time first. Without them, the\nsearch covers the last 15 minutes. With the default `sort` (`timestamp`), the newest signals come\nfirst. `-timestamp` returns the oldest first. To read past the first page, pass\n`meta.page.after` from the response as `page.cursor`. Use a signal's `id` with\n`GetSecurityMonitoringSignal` for its full details.",
     "summary": "Get a list of security signals",
     "request_description": "",
     "request_schema_description": "The request for a security signal list."
@@ -8679,58 +8791,6 @@
   "ListAiPrompts": {
     "description": "Get all AI prompts, including default prompts and custom AI rule prompts for the authenticated organization.",
     "summary": "List AI prompts"
-  },
-  "ListAiCustomRulesets": {
-    "description": "Get all AI custom rulesets for the authenticated organization.",
-    "summary": "List AI custom rulesets"
-  },
-  "CreateAiCustomRuleset": {
-    "description": "Create a new AI custom ruleset for the authenticated organization.",
-    "summary": "Create an AI custom ruleset",
-    "request_description": "",
-    "request_schema_description": "Request body for creating an AI custom ruleset."
-  },
-  "DeleteAiCustomRuleset": {
-    "description": "Delete an AI custom ruleset by name.",
-    "summary": "Delete an AI custom ruleset"
-  },
-  "GetAiCustomRuleset": {
-    "description": "Get an AI custom ruleset by name.",
-    "summary": "Get an AI custom ruleset"
-  },
-  "UpdateAiCustomRuleset": {
-    "description": "Update the description of an existing AI custom ruleset.",
-    "summary": "Update an AI custom ruleset",
-    "request_description": "",
-    "request_schema_description": "Request body for updating an AI custom ruleset."
-  },
-  "CreateAiCustomRule": {
-    "description": "Create a new AI custom rule within a ruleset.",
-    "summary": "Create an AI custom rule",
-    "request_description": "",
-    "request_schema_description": "Request body for creating an AI custom rule."
-  },
-  "DeleteAiCustomRule": {
-    "description": "Delete an AI custom rule by name within a ruleset.",
-    "summary": "Delete an AI custom rule"
-  },
-  "GetAiCustomRule": {
-    "description": "Get an AI custom rule by name within a ruleset.",
-    "summary": "Get an AI custom rule"
-  },
-  "ListAiCustomRuleRevisions": {
-    "description": "Get all revisions for an AI custom rule.",
-    "summary": "List AI custom rule revisions"
-  },
-  "CreateAiCustomRuleRevision": {
-    "description": "Create a new revision for an AI custom rule.",
-    "summary": "Create an AI custom rule revision",
-    "request_description": "",
-    "request_schema_description": "Request body for creating an AI custom rule revision."
-  },
-  "GetAiCustomRuleRevision": {
-    "description": "Get a specific revision of an AI custom rule.",
-    "summary": "Get an AI custom rule revision"
   },
   "ListStaticAnalysisCodegenRulesets": {
     "description": "Get the rulesets relevant for code generation for the authenticated user.",
@@ -9141,10 +9201,10 @@
     "summary": "Poll for test results"
   },
   "GetTestFileDownloadUrl": {
-    "description": "Get a presigned URL to download a file attached to a Synthetic test.\nThe returned URL is temporary and expires after a short period.",
-    "summary": "Get a presigned URL for downloading a test file",
+    "description": "Get a temporary presigned URL to download a file uploaded to a Synthetic test,\nsuch as a file sent in an API test request.\n\nCopy the file's existing `bucketKey` unchanged from the test configuration.\nFor API request files, use `config.request.files[].bucketKey` from\n[Get an API test](https://docs.datadoghq.com/api/latest/synthetics/get-an-api-test/).\n\nThis endpoint does not retrieve screenshots, DOM snapshots, or other files produced during a run.\nDo not pass keys from a run result's `bucket_keys`.\nTo inspect a run's results, use\n[Get a test result](https://docs.datadoghq.com/api/latest/synthetics/get-a-test-result/).",
+    "summary": "Get a download URL for an uploaded file",
     "request_description": "",
-    "request_schema_description": "Request body for getting a presigned download URL for a test file."
+    "request_schema_description": "Request body for getting a presigned download URL for a file uploaded to a Synthetic test."
   },
   "GetTestFileMultipartPresignedUrls": {
     "description": "Get presigned URLs for uploading a file to a Synthetic test using multipart upload.\nReturns the presigned URLs for each part along with the bucket key that references the file.",
@@ -9177,11 +9237,11 @@
     "summary": "Get a test result"
   },
   "ListSyntheticsTestVersions": {
-    "description": "Get the paginated version history for a Synthetic test.",
+    "description": "List retained configuration versions for a Synthetic test, newest first.\nEach item's `attributes` contains `version_number` and `version_payload_created_at`.\nTo fetch a listed configuration, pass its `version_number` to\n**Get a specific version of a test** (`GetSyntheticsTestVersion`) for the same test.\n\nFor older entries, pass `meta.next_last_version_number` as `last_version_number`.\nStop paging when the response contains no entries or the cursor is absent or `null`.\nFor the current configuration, use **Get a test configuration** (`GetTest`).",
     "summary": "Get version history of a test"
   },
   "GetSyntheticsTestVersion": {
-    "description": "Get a specific version of a Synthetic test by its version number.",
+    "description": "Get a specific version of a Synthetic test by its version number.\n\nTo compare saved configurations, fetch each version you want to compare.\nUse the version recorded on the run or the `version_number` returned by\n**Get version history of a test** (`ListSyntheticsTestVersions`) for the same `public_id`.\nIf history does not identify the version you need, stop rather than guessing.\nIf a known version returns `404`, its configuration may no longer be available.\nDo not retry the same lookup or substitute another version.\n\nIf you only need current settings, use **Get a test configuration** (`GetTest`) instead.",
     "summary": "Get a specific version of a test"
   },
   "PatchGlobalVariable": {

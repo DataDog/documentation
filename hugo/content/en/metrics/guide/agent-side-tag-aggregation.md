@@ -154,7 +154,7 @@ The initial Preview release has the following limitations:
 
 - Up to 500 metric names can be configured for Agent-side tag aggregation.
 - Only DogStatsD distribution metrics and DogStatsD count and rate metrics are supported.
-- Managing Agent-side tag aggregation rules through the API is not supported.
+- The Agent-side tag aggregation rules API is in Preview. You can create, list, get, update, and delete rules through the API. For details, see the [tag aggregation rules API reference][12].
 
 When Agent-side tag aggregation rules are configured, Agent Data Plane resource usage may increase by up to 10% CPU and up to 25% resident set size (RSS). These limits are intended to minimize the resource usage impact on the Agent during the Preview.
 
@@ -198,3 +198,4 @@ The `sum` aggregation performed by the Agent preserves results for queries that 
 [8]: https://app.datadoghq.com/metric/catalog
 [10]: https://app.datadoghq.com/metric/settings
 [11]: /agent/configuration/agent-data-plane/
+[12]: /api/latest/metrics/#create-a-tag-aggregation-rule

@@ -77,7 +77,7 @@ pip install -U ddtrace
 pytest --ddtrace
 {{< /code-block >}}
 
-플레임그래프에서 더 많은 정보를 얻기 위해 나머지 APM 통합도 사용하도록 설정하려면 `--ddtrace-patch-all` 옵션을 추가하세요.
+플레임 차트에서 더 많은 정보를 얻기 위해 나머지 APM 통합도 사용하도록 설정하려면 `--ddtrace-patch-all` 옵션을 추가하세요.
 
 {{< code-block lang="shell" >}}
 pytest --ddtrace --ddtrace-patch-all
@@ -279,7 +279,7 @@ API는 테스트 세션, 테스트 모듈, 테스트 모음 및 테스트란 네
 
 테스트가 탐색된 후 파라미터를 설정하려면 `parameters` 필드가 설정되지 않은 경우에도 `TestId` 객체가 고유해야 합니다.
 
-#### 코드 예시 {#code-example}
+#### Code example {#code-example}
 
 ```python
 from ddtrace.ext.test_visibility import api

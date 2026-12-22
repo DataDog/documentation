@@ -1,7 +1,7 @@
 ---
-id: session_replay
 core_product:
 - real user monitoring
-title: セッション リプレイ
+id: session_replay
+title: Session Replay
 ---
-セッションリプレイは、Web サイトやアプリケーションのユーザージャーニーを再現する UX テストの手法です。
+セッションリプレイとは、ウェブサイトやモバイルアプリケーションにおけるユーザーの体験を再現する UX (ユーザーエクスペリエンス) テストの手法です。

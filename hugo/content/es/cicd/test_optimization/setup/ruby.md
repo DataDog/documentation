@@ -170,7 +170,7 @@ Para obtener más información sobre medidas personalizadas, consulte la [Guía 
 
 ## Uso de instrumentación adicional {#using-additional-instrumentation}
 
-Puede ser útil tener información de traza detallada sobre sus pruebas que incluya el tiempo dedicado a realizar operaciones de base de datos u otras llamadas externas, como se ve en el siguiente gráfico de llama:
+Puede ser útil tener información de traza detallada sobre sus pruebas que incluya el tiempo dedicado a realizar operaciones de base de datos u otras llamadas externas, como se ve en el siguiente gráfico de llamas:
 
 {{< img src="continuous_integration/tests/setup/ci-ruby-test-trace-with-redis.png" alt="Prueba de traza con Redis instrumentado" >}}
 
