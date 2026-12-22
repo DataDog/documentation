@@ -14,23 +14,23 @@ further_reading:
 
 The Datadog Agent monitors AMD GPUs with the `amd_gpu` check. The check reads the `amdgpu` kernel driver's sysfs files directly, so it does not require ROCm, `amd-smi`, or the AMD Device Metrics Exporter on the host.
 
-AMD GPU metrics use the same names as NVIDIA GPU metrics wherever the two have the same meaning (for example, `gpu.temperature` or `gpu.power.usage`), so dashboards and monitors work across both vendors. Metrics that only AMD GPUs have, such as XGMI throughput, are listed in [Collected metrics](#collected-metrics).
+AMD GPU metrics use the same names as NVIDIA GPU metrics wherever the two have the same meaning (for example, `gpu.temperature` or `gpu.power.usage`), so dashboards and monitors work across both vendors. Metrics that only AMD GPUs report, such as XGMI throughput, are marked **AMD only** in the [Collected metrics](#collected-metrics) section.
 
 ## Prerequisites
 
-| Component | Minimum version |
+| Component | Requirement |
 |---|---|
-| Datadog Agent | 7.86.0 |
-| [Datadog Operator][1] (Kubernetes) | 1.33.0, for `features.gpu.vendor` |
-| [Datadog Helm chart][5] (Kubernetes) | 3.280.0, for `datadog.gpuMonitoring.vendor` |
+| Datadog Agent | 7.86.0+ |
+| [Datadog Operator][1] (Kubernetes) | 1.33.0+, for `features.gpu.vendor` |
+| [Datadog Helm chart][5] (Kubernetes) | 3.280.0+, for `datadog.gpuMonitoring.vendor` |
 | GPU | AMD Instinct and Radeon GPUs, and other GPUs the `amdgpu` driver supports. See [Driver and kernel support](#driver-and-kernel-support) for the metrics that need an Instinct GPU. |
 | Operating system | Linux |
 
 - The `amdgpu` kernel driver is loaded on the GPU hosts, either the driver included in the Linux kernel or `amdgpu-dkms`. See [Driver and kernel support](#driver-and-kernel-support) for the metrics that depend on the driver version.
-- On Kubernetes, the GPUs are allocated by the [AMD GPU device plugin][2] (`amd.com/gpu`), or through Dynamic Resource Allocation (DRA) with the [AMD GPU DRA driver][3] (`gpu.amd.com`, Agent 7.87.0 or later). For DRA, also follow Step 1 (the CDI mount) and Step 2 (the DRA resource metrics) of [Set Up GPU Monitoring with Dynamic Resource Allocation][4], which apply to AMD GPUs too.
-- For per-process GPU memory (`gpu.process.memory.usage`), the Agent container needs access to the GPU render nodes (`/dev/dri/renderD*`): use the AMD Container Toolkit as the nodes' default container runtime, which grants it from `AMD_VISIBLE_DEVICES`, or otherwise allow the render nodes in the Agent container. Without it, the device metrics are still collected, but per-process memory is incomplete.
+- On Kubernetes, the GPUs are allocated by the [AMD GPU device plugin][2] (`amd.com/gpu`), or through Dynamic Resource Allocation (DRA) with the [AMD GPU DRA driver][3] (`gpu.amd.com`, Agent 7.87.0 or later). For DRA, also follow Step 1 (attribute GPUs to pods) and Step 2 (collect DRA resource metrics) of [Set Up GPU Monitoring with Dynamic Resource Allocation][4], which also apply to AMD GPUs.
+- For per-process GPU memory (`gpu.process.memory.usage`), the Agent container needs access to the GPU render nodes (`/dev/dri/renderD*`). Either use the AMD Container Toolkit as the nodes' default container runtime, which grants access through `AMD_VISIBLE_DEVICES`, or allow the render nodes in the Agent container. Without this access, device metrics are still collected, but per-process memory is incomplete.
 
-On a Linux distribution that packages the GPU firmware separately (for example Ubuntu 26.04 with the kernel's `amdgpu` driver), install the AMD GPU firmware package (`linux-firmware-amd-graphics` on Ubuntu). Without it, the driver fails to initialize the GPU and no metrics are collected.
+On a Linux distribution that packages GPU firmware separately (for example, Ubuntu 26.04 with the kernel's `amdgpu` driver), install the AMD GPU firmware package (`linux-firmware-amd-graphics` on Ubuntu). Without it, the driver fails to initialize the GPU and no metrics are collected.
 
 ## Setup
 
@@ -114,7 +114,7 @@ sudo -u dd-agent -- datadog-agent check amd_gpu
 
 All metrics are tagged with the GPU's `gpu_uuid`, `gpu_device`, and `gpu_vendor:amd`. On Kubernetes, they are also tagged with the pod and container that the GPU is allocated to, while it is allocated.
 
-The **Source** column is the `amdgpu` file under `/sys/class/drm/card<N>/device/`, or the field of its binary `gpu_metrics` table, that each metric comes from. `amd-smi` reads the same files.
+The **Source** column lists the file under `/sys/class/drm/card<N>/device/`, or the field of the device's binary `gpu_metrics` table, that each metric comes from. `amd-smi` reads the same files.
 
 ### Utilization
 
@@ -179,13 +179,20 @@ The ECC counts are summed over the same RAS blocks as the totals of `amd-smi met
 | `gpu.errors.ecc.corrected.total` | `ras/<block>_err_count` (`ce`), or `ras/aca_<block>` | 7.87.0 |
 | `gpu.errors.ecc.deferred.total` | `ras/<block>_err_count` (`de`), or `ras/aca_<block>`. Uncorrectable errors that the hardware deferred by poisoning the data. AMD only. | 7.87.0 |
 
-The ECC totals have no `memory_location` tag, because they are summed over the RAS blocks.
+The ECC totals have no `memory_location` tag because they are summed over the RAS blocks.
 
 ## Driver and kernel support
 
 The metrics read from plain sysfs files (memory, temperature, power, clocks, PCIe link) work on any GPU and driver that expose them, including Radeon GPUs. The ECC metrics need a GPU with RAS support, such as an Instinct GPU.
 
-The other metrics (throttle reasons, XGMI throughput, the PCIe replay, recovery, and NAK counters, and the interval averages of the utilization metrics) come from the `gpu_metrics` table of AMD Instinct MI300 Series and MI350 Series GPUs, and need the Linux 6.19 kernel driver or later, or `amdgpu-dkms` from ROCm 7.2 or later. On other GPUs and with earlier drivers, the utilization metrics fall back to `gpu_busy_percent` and `mem_busy_percent`, and the other metrics are not reported.
+The following metrics come from the `gpu_metrics` table of AMD Instinct MI300 Series and MI350 Series GPUs:
+
+- Throttle reasons
+- XGMI throughput
+- PCIe replay, recovery, and NAK counters
+- Interval averages of the utilization metrics
+
+These metrics need the Linux 6.19 kernel driver or later, or `amdgpu-dkms` from ROCm 7.2 or later. On other GPUs and with earlier drivers, the utilization metrics fall back to `gpu_busy_percent` and `mem_busy_percent`, and the other metrics are not reported.
 
 With the Linux 7.0 kernel driver and later, and with `amdgpu-dkms` 6.19.14, `pp_dpm_sclk` and `pp_dpm_mclk` can mark no clock level while the GPU is under load. Use Agent 7.87.0 or later, which reads the clocks from hwmon, to keep `gpu.clock.speed.graphics` and `gpu.clock.speed.memory` under load.
 
@@ -193,7 +200,7 @@ With the Linux 7.0 kernel driver and later, and with `amdgpu-dkms` 6.19.14, `pp_
 
 On an SR-IOV virtual function (VF), for example in a cloud VM:
 
-- The ECC counts are the host's counts, and are kept across guest driver reloads. So are the PCIe replay, recovery, and NAK counters.
+- The ECC counts and the PCIe replay, recovery, and NAK counters are the host's counts, and they persist across guest driver reloads.
 - A single VF is not in an XGMI hive with other GPUs, so the XGMI metrics are not reported.
 
 ## Further Reading
