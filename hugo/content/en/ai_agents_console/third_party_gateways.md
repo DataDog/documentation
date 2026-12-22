@@ -155,6 +155,7 @@ Requires Kong Gateway 3.16 or later.
      "user-agent",
      "x-claude-code-session-id", "x-claude-code-agent-id", "x-claude-code-request-class",
      "x-codex-turn-metadata", "x-openai-subagent",
+     "x-agent-id", "x-request-id", "x-client-session-id",
      "x-session-id", "x-session-affinity", "session-id", "session_id",
    }
    local headers = {}
@@ -260,7 +261,7 @@ Requires Kong Gateway 3.16 or later.
 
 ## Sessions
 
-Claude Code, Codex, and OpenCode send a session by default. For Pi, set the model's `compat.sendSessionAffinityHeaders` setting to `true` in Pi's `models.json`. For other clients, send an `x-session-id` header (with Cloudflare, a `session_id` key in `cf-aig-metadata`).
+Claude Code, Codex, OpenCode, the Cursor CLI, and the GitHub Copilot CLI send a session by default. For Pi, set the model's `compat.sendSessionAffinityHeaders` setting to `true` in Pi's `models.json`. For other clients, send an `x-session-id` header (with Cloudflare, a `session_id` key in `cf-aig-metadata`).
 
 With Kong, the Pre-Function plugin in step 5 copies these headers, or sets them as OpenTelemetry attributes, so developers change nothing else. On any gateway, when the gateway reports no session of its own, Agent Console uses the span's `gen_ai.conversation.id` or `session.id` attribute as the session, and its `user_agent.original` attribute to identify the coding agent. Kong doesn't log Codex prompts on the OpenAI Responses API route, so Codex traffic through Kong is grouped into sessions with cost, but its turns aren't classified.
 
