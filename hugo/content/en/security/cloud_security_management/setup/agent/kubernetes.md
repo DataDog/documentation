@@ -52,7 +52,7 @@ This deployment provides Agent-based workload context. It is distinct from Agent
             enabled: true
             # Enables scanning of application libraries in addition to OS packages (Agent 7.70+)
             analyzers: ["os", "languages"]
-            # Uncomment the following line on containerd nodes, such as those of Google Kubernetes Engine (GKE) and Amazon Elastic Kubernetes Service (EKS)
+            # Uncomment the following line on containerd nodes, such as GKE and EKS nodes
             # uncompressedLayersSupport: true
 
           # Enables host vulnerability scanning
@@ -134,7 +134,7 @@ This deployment provides Agent-based workload context. It is distinct from Agent
 
    If your DaemonSet mounts the host root at a different path, set `HOST_ROOT` to that mount path in each Agent container.
 
-2. Mount the host root, read-only, in the `agent` container at the `HOST_ROOT` path. The Agent scans the packages of the host there. Agent 7.87 and later also scan container images in place from the container runtime storage under it. If the `agent` container already mounts the host root, skip this step. If the pod already has a `hostPath` volume for `/`, mount that volume instead of adding one.
+2. If the `agent` container already mounts the host root, skip this step. Otherwise, mount the host root, read-only, in the `agent` container at the `HOST_ROOT` path. If the pod already has a `hostPath` volume for `/`, mount that volume instead of adding one. The Agent scans host packages from this path, and Agent 7.87 and later also scan container images in place from the container runtime storage under it.
 
     ```yaml
       # Source: datadog/templates/daemonset.yaml
@@ -160,7 +160,7 @@ This deployment provides Agent-based workload context. It is distinct from Agent
                   path: /
     ```
 
-3. Set `hostPID: true` in the pod spec for Misconfigurations and runtime package prioritization, and add the following `securityContext` to the `agent` container. Agent 7.87 and later use the `SYS_ADMIN` capability to find the directories that a later image layer replaced in containerd images.
+3. Set `hostPID: true` in the pod spec for Misconfigurations and runtime package prioritization, and add the following `securityContext` to the `agent` container. Agent 7.86 and earlier use the `SYS_ADMIN` capability to mount containerd images. Agent 7.87 and later use it to find the directories that a later layer of a containerd image replaced.
 
     ```yaml
       # Source: datadog/templates/daemonset.yaml
@@ -184,7 +184,11 @@ This deployment provides Agent-based workload context. It is distinct from Agent
                   readOnlyRootFilesystem: true
     ```
 
-   Agent 7.86 and earlier export containerd images by default, which fails where containerd discards compressed layers. To scan them through a mount, these versions also need two settings in the `agent` container. Set the `DD_SBOM_CONTAINER_IMAGE_USE_MOUNT` environment variable to `"true"`, and set `appArmorProfile` to `type: Unconfined` in the container's `securityContext`. On CRI-O nodes, they need `DD_SBOM_CONTAINER_IMAGE_OVERLAYFS_DIRECT_SCAN` set to `"true"` in the `agent` container. Agent 7.87 and later ignore `DD_SBOM_CONTAINER_IMAGE_USE_MOUNT` and warn while it is set, and they scan under the default AppArmor profile. After you upgrade, remove the variable and the unconfined profile from the `agent` container.
+   For Agent 7.86 and earlier versions, also configure the `agent` container as follows:
+   - On containerd nodes that discard compressed layers, such as GKE and EKS nodes, the image export of these versions fails. To scan images through a mount instead, set `DD_SBOM_CONTAINER_IMAGE_USE_MOUNT` to `"true"`, and set `appArmorProfile` to `type: Unconfined` in the `securityContext`.
+   - On CRI-O nodes, set `DD_SBOM_CONTAINER_IMAGE_OVERLAYFS_DIRECT_SCAN` to `"true"`. Agent 7.65 to 7.86 scan CRI-O images only with it.
+
+   Agent 7.87 and later ignore `DD_SBOM_CONTAINER_IMAGE_USE_MOUNT`, log a warning while it is set, and scan under the default AppArmor profile. After you upgrade, remove the variable and the unconfined profile.
 
 4. Restart the Agent.
 
@@ -192,7 +196,7 @@ This deployment provides Agent-based workload context. It is distinct from Agent
 
 {{< /tabs >}}
 
-**Note**: On containerd nodes, Agent 7.87 and later need the `SYS_ADMIN` capability to find the directories that a later image layer replaced. The Helm chart grants it by default. With the Datadog Operator, set `features.sbom.containerImage.uncompressedLayersSupport` to `true`, and leave `overlayFSDirectScan` at `false`. See [Packages from replaced directories][13].
+**Note**: On containerd nodes, Agent 7.87 and later need the `SYS_ADMIN` capability to find the directories that a later image layer replaced. Helm chart 3.76.0 and later grant it by default. With the Datadog Operator, set `features.sbom.containerImage.uncompressedLayersSupport` to `true`, and leave `overlayFSDirectScan` at `false`. For more information, see [Packages from replaced directories][13].
 
 **Note**: `enrichment.usage.enabled: true` requires Datadog Agent **7.79.0 or later**. See the [Runtime Package Prioritization](#runtime-package-prioritization) section for requirements.
 

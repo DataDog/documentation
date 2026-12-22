@@ -58,7 +58,7 @@ Use the following instructions to enable Workload Protection.
           containerImage:
             enabled: true
 
-            # Uncomment the following line on containerd nodes, such as those of Google Kubernetes Engine (GKE) and Amazon Elastic Kubernetes Service (EKS)
+            # Uncomment the following line on containerd nodes, such as GKE and EKS nodes
             # uncompressedLayersSupport: true
 
           # Enables Host Vulnerability Management
