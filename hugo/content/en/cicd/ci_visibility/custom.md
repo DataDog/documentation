@@ -20,6 +20,8 @@ further_reading:
 
 If your CI provider is not supported, you can send custom pipelines through HTTP using the [public API endpoint][1]. For more information about how pipeline executions are modeled, see [Pipeline Data Model and Execution Types][2].
 
+Some CI providers send pipelines to this endpoint for you. For example, [Depot CI][23] sends workflow runs, jobs, and steps after you turn on its Datadog CI Visibility setting and add your Datadog API key as a CI secret.
+
 ### Compatibility
 
 | Pipeline Visibility | Platform | Definition |
@@ -201,3 +203,4 @@ The **CI Pipeline List** page shows data for only the default branch of each rep
 [20]: /logs/
 [21]: /continuous_integration/guides/use_ci_jobs_failure_analysis/
 [22]: https://app.datadoghq.com/ci/settings/ci-cd/repositories
+[23]: https://depot.dev/docs/ci/observability/datadog-ci-visibility
