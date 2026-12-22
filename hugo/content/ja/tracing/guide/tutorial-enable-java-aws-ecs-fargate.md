@@ -2,61 +2,60 @@
 further_reading:
 - link: /tracing/trace_collection/library_config/java/
   tag: ドキュメント
-  text: トレーシングライブラリの追加構成オプション
+  text: 追加の SDK 構成オプション
 - link: /tracing/trace_collection/dd_libraries/java/
   tag: ドキュメント
-  text: トレーシングライブラリの詳細設定手順
+  text: 詳細な SDK セットアップ手順
 - link: /tracing/trace_collection/compatibility/java/
   tag: ドキュメント
-  text: 自動インスツルメンテーションのためにサポートされている Java フレームワーク
+  text: 自動インスツルメンテーションでサポートされている Java フレームワーク
 - link: /tracing/trace_collection/custom_instrumentation/java/
   tag: ドキュメント
-  text: トレースとスパンを手動で構成する
+  text: トレースとスパンの手動構成
 - link: https://github.com/DataDog/dd-trace-java
   tag: ソースコード
-  text: トレーシングライブラリオープンソースコードリポジトリ
-title: チュートリアル - Amazon ECS with Fargate 上の Java アプリケーションのトレースを有効にする
+  text: トレーシングライブラリのオープンソースコードリポジトリ
+title: チュートリアル - Amazon ECS on Fargate 上の Java アプリケーションでトレーシングを有効にする
 ---
+## 概要 {#overview}
 
-## 概要
+このチュートリアルでは、AWS Elastic Container Service (ECS) と Fargate を使用するクラスターにインストールされたサンプル Java アプリケーションでトレーシングを有効にする手順を説明します。このシナリオでは、Datadog Agent もクラスターにインストールされています。
 
-このチュートリアルでは、AWS Elastic Container Service (ECS) with Fargate 上のクラスターにインストールされたサンプル Java アプリケーションでトレースを有効にするための手順を説明します。このシナリオでは、Datadog Agent もクラスターにインストールされています。
+ホスト上、コンテナ内、他のクラウドインフラストラクチャ上、または他の言語で記述されたアプリケーションなど、その他のシナリオについては、他の [トレーシング有効化チュートリアル][1] を参照します。これらのチュートリアルのうち、コンテナや EKS を使用するものなど一部では、自動インスツルメンテーションとカスタムインスツルメンテーションの間で Datadog に表示される違いについて順を追って説明しています。このチュートリアルでは、カスタムインスツルメンテーションを全面的に適用した例をすぐに扱います。
 
-ホスト、コンテナ、クラウドインフラストラクチャー、他の言語で書かれたアプリケーションなど、他のシナリオについては、他の[トレース有効化のチュートリアル][1]を参照してください。例えば、コンテナや EKS を使用したチュートリアルの中には、Datadog で見られる自動インスツルメンテーションとカスタムインスツルメンテーションの違いを説明するものがあります。このチュートリアルでは、完全にカスタムインスツルメンテーションされた例までスキップします。
+このチュートリアルでは中級レベルの AWS トピックも使用するため、AWS のネットワークとアプリケーションに関するある程度の知識が必要です。AWS にあまり詳しくなく、Datadog APM セットアップの基本を学習しようとしている場合は、代わりにホストまたはコンテナのチュートリアルのいずれかを使用します。
 
-このチュートリアルでは、中級レベルの AWS トピックも使用しているので、AWS のネットワークとアプリケーションにある程度慣れていることが必要です。もしあなたが AWS にそれほど精通しておらず、Datadog APM のセットアップの基本を学ぼうとしているならば、代わりにホストまたはコンテナのチュートリアルのいずれかを使用してください。
+Java の一般的な包括的なトレーシングセットアップドキュメントについては、[Java アプリケーションのトレーシング][2] を参照します。
 
-Java の一般的なトレース設定ドキュメントについては、[Java アプリケーションのトレース][2]を参照してください。
+### 前提条件 {#prerequisites}
 
-### 前提条件
-
-- Datadog のアカウントと[組織の API キー][3]
+- Datadog アカウントおよび [組織の API キー][3]
 - Git
 - Docker
 - Terraform
 - Amazon ECS
-- イメージをホスティングするための Amazon ECR リポジトリ
-- `AdministratorAccess` 権限を持つ AWS IAM ユーザー。アクセスキーとシークレットアクセスキーを使用して、ローカルの資格情報ファイルにプロファイルを追加する必要があります。詳しくは、[AWS の資格情報ファイルと資格情報プロファイルの使用][20]を参照してください。
+- イメージをホストするための Amazon ECR リポジトリ
+- `AdministratorAccess` 権限を持つ AWS IAM ユーザー。アクセスキーとシークレットアクセスキーを使用して、ローカルの認証情報ファイルにプロファイルを追加する必要があります。詳細については、[Using the AWS credentials file and credential Profiles][20] を参照します。
 
-## サンプルの Java アプリケーションをインストールする
+## サンプル Java アプリケーションのインストール {#install-the-sample-java-application}
 
-このチュートリアルのコードサンプルは、GitHub の [github.com/DataDog/apm-tutorial-java-host][9] にあります。まずは、このリポジトリを複製してください。
+このチュートリアルのコードサンプルは、GitHub の [github.com/DataDog/apm-tutorial-java-host][9] にあります。開始するには、リポジトリをクローンします。
 
 {{< code-block lang="sh" >}}
 git clone https://github.com/DataDog/apm-tutorial-java-host.git
 {{< /code-block >}}
 
-リポジトリには、Docker コンテナ内で動作するようにあらかじめ構成されたマルチサービスの Java アプリが含まれています。コンテナを作成するための `docker-compose` YAML ファイルは `docker` ディレクトリに配置されています。このチュートリアルでは、アプリケーション用のコンテナをビルドする `service-docker-compose-ECS.yaml` ファイルを使用します。
+このリポジトリには、Docker コンテナ内で実行するように事前設定されたマルチサービス Java アプリケーションが含まれています。コンテナを作成するための `docker-compose` YAML ファイルは、`docker` ディレクトリにあります。このチュートリアルでは、アプリケーション用のコンテナをビルドする `service-docker-compose-ECS.yaml` ファイルを使用します。
 
-`notes` と `calendar` の各ディレクトリには、アプリケーションをビルドするための Dockerfile が、Maven と Gradle の 2 つのセットで用意されています。このチュートリアルでは Maven を使用しますが、Gradle に慣れている場合は、ビルドコマンドを変更することで、Maven の代わりに Gradle を使用することができます。
+`notes` および `calendar` の各ディレクトリには、Maven または Gradle を使用してアプリケーションをビルドするための 2 組の Dockerfile があります。このチュートリアルでは Maven ビルドを使用しますが、Gradle に慣れている場合は、ビルドコマンドを適宜変更して代わりに使用することもできます。
 
-サンプルアプリケーションはシンプルなマルチサービスの Java アプリケーションで、2 つの API (`notes` サービスと `calendar` サービス) を備えています。`notes` サービスには、メモリ内 H2 データベースに保存されたノートに対する `GET`、`POST`、`PUT`、`DELETE` のエンドポイントがあります。`calendar` サービスはリクエストを受け、ノートで使用するランダムな日付を返します。両方のアプリケーションには、それぞれ関連する Docker イメージがあり、Amazon ECS に別々のサービスとして、それぞれ独自のタスクとそれぞれのコンテナを持ってデプロイします。ECS は、ビルド後にイメージを公開するアプリケーションイメージのリポジトリである ECR からイメージを取得します。
+このサンプルアプリケーションは、`notes` サービス用と `calendar` サービス用の 2 つの API を持つ、シンプルなマルチサービス Java アプリケーションです。`notes` サービスには、インメモリ H2 データベースに保存されたノート用の `GET`、`POST`、`PUT`、および `DELETE` エンドポイントがあります。`calendar` サービスはリクエストを受け取り、ノートで使用するランダムな日付を返すことができます。両方のアプリケーションにはそれぞれ関連付けられた Docker イメージがあり、それぞれに独自のタスクとコンテナを持つ個別のサービスとして Amazon ECS にデプロイします。ECS は、ビルド後のイメージの公開先となるアプリケーションイメージ用リポジトリである ECR からイメージをプルします。
 
-### ECS の初期設定
+### ECS の初期セットアップ {#initial-ecs-setup}
 
-このアプリケーションでは、AWS プロファイル (ECS クラスターを作成し、ECR から読み取るための正しい権限で構成済み)、AWS リージョン、Amazon ECR リポジトリの追加など、いくつかの初期構成が必要です。
+アプリケーションには、AWS プロファイル (ECS クラスターの作成と ECR からの読み取りに必要な権限が既に設定されているもの)、AWS リージョン、Amazon ECR リポジトリの追加など、いくつかの初期設定が必要です。
 
-`terraform/Fargate/global_constants/variables.tf` を開きます。以下の変数の値を、正しい AWS アカウント情報に置き換えます。
+`terraform/Fargate/global_constants/variables.tf` を開きます。以下の変数値を、正しい AWS アカウント情報に置き換えます: 
 
 ```
 output "aws_profile" {
@@ -75,40 +74,40 @@ output "aws_ecr_repository" {
 }
 ```
 
-### アプリケーションイメージの構築とアップロード
+### アプリケーションイメージのビルドとアップロード {#build-and-upload-the-application-images}
 
-コンテナイメージのレジストリである Amazon ECR に馴染みがない方は、[Amazon ECR を AWS CLI で使う][17]を読むとよいかもしれません。
+コンテナイメージのレジストリである Amazon ECR に慣れていない場合は、[Using Amazon ECR with the AWS CLI][17] を読むと役立ちます。
 
-サンプルプロジェクトの `/docker` ディレクトリで、以下のコマンドを実行します。
+サンプルプロジェクトの `/docker` ディレクトリで、次のコマンドを実行します: 
 
-1. このコマンドでユーザー名とパスワードを入力し、ECR で認証します。
+1. このコマンドでユーザー名とパスワードを指定し、ECR で認証します: 
    {{< code-block lang="sh" >}}
 aws ecr get-login-password --region us-east-1 | docker login --username <YOUR_AWS_USER> --password-stdin <USER_CREDENTIALS>{{< /code-block >}}
 
-2. サンプルアプリの Docker イメージを構築し、プラットフォーム設定を合わせます。
+2. サンプルアプリの Docker イメージをビルドし、プラットフォーム設定を自分の環境に合わせて調整します: 
    {{< code-block lang="sh" >}}
 DOCKER_DEFAULT_PLATFORM=linux/amd64 docker-compose -f service-docker-compose-ECS.yaml build{{< /code-block >}}
 
-3. コンテナに ECR 宛先のタグを付けます。
+3. コンテナに ECR の宛先を示すタグを付けます: 
    {{< code-block lang="sh" >}}
 docker tag docker_notes:latest <ECR_REGISTRY_URL>:notes
 docker tag docker_calendar:latest <ECR_REGISTRY_URL>:calendar{{< /code-block >}}
 
-4. コンテナを ECR レジストリにアップロードします。
+4. コンテナを ECR レジストリにアップロードします: 
    {{< code-block lang="sh" >}}
 docker push <ECR_REGISTRY_URL>:notes
 docker push <ECR_REGISTRY_URL>:calendar{{< /code-block >}}
 
-(トレースを有効にしていない) アプリケーションはコンテナ化され、ECS がプルできるようになります。
+アプリケーション (トレースが無効な状態) がコンテナ化され、ECS からプルできるようになりました。
 
 
-### アプリケーションをデプロイする
+### アプリケーションのデプロイ {#deploy-the-application}
 
-アプリケーションを起動し、トレースせずにいくつかのリクエストを送信します。アプリケーションがどのように動作するかを確認した後、トレーシングライブラリと Datadog Agent を使用してインスツルメントを行います。
+アプリケーションを起動し、トレースなしでいくつかリクエストを送信します。アプリケーションの動作を確認したら、SDK と Datadog Agent を使用してインスツルメンテーションを行います。
 
-まずは、Terraform スクリプトを使用して Amazon ECS にデプロイします。
+まず、Terraform スクリプトを使用して Amazon ECS にデプロイします: 
 
-1. `terraform/Fargate/Uninstrumented` ディレクトリで、以下のコマンドを実行します。
+1. `terraform/Fargate/Uninstrumented` ディレクトリから、次のコマンドを実行します: 
 
    ```sh
    terraform init
@@ -116,11 +115,11 @@ docker push <ECR_REGISTRY_URL>:calendar{{< /code-block >}}
    terraform state show 'aws_alb.application_load_balancer'
    ```
 
-   **注**: `terraform apply` コマンドが CIDR ブロックメッセージを返す場合、IP アドレスを取得するスクリプトはローカルマシンでは動作しませんでした。これを解決するには、`terraform/Fargate/Uninstrumented/security.tf` ファイルで値を手動で設定します。`load_balancer_security_group` の `ingress` ブロック内で、どの `cidr_blocks` 行がコメントアウトされているかを切り替え、コメントアウトされていない例の行をマシンの IP4 アドレスで更新してください。
+   **注**: `terraform apply` コマンドが CIDR ブロックのメッセージを返す場合、IP アドレスを取得するスクリプトがローカルマシンで機能していません。これを修正するには、`terraform/Fargate/Uninstrumented/security.tf` ファイルで値を手動で設定します。`load_balancer_security_group` の `ingress` ブロック内で、どちらの `cidr_blocks` 行をコメントアウトするかを切り替え、コメントを解除した例の行をマシンの IP4 アドレスに更新します。
 
-2. ロードバランサーの DNS 名をメモしておきます。サンプルアプリの API コールでは、そのベースドメインを使用します。インスタンスが起動するまで数分待ちます。
+2. ロードバランサーの DNS 名をメモします。そのベースドメインは、サンプルアプリへの API 呼び出しで使用します。インスタンスが起動するまで数分待ちます。
 
-3. 別のターミナルを開いて、アプリを行使するために API リクエストを送信します。ノートアプリケーションは、同じコンテナで実行されているメモリ内 H2 データベースにデータを保存する REST API です。これにいくつかのコマンドを送信します。
+3. 別のターミナルを開き、API リクエストを送信してアプリを動かします。このメモアプリケーションは、同じコンテナ内で実行されているインメモリ H2 データベースにデータを保存する REST API です。いくつかのコマンドを送信します: 
 
    `curl -X GET 'BASE_DOMAIN:8080/notes'`
    : `[]`
@@ -143,43 +142,43 @@ docker push <ECR_REGISTRY_URL>:calendar{{< /code-block >}}
    `curl -X POST 'BASE_DOMAIN:8080/notes?desc=NewestNote&add_date=y'`
    : `{"id":2,"description":"NewestNote with date 12/02/2022."}`
 
-   このコマンドは `notes` と `calendar` の両方のサービスを呼び出します。
+      このコマンドは、`notes` サービスと `calendar` サービスの両方を呼び出します。
 
-4. アプリケーションの実行を確認したら、以下のコマンドを実行してアプリケーションを停止し、AWS リソースをクリーンアップして、トレースを有効にできるようにします。
+4. アプリケーションが動作していることを確認したら、次のコマンドを実行してアプリケーションを停止し、AWS リソースをクリーンアップして、トレースを有効にできるようにします: 
    {{< code-block lang="sh" >}}
 terraform destroy{{< /code-block >}}
 
-## トレースを有効にする
+## トレースの有効化 {#enable-tracing}
 
-Java アプリケーションが動作するようになったので、トレースを有効にするための構成を行います。
+Java アプリケーションが動作するようになったので、トレースを有効にするように設定します。
 
-1. dockerfile を編集して、アプリケーションがトレースを生成するために必要な Java トレーシングパッケージを追加します。`notes/dockerfile.notes.maven` ファイルを開き、`dd-java-agent` をダウンロードする行のコメントを解除します。
+1. Dockerfile を編集して、アプリケーションがトレースを生成するために必要な Java トレースパッケージを追加します。`notes/dockerfile.notes.maven` ファイルを開き、`dd-java-agent` をダウンロードする行のコメントを解除します: 
 
    ```
    RUN curl -Lo dd-java-agent.jar 'https://dtdg.co/latest-java-tracer'
    ```
 
-2. 同じ `notes/dockerfile.notes.maven` ファイル内で、トレースなしで実行するための `ENTRYPOINT` 行をコメントアウトしてください。次に、トレースを有効にしてアプリケーションを実行する `ENTRYPOINT` 行のコメントを解除します。
+2. 同じ `notes/dockerfile.notes.maven` ファイル内で、トレースなしで実行するための `ENTRYPOINT` 行をコメントアウトします。次に、トレースを有効にしてアプリケーションを実行する `ENTRYPOINT` 行のコメントを解除します: 
 
    ```
    ENTRYPOINT ["java" , "-javaagent:../dd-java-agent.jar", "-Ddd.trace.sample.rate=1", "-jar" , "target/notes-0.0.1-SNAPSHOT.jar"]
    ```
 
-   もう一つのサービスである `calendar` でこのステップを繰り返します。`calendar/dockerfile.calendar.maven` を開き、トレースなしで実行するための `ENTRYPOINT` 行をコメントアウトしてください。次に、トレースを有効にしてアプリケーションを実行する `ENTRYPOINT` 行のコメントを解除します。
+   もう一方のサービス `calendar` でも、この手順を繰り返します。`calendar/dockerfile.calendar.maven` を開き、トレースなしで実行するための `ENTRYPOINT` 行をコメントアウトします。次に、トレースを有効にしてアプリケーションを実行する `ENTRYPOINT` 行のコメントを解除します: 
 
    ```
    ENTRYPOINT ["java", "-javaagent:../dd-java-agent.jar", "-Ddd.trace.sample.rate=1", "-jar" , "target/calendar-0.0.1-SNAPSHOT.jar"]
    ```
 
-   これで、どちらのサービスも自動インスツルメンテーションが行われるようになります。
+   これで、両方のサービスで自動インスツルメンテーションが有効になります。
 
-   <div class="alert alert-danger"><strong>注</strong>: これらのサンプルコマンドのフラグ、特にサンプルレートは、このチュートリアル以外の環境では、必ずしも適切ではありません。実際の環境で何を使うべきかについては、<a href="#tracing-configuration">トレース構成</a>を読んでください。</div>
+   <div class="alert alert-warning">これらのサンプルコマンドのフラグ、特にサンプルレートは、このチュートリアル以外の環境では必ずしも適切とは限りません。実際の環境で使用するものについては、<a href="#tracing-configuration">トレース設定</a>を参照します。</div>
 
-3. 自動インスツルメンテーションは便利ですが、より細かいスパンが欲しい場合もあります。Datadog の Java DD Trace API では、アノテーションやコードを使用してコード内のスパンを指定することができます。コードにアノテーションを追加し、いくつかのサンプルメソッドにトレースします。
+3. 自動インスツルメンテーションは便利ですが、より詳細なスパンが必要になる場合があります。Datadog の Java DD Trace API を使用すると、アノテーションやコードを使用してコード内のスパンを指定できます。いくつかのサンプルメソッドをトレースするために、コードにアノテーションを追加します。
 
-   `/notes/src/main/java/com/datadog/example/notes/NotesHelper.java` を開きます。このサンプルには、コードにカスタムトレースを設定するさまざまな方法を示す、コメントアウトされたコードがすでに含まれています。
+   `/notes/src/main/java/com/datadog/example/notes/NotesHelper.java`を開きます。この例には、コード上でカスタムトレースを設定するさまざまな方法を示す、コメントアウトされたコードが既に含まれています。
 
-4. 手動トレーシングをサポートするためのライブラリをインポートしている行のコメントを解除します。
+4. 手動トレースをサポートするライブラリをインポートする行のコメントを解除します。
 
    ```java
    import datadog.trace.api.Trace;
@@ -193,14 +192,14 @@ Java アプリケーションが動作するようになったので、トレー
    import java.io.StringWriter
    ```
 
-5. 2 つのパブリックプロセスを手動でトレースしている行のコメントを解除します。これらは、`@Trace` アノテーションを使用して、`operationName` や `resourceName` などのアスペクトをトレースで指定することを示しています。
+5. 2つのパブリックプロセスを手動でトレースする行のコメントを解除します。これらは、`@Trace` アノテーションを使用して、トレース内の `operationName` や `resourceName` などの要素を指定する方法を示しています。
    ```java
    @Trace(operationName = "traceMethod1", resourceName = "NotesHelper.doLongRunningProcess")
    // ...
    @Trace(operationName = "traceMethod2", resourceName = "NotesHelper.anotherProcess")
    ```
 
-6. また、アプリケーション内の特定のコードブロックに対して、別のスパンを作成することもできます。スパン内には、サービスやリソース名のタグ、エラー処理タグを追加します。これらのタグは、Datadog の視覚化でスパンとメトリクスを表示するフレームグラフになります。プライベートメソッドを手動でトレースする行のコメントを解除します。
+6. アプリケーション内の特定のコードブロックに対して、個別のスパンを作成することもできます。スパン内に、サービス名とリソース名のタグ、およびエラー処理タグを追加します。これらのタグにより、Datadogの可視化ツールでスパンとメトリクスを表示するフレームチャートが生成されます。プライベートメソッドを手動でトレースする行のコメントを解除します。
 
    ```java
            Tracer tracer = GlobalTracer.get();
@@ -215,7 +214,7 @@ Java アプリケーションが動作するようになったので、トレー
                Thread.sleep(30);
                Log.info("Hello from the custom privateMethod1");
    ```
-   また、エラー時にタグを設定する行も:
+   また、エラーにタグを設定する行のコメントも解除します。
    ```java
         } catch (Exception e) {
             // Set error on span
@@ -232,15 +231,15 @@ Java アプリケーションが動作するようになったので、トレー
         }
    ```
 
-7. `notes/pom.xml` を開き、手動トレースの依存関係を構成する行のコメントを解除して、Maven ビルドを更新します。`dd-trace-api` ライブラリは `@Trace` アノテーションに使用され、`opentracing-util` と `opentracing-api` は手動でスパンを作成するために使用されます。
+7. `notes/pom.xml`を開き、手動トレース用の依存関係を設定する行のコメントを解除して、Mavenビルドを更新します。`dd-trace-api` ライブラリは `@Trace` アノテーションに使用され、`opentracing-util` と `opentracing-api` は手動でのスパン作成に使用されます。
 
-8. Datadog Agent を `notes` と `calendar` の各タスク定義に追加します。Agent はどこかにインストールするのではなく、各 AWS タスクの横にあるコンテナ内に追加してください。`terraform/Fargate/Instrumented/main.tf` を開き、このサンプルには ECS Fargate 上で Datadog Agent を実行しトレースを収集するために必要な基本構成が既にあることが確認できます。つまり、ECS Fargate を有効にし APM を有効にする API キー (次のステップで構成する) です。この定義は、`notes` タスクと `calendar` タスクの両方で提供されています。
+8. どこかにインストールするのではなく、各 AWS タスクの横にあるコンテナに Agent を追加する形で、`notes` と `calendar` の各タスク定義に Datadog Agent を追加します。`terraform/Fargate/Instrumented/main.tf`を開くと、このサンプルには ECS Fargate で Datadog Agent を実行してトレースを収集するために必要な基本設定(API キー(次のステップで設定します)、ECS Fargate の有効化、APM の有効化)が既に含まれていることがわかります。定義は`notes`タスクと`calendar`タスクの両方で提供されています。
 
-9. API キー変数に値を指定します。`terraform/Fargate/global_constants/variables.tf` を開き、`output "datadog_api_key"` セクションのコメントを解除し、組織の Datadog API キーを提供します。
+9. API キー変数に値を指定します。`terraform/Fargate/global_constants/variables.tf`を開いて `output "datadog_api_key"` セクションのコメントを解除し、組織の Datadog API キーを指定します。
 
-10. 異なるバージョンやデプロイ環境間でトレースされたサービスを識別する[統合サービスタグ][10]により、Datadog 内で相関が取れるようになり、検索やフィルターに利用できるようになります。統合サービスタグ付けに使用する環境変数は、`DD_SERVICE`、`DD_ENV`、`DD_VERSION` の 3 つです。ECS 上にデプロイされたアプリケーションの場合、これらの環境変数はコンテナのタスク定義内で設定されます。
+10. [Universal Service Tags][10] は、異なるバージョンやデプロイ環境にわたるトレース対象のサービスを識別し、Datadog 内での関連付けや検索、フィルタリングを可能にします。Unified Service Tagging に使用される 3 つの環境変数は、`DD_SERVICE`、`DD_ENV`、`DD_VERSION` です。ECS にデプロイされたアプリケーションでは、これらの環境変数をコンテナのタスク定義内で設定します。
 
-    このチュートリアルでは、`/terraform/Fargate/Instrumented/main.tf` ファイルに、ノートとカレンダーアプリケーションのためのこれらの環境変数がすでに定義されています。例えば `notes` の場合:
+    このチュートリアルでは、`/terraform/Fargate/Instrumented/main.tf` ファイルに notes アプリケーションと calendar アプリケーション用の環境変数が既に定義されています。例えば、`notes` の場合は次のとおりです。
 
     ```yaml
     ...
@@ -281,7 +280,7 @@ Java アプリケーションが動作するようになったので、トレー
        },
        ...
     ```
-    そして `calendar` の場合:
+    And for `calendar`:
 
     ```yaml
      ...
@@ -310,19 +309,19 @@ Java アプリケーションが動作するようになったので、トレー
       ...
      ```
 
-    また、同じユニバーサルサービスタグの `service`、`env`、`version` の値に対する Docker ラベルが設定されていることがわかります。これにより、アプリケーションを起動したら Docker メトリクスを取得することもできます。
+    You can also see that Docker labels for the same Universal Service Tags `service`, `env`, and `version` values are set. This allows you also to get Docker metrics once your application is running.
 
-### トレーシングのコンフィギュレーション
+### トレース設定{#tracing-configuration}
 
-Java トレーシングライブラリは、Java のビルトイン Agent とモニタリングのサポートを利用します。Dockerfile のフラグ `-javaagent:../dd-java-agent.jar` は、JVM が Java Agent として実行できるように、Java トレーシングライブラリをどこで見つけるかを指示します。Java Agent については、[https://www.baeldung.com/java-instrumentation][7] で詳しく説明されています。
+Java SDK は、Java の組み込みエージェントおよび監視サポートを使用します。Dockerfile 内の `-javaagent:../dd-java-agent.jar` フラグは、Java SDK を Java Agent として実行できるように、その場所を JVM に伝えます。Java Agent の詳細については、[https://www.baeldung.com/java-instrumentation][7] を参照します。
 
-`dd.trace.sample.rate` フラグは、このアプリケーションのサンプルレートを設定します。Dockerfile の ENTRYPOINT コマンドでは、この値を `1` に設定しています。これは、全てのサービスリクエストの 100% が、分析と表示のために Datadog のバックエンドに送信されることを意味します。低容量のテストアプリケーションの場合、これは問題ありません。実稼働時や大量のデータを扱う環境では、このようなことはしないでください。代わりに、リクエストの一部をサンプリングします。例えば、`-Ddd.trace.sample.rate=0.1` とすると、リクエストの 10% 分のトレースが Datadog に送信されます。[トレース構成設定][14]と[サンプリング機構][15]について詳しくお読みください。
+`dd.trace.sample.rate` フラグは、このアプリケーションのサンプルレートを設定します。Dockerfile の ENTRYPOINT コマンドはその値を `1` に設定し、すべてのサービスリクエストの 100% を分析と表示のために Datadog バックエンドに送信します。低トラフィックのテストアプリケーションであれば、これで問題ありません。本番環境や高トラフィックの環境では、非常に大量のデータが発生するため、これを行わないでください。代わりに、リクエストの一部をサンプリングします。0 から 1 の間の値を選択します。例えば、`-Ddd.trace.sample.rate=0.1` はリクエストの 10% のトレースを Datadog に送信します。[トレーシング設定][14]と[サンプリングメカニズム][15]の詳細を参照します。
 
-このコマンドのサンプリングレートフラグは `-jar` フラグの前に表示されていることに注意してください。これは、このフラグがアプリケーションではなく、Java Virtual Machine のパラメーターだからです。アプリケーションに Java Agent を追加するときは、このフラグを正しい場所に指定するようにしてください。
+コマンド内では、サンプリングレートのフラグが `-jar` フラグの _前_ にあることに注意してください。これはアプリケーションではなく、Java仮想マシンのパラメーターであるためです。Javaエージェントをアプリケーションに追加する際は、必ず正しい場所にフラグを指定してください。
 
-### アプリケーションイメージの再構築とアップロード
+### アプリケーションイメージの再ビルドとアップロード{#rebuild-and-upload-the-application-image}
 
-[前と同じ手順](#build-and-upload-the-application-images)で、トレースを有効にしてイメージを再構築します。
+[以前と同じ手順](#build-and-upload-the-application-images)で、トレーシングを有効にしたイメージを再ビルドします: 
 {{< code-block lang="sh" >}}
 aws ecr get-login-password --region us-east-1 | docker login --username <YOUR_AWS_USER> --password-stdin <USER_CREDENTIALS>
 DOCKER_DEFAULT_PLATFORM=linux/amd64 docker-compose -f service-docker-compose-ECS.yaml build
@@ -331,13 +330,13 @@ docker tag docker_calendar:latest <ECR_REGISTRY_URL>:calendar
 docker push <ECR_REGISTRY_URL>:notes
 docker push <ECR_REGISTRY_URL>:calendar{{< /code-block >}}
 
-トレースを有効にしたマルチサービスアプリケーションはコンテナ化され、ECS がプルできるようになります。
+トレーシングが有効なマルチサービスアプリケーションがコンテナ化され、ECSからプルできるようになりました。
 
-## トレースを見るためにアプリを起動する
+## アプリを起動してトレースを確認{#launch-the-app-to-see-traces}
 
-アプリケーションを再デプロイし、API を実行します。
+アプリケーションを再デプロイし、API を呼び出します: 
 
-1. [先ほどと同じ terraform コマンド](#deploy-the-application)を使って、Amazon ECS にアプリケーションを再デプロイしてください。ただし、インスツルメンテーション版のコンフィギュレーションファイルを使います。`terraform/Fargate/Instrumented` ディレクトリから、以下のコマンドを実行します。
+1. [以前と同じ terraform コマンド](#deploy-the-application)を使用し、インスツルメンテーションを追加した設定ファイルでアプリケーションを Amazon ECS に再デプロイします。`terraform/Fargate/Instrumented` ディレクトリから、次のコマンドを実行します: 
 
    ```sh
    terraform init
@@ -345,9 +344,9 @@ docker push <ECR_REGISTRY_URL>:calendar{{< /code-block >}}
    terraform state show 'aws_alb.application_load_balancer'
    ```
 
-2. ロードバランサーの DNS 名をメモしておきます。サンプルアプリの API コールでは、そのベースドメインを使用します。
+2. ロードバランサーの DNS 名を控えます。そのベースドメインは、サンプルアプリへのAPI呼び出しで使用します。
 
-3. インスタンスが起動するまで数分待ちます。アプリケーション用のコンテナが準備できたことを確認するため、数分間待ちます。いくつかの curl コマンドを実行して、インスツルメンテーションされたアプリを実行します。
+3. インスタンスが起動するまで数分待ちます。アプリケーションのコンテナの準備が完了するまで数分待ちます。curl コマンドをいくつか実行して、インスツルメンテーションを追加したアプリを操作します: 
 
    `curl -X GET 'BASE_DOMAIN:8080/notes'`
    : `[]`
@@ -369,48 +368,48 @@ docker push <ECR_REGISTRY_URL>:calendar{{< /code-block >}}
 
    `curl -X POST 'BASE_DOMAIN:8080/notes?desc=NewestNote&add_date=y'`
    : `{"id":2,"description":"NewestNote with date 12/02/2022."}`
-   : このコマンドは `notes` と `calendar` の両方のサービスを呼び出します。
+   : このコマンドは、`notes` サービスと `calendar` サービスの両方を呼び出します。
 
-4. しばらく待って、Datadog の [**APM > Traces**][11] にアクセスすると、API 呼び出しに対応するトレースの一覧が表示されます。
+4. 少し待ってから、Datadog の [{{< ui >}}APM{{< /ui >}} > {{< ui >}}Traces{{< /ui >}}][11] に移動すると、API 呼び出しに対応するトレースのリストが表示されます: 
 
-   {{< img src="tracing/guide/tutorials/tutorial-java-container-traces2.png" alt="APM トレースエクスプローラーのサンプルアプリのトレース" style="width:100%;" >}}
+   {{< img src="tracing/guide/tutorials/tutorial-java-container-traces2.png" alt="APM Trace Explorer に表示されたサンプルアプリのトレース" style="width:100%;" >}}
 
-   `h2` はこのチュートリアルのために埋め込まれたメモリ内データベースで、`notes` は Spring Boot アプリケーションです。トレースリストには、すべてのスパン、いつ開始したか、どのリソースがスパンで追跡されたか、どれくらいの時間がかかったか、が表示されます。
+   `h2` はこのチュートリアル用の組み込みインメモリデータベースであり、`notes` は Spring Boot アプリケーションです。トレースリストには、すべてのスパン、開始時刻、スパンで追跡されたリソース、および所要時間が表示されます。
 
-もし、数分待ってもトレースが表示されない場合は、Traces Search フィールドのフィルターをクリアしてください (使用していない `ENV` などの環境変数にフィルターをかけている場合があります)。
+数分経ってもトレースが表示されない場合は、[Traces Search](トレース検索) フィールドのフィルターをクリアします(使用していない `ENV` などの環境変数でフィルタリングされている場合があります)。
 
-### トレースの検証
+### トレースを確認する{#examine-a-trace}
 
-Traces ページで、`POST /notes` トレースをクリックすると、各スパンにかかった時間や、あるスパンが完了する前に他のスパンが発生したことを示すフレームグラフが表示されます。グラフの上部にあるバーは、前の画面で選択したスパンです (この場合、ノートアプリケーションへの最初のエントリポイントです)。
+[Traces](トレース) ページで `POST /notes` トレースをクリックすると、各スパンの所要時間と、そのスパンの完了前に発生した他のスパンを示すフレームチャートが表示されます。グラフの上部にあるバーは、前の画面で選択したスパンです（この場合は、ノートアプリケーションへの最初のエントリポイント）。
 
-バーの幅は、それが完了するまでにかかった時間を示します。低い深さのバーは、高い深さのバーの寿命の間に完了するスパンを表します。
+バーの幅は、完了までにかかった時間を示しています。下の階層にあるバーは、上の階層にあるバーの存続期間中に完了するスパンを表しています。
 
-トレースエクスプローラーで、`GET` リクエストの 1 つをクリックすると、次のようなフレームグラフが表示されます。
+[Trace Explorer](トレースエクスプローラー) で `GET` リクエストのいずれかをクリックすると、次のようなフレームチャートが表示されます: 
 
-{{< img src="tracing/guide/tutorials/tutorial-java-container-custom-flame.png" alt="カスタムインスツルメンテーションを用いた GET トレースのフレームグラフ。" style="width:100%;" >}}
+{{< img src="tracing/guide/tutorials/tutorial-java-container-custom-flame.png" alt="カスタムインスツルメンテーションを使用した GET トレースのフレームチャート。" style="width:100%;" >}}
 
-手動でスパンを作成した `privateMethod` は、他のコールとは別のブロックとして表示され、別の色でハイライトされています。`@Trace` アノテーションを使用した他のメソッドは、`GET` リクエスト (`notes` アプリケーション) と同じサービス、同じ色で表示されます。カスタムインスツルメンテーションは、ハイライトして監視する必要があるコードの重要な部分がある場合に有効です。
+手動スパンを作成した`privateMethod`は、他の呼び出しとは別のブロックとして表示され、異なる色で強調表示されます。`@Trace`アノテーションを使用した他のメソッドは、`notes`アプリケーションである`GET`リクエストと同じサービスおよび色で表示されます。カスタムインスツルメンテーションは、コードの重要な部分を強調表示して監視する必要がある場合に役立ちます。
 
-詳しくは、[カスタムインストルメンテーション][12]をご覧ください。
+詳細については、[カスタムインスツルメンテーション][12]を参照します。
 
-単一のサービスをトレースすることは素晴らしいスタートです。しかし、トレースの本当の価値は、リクエストがサービスを通じてどのように流れているかを見ることです。これを_分散型トレーシング_と呼びます。最後の API コール (ノートに日付を追加したコール) のトレースをクリックすると、2 つのサービス間の分散型トレースを見ることができます。
+単一のサービスのトレースは良い出発点ですが、トレースの真の価値は、リクエストがサービス間をどのように流れるかを確認できることにあります。これは_分散トレーシング_と呼ばれます。ノートに日付を追加した最後の API 呼び出しのトレースをクリックして、2 つのサービス間の分散トレースを確認します: 
 
-{{< img src="tracing/guide/tutorials/tutorial-java-container-distributed.png" alt="分散型トレーシングのフレームグラフ。" style="width:100%;" >}}
+{{< img src="tracing/guide/tutorials/tutorial-java-container-distributed.png" alt="分散トレースのフレームチャート" style="width:100%;" >}}
 
-`notes` アプリケーションでは何も変更していないことに注意してください。Datadog は `notes` から `calendar` への HTTP コールに使用される `okHttp` ライブラリと、`notes` と `calendar` の HTTP リクエストをリッスンするために使用する Jetty ライブラリの両方を自動的にインスツルメントします。これにより、トレース情報を 1 つのアプリケーションから他のアプリケーションに渡すことができ、分散型トレースをキャプチャすることができます。
+`notes`アプリケーションには何も変更を加えていないことに注意してください。Datadog は、`notes` から `calendar` への HTTP 呼び出しに使用する `okHttp` ライブラリと、`notes` および `calendar` で HTTP リクエストを待ち受けるために使用する Jetty ライブラリの両方を自動的にインスツルメントします。これにより、トレース情報が一方のアプリケーションからもう一方のアプリケーションに渡され、分散トレースがキャプチャされます。
 
-確認が終わったら、すべてのリソースをクリーンアップし、デプロイを削除してください。
+確認が終わったら、すべてのリソースをクリーンアップし、デプロイメントを削除します: 
 
 ```sh
 aws ecs delete-service --cluster apm-tutorial-ec2-java --service datadog-agent --profile <PROFILE> --region <REGION>
 terraform destroy
 ```
 
-## トラブルシューティング
+## トラブルシューティング{#troubleshooting}
 
-もし、期待通りのトレースが受信できない場合は、Java トレーサーのでデバッグモードを設定してください。詳しくは[デバッグモードの有効化][13]を読んでください。
+トレースを期待どおりに受信できない場合は、Java トレーサーのデバッグモードを設定します。詳細は、[デバッグモードを有効にする][13] を参照します。
 
-## 参考資料
+## 関連情報{#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 

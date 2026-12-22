@@ -3,6 +3,8 @@
   Looking for the header nav? see website-modules
 */}}
 
+{{ partialCached "nav/check-old-menu-path.html" . }}
+
 {{ $dot := . }}
 {{ $ctx := . }}
 {{ $menu := .Site.Menus.main }}

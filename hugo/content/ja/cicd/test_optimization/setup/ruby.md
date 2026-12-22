@@ -48,7 +48,7 @@ type: multi-code-lang
 
 ## レポート方法の設定 {#configuring-reporting-method}
 
-テスト結果を Datadog にレポートするには、`datadog-ci` gem を設定する必要があります:
+Datadog にテスト結果を報告するには、`datadog-ci` gem を設定する必要があります。
 
 {{< tabs >}}
 {{% tab "自動インスツルメンテーションをサポートする CI プロバイダー" %}}
@@ -70,12 +70,12 @@ type: multi-code-lang
 ## 手動インスツルメンテーション {#manual-instrumentation}
 
 <div class="alert alert-info">
-このセクションは、CI プロバイダーが自動インスツルメンテーションをサポートしていない場合に<strong>のみ必要</strong>です。上記の <a href="#configuring-reporting-method">レポート方法の設定</a> セクションで <strong>自動インスツルメンテーションをサポートする CI プロバイダー</strong> を選択した場合は、このセクションをスキップして <a href="#configuration-settings">構成設定</a> に進みます。
+このセクションは、お使いの CI プロバイダーが自動インスツルメンテーションをサポートしていない場合に<strong>のみ必要</strong>です。上記の <a href="#configuring-reporting-method">レポート方法の設定</a>セクションで <strong>自動インスツルメンテーションをサポートする CI プロバイダー</strong>を選択した場合は、このセクションをスキップして <a href="#configuration-settings">構成設定</a>に進みます。
 </div>
 
-CI プロバイダーが自動インスツルメンテーションをサポートしていない場合 (例えば、{{< ui >}}Cloud CI provider (Agentless){{< /ui >}} または {{< ui >}}On-Premises CI Provider (Datadog Agent){{< /ui >}} を選択した場合)、以下の手順に従ってライブラリをインストールし、テストを手動でインスツルメントします。
+お使いの CI プロバイダーが自動インスツルメンテーションをサポートしていない場合 (例えば、{{< ui >}}Cloud CI provider (Agentless){{< /ui >}} または {{< ui >}}On-Premises CI Provider (Datadog Agent){{< /ui >}} を選択した場合)、以下の手順に従ってライブラリをインストールし、手動でテストをインスツルメントします。
 
-1. [Ruby テスト最適化 gem][10] を Gemfile に追加します:
+1. [Ruby テスト最適化 gem][10] を Gemfile に追加します。
 
 {{< code-block lang="ruby" filename="Gemfile" >}}
 gem "datadog-ci", "~> 1.0", group: :test
@@ -97,19 +97,19 @@ gem "datadog-ci", "~> 1.0", group: :test
 
 ## 構成設定 {#configuration-settings}
 
-Test Optimization ライブラリを構成するには、テストプロセスを開始する前に以下の環境変数を設定します。並列テストランナーの場合は、すべてのワーカーが継承できるように親プロセスで設定します。
+Test Optimization ライブラリを構成するには、テストプロセスを開始する前に以下の環境変数を設定します。並列テストランナーの場合は、すべてのワーカーが継承するように親プロセスで設定します。
 
 `DD_CIVISIBILITY_ENABLED=true`(必須)
 : Test Optimization を有効にします。<br/>
 **デフォルト**: `false`
 
-`DD_ENV` (オプション)
+`DD_ENV` (任意)
 : テストが実行されている環境の名前。<br/>
 **デフォルト**: `(empty)`<br/>
 **例**: `local`、`ci`
 
-`DD_SERVICE` (オプション)
-: テスト対象のサービスまたはライブラリの名前。<br/>
+`DD_SERVICE` (任意)
+: テスト対象のサービスまたはライブラリの名前です。<br/>
 **デフォルト**: リポジトリ名<br/>
 **例**: `my-ruby-app`
 
@@ -118,29 +118,29 @@ Test Optimization ライブラリを構成するには、テストプロセス�
 **デフォルト**: `false`
 
 `DD_API_KEY` (エージェントレスモードで必須)
-: テスト結果のアップロードを認証するために使用する Datadog API キーです。この変数はエージェントレスモードを有効にしません。<br/>
+: テスト結果のアップロードの認証に使用する Datadog API キーです。この変数はエージェントレスモードを有効にしません。<br/>
 **デフォルト**: `(empty)`
 
-`DD_SITE` (エージェントレスモードではオプション)
-: テスト結果のアップロード先となる [Datadog サイト][11] です。US1 以外のサイトを使用する場合は、この設定を行います。<br/>
+`DD_SITE` (エージェントレスモードでは任意)
+: テスト結果のアップロード先となる [Datadog サイト][11] です。US1 以外のサイトを使用する場合にこの設定を行います。<br/>
 **デフォルト**: `datadoghq.com`
 
 `DD_TRACE_AGENT_URL` (Datadog Agent を使用する場合のみ)
-: トレース収集用の Datadog Agent URL です (形式: `http://hostname:port`)。<br/>
+: トレース収集用の Datadog Agent URL です。形式は `http://hostname:port` です。<br/>
 **デフォルト**: `http://127.0.0.1:8126`
 
-`DD_TEST_SESSION_NAME` (オプション)
-: `unit-tests`、`integration-tests`、`smoke-tests` などのテストグループを識別します。<br/>
-**デフォルト**: CI ジョブ名とテストコマンド、または CI ジョブ名が利用できない場合はテストコマンドです。<br/>
+`DD_TEST_SESSION_NAME` (任意)
+: `unit-tests`、`integration-tests`、または `smoke-tests` などのテストグループを識別します。<br/>
+**デフォルト**: CI ジョブ名とテストコマンド、または CI ジョブ名が利用できない場合はテストコマンド。<br/>
 **例**: `unit-tests`、`integration-tests`、`smoke-tests`
 
-その他の [Datadog Tracer の設定][5] オプションもすべて使用できます。
+他のすべての [Datadog Tracer の設定][5] オプションも使用できます。
 
-追加のテスト最適化機能には、それぞれのページに記載されている独自の構成オプションがあります。
+追加の Test Optimization 機能には、それぞれのページに記載されている独自の設定オプションがあります。
 
 ## テストへのカスタムタグの追加 {#adding-custom-tags-to-tests}
 
-現在アクティブなテストを使用して、テストにカスタムタグを追加できます:
+現在アクティブなテストを使用して、テストにカスタムタグを追加できます。
 
 ```ruby
 require "datadog/ci"
@@ -151,11 +151,11 @@ Datadog::CI.active_test&.set_tag("test_owner", "my_team")
 # ...
 ```
 
-これらのタグのフィルターや`group by`フィールドを作成するには、まずファセットを作成する必要があります。タグの追加について詳しくは、Ruby カスタムインスツルメンテーションドキュメントの [タグの追加][2] セクションを参照してください。
+これらのタグのフィルターや`group by`フィールドを作成するには、まずファセットを作成する必要があります。タグの追加の詳細については、Ruby のカスタムインスツルメンテーションに関するドキュメントの [タグの追加][2] セクションを参照してください。
 
 ## テストへのカスタムメジャーの追加 {#adding-custom-measures-to-tests}
 
-タグと同様に、現在アクティブなテストを使用して、テストにカスタムメジャーを追加できます:
+タグと同様に、現在アクティブなテストを使用して、テストにカスタムメジャーを追加できます。
 
 ```ruby
 require "datadog/ci"
@@ -166,15 +166,15 @@ Datadog::CI.active_test&.set_metric("memory_allocations", 16)
 # ...
 ```
 
-カスタムメジャーについて詳しくは、[カスタムメジャーの追加ガイド][3]を参照してください。
+カスタムメジャーの詳細については、[カスタムメジャーの追加ガイド][3] を参照してください。
 
 ## 追加のインスツルメンテーションの使用 {#using-additional-instrumentation}
 
-次のフレームグラフに示すように、データベース操作やその他の外部呼び出しに費やされた時間を含む、テストの詳細なトレース情報があると便利です:
+次のフレームチャートに見られるように、データベース操作やその他の外部呼び出しに費やされた時間を含む、テストに関する詳細なトレース情報があると便利です。
 
-{{< img src="continuous_integration/tests/setup/ci-ruby-test-trace-with-redis.png" alt="Redisの計測を含むテストトレース" >}}
+{{< img src="continuous_integration/tests/setup/ci-ruby-test-trace-with-redis.png" alt="Redis がインスツルメントされたテストトレース" >}}
 
-`test_helper/spec_helper` に次の行を追加すると、自動 APM インスツルメンテーションを有効にできます:
+`test_helper/spec_helper` に次の行を追加することで、自動 APM インスツルメンテーションを有効にできます。
 
 ```ruby
 require "datadog/auto_instrument" if ENV["DD_ENV"] == "ci"
@@ -182,18 +182,18 @@ require "datadog/auto_instrument" if ENV["DD_ENV"] == "ci"
 
 **注**: CI モードでは、これらのトレースは Test Optimization に送信され、Datadog APM には**表示されません**。
 
-利用可能なインスツルメンテーションメソッドの全リストについては、[トレースのドキュメント][6]を参照してください。
+利用可能なインスツルメンテーションメソッドの全リストについては、[トレースに関するドキュメント][6] を参照してください。
 
 ## Git メタデータの収集 {#collecting-git-metadata}
 
 {{% ci-git-metadata %}}
 
-## サポートされていないテストフレームワークでライブラリのパブリック API を使用する {#using-librarys-public-api-for-unsupported-test-frameworks}
+## サポートされていないテストフレームワークでのライブラリのパブリック API の使用 {#using-librarys-public-api-for-unsupported-test-frameworks}
 
-RSpec、Minitest、Cucumber を使用している場合は、Test Optimization がこれらを自動的にインスツルメントしてテスト結果を Datadog に送信するため、**手動テスト API を使用しないでください**。手動テスト API は、すでにサポートされているテストフレームワークとは**互換性がありません**。
+RSpec、Minitest、または Cucumber を使用している場合は、Test Optimization がそれらを自動的にインスツルメントしてテスト結果を Datadog に送信するため、**手動テスト API を使用しないでください**。手動テスト API は、すでにサポートされているテストフレームワークとは**互換性がありません**。
 
-手動テスト API は、サポートされていないテストフレームワークを使用している場合、または別のテストメカニズムがある場合にのみ使用します。
-パブリック API の完全なドキュメントは、[YARD サイト][8]で参照できます。
+手動テスト API は、サポートされていないテストフレームワークを使用している場合や、別のテストメカニズムがある場合にのみ使用してください。
+パブリック API の完全なドキュメントは、[YARD サイト][8] で確認できます。
 
 ### ドメインモデル {#domain-model}
 
@@ -206,14 +206,14 @@ RSpec、Minitest、Cucumber を使用している場合は、Test Optimization �
 テストセッションを開始するには、`Datadog::CI.start_test_session` を呼び出し、Datadog サービスとタグ (使用しているテストフレームワーク
 など) を渡します。
 
-すべてのテストが終了したら、`Datadog::CI::TestSession#finish` を呼び出してセッションを終了し、セッションの
+すべてのテストが終了したら、`Datadog::CI::TestSession#finish` を呼び出してセッションを閉じ、セッションの
 バックエンドまでトレースします。
 
 #### テストモジュール {#test-module}
 
 テストモジュールは、セッション内のより小さな作業単位を表します。
 サポートされているテストフレームワークの場合、テストモジュールは常にテストセッションと同じです。
-ユースケースによっては、コンポーネント化されたアプリケーションのパッケージが該当する場合があります。
+このユースケースでは、コンポーネント化されたアプリケーションのパッケージが該当する場合があります。
 
 テストモジュールを開始するには、`Datadog::CI.start_test_module` を呼び出し、モジュール名を渡します。
 
@@ -222,7 +222,7 @@ RSpec、Minitest、Cucumber を使用している場合は、Test Optimization �
 #### テストスイート {#test-suite}
 
 テストスイートは、類似した機能をテストする一連のテストで構成されます。
-1つのスイートは通常、テストが定義されている1つのファイルに対応します。
+通常、1つのスイートは、テストが定義されている1つのファイルに対応します。
 
 `Datadog::CI#start_test_suite` を呼び出し、テストスイートの名前を渡してテストスイートを作成します。
 
@@ -239,7 +239,7 @@ RSpec、Minitest、Cucumber を使用している場合は、Test Optimization �
 
 ### コード例 {#code-example}
 
-以下のコードは、API の使用例を示しています。
+次のコードは、API(アプリケーションプログラミングインターフェース) の使用例を示します: 
 
 ```ruby
 require "datadog/ci"
@@ -287,7 +287,7 @@ Datadog::CI.active_test_session&.finish
 
 ### テストセッション名 `DD_TEST_SESSION_NAME` {#test-session-name-dd-test-session-name}
 
-テストセッションの名前と関連するテストグループを定義するには、`DD_TEST_SESSION_NAME` を使用します。このタグの値の例は次のとおりです。
+テストセッションの名前と関連するテストグループを定義するには、`DD_TEST_SESSION_NAME` を使用します。このタグの値の例は次のとおりです: 
 
 -   `unit-tests`
 -   `integration-tests`
@@ -296,17 +296,17 @@ Datadog::CI.active_test_session&.finish
 -   `ui-tests`
 -   `backend-tests`
 
-`DD_TEST_SESSION_NAME` が指定されていない場合、デフォルトで CI ジョブ名とテストコマンドが使用されます。CI ジョブ名が利用できない場合は、テストコマンドが使用されます。
+`DD_TEST_SESSION_NAME` が指定されていない場合、デフォルトで CI(継続的インテグレーション) ジョブ名とテストコマンドが使用されます。CI ジョブ名が利用できない場合は、テストコマンドが使用されます。
 
 テストセッション名は、異なるテストグループを区別できるように、リポジトリ内で一意である必要があります。
 
 #### `DD_TEST_SESSION_NAME` を使用するタイミング {#when-to-use-dd-test-session-name}
 
-Datadog がテストセッション間の対応関係を確立するためにチェックするパラメータのセットがあります。テストの実行に使用されるテストコマンドもその1つです。テストコマンドに、実行するファイルのリストなど、実行ごとに変化する文字列が含まれている場合、Datadog はそれらのセッションを互いに無関係なものと見なします。例: 
+Datadog がテストセッション間の対応関係を確立するためにチェックするパラメータのセットがあります。テストを実行するために使用されるテストコマンドもその1つです。テストコマンドに、実行するファイルのリストなど、実行ごとに変化する文字列が含まれている場合、Datadog はそれらのセッションが互いに無関係であると判断します。例: 
 
 -   `bundle exec rspec my_spec.rb my_other_spec.rb`
 
-テストコマンドが実行ごとに異なる場合は、`DD_TEST_SESSION_NAME` を使用することを Datadog は推奨しています。
+テストコマンドが実行ごとに異なる場合、Datadog は `DD_TEST_SESSION_NAME` の使用を推奨します。
 
 ## 参考資料 {#further-reading}
 
