@@ -31,7 +31,7 @@ The toolset becomes most powerful when your AI client can also read your codebas
 
 ### Use cases
 
-**Before launching an experiment**, point an agent at [`check_datadog_flag_implementation`][5] (part of the `feature-flags` toolset) alongside your source code to audit the flag installation:
+**Before launching an experiment**, point an agent at [`check-flag-implementation`][5] (part of the `feature-flags` toolset) alongside your source code to audit the flag installation:
 
 - Whether the flag is read with the correct value type and context attributes for its targeting rules, and whether the default value matches what production serves
 - Whether the code emits metric events correctly in all variants, or whether there is a path where a metric fires in one variant but not another, or fires twice
