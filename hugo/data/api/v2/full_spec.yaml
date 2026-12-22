@@ -26451,7 +26451,7 @@ components:
           description: |-
             The path of the resource in Datadog (for example, `/security/signals?event=<signal_id>`,
             `/error-tracking/issue/<issue_id>`, or `/monitors/<monitor_id>`), or an absolute URL
-            for `EXTERNAL_URL` insights.
+            for `EXTERNAL_URL` insights (for example, `https://github.com/<owner>/<repo>/pull/<number>`).
           example: "/security/signals?event=AQAAAYvzExampleSignalId"
           type: string
         resource_id:
@@ -26459,6 +26459,9 @@ components:
             The ID of the resource in its own product, for example a security signal ID, an Error Tracking issue UUID
             (required to be a UUID for `ERROR_TRACKING`), or a monitor ID.
             For `EXTERNAL_URL` or `DD_DEFAULT` insights without a separate product ID, pass the URL or path from `ref`.
+            For GitHub pull requests (`EXTERNAL_URL`), use the canonical PR URL
+            (`https://github.com/<owner>/<repo>/pull/<number>`, without trailing slashes, `/files`, query parameters,
+            or fragments) so PR enrichment and status sync match the work item.
             When removing an insight, use its stored `resource_id`.
             Products that link their resources back to the work item find it through this ID, and `type` + `resource_id`
             identify the insight for deduplication and removal.
@@ -26473,7 +26476,7 @@ components:
       type: object
     CaseInsightType:
       description: >-
-        The type of Datadog resource linked to the work item as contextual evidence. Each type corresponds to a different Datadog product signal (for example, a security finding, a monitor alert, or an incident). Use `DD_DEFAULT` for general Datadog resource links. `SCM_URL` and `RUM_RECOMMENDATION` are deprecated and retained for compatibility with existing work items.
+        The type of resource linked to the work item as contextual evidence. Each type corresponds to a Datadog product signal (for example, a security finding, a monitor alert, or an incident) or an external link. Use `EXTERNAL_URL` for GitHub pull requests and other external links, and `DD_DEFAULT` for general Datadog resource links. `SCM_URL` and `RUM_RECOMMENDATION` are deprecated and retained for compatibility with existing work items.
       enum:
         - SECURITY_SIGNAL
         - MONITOR
@@ -193958,7 +193961,8 @@ paths:
       x-menu-order: 28
   /api/v2/cases/link:
     get:
-      description: Returns all links associated with a work item. Links define relationships (for example, BLOCKS) between work items. Requires entity_type and entity_id query parameters.
+      description: >-
+        Returns entity-to-entity links associated with a work item (such as `BLOCKS` or `RELATES_TO` relationships between work items). Requires `entity_type` and `entity_id` query parameters. For linked GitHub pull requests, external URLs (`EXTERNAL_URL`), or Datadog resources (`DD_DEFAULT`), read `attributes.insights` from the "Get the details of a work item" endpoint.
       operationId: ListCaseLinks
       parameters:
         - description: "The entity type to look up links for. Use `CASE` to find links for a specific work item."
@@ -195661,7 +195665,7 @@ paths:
   /api/v2/cases/{case_id}:
     get:
       description: >-
-        Get the details of a work item by `case_id`.
+        Get the details of a work item by `case_id`, including its linked insights (`attributes.insights`) such as GitHub pull requests (`EXTERNAL_URL`), Datadog resources (`DD_DEFAULT`), monitors, and security signals.
       operationId: GetCase
       parameters:
         - $ref: "#/components/parameters/CaseIDPathParameter"
@@ -196175,7 +196179,7 @@ paths:
   /api/v2/cases/{case_id}/description:
     post:
       description: >-
-        Replace the description of a work item. To add text, get the current description with the "Get the details of a work item" endpoint and send the old and new text together. To post running updates, use the "Add a comment to a work item" endpoint.
+        Replace the description of a work item. To add text, get the current description with the "Get the details of a work item" endpoint and send the old and new text together. To post running updates, use the "Add a comment to a work item" endpoint. To attach GitHub pull requests or other external links, use the "Add insights to a work item" endpoint (`type: EXTERNAL_URL`) instead of appending link-only updates to the description.
       operationId: UpdateCaseDescription
       parameters:
         - $ref: "#/components/parameters/CaseIDPathParameter"
@@ -196306,8 +196310,8 @@ paths:
   /api/v2/cases/{case_id}/insights:
     delete:
       description: |-
-        Removes insights from a work item. Each insight in the request matches on its `type` and `resource_id`, and the
-        server ignores `ref`.
+        Removes insights (including Datadog resources and external links such as GitHub pull requests) from a work
+        item. Each insight in the request matches on its `type` and `resource_id`, and the server ignores `ref`.
       operationId: RemoveCaseInsights
       parameters:
         - $ref: "#/components/parameters/CaseIDPathParameter"
@@ -196394,9 +196398,14 @@ paths:
       x-menu-order: 34
     put:
       description: |-
-        Adds insights to a work item. If the work item already has an insight with the same `type` and `resource_id`,
-        that insight stays unchanged. Each request can include up to 100 insights, and each work item can hold up
-        to 500.
+        Adds insights to a work item, including Datadog resources (`MONITOR`, `SECURITY_SIGNAL`, `ERROR_TRACKING`,
+        `DD_DEFAULT`) and external links such as GitHub pull requests (`EXTERNAL_URL`). Linking a GitHub pull request
+        as an `EXTERNAL_URL` insight (with the canonical PR URL in `ref` and `resource_id`) enables PR card enrichment,
+        automatic status sync, and PR-based automation rules when enabled in project settings. PR metadata and
+        status updates also require the GitHub integration with access to the repository.
+
+        If the work item already has an insight with the same `type` and `resource_id`, that insight stays unchanged.
+        Each request can include up to 100 insights, and each work item can hold up to 500.
       operationId: AddCaseInsights
       parameters:
         - $ref: "#/components/parameters/CaseIDPathParameter"
@@ -196415,6 +196424,9 @@ paths:
                         - ref: "/monitors/12345"
                           resource_id: "12345"
                           type: MONITOR
+                        - ref: "https://github.com/org/repo/pull/123"
+                          resource_id: "https://github.com/org/repo/pull/123"
+                          type: EXTERNAL_URL
                     type: case
             schema:
               $ref: "#/components/schemas/CaseInsightsRequest"
