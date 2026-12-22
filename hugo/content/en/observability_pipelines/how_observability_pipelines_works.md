@@ -26,6 +26,50 @@ Observability Pipelines has two parts that run in different places:
 
 {{< img src="observability_pipelines/how_op_works.png" alt="Workers in your environment receive data from sources, send it to destinations, and pull pipeline configuration from Datadog." style="width:100%;" >}}
 
+## Data flow
+
+Your data stays in your environment while the Worker processes it. The Worker turns incoming data into events, where each event is a single log or metric, and passes those events through the pipeline's sources, processors, and destinations.
+
+### Sources
+
+A source is where data enters the pipeline. Sources receive data in one of two ways:
+
+- **Push-based sources** listen on an address and port, and your tools send data to them. Examples include the Datadog Agent, HTTP Server, Splunk HEC, and Syslog sources. You configure the sending tool to point to the Worker or to a load balancer in front of multiple Workers.
+- **Pull-based sources** connect to another system and read data from it. Examples include the Amazon S3, Google Pub/Sub, HTTP Client, and Kafka sources.
+
+The source converts the data it receives into events and adds [standard metadata fields][16], such as `timestamp` and `source_type`. A pipeline can have multiple sources. See [Sources][7] for the full list.
+
+### Processors
+
+Processors change, drop, or generate data from the events that pass through them. They are organized into [processor groups][17], which run from top to bottom. Within a group, each processor receives the output of the processor before it, so the order matters. For example, if you parse a JSON field before you filter, the filter can use the parsed attributes.
+
+Filter queries control which events are processed:
+
+- **Group filter**: Events that match go through the group's processors. Events that don't match skip the group and continue to the next step in the pipeline.
+- **Processor filter**: Events that match are processed. Events that don't match pass through unchanged. The exception is the [Filter processor][18], which drops events that don't match.
+
+If you disable a processor or a group, events skip it and continue through the pipeline.
+
+After a processor drops an event, later processors and destinations in that path don't receive it. See [Processors][8] for the full list.
+
+### Destinations
+
+A destination is where the Worker sends processed events. The Worker sends data directly to each destination. See [Destinations][9] for the full list.
+
+If a processor group is connected to multiple destinations, each destination receives its own copy of the events. To process data differently for each destination, add a [separate set of processors and destinations][19].
+
+Each destination handles events in the following order:
+
+1. **Buffer**: Events wait in the destination's buffer until they can be sent. By default, the buffer holds 500 events in memory. You can change its size or use a disk buffer, which keeps events through a Worker restart.
+1. **Batch**: Most destinations group events into batches. A batch is sent when it reaches a maximum number of events, a maximum size, or a timeout. See [Event batching][20].
+1. **Send**: The Worker converts the batch into the format the destination expects and sends it. For most destinations, the Worker retries temporary failures, such as connection errors or rate limiting. If a destination rejects a request as invalid, the Worker drops that data instead of retrying it.
+
+If a destination is unavailable for long enough to fill its buffer, the Worker stops accepting new events by default, including events for the pipeline's other destinations. To drop new events instead, change the buffer's on-full behavior. See [Buffering and Backpressure][21] for more information.
+
+### Worker logs and metrics
+
+Separately from your pipeline data, the Worker sends its own logs and metrics to Datadog so that you can [monitor the health of your pipelines][11] in the Observability Pipelines UI.
+
 ## Connect the Worker to a pipeline
 
 Each Worker is tied to one pipeline by its pipeline ID. When you install the Worker, you provide:
@@ -49,16 +93,6 @@ Observability Pipelines uses Remote Configuration only between Datadog and the W
 After you deploy, every Worker running with that pipeline ID picks up the configuration and starts processing data with it.
 
 To change source, processor, or destination settings in a deployed pipeline, edit the pipeline in Datadog or with the API or Terraform, and deploy it again. You don't need to log in to the Worker hosts unless you change the values of source or destination environment variables. Those values are stored on the Worker, so you must update them there manually. See [Update Existing Pipelines][6].
-
-## Data flow
-
-Your data stays in your environment while the Worker processes it:
-
-1. Your sources, such as the Datadog Agent, Splunk forwarders, syslog, or cloud services, send data to the Worker, or the Worker pulls data from them, depending on the [source][7].
-1. The Worker runs the data through the pipeline's [processors][8], for example, to filter, redact, enrich, or sample it.
-1. The Worker sends the processed data directly to the pipeline's [destinations][9].
-
-Data goes to Datadog only if your pipeline includes a Datadog destination, such as [Datadog Logs][10]. Separately, the Worker sends its own logs and metrics to Datadog so that you can [monitor the health of your pipelines][11] in the Observability Pipelines UI.
 
 ## Where to run the Worker
 
@@ -95,3 +129,9 @@ For Docker, Kubernetes, and Amazon ECS, mount the files into the Worker containe
 [13]: /observability_pipelines/configuration/install_the_worker/run_multiple_pipelines_on_a_host/
 [14]: /observability_pipelines/sources/datadog_agent/
 [15]: /observability_pipelines/configuration/install_the_worker/advanced_worker_configurations/#bootstrap-options
+[16]: /observability_pipelines/sources/#standard-metadata-fields
+[17]: /observability_pipelines/processors/#processor-groups
+[18]: /observability_pipelines/processors/filter/
+[19]: /observability_pipelines/configuration/set_up_pipelines/#add-another-set-of-processors-and-destinations
+[20]: /observability_pipelines/destinations/#event-batching
+[21]: /observability_pipelines/scaling_and_performance/buffering_and_backpressure/
