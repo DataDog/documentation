@@ -258352,6 +258352,12 @@ paths:
           required: false
           schema:
             type: boolean
+        - description: Only return custom metrics (`true`) or standard metrics (`false`).
+          in: query
+          name: filter[is_custom]
+          required: false
+          schema:
+            type: boolean
         - description: Only return metrics that have the given tag key(s) in their Metrics Without Limits configuration (included or excluded).
           in: query
           name: filter[tags_configured]
