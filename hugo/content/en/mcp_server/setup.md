@@ -25,6 +25,15 @@ further_reading:
 - link: "https://www.datadoghq.com/blog/datadog-ai-agent-integrations/"
   tag: "Blog"
   text: "Bring live Datadog telemetry into your AI agents with native integrations"
+- link: "https://www.datadoghq.com/blog/pqc-transition/"
+  tag: "Blog"
+  text: "Managing your post-quantum cryptography transition"
+- link: "https://www.datadoghq.com/blog/aws-lambda-microvm-monitoring/"
+  tag: "Blog"
+  text: "Monitor and troubleshoot AWS Lambda MicroVMs with Datadog"
+- link: "https://www.datadoghq.com/blog/amazon-ecs-datadog-mcp-server/"
+  tag: "Blog"
+  text: "Troubleshoot Amazon ECS workloads from your AI agent with the Datadog MCP Server"
 ---
 
 Learn how to set up and configure the Datadog MCP Server, which lets you retrieve telemetry insights and manage platform features directly from AI-powered clients. Select your client:

@@ -26,6 +26,9 @@ further_reading:
   - link: "https://www.datadoghq.com/blog/platform-engineering-metrics/"
     tag: "Blog"
     text: "Success Metrics for Platform Engineering Teams"
+  - link: "https://www.datadoghq.com/blog/engineering/measuring-agent-experience/"
+    tag: "Blog"
+    text: "How we measured whether our CI/CD tooling was ready for AI agents"
 cascade:
     algolia:
         rank: 70

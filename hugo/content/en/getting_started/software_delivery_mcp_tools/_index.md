@@ -17,6 +17,9 @@ further_reading:
 - link: "https://www.datadoghq.com/blog/datadog-remote-mcp-server/"
   tag: "Blog"
   text: "Connect your AI agents to Datadog tools and context using the Datadog MCP Server"
+- link: "https://www.datadoghq.com/blog/engineering/measuring-agent-experience/"
+  tag: "Blog"
+  text: "How we measured whether our CI/CD tooling was ready for AI agents"
 ---
 
 ## Overview

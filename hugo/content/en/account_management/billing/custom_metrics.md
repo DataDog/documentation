@@ -12,6 +12,9 @@ further_reading:
 - link: "/metrics/guide/custom_metrics_governance/"
   tag: "Guide"
   text: "Best practices for custom metrics governance"
+- link: "https://www.datadoghq.com/blog/monitor-tensormesh-inference/"
+  tag: "Blog"
+  text: "Monitor Tensormesh Platform inference with Datadog"
 algolia:
   tags: ['custom metrics billing']
 ---
@@ -335,3 +338,7 @@ For billing questions, contact your [Customer Success][12] Manager.
 [13]: /help/
 [14]: /metrics/custom_metrics/#standard-integrations
 [15]: /account_management/billing/metric_name_pricing/
+
+## Further reading
+
+{{< partial name="whats-next/whats-next.html" >}}

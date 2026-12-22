@@ -20,6 +20,9 @@ further_reading:
     - link: 'tracing/trace_explorer/trace_view/'
       tag: 'Documentation'
       text: 'Understand how to read a Datadog Trace'
+    - link: "https://www.datadoghq.com/blog/datadog-byoc-for-apm/"
+      tag: "Blog"
+      text: "Process and store traces in your cloud account with Datadog BYOC for APM"
 aliases:
     - /tracing/getting_further/metrics_namespace
     - /tracing/guide/metrics_namespace

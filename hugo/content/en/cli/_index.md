@@ -5,6 +5,15 @@ further_reading:
     - link: "mcp_server/"
       tag: "Documentation"
       text: "Datadog MCP Server"
+    - link: "https://learn.datadoghq.com/courses/apm-error-tracking-ai-agents"
+      tag: "Learning Center"
+      text: "APM Error Tracking with AI Agents"
+    - link: "https://learn.datadoghq.com/courses/getting-started-pup-cli"
+      tag: "Learning Center"
+      text: "Investigate incidents with Pup and an AI agent"
+    - link: "https://www.datadoghq.com/blog/engineering/measuring-agent-experience/"
+      tag: "Blog"
+      text: "How we measured whether our CI/CD tooling was ready for AI agents"
     - link: "https://github.com/DataDog/pup"
       tag: "GitHub"
       text: "Pup CLI repository"
@@ -14,12 +23,6 @@ further_reading:
     - link: "https://github.com/DataDog/pup/blob/main/docs/COMMANDS.md"
       tag: "GitHub"
       text: "Command reference"
-    - link: "https://learn.datadoghq.com/courses/apm-error-tracking-ai-agents"
-      tag: "Learning Center"
-      text: "APM Error Tracking with AI Agents"
-    - link: "https://learn.datadoghq.com/courses/getting-started-pup-cli"
-      tag: "Learning Center"
-      text: "Investigate incidents with Pup and an AI agent"
 ---
 
 ## Overview

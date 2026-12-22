@@ -32,6 +32,12 @@ further_reading:
 - link: "https://www.datadoghq.com/blog/using-llms-to-filter-out-false-positives/"
   tag: "Blog"
   text: "Using LLMs to filter out false positives from static code analysis"
+- link: "https://www.datadoghq.com/blog/pqc-transition/"
+  tag: "Blog"
+  text: "Managing your post-quantum cryptography transition"
+- link: "https://www.datadoghq.com/blog/sca-impacted-infrastructure/"
+  tag: "Blog"
+  text: "Prioritize library vulnerabilities with runtime context in Datadog SCA"
 aliases:
 - /code_analysis/
 ---

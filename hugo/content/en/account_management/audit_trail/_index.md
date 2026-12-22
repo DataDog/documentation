@@ -22,6 +22,9 @@ further_reading:
 - link: "https://www.datadoghq.com/blog/audit-trail-best-practices/"
   tag: "Blog"
   text: "Monitor critical Datadog assets and configurations with Audit Trail"
+- link: "https://www.datadoghq.com/blog/durable-ai-agents/"
+  tag: "Blog"
+  text: "Design durable AI agents that survive retries and failures"
 ---
 
 ## Overview

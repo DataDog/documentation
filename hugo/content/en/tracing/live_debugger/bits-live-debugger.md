@@ -16,6 +16,9 @@ further_reading:
 - link: "https://www.datadoghq.com/blog/live-debugger/"
   tag: "Blog"
   text: "Debug live production code without redeploying with Datadog Live Debugger"
+- link: "https://www.datadoghq.com/blog/debug-production-code-freeze/"
+  tag: "Blog"
+  text: "Debug production during a code freeze with Live Debugger"
 ---
 
 {{< callout url="https://www.datadoghq.com/product-preview/debug-with-bits/" >}}
