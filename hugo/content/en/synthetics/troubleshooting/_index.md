@@ -31,7 +31,7 @@ Use this table to find troubleshooting steps for common errors.
 | `Element not found`                            | [Test execution → Element selection issues](#element-detection-warning-in-browser-test-steps) |
 | `Unsupported browser version`                  | [Private Locations → Browser compatibility](?tab=common#requirements-for-browser-tests-running-on-private-location) |
 | `Failed to load resource: ERR_INVALID_ARGUMENT` | [Private Locations → Chrome 149 issue](?tab=common#chrome-149-issue-on-private-locations) |
-| `Request denied because hostname resolves to blocked` | [Private Locations → Blocked private IP addresses](?tab=common#requests-to-private-ip-addresses-blocked-after-upgrading-to-worker-1760) |
+| `Request denied because hostname resolves to blocked` | [Private Locations → Blocked private IP addresses](?tab=common#requests-to-private-ip-addresses-blocked-in-worker-1760-and-later) |
 
 
 ## API tests
@@ -251,7 +251,7 @@ Additionally, `ping` requires elevated privileges to create the raw socket. The 
 
 {{< img src="synthetics/timeout.png" alt="API test on private location timing out" style="width:70%;" >}}
 
-### Requests to private IP addresses blocked after upgrading to worker 1.76.0
+### Requests to private IP addresses blocked in worker 1.76.0 and later
 
 Tests on a private location fail with an error such as the following:
 
@@ -261,7 +261,7 @@ Request denied because hostname resolves to blocked <IP_ADDRESS>.
 
 **Cause**: In worker version 1.76.0 and later, the worker blocks reserved and private IP ranges by default. These ranges include `10.0.0.0/8`, `172.16.0.0/12`, and `192.168.0.0/16`. The default applies to every private location that doesn't set `enableDefaultBlockedIpRanges`.
 
-You can set the option in the configuration file, with an environment variable, or with a command-line option. If none of these sets it, the worker uses the new default after it upgrades to version 1.76.0 or later. If your worker uses the `latest` image tag, the upgrade happens the next time the container restarts, with no change to your configuration.
+You can set `enableDefaultBlockedIpRanges` in the configuration file, with an environment variable, or with a command-line option. If none of these sets it, the worker blocks these ranges by default after it upgrades to version 1.76.0 or later. If your worker uses the `latest` image tag, the upgrade happens the next time the container restarts, even if you don't change your configuration.
 
 **Solution**:
 
