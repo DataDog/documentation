@@ -200,6 +200,17 @@ To set up logging in your application, see [PHP Log Collection][603]. To set up 
 Instrumentation is done using a sidecar container. This sidecar container collects traces, enhanced metrics, custom metrics, and logs from your main application container and sends them to Datadog. [Enhanced metrics][5] are distinguished with the `azure.app_services.enhanced.*` namespace.
 
 {{< tabs >}}
+{{% tab "Agent skill" %}}
+
+Paste this prompt into your coding assistant, such as Claude Code, Cursor, or Codex, from your project directory:
+
+{{< code-block lang="text" >}}
+Using the skill at https://github.com/datadog-labs/agent-skills/blob/main/dd-instrument-azure-serverless/SKILL.md, set up Datadog Serverless Monitoring for my Azure App Service web apps.
+{{< /code-block >}}
+
+The skill detects how your web app is deployed (Terraform, Bicep or ARM, or the Datadog CLI) and adds `serverless-init`, as a sidecar or in your image, and the Datadog SDK. It edits your code and configuration but doesn't deploy, and it asks before the Datadog CLI changes live resources. Because the skill installs the SDK, skip the **Tracing** steps in [Application](#application). The **Metrics** and **Logs** steps still apply.
+
+{{% /tab %}}
 {{% tab "Datadog CLI" %}}
 
 #### Locally
@@ -360,7 +371,7 @@ resource sidecar 'Microsoft.Web/sites/sitecontainers@2025-03-01' = {
   parent: webApp
   name: 'datadog-sidecar'
   properties: {
-    image: 'index.docker.io/datadog/serverless-init:latest'
+    image: 'datadoghq.azurecr.io/serverless-init:1'
     isMain: false
     targetPort: '8126'
     environmentVariables: [for v in datadogAppSettings: { name: v.name, value: v.name }]
@@ -447,7 +458,7 @@ Update your existing Web App to include the necessary Datadog App Settings and s
       "apiVersion": "2025-03-01",
       "name": "[concat(parameters('webAppName'), '/datadog-sidecar')]",
       "properties": {
-        "image": "index.docker.io/datadog/serverless-init:latest",
+        "image": "datadoghq.azurecr.io/serverless-init:1",
         "isMain": false,
         "targetPort": "8126",
         "copy": [{
@@ -480,8 +491,8 @@ See the [{{< ui >}}Manual{{< /ui >}} tab](?tab=manual#instrumentation) for descr
 2. In the {{< ui >}}Edit container{{< /ui >}} form, provide the following:
    - {{< ui >}}Image source{{< /ui >}}: Docker Hub or other registries
    - {{< ui >}}Image type{{< /ui >}}: Public
-   - {{< ui >}}Registry server URL{{< /ui >}}: `index.docker.io`
-   - {{< ui >}}Image and tag{{< /ui >}}: `datadog/serverless-init:latest`
+   - {{< ui >}}Registry server URL{{< /ui >}}: `datadoghq.azurecr.io`
+   - {{< ui >}}Image and tag{{< /ui >}}: `serverless-init:1`
    - {{< ui >}}Port{{< /ui >}}: 8126
    - Under {{< ui >}}Environment variables{{< /ui >}}, enable the {{< ui >}}Allow access to all app settings{{< /ui >}} option.
 
@@ -678,7 +689,7 @@ resource sidecar 'Microsoft.Web/sites/slots/sitecontainers@2025-03-01' = {
   parent: slot
   name: 'datadog-sidecar'
   properties: {
-    image: 'index.docker.io/datadog/serverless-init:latest'
+    image: 'datadoghq.azurecr.io/serverless-init:1'
     isMain: false
     targetPort: '8126'
     environmentVariables: [for v in datadogAppSettings: { name: v.name, value: v.name }]
@@ -774,7 +785,7 @@ Update your template to target a deployment slot instead of the main web app:
       "apiVersion": "2025-03-01",
       "name": "[concat(parameters('webAppName'), '/', parameters('slotName'), '/datadog-sidecar')]",
       "properties": {
-        "image": "index.docker.io/datadog/serverless-init:latest",
+        "image": "datadoghq.azurecr.io/serverless-init:1",
         "isMain": false,
         "targetPort": "8126",
         "copy": [{

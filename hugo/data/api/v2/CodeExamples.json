@@ -321,6 +321,34 @@
       "description": "Edit an AuthN Mapping returns \"OK\" response"
     }
   ],
+  "CreateSecurityAgentSituationalKnowledge": [
+    {
+      "group": "bits_security_analyst",
+      "suffix": "",
+      "description": "Create a situational knowledge entry returns \"Created\" response"
+    }
+  ],
+  "CreateSecurityAgentSkill": [
+    {
+      "group": "bits_security_analyst",
+      "suffix": "",
+      "description": "Create a skill returns \"Created\" response"
+    }
+  ],
+  "UpdateSecurityAgentSituationalKnowledge": [
+    {
+      "group": "bits_security_analyst",
+      "suffix": "",
+      "description": "Update a situational knowledge entry returns \"OK\" response"
+    }
+  ],
+  "UpdateSecurityAgentSkill": [
+    {
+      "group": "bits_security_analyst",
+      "suffix": "",
+      "description": "Update a skill returns \"OK\" response"
+    }
+  ],
   "SubmitCILog": [
     {
       "group": "ci_visibility_logs",
@@ -429,6 +457,13 @@
       "description": "Update a Workload Protection policy returns \"OK\" response"
     }
   ],
+  "AggregateCases": [
+    {
+      "group": "case_management",
+      "suffix": "",
+      "description": "Aggregate cases returns \"OK\" response"
+    }
+  ],
   "ArchiveCase": [
     {
       "group": "case_management",
@@ -481,6 +516,11 @@
       "group": "case_management",
       "suffix": "",
       "description": "Update a project returns \"OK\" response"
+    },
+    {
+      "group": "case_management",
+      "suffix": "_2391480734",
+      "description": "Update a project with a custom default work type returns \"OK\" response"
     }
   ],
   "UpdateAttributes": [
@@ -871,6 +911,27 @@
       "description": "Update the state of an issue returns \"OK\" response"
     }
   ],
+  "CreateEventPipeline": [
+    {
+      "group": "event_pipelines",
+      "suffix": "",
+      "description": "Create an event pipeline returns \"Created\" response"
+    }
+  ],
+  "UpdateEventPipeline": [
+    {
+      "group": "event_pipelines",
+      "suffix": "",
+      "description": "Update an event pipeline returns \"OK\" response"
+    }
+  ],
+  "UpdateEventPipelineOrder": [
+    {
+      "group": "event_pipelines",
+      "suffix": "",
+      "description": "Update the event pipeline order returns \"OK\" response"
+    }
+  ],
   "CreateEvent": [
     {
       "group": "events",
@@ -934,11 +995,25 @@
       "description": "Update an execution policy to Slack with scope and targets returns \"OK\" response"
     }
   ],
+  "AttachExperimentHoldout": [
+    {
+      "group": "experiments",
+      "suffix": "",
+      "description": "Attach a holdout to an experiment returns \"The holdout was attached.\" response"
+    }
+  ],
   "CancelExperiment": [
     {
       "group": "experiments",
       "suffix": "",
       "description": "Cancel experiment returns \"The experiment was canceled and unlinked from its feature flag allocations.\" response"
+    }
+  ],
+  "CreateHoldout": [
+    {
+      "group": "experiments",
+      "suffix": "",
+      "description": "Create a holdout returns \"Created\" response"
     }
   ],
   "CreateBandit": [
@@ -1011,6 +1086,13 @@
       "description": "Replace experiment protocol returns \"OK\" response"
     }
   ],
+  "UpdateHoldout": [
+    {
+      "group": "experiments",
+      "suffix": "",
+      "description": "Update a holdout returns \"OK\" response"
+    }
+  ],
   "PatchBandit": [
     {
       "group": "experiments",
@@ -1025,6 +1107,13 @@
       "description": "Update experiment analysis plan attributes returns \"OK\" response"
     }
   ],
+  "UpdateExperimentHoldoutOrder": [
+    {
+      "group": "experiments",
+      "suffix": "",
+      "description": "Update experiment holdout evaluation order returns \"OK\" response"
+    }
+  ],
   "UpdateExperimentMetricGroup": [
     {
       "group": "experiments",
@@ -1037,6 +1126,13 @@
       "group": "experiments",
       "suffix": "",
       "description": "Update experiment protocol returns \"OK\" response"
+    }
+  ],
+  "UpdateHoldoutAnalysisPlan": [
+    {
+      "group": "experiments",
+      "suffix": "",
+      "description": "Update holdout analysis plan returns \"OK\" response"
     }
   ],
   "UpdateMetricCollection": [
@@ -1308,6 +1404,20 @@
       "group": "google_chat_integration",
       "suffix": "",
       "description": "Update organization handle returns \"OK\" response"
+    }
+  ],
+  "CreateTelemetryQuota": [
+    {
+      "group": "governance_console",
+      "suffix": "",
+      "description": "Create a telemetry quota returns \"Created\" response"
+    }
+  ],
+  "UpdateTelemetryQuota": [
+    {
+      "group": "governance_console",
+      "suffix": "",
+      "description": "Update a telemetry quota returns \"OK\" response"
     }
   ],
   "UpdateIPAllowlist": [
@@ -1997,6 +2107,11 @@
     },
     {
       "group": "monitors",
+      "suffix": "_3275365876",
+      "description": "Create a monitor notification rule with dynamic recipients returns \"OK\" response"
+    },
+    {
+      "group": "monitors",
       "suffix": "_292428701",
       "description": "Create a monitor notification rule with rule options returns \"OK\" response"
     },
@@ -2043,6 +2158,11 @@
     },
     {
       "group": "monitors",
+      "suffix": "_3354271235",
+      "description": "Update a monitor notification rule with dynamic recipients returns \"OK\" response"
+    },
+    {
+      "group": "monitors",
       "suffix": "_365435820",
       "description": "Update a monitor notification rule with rule options returns \"OK\" response"
     },
@@ -2085,6 +2205,53 @@
       "group": "network_device_monitoring",
       "suffix": "",
       "description": "Update the tags for an interface returns \"OK\" response"
+    }
+  ],
+  "AddFolderItems": [
+    {
+      "group": "notebooks_folders",
+      "suffix": "",
+      "description": "Add items to a notebook folder returns \"OK\" response"
+    }
+  ],
+  "CreateFolder": [
+    {
+      "group": "notebooks_folders",
+      "suffix": "",
+      "description": "Create a notebook folder returns \"Created\" response"
+    }
+  ],
+  "RemoveFolderItems": [
+    {
+      "group": "notebooks_folders",
+      "suffix": "_175313915",
+      "description": "Detach initial folder contents returns empty linkage"
+    },
+    {
+      "group": "notebooks_folders",
+      "suffix": "",
+      "description": "Remove items from a notebook folder returns \"OK\" response"
+    }
+  ],
+  "AddFolderItemParent": [
+    {
+      "group": "notebooks_folders",
+      "suffix": "",
+      "description": "Move an item into a notebook folder returns \"OK\" response"
+    }
+  ],
+  "UpdateFolderItemParent": [
+    {
+      "group": "notebooks_folders",
+      "suffix": "",
+      "description": "Update an item's parent folder returns \"OK\" response"
+    }
+  ],
+  "UpdateFolder": [
+    {
+      "group": "notebooks_folders",
+      "suffix": "",
+      "description": "Update a notebook folder returns \"OK\" response"
     }
   ],
   "CreatePipeline": [
@@ -2184,6 +2351,16 @@
     },
     {
       "group": "observability_pipelines",
+      "suffix": "_2189503125",
+      "description": "Validate an observability pipeline with HTTP server source client_identity inline allowlist returns \"OK\" response"
+    },
+    {
+      "group": "observability_pipelines",
+      "suffix": "_3087999119",
+      "description": "Validate an observability pipeline with HTTP server source headers returns \"OK\" response"
+    },
+    {
+      "group": "observability_pipelines",
       "suffix": "_1785209526",
       "description": "Validate an observability pipeline with HTTP server source valid_tokens returns \"OK\" response"
     },
@@ -2201,6 +2378,11 @@
       "group": "observability_pipelines",
       "suffix": "_3565101276",
       "description": "Validate an observability pipeline with OCSF mapper library mapping returns \"OK\" response"
+    },
+    {
+      "group": "observability_pipelines",
+      "suffix": "_3063948101",
+      "description": "Validate an observability pipeline with OpenTelemetry source HTTP headers returns \"OK\" response"
     },
     {
       "group": "observability_pipelines",
@@ -2224,6 +2406,11 @@
     },
     {
       "group": "observability_pipelines",
+      "suffix": "_7612739",
+      "description": "Validate an observability pipeline with Splunk TCP source client_identity allowlist file returns \"OK\" response"
+    },
+    {
+      "group": "observability_pipelines",
       "suffix": "_3116312807",
       "description": "Validate an observability pipeline with Splunk TCP source max_connection_duration_secs returns \"OK\" response"
     },
@@ -2236,6 +2423,16 @@
       "group": "observability_pipelines",
       "suffix": "_2324504662",
       "description": "Validate an observability pipeline with an empty processor group returns \"OK\" response"
+    },
+    {
+      "group": "observability_pipelines",
+      "suffix": "_258482615",
+      "description": "Validate an observability pipeline with database source mssql engine returns \"OK\" response"
+    },
+    {
+      "group": "observability_pipelines",
+      "suffix": "_2745836411",
+      "description": "Validate an observability pipeline with database source multiple queries returns \"OK\" response"
     },
     {
       "group": "observability_pipelines",
@@ -2469,6 +2666,13 @@
       "description": "Search RUM events returns \"OK\" response with pagination"
     }
   ],
+  "UpdateRUMGeoIPProcessing": [
+    {
+      "group": "rum",
+      "suffix": "",
+      "description": "Update GeoIP processing configuration returns \"OK\" response"
+    }
+  ],
   "UpdateRUMApplication": [
     {
       "group": "rum",
@@ -2481,7 +2685,7 @@
       "description": "Update a RUM application with Product Scales returns \"OK\" response"
     }
   ],
-  "UpdateRumConfig": [
+  "UpdateRUMConfig": [
     {
       "group": "rum_config",
       "suffix": "",
@@ -2500,6 +2704,27 @@
       "group": "rum_insights",
       "suffix": "",
       "description": "Query aggregated waterfall returns \"Successful response\" response"
+    }
+  ],
+  "UpdateRUMArchiveConfig": [
+    {
+      "group": "rum_managed_archives",
+      "suffix": "",
+      "description": "Create or update an archive configuration returns \"OK\" response"
+    }
+  ],
+  "CreateRUMMetric": [
+    {
+      "group": "rum_metrics",
+      "suffix": "",
+      "description": "Create a RUM-based metric returns \"Created\" response"
+    }
+  ],
+  "UpdateRUMMetric": [
+    {
+      "group": "rum_metrics",
+      "suffix": "",
+      "description": "Update a RUM-based metric returns \"OK\" response"
     }
   ],
   "CreateRUMOperationStrongLink": [
@@ -2533,15 +2758,78 @@
   "GetRUMRecoverySessionCount": [
     {
       "group": "rum_recovery",
-      "suffix": "_4221178610",
-      "description": "Count recoverable sessions accepts exactly 180 days"
+      "suffix": "",
+      "description": "Estimate recoverable sessions returns \"OK\" response"
     }
   ],
   "SearchRUMArchiveSessions": [
     {
       "group": "rum_recovery",
-      "suffix": "_3394116303",
-      "description": "Search archived sessions returns canonical data and first-page metadata"
+      "suffix": "",
+      "description": "Search archived sessions returns \"OK\" response"
+    }
+  ],
+  "CreateExclusionFilter": [
+    {
+      "group": "rum_retention_filters",
+      "suffix": "",
+      "description": "Create a RUM exclusion filter returns \"Created\" response"
+    }
+  ],
+  "CreateRetentionFilter": [
+    {
+      "group": "rum_retention_filters",
+      "suffix": "",
+      "description": "Create a RUM retention filter returns \"Created\" response"
+    }
+  ],
+  "OrderRetentionFilters": [
+    {
+      "group": "rum_retention_filters",
+      "suffix": "",
+      "description": "Order RUM retention filters returns \"Ordered\" response"
+    }
+  ],
+  "UpdateExclusionFilter": [
+    {
+      "group": "rum_retention_filters",
+      "suffix": "",
+      "description": "Update a RUM exclusion filter returns \"Updated\" response"
+    }
+  ],
+  "UpdateRetentionFilter": [
+    {
+      "group": "rum_retention_filters",
+      "suffix": "",
+      "description": "Update a RUM retention filter returns \"Updated\" response"
+    }
+  ],
+  "UpdatePermanentRetentionFilter": [
+    {
+      "group": "rum_retention_filters",
+      "suffix": "",
+      "description": "Update a permanent RUM retention filter returns \"Updated\" response"
+    }
+  ],
+  "UpsertRUMQuotaConfig": [
+    {
+      "group": "rum_retention_quotas",
+      "suffix": "",
+      "description": "Create or update a RUM retention quota config returns \"OK\" response"
+    }
+  ],
+  "CreateTeamsOwnershipMappingsBatch": [
+    {
+      "group": "rum_teams_ownership",
+      "suffix": "",
+      "description": "Bulk create and remove teams ownership mappings returns \"OK\" response"
+    }
+  ],
+  "CreateTeamsOwnershipMapping": [
+    {
+      "group": "rum_teams_ownership",
+      "suffix": "",
+      "description": "Create a teams ownership mapping returns \"Created\" response"
     }
   ],
   "UpdateRestrictionPolicy": [
@@ -2591,76 +2879,6 @@
       "group": "roles",
       "suffix": "",
       "description": "Revoke permission returns \"OK\" response"
-    }
-  ],
-  "CreateRumMetric": [
-    {
-      "group": "rum_metrics",
-      "suffix": "",
-      "description": "Create a RUM-based metric returns \"Created\" response"
-    }
-  ],
-  "UpdateRumMetric": [
-    {
-      "group": "rum_metrics",
-      "suffix": "",
-      "description": "Update a RUM-based metric returns \"OK\" response"
-    }
-  ],
-  "CreateExclusionFilter": [
-    {
-      "group": "rum_retention_filters",
-      "suffix": "",
-      "description": "Create a RUM exclusion filter returns \"Created\" response"
-    }
-  ],
-  "CreateRetentionFilter": [
-    {
-      "group": "rum_retention_filters",
-      "suffix": "",
-      "description": "Create a RUM retention filter returns \"Created\" response"
-    }
-  ],
-  "OrderRetentionFilters": [
-    {
-      "group": "rum_retention_filters",
-      "suffix": "",
-      "description": "Order RUM retention filters returns \"Ordered\" response"
-    }
-  ],
-  "UpdateExclusionFilter": [
-    {
-      "group": "rum_retention_filters",
-      "suffix": "",
-      "description": "Update a RUM exclusion filter returns \"Updated\" response"
-    }
-  ],
-  "UpdateRetentionFilter": [
-    {
-      "group": "rum_retention_filters",
-      "suffix": "",
-      "description": "Update a RUM retention filter returns \"Updated\" response"
-    }
-  ],
-  "UpdatePermanentRetentionFilter": [
-    {
-      "group": "rum_retention_filters",
-      "suffix": "",
-      "description": "Update a permanent RUM retention filter returns \"Updated\" response"
-    }
-  ],
-  "CreateTeamsOwnershipMappingsBatch": [
-    {
-      "group": "rum_teams_ownership",
-      "suffix": "",
-      "description": "Bulk create and remove teams ownership mappings returns \"OK\" response"
-    }
-  ],
-  "CreateTeamsOwnershipMapping": [
-    {
-      "group": "rum_teams_ownership",
-      "suffix": "",
-      "description": "Create a teams ownership mapping returns \"Created\" response"
     }
   ],
   "CreateScorecardRule": [
@@ -2871,6 +3089,18 @@
       "description": "Create a due date rule returns \"Successfully created the due date rule\" response"
     }
   ],
+  "CreateSecurityFindingsNotificationRule": [
+    {
+      "group": "security_monitoring",
+      "suffix": "",
+      "description": "Create a findings notification rule returns \"Successfully created the notification rule\" response"
+    },
+    {
+      "group": "security_monitoring",
+      "suffix": "_1558981843",
+      "description": "Create a findings notification rule with dynamic routing returns \"Successfully created the notification rule\" response"
+    }
+  ],
   "CreateSecurityFindingsAutomationMuteRule": [
     {
       "group": "security_monitoring",
@@ -3001,6 +3231,13 @@
       "description": "Get suppressions affecting future rule returns \"OK\" response"
     }
   ],
+  "BatchGetSecurityMonitoringRuleHealth": [
+    {
+      "group": "security_monitoring",
+      "suffix": "",
+      "description": "Get the health of a batch of rules returns \"OK\" response"
+    }
+  ],
   "EditSecurityMonitoringSignalAssignee": [
     {
       "group": "security_monitoring",
@@ -3032,6 +3269,20 @@
       "group": "security_monitoring",
       "suffix": "",
       "description": "Patch a vulnerability-based notification rule returns \"Notification rule successfully patched.\" response"
+    }
+  ],
+  "RecordSecurityMonitoringRuleHygieneAction": [
+    {
+      "group": "security_monitoring",
+      "suffix": "",
+      "description": "Record a rule's hygiene action returns \"Created\" response"
+    }
+  ],
+  "BatchRecordSecurityMonitoringRuleHygieneActions": [
+    {
+      "group": "security_monitoring",
+      "suffix": "",
+      "description": "Record hygiene actions for a batch of rules returns \"Created\" response"
     }
   ],
   "ReorderSecurityFindingsAutomationDueDateRules": [
@@ -3154,6 +3405,13 @@
       "group": "security_monitoring",
       "suffix": "",
       "description": "Update a due date rule returns \"Successfully updated the due date rule\" response"
+    }
+  ],
+  "UpdateSecurityFindingsNotificationRule": [
+    {
+      "group": "security_monitoring",
+      "suffix": "",
+      "description": "Update a findings notification rule returns \"Successfully updated the notification rule\" response"
     }
   ],
   "UpdateSecurityFindingsAutomationMuteRule": [

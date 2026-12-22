@@ -21,12 +21,12 @@ title: Code Coverage 설정
 ---
 Code Coverage 설정에는 다음 단계가 포함됩니다.
 
-1. Datadog UI에서 [소스 코드 공급자](#integrate-with-source-code-provider)와의 통합을 구성합니다.
+1. Datadog UI에서 [소스 코드 제공업체](#integrate-with-source-code-provider)와의 통합을 구성합니다.
 2. Datadog에서 코드 커버리지 [데이터 액세스 권한](#data-access-permissions)을 구성합니다.
 3. 필요시 [PR Gate](#pr-gates)를 구성하여 커버리지 임계값을 기준으로 풀 요청을 차단합니다.
 4. CI 파이프라인을 업데이트하여 [코드 커버리지 보고서를 Datadog에 업로드](#upload-code-coverage-reports)합니다.
 
-## 소스 코드 공급자와의 통합 {#integrate-with-source-code-provider}
+## 소스 코드 제공업체와의 통합 {#integrate-with-source-code-provider}
 
 Code Coverage는 다음을 지원합니다.
 
@@ -35,7 +35,7 @@ Code Coverage는 다음을 지원합니다.
 
 GitHub 리포지토리를 Datadog에 연결하는 방법은 [GitHub 통합 설명서][1]의 지침을 따르세요.
 
-Code Coverage에는 다음 GitHub 앱 권한이 필요합니다.
+Code Coverage에는 다음 GitHub App 권한이 필요합니다.
 | 권한 | 액세스 수준 | 목적 |
 |---|---|---|
 | 콘텐츠 | 읽기 | 상세 커버리지 UI에 소스 코드를 표시합니다. |
@@ -51,7 +51,7 @@ Code Coverage에는 다음 GitHub 앱 권한이 필요합니다.
 | 푸시 | Git 커밋 메타데이터를 수신합니다. |
 
 모든 항목이 올바르게 구성되면 Datadog의 [GitHub 통합][2] 페이지에 녹색 확인 표시가 나타납니다.
-{{< img src="/code_coverage/github_app_success.png" alt="GitHub 앱 통합 성공 검사" style="width:100%" >}}
+{{< img src="/code_coverage/github_app_success.png" alt="GitHub App 통합 성공 검사" style="width:100%" >}}
 
 <div class="alert alert-info">Datadog 관리형 Marketplace 앱 또는 기본 설정이 적용된 사용자 지정 앱을 사용하는 경우, 필수 권한과 웹훅이 포함되어 있습니다.</div>
 
@@ -60,24 +60,36 @@ Code Coverage에는 다음 GitHub 앱 권한이 필요합니다.
 {{% /tab %}}
 {{% tab "GitLab" %}}
 
-GitLab 리포지토리를 Datadog에 연결하는 방법은 [GitLab 소스 코드 통합 설명서][1]의 지침을 따르세요.
+GitLab 리포지토리를 Datadog에 연결하려면 [GitLab 소스 코드 통합 설명서][1]의 지침을 따르세요.
 
-자세한 내용은 [Datadog 소스 통합 가이드][2]를 참조하세요.
+자세한 내용은 [Datadog Source Code Integration 가이드][2]를 참조하세요.
 
 [1]: /ko/integrations/gitlab-source-code/
 [2]: /ko/integrations/guide/source-code-integration/?tab=gitlabsaasonprem#connect-your-git-repositories-to-datadog
 {{% /tab %}}
 {{% tab "Azure DevOps" %}}
 
-[Azure DevOps 소스 코드 통합][2]을 사용하여 Azure DevOps 리포지토리를 Datadog에 연결하는 방법은
+[Azure DevOps Source Code Integration][2]을 사용하여 Azure DevOps 리포지토리를 Datadog에 연결하는 방법은
 [Datadog 소스 코드 통합 가이드][1]의 지침을 따르세요.
 
 [1]: /ko/integrations/guide/source-code-integration/?tab=azuredevopssaasonly#connect-your-git-repositories-to-datadog
 [2]: https://app.datadoghq.com/integrations/azure-devops-source-code/
 {{% /tab %}}
+{{% tab "Bitbucket" %}}
+
+<div class="alert alert-info">
+이 통합은 Bitbucket Cloud 리포지토리만 지원하며 Bitbucket Cloud Premium 작업 공간이 필요합니다. Bitbucket Server 및 Data Center는 <strong>지원되지</strong> 않습니다.
+</div>
+
+Datadog의 [Bitbucket 소스 코드 통합][1]을 설치하여 Bitbucket 리포지토리에 연결하세요. [통합 타일][2]을 사용하거나 다른 Datadog 제품을 온보딩하는 동안 통합을 설치하세요.
+
+[1]: /ko/integrations/bitbucket-source-code/
+[2]: https://app.datadoghq.com/integrations/bitbucket-source-code/
+
+{{% /tab %}}
 {{< /tabs >}}
 
-소스 코드 공급자로부터 수집되는 데이터에 대한 자세한 내용은 [수집되는 데이터][1]를 참조하세요.
+소스 코드 제공업체로부터 수집되는 데이터에 대한 자세한 내용은 [수집되는 데이터][1]를 참조하세요.
 
 ## 데이터 액세스 권한 {#data-access-permissions}
 
@@ -340,7 +352,7 @@ example/notifications/notifier.go:104.3,104.10 1 3
 curl -L --fail "https://github.com/DataDog/datadog-ci/releases/latest/download/datadog-ci_linux-x64" --output "/usr/local/bin/datadog-ci" && chmod +x /usr/local/bin/datadog-ci
 {{< /code-block >}}
 
-그런 다음 `datadog-ci`를 사용하여 명령을 실행하세요.
+그런 다음 `datadog-ci`를 사용하여 원하는 명령을 실행하세요.
 {{< code-block lang="shell" >}}
 datadog-ci version
 {{< /code-block >}}
@@ -351,7 +363,7 @@ datadog-ci version
 curl -L --fail "https://github.com/DataDog/datadog-ci/releases/latest/download/datadog-ci_darwin-x64" --output "/usr/local/bin/datadog-ci" && chmod +x /usr/local/bin/datadog-ci
 {{< /code-block >}}
 
-그런 다음 `datadog-ci`를 사용하여 명령을 실행하세요.
+그런 다음 `datadog-ci`를 사용하여 원하는 명령을 실행하세요.
 {{< code-block lang="shell" >}}
 datadog-ci version
 {{< /code-block >}}
@@ -362,7 +374,7 @@ datadog-ci version
 Invoke-WebRequest -Uri "https://github.com/DataDog/datadog-ci/releases/latest/download/datadog-ci_win-x64" -OutFile "datadog-ci.exe"
 {{< /code-block >}}
 
-그런 다음 `Start-Process -FilePath "datadog-ci.exe"`를 사용하여 명령을 실행하세요.
+그런 다음 `Start-Process -FilePath "datadog-ci.exe"`를 사용하여 원하는 명령을 실행하세요.
 {{< code-block lang="powershell" >}}
 Start-Process -FilePath "./datadog-ci.exe" -ArgumentList version
 {{< /code-block >}}
@@ -446,7 +458,7 @@ test:
 이 명령은 지정된 디렉터리에서 지원되는 커버리지 보고서 파일을 재귀적으로 검색하므로 현재 디렉터리(`.`)를 지정하는 것으로 충분한 경우가 많습니다.
 `datadog-ci coverage upload` 명령에 대한 자세한 내용은 [`datadog-ci` 설명서][14]를 참조하세요.
 
-코드 커버리지 보고서 업로드가 완료된 직후, Datadog은 코드 커버리지 백분율 값이 포함된 PR 코멘트를 추가합니다. 코멘트에 파일별 전체 커버리지 및 패치 커버리지 분석을 추가하려면 [PR 코멘트][21]를 참조하세요.
+코드 커버리지 보고서 업로드가 완료된 직후, Datadog은 코드 커버리지 백분율 값이 포함된 PR 코멘트를 추가합니다. 코멘트에 파일별 전체 커버리지 및 패치 커버리지 분석을 추가하려면 [PR 코멘트][21]를 참조하세요. 풀 요청 diff에서 커버되지 않은 라인에 직접 주석을 달려면 [인라인 주석][22]을 참조하세요.
 또한 Datadog의 [Code Coverage 페이지][15]에서 풀 요청별로 집계된 커버리지 데이터를 조회하고 개별 파일 및 코드 줄을 검토할 수 있습니다.
 
 {{< img src="/code_coverage/pr_details.png" text="Code Coverage PR details page in Datadog" style="width:100%" >}}
@@ -480,8 +492,8 @@ datadog-ci coverage upload --format=cobertura reports/cobertura.xml
 
 ### 커버리지 업로드에서 "Could not sync git metadata" 오류가 발생함 {#coverage-upload-outputs-could-not-sync-git-metadata-error}
 
-Git 메타데이터 업로드는 CI 공급자를 Datadog과 직접 통합할 수 없는 경우에만 필요합니다.
-Datadog GitHub 앱이나 Gitlab 통합과 같은 [소스 코드 공급자 통합][18]을 사용하는 경우, 다음과 같이 `datadog-ci coverage upload` 명령에 `--skip-git-metadata-upload=1` 플래그를 전달하여 Git 메타데이터 업로드를 비활성화할 수 있습니다.
+Git 메타데이터 업로드는 CI 제공업체를 Datadog과 직접 통합할 수 없는 경우에만 필요합니다.
+Datadog GitHub 앱이나 GitLab 통합과 같은 [소스 코드 제공업체 통합][18]을 사용하는 경우, 다음과 같이 `datadog-ci coverage upload` 명령에 `--skip-git-metadata-upload=1` 플래그를 전달하여 Git 메타데이터 업로드를 비활성화할 수 있습니다.
 
 {{< code-block lang="shell" >}}
 datadog-ci coverage upload --skip-git-metadata-upload=1 .
@@ -530,7 +542,7 @@ Datadog에 업로드하기 전에 외부 도구(예: [ReportGenerator][16])를 �
 병합된 보고서에 중복된 소스 코드 파일 항목이 포함되지 않도록 하세요.
 Datadog은 보고서 간에 겹치는 파일을 중복 제거하며, 이로 인해 원래의 커버리지 값과 Datadog UI에 표시되는 병합된 값 사이에 차이가 발생할 수 있습니다.
 
-보고서가 병합되는 방식과 각 줄 상태가 계산되는 방식에 대한 설명은 [코드 커버리지 계산][20]을 참조하세요.
+보고서가 병합되는 방식과 각 줄 상태가 계산되는 방식에 대한 설명은 [Code Coverage 계산][20]을 참조하세요.
 
 ## 추가 자료 {#further-reading}
 
@@ -554,6 +566,7 @@ Datadog은 보고서 간에 겹치는 파일을 중복 제거하며, 이로 인�
 [16]: https://reportgenerator.io/
 [17]: /ko/tests/setup/
 [18]: /ko/code_coverage/setup/#integrate-with-source-code-provider
-[19]: https://app.datadoghq.com/organization-settings/data-access-controls
+[19]: https://app.datadoghq.com/organization-settings/access-controls
 [20]: /ko/code_coverage/coverage_calculation
 [21]: /ko/code_coverage/configuration#pr-comments
+[22]: /ko/code_coverage/configuration#inline-annotations

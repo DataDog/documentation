@@ -27,6 +27,17 @@ If you haven't already, install the [Datadog-Azure integration][10] to collect m
 ### Instrumentation
 
 {{< tabs >}}
+{{% tab "Agent skill" %}}
+
+Paste this prompt into your coding assistant, such as Claude Code, Cursor, or Codex, from your project directory:
+
+{{< code-block lang="text" >}}
+Using the skill at https://github.com/datadog-labs/agent-skills/blob/main/dd-instrument-azure-serverless/SKILL.md, set up Datadog Serverless Monitoring for my Azure App Service web apps.
+{{< /code-block >}}
+
+The skill detects how your web app is deployed (Terraform, Bicep or ARM, or the Datadog CLI) and adds the `serverless-init` sidecar and the Datadog SDK to your app. It edits your code and configuration but doesn't deploy, and it asks before the Datadog CLI changes live resources. Because the skill installs the SDK, skip [Set up APM tracing](#set-up-apm-tracing).
+
+{{% /tab %}}
 {{% tab "Datadog CLI" %}}
 
 Use the latest [Datadog CLI][201] from a shell authenticated with Azure (such as [Azure Cloud Shell][203] or locally after running `az login` with the [Azure CLI][202]).
@@ -157,7 +168,7 @@ resource sidecar 'Microsoft.Web/sites/sitecontainers@2025-03-01' = {
   parent: webApp
   name: 'datadog-sidecar'
   properties: {
-    image: 'index.docker.io/datadog/serverless-init:latest'
+    image: 'datadoghq.azurecr.io/serverless-init:1'
     isMain: false
     targetPort: '8126'
     environmentVariables: [for v in datadogAppSettings: { name: v.name, value: v.name }]
@@ -232,7 +243,7 @@ Update your existing Web App to include the necessary Datadog App Settings and s
       "apiVersion": "2025-03-01",
       "name": "[concat(parameters('webAppName'), '/datadog-sidecar')]",
       "properties": {
-        "image": "index.docker.io/datadog/serverless-init:latest",
+        "image": "datadoghq.azurecr.io/serverless-init:1",
         "isMain": false,
         "targetPort": "8126",
         "copy": [{
@@ -266,8 +277,8 @@ See the [Manual tab](?tab=manual#instrumentation) for descriptions of all enviro
    1. In the {{< ui >}}Edit container{{< /ui >}} form, provide the following:
       - {{< ui >}}Image source{{< /ui >}}: Other container registries
       - {{< ui >}}Image type{{< /ui >}}: Public
-      - {{< ui >}}Registry server URL{{< /ui >}}: `index.docker.io`
-      - {{< ui >}}Image and tag{{< /ui >}}: `datadog/serverless-init:latest`
+      - {{< ui >}}Registry server URL{{< /ui >}}: `datadoghq.azurecr.io`
+      - {{< ui >}}Image and tag{{< /ui >}}: `serverless-init:1`
       - {{< ui >}}Port{{< /ui >}}: 8126
       - Under {{< ui >}}Environment variables{{< /ui >}}, enable the {{< ui >}}Allow access to all app settings{{< /ui >}} option.
 
@@ -359,7 +370,7 @@ Path to the instrumentation library loaded by the .NET runtime.<br>
 
 ### Set up APM tracing
 
-**Note**: Skip this section if you enabled Single Step Instrumentation.
+**Note**: Skip this section if you enabled Single Step Instrumentation or set up with the agent skill.
 
 Install the Datadog SDK for your language:
 
@@ -586,7 +597,7 @@ resource sidecar 'Microsoft.Web/sites/slots/sitecontainers@2025-03-01' = {
   parent: slot
   name: 'datadog-sidecar'
   properties: {
-    image: 'index.docker.io/datadog/serverless-init:latest'
+    image: 'datadoghq.azurecr.io/serverless-init:1'
     isMain: false
     targetPort: '8126'
     environmentVariables: [for v in datadogAppSettings: { name: v.name, value: v.name }]
@@ -670,7 +681,7 @@ Update your template to target a deployment slot instead of the main web app:
       "apiVersion": "2025-03-01",
       "name": "[concat(parameters('webAppName'), '/', parameters('slotName'), '/datadog-sidecar')]",
       "properties": {
-        "image": "index.docker.io/datadog/serverless-init:latest",
+        "image": "datadoghq.azurecr.io/serverless-init:1",
         "isMain": false,
         "targetPort": "8126",
         "copy": [{

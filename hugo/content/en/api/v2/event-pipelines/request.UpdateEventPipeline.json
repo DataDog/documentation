@@ -1,0 +1,23 @@
+{
+  "data": {
+    "id": "Pt1fhF71dcYQo9kGyhGPnw",
+    "type": "event_pipeline",
+    "attributes": {
+      "name": "Example-Event-Pipeline-updated",
+      "is_enabled": false,
+      "filter": {
+        "query": "source:datadog-api-client-test"
+      },
+      "processors": [
+        {
+          "type": "status-remapper",
+          "name": "Remap status",
+          "is_enabled": true,
+          "sources": [
+            "state"
+          ]
+        }
+      ]
+    }
+  }
+}

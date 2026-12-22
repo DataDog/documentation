@@ -1,8 +1,8 @@
 ---
 aliases:
 - /es/feature_flags/setup/android/
-description: Configure Datadog Feature Flags para aplicaciones Android y Android TV
-  utilizando la API estándar de OpenFeature.
+description: Configure los Feature Flags de Datadog para aplicaciones Android y Android
+  TV utilizando la API estándar de OpenFeature.
 further_reading:
 - link: /feature_flags/client/
   tag: Documentación
@@ -16,19 +16,19 @@ further_reading:
 - link: /feature_flags/guide/proxy_sdk_traffic/
   tag: Guía
   text: Proxy para el tráfico del SDK de Feature Flag
-title: Feature Flags para Android y Android TV
+title: Feature Flags de Android y Android TV
 ---
 ## Descripción general {#overview}
 
-Esta página describe cómo instrumentar su aplicación Android o Android TV con el SDK de Datadog Feature Flags. Las Feature Flags de Datadog proporcionan una forma unificada de controlar de forma remota la disponibilidad de funciones en su aplicación, experimentar de forma segura y ofrecer nuevas experiencias con confianza.
+Esta página describe cómo instrumentar su aplicación Android o Android TV con el SDK de Feature Flags de Datadog. Los marcadores de Datadog proporcionan una forma unificada de controlar de forma remota la disponibilidad de funciones en su aplicación, experimentar de forma segura y ofrecer nuevas experiencias con confianza.
 
-El SDK de Datadog Feature Flags para Android está construido sobre [OpenFeature][1], un estándar abierto para la gestión de Feature Flags. Esta guía explica cómo instalar el SDK, configurar el proveedor de Datadog y evaluar Feature Flags en su aplicación.
+El SDK de Feature Flags de Datadog para Android se basa en [OpenFeature][1], un estándar abierto para la gestión de marcadores. Esta guía explica cómo instalar el SDK, configurar el proveedor de Datadog y evaluar Feature Flags en su aplicación.
 
 <div class="alert alert-info">Para la mayoría de las aplicaciones, la API de OpenFeature es el enfoque recomendado. Si necesita múltiples contextos de evaluación independientes en la misma aplicación, consulte <a href="#direct-flagsclient-integration-advanced">Integración directa de FlagsClient</a>.</div>
 
 ## Primeros pasos {#getting-started}
 
-Aquí tiene un ejemplo mínimo para que las Feature Flags funcionen en su aplicación Android:
+Aquí tiene un ejemplo mínimo para que los marcadores funcionen en su aplicación Android:
 
 ```kotlin
 // 1. Add dependencies (see Installation section)
@@ -71,7 +71,7 @@ El resto de esta guía explica cada paso en detalle.
 
 ## Instalación {#installation}
 
-Agregue el SDK de Datadog Feature Flags y el proveedor de OpenFeature como dependencias de Gradle en el archivo `build.gradle` de su módulo de aplicación:
+Agregue el SDK de Feature Flags de Datadog y el proveedor de OpenFeature como dependencias de Gradle en el archivo `build.gradle` de su módulo de aplicación:
 
 {{< code-block lang="groovy" filename="build.gradle" >}}
 dependencies {
@@ -85,7 +85,7 @@ dependencies {
 
 ## Inicializar el SDK {#initialize-the-sdk}
 
-Inicialice Datadog lo antes posible en el ciclo de vida de su aplicación, normalmente en el método `onCreate()` de su clase `Application`. Esto ayuda a garantizar que todas las evaluaciones de flags y la telemetría se capturen correctamente. Para crear un token de cliente, consulte [Client tokens][2].
+Inicialice Datadog lo antes posible en el ciclo de vida de su aplicación, normalmente en el método `onCreate()` de su clase `Application`. Esto ayuda a garantizar que todas las evaluaciones de marcadores y la telemetría se capturen correctamente. Para crear un token de cliente, consulte [Client tokens][2].
 
 ```kotlin
 val configuration = Configuration.Builder(
@@ -101,7 +101,7 @@ Datadog.initialize(this, configuration, TrackingConsent.GRANTED)
 
 ## Habilitar marcadores {#enable-flags}
 
-Después de inicializar Datadog, habilite `Flags` para adjuntarlo a la instancia actual del SDK de Datadog para Android y prepararse para la creación del proveedor y la evaluación de Feature Flags:
+Después de inicializar Datadog, habilite `Flags` para adjuntarlo a la instancia actual del SDK de Datadog para Android y prepararse para la creación del proveedor y la evaluación de marcadores:
 
 {{< code-block lang="kotlin" >}}
 import com.datadog.android.flags.Flags
@@ -110,7 +110,7 @@ Flags.enable()
 
 También puede pasar un objeto de configuración; consulte [Configuración avanzada](#advanced-configuration).
 
-## Cree y configure el proveedor {#create-and-configure-the-provider}
+## Crear y configurar el proveedor {#create-and-configure-the-provider}
 
 Cree un `FlagsClient` y conviértalo en un proveedor de OpenFeature utilizando la extensión `asOpenFeatureProvider()`. Haga esto una vez durante el inicio de la aplicación:
 
@@ -132,9 +132,9 @@ OpenFeatureAPI.setProviderAndWait(provider)
 
 ## Establezca el contexto de evaluación {#set-the-evaluation-context}
 
-Defina a quién o a qué se aplica la evaluación del flag mediante un `ImmutableContext`. El contexto de evaluación incluye información del usuario o de la sesión utilizada para determinar qué variaciones de los marcadores deben devolverse. Establezca esto antes de evaluar los flags para ayudar a garantizar una segmentación adecuada.
+Defina a quién o a qué se aplica la evaluación del marcador mediante un `ImmutableContext`. El contexto de evaluación incluye información del usuario o de la sesión utilizada para determinar qué variaciones de los marcadores deben devolverse. Establezca esto antes de evaluar los flags para ayudar a garantizar una segmentación adecuada.
 
-<div class="alert alert-warning">Datadog Feature Flags requiere que los atributos del contexto de evaluación sean valores primitivos planos: cadenas, números y booleanos. No pase objetos o arreglos anidados; no son compatibles y pueden causar que los datos de exposición se descarten.</div>
+<div class="alert alert-warning">Datadog Feature Flags requiere que los atributos del contexto de evaluación sean valores primitivos planos: cadenas, números y booleanos. No pase objetos o arreglos anidados; no son compatibles y pueden causar que los datos de exposición se descarten. Para otros límites, consulte <a href="/feature_flags/concepts/evaluation_context/#attribute-limits">Límites de atributos</a>.</div>
 
 {{< code-block lang="kotlin" >}}
 import dev.openfeature.kotlin.sdk.ImmutableContext
@@ -151,7 +151,7 @@ OpenFeatureAPI.setEvaluationContext(
 )
 {{< /code-block >}}
 
-<div class="alert alert-info">Los atributos de OpenFeature deben usar valores <code>Value</code> primitivos planos como <code>Value.String()</code>, <code>Value.Integer()</code>, <code>Value.Double()</code>, o <code>Value.Boolean()</code>. La clave de segmentación debe ser la misma para un mismo usuario a fin de garantizar una evaluación coherente de los flags entre sesiones. Para usuarios anónimos, utilice un UUID persistente almacenado, por ejemplo, en <code>SharedPreferences</code>.</div>
+<div class="alert alert-info">Los atributos de OpenFeature deben usar primitivas planas <code>Value</code> tales como <code>Value.String()</code>, <code>Value.Integer()</code>, <code>Value.Double()</code>, o <code>Value.Boolean()</code>. La clave de segmentación debe ser la misma para el mismo usuario a fin de garantizar una evaluación uniforme de los flags entre sesiones. Para usuarios anónimos, utilice un UUID persistente almacenado, por ejemplo, en <code>SharedPreferences</code>.</div>
 
 ## Evalúe marcadores {#evaluate-flags}
 
@@ -169,7 +169,7 @@ val client = OpenFeatureAPI.getClient()
 
 ### Marcadores booleanos {#boolean-flags}
 
-Los flags booleanos representan condiciones de encendido/apagado o verdadero/falso:
+Los flags booleanos representan condiciones de activado/desactivado o verdadero/falso:
 
 {{< code-block lang="kotlin" >}}
 val isNewCheckoutEnabled = client.getBooleanValue(
@@ -186,7 +186,7 @@ if (isNewCheckoutEnabled) {
 
 ### Marcadores de cadena {#string-flags}
 
-Los flags de cadena seleccionan entre múltiples variantes o cadenas de configuración:
+Los flags de cadena permiten elegir entre varias variantes o cadenas de configuración:
 
 {{< code-block lang="kotlin" >}}
 val theme = client.getStringValue(
@@ -203,7 +203,7 @@ when (theme) {
 
 ### Marcadores de tipo entero y doble{#integer-and-double-flags}
 
-Los flags numéricos son apropiados cuando una funcionalidad depende de un parámetro numérico como un límite, porcentaje o multiplicador:
+Los flags numéricos son adecuados cuando una funcionalidad depende de un parámetro numérico, como un límite, un porcentaje o un multiplicador:
 
 {{< code-block lang="kotlin" >}}
 val maxItems = client.getIntegerValue(
@@ -219,7 +219,7 @@ val priceMultiplier = client.getDoubleValue(
 
 ### Flags estructurados {#structured-flags}
 
-Los flags estructurados son útiles para escenarios de configuración remota donde se deben proporcionar múltiples propiedades juntas como datos tipo JSON:
+Los flags estructurados son útiles en situaciones de configuración remota en las que se deben proporcionar varias propiedades juntas como datos de tipo JSON:
 
 {{< code-block lang="kotlin" >}}
 import dev.openfeature.kotlin.sdk.Value
@@ -239,7 +239,7 @@ val fontSize = config.asStructure()?.get("fontSize")?.asInteger()
 
 ### Detalles de evaluación de marcadores {#flag-evaluation-details}
 
-Cuando necesite más que el valor del flag, puede obtener metadatos de evaluación detallados, incluyendo el valor evaluado, el nombre de la variante, el motivo y cualquier código de error:
+Cuando necesite más que el valor del flag, puede obtener metadatos detallados de la evaluación, incluidos el valor evaluado, el nombre de la variante, el motivo y los códigos de error:
 
 {{< code-block lang="kotlin" >}}
 val details = client.getStringDetails(
@@ -256,6 +256,10 @@ print(details.errorCode)  // Error code, if any
 Existen métodos de detalle similares para otros tipos: `getBooleanDetails()`, `getIntegerDetails()`, `getDoubleDetails()` y `getObjectDetails()`.
 
 Los detalles del marcador le ayudan a depurar el comportamiento de evaluación y a entender por qué un usuario recibió un valor determinado.
+
+## Registre las exposiciones en su propio almacén de datos {#record-exposures-in-your-own-data-store}
+
+Utilice `ExposureHook` de `dd-sdk-android-flags-openfeature` para registrar las exposiciones en su propio almacén de datos o canalización de análisis. Llama a su código después de cada evaluación de un flag con la misma decisión de exposición que el proveedor utiliza para Datadog. Para dejar de enviar exposiciones a Datadog, establezca `trackExposures(false)` en el `FlagsConfiguration` que pasa a `Flags.enable()`. Consulte [Registrar las exposiciones de Feature Flags en su propio almacén de datos][5] para conocer los requisitos mínimos del SDK y otros detalles.
 
 ## Observe eventos del proveedor {#observe-provider-events}
 
@@ -298,13 +302,13 @@ val stateJob = lifecycleScope.launch {
 
 Cancele el trabajo de recopilación cuando el componente de observación se detenga. Por ejemplo, recopile desde `lifecycleScope` en un `Activity` o `Fragment` de Android, o desde `viewModelScope` en un `ViewModel`.
 
-## Controle la telemetría de evaluación de flags y la participación en experimentos {#control-flag-evaluation-telemetry-and-experiment-participation}
+## Controlar la telemetría de evaluación de flags y la participación en experimentos {#control-flag-evaluation-telemetry-and-experiment-participation}
 
-La exclusión de la telemetría de evaluación de flags requiere la versión `3.16.0` o posterior. La exclusión de Experimentation requiere la versión `3.17.0` o posterior. Utilice la misma versión de `dd-sdk-android-flags` y `dd-sdk-android-flags-openfeature`. Ambos controles son independientes y están desactivados de forma predeterminada. Consulte [Flag Evaluation and Experimentation Opt-Out][4] para conocer los conceptos compartidos.
+La exclusión de la telemetría de evaluación de flags requiere la versión `3.16.0` o posterior. La exclusión de Experimentation requiere la versión `3.17.0` o posterior. Utilice la misma versión de `dd-sdk-android-flags` y `dd-sdk-android-flags-openfeature`. Ambos controles son independientes y están desactivados de forma predeterminada. Consulte [Exclusión de la evaluación de flags y de Experimentation][4] para conocer los conceptos compartidos.
 
-### Controle la telemetría de evaluación de flags {#control-flag-evaluation-telemetry}
+### Controlar la telemetría de evaluación de flags {#control-flag-evaluation-telemetry}
 
-En la versión `3.16.0` o posterior, habilite la exclusión de telemetría en el cliente subyacente. Proporcione la preferencia del usuario como un valor de tipo Boolean en el contexto de OpenFeature:
+En la versión `3.16.0` o posterior, habilite la exclusión de telemetría en el cliente subyacente. Proporcione la preferencia del usuario como un booleano tipado en el contexto de OpenFeature:
 
 {{< code-block lang="kotlin" >}}
 import com.datadog.android.flags.FlagsClient
@@ -324,9 +328,9 @@ val initialContext = ImmutableContext(
 OpenFeatureAPI.setProviderAndWait(provider, initialContext = initialContext)
 {{< /code-block >}}
 
-Ejecute `setProviderAndWait` desde una corrutina. Actualice la preferencia con `OpenFeatureAPI.setEvaluationContext`, mientras conserva la clave de segmentación y otros atributos. La preferencia más reciente suprime la telemetría de inmediato, incluso durante una actualización de asignación pendiente o fallida.
+Ejecute `setProviderAndWait` desde una corrutina. Actualice la preferencia con `OpenFeatureAPI.setEvaluationContext`, mientras conserva la clave de segmentación y otros atributos. La preferencia más reciente suprime la telemetría inmediatamente, incluso durante una actualización de asignación pendiente o fallida.
 
-Para el cliente nativo de Flags, utilice el setter tipado en lugar de un atributo de contexto de cadena:
+Para el cliente de Flags nativo, use el definidor tipado en lugar de un atributo de contexto de cadena:
 
 {{< code-block lang="kotlin" >}}
 import com.datadog.android.flags.FlagsClient
@@ -340,9 +344,9 @@ flagsClient.setEvaluationTelemetryOptOut(true)
 
 Llame a `setEvaluationTelemetryOptOut(false)` para reanudar la telemetría. Actualice esta decisión cuando el usuario o la preferencia cambien. El contexto de segmentación nativo contiene cadenas; una cadena `"true"` no activa la supresión.
 
-### Configure el proveedor {#configure-the-provider}
+### Configurar el proveedor {#configure-the-provider}
 
-Después de inicializar Datadog y habilitar Flags, configure ambos controles antes de crear el cliente. El siguiente ejemplo requiere la versión `3.17.0` o posterior. Suprime la telemetría de evaluación de flags e inmediatamente excluye al usuario de las asignaciones de experimentos:
+Después de inicializar Datadog y habilitar Flags, configure ambos controles antes de crear el cliente. El siguiente ejemplo requiere la versión `3.17.0` o posterior. Suprime la telemetría de evaluación de flags y excluye inmediatamente al usuario de las asignaciones de experimentos:
 
 {{< code-block lang="kotlin" >}}
 import com.datadog.android.flags.ExperimentationOptOutMode
@@ -372,27 +376,27 @@ OpenFeatureAPI.setProviderAndWait(
 
 Ejecute `setProviderAndWait` desde una corrutina. Configure el cliente en su sitio de creación original; no cree otro cliente con el mismo nombre para cambiar estas opciones.
 
-Cuando está habilitado, la exclusión de la evaluación de flags suprime los nuevos eventos de evaluación, los conteos agregados y las anotaciones automáticas de flags de RUM. Use `Value.Boolean(true)`, no la cadena `"true"`. No cambia los valores de los flags ni suprime las exposiciones a experimentos, y no elimina la telemetría registrada anteriormente.
+Cuando está habilitado, la exclusión de la evaluación de flags suprime los nuevos eventos de evaluación, los conteos agregados y las anotaciones automáticas de flags de RUM. Use `Value.Boolean(true)`, no la cadena `"true"`. No cambia los valores de los flags ni suprime las exposiciones a experimentos, y no elimina la telemetría registrada previamente.
 
-### Elija una política de experimentación {#choose-an-experimentation-policy}
+### Elija una política de Experimentation {#choose-an-experimentation-policy}
 
 | Modo | Comportamiento con una marca de tiempo de exclusión válida |
 | --- | --- |
 | `ExperimentationOptOutMode.DISABLED` | Ignore la marca de tiempo. Esta es la opción predeterminada. |
-| `ExperimentationOptOutMode.IMMEDIATE` | Excluya todas las asignaciones de experimentos. Las asignaciones de funcionalidades ordinarias permanecen disponibles. |
-| `ExperimentationOptOutMode.FUTURE_EXPERIMENTS_ONLY` | Excluya las asignaciones activadas en la marca de tiempo o después de ella, o sin metadatos de activación. Las asignaciones anteriores siguen siendo elegibles. |
+| `ExperimentationOptOutMode.IMMEDIATE` | Excluya todas las asignaciones de experimentos. Las asignaciones de características ordinarias permanecen disponibles. |
+| `ExperimentationOptOutMode.FUTURE_EXPERIMENTS_ONLY` | Excluya las asignaciones activadas en la marca de tiempo o después de ella, o aquellas sin metadatos de activación. Las asignaciones anteriores siguen siendo elegibles. |
 
-El modo de solo experimentos futuros verifica el tiempo de activación de la asignación, no la inscripción previa. Una asignación más antigua puede asignar a un usuario por primera vez. Ambos modos, cuando están habilitados, entran en vigor de inmediato; una marca de tiempo futura no programa un cambio de preferencia.
+El modo de solo experimentos futuros verifica la hora de activación de la asignación, no la inscripción previa. Una asignación más antigua puede asignar a un usuario por primera vez. Ambos modos habilitados entran en vigor de inmediato; una marca de tiempo futura no programa un cambio de preferencia.
 
-Almacene la marca de tiempo cuando el usuario decida optar por no participar. Reutilícela en reinicios de la aplicación y clientes que compartan la preferencia. Utilice una marca de tiempo válida con una zona horaria, como `2026-10-30T12:00:00Z`. Las marcas de tiempo no válidas en un modo habilitado impiden las solicitudes de asignación y hacen que las evaluaciones devuelvan el valor predeterminado de la aplicación con un error de contexto no válido.
+Almacene la marca de tiempo cuando el usuario decida optar por no participar. Reutilícela en los reinicios de la aplicación y en los clientes que comparten la preferencia. Utilice una marca de tiempo válida con una zona horaria, como `2026-10-30T12:00:00Z`. Las marcas de tiempo no válidas en un modo habilitado impiden las solicitudes de asignación y hacen que las evaluaciones devuelvan el valor predeterminado de la aplicación con un error de contexto no válido.
 
 Los modos de experimentación habilitados requieren soporte de backend para la política seleccionada. Durante los cambios de contexto, las evaluaciones devuelven los valores predeterminados de la aplicación hasta que las asignaciones coincidentes estén disponibles. Esto también se aplica cuando el contexto no tiene una marca de tiempo de exclusión.
 
-La versión `3.17.0` añade `ErrorCode.INVALID_CONTEXT`. Actualice las expresiones exhaustivas de Kotlin `when` al realizar una actualización.
+La versión `3.17.0` añade `ErrorCode.INVALID_CONTEXT`. Actualice las expresiones exhaustivas de Kotlin `when` al actualizar.
 
 ### Actualice la preferencia {#update-the-preference}
 
-Actualice el contexto en el cliente existente en lugar de crear otro cliente. Conserve la clave de segmentación y otros atributos de la aplicación. Para reanudar la telemetría de evaluación de flags, establezca `dd_evaluation_telemetry_opt_out` en el booleano `false`. Para permitir la experimentación de nuevo, elimine `dd_experimentation_opt_out_at`.
+Actualice el contexto en el cliente existente en lugar de crear otro cliente. Conserve la clave de segmentación y otros atributos de la aplicación. Para reanudar la telemetría de evaluación de marcadores, establezca `dd_evaluation_telemetry_opt_out` en booleano `false`. Para permitir la experimentación de nuevo, elimine `dd_experimentation_opt_out_at`.
 
 {{< code-block lang="kotlin" >}}
 val updatedAttributes = attributes.toMutableMap()
@@ -403,7 +407,44 @@ OpenFeatureAPI.setEvaluationContext(
 )
 {{< /code-block >}}
 
-Estos controles no reemplazan un sistema de consentimiento de la aplicación. Las solicitudes de asignación y las exposiciones a experimentos permitidas aún pueden contener datos de usuario.
+Estos controles no reemplazan un sistema de consentimiento de la aplicación. Las solicitudes de asignación y las exposiciones a experimentos permitidas aún pueden contener datos del usuario.
+
+## Registre la exposición en una evaluación posterior {#record-the-exposure-at-a-later-evaluation}
+
+Algunas aplicaciones asignan una variante antes de que el sujeto la experimente. Por ejemplo, una aplicación elige qué versión de una notificación mostrar, y el sujeto ve esa versión cuando abre la notificación. Para registrar la exposición solo en la evaluación posterior, cree un segundo cliente con las exposiciones y la telemetría de evaluación desactivadas. Mantenga el cliente predeterminado para todas las demás evaluaciones:
+
+{{< code-block lang="kotlin" >}}
+import com.datadog.android.flags.FlagsClient
+import com.datadog.android.flags.model.EvaluationContext
+
+val flagsClient = FlagsClient.Builder().build()
+val noExposuresClient = FlagsClient.Builder("no-exposures")
+    .trackExposures(false)
+    .trackEvaluations(false)
+    .build()
+
+val context = EvaluationContext(targetingKey = "user-123")
+flagsClient.setEvaluationContext(context)
+noExposuresClient.setEvaluationContext(context)
+
+// When preparing the notification: the variant, with no exposure or evaluation telemetry.
+val planned = noExposuresClient.resolveStringValue(flagKey = "notification-copy", defaultValue = "control")
+
+// When the subject opens the notification: the same variant, and the exposure.
+val seen = flagsClient.resolveStringValue(flagKey = "notification-copy", defaultValue = "control")
+{{< /code-block >}}
+
+`trackExposures(false)`
+: Las evaluaciones a través del cliente no son exposiciones. No envían eventos de exposición y no se registran para la deduplicación. Con el proveedor OpenFeature, `ExposureHook` los reporta con `isExposure` establecido en `false`. Una evaluación posterior del mismo marcador y sujeto a través de otro cliente sigue enviando la exposición.
+
+`trackEvaluations(false)`
+: Las evaluaciones a través del cliente no envían telemetría de evaluación ni añaden evaluaciones de marcadores a RUM.
+
+Ambas opciones tienen como valor predeterminado `true` y se aplican solo al cliente que se crea con ellas. Solo pueden restringir los ajustes globales de `trackExposures()`, `trackEvaluations()` y `rumIntegrationEnabled()`, y nunca volver a activar el seguimiento. Ninguna opción cambia los valores ni la asignación de los marcadores.
+
+- El ejemplo utiliza `FlagsClient` directamente porque el SDK de OpenFeature para Kotlin utiliza un único proveedor global. Consulte [Integración directa de FlagsClient](#direct-flagsclient-integration-advanced).
+- Cada cliente obtiene sus propias asignaciones. Establezca el mismo contexto de evaluación en ambos clientes para que devuelvan la misma variante. Si las asignaciones cambian entre las dos obtenciones, los clientes pueden devolver variantes diferentes.
+- Los resultados del experimento cuentan solo las exposiciones registradas. Si un sujeto experimenta una variante sin una evaluación a través del cliente predeterminado, el sujeto no aparece en los resultados. Utilice el segundo cliente solo para evaluaciones que ocurran antes de una evaluación que registre la exposición.
 
 ## Configuración avanzada {#advanced-configuration}
 
@@ -421,9 +462,9 @@ Flags.enable(config)
 {{< /code-block >}}
 
 `initializationTimeout(timeoutMs)`
-: Tiempo máximo, en milisegundos, para esperar a que el primer contexto de evaluación esté listo. El tiempo de espera cubre la carga de datos en caché, la obtención de asignaciones, la lectura y decodificación de la respuesta, el almacenamiento de asignaciones y la publicación del estado de disponibilidad. No cambia el tiempo de espera del cliente HTTP. La operación de asignación continúa después del tiempo de espera y puede hacer que el cliente pase a `Ready` cuando se completa.
+: Tiempo máximo, en milisegundos, para esperar a que el primer contexto de evaluación esté listo. El tiempo de espera cubre la carga de datos en caché, la obtención de asignaciones, la lectura y decodificación de la respuesta, el almacenamiento de asignaciones y la publicación del estado de listo. No cambia el tiempo de espera del cliente HTTP. La operación de asignación continúa después del tiempo de espera y puede hacer que el cliente pase al estado `Ready` cuando se complete.
 
-El tiempo de espera se aplica solo a la primera llamada `setEvaluationContext`. Esa llamada consume el tiempo de espera incluso si la operación falla o nunca comienza. Las llamadas posteriores no tienen un temporizador de inicialización. El valor predeterminado es `5_000` milisegundos. Establézcalo en cero o en un valor negativo para desactivar el tiempo de espera. Cuando se agota el tiempo de espera, el cliente pasa a `Stale` si hay asignaciones coincidentes disponibles en caché. De lo contrario, pasa a `Error`.
+El tiempo de espera se aplica solo a la primera llamada `setEvaluationContext`. Esa llamada consume el tiempo de espera incluso si la operación falla o nunca comienza. Las llamadas posteriores no tienen temporizador de inicialización. El valor predeterminado es `5_000` milisegundos. Establézcalo en cero o en un valor negativo para desactivar el tiempo de espera. Cuando se agota el tiempo de espera, el cliente pasa al estado `Stale` si hay asignaciones coincidentes en caché disponibles. De lo contrario, pasa al estado `Error`.
 
 <div class="alert alert-info"><code>initializationTimeout</code> está disponible en <code>dd-sdk-android-flags</code> 3.14.0 y versiones posteriores.</div>
 
@@ -467,7 +508,7 @@ Para la mayoría de las aplicaciones, la API de OpenFeature descrita anteriormen
 
 - Requiere **múltiples contextos de evaluación independientes** en la misma aplicación (por ejemplo, diferentes contextos para diferentes usuarios en una aplicación multiusuario)
 - Desea trabajar con **tipos nativos de Kotlin** directamente (`JSONObject` en lugar de `Value.Structure`)
-- Necesita **control detallado** sobre el ciclo de vida del cliente y la configuración por instancia
+- Necesita **control detallado** sobre el ciclo de vida y la configuración del cliente por instancia
 
 ### Instalación (FlagsClient) {#installation-flagsclient}
 
@@ -503,7 +544,7 @@ FlagsClient.Builder("checkout").build()
 val flagsClient = FlagsClient.get("checkout")
 {{< /code-block >}}
 
-<div class="alert alert-info">Si ya existe un cliente con el nombre dado, se reutiliza la instancia existente.</div>
+<div class="alert alert-info">Si ya existe un cliente con el nombre proporcionado, se reutiliza la instancia existente.</div>
 
 ### Establecer el contexto de evaluación (FlagsClient) {#set-the-evaluation-context-flagsclient}
 
@@ -519,13 +560,13 @@ flagsClient.setEvaluationContext(
 )
 {{< /code-block >}}
 
-Este método obtiene las asignaciones de las banderas del servidor de forma asíncrona en segundo plano. La operación no es bloqueante y es segura para subprocesos. Las actualizaciones de las banderas están disponibles para evaluaciones posteriores una vez que se completa la operación en segundo plano.
+Este método obtiene las asignaciones de los marcadores del servidor de forma asíncrona en segundo plano. La operación no es bloqueante y es segura para subprocesos. Las actualizaciones de los marcadores están disponibles para evaluaciones posteriores una vez que se completa la operación en segundo plano.
 
-### Observar los cambios en el estado del cliente directo {#observe-direct-client-state-changes}
+### Observar cambios en el estado del cliente directo {#observe-direct-client-state-changes}
 
 <div class="alert alert-info">Observación directa del estado del cliente con <code>flagsClient.state</code> está disponible en <code>dd-sdk-android-flags</code> 3.4.0 y versiones posteriores.</div>
 
-Use `flagsClient.state` para verificar el estado actual del cliente directo o registrar un listener para los cambios de estado:
+Use `flagsClient.state` para verificar el estado actual del cliente directo o registrar un oyente para los cambios de estado:
 
 {{< code-block lang="kotlin" >}}
 import com.datadog.android.flags.FlagsStateListener
@@ -558,11 +599,11 @@ flagsClient.state.addListener(listener)
 val currentState = flagsClient.state.getCurrentState()
 {{< /code-block >}}
 
-El oyente recibe el estado actual cuando se registra, y luego recibe los cambios de estado futuros. Mantenga breve la ejecución del callback y envíe el trabajo de larga duración a otro subproceso. Llame a `flagsClient.state.removeListener(listener)` cuando se detenga el componente que observa el estado.
+El oyente recibe el estado actual cuando se registra, y luego recibe los cambios de estado futuros. Procure que la función de devolución de llamada se ejecute rápido y envíe las tareas de larga duración a otro subproceso. Llame a `flagsClient.state.removeListener(listener)` cuando el componente de observación se detenga.
 
-### Evaluar banderas (FlagsClient) {#evaluate-flags-flagsclient}
+### Evaluar marcadores (FlagsClient) {#evaluate-flags-flagsclient}
 
-{{% collapse-content title="Banderas booleanas" level="h4" %}}
+{{% collapse-content title="Marcadores booleanos" level="h4" %}}
 {{< code-block lang="kotlin" >}}
 val isNewCheckoutEnabled = flagsClient.resolveBooleanValue(
     flagKey = "checkout.new",
@@ -571,7 +612,7 @@ val isNewCheckoutEnabled = flagsClient.resolveBooleanValue(
 {{< /code-block >}}
 {{% /collapse-content %}}
 
-{{% collapse-content title="Banderas de cadena" level="h4" %}}
+{{% collapse-content title="Marcadores de cadena" level="h4" %}}
 {{< code-block lang="kotlin" >}}
 val theme = flagsClient.resolveStringValue(
     flagKey = "ui.theme",
@@ -580,7 +621,7 @@ val theme = flagsClient.resolveStringValue(
 {{< /code-block >}}
 {{% /collapse-content %}}
 
-{{% collapse-content title="Banderas de tipo entero y doble" level="h4" %}}
+{{% collapse-content title="Marcadores de tipo entero y doble" level="h4" %}}
 {{< code-block lang="kotlin" >}}
 val maxItems = flagsClient.resolveIntValue(
     flagKey = "cart.items.max",
@@ -594,7 +635,7 @@ val priceMultiplier = flagsClient.resolveDoubleValue(
 {{< /code-block >}}
 {{% /collapse-content %}}
 
-{{% collapse-content title="Banderas estructuradas" level="h4" %}}
+{{% collapse-content title="Marcadores estructurados" level="h4" %}}
 {{< code-block lang="kotlin" >}}
 import org.json.JSONObject
 
@@ -608,7 +649,7 @@ val config = flagsClient.resolveStructureValue(
 {{< /code-block >}}
 {{% /collapse-content %}}
 
-{{% collapse-content title="Detalles de evaluación de banderas" level="h4" %}}
+{{% collapse-content title="Detalles de evaluación de marcadores" level="h4" %}}
 {{< code-block lang="kotlin" >}}
 val details = flagsClient.resolve(
     flagKey = "paywall.layout",
@@ -630,14 +671,14 @@ Esta tabla destaca las diferencias clave entre las API de OpenFeature y `FlagsCl
 |---------|----------------|-----------------|
 | **Estándar de API** | OpenFeature (neutral respecto al proveedor) | Específico de Datadog |
 | **Contexto de evaluación** | Global/estático | Por instancia de cliente |
-| **Banderas estructuradas** | `Value.Structure` | `JSONObject` |
-| **Seguridad de tipos** | Tipos `Value` de OpenFeature | Tipos nativos de Kotlin |
-| **Dependencia de un proveedor** | Baja (neutral respecto al proveedor) | Más alta (específica de Datadog) |
+| **Marcadores estructurados** | `Value.Structure` | `JSONObject` |
+| **Seguridad de tipos** | OpenFeature `Value` tipos | Tipos nativos de Kotlin |
+| **Dependencia de proveedor** | Baja (neutral respecto al proveedor) | Mayor (específica de Datadog) |
 | **Gestión de estado** | Observación basada en flujo | Registro manual de listeners |
 
 ## Pruebas {#testing}
 
-Puede hacer pruebas en un entorno de pruebas dedicado de Datadog con el proveedor real de Datadog, o sustituirlo por un `FeatureProvider` en memoria para controlar los valores de las banderas directamente en el código de prueba. Esta sección muestra el enfoque en memoria, que mantiene las pruebas herméticas y sin conexión. El SDK original de OpenFeature para Kotlin no incluye un [`InMemoryProvider`][3], por lo que las pruebas utilizan un pequeño `FeatureProvider` personalizado. El siguiente ejemplo reemplaza el proveedor de `OpenFeatureAPI`; si su código de producción utiliza directamente el contenedor `FlagsClient` de Datadog, su prueba debe hacer las verificaciones mediante el mismo cliente `OpenFeatureAPI` que utiliza el contenedor, no mediante `FlagsClient`.
+Puede probar en un entorno de prueba dedicado de Datadog con el proveedor real de Datadog, o reemplazarlo por un `FeatureProvider` en memoria para controlar directamente los valores de los flags en el código de prueba. Esta sección muestra el enfoque en memoria, que mantiene las pruebas herméticas y sin conexión. El SDK upstream de OpenFeature para Kotlin no incluye un [`InMemoryProvider`][3], por lo que las pruebas usan un pequeño `FeatureProvider` personalizado. El siguiente ejemplo reemplaza el proveedor de `OpenFeatureAPI`: si su código de producción usa directamente el wrapper `FlagsClient` de Datadog, su prueba debe verificarlo mediante el mismo cliente `OpenFeatureAPI` que usa el wrapper, no mediante `FlagsClient`.
 
 Agregue `kotlinx-coroutines-test` a su configuración de prueba (el `initialize` del SDK es una función `suspend`):
 
@@ -700,7 +741,7 @@ class CheckoutFlagsTest {
 }
 {{< /code-block >}}
 
-`OpenFeatureAPI` es un singleton de todo el proceso, así que reinícielo entre clases de prueba si las pruebas comparten una JVM. Envuelva `setProviderAndWait` en `runTest { ... }`; no se puede llamar desde un método `@Before` simple porque es `suspend`.
+`OpenFeatureAPI` es un singleton de todo el proceso, así que reinícielo entre clases de prueba si las pruebas comparten una JVM. Envuelva `setProviderAndWait` en `runTest { ... }`; no se puede llamar desde un método `@Before` convencional porque es `suspend`.
 
 ## Lecturas adicionales {#further-reading}
 
@@ -711,3 +752,4 @@ class CheckoutFlagsTest {
 [3]: https://github.com/open-feature/kotlin-sdk/pull/226
 
 [4]: /es/feature_flags/concepts/opt_out/
+[5]: /es/feature_flags/guide/record_exposures_in_your_own_data_store/

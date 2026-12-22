@@ -20,3 +20,16 @@ entries:
       - GetEntityRiskScore
       - ListEntityRiskScores
     title: Use JSONAPIErrorResponse for 429 TooManyRequestsResponse schemas
+  - change_type: added
+    date: '2026-12-14'
+    link: https://github.com/DataDog/documentation/pull/42879
+    operations:
+      - GetEntityRiskContributors
+    title: Move Entity Risks /contributors endpoint into preview
+  - change_type: modified
+    date: '2026-12-07'
+    link: https://github.com/DataDog/documentation/pull/42417
+    operations:
+      - GetEntityRiskScore
+      - ListEntityRiskScores
+    title: Fix OpenAPI spec drift on ListEntityRiskScores

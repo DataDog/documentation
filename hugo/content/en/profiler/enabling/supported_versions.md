@@ -5,6 +5,9 @@ further_reading:
 - link: "/profiler/enabling"
   tag: "Documentation"
   text: "Enabling Profiler"
+- link: "/real_user_monitoring/enrich_rum_data/collect_frontend_profiles/"
+  tag: "Documentation"
+  text: "Collect Frontend Profiles"
 ---
 
 The following tables summarize the features available for each language runtime.
@@ -49,6 +52,14 @@ The following table outlines additional profiling features by language. For full
 | {{< ci-details title="Timeline View" >}}Surface time-based patterns and work distribution over the period of a span. <a href="/profiler/connect_traces_and_profiles/#span-execution-timeline-view">Learn more</a>{{< /ci-details >}}   | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | |
 | {{< ci-details title="Memory Leaks" >}}A guided workflow to assist in investigating memory leaks. <a href="/profiler/guide/solve-memory-leaks/">Learn more</a>{{< /ci-details >}}   | {{< X >}} | | {{< X >}} | | {{< X >}} | {{< X >}} | | |
 
+## Frontend and mobile (RUM)
+
+For frontend and mobile applications, profiling is supported through Real User Monitoring (RUM). See [Collect Frontend Profiles][22] for supported runtime and SDK versions, setup instructions, and available features:
+
+- [Chromium-based browsers][23]
+- [iOS][24]
+- [Android][25]
+
 ## Further reading
 
 {{< partial name="whats-next/whats-next.html" >}}
@@ -74,3 +85,7 @@ The following table outlines additional profiling features by language. For full
 [19]: /profiler/connect_traces_and_profiles/#endpoint-profiling
 [20]: /profiler/connect_traces_and_profiles/#span-execution-timeline-view
 [21]: https://go.dev/doc/devel/release
+[22]: /real_user_monitoring/enrich_rum_data/collect_frontend_profiles/
+[23]: /real_user_monitoring/enrich_rum_data/collect_frontend_profiles/?platform=browser
+[24]: /real_user_monitoring/enrich_rum_data/collect_frontend_profiles/?platform=ios
+[25]: /real_user_monitoring/enrich_rum_data/collect_frontend_profiles/?platform=android
