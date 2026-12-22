@@ -1558,6 +1558,17 @@ components:
       required: true
       schema:
         type: string
+    LLMObsCustomPricingRuleIDPathParameter:
+      description: |-
+        The ID of the custom pricing rule. An ID that is not a UUID returns `404`,
+        the same as a rule that does not exist.
+      example: "3fd6b5e0-8910-4b1c-a7d0-5b84de329012"
+      in: path
+      name: rule_id
+      required: true
+      schema:
+        format: uuid
+        type: string
     LLMObsDatasetIDPathParameter:
       description: The ID of the Agent Observability dataset.
       example: "9f64e5c7-dc5a-45c8-a17c-1b85f0bec97d"
@@ -94679,6 +94690,1209 @@ components:
           example: "my-gcp-project"
           type: string
       type: object
+    LLMObsCustomPricingCatalogMeta:
+      description: Pagination metadata of a catalog search.
+      properties:
+        after:
+          description: |-
+            Cursor for the next page. Pass it as `page[cursor]` to get the next page.
+            Empty on the last page.
+          example: MjU
+          type: string
+      required:
+        - after
+      type: object
+    LLMObsCustomPricingCatalogModelAttributes:
+      description: A public catalog model's rates, with the organization's rules that apply to it.
+      properties:
+        model_id:
+          description: The catalog model ID, in the catalog's casing.
+          example: gpt-4o
+          type: string
+        model_rule:
+          $ref: "#/components/schemas/LLMObsCustomPricingCatalogRule"
+        provider_id:
+          description: The catalog provider ID.
+          example: openai
+          type: string
+        provider_name:
+          description: The provider's display name.
+          example: OpenAI
+          type: string
+        provider_rule:
+          $ref: "#/components/schemas/LLMObsCustomPricingCatalogRule"
+        tiers:
+          $ref: "#/components/schemas/LLMObsCustomPricingCatalogTiers"
+      required:
+        - provider_id
+        - provider_name
+        - model_id
+        - tiers
+        - model_rule
+        - provider_rule
+      type: object
+    LLMObsCustomPricingCatalogModelData:
+      description: A public catalog model.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/LLMObsCustomPricingCatalogModelAttributes"
+        id:
+          description: The catalog model ID, formatted as `<provider_id>/<model_id>`.
+          example: openai/gpt-4o
+          type: string
+        type:
+          $ref: "#/components/schemas/LLMObsCustomPricingCatalogModelType"
+      required:
+        - id
+        - type
+        - attributes
+      type: object
+    LLMObsCustomPricingCatalogModelDataList:
+      description: The page of matching catalog models.
+      items:
+        $ref: "#/components/schemas/LLMObsCustomPricingCatalogModelData"
+      type: array
+    LLMObsCustomPricingCatalogModelType:
+      default: custom_pricing_catalog_models
+      description: Resource type of a custom pricing catalog model.
+      enum:
+        - custom_pricing_catalog_models
+      example: custom_pricing_catalog_models
+      type: string
+      x-enum-varnames:
+        - CUSTOM_PRICING_CATALOG_MODELS
+    LLMObsCustomPricingCatalogResponse:
+      description: Response containing a page of public catalog models.
+      example:
+        data:
+          - attributes:
+              model_id: gpt-4o
+              model_rule:
+              provider_id: openai
+              provider_name: OpenAI
+              provider_rule:
+                applies_to_tools: false
+                cache_audio_read_mtok:
+                cache_image_read_mtok:
+                cache_read_input_mtok:
+                cache_write_mtok:
+                created_at: "2026-12-01T10:30:00Z"
+                created_by: 00000000-0000-0000-0000-000000000002
+                extra_tiers: []
+                input_audio_mtok:
+                input_image_mtok:
+                model_id:
+                model_match:
+                multiplier: 0.8
+                non_cached_input_mtok:
+                output_audio_mtok:
+                output_image_mtok:
+                output_mtok:
+                provider_id: openai
+                rule_id: 3fd6b5e0-8910-4b1c-a7d0-5b84de329012
+                rule_type: multiplier_for_provider
+                service_tier: standard
+                storage_search_kcall:
+                updated_at: "2026-12-01T10:30:00Z"
+                updated_by: 00000000-0000-0000-0000-000000000002
+                web_search_kcall:
+              tiers:
+                - cache_audio_read_mtok:
+                  cache_image_read_mtok:
+                  cache_read_input_mtok: 1.25
+                  cache_write_mtok:
+                  input_audio_mtok:
+                  input_image_mtok:
+                  max_input_tokens:
+                  min_input_tokens: 0
+                  non_cached_input_mtok: 2.5
+                  output_audio_mtok:
+                  output_image_mtok:
+                  output_mtok: 10
+                  storage_search_kcall:
+                  web_search_kcall:
+            id: openai/gpt-4o
+            type: custom_pricing_catalog_models
+        meta:
+          after: ""
+      properties:
+        data:
+          $ref: "#/components/schemas/LLMObsCustomPricingCatalogModelDataList"
+        meta:
+          $ref: "#/components/schemas/LLMObsCustomPricingCatalogMeta"
+      required:
+        - data
+        - meta
+      type: object
+    LLMObsCustomPricingCatalogRule:
+      description: An organization rule that applies to a catalog model, or `null` if there is none.
+      nullable: true
+      properties:
+        applies_to_tools:
+          description: Whether the multiplier also applies to tool call rates.
+          example: false
+          type: boolean
+        cache_audio_read_mtok:
+          description: Cached audio input rate, in USD per 1M tokens.
+          example: 1.25
+          format: double
+          nullable: true
+          type: number
+        cache_image_read_mtok:
+          description: Cached image input rate, in USD per 1M tokens.
+          example: 1.25
+          format: double
+          nullable: true
+          type: number
+        cache_read_input_mtok:
+          description: Cache-read input rate, in USD per 1M tokens.
+          example: 1.25
+          format: double
+          nullable: true
+          type: number
+        cache_write_mtok:
+          description: Cache-write input rate, in USD per 1M tokens.
+          example: 1.25
+          format: double
+          nullable: true
+          type: number
+        created_at:
+          description: When the rule was created.
+          example: "2026-12-01T10:30:00Z"
+          format: date-time
+          type: string
+        created_by:
+          description: UUID of the user who created the rule.
+          example: "00000000-0000-0000-0000-000000000002"
+          format: uuid
+          type: string
+        extra_tiers:
+          $ref: "#/components/schemas/LLMObsCustomPricingTiers"
+        input_audio_mtok:
+          description: Audio input rate, in USD per 1M tokens.
+          example: 1.25
+          format: double
+          nullable: true
+          type: number
+        input_image_mtok:
+          description: Image input rate, in USD per 1M tokens.
+          example: 1.25
+          format: double
+          nullable: true
+          type: number
+        model_id:
+          description: The lowercase model ID. `null` on `multiplier_for_provider` rules.
+          example: gpt-4o
+          nullable: true
+          type: string
+        model_match:
+          $ref: "#/components/schemas/LLMObsCustomPricingModelMatch"
+        multiplier:
+          description: Factor applied to the public rates. Set on multiplier rules only.
+          example: 0.8
+          format: double
+          nullable: true
+          type: number
+        non_cached_input_mtok:
+          description: Non-cached input rate, in USD per 1M tokens.
+          example: 1.25
+          format: double
+          nullable: true
+          type: number
+        output_audio_mtok:
+          description: Audio output rate, in USD per 1M tokens.
+          example: 1.25
+          format: double
+          nullable: true
+          type: number
+        output_image_mtok:
+          description: Image output rate, in USD per 1M tokens.
+          example: 1.25
+          format: double
+          nullable: true
+          type: number
+        output_mtok:
+          description: Output rate, in USD per 1M tokens.
+          example: 1.25
+          format: double
+          nullable: true
+          type: number
+        provider_id:
+          description: The lowercase provider ID.
+          example: openai
+          type: string
+        rule_id:
+          description: The rule ID.
+          example: "3fd6b5e0-8910-4b1c-a7d0-5b84de329012"
+          format: uuid
+          type: string
+        rule_type:
+          $ref: "#/components/schemas/LLMObsCustomPricingRuleKind"
+        service_tier:
+          $ref: "#/components/schemas/LLMObsCustomPricingServiceTier"
+        storage_search_kcall:
+          description: Storage search rate, in USD per 1,000 calls.
+          example: 2.5
+          format: double
+          nullable: true
+          type: number
+        updated_at:
+          description: When the rule was last updated.
+          example: "2026-12-01T10:30:00Z"
+          format: date-time
+          type: string
+        updated_by:
+          description: UUID of the user who last updated the rule.
+          example: "00000000-0000-0000-0000-000000000002"
+          format: uuid
+          type: string
+        web_search_kcall:
+          description: Web search rate, in USD per 1,000 calls.
+          example: 10
+          format: double
+          nullable: true
+          type: number
+      required:
+        - rule_id
+        - rule_type
+        - provider_id
+        - model_id
+        - service_tier
+        - model_match
+        - multiplier
+        - applies_to_tools
+        - non_cached_input_mtok
+        - cache_read_input_mtok
+        - cache_write_mtok
+        - input_audio_mtok
+        - input_image_mtok
+        - cache_audio_read_mtok
+        - cache_image_read_mtok
+        - output_mtok
+        - output_audio_mtok
+        - output_image_mtok
+        - web_search_kcall
+        - storage_search_kcall
+        - extra_tiers
+        - created_at
+        - updated_at
+        - created_by
+        - updated_by
+      type: object
+    LLMObsCustomPricingCatalogTier:
+      description: |-
+        Public rates of a catalog model for an input token range. A rate that is `null` isn't
+        defined in the catalog.
+      properties:
+        cache_audio_read_mtok:
+          description: Cached audio input rate, in USD per 1M tokens.
+          example: 1.25
+          format: double
+          nullable: true
+          type: number
+        cache_image_read_mtok:
+          description: Cached image input rate, in USD per 1M tokens.
+          example: 1.25
+          format: double
+          nullable: true
+          type: number
+        cache_read_input_mtok:
+          description: Cache-read input rate, in USD per 1M tokens.
+          example: 1.25
+          format: double
+          nullable: true
+          type: number
+        cache_write_mtok:
+          description: Cache-write input rate, in USD per 1M tokens.
+          example: 1.25
+          format: double
+          nullable: true
+          type: number
+        input_audio_mtok:
+          description: Audio input rate, in USD per 1M tokens.
+          example: 1.25
+          format: double
+          nullable: true
+          type: number
+        input_image_mtok:
+          description: Image input rate, in USD per 1M tokens.
+          example: 1.25
+          format: double
+          nullable: true
+          type: number
+        max_input_tokens:
+          description: The input token count up to which the tier applies. `null` for the last tier.
+          example: 200000
+          format: int64
+          nullable: true
+          type: integer
+        min_input_tokens:
+          description: The input token count from which the tier applies.
+          example: 0
+          format: int64
+          type: integer
+        non_cached_input_mtok:
+          description: Non-cached input rate, in USD per 1M tokens.
+          example: 2.5
+          format: double
+          type: number
+        output_audio_mtok:
+          description: Audio output rate, in USD per 1M tokens.
+          example: 1.25
+          format: double
+          nullable: true
+          type: number
+        output_image_mtok:
+          description: Image output rate, in USD per 1M tokens.
+          example: 1.25
+          format: double
+          nullable: true
+          type: number
+        output_mtok:
+          description: Output rate, in USD per 1M tokens.
+          example: 10
+          format: double
+          type: number
+        storage_search_kcall:
+          description: Storage search rate, in USD per 1,000 calls.
+          example: 2.5
+          format: double
+          nullable: true
+          type: number
+        web_search_kcall:
+          description: Web search rate, in USD per 1,000 calls.
+          example: 10
+          format: double
+          nullable: true
+          type: number
+      required:
+        - min_input_tokens
+        - max_input_tokens
+        - non_cached_input_mtok
+        - cache_read_input_mtok
+        - cache_write_mtok
+        - input_audio_mtok
+        - input_image_mtok
+        - cache_audio_read_mtok
+        - cache_image_read_mtok
+        - output_mtok
+        - output_audio_mtok
+        - output_image_mtok
+        - web_search_kcall
+        - storage_search_kcall
+      type: object
+    LLMObsCustomPricingCatalogTiers:
+      description: The model's public pricing tiers, in increasing `min_input_tokens` order.
+      items:
+        $ref: "#/components/schemas/LLMObsCustomPricingCatalogTier"
+      type: array
+    LLMObsCustomPricingModelMatch:
+      description: |-
+        Additional model names that a `custom_model` rule applies to. Set exactly one key:
+        `equals`, `starts_with`, `ends_with`, or `contains` with a non-empty string, or `or`
+        with a flat list of those conditions. Regular expressions, `and`, and nested `or`
+        are not supported. The compact JSON must be at most 1 KiB.
+        Only allowed on `custom_model` rules.
+      example:
+      nullable: true
+      properties:
+        contains:
+          description: Matches model names that contain this string.
+          type: string
+        ends_with:
+          description: Matches model names that end with this string.
+          type: string
+        equals:
+          description: Matches model names equal to this string.
+          type: string
+        or:
+          $ref: "#/components/schemas/LLMObsCustomPricingModelMatchClauses"
+        starts_with:
+          description: Matches model names that start with this string.
+          type: string
+      type: object
+    LLMObsCustomPricingModelMatchClause:
+      description: |-
+        A single model name condition. Set exactly one of `equals`, `starts_with`, `ends_with`,
+        or `contains` to a non-empty string.
+      properties:
+        contains:
+          description: Matches model names that contain this string.
+          type: string
+        ends_with:
+          description: Matches model names that end with this string.
+          type: string
+        equals:
+          description: Matches model names equal to this string.
+          type: string
+        starts_with:
+          description: Matches model names that start with this string.
+          type: string
+      type: object
+    LLMObsCustomPricingModelMatchClauses:
+      description: A list of model name conditions, any one of which matches.
+      items:
+        $ref: "#/components/schemas/LLMObsCustomPricingModelMatchClause"
+      minItems: 1
+      type: array
+    LLMObsCustomPricingRuleAttributes:
+      description: |-
+        Attributes of a stored custom pricing rule. A rate that is `null` isn't set by the rule,
+        so spans fall back to the next matching rule or the public rate.
+      properties:
+        applies_to_tools:
+          description: Whether the multiplier also applies to tool call rates.
+          example: false
+          type: boolean
+        cache_audio_read_mtok:
+          description: Cached audio input rate, in USD per 1M tokens.
+          example: 1.25
+          format: double
+          nullable: true
+          type: number
+        cache_image_read_mtok:
+          description: Cached image input rate, in USD per 1M tokens.
+          example: 1.25
+          format: double
+          nullable: true
+          type: number
+        cache_read_input_mtok:
+          description: Cache-read input rate, in USD per 1M tokens.
+          example: 1.25
+          format: double
+          nullable: true
+          type: number
+        cache_write_mtok:
+          description: Cache-write input rate, in USD per 1M tokens.
+          example: 1.25
+          format: double
+          nullable: true
+          type: number
+        created_at:
+          description: When the rule was created.
+          example: "2026-12-01T10:30:00Z"
+          format: date-time
+          type: string
+        created_by:
+          description: UUID of the user who created the rule.
+          example: "00000000-0000-0000-0000-000000000002"
+          format: uuid
+          type: string
+        extra_tiers:
+          $ref: "#/components/schemas/LLMObsCustomPricingTiers"
+        input_audio_mtok:
+          description: Audio input rate, in USD per 1M tokens.
+          example: 1.25
+          format: double
+          nullable: true
+          type: number
+        input_image_mtok:
+          description: Image input rate, in USD per 1M tokens.
+          example: 1.25
+          format: double
+          nullable: true
+          type: number
+        model_id:
+          description: The lowercase model ID. `null` on `multiplier_for_provider` rules.
+          example: gpt-4o
+          nullable: true
+          type: string
+        model_match:
+          $ref: "#/components/schemas/LLMObsCustomPricingModelMatch"
+        multiplier:
+          description: Factor applied to the public rates. Set on multiplier rules only.
+          example: 0.8
+          format: double
+          nullable: true
+          type: number
+        non_cached_input_mtok:
+          description: Non-cached input rate, in USD per 1M tokens.
+          example: 1.25
+          format: double
+          nullable: true
+          type: number
+        output_audio_mtok:
+          description: Audio output rate, in USD per 1M tokens.
+          example: 1.25
+          format: double
+          nullable: true
+          type: number
+        output_image_mtok:
+          description: Image output rate, in USD per 1M tokens.
+          example: 1.25
+          format: double
+          nullable: true
+          type: number
+        output_mtok:
+          description: Output rate, in USD per 1M tokens.
+          example: 1.25
+          format: double
+          nullable: true
+          type: number
+        provider_id:
+          description: The lowercase provider ID.
+          example: openai
+          type: string
+        rule_type:
+          $ref: "#/components/schemas/LLMObsCustomPricingRuleKind"
+        service_tier:
+          $ref: "#/components/schemas/LLMObsCustomPricingServiceTier"
+        status:
+          $ref: "#/components/schemas/LLMObsCustomPricingRuleStatus"
+        storage_search_kcall:
+          description: Storage search rate, in USD per 1,000 calls.
+          example: 2.5
+          format: double
+          nullable: true
+          type: number
+        updated_at:
+          description: When the rule was last updated.
+          example: "2026-12-01T10:30:00Z"
+          format: date-time
+          type: string
+        updated_by:
+          description: UUID of the user who last updated the rule.
+          example: "00000000-0000-0000-0000-000000000002"
+          format: uuid
+          type: string
+        warnings:
+          $ref: "#/components/schemas/LLMObsCustomPricingWarnings"
+        web_search_kcall:
+          description: Web search rate, in USD per 1,000 calls.
+          example: 10
+          format: double
+          nullable: true
+          type: number
+      required:
+        - status
+        - rule_type
+        - provider_id
+        - model_id
+        - service_tier
+        - model_match
+        - multiplier
+        - applies_to_tools
+        - non_cached_input_mtok
+        - cache_read_input_mtok
+        - cache_write_mtok
+        - input_audio_mtok
+        - input_image_mtok
+        - cache_audio_read_mtok
+        - cache_image_read_mtok
+        - output_mtok
+        - output_audio_mtok
+        - output_image_mtok
+        - web_search_kcall
+        - storage_search_kcall
+        - extra_tiers
+        - created_at
+        - updated_at
+        - created_by
+        - updated_by
+      type: object
+    LLMObsCustomPricingRuleCreateAttributes:
+      description: |-
+        Attributes of a new custom pricing rule. Rate fields are in USD per 1M tokens (`*_mtok`)
+        or USD per 1,000 calls (`*_kcall`), between 0 and 5000. A rate left out isn't set by the rule,
+        so spans fall back to the next matching rule or the public rate.
+      properties:
+        applies_to_tools:
+          description: Whether the multiplier also applies to tool call rates. Only allowed on multiplier rules.
+          example: false
+          type: boolean
+        cache_audio_read_mtok:
+          description: Cached audio input rate, in USD per 1M tokens.
+          format: double
+          maximum: 5000
+          minimum: 0
+          nullable: true
+          type: number
+        cache_image_read_mtok:
+          description: Cached image input rate, in USD per 1M tokens.
+          format: double
+          maximum: 5000
+          minimum: 0
+          nullable: true
+          type: number
+        cache_read_input_mtok:
+          description: Cache-read input rate, in USD per 1M tokens.
+          example: 0.25
+          format: double
+          maximum: 5000
+          minimum: 0
+          nullable: true
+          type: number
+        cache_write_mtok:
+          description: Cache-write input rate, in USD per 1M tokens.
+          format: double
+          maximum: 5000
+          minimum: 0
+          nullable: true
+          type: number
+        extra_tiers:
+          $ref: "#/components/schemas/LLMObsCustomPricingTiers"
+        input_audio_mtok:
+          description: Audio input rate, in USD per 1M tokens.
+          format: double
+          maximum: 5000
+          minimum: 0
+          nullable: true
+          type: number
+        input_image_mtok:
+          description: Image input rate, in USD per 1M tokens.
+          format: double
+          maximum: 5000
+          minimum: 0
+          nullable: true
+          type: number
+        model_id:
+          description: |-
+            The model ID, stored lowercase. Required on every rule type except `multiplier_for_provider`,
+            where it must not be set. Catalog rules must name a model in the public catalog.
+            A `custom_model` rule must not use the ID of a catalog model.
+          example: gpt-4o
+          nullable: true
+          type: string
+        model_match:
+          $ref: "#/components/schemas/LLMObsCustomPricingModelMatch"
+        multiplier:
+          description: |-
+            Factor applied to the public rates. Required on multiplier rules, where it must be
+            greater than 0 and at most 50. Not allowed on other rule types.
+          exclusiveMinimum: true
+          format: double
+          maximum: 50
+          minimum: 0
+          nullable: true
+          type: number
+        non_cached_input_mtok:
+          description: Non-cached input rate, in USD per 1M tokens. Required on `custom_model` rules.
+          example: 2
+          format: double
+          maximum: 5000
+          minimum: 0
+          nullable: true
+          type: number
+        output_audio_mtok:
+          description: Audio output rate, in USD per 1M tokens.
+          format: double
+          maximum: 5000
+          minimum: 0
+          nullable: true
+          type: number
+        output_image_mtok:
+          description: Image output rate, in USD per 1M tokens.
+          format: double
+          maximum: 5000
+          minimum: 0
+          nullable: true
+          type: number
+        output_mtok:
+          description: Output rate, in USD per 1M tokens. Required on `custom_model` rules.
+          example: 8
+          format: double
+          maximum: 5000
+          minimum: 0
+          nullable: true
+          type: number
+        provider_id:
+          description: |-
+            The model provider ID, stored lowercase. Catalog rules must name a provider in the
+            public catalog.
+          example: openai
+          type: string
+        rule_type:
+          $ref: "#/components/schemas/LLMObsCustomPricingRuleKind"
+        service_tier:
+          $ref: "#/components/schemas/LLMObsCustomPricingServiceTier"
+        storage_search_kcall:
+          description: Storage search rate, in USD per 1,000 calls.
+          format: double
+          maximum: 5000
+          minimum: 0
+          nullable: true
+          type: number
+        web_search_kcall:
+          description: Web search rate, in USD per 1,000 calls.
+          format: double
+          maximum: 5000
+          minimum: 0
+          nullable: true
+          type: number
+      required:
+        - rule_type
+        - provider_id
+      type: object
+    LLMObsCustomPricingRuleCreateData:
+      description: Data object of a create custom pricing rule request.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/LLMObsCustomPricingRuleCreateAttributes"
+        type:
+          $ref: "#/components/schemas/LLMObsCustomPricingRuleType"
+      required:
+        - type
+        - attributes
+      type: object
+    LLMObsCustomPricingRuleCreateRequest:
+      description: Request to create a custom pricing rule.
+      properties:
+        data:
+          $ref: "#/components/schemas/LLMObsCustomPricingRuleCreateData"
+      required:
+        - data
+      type: object
+    LLMObsCustomPricingRuleData:
+      description: A custom pricing rule.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/LLMObsCustomPricingRuleAttributes"
+        id:
+          description: The rule ID.
+          example: "3fd6b5e0-8910-4b1c-a7d0-5b84de329012"
+          format: uuid
+          type: string
+        type:
+          $ref: "#/components/schemas/LLMObsCustomPricingRuleType"
+      required:
+        - id
+        - type
+        - attributes
+      type: object
+    LLMObsCustomPricingRuleDataList:
+      description: The organization's custom pricing rules.
+      items:
+        $ref: "#/components/schemas/LLMObsCustomPricingRuleData"
+      type: array
+    LLMObsCustomPricingRuleKind:
+      description: |-
+        How the rule prices spans.
+        `multiplier_for_model` scales the public rates of one catalog model.
+        `multiplier_for_provider` scales the public rates of every catalog model from a provider.
+        `custom_catalog_rates` overrides some or all public rates of a catalog model.
+        `custom_model` prices a model that is not in the public catalog.
+      enum:
+        - multiplier_for_model
+        - multiplier_for_provider
+        - custom_catalog_rates
+        - custom_model
+      example: custom_catalog_rates
+      type: string
+      x-enum-varnames:
+        - MULTIPLIER_FOR_MODEL
+        - MULTIPLIER_FOR_PROVIDER
+        - CUSTOM_CATALOG_RATES
+        - CUSTOM_MODEL
+    LLMObsCustomPricingRuleResponse:
+      description: Response containing one custom pricing rule.
+      example:
+        data:
+          attributes:
+            applies_to_tools: false
+            cache_audio_read_mtok:
+            cache_image_read_mtok:
+            cache_read_input_mtok:
+            cache_write_mtok:
+            created_at: "2026-12-01T10:30:00Z"
+            created_by: 00000000-0000-0000-0000-000000000002
+            extra_tiers:
+              - min_input_tokens: 200000
+                non_cached_input_mtok: 4
+                output_mtok: 16
+            input_audio_mtok:
+            input_image_mtok:
+            model_id: gpt-4o
+            model_match:
+            multiplier:
+            non_cached_input_mtok: 2
+            output_audio_mtok:
+            output_image_mtok:
+            output_mtok: 3
+            provider_id: openai
+            rule_type: custom_catalog_rates
+            service_tier: standard
+            status: active
+            storage_search_kcall:
+            updated_at: "2026-12-02T09:00:00Z"
+            updated_by: 00000000-0000-0000-0000-000000000002
+            web_search_kcall:
+          id: 3fd6b5e0-8910-4b1c-a7d0-5b84de329012
+          type: custom_pricing_rules
+      properties:
+        data:
+          $ref: "#/components/schemas/LLMObsCustomPricingRuleData"
+      required:
+        - data
+      type: object
+    LLMObsCustomPricingRuleStatus:
+      description: |-
+        Whether the rule still lines up with the public pricing catalog.
+        `active` rules price matching spans. `unmatched` rules name a provider or model that is no
+        longer in the catalog. The rule is kept, but no span resolves to it.
+        `custom_model` rules don't depend on the catalog, so they are always `active`.
+      enum:
+        - active
+        - unmatched
+      example: active
+      type: string
+      x-enum-varnames:
+        - ACTIVE
+        - UNMATCHED
+    LLMObsCustomPricingRuleType:
+      default: custom_pricing_rules
+      description: Resource type of a custom pricing rule.
+      enum:
+        - custom_pricing_rules
+      example: custom_pricing_rules
+      type: string
+      x-enum-varnames:
+        - CUSTOM_PRICING_RULES
+    LLMObsCustomPricingRuleUpdateAttributes:
+      description: |-
+        Fields to change on a custom pricing rule, applied as a JSON merge patch: a field left out
+        keeps its value, and `null` clears it. `rule_type`, `provider_id`, `model_id`, and
+        `service_tier` can't change; if sent, they must match the stored rule. A provider-wide rule
+        has no `model_id`, so only an omitted `model_id` or `null` matches it.
+      properties:
+        applies_to_tools:
+          description: Whether the multiplier also applies to tool call rates. `null` sets it to `false`.
+          nullable: true
+          type: boolean
+        cache_audio_read_mtok:
+          description: Cached audio input rate, in USD per 1M tokens.
+          format: double
+          maximum: 5000
+          minimum: 0
+          nullable: true
+          type: number
+        cache_image_read_mtok:
+          description: Cached image input rate, in USD per 1M tokens.
+          format: double
+          maximum: 5000
+          minimum: 0
+          nullable: true
+          type: number
+        cache_read_input_mtok:
+          description: Cache-read input rate, in USD per 1M tokens.
+          format: double
+          maximum: 5000
+          minimum: 0
+          nullable: true
+          type: number
+        cache_write_mtok:
+          description: Cache-write input rate, in USD per 1M tokens.
+          format: double
+          maximum: 5000
+          minimum: 0
+          nullable: true
+          type: number
+        extra_tiers:
+          $ref: "#/components/schemas/LLMObsCustomPricingUpdateTiers"
+        input_audio_mtok:
+          description: Audio input rate, in USD per 1M tokens.
+          format: double
+          maximum: 5000
+          minimum: 0
+          nullable: true
+          type: number
+        input_image_mtok:
+          description: Image input rate, in USD per 1M tokens.
+          format: double
+          maximum: 5000
+          minimum: 0
+          nullable: true
+          type: number
+        model_id:
+          description: The rule's model ID. Can't change.
+          example: gpt-4o
+          nullable: true
+          type: string
+        model_match:
+          $ref: "#/components/schemas/LLMObsCustomPricingModelMatch"
+        multiplier:
+          description: Factor applied to the public rates, greater than 0 and at most 50.
+          exclusiveMinimum: true
+          format: double
+          maximum: 50
+          minimum: 0
+          nullable: true
+          type: number
+        non_cached_input_mtok:
+          description: Non-cached input rate, in USD per 1M tokens.
+          format: double
+          maximum: 5000
+          minimum: 0
+          nullable: true
+          type: number
+        output_audio_mtok:
+          description: Audio output rate, in USD per 1M tokens.
+          format: double
+          maximum: 5000
+          minimum: 0
+          nullable: true
+          type: number
+        output_image_mtok:
+          description: Image output rate, in USD per 1M tokens.
+          format: double
+          maximum: 5000
+          minimum: 0
+          nullable: true
+          type: number
+        output_mtok:
+          description: Output rate, in USD per 1M tokens.
+          example: 3
+          format: double
+          maximum: 5000
+          minimum: 0
+          nullable: true
+          type: number
+        provider_id:
+          description: The rule's provider ID. Can't change.
+          example: openai
+          nullable: true
+          type: string
+        rule_type:
+          $ref: "#/components/schemas/LLMObsCustomPricingRuleKind"
+        service_tier:
+          $ref: "#/components/schemas/LLMObsCustomPricingServiceTier"
+        storage_search_kcall:
+          description: Storage search rate, in USD per 1,000 calls.
+          format: double
+          maximum: 5000
+          minimum: 0
+          nullable: true
+          type: number
+        web_search_kcall:
+          description: Web search rate, in USD per 1,000 calls.
+          format: double
+          maximum: 5000
+          minimum: 0
+          nullable: true
+          type: number
+      type: object
+    LLMObsCustomPricingRuleUpdateData:
+      description: Data object of an update custom pricing rule request.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/LLMObsCustomPricingRuleUpdateAttributes"
+        type:
+          $ref: "#/components/schemas/LLMObsCustomPricingRuleType"
+      required:
+        - type
+        - attributes
+      type: object
+    LLMObsCustomPricingRuleUpdateRequest:
+      description: Request to update a custom pricing rule.
+      properties:
+        data:
+          $ref: "#/components/schemas/LLMObsCustomPricingRuleUpdateData"
+      required:
+        - data
+      type: object
+    LLMObsCustomPricingRulesResponse:
+      description: |-
+        Response containing the organization's custom pricing rules, ordered by provider, then model,
+        with each provider-wide multiplier first.
+      example:
+        data:
+          - attributes:
+              applies_to_tools: false
+              cache_audio_read_mtok:
+              cache_image_read_mtok:
+              cache_read_input_mtok:
+              cache_write_mtok:
+              created_at: "2026-12-01T10:30:00Z"
+              created_by: 00000000-0000-0000-0000-000000000002
+              extra_tiers: []
+              input_audio_mtok:
+              input_image_mtok:
+              model_id:
+              model_match:
+              multiplier: 0.8
+              non_cached_input_mtok:
+              output_audio_mtok:
+              output_image_mtok:
+              output_mtok:
+              provider_id: openai
+              rule_type: multiplier_for_provider
+              service_tier: standard
+              status: active
+              storage_search_kcall:
+              updated_at: "2026-12-01T10:30:00Z"
+              updated_by: 00000000-0000-0000-0000-000000000002
+              web_search_kcall:
+            id: 3fd6b5e0-8910-4b1c-a7d0-5b84de329012
+            type: custom_pricing_rules
+          - attributes:
+              applies_to_tools: false
+              cache_audio_read_mtok:
+              cache_image_read_mtok:
+              cache_read_input_mtok:
+              cache_write_mtok:
+              created_at: "2026-12-01T10:30:00Z"
+              created_by: 00000000-0000-0000-0000-000000000002
+              extra_tiers: []
+              input_audio_mtok:
+              input_image_mtok:
+              model_id: my-llama-70b
+              model_match:
+                starts_with: my-llama-70b-
+              multiplier:
+              non_cached_input_mtok: 0.6
+              output_audio_mtok:
+              output_image_mtok:
+              output_mtok: 0.8
+              provider_id: my-provider
+              rule_type: custom_model
+              service_tier: standard
+              status: active
+              storage_search_kcall:
+              updated_at: "2026-12-01T10:30:00Z"
+              updated_by: 00000000-0000-0000-0000-000000000002
+              web_search_kcall:
+            id: 8c1f2a4e-5b6d-4e7f-9a0b-1c2d3e4f5a6b
+            type: custom_pricing_rules
+      properties:
+        data:
+          $ref: "#/components/schemas/LLMObsCustomPricingRuleDataList"
+      required:
+        - data
+      type: object
+    LLMObsCustomPricingServiceTier:
+      default: standard
+      description: The provider service tier the rule applies to. Only `standard` is supported.
+      enum:
+        - standard
+      example: standard
+      type: string
+      x-enum-varnames:
+        - STANDARD
+    LLMObsCustomPricingTier:
+      description: |-
+        Rates that apply from `min_input_tokens` input tokens up to the next tier.
+        A rate left out is not set by the tier. Set at least one rate.
+      properties:
+        cache_audio_read_mtok:
+          description: Cached audio input rate, in USD per 1M tokens.
+          example: 0.5
+          format: double
+          maximum: 5000
+          minimum: 0
+          type: number
+        cache_image_read_mtok:
+          description: Cached image input rate, in USD per 1M tokens.
+          example: 0.5
+          format: double
+          maximum: 5000
+          minimum: 0
+          type: number
+        cache_read_input_mtok:
+          description: Cache-read input rate, in USD per 1M tokens.
+          example: 0.5
+          format: double
+          maximum: 5000
+          minimum: 0
+          type: number
+        cache_write_mtok:
+          description: Cache-write input rate, in USD per 1M tokens.
+          example: 3.75
+          format: double
+          maximum: 5000
+          minimum: 0
+          type: number
+        input_audio_mtok:
+          description: Audio input rate, in USD per 1M tokens.
+          example: 40
+          format: double
+          maximum: 5000
+          minimum: 0
+          type: number
+        input_image_mtok:
+          description: Image input rate, in USD per 1M tokens.
+          example: 5
+          format: double
+          maximum: 5000
+          minimum: 0
+          type: number
+        min_input_tokens:
+          description: |-
+            The input token count from which the tier applies. Must be greater than 0
+            and greater than the previous tier's `min_input_tokens`.
+          example: 200000
+          format: int64
+          type: integer
+        non_cached_input_mtok:
+          description: Non-cached input rate, in USD per 1M tokens.
+          example: 5
+          format: double
+          maximum: 5000
+          minimum: 0
+          type: number
+        output_audio_mtok:
+          description: Audio output rate, in USD per 1M tokens.
+          example: 80
+          format: double
+          maximum: 5000
+          minimum: 0
+          type: number
+        output_image_mtok:
+          description: Image output rate, in USD per 1M tokens.
+          example: 40
+          format: double
+          maximum: 5000
+          minimum: 0
+          type: number
+        output_mtok:
+          description: Output rate, in USD per 1M tokens.
+          example: 22.5
+          format: double
+          maximum: 5000
+          minimum: 0
+          type: number
+        storage_search_kcall:
+          description: Storage search rate, in USD per 1,000 calls.
+          example: 2.5
+          format: double
+          maximum: 5000
+          minimum: 0
+          type: number
+        web_search_kcall:
+          description: Web search rate, in USD per 1,000 calls.
+          example: 10
+          format: double
+          maximum: 5000
+          minimum: 0
+          type: number
+      required:
+        - min_input_tokens
+      type: object
+    LLMObsCustomPricingTiers:
+      description: |-
+        Long-context tiers, in strictly increasing `min_input_tokens` order. At most 10 tiers.
+        Only allowed on `custom_catalog_rates` and `custom_model` rules.
+      items:
+        $ref: "#/components/schemas/LLMObsCustomPricingTier"
+      maxItems: 10
+      type: array
+    LLMObsCustomPricingUpdateTiers:
+      description: |-
+        Long-context tiers, in strictly increasing `min_input_tokens` order. At most 10 tiers.
+        Replaces the rule's tiers; `null` removes them.
+        Only allowed on `custom_catalog_rates` and `custom_model` rules.
+      items:
+        $ref: "#/components/schemas/LLMObsCustomPricingTier"
+      maxItems: 10
+      nullable: true
+      type: array
+    LLMObsCustomPricingWarnings:
+      description: |-
+        Warnings about the rule, returned on create and update only. For example, the API returns a warning
+        for a `custom_model` rule whose ID the catalog prices as another model, or for a `custom_catalog_rates`
+        rule that sets base rates without `extra_tiers` on a model with public long-context tiers.
+      items:
+        description: A warning message.
+        type: string
+      type: array
     LLMObsDatasetBatchUpdateDataAttributesRequest:
       description: Attributes for batch-updating records in an Agent Observability dataset.
       properties:
@@ -250604,6 +251818,555 @@ paths:
       tags:
         - Agent Observability
       x-menu-order: 52
+  /api/v2/llm-obs/v1/custom-pricing/catalog:
+    get:
+      description: |-
+        Search the public pricing catalog for models that a custom pricing rule can name, joined
+        with the organization's rules. Each model includes its public pricing tiers, the
+        organization's `custom_catalog_rates` or `multiplier_for_model` rule for it (`model_rule`),
+        and the organization's `multiplier_for_provider` rule for its provider (`provider_rule`).
+
+        Set `provider_id`, `model_id`, or both to search. `model_id` is a fuzzy query, and
+        `provider_id` scopes the search to that provider. With neither set, the whole catalog is
+        listed. Results are paginated with `page[cursor]` and `page[limit]`.
+      operationId: ListLLMObsCustomPricingCatalog
+      parameters:
+        - description: |-
+            Provider to search, such as `openai`.
+          example: openai
+          in: query
+          name: provider_id
+          schema:
+            type: string
+        - description: |-
+            Model to search for. Uses fuzzy matching against catalog model IDs.
+          example: gpt-4o
+          in: query
+          name: model_id
+          schema:
+            type: string
+        - description: |-
+            Cursor from `meta.after` of the previous page. A malformed cursor returns `400`.
+          in: query
+          name: page[cursor]
+          schema:
+            type: string
+        - description: |-
+            Maximum number of models to return. Values above 100 are capped at 100.
+            If not set, a search returns 25 models, and a request with neither `provider_id`
+            nor `model_id` returns the whole catalog in one page.
+          in: query
+          name: page[limit]
+          schema:
+            format: int64
+            minimum: 1
+            type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      - attributes:
+                          model_id: gpt-4o
+                          model_rule:
+                          provider_id: openai
+                          provider_name: OpenAI
+                          provider_rule:
+                            applies_to_tools: false
+                            cache_audio_read_mtok:
+                            cache_image_read_mtok:
+                            cache_read_input_mtok:
+                            cache_write_mtok:
+                            created_at: "2026-12-01T10:30:00Z"
+                            created_by: "00000000-0000-0000-0000-000000000002"
+                            extra_tiers: []
+                            input_audio_mtok:
+                            input_image_mtok:
+                            model_id:
+                            model_match:
+                            multiplier: 0.8
+                            non_cached_input_mtok:
+                            output_audio_mtok:
+                            output_image_mtok:
+                            output_mtok:
+                            provider_id: openai
+                            rule_id: "3fd6b5e0-8910-4b1c-a7d0-5b84de329012"
+                            rule_type: multiplier_for_provider
+                            service_tier: standard
+                            storage_search_kcall:
+                            updated_at: "2026-12-01T10:30:00Z"
+                            updated_by: "00000000-0000-0000-0000-000000000002"
+                            web_search_kcall:
+                          tiers:
+                            - cache_audio_read_mtok:
+                              cache_image_read_mtok:
+                              cache_read_input_mtok: 1.25
+                              cache_write_mtok:
+                              input_audio_mtok:
+                              input_image_mtok:
+                              max_input_tokens:
+                              min_input_tokens: 0
+                              non_cached_input_mtok: 2.5
+                              output_audio_mtok:
+                              output_image_mtok:
+                              output_mtok: 10
+                              storage_search_kcall:
+                              web_search_kcall:
+                        id: openai/gpt-4o
+                        type: custom_pricing_catalog_models
+                    meta:
+                      after: ""
+              schema:
+                $ref: "#/components/schemas/LLMObsCustomPricingCatalogResponse"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Forbidden
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - llm_observability_read
+      summary: Search the custom pricing catalog
+      tags:
+        - Agent Observability
+      x-menu-order: 79
+      x-permission:
+        operator: AND
+        permissions:
+          - llm_observability_read
+          - llm_observability_custom_pricing_read
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+  /api/v2/llm-obs/v1/custom-pricing/rules:
+    get:
+      description: |-
+        List the organization's custom pricing rules. Custom pricing rules replace or scale the
+        public model rates that Agent Observability uses to estimate span costs. Each rule includes
+        its `status`: `unmatched` rules name a provider or model that is no longer in the public
+        pricing catalog, so no span resolves to them.
+      operationId: ListLLMObsCustomPricingRules
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      - attributes:
+                          applies_to_tools: false
+                          cache_audio_read_mtok:
+                          cache_image_read_mtok:
+                          cache_read_input_mtok:
+                          cache_write_mtok:
+                          created_at: "2026-12-01T10:30:00Z"
+                          created_by: "00000000-0000-0000-0000-000000000002"
+                          extra_tiers: []
+                          input_audio_mtok:
+                          input_image_mtok:
+                          model_id:
+                          model_match:
+                          multiplier: 0.8
+                          non_cached_input_mtok:
+                          output_audio_mtok:
+                          output_image_mtok:
+                          output_mtok:
+                          provider_id: openai
+                          rule_type: multiplier_for_provider
+                          service_tier: standard
+                          status: active
+                          storage_search_kcall:
+                          updated_at: "2026-12-01T10:30:00Z"
+                          updated_by: "00000000-0000-0000-0000-000000000002"
+                          web_search_kcall:
+                        id: "3fd6b5e0-8910-4b1c-a7d0-5b84de329012"
+                        type: custom_pricing_rules
+              schema:
+                $ref: "#/components/schemas/LLMObsCustomPricingRulesResponse"
+          description: OK
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Forbidden
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - llm_observability_read
+      summary: List custom pricing rules
+      tags:
+        - Agent Observability
+      x-menu-order: 75
+      x-permission:
+        operator: AND
+        permissions:
+          - llm_observability_read
+          - llm_observability_custom_pricing_read
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+    post:
+      description: |-
+        Create a custom pricing rule. The required fields depend on `rule_type`:
+
+        - `multiplier_for_model`: `provider_id`, `model_id`, and `multiplier`.
+        - `multiplier_for_provider`: `provider_id` and `multiplier`. `model_id` must not be set.
+        - `custom_catalog_rates`: `provider_id`, `model_id`, and at least one rate or tier.
+        - `custom_model`: `provider_id`, `model_id`, `non_cached_input_mtok`, and `output_mtok`.
+
+        Provider and model IDs are stored lowercase and match catalog IDs regardless of case.
+        Catalog rules must name a provider or model in the public pricing catalog. An organization
+        can have one rule per provider, model, and service tier, one `multiplier_for_provider` rule
+        per provider, and at most 500 rules. Request bodies are limited to 64 KiB.
+
+        The response can include `warnings`. For example, a `custom_model` rule whose model the
+        catalog already prices under another ID replaces that price, and a `custom_catalog_rates`
+        rule that sets base input or output rates without `extra_tiers` on a model with public
+        long-context tiers also applies those rates to long-context spans.
+      operationId: CreateLLMObsCustomPricingRule
+      requestBody:
+        content:
+          application/json:
+            examples:
+              custom_model:
+                summary: Price a model that is not in the catalog
+                value:
+                  data:
+                    attributes:
+                      model_id: acme-chat-1
+                      model_match:
+                        or:
+                          - starts_with: acme-chat-1
+                          - equals: acme-chat-latest
+                      non_cached_input_mtok: 1
+                      output_mtok: 4
+                      provider_id: acme
+                      rule_type: custom_model
+                    type: custom_pricing_rules
+              default:
+                summary: Override catalog rates with a long-context tier
+                value:
+                  data:
+                    attributes:
+                      cache_read_input_mtok: 0.25
+                      extra_tiers:
+                        - min_input_tokens: 200000
+                          non_cached_input_mtok: 4
+                          output_mtok: 16
+                      model_id: gpt-4o
+                      non_cached_input_mtok: 2
+                      output_mtok: 8
+                      provider_id: openai
+                      rule_type: custom_catalog_rates
+                    type: custom_pricing_rules
+              multiplier_for_provider:
+                summary: Scale every model from a provider
+                value:
+                  data:
+                    attributes:
+                      applies_to_tools: false
+                      multiplier: 0.8
+                      provider_id: openai
+                      rule_type: multiplier_for_provider
+                    type: custom_pricing_rules
+            schema:
+              $ref: "#/components/schemas/LLMObsCustomPricingRuleCreateRequest"
+        description: Custom pricing rule to create.
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        applies_to_tools: false
+                        cache_audio_read_mtok:
+                        cache_image_read_mtok:
+                        cache_read_input_mtok: 0.25
+                        cache_write_mtok:
+                        created_at: "2026-12-01T10:30:00Z"
+                        created_by: "00000000-0000-0000-0000-000000000002"
+                        extra_tiers:
+                          - min_input_tokens: 200000
+                            non_cached_input_mtok: 4
+                            output_mtok: 16
+                        input_audio_mtok:
+                        input_image_mtok:
+                        model_id: gpt-4o
+                        model_match:
+                        multiplier:
+                        non_cached_input_mtok: 2
+                        output_audio_mtok:
+                        output_image_mtok:
+                        output_mtok: 8
+                        provider_id: openai
+                        rule_type: custom_catalog_rates
+                        service_tier: standard
+                        status: active
+                        storage_search_kcall:
+                        updated_at: "2026-12-01T10:30:00Z"
+                        updated_by: "00000000-0000-0000-0000-000000000002"
+                        web_search_kcall:
+                      id: "3fd6b5e0-8910-4b1c-a7d0-5b84de329012"
+                      type: custom_pricing_rules
+              schema:
+                $ref: "#/components/schemas/LLMObsCustomPricingRuleResponse"
+          description: Created
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Forbidden
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Conflict
+        "413":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Payload Too Large
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Unprocessable Entity
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ: []
+      summary: Create a custom pricing rule
+      tags:
+        - Agent Observability
+      x-codegen-request-body-name: body
+      x-menu-order: 76
+      x-permission:
+        operator: AND
+        permissions:
+          - llm_observability_read
+          - llm_observability_custom_pricing_read
+          - llm_observability_custom_pricing_write
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+  /api/v2/llm-obs/v1/custom-pricing/rules/{rule_id}:
+    delete:
+      description: |-
+        Delete a custom pricing rule. After the rule is deleted, spans are priced at the next matching rule or
+        the public rate.
+      operationId: DeleteLLMObsCustomPricingRule
+      parameters:
+        - $ref: "#/components/parameters/LLMObsCustomPricingRuleIDPathParameter"
+      responses:
+        "204":
+          description: No Content
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ: []
+      summary: Delete a custom pricing rule
+      tags:
+        - Agent Observability
+      x-menu-order: 78
+      x-permission:
+        operator: AND
+        permissions:
+          - llm_observability_read
+          - llm_observability_custom_pricing_read
+          - llm_observability_custom_pricing_write
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+    patch:
+      description: |-
+        Update a custom pricing rule with a JSON merge patch: a field left out keeps its value, and
+        `null` clears it. The merged rule is validated the same way as on create.
+        `rule_type`, `provider_id`, `model_id`, and `service_tier` can't change. To change them,
+        delete the rule and create a new one. Request bodies are limited to 64 KiB.
+      operationId: UpdateLLMObsCustomPricingRule
+      parameters:
+        - $ref: "#/components/parameters/LLMObsCustomPricingRuleIDPathParameter"
+      requestBody:
+        content:
+          application/json:
+            examples:
+              default:
+                value:
+                  data:
+                    attributes:
+                      cache_read_input_mtok:
+                      output_mtok: 3
+                    type: custom_pricing_rules
+            schema:
+              $ref: "#/components/schemas/LLMObsCustomPricingRuleUpdateRequest"
+        description: Fields to change on the custom pricing rule.
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        applies_to_tools: false
+                        cache_audio_read_mtok:
+                        cache_image_read_mtok:
+                        cache_read_input_mtok:
+                        cache_write_mtok:
+                        created_at: "2026-12-01T10:30:00Z"
+                        created_by: "00000000-0000-0000-0000-000000000002"
+                        extra_tiers:
+                          - min_input_tokens: 200000
+                            non_cached_input_mtok: 4
+                            output_mtok: 16
+                        input_audio_mtok:
+                        input_image_mtok:
+                        model_id: gpt-4o
+                        model_match:
+                        multiplier:
+                        non_cached_input_mtok: 2
+                        output_audio_mtok:
+                        output_image_mtok:
+                        output_mtok: 3
+                        provider_id: openai
+                        rule_type: custom_catalog_rates
+                        service_tier: standard
+                        status: active
+                        storage_search_kcall:
+                        updated_at: "2026-12-02T09:00:00Z"
+                        updated_by: "00000000-0000-0000-0000-000000000002"
+                        web_search_kcall:
+                      id: "3fd6b5e0-8910-4b1c-a7d0-5b84de329012"
+                      type: custom_pricing_rules
+              schema:
+                $ref: "#/components/schemas/LLMObsCustomPricingRuleResponse"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
+        "413":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Payload Too Large
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ: []
+      summary: Update a custom pricing rule
+      tags:
+        - Agent Observability
+      x-codegen-request-body-name: body
+      x-menu-order: 77
+      x-permission:
+        operator: AND
+        permissions:
+          - llm_observability_read
+          - llm_observability_custom_pricing_read
+          - llm_observability_custom_pricing_write
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
   /api/v2/llm-obs/v1/evaluators/custom:
     get:
       description: List all custom Agent Observability evaluator configurations for the organization.
