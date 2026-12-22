@@ -3547,6 +3547,110 @@ menu:
           - ListSecurityMonitoringSignals
         unstable: []
         order: 102
+    - name: Update a signal grouping strategy configuration
+      url: /api/latest/security-monitoring/update-a-signal-grouping-strategy-configuration/
+      identifier: security-monitoring-update-a-signal-grouping-strategy-configuration
+      parent: security-monitoring
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - UpdateSignalGroupingStrategyConfiguration
+        unstable:
+          - v2
+        order: 211
+    - name: Get a signal grouping strategy configuration
+      url: /api/latest/security-monitoring/get-a-signal-grouping-strategy-configuration/
+      identifier: security-monitoring-get-a-signal-grouping-strategy-configuration
+      parent: security-monitoring
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetSignalGroupingStrategyConfiguration
+        unstable:
+          - v2
+        order: 210
+    - name: Reset a signal grouping strategy configuration
+      url: /api/latest/security-monitoring/reset-a-signal-grouping-strategy-configuration/
+      identifier: security-monitoring-reset-a-signal-grouping-strategy-configuration
+      parent: security-monitoring
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - DeleteSignalGroupingStrategyConfiguration
+        unstable:
+          - v2
+        order: 212
+    - name: Update a user-defined signal grouping strategy
+      url: /api/latest/security-monitoring/update-a-user-defined-signal-grouping-strategy/
+      identifier: security-monitoring-update-a-user-defined-signal-grouping-strategy
+      parent: security-monitoring
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - UpdateSignalGroupingStrategy
+        unstable:
+          - v2
+        order: 208
+    - name: Get a signal grouping strategy
+      url: /api/latest/security-monitoring/get-a-signal-grouping-strategy/
+      identifier: security-monitoring-get-a-signal-grouping-strategy
+      parent: security-monitoring
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetSignalGroupingStrategy
+        unstable:
+          - v2
+        order: 207
+    - name: Delete a user-defined signal grouping strategy
+      url: /api/latest/security-monitoring/delete-a-user-defined-signal-grouping-strategy/
+      identifier: security-monitoring-delete-a-user-defined-signal-grouping-strategy
+      parent: security-monitoring
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - DeleteSignalGroupingStrategy
+        unstable:
+          - v2
+        order: 209
+    - name: Create a user-defined signal grouping strategy
+      url: /api/latest/security-monitoring/create-a-user-defined-signal-grouping-strategy/
+      identifier: security-monitoring-create-a-user-defined-signal-grouping-strategy
+      parent: security-monitoring
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - CreateSignalGroupingStrategy
+        unstable:
+          - v2
+        order: 206
+    - name: List signal grouping strategies
+      url: /api/latest/security-monitoring/list-signal-grouping-strategies/
+      identifier: security-monitoring-list-signal-grouping-strategies
+      parent: security-monitoring
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListSignalGroupingStrategies
+        unstable:
+          - v2
+        order: 205
     - name: Unsubscribe from sample log generation
       url: /api/latest/security-monitoring/unsubscribe-from-sample-log-generation/
       identifier: security-monitoring-unsubscribe-from-sample-log-generation

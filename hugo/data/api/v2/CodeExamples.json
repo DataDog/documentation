@@ -3160,6 +3160,13 @@
       "description": "Create a ticket creation rule returns \"Successfully created the ticket creation rule\" response"
     }
   ],
+  "CreateSignalGroupingStrategy": [
+    {
+      "group": "security_monitoring",
+      "suffix": "",
+      "description": "Create a user-defined signal grouping strategy returns \"Created\" response"
+    }
+  ],
   "CreateSecurityFindingsAutomationInboxRule": [
     {
       "group": "security_monitoring",
@@ -3435,6 +3442,13 @@
       "description": "Update a severity modifier rule returns \"Successfully updated the severity modifier rule\" response"
     }
   ],
+  "UpdateSignalGroupingStrategyConfiguration": [
+    {
+      "group": "security_monitoring",
+      "suffix": "",
+      "description": "Update a signal grouping strategy configuration returns \"OK\" response"
+    }
+  ],
   "UpdateSecurityMonitoringSuppression": [
     {
       "group": "security_monitoring",
@@ -3447,6 +3461,13 @@
       "group": "security_monitoring",
       "suffix": "",
       "description": "Update a ticket creation rule returns \"Successfully updated the ticket creation rule\" response"
+    }
+  ],
+  "UpdateSignalGroupingStrategy": [
+    {
+      "group": "security_monitoring",
+      "suffix": "",
+      "description": "Update a user-defined signal grouping strategy returns \"OK\" response"
     }
   ],
   "UpdateSecurityFindingsAutomationInboxRule": [

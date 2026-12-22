@@ -8419,6 +8419,44 @@
     "request_description": "The new skill.",
     "request_schema_description": "Request to replace a skill."
   },
+  "ListSignalGroupingStrategies": {
+    "description": "List the signal grouping strategies of the organization, both system and user-defined. Results are paginated and can be filtered and sorted.",
+    "summary": "List signal grouping strategies"
+  },
+  "CreateSignalGroupingStrategy": {
+    "description": "Create a user-defined signal grouping strategy. An organization can have up to 50 user-defined strategies. Returns a 400 `strategy_limit_reached` error above this limit, and a 403 `feature_not_enabled` error when user-defined strategies are not enabled for the organization. The API generates the strategy ID, and sending `data.id` returns a 403 error.",
+    "summary": "Create a user-defined signal grouping strategy",
+    "request_description": "",
+    "request_schema_description": "A request to create a user-defined strategy."
+  },
+  "DeleteSignalGroupingStrategy": {
+    "description": "Delete a user-defined signal grouping strategy. Returns a 400 `operation_not_supported` error for a system-defined strategy.",
+    "summary": "Delete a user-defined signal grouping strategy"
+  },
+  "GetSignalGroupingStrategy": {
+    "description": "Get a signal grouping strategy by its ID. Works for both system and user-defined strategies.",
+    "summary": "Get a signal grouping strategy"
+  },
+  "UpdateSignalGroupingStrategy": {
+    "description": "Update a user-defined signal grouping strategy. Returns a 409 `version_conflict` error when `version` is not the stored version, a 400 `operation_not_supported` error for a system-defined strategy, and a 403 `feature_not_enabled` error when user-defined strategies are not enabled for the organization.",
+    "summary": "Update a user-defined signal grouping strategy",
+    "request_description": "",
+    "request_schema_description": "A request to update a user-defined strategy."
+  },
+  "DeleteSignalGroupingStrategyConfiguration": {
+    "description": "Delete the stored configuration of a signal grouping strategy, so it uses the default values again. Returns a 204 response when no configuration is stored. Only system-defined strategies have a configuration. For a user-defined strategy, set `spec.related.lookback` on the strategy instead.",
+    "summary": "Reset a signal grouping strategy configuration"
+  },
+  "GetSignalGroupingStrategyConfiguration": {
+    "description": "Get the configuration of a signal grouping strategy. When no configuration is stored, returns the default values with `default` set to `true` and no `version`. Only system-defined strategies have a configuration. For a user-defined strategy, set `spec.related.lookback` on the strategy instead.",
+    "summary": "Get a signal grouping strategy configuration"
+  },
+  "UpdateSignalGroupingStrategyConfiguration": {
+    "description": "Create or update the configuration of a signal grouping strategy. `values` must match the `configuration_schema` of the strategy. Only system-defined strategies have a configuration. For a user-defined strategy, set `spec.related.lookback` on the strategy instead.",
+    "summary": "Update a signal grouping strategy configuration",
+    "request_description": "",
+    "request_schema_description": "A request to create or update a strategy configuration."
+  },
   "ListSecurityMonitoringSignals": {
     "description": "The list endpoint returns security signals that match a search query.\nBoth this endpoint and the POST endpoint can be used interchangeably when listing\nsecurity signals.",
     "summary": "Get a quick list of security signals"
