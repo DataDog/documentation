@@ -275,19 +275,25 @@ When a Slack action runs:
 
 ### AWS actions
 
+Running an AWS action with an AWS integration connection requires authorization in both Datadog and AWS. Execution Policies do not grant missing AWS IAM permissions, and AWS IAM permissions do not bypass Datadog authorization.
+
 When an AWS action runs using an AWS integration connection:
 
 1. Datadog identifies the target AWS integration account (`aws_integration_id:<uuid>`) and, if the action includes a `region` input, the target AWS region.
 2. Datadog evaluates the Execution Policies that match the action, target account, optional region scope, and the identity running the action (the workflow's [**Run as**][15] identity in a workflow, or the executing user elsewhere).
-3. If a policy allows the action and no policy denies it, Datadog assumes the AWS integration's default IAM role and runs the action. AWS enforces the IAM role's permissions. Otherwise, the action is denied in Datadog.
+3. If no matching **Allow** policy applies to that identity (**Resolver** or **Editor** access), or if any matching **Deny** policy applies, Datadog denies the action before calling AWS.
+4. If Datadog authorizes the action, Datadog assumes the AWS integration's default IAM role and sends the request to AWS. AWS independently checks the IAM role's permissions and runs the operation only if the role permits it.
 
 ### Azure actions
+
+Running an Azure action with an Azure integration connection requires authorization in both Datadog and Azure. Execution Policies do not grant missing Azure RBAC or Microsoft Entra ID permissions, and Azure permissions do not bypass Datadog authorization.
 
 When an Azure action runs using an Azure integration connection:
 
 1. Datadog identifies the target Azure App Registration (by tenant ID and client ID) and, if the action includes a `subscriptionId` input, the target Azure subscription.
 2. Datadog evaluates the Execution Policies that match the action, target App Registration, optional subscription scope, and the identity running the action (the workflow's [**Run as**][15] identity in a workflow, or the executing user elsewhere).
-3. If a policy allows the action and no policy denies it, Datadog authenticates with the App Registration in Public Azure and runs the action. Azure enforces the App Registration's Azure RBAC roles and Microsoft Entra ID permissions. Otherwise, the action is denied in Datadog.
+3. If no matching **Allow** policy applies to that identity (**Resolver** or **Editor** access), or if any matching **Deny** policy applies, Datadog denies the action before calling Azure.
+4. If Datadog authorizes the action, Datadog authenticates with the App Registration in Public Azure and sends the request to Azure. Azure independently checks the App Registration's applicable Azure RBAC roles and Microsoft Entra ID permissions. Azure runs the operation only if those permissions permit it.
 
 ## Further reading
 

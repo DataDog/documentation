@@ -74,15 +74,15 @@ Datadog authorizes AWS and Azure integration connection actions through [Executi
 
 ### Requirements
 
-To run actions with an AWS or Azure integration connection:
+To run an action with an AWS or Azure integration connection, both Datadog and the cloud provider must authorize the operation. Execution Policies do not grant missing cloud permissions, and cloud permissions do not bypass Datadog authorization. All of the following requirements apply:
 
-- **Execution Policy authorization**: An {{< ui >}}Allow{{< /ui >}} [Execution Policy][1] grants the executing user or workflow identity ({{< ui >}}Resolver{{< /ui >}} or {{< ui >}}Editor{{< /ui >}} access) permission to run the action against the target AWS account and region, or Azure App Registration and subscription, with no matching {{< ui >}}Deny{{< /ui >}} policy. Neither AWS nor Azure integration connections have an automatic default Execution Policy.
+- **Execution Policy authorization**: An {{< ui >}}Allow{{< /ui >}} [Execution Policy][1] grants the executing user or workflow identity ({{< ui >}}Resolver{{< /ui >}} or {{< ui >}}Editor{{< /ui >}} access) permission to run the action against the target AWS account and region, or Azure App Registration and subscription, with no matching {{< ui >}}Deny{{< /ui >}} policy.
 - **AWS authentication and permissions**:
     - The Datadog AWS integration is active for the target AWS account and configured with [Role Delegation][5]. AWS integrations configured with IAM access keys are not supported. If you have not set up the AWS integration, see the [AWS integration documentation][6].
-    - The AWS integration's default IAM role has the AWS IAM permissions required for the action (for example, `ecs:ListClusters` or `ec2:RebootInstances`). AWS enforces the IAM role's permissions at runtime alongside your Datadog Execution Policies.
+    - The AWS integration's default IAM role has the AWS IAM permissions required for the action (for example, `ecs:ListClusters` or `ec2:RebootInstances`). AWS independently enforces those IAM permissions when the action runs.
 - **Azure authentication and permissions**:
     - The Datadog Azure integration is active with an App Registration in **Public Azure**. Azure Government and other sovereign Azure clouds are not supported. If you have not set up the Azure integration, see the [Azure integration documentation][9].
-    - The App Registration has the Azure RBAC roles and Microsoft Entra ID permissions required for the action. Azure enforces the App Registration's roles and permissions at runtime alongside your Datadog Execution Policies.
+    - The App Registration has the Azure RBAC roles and Microsoft Entra ID permissions required for the action. Azure independently enforces those roles and permissions when the action runs.
 
 ### Use an AWS or Azure integration connection in a workflow
 
