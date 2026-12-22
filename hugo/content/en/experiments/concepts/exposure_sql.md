@@ -90,7 +90,9 @@ Flag discovery scans an Exposure SQL Model for distinct experiment and variant v
 
 Flag discovery is on by default for new models. To change the default for your organization, contact [Datadog support][8]. A changed default applies only to models created afterward. Existing models keep their current setting.
 
-To turn flag discovery off for a model, clear the {{< ui >}}Scan this model daily for new flag keys{{< /ui >}} checkbox, which is on both the create and edit pages of the model, and then save the model. Turning flag discovery off stops these scans, but it does not affect experiment results or their [update schedule](#update-schedule). When you turn flag discovery back on, it resumes from the last successful scan. If the model has never been scanned, it scans the model's available history.
+To turn off flag discovery for a model, clear {{< ui >}}Scan this model daily for new flag keys{{< /ui >}} on the model's create or edit page, and save the model. Turning off flag discovery stops these scans, but it doesn't affect experiment results or their [update schedule](#update-schedule).
+
+When you turn flag discovery back on, it resumes from the last successful scan. If the model has never been scanned, it scans the model's available history.
 
 ## Create experiments using Exposure SQL Models
 
