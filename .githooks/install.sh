@@ -23,11 +23,17 @@ HOOKS="pre-commit pre-push"
 # of this folder doesn't make the script mistake its own files for hand-written ones.
 MARKER="# Installed by the repository's git hook installer"
 
-repo_root=$(cd "$(dirname "$0")/.." && pwd)
+# pwd -P resolves symlinks, so this compares equal to --show-toplevel below,
+# which git always returns resolved.
+repo_root=$(cd "$(dirname "$0")/.." && pwd -P)
 cd "$repo_root"
 
-if ! git rev-parse --git-dir >/dev/null 2>&1; then
-  echo "git hooks: not a git checkout, skipping."
+# The repo root must be the top of its own checkout. If this folder sits inside
+# some other repository without a .git of its own, git would find the parent's
+# .git, and this script would change that unrelated repository.
+git_toplevel=$(git rev-parse --show-toplevel 2>/dev/null || true)
+if [ "$git_toplevel" != "$repo_root" ]; then
+  echo "git hooks: $repo_root is not the top of its own git checkout, skipping."
   exit 0
 fi
 
