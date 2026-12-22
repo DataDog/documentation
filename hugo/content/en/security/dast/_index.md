@@ -44,14 +44,14 @@ Share findings with the application owner. After remediation, review a subsequen
 
 ### Which IP addresses should you allow?
 
-- **Datadog-managed locations:** Allow the [Synthetic Monitoring IP ranges](https://docs.datadoghq.com/synthetics/guide/identify_synthetics_bots/#ip-addresses) for your Datadog site and selected locations.
+- **Datadog-managed locations:** Allow the [Synthetic Monitoring IP ranges][1] for your Datadog site and selected locations.
 - **Private locations:** Allow the worker's source IP address as seen by your API. This may be your NAT gateway address.
 
 ### How do you set up a private location?
 
 - Create a location in **Digital Experience > Settings > Private Locations** and generate its configuration.
-- Install the worker inside your network. Follow the [private location setup guide](https://docs.datadoghq.com/getting_started/synthetics/private_location/).
-- Allow your API's internal addresses in the worker's [network settings](https://docs.datadoghq.com/synthetics/platform/private_locations/network_security/).
+- Install the worker inside your network. Follow the [private location setup guide][2].
+- Allow your API's internal addresses in the worker's [network settings][3].
 - Wait for the location status to show **OK**.
 - In the scan creation form, use the target's **Location** column to select the private location.
 
@@ -74,3 +74,7 @@ Share findings with the application owner. After remediation, review a subsequen
 {{< beta-callout header="Evaluate DAST" url="https://www.datadoghq.com/product-preview/offensive-security-dast-ai-red-teaming/" >}}
 Specify DAST and the API environment you want to evaluate. Preview access is subject to approval.
 {{< /beta-callout >}}
+
+[1]: /synthetics/guide/identify_synthetics_bots/#ip-addresses
+[2]: /getting_started/synthetics/private_location/
+[3]: /synthetics/platform/private_locations/network_security/
