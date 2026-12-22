@@ -121,7 +121,7 @@ See [Update Existing Pipelines][6] for instructions.
 
 ## Where to run the Worker
 
-The Worker runs as an aggregator. It receives data from many sources, processes it within your environment, and routes it to your destinations. Datadog recommends running Workers close to your data sources, such as running one group of Workers in each region, data center, or cluster. See [Best Practices for Scaling Observability Pipelines][12].
+The Worker runs as an aggregator. It receives data from multiple sources, processes it within your environment, and routes it to your destinations. Datadog recommends running Workers close to your data sources, such as running one group of Workers in each region, data center, or cluster. See [Best Practices for Scaling Observability Pipelines][12].
 
 To handle more data, run multiple Workers with the same pipeline ID. They all receive the same configuration. For push-based sources, use a load balancer in front of the Workers to distribute incoming data.
 
@@ -135,11 +135,17 @@ For Docker, Kubernetes, and Amazon ECS, mount the files into the Worker containe
 
 ## How the Worker differs from the Datadog Agent
 
-The [Datadog Agent][23] is software that runs on your hosts. It collects data, such as metrics and logs, from those hosts and sends it to Datadog by default.
+The [Datadog Agent][23] and the Observability Pipelines Worker are both software that you run in your environment, but they have different roles:
 
-The Observability Pipelines Worker doesn't need to run on every host. It can receive data from many hosts and tools, including the Agent, processes the data, and routes it to the destinations you choose.
+|                             | Datadog Agent                                                                   | Observability Pipelines Worker                                                       |
+| --------------------------- | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| **Purpose**                 | Collects data from your hosts and services                                      | Collects data from your sources, processes it, and routes it to your destinations    |
+| **Where it runs**           | On the hosts you want to monitor                                                | Close to your data sources, but not needed on every host                             |
+| **Where data comes from**   | The host it runs on, and the applications and services you set it up to monitor | Multiple hosts, tools, and services, such as Splunk forwarders, Kafka, and Amazon S3 |
+| **Where data is processed** | Mostly in the Datadog platform, after the Agent sends it                        | In your environment, before the Worker sends it to your destinations                 |
+| **Where data goes**         | The Datadog platform by default                    | The destinations you choose, which can include Datadog                               |
 
-If you use the Agent, you can configure it to send logs and metrics to the Worker instead of directly to Datadog. This lets you process the data before it leaves your environment, such as to redact sensitive data, reduce log volume, or route data to multiple destinations. See the [Datadog Agent source][14] for setup instructions.
+If you use the Datadog Agent, you can configure it to send logs and metrics to the Worker instead of directly to Datadog. This lets you process the data before it leaves your environment, such as to redact sensitive data, reduce log volume, or route data to multiple destinations. See the [Datadog Agent source][14] for setup instructions.
 
 ## Further reading
 
