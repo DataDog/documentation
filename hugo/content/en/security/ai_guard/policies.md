@@ -50,6 +50,7 @@ Policies include these settings:
 - [**Tools policies**](#tools-policies): Whether AI Guard evaluates, passes, or blocks tool calls.
 - [**Custom rules**](#custom-rules): Keywords and regular expressions that AI Guard always flags as unsafe.
 - [**Content moderation**](#content-moderation): Harmful content categories that AI Guard detects and optionally blocks.
+- [**Custom categories**](#custom-categories): Moderation categories you define in plain language, which AI Guard scores and optionally blocks.
 
 Tools policies and custom rules apply before AI Guard evaluates a request. When a tool call is set to {{< ui >}}Pass{{< /ui >}} or {{< ui >}}Block{{< /ui >}}, or a message matches a custom rule, AI Guard skips evaluation. Skipped requests aren't billed but still count toward [AI Guard usage limits][10]. If sensitive data scanning is enabled, AI Guard still scans skipped requests.
 
@@ -166,6 +167,14 @@ Content moderation is off by default. When you enable content moderation in a po
 
 For the full list of categories, evaluation behavior, and span attributes, see [Content Moderation][9].
 
+### Custom categories
+
+Custom categories are moderation categories you define in plain language, in addition to the content moderation categories. A category is a question you write, and AI Guard scores the evaluated messages against it.
+
+When you enable custom categories in a policy, you select up to 20 categories, set a confidence threshold for each one, and choose whether a match blocks the request. A category set to block returns `DENY` with blocking enabled even when the policy is in {{< ui >}}Monitor only{{< /ui >}} mode.
+
+For how to create categories, evaluation behavior, and span attributes, see [Custom Categories][11].
+
 ## Edit or create a policy
 
 The default policy protects every service you set up from the start, so editing the default policy is the fastest way to tune AI Guard.
@@ -259,3 +268,4 @@ The default policy has no {{< ui >}}Set up alerting{{< /ui >}} button. For other
 [8]: /security/ai_guard/signals/#set-up-datadog-monitors
 [9]: /security/ai_guard/content_moderation/
 [10]: /security/ai_guard/#usage-limits
+[11]: /security/ai_guard/custom_categories/
