@@ -905,6 +905,7 @@ D'autres motifs d'ingestion peuvent être attribués aux spans générées par c
 |------------|-------------------------------------|---------------------------------|
 | Serverless | `lambda` et `xray`                   | Vos traces reçues depuis les [applications Serverless][14] tracées avec les SDK Datadog ou l'intégration AWS X-Ray. |
 | App and API Protection     | `appsec`                            | Traces ingérées depuis les SDK Datadog et signalées par [AAP][15] comme une menace. |
+| AI Guard     | `aiguard`                            | Spans ingérés à partir des évaluations [AI Guard][23] de vos agents IA. |
 | Data Observability: Jobs Monitoring    | `data_jobs`                            | Traces ingérées depuis l'intégration Spark du Datadog Java Tracer ou l'intégration Databricks. |
 
 ## Mécanismes d'ingestion dans OpenTelemetry {#ingestion-mechanisms-in-opentelemetry}
@@ -938,3 +939,4 @@ Selon votre configuration avec les SDK OpenTelemetry (en utilisant le collecteur
 [20]: https://github.com/DataDog/datadog-agent/releases/tag/7.42.0
 [21]: /fr/tracing/guide/remote_config/
 [22]: /fr/opentelemetry/guide/ingestion_sampling_with_opentelemetry
+[23]: /fr/security/ai_guard/

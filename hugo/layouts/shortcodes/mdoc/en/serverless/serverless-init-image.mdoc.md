@@ -3,11 +3,12 @@ Shared serverless-init image reference (registries + tag conventions).
 No content_filters required.
 -->
 
-Datadog publishes new releases of the `serverless-init` container image to Google Container Registry, Amazon ECR Public Gallery, and Docker Hub:
+Datadog publishes new releases of the `serverless-init` container image to the Azure Container Registry (ACR). Use ACR for Azure workloads. Docker Hub is available as a fallback:
 
-| hub.docker.com | gcr.io | public.ecr.aws |
-| ---- | ---- | ---- |
-| datadog/serverless-init | gcr.io/datadoghq/serverless-init | public.ecr.aws/datadog/serverless-init |
+| Registry | Image |
+| ---- | ---- |
+| Azure Container Registry (recommended) | `datadoghq.azurecr.io/serverless-init` |
+| Docker Hub (fallback) | `datadog/serverless-init` |
 
 Images are tagged based on semantic versioning, with each new version receiving three relevant tags:
 

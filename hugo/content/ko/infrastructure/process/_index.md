@@ -33,7 +33,7 @@ Datadog의 Live Processes를 이용하면 인프라에서 실행되는 프로세
 
 * 실행 중인 모든 프로세스를 한 곳에서 확인
 * 호스트 및 컨테이너의 리소스 사용량을 프로세스 수준으로 분석
-* 특정 호스트, 특정 영역 또는 특정 워크로드에서 실행 중인 프로세스 검색
+* 특정 호스트 또는 특정 영역에서 실행 중이거나 특정 워크로드를 실행 중인 프로세스 쿼리
 * 2초 단위 시스템 메트릭을 사용하여 실행 중인 내부 및 타사 소프트웨어 성능 모니터링
 * 대시보드 및 노트북에 컨텍스트 추가
 
@@ -58,7 +58,7 @@ process_config:
 
 **참고**: 환경 변수로 설정한 옵션은 구성 파일에 정의된 설정을 재정의합니다.
 
-구성을 완료한 후 [Agent를 재시작][2]하세요.
+구성을 완료한 후 [Agent를 다시 시작][2]하세요.
 
 
 [1]: /ko/agent/configuration/agent-configuration-files/
@@ -75,7 +75,7 @@ process_config:
 
 **참고**:
 
-- 표준 설치에서 컨테이너 정보를 수집하려면 `dd-agent` 사용자가 `docker.sock`에 액세스할 수 있는 권한이 있어야 합니다.
+- 표준 설치에서 컨테이너 정보를 수집하려면 `dd-agent` 사용자에게 `docker.sock`에 액세스할 수 있는 권한이 있어야 합니다.
 - 컨테이너로 Agent를 실행해도 호스트 프로세스를 수집할 수 있습니다.
 
 
@@ -89,7 +89,6 @@ process_config:
 datadog:
     # (...)
     processAgent:
-        enabled: true
         processCollection: true
 ```
 
@@ -127,7 +126,7 @@ spec:
 **참고**: 컨테이너로 Agent를 실행해도 호스트 프로세스를 수집할 수 있습니다.
 
 {{% /tab %}}
-{{% tab "Kubernetes(수동 설치)" %}}
+{{% tab "Kubernetes(수동)" %}}
 
 DaemonSet을 생성하는 데 사용하는 `datadog-agent.yaml` 매니페스트에 다음 환경 변수, 볼륨 마운트, 볼륨을 추가하세요.
 
@@ -145,7 +144,7 @@ DaemonSet을 생성하는 데 사용하는 `datadog-agent.yaml` 매니페스트�
       name: passwd
 ```
 
-더 자세한 내용은 표준 [DaemonSet 설치][1]와 [Docker Agent][2] 정보 페이지를 참조하세요.
+추가 설명서는 표준 [DaemonSet 설치][1] 및 [Docker Agent][2] 정보 페이지를 참조하세요.
 
 **참고**: 컨테이너로 Agent를 실행해도 호스트 프로세스를 수집할 수 있습니다.
 
@@ -207,7 +206,7 @@ AWS ECS Fargate에서 Datadog Agent를 설치하는 방법에 대한 자세한 �
 
 I/O 및 열린 파일 통계는 권한이 상승된 상태로 실행되는 Datadog system-probe를 통해 수집할 수 있습니다. 이 통계를 수집하려면 system-probe의 프로세스 모듈을 활성화하세요.
 
-1. system-probe 예시 구성 파일을 복사합니다.
+1. system-probe 예시 구성을 복사합니다.
 
    ```shell
    sudo -u dd-agent install -m 0640 /etc/datadog-agent/system-probe.yaml.example /etc/datadog-agent/system-probe.yaml
@@ -221,13 +220,13 @@ I/O 및 열린 파일 통계는 권한이 상승된 상태로 실행되는 Datad
        enabled: true
    ```
 
-5. [Agent를 재시작][12]합니다.
+5. [Agent를 다시 시작][12]합니다.
 
    ```shell
    sudo systemctl restart datadog-agent
    ```
 
-   **참고**: 시스템에서 `systemctl` 명령을 사용할 수 없는 경우, 대신 다음 명령을 실행하세요. `sudo service datadog-agent restart`
+   **참고**: 시스템에서 `systemctl` 명령을 사용할 수 없는 경우, 대신 `sudo service datadog-agent restart` 명령을 실행하세요.
 
 
 ### 최적화된 프로세스 수집 풋프린트 {#optimized-process-collection-footprint}
@@ -281,12 +280,12 @@ Live Processes 페이지에서 민감한 데이터를 숨기기 위해, Agent는
 "password", "passwd", "mysql_pwd", "access_token", "auth_token", "api_key", "apikey", "secret", "credentials", "stripetoken"
 ```
 
-**참고**: 일치는 **대소문자 구분을 하지 않습니다**.
+**참고**: **대소문자를 구분하지 않고** 일치 여부를 확인합니다.
 
 {{< tabs >}}
 {{% tab "Linux/Windows" %}}
 
-기본 목록과 병합할 자체 목록을 정의하려면 `datadog.yaml` 파일의 `process_config` 섹션에 있는 `custom_sensitive_words` 필드를 사용하세요. 와일드카드(`*`)를 사용하여 자체 일치 범위를 정의할 수 있습니다. 단, 와일드카드(`'*'`) 하나만으로 구성된 민감 단어는 지원되지 않습니다.
+기본 목록과 병합할 자체 목록을 정의하려면 `datadog.yaml` 파일의 `process_config` 섹션에 있는 `custom_sensitive_words` 필드를 사용하세요. 와일드카드(`*`)를 사용하여 자체 일치 범위를 정의할 수 있습니다. 단, 와일드카드(`'*'`) 하나만으로 구성된 민감한 단어는 지원되지 않습니다.
 
 ```yaml
 process_config:
@@ -294,9 +293,9 @@ process_config:
     custom_sensitive_words: ['personal_key', '*token', 'sql*', '*pass*d*']
 ```
 
-**참고**: `custom_sensitive_words`의 단어는 알파벳, 숫자, 밑줄 또는 와일드카드 (`'*'`)만 포함해야 합니다. 와일드카드만 있는 민감한 단어는 지원되지 않습니다.
+**참고**: `custom_sensitive_words`의 단어는 영숫자, 밑줄 또는 와일드카드(`'*'`)만 포함해야 합니다. 와일드카드만 있는 민감한 단어는 지원되지 않습니다.
 
-다음 이미지는 위의 구성을 사용해 인수가 숨겨진 Live Processes 페이지의 한 프로세스를 보여줍니다.
+다음 이미지에서는 위의 구성을 사용해 인수가 숨겨진 Live Processes 페이지의 한 프로세스를 보여줍니다.
 
 {{< img src="infrastructure/process/process_arg_scrubbing.png" alt="프로세스 인수 스크러빙" style="width:100%;">}}
 
@@ -313,44 +312,36 @@ process_config:
 
 {{% tab "Helm" %}}
 
-Helm 차트를 사용하여 기본 목록과 병합되는 자체 목록을 정의할 수 있습니다. `DD_SCRUB_ARGS` 및 `DD_CUSTOM_SENSITIVE_WORDS` 환경 변수를 `datadog-values.yaml` 파일에 추가하고 Datadog Helm 차트를 업그레이드하세요.
+Helm 차트를 사용하여 기본 목록과 병합되는 자체 목록을 정의할 수 있습니다. `datadog-values.yaml` 파일의 `datadog.envDict`에 `DD_CUSTOM_SENSITIVE_WORDS`를 추가하세요.
+
+```yaml
+datadog:
+    # (...)
+    envDict:
+        DD_CUSTOM_SENSITIVE_WORDS: "personal_key,*token,sql*,*pass*d*"
+```
+
+파일에 `datadog.envDict` 또는 `datadog.processAgent` 블록이 이미 있는 경우, Helm은 이름이 같은 두 블록 중 마지막 블록만 유지하므로 해당 블록에 이러한 키를 추가합니다. 이때 단어를 쉼표로 구분하고 공백은 넣지 않아야 합니다. 단어는 영숫자, 밑줄 또는 와일드카드(`*`)만 포함해야 합니다.
+
+와일드카드(`*`)를 사용하여 자체 일치 범위를 정의할 수 있습니다. 단, 와일드카드(`'*'`) 하나만으로 구성된 민감한 단어는 지원되지 않습니다.
+
+민감한 단어 일치를 끄려면 `datadog.envDict`에서 `DD_SCRUB_ARGS`를 `"false"`로 설정합니다.
+
+또는 `datadog-values.yaml` 파일에서 `datadog.processAgent.stripProcessArguments`를 `true`로 설정하여 프로세스의 **모든** 인수를 스크러빙할 수 있습니다.
 
 ```yaml
 datadog:
     # (...)
     processAgent:
-        enabled: true
         processCollection: true
-    agents:
-        containers:
-            processAgent:
-                env:
-                - name: DD_SCRUB_ARGS
-                  value: "true"
-                - name: DD_CUSTOM_SENSITIVE_WORDS
-                  value: "personal_key,*token,*token,sql*,*pass*d*"
+        stripProcessArguments: true
 ```
 
+`DD_SCRUB_ARGS`가 `"false"`인 경우에도 제거 작업이 적용됩니다. `DD_STRIP_PROCESS_ARGS` 대신 `stripProcessArguments`를 설정하세요. 차트가 이미 `stripProcessArguments`에서 `DD_STRIP_PROCESS_ARGS`를 설정하므로 `datadog.env` 또는 `datadog.envDict`에 두 번째 항목이 있으면 Helm 4 기본값인 서버 측 적용 하에서 설치 또는 업그레이드가 실패하며, 클라이언트 측 적용 하에서는 두 값 중 하나가 적용될 수 있습니다.
 
-와일드카드(`*`)를 사용하여 자체 일치 범위를 정의할 수 있습니다. 단, 와일드카드(`'*'`) 하나만으로 구성된 민감 단어는 지원되지 않습니다.
+`datadog-values.yaml`에서 `agents.containers.processAgent` 또는 `datadog.agents.containers.processAgent` 아래에 `DD_SCRUB_ARGS`, `DD_CUSTOM_SENSITIVE_WORDS` 또는 `DD_STRIP_PROCESS_ARGS`를 설정하는 경우 해당 항목을 삭제하고 위의 설정을 사용하세요. 차트는 `datadog.agents`를 무시합니다. Linux에서 차트 3.84.0 이상과 Agent v7.60.0 이상을 사용하는 경우, `agent` 컨테이너가 프로세스를 수집하고 자체 환경에서 이러한 변수를 읽습니다.
 
-프로세스 인수 스크러빙을 완전히 비활성화하려면 `DD_SCRUB_ARGS`를 `false`로 설정하세요.
-
-또는 `datadog-values.yaml` 파일에서 `DD_STRIP_PROCESS_ARGS` 변수를 활성화하여 프로세스에서 **모든** 인수를 스크러빙할 수 있습니다.
-
-```yaml
-datadog:
-    # (...)
-    processAgent:
-        enabled: true
-        processCollection: true
-agents:
-    containers:
-        processAgent:
-            env:
-            - name: DD_STRIP_PROCESS_ARGS
-              value: "true"
-```
+`datadog-values.yaml` 편집 후 Helm 차트를 업그레이드하세요.
 
 {{% /tab %}}
 {{< /tabs >}}
@@ -373,12 +364,12 @@ agents:
 여러 개의 스트링 검색을 하나의 복잡한 쿼리로 결합하려면 다음 불리언 연산자 중 하나를 사용하세요.
 
 `AND`
-: **교집합**: 두 조건이 모두 포함된 이벤트를 검색합니다(아무 연산자를 입력하지 않으면 AND가 기본적으로 적용됨).<br> **예**: `java AND elasticsearch`
+: **교집합**: 두 조건이 모두 포함된 이벤트를 검색합니다(아무 연산자도 입력하지 않으면 AND가 기본적으로 적용됨).<br> **예**: `java AND elasticsearch`
 
 `OR`
 : **합집합**: 두 조건 중 하나라도 포함된 이벤트를 검색합니다. <br> **예**: `java OR python`
 
-`NOT` / `!`
+`NOT`/`!`
 : **제외**: 뒤에 오는 조건이 포함되지 않은 이벤트를 검색합니다. 동일한 연산을 수행하려면 `NOT` 단어 또는 `!` 문자를 사용할 수 있습니다.<br> **예**: `java NOT elasticsearch` 또는 `java !elasticsearch`
 
 연산자를 함께 그룹화하려면 괄호를 사용하세요. 예: `(NOT (elasticsearch OR kafka) java) OR python`.
@@ -395,7 +386,7 @@ Datadog은 `command` 태그를 자동으로 생성하기 때문에 다음 항목
 
 #### 컨테이너화된 환경 태그 {#containerized-environment-tags}
 
-또한, ECS 컨테이너의 프로세스에는 다음 태그가 사용됩니다.
+또한 ECS 컨테이너의 프로세스에는 다음 태그가 사용됩니다.
 
 - `task_name`
 - `task_version`
@@ -418,7 +409,7 @@ Kubernetes 컨테이너의 프로세스에는 다음 태그가 사용됩니다.
 
 #### 사용자 지정 태그를 생성하는 규칙 {#rules-to-create-custom-tags}
 <div class="alert alert-info">
-다음 작업을 수행하려면 Datadog의 <code>Process Tags Read</code> 및 <code>Process Tag Write</code>  역할 권한이 필요합니다.<br/>
+Datadog의 <code>Process Tags Read</code> 및 <code>Process Tag Write</code>  역할 권한이 필요합니다.<br/>
 </div>
 
 명령줄을 기반으로 프로세스에 수동 태그를 추가하기 위한 규칙 정의를 생성할 수 있습니다.
@@ -428,7 +419,7 @@ Kubernetes 컨테이너의 프로세스에는 다음 태그가 사용됩니다.
 3. 태그의 구문 분석 및 일치 기준을 정의합니다.
 4. 유효성 검사가 통과하면 새 규칙을 생성합니다.
 
-규칙이 생성된 후, 규칙 기준과 일치하는 모든 프로세스 명령줄 값에 대해 태그를 사용할 수 있습니다. 이 태그는 검색에서 사용할 수 있으며 [Live Process Monitor][6] 및 [Custom Metrics][13]의 정의에 사용할 수 있습니다.
+규칙이 생성된 후, 규칙 기준과 일치하는 모든 프로세스 명령줄 값에 대해 태그를 사용할 수 있습니다. 이러한 태그는 검색 시 제공되며, [Live Process Monitor][6] 및 [Custom Metrics][13]의 정의에 사용할 수 있습니다.
 
 ## 산점도 {#scatter-plot}
 
@@ -442,9 +433,9 @@ Kubernetes 컨테이너의 프로세스에는 다음 태그가 사용됩니다.
 
 그래프 상단의 옵션을 사용하면 산점도 분석을 제어할 수 있습니다.
 
-- 표시할 메트릭 선택.
-- 두 메트릭에 대한 집계 방식 선택.
-- X축과 Y축의 배율 선택(_Linear_/_Log_).
+- 표시할 메트릭 선택
+- 두 메트릭에 대한 집계 방식 선택
+- X축과 Y축의 배율 선택(_Linear_/_Log_)
 
 {{< img src="infrastructure/process/scatterplot.png" alt="컨테이너 검사" style="width:80%;">}}
 
@@ -484,7 +475,7 @@ Datadog은 프로세스 수집을 사용하여 호스트에서 실행 중인 기
 {{< img src="infrastructure/process/integration_views.png" alt="통합 보기" >}}
 
 Live Processes는 타사 소프트웨어 검색 후 해당 소프트웨어의 성능을 분석하는 데 도움이 됩니다.
-1. 시작하려면 페이지 우측 상단에 있는 *Views*를 클릭하여 Nginx, Redis, Kafka와 같은 사전 설정 옵션 목록을 엽니다.
+1. 시작하려면 페이지 오른쪽 상단에 있는 *Views*를 클릭하여 Nginx, Redis, Kafka와 같은 사전 설정 옵션 목록을 엽니다.
 2. 보기를 선택하여 해당 소프트웨어를 실행하는 프로세스로만 페이지의 범위를 지정합니다.
 3. 크기가 큰 프로세스를 검사할 때는 *Integration Metrics* 탭으로 이동해 기본 호스트에서 실행 중인 소프트웨어의 상태를 분석합니다. 관련 Datadog 통합을 이미 활성화한 상태라면 통합에서 수집한 성능 메트릭 모두를 확인하여 호스트 수준과 소프트웨어 수준 문제를 구분할 수 있습니다. 예를 들어, 프로세스 CPU와 MySQL 쿼리 지연 시간이 서로 연관되어 급증하는 것을 보면 전체 표 스캔과 같은 집중적인 작업으로 인해 동일한 기본 리소스에 의존하는 다른 MySQL 쿼리의 실행이 지연되고 있음을 나타낼 수 있습니다.
 
@@ -494,7 +485,7 @@ Nginx 프로세스를 호스트별로 집계하는 경우와 같은 통합 보�
 
 ### Live Containers {#live-containers}
 
-Live Processes는 각 컨테이너에서 실행 중인 프로세스를 모니터링하여 컨테이너 배포에 대한 추가 가시성을 제공합니다. [Live Containers][9] 페이지에서 컨테이너를 클릭하면 실행 중인 명령어와 각 프로세스의 리소스 사용량을 포함한 프로세스 트리를 볼 수 있습니다. 이 데이터를 다른 컨테이너 메트릭과 함께 사용하면 실패한 컨테이너나 배포의 근본 원인을 파악할 수 있습니다.
+Live Processes는 각 컨테이너에서 실행 중인 프로세스를 모니터링하여 컨테이너 배포에 대한 추가 가시성을 제공합니다. [Live Containers][9] 페이지에서 컨테이너를 클릭하면 실행 중인 명령과 각 프로세스의 리소스 사용량을 포함한 프로세스 트리를 볼 수 있습니다. 이 데이터를 다른 컨테이너 메트릭과 함께 사용하면 실패한 컨테이너나 배포의 근본 원인을 파악할 수 있습니다.
 
 ### APM {#apm}
 
@@ -506,7 +497,7 @@ Live Processes는 각 컨테이너에서 실행 중인 프로세스를 모니터
 
 ## 실시간 모니터링 {#real-time-monitoring}
 
-프로세스는 일반적으로 10초 해상도로 수집됩니다. 그러나 Live Processes 페이지를 적극적으로 사용하는 동안에는 메트릭이 2초 해상도로 수집되어 실시간으로 표시됩니다. 이는 CPU와 같이 변동성이 큰 메트릭을 분석할 때 특히 중요합니다. 반면 과거 데이터는 기본 10초 해상도로 수집됩니다.
+프로세스는 일반적으로 10초 해상도로 수집됩니다. 그러나 Live Processes 페이지를 적극적으로 사용하는 동안에는 메트릭이 2초 해상도로 수집되어 실시간으로 표시됩니다. 이는 CPU와 같이 변동성이 큰 메트릭을 분석할 때 특히 중요합니다. 반면 과거 컨텍스트의 경우 메트릭은 기본 10초 해상도로 수집됩니다.
 
 ## 추가 정보 {#additional-information}
 

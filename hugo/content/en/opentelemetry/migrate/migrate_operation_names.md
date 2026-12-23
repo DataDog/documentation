@@ -296,7 +296,7 @@ service:
 
 To provide a custom Collector configuration with Helm or the Datadog Operator, see [Configure the OpenTelemetry Collector][2].
 
-[2]: /opentelemetry/setup/ddot_collector/install/kubernetes_daemonset/#configure-the-opentelemetry-collector
+[2]: /opentelemetry/setup/agent/collector/kubernetes_daemonset/#configure-the-opentelemetry-collector
 
 {{% /tab %}}
 {{< /tabs >}}

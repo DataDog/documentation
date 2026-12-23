@@ -27,7 +27,7 @@ title: Live Processes
 Live Processes および Live Process Monitoring は Enterprise プランに含まれています。その他のプランをご利用の場合にこの機能をリクエストするには、アカウント担当者または <a href="mailto:success@datadoghq.com">success@datadoghq.com</a> にご連絡ください。
 </div>
 
-## はじめに {#introduction}
+## はじめに{#introduction}
 
 Datadog の Live Processes により、インフラストラクチャー上で実行中のプロセスをリアルタイムで可視化できます。Live Processes を使用すると、以下のことができます。
 
@@ -89,7 +89,6 @@ process_config:
 datadog:
     # (...)
     processAgent:
-        enabled: true
         processCollection: true
 ```
 
@@ -232,7 +231,7 @@ I/O とオープンファイルの統計情報は、昇格した権限で実行�
 
 ### プロセス収集のフットプリント最適化 {#optimized-process-collection-footprint}
 
-Linux では、(個別のProcess Agentではなく) コア Datadog Agent でコンテナおよびプロセス収集を実行することで、Datadog Agent の全体的なフットプリントを削減します。Datadog Agent v7.65.0 以降では、これがデフォルトで有効になっています。 **注**: Process Agentは、[Cloud Network Monitoring][14] では引き続き必要です。
+Linux では、(個別の Process Agent ではなく) コア Datadog Agent でコンテナおよびプロセス収集を実行することで、Datadog Agent の全体的なフットプリントを削減します。Datadog Agent v7.65.0 以降では、これがデフォルトで有効になっています。 **注**: Process Agent は、[Cloud Network Monitoring][14] では引き続き必要です。
 
 この機能の Agent ステータスは、`Process Component` セクションに記載されています。たとえば、次のようになります。
 
@@ -313,44 +312,36 @@ process_config:
 
 {{% tab "Helm" %}}
 
-Helm チャートを使用して、デフォルトのリストにマージされる独自のリストを定義できます。環境変数 `DD_SCRUB_ARGS` と `DD_CUSTOM_SENSITIVE_WORDS` を `datadog-values.yaml` ファイルに追加し、Datadog Helm チャートをアップグレードします。
+Helm チャートを使用して、デフォルトのリストにマージされる独自のリストを定義できます。`datadog-values.yaml` ファイルの `datadog.envDict` に `DD_CUSTOM_SENSITIVE_WORDS` を追加します。
 
 ```yaml
 datadog:
     # (...)
-    processAgent:
-        enabled: true
-        processCollection: true
-    agents:
-        containers:
-            processAgent:
-                env:
-                - name: DD_SCRUB_ARGS
-                  value: "true"
-                - name: DD_CUSTOM_SENSITIVE_WORDS
-                  value: "personal_key,*token,*token,sql*,*pass*d*"
+    envDict:
+        DD_CUSTOM_SENSITIVE_WORDS: "personal_key,*token,sql*,*pass*d*"
 ```
 
+Helm は同じ名前のブロックが 2 つある場合、最後のブロックのみを保持するため、ファイルにすでに `datadog.envDict` または `datadog.processAgent` ブロックがある場合は、そのブロックにこれらのキーを追加します。単語をコンマで区切り、スペースを入れません。単語には、英数字、アンダースコア、またはワイルドカード (`*`) のみを使用できます。
 
 ワイルドカード (`*`) を使用して、一致のスコープを独自に定義できます。ただし、ワイルドカード (`'*'`) 単独の使用は、機密語としてサポートされていません。
 
-`DD_SCRUB_ARGS` を `false` に設定すると、プロセス引数のスクラビングを完全に無効化できます。
+機密性の高い単語の照合をオフにするには、`datadog.envDict` で `DD_SCRUB_ARGS` を `"false"` に設定します。
 
-また、`datadog-values.yaml` ファイルで `DD_STRIP_PROCESS_ARGS` 変数を有効にすることで、プロセスの**すべての**引数をスクラビングすることもできます。
+また、`datadog-values.yaml` ファイルで `datadog.processAgent.stripProcessArguments` を `true` に設定することで、プロセスの**すべての**引数をスクラビングすることもできます:
 
 ```yaml
 datadog:
     # (...)
     processAgent:
-        enabled: true
         processCollection: true
-agents:
-    containers:
-        processAgent:
-            env:
-            - name: DD_STRIP_PROCESS_ARGS
-              value: "true"
+        stripProcessArguments: true
 ```
+
+`DD_SCRUB_ARGS` が `"false"` の場合でも、ストリッピングは適用されます。`DD_STRIP_PROCESS_ARGS` ではなく `stripProcessArguments` を設定します。チャートはすでに `stripProcessArguments` から `DD_STRIP_PROCESS_ARGS` を設定しているため、`datadog.env` または `datadog.envDict` に 2 つ目のエントリがあると、Helm 4 のデフォルトであるサーバーサイド適用ではインストールまたはアップグレードが失敗し、クライアントサイド適用ではいずれかの値が有効になる可能性があります。
+
+`datadog-values.yaml` で `DD_SCRUB_ARGS`、`DD_CUSTOM_SENSITIVE_WORDS`、または `DD_STRIP_PROCESS_ARGS` が `agents.containers.processAgent` または `datadog.agents.containers.processAgent` の下に設定されている場合は、それらのエントリを削除し、上記の設定を使用します。チャートは `datadog.agents` を無視します。チャート 3.84.0 以降および Linux 上の Agent v7.60.0 以降では、`agent` コンテナがプロセスを収集し、自身の環境からこれらの変数を読み取ります。
+
+`datadog-values.yaml` を編集した後、Helm チャートをアップグレードします。
 
 {{% /tab %}}
 {{< /tabs >}}
@@ -513,7 +504,7 @@ Live Processes では、それぞれのコンテナで実行中のプロセス�
 - リアルタイム (2 秒) のデータ収集は 30 分後にオフになります。リアルタイム収集を再開するには、ページをリフレッシュします。
 - コンテナデプロイメントで、各プロセスのユーザー名を収集するには、`docker-dd-agent` にマウントされた `/etc/passwd` ファイルが必要です。これは公開ファイルですが、Process Agent はユーザー名以外のフィールドを使用しません。Agent が特権なしで実行されている場合は、マウントは行われません。`/etc/passwd` ファイルへのアクセス権がない場合でも、`user` メタデータフィールド以外のすべての機能は動作します。**注**: Live Processes は、ホストの `passwd` ファイルのみを使用し、コンテナ内で作成されたユーザーのユーザー名解決は実行しません。
 
-## 参考資料 {#further-reading}
+## 参考資料{#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 

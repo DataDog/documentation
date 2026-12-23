@@ -2,74 +2,72 @@
 further_reading:
 - link: /tracing/trace_collection/library_config/java/
   tag: Documentation
-  text: Autres options de configuration de la bibliothèque de tracing
+  text: Options de configuration supplémentaires du SDK
 - link: /tracing/trace_collection/dd_libraries/java/
   tag: Documentation
-  text: Instructions détaillées de configuration de la bibliothèque de tracing
+  text: Instructions détaillées de configuration du SDK
 - link: /tracing/trace_collection/compatibility/java/
   tag: Documentation
   text: Frameworks Java pris en charge pour l'instrumentation automatique
 - link: /tracing/trace_collection/custom_instrumentation/java/
   tag: Documentation
-  text: Configurer manuellement les traces et spans
+  text: Configuration manuelle des traces et des spans
 - link: https://github.com/DataDog/dd-trace-java
   tag: Code source
-  text: Référentiel du code open source de la bibliothèque de tracing
+  text: Dépôt de code open source de la bibliothèque de traçage
 - link: /containers/cluster_agent/troubleshooting/
   tag: Documentation
-  text: Dépanner l'Agent de cluster Datadog
+  text: Dépannage du Datadog Cluster Agent
 - link: https://www.datadoghq.com/blog/auto-instrument-kubernetes-tracing-with-datadog/
   tag: Blog
-  text: Utiliser l'injection de bibliothèque pour instrumenter et tracer automatiquement
-    vos applications Kubernetes avec la solution APM Datadog
-
-title: 'Tutoriel : Activer le tracing pour une application Java avec le contrôleur
-  d''admission'
+  text: Utilisez l'injection de bibliothèque pour instrumenter automatiquement et
+    tracer vos applications Kubernetes avec Datadog APM
+title: Tutoriel - Activation du traçage pour une application Java avec le contrôleur
+  d'admission
 ---
+## Présentation {#overview}
 
-## Présentation
+Ce tutoriel vous guide à travers les étapes permettant d'activer le traçage d'une application Java à l'aide du contrôleur d'admission Datadog.
 
-Ce tutoriel décrit les étapes à suivre pour activer le tracing d'une application Java à l'aide du contrôleur d'admission Datadog.
+Pour d'autres scénarios, notamment sur un host, dans un conteneur, sur une infrastructure cloud et sur des applications écrites dans d'autres langages, consultez les autres [tutoriels d'activation du traçage][1].
 
-Pour les autres scénarios, y compris lorsque l'application est sur un host, dans un conteneur, sur une infrastructure cloud, ou encore pour les applications écrites dans d'autres langages, consultez les autres [tutoriels relatifs à l'activation du tracing][1].
+Consultez [Traçage des applications Java][2] pour obtenir une documentation complète et générale sur la configuration du traçage pour Java.
 
-Reportez-vous à la section [Tracer des applications Java][2] pour consulter la documentation complète relative à la configuration du tracing pour Java.
+### Prérequis {#prerequisites}
 
-### Prérequis
-
-- Un compte Datadog et une [clé d'API de l'organisation][3]
+- Un compte Datadog et une [clé d'API d'organisation][3]
 - Git
 - Docker
 - Curl
 - Kubernetes v1.14+
 
-## Installer l'exemple d'application
+## Installation de l'application exemple {#install-the-sample-application}
 
-Pour illustrer la procédure à suivre pour instrumenter votre application avec le contrôleur d'admission Datadog, ce tutoriel se base sur une application Java conçue avec Spring. Le code de cette application se trouve sur le [référentiel GitHub springblog][4].
+Pour démontrer comment instrumenter votre application avec le contrôleur d'admission Datadog, ce tutoriel utilise une application Java créée avec Spring. Vous pouvez trouver le code de l'application dans le [dépôt GitHub springblog][4].
 
-Pour commencer, dupliquez le référentiel :
+Pour commencer, clonez le dépôt :
 
 {{< code-block lang="shell" >}}
 git clone https://github.com/DataDog/springblog.git
 {{< /code-block >}}
 
-Ce référentiel contient une application Java dotée de plusieurs services, préconfigurée pour être exécutée dans Docker et Kubernetes. Il s'agit d'une application Spring basique reposant sur REST.
+Le dépôt contient une application Java multi-services préconfigurée pour être exécutée dans Docker et Kubernetes. L'application exemple est une application Spring de base utilisant REST.
 
-## Lancer et exécuter l'exemple d'application
+## Démarrage et exécution de l'application exemple {#start-and-run-the-sample-application}
 
-1. Basculez sur le sous-dossier `/k8s` dans le référentiel springblog :
+1. Accédez au sous-répertoire `/k8s` dans le dépôt springblog :
    {{< code-block lang="shell" >}}
 cd springblog/k8s/{{< /code-block >}}
 
-2. Déployez le workload avec le fichier `depl.yaml` :
+2. Déployez la charge de travail avec le fichier `depl.yaml` :
    {{< code-block lang="shell" >}}
 kubectl apply -f ./depl.yaml{{< /code-block >}}
 
-3. Vérifiez que le workload est en cours d'exécution avec la commande suivante :
+3. Vérifiez qu'elle est en cours d'exécution avec la commande suivante :
    {{< code-block lang="shell" >}}
 kubectl get pods{{< /code-block >}}
 
-    Vous devriez obtenir une sortie similaire à celle-ci :
+    Vous devriez voir quelque chose comme ceci :
 
     ```
     NAME                                       READY   STATUS        RESTARTS        AGE
@@ -77,61 +75,63 @@ kubectl get pods{{< /code-block >}}
     springfront-797b78d6db-p5c84               1/1     Terminating   0               2m41s
     ```
 
-    Le service est désormais lancé et effectue une écoute sur le port 8080. Il expose un endpoint `/upstream`.
+    The service is started and listens on port 8080. It exposes an `/upstream` endpoint. 
 
-4. Exécutez la commande curl suivante pour vérifier si des communications sont détectées :
+4. Vérifiez que la communication a bien lieu en exécutant la commande curl suivante :
    {{< code-block lang="shell" >}}
 curl localhost:8080/upstream
 Quote{type='success', values=Values{id=6, quote='Alea jacta est'}}{{< /code-block >}}
 
-5. Pour arrêter l'application, afin de pouvoir activer son tracing, exécutez la commande suivante à partir du répertoire `springblog/k8s` :
+5. Pour arrêter l'application, exécutez cette commande depuis le répertoire `springblog/k8s` afin de pouvoir activer le traçage sur celle-ci :
    {{< code-block lang="shell" >}}
 kubectl delete -f ./depl-with-lib-inj.yaml{{< /code-block >}}
 
-## Instrumenter votre application avec le contrôleur d'admission Datadog
+## Instrumentation de votre application avec le contrôleur d'admission Datadog {#instrument-your-app-with-datadog-admission-controller}
 
-Maintenant que votre application fonctionne correctement, instrumentez-la à l'aide du contrôleur d'admission Datadog. Pour des environnements conteneurisés, il convient de suivre les étapes ci-dessous :
+Une fois votre application opérationnelle, instrumentez-la à l'aide du contrôleur d'admission Datadog. Dans les environnements conteneurisés, le processus est généralement le suivant :
 
-1. Installez l'[Agent de cluster Datadog][5].
-2. Ajoutez des [tags de service unifié][6] dans la définition du pod.
+1. Installez le [Datadog Cluster Agent][5].
+2. Ajoutez des [Unified Service Tags][6] dans la définition du pod.
 3. [Annotez][7] votre pod pour l'injection de bibliothèque.
-4. Ajoutez des [étiquettes][8] à votre pod pour indiquer au contrôleur d'admission Datadog qu'il doit muter le pod.
+4. [Étiquetez][8] votre pod pour demander au Datadog Admission Controller de modifier le pod.
 
-Il n'est pas nécessaire d'ajouter la bibliothèque de tracing : en effet, celle-ci est automatiquement injectée. Vous n'avez pas besoin, pour l'instant, de redéployer votre application. Il vous faut tout d'abord ajouter des variables Datadog et redéployer une nouvelle image ou version de votre application.
+Il n'est pas nécessaire d'ajouter le SDK car il est injecté automatiquement. Vous n'avez pas encore besoin de redéployer votre application. Cette section du tutoriel vous guide à travers le processus d'ajout de variables Datadog et de déploiement d'une nouvelle image ou version de votre application.
 
-1. Depuis le sous-dossier `k8s`, utilisez la commande suivante pour installer l'Agent de cluster Datadog, en prenant soin de spécifier le fichier de configuration `values-with-lib-inj.yaml` et votre [clé d'API Datadog](/account_management/api-app-keys/) :
+1. Depuis le sous-répertoire `k8s`, utilisez la commande suivante pour installer le Datadog Cluster Agent, en spécifiant le fichier de configuration `values-with-lib-inj.yaml` et votre [clé d'API Datadog](/account_management/api-app-keys/) :
    {{< code-block lang="shell" >}}
 helm install datadog-agent -f values-with-lib-inj.yaml --set datadog.site='datadoghq.com' --set datadog.apiKey=$DD_API_KEY datadog/datadog{{< /code-block >}}
-    <div class="alert alert-danger">Pour obtenir plus de détails sur cette étape, consultez l'onglet Helm de la section <a href="/containers/kubernetes/installation/?tab=helm" target="_blank">Installer l'Agent Datadog sur Kubernetes</a>.</div>
+    <div class="alert alert-danger">Pour plus d'informations, lisez <a href="/containers/kubernetes/installation/?tab=helm" target="_blank">Installer le Datadog Agent sur Kubernetes avec Helm</a></div>
 
-2. Pour vérifier si l'Agent de cluster Datadog est en cours d'exécution, utilisez la commande suivante :
+2. Vous pouvez vérifier que le Datadog Cluster Agent est en cours d'exécution avec la commande suivante :
    {{< code-block lang="shell" >}}
 kubectl get pods{{< /code-block >}}
 
-    Vous devriez obtenir une sortie similaire à celle-ci :
+    Vous devriez voir quelque chose comme ceci :
 
     ```
     NAME                                                READY   STATUS    RESTARTS  AGE
-    datadog-agent-4s8rb                                 3/3     Running   0         30s
+    datadog-agent-4s8rb                                 3/3     Running   0	        30s
     datadog-agent-cluster-agent-5666cffc44-d8qxk        1/1     Running   0         30s
     datadog-agent-kube-state-metrics-86f46b8484-mlqp7   1/1     Running   0         30s
     ```
 
-3. Ajoutez le bloc suivant au [fichier `depl.yaml`][9] pour ajouter des [tags de service unifié][6] :
+3. Ajoutez des [Unified Service Tags][6] au pod en ajoutant le bloc suivant au [fichier `depl.yaml`][9] :
    {{< code-block lang="yaml" >}}
 labels:
   tags.datadoghq.com/env: "dev"
   tags.datadoghq.com/service: "springfront"
   tags.datadoghq.com/version: "12"{{< /code-block >}}
 
-4. Configurez le contrôleur d'admission Datadog de façon à injecter une bibliothèque de tracing Java dans le conteneur de l'application. Pour ce faire, ajoutez l'annotation suivante au pod :
+4. Configurez le contrôleur d'admission Datadog pour injecter un SDK Java dans le conteneur de l'application en ajoutant l'annotation suivante au pod :
    {{< code-block lang="yaml" >}}
 annotations:
-  admission.datadoghq.com/java-lib.version: "latest"{{< /code-block >}}
+  admission.datadoghq.com/java-lib.version: "<CONTAINER IMAGE TAG>"{{< /code-block >}}
 
-    Cette annotation spécifie la dernière version de la bibliothèque de tracing Java. Vous pouvez également indiquer une version de la bibliothèque spécifique, par exemple `"v1.5.0"`.
-
-    La version finale de la définition du pod devrait ressembler à l'extrait suivant. Vous pouvez également vous rendre sur le référentiel de l'exemple pour consulter le [fichier YAML][10] complet. Les instructions ajoutées pour instrumenter l'application sont mises en évidence :
+    Remplacez `<CONTAINER IMAGE TAG>` par la version de bibliothèque souhaitée. Les versions disponibles sont répertoriées dans le [dépôt source Java][14]
+   
+    <div class="alert alert-danger">Soyez prudent lors de l'utilisation du tag <code>latest</code> car les versions majeures des bibliothèques peuvent introduire des ruptures de compatibilité.</div>
+    
+    The final pod definition should look like the excerpt below. See also the full [YAML file][10] in the sample repo. The instructions you added to instrument the app are highlighted:
 
     {{< highlight yaml "hl_lines=6-8 24-28" >}}
     apiVersion: apps/v1
@@ -161,18 +161,18 @@ annotations:
             tags.datadoghq.com/service: "springfront"
             tags.datadoghq.com/version: "12"
         annotations:
-            admission.datadoghq.com/java-lib.version: "latest"
+            admission.datadoghq.com/java-lib.version: "<CONTAINER IMAGE TAG>"
     {{< /highlight >}}
 
-5. Exécutez l'exemple d'application à l'aide de la commande suivante :
+6. Exécutez l'application exemple avec la commande suivante :
    {{< code-block lang="shell" >}}
 kubectl apply -f depl-with-lib-inj.yaml{{< /code-block >}}
 
-6. Exécutez la commande suivante pour vérifier que l'application et l'Agent sont en cours d'exécution :
+7. Exécutez la commande suivante pour vérifier que l'application et l'Agent sont en cours d'exécution :
    {{< code-block lang="shell" >}}
 kubectl get pods{{< /code-block >}}
 
-    Vous devriez obtenir une sortie similaire à celle-ci :
+    Vous devriez voir quelque chose comme ceci :
 
     ```
     NAME                                                READY   STATUS    RESTARTS   AGE
@@ -183,11 +183,11 @@ kubectl get pods{{< /code-block >}}
     springfront-797b78d6db-mppbg                        1/1     Running   0          27m
     ```
 
-7. Exécutez la commande suivante pour afficher les détails du pod :
+8. Exécutez la commande suivante pour voir les détails du pod :
    {{< code-block lang="shell" >}}
 kubectl describe pod springfront{{< /code-block >}}
 
-   Vous devriez obtenir une sortie similaire à celle-ci :
+   Vous devriez voir quelque chose comme ceci :
 
     ```
     Events:
@@ -204,7 +204,7 @@ kubectl describe pod springfront{{< /code-block >}}
     Normal  Started    2s    kubelet            Started container springfront
     ```
 
-    Comme vous pouvez le voir, un init-container est ajouté à votre pod. Ce conteneur inclut les bibliothèques de tracing Java Datadog sur un montage de volume. De plus, `JAVA_TOOL_OPTIONS` a été modifié de façon à inclure `javaagent`. Les variables propres à Datadog sont également ajoutées au conteneur :
+    As you can see, an init-container is added to your pod. This container includes the Datadog Java SDKs to a volume mount. Also `JAVA_TOOL_OPTIONS` is modified to include `javaagent`. And Datadog-specific environment variables are added to the container:
 
     ```
     Environment:
@@ -221,44 +221,44 @@ kubectl describe pod springfront{{< /code-block >}}
     /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-qvmtk (ro)
     ```
 
-8. Pour vérifier que la bibliothèque de tracing Datadog est injectée dans le pod, consultez les logs du pod. Exemple :
+9. Vérifiez que le SDK Datadog est injecté dans le pod en consultant les logs du pod. Par exemple :
    {{< code-block lang="shell" >}}
 kubectl logs -f springfront-797b78d6db-jqjdl{{< /code-block >}}
 
-    Vous devriez obtenir une sortie similaire à celle-ci :
+    Vous devriez voir quelque chose comme ceci :
 
     ```
     Defaulted container "springfront" out of: springfront, datadog-lib-java-init (init)
     Picked up JAVA_TOOL_OPTIONS:  -javaagent:/datadog-lib/dd-java-agent.jar
     ```
 
-## Afficher les traces APM dans Datadog
+## Visualisation des traces APM dans Datadog {#view-apm-traces-in-datadog}
 
-1. Exécutez la commande suivante :
+1. Exécutez la commande suivante :
    {{< code-block lang="shell" >}}
 curl localhost:8080/upstream{{< /code-block >}}
 
-2. Ouvrez l'interface Datadog et consultez les deux services renvoyant des données dans le [catalogue des services][11] :
-   {{< img src="tracing/guide/tutorials/tutorial-admission-controller-service-catalog.png" alt="Les services springback et springfront dans le catalogue des services." style="width:100%;" >}}
+2. Ouvrez l'interface utilisateur Datadog et consultez les deux services répertoriés dans le [Catalog][11] :
+   {{< img src="tracing/guide/tutorials/tutorial-admission-controller-software-catalog.png" alt="Services springback et springfront dans le Catalog." style="width:100%;" >}}
 
-3. Explorez les traces et consultez la Service Map associée :
-    {{< img src="tracing/guide/tutorials/tutorial-admission-controller-traces.png" alt="Le flamegraph représentant le service" style="width:100%;" >}}
-    {{< img src="tracing/guide/tutorials/tutorial-admission-controller-service-map.png" alt="La Service Map représentant le service" style="width:100%;" >}}
+3. Explorez les traces et visualisez le Service Map associé :
+    {{< img src="tracing/guide/tutorials/tutorial-admission-controller-traces.png" alt="Le graphique en flammes qui représente le service." style="width:100%;" >}}
+    {{< img src="tracing/guide/tutorials/tutorial-admission-controller-service-map.png" alt="Le Service Map qui représente le service." style="width:100%;" >}}
 
-## Nettoyer l'environnement
+## Nettoyage de l'environnement {#clean-up-the-environment}
 
-Utilisez la commande suivante pour nettoyer votre environnement :
+Nettoyez votre environnement avec la commande suivante :
 
 {{< code-block lang="shell" >}}
 kubectl delete -f depl-with-lib-inj.yaml
 {{< /code-block >}}
 
-L'injection de bibliothèque à l'aide du contrôleur d'admission facilite l'instrumentation de service. En effet, cela vous permet de consulter des traces APM sans avoir à modifier ni rebuild votre application. Pour en savoir plus, consultez la section [Injecter des bibliothèques localement][12].
+L'injection de bibliothèque avec le contrôleur d'admission simplifie l'instrumentation des services, vous permettant de visualiser les traces APM sans modifier ni reconstruire votre application. Pour en savoir plus, consultez [Datadog Library injection][12].
 
-## Dépannage
-Si vous ne recevez pas les traces comme prévu, configurez le mode debugging pour le traceur Java. Consultez la rubrique [Activer le mode debugging][13] pour en savoir plus.
+## Dépannage {#troubleshooting}
+Si vous ne recevez pas les traces comme prévu, activez le mode débogage pour le traceur Java. Pour en savoir plus, consultez [Enable debug mode][13].
 
-## Pour aller plus loin
+## Pour aller plus loin {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
@@ -275,3 +275,4 @@ Si vous ne recevez pas les traces comme prévu, configurez le mode debugging pou
 [11]: https://app.datadoghq.com/services
 [12]: /fr/tracing/trace_collection/admission_controller
 [13]: /fr/tracing/troubleshooting/tracer_debug_logs/#enable-debug-mode
+[14]: https://github.com/DataDog/dd-trace-java/releases

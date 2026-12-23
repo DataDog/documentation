@@ -14,8 +14,6 @@ Single Step Instrumentation (SSI) has compatibility requirements that vary by op
 
 ## Compatibility by application environment
 
-<div class="alert alert-warning">ECS Fargate is not supported.</div>
-
 Select your environment to see compatibility requirements and limitations:
 
 {{< tabs >}}
@@ -99,6 +97,37 @@ Select your environment to see compatibility requirements and limitations:
 ### Limitations
 
 - **IIS only**: Only .NET applications running in IIS are supported.
+
+{{% /tab %}}
+
+{{% tab "Serverless" %}}
+
+### Compatibility
+
+- **Status**: Preview
+- **Supported platforms**:
+  - **Amazon ECS Fargate**: Linux tasks (`x86_64`, `arm64`)
+  - **Google Cloud Run**: Container services and 2nd gen functions (`x86_64`)
+  - **Azure Container Apps**: Container apps (`x86_64`)
+  - **Azure App Service**: Code-based Linux Web Apps (`x86_64`)
+
+### Requirements
+
+- One of the following supported Datadog instrumentation tools:
+  - Datadog CLI (`@datadog/datadog-ci`) v5.25.0 or later
+  - Amazon ECS Fargate Terraform module v1.3.0 or later
+  - Google Cloud Run Terraform module v2.3.0 or later
+  - Azure Container Apps Terraform module v1.3.0 or later
+  - `datadog-cdk-constructs-v2` v5.3.0 or later (Amazon ECS Fargate only)
+- **Azure App Service (Linux Code)**: Access to the app's [SCM (Kudu) site][1]
+
+### Limitations
+
+- **Unsupported workloads**: Windows tasks and apps, Cloud Run functions (1st gen), Cloud Run jobs, containerized Azure Web Apps, and Azure Function Apps are not supported.
+- **Platform runtime constraints**: .NET is not supported on ECS Fargate `arm64`. Ruby is not supported on Azure App Service (Linux Code).
+- **Go**: Go is not supported. Install `dd-trace-go` in your application image instead.
+
+[1]: https://learn.microsoft.com/en-us/azure/app-service/resources-kudu
 
 {{% /tab %}}
 {{< /tabs >}}
@@ -304,17 +333,19 @@ SSI automatically disables when it detects:
 
 The following Linux distributions and architectures are supported for SSI across all deployment platforms (Linux hosts, Docker, Kubernetes):
 
-| OS           | Version        | Architecture  |
-|--------------|----------------|---------------|
-| Amazon Linux | 2022, 2023     | x86_64, arm64 |
-| CentOS       | 7, 8           | x86_64, arm64 |
-| Debian       | 10, 11, 12     | x86_64, arm64 |
-| Red Hat      | 7, 8, 9        | x86_64, arm64 |
-| Ubuntu       | 20, 22, 24 (LTS) | x86_64, arm64 |
-| Fedora       | 40             | x86_64, arm64 |
-| AlmaLinux    | 8              | x86_64, arm64 |
-| Oracle Linux | 8              | x86_64, arm64 |
-| Rocky Linux  | 8              | x86_64, arm64 |
+| OS                           | Version                                          | Architecture                        |
+|------------------------------|--------------------------------------------------|-------------------------------------|
+| Amazon Linux                 | 2, 2022, 2023                                    | x86_64, arm64                       |
+| CentOS                       | 7, 8                                             | x86_64, arm64                       |
+| Debian                       | 8, 9, 10, 11, 12, 13                             | x86_64, arm64 (9 and later)         |
+| Red Hat                      | 7, 8, 9, 10                                      | x86_64, arm64                       |
+| Ubuntu                       | 14.04, 16.04, 18.04, 20.04, 22.04, 24.04, 26.04 (LTS) | x86_64, arm64 (16.04 and later) |
+| Fedora                       | 26 and later                                     | x86_64, arm64 (27 and later)        |
+| AlmaLinux                    | 8, 9, 10                                         | x86_64, arm64                       |
+| Oracle Linux                 | 8, 9, 10                                         | x86_64, arm64                       |
+| Rocky Linux                  | 8, 9, 10                                         | x86_64, arm64                       |
+| SUSE Linux Enterprise Server | 12, 15, 16                                       | x86_64                              |
+| openSUSE Leap                | 15, 16                                           | x86_64                              |
 
 <div class="alert alert-info">For additional operating system requirements specific to your programming language, see <a href="#supported-language-runtimes">Supported language runtimes</a>.</div>
 

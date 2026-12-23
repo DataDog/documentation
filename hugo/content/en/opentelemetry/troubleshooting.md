@@ -8,6 +8,8 @@ further_reading:
 
 If you experience unexpected behavior using OpenTelemetry with Datadog, this guide may help you resolve the issue. If you continue to have trouble, contact [Datadog Support][1] for further assistance.
 
+For application instrumentation problems, such as missing telemetry, duplicated spans, or SDK injection failures, see [Troubleshoot Instrumentation](/opentelemetry/instrument/troubleshooting/).
+
 ## DDOT SDK configuration
 
 DDOT SDK startup logs report the effective values of important OpenTelemetry configuration settings. Use this information to check whether the SDK applied the configuration you intended when troubleshooting missing telemetry or unexpected behavior. The settings reported depend on the SDK language and version. A configuration log does not confirm successful telemetry delivery.
@@ -21,6 +23,8 @@ When using OpenTelemetry with Datadog, you might encounter various hostname-rela
 ### Different Kubernetes hostname and node name
 
 **Symptom**: When deploying in Kubernetes, the hostname reported by Datadog does not match the expected node name.
+
+**Note**: When telemetry has both `k8s.node.name` and `k8s.cluster.name`, and no `cloud.provider` attribute, Datadog names the host `<NODE_NAME>-<CLUSTER_NAME>`. That name is expected, not an error. For the full order of hostname rules, see [Mapping OpenTelemetry Semantic Conventions to Hostnames][19].
 
 **Cause**: This is typically the result of missing `k8s.node.name` (and optionally `k8s.cluster.name`) tags.
 
@@ -358,6 +362,26 @@ features:
 
 <div class="alert alert-danger">When configuring ports <code>4317</code> and <code>4318</code>, you must use the default names <code>otel-grpc</code> and <code>otel-http</code> respectively to avoid port conflicts.</div>
 
+## Agent status shows the Agent's Collector as unreachable on port 7777
+
+**Symptom**: The {{< ui >}}OTel Agent{{< /ui >}} section of the Agent [status command][20] output shows an error like the following:
+
+```text
+  Status: Not running or unreachable on https://localhost:7777.
+  Error: Get "https://localhost:7777": dial tcp [::1]:7777: connect: connection refused
+```
+
+**Cause**: The Agent configuration enables the Agent's Collector (`otelcollector.enabled: true`), but no Agent's Collector process listens on port `7777`. The Agent reads the Collector's status from the Collector's `ddflare` extension, which listens on `localhost:7777` by default. This error appears when the Agent's Collector isn't installed, hasn't started, or exited because of an error such as an invalid configuration.
+
+**Resolution**:
+
+1. Check that the Agent's Collector is installed and running:
+   - **Kubernetes**: Check that the Agent pod has a running `otel-agent` container. With Datadog Operator v1.22.0 or later, and with the Helm chart default `datadog.otelCollector.useStandaloneImage: true`, this container uses the `ddot-collector` image. The `ddot-collector` image requires Agent v7.67.0 or later. If you set `datadog.otelCollector.useStandaloneImage: false` in Helm, also set `agents.image.tagSuffix: full`.
+   - **Docker and AWS Fargate**: Use the `-full` Agent image. The standard Agent image doesn't include the Agent's Collector.
+   - **Linux**: Check that the `datadog-agent-ddot` service is running, for example with `sudo systemctl status datadog-agent-ddot`. If the service doesn't exist, install the Agent's Collector as described in [Install the Agent's Collector on Linux][21].
+2. Check the Agent's Collector logs for startup errors. On Kubernetes, run `kubectl logs <AGENT_POD_NAME> -c otel-agent`.
+3. If your Collector configuration sets a custom endpoint for the `ddflare` extension, set `otelcollector.extension_url` in `datadog.yaml` to the same address.
+
 ## Further reading
 
 {{< partial name="whats-next/whats-next.html" >}}
@@ -375,8 +399,11 @@ features:
 [11]: /opentelemetry/setup/collector_exporter/datadog_exporter/
 [12]: /opentelemetry/setup/otlp_ingest/traces/
 [13]: /opentelemetry/correlate/#prerequisite-unified-service-tagging
-[14]: /opentelemetry/setup/ddot_collector/install/
+[14]: /opentelemetry/setup/agent/collector/
 [15]: /opentelemetry/setup/collector_exporter/#trace-forward-connector
 [16]: /opentelemetry/setup/ddot_collector/kubernetes/
 [17]: /opentelemetry/setup/otlp_ingest_in_the_agent/
 [18]: /tracing/troubleshooting/tracer_startup_logs/#opentelemetry-configuration
+[19]: /opentelemetry/mapping/hostname/
+[20]: /agent/configuration/agent-commands/#agent-status-and-information
+[21]: /opentelemetry/setup/agent/collector/linux/
