@@ -74,7 +74,7 @@ Datadog authorizes AWS and Azure integration connection actions through [Executi
 
 ### Requirements
 
-To run an action with an AWS or Azure integration connection, both Datadog and the cloud provider must authorize the operation. Execution Policies do not grant missing cloud permissions, and cloud permissions do not bypass Datadog authorization. All of the following requirements apply:
+To run an action with an AWS or Azure integration connection, both Datadog and the cloud provider must authorize the operation. Execution Policies do not grant missing cloud permissions, and cloud permissions do not bypass Datadog authorization. Meet the Execution Policy requirement and the authentication and permission requirements for your cloud provider:
 
 - **Execution Policy authorization**: An {{< ui >}}Allow{{< /ui >}} [Execution Policy][1] grants the executing user or workflow identity ({{< ui >}}Resolver{{< /ui >}} or {{< ui >}}Editor{{< /ui >}} access) permission to run the action against the target AWS account and region, or Azure App Registration and subscription, with no matching {{< ui >}}Deny{{< /ui >}} policy.
 - **AWS authentication and permissions**:
