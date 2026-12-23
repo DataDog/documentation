@@ -13,7 +13,11 @@ This document describes how to configure cross-organization connections through 
 
 ## API endpoint
 
-Configure connections through the public API `/api/v2/org_connections` endpoint. The application key you use to authenticate to the endpoint must have the [`org_connections_write`][2] and [`org_connections_read`][2] permissions.
+Configure connections through the public API `/api/v2/org_connections` endpoint. The credentials you use to authenticate to the endpoint must have the [`org_connections_write`][2] and [`org_connections_read`][2] permissions.
+
+The examples on this page authenticate with a [Service Access Token (SAT)][4]. The SAT must have the `org_connections_write` and `org_connections_read` scopes, and the service account's role must have the same permissions. To authenticate with an API key and an application key instead, replace the `Authorization` header with the `DD-API-KEY` and `DD-APPLICATION-KEY` headers.
+
+For code samples in other languages, see the [Org Connections API reference][5].
 
 ## List connections
 
@@ -26,8 +30,7 @@ https://{datadog_site}/api/v2/org_connections
 {{< code-block lang="json" collapsible="true" >}}
 curl -X GET "https://{datadog_site}/api/v2/org_connections" \
   -H "Content-Type: application/json" \
-  -H "DD-API-KEY: <YOUR_DATADOG_API_KEY>" \
-  -H "DD-APPLICATION-KEY: <YOUR_DATADOG_APPLICATION_KEY>"
+  -H "Authorization: Bearer <YOUR_SAT>"
 {{< /code-block >}}
 
 ## Create a connection
@@ -42,11 +45,15 @@ Creates a connection from this organization to the destination organization. You
 {{< code-block lang="json" collapsible="true" >}}
 curl -X POST "https://{datadog_site}/api/v2/org_connections" \
   -H "Content-Type: application/json" \
-  -H "DD-API-KEY: <YOUR_DATADOG_API_KEY>" \
-  -H "DD-APPLICATION-KEY: <YOUR_DATADOG_APPLICATION_KEY>" \
+  -H "Authorization: Bearer <YOUR_SAT>" \
    -d '{
         "data": {
           "type": "org_connection",
+          "attributes": {
+              "connection_types": [
+                  "metrics"
+              ]
+          },
           "relationships": {
               "sink_org": {
                   "data": {
@@ -76,8 +83,7 @@ Updates the connection type of an existing connection. You must perform this ope
 {{< code-block lang="json" collapsible="true" >}}
 curl -X PATCH "https://{datadog_site}/api/v2/org_connections/{connection_id}" \
   -H "Content-Type: application/json" \
-  -H "DD-API-KEY: <YOUR_DATADOG_API_KEY>" \
-  -H "DD-APPLICATION-KEY: <YOUR_DATADOG_APPLICATION_KEY>" \
+  -H "Authorization: Bearer <YOUR_SAT>" \
    -d '{
         "data": {
           "type": "org_connection",
@@ -107,8 +113,7 @@ Deletes a connection. Perform this operation either from the source organization
 {{< code-block lang="json" collapsible="true" >}}
 curl -X DELETE "https://{datadog_site}/api/v2/org_connections/{connection_id}" \
   -H "Content-Type: application/json" \
-  -H "DD-API-KEY: <YOUR_DATADOG_API_KEY>" \
-  -H "DD-APPLICATION-KEY: <YOUR_DATADOG_APPLICATION_KEY>"
+  -H "Authorization: Bearer <YOUR_SAT>"
 {{< /code-block >}}
 
 
@@ -121,3 +126,5 @@ curl -X DELETE "https://{datadog_site}/api/v2/org_connections/{connection_id}" \
 [1]: /account_management/org_settings/cross_org_visibility
 [2]: /account_management/rbac/permissions/#access-management
 [3]: /api/latest/organizations/#list-your-managed-organizations
+[4]: /account_management/service-access-tokens/
+[5]: /api/latest/org-connections/
