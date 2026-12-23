@@ -571,8 +571,6 @@ Concise mode leaves out the task definition's tags and these fields of each cont
 
 Tools for [APM][50], including investigating errors and latency across services and traces, finding optimization opportunities, and reviewing and changing sampling, retention, and service remapping configuration.
 
-<div class="alert alert-info">Tools with a <em>Tool status</em> of <strong>Preview</strong> require Preview access and are not included in <code>toolsets=all</code>. To use them, add <code>apm</code> to the <code>toolsets</code> parameter by name. <a href="https://www.datadoghq.com/product-preview/apm-mcp-toolset/">Sign up for access.</a></div>
-
 ### `apm_get_service_health`
 *Toolset: **apm***\
 *Permissions Required: `APM Read`*\
