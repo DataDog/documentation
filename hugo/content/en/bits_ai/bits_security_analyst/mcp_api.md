@@ -12,11 +12,11 @@ further_reading:
 
 ## Access investigations through the API
 
-Use the [Bits Security Analyst API][1] to retrieve investigations and their results, to manage [knowledge sources][4], and to manage user outreach settings.
+Use the [Bits Security Analyst API][1] to retrieve investigations and their results, and to manage user outreach settings.
 
 ## Manage knowledge sources with the API or Terraform
 
-Each type of knowledge source has its own API endpoints and Terraform resource. The Terraform resources require Datadog provider v4.35.0 or later.
+Each type of [knowledge source][4] has its own API endpoints and Terraform resource. The Terraform resources require Datadog provider v4.35.0 or later.
 
 | Knowledge source | API name | Terraform resource |
 | ---------------- | -------- | ------------------ |
