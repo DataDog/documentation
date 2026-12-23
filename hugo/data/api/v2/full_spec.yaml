@@ -213582,8 +213582,6 @@ paths:
       tags:
         - Error Tracking
       x-menu-order: 12
-      x-unstable: |-
-        **Note**: This endpoint is in preview and is subject to change.
   /api/v2/error-tracking/issues/{issue_id}/impact/users:
     get:
       description: |-
@@ -213661,8 +213659,6 @@ paths:
       tags:
         - Error Tracking
       x-menu-order: 13
-      x-unstable: |-
-        **Note**: This endpoint is in preview and is subject to change.
   /api/v2/error-tracking/issues/{issue_id}/snooze:
     post:
       description: |-
