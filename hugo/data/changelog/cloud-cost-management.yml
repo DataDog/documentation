@@ -334,3 +334,32 @@ entries:
     operations:
       - SearchCostRecommendations
     title: Add the cost recommendations aggregate endpoint
+  - change_type: modified
+    date: '2026-12-18'
+    link: https://github.com/DataDog/documentation/pull/43202
+    operations:
+      - SearchCostRecommendations
+    title: Remove the deprecated extra_fields from cost recommendations search
+  - change_type: modified
+    date: '2026-12-21'
+    link: https://github.com/DataDog/documentation/pull/43251
+    operations:
+      - DeleteCostTagDescriptionByKey
+      - GenerateCostTagDescriptionByKey
+      - GetCostTagDescriptionByKey
+      - GetCostTagMetadataCurrency
+      - ListCostTagKeySources
+      - ListCostTagMetadata
+      - ListCostTagMetadataMetrics
+      - ListCostTagMetadataMonths
+      - ListCostTagMetadataOrchestrators
+      - UpsertCostTagDescriptionByKey
+    title: Use JSONAPIErrorResponse for CCM tag metadata and tag description 
+      error responses
+  - change_type: modified
+    date: '2026-12-18'
+    link: https://github.com/DataDog/documentation/pull/43224
+    operations:
+      - SearchCostRecommendations
+    title: Return resource display names from cost recommendations search and 
+      derive the fix prompt resource from the recommender

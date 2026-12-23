@@ -505,7 +505,7 @@ The RUM iOS SDK supports the following platforms and versions:
 | watchOS | {% x/ %} | 9+ | |
 | macOS (Designed for iPad) | {% x/ %} | 15+ | |
 | macOS (Catalyst) | partially supported | 12+ | Catalyst is supported in build mode only, which means that macOS targets build, but functionalities for the SDK might not work for this target. |
-| macOS | {% x/ %} | 12+ | In Preview. Requires SDK 3.23.0 or later and Swift Package Manager. See the [macOS support](#macos-support) section. |
+| macOS | {% x/ %} | 12+ | Requires SDK 3.23.0 or later and Swift Package Manager. See the [macOS support](#macos-support) section. |
 | Linux | | n/a | |
 
 ### Module support by platform
@@ -523,10 +523,6 @@ The RUM iOS SDK supports the following platforms and versions:
 | DatadogWebViewTracking | {% x/ %} | {% x/ %} | | | {% x/ %} | Not available on tvOS and watchOS. WebViewTracking requires browser rendering capabilities not available on these platforms. |
 
 ### macOS support
-
-{% alert level="info" %}
-macOS support is in Preview.
-{% /alert %}
 
 The iOS SDK supports native macOS apps built with AppKit or SwiftUI, starting with SDK version 3.23.0. Most features work the same as on iOS. The main differences are:
 

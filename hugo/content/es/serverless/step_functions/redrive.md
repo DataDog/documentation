@@ -1,41 +1,39 @@
 ---
 further_reading:
 - link: https://docs.aws.amazon.com/step-functions/latest/dg/redrive-executions.html
-  tag: Guía del desarrollador de AWS
-  text: Reiniciar ejecuciones de máquinas de estado mediante la recuperación de fallos
-    en Step Functions
-- link: /service_management/app_builder/
+  tag: Guía para desarrolladores de AWS
+  text: Reinicio de ejecuciones de máquinas de estado con redrive en Step Functions
+- link: /actions/app_builder/
   tag: Documentación
   text: Datadog App Builder
-title: Recuperación de fallos de ejecuciones en AWS Step Functions
+title: Reanudar ejecuciones de AWS Step Functions con redrive
 ---
+Esta página explica cómo [usar redrive][1] directamente desde Datadog para continuar las ejecuciones fallidas de AWS Step Functions desde el punto de falla sin reiniciar la máquina de estado.
 
-Esta página explica cómo [recuperar de fallos][1] las ejecuciones directamente desde Datadog, para continuar con las AWS Step Functions fallidas desde el punto de fallo sin necesidad de reiniciar la máquina de estados.
+{{< img src="serverless/step_functions/redrive_2.png" alt="Una visualización de una ejecución fallida de Step Function." style="width:100%;" >}}
 
-{{< img src="serverless/step_functions/redrive.png" alt="Visualización de la ejecución de una Step Function fallida." style="width:100%;" >}}
+## Habilitar redrive dentro de Datadog {#enable-redrive-within-datadog}
+Para habilitar el uso de redrive en Datadog, configure una [conexión de AWS][3] con [Datadog App Builder][4]. Asegúrese de que sus roles de IAM incluyan permisos que permitan ejecutar una Step Function para la acción de reintento (`StartExecution`) o realizar un redrive de una Step Function para la acción de redrive (`RedriveExecution`).
 
-## Activar la recuperación de fallos en Datadog
-Para habilitar el uso de la recuperación de fallos en Datadog, configura una [conexión AWS][3] con [Datadog App Builder][4]. Asegúrate de que tus roles IAM incluyen permisos que permiten ejecutar una Step Function para la acción de reintento (`StartExecution`) o recuperar una Step Function de un fallo para la acción de recuperación de fallos (`RedriveExecution`).
+## Uso {#usage}
+Para realizar una acción en una Step Function en Datadog: 
+1. Vaya a la página de [Step Functions][2]. 
+2. Busque la Step Function en la que desea usar redrive.
+3. Abra el panel lateral de esta Step Function. En la pestaña {{< ui >}}Executions{{< /ui >}}, localice la ejecución fallida que desea reanudar con redrive.
+4. Haga clic en la etiqueta {{< ui >}}Failed{{< /ui >}} para abrir un cuadro de diálogo de redrive.
+5. Haga clic en el botón {{< ui >}}Redrive{{< /ui >}}.
 
-## Uso
-Para actuar sobre una Step Function en Datadog: 
-1. Ve a la página de [Step Functions][2]. 
-2. Busca la Step Function que quieres recuperar de fallos.
-3. Abre el panel lateral de esta Step Function. En la pestaña **Ejecuciones**, localiza la ejecución fallida que quieres recuperar de un fallo.
-4. Haz clic en la píldora **Failed** (Fallido) para abrir un modal de recuperación de un fallo.
-5. Haz clic en el botón **Redrive** (Recuperar de un fallo).
+## Rastreo de redrives {#tracing-redrives}
+Al monitorear ejecuciones reanudadas con redrive, utilice la vista {{< ui >}}Waterfall{{< /ui >}}, ya que el gran intervalo entre la ejecución original y el redrive puede hacer que la vista {{< ui >}}Flame Chart{{< /ui >}} sea imperceptible.
 
-## Rastreo de recuperaciones de fallos
-Al monitorizar ejecuciones recuperadas de fallos, utiliza la vista de cascada, ya que la gran brecha entre la ejecución original y la recuperación de un fallo puede hacer que la vista de gráfico de llamas sea imperceptible.
+### Solución de problemas de trazas de redrive faltantes {#troubleshooting-missing-redrive-traces}
+Es posible que un redrive no siempre comparta la misma decisión de muestreo que la ejecución original. Para asegurarse de que la ejecución reanudada con redrive también se muestree, puede hacer referencia a la etiqueta de tramo `@redrive:true` en una consulta de retención.
 
-### Solucionar problemas de trazas (traces) de recuperación de fallos faltantes
-Una recuperación de un fallo puede no compartir siempre la misma decisión de muestreo que la ejecución original. Para asegurarte de que la ejecución recuperada de fallos también se muestrea, puedes citar la etiqueta (tag) de tramo (span) `@redrive:true` en una consulta de retención.
-
-## Referencias adicionales
+## Lecturas adicionales {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
 [1]: https://docs.aws.amazon.com/step-functions/latest/dg/redrive-executions.html
 [2]: https://app.datadoghq.com/functions?cloud=aws&entity_view=step_functions
 [3]: https://docs.aws.amazon.com/dtconsole/latest/userguide/welcome-connections.html
-[4]: /es/service_management/app_builder/
+[4]: /es/actions/app_builder/

@@ -24,15 +24,15 @@ type: multi-code-lang
 ---
 ## Descripción general {#overview}
 
-El [Error Tracking][1] de Android le brinda una visibilidad integral de la salud de su aplicación móvil al capturar automáticamente fallos, excepciones y errores. Con esta función, puede:
+El [Error Tracking][1] de Android le brinda una visibilidad integral del estado de su aplicación móvil al capturar automáticamente fallos, excepciones y errores. Con esta función, puede:
 
-- Monitoree la estabilidad de la aplicación en tiempo real con alertas instantáneas de fallos y seguimiento de la tasa de errores en versiones, dispositivos y segmentos de usuarios.
-- Depure problemas más rápido con trazas de pila desofuscadas y cargas automáticas de archivos de mapeo de ProGuard para facilitar la identificación de problemas.
-- Mejore la calidad de la aplicación identificando funciones propensas a fallos, rastreando tendencias de errores y priorizando correcciones para una mejor satisfacción del usuario.
-- Acceda a paneles y atributos agregados de fallos de Android.
-- Vea informes de fallos de Android desofuscados con análisis de tendencias.
+- Monitorear la estabilidad de la aplicación en tiempo real con alertas instantáneas de fallos y seguimiento de la tasa de errores en versiones, dispositivos y segmentos de usuarios.
+- Depurar problemas más rápido con seguimientos de pila desofuscados y cargas automáticas de archivos de mapeo de ProGuard para una identificación de problemas más sencilla.
+- Mejorar la calidad de la aplicación identificando funciones propensas a fallos, rastreando tendencias de errores y priorizando correcciones para una mejor satisfacción del usuario.
+- Acceder a paneles y atributos agregados de fallos de Android.
+- Ver informes de fallos de Android desofuscados con análisis de tendencias.
 
-El SDK de Datadog para Android es compatible con Android 5.0+ (nivel de API 21) y Android TV.
+El SDK de Android de Datadog es compatible con Android 6.0+ (nivel de API 23) y Android TV.
 
 Sus informes de fallos aparecen en [{{< ui >}}Error Tracking{{< /ui >}}][2].
 
@@ -42,7 +42,7 @@ Si aún no ha configurado el SDK de Android, siga las [instrucciones de configur
 
 ### Paso 1 - Declare el SDK de Android como una dependencia {#step-1-declare-the-android-sdk-as-a-dependency}
 
-Declare [dd-sdk-android-rum][5] y el [plugin de Gradle][6] como dependencias en el archivo **del módulo de aplicación** `build.gradle`:
+Declare [dd-sdk-android-rum][5] y el [plugin de Gradle][6] como dependencias en el archivo **de su módulo de aplicación** `build.gradle`:
 
 ```groovy
 buildscript {
@@ -67,7 +67,7 @@ dependencies {
 ### Paso 2 - Especifique los detalles de la aplicación en la interfaz de usuario {#step-2-specify-application-details-in-the-ui}
 
 1. Navegue a [{{< ui >}}Errors{{< /ui >}} > {{< ui >}}Settings{{< /ui >}} > {{< ui >}}Browser and Mobile{{< /ui >}} > {{< ui >}}\+ New Application{{< /ui >}}][7].
-2. Seleccione `android` como el tipo de aplicación e ingrese un nombre de aplicación para generar un ID de aplicación de Datadog y un token de cliente únicos.
+2. Seleccione `android` como tipo de aplicación e ingrese un nombre de aplicación para generar un ID de aplicación de Datadog y un token de cliente únicos.
 3. Haga clic en {{< ui >}}Create Application{{< /ui >}}.
 
 
@@ -76,7 +76,7 @@ dependencies {
 
 #### Actualice el fragmento de inicialización {#update-the-initialization-snippet}
 
-En el fragmento de inicialización, establezca un nombre de entorno, un nombre de servicio y un número de versión. En los ejemplos siguientes, `APP_VARIANT_NAME` especifica la variante de la aplicación que genera los datos. Para obtener más información, consulte [Uso de etiquetas][10].
+En el fragmento de inicialización, establezca un nombre de entorno, un nombre de servicio y un número de versión. En los ejemplos a continuación, `APP_VARIANT_NAME` especifica la variante de la aplicación que genera los datos. Para obtener más información, consulte [Uso de etiquetas][10].
 
 Durante la inicialización, también puede establecer la tasa de muestreo (sesiones RUM) y establecer el consentimiento de seguimiento para el cumplimiento del RGPD, como se describe a continuación. Consulte [otras opciones de configuración][11] para inicializar la biblioteca.
 
@@ -428,9 +428,9 @@ public class SampleApplication extends Application {
 {{< /tabs >}}
 {{< /site-region >}}
 
-Las credenciales de inicialización requieren el nombre de variante de su aplicación y utilizan el valor de `BuildConfig.FLAVOR`. Con la variante, el SDK puede hacer coincidir los errores informados desde su aplicación con los archivos de mapeo cargados por el plugin de Gradle. Si no tiene variantes, las credenciales utilizan una cadena vacía.
+Las credenciales de inicialización requieren el nombre de la variante de su aplicación y utilizan el valor de `BuildConfig.FLAVOR`. Con la variante, el SDK puede hacer coincidir los errores informados desde su aplicación con los archivos de mapeo cargados por el plugin de Gradle. Si no tiene variantes, las credenciales utilizan una cadena vacía.
 
-El plugin de Gradle carga automáticamente el archivo ProGuard `mapping.txt` apropiado en el momento de la compilación para que pueda ver las trazas de pila de errores desofuscadas. Para obtener más información, consulte la sección [Cargar su archivo de mapeo](#upload-your-mapping-file).
+El plugin de Gradle carga automáticamente el archivo ProGuard `mapping.txt` apropiado en el momento de la compilación para que pueda ver los seguimientos de pila de errores desofuscados. Para obtener más información, consulte la sección [Cargar el archivo de mapeo](#upload-your-mapping-file).
 
 #### Habilite la función para comenzar a enviar datos {#enable-the-feature-to-start-sending-data}
 
@@ -478,7 +478,7 @@ Para instrumentar sus vistas web:
     implementation "com.datadoghq:dd-sdk-android-webview:<latest_version>"
    }
    ```
-2. Habilite el seguimiento de vistas web para una instancia determinada de WebView proporcionando una lista de hosts a los que se les dará seguimiento:
+2. Habilite el seguimiento de webview para una instancia de WebView determinada proporcionando una lista de hosts para realizar el seguimiento:
 
    ```kotlin
    WebViewTracking.enable(webView, hosts)
@@ -486,13 +486,13 @@ Para instrumentar sus vistas web:
 
 Para obtener más información, consulte [Seguimiento de vistas web][8].
 
-### Paso 4: Agregue informes de fallos del NDK {#step-4-add-ndk-crash-reporting}
+### Paso 4: Agregar informes de fallos del NDK {#step-4-add-ndk-crash-reporting}
 
-Si su aplicación de Android utiliza código nativo (C/C++) a través del Android NDK (Native Development Kit), puede rastrear los fallos que ocurren en este código nativo. El código nativo se utiliza a menudo para operaciones críticas de rendimiento, procesamiento de imágenes o cuando se reutilizan bibliotecas de C/C++ existentes.
+Si su aplicación de Android utiliza código nativo (C/C++) a través del Android NDK (Native Development Kit), puede realizar un seguimiento de los fallos que ocurren en ese código nativo. El código nativo se utiliza a menudo para operaciones críticas para el rendimiento, para el procesamiento de imágenes o para reutilizar bibliotecas de C/C++ existentes.
 
 Sin los informes de fallos del NDK, los fallos en su código nativo no aparecen en Error Tracking, lo que dificulta la depuración de problemas en esta parte de su aplicación.
 
-Para habilitar los informes de fallos del NDK, utilice el complemento NDK de Datadog:
+Para habilitar los informes de fallos del NDK, utilice el plugin de Datadog para NDK:
 
 1. Agregue la dependencia de Gradle declarando la biblioteca como una dependencia en su archivo `build.gradle`:
 
@@ -508,9 +508,9 @@ Para habilitar los informes de fallos del NDK, utilice el complemento NDK de Dat
     NdkCrashReports.enable()
     ```
 
-### Paso 5: Agregue informes de ANR {#step-5-add-anr-reporting}
+### Paso 5: Agregar informes de ANR {#step-5-add-anr-reporting}
 
-Un "Application Not Responding" ([ANR][18]) es un tipo de error específico de Android que se activa cuando la aplicación no responde durante demasiado tiempo. Puede agregar informes de ANR a su configuración de RUM para monitorear estos problemas de capacidad de respuesta de la aplicación.
+Una "Aplicación no responde" ([ANR][18]) es un tipo de error específico de Android que se activa cuando la aplicación no responde durante demasiado tiempo. Puede agregar informes de ANR a su configuración de RUM para monitorear estos problemas de capacidad de respuesta de la aplicación.
 
 Para habilitar los informes de ANR, agregue lo siguiente a su configuración de RUM:
 
@@ -541,52 +541,52 @@ Rum.enable(rumConfig);
 {{% /tab %}}
 {{< /tabs >}}
 
-Los ANR solo se informan a través del SDK (no a través de Logs).
+Los ANR solo se reportan a través del SDK (no a través de Logs).
 
-**Nota**: Si ve `com.datadog.android.rum.internal.anr.ANRException` en sus informes de fallos, el SDK de Datadog no causó el ANR. `ANRException` es el mecanismo del SDK para detectar y mostrar los ANR en Error Tracking. La causa raíz es siempre el código de la aplicación que bloquea el hilo principal.
+**Nota**: Si ve `com.datadog.android.rum.internal.anr.ANRException` en sus informes de fallos, el SDK de Datadog no causó el ANR. `ANRException` es el mecanismo del SDK para detectar y mostrar los ANR en Error Tracking. La causa raíz es siempre código de la aplicación que bloquea el hilo principal.
 
-#### Informar sobre ANR fatales {#reporting-fatal-anrs}
-Los ANR fatales provocan cierres inesperados de la aplicación. La aplicación los informa cuando no responde, lo que hace que el sistema operativo Android muestre un cuadro de diálogo emergente al usuario, quien elige forzar el cierre de la aplicación desde allí.
+#### Informes de ANR fatales {#reporting-fatal-anrs}
+Los ANR fatales provocan fallos. La aplicación los informa cuando deja de responder, lo que hace que el sistema operativo Android muestre un cuadro de diálogo emergente al usuario, quien elige forzar el cierre de la aplicación mediante ese cuadro.
 
 {{< img src="real_user_monitoring/error_tracking/rum-anr-fatal.png" alt="Un informe de fallo fatal en Error Tracking." >}}
 
 - En la página {{< ui >}}Error Tracking{{< /ui >}}, los ANR fatales se agrupan según su similitud, lo que puede resultar en la creación de varios **problemas individuales**.
-- De forma predeterminada, Datadog captura los ANR fatales a través de la [API ApplicationExitInfo][19] (disponible desde *[Android 30+][20]*), cuya información puede leerse la próxima vez que se inicie la aplicación.
-- En *[Android 29][21] y versiones anteriores*, no es posible informar sobre ANR fatales.
+- De forma predeterminada, Datadog captura los ANR fatales a través de la [ApplicationExitInfo API][19] (disponible desde *[Android 30+][20]*), que se puede leer en el siguiente inicio de la aplicación.
+- En *[Android 29][21] y versiones anteriores*, no es posible generar informes de ANR fatales.
 
-#### Informar sobre ANR no fatales {#reporting-non-fatal-anrs}
-Los ANR no fatales pueden haber provocado o no el cierre inesperado de la aplicación.
+#### Informes de ANR no fatales {#reporting-non-fatal-anrs}
+Los ANR no fatales pueden haber provocado o no que la aplicación se cerrara (dejara de funcionar).
 
 {{< img src="real_user_monitoring/error_tracking/rum-anr-non-fatal.png" alt="Un informe de fallo no fatal en Error Tracking." >}}
 
-- En la página {{< ui >}}Error Tracking{{< /ui >}}, los ANR no fatales se agrupan en un **único** problema debido al ruido que generan.
-- De forma predeterminada, los informes de ANR no fatales en *Android 30+* están **deshabilitados** porque generarían demasiado ruido en comparación con los ANR fatales. Sin embargo, en *Android 29* y versiones anteriores, los informes de ANR no fatales están **habilitados** de forma predeterminada, ya que los ANR fatales no se pueden informar en esas versiones.
+- En la página {{< ui >}}Error Tracking{{< /ui >}}, los ANR no fatales se agrupan en un **único** problema debido a su nivel de ruido.
+- De forma predeterminada, la generación de informes de ANR no fatales en *Android 30+* está **deshabilitada** porque generaría demasiado ruido en comparación con los ANR fatales. Sin embargo, en *Android 29* y versiones anteriores, la generación de informes de ANR no fatales está **habilitada** de forma predeterminada, ya que no se pueden generar informes de ANR fatales en esas versiones.
 
-Para cualquier versión de Android, puede anular la configuración predeterminada para informar sobre ANR no fatales configurando `trackNonFatalAnrs` en `true` o `false` al inicializar el SDK.
+Para cualquier versión de Android, puede anular la configuración predeterminada de la generación de informes de ANR no fatales estableciendo `trackNonFatalAnrs` en `true` o `false` al inicializar el SDK.
 
 
-###  Paso 6: Obtenga trazas de pila desofuscadas {#step-6-get-deobfuscated-stack-traces}
+###  Paso 6 - Obtener seguimientos de pila desofuscados {#step-6-get-deobfuscated-stack-traces}
 
-Cuando su aplicación de Android se compila para producción, el código generalmente se ofusca usando ProGuard o R8 para reducir el tamaño de la aplicación y proteger la propiedad intelectual. Esta ofuscación hace que las trazas de pila en los informes de fallos sean ilegibles, mostrando nombres de clases y métodos sin sentido como `a.b.c()` en lugar de `com.example.MyClass.myMethod()`.
+Cuando su aplicación de Android se compila para producción, el código generalmente se ofusca usando ProGuard o R8 para reducir el tamaño de la aplicación y proteger la propiedad intelectual. Esta ofuscación hace que los seguimientos de pila en los informes de fallos sean ilegibles y muestren nombres de clases y métodos sin sentido como `a.b.c()` en lugar de `com.example.MyClass.myMethod()`.
 
-Para que estas trazas de pila sean legibles para la depuración, debe cargar sus archivos de mapeo en Datadog. Estos archivos contienen el mapeo entre el código ofuscado y el original, lo que permite a Datadog desofuscar automáticamente las trazas de pila en sus informes de errores.
+Para que estos seguimientos de pila sean legibles durante la depuración, necesita cargar sus archivos de mapeo en Datadog. Estos archivos contienen el mapeo entre el código ofuscado y el original, lo que permite a Datadog desofuscar automáticamente los seguimientos de pila en sus informes de errores.
 
 #### Cómo funciona {#how-it-works}
 
-Datadog utiliza un ID de compilación único generado para cada compilación para hacer coincidir automáticamente las trazas de pila con los archivos de mapeo correctos. Esto garantiza que:
+Datadog utiliza un ID de compilación único generado para cada compilación para hacer coincidir automáticamente las trazas de pila con los archivos de mapeo correctos. Esto asegura que:
 
-- Las trazas de pila siempre se desofuscan con el archivo de mapeo correcto, independientemente de cuándo se haya cargado.
-- Puede cargar archivos de mapeo durante las compilaciones de preproducción o producción.
+- Las trazas de pila siempre se desofuscan con el archivo de mapeo correcto, independientemente de cuándo se haya subido.
+- Puede subir archivos de mapeo durante las compilaciones de preproducción o producción.
 - El proceso funciona sin problemas en diferentes variantes de compilación y entornos.
 
-El proceso de coincidencia depende de la versión del [complemento Gradle para Android][22]:
+El proceso de coincidencia depende de su versión del [complemento de Android para Gradle][22]:
 
-- **Versiones 1.13.0 y superiores**: Utiliza el campo `build_id` (requiere el SDK de Datadog para Android 2.8.0 o posterior)
+- **Versiones 1.13.0 y superiores**: Utiliza el campo `build_id` (requiere Datadog Android SDK 2.8.0 o posterior)
 - **Versiones anteriores**: Utiliza una combinación de los campos `service`, `version` y `variant`
 
 #### Cargue su archivo de mapeo {#upload-your-mapping-file}
 
-El complemento Gradle para Android automatiza el proceso de carga del archivo de mapeo. Después de la configuración, carga automáticamente el archivo de mapeo de ProGuard/R8 apropiado para cada variante de compilación cuando compila su aplicación.
+El complemento de Android para Gradle automatiza el proceso de carga del archivo de mapeo. Después de la configuración, carga automáticamente el archivo de mapeo de ProGuard/R8 adecuado para cada variante de compilación cuando compila su aplicación.
 
 **Nota**: Volver a cargar un archivo de mapeo no sobrescribe el existente si la versión no ha cambiado. Para obtener información sobre las limitaciones de tamaño de archivo y otras restricciones, consulte la sección [Limitaciones](#limitations).
 
@@ -599,7 +599,7 @@ Después de configurar el complemento, ejecute las tareas de Gradle para cargar 
 ./gradlew uploadNdkSymbolFilesRelease
 ```
 
-Para cualquier error determinado, puede acceder a la ruta del archivo, el número de línea y un fragmento de código para cada frame de la traza de pila relacionada.
+Para cualquier error determinado, puede acceder a la ruta del archivo, el número de línea y un fragmento de código para cada entrada de la traza de pila relacionada.
 
 {{< tabs >}}
 {{% tab "US" %}}
@@ -614,7 +614,7 @@ Para cualquier error determinado, puede acceder a la ruta del archivo, el númer
    ```
 
 2. [Cree una clave de API de Datadog dedicada][23] y expórtela como una variable de entorno llamada `DD_API_KEY` o `DATADOG_API_KEY`. Alternativamente, pásela como una propiedad de tarea, o si tiene un archivo `datadog-ci.json` en la raíz de su proyecto, puede tomarse de una propiedad `apiKey` allí.
-3. Opcionalmente, configure el complemento para cargar archivos a la región de la UE configurando el complemento en su script `build.gradle`:
+3. Opcionalmente, configure el complemento en su script `build.gradle` para cargar archivos a la región de la UE:
    
    ```kotlin
    datadog {
@@ -628,18 +628,18 @@ Para cualquier error determinado, puede acceder a la ruta del archivo, el númer
    ./gradlew uploadMappingRelease
    ```
 
-5. Si ejecuta código nativo, ejecute la tarea de carga de símbolos del NDK:
+5. Si ejecuta código nativo, ejecute la tarea de carga de símbolos NDK:
    ```bash
    ./gradlew uploadNdkSymbolFilesRelease
    ```
 
-**Nota**: Si su proyecto utiliza flavors adicionales, el complemento proporciona una tarea de carga para cada variante con ofuscación habilitada. En este caso, inicialice el SDK de Android con un nombre de variante adecuado (la API necesaria está disponible en las versiones `1.8.0` y posteriores).
+**Nota**: Si su proyecto utiliza configuraciones de producto adicionales, el complemento proporciona una tarea de carga para cada variante con la ofuscación habilitada. En este caso, inicialice el SDK de Android con un nombre de variante adecuado (la API necesaria está disponible en las versiones `1.8.0` y posteriores).
 
 [22]: https://github.com/DataDog/dd-sdk-android-gradle-plugin
 [23]: https://app.datadoghq.com/organization-settings/api-keys
 {{% /tab %}}
 {{% tab "EU" %}}
-1. Agregue el [Android Gradle Plugin][22] a su proyecto de Gradle usando el siguiente fragmento de código.
+1. Agregue el [Android Gradle Plugin][22] a su proyecto de Gradle utilizando el siguiente fragmento de código.
 
    ```kotlin
    // In your app's build.gradle script
@@ -649,7 +649,7 @@ Para cualquier error determinado, puede acceder a la ruta del archivo, el númer
    ```
 
 2. [Cree una clave de API de Datadog dedicada][23] y expórtela como una variable de entorno llamada `DD_API_KEY` o `DATADOG_API_KEY`. Alternativamente, pásela como una propiedad de tarea, o si tiene un archivo `datadog-ci.json` en la raíz de su proyecto, puede tomarse de una propiedad `apiKey` allí.
-3. Configure el complemento para usar la región de la UE agregando el siguiente fragmento en el archivo de script `build.gradle` de su aplicación:
+3. Configure el complemento para usar la región de la UE agregando el siguiente fragmento al archivo de script `build.gradle` de su aplicación:
 
    ```kotlin
    datadog {
@@ -663,19 +663,19 @@ Para cualquier error determinado, puede acceder a la ruta del archivo, el númer
    ./gradlew uploadMappingRelease
    ```
    
-5. Si ejecuta código nativo, ejecute la tarea de carga de símbolos del NDK:
+5. Si ejecuta código nativo, ejecute la tarea de carga de símbolos NDK:
    ```bash
    ./gradlew uploadNdkSymbolFilesRelease
    ```
 
-**Nota**: Si su proyecto utiliza flavors adicionales, el complemento proporciona una tarea de carga para cada variante con ofuscación habilitada. En este caso, inicialice el SDK de Android con un nombre de variante adecuado (la API necesaria está disponible en las versiones `1.8.0` y posteriores).
+**Nota**: Si su proyecto utiliza configuraciones de producto adicionales, el complemento proporciona una tarea de carga para cada variante con la ofuscación habilitada. En este caso, inicialice el SDK de Android con un nombre de variante adecuado (la API necesaria está disponible en las versiones `1.8.0` y posteriores).
 
 [22]: https://github.com/DataDog/dd-sdk-android-gradle-plugin
 [23]: https://app.datadoghq.com/organization-settings/api-keys
 {{% /tab %}}
 {{< /tabs >}}
 
-#### Listar archivos de mapeo cargados {#list-uploaded-mapping-files}
+#### Liste los archivos de mapeo cargados {#list-uploaded-mapping-files}
 
 Consulte la página [Símbolos de depuración de RUM][24] para ver todos los símbolos cargados.
 
@@ -683,19 +683,19 @@ Consulte la página [Símbolos de depuración de RUM][24] para ver todos los sí
 
 {{% collapse-content title="Configurar el consentimiento de seguimiento (cumplimiento del RGPD)" level="h3" expanded=false id="set-tracking-consent" %}}
 
-Para cumplir con el GDPR, el SDK requiere el valor del consentimiento de seguimiento al inicializarse.
+Para cumplir con el reglamento GDPR, el SDK requiere el valor de consentimiento de seguimiento en la inicialización.
 
 El consentimiento de seguimiento puede ser uno de los siguientes valores:
 
 - `TrackingConsent.PENDING`: (Predeterminado) El SDK comienza a recopilar y procesar los datos por lotes, pero no los envía al
- punto de conexión de recopilación de datos. El SDK espera el nuevo valor de consentimiento de seguimiento para decidir qué hacer con los datos agrupados en lotes.
+ punto de conexión de recopilación de datos. El SDK espera el nuevo valor de consentimiento de seguimiento para decidir qué hacer con los datos procesados por lotes.
 - `TrackingConsent.GRANTED`: El SDK comienza a recopilar los datos y los envía al punto de conexión de recopilación de datos.
 - `TrackingConsent.NOT_GRANTED`: El SDK no recopila ningún dato. No puede enviar manualmente registros, trazas ni eventos.
 
 Para **actualizar el consentimiento de seguimiento** después de que se inicialice el SDK, llame a `Datadog.setTrackingConsent(<NEW CONSENT>)`. El SDK cambia su comportamiento según el nuevo consentimiento. Por ejemplo, si el consentimiento de seguimiento actual es `TrackingConsent.PENDING` y lo actualiza a:
 
-- `TrackingConsent.GRANTED`: El SDK envía todos los datos actualmente agrupados en lotes y los datos futuros directamente al punto de conexión de recopilación de datos.
-- `TrackingConsent.NOT_GRANTED`: El SDK borra todos los datos agrupados en lotes y no recopila ningún dato futuro.
+- `TrackingConsent.GRANTED`: El SDK envía todos los datos procesados por lotes actuales y los datos futuros directamente al punto de conexión de recopilación de datos.
+- `TrackingConsent.NOT_GRANTED`: El SDK borra todos los datos procesados por lotes y no recopila ningún dato futuro.
 
 {{% /collapse-content %}}
 
@@ -759,10 +759,10 @@ OkHttpClient okHttpClient = new OkHttpClient.Builder()
 {{% /tab %}}
 {{< /tabs >}}
 
-4. Para crear automáticamente recursos y spans de RUM para sus solicitudes de OkHttp, utilice el `DatadogInterceptor` como interceptor.
-   - Esto registra cada solicitud procesada por el `OkHttpClient` como un recurso, con toda la información relevante (URL, método, código de estado y error) completada automáticamente. Solo se rastrean las solicitudes de red que se iniciaron cuando había una vista activa. Para rastrear solicitudes cuando su aplicación está en segundo plano, [cree una vista manualmente][15].
+4. Para crear automáticamente recursos y spans de RUM para sus solicitudes de OkHttp, utilice `DatadogInterceptor` como interceptor.
+   - Esto registra cada solicitud procesada por `OkHttpClient` como un recurso, con toda la información relevante (URL, método, código de estado y error) completada automáticamente. Solo se rastrean las solicitudes de red que se iniciaron mientras una vista estaba activa. Para rastrear solicitudes cuando su aplicación está en segundo plano, [cree una vista manualmente][15].
       
-5. Para monitorear las redirecciones o reintentos de red, puede utilizar el `DatadogInterceptor` como [interceptor de red][16]:
+5. Para monitorear las redirecciones o reintentos de red, puede usar `DatadogInterceptor` como [interceptor de red][16]:
 
 {{< tabs >}}
 {{% tab "Kotlin" %}}
@@ -784,16 +784,16 @@ OkHttpClient okHttpClient = new OkHttpClient.Builder()
 {{< /tabs >}}
 
 **Notas**:
-- Para usar spans pero no recursos de RUM, puede usar el `TracingInterceptor` en lugar de `DatadogInterceptor` como se describe anteriormente.
+- Para usar spans pero no recursos de RUM, puede usar `TracingInterceptor` en lugar de `DatadogInterceptor` como se describió anteriormente.
 - Si utiliza varios interceptores, agregue `DatadogInterceptor` primero.
 
-También puede agregar un `EventListener` para el `OkHttpClient` con el fin de [rastrear automáticamente los tiempos de los recursos][17] de proveedores externos y solicitudes de red.
+También puede agregar un `EventListener` para `OkHttpClient` a fin de [rastrear automáticamente los tiempos de los recursos][17] de proveedores externos y solicitudes de red.
 
 {{% /collapse-content %}}
 
 {{% collapse-content title="Rastrear eventos en segundo plano" level="h3" expanded=false id="track-background-events" %}}
 
-Puede rastrear eventos como cierres inesperados y solicitudes de red cuando su aplicación está en segundo plano (por ejemplo, cuando no hay una vista activa disponible). 
+Puede rastrear eventos como bloqueos y solicitudes de red cuando su aplicación está en segundo plano (por ejemplo, cuando no hay una vista activa disponible). 
 
 Agregue el siguiente fragmento durante la configuración:
 
@@ -811,24 +811,24 @@ Agregue el siguiente fragmento durante la configuración:
 ```
 {{% /tab %}}
 {{< /tabs >}}
-<div class="alert alert-info"><p>El rastreo de eventos en segundo plano puede generar sesiones adicionales, lo que puede afectar la facturación. Para preguntas, <a href="https://docs.datadoghq.com/help/">comuníquese con el soporte de Datadog.</a></p>
+<div class="alert alert-info"><p>El rastreo de eventos en segundo plano puede generar sesiones adicionales, lo que puede afectar la facturación. Si tiene preguntas, <a href="https://docs.datadoghq.com/help/">comuníquese con el soporte de Datadog.</a></p>
 </div>
 
 {{% /collapse-content %}}
 
 {{% collapse-content title="Enviar datos cuando el dispositivo está desconectado" level="h3" expanded=false id="sending-data-device-offline" %}}
 
-El SDK de Android garantiza la disponibilidad de los datos cuando el dispositivo de su usuario está desconectado. En zonas con poca cobertura de red o cuando la batería del dispositivo tiene muy poca carga, todos los eventos se almacenan primero en lotes en el dispositivo local. 
+El SDK de Android garantiza la disponibilidad de los datos cuando el dispositivo del usuario está desconectado. En zonas con poca cobertura de red, o cuando la carga de la batería del dispositivo es demasiado baja, todos los eventos se almacenan primero en lotes en el dispositivo local. 
 
 Cada lote sigue la especificación de ingesta. Los lotes se envían tan pronto como la red está disponible y la batería tiene suficiente carga para garantizar que el SDK de Datadog no afecte la experiencia del usuario final. Si la red no está disponible mientras su aplicación está en primer plano, o si falla la carga de datos, el lote se conserva hasta que pueda enviarse correctamente.
  
-Esto significa que, incluso si los usuarios abren su aplicación mientras están desconectados, no se perderán datos. Para garantizar que el SDK no utilice demasiado espacio en disco, los datos en el disco se descartan automáticamente si se vuelven demasiado antiguos.
+Esto significa que, incluso si los usuarios abren su aplicación mientras están desconectados, no se perderán datos. Para garantizar que el SDK no utilice demasiado espacio en disco, los datos almacenados se descartan automáticamente si son demasiado antiguos.
 
 {{% /collapse-content %}}
 
 {{% collapse-content title="Opciones de configuración del plugin" level="h3" expanded=false id="plugin-config-options" %}}
 
-Hay varias propiedades del plugin que se pueden configurar mediante la extensión del plugin. Si utiliza varias variantes, puede establecer el valor de una propiedad para una variante de producto específica dentro de la variante.
+Existen varias propiedades del plugin que se pueden configurar a través de la extensión del plugin. En caso de que utilice múltiples variantes, puede establecer el valor de una propiedad para un flavor específico de la variante.
 
 Por ejemplo, para una variante `fooBarRelease`, puede utilizar la siguiente configuración:
 
@@ -846,29 +846,29 @@ datadog {
 }
 ```
 
-La configuración de la tarea para esta variante se combina a partir de las tres configuraciones de variantes de producto proporcionadas en el siguiente orden:
+La configuración de la tarea para esta variante se combina a partir de las tres configuraciones de flavor proporcionadas en el siguiente orden:
 
 1. `bar`
 2. `foo`
 3. `fooBar`
 
-Esto resuelve el valor final para la propiedad `versionName` como `fooBar`.
+Así, el valor final de la propiedad `versionName` queda establecido en `fooBar`.
 
 | Nombre de la propiedad              | Descripción                                                                                                                                                                                               |
 |----------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `versionName`              | El nombre de la versión de la aplicación (de forma predeterminada, la versión declarada en el bloque `android` de su script `build.gradle`).                                                                                                               |
 | `serviceName`              | El nombre del servicio de la aplicación (de forma predeterminada, el nombre del paquete de su aplicación tal como se declara en el bloque `android` de su script `build.gradle`).                                                                                                                          |
 | `site`                     | El sitio de Datadog al que cargar sus datos (US1, US3, US5, EU1, US1_FED, US2_FED, AP1, AP2 o UK1).                                                                                                                                       |
-| `remoteRepositoryUrl`      | La URL del repositorio remoto donde se implementó el código fuente. Si esto no se proporciona, este valor se resuelve a partir de su configuración de Git durante el tiempo de ejecución de la tarea.                     |
+| `remoteRepositoryUrl`      | La URL del repositorio remoto donde se implementó el código fuente. Si no se proporciona, este valor se determina a partir de su configuración de Git al ejecutar la tarea.                     |
 | `checkProjectDependencies` | Esta propiedad controla si el plugin debe verificar si el SDK de Datadog para Android está incluido en las dependencias. Si no, `none` se ignora, `warn` registra una advertencia y `fail` hace que la compilación falle con un error (predeterminado). |
 
 {{% /collapse-content %}}
 
-{{% collapse-content title="Integre con una canalización de CI/CD" level="h3" expanded=false id="plugin-config-options" %}}
+{{% collapse-content title="Integrar con una canalización de CI/CD" level="h3" expanded=false id="plugin-config-options" %}}
 
-De forma predeterminada, la tarea de carga de mapeo es independiente de otras tareas en el grafo de compilación. Ejecute la tarea manualmente cuando necesite cargar el mapeo.
+De forma predeterminada, la tarea de carga de mapeo es independiente de otras tareas en el gráfico de compilación. Ejecute la tarea manualmente cuando necesite cargar el mapeo.
 
-Si desea ejecutar esta tarea en una canalización de CI/CD, y la tarea es necesaria como parte del grafo de compilación, puede configurar la tarea de carga para que se ejecute después de que se genere el archivo de mapeo.
+Si desea ejecutar esta tarea en una canalización de CI/CD y la tarea es necesaria como parte del gráfico de compilación, puede configurar la tarea de carga para que se ejecute después de que se genere el archivo de mapeo.
 
 Por ejemplo:
 
@@ -880,10 +880,10 @@ tasks["minify${variant}WithR8"].finalizedBy { tasks["uploadMapping${variant}"] }
 ## Limitaciones {#limitations}
 
 ### Tamaño de archivo {#file-sizing}
-[Los archivos de mapeo](#upload-your-mapping-file) tienen un límite de tamaño de **800 MB** cada uno. Si su proyecto tiene un archivo de mapeo más grande que este, utilice una de las siguientes opciones para reducir el tamaño del archivo:
+[Los archivos de mapeo](#upload-your-mapping-file) tienen un límite de tamaño de **800 MB** cada uno. Si su proyecto tiene un archivo de mapeo más grande que este, use una de las siguientes opciones para reducir el tamaño del archivo:
 
-- Establezca la opción `mappingFileTrimIndents` en `true`. Esto reduce el tamaño de su archivo en un 5 %, en promedio.
-- Establezca un mapa de `mappingFilePackagesAliases`: esto reemplaza los nombres de los paquetes con alias más cortos. **Nota**: el seguimiento de pila de Datadog utiliza el mismo alias en lugar del nombre original del paquete, por lo que es mejor usar esta opción para dependencias de terceros.
+- Establezca la opción `mappingFileTrimIndents` en `true`. Esto reduce el tamaño de su archivo en un 5%, en promedio.
+- Establezca un mapa de `mappingFilePackagesAliases`: esto reemplaza los nombres de los paquetes con alias más cortos. **Nota**: El stacktrace de Datadog utiliza el mismo alias en lugar del nombre original del paquete, por lo que es mejor usar esta opción para dependencias de terceros.
 
 ```kotlin
 datadog {
@@ -897,7 +897,7 @@ datadog {
 }
 ```
 
-Si su archivo de mapeo sigue siendo demasiado grande, comprímalo antes de cargarlo estableciendo la propiedad de Gradle `dd-compress-mapping-file` (requiere el plugin de Datadog Android Gradle 1.30.0 o posterior). El límite de 800 MB se aplica entonces al archivo comprimido, y el archivo debe ser menor de **2 GB** después de la descompresión.
+Si su archivo de mapeo sigue siendo demasiado grande, comprímalo antes de cargarlo estableciendo la propiedad de Gradle `dd-compress-mapping-file` (requiere la versión 1.30.0 o posterior del plugin de Gradle de Datadog para Android). El límite de 800 MB se aplica entonces al archivo comprimido, y el archivo debe tener un tamaño inferior a **2 GB** después de la descompresión.
 
 Establezca la propiedad en `gradle.properties`:
 
@@ -915,17 +915,17 @@ Alternativamente, establézcala en la línea de comandos al ejecutar la tarea de
 Al observar los comportamientos de RUM Crash Reporting para Android, considere lo siguiente:
 
 - El fallo solo se puede detectar después de que el SDK se haya inicializado. Dado esto, la recomendación es inicializar el SDK tan pronto como sea posible en el método `onCreate` de su aplicación.
-- Los fallos de RUM deben estar adjuntos a una vista de RUM. Si se produce un fallo antes de que una vista sea visible (normalmente una Activity o un Fragment en un estado `onResume`), o después de que el usuario final envíe la aplicación a segundo plano al salir de ella, el fallo se silencia y no se informa para su recopilación. Para mitigar esto, utilice `trackBackgroundEvents()` [método][25] en su constructor `RumConfiguration`.
-- Solo se conservan los fallos que ocurren en sesiones muestreadas. Si [la tasa de muestreo de sesiones no es del 100 %][24], algunos fallos no se notifican. 
+- Los fallos de RUM deben estar adjuntos a una vista de RUM. Si ocurre un fallo antes de que una vista sea visible (típicamente una Activity o Fragment en un estado `onResume`), o después de que la aplicación pase a segundo plano porque el usuario final sale de ella, el fallo se silencia y no se reporta para su recopilación. Para mitigar esto, utilice el `trackBackgroundEvents()` [método][25] en su constructor `RumConfiguration`.
+- Solo se conservan los fallos que ocurren en sesiones muestreadas. Si la [tasa de muestreo de sesiones no es del 100%][24], algunos fallos no se reportan. 
 
 ## Pruebe su implementación {#test-your-implementation}
 
-Para verificar su configuración de Crash Reporting y Error Tracking para Android, debe provocar un fallo en su aplicación y confirmar que el error aparece en Datadog.
+Para verificar su configuración de Crash Reporting y Error Tracking para Android, necesita provocar un fallo en su aplicación y confirmar que el error aparece en Datadog.
 
 Para probar su implementación:
 
 1. Ejecute su aplicación en un emulador de Android o en un dispositivo real.
-2. Ejecute algo de código que contenga un error o un fallo. Por ejemplo:
+2. Ejecute código que contenga un error o provoque un fallo. Por ejemplo:
 
    ```kotlin
    fun onEvent() {
@@ -939,7 +939,7 @@ Para probar su implementación:
 
 ### `Closeable` extensión {#closeable-extension}
 
-Puede supervisar el uso de la instancia `Closeable` con el método `useMonitored`, que informa de los errores a Datadog y cierra el recurso posteriormente:
+Puede monitorear el uso de la instancia `Closeable` con el método `useMonitored`, el cual reporta errores a Datadog y cierra el recurso posteriormente:
 
 ```kotlin
 val closeable: Closeable = ...
@@ -948,15 +948,15 @@ closeable.useMonitored {
 }
 ```
 
-### Seguimiento de activos locales como recursos {#track-local-assets-as-resources}
+### Rastree activos locales como recursos {#track-local-assets-as-resources}
 
-Puede realizar el seguimiento del acceso a los activos mediante el método de extensión `getAssetAsRumResource`:
+Puede rastrear el acceso a los activos utilizando el método de extensión `getAssetAsRumResource`:
 
 ```kotlin
 val inputStream = context.getAssetAsRumResource(fileName)
 ```
 
-Se puede realizar el seguimiento del uso de los recursos locales mediante el método de extensión `getRawResAsRumResource`:
+El uso de los recursos locales puede rastrearse utilizando el método de extensión `getRawResAsRumResource`:
 
 ```kotlin
 val inputStream = context.getRawResAsRumResource(id)

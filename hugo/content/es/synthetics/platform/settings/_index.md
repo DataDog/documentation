@@ -117,7 +117,11 @@ Si está utilizando la [custom role feature][12], agregue su usuario a cualquier
 
 ## Tiempos de inactividad {#downtimes}
 
-Para obtener más información, consulte [tiempo de inactividad programado][25].
+<!-- vale Datadog.words_case_sensitive = NO -->
+
+Los tiempos de inactividad utilizan sus propios permisos, **Synthetics Downtime Read** y **Synthetics Downtime Write**. No necesita los permisos de configuración predeterminados para ver o administrar los tiempos de inactividad. Para obtener más información, consulte [tiempo de inactividad programado][25].
+
+<!-- vale Datadog.words_case_sensitive = YES -->
 
 ## Ubicaciones privadas {#private-locations}
 

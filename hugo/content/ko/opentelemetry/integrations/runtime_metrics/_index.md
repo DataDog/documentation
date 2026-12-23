@@ -13,232 +13,286 @@ further_reading:
   text: OpenTelemetry 메트릭 매핑
 title: OpenTelemetry 런타임 메트릭
 ---
+## 개요 {#overview}
 
-## 개요
+런타임 메트릭은 메모리 사용량, 가비지 컬렉션, 병렬 처리를 포함하여 애플리케이션 성능에 대한 통찰력을 제공합니다. Datadog SDK는 지원되는 각 언어에 대해 [런타임 메트릭 수집][5]을 제공하며, OpenTelemetry(OTel)도 OpenTelemetry SDK를 통해 Datadog으로 전송할 수 있는 호환 가능한 런타임 메트릭을 수집합니다.
 
-런타임 메트릭은 메모리 사용량, 가비지 수집, 병렬화 등 애플리케이션 성능에 관한 인사이트를 제공합니다. Datadog 추적 라이브러리는 지원되는 각 언어에 [런타임 메트릭 수집][5] 서비스를 제공하며, OpenTelemetry(OTel)도 OpenTelemetry SDK를 통해 Datadog로 전송할 수 있는 호환되는 런타임 메트릭을 수집합니다.
+## 호환성 {#compatibility}
 
-## 호환성
-
-Datadog는 다음 언어에 OpenTelemetry 런타임 메트릭을 지원합니다.
+Datadog은 다음 언어에 대해 OpenTelemetry 런타임 메트릭을 지원합니다:
 - Java
 - .NET
 - Go
+- Node.js
+- Python
 
-호스트 및 컨테이너 메트릭 매핑에 관한 자세한 내용은 [OpenTelemetry 메트릭 매핑][1]을 참조하세요.
+호스트 및 컨테이너 메트릭 매핑에 대한 자세한 내용은 [OpenTelemetry 메트릭 매핑][1]을 참조하세요.
 
-## 설정 지침
+## 설정 지침 {#setup-instructions}
 
-### 1. 사전 요건
+### 1. 전제 조건 {#1-prerequisites}
 
-- [Datadog에 전송하도록 OpenTelemetry 메트릭을 성공적으로 설정했습니다.][2]
-- [Datadog와 호환되는 언어 통합][3]을 설치했습니다.
+- [OpenTelemetry 메트릭을 Datadog으로 전송하도록 구성][2]했습니다.
+- [Datadog의 해당 언어 통합][3]을 설치했습니다.
 
-### 2. 애플리케이션 설정
+### 2. 애플리케이션 구성 {#2-configure-your-application}
 
-런타임 메트릭을 전송하도록 OpenTelemetry SDK를 설정하기 위한 지침을 보려면 언어를 선택하세요.
+언어를 선택하여 OpenTelemetry SDK가 런타임 메트릭을 전송하도록 구성하는 지침을 확인하세요.
+
+**참고**: 런타임 메트릭은 `MeterProvider` 및 메트릭 내보내기 도구가 구성된 경우에만 내보내집니다. `OTEL_METRICS_EXPORTER` 환경 변수를 설정하거나 SDK 초기화 시 프로그래밍 방식으로 `metricReader`을 구성하세요. Go, Node.js 및 Python의 경우 MeterProvider를 수동으로 구성해야 하며, Java 및 .NET은 자동 계측 에이전트를 통해 이를 자동으로 구성합니다.
 
 {{< tabs >}}
 {{% tab "Java" %}}
 
-#### 자동 계측
+#### 자동 계측 {#automatic-instrumentation}
 
-Java 애플리케이션에 [OpenTelemetry 자동 계측][3]을 사용하면 런타임 메트릭이 기본적으로 활성화됩니다.
+Java 애플리케이션에 [OpenTelemetry 자동 계측][3]을 사용하는 경우 런타임 메트릭이 기본적으로 활성화됩니다.
 
-#### 수동 계측
+#### 수동 계측 {#manual-instrumentation}
 
-[OpenTelemetry 수동 계측][4]을 사용하는 경우 Java 버전 가이드를 참고하세요.
+[OpenTelemetry 수동 계측][4]을 사용하는 경우 Java 버전에 대한 가이드를 따르세요.
 - [Java 8][5]
 - [Java 17][6]
+
+#### 실험적 텔레메트리 {#experimental-telemetry}
+
+실험적 OpenTelemetry 런타임 텔레메트리를 활성화하면 Java용 Datadog과 OpenTelemetry 간의 추가 메트릭 매핑이 제공될 수 있습니다. 활성화하려면 다음 환경 변수를 설정하세요.
+
+```
+OTEL_INSTRUMENTATION_RUNTIME_TELEMETRY_EMIT_EXPERIMENTAL_TELEMETRY=true
+```
+
+#### 추가 JMX 메트릭 {#additional-jmx-metrics}
+
+기본 런타임 계측 외에 추가 JVM 메트릭을 수집하려면 [OpenTelemetry JMX Metric Scraper][9]를 설치하세요. 스크레이퍼는 JMX를 통해 MBean을 스크랩하고 이를 OpenTelemetry 메트릭으로 내보내며, Datadog은 이를 런타임 메트릭에 매핑합니다([수집된 데이터](#data-collected)의 [JVM Contrib 표](#jvm-contrib) 참조).
+
+이러한 추가 메트릭을 수집하려면 `otel.jmx.target.source=legacy`로 스크레이퍼를 구성하세요. 스크레이퍼의 `instrumentation` 소스는 OpenTelemetry Java SDK에서 기본적으로 생성되는 것과 동일한 의미 체계 규칙 메트릭을 내보내므로 추가적인 커버리지를 제공하지 않습니다.
+
+**참고**: 지원되는 최소 OpenTelemetry Java 에이전트 버전은 [2.0.0](https://github.com/open-telemetry/opentelemetry-java-instrumentation/releases/tag/v2.0.0)입니다.
 
 [3]: https://opentelemetry.io/docs/instrumentation/java/automatic/
 [4]: https://opentelemetry.io/docs/instrumentation/java/manual/
 [5]: https://github.com/open-telemetry/opentelemetry-java-instrumentation/tree/main/instrumentation/runtime-telemetry/runtime-telemetry-java8/library
 [6]: https://github.com/open-telemetry/opentelemetry-java-instrumentation/tree/main/instrumentation/runtime-telemetry/runtime-telemetry-java17/library
+[8]: https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/deltatorateprocessor
+[9]: https://github.com/open-telemetry/opentelemetry-java-contrib/tree/main/jmx-scraper
 
 {{% /tab %}}
 
 {{% tab "Go" %}}
 
-OpenTelemetry Go 애플리케이션은 [수동으로 계측됩니다][3]. 런타임 메트릭을 사용하려면 [런타임 패키지][4] 문서를 참고하세요.
+#### 수동 계측 {#manual-instrumentation-1}
+
+OpenTelemetry Go 애플리케이션은 [수동으로 계측][3]됩니다. 런타임 메트릭을 활성화하려면 [런타임 패키지][4]에 대한 문서를 참조하세요.
+
+**참고**: [`go.opentelemetry.io/contrib/instrumentation/runtime`][4]의 지원되는 최소 버전은 v0.46.0이며, Go 1.20+ 및 [OpenTelemetry Go SDK v1.21.0+](https://github.com/open-telemetry/opentelemetry-go/releases/tag/v1.21.0)도 필요합니다.
 
 [3]: https://opentelemetry.io/docs/instrumentation/go/manual/
 [4]: https://pkg.go.dev/go.opentelemetry.io/contrib/instrumentation/runtime
+[8]: https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/transformprocessor
+[9]: https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/cumulativetodeltaprocessor
 
 {{% /tab %}}
 
 {{% tab ".NET" %}}
 
-</div>NET OpenTelemetry SDK의 최소 지원 버전은 <a href="https://github.com/open-telemetry/opentelemetry-dotnet/releases/tag/core-1.5.0">1.5.0입니다</a>.<div class="alert alert-danger">
+#### 자동 계측 {#automatic-instrumentation-1}
 
-#### 자동 계측
+.NET 애플리케이션에 [OpenTelemetry 자동 계측][3]을 사용하는 경우, 런타임 메트릭이 기본적으로 활성화됩니다.
 
-.NET 애플리케이션에 [OpenTelemetry 자동 계측][3]을 사용하는 경우 런타임 메트릭이 기본적으로 활성화됩니다.
+#### 수동 계측 {#manual-instrumentation-2}
 
-#### 수동 계측
+[OpenTelemetry 수동 계측][4]을 사용하는 경우, [OpenTelemetry.Instrumentation.Runtime 라이브러리][5]에 대한 문서를 참조하세요.
 
-[OpenTelemetry 매뉴얼 계측][4]을 사용하는 경우 [OpenTelemetry.Instrumentation.Runtime 라이브러리][5] 설명서를 참조하세요.
+#### 메트릭 내보내기 간격 {#metric-export-interval}
 
-#### 메트릭 내보내기 간격
-
-.NET OTel SDK의 기본 메트릭 내보내기 간격은 Datadog.NET SDK의 기본값과 다릅니다. Datadog는 .NET 서비스에서 [OTEL_METRIC_EXPORT_INTERVAL][7] 환경 변수를 기본 Datadog 메트릭 내보내기 간격과 일치하도록 설정할 것을 권장합니다.
+.NET OTel SDK의 기본 메트릭 내보내기 간격은 Datadog .NET SDK의 기본값과 다릅니다. Datadog은 .NET 서비스에서 [OTEL_METRIC_EXPORT_INTERVAL][7] 환경 변수를 설정하여 기본 Datadog 메트릭 내보내기 간격과 일치시킬 것을 권장합니다.
 
 ```
 OTEL_METRIC_EXPORT_INTERVAL=10000
 ```
 
+**참고**: 지원되는 최소 .NET OpenTelemetry SDK 버전은 [1.5.0](https://github.com/open-telemetry/opentelemetry-dotnet/releases/tag/core-1.5.0)입니다.
+
 [3]: https://opentelemetry.io/docs/instrumentation/net/automatic/
 [4]: https://opentelemetry.io/docs/instrumentation/net/manual/
 [5]: https://github.com/open-telemetry/opentelemetry-dotnet-contrib/tree/main/src/OpenTelemetry.Instrumentation.Runtime
 [7]: https://opentelemetry.io/docs/specs/otel/configuration/sdk-environment-variables/#periodic-exporting-metricreader
+[8]: https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/deltatorateprocessor
+
+{{% /tab %}}
+
+{{% tab "Node.js" %}}
+
+#### 자동 계측 {#automatic-instrumentation-2}
+
+Node.js 애플리케이션에 [OpenTelemetry 자동 계측][3]을 사용하는 경우, [`@opentelemetry/instrumentation-runtime-node`][5] 패키지를 통해 런타임 메트릭이 기본적으로 활성화됩니다.
+
+#### 수동 계측 {#manual-instrumentation-3}
+
+[OpenTelemetry 수동 계측][4]을 사용하는 경우, [`@opentelemetry/instrumentation-runtime-node`][5] 라이브러리에 대한 문서를 참조하세요.
+
+#### 호스트 메트릭 {#host-metrics}
+
+시스템 CPU 및 메모리 사용량과 같은 호스트 수준 메트릭은 OpenTelemetry 자동 계측에 포함되지 않습니다. 이 메트릭의 수집 방법:
+
+1. [`@opentelemetry/host-metrics`][6] 패키지를 설치하고 구성합니다.
+   
+   ```shell
+   npm install @opentelemetry/host-metrics
+   ```
+
+2. 기존 `MeterProvider`로 패키지를 초기화합니다.
+
+   ```javascript
+   const { HostMetrics } = require('@opentelemetry/host-metrics');
+   const { metrics } = require('@opentelemetry/api');
+   const hostMetrics = new HostMetrics({
+     meterProvider: metrics.getMeterProvider(),
+   });
+   hostMetrics.start();
+   ```
+
+이 패키지에서 수집하는 메트릭 목록은 [Node.js Contrib 호스트 표](#nodejs-contrib-host)를 참조하세요.
+
+**참고**: [`@opentelemetry/instrumentation-runtime-node`][5]의 최소 지원 버전은 [0.9.0](https://github.com/open-telemetry/opentelemetry-js-contrib/releases/tag/instrumentation-runtime-node-v0.9.0)입니다.
+
+[3]: https://opentelemetry.io/docs/zero-code/js/
+[4]: https://opentelemetry.io/docs/languages/js/instrumentation/
+[5]: https://github.com/open-telemetry/opentelemetry-js-contrib/tree/main/packages/instrumentation-runtime-node
+[6]: https://github.com/open-telemetry/opentelemetry-js-contrib/tree/main/packages/host-metrics
+
+{{% /tab %}}
+
+{{% tab "Python" %}}
+
+#### 설치 {#installation}
+
+런타임 메트릭은 Python 애플리케이션에 대해 기본적으로 활성화되어 있지 않습니다. [`opentelemetry-instrumentation-system-metrics`][5] 패키지를 설치합니다.
+
+```shell
+pip install opentelemetry-instrumentation-system-metrics
+```
+
+#### 자동 계측 {#automatic-instrumentation-3}
+
+Python 애플리케이션에 [OpenTelemetry 자동 계측][3]을 사용하는 경우, 설치 후 `opentelemetry-instrument`는 패키지를 검색하고 활성화합니다.
+
+#### 수동 계측 {#manual-instrumentation-4}
+
+[OpenTelemetry 수동 계측][4]을 사용하는 경우, 애플리케이션에서 패키지를 활성화합니다.
+
+```python
+from opentelemetry.instrumentation.system_metrics import SystemMetricsInstrumentor
+
+SystemMetricsInstrumentor().instrument()
+```
+
+[3]: https://opentelemetry.io/docs/zero-code/python/
+[4]: https://opentelemetry.io/docs/languages/python/instrumentation/
+[5]: https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-system-metrics
 
 {{% /tab %}}
 
 {{< /tabs >}}
 
-## 런타임 메트릭 대시보드 보기
+## 런타임 메트릭 대시보드 보기 {#view-runtime-metric-dashboards}
 
 설정이 완료되면 런타임 메트릭을 볼 수 있습니다.
-- 서비스 상세 정보 페이지(아래 Java 예시 참조)
-- 플레임 그래프 메트릭 탭
-- 기본값 [런타임 대시보드][7]
+- 서비스 세부 정보 페이지(아래 Java 예시 참조)
+- 플레임 차트 메트릭 탭
+- 기본 런타임 대시보드([Java 예시][7])
 
-{{< img src="opentelemetry/otel_runtime_metrics_service_page.png" alt="JVM 메트릭 탭에서 OpenTelemetry 런타임 메트릭을 표시하는 서비스 페이지" style="width:100%;" >}}
+{{< img src="opentelemetry/otel_runtime_metrics_service_page.png" alt="JVM 메트릭 탭에서 OpenTelemetry 런타임 메트릭을 보여주는 서비스 페이지" style="width:100%;" >}}
 
-## 수집한 데이터
+## 수집되는 데이터 {#data-collected}
 
-Datadog와 함께 OpenTelemetry 런타임 메트릭을 사용하는 경우 다음 두 항목 모두를 수신하게 됩니다.
-- 원본 OpenTelemetry 런타임 메트릭
-- 동등한 메트릭의 Datadog 런타임 메트릭 매핑
+다음 표에는 Datadog의 기본 인앱 환경을 위해 수집된 OpenTelemetry 런타임 메트릭이 설명 및 Datadog이 올바른 데이터 포인트를 식별하는 데 사용하는 속성 조건(**Filter**)과 함께 나열되어 있습니다.
 
-OpenTelemetry 런타임 메트릭에는 소스에 따라 다음과 같은 접두사가 붙습니다.
-
-| 소스 | 접두사 |
-| --- | --- |
-| [OTel Collector Datadog Exporter][100] | `otel.process.runtime.*` |
-| [Datadog Agent OTLP Ingest][101] | `process.runtime.*` |
-
-다음은 OpenTelemetry 매핑을 통해 지원되는 Datadog 런타임 메트릭 목록입니다. "N/A"는 메트릭에 해당하는 OpenTelemetry가 없음을 나타냅니다.
-
-<div class="alert alert-danger">OpenTelemetry 런타임 메트릭은 Datadog에 메트릭 이름으로 매핑됩니다. OpenTelemetry 런타임 메트릭의 호스트 메트릭 이름을 변경하면 매핑이 깨지므로 변경하지 마세요.</div>
-
-[100]: /ko/opentelemetry/setup/collector_exporter/
-[101]: /ko/opentelemetry/setup/otlp_ingest_in_the_agent
+이 메트릭을 Datadog과 호환되게 만드는 데 필요한 Collector 프로세서 구성은 위의 [Collector 구성](#2-configure-your-application) 지침을 참조하세요.
 
 {{< tabs >}}
-{{% tab "Java" %}}
+{{< tab "Java" >}}
 
-| Datadog 메트릭 | 설명 |  OpenTelemetry 메트릭 |
-| --- | --- | --- |
-| `jvm.heap_memory` | 사용된 Java 힙(heap) 메모리입니다. | `process.runtime.jvm.memory.usage` <br> `jvm.memory.used` |
-| `jvm.heap_memory_committed` | 사용하기 위해 커밋된 총 Java 힙 메모리입니다. | `process.runtime.jvm.memory.committed` <br> `jvm.memory.committed` |
-| `jvm.heap_memory_init` | 할당된 초기 Java 힙 메모리입니다. | `process.runtime.jvm.memory.init` <br> `jvm.memory.init` |
-| `jvm.heap_memory_max` | 사용 가능한 최대 Java 힙 메모리입니다. | `process.runtime.jvm.memory.limit` <br> `jvm.memory.limit` |
-| `jvm.non_heap_memory` | 사용된 총 Java 비-힙 메모리입니다. 비-힙 메모리는 `Metaspace + CompressedClassSpace + CodeCache`입니다. | `process.runtime.jvm.memory.usage` <br> `jvm.memory.used` |
-| `jvm.non_heap_memory_committed` | 사용하기 위해 커밋된 총 Java 비-힙 메모리입니다. | `process.runtime.jvm.memory.committed` <br> `jvm.memory.committed` |
-| `jvm.non_heap_memory_init` | 할당된 초기 Java 비-힙 메모리입니다. | `process.runtime.jvm.memory.init` <br> `jvm.memory.init` |
-| `jvm.non_heap_memory_max` | 사용 가능한 최대 Java 비-힙 메모리입니다. | `process.runtime.jvm.memory.limit` <br> `jvm.memory.limit` |
-| `jvm.gc.old_gen_size` | 구세대 메모리 풀의 현재 Java 힙 메모리 사용량입니다. | `process.runtime.jvm.memory.usage` <br> `jvm.memory.used` |
-| `jvm.gc.eden_size` | Eden 메모리 풀의 현재 Java 힙 메모리 사용량입니다. | `process.runtime.jvm.memory.usage` <br> `jvm.memory.used` |
-| `jvm.gc.survivor_size` | Survivor 메모리 풀의 현재 Java 힙 메모리 사용량입니다. | `process.runtime.jvm.memory.usage` <br> `jvm.memory.used` |
-| `jvm.gc.metaspace_size` | Metaspace 메모리 풀의 현재 Java 비-힙 메모리 사용량입니다. | `process.runtime.jvm.memory.usage` <br> `jvm.memory.used` |
-| `jvm.thread_count` | 실시간 스레드 수입니다. | `process.runtime.jvm.threads.count` <br> `jvm.thread.count` |
-| `jvm.loaded_classes` | 현재 로드된 클래스 수입니다. | `process.runtime.jvm.classes.current_loaded` <br> `jvm.class.count` |
-| `jvm.cpu_load.system` | 전체 시스템의 최근 CPU 사용률입니다. | `process.runtime.jvm.system.cpu.utilization` <br> `jvm.system.cpu.utilization` |
-| `jvm.cpu_load.process` | 프로세스의 최근 CPU 사용률 | `process.runtime.jvm.cpu.utilization` <br> `jvm.cpu.recent_utilization` |
-| `jvm.buffer_pool.direct.used` | 직접 버퍼가 사용하는 메모리 측정값입니다. | `process.runtime.jvm.buffer.usage` <br> `jvm.buffer.memory.usage` |
-| `jvm.buffer_pool.direct.count` | 풀의 직접 버퍼 개수입니다. | `process.runtime.jvm.buffer.count`<br> `jvm.buffer.count` |
-| `jvm.buffer_pool.direct.limit` | 직접 버퍼의 총 메모리 용량을 측정합니다. | `process.runtime.jvm.buffer.limit` <br> `jvm.buffer.memory.limit` |
-| `jvm.buffer_pool.mapped.used` | 매핑된 버퍼가 사용하는 메모리 측정값입니다. | `process.runtime.jvm.buffer.usage`<br> `jvm.buffer.memory.usage` |
-| `jvm.buffer_pool.mapped.count` | 풀에 매핑된 버퍼의 개수입니다. | `process.runtime.jvm.buffer.count`<br> `jvm.buffer.count` |
-| `jvm.buffer_pool.mapped.limit` | 매핑된 버퍼의 총 메모리 용량을 측정합니다. | `process.runtime.jvm.buffer.limit` <br> `jvm.buffer.memory.limit` |
-| `jvm.gc.parnew.time` | 경과된 대략적인 누적 가비지 수집 시간입니다. | N/A |
-| `jvm.gc.cms.count` | 발생한 총 가비지 수집 횟수입니다. | N/A |
-| `jvm.gc.major_collection_count` | 주요 가비지 수집률입니다. 이 메트릭을 수신하도록 `new_gc_metrics: true`를 설정합니다. | N/A |
-| `jvm.gc.minor_collection_count` | 부수적 가비지 수거률입니다. 이 메트릭을 수신하도록 `new_gc_metrics: true`를 설정합니다. | N/A |
-| `jvm.gc.major_collection_time` | 주요 가비지 수거에 소요되는 시간 비율입니다. `new_gc_metrics: true`를 설정하여 메트릭을 수신합니다. | N/A |
-| `jvm.gc.minor_collection_time` | 부수적 가비지 수거에 소요되는 시간 비율입니다. 이 메트릭을 수신하도록 `new_gc_metrics: true`를 설정합니다. | N/A |
-| `jvm.os.open_file_descriptors` | 오픈 파일 디스크립터의 수입니다. | N/A |
+<h3>JVM Instrumentation</h3>
+<p>이 메트릭은 최신 버전의 OpenTelemetry Java SDK를 사용할 때 수집됩니다.</p>
+{{< mapping-table resource="jvm-instrumentation.csv">}}
 
-{{% /tab %}}
+<h3>JVM Contrib</h3>
+<p>이 메트릭은 OpenTelemetry JMX Metric Scraper를 사용할 때 수집됩니다.</p>
+{{< mapping-table resource="jvm-contrib.csv">}}
 
-{{% tab "Go" %}}
+<h3>지원 중단된 JVM 메트릭</h3>
+<p>이 메트릭은 OpenTelemetry Java SDK 1.32.0 이하 버전을 사용할 때 수집됩니다.</p>
+{{< mapping-table resource="jvm-deprecated.csv">}}
 
-| Datadog 메트릭 | 설명 |  OpenTelemetry 메트릭 |
-| --- | --- | --- |
-| `runtime.go.num_goroutine` | 생성된 goroutine 수입니다. | `process.runtime.go.goroutines` |
-| `runtime.go.num_cgo_call` | CGO 호출 횟수입니다. |`process.runtime.go.cgo.calls` |
-| `runtime.go.mem_stats.lookups` | 런타임이 실행한 포인터 조회 횟수입니다. | `process.runtime.go.mem.lookups` |
-| `runtime.go.mem_stats.heap_alloc` | 할당된 힙 객체의 바이트 수입니다. | `process.runtime.go.mem.heap_alloc` |
-| `runtime.go.mem_stats.heap_sys` | 운영 체제에서 가져온 힙 메모리의 바이트 수입니다. | `process.runtime.go.mem.heap_sys` |
-| `runtime.go.mem_stats.heap_idle` | 유휴(사용되지 않은) 스팬의 바이트 수입니다. | `process.runtime.go.mem.heap_idle` |
-| `runtime.go.mem_stats.heap_inuse` | 사용 중인 스팬의 바이트 수입니다. | `process.runtime.go.mem.heap_inuse` |
-| `runtime.go.mem_stats.heap_released` | 운영 체제에 반환된 물리적 메모리 바이트 수입니다. | `process.runtime.go.mem.heap_released` |
-| `runtime.go.mem_stats.heap_objects` | 할당된 힙 객체 수입니다. | `process.runtime.go.mem.heap_objects` |
-| `runtime.go.mem_stats.pause_total_ns` | 가비지 수집 누적 나노초(GC)입니다. | `process.runtime.go.gc.pause_total_ns` |
-| `runtime.go.mem_stats.num_gc` | 완료된 GC 주기 수입니다. | `process.runtime.go.gc.count` |
-| `runtime.go.num_cpu` | 런타임에 감지된 CPU 수입니다. | N/A |
-| `runtime.go.mem_stats.alloc` | 할당된 힙 객체의 바이트 수입니다. | N/A |
-| `runtime.go.mem_stats.total_alloc` | 힙 객체에 할당된 누적 바이트 수입니다. | N/A |
-| `runtime.go.mem_stats.sys` | 운영 체제에서 얻은 총 메모리 바이트 수입니다. | N/A |
-| `runtime.go.mem_stats.mallocs` | 할당된 힙 객체의 누적 개수입니다. | N/A |
-| `runtime.go.mem_stats.frees` | 해제된 힙 객체의 누적 개수입니다. | N/A |
-| `runtime.go.mem_stats.stack_inuse` | 스택 스팬의 바이트 수입니다. | N/A |
-| `runtime.go.mem_stats.stack_sys` | 운영 체제에서 가져온 스택 메모리 바이트 수입니다. | N/A |
-| `runtime.go.mem_stats.m_span_inuse` | 할당된 mspan 구조의 바이트 수입니다. | N/A |
-| `runtime.go.mem_stats.m_span_sys` | 운영 체제에서 mspan 구조와 관련해 획득한 메모리 바이트 수입니다. | N/A |
-| `runtime.go.mem_stats.m_cache_inuse` | 할당된 캐시 구조의 바이트 수입니다. | N/A |
-| `runtime.go.mem_stats.m_cache_sys` | 운영 체제에서 캐시 구조와 관련해 얻은 메모리 바이트 수입니다. | N/A |
-| `runtime.go.mem_stats.buck_hash_sys` | 프로파일링 버킷 해시 테이블의 메모리 바이트 수입니다. | N/A |
-| `runtime.go.mem_stats.gc_sys` | 가비지 수집 메타데이터의 메모리 바이트 수입니다. | N/A |
-| `runtime.go.mem_stats.other_sys` | 다양한 오프 힙의 메모리 바이트 수입니다. | N/A |
-| `runtime.go.mem_stats.next_gc` | 다음 GC 주기의 목표 힙 크기입니다. | N/A |
-| `runtime.go.mem_stats.last_gc` | UNIX 시대 이후 나노초 단위로 마지막 가비지 수집이 완료되었습니다. | N/A |
-| `runtime.go.mem_stats.num_forced_gc` | 애플리케이션이 강제로 GC 기능을 호출한 GC 주기 횟수입니다. | N/A |
-| `runtime.go.mem_stats.gc_cpu_fraction` | 프로그램 시작 이후 GC가 사용한 이 프로그램의 가용 CPU 시간 중 일부입니다. | N/A |
-| `runtime.go.gc_stats.pause_quantiles.min` | GC 배포 일시 중지 시간: 최소값입니다. | N/A |
-| `runtime.go.gc_stats.pause_quantiles.25p` | GC 배포 일시 중지 시간의 백분위수: 25번째 백분위수입니다. | N/A |
-| `runtime.go.gc_stats.pause_quantiles.50p` | GC 베포 일시 중지 시간의 백분위수: 50번째 백분위수입니다. | N/A |
-| `runtime.go.gc_stats.pause_quantiles.75p` | GC 베포 일시 중지 시간의 백분위수: 75번째 백분위수입니다. | N/A |
-| `runtime.go.gc_stats.pause_quantiles.max` | GC 배포 일시 중지 시간: 최대값입니다. | N/A |
+{{< /tab >}}
 
-{{% /tab %}}
+{{< tab "Go" >}}
 
-{{% tab ".NET" %}}
+<h3>Go 런타임 메트릭</h3>
+<p>이 메트릭은 OpenTelemetry Go <a href="https://pkg.go.dev/go.opentelemetry.io/contrib/instrumentation/runtime">런타임 계측 패키지</a>에 의해 수집됩니다.</p>
+{{< mapping-table resource="go-contrib-runtime.csv">}}
 
-| Datadog 메트릭 | 설명 |  OpenTelemetry 메트릭 |
-| --- | --- | --- |
-| `runtime.dotnet.threads.contention_count` | 스레드가 잠금을 기다리기 위해 중지된 횟수입니다. | `process.runtime.dotnet.`<br>`monitor.lock_contention.count` |
-| `runtime.dotnet.exceptions.count` | 첫 번째 기회 예외의 수입니다. | `process.runtime.dotnet.`<br>`exceptions.count` |
-| `runtime.dotnet.gc.size.gen0` | 0세대 힙의 크기입니다. | `process.runtime.dotnet.`<br>`gc.heap.size` |
-| `runtime.dotnet.gc.size.gen1` | 1세대 힙의 크기입니다. | `process.runtime.dotnet.`<br>`gc.heap.size` |
-| `runtime.dotnet.gc.size.gen2` | 2세대 힙의 크기입니다. | `process.runtime.dotnet.`<br>`gc.heap.size` |
-| `runtime.dotnet.gc.size.loh` | 대형 객체 힙의 크기입니다. | `process.runtime.dotnet.`<br>`gc.heap.size` |
-| `runtime.dotnet.gc.count.gen0` | 0세대 가비지 수집의 개수입니다. | `process.runtime.dotnet.`<br>`gc.collections.count` |
-| `runtime.dotnet.gc.count.gen1` | 1세대 가비지 수집의 개수입니다. | `process.runtime.dotnet.`<br>`gc.collections.count` |
-| `runtime.dotnet.gc.count.gen2` | 2세대 가비지 수집의 개수입니다. | `process.runtime.dotnet.`<br>`gc.collections.count` |
-| `runtime.dotnet.cpu.system` | 커널에서 실행되는 시간(밀리초)입니다. | N/A |
-| `runtime.dotnet.cpu.user` | 커널 외부에서 실행되는 밀리초 수입니다. | N/A |
-| `runtime.dotnet.cpu.percent` | 애플리케이션이 사용하는 총 CPU의 백분율입니다. | N/A |
-| `runtime.dotnet.mem.committed` | 메모리 사용량입니다. | N/A |
-| `runtime.dotnet.threads.count` | 스레드 수입니다. | N/A |
-| `runtime.dotnet.threads.workers_count` | 스레드 풀의 워커 수입니다(.NET Core에만 해당). | N/A |
-| `runtime.dotnet.threads.contention_time` | 잠금을 기다리는 스레드가 소비한 누적 시간입니다(.NET Core에만 해당). | N/A |
-| `runtime.dotnet.gc.memory_load` | 프로세스에서 사용하는 총 메모리의 백분율입니다. 이 값이 85를 초과하면 가비지 수집(GC) 동작이 변경됩니다(.NET Core에만 해당). | N/A |
-| `runtime.dotnet.gc.pause_time` | GC가 애플리케이션 스레드를 일시 중지한 시간입니다(.NET Core만 해당). | N/A |
-| `runtime.dotnet.aspnetcore.`<br>`requests.total` | 서버가 수신한 총 HTTP 요청 수입니다(.NET Core만 해당). | N/A |
-| `runtime.dotnet.aspnetcore.`<br>`requests.failed` | 서버가 수신한 실패한 HTTP 요청의 수입니다(.NET Core만 해당). | N/A |
-| `runtime.dotnet.aspnetcore.`<br>`requests.current` | 시작되었지만 아직 중지되지 않은 HTTP 요청의 총 수입니다(.NET Core만 해당). | N/A |
-| `runtime.dotnet.aspnetcore.`<br>`requests.queue_length` | 서버 HTTP 요청 대기열의 현재 길이입니다(.NET Core에만 해당). | N/A |
-| `runtime.dotnet.aspnetcore.`<br>`connections.total` | 서버에 설정된 총 HTTP 연결 수입니다(.NET Core만 해당). | N/A |
-| `runtime.dotnet.aspnetcore.`<br>`connections.current` | 서버의 현재 활성 HTTP 연결 수입니다(.NET 코어에만 해당). | N/A |
-| `runtime.dotnet.aspnetcore.`<br>`connections.queue_length` | HTTP 서버 연결 대기열의 현재 길이입니다(.NET Core에만 해당). | N/A |
+{{< /tab >}}
+
+{{< tab ".NET" >}}
+
+<h3>.NET System.Runtime</h3>
+<p>이 메트릭은 .NET 런타임의 내장 <code>System.Runtime</code> 미터에서 .NET 9.0 이상 버전부터 내보냅니다. OpenTelemetry SDK가 이를 자동으로 수집하고 내보냅니다.</p>
+{{< mapping-table resource="dotnet.csv">}}
+
+<h3>.NET Contrib 런타임</h3>
+<p>이 메트릭은 <a href="https://github.com/open-telemetry/opentelemetry-dotnet-contrib/tree/main/src/OpenTelemetry.Instrumentation.Runtime">OpenTelemetry.Instrumentation.Runtime</a> 패키지에 의해 수집됩니다. .NET 9.0 이상 버전에서는 위의 System.Runtime 메트릭과 중복됩니다.</p>
+{{< mapping-table resource="dotnet-contrib-runtime.csv">}}
+
+<h3>.NET Contrib 프로세스</h3>
+<p>이 메트릭은 <a href="https://github.com/open-telemetry/opentelemetry-dotnet-contrib/tree/main/src/OpenTelemetry.Instrumentation.Process">OpenTelemetry.Instrumentation.Process</a> 패키지에 의해 수집됩니다.</p>
+{{< mapping-table resource="dotnet-contrib-process.csv">}}
+
+{{< /tab >}}
+
+{{< tab "Node.js" >}}
+
+<h3>Node.js Contrib Runtime</h3>
+<p>이 메트릭은 최신 버전의 OpenTelemetry Node.js SDK를 사용한 자동 계측을 통해 내보내집니다.</p>
+{{< mapping-table resource="node-contrib-runtime.csv">}}
+
+<h3>Node.js Contrib Host</h3>
+<p>이 메트릭은 <a href="https://github.com/open-telemetry/opentelemetry-js-contrib/tree/main/packages/host-metrics">@opentelemetry/host-metrics</a> 패키지에 의해 수집됩니다. 이 패키지는 OpenTelemetry 자동 계측에 포함되어 있지 않으므로 수동으로 설치하고 구성해야 합니다.</p>
+{{< mapping-table resource="node-contrib-host.csv">}}
+
+{{< /tab >}}
+
+{{% tab "Python" %}}
+
+<h3>Python 런타임 메트릭</h3>
+<p>이 메트릭은 <a href="https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-system-metrics">에 의해 수집됩니다.<code>opentelemetry-instrumentation-system-metrics</code></a> 패키지와 함께 사용하여 Datadog 싱크를 구성할 수 있습니다. 다음 표는 OpenTelemetry와 Datadog Python 런타임 메트릭 간의 개념적 대응 관계를 나열합니다. 두 시스템 간에 메트릭 유형이 다르기 때문에 직접적인 메트릭 이름 매핑은 없습니다.</p>
+
+| OTel | Datadog | 설명 | 필터 |
+| --- | --- | --- | --- |
+| `process.cpu.time` | `runtime.python.cpu.time.sys` | 커널에서 실행된 시간(초). | `type`: `system` |
+| `process.cpu.time` | `runtime.python.cpu.time.user` | 커널 외부에서 실행된 시간(초). | `type`: `user` |
+| `process.cpu.utilization` | `runtime.python.cpu.percent` | CPU 사용률(백분율). OTel은 원시 값을 CPU 코어 수의 100배로 나눕니다. | |
+| `process.context_switches` | `runtime.python.cpu.ctx_switch.voluntary` | 자발적 컨텍스트 스위치 수. | `type`: `voluntary` |
+| `process.context_switches` | `runtime.python.cpu.ctx_switch.involuntary` | 비자발적 컨텍스트 스위치 수. | `type`: `involuntary` |
+| `process.runtime.{python_implementation}.gc_count` | `runtime.python.gc.count.gen0` | 0세대 객체 수. | `count`: `0` |
+| `process.runtime.{python_implementation}.gc_count` | `runtime.python.gc.count.gen1` | 1세대 객체 수. | `count`: `1` |
+| `process.runtime.{python_implementation}.gc_count` | `runtime.python.gc.count.gen2` | 2세대 객체 수. | `count`: `2` |
+| `process.memory.usage` | `runtime.python.mem.rss` | 상주 집합 메모리. | |
+| `process.thread.count` | `runtime.python.thread_count` | 스레드 수. | |
 
 {{% /tab %}}
 
 {{< /tabs >}}
 
-## 참고 자료
+## 문제 해결 {#troubleshooting}
+
+### 메트릭 이름 매핑 {#metric-name-mapping}
+
+OpenTelemetry 런타임 메트릭은 메트릭 이름을 기준으로 Datadog에 매핑됩니다. 매핑이 중단되므로 OpenTelemetry 런타임 메트릭의 호스트 메트릭 이름을 바꾸지 마세요.
+
+## 추가 자료 {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
