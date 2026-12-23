@@ -22,7 +22,7 @@ Accurate ownership and code locations help your teams:
 - **Make ownership clear**: Give every service a team that is accountable for its health and standards.
 - **Fix issues faster**: Go from a problem in production to the code behind it.
 
-{{< img src="/internal_developer_portal/manager/catalog-manager.png" alt="'The Catalog Manager page in Datadog." style="width:60%;">}}
+{{< img src="/internal_developer_portal/manager/catalog-manager.png" alt="The Catalog Manager page in Datadog." style="width:60%;">}}
 
 ## Prerequisites
 
