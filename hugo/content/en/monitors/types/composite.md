@@ -78,16 +78,17 @@ a || b && !c
 
 ##### No data
 
-To get notified when a composite monitor is in a no-data state, configure both the individual monitors and the composite monitor:
+Choose what happens when the composite monitor is in a no-data state. To get notified, select {{< ui >}}Show NO DATA and notify{{< /ui >}}.
 
-1. In each individual monitor that you want to detect missing data from, set the [missing data option][5] to one of the following. With any other option, the individual monitor doesn't enter the `No Data` state.
+Whether the composite monitor enters the `No Data` state depends on the following:
+
+- **Individual monitors**: Each individual monitor that you want to detect missing data from must have its [missing data option][5] set to one of the following:
     - {{< ui >}}Show NO DATA{{< /ui >}}: Only the composite monitor notifies you.
     - {{< ui >}}Show NO DATA and notify{{< /ui >}}: Both the individual monitor and the composite monitor can notify you.
 
-    **Note**: If the individual monitor uses the legacy `notify_no_data` option instead of `on_missing_data`, set `notify_no_data` to `true`.
-1. In the composite monitor, select {{< ui >}}Show NO DATA and notify{{< /ui >}}.
+    <div class="alert alert-info">If the individual monitor uses the legacy <code>notify_no_data</code> option instead of <code>on_missing_data</code>, set <code>notify_no_data</code> to <code>true</code>.</div>
 
-The composite monitor enters the `No Data` state only when its trigger condition evaluates to `No Data`. For more information, see the [Computing trigger conditions](#computing-trigger-conditions) section.
+- **Trigger condition**: The trigger condition must evaluate to `No Data` when an individual monitor is missing data. For example, if monitor `A` is `No Data` and monitor `B` is `OK`, `A || B` evaluates to `No Data`, but `A && B` evaluates to `OK`. For all combinations, see the [Computing trigger conditions](#computing-trigger-conditions) section.
 
 ##### Other options
 
