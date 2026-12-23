@@ -19,16 +19,18 @@ Datadog Client SDKs enable you to instrument your web and mobile applications wi
 
 Select a platform to start instrumenting your application:
 
-{{< card-grid image_width="200" >}}
-  {{< image-card href="/client_sdks/setup/?platform=browser" src="integrations_logos/javascript_large.svg" alt="browser" >}}
-  {{< image-card href="/client_sdks/setup/?platform=android" src="integrations_logos/android_large.svg" alt="android" >}}
-  {{< image-card href="/client_sdks/setup/?platform=cpp" src="integrations_logos/cpp_large.svg" alt="C / C++" >}}
-  {{< image-card href="/client_sdks/setup/?platform=electron" src="integrations_logos/rum-electron_large.svg" alt="Electron" >}}
-  {{< image-card href="/client_sdks/setup/?platform=ios" src="integrations_logos/ios_large.svg" alt="ios" >}}
-  {{< image-card href="/client_sdks/setup/?platform=flutter" src="integrations_logos/flutter_large.svg" alt="flutter" >}}
-  {{< image-card href="/client_sdks/setup/?platform=kotlin_multiplatform" src="integrations_logos/kotlin-multiplatform_large.svg" alt="Kotlin Multiplatform" >}}
-  {{< image-card href="/client_sdks/setup/?platform=maui" src="integrations_logos/maui_large.svg" alt=".NET MAUI" >}}
-  {{< image-card href="/client_sdks/setup/?platform=react_native" src="integrations_logos/react-native_large.svg" alt="react native" >}}
-  {{< image-card href="/client_sdks/setup/?platform=roku" src="integrations_logos/roku_large.svg" alt="Roku" >}}
-  {{< image-card href="/client_sdks/setup/?platform=unity" src="integrations_logos/rum-unity_large.svg" alt="Unity" >}}
+{{< card-grid card_width="210" >}}
+  {{< image-card href="/client_sdks/setup/?platform=browser" src="integrations_logos/javascript_large.svg" alt="Browser" title="Browser" >}}
+  {{< image-card href="/client_sdks/setup/?platform=android" src="integrations_logos/android_large.svg" alt="Android" title="Android ecosystem" >}}
+  {{< image-card href="/client_sdks/setup/?platform=cpp" src="integrations_logos/cpp_large.svg" alt="C++" title="C++" >}}
+  {{< image-card href="/client_sdks/setup/?platform=electron" src="integrations_logos/rum-electron_large.svg" alt="Electron" title="Electron" >}}
+  {{< image-card href="/client_sdks/setup/?platform=ios" src="integrations_logos/ios_large.svg" alt="Apple" title="Apple ecosystem" >}}
+  {{< image-card href="/client_sdks/setup/?platform=flutter" src="integrations_logos/flutter_large.svg" alt="Flutter" title="Flutter" >}}
+  {{< image-card href="/client_sdks/setup/?platform=kotlin_multiplatform" src="integrations_logos/kotlin-multiplatform_large.svg" alt="Kotlin Multiplatform" title="Kotlin Multiplatform" >}}
+  {{< image-card href="/client_sdks/setup/?platform=maui" src="integrations_logos/maui_large.svg" alt=".NET MAUI" title=".NET MAUI" >}}
+  {{< image-card href="/client_sdks/setup/?platform=react_native" src="integrations_logos/react-native_large.svg" alt="React Native" title="React Native" >}}
+  {{< image-card href="/client_sdks/setup/?platform=roku" src="integrations_logos/roku_large.svg" alt="Roku" title="Roku" >}}
+  {{< image-card href="/client_sdks/setup/?platform=unity" src="integrations_logos/rum-unity_large.svg" alt="Unity" title="Unity" >}}
 {{< /card-grid >}}
+
+The Android SDK supports the Android ecosystem, including Android TV, Android Automotive OS, and Amazon Fire OS. The iOS SDK supports the Apple ecosystem, including iOS, iPadOS, macOS, tvOS, watchOS, and visionOS.
