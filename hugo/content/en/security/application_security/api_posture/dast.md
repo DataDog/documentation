@@ -32,17 +32,18 @@ DAST has the following limitations during the Preview:
 
 - Browser login, interactive SSO, MFA, CI/CD triggers, and on-demand scans are not supported.
 - GraphQL support is limited; confirm suitability with your preview contact.
-- Coverage depends on the selected tests and targets. Framework mappings do not establish full PCI DSS coverage. An absence of findings does not prove that an API is free of vulnerabilities.
+- Scans only cover the tests and targets you select. Framework mappings do not cover all PCI DSS requirements, and seeing no findings does not mean an API has no vulnerabilities.
 
 ## Configure a scan
 
-If **Create Scan** is available in **Security Testing**:
+Go to [**Security Testing > Scans**][4] and click **Create Scan**:
 
-1. **Add targets:** Select services and endpoints, or provide an OpenAPI definition and base URL. OpenAPI targets do not require APM discovery.
-2. **Configure access:** Choose a public or private location that can reach your API. For network and private location setup, see [Allow scan traffic](#allow-scan-traffic) and [Set up a private location](#set-up-a-private-location). Add an API identity if authentication is required. See [Test an authenticated API](#test-an-authenticated-api).
-3. **Choose tests:** Select a framework, review the included tests, and save the scan.
+1. **Add targets:** Under **Targets**, choose **From Catalog** to select APIs discovered in Datadog, or choose **External API** to upload an OpenAPI definition and base URL. OpenAPI targets do not require APM discovery.
+2. **Configure access:** For each target, choose a public or private location in the **Location** column. For network and private location setup, see [Allow scan traffic](#allow-scan-traffic) and [Set up a private location](#set-up-a-private-location). Add an API identity in the **Identity** column if authentication is required. See [Test an authenticated API](#test-an-authenticated-api).
+3. **Choose tests:** Under **Framework**, select an existing framework or pick individual tests.
+4. **Review schedule and save:** Under **Scheduling**, scans are set to run daily. Review or edit the **Name and description** fields, then click **Create scan**.
 
-Scans run daily after you save them.
+Scans run daily after you save them. To modify or remove a scan, select **Edit scan** or **Delete scan** from its row action menu on the [Scans page][4].
 
 {{< img src="security/dast/scan-targets.png" alt="Example scan configuration with API targets, identities, and test selection" width="100%" caption="Example target and test selection. Preview screens may vary." >}}
 
@@ -106,3 +107,4 @@ Scans send API requests to your application. The traffic they generate depends o
 [1]: /synthetics/guide/identify_synthetics_bots/#ip-addresses
 [2]: /getting_started/synthetics/private_location/
 [3]: /synthetics/platform/private_locations/network_security/
+[4]: https://app.datadoghq.com/security/security-testing/scans
