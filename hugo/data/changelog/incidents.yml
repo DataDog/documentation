@@ -261,3 +261,13 @@ entries:
     operations:
       - CreateGlobalIncidentHandle
     title: Fix the path of the delete global incident handle operation
+  - change_type: modified
+    date: '2026-12-22'
+    link: https://github.com/DataDog/documentation/pull/43096
+    operations:
+      - CreateIncident
+      - CreateIncidentTodo
+      - GetIncident
+      - UpdateIncident
+      - UpdateIncidentTodo
+    title: Add incident follow-up mode and legacy todo write options
