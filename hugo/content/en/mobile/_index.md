@@ -37,6 +37,8 @@ Download the app from the [Apple App Store][1] for your iOS device, or from the 
 
 ### Logging in
 
+The available login methods depend on your Datadog site:
+
 | Datadog site | Login methods | Additional SAML options |
 | --- | --- | --- |
 | Commercial sites | Standard authentication, Google authentication, or [SAML][3] | QR code or [manual entry](#manual-entry) |
