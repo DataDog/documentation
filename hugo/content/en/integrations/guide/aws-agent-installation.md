@@ -280,7 +280,7 @@ For EKS, the CloudFormation setup configures the required permissions, the Event
 
 ## Staged rollouts
 
-When you save a rule, Datadog rolls out the change one AWS region at a time. Only a small share of the rule's resources are in progress at once. A resource that Datadog installs on or upgrades counts as done when its health check finishes, so a rollout takes at least as long as those checks. Removing instrumentation never waits for a rollout, including a rollback after a failed health check.
+When you save a rule, Datadog rolls out the change one AWS region at a time. Only a small share of the rule's resources are in progress at once. A resource that Datadog installs on or upgrades counts as done when its health check finishes. A rollout therefore takes at least as long as those checks. Removing instrumentation never waits for a rollout, including a rollback after a failed health check.
 
 On the [AWS Install Agents page][8], the **Rollout** section of each rule shows:
 
