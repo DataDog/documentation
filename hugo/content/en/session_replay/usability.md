@@ -68,7 +68,8 @@ You can start an analysis from four places. Each one opens the {{< ui >}}Detect 
 
 1. Go to [{{< ui >}}Session Replay{{< /ui >}} > {{< ui >}}Usability{{< /ui >}}][6].
 1. Select {{< ui >}}Detect Issues{{< /ui >}}.
-1. In the dialog, choose the sessions to analyze. To reuse filters you already built, use {{< ui >}}Start from{{< /ui >}} to pick a saved Product Analytics funnel or launch, then edit the filters as needed.
+1. In the dialog, use {{< ui >}}Start from{{< /ui >}} to choose which sessions to analyze. You can start from the filters applied on the Search Recordings page, or from the sessions in a saved Product Analytics funnel or launch.
+1. Optionally, edit the filters to narrow down the sessions further.
 
 {{< img src="session_replay/usability/usability-entry-point.png" alt="The Usability page with the Detect Issues button highlighted." style="width:100%;" >}}
 
