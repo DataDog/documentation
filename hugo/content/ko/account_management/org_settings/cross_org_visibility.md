@@ -16,7 +16,7 @@ title: 조직 간 가시성
 이 문서에서는 다음 내용을 설명합니다.
 - 조직 간 가시성으로 [수행할 수 있는 작업](#capabilities)
 - 조직 간에 데이터를 [공유하는](#create-a-connection) 방법
-- 다른 조직의 데이터를 사용하여 [Dashboard 및 Notebook 위젯](#create-a-widget-with-cross-organization-data) 또는 [API 쿼리](#in-the-api-1)를 생성하는 방법
+- 다른 조직의 데이터를 사용하여 [Dashboard 및 노트북 위젯](#create-a-widget-with-cross-organization-data) 또는 [API 쿼리](#in-the-api)를 생성하는 방법
 
 ## 기능 {#capabilities}
 
@@ -36,7 +36,7 @@ _소스_ 조직은 _조직 연결_을 통해 _목적지_ 조직에 데이터를 
 ### 범위 {#scope}
 
 조직 간 가시성은 [Dashboard 및 Notebook 위젯][2]에서 다음 텔레메트리를 지원합니다.
-* 메트릭([사용자 지정 메트릭][3], [트레이스 메트릭][4] 및 [로그에서 생성된 메트릭][5]을 포함하는 모든 유형)
+* 메트릭([Custom Metrics][3], [트레이스 메트릭][4] 및 [로그에서 생성된 메트릭][5]을 포함하는 모든 유형)
 * 로그
 * CI Visibility Pipelines
 * Test Optimization 테스트
@@ -50,7 +50,7 @@ _소스_ 조직은 _조직 연결_을 통해 _목적지_ 조직에 데이터를 
 
 ### 연결 생성 {#create-a-connection}
 
-조직 간 연결을 생성하면 목적지 조직에서 소스 조직의 메트릭을 쿼리할 수 있습니다.
+조직 간 연결을 생성하면 목적지 조직에서 소스 조직의 데이터를 쿼리할 수 있습니다.
 
 <div class="alert alert-info">Datadog은 조직 간 연결을 생성하고 관리할 때 <a href="/account_management/org_settings/service_accounts/">서비스 계정</a>을 사용할 것을 권장합니다. 연결은 생성자의 계정에 종속되어 있으므로, 생성자의 계정이 비활성화되면 연결이 삭제되어 데이터 흐름이 중단될 수 있습니다. 서비스 계정은 개별 사용자에게 종속되지 않으므로 이러한 운영 위험을 방지합니다. 서비스 계정 애플리케이션 키를 <a href="/account_management/org_settings/cross_org_visibility_api/">Cross-Org Connections API</a>와 함께 사용하여 프로그래밍 방식으로 연결을 생성하고 관리할 수도 있습니다.</div>
 
@@ -71,16 +71,36 @@ _소스_ 조직은 _조직 연결_을 통해 _목적지_ 조직에 데이터를 
 
 ### 연결 삭제 {#delete-a-connection}
 
-연결을 삭제하면 목적지 조직에서 소스 조직의 메트릭에 대한 조직 간 쿼리가 비활성화됩니다.
+연결을 삭제하면 목적지 조직에서 소스 조직의 데이터를 쿼리할 수 없게 됩니다.
 
 1. Organization Settings의 [cross-organization visibility 페이지][6]로 이동합니다.
 1. 삭제하려는 연결 위로 마우스를 가져갑니다. 오른쪽에 휴지통 모양의 {{< ui >}}Delete{{< /ui >}} 아이콘이 나타납니다.
 1. 삭제하려는 연결의 휴지통 모양 {{< ui >}}Delete{{< /ui >}} 아이콘을 클릭합니다. {{< ui >}}Are you sure?{{< /ui >}} 프롬프트가 나타납니다.
 1. {{< ui >}}Delete{{< /ui >}}를 클릭합니다.
 
-### API에서 구성{#in-the-api}
+### API로 연결 관리{#manage-connections-with-the-api}
 
 API를 사용하여 연결을 구성하려면 [조직 간 연결 API][7]를 참조하세요.
+
+### Terraform으로 연결 관리{#manage-connections-with-terraform}
+
+[`datadog_org_connection`][16] 리소스를 사용하여 Terraform으로 조직 간 연결을 구성할 수 있습니다. `datadog_org_connection` 리소스는 Datadog Terraform 공급자 버전 3.75.0 이상에서 사용할 수 있습니다.
+
+Terraform을 사용한 조직 간 연결 생성:
+
+1. _소스_ 조직의 API 키와 애플리케이션 키로 Datadog Terraform 공급자를 구성합니다.
+1. 다음 인수를 사용하여 `datadog_org_connection` 리소스를 추가합니다.
+   - `sink_org_id`: 목적지 조직의 UUID입니다. [Organizations 엔드포인트][9]에서 UUID를 가져옵니다.
+   - `connection_types`: 목적지 조직과 공유할 데이터 유형입니다. 예: `metrics` 및 `logs`. 지원되는 값의 전체 목록은 API 참조의 [Create Org Connection][17]을 확인하세요.
+
+   예를 들면 다음과 같습니다.
+
+   {{< code-block lang="hcl" >}}
+resource "datadog_org_connection" "example" {
+  sink_org_id      = "<DESTINATION_ORG_UUID>"
+  connection_types = ["metrics", "logs"]
+}
+{{< /code-block >}}
 
 ## 조직 간 데이터를 사용하는 위젯 생성 {#create-a-widget-with-cross-organization-data}
 
@@ -101,10 +121,10 @@ API를 사용하여 연결을 구성하려면 [조직 간 연결 API][7]를 참�
 
 {{< img src="account_management/org_settings/cross_org_visibility/cross_org_query-1.png" alt="조직 간 쿼리를 사용하는 Dashboard 위젯 구성 스크린샷" >}}
 
-### API에서 구성{#in-the-api-1}
+### API{#in-the-api}
 
 <div class="alert alert-info">
-<a href="https://registry.terraform.io/providers/DataDog/datadog/latest/docs">Datadog Terraform Provider</a>는 조직 간 연결 생성을 지원하지 않습니다. 하지만 대시보드를 JSON으로 내보내면 Terraform을 통해 조직 간 쿼리가 포함된 위젯이 있는 대시보드를 관리할 수 있습니다.
+대시보드를 JSON으로 내보내면 <a href="https://registry.terraform.io/providers/DataDog/datadog/latest/docs">Datadog Terraform Provider</a>를 통해 조직 간 쿼리가 포함된 위젯이 있는 대시보드를 관리할 수 있습니다.
 </div>
 
 `cross_org_uuids` 필드를 사용하여 Dashboard 및 Notebook 위젯 JSON에 조직 간 데이터를 포함할 수 있습니다. 이 필드는 다음 Metrics API 수식 쿼리 엔드포인트에서도 사용할 수 있습니다.
@@ -155,7 +175,7 @@ Dashboard API에서 위젯을 정의하거나 Metrics API 수식 쿼리 요청�
 
 JSON 위젯 정의 페이로드의 `cross_org_uuids` 파라미터에 유의하세요.
 - 이 파라미터는 선택 사항입니다. 생략할 경우, 위젯이 정의된 조직에서 쿼리가 실행됩니다.
-- [조직 엔드포인트][9]에서 확인할 수 있는 조직 식별자를 사용하여 쿼리가 실행될 조직을 식별하세요.
+- 쿼리가 실행되는 조직의 UUID를 사용합니다. 이를 찾으려면 [List your managed organizations][9] 엔드포인트를 호출하고 `included` 배열에서 조직의 `id` 값을 사용합니다. `public_id` 값은 사용하지 않습니다.
 - 이 파라미터는 배열을 허용하지만, 배열에는 요소가 하나만 포함되어야 합니다. `cross_org_uuids` 배열에 여러 요소를 추가하면 400 오류가 발생합니다.
 
 ## 권한 {#permissions}
@@ -204,3 +224,5 @@ JSON 위젯 정의 페이로드의 `cross_org_uuids` 파라미터에 유의하�
 [13]: /ko/account_management/rbac/data_access/
 [14]: /ko/logs/guide/logs-rbac-permissions/?tab=ui#create-a-restriction-query
 [15]: /ko/api/latest/metrics/#query-scalar-data-across-multiple-products
+[16]: https://registry.terraform.io/providers/DataDog/datadog/latest/docs/resources/org_connection
+[17]: /ko/api/latest/org-connections/#create-org-connection

@@ -288,6 +288,22 @@ Datadog의 Continuous Profiler는 Azure Functions에서 Python 및 Node.js용으
 
 [Continuous Profiler][10]를 활성화하려면 환경 변수 `DD_PROFILING_ENABLED=true`를 설정하세요.
 
+## Windows에서의 공유 애플리케이션 플랜 {#shared-application-plans-on-windows}
+
+Azure의 Elastic Premium 및 Dedicated(App Service) 플랜은 공유 인스턴스에서 Windows 함수 앱을 실행합니다. 이로 인해 추적 및 메트릭 통신 포트에 대한 경합이 발생할 수 있습니다. Datadog은 이 문제를 해결하기 위해 Windows 명명된 파이프를 사용합니다. 명명된 파이프에는 다음 버전 이상이 필요합니다.
+
+- .NET: `Datadog.AzureFunctions` 3.44.0
+- Java: `dd-serverless-compat-java-agent` 0.26.0 및 `dd-java-agent` 1.69.0, 그리고 사용자 지정 메트릭용 `java-dogstatsd-client` 4.4.6
+- Node.js: `@datadog/serverless-compat` 0.18.0
+
+각 함수 앱에는 기본적으로 고유한 파이프 이름이 생성됩니다. Datadog 환경 변수를 사용하여 `\\.\pipe\` 접두사 없이 파이프 이름을 설정할 수도 있습니다. Windows는 접두사를 포함한 전체 파이프 이름을 256자로 제한합니다.
+
+`DD_APM_WINDOWS_PIPE_NAME`
+: 추적용 명명된 파이프 .NET의 경우 dd-trace-dotnet과 Serverless Compatibility Layer를 모두 구성하는 `DD_TRACE_PIPE_NAME`을 설정합니다.
+
+`DD_DOGSTATSD_WINDOWS_PIPE_NAME`
+: .NET 및 Java의 사용자 지정 메트릭용 명명된 파이프
+
 ## 문제 해결 {#troubleshooting}
 
 ### 디버그 로그 활성화{#enable-debug-logs}

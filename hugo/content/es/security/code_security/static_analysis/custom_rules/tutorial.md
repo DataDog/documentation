@@ -1,49 +1,47 @@
 ---
-description: Más información sobre cómo definir una regla personalizada en Datadog.
-title: Tutorial de reglas personalizadas del Análisis estático de código
+description: Aprenda a definir una regla personalizada dentro de Datadog.
+title: Tutorial para crear una regla personalizada de análisis de código estático
 ---
+Este tutorial muestra cómo escribir una regla personalizada para verificar código. El tutorial usa una regla muy sencilla que verifica si hay una llamada a una función de Python llamada `foo` con un argumento llamado `bar`.
 
-
-Este tutorial muestra cómo escribir una regla personalizada para probar el código. El tutorial utiliza una regla muy simple que comprueba si tenemos una llamada de función Python a una función `foo` con un argumento llamado `bar`.
-
-Este es el código de ejemplo que queremos detectar:
+Aquí está el código de muestra que queremos detectar:
 
 ```python
 foo(bar)
 ```
 
 
-## Paso 1: Crear un conjunto de reglas
+## Paso 1: Cree un conjunto de reglas {#step-1-create-a-ruleset}
 
-Ve a los [conjuntos de reglas personalizados][1] y crea un nuevo conjunto de reglas llamado `tutorial`.
+Vaya a [conjuntos de reglas personalizados][1] y cree un nuevo conjunto de reglas llamado `tutorial`.
 
 {{< img src="/security/code_security/custom_rule_tutorial_ruleset.png" alt="Conjunto de reglas creado" style="width:100%;" >}}
 
-## Paso 2: Crear una regla
+## Paso 2: Cree una regla {#step-2-create-a-rule}
 
-Crea una regla llamada `tutorial-rule`. Asegúrate de seleccionar el lenguaje `Python`.
+Cree una regla llamada `tutorial-rule`. Asegúrese de seleccionar el lenguaje `Python`.
 
-### Paso 2.1: Probar la regla con un ejemplo
+### Paso 2.1: Pruebe la regla con un ejemplo {#step-21-test-the-rule-with-an-example}
 
-Añade un ejemplo de código para probar la regla. En cada modificación o actualización de la regla (captura tree-sitter
-o código de test), Datadog ejecutará la regla contra el código y proporcionará retroalimentación.
+Agregue un ejemplo de código para probar la regla. En cada modificación o actualización de la regla (captura de tree-sitter
+o código de prueba), Datadog ejecutará la regla en el código y proporcionará comentarios.
 
-Introduce el nombre de archivo `test.py` y añade el código siguiente.
+Ingrese el nombre de archivo `test.py` y agregue el código a continuación.
 
 ```python
 foo(bar)
 foo(baz)
 ```
 
-### Paso 2.2: Escribir una consulta tree-sitter
+### Paso 2.2: Escriba una consulta de tree-sitter {#step-22-write-a-tree-sitter-query}
 
-Escribe una [consulta tree-sitter][2] que defina los nodos a capturar en el código. En el ejemplo actual
-el objetivo es capturar una llamada de función donde el nombre de la función es `foo` y cualquier argumento es `bar`.
+Escriba una [consulta de tree-sitter][2] que defina los nodos a capturar en el código. En el ejemplo actual,
+el objetivo es capturar una llamada a función cuyo nombre sea `foo` y en la que alguno de sus argumentos sea `bar`.
 
-A continuación se muestra la consulta tree-sitter. Tiene tres capturas:
- - `funcName` captura el nombre de la función y ejecuta un predicado para comprobar su nombre.
+La consulta de tree-sitter se muestra a continuación. Tiene tres capturas:
+ - `funcName` captura el nombre de la función y ejecuta un predicado para verificar su nombre.
  - `arg` captura el nombre de los argumentos.
- - `func` captura la llamada de función con todos los argumentos. Esto se utiliza para informar de la infracción en el código.
+ - `func` captura la llamada a la función con todos los argumentos. Esto se utiliza para reportar la infracción en el código.
 
 ```
 (call
@@ -56,13 +54,11 @@ A continuación se muestra la consulta tree-sitter. Tiene tres capturas:
 )@func
 ```
 
-### Paso 2.3: Escribir el código de la regla JavaScript 
+### Paso 2.3: Escriba el código de la regla en JavaScript {#step-23-write-javascript-rule-code}
 
-Escribe el código JavaScript para informar de la infracción. El código primero obtiene las capturas (`func` y `funcName`) y luego comprueba si el nombre de la función es diferente de `foo` y realiza una devolución, si es verdadero. Por último, informa de una infracción.
+Escriba el código de JavaScript para reportar la infracción. El código primero obtiene las capturas (`func` y `funcName`), luego verifica si el nombre de la función es diferente de `foo` y, de ser así, termina su ejecución. Por último, reporta una infracción.
 
-Ten en cuenta que los argumentos 6 y 7 de la función `buildError` son la gravedad y la categoría.
-Admitimos las siguientes gravedades: `ERROR`, `WARNING`, `NOTICE` y `INFO`.
-Admitimos las siguientes categorías: `BEST_PRACTICES`, `CODE_STYLE`, `ERROR_PRONE`, `PERFORMANCE` y `SECURITY`.
+La infracción utiliza la gravedad y la categoría establecidas en la regla, por lo que `buildError` no las toma como argumentos.
 
 ```javascript
 function visit(query, filename, code) {
@@ -84,9 +80,7 @@ function visit(query, filename, code) {
     buildError(
       func.start.line, func.start.col,
       func.end.line, func.end.col,
-      "do not use bar as argument",
-      "WARNING",
-      "BEST_PRACTICES"
+      "do not use bar as argument"
     )
   )
 }
@@ -96,20 +90,24 @@ function visit(query, filename, code) {
 {{< img src="/security/code_security/custom_rule_tutorial_rule_created.png" alt="Regla creada" style="width:100%;" >}}
 
 
-## Paso 3: Utilizar la regla
+## Paso 3: Use la regla {#step-3-use-the-rule}
 
-Para utilizar la regla, realiza una de las siguientes acciones:
- - Crea un archivo `static-analysis.datadog.yaml` en la raíz de tu repositorio con el conjunto de reglas.
- - Añade la regla en [tus parámetros][3] para una configuración en toda la organización o a nivel de repositorio.
+Para usar la regla, realice una de las siguientes acciones:
+ - Cree un archivo `code-security.datadog.yaml` en la raíz de su repositorio con el conjunto de reglas.
+ - Agregue la regla en [su configuración][3], ya sea a nivel de toda la organización o del repositorio.
 
-Una configuración válida para utilizar este conjunto de reglas (y ningún otro conjunto de reglas) se ve así:
+
+Una configuración válida para usar este conjunto de reglas (y ningún otro conjunto de reglas) es la siguiente. Esta configuración deshabilita intencionalmente todos los conjuntos de reglas predeterminados, incluidos los conjuntos de reglas SAST nativos de IA:
 
 ```yaml
-rulesets:
-  - tutorial
+schema-version: v1.0
+sast:
+  use-default-rulesets: false
+  use-rulesets:
+    - tutorial
 ```
 
-{{< img src="/security/code_security/custom_rule_tutorial_configuration.png" alt="Configuración con reglas personalizadas" style="width:100%;" >}}
+{{< img src="/security/code_security/custom_rule_tutorial_configuration2.png" alt="Configuración con regla personalizada" style="width:100%;" >}}
 
 [1]: https://app.datadoghq.com/ci/code-analysis/static-analysis/custom-rulesets
 [2]: https://tree-sitter.github.io/tree-sitter/using-parsers/queries/index.html

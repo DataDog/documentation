@@ -92,13 +92,12 @@ Enable automatic integrations so the Datadog SDK sends every supported model cal
 
    For other loading options, see [tracing setup for your language][5].
 
-**What's next?** [Create a retention filter for AI Guard spans][6], optionally [limit access to AI Guard spans][7], then [verify the setup][8].
+**What's next?** Optionally [limit access to AI Guard spans][7], then [verify the setup][8].
 
 [1]: /security/ai_guard/setup/sdk/
 [2]: /security/ai_guard/setup/manual_integrations/
 [3]: /security/ai_guard/setup/#prerequisites
 [4]: /security/ai_guard/setup/#create-keys
 [5]: /tracing/trace_collection/
-[6]: /security/ai_guard/setup/#retention-filter
 [7]: /security/ai_guard/setup/#limit-access
 [8]: /security/ai_guard/setup/#verify

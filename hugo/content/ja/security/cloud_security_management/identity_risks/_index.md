@@ -4,97 +4,99 @@ aliases:
 further_reading:
 - link: /security/cloud_security_management/
   tag: ドキュメント
-  text: Cloud Security について
+  text: Cloud Security の詳細
 - link: /security/cloud_security_management/setup
   tag: ドキュメント
   text: Cloud Security のセットアップ
 - link: https://www.datadoghq.com/blog/datadog-ciem/
   tag: ブログ
-  text: Datadog CIEM を使用してアイデンティティリスクを特定して修復する
+  text: Datadog CIEM による ID リスクの特定と修復
 - link: /integrations/jira/
   tag: ドキュメント
-  text: Jira インテグレーションについて詳しく知る
+  text: Jira インテグレーションの詳細
 - link: /actions/workflows/
   tag: ドキュメント
-  text: Workflow Automation について詳しく知る
+  text: Workflow Automation の詳細
 - link: https://www.datadoghq.com/blog/datadog-ciem-aws-iam-access-analyzer/
   tag: ブログ
-  text: Datadog CIEM と AWS IAM Access Analyzer を使用して、AWS における権限のギャップを特定して修復する
+  text: Datadog CIEM と AWS IAM Access Analyzer による AWS の権限ギャップの特定と修復
 - link: https://www.datadoghq.com/blog/detect-cross-account-risks-aws/
   tag: ブログ
-  text: Datadog を使用して AWS におけるクロスアカウントアクセスのリスクを検知する
-title: Cloud Security アイデンティティリスク
+  text: Datadog による AWS のクロスアカウントアクセスリスクの検出
+title: Cloud Security Identity Risks
 ---
-Cloud Security アイデンティティリスクは、クラウド全体の権限リスクを軽減するのに役立つ CIEM (Cloud Infrastructure Entitlement Management) 製品です。クラウドインフラストラクチャーを継続的にスキャンし、残存する管理者権限、権限昇格、権限のギャップ、大きな影響範囲、クロスアカウントアクセスなどの問題を検出します。また、アイデンティティリスクを継続的かつ未然に解決できるため、IAM ベースの攻撃からクラウドインフラストラクチャーを保護するために役立ちます。迅速に修復できるように、[縮小ポリシー](#remediate-identity-risks)、[Workflow Automation][3] ベースの修復、クラウドコンソールへのディープリンクが提案されます。
+Cloud Security Identity Risks は、クラウド環境全体で権限リスクを軽減するのに役立つクラウドインフラストラクチャ権限管理(CIEM)製品です。クラウドインフラストラクチャを継続的にスキャンし、残存する管理者権限、権限昇格、権限のギャップ、大きな影響範囲、クロスアカウントアクセスなどの問題を検出します。また、IAM ベースの攻撃からクラウドインフラストラクチャを保護するために、ID リスクを継続的にプロアクティブに解決できるようにします。修復を迅速化するために、[権限を縮小したポリシー](#remediate-identity-risks)、[Workflow Automation][3] を使用した修復方法、クラウドコンソールへのディープリンクを提案します。
 
-<div class="alert alert-info">Cloud Security アイデンティティリスクは、AWS、Azure、および GCP で利用可能です。</div>
+<div class="alert alert-info">Cloud Security Identity Risks は、AWS、Azure、および GCP で利用可能です。</div>
 
-## アイデンティティリスクを確認する {#review-identity-risks}
+Identity Risks は、[クラウドインテグレーション][5] を使用して、クラウドの ID および権限データを収集します。エージェントレススキャンや Unified Datadog Agent は使用しません。データ収集方法の比較については、[Cloud Security Coverage and Data Collection Methods][6] を参照します。
 
-Cloud Security アイデンティティリスクでは、ユーザー、ロール、グループ、ポリシー、EC2 インスタンス、Lambda 関数が検出されます。組織のアクティブなアイデンティティリスクは、[アイデンティティリスクの検出結果ページ][1]で確認してください。
-- クエリ検索バーまたはファセットパネルを使用して、特定の種類のアイデンティティリスクをフィルタリングします。
-- [{{< ui >}}Group by{{< /ui >}}] (グループ化) の隣にある [{{< ui >}}Identity Risks{{< /ui >}}] (アイデンティティリスク)、[{{< ui >}}Resources{{< /ui >}}] (リソース)、または [{{< ui >}}Teams{{< /ui >}}] (チーム) を選択してアイデンティティリスクをグループ化 (または [{{< ui >}}None{{< /ui >}}] (なし) を選択してアイデンティティリスクを個別に表示) すると、それに応じて修復作業の優先順位を付けることができます。
-- [{{< ui >}}Views{{< /ui >}}] (ビュー) にカーソルを合わせ、既存のビューを選択して適用するか、[{{< ui >}}Save as new view{{< /ui >}}] (新規ビューとして保存) をクリックして、後でエクスプローラーの設定を再利用できるようにします。
-- アイデンティティリスクを 1 つ選択して影響を受けるリソースを最大 5 つ表示するか、[{{< ui >}}View All{{< /ui >}}] (すべて表示) をクリックしてすべて表示します。リソースを選択すると、サイドパネルで詳細を確認できます。
+## ID リスクの確認 {#review-identity-risks}
 
-{{< img src="security/identity_risks/identity_risks_explorer_6.png" alt="Cloud Security アイデンティティリスクの検出結果ページ" width="100%">}}
+Cloud Security Identity Risk の検出対象には、ユーザー、ロール、グループ、ポリシー、EC2 インスタンス、Lambda 関数が含まれます。[Identity Risks Findings page][1] で、組織のアクティブな ID リスクを確認します。
+- クエリ検索バーまたはファセットパネルを使用して、特定の種類の ID リスクをフィルタリングします。
+- {{< ui >}}Group by{{< /ui >}} の横で、ID リスクを {{< ui >}}Identity Risks{{< /ui >}}、{{< ui >}}Resources{{< /ui >}}、または {{< ui >}}Teams{{< /ui >}} でグループ化するか、{{< ui >}}None{{< /ui >}} を選択して ID リスクを個別に表示し、修復作業の優先順位を決めます。
+- {{< ui >}}Views{{< /ui >}} にカーソルを合わせて既存のビューを選択して適用するか、{{< ui >}}Save as new view{{< /ui >}} をクリックしてエクスプローラーの設定を今後も使用できるようにします。
+- ID リスクを選択して影響を受けるリソースを最大 5 つ表示するか、{{< ui >}}View All{{< /ui >}} をクリックしてすべて表示します。追加の詳細をサイドパネルで表示するには、リソースを選択します。
 
-## アイデンティティリスクを修復する {#remediate-identity-risks}
+{{< img src="security/identity_risks/identity_risks_explorer_6.png" alt="Cloud Security Identity Risks Findings ページ" width="100%">}}
 
-詳細な分析情報と修復のヘルプについては、[{{< ui >}}Remediation{{< /ui >}}] (修復) タブをクリックしてください。次の例では、[{{< ui >}}Remediation{{< /ui >}}] タブにプロビジョニングされた権限の使用状況が表示されています。
+## ID リスクの修復{#remediate-identity-risks}
 
-{{< img src="security/identity_risks/side_panel_remediation_tab_1.png" alt="アイデンティティリスクのサイドパネルにある [Remediation] タブに、プロビジョニングされた権限の使用状況が表示されています。" width="100%">}}
+詳細な分析情報と修復方法を確認するには、{{< ui >}}Remediation{{< /ui >}} タブをクリックします。次の例では、{{< ui >}}Remediation{{< /ui >}} タブにプロビジョニングされた権限の使用状況が表示されます。
 
-- アイデンティティリスクを修復するには、以下のようにします。
-  - [{{< ui >}}Fix in \<cloud provider\>{{< /ui >}}] (<クラウドプロバイダー> で修復) をクリックして、クラウドプロバイダーコンソールで直接リソースを更新します。
-  - [Workflow Automation][3] を使用して、アイデンティティリスクの自動ワークフローを作成する (人の介入の有無を問わない)
-  - サポートされている Terraform リソースの場合:
-    - アイデンティティリスクが存在するファイルと行を特定し、コードの所有者を特定します。
-    - 根本的な誤構成を修正するコード変更を含むプルリクエストを GitHub で生成します。
-- Jira の課題を作成してチームに割り当てるには、[{{< ui >}}Add Jira issue{{< /ui >}}] (Jira の課題を追加) をクリックします。詳細については、[チケットインテグレーション][2]を参照してください。
-- 実際の使用状況に基づき提案される縮小ポリシーを表示するには、[{{< ui >}}View Suggested Policy{{< /ui >}}] (提案されたポリシーを表示) をクリックします。続けて、[{{< ui >}}Edit Policy in \<cloud provider\>{{< /ui >}}] (<クラウドプロバイダー> でポリシーを編集) をクリックして提案された変更を適用できます。
+{{< img src="security/identity_risks/side_panel_remediation_tab_1.png" alt="ID リスクのサイドパネルにある [Remediation](修復) タブに、プロビジョニングされた権限の使用状況が表示されます" width="100%">}}
 
-  {{< img src="security/identity_risks/downsized_policy_3.png" alt="[Suggested downsized policy] (提案される縮小ポリシー) ダイアログでポリシーの縮小に関する提案を確認する" width="100%">}}
+- ID リスクを修復するには、次の操作を行います: 
+  - {{< ui >}}Fix in \<cloud provider\>{{< /ui >}} をクリックして、クラウドプロバイダーのコンソールでリソースを直接更新します。
+  - [Workflow Automation][3] を使用して、ID リスクに対する自動化ワークフローを作成します(人の介入の有無は問いません)。
+  - サポートされている Terraform リソースの場合: 
+    - ID リスクが存在するファイルと行を特定し、コード所有者を特定します。
+    - 根本的な設定ミスを修正するコード変更を含むプルリクエストを GitHub で作成します。
+- Jira 課題を作成してチームに割り当てるには、{{< ui >}}Add Jira issue{{< /ui >}} をクリックします。詳細については、[Ticketing Integrations][2] を参照します。
+- 実際の使用状況に基づいた推奨される縮小ポリシーを表示するには、{{< ui >}}View Suggested Policy{{< /ui >}} をクリックします。次に、{{< ui >}}Edit Policy in \<cloud provider\>{{< /ui >}} をクリックして、提案された変更を適用します: 
 
-## リスクのあるリソースアクセスを可視化する {#gain-visibility-into-at-risk-resource-access}
+  {{< img src="security/identity_risks/downsized_policy_3.png" alt="[Suggested downsized policy](推奨される縮小ポリシー) ダイアログに表示された、ポリシーの権限を縮小するための提案" width="100%">}}
 
-誤構成、アイデンティティリスク、セキュリティ受信トレイでは、[{{< ui >}}Access Insights{{< /ui >}}] (アクセスインサイト) タブをクリックして以下を確認できます。
-- 使用しているすべてのアカウントについて、リソースがアクセスできるエンティティ
-- リソースに直接的または間接的にアクセスできるプリンシパル
+## リスクのあるリソースアクセスの可視化 {#gain-visibility-into-at-risk-resource-access}
 
-この例では、この AWS IAM ユーザーがアクセスできるすべてのアイデンティティが示されています。
+[Misconfigurations](構成ミス)、[Identity Risks]、[Security Inbox] では、{{< ui >}}Access Insights{{< /ui >}} タブをクリックすると、次の情報を確認できます: 
+- リソースが複数のアカウントにわたってアクセスできるエンティティ
+- どのプリンシパルがリソースに直接または間接的にアクセスできるか
 
-{{< img src="security/csm/access_insights_3.png" alt="大きな権限ギャップがある AWS IAM ユーザーのリストが表示されている [Access Insights] パネル" width="100%">}}
+この例は、この AWS IAM ユーザーがアクセスできるすべてのアイデンティティを示しています: 
 
-[{{< ui >}}What can this resource access?{{< /ui >}}] (このリソースは何にアクセスできるか) セクションでは、次のことができます。
-- 各エンティティに関連付けられたアカウントと、アクセスタイプに関する詳細を確認します。
-- エンティティを検索するか、エンティティタイプまたはアカウントでフィルタリングします。
-- 除外されたポリシーのリストを表示します。
-- [{{< ui >}}All{{< /ui >}}] (すべて)、[{{< ui >}}Direct Access{{< /ui >}}] (直接アクセス)、および [{{< ui >}}Indirect Access{{< /ui >}}] (間接アクセス) タブを使用して、テーブルに表示するエンティティをフィルタリングします。
-- エンティティの横にある [{{< ui >}}Actions{{< /ui >}}] (アクション) ドロップダウンをクリックして、Resource Catalog で表示するか、AWS IAM コンソールでその構成を更新します。
+{{< img src="security/csm/access_insights_3.png" alt="権限ギャップが大きい AWS IAM ユーザーのリストを表示する [Access Insights](アクセスインサイト) パネル" width="100%">}}
 
-[{{< ui >}}Who can access this resource?{{< /ui >}}] (誰がこのリソースにアクセスできるか) セクションでは、次のことができます。
-- [{{< ui >}}Risks{{< /ui >}}] (リスク) 列で各プリンシパルに関連付けられたリスクを確認できます。また、プリンシパルがリソースにアクセスする際に使用する [{{< ui >}}Path{{< /ui >}}] (パス) のタイプ (直接または間接) も確認できます。
-- 名前、タイプ、パブリックアクセス可能性、または管理アクセス権でプリンシパルをフィルタリングします。
-- [{{< ui >}}All{{< /ui >}}]、[{{< ui >}}Direct Access{{< /ui >}}]、および [{{< ui >}}Indirect Access{{< /ui >}}] タブを使用して、テーブルに表示するプリンシパルをフィルタリングします。
-- プリンシパルの横にある [{{< ui >}}Actions{{< /ui >}}] ドロップダウンをクリックして、Resource Catalog で表示するか、AWS IAM コンソールでその構成を更新します。
+{{< ui >}}What can this resource access?{{< /ui >}} セクションでは、次の操作ができます: 
+- 各エンティティに関連付けられたアカウントと、アクセスタイプに関する詳細を確認する
+- エンティティを検索するか、エンティティタイプまたはアカウントでフィルタリングする
+- 除外されたポリシーのリストを表示する
+- {{< ui >}}All{{< /ui >}}、{{< ui >}}Direct Access{{< /ui >}}、{{< ui >}}Indirect Access{{< /ui >}} の各タブを使用して、テーブルに表示するエンティティをフィルタリングする
+- エンティティの横にある {{< ui >}}Actions{{< /ui >}} ドロップダウンをクリックして、Resource Catalog で表示するか、AWS IAM コンソールでその構成を更新する
+
+{{< ui >}}Who can access this resource?{{< /ui >}} セクションでは、次の操作ができます: 
+- {{< ui >}}Risks{{< /ui >}} 列で各プリンシパルに関連付けられたリスクを確認するほか、プリンシパルがリソースにアクセスするために実行できる {{< ui >}}Path{{< /ui >}} のタイプ(直接または間接)を確認する
+- 名前、タイプ、公開アクセスの可否、または管理者アクセス権でプリンシパルをフィルタリングする
+- {{< ui >}}All{{< /ui >}}、{{< ui >}}Direct Access{{< /ui >}}、{{< ui >}}Indirect Access{{< /ui >}} の各タブを使用して、テーブルに表示するプリンシパルをフィルタリングする
+- プリンシパルの横にある {{< ui >}}Actions{{< /ui >}} ドロップダウンをクリックして、Resource Catalog で表示するか、AWS IAM コンソールでその構成を更新する
 
 
-## AWS IAM Access Analyzer とのインテグレーション {#aws-iam-access-analyzer-integration}
+## AWS IAM Access Analyzer との連携 {#aws-iam-access-analyzer-integration}
 
-Datadog CIEM は [AWS IAM Access Analyzer][4] とのインテグレーションにより、Access Analyzer の使用されていないアクセス権の検出結果を使用して、縮小ポリシーを提案し、権限ギャップの検知を強化します。
+Datadog CIEM は [AWS IAM Access Analyzer][4] と連携し、Access Analyzer による未使用アクセスの検出結果を使用して、権限を縮小したポリシーを推奨し、権限ギャップの検出を強化します。
 
-このインテグレーションを使用して、Datadog の通常の権限ギャップ検出期間 (90 日間) より期間を長くすることもできます。解析期間を長く (180 日や 360 日など) するように Access Analyzer を構成して、アイデンティティリスクでこの長い期間の検出結果を表示できます。
+この連携により、通常は 90 日間を対象とする Datadog の権限ギャップ検出の対象期間を延長することもできます。Access Analyzer でより長い期間(たとえば 180 日または 360 日)を分析するよう設定し、その期間の検出結果を Identity Risks で確認できます。
 
 <div class="alert alert-info">
-AWS IAM Access Analyzer を初めて有効にする場合は、次の点に注意してください。
+AWS IAM Access Analyzer を初めて有効にする場合: 
   <ul>
-    <li>使用に伴い、追加の AWS コストが発生します。</li>
-    <li>AWS IAM Access Analyzer のインサイトが Datadog で利用可能になるまでには、最大 2 時間かかることがあります。</li>
+    <li>使用すると、AWS の追加料金が発生します。</li>
+    <li>AWS IAM Access Analyzer のインサイトが Datadog で利用可能になるまで、最大 2 時間かかる場合があります。</li>
   </ul>
 </div>
 
-## 参考資料{#further-reading}
+## 参考資料 {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
@@ -102,3 +104,5 @@ AWS IAM Access Analyzer を初めて有効にする場合は、次の点に注�
 [2]: /ja/security/ticketing_integrations/?tab=jira
 [3]: /ja/security/cloud_security_management/review_remediate/workflows/
 [4]: /ja/integrations/iam-access-analyzer/
+[5]: /ja/security/cloud_security_management/setup/cloud_integrations/
+[6]: /ja/security/cloud_security_management/setup/coverage_data_collection_methods/

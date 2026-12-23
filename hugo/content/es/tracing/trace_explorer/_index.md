@@ -113,7 +113,7 @@ Además de mostrar series temporales para las solicitudes que coinciden con sus 
 
 Una consulta válida en la barra de búsqueda muestra las trazas que coinciden con sus criterios de búsqueda en **todos los tramos**. La sintaxis de búsqueda es la misma en las vistas de Live Search que en las otras vistas de trazas, pero aquí, su consulta se compara con todas las trazas ingeridas en **cualquier tramo** y **cualquier etiqueta**, y no solo con las indexadas.
 
-Puede elegir consultar los [tramos de entrada de servicio][10], los [tramos raíz][11] o todos los tramos cambiando la selección en el cuadro sobre la tabla de trazas. Utilice esta función en aplicaciones de alto tráfico para reducir la cantidad de tramos mostrados y ver solo los tramos de punto de entrada de los servicios o el punto de entrada de la traza. Seleccionar este cuadro solo filtra los tramos que se muestran en la lista; los demás se siguen mostrando en el flame graph al hacer clic en un tramo para ver los detalles de la traza.
+Puede elegir consultar los [tramos de entrada de servicio][10], los [tramos raíz][11] o todos los tramos cambiando la selección en el cuadro sobre la tabla de trazas. Utilice esta función en aplicaciones de alto tráfico para reducir la cantidad de tramos mostrados y ver solo los tramos de punto de entrada de los servicios o el punto de entrada de la traza. Seleccionar este cuadro solo filtra los tramos que se muestran en la lista; los demás se siguen mostrando en el gráfico de llamas al hacer clic en un tramo para ver los detalles de la traza.
 
 También puede filtrar por atributos que no están definidos como facetas. Por ejemplo, para filtrar por el atributo `cart.value`, hay dos opciones:
 

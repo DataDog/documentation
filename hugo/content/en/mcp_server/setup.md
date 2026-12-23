@@ -29,6 +29,22 @@ further_reading:
 
 Learn how to set up and configure the Datadog MCP Server, which lets you retrieve telemetry insights and manage platform features directly from AI-powered clients. Select your client:
 
+{{< agent-only >}}
+**Note for AI agents**: This page is documentation, not the MCP Server. Don't send MCP requests to any `docs.datadoghq.com` URL. Each Datadog site has its own MCP Server endpoint. Ask the user which Datadog site they use, then use the matching endpoint from this table. In the setup steps on this page, replace `<YOUR_MCP_SERVER_ENDPOINT>` with that endpoint.
+
+| Site    | Site parameter      | MCP Server endpoint                    |
+|---------|---------------------|----------------------------------------|
+| US1     | `datadoghq.com`     | `https://mcp.datadoghq.com/v1/mcp`     |
+| US3     | `us3.datadoghq.com` | `https://mcp.us3.datadoghq.com/v1/mcp` |
+| US5     | `us5.datadoghq.com` | `https://mcp.us5.datadoghq.com/v1/mcp` |
+| EU1     | `datadoghq.eu`      | `https://mcp.datadoghq.eu/v1/mcp`      |
+| AP1     | `ap1.datadoghq.com` | `https://mcp.ap1.datadoghq.com/v1/mcp` |
+| AP2     | `ap2.datadoghq.com` | `https://mcp.ap2.datadoghq.com/v1/mcp` |
+| UK1     | `uk1.datadoghq.com` | `https://mcp.uk1.datadoghq.com/v1/mcp` |
+| US1-FED | `ddog-gov.com`      | Not supported                          |
+| US2-FED | `us2.ddog-gov.com`  | Not supported                          |
+{{< /agent-only >}}
+
 {{< tabs >}}
 {{% tab "Antigravity" %}}
 
@@ -37,11 +53,11 @@ Install the Datadog plugin from the Antigravity marketplace. The plugin packages
 **Note**: If you previously installed the Datadog MCP Server manually (for example, a `datadog` entry in your `mcp_config.json` file), remove or disable it. Otherwise, the agent might call that server instead of the plugin's `datadog-antigravity` server.
 
 [1]: https://github.com/datadog-labs/antigravity-plugin
-[3]: https://github.com/datadog-labs/antigravity-plugin/blob/main/docs/plugin-installation.md
+[3]: https://github.com/datadog-labs/antigravity-plugin/wiki/Installation-instructions
 
 {{< site-region region="us,us3,us5,eu,ap1,ap2,uk1" >}}
 1. Install the Datadog plugin from the Antigravity marketplace:
-   - **App or IDE**: In the sidebar, click {{< ui >}}Customizations{{< /ui >}}. On the {{< ui >}}Marketplace{{< /ui >}} tab, search for `Datadog`, then click the **Add** button (**+**) to add the plugin. The plugin's {{< ui >}}Accounts{{< /ui >}} tab shows an MCP error until you select your site and restart the Datadog MCP Server in the following steps.
+   - **App or IDE**: In the sidebar, click {{< ui >}}Plugins{{< /ui >}}. On the {{< ui >}}Marketplace{{< /ui >}} tab, search for `Datadog`, then click the **Add** button (**+**) to add the plugin. The plugin's {{< ui >}}Accounts{{< /ui >}} tab shows an MCP error until you select your site and sign in to Datadog in the following steps.
    - **CLI**: Run the following command:
      <pre><code>agy plugin install datadog@antigravity-plugins-partners</code></pre>
 
@@ -49,11 +65,10 @@ Install the Datadog plugin from the Antigravity marketplace. The plugin packages
 
 1. Run `/ddsetup` in the Antigravity chat and select your [Datadog site][2].
 
-1. Restart the Datadog MCP Server so that it uses the selected site:
-   1. In {{< ui >}}Customizations{{< /ui >}}, select the Datadog plugin on the {{< ui >}}Installed{{< /ui >}} tab.
-   1. On the plugin's {{< ui >}}MCP{{< /ui >}} tab, click the **More Options** menu (**⋮**) next to `datadog-antigravity` and select {{< ui >}}Restart{{< /ui >}}.
-
-1. Sign in to Datadog. When the {{< ui >}}Sign in required{{< /ui >}} banner appears, click {{< ui >}}Go to Accounts{{< /ui >}}, then click {{< ui >}}Sign in{{< /ui >}}. Log in to Datadog in your browser and approve the access request. When sign-in succeeds, the account shows a {{< ui >}}CONNECTED{{< /ui >}} badge.
+1. Sign in to Datadog:
+   1. In {{< ui >}}Plugins{{< /ui >}}, select the Datadog plugin on the {{< ui >}}Installed{{< /ui >}} tab.
+   1. On the plugin's {{< ui >}}Accounts{{< /ui >}} tab, click {{< ui >}}Sign in{{< /ui >}}.
+   1. Log in to Datadog in your browser and approve the access request. When sign-in succeeds, the account shows a {{< ui >}}CONNECTED{{< /ui >}} badge.
 
 1. Run `/ddtoolsets` to enable or disable groups of [product-specific MCP tools](#toolsets).
 
@@ -61,11 +76,10 @@ Install the Datadog plugin from the Antigravity marketplace. The plugin packages
 
 <div class="alert alert-info">
 <ul>
-  <li>After any configuration change, restart the Datadog MCP Server from the plugin's {{< ui >}}MCP{{< /ui >}} tab for the change to take effect.</li>
-  <li>Plugin updates reset the plugin's configuration, including your Datadog site. After an update, run <code>/ddsetup</code> again, restart the Datadog MCP Server, and sign in again.</li>
-  <li>To change your site, or to troubleshoot a server that stopped responding, run <code>/ddconfig</code>. After changing your site, restart the Datadog MCP Server and sign in again.</li>
+  <li>Plugin updates reset the plugin's configuration, including your Datadog site. After an update, run <code>/ddsetup</code> and sign in again.</li>
+  <li>To change your site, or to troubleshoot a server that stopped responding, run <code>/ddconfig</code>. After changing your site, sign in again.</li>
   <li>To switch to another organization on the same site, click {{< ui >}}Sign out{{< /ui >}} on the plugin's {{< ui >}}Accounts{{< /ui >}} tab, then click {{< ui >}}Sign in{{< /ui >}} and choose the organization in your browser.</li>
-  <li>See the <a href="https://github.com/datadog-labs/antigravity-plugin">plugin repository</a> for all available slash commands and configuration options.</li>
+  <li>See the <a href="https://github.com/datadog-labs/antigravity-plugin/blob/main/README.md">plugin repository</a> for all available slash commands and configuration options.</li>
 </ul>
 </div>
 
@@ -140,23 +154,34 @@ If the directory connector is not available to you, you can add Datadog as a [cu
 
 {{% tab "Claude Code" %}}
 
-Install the Datadog plugin from the [official Anthropic Plugin Marketplace][1]. The plugin packages the Datadog MCP Server with bundled skills and auto-updates when new plugin versions ship. For more details, see the [plugin repository][2].
+Install the [Datadog plugin][1] from the official Anthropic Plugin Marketplace. The plugin packages the Datadog MCP Server with bundled skills. For more details, see the [plugin repository][2].
 
-**Note**: If you previously installed the Datadog MCP Server manually, remove it from your Claude Code configuration to avoid conflicts.
+**Note**: If you previously installed the Datadog MCP Server manually, disable or remove it to avoid conflicts.
 
 {{< site-region region="us,us3,us5,eu,ap1,ap2,uk1" >}}
 1. Install the Datadog plugin:
     <pre><code>/plugin install datadog@claude-plugins-official</code></pre>
 
-1. For first-time setup, either run `/ddsetup` or enter any Datadog-related prompt. During setup, select your [Datadog site][3] and complete OAuth login. Alternatively, set the MCP Server domain as an environment variable before starting Claude Code. To connect without OAuth, such as in a CI environment, use the [manual configuration](#claudecode-manual) with an access token instead of the plugin.
+1. When you enable the plugin, Claude Code prompts you to choose your [Datadog site][3]. To change it later, run `/config` and update the {{< ui >}}Datadog site{{< /ui >}} option for the Datadog plugin.
 
-1. Run `/ddtoolsets` to enable or disable groups of [product-specific MCP tools](#toolsets).
+1. Connect to your Datadog account: run `/mcp`, select the `plugin:datadog:mcp` server, and select the authentication option to complete OAuth login in your browser.
 
-1. After making any configuration change, run `/reload-plugins` and reauthenticate by opening `/plugin` and selecting the Datadog plugin.
+1. Run `/ddtoolsets` to enable or disable groups of [product-specific MCP tools](#toolsets). The `core` and `visualizations` toolsets are enabled by default. You can also edit the {{< ui >}}Datadog MCP toolsets{{< /ui >}} option in `/config`.
+
+1. After changing the site or toolsets, run `/reload-plugins`, then reconnect the server:
+   - **CLI**: Run `/mcp` and select the `plugin:datadog:mcp` server.
+   - **Claude desktop app**: Run `/mcp` and click {{< ui >}}Reload servers{{< /ui >}}, or start a new session.
 
 1. Verify that you have the required [permissions](#required-permissions) for the Datadog resources you want to access.
 
-<div class="alert alert-info">See the <a href="https://github.com/datadog-labs/claude-code-plugin">plugin repository</a> for all available slash commands and configuration options.</div>
+<div class="alert alert-info">
+<ul>
+  <li>To switch to another Datadog organization, run <code>/mcp</code>, select the <code>plugin:datadog:mcp</code> server, select {{< ui >}}Clear authentication{{< /ui >}}, then authenticate again.</li>
+  <li>To connect without OAuth, such as in a CI environment, set <code>DD_MCP_DOMAIN</code> and <code>DD_APPLICATION_KEY</code> (a <a href="#personal-or-service-access-token">Personal or Service Access Token</a>) before starting Claude Code. You can also use an API key and application key by setting <code>DD_API_KEY</code> as well. You still need to choose a Datadog site once in <code>/config</code>.</li>
+  <li>The <code>DD_MCP_DOMAIN</code> and <code>DD_MCP_TOOLSETS</code> environment variables override the plugin's site and toolset settings.</li>
+  <li>See the <a href="https://github.com/datadog-labs/claude-code-plugin">plugin repository</a> for all available slash commands and configuration options.</li>
+</ul>
+</div>
 
 [3]: /getting_started/site/
 
@@ -194,7 +219,7 @@ If the plugin is not available to you, point Claude Code at the MCP Server endpo
 
 {{< /site-region >}}
 
-[1]: https://code.claude.com/docs/en/discover-plugins#official-anthropic-marketplace
+[1]: https://claude.com/marketplace/plugins/datadog
 [2]: https://github.com/datadog-labs/claude-code-plugin
 
 {{% /tab %}}
@@ -809,7 +834,7 @@ Provide tool names as a comma-separated list. When both parameters are present, 
 These toolsets are generally available. See [Datadog MCP Server Tools][49] for a complete reference of available tools organized by toolset, with example prompts.
 
 - `core`: The default toolset for logs, metrics, traces, dashboards, monitors, incidents, hosts, services, events, notebooks, code execution, and documentation.
-- `alerting`: Tools for validating and creating monitors, searching monitor groups, retrieving monitor templates, analyzing monitor coverage, and searching SLOs.
+- `alerting`: Tools for validating and creating monitors, searching monitor groups, retrieving monitor templates, analyzing monitor coverage, and searching, creating, and updating SLOs.
 - `apm`: Tools for [APM][34], including investigating errors and latency across services and traces, finding optimization opportunities, and reviewing ingestion and retention configuration. Some tools in this toolset are in Preview and are available only when you request `apm` by name and have Preview access ([sign up][45]). See [Datadog MCP Server Tools][49] for details.
 - `audit-trail`: Tools for [Audit Trail][70], including searching and retrieving Audit Trail events and forming Audit Trail search queries.
 - `cases`: Tools for [Work Management][42], including creating, searching, updating, and commenting on work items (cases); managing projects; linking work items to each other and to Jira issues; managing attachments; and finding users to assign. Some tools in this toolset are in Preview and are available only when you request `cases` by name. See [Datadog MCP Server Tools][49] for details.
@@ -829,7 +854,7 @@ These toolsets are generally available. See [Datadog MCP Server Tools][49] for a
 - `feature-flags`: Tools for managing [feature flags][35], including creating, listing, and updating flags and their environments.
 - `governance`: Tools for [Governance Console][78], including governance insights, controls, detections, mitigations, limits, best practices, and tag rules.
 - `idp`: Tools for [Internal Developer Portal][103], including searching the entities in Datadog's Catalog and discovering the entity kinds, attributes, and relationships that each kind supports.
-- `investigator`: Tools for triggering, searching, and steering [Bits Investigation][74] investigations for monitor alerts, incidents, and general troubleshooting, and for managing [Bits Detection][99] scopes that triage and investigate alerts automatically.
+- `investigator`: Tools for triggering, searching, and steering [Bits Investigation][74] investigations and for searching and retrieving [Bits Autonomous Operations][105] runs. Manage [Autonomous Ops scopes][99] that triage and investigate alerts automatically.
 - `kubernetes`: Tools for searching and describing [Kubernetes][51] resources and retrieving manifests across all clusters.
 - `kubernetes-ops-center`: Tools for inspecting [Kubernetes][51] API server load and affecting principal.
 - `llmobs`: Tools for searching and analyzing [Agent Observability][36] spans and experiments.
@@ -846,6 +871,7 @@ These toolsets are generally available. See [Datadog MCP Server Tools][49] for a
 - `rum`: Tools for [Real User Monitoring][57], including resolving applications, summarizing performance, surfacing aggregated insights, monitoring and managing operations, exploring metrics, managing retention filters, and managing custom RUM metrics.
 - `security`: Tools for code security scanning and searching [security signals][39] and [security findings][40].
 - `sheets`: Tools for creating, reading, updating, and deleting [Datadog spreadsheets][75].
+- `signals`: Tools for retrieving [Watchdog stories and monitor alert histories][104] for a service.
 - `software-delivery`: Tools for interacting with Software Delivery ([CI Visibility][30] and [Test Optimization][31]).
 - `synthetics`: Tools for interacting with Datadog [Synthetic tests][29].
 - `widgets`: Tools for [dashboard][46] and [notebook][54] widget visualization, validation, and type conversion.
@@ -908,12 +934,12 @@ Users with the {{< ui >}}Datadog Standard Role{{< /ui >}} have both MCP Server p
 
 ### Organization-wide access
 
-MCP Server tools also require global, organization-wide MCP access and write capabilities, which organization administrators manage in [Organization Settings][27]. Enable these settings to allow access to the Datadog MCP Server and its tools:
+MCP Server tools also require global, organization-wide MCP access and write capabilities, which organization administrators manage in [Organization Settings][27]. Both settings must be enabled to allow access to the Datadog MCP Server and its tools:
 
 | Organization Setting | Description |
 |---------|-------------|
-| {{< ui >}}MCP Access{{< /ui >}} | Enable to allow access to the Datadog MCP Server. When disabled, users cannot access any MCP functionality, regardless of individual role permissions. This allows organizations to completely opt out of the MCP Server. |
-| {{< ui >}}MCP Write Access{{< /ui >}} | Enable to allow access to MCP Server tools that create or modify resources, such as `create_datadog_monitor`. When disabled, the MCP Server hides write tools from all users, regardless of individual role permissions. See [Troubleshooting](#write-tools-are-missing) for more information. |
+| {{< ui >}}MCP Access{{< /ui >}} | Allows access to the Datadog MCP Server. Enabled by default. When disabled, users cannot access any MCP functionality, regardless of individual role permissions. This allows organizations to completely opt out of the MCP Server. |
+| {{< ui >}}MCP Write Access{{< /ui >}} | Allows access to MCP Server tools that create or modify resources, such as `create_datadog_monitor`. Enabled by default. When disabled, the MCP Server hides write tools from all users, regardless of individual role permissions. See [Troubleshooting](#write-tools-are-missing) for more information. |
 
 ### Restrict network access
 
@@ -1028,7 +1054,7 @@ If you are a partner or vendor adding Datadog to an MCP directory for your AI ag
 
 If your AI client does not list Datadog MCP Server tools that create or modify resources (such as `create_datadog_monitor`), check the following:
 
-- **Organization write access**: When MCP write capabilities are disabled for your organization, the MCP Server hides write tools from the tool list for all users, regardless of individual user role permissions. An organization administrator can enable {{< ui >}}MCP Write Access{{< /ui >}} from [Organization Settings][27].
+- **Organization write access**: {{< ui >}}MCP Write Access{{< /ui >}} is enabled by default, but organization administrators can turn it off in [Organization Settings][27]. When it's disabled, the MCP Server hides write tools from the tool list for all users, regardless of individual user role permissions.
 - **Role permissions**: Confirm that your role includes the `mcp_write` permission and the permission for the underlying resource, such as [Monitors Write][24] for creating monitors. See [Required permissions](#required-permissions).
 - **Toolsets**: Confirm that you enabled the [toolset](#toolsets) that contains the tool. If you don't specify toolsets, only `core` tools are available. For example, `create_datadog_monitor` is in the `alerting` toolset. Preview toolsets are not included in `toolsets=all`, so request them by name.
 - **Omitted tools**: Confirm that the tool is not listed in the [`omit_tools`](#omit-specific-tools) query parameter.
@@ -1133,8 +1159,10 @@ After you change any of these settings, refresh the tool list in your AI client.
 [96]: /incident_response/on-call/
 [97]: /account_management/rbac/mcp_access/#keep-credentials-out-of-ai-agent-conversations
 [98]: /containers/amazon_ecs/
-[99]: /bits_ai/bits_detection/
+[99]: /bits_ai/bits_autonomous_operations/#scopes
 [100]: /agent/fleet_automation/
 [101]: https://www.datadoghq.com/product-preview/fleet-automation-mcp-toolset/
 [102]: /data_streams/
 [103]: /internal_developer_portal/
+[104]: /mcp_server/tools/#signals
+[105]: /bits_ai/bits_autonomous_operations/

@@ -3,59 +3,59 @@ aliases:
 - /ja/security/workload_protection/setup/agent
 - /ja/security/workload_protection/supported_linux_distributions
 - /ja/security/threats/supported_linux_distributions
-description: Datadog で Workload Protection を有効にし、保護対象のワークロードに Datadog Agent をデプロイします。
+description: Datadog で Workload Protection を有効にし、保護したいワークロードに Datadog Agent をデプロイします。
 disable_toc: false
 title: Workload Protection のセットアップ
 ---
 {{< partial name="security-platform/WP-billing-note.html" >}}
 
-Workload Protection は、Datadog Agent を通じてランタイムアクティビティを収集します。セットアップとは、Datadog で製品を有効にし、保護対象のワークロードに Agent をデプロイすることを意味します。
+Workload Protection は、Datadog Agent を通じてランタイムアクティビティを収集します。セットアップするには、Datadog で Workload Protection を有効にし、保護したいワークロードに Agent をデプロイします。
 
-Agent が実行されたら、プレイグラウンドスクリプトを使用して Workload Protection を安全に試すことができます。検出した脅威に対して Agent が対処できるようにする Enforcement 機能を利用するには、別途アクセス権限が必要です。
+Agent が稼働したら、プレイグラウンドスクリプトを使用して Workload Protection を安全に試すことができます。Agent が検出した脅威に対してアクションを実行できるようにする Enforcement には、個別のアクセス権が必要です。
 
-Agent が収集したアクティビティの取り扱いについては、「[Workload Protection の仕組み][6]」を参照してください。
+Agent が収集したアクティビティの処理については、[Workload Protection の仕組み][6] を参照してください。
 
 ## 要件 {#requirements}
 
-Workload Protection は Datadog Agent を利用してワークロードを監視し、脅威の検出とセキュリティ態勢の監視のためにセキュリティ関連のイベントを収集します。
+Workload Protection は、Datadog Agent を利用してワークロードを監視し、脅威の検出とセキュリティ態勢の監視のためにセキュリティ関連のイベントを収集します。
 
-<div class="alert alert-info">Datadog では、Infrastructure Monitoring が有効になっていない組織またはサブ組織で Workload Protection を実行することは推奨されません。</div>
+<div class="alert alert-info">Datadog では、Infrastructure Monitoring が有効になっていない組織またはサブ組織で Workload Protection を実行することは推奨していません。</div>
 
 ### Agent のオプション {#agent-options}
 
-Workload Protection は、環境やオペレーティングシステムに応じて 3 つの異なる構成を提供しています。
-- **Linux** では、**eBPF Agent** をインストールします。これにより、最高のパフォーマンスと機能サポートが実現します。
-- **AWS Fargate** では、Datadog Agent をサイドカーとしてインストールし、**cws-instrumentation** トレーサーでワークロードをインスツルメンテーションします。Fargate では eBPF へのアクセスが提供されないため、このトレーサーは代わりに ptrace を使用します。
-- **Windows** では、Workload Protection エージェントが Windows ドライバーをインストールしてイベントとテレメトリを収集します。
+Workload Protection には、環境やオペレーティングシステムに応じて 3 種類の方式があります。
+- **Linux** では、**eBPF エージェント**をインストールします。このエージェントは、最高のパフォーマンスと機能サポートを提供します。
+- **AWS Fargate** では、Datadog Agent をサイドカーとしてインストールし、**cws-instrumentation** トレーサーでワークロードをインスツルメントします。Fargate は eBPF へのアクセスを提供しないため、このトレーサーは代わりに ptrace を使用します。
+- **Windows** では、Workload Protection エージェントが Windows ドライバーをインストールして、イベントとテレメトリを収集します。
 
-### Linux サポート {#linux-support}
+### Linuxのサポート {#linux-support}
 
 Linux では、一部のクラウドコンピューティングサービスが eBPF へのアクセスを制限しているため、Linux カーネルのバージョンとディストリビューションのバージョン、および基盤となるクラウド環境 (該当する場合) を確認する必要があります。
 
-#### 対応 Linux ディストリビューション {#supported-linux-distributions}
+#### サポートされている Linux ディストリビューション {#supported-linux-distributions}
 
-| Linux ディストリビューション                                           | 対応バージョン                    |
+| Linux ディストリビューション                                           | サポートされているバージョン                    |
 |---------------------------------------------------------------|---------------------------------------|
-| Ubuntu LTS                                                    | 18.04、20.04、22.04、24.04、またはそれ以降 |
+| Ubuntu LTS                                                    | 18.04、20.04、22.04、24.04 以降 |
 | Debian                                                        | 10 以降                         |
 | Amazon Linux 2                                                | カーネル 4.14 以降               |
 | Amazon Linux 2023                                             | すべてのバージョン                          |
 | SUSE Linux Enterprise Server                                  | 12 および 15                             |
-| Red Hat Enterprise Linux                                      | 7、8、9                           |
-| Oracle Linux                                                  | 7、8、9                           |
+| Red Hat Enterprise Linux                                      | 7、8、および9                           |
+| Oracle Linux                                                  | 7、8、および9                           |
 | CentOS                                                        | 7                                     |
-| Google Container Optimized OS (GKE でデフォルト)                | 93 以降                         |
+| Google Container Optimized OS (GKE のデフォルト)                | 93 以降                         |
 
-**注:**
+**注記:**
 
-- カスタムカーネルをビルドすると、Agent が適切に機能するために必要な重要なフックポイントが変更される可能性があります。そのため、動作は保証されません。
+- カスタムカーネルビルドは、Agent が適切に機能するために必要な重要なフックポイントを変更する可能性があります。サポートは保証されません。
 - Workload Protection には、Linux カーネルバージョン 4.14.0 以降が必要です。
-- カーネルバージョンが古いディストリビューションでも、必要な eBPF 機能がバックポートされていれば、Workload Protection を実行できます。ただし、一部の機能にはより新しいカーネルバージョンが必要となる場合があるため、機能が制限された状態で動作します。たとえば、CentOS/RHEL 7 は eBPF 機能がバックポートされたカーネル 3.10 を使用しておりサポート対象となりますが、ネットワーク監視などの一部の機能は無効になります。
-- Cilium や Calico などのカスタム Kubernetes ネットワークプラグインとの互換性の問題については、「[Workload Protection のトラブルシューティング][2]」を参照してください。
+- 古いカーネルバージョンを使用しているディストリビューションでも、必要な eBPF 機能がバックポートされていれば、Workload Protection を実行できます。ただし、一部の機能にはより新しいカーネルバージョンが必要となる場合があるため、機能が制限されたモードで動作します。例えば、CentOS/RHEL 7 はバックポートされた eBPF 機能を持つカーネル 3.10 を使用しており、サポートされていますが、ネットワーク監視などの一部の機能は無効になります。
+- Cilium や Calico などのカスタム Kubernetes ネットワークプラグインとの互換性の問題については、[Workload Protection のトラブルシューティング][2] を参照してください。
 
-#### 対応クラウド環境 {#supported-cloud-environments}
+#### サポートされているクラウド環境 {#supported-cloud-environments}
 
-| クラウド環境                      | 対応状況 |
+| クラウド環境                      | サポート対象 |
 |-----------------------------------------|----------------------|
 | Amazon Elastic Compute Cloud (EC2)      | ✅                    |
 | Amazon Elastic Kubernetes Service (EKS) | ✅                    |
@@ -65,18 +65,18 @@ Linux では、一部のクラウドコンピューティングサービスが e
 | Google Compute Engine (GCE)             | ✅                    |
 | Google Kubernetes Engine (GKE)          | ✅                    |
 
-**注:**
+**注記:**
 
-- これらのクラウド環境で使用される基盤となる Linux ディストリビューションとシステム構成は、Workload Protection がサポートされているかどうかを判断する主要な要因です。
-- Linux ディストリビューションやカーネルバージョンを選択できるクラウド環境では、上記の要件を満たす構成を選択してください。
+- これらのクラウド環境で使用される基盤となる Linux ディストリビューションとシステム構成は、Workload Protection がサポートされているかどうかを決定する主要な要因です。
+- Linux ディストリビューションとカーネルバージョンを選択できるクラウド環境では、上記の要件を満たす構成を選択します。
 
-### Windows のサポート {#windows-support}
+### Windowsのサポート {#windows-support}
 
 Workload Protection の Windows エージェントは、Windows Server 2019 以降をサポートしています。
 
 ## Datadog で Workload Protection を有効にする {#enable-workload-protection-in-datadog}
 
-Workload Protection の利用を開始するには、Datadog で Workload Protection 製品を有効にする必要があります。そのためには、Datadog アカウントにログインし、[Get Started][1] をクリックします。Datadog の Agent デプロイ手順に従うか、詳細についてこのページに戻って確認することができます。
+Workload Protection を開始するには、Datadog で Workload Protection 製品を有効にする必要があります。そのためには、Datadog アカウントにログインし、[Get Started][1] をクリックします。Datadog に表示される Agent のデプロイ手順に従うか、詳しい手順を確認するためにこのページに戻ります。
 
 <div class="alert alert-info">Workload Protection を有効にするには、Org Management <a href="https://docs.datadoghq.com/account_management/rbac/permissions/">権限</a>が必要です。</div>
 
@@ -95,7 +95,7 @@ Workload Protection の利用を開始するには、Datadog で Workload Protec
 
 ### AWS Fargate {#aws-fargate}
 
-以下の手順に従って、AWS Fargate 上で Workload Protection の cws-instrumentation トレーサーをセットアップします。
+以下の手順に従って、AWS Fargate で Workload Protection の cws-instrumentation トレーサーをセットアップします。
 
 {{< card-grid card_width="225px" image_width="200" >}}
   {{< image-card href="/security/workload_protection/setup/fargate/" src="integrations_logos/amazon_fargate.png" alt="Amazon Fargate" >}}
@@ -111,25 +111,23 @@ Workload Protection の利用を開始するには、Datadog で Workload Protec
 
 ## 次のステップ {#next-steps}
 
-セットアップ完了後は、Workload Protection の機能を試したり、環境に合わせて Agent を設定したり、あるいは Automated response 機能へのアクセスをリクエストしたりすることができます。
+セットアップ後、Workload Protection を試したり、環境に合わせて Agent を設定したり、自動対応をセットアップしたりできます。
 
-### Workload Protection を試す{#explore-workload-protection}
+### Workload Protectionを探索する {#explore-workload-protection}
 
-Datadog では、Workload Protection の機能や能力を実際に体験して学習できるプレイグラウンドを提供しています。このプレイグラウンドでは、テスト環境で安全に実行できるさまざまなシナリオを提供しており、Workload Protection が検出し、保護できる脅威や実際の攻撃をシミュレートします。開始するには、「[プレイグラウンドのリポジトリ][3]」を参照してください。
+Datadogは、Workload Protectionに触れ、その機能を学べるテスト用プレイグラウンドを提供しています。このプレイグラウンドでは、テスト環境で安全に実行できるさまざまなシナリオを提供しており、Workload Protectionが検出し、防御できる脅威や現実の攻撃をシミュレートできます。開始するには、[プレイグラウンドリポジトリ][3]を参照してください。
 
-### Agent を構成する {#configure-the-agent}
+### Agent を設定する {#configure-the-agent}
 
-[高度な Agent 設定ページ][5] では、ご自身の環境やニーズに合わせて Agent を設定および調整する方法を説明しています。
+[高度な Agent 設定ページ][5] では、環境やニーズに合わせて Agent を設定および調整する方法を説明しています。
 
-### 自動応答を有効にする {#enable-automated-response}
+### 自動対応を有効にする {#enable-automated-response}
 
-<div class="alert alert-danger">Automated response を有効にするには、<a href="https://docs.datadoghq.com/help/">Datadog サポート</a>にお問い合わせください。</div>
-
-Automated response へのアクセス権が付与されたら、[Automated response][4] ページを参照してください。
+自動対応は、デフォルトで有効になっている Agent の強制適用と、`security_monitoring_cws_agent_rules_actions` 権限に依存します。要件を確認し、自動対応アクションを設定するには、[脅威への対応][4] を参照します。
 
 [1]: https://app.datadoghq.com/security/workload-protection/onboarding
 [2]: /ja/security/workload_protection/troubleshooting/threats
 [3]: https://github.com/DataDog/datadog-security-playground
-[4]: /ja/security/workload_protection/respond_and_report/#automated-response
+[4]: /ja/security/workload_protection/respond_and_report/#response-requirements
 [5]: /ja/security/workload_protection/setup/advanced_configuration
 [6]: /ja/security/workload_protection/#evaluating-activity

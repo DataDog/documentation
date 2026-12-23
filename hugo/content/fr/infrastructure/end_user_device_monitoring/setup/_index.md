@@ -12,7 +12,7 @@ Configurez Datadog Agent sur les ordinateurs de bureau et portables des employ�
 ## Plateformes prises en charge {#supported-platforms}
 
 - Windows 10 et versions ultérieures
-- macOS 11 et versions ultérieures
+- macOS 13 et versions ultérieures
 
 ## Autorisations {#permissions}
 
@@ -20,21 +20,21 @@ Les autorisations suivantes contrôlent l'accès à End User Device Monitoring :
 
 | Nom | Description | Rôle par défaut |
 | --- | --- | --- |
-| End User Devices Read (`end_user_devices_read`) | Consulter End User Device Monitoring, y compris le centre de commande, le résumé et l'explorateur d'appareils. | Datadog Standard Role |
-| End User Devices Config Read (`end_user_devices_config_read`) | Consulter les paramètres d'organisation d'End User Device Monitoring. | Datadog Admin Role |
+| End User Devices Read (`end_user_devices_read`) | Afficher End User Device Monitoring, y compris le Command Center, le résumé et l'explorateur d'appareils. | Datadog Standard Role |
+| End User Devices Config Read (`end_user_devices_config_read`) | Afficher les paramètres d'organisation d'End User Device Monitoring. | Datadog Admin Role |
 | End User Devices Config Write (`end_user_devices_config_write`) | Modifier les paramètres d'organisation d'End User Device Monitoring. | Datadog Admin Role |
 
-Le Datadog Standard Role inclut End User Devices Read. Le Datadog Admin Role inclut les trois autorisations. Si votre organisation utilise des [rôles personnalisés][23], un administrateur disposant de l'autorisation User Access Manage doit ajouter ces autorisations aux rôles qui doivent utiliser End User Device Monitoring. Pour en savoir plus, consultez [Autorisations de rôle Datadog][24].
+Le Datadog Standard Role inclut End User Devices Read. Le Datadog Admin Role inclut les trois autorisations. Si votre organisation utilise des [rôles personnalisés][23], un administrateur disposant de l'autorisation User Access Manage doit ajouter ces autorisations aux rôles devant utiliser End User Device Monitoring. Pour plus de détails, consultez [Autorisations de rôle Datadog][24].
 
-End User Device Monitoring utilise également des autorisations provenant d'autres produits Datadog pour assurer le fonctionnement de l'ensemble du produit.
+End User Device Monitoring utilise également des autorisations d'autres produits Datadog pour que le produit fonctionne pleinement.
 
-Command Center nécessite **Work Items Read** (`cases_read`) et **Work Items Write** (`cases_write`).
+Le Command Center nécessite **Work Items Read** (`cases_read`) et **Work Items Write** (`cases_write`).
 
 Le mappage d'identité nécessite **Reference Tables Read** (`reference_tables_read`) ou **Reference Tables Write** (`reference_tables_write`), selon l'action. Les restrictions d'accès au tableau de référence configuré s'appliquent également.
 
 Les autorisations suivantes s'appliquent à la fonctionnalité correspondante, et non à l'accès de base à End User Device Monitoring :
 
-- Les données Network Path nécessitent **Network Path Data Read** (`network_path_config_read`).
+- Les données de Network Path nécessitent **Network Path Data Read** (`network_path_config_read`).
 - Les informations sur les appareils réseau et les points d'accès nécessitent **NDM Read** (`ndm_devices_read`).
 - Les données de connexion réseau nécessitent **Network Connections Read** (`network_connections_read`) lorsque l'application des autorisations de connexion réseau est activée pour l'organisation.
 

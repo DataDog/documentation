@@ -1,15 +1,15 @@
 ---
-title: Surveillance sans serveur pour Azure Cosmos DB
+title: Serverless Monitoring pour Azure Cosmos DB
 ---
-## Aperçu {#overview}
+## Présentation {#overview}
 
-Datadog APM utilise **des spans inférés** pour collecter des traces et des métriques de traces des opérations CRUD d'Azure Cosmos DB. Ces spans apparaissent directement dans le flame graph et dans les waterfall views. Le traçage distribué de Cosmos DB ne nécessite aucune configuration supplémentaire au-delà de l'instrumentation existante pour les utilisateurs d'APM.
+Datadog APM utilise des **spans déduits** pour collecter des traces et des métriques de trace à partir des opérations CRUD d'Azure Cosmos DB. Ces spans apparaissent directement dans les vues en graphique de flammes et en cascade. Le traçage distribué de Cosmos DB ne nécessite aucune configuration supplémentaire au-delà de l'instrumentation existante pour les utilisateurs d'APM.
 
-{{< img src="serverless/azure_database_messaging/azure_cosmosdb/azure_cosmos_flame_graph.png" alt="Datadog flame graph affichant les spans de base de données Cosmos DB aux côtés des spans API et queue-processing dans une application .NET distribuée." style="width:100%;">}}
+{{< img src="serverless/azure_database_messaging/azure_cosmosdb/azure_cosmos_flame_graph.png" alt="Graphique de flammes Datadog affichant des spans de base de données Cosmos DB aux côtés de spans d'API et de traitement de file d'attente dans une application .NET distribuée." style="width:100%;">}}
 
-## Runtimes pris en charge {#supported-runtimes}
+## Environnements d'exécution pris en charge {#supported-runtimes}
 
-| Runtime | Min tracer version | Min Lambda Layer | Min Azure SDK |
+| Environnement d'exécution | Version minimale du traceur | Couche Lambda minimale | SDK Azure minimal |
 |---|---|---|---|
 | Python 3.10+ | dd-trace-py v4.8.0 | lambda-python v8.125.0 | azure-cosmos >= 4.9.0 |
 | Node.js | dd-trace-js v5.105.0 | N/A | @azure/cosmos >= 4.4.1 |

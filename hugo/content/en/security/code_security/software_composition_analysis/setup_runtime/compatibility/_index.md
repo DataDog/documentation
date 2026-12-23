@@ -7,9 +7,9 @@ aliases:
 
 The following capabilities are supported relative to each language's SDK:
 
-| Code Security Capability                        | Java    | .NET     | Node.js                                          | Python        | Go              | Ruby          | PHP           |
-|------------------------------------------------|---------|----------|--------------------------------------------------|---------------|-----------------|---------------|---------------|
-| Runtime Software Composition Analysis (SCA)    | 1.1.4   | 2.16.0   | 4.0.0                                            | 1.5.0         | 1.49.0          | 1.11.0        | 0.90.0        |
+| Code Security Capability                        | Java    | .NET     | Node.js                                          | Python        | Go              | Ruby          | PHP           | Rust          |
+|------------------------------------------------|---------|----------|--------------------------------------------------|---------------|-----------------|---------------|---------------|---------------|
+| Runtime Software Composition Analysis (SCA)    | 1.1.4   | 2.16.0   | 4.0.0                                            | 1.5.0         | 1.49.0          | 1.11.0        | 0.90.0        | 0.7.0         |
 
 **Note**: **Static Software Composition Analysis (SCA)** and **Static Code Analysis (SAST)** capabilities do not require the Datadog SDK. Therefore, the requirements listed below do not apply to these two Code Security capabilities.
 
@@ -23,6 +23,7 @@ Select your application language for details about framework compatibility and f
   {{< image-card href="php/" src="integrations_logos/php.png" alt="PHP" >}}
   {{< image-card href="nodejs/" src="integrations_logos/nodejs.png" alt="Node.js" >}}
   {{< image-card href="python/" src="integrations_logos/python.png" alt="Python" >}}
+  {{< image-card href="rust/" src="integrations_logos/rust.png" alt="Rust" >}}
 {{< /card-grid >}}
 
 ## Further Reading
