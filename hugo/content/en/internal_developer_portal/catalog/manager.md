@@ -14,15 +14,15 @@ further_reading:
 Catalog Manager is in Preview. Use this form to request access.
 {{< /callout >}}
 
-Catalog Manager reduces the manual work of keeping your Catalog complete and up to date. It automatically recommends **service owners** and detects **code locations**, so you can fill in missing metadata with one click instead of editing entity definitions by hand.
+Catalog Manager reduces the manual work of keeping your Catalog complete and up to date by detecting code locations and recommending service owners. With one click, you can fill in missing metadata instead of editing entity definitions by hand.
 
 Accurate ownership and code locations help your teams:
 
+- **Identify and resolve issues**: Go from a problem in production to the code behind it.
 - **Respond to incidents faster**: Route alerts and incidents to the team that owns the affected service.
 - **Make ownership clear**: Give every service a team that is accountable for its health and standards.
-- **Fix issues faster**: Go from a problem in production to the code behind it.
 
-{{< img src="/internal_developer_portal/manager/catalog-manager.png" alt="'The Catalog Manager page in Datadog." style="width:60%;">}}
+{{< img src="/internal_developer_portal/manager/catalog-manager.png" alt="The Catalog Manager page in Datadog." style="width:60%;">}}
 
 ## Prerequisites
 
@@ -45,6 +45,7 @@ Recommendations also appear in the Catalog table and in each service's side pane
 
 Accepting a recommendation saves the value to Catalog. If you manage the entity with a YAML file, Datadog also automatically opens a pull request to add the value to that file. Merge the pull request to prevent later syncs from overwriting the accepted value.
 
+To open pull requests automatically, Datadog needs:
   - The [GitHub integration][1] set up for your organization
   - A GitHub account connected to Datadog for the user making the change
   - Write access for that user to the repository that holds the YAML file
@@ -66,7 +67,7 @@ Datadog uses the following signals to recommend a service owner:
 
 ### Code location recommendations
 
-Datadog uses several signals to find where a service's code lives. Each recommendation shows the signals it's based on:
+Datadog uses the following signals to find where a service's code lives. Each recommendation shows the signals it's based on:
 
 | Signal | Description |
 |---|---|
