@@ -37,7 +37,13 @@ Download the app from the [Apple App Store][1] for your iOS device, or from the 
 
 ### Logging in
 
-You can log in using standard authentication, Google authentication, or [SAML][3] - for both the US and the EU region.
+{{< site-region region="us,us3,us5,eu,ap1,ap2,uk1" >}}
+You can log in using standard authentication, Google authentication, or [SAML](/account_management/saml/#pagetitle).
+{{< /site-region >}}
+
+{{< site-region region="gov,gov2" >}}
+On US1-FED and US2-FED, you can log in using standard authentication or [SAML](/account_management/saml/#pagetitle).
+{{< /site-region >}}
 
 #### Enabling SAML
 
@@ -50,7 +56,7 @@ SAML login requires you to set up and authenticate your SAML provider with Datad
 5. While on your mobile device, open the email and click on the indicated link through your default browser.
 6. Enter your org's SAML credentials to be rerouted to an authenticated session of the Datadog mobile app.
 
-Optionally, you may also authenticate through a QR Code or manual entry, outlined below.
+<div class="d-none site-region-container" data-region="us,us3,us5,eu,ap1,ap2,uk1">
 
 ##### QR code
 
@@ -58,6 +64,8 @@ Optionally, you may also authenticate through a QR Code or manual entry, outline
 2. Use your default phone camera app to scan the QR code and then tap the suggested link to open the Datadog App. You will be automatically logged in.
 
 **Note**: If you click the {{< ui >}}Log in to Mobile App{{< /ui >}} button of an organization you are not currently logged into, the org UUID is automatically inserted into the login screen. You still have to provide authentication using your standard method.
+
+</div>
 
 ##### Manual entry
 
@@ -100,7 +108,11 @@ To log out, navigate to the {{< ui >}}Settings{{< /ui >}} page on the mobile app
 
 The On-Call page provides a comprehensive view of On-Call shifts, schedules, pages, and escalation policies. You can filter the information by user, team, urgency, status, or date to quickly find relevant details. Tapping {{< ui >}}Escalate{{< /ui >}} prompts you to confirm the escalation to the next policy level. Tapping {{< ui >}}Declare Incident{{< /ui >}} prompts you to enter a title and provide relevant incident attributes.
 
-You can initiate a page to an individual or team, and also override existing shifts by tapping on the shift you would like to override. You can view Bits Investigation monitor investigations for initial findings and conclusions. For more information, see [Datadog On-Call][20].
+You can initiate a page to an individual or team, and also override existing shifts by tapping on the shift you would like to override. For more information, see [Datadog On-Call][20].
+
+{{< site-region region="us,us3,us5,eu,ap1,ap2,uk1" >}}
+You can view Bits Investigation monitor investigations for initial findings and conclusions.
+{{< /site-region >}}
 
 To configure On-Call notifications on your mobile device, see the guide to [Set up your Mobile Device for Datadog On-Call][21].
 
@@ -272,6 +284,8 @@ You can also group by log patterns and select different log attributes for clust
 
 On the Services page, you can view, search and filter all services that you have access to in your Datadog account from the Datadog Mobile App to ensure the health of your service from anywhere. You can also view recent deployments, resources, SLOs, and monitors associated with that service. For more information about investigative tools for your services, see [manage Catalog][17].
 
+<div class="d-none site-region-container" data-region="us,us3,us5,eu,ap1,ap2,uk1">
+
 ## Bits AI
 
 {{< tabs >}}
@@ -313,6 +327,8 @@ Start and monitor [Bits Code][30] sessions from your mobile device. Track a sess
 
 {{< img src="mobile/ios_bits_code.png" style="width:100%; background:none; border:none; box-shadow:none;" alt="A Bits Code session in the iOS Datadog mobile app, showing a summary of the fix and the code diff side by side">}}
 
+</div>
+
 ## Frequently Asked Question
 ### How do I remain logged into the mobile app?
 Upon successful authentication to the mobile app, you will remain logged in for 90 days.
@@ -344,7 +360,6 @@ For help with troubleshooting, [contact Datadog support][13]. You can also send 
 
 [1]: https://apps.apple.com/app/datadog/id1391380318
 [2]: https://play.google.com/store/apps/details?id=com.datadog.app
-[3]: /account_management/saml/#pagetitle
 [4]: https://app.datadoghq.com/personal-settings/organizations
 [5]: /account_management/saml/mobile-idp-login/
 [6]: /monitors/manage/#search
