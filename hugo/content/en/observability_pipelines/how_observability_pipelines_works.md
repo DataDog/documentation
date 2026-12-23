@@ -9,6 +9,12 @@ further_reading:
 - link: "/observability_pipelines/configuration/install_the_worker/"
   tag: "Documentation"
   text: "Install the Worker"
+- link: "/observability_pipelines/configuration/secrets_management/"
+  tag: "Documentation"
+  text: "Secrets Management"
+- link: "/observability_pipelines/guide/environment_variables/"
+  tag: "Documentation"
+  text: "Environment variables for sources, processors, and destinations"
 - link: "/observability_pipelines/configuration/network_traffic/"
   tag: "Documentation"
   text: "Network traffic"
@@ -26,6 +32,7 @@ This page covers the following topics:
 - [Where pipelines are configured and run](#where-pipelines-are-configured-and-run)
 - [How data flows through a pipeline](#how-data-flows-through-a-pipeline)
 - [How the Worker connects to a pipeline](#how-the-worker-connects-to-a-pipeline)
+- [How the Worker gets secrets and connection settings](#how-the-worker-gets-secrets-and-connection-settings)
 - [How to deploy a pipeline](#how-to-deploy-a-pipeline)
 - [Where to run the Worker](#where-to-run-the-worker)
 - [Where to put files that the Worker reads](#where-to-put-files-that-the-worker-reads)
@@ -47,6 +54,8 @@ Observability Pipelines has two main parts:
 ## How data flows through a pipeline
 
 The Worker converts the data it receives into events, where each event is a single log or metric. It then runs the events through the pipeline's processors and sends them to your destinations. The Worker doesn't send your full log or metric stream to Datadog unless you add a Datadog destination. Some optional features, such as [Live Capture][10] and [Log Anomaly Detection][22], send a sample of event data to Datadog.
+
+{{< img src="observability_pipelines/pipeline_data_flow.png" alt="A pipeline with three sources, two processor groups, and Datadog, Amazon S3, and HTTP Client destinations." style="width:100%;" >}}
 
 ### Sources
 
@@ -102,10 +111,41 @@ The Worker initiates all connections to Datadog, so you don't need to open inbou
 
 Observability Pipelines uses Remote Configuration only between Datadog and the Worker. You don't need to enable Remote Configuration on the Datadog Agents or other tools that send data to the Worker.
 
+## How the Worker gets secrets and connection settings
+
+Many sources and destinations need values such as listener addresses, endpoint URLs, tokens, and passwords. When you set up these components in Datadog, you enter an identifier for each value, not the value itself. If you leave the identifier blank, the component's default identifier is used. You store the actual values in your environment, and the Worker looks them up when it loads the pipeline.
+
+You can provide the values in one of two ways:
+
+- **Secrets Management**
+    - You store each value under its identifier in a secrets manager or file, and the Worker retrieves the values from there.
+    - To connect the Worker to your secrets manager or file, configure the `secret` section of the Worker's bootstrap file or, for Kubernetes, the Helm chart's `values.yaml` file. See [Secrets Management][24].
+    - Supported secrets managers and files:
+        - AWS Secrets Manager
+        - AWS Systems Manager
+        - Azure Key Vault
+        - HashiCorp Vault
+        - JSON and YAML files
+- **Environment variables**
+    - You set the values as environment variables when you install the Worker. The name of each variable is the identifier with `DD_OP_` added to the beginning. See [Environment Variables][25] for the variables each component uses.
+    - To use Kubernetes Secrets, expose them to the Worker container as environment variables.
+
+For example, the default identifier for the Splunk HEC source address is `SOURCE_SPLUNK_HEC_ADDRESS`. To have the Worker listen on `0.0.0.0:8088`, provide the value in one of these ways:
+
+| Secrets storage method | Name                              | Value          |
+| ---------------------- | --------------------------------- | -------------- |
+| Secrets Management     | `SOURCE_SPLUNK_HEC_ADDRESS`       | `0.0.0.0:8088` |
+| Environment variables  | `DD_OP_SOURCE_SPLUNK_HEC_ADDRESS` | `0.0.0.0:8088` |
+
+If you change a stored value, take the following steps to apply it:
+
+- **Secrets Management**: Restart the Worker, or [send it a `SIGHUP` signal][26] to reload the secrets without a restart.
+- **Environment variables**: Update the variable in your Worker deployment, and then restart or redeploy the Worker.
+
 ## How to deploy a pipeline
 
 1. Build the pipeline in Datadog. See [Set Up Pipelines][4].
-1. Install the Worker in your environment with the pipeline ID. See [Install the Worker][5].
+1. Install the Worker in your environment with the pipeline ID and your [secrets or environment variables](#how-the-worker-gets-secrets-and-connection-settings). See [Install the Worker][5].
 1. If you built the pipeline in the UI, click {{< ui >}}Deploy{{< /ui >}} on the Observability Pipelines installation page. Pipelines created with the API or Terraform don't need this step.
 
 After you deploy, every Worker running with that pipeline ID picks up the configuration and starts processing data with it.
@@ -129,7 +169,7 @@ Each Worker process runs one pipeline. To run more than one pipeline on the same
 
 ## Where to put files that the Worker reads
 
-Some components read files from the Worker's local file system, such as enrichment tables, GeoIP databases, and TLS certificates. Place these files on every host or container where the pipeline's Workers run, in the Worker's configuration data directory. The directory is `<DD_OP_DATA_DIR>/config/`, which is `/var/lib/observability-pipelines-worker/config/` by default. When you enter a file path in the Observability Pipelines UI, enter it relative to that directory.
+Some components read files from the Worker's local file system, such as TLS certificates and the lookup files or GeoIP databases used by the [Enrichment Table processor][27]. Place these files on every host or container where the pipeline's Workers run, in the Worker's configuration data directory. The directory is `<DD_OP_DATA_DIR>/config/`, which is `/var/lib/observability-pipelines-worker/config/` by default. When you enter a file path in the Observability Pipelines UI, enter it relative to that directory.
 
 For Docker, Kubernetes, and Amazon ECS, mount the files into the Worker container at that path. See [Advanced Worker Configurations][15] for more information about the Worker's data directory.
 
@@ -174,3 +214,7 @@ If you use the Datadog Agent, you can configure it to send logs and metrics to t
 [21]: /observability_pipelines/scaling_and_performance/buffering_and_backpressure/
 [22]: /observability_pipelines/log_anomaly_detection/
 [23]: /agent/
+[24]: /observability_pipelines/configuration/secrets_management/
+[25]: /observability_pipelines/guide/environment_variables/
+[26]: /observability_pipelines/configuration/secrets_management/#refresh-secrets-at-runtime
+[27]: /observability_pipelines/processors/enrichment_table/
