@@ -109,6 +109,21 @@ The Datadog SDK automatically collects three levels of client-side user data: Se
 **Server-side events**
 : A server-side event is a custom event sent through the [Product Analytics API][21], such as a completed checkout or processed payment. In the event picker, select {{< ui >}}Server Events{{< /ui >}} to scope your analysis to server-side data.
 
+### User metrics
+
+The [Users][23] page reports the following metrics for the selected time frame. Each metric identifies unique users by user ID (`usr.id`) and is based on view events, so users with no views in the time frame are not counted.
+
+| Metric | Definition | Includes anonymous users? |
+|--------|------------|---------------------------|
+| Total active users | The number of unique users who viewed at least one page or screen during the time frame. | Yes, with [Identity Resolution][24] |
+| New users | The number of active users whose [`First Seen`][25] date falls within the time frame. | No |
+| Returning users | The number of active users whose [`First Seen`][25] date is before the start of the time frame. | No |
+| Average views per user | The total number of views divided by the number of unique users who generated them. | Yes, with [Identity Resolution][24] |
+
+For example, if the time frame is the past 30 days, a user first seen 10 days ago is a new user. A user first seen 60 days ago who viewed a page yesterday is a returning user. If you change the time frame to the past week, the user first seen 10 days ago becomes a returning user if they were active that week.
+
+**Note**: New users and returning users only count logged-in users that your application identifies with `setUser()`. With Identity Resolution, total active users also includes anonymous users, so it can be higher than the sum of new users and returning users. If your organization has opted out of Identity Resolution, total active users only includes identified users.
+
 ## Navigate the Product Analytics UI
 Each Product Analytics feature provides context about your users' journeys.
 
@@ -120,7 +135,7 @@ The [Home][3] page gives you a bird's-eye view of your users' activity and your 
 By default, this page displays the `active users`, `page views`, and `average time spent by user` charts, but you can add additional charts or a dashboard. The Home page also includes the following out-of-the-box sub-sections that provide additional context about your product's users and usage:
 
 [Users](https://app.datadoghq.com/product-analytics/user-trends)
-: At a glance, see who is using your product.
+: At a glance, see who is using your product. For how each metric is calculated, see [User metrics](#user-metrics).
 
 [App & Devices](https://app.datadoghq.com/product-analytics/app-and-devices)
 : Visualize the split between desktop and mobile usage, spot which versions are in use, and identify what can be deprecated.
@@ -200,3 +215,6 @@ Use the following features to inform your product change decisions, such as chan
 [20]: https://app.datadoghq.com/rum/sessions?query=%40type%3Aaction
 [21]: /api/latest/product-analytics/#send-server-side-events
 [22]: /product_analytics/data_collected/server_side_events/
+[23]: https://app.datadoghq.com/product-analytics/user-trends
+[24]: /product_analytics/profiles/identity_resolution/
+[25]: /product_analytics/profiles/#user-profile-attributes
