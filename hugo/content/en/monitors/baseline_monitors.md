@@ -115,11 +115,11 @@ After Datadog creates a monitor, it keeps the tag up to date, including on draft
 
 ### Disabled Baseline Monitors
 
-When you disable Baseline Monitors, Datadog stops managing the monitors, but it does not delete them. Datadog stops creating and tuning Baseline Monitors, and it stops moving noisy monitors to draft. The existing monitors keep evaluating, and published monitors keep sending notifications.
+Disabling Baseline Monitors does not delete the existing monitors. Datadog stops creating and tuning Baseline Monitors, and it stops moving noisy monitors to draft. The existing monitors keep evaluating, and published monitors keep sending notifications.
 
 Datadog still deletes the monitors that leave the scope. If you remove a team, service, or environment while Baseline Monitors is disabled, Datadog deletes its monitors within about one hour. See [Reduce the scope](#reduce-the-scope). Datadog does not run the other [automatic deletions](#automatic-deletion) while Baseline Monitors is disabled.
 
-When you enable Baseline Monitors again, Datadog resumes managing the monitors on its next run.
+When you enable Baseline Monitors again, Datadog resumes creating, tuning, and deleting the monitors on its next run.
 
 ## Delete Baseline Monitors
 
