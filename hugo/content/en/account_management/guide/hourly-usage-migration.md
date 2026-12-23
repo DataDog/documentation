@@ -10,7 +10,7 @@ further_reading:
 ## Summary
 The individual hourly usage by product endpoints were deprecated on February 1, 2025, and removed in June 2025. Requests to them return a `404 Not Found` response. Use the v2 [hourly usage by product family API][1] instead.
 
-The removed endpoints include the v1 endpoints under `/api/v1/usage/` and the v2 `lambda_traced_invocations`, `application_security`, and `observability_pipelines` endpoints. The [mapping below](#consolidated-product-families) lists each one with the product family that replaces it.
+The removed endpoints include the v1 endpoints under `/api/v1/usage/` and the v2 `lambda_traced_invocations`, `application_security`, and `observability_pipelines` endpoints. The [Consolidated Product Families](#consolidated-product-families) section lists each one with the product family that replaces it.
 
 If you used the removed endpoints, you should recognize familiar concepts in the consolidated v2 hourly usage API,
 just represented in a slightly different format.
@@ -28,7 +28,7 @@ The v2 API introduces the concepts of product family and usage type. Product fam
 groupings of one or more usage types. Usage types are usage measurements for a given organization
 and time period. The `all` product family retrieves the usage for all product families or you can filter by specific product families.
 
-This list below shows how the product families and usage types map to the removed hourly usage endpoints. Usage type and datapoint are the same, except where explicitly noted:
+The following list shows how the product families and usage types map to the removed hourly usage endpoints. Usage type and datapoint are the same, except where explicitly noted:
 
 REMOVED ENDPOINT | PRODUCT FAMILY
 `<base_url>/api/v1/usage/hosts` | infra_hosts
@@ -154,7 +154,7 @@ REMOVED ENDPOINT | PRODUCT FAMILY
 ## JSON:API Compliant Format
 
 Response bodies and parameter names conform to the [JSON:API specification][3]. All data
-that the removed v1 APIs returned is available in the v2 API. See the example below of the mapping from the v1 hosts
+that the removed v1 APIs returned is available in the v2 API. The following example shows the mapping from the v1 hosts
 API to the v2 hourly usage API.
 
 ### V1 API (removed): Get hourly usage for hosts and containers

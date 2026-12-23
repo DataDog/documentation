@@ -14,7 +14,7 @@ deprecated, and there are two types: The monthly
 API ([Get usage attribution][1]), and the file
 based APIs (Get the list of available daily custom reports, Get specified daily custom reports,
 Get the list of available monthly custom reports, and
-Get specified monthly custom reports). The file based APIs were removed in September 2025, and requests to them return a `404 Not Found` response. To use this guide, find the section below for the v1 APIs you are currently using, and follow the instructions to migrate to the corresponding v2 APIs.
+Get specified monthly custom reports). The file based APIs were removed in September 2025, and requests to them return a `404 Not Found` response. To use this guide, find the section for the v1 APIs you are currently using, and follow the instructions to migrate to the corresponding v2 APIs.
 
 **Note**: Any mention of v1 and v2 in this document does not refer to the version in the URL path. All APIs this documentation are the first versions with their respective paths, and so use `v1` in the URL path.
 
