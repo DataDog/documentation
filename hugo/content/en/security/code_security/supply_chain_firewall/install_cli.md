@@ -158,7 +158,7 @@ The `scfw run` command supports the following options:
 
 | Option | Description |
 | --- | --- |
-| `--executable` | Sets the package manager executable SCFW uses to run commands. Default: determined by your environment. |
+| `--executable` | Sets the package manager executable SCFW uses to run commands. Default: the first matching executable on your `PATH`. |
 | `--error-on-block` | Exits with a non-zero code when SCFW blocks a command. Use this option in scripts and CI. |
 | `--allow-on-warning` | Allows commands that have only warning-level findings, without prompting. |
 | `--block-on-warning` | Blocks commands that have only warning-level findings, without prompting. |
