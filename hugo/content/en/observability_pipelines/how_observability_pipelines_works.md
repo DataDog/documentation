@@ -129,7 +129,7 @@ Use either Secrets Management or environment variables to provide the secrets an
         - HashiCorp Vault
         - JSON and YAML files
 - **Environment variables**
-    - You set the values as environment variables when you install the Worker. If you set up the pipeline in the UI, enter the values on the Worker installation page. The UI generates an installation command that includes those values, and you run the command in your environment to install the Worker.
+    - You set the values as environment variables when you install the Worker. If you set up the pipeline in the UI, enter the values on the Worker installation page. The UI generates an installation command that includes those values, and you run the command in your environment to install the Worker. See [Install the Worker][5] for instructions.
     - The name of each variable is the identifier with `DD_OP_` added to the beginning. See [Environment Variables][25] for the variables each component uses.
     - To use Kubernetes Secrets, [expose them to the Worker container as environment variables][28].
 
