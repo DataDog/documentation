@@ -45,7 +45,7 @@ further_reading:
 
 ## Overview 
 
-To build a new app, use [Datadog Apps][10]. You write Apps as code in React and TypeScript, keep them in source control, and deploy them from the command line. Use App Builder for your existing low-code or classic apps.
+To build a new app, use [Datadog Apps][10]. Build with Bits AI in App Builder, or develop locally with an AI coding agent or the CLI. This page covers existing low-code or classic App Builder apps.
 
 {{< skill-callout
     title="Build a Datadog App with an agent"
