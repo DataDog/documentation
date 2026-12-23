@@ -64,7 +64,7 @@ To turn a skill off without deleting it, use its toggle in the **Enabled** colum
 
 ## Manage knowledge sources with the API or Terraform
 
-You can also manage knowledge sources with the [Bits Security Analyst API][2] or the Datadog Terraform provider. See [API and MCP][3] for the endpoints and Terraform resources.
+You can also manage knowledge sources with the [Bits Security Analyst API][2] or with the Datadog Terraform provider resources [`datadog_security_analyst_global_knowledge`][4], [`datadog_security_analyst_situational_knowledge`][5], and [`datadog_security_analyst_skill`][6]. See [API and MCP][3] for which endpoint and resource match each type.
 
 ## View when Bits uses knowledge in an investigation
 
@@ -86,3 +86,6 @@ Knowledge that Bits relies on to reach its verdict also appears as key evidence 
 [1]: https://app.datadoghq.com/security/configuration/bits-ai-security-analyst/knowledge-sources
 [2]: /api/latest/bits-security-analyst
 [3]: /bits_ai/bits_security_analyst/mcp_api
+[4]: https://registry.terraform.io/providers/DataDog/datadog/latest/docs/resources/security_analyst_global_knowledge
+[5]: https://registry.terraform.io/providers/DataDog/datadog/latest/docs/resources/security_analyst_situational_knowledge
+[6]: https://registry.terraform.io/providers/DataDog/datadog/latest/docs/resources/security_analyst_skill
