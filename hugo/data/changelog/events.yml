@@ -35,3 +35,9 @@ entries:
       - ListEvents
       - SearchEvents
     title: Use JSONAPIErrorResponse for 429 TooManyRequestsResponse schemas
+  - change_type: modified
+    date: '2026-12-18'
+    link: https://github.com/DataDog/documentation/pull/42885
+    operations:
+      - GetEvent
+    title: Document the event ID accepted by GetEvent
