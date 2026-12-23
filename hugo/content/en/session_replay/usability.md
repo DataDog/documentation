@@ -24,7 +24,7 @@ Usability Issue Detection is in Preview. Complete the form to request access.
 
 ## Overview
 
-Usability Issue Detection reviews the session replays you choose, finds where users run into friction, and groups what it finds into a ranked list of issues. Each issue includes a severity, a category, example session replays that show the problem, and a step-by-step breakdown of what the user did. An issue reflects friction the user experienced, such as repeated attempts, getting stuck, waiting, or leaving a task unfinished.
+Usability Issue Detection reviews the session replays you choose and finds where users run into friction. It groups the results into a ranked list of issues. Each issue includes a severity, a category, example session replays that show the problem, and a step-by-step breakdown of what the user did. An issue reflects friction the user experienced, such as repeated attempts, getting stuck, waiting, or leaving a task unfinished.
 
 Usability Issue Detection is available to Session Replay customers who use either Real User Monitoring (RUM) or Product Analytics.
 
