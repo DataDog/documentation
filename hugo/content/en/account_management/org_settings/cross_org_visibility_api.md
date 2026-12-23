@@ -15,7 +15,9 @@ This document describes how to configure cross-organization connections through 
 
 Configure connections through the public API `/api/v2/org_connections` endpoint. The credentials you use to authenticate to the endpoint must have the [`org_connections_write`][2] and [`org_connections_read`][2] permissions.
 
-The examples on this page authenticate with a [Service Access Token (SAT)][4]. To authenticate with a SAT, grant it the `org_connections_write` and `org_connections_read` scopes. The service account that the SAT belongs to must also have a role with the `org_connections_write` and `org_connections_read` permissions. To authenticate with an API key and an application key instead, replace the `Authorization` header with the `DD-API-KEY` and `DD-APPLICATION-KEY` headers.
+The examples on this page authenticate with a [Service Access Token (SAT)][4]. To authenticate with a SAT, grant it the `org_connections_write` and `org_connections_read` scopes. The service account that the SAT belongs to must also have a role with the `org_connections_write` and `org_connections_read` permissions.
+
+To authenticate with an API key and an application key instead, replace the `Authorization` header with the `DD-API-KEY` and `DD-APPLICATION-KEY` headers.
 
 For code samples in other languages, see the [Org Connections API reference][5].
 
