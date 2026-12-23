@@ -122,3 +122,12 @@ entries:
     operations:
       - GetDeploymentGatesEvaluationResult
     title: Document root causes in the deployment gate evaluation result
+  - change_type: added
+    date: '2026-12-23'
+    link: https://github.com/DataDog/documentation/pull/43369
+    operations:
+      - CreateDeploymentGateEvaluationFeedback
+      - ListDeploymentGateEvaluationFeedback
+      - ListDeploymentGateFeedback
+      - UpdateDeploymentGateEvaluationFeedback
+    title: Add /api/v2 OpenAPI specs for deployment gate evaluation feedback
