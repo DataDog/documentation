@@ -7913,6 +7913,10 @@
     "request_description": "The triage state to set for the indicator.",
     "request_schema_description": "Request body for creating or updating an indicator triage state."
   },
+  "ListMutedIndicators": {
+    "description": "Get the known-good indicators that are muted for the organization, combining\nthe global known-good list maintained by Datadog with indicators muted by the\norganization. Each indicator appears once.",
+    "summary": "List muted indicators"
+  },
   "GetSignalNotificationRules": {
     "description": "Returns the list of notification rules for security signals.\nA signal-based notification rule sends a notification to its `targets` when a security signal matches its\nselectors (rule types, severities, and query), so you don't have to set up notifications on each detection rule.\nUse the signal routes for rules whose `trigger_source` is `security_signals`. For rules on security findings,\nsuch as vulnerabilities and misconfigurations (`trigger_source` `security_findings`), use\n`GetVulnerabilityNotificationRules`.\nThis route only returns rules whose `trigger_source` is `security_signals`. The response isn't paginated: it\ncontains every such rule in the organization, and the route takes no paging parameters.",
     "summary": "Get the list of signal-based notification rules"
