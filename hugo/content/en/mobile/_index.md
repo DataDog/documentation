@@ -37,13 +37,10 @@ Download the app from the [Apple App Store][1] for your iOS device, or from the 
 
 ### Logging in
 
-{{< site-region region="us,us3,us5,eu,ap1,ap2,uk1" >}}
-You can log in using standard authentication, Google authentication, or [SAML](/account_management/saml/#pagetitle).
-{{< /site-region >}}
-
-{{< site-region region="gov,gov2" >}}
-On US1-FED and US2-FED, you can log in using standard authentication or [SAML](/account_management/saml/#pagetitle).
-{{< /site-region >}}
+| Datadog site | Login methods | Additional SAML options |
+| --- | --- | --- |
+| Commercial sites | Standard authentication, Google authentication, or [SAML][3] | QR code or [manual entry](#manual-entry) |
+| US1-FED and US2-FED | Standard authentication or [SAML][3] | [Manual entry](#manual-entry) |
 
 #### Enabling SAML
 
@@ -109,10 +106,6 @@ To log out, navigate to the {{< ui >}}Settings{{< /ui >}} page on the mobile app
 The On-Call page provides a comprehensive view of On-Call shifts, schedules, pages, and escalation policies. You can filter the information by user, team, urgency, status, or date to quickly find relevant details. Tapping {{< ui >}}Escalate{{< /ui >}} prompts you to confirm the escalation to the next policy level. Tapping {{< ui >}}Declare Incident{{< /ui >}} prompts you to enter a title and provide relevant incident attributes.
 
 You can initiate a page to an individual or team, and also override existing shifts by tapping on the shift you would like to override. For more information, see [Datadog On-Call][20].
-
-{{< site-region region="us,us3,us5,eu,ap1,ap2,uk1" >}}
-You can view Bits Investigation monitor investigations for initial findings and conclusions.
-{{< /site-region >}}
 
 To configure On-Call notifications on your mobile device, see the guide to [Set up your Mobile Device for Datadog On-Call][21].
 
@@ -284,9 +277,13 @@ You can also group by log patterns and select different log attributes for clust
 
 On the Services page, you can view, search and filter all services that you have access to in your Datadog account from the Datadog Mobile App to ensure the health of your service from anywhere. You can also view recent deployments, resources, SLOs, and monitors associated with that service. For more information about investigative tools for your services, see [manage Catalog][17].
 
-<div class="d-none site-region-container" data-region="us,us3,us5,eu,ap1,ap2,uk1">
-
 ## Bits AI
+
+{{< site-region region="gov,gov2" >}}
+<div class="alert alert-danger">Bits AI in the Datadog Mobile app is not supported on US1-FED or US2-FED.</div>
+{{< /site-region >}}
+
+<div class="d-none site-region-container" data-region="us,us3,us5,eu,ap1,ap2,uk1">
 
 {{< tabs >}}
 {{% tab "iOS" %}}
@@ -303,7 +300,16 @@ On the Services page, you can view, search and filter all services that you have
 
 On the Bits AI home page, you can ask questions about your system or active incident by voice or text. Bits Chat has context on Datadog public documentation, telemetry, and ownership. For more information, see [Bits Chat][27].
 
+</div>
+
 ### Bits Investigation
+
+{{< site-region region="gov,gov2" >}}
+<div class="alert alert-danger">Bits Investigation in the Datadog Mobile app is not supported on US1-FED or US2-FED.</div>
+{{< /site-region >}}
+
+<div class="d-none site-region-container" data-region="us,us3,us5,eu,ap1,ap2,uk1">
+
 {{< tabs >}}
 {{% tab "iOS" %}}
 
@@ -360,6 +366,7 @@ For help with troubleshooting, [contact Datadog support][13]. You can also send 
 
 [1]: https://apps.apple.com/app/datadog/id1391380318
 [2]: https://play.google.com/store/apps/details?id=com.datadog.app
+[3]: /account_management/saml/#pagetitle
 [4]: https://app.datadoghq.com/personal-settings/organizations
 [5]: /account_management/saml/mobile-idp-login/
 [6]: /monitors/manage/#search
