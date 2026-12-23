@@ -14,22 +14,21 @@ further_reading:
 
 Follow this guide to migrate between major versions of the Mobile RUM, Logs, and Trace SDKs. See each SDK's documentation for details on its features and capabilities.
 
-
 **Most common migrations**:
-- [**v2 to v3**](#from-v2-to-v3): Focus on Open Tracing removal and API updates
+- [**v2 to v3**](#from-v2-to-v3): Focus on OpenTracing removal and API updates
 - [**v1 to v2**](#from-v1-to-v2): Major architectural changes to modular design
 
 ## From v2 to v3
 {{< tabs >}}
 {{% tab "Android" %}}
 
-The transition from version 2 to version 3 focuses on removing support for the legacy Open Tracing project, improving the stability and consistency of the SDK.
+The transition from version 2 to version 3 removes support for the legacy OpenTracing project and improves the stability and consistency of the SDK.
 
 {{% /tab %}}
 
 {{% tab "iOS" %}}
 
-The migration from v2 to v3 focuses on streamlining modules, refining defaults, and improving reliability across product features.
+The migration from v2 to v3 focuses on simplifying modules, refining defaults, and improving reliability across product features.
 
 All SDK products (RUM, Trace, Logs, Session Replay, and so on) remain modular and separated into distinct libraries. The main change is that the `DatadogObjc` module has been removed, with its contents integrated into the corresponding product modules.
 
@@ -39,7 +38,7 @@ All SDK products (RUM, Trace, Logs, Session Replay, and so on) remain modular an
 
 The migration from v2 to v3 focuses on aligning configuration with the v3 modular SDK behavior and consolidating configuration ownership across `CoreConfiguration`, `RumConfiguration`, `LogsConfiguration`, and `TraceConfiguration`.
 
-Please read [the MIGRATION.md guide][1] in the official React Native repository for the full list of changes.
+For the full list of changes, see [the MIGRATION.md guide][1] in the official React Native repository.
 
 <div class="alert alert-warning">
 <strong>Important:</strong> Unlike v2.x (which would always enable all feature modules when initializing the SDK), v3 does <strong>not</strong> initialize or enable a feature module unless you explicitly pass configuration for it.
@@ -60,7 +59,7 @@ Datadog follows Google's <a href="https://developer.android.com/jetpack/androidx
 
 **Requirements**:
 - Kotlin 1.9 is required
-- The `Open Tracing` dependency was removed because it is obsolete
+- The OpenTracing dependency was removed because it is obsolete
 
 
 {{% /tab %}}
@@ -167,7 +166,7 @@ See [the MIGRATION.md guide][1] in the official React Native repository for the 
 ### Core
 
 <div class="alert alert-info">
-<strong>Action Required:</strong> In SDK v3, the user info ID becomes mandatory, and the <code>null</code> value cannot be provided anymore.
+<strong>Action Required:</strong> In SDK v3, the user info ID is required and cannot be <code>null</code>.
 </div>
 
 API changes:
@@ -178,10 +177,10 @@ API changes:
 
 ### RUM
 
-We made minor improvements to the RUM modules. They don't require significant changes to your code, but it's worth checking if you can refactor some redundant parameters.
+SDK v3 includes minor improvements to the RUM modules. These don't require significant changes to your code, but check whether you can remove redundant parameters.
 
 The URL provided in the `useCustomEndpoint` method should be the full endpoint URL
-(`https://example.com/rum/upload`), not just the hostname:
+(for example, `https://example.com/rum/upload`), not only the hostname:
 ```kotlin
 Rum.enable(
   RumConfiguration.Builder(...)
@@ -202,14 +201,13 @@ API changes:
 | `com.datadog.android.rum.RumMonitor.addError()`                                     | Parameter `attributes: Map<String, Any?>` is optional                                |
 | `com.datadog.android.rum.RumMonitor.addErrorWithStacktrace()`                       | Parameter `attributes: Map<String, Any?>` is optional                                |
 | `com.datadog.android.rum.internal.monitor.AdvancedNetworkRumMonitor.stopResource()` | Parameter `attributes: Map<String, Any?>` is optional                                |
-| `com.datadog.android.rum.internal.monitor.AdvancedNetworkRumMonitor.stopResource()` | Parameter `attributes: Map<String, Any?>` is optional                                |
 
 ### Logs
 
 The Logs product no longer reports fatal errors. To enable Error Tracking for crashes, Crash Reporting must be enabled in conjunction with RUM.
 
 The URL provided in the `useCustomEndpoint` method should be the full endpoint URL
-(`https://example.com/logs/upload`), not just the hostname:
+(for example, `https://example.com/logs/upload`), not only the hostname:
 ```kotlin
 Logs.enable(
   LogsConfiguration.Builder()
@@ -221,30 +219,30 @@ Logs.enable(
 ### Trace
 
 The URL provided in the `useCustomEndpoint` method should be the full endpoint URL
-(e.g.: `https://example.com/trace/upload`), not just the hostname, i.e:
+(for example, `https://example.com/trace/upload`), not only the hostname:
 ```kotlin
 Trace.enable(
   TraceConfiguration.Builder()
-      .useCustomEndpoint(`https://example.com/trace/upload`)
+      .useCustomEndpoint("https://example.com/trace/upload")
       .build()
 )
 ```
 
-The [`Open Tracing`](https://opentracing.io/) project has been marked as archived and it is no longer supported. The `Open Tracing` dependencies on has been removed from SDK v3.
+The [OpenTracing](https://opentracing.io/) project is archived and no longer supported. The OpenTracing dependency has been removed from SDK v3.
 
-The Datadog SDK already supports [`Open Telemetry`](https://opentelemetry.io/), which is the recommended way to use the tracing feature API.
+The Datadog SDK already supports [OpenTelemetry](https://opentelemetry.io/), which is the recommended way to use the tracing feature API.
 
-**Note** that the `Open Telemetry` specification library [requires](https://github.com/open-telemetry/opentelemetry-java?tab=readme-ov-file#requirements) desugaring to be enabled for projects with a `minSdk` < 26.
+**Note**: The OpenTelemetry specification library [requires](https://github.com/open-telemetry/opentelemetry-java?tab=readme-ov-file#requirements) desugaring to be enabled for projects with a `minSdk` < 26.
 
-#### Migrating tracing from `Open Tracing` to `Open Telemetry` (recommended)
+#### Migrating tracing from OpenTracing to OpenTelemetry (recommended)
 
-1. Add the `Open Telemetry` dependency to your `build.gradle.kts`:
+1. Add the OpenTelemetry dependency to your `build.gradle.kts`:
 
 ```kotlin
-implementation(project("com.datadoghq:dd-sdk-android-trace-otel:x.x.x"))
+implementation("com.datadoghq:dd-sdk-android-trace-otel:x.x.x")
 ```
 
-2. Replace the `Open Tracing` configuration:
+2. Replace the OpenTracing configuration:
 ```kotlin
 GlobalTracer.registerIfAbsent(
   AndroidTracer.Builder()
@@ -253,7 +251,7 @@ GlobalTracer.registerIfAbsent(
 )
 ```
 
-with the `Open Telemetry` configuration:
+with the OpenTelemetry configuration:
 ```kotlin
 GlobalOpenTelemetry.set(
   DatadogOpenTelemetry(BuildConfig.APPLICATION_ID)
@@ -276,12 +274,13 @@ val span = tracer
 span.end()
 ```
 
-Refer to the official `Open Telemetry` [documentation](https://opentelemetry.io/docs/) for more details.
+For more details, see the official [OpenTelemetry documentation](https://opentelemetry.io/docs/).
 
-#### Migrating tracing from `Open Tracing` to `DatadogTracing` (transition period)
+#### Migrating tracing from OpenTracing to `DatadogTracing` (transition period)
 
-<div class="alert alert-danger">This option has been added for compatibility and to simplify the transition from Open Tracing to Open Telemetry, but it may not be available in future major releases. Datadog recommends using Open Telemetry as the standard for tracing tasks. However, if it is not possible to enable desugaring in your project for some reason, you can use this method.</div>
-Replace the `Open Tracing` configuration:
+<div class="alert alert-danger">This option has been added for compatibility and to simplify the transition from OpenTracing to OpenTelemetry, but it may not be available in future major releases. Datadog recommends using OpenTelemetry as the standard for tracing tasks. However, if you cannot enable desugaring in your project, you can use this method.</div>
+
+Replace the OpenTracing configuration:
 ```kotlin
 GlobalTracer.registerIfAbsent(
   AndroidTracer.Builder()
@@ -298,7 +297,7 @@ GlobalDatadogTracer.registerIfAbsent(
 )
 ```
 
-For manual (custom) tracing use `com.datadog.android.trace.GlobalDatadogTracer.get()` instead of `io.opentracing.util.GlobalTracer.get()` to access the tracer object.
+For manual (custom) tracing, use `com.datadog.android.trace.GlobalDatadogTracer.get()` instead of `io.opentracing.util.GlobalTracer.get()` to access the tracer object.
 For example:
 ```kotlin
 val tracer = GlobalDatadogTracer.get()
@@ -311,11 +310,11 @@ val span = tracer
 
 span.finish()
 ```
-Refer to the Datadog [documentation](https://docs.datadoghq.com/tracing/trace_collection/automatic_instrumentation/dd_libraries/android?tab=kotlin) for more details.
+For more details, see [Tracing Android Applications](/tracing/trace_collection/dd_libraries/android/?tab=kotlin).
 
 API changes:
 
-| `2.x`                                     | `3.0` `Open Telemetry`                     | `3.0` `Datadog API`                                     |
+| `2.x`                                     | `3.0` OpenTelemetry                     | `3.0` `Datadog API`                                     |
 |-------------------------------------------|--------------------------------------------|---------------------------------------------------------|
 | `io.opentracing.util.GlobalTracer`        | `io.opentelemetry.api.GlobalOpenTelemetry` | `com.datadog.android.trace.GlobalDatadogTracer`         |
 | `com.datadog.android.trace.AndroidTracer` | `io.opentelemetry.api.trace.Tracer`        | `com.datadog.android.trace.api.tracer.DatadogTracer`    |
@@ -325,7 +324,7 @@ API changes:
 
 Replacement hints:
 
-| `2.x`                                         | `3.0` `Open Telemetry`                                | `3.0` `Datadog API`                               |
+| `2.x`                                         | `3.0` OpenTelemetry                                | `3.0` `Datadog API`                               |
 |-----------------------------------------------|-------------------------------------------------------|---------------------------------------------------|
 | `AndroidTracer.Builder().build()`             |                                                       | `DatadogTracing.newTracerBuilder().build()`       |
 | `AndroidTracer.setPartialFlushThreshold(Int)` | `OtelTracerProvider.setPartialFlushThreshold()`       | `DatadogTracerBuilder.withPartialFlushMinSpans()` |
@@ -351,7 +350,7 @@ API changes:
 ### Session Replay
 
 The URL provided in the `useCustomEndpoint` method should be the full endpoint URL
-(e.g.: `https://example.com/session_replay/upload`), not just the hostname, i.e:
+(for example, `https://example.com/session_replay/upload`), not only the hostname:
 
 ```kotlin
 SessionReplay.enable(
@@ -364,7 +363,7 @@ SessionReplay.enable(
 {{% /tab %}}
 {{% tab "iOS" %}}
 
-The SDK should be initialized as early as possible in the app lifecycle, specifically in the `AppDelegate`'s `application(_:didFinishLaunchingWithOptions:)` callback. This ensures accurate measurement of all metrics, including application startup duration. For apps built with SwiftUI, use `@UIApplicationDelegateAdaptor` to access the `AppDelegate`.
+The SDK should be initialized as early as possible in the app lifecycle, specifically in the `AppDelegate`'s `application(_:didFinishLaunchingWithOptions:)` callback. This helps ensure accurate measurement of all metrics, including application startup duration. For apps built with SwiftUI, use `@UIApplicationDelegateAdaptor` to access the `AppDelegate`.
 
 ```swift
 import DatadogCore
@@ -379,7 +378,7 @@ Datadog.initialize(
 )
 ```
 
-**Note**: Initializing the SDK elsewhere (for example later during view loading) may result in inaccurate or missing telemetry, especially around app startup performance.
+**Note**: Initializing the SDK elsewhere (for example, later during view loading) may result in inaccurate or missing telemetry, especially around app startup performance.
 
 <div class="alert alert-info">
 <strong>Action Required:</strong> The API to set the user info requires the <code>id</code> parameter, which was optional in 2.x.
@@ -391,9 +390,9 @@ Datadog.initialize(
 
 ### RUM
 
-RUM View-level attributes are automatically propagated to all related child events, including resources, user actions, errors, and long tasks. This ensures consistent metadata across events, making it easier to filter and correlate data on Datadog dashboards.
+RUM view-level attributes are automatically propagated to all related child events, including resources, user actions, errors, and long tasks. This helps ensure consistent metadata across events, making it easier to filter and correlate data on Datadog dashboards.
 
-To manage View level attributes more effectively, new APIs were added:
+To manage view-level attributes more effectively, new APIs were added:
 - `Monitor.addViewAttribute(forKey:value:)`
 - `Monitor.addViewAttributes(_:)`
 - `Monitor.removeViewAttribute(forKey:)`
@@ -411,7 +410,7 @@ API changes:
 |-|`RUM.Configuration.trackMemoryWarnings`|
 |`RUMView(path:attributes:)`|`RUMView(name:attributes:isUntrackedModal:)`|
 |-|`Monitor.addViewAttribute(forKey:value:)`|
-|-|`Monitor.addViewAttributes(:)`|
+|-|`Monitor.addViewAttributes(_:)`|
 |-|`Monitor.removeViewAttribute(forKey:)`|
 |-|`Monitor.removeViewAttributes(forKeys:)`|
 
@@ -423,7 +422,7 @@ Additionally, all Objective-C Logs APIs are included in `DatadogLogs`. The separ
 
 ### Trace
 
-Trace sampling is now deterministic when used alongside RUM. It uses the RUM `session.id` to ensure consistent sampling.
+Trace sampling is deterministic when used alongside RUM. It uses the RUM `session.id` to help ensure consistent sampling.
 
 Also:
 - The `Trace.Configuration.URLSessionTracking.FirstPartyHostsTracing` configuration sets sampling for all requests by default and the trace context is injected only into sampled requests.
@@ -445,11 +444,10 @@ API changes:
 |`2.x`|`3.0`|
 |---|---|
 |`SessionReplay.Configuration(replaySampleRate:defaultPrivacyLevel:startRecordingImmediately:customEndpoint:)`|`SessionReplay.Configuration(replaySampleRate:textAndInputPrivacyLevel:imagePrivacyLevel:touchPrivacyLevel:startRecordingImmediately:customEndpoint:featureFlags:)`|
-|`SessionReplay.Configuration(replaySampleRate:defaultPrivacyLevel:startRecordingImmediately:customEndpoint:)`|`SessionReplay.Configuration(replaySampleRate:textAndInputPrivacyLevel:imagePrivacyLevel:touchPrivacyLevel:startRecordingImmediately:customEndpoint:featureFlags:)`|
 
 ### URLSession Instrumentation
 
-To enable URLSession Instrumentation, make sure to also enable RUM and/or Trace to report to those products respectively.
+To enable URLSession Instrumentation, make sure to also enable RUM, Trace, or both to report to those products respectively.
 
 Legacy delegate types have been replaced by a unified instrumentation API:
 
@@ -465,7 +463,7 @@ Legacy delegate types have been replaced by a unified instrumentation API:
 
 {{% tab "React Native" %}}
 
-Please read [the MIGRATION.md guide][1] in the official React Native repository.
+For detailed upgrade steps, see [the MIGRATION.md guide][1] in the official React Native repository.
 
 <div class="alert alert-warning">
 <strong>Important:</strong> Unlike v2.x (which would always enable all feature modules when initializing the SDK), v3 does <strong>not</strong> initialize or enable a feature module unless you explicitly pass configuration for it.
@@ -578,20 +576,20 @@ Artifacts are modularized in v2. Adopt the following artifacts:
 
 **Note**: If you use NDK Crash Reporting and WebView Tracking, you must add RUM and Logs artifacts to report events to RUM and Logs respectively.
 
-Reference to the `com.datadoghq:dd-sdk-android` artifact should be removed from your Gradle build script, as this artifact doesn't exist anymore.
+Remove references to the `com.datadoghq:dd-sdk-android` artifact from your Gradle build script, as this artifact no longer exists.
 
 **Note**: The Maven coordinates of all the other artifacts stay the same.
 
-<div class="alert alert-danger">v2 does not support Android API 19 (KitKat). The minimum SDK supported is now API 21 (Lollipop). Kotlin 1.7 is required. The SDK itself is compiled with Kotlin 1.8, so a compiler of Kotlin 1.6 and below cannot read SDK classes metadata.</div>
+<div class="alert alert-danger">v2 does not support Android API 19 (KitKat). The minimum supported version is API 21 (Lollipop). Kotlin 1.7 is required. The SDK itself is compiled with Kotlin 1.8, so a compiler of Kotlin 1.6 and below cannot read SDK classes metadata.</div>
 
-Should you encounter an error such as the following:
+If you encounter an error such as the following:
 
 ```
 A failure occurred while executing com.android.build.gradle.internal.tasks.CheckDuplicatesRunnable
 Duplicate class kotlin.collections.jdk8.CollectionsJDK8Kt found in modules kotlin-stdlib-1.8.10 (org.jetbrains.kotlin:kotlin-stdlib:1.8.10) and kotlin-stdlib-jdk8-1.7.20 (org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.7.20)
 ```
 
-Add the following rules to your build script (more details in the relevant [Stack Overflow issue][4]):
+Add the following rules to your build script. For more details, see the relevant [Stack Overflow issue][4].
 
 ```kotlin
 dependencies {
@@ -700,7 +698,7 @@ Then, you can select the modules you want to use:
 
 {{% tab "React Native" %}}
 
-Update `@datadog/mobile-react-native` in your package.json:
+Update `@datadog/mobile-react-native` in your `package.json` file:
 
 ```json
 "@datadog/mobile-react-native": "2.0.0"
@@ -712,7 +710,7 @@ Update your iOS pods:
 (cd ios && bundle exec pod update)
 ```
 
-If you use a React Native version strictly over `0.67`, use Java version 17. If you use React Native version equal or below ot `0.67`, use Java version 11. To check your Java version, run the following in a terminal:
+If you use a React Native version later than `0.67`, use Java version 17. If you use React Native version `0.67` or earlier, use Java version 11. To check your Java version, run the following in a terminal:
 
 ```bash
 java --version
@@ -744,7 +742,7 @@ buildscript {
 }
 ```
 
-If you are using a version of `com.android.tools.build:gradle` below `5.0` in your `android/build.gradle`, add in your `android/gradle.properties` file:
+If you are using a version of `com.android.tools.build:gradle` earlier than `5.0` in your `android/build.gradle` file, add the following to your `android/gradle.properties` file:
 
 ```properties
 android.jetifier.ignorelist=dd-sdk-android-core
@@ -781,7 +779,7 @@ Could not determine the dependencies of task ':app:lintVitalRelease'.
          > Failed to transform '/Users/me/.gradle/caches/modules-2/files-2.1/com.datadoghq/dd-sdk-android-core/2.0.0/a97f8a1537da1de99a86adf32c307198b477971f/dd-sdk-android-core-2.0.0.aar' using Jetifier. Reason: IllegalArgumentException, message: Unsupported class file major version 61. (Run with --stacktrace for more details.)
 ```
 
-You use a version of Android Gradle Plugin below `5.0`. To fix the issue, add in your `android/gradle.properties` file:
+You are using a version of Android Gradle Plugin earlier than `5.0`. To fix the issue, add the following to your `android/gradle.properties` file:
 
 ```properties
 android.jetifier.ignorelist=dd-sdk-android-core
@@ -830,11 +828,11 @@ dependencies {
 {{% /tab %}}
 {{% tab "Flutter" %}}
 
-Update `datadog_flutter_plugin` in your pubspec.yaml:
+Update `datadog_flutter_plugin` in your `pubspec.yaml` file:
 
 ```yaml
 dependencies:
-  'datadog_flutter_plugin: ^2.0.0
+  datadog_flutter_plugin: ^2.0.0
 ```
 
 ## Troubleshooting
@@ -848,11 +846,11 @@ Semantic Issue (Xcode): Duplicate interface definition for class 'DatadogSdkPlug
 /Users/exampleuser/Projects/test_app/build/ios/Debug-iphonesimulator/datadog_flutter_plugin/datadog_flutter_plugin.framework/Headers/DatadogSdkPlugin.h:6:0
 ```
 
-Try performing `flutter clean && flutter pub get` and rebuilding. This usually resolves the issue.
+Run `flutter clean && flutter pub get`, then rebuild. This usually resolves the issue.
 
 ### Duplicate classes (Android)
 
-If you see this error while building Android after the upgrading to `datadog_flutter_plugin` v2.0:
+If you see this error while building Android after upgrading to `datadog_flutter_plugin` v2.0:
 
 ```
 FAILURE: Build failed with an exception.
@@ -877,7 +875,7 @@ With the extraction of different products into independent modules, the SDK conf
 
 * Client token, env name, variant name (default value is empty string), and service name (default value is application ID taken from the manifest) should be provided in the constructor.
 * The `com.datadog.android.core.configuration.Credentials` class is removed.
-* `logsEnabled`, `tracesEnabled`, and `rumEnabled` are removed from the constructor in favour of individual product configuration (see below).
+* `logsEnabled`, `tracesEnabled`, and `rumEnabled` are removed from the constructor in favor of individual product configuration (see below).
 * `crashReportsEnabled` constructor argument is removed. You can enable or disable JVM crash reporting with the `Configuration.Builder.setCrashReportsEnabled` method. By default, JVM crash reporting is enabled.
 * RUM, Logs, and Trace product configuration methods are removed from `Configuration.Builder` in favor of the individual product configuration (see below).
 
@@ -889,7 +887,7 @@ The `com.datadog.android.plugin` package and all related classes/methods are rem
 
 All the classes related to the Logs product are strictly contained in the `com.datadog.android.log` package.
 
-To use Logs product, import the following artifact:
+To use the Logs product, import the following artifact:
 
 ```kotlin
 implementation("com.datadoghq:dd-sdk-android-logs:x.x.x")
@@ -1045,7 +1043,7 @@ To use OkHttp Tracking, import the following artifact:
 implementation("com.datadoghq:dd-sdk-android-okhttp:x.x.x")
 ```
 
-OkHttp instrumentation supports the initialization of the Datadog SDK after the OkHttp client, allowing you to create `com.datadog.android.okhttp.DatadogEventListener`, `com.datadog.android.okhttp.DatadogInterceptor`, and `com.datadog.android.okhttp.trace.TracingInterceptor` before the Datadog SDK. OkHttp instrumentation starts reporting events to Datadog once the Datadog SDK is initialized.
+OkHttp instrumentation supports the initialization of the Datadog SDK after the OkHttp client, allowing you to create `com.datadog.android.okhttp.DatadogEventListener`, `com.datadog.android.okhttp.DatadogInterceptor`, and `com.datadog.android.okhttp.trace.TracingInterceptor` before the Datadog SDK. OkHttp instrumentation starts reporting events to Datadog after the Datadog SDK is initialized.
 
 Both `com.datadog.android.okhttp.DatadogInterceptor` and `com.datadog.android.okhttp.trace.TracingInterceptor` allow you to control sampling dynamically through integration with a remote configuration system.
 
@@ -1055,7 +1053,7 @@ To dynamically adjust sampling, provide your own implementation of the `com.data
 
 To improve granularity for the Datadog SDKs used, the `dd-sdk-android-ktx` module is removed. The code is distributed between the other modules to provide extension methods for both RUM and Trace features.
 
-| `1.x`                                                                                     | '2.0'                                                                                       | Module name                       |
+| `1.x`                                                                                     | `2.0`                                                                                       | Module name                       |
 |-------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------|-----------------------------------|
 | `com.datadog.android.ktx.coroutine#kotlinx.coroutines.CoroutineScope.launchTraced`        | `com.datadog.android.trace.coroutines#kotlinx.coroutines.CoroutineScope.launchTraced`       | `dd-sdk-android-trace-coroutines` |
 | `com.datadog.android.ktx.coroutine#runBlockingTraced`                                     | `com.datadog.android.trace.coroutines#runBlockingTraced`                                    | `dd-sdk-android-trace-coroutines` |
@@ -1086,7 +1084,7 @@ With the extraction of different products into independent modules, the SDK conf
 
 > The SDK must be initialized before enabling any product.
 
-The Builder pattern of the SDK initialization has been removed in favor of structure definitions. The following example shows how a `1.x` initialization would translate in `2.0`.
+The Builder pattern of the SDK initialization has been removed in favor of structure definitions. The following example shows how a `1.x` initialization translates to `2.0`.
 
 **V1 Initialization**
 ```swift
@@ -1102,6 +1100,7 @@ Datadog.initialize(
         )
         .set(serviceName: "<service name>")
         .build()
+)
 ```
 **V2 Initialization**
 ```swift
@@ -1154,7 +1153,7 @@ API changes:
 |`1.x`|`2.0`|
 |---|---|
 |`Datadog.Configuration.Builder.setLogEventMapper(_:)`|`Logs.Configuration.eventMapper`|
-|`Datadog.Configuration.Builder.set(loggingSamplingRate:)`|`Logs.Configuration.eventMapper`|
+|`Datadog.Configuration.Builder.set(loggingSamplingRate:)`|`Logger.Configuration.remoteSampleRate`|
 |`Logger.Builder.set(serviceName:)`|`Logger.Configuration.service`|
 |`Logger.Builder.set(loggerName:)`|`Logger.Configuration.name`|
 |`Logger.Builder.sendNetworkInfo(_:)`|`Logger.Configuration.networkInfoEnabled`|
@@ -1234,7 +1233,7 @@ API changes:
 |`Datadog.Configuration.Builder.setRUMLongTaskEventMapper(_:)`|`RUM.Configuration.longTaskEventMapper`|
 |`Datadog.Configuration.Builder.setRUMResourceAttributesProvider(_:)`|`RUM.Configuration.urlSessionTracking.resourceAttributesProvider`|
 |`Datadog.Configuration.Builder.trackBackgroundEvents(_:)`|`RUM.Configuration.trackBackgroundEvents`|
-|`Datadog.Configuration.Builder.trackFrustrations(_:)`|`RUM.Configuration.frustrationsTracking`|
+|`Datadog.Configuration.Builder.trackFrustrations(_:)`|`RUM.Configuration.trackFrustrations`|
 |`Datadog.Configuration.Builder.set(mobileVitalsFrequency:)`|`RUM.Configuration.vitalsUpdateFrequency`|
 |`Datadog.Configuration.Builder.set(sampleTelemetry:)`|`RUM.Configuration.telemetrySampleRate`|
 
@@ -1254,7 +1253,7 @@ CrashReporting.enable()
 
 ### WebView Tracking
 
-To enable WebViewTracking, make sure to also enable RUM and Logs to report to those products respectively.
+To enable WebView Tracking, make sure to also enable RUM and Logs to report to those products respectively.
 
 ```swift
 import WebKit
@@ -1283,7 +1282,7 @@ No change in the SDK initialization is needed.
 
 {{% tab "Flutter" %}}
 
-## SDK Configuration Changes
+## SDK configuration changes
 
 Certain configuration properties have been moved or renamed to support modularity in Datadog's native SDKs.
 
@@ -1300,8 +1299,8 @@ The following properties have changed:
 
 | 1.x | 2.x | Notes |
 |-------|-------|-------|
-| `DdSdkConfiguration.trackingConsent`| Removed | Part of `Datadog.initialize` | |
-| `DdSdkConfiguration.customEndpoint` | Removed | Now configured per-feature | |
+| `DdSdkConfiguration.trackingConsent`| Removed | Part of `Datadog.initialize` |
+| `DdSdkConfiguration.customEndpoint` | Removed | Configured per feature |
 | `DdSdkConfiguration.serviceName` | `DatadogConfiguration.service` | |
 | `DdSdkConfiguration.logEventMapper` | `DatadogLoggingConfiguration.eventMapper` | |
 | `DdSdkConfiguration.customLogsEndpoint` | `DatadogLoggingConfiguration.customEndpoint` | |
@@ -1313,15 +1312,15 @@ In addition, the following APIs have changed:
 |-------|-------|-------|
 | `Verbosity` | Removed | See `CoreLoggerLevel` or `LogLevel` |
 | `DdLogs DatadogSdk.logs` | `DatadogLogging DatadogSdk.logs` | Type changed |
-| `DdRum DatadogSdk.rum` | `DatadogRum DatadogSdk.rum` | Type changed
+| `DdRum DatadogSdk.rum` | `DatadogRum DatadogSdk.rum` | Type changed |
 | `Verbosity DatadogSdk.sdkVerbosity` | `CoreLoggerLevel DatadogSdk.sdkVerbosity` |
 | `DatadogSdk.runApp` | `DatadogSdk.runApp` | Added `trackingConsent` parameter |
 | `DatadogSdk.initialize` | `DatadogSdk.initialize` | Added `trackingConsent` parameter |
 | `DatadogSdk.createLogger` | `DatadogLogging.createLogger` | Moved |
 
-## Flutter Web Changes
+## Flutter Web changes
 
-Clients using Flutter Web should update to using the Datadog Browser SDK v5. Change the following import in your `index.html`:
+Clients using Flutter Web should update to the Datadog Browser SDK v5. Change the following import in your `index.html`:
 
 ```diff
 -  <script type="text/javascript" src="https://www.datadoghq-browser-agent.com/datadog-logs-v4.js"></script>
@@ -1334,13 +1333,13 @@ Clients using Flutter Web should update to using the Datadog Browser SDK v5. Cha
 
 ## Logs product changes
 
-As with v1, Datadog Logging can be enabled by setting the `DatadogConfiguration.loggingConfiguration` member. However, unlike v1, Datadog does not create a default logger for you. `DatadogSdk.logs` is now an instance of `DatadogLogging`, which can be used to create logs. Many options were moved to `DatadogLoggerConfiguration` to give developers more granular support over individual loggers.
+As with v1, Datadog Logging can be enabled by setting the `DatadogConfiguration.loggingConfiguration` member. However, unlike v1, Datadog does not create a default logger for you. `DatadogSdk.logs` is an instance of `DatadogLogging`, which you can use to create loggers. Many options were moved to `DatadogLoggerConfiguration` to give developers more granular support over individual loggers.
 
 The following APIs have changed:
 
 | 1.x | 2.x | Notes |
 |-------|-------|-------|
-| `LoggingConfiguration` | `DatadogLoggingConfiguration` | Renamed most members are now on `DatadogLoggerConfiguration` |
+| `LoggingConfiguration` | `DatadogLoggingConfiguration` | Renamed. Most members moved to `DatadogLoggerConfiguration` |
 | `LoggingConfiguration.sendNetworkInfo` | `DatadogLoggerConfiguration.networkInfoEnabled` | |
 | `LoggingConfiguration.printLogsToConsole` | `DatadogLoggerConfiguration.customConsoleLogFunction` | |
 | `LoggingConfiguration.sendLogsToDatadog` | Removed. Use `remoteLogThreshold` instead | |
@@ -1350,7 +1349,7 @@ The following APIs have changed:
 | `LoggingConfiguration.loggerName` | `DatadogLoggerConfiguration.name` | |
 | `LoggingConfiguration.sampleRate` | `DatadogLoggerConfiguration.remoteSampleRate` | |
 
-## RUM Product Changes
+## RUM product changes
 
 The following APIs have changed:
 
@@ -1362,7 +1361,7 @@ The following APIs have changed:
 | `RumConfiguration.rumViewEventMapper` | `DatadogRumConfiguration.viewEventMapper` |
 | `RumConfiguration.rumActionEventMapper` | `DatadogRumConfiguration.actionEventMapper` |
 | `RumConfiguration.rumResourceEventMapper` | `DatadogRumConfiguration.resourceEventMapper` |
-| `RumConfiguration.rumErrorEventMapper` | `DatadogRumConfiguration.rumErrorEventMapper` |
+| `RumConfiguration.rumErrorEventMapper` | `DatadogRumConfiguration.errorEventMapper` |
 | `RumConfiguration.rumLongTaskEventMapper` | `DatadogRumConfiguration.longTaskEventMapper` |
 | `RumUserActionType` | `RumActionType` | Type renamed |
 | `DdRum.addUserAction` | `DdRum.addAction` | |

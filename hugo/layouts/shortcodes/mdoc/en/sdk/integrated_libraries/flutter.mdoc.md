@@ -3,7 +3,7 @@ This partial contains integrated libraries content for the Flutter SDK.
 It can be included in the Flutter SDK integrated libraries page or in the unified client_sdks view.
 -->
 
-This page lists integrated libraries you can use for Flutter applications.
+Integrate these libraries to automatically track routing, HTTP requests, gRPC requests, and GraphQL queries in your Flutter app.
 
 ## Routing and automatic view tracking
 
@@ -28,18 +28,20 @@ MaterialApp.router(
 );
 ```
 
-If you are using `go_router` earlier than version 17 and are using ShellRoutes, you need to supply a separate observer to each `ShellRoute`, as shown below. In version 17 and later, this workaround is no longer needed. See [this bug][3] for more information.
+If you are using `go_router` earlier than version 17 and are using `ShellRoute`, you need to supply a separate observer to each `ShellRoute`, as shown below. In version 17 and later, this workaround is no longer needed. See [this bug][3] for more information.
 
 ```dart
 final _router = GoRouter(
   routes: [
-    ShellRoute(build: shellBuilder),
-    routes: [
-      // Additional routes
-    ],
-    observers: [
-      DatadogNavigationObserver(datadogSdk: DatadogSdk.instance),
-    ],
+    ShellRoute(
+      builder: shellBuilder,
+      routes: [
+        // Additional routes
+      ],
+      observers: [
+        DatadogNavigationObserver(datadogSdk: DatadogSdk.instance),
+      ],
+    ),
   ],
   observers: [
     DatadogNavigationObserver(datadogSdk: DatadogSdk.instance),
@@ -51,7 +53,7 @@ MaterialApp.router(
 );
 ```
 
-Additionally, if you are using `GoRoute`'s `pageBuilder` parameter over its `builder` parameter, make sure you are passing on the `state.pageKey` value and the `name` value to your `MaterialPage`.
+Additionally, if you are using `GoRoute`'s `pageBuilder` parameter instead of its `builder` parameter, make sure you pass the `state.pageKey` value and the `name` value to your `MaterialPage`.
 
 ```dart
 GoRoute(
@@ -84,14 +86,14 @@ return MaterialApp.router(
 );
 ```
 
-However, if you are using AutoRoute's tab routing, you need to extend Datadog's default observer with AutoRoute's `AutoRouteObserver` interface.
+However, if you are using AutoRoute's tab routing, you need to extend Datadog's default observer with AutoRoute's `AutoRouterObserver` interface.
 
 ```dart
 class DatadogAutoRouteObserver extends DatadogNavigationObserver
     implements AutoRouterObserver {
   DatadogAutoRouteObserver({required super.datadogSdk});
 
-  // only override to observer tab routes
+  // Only override to observe tab routes
   @override
   void didInitTabRoute(TabPageRoute route, TabPageRoute? previousRoute) {
     datadogSdk.rum?.startView(route.path, route.name);
@@ -104,7 +106,7 @@ class DatadogAutoRouteObserver extends DatadogNavigationObserver
 }
 ```
 
-This new object replaces the simpler `DatadogNavigationObserver`.
+This new object replaces the default `DatadogNavigationObserver`.
 
 ### Beamer
 
@@ -118,7 +120,7 @@ final routerDelegate = BeamerDelegate(
     },
   ),
   navigatorObservers: [
-    DatadogNavigationObserver(DatadogSdk.instance),
+    DatadogNavigationObserver(datadogSdk: DatadogSdk.instance),
   ]
 );
 ```
@@ -135,7 +137,7 @@ Datadog provides [`datadog_grpc_interceptor`][6] for use with the [grpc Flutter 
 
 ### gRPC setup
 
-Add `datadog_grpc_interceptor` to your `pubspec.yaml` or by running `flutter pub add datadog_grpc_interceptor` from your terminal:
+Add `datadog_grpc_interceptor` to your `pubspec.yaml` file, or run `flutter pub add datadog_grpc_interceptor` from your terminal:
 
 ```yaml
 dependencies:
@@ -146,14 +148,14 @@ dependencies:
 To use this plugin, create an instance of `DatadogGrpcInterceptor`, then pass it to your generated gRPC client:
 
 ```dart
-import 'package:datadog_grpc_interceptor/datadog_grpc_interceptor.dart'
+import 'package:datadog_grpc_interceptor/datadog_grpc_interceptor.dart';
 
 // Initialize Datadog - be sure to set the [DatadogConfiguration.firstPartyHosts] member
 // Enable Datadog Distributed Tracing
 final config = DatadogConfiguration(
   // ...
-  firstPartyHosts = ['localhost']
-)
+  firstPartyHosts: ['localhost'],
+);
 
 // Create the gRPC channel
 final channel = ClientChannel(
@@ -177,7 +179,7 @@ Datadog provides [`datadog_gql_link`][1] for use with most GraphQL Flutter libra
 
 ### GraphQL setup
 
-Add `datadog_gql_link` to your `pubspec.yaml` or by running `flutter pub add datadog_gql_link` from your terminal:
+Add `datadog_gql_link` to your `pubspec.yaml` file, or run `flutter pub add datadog_gql_link` from your terminal:
 
 ```yaml
 dependencies:
@@ -218,7 +220,7 @@ Datadog provides [`datadog_dio`][11] for use with the [Dio Flutter package][12].
 
 ### Dio setup
 
-Add `datadog_dio` to your `pubspec.yaml` or by running `flutter pub add datadog_dio` from your terminal:
+Add `datadog_dio` to your `pubspec.yaml` file, or run `flutter pub add datadog_dio` from your terminal:
 
 ```yaml
 dependencies:
@@ -229,16 +231,16 @@ dependencies:
 To use this plugin, call `addDatadogInterceptor` at the end of your Dio initialization:
 
 ```dart
-import 'package:datadog_dio/datadog_dio.dart'
+import 'package:datadog_dio/datadog_dio.dart';
 
 // Initialize Datadog - be sure to set the [DatadogConfiguration.firstPartyHosts] member
 // Enable Datadog Distributed Tracing
 final config = DatadogConfiguration(
   // ...
-  firstPartyHosts = ['localhost']
-)
+  firstPartyHosts: ['localhost'],
+);
 
-// Create our Dio client
+// Create the Dio client
 final dio = Dio()
   // Dio configuration...
   ..addDatadogInterceptor(DatadogSdk.instance);

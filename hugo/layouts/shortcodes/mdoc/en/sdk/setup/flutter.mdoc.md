@@ -19,16 +19,16 @@ First, make sure your environment is set up for each platform.
 Datadog supports Flutter Monitoring for iOS, Android, and Web for Flutter 3.27+.
 {% /alert %}
 
-Datadog supports Flutter Web starting with v3 of the SDK, with a few known limitations.
+Datadog supports Flutter Web starting with v3 of the SDK, with a few known limitations:
 
-* Long running actions (`startAction` and `stopAction`) are not supported
+* Long-running actions (`startAction` and `stopAction`) are not supported.
 * Event mappers are not supported.
 
 #### iOS
 
-The Datadog SDK for Flutter supports integration with both Cocoapods and Swift Package Manager (SPM).
+The Datadog SDK for Flutter supports integration with both CocoaPods and Swift Package Manager (SPM).
 
-If you are using Cocoapods, your iOS Podfile, located in `ios/Podfile`, must have `use_frameworks!` set to true (which is the default in Flutter) and must set its target iOS version >= 12.0.
+If you are using CocoaPods, your iOS Podfile, located in `ios/Podfile`, must have `use_frameworks!` set to true (the default in Flutter) and must target iOS version 12.0 or later.
 
 This constraint is usually commented out on the top line of the Podfile, and should read:
 
@@ -36,13 +36,13 @@ This constraint is usually commented out on the top line of the Podfile, and sho
 platform :ios, '12.0'
 ```
 
-You can replace `12.0` with any minimum version of iOS you want to support that is 12.0 or higher.
+You can replace `12.0` with any later minimum iOS version that you want to support.
 
 #### Android
 
-For Android, your `minSdkVersion` version must be >= 23, and your `compileSdkVersion` must be >= 35. Clients using Flutter after 3.27 usually have these variables set to Flutter constants (`flutter.minSdkVersion` and `flutter.compileSdkVersion`), and they do not have to be manually changed.
+For Android, your `minSdkVersion` must be 23 or later, and your `compileSdkVersion` must be 35 or later. Clients using Flutter after 3.27 usually have these variables set to Flutter constants (`flutter.minSdkVersion` and `flutter.compileSdkVersion`), and you do not need to change them manually.
 
-If you are using Kotlin, it should be a version >= 2.1.0. Flutter versions above 3.27 emit a warning stating that older versions of Kotlin are not supported, and provide instructions for updating.
+If you are using Kotlin, use version 2.1.0 or later. Flutter versions later than 3.27 emit a warning stating that older versions of Kotlin are not supported, and provide instructions for updating.
 
 These constraints are usually held in your `android/app/build.gradle` file, or in your `android/gradle.properties` file.
 
@@ -89,7 +89,7 @@ final configuration = DatadogConfiguration(
 
 For more information on available configuration options, see the [DatadogConfiguration object documentation][3].
 
-To secure data, you must use a client token. You cannot use Datadog API keys to configure the Datadog [Flutter Plugin][4].
+To secure data, you must use a client token. You cannot use Datadog API keys to configure the [Datadog Flutter Plugin][4].
 
 * If you are using RUM, set up a {% ui %}Client Token{% /ui %} and {% ui %}Application ID{% /ui %}.
 * If you are only using Logs, initialize the library with a client token.
@@ -104,7 +104,7 @@ await DatadogSdk.runApp(configuration, TrackingConsent.granted, () async {
 })
 ```
 
-* You can also manually set up [Error Tracking][5]. `DatadogSdk.runApp` calls `WidgetsFlutterBinding.ensureInitialized`, so if you are not using `DatadogSdk.runApp`, you need to call this method prior to calling `DatadogSdk.instance.initialize`.
+* You can also manually set up [Error Tracking][5]. `DatadogSdk.runApp` calls `WidgetsFlutterBinding.ensureInitialized`, so if you are not using `DatadogSdk.runApp`, you need to call this method before calling `DatadogSdk.instance.initialize`.
 
 ```dart
 WidgetsFlutterBinding.ensureInitialized();
@@ -132,7 +132,7 @@ You can adjust the session sample rate with the `sessionSamplingRate` parameter,
 
 {% step title="Configure tracking consent (GDPR compliance)" %}
 
-To be compliant with the GDPR regulation, the Datadog Flutter SDK requires the `trackingConsent` value during initialization.
+To comply with the GDPR, the Datadog Flutter SDK requires the `trackingConsent` value during initialization.
 
 Set `trackingConsent` to one of the following values:
 
@@ -144,8 +144,8 @@ To change the tracking consent value after the SDK is initialized, use the `Data
 
 The SDK changes its behavior according to the new value. For example, if the current tracking consent is `TrackingConsent.pending`:
 
-* You change it to `TrackingConsent.granted`, the SDK sends all current and future data to Datadog;
-* You change it to `TrackingConsent.notGranted`, the SDK wipes all current data and does not collect any future data.
+* If you change it to `TrackingConsent.granted`, the SDK sends all current and future data to Datadog.
+* If you change it to `TrackingConsent.notGranted`, the SDK wipes all current data and does not collect any future data.
 
 {% /step %}
 
@@ -157,9 +157,9 @@ RUM is enabled when you pass a `rumConfiguration` to the SDK configuration. To c
 
 {% /stepper %}
 
-## Sending data when device is offline
+## Sending data when a device is offline
 
-The Flutter SDK helps make data available when your user device is offline. In cases of low-network areas, or when the device battery is too low, all events are first stored on the local device in batches. They are sent as soon as the network is available, and the battery is high enough so the Flutter SDK does not impact the end user's experience. If the network is not available with your application running in the foreground, or if an upload of data fails, the batch is kept until it can be sent successfully.
+The Flutter SDK helps make data available when your user's device is offline. In low-network areas, or when the device battery is too low, all events are first stored on the local device in batches. The batches are sent as soon as the network is available and the battery is high enough that the Flutter SDK does not affect the end user's experience. If the network is not available with your application running in the foreground, or if an upload of data fails, the batch is kept until it can be sent successfully.
 
 This means that even if users open your application while offline, no data is lost.
 
