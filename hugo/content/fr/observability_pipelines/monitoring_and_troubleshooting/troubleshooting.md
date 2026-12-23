@@ -31,7 +31,7 @@ Si vous pouvez accéder localement à vos Observability Pipelines Workers, utili
 
 ### Trouver l'ID du composant {#find-the-component-id}
 
-Vous avez besoin de l'ID du composant de la source, du processeur ou de la destination pour [`tap`](#use-tap-to-see-your-data) dans celui-ci ou pour afficher les [métriques du composant][30] avec le tag `component_id`.
+Vous avez besoin de l'ID du composant de la source, du processeur ou de la destination pour [`tap`](#use-tap-to-see-your-data) dedans ou pour afficher les [métriques du composant][30] avec le tag `component_id`.
 
 {{< tabs >}}
 {{% tab "Ligne de commande" %}}
@@ -42,7 +42,7 @@ Utilisez la commande `top` pour trouver l'ID du composant :
 observability-pipelines-worker top
 ```
 
-Consultez [Commandes CLI du Worker][1] pour obtenir une liste des commandes et des options.
+Consultez [Commandes de l'interface de ligne de commande du Worker][1] pour obtenir une liste des commandes et des options.
 
 [1]: /fr/observability_pipelines/monitoring_and_troubleshooting/worker_cli_commands/
 
@@ -127,19 +127,25 @@ Si vous avez activé la [mise en tampon sur disque][24] pour les destinations et
 
 Datadog recommande de conserver le paramètre `podManagementPolicy: Parallel` par défaut du StatefulSet du Worker, même lorsque vous voyez cette erreur. Passer à `OrderedReady` réduit la fréquence d'apparition de l'erreur, mais empêche le StatefulSet de monter en charge pendant que les réplicas en cours de terminaison terminent leur arrêt en douceur. Cela ralentit la réponse de votre pipeline à une rafale d'événements.
 
+### L'enregistreur de tampon disque a rencontré une erreur irrécupérable {#disk-buffer-writer-has-encountered-an-unrecoverable-error}
+
+Si les logs du Worker indiquent `Disk buffer writer has encountered an unrecoverable error` et que le pod finit par entrer dans l'état `CrashLoopBackOff`, le volume stockant le [tampon disque][24] est à court d'espace. Lorsque le volume est plein, des écritures partielles corrompent le tampon et le Worker tente de récupérer de manière répétée. La récupération nécessite la suppression manuelle du PVC, ce qui supprime tous les événements mis en tampon dessus.
+
+Pour éviter que le volume ne manque d'espace, donnez-lui une taille supérieure d'au moins 20 % à celle du tampon disque et configurez un moniteur sur l'espace libre du volume. Consultez [Configurer des tampons disques durables sur Kubernetes][33] pour plus d'informations.
+
 ### Échec de la vérification du certificat {#certificate-verify-failed}
 
 Si vous voyez une erreur avec `certificate verify failed` et `self-signed certificate in certificate chain`, consultez [Certificats TLS][16]. Observability Pipelines n'accepte pas les certificats auto-signés car ils ne sont pas sécurisés.
 
 ### Erreurs de chargement de Remote Configuration {#remote-configuration-loading-errors}
 
-Le Worker utilise [Remote Configuration][17] pour charger les pipelines que vous déployez dans l'interface utilisateur d'Observability Pipelines. Si le Worker ne peut pas accéder à Remote Configuration, il continue d'exécuter son pipeline actuel et réessaie régulièrement. Si le Worker reçoit un nouveau pipeline qui ne parvient pas à se charger, il arrête le pipeline précédent. Aucune donnée ne transite par ce Worker tant qu'un pipeline n'est pas chargé avec succès.
+Le Worker utilise [Remote Configuration][17] pour charger les pipelines que vous déployez dans l'interface utilisateur d'Observability Pipelines. Si le Worker ne parvient pas à atteindre Remote Configuration, il continue d'exécuter son pipeline actuel et réessaie régulièrement. Si le Worker reçoit un nouveau pipeline qui ne parvient pas à se charger, il arrête le pipeline précédent. Aucune donnée ne transite par ce Worker tant qu'un pipeline n'est pas chargé avec succès.
 
-Le Worker vérifie les changements de configuration toutes les 5 secondes ; ainsi, un Worker qui ne parvient pas à joindre Datadog écrit environ 12 logs d'erreur par minute. Ce taux est attendu pour une boucle de nouvelle tentative et ne signifie pas que le problème s'aggrave. Pour déterminer si vous devez intervenir, vérifiez quelle erreur le Worker enregistre et combien de temps l'erreur persiste.
+Le Worker vérifie les changements de configuration toutes les 5 secondes ; un Worker qui ne parvient pas à atteindre Datadog écrit donc environ 12 logs d'erreur par minute. Ce taux est attendu pour une boucle de nouvelle tentative et ne signifie pas que le problème s'aggrave. Pour déterminer si vous devez intervenir, vérifiez quelle erreur le Worker enregistre et combien de temps elle persiste.
 
-**Remarque**: Utilisez les [métriques de pipeline][30] et les [moniteurs][31] pour détecter les problèmes de pipeline, et utilisez les logs d'erreur et d'avertissement du Worker pour en rechercher la cause.
+**Remarque**: Utilisez les [métriques de pipeline][30] et les [moniteurs][31] pour détecter les problèmes de pipeline, et utilisez les logs d'erreurs et d'avertissements du Worker pour en rechercher la cause.
 
-#### Erreurs de Remote Configuration nécessitant une action {#remote-configuration-errors-that-require-action}
+#### Erreurs de Remote Configuration nécessitant une intervention {#remote-configuration-errors-that-require-action}
 
 Effectuez l'action indiquée pour chacune des erreurs suivantes :
 
@@ -149,38 +155,38 @@ Effectuez l'action indiquée pour chacune des erreurs suivantes :
 : **Action**: Enquêtez immédiatement. Vérifiez le champ `errors` dans le log et si le Worker redémarre.
 
 `Please ensure that the API key you are using is scoped for RC...` ou `Please ensure your organisation is enabled for RC...`
-: **Description**: La clé d'API ne dispose pas du périmètre Remote Configuration, ou Remote Configuration n'est pas activée pour votre organisation.
-: **Impact**: Le Worker s'arrête et ne fait pas de nouvelle tentative.
-: **Action**: Assurez-vous que Remote Configuration est [activée pour votre organisation et votre clé d'API Worker][17], puis redémarrez le Worker. Consultez [Security considerations][19] pour obtenir des informations sur les mesures de protection mises en œuvre pour Remote Configuration.
+: **Description**: La clé d'API ne dispose pas du périmètre Remote Configuration, ou Remote Configuration n'est pas activé pour votre organisation.
+: **Impact**: Le Worker s'arrête et ne réessaie pas.
+: **Action**: Assurez-vous que Remote Configuration est [activé pour votre organisation et votre clé d'API Worker][17], puis redémarrez le Worker. Consultez [Security considerations][19] pour obtenir des informations sur les mesures de protection mises en œuvre pour Remote Configuration.
 
 `Configuration is invalid.`
-: **Description**: Le pipeline déployé a échoué à la validation.
+: **Description**: Le pipeline déployé a échoué lors de la validation.
 : **Impact**: Le pipeline précédent s'arrête et aucune donnée n'est envoyée via celui-ci. Le Worker signale `status:errored`.
 : **Action**: Vérifiez le champ `errors` dans le log pour plus de détails, puis corrigez et redéployez le pipeline dans l'interface utilisateur d'Observability Pipelines. Le Worker ne réessaie pas la version non valide, mais il charge la version valide suivante qu'il reçoit. Si le problème persiste, contactez le [support Datadog][1].
 
 `Failed to reload remote configuration.`
-: **Description** : Le nouveau pipeline a été généré mais n'a pas pu démarrer. Par exemple, un port est déjà utilisé ou un paramètre de destination n'est pas valide.
+: **Description** : Le nouveau pipeline a été construit, mais n'a pas pu démarrer. Par exemple, un port est déjà utilisé ou un paramètre de destination est non valide.
  : **Impact** : Le pipeline précédent s'arrête et aucune donnée ne transite par ce Worker. Le Worker signale `status:errored`.
  : **Action** : Vérifiez le champ `errors` dans le log pour plus de détails. Le Worker réessaie le même pipeline toutes les 5 secondes. Un problème temporaire, tel qu'un port brièvement utilisé, se résout de lui-même. Sinon, corrigez et redéployez le pipeline. Si le problème persiste, contactez le [support Datadog][1].
 
 `RC client wasn't initialized, will retry.`
-: **Description** : Le Worker ne parvient pas à atteindre Remote Configuration au démarrage. Le Worker réessaie toutes les 30 secondes.
-: **Impact** : Aucun pipeline ne s'exécute sur ce Worker.
-: **Action** : Si l'erreur persiste pendant plus de 5 minutes, vérifiez vos paramètres réseau, proxy, DNS et `DD_SITE`. Consultez [Ajouter des domaines à la liste d'autorisation du pare-feu][21] pour plus d'informations.
+ : **Description** : Le Worker ne parvient pas à joindre Remote Configuration au démarrage. Le Worker effectue une nouvelle tentative toutes les 30 secondes.
+ : **Impact** : Aucun pipeline ne s'exécute sur ce Worker.
+ : **Action** : Si l'erreur persiste pendant plus de 5 minutes, vérifiez vos paramètres réseau, proxy, DNS et `DD_SITE`. Consultez [Ajouter des domaines à la liste d'autorisation du pare-feu][21] pour plus d'informations.
 
 `Received config is not valid JSON.`, `Received config version is invalid.` ou `Unexpected config type`
-: **Description** : Le Worker a reçu une charge utile mal formée de la part de Remote Configuration.
-: **Impact** : La modification de configuration n'est pas appliquée.
-: **Action** : Contactez le [support Datadog][1].
+ : **Description** : Le Worker a reçu une charge utile mal formée de Remote Configuration.
+ : **Impact** : La modification de configuration n'est pas appliquée.
+ : **Action** : Contactez le [support Datadog][1].
 
 #### Erreurs transitoires de Remote Configuration {#transient-remote-configuration-errors}
 
-N'enquêtez sur les erreurs suivantes que si elles persistent :
+N'étudiez les erreurs suivantes que si elles persistent :
 
 `Failed to update remote configuration.` ou `Failed to fetch remote configuration target.`
-: **Description** : Une seule requête vers Remote Configuration a échoué en raison d'un problème réseau, d'un délai d'attente ou d'une erreur serveur.
-: **Impact** : Aucun. Le pipeline actuel continue de s'exécuter.
-: **Quand enquêter** : Lorsque l'erreur persiste pendant plus de 15 minutes ou survient sur tous les Workers en même temps. Dans ce cas, les Workers ne reçoivent pas les modifications de pipeline que vous effectuez dans l'interface utilisateur. Vérifiez que vos paramètres de pare-feu et de proxy autorisent le trafic sortant des Workers vers votre [site Datadog][32]. Consultez [Ajouter des domaines à la liste d'autorisation du pare-feu][21] pour obtenir la liste des domaines à autoriser.
+ : **Description** : Une seule requête adressée à Remote Configuration a échoué en raison d'un problème réseau, d'un délai d'attente ou d'une erreur de serveur.
+ : **Impact** : Aucun. Le pipeline actuel continue de s'exécuter.
+ : **Quand enquêter** : Lorsque l'erreur persiste pendant plus de 15 minutes ou se produit sur tous les Workers en même temps. Dans ce cas, les Workers ne reçoivent pas les modifications de pipeline que vous effectuez dans l'interface utilisateur. Vérifiez que vos paramètres de pare-feu et de proxy autorisent le trafic sortant des Workers vers votre [site Datadog][32]. Consultez [Ajouter des domaines à la liste d'autorisation du pare-feu][21] pour obtenir la liste des domaines à autoriser.
 
 ### Le Worker ne reçoit pas de logs de la source {#the-worker-is-not-receiving-logs-from-the-source}
 
@@ -263,7 +269,7 @@ Consultez [Lot d'événements des destinations][6] pour plus d'informations.
 
 ### Erreur lors de la synchronisation de l'état du quota {#failed-to-sync-quota-state-error}
 
-Le processeur de quota est synchronisé entre tous les Workers d'une organisation Datadog. Pour la synchronisation, il existe une limite de débit par défaut de 50 Workers par organisation. Lorsqu'il y a plus de 50 Workers pour une organisation :
+Le processeur de quota est synchronisé entre tous les Workers d'une organisation Datadog. Pour la synchronisation, il existe une limite de débit par défaut de 100 Workers par organisation. Lorsque le nombre de Workers pour une organisation dépasse cette limite :
 - Le processeur continue de s'exécuter, mais ne se synchronise pas correctement avec les autres Workers, ce qui peut entraîner l'envoi de logs après que la limite de quota a été atteinte.
 - Le Worker affiche `Failed to sync quota state errors`.
 - [Contactez le support][20] si vous souhaitez augmenter le nombre par défaut de Workers par organisation.
@@ -314,3 +320,4 @@ Si vos horodatages de logs sont au format chaîne et que votre tableau Databrick
 [30]: /fr/observability_pipelines/monitoring_and_troubleshooting/pipeline_usage_metrics/?tab=sources#component-metrics
 [31]: /fr/observability_pipelines/monitoring_and_troubleshooting/monitoring_pipelines/
 [32]: /fr/getting_started/site/
+[33]: /fr/observability_pipelines/guide/configure_durable_disk_buffers_on_kubernetes/

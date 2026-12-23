@@ -710,7 +710,7 @@
     "summary": "Query timeseries points"
   },
   "ListMetrics": {
-    "description": "**Note**: This endpoint is deprecated. Use `/api/v2/metrics` instead.\n\nSearch for metrics from the last 24 hours in Datadog.",
+    "description": "**Note**: This endpoint is deprecated. Use `/api/v2/metrics` with `filter[metrics.id]` instead.\n\nSearch for metrics from the last 24 hours in Datadog.",
     "summary": "Search metrics"
   },
   "AddSecurityMonitoringSignalToIncident": {
@@ -848,7 +848,7 @@
     "summary": "Get the default locations"
   },
   "ListTests": {
-    "description": "Get the list of all Synthetic tests. To use query filters or get monitor-health metadata, use\nthe Search Synthetic tests with filters endpoint.",
+    "description": "Get the list of all Synthetic tests. Set `page_size` and `page_number` to request a bounded page.\nTo filter tests or retrieve monitor status, use the Search Synthetic tests with filters endpoint.\n`total` counts matches before pagination and per-test access filtering. The length of `tests` is the\nnumber of entries returned on the requested page. Access filtering can leave a page short or empty even\nwhen later pages contain tests.",
     "summary": "Get the list of all Synthetic tests"
   },
   "CreateTest": {
@@ -874,7 +874,7 @@
     "request_schema_description": "Object containing details about a Synthetic API test."
   },
   "CreateSyntheticsBrowserTest": {
-    "description": "Create a Synthetic browser test. Set `status` to `paused` to create the\ntest without enabling scheduled runs. If you omit `status`, it defaults\nto `live`. To verify a paused test, use the Trigger Synthetic tests endpoint\nbefore enabling scheduled runs.",
+    "description": "Create a Synthetic browser test and return its configuration. Each step's\n`type` determines which fields it accepts in `params`.\n\nSet `status` to `paused` to create the test without enabling scheduled\nruns. If you omit `status`, it defaults to `live`. To verify a paused\ntest, pass the returned `public_id` to the Trigger Synthetic tests\nendpoint before enabling scheduled runs.",
     "summary": "Create a browser test",
     "request_description": "Details of the test to create.",
     "request_schema_description": "Object containing details about a Synthetic browser test."
@@ -920,7 +920,7 @@
     "request_schema_description": "Object containing details about a Synthetic mobile test."
   },
   "SearchTests": {
-    "description": "Search for Synthetic tests that match the `text` query. The response includes monitor health, facet counts,\nand pagination metadata. `total` can report 10,000 even when more tests match.\nDo not treat that value as an exact total. Access restrictions can return fewer tests than `count`, or none.\nIncrease `start` by `count` for each page.\nIn TypeScript, response-level `total` and `facets`, and test-level `monitor_status`\n(known values: `OK`, `Alert`, `No Data`), are available through `additionalProperties`.",
+    "description": "Search for Synthetic tests that match the `text` query. The response includes monitor health, facet counts,\nand pagination metadata. `total` is calculated before access filtering and is capped at 10,000.\nTo page through results, increase `start` by `count` for each request, even when a page is empty, until\n`start` reaches `total`. When `total` is 10,000, more tests might match than `total` reports. Results can\nchange between requests.\nIn TypeScript, response-level `total` and `facets`, and test-level `monitor_status`\n(known values: `OK`, `Alert`, `No Data`), are available through `additionalProperties`.",
     "summary": "Search Synthetic tests with filters"
   },
   "TriggerTests": {
@@ -936,7 +936,7 @@
     "request_schema_description": "Object describing the synthetics tests to trigger."
   },
   "FetchUptimes": {
-    "description": "Fetch uptime for multiple Synthetic tests by ID.",
+    "description": "Return uptime for one or more Synthetic test public IDs. The start must\nbe within the last 460 days and earlier than the end. The end cannot\nfall on a future UTC date. Each request can span up to 365 days.",
     "summary": "Fetch uptime for multiple tests",
     "request_description": "Public ID list of the Synthetic tests and timeframe.",
     "request_schema_description": "Object containing IDs of Synthetic tests and a timeframe."
@@ -946,7 +946,7 @@
     "summary": "Get a test configuration"
   },
   "PatchTest": {
-    "description": "Update and return a saved Synthetic test using JSON Patch.\nUse API field names in patch paths.\n\nTo pause or resume scheduled runs without changing other fields, use the\nPause or start a test endpoint. To change the run interval and resume\nscheduled runs in one request, replace `/options/tick_every` and set\n`/status` to `live` in the same `data` array.\n\nBefore editing an assertion or step by array index, retrieve the current\ntest configuration to identify the entry you want to change.",
+    "description": "Update and return a saved Synthetic test using JSON Patch.\nSend a `data` array of operations. Each operation requires `op` and\n`path`. Use `add`, `remove`, `replace`, or `test`.\n\nIn patch paths, use field names exactly as they appear in the API JSON,\neven when the SDK uses a different name. For example, use\n`/options/tick_every` for the run interval, even if the SDK exposes it\nas `tickEvery`. Use `/config/configVariables` for a Synthetic API test's\nvariables.\n\nTo pause or resume scheduled runs without changing other fields, use the\nPause or start a test endpoint. To change the run interval and resume\nscheduled runs in one request, replace `/options/tick_every` and set\n`/status` to `live` in the same `data` array.\n\nBefore editing an assertion or step by array index, retrieve the current\ntest configuration to identify the entry you want to change.",
     "summary": "Patch a Synthetic test",
     "request_description": "An object containing a `data` array of [JSON Patch](https://jsonpatch.com/) operations.",
     "request_schema_description": "Wrapper around an array of [JSON Patch](https://jsonpatch.com) operations to perform on the test"

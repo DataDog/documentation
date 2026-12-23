@@ -24,10 +24,10 @@ https://{datadog_site}/api/v2/org_connections
 
 ### Example
 {{< code-block lang="json" collapsible="true" >}}
-curl -X get "https://{datadog_site}/api/v2/org_connections/" \
+curl -X GET "https://{datadog_site}/api/v2/org_connections" \
   -H "Content-Type: application/json" \
   -H "DD-API-KEY: <YOUR_DATADOG_API_KEY>" \
-  -H "DD-APPLICATION-KEY: <YOUR_DATADOG_APPLICATION_KEY>" \
+  -H "DD-APPLICATION-KEY: <YOUR_DATADOG_APPLICATION_KEY>"
 {{< /code-block >}}
 
 ## Create a connection
@@ -70,11 +70,11 @@ Updates the connection type of an existing connection. You must perform this ope
 
 <span style="padding:3px" class="font-semibold text-api-delete bg-bg-api-delete">PATCH</span> https://{datadog_site}/api/v2/org_connections/{connection_id}
 
-**Note:** The payload of this call requires the connection UUID. Get the connection UUID from the "List your managed organizations" [endpoint][3].
+**Note:** The payload of this call requires the connection UUID. Get the connection UUID from the [List connections](#list-connections) request.
 
 ### Example
 {{< code-block lang="json" collapsible="true" >}}
-curl -X PATCH "https://{datadog_site}/api/v2/org_connections" \
+curl -X PATCH "https://{datadog_site}/api/v2/org_connections/{connection_id}" \
   -H "Content-Type: application/json" \
   -H "DD-API-KEY: <YOUR_DATADOG_API_KEY>" \
   -H "DD-APPLICATION-KEY: <YOUR_DATADOG_APPLICATION_KEY>" \
@@ -87,8 +87,8 @@ curl -X PATCH "https://{datadog_site}/api/v2/org_connections" \
                   "logs",
                   "metrics"
               ]
-        }
-      },
+          }
+      }
   }'
 {{< /code-block >}}
 
@@ -108,7 +108,7 @@ Deletes a connection. Perform this operation either from the source organization
 curl -X DELETE "https://{datadog_site}/api/v2/org_connections/{connection_id}" \
   -H "Content-Type: application/json" \
   -H "DD-API-KEY: <YOUR_DATADOG_API_KEY>" \
-  -H "DD-APPLICATION-KEY: <YOUR_DATADOG_APPLICATION_KEY>" \
+  -H "DD-APPLICATION-KEY: <YOUR_DATADOG_APPLICATION_KEY>"
 {{< /code-block >}}
 
 

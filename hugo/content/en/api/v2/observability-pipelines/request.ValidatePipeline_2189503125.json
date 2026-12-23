@@ -1,0 +1,64 @@
+{
+  "data": {
+    "attributes": {
+      "config": {
+        "destinations": [
+          {
+            "id": "datadog-logs-destination",
+            "inputs": [
+              "my-processor-group"
+            ],
+            "type": "datadog_logs"
+          }
+        ],
+        "processor_groups": [
+          {
+            "enabled": true,
+            "id": "my-processor-group",
+            "include": "service:my-service",
+            "inputs": [
+              "http-server-source"
+            ],
+            "processors": [
+              {
+                "enabled": true,
+                "id": "filter-processor",
+                "include": "status:error",
+                "type": "filter"
+              }
+            ]
+          }
+        ],
+        "sources": [
+          {
+            "id": "http-server-source",
+            "type": "http_server",
+            "auth_strategy": "none",
+            "decoding": "json",
+            "tls": {
+              "crt_file": "/path/to/cert.crt",
+              "ca_file": "/path/to/ca.crt",
+              "key_file": "/path/to/key.key",
+              "verify_certificate": true,
+              "client_identity": {
+                "mode": "enforce",
+                "allowlist": {
+                  "rules": [
+                    {
+                      "name": "collectors",
+                      "dns_sans": [
+                        "*.collectors.example.com"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      },
+      "name": "Pipeline with HTTP server client identity"
+    },
+    "type": "pipelines"
+  }
+}

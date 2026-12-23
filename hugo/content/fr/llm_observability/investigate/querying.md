@@ -91,7 +91,7 @@ Vous pouvez rechercher des spans par les résultats des [évaluations][4]. Par e
 
 Utilisez l'attribut `@feedback` pour trouver des spans ou des traces par soumissions de [retours des utilisateurs finaux][8]. Par exemple, si vos utilisateurs soumettent des retours sous l'étiquette `user_satisfaction` avec des valeurs catégorielles `thumbs_up` ou `thumbs_down`, vous pourriez utiliser la requête : `@feedback.user_satisfaction.value:thumbs_down`.
 
-<div class="alert alert-info">Les requêtes de feedback ne sont disponibles que dans Trace Explorer. Le filtrage par feedback n'est pas disponible via l'API HTTP.</div>
+<div class="alert alert-info">Les requêtes de feedback ne sont disponibles que dans le Trace Explorer. Le filtrage par feedback n'est pas disponible via l'API HTTP.</div>
 
 | Requête | Correspondance |
 | ----- | ----- |
@@ -135,6 +135,38 @@ Utilisez l'attribut `@trace` pour accéder aux informations au niveau de la trac
 | `@trace.tool_calls:>=4` | Traces avec au moins 4 appels d'outils |
 | `@trace.number_of_tools:<5` | Traces qui appellent moins de 5 outils différents |
 
+## Mode Live {#live-mode}
+
+<div class="alert alert-info">Le mode Live est en Preview.</div>
+
+Lorsque vous utilisez le mode Live, Datadog affiche les spans dès que vos applications LLM les envoient, avant qu'ils ne soient indexés. Tous les spans ingérés au cours des 15 minutes précédentes (fenêtre glissante) sont disponibles, y compris les spans que l'[échantillonnage de traces][10] ou les [règles d'échantillonnage basées sur des tags][11] suppriment ultérieurement. Après 15 minutes, vous ne pouvez rechercher que les spans conservés par l'échantillonnage.
+
+**Note** : Le mode Live affiche uniquement les spans envoyés avec la trace APM. Si vous envoyez des données via le Datadog Agent, les spans issus de traces que l'[échantillonnage d'ingestion APM][12] ne conserve pas sont envoyés à Datadog via une ingestion distincte. Ces spans n'apparaissent pas en mode Live, mais vous pouvez les trouver dans le Trace Explorer une fois qu'ils ont été indexés. En mode sans agent, tous les spans sont envoyés avec la trace APM.
+
+Utilisez le mode Live pour surveiller le déploiement d'une version, confirmer que la nouvelle instrumentation transmet des données ou suivre une session de test en temps réel.
+
+Basculez entre le mode Live et la recherche indexée à l'aide du sélecteur de temps situé dans le coin supérieur droit du [Trace Explorer][1]. Le mode Live est l'option {{< ui >}}15 minutes{{< /ui >}} marquée d'une icône d'éclair. Toute autre option effectue une recherche parmi les spans indexées.
+
+### Prérequis {#requirements}
+
+Le mode Live nécessite le SDK ddtrace Python (`ddtrace` 4.11.0 ou version ultérieure), avec le Datadog Agent ou en mode sans agent. Les autres SDK et l'[instrumentation OpenTelemetry][9] ne prennent en charge l'affichage des spans dans le Trace Explorer qu'après indexation et échantillonnage, et non en mode Live.
+
+**Note** : le mode Live nécessite que le SDK ddtrace envoie les traces APM avec l'API de trace `v0.4`. Le mode Live n'est pas pris en charge avec l'API de trace `v0.5`.
+
+### Limitations {#limitations}
+
+Le mode Live lit les spans avant que Datadog ne les enrichisse après ingestion. Par conséquent, le mode Live ne prend pas en charge ces champs :
+
+- [Évaluations](#evaluation-queries) (`@evaluation.*`) et [commentaires des utilisateurs finaux][8] (`@feedback.*`).
+- [Attributs au niveau de la trace](#trace-level-queries) (`@trace.*` et `@child.*`). La vue {{< ui >}}Traces{{< /ui >}} fonctionne toujours en mode Live et répertorie les spans racines.
+
+Le Trace Explorer masque ces facettes et colonnes lorsque le mode Live est activé. Pour effectuer une requête sur ces champs, choisissez une plage horaire supérieure à 15 minutes.
+
+Le mode Live fonctionne sans garantie de résultat :
+
+- Les longues chaînes de caractères, telles que les entrées et sorties de span volumineuses, peuvent être tronquées en mode Live. Les valeurs complètes sont disponibles une fois le span indexé.
+- Les traces volumineuses et les traces qui arrivent plus de 15 minutes après leur fin peuvent ne pas apparaître en mode Live.
+
 ## Pour aller plus loin {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
@@ -147,3 +179,7 @@ Utilisez l'attribut `@trace` pour accéder aux informations au niveau de la trac
 [6]: /fr/tracing/trace_explorer/query_syntax/
 [7]: /fr/llm_observability/instrument/sdk/#annotating-metadata
 [8]: /fr/llm_observability/investigate/evaluations/end_user_feedback
+[9]: /fr/llm_observability/instrument/otel_instrumentation/
+[10]: /fr/llm_observability/instrument/sdk/#trace-sampling
+[11]: /fr/llm_observability/instrument/sdk/#tag-based-sampling-rules
+[12]: /fr/tracing/trace_pipeline/ingestion_mechanisms/

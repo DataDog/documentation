@@ -55,6 +55,10 @@ When a monitor is configured to [send renotifications][8] to an On-Call Team, th
 
 ### Trigger Pages through email
 
+{{< site-region region="gov" >}}
+<div class="alert alert-danger">Triggering Pages through email is not supported on {{< region-param key=dd_datacenter code="true" >}}.</div>
+{{< /site-region >}}
+
 Generate a unique email address to trigger a Page directly to a Team's on-call responders. Emails sent to this address follow the Team's configured routing and escalation policies.
 
 Some teams embed this address in a human-readable distribution list (for example, `page-network@company.com`) to make it more recognizable.

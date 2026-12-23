@@ -2,48 +2,46 @@
 further_reading:
 - link: /logs/explorer/
   tag: Documentation
-  text: En savoir plus sur la vue Log Explorer
+  text: En savoir plus sur Log Explorer
 - link: /logs/explorer/
   tag: Documentation
   text: En savoir plus sur la syntaxe de recherche
 - link: /logs/search_syntax/
   tag: Documentation
   text: En savoir plus sur la syntaxe de l'API Logs Search
-title: Programmation de l'accès aux données de log à l'aide de l'API Logs Search
+title: Accéder par programmation aux données de log à l'aide de l'API Logs Search
 ---
+## Présentation {#overview}
 
+Utilisez l'[API Logs Search][1] pour accéder par programmation à vos données de log et exécuter des requêtes.
 
-## Présentation
+Les exemples suivants sont abordés dans ce guide :
 
-Utilisez l'[API Logs Search][1] pour programmer l'accès à vos données de log et l'exécution de vos requêtes. 
-
-Les scénarios suivants sont abordés dans ce guide :
-
-* [Recherche de base](#recherche-de-base)
-* [Tri par facette ou timestamp](#tri-par-facette-ou-timestamp)
-* [Restriction du nombre de résultats récupérés](#restriction-du-nombre-de-resultats-recuperes)
-* [Réglages de l'intervalle](#reglages-de-l-intervalle)
+* [Recherche de base](#basic-search)
+* [Trier par facette ou horodatage](#sort-by-facet-or-timestamp)
+* [Limiter le nombre de résultats récupérés](#limit-the-number-of-results-retrieved)
+* [Paramètres temporels](#time-settings)
 * [Pagination](#pagination)
 
-## Prérequis
+## Prérequis {#prerequisites}
 
-- Pour utiliser l'API Logs Search, vous devez disposer d'une [clé d'API][2] et d'une [clé d'application][3]. L'utilisateur qui a créé la clé d'application doit disposer de l'autorisation appropriée pour accéder aux données. Pour utiliser les exemples ci-dessous, remplacez respectivement `<CLÉ_API_DATADOG>` et `<CLÉ_APPLICATION_DATADOG>` par votre clé d'API Datadog et votre clé d'application Datadog.
+- L'utilisation de l'API Logs Search nécessite une [clé d'API][2] et une [clé d'application][3]. L'utilisateur qui a créé la clé d'application doit disposer de l'autorisation appropriée pour accéder aux données. Pour utiliser les exemples ci-dessous, remplacez `<DATADOG_API_KEY>` et `<DATADOG_APP_KEY>` par votre clé d'API Datadog et votre clé d'application Datadog, respectivement.
 
-- Ce guide contient des exemples `curl`. Si vous ne l'avez pas déjà fait, installez [curl][4]. Sinon, consultez la [documentation sur l'API Logs][1] pour découvrir des exemples dans d'autres langages pour cet endpoint d'API.
+- Ce guide présente `curl` exemples. Installez [curl][4] si vous ne l'avez pas, ou consultez des exemples dans d'autres langages pour cet endpoint de l'API dans l'[API Logs][1].
 
-## Exemples
+## Exemples {#examples}
 
-### Recherche de base
+### Recherche de base {#basic-search}
 
-Pour récupérer tous les événements de log d'un intervalle donné, utilisez la [syntaxe de recherche][5] suivante afin d'effectuer l'appel d'API.
+Pour récupérer tous les événements de log sur une période donnée, utilisez la [syntaxe de recherche][5] suivante pour effectuer l'appel API.
 
-Le paramètre `from` indique l'`heure de début`, tandis que le paramètre `to` indique l'`heure de fin`. Ils permettent de définir l'intervalle des données de log. Le paramètre `query` précise la requête de recherche à exécuter.
+`from` indique le `start time` et `to` indique le `end time` pour les données de log. `query` indique la requête de recherche qui doit être exécutée.
 
-**Appel d'API :**
+**Appel API :**
 
 ```bash
 
-curl -L -X POST "https://api.{{< region-param key="dd_site" code="true" >}}/api/v2/logs/events/search" -H "Content-Type: application/json" -H "DD-API-KEY: <CLÉ_API_DATADOG>" -H "DD-APPLICATION-KEY: <CLÉ_APPLICATION_DATADOG>" --data-raw '{
+curl -L -X POST "https://api.{{< region-param key="dd_site" code="true" >}}/api/v2/logs/events/search" -H "Content-Type: application/json" -H "DD-API-KEY: <DATADOG_API_KEY>" -H "DD-APPLICATION-KEY: <DATADOG_APP_KEY>" --data-raw '{
   "filter": {
     "from": "2020-10-07T00:00:00+00:00",
     "to": "2020-10-07T00:15:00+00:00",
@@ -53,9 +51,9 @@ curl -L -X POST "https://api.{{< region-param key="dd_site" code="true" >}}/api/
 
 ```
 
-**Réponse :**
+**Réponse :**
 
-L'ensemble de données renvoyé comprend l'objet `data`, comme illustré par l'exemple de réponse suivant :
+Le jeu de données de résultat est composé de l'objet `data`, comme illustré dans l'exemple de réponse suivant.
 
 ```json
 
@@ -82,7 +80,7 @@ L'ensemble de données renvoyé comprend l'objet `data`, comme illustré par l'e
                     "user": "chris",
                     "service": "pageViewService"
                 },
-                "message": "Exemple de message"
+                "message": "Sample message"
             },
             "type": "log",
             "id": "AQAAAXUAXd91M9wyTgAAAABBWFVBWGQ5MVZrQmFzdEZ2TG9BQQ"
@@ -103,7 +101,7 @@ L'ensemble de données renvoyé comprend l'objet `data`, comme illustré par l'e
                     "user": "bob",
                     "service": "pageViewService"
                 },
-                "message": "Exemple de message"
+                "message": "Sample message"
             },
             "type": "log",
             "id": "AQAAAXUAXVNSvuMvWwAAAABBWFVBWFZOU2I2ZWcxX3c2LVVBQQ"
@@ -124,7 +122,7 @@ L'ensemble de données renvoyé comprend l'objet `data`, comme illustré par l'e
                     "user": "steve",
                     "service": "pageViewService"
                 },
-                "message": "Exemple de message"
+                "message": "Sample message"
             },
             "type": "log",
             "id": "AQAAAXUAXRYVJGxvDQAAAABBWFVBWFJZVmd2ZlktbUdUZjRBQQ"
@@ -137,17 +135,17 @@ L'ensemble de données renvoyé comprend l'objet `data`, comme illustré par l'e
 
 ```
 
-### Tri par facette ou timestamp
+### Trier par facette ou horodatage {#sort-by-facet-or-timestamp}
 
-#### Facette
+#### Facette {#facet}
 
-L'appel d'API suivant trie les événements de log récupérés selon une facette, par exemple `pageViews`, dans l'ordre croissant. Ajoutez le caractère `@` pour la facette. Utilisez un trait d'union `-` devant le nom de la facette (p. ex., `-@pageViews`) pour trier les données dans l'ordre décroissant. Par défaut, les données sont triées par ordre décroissant des timestamps.
+Avec l'appel API suivant, triez les événements de log récupérés selon une facette telle que `pageViews`, par ordre croissant. Incluez `@` pour la facette. Utilisez un trait d'union `-` devant le nom de la facette, par exemple `-@pageViews`, pour trier par ordre décroissant. L'ordre de tri par défaut est l'ordre décroissant des horodatages.
 
-**Appel d'API :**
+**Appel API :**
 
 ```bash
 
-curl -L -X POST "https://api.{{< region-param key="dd_site" code="true" >}}/api/v2/logs/events/search" -H "Content-Type: application/json" -H "DD-API-KEY: <CLÉ_API_DATADOG>" -H "DD-APPLICATION-KEY: <CLÉ_APPLICATION_DATADOG>" --data-raw '{
+curl -L -X POST "https://api.{{< region-param key="dd_site" code="true" >}}/api/v2/logs/events/search" -H "Content-Type: application/json" -H "DD-API-KEY: <DATADOG_API_KEY>" -H "DD-APPLICATION-KEY: <DATADOG_APP_KEY>" --data-raw '{
   "filter": {
     "from": "2020-10-07T00:00:00+00:00",
     "to": "2020-10-07T00:15:00+00:00",
@@ -158,9 +156,9 @@ curl -L -X POST "https://api.{{< region-param key="dd_site" code="true" >}}/api/
 
 ```
 
-**Réponse :**
+**Réponse :**
 
-Dans l'exemple de réponse suivant, les événements de log récupérés sont triés par ordre croissant des valeurs de la facette `pageViews`. L'utilisateur `chris` possède 450 vues de page, l'utilisateur `bob` 500 et l'utilisateur `steve` 700.
+Les événements de log sont récupérés par ordre croissant des valeurs de la facette `pageViews`, comme illustré dans la réponse suivante. L'utilisateur `chris` a 450 pages vues, l'utilisateur `bob` en a 500 et l'utilisateur `steve` en a 700.
 
 ```json
 
@@ -187,7 +185,7 @@ Dans l'exemple de réponse suivant, les événements de log récupérés sont tr
                     "user": "chris",
                     "service": "pageViewService"
                 },
-                "message": "Exemple de message"
+                "message": "Sample message"
             },
             "type": "log",
             "id": "AQAAAXUAXd91M9wyTgAAAABBWFVBWGQ5MVZrQmFzdEZ2TG9BQQ"
@@ -208,7 +206,7 @@ Dans l'exemple de réponse suivant, les événements de log récupérés sont tr
                     "user": "bob",
                     "service": "pageViewService"
                 },
-                "message": "Exemple de message"
+                "message": "Sample message"
             },
             "type": "log",
             "id": "AQAAAXUAXVNSvuMvWwAAAABBWFVBWFZOU2I2ZWcxX3c2LVVBQQ"
@@ -229,7 +227,7 @@ Dans l'exemple de réponse suivant, les événements de log récupérés sont tr
                     "user": "steve",
                     "service": "pageViewService"
                 },
-                "message": "Exemple de message"
+                "message": "Sample message"
             },
             "type": "log",
             "id": "AQAAAXUAXRYVJGxvDQAAAABBWFVBWFJZVmd2ZlktbUdUZjRBQQ"
@@ -242,15 +240,15 @@ Dans l'exemple de réponse suivant, les événements de log récupérés sont tr
 
 ```
 
-#### Timestamp
+#### Horodatage {#timestamp}
 
-L'appel d'API suivant trie les événements de log récupérés dans l'ordre croissant de leur `timestamp`. Par défaut, les valeurs sont triées par ordre décroissant.
+Avec l'appel API suivant, les événements de log récupérés sont triés par `timestamp` par ordre croissant. L'ordre par défaut est décroissant.
 
-**Appel d'API :**
+**Appel API :**
 
 ```bash
 
-curl -L -X POST "https://api.{{< region-param key="dd_site" code="true" >}}/api/v2/logs/events/search" -H "Content-Type: application/json" -H "DD-API-KEY: <CLÉ_API_DATADOG>" -H "DD-APPLICATION-KEY: <CLÉ_APPLICATION_DATADOG>" --data-raw '{
+curl -L -X POST "https://api.{{< region-param key="dd_site" code="true" >}}/api/v2/logs/events/search" -H "Content-Type: application/json" -H "DD-API-KEY: <DATADOG_API_KEY>" -H "DD-APPLICATION-KEY: <DATADOG_APP_KEY>" --data-raw '{
   "filter": {
     "from": "2020-10-07T00:00:00+00:00",
     "to": "2020-10-07T00:15:00+00:00",
@@ -261,9 +259,9 @@ curl -L -X POST "https://api.{{< region-param key="dd_site" code="true" >}}/api/
 
 ```
 
-**Réponse :**
+**Réponse :**
 
-Dans la réponse suivante, les événements de log sont récupérés dans l'ordre croissant de leur `timestamp`.
+Les événements de log sont récupérés par ordre croissant en fonction de leurs valeurs `timestamp`, comme illustré dans la réponse suivante.
 
 ```json
 
@@ -290,7 +288,7 @@ Dans la réponse suivante, les événements de log sont récupérés dans l'ordr
                     "user": "steve",
                     "service": "pageViewService"
                 },
-                "message": "Exemple de message"
+                "message": "Sample message"
             },
             "type": "log",
             "id": "AQAAAXUAXRYVJGxvDQAAAABBWFVBWFJZVmd2ZlktbUdUZjRBQQ"
@@ -311,7 +309,7 @@ Dans la réponse suivante, les événements de log sont récupérés dans l'ordr
                     "user": "bob",
                     "service": "pageViewService"
                 },
-                "message": "Exemple de message"
+                "message": "Sample message"
             },
             "type": "log",
             "id": "AQAAAXUAXVNSvuMvWwAAAABBWFVBWFZOU2I2ZWcxX3c2LVVBQQ"
@@ -332,7 +330,7 @@ Dans la réponse suivante, les événements de log sont récupérés dans l'ordr
                     "user": "chris",
                     "service": "pageViewService"
                 },
-                "message": "Exemple de message"
+                "message": "Sample message"
             },
             "type": "log",
             "id": "AQAAAXUAXd91M9wyTgAAAABBWFVBWGQ5MVZrQmFzdEZ2TG9BQQ"
@@ -345,13 +343,13 @@ Dans la réponse suivante, les événements de log sont récupérés dans l'ordr
 
 ```
 
-### Restriction du nombre de résultats récupérés
+### Limiter le nombre de résultats récupérés {#limit-the-number-of-results-retrieved}
 
-L'appel d'API suivant limite le nombre d'événements de log récupérés. Le paramètre `limit` définit le nombre maximum d'événements de log renvoyés dans la réponse. La valeur maximale de la limite est `1000`.
+Avec l'appel API suivant, limitez le nombre d'événements de log récupérés. Le `limit` indique le nombre maximal d'événements de log renvoyés dans la réponse. La limite maximale est `5000`.
 
 ```bash
 
-curl -L -X POST "https://api.{{< region-param key="dd_site" code="true" >}}/api/v2/logs/events/search" -H "Content-Type: application/json" -H "DD-API-KEY: <CLÉ_API_DATADOG>" -H "DD-APPLICATION-KEY: <CLÉ_APPLICATION_DATADOG>" --data-raw '{
+curl -L -X POST "https://api.{{< region-param key="dd_site" code="true" >}}/api/v2/logs/events/search" -H "Content-Type: application/json" -H "DD-API-KEY: <DATADOG_API_KEY>" -H "DD-APPLICATION-KEY: <DATADOG_APP_KEY>" --data-raw '{
   "filter": {
     "from": "2020-10-07T00:00:00+00:00",
     "to": "2020-10-07T00:15:00+00:00",
@@ -365,7 +363,7 @@ curl -L -X POST "https://api.{{< region-param key="dd_site" code="true" >}}/api/
 
 ```
 
-**Réponse :**
+**Réponse :**
 
 ```json
 
@@ -392,7 +390,7 @@ curl -L -X POST "https://api.{{< region-param key="dd_site" code="true" >}}/api/
                     "user": "steve",
                     "service": "pageViewService"
                 },
-                "message": "Exemple de message"
+                "message": "Sample message"
             },
             "type": "log",
             "id": "AQAAAXUAXRYVJGxvDQAAAABBWFVBWFJZVmd2ZlktbUdUZjRBQQ"
@@ -413,7 +411,7 @@ curl -L -X POST "https://api.{{< region-param key="dd_site" code="true" >}}/api/
                     "user": "bob",
                     "service": "pageViewService"
                 },
-                "message": "Exemple de message"
+                "message": "Sample message"
             },
             "type": "log",
             "id": "AQAAAXUAXVNSvuMvWwAAAABBWFVBWFZOU2I2ZWcxX3c2LVVBQQ"
@@ -426,12 +424,12 @@ curl -L -X POST "https://api.{{< region-param key="dd_site" code="true" >}}/api/
 
 ```
 
-### Réglages de l'intervalle
+### Paramètres temporels {#time-settings}
 
-Les paramètres `from` and `to` peuvent être définis sur les valeurs suivantes :
-- Une chaîne ISO-8601
-- Un timestamp unix (un nombre représentant le nombre de millisecondes écoulées depuis epoch)
-- Une chaîne de date mathématique, comme `+1h` pour ajouter une heure ou `-2d` pour soustraire deux jours. Les unités disponibles sont `s` pour seconde, `m` pour minute, `h` pour heure et `d` pour jour. Il est également possible d'utiliser la valeur `now` pour indiquer l'heure actuelle.
+Les paramètres `from` et `to` peuvent être :
+- une chaîne ISO-8601
+- un horodatage Unix (nombre représentant les millisecondes écoulées depuis l'origine de l'ère Unix)
+- une chaîne de calcul de date telle que `+1h` pour ajouter une heure, `-2d` pour soustraire deux jours, etc. La liste complète inclut `s` pour les secondes, `m` pour les minutes, `h` pour les heures et `d` pour les jours. Vous pouvez aussi utiliser `now` pour indiquer l'heure actuelle.
 
 ```javascript
 {
@@ -442,19 +440,19 @@ Les paramètres `from` and `to` peuvent être définis sur les valeurs suivantes
 }
 ```
 
-### Pagination
+### Pagination {#pagination}
 
-Pour récupérer une liste de logs comportant plus de `1000` logs (soit la [limite maximale](#restriction-du-nombre-de-resultats-recuperes)), utilisez la fonctionnalité de pagination.
+Pour récupérer une liste de logs plus longue que la limite de `5000` [logs](#limit-the-number-of-results-retrieved), utilisez la fonctionnalité de pagination. 
 
-Le paramètre `data` est un tableau d'objets de log qui peut contenir autant de logs que le nombre défini par le paramètre `limit` de votre requête. Par défaut, ce paramètre est défini sur `50`, mais sa valeur maximale est de `1000`.
+Le paramètre `data` est un tableau d'objets Log et contient au maximum le nombre de logs défini par le paramètre `limit` dans votre requête. La valeur par défaut de ce paramètre est `10`, mais elle peut atteindre `5000`.
 
-Pour consulter la prochaine page de vos logs, renvoyez la requête avec le paramètre `cursor` défini sur la valeur `after` de l'appel précédent.
+Pour voir la page suivante de vos logs, renvoyez la requête avec le paramètre `cursor` qui prend la valeur `after` de l'appel précédent.
 
-Pour l'exemple JSON ci-dessus, utilisez la valeur `after` `eyJhZnRlciI6IkFRQUFBWFVBWFZOU3Z1TXZXd0FBQUFCQldGVkJXRlpPVTJJMlpXY3hYM2MyTFZWQlFRIiwidmFsdWVzIjpbIjUwMCJdfQ` pour récupérer les deux prochains résultats.
+À partir de l'exemple JSON ci-dessus, utilisez la valeur `after` `eyJhZnRlciI6IkFRQUFBWFVBWFZOU3Z1TXZXd0FBQUFCQldGVkJXRlpPVTJJMlpXY3hYM2MyTFZWQlFRIiwidmFsdWVzIjpbIjUwMCJdfQ` pour obtenir les deux résultats suivants.
 
 ```bash
 
-curl -L -X POST "https://api.{{< region-param key="dd_site" code="true" >}}/api/v2/logs/events/search" -H "Content-Type: application/json" -H "DD-API-KEY: <CLÉ_API_DATADOG>" -H "DD-APPLICATION-KEY: <CLÉ_APPLICATION_DATADOG>" --data-raw '{
+curl -L -X POST "https://api.{{< region-param key="dd_site" code="true" >}}/api/v2/logs/events/search" -H "Content-Type: application/json" -H "DD-API-KEY: <DATADOG_API_KEY>" -H "DD-APPLICATION-KEY: <DATADOG_APP_KEY>" --data-raw '{
   "filter": {
     "from": "2020-10-07T00:00:00+00:00",
     "to": "2020-10-07T00:15:00+00:00",
@@ -468,9 +466,9 @@ curl -L -X POST "https://api.{{< region-param key="dd_site" code="true" >}}/api/
 }'
 
 ```
-**Réponse :**
+**Réponse :**
 
-La réponse renvoie les deux prochains résultats, à savoir l'utilisateur `joe` et ses 500 `pageviews`, et l'utilisateur `chris` et ses 450 `pageviews`. Si le paramètre `data` renvoie `null`, vous avez récupéré toutes les pages de logs associées à votre requête.
+Dans la réponse, les deux résultats suivants, `joe` avec 500 `pageviews` et `chris` avec 450 `pageviews`, sont récupérés. Lorsque vous voyez `data` renvoyer `null`, vous avez récupéré toutes les pages de logs associées à votre requête.
 
 ```json
 {
@@ -496,7 +494,7 @@ La réponse renvoie les deux prochains résultats, à savoir l'utilisateur `joe`
                     "user": "joe",
                     "service": "pageViewService"
                 },
-                "message": "Exemple de message"
+                "message": "Sample message"
             },
             "type": "log",
             "id": "AQAAAXUAXHFV1KuyTgAAAABBWFVBWEhGVlZrQmFzdEZ2X2dBQQ"
@@ -517,7 +515,7 @@ La réponse renvoie les deux prochains résultats, à savoir l'utilisateur `joe`
                     "user": "chris",
                     "service": "pageViewService"
                 },
-                "message": "Exemple de message"
+                "message": "Sample message"
             },
             "type": "log",
             "id": "AQAAAXUAXd91M9wyTgAAAABBWFVBWGQ5MVZrQmFzdEZ2TG9BQQ"
@@ -530,9 +528,9 @@ La réponse renvoie les deux prochains résultats, à savoir l'utilisateur `joe`
 
 ```
 
-**Remarque :** lorsque vous utilisez la pagination, évitez de définir des plages temporelles relatives. Vous pourriez perdre des résultats de recherche.
+**Remarque :** Évitez d'utiliser des plages temporelles relatives avec la pagination, car certains résultats de recherche pourraient manquer.
 
-### Pour aller plus loin
+### Pour aller plus loin {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 

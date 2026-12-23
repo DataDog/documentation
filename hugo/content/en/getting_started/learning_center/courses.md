@@ -10,6 +10,8 @@ The [Datadog Learning Center][1] offers free, self-paced courses with hands-on l
 ## Courses
 
 - [Advanced Log Configuration][3]: Learn to fix common log collection issues, such as multi-line logs, log parsing, and filtering. Collections: Logs.
+- [APM Error Tracking with AI Agents][99]: Use OpenCode, a terminal-based coding agent harness, with the Datadog MCP server to query Error Tracking and investigate cross-service errors in an online store. Check the agent's answers against the evidence in Datadog.
+- [APM Error Tracking with Bits Code][100]: Triage grouped APM errors in Error Tracking and investigate issues with stack traces and distributed traces. Use Bits Code to diagnose errors and open remediation merge requests through GitLab.
 - [APM Monitors and Alerting][4]: Learn to create and modify effective APM monitors and alerts so your systems are properly monitored and the correct teams notified when something goes wrong. Collections: APM, Monitors and Alerting.
 - [APM Rate Limiting and Retention][5]: Control APM trace retention and rate limiting for your applications. Add ingestion and retention filters, create metrics from traces, and monitor trace usage to better manage your APM data. Collections: APM, Governance.
 - [Automate Threat Investigation and Remediation with Security Workflows][6]: Automate security investigation and remediation tasks with Datadog Workflow Automation and Cloud SIEM. Create security workflows using Cloud SIEM Content Packs and security orchestration, automation, and response (SOAR) blueprints. Automate threat remediation in AWS using security workflows. Collections: AWS, Security.
@@ -204,3 +206,5 @@ The [Datadog Learning Center][1] offers free, self-paced courses with hands-on l
 [96]: https://learn.datadoghq.com/courses/using-datadog-notebooks-lab
 [97]: https://learn.datadoghq.com/courses/using-ddot
 [98]: https://learn.datadoghq.com/courses/cloud-siem-custom-rules
+[99]: https://learn.datadoghq.com/courses/apm-error-tracking-ai-agents
+[100]: https://learn.datadoghq.com/courses/apm-error-tracking-bits-code

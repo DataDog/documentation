@@ -7,13 +7,13 @@ further_reading:
   tag: 블로그
   text: Datadog IaC Security를 사용하여 클라우드의 구성 오류가 프로덕션 환경에 도달하지 못하도록 방지하기
 - link: /security/code_security/iac_security
-  tag: 문서
+  tag: 설명서
   text: IaC Security
 - link: /security/code_security/iac_security/setup
-  tag: 문서
+  tag: 설명서
   text: Code Security용 IaC Security 설정하기
 - link: /security/code_security/iac_security/iac_rules/
-  tag: 문서
+  tag: 설명서
   text: IaC Security 규칙
 title: 코드형 인프라(IaC) Security 구성
 ---
@@ -32,12 +32,12 @@ IaC Security는 다음 방법으로 구성할 수 있습니다.
 
 다음 구성 형식은 모든 구성 위치(조직 수준, 리포지토리 수준 및 리포지토리 수준(파일))에 적용됩니다.
 
-구성 파일은 `schema-version: v1.4`로 시작해야 하며, 그 뒤에 분석 구성이 포함된 `iac` 키가 와야 합니다.
+구성 파일은 `schema-version` 키로 시작해야 하며, 그 뒤에 분석 구성이 포함된 `iac` 키가 와야 합니다.
 
 전체 구조는 다음과 같습니다.
 
 {{< code-block lang="yaml" >}}
-schema-version: v1.4
+schema-version: {{< version key="code_security_schema_version" >}}
 iac:
   # Do not run these rules.
   ignore-rules:
@@ -92,14 +92,14 @@ iac:
           - libbpf/ci/run-qemu
 {{< /code-block >}}
 
-`iac` 키에서 지원되는 필드는 다음과 같습니다.
+`iac` 키는 `schema-version: v1.2`에서 도입되었으며 다음 필드를 지원합니다. 각 필드에는 최소 `schema-version`가 지정되어 있으므로, 구성하는 필드에서 요구하는 가장 높은 버전을 사용하세요.
 
-| **속성** | **유형** | **설명** |
-| --- | --- | --- |
-| `ignore-rules` | 배열 | 무시할 규칙 ID의 목록입니다. |
-| `use-rules` | 배열 | 실행할 규칙 ID의 목록입니다. 지정된 경우 _이 규칙만_ 실행됩니다. `ignore-rules`가 `use-rules`보다 우선하므로 두 배열에 모두 포함된 규칙은 무시됩니다. |
-| `global-config` | 객체 | IaC 스캐너의 전역 설정입니다. |
-| `rule-configs` | 객체 | 규칙별 구성입니다. 키는 규칙 ID입니다. |
+| **속성** | **유형** | **설명** | **최소 `schema-version`** |
+| --- | --- | --- | --- |
+| `ignore-rules` | 배열 | 무시할 규칙 ID의 목록입니다. | `v1.2` |
+| `use-rules` | 배열 | 실행할 규칙 ID의 목록입니다. 지정된 경우 _이 규칙만_ 실행됩니다. `ignore-rules`가 `use-rules`보다 우선하므로 두 배열에 모두 포함된 규칙은 무시됩니다. | `v1.2` |
+| `global-config` | 객체 | IaC 스캐너의 전역 설정입니다. | `v1.2` |
+| `rule-configs` | 객체 | 규칙별 구성입니다. 키는 규칙 ID입니다. | `v1.3` |
 
 ## 규칙 구성 {#rule-configuration}
 
@@ -109,7 +109,7 @@ iac:
 - **특정 규칙 비활성화**: `ignore-rules` 아래에 나열합니다.
 
 {{< code-block lang="yaml" >}}
-schema-version: v1.4
+schema-version: {{< version key="code_security_schema_version" >}}
 iac:
   ignore-rules:
     - A
@@ -117,7 +117,7 @@ iac:
 {{< /code-block >}}
 
 {{< code-block lang="yaml" >}}
-schema-version: v1.4
+schema-version: {{< version key="code_security_schema_version" >}}
 iac:
   use-rules:
     - A
@@ -127,18 +127,18 @@ iac:
 
 ## 전역 구성 {#global-configuration}
 
-`global-config` 객체는 리포지토리 전체의 설정을 제어합니다.
+`global-config` 객체는 리포지토리 전체 설정을 제어합니다.
 
-| **속성** | **유형** | **설명** |
-| --- | --- | --- |
-| `only-paths` | 배열 | 파일 경로 또는 glob 패턴입니다. 일치하는 파일만 분석됩니다. |
-| `ignore-paths` | 배열 | 제외할 파일 경로 또는 glob 패턴입니다. 일치하는 파일은 분석되지 않습니다. |
-| `only-severities` | 배열 | 보고할 중증도 수준입니다. 다른 중증도의 발견 결과는 보고되지 않습니다. |
-| `ignore-severities` | 배열 | 무시할 중증도 수준입니다. |
-| `only-categories` | 배열 | 보고할 규칙 유형입니다. 다른 규칙 유형의 발견 결과는 보고되지 않습니다. |
-| `ignore-categories` | 배열 | 무시할 규칙 유형입니다. |
-| `ignore-platforms` | 배열 | 제외할 플랫폼입니다. 이러한 플랫폼의 규칙은 적용되지 않습니다. |
-| `only-platforms` | 배열 | 스캔할 플랫폼입니다. 다른 플랫폼의 규칙은 적용되지 않습니다. |
+| **속성** | **유형** | **설명** | **최소 `schema-version`** |
+| --- | --- | --- | --- |
+| `only-paths` | 배열 | 파일 경로 또는 glob 패턴 일치하는 파일만 분석됩니다. | `v1.2` |
+| `ignore-paths` | 배열 | 제외할 파일 경로 또는 glob 패턴. 일치하는 파일은 분석되지 않습니다. | `v1.2` |
+| `only-severities` | 배열 | 보고할 중증도 수준입니다. 다른 중증도의 발견 결과는 보고되지 않습니다. | `v1.2` |
+| `ignore-severities` | 배열 | 무시할 중증도 수준입니다. | `v1.2` |
+| `only-categories` | 배열 | 보고할 규칙 유형입니다. 다른 규칙 유형의 발견 결과는 보고되지 않습니다. | `v1.2` |
+| `ignore-categories` | 배열 | 무시할 규칙 유형입니다. | `v1.2` |
+| `ignore-platforms` | 배열 | 제외할 플랫폼입니다. 이러한 플랫폼의 규칙은 적용되지 않습니다. | `v1.3` |
+| `only-platforms` | 배열 | 스캔할 플랫폼입니다. 다른 플랫폼의 규칙은 적용되지 않습니다. | `v1.3` |
 
 ### 중증도 {#severities}
 
@@ -153,7 +153,7 @@ iac:
 - `info`
 
 {{< code-block lang="yaml" >}}
-schema-version: v1.4
+schema-version: {{< version key="code_security_schema_version" >}}
 iac:
   global-config:
     ignore-severities:
@@ -166,7 +166,7 @@ iac:
 `ignore-paths`를 사용하여 특정 파일 또는 디렉터리를 스캔에서 제외하세요. `only-paths`를 사용하여 특정 파일 또는 디렉터리만 스캔하세요. 이 옵션은 glob 패턴을 지원합니다.
 
 {{< code-block lang="yaml" >}}
-schema-version: v1.4
+schema-version: {{< version key="code_security_schema_version" >}}
 iac:
   global-config:
     ignore-paths:
@@ -198,7 +198,7 @@ iac:
 - `Supply-Chain`
 
 {{< code-block lang="yaml" >}}
-schema-version: v1.4
+schema-version: {{< version key="code_security_schema_version" >}}
 iac:
   global-config:
     ignore-categories:
@@ -220,7 +220,7 @@ iac:
 - `Terraform`
 
 {{< code-block lang="yaml" >}}
-schema-version: v1.4
+schema-version: {{< version key="code_security_schema_version" >}}
 iac:
   global-config:
     only-platforms:
@@ -234,19 +234,19 @@ iac:
 
 `rule-configs` 아래의 각 키는 규칙 ID입니다. 규칙별로 다음 속성이 지원됩니다.
 
-| **속성** | **유형** | **설명** |
-| --- | --- | --- |
-| `only-paths` | 배열 | 파일 경로 또는 glob 패턴입니다. 이 규칙은 이러한 패턴과 일치하는 파일에만 적용됩니다. |
-| `ignore-paths` | 배열 | 제외할 파일 경로 또는 glob 패턴입니다. 이 규칙은 이러한 패턴과 일치하는 파일에는 적용되지 않습니다. |
-| `arguments` | 객체 | 규칙 동작을 조정하는 규칙별 파라미터입니다. 지원되는 인수 이름과 값 유형은 규칙에 따라 다릅니다. |
-| `severity` | 문자열 | 이 규칙에서 생성된 발견 결과의 중증도를 재정의합니다. 허용되는 값은 `critical`, `high`, `medium`, `low`, `info`입니다. |
+| **속성** | **유형** | **설명** | **최소 `schema-version`** |
+| --- | --- | --- | --- |
+| `only-paths` | 배열 | 파일 경로 또는 glob 패턴 이 규칙은 이러한 패턴과 일치하는 파일에만 적용됩니다. | `v1.3` |
+| `ignore-paths` | 배열 | 제외할 파일 경로 또는 glob 패턴. 이 규칙은 이러한 패턴과 일치하는 파일에는 적용되지 않습니다. | `v1.3` |
+| `arguments` | 객체 | 규칙 동작을 조정하는 규칙별 파라미터입니다. 지원되는 인수 이름과 값 유형은 규칙에 따라 다릅니다. | `v1.4` |
+| `severity` | 문자열 | 이 규칙에서 생성된 발견 결과의 중증도를 재정의합니다. 허용되는 값은 `critical`, `high`, `medium`, `low`, `info`입니다. | `v1.3` |
 
 ### 규칙별 경로 범위 지정{#per-rule-path-scoping}
 
 규칙을 특정 경로에서 제외하거나 특정 경로에만 적용하세요.
 
 {{< code-block lang="yaml" >}}
-schema-version: v1.4
+schema-version: {{< version key="code_security_schema_version" >}}
 iac:
   rule-configs:
     terraform-aws-s3-bucket-without-encryption:
@@ -267,7 +267,7 @@ iac:
 특정 규칙에서 생성된 발견 결과의 중증도를 변경하세요.
 
 {{< code-block lang="yaml" >}}
-schema-version: v1.4
+schema-version: {{< version key="code_security_schema_version" >}}
 iac:
   rule-configs:
     terraform-aws-s3-bucket-without-encryption:
@@ -283,7 +283,7 @@ iac:
 다음 예시는 `cicd-github-unpinned-actions-full-length-commit-sha` 규칙을 구성하고 `libbpf/ci/run-qemu` 액션을 허용합니다.
 
 {{< code-block lang="yaml" >}}
-schema-version: v1.4
+schema-version: {{< version key="code_security_schema_version" >}}
 iac:
   rule-configs:
     cicd-github-unpinned-actions-full-length-commit-sha:

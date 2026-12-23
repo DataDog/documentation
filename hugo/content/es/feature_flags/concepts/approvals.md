@@ -15,7 +15,7 @@ title: Aprobaciones de Feature Flags
 ---
 ## Descripción general {#overview}
 
-Las aprobaciones le ayudan a controlar qué cambios se realizan en los marcadores y quién los realiza. Además del [control de acceso granular][1], puede requerir aprobaciones para los cambios en ciertos marcadores o entornos de producción antes de que esos cambios surtan efecto.
+Las aprobaciones le ayudan a controlar qué cambios se realizan en los marcadores y quién los realiza. Además del [control de acceso granular][1], puede requerir aprobaciones para cambios en ciertos marcadores o entornos de producción antes de que esos cambios surtan efecto.
 
 ## Requerir aprobaciones en un entorno {#require-approvals-on-an-environment}
 
@@ -26,7 +26,7 @@ Las aprobaciones le ayudan a controlar qué cambios se realizan en los marcadore
 
 {{< img src="feature_flags/concepts/environment-approvals.png" alt="Cuadro de diálogo Edit Environment con las opciones Mark as production environment y Require feature flag approval." style="width:65%;" >}}
 
-Después de habilitar las aprobaciones, los cambios posteriores que afecten el comportamiento de la aplicación en ese entorno requerirán aprobación antes de que puedan aplicarse. Los cambios deben ser aprobados por otro usuario con acceso de escritura en el marcador. Algunos ejemplos incluyen:
+Después de habilitar las aprobaciones, los cambios posteriores que afecten el comportamiento de la aplicación en ese entorno requerirán aprobación antes de que puedan aplicarse. Los cambios deben ser aprobados por otro usuario con acceso de escritura en el marcador. Si el entorno tiene [permisos de entorno][6], el aprobador también necesita acceso de Editor al entorno. Algunos ejemplos incluyen:
 
 - Habilitar o deshabilitar un marcador
 - Modificar reglas de segmentación
@@ -36,9 +36,9 @@ Después de habilitar las aprobaciones, los cambios posteriores que afecten el c
 
 ### Nuevo marcador {#new-flag}
 
-Al crear un marcador, active **Require approval on changes to this flag for all production environments** para habilitar las aprobaciones de ese marcador en todos los entornos de producción.
+Al crear un marcador, active **Require approval on changes to this flag for all production environments** para habilitar las aprobaciones para ese marcador en cada entorno de producción.
 
-{{< img src="feature_flags/concepts/configure-flag-approvals-on-creation-2.png" alt="Flujo de creación de un marcador que muestra Approvals and notifications con Require approval on changes to this flag for all production environments habilitado." style="width:100%;" >}}
+{{< img src="feature_flags/concepts/configure-flag-approvals-on-creation-2.png" alt="Flujo de creación de un marcador que muestra Approvals and notifications con la opción Require approval on changes to this flag for all production environments habilitada." style="width:100%;" >}}
 
 ### Marcador existente {#existing-flag}
 
@@ -46,7 +46,7 @@ Al crear un marcador, active **Require approval on changes to this flag for all 
 Habilitar aprobaciones en un marcador existente requiere <strong>Feature Flag Config Write</strong> y acceso de Contributor o Editor al marcador. Deshabilitar aprobaciones también requiere <strong>Feature Flag Approvals Override</strong>. Ese permiso también permite que un usuario autorizado anule el flujo de trabajo de aprobación. Para obtener más información, consulte <a href="#override-approvals">Anular aprobaciones</a>.
 </div>
 
-1. Vaya a la página de detalles de su marcador.
+1. Navegue a la página de detalles de su marcador.
 2. Abra **Settings > Approvals**.
 3. Active **Require approval on changes to this flag for all production environments**.
 
@@ -54,7 +54,7 @@ Habilitar aprobaciones en un marcador existente requiere <strong>Feature Flag Co
 
 ### Enviar cambios para revisión {#submit-changes-for-review}
 
-Cuando realice un cambio que requiera aprobación, aparecerá el cuadro de diálogo **Submit Changes For Review**. El modal le solicita que:
+Cuando realiza un cambio que requiere aprobación, aparece un modal de **Submit Changes For Review**. El modal le solicita que:
 
 - Ingrese una descripción del cambio
 - Seleccione un canal de notificación (por ejemplo, Slack o Microsoft Teams) para la solicitud de aprobación
@@ -63,36 +63,36 @@ Para modificar un cambio pendiente después de enviarlo, elimínelo y envíe uno
 
 ### Aprobar, rechazar o aplicar {#approve-reject-or-apply}
 
-Los aprobadores ven un diff, una descripción del cambio y el entorno afectado. Desde la solicitud de aprobación, ellos pueden:
+Los aprobadores ven una comparación de los cambios, una descripción del cambio y el entorno afectado. Desde la solicitud de aprobación, ellos pueden:
 
 - **Reject** la sugerencia de cambio
 - **Approve** la sugerencia de cambio sin aplicarla
 - **Approve & apply** el cambio en un solo paso
 
-Aprobar una sugerencia de cambio no implica aplicarla. El cambio aprobado permanece visible en el marcador y puede aplicarlo en cualquier momento después de la aprobación.
+Aprobar una sugerencia de cambio no la aplica. El cambio aprobado permanece visible en el marcador y puede aplicarlo en cualquier momento después de la aprobación.
 
-Si el cambio incluye una [hora de inicio de despliegue programada](/feature_flags/concepts/scheduled_rollouts/) que ya pasó para cuando un revisor actúa sobre ella, el despliegue no comienza automáticamente. El revisor ve un banner de advertencia, y aprobar el cambio abre un cuadro de diálogo de confirmación con las opciones **Cancel** y **Start Now** en lugar de aprobarlo inmediatamente.
+Si el cambio incluye una [hora de inicio programada para el despliegue](/feature_flags/concepts/scheduled_rollouts/) que ya pasó cuando un revisor actúa sobre el cambio, el despliegue no comienza automáticamente. El revisor ve un aviso de advertencia y, al aprobar el cambio, se abre un modal de confirmación con las opciones **Cancel** y **Start Now** en lugar de aprobarlo de inmediato.
 
 {{< img src="feature_flags/concepts/scheduled-rollouts-approval.png" alt="Modal de confirmación para aprobar un despliegue cuya hora de inicio ya pasó" style="width:70%;" >}}
 
 ### Aplicar cambios aprobados {#apply-approved-changes}
 
-Después de que se apruebe un cambio, aplíquelo cuando esté listo para que surta efecto en el entorno afectado. No necesita enviar el cambio para revisión nuevamente.
+Una vez que se aprueba un cambio, aplíquelo cuando esté listo para que surta efecto en el entorno afectado. No necesita enviar el cambio para revisión nuevamente.
 
 ### Anular aprobaciones {#override-approvals}
 
 El permiso de organización **Feature Flag Approvals Override** tiene dos propósitos:
 
-- **Marcadores existentes:** Se requiere para deshabilitar las aprobaciones de un marcador, además de **Feature Flag Config Write** y [acceso de Contributor o Editor][1].
-- **Omisión del flujo de trabajo:** Permite a quienes tienen este permiso omitir el flujo de trabajo de aprobaciones cuando esa opción esté disponible, para que los cambios se realicen sin los pasos habituales de revisión y aprobación.
+- **Marcadores existentes:** Se requiere para deshabilitar las aprobaciones en un marcador, además de **Feature Flag Config Write** y [acceso de Contributor o Editor][1].
+- **Omisión del flujo de trabajo:** Permite a los titulares omitir el flujo de trabajo de aprobaciones donde esa opción esté disponible, para que los cambios puedan proceder sin los pasos habituales de revisión y aprobación.
 
-Trate este permiso como muy delicado: asígnelo solo a personas que puedan necesitar cambiar los requisitos de aprobación o hacer excepciones a la gobernanza. Los permisos de organización se otorgan a través de [roles de Datadog][4]. Para permisos relacionados con Feature Flags, consulte [Permisos y Access Control][1].
+Considere este permiso como altamente sensible: asígnelo solo a personas que puedan necesitar cambiar los requisitos de aprobación o hacer excepciones a la gobernanza. Los permisos de organización se otorgan a través de [roles de Datadog][4]. Para permisos relacionados con Feature Flags, consulte [Permisos y Access Control][1].
 
-## Aprobaciones de experimentos {#experiment-approvals}
+## Aprobaciones de Experiments {#experiment-approvals}
 
-Los experimentos que utilizan Feature Flags de Datadog siguen los requisitos de aprobación del marcador y su entorno. Solicite aprobación para iniciar un experimento, aumentar el tráfico, implementar la opción ganadora o cancelar. Enviar o aprobar una solicitud sin aplicarla deja el tráfico sin cambios. Consulte [Experiment Approvals][5] para conocer las configuraciones, permisos e instrucciones admitidos.
+Los Experiments que utilizan Feature Flags de Datadog siguen los requisitos de aprobación del marcador y su entorno. Solicite aprobación para iniciar un experimento, aumentar el tráfico, implementar un ganador o cancelar. Enviar o aprobar una solicitud sin aplicarla deja el tráfico sin cambios. Consulte [Experiment Approvals][5] para ver las configuraciones, los permisos y las instrucciones admitidos.
 
-Configure los requisitos de aprobación de los marcadores antes de vincular un experimento. Un experimento vinculado impide cambiar la configuración de aprobación del marcador.
+Configure los requisitos de aprobación del marcador antes de vincular un experimento. Un experimento vinculado impide realizar cambios en la configuración de aprobación del marcador.
 
 ## Buscar marcadores con aprobaciones pendientes {#find-flags-with-pending-approvals}
 
@@ -107,3 +107,4 @@ En la página de búsqueda de Feature Flags, active el filtro **Pending Approval
 [3]: /es/feature_flags/concepts/environments/#production-environments
 [4]: /es/account_management/rbac/
 [5]: /es/experiments/approvals/
+[6]: /es/feature_flags/concepts/permissions/#environment-permissions

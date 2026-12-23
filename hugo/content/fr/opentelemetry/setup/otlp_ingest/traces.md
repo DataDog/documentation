@@ -157,6 +157,8 @@ Par exemple :
 ```
 ## OpenTelemetry Collector {#opentelemetry-collector}
 
+{{< site-region region="gov,gov2" >}}<div class="alert alert-warning">L'envoi de traces depuis un OpenTelemetry Collector autogéré avec l'exportateur OTLP HTTP n'est pas disponible pour {{< region-param key="dd_site_name" >}}.</div>{{< /site-region >}}
+
 Configurez la [configuration recommandée d'OpenTelemetry Collector][10] pour exporter les traces vers cet endpoint et générer des métriques de trace APM avant l'échantillonnage.
 
 ## Dépannage {#troubleshooting}

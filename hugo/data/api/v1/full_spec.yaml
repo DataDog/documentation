@@ -5949,16 +5949,19 @@ components:
           description: The percent of CPU used (everything but idle).
           example: 99.0
           format: double
+          nullable: true
           type: number
         iowait:
           description: The percent of CPU spent waiting on the IO (not reported for all platforms).
           example: 3.2
           format: double
+          nullable: true
           type: number
         load:
           description: The system load over the last 15 minutes.
           example: 0.5
           format: double
+          nullable: true
           type: number
       type: object
     HostMuteResponse:
@@ -10195,6 +10198,14 @@ components:
           type: number
         model_bounds_override:
           $ref: "#/components/schemas/MonitorFormulaAndFunctionDataQualityModelBoundsOverride"
+        model_instructions:
+          description: |-
+            Monitor-specific context and instructions that tell the anomaly alert judge which
+            patterns or conditions should not trigger alerts. Values longer than
+            2,000 bytes are truncated on a UTF-8 character boundary.
+          example: "Ignore expected weekend volume drops."
+          maxLength: 2000
+          type: string
       type: object
     MonitorFormulaAndFunctionDataQualityModelTypeOverride:
       description: Override for the model type used in anomaly detection.
@@ -20399,20 +20410,20 @@ components:
       properties:
         from_ts:
           description: Timestamp in seconds (Unix epoch) for the start of uptime.
-          example: 0
+          example: 1797292800
           format: int64
           type: integer
         public_ids:
-          description: An array of Synthetic test IDs you want uptimes for.
-          example: []
+          description: At least one Synthetic test public ID.
+          example: ["abc-def-234"]
           items:
             description: A Synthetic test ID.
-            example: "abc-def-123"
+            example: "abc-def-234"
             type: string
           type: array
         to_ts:
           description: Timestamp in seconds (Unix epoch) for the end of uptime.
-          example: 0
+          example: 1797379200
           format: int64
           type: integer
       required:
@@ -21212,6 +21223,13 @@ components:
         - test
       example: replace
       type: string
+      x-enum-descriptions:
+        - Add a value at the specified path.
+        - Remove the value at the specified path.
+        - Replace the value at the specified path.
+        - "`move` is unsupported by this endpoint. Retained for SDK compatibility."
+        - "`copy` is unsupported by this endpoint. Retained for SDK compatibility."
+        - Verify that the value at the specified path matches the supplied value.
       x-enum-varnames:
         - ADD
         - REMOVE
@@ -38770,7 +38788,7 @@ paths:
     get:
       deprecated: true
       description: |-
-        **Note**: This endpoint is deprecated. Use `/api/v2/metrics` instead.
+        **Note**: This endpoint is deprecated. Use `/api/v2/metrics` with `filter[metrics.id]` instead.
 
         Search for metrics from the last 24 hours in Datadog.
       operationId: ListMetrics
@@ -40712,8 +40730,11 @@ paths:
   /api/v1/synthetics/tests:
     get:
       description: |-
-        Get the list of all Synthetic tests. To use query filters or get monitor-health metadata, use
-        the Search Synthetic tests with filters endpoint.
+        Get the list of all Synthetic tests. Set `page_size` and `page_number` to request a bounded page.
+        To filter tests or retrieve monitor status, use the Search Synthetic tests with filters endpoint.
+        `total` counts matches before pagination and per-test access filtering. The length of `tests` is the
+        number of entries returned on the requested page. Access filtering can leave a page short or empty even
+        when later pages contain tests.
       operationId: ListTests
       parameters:
         - description: Used for pagination. The number of tests returned in the page.
@@ -41305,10 +41326,13 @@ paths:
   /api/v1/synthetics/tests/browser:
     post:
       description: |-
-        Create a Synthetic browser test. Set `status` to `paused` to create the
-        test without enabling scheduled runs. If you omit `status`, it defaults
-        to `live`. To verify a paused test, use the Trigger Synthetic tests endpoint
-        before enabling scheduled runs.
+        Create a Synthetic browser test and return its configuration. Each step's
+        `type` determines which fields it accepts in `params`.
+
+        Set `status` to `paused` to create the test without enabling scheduled
+        runs. If you omit `status`, it defaults to `live`. To verify a paused
+        test, pass the returned `public_id` to the Trigger Synthetic tests
+        endpoint before enabling scheduled runs.
       operationId: CreateSyntheticsBrowserTest
       requestBody:
         content:
@@ -41338,6 +41362,62 @@ paths:
                       type: assertCurrentUrl
                   tags:
                     - "env:production"
+                  type: browser
+              press-control-a:
+                summary: Press Control+A
+                value:
+                  config:
+                    assertions: []
+                    request:
+                      method: GET
+                      url: "https://example.com"
+                  locations:
+                    - "aws:eu-central-1"
+                  message: ""
+                  name: Browser keyboard shortcut example
+                  options:
+                    device_ids:
+                      - chrome.laptop_large
+                    tick_every: 1800
+                  status: paused
+                  steps:
+                    - name: Press Control+A
+                      params:
+                        modifiers:
+                          - Control
+                        value: a
+                      type: pressKey
+                  type: browser
+              upload-inline-csv:
+                summary: Upload an inline CSV using a CSS locator
+                value:
+                  config:
+                    assertions: []
+                    request:
+                      method: GET
+                      url: "https://example.com"
+                  locations:
+                    - "aws:eu-central-1"
+                  message: ""
+                  name: Browser file upload example
+                  options:
+                    device_ids:
+                      - chrome.laptop_large
+                    tick_every: 1800
+                  status: paused
+                  steps:
+                    - name: Upload sample CSV
+                      params:
+                        element:
+                          userLocator:
+                            failTestOnCannotLocate: true
+                            values:
+                              - type: css
+                                value: "input[type=file]"
+                        files:
+                          - content: bmFtZSx2YWx1ZQpzYW1wbGUsMQo=
+                            name: sample.csv
+                      type: uploadFiles
                   type: browser
             schema:
               $ref: "#/components/schemas/SyntheticsBrowserTest"
@@ -42095,9 +42175,10 @@ paths:
     get:
       description: |-
         Search for Synthetic tests that match the `text` query. The response includes monitor health, facet counts,
-        and pagination metadata. `total` can report 10,000 even when more tests match.
-        Do not treat that value as an exact total. Access restrictions can return fewer tests than `count`, or none.
-        Increase `start` by `count` for each page.
+        and pagination metadata. `total` is calculated before access filtering and is capped at 10,000.
+        To page through results, increase `start` by `count` for each request, even when a page is empty, until
+        `start` reaches `total`. When `total` is 10,000, more tests might match than `total` reports. Results can
+        change between requests.
         In TypeScript, response-level `total` and `facets`, and test-level `monitor_status`
         (known values: `OK`, `Alert`, `No Data`), are available through `additionalProperties`.
       operationId: SearchTests
@@ -42109,6 +42190,7 @@ paths:
             - `type:api`, `type:browser`, or `type:mobile`: test type.
             - `team:<name>`, `<key>:<value>`, or `tag:<key>:<value>`: tags, for example `team:dashboards env:prod`.
             - `test_criticality:(high OR very_high)`: tests with high or very high criticality.
+            - `domain:<hostname>`, for example `domain:example.com`: test domain.
             - Free text, for example `checkout`: test names.
 
             `status:Alert state:live` matches running tests with alerting monitors. Paused tests can remain alerting.
@@ -42335,18 +42417,22 @@ paths:
           - synthetics_write
   /api/v1/synthetics/tests/uptimes:
     post:
-      description: Fetch uptime for multiple Synthetic tests by ID.
+      description: |-
+        Return uptime for one or more Synthetic test public IDs. The start must
+        be within the last 460 days and earlier than the end. The end cannot
+        fall on a future UTC date. Each request can span up to 365 days.
       operationId: FetchUptimes
       requestBody:
         content:
           application/json:
             examples:
               default:
+                summary: Fetch uptime for a one-day window
                 value:
-                  from_ts: 1726041488
+                  from_ts: 1797292800
                   public_ids:
-                    - "abc-def-123"
-                  to_ts: 1726127888
+                    - "abc-def-234"
+                  to_ts: 1797379200
             schema:
               $ref: "#/components/schemas/SyntheticsFetchUptimesPayload"
         description: Public ID list of the Synthetic tests and timeframe.
@@ -42358,15 +42444,15 @@ paths:
               examples:
                 default:
                   value:
-                    - from_ts: 1726041488
+                    - from_ts: 1797292800
                       overall:
                         group: "name"
                         history:
-                          - [1726041488, 0]
+                          - [1797292800, 0]
                         span_precision: 2.0
                         uptime: 99.99
-                      public_id: abc-def-123
-                      to_ts: 1726127888
+                      public_id: abc-def-234
+                      to_ts: 1797379200
               schema:
                 items:
                   $ref: "#/components/schemas/SyntheticsTestUptime"
@@ -42464,7 +42550,14 @@ paths:
     patch:
       description: |-
         Update and return a saved Synthetic test using JSON Patch.
-        Use API field names in patch paths.
+        Send a `data` array of operations. Each operation requires `op` and
+        `path`. Use `add`, `remove`, `replace`, or `test`.
+
+        In patch paths, use field names exactly as they appear in the API JSON,
+        even when the SDK uses a different name. For example, use
+        `/options/tick_every` for the run interval, even if the SDK exposes it
+        as `tickEvery`. Use `/config/configVariables` for a Synthetic API test's
+        variables.
 
         To pause or resume scheduled runs without changing other fields, use the
         Pause or start a test endpoint. To change the run interval and resume

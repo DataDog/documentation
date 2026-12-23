@@ -8,18 +8,22 @@ further_reading:
 - link: /containers/kubernetes/log/
   tag: ドキュメント
   text: Kubernetes ログ収集
-title: Datadog Agent をログ収集のみに使用
+title: ログ収集のみに Datadog Agent を使用
 ---
+<div class="alert alert-warning">ペイロードを無効にすると、APM ランタイムメトリクスやカスタムメトリクスを含む、ホストからのすべてのメトリクス送信が停止します。このホストが APM データも送信している場合は、ご利用の APM プランに関するガイダンスに従ってください。
+<ul>
+<li><strong>Infrastructure Monitoring と併せて APM を購入した場合</strong>: ペイロードを無効にしないでください。Infrastructure Monitoring は APM の前提条件です。</li>
+<li><strong>Infrastructure Monitoring なしで APM を購入した場合</strong>: ペイロードを無効にする代わりに、Agent の <a href="/agent/configuration/infrastructure-modes/#none">インフラストラクチャーモード</a>を以下のように設定します。 <code>none</code> (Agent v7.77.0 以降)。Agent は引き続き APM トレース、ランタイムメトリクス、カスタムメトリクスを送信します。</li>
+</ul>
+どのプランをご利用か不明な場合は、ペイロードを無効にしないでください。アカウント担当者または<a href="mailto:success@datadoghq.com">success@datadoghq.com</a>までお問い合わせください。</div>
 
-<div class="alert alert-warning">Infrastructure Monitoring は APM を使用するための前提条件です。APM のお客様である場合、メトリクス収集を無効にしないでください。重要なテレメトリーおよびメトリクス収集情報を失う可能性があります。</div>
-
-ペイロードを無効にするには、Agent v6.4 以降を実行している必要があります。これにより、メトリクスデータの送信 (カスタムメトリクスを含む) が無効になり、ホストが Datadog に表示されなくなります。以下の手順に従ってください。
+ペイロードを無効にするには、Agent v6.4 以降を実行している必要があります。これによりメトリクスデータの送信 (カスタムメトリクスを含む) が無効になり、ホストが Datadog に表示されなくなります。以下の手順に従ってください。
 
 {{< tabs >}}
-{{% tab "Host " %}}
+{{% tab "ホスト " %}}
 
-1. [datadog.yaml コンフィギュレーションファイル][1]を開きます。
-2. 設定ファイル内の任意のトップレベル属性として、以下の設定で `enable_payloads` を追加してください:
+1. [datadog.yaml 設定ファイル][1]を開きます。
+2. 設定ファイル内の任意の場所に、`enable_payloads`をトップレベル属性として以下の設定で追加します。
 
     ```yaml
     enable_payloads:
@@ -29,8 +33,8 @@ title: Datadog Agent をログ収集のみに使用
         sketches: false
     ```
 
-3. [Agent を構成してログを収集][2]します。
-4. [Agent を再起動します][3]。
+3. [ログを収集するように Agent を設定][2]します。
+4. [Agent を再起動][3]します。
 
 [1]: /ja/agent/configuration/agent-configuration-files/
 [2]: /ja/logs/log_collection/
@@ -38,13 +42,13 @@ title: Datadog Agent をログ収集のみに使用
 {{% /tab %}}
 {{% tab "Docker" %}}
 
-Docker コンテナ化 Agent を使用している場合、以下の環境変数を `false` に設定してください。
+Docker コンテナ版の Agent を使用している場合は、以下の環境変数を `false`に設定します。
 - `DD_ENABLE_PAYLOADS_EVENTS`
 - `DD_ENABLE_PAYLOADS_SERIES`
 - `DD_ENABLE_PAYLOADS_SERVICE_CHECKS`
 - `DD_ENABLE_PAYLOADS_SKETCHES`
 
-以下は、Docker 実行コマンドにこれらの設定を含める例です。
+Docker run コマンドにこれらの設定を含める方法の例を以下に示します。
 
 ```shell
 docker run -d --name datadog-agent \
@@ -58,20 +62,22 @@ docker run -d --name datadog-agent \
            -e DD_ENABLE_PAYLOADS_SERIES=false \
            -e DD_ENABLE_PAYLOADS_SERVICE_CHECKS=false \
            -e DD_ENABLE_PAYLOADS_SKETCHES=false \
+           -e DD_PROCESS_AGENT_ENABLED=false \
+           -e DD_PROCESS_CONFIG_CONTAINER_COLLECTION_ENABLED=false \
            -v /var/run/docker.sock:/var/run/docker.sock:ro \
            -v /proc/:/host/proc/:ro \
            -v /opt/datadog-agent/run:/opt/datadog-agent/run:rw \
            -v /sys/fs/cgroup/:/host/sys/fs/cgroup:ro \
-           gcr.io/datadoghq/agent:latest
+           registry.datadoghq.com/agent:latest
 ```
 
 {{% /tab %}}
 {{% tab "Kubernetes" %}}
 
-Kubernetes に Agent をデプロイする場合、Agent 構成に加えて Helm チャートに以下の変更を加えてください。
+Kubernetes に Agent をデプロイする場合は、Agent の設定に加えて、Helm チャートに以下の変更を行います。
 
 ```yaml
- ## ログのみ送信
+ ## Send logs only
 clusterAgent:
   enabled: false
 datadog:
@@ -94,6 +100,6 @@ datadog:
 {{% /tab %}}
 {{< /tabs >}}
 
-## 参考資料
+## 詳細情報 {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}

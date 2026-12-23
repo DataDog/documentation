@@ -591,7 +591,7 @@ Los posibles valores de `context` son:
 | Valor | Tipo de datos | Caso de uso |
 |-------|---------|------------|
 | `isAborted` | Booleano | Para eventos de registros de red, esta propiedad le indica si la solicitud fallida fue abortada por la aplicación, en cuyo caso es posible que no desee enviar este evento porque puede haber sido abortado intencionalmente. |
-| `handlingStack` | Cadena | Una traza de pila de dónde se manejó el evento de registro. Esto se puede usar para identificar desde qué [micro-frontend][9] se envió el registro. |
+| `handlingStack` | Cadena | Una traza de pila de dónde se manejó el evento de registro. Esto se puede usar para identificar desde qué [micro-frontend][16] se envió el registro. |
 
 Para anonimizar las direcciones de correo electrónico de las URL de su aplicación web:
 
@@ -1184,6 +1184,32 @@ window.DD_LOGS && window.DD_LOGS.setContextProperty('referrer', document.referre
 {{% /tab %}}
 {{< /tabs >}}
 
+### Atribución de micro frontend {#micro-frontend-attribution}
+
+[Browser Logs SDK versión 7.16.0][15] o posterior atribuye los registros al `service` y a la `version` de cada micro frontend. Inicialice el SDK de Logs una vez en la aplicación shell.
+
+Configure el contexto del código fuente en el plugin de compilación de Datadog de cada micro frontend. Por ejemplo, instale `@datadog/webpack-plugin` y agréguelo a la configuración de webpack:
+
+```javascript
+const { datadogWebpackPlugin } = require('@datadog/webpack-plugin');
+
+module.exports = {
+    plugins: [
+        datadogWebpackPlugin({
+            rum: {
+                enable: true,
+                sourceCodeContext: {
+                    service: 'checkout',
+                    version: '1.0.0',
+                },
+            },
+        }),
+    ],
+};
+```
+
+El SDK de RUM no es necesario. Los registros con un bundle coincidente utilizan su servicio y versión; los demás registros mantienen los valores predeterminados de la shell.
+
 ### Filtrar por estado {#filter-by-status}
 
 Después de inicializar el SDK de registro para navegador de Datadog, el nivel de registro mínimo para su registrador se establece con la API:
@@ -1396,3 +1422,5 @@ window.DD_LOGS && window.DD_LOGS.getInternalContext() // { session_id: "xxxx-xxx
 [11]: /es/real_user_monitoring/enrich_rum_data/modify_or_drop_rum_events/?platform=browser#modify-rum-events
 [12]: /es/real_user_monitoring/enrich_rum_data/modify_or_drop_rum_events/?platform=browser#drop-rum-events
 [14]: /es/real_user_monitoring/guide/upload-webassembly-symbols/
+[15]: https://github.com/DataDog/browser-sdk/releases/tag/v7.16.0
+[16]: /es/logs/log_collection/javascript/#micro-frontend-attribution

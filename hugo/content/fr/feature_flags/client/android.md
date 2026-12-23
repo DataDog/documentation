@@ -22,13 +22,13 @@ title: Feature Flags Android et Android TV
 
 Cette page décrit comment instrumenter votre application Android ou Android TV avec le Datadog Feature Flags SDK. Datadog Feature Flags offre un moyen unifié de contrôler à distance la disponibilité des fonctionnalités dans votre application, d'expérimenter en toute sécurité et de proposer de nouvelles expériences en toute confiance.
 
-Le Datadog Feature Flags SDK pour Android est basé sur [OpenFeature][1], une norme ouverte pour la gestion des Feature Flags. Ce guide explique comment installer le SDK, configurer le fournisseur Datadog et évaluer les indicateurs dans votre application.
+Le Datadog Feature Flags SDK pour Android est basé sur [OpenFeature][1], une norme ouverte pour la gestion des indicateurs de fonctionnalité. Ce guide explique comment installer le SDK, configurer le fournisseur Datadog et évaluer les indicateurs dans votre application.
 
 <div class="alert alert-info">Pour la plupart des applications, l'API OpenFeature est l'approche recommandée. Si vous avez besoin de plusieurs contextes d'évaluation indépendants dans la même application, consultez <a href="#direct-flagsclient-integration-advanced">l'intégration directe de FlagsClient</a>.</div>
 
 ## Mise en route {#getting-started}
 
-Voici un exemple minimal pour faire fonctionner les Feature Flags dans votre application Android :
+Voici un exemple minimal pour faire fonctionner les indicateurs de fonctionnalité dans votre application Android :
 
 ```kotlin
 // 1. Add dependencies (see Installation section)
@@ -85,7 +85,7 @@ dependencies {
 
 ## Initialiser le SDK {#initialize-the-sdk}
 
-Initialisez Datadog le plus tôt possible dans le cycle de vie de votre application, généralement dans la méthode `onCreate()` de votre classe `Application`. Cela permet de garantir que toutes les évaluations des Feature Flags et la télémétrie sont correctement capturées. Pour créer un jeton client, consultez [Jetons client][2].
+Initialisez Datadog le plus tôt possible dans le cycle de vie de votre application, généralement dans la méthode `onCreate()` de votre classe `Application`. Cela permet de garantir que toutes les évaluations des indicateurs de fonctionnalité et la télémétrie sont correctement capturées. Pour créer un jeton client, consultez [Jetons client][2].
 
 ```kotlin
 val configuration = Configuration.Builder(
@@ -99,7 +99,7 @@ val configuration = Configuration.Builder(
 Datadog.initialize(this, configuration, TrackingConsent.GRANTED)
 ```
 
-## Activez les indicateurs {#enable-flags}
+## Activer les indicateurs de fonctionnalité {#enable-flags}
 
 Après avoir initialisé Datadog, activez `Flags` pour l'attacher à l'instance actuelle du Datadog Android SDK et préparer la création du fournisseur et l'évaluation des Feature Flags :
 
@@ -132,9 +132,9 @@ OpenFeatureAPI.setProviderAndWait(provider)
 
 ## Définir le contexte d'évaluation {#set-the-evaluation-context}
 
-Définissez à qui ou à quoi s'applique l'évaluation du Feature Flag en utilisant un `ImmutableContext`. Le contexte d'évaluation inclut des informations sur l'utilisateur ou la session utilisées pour déterminer quelles variantes d'indicateur doivent être renvoyées. Définissez ceci avant d'évaluer les Feature Flags pour aider à garantir un ciblage approprié.
+Définissez à qui ou à quoi s'applique l'évaluation du flag en utilisant un `ImmutableContext`. Le contexte d'évaluation inclut des informations sur l'utilisateur ou la session utilisées pour déterminer quelles variantes d'indicateur doivent être renvoyées. Définissez ceci avant d'évaluer les Feature Flags pour aider à garantir un ciblage approprié.
 
-<div class="alert alert-warning">Datadog Feature Flags nécessite que les attributs du contexte d'évaluation soient des valeurs primitives plates : chaînes de caractères, nombres et booléens. Ne transmettez pas d'objets ou de tableaux imbriqués ; ils ne sont pas pris en charge et peuvent entraîner la perte des données d'exposition.</div>
+<div class="alert alert-warning">Datadog Feature Flags nécessite que les attributs du contexte d'évaluation soient des valeurs primitives plates : chaînes de caractères, nombres et booléens. Ne transmettez pas d'objets ou de tableaux imbriqués ; ils ne sont pas pris en charge et peuvent entraîner la perte des données d'exposition. Pour les autres limites, consultez <a href="/feature_flags/concepts/evaluation_context/#attribute-limits">Limites d'attributs</a>.</div>
 
 {{< code-block lang="kotlin" >}}
 import dev.openfeature.kotlin.sdk.ImmutableContext
@@ -257,6 +257,10 @@ Des méthodes de détail similaires existent pour d'autres types : `getBooleanDe
 
 Les détails des indicateurs vous aident à déboguer le comportement d'évaluation et à comprendre pourquoi un utilisateur a reçu une valeur donnée.
 
+## Enregistrer les expositions dans votre propre magasin de données {#record-exposures-in-your-own-data-store}
+
+Utilisez `ExposureHook` depuis `dd-sdk-android-flags-openfeature` pour enregistrer les expositions dans votre propre magasin de données ou pipeline d'analyse. Il appelle votre code après chaque évaluation de flag avec la même décision d'exposition que celle utilisée par le fournisseur pour Datadog. Pour arrêter l'envoi des expositions à Datadog, définissez `trackExposures(false)` dans le `FlagsConfiguration` que vous transmettez à `Flags.enable()`. Consultez [Enregistrer les expositions aux Feature Flags dans votre propre magasin de données][5] pour connaître les exigences minimales du SDK et obtenir d'autres détails.
+
 ## Observer les événements du fournisseur{#observe-provider-events}
 
 <div class="alert alert-info">L'observation des événements du fournisseur est disponible dans <code>dd-sdk-android-flags-openfeature</code> 3.6.0 et versions ultérieures. Utilisez la même version pour <code>dd-sdk-android-flags</code>.</div>
@@ -298,13 +302,13 @@ val stateJob = lifecycleScope.launch {
 
 Annulez le job de collecte lorsque le composant d'observation s'arrête. Par exemple, effectuez la collecte à partir de `lifecycleScope` dans un `Activity` ou `Fragment` Android, ou à partir de `viewModelScope` dans un `ViewModel`.
 
-## Contrôlez la télémétrie d'évaluation des indicateurs et la participation aux expériences {#control-flag-evaluation-telemetry-and-experiment-participation}
+## Contrôler la télémétrie d'évaluation des indicateurs de fonctionnalité et la participation aux expériences {#control-flag-evaluation-telemetry-and-experiment-participation}
 
-Le refus de la télémétrie d'évaluation des indicateurs nécessite la version `3.16.0` ou ultérieure. Le refus de participer à Experimentation nécessite la version `3.17.0` ou ultérieure. Utilisez la même version de `dd-sdk-android-flags` et `dd-sdk-android-flags-openfeature`. Les deux contrôles sont indépendants et désactivés par défaut. Voir [Désactivation de la télémétrie d'évaluation des indicateurs et de la participation à Experimentation][4] pour les concepts communs.
+La désactivation de la télémétrie d'évaluation des indicateurs de fonctionnalité nécessite la version `3.16.0` ou ultérieure. La désactivation d'Experimentation nécessite la version `3.17.0` ou ultérieure. Utilisez la même version de `dd-sdk-android-flags` et `dd-sdk-android-flags-openfeature`. Les deux contrôles sont indépendants et désactivés par défaut. Consultez [Désactivation de la télémétrie d'évaluation des indicateurs de fonctionnalité et d'Experimentation][4] pour connaître les concepts communs.
 
-### Contrôlez la télémétrie d'évaluation des indicateurs {#control-flag-evaluation-telemetry}
+### Contrôler la télémétrie d'évaluation des indicateurs de fonctionnalité {#control-flag-evaluation-telemetry}
 
-Dans la version `3.16.0` ou ultérieure, activez le refus de la télémétrie sur le client sous-jacent. Fournissez la préférence de l'utilisateur sous forme de booléen typé dans le contexte OpenFeature :
+Dans la version `3.16.0` ou ultérieure, activez la désactivation de la télémétrie sur le client sous-jacent. Fournissez la préférence de l'utilisateur sous forme de booléen typé dans le contexte OpenFeature :
 
 {{< code-block lang="kotlin" >}}
 import com.datadog.android.flags.FlagsClient
@@ -326,7 +330,7 @@ OpenFeatureAPI.setProviderAndWait(provider, initialContext = initialContext)
 
 Exécutez `setProviderAndWait` à partir d'une coroutine. Mettez à jour la préférence avec `OpenFeatureAPI.setEvaluationContext`, tout en préservant la clé de ciblage et les autres attributs. La dernière préférence supprime immédiatement la télémétrie, y compris lors d'un rafraîchissement d'affectation en attente ou ayant échoué.
 
-Pour le client Flags natif, utilisez le setter typé au lieu d'un attribut de contexte de chaîne :
+Pour le client Flags natif, utilisez la méthode de définition typée plutôt qu'un attribut de contexte de type chaîne :
 
 {{< code-block lang="kotlin" >}}
 import com.datadog.android.flags.FlagsClient
@@ -340,9 +344,9 @@ flagsClient.setEvaluationTelemetryOptOut(true)
 
 Appelez `setEvaluationTelemetryOptOut(false)` pour reprendre la télémétrie. Mettez à jour cette décision lorsque l'utilisateur ou la préférence change. Le contexte de ciblage natif contient des chaînes ; une chaîne `"true"` n'active pas la suppression.
 
-### Configurez le fournisseur {#configure-the-provider}
+### Configurer le fournisseur {#configure-the-provider}
 
-Après avoir initialisé Datadog et activé Flags, configurez les deux contrôles avant de construire le client. L'exemple suivant nécessite la version `3.17.0` ou ultérieure. Il supprime la télémétrie d'évaluation des indicateurs et exclut immédiatement l'utilisateur des allocations d'expériences :
+Après avoir initialisé Datadog et activé Flags, configurez les deux contrôles avant de construire le client. L'exemple suivant nécessite la version `3.17.0` ou ultérieure. Il supprime la télémétrie d'évaluation des indicateurs de fonctionnalité et exclut immédiatement l'utilisateur des allocations d'expériences :
 
 {{< code-block lang="kotlin" >}}
 import com.datadog.android.flags.ExperimentationOptOutMode
@@ -370,29 +374,29 @@ OpenFeatureAPI.setProviderAndWait(
 )
 {{< /code-block >}}
 
-Exécutez `setProviderAndWait` à partir d'une coroutine. Configurez le client lors de sa création initiale ; ne créez pas un autre client avec le même nom pour modifier ces options.
+Exécutez `setProviderAndWait` à partir d'une coroutine. Configurez le client sur son site de création d'origine ; ne créez pas un autre client avec le même nom pour modifier ces options.
 
-Lorsqu'elle est activée, la désactivation de la télémétrie d'évaluation des indicateurs supprime les nouveaux événements d'évaluation, les décomptes agrégés et les annotations automatiques des indicateurs RUM. Utilisez `Value.Boolean(true)`, pas la chaîne `"true"`. Il ne modifie pas les valeurs des indicateurs, ne supprime pas les expositions aux expérimentations et n'efface pas la télémétrie précédemment enregistrée.
+Lorsqu'elle est activée, la désactivation de la télémétrie d'évaluation des indicateurs de fonctionnalité supprime les nouveaux événements d'évaluation, les décomptes agrégés et les annotations automatiques d'indicateurs de fonctionnalité dans RUM. Utilisez `Value.Boolean(true)`, pas la chaîne `"true"`. Cela ne modifie pas les valeurs des indicateurs de fonctionnalité ni ne supprime les expositions aux expériences, et cela ne supprime pas la télémétrie précédemment enregistrée.
 
 ### Choisissez une politique d'expérimentation {#choose-an-experimentation-policy}
 
 | Mode | Comportement avec un horodatage de refus valide |
 | --- | --- |
-| `ExperimentationOptOutMode.DISABLED` | Ignorer l'horodatage. C'est le comportement par défaut. |
+| `ExperimentationOptOutMode.DISABLED` | Ignorer l'horodatage. Ceci est la valeur par défaut. |
 | `ExperimentationOptOutMode.IMMEDIATE` | Exclure toutes les allocations d'expériences. Les allocations de fonctionnalités ordinaires restent disponibles. |
-| `ExperimentationOptOutMode.FUTURE_EXPERIMENTS_ONLY` | Exclure les allocations activées à partir de l'horodatage, ou sans métadonnées d'activation. Les allocations antérieures restent éligibles. |
+| `ExperimentationOptOutMode.FUTURE_EXPERIMENTS_ONLY` | Exclure les allocations activées à l'horodatage ou après celui-ci, ainsi que celles sans métadonnées d'activation. Les allocations antérieures restent éligibles. |
 
-Le mode future-experiments-only vérifie l'heure d'activation de l'allocation, et non l'inscription précédente. Une allocation plus ancienne peut affecter un utilisateur pour la première fois. Les deux modes activés prennent effet immédiatement ; un horodatage futur ne planifie pas de changement de préférence.
+Le mode « expériences futures uniquement » vérifie la date d'activation de l'allocation, et non une inscription antérieure. Une allocation plus ancienne peut affecter un utilisateur pour la première fois. Les deux modes activés prennent effet immédiatement ; un horodatage futur ne planifie pas de changement de préférence.
 
-Stockez l'horodatage lorsque l'utilisateur choisit de se désinscrire. Réutilisez-le lors des redémarrages de l'application et entre les clients qui partagent la préférence. Utilisez un horodatage valide avec un fuseau horaire, tel que `2026-10-30T12:00:00Z`. Des horodatages non valides dans un mode activé empêchent les demandes d'affectation et font en sorte que les évaluations renvoient la valeur par défaut de l'application avec une erreur de contexte non valide.
+Stockez l'horodatage lorsque l'utilisateur choisit de ne plus participer. Réutilisez-le lors des redémarrages de l'application et pour les clients qui partagent la préférence. Utilisez un horodatage valide avec un fuseau horaire, tel que `2026-10-30T12:00:00Z`. Les horodatages invalides dans un mode activé empêchent les demandes d'attribution et provoquent le renvoi de la valeur par défaut de l'application par les évaluations avec une erreur de contexte invalide.
 
-Les modes d'expérimentation activés nécessitent une prise en charge par le backend pour la politique sélectionnée. Lors des changements de contexte, les évaluations renvoient les valeurs par défaut de l'application jusqu'à ce que des affectations correspondantes soient disponibles. Cela s'applique également lorsque le contexte n'a pas d'horodatage de refus.
+Les modes d'expérimentation activés nécessitent une prise en charge backend pour la politique sélectionnée. Lors des changements de contexte, les évaluations renvoient les valeurs par défaut de l'application jusqu'à ce que des attributions correspondantes soient disponibles. Cela s'applique également lorsque le contexte ne comporte pas d'horodatage de refus.
 
 La version `3.17.0` ajoute `ErrorCode.INVALID_CONTEXT`. Mettez à jour les expressions Kotlin `when` exhaustives lors de la mise à niveau.
 
-### Mettez à jour la préférence {#update-the-preference}
+### Mettre à jour la préférence {#update-the-preference}
 
-Mettez à jour le contexte sur le client existant au lieu de créer un autre client. Conservez la clé de ciblage et les autres attributs de l'application. Pour reprendre la télémétrie d'évaluation des indicateurs, définissez `dd_evaluation_telemetry_opt_out` sur le booléen `false`. Pour autoriser à nouveau l'expérimentation, supprimez `dd_experimentation_opt_out_at`.
+Mettez à jour le contexte sur le client existant au lieu de créer un autre client. Préservez la clé de ciblage et les autres attributs de l'application. Pour reprendre la télémétrie d'évaluation des indicateurs de fonctionnalité, définissez `dd_evaluation_telemetry_opt_out` sur le booléen `false`. Pour autoriser à nouveau l'expérimentation, supprimez `dd_experimentation_opt_out_at`.
 
 {{< code-block lang="kotlin" >}}
 val updatedAttributes = attributes.toMutableMap()
@@ -403,7 +407,44 @@ OpenFeatureAPI.setEvaluationContext(
 )
 {{< /code-block >}}
 
-Ces contrôles ne remplacent pas un système de consentement d'application. Les demandes d'affectation et les expositions aux expériences autorisées peuvent toujours contenir des données utilisateur.
+Ces contrôles ne remplacent pas un système de consentement d'application. Les demandes d'attribution et les expositions aux expériences autorisées peuvent toujours contenir des données utilisateur.
+
+## Enregistrer l'exposition lors d'une évaluation ultérieure {#record-the-exposure-at-a-later-evaluation}
+
+Certaines applications attribuent une variante avant que le sujet ne l'expérimente. Par exemple, une application choisit quelle version d'une notification afficher, et le sujet voit cette version lorsqu'il ouvre la notification. Pour enregistrer l'exposition uniquement lors de l'évaluation ultérieure, créez un second client avec les expositions et la télémétrie d'évaluation désactivées. Conservez le client par défaut pour toutes les autres évaluations :
+
+{{< code-block lang="kotlin" >}}
+import com.datadog.android.flags.FlagsClient
+import com.datadog.android.flags.model.EvaluationContext
+
+val flagsClient = FlagsClient.Builder().build()
+val noExposuresClient = FlagsClient.Builder("no-exposures")
+    .trackExposures(false)
+    .trackEvaluations(false)
+    .build()
+
+val context = EvaluationContext(targetingKey = "user-123")
+flagsClient.setEvaluationContext(context)
+noExposuresClient.setEvaluationContext(context)
+
+// When preparing the notification: the variant, with no exposure or evaluation telemetry.
+val planned = noExposuresClient.resolveStringValue(flagKey = "notification-copy", defaultValue = "control")
+
+// When the subject opens the notification: the same variant, and the exposure.
+val seen = flagsClient.resolveStringValue(flagKey = "notification-copy", defaultValue = "control")
+{{< /code-block >}}
+
+`trackExposures(false)`
+: Les évaluations via le client ne sont pas des expositions. Elles n'envoient aucun événement d'exposition et ne sont pas enregistrées pour la déduplication. Avec le fournisseur OpenFeature, `ExposureHook` les signale avec `isExposure` défini sur `false`. Une évaluation ultérieure du même indicateur de fonctionnalité et du même sujet via un autre client envoie toujours l'exposition.
+
+`trackEvaluations(false)`
+: Les évaluations via le client n'envoient aucune télémétrie d'évaluation et n'ajoutent aucune évaluation d'indicateur de fonctionnalité à RUM.
+
+Les deux options sont définies par défaut sur `true` et ne s'appliquent qu'au client que vous créez avec elles. Elles ne peuvent que restreindre les paramètres globaux `trackExposures()`, `trackEvaluations()` et `rumIntegrationEnabled()`, et ne réactivent jamais le suivi. Aucune de ces options ne modifie les valeurs ou l'attribution des indicateurs.
+
+- L'exemple utilise `FlagsClient` directement car le SDK Kotlin OpenFeature utilise un fournisseur global unique. Voir [Intégration directe de FlagsClient](#direct-flagsclient-integration-advanced).
+- Chaque client récupère ses propres attributions. Définissez le même contexte d'évaluation sur les deux clients afin qu'ils renvoient la même variante. Si les attributions changent entre les deux récupérations, les clients peuvent renvoyer des variantes différentes.
+- Les résultats de l'expérience ne comptent que les expositions enregistrées. Si un sujet fait l'expérience d'une variante sans évaluation via le client par défaut, le sujet est absent des résultats. Utilisez le second client uniquement pour les évaluations qui précèdent une évaluation qui enregistre l'exposition.
 
 ## Configuration avancée {#advanced-configuration}
 
@@ -421,26 +462,26 @@ Flags.enable(config)
 {{< /code-block >}}
 
 `initializationTimeout(timeoutMs)`
-: Délai maximal, en millisecondes, pour que le premier contexte d'évaluation soit prêt. Le délai d'attente couvre le chargement des données mises en cache, la récupération des affectations, la lecture et le décodage de la réponse, le stockage des affectations et la publication de l'état prêt. Il ne modifie pas le délai d'attente du client HTTP. L'opération d'affectation se poursuit après le délai d'attente et peut faire passer le client à `Ready` lorsqu'elle se termine.
+: Temps maximum, en millisecondes, à attendre pour que le premier contexte d'évaluation soit prêt. Le délai d'attente couvre le chargement des données mises en cache, la récupération des attributions, la lecture et le décodage de la réponse, le stockage des attributions et la publication de l'état prêt. Il ne modifie pas le délai d'attente du client HTTP. L'opération d'attribution se poursuit après le délai d'attente et peut faire passer le client à `Ready` lorsqu'elle se termine.
 
-Le délai d'attente s'applique uniquement au premier appel `setEvaluationContext`. Cet appel consomme le délai d'attente même si l'opération échoue ou ne démarre jamais. Les appels ultérieurs n'ont pas de minuteur d'initialisation. La valeur par défaut est `5_000` millisecondes. Définissez-le sur zéro ou sur une valeur négative pour désactiver le délai d'attente. Lorsque le délai d'attente expire, le client devient `Stale` si des affectations correspondantes sont disponibles dans le cache. Sinon, il devient `Error`.
+Le délai d'attente s'applique uniquement au premier appel `setEvaluationContext`. Cet appel consomme le délai d'attente même si l'opération échoue ou ne démarre jamais. Les appels ultérieurs n'ont pas de minuteur d'initialisation. La valeur par défaut est de `5_000` millisecondes. Définissez-la sur zéro ou sur une valeur négative pour désactiver le délai d'attente. Lorsque le délai d'attente expire, le client devient `Stale` si des attributions correspondantes mises en cache sont disponibles. Sinon, il devient `Error`.
 
 <div class="alert alert-info"><code>initializationTimeout</code> est disponible dans <code>dd-sdk-android-flags</code> 3.14.0 et versions ultérieures.</div>
 
 `trackExposures()`
-: Lorsque `true` (par défaut), le SDK enregistre automatiquement un _événement d'exposition_ lorsqu'un Feature Flag est évalué. Ces événements contiennent des métadonnées sur le Feature Flag auquel il a été accédé, la variante qui a été servie et dans quel contexte : Ils sont envoyés à Datadog afin que vous puissiez analyser ultérieurement l'adoption des Feature Flags. Si vous avez uniquement besoin d'une évaluation locale sans télémétrie, vous pouvez la désactiver avec: `trackExposures(false)`.
+: Lorsque `true` (par défaut), le SDK enregistre automatiquement un _événement d'exposition_ lorsqu'un Feature Flag est évalué. Ces événements contiennent des métadonnées sur le Feature Flag auquel il a été accédé, la variante qui a été servie et dans quel contexte : Ils sont envoyés à Datadog afin que vous puissiez analyser ultérieurement l'adoption des Feature Flags. Si vous n'avez besoin que d'une évaluation locale sans télémétrie, vous pouvez désactiver la télémétrie avec: `trackExposures(false)`.
 
 `rumIntegrationEnabled()`
 : Lorsque `true` (par défaut), les évaluations des Feature Flags sont suivies dans RUM, ce qui permet de les corréler avec les sessions utilisateur. Cela permet des analyses telles que _« Les utilisateurs de la variante B rencontrent-ils plus d'erreurs ? »_. Si votre application n'utilise pas RUM, ce Feature Flag n'a aucun effet et peut être laissé en toute sécurité à sa valeur par défaut. Utilisez `rumIntegrationEnabled(false)` pour désactiver l'intégration RUM.
 
 `gracefulModeEnabled()`
-: Contrôle la façon dont le SDK gère une utilisation incorrecte de l'API — par exemple, la création d'un client avant d'appeler `Flags.enable()`, la création d'un client en double avec le même nom, ou la récupération d'un client qui n'a pas encore été créé.
+: Contrôle la façon dont le SDK gère une utilisation incorrecte de l'API — par exemple, la création d'un client avant l'appel de `Flags.enable()`, la création d'un client en double avec le même nom, ou la récupération d'un client qui n'a pas encore été créé.
 
   Le comportement exact du mode Graceful dépend de votre configuration de build :
 
-  * **Versions de production** : le SDK applique toujours Graceful Mode : toute utilisation incorrecte est uniquement consignée en interne si `Datadog.setVerbosity()` est configuré.
-  * **Versions de débogage** avec `gracefulModeEnabled = true` (par défaut) : le SDK consigne toujours les avertissements dans la console.
-  * **Versions de débogage** avec `gracefulModeEnabled = false` : le SDK génère `IllegalStateException` en cas d'utilisation incorrecte de l'API, imposant une approche « fail-fast » qui aide à détecter rapidement les erreurs de configuration.
+  * **Versions de production** : Le SDK applique toujours le mode Graceful : toute utilisation incorrecte est uniquement consignée en interne si `Datadog.setVerbosity()` est configuré.
+  * **Versions de débogage** avec `gracefulModeEnabled = true` (par défaut) : Le SDK consigne toujours des avertissements dans la console.
+  * **Versions de débogage** avec `gracefulModeEnabled = false` : Le SDK génère `IllegalStateException` en cas d'utilisation incorrecte de l'API, selon une approche d'échec immédiat qui aide à détecter rapidement les erreurs de configuration.
 
   Vous pouvez ajuster `gracefulModeEnabled()` en fonction de votre phase de développement ou de QA.
 
@@ -463,11 +504,11 @@ OpenFeatureAPI.setProviderAndWait(provider)
 
 Pour la plupart des applications, l'API OpenFeature décrite ci-dessus est l'approche recommandée. Cependant, vous pouvez utiliser le `FlagsClient` Datadog directement si vous avez des besoins spécifiques que l'abstraction OpenFeature ne prend pas en charge.
 
-**N'utilisez FlagsClient directement que si vous :**
+**Utilisez FlagsClient directement uniquement si vous :**
 
 - Avez besoin de **plusieurs contextes d'évaluation indépendants** dans la même application (par exemple, des contextes différents pour des utilisateurs différents dans une application multi-utilisateurs)
 - Souhaitez travailler directement avec des **types Kotlin natifs** (`JSONObject` au lieu de `Value.Structure`)
-- Avez besoin d'un **contrôle précis** sur le cycle de vie du client et la configuration par instance
+- Avez besoin d'un **contrôle précis** sur le cycle de vie du client et sur la configuration de chaque instance
 
 ### Installation (FlagsClient) {#installation-flagsclient}
 
@@ -503,7 +544,7 @@ FlagsClient.Builder("checkout").build()
 val flagsClient = FlagsClient.get("checkout")
 {{< /code-block >}}
 
-<div class="alert alert-info">Si un client avec le nom donné existe déjà, l'instance existante est réutilisée.</div>
+<div class="alert alert-info">Si un client portant le nom donné existe déjà, l'instance existante est réutilisée.</div>
 
 ### Définir le contexte d'évaluation (FlagsClient) {#set-the-evaluation-context-flagsclient}
 
@@ -521,7 +562,7 @@ flagsClient.setEvaluationContext(
 
 Cette méthode récupère les attributions des Feature Flags depuis le serveur de manière asynchrone en arrière-plan. L'opération est non bloquante et sûre pour les threads. Les mises à jour des Feature Flags sont disponibles pour les évaluations ultérieures une fois l'opération en arrière-plan terminée.
 
-### Observer les changements d'état directs du client {#observe-direct-client-state-changes}
+### Observer directement les changements d'état du client {#observe-direct-client-state-changes}
 
 <div class="alert alert-info">Observation directe de l'état du client avec <code>flagsClient.state</code> est disponible dans <code>dd-sdk-android-flags</code> 3.4.0 et versions ultérieures.</div>
 
@@ -560,7 +601,7 @@ val currentState = flagsClient.state.getCurrentState()
 
 L'écouteur reçoit l'état actuel lors de son enregistrement, puis reçoit les futurs changements d'état. Veillez à ce que le callback soit rapide et déléguez les tâches longues à un autre thread. Appelez `flagsClient.state.removeListener(listener)` lorsque le composant d'observation s'arrête.
 
-### Évaluer les indicateurs (FlagsClient) {#evaluate-flags-flagsclient}
+### Évaluer les flags (FlagsClient) {#evaluate-flags-flagsclient}
 
 {{% collapse-content title="Feature Flags booléens" level="h4" %}}
 {{< code-block lang="kotlin" >}}
@@ -628,16 +669,16 @@ Ce tableau met en évidence les différences clés entre les API OpenFeature et 
 
 | Fonctionnalité | **OpenFeature** | **FlagsClient** |
 |---------|----------------|-----------------|
-| **Standard d'API** | OpenFeature (neutre vis-à-vis du fournisseur) | Spécifique à Datadog |
+| **Norme d'API** | OpenFeature (neutre vis-à-vis du fournisseur) | Spécifique à Datadog |
 | **Contexte d'évaluation** | Global/statique | Par instance de client |
-| **Indicateurs de fonctionnalité structurés** | `Value.Structure` | `JSONObject` |
+| **Flags structurés** | `Value.Structure` | `JSONObject` |
 | **Sécurité des types** | Types OpenFeature `Value` | Types natifs Kotlin |
 | **Dépendance vis-à-vis du fournisseur** | Faible (neutre vis-à-vis du fournisseur) | Plus élevée (spécifique à Datadog) |
 | **Gestion de l'état** | Observation basée sur les flux | Enregistrement manuel des écouteurs |
 
 ## Tests {#testing}
 
-Vous pouvez effectuer des tests sur un environnement de test Datadog dédié avec le fournisseur Datadog réel, ou le remplacer par un `FeatureProvider` en mémoire pour contrôler directement les valeurs des indicateurs de fonctionnalité dans le code de test. Cette section présente l'approche en mémoire, qui permet de garder les tests hermétiques et hors ligne. Le SDK OpenFeature Kotlin en amont ne fournit pas de [`InMemoryProvider`][3] ; les tests utilisent donc un petit `FeatureProvider` personnalisé. L'exemple ci-dessous remplace le fournisseur de `OpenFeatureAPI` : si votre code de production utilise directement le wrapper `FlagsClient` de Datadog, votre test doit effectuer une assertion via le même client `OpenFeatureAPI` que celui utilisé par le wrapper, et non `FlagsClient`.
+Vous pouvez effectuer des tests sur un environnement de test Datadog dédié avec le fournisseur Datadog réel, ou le remplacer par un `FeatureProvider` en mémoire pour contrôler directement les valeurs des flags dans le code de test. Cette section présente l'approche en mémoire, qui permet de garder les tests hermétiques et hors ligne. Le SDK Kotlin OpenFeature en amont ne fournit pas de [`InMemoryProvider`][3] ; les tests utilisent donc un petit `FeatureProvider` personnalisé. L'exemple ci-dessous remplace le fournisseur de `OpenFeatureAPI` — si votre code de production utilise directement le wrapper `FlagsClient` de Datadog, votre test doit effectuer des assertions via le même client `OpenFeatureAPI` que celui utilisé par le wrapper, et non `FlagsClient`.
 
 Ajoutez `kotlinx-coroutines-test` à votre configuration de test (le `initialize` du SDK est une fonction `suspend`) :
 
@@ -700,7 +741,7 @@ class CheckoutFlagsTest {
 }
 {{< /code-block >}}
 
-`OpenFeatureAPI` est un singleton à l'échelle du processus ; réinitialisez-le donc entre les classes de test si les tests partagent une JVM. Enveloppez `setProviderAndWait` dans `runTest { ... }` — il ne peut pas être appelé depuis une méthode `@Before` simple car il est `suspend`.
+`OpenFeatureAPI` est un singleton à l'échelle du processus ; réinitialisez-le donc entre les classes de test si les tests partagent une JVM. Placez `setProviderAndWait` dans `runTest { ... }` — il ne peut pas être appelé depuis une méthode `@Before` simple car il est `suspend`.
 
 ## Pour aller plus loin {#further-reading}
 
@@ -711,3 +752,4 @@ class CheckoutFlagsTest {
 [3]: https://github.com/open-feature/kotlin-sdk/pull/226
 
 [4]: /fr/feature_flags/concepts/opt_out/
+[5]: /fr/feature_flags/guide/record_exposures_in_your_own_data_store/

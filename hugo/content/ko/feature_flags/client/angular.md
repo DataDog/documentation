@@ -14,7 +14,7 @@ title: Angular Feature Flags
 ---
 ## 개요 {#overview}
 
-이 페이지에서는 Datadog Feature Flags SDK를 사용하여 Angular 애플리케이션을 계측하는 방법을 설명합니다. Datadog Feature Flags는 앱의 기능 가용성을 원격으로 제어하고, 안전하게 실험하며, 새로운 경험을 안심하고 제공할 수 있는 통합된 방법을 제공합니다.
+이 페이지에서는 Datadog Feature Flags SDK를 사용하여 Angular 애플리케이션을 계측하는 방법을 설명합니다. Datadog 기능 플래그는 앱의 기능 가용성을 원격으로 제어하고, 안전하게 실험하며, 새로운 경험을 안심하고 제공할 수 있는 통합된 방법을 제공합니다.
 
 Angular용 Datadog Feature Flags SDK는 Feature Flag 관리를 위한 개방형 표준인 [OpenFeature][1]를 기반으로 구축되었습니다. 이 가이드에서는 SDK를 설치하고, Datadog 공급자를 구성하며, 구조적 지시문이나 FeatureFlagService를 통해 Angular 컴포넌트에서 플래그를 평가하는 방법을 설명합니다.
 
@@ -51,7 +51,7 @@ pnpm add @datadog/openfeature-browser @openfeature/angular-sdk @openfeature/web-
 
 Datadog 자격 증명이 포함된 `DatadogProvider` 인스턴스를 생성합니다. 실시간 브라우저 Feature Flags 구성을 위해서는 `applicationId`, `clientToken`, `site` 및 `env`가 필요합니다. 클라이언트 토큰을 생성하려면 [클라이언트 토큰][2]을 참조하세요.
 
-{{< site-region region="gov,gov2" >}}<div class="alert alert-danger">브라우저 Feature Flags는 선택한 <a href="/getting_started/site">Datadog 사이트</a>({{< region-param key="dd_site_name" >}})에 대해 지원되지 않습니다.</div>{{< /site-region >}}
+{{< site-region region="gov,gov2" >}}<div class="alert alert-danger">브라우저 Feature Flags는 선택한 <a href="/getting_started/site">Datadog 사이트</a>({{< region-param key="dd_site_name" >}})에서 지원되지 않습니다.</div>{{< /site-region >}}
 
 ```typescript
 import { DatadogProvider } from '@datadog/openfeature-browser';
@@ -70,13 +70,13 @@ const provider = new DatadogProvider({
 
 ## 모듈 구성 {#configure-the-module}
 
-Angular 모듈에서 `OpenFeatureModule`을 가져오고, `forRoot` 메서드를 사용하여 구성합니다. 이렇게 하면 애플리케이션 전체에서 Feature Flags를 사용할 수 있습니다.
+Angular 모듈에서 `OpenFeatureModule`을 가져오고, `forRoot` 메서드를 사용하여 구성합니다. 이렇게 하면 애플리케이션 전체에서 기능 플래그를 사용할 수 있습니다.
 
 ## 평가 컨텍스트 설정 {#set-the-evaluation-context}
 
 평가 컨텍스트를 사용하여 플래그 평가가 누구 또는 무엇에 적용되는지 정의합니다. 평가 컨텍스트에는 반환할 플래그 변형을 결정하는 데 사용되는 사용자 또는 세션 정보가 포함됩니다. 타겟팅 규칙에서 이러한 속성을 참조하여 각 변형을 표시할 대상을 제어하세요.
 
-<div class="alert alert-warning">Datadog Feature Flags는 평가 컨텍스트 속성이 문자열, 숫자, 불리언과 같은 단일한 기본값이어야 합니다. 중첩된 객체나 배열은 전달하지 마세요. 지원되지 않으며 노출 데이터가 삭제될 수 있습니다.</div>
+<div class="alert alert-warning">Datadog Feature Flags는 평가 컨텍스트 속성이 문자열, 숫자, 불리언과 같이 중첩되지 않은 기본값이어야 합니다. 중첩된 객체나 배열은 전달하지 마세요. 지원되지 않으며 노출 데이터가 누락될 수 있습니다.</div>
 
 <div class="alert alert-info"> <code>targetingKey</code> 는 백분율 기반 타겟팅의 무작위화 대상으로 사용됩니다. 플래그가 대상의 백분율(예: 50%)을 타겟팅할 때, <code>targetingKey</code> 는 사용자가 어떤 '버킷'에 속하는지 결정합니다. 동일한 <code>targetingKey</code> 가 지정된 사용자는 주어진 플래그에 대해 항상 동일한 변형을 받습니다.</div>
 
@@ -162,7 +162,7 @@ await OpenFeature.setContext({
 
 ## 플래그 평가 {#evaluate-flags}
 
-OpenFeature Angular SDK는 Feature Flags를 사용하는 두 가지 주요 방식을 제공합니다.
+OpenFeature Angular SDK는 기능 플래그를 사용하는 두 가지 주요 방식을 제공합니다.
 
 1. **구조적 지시문** - 템플릿 기반 조건부 렌더링 목적
 2. **FeatureFlagService** - **Observables** 또는 **Signals**를 통한 프로그래밍 방식 액세스 목적
@@ -502,8 +502,10 @@ Angular 공급자는 다음과 같은 선택적 설정을 지원하는 Datadog �
 
 | 옵션 | 기본값 | 사용 |
 | --- | --- | --- |
-| `trackExposures` | `true` | 노출 이벤트를 노출 수집기로 전송합니다. 버전 2.3.0 이상에서 사용할 수 있습니다. 지원이 중단된 `enableExposureLogging` 옵션을 대체합니다. 자체 데이터 저장소에 노출을 기록하려면 [자체 데이터 저장소에 Feature Flag 노출 기록][5]을 참조하세요. |
+| `trackExposures` | `true` | 노출 이벤트를 노출 수집기로 전송합니다. 버전 2.3.0 이상에서 사용할 수 있습니다. 지원이 중단된 `enableExposureLogging` 옵션을 대체합니다. 자체 데이터 저장소에 노출을 기록하려면 [자체 데이터 저장소에 Feature Flags 노출 기록][5]을 참조하세요. |
 | `enableFlagEvaluationTracking` | `true` | 집계된 평가 텔레메트리를 전송합니다. |
+| `recordExposures` | `true` | 이 공급자를 통한 평가를 노출로 기록합니다. 노출을 기록하지 않고 평가하려면 `false`로 설정하세요. [나중에 평가 시 노출 기록][6]을 참조하세요. |
+| `trackEvaluations` | `true` | 이 공급자에 대한 플래그 평가 이벤트 및 RUM 기능 플래그 평가를 전송합니다. 이 공급자에 대해 둘 다 끄려면 `false`로 설정하세요. [나중에 평가 시 노출 기록][6]을 참조하세요. |
 | `enableRumFeatureFlagTracking` | `true` | 브라우저 RUM을 사용할 수 있는 경우 RUM 이벤트에 플래그 평가를 추가합니다. 이 옵션을 활성화하면 RUM 청구 이벤트 수가 증가할 수 있습니다. |
 | `flagEvaluationTrackingInterval` | `10000`ms | 평가 텔레메트리를 위한 플러시 간격입니다. |
 | `initialFlagsConfiguration` | 설정되지 않음 | 가져오기에 실패할 경우 대체 수단으로 컨텍스트와 일치하는 사전 계산 데이터를 제공합니다. [초기 사전 계산 대체 데이터][3]를 참조하세요. |
@@ -565,3 +567,4 @@ Web SDK 플래그 형태에는 `variants`, `defaultVariant` 및 `disabled`가 �
 [3]: /ko/feature_flags/client/javascript/#supply-initial-precomputed-fallback-data
 [4]: /ko/feature_flags/implementation_patterns/browser_rules_based_evaluation/
 [5]: /ko/feature_flags/guide/record_exposures_in_your_own_data_store/
+[6]: /ko/feature_flags/client/javascript/#record-the-exposure-at-a-later-evaluation

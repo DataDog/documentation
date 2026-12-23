@@ -42,7 +42,7 @@ Slack execution policies don't change how actions authenticate. Slack execution 
 
 - The [Slack integration][5] installed for your Slack workspace.
 - The Datadog app invited to each private channel that your actions target. In the channel, run `/invite @Datadog`. For more information, see [Configure which Slack channels can receive notifications][9].
-- To create, update, or delete Slack execution policies: the **Execution Groups Write** (`ExecutionGroupWrite`) permission. The default **Datadog Admin** role includes this permission. To grant it to other users, add it to a [custom role][6].
+- To create, update, or delete Slack execution policies: the **Execution Groups Write** (`execution_groups_write`) permission. The default **Datadog Admin** role includes this permission. To grant it to other users, add it to a [custom role][6].
 
 ## How Slack execution policies work
 
