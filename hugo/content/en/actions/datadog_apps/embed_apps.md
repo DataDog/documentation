@@ -113,7 +113,7 @@ export function Root() {
 }
 ```
 
-The standard Datadog Apps scaffold includes this provider by default. Every `@datadog/apps-frontend` hook must render below it, so keep the provider in place when you restructure the app.
+The standard Datadog Apps scaffold includes this provider by default. Keep the provider in place when you restructure the app so that `useDatadogAppInput` and other host-dependent hooks can receive inputs.
 
 ### Read host inputs
 
@@ -399,7 +399,7 @@ Do not assume that an input available on one product surface is available on ano
 
 ## Preserve state in shared links
 
-`DatadogAppProvider` preserves the app's query string and URL fragment in shared Datadog links. Store shareable state—such as selected services, filters, records, or in-app routes—in the URL. When another user opens the shared link, the embedded app can restore the same state. [Deep links][5] to a specific app state work without additional configuration, as long as the app remains wrapped in `DatadogAppProvider`.
+`DatadogAppProvider` preserves the app's query string and URL fragment in shared Datadog links. Store shareable state, such as selected services, filters, records, or in-app routes, in query parameters or the URL fragment. Changes to the app's pathname are not preserved. When another user opens the shared link, the embedded app can restore the same state. [Deep links][5] to a specific app state work without additional configuration, as long as the app remains wrapped in `DatadogAppProvider`.
 
 ## Verify the app
 

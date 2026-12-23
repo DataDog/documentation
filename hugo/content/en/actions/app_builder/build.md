@@ -242,5 +242,5 @@ To access the Debug Console, hover over an app in [your apps list][14] and click
 [27]: /actions/forms/
 [28]: /actions/datastores/
 [29]: /actions/app_builder/embedded_apps/input_parameters/
-[30]: /actions/datadog_apps/#scaffold-an-app
+[30]: /actions/datadog_apps/build/#scaffold-an-app
 [31]: https://github.com/datadog-labs/agent-skills/tree/main/dd-apps/datadog-app

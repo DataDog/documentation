@@ -158,6 +158,6 @@ In the table, the {{< ui >}}User{{< /ui >}} column fills with an avatar and GitH
 
 [0]: https://chat.datadoghq.com/
 [1]: https://app.datadoghq.com/app-builder/apps/edit?activeTab=queries&showActionCatalog=false&template=pagerduty_oncall_manager&viewMode=preview
-[2]: /actions/app_builder/components/tables/#filtering-with-a-text-input
+[2]: /actions/app_builder/components/tables/#filter-a-table-with-a-text-input-or-search-component
 [3]: https://app.datadoghq.com/app-builder/apps/edit?viewMode=edit&template=github-pr-summarizer
 [4]: https://app.datadoghq.com/app-builder/apps/edit?activeTab=queries&showActionCatalog=false&template=github-pr-dashboard&viewMode=preview

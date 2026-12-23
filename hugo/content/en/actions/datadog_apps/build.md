@@ -15,32 +15,60 @@ further_reading:
 
 ## Overview
 
-An app built with Datadog Apps is a React and TypeScript (or JavaScript) project, with optional backend functions that run server-side. You can build an app in the Datadog UI or in your local development environment:
+An app built with Datadog Apps is a React and TypeScript (or JavaScript) project, with optional backend functions that run server-side. This page covers:
 
-- **In Datadog with Bits AI**: Describe the app you want in App Builder. Bits Code writes the code and opens a pull request in your GitHub repository, and merging the pull request publishes the app. See [Build an app with Bits AI](#build-an-app-with-bits-ai).
-- **Locally with an AI agent**: Install the `datadog-app` skill in a coding agent, such as Claude Code, Cursor, or Codex. Then prompt the agent to scaffold, run, and upload your app. The agent runs the same commands as the CLI workflow for you. See [Build an app with an AI agent](#build-an-app-with-an-ai-agent).
-- **Locally with the CLI**: Scaffold an app with `npm create @datadog/apps`, then develop, build, and upload it yourself. This workflow gives you full control over each step. See [Build an app with the CLI](#build-an-app-with-the-cli).
-
-From the [App list][1], you can manage your app's permissions and embed it in other Datadog products.
+- [Build an app with Bits AI](#build-an-app-with-bits-ai): Prompt Bits Code in App Builder.
+- [Build an app with an AI agent](#build-an-app-with-an-ai-agent): Prompt a local coding agent that has the `datadog-app` skill.
+- [Build an app with the CLI](#build-an-app-with-the-cli): Run each command yourself.
+- [Develop your app](#develop-your-app): Add backend functions, secrets, UI components, and Datadog visualizations.
 
 ## Build an app with Bits AI
 
-<div class="alert alert-info">Building apps with Bits AI is in Preview and might not be available for your organization.</div>
+<div class="alert alert-danger">Building apps with Bits AI is in Preview.</div>
 
-You can build an app in App Builder by prompting [Bits Code][2].
-
-Apps built with Bits AI are code-based. In the [App list][1], they appear as **Apps AI** in the **Built With** column. You can't edit these apps in the Classic drag-and-drop editor or convert them to Classic apps. To change an app, prompt Bits Code again or edit the code in your repository.
+You can build an app in App Builder by prompting [Bits Code][1]. Apps built with Bits AI are code-based. In the [App list][2], they appear as {{< ui >}}Apps AI{{< /ui >}} in the {{< ui >}}Built With{{< /ui >}} column. You can't edit these apps in the Classic drag-and-drop editor or convert them to Classic apps. To change an app, prompt Bits Code again or edit the code in your repository.
 
 ### Bits AI prerequisites
 
-To build and publish an app with Bits AI, you need:
+To build an app with Bits AI, you need:
 
-- **Bits Code access**: Bits Code must be enabled for your organization, and you need the [Bits Code Write (`bits_dev_write`) permission][3].
-- **Datadog GitHub App**: Install the Datadog GitHub App on the GitHub organization or personal account that stores your apps. Installing the app on an organization might require approval from a GitHub organization owner. For details, see [Bits Code setup][4].
-- **Package installs**: Bits Code installs packages to build your app, and you can't prompt Bits Code until package installs are allowed. In the [**Internet Access**][5] section of Bits Code settings, select **Default Allowlist**. If you can't change this setting, ask a Datadog admin.
-- **A repository for your apps**: A GitHub repository that you have Write access to, with the Datadog Apps deploy workflow and the `DATADOG_API_KEY` and `DATADOG_APP_KEY` repository secrets. See [Set up a repository for your apps](#set-up-a-repository-for-your-apps).
+- Bits Code enabled for your organization.
+- The [Bits Code Write (`bits_dev_write`) permission][3].
+- The [Apps View and Apps Write permissions][36].
+- Permission for Bits Code to download npm packages.
 
-You can start building before your repository is ready, but you need it to open a pull request and publish your app.
+To allow package downloads, select {{< ui >}}Default Allowlist{{< /ui >}} in the [{{< ui >}}Internet Access{{< /ui >}}][5] section of Bits Code settings. Custom allowlists that allow `registry.npmjs.org` also work. If your repository overrides this setting, its policy must allow package downloads. If you can't change the setting, contact a Datadog admin.
+
+To save your app to a repository and publish it, you also need:
+
+- The Datadog GitHub App installed on the GitHub organization or personal account that stores your apps. For more information, see [Bits Code setup][4].
+- Your GitHub account connected to Datadog through the {{< ui >}}Setup Guide{{< /ui >}}.
+- Write access to a GitHub repository with the Datadog Apps deploy workflow and the `DATADOG_API_KEY` and `DATADOG_APP_KEY` repository secrets. See [Set up a repository for your apps](#set-up-a-repository-for-your-apps).
+
+You can start building without a repository and complete its setup when you're ready to save your app.
+
+### Build and publish an app
+
+When setup is needed, App Builder opens the {{< ui >}}Setup Guide{{< /ui >}}. The guide helps you connect your GitHub account, set up a repository, and allow package installs. Authorize your GitHub organization's SSO if prompted. To reopen the guide, click {{< ui >}}Required Steps{{< /ui >}}, or open {{< ui >}}Settings{{< /ui >}} > {{< ui >}}GitHub & Repositories{{< /ui >}}.
+
+1. In the [App list][2], click {{< ui >}}New App{{< /ui >}} > {{< ui >}}Build with Bits AI{{< /ui >}}.
+1. If the {{< ui >}}Setup Guide{{< /ui >}} opens, complete {{< ui >}}Allow package installs{{< /ui >}} and connect your GitHub account if you're using a repository.
+1. In the {{< ui >}}Repository{{< /ui >}} dropdown, select your repository. To start without one, select {{< ui >}}No repository{{< /ui >}}.
+1. In the prompt field, describe the app you want to build. Optionally, select a model.
+1. As Bits Code works, view your app in the {{< ui >}}Preview{{< /ui >}} tab, and view its code in the {{< ui >}}Files{{< /ui >}} tab.
+1. When the app is ready, create a pull request:
+   - If you selected a repository, click {{< ui >}}Create PR{{< /ui >}}. Review the title, branch name, and description, then click {{< ui >}}Create{{< /ui >}}.
+   - If you started without a repository, click {{< ui >}}Save to Repo{{< /ui >}}. Complete the [repository setup](#set-up-a-repository-for-your-apps), select your repository, and click {{< ui >}}Attach to Repository{{< /ui >}}. Wait for Bits Code to save the app and open a pull request.
+1. Review and merge the pull request in GitHub. Merging the pull request triggers a GitHub Action that uploads and publishes the app.
+
+The {{< ui >}}Preview{{< /ui >}} tab shows a live preview of your app, which runs on a temporary sandbox:
+
+- If the sandbox shuts down, click {{< ui >}}Restart preview{{< /ui >}}. The restarted preview shows this session's version of the app.
+- If you haven't saved your app to a repository and the sandbox shuts down, Bits Code rebuilds the app, and the app might look different.
+
+After the GitHub Action succeeds, your app appears as {{< ui >}}Published{{< /ui >}} in the [App list][2].
+
+To change a published app, open it and prompt Bits Code again, then create and merge a new pull request. If a pull request is still open, click {{< ui >}}Update PR{{< /ui >}} to add your changes to it.
 
 ### Set up a repository for your apps
 
@@ -48,14 +76,14 @@ When you merge a pull request, the repository's deploy workflow publishes your a
 
 Use one of the following repositories:
 
-- **Organization repository**: Requires GitHub Enterprise. Ask a Datadog admin to create an organization repository for Datadog Apps. Datadog adds the deploy workflow and keys when it creates the repository.
+- **Organization repository**: Requires GitHub Enterprise. Ask a Datadog admin to click {{< ui >}}Create Repo{{< /ui >}} in the {{< ui >}}Setup Guide{{< /ui >}} and create an organization repository for Datadog Apps. Datadog adds the deploy workflow and keys during setup.
 - **Personal repository**: Create a private repository on your personal GitHub.com account. See the following steps.
 - **Existing repository**: Use a repository that already has the Datadog Apps deploy workflow and both key secrets, such as one that a teammate set up.
 
 To create a personal repository:
 
-1. Install Node.js 20.19 or later, or 22.13 or later, and the [GitHub CLI][6] (`gh`). Sign in to your GitHub account with `gh auth login`.
-1. In the Datadog organization where you want to publish your apps, create an API key and an application key with [Actions API Access][7] enabled.
+1. Install Node.js 22.18 or later in the Node.js 22 release line, or Node.js 23.6 or later. Install the [GitHub CLI][6] (`gh`), and sign in to your GitHub account with `gh auth login`.
+1. In the Datadog organization where you want to publish your apps, create an API key and an application key with [Actions API Access][7] enabled. If the application key is scoped, include `apps_run`, `apps_write`, and `connections_read`.
 1. Run the following command:
    ```shell
    npm create @datadog/apps@latest -- datadog-apps --monorepo --github-repo <GITHUB_USERNAME>/datadog-apps --site <DATADOG_SITE>
@@ -63,22 +91,6 @@ To create a personal repository:
    Replace `<GITHUB_USERNAME>` with your GitHub username, and `<DATADOG_SITE>` with your Datadog site, such as `{{< region-param key="dd_site" >}}`. The command creates a private `datadog-apps` repository with the deploy workflow, and pushes it to GitHub.
 1. When the command asks whether to set the Datadog deploy secrets, confirm, and enter your API key and application key.
 1. If the Datadog GitHub App has access to selected repositories only, add the `datadog-apps` repository to its access list in GitHub.
-
-### Build and publish an app
-
-1. In the [App list][1], click **New App** > **Build with Bits AI**.
-1. In the **Repository** dropdown, select your repository. To start without one, select **No repository**.
-1. In the prompt field, describe the app you want to build. Optionally, select a model.
-1. As Bits Code works, view your app in the **Preview** tab, and view its code in the **Files** tab.
-1. When the app is ready, click **Create PR**. If you started without a repository, click **Save to Repo** instead, and select your repository. Bits Code then opens the pull request.
-1. Review and merge the pull request in GitHub. Merging the pull request triggers a GitHub Action that uploads and publishes the app.
-
-The **Preview** tab shows a live preview of your app, which runs on a temporary sandbox:
-
-- The sandbox shuts down after some time. To bring the preview back, click **Restart preview**. A restarted preview shows the session's version of the app, not the published version.
-- If you haven't saved your app to a repository and the sandbox shuts down, Bits Code rebuilds the app, and the app might look different.
-
-After the GitHub Action finishes, your app appears as **Published** in the [App list][1]. To change the app, open it and prompt Bits Code again. Then click **Update PR** and merge the pull request.
 
 ## Build an app with an AI agent
 
@@ -111,25 +123,29 @@ Use the CLI to scaffold, develop, and upload your app from your local environmen
 
 ### Prerequisites
 
-- **Node.js 20.19 or later, or 22.13 or later**. Node.js 21 and Node.js 22 releases earlier than 22.13 are not supported. To run backend functions locally, use Node.js 22 or later. Check your version:
+- **Node.js 20.19 or later in the Node.js 20 release line, or Node.js 22.13 or later**. To run backend functions locally, use Node.js 22.13 or later. Check your version:
   ```shell
   node --version
   ```
-- Optional: A Datadog **API key** and an **application key** with [Actions API Access][7] enabled. Required for API-key-backed build telemetry (build metrics and Error Tracking sourcemap uploads) and for CI/CD uploads. For instructions, see [API and Application Keys][11].
+- Optional: A Datadog **API key** and an **application key** with [Actions API Access][7] enabled. Required for API-key-backed build telemetry (build metrics and Error Tracking sourcemap uploads) and for CI/CD uploads. If the application key is scoped, include `apps_run`, `apps_write`, and `connections_read`, along with the permissions your backend actions require. For instructions, see [API and Application Keys][11].
 
   To enable Actions API Access on an application key:
 
-  1. Navigate to [**Organization Settings > Application Keys**][12].
+  1. Navigate to [{{< ui >}}Organization Settings{{< /ui >}} > {{< ui >}}Application Keys{{< /ui >}}][12].
   1. Select your application key.
-  1. Enable **Actions API Access**.
+  1. Enable {{< ui >}}Actions API Access{{< /ui >}}.
 
 ### Scaffold an app
 
 1. Run the scaffolding command to create an app:
    ```shell
-   npm create @datadog/apps@latest
+   npm create @datadog/apps@latest -- my-app
    ```
-2. Follow the interactive prompts to configure your app name and template.
+1. Follow the interactive prompts to create a standalone app and choose a template.
+1. Change to your app's directory:
+   ```shell
+   cd my-app
+   ```
 
 The scaffolded project includes:
 
@@ -141,6 +157,14 @@ The scaffolded project includes:
 | `datadog-app.config.json` | App configuration, such as the Datadog site and the IDs of the connections that store [the app's secrets](#use-secrets-in-backend-functions) |
 | `package.json` | Dependencies and scripts (`dev`, `build`, `upload`) |
 
+Before you develop or upload the app, check that `datadogSite` in `datadog-app.config.json` matches your [Datadog site][16]. Your site is `{{< region-param key="dd_site" >}}`. To change the site, update the existing `datadogSite` field, keeping the other fields in place:
+
+```json
+{
+  "datadogSite": "<YOUR_DATADOG_SITE>"
+}
+```
+
 ### Develop your app locally
 
 1. Start the development server:
@@ -149,7 +173,13 @@ The scaffolded project includes:
    ```
 2. Open the URL shown in the terminal (for example, `http://localhost:5173/`) to preview your app.
 
-When the dev server needs to call Datadog, such as when running a backend function locally, it uses OAuth by default. If authorization is required, the command opens a browser prompt. After authorization completes, the token is cached in your operating system credential store.
+The CLI resolves your Datadog credentials before it starts the dev server. It uses OAuth by default. In an interactive terminal, the command opens a browser authorization flow if you haven't signed in. The CLI stores the login in its local `credentials.json` file, under `~/.config/datadog-apps` by default.
+
+If your coding agent runs commands without an interactive terminal, sign in first from your terminal:
+
+```shell
+npx @datadog/apps-cli auth login
+```
 
 If you set both `DD_API_KEY` and `DD_APP_KEY`, the generated app uses those keys instead of OAuth.
 
@@ -157,13 +187,13 @@ If you set both `DD_API_KEY` and `DD_APP_KEY`, the generated app uses those keys
 
 Use `npm run build` to build the app locally without uploading it. This is the recommended default for local development, where you typically don't want to upload every build.
 
-Use `npm run upload` to build and upload the app to Datadog. This runs `vite build` with `DD_APPS_UPLOAD_ASSETS=1`.
+Use `npm run upload` to build, upload, and publish the app in Datadog. This runs `datadog-apps upload`.
 
 ```shell
 npm run upload
 ```
 
-Uploads use OAuth by default and may open a browser authorization flow the first time. If you set both `DD_API_KEY` and `DD_APP_KEY`, uploads use API and application key authentication instead.
+Uploads use OAuth by default and may open a browser authorization flow the first time you run the command in an interactive terminal. If you set both `DD_API_KEY` and `DD_APP_KEY`, uploads use API and application key authentication instead.
 
 The following environment variables are available:
 
@@ -171,34 +201,22 @@ The following environment variables are available:
 |---|---|
 | `DD_API_KEY` | Optional. Datadog API key used with `DD_APP_KEY` for local development and uploads. Also enables API-key-backed build telemetry, such as build metrics and Error Tracking sourcemap uploads. |
 | `DD_APP_KEY` | Optional. Application key used with `DD_API_KEY` for local development and uploads. |
-| `DD_APPS_AUTH_METHOD` | Optional. Set to `oauth` or `apiKey` to override the generated app's authentication method. |
 | `DD_APPS_VERSION_NAME` | Optional. The version name for the uploaded app version. Must be a unique string per app. If unset, Datadog assigns a version name. |
-| `DD_APPS_UPLOAD_ASSETS` | If set, uploads built assets to Datadog. Set automatically by `npm run upload`. |
+| `DD_SITE` | Optional. Overrides `datadogSite` in `datadog-app.config.json` for local development and uploads. |
+
+These variables also accept the `DATADOG_` prefix, such as `DATADOG_API_KEY` and `DATADOG_SITE`. If both prefixes are set for the same variable, the CLI uses the `DATADOG_` value.
 
 For production deployments, [set up CI/CD with GitHub Actions](#set-up-cicd-with-github-actions). [`DataDog/apps-github-action`][15] handles the upload step for you.
 
-After a successful upload, the build output displays a URL where your app is accessible in Datadog.
+After a successful upload, the CLI displays the published app's URL.
 
 ### Set up CI/CD with GitHub Actions
 
-To automatically upload your app on every push to the `main` branch, use the [`DataDog/apps-github-action`][15] GitHub Action. This action builds your app and uploads it to Datadog.
+To automatically publish your app on every push to the `main` branch, use the [`DataDog/apps-github-action`][15] GitHub Action. This action builds, uploads, and publishes the app with the CLI.
 
-CI/CD uploads require API and application key authentication. Create a Datadog API key and an application key with [Actions API Access][7] enabled, then store them as GitHub secrets.
+CI/CD uploads require API and application key authentication. Create a Datadog API key and an application key that meet the [prerequisites](#prerequisites). Store them as the `DATADOG_API_KEY` and `DATADOG_APP_KEY` GitHub repository secrets.
 
 If your app uses secrets and runs as the service account that CI/CD uses, [give the service account access to your secrets](#give-a-service-account-access-to-secrets).
-
-If your organization is not on US1 (`datadoghq.com`), set `auth.site` in `vite.config.ts` to your [Datadog site][16]. The build reads this configuration when uploading the app, so the same setting also applies to local development. Your Datadog site is `{{< region-param key="dd_site" >}}`.
-
-{{< site-region region="us3,us5,eu,ap1,ap2,uk1" >}}
-
-```ts
-datadogVitePlugin({
-  auth: {
-    site: '<YOUR_DATADOG_SITE>',
-  },
-});
-```
-{{< /site-region >}}
 
 Create `.github/workflows/cd.yml` in your app's repository:
 
@@ -216,19 +234,17 @@ jobs:
   deploy-app:
     name: Deploy Datadog App
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      id-token: write
-
     steps:
       - name: Checkout
         uses: actions/checkout@v6
 
       - name: Setup Node.js
         uses: actions/setup-node@v6
+        with:
+          node-version: '22'
 
       - name: Deploy
-        uses: DataDog/apps-github-action@v0.0.2
+        uses: DataDog/apps-github-action@v0.1.1
         with:
           datadog-api-key: ${{ secrets.DATADOG_API_KEY }}
           datadog-app-key: ${{ secrets.DATADOG_APP_KEY }}
@@ -249,13 +265,13 @@ The library is a fully typed TypeScript client that wraps integrations, includin
 
 You can view backend utilities through the [@datadog/apps-backend][19] package. Use utilities to help with common actions such as retrieving the invoking user's information.
 
-   ```
+```typescript
 import { getInitiatingUser, type User } from '@datadog/apps-backend/user';
 
 export async function getCurrentUser(): Promise<User> {
     return getInitiatingUser();
 }
-   ```
+```
 
 {{% collapse-content title="Example backend function" level="h4" expanded=false %}}
 
@@ -307,7 +323,7 @@ export default App;
 
 ### Use secrets in backend functions
 
-To call a service that isn't in the Action Catalog, such as a third-party API, store its credentials as secrets with the [`@datadog/apps-cli`][20] `secrets` commands. The CLI stores your app's secrets in a connection that it creates and attaches to the app for you. Backend functions read each secret as an environment variable.
+To call a third-party API with the Action Catalog's generic HTTP action, store its credentials as secrets with the [`@datadog/apps-cli`][20] `secrets` commands. The CLI stores your app's secrets in a connection that it creates and attaches to the app for you. Backend functions read each secret as an environment variable.
 
 Run the `secrets` commands from your app's project directory, where `datadog-app.config.json` is located.
 
@@ -319,7 +335,7 @@ Add a secret and enter its value at the hidden prompt:
 npx @datadog/apps-cli secrets add --name <SECRET_NAME>
 ```
 
-Replace `<SECRET_NAME>` with a valid environment variable name, such as `STRIPE_API_KEY`. The first time you add a secret, the CLI creates a connection for your app and adds its ID to `customCredentialIds` in `datadog-app.config.json`. The file stores only connection IDs, never secret values.
+Replace `<SECRET_NAME>` with a valid environment variable name, such as `STRIPE_API_KEY`. The first time you add a secret, the CLI creates a connection for your app and adds its ID to `customCredentialIds` in `datadog-app.config.json`. The file stores only connection IDs, never secret values. Rebuild and upload your app whenever `customCredentialIds` changes.
 
 In scripts, use `--value-env` to read the value from an environment variable that's already set:
 
@@ -331,22 +347,34 @@ npx @datadog/apps-cli secrets add --name <SECRET_NAME> --value-env <ENV_VAR_NAME
 
 #### Read a secret in a backend function
 
-Read the secret from `process.env`:
+Read the secret from `process.env` in a backend function. This example uses the secret name `STRIPE_API_KEY`. Replace the example URL with your API endpoint. Use the generic HTTP action for external requests:
 
 **src/externalApi.backend.ts**
 ```typescript
+import { request } from '@datadog/action-catalog/http/http';
+
 export async function getItems() {
-    const response = await fetch('https://api.example.com/v1/items', {
-        headers: { Authorization: `Bearer ${process.env.<SECRET_NAME>}` },
+    const apiKey = process.env.STRIPE_API_KEY;
+    if (!apiKey) {
+        throw new Error('STRIPE_API_KEY is not configured.');
+    }
+    const response = await request({
+        inputs: {
+            verb: 'GET',
+            url: 'https://api.example.com/v1/items',
+            requestHeaders: [{ key: 'Authorization', value: [`Bearer ${apiKey}`] }],
+            responseParsing: 'json',
+            errorOnStatus: ['400-599'],
+        },
     });
-    return response.json();
+    return response.body;
 }
 ```
 
 When you run the app locally, set the variable in the shell that starts the dev server:
 
 ```shell
-<SECRET_NAME>="<YOUR_LOCAL_VALUE>" npm run dev
+STRIPE_API_KEY="<YOUR_LOCAL_VALUE>" npm run dev
 ```
 
 Start the dev server in a trusted project, from a shell that has only the credentials you want the app's code to access.
@@ -361,7 +389,7 @@ In deployed apps, Datadog resolves your app's secrets with the permissions of th
 | `secrets update --name <SECRET_NAME>` | Change a secret's value. Deployed apps use the new value without a new upload. |
 | `secrets delete --name <SECRET_NAME>` | Delete a secret. Run without `--name` to choose between deleting one secret and deleting the app's connection with all of its secrets. |
 
-Deleting a secret removes it from Datadog, not only from your app. If you delete the last secret in a connection, the CLI also deletes the connection.
+Deleting a secret removes it from Datadog, not only from your app. If you delete the last secret in a connection, the CLI asks you to confirm deletion of the connection.
 
 #### Give a service account access to secrets
 
@@ -370,9 +398,9 @@ Your app's secrets are stored in a Custom Credentials connection, which has its 
 <div class="alert alert-info">To change a connection's permissions, you need <strong>Editor</strong> access to the connection.</div>
 
 1. In a terminal, from your app's project directory, run `npx @datadog/apps-cli secrets list`. Note the name of your app's connection.
-1. In Datadog, navigate to [**Actions > Connections**][23] and find your app's connection. Hover over it and click the padlock ({{< ui >}}Permissions{{< /ui >}}) icon.
+1. In Datadog, navigate to [{{< ui >}}Actions{{< /ui >}} > {{< ui >}}Connections{{< /ui >}}][23] and find your app's connection. Hover over it and click the padlock ({{< ui >}}Permissions{{< /ui >}}) icon.
 1. Add the service account that your app runs as and give it {{< ui >}}Resolver{{< /ui >}} access, then save.
-1. To verify, open your app from the [App list][1]. Click the cog ({{< ui >}}Settings{{< /ui >}}) icon, then click {{< ui >}}App Identity{{< /ui >}}. Confirm that the service account you added is listed under {{< ui >}}Run As{{< /ui >}}.
+1. To verify, open your app from the [App list][2]. Click the cog ({{< ui >}}Settings{{< /ui >}}) icon, then click {{< ui >}}App Identity{{< /ui >}}. Confirm that the service account you added is listed under {{< ui >}}Run As{{< /ui >}}.
 
 ### UI components
 
@@ -442,7 +470,7 @@ A widget that needs any other data, such as APM spans or security signals, displ
 - Scalar queries support sorting by a single formula. Sorting a query table by a group column is not supported.
 - The `minimum_interval` parameter and heatmap pushdown parameters are not supported. For these requests, Datadog selects the rollup interval.
 
-Charts run queries with your app's execution identity: the viewing user's permissions by default, or the app's configured **Run as** identity. Charts don't require a connection. If the identity lacks permission to read the queried data, such as `logs_read_data`, the chart displays a permission error.
+Charts run queries with your app's [execution identity][21], which you can check under {{< ui >}}Settings{{< /ui >}} > {{< ui >}}App Identity{{< /ui >}}. Charts don't require a connection. If the identity lacks permission to read the queried data, such as `logs_read_data`, the chart displays a permission error.
 
 #### Time frame
 
@@ -462,16 +490,16 @@ To pin a chart to its own range, pass the `timeFrame` prop.
 | `timeFrame` | An absolute time range as `{ start, end, isLive }`, where `start` and `end` are in milliseconds and `isLive` is a Boolean. If omitted, the chart follows the app's shared time frame. |
 | `onTimeFrameChange` | Called with the new range when a viewer brushes a timeseries chart. If you pass `timeFrame`, brushing is enabled only when you also pass this handler. |
 | `height` | Chart height, in pixels or as a CSS length. Defaults to 300 pixels. CSS lengths need a parent element with a set size. |
-| `theme` | `'light'` or `'dark'`. Defaults to `'light'`. |
+| `theme` | `'light'` or `'dark'`. If omitted, follows the Datadog host's theme when embedded, and falls back to `'light'`. |
 | `title` | The chart's accessible name, used as its ARIA label. Defaults to `Datadog visualization`. |
 | `className` | A CSS class for the chart container. |
 | `onError` | Called when the inputs are invalid, the renderer can't load, or the renderer can't display the definition. Query failures, such as timeouts or rate limits, display inside the chart, as they do on dashboards. |
 
 ## Share embedded app state with deep links
 
-When an app is [embedded][31], its URL state mirrors into the host page's URL. This includes routes, tabs, hash values, and query parameters. Copying and sharing that host URL opens the app to the same in-app state.
+When an app is [embedded][31], its query parameters and URL fragment mirror into the host page's URL. Copying and sharing that host URL restores state stored in those values, such as the selected tab or a route stored in the hash. Deep links do not preserve changes to the app's pathname, such as `/items/123`. Use hash routing or query parameters for routes you want to share.
 
-Deep links are automatically supported with the `DatadogAppProvider` wrapper. If deep links don't work in your app, install [`@datadog/apps-frontend`][25] and wrap the app in `DatadogAppProvider` in `main.tsx`:
+The standard scaffold includes `DatadogAppProvider`, which enables deep links automatically. If your app doesn't have the provider, install [`@datadog/apps-frontend`][25] and wrap its existing render tree in `main.tsx`. Keep any providers already in place and use your entry file's existing root element ID:
 
 ```shell
 npm install @datadog/apps-frontend@latest
@@ -479,17 +507,17 @@ npm install @datadog/apps-frontend@latest
 
 ```tsx
 import { DatadogAppProvider } from '@datadog/apps-frontend/embedding/react';
+import { createRoot } from 'react-dom/client';
+import App from './App';
 
-function App() {
-  return (
-    <DatadogAppProvider>
-      {/* your app */}
-    </DatadogAppProvider>
-  );
-}
+createRoot(document.getElementById('app')!).render(
+  <DatadogAppProvider>
+    <App />
+  </DatadogAppProvider>,
+);
 ```
 
-No other code changes are required. Any `history.pushState`, `history.replaceState`, or hash navigation in the app mirrors into the host page's URL automatically.
+Changes to the query string or fragment through `history.pushState`, `history.replaceState`, or hash navigation mirror into the host page's URL automatically.
 
 To turn off deep links, pass the `datadog.deep-links` module to `disabledModules`:
 
@@ -511,7 +539,7 @@ For local development and uploads, OAuth authentication errors may have one of t
 
 - The OAuth browser flow did not complete.
 - The cached OAuth token is invalid.
-- `auth.site` does not match your Datadog site.
+- `datadogSite` in `datadog-app.config.json` does not match your Datadog site.
 
 Rerun the command and complete the browser authorization flow.
 
@@ -523,14 +551,14 @@ Make sure you ran `npm run upload` (not `npm run build`), and that `dryRun` in `
 
 ### Node.js version errors during scaffolding
 
-The scaffolding tool requires Node.js 20.19 or later, or 22.13 or later. Node.js 21 and Node.js 22 releases earlier than 22.13 are not supported. If you see errors even on a supported version, upgrade to Node.js 22 or later. Use a version manager such as [nvm][32], [Volta][33], or [fnm][34], or download from the [Node.js website][35].
+The standalone app template requires Node.js 20.19 or later in the Node.js 20 release line, or Node.js 22.13 or later. If you see errors even on a supported version, upgrade to Node.js 22.13 or later. Use a version manager such as [nvm][32], [Volta][33], or [fnm][34], or download from the [Node.js website][35].
 
 ## Further reading
 
 {{< partial name="whats-next/whats-next.html" >}}
 
-[1]: https://app.datadoghq.com/app-builder/apps/list
-[2]: /bits_ai/bits_code/
+[1]: /bits_ai/bits_code/
+[2]: https://app.datadoghq.com/app-builder/apps/list
 [3]: /bits_ai/bits_code/setup/#prerequisites
 [4]: /bits_ai/bits_code/setup/
 [5]: /bits_ai/bits_code/setup/#configure-internet-access
@@ -550,7 +578,7 @@ The scaffolding tool requires Node.js 20.19 or later, or 22.13 or later. Node.js
 [19]: https://www.npmjs.com/package/@datadog/apps-backend
 [20]: https://www.npmjs.com/package/@datadog/apps-cli
 [21]: /actions/app_builder/access_and_auth/#app-execution-identity
-[22]: /actions/app_builder/access_and_auth/#restrict-access-on-a-specific-connection
+[22]: /actions/app_builder/access_and_auth/#restrict-access-to-a-specific-connection
 [23]: https://app.datadoghq.com/actions/connections
 [24]: https://www.npmjs.com/package/@datadog/druids
 [25]: https://www.npmjs.com/package/@datadog/apps-frontend
@@ -564,3 +592,4 @@ The scaffolding tool requires Node.js 20.19 or later, or 22.13 or later. Node.js
 [33]: https://volta.sh
 [34]: https://github.com/Schniz/fnm
 [35]: https://nodejs.org
+[36]: /actions/app_builder/access_and_auth/#permissions-and-access-control
