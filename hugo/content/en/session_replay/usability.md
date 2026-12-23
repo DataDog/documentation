@@ -26,7 +26,7 @@ Usability Issue Detection is in Preview. Complete the form to request access.
 
 Usability Issue Detection reviews the session replays you choose and finds where users run into friction. It groups the results into a ranked list of issues. Each issue includes a severity, a category, example session replays that show the problem, and a step-by-step breakdown of what the user did. An issue reflects friction the user experienced, such as repeated attempts, getting stuck, waiting, or leaving a task unfinished.
 
-Usability Issue Detection is available to Session Replay customers who use either Real User Monitoring (RUM) or Product Analytics.
+Usability Issue Detection is available to Session Replay customers who use either Real User Monitoring (RUM) or Product Analytics. It works with both browser and mobile session replays.
 
 Each detected issue falls into one of the following categories:
 
@@ -68,7 +68,7 @@ You can start an analysis from four places. Each one opens the {{< ui >}}Detect 
 
 1. Go to [{{< ui >}}Session Replay{{< /ui >}} > {{< ui >}}Usability{{< /ui >}}][6].
 1. Select {{< ui >}}Detect Issues{{< /ui >}}.
-1. In the dialog, choose the sessions to analyze. Use {{< ui >}}Start from{{< /ui >}} to pick where the starting filters come from, then edit them as needed.
+1. In the dialog, choose the sessions to analyze. To reuse filters you already built, use {{< ui >}}Start from{{< /ui >}} to pick a saved Product Analytics funnel or launch, then edit the filters as needed.
 
 {{< img src="session_replay/usability/usability-entry-point.png" alt="The Usability page with the Detect Issues button highlighted." style="width:100%;" >}}
 
@@ -102,7 +102,7 @@ The dialog shows the time range and how many sessions match. If the dialog opens
 - **Where users did**: Pick the views and actions users went through, in order. For example, users who viewed `/cart`, then clicked **Checkout**.
 - **Also analyze dropped-off sessions**: Includes sessions that started the first step but did not finish the last one. This option applies when you pick more than one step. Users who experience friction often leave partway through, so many issues show up in these sessions.
 
-If too few sessions match, the dialog shows {{< ui >}}Too few to analyze{{< /ui >}}. Widen the time range or remove filters to include more sessions.
+For the best results, aim for more than 100 matching sessions. If too few sessions match, the dialog shows {{< ui >}}Too few to analyze{{< /ui >}}. Widen the time range or remove filters to include more sessions.
 
 After you set the sessions, select {{< ui >}}Next{{< /ui >}}.
 
@@ -116,11 +116,13 @@ Choose how much of each session to scan. A narrower scope looks more closely at 
 - **Find issues after user visited** `<FIRST_STEP>`: Scans the views users most commonly pass through between your first and last step. For sessions that dropped off, it scans from the first step until the user leaves those views. This option appears when you pick more than one step, and is the default in that case.
 - **Find issues on specific views**: Scans only the views you select, such as the checkout page.
 
-Select {{< ui >}}Analyze sessions{{< /ui >}} to start.
+{{< img src="session_replay/usability/analysis-scope.png" alt="The Analysis scope step of the Detect Usability Issues dialog, with three scope options and the Analyze sessions button." style="width:100%;" >}}
+
+### Run the analysis
 
 **Note**: Usability Issue Detection is free during Preview. Billing starts after Preview ends.
 
-{{< img src="session_replay/usability/analysis-scope.png" alt="The Analysis scope step of the Detect Usability Issues dialog, with three scope options and the Analyze sessions button." style="width:100%;" >}}
+Select {{< ui >}}Analyze sessions{{< /ui >}} to start.
 
 An analysis runs in the background and takes a few minutes. After you start it, the Usability page opens, filtered to your analysis, with a progress bar. Issues appear as the analysis confirms them, and you can leave the page while it runs.
 
