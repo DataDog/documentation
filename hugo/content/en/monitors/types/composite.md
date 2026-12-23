@@ -78,7 +78,13 @@ a || b && !c
 
 ##### No data
 
-{{< ui >}}Do not notify{{< /ui >}} or {{< ui >}}Notify{{< /ui >}} when the composite monitor is in a no-data state. Whatever you choose here doesn't affect the individual monitors' {{< ui >}}Notify no data{{< /ui >}} settings, but in order for a composite to alert on No Data, both the individual monitors and the composite monitor must be set to {{< ui >}}Notify{{< /ui >}} when data is missing.
+To get notified when the composite monitor is in a no-data state, select {{< ui >}}Show NO DATA and notify{{< /ui >}}. This setting doesn't affect the individual monitors' missing data settings.
+
+A composite monitor uses the status of its individual monitors, not their notification settings. To detect missing data from an individual monitor, set that monitor's [missing data option][5] to {{< ui >}}Show NO DATA{{< /ui >}} or {{< ui >}}Show NO DATA and notify{{< /ui >}}. With any other option, the individual monitor doesn't enter the `No Data` state.
+
+Whether the composite monitor enters the `No Data` state also depends on its trigger condition. For more information, see the [Computing trigger conditions](#computing-trigger-conditions) section.
+
+**Note**: If an individual monitor uses the legacy `notify_no_data` option instead of `on_missing_data`, set `notify_no_data` to `true` so that the monitor can enter the `No Data` state.
 
 ##### Other options
 
@@ -208,3 +214,4 @@ However, consider monitor `3`, a multi alert per `host,url`. Monitor `1` and mon
 [2]: /monitors/configuration/#advanced-alert-conditions
 [3]: /monitors/notify/
 [4]: /monitors/notify/variables/?tab=is_alert#composite-monitor-variables
+[5]: /monitors/configuration/#no-data
