@@ -280,10 +280,8 @@ On the Services page, you can view, search and filter all services that you have
 ## Bits AI
 
 {{< site-region region="gov,gov2" >}}
-<div class="alert alert-danger">Bits AI in the Datadog Mobile app is not supported on US1-FED or US2-FED.</div>
+<div class="alert alert-danger">Bits AI is not supported for your selected <a href="/getting_started/site">Datadog site</a> ({{< region-param key="dd_site_name" >}}).</div>
 {{< /site-region >}}
-
-<div class="d-none site-region-container" data-region="us,us3,us5,eu,ap1,ap2,uk1">
 
 {{< tabs >}}
 {{% tab "iOS" %}}
@@ -300,15 +298,11 @@ On the Services page, you can view, search and filter all services that you have
 
 On the Bits AI home page, you can ask questions about your system or active incident by voice or text. Bits Chat has context on Datadog public documentation, telemetry, and ownership. For more information, see [Bits Chat][27].
 
-</div>
-
 ### Bits Investigation
 
 {{< site-region region="gov,gov2" >}}
-<div class="alert alert-danger">Bits Investigation in the Datadog Mobile app is not supported on US1-FED or US2-FED.</div>
+<div class="alert alert-danger">Bits Investigation is not supported for your selected <a href="/getting_started/site">Datadog site</a> ({{< region-param key="dd_site_name" >}}).</div>
 {{< /site-region >}}
-
-<div class="d-none site-region-container" data-region="us,us3,us5,eu,ap1,ap2,uk1">
 
 {{< tabs >}}
 {{% tab "iOS" %}}
@@ -327,13 +321,15 @@ When enabled, Bits Investigation initiates investigations directly on On-Call pa
 
 ### Bits Code
 
+{{< site-region region="gov,gov2" >}}
+<div class="alert alert-danger">Bits Code is not supported for your selected <a href="/getting_started/site">Datadog site</a> ({{< region-param key="dd_site_name" >}}).</div>
+{{< /site-region >}}
+
 Start and monitor [Bits Code][30] sessions from your mobile device. Track a session's progress, see when Bits Code needs your input, and take action without returning to your computer.
 
 <div class="alert alert-warning">Bits Code is available only in the iOS app. It is not yet available on Android.</div>
 
 {{< img src="mobile/ios_bits_code.png" style="width:100%; background:none; border:none; box-shadow:none;" alt="A Bits Code session in the iOS Datadog mobile app, showing a summary of the fix and the code diff side by side">}}
-
-</div>
 
 ## Frequently Asked Question
 ### How do I remain logged into the mobile app?
