@@ -26,7 +26,7 @@ Authentication
 : The credentials an action uses to sign in to the service. Credentials come from the integration tile, a dedicated [connection][1], or an [integration connection][2], which uses credentials from an existing Datadog integration.
 
 Authorization
-: Which Datadog users can run which actions, against which targets. Depending on the integration, actions are authorized through [Execution Policies][3] (for example, AWS accounts and regions, Azure App Registrations and subscriptions, or private Slack channels), integration-level permissions (such as ServiceNow), or connection access controls. When an action uses integration tile credentials without Execution Policies, anyone who can use that integration's actions in Workflows or App Builder can run it.
+: Which Datadog users can run which actions, against which targets. Depending on the integration, actions are authorized through [Execution Policies][3] (for example, AWS accounts and regions, Azure App Registrations and subscriptions, or private Slack channels), integration-level permissions (such as ServiceNow), or connection access controls.
 
 ## Available integrations
 
