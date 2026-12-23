@@ -780,6 +780,12 @@ multifiltersearch:
       recommendation_type: Downsize Databricks Job
       recommendation_description: Identifies overprovisioned Databricks jobs and suggests rightsizing to smaller instance types to reduce costs.
       recommendation_prerequisites: ""
+    - category: Configure
+      cloud_provider: Databricks
+      resource_type: Databricks SQL Warehouse
+      recommendation_type: Reduce Databricks SQL Warehouse Auto-Stop
+      recommendation_description: Identifies Databricks SQL warehouses that keep running long after their last query before they stop, from Data Observability's analysis of their start and stop cycles, and recommends lowering auto-stop so they stop sooner.
+      recommendation_prerequisites: ""
     - category: Terminate
       cloud_provider: GCP
       resource_type: BigQuery Dataset
@@ -953,6 +959,18 @@ multifiltersearch:
       resource_type: API Key
       recommendation_type: Reduce OpenAI Priority Processing
       recommendation_description: Identifies OpenAI API keys with significant priority-processing spend and recommends moving latency-tolerant traffic to standard to drop the priority premium.
+      recommendation_prerequisites: ""
+    - category: Downsize
+      cloud_provider: Snowflake
+      resource_type: Snowflake Warehouse
+      recommendation_type: Downsize Snowflake Warehouse
+      recommendation_description: Identifies Snowflake warehouses whose last week of queries would have run on a smaller size, and recommends downsizing them.
+      recommendation_prerequisites: ""
+    - category: Configure
+      cloud_provider: Snowflake
+      resource_type: Snowflake Warehouse
+      recommendation_type: Reduce Snowflake Warehouse Auto-Suspend
+      recommendation_description: Identifies Snowflake warehouses that keep billing long after their last query before they suspend, from an analysis of their suspend events, and recommends lowering AUTO_SUSPEND so they suspend sooner.
       recommendation_prerequisites: ""
 ---
 
