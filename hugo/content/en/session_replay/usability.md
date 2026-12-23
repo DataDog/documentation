@@ -54,7 +54,7 @@ Each issue also has a severity:
 
 ## Start an analysis
 
-You can start an analysis from four places. Each one opens the {{< ui >}}Detect Usability Issues{{< /ui >}} dialog. When you start from search filters, a replay, or a funnel, the dialog uses them as the starting selection, so you can confirm the scope and start.
+You can start an analysis from four places. Each one opens the {{< ui >}}Detect Usability Issues{{< /ui >}} dialog. If you start from search filters, a replay, or a funnel, the dialog preselects the matching sessions. You can then confirm the scope and start the analysis.
 
 ### From Session Replay search
 
