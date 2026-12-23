@@ -49,15 +49,7 @@ Scans run daily after you save them. To modify or remove a scan, select **Edit s
 
 Check execution results to confirm that the intended tests ran. If results are missing, check API reachability and authentication.
 
-## Investigate findings
-
-Open a finding to review its severity, affected endpoint, evidence, and remediation guidance. Inspect request and response details where available.
-
-{{< img src="security/dast/finding-details.png" alt="Example SQL injection finding showing severity, affected service, endpoint, and failing test" width="100%" caption="Example finding details." >}}
-
-Share findings with the application owner. After remediation, review a subsequent scan for the same issue.
-
-## Prepare scan targets
+## Configure target access and exclusions
 
 ### Allow scan traffic
 
@@ -86,7 +78,15 @@ Share findings with the application owner. After remediation, review a subsequen
 
 Exclusions apply when endpoints are next selected for scans of that target.
 
-## Scan coverage and traffic
+## Investigate findings
+
+Open a finding to review its severity, affected endpoint, evidence, and remediation guidance. Inspect request and response details where available.
+
+{{< img src="security/dast/finding-details.png" alt="Example SQL injection finding showing severity, affected service, endpoint, and failing test" width="100%" caption="Example finding details." >}}
+
+Share findings with the application owner. After remediation, review a subsequent scan for the same issue.
+
+## Scan behavior
 
 ### Host and region coverage
 
