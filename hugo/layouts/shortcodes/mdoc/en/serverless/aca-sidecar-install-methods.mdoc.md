@@ -177,7 +177,7 @@ resource containerApp 'Microsoft.App/containerApps@2024-03-01' = {
         }
         {
           name: 'datadog-sidecar'
-          image: 'index.docker.io/datadog/serverless-init:latest'
+          image: 'datadoghq.azurecr.io/serverless-init:1'
           resources: {
             cpu: '0.5'
             memory: '1Gi'
@@ -291,7 +291,7 @@ Update your existing Container App ARM Template to include the necessary Datadog
             },
             {
               "name": "datadog-sidecar",
-              "image": "index.docker.io/datadog/serverless-init:latest",
+              "image": "datadoghq.azurecr.io/serverless-init:1",
               "resources": {
                 "cpu": "0.5",
                 "memory": "1Gi"
@@ -381,8 +381,8 @@ Because Azure Container Apps is built on Kubernetes, you cannot share environmen
    - **Name**: `datadog`
    - **Image source**: Docker Hub or other registries
    - **Image type**: `Public`
-   - **Registry login server**: `docker.io`
-   - **Image and tag**: `datadog/serverless-init:<YOUR_TAG>`
+   - **Registry login server**: `datadoghq.azurecr.io`
+   - **Image and tag**: `serverless-init:<YOUR_TAG>`
    - Define your container resource allocation based on your usage.
 4. Add a volume mount using [replica-scoped storage](https://learn.microsoft.com/en-us/azure/container-apps/storage-mounts?pivots=azure-cli&tabs=smb#replica-scoped-storage). Use type "Ephemeral storage" when creating your volume. Make sure the name and mount path match the mount you configured in the application container.
 5. Set the environment variables in the following table:

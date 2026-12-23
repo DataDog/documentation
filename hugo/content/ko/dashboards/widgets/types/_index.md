@@ -4,10 +4,10 @@ description: '데이터를 시각화하고 분석하기 위한 Datadog 대시보
   '
 further_reading:
 - link: /dashboards/widgets/
-  tag: 문서
+  tag: 설명서
   text: 위젯 개요
 - link: dashboards/widgets/configuration
-  tag: 문서
+  tag: 설명서
   text: 위젯 구성
 title: 위젯 유형
 ---
@@ -25,6 +25,8 @@ title: 위젯 유형
         img="dashboards/widgets/icons/heatmap_light_large.png">}} 히트맵{{< /nextlink >}}
     {{< nextlink href="/dashboards/widgets/heatgrid"
         img="dashboards/widgets/icons/heatgrid_light_large.svg">}} 히트그리드{{< /nextlink >}}
+    {{< nextlink href="/dashboards/widgets/image_map"
+        img="dashboards/widgets/icons/image_light_large.png">}} 이미지 맵{{< /nextlink >}}
     {{< nextlink href="/dashboards/widgets/pie_chart"
         img="dashboards/widgets/icons/pie_light_large.png">}} 파이 차트{{< /nextlink >}}
     {{< nextlink href="/dashboards/widgets/point_plot"

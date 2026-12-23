@@ -15,9 +15,9 @@ Track deployment frequency, change lead time, change failure rate, and failed de
 
 ### AI Impact
 
-Measure how AI coding assistants affect your software delivery performance. See [AI Impact][2] for supported tools and impact metrics.
+Measure how AI coding tools affect your software delivery performance. See [AI Impact][2] for supported tools and impact metrics.
 
-{{< img src="delivery_performance/ai_impact/ai_impact_overview.png" alt="An overview of AI Impact" style="width:100%;" >}}
+{{< img src="delivery_performance/ai_impact/coding-agents.png" alt="An overview of AI Impact" style="width:100%;" >}}
 
 [1]: /delivery_performance/dora_metrics/
 [2]: /delivery_performance/ai_impact/

@@ -1,5 +1,5 @@
 ---
-description: Datadog On-CallでSMSおよび電話通知がサポートされている国とその国番号のリストです。
+description: Datadog On-Call で SMS および電話通知がサポートされている国の一覧と、その国番号です。
 disable_toc: false
 further_reading:
 - link: /incident_response/on-call/notification_preferences/
@@ -8,20 +8,29 @@ further_reading:
 - link: /incident_response/on-call/
   tag: ドキュメント
   text: Datadog On-Call
-title: 対応している国
+title: サポートされている国
 ---
-Datadog On-Call は、連絡方法としてプッシュ通知、メール、SMS、電話の複数の通知チャネルをサポートしています。詳細については、[サポートされている連絡方法][1]を参照してください。
+Datadog On-Call は、連絡方法としてプッシュ通知、メール、SMS、電話による通知の複数の通知チャネルをサポートしています。詳細については、[サポートされている連絡方法][1] を参照します。
 
-SMSおよび電話通知のサポート状況は、現地の規制や制限により国ごとに異なります。On-Callプロファイルに電話による連絡方法を追加する前に、以下のテーブルを使用して、お住まいの国がサポートされているかどうかをチェックしてください。
+SMS および電話通知のサポート状況は、現地の規制や制限により国によって異なります。On-Call プロファイルに電話による連絡方法を追加する前に、以下の表を使用して、お住まいの国がサポートされているかどうかを確認します。
+
+{{< site-region region="us,us3,us5,eu,ap1,ap2,uk1" >}}
+<div class="alert alert-info">
+お住まいの国が以下の表に記載されていない場合は、その国の電話番号への対応を依頼するため、<a href="https://docs.datadoghq.com/help/">Datadog Support</a> にお問い合わせください。
+</div>
+{{< /site-region >}}
 
 <div class="alert alert-info">
-お住まいの国が以下のテーブルに記載されていない場合は、<a href="https://docs.datadoghq.com/help/">Datadog Support</a> に連絡して、その国の電話番号のサポートをリクエストしてください。
+最適に利用するために、Datadog <a href="https://docs.datadoghq.com/mobile">Mobile App</a> をダウンロードし、呼び出しを受ける主な方法としてプッシュ通知を使用します。SMS および電話通知も利用可能ですが、現地の通信事業者の制限や地域の規制により、信頼性に影響が出る場合があります。
 </div>
 
-<div class="alert alert-info">
-最適な利用体験のために、Datadog <a href="https://docs.datadoghq.com/mobile">Mobile App</a> をダウンロードし、呼び出し通知を受ける主な方法としてプッシュ通知を使用してください。SMSおよび電話通知も利用可能ですが、現地の通信事業者の制限や地域の規制により、信頼性に影響が出る場合があります。
-</div>
+{{< site-region region="gov,gov2" >}}
+| 国 | 国番号 |
+|---|---|
+| アメリカ合衆国 | +1 |
+{{< /site-region >}}
 
+{{< site-region region="us,us3,us5,eu,ap1,ap2,uk1" >}}
 | 国 | 国番号 |
 |---|---|
 | オーランド諸島 | +358 |
@@ -41,7 +50,7 @@ SMSおよび電話通知のサポート状況は、現地の規制や制限に�
 | チリ* | +56 |
 | 中国* | +86 |
 | クリスマス島 | +61 |
-| ココス（キーリング）諸島 | +61 |
+| ココス (キーリング) 諸島 | +61 |
 | コロンビア | +57 |
 | コスタリカ | +506 |
 | クロアチア | +385 |
@@ -117,20 +126,21 @@ SMSおよび電話通知のサポート状況は、現地の規制や制限に�
 | タイ | +66 |
 | チュニジア** | +216 |
 | トルコ | +90 |
-| 米領バージン諸島 | +1 |
+| 米領ヴァージン諸島 | +1 |
 | ウクライナ | +380 |
 | アラブ首長国連邦 | +971 |
 | イギリス | +44 |
-| 米国 | +1 |
+| アメリカ合衆国 | +1 |
 | ウルグアイ* | +598 |
 | ベトナム | +84 |
 
-\* 一部サポート：これらの国では、通知の受信や通知への応答が制限される場合があります。Datadogはこれらの国のプロバイダーパートナーに通知リクエストを送信しますが、現地の通信事業者の制限や政府の規制により、配信が制限される場合があります。
+\* 一部サポート: これらの国では、通知の受信や応答が制限される場合があります。Datadog はこれらの国のプロバイダーパートナーに通知リクエストを送信しますが、現地の通信事業者の制限や政府の規制により、配信が制限されることがあります。
 
-\*\* リクエストにより利用可能：これらの国向けのSMSおよび電話通知はサポートされていますが、デフォルトでは有効になっていません。アクセスをリクエストするには、<a href="https://docs.datadoghq.com/help/">Datadog Support</a>にお問い合わせください。
+\*\* リクエストにより利用可能: これらの国での SMS および電話による通知はサポートされていますが、デフォルトでは有効になっていません。アクセスをリクエストするには、<a href="https://docs.datadoghq.com/help/">Datadog Support</a> までお問い合わせください。
 
 <div class="alert alert-info">
-テーブルに記載されているすべての国がトライアル期間中に利用できるわけではありません。トライアル期間中に利用できない国でSMSまたは電話通知をテストする必要がある場合は、<a href="https://docs.datadoghq.com/help/">Datadog Support</a>にお問い合わせください。
+表に記載されているすべての国がトライアル期間中に利用できるわけではありません。トライアル期間中に利用できない国で SMS または電話による通知をテストする必要がある場合は、<a href="https://docs.datadoghq.com/help/">Datadog Support</a> までお問い合わせください。
 </div>
+{{< /site-region >}}
 
 [1]: /ja/incident_response/on-call/notification_preferences/#supported-contact-methods

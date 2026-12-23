@@ -15,7 +15,7 @@ La integración con Azure App Insights está en vista previa. Utilice este formu
 
 Lleve sus trazas distribuidas de Azure Application Insights a Datadog APM. Datadog convierte las trazas de App Insights en spans de APM y enriquece los spans de los servicios compatibles con metadatos de recursos de Azure.
 
-{{< img src="tracing/guide/serverless_enable_azure_app_insights/app-insights-azure-fn-example.png" alt="Una traza de Azure Application Insights mostrada en el flame graph de Datadog APM, con metadatos de recursos de Azure visibles en el span seleccionado." style="width:100%;" >}}
+{{< img src="tracing/guide/serverless_enable_azure_app_insights/app-insights-azure-fn-example.png" alt="Una traza de Azure Application Insights mostrada en el gráfico de llamas de Datadog APM, con metadatos de recursos de Azure visibles en el tramo seleccionado." style="width:100%;" >}}
 
 La integración lee los registros de App Insights reenviados a Datadog como registros y emite spans de APM a partir de ellos. No se requieren cambios en el código ni en la instrumentación de su aplicación.
 
@@ -31,7 +31,7 @@ Después de la conversión, los spans se comportan como cualquier otro span de D
 
 ## Solicitar acceso {#request-access}
 
-La integración con Azure App Insights está en vista previa. Para solicitar acceso, regístrese a través del [formulario de vista previa][4]. El equipo de Datadog responde en el plazo de una semana para confirmar el acceso. Una vez que Datadog confirme el acceso, la opción **Azure Application Insights** aparecerá en la página **Generate APM Traces**. Para habilitar la generación de trazas, siga los pasos de la sección [Setup](#set-up-the-azure-app-insights-integration).
+La integración con Azure App Insights está en vista previa. Para solicitar acceso, regístrese a través del [formulario de vista previa][4]. El equipo de Datadog responde en el plazo de una semana para confirmar el acceso. Después de que Datadog confirme el acceso, la opción **Azure Application Insights** aparece en la página **Generate APM Traces**. Para habilitar la generación de trazas, siga los pasos en la sección [Setup](#set-up-the-azure-app-insights-integration).
 
 ## Configure la integración con Azure App Insights {#set-up-the-azure-app-insights-integration}
 
@@ -42,7 +42,7 @@ Para configurar la integración con Azure App Insights, complete los siguientes 
 3. **Habilite la generación de trazas** en Datadog. Esta configuración solo está disponible después de que Datadog confirme su acceso a la vista previa. Consulte la sección [Request access](#request-access).
    1. Vaya a [**Logs** > **Configuration** > **Generate APM Traces**][7].
    2. En la fila **Azure Application Insights**, haga clic en **Set Up**.
-   3. Active **Generate traces** y, a continuación, haga clic en **Save**.
+   3. Active **Generate traces**, luego haga clic en **Save**.
 
 {{% serverless/log_to_trace_indexing_note %}}
 

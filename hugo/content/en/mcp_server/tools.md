@@ -220,6 +220,15 @@ Aggregates APM spans to compute counts, sums, averages, minimums, maximums, card
 - Show me request counts for the payments service in 5-minute buckets over the last day.
 - Count errors grouped by endpoint and status code for `service:web-store`.
 
+### `get_change_stories`
+*Toolsets: **core**, **apm***\
+*Permissions Required: `Built-in Features` or `Events`*\
+Retrieves [Change Tracking][154] changes for an APM service over a time range, such as deployments, feature flag changes, Kubernetes and scaling events, database changes, and configuration changes. Use it to correlate changes with performance issues, errors, or incidents.
+
+- Show me recent deployments and changes for the payments service.
+- What changed on the checkout service around the time of this latency spike?
+- Find feature flag and configuration changes for `service:api` in the last hour.
+
 ### `analyze_datadog_logs`
 *Toolset: **core***\
 *Permissions Required: `Logs Read Data` and `Logs Read Index Data` and `Timeseries`*\
@@ -412,17 +421,17 @@ Retrieves a conversation's event history using its `agent_id` and `conversation_
 
 ## Alerting
 
-Tools for validating monitors, searching monitor groups, and retrieving monitor templates.
+Tools for validating and creating monitors, searching monitor groups, retrieving monitor templates, finding monitoring gaps, recommending monitor thresholds and notification messages, and searching, creating, and updating SLOs.
 
-### `validate_datadog_monitor`
+### `validate_monitor_definition`
 *Toolset: **alerting***\
-*Permissions Required: `Monitors Read`*\
+*Permissions Required: `Monitors Read` and `Logs Read Data`*\
 Validates a monitor definition for correctness before creating or updating it.
 
 - Validate this monitor definition before I create it.
 - Check if my monitor query syntax is correct.
 
-### `get_datadog_monitor_templates`
+### `get_monitor_templates`
 *Toolset: **alerting***\
 *Permissions Required: `Monitors Read`*\
 Retrieves available monitor templates to help you create monitors.
@@ -430,7 +439,7 @@ Retrieves available monitor templates to help you create monitors.
 - Show me the available monitor templates.
 - What templates can I use to create a new monitor?
 
-### `search_datadog_monitor_groups`
+### `monitor_groups_search`
 *Toolset: **alerting***\
 *Permissions Required: `Monitors Read`*\
 Searches monitor groups by name or criteria.
@@ -447,10 +456,28 @@ Searches Datadog SLOs by name, tags, or type. Supports query syntax for filterin
 - List all SLOs tagged with `team:backend`.
 - List SLOs for the payments service.
 
+### `create_datadog_slo`
+*Toolset: **alerting***\
+*Permissions Required: `SLOs Write`*\
+Creates a single Datadog SLO. Supports metric-based SLOs, monitor-based SLOs, and time slice SLOs. Use `search_datadog_slos` to check for an existing SLO before creating one. The tool requires explicit confirmation before it creates the SLO.
+
+- Create a 30-day metric SLO with a 99.9% target for successful requests to the checkout service.
+- Create a monitor-based SLO from monitor `12345` with a 99.5% target over seven days.
+- Create a time slice SLO that tracks p95 latency under 500 ms for the payments API with a 99.99% target over seven days.
+
+### `update_datadog_slo`
+*Toolset: **alerting***\
+*Permissions Required: `SLOs Read` and `SLOs Write`*\
+Updates a single existing SLO by ID. Supports changing the name, description, tags, SLI definition, timeframe, and target and warning thresholds. Use `search_datadog_slos` to find the SLO ID and its current configuration. The tool requires explicit confirmation before it applies changes.
+
+- Raise the target of the checkout availability SLO to 99.95%.
+- Rename SLO `abc123` to `Checkout availability`.
+- Change the timeframe of the API latency SLO from seven days to 30 days.
+
 ### `create_datadog_monitor`
 *Toolset: **alerting***\
-*Permissions Required: `Monitors Write`*\
-Creates a Datadog monitor in draft mode. Monitors created with this tool do not send notifications and are set to priority 5 (low). Use `validate_datadog_monitor` to check the definition before creating and `get_datadog_monitor_templates` for query syntax examples. After creation, publish the monitor in the Datadog UI.
+*Permissions Required: `Monitors Write` and `Logs Read Data`*\
+Creates a Datadog monitor in draft mode. Monitors created with this tool do not send notifications and are set to priority 5 (low). Use `validate_monitor_definition` to check the definition before creating and `get_monitor_templates` for query syntax examples. After creation, publish the monitor in the Datadog UI.
 
 - Create a metric alert monitor for high CPU usage on the web service.
 - Set up a log alert monitor for error spikes in the payments service.
@@ -464,6 +491,27 @@ Finds monitoring gaps and coverage for services or hosts. Returns which signals 
 - Get monitoring coverage for `service:checkout`.
 - What monitoring gaps exist for `host:web-01`?
 - Find services that are missing error rate monitors.
+
+**Note**: This tool is not available to organizations that require HIPAA-compliant tools.
+
+### `recommend_monitor_threshold`
+*Toolset: **alerting***\
+*Permissions Required: `Monitors Read`*\
+Recommends a threshold value for a metric monitor query. Returns the recommended threshold, the source of the recommendation, a confidence score, and whether the value passed bounds validation. Supports `metric alert` and `query alert` monitors.
+
+- What threshold should I use for a CPU monitor on `service:checkout`?
+- Recommend an alert threshold for this metric monitor query.
+
+### `generate_monitor_message`
+*Toolset: **alerting***\
+*Permissions Required: `Monitors Read`*\
+Uses AI to draft a [notification message][156] for a monitor from its query, with What's Happening, Impact, and Links sections. Accepts an existing message to use as a starting point. Supports `metric alert` and `query alert` monitors, but not anomaly, forecast, outlier, or change monitors.
+
+- Write a notification message for my high CPU monitor on the web service.
+- Improve the message for this metric alert monitor.
+- Draft a monitor message that explains the impact of high p95 latency on checkout.
+
+**Note**: This tool is not available to organizations that require HIPAA-compliant tools.
 
 ## Amazon ECS
 
@@ -521,7 +569,7 @@ Concise mode leaves out the task definition's tags and these fields of each cont
 
 ## APM
 
-Tools for [APM][50], including investigating errors and latency across services and traces, finding optimization opportunities, and reviewing ingestion and retention configuration.
+Tools for [APM][50], including investigating errors and latency across services and traces, finding optimization opportunities, and reviewing and changing sampling, retention, and service remapping configuration.
 
 <div class="alert alert-info">Tools with a <em>Tool status</em> of <strong>Preview</strong> require Preview access and are not included in <code>toolsets=all</code>. To use them, add <code>apm</code> to the <code>toolsets</code> parameter by name. <a href="https://www.datadoghq.com/product-preview/apm-mcp-toolset/">Sign up for access.</a></div>
 
@@ -640,7 +688,6 @@ Retrieves the primary tag keys configured for the organization.
 
 ### `create_apm_sampling_rule`
 *Toolset: **apm***\
-*Tool status: **Preview***\
 *Permissions Required: `APM Remote Configuration Read` and `APM Remote Configuration Write`*\
 Creates a remote [sampling rule][82] that sets a sample rate for a service, environment, and resource, with no redeploy needed. A low rate can drop most of a service's traces. If a rule already exists for that target, use `update_apm_sampling_rule` instead. The tool requires explicit confirmation before it creates the rule.
 
@@ -649,7 +696,6 @@ Creates a remote [sampling rule][82] that sets a sample rate for a service, envi
 
 ### `update_apm_sampling_rule`
 *Toolset: **apm***\
-*Tool status: **Preview***\
 *Permissions Required: `APM Remote Configuration Read` and `APM Remote Configuration Write`*\
 Changes the sample rate of an existing remote sampling rule, identified by its service, environment, and resource. To change the rule's target, delete the rule and create a new one. The tool requires explicit confirmation before it applies changes.
 
@@ -658,15 +704,43 @@ Changes the sample rate of an existing remote sampling rule, identified by its s
 
 ### `delete_apm_sampling_rule`
 *Toolset: **apm***\
-*Tool status: **Preview***\
 *Permissions Required: `APM Remote Configuration Read` and `APM Remote Configuration Write`*\
 Permanently deletes a remote sampling rule, identified by its service, environment, and resource. Matching spans fall back to the next applicable sampling mechanism. The tool requires explicit confirmation before it deletes the rule. This operation is idempotent.
 
 - Remove the sampling rule for `GET /health` on the checkout service in prod.
 
+### `create_apm_retention_filter`
+*Toolset: **apm***\
+*Permissions Required: `APM Retention Filters Write`*\
+Creates a [retention filter][115] that indexes a share of the spans matching a search query, so they stay searchable in the Trace Explorer. This changes which spans are indexed and affects your indexed span usage. New filters are evaluated after existing filters, so a span that already matches an earlier filter is kept at that filter's rate. The tool requires explicit confirmation before it creates the filter.
+
+- Keep 100% of error spans from the checkout service in prod.
+- Index 10% of `POST /payments` spans on the payments service, with their full traces.
+
+### `update_apm_retention_filter`
+*Toolset: **apm***\
+*Permissions Required: `APM Retention Filters Read` and `APM Retention Filters Write`*\
+Updates a retention filter's name, query, rates, or enabled state. Fields you don't specify keep their current values. Lowering a rate, narrowing the query, or disabling the filter stops indexing spans the filter indexes today. Default filters can't be renamed. The tool requires explicit confirmation before it applies changes.
+
+- Lower the retention rate for the checkout service's health check filter to 1%.
+- Disable the `staging-debug` retention filter.
+
+### `reorder_apm_retention_filters`
+*Toolset: **apm***\
+*Permissions Required: `APM Retention Filters Read` and `APM Retention Filters Write`*\
+Sets the execution order of all retention filters in your organization. A span is kept at the rate of the first filter it matches, so the order determines which rate applies when a span matches more than one filter. The tool requires explicit confirmation before it applies changes.
+
+- Move the checkout errors retention filter ahead of the catch-all filter.
+
+### `delete_apm_retention_filter`
+*Toolset: **apm***\
+*Permissions Required: `APM Retention Filters Read` and `APM Retention Filters Write`*\
+Permanently deletes a retention filter by ID. New spans that only this filter matched are no longer indexed, and recreating the filter doesn't restore spans dropped in the meantime. Spans the filter already indexed don't change. To pause a filter instead, disable it with `update_apm_retention_filter`. Default filters can't be deleted. The tool requires explicit confirmation before it deletes the filter.
+
+- Delete the `staging-debug` retention filter.
+
 ### `create_apm_service_remapping_rule`
 *Toolset: **apm***\
-*Tool status: **Preview***\
 *Permissions Required: `APM Read` and `APM Service Remapping Write`*\
 Creates a [service remapping rule][81] that renames services or inferred entities on matching spans, which changes how they appear across APM, monitors, and dashboards. New rules are evaluated after existing rules. You can also specify a different tag for the rule to rewrite. The tool requires explicit confirmation before it creates the rule.
 
@@ -675,7 +749,6 @@ Creates a [service remapping rule][81] that renames services or inferred entitie
 
 ### `update_apm_service_remapping_rule`
 *Toolset: **apm***\
-*Tool status: **Preview***\
 *Permissions Required: `APM Read` and `APM Service Remapping Write`*\
 Updates an existing service remapping rule's name, filter, the name it assigns to matching services or inferred entities, or the tag it rewrites (`service` or `peer.service` by default). The rule type cannot be changed, and rules with multiple rewrite mappings must be edited in Datadog instead. The tool requires explicit confirmation before it applies changes.
 
@@ -684,7 +757,6 @@ Updates an existing service remapping rule's name, filter, the name it assigns t
 
 ### `reorder_apm_service_remapping_rules`
 *Toolset: **apm***\
-*Tool status: **Preview***\
 *Permissions Required: `APM Read` and `APM Service Remapping Write`*\
 Sets the evaluation order of all service remapping rules. The first matching rule applies, so order determines which rule wins when a span matches more than one. The tool requires explicit confirmation before it applies changes.
 
@@ -692,7 +764,6 @@ Sets the evaluation order of all service remapping rules. The first matching rul
 
 ### `delete_apm_service_remapping_rule`
 *Toolset: **apm***\
-*Tool status: **Preview***\
 *Permissions Required: `APM Read` and `APM Service Remapping Write`*\
 Permanently deletes a service remapping rule by ID. New spans that matched the rule keep their original service name. Data that's already indexed doesn't change. The tool requires explicit confirmation before it deletes the rule. This operation is idempotent.
 
@@ -2795,6 +2866,63 @@ Creates a copy of a notebook, including its content, time frame, template variab
 - Make a copy of notebook 12345678 for this week's review.
 - Create a private copy of the incident response template notebook.
 
+## Notebooks folders
+
+Tools for organizing notebooks and nested folders with [Notebooks folders][155]. These tools use the `notebooks` toolset.
+
+<div class="alert alert-info">The tools for Notebooks folders are in Preview, are not included in <code>toolsets=all</code>, and are available only to organizations with Notebooks folders enabled. Contact <a href="/help">Datadog support</a> to request access. After your organization has access, add <code>notebooks</code> to the <code>toolsets</code> parameter.</div>
+
+### `search_datadog_folders`
+*Toolset: **notebooks***\
+*Permissions Required: `Notebooks Read` (also `Teams Read` when filtering by team)*\
+Searches Notebooks folders by name and filters such as author, team, starred status, or contained notebook. Returns folder metadata, ancestor breadcrumbs, and counts of notebooks and subfolders.
+
+- Find Notebooks folders with "incident" in the name.
+- Which folders were created by members of the platform team?
+- Find the folder that contains notebook 12345678.
+
+### `get_datadog_folder`
+*Toolset: **notebooks***\
+*Permissions Required: `Notebooks Read`*\
+Retrieves a folder's metadata and the notebooks and subfolders you have access to. By default, it returns only direct contents, but it can retrieve nested contents up to five levels deep. It doesn't return the content of the notebooks.
+
+- List the notebooks and subfolders directly inside folder abc12345-ab12-ab12-ab12-abcdef123456.
+- Show the contents of this folder and its immediate subfolders.
+
+### `create_notebook_folder`
+*Toolset: **notebooks***\
+*Permissions Required: `Notebooks Read` and `Notebooks Write`*\
+Creates a Notebooks folder. You can add existing notebooks or nest existing folders during creation.
+
+- Create a folder named "Checkout investigations" with notebooks 12345678 and 23456789.
+- Create a folder named "Service runbooks" and nest the existing Payments and Checkout folders inside it.
+
+### `move_resources_to_folder`
+*Toolset: **notebooks***\
+*Permissions Required: `Notebooks Read` and `Notebooks Write`*\
+Moves existing notebooks or folders into a destination folder. Moving an item that belongs to another folder removes it from the source folder. Moving a folder also moves its contents. The tool asks for confirmation before moving items out of another folder.
+
+- Move notebook 12345678 into the Checkout investigations folder.
+- Move the Payments runbooks folder and all its contents into the Service runbooks folder.
+
+### `remove_items_from_datadog_folder`
+*Toolset: **notebooks***\
+*Permissions Required: `Notebooks Read` and `Notebooks Write`*\
+Removes selected notebooks or subfolders from a folder without deleting them. A removed subfolder keeps its contents and becomes a top-level folder. The tool asks for confirmation before removing items.
+
+- Remove notebook 12345678 from the Checkout investigations folder without deleting the notebook.
+- Remove the Payments subfolder from Service runbooks and keep its contents.
+
+### `delete_datadog_folder`
+*Toolset: **notebooks***\
+*Permissions Required: `Notebooks Read` and `Notebooks Write`*\
+Deletes a folder without deleting its notebooks or subfolders. Unlike the default deletion flow in the UI, this tool does not move the folder's contents to its parent. Notebooks become unfiled. Subfolders keep their contents and become top-level folders. The tool asks for confirmation before deletion.
+
+- Delete the Deprecated runbooks folder without deleting its notebooks.
+- Delete folder abc12345-ab12-ab12-ab12-abcdef123456.
+
+<div class="alert alert-warning">A deleted folder cannot be restored. Confirm the folder name and ID before using this tool.</div>
+
 ## Observability Pipelines
 
 Tools for [Observability Pipelines][87], including inspecting existing pipelines and building, validating, and creating new pipelines. The toolset cannot update or delete existing pipelines. To update pipelines, use Bits in the pipeline builder. You can also update or delete pipelines with [Pup][104] or the [Observability Pipelines API][88], but these updates go live immediately on your Workers and can break running pipelines. See [Manage Pipelines with AI Agents][105].
@@ -4612,6 +4740,9 @@ Cancels a workflow run in progress. Invoke this tool only when the user intends 
 [151]: /data_streams/
 [152]: /internal_developer_portal/
 [153]: /bits_ai/bits_autonomous_operations/
+[154]: /change_tracking/
+[155]: /notebooks/#organizing-notebooks-with-folders
+[156]: /monitors/notify/
 
 ## Further reading
 

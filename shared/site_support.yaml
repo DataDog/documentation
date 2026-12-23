@@ -46,6 +46,10 @@ site_support_ids:
     regions: [gov, gov2]
     url_paths:
       - /integrations/alibaba-cloud/**
+  alibaba-cloud-service-quota:
+    regions: [gov, gov2]
+    url_paths:
+      - /integrations/alibaba-cloud-service-quota/**
   amazon-compute-optimizer:
     regions: [gov, gov2]
     url_paths:
@@ -402,6 +406,10 @@ site_support_ids:
     regions: [gov, gov2]
     url_paths:
       - /integrations/nebius-cloud/**
+  nebius-cloud-service-quota:
+    regions: [gov, gov2]
+    url_paths:
+      - /integrations/nebius-cloud-service-quota/**
   network_config_management:
     regions: [gov, gov2]
   network_config_management_rollback:
@@ -433,6 +441,10 @@ site_support_ids:
     regions: [gov, gov2]
     url_paths:
       - /integrations/ovhcloud/**
+  ovhcloud-service-quota:
+    regions: [gov, gov2]
+    url_paths:
+      - /integrations/ovhcloud-service-quota/**
   ownership_of_views:
     regions: [gov, gov2]
     url_paths:

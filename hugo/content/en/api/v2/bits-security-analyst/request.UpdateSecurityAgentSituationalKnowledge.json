@@ -1,0 +1,14 @@
+{
+  "data": {
+    "id": "9b2c1f4e-6a7d-4e3b-8f21-0c5d9e8a7b61",
+    "type": "situational_knowledge",
+    "attributes": {
+      "title": "Example-Bits-Security-Analyst",
+      "content": "Large S3 reads from role backup-runner between 01:00 and 04:00 UTC are expected. Example-Bits-Security-Analyst",
+      "tags": [
+        "service:backup"
+      ],
+      "status": "disabled"
+    }
+  }
+}

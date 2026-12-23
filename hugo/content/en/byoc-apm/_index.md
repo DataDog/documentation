@@ -1,10 +1,13 @@
 ---
-title: BYOC APM
-description: Store and query APM spans in your own AWS account while you use the Datadog APM UI.
+title: BYOC for APM
+description: Store and query APM spans in your own AWS or Google Cloud account while you use the Datadog APM UI.
 further_reading:
+- link: "/byoc/"
+  tag: "Documentation"
+  text: "BYOC overview"
 - link: "/byoc-logs/"
   tag: "Documentation"
-  text: "BYOC Logs"
+  text: "BYOC for Logs"
 - link: "/tracing/"
   tag: "Documentation"
   text: "APM"
@@ -13,30 +16,30 @@ further_reading:
   text: "OpenTelemetry in Datadog"
 ---
 
-{{< callout url="#" btn_hidden="true" header="BYOC APM is in Preview" >}}
+{{< callout url="#" btn_hidden="true" header="BYOC for APM is in Preview" >}}
 To request access, contact your Datadog account team. Self-service installation isn't available for the Preview.
 {{< /callout >}}
 
 ## Overview
 
-Bring Your Own Cloud (BYOC) APM runs APM span ingestion, processing, and storage in your own cloud account. You investigate those spans in the Datadog APM UI.
+Bring Your Own Cloud (BYOC) for APM runs APM span ingestion, processing, and storage in your own cloud account. You investigate those spans in the Datadog APM UI.
 
-With BYOC APM, you control the infrastructure and the location of your trace data. You use Datadog to search spans, explore services, and monitor application performance.
+With BYOC for APM, you control the infrastructure and the location of your trace data. You use Datadog to search spans, explore services, and monitor application performance.
 
-BYOC APM extends the BYOC offering for logs. For more information, see [BYOC Logs][1].
+BYOC for APM is part of the [BYOC][19] product family, which also includes [BYOC for Logs][1].
 
 ## Use cases
 
-BYOC APM supports these use cases:
+BYOC for APM supports these use cases:
 
-- **Tracing at scale**: If cost limits your tracing coverage or retention, run span processing and storage on your own cloud infrastructure. BYOC APM uses object storage as the durable data layer. You can apply your existing cloud provider commitments to this infrastructure.
+- **Tracing at scale**: If cost limits your tracing coverage or retention, run span processing and storage on your own cloud infrastructure. BYOC uses object storage as the durable data layer. You can apply your existing cloud provider commitments to this infrastructure.
 - **Data residency and control**: Store trace data in your own cloud account or in a geography that you approve. Use this option when regulations, company policy, or the sensitivity of an application require it.
 
-<div class="alert alert-info">BYOC APM keeps span storage in your cloud account, but some data goes to Datadog. Query results are sent to Datadog for display, and trace metrics, metrics, and profiles are stored in Datadog. Include these data flows in a data residency review, in addition to span storage.</div>
+<div class="alert alert-info">BYOC for APM keeps span storage in your cloud account, but some data goes to Datadog. Query results are sent to Datadog for display, and trace metrics, metrics, and profiles are stored in Datadog. Include these data flows in a data residency review, in addition to span storage.</div>
 
 ## How it works
 
-BYOC APM has two parts:
+BYOC for APM has two parts:
 
 - **Data plane**: Runs in your cloud account. It ingests, processes, and stores spans.
 - **Control plane and APM UI**: Run in Datadog. The APM UI sends queries to the span storage in your cloud account.
@@ -48,13 +51,13 @@ BYOC APM has two parts:
 | [Datadog Operator][2] | Your Kubernetes cluster | Deploys and upgrades the data plane. |
 | OpenTelemetry Collector | Your environment | Sends traces and trace metrics over the OpenTelemetry Protocol (OTLP). |
 | [Observability Pipelines][3] Worker | Your cloud account | Receives spans and sends them to the Datadog BYOC Traces destination. Inside this destination, Datadog runs a fixed ingestion pipeline that prepares spans for storage and queries. You can't edit this pipeline. |
-| Traces database cluster | Your cloud account | Stores spans in object storage. The cluster is dedicated to traces and is separate from BYOC Logs clusters. |
+| Traces database cluster | Your cloud account | Stores spans in object storage. The cluster is dedicated to traces and is separate from BYOC for Logs clusters. |
 | Metrics, trace metrics, and profiles | Datadog | Receives trace metrics without processing, and stores metrics and profiles. |
 | APM UI and control plane | Datadog | Sends queries to the traces database cluster in your cloud account and displays the results in the APM UI. |
 
 ### Data flows
 
-BYOC APM moves data along these paths:
+BYOC moves data along these paths:
 
 - **Spans**: Your application, instrumented with an OpenTelemetry SDK, sends spans to the OpenTelemetry Collector over OTLP. The Collector sends the spans to the Observability Pipelines Worker, which writes them to the traces database cluster in your cloud account.
 - **Trace metrics**: The OpenTelemetry Collector sends [trace metrics][4], including RED metrics (request rate, errors, and latency), to the Observability Pipelines Worker. The Worker sends them to Datadog without processing, so the metrics match the spans stored in your cloud account. Trace metrics supply the data for [service pages][5], [resource pages][6], [Catalog][7] entries, and [monitors on trace metrics][8].
@@ -62,9 +65,9 @@ BYOC APM moves data along these paths:
 
 ### Sampling and span attributes
 
-BYOC APM doesn't sample spans. To control span volume, configure sampling in your OpenTelemetry SDK or in the OpenTelemetry Collector.
+BYOC for APM doesn't sample spans. To control span volume, configure sampling in your OpenTelemetry SDK or in the OpenTelemetry Collector.
 
-BYOC APM maps these core OpenTelemetry span attributes to Datadog span fields:
+BYOC maps these core OpenTelemetry span attributes to Datadog span fields:
 
 - Service
 - Operation name
@@ -74,28 +77,30 @@ BYOC APM maps these core OpenTelemetry span attributes to Datadog span fields:
 
 ### Organization setup
 
-In a Datadog organization that uses BYOC APM:
+In a Datadog organization that uses BYOC for APM:
 
 - All traces are stored in your cloud account, in one traces database cluster.
-- Logs can be stored in Datadog or in [BYOC Logs][1].
+- Logs can be stored in Datadog or in [BYOC for Logs][1].
 
 ## Requirements
 
-To use BYOC APM, you need:
+To use BYOC for APM, you need:
 
-- An AWS account and an Amazon EKS cluster
+- A cloud account and a Kubernetes cluster from one of these providers:
+  - An AWS account and an Amazon EKS cluster
+  - A Google Cloud account and a Google Kubernetes Engine (GKE) cluster
 - A platform team that can operate the data plane, including the installation and operation of the [Datadog Operator][2]
 - A budget for the compute and object storage that the data plane uses
-- A Datadog organization for the APM UI and metrics. You can't use Datadog-hosted APM and BYOC APM in the same organization.
+- A Datadog organization for the APM UI and metrics. You can't use Datadog-hosted APM and BYOC for APM in the same organization.
 - Applications instrumented with [OpenTelemetry][9] that send traces over OTLP through the OpenTelemetry Collector
 
-The Preview supports only Amazon EKS. Other cloud providers and on-premises deployment aren't supported.
+The Preview supports Amazon EKS and GKE. Other cloud providers and on-premises deployment aren't supported.
 
-The BYOC APM installation is similar to the BYOC Logs installation. For prerequisites, such as minimum versions and the cloud resources to create, see [Install BYOC Logs on Amazon EKS][10].
+The BYOC for APM installation is similar to the BYOC for Logs installation. For prerequisites, such as minimum versions and the cloud resources to create, see the BYOC for Logs installation instructions for [Amazon EKS][10] or [GKE][20].
 
 ## Preview capabilities
 
-The following table lists the capabilities that BYOC APM supports and doesn't support in the Preview:
+The following table lists the capabilities that BYOC for APM supports and doesn't support in the Preview:
 
 | Area | Supported | Not supported |
 | --- | --- | --- |
@@ -114,7 +119,7 @@ Datadog hides unsupported features in the UI, such as trace patterns, latency br
 
 ## Responsibilities
 
-You and Datadog share responsibility for a BYOC APM deployment. The data plane runs in your cloud account, so your team operates it and responds first when an issue occurs there. Datadog supplies the software that runs in the data plane, and runs the control plane and the APM UI.
+You and Datadog share responsibility for a BYOC for APM deployment. The data plane runs in your cloud account, so your team operates it and responds first when an issue occurs there. Datadog supplies the software that runs in the data plane, and runs the control plane and the APM UI.
 
 | Owner | Responsibilities |
 | --- | --- |
@@ -143,3 +148,5 @@ You and Datadog share responsibility for a BYOC APM deployment. The data plane r
 [16]: /service_level_objectives/metric/
 [17]: /tracing/other_telemetry/connect_logs_and_traces/
 [18]: /mcp_server/
+[19]: /byoc/
+[20]: /byoc-logs/install/gcp_gke/#prerequisites
