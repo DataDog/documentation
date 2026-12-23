@@ -363,7 +363,7 @@ SessionReplay.enable(
 {{% /tab %}}
 {{% tab "iOS" %}}
 
-The SDK should be initialized as early as possible in the app lifecycle, specifically in the `AppDelegate`'s `application(_:didFinishLaunchingWithOptions:)` callback. This helps ensure accurate measurement of all metrics, including application startup duration. For apps built with SwiftUI, use `@UIApplicationDelegateAdaptor` to access the `AppDelegate`.
+Initialize the SDK as early as possible in the app life cycle, specifically in the `AppDelegate`'s `application(_:didFinishLaunchingWithOptions:)` callback. This helps ensure accurate measurement of all metrics, including application startup duration. For apps built with SwiftUI, use `@UIApplicationDelegateAdaptor` to access the `AppDelegate`.
 
 ```swift
 import DatadogCore
@@ -378,7 +378,7 @@ Datadog.initialize(
 )
 ```
 
-**Note**: Initializing the SDK elsewhere (for example, later during view loading) may result in inaccurate or missing telemetry, especially around app startup performance.
+**Note**: Initializing the SDK elsewhere (for example, later during view loading) might result in inaccurate or missing telemetry data, especially around app startup performance.
 
 <div class="alert alert-info">
 <strong>Action Required:</strong> The API to set the user info requires the <code>id</code> parameter, which was optional in 2.x.
@@ -447,7 +447,7 @@ API changes:
 
 ### URLSession Instrumentation
 
-To enable URLSession Instrumentation, make sure to also enable RUM, Trace, or both to report to those products respectively.
+To use URLSession instrumentation, also enable RUM, Trace, or both, depending on where you want to report data.
 
 Legacy delegate types have been replaced by a unified instrumentation API:
 
@@ -710,7 +710,7 @@ Update your iOS pods:
 (cd ios && bundle exec pod update)
 ```
 
-If you use a React Native version later than `0.67`, use Java version 17. If you use React Native version `0.67` or earlier, use Java version 11. To check your Java version, run the following in a terminal:
+If you use a React Native version later than `0.67`, use Java version 17. If you use a React Native version of `0.67` or earlier, use Java version 11. To check your Java version, run the following in a terminal:
 
 ```bash
 java --version
@@ -875,7 +875,7 @@ With the extraction of different products into independent modules, the SDK conf
 
 * Client token, env name, variant name (default value is empty string), and service name (default value is application ID taken from the manifest) should be provided in the constructor.
 * The `com.datadog.android.core.configuration.Credentials` class is removed.
-* `logsEnabled`, `tracesEnabled`, and `rumEnabled` are removed from the constructor in favor of individual product configuration (see below).
+* `logsEnabled`, `tracesEnabled`, and `rumEnabled` are removed from the constructor in favor of individual product configuration.
 * `crashReportsEnabled` constructor argument is removed. You can enable or disable JVM crash reporting with the `Configuration.Builder.setCrashReportsEnabled` method. By default, JVM crash reporting is enabled.
 * RUM, Logs, and Trace product configuration methods are removed from `Configuration.Builder` in favor of the individual product configuration (see below).
 
@@ -1299,7 +1299,7 @@ The following properties have changed:
 
 | 1.x | 2.x | Notes |
 |-------|-------|-------|
-| `DdSdkConfiguration.trackingConsent`| Removed | Part of `Datadog.initialize` |
+| `DdSdkConfiguration.trackingConsent`| Removed | Part of `DatadogSdk.initialize` |
 | `DdSdkConfiguration.customEndpoint` | Removed | Configured per feature |
 | `DdSdkConfiguration.serviceName` | `DatadogConfiguration.service` | |
 | `DdSdkConfiguration.logEventMapper` | `DatadogLoggingConfiguration.eventMapper` | |

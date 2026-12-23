@@ -132,7 +132,7 @@ You can adjust the session sample rate with the `sessionSamplingRate` parameter,
 
 {% step title="Configure tracking consent (GDPR compliance)" %}
 
-To comply with the GDPR, the Datadog Flutter SDK requires the `trackingConsent` value during initialization.
+To comply with the General Data Protection Regulation (GDPR), the Datadog Flutter SDK requires the `trackingConsent` value during initialization.
 
 Set `trackingConsent` to one of the following values:
 
