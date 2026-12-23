@@ -113,9 +113,11 @@ Observability Pipelines uses Remote Configuration only between Datadog and the W
 
 ## How the Worker gets secrets and connection settings
 
-Many sources and destinations need values such as listener addresses, endpoint URLs, tokens, and passwords. When you set up these components in Datadog, you enter an identifier for each value, not the value itself. If you leave the identifier blank, the component's default identifier is used. You store the actual values in your environment, and the Worker looks them up when it loads the pipeline.
+Many sources and destinations need secrets and connection settings, such as tokens, passwords, listener addresses, and endpoint URLs. In the pipeline, each secret or setting is represented by an identifier, not its actual value. When you set up a source or destination, you can enter your own identifiers or leave the fields blank to use the defaults. You provide the actual values to the Worker separately, and the Worker reads them when it loads the pipeline.
 
-You can provide the values in one of two ways:
+{{< img src="observability_pipelines/splunk_hec_identifier.png" alt="The Splunk HEC source settings with the HEC Address identifier field highlighted." style="width:60%;" >}}
+
+Use either Secrets Management or environment variables to provide the secrets and connection settings to the Worker:
 
 - **Secrets Management**
     - You store each value under its identifier in a secrets manager or file, and the Worker retrieves the values from there.
@@ -127,15 +129,19 @@ You can provide the values in one of two ways:
         - HashiCorp Vault
         - JSON and YAML files
 - **Environment variables**
-    - You set the values as environment variables when you install the Worker. The name of each variable is the identifier with `DD_OP_` added to the beginning. See [Environment Variables][25] for the variables each component uses.
-    - To use Kubernetes Secrets, expose them to the Worker container as environment variables.
+    - You set the values as environment variables when you install the Worker. If you set up the pipeline in the UI, enter the values on the Worker installation page. The UI generates an installation command that includes those values, and you run the command in your environment to install the Worker.
+    - The name of each variable is the identifier with `DD_OP_` added to the beginning. See [Environment Variables][25] for the variables each component uses.
+    - To use Kubernetes Secrets, [expose them to the Worker container as environment variables][28].
 
-For example, the default identifier for the Splunk HEC source address is `SOURCE_SPLUNK_HEC_ADDRESS`. To have the Worker listen on `0.0.0.0:8088`, provide the value in one of these ways:
+For example, you add a Splunk HEC source to your pipeline and want the Worker to listen on `0.0.0.0:8088`. In the source settings, you leave the address identifier blank to use the default, `SOURCE_SPLUNK_HEC_ADDRESS`. Then, you set the value `0.0.0.0:8088` in one of these places:
 
-| Secrets storage method | Name                              | Value          |
-| ---------------------- | --------------------------------- | -------------- |
-| Secrets Management     | `SOURCE_SPLUNK_HEC_ADDRESS`       | `0.0.0.0:8088` |
-| Environment variables  | `DD_OP_SOURCE_SPLUNK_HEC_ADDRESS` | `0.0.0.0:8088` |
+Secrets Management
+: **Where to set the value**: In your secrets manager, or in your JSON or YAML secrets file.
+: **Identifier to use**: `SOURCE_SPLUNK_HEC_ADDRESS`
+
+Environment variables
+: **Where to set the value**: On the Worker installation page in the UI, or directly in your Worker deployment, such as in the `docker run` command or the Linux environment file, such as `/etc/default/observability-pipelines-worker`.
+: **Environment variable to use**: `DD_OP_SOURCE_SPLUNK_HEC_ADDRESS`
 
 If you change a stored value, take the following steps to apply it:
 
@@ -149,6 +155,8 @@ If you change a stored value, take the following steps to apply it:
 1. If you built the pipeline in the UI, click {{< ui >}}Deploy{{< /ui >}} on the Observability Pipelines installation page. Pipelines created with the API or Terraform don't need this step.
 
 After you deploy, every Worker running with that pipeline ID picks up the configuration and starts processing data with it.
+
+### Updating pipeline components
 
 To change source, processor, or destination settings in a deployed pipeline, edit the pipeline in the UI and deploy it again, or update it with the API or Terraform. Changes made with the API go live immediately, without a separate deploy step.
 
@@ -218,3 +226,4 @@ If you use the Datadog Agent, you can configure it to send logs and metrics to t
 [25]: /observability_pipelines/guide/environment_variables/
 [26]: /observability_pipelines/configuration/secrets_management/#refresh-secrets-at-runtime
 [27]: /observability_pipelines/processors/enrichment_table/
+[28]: https://kubernetes.io/docs/tasks/inject-data-application/distribute-credentials-secure/#configure-all-key-value-pairs-in-a-secret-as-container-environment-variables
