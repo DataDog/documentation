@@ -26,6 +26,8 @@ Datadog Feature Flags is built on the [OpenFeature standard](https://openfeature
 
 To compare client and server SDKs, or to learn about shared concepts such as evaluation context and bucketing, see the [How Feature Flags SDKs work][7] section of the Feature Flags overview.
 
+If Datadog is temporarily unable to serve fresh flag configuration, the Datadog CDN returns the most recent cached flag assignments instead of an error, so SDK initialization and evaluation context updates continue to succeed. Flag changes you saved recently might not appear until configuration delivery refreshes successfully. A configuration request can still fail when no cached assignments are available for it.
+
 {{< card-grid card_width="200px">}}
   {{< image-card href="/feature_flags/client/android/" src="integrations_logos/android_large.svg" alt="Android" >}}
   {{< image-card href="/feature_flags/client/android/" src="integrations_logos/android_tv_large.svg" alt="Android TV" >}}
