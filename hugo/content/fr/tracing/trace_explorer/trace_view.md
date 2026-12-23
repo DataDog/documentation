@@ -5,8 +5,8 @@ algolia:
 aliases:
 - /fr/tracing/visualization/trace/
 description: Visualisez et analysez des traces individuelles à l'aide de graphiques
-  en flamme, de listes de span, de cascades et de cartes avec des informations détaillées
-  sur les span.
+  en flamme, de listes de spans, de cascades et de cartes présentant des informations
+  détaillées sur les spans.
 further_reading:
 - link: https://www.datadoghq.com/blog/rum-product-analytics-bridging-teams
   tag: Blog
@@ -29,11 +29,11 @@ further_reading:
   text: Comprendre comment lire une trace Datadog
 title: Vue Trace
 ---
-{{< img src="tracing/trace_view/trace_view.png" alt="Vue Trace" style="width:90%;">}}
+{{< img src="tracing/trace_view/trace-view-flame-chart.png" alt="Panneau latéral Trace View affichant l'en-tête de la trace, l'onglet Flame Chart avec sa légende et les détails du span sélectionné" style="width:90%;">}}
 
 ## Présentation {#overview}
 
-Affichez une [trace][1] individuelle pour voir tous ses [span][2] et les métadonnées associées. Chaque trace peut être visualisée sous forme de graphique en flamme, de liste de span, de cascade ou de carte.
+Affichez une [trace][1] individuelle pour voir tous ses [span][2] et les métadonnées associées. Chaque trace peut être visualisée dans l'une des vues Flame Chart, Span List, Waterfall ou Map.
 
 L'en-tête de trace affiche des informations critiques sur la trace, notamment le nom du service du span racine, le nom de la ressource, l'ID de trace, la durée de bout en bout de la trace et l'heure de début de la trace. Pour obtenir un lien permanent vers la trace, cliquez sur {{< ui >}}Open Full Page{{< /ui >}} et enregistrez l'URL.
 
@@ -45,13 +45,13 @@ L'en-tête de trace affiche des informations critiques sur la trace, notamment l
 {{< tabs >}}
 {{% tab "Graphique en flamme" %}}
 
-{{< img src="tracing/trace_view/flamegraph.png" alt="Graphique en flamme" style="width:90%;">}}
+{{< img src="tracing/trace_view/flame-chart.png" alt="Onglet Flame Chart affichant des spans codés par couleur sur une chronologie, une minicarte et une légende des services par pourcentage de temps d'exécution" style="width:90%;">}}
 
-Le graphique en flamme est la visualisation par défaut qui affiche tous les span codés par couleur d'une trace sur une chronologie. Ceci est utile pour comprendre le chemin d'exécution d'une requête et où le temps a été passé au cours d'une trace.
+La vue Flame Chart est la visualisation par défaut qui affiche tous les spans codés par couleur d'une trace sur une chronologie. Ceci est utile pour comprendre le chemin d'exécution d'une requête et où le temps a été passé au cours d'une trace.
 
 Pour naviguer dans le graphique, faites défiler pour zoomer, cliquez et faites glisser pour vous déplacer, et utilisez la mini-carte pour zoomer sur le span sélectionné ou effectuer un zoom arrière sur la trace complète.
 
-La légende détaille le code couleur du graphique en flamme. Regroupez les span par {{< ui >}}Service{{< /ui >}} (par défaut), {{< ui >}}[Base service][1]{{< /ui >}} (service à partir duquel le span est émis), {{< ui >}}Host{{< /ui >}} ou {{< ui >}}Container{{< /ui >}}. Choisissez d'afficher soit le pourcentage du temps d'exécution de la trace ({{< ui >}}% Exec Time{{< /ui >}}), soit le nombre de span ({{< ui >}}Spans{{< /ui >}}) par groupe. Si des erreurs existent sur des span dans la trace, mettez-les en évidence dans le graphique en flamme en cochant la case {{< ui >}}Errors{{< /ui >}} sous {{< ui >}}Filter Spans{{< /ui >}}.
+La légende détaille le code couleur du graphique en flamme. Utilisez le menu déroulant {{< ui >}}Color by{{< /ui >}} pour colorer les spans par {{< ui >}}Service{{< /ui >}} (par défaut), {{< ui >}}[Base Service][1]{{< /ui >}} (service depuis lequel le span est émis), {{< ui >}}Host{{< /ui >}}, {{< ui >}}Entity Type{{< /ui >}}, {{< ui >}}Service Override{{< /ui >}} ou {{< ui >}}Container{{< /ui >}}. Dans la légende, choisissez d'afficher soit le pourcentage du temps d'exécution de la trace ({{< ui >}}% Exec Time{{< /ui >}}), soit le nombre de spans ({{< ui >}}Spans{{< /ui >}}) par groupe. Si des erreurs sont présentes sur des spans dans la trace, mettez-les en évidence dans le graphique en flamme en cochant la case {{< ui >}}Errors{{< /ui >}} à côté du filtre de spans.
 
 {{< site-region region="ap1,ap2,us3,us5,eu,us,uk1" >}}
 Les span provenant de [services inférés][2] sont représentés avec un contour en pointillés.
@@ -59,7 +59,7 @@ Les span provenant de [services inférés][2] sont représentés avec un contour
 [2]: /fr/tracing/services/inferred_services
 {{< /site-region >}}
 
-{{< img src="tracing/trace_view/flamegraph_legend.mp4" alt="Légende du graphique en flamme" video="true" style="width:90%;">}}
+{{< img src="tracing/trace_view/flame-chart-legend.mp4" alt="Modification de l'option Color by et basculement de la légende entre % Exec Time et Spans" video="true" style="width:90%;">}}
 
 [1]: /fr/tracing/guide/service_overrides#base-service
 {{% /tab %}}
@@ -121,11 +121,11 @@ Pour afficher des informations supplémentaires sur les spans d'entrée de servi
 {{< /tabs >}}
 
 ### Focus sur un span {#focus-on-a-span}
-Dans les visualisations en cascade et en flamme, vous pouvez vous concentrer sur un span pour restreindre la vue à ce span et à ses enfants. Ceci est utile pour les traces volumineuses, où la mise au point vous permet d'isoler et d'étudier un groupe spécifique d'opérations sans que le reste de la trace n'ajoute de bruit.
+Dans les visualisations en cascade et en graphique en flamme, vous pouvez vous concentrer sur un span pour restreindre la vue à ce span et à ses enfants. Ceci est utile pour les traces volumineuses, où la mise au point vous permet d'isoler et d'étudier un groupe spécifique d'opérations sans que le reste de la trace n'ajoute de bruit.
 
-Dans le graphique en flamme, sélectionnez un span, puis cliquez sur l'icône de focus à côté de la minicarte. Dans la vue en cascade, survolez un span et cliquez sur l'icône de focus sur son côté droit. La visualisation se recalibre avec le span sélectionné comme nouvelle racine, et ses descendants remplissent la chronologie. Pour revenir à la trace complète, réinitialisez le focus.
+Dans le graphique en flamme, sélectionnez un span, puis cliquez sur l'icône de centrage à côté de la minicarte. Dans la vue en cascade, survolez un span et cliquez sur l'icône de focus sur son côté droit. La visualisation se recalibre avec le span sélectionné comme nouvelle racine, et ses descendants remplissent la chronologie. Pour revenir à la trace complète, réinitialisez le focus.
 
-{{< img src="/tracing/trace_view/flamegraph-focus-on-span.mp4" alt="Focus du Flamegraph sur le span" video="true" style="width:90%;">}}
+{{< img src="tracing/trace_view/flame-chart-focus-on-span.mp4" alt="Sélection d'un span dans le graphique en flamme et clic sur l'icône de centrage pour ajuster l'échelle de la vue à ce span et à ses enfants" video="true" style="width:90%;">}}
 {{< img src="tracing/trace_view/waterfall-focus-on-spans.mp4" alt="Focus du Waterfall sur le span" video="true" style="width:90%;">}}
 
 <div class="alert alert-info">Le focus modifie uniquement ce qui est affiché. Il ne filtre pas les spans des résultats de recherche et ne modifie pas la trace sous-jacente.</div>
@@ -144,7 +144,7 @@ Les options de visualisation disponibles pour les traces volumineuses se limiten
 
 ## Recherche de span {#span-search}
 
-Dans les visualisations Cascade et graphique en flamme, l'option de recherche vous permet de trouver les spans qui correspondent à des requêtes spécifiques. Les spans qui correspondent à la requête de recherche sont mis en surbrillance dans la vue de trace et vous pouvez naviguer entre ces correspondances à l'aide des flèches situées à côté de la barre de recherche.
+Dans les vues Waterfall et Flame Chart, l'option de recherche vous permet de trouver les spans qui correspondent à des requêtes spécifiques. Les spans qui correspondent à la requête de recherche sont mis en surbrillance dans la vue de trace et vous pouvez naviguer entre ces correspondances à l'aide des flèches situées à côté de la barre de recherche.
 
 <img src="https://github.com/user-attachments/assets/4c6fc35a-65b7-42ee-bc24-fcb9adb9d0b8" alt="Search bar" style="width:90%;">
 
@@ -247,7 +247,7 @@ Cliquez sur le span d'un service pour voir les processus s'exécutant sur son in
 
 Cliquez sur le span d'un service pour voir les dépendances réseau du service effectuant la requête. Utilisez des métriques de performance réseau clés telles que le volume, les erreurs (retransmissions TCP) et la latence réseau (temps d'aller-retour TCP) pour différencier les problèmes spécifiques à l'application des problèmes à l'échelle du réseau, surtout lorsqu'aucune erreur de code n'a été générée. Par exemple, vous pouvez utiliser la télémétrie réseau pour déterminer si une latence de requête élevée est due à une surcharge de trafic de l'application concernée, ou à des dépendances défectueuses avec un pod en aval, un groupe de sécurité ou tout autre endpoint tagué. Cliquer sur un processus vous redirige vers la page [Network Analytics][1]. Pour afficher les processus spécifiques à un span, activez [Cloud Network Monitoring][2].
 
-**Remarque** : La télémétrie réseau associée n'est actuellement pas prise en charge pour les traces serverless.
+**Remarque** : La télémétrie réseau associée n'est actuellement pas prise en charge pour les traces serverless.
 
 {{< img src="tracing/trace_view/network_tab.png" alt="Onglet Réseau" style="width:90%;">}}
 
@@ -278,11 +278,11 @@ Affichez les [Profils][1] pour identifier les lignes de code liées aux problèm
 
 Les [liens de span][4] corrèlent un ou plusieurs spans ensemble qui sont liés causalement mais n'ont pas de relation parent-enfant typique.
 
-Cliquez sur un span dans le graphique en flamme pour afficher les spans connectés avec des liens de span :
+Cliquez sur un span dans le graphique en flamme pour afficher les spans reliés par des liens de span :
 
 {{< img src="tracing/span_links/span_links_tab_2.png" alt="Onglet Liens de span" style="width:90%;">}}
 
-**Remarque** : Les liens de span ne s'affichent que lorsque les spans correspondants sont ingérés et indexés, par exemple, avec un [filtre de rétention][1].
+**Remarque** : Les liens de span ne s'affichent que lorsque les spans correspondants sont ingérés et indexés, par exemple, avec un [filtre de rétention][1].
 
 Pour en savoir plus sur les liens de span et comment les ajouter avec une instrumentation personnalisée, lisez [Liens de span][4].
 

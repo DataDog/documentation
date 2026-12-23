@@ -22,9 +22,14 @@ Datadog에서 Azure Cloud Cost Management를 사용하려면 Datadog Azure 통�
 
 Datadog은 구독, 리소스 그룹 및 청구 계정 수준에서 비용 가시성을 제공합니다. Microsoft 고객 계약(MCA)은 세 가지 범위 모두에서 설정할 수 있습니다. 계정 유형을 확인하려면 [Azure 설명서][10]를 참조하세요.
 
+<div id="unused-commitment-costs" class="alert alert-warning">
+<strong>사용하지 않은 예약 및 Savings Plan 비용</strong>
+<p>Azure는 청구 계정 내보내기에 사용하지 않은 예약 및 Savings Plan 비용을 포함합니다. 구독, 리소스 그룹, EA 부서 또는 MCA 송장 섹션과 같은 더 낮은 범위의 내보내기에는 이러한 비용이 포함되지 않으므로 Datadog에서 약정 사용률, 사용하지 않은 비용 및 절감액이 불완전하게 표시됩니다. 약정을 추적하려면 청구 계정 범위에서 내보내기를 만드세요. 자세한 내용은 Microsoft의 <a href="https://learn.microsoft.com/en-us/azure/cost-management-billing/reservations/view-amortized-costs">상각 혜택 비용 설명서</a>를 참조하세요.</p>
+</div>
+
 <div class="alert alert-info">
 <strong>종량제(PAYG) 계정</strong>
-<p>Datadog Cloud Cost Management는 Azure에서 <strong>실제 비용(Actual Cost)</strong> 및 <strong>상각 비용(Amortized Cost)</strong> 내보내기가 필요합니다. PAYG (Microsoft Online Services Program) 구독은 일반적으로 <strong>사용량 세부 정보(사용량만)</strong> 내보내기만 제공하므로 CCM용으로 설정할 수 없습니다. 각 Azure 계정 유형에서 사용할 수 있는 내보내기 유형은 Microsoft의 <a href="https://learn.microsoft.com/en-us/azure/cost-management-billing/costs/tutorial-improved-exports">Cost Management 내보내기 설명서</a>를 참조하세요.</p>
+<p>Datadog Cloud Cost Management는 Azure에서 <strong>실제 비용(Actual Cost)</strong> 및 <strong>상각 비용(Amortized Cost)</strong> 내보내기가 필요합니다. PAYG (Microsoft Online Services Program) 구독은 일반적으로 <strong>Usage details (usage only)</strong> 내보내기만 제공하므로 CCM용으로 설정할 수 없습니다. 각 Azure 계정 유형에서 사용할 수 있는 내보내기 유형은 Microsoft의 <a href="https://learn.microsoft.com/en-us/azure/cost-management-billing/costs/tutorial-improved-exports">Cost Management 내보내기 설명서</a>를 참조하세요.</p>
 <p>구독이 PAYG인 경우 다음 옵션 중 하나를 고려하세요.</p>
 <ul>
 <li>필수 내보내기 유형을 지원하는 Microsoft 고객 계약(MCA) 또는 기업 계약(EA)으로 마이그레이션하세요.</li>
@@ -76,7 +81,7 @@ Terraform 구성은 기존 Azure 리소스에 따라 세 가지 설정 방식을
 * {{< ui >}}Storage account and container name{{< /ui >}}: 생성하도록 선택한 리소스에 따라 새로 생성하거나 기존에 존재하는 스토리지 계정 및 컨테이너의 이름입니다.
 * {{< ui >}}Actual cost export name and path{{< /ui >}}: 실제 비용 내보내기의 이름 및 경로입니다.
 * {{< ui >}}Amortized cost export name and path{{< /ui >}}: 상각 비용 내보내기의 이름 및 경로입니다.
-  * **참고:** 비어 있는 값, `/`로 시작하는 값(예: `/`, `/cost`), `/`로 끝나는 값(예: `cost/`) 등의 접두사 형식은 지원되지 않습니다. 반면 중간에 `/`를 포함하는 접두사(예: `cost/hourly`)는 지원됩니다.
+  * **참고:** 비어 있는 값, `/`로 시작하는 값(예: `/`, `/cost`), `/`로 끝나는 값(예: `cost/`) 등의 접두사 형식은 지원되지 않습니다. 중간에 `/`를 포함하는 접두사(예: `cost/hourly`)는 지원됩니다.
 
 ### 생성된 Azure 리소스 Terraform HCL 복사 및 변경 사항 적용 {#copy-generated-azure-resource-terraform-hcl-and-apply-changes}
 
@@ -94,7 +99,7 @@ File Partitioning 변경 사항을 저장하고 {{< ui >}}Run Now{{< /ui >}}를 
 
 ### 생성된 Datadog HCL 복사 및 변경 사항 적용 {#copy-generated-datadog-hcl-and-apply-changes}
 
-{{< ui >}}Apply Datadog Terraform HCL{{< /ui >}} 단계의 지침을 따릅니다. CCM으로 돌아가 계정 생성 여부를 확인하기 전에 `terraform plan` 또는 `terraform apply` 실행 중 발생하는 모든 문제를 해결하세요.
+{{< ui >}}Apply Datadog Terraform HCL{{< /ui >}} 단계의 지침을 따릅니다. CCM으로 돌아가 계정이 생성되었는지 확인하기 전에 `terraform plan` 또는 `terraform apply` 실행 중 표시되는 모든 문제를 해결하세요.
 
 {{% /tab %}}
 
@@ -119,18 +124,18 @@ File Partitioning 변경 사항을 저장하고 {{< ui >}}Run Now{{< /ui >}}를 
     {{< img src="cloud_cost/azure_new_export.png" alt="템플릿 및 수동 옵션이 강조 표시된 새 내보내기 페이지입니다." style="width:100%" >}}
 
 5. 각 내보내기에서 {{< ui >}}Edit{{< /ui >}}을 클릭하고 다음 세부 정보를 확인합니다.
-    - 빈도: {{< ui >}}Daily export of month-to-date costs{{< /ui >}}
-    - 데이터셋 버전:
+    - Frequency: {{< ui >}}Daily export of month-to-date costs{{< /ui >}}
+    - Dataset version:
       - 지원 버전: `2021-10-01`, `2021-01-01`, `2020-01-01`
       - 지원되지 않는 버전: `2019-10-01`
-    {{< img src="cloud_cost/improved_export.png" alt="내보내기 세부 정보: 지표(Actual), 내보내기 유형(Daily), 데이터셋 버전" style="width:100%" >}}
+    {{< img src="cloud_cost/improved_export.png" alt="내보내기 세부 정보: Metric: Actual, Export type: Daily, Dataset Version" style="width:100%" >}}
 
-6. 새 내보내기의 '내보내기 접두사'를 입력합니다. 예를 들어 기존 내보내기와의 충돌을 피하려면 `datadog`를 입력합니다.
+6. 새 내보내기의 'Export prefix'를 입력합니다. 예를 들어 기존 내보내기와의 충돌을 피하려면 `datadog`를 입력합니다.
 
 7. {{< ui >}}Destination{{< /ui >}} 탭에서 다음 세부 정보를 선택합니다.
     - {{< ui >}}Azure blob storage{{< /ui >}}를 스토리지 유형으로 선택합니다.
     - 내보내기에 사용할 스토리지 계정, 컨테이너 및 디렉터리를 선택합니다.
-        - **참고**: 이러한 필드에서 `.`과(와) 같은 특수 문자를 사용하지 마세요.
+        - **참고**: 이러한 필드에서 `.`와 같은 특수 문자를 사용하지 마세요.
         - **참고**: 청구 내보내기는 모든 구독에 저장할 수 있습니다. 여러 구독에 대해 내보내기를 생성하는 경우 Datadog은 모든 내보내기를 동일한 스토리지 계정에 저장할 것을 권장합니다. 내보내기 이름은 고유해야 합니다.
     - {{< ui >}}CSV{{< /ui >}} 또는 {{< ui >}}Parquet{{< /ui >}}을 형식으로 선택합니다.
     - 압축 유형을 선택합니다. {{< ui >}}CSV{{< /ui >}}의 경우 {{< ui >}}Gzip{{< /ui >}} 및 {{< ui >}}None{{< /ui >}}이 지원됩니다. {{< ui >}}Parquet{{< /ui >}}의 경우 {{< ui >}}Snappy{{< /ui >}} 및 {{< ui >}}None{{< /ui >}}이 지원됩니다.
@@ -208,7 +213,7 @@ File Partitioning 변경 사항을 저장하고 {{< ui >}}Run Now{{< /ui >}}를 
 
 Azure는 Enterprise Agreement(EA)에서 Microsoft Customer Agreement(MCA)로 비용 내보내기 정의를 자동으로 마이그레이션하지 않습니다. 자세한 내용은 Microsoft의 [MCA 온보딩 설명서][15]를 참조하세요.
 
-다음 프로세스는 청구 계정, 구독 또는 리소스 그룹 범위를 사용하는 Datadog 구성에 대한 과거 EA 데이터를 보존합니다.
+다음 프로세스는 청구 계정, 구독 또는 리소스 그룹 범위를 사용하는 Datadog 구성에 대한 과거 EA 데이터를 보존합니다. 기존 스토리지 대상과 Datadog에 구성된 동일한 Azure 앱 등록을 재사용해야 합니다.
 
 1. 실제 및 상각 EA 내보내기 모두에 대해 다음 설정을 기록합니다.
    * 대소문자를 포함한 내보내기 이름
@@ -216,11 +221,15 @@ Azure는 Enterprise Agreement(EA)에서 Microsoft Customer Agreement(MCA)로 비
    * 스토리지 컨테이너
    * 스토리지 디렉터리 및 내보내기 접두사
    * 데이터 세트 버전, 형식 및 압축 유형
+   * Datadog Azure 통합에서 사용하는 앱 등록(`client_id` 및 `tenant_id`)
 1. 최종 EA 기간 내보내기가 실행된 후, 예약된 EA 내보내기를 비활성화하되 정의는 유지합니다. EA 및 MCA 예약 내보내기가 동시에 동일한 대상에 기록되지 않도록 합니다.
 1. Datadog의 Azure Cloud Cost Management 구성을 활성화된 상태로 유지하고 변경하지 않습니다. 청구 계정 범위의 경우, Datadog은 EA ID를 유지합니다.
-1. MCA가 활성화된 후, Terraform 또는 Azure 포털을 사용하여 해당 MCA 범위에서 실제 및 상각 내보내기를 다시 생성합니다. EA 내보내기에서 기록된 내보내기 이름, 스토리지 계정, 컨테이너, 디렉터리 및 접두사를 사용합니다.
+1. MCA가 활성화된 후, Terraform 또는 Azure 포털을 사용하여 해당 MCA 범위에서 실제 및 상각 내보내기를 다시 생성합니다. EA 내보내기에서 기록된 내보내기 이름, 디렉터리 및 접두사와 함께 동일한 스토리지 계정 및 컨테이너를 사용합니다.
    * Terraform의 경우 Azure 리소스 HCL 단계까지 [Terraform 설정 흐름][19]을 따릅니다. 새로운 Datadog HCL을 적용하거나 기존 Cloud Cost Management 구성을 교체하지 마세요.
    * Azure 포털의 경우 [수동 비용 내보내기 지침][17]을 따릅니다.
+1. 기존 앱 등록에 새 MCA 내보내기에 필요한 권한이 여전히 있는지 확인합니다.
+   스토리지 컨테이너에 대한 * {{< ui >}}Storage Blob Data Reader{{< /ui >}}. 스토리지 계정이나 컨테이너가 동일한 이름으로 다시 생성된 경우, 이 역할을 이전에 구성된 앱 등록에 다시 할당해야 합니다.
+   범위가 구독 또는 리소스 그룹인 경우 구독에 대한 * {{< ui >}}Cost Management Reader{{< /ui >}}.
 
 Datadog은 기존 대상에서 과거 EA 파일을 계속 읽고 동일한 비용 기록에 MCA 데이터를 추가합니다.
 
@@ -246,14 +255,14 @@ Azure는 내보내기를 만든 달부터 비용 데이터를 내보냅니다. D
 1. 백필 프로세스를 시작하기 전에 통합이 엔드투엔드로 정상 작동하는지 확인할 수 있도록 비용 데이터가 Datadog에 표시될 때까지 최대 24시간 기다립니다. **참고:** 이미 설정을 완료했고 비용 데이터가 Datadog에 표시되고 있다면 아래의 백필 단계로 바로 진행할 수 있습니다.
 1. 각 월에 대해 **실제** 및 **상각** 보고서를 수동으로 내보냅니다. 예를 들어, 2025년 6월의 경우:
     1. 내보내기 편집
-    2. 내보내기 유형을 {{< ui >}}One-time export{{< /ui >}}로 변경
+    2. Export Type을 {{< ui >}}One-time export{{< /ui >}}로 변경
     3. {{< ui >}}From{{< /ui >}}을 06-01-2025로 설정 **참고:** 이는 해당 월의 첫째 날이어야 합니다.
     4. {{< ui >}}End{{< /ui >}}를 06-30-2025로 설정 **참고:** 이는 해당 월의 마지막 날이어야 합니다.
     5. 내보내기 저장 **참고:** 이렇게 하면 내보내기가 자동으로 실행됩니다.
     6. 내보내기 실행 완료까지 대기
 1. 일일 내보내기를 재개하려면 **실제** 및 **상각** 내보내기를 모두 원래 상태로 되돌립니다.
     1. 내보내기 편집
-    2. 내보내기 유형을 {{< ui >}}Daily export of month-to-date costs{{< /ui >}}로 변경
+    2. Export Type을 {{< ui >}}Daily export of month-to-date costs{{< /ui >}}로 변경
     3. 내보내기 저장
 
 Datadog은 이 데이터를 자동으로 찾아 수집하며 24시간 이내에 Datadog에 표시됩니다.
@@ -267,8 +276,8 @@ Datadog은 이 데이터를 자동으로 찾아 수집하며 24시간 이내에 
 | 비용 유형            | 설명           |
 | -------------------- | --------------------- |
 | `azure.cost.amortized` | 적용된 할인율에 할인 기간 동안 사용량에 배분된 선결제 금액을 더한 비용(발생주의).|
-| `azure.cost.actual` | 사용 시점에 청구된 금액으로 표시된 비용(현금주의). 실제 비용에는 개별 청구 유형으로 비공개 할인과 예약 인스턴스 및 Savings Plans 할인이 포함됩니다.|
-| `azure.cost.discounted.ondemand` | 개별 협상 할인이 적용된 후 Azure에서 제공하는 정가를 기준으로 한 비용. 실제 온디맨드 비용을 확인하려면 이 메트릭을 (1 - <negotiated_discount>)로 나눕니다. 예를 들어 모든 Azure 제품에 대해 5%의 균일 할인율이 적용되는 경우, 이 메트릭을 .95(1-.05)로 나누면 실제 온디맨드 가격을 확인할 수 있습니다.|
+| `azure.cost.actual` | 사용 시점에 청구된 금액으로 표시된 비용(현금주의). 실제 비용에는 개별 청구 유형으로 비공개 할인과 예약 인스턴스 및 Savings Plan 할인이 포함됩니다.|
+| `azure.cost.discounted.ondemand` | 개별 협상 할인이 적용된 후 Azure에서 제공하는 정가를 기준으로 한 비용. 실제 온디맨드 비용을 확인하려면 이 메트릭을 (1 - <negotiated_discount>) 값으로 나눕니다. 예를 들어 모든 Azure 제품에 대해 5%의 균일 할인율이 적용되는 경우, 이 메트릭을 .95(1-.05)로 나누면 실제 온디맨드 가격을 확인할 수 있습니다.|
 
 ### 기본 제공 태그 {#out-of-the-box-tags}
 
@@ -283,23 +292,15 @@ Datadog은 여러 소스의 태그를 사용하여 Azure 비용 데이터를 자
 | `billingaccountid` | 라인 항목과 연결된 청구 계정의 ID입니다. |
 | `billingaccountname` | 라인 항목과 연결된 청구 계정의 이름입니다. |
 | `billingcurrency` | 청구 계정과 연결된 통화입니다. |
-| `billingperiod` | 비용의 청구 기간입니다. |
-| `billingperiodenddate` | 청구 기간의 종료 날짜입니다. |
-| `billingperiodstartdate` | 청구 기간의 시작 날짜입니다. |
+| `billingperiod` | 비용의 청구 기간입니다. 이 태그는 내보내기에 `billingperiod` 열이 포함된 경우에만 사용할 수 있습니다. |
 | `billingprofileid` | Enterprise Agreement 등록의 고유 식별자입니다. |
 | `billingprofilename` | Enterprise Agreement 등록의 이름입니다. |
 | `chargetype` | 라인 항목에 적용되는 비용 유형(`Usage`, `Purchase` 또는 `Refund`)입니다. |
 | `consumedservice` | 라인 항목과 연결된 서비스의 이름입니다. |
 | `costcenter` | 비용 추적을 위해 구독에 정의된 비용 센터입니다. |
-| `costinbillingcurrency` | 크레딧 또는 세금 적용 전 청구 통화 기준 비용입니다. |
-| `costinpricingcurrency` | 크레딧 또는 세금 적용 전 가격 책정 통화 기준 비용입니다. |
 | `currency` | 청구 계정과 연결된 통화입니다. |
-| `date` | 비용의 사용 또는 구매 날짜입니다. |
-| `effectiveprice` | 해당 기간의 혼합 단가입니다. 혼합 가격은 수량이 증가함에 따라 가격이 낮아지는 단계별 요금제와 같이 단가의 변동을 평균화합니다. |
-| `exchangeratedate` | 환율이 설정된 날짜입니다. |
-| `exchangeratepricingtobilling` | 가격 책정 통화의 비용을 청구 통화로 변환하는 데 사용된 환율입니다. |
 | `frequency` | 요금이 반복될 것으로 예상되는지 여부를 나타냅니다. 요금은 일회성(`OneTime`)이거나, 매월 또는 매년 반복(`Recurring`)되거나, 사용량 기준(`Usage`)일 수 있습니다 |
-| `InvoiceId` | 송장 PDF에 나열된 고유 문서 ID입니다. |
+| `invoiceid` | 송장 PDF에 나열된 고유 문서 ID입니다. |
 | `invoicesectionid` | MCA 송장 섹션의 ID입니다. |
 | `invoicesectionname` | Enterprise Agreement(EA) 부서의 이름입니다. |
 | `isazurecrediteligible` | `true` 요금을 Azure 크레딧으로 결제할 수 있는 경우입니다. |
@@ -312,10 +313,10 @@ Datadog은 여러 소스의 태그를 사용하여 Azure 비용 데이터를 자
 | `offerid` | 구매한 오퍼의 이름입니다. |
 | `partnumber` | 특정 미터 가격을 가져오는 데 사용되는 ID입니다. |
 | `planname` | 마켓플레이스를 통해 구매한 경우 마켓플레이스 플랜 이름입니다. |
-| `PreviousInvoiceId` | 이 라인 항목이 환불인 경우 원래 송장에 대한 참조입니다. |
-| `PricingCurrency` | 협상된 가격을 기준으로 요금을 책정할 때 사용되는 통화입니다. |
+| `previousinvoiceid` | 이 라인 항목이 환불인 경우 원래 송장에 대한 참조입니다. |
+| `pricingcurrency` | 협상된 가격을 기준으로 요금을 책정할 때 사용되는 통화입니다. |
 | `pricingmodel` | 사용 유형(예: `Reservation`)입니다. |
-| `ProductId` | 특정 Azure 제품의 식별자입니다. |
+| `productid` | 특정 Azure 제품의 식별자입니다. |
 | `productname` | VM 또는 디스크 유형 및 리전과 같은 세부 수준의 Azure 제품 이름입니다. |
 | `productorderid` | 제품 주문 ID입니다. `productname`을 사용하여 `N/A` 없이 최상위 제품 정보를 확인하세요. |
 | `productordername` | 제품 주문의 이름입니다. `productname`을 사용하여 `N/A` 없이 최상위 제품 정보를 확인하세요. |
@@ -329,17 +330,15 @@ Datadog은 여러 소스의 태그를 사용하여 Azure 비용 데이터를 자
 | `resourcename` | 리소스의 이름입니다. 모든 요금이 배포된 리소스에서 발생하는 것은 아닙니다. |
 | `resourcetype` | Azure 리소스의 유형입니다. |
 | `servicefamily` | 서비스가 속한 서비스 제품군입니다(예: `Compute`). `consumedservice` 태그에서 인프라 유형에 대한 더 자세한 정보를 확인할 수 있습니다. |
-| `ServicePeriodEndDate` | Azure 서비스 기간의 종료일입니다. |
-| `ServicePeriodStartDate` | Azure 서비스 기간의 시작일입니다. |
 | `subscriptionid` | Azure 구독의 ID입니다. |
 | `subscriptionname` | Azure 구독의 이름입니다. |
 | `term` | Savings Plan의 기간 또는 약정 기간을 개월 단위로 설명합니다(예: `12`). |
 | `unitofmeasure` | 서비스 청구 단위입니다. 예를 들어 컴퓨팅 서비스는 시간당 청구됩니다. |
 
 
-#### 비용 및 관측성 상관 분석 {#cost-and-observability-correlation}
+#### 비용과 관측 가능성의 상관관계 분석 {#cost-and-observability-correlation}
 
-비용을 관측성 데이터와 함께 확인하는 것은 인프라 변경이 비용에 미치는 영향을 이해하고, 비용 변동 원인을 파악하며, 비용과 성능을 모두 최적화하는 데 중요합니다. Datadog은 관측성 및 비용 메트릭의 상관관계를 간소화하기 위해 주요 Azure 제품의 비용 데이터에 `name` 태그를 추가합니다.
+비용을 관측 가능성 데이터 맥락에서 조회하는 것은 인프라 변경이 비용에 미치는 영향을 이해하고, 비용 변동 원인을 파악하며, 비용과 성능을 모두 최적화하는 데 중요합니다. Datadog은 관측성 및 비용 메트릭의 상관관계를 간소화하기 위해 주요 Azure 제품의 비용 데이터에 `name` 태그를 추가합니다.
 
 예를 들어 각 Azure VM의 비용 및 사용률을 조회하려면 `azure.cost.amortized` 및 `azure.vm.network_in_total`(또는 다른 VM 메트릭)을 포함하는 표를 만들고 `name` 기준으로 그룹화할 수 있습니다. 또는 스토리지 사용량과 비용을 나란히 보려면 `metercategory:Storage`로 필터링하고 `azure.storage.transactions` 및 `azure.cost.amortized`을 `name` 기준으로 그룹화하여 그래프로 표시할 수 있습니다.
 

@@ -14,11 +14,17 @@ further_reading:
 - link: https://www.datadoghq.com/blog/agent-observability-voice-agent/
   tag: 블로그
   text: Datadog Agent Observability로 음성 에이전트 추적하기
+- link: https://www.datadoghq.com/blog/audio-image-evaluators/
+  tag: 블로그
+  text: Datadog을 사용한 음성 및 이미지 에이전트 품질 평가
 title: 멀티모달 지원
 ---
 ## 개요 {#overview}
 
 LLM 스팬에 이미지와 오디오를 첨부하여 음성 에이전트 및 이미지 처리 에이전트의 문제를 해결하세요. 모델이 수신한 이미지를 검사하고, 트레이스 보기에서 다른 스팬 데이터와 함께 입력 및 출력 오디오를 직접 재생할 수 있습니다. 로그나 별도의 스토리지에서 상호 작용을 재구성할 필요가 없습니다. 음성 대화의 경우 각 턴의 대본을 오디오와 함께 볼 수 있습니다.
+
+{{< youtube id="P_rIkL5lVcs" title="Datadog Agent Observability를 사용한 음성 AI 에이전트 디버깅" >}}
+<br/>
 
 {{< img src="llm_observability/instrumentation/image_example.png" alt="Agent Observability 트레이스 보기의 LLM 스팬입니다. USER 입력 메시지는 'What is in this image?'라는 프롬프트와 함께 검은 강아지 사진이 인라인으로 포함되어 있으며, ASSISTANT 출력 메시지는 이를 나무 표면 위의 검은 래브라도 리트리버 강아지로 설명합니다." style="width:100%;" >}}
 
@@ -46,6 +52,7 @@ LLM 스팬에 이미지와 오디오를 첨부하여 음성 에이전트 및 이
 | ----------- | -------------- | ------------------- |
 | OpenAI chat 완료 | 입력 `input_audio` 콘텐츠 및 출력 오디오(모델의 오디오 대본 포함) | >= 4.12.0 |
 | OpenAI Realtime API | 턴별 입력 및 출력 오디오, 대본, 토큰 사용량 및 도구 호출 | >= 4.13.0 |
+| OpenAI Agents Realtime SDK | WebSocket 대화 및 SIP/WebRTC 통화 첨부에 대한 턴별 입력 및 출력 오디오, 대본, 토큰 사용량 및 도구 호출 | >= 4.19.0 |
 | Amazon Nova 2 Sonic(`aws-sdk-bedrock-runtime`) | 턴별 입력 및 출력 오디오, 대본, 토큰 사용량 및 도구 호출 | >= 4.17.0 |
 | ElevenLabs Agents(WebSocket) | 대화 입력 및 출력 오디오, 대본 및 클라이언트 도구 호출 | >= 4.17.0 |
 | LiteLLM | OpenAI 채팅 완료 형식을 통한 입력 및 출력 오디오 | >= 4.12.0 |
@@ -54,6 +61,8 @@ LLM 스팬에 이미지와 오디오를 첨부하여 음성 에이전트 및 이
 | Anthropic | 인라인 base64 인코딩 이미지 | >= 4.15.0 |
 
 Nova 2 Sonic 및 ElevenLabs에는 `ddtrace` 4.17 이상이 필요합니다. Nova 2 Sonic에는 Python 3.12+ 및 `aws-sdk-bedrock-runtime` 0.11.0+도 필요하며, ElevenLabs에는 `elevenlabs` 2.70.0+가 필요합니다.
+
+OpenAI Agents Realtime은 `openai-agents` 0.2.0 이상(SIP/WebRTC 통화 첨부의 경우 0.5.0 이상) 및 `websockets` 14.0 이상이 필요합니다. 통화 첨부에 대한 추가 오디오 검색을 비활성화하려면 `DD_OPENAI_REALTIME_SIDEBAND_AUDIO_RETRIEVAL_ENABLED=false`을 설정하세요.
 
 스트리밍된 채팅 완료(`stream=True`)의 오디오는 캡처되지 않습니다.
 
@@ -270,7 +279,7 @@ MIME 유형이 `image/png`, `image/jpeg`, `image/webp` 또는 `image/gif` 중 �
 - **파트별 크기.** Python의 자동 계측은 단일 인라인 미디어 파트를 4MiB로 제한합니다. 제한을 초과하면 통합 기능이 `[audio]` 또는 `[image omitted: too large]`와 같은 텍스트 마커를 기록하고 주변 메시지 텍스트와 모델 응답을 보존합니다.
 - **Sensitive Data Scanner.** 미디어 콘텐츠는 [Sensitive Data Scanner][5]에 의해 스캔되지 않습니다. 메시지 텍스트, 도구 인수 및 도구 결과는 평소와 같이 스캔됩니다.
 
-## 모범 사례 {#best-practices}
+## Best practices {#best-practices}
 
 - **형식화된 미디어 필드를 사용하세요.** 메시지의 `content`에 base64 문자열을 포함하는 대신 `image_parts` 및 `audio_parts`를 사용하여 미디어를 첨부하세요. 형식화된 필드만 트레이스 보기에서 렌더링됩니다.
 - **오디오와 함께 대본을 첨부하세요.** 오디오가 재생되기 전에도 스팬을 읽고, 검색하고, 평가자가 사용할 수 있도록 메시지 `content`를 턴 대본으로 설정하세요.

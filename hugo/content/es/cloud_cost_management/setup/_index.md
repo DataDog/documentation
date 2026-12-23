@@ -31,5 +31,6 @@ title: Configuración
   {{< nextlink href="/cloud_cost_management/setup/alibaba">}}<u>Alibaba Cloud</u>: Configure Cloud Cost Management para su factura de Alibaba Cloud. {{< /nextlink >}}
   {{< nextlink href="/cloud_cost_management/setup/saas_costs">}}<u>Costos de SaaS e IA</u>: Envíe datos de costos desde un proveedor de costos SaaS compatible a Datadog. {{< /nextlink >}}
   {{< nextlink href="/cloud_cost_management/setup/custom">}}<u>Costos personalizados</u>: Cargue cualquier fuente de datos de costos a Datadog. {{< /nextlink >}}
+  {{< nextlink href="/cloud_cost_management/setup/agent_cloud_cost_only_mode">}}<u>Agent en modo exclusivo de Cloud Cost</u>: Recopile datos de contenedores y servidores para la asignación de costos y las recomendaciones sin Infrastructure Monitoring. {{< /nextlink >}}
   {{< nextlink href="/cloud_cost_management/datadog_costs">}}<u>Costos de Datadog</u>: Visualice el gasto diario y las métricas de utilización de Datadog. {{< /nextlink >}}
  {{< /whatsnext >}}

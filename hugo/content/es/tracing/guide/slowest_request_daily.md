@@ -1,62 +1,62 @@
 ---
 further_reading:
 - link: /tracing/guide/alert_anomalies_p99_database/
-  tag: 3 minutos
-  text: Alerta sobre latencia p99 anómala de un servicio de base de datos
+  tag: 3 min
+  text: Alertar sobre la latencia p99 anómala de un servicio de base de datos
 - link: /tracing/guide/week_over_week_p50_comparison/
-  tag: 2 minutos
-  text: Compara la latencia de un servicio con la de la semana anterior
+  tag: 2 min
+  text: Comparar la latencia de un servicio con la semana anterior
 - link: /tracing/guide/apm_dashboard/
-  tag: 4 minutos
-  text: Crea un dashboard para rastrear y correlacionar métricas de APM
+  tag: 4 min
+  text: Crear un Dashboard para realizar un seguimiento y correlacionar métricas de
+    APM
 - link: /tracing/guide/
   tag: ''
   text: Todas las guías
-title: Depurar la traza (trace) más lenta en el endpoint más lento de un servicio
+title: Depurar la traza más lenta en el punto de conexión más lento de un servicio
   web
 ---
+_3 minutos para completar_
 
-_3 minutos para completarse_
+{{< img src="tracing/guide/slowest_request_daily/slowest_trace_1_cropped.mp4" video="true" alt="Identificar la traza más lenta y encontrar las métricas del servidor correspondientes" style="width:90%;">}}
 
-{{< img src="tracing/guide/slowest_request_daily/slowest_trace_1_cropped.mp4" video="true" alt="Identificar la traza más lenta y encontrar las métricas de host para ella" style="width:90%;">}}
+Con Datadog APM, puede investigar el rendimiento de sus puntos de conexión, identificar solicitudes lentas e investigar la causa raíz de los problemas de latencia. Este ejemplo muestra la [traza][1] más lenta del día para un punto de conexión de pago de comercio electrónico y cómo se ralentiza debido al alto uso de CPU.
 
-Con Datadog APM , puedes investigar el rendimiento de tus endpoints, identificar solicitudes lentas e investigar la causa raíz de los problemas de latencia. Este ejemplo muestra la [traza][1] más lenta del día para un endpoint de pago de comercio electrónico y cómo se ralentiza debido al alto uso de la CPU.
+1. **Abra el [Catalog][2]**.
 
-1. **Abre el [Software Catalog][2]**.
+    Esta página contiene una lista de todos los servicios que envían datos a Datadog. Tenga en cuenta que puede buscar palabras clave, filtrar por `env-tag` y establecer el intervalo de tiempo.
 
-   Esta página contiene una lista de todos los servicios que envían datos a Datadog. Ten en cuenta que puedes buscar palabras clave, filtrar por `env-tag` y establecer el marco temporal.
+2. **Busque un servicio web relevante y activo y abra la Service Page**.
 
-2. **Busca un servicio web relevante y activo y abra la Página de servicios**.
-
-   En este ejemplo se utiliza el servicio `web-store` porque es el servidor principal de la stack tecnológica y controla la mayoría de las llamadas a servicios de terceros.
+    El servicio `web-store` se utiliza en este ejemplo porque es el servidor principal en la pila tecnológica y controla la mayoría de las llamadas a servicios de terceros.
 
     {{< img src="tracing/guide/slowest_request_daily/slowest_trace_2_cropped.png" alt="Identificar la traza más lenta y encontrar el cuello de botella que la causa" style="width:90%;">}}
 
-   Además de información sobre el rendimiento, la latencia y la tasa de errores, la página de detalles del servicio contiene una lista de recursos (operaciones principales como endpoints de API, consultas de SQL y solicitudes web) identificados para el servicio.
+    In addition to throughput, latency, and error rate information, the service details page contains a list of Resources (major operations like API endpoints, SQL queries, and web requests) identified for the service.
 
-3. **Ordena la tabla de recursos por latencia p99** y haz clic en el recurso más lento.
-    **Nota**: Si no puedes ver una columna de latencia p99, puedes hacer clic en el icono de engranaje `Change Columns` y activar el conmutador para `p99`.
+3. **Ordene la tabla Resource por latencia p99** y haga clic en el recurso más lento.
+    **Nota**: Si no puede ver una columna de latencia p99, puede hacer clic en el icono de engranaje {{< ui >}}Change Columns{{< /ui >}} y activar el interruptor para `p99`.
 
-   La página [Recurso][4] contiene información muy clara de las métricas sobre este recurso, como el rendimiento, la latencia, la tasa de errores y un desglose del tiempo empleado en cada servicio de descarga desde el recurso. Además, contiene las [trazas][1] específicas que pasan por el recurso y una vista agregada de los [tramos][5] que componen estas trazas.
+    La página [Resource][4] contiene métricas de alto nivel sobre este recurso, como el rendimiento, la latencia, la tasa de errores y un desglose del tiempo dedicado a cada servicio descendente desde el recurso. Además, contiene las [trazas][1] específicas que pasan por el recurso y una vista agregada de los [tramos][5] que conforman estas trazas.
 
      {{< img src="tracing/guide/slowest_request_daily/slowest_trace_3_cropped.png" alt="Identificar la traza más lenta y encontrar el cuello de botella que la causa" style="width:90%;">}}
 
-4. Establece el filtro de tiempo en `1d One Day`. Desplázate hasta la tabla Traces (Trazas) y **ordénala por duración**, pasa el ratón por encima de la traza superior de la tabla y **haz clic en View Trace (Ver traza)**.
+4. Establezca el filtro de tiempo en `1d One Day`. Desplácese hacia abajo hasta la tabla de Traces y **ordénela por duración**, pase el cursor sobre la traza que aparece primero en la tabla y haga clic en {{< ui >}}View Trace{{< /ui >}}
 
-   Esta es la gráfica de llamas y la información asociada. Aquí puedes ver la duración de cada paso en la traza y si es errónea. Esto es útil para identificar componentes lentos y propensos a errores. Puedes ampliar la gráfica de llamas, desplazarte por ella y explorarla de forma natural. Debajo de la gráfica de llamas puedes ver los metadatos asociados, logs y la información de host.
+    Este es el gráfico de llama y la información asociada. Aquí puede ver la duración de cada paso de la traza y si presenta errores. Esto es útil para identificar componentes lentos y propensos a errores. El gráfico de llama se puede ampliar, desplazar y explorar de forma natural. Debajo del gráfico de llama puede ver los metadatos asociados, los registros y la información del servidor.
 
-   La gráfica de llamas es una forma excelente de identificar la parte precisa de tu stack que es errónea o latente. Los errores se resaltan en rojo y la duración se representa mediante la longitud horizontal del tramo, lo que significa que los tramos largos son los más lentos. Obtén más información sobre el uso de la gráfica de llamas en la [guía de la Vista de trazas][6].
+    El gráfico de llama es una excelente manera de identificar la parte precisa de su pila tecnológica que presenta errores o latencia. Los errores se marcan con resaltados rojos y la duración se representa mediante la longitud horizontal del tramo, lo que significa que los tramos largos son los más lentos. Obtenga más información sobre el uso del gráfico de llama en la [guía de Trace View][6].
 
-   Bajo la gráfica de llamas puedes ver todas las etiquetas (incluidas las [personalizadas][7]). Desde aquí también puedes ver los logs asociados (si [conectaste logs a tus trazas][8]), ver información a nivel de host como el uso de CPU y memoria.
+    Debajo del gráfico de llama puede ver todas las etiquetas (incluidas las [personalizadas][7]). Desde aquí también puede ver los registros asociados (si [conectó los registros a sus trazas][8]) y ver información a nivel del servidor, como el uso de CPU y memoria.
 
     {{< img src="tracing/guide/slowest_request_daily/slowest_trace_4_cropped.png" alt="Identificar la traza más lenta y encontrar el cuello de botella que la causa" style="width:90%;">}}
 
-5. **Haz clic en la pestaña de host**, observa el rendimiento de la CPU y de la memoria del host subyacente cuando se ejecutaba a solicitud.
-6. **Haz clic en Open Host Dashboard (Abrir dashboard de host)** para ver todos los datos relevantes sobre el host
+5. Haga clic en la pestaña {{< ui >}}Host{{< /ui >}} y observe el rendimiento de CPU y memoria del servidor subyacente mientras este recibía la solicitud.
+6. Haga clic en {{< ui >}}Open Host Dashboard{{< /ui >}} para ver todos los datos relevantes sobre el servidor
 
-Datadog APM se integra perfectamente con el resto de las métricas e información de Datadog, como métricas de infraestructura y logs. Mediante la gráfica de llamas, esta información está a tu disposición, así como cualquier [metadato personalizado][7] que envías con tus trazas.
+Datadog APM se integra perfectamente con las otras métricas e información de Datadog, como las métricas de infraestructura y los registros. Al usar el gráfico de llama, esta información está disponible para usted, al igual que todos los [metadatos personalizados][7] que envíe con sus trazas.
 
-## Leer más
+## Lecturas adicionales {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 

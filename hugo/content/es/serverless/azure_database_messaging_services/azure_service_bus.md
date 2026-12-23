@@ -3,15 +3,15 @@ title: Serverless Monitoring para Azure Service Bus
 ---
 ## Descripción general {#overview}
 
-Datadog APM utiliza **tramos inferidos** para recopilar trazas y métricas de traza desde Azure Service Bus. Estos tramos aparecen directamente en flame graph y en visualizaciones de cascada.
+Datadog APM utiliza **intervalos inferidos** para recopilar trazas y métricas de traza de Azure Service Bus. Estos intervalos aparecen directamente en las vistas de gráfico de llamas y de cascada.
 
-Para Python y Node.js, Datadog traza los productores de Service Bus y los consumidores de Azure Functions. .NET admite el trazado completo de productores y consumidores. El trazado distribuido de Service Bus no requiere configuración adicional más allá de la instrumentación existente para los usuarios de APM.
+Para Python y Node.js, Datadog rastrea los productores de Service Bus y los consumidores de Azure Functions. .NET admite el rastreo completo de productores y consumidores. El rastreo distribuido de Service Bus no requiere configuración adicional más allá de la instrumentación existente para los usuarios de APM.
 
-{{< img src="serverless/azure_database_messaging/azure_service_bus/azure_service_bus_service_map.png" alt="Mapa de servicio que muestra una solicitud fluyendo a través de Azure API Management hacia servicios de backend. Texto alternativo sugerido: traza distribuida de Datadog conectando solicitudes del frontend a través de Azure API Management a servicios .NET de backend." style="width:100%;">}}
+{{< img src="serverless/azure_database_messaging/azure_service_bus/azure_service_bus_service_map.png" alt="Mapa de servicios que muestra cómo una solicitud pasa por Azure API Management hacia los servicios de backend. Texto alternativo sugerido: Traza distribuida de Datadog que conecta las solicitudes de frontend con los servicios de backend de .NET a través de Azure API Management." style="width:100%;">}}
 
-## Entornos de ejecución compatibles {#supported-runtimes}
+## Entornos de ejecución admitidos {#supported-runtimes}
 
-| Entorno de ejecución | Versión mínima del trazador | Capa mínima de Lambda | SDK mínimo de Azure |
+| Entorno de ejecución | Versión mínima del rastreador | Capa de Lambda mínima | SDK de Azure mínimo |
 |---|---|---|---|
 | Python 3.8/3.9 (Productor + consumidor de Azure Functions) | dd-trace-py v3.10.0 | lambda-python v3.19.6 | azure-servicebus >= 7.14.2 |
 | Python 3.10+ (Productor + consumidor de Azure Functions) | dd-trace-py v3.10.0 | lambda-python v4.8.1 | azure-servicebus >= 7.14.2 |

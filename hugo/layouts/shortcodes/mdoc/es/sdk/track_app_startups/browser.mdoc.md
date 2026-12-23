@@ -1,0 +1,1 @@
+El seguimiento del inicio de la aplicación mide los tiempos de lanzamiento de aplicaciones móviles y no se aplica a las aplicaciones de Browser. Para medir qué tan rápido se cargan sus páginas web, consulte [Seguimiento de la latencia de UI](/real_user_monitoring/setup/enable_rum/track_ui_latency/?platform=browser).

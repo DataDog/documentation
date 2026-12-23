@@ -6,6 +6,8 @@
     "node": ">=24.0.0"
   },
   "scripts": {
+    "//postinstall": "Installs the repository's git hooks (see ../.githooks/install.sh). Hugo's postinstall runs the same script, so the hooks get installed whichever site you work on. Skips when .githooks/ is not checked out, as in sparse CI checkouts.",
+    "postinstall": "test ! -f ../.githooks/install.sh || sh ../.githooks/install.sh",
     "//deps": "Everything `astro dev` and `astro build` need in place before they run, chained explicitly because Yarn Berry ignores arbitrary pre* hooks. Every dev and build script starts with this or its :dev variant, so adding a prerequisite means editing one line rather than six. The Astro CI job runs `yarn build:preview` (DataDog/documentation-ci, ci-templates/base.yml), so CI picks these up too.",
     "deps": "yarn build:ask-ai && yarn fetch:spec && yarn fetch:examples",
     "//deps:dev": "The dev-server variant. Only difference is --best-effort, which downgrades an unreachable network to a warning so the dev server still starts; no build:* script may use it, or a build could ship API pages with missing code-example tabs.",

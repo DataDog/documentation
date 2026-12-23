@@ -4,9 +4,9 @@
 Claude Code PreToolUse hook that blocks git commits and pushes targeting master.
 
 Enforces the Critical Rules in AGENTS.md at the harness layer, before git runs.
-This supplements the .husky hooks rather than replacing them: because this hook
-runs before the git process starts, it also catches --no-verify and HUSKY=0,
-which bypass husky entirely.
+This supplements the .githooks hooks rather than replacing them: because this
+hook runs before the git process starts, it also catches --no-verify, which
+skips git hooks entirely, and HUSKY=0, a bypass from when the repo used husky.
 
 Reads a JSON payload on stdin with `tool_name` and `tool_input`. Exit code 2
 blocks the tool call and feeds stderr back to Claude; exit 0 allows it.
@@ -93,7 +93,7 @@ def current_branch_state(global_flags=()):
     """
     Return a description of the current HEAD if it is on master, else None.
 
-    Mirrors .husky/pre-commit, including the detached-HEAD case: when HEAD is
+    Mirrors .githooks/pre-commit, including the detached-HEAD case: when HEAD is
     detached, `git branch --show-current` returns an empty string, so a plain
     name comparison silently passes even when HEAD sits on master's tip.
     Compare SHAs to catch that.
@@ -402,8 +402,8 @@ def check_segment(segment):
 
     if assigns.get("HUSKY") == "0":
         return (
-            "HUSKY=0 disables the repository's git hooks.\n"
-            "AGENTS.md forbids bypassing the .husky hooks."
+            "HUSKY=0 is a git hook bypass.\n"
+            "AGENTS.md forbids bypassing the .githooks hooks."
         )
 
     subcommand, args, global_flags = find_subcommand(tokens[1:])
@@ -422,8 +422,8 @@ def check_segment(segment):
             )
         if "--no-verify" in args:
             return (
-                "--no-verify skips the .husky pre-push guards.\n"
-                "AGENTS.md forbids bypassing the .husky hooks."
+                "--no-verify skips the .githooks pre-push guards.\n"
+                "AGENTS.md forbids bypassing the .githooks hooks."
             )
         reason = push_targets_protected(args, global_flags=global_flags)
         if reason:
@@ -435,8 +435,8 @@ def check_segment(segment):
         # is harmless, so that check lives in the push branch above.)
         if "--no-verify" in args or "n" in short_flags:
             return (
-                "--no-verify skips the .husky pre-commit guards.\n"
-                "AGENTS.md forbids bypassing the .husky hooks."
+                "--no-verify skips the .githooks pre-commit guards.\n"
+                "AGENTS.md forbids bypassing the .githooks hooks."
             )
         state = current_branch_state(global_flags=global_flags)
         if state:

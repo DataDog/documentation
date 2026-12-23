@@ -225,17 +225,17 @@ If you don't see traces, clear any filter in the Traces Search field (sometimes 
 
 ### Examine a trace
 
-On the Traces page, click on a `POST /notes` trace, and you'll see a flame graph that shows how long each span took and what other spans occurred before a span completed. The bar at the top of the graph is the span you selected on the previous screen (in this case, the initial entry point into the notes application).
+On the Traces page, click on a `POST /notes` trace, and you'll see a flame chart that shows how long each span took and what other spans occurred before a span completed. The bar at the top of the graph is the span you selected on the previous screen (in this case, the initial entry point into the notes application).
 
 The width of a bar indicates how long it took to complete. A bar at a lower depth represents a span that completes during the lifetime of a bar at a higher depth.
 
-The flame graph for a `POST` trace looks something like this:
+The flame chart for a `POST` trace looks something like this:
 
-{{< img src="tracing/guide/tutorials/tutorial-java-host-post-flame.png" alt="A flame graph for a POST trace." style="width:100%;" >}}
+{{< img src="tracing/guide/tutorials/tutorial-java-host-post-flame.png" alt="A flame chart for a POST trace." style="width:100%;" >}}
 
 A `GET /notes` trace looks something like this:
 
-{{< img src="tracing/guide/tutorials/tutorial-java-host-get-flame.png" alt="A flame graph for a GET trace." style="width:100%;" >}}
+{{< img src="tracing/guide/tutorials/tutorial-java-host-get-flame.png" alt="A flame chart for a GET trace." style="width:100%;" >}}
 
 
 ### Tracing configuration
@@ -278,7 +278,7 @@ The following steps walk you through adding annotations to the code to trace som
    @Trace(operationName = "traceMethod2", resourceName = "NotesHelper.anotherProcess")
    ```
 
-4. You can also create a separate span for a specific code block in the application. Within the span, add service and resource name tags and error handling tags. These tags result in a flame graph showing the span and metrics in Datadog visualizations. Uncomment the lines that manually trace the private method:
+4. You can also create a separate span for a specific code block in the application. Within the span, add service and resource name tags and error handling tags. These tags result in a flame chart showing the span and metrics in Datadog visualizations. Uncomment the lines that manually trace the private method:
 
    ```java
            Tracer tracer = GlobalTracer.get();
@@ -341,9 +341,9 @@ The following steps walk you through adding annotations to the code to trace som
 {{< /tabs >}}
 
 6. Resend some HTTP requests, specifically some `GET` requests.
-7. On the Trace Explorer, click on one of the new `GET` requests, and see a flame graph like this:
+7. On the Trace Explorer, click on one of the new `GET` requests, and see a flame chart like this:
 
-   {{< img src="tracing/guide/tutorials/tutorial-java-host-custom-flame.png" alt="A flame graph for a GET trace with custom instrumentation." style="width:100%;" >}}
+   {{< img src="tracing/guide/tutorials/tutorial-java-host-custom-flame.png" alt="A flame chart for a GET trace with custom instrumentation." style="width:100%;" >}}
 
    Note the higher level of detail in the stack trace now that the `getAll` function has custom tracing.
 
@@ -406,7 +406,7 @@ sh ./scripts/gradle_instrumented_run.sh
 
 3. In the Trace Explorer, click this latest `notes` trace to see a distributed trace between the two services:
 
-   {{< img src="tracing/guide/tutorials/tutorial-java-host-distributed.png" alt="A flame graph for a distributed trace." style="width:100%;" >}}
+   {{< img src="tracing/guide/tutorials/tutorial-java-host-distributed.png" alt="A flame chart for a distributed trace." style="width:100%;" >}}
 
 Note that you didn't change anything in the `notes` application. Datadog automatically instruments both the `okHttp` library used to make the HTTP call from `notes` to `calendar`, and the Jetty library used to listen for HTTP requests in `notes` and `calendar`. This allows the trace information to be passed from one application to the other, capturing a distributed trace.
 

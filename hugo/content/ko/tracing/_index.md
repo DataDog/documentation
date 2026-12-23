@@ -72,7 +72,7 @@ Datadog APM에서 사용되는 용어에 대해 자세히 알아보려면 [APM �
 
 Datadog APM을 시작하는 가장 간단한 방법은 Single Step Instrumentation입니다. 이 접근 방식은 추가 구성 단계 없이 애플리케이션에서 한 단계로 Datadog Agent와 계측을 설치합니다. 자세한 내용은 [Single Step Instrumentation][27]을 참조하세요.
 
-더 많은 사용자 지정이 필요한 설정의 경우, Datadog은 Datadog SDK 및 Datadog UI의 [Dynamic Instrumentation][30]을 통해 사용자 지정 계측을 지원합니다. 자세한 내용은 [Application Instrumentation][2]을 참조하세요.
+더 많은 사용자 지정이 필요한 설정의 경우, Datadog은 Datadog SDK 및 Datadog UI의 [Dynamic Instrumentation][30]을 통해 사용자 지정 계측을 지원합니다. 자세한 내용은 [애플리케이션 계측][2]을 참조하세요.
 
 <div class="alert alert-info">Datadog APM을 처음 접하는 경우, <a href="https://docs.datadoghq.com/getting_started/tracing/">APM 시작하기</a>에서 Datadog으로 처음 트레이스를 전송하는 방법을 알아보세요.</div>
 
@@ -85,13 +85,13 @@ Datadog APM이 사용 사례를 지원하는 방법을 확인하세요.
 | 시스템을 통한 요청 흐름을 이해합니다. | [Trace Explorer][21]를 사용하여 분산 서비스 전반에 걸쳐 엔드투엔드 트레이스를 쿼리하고 시각화합니다. |
 | 개별 서비스의 서비스 상태 및 성능을 모니터링합니다. | [서비스][26] 및 [리소스 페이지][28]를 사용하여 성능 메트릭을 분석하고, 배포를 추적하고, 문제 있는 리소스를 식별하여 서비스 상태를 평가합니다. |
 | 트레이스를 DBM, RUM, 로그, Synthetics 및 프로필과 상호 연결합니다. | [APM 데이터를 다른 텔레메트리와 상호 연결][20]하여 데이터에 컨텍스트를 부여함으로써 더 종합적인 분석이 가능합니다. |
-| 데이터가 Datadog으로 이동하는 흐름을 제어합니다. | [수집 제어][6]를 사용하여 수집 구성 및 샘플링 속도를 서비스 및 리소스별로 조정합니다. [보존 필터][7]를 사용해 어느 스팬을 15일간 보존할지 선택하세요. |
+| 데이터가 Datadog으로 이동하는 흐름을 제어합니다. | [Ingestion Controls][6]를 사용하여 수집 구성 및 샘플링 속도를 서비스 및 리소스별로 조정합니다. [보존 필터][7]를 사용해 어느 스팬을 15일간 보존할지 선택하세요. |
 
 ### Trace Explorer {#trace-explorer}
 
 [Trace Explorer][21]를 사용하여 실시간으로 트레이스를 검색 및 분석할 수 있습니다. 성능 병목을 식별하고, 오류를 해결하고, 관련 로그 및 메트릭으로 피벗하여 어떤 문제든 전체적인 컨텍스트를 파악하세요.
 
-{{< img src="/tracing/trace_explorer/trace_explorer.png" alt="Trace Explorer 보기입니다." style="width:100%;" >}}
+{{< img src="/tracing/trace_explorer/trace_explorer.png" alt="Trace Explorer 조회 화면입니다." style="width:100%;" >}}
 
 ### 서비스 페이지 {#service-page}
 
@@ -101,19 +101,19 @@ Datadog APM이 사용 사례를 지원하는 방법을 확인하세요.
 
 ### 트레이스와 다른 텔레메트리 상호 연계 {#correlating-traces-with-other-telemetry}
 
-Datadog APM은 로그, Real User Monitoring(RUM), Synthetic 모니터링 등과 원활하게 통합됩니다.
+Datadog APM은 로그, Real User Monitoring(RUM), Synthetic Monitoring 등과 원활하게 통합됩니다.
 
-- [애플리케이션과 트레이스를 나란히 조회][9]하여 특정 요청, 서비스 또는 버전의 로그를 찾습니다.
+- [애플리케이션 로그와 트레이스를 나란히 조회][9]하여 특정 요청, 서비스 또는 버전의 로그를 찾습니다.
 - [RUM 세션을 백엔드 트레이스와 연결][10]하여 백엔드 성능이 사용자 경험에 어떤 영향을 미치는지 알아봅니다.
 - [Synthetic 테스트를 트레이스와 연결][11]하여 프런트엔드 및 백엔드 요청 전반의 문제를 해결합니다.
 
 {{< img src="tracing/index/ConnectLogsWithTraces.png" alt="로그 및 트레이스 연결" style="width:100%;">}}
 
-### 수집 제어 및 보존 필터 {#ingestion-controls-and-retention-filters}
+### Ingestion Controls 및 보존 필터 {#ingestion-controls-and-retention-filters}
 
 트레이스는 계측된 애플리케이션에서 시작하여 Datadog으로 흐릅니다.
 
-Datadog APM은 트레이스 데이터의 양과 보존을 관리하는 도구를 제공합니다. [수집 제어][6]를 사용하여 샘플링 속도를 조정하고, [보존 필터][7]로는 어느 스팬을 저장할지 제어하세요.
+Datadog APM은 트레이스 데이터의 양과 보존을 관리하는 도구를 제공합니다. [Ingestion Controls][6]를 사용하여 샘플링 속도를 조정하고, [보존 필터][7]로는 어느 스팬을 저장할지 제어하세요.
 
 {{< img src="/tracing/apm_lifecycle/apm_lifecycle_0.png" alt="Datadog APM을 통한 데이터 흐름입니다." style="width:100%;" >}}
 
@@ -134,7 +134,7 @@ Datadog APM은 트레이스 데이터의 양과 보존을 관리하는 도구를
 [7]: /ko/tracing/trace_pipeline/trace_retention/#retention-filters
 [8]: /ko/tracing/trace_pipeline/generate_metrics/
 [9]: /ko/tracing/other_telemetry/connect_logs_and_traces/
-[10]: /ko/real_user_monitoring/correlate_with_other_telemetry/apm
+[10]: /ko/real_user_monitoring/enrich_rum_data/track_frontend_to_backend_traces/
 [11]: /ko/synthetics/apm/
 [12]: /ko/tracing/trace_explorer/#live-search-for-15-minutes
 [13]: /ko/tracing/services/services_map/
