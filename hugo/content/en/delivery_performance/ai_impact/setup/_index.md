@@ -114,6 +114,8 @@ Pull request labels give direct attribution for any coding assistant, including 
 1. Enter one or more labels that your team uses to identify AI-assisted pull requests, and click {{< ui >}}Save{{< /ui >}}.
 
 Each rule applies to the whole pull request, so if any commits were written without AI assistance, they are classified as being AI-assisted. Label detection depends on consistent labeling by your team, which can be difficult to sustain across a large organization. Use it for a coding assistant with no Datadog integration, or for a single team that can maintain the practice.
+
+**Note**: PR label detection is not available for Azure DevOps repositories, because Azure DevOps does not send pull request labels to Datadog. For Azure DevOps, use [co-author signatures](#co-author-signatures), a [Datadog integration](#datadog-integrations), or the [Datadog public API](#datadog-public-api) instead.
 {{% /collapse-content %}} 
 
 {{% collapse-content title="Datadog public API" level="h4" id="datadog-public-api" %}}
