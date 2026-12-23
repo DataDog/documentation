@@ -128,7 +128,7 @@ If you change the time frame to the past week, the user first seen 10 days ago i
 
 **Note**: New users and returning users only include identified users, which are users your application identifies with `setUser()`. With Identity Resolution, total active users also includes anonymous users, so it can be higher than the sum of new users and returning users.
 
-If your organization has opted out of Identity Resolution, total active users only includes identified users. Average views per user still counts views from anonymous users, which can raise the average.
+If your organization has opted out of Identity Resolution, total active users only includes identified users. Average views per user still counts views from anonymous users, which can increase the average.
 
 ## Navigate the Product Analytics UI
 Each Product Analytics feature provides context about your users' journeys.
