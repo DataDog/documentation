@@ -16,9 +16,16 @@ further_reading:
 
 The Supply Chain Firewall (SCFW) CLI inspects package manager commands on developer machines and blocks malicious packages before they are installed.
 
+## Prerequisites
+
+- macOS or a common Linux distribution. Windows is not supported.
+- SCFW 4.0.0 or later.
+- A supported package manager version. See [Compatibility](/security/code_security/supply_chain_firewall/#compatibility).
+- (Optional) A Datadog API key and application key, for Datadog evaluation mode. Without them, SCFW runs in local evaluation mode.
+
 ## Quick start on a developer machine
 
-To protect a developer workstation, block your first malicious package in four steps:
+To set up SCFW on a developer machine:
 
 1. [Install the CLI](#install-the-cli).
 1. Run `scfw configure --alias-npm --alias-pip --alias-poetry` and restart your shell. To add Datadog credentials, see [Configure your environment](#configure-your-environment).
@@ -27,11 +34,7 @@ To protect a developer workstation, block your first malicious package in four s
 
 ## Install the CLI
 
-Install the SCFW CLI locally so package manager commands can be inspected before packages are installed.
-
-SCFW is distributed as a single Go binary with no runtime dependencies, and runs on macOS and common Linux distributions. Windows is not supported.
-
-You can install SCFW 4.0.0 and later with Go or with a GitHub release.
+SCFW is distributed as a single Go binary with no runtime dependencies. Install it with Go or from a GitHub release.
 
 ### Install with Go
 
@@ -41,7 +44,7 @@ Use `go install` if you have Go 1.26.5 or later and you want the fastest path to
 go install github.com/DataDog/supply-chain-firewall/v4/scfw@latest
 ```
 
-This installs the `scfw` binary to `$(go env GOPATH)/bin`. Add that directory to your `PATH` if it isn't already there.
+The command installs the `scfw` binary to `$(go env GOPATH)/bin`. Add that directory to your `PATH` if it is not already there.
 
 To confirm the installation, run `scfw --help`.
 
@@ -99,33 +102,30 @@ scfw configure \
     --alias-poetry
 ```
 
-The `--dd-*` options are optional. Without them, SCFW runs in [local evaluation mode](/security/code_security/supply_chain_firewall/#how-it-works). The example enables aliases for npm, pip, and poetry.
+The `--dd-*` options are optional. Without them, SCFW runs in [local evaluation mode](/security/code_security/supply_chain_firewall/#how-scfw-inspects-an-installation). The preceding example enables aliases for npm, pip, and poetry.
 
-The configuration command performs two steps:
+The configuration command does the following:
 
-- Stores your API and application keys securely in your system's keychain.
+- Stores your API and application keys securely in your system's keychain. You can also provide your credentials and site with the `DD_API_KEY`, `DD_APP_KEY`, and `DD_SITE` environment variables instead of flags. Environment variables take precedence over credentials stored in the keychain.
+- Adds SCFW's alias configuration to your shell's rc files (whichever of `.bashrc`, `.bash_profile`, `.zshrc`, and `.zprofile` already exist). SCFW manages a delimited block in these files and does not change anything else in them. Alias options are additive: aliases from an earlier run remain in place unless you pass the corresponding `--remove-alias-*` option.
 
-   <div class="alert alert-tip">You can provide your Datadog credentials and site with the <code>DD_API_KEY</code>, <code>DD_APP_KEY</code>, and <code>DD_SITE</code> environment variables instead of passing them as flags. Environment variables take precedence over credentials stored in the system keychain.</div>
+Restart your shell, or source the relevant rc file, for the aliases to take effect.
 
-- Adds SCFW's alias configuration to your shell's rc files (whichever of `.bashrc`, `.bash_profile`, `.zshrc`, and `.zprofile` already exist). Restart your shell, or source the relevant rc file, for the aliases to take effect.
-
-   <div class="alert alert-tip">Alias options are additive: aliases added by an earlier run remain in place unless you pass the corresponding <code>--remove-alias-*</code> option. The command manages a clearly delimited, SCFW-managed block in your shell rc files, and doesn't touch anything else in those files.</div>
-
-The configuration command accepts these options:
+The configuration command accepts the following options:
 
 | Option | Description |
 | --- | --- |
-| `--dd-api-key` | Datadog API key used for policy evaluation and reporting. |
-| `--dd-app-key` | Datadog application key used for policy evaluation and reporting. |
-| `--dd-site` | Datadog site parameter used for policy evaluation and reporting (default: `datadoghq.com`). |
-| `--alias-npm` | Add a shell alias to run all npm commands through SCFW. |
-| `--remove-alias-npm` | Remove the npm shell alias managed by SCFW. |
-| `--alias-pip` | Add shell aliases to run all pip/pip3 commands through SCFW. |
-| `--remove-alias-pip` | Remove the pip/pip3 shell aliases managed by SCFW. |
-| `--alias-poetry` | Add a shell alias to run all poetry commands through SCFW. |
-| `--remove-alias-poetry` | Remove the poetry shell alias managed by SCFW. |
-| `--scfw-home` | Directory SCFW can use as a local cache. |
-| `--remove` | Remove all SCFW-managed configuration. |
+| `--dd-api-key` | Sets the Datadog API key used for policy evaluation and reporting. |
+| `--dd-app-key` | Sets the Datadog application key used for policy evaluation and reporting. |
+| `--dd-site` | Sets the Datadog site used for policy evaluation and reporting. Default: `datadoghq.com`. |
+| `--alias-npm` | Adds a shell alias that runs all npm commands through SCFW. |
+| `--remove-alias-npm` | Removes the npm shell alias managed by SCFW. |
+| `--alias-pip` | Adds shell aliases that run all pip and pip3 commands through SCFW. |
+| `--remove-alias-pip` | Removes the pip and pip3 shell aliases managed by SCFW. |
+| `--alias-poetry` | Adds a shell alias that runs all Poetry commands through SCFW. |
+| `--remove-alias-poetry` | Removes the Poetry shell alias managed by SCFW. |
+| `--scfw-home` | Sets the directory SCFW uses as a local cache. |
+| `--remove` | Removes all SCFW-managed configuration. |
 
 To check whether your credentials and aliases are configured correctly, run:
 
@@ -144,35 +144,28 @@ scfw run -- npm install react
 scfw run -- pip install -r requirements.txt
 ```
 
-### Command options
+### Control how SCFW handles warnings
 
-The `scfw run` command supports these options:
+The `SCFW_ON_WARNING` environment variable has the same effect as the `--allow-on-warning` and `--block-on-warning` options, and takes precedence over them. Set it to `allow` or `block`. Use the environment variable to enforce a consistent policy across a CI environment without changing every invocation.
 
-| Option | Description |
-| --- | --- |
-| `--executable` | Package manager executable to use for running commands (default: environmentally determined). |
-| `--error-on-block` | Exits with a non-zero code when SCFW blocks a command. Useful for scripting and CI. |
-| `--allow-on-warning` | Non-interactively allows commands with only warning-level findings. |
-| `--block-on-warning` | Non-interactively blocks commands with only warning-level findings. |
-
-The `SCFW_ON_WARNING` environment variable (`allow` or `block`) has the same effect as `--allow-on-warning` or `--block-on-warning`, and takes precedence when set. An environment variable is useful for enforcing a consistent policy across a CI environment without changing every invocation. In non-interactive contexts with no terminal, SCFW can't prompt for confirmation, so it blocks warning-level results by default unless `--allow-on-warning`, `--block-on-warning`, or `SCFW_ON_WARNING` is set.
+In non-interactive contexts with no terminal, SCFW cannot prompt for confirmation, so it blocks warning-level results by default unless `--allow-on-warning`, `--block-on-warning`, or `SCFW_ON_WARNING` is set.
 
 For SCFW CLIs connected to Datadog, the organization policy setting `behaviours.non_interactive_block_on_warning` takes precedence over these options in non-interactive contexts. See the [Policy schema](/security/code_security/supply_chain_firewall/#policy-schema) section.
 
-## Troubleshoot
+### Command options
 
-| Symptom | Resolution |
-|---------|------------|
-| Package manager commands aren't inspected. | Run `scfw doctor` to check your credentials and aliases. Restart your shell, or source your shell profile, after running `scfw configure`. To inspect one command, prepend `scfw run --`. |
-| SCFW refuses to run an inspected subcommand. | Your package manager version is below the minimum in [Compatibility](/security/code_security/supply_chain_firewall/#compatibility). Upgrade the package manager. |
-| SCFW reports that it is verifying packages locally. | SCFW found no Datadog API and application keys. To use organization policies and the SCFW Explorer, run `scfw configure` with `--dd-api-key`, `--dd-app-key`, and `--dd-site`, or set `DD_API_KEY`, `DD_APP_KEY`, and `DD_SITE`. |
-| A command with warnings is blocked in CI or a script. | SCFW can't prompt without a terminal, so it blocks warning-level results by default. See [Command options](#command-options) and the `behaviours.non_interactive_block_on_warning` [policy field](/security/code_security/supply_chain_firewall/#policy-schema). |
-| Aliases stop applying inside a Python virtual environment. | Activating a virtual environment can shadow the aliases. Use `scfw run -- pip install ...`. |
-| A package SCFW blocked is one your team needs. | Review the outcome in the [SCFW Explorer](/security/code_security/supply_chain_firewall/#investigate-installation-outcomes), then add an allow rule to your [organization policy](/security/code_security/supply_chain_firewall/#organization-policies). |
+The `scfw run` command supports the following options:
+
+| Option | Description |
+| --- | --- |
+| `--executable` | Sets the package manager executable SCFW uses to run commands. Default: determined by your environment. |
+| `--error-on-block` | Exits with a non-zero code when SCFW blocks a command. Use this option in scripts and CI. |
+| `--allow-on-warning` | Allows commands that have only warning-level findings, without prompting. |
+| `--block-on-warning` | Blocks commands that have only warning-level findings, without prompting. |
 
 ## Upgrade SCFW
 
-To upgrade, install the latest version with the method you used originally: run the `go install` command again, or download the binary from the [latest GitHub release][2] and verify its checksum. Then run `scfw doctor` to confirm your configuration.
+To upgrade, install the latest version with the method you used originally: run the [`go install` command](#install-with-go) again, or [download the binary from the latest GitHub release](#install-with-a-github-release) and verify its checksum. Then run `scfw doctor` to confirm your configuration.
 
 ## Uninstall SCFW
 
@@ -185,6 +178,17 @@ scfw configure --remove
 ```
 
 Then remove the `scfw` binary, for example by deleting it from `/usr/local/bin`, or from `$(go env GOPATH)/bin` if you installed it with `go install`.
+
+## Troubleshoot
+
+| Symptom | Resolution |
+|---------|------------|
+| Package manager commands are not inspected. | Run `scfw doctor` to check your credentials and aliases. Restart your shell, or source your shell rc file, after running `scfw configure`. To inspect one command, prepend `scfw run --`. |
+| SCFW refuses to run an inspected subcommand. | Your package manager version is below the minimum in [Compatibility](/security/code_security/supply_chain_firewall/#compatibility). Upgrade the package manager. |
+| SCFW reports that it is verifying packages locally. | SCFW found no Datadog API and application keys. To use organization policies and the SCFW Explorer, run `scfw configure` with `--dd-api-key`, `--dd-app-key`, and `--dd-site`, or set `DD_API_KEY`, `DD_APP_KEY`, and `DD_SITE`. |
+| A command with warnings is blocked in CI or a script. | SCFW can't prompt without a terminal, so it blocks warning-level results by default. See [Control how SCFW handles warnings](#control-how-scfw-handles-warnings) and the `behaviours.non_interactive_block_on_warning` [policy field](/security/code_security/supply_chain_firewall/#policy-schema). |
+| Aliases stop applying inside a Python virtual environment. | Activating a virtual environment can shadow the aliases. Use `scfw run -- pip install ...`. |
+| A package SCFW blocked is one your team needs. | Review the outcome in the [SCFW Explorer](/security/code_security/supply_chain_firewall/#investigate-installation-outcomes), then add an allow rule to your [organization policy](/security/code_security/supply_chain_firewall/#organization-policies). |
 
 ## Further reading
 

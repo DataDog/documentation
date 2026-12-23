@@ -20,15 +20,21 @@ further_reading:
   text: "Block malicious packages across your organization with Supply Chain Firewall and Datadog Code Security"
 ---
 
-The [Supply Chain Firewall GitHub Action][5] installs Datadog's [Supply Chain Firewall][1] (SCFW) and configures it to inspect supported package manager commands in all subsequent steps of a job. When the action is active, SCFW inspects each supported package manager command before it runs.
+The [Supply Chain Firewall GitHub Action][5] installs Datadog's [Supply Chain Firewall][1] (SCFW) and configures it to inspect supported package manager commands in all subsequent steps of a job.
 
 ## Prerequisites
 
-- A Datadog API key and application key, stored as [GitHub encrypted secrets][2].
-- A Linux or macOS runner.
-- A package manager listed in the `package-managers` input: `npm`, `pip`, `poetry`, `uv`, `yarn`, `pnpm`, or `bun`.
+- A Datadog API key and application key, stored as [GitHub encrypted secrets][2]
+- A Linux or macOS runner
+- A package manager listed in the `package-managers` input: `npm`, `pip`, `poetry`, `uv`, `pnpm`, `yarn`, or `bun`
+- A supported package manager version. See [Compatibility](/security/code_security/supply_chain_firewall/#compatibility).
+- For `uv`, SCFW 4.2.0 or later. For `pnpm`, `yarn`, and `bun`, SCFW 4.2.1 or later. Set the `version` input accordingly.
+
+The action requires Datadog keys and doesn't support local evaluation mode.
 
 ## Usage
+
+<div class="alert alert-warning">The action writes environment variables to <code>GITHUB_ENV</code>, which are accessible to all subsequent steps in the job, including third-party actions that run after this one. Because you supply <code>dd-api-key</code> or <code>dd-app-key</code>, audit the actions that follow in your workflow.</div>
 
 Add the action to a job before the steps that install packages:
 
@@ -64,27 +70,17 @@ steps:
 
 To change this for your organization, set `behaviours.non_interactive_block_on_warning` in your [organization policy][4]. In CI, the organization policy takes precedence over `SCFW_ON_WARNING`.
 
-## How it works
-
-1. **Install**: The action downloads the SCFW binary for the runner's operating system and architecture from the SCFW GitHub release, and verifies it against the release's SHA-256 checksum manifest.
-
-1. **Wrap**: For each package manager in `package-managers`, the action writes a thin wrapper script to a temporary directory and prepends that directory to `PATH`. All subsequent steps that invoke those package managers are routed through SCFW.
-
-1. **Configure**: Environment variables such as `DD_API_KEY`, `DD_APP_KEY`, `DD_SITE`, and `SCFW_HOME` are written to `GITHUB_ENV` so they are available to subsequent steps.
-
-   <div class="alert alert-warning">Environment variables written to <code>GITHUB_ENV</code> are accessible to all subsequent steps in the job, including third-party actions that run after this one. If you supply <code>dd-api-key</code> or <code>dd-app-key</code>, audit the actions that follow in your workflow.</div>
-
 ## Inputs
 
 | Input | Description | Default |
 |-------|-------------|---------|
-| `version` | The SCFW release to install. Use `"latest"` or pin to a specific v4 or later release (for example, `"4.0.0"`). | `latest` |
+| `version` | The SCFW release to install. Use `"latest"`, or pin to a specific release, v4 or later (for example, `"4.0.0"`). | `latest` |
 | `package-managers` | Comma-separated list of package managers to inspect. Supported: `npm`, `pip`, `poetry`, `uv` (SCFW 4.2.0 or later), `pnpm`, `yarn`, and `bun` (SCFW 4.2.1 or later). | `npm,pip,poetry` |
 | `error-on-block` | Fail the workflow step with a non-zero exit code when an installation is blocked. | `true` |
-| `dd-api-key` | Datadog API key used for policy evaluation and reporting. Use `${{ secrets.DD_API_KEY }}`. | Required |
-| `dd-app-key` | Datadog application key used for policy evaluation and reporting. Use `${{ secrets.DD_APP_KEY }}`. | Required |
+| `dd-api-key` | Required. Datadog API key used for policy evaluation and reporting. Use `${{ secrets.DD_API_KEY }}`. | None |
+| `dd-app-key` | Required. Datadog application key used for policy evaluation and reporting. Use `${{ secrets.DD_APP_KEY }}`. | None |
 | `dd-site` | Your Datadog site ({{< region-param key="dd_site" code="true" >}}). | `datadoghq.com` |
-| `scfw-home` | Directory for SCFW's local cache. Point this at a cached directory to speed up verifier data fetches across runs. | Temporary directory |
+| `scfw-home` | Directory for SCFW's local cache. Point this at a cached directory to speed up data downloads across runs. | Temporary directory |
 | `debug` | When `"true"`, enables local SCFW debug logs. Debug logs can include API request and response bodies, so review workflow logs before sharing them. | `false` |
 
 ## Outputs
@@ -92,6 +88,14 @@ To change this for your organization, set `behaviours.non_interactive_block_on_w
 | Output | Description |
 |--------|-------------|
 | `scfw-version` | The installed version of Supply Chain Firewall. |
+
+## How it works
+
+1. **Install**: The action downloads the SCFW binary for the runner's operating system and architecture from the SCFW GitHub release, and verifies it against the release's SHA-256 checksum manifest.
+
+1. **Wrap**: For each package manager in `package-managers`, the action writes a thin wrapper script to a temporary directory and prepends that directory to `PATH`. All subsequent steps that invoke those package managers are routed through SCFW.
+
+1. **Configure**: Environment variables such as `DD_API_KEY`, `DD_APP_KEY`, `DD_SITE`, and `SCFW_HOME` are written to `GITHUB_ENV` so they are available to subsequent steps.
 
 ## Further reading
 
