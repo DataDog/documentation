@@ -11,6 +11,16 @@ further_reading:
   text: "Kubernetes Log Collection"
 ---
 
+## Configure the Agent Infrastructure Mode to None
+To configure the Datadog Agent for Log Collection only, you can set the [Infrastructure Mode][4] to `none`. This requires Datadog Agent versions v7.77 and newer.
+This is the recommended approach for hosts configured only for Log Management, APM, or Error Tracking.
+
+See [Configure Agent infrastructure mode][5] for instructions.
+
+
+## Disable Payloads
+For older Datadog Agent versions before v7.77, you can disable metrics and events payloads in order to use the Datadog Agent for Log Collection only.
+
 <div class="alert alert-warning">Disabling payloads stops all metric submission from the host, including APM runtime metrics and custom metrics. If this host also sends APM data, follow the guidance for your APM plan:
 <ul>
 <li><strong>APM purchased with Infrastructure Monitoring</strong>: Do not disable payloads. Infrastructure Monitoring is a prerequisite for APM.</li>
@@ -18,7 +28,7 @@ further_reading:
 </ul>
 If you are not sure which plan you have, do not disable payloads. Contact your account representative or <a href="mailto:success@datadoghq.com">success@datadoghq.com</a>.</div>
 
-To disable payloads, you must be running Agent v6.4+. This disables metric data submission (including Custom Metrics) so that hosts stop showing up in Datadog. Follow these steps:
+To disable payloads, you must be running Agent v6.4+. This disables metric data submission (including Custom Metrics) in order to stop Infrastructure monitoring. Follow these steps:
 
 {{< tabs >}}
 {{% tab "Host " %}}
@@ -104,3 +114,6 @@ datadog:
 ## Further reading
 
 {{< partial name="whats-next/whats-next.html" >}}
+
+[4]: /agent/configuration/infrastructure-modes/
+[5]: /agent/configuration/infrastructure-modes/#configure-agent-infrastructure-mode
