@@ -156,7 +156,7 @@ Under the hood, this feature is a built-in, hidden [incident notification rule][
 
 ## Slack commands
 
-Type `/dd` (or `/datadog`) in Slack to open the command modal, or type `/dd help` for a list of available commands. For incident commands, see [Slack Actions](/integrations/guide/slack-actions/#incidents).
+Type `/dd` (or `/datadog`) in Slack to open the command modal, or type `/dd help` for a list of available commands. For incident commands, see [Slack Actions][9].
 
 ### Action tray buttons
 
