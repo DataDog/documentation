@@ -132,3 +132,11 @@ entries:
       - UpdateSecurityAgentSituationalKnowledge
       - UpdateSecurityAgentSkill
     title: Graduate Bits Security Analyst org context endpoints out of preview
+  - change_type: added
+    date: '2026-12-22'
+    link: https://github.com/DataDog/documentation/pull/43316
+    operations:
+      - GetSecurityAgentDetectionRule
+      - ListSecurityAgentDetectionRules
+      - UpdateSecurityAgentDetectionRule
+    title: Add Bits Security Analyst detection rule endpoints

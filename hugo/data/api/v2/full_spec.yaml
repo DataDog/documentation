@@ -2601,6 +2601,40 @@ components:
       required: true
       schema:
         type: string
+    SecurityAgentDetectionRuleID:
+      description: |-
+        The ID of the detection rule, as the Detection Rules API returns it. A default rule's
+        `defaultRuleId`, when it differs from the rule's ID, returns `400`. An ID that matches no rule in the
+        list returns `404`.
+      example: xti-s5p-jrs
+      in: path
+      name: rule_id
+      required: true
+      schema:
+        type: string
+    SecurityAgentDetectionRulePageNumber:
+      description: Page number, starting at 1.
+      example: 1
+      in: query
+      name: page[number]
+      required: false
+      schema:
+        default: 1
+        format: int64
+        minimum: 1
+        type: integer
+    SecurityAgentDetectionRulePageSize:
+      description: Number of rules per page, at most 100. Larger values return `400`.
+      example: 100
+      in: query
+      name: page[size]
+      required: false
+      schema:
+        default: 100
+        format: int64
+        maximum: 100
+        minimum: 1
+        type: integer
     SecurityAgentInvestigationFields:
       description: |-
         Attributes to return, comma-separated. Defaults to every attribute except `verdict_reasoning`,
@@ -149551,6 +149585,156 @@ components:
         - SYSTEM
         - LIGHT
         - DARK
+    SecurityAgentDetectionRuleAttributes:
+      description: A detection rule's Bits Security Analyst setting.
+      properties:
+        eligible:
+          description: |-
+            Whether Bits Security Analyst can investigate the rule's signals. Only an eligible rule can be turned
+            on. Eligibility can change, for example when the rule is disabled.
+          example: true
+          readOnly: true
+          type: boolean
+        enabled:
+          description: |-
+            Whether Bits Security Analyst is turned on for the rule, as its toggle in the settings shows: `false`
+            when the toggle was never set.
+            Turning Bits Security Analyst off for the organization turns every rule off, and turning it on
+            turns on eligible rules of medium severity or higher.
+          example: true
+          type: boolean
+        name:
+          description: The name of the detection rule.
+          example: 1Password activity observed from Tor client IP
+          readOnly: true
+          type: string
+        severities:
+          description: |-
+            The distinct severities of the rule's cases, in the order of the cases. Known values: `critical`,
+            `high`, `medium`, `low`, `info`.
+          example:
+            - critical
+          items:
+            type: string
+          readOnly: true
+          type: array
+        sources:
+          description: The log sources the rule's metadata names. Empty when it names none.
+          example:
+            - 1password
+          items:
+            type: string
+          readOnly: true
+          type: array
+      required:
+        - enabled
+        - eligible
+        - name
+        - severities
+        - sources
+      type: object
+    SecurityAgentDetectionRuleData:
+      description: A detection rule's Bits Security Analyst setting.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/SecurityAgentDetectionRuleAttributes"
+        id:
+          description: The ID of the detection rule.
+          example: xti-s5p-jrs
+          type: string
+        type:
+          $ref: "#/components/schemas/SecurityAgentDetectionRuleType"
+      required:
+        - id
+        - type
+        - attributes
+      type: object
+    SecurityAgentDetectionRuleListMeta:
+      description: Metadata of a detection rule list.
+      properties:
+        page:
+          $ref: "#/components/schemas/SecurityAgentDetectionRuleListPage"
+      required:
+        - page
+      type: object
+    SecurityAgentDetectionRuleListPage:
+      description: Pagination of a detection rule list.
+      properties:
+        total_filtered_count:
+          description: The number of rules in the list.
+          example: 1
+          format: int64
+          type: integer
+      required:
+        - total_filtered_count
+      type: object
+    SecurityAgentDetectionRuleListResponse:
+      description: Response containing one page of detection rules.
+      properties:
+        data:
+          description: The rules on this page, sorted by ID.
+          items:
+            $ref: "#/components/schemas/SecurityAgentDetectionRuleData"
+          type: array
+        meta:
+          $ref: "#/components/schemas/SecurityAgentDetectionRuleListMeta"
+      required:
+        - data
+        - meta
+      type: object
+    SecurityAgentDetectionRuleResponse:
+      description: Response containing a detection rule's Bits Security Analyst setting.
+      properties:
+        data:
+          $ref: "#/components/schemas/SecurityAgentDetectionRuleData"
+      required:
+        - data
+      type: object
+    SecurityAgentDetectionRuleType:
+      default: security_agent_detection_rule
+      description: The type of the resource. Always `security_agent_detection_rule`.
+      enum:
+        - security_agent_detection_rule
+      example: security_agent_detection_rule
+      type: string
+      x-enum-varnames:
+        - SECURITY_AGENT_DETECTION_RULE
+    SecurityAgentDetectionRuleUpdateAttributes:
+      description: The new setting of a detection rule.
+      properties:
+        enabled:
+          description: |-
+            `true` turns Bits Security Analyst on for the rule; a rule that is not eligible returns `400`. `false`
+            turns it off, for any rule in the list.
+          example: true
+          type: boolean
+      required:
+        - enabled
+      type: object
+    SecurityAgentDetectionRuleUpdateData:
+      description: The new setting of a detection rule.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/SecurityAgentDetectionRuleUpdateAttributes"
+        id:
+          description: The ID of the detection rule. It must match the ID in the path, or the request returns `422`.
+          example: xti-s5p-jrs
+          type: string
+        type:
+          $ref: "#/components/schemas/SecurityAgentDetectionRuleType"
+      required:
+        - id
+        - type
+        - attributes
+      type: object
+    SecurityAgentDetectionRuleUpdateRequest:
+      description: Request to turn Bits Security Analyst on or off for a detection rule.
+      properties:
+        data:
+          $ref: "#/components/schemas/SecurityAgentDetectionRuleUpdateData"
+      required:
+        - data
+      type: object
     SecurityAgentGlobalKnowledgeAttributes:
       description: Attributes of the global knowledge, shown as General Org Context in Datadog.
       properties:
@@ -307824,6 +308008,220 @@ paths:
       x-unstable: |-
         **Note**: This endpoint is in preview and is subject to change.
         If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+  /api/v2/security_monitoring/security_agent/detection_rules:
+    get:
+      description: |-
+        List the detection rules shown in the Rules section of the Bits Security Analyst settings, with whether
+        each rule is eligible and whether Bits Security Analyst is turned on for it. The list holds the
+        organization's Cloud SIEM detection rules, and its Workload Protection rules where Bits Security Analyst
+        covers Workload Protection.
+      operationId: ListSecurityAgentDetectionRules
+      parameters:
+        - $ref: "#/components/parameters/SecurityAgentDetectionRulePageNumber"
+        - $ref: "#/components/parameters/SecurityAgentDetectionRulePageSize"
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  summary: One page of detection rules
+                  value:
+                    data:
+                      - attributes:
+                          eligible: true
+                          enabled: true
+                          name: 1Password activity observed from Tor client IP
+                          severities:
+                            - critical
+                          sources:
+                            - 1password
+                        id: xti-s5p-jrs
+                        type: security_agent_detection_rule
+                    meta:
+                      page:
+                        total_filtered_count: 1
+              schema:
+                $ref: "#/components/schemas/SecurityAgentDetectionRuleListResponse"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Forbidden
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - security_monitoring_signals_read
+            - security_monitoring_rules_read
+      summary: List Bits Security Analyst detection rules
+      tags:
+        - Bits Security Analyst
+      x-menu-order: 22
+      "x-permission":
+        operator: AND
+        permissions:
+          - security_monitoring_signals_read
+          - security_monitoring_rules_read
+  /api/v2/security_monitoring/security_agent/detection_rules/{rule_id}:
+    get:
+      description: |-
+        Get whether Bits Security Analyst is turned on for a detection rule, and whether the rule is eligible.
+      operationId: GetSecurityAgentDetectionRule
+      parameters:
+        - $ref: "#/components/parameters/SecurityAgentDetectionRuleID"
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  summary: A detection rule's Bits Security Analyst setting
+                  value:
+                    data:
+                      attributes:
+                        eligible: true
+                        enabled: true
+                        name: 1Password activity observed from Tor client IP
+                        severities:
+                          - critical
+                        sources:
+                          - 1password
+                      id: xti-s5p-jrs
+                      type: security_agent_detection_rule
+              schema:
+                $ref: "#/components/schemas/SecurityAgentDetectionRuleResponse"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - security_monitoring_signals_read
+            - security_monitoring_rules_read
+      summary: Get a Bits Security Analyst detection rule
+      tags:
+        - Bits Security Analyst
+      x-menu-order: 23
+      "x-permission":
+        operator: AND
+        permissions:
+          - security_monitoring_signals_read
+          - security_monitoring_rules_read
+    put:
+      description: |-
+        Turn Bits Security Analyst on or off for a detection rule, like the rule's toggle in the Rules section of
+        the Bits Security Analyst settings. The value sent is stored as the rule's toggle.
+      operationId: UpdateSecurityAgentDetectionRule
+      parameters:
+        - $ref: "#/components/parameters/SecurityAgentDetectionRuleID"
+      requestBody:
+        content:
+          application/json:
+            examples:
+              default:
+                value:
+                  data:
+                    attributes:
+                      enabled: true
+                    id: xti-s5p-jrs
+                    type: security_agent_detection_rule
+            schema:
+              $ref: "#/components/schemas/SecurityAgentDetectionRuleUpdateRequest"
+        description: The new setting.
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  summary: The saved setting
+                  value:
+                    data:
+                      attributes:
+                        eligible: true
+                        enabled: true
+                        name: 1Password activity observed from Tor client IP
+                        severities:
+                          - critical
+                        sources:
+                          - 1password
+                      id: xti-s5p-jrs
+                      type: security_agent_detection_rule
+              schema:
+                $ref: "#/components/schemas/SecurityAgentDetectionRuleResponse"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Unprocessable Entity
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - bits_security_analyst_config_write
+            - security_monitoring_rules_read
+      summary: Update a Bits Security Analyst detection rule
+      tags:
+        - Bits Security Analyst
+      x-menu-order: 24
+      "x-permission":
+        operator: AND
+        permissions:
+          - bits_security_analyst_config_write
+          - security_monitoring_rules_read
   /api/v2/security_monitoring/security_agent/global_knowledge:
     get:
       description: |-

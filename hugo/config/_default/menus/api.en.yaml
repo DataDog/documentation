@@ -11390,6 +11390,42 @@ menu:
           - GetSecurityAgentGlobalKnowledge
         unstable: []
         order: 10
+    - name: Update a Bits Security Analyst detection rule
+      url: /api/latest/bits-security-analyst/update-a-bits-security-analyst-detection-rule/
+      identifier: bits-security-analyst-update-a-bits-security-analyst-detection-rule
+      parent: bits-security-analyst
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - UpdateSecurityAgentDetectionRule
+        unstable: []
+        order: 24
+    - name: Get a Bits Security Analyst detection rule
+      url: /api/latest/bits-security-analyst/get-a-bits-security-analyst-detection-rule/
+      identifier: bits-security-analyst-get-a-bits-security-analyst-detection-rule
+      parent: bits-security-analyst
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetSecurityAgentDetectionRule
+        unstable: []
+        order: 23
+    - name: List Bits Security Analyst detection rules
+      url: /api/latest/bits-security-analyst/list-bits-security-analyst-detection-rules/
+      identifier: bits-security-analyst-list-bits-security-analyst-detection-rules
+      parent: bits-security-analyst
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListSecurityAgentDetectionRules
+        unstable: []
+        order: 22
     - name: CI Visibility GitHub Accounts
       url: /api/latest/ci-visibility-github-accounts/
       identifier: ci-visibility-github-accounts
