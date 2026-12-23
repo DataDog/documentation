@@ -633,7 +633,7 @@ menu:
       url: agent/fleet_automation/upgrade_sdks
       parent: agent_fleet_automation
       weight: 810
-    - name: OpenTelemetry 수집기
+    - name: OpenTelemetry Collector
       identifier: fleet_otel_collectors
       url: agent/fleet_automation/otel_collectors
       parent: agent_fleet_automation
@@ -1852,7 +1852,7 @@ menu:
       identifier: bits_security_analyst_knowledge_sources
       parent: bits_ai_bits_security_analyst
       weight: 1003
-    - name: 대응
+    - name: 응답
       url: bits_ai/bits_security_analyst/respond
       identifier: bits_security_analyst_respond
       parent: bits_ai_bits_security_analyst
@@ -2789,7 +2789,7 @@ menu:
       parent: change_tracking_change_types
       identifier: change_tracking_feature_flags
       weight: 101
-    - name: 관련 변경 사항을 통한 조사
+    - name: 관련 변경 사항을 활용한 조사
       url: change_tracking/investigate/
       parent: change_tracking
       identifier: change_tracking_investigate
@@ -5806,11 +5806,6 @@ menu:
       parent: dbm
       identifier: dbm_workbench
       weight: 7
-    - name: Database Monitoring PR 리뷰
-      url: database_monitoring/pr_reviews/
-      parent: dbm
-      identifier: dbm_pr_reviews
-      weight: 8
     - name: Role Observability
       url: database_monitoring/database_monitoring_role_observability/
       parent: dbm
@@ -6366,6 +6361,11 @@ menu:
       parent: gpu_monitoring_setup
       identifier: gpu_monitoring_dra
       weight: 101
+    - name: AMD GPU
+      url: gpu_monitoring/amd/
+      parent: gpu_monitoring_setup
+      identifier: gpu_monitoring_amd
+      weight: 102
     - name: 요약
       url: gpu_monitoring/summary/
       parent: gpu_monitoring
@@ -6453,7 +6453,7 @@ menu:
       parent: ai_gateway
       identifier: ai_gateway_access_control
       weight: 6
-    - name: 비용 및 사용량 제어
+    - name: 지출 및 사용량 제어
       url: ai_gateway/spend_controls/
       parent: ai_gateway
       identifier: ai_gateway_spend_controls
@@ -7150,7 +7150,7 @@ menu:
       parent: feature_flags_concepts
       identifier: feature_flags_concepts_flag_graphs
       weight: 310
-    - name: 플래그 평가 및 Experimentation 참여 거부
+    - name: 플래그 평가 및 Experimentation OptOut
       url: feature_flags/concepts/opt_out
       parent: feature_flags_concepts
       identifier: feature_flags_concepts_opt_out
@@ -8490,7 +8490,7 @@ menu:
       parent: cloudprem_operate
       identifier: cloudprem_operate_troubleshooting
       weight: 608
-    - name: 클러스터 이름 바꾸기
+    - name: 클러스터 이름 변경
       url: /byoc-logs/operate/rename_cluster
       parent: cloudprem_operate
       identifier: cloudprem_operate_rename_cluster
@@ -8500,12 +8500,12 @@ menu:
       parent: cloudprem
       identifier: cloudprem_guides
       weight: 10
-    - name: DDSQL로 로그 쿼리하기
+    - name: DDSQL을 사용한 로그 쿼리
       url: /byoc-logs/guides/query_logs_with_ddsql/
       parent: cloudprem_guides
       identifier: cloudprem_guides_ddsql
       weight: 1001
-    - name: Datadog MCP Server로 로그 쿼리하기
+    - name: Datadog MCP Server를 사용한 로그 쿼리
       url: /byoc-logs/guides/query_logs_with_mcp/
       parent: cloudprem_guides
       identifier: cloudprem_guides_mcp
@@ -10263,7 +10263,7 @@ menu:
       parent: rum_setup_enable
       identifier: rum_setup_enable_manage_data_collection
       weight: 102
-    - name: 오류 및 크래시 추적
+    - name: 오류 및 충돌 추적
       url: real_user_monitoring/setup/enable_rum/track_errors/
       parent: rum_setup_enable
       identifier: rum_setup_enable_track_errors
@@ -10353,12 +10353,12 @@ menu:
       parent: rum_setup_enrich_rum_data
       identifier: rum_setup_enrich_rum_data_track_navigation_across_web_views
       weight: 404
-    - name: 프론트엔드에서 백엔드까지의 트레이스 추적
+    - name: 프런트엔드에서 백엔드까지의 추적
       url: real_user_monitoring/enrich_rum_data/track_frontend_to_backend_traces/
       parent: rum_setup_enrich_rum_data
       identifier: rum_setup_enrich_rum_data_track_frontend_to_backend_traces
       weight: 405
-    - name: 프론트엔드 프로필 수집
+    - name: 프런트엔드 프로필 수집
       url: real_user_monitoring/enrich_rum_data/collect_frontend_profiles/
       parent: rum_setup_enrich_rum_data
       identifier: rum_setup_enrich_rum_data_collect_frontend_profiles
@@ -10463,7 +10463,7 @@ menu:
       parent: rum_investigate_problems_explore_retained_data
       identifier: rum_setup_investigate_problems_explore_retained_data_watchdog_insights
       weight: 108
-    - name: 오류 및 크래시 분류
+    - name: 오류 및 충돌 분류
       url: real_user_monitoring/investigate_problems/triage_errors_and_crashes/
       parent: rum_investigate_problems
       identifier: rum_investigate_problems_triage_errors_and_crashes
@@ -10578,7 +10578,7 @@ menu:
       parent: rum_administer_and_extend_rum_correlate_with_other_telemetry
       identifier: rum_administer_and_extend_rum_correlate_with_other_telemetry_llm
       weight: 101
-    - name: 프론트엔드 로그
+    - name: 프런트엔드 로그
       url: real_user_monitoring/administer_and_extend_rum/correlate_with_other_telemetry/logs
       parent: rum_administer_and_extend_rum_correlate_with_other_telemetry
       identifier: rum_administer_and_extend_rum_correlate_with_other_telemetry_logs
@@ -11037,11 +11037,16 @@ menu:
       parent: account_management_rbac
       identifier: account_management_rbac_mcp_access
       weight: 405
+    - name: 로그인 문제 해결
+      identifier: account_management_login_troubleshooting
+      url: account_management/login_troubleshooting/
+      parent: account_management
+      weight: 5
     - name: SAML기반 SSO
       url: account_management/saml/
       identifier: account_management_saml
       parent: account_management
-      weight: 4
+      weight: 6
     - name: SAML 구성
       url: account_management/saml/configuration/
       identifier: account_management_saml_configuration
@@ -11092,21 +11097,21 @@ menu:
       identifier: account_management_saml_safenet
       parent: account_management_saml
       weight: 410
-    - name: Troubleshooting
+    - name: SAML 문제 해결
       url: account_management/saml/troubleshooting/
-      identifier: account_management_samle_troubleshooting
+      identifier: account_management_saml_troubleshooting
       parent: account_management_saml
       weight: 411
     - name: 데이터 삭제
       identifier: account_management_delete_data
       url: account_management/delete_data/
       parent: account_management
-      weight: 5
+      weight: 7
     - name: SCIM
       url: account_management/scim/
       parent: account_management
       identifier: account_management_scim
-      weight: 6
+      weight: 8
     - name: Okta
       identifier: account_management_scim_okta
       url: account_management/scim/okta
@@ -11121,22 +11126,22 @@ menu:
       identifier: account_management_api_app_keys
       url: account_management/api-app-keys/
       parent: account_management
-      weight: 7
+      weight: 9
     - name: 개인 액세스 토큰
       identifier: account_management_personal_access_tokens
       url: account_management/personal-access-tokens/
       parent: account_management
-      weight: 8
+      weight: 10
     - name: 서비스 액세스 토큰
       identifier: account_management_service_access_tokens
       url: account_management/service-access-tokens/
       parent: account_management
-      weight: 9
+      weight: 11
     - name: 팀
       identifier: account_management_teams
       url: account_management/teams/
       parent: account_management
-      weight: 10
+      weight: 12
     - name: Team Management
       identifier: account_management_teams_management
       url: account_management/teams/manage/
@@ -11156,7 +11161,7 @@ menu:
       identifier: account_management_governance_console
       url: account_management/governance_console/
       parent: account_management
-      weight: 11
+      weight: 13
     - name: 제어
       identifier: account_management_governance_console_controls
       url: account_management/governance_console/controls
@@ -11176,12 +11181,12 @@ menu:
       identifier: account_management_mfa
       url: account_management/multi-factor_authentication/
       parent: account_management
-      weight: 12
+      weight: 14
     - name: Audit Trail
       url: account_management/audit_trail/
       parent: account_management
       identifier: account_management_audit_trail
-      weight: 13
+      weight: 15
     - name: 이벤트
       url: account_management/audit_trail/events/
       parent: account_management_audit_trail
@@ -11201,12 +11206,12 @@ menu:
       url: account_management/safety_center/
       parent: account_management
       identifier: safety_center
-      weight: 14
+      weight: 16
     - name: 플랜 및 사용량
       url: account_management/plan_and_usage/
       parent: account_management
       identifier: account_management_plan_and_usage
-      weight: 15
+      weight: 17
     - name: 청구 개요
       identifier: account_management_bill_overview
       url: account_management/plan_and_usage/bill_overview/
@@ -11246,7 +11251,7 @@ menu:
       identifier: account_management_billing
       url: account_management/billing/
       parent: account_management
-      weight: 16
+      weight: 18
     - name: 요금
       url: account_management/billing/pricing
       parent: account_management_billing
@@ -11371,7 +11376,7 @@ menu:
       identifier: account_management_multi_org_accounts
       url: account_management/multi_organization/
       parent: account_management
-      weight: 17
+      weight: 19
     - name: 조직 그룹
       identifier: account_management_organization_groups
       url: account_management/organization_groups/
@@ -11386,17 +11391,17 @@ menu:
       identifier: account_management_guides
       url: account_management/guide/
       parent: account_management
-      weight: 18
+      weight: 20
     - name: 워크로드 ID 페더레이션
       identifier: account_management_workload_identity_federation
       url: account_management/workload_identity_federation/
       parent: account_management
-      weight: 19
+      weight: 21
     - name: 사용자 지정 OAuth 클라이언트
       identifier: account_management_custom_oauth_clients
       url: account_management/custom_oauth_clients/
       parent: account_management
-      weight: 20
+      weight: 22
     - name: 장애 복구
       url: disaster_recovery/
       pre: disaster-recovery-wui

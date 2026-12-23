@@ -47,7 +47,7 @@ type: multi-code-lang
 
 ## Swift 테스트 SDK 설치 {#installing-the-swift-testing-sdk}
 
-테스트 프레임워크를 설치하는 방법은 세 가지가 있습니다.
+테스트 프레임워크를 설치하는 방법은 두 가지가 있습니다.
 
 {{< tabs >}}
 {{% tab "Swift Package Manager(SPM)" %}}
@@ -80,22 +80,6 @@ type: multi-code-lang
 
 
 [1]: https://github.com/DataDog/dd-sdk-swift-testing
-{{% /tab %}}
-{{% tab "CocoaPods" %}}
-
-1. `Podfile`의 테스트 타겟에 `DatadogSDKTesting` 종속성을 추가하세요.
-
-{{< code-block lang="ruby" >}}
-target 'MyApp' do
-  # ...
-
-  target 'MyAppTests' do
-    inherit! :search_paths
-    pod 'DatadogSDKTesting'
-  end
-end
-{{< /code-block >}}
-
 {{% /tab %}}
 {{% tab "프레임워크 연결" %}}
 
@@ -634,7 +618,7 @@ Xcode에서는 프로젝트 설정에 따라 Test Plan 또는 Test Scheme에서 
 {{% /tab %}}
 {{< /tabs >}}
 
-## 모범 사례 {#best-practices}
+## Best practices {#best-practices}
 
 테스팅 프레임워크와 Test Optimization을 최대한 활용하려면 다음 모범 사례를 따르세요.
 

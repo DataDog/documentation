@@ -252,6 +252,8 @@ Helm과 마찬가지로 Cluster Agent 러너는 리더를 선출해야 하며, �
 
 ## 러너 관리 {#manage-the-runner}
 
+Datadog Agent 7.86 이상에서는 Agent 구성에서 러너 자격 증명을 정의합니다. [Datadog Agent의 러너 자격 증명][9]을 참조하세요.
+
 ### 허용 목록 변경 {#change-the-allowlist}
 
 Datadog Agent에서 러너의 허용 목록을 편집하려면 다음 단계를 따르세요.
@@ -447,3 +449,4 @@ terraform apply -var="datadog_api_key=<YOUR_API_KEY>" -var="datadog_app_key=<YOU
 [6]: https://app.datadoghq.com/actions/action-catalog
 [7]: /ko/actions/private_actions/reference/
 [8]: /ko/actions/private_actions/enroll_runner/
+[9]: /ko/actions/connections/private_action_credentials/#runner-credentials-in-the-datadog-agent

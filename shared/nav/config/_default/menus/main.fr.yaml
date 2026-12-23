@@ -42,7 +42,7 @@ menu:
     - name: Log Management
       identifier: log_management_heading
       weight: 14000000
-    - name: BYOC
+    - name: Bring Your Own Cloud
       identifier: byoc_heading
       weight: 14500000
     - name: Administration
@@ -755,7 +755,7 @@ menu:
       identifier: otel_automatic_injection
       parent: otel-instrumentation
       weight: 299
-    - name: Utiliser votre propre opérateur OpenTelemetry
+    - name: Utilisez votre propre opérateur OpenTelemetry
       url: /opentelemetry/instrument/automatic_injection/manual_setup/
       identifier: otel_automatic_injection_manual_setup
       parent: otel_automatic_injection
@@ -925,7 +925,7 @@ menu:
       identifier: otel-setup-agent
       parent: otel_collect
       weight: 404
-    - name: "Endpoint OTLP de l'Agent"
+    - name: "endpoint OTLP de l'Agent"
       url: /opentelemetry/setup/otlp_ingest_in_the_agent
       identifier: otel-setup-otlp-ingest
       parent: otel-setup-agent
@@ -2789,7 +2789,7 @@ menu:
       parent: change_tracking_change_types
       identifier: change_tracking_feature_flags
       weight: 101
-    - name: "Analyser à l'aide des changements pertinents"
+    - name: "Enquêter à l'aide des changements pertinents"
       url: change_tracking/investigate/
       parent: change_tracking
       identifier: change_tracking_investigate
@@ -4301,7 +4301,7 @@ menu:
       parent: serverless_google
       weight: 301
       identifier: serverless_gcr_containers
-    - name: Jobs Cloud Run
+    - name: Tâches Cloud Run
       url: serverless/google_cloud_run/jobs
       parent: serverless_google
       weight: 302
@@ -4718,7 +4718,7 @@ menu:
       parent: cloud_cost
       identifier: cloud_cost_ai_costs
       weight: 5
-    - name: "Répartition d'AI Gateway"
+    - name: "Allocation d'AI Gateway"
       url: cloud_cost_management/ai_costs/ai_gateway_allocation
       parent: cloud_cost_ai_costs
       identifier: cloud_cost_ai_gateway_allocation
@@ -5806,11 +5806,6 @@ menu:
       parent: dbm
       identifier: dbm_workbench
       weight: 7
-    - name: Revues de PR de Database Monitoring
-      url: database_monitoring/pr_reviews/
-      parent: dbm
-      identifier: dbm_pr_reviews
-      weight: 8
     - name: Role Observability
       url: database_monitoring/database_monitoring_role_observability/
       parent: dbm
@@ -6366,6 +6361,11 @@ menu:
       parent: gpu_monitoring_setup
       identifier: gpu_monitoring_dra
       weight: 101
+    - name: GPU AMD
+      url: gpu_monitoring/amd/
+      parent: gpu_monitoring_setup
+      identifier: gpu_monitoring_amd
+      weight: 102
     - name: Summary
       url: gpu_monitoring/summary/
       parent: gpu_monitoring
@@ -6458,7 +6458,7 @@ menu:
       parent: ai_gateway
       identifier: ai_gateway_spend_controls
       weight: 7
-    - name: Sécurité et capture de données
+    - name: Security et capture de données
       url: ai_gateway/security/
       parent: ai_gateway
       identifier: ai_gateway_security
@@ -8807,7 +8807,7 @@ menu:
       parent: cloud_siem_triage_and_investigate
       identifier: cloud_siem_investigator
       weight: 305
-    - name: Grouper les signaux dans des cas
+    - name: Regrouper les signaux dans des dossiers
       url: security/cloud_siem/triage_and_investigate/signal_grouping
       parent: cloud_siem_triage_and_investigate
       identifier: cloud_siem_signal_grouping
@@ -9079,7 +9079,7 @@ menu:
       parent: csm
       identifier: csm_setup
       weight: 2
-    - name: Méthodes de couverture et de collecte de données
+    - name: Couverture et méthodes de collecte de données
       url: security/cloud_security_management/setup/coverage_data_collection_methods
       parent: csm_setup
       identifier: csm_setup_deployment_types
@@ -9501,7 +9501,7 @@ menu:
       identifier: ai_guard_middleware
       parent: ai_guard
       weight: 5
-    - name: Trier et examiner les signaux
+    - name: Effectuer le triage et examiner les signaux
       url: /security/ai_guard/signals/
       identifier: ai_guard_signals
       parent: ai_guard
@@ -9955,7 +9955,7 @@ menu:
       parent: synthetics_private_location
       identifier: synthetics_private_location_monitoring
       weight: 7043
-    - name: Security réseau
+    - name: Network Security
       url: synthetics/platform/private_locations/network_security
       parent: synthetics_private_location
       identifier: synthetics_private_location_network_security
@@ -10228,12 +10228,12 @@ menu:
       identifier: rum
       parent: digital_experience_heading
       weight: 30000
-    - name: Termes et concepts RUM
+    - name: Termes et concepts du RUM
       url: real_user_monitoring/rum_terms_and_concepts/
       parent: rum
       identifier: rum_terms_and_concepts
       weight: 1
-    - name: Configurer RUM
+    - name: Configurer le RUM
       url: real_user_monitoring/setup/
       parent: rum
       identifier: rum_setup
@@ -10243,7 +10243,7 @@ menu:
       parent: rum_setup
       identifier: rum_setup_create_application
       weight: 201
-    - name: Installer le kit de développement logiciel Datadog
+    - name: Installer le SDK Datadog
       url: real_user_monitoring/setup/install/
       parent: rum_setup
       identifier: rum_setup_install
@@ -10393,7 +10393,7 @@ menu:
       parent: rum_setup_measure_health_with_metrics
       identifier: rum_setup_measure_health_with_metrics_create_custom_metrics
       weight: 502
-    - name: Conserver et récupérer les sessions importantes
+    - name: Conserver et récupérer des sessions importantes
       url: real_user_monitoring/retain_and_recover_valuable_sessions/
       parent: rum
       identifier: rum_retain_and_recover_valuable_sessions
@@ -10433,7 +10433,7 @@ menu:
       parent: rum_investigate_problems_explore_retained_data
       identifier: rum_setup_investigate_problems_explore_retained_data_search_syntax
       weight: 102
-    - name: Grouper les événements RUM
+    - name: Regrouper les événements RUM
       url: real_user_monitoring/investigate_problems/explore_retained_data/group/
       parent: rum_investigate_problems_explore_retained_data
       identifier: rum_setup_investigate_problems_explore_retained_data_group
@@ -10453,7 +10453,7 @@ menu:
       parent: rum_investigate_problems_explore_retained_data
       identifier: rum_setup_investigate_problems_explore_retained_data_saved_views
       weight: 106
-    - name: Exporter les événements et les graphiques RUM
+    - name: Exporter les événements et graphiques RUM
       url: real_user_monitoring/investigate_problems/explore_retained_data/export/
       parent: rum_investigate_problems_explore_retained_data
       identifier: rum_setup_investigate_problems_explore_retained_data_export
@@ -10463,7 +10463,7 @@ menu:
       parent: rum_investigate_problems_explore_retained_data
       identifier: rum_setup_investigate_problems_explore_retained_data_watchdog_insights
       weight: 108
-    - name: Effectuer le triage des erreurs et des plantages
+    - name: Évaluer et prioriser les erreurs et les plantages
       url: real_user_monitoring/investigate_problems/triage_errors_and_crashes/
       parent: rum_investigate_problems
       identifier: rum_investigate_problems_triage_errors_and_crashes
@@ -10523,7 +10523,7 @@ menu:
       parent: rum
       identifier: rum_track_critical_operations
       weight: 8
-    - name: Administrer et étendre RUM
+    - name: Administrer et étendre le RUM
       identifier: rum_administer_and_extend_rum
       url: real_user_monitoring/administer_and_extend_rum/
       parent: rum
@@ -11037,11 +11037,16 @@ menu:
       parent: account_management_rbac
       identifier: account_management_rbac_mcp_access
       weight: 405
+    - name: Dépannage de connexion
+      identifier: account_management_login_troubleshooting
+      url: account_management/login_troubleshooting/
+      parent: account_management
+      weight: 5
     - name: Authentification unique avec SAML
       url: account_management/saml/
       identifier: account_management_saml
       parent: account_management
-      weight: 4
+      weight: 6
     - name: Configurer SAML
       url: account_management/saml/configuration/
       identifier: account_management_saml_configuration
@@ -11092,21 +11097,21 @@ menu:
       identifier: account_management_saml_safenet
       parent: account_management_saml
       weight: 410
-    - name: Dépannage
+    - name: Dépannage SAML
       url: account_management/saml/troubleshooting/
-      identifier: account_management_samle_troubleshooting
+      identifier: account_management_saml_troubleshooting
       parent: account_management_saml
       weight: 411
     - name: Supprimer des données
       identifier: account_management_delete_data
       url: account_management/delete_data/
       parent: account_management
-      weight: 5
+      weight: 7
     - name: SCIM
       url: account_management/scim/
       parent: account_management
       identifier: account_management_scim
-      weight: 6
+      weight: 8
     - name: Okta
       identifier: account_management_scim_okta
       url: account_management/scim/okta
@@ -11121,22 +11126,22 @@ menu:
       identifier: account_management_api_app_keys
       url: account_management/api-app-keys/
       parent: account_management
-      weight: 7
+      weight: 9
     - name: "Jetons d'accès personnels"
       identifier: account_management_personal_access_tokens
       url: account_management/personal-access-tokens/
       parent: account_management
-      weight: 8
+      weight: 10
     - name: "Les Jetons d'accès de service"
       identifier: account_management_service_access_tokens
       url: account_management/service-access-tokens/
       parent: account_management
-      weight: 9
+      weight: 11
     - name: Teams
       identifier: account_management_teams
       url: account_management/teams/
       parent: account_management
-      weight: 10
+      weight: 12
     - name: "Gestion d'équipe"
       identifier: account_management_teams_management
       url: account_management/teams/manage/
@@ -11156,7 +11161,7 @@ menu:
       identifier: account_management_governance_console
       url: account_management/governance_console/
       parent: account_management
-      weight: 11
+      weight: 13
     - name: Contrôles
       identifier: account_management_governance_console_controls
       url: account_management/governance_console/controls
@@ -11176,12 +11181,12 @@ menu:
       identifier: account_management_mfa
       url: account_management/multi-factor_authentication/
       parent: account_management
-      weight: 12
+      weight: 14
     - name: Audit Trail
       url: account_management/audit_trail/
       parent: account_management
       identifier: account_management_audit_trail
-      weight: 13
+      weight: 15
     - name: Events
       url: account_management/audit_trail/events/
       parent: account_management_audit_trail
@@ -11201,12 +11206,12 @@ menu:
       url: account_management/safety_center/
       parent: account_management
       identifier: safety_center
-      weight: 14
+      weight: 16
     - name: Plan &amp; utilisation
       url: account_management/plan_and_usage/
       parent: account_management
       identifier: account_management_plan_and_usage
-      weight: 15
+      weight: 17
     - name: Aperçu de la facturation
       identifier: account_management_bill_overview
       url: account_management/plan_and_usage/bill_overview/
@@ -11246,7 +11251,7 @@ menu:
       identifier: account_management_billing
       url: account_management/billing/
       parent: account_management
-      weight: 16
+      weight: 18
     - name: Tarification
       url: account_management/billing/pricing
       parent: account_management_billing
@@ -11371,7 +11376,7 @@ menu:
       identifier: account_management_multi_org_accounts
       url: account_management/multi_organization/
       parent: account_management
-      weight: 17
+      weight: 19
     - name: "Groupes d'organisation"
       identifier: account_management_organization_groups
       url: account_management/organization_groups/
@@ -11386,17 +11391,17 @@ menu:
       identifier: account_management_guides
       url: account_management/guide/
       parent: account_management
-      weight: 18
+      weight: 20
     - name: "Fédération d'identités de charges de travail"
       identifier: account_management_workload_identity_federation
       url: account_management/workload_identity_federation/
       parent: account_management
-      weight: 19
+      weight: 21
     - name: Clients OAuth personnalisés
       identifier: account_management_custom_oauth_clients
       url: account_management/custom_oauth_clients/
       parent: account_management
-      weight: 20
+      weight: 22
     - name: Reprise après sinistre
       url: disaster_recovery/
       pre: disaster-recovery-wui
