@@ -11,22 +11,22 @@ further_reading:
 Slack actions are available in any Slack workspace with the Datadog App installed. Type `/dd` in the workspace to open an action tray listing all available actions. Alternatively, type the full command directly.
 
 ## Incidents
-Use the following commands for incidents navigation. All commands can use `/dd inc` as an alias for `/dd incident`. For more details, see [Integrate Slack with Datadog Incident Management][2].
+You can declare, test, or list incidents from any channel. To manage a specific incident, run its commands in the incident channel. Use `/dd inc` as an alias for `/dd incident`. For details on action tray buttons and how to customize them, see [Integrate Slack with Datadog Incident Management][2].
 
 | Command | Description|
 | ------------------ | ---------- |
 | `/dd inc` or `/dd incident` | Declare an incident.|
-| `/dd inc test` | Declare a test incident.|
+| `/dd inc test` | Declare a test incident if test incidents are enabled for the incident type. |
 | `/dd inc update` or `/dd inc edit`| Update the incident's title, state, severity, and attributes.|
-| `/dd inc responders`| Manage the incident's response team.|
+| `/dd inc responders`| Add responders and assign response roles. |
 | `/dd inc investigate` | Trigger Bits Investigation. |
-| `/dd inc summary` | Generate the incident's summary with AI. Not available in Gov and Gov2 regions.|
+| `/dd inc summary` | Generate an AI summary of the incident that only you can see. This command is unavailable on US1-FED and US2-FED. |
 | `/dd inc notify` | Notify @-handles about the incident. |
-| `/dd inc list` | List open incidents.|
-| `/dd inc private`| Archive the current channel, create a private channel, and add all existing responders.|
+| `/dd inc list` | List active and stable incidents. |
+| `/dd inc private`| Archive the current channel, create a private channel, and add all existing responders. Requires private incidents to be enabled. |
 | `/dd inc public` | Make the incident and its timeline visible to anyone with incident-read permissions. |
 | `/dd followup` | Create a new follow-up.|
-| `/dd followup list`  | List Incident Follow-ups.|
+| `/dd followup list`  | View and manage existing incident follow-ups. |
 | `/dd task` | Create an incident task.|
 | `/dd task list` | List incident tasks.|
 | `/dd shortcuts` | View Incident Actions.|
@@ -88,7 +88,7 @@ Use the following commands for [account management][7].
 
 
 [1]: /integrations/slack/?tab=datadogforslack
-[2]: /incident_response/incident_management/setup_and_configuration/integrations/slack/#slack-commands
+[2]: /incident_response/incident_management/setup_and_configuration/integrations/slack/#action-tray-buttons
 [3]: /incident_response/on-call/pages/#through-slack
 [4]: /monitors/notify/#notification-recipients
 [5]: /dashboards/

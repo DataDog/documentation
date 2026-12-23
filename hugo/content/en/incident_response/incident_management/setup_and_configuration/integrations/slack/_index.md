@@ -156,49 +156,7 @@ Under the hood, this feature is a built-in, hidden [incident notification rule][
 
 ## Slack commands
 
-You can view the full list of available Slack commands at any time by typing `/datadog` (or `/dd`) in Slack to open the command modal to browse and execute any Datadog actions, or `/dd help` to view those options as a list instead. To open the action tray for common incident management actions, type `/dd shortcuts`.
-
-Across the following commands, you can use `inc` as shorthand for `incident`.
-
-### Global commands (run anywhere)
-
-| Command | Description |
-| ------- | ----------- |
-| `/datadog incident` | Declare a new incident. |
-| `/datadog incident test` | Declare a new test incident (if test incidents are enabled for the incident type). |
-| `/datadog incident list` | List all open (active and stable) incidents. |
-
-### Incident channel commands
-
-{{< site-region region="us,us3,us5,eu,ap1,ap2,uk1" >}}
-| Command | Description |
-| ------- | ----------- |
-| `/datadog` | Open the command modal to view all available Datadog actions. |
-| `/datadog shortcuts` | Open the incident action tray to perform common actions. |
-| `/datadog help` | Show an ephemeral message listing all available Slack commands. |
-| `/datadog incident update` | Update an attribute for the incident, such as status or severity. |
-| `/datadog incident notify` | Notify `@`-handles about the incident. |
-| `/datadog incident private` | Make the incident private (if private incidents are enabled). |
-| `/datadog incident public` | Make the incident public. |
-| `/datadog incident responders` | Manage the incident's response team (add responders and assign response roles). |
-| `/datadog followup` | Create a follow-up for the incident. |
-| `/datadog followup list` | View and manage existing follow-ups for the incident. |
-| `/datadog incident summary` | Get an AI-generated summary of the incident that is visible only to you. |
-{{< /site-region >}}
-{{< site-region region="gov,gov2" >}}
-| Command | Description |
-| ------- | ----------- |
-| `/datadog` | Open the command modal to view all available Datadog actions. |
-| `/datadog shortcuts` | Open the incident action tray to perform common actions. |
-| `/datadog help` | Show an ephemeral message listing all available Slack commands. |
-| `/datadog incident update` | Update an attribute for the incident, such as status or severity. |
-| `/datadog incident notify` | Notify `@`-handles about the incident. |
-| `/datadog incident private` | Make the incident private (if private incidents are enabled). |
-| `/datadog incident public` | Make the incident public. |
-| `/datadog incident responders` | Manage the incident's response team (add responders and assign response roles). |
-| `/datadog followup` | Create a follow-up for the incident. |
-| `/datadog followup list` | View and manage existing follow-ups for the incident. |
-{{< /site-region >}}
+Type `/dd` (or `/datadog`) in Slack to open the command modal, or type `/dd help` for a list of available commands. For incident commands, see [Slack Actions](/integrations/guide/slack-actions/#incidents).
 
 ### Action tray buttons
 
