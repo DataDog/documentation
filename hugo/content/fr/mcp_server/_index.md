@@ -18,6 +18,12 @@ further_reading:
 - link: mcp_server/tools
   tag: Documentation
   text: Outils de Datadog MCP Server
+- link: mcp_server/code_execution
+  tag: Documentation
+  text: Exécution de code avec le serveur MCP
+- link: account_management/rbac/mcp_access
+  tag: Documentation
+  text: Access Control pour MCP
 - link: bits_ai/
   tag: Documentation
   text: Présentation de Bits AI
@@ -51,7 +57,6 @@ Le [Code Security MCP Server](/security/code_security/dev_tool_int/mcp_server/) 
 {{< card-grid card_width="100px" >}}
   {{< image-card href="/mcp_server/setup/?tab=cursor" src="integrations_logos/cursor_avatar.svg" alt="Cursor" tooltip="Cursor" >}}
   {{< image-card href="/mcp_server/setup/?tab=claudecode" src="integrations_logos/claude-code_avatar.svg" alt="Claude Code" tooltip="Claude Code" >}}
-  {{< image-card href="/mcp_server/setup/?tab=geminicli" src="integrations_logos/google-gemini_avatar.svg" alt="Gemini CLI" tooltip="Gemini CLI" >}}
   {{< image-card href="/mcp_server/setup/?tab=vscode" src="integrations_logos/vscode_avatar.svg" alt="VS Code" tooltip="VS Code" >}}
   {{< image-card href="/mcp_server/setup/?tab=warp" src="integrations_logos/warp_avatar.png" alt="Warp" tooltip="Warp" >}}
   {{< image-card href="/mcp_server/setup/?tab=devin" src="integrations_logos/devin.png" alt="Devin" tooltip="Devin" >}}
@@ -61,8 +66,11 @@ Le [Code Security MCP Server](/security/code_security/dev_tool_int/mcp_server/) 
   {{< image-card href="/mcp_server/setup/?tab=claude" src="integrations_logos/claude_app.png" alt="Claude Desktop" tooltip="Claude Desktop" >}}
   {{< image-card href="/mcp_server/setup/?tab=goose" src="integrations_logos/goose.svg" alt="Goose" tooltip="Goose" >}}
   {{< image-card href="/mcp_server/setup/?tab=opencode" src="integrations_logos/opencode.svg" alt="OpenCode" tooltip="OpenCode" >}}
+  {{< image-card href="/mcp_server/setup/?tab=pi" src="integrations_logos/pi.svg" alt="Pi" tooltip="Pi" >}}
   {{< image-card href="/mcp_server/setup/?tab=copilotcli" src="integrations_logos/github-copilot_avatar.svg" alt="GitHub Copilot" tooltip="GitHub Copilot" >}}
   {{< image-card href="/mcp_server/setup/?tab=kiro" src="integrations_logos/kiro.svg" alt="Kiro" tooltip="Kiro" >}}
+  {{< image-card href="/mcp_server/setup/?tab=grokbuild" src="integrations_logos/grok.png" alt="Grok Build" tooltip="Grok Build" >}}
+  {{< image-card href="/mcp_server/setup/?tab=antigravity" src="integrations_logos/antigravity.svg" alt="Antigravity" tooltip="Antigravity" >}}
   {{< image-card href="/mcp_server/setup/?tab=other" src="icons/developers.png" alt="Agent personnalisé" tooltip="Agent personnalisé" >}}
 {{< /card-grid >}}
 
@@ -89,7 +97,7 @@ La plupart des outils du serveur MCP, tels que `search_datadog_logs`, interrogen
 
 ### Restreindre les données auxquelles le Datadog MCP Server peut accéder {#restrict-which-data-the-datadog-mcp-server-can-access}
 
-Le serveur MCP transmet les propres identifiants de l'utilisateur authentifié aux API Datadog. Vos contrôles d'accès existants s'appliquent exactement comme ils le font pour un accès direct via l'API ou l'interface utilisateur. Le serveur MCP ne peut pas accorder à un utilisateur un accès au-delà de ce que cet utilisateur possède déjà. Il ne peut pas atteindre des ressources qui ne sont pas visibles par cet utilisateur dans l'interface utilisateur Datadog.
+Le serveur MCP transmet les propres identifiants de l'appelant aux API Datadog : ceux de l'utilisateur connecté, ou ceux d'un compte de service lorsque la connexion utilise un Service Access Token. Vos contrôles d'accès existants s'appliquent exactement comme ils le font pour un accès direct via l'API ou l'interface utilisateur. Le serveur MCP ne peut pas accorder d'accès au-delà de ce que cet utilisateur ou ce compte de service possède déjà. Il ne peut pas accéder aux ressources qui ne sont pas visibles pour cet utilisateur ou ce compte de service dans l'interface utilisateur Datadog.
 
 Étant donné que votre client IA contrôle ce qu'il envoie à son fournisseur de modèle, limiter ce qu'un fournisseur peut recevoir signifie limiter ce que le serveur MCP renvoie. Pour définir le périmètre des données qu'un utilisateur du serveur MCP peut récupérer, utilisez :
 
@@ -99,13 +107,13 @@ Le serveur MCP transmet les propres identifiants de l'utilisateur authentifié a
 
 Les opérations d'écriture nécessitent l'autorisation correspondante, telle que `monitors_write`, et le serveur MCP la vérifie à chaque appel d'outil. L'appel d'un utilisateur en lecture seule vers un outil activé en écriture est rejeté.
 
+Les administrateurs peuvent également désactiver le serveur MCP ou ses outils d'écriture pour l'ensemble de l'organisation. Ils peuvent restreindre les actions que chaque client IA peut effectuer, même lorsqu'un utilisateur peut effectuer ces actions ailleurs dans Datadog. Voir [Access Control pour MCP][41].
+
 ## Limites de débit d'utilisation équitable {#fair-use-rate-limits}
 
-Le serveur MCP est fourni avec les limites d'utilisation équitable suivantes :
-- Limites de rafale d'appels d'outils de 50 requêtes/10 secondes
-- 100 000 appels d'outils mensuels. 
+Le serveur MCP applique une limite d'utilisation équitable de 50 appels d'outils en rafale par période de 10 secondes. Il n'y a pas de limite mensuelle sur les appels d'outils.
 
-Ces limites sont **sujettes à modification** et peuvent être ajustées si votre cas d'utilisation en nécessite davantage. Veuillez contacter le [support Datadog][37] pour toute demande ou question. 
+Cette limite est **susceptible de changer**, et Datadog peut l'augmenter si votre cas d'utilisation le nécessite. Contactez [l'assistance Datadog][37] pour toute demande ou question.
 
 ## Surveillance des appels d'outils du Datadog MCP Server {#monitoring-the-datadog-mcp-server-tool-calls}
 
@@ -132,7 +140,7 @@ Consultez [Outils de Datadog MCP Server][2] pour une référence complète des o
 
 ## Efficacité du contexte {#context-efficiency}
 
-Le Datadog MCP Server est optimisé pour fournir des réponses de manière à ce que les agents IA obtiennent un contexte pertinent sans être surchargés d'informations inutiles. Exemple :
+Le Datadog MCP Server est optimisé pour fournir des réponses de manière à ce que les agents IA obtiennent un contexte pertinent sans être surchargés d'informations inutiles. Par exemple :
 
 - Les réponses sont tronquées en fonction de la longueur estimée des réponses fournies par chaque outil. Les outils répondent aux agents IA avec des instructions sur la façon de demander plus d'informations si la réponse a été tronquée.
 - La plupart des outils disposent d'un paramètre `max_tokens` qui permet aux agents IA de demander moins ou plus d'informations.
@@ -160,3 +168,4 @@ Le Datadog MCP Server fait l'objet d'un développement important. Utilisez [ce f
 [38]: /fr/account_management/rbac/
 [39]: /fr/account_management/rbac/data_access/
 [40]: /fr/logs/guide/logs-rbac-permissions/?tab=ui#create-a-restriction-query
+[41]: /fr/account_management/rbac/mcp_access/

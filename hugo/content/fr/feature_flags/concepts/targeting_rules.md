@@ -68,7 +68,7 @@ Pour chaque règle de ciblage, configurez les éléments suivants :
 Après avoir configuré vos règles de ciblage, cliquez sur **Enregistrer**, puis activez le flag dans l'environnement afin que les SDK puissent évaluer les règles de ciblage. Vous pouvez également utiliser le [testeur d'évaluation][2] pour simuler la façon dont la règle s'évalue pour une clé de ciblage et des attributs donnés, sans affecter les données de production.
 
 <div class="alert alert-info">
-Les SDK n'évaluent pas les règles de ciblage lorsque le flag est <b>désactivé</b> ou <b>remplacé</b> dans un environnement. Si le flag est remplacé par une variante fixe, le SDK renvoie cette variante à la place. Si le flag est désactivé, le SDK renvoie la variante par défaut codée.
+Les SDK n'évaluent pas les règles de ciblage lorsque le flag est <b>désactivé</b> ou <b>remplacé</b> dans un environnement. Si le flag est forcé à une variante fixe, le SDK renvoie cette variante. Si le flag est désactivé, le SDK renvoie la valeur par défaut fournie par votre application. Pour en savoir plus sur le fonctionnement de l'évaluation, consultez <a href="/feature_flags/concepts/evaluation_results/">Résultats de l'évaluation du flag</a>.
 </div>
 
 ## Filtres et contexte d'évaluation {#filters-and-evaluation-context}

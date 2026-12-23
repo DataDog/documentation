@@ -10,6 +10,9 @@ Agent Observability automatically calculates an estimated cost for each LLM requ
 
 By aggregating this information across traces and applications, you can gain insights into the user patterns of your LLM models and their impact on overall spending.
 
+{{< youtube id="OyzVWaWYnDc" title="How to Optimize AI Agent Costs with Datadog Agent Observability" >}}
+<br/>
+
 Use cases:
 - See and understand where LLM spend is coming from, at the model, request, and application levels
 - Track changes in token usage and cost over time to proactively guard against higher bills in the future
@@ -77,6 +80,8 @@ Provider tool charges are charges for built-in tools, such as web search, on LLM
 
 For applicable breakdown tags, unavailable details use `unknown`. An `unknown` value does not mean zero usage. For example, if a provider does not report cache usage, input tokens are tagged `input_type:unknown`. When cache or reasoning usage cannot be assigned to individual modalities, the values keep their known category and use `token_modality:unknown`.
 
+{{< img src="llm_observability/input_token_breakdown.png" alt="Input token tooltip showing text and audio usage split into non-cached and cache-read tokens." caption="Input tokens for an LLM span, broken down by modality and cache category." style="width:100%;" >}}
+
 ### Choose between total and breakdown metrics
 
 Use total metrics for per-span statistics, and breakdown metrics to compare usage across categories.
@@ -103,6 +108,8 @@ sum:ml_obs.span.llm.cost{ml_app:my-app} by {io_type,token_modality}.as_count()
 sum:ml_obs.span.llm.tokens{ml_app:my-app,io_type:input} by {input_type,token_modality}.as_count()
 ```
 
+{{< img src="llm_observability/cost_by_token_modality.png" alt="Line chart of estimated LLM cost by token modality, showing audio and text in cents." caption="Estimated LLM cost grouped by token modality, displayed in cents." style="width:100%;" >}}
+
 For a span with a valid total cost or token count, its breakdown values add up to that total. When a total is unavailable for cost or tokens, the breakdown metrics retain the available input or output values. The corresponding total distribution receives no observation.
 
 Do not add breakdown metrics to their matching `.total.*` metrics when calculating totals, because that counts the same usage twice.
@@ -116,7 +123,7 @@ Datadog's LLM cost and token metrics ship with OOTB tags such as `model_name`, `
 ### How it works
 
 1. Tag your LLM spans with the attributes you want to break spend down by, using the SDK's `tags` parameter (or auto-instrumentation)
-2. In the same annotation, mark which of those tag keys should propagate to cost metrics by passing the keys to the `cost_tags` (Python) or `costTags` (Node.js) parameter. See the [SDK Reference][7] for the full instrumentation syntax and timing rules
+2. In the same annotation, mark which of those tag keys should propagate to cost metrics by passing the keys to the `cost_tags` (Python) or `costTags` (Node.js) parameter. See the [SDK Reference][7] for the full instrumentation syntax and timing rules. For OpenTelemetry instrumentation, set the `_dd.ml_obs.cost_tags` span attribute. See [OpenTelemetry cost tags][12]
 3. Once propagated, those tag keys appear as tags on the LLM cost and token metrics. You can use them anywhere in Datadog that consumes these metrics — dashboards, monitors, notebooks, and trace search
 
 <div class="alert alert-warning">Only configure tags with bounded values (such as <code>team</code>, <code>customer_tier</code>, or <code>feature</code>). Tags with unbounded or high-cardinality values (such as user IDs or request IDs) are not fully supported and may be truncated or omitted from the resulting metrics.</div>

@@ -88,7 +88,7 @@ Datadog uses these sources to identify known vulnerabilities, malicious packages
 
 ### Public exploit sources
 
-Datadog identifies whether a vulnerability has a known public exploit by aggregating data from multiple public sources, including CISA (Known Exploited Vulnerabilities Catalog), Exploit-DB, NIST (National Vulnerability Database), and GitHub (public exploit references).
+Datadog identifies whether a vulnerability has a known public exploit by aggregating data from multiple public sources, including CISA (Known Exploited Vulnerabilities Catalog), Exploit-DB, NIST (National Vulnerability Database), GitHub (public exploit references), and VulnCheck.
 
 When Datadog identifies a public exploit for a vulnerability from any of these sources, it flags the finding to help you prioritize remediation.
 
@@ -101,6 +101,8 @@ Datadog Security Research classifies a vulnerability as emerging based on the [e
 - Publishes an article in the [Security Research Feed][37] with analysis, matches in your environment, and remediation guidance.
 - Flags matching SCA findings as emerging. In the Vulnerabilities Explorer, the {{< ui >}}Emerging Vulnerability{{< /ui >}} facet filters for these findings.
 - Shows a banner on the {{< ui >}}Vulnerabilities{{< /ui >}} tab when emerging vulnerabilities affect your repositories or services.
+
+A vulnerability remains classified as emerging for two weeks after Datadog flags it.
 
 To check exposure to an emerging vulnerability, open the vulnerability article in the Security Research Feed, or search the [CVE Explorer][27] for the CVE.
 

@@ -22,6 +22,11 @@ Para usar Azure Cloud Cost Management en Datadog, debe configurar la integració
 
 Datadog proporciona visibilidad de costos a nivel de suscripción, grupo de recursos y cuenta de facturación. Los acuerdos de cliente de Microsoft (MCA) se pueden configurar en los tres contextos. Para determinar su tipo de cuenta, consulte la [documentación de Azure][10].
 
+<div id="unused-commitment-costs" class="alert alert-warning">
+<strong>Costos no utilizados de reservas y planes de ahorro</strong>
+<p>Azure incluye los costos no utilizados de reservas y planes de ahorro en las exportaciones de la cuenta de facturación. Las exportaciones en un contexto de nivel inferior, como una suscripción, un grupo de recursos, un departamento de EA o una sección de factura de MCA, no los incluyen, por lo que la utilización del compromiso, los costos no utilizados y los ahorros están incompletos en Datadog. Para realizar un seguimiento de sus compromisos, cree sus exportaciones en el contexto de la cuenta de facturación. Para obtener más información, consulte la <a href="https://learn.microsoft.com/en-us/azure/cost-management-billing/reservations/view-amortized-costs">documentación de costos de beneficios amortizados</a> de Microsoft.</p>
+</div>
+
 <div class="alert alert-info">
 <strong>Cuentas de pago por uso (PAYG)</strong>
 <p>Datadog Cloud Cost Management requiere exportaciones de <strong>Costo real</strong> y <strong>Costo amortizado</strong> desde Azure. Las suscripciones PAYG (Microsoft Online Services Program) generalmente solo proporcionan exportaciones de <strong>Detalles de uso (solo uso)</strong>, por lo que no se pueden configurar para CCM. Para conocer los tipos de exportación disponibles para cada tipo de cuenta de Azure, consulte la <a href="https://learn.microsoft.com/en-us/azure/cost-management-billing/costs/tutorial-improved-exports">documentación de exportaciones de Cost Management</a> de Microsoft.</p>
@@ -58,7 +63,7 @@ Navegue a [Setup & Configuration][3], agregue una cuenta de Azure y siga los pas
 
 Use el menú desplegable para seleccionar el tipo de contexto para su cuenta. CCM admite los tipos de contexto de cuenta de facturación, suscripción y grupo de recursos.
 
-### Seleccione los recursos a crear {#select-the-resources-to-create}
+### Seleccione los recursos que se crearán {#select-the-resources-to-create}
 
 La configuración de Terraform admite tres configuraciones según sus recursos de Azure existentes:
 
@@ -208,7 +213,7 @@ Vaya a [Setup & Configuration][3] y siga los pasos.
 
 Azure no migra automáticamente las definiciones de exports de costos de un Contrato Enterprise (EA) a un Contrato de Cliente de Microsoft (MCA). Para obtener más información, consulte la [documentación de incorporación de MCA][15] de Microsoft.
 
-El siguiente proceso conserva los datos históricos de EA para las configuraciones de Datadog que utilizan un contexto de cuenta de facturación, suscripción o grupo de recursos.
+El siguiente proceso conserva los datos históricos de EA para las configuraciones de Datadog que utilizan un contexto de cuenta de facturación, suscripción o grupo de recursos. Requiere reutilizar el destino de almacenamiento existente y la misma App Registration de Azure configurada en Datadog.
 
 1. Registre la siguiente configuración para los exports de EA tanto reales como amortizados:
    * Nombre del export, incluyendo mayúsculas y minúsculas
@@ -216,11 +221,15 @@ El siguiente proceso conserva los datos históricos de EA para las configuracion
    * Contenedor
    * Directorio de almacenamiento y prefijo del export
    * Versión del conjunto de datos, formato y tipo de compresión
+   * App Registration (`client_id` y `tenant_id`) que utiliza su integración de Azure en Datadog
 1. Después de que se ejecuten los exports finales del período de EA, deshabilite los exports programados de EA, pero mantenga sus definiciones. No permita que los exports programados de EA y MCA escriban en el mismo destino al mismo tiempo.
 1. Deje la configuración de Azure Cloud Cost Management en Datadog habilitada y sin cambios. Para un contexto de cuenta de facturación, Datadog conserva el ID de EA.
-1. Después de que el MCA se vuelva activo, vuelva a crear los exports reales y amortizados en el contexto de MCA correspondiente utilizando Terraform o el portal de Azure. Utilice los nombres del export, la cuenta de almacenamiento, el contenedor, el directorio y el prefijo registrados de los exports de EA.
+1. Después de que el MCA se vuelva activo, vuelva a crear los exports reales y amortizados en el contexto de MCA correspondiente utilizando Terraform o el portal de Azure. Utilice la misma cuenta de almacenamiento y contenedor, junto con los nombres de exportación, el directorio y el prefijo registrados de las exportaciones de EA.
    * Para Terraform, siga el [flujo de configuración de Terraform][19] a través de los pasos de HCL de recursos de Azure. No aplique nuevo HCL de Datadog ni reemplace la configuración existente de Cloud Cost Management.
    * Para el portal de Azure, siga las [instrucciones de export de costos manuales][17].
+1. Confirme que la App Registration existente aún tiene los permisos necesarios para las nuevas exportaciones de MCA:
+   * {{< ui >}}Storage Blob Data Reader{{< /ui >}} en el contenedor. Si la cuenta de almacenamiento o el contenedor se volvieron a crear con el mismo nombre, debe volver a asignar este rol a la App Registration configurada anteriormente.
+   * {{< ui >}}Cost Management Reader{{< /ui >}} en la suscripción, si su contexto es una suscripción o un grupo de recursos.
 
 Datadog continúa leyendo los archivos históricos de EA desde el destino existente y agrega datos de MCA al mismo historial de costos.
 
@@ -246,7 +255,7 @@ Azure exporta datos de costos a partir del mes en que creó el export. Datadog i
 1. Espere hasta 24 horas para que los datos de costos aparezcan en Datadog y asegúrese de que la integración funcione de principio a fin antes de comenzar el proceso de backfill. **Nota:** Si ya completó la configuración y los datos de costos aparecen en Datadog, puede proceder directamente a los pasos de backfill a continuación.
 1. Exporte manualmente un informe **real** y **amortizado** para cada mes calendario. Por ejemplo, para junio de 2025:
     1. Editar el export
-    2. Cambie el tipo de export a {{< ui >}}One-time export{{< /ui >}}
+    2. Cambie Export Type a {{< ui >}}One-time export{{< /ui >}}
     3. Establezca {{< ui >}}From{{< /ui >}} en 06-01-2025 **Nota:** Este debe ser el primer día del mes.
     4. Establezca {{< ui >}}End{{< /ui >}} en 06-30-2025 **Nota:** Este debe ser el último día del mes.
     5. Guarde el export **Nota:** Esto ejecuta el export automáticamente
@@ -283,23 +292,15 @@ Las siguientes etiquetas predeterminadas se derivan de su [informe de costos de 
 | `billingaccountid` | El ID de la cuenta de facturación asociada con la partida. |
 | `billingaccountname` | El nombre de la cuenta de facturación asociada con la partida. |
 | `billingcurrency` | La moneda asociada con la cuenta de facturación. |
-| `billingperiod` | El período de facturación del cargo. |
-| `billingperiodenddate` | La fecha de finalización del período de facturación. |
-| `billingperiodstartdate` | La fecha de inicio del período de facturación. |
+| `billingperiod` | El período de facturación del cargo. Esta etiqueta solo está disponible si su exportación incluye la columna `billingperiod`. |
 | `billingprofileid` | El identificador único de la inscripción del Contrato Enterprise. |
 | `billingprofilename` | El nombre de la inscripción del Contrato Enterprise. |
 | `chargetype` | El tipo de cargo que cubre la partida: `Usage`, `Purchase` o `Refund`. |
 | `consumedservice` | El nombre del servicio con el que está asociada la partida. |
 | `costcenter` | El centro de costos definido para la suscripción para el seguimiento de costos. |
-| `costinbillingcurrency` | El costo en la moneda de facturación antes de créditos o impuestos. |
-| `costinpricingcurrency` | El costo en la moneda de precios antes de créditos o impuestos. |
 | `currency` | La moneda asociada con la cuenta de facturación. |
-| `date` | La fecha de uso o compra del cargo. |
-| `effectiveprice` | El precio unitario combinado para el período. Los precios combinados promedian cualquier fluctuación en el precio unitario, como la escala gradual, que reduce el precio a medida que aumenta la cantidad. |
-| `exchangeratedate` | La fecha en la que se estableció el tipo de cambio. |
-| `exchangeratepricingtobilling` | El tipo de cambio utilizado para convertir el costo en la moneda de precios a la moneda de facturación. |
 | `frequency` | Indica si se espera que un cargo se repita. Los cargos pueden ocurrir una vez (`OneTime`), repetirse de forma mensual o anual (`Recurring`), o basarse en el uso (`Usage`) |
-| `InvoiceId` | El ID de documento único que aparece en el PDF de la factura. |
+| `invoiceid` | El ID de documento único que aparece en el PDF de la factura. |
 | `invoicesectionid` | El ID de la sección de factura de MCA. |
 | `invoicesectionname` | El nombre del departamento del Contrato Enterprise (EA). |
 | `isazurecrediteligible` | `true` si el cargo es elegible para pagarse mediante créditos de Azure. |
@@ -312,10 +313,10 @@ Las siguientes etiquetas predeterminadas se derivan de su [informe de costos de 
 | `offerid` | El nombre de la oferta adquirida. |
 | `partnumber` | El ID utilizado para obtener precios específicos del medidor. |
 | `planname` | El nombre del plan de marketplace si se adquirió a través de marketplace. |
-| `PreviousInvoiceId` | Referencia a una factura original si esta partida es un reembolso. |
-| `PricingCurrency` | La moneda utilizada al realizar la valoración basada en precios negociados. |
+| `previousinvoiceid` | Referencia a una factura original si esta partida es un reembolso. |
+| `pricingcurrency` | La moneda utilizada para calcular las tarifas según los precios negociados. |
 | `pricingmodel` | El tipo de uso (como `Reservation`). |
-| `ProductId` | El identificador de un producto de Azure específico. |
+| `productid` | El identificador de un producto de Azure específico. |
 | `productname` | El nombre del producto de Azure a un nivel granular, como el tipo de VM o disco y la región. |
 | `productorderid` | El ID del pedido de producto. Use `productname` para ver información de productos de nivel superior sin `N/A`. |
 | `productordername` | El nombre del pedido de producto. Use `productname` para ver información de productos de nivel superior sin `N/A`. |
@@ -329,8 +330,6 @@ Las siguientes etiquetas predeterminadas se derivan de su [informe de costos de 
 | `resourcename` | El nombre del recurso. No todos los cargos provienen de recursos implementados. |
 | `resourcetype` | El tipo de recurso de Azure. |
 | `servicefamily` | La familia de servicios a la que pertenece el servicio (como `Compute`). La etiqueta `consumedservice` tiene información más detallada sobre los tipos de infraestructura. |
-| `ServicePeriodEndDate` | La fecha de finalización del período de servicio de Azure. |
-| `ServicePeriodStartDate` | La fecha de inicio del período de servicio de Azure. |
 | `subscriptionid` | El ID de la suscripción de Azure. |
 | `subscriptionname` | El nombre de la suscripción de Azure. |
 | `term` | Describe la duración o el plazo del Plan de ahorro en meses (como `12`). |

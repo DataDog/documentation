@@ -4,75 +4,75 @@ aliases:
 - /es/tracing/setup_overview/compatibility_requirements/go
 code_lang: go
 code_lang_weight: 30
-description: Requisitos de compatibilidad para el rastreador Go
+description: Requisitos de compatibilidad para el trazador de Go
 further_reading:
 - link: tracing/trace_collection/dd_libraries/go
   tag: Documentación
-  text: Instrumentar tu aplicación
+  text: Instrumente su aplicación
 title: Requisitos de compatibilidad de Go
 type: multi-code-lang
 ---
+## Compatibilidad {#compatibility}
 
-## Compatibilidad
+La biblioteca de rastreo de Datadog para Go es de código abierto. Consulte el [repositorio de GitHub][1] para obtener más información.
 
-La biblioteca de rastreo de Go Datadog es de código abierto; consulta el [repositorio GitHub][1] para más información.
+La biblioteca de rastreo de Datadog para Go tiene una [política de soporte de versiones][2] definida para las versiones de Go. Las dos versiones más recientes de Go son totalmente compatibles, mientras que la tercera versión más reciente se considera en mantenimiento. Es posible que las versiones anteriores funcionen, pero no se proporciona soporte de forma predeterminada. Para solicitudes especiales, [contacte al soporte técnico][4].
 
-La biblioteca de traces (trazas) de Go Datadog tiene una [política de compatibilidad de versiones][2] definida para las versiones de Go. Las dos últimas versiones de Go son totalmente compatibles, mientras que la tercera versión más reciente se considera en mantenimiento. Las versiones más antiguas pueden funcionar, pero no se proporciona compatibilidad predeterminada. Para solicitudes especiales, [ponte en contacto con asistencia técnica][4].
-
-### Requisitos
+### Requisitos {#requirements}
 
 - Datadog Agent v5.21.1+.
-- Instrumenta tu aplicación antes de configurar integraciones utilizando uno de los siguientes métodos:
-  * [Automáticamente en el momento de la compilación mediante `orchestrion`][78]
-  * [Añadir e inicializar manualmente el rastreador de Datadog Go][77]
+- Instrumente su aplicación antes de configurar las integraciones mediante uno de los siguientes métodos:
+  * [Automáticamente en tiempo de compilación usando `orchestrion`][78]
+  * [Agregue e inicialice manualmente el SDK de Datadog para Go][77]
 
-### Compatibilidad del rastreador de Go
+### Soporte del trazador de Go {#go-tracer-support}
 
-Datadog recomienda la v2 del rastreador de Go para todos los usuarios. Si utilizas la v1, consulta la [guía de migración][79] para actualizar a la v2.
+Datadog recomienda la v2 del trazador de Go para todos los usuarios. Si está utilizando la v1, consulte la [guía de migración][79] para actualizar a la v2.
 
-| Versión   | Vista previa      | Disponibilidad general (GA)  | Mantenimiento   | Fin de vida (EOL) |
+| Versión	| Vista previa	   | Disponibilidad general (GA)	| Mantenimiento	| Fin de vida útil (EOL) |
 |---------|------------|----------------------------|-------------|-------------------|
-| v2      | 27-11-2024 | 04-06-2025                 | TBD         | TBD               |
-| v1      | 06-06-2018 | 06-06-2018                 | 04-06-2025  | 31-12-2025        |
-| v0      | 12-12-2016 | 12-12-2016                 | 06-06-2018  | 06-06-2019        |
+| v2      | 2024-11-27 | 2025-06-04                 | TBD         | TBD               |
+| v1      | 2018-06-06 | 2018-06-06                 | 2025-06-04  | 2025-12-31        |
+| v0      | 2016-12-12 | 2016-12-12                 | 2018-06-06  | 2019-06-06        |
 
-| Nivel                     |  Compatibilidad brindada                                       |
+| Nivel	                    |  Soporte proporcionado                                       |
 |---------------------------|---------------------------------------------------------|
-| Sin compatibilidad                 | Sin implementación. Ponte en contacto con [asistencia técnica de Datadog][2] para solicitudes especiales. |
-| Vista previa                     | Implementación inicial. Puede que aún no contenga todas las funciones. La compatibilidad con las nuevas funciones y la corrección de errores y problemas de seguridad se realiza en la medida de lo posible.|
-| Disponibilidad general (GA) | Implementación completa de todas las funciones. Compatibilidad completa para nuevas funciones y correcciones de errores y seguridad.|
-| Mantenimiento                 | Implementación completa de las funciones existentes. No recibe nuevas funciones. Compatibilidad solo para correcciones de errores y seguridad.|
-| Fin de vida (EOL)         | Sin compatibilidad. |
+| Sin soporte	              | Sin implementación. Comuníquese con el [soporte de Datadog][2] para solicitudes especiales. |
+| Vista previa	                  | Implementación inicial. Es posible que aún no contenga todas las funciones. El soporte para nuevas funciones y correcciones de errores y seguridad se proporciona en la medida de lo posible.|
+| Disponibilidad general (GA)	| Implementación completa de todas las funciones. Soporte completo para nuevas funciones y correcciones de errores y seguridad.|
+| Mantenimiento	              | Implementación completa de las funciones existentes. No recibe nuevas funciones. Soporte solo para correcciones de errores y seguridad.|
+| Fin de vida útil (EOL)	        | Sin soporte. |
 
-### integraciones
+### Integrations {#integrations}
 
-#### Compatibilidad del marco
+#### Compatibilidad con frameworks {#framework-compatibility}
 
-Integra el rastreador de Go con la siguiente lista de marcos web utilizando uno de los siguientes paquetes de ayuda.
+Integre el trazador de Go con los siguientes frameworks mediante uno de los siguientes paquetes auxiliares.
 
 {{% tracing-go-v2 %}}
 
-Los marcos admitidos han cambiado entre la v1 y la v2 del rastreador de Go
+Los frameworks compatibles han cambiado entre la v1 y la v2 del trazador de Go
 
 {{< tabs >}}
 {{% tab "v2" %}}
 
-**Nota**: La [documentación de integraciones][79] proporciona una información general detallada de los paquetes admitidos y sus API, junto con ejemplos de uso.
+**Nota**: La [documentación de integraciones][79] proporciona una descripción detallada de los paquetes compatibles y sus API, junto con ejemplos de uso.
 
-| Framework         | Tipo de soporte técnico    | Documentación de GoDoc Datadog                                              |
+| Framework         | Tipo de soporte    | GoDoc Documentación de Datadog                                              |
 |-------------------|-----------------|--------------------------------------------------------------------------|
-| [Gin] [6]          | Totalmente compatible | [github.com/DataDog/dd-trace-go/contrib/gin-gonic/gin/v2][80]               |
+| [Gin][6]          | Totalmente compatible | [github.com/DataDog/dd-trace-go/contrib/gin-gonic/gin/v2][80]               |
 | [Gorilla Mux][8] | Totalmente compatible | [github.com/DataDog/dd-trace-go/contrib/gorilla/mux/v2][81]                |
 | [gRPC][10]        | Totalmente compatible | [github.com/DataDog/dd-trace-go/contrib/google.golang.org/grpc/v2][82]     |
+| [Connect RPC][115] | Totalmente compatible | [github.com/DataDog/dd-trace-go/contrib/connectrpc.com/connect/v2][116] |
 | [chi][13]         | Totalmente compatible | [github.com/DataDog/dd-trace-go/contrib/go-chi/chi/v2][83] |
 | [echo v4][15]     | Totalmente compatible | [github.com/DataDog/dd-trace-go/contrib/labstack/echo.v4/v2][84]           |
 | [Fiber][18]     | Totalmente compatible | [github.com/DataDog/dd-trace-go/contrib/gofiber/fiber.v2/v2][85]              |
 
-#### Compatibilidad de la biblioteca
+#### Compatibilidad de bibliotecas {#library-compatibility}
 
-El rastreador Go incluye compatibilidad con los siguientes almacenes de datos y bibliotecas.
+El trazador de Go incluye soporte para los siguientes almacenes de datos y bibliotecas.
 
-| Biblioteca                 | Tipo de soporte técnico    | Ejemplos y documentación                                                      |
+| Biblioteca                 | Tipo de soporte    | Ejemplos y documentación                                                      |
 |-------------------------|-----------------|---------------------------------------------------------------------------------|
 | [AWS SDK][20]           | Totalmente compatible | [github.com/DataDog/dd-trace-go/contrib/aws/aws-sdk-go/aws/v2][86]                |
 | [AWS SDK v2][75]        | Totalmente compatible | [github.com/DataDog/dd-trace-go/contrib/aws/aws-sdk-go-v2/aws/v2][113]                |
@@ -80,7 +80,7 @@ El rastreador Go incluye compatibilidad con los siguientes almacenes de datos y 
 | [Cassandra][24]         | Totalmente compatible | [github.com/DataDog/dd-trace-go/contrib/gocql/gocql/v2][88]                       |
 | [GraphQL][26]           | Totalmente compatible | [github.com/DataDog/dd-trace-go/contrib/graph-gophers/graphql-go/v2][89]          |
 | [HTTP][28]              | Totalmente compatible | [github.com/DataDog/dd-trace-go/contrib/net/http/v2][90]                          |
-| [Enrutador HTTP][30]       | Totalmente compatible | [github.com/DataDog/dd-trace-go/contrib/julienschmidt/httprouter/v2][91]          |
+| [HTTP router][30]       | Totalmente compatible | [github.com/DataDog/dd-trace-go/contrib/julienschmidt/httprouter/v2][91]          |
 | [Redis (go-redis)][32]  | Totalmente compatible | [github.com/DataDog/dd-trace-go/contrib/go-redis/redis/v2][92]                    |
 | [Redis (go-redis-v8)][34]| Totalmente compatible | [github.com/DataDog/dd-trace-go/contrib/go-redis/redis.v8/v2][93]                |
 | [Redis (redigo)][36]    | Totalmente compatible | [github.com/DataDog/dd-trace-go/contrib/garyburd/redigo/v2][94]                   |
@@ -92,9 +92,9 @@ El rastreador Go incluye compatibilidad con los siguientes almacenes de datos y 
 | [BuntDB][47]            | Totalmente compatible | [github.com/DataDog/dd-trace-go/contrib/tidwall/buntdb/v2][100]                    |
 | [LevelDB][49]           | Totalmente compatible | [github.com/DataDog/dd-trace-go/contrib/syndtr/goleveldb/leveldb/v2][101]          |
 | [miekg/dns][51]         | Totalmente compatible | [github.com/DataDog/dd-trace-go/contrib/miekg/dns/v2][102]                         |
-| [Kafka (confluente)][53] | Totalmente compatible | [github.com/DataDog/dd-trace-go/contrib/confluentinc/confluent-kafka-go/v2][103]   |
+| [Kafka (confluent)][53] | Totalmente compatible | [github.com/DataDog/dd-trace-go/contrib/confluentinc/confluent-kafka-go/v2][103]   |
 | [Kafka (sarama)][55]    | Totalmente compatible | [github.com/DataDog/dd-trace-go/contrib/IBM/sarama/v2][104]                     |
-| [API de Google][57]        | Totalmente compatible | [github.com/DataDog/dd-trace-go/contrib/google.golang.org/api/v2][105]             |
+| [Google API][57]        | Totalmente compatible | [github.com/DataDog/dd-trace-go/contrib/google.golang.org/api/v2][105]             |
 | [go-restful][59]        | Totalmente compatible | [github.com/DataDog/dd-trace-go/contrib/emicklei/go-restful.v3/v2][106]               |
 | [Twirp][61]             | Totalmente compatible | [github.com/DataDog/dd-trace-go/contrib/twitchtv/twirp/v2][107]                    |
 | [Vault][63]             | Totalmente compatible | [github.com/DataDog/dd-trace-go/contrib/hashicorp/vault/v2][108]                   |
@@ -103,6 +103,10 @@ El rastreador Go incluye compatibilidad con los siguientes almacenes de datos y 
 | [Kubernetes][71]        | Totalmente compatible | [github.com/DataDog/dd-trace-go/contrib/k8s.io/client-go/kubernetes/v2][111]       |
 | [Memcache][73]          | Totalmente compatible | [github.com/DataDog/dd-trace-go/contrib/bradfitz/gomemcache/memcache/v2][112]      |
 
+**Nota**: Redis 6.0+ admite autenticación en línea en comandos como `HELLO`, `MIGRATE` y `ACL SETUSER`.
+
+  - **Datadog Trace Agent**: La versión mínima requerida y recomendada es `7.76.1` para garantizar que los parámetros de autenticación se ofusquen automáticamente en los metadatos de la traza.
+  - **Datadog Lambda Extension** (entornos Serverless): La versión mínima requerida es `v28.0.0`.
 
 Los paquetes deben importarse con:
 
@@ -180,29 +184,31 @@ import "github.com/DataDog/dd-trace-go/contrib/<PACKAGE_DIR>/<PACKAGE_NAME>/v2"
 [73]: https://github.com/bradfitz/gomemcache/memcache
 [112]: https://pkg.go.dev/github.com/DataDog/dd-trace-go/contrib/bradfitz/gomemcache/memcache/v2
 [114]: https://github.com/globalsign/mgo
+[115]: https://connectrpc.com/
+[116]: https://pkg.go.dev/github.com/DataDog/dd-trace-go/contrib/connectrpc.com/connect/v2
 {{% /tab %}}
 {{% tab "v1" %}}
-**Nota**: La [documentación de integraciones][5] proporciona una información general detallada de los paquetes admitidos y sus API, junto con ejemplos de uso.
+**Nota**: La [documentación de integraciones][5] proporciona una descripción detallada de los paquetes compatibles y sus API, junto con ejemplos de uso.
 
-| Framework         | Tipo de soporte técnico                                         | Documentación de GoDoc Datadog                                              |
+| Framework         | Tipo de soporte                                         | GoDoc Documentación de Datadog                                              |
 |-------------------|------------------------------------------------------|--------------------------------------------------------------------------|
-| [Gin] [6]          | Manual o en el momento de la compilación                               | [gopkg.in/DataDog/dd-trace-go.v1/contrib/gin-gonic/gin][7]               |
-| [Gorilla Mux][8]  | Manual o en el momento de la compilación<sup>[🔹](#library-side)</sup> | [gopkg.in/DataDog/dd-trace-go.v1/contrib/gorilla/mux][9]                 |
-| [gRPC][10]        | Manual o en el momento de la compilación                               | [gopkg.in/DataDog/dd-trace-go.v1/contrib/google.golang.org/grpc][11]     |
+| [Gin][6]          | Manual o en tiempo de compilación                               | [gopkg.in/DataDog/dd-trace-go.v1/contrib/gin-gonic/gin][7]               |
+| [Gorilla Mux][8]  | Manual o en tiempo de compilación<sup>[🔹](#library-side)</sup> | [gopkg.in/DataDog/dd-trace-go.v1/contrib/gorilla/mux][9]                 |
+| [gRPC][10]        | Manual o en tiempo de compilación                               | [gopkg.in/DataDog/dd-trace-go.v1/contrib/google.golang.org/grpc][11]     |
 | [gRPC v1.2][10]   | Manual                                               | [gopkg.in/DataDog/dd-trace-go.v1/contrib/google.golang.org/grpc.v12][12] |
-| [chi][13]         | Manual o en el momento de la compilación                               | [gopkg.in/DataDog/dd-trace-go.v1/contrib/go-chi/chi][14]                 |
-| [echo v4][15]     | Manual o en el momento de la compilación                               | [gopkg.in/DataDog/dd-trace-go.v1/contrib/labstack/echo.v4][16]           |
+| [chi][13]         | Manual o en tiempo de compilación                               | [gopkg.in/DataDog/dd-trace-go.v1/contrib/go-chi/chi][14]                 |
+| [echo v4][15]     | Manual o en tiempo de compilación                               | [gopkg.in/DataDog/dd-trace-go.v1/contrib/labstack/echo.v4][16]           |
 | [echo v3][15]     | Manual                                               | [gopkg.in/DataDog/dd-trace-go.v1/contrib/labstack/echo][17]              |
-| [Fiber][18]       | Manual o en el momento de la compilación                               | [gopkg.in/DataDog/dd-trace-go.v1/contrib/gofiber/fiber.v2][19]           |
+| [Fiber][18]       | Manual o en tiempo de compilación                               | [gopkg.in/DataDog/dd-trace-go.v1/contrib/gofiber/fiber.v2][19]           |
 
 <a id="library-side"></a>
-<sup>🔹</sup> La instrumentación en el momento de la compilación se realiza directamente dentro de la biblioteca y no puede excluirse localmente mediante la directiva `//orchestrion:ignore`.
+<sup>🔹</sup> La instrumentación en tiempo de compilación se realiza directamente dentro de la biblioteca y no se puede desactivar localmente mediante la directiva `//orchestrion:ignore`.
 
-#### Compatibilidad de la biblioteca
+#### Compatibilidad de bibliotecas {#library-compatibility-1}
 
-El rastreador Go incluye compatibilidad con los siguientes almacenes de datos y bibliotecas.
+El trazador de Go incluye soporte para los siguientes almacenes de datos y bibliotecas.
 
-| Biblioteca                 | Tipo de soporte técnico    | Ejemplos y documentación                                                      |
+| Biblioteca                 | Tipo de soporte    | Ejemplos y documentación                                                      |
 |-------------------------|-----------------|---------------------------------------------------------------------------------|
 | [AWS SDK][20]           | Totalmente compatible | [gopkg.in/DataDog/dd-trace-go.v1/contrib/aws/aws-sdk-go/aws][21]                |
 | [AWS SDK v2][75]        | Totalmente compatible | [gopkg.in/DataDog/dd-trace-go.v1/contrib/aws/aws-sdk-go-v2/aws][76]                |
@@ -214,7 +220,7 @@ El rastreador Go incluye compatibilidad con los siguientes almacenes de datos y 
 | [Redis (go-redis)][32]  | Totalmente compatible | [gopkg.in/DataDog/dd-trace-go.v1/contrib/go-redis/redis][33]                    |
 | [Redis (go-redis-v8)][34]| Totalmente compatible | [gopkg.in/DataDog/dd-trace-go.v1/contrib/go-redis/redis.v8][35]                |
 | [Redis (redigo)][36]    | Totalmente compatible | [gopkg.in/DataDog/dd-trace-go.v1/contrib/garyburd/redigo][37]                   |
-| [Redis (nuevo redigo)][38]| Totalmente compatible | [gopkg.in/DataDog/dd-trace-go.v1/contrib/gomodule/redigo][39]                   |
+| [Redis (redigo nuevo)][38]| Totalmente compatible | [gopkg.in/DataDog/dd-trace-go.v1/contrib/gomodule/redigo][39]                   |
 | [SQL][40]               | Totalmente compatible | [gopkg.in/DataDog/dd-trace-go.v1/contrib/database/sql][41]                      |
 | [SQLx][42]              | Totalmente compatible | [gopkg.in/DataDog/dd-trace-go.v1/contrib/jmoiron/sqlx][43]                      |
 | [MongoDB][44]           | Totalmente compatible | [gopkg.in/DataDog/dd-trace-go.v1/contrib/go.mongodb.org/mongo-driver/mongo][45] |
@@ -222,9 +228,9 @@ El rastreador Go incluye compatibilidad con los siguientes almacenes de datos y 
 | [BuntDB][47]            | Totalmente compatible | [gopkg.in/DataDog/dd-trace-go.v1/contrib/tidwall/buntdb][48]                    |
 | [LevelDB][49]           | Totalmente compatible | [gopkg.in/DataDog/dd-trace-go.v1/contrib/syndtr/goleveldb/leveldb][50]          |
 | [miekg/dns][51]         | Totalmente compatible | [gopkg.in/DataDog/dd-trace-go.v1/contrib/miekg/dns][52]                         |
-| [Kafka (confluente)][53] | Totalmente compatible | [gopkg.in/DataDog/dd-trace-go.v1/contrib/confluentinc/confluent-kafka-go][54]   |
+| [Kafka (confluent)][53] | Totalmente compatible | [gopkg.in/DataDog/dd-trace-go.v1/contrib/confluentinc/confluent-kafka-go][54]   |
 | [Kafka (sarama)][55]    | Totalmente compatible | [gopkg.in/DataDog/dd-trace-go.v1/contrib/Shopify/sarama][56]                    |
-| [API de Google][57]        | Totalmente compatible | [gopkg.in/DataDog/dd-trace-go.v1/contrib/google.golang.org/api][58]             |
+| [Google API][57]        | Totalmente compatible | [gopkg.in/DataDog/dd-trace-go.v1/contrib/google.golang.org/api][58]             |
 | [go-restful][59]        | Totalmente compatible | [gopkg.in/DataDog/dd-trace-go.v1/contrib/emicklei/go-restful][60]               |
 | [Twirp][61]             | Totalmente compatible | [gopkg.in/DataDog/dd-trace-go.v1/contrib/twitchtv/twirp][62]                    |
 | [Vault][63]             | Totalmente compatible | [gopkg.in/DataDog/dd-trace-go.v1/contrib/hashicorp/vault][64]                   |
@@ -316,7 +322,7 @@ import "gopkg.in/DataDog/dd-trace-go.v1/contrib/<PACKAGE_DIR>/<PACKAGE_NAME>"
 {{% /tab %}}
 {{< /tabs >}}
 
-## Referencias adicionales
+## Lecturas adicionales {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 

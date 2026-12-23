@@ -5,47 +5,47 @@ algolia:
   - unified
   - unified service
   - service tags
-description: Connectez la télémétrie à travers les traces, les métriques et les journaux
-  en utilisant des balises d'environnement, de service et de version standardisées
-  pour un suivi cohérent.
+description: Connectez la télémétrie entre les traces, les métriques et les logs en
+  utilisant des tags d'environnement, de service et de version standardisés pour une
+  surveillance cohérente.
 further_reading:
 - link: /getting_started/tagging/using_tags
   tag: Documentation
-  text: Apprendre à utiliser les tags dans l'application Datadog
+  text: Apprenez à utiliser les tags dans l'application Datadog
 - link: /tracing/version_tracking
   tag: Documentation
-  text: Utiliser des tags version dans l'APM Datadog pour surveiller les déploiements
+  text: Utilisez les tags de version dans Datadog APM pour surveiller les déploiements
 - link: https://www.datadoghq.com/blog/autodiscovery-docker-monitoring/
   tag: Blog
-  text: En savoir plus sur Autodiscovery
-title: Tagging de serice unifié
+  text: En savoir plus sur l'Autodiscovery
+title: Unified Service Tagging
 ---
-## Aperçu {#overview}
+## Présentation {#overview}
 
-Le balisage de service unifié relie la télémétrie Datadog en utilisant trois [balises réservées][1] : `env`, `service` et `version`.
+L'Unified Service Tagging relie la télémétrie Datadog en utilisant trois [tags réservés][1] : `env`, `service` et `version`.
 
-Avec ces trois tags, vous pouvez :
+Avec ces trois tags, vous pouvez :
 
-- Identifiez l'impact du déploiement avec des métriques de trace et de conteneur filtrées par version
-- Naviguez sans effort à travers les traces, les métriques et les journaux avec des balises cohérentes
-- Affichez les données de service en fonction de l'environnement ou de la version de manière unifiée
+- Identifier l'impact d'un déploiement avec des métriques de trace et de conteneur filtrées par version
+- Naviguer de manière transparente entre les traces, les métriques et les logs avec des tags cohérents
+- Afficher les données de service en fonction de l'environnement ou de la version de manière unifiée
 
-{{< img src="tagging/unified_service_tagging/overview.mp4" alt="Tagging de serice unifié" video=true >}}
+{{< img src="tagging/unified_service_tagging/overview.mp4" alt="Unified Service Tagging" video=true >}}
 
-**Notes** :
+**Remarques** :
 
-- La balise `version` est censée changer à chaque nouveau déploiement d'application. Deux versions différentes du code de votre application doivent avoir des balises `version` distinctes.
-- Le service officiel d’un journal adopte par défaut le short-image du conteneur, en l'absence d'une configuration des journaux Autodiscovery. Pour remplacer le service officiel d'un journal, ajoutez des [étiquettes Docker/annotations de pod][2] d'Autodécouverte. Par exemple : `"com.datadoghq.ad.logs"='[{"service": "service-name"}]'`
-- Les informations sur l'hôte sont exclues pour les spans de base de données et de cache, car l'hôte associé au span n'est pas celui de la base de données ou du cache.
+- Le tag `version` est censé changer à chaque nouveau déploiement d'application. Deux versions différentes du code de votre application doivent avoir des tags `version` distincts.
+- Le `service` officiel d'un log correspond par défaut au nom abrégé de l'image du conteneur si aucune configuration de logs Autodiscovery n'est présente. Pour remplacer le `service` officiel d'un log, utilisez les options d'Unified Service Tagging ci-dessous ou ajoutez une configuration de log Autodiscovery [Docker][21] ou [Kubernetes][22] personnalisée complète.
+- Les informations sur le host sont exclues pour les spans de base de données et de cache, car le host associé au span n'est pas le host de la base de données ou du cache.
 
-### Exigences {#requirements}
+### Prérequis {#requirements}
 
-- Le balisage de service unifié nécessite la configuration d'un [Agent Datadog][3] qui est 6.19.x/7.19.x ou supérieur.
+- L'Unified Service Tagging nécessite l'installation d'un [Datadog Agent][3] en version 6.19.x/7.19.x ou supérieure.
 
-- Le balisage de service unifié nécessite une version SDK qui prend en charge de nouvelles configurations des [balises réservées][1]. Plus d'informations peuvent être trouvées par langue dans les [instructions d'installation][4].
+- L'Unified Service Tagging nécessite une version du SDK qui prend en charge les nouvelles configurations des [tags réservés][1]. Plus d'informations sont disponibles par langage dans les [instructions de configuration][4].
 
 
-| Langue         | Version SDK minimale |
+| Langage         | Version minimale du SDK |
 |--------------|------------|
 | .NET    |  1.17.0+       |
 | C++    |  0.1.0+       |
@@ -56,39 +56,45 @@ Avec ces trois tags, vous pouvez :
 | Python  |  0.38.0+      |
 | Ruby  |  0.34.0+      |
 
-- Le balisage de service unifié nécessite des connaissances sur la configuration des balises. Si vous n’êtes pas certain de la manière de configurer les balises, consultez la documentation [Démarrer avec le balisage][1] et [Attribution des balises][5] avant de procéder à la configuration.
+- L'Unified Service Tagging nécessite de savoir configurer les tags. Si vous ne savez pas comment configurer les tags, lisez la documentation [Getting Started with Tagging][1] et [Assigning Tags][5] avant de procéder à la configuration.
 
 ## Configuration {#configuration}
 
-Pour commencer la configuration du tagging de service unifié, choisissez votre environnement :
+Pour commencer à configurer l'Unified Service Tagging, choisissez votre environnement :
 
 - [Conteneurisé](#containerized-environment)
 - [Non conteneurisé](#non-containerized-environment)
-- [Sans serveur](#serverless-environment)
+- [Serverless](#serverless-environment)
 - [OpenTelemetry](#opentelemetry)
 
 ### Environnement conteneurisé {#containerized-environment}
 
-Dans les environnements conteneurisés, `env`, `service` et `version` sont définis par les variables d'environnement ou les étiquettes du service (par exemple, les étiquettes de déploiement et de pod Kubernetes, les étiquettes de conteneur Docker). L’Agent Datadog détecte cette configuration de balisage et l’applique aux données qu’il collecte à partir des conteneurs.
+Dans les environnements conteneurisés, `env`, `service` et `version` sont définis via les variables d'environnement ou les étiquettes du service (par exemple, les étiquettes de déploiement et de pod Kubernetes, les étiquettes de conteneur Docker). Le Datadog Agent détecte cette configuration de marquage et l'applique aux données qu'il collecte à partir des conteneurs.
 
-Pour configurer le tagging de service unifié dans un environnement conteneurisé :
+Pour configurer l'Unified Service Tagging dans un environnement conteneurisé :
 
-1. Activer [Autodécouverte][6]. Cela permet à l'Agent Datadog d'identifier automatiquement les services fonctionnant sur un conteneur spécifique et de collecter des données à partir de ces services pour associer les variables d'environnement aux balises `env`, `service,` et `version`.
+1. Activez [Autodiscovery][6]. Cela permet au Datadog Agent d'identifier automatiquement les services s'exécutant sur un conteneur spécifique et de collecter des données à partir de ces services pour mapper les variables d'environnement aux tags `env`, `service,` et `version`.
 
-2. Si vous utilisez [Docker][2], assurez-vous que l'Agent peut accéder à la [socket Docker][7] de votre conteneur. Cela permet à l'Agent de détecter les variables d'environnement et de les associer aux balises standard.
+2. Si vous utilisez [Docker][2], assurez-vous que l'Agent peut accéder au [socket Docker][7] de votre conteneur. Cela permet à l'Agent de détecter les variables d'environnement et de les mapper aux tags standard.
 
-3. Configurez votre environnement en fonction de votre service d'orchestration de conteneurs, que ce soit par une configuration complète ou partielle comme détaillé ci-dessous.
+3. Configurez votre environnement correspondant à votre service d'orchestration de conteneurs en vous basant soit sur une configuration complète, soit sur une configuration partielle, comme détaillé ci-dessous.
 
 #### Configuration {#configuration-1}
 
 {{< tabs >}}
 {{% tab "Kubernetes" %}}
 
-Si vous avez déployé le Datadog Cluster Agent avec l'[Admission Controller][1] activé, ce dernier modifie les manifestes de pod et injecte toutes les variables d'environnement requises (en fonction des conditions de mutation configurées). Dans ce cas, la configuration manuelle des `DD_` variables d'environnement dans les manifestes de pod n'est pas nécessaire. Pour plus d'informations, consultez la [documentation de l'Admission Controller][1].
-
 ##### Configuration complète {#full-configuration}
 
-Pour exploiter tout le potentiel du tagging de service unifié lorsque vous utilisez Kubernetes, ajoutez les variables d'environnement au niveau de l'objet de déploiement et au niveau des spécifications du modèle de pod :
+Pour bénéficier de toutes les fonctionnalités de l'Unified Service Tagging dans Kubernetes, ajoutez les étiquettes suivantes à la charge de travail parente et au modèle de pod.
+
+- `tags.datadoghq.com/env: "<ENV>"`
+- `tags.datadoghq.com/service: "<SERVICE>"`
+- `tags.datadoghq.com/version: "<VERSION>" `
+
+Pour les applications avec APM activé, définissez également les variables d'environnement `DD_ENV`, `DD_SERVICE` et `DD_VERSION` pour les traceurs Datadog.
+
+Vous pouvez définir ces variables d'environnement manuellement ou avec l'[API descendante de Kubernetes][2]. Si vous utilisez le [contrôleur d'admission][1] du Cluster Agent pour modifier vos pods, ces trois variables d'environnement sont automatiquement injectées pour correspondre à vos étiquettes.
 
 ```yaml
 apiVersion: apps/v1
@@ -98,48 +104,75 @@ metadata:
     tags.datadoghq.com/env: "<ENV>"
     tags.datadoghq.com/service: "<SERVICE>"
     tags.datadoghq.com/version: "<VERSION>" 
-...
-template:
-  metadata:
-    labels:
-      tags.datadoghq.com/env: "<ENV>"
-      tags.datadoghq.com/service: "<SERVICE>"
-      tags.datadoghq.com/version: "<VERSION>" 
-  containers:
-  -  ...
-     env:
-          - name: DD_ENV
-            valueFrom:
-              fieldRef:
-                fieldPath: metadata.labels['tags.datadoghq.com/env']
-          - name: DD_SERVICE
-            valueFrom:
-              fieldRef:
-                fieldPath: metadata.labels['tags.datadoghq.com/service']
-          - name: DD_VERSION 
-            valueFrom: 
-              fieldRef: 
-                fieldPath: metadata.labels['tags.datadoghq.com/version']
+# (...)
+spec: 
+  template:
+    metadata:
+      labels:
+        tags.datadoghq.com/env: "<ENV>"
+        tags.datadoghq.com/service: "<SERVICE>"
+        tags.datadoghq.com/version: "<VERSION>" 
+    containers:
+    - # (...)
+      env:
+        - name: DD_ENV
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.labels['tags.datadoghq.com/env']
+        - name: DD_SERVICE
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.labels['tags.datadoghq.com/service']
+        - name: DD_VERSION
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.labels['tags.datadoghq.com/version']
 ```
 
-Vous pouvez également utiliser les variables d'environnement des Attributs de Ressource OpenTelemetry pour définir les balises `env`, `service` et `version` :
+Vous pouvez également utiliser les variables d'environnement des attributs de ressource OpenTelemetry pour définir les tags `env`, `service` et `version` :
 
 ```yaml
   containers:
   -  ...
      env:
          - name: OTEL_RESOURCE_ATTRIBUTES
-           value: "service.name=<SERVICE>,service.version=<VERSION>,deployment.environment=<ENV>"
+           value: "service.name=<SERVICE>,service.version=<VERSION>,deployment.environment.name=<ENV>"
          - name: OTEL_SERVICE_NAME
            value: "<SERVICE>"
 ```
-<div class="alert alert-danger">Le <code>OTEL_SERVICE_NAME</code> la variable d'environnement a la priorité sur le <code>service.name</code> attribut dans le <code>OTEL_RESOURCE_ATTRIBUTES</code> variable d'environnement.</div>
+<div class="alert alert-danger">La <code>OTEL_SERVICE_NAME</code> la variable d'environnement a priorité sur le <code>service.name</code> attribut dans la <code>OTEL_RESOURCE_ATTRIBUTES</code> variable d'environnement.</div>
+
+Ces étiquettes couvrent les métriques CPU, mémoire, réseau et disque de Kubernetes, ainsi que le taguage général des conteneurs et la collecte des logs. Ces étiquettes sont également utilisées par le Cluster Agent et pour les [Kubernetes State Metrics][3] qu'il rapporte.
 
 ##### Configuration partielle {#partial-configuration}
 
+###### Gestion globale de l'environnement {#global-env-handling}
+Si votre cluster Kubernetes est entièrement constitué d'un seul environnement, par exemple uniquement des nœuds et des charges de travail `env:production`, vous pouvez le fournir à la configuration de votre Agent plutôt que de taguer chaque charge de travail individuellement.
+
+Avec le Datadog Operator :
+
+```yaml
+#(...)
+spec:
+  global:
+    tags:
+      - "env:<ENV>"
+```
+
+Avec le chart Helm Datadog :
+
+```yaml
+datadog:
+  #(...)
+  tags:
+    - "env:<ENV>"
+```
+
+Cela établit ce tag au niveau du host, dont héritent toutes vos données associées à chaque host. Ceci est également appliqué à toutes les [Kubernetes State Metrics][3] et constitue le `env` par défaut sur vos spans APM. Soyez prudent avec ces tags : si un tag `env` global est défini et qu'un tag *différent* `env` est défini sur votre pod, les données de ce pod contiennent **les deux** tags `env`.
+
 ###### Métriques au niveau du pod {#pod-level-metrics}
 
-Pour configurer les métriques au niveau du pod, ajoutez les étiquettes standard suivantes (`tags.datadoghq.com`) à la spécification du pod d'un Déploiement, StatefulSet ou Job :
+Les variables d'environnement `DD_ENV`, `DD_SERVICE` et `DD_VERSION` ne sont requises que si vous utilisez l'APM dans vos applications ; sinon, vous pouvez les omettre. Ajoutez les étiquettes standard suivantes (`tags.datadoghq.com`) à la spécification du pod et, éventuellement, à la charge de travail parente, telle qu'un Deployment, un StatefulSet ou un Job :
 
 ```yaml
 template:
@@ -149,44 +182,18 @@ template:
       tags.datadoghq.com/service: "<SERVICE>"
       tags.datadoghq.com/version: "<VERSION>" 
 ```
-Ces étiquettes couvrent les métriques Kubernetes de CPU, mémoire, réseau et disque au niveau du pod, et peuvent être utilisées pour injecter `DD_ENV`, `DD_SERVICE` et `DD_VERSION` dans le conteneur de votre service via l'[API descendante de Kubernetes][2].
 
-Si vous avez plusieurs conteneurs par pod, vous pouvez spécifier des étiquettes standard par conteneur :
+Si vous avez plusieurs conteneurs par pod, vous pouvez spécifier des étiquettes standard pour chaque conteneur :
 
 ```yaml
-tags.datadoghq.com/<container-name>.env
-tags.datadoghq.com/<container-name>.service
-tags.datadoghq.com/<container-name>.version 
+tags.datadoghq.com/<CONTAINER_NAME>.env
+tags.datadoghq.com/<CONTAINER_NAME>.service
+tags.datadoghq.com/<CONTAINER_NAME>.version 
 ```
-
-###### Métriques d'état {#state-metrics}
-
-Pour configurer des [métriques Kubernetes State][3], procédez comme suit :
-
-1. Définissez `join_standard_tags` sur `true` dans votre fichier de configuration. Consultez cet [exemple de fichier de configuration][4] pour l'emplacement du paramètre.
-
-2. Ajoutez les mêmes étiquettes standard à la collection d'étiquettes pour la ressource parente, par exemple : `Deployment`.
-
-  ```yaml
-  apiVersion: apps/v1
-  kind: Deployment
-  metadata:
-    labels:
-      tags.datadoghq.com/env: "<ENV>"
-      tags.datadoghq.com/service: "<SERVICE>"
-      tags.datadoghq.com/version: "<VERSION>" 
-  spec:
-    template:
-      metadata:
-        labels:
-          tags.datadoghq.com/env: "<ENV>"
-          tags.datadoghq.com/service: "<SERVICE>"
-          tags.datadoghq.com/version: "<VERSION>" 
-  ```
 
 ###### SDK Datadog et client StatsD {#datadog-sdk-and-statsd-client}
 
-Pour configurer les variables d'environnement du [SDK Datadog][5] et du [client StatsD][6], utilisez l'[API descendante de Kubernetes][2] dans le format ci-dessous :
+Pour configurer les variables d'environnement du [SDK Datadog][5] et du [client StatsD][6], utilisez l'[API descendante de Kubernetes][2] au format ci-dessous :
 
 ```yaml
 containers:
@@ -200,48 +207,25 @@ containers:
           valueFrom:
             fieldRef:
               fieldPath: metadata.labels['tags.datadoghq.com/service']
-        - name: DD_VERSION 
-          valueFrom: 
-            fieldRef: 
+        - name: DD_VERSION
+          valueFrom:
+            fieldRef:
               fieldPath: metadata.labels['tags.datadoghq.com/version'] 
 ```
 
-##### Étiquetage automatique des versions pour les données APM dans des environnements conteneurisés {#automatic-version-tagging-for-apm-data-in-containerized-environments}
-
-<div class="alert alert-info">Cette fonctionnalité est uniquement activée pour les données <a href="https://docs.datadoghq.com/tracing/">d'Application Performance Monitoring (APM)</a>.</div>
-
-Vous pouvez utiliser la balise `version` dans APM pour [surveiller les déploiements][7] et pour identifier les déploiements de code défectueux grâce à la [Détection automatique des déploiements défectueux][8].
-
-Pour les données APM, Datadog définit la balise `version` pour vous dans l'ordre de priorité suivant. Si vous définissez manuellement `version`, Datadog ne remplace pas votre valeur `version`.
-
-| Priorité         | Valeur de version |
-|--------------|------------|
-| 1    |  {votre valeur de version}       |
-| 2   | {image_tag}_{premiers_7_chiffres_du_git_commit_sha}       |
-| 3         |  {image_tag} ou {premiers_7_chiffres_du_git_commit_sha} si un seul est disponible      |
-
-Exigences : 
-- Version de l'Agent Datadog 7.52.0 ou supérieure
-- Si vos services s'exécutent dans un environnement conteneurisé et que `image_tag` est suffisant pour suivre les nouveaux déploiements de versions, aucune configuration supplémentaire n'est nécessaire.
-- Si vos services ne s'exécutent pas dans un environnement conteneurisé, ou si vous souhaitez également inclure le SHA Git, [intégrez les informations Git dans vos artefacts de construction][9].
-
-
 [1]: /fr/agent/cluster_agent/admission_controller/
 [2]: https://kubernetes.io/docs/tasks/inject-data-application/downward-api-volume-expose-pod-information/#capabilities-of-the-downward-api
-[3]: /fr/agent/kubernetes/data_collected/#kube-state-metrics
+[3]: /fr/integrations/kubernetes_state_core/?tab=helm#data-collected
 [4]: https://github.com/DataDog/integrations-core/blob/master/kubernetes_state/datadog_checks/kubernetes_state/data/conf.yaml.example
 [5]: /fr/tracing/send_traces/
 [6]: /fr/integrations/statsd/
-[7]: /fr/tracing/services/deployment_tracking/
-[8]: /fr/watchdog/faulty_deployment_detection/
-[9]: /fr/integrations/guide/source-code-integration/?tab=go#embed-git-information-in-your-build-artifacts
 
 {{% /tab %}}
 
 {{% tab "Docker" %}}
 ##### Configuration complète {#full-configuration-1}
 
-Définissez les variables d'environnement `DD_ENV`, `DD_SERVICE` et `DD_VERSION` ainsi que les étiquettes Docker correspondantes pour votre conteneur afin d'obtenir l'ensemble complet d'étiquetage de service unifié.
+Définissez les variables d'environnement `DD_ENV`, `DD_SERVICE` et `DD_VERSION` ainsi que les étiquettes Docker correspondantes pour votre conteneur afin de bénéficier de toutes les fonctionnalités de l'Unified Service Tagging.
 
 Les valeurs pour `service` et `version` peuvent être fournies dans le Dockerfile :
 
@@ -253,13 +237,13 @@ LABEL com.datadoghq.tags.service="<SERVICE>"
 LABEL com.datadoghq.tags.version="<VERSION>" 
 ```
 
-Puisque `env` est probablement déterminé au moment du déploiement, vous pouvez injecter la variable d'environnement et l'étiquette ultérieurement :
+Comme `env` est probablement déterminé au moment du déploiement, vous pouvez injecter la variable d'environnement et ajouter l'étiquette plus tard :
 
 ```shell
 docker run -e DD_ENV=<ENV> -l com.datadoghq.tags.env=<ENV> ...
 ```
 
-Vous pouvez également préférer définir tous les éléments au moment du déploiement :
+Vous pouvez également préférer tout définir au moment du déploiement :
 
 ```shell
 docker run -e DD_ENV="<ENV>" \
@@ -273,7 +257,7 @@ docker run -e DD_ENV="<ENV>" \
 
 ##### Configuration partielle {#partial-configuration-1}
 
-Si votre service n'a pas besoin des variables d'environnement Datadog (par exemple, les logiciels tiers comme Redis, PostgreSQL, NGINX et les applications non tracées par l'APM), vous pouvez utiliser les étiquettes Docker :
+Si votre service n'a pas besoin des variables d'environnement Datadog (par exemple, s'il s'agit d'un logiciel tiers comme Redis, PostgreSQL ou NGINX, ou d'une application non suivie par l'APM), vous pouvez utiliser les étiquettes Docker :
 
 ```yaml
 com.datadoghq.tags.env
@@ -281,43 +265,19 @@ com.datadoghq.tags.service
 com.datadoghq.tags.version 
 ```
 
-Comme expliqué pour la configuration complète, ces étiquettes peuvent être définies dans un Dockerfile ou comme arguments pour lancer le conteneur.
-
-##### Étiquetage automatique des versions pour les données APM dans des environnements conteneurisés {#automatic-version-tagging-for-apm-data-in-containerized-environments-1}
-
-<div class="alert alert-info">Cette fonctionnalité est uniquement activée pour les données <a href="/tracing/">d'Application Performance Monitoring (APM)</a>.</div>
-
-Vous pouvez utiliser la balise `version` dans APM pour [surveiller les déploiements][1] et pour identifier les déploiements de code défectueux grâce à la [Détection automatique des déploiements défectueux][2].
-
-Pour les données APM, Datadog définit la balise `version` pour vous dans l'ordre de priorité suivant. Si vous définissez manuellement `version`, Datadog ne remplace pas votre valeur `version`.
-
-| Priorité         | Valeur de version |
-|--------------|------------|
-| 1    |  {votre valeur de version}       |
-| 2   | {image_tag}_{premiers_7_chiffres_du_git_commit_sha}       |
-| 3         |  {image_tag} ou {premiers_7_chiffres_du_git_commit_sha} si un seul est disponible      |
-
-Exigences : 
-- Version de l'Agent Datadog 7.52.0 ou supérieure
-- Si vos services s'exécutent dans un environnement conteneurisé et que `image_tag` est suffisant pour suivre les nouveaux déploiements de versions, aucune configuration supplémentaire n'est nécessaire.
-- Si vos services ne s'exécutent pas dans un environnement conteneurisé, ou si vous souhaitez également inclure le SHA Git, [intégrez les informations Git dans vos artefacts de construction][3].
- 
-
-[1]: /fr/tracing/services/deployment_tracking/
-[2]: /fr/watchdog/faulty_deployment_detection/
-[3]: /fr/integrations/guide/source-code-integration/?tab=go#embed-git-information-in-your-build-artifacts
+Comme expliqué dans la configuration complète, ces étiquettes peuvent être définies dans un Dockerfile ou en tant qu'arguments pour lancer le conteneur.
 
 {{% /tab %}}
 
 {{% tab "ECS" %}}
 
 <div class="alert alert-danger">
-Sur ECS Fargate utilisant Fluent Bit ou FireLens, l'étiquetage de service unifié n'est disponible que pour les métriques et les traces, pas pour la collecte de journaux.
+Sur ECS Fargate, avec Fluent Bit ou FireLens, le marquage de service unifié n'est disponible que pour les métriques et les traces, pas pour la collecte de logs.
 </div>
 
 ##### Configuration complète {#full-configuration-2}
 
-Définissez les variables d'environnement `DD_ENV`, `DD_SERVICE` et `DD_VERSION` (optionnelles avec étiquetage automatique de version) et les étiquettes Docker correspondantes dans l'environnement d'exécution de chaque conteneur de service pour obtenir l'ensemble complet d'étiquetage de service unifié. Par exemple, vous pouvez définir toute cette configuration à un seul endroit dans la définition de votre tâche ECS :
+Définissez les variables d'environnement `DD_ENV`, `DD_SERVICE` et `DD_VERSION` (facultative avec le marquage de version automatique) ainsi que les étiquettes Docker correspondantes dans l'environnement d'exécution du conteneur de chaque service afin de bénéficier de l'ensemble des fonctionnalités du marquage de service unifié. Par exemple, vous pouvez définir toute cette configuration à un seul endroit via votre définition de tâche ECS :
 
 ```
 "environment": [
@@ -342,12 +302,12 @@ Définissez les variables d'environnement `DD_ENV`, `DD_SERVICE` et `DD_VERSION`
 }
 ```
 <div class="alert alert-danger">
-Sur ECS Fargate, vous devez ajouter ces étiquettes à votre conteneur d'application, <strong>pas</strong> au conteneur de l'Agent Datadog.
+Sur ECS Fargate, vous devez ajouter ces tags à votre conteneur d'application, <strong>pas</strong> au conteneur Datadog Agent.
 </div>
 
 ##### Configuration partielle {#partial-configuration-2}
 
-Si votre service n'utilise pas les variables d'environnement Datadog (par exemple, des logiciels tiers comme Redis, PostgreSQL, NGINX, ou des applications non tracées par la solution APM), vous pouvez utiliser les étiquettes Docker dans votre définition de tâche ECS :
+Si votre service n'a pas besoin des variables d'environnement Datadog (par exemple, s'il s'agit d'un logiciel tiers comme Redis, PostgreSQL ou NGINX, ou d'une application non suivie par l'APM), vous pouvez utiliser les étiquettes Docker dans votre définition de tâche ECS :
 
 ```
 "dockerLabels": {
@@ -357,58 +317,54 @@ Si votre service n'utilise pas les variables d'environnement Datadog (par exempl
 }
 ```
 
-##### Étiquetage automatique des versions pour les données APM dans des environnements conteneurisés {#automatic-version-tagging-for-apm-data-in-containerized-environments-2}
-
-Cette fonctionnalité est activée uniquement pour les données APM (Application Performance Monitoring).
-
-Vous pouvez utiliser la balise `version` dans APM pour [surveiller les déploiements][1] et pour identifier les déploiements de code défectueux grâce à la [Détection automatique des déploiements défectueux][2].
-
-Pour les données APM, Datadog définit la balise `version` pour vous dans l'ordre de priorité suivant. Si vous définissez manuellement `version`, Datadog ne remplace pas votre valeur `version`.
-
-| Priorité         | Valeur de version |
-|--------------|------------|
-| 1    |  {votre valeur de version}       |
-| 2   | {image_tag}_{premiers_7_chiffres_du_git_commit_sha}       |
-| 3         |  {image_tag} ou {premiers_7_chiffres_du_git_commit_sha} si un seul est disponible      |
-
-Exigences : 
-- Version de l'Agent Datadog 7.52.0 ou supérieure
-- Si vos services s'exécutent dans un environnement conteneurisé et que `image_tag` est suffisant pour suivre les nouveaux déploiements de versions, aucune configuration supplémentaire n'est nécessaire.
-- Si vos services ne s'exécutent pas dans un environnement conteneurisé, ou si vous souhaitez également inclure le SHA Git, [intégrez les informations Git dans vos artefacts de construction][3].
-
-[1]: /fr/tracing/services/deployment_tracking/
-[2]: /fr/watchdog/faulty_deployment_detection/
-[3]: /fr/integrations/guide/source-code-integration/?tab=go#embed-git-information-in-your-build-artifacts
-
 {{% /tab %}}
 {{% /tabs %}}
 
+##### Marquage de version automatique pour les données APM dans les environnements conteneurisés {#automatic-version-tagging-for-apm-data-in-containerized-environments}
+
+<div class="alert alert-info">Cette fonctionnalité n'est activée que pour les données d'<a href="/tracing/">Application Performance Monitoring (APM)</a>.</div>
+
+Vous pouvez utiliser le tag `version` dans l'APM pour [surveiller les déploiements][18] et identifier les déploiements de code défectueux grâce à [Automatic Faulty Deployment Detection][19].
+
+Pour les données APM, Datadog définit le tag `version` pour vous dans l'ordre de priorité suivant. Si vous définissez manuellement `version`, Datadog ne remplace pas votre valeur `version`.
+
+| Priorité         | Valeur de version |
+|--------------|------------|
+| 1    |  {your version value}       |
+| 2   | {image_tag}_{first_7_digits_of_git_commit_sha}       |
+| 3         |  {image_tag} ou {first_7_digits_of_git_commit_sha} si une seule est disponible      |
+
+Prérequis : 
+- Datadog Agent version 7.52.0 ou ultérieure
+- Si vos services s'exécutent dans un environnement conteneurisé et que `image_tag` suffit pour suivre les déploiements de nouvelles versions, aucune configuration supplémentaire n'est nécessaire.
+- Si vos services ne s'exécutent pas dans un environnement conteneurisé, ou pour inclure le SHA Git, [intégrez les informations Git dans vos artefacts de build][20].
+
 ### Environnement non conteneurisé {#non-containerized-environment}
 
-En fonction de la manière dont vous construisez et déployez les binaires ou exécutables de vos services, vous pouvez avoir plusieurs options disponibles pour définir des variables d'environnement. Puisque vous pouvez exécuter un ou plusieurs services par hôte, Datadog recommande de limiter ces variables d'environnement à un seul processus.
+Selon la manière dont vous construisez et déployez les binaires ou exécutables de vos services, vous pouvez disposer de plusieurs options pour définir les variables d'environnement. Comme vous pouvez exécuter un ou plusieurs services par host, Datadog recommande de limiter ces variables d'environnement à un seul processus.
 
-Afin de former un point de configuration unique pour l'ensemble des données de télémétrie émises directement depuis le runtime de vos services pour les [traces][8], les [logs][9], les [ressources RUM][10], les [tests Synthetic][11], les [métriques StatsD][12] ou les métriques système, vous pouvez :
+Pour former un point de configuration unique pour toute la télémétrie émise directement depuis l'exécution de vos services pour les [traces][8], les [logs][9], les [ressources RUM][10], les [tests Synthetics][11], les [métriques StatsD][12] ou les métriques système, vous pouvez soit :
 
-1. Exportez les variables d'environnement dans la commande pour votre exécutable :
+1. Exportez les variables d'environnement dans la commande de votre exécutable :
 
    ```
    DD_ENV=<env> DD_SERVICE=<service> DD_VERSION=<version> /bin/my-service
    ```
 
-2. Ou utilisez [Chef][13], [Ansible][14] ou un autre outil d'orchestration pour peupler le fichier de configuration systemd ou initd d'un service avec les variables d'environnement `DD`. Lorsque le processus de service démarre, il a accès à ces variables.
+2. Ou utilisez [Chef][13], [Ansible][14] ou un autre outil d'orchestration pour remplir le fichier de configuration systemd ou initd d'un service avec les variables d'environnement `DD`. Lorsque le processus de service démarre, il a accès à ces variables.
 
    {{< tabs >}}
    {{% tab "Traces" %}}
 
-   Lors de la configuration de vos traces pour le tagging de service unifié :
+   Lors de la configuration de vos traces pour le marquage de service unifié :
 
-   1. Configurez le [SDK Datadog][1] avec `DD_ENV` pour garder la définition de `env` plus proche de l'application qui génère les traces. Cette méthode permet au tag `env` d'être automatiquement dérivé d'un tag dans les métadonnées du span.
+   1. Configurez le [SDK Datadog][1] avec `DD_ENV` pour garder la définition de `env` au plus près de l'application qui génère les traces. Cette méthode permet au tag `env` d'être extrait automatiquement d'un tag dans les métadonnées du span.
 
    2. Configurez les spans avec `DD_VERSION` pour ajouter la version à tous les spans qui relèvent du service appartenant au SDK (généralement `DD_SERVICE`). Cela signifie que si votre service crée des spans avec le nom d'un service externe, ces spans ne reçoivent pas `version` comme tag.
 
-      Tant que la version est présente dans les spans, elle est ajoutée aux métriques de trace générées à partir de ces spans. La version peut être ajoutée manuellement dans le code ou automatiquement par le SDK Datadog. Lorsqu'elles sont configurées, celles-ci sont utilisées par les clients APM et [DogStatsD][2] pour étiqueter les données de trace et les métriques StatsD avec `env`, `service` et `version`. Si activé, le SDK Datadog injecte également les valeurs de ces variables dans vos journaux.
+      Tant que la version est présente dans les spans, elle est ajoutée aux métriques de trace générées à partir de ces spans. La version peut être ajoutée manuellement dans le code ou automatiquement par le SDK Datadog. Une fois configurées, ces variables sont utilisées par l'APM et les [clients DogStatsD][2] pour taguer les données de trace et les métriques StatsD avec `env`, `service` et `version`. Si cette fonctionnalité est activée, le SDK Datadog injecte également les valeurs de ces variables dans vos logs.
 
-      **Remarque** : Il ne peut y avoir qu'**un service par span**. Les métriques de trace ont généralement également un seul service. Cependant, si vous avez un service différent défini dans les étiquettes de vos hôtes, cette étiquette de service configurée apparaît sur toutes les métriques de trace émises depuis cet hôte.
+      **Remarque** : il ne peut y avoir qu'**un seul service par span**. Les métriques de trace ont généralement un seul service également. Cependant, si vous avez un service différent défini dans les tags de vos hosts, ce tag de service configuré apparaît sur toutes les métriques de trace émises depuis ce host.
 
 [1]: /fr/tracing/setup/
 [2]: /fr/extend/dogstatsd/
@@ -416,52 +372,52 @@ Afin de former un point de configuration unique pour l'ensemble des données de 
 
    {{% tab "Logs" %}}
 
-   Si vous utilisez [des journaux et des traces connectés][1], activez l'injection automatique des journaux si cela est pris en charge par votre SDK Datadog. Ensuite, le SDK Datadog injecte automatiquement `env`, `service` et `version` dans vos journaux, éliminant ainsi la configuration manuelle pour ces champs ailleurs.
+   Si vous utilisez [les logs et les traces connectés][1], activez l'injection automatique de logs si elle est prise en charge par votre SDK Datadog. Ensuite, le SDK Datadog injecte automatiquement `env`, `service` et `version` dans vos logs, éliminant ainsi la configuration manuelle de ces champs ailleurs.
 
 [1]: /fr/tracing/other_telemetry/connect_logs_and_traces/
    {{% /tab %}}
 
-   {{% tab "RUM et Session Replay" %}}
+   {{% tab "RUM et Session Replay" %}}
 
-   Si vous utilisez [des RUM et des traces connectés][1], spécifiez l'application du navigateur dans le champ `service`, définissez l'environnement dans le champ `env` et listez les versions dans le champ `version` de votre fichier d'initialisation.
+   Si vous utilisez [RUM et les traces connectés][1], spécifiez l'application de navigateur dans le champ `service`, définissez l'environnement dans le champ `env` et listez les versions dans le champ `version` de votre fichier d'initialisation.
 
    Lorsque vous [créez une application RUM][2], confirmez les noms `env` et `service`.
 
 
-[1]: /fr/real_user_monitoring/correlate_with_other_telemetry/apm/
-[2]: /fr/real_user_monitoring/application_monitoring/browser/setup/
+[1]: /fr/real_user_monitoring/enrich_rum_data/track_frontend_to_backend_traces/
+[2]: /fr/real_user_monitoring/setup/install/?platform=browser
    {{% /tab %}}
 
    {{% tab "Modifier une variable globale" %}}
 
-   Si vous utilisez [des tests de navigateur synthétiques connectés et des traces][1], spécifiez une URL pour envoyer des en-têtes dans la section **Intégration APM pour les tests de navigateur** de la [page des paramètres d'intégration][2].
+   Si vous utilisez [les tests de navigateur Synthetic et les traces connectés][1], spécifiez une URL vers laquelle envoyer les en-têtes dans la section {{< ui >}}APM Integration for Browser Tests{{< /ui >}} de la [page Integration Settings][2].
 
-   Vous pouvez utiliser `*` pour des caractères génériques, par exemple : `https://*.datadoghq.com`.
+   Vous pouvez utiliser `*` pour les caractères génériques, par exemple : `https://*.datadoghq.com`.
 
 [1]: /fr/synthetics/apm/
 [2]: https://app.datadoghq.com/synthetics/settings/integrations
    {{% /tab %}}
 
-   {{% tab "Collecte de traces" %}}
+   {{% tab "Custom Metrics" %}}
 
-   Les balises sont ajoutées en mode append-only pour [des métriques StatsD personnalisées][1]. Par exemple, si vous avez deux valeurs différentes pour `env`, les métriques sont étiquetées avec les deux environnements. Il n'y a pas d'ordre dans lequel une balise remplace une autre du même nom.
+   Les tags sont ajoutés en mode ajout seul pour les [métriques StatsD personnalisées][1]. Par exemple, si vous avez deux valeurs différentes pour `env`, les métriques sont taguées avec les deux environnements. Il n'existe aucun ordre selon lequel un tag remplace un autre portant le même nom.
 
-   Si votre service a accès à `DD_ENV`, `DD_SERVICE` et `DD_VERSION`, alors le client DogStatsD ajoute automatiquement les balises correspondantes à vos métriques personnalisées.
+   Si votre service a accès à `DD_ENV`, `DD_SERVICE` et `DD_VERSION`, le client DogStatsD ajoute automatiquement les tags correspondants à vos métriques personnalisées.
 
-   **Remarque** : Les clients Datadog DogStatsD pour .NET et PHP ne prennent pas en charge cette fonctionnalité.
+   **Remarque** : les clients Datadog DogStatsD pour .NET et PHP ne prennent pas en charge cette fonctionnalité.
 
 [1]: /fr/metrics/
    {{% /tab %}}
 
    {{% tab "Métriques système" %}}
 
-   Vous pouvez ajouter des balises `env` et `service` à vos métriques d'infrastructure. Dans des contextes non conteneurisés, le balisage pour les métriques de service est configuré au niveau de l'Agent.
+   Vous pouvez ajouter des tags `env` et `service` à vos métriques d'infrastructure. Dans les contextes non conteneurisés, le taguage des métriques de service est configuré au niveau de l'Agent.
 
-   Parce que cette configuration ne change pas pour chaque invocation du processus d'un service, l'ajout de `version` n'est pas recommandé.
+   Comme cette configuration ne change pas à chaque invocation du processus d'un service, l'ajout de `version` n'est pas recommandé.
 
-#### Un service par hôte {#single-service-per-host}
+#### Un seul service par host {#single-service-per-host}
 
-Définissez la configuration suivante dans le [fichier de configuration principal][1] de l'Agent :
+Définissez la configuration suivante dans le [fichier de configuration principal][1] de l'Agent :
 
 ```yaml
 env: <ENV>
@@ -469,17 +425,17 @@ tags:
   - service:<SERVICE>
 ```
 
-Cette configuration garantit un balisage cohérent de `env` et `service` pour toutes les données émises par l'Agent.
+Cette configuration garantit que `env` et `service` sont tagués de manière cohérente pour toutes les données émises par l'Agent.
 
-#### Plusieurs services par hôte {#multiple-services-per-host}
+#### Plusieurs services par host {#multiple-services-per-host}
 
-Définissez la configuration suivante dans le [fichier de configuration principal][1] de l'Agent :
+Définissez la configuration suivante dans le [fichier de configuration principal][1] de l'Agent :
 
 ```yaml
 env: <ENV>
 ```
 
-Pour obtenir des balises `service` uniques sur les métriques CPU, mémoire et I/O disque au niveau du processus, configurez un [contrôle de processus][2] dans le dossier de configuration de l'Agent (par exemple, dans le dossier `conf.d` sous `process.d/conf.yaml`) :
+Pour obtenir des tags `service` uniques sur les métriques de CPU, de mémoire et d'E/S disque au niveau du processus, configurez un [process check][2] dans le dossier de configuration de l'Agent (par exemple, dans le dossier `conf.d` sous `process.d/conf.yaml`) :
 
 ```yaml
 init_config:
@@ -494,20 +450,20 @@ instances:
       service: nginx-web-app
 ```
 
-**Remarque** : Si vous avez déjà une balise `service` définie globalement dans le fichier de configuration principal de votre Agent, les métriques de processus sont étiquetées avec deux services. Étant donné que cela peut prêter à confusion lors de l'interprétation des métriques, il est recommandé de configurer la balise `service` uniquement dans la configuration de la vérification du processus.
+**Remarque** : Si vous avez déjà un tag `service` défini globalement dans le fichier de configuration principal de votre Agent, les métriques de processus sont taguées avec deux services. Comme cela peut prêter à confusion lors de l'interprétation des métriques, il est recommandé de configurer le tag `service` uniquement dans la configuration de la vérification des processus.
 
 [1]: /fr/agent/configuration/agent-configuration-files
 [2]: /fr/integrations/process
     {{% /tab %}}
     {{< /tabs >}}
 
-### Environnement sans serveur {#serverless-environment}
+### Environnement Serverless {#serverless-environment}
 
-Pour en savoir plus sur les fonctions AWS Lambda, découvrez comment [associer vos données de télémétrie Lambda à l'aide de tags][15].
+Pour plus d'informations sur les fonctions AWS Lambda, consultez [comment connecter votre télémétrie Lambda à l'aide de tags][15].
 
 ### OpenTelemetry {#opentelemetry}
 
-Lorsque vous utilisez OpenTelemetry, mappez les [attributs de ressource][16] suivants à leurs conventions correspondantes dans Datadog :
+Lorsque vous utilisez OpenTelemetry, associez les [attributs de ressource][16] suivants aux conventions Datadog correspondantes :
 
 | Convention OpenTelemetry | Convention Datadog |
 | --- | --- |
@@ -516,10 +472,10 @@ Lorsque vous utilisez OpenTelemetry, mappez les [attributs de ressource][16] sui
 | `service.name` | `service` |
 | `service.version` | `version` |
 
-1 : `deployment.environment` est obsolète au profit de `deployment.environment.name` dans [les conventions sémantiques OpenTelemetry v1.27.0][17].  
-2 : `deployment.environment.name` est pris en charge dans Datadog Agent 7.58.0+ et Datadog Exporter v0.110.0+.
+1 : `deployment.environment` est obsolète au profit de `deployment.environment.name` dans les [conventions sémantiques OpenTelemetry v1.27.0][17].  
+2 : `deployment.environment.name` est pris en charge dans Datadog Agent 7.58.0+, Datadog Exporter v0.110.0+ et l'ingestion OTLP de Datadog.
 
-<div class="alert alert-danger">Variables d'environnement spécifiques à Datadog comme <code>DD_SERVICE</code>, <code>DD_ENV</code> ou <code>DD_VERSION</code> ne sont pas prises en charge par défaut dans votre configuration OpenTelemetry.</div>
+<div class="alert alert-danger">Les variables d'environnement spécifiques à Datadog telles que <code>DD_SERVICE</code>, <code>DD_ENV</code> ou <code>DD_VERSION</code> ne sont pas prises en charge nativement dans votre configuration OpenTelemetry.</div>
 
 {{< tabs >}}
 {{% tab "Avec des variables d'environnement" %}}
@@ -527,7 +483,7 @@ Lorsque vous utilisez OpenTelemetry, mappez les [attributs de ressource][16] sui
 Pour définir des attributs de ressource à l'aide de variables d'environnement, définissez `OTEL_RESOURCE_ATTRIBUTES` avec les valeurs appropriées :
 
 ```shell
-export OTEL_RESOURCE_ATTRIBUTES="service.name=my-service,deployment.environment=production,service.version=1.2.3"
+export OTEL_RESOURCE_ATTRIBUTES="service.name=my-service,deployment.environment.name=production,service.version=1.2.3"
 ```
 
 {{% /tab %}}
@@ -536,7 +492,7 @@ export OTEL_RESOURCE_ATTRIBUTES="service.name=my-service,deployment.environment=
 
 Pour définir des attributs de ressource dans le code de votre application, créez un `Resource` avec les attributs souhaités et associez-le à votre `TracerProvider`.
 
-Voici un exemple en Python :
+Voici un exemple utilisant Python :
 
 ```python
 from opentelemetry.sdk.resources import Resource
@@ -544,7 +500,7 @@ from opentelemetry.sdk.trace import TracerProvider
 
 resource = Resource(attributes={
    "service.name": "<SERVICE>",
-   "deployment.environment": "<ENV>",
+   "deployment.environment.name": "<ENV>",
    "service.version": "<VERSION>"
 })
 tracer_provider = TracerProvider(resource=resource)
@@ -552,9 +508,9 @@ tracer_provider = TracerProvider(resource=resource)
 
 {{% /tab %}}
 
-{{% tab "Collecteur" %}}
+{{% tab "Collector" %}}
 
-Pour définir des attributs de ressource à partir de l'OpenTelemetry Collector, utilisez le [processeur de transformation][100] dans votre fichier de configuration Collector. Le processeur de transformation vous permet de modifier les attributs des données de télémétrie collectées avant de les envoyer à l'exportateur Datadog :
+Pour définir les attributs de ressource à partir de l'OpenTelemetry Collector, utilisez le [transform processor][100] dans votre fichier de configuration du Collector. Le transform processor modifie les attributs avant que le Collector n'exporte la télémétrie :
 
 ```yaml
 processors:
@@ -563,7 +519,7 @@ processors:
       - context: resource
         statements:
           - set(attributes["service.name"], "my-service")
-          - set(attributes["deployment.environment"], "production")
+          - set(attributes["deployment.environment.name"], "production")
           - set(attributes["service.version"], "1.2.3")
 ...
 ```
@@ -573,7 +529,7 @@ processors:
 {{% /tab %}}
 {{< /tabs >}}
 
-## Lectures complémentaires {#further-reading}
+## Pour aller plus loin {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
@@ -586,7 +542,7 @@ processors:
 [7]: /fr/agent/docker/?tab=standard#optional-collection-agents
 [8]: /fr/getting_started/tracing/
 [9]: /fr/getting_started/logs/
-[10]: /fr/real_user_monitoring/correlate_with_other_telemetry/apm/
+[10]: /fr/real_user_monitoring/enrich_rum_data/track_frontend_to_backend_traces/
 [11]: /fr/getting_started/synthetics/
 [12]: /fr/integrations/statsd/
 [13]: https://www.chef.io/
@@ -594,3 +550,8 @@ processors:
 [15]: /fr/serverless/configuration/#connect-telemetry-using-tags
 [16]: https://opentelemetry.io/docs/languages/js/resources/
 [17]: https://github.com/open-telemetry/semantic-conventions/releases/tag/v1.27.0
+[18]: /fr/tracing/services/deployment_tracking/
+[19]: /fr/watchdog/faulty_deployment_detection/
+[20]: /fr/integrations/guide/source-code-integration/?tab=go#embed-git-information-in-your-build-artifacts
+[21]: /fr/containers/docker/log
+[22]: /fr/containers/kubernetes/log

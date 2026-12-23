@@ -23,7 +23,7 @@ Cloud Security Vulnerabilities supports vulnerability scanning for hosts and con
 | Photon OS                | 1.0, 2.0, 3.0, 4.0                                  | tndf/yum/rpm              | {{< X >}}         | {{< X >}}         | {{< X >}}         |
 | Debian GNU/Linux         | 7, 8, 9, 10, 11, 12 (unstable/sid is not supported) | apt/dpkg                  | {{< X >}}         | {{< X >}}         | {{< X >}}         |
 | Ubuntu                   | All versions supported by Canonical                 | apt/dpkg                  | {{< X >}}         | {{< X >}}         | {{< X >}}         |
-| Windows                  | Windows Server 2016/2019/2022, Windows 10 and later | Windows OS                | {{< X >}}         | {{< X >}}         |                   |
+| Windows                  | Windows Server 2016/2019/2022/2025, Windows 10 and later | Windows OS                | {{< X >}}         | {{< X >}}         |                   |
 
 <div class="alert alert-info">
 Datadog supports official OS packages from vendors listed above. Third-party or self-compiled packages are not supported.

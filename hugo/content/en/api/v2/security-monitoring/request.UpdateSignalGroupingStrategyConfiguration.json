@@ -1,0 +1,11 @@
+{
+  "data": {
+    "id": "repeated_detection",
+    "type": "signal_grouping_strategies_configuration",
+    "attributes": {
+      "values": {
+        "lookback": 86400
+      }
+    }
+  }
+}

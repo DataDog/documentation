@@ -2,24 +2,25 @@
 aliases:
 - /es/cloudprem/configure/cluster_sizing/
 - /es/cloudprem/operate/sizing/
-description: Obtenga información sobre el dimensionamiento de clúster para BYOC Logs
+description: Obtenga información sobre el dimensionamiento de clúster para BYOC for
+  Logs
 further_reading:
 - link: /byoc-logs/configure/ingress/
   tag: Documentación
-  text: Configure la ingesta de BYOC Logs
+  text: Configure el Ingress de BYOC for Logs
 - link: /byoc-logs/configure/pipelines/
   tag: Documentación
-  text: Configure el procesamiento de BYOC Logs
+  text: Configure el procesamiento de registros en BYOC for Logs
 - link: /byoc-logs/introduction/architecture/
   tag: Documentación
-  text: Obtenga más información sobre la arquitectura de BYOC Logs
+  text: Obtenga más información sobre la arquitectura de BYOC for Logs
 title: Dimensionamiento del clúster
 ---
 {{< jqmath-vanilla >}}
 
 ## Descripción general {#overview}
 
-Dimensione su clúster de registros BYOC (Bring Your Own Cloud) en tres pasos:
+Dimensione su clúster de BYOC (Bring Your Own Cloud) for Logs en tres pasos:
 
 1. Estime su volumen de ingesta diario en TB/día.
 2. Elija una [configuración inicial](#starter-configurations) para ese volumen.
@@ -113,19 +114,21 @@ Habilite las copias de seguridad automáticas en la base de datos del metastore.
 
 ### Almacenamiento de objetos {#object-storage}
 
-BYOC Logs comprime e indexa los datos de registro antes de almacenarlos en el almacenamiento de objetos. La compresión suele ser de 5x a 8x, lo que se traduce en unos 125-200 GB almacenados por TB ingerido al día.
+BYOC comprime e indexa los datos de registro antes de almacenarlos en el almacenamiento de objetos. La compresión suele ser de 5x a 8x, lo que se traduce en unos 125-200 GB almacenados por TB ingerido al día.
 
 $$\\text\"Datos almacenados por día\" = {\\text\"Volumen diario\"} / {\\text\"relación de compresión\"}$$
 
 $$\\text\"Almacenamiento total\" = \\text\"Datos almacenados por día\" × \\text\"período de retención (días)\"$$
 
 <div class="alert alert-info">
-Utilice almacenamiento de objetos de nivel estándar (por ejemplo, S3 Standard o GCS Standard) para datos activos. Los niveles de menor costo, como S3 Infrequent Access o GCS Nearline, no están validados para su uso con BYOC Logs.
+Utilice almacenamiento de objetos de nivel estándar (por ejemplo, S3 Standard o GCS Standard) para datos activos. Los niveles de menor costo, como S3 Infrequent Access o GCS Nearline, no están validados para su uso con BYOC.
 </div>
 
 Para estimar el volumen y el costo de las solicitudes PUT, consulte [Estimación de solicitudes de almacenamiento de objetos][6].
 
 ## Niveles de dimensionamiento del gráfico de Helm {#helm-chart-sizing-tiers}
+
+Estos ajustes preestablecidos se aplican a las implementaciones de Helm. Para un `DatadogBYOCCluster`, consulte la sección [Configuración de recursos del Operator](#operator-resource-configuration) en su lugar.
 
 Establezca `indexer.podSize` y `searcher.podSize` para que coincidan con la CPU y la memoria por pod en la [configuración inicial](#starter-configurations). El valor predeterminado es `xlarge`. Cada ajuste preestablecido también aplica tamaños de cola de ingesta y caché de búsqueda.
 
@@ -158,6 +161,51 @@ Actual memory request/limit = (nominal pod memory - Kubernetes system memory res
 
 Consulte el mapa de dimensionamiento del gráfico de Helm [1] para ver la configuración completa.
 
+## Configuración de recursos del Operator {#operator-resource-configuration}
+
+Con Datadog Operator, establezca las solicitudes de CPU, las solicitudes y límites de memoria, las réplicas y el almacenamiento en el recurso `DatadogBYOCCluster`. El Operator deriva la configuración de la caché del motor y de la cola a partir de los límites de memoria y la capacidad del disco. Usted elige la capacidad del clúster y aprovisiona sus nodos de Kubernetes.
+
+Cuando se omiten los recursos de los componentes o el número de réplicas, el Operator aplica estos valores predeterminados:
+
+| Componente | Solicitud de CPU por pod | Solicitud y límite de memoria por pod | Réplicas |
+|---|---:|---:|---:|
+| Indexer | `4` | `16Gi` | `2` |
+| Searcher | `4` | `16Gi` | `2` |
+| Metastore | `2` | `4Gi` | `2` |
+| Control plane | `2` | `4Gi` | `1` |
+| Janitor | `2` | `4Gi` | `1` |
+| Workers de cada canalización | `2` | `4Gi` | `2` |
+
+El [ejemplo de instalación][7] establece explícitamente una réplica para el metastore, el indexer, el searcher, el compactor y el Worker. Utiliza los recursos predeterminados para los componentes requeridos y solicita explícitamente 4 CPU y 16 GiB de memoria para el compactor. El total es de 20 CPU y 64 GiB de memoria, excluyendo el Operator, el Agent y la sobrecarga de Kubernetes. Utilice las recomendaciones en [Configuraciones iniciales](#starter-configurations) para elegir los recursos de producción y el número de réplicas.
+
+Combine la configuración de recursos en el componente existente, por ejemplo:
+
+```yaml
+spec:
+  components:
+    indexer:
+      replicas: 2
+      resources:
+        requests:
+          cpu: "4"
+          memory: 16Gi
+        limits:
+          memory: 16Gi
+      storage:
+        volumeClaimTemplate:
+          spec:
+            accessModes:
+              - ReadWriteOnce
+            storageClassName: "<STORAGE_CLASS>"
+            resources:
+              requests:
+                storage: 250Gi
+```
+
+Conserve los otros campos requeridos en el manifiesto y luego ejecute `kubectl apply -f byoc-cluster.yaml`. Establezca los requisitos de almacenamiento antes de crear la carga de trabajo. Después de crearla, cambiar la plantilla de reclamo de volumen no cambia el tamaño de sus volúmenes.
+
+Sin configuraciones de almacenamiento explícitas, los indexers y los Workers solicitan volúmenes persistentes de 30 GiB utilizando la StorageClass predeterminada del clúster. Los searchers utilizan `emptyDir` de forma predeterminada. Anule estos valores predeterminados para cumplir con los requisitos de durabilidad de ingesta y caché. Consulte los [búferes persistentes de Worker][8] y la [referencia de CRD][9].
+
 ## Lecturas adicionales {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
@@ -168,3 +216,6 @@ Consulte el mapa de dimensionamiento del gráfico de Helm [1] para ver la config
 [4]: /es/byoc-logs/operate/best_practices/#scale-searchers-based-on-your-query-patterns
 [5]: /es/byoc-logs/operate/best_practices/#enable-automated-backups-on-your-metastore-database
 [6]: /es/byoc-logs/operate/object_storage_requests/
+[7]: /es/byoc-logs/install/datadog_operator/
+[8]: /es/byoc-logs/operate/disk_buffer_durability/
+[9]: /es/containers/datadog_operator/crd_byoccluster/

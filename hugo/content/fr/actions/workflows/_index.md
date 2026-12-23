@@ -61,6 +61,10 @@ further_reading:
   text: Créez et exécutez des workflows Datadog depuis Bits Chat ou des agents d'IA
 title: Workflow Automation
 ---
+{{< site-region region="gov2" >}}
+<div class="alert alert-info">Workflow Automation est en préversion sur votre site Datadog sélectionné ({{< region-param key=dd_site_name >}}).</div>
+{{< /site-region >}}
+
 {{< vimeo url="https://player.vimeo.com/progressive_redirect/playback/852419580/rendition/1080p/file.mp4?loc=external&signature=fb7ae8df018e24c9f90954f62ff3217bc1b904b92e600f3d3eb3f5a9d143213e" poster="/images/poster/workflow_automation.png" >}}
 
 Datadog Workflow Automation vous permet d'orchestrer et d'automatiser vos processus de bout en bout. Créez des workflows composés d'[actions][1] qui se connectent à votre infrastructure et à vos outils. Ces actions peuvent également effectuer des opérations de données et logiques, vous permettant de construire des flux complexes avec des branches, des décisions et des opérations de données.
@@ -79,7 +83,7 @@ Déclenchez vos workflows à partir de monitors, de signaux de sécurité ou de 
 
 ## Dashboard Workflows Overview {#workflows-overview-dashboard}
 
-Le dashboard Workflows Overview fournit une vue d'ensemble de haut niveau de vos workflows et exécutions Datadog. Pour trouver le dashboard, accédez à votre [Dashboard List][3] et recherchez `Workflows Overview`.
+Le dashboard Workflows Overview fournit une vue d'ensemble de vos workflows Datadog et de leurs exécutions. Pour trouver le dashboard, accédez à votre [Dashboard List][3] et recherchez `Workflows Overview`.
 
 {{< img src="actions/workflows/workflows-dashboard.png" alt="Le dashboard Workflows Overview" style="width:100%;" >}}
 

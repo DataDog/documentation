@@ -447,10 +447,41 @@ After installation, **swap the slot to production**. The extension will not load
 
 Still need help? Contact [Datadog support][4].
 
+### Function App fails to start or starts slowly on a small plan
+
+If your Function App fails to start and logs `Exceeded language worker restart retry count`, the app might have exceeded the Functions host's fixed 60-second worker startup limit. Despite the message, no retries happen. 
+
+On 1-vCPU Windows plans, such as S1 or B1, the extension adds roughly 15-20 seconds to Functions host startup, and `DD_TRACE_DEBUG=true` adds roughly another 15-20 seconds. This overhead is in addition to your app's own startup time, so apps that already start slowly are more likely to exceed the limit.
+
+To reduce startup time:
+
+- Use a plan with more vCPUs, such as S2. This reduces the time the extension adds, but not the time `DD_TRACE_DEBUG=true` adds.
+- Trace only the worker with `DD_PROFILER_PROCESSES=dotnet.exe`. With this setting, Datadog doesn't collect spans or runtime metrics from the Functions host.
+- If you enabled `DD_TRACE_DEBUG` for troubleshooting, set `DD_TRACE_DEBUG=false` when you are done.
+
+If the app still fails to start, contact [Datadog support][4].
+
+### Function App starts normally, but does not send traces or metrics
+
+An Azure restart, a scale up and down, or an instance move can sometimes lead to losing instance settings if they occur under high memory and CPU pressure. Unlike the `Exceeded language worker restart retry count` failure, the app starts normally, but without the settings that instrumentation needs. This is an issue within the Azure extension installation process, generally occurring 60 seconds into the process. Azure doesn't retry and doesn't report an error in this case.
+
+To check whether this happened, download the transform logs from `%HOME%\LogFiles\Transform` in Kudu. The files are named by instance and start time. A completed log ends with `sandboxproc.exe complete successfully`. If a log ends about 60 seconds after it starts without that line, the settings weren't applied, even if the log includes `Successful ... site extension transform`.
+
+To reduce how often this happens:
+
+- Upgrade to extension version 3.58.000 or later. This version shortens the installation step, but can still time out under heavy CPU load.
+- Scale up the plan, or move CPU-intensive apps to a separate plan.
+- Set the experimental App Setting `DD_AAS_DOTNET_ONE_STEP_XDT_ENABLED=true`, then uninstall and reinstall extension version 3.58.000 or later. This setting shortens the step further. **Note**: This setting might not work well with other Azure extensions or with changes to Azure's underlying runtimes, so it stays experimental.
+
+If an app is already affected, restart it when CPU capacity is available. A restart applies the settings again. To find affected apps, create a [metric monitor][7] that alerts when an app's trace metrics drop to zero but Azure still reports traffic.
+
+If the app still doesn't send traces, contact [Datadog support][4].
+
 [1]: /serverless/azure_functions/
 [2]: /integrations/azure/
 [3]: /getting_started/site/
 [4]: /help
 [5]: /metrics/custom_metrics/
 [6]: /logs/log_collection/csharp/#agentless-logging-with-apm
+[7]: /monitors/types/metric/
 [dogstatsd]: /extend/dogstatsd/

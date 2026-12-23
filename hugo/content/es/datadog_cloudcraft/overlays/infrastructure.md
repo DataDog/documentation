@@ -1,75 +1,66 @@
 ---
-description: Utiliza la superposición de infraestructura en Cloudcraft para ver los
-  recursos agrupados por Cuenta, Región y VPC para diagramas de arquitectura y solución
-  de problemas.
+description: Utilice la superposición Infrastructure en Cloudcraft para ver los recursos
+  agrupados según una jerarquía específica del proveedor en diagramas de arquitectura
+  y al solucionar problemas.
 further_reading:
 - link: /datadog_cloudcraft/overlays/observability/
   tag: Documentación
-  text: Superposición de observabilidad
+  text: Superposición Agent
 - link: /datadog_cloudcraft/overlays/security/
   tag: Documentación
-  text: Superposición de seguridad
+  text: Superposición de Security
 - link: /datadog_cloudcraft/overlays/ccm/
   tag: Documentación
   text: Superposición de Cloud Cost Management
-title: infraestructura
+title: Infraestructura
 ---
+## Descripción general {#overview}
 
-## Información general
+La superposición Infrastructure proporciona una visión general amplia de su entorno en la nube al agrupar los recursos en una jerarquía específica del proveedor. Esta es la vista predeterminada al abrir un diagrama de Cloudcraft.
 
-La superposición de infraestructura proporciona una visión general de tu entorno de nube agrupando los recursos por Cuenta, Región y VPC. Esta es la vista predeterminada al abrir un diagrama de Cloudcraft.
+{{< img src="datadog_cloudcraft/infra_overlay_6.png" alt="Superposición Infrastructure en Cloudcraft." style="width:100%;" >}}
 
-{{< img src="datadog_cloudcraft/infra_overlay_5.png" alt="Superposición de infraestructura en Cloudcraft." style="width:100%;" >}}
+## Casos de uso {#use-cases}
 
-## Casos prácticos
+La superposición Infrastructure es ideal para:
 
-La superposición de infraestructura es ideal para:
+- Generar diagramas de arquitectura para documentación o presentaciones
+- Solucionar problemas de conectividad y relaciones de recursos
+- Realizar revisiones de arquitectura de alto nivel
+- Incorporar a miembros del equipo a su entorno en la nube
 
-- Generación de diagramas de arquitectura para documentación o presentaciones
-- Resolución de problemas de conectividad y relaciones entre recursos
-- Realización de revisiones de arquitectura superficial
-- Incorporación de miembros del equipo a tu entorno de nube
+## Agrupación de recursos {#resource-grouping}
 
-## Agrupación de recursos
+Los recursos se agrupan mediante una jerarquía específica del proveedor. Utilice los controles **Group by** en **Full Map Controls** en la parte inferior del diagrama para personalizar la agrupación.
 
-Los recursos se organizan en una estructura jerárquica. Las etiquetas de agrupación varían según el proveedor:
+## Interactuar con los recursos {#interact-with-resources}
 
-| Nivel | AWS | Azure | GCP |
-|-------|-----|-------|-----|
-| Nivel superior | Cuenta | Suscripción | Proyecto |
-| Geográfico | Región | Región | Región |
-| Red | VPC | Red virtual | VPC |
-
-Esta jerarquía te ayuda a comprender cómo se distribuyen los recursos en tu infraestructura de nube.
-
-## Interactuar con los recursos
-
-Haz clic en cualquier recurso para abrir un panel lateral con detalles adicionales, incluidos:
+Haga clic en cualquier recurso para abrir un mini panel y, luego, haga clic en **View Full Details** para abrir un panel lateral con detalles adicionales, que incluyen:
 
 - Tipo y nombre del recurso
 - Etiquetas asociadas
 - Enlaces a vistas relacionadas de Datadog
 
-## Componentes excluidos
+## Componentes excluidos {#excluded-components}
 
-Para reducir el desorden visual y destacar las partes más importantes de tu arquitectura, la superposición de infraestructura excluye por defecto determinados componentes:
+Para reducir el desorden visual y resaltar las partes más importantes de su arquitectura, la superposición Infrastructure excluye ciertos componentes de forma predeterminada:
 
 **AWS**
 - Volúmenes de EBS
-- Gateways NAT
-- Puertas de enlace de tránsito
+- NAT Gateways
+- Transit Gateways
 
 **GCP**
-- Disco de cálculo
+- Compute Disk
 - Cronjob de GKE
 - Daemonset de GKE
-- Despliegue de GKE
+- GKE Deployment
 - Trabajo de GKE
 - Pod de GKE
-- Conjunto de estados de GKE
+- GKE Statefulset
 
-Estos componentes siguen formando parte de tu infraestructura, pero se ocultan para mantener el diagrama centrado en los recursos principales.
+Estos componentes siguen siendo parte de su infraestructura, pero están ocultos para mantener el diagrama enfocado en los recursos principales.
 
-## Referencias adicionales
+## Lecturas adicionales {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}

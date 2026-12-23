@@ -95,6 +95,7 @@ For `full` mode with Java and .NET:
   - Agent version 7.55.0 or greater
   - Java tracer version 1.39.0 or greater
   - .NET tracer version 3.3 or greater
+- To correlate [Extended Events query completions and query errors](/database_monitoring/guide/sql_extended_events/) with APM traces, use Agent version 7.87.0 or greater and include the `sqlserver.context_info` action in the `datadog_query_completions` and `datadog_query_errors` sessions.
 
 {{% /tab %}}
 

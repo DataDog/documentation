@@ -291,8 +291,11 @@ SSI supports multiple injection modes, which control how the injector and APM li
 | `auto` | **Default.** The Cluster Agent selects the best injection mode for your cluster and workloads. The selection logic can change between Agent versions. | Agent 7.76.0+ |
 | `init_container` | Uses init containers to copy injector and APM library files into application containers. | Agent deployed with Helm Chart or Datadog Operator |
 | `csi` | Mounts injector and APM library files using the [Datadog CSI driver][37]. Reduces pod startup time compared to init container mode. | Agent 7.76.0+, CSI driver 1.2.0+, Helm Chart 3.178.1+ or Datadog Operator 1.25.0+ |
+| `image_volume` | **In Preview.** Mounts the injector and APM library images directly into application containers as Kubernetes [image volumes][44]. An init container writes the `/etc/ld.so.preload` file. Doesn't require the CSI driver. | Agent 7.77.0+, Kubernetes 1.33+ (on Kubernetes 1.33 and 1.34, enable the `ImageVolume` feature gate), a container runtime that supports image volumes, Helm Chart 3.176.0+ or Datadog Operator 1.25.0+ |
 
 Before using `csi` mode, install and activate the Datadog CSI driver. If you are deploying with Helm, also set `datadog.csi.enabled: true` in your `datadog-values.yaml`. If you are deploying with the Datadog Operator, set `spec.global.csi.enabled: true` in your `datadog-agent.yaml`. See the [CSI driver documentation][37] for installation steps and environment-specific requirements such as GKE Autopilot. In `auto` mode, the Cluster Agent selects the CSI driver only when it is installed and safe to use in your cluster.
+
+`auto` mode doesn't select `image_volume`. To use `image_volume`, set it explicitly. If the cluster runs a Kubernetes version earlier than 1.33, the Cluster Agent doesn't instrument pods that use `image_volume` mode.
 
 #### Configure injection mode globally
 
@@ -308,7 +311,7 @@ datadog:
       injectionMode: <mode>
 ```
 
-Supported values: `auto` (default), `init_container`, `csi`.
+Supported values: `auto` (default), `init_container`, `csi`, `image_volume`.
 
 {{% /tab %}}
 {{% tab "Datadog Operator" %}}
@@ -323,7 +326,7 @@ spec:
         injectionMode: <mode>
 ```
 
-Supported values: `auto` (default), `init_container`, `csi`.
+Supported values: `auto` (default), `init_container`, `csi`, `image_volume`.
 
 If you are using Datadog Operator earlier than 1.25.0, use the [pod annotation](#configure-injection-mode-per-pod) to override the injection mode for specific pods.
 
@@ -340,7 +343,7 @@ metadata:
     admission.datadoghq.com/apm-inject.injection-mode: "<mode>"
 ```
 
-Supported values: `auto`, `init_container`, `csi`.
+Supported values: `auto`, `init_container`, `csi`, `image_volume`.
 
 ### Target specific workloads
 
@@ -1246,3 +1249,4 @@ If you encounter problems enabling APM with SSI, see the [SSI troubleshooting gu
 [42]: https://app.datadoghq.com/apm/services
 [41]: /tracing/guide/injectors/
 [43]: /getting_started/site/
+[44]: https://kubernetes.io/docs/concepts/storage/volumes/#image

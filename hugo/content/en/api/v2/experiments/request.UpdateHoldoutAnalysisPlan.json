@@ -1,0 +1,10 @@
+{
+  "data": {
+    "attributes": {
+      "confidence_level": 0.9,
+      "is_cuped_enabled": true
+    },
+    "id": "f1f2f3f4-0000-0000-0000-000000000000",
+    "type": "analysis-plans"
+  }
+}

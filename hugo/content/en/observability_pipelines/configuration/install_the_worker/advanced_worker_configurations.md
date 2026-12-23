@@ -101,7 +101,17 @@ The following is a list of bootstrap options, their related pipeline environment
 
 ## Other Worker configuration options
 
+### Assign a hostname
+
 Use the `VECTOR_HOSTNAME` environment variable to assign a unique hostname and help you identify the Worker.
+
+### Set the graceful shutdown time limit
+
+Use the `DD_OP_GRACEFUL_SHUTDOWN_LIMIT_SECS` environment variable to set how long the Worker attempts to drain buffered events during a graceful shutdown before it stops its components. The default is 60 seconds. See [Graceful shutdown and draining][14] for more information.
+
+**Note**: The `DD_OP_GRACEFUL_SHUTDOWN_LIMIT_SECS` environment variable is available for Worker versions 2.19.0 and later.
+
+On Kubernetes, if you use the Helm chart, set `terminationGracePeriodSeconds` instead. The chart sets `DD_OP_GRACEFUL_SHUTDOWN_LIMIT_SECS` to 10 seconds less than that value. See [Set the shutdown time limit][15] for more information.
 
 ## Enable the health check endpoint and the liveness and readiness probes
 
@@ -134,3 +144,5 @@ api:
 [11]: /remote_configuration/#security-considerations
 [12]: /observability_pipelines/configuration/secrets_management/
 [13]: /observability_pipelines/scaling_and_performance/best_practices_for_scaling_observability_pipelines/#load-balancer-configurations
+[14]: /observability_pipelines/scaling_and_performance/buffering_and_backpressure/#graceful-shutdown-and-draining
+[15]: /observability_pipelines/guide/configure_durable_disk_buffers_on_kubernetes/#set-the-shutdown-time-limit

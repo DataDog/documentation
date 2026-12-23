@@ -18,6 +18,10 @@ Las claves de API son únicas para su organización. El Datadog Agent requiere u
 
 Las [claves de aplicación][2], junto con la clave de API de su organización, brindan a los usuarios acceso a la API programática de Datadog. Las claves de aplicación están asociadas con la cuenta de usuario que las creó y, de forma predeterminada, tienen los permisos del usuario que las creó. Algunas API requieren acceso adicional en la clave de aplicación antes de que pueda usarla. Consulte [Acceso a la API de acciones](#actions-api-access).
 
+Las claves de aplicación son únicas para la organización donde se crean. Un usuario que pertenece a más de una organización, como una organización principal y sus organizaciones secundarias, necesita una clave de aplicación independiente en cada una.
+
+<div class="alert alert-info">Para nuevas integraciones, incluidos agentes de IA y clientes MCP, use un <a href="/account_management/personal-access-tokens/">Personal Access Token</a> o un <a href="/account_management/service-access-tokens/">Service Access Token</a> en lugar de una clave de aplicación. Los tokens de acceso no necesitan una clave de API, requieren ámbitos y pueden caducar. Para conectar Datadog MCP Server, consulte <a href="/mcp_server/setup/#authentication">Autenticación del servidor MCP</a>.</div>
+
 ### Modo de lectura única {#one-time-read-mode}
 
 El modo de lectura única (OTR) es una función de seguridad que limita la visibilidad de los secretos de las claves de aplicación solo al momento de su creación. Cuando el modo OTR está habilitado, los secretos de las claves de aplicación solo se muestran una vez durante la creación y no se pueden recuperar posteriormente por motivos de seguridad.
@@ -61,8 +65,6 @@ Para utilizar claves de aplicación con estas API, debe habilitar el acceso a la
 
 {{< img src="account_management/click-enable-actions-api-access.png" alt="Haga clic en Habilitar para el acceso a la API de Actions" style="width:80%;" >}}
 
-**Nota**: La marca de tiempo {{< ui >}}Last used{{< /ui >}} es visible para todos los clientes. [Audit Trail][22] amplía el tiempo durante el cual esta información está disponible.
-
 ## Tokens de cliente {#client-tokens}
 
 Por razones de seguridad, las claves de API no pueden utilizarse para enviar datos desde un navegador, una aplicación móvil o de TV, ya que quedarían expuestas en el lado del cliente. En su lugar, las aplicaciones orientadas al usuario final utilizan tokens de cliente para enviar datos a Datadog.
@@ -77,7 +79,7 @@ Los tokens de cliente son únicos para su organización. Para administrar sus to
 
 ## Agregue una clave de API o un token de cliente {#add-an-api-key-or-client-token}
 
-Para agregar una clave de Datadog API o un token de cliente:
+Para agregar una clave de API de Datadog o un token de cliente:
 
 1. Vaya a la configuración de la organización y, a continuación, haga clic en la pestaña [**Claves de API**][1] o [**Tokens de cliente**][15].
 2. Haga clic en el botón {{< ui >}}New Key{{< /ui >}} o {{< ui >}}New Client Token{{< /ui >}}, según lo que esté creando.
@@ -93,9 +95,9 @@ Para agregar una clave de Datadog API o un token de cliente:
 
 ## Revocar claves de API o eliminar tokens de cliente {#revoke-api-keys-or-remove-client-tokens}
 
-Para revocar una clave de Datadog API, vaya a la lista de claves y haga clic en el {{< ui >}}Revoke{{< /ui >}} {{< img src="icons/delete.png" inline="true" style="width:14px;">}} icono junto a la clave. Para eliminar un token de cliente, vaya a la lista de tokens y haga clic en el {{< ui >}}Delete{{< /ui >}} {{< img src="icons/delete.png" inline="true" style="width:14px;">}} icono junto al token.
+Para revocar una clave de API de Datadog, vaya a la lista de claves y haga clic en el {{< ui >}}Revoke{{< /ui >}} {{< img src="icons/delete.png" inline="true" style="width:14px;">}} icono junto a la clave. Para eliminar un token de cliente, vaya a la lista de tokens y haga clic en el {{< ui >}}Delete{{< /ui >}} {{< img src="icons/delete.png" inline="true" style="width:14px;">}} icono junto al token.
 
-Una clave de API revocada permanece en la lista con un estado de {{< ui >}}Revoked{{< /ui >}} durante 7 días, periodo durante el cual puede restaurarla. Consulte [Restaurar una clave de API](#unrevoke-an-api-key). Los tokens de cliente no admiten esta ventana de restauración; una vez que elimina un token de cliente, no se puede recuperar.
+Una clave de API revocada permanece en la lista con un estado de {{< ui >}}Revoked{{< /ui >}} durante 7 días, periodo durante el cual puede restaurarla. Consulte [Restaurar una clave de API](#unrevoke-an-api-key). Una clave de API revocada no cuenta para el límite de claves de API de su organización, incluso durante esos 7 días. Los tokens de cliente no admiten esta ventana de restauración; una vez que elimina un token de cliente, no se puede recuperar.
 
 ## Restaurar una clave de API {#unrevoke-an-api-key}
 
@@ -114,6 +116,14 @@ La clave vuelve al estado {{< ui >}}Active{{< /ui >}} con su nombre, ID y valor 
 
 Anular la revocación de una clave de API solo está disponible en la interfaz de usuario; no existe un punto de conexión de API público para ello.
 
+## Verifique cuándo se usó una clave por última vez {#check-when-a-key-was-last-used}
+
+La marca de tiempo {{< ui >}}Last used{{< /ui >}} de una clave de API o de aplicación muestra cuándo se usó la clave por última vez en los últimos 30 días. Si su organización tiene habilitado [Audit Trail][22], la marca de tiempo cubre los últimos 90 días.
+
+Si no se usó una clave durante ese período, {{< ui >}}Last used{{< /ui >}} está vacío. Un valor vacío no distingue una clave que nunca se usó de una clave que se usó por última vez antes de ese período.
+
+Para ver qué solicitudes usaron una clave de API específica, filtre los eventos de Audit Trail por el ID de la clave. Consulte [Auditoría de claves de API][25].
+
 ## Agregar claves de aplicación {#add-application-keys}
 
 Para agregar una clave de aplicación de Datadog, navegue a [**Configuración de la organización** > **Claves de aplicación**][2]. Si tiene el [permiso][3] para crear claves de aplicación, haga clic en {{< ui >}}New Key{{< /ui >}}.
@@ -128,7 +138,7 @@ Para agregar una clave de aplicación de Datadog, navegue a [**Configuración de
 <div class="alert alert-info">Si su organización tiene habilitado el modo de lectura única (OTR), asegúrese de almacenar de forma segura su clave de aplicación inmediatamente después de crearla. El secreto de la clave no se puede recuperar más tarde.</div>
 {{< /site-region >}}
 
-Debido a que las claves de API y las claves de aplicación son de larga duración y no tienen una fecha de vencimiento integrada, almacénelas en un administrador de secretos, como AWS Secrets Manager, HashiCorp Vault o Azure Key Vault, en lugar de en el código fuente o en archivos de entorno. AWS Secrets Manager admite [rotación administrada para claves de Datadog API y claves de aplicación][24].
+Debido a que las claves de API y las claves de aplicación son de larga duración y no tienen una fecha de vencimiento integrada, almacénelas en un administrador de secretos, como AWS Secrets Manager, HashiCorp Vault o Azure Key Vault, en lugar de en el código fuente o en archivos de entorno. AWS Secrets Manager admite [rotación administrada para claves de API de Datadog y claves de aplicación][24].
 
 **Notas:**
 
@@ -138,7 +148,7 @@ Debido a que las claves de API y las claves de aplicación son de larga duració
 
 Para eliminar una clave de aplicación de Datadog, navegue a [**Configuración de la organización** > **Claves de aplicación**][2]. Si tiene el [permiso][3] para crear y administrar claves de aplicación, puede ver sus propias claves y hacer clic en {{< ui >}}Revoke{{< /ui >}} junto a la clave que desea revocar. Si tiene el permiso para administrar todas las claves de aplicación de la organización, puede buscar la clave que desea revocar y hacer clic en {{< ui >}}Revoke{{< /ui >}} junto a ella.
 
-**Nota**: La revocación de una clave de aplicación es permanente. La ventana de restauración de 7 días descrita en [Anular la revocación de una clave de API](#unrevoke-an-api-key) se aplica solo a las claves de API.
+**Nota**: No puede restaurar una clave de aplicación revocada por su cuenta. La ventana de restauración de 7 días descrita en [Anular la revocación de una clave de API](#unrevoke-an-api-key) se aplica solo a las claves de API.
 
 ## Retraso en la propagación de claves y consistencia eventual {#key-propagation-delay-and-eventual-consistency}
 
@@ -162,7 +172,7 @@ Para especificar contextos de autorización para las claves de aplicación, [rea
 
 ## Uso de múltiples claves de API {#using-multiple-api-keys}
 
-Considere configurar múltiples claves de API para su organización. Por ejemplo, utilice diferentes claves de API para cada uno de sus diversos métodos de implementación: una para desplegar un Agent en Kubernetes en AWS, una para implementarlo on prem con Chef, una para scripts de Terraform que automaticen sus tableros o monitores, y una para los desarrolladores que desplieguen localmente.
+Considere configurar múltiples claves de API para su organización. Por ejemplo, utilice diferentes claves de API para cada uno de sus diversos métodos de implementación: una para desplegar un Agent en Kubernetes en AWS, una para implementarlo on prem con Chef, una para scripts de Terraform que automaticen sus paneles o monitores, y una para los desarrolladores que desplieguen localmente.
 
 El uso de múltiples claves de API le permite rotar las claves como parte de su práctica de seguridad, o revocar una clave específica si se expone inadvertidamente o si desea dejar de utilizar el servicio con el que está asociada.
 
@@ -171,6 +181,12 @@ Si su organización necesita más que el límite integrado de 50 claves de API, 
 ## Deshabilitación de una cuenta de usuario {#disabling-a-user-account}
 
 Si la cuenta de un usuario está deshabilitada, cualquier clave de aplicación que el usuario haya creado será revocada. Cualquier clave de API que haya sido creada por la cuenta deshabilitada no se elimina y sigue siendo válida.
+
+## Deshabilitación de una organización {#disabling-an-organization}
+
+Si se deshabilita una organización, se revocan todas sus claves de API, claves de aplicación y tokens de cliente.
+
+Si la organización se vuelve a habilitar, puede restaurar sus claves de API dentro de los 7 días posteriores a la revocación. Consulte [Restaurar una clave de API](#unrevoke-an-api-key). Para solicitar que se restauren las claves de aplicación o los tokens de cliente, comuníquese con [soporte de Datadog][19]. El equipo de soporte revisa estas solicitudes caso por caso.
 
 ## Transferencia de claves {#transferring-keys}
 
@@ -194,8 +210,18 @@ Siga estos pasos para ayudar a proteger su cuenta:
     - Usuarios que se han agregado recientemente
     - Nuevos recursos
     - Cambios en roles o permisos
+    - Solicitudes realizadas con la clave afectada. Consulte [Verifique cuándo se usó una clave por última vez](#check-when-a-key-was-last-used).
+    - Alertas de claves filtradas en [Safety Center][26]
 
 Si identifica alguna actividad inusual, o si necesita ayuda adicional para proteger su cuenta, comuníquese con el [soporte de Datadog][19].
+
+## Revocación automática de claves de aplicación filtradas {#automatic-revocation-of-leaked-application-keys}
+
+Si Datadog detecta una clave de aplicación expuesta públicamente que no se ha utilizado en los últimos 30 días, Datadog revoca la clave automáticamente. Datadog no envía una notificación independiente por correo electrónico cuando revoca la clave.
+
+Cada revocación automática se registra en [Audit Trail][22] como un evento de clave de aplicación `deleted` con el actor System y el motivo `leaked_and_unused`. Para ver este evento, necesita acceso a Audit Trail.
+
+Si una clave se revocó por error, comuníquese con el [soporte de Datadog][19].
 
 ## Solución de problemas {#troubleshooting}
 
@@ -225,3 +251,5 @@ Si identifica alguna actividad inusual, o si necesita ayuda adicional para prote
 [22]: /es/account_management/audit_trail/#setup
 [23]: /es/account_management/rbac/permissions/#compliance
 [24]: https://aws.amazon.com/about-aws/whats-new/2026/05/secrets-manager-managed-external-secrets-datadog-snowflake/
+[25]: /es/account_management/audit_trail/#api-key-auditing
+[26]: /es/account_management/safety_center/#security-alerts
