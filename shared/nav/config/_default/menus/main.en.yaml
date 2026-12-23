@@ -7558,35 +7558,35 @@ menu:
       parent: observability_pipelines_sources
       identifier: observability_pipelines_sources_http_server
       weight: 214
-    - name: OpenTelemetry
-      url: observability_pipelines/sources/opentelemetry/
-      parent: observability_pipelines_sources
-      identifier: observability_pipelines_sources_opentelemetry
-      weight: 215
-    - name: Prometheus
-      url: observability_pipelines/sources/prometheus/
-      parent: observability_pipelines_sources
-      identifier: observability_pipelines_sources_prometheus
-      weight: 216
     - name: Kafka
       url: observability_pipelines/sources/kafka/
       parent: observability_pipelines_sources
       identifier: observability_pipelines_sources_kafka
-      weight: 217
+      weight: 215
     - name: Logstash
       url: observability_pipelines/sources/logstash/
       parent: observability_pipelines_sources
       identifier: observability_pipelines_sources_logstash
-      weight: 218
+      weight: 216
     - name: MySQL
       url: observability_pipelines/sources/mysql/
       parent: observability_pipelines_sources
       identifier: observability_pipelines_sources_mysql
-      weight: 219
+      weight: 217
     - name: Okta
       url: observability_pipelines/sources/okta/
       parent: observability_pipelines_sources
       identifier: observability_pipelines_sources_okta
+      weight: 218
+    - name: OpenTelemetry
+      url: observability_pipelines/sources/opentelemetry/
+      parent: observability_pipelines_sources
+      identifier: observability_pipelines_sources_opentelemetry
+      weight: 219
+    - name: Prometheus
+      url: observability_pipelines/sources/prometheus/
+      parent: observability_pipelines_sources
+      identifier: observability_pipelines_sources_prometheus
       weight: 220
     - name: Socket
       url: observability_pipelines/sources/socket/
