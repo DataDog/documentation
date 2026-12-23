@@ -27,7 +27,7 @@ If your developers route coding agents through your own AI gateway, export the g
 
 ## Setup
 
-Each gateway's setup exports traces directly to the Datadog OTLP traces endpoint. To send them through an [OpenTelemetry Collector][3] instead, use the `otlphttp` exporter with the same endpoint and headers:
+Each gateway's setup exports traces directly to the Datadog OTLP traces endpoint, which is recommended. You can also send them through an [OpenTelemetry Collector][3] or the [Datadog Agent][5]. With a Collector, use the `otlphttp` exporter with the same endpoint and headers:
 
 ```yaml
 exporters:
@@ -38,7 +38,7 @@ exporters:
       dd-otlp-source: llmobs
 ```
 
-Keep the `dd-otlp-source: llmobs` header. The Datadog Exporter and the Datadog Agent don't send it.
+The `dd-otlp-source: llmobs` header keeps full prompts and responses. The Collector's Datadog Exporter and the Datadog Agent don't send this header, and they truncate prompts and responses longer than 25 KB. Cost, usage, and sessions are still reported, but turns are classified less accurately, and Cloudflare AI Gateway's cached input tokens are priced as uncached.
 
 {{< tabs >}}
 
@@ -286,3 +286,4 @@ After you send traffic through the gateway, open [Agent Console][4]. Within a fe
 [2]: https://app.datadoghq.com/organization-settings/api-keys
 [3]: /opentelemetry/setup/collector_exporter/
 [4]: https://app.datadoghq.com/llm/ai-agents-console
+[5]: /opentelemetry/setup/otlp_ingest_in_the_agent/
