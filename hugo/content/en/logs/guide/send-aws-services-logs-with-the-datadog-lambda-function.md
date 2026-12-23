@@ -131,6 +131,7 @@ To see which services support automatic collection, and the storage locations th
     "cloudtrail:ListTrails",
     "codebuild:BatchGetProjects",
     "codebuild:ListProjects",
+    "connect:ListInstances",
     "dms:DescribeReplicationInstances",
     "ec2:DescribeFlowLogs",
     "ec2:DescribeVerifiedAccessInstanceLoggingConfigurations",
@@ -149,6 +150,7 @@ To see which services support automatic collection, and the storage locations th
     "iot:GetV2LoggingOptions",
     "lambda:GetMicrovmImageVersion",
     "lambda:GetPolicy",
+    "lambda:GetWebFunctionRevision",
     "lambda:InvokeFunction",
     "lambda:List*",
     "logs:DeleteSubscriptionFilter",
@@ -191,6 +193,7 @@ To see which services support automatic collection, and the storage locations th
     | `cloudtrail:ListTrails`                                     | List all Cloudtrail trails.                                                  |
     | `codebuild:BatchGetProjects`                                | List all CodeBuild projects.                                                 |
     | `codebuild:ListProjects`                                    | Get information on CodeBuild projects.                                       |
+    | `connect:ListInstances`                                     | List all Amazon Connect instances.                                           |
     | `dms:DescribeReplicationInstances`                          | List all replication instances for DMS.                                      |
     | `ec2:DescribeFlowLogs`                                      | List all Flow log configurations.                                            |
     | `ec2:DescribeVerifiedAccessInstanceLoggingConfigurations`   | List all Verified Access instance logging configurations.                    |
@@ -211,6 +214,7 @@ To see which services support automatic collection, and the storage locations th
     | `lambda:List*`                                              | List all Lambda functions.                                                   |
     | `lambda:GetPolicy`                                          | Get the Lambda policy when triggers are to be removed.                       |
     | `lambda:GetMicrovmImageVersion`                             | Get information about a Lambda MicroVM image version.                        |
+    | `lambda:GetWebFunctionRevision`                             | Get the logging configuration of a Lambda Web Function revision.             |
     | `logs:PutSubscriptionFilter`                                | Add a Lambda trigger based on CloudWatch Log events.                         |
     | `logs:DeleteSubscriptionFilter`                             | Remove a Lambda trigger based on CloudWatch Log events.                      |
     | `logs:DescribeLogGroups`                                    | Describe CloudWatch log groups.                                              |
