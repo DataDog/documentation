@@ -5,7 +5,7 @@ title: Extension APM .NET pour Azure Functions
 
 L'extension APM .NET de Datadog fournit un traçage APM complet pour les Azure Functions .NET s'exécutant sur Windows avec un plan Dedicated (App Service) ou Premium.
 
-**Prérequis :**
+**Prérequis**
 - Environnement d'exécution .NET
 - Système d'exploitation Windows
 - Plan d'hébergement Dedicated (App Service) ou Premium
@@ -17,7 +17,7 @@ Si ce n'est pas déjà fait, configurez d'abord l'[intégration Datadog-Azure][2
 
 ## Installation {#installation}
 
-<div class="alert alert-warning">L'installation initiale comme les mises à niveau nécessitent que l'application soit complètement arrêtée. Si vous utilisez un emplacement de déploiement, installez l'extension sur cet emplacement, puis basculez vers la production. <code>WEBSITE_PRIVATE_EXTENSIONS=0</code> est requis sur l'emplacement pour éviter les échecs de MoveDirectory, mais cela empêche également l'environnement d'exécution de charger des extensions privées. L'extension deviendra active après avoir basculé l'emplacement vers la production. Ne définissez pas <code>WEBSITE_PRIVATE_EXTENSIONS=0</code> en production.</div>
+<div class="alert alert-warning">L'installation initiale et les mises à niveau nécessitent que l'application soit complètement arrêtée. Si vous utilisez un emplacement de déploiement, installez l'extension sur cet emplacement, puis permutez-le avec la production. <code>WEBSITE_PRIVATE_EXTENSIONS=0</code> est requis sur l'emplacement pour éviter les échecs de MoveDirectory, mais cela empêche également l'environnement d'exécution de charger des extensions privées. L'extension deviendra active après avoir basculé l'emplacement vers la production. Ne définissez pas <code>WEBSITE_PRIVATE_EXTENSIONS=0</code> sur la production.</div>
 
 {{< tabs >}}
 {{% tab "Bicep" %}}
@@ -92,15 +92,15 @@ Déployez :
 az deployment group create --resource-group <RESOURCE GROUP> --template-file install-function-app-slot.bicep
 ```
 
-**Remarque :** La ressource `slotConfigNames` remplace intégralement la liste des paramètres d'emplacement persistants. Vous devez donc inclure tous les paramètres d'application existants de l'emplacement dans le tableau `appSettings`. Transmettez les noms de vos paramètres persistants d'emplacement existants dans `existingStickyAppSettingNames` ou transmettez `[]` pour une nouvelle application. Tout nom omis de `existingStickyAppSettingNames` ne sera plus associé de façon permanente à l'emplacement.
+**Remarque :** La ressource `slotConfigNames` effectue un remplacement complet de la liste des paramètres persistants (sticky-settings), vous devez donc inclure tous les paramètres d'application d'emplacement existants dans le tableau `appSettings`. Transmettez les noms de vos paramètres persistants d'emplacement existants dans `existingStickyAppSettingNames` ou transmettez `[]` pour une nouvelle application. Tout nom omis de `existingStickyAppSettingNames` perdra son caractère persistant.
 
-Une fois le déploiement terminé, basculez l'emplacement vers la production :
+Une fois le déploiement terminé, permutez l'emplacement avec la production :
 
 ```shell
 az webapp deployment slot swap --resource-group <RESOURCE GROUP> --name <SITE_NAME> --slot <SLOT_NAME> --target-slot production
 ```
 
-**L'extension ne se charge qu'après la permutation.** Comme nous avons défini `WEBSITE_PRIVATE_EXTENSIONS=0`, l'environnement d'exécution ne charge pas les extensions privées. `WEBSITE_PRIVATE_EXTENSIONS=0` ne doit pas être défini en production. La production chargera l'extension et enverra les données comme prévu.
+**L'extension ne se charge qu'après la permutation.** Comme nous avons défini `WEBSITE_PRIVATE_EXTENSIONS=0`, l'environnement d'exécution ne charge pas les extensions privées. L'environnement de production ne doit pas avoir `WEBSITE_PRIVATE_EXTENSIONS=0`. La production chargera l'extension et enverra les données comme prévu.
 
 {{% /tab %}}
 {{% tab "Modèle ARM" %}}
@@ -197,15 +197,15 @@ Déployez :
 az deployment group create --resource-group <RESOURCE GROUP> --template-file install-function-app-slot.json
 ```
 
-**Remarque :** La ressource `slotConfigNames` remplace intégralement la liste des paramètres d'emplacement persistants. Vous devez donc inclure tous les paramètres d'application existants de l'emplacement dans le tableau `appSettings`. Transmettez les noms de vos paramètres persistants d'emplacement existants dans `existingStickyAppSettingNames` ou transmettez `[]` pour une nouvelle application. Tout nom omis de `existingStickyAppSettingNames` ne sera plus associé de façon permanente à l'emplacement.
+**Remarque :** La ressource `slotConfigNames` effectue un remplacement complet de la liste des paramètres persistants (sticky-settings), vous devez donc inclure tous les paramètres d'application d'emplacement existants dans le tableau `appSettings`. Transmettez les noms de vos paramètres persistants d'emplacement existants dans `existingStickyAppSettingNames` ou transmettez `[]` pour une nouvelle application. Tout nom omis de `existingStickyAppSettingNames` perdra son caractère persistant.
 
-Une fois le déploiement terminé, permutez l'emplacement avec celui de production :
+Une fois le déploiement terminé, permutez l'emplacement avec la production :
 
 ```bash
 az webapp deployment slot swap --resource-group <RESOURCE GROUP> --name <SITE_NAME> --slot <SLOT_NAME> --target-slot production
 ```
 
-**L'extension ne se charge qu'après la permutation.** Comme nous avons défini `WEBSITE_PRIVATE_EXTENSIONS=0`, l'environnement d'exécution ne charge pas les extensions privées. `WEBSITE_PRIVATE_EXTENSIONS=0` ne doit pas être défini en production. La production chargera l'extension et enverra les données comme prévu.
+**L'extension ne se charge qu'après la permutation.** Comme nous avons défini `WEBSITE_PRIVATE_EXTENSIONS=0`, l'environnement d'exécution ne charge pas les extensions privées. La production ne doit pas avoir `WEBSITE_PRIVATE_EXTENSIONS=0`. La production chargera l'extension et enverra les données comme prévu.
 
 {{% /tab %}}
 {{% tab "Méthode manuelle" %}}
@@ -216,24 +216,24 @@ az webapp deployment slot swap --resource-group <RESOURCE GROUP> --name <SITE_NA
 
    `WEBSITE_PRIVATE_EXTENSIONS`
    : **Valeur** : `0`<br>
-   Empêche l'environnement d'exécution Functions de conserver des verrous sur les fichiers de `C:\home\SiteExtensions\` pendant l'installation de l'extension. Doit être marqué comme {{< ui >}}Deployment slot setting{{< /ui >}} (persistant) à l'étape 3.<br>
+   Empêche l'environnement d'exécution Functions de verrouiller les fichiers sur `C:\home\SiteExtensions\` pendant l'installation de l'extension. Doit être marqué comme {{< ui >}}Deployment slot setting{{< /ui >}} (persistant) à l'étape 3.<br>
 
    `DD_API_KEY`
-   : **Valeur** : votre [clé d'API Datadog][6].<br>
+   : **Valeur** : Votre [clé d'API Datadog][6].<br>
 
    `DD_SITE`
-   : **Valeur** : votre [site Datadog][7]. Par défaut `datadoghq.com`.<br>
+   : **Valeur** : Votre [site Datadog][7]. Par défaut `datadoghq.com`.<br>
 
    `DD_SERVICE`
    : **Valeur** : Le nom de service de votre application.<br>
 
    `DD_ENV`
-   : **Valeur** : l'environnement de votre application (par exemple, `staging`).<br>
+   : **Valeur** : L'environnement de votre application (par exemple, `staging`).<br>
 
    `DD_VERSION`
    : **Valeur** : La version de votre application.<br>
 
-3. Cliquez sur {{< ui >}}Save{{< /ui >}}. Ouvrez ensuite {{< ui >}}Configuration{{< /ui >}} → {{< ui >}}General settings{{< /ui >}} → {{< ui >}}Deployment slot settings{{< /ui >}} et marquez `WEBSITE_PRIVATE_EXTENSIONS` comme paramètre d'emplacement. Cela garantit qu'il reste sur cet emplacement après les permutations et ne se propage jamais en production.
+3. Cliquez sur {{< ui >}}Save{{< /ui >}}. Ouvrez ensuite {{< ui >}}Configuration{{< /ui >}} → {{< ui >}}General settings{{< /ui >}} → {{< ui >}}Deployment slot settings{{< /ui >}} et marquez `WEBSITE_PRIVATE_EXTENSIONS` comme paramètre d'emplacement (slot setting). Cela garantit qu'il reste sur cet emplacement après les échanges et ne se propage jamais en production.
 
 4. **Arrêtez l'emplacement** en accédant à la page {{< ui >}}Overview{{< /ui >}} de l'emplacement et en cliquant sur {{< ui >}}Stop{{< /ui >}}.
    <div class="alert alert-danger">Vous devez arrêter l'emplacement avant d'installer l'extension.</div>
@@ -242,12 +242,12 @@ az webapp deployment slot swap --resource-group <RESOURCE GROUP> --name <SITE_NA
 
 6. **Démarrez l'emplacement** en cliquant sur {{< ui >}}Start{{< /ui >}} sur la page {{< ui >}}Overview{{< /ui >}} de l'emplacement.
 
-7. **Permutez l'emplacement avec celui de production.** Sur la page {{< ui >}}Overview{{< /ui >}} de l'emplacement, cliquez sur {{< ui >}}Swap{{< /ui >}} et sélectionnez `production` comme cible, ou exécutez :
+7. **Permutez l'emplacement avec la production.** Sur la page {{< ui >}}Overview{{< /ui >}} de l'emplacement, cliquez sur {{< ui >}}Swap{{< /ui >}} et sélectionnez `production` comme cible, ou exécutez :
 
    ```shell
    az webapp deployment slot swap --resource-group <RESOURCE GROUP> --name <SITE_NAME> --slot <SLOT_NAME> --target-slot production
    ```
-**L'extension ne se charge qu'après la permutation.** Comme nous avons défini `WEBSITE_PRIVATE_EXTENSIONS=0`, l'environnement d'exécution ne charge pas les extensions privées. `WEBSITE_PRIVATE_EXTENSIONS=0` ne doit pas être défini en production. La production chargera l'extension et enverra les données comme prévu.
+**L'extension ne se charge qu'après la permutation.** Comme nous avons défini `WEBSITE_PRIVATE_EXTENSIONS=0`, l'environnement d'exécution ne charge pas les extensions privées. La production ne doit pas avoir `WEBSITE_PRIVATE_EXTENSIONS=0`. La production chargera l'extension et enverra les données comme prévu.
 
 [5]: https://portal.azure.com/
 [6]: /fr/account_management/api-app-keys/
@@ -292,7 +292,7 @@ Configurez ces variables d'environnement dans les paramètres de votre applicati
 
 **Remarque** : l'injection d'ID de trace se produit à l'intérieur de votre application. Les logs de ressources Azure sont générés par Azure dans le plan de gestion et n'incluent donc pas l'ID de trace.
 
-**Exemple de code :**
+**Exemple de code**
 
 Un exemple de configuration de la journalisation dans une application .NET utilisant ILogger :
 
@@ -333,11 +333,11 @@ var host = new HostBuilder()
 await host.RunAsync();
 ```
 
-Avec la [journalisation Agentless][6] activée, le traceur .NET envoie ces logs directement à Datadog sans nécessiter de configuration du stockage ni d'autres pipelines. Définissez `DD_LOGS_INJECTION=true` pour inclure la corrélation de traces.
+Avec la [journalisation Agentless][6] activée, le traceur .NET envoie ces logs directement à Datadog sans nécessiter de configuration de stockage ni d'autres pipelines. Définissez `DD_LOGS_INJECTION=true` pour inclure la corrélation de traces.
 
 ## Gestion programmatique {#programmatic-management}
 
-Datadog fournit un script PowerShell pour installer ou mettre à jour l'extension application par application. Ce script peut gérer la configuration de variables telles que `DD_SERVICE` et `DD_ENV`. Lorsque `-SlotName` est fourni, le script applique automatiquement le paramètre d'emplacement persistant `WEBSITE_PRIVATE_EXTENSIONS=0` avant d'arrêter l'emplacement et de procéder à l'installation. La gestion des extensions par script vous permet de [mettre à jour les extensions en masse par groupe de ressources](#powershell-resource-group) et de [désigner l'installation de versions spécifiques de l'extension de site](#powershell-specific-version). Vous pouvez également utiliser des scripts pour ajouter l'extension par programmation dans les pipelines CI/CD, ainsi que pour découvrir et mettre à jour les extensions déjà installées.
+Datadog fournit un script PowerShell pour installer ou mettre à jour l'extension application par application. Ce script peut gérer la configuration de variables telles que `DD_SERVICE` et `DD_ENV`. Lorsque `-SlotName` est fourni, le script applique automatiquement le paramètre d'emplacement persistant `WEBSITE_PRIVATE_EXTENSIONS=0` avant d'arrêter l'emplacement et d'installer l'extension. La gestion des extensions par script vous permet de [mettre à jour les extensions en masse par groupe de ressources](#powershell-resource-group) et de [désigner l'installation de versions spécifiques de l'extension de site](#powershell-specific-version). Vous pouvez également utiliser des scripts pour ajouter l'extension par programmation dans les pipelines CI/CD, ainsi que pour découvrir et mettre à jour les extensions déjà installées.
 
 ### Prérequis {#prerequisites}
 
@@ -374,13 +374,13 @@ Définissez également `DATADOG_SITE` sur votre [site Datadog][32]. `DATADOG_SIT
 
 Pour cibler un emplacement de déploiement au lieu de l'application principale, ajoutez `-SlotName <SLOT_NAME>`. Sur les Azure Function Apps, cela applique également automatiquement le paramètre d'emplacement fixe `WEBSITE_PRIVATE_EXTENSIONS=0` pour éviter les échecs d'installation de l'extension.
 
-Une fois le script terminé, permutez l'emplacement avec celui de production :
+Une fois le script terminé, permutez l'emplacement avec la production :
 
 ```shell
 az webapp deployment slot swap --resource-group <RESOURCE_GROUP_NAME> --name <SITE_NAME> --slot <SLOT_NAME> --target-slot production
 ```
 
-**L'extension ne se charge qu'après la permutation.** Comme nous avons défini `WEBSITE_PRIVATE_EXTENSIONS=0`, l'environnement d'exécution ne charge pas les extensions privées. `WEBSITE_PRIVATE_EXTENSIONS=0` ne doit pas être défini en production. La production chargera l'extension et enverra les données comme prévu.
+**L'extension ne se charge qu'après la permutation.** Comme nous avons défini `WEBSITE_PRIVATE_EXTENSIONS=0`, l'environnement d'exécution ne charge pas les extensions privées. La production ne doit pas avoir `WEBSITE_PRIVATE_EXTENSIONS=0`. La production chargera l'extension et enverra les données comme prévu.
 
 [32]: /fr/getting_started/site/
 
@@ -429,36 +429,52 @@ Remplacez `<EXTENSION_VERSION>` par la version de l'extension que vous souhaitez
 
 ### L'installation de l'extension échoue avec « Could not execute MoveDirectory » {#extension-install-fails-with-could-not-execute-movedirectory}
 
-Les Azure Function Apps peuvent échouer avec une erreur « Could not execute MoveDirectory » lors de l'installation de l'extension. Cela se produit parce que l'environnement d'exécution Functions maintient des verrous sur les fichiers de `C:\home\SiteExtensions\` après un déploiement de code, ce qui empêche Kudu de mettre en place l'extension préparée pour le déploiement.
+Les Azure Function Apps peuvent échouer avec une erreur « Could not execute MoveDirectory » lors de l'installation de l'extension. Cela se produit parce que l'environnement d'exécution Functions maintient des verrous sur les fichiers de `C:\home\SiteExtensions\` après un déploiement de code, ce qui empêche Kudu de mettre en place l'extension préparée.
 
-La solution consiste à définir `WEBSITE_PRIVATE_EXTENSIONS=0` comme un **paramètre d'emplacement persistant** sur l'emplacement de déploiement. Si vous utilisez le script PowerShell avec `-SlotName`, la solution de contournement est appliquée automatiquement. Si vous utilisez ARM ou Bicep, vérifiez que les modèles ci-dessus ont été déployés avant de tenter d'installer l'extension, et que le paramètre `WEBSITE_PRIVATE_EXTENSIONS` est présent et persistant sur votre emplacement.
+La solution consiste à définir `WEBSITE_PRIVATE_EXTENSIONS=0` comme **paramètre d'emplacement persistant** sur l'emplacement de déploiement. Si vous utilisez le script PowerShell avec `-SlotName`, la solution de contournement est appliquée automatiquement. Si vous utilisez ARM ou Bicep, vérifiez que les modèles ci-dessus sont déployés avant de tenter d'installer l'extension, et que le paramètre `WEBSITE_PRIVATE_EXTENSIONS` est présent sur votre emplacement et défini comme persistant.
 
-Après l'installation, **permutez l'emplacement avec la production**. L'extension ne se chargera pas sur l'emplacement lui-même, car `WEBSITE_PRIVATE_EXTENSIONS=0` empêche le chargement des extensions privées — c'est normal. La télémétrie ne commence qu'après la permutation, lorsque l'extension est installée en production.
+Après l'installation, **permutez l'emplacement avec la production**. L'extension ne se chargera pas sur l'emplacement lui-même car `WEBSITE_PRIVATE_EXTENSIONS=0` empêche le chargement des extensions privées — c'est attendu. La télémétrie ne commence qu'après l'échange, lorsque la production installe l'extension.
 
-**Sans emplacement (installations directes en production) :** Arrêtez complètement la Function App avant l'installation, puis démarrez-la après. Ne définissez pas `WEBSITE_PRIVATE_EXTENSIONS=0` en production — l'extension se charge normalement après le démarrage de l'application.
+**Sans emplacement (installations directes en production) :** Arrêtez complètement l'application Function avant l'installation, puis démarrez-la après. Ne définissez pas `WEBSITE_PRIVATE_EXTENSIONS=0` en production — l'extension se charge normalement après le démarrage de l'application.
 
 ### Les traces APM n'apparaissent pas {#apm-traces-are-not-appearing}
 
 1. Vérifiez que `DD_SITE` et `DD_API_KEY` sont correctement configurés sur l'application de production.
-2. Si vous avez effectué l'installation via un emplacement de déploiement, vérifiez que vous avez permuté l'emplacement avec la production.
-3. Effectuez un arrêt complet et un redémarrage de l'application de production.
-4. Si le problème persiste, désinstallez et réinstallez l'extension, puis permutez à nouveau.
+2. Si vous avez effectué l'installation via un emplacement de déploiement, confirmez que vous avez permuté l'emplacement avec la production.
+3. Effectuez un arrêt complet et un démarrage de l'application de production.
+4. Si le problème n'est pas résolu, désinstallez et réinstallez l'extension, puis permutez à nouveau.
 
 Besoin d'aide supplémentaire ? Contactez le [support Datadog][4].
 
-### La Function App ne démarre pas ou démarre lentement sur un petit plan {#function-app-fails-to-start-or-starts-slowly-on-a-small-plan}
+### L'application Function ne démarre pas ou démarre lentement sur un plan de petite capacité {#function-app-fails-to-start-or-starts-slowly-on-a-small-plan}
 
-Si votre Function App ne démarre pas et consigne `Exceeded language worker restart retry count` dans les logs, l'application a peut-être dépassé la limite fixe de 60 secondes pour le démarrage du worker imposée par le host Functions. Malgré le message, aucune nouvelle tentative n'a lieu.
+Si votre application Function échoue au démarrage et enregistre `Exceeded language worker restart retry count`, l'application a peut-être dépassé la limite fixe de 60 secondes pour le démarrage du worker du host Functions. Malgré le message, aucune nouvelle tentative n'a lieu. 
 
 Sur les plans Windows à 1 vCPU, tels que S1 ou B1, l'extension ajoute environ 15 à 20 secondes au démarrage du host Functions, et `DD_TRACE_DEBUG=true` ajoute environ 15 à 20 secondes supplémentaires. Cette surcharge s'ajoute au temps de démarrage de votre application ; les applications qui démarrent déjà lentement sont donc plus susceptibles de dépasser la limite.
 
 Pour réduire le temps de démarrage :
 
-- Utilisez un plan avec plus de vCPU, comme S2. Cela réduit le temps ajouté par l'extension, mais pas celui ajouté par `DD_TRACE_DEBUG=true`.
-- Tracez uniquement le worker avec `DD_PROFILER_PROCESSES=dotnet.exe`. Avec ce paramètre, Datadog ne collecte pas les spans ni les métriques d'exécution du host Functions.
+- Utilisez un plan avec plus de vCPU, comme S2. Cela réduit le temps ajouté par l'extension, mais pas le temps ajouté par `DD_TRACE_DEBUG=true`.
+- Ne tracez que le worker avec `DD_PROFILER_PROCESSES=dotnet.exe`. Avec ce paramètre, Datadog ne collecte pas les spans ou les métriques d'exécution du host Functions.
 - Si vous avez activé `DD_TRACE_DEBUG` pour le dépannage, définissez `DD_TRACE_DEBUG=false` une fois terminé.
 
 Si l'application ne démarre toujours pas, contactez le [support Datadog][4].
+
+### L'application Function démarre normalement, mais n'envoie pas de traces ni de métriques {#function-app-starts-normally-but-does-not-send-traces-or-metrics}
+
+Un redémarrage Azure, une augmentation ou une diminution de capacité, ou un déplacement d'instance peuvent parfois entraîner la perte des paramètres d'instance s'ils se produisent lorsque la mémoire et le CPU sont fortement sollicités. Contrairement à l'échec `Exceeded language worker restart retry count`, l'application démarre normalement, mais sans les paramètres nécessaires à l'instrumentation. Il s'agit d'un problème lié au processus d'installation de l'extension Azure, qui survient généralement 60 secondes après le début du processus. Azure ne réessaie pas et ne signale pas d'erreur dans ce cas.
+
+Pour vérifier si cela s'est produit, téléchargez les logs de transformation depuis `%HOME%\LogFiles\Transform` dans Kudu. Les fichiers sont nommés par instance et par heure de début. Un log complet se termine par `sandboxproc.exe complete successfully`. Si un log se termine environ 60 secondes après son démarrage sans cette ligne, les paramètres n'ont pas été appliqués, même si le log inclut `Successful ... site extension transform`.
+
+Pour réduire la fréquence à laquelle cela se produit :
+
+- Mettez à niveau vers la version 3.58.000 ou ultérieure de l'extension. Cette version raccourcit l'étape d'installation, mais le délai imparti peut encore être dépassé en cas de charge CPU élevée.
+- Augmentez la capacité du plan ou déplacez les applications gourmandes en CPU vers un plan distinct.
+- Définissez l'App Setting expérimental `DD_AAS_DOTNET_ONE_STEP_XDT_ENABLED=true`, puis désinstallez et réinstallez la version 3.58.000 ou ultérieure de l'extension. Ce paramètre raccourcit davantage l'étape. **Remarque** : ce paramètre peut ne pas fonctionner correctement avec d'autres extensions Azure ou avec des modifications apportées aux runtimes sous-jacents d'Azure, il reste donc expérimental.
+
+Si une application est déjà affectée, redémarrez-la lorsque la capacité CPU est disponible. Un redémarrage applique à nouveau les paramètres. Pour trouver les applications affectées, créez un [moniteur de métriques][7] qui vous alerte lorsque les métriques de trace d'une application tombent à zéro alors qu'Azure signale toujours du trafic.
+
+Si l'application n'envoie toujours pas de traces, contactez le [support Datadog][4].
 
 [1]: /fr/serverless/azure_functions/
 [2]: /fr/integrations/azure/
@@ -466,4 +482,5 @@ Si l'application ne démarre toujours pas, contactez le [support Datadog][4].
 [4]: /fr/help
 [5]: /fr/metrics/custom_metrics/
 [6]: /fr/logs/log_collection/csharp/#agentless-logging-with-apm
+[7]: /fr/monitors/types/metric/
 [dogstatsd]: /extend/dogstatsd/

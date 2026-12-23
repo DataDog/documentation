@@ -124,7 +124,7 @@ title: Datadog Security
 ---
 ## Descripción general {#overview}
 
-Aporte velocidad y escala a sus operaciones de seguridad de producción. Datadog Security ofrece detección de amenazas en tiempo real y auditorías de configuración continuas en aplicaciones, hosts, contenedores e infraestructura en la nube. Junto con la plataforma de observabilidad más amplia de Datadog, Datadog Security brinda una integración sin precedentes entre la seguridad y las operaciones, alineada con los objetivos compartidos de su organización.
+Aporte velocidad y escala a sus operaciones de seguridad de producción. Datadog Security ofrece detección de amenazas en tiempo real y auditorías de configuración continuas en aplicaciones, servidores, contenedores e infraestructura en la nube. Junto con la plataforma de observabilidad más amplia de Datadog, Datadog Security brinda una integración sin precedentes entre la seguridad y las operaciones, alineada con los objetivos compartidos de su organización.
 
 Datadog Security incluye: 
 - [Cloud SIEM](#cloud-siem)
@@ -173,7 +173,7 @@ Para comenzar con Datadog Security, navegue a la página [{{< ui >}}Security{{< 
 
 Datadog [App and API Protection (AAP)][1] proporciona observabilidad sobre ataques a nivel de aplicación que tienen como objetivo explotar vulnerabilidades a nivel de código, como Server-Side-Request-Forgery (SSRF), inyección SQL, Log4Shell y Reflected Cross-Site-Scripting (XSS). AAP aprovecha [Datadog APM][2], el [Datadog Agent][3] y reglas de detección en la aplicación para detectar amenazas en su entorno de aplicaciones. Consulte la [visita guiada](https://www.datadoghq.com/guided-tour/security/application-security-management/) del producto para ver más.
 
-{{< img src="/security/application_security/app-sec-landing-page.png" alt="Un panel de señales de seguridad en Datadog, que muestra flujos de ataque y gráficos de llama." width="75%">}}
+{{< img src="/security/application_security/app-sec-landing-page.png" alt="Un panel de señales de seguridad en Datadog que muestra flujos de ataque y flame charts" width="75%">}}
 
 ## AI Guard {#ai-guard}
 
@@ -183,7 +183,7 @@ Datadog [App and API Protection (AAP)][1] proporciona observabilidad sobre ataqu
 
 ## Workload Protection {#workload-protection}
 
-[Workload Protection][26] monitorea la actividad de archivos, red y procesos en todo su entorno para detectar amenazas en tiempo real a su infraestructura. Como parte de la plataforma Datadog, puede combinar la detección de amenazas en tiempo real de Workload Protection con métricas, logs, trazas y otra telemetría para ver el contexto completo que rodea a un posible ataque en sus cargas de trabajo.
+[Workload Protection][26] monitorea la actividad de archivos, red y procesos en todo su entorno para detectar amenazas en tiempo real a su infraestructura. Como parte de la plataforma Datadog, puede combinar la detección de amenazas en tiempo real de Workload Protection con métricas, registros, trazas y otra telemetría para ver el contexto completo que rodea a un posible ataque en sus cargas de trabajo.
 
 - Bloquee amenazas de forma proactiva con [Automated response][31].
 - Administre [detection rules] listas para usar y personalizadas [32].

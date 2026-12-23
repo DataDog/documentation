@@ -129,7 +129,7 @@ docker run --rm --cap-add=NET_ADMIN -v $PWD/worker-config.json:/etc/datadog/synt
 ```
 
 {{% /tab %}}
-{{% tab "Helm" %}}
+{{% tab "Helm chart" %}}
 
 Merge the options into the JSON configuration that you pass in `configFile`:
 

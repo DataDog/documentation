@@ -90,6 +90,8 @@ const provider = new DatadogProvider({
 
 <div class="alert alert-warning">Datadog Feature Flags는 평가 컨텍스트 속성이 문자열, 숫자, 불리언과 같이 중첩되지 않은 기본값이어야 합니다. 중첩된 객체나 배열은 전달하지 마세요. 지원되지 않으며 노출 데이터가 누락될 수 있습니다.</div>
 
+공급자를 등록할 때 전달하는 평가 컨텍스트에 시작 시 사용 가능한 모든 타겟팅 속성을 포함하세요. 공급자는 첫 번째 플래그 구성 요청에 이 컨텍스트를 사용합니다. 초기화 후 평가 컨텍스트가 변경되면 `OpenFeature.setContext()`을 사용하여 [평가 컨텍스트를 업데이트](#update-the-evaluation-context)하세요.
+
 {{< code-block lang="javascript" >}}
 const evaluationContext = {
   targetingKey: 'user-123',
@@ -237,6 +239,8 @@ await OpenFeature.setContext({
 | --- | --- | --- |
 | `trackExposures` | `true` | 노출 이벤트를 노출 수집기로 전송합니다. 버전 2.3.0 이상에서 사용할 수 있습니다. 지원이 중단된 `enableExposureLogging` 옵션을 대체합니다. 자체 데이터 저장소에 노출을 기록하려면 [자체 데이터 저장소에 Feature Flag 노출 기록][7]을 참조하세요. |
 | `enableFlagEvaluationTracking` | `true` | 집계된 플래그 평가 텔레메트리를 전송합니다. |
+| `recordExposures` | `true` | 이 공급자를 통한 평가를 노출로 기록하세요. 노출을 기록하지 않고 평가하려면 `false`로 설정하세요. [나중에 평가할 때 노출 기록](#record-the-exposure-at-a-later-evaluation)을 참조하세요. |
+| `trackEvaluations` | `true` | 이 공급자에 대한 플래그 평가 이벤트 및 RUM 기능 플래그 평가를 보내세요. 이 공급자에 대해 둘 다 끄려면 `false`로 설정하세요. [나중에 평가할 때 노출 기록](#record-the-exposure-at-a-later-evaluation)을 참조하세요. |
 | `enableRumFeatureFlagTracking` | `true` | 브라우저 RUM을 사용할 수 있는 경우 RUM 이벤트에 플래그 평가를 추가합니다. 이 옵션을 활성화하면 RUM 청구 이벤트 수가 증가할 수 있습니다. |
 | `enableEvaluationTelemetryOptOutParameter` | `false` | 버전 `2.2.0` 이상에서는 불리언 컨텍스트 속성 `dd_evaluation_telemetry_opt_out`의 설정값을 준수합니다. [플래그 평가 수집 거부](#flag-evaluation-opt-out)를 참조하세요. |
 | `experimentationOptOutMode` | `ExperimentationOptOutMode.Disabled` | 버전 `2.2.0` 이상에서는 `dd_experimentation_opt_out_at` 컨텍스트 타임스탬프를 준수하는 방법을 선택합니다. [실험 참여 거부](#experimentation-opt-out)를 참조하세요. |
@@ -400,6 +404,47 @@ SDK는 선택 항목을 `selected_flag_tags` 및 `selected_flag_key_patterns` �
 
 `ExposureHook`을 사용하면 자체 로그, 데이터 웨어하우스 또는 분석 파이프라인에 노출을 기록할 수 있습니다. 이 후크는 플래그를 평가할 때마다 사용자 코드를 호출하고, 공급자가 Datadog에 노출을 기록할 때 사용하는 것과 동일한 노출 여부를 전달합니다. Datadog으로 노출 데이터를 보내지 않으려면 `trackExposures: false`를 설정하세요. 이 기능을 사용하려면 `@datadog/openfeature-browser` 2.3.0 이상이 필요합니다. [자체 데이터 저장소에 Feature Flag 노출 기록][7]을 참조하세요.
 
+## 나중에 평가할 때 노출 기록{#record-the-exposure-at-a-later-evaluation}
+
+일부 애플리케이션은 대상이 경험하기 전에 변형을 할당합니다. 예를 들어, 애플리케이션이 표시할 알림 버전을 선택하고 대상이 알림을 열 때 해당 버전을 확인합니다. 나중에 평가할 때만 노출을 기록하려면 노출 및 평가 텔레메트리를 끈 상태로 자체 OpenFeature 도메인에 두 번째 공급자를 등록하세요. 다른 모든 평가에는 기본 공급자를 사용하세요.
+
+```javascript
+import { DatadogProvider } from '@datadog/openfeature-browser';
+import { OpenFeature } from '@openfeature/web-sdk';
+
+const options = {
+  applicationId: '<APPLICATION_ID>',
+  clientToken: '<CLIENT_TOKEN>',
+  site: '{{< region-param key="dd_site" code="true" >}}',
+  env: '<ENV_NAME>',
+};
+const context = { targetingKey: 'user-123' };
+
+await OpenFeature.setProviderAndWait(new DatadogProvider(options), context);
+await OpenFeature.setProviderAndWait(
+  'no-exposures',
+  new DatadogProvider({ ...options, recordExposures: false, trackEvaluations: false }),
+  context
+);
+
+// When preparing the notification: the variant, with no exposure or evaluation telemetry.
+const planned = OpenFeature.getClient('no-exposures').getStringValue('notification-copy', 'control');
+
+// When the subject opens the notification: the same variant, and the exposure.
+const seen = OpenFeature.getClient().getStringValue('notification-copy', 'control');
+```
+
+| 공급자 옵션 | `false` |로 설정된 경우
+| --- | --- |
+| `recordExposures` | 공급자를 통한 평가는 노출이 아닙니다. 공급자는 노출 수집기로 아무것도 보내지 않으며, 노출 캐시를 읽거나 쓰지 않고 `ExposureHook` `isExposure()`을 `false`로 보고합니다. 다른 공급자를 통해 동일한 플래그를 나중에 평가하면 여전히 노출이 기록됩니다. |
+| `trackEvaluations` | 공급자는 플래그 평가 이벤트를 보내지 않으며 RUM에 기능 플래그 평가를 추가하지 않습니다. |
+
+두 옵션 모두 기본값은 `true`이며 `createDatadogExposureLoggingHook`, `createDatadogEvaluationLoggingHook`, `createDatadogRumTrackingHook`의 공유 후크를 포함하여 해당 옵션으로 생성한 공급자에만 적용됩니다. 이들은 다른 추적 옵션을 좁힐 수만 있을 뿐, 추적을 다시 켤 수는 없습니다. 어떤 옵션도 플래그 값이나 할당을 변경하지 않습니다.
+
+- `recordExposures: false` `trackExposures: false`와 다릅니다. `trackExposures: false`을 사용하면 공급자는 노출을 계속 기록하지만 Datadog으로 전송하는 것만 중단합니다.
+- 각 공급자는 자체 할당을 가져옵니다. 두 공급자가 동일한 변형을 반환하도록 두 공급자 모두에 동일한 평가 컨텍스트를 전달하세요. 두 가져오기 사이에 할당이 변경되면 공급자가 서로 다른 변형을 반환할 수 있습니다.
+- 실험 결과는 기록된 노출만 계산합니다. 기본 공급자를 통한 평가 없이 대상이 변형을 경험하면 해당 대상은 결과에서 누락됩니다. 노출을 기록하는 평가보다 먼저 수행하는 평가에만 두 번째 공급자를 사용하세요.
+
 ## 플래그 평가 텔레메트리 및 실험 참여 제어 {#control-flag-evaluation-telemetry-and-experiment-participation}
 
 `@datadog/openfeature-browser` 버전 `2.2.0` 이상에서는 대상별로 플래그 평가 텔레메트리와 실험 참여를 각각 제어할 수 있습니다. 두 설정은 모두 기본적으로 비활성화되어 있습니다. 클라이언트 SDK에 공통으로 적용되는 동작과 정책 선택 방법은 [플래그 평가 및 실험 참여 거부][9]을 참조하세요.
@@ -502,6 +547,66 @@ await OpenFeature.setContext(context);
 
 구성 및 추적 후크 설정은 [브라우저 규칙 기반 평가][4]를 참조하세요.
 
+## 할당 다운로드 승인 {#authorize-assignment-downloads}
+
+주체 승인을 사용하여 할당 다운로드를 인증된 사용자나 계정으로 제한하세요. [주체 승인][11]에 따라 OIDC 공급자를 등록하고 환경을 구성하세요.
+
+`@datadog/openfeature-browser` 버전 `2.4.0` 이상에서는 예약된 `dd_assignment_token` 평가 컨텍스트 필드에 백엔드에서 발급한 JWT를 전달하세요.
+
+토큰은 공백이 없는 인쇄 가능한 ASCII 문자로 구성된 비어 있지 않은 문자열이어야 합니다. 다른 값은 할당 요청에서 생략됩니다.
+
+다른 공급자가 토큰을 포함한 컨텍스트를 공유하지 않도록 공급자를 전용 OpenFeature 도메인에 등록하세요. 컨텍스트 업데이트 및 플래그 평가에 해당 도메인을 사용하세요.
+
+{{< code-block lang="javascript" >}}
+const domain = 'authorized-feature-flags';
+const provider = new DatadogProvider({
+  applicationId: '<APPLICATION_ID>',
+  clientToken: '<CLIENT_TOKEN>',
+  site: '{{< region-param key="dd_site" code="true" >}}',
+  env: '<ENV_NAME>',
+});
+
+// Obtain this token from your authenticated backend session.
+const assignmentToken = '<SUBJECT_JWT>';
+
+await OpenFeature.setProviderAndWait(domain, provider, {
+  targetingKey: 'user-123',
+  country: 'US',
+  dd_assignment_token: assignmentToken,
+});
+
+const client = OpenFeature.getClient(domain);
+const enabled = client.getBooleanValue('checkout_new', false);
+{{< /code-block >}}
+
+토큰의 `sub` 값은 `targetingKey`와 일치해야 하며, `environment_id` 값은 `env`에서 선택한 환경을 식별해야 합니다. SDK는 예약된 `DD-Assignment-Token` 헤더로 토큰을 전달합니다. JWT 클레임을 파싱하거나 토큰을 자동으로 갱신하지 않습니다.
+
+### 토큰 갱신 및 주체 변경 {#refresh-tokens-and-change-subjects}
+
+만료 전에 백엔드에서 교체 토큰을 받으세요. 타겟팅 키와 타겟팅 속성을 포함한 전체 컨텍스트와 함께 교체 토큰을 제공하세요.
+
+{{< code-block lang="javascript" >}}
+await OpenFeature.setContext(domain, {
+  targetingKey: 'user-123',
+  country: 'US',
+  dd_assignment_token: '<REPLACEMENT_SUBJECT_JWT>',
+});
+{{< /code-block >}}
+
+다른 주체의 경우 `targetingKey` 값을 업데이트하고 동일한 컨텍스트 업데이트에서 해당 주체에 대해 발급된 토큰을 제공하세요. `dd_assignment_token` 값을 생략하거나 `null` 또는 빈 문자열로 설정하면 자격 증명이 제거됩니다. 토큰을 제거해도 환경에 대한 권한 부여가 비활성화되지는 않습니다.
+
+각 토큰 업데이트는 할당 다운로드를 트리거합니다. 불필요한 토큰 전용 업데이트를 피하세요. 새로 고침된 응답은 노출 중복 제거를 재설정하여 다음 플래그 평가 시 또 다른 노출을 유발할 수 있습니다.
+
+토큰 만료나 제거는 SDK가 이미 다운로드한 할당을 지우지 않습니다.
+
+### 토큰 처리 및 프록시 {#token-handling-and-proxies}
+
+SDK는 `dd_assignment_token` 값을 Datadog 타겟팅 속성, 텔레메트리 및 할당 캐시 데이터에서 제외합니다. 애플리케이션 로그에 토큰을 남기지 마세요.
+
+**참고**: 다른 공급자와 토큰을 공유하지 않으려면 전용 OpenFeature 도메인을 사용하세요. 전역 훅을 포함한 애플리케이션 훅은 여전히 이를 읽을 수 있습니다. 훅에서 `dd_assignment_token` 값을 로그에 남기거나 전달하지 마세요.
+
+[프록시][8]를 사용하는 경우 `DD-Assignment-Token` 헤더를 전달하고, CORS 사전 요청에 대한 응답에서 이를 허용하며, 오류 응답에 CORS 헤더를 포함하세요. 그렇지 않으면 브라우저가 요청을 차단하거나 SDK가 권한 부여 거부를 인식하지 못하게 할 수 있습니다. 평가 컨텍스트를 통해 자격 증명을 설정하세요. 사용자 지정 헤더와 RUM 속성으로는 이를 제공할 수 없습니다.
+
 ## 고급: 애플리케이션 관리형 구성 {#advanced-application-managed-configuration}
 
 SDK 2.0.0 이상에서는 애플리케이션이 구성 전송을 직접 관리하거나 컨텍스트 변경 시 규칙을 로컬에서 평가해야 하는 경우에만 `@datadog/openfeature-browser/rules-based`의 `DatadogCoreProvider`를 사용하세요. 애플리케이션은 `setConfiguration()`을 사용하여 구성을 제공하고 새로 고침하며, 모든 추적 후크를 명시적으로 등록하고 관리합니다.
@@ -511,6 +616,36 @@ SDK 2.0.0 이상에서는 애플리케이션이 구성 전송을 직접 관리�
 ## 브라우저에서 플래그 재정의 {#override-flags-in-your-browser}
 
 조직의 플래그를 탐색하고 개발 중에 로컬에서 재정의하려면 `DatadogDevtools` 래퍼를 공급자 스택에 구성하고 [Datadog Browser SDK 개발자 확장][3]의 **Feature Flags** 탭을 사용하세요.
+
+## 플래그 수명 제한{#limit-the-age-of-flags}
+
+두 가지 선택적 공급자 설정은 공급자가 Datadog의 새 응답 없이 플래그를 사용하는 기간을 제한합니다. 두 설정 모두 밀리초 단위이며 기본적으로 꺼져 있습니다. 이 설정은 `'off'`을 포함한 모든 응답 서명 모드와 영구 캐시 및 `initialFlagsConfiguration`에서 가져온 플래그에 적용됩니다.
+
+| 설정 | 제한 후 | 공급자 상태 | 평가 이유 |
+| --- | --- | --- | --- |
+| `staleAfter` | 공급자가 여전히 플래그를 제공합니다. | `STALE` | `STALE` |
+| `expireAfter` | 공급자가 기본값을 반환합니다. | `ERROR` | `ERROR`, 오류 코드 `GENERAL` |
+
+{{< code-block lang="javascript" >}}
+const provider = new DatadogProvider({
+  clientToken: '<CLIENT_TOKEN>',
+  env: '<ENV_NAME>',
+  staleAfter: 60 * 60 * 1000, // 1 hour: serve with reason STALE
+  expireAfter: 24 * 60 * 60 * 1000, // 24 hours: return default values
+})
+{{< /code-block >}}
+
+- 프록시와 같은 네트워크 구성 요소가 플래그 새로 고침을 차단할 수 있으면 `expireAfter` 값을 설정하세요. 제한이 없으면 이 구성 요소는 새로 고침을 차단하는 동안 이전 플래그 값을 계속 사용할 수 있습니다. `staleAfter`은 애플리케이션에 플래그가 오래되었음을 알릴 뿐입니다.
+- 경과 시간은 공급자가 플래그 요청을 보낸 시점부터 계산됩니다. 페이지를 새로 고침한 후, 공급자는 각 제한의 나머지 시간 동안만 대기합니다.
+- 음수 값은 `0`과 동일합니다. `staleAfter: 0`은 제공된 모든 값을 `STALE` 상태로 표시하며, `expireAfter: 0`은 플래그를 제공하지 않습니다. `Infinity`은 제한을 설정하지 않습니다.
+- `staleAfter` 값이 `expireAfter`보다 작지 않으면 공급자가 경고를 로그에 남기고 플래그는 오래된 상태를 거치지 않고 만료됩니다.
+- 플래그가 `staleAfter`에 도달하면 공급자의 상태가 `STALE` 상태로 변경되고 `PROVIDER_STALE` 이벤트가 한 번 발생합니다. `staleAfter`보다 경과 시간이 짧은 새 응답은 상태를 `READY` 상태로 변경합니다.
+- 플래그가 `expireAfter`에 도달하면 공급자의 상태가 `ERROR` 상태로 변경되고 `PROVIDER_ERROR`이 발생합니다. 평가는 `The flags are older than expireAfter` 메시지와 함께 기본값을 반환합니다. 공급자는 이미 `expireAfter`보다 오래된 캐시된 플래그를 사용하지 않습니다.
+- 공급자는 초기화 시점과 평가 컨텍스트가 변경될 때만 플래그를 가져옵니다. 플래그를 계속 사용하려면 `OpenFeature.setContext()`을 `expireAfter`보다 더 자주 호출하세요.
+
+## 응답 서명을 통한 플래그 응답 확인 {#verify-flag-responses-with-response-signing}
+
+응답 서명을 사용하면 SDK가 각 플래그 할당 응답이 Datadog에서 제공되었으며 변경되거나 재전송되지 않았음을 확인할 수 있습니다. 이 기능은 Preview 단계에 있습니다. 이를 활성화하고 확인 실패를 처리하려면 [응답 서명으로 플래그 응답 확인][10]을 참조하세요.
 
 ## 테스트 {#testing}
 
@@ -570,3 +705,5 @@ Web SDK 플래그 형태에는 `variants`, `defaultVariant` 및 `disabled`가 �
 [8]: /ko/feature_flags/guide/proxy_sdk_traffic/
 
 [9]: /ko/feature_flags/concepts/opt_out/
+[10]: /ko/feature_flags/guide/prevent_response_tampering/
+[11]: /ko/feature_flags/concepts/subject_authorization/

@@ -153,7 +153,7 @@ Datadog에 대한 모든 인증은 기본 Private Action Runner가 처리합니�
    1. Private Action Runner가 하단에 "successfully installed."로 표시되어야 합니다.
 1. 기존 `values.yaml`을 업데이트합니다([Helm 차트 값][4] 참조).
    1. `image.repository`를 `gcr.io/datadoghq/dd-data-observability-par`로 설정합니다.
-   1. `image.tag`를 `1.22.2-0`으로 설정합니다.
+   1. `image.tag`에 `1.22.3-0` 값을 설정합니다.
 1. 다음 방법 중 하나를 사용하여 Private Action Runner에서 자격 증명을 구성합니다.
     - 러너에서 직접 `DATABRICKS_CLIENT_ID` 및 `DATABRICKS_CLIENT_SECRET` 환경 변수를 설정합니다. Microsoft Entra ID 관리형 서비스 주체를 사용하는 경우 `DATABRICKS_AZURE_TENANT_ID`도 설정합니다. 통합 타일의 'Secret Path'는 비워 두세요.
     - 클라우드 시크릿 스토리지를 사용합니다. [2단계](#step-2-databrick-prerequisites)에서 생성된 시크릿을 읽을 수 있는 권한이 있는 ID가 포드에 할당되었는지 확인하고([Azure Workload Identity][5], [AWS IAM Role][6] 또는 [GKE Workload Identity][7]), `DATABRICKS_SECRET_PATH` 환경 변수를 통해 또는 통합 타일의 'Secret Path' 필드에 제공하여 시크릿 경로를 지정하세요.
@@ -176,7 +176,7 @@ Datadog에 대한 모든 인증은 기본 Private Action Runner가 처리합니�
    1. **Script** 옵션을 선택한 다음 **Next**를 클릭합니다.
    1. **Docker**의 지침을 따릅니다.
 
-      **중요**: `gcr.io/datadoghq/private-action-runner:v1.22.1-large`를 `gcr.io/datadoghq/dd-data-observability-par:1.22.2-0`으로 바꾸세요.
+      **중요**: `gcr.io/datadoghq/private-action-runner:v1.22.3-large` 항목을 `gcr.io/datadoghq/dd-data-observability-par:1.22.3-0` 항목으로 바꾸세요.
 
    1. Private Action Runner가 하단에 "successfully installed."로 표시되어야 합니다.
 1. 다음 방법 중 하나를 사용하여 Private Action Runner에서 자격 증명을 구성합니다.

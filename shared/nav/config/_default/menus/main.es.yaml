@@ -42,6 +42,9 @@ menu:
     - name: Log Management
       identifier: log_management_heading
       weight: 14000000
+    - name: Bring Your Own Cloud
+      identifier: byoc_heading
+      weight: 14500000
     - name: Administración
       identifier: administration_heading
       weight: 15000000
@@ -96,6 +99,11 @@ menu:
       url: getting_started/application/
       parent: getting_started
       weight: 8
+    - name: Navegadores compatibles
+      identifier: getting_started_datadog_supported_browsers
+      url: getting_started/application/supported_browsers/
+      parent: getting_started_datadog
+      weight: 801
     - name: Sitio de Datadog
       identifier: getting_started_datadog_site
       url: getting_started/site/
@@ -366,6 +374,16 @@ menu:
       url: getting_started/learning_center/
       parent: getting_started
       weight: 31
+    - name: Catálogo de cursos
+      identifier: getting_started_learning_center_courses
+      url: getting_started/learning_center/courses/
+      parent: getting_started_learning_center
+      weight: 3101
+    - name: Rutas de aprendizaje
+      identifier: getting_started_learning_center_learning_paths
+      url: getting_started/learning_center/learning_paths/
+      parent: getting_started_learning_center
+      weight: 3102
     - name: Soporte
       identifier: getting_started_support
       url: getting_started/support/
@@ -465,7 +483,7 @@ menu:
       url: agent/supported_platforms/source/
       weight: 411
       parent: agent_supported_platforms
-    - name: Recopilación de registros
+    - name: Log Collection
       url: agent/logs/
       identifier: agent_logs
       parent: agent
@@ -555,7 +573,7 @@ menu:
       url: agent/configuration/infrastructure-modes/
       parent: agent_configuration
       weight: 610
-    - name: Agent Data Plane
+    - name: Plano de datos del Agent
       identifier: agent_configuration_agent_data_plane
       url: agent/configuration/agent-data-plane/
       parent: agent_configuration
@@ -570,36 +588,56 @@ menu:
       url: agent/fleet_automation/fleet_view
       parent: agent_fleet_automation
       weight: 801
+    - name: Access Control
+      identifier: access_control
+      url: agent/fleet_automation/access_control
+      parent: agent_fleet_automation
+      weight: 802
     - name: Configurar Agents
       identifier: configure_agents
       url: agent/fleet_automation/configure_agents
       parent: agent_fleet_automation
-      weight: 802
+      weight: 803
     - name: Campos de datadog.yaml compatibles
       identifier: supported_datadog_yaml_fields
       url: agent/fleet_automation/supported_datadog_yaml_fields
       parent: agent_fleet_automation
-      weight: 803
+      weight: 804
     - name: Configuración de Agent Integrations
       identifier: configure_integrations
       url: agent/fleet_automation/configure_integrations
       parent: agent_fleet_automation
-      weight: 804
+      weight: 805
     - name: Configurar registros personalizados
       identifier: configure_logs
       url: agent/fleet_automation/configure_logs
       parent: agent_fleet_automation
-      weight: 805
+      weight: 806
+    - name: Modificar etiquetas
+      identifier: modify_tags
+      url: agent/fleet_automation/modify_tags
+      parent: agent_fleet_automation
+      weight: 807
+    - name: Políticas de configuración
+      identifier: configuration_policies
+      url: agent/fleet_automation/configuration_policies
+      parent: agent_fleet_automation
+      weight: 808
     - name: Actualizar agentes
       identifier: upgrade_agents
       url: agent/fleet_automation/upgrade_agents
       parent: agent_fleet_automation
-      weight: 806
+      weight: 809
     - name: Actualizar SDK
       identifier: upgrade_sdks
       url: agent/fleet_automation/upgrade_sdks
       parent: agent_fleet_automation
-      weight: 807
+      weight: 810
+    - name: Colectores de OpenTelemetry
+      identifier: fleet_otel_collectors
+      url: agent/fleet_automation/otel_collectors
+      parent: agent_fleet_automation
+      weight: 811
     - name: Solución de problemas
       url: agent/troubleshooting/
       parent: agent
@@ -698,20 +736,10 @@ menu:
       parent: essentials_heading
       weight: 70000
     - name: Introducción
-      url: /opentelemetry/getting_started/
+      url: /opentelemetry/getting_started/kubernetes/
       identifier: otel_guides_getting_started
       parent: opentelemetry_top_level
       weight: 1
-    - name: Aplicación de ejemplo de Datadog
-      url: /opentelemetry/getting_started/datadog_example
-      parent: otel_guides_getting_started
-      weight: 101
-      identifier: otel_guides_getting_started_datadog_example
-    - name: Aplicación de demostración de OpenTelemetry
-      url: /opentelemetry/getting_started/otel_demo_to_datadog
-      parent: otel_guides_getting_started
-      weight: 102
-      identifier: otel_guides_getting_started_otel_demo_to_datadog
     - name: Compatibilidad de funciones
       url: opentelemetry/compatibility/
       identifier: otel_compatibility
@@ -721,63 +749,123 @@ menu:
       url: /opentelemetry/instrument/
       identifier: otel-instrumentation
       parent: opentelemetry_top_level
-      weight: 3
-    - name: Uso del SDK de OTel
-      url: opentelemetry/instrument/otel_sdks/
-      identifier: otel_sdks
+      weight: 4
+    - name: Inyección automática en Kubernetes
+      url: /opentelemetry/instrument/automatic_injection/
+      identifier: otel_automatic_injection
       parent: otel-instrumentation
-      weight: 301
-    - name: Uso del SDK de Datadog
-      url: /opentelemetry/instrument/dd_sdks
-      identifier: otel-dd-sdk-parent
+      weight: 299
+    - name: Use su propio operador de OpenTelemetry
+      url: /opentelemetry/instrument/automatic_injection/manual_setup/
+      identifier: otel_automatic_injection_manual_setup
+      parent: otel_automatic_injection
+      weight: 1
+    - name: SDK administrados manualmente
+      url: /opentelemetry/instrument/manually_managed_sdks/
+      identifier: otel_manually_managed_sdks
+      parent: otel-instrumentation
+      weight: 300
+    - name: Java
+      url: /opentelemetry/instrument/manually_managed_sdks/java/
+      identifier: otel_manually_managed_sdks_java
+      parent: otel_manually_managed_sdks
+      weight: 3001
+    - name: .NET
+      url: /opentelemetry/instrument/manually_managed_sdks/dotnet/
+      identifier: otel_manually_managed_sdks_dotnet
+      parent: otel_manually_managed_sdks
+      weight: 3002
+    - name: Node.js
+      url: /opentelemetry/instrument/manually_managed_sdks/nodejs/
+      identifier: otel_manually_managed_sdks_nodejs
+      parent: otel_manually_managed_sdks
+      weight: 3003
+    - name: Python
+      url: /opentelemetry/instrument/manually_managed_sdks/python/
+      identifier: otel_manually_managed_sdks_python
+      parent: otel_manually_managed_sdks
+      weight: 3004
+    - name: Go
+      url: /opentelemetry/instrument/manually_managed_sdks/go/
+      identifier: otel_manually_managed_sdks_go
+      parent: otel_manually_managed_sdks
+      weight: 3005
+    - name: Instrumentación basada en código
+      url: /opentelemetry/instrument/code_based_instrumentation/
+      identifier: otel_code_based_instrumentation
       parent: otel-instrumentation
       weight: 302
-    - name: Exportación OTLP
-      url: /opentelemetry/instrument/dd_sdks/otlp_trace_export/
-      identifier: otel-otlp-export-dd-sdk
-      parent: otel-dd-sdk-parent
-      weight: 3020
-    - name: APIs
-      url: /opentelemetry/instrument/dd_sdks/api_support
-      identifier: otel-api-dd-sdk
-      parent: otel-dd-sdk-parent
-      weight: 3021
     - name: Bibliotecas de instrumentación
-      url: /opentelemetry/instrument/dd_sdks/instrumentation_libraries/
+      url: /opentelemetry/instrument/instrumentation_libraries/
       identifier: otel_instrumentation_libraries
-      parent: otel-dd-sdk-parent
-      weight: 3022
-    - name: Configuración
-      url: opentelemetry/config/environment_variable_support/
+      parent: otel-instrumentation
+      weight: 303
+    - name: Configuración de SDK
+      url: /opentelemetry/instrument/configuration/
       identifier: otel_env_var
-      parent: otel-dd-sdk-parent
-      weight: 3023
+      parent: otel-instrumentation
+      weight: 304
+    - name: Migrar instrumentación existente
+      url: /opentelemetry/instrument/migrate/
+      identifier: otel_instrument_migrate
+      parent: otel-instrumentation
+      weight: 305
+    - name: Instrumentación mixta de OpenTelemetry y Datadog
+      url: /opentelemetry/instrument/mixed_instrumentation/
+      identifier: otel_instrument_mixed
+      parent: otel-instrumentation
+      weight: 306
+    - name: SDK de DDOT
+      url: /opentelemetry/instrument/ddot_sdks/
+      identifier: otel-dd-sdk-parent
+      parent: otel-instrumentation
+      weight: 297
+    - name: SDK de OpenTelemetry upstream
+      url: /opentelemetry/instrument/upstream_otel_sdks/
+      identifier: otel_sdks
+      parent: otel-instrumentation
+      weight: 298
+    - name: Solucionar problemas de instrumentación
+      url: /opentelemetry/instrument/troubleshooting/
+      identifier: otel_instrument_troubleshooting
+      parent: otel-instrumentation
+      weight: 308
+    - name: API de trazas
+      url: /opentelemetry/instrument/code_based_instrumentation/traces/
+      identifier: otel-api-dd-sdk
+      parent: otel_code_based_instrumentation
+      weight: 3011
+    - name: API de métricas
+      url: /opentelemetry/instrument/code_based_instrumentation/metrics/
+      identifier: otel_api_metrics
+      parent: otel_code_based_instrumentation
+      weight: 3012
+    - name: API de registros
+      url: /opentelemetry/instrument/code_based_instrumentation/logs/
+      identifier: otel_api_logs
+      parent: otel_code_based_instrumentation
+      weight: 3013
     - name: Enviar datos a Datadog
       identifier: otel_collect
       url: /opentelemetry/setup/
       parent: opentelemetry_top_level
-      weight: 4
-    - name: DDOT Collector (Recomendado)
+      weight: 5
+    - name: Colector DDOT
       url: /opentelemetry/setup/ddot_collector
       identifier: otel-setup-ddot
       parent: otel_collect
       weight: 401
-    - name: Instale el DDOT Collector
-      url: /opentelemetry/setup/ddot_collector/install/kubernetes_daemonset
-      identifier: otel-setup-ddot-install
+    - name: Instalar en Kubernetes
+      url: /opentelemetry/setup/ddot_collector/kubernetes/
+      identifier: otel-setup-ddot-kubernetes
       parent: otel-setup-ddot
       weight: 4011
-    - name: Use componentes personalizados de OTel
-      url: /opentelemetry/setup/ddot_collector/custom_components
-      identifier: otel-setup-ddot-custom
+    - name: Migre al DDOT Collector
+      url: /opentelemetry/migrate/upstream_to_ddot_collector/
+      identifier: otel-setup-ddot-migrate-upstream
       parent: otel-setup-ddot
       weight: 4012
-    - name: Migre al DDOT Collector
-      url: /opentelemetry/migrate/ddot_collector
-      identifier: otel-setup-ddot-migrate
-      parent: otel-setup-ddot
-      weight: 4013
-    - name: OpenTelemetry Collector
+    - name: Colector upstream de OpenTelemetry
       url: /opentelemetry/setup/collector_exporter/
       identifier: otel-setup-collector-exporter
       parent: otel_collect
@@ -792,7 +880,7 @@ menu:
       identifier: otel_hostnames_tagging
       parent: otel-setup-collector-exporter
       weight: 40213
-    - name: Recopilación de registros
+    - name: Log Collection
       url: opentelemetry/config/log_collection/
       identifier: otel_log_collection
       parent: otel-setup-collector-exporter
@@ -802,16 +890,11 @@ menu:
       identifier: otel_otlp_receiver
       parent: otel-setup-collector-exporter
       weight: 40215
-    - name: Ingesta de OTLP en el agent
-      url: /opentelemetry/setup/otlp_ingest_in_the_agent
-      identifier: otel-setup-otlp-ingest
-      parent: otel_collect
-      weight: 403
     - name: Ingesta directa de OTLP
       url: /opentelemetry/setup/otlp_ingest
       identifier: otel-setup-intake-endpoint
       parent: otel_collect
-      weight: 404
+      weight: 403
     - name: Punto de conexión de trazas
       url: /opentelemetry/setup/otlp_ingest/traces
       parent: otel-setup-intake-endpoint
@@ -837,11 +920,36 @@ menu:
       parent: otel-setup-intake-endpoint
       weight: 40234
       identifier: otel_setup_serverless
+    - name: Datadog Agent
+      url: /opentelemetry/setup/agent/
+      identifier: otel-setup-agent
+      parent: otel_collect
+      weight: 404
+    - name: Punto de conexión OTLP del Agent
+      url: /opentelemetry/setup/otlp_ingest_in_the_agent
+      identifier: otel-setup-otlp-ingest
+      parent: otel-setup-agent
+      weight: 4041
+    - name: Colector del Agent
+      url: /opentelemetry/setup/agent/collector/
+      identifier: otel-setup-ddot-install
+      parent: otel-setup-agent
+      weight: 4042
+    - name: Agregar componentes al colector del Agent
+      url: /opentelemetry/setup/agent/custom_components
+      identifier: otel-setup-ddot-custom
+      parent: otel-setup-agent
+      weight: 4043
+    - name: Migrar al colector del Agent
+      url: /opentelemetry/migrate/ddot_collector
+      identifier: otel-setup-ddot-migrate
+      parent: otel-setup-agent
+      weight: 4044
     - name: Mapeo semántico
       url: opentelemetry/mapping/
       identifier: otel_schema
       parent: opentelemetry_top_level
-      weight: 5
+      weight: 6
     - name: Mapeo de atributos de recurso
       url: opentelemetry/mapping/semantic_mapping/
       identifier: otel_semantic_mapping
@@ -871,12 +979,12 @@ menu:
       url: opentelemetry/ingestion_sampling
       identifier: otel_ingestion_sampling
       parent: opentelemetry_top_level
-      weight: 6
+      weight: 7
     - name: Correlacionar datos
       url: opentelemetry/correlate/
       identifier: otel_explore
       parent: opentelemetry_top_level
-      weight: 7
+      weight: 8
     - name: Logs y trazas
       url: /opentelemetry/correlate/logs_and_traces/
       identifier: otel_logs
@@ -888,7 +996,7 @@ menu:
       parent: otel_explore
       weight: 702
     - name: RUM y trazas
-      url: /opentelemetry/correlate/rum_and_traces/
+      url: /real_user_monitoring/enrich_rum_data/track_frontend_to_backend_traces/
       identifier: otel_rum
       parent: otel_explore
       weight: 703
@@ -901,7 +1009,7 @@ menu:
       url: opentelemetry/integrations/
       identifier: otel_integrations
       parent: opentelemetry_top_level
-      weight: 8
+      weight: 9
     - name: Métricas de Apache
       url: opentelemetry/integrations/apache_metrics/
       identifier: otel_apache_metrics
@@ -922,91 +1030,116 @@ menu:
       identifier: otel_datadog_extension
       parent: otel_integrations
       weight: 804
+    - name: Extensión OpAMP
+      url: opentelemetry/integrations/opamp_extension/
+      identifier: otel_opamp_extension
+      parent: otel_integrations
+      weight: 805
     - name: Métricas de Docker
       url: opentelemetry/integrations/docker_metrics/
       identifier: otel_docker_metrics
       parent: otel_integrations
-      weight: 805
+      weight: 806
     - name: Métricas de HAProxy
       url: opentelemetry/integrations/haproxy_metrics/
       identifier: otel_haproxy_metrics
       parent: otel_integrations
-      weight: 806
+      weight: 807
     - name: Métricas de servidor
       url: opentelemetry/integrations/host_metrics/
       identifier: otel_host_metrics
       parent: otel_integrations
-      weight: 807
+      weight: 808
     - name: Métricas de IIS
       url: opentelemetry/integrations/iis_metrics/
       identifier: otel_iis_metrics
       parent: otel_integrations
-      weight: 808
+      weight: 809
     - name: Métricas de Kafka
       url: opentelemetry/integrations/kafka_metrics/
       identifier: otel_kafka_metrics
       parent: otel_integrations
-      weight: 809
+      weight: 810
     - name: Métricas de Kubernetes
       url: opentelemetry/integrations/kubernetes_metrics/
       identifier: otel_kubernetes_metrics
       parent: otel_integrations
-      weight: 810
+      weight: 811
+    - name: Métricas de MongoDB
+      url: opentelemetry/integrations/mongodb_metrics/
+      identifier: otel_mongodb_metrics
+      parent: otel_integrations
+      weight: 812
     - name: Métricas de MySQL
       url: opentelemetry/integrations/mysql_metrics/
       identifier: otel_mysql_metrics
       parent: otel_integrations
-      weight: 811
+      weight: 813
     - name: Métricas de PostgreSQL
       url: opentelemetry/integrations/postgres_metrics/
       identifier: otel_postgres_metrics
       parent: otel_integrations
-      weight: 812
+      weight: 814
     - name: Métricas de NGINX
       url: opentelemetry/integrations/nginx_metrics/
       identifier: otel_nginx_metrics
       parent: otel_integrations
-      weight: 813
+      weight: 815
     - name: Métricas de Podman
       url: opentelemetry/integrations/podman_metrics/
       identifier: otel_podman_metrics
       parent: otel_integrations
-      weight: 814
+      weight: 816
+    - name: Métricas de RabbitMQ
+      url: opentelemetry/integrations/rabbitmq_metrics/
+      identifier: otel_rabbitmq_metrics
+      parent: otel_integrations
+      weight: 817
+    - name: Métricas de Redis
+      url: opentelemetry/integrations/redis_metrics/
+      identifier: otel_redis_metrics
+      parent: otel_integrations
+      weight: 818
     - name: Runtime Metrics
       url: opentelemetry/integrations/runtime_metrics/
       identifier: otel_runtime_metrics
       parent: otel_integrations
-      weight: 815
+      weight: 819
     - name: Métricas de SQL Server
       url: opentelemetry/integrations/sqlserver_metrics/
       identifier: otel_sqlserver_metrics
       parent: otel_integrations
-      weight: 816
+      weight: 820
     - name: Métricas de traza
       url: opentelemetry/integrations/trace_metrics/
       identifier: otel_trace_metrics
       parent: otel_integrations
-      weight: 817
+      weight: 821
+    - name: Fleet Automation
+      url: opentelemetry/fleet_automation/
+      identifier: otel_fleet_automation
+      parent: opentelemetry_top_level
+      weight: 10
     - name: Solución de problemas
       url: opentelemetry/troubleshooting/
       identifier: otel_troubleshooting
       parent: opentelemetry_top_level
-      weight: 9
+      weight: 11
     - name: Guías y recursos
       url: /opentelemetry/guide
       identifier: otel_guides
       parent: opentelemetry_top_level
-      weight: 10
+      weight: 12
+    - name: Aplicación de demostración de OpenTelemetry
+      url: /opentelemetry/guide/otel_demo_to_datadog/
+      parent: otel_guides
+      weight: 1000
+      identifier: otel_guides_otel_demo_to_datadog
     - name: Generación de métricas de temporalidad delta
       url: /opentelemetry/guide/otlp_delta_temporality
       parent: otel_guides
       weight: 1001
       identifier: otel_guides_otlp_delta_temporality
-    - name: Visualizar histogramas como mapas de calor
-      url: /opentelemetry/guide/otlp_histogram_heatmaps
-      parent: otel_guides
-      weight: 1002
-      identifier: otel_guides_otlp_histogram_heatmaps
     - name: Instrumentar entornos de ejecución no compatibles
       url: /opentelemetry/guide/instrument_unsupported_runtimes
       parent: otel_guides
@@ -1032,16 +1165,21 @@ menu:
       parent: otel_guides_migration
       weight: 10033
       identifier: otel_guides_migration_operation_names
-    - name: Agent con colector DDOT
+    - name: Migrar al colector del Agent
       url: /opentelemetry/migrate/ddot_collector/
       parent: otel_guides_migration
       weight: 10034
       identifier: otel_guides_migration_ddot_collector
+    - name: Migre al DDOT Collector
+      url: /opentelemetry/migrate/upstream_to_ddot_collector/
+      parent: otel_guides_migration
+      weight: 10035
+      identifier: otel_guides_migration_upstream_to_ddot_collector
     - name: Referencia
       url: /opentelemetry/reference
       identifier: otel_reference
       parent: opentelemetry_top_level
-      weight: 11
+      weight: 13
     - name: Términos y conceptos
       url: /opentelemetry/reference/concepts
       identifier: otel_concepts
@@ -1554,116 +1692,191 @@ menu:
       identifier: bits_ai_agent_builder
       parent: bits_ai
       weight: 1
-    - name: Mejore los Agents mediante trazas
+    - name: Mejorar agentes mediante trazas
       url: actions/agents/improve_agents_with_traces/
       identifier: bits_ai_agent_builder_improve_with_traces
       parent: bits_ai_agent_builder
       weight: 101
-    - name: Bits Chat
-      url: bits_ai/bits_chat
-      identifier: bits_ai_bits_chat
+    - name: Bits Autonomous Operations
+      url: bits_ai/bits_autonomous_operations
+      identifier: bits_ai_autonomous_operations
       parent: bits_ai
       weight: 2
-    - name: Utilice Bits Chat
-      url: bits_ai/bits_chat/usage
-      identifier: bits_ai_bits_chat_usage
-      parent: bits_ai_bits_chat
-      weight: 201
-    - name: Bits Code
-      url: bits_ai/bits_code
-      parent: bits_ai
-      identifier: bits_ai_dev_agent
-      weight: 3
-    - name: Configuración
-      url: bits_ai/bits_code/setup
-      parent: bits_ai_dev_agent
-      identifier: bits_ai_dev_agent_setup
-      weight: 301
-    - name: Automatizaciones
-      url: bits_ai/bits_code/automations
-      parent: bits_ai_dev_agent
-      identifier: bits_ai_dev_agent_automations
-      weight: 302
-    - name: Canales de código en Slack
-      url: bits_ai/bits_code/slack_code_channels
-      parent: bits_ai_dev_agent
-      identifier: bits_ai_dev_agent_slack_code_channels
-      weight: 303
-    - name: Bits Data Analysis
-      url: bits_ai/bits_data_analysis
-      identifier: bits_data_analysis
-      parent: bits_ai
-      weight: 4
-    - name: Bits Database Optimization
-      url: database_monitoring/bits_database_optimization
-      identifier: bits_ai_database_optimization
-      parent: bits_ai
-      weight: 5
     - name: Bits Detection
       url: bits_ai/bits_detection
       identifier: bits_detection
-      parent: bits_ai
-      weight: 6
+      parent: bits_ai_autonomous_operations
+      weight: 201
     - name: Bits Investigation
       url: bits_ai/bits_investigation
       identifier: bits_ai_sre
-      parent: bits_ai
-      weight: 7
+      parent: bits_ai_autonomous_operations
+      weight: 202
     - name: Investigue problemas
       url: bits_ai/bits_investigation/investigate_issues
       identifier: bits_ai_sre_investigate_issues
       parent: bits_ai_sre
-      weight: 701
+      weight: 20201
     - name: Integrations y Settings
       url: bits_ai/bits_investigation/configure
       identifier: bits_ai_sre_configure
       parent: bits_ai_sre
-      weight: 702
+      weight: 20202
     - name: Fuentes de conocimiento
       url: bits_ai/bits_investigation/knowledge_sources
       identifier: bits_ai_sre_knowledge_sources
       parent: bits_ai_sre
-      weight: 703
+      weight: 20203
     - name: Chatear con Bits Investigation
       url: bits_ai/bits_investigation/chat_bits_investigation
       identifier: bits_ai_sre_chat
       parent: bits_ai_sre
-      weight: 704
+      weight: 20204
     - name: Mejore la precisión de Bits Investigation
       url: bits_ai/bits_investigation/improve_accuracy
       identifier: bits_ai_sre_improve_accuracy
       parent: bits_ai_sre
-      weight: 705
+      weight: 20205
     - name: "MCP, API, CLI"
       url: bits_ai/bits_investigation/mcp_api_cli
       identifier: bits_ai_sre_mcp_api_cli
       parent: bits_ai_sre
-      weight: 706
+      weight: 20206
+    - name: Bits Remediation
+      url: bits_ai/bits_remediation
+      identifier: bits_remediation
+      parent: bits_ai_autonomous_operations
+      weight: 203
+    - name: Acciones de Infrastructure
+      url: bits_ai/bits_remediation/infrastructure_actions
+      identifier: bits_remediation_infrastructure_actions
+      parent: bits_remediation
+      weight: 20301
+    - name: Bits Guardrails
+      url: bits_ai/bits_remediation/guardrails
+      identifier: bits_remediation_guardrails
+      parent: bits_remediation
+      weight: 20302
+    - name: Bits Chat
+      url: bits_ai/bits_chat
+      identifier: bits_ai_bits_chat
+      parent: bits_ai
+      weight: 3
+    - name: Utilice Bits Chat
+      url: bits_ai/bits_chat/usage
+      identifier: bits_ai_bits_chat_usage
+      parent: bits_ai_bits_chat
+      weight: 301
+    - name: Bits CLI
+      url: bits_ai/bits_chat/bits_cli
+      identifier: bits_ai_bits_chat_bits_cli
+      parent: bits_ai_bits_chat
+      weight: 302
+    - name: Bits Code
+      url: bits_ai/bits_code
+      parent: bits_ai
+      identifier: bits_ai_dev_agent
+      weight: 4
+    - name: Configuración
+      url: bits_ai/bits_code/setup
+      parent: bits_ai_dev_agent
+      identifier: bits_ai_dev_agent_setup
+      weight: 401
+    - name: Automatizaciones
+      url: bits_ai/bits_code/automations
+      parent: bits_ai_dev_agent
+      identifier: bits_ai_dev_agent_automations
+      weight: 402
+    - name: Canales de código en Slack
+      url: bits_ai/bits_code/slack_code_channels
+      parent: bits_ai_dev_agent
+      identifier: bits_ai_dev_agent_slack_code_channels
+      weight: 403
+    - name: Bits Data Analysis
+      url: bits_ai/bits_data_analysis
+      identifier: bits_data_analysis
+      parent: bits_ai
+      weight: 5
+    - name: Bits Database Optimization
+      url: database_monitoring/bits_database_optimization
+      identifier: bits_ai_database_optimization
+      parent: bits_ai
+      weight: 6
     - name: Bits Live Debugger
       url: tracing/live_debugger/bits-live-debugger
       identifier: bits_ai_live_debugger
       parent: bits_ai
+      weight: 7
+    - name: Bits Maintenance
+      url: bits_ai/bits_maintenance
+      identifier: bits_maintenance
+      parent: bits_ai
       weight: 8
+    - name: Configuración
+      url: bits_ai/bits_maintenance/setup
+      identifier: bits_maintenance_setup
+      parent: bits_maintenance
+      weight: 801
+    - name: Campañas y planes
+      url: bits_ai/bits_maintenance/campaigns_plans
+      identifier: bits_maintenance_campaigns_plans
+      parent: bits_maintenance
+      weight: 802
+    - name: Instrucciones de actualización y memorias
+      url: bits_ai/bits_maintenance/instructions_memories
+      identifier: bits_maintenance_instructions_memories
+      parent: bits_maintenance
+      weight: 803
     - name: Bits Release
       url: bits_release/
       identifier: bits_release
       parent: bits_ai
       weight: 9
-    - name: Bits Remediation
-      url: bits_ai/bits_remediation
-      identifier: bits_remediation
-      parent: bits_ai
-      weight: 10
     - name: Bits Security Analyst
       url: bits_ai/bits_security_analyst
       identifier: bits_ai_bits_security_analyst
+      parent: bits_ai
+      weight: 10
+    - name: Configuración
+      url: bits_ai/bits_security_analyst/configure
+      identifier: bits_security_analyst_configure
+      parent: bits_ai_bits_security_analyst
+      weight: 1001
+    - name: Investigar señales
+      url: bits_ai/bits_security_analyst/investigate_signals
+      identifier: bits_security_analyst_investigate_signals
+      parent: bits_ai_bits_security_analyst
+      weight: 1002
+    - name: Fuentes de conocimiento
+      url: bits_ai/bits_security_analyst/knowledge_sources
+      identifier: bits_security_analyst_knowledge_sources
+      parent: bits_ai_bits_security_analyst
+      weight: 1003
+    - name: Responder
+      url: bits_ai/bits_security_analyst/respond
+      identifier: bits_security_analyst_respond
+      parent: bits_ai_bits_security_analyst
+      weight: 1004
+    - name: API y MCP
+      url: bits_ai/bits_security_analyst/mcp_api
+      identifier: bits_security_analyst_mcp_api
+      parent: bits_ai_bits_security_analyst
+      weight: 1005
+    - name: Configuración de Bits AI
+      url: bits_ai/bits_settings
+      identifier: bits_ai_settings
       parent: bits_ai
       weight: 11
     - name: Biblioteca de habilidades
       url: bits_ai/skills_library
       identifier: bits_ai_skills_library
-      parent: bits_ai
-      weight: 12
+      parent: bits_ai_settings
+      weight: 1101
+    - name: Límites de crédito de IA
+      url: account_management/billing/ai_credit_limits/
+      identifier: bits_ai_settings_ai_credit_limits
+      parent: bits_ai_settings
+      weight: 1102
     - name: Dashboards
       url: dashboards/
       pre: dashboard
@@ -1856,11 +2069,21 @@ menu:
       parent: notebooks_advanced_analysis
       identifier: notebooks_advanced_analysis_getting_started
       weight: 101
+    - name: Formato Markdown
+      url: notebooks/notebooks_flavored_markdown/
+      parent: notebooks
+      identifier: notebooks_markdown
+      weight: 2
+    - name: Guía de API
+      url: notebooks/guide/notebooks_api/
+      parent: notebooks
+      identifier: notebooks_api
+      weight: 3
     - name: Guías
       url: notebooks/guide
       parent: notebooks
       identifier: notebooks_guide
-      weight: 2
+      weight: 4
     - name: DDSQL Editor
       url: ddsql_editor/
       pre: ddsql
@@ -1975,14 +2198,19 @@ menu:
       weight: 9
       parent: alerting
       identifier: monitor_settings
-    - name: Calidad de seguimiento
+    - name: Monitor Quality
       url: monitors/quality/
       weight: 10
       parent: alerting
       identifier: monitor_quality
+    - name: Monitores de referencia
+      url: monitors/baseline_monitors/
+      weight: 11
+      parent: alerting
+      identifier: monitor_baseline_monitors
     - name: Guías
       url: monitors/guide/
-      weight: 11
+      weight: 12
       parent: alerting
       identifier: alerting_guide
     - name: Service Level Objectives
@@ -2037,7 +2265,7 @@ menu:
       parent: metrics_custom_metrics
       identifier: metrics_modifiers
       weight: 101
-    - name: Ingesta de métricas históricas
+    - name: Historical Metrics Ingestion
       url: metrics/custom_metrics/historical_metrics/
       parent: metrics_custom_metrics
       identifier: metrics_historical_metrics
@@ -2077,7 +2305,7 @@ menu:
       parent: metrics_otel
       identifier: metrics_querying
       weight: 202
-    - name: Tipos de métricas
+    - name: Metrics Types
       url: metrics/types/
       parent: metrics_top_level
       identifier: metrics_types
@@ -2102,16 +2330,11 @@ menu:
       url: metrics/units/
       parent: metrics_explorer
       weight: 601
-    - name: Resumen
-      identifier: metrics_summary
-      url: metrics/summary/
+    - name: Catalog
+      identifier: metrics_catalog
+      url: metrics/catalog/
       parent: metrics_top_level
       weight: 7
-    - name: Volumen
-      identifier: metrics_volume
-      url: metrics/volume/
-      parent: metrics_top_level
-      weight: 8
     - name: Filtrado avanzado
       url: metrics/advanced-filtering/
       parent: metrics_top_level
@@ -2566,6 +2789,11 @@ menu:
       parent: change_tracking_change_types
       identifier: change_tracking_feature_flags
       weight: 101
+    - name: Investigue con cambios relevantes
+      url: change_tracking/investigate/
+      parent: change_tracking
+      identifier: change_tracking_investigate
+      weight: 3
     - name: Event Management
       url: events/
       pre: events
@@ -2632,7 +2860,7 @@ menu:
       identifier: string_builder_processor
       parent: overview
       weight: 210
-    - name: VRL Processor
+    - name: Procesador VRL
       url: events/pipelines_and_processors/vrl_processor
       identifier: vrl_processor
       parent: overview
@@ -2758,6 +2986,11 @@ menu:
       identifier: incident_ai
       parent: incident_investigate
       weight: 106
+    - name: Resúmenes y transcripciones de reuniones
+      url: incident_response/incident_management/investigate/meeting_summaries_and_transcripts
+      identifier: incident_meeting_summaries_transcripts
+      parent: incident_investigate
+      weight: 107
     - name: Configuración y ajustes
       url: incident_response/incident_management/setup_and_configuration
       parent: incidents
@@ -2934,21 +3167,31 @@ menu:
       identifier: oncall_notification_preferences_countries
       parent: oncall_notification_preferences
       weight: 1
+    - name: Analytics
+      url: incident_response/on-call/analytics/
+      parent: oncall
+      identifier: oncall_analytics
+      weight: 8
     - name: Integrations
       url: incident_response/on-call/integrations/
       parent: oncall
       identifier: oncall_integrations
-      weight: 8
+      weight: 9
     - name: ServiceNow
       url: incident_response/on-call/integrations/servicenow/
       parent: oncall_integrations
       identifier: oncall_integrations_servicenow
       weight: 801
+    - name: Jira
+      url: incident_response/on-call/integrations/jira/
+      parent: oncall_integrations
+      identifier: oncall_integrations_jira
+      weight: 802
     - name: Guías
       url: incident_response/on-call/guides/
       parent: oncall
       identifier: oncall_guides
-      weight: 9
+      weight: 10
     - name: Status Pages
       url: incident_response/status_pages/
       pre: status-page-wui
@@ -3044,7 +3287,7 @@ menu:
       identifier: agents
       parent: actions_heading
       weight: 20000
-    - name: Mejore los Agents mediante trazas
+    - name: Mejore los agentes mediante trazas
       url: actions/agents/improve_agents_with_traces/
       parent: agents
       identifier: agents_improve_with_traces
@@ -3285,51 +3528,61 @@ menu:
       parent: actions_connections
       identifier: private_actions_creds
       weight: 105
+    - name: Políticas de ejecución
+      url: actions/execution_policies/
+      parent: action_catalog
+      identifier: actions_execution_policies
+      weight: 2
     - name: Private Actions
       url: actions/private_actions/
       parent: action_catalog
       identifier: private_actions
-      weight: 2
+      weight: 3
     - name: Introducción
       url: actions/private_actions/getting_started/
       parent: private_actions
       identifier: private_actions_getting_started
-      weight: 201
+      weight: 301
     - name: Configure en el Datadog Agent
       url: actions/private_actions/set_up_agent_based/
       parent: private_actions
       identifier: private_actions_set_up_agent_based
-      weight: 202
+      weight: 302
     - name: Configure un runner independiente
       url: actions/private_actions/set_up_standalone/
       parent: private_actions
       identifier: private_actions_set_up_standalone
-      weight: 203
+      weight: 303
     - name: Inscripción y propiedad
       url: actions/private_actions/enroll_runner/
       parent: private_actions
       identifier: private_actions_enroll_runner
-      weight: 204
+      weight: 304
     - name: Autorizar Private Actions
       url: actions/private_actions/authorize_private_actions/
       parent: private_actions
       identifier: private_actions_authorize_private_actions
-      weight: 205
-    - name: Políticas de ejecución
-      url: actions/private_actions/execution_policies/
-      parent: private_actions
-      identifier: private_actions_execution_policies
-      weight: 206
+      weight: 305
     - name: Ejecute un script
       url: actions/private_actions/run_script/
       parent: private_actions
       identifier: private_actions_run_script
-      weight: 207
+      weight: 306
     - name: Referencia
       url: actions/private_actions/reference/
       parent: private_actions
       identifier: private_actions_reference
-      weight: 208
+      weight: 307
+    - name: Integrations
+      url: actions/integrations/
+      parent: action_catalog
+      identifier: actions_integrations
+      weight: 4
+    - name: Slack
+      url: actions/integrations/slack/
+      parent: actions_integrations
+      identifier: actions_integrations_slack
+      weight: 401
     - name: Cloudcraft
       url: datadog_cloudcraft/
       pre: cloudcraft
@@ -3346,7 +3599,7 @@ menu:
       parent: datadog_cloudcraft_overlays
       identifier: datadog_cloudcraft_overlays_infrastructure
       weight: 101
-    - name: Observabilidad
+    - name: Agent
       url: datadog_cloudcraft/overlays/observability/
       parent: datadog_cloudcraft_overlays
       identifier: datadog_cloudcraft_overlays_observability
@@ -3371,6 +3624,11 @@ menu:
       parent: datadog_cloudcraft_overlays
       identifier: datadog_cloudcraft_overlays_apm
       weight: 106
+    - name: Registros
+      url: datadog_cloudcraft/overlays/logs/
+      parent: datadog_cloudcraft_overlays
+      identifier: datadog_cloudcraft_overlays_logs
+      weight: 107
     - name: Resource Catalog
       url: infrastructure/resource_catalog/
       pre: resource-catalog
@@ -3429,13 +3687,18 @@ menu:
       identifier: eudm_setup_windows
       parent: eudm_setup
       weight: 2
+    - name: Command Center
+      url: infrastructure/end_user_device_monitoring/command_center/
+      identifier: eudm_command_center
+      parent: end_user_device_monitoring
+      weight: 2
     - name: Hosts
       url: infrastructure/hostmap/
       identifier: hosts
       parent: infrastructure_heading
       weight: 50000
       pre: host-map
-    - name: Lista de servidores
+    - name: Host List
       identifier: infrastructure_list
       url: infrastructure/list/
       parent: hosts
@@ -3476,11 +3739,21 @@ menu:
       parent: infrastructure_livecontainers_explorer
       identifier: infrastructure_livecontainers_resource_utilization
       weight: 10302
+    - name: Cargas de trabajo de inferencia
+      url: containers/monitoring/kubernetes_ai_inference
+      parent: infrastructure_livecontainers_explorer
+      identifier: infrastructure_livecontainers_inference_workloads
+      weight: 10303
     - name: Corrección
       url: containers/bits_ai_kubernetes_remediation
       parent: infrastructure_livecontainers_explorer
       identifier: infrastructure_livecontainers_remediation
       weight: 10304
+    - name: Acciones de Kubernetes
+      url: containers/monitoring/kubernetes_actions
+      parent: infrastructure_livecontainers_explorer
+      identifier: infrastructure_livecontainers_kubernetes_actions
+      weight: 10305
     - name: Explorador de Amazon ECS
       url: containers/monitoring/amazon_elastic_container_explorer
       parent: infrastructure_livecontainers
@@ -3751,6 +4024,11 @@ menu:
       identifier: containers_datadog_operator_crd_slo
       parent: containers_datadog_operator
       weight: 812
+    - name: CRD de DatadogBYOCCluster
+      url: containers/datadog_operator/crd_byoccluster
+      identifier: containers_datadog_operator_crd_byoccluster
+      parent: containers_datadog_operator
+      weight: 813
     - name: Solución de problemas
       url: containers/troubleshooting/
       parent: containers
@@ -3781,7 +4059,7 @@ menu:
       parent: containers_troubleshooting
       identifier: containers_troubleshooting_admission_controller
       weight: 905
-    - name: Recopilación de registros
+    - name: Log Collection
       url: containers/troubleshooting/log-collection
       parent: containers_troubleshooting
       identifier: containers_troubleshooting_log_collection
@@ -3828,71 +4106,76 @@ menu:
       parent: serverless_aws_lambda
       identifier: serverless_aws_lambda_managed_instances
       weight: 102
+    - name: MicroVMs
+      url: serverless/aws_lambda/lambda_microvm
+      parent: serverless_aws_lambda
+      identifier: serverless_aws_lambda_microvm
+      weight: 103
     - name: Durable Functions
       url: serverless/aws_lambda/durable_functions
       parent: serverless_aws_lambda
       identifier: serverless_aws_lambda_durable_functions
-      weight: 103
+      weight: 104
     - name: Métricas de Lambda
       url: serverless/aws_lambda/metrics
       parent: serverless_aws_lambda
       identifier: serverless_aws_lambda_metrics
-      weight: 104
+      weight: 105
     - name: Trazas distribuidas
       url: serverless/aws_lambda/distributed_tracing
       identifier: serverless_distributed_tracing
       parent: serverless_aws_lambda
-      weight: 105
-    - name: Recopilación de registros
+      weight: 106
+    - name: Log Collection
       url: serverless/aws_lambda/logs
       identifier: serverless_aws_lambda_logs
       parent: serverless_aws_lambda
-      weight: 106
+      weight: 107
     - name: Instrumentación remota
       url: serverless/aws_lambda/remote_instrumentation
       identifier: serverless_aws_lambda_remote_instrumentation
       parent: serverless_aws_lambda
-      weight: 107
+      weight: 108
     - name: Configuración avanzada
       url: serverless/aws_lambda/configuration
       parent: serverless_aws_lambda
       identifier: serverless_configuration
-      weight: 108
+      weight: 109
     - name: Continuous Profiler
       url: serverless/aws_lambda/profiling
       parent: serverless_aws_lambda
       identifier: serverless_aws_lambda_continuous_profiler
-      weight: 109
+      weight: 110
     - name: Protección de Functions
       url: /serverless/aws_lambda/securing_functions
       parent: serverless_aws_lambda
       identifier: serverless_aws_lambda_securing_functions
-      weight: 110
+      weight: 111
     - name: Seguimiento de despliegue
       url: serverless/aws_lambda/deployment_tracking
       parent: serverless_aws_lambda
       identifier: serverless_aws_lambda_deployment_tracking
-      weight: 111
+      weight: 112
     - name: OpenTelemetry
       url: serverless/aws_lambda/opentelemetry
       parent: serverless_aws_lambda
       identifier: serverless_aws_lambda_opentelemetry
-      weight: 112
+      weight: 113
     - name: Solución de problemas
       url: serverless/aws_lambda/troubleshooting
       parent: serverless_aws_lambda
       identifier: serverless_aws_lambda_troubleshooting
-      weight: 113
+      weight: 114
     - name: Lambda Web Adapter
       url: serverless/aws_lambda/lwa
       parent: serverless_aws_lambda
       identifier: serverless_aws_lambda_lwa
-      weight: 114
+      weight: 115
     - name: Cumplimiento de FIPS
       url: serverless/aws_lambda/fips-compliance
       parent: serverless_aws_lambda
       identifier: serverless_aws_lambda_fips_compliance
-      weight: 115
+      weight: 116
     - name: AWS Step Functions
       url: serverless/step_functions
       parent: serverless_aws
@@ -3968,7 +4251,7 @@ menu:
       parent: serverless_container_apps
       identifier: serverless_container_apps_manual
       weight: 1
-    - name: Managed OpenTelemetry Agent
+    - name: Agent de OpenTelemetry administrado
       url: serverless/azure_container_apps/otel_managed_agent
       parent: serverless_container_apps
       identifier: serverless_container_apps_otel_managed_agent
@@ -4018,7 +4301,7 @@ menu:
       parent: serverless_google
       weight: 301
       identifier: serverless_gcr_containers
-    - name: Jobs de Cloud Run (versión preliminar)
+    - name: Trabajos de Cloud Run
       url: serverless/google_cloud_run/jobs
       parent: serverless_google
       weight: 302
@@ -4079,6 +4362,11 @@ menu:
       parent: cnm_analytics
       identifier: cnm_analytics_tags_reference
       weight: 10401
+    - name: Captura de paquetes
+      url: network_monitoring/cloud_network_monitoring/packet_capture/
+      parent: cnm_analytics
+      identifier: cnm_analytics_packet_capture
+      weight: 10402
     - name: Network Map
       url: network_monitoring/cloud_network_monitoring/network_map/
       parent: cnm
@@ -4234,42 +4522,31 @@ menu:
       parent: network_path
       identifier: network_path_as_view
       weight: 505
+    - name: Pruebas bajo demanda
+      url: network_monitoring/network_path/on_demand_tests/
+      parent: network_path
+      identifier: network_path_on_demand_tests
+      weight: 506
     - name: Seguimientos
       url: monitors/types/network_path/
       parent: network_path
       identifier: network_path_monitor
-      weight: 506
+      weight: 507
     - name: Guías
       url: network_monitoring/network_path/guide
       parent: network_path
       identifier: network_path_guides
-      weight: 507
+      weight: 508
     - name: Términos y conceptos
       url: network_monitoring/network_path/glossary
       parent: network_path
       identifier: network_path_glossary
-      weight: 508
-    - name: Gestión de almacenamiento
-      url: /infrastructure/storage_management/
-      pre: file-wui
-      identifier: storage_management
-      parent: infrastructure_heading
-      weight: 90000
-    - name: Amazon S3
-      url: /infrastructure/storage_management/amazon_s3/
-      parent: storage_management
-      identifier: storage_management_amazon_s3
-      weight: 1
-    - name: Almacenamiento de Google Cloud
-      url: /infrastructure/storage_management/google_cloud_storage/
-      parent: storage_management
-      identifier: storage_management_google_cloud_storage
-      weight: 2
-    - name: Azure Blob Storage
-      url: /infrastructure/storage_management/azure_blob_storage/
-      parent: storage_management
-      identifier: storage_management_azure_blob_storage
-      weight: 3
+      weight: 509
+    - name: Mapa de L1 a L7
+      url: network_monitoring/l1_to_l7_map/
+      parent: nm_parent
+      identifier: nm_l1_l7_map
+      weight: 6
     - name: Cloud Cost
       url: cloud_cost_management/
       identifier: cloud_cost
@@ -4311,11 +4588,21 @@ menu:
       parent: cloud_cost_setup
       identifier: cloud_cost_oracle
       weight: 205
+    - name: Nebius Cloud
+      url: cloud_cost_management/setup/nebius/
+      parent: cloud_cost_setup
+      identifier: cloud_cost_nebius
+      weight: 206
+    - name: Alibaba Cloud
+      url: cloud_cost_management/setup/alibaba/
+      parent: cloud_cost_setup
+      identifier: cloud_cost_alibaba
+      weight: 207
     - name: Costos de SaaS e IA
       url: cloud_cost_management/setup/saas_costs/
       parent: cloud_cost_setup
       identifier: cloud_cost_saas_cost_integrations
-      weight: 206
+      weight: 208
     - name: Snowflake
       url: cloud_cost_management/setup/saas_costs/?tab=snowflake#configure-your-saas-accounts
       parent: cloud_cost_saas_cost_integrations
@@ -4336,8 +4623,8 @@ menu:
       parent: cloud_cost_saas_cost_integrations
       identifier: cloud_cost_saas_cost_integrations_anthropic
       weight: 104
-    - name: Cursor
-      url: cloud_cost_management/setup/saas_costs/?tab=cursor#configure-your-saas-accounts
+    - name: Grok Build
+      url: cloud_cost_management/setup/saas_costs/?tab=grokbuild#configure-your-saas-accounts
       parent: cloud_cost_saas_cost_integrations
       identifier: cloud_cost_saas_cost_integrations_cursor
       weight: 105
@@ -4380,7 +4667,12 @@ menu:
       url: cloud_cost_management/setup/custom
       parent: cloud_cost_setup
       identifier: cloud_cost_custom
-      weight: 207
+      weight: 209
+    - name: Agent en modo solo Cloud Cost
+      url: cloud_cost_management/setup/agent_cloud_cost_only_mode/
+      parent: cloud_cost_setup
+      identifier: cloud_cost_agent_cloud_cost_only_mode
+      weight: 210
     - name: Etiquetas
       url: cloud_cost_management/tags
       parent: cloud_cost
@@ -4491,6 +4783,11 @@ menu:
       parent: cloud_cost_planning
       identifier: cloud_cost_planning_commitment_programs
       weight: 803
+    - name: Resultados
+      url: cloud_cost_management/planning/outcomes
+      parent: cloud_cost_planning
+      identifier: cloud_cost_planning_outcomes
+      weight: 804
     - name: Cambios en los costos
       url: cloud_cost_management/cost_changes
       parent: cloud_cost
@@ -4798,7 +5095,7 @@ menu:
       identifier: tracing_connect_logs
       weight: 502
     - name: Correlacionar RUM y trazas
-      url: /tracing/other_telemetry/rum
+      url: /real_user_monitoring/enrich_rum_data/track_frontend_to_backend_traces/
       parent: tracing_other_telemetry
       identifier: tracing_connect_rum
       weight: 503
@@ -4857,7 +5154,7 @@ menu:
       parent: tracing
       identifier: apm_recommendations
       weight: 7
-    - name: Origen del código para tramos
+    - name: Code Origin para tramos
       url: tracing/code_origin
       parent: tracing
       identifier: tracing_code_origin
@@ -5077,6 +5374,11 @@ menu:
       identifier: tracing_troubleshooting_go_instrumentation
       parent: tracing_troubleshooting
       weight: 1411
+    - name: BYOC for APM
+      url: byoc-apm/
+      parent: byoc
+      identifier: byoc_apm
+      weight: 2
     - name: Continuous Profiler
       url: profiler/
       pre: profiling-1
@@ -5158,11 +5460,6 @@ menu:
       parent: profiler_troubleshooting
       identifier: profiler_troubleshooting_php
       weight: 707
-    - name: C/C++/Rust
-      url: profiler/profiler_troubleshooting/ddprof/
-      parent: profiler_troubleshooting
-      identifier: profiler_troubleshooting_linux
-      weight: 708
     - name: Guías
       url: profiler/guide/
       parent: profiler
@@ -5239,16 +5536,21 @@ menu:
       parent: dbm_setup_postgres
       identifier: dbm_postgres_heroku
       weight: 10309
+    - name: Databricks Lakebase
+      url: database_monitoring/setup_postgres/lakebase
+      parent: dbm_setup_postgres
+      identifier: dbm_postgres_lakebase
+      weight: 10310
     - name: Configuración avanzada
       url: database_monitoring/setup_postgres/advanced_configuration
       parent: dbm_setup_postgres
       identifier: dbm_postgres_advanced_configuration
-      weight: 10310
+      weight: 10311
     - name: Solución de problemas
       url: database_monitoring/setup_postgres/troubleshooting/
       parent: dbm_setup_postgres
       identifier: dbm_troubleshooting_postgres
-      weight: 10311
+      weight: 10312
     - name: MySQL
       url: database_monitoring/setup_mysql/
       parent: dbm_setup
@@ -5414,26 +5716,36 @@ menu:
       parent: dbm_setup_clickhouse
       identifier: dbm_setup_clickhouse_cloud
       weight: 10902
+    - name: IBM Db2
+      url: database_monitoring/setup_db2/
+      parent: dbm_setup
+      identifier: dbm_setup_db2
+      weight: 110
+    - name: Autohospedado
+      url: database_monitoring/setup_db2/selfhosted
+      parent: dbm_setup_db2
+      identifier: dbm_setup_db2_selfhosted
+      weight: 11001
     - name: Amazon DocumentDB
       url: database_monitoring/setup_documentdb/
       parent: dbm_setup
       identifier: dbm_setup_documentdb
-      weight: 110
+      weight: 111
     - name: Amazon DocumentDB
       url: database_monitoring/setup_documentdb/amazon_documentdb
       parent: dbm_setup_documentdb
       identifier: dbm_setup_documentdb_amazon_documentdb
-      weight: 11001
+      weight: 11101
     - name: Solución de problemas
       url: database_monitoring/setup_documentdb/troubleshooting
       parent: dbm_setup_documentdb
       identifier: dbm_troubleshooting_documentdb
-      weight: 11002
+      weight: 11102
     - name: Aprovisionar el Agent con Terraform
       url: database_monitoring/setup_agent_terraform/
       parent: dbm_setup
       identifier: dbm_setup_agent_terraform
-      weight: 111
+      weight: 112
     - name: Datos recopilados
       url: database_monitoring/data_collected
       parent: dbm
@@ -5494,21 +5806,21 @@ menu:
       parent: dbm
       identifier: dbm_workbench
       weight: 7
-    - name: Revisiones de PR de Database Monitoring
-      url: database_monitoring/pr_reviews/
+    - name: Role Observability
+      url: database_monitoring/database_monitoring_role_observability/
       parent: dbm
-      identifier: dbm_pr_reviews
-      weight: 8
+      identifier: dbm_role_observability
+      weight: 9
     - name: Solución de problemas
       url: database_monitoring/troubleshooting/
       parent: dbm
       identifier: dbm_troubleshooting
-      weight: 9
+      weight: 10
     - name: Guías
       url: database_monitoring/guide/
       parent: dbm
       identifier: dbm_guides
-      weight: 10
+      weight: 11
     - name: Data Streams Monitoring
       url: data_streams/
       pre: datastreams-monitoring
@@ -5535,11 +5847,6 @@ menu:
       identifier: data_streams_kafka_monitors_and_automation
       parent: data_streams_kafka
       weight: 3
-    - name: Seguimiento de esquemas
-      url: data_streams/schema_tracking
-      identifier: data_streams_schema_tracking
-      parent: data_streams
-      weight: 3
     - name: Colas de mensajes fallidos (Dead Letter Queues)
       url: data_streams/dead_letter_queues
       identifier: data_streams_dead_letter_queues
@@ -5562,6 +5869,11 @@ menu:
       identifier: data_catalog
       parent: data_observability_heading
       weight: 65000
+    - name: "Productos de datos, dominios y glosario"
+      url: data_observability/data_products
+      identifier: data_products
+      parent: data_catalog
+      weight: 1
     - name: Linaje
       url: data_observability/lineage
       pre: data-observability-wui
@@ -5609,6 +5921,11 @@ menu:
       identifier: data_obs_fabric_warehouse
       parent: data_warehouses
       weight: 6000000
+    - name: Azure Synapse
+      url: data_observability/quality_monitoring/data_warehouses/azure_synapse
+      identifier: data_obs_azure_synapse
+      parent: data_warehouses
+      weight: 7000000
     - name: Lagos de datos
       url: data_observability/quality_monitoring/data_lakes
       identifier: data_lakes
@@ -5689,11 +6006,16 @@ menu:
       identifier: business_intelligence_integrations_powerbi
       parent: business_intelligence_integrations
       weight: 4000000
+    - name: Seguimientos
+      url: monitors/types/data_observability/
+      identifier: quality_monitoring_monitors
+      parent: quality_monitoring
+      weight: 350000
     - name: Guías
       url: data_observability/quality_monitoring/guides
       identifier: quality_monitoring_guides
       parent: quality_monitoring
-      weight: 300000
+      weight: 400000
     - name: Jobs Monitoring
       url: data_observability/jobs_monitoring/
       pre: data-jobs-monitoring
@@ -5766,11 +6088,21 @@ menu:
       identifier: jobs_monitoring_azure_data_factory
       parent: data_jobs
       weight: 660000
+    - name: Fivetran
+      url: integrations/fivetran/#job-monitoring
+      identifier: jobs_monitoring_fivetran
+      parent: data_jobs
+      weight: 670000
     - name: Trabajos personalizados (OpenLineage)
       url: data_observability/jobs_monitoring/openlineage
       identifier: openlineage_integrations
       parent: data_jobs
       weight: 700000
+    - name: Seguimientos
+      url: monitors/types/data_observability/
+      identifier: data_jobs_monitors
+      parent: data_jobs
+      weight: 800000
     - name: Datadog Agent para el proxy de OpenLineage
       url: data_observability/jobs_monitoring/openlineage/datadog_agent_for_openlineage
       identifier: openlineage_datadog_agent_for_openlineage
@@ -5828,26 +6160,6 @@ menu:
       parent: llm_obs_instrumentation
       identifier: llm_obs_instrumentation_otel
       weight: 304
-    - name: Instrumentación agéntica
-      url: llm_observability/instrument/agentic/
-      parent: llm_obs_instrumentation
-      identifier: llm_obs_instrumentation_agentic
-      weight: 305
-    - name: Python
-      url: llm_observability/instrument/agentic/python
-      parent: llm_obs_instrumentation_agentic
-      identifier: llm_obs_instrumentation_agentic_python
-      weight: 30501
-    - name: Node.js
-      url: llm_observability/instrument/agentic/nodejs
-      parent: llm_obs_instrumentation_agentic
-      identifier: llm_obs_instrumentation_agentic_nodejs
-      weight: 30502
-    - name: Java
-      url: llm_observability/instrument/agentic/java
-      parent: llm_obs_instrumentation_agentic
-      identifier: llm_obs_instrumentation_agentic_java
-      weight: 30503
     - name: Correlacionar con APM
       url: llm_observability/instrument/agent_observability_and_apm
       parent: llm_obs_instrumentation
@@ -5858,7 +6170,7 @@ menu:
       parent: llm_obs_instrumentation
       identifier: llm_obs_prompt_tracking
       weight: 311
-    - name: Seguimiento de Agent
+    - name: Seguimiento de agentes
       url: llm_observability/instrument/agent_tracking
       parent: llm_obs_instrumentation
       identifier: llm_obs_agent_tracking
@@ -5903,41 +6215,56 @@ menu:
       parent: llm_obs_monitoring
       identifier: llm_obs_evaluations
       weight: 406
+    - name: Proporcionado por Datadog
+      url: llm_observability/investigate/evaluations/evaluators_provided_by_datadog
+      parent: llm_obs_evaluations
+      identifier: llm_obs_evaluators_provided_by_datadog
+      weight: 40500
     - name: LLM-as-a-Judge personalizado
       url: llm_observability/investigate/evaluations/llm_as_a_judge_evaluations
       parent: llm_obs_evaluations
       identifier: llm_obs_custom_llm_as_a_judge_evaluations
       weight: 40501
+    - name: Proveedores de LLM
+      url: llm_observability/investigate/evaluations/llm_providers
+      parent: llm_obs_evaluations
+      identifier: llm_obs_llm_providers
+      weight: 40502
+    - name: Evaluadores de código
+      url: llm_observability/investigate/evaluations/code_evaluations
+      parent: llm_obs_evaluations
+      identifier: llm_obs_code_evaluations
+      weight: 40503
     - name: Discrepancia de idioma
       url: llm_observability/investigate/evaluations/language_mismatch
       parent: llm_obs_evaluations
       identifier: llm_obs_language_mismatch
-      weight: 40502
+      weight: 40504
     - name: Sensitive Data Scanner
       url: llm_observability/investigate/evaluations/managed_evaluations/security_and_safety_evaluations
       parent: llm_obs_evaluations
       identifier: llm_obs_sensitive_data_scanner
-      weight: 40503
+      weight: 40505
     - name: Comentarios de usuarios finales
       url: llm_observability/investigate/evaluations/end_user_feedback
       parent: llm_obs_evaluations
       identifier: llm_obs_end_user_feedback
-      weight: 40504
+      weight: 40506
     - name: Evaluaciones externas
       url: llm_observability/investigate/evaluations/external_evaluations
       parent: llm_obs_evaluations
       identifier: llm_obs_external_evaluations
-      weight: 40505
+      weight: 40507
     - name: Guía para desarrolladores de evaluadores
       url: llm_observability/investigate/evaluations/evaluation_developer_guide
       parent: llm_obs_evaluations
       identifier: llm_obs_evaluation_developer_guide
-      weight: 40506
+      weight: 40508
     - name: Compatibilidad
       url: llm_observability/investigate/evaluations/compatibility
       parent: llm_obs_evaluations
       identifier: llm_obs_evaluation_compatibility
-      weight: 40507
+      weight: 40509
     - name: Colas de anotación
       url: llm_observability/investigate/annotation_queues
       parent: llm_obs_monitoring
@@ -5993,11 +6320,6 @@ menu:
       parent: llm_obs_configure
       identifier: llm_obs_monitoring_automation_rules
       weight: 603
-    - name: AI Gateway
-      url: llm_observability/configure/ai_gateway
-      parent: llm_obs_configure
-      identifier: llm_obs_ai_gateway
-      weight: 604
     - name: Gobernanza de datos
       url: llm_observability/data_governance
       parent: llm_obs
@@ -6013,11 +6335,16 @@ menu:
       parent: llm_obs
       identifier: llm_obs_lapdog
       weight: 8
+    - name: Servidores de MCP
+      url: llm_observability/mcp_server_observability
+      parent: llm_obs
+      identifier: llm_obs_mcp_server_observability
+      weight: 9
     - name: Guías
       url: llm_observability/guide/
       parent: llm_obs
       identifier: llm_obs_guide
-      weight: 9
+      weight: 10
     - name: Seguimiento de GPU
       url: gpu_monitoring/
       pre: gpu-monitoring-wui
@@ -6029,6 +6356,16 @@ menu:
       parent: gpu_monitoring
       identifier: gpu_monitoring_setup
       weight: 1
+    - name: Asignación dinámica de recursos
+      url: gpu_monitoring/dra/
+      parent: gpu_monitoring_setup
+      identifier: gpu_monitoring_dra
+      weight: 101
+    - name: GPU AMD
+      url: gpu_monitoring/amd/
+      parent: gpu_monitoring_setup
+      identifier: gpu_monitoring_amd
+      weight: 102
     - name: Resumen
       url: gpu_monitoring/summary/
       parent: gpu_monitoring
@@ -6054,11 +6391,21 @@ menu:
       parent: gpu_monitoring
       identifier: gpu_monitoring_inference
       weight: 6
-    - name: Continuous Tracing
+    - name: Benchmarks
+      url: gpu_monitoring/benchmarks/
+      parent: gpu_monitoring
+      identifier: gpu_monitoring_benchmarks
+      weight: 7
+    - name: Rastreo continuo
       url: gpu_monitoring/tracing/
       parent: gpu_monitoring
       identifier: gpu_monitoring_tracing
-      weight: 7
+      weight: 8
+    - name: Herramientas MCP
+      url: gpu_monitoring/mcp_tools/
+      parent: gpu_monitoring
+      identifier: gpu_monitoring_mcp_tools
+      weight: 9
     - name: Agent Console
       url: ai_agents_console/
       pre: llm-observability
@@ -6070,6 +6417,67 @@ menu:
       parent: ai_agents_console
       identifier: ai_agents_console_setup
       weight: 1
+    - name: AI Gateway
+      url: ai_gateway/
+      pre: llm-observability
+      identifier: ai_gateway
+      parent: ai_observability_heading
+      weight: 40000
+    - name: Comience
+      url: ai_gateway/getting_started/
+      parent: ai_gateway
+      identifier: ai_gateway_getting_started
+      weight: 1
+    - name: Conectar proveedores
+      url: ai_gateway/providers/
+      parent: ai_gateway
+      identifier: ai_gateway_providers
+      weight: 2
+    - name: Enviar solicitudes
+      url: ai_gateway/requests/
+      parent: ai_gateway
+      identifier: ai_gateway_requests
+      weight: 3
+    - name: Conectar aplicaciones
+      url: ai_gateway/applications/
+      parent: ai_gateway
+      identifier: ai_gateway_applications
+      weight: 4
+    - name: Enrutar solicitudes
+      url: ai_gateway/routing/
+      parent: ai_gateway
+      identifier: ai_gateway_routing
+      weight: 5
+    - name: Controlar el acceso al modelo
+      url: ai_gateway/access_control/
+      parent: ai_gateway
+      identifier: ai_gateway_access_control
+      weight: 6
+    - name: Controlar el gasto y el uso
+      url: ai_gateway/spend_controls/
+      parent: ai_gateway
+      identifier: ai_gateway_spend_controls
+      weight: 7
+    - name: Security y captura de datos
+      url: ai_gateway/security/
+      parent: ai_gateway
+      identifier: ai_gateway_security
+      weight: 8
+    - name: Observar la actividad de AI Gateway
+      url: ai_gateway/observability/
+      parent: ai_gateway
+      identifier: ai_gateway_observability
+      weight: 9
+    - name: Mejores prácticas
+      url: ai_gateway/best_practices/
+      parent: ai_gateway
+      identifier: ai_gateway_best_practices
+      weight: 10
+    - name: Solución de problemas
+      url: ai_gateway/troubleshooting/
+      parent: ai_gateway
+      identifier: ai_gateway_troubleshooting
+      weight: 11
     - name: Optimización de CI/CD
       url: cicd/
       pre: ci
@@ -6077,320 +6485,320 @@ menu:
       parent: software_delivery_heading
       weight: 5000
     - name: CI Visibility
-      url: continuous_integration/
+      url: cicd/ci_visibility/
       parent: cicd
       identifier: cicd_ci_visibility
       weight: 1
-    - name: Configuración del pipeline de CI
-      url: continuous_integration/pipelines/
-      parent: cicd
-      identifier: cicd_pipeline_setup
-      weight: 2
     - name: AWS CodePipeline
-      url: continuous_integration/pipelines/awscodepipeline/
-      parent: cicd_pipeline_setup
+      url: cicd/ci_visibility/awscodepipeline/
+      parent: cicd_ci_visibility
       identifier: cicd_pipeline_awscodepipeline
       weight: 101
     - name: Azure Pipelines
-      url: continuous_integration/pipelines/azure/
-      parent: cicd_pipeline_setup
+      url: cicd/ci_visibility/azure/
+      parent: cicd_ci_visibility
       identifier: cicd_pipeline_azure
       weight: 102
     - name: Buildkite
-      url: continuous_integration/pipelines/buildkite/
-      parent: cicd_pipeline_setup
+      url: cicd/ci_visibility/buildkite/
+      parent: cicd_ci_visibility
       identifier: cicd_pipeline_buildkite
       weight: 103
     - name: CircleCI
-      url: continuous_integration/pipelines/circleci/
-      parent: cicd_pipeline_setup
+      url: cicd/ci_visibility/circleci/
+      parent: cicd_ci_visibility
       identifier: cicd_pipeline_circleci
       weight: 104
     - name: Codefresh
-      url: continuous_integration/pipelines/codefresh/
-      parent: cicd_pipeline_setup
+      url: cicd/ci_visibility/codefresh/
+      parent: cicd_ci_visibility
       identifier: cicd_pipeline_codefresh
       weight: 105
     - name: GitHub Actions
-      url: continuous_integration/pipelines/github/
-      parent: cicd_pipeline_setup
+      url: cicd/ci_visibility/github/
+      parent: cicd_ci_visibility
       identifier: cicd_pipeline_github
       weight: 106
     - name: GitLab
-      url: continuous_integration/pipelines/gitlab/
-      parent: cicd_pipeline_setup
+      url: cicd/ci_visibility/gitlab/
+      parent: cicd_ci_visibility
       identifier: cicd_pipeline_gitlab
       weight: 107
     - name: Jenkins
-      url: continuous_integration/pipelines/jenkins/
-      parent: cicd_pipeline_setup
+      url: cicd/ci_visibility/jenkins/
+      parent: cicd_ci_visibility
       identifier: cicd_pipeline_jenkins
       weight: 108
     - name: TeamCity
-      url: continuous_integration/pipelines/teamcity/
-      parent: cicd_pipeline_setup
+      url: cicd/ci_visibility/teamcity/
+      parent: cicd_ci_visibility
       identifier: cicd_pipeline_teamcity
       weight: 109
     - name: Otros proveedores de CI
-      url: continuous_integration/pipelines/custom/
-      parent: cicd_pipeline_setup
+      url: cicd/ci_visibility/custom/
+      parent: cicd_ci_visibility
       identifier: cicd_pipeline_custom
       weight: 110
     - name: Comandos personalizados
-      url: continuous_integration/pipelines/custom_commands/
-      parent: cicd_pipeline_setup
+      url: cicd/ci_visibility/custom_commands/
+      parent: cicd_ci_visibility
       identifier: cicd_pipeline_custom_commands
       weight: 112
     - name: Etiquetas y medidas personalizadas
-      url: continuous_integration/pipelines/custom_tags_and_measures/
-      parent: cicd_pipeline_setup
+      url: cicd/ci_visibility/custom_tags_and_measures/
+      parent: cicd_ci_visibility
       identifier: cicd_pipeline_custom_tags_and_measures
       weight: 113
     - name: Test Optimization
-      url: tests/
+      url: cicd/test_optimization/
       parent: cicd
       identifier: cicd_test_optimization
       weight: 3
-    - name: Configuración del conjunto de pruebas
-      url: tests/setup/
-      parent: cicd
+    - name: Configuración de idioma
+      url: cicd/test_optimization/setup/
+      parent: cicd_test_optimization
       identifier: cicd_test_setup
-      weight: 4
+      weight: 200
     - name: .NET
-      url: tests/setup/dotnet/
+      url: cicd/test_optimization/setup/dotnet/
       parent: cicd_test_setup
       identifier: cicd_test_setup_dotnet
       weight: 201
     - name: Go
-      url: tests/setup/go/
+      url: cicd/test_optimization/setup/go/
       parent: cicd_test_setup
       identifier: cicd_test_setup_go
       weight: 202
     - name: Java y lenguajes de JVM
-      url: tests/setup/java/
+      url: cicd/test_optimization/setup/java/
       parent: cicd_test_setup
       identifier: cicd_test_setup_java
       weight: 203
     - name: JavaScript y TypeScript
-      url: tests/setup/javascript/
+      url: cicd/test_optimization/setup/javascript/
       parent: cicd_test_setup
       identifier: cicd_test_setup_javascript
       weight: 204
     - name: Python
-      url: tests/setup/python/
+      url: cicd/test_optimization/setup/python/
       parent: cicd_test_setup
       identifier: cicd_test_setup_python
       weight: 205
     - name: Ruby
-      url: tests/setup/ruby/
+      url: cicd/test_optimization/setup/ruby/
       parent: cicd_test_setup
       identifier: cicd_test_setup_ruby
       weight: 206
     - name: Swift
-      url: tests/setup/swift/
+      url: cicd/test_optimization/setup/swift/
       parent: cicd_test_setup
       identifier: cicd_test_setup_swift
       weight: 207
     - name: Cargas de informes de JUnit
-      url: tests/setup/junit_xml/
+      url: cicd/test_optimization/setup/junit_xml/
       parent: cicd_test_setup
       identifier: cicd_test_setup_junit_xml
       weight: 208
     - name: Bazel
-      url: tests/setup/bazel/
+      url: cicd/test_optimization/setup/bazel/
       parent: cicd_test_setup
       identifier: cicd_test_setup_bazel
       weight: 209
     - name: Reglas de Bazel para pruebas de Go
-      url: tests/setup/bazel/go/
+      url: cicd/test_optimization/setup/bazel/go/
       parent: cicd_test_setup_bazel
       identifier: cicd_test_setup_bazel_go
       weight: 20901
     - name: Reglas de Bazel para pruebas de Java
-      url: tests/setup/bazel/java/
+      url: cicd/test_optimization/setup/bazel/java/
       parent: cicd_test_setup_bazel
       identifier: cicd_test_setup_bazel_java
       weight: 20902
     - name: Reglas de Bazel para pruebas de Python
-      url: tests/setup/bazel/python/
+      url: cicd/test_optimization/setup/bazel/python/
       parent: cicd_test_setup_bazel
       identifier: cicd_test_setup_bazel_python
       weight: 20903
     - name: Configuración de red
-      url: tests/network/
-      parent: cicd_test_setup
+      url: cicd/test_optimization/network/
+      parent: cicd_test_optimization
       identifier: cicd_test_setup_network
       weight: 210
     - name: Pruebas en containers
-      url: tests/containers/
-      parent: cicd_test_setup
+      url: cicd/test_optimization/containers/
+      parent: cicd_test_optimization
       identifier: cicd_test_setup_containers
       weight: 211
     - name: Correlacione sus registros y pruebas
-      url: tests/correlate_logs_and_tests/
-      parent: cicd_test_setup
+      url: cicd/test_optimization/correlate_logs_and_tests/
+      parent: cicd_test_optimization
       identifier: cicd_test_setup_correlate_logs
       weight: 212
     - name: Pruebas de navegador con RUM
-      url: tests/browser_tests/
-      parent: cicd_test_setup
+      url: cicd/test_optimization/browser_tests/
+      parent: cicd_test_optimization
       identifier: cicd_test_setup_browser_tests
       weight: 213
     - name: Pruebas de Swift con RUM
-      url: tests/swift_tests/
-      parent: cicd_test_setup
+      url: cicd/test_optimization/swift_tests/
+      parent: cicd_test_optimization
       identifier: cicd_test_setup_swift_tests
       weight: 214
     - name: Explorador
-      url: continuous_integration/explorer/
+      url: cicd/explorer/
       parent: cicd
       identifier: cicd_explorer
       weight: 6
     - name: Sintaxis de búsqueda
-      url: continuous_integration/explorer/search_syntax/
+      url: cicd/explorer/search_syntax/
       parent: cicd_explorer
       identifier: cicd_explorer_search_syntax
       weight: 401
     - name: Buscar ejecuciones de Pipelines
-      url: continuous_integration/explorer/facets/
+      url: cicd/explorer/facets/
       parent: cicd_explorer
       identifier: cicd_explorer_facets
       weight: 402
     - name: Exportar
-      url: continuous_integration/explorer/export/
+      url: cicd/explorer/export/
       parent: cicd_explorer
       identifier: cicd_explorer_export
       weight: 403
     - name: Saved Views
-      url: continuous_integration/explorer/saved_views/
+      url: cicd/explorer/saved_views/
       parent: cicd_explorer
       identifier: cicd_explorer_saved_views
       weight: 404
     - name: Buscar y administrar
-      url: continuous_integration/search/
+      url: cicd/explorer/search_and_manage/
       parent: cicd_explorer
       identifier: cicd_explorer_search_and_manage
       weight: 405
-    - name: Gestión de pruebas inestables
-      url: tests/flaky_management/
-      parent: cicd
-      identifier: cicd_flaky_management
-      weight: 7
-    - name: Trabajar con pruebas inestables
-      url: tests/flaky_tests/
-      parent: cicd_flaky_management
-      identifier: cicd_flaky_management_working_with
-      weight: 501
     - name: Características
       url: cicd/features/
       parent: cicd
       identifier: cicd_features
       weight: 8
-    - name: Reintentos automáticos de trabajos
-      url: continuous_integration/pipelines/automatic_retries/
-      parent: cicd_features
-      identifier: cicd_features_automatic_job_retries
-      weight: 600
-    - name: Detección temprana de inestabilidad
-      url: tests/flaky_tests/early_flake_detection/
-      parent: cicd_features
-      identifier: cicd_features_early_flake_detection
-      weight: 601
     - name: Auto Test Retries
-      url: tests/flaky_tests/auto_test_retries/
+      url: cicd/features/auto_test_retries/
       parent: cicd_features
       identifier: cicd_features_auto_test_retries
+      weight: 600
+    - name: Reintentos automáticos de trabajos
+      url: cicd/features/automatic_job_retries/
+      parent: cicd_features
+      identifier: cicd_features_automatic_job_retries
+      weight: 601
+    - name: Flujos de trabajo de desarrollador
+      url: cicd/features/developer_workflows/
+      parent: cicd_features
+      identifier: cicd_features_developer_workflows
       weight: 602
+    - name: Detección temprana de inestabilidad
+      url: cicd/features/early_flake_detection/
+      parent: cicd_features
+      identifier: cicd_features_early_flake_detection
+      weight: 603
+    - name: Gestión de pruebas inestables
+      url: cicd/features/flaky_management/
+      parent: cicd_features
+      identifier: cicd_flaky_management
+      weight: 604
+    - name: Trabajar con pruebas inestables
+      url: cicd/features/flaky_tests/
+      parent: cicd_flaky_management
+      identifier: cicd_flaky_management_working_with
+      weight: 501
+    - name: Anotaciones de código
+      url: cicd/features/flaky_management/code_annotations/
+      parent: cicd_flaky_management
+      identifier: cicd_flaky_management_code_annotations
+      weight: 502
     - name: Test Impact Analysis
-      url: tests/test_impact_analysis/
+      url: cicd/features/test_impact_analysis/
       parent: cicd_features
       identifier: cicd_features_tia
-      weight: 603
+      weight: 605
     - name: Cómo funciona
-      url: tests/test_impact_analysis/how_it_works/
+      url: cicd/features/test_impact_analysis/how_it_works/
       parent: cicd_features_tia
       identifier: cicd_features_tia_how_it_works
       weight: 60301
     - name: Solución de problemas
-      url: tests/test_impact_analysis/troubleshooting/
+      url: cicd/features/test_impact_analysis/troubleshooting/
       parent: cicd_features_tia
       identifier: cicd_features_tia_troubleshooting
       weight: 60302
     - name: Configuración
-      url: tests/test_impact_analysis/setup/
+      url: cicd/features/test_impact_analysis/setup/
       parent: cicd_features_tia
       identifier: cicd_features_tia_setup
       weight: 60303
     - name: .NET
-      url: tests/test_impact_analysis/setup/dotnet/
+      url: cicd/features/test_impact_analysis/setup/dotnet/
       parent: cicd_features_tia_setup
       identifier: cicd_features_tia_setup_dotnet
       weight: 6030301
     - name: JavaScript y TypeScript
-      url: tests/test_impact_analysis/setup/javascript/
+      url: cicd/features/test_impact_analysis/setup/javascript/
       parent: cicd_features_tia_setup
       identifier: cicd_features_tia_setup_javascript
       weight: 6030302
     - name: Python
-      url: tests/test_impact_analysis/setup/python/
+      url: cicd/features/test_impact_analysis/setup/python/
       parent: cicd_features_tia_setup
       identifier: cicd_features_tia_setup_python
       weight: 6030303
     - name: Swift
-      url: tests/test_impact_analysis/setup/swift/
+      url: cicd/features/test_impact_analysis/setup/swift/
       parent: cicd_features_tia_setup
       identifier: cicd_features_tia_setup_swift
       weight: 6030304
     - name: Java
-      url: tests/test_impact_analysis/setup/java/
+      url: cicd/features/test_impact_analysis/setup/java/
       parent: cicd_features_tia_setup
       identifier: cicd_features_tia_setup_java
       weight: 6030305
     - name: Ruby
-      url: tests/test_impact_analysis/setup/ruby/
+      url: cicd/features/test_impact_analysis/setup/ruby/
       parent: cicd_features_tia_setup
       identifier: cicd_features_tia_setup_ruby
       weight: 6030306
     - name: Go
-      url: tests/test_impact_analysis/setup/go/
+      url: cicd/features/test_impact_analysis/setup/go/
       parent: cicd_features_tia_setup
       identifier: cicd_features_tia_setup_go
       weight: 6030307
     - name: Paralelización de pruebas
-      url: tests/test_parallelization/
+      url: cicd/features/test_parallelization/
       parent: cicd_features
       identifier: cicd_features_parallelization
-      weight: 604
+      weight: 606
     - name: Configuración
-      url: tests/test_parallelization/setup/
+      url: cicd/features/test_parallelization/setup/
       parent: cicd_features_parallelization
       identifier: cicd_features_parallelization_setup
       weight: 60401
     - name: Configuración
-      url: tests/test_parallelization/configuration/
+      url: cicd/features/test_parallelization/configuration/
       parent: cicd_features_parallelization
       identifier: cicd_features_parallelization_configuration
       weight: 60402
     - name: Mejores prácticas
-      url: tests/test_parallelization/best_practices/
+      url: cicd/features/test_parallelization/best_practices/
       parent: cicd_features_parallelization
       identifier: cicd_features_parallelization_best_practices
       weight: 60403
     - name: Solución de problemas
-      url: tests/test_parallelization/troubleshooting/
+      url: cicd/features/test_parallelization/troubleshooting/
       parent: cicd_features_parallelization
       identifier: cicd_features_parallelization_troubleshooting
       weight: 60404
-    - name: Flujos de trabajo de desarrollador
-      url: tests/developer_workflows/
-      parent: cicd_features
-      identifier: cicd_features_developer_workflows
-      weight: 605
     - name: Funciones heredadas
       url: cicd/features/legacy/
       parent: cicd_features
       identifier: cicd_features_legacy
-      weight: 606
+      weight: 607
     - name: Seguimientos
       url: monitors/types/ci/?tab=pipelines
       parent: cicd
@@ -6488,7 +6896,7 @@ menu:
       parent: deployment_gates
       identifier: deployment_gates_setup
       weight: 1
-    - name: Inline Gates
+    - name: Gates en línea
       url: deployment_gates/setup/inline/
       parent: deployment_gates_setup
       identifier: deployment_gates_setup_inline
@@ -6692,106 +7100,131 @@ menu:
       parent: feature_flags
       identifier: feature_flags_concepts
       weight: 3
-    - name: Entornos
-      url: feature_flags/concepts/environments
-      parent: feature_flags_concepts
-      identifier: feature_flags_concepts_environments
-      weight: 301
-    - name: Variantes y tipos de marcadores
-      url: feature_flags/concepts/variants_and_flag_types
-      parent: feature_flags_concepts
-      identifier: feature_flags_concepts_variants
-      weight: 302
-    - name: Contexto de evaluación
-      url: feature_flags/concepts/evaluation_context
-      parent: feature_flags_concepts
-      identifier: feature_flags_concepts_evaluation_context
-      weight: 303
-    - name: Reglas y filtros de segmentación
-      url: feature_flags/concepts/targeting_rules
-      parent: feature_flags_concepts
-      identifier: feature_flags_concepts_targeting_rules
-      weight: 304
-    - name: Atributos de segmentación
-      url: feature_flags/concepts/targeting_attributes
-      parent: feature_flags_concepts
-      identifier: feature_flags_concepts_targeting_attributes
-      weight: 305
-    - name: Probador de evaluación
-      url: feature_flags/concepts/evaluation_tester
-      parent: feature_flags_concepts
-      identifier: feature_flags_concepts_evaluation_tester
-      weight: 306
-    - name: Lanzamientos programados
-      url: feature_flags/concepts/scheduled_rollouts
-      parent: feature_flags_concepts
-      identifier: feature_flags_concepts_scheduled_rollouts
-      weight: 307
-    - name: Filtros guardados
-      url: feature_flags/concepts/saved_filters
-      parent: feature_flags_concepts
-      identifier: feature_flags_concepts_saved_filters
-      weight: 308
-    - name: División de tráfico y aleatorización
-      url: feature_flags/concepts/traffic_splitting
-      parent: feature_flags_concepts
-      identifier: feature_flags_concepts_traffic_splitting
-      weight: 309
-    - name: Experimentos
-      url: feature_flags/concepts/experiments
-      parent: feature_flags_concepts
-      identifier: feature_flags_concepts_experiments
-      weight: 310
-    - name: Canales de distribución
-      url: feature_flags/concepts/distribution_channels
-      parent: feature_flags_concepts
-      identifier: feature_flags_concepts_distribution_channels
-      weight: 311
-    - name: Fuentes de configuración
-      url: feature_flags/concepts/configuration_sources
-      parent: feature_flags_concepts
-      identifier: feature_flags_concepts_configuration_sources
-      weight: 312
-    - name: Solicitudes Mensuales de Configuración de Feature Flags
-      url: feature_flags/concepts/monthly_flag_configuration_requests
-      parent: feature_flags_concepts
-      identifier: feature_flags_concepts_mfcr
-      weight: 313
-    - name: Historial de Feature Flags
-      url: feature_flags/concepts/flag_history
-      parent: feature_flags_concepts
-      identifier: feature_flags_history
-      weight: 314
-    - name: Gráficos de Feature Flag
-      url: feature_flags/concepts/flag_graphs
-      parent: feature_flags_concepts
-      identifier: feature_flags_concepts_flag_graphs
-      weight: 315
-    - name: Feature Flags obsoletas
-      url: feature_flags/concepts/stale_flags
-      parent: feature_flags_concepts
-      identifier: feature_flags_concepts_stale_flags
-      weight: 316
-    - name: Ofuscación de clave de flag
-      url: feature_flags/concepts/flag_key_obfuscation
-      parent: feature_flags_concepts
-      identifier: feature_flags_concepts_flag_key_obfuscation
-      weight: 317
-    - name: Permisos y Access Control
-      url: feature_flags/concepts/permissions
-      parent: feature_flags_concepts
-      identifier: feature_flags_concepts_permissions
-      weight: 320
     - name: Aprobaciones
       url: feature_flags/concepts/approvals
       parent: feature_flags_concepts
       identifier: feature_flags_concepts_approvals
+      weight: 301
+    - name: Clonación de Feature Flags
+      url: feature_flags/concepts/cloning
+      parent: feature_flags_concepts
+      identifier: feature_flags_concepts_cloning
+      weight: 302
+    - name: Fuentes de configuración
+      url: feature_flags/concepts/configuration_sources
+      parent: feature_flags_concepts
+      identifier: feature_flags_concepts_configuration_sources
+      weight: 303
+    - name: Canales de distribución
+      url: feature_flags/concepts/distribution_channels
+      parent: feature_flags_concepts
+      identifier: feature_flags_concepts_distribution_channels
+      weight: 304
+    - name: Entornos
+      url: feature_flags/concepts/environments
+      parent: feature_flags_concepts
+      identifier: feature_flags_concepts_environments
+      weight: 305
+    - name: Contexto de evaluación
+      url: feature_flags/concepts/evaluation_context
+      parent: feature_flags_concepts
+      identifier: feature_flags_concepts_evaluation_context
+      weight: 306
+    - name: Resultados de evaluación
+      url: feature_flags/concepts/evaluation_results
+      parent: feature_flags_concepts
+      identifier: feature_flags_concepts_evaluation_results
+      weight: 307
+    - name: Probador de evaluación
+      url: feature_flags/concepts/evaluation_tester
+      parent: feature_flags_concepts
+      identifier: feature_flags_concepts_evaluation_tester
+      weight: 308
+    - name: Experimentos
+      url: feature_flags/concepts/experiments
+      parent: feature_flags_concepts
+      identifier: feature_flags_concepts_experiments
+      weight: 309
+    - name: Gráficos de Feature Flag
+      url: feature_flags/concepts/flag_graphs
+      parent: feature_flags_concepts
+      identifier: feature_flags_concepts_flag_graphs
+      weight: 310
+    - name: Desactivación de la evaluación de Feature Flags y Experimentation
+      url: feature_flags/concepts/opt_out
+      parent: feature_flags_concepts
+      identifier: feature_flags_concepts_opt_out
+      weight: 311
+    - name: Historial de Feature Flags
+      url: feature_flags/concepts/flag_history
+      parent: feature_flags_concepts
+      identifier: feature_flags_history
+      weight: 312
+    - name: Ofuscación de clave de flag
+      url: feature_flags/concepts/flag_key_obfuscation
+      parent: feature_flags_concepts
+      identifier: feature_flags_concepts_flag_key_obfuscation
+      weight: 313
+    - name: Solicitudes Mensuales de Configuración de Feature Flags
+      url: feature_flags/concepts/monthly_flag_configuration_requests
+      parent: feature_flags_concepts
+      identifier: feature_flags_concepts_mfcr
+      weight: 314
+    - name: Permisos y Access Control
+      url: feature_flags/concepts/permissions
+      parent: feature_flags_concepts
+      identifier: feature_flags_concepts_permissions
+      weight: 315
+    - name: Duraciones de pasos de despliegue
+      url: feature_flags/concepts/rollout_durations
+      parent: feature_flags_concepts
+      identifier: feature_flags_concepts_rollout_durations
+      weight: 316
+    - name: Filtros guardados
+      url: feature_flags/concepts/saved_filters
+      parent: feature_flags_concepts
+      identifier: feature_flags_concepts_saved_filters
+      weight: 317
+    - name: Lanzamientos programados
+      url: feature_flags/concepts/scheduled_rollouts
+      parent: feature_flags_concepts
+      identifier: feature_flags_concepts_scheduled_rollouts
+      weight: 318
+    - name: Feature Flags obsoletas
+      url: feature_flags/concepts/stale_flags
+      parent: feature_flags_concepts
+      identifier: feature_flags_concepts_stale_flags
+      weight: 319
+    - name: Autorización de sujeto
+      url: feature_flags/concepts/subject_authorization
+      parent: feature_flags_concepts
+      identifier: feature_flags_concepts_subject_authorization
+      weight: 320
+    - name: Atributos de segmentación
+      url: feature_flags/concepts/targeting_attributes
+      parent: feature_flags_concepts
+      identifier: feature_flags_concepts_targeting_attributes
       weight: 321
+    - name: Reglas y filtros de segmentación
+      url: feature_flags/concepts/targeting_rules
+      parent: feature_flags_concepts
+      identifier: feature_flags_concepts_targeting_rules
+      weight: 322
+    - name: División de tráfico y aleatorización
+      url: feature_flags/concepts/traffic_splitting
+      parent: feature_flags_concepts
+      identifier: feature_flags_concepts_traffic_splitting
+      weight: 323
+    - name: Variantes y tipos de marcadores
+      url: feature_flags/concepts/variants_and_flag_types
+      parent: feature_flags_concepts
+      identifier: feature_flags_concepts_variants
+      weight: 324
     - name: Workflow Automation
       url: feature_flags/concepts/workflow_automation
       parent: feature_flags_concepts
       identifier: feature_flags_concepts_workflow_automation
-      weight: 322
+      weight: 325
     - name: Casos de uso
       url: feature_flags/use_cases
       parent: feature_flags
@@ -6852,7 +7285,7 @@ menu:
       parent: feature_flags
       identifier: feature_flags_guide
       weight: 8
-    - name: Integración de código fuente
+    - name: Source Code Integration
       url: source_code/
       pre: dev-code
       identifier: source_code_integration
@@ -6918,11 +7351,16 @@ menu:
       parent: source_code_integration
       identifier: sci_resource_mapping
       weight: 3
-    - name: Características
-      url: source_code/features/
+    - name: Fragmentos de código y enlaces de contexto
+      url: source_code/snippets-and-links/
       parent: source_code_integration
-      identifier: sci_features
+      identifier: sci_snippets_and_links
       weight: 4
+    - name: Comentarios de PR
+      url: source_code/pr-comments/
+      parent: source_code_integration
+      identifier: sci_pr_comments
+      weight: 5
     - name: IDE Plugins
       url: ide_plugins/
       pre: ide
@@ -7020,11 +7458,21 @@ menu:
       parent: observability_pipelines_configuration
       identifier: observability_pipelines_network_traffic
       weight: 109
+    - name: Historial de versiones
+      url: observability_pipelines/configuration/version_history/
+      parent: observability_pipelines_configuration
+      identifier: observability_pipelines_version_history
+      weight: 110
     - name: Access Control
       url: observability_pipelines/configuration/access_control
       parent: observability_pipelines_configuration
       identifier: observability_pipelines_access_control
-      weight: 110
+      weight: 111
+    - name: Administrar Pipelines con agentes de IA
+      url: observability_pipelines/configuration/manage_pipelines_with_ai_agents/
+      parent: observability_pipelines_configuration
+      identifier: observability_pipelines_manage_pipelines_with_ai_agents
+      weight: 112
     - name: Fuentes
       url: observability_pipelines/sources/
       parent: observability_pipelines
@@ -7055,106 +7503,116 @@ menu:
       parent: observability_pipelines_sources
       identifier: observability_pipelines_sources_cloudflare_logpush
       weight: 205
+    - name: CrowdStrike FDR
+      url: observability_pipelines/sources/crowdstrike_fdr/
+      parent: observability_pipelines_sources
+      identifier: observability_pipelines_sources_crowdstrike_fdr
+      weight: 206
     - name: Datadog Agent
       url: observability_pipelines/sources/datadog_agent/
       parent: observability_pipelines_sources
       identifier: observability_pipelines_sources_datadog_agent
-      weight: 206
+      weight: 207
     - name: Datadog Lambda Extension
       url: observability_pipelines/sources/lambda_extension/
       parent: observability_pipelines_sources
       identifier: observability_pipelines_sources_lambda_extension
-      weight: 207
+      weight: 208
     - name: Datadog Lambda Forwarder
       url: observability_pipelines/sources/lambda_forwarder/
       parent: observability_pipelines_sources
       identifier: observability_pipelines_sources_lambda_forwarder
-      weight: 208
+      weight: 209
     - name: Filebeat
       url: observability_pipelines/sources/filebeat/
       parent: observability_pipelines_sources
       identifier: observability_pipelines_sources_filebeat
-      weight: 209
+      weight: 210
     - name: Fluent
       url: observability_pipelines/sources/fluent/
       parent: observability_pipelines_sources
       identifier: observability_pipelines_sources_fluent
-      weight: 210
+      weight: 211
     - name: Google Pub/Sub
       url: observability_pipelines/sources/google_pubsub/
       parent: observability_pipelines_sources
       identifier: observability_pipelines_sources_google_pubsub
-      weight: 211
+      weight: 212
     - name: Cliente HTTP
       url: observability_pipelines/sources/http_client/
       parent: observability_pipelines_sources
       identifier: observability_pipelines_sources_http_client
-      weight: 212
+      weight: 213
     - name: Servidor HTTP
       url: observability_pipelines/sources/http_server/
       parent: observability_pipelines_sources
       identifier: observability_pipelines_sources_http_server
-      weight: 213
+      weight: 214
     - name: OpenTelemetry
       url: observability_pipelines/sources/opentelemetry/
       parent: observability_pipelines_sources
       identifier: observability_pipelines_sources_opentelemetry
-      weight: 214
+      weight: 215
     - name: Prometheus
       url: observability_pipelines/sources/prometheus/
       parent: observability_pipelines_sources
       identifier: observability_pipelines_sources_prometheus
-      weight: 215
+      weight: 216
     - name: Kafka
       url: observability_pipelines/sources/kafka/
       parent: observability_pipelines_sources
       identifier: observability_pipelines_sources_kafka
-      weight: 216
+      weight: 217
     - name: Logstash
       url: observability_pipelines/sources/logstash/
       parent: observability_pipelines_sources
       identifier: observability_pipelines_sources_logstash
-      weight: 217
+      weight: 218
     - name: MySQL
       url: observability_pipelines/sources/mysql/
       parent: observability_pipelines_sources
       identifier: observability_pipelines_sources_mysql
-      weight: 218
+      weight: 219
     - name: Okta
       url: observability_pipelines/sources/okta/
       parent: observability_pipelines_sources
       identifier: observability_pipelines_sources_okta
-      weight: 219
+      weight: 220
     - name: Socket
       url: observability_pipelines/sources/socket/
       parent: observability_pipelines_sources
       identifier: observability_pipelines_sources_socket
-      weight: 220
+      weight: 221
     - name: Splunk HEC
       url: observability_pipelines/sources/splunk_hec/
       parent: observability_pipelines_sources
       identifier: observability_pipelines_sources_splunk_hec
-      weight: 221
+      weight: 222
     - name: Splunk TCP
       url: observability_pipelines/sources/splunk_tcp/
       parent: observability_pipelines_sources
       identifier: observability_pipelines_sources_splunk_tcp
-      weight: 222
+      weight: 223
+    - name: SQL Server
+      url: observability_pipelines/sources/sql_server/
+      parent: observability_pipelines_sources
+      identifier: observability_pipelines_sources_sql_server
+      weight: 224
     - name: Sumo Logic Hosted Collector
       url: observability_pipelines/sources/sumo_logic/
       parent: observability_pipelines_sources
       identifier: observability_pipelines_sources_sumo_logic
-      weight: 223
+      weight: 225
     - name: Syslog
       url: observability_pipelines/sources/syslog/
       parent: observability_pipelines_sources
       identifier: observability_pipelines_sources_syslog
-      weight: 224
+      weight: 226
     - name: WebSocket
       url: observability_pipelines/sources/websocket/
       parent: observability_pipelines_sources
       identifier: observability_pipelines_sources_websocket
-      weight: 225
+      weight: 227
     - name: Procesadores
       url: observability_pipelines/processors/
       parent: observability_pipelines
@@ -7215,66 +7673,71 @@ menu:
       parent: observability_pipelines_processors
       identifier: observability_pipelines_processors_grok_parser
       weight: 311
-    - name: Pipelines de integración
-      url: observability_pipelines/processors/integration_pipelines
-      parent: observability_pipelines_processors
-      identifier: observability_pipelines_processors_integration_pipelines
-      weight: 312
     - name: Analizar JSON
       url: observability_pipelines/processors/parse_json
       parent: observability_pipelines_processors
       identifier: observability_pipelines_processors_parse_json
-      weight: 313
+      weight: 312
     - name: Analizar XML
       url: observability_pipelines/processors/parse_xml
       parent: observability_pipelines_processors
       identifier: observability_pipelines_processors_parse_xml
-      weight: 314
+      weight: 313
     - name: Cuota
       url: observability_pipelines/processors/quota
       parent: observability_pipelines_processors
       identifier: observability_pipelines_processors_quota
-      weight: 315
+      weight: 314
     - name: Reducir
       url: observability_pipelines/processors/reduce
       parent: observability_pipelines_processors
       identifier: observability_pipelines_processors_reduce
-      weight: 316
+      weight: 315
     - name: Remapear a OCSF
       url: observability_pipelines/processors/remap_ocsf
       parent: observability_pipelines_processors
       identifier: observability_pipelines_processors_remap_ocsf
-      weight: 317
+      weight: 316
     - name: Muestrear
       url: observability_pipelines/processors/sample
       parent: observability_pipelines_processors
       identifier: observability_pipelines_processors_sample
+      weight: 317
+    - name: Sawmill
+      url: observability_pipelines/processors/sawmill
+      parent: observability_pipelines_processors
+      identifier: observability_pipelines_processors_integration_pipelines
       weight: 318
     - name: Sensitive Data Scanner
       url: observability_pipelines/processors/sensitive_data_scanner
       parent: observability_pipelines_processors
       identifier: observability_pipelines_processors_sensitive_data_scanner
       weight: 319
+    - name: Protección contra picos
+      url: observability_pipelines/processors/spike_protection
+      parent: observability_pipelines_processors
+      identifier: observability_pipelines_processors_spike_protection
+      weight: 320
     - name: Dividir matriz
       url: observability_pipelines/processors/split_array
       parent: observability_pipelines_processors
       identifier: observability_pipelines_processors_split_array
-      weight: 320
+      weight: 321
     - name: Lista de permitidos/bloqueados de etiquetas
       url: observability_pipelines/processors/tag_allow_block_list
       parent: observability_pipelines_processors
       identifier: observability_pipelines_processors_tag_allow_block_list
-      weight: 321
+      weight: 322
     - name: Etiquetas
       url: observability_pipelines/processors/tags/
       parent: observability_pipelines_processors
       identifier: observability_pipelines_processors_tags
-      weight: 322
+      weight: 323
     - name: Control de cardinalidad de etiquetas
       url: observability_pipelines/processors/tag_cardinality_control
       parent: observability_pipelines_processors
       identifier: observability_pipelines_processors_tag_cardinality_control
-      weight: 323
+      weight: 324
     - name: Limitación
       url: observability_pipelines/processors/throttle
       parent: observability_pipelines_processors
@@ -7300,126 +7763,131 @@ menu:
       url: observability_pipelines/destinations/amazon_security_lake/
       parent: observability_pipelines_destinations
       weight: 403
-    - name: Almacenamiento de Azure
-      identifier: observability_pipelines_azure_storage
-      url: observability_pipelines/destinations/azure_storage/
+    - name: Azure Data Explorer
+      identifier: observability_pipelines_azure_data_explorer
+      url: observability_pipelines/destinations/azure_data_explorer/
       parent: observability_pipelines_destinations
       weight: 404
+    - name: Almacenamiento de Azure
+      identifier: observability_pipelines_azure_storage
+      url: observability_pipelines/destinations/datadog_archives/azure_storage/
+      parent: observability_pipelines_destinations
+      weight: 405
     - name: ClickHouse
       identifier: observability_pipelines_clickhouse
       url: observability_pipelines/destinations/clickhouse/
       parent: observability_pipelines_destinations
-      weight: 405
+      weight: 406
     - name: CrowdStrike NG-SIEM
       identifier: observability_pipelines_crowdstrike_ng_siem
       url: observability_pipelines/destinations/crowdstrike_ng_siem/
       parent: observability_pipelines_destinations
-      weight: 406
+      weight: 407
     - name: Databricks (Zerobus)
       identifier: observability_pipelines_databricks
       url: observability_pipelines/destinations/databricks/
       parent: observability_pipelines_destinations
-      weight: 407
+      weight: 408
     - name: Datadog Archives
       identifier: observability_pipelines_destinations_datadog_archives
-      url: observability_pipelines/destinations/datadog_archives/
+      url: observability_pipelines/destinations/datadog_archives/amazon_s3/
       parent: observability_pipelines_destinations
-      weight: 409
-    - name: Datadog BYOC Logs
+      weight: 410
+    - name: Datadog BYOC for Logs
       url: observability_pipelines/destinations/datadog_byoc_logs/
       parent: observability_pipelines_destinations
       identifier: observability_pipelines_datadog_byoc_logs
-      weight: 410
+      weight: 411
     - name: Datadog Logs
       url: observability_pipelines/destinations/datadog_logs/
       parent: observability_pipelines_destinations
       identifier: observability_pipelines_datadog_logs
-      weight: 411
+      weight: 412
     - name: Datadog Metrics
       url: observability_pipelines/destinations/datadog_metrics/
       parent: observability_pipelines_destinations
       identifier: observability_pipelines_datadog_metrics
-      weight: 412
+      weight: 413
     - name: Elasticsearch
       url: observability_pipelines/destinations/elasticsearch/
       parent: observability_pipelines_destinations
       identifier: observability_pipelines_elasticsearch
-      weight: 413
+      weight: 414
     - name: Almacenamiento de Google Cloud
       identifier: observability_pipelines_google_cloud_storage
-      url: /observability_pipelines/destinations/google_cloud_storage/
+      url: observability_pipelines/destinations/datadog_archives/google_cloud_storage/
       parent: observability_pipelines_destinations
-      weight: 414
+      weight: 415
     - name: Google Pub/Sub
       identifier: observability_pipelines_google_pubsub
       url: /observability_pipelines/destinations/google_pubsub/
       parent: observability_pipelines_destinations
-      weight: 415
+      weight: 416
     - name: Google SecOps
       url: observability_pipelines/destinations/google_secops/
       parent: observability_pipelines_destinations
       identifier: observability_pipelines_google_secops
-      weight: 416
+      weight: 417
     - name: Cliente HTTP
       url: observability_pipelines/destinations/http_client/
       parent: observability_pipelines_destinations
       identifier: observability_pipelines_http_client
-      weight: 417
+      weight: 418
     - name: Kafka
       url: observability_pipelines/destinations/kafka/
       parent: observability_pipelines_destinations
       identifier: observability_pipelines_kafka
-      weight: 418
+      weight: 419
     - name: Microsoft Sentinel
       identifier: observability_pipelines_microsoft_sentinel
       url: /observability_pipelines/destinations/microsoft_sentinel/
       parent: observability_pipelines_destinations
-      weight: 419
+      weight: 420
     - name: New Relic
       identifier: observability_pipelines_new_relic
       url: /observability_pipelines/destinations/new_relic/
       parent: observability_pipelines_destinations
-      weight: 420
+      weight: 421
     - name: OpenSearch
       url: observability_pipelines/destinations/opensearch
       parent: observability_pipelines_destinations
       identifier: observability_pipelines_opensearch
-      weight: 421
+      weight: 422
     - name: OpenTelemetry
       url: observability_pipelines/destinations/opentelemetry/metrics/
       parent: observability_pipelines_destinations
       identifier: observability_pipelines_destinations_opentelemetry
-      weight: 422
+      weight: 423
     - name: Prometheus
       url: /observability_pipelines/destinations/prometheus/
       parent: observability_pipelines_destinations
       identifier: observability_pipelines_prometheus
-      weight: 423
+      weight: 424
     - name: SentinelOne
       url: observability_pipelines/destinations/sentinelone
       parent: observability_pipelines_destinations
       identifier: observability_pipelines_sentinelone
-      weight: 424
+      weight: 425
     - name: Socket
       url: observability_pipelines/destinations/socket
       parent: observability_pipelines_destinations
       identifier: observability_pipelines_socket
-      weight: 425
+      weight: 426
     - name: Splunk HEC
       url: observability_pipelines/destinations/splunk_hec/logs/
       parent: observability_pipelines_destinations
       identifier: observability_pipelines_splunk_hec
-      weight: 426
+      weight: 427
     - name: Sumo Logic Hosted Collector
       url: observability_pipelines/destinations/sumo_logic_hosted_collector
       parent: observability_pipelines_destinations
       identifier: observability_pipelines_sumo_logic_hosted_collector
-      weight: 427
+      weight: 428
     - name: Syslog
       url: observability_pipelines/destinations/syslog
       parent: observability_pipelines_destinations
       identifier: observability_pipelines_syslog
-      weight: 428
+      weight: 429
     - name: Packs
       url: observability_pipelines/packs/
       parent: observability_pipelines
@@ -7430,16 +7898,21 @@ menu:
       parent: observability_pipelines
       identifier: observability_pipelines_replay
       weight: 6
+    - name: Log Anomaly Detection
+      url: observability_pipelines/log_anomaly_detection/
+      parent: observability_pipelines
+      identifier: observability_pipelines_log_anomaly_detection
+      weight: 7
     - name: Sintaxis de búsqueda
       url: observability_pipelines/search_syntax/logs/
       parent: observability_pipelines
       identifier: observability_pipelines_logs_search_syntax
-      weight: 7
+      weight: 8
     - name: Escalabilidad y rendimiento
       url: observability_pipelines/scaling_and_performance/
       parent: observability_pipelines
       identifier: observability_pipelines_scaling_and_performance
-      weight: 8
+      weight: 9
     - name: Almacenamiento en búfer y contrapresión
       url: observability_pipelines/scaling_and_performance/buffering_and_backpressure/
       parent: observability_pipelines_scaling_and_performance
@@ -7454,7 +7927,7 @@ menu:
       url: observability_pipelines/monitoring_and_troubleshooting/
       parent: observability_pipelines
       identifier: observability_pipelines_monitoring_and_troubleshooting
-      weight: 9
+      weight: 10
     - name: Comandos de la CLI del Worker
       url: observability_pipelines/monitoring_and_troubleshooting/worker_cli_commands/
       parent: observability_pipelines_monitoring_and_troubleshooting
@@ -7479,7 +7952,7 @@ menu:
       url: observability_pipelines/guide/
       parent: observability_pipelines
       identifier: observability_pipelines_guide
-      weight: 10
+      weight: 11
     - name: Guía de actualización de Worker
       url: observability_pipelines/guide/upgrade_worker/
       parent: observability_pipelines_guide
@@ -7656,7 +8129,7 @@ menu:
       url: logs/log_configuration/forwarding_custom_destinations/
       parent: log_configuration
       weight: 212
-    - name: Optimizador de registros
+    - name: Log Optimizer
       url: logs/log_configuration/log_optimizer/
       parent: log_configuration
       identifier: log_optimizer
@@ -7666,7 +8139,7 @@ menu:
       parent: log_configuration
       identifier: log_configuration_external_sources
       weight: 214
-    - name: Explorador de registros
+    - name: Log Explorer
       url: logs/explorer/
       parent: log_management
       identifier: log_explorer
@@ -7856,12 +8329,17 @@ menu:
       parent: log_troubleshooting
       identifier: log_troubleshooting_live_tail
       weight: 1201
-    - name: BYOC Logs
+    - name: BYOC
       pre: upload-wui
+      url: byoc/
+      parent: byoc_heading
+      identifier: byoc
+      weight: 10000
+    - name: BYOC for Logs
       url: byoc-logs/
-      parent: log_management_heading
+      parent: byoc
       identifier: cloudprem
-      weight: 30000
+      weight: 1
     - name: Introducción
       url: /byoc-logs/introduction/
       parent: cloudprem
@@ -7892,7 +8370,7 @@ menu:
       parent: cloudprem
       identifier: cloudprem_install
       weight: 3
-    - name: AWS EKS
+    - name: Amazon EKS
       url: /byoc-logs/install/aws_eks
       parent: cloudprem_install
       identifier: cloudprem_aws_eks
@@ -7912,6 +8390,11 @@ menu:
       parent: cloudprem_install
       identifier: cloudprem_docker
       weight: 304
+    - name: Datadog Operator
+      url: /byoc-logs/install/datadog_operator
+      parent: cloudprem_install
+      identifier: cloudprem_datadog_operator
+      weight: 305
     - name: Ingesta
       url: /byoc-logs/ingest/
       parent: cloudprem
@@ -7952,6 +8435,11 @@ menu:
       parent: cloudprem_configure
       identifier: cloudprem_configure_lambda
       weight: 504
+    - name: Réplicas de lectura de Metastore
+      url: /byoc-logs/configure/metastore_read_replicas/
+      parent: cloudprem_configure
+      identifier: cloudprem_configure_metastore_read_replicas
+      weight: 505
     - name: Operar
       url: /byoc-logs/operate/
       parent: cloudprem
@@ -8002,11 +8490,31 @@ menu:
       parent: cloudprem_operate
       identifier: cloudprem_operate_troubleshooting
       weight: 608
+    - name: Cambiar el nombre de un clúster
+      url: /byoc-logs/operate/rename_cluster
+      parent: cloudprem_operate
+      identifier: cloudprem_operate_rename_cluster
+      weight: 609
     - name: Guías
       url: /byoc-logs/guides/
       parent: cloudprem
       identifier: cloudprem_guides
       weight: 10
+    - name: Consultar logs con DDSQL
+      url: /byoc-logs/guides/query_logs_with_ddsql/
+      parent: cloudprem_guides
+      identifier: cloudprem_guides_ddsql
+      weight: 1001
+    - name: Consultar logs con el Datadog MCP Server
+      url: /byoc-logs/guides/query_logs_with_mcp/
+      parent: cloudprem_guides
+      identifier: cloudprem_guides_mcp
+      weight: 1002
+    - name: Enviar logs de OpenTelemetry con Observability Pipelines
+      url: /byoc-logs/guides/send_otel_logs_observability_pipelines/
+      parent: cloudprem_guides
+      identifier: cloudprem_guides_otel
+      weight: 1003
     - name: Notas de la versión
       url: /byoc-logs/release_notes/
       parent: cloudprem
@@ -8048,7 +8556,7 @@ menu:
       parent: security_platform
       identifier: security_suppressions
       weight: 3
-    - name: Pipelines de automatización
+    - name: Automation Pipelines
       url: security/automation_pipelines/
       parent: security_platform
       identifier: automation_pipelines
@@ -8083,56 +8591,61 @@ menu:
       parent: security_platform
       identifier: security_inbox
       weight: 5
+    - name: Remediation Inbox
+      url: security/remediation_inbox
+      parent: security_platform
+      identifier: security_remediation_inbox
+      weight: 6
     - name: Inteligencia de amenazas
       url: security/threat_intelligence
       parent: security_platform
       identifier: security_threat_intelligence
-      weight: 6
+      weight: 7
     - name: Reenvío de eventos
       url: security/events_forwarding
       parent: security_platform
       identifier: security_events_forwarding
-      weight: 7
+      weight: 8
     - name: Audit Trail
       url: security/audit_trail
       parent: security_platform
       identifier: security_audit_trail
-      weight: 8
+      weight: 9
     - name: Access Control
       url: security/access_control
       parent: security_platform
       identifier: security_access_control
-      weight: 9
+      weight: 10
     - name: Integrations de tickets
       url: security/ticketing_integrations
       parent: security_platform
       identifier: security_ticketing_integrations
-      weight: 10
+      weight: 11
     - name: Gestión de asignados
       url: security/assignee_management
       parent: security_platform
       identifier: security_assignee_management
-      weight: 11
+      weight: 12
     - name: Ajuste de gravedad
       url: security/manual_severity_adjustment
       parent: security_platform
       identifier: security_manual_severity_adjustment
-      weight: 12
+      weight: 14
     - name: Research Feed
       url: security/research_feed
       parent: security_platform
       identifier: security_research_feed
-      weight: 12
+      weight: 13
     - name: Herramientas de seguridad MCP
       url: security/mcp_server
       parent: security_platform
       identifier: security_mcp_server
-      weight: 13
+      weight: 15
     - name: Guías
       url: security/guide
       parent: security_platform
       identifier: security_guides
-      weight: 14
+      weight: 16
     - name: Cloud SIEM
       url: security/cloud_siem/
       pre: siem
@@ -8159,7 +8672,7 @@ menu:
       parent: cloud_siem_ingest_and_enrich
       identifier: cloud_siem_threat_intelligence
       weight: 102
-    - name: Ingestar inteligencia de amenazas TAXII
+    - name: Ingestar TAXII Threat Intelligence
       url: security/cloud_siem/ingest_and_enrich/taxii_threat_intelligence
       parent: cloud_siem_threat_intelligence
       identifier: cloud_siem_taxii_threat_intelligence
@@ -8184,6 +8697,11 @@ menu:
       parent: cloud_siem_open_cybersecurity_schema_framework
       identifier: cloud_siem_ocsf_processor
       weight: 10401
+    - name: Calidad de logs OCSF
+      url: security/cloud_siem/ingest_and_enrich/open_cybersecurity_schema_framework/validation
+      parent: cloud_siem_open_cybersecurity_schema_framework
+      identifier: cloud_siem_ocsf_validation
+      weight: 10402
     - name: Detecte y haga un seguimiento
       url: security/cloud_siem/detect_and_monitor/
       parent: cloud_siem
@@ -8229,31 +8747,36 @@ menu:
       parent: cloud_siem_custom_detection_rules
       identifier: cloud_siem_sequence_rule
       weight: 2029
+    - name: Migrar reglas de detección
+      url: security/cloud_siem/detect_and_monitor/migrate_detection_rules
+      parent: cloud_siem_detect_and_monitor
+      identifier: cloud_siem_migrate_detection_rules
+      weight: 203
     - name: Historial de versiones
       url: security/cloud_siem/detect_and_monitor/version_history
       parent: cloud_siem_detect_and_monitor
       identifier: cloud_siem_version_history
-      weight: 203
+      weight: 204
     - name: Supresiones
       url: security/cloud_siem/detect_and_monitor/suppressions
       parent: cloud_siem_detect_and_monitor
       identifier: cloud_siem_suppressions
-      weight: 204
+      weight: 205
     - name: Severidad dinámica
       url: security/cloud_siem/detect_and_monitor/dynamic_severity
       parent: cloud_siem_detect_and_monitor
       identifier: cloud_siem_dynamic_severity
-      weight: 205
+      weight: 206
     - name: Trabajos históricos
       url: security/cloud_siem/detect_and_monitor/historical_jobs
       parent: cloud_siem_detect_and_monitor
       identifier: cloud_siem_log_historical_jobs
-      weight: 206
+      weight: 207
     - name: Mapa de MITRE ATT&amp;CK
       url: security/cloud_siem/detect_and_monitor/mitre_attack_map
       parent: cloud_siem_detect_and_monitor
       identifier: cloud_siem_mitre_attack_map
-      weight: 207
+      weight: 208
     - name: Triaje e investigación
       url: security/cloud_siem/triage_and_investigate
       parent: cloud_siem
@@ -8284,6 +8807,11 @@ menu:
       parent: cloud_siem_triage_and_investigate
       identifier: cloud_siem_investigator
       weight: 305
+    - name: Agrupar señales en casos
+      url: security/cloud_siem/triage_and_investigate/signal_grouping
+      parent: cloud_siem_triage_and_investigate
+      identifier: cloud_siem_signal_grouping
+      weight: 306
     - name: Responder e informar
       url: security/cloud_siem/respond_and_report
       parent: cloud_siem
@@ -8294,6 +8822,11 @@ menu:
       parent: cloud_siem_respond_and_report
       identifier: siem_security_operational_metrics
       weight: 401
+    - name: Bits Security Analyst
+      url: bits_ai/bits_security_analyst
+      parent: cloud_siem
+      identifier: siem_bits_security_analyst
+      weight: 5
     - name: Guías
       url: security/cloud_siem/guide/
       parent: cloud_siem
@@ -8475,11 +9008,16 @@ menu:
       url: /security/code_security/iac_security/custom_rules/guide/
       parent: code_security_iac_security
       weight: 100006
+    - name: Priorizar hallazgos con contexto de tiempo de ejecución
+      identifier: sec_code_sec_runtime_context
+      url: /security/code_security/runtime_context/
+      parent: code_security
+      weight: 6
     - name: Integraciones de herramientas para desarrolladores
       identifier: dev_tool_int
       url: /security/code_security/dev_tool_int/
       parent: code_security
-      weight: 6
+      weight: 7
     - name: Comentarios de solicitudes de extracción
       identifier: dev_tool_int_github_pull_requests
       url: /security/code_security/dev_tool_int/pull_request_comments/
@@ -8524,12 +9062,12 @@ menu:
       identifier: sec_code_sec_tshoot
       url: /security/code_security/troubleshooting/
       parent: code_security
-      weight: 7
+      weight: 8
     - name: Guías
       identifier: code_security_guides
       url: /security/code_security/guides/
       parent: code_security
-      weight: 8
+      weight: 9
     - name: Cloud Security
       url: security/cloud_security_management
       parent: security_platform_heading
@@ -8541,8 +9079,8 @@ menu:
       parent: csm
       identifier: csm_setup
       weight: 2
-    - name: Tipos de implementación admitidos
-      url: security/cloud_security_management/setup/supported_deployment_types
+    - name: Cobertura y métodos de recopilación de datos
+      url: security/cloud_security_management/setup/coverage_data_collection_methods
       parent: csm_setup
       identifier: csm_setup_deployment_types
       weight: 100
@@ -8586,6 +9124,11 @@ menu:
       parent: csm_setup
       identifier: csm_setup_cloudtrail
       weight: 104
+    - name: Vincular imágenes a Dockerfiles
+      url: security/cloud_security_management/setup/dockerfile_labels
+      parent: csm_setup
+      identifier: csm_setup_dockerfile_labels
+      weight: 105
     - name: Configurar sin Infrastructure Monitoring
       url: security/cloud_security_management/setup/without_infrastructure_monitoring
       parent: csm_setup
@@ -8938,21 +9481,31 @@ menu:
       identifier: ai_guard_sdk
       parent: ai_guard_setup
       weight: 3
+    - name: HTTP API
+      url: /security/ai_guard/setup/http_api/
+      identifier: ai_guard_http_api
+      parent: ai_guard_setup
+      weight: 4
     - name: Administrar políticas
       url: /security/ai_guard/policies/
       identifier: ai_guard_policies
       parent: ai_guard
       weight: 3
-    - name: Enmascarar datos confidenciales
+    - name: Ocultar datos confidenciales
       url: /security/ai_guard/sensitive_data_redaction/
       identifier: ai_guard_sensitive_data_redaction
       parent: ai_guard
       weight: 4
-    - name: Evaluar y priorizar señales e investigarlas
+    - name: Controlar evaluaciones en código
+      url: /security/ai_guard/middleware/
+      identifier: ai_guard_middleware
+      parent: ai_guard
+      weight: 5
+    - name: Triaje e investigación de señales
       url: /security/ai_guard/signals/
       identifier: ai_guard_signals
       parent: ai_guard
-      weight: 5
+      weight: 6
     - name: Workload Protection
       url: security/workload_protection/
       pre: security-workload-security
@@ -9170,6 +9723,37 @@ menu:
       identifier: sds_troubleshooting
       parent: sensitive_data_scanner
       weight: 4
+    - name: Data Security
+      url: /security/data_security/
+      pre: sensitive-data-scanner
+      identifier: security_data_security
+      parent: security_platform_heading
+      weight: 85000
+    - name: Configuración
+      url: /security/data_security/setup/
+      identifier: security_data_security_setup
+      parent: security_data_security
+      weight: 1
+    - name: Snowflake
+      url: /security/data_security/setup/snowflake/
+      identifier: security_data_security_setup_snowflake
+      parent: security_data_security_setup
+      weight: 101
+    - name: PostgreSQL
+      url: /security/data_security/setup/postgres/
+      identifier: security_data_security_setup_postgres
+      parent: security_data_security_setup
+      weight: 102
+    - name: Amazon S3
+      url: /security/data_security/setup/amazon_s3/
+      identifier: security_data_security_setup_amazon_s3
+      parent: security_data_security_setup
+      weight: 103
+    - name: Hallazgos
+      url: /security/data_security/findings/
+      identifier: security_data_security_findings
+      parent: security_data_security
+      weight: 2
     - name: Synthetic Testing y Monitoring
       url: synthetics/
       pre: synthetics
@@ -9371,7 +9955,7 @@ menu:
       parent: synthetics_private_location
       identifier: synthetics_private_location_monitoring
       weight: 7043
-    - name: Network Security
+    - name: Security de red
       url: synthetics/platform/private_locations/network_security
       parent: synthetics_private_location
       identifier: synthetics_private_location_network_security
@@ -9644,801 +10228,396 @@ menu:
       identifier: rum
       parent: digital_experience_heading
       weight: 30000
-    - name: Monitoreo de aplicaciones
-      url: real_user_monitoring/application_monitoring/
+    - name: Términos y conceptos de RUM
+      url: real_user_monitoring/rum_terms_and_concepts/
       parent: rum
-      identifier: application_monitoring
+      identifier: rum_terms_and_concepts
+      weight: 1
+    - name: Configurar RUM
+      url: real_user_monitoring/setup/
+      parent: rum
+      identifier: rum_setup
       weight: 2
-    - name: Navegador
-      url: real_user_monitoring/application_monitoring/browser/
-      parent: application_monitoring
-      identifier: rum_browser
-      weight: 200
-    - name: Configuración
-      url: real_user_monitoring/application_monitoring/browser/setup/
-      parent: rum_browser
-      identifier: rum_browser_setup
-      weight: 101
-    - name: Lado del cliente
-      url: real_user_monitoring/application_monitoring/browser/setup/client
-      parent: rum_browser_setup
-      identifier: rum_browser_setup_client
-      weight: 1101
-    - name: Auto-instrumentación
-      url: real_user_monitoring/application_monitoring/browser/setup/server
-      parent: rum_browser_setup
-      identifier: rum_browser_setup_server
-      weight: 1102
-    - name: Configuración avanzada
-      url: real_user_monitoring/application_monitoring/browser/advanced_configuration/
-      parent: rum_browser
-      identifier: rum_advanced
-      weight: 102
-    - name: Complementos de compilación
-      url: real_user_monitoring/application_monitoring/browser/build_plugins/
-      parent: rum_browser
-      identifier: rum_browser_build_plugins
-      weight: 103
-    - name: Datos recopilados
-      url: real_user_monitoring/application_monitoring/browser/data_collected/
-      parent: rum_browser
-      identifier: rum_data_collected
-      weight: 104
-    - name: Monitoreo del rendimiento de la página
-      url: real_user_monitoring/application_monitoring/browser/monitoring_page_performance/
-      parent: rum_browser
-      identifier: page_performance
-      weight: 105
-    - name: Optimización del rendimiento
-      url: real_user_monitoring/application_monitoring/browser/optimizing_performance/
-      parent: rum_browser
-      identifier: rum_optimizing_performance
-      weight: 106
-    - name: Monitoreo del rendimiento de los recursos
-      url: real_user_monitoring/application_monitoring/browser/monitoring_resource_performance/
-      parent: rum_browser
-      identifier: resource_performance
-      weight: 107
-    - name: Recopilación de errores del navegador
-      url: real_user_monitoring/application_monitoring/browser/collecting_browser_errors/
-      parent: rum_browser
-      identifier: collect_errors
-      weight: 108
-    - name: Seguimiento de acciones del usuario
-      url: real_user_monitoring/application_monitoring/browser/tracking_user_actions/
-      parent: rum_browser
-      identifier: track_actions
-      weight: 109
-    - name: Señales de frustración
-      url: real_user_monitoring/application_monitoring/browser/frustration_signals/
-      parent: rum_browser
-      identifier: rum_frustration_signals
-      weight: 110
-    - name: Error Tracking
-      url: real_user_monitoring/application_monitoring/browser/error_tracking/
-      parent: rum_browser
-      identifier: rum_browser_error_tracking
-      weight: 111
-    - name: Solución de problemas
-      url: real_user_monitoring/application_monitoring/browser/troubleshooting/
-      parent: rum_browser
-      identifier: troubleshooting
-      weight: 112
-    - name: Android y Android TV
-      url: real_user_monitoring/application_monitoring/android
-      parent: application_monitoring
-      identifier: rum_mobile_android
+    - name: Crear una aplicación RUM
+      url: real_user_monitoring/setup/create_application/
+      parent: rum_setup
+      identifier: rum_setup_create_application
       weight: 201
-    - name: Configuración
-      url: real_user_monitoring/application_monitoring/android/setup
-      parent: rum_mobile_android
-      identifier: rum_mobile_android_setup
-      weight: 101
-    - name: Reporte de fallo
-      url: real_user_monitoring/application_monitoring/android/error_tracking
-      parent: rum_mobile_android
-      identifier: rum_mobile_android_crash
-      weight: 102
-    - name: Monitoreo del inicio de la aplicación
-      url: real_user_monitoring/application_monitoring/android/application_launch_monitoring
-      parent: rum_mobile_android
-      identifier: rum_mobile_android_application_launch_monitoring
-      weight: 103
-    - name: Monitoreo del rendimiento de la aplicación
-      url: real_user_monitoring/application_monitoring/android/monitoring_app_performance
-      parent: rum_mobile_android
-      identifier: rum_mobile_android_monitoring_app_performance
-      weight: 104
-    - name: Configuración avanzada
-      url: real_user_monitoring/application_monitoring/android/advanced_configuration
-      parent: rum_mobile_android
-      identifier: rum_mobile_android_advanced_config
-      weight: 105
-    - name: Datos recopilados
-      url: real_user_monitoring/application_monitoring/android/data_collected
-      parent: rum_mobile_android
-      identifier: rum_mobile_android_data_collected
-      weight: 106
-    - name: Mobile Vitals
-      url: real_user_monitoring/application_monitoring/android/mobile_vitals
-      parent: rum_mobile_android
-      identifier: rum_mobile_android_mobile_vitals
-      weight: 107
-    - name: Señales de frustración
-      url: real_user_monitoring/application_monitoring/android/frustration_signals
-      parent: rum_mobile_android
-      identifier: rum_mobile_android_frustration_signals
-      weight: 108
-    - name: Seguimiento de vistas web
-      url: real_user_monitoring/application_monitoring/android/web_view_tracking
-      parent: rum_mobile_android
-      identifier: rum_mobile_android_web_view_tracking
-      weight: 109
-    - name: Bibliotecas integradas
-      url: real_user_monitoring/application_monitoring/android/integrated_libraries
-      parent: rum_mobile_android
-      identifier: rum_mobile_android_integrated_libraries
-      weight: 110
-    - name: Instrumentación de Jetpack Compose
-      url: real_user_monitoring/application_monitoring/android/jetpack_compose_instrumentation
-      parent: rum_mobile_android
-      identifier: rum_mobile_android_jetpack_compose_instrumentation
-      weight: 111
-    - name: Solución de problemas
-      url: real_user_monitoring/application_monitoring/android/troubleshooting
-      parent: rum_mobile_android
-      identifier: rum_mobile_android_troubleshooting
-      weight: 112
-    - name: Impacto en el rendimiento del SDK
-      url: real_user_monitoring/application_monitoring/android/sdk_performance_impact
-      parent: rum_mobile_android
-      identifier: rum_mobile_android_performance_overhead
-      weight: 113
-    - name: Plataformas de Apple
-      url: real_user_monitoring/application_monitoring/ios
-      parent: application_monitoring
-      identifier: rum_mobile_ios
+    - name: Instalar el SDK de Datadog
+      url: real_user_monitoring/setup/install/
+      parent: rum_setup
+      identifier: rum_setup_install
       weight: 202
-    - name: Configuración
-      url: real_user_monitoring/application_monitoring/ios/setup
-      parent: rum_mobile_ios
-      identifier: rum_mobile_ios_setup
-      weight: 101
-    - name: Reporte de fallo
-      url: real_user_monitoring/application_monitoring/ios/error_tracking
-      parent: rum_mobile_ios
-      identifier: rum_mobile_ios_crash
-      weight: 102
-    - name: Monitoreo del inicio de la aplicación
-      url: real_user_monitoring/application_monitoring/ios/application_launch_monitoring
-      parent: rum_mobile_ios
-      identifier: rum_mobile_ios_application_launch_monitoring
-      weight: 103
-    - name: Rendimiento de aplicaciones móviles
-      url: real_user_monitoring/application_monitoring/ios/monitoring_app_performance
-      parent: rum_mobile_ios
-      identifier: rum_mobile_ios_monitoring_app_performance
-      weight: 104
-    - name: Configuración avanzada
-      url: real_user_monitoring/application_monitoring/ios/advanced_configuration
-      parent: rum_mobile_ios
-      identifier: rum_mobile_ios_advanced_config
-      weight: 105
-    - name: Datos recopilados
-      url: real_user_monitoring/application_monitoring/ios/data_collected
-      parent: rum_mobile_ios
-      identifier: rum_mobile_ios_data_collected
-      weight: 106
-    - name: Mobile Vitals
-      url: real_user_monitoring/application_monitoring/ios/mobile_vitals?tab=ios
-      parent: rum_mobile_ios
-      identifier: rum_mobile_ios_mobile_vitals
-      weight: 107
-    - name: Señales de frustración
-      url: real_user_monitoring/application_monitoring/ios/frustration_signals
-      parent: rum_mobile_ios
-      identifier: rum_mobile_ios_frustration_signals
-      weight: 108
-    - name: Seguimiento de vistas web
-      url: real_user_monitoring/application_monitoring/ios/web_view_tracking?tab=ios
-      parent: rum_mobile_ios
-      identifier: rum_mobile_ios_web_view_tracking
-      weight: 109
-    - name: Bibliotecas integradas
-      url: real_user_monitoring/application_monitoring/ios/integrated_libraries
-      parent: rum_mobile_ios
-      identifier: rum_mobile_ios_integrated_libraries
-      weight: 110
-    - name: Solución de problemas
-      url: real_user_monitoring/application_monitoring/ios/troubleshooting
-      parent: rum_mobile_ios
-      identifier: rum_mobile_ios_troubleshooting
-      weight: 111
-    - name: Versiones admitidas
-      url: real_user_monitoring/application_monitoring/ios/supported_versions
-      parent: rum_mobile_ios
-      identifier: rum_mobile_ios_supported_versions
-      weight: 112
-    - name: Impacto en el rendimiento del SDK
-      url: real_user_monitoring/application_monitoring/ios/sdk_performance_impact
-      parent: rum_mobile_ios
-      identifier: rum_mobile_ios_performance_overhead
-      weight: 113
-    - name: Flutter
-      url: real_user_monitoring/application_monitoring/flutter
-      parent: application_monitoring
-      identifier: rum_mobile_flutter
+    - name: Habilitar el módulo de Datadog RUM
+      url: real_user_monitoring/setup/enable_rum/
+      parent: rum_setup
+      identifier: rum_setup_enable
       weight: 203
-    - name: Configuración
-      url: real_user_monitoring/application_monitoring/flutter/setup
-      parent: rum_mobile_flutter
-      identifier: rum_mobile_flutter_setup
+    - name: Administrar sesiones
+      url: real_user_monitoring/setup/enable_rum/manage_sessions/
+      parent: rum_setup_enable
+      identifier: rum_setup_enable_manage_sessions
       weight: 101
-    - name: Reporte de fallo
-      url: real_user_monitoring/application_monitoring/flutter/error_tracking
-      parent: rum_mobile_flutter
-      identifier: rum_mobile_flutter_crash
+    - name: Manage Data Collection
+      url: real_user_monitoring/setup/enable_rum/manage_data_collection/
+      parent: rum_setup_enable
+      identifier: rum_setup_enable_manage_data_collection
       weight: 102
-    - name: Configuración avanzada
-      url: real_user_monitoring/application_monitoring/flutter/advanced_configuration
-      parent: rum_mobile_flutter
-      identifier: rum_mobile_flutter_advanced_config
+    - name: Rastrear errores y bloqueos
+      url: real_user_monitoring/setup/enable_rum/track_errors/
+      parent: rum_setup_enable
+      identifier: rum_setup_enable_track_errors
       weight: 103
-    - name: Datos recopilados
-      url: real_user_monitoring/application_monitoring/flutter/data_collected
-      parent: rum_mobile_flutter
-      identifier: rum_mobile_flutter_data_collected
+    - name: Rastrear solicitudes de red
+      url: real_user_monitoring/setup/enable_rum/track_network_requests/
+      parent: rum_setup_enable
+      identifier: rum_setup_enable_track_network_requests
       weight: 104
-    - name: Mobile Vitals
-      url: real_user_monitoring/application_monitoring/flutter/mobile_vitals?tab=flutter
-      parent: rum_mobile_flutter
-      identifier: rum_mobile_flutter_mobile_vitals
+    - name: Rastrear inicios de aplicaciones
+      url: real_user_monitoring/setup/enable_rum/track_application_startups/
+      parent: rum_setup_enable
+      identifier: rum_setup_enable_track_application_startups
       weight: 105
-    - name: Señales de frustración
-      url: real_user_monitoring/application_monitoring/flutter/frustration_signals
-      parent: rum_mobile_flutter
-      identifier: rum_mobile_flutter_frustration_signals
+    - name: Rastrear latencia de la interfaz de usuario
+      url: real_user_monitoring/setup/enable_rum/track_ui_latency/
+      parent: rum_setup_enable
+      identifier: rum_setup_enable_track_ui_latency
       weight: 106
-    - name: Seguimiento de vistas web
-      url: real_user_monitoring/application_monitoring/flutter/web_view_tracking?tab=flutter
-      parent: rum_mobile_flutter
-      identifier: rum_mobile_flutter_web_view_tracking
+    - name: Rastrear navegación
+      url: real_user_monitoring/setup/enable_rum/track_navigation/
+      parent: rum_setup_enable
+      identifier: rum_setup_enable_track_navigation
       weight: 107
-    - name: Bibliotecas integradas
-      url: real_user_monitoring/application_monitoring/flutter/integrated_libraries
-      parent: rum_mobile_flutter
-      identifier: rum_mobile_flutter_integrated_libraries
+    - name: Rastrear interacciones de usuario
+      url: real_user_monitoring/setup/enable_rum/track_user_interactions/
+      parent: rum_setup_enable
+      identifier: rum_setup_enable_track_user_interactions
       weight: 108
-    - name: Solución de problemas
-      url: real_user_monitoring/application_monitoring/flutter/troubleshooting
-      parent: rum_mobile_flutter
-      identifier: rum_mobile_flutter_troubleshooting
+    - name: Rastrear señales de frustración
+      url: real_user_monitoring/setup/enable_rum/track_frustration_signals/
+      parent: rum_setup_enable
+      identifier: rum_setup_enable_track_frustration_signals
       weight: 109
-    - name: Kotlin Multiplatform
-      url: real_user_monitoring/application_monitoring/kotlin_multiplatform
-      parent: application_monitoring
-      identifier: rum_mobile_kotlin
+    - name: Rastrear Eventos en segundo plano
+      url: real_user_monitoring/setup/enable_rum/track_background_events/
+      parent: rum_setup_enable
+      identifier: rum_setup_enable_track_background_events
+      weight: 110
+    - name: Configuración avanzada
+      url: real_user_monitoring/setup/enable_rum/advanced_configuration/
+      parent: rum_setup_enable
+      identifier: rum_setup_enable_advanced_configuration
+      weight: 111
+    - name: Recopilar reproducciones de sesiones
+      url: session_replay/setup_and_configuration/
+      parent: rum_setup
+      identifier: rum_setup_session_replays
       weight: 204
-    - name: Configuración
-      url: real_user_monitoring/application_monitoring/kotlin_multiplatform/setup
-      parent: rum_mobile_kotlin
-      identifier: rum_mobile_kotlin_setup
-      weight: 101
-    - name: Reporte de fallo
-      url: real_user_monitoring/application_monitoring/kotlin_multiplatform/error_tracking
-      parent: rum_mobile_kotlin
-      identifier: rum_mobile_kotlin_crash
-      weight: 102
-    - name: Configuración avanzada
-      url: real_user_monitoring/application_monitoring/kotlin_multiplatform/advanced_configuration
-      parent: rum_mobile_kotlin
-      identifier: rum_mobile_kotlin_advanced_config
-      weight: 103
-    - name: Datos recopilados
-      url: real_user_monitoring/application_monitoring/kotlin_multiplatform/data_collected
-      parent: rum_mobile_kotlin
-      identifier: rum_mobile_kotlin_data_collected
-      weight: 104
-    - name: Mobile Vitals
-      url: real_user_monitoring/application_monitoring/kotlin_multiplatform/mobile_vitals
-      parent: rum_mobile_kotlin
-      identifier: rum_mobile_kotlin_mobile_vitals
-      weight: 105
-    - name: Señales de frustración
-      url: real_user_monitoring/application_monitoring/kotlin_multiplatform/frustration_signals
-      parent: rum_mobile_kotlin
-      identifier: rum_mobile_kotlin_frustration_signals
-      weight: 106
-    - name: Seguimiento de vistas web
-      url: real_user_monitoring/application_monitoring/kotlin_multiplatform/web_view_tracking
-      parent: rum_mobile_kotlin
-      identifier: rum_mobile_kotlin_web_view_tracking
-      weight: 107
-    - name: Bibliotecas integradas
-      url: real_user_monitoring/application_monitoring/kotlin_multiplatform/integrated_libraries
-      parent: rum_mobile_kotlin
-      identifier: rum_mobile_kotlin_integrated_libraries
-      weight: 108
-    - name: Solución de problemas
-      url: real_user_monitoring/application_monitoring/kotlin_multiplatform/troubleshooting
-      parent: rum_mobile_kotlin
-      identifier: rum_mobile_kotlin_troubleshooting
-      weight: 109
-    - name: React Native
-      url: real_user_monitoring/application_monitoring/react_native
-      parent: application_monitoring
-      identifier: rum_mobile_react_native
-      weight: 205
-    - name: Configuración
-      url: real_user_monitoring/application_monitoring/react_native/setup
-      parent: rum_mobile_react_native
-      identifier: rum_mobile_react_setup
-      weight: 101
-    - name: Reporte de fallo
-      url: real_user_monitoring/application_monitoring/react_native/error_tracking
-      parent: rum_mobile_react_native
-      identifier: rum_mobile_react_crash
-      weight: 102
-    - name: Configuración avanzada
-      url: real_user_monitoring/application_monitoring/react_native/advanced_configuration
-      parent: rum_mobile_react_native
-      identifier: rum_mobile_react_advanced_config
-      weight: 103
-    - name: Datos recopilados
-      url: real_user_monitoring/application_monitoring/react_native/data_collected
-      parent: rum_mobile_react_native
-      identifier: rum_mobile_react_data_collected
-      weight: 104
-    - name: Mobile Vitals
-      url: real_user_monitoring/application_monitoring/react_native/mobile_vitals?tab=reactnative
-      parent: rum_mobile_react_native
-      identifier: rum_mobile_react_mobile_vitals
-      weight: 105
-    - name: Señales de frustración
-      url: real_user_monitoring/application_monitoring/react_native/frustration_signals
-      parent: rum_mobile_react_native
-      identifier: rum_mobile_react_frustration_signals
-      weight: 106
-    - name: Seguimiento de vistas web
-      url: real_user_monitoring/application_monitoring/react_native/web_view_tracking?tab=reactnative
-      parent: rum_mobile_react_native
-      identifier: rum_mobile_react_web_view_tracking
-      weight: 107
-    - name: Bibliotecas integradas
-      url: real_user_monitoring/application_monitoring/react_native/integrated_libraries
-      parent: rum_mobile_react_native
-      identifier: rum_mobile_react_integrated_libraries
-      weight: 108
-    - name: Solución de problemas
-      url: real_user_monitoring/application_monitoring/react_native/troubleshooting
-      parent: rum_mobile_react_native
-      identifier: rum_mobile_react_troubleshooting
-      weight: 109
-    - name: C / C++
-      url: real_user_monitoring/application_monitoring/cpp
-      parent: application_monitoring
-      identifier: rum_cpp
-      weight: 205
-    - name: Configuración
-      url: real_user_monitoring/application_monitoring/cpp/setup
-      parent: rum_cpp
-      identifier: rum_cpp_setup
-      weight: 101
-    - name: Reporte de fallo
-      url: real_user_monitoring/application_monitoring/cpp/error_tracking
-      parent: rum_cpp
-      identifier: rum_cpp_crash
-      weight: 102
-    - name: Configuración avanzada
-      url: real_user_monitoring/application_monitoring/cpp/advanced_configuration
-      parent: rum_cpp
-      identifier: rum_cpp_advanced_configuration
-      weight: 103
-    - name: Datos recopilados
-      url: real_user_monitoring/application_monitoring/cpp/data_collected
-      parent: rum_cpp
-      identifier: rum_cpp_data_collected
-      weight: 104
-    - name: Configuración avanzada de compilación
-      url: real_user_monitoring/application_monitoring/cpp/advanced_build_configuration
-      parent: rum_cpp
-      identifier: rum_cpp_advanced_build_configuration
-      weight: 105
-    - name: Solución de problemas
-      url: real_user_monitoring/application_monitoring/cpp/troubleshooting
-      parent: rum_cpp
-      identifier: rum_cpp_troubleshooting
-      weight: 106
-    - name: Versiones admitidas
-      url: real_user_monitoring/application_monitoring/cpp/supported_versions
-      parent: rum_cpp
-      identifier: rum_cpp_supported_versions
-      weight: 107
-    - name: Electron
-      url: real_user_monitoring/application_monitoring/electron
-      parent: application_monitoring
-      identifier: rum_electron
-      weight: 206
-    - name: Configuración
-      url: real_user_monitoring/application_monitoring/electron/setup
-      parent: rum_electron
-      identifier: rum_electron_setup
-      weight: 101
-    - name: Error Tracking
-      url: real_user_monitoring/application_monitoring/electron/error_tracking
-      parent: rum_electron
-      identifier: rum_electron_error_tracking
-      weight: 102
-    - name: Configuración avanzada
-      url: real_user_monitoring/application_monitoring/electron/advanced_configuration
-      parent: rum_electron
-      identifier: rum_electron_advanced_configuration
-      weight: 103
-    - name: Datos recopilados
-      url: real_user_monitoring/application_monitoring/electron/data_collected
-      parent: rum_electron
-      identifier: rum_electron_data_collected
-      weight: 104
-    - name: Solución de problemas
-      url: real_user_monitoring/application_monitoring/electron/troubleshooting
-      parent: rum_electron
-      identifier: rum_electron_troubleshooting
-      weight: 105
-    - name: Roku
-      url: real_user_monitoring/application_monitoring/roku
-      parent: application_monitoring
-      identifier: rum_mobile_roku
-      weight: 207
-    - name: Configuración
-      url: real_user_monitoring/application_monitoring/roku/setup
-      parent: rum_mobile_roku
-      identifier: rum_mobile_roku_setup
-      weight: 101
-    - name: Reporte de fallo
-      url: real_user_monitoring/application_monitoring/roku/error_tracking
-      parent: rum_mobile_roku
-      identifier: rum_mobile_roku_crash
-      weight: 102
-    - name: Configuración avanzada
-      url: real_user_monitoring/application_monitoring/roku/advanced_configuration
-      parent: rum_mobile_roku
-      identifier: rum_mobile_roku_advanced_configuration
-      weight: 103
-    - name: Datos recopilados
-      url: real_user_monitoring/application_monitoring/roku/data_collected
-      parent: rum_mobile_roku
-      identifier: rum_mobile_roku_data_collected
-      weight: 104
-    - name: Seguimiento de vistas web
-      url: real_user_monitoring/application_monitoring/roku/web_view_tracking
-      parent: rum_mobile_roku
-      identifier: rum_mobile_roku_web_view_tracking
-      weight: 105
-    - name: Unity
-      url: real_user_monitoring/application_monitoring/unity
-      parent: application_monitoring
-      identifier: rum_mobile_unity
-      weight: 208
-    - name: Configuración
-      url: real_user_monitoring/application_monitoring/unity/setup
-      parent: rum_mobile_unity
-      identifier: rum_mobile_unity_setup
-      weight: 101
-    - name: Reporte de fallo
-      url: real_user_monitoring/application_monitoring/unity/error_tracking
-      parent: rum_mobile_unity
-      identifier: rum_mobile_unity_error_tracking
-      weight: 102
-    - name: Configuración avanzada
-      url: real_user_monitoring/application_monitoring/unity/advanced_configuration
-      parent: rum_mobile_unity
-      identifier: rum_mobile_unity_advanced_configuration
-      weight: 103
-    - name: Datos recopilados
-      url: real_user_monitoring/application_monitoring/unity/data_collected
-      parent: rum_mobile_unity
-      identifier: rum_mobile_unity_data_collected
-      weight: 104
-    - name: Mobile Vitals
-      url: real_user_monitoring/application_monitoring/unity/mobile_vitals?tab=unity
-      parent: rum_mobile_unity
-      identifier: rum_mobile_unity_mobile_vitals
-      weight: 105
-    - name: Solución de problemas
-      url: real_user_monitoring/application_monitoring/unity/troubleshooting
-      parent: rum_mobile_unity
-      identifier: rum_mobile_unity_troubleshooting
-      weight: 106
-    - name: .NET MAUI
-      url: real_user_monitoring/application_monitoring/maui
-      parent: application_monitoring
-      identifier: rum_mobile_maui
-      weight: 209
-    - name: Configuración
-      url: real_user_monitoring/application_monitoring/maui/setup
-      parent: rum_mobile_maui
-      identifier: rum_mobile_maui_setup
-      weight: 101
-    - name: Reporte de fallo
-      url: real_user_monitoring/application_monitoring/maui/error_tracking
-      parent: rum_mobile_maui
-      identifier: rum_mobile_maui_crash
-      weight: 102
-    - name: Configuración avanzada
-      url: real_user_monitoring/application_monitoring/maui/advanced_configuration
-      parent: rum_mobile_maui
-      identifier: rum_mobile_maui_advanced_config
-      weight: 103
-    - name: Datos recopilados
-      url: real_user_monitoring/application_monitoring/maui/data_collected
-      parent: rum_mobile_maui
-      identifier: rum_mobile_maui_data_collected
-      weight: 104
-    - name: Mobile Vitals
-      url: real_user_monitoring/application_monitoring/maui/mobile_vitals
-      parent: rum_mobile_maui
-      identifier: rum_mobile_maui_mobile_vitals
-      weight: 105
-    - name: Señales de frustración
-      url: real_user_monitoring/application_monitoring/maui/frustration_signals
-      parent: rum_mobile_maui
-      identifier: rum_mobile_maui_frustration_signals
-      weight: 106
-    - name: Solución de problemas
-      url: real_user_monitoring/application_monitoring/maui/troubleshooting
-      parent: rum_mobile_maui
-      identifier: rum_mobile_maui_troubleshooting
-      weight: 109
-    - name: Plataforma
-      identifier: real_user_monitoring_platform
-      url: real_user_monitoring/platform
-      parent: rum
-      weight: 4
-    - name: Dashboards
-      url: real_user_monitoring/platform/dashboards/
-      parent: real_user_monitoring_platform
-      identifier: rum_dashboards
-      weight: 401
-    - name: Rendimiento
-      url: real_user_monitoring/platform/dashboards/performance
-      parent: rum_dashboards
-      identifier: rum_dashboards_performance
-      weight: 101
-    - name: Pruebas y despliegue
-      url: real_user_monitoring/platform/dashboards/testing_and_deployment
-      parent: rum_dashboards
-      identifier: rum_dashboards_testing_and_deployment
-      weight: 102
-    - name: Uso
-      url: real_user_monitoring/platform/dashboards/usage
-      parent: rum_dashboards
-      identifier: rum_dashboards_usage
-      weight: 103
-    - name: Errores
-      url: real_user_monitoring/platform/dashboards/errors
-      parent: rum_dashboards
-      identifier: rum_dashboards_errors
-      weight: 104
-    - name: Seguimientos
-      url: monitors/types/real_user_monitoring/
-      parent: real_user_monitoring_platform
-      identifier: rum_monitors
-      weight: 402
-    - name: Generar Custom Metrics
-      url: real_user_monitoring/platform/generate_metrics
-      parent: real_user_monitoring_platform
-      identifier: rum_generate_metrics
-      weight: 403
-    - name: Explorar datos de RUM
-      url: real_user_monitoring/explorer/
-      parent: rum
-      identifier: rum_explorer
-      weight: 5
-    - name: Buscar eventos de RUM
-      url: real_user_monitoring/explorer/search/
-      parent: rum_explorer
-      identifier: rum_explorer_search
-      weight: 501
-    - name: Sintaxis de búsqueda
-      url: real_user_monitoring/explorer/search_syntax/
-      parent: rum_explorer
-      identifier: rum_explorer_search_syntax
-      weight: 502
-    - name: Grupo
-      url: real_user_monitoring/explorer/group/
-      parent: rum_explorer
-      identifier: rum_explorer_group
-      weight: 503
-    - name: Visualizar
-      url: real_user_monitoring/explorer/visualize/
-      parent: rum_explorer
-      identifier: rum_explorer_visualize
-      weight: 504
-    - name: Eventos
-      url: real_user_monitoring/explorer/events/
-      parent: rum_explorer
-      identifier: rum_explorer_events
-      weight: 505
-    - name: Exportar
-      url: real_user_monitoring/explorer/export/
-      parent: rum_explorer
-      identifier: rum_explorer_export
-      weight: 506
-    - name: Saved Views
-      url: real_user_monitoring/explorer/saved_views/
-      parent: rum_explorer
-      identifier: rum_explorer_saved_views
-      weight: 507
-    - name: Watchdog Insights para RUM
-      url: real_user_monitoring/explorer/watchdog_insights/
-      parent: rum_explorer
-      identifier: rum_explorer_watchdog_insights
-      weight: 508
-    - name: Correlacionar RUM con otra telemetría
-      url: /real_user_monitoring/correlate_with_other_telemetry/
-      parent: rum
-      identifier: rum_correlate_with_other_telemetry
-      weight: 6
-    - name: Correlacionar LLM con RUM
-      url: /real_user_monitoring/correlate_with_other_telemetry/llm_observability
-      parent: rum_correlate_with_other_telemetry
-      identifier: rum_correlate_with_other_telemetry_llm
-      weight: 601
-    - name: Correlacionar registros con RUM
-      url: /real_user_monitoring/correlate_with_other_telemetry/logs
-      parent: rum_correlate_with_other_telemetry
-      identifier: rum_correlate_with_other_telemetry_logs
-      weight: 602
-    - name: Correlacionar Profiling con RUM
-      url: real_user_monitoring/correlate_with_other_telemetry/profiling/
-      parent: rum_correlate_with_other_telemetry
-      identifier: rum_correlate_with_other_telemetry_profiling
-      weight: 603
-    - name: Correlacionar Synthetics con RUM
-      url: real_user_monitoring/correlate_with_other_telemetry/synthetics/
-      parent: rum_correlate_with_other_telemetry
-      identifier: rum_correlate_with_other_telemetry_synthetics
-      weight: 607
-    - name: Correlacionar Traces con RUM
-      url: /real_user_monitoring/correlate_with_other_telemetry/apm
-      parent: rum_correlate_with_other_telemetry
-      identifier: rum_correlate_with_other_telemetry_apm
-      weight: 608
-    - name: Feature Flag Tracking
-      url: real_user_monitoring/feature_flag_tracking
-      parent: rum
-      identifier: rum_feature_flag_tracking
-      weight: 7
-    - name: Configuración
-      url: real_user_monitoring/feature_flag_tracking/setup
-      parent: rum_feature_flag_tracking
-      identifier: rum_feature_flag_tracking_setup
-      weight: 701
-    - name: Uso de Feature Flags
-      url: real_user_monitoring/feature_flag_tracking/using_feature_flags
-      parent: rum_feature_flag_tracking
-      identifier: rum_feature_flag_tracking_use
-      weight: 702
-    - name: Error Tracking
-      url: real_user_monitoring/error_tracking/
-      parent: rum
-      identifier: rum_error_tracking
-      weight: 8
-    - name: Explorador
-      url: real_user_monitoring/error_tracking/explorer/
-      parent: rum_error_tracking
-      identifier: rum_error_tracking_explorer
-      weight: 801
-    - name: Issue States
-      url: real_user_monitoring/error_tracking/issue_states
-      parent: rum_error_tracking
-      identifier: rum_error_tracking_states
-      weight: 802
-    - name: Rastrear errores de navegador
-      url: real_user_monitoring/error_tracking/browser/
-      parent: rum_error_tracking
-      identifier: rum_error_tracking_browser
-      weight: 803
-    - name: Rastrear errores móviles
-      url: real_user_monitoring/error_tracking/mobile/
-      parent: rum_error_tracking
-      identifier: rum_error_tracking_mobile
-      weight: 804
-    - name: Agrupación de errores
-      url: real_user_monitoring/error_tracking/error_grouping
-      parent: rum_error_tracking
-      identifier: rum_error_tracking_error_grouping
-      weight: 805
-    - name: Seguimientos
-      url: real_user_monitoring/error_tracking/monitors
-      parent: rum_error_tracking
-      identifier: rum_error_tracking_monitors
-      weight: 807
-    - name: Identificar commits sospechosos
-      url: real_user_monitoring/error_tracking/suspect_commits
-      parent: rum_error_tracking
-      identifier: rum_error_tracking_suspect_commits
-      weight: 808
-    - name: Solución de problemas
-      url: real_user_monitoring/error_tracking/troubleshooting
-      parent: rum_error_tracking
-      identifier: rum_error_tracking_troubleshooting
-      weight: 809
-    - name: Bits en RUM
-      url: real_user_monitoring/bits_ai/
-      parent: rum
-      identifier: rum_bits_ai
-      weight: 9
-    - name: Optimizar el rendimiento
-      url: real_user_monitoring/bits_ai/optimize_performance/
-      parent: rum_bits_ai
-      identifier: rum_bits_ai_optimize_performance
-      weight: 901
-    - name: Investigar regresiones
-      url: real_user_monitoring/bits_ai/investigate_regressions/
-      parent: rum_bits_ai
-      identifier: rum_bits_ai_investigate_regressions
-      weight: 902
-    - name: Bits Chat en RUM
-      url: real_user_monitoring/bits_ai/bits_chat/
-      parent: rum_bits_ai
-      identifier: rum_bits_ai_bits_chat
-      weight: 903
-    - name: RUM Without Limits
-      url: real_user_monitoring/rum_without_limits/
-      parent: rum
-      identifier: rum_without_limits
-      weight: 10
-    - name: Métricas
-      url: real_user_monitoring/rum_without_limits/metrics
-      parent: rum_without_limits
-      identifier: rum_without_limits_metrics
-      weight: 901
-    - name: Filtros de retención
-      url: real_user_monitoring/rum_without_limits/retention_filters
-      parent: rum_without_limits
-      identifier: rum_without_limits_retention
-      weight: 902
-    - name: Cuotas de retención
-      url: real_user_monitoring/rum_without_limits/retention_quotas
-      parent: rum_without_limits
-      identifier: rum_without_limits_retention_quotas
-      weight: 903
-    - name: Seguimiento de operaciones
-      url: real_user_monitoring/operations_monitoring/
-      parent: rum
-      identifier: rum_operations_monitoring
-      weight: 11
-    - name: Archivo administrado
-      url: real_user_monitoring/managed_archive/
-      parent: rum
-      identifier: rum_managed_archive
-      weight: 12
-    - name: Export Pipelines
-      url: real_user_monitoring/rum_export/
-      parent: rum
-      identifier: rum_export
-      weight: 13
-    - name: Propiedad de visualizar
-      url: real_user_monitoring/ownership_of_views/
-      parent: rum
-      identifier: rum_ownership_of_views
-      weight: 14
     - name: Remote Configuration
       url: real_user_monitoring/remote_configuration/
-      parent: rum
+      parent: rum_setup
       identifier: rum_remote_configuration
-      weight: 15
+      weight: 205
+    - name: Plugins e Integrations adicionales
+      url: real_user_monitoring/setup/additional_plugins/
+      parent: rum_setup
+      identifier: rum_setup_additional_plugins
+      weight: 206
+    - name: Datos recopilados
+      url: real_user_monitoring/setup/data_collected/
+      parent: rum
+      identifier: rum_setup_data_collected
+      weight: 3
+    - name: Enriquecer datos de RUM
+      url: real_user_monitoring/enrich_rum_data/
+      parent: rum
+      identifier: rum_setup_enrich_rum_data
+      weight: 4
+    - name: Agregar contexto personalizado
+      url: real_user_monitoring/enrich_rum_data/add_custom_context
+      parent: rum_setup_enrich_rum_data
+      identifier: rum_setup_enrich_rum_add_custom_context
+      weight: 401
+    - name: Rastrear usuarios y cuentas
+      url: real_user_monitoring/enrich_rum_data/track_user_ids
+      parent: rum_setup_enrich_rum_data
+      identifier: rum_setup_enrich_rum_track_user_ids
+      weight: 402
+    - name: Modificar o descartar Eventos de RUM del lado del cliente
+      url: real_user_monitoring/enrich_rum_data/modify_or_drop_rum_events/
+      parent: rum_setup_enrich_rum_data
+      identifier: rum_setup_enrich_rum_data_modify_or_drop_rum_events
+      weight: 403
+    - name: Hacer un seguimiento de la navegación entre vistas web
+      url: real_user_monitoring/enrich_rum_data/track_navigation_across_web_views/
+      parent: rum_setup_enrich_rum_data
+      identifier: rum_setup_enrich_rum_data_track_navigation_across_web_views
+      weight: 404
+    - name: Rastrear trazas de frontend a backend
+      url: real_user_monitoring/enrich_rum_data/track_frontend_to_backend_traces/
+      parent: rum_setup_enrich_rum_data
+      identifier: rum_setup_enrich_rum_data_track_frontend_to_backend_traces
+      weight: 405
+    - name: Recopilar perfiles de frontend
+      url: real_user_monitoring/enrich_rum_data/collect_frontend_profiles/
+      parent: rum_setup_enrich_rum_data
+      identifier: rum_setup_enrich_rum_data_collect_frontend_profiles
+      weight: 406
+    - name: Hacer un seguimiento de Feature Flags
+      url: real_user_monitoring/enrich_rum_data/track_feature_flags/
+      parent: rum_setup_enrich_rum_data
+      identifier: rum_setup_enrich_rum_data_track_feature_flags
+      weight: 407
+    - name: Definir propietarios de vistas
+      url: real_user_monitoring/enrich_rum_data/define_view_owners/
+      parent: rum_setup_enrich_rum_data
+      identifier: rum_setup_enrich_rum_data_define_view_owners
+      weight: 408
+    - name: Habilitar enriquecimiento de GeoIP
+      url: real_user_monitoring/enrich_rum_data/enable_geoip_enrichment/
+      parent: rum_setup_enrich_rum_data
+      identifier: rum_setup_enrich_rum_data_enable_geoip_enrichment
+      weight: 409
+    - name: Medir el estado con métricas
+      url: real_user_monitoring/measure_health_with_metrics/
+      parent: rum
+      identifier: rum_setup_measure_health_with_metrics
+      weight: 5
+    - name: Métricas listas para usar
+      url: real_user_monitoring/measure_health_with_metrics/out_of_the_box_metrics/
+      parent: rum_setup_measure_health_with_metrics
+      identifier: rum_setup_measure_health_with_metrics_out_of_the_box_metrics
+      weight: 501
+    - name: Crear Custom Metrics
+      url: real_user_monitoring/measure_health_with_metrics/create_custom_metrics/
+      parent: rum_setup_measure_health_with_metrics
+      identifier: rum_setup_measure_health_with_metrics_create_custom_metrics
+      weight: 502
+    - name: Retener y recuperar sesiones valiosas
+      url: real_user_monitoring/retain_and_recover_valuable_sessions/
+      parent: rum
+      identifier: rum_retain_and_recover_valuable_sessions
+      weight: 6
+    - name: Configurar filtros de retención
+      url: real_user_monitoring/retain_and_recover_valuable_sessions/configure_retention_filters/
+      parent: rum_retain_and_recover_valuable_sessions
+      identifier: rum_retain_and_recover_valuable_sessions_configure_retention_filters
+      weight: 601
+    - name: Controlar volúmenes con cuotas
+      url: real_user_monitoring/retain_and_recover_valuable_sessions/control_volumes_with_quotas/
+      parent: rum_retain_and_recover_valuable_sessions
+      identifier: rum_retain_and_recover_valuable_sessions_control_volumes_with_quotas
+      weight: 602
+    - name: Recuperar sesiones del archivo administrado
+      url: real_user_monitoring/retain_and_recover_valuable_sessions/recover_sessions_from_managed_archives/
+      parent: rum_retain_and_recover_valuable_sessions
+      identifier: rum_retain_and_recover_valuable_sessions_recover_sessions_from_managed_archives
+      weight: 603
+    - name: Investigar problemas
+      url: real_user_monitoring/investigate_problems/
+      parent: rum
+      identifier: rum_investigate_problems
+      weight: 7
+    - name: Explorar datos retenidos
+      url: real_user_monitoring/investigate_problems/explore_retained_data/
+      parent: rum_investigate_problems
+      identifier: rum_investigate_problems_explore_retained_data
+      weight: 701
+    - name: Buscar eventos de RUM
+      url: real_user_monitoring/investigate_problems/explore_retained_data/search/
+      parent: rum_investigate_problems_explore_retained_data
+      identifier: rum_setup_investigate_problems_explore_retained_data_search
+      weight: 101
+    - name: Sintaxis de búsqueda
+      url: real_user_monitoring/investigate_problems/explore_retained_data/search_syntax/
+      parent: rum_investigate_problems_explore_retained_data
+      identifier: rum_setup_investigate_problems_explore_retained_data_search_syntax
+      weight: 102
+    - name: Agrupar Eventos de RUM
+      url: real_user_monitoring/investigate_problems/explore_retained_data/group/
+      parent: rum_investigate_problems_explore_retained_data
+      identifier: rum_setup_investigate_problems_explore_retained_data_group
+      weight: 103
+    - name: Visualizar
+      url: real_user_monitoring/investigate_problems/explore_retained_data/visualize/
+      parent: rum_investigate_problems_explore_retained_data
+      identifier: rum_setup_investigate_problems_explore_retained_data_visualize
+      weight: 104
+    - name: Panel lateral de eventos
+      url: real_user_monitoring/investigate_problems/explore_retained_data/events/
+      parent: rum_investigate_problems_explore_retained_data
+      identifier: rum_setup_investigate_problems_explore_retained_data_events
+      weight: 105
+    - name: Saved Views
+      url: real_user_monitoring/investigate_problems/explore_retained_data/saved_views/
+      parent: rum_investigate_problems_explore_retained_data
+      identifier: rum_setup_investigate_problems_explore_retained_data_saved_views
+      weight: 106
+    - name: Exportar Eventos y gráficos de RUM
+      url: real_user_monitoring/investigate_problems/explore_retained_data/export/
+      parent: rum_investigate_problems_explore_retained_data
+      identifier: rum_setup_investigate_problems_explore_retained_data_export
+      weight: 107
+    - name: Watchdog Insights para RUM
+      url: real_user_monitoring/investigate_problems/explore_retained_data/watchdog_insights/
+      parent: rum_investigate_problems_explore_retained_data
+      identifier: rum_setup_investigate_problems_explore_retained_data_watchdog_insights
+      weight: 108
+    - name: Clasificar errores y bloqueos
+      url: real_user_monitoring/investigate_problems/triage_errors_and_crashes/
+      parent: rum_investigate_problems
+      identifier: rum_investigate_problems_triage_errors_and_crashes
+      weight: 702
+    - name: Explorador
+      url: real_user_monitoring/investigate_problems/triage_errors_and_crashes/explorer/
+      parent: rum_investigate_problems_triage_errors_and_crashes
+      identifier: rum_investigate_problems_triage_errors_and_crashes_explorer
+      weight: 101
+    - name: Issue States
+      url: real_user_monitoring/investigate_problems/triage_errors_and_crashes/issue_states
+      parent: rum_investigate_problems_triage_errors_and_crashes
+      identifier: rum_investigate_problems_triage_errors_and_crashes_states
+      weight: 102
+    - name: Agrupación de errores
+      url: real_user_monitoring/investigate_problems/triage_errors_and_crashes/error_grouping
+      parent: rum_investigate_problems_triage_errors_and_crashes
+      identifier: rum_investigate_problems_triage_errors_and_crashes_error_grouping
+      weight: 105
+    - name: Seguimientos
+      url: real_user_monitoring/investigate_problems/triage_errors_and_crashes/monitors
+      parent: rum_investigate_problems_triage_errors_and_crashes
+      identifier: rum_investigate_problems_triage_errors_and_crashes_monitors
+      weight: 106
+    - name: Identificar commits sospechosos
+      url: real_user_monitoring/investigate_problems/triage_errors_and_crashes/suspect_commits
+      parent: rum_investigate_problems_triage_errors_and_crashes
+      identifier: rum_investigate_problems_triage_errors_and_crashes_suspect_commits
+      weight: 107
+    - name: Solución de problemas
+      url: real_user_monitoring/investigate_problems/triage_errors_and_crashes/troubleshooting
+      parent: rum_investigate_problems_triage_errors_and_crashes
+      identifier: rum_investigate_problems_triage_errors_and_crashes_troubleshooting
+      weight: 108
+    - name: Solucionar problemas con IA
+      url: real_user_monitoring/investigate_problems/troubleshoot_with_ai/
+      parent: rum_investigate_problems
+      identifier: rum_investigate_problems_troubleshoot_with_ai
+      weight: 703
+    - name: Optimizar el rendimiento
+      url: real_user_monitoring/investigate_problems/troubleshoot_with_ai/optimize_performance/
+      parent: rum_investigate_problems_troubleshoot_with_ai
+      identifier: rum_investigate_problems_troubleshoot_with_ai_optimize_performance
+      weight: 101
+    - name: Investigar regresiones
+      url: real_user_monitoring/investigate_problems/troubleshoot_with_ai/investigate_regressions/
+      parent: rum_investigate_problems_troubleshoot_with_ai
+      identifier: rum_investigate_problems_troubleshoot_with_ai_investigate_regressions
+      weight: 102
+    - name: Bits Chat en RUM
+      url: real_user_monitoring/investigate_problems/troubleshoot_with_ai/bits_chat/
+      parent: rum_investigate_problems_troubleshoot_with_ai
+      identifier: rum_investigate_problems_troubleshoot_with_ai_bits_chat
+      weight: 103
+    - name: Hacer un seguimiento de operaciones críticas
+      url: real_user_monitoring/track_critical_operations/
+      parent: rum
+      identifier: rum_track_critical_operations
+      weight: 8
+    - name: Administrar y extender RUM
+      identifier: rum_administer_and_extend_rum
+      url: real_user_monitoring/administer_and_extend_rum/
+      parent: rum
+      weight: 9
+    - name: Usar Dashboards de RUM
+      url: real_user_monitoring/administer_and_extend_rum/dashboards/
+      parent: rum_administer_and_extend_rum
+      identifier: rum_administer_and_extend_rum_dashboards
+      weight: 901
+    - name: Dashboards de rendimiento
+      url: real_user_monitoring/administer_and_extend_rum/dashboards/performance
+      parent: rum_administer_and_extend_rum_dashboards
+      identifier: rum_administer_and_extend_rum_dashboards_performance
+      weight: 101
+    - name: Dashboards de pruebas y despliegue
+      url: real_user_monitoring/administer_and_extend_rum/dashboards/testing_and_deployment
+      parent: rum_administer_and_extend_rum_dashboards
+      identifier: rum_administer_and_extend_rum_dashboards_testing_and_deployment
+      weight: 102
+    - name: Dashboards de uso
+      url: real_user_monitoring/administer_and_extend_rum/dashboards/usage
+      parent: rum_administer_and_extend_rum_dashboards
+      identifier: rum_administer_and_extend_rum_dashboards_usage
+      weight: 103
+    - name: Dashboards de errores
+      url: real_user_monitoring/administer_and_extend_rum/dashboards/errors
+      parent: rum_administer_and_extend_rum_dashboards
+      identifier: rum_administer_and_extend_rum_dashboards_errors
+      weight: 104
+    - name: Configurar monitores
+      url: /monitors/types/real_user_monitoring
+      parent: rum_administer_and_extend_rum
+      identifier: rum_administer_and_extend_rum_monitors
+      weight: 902
+    - name: Configurar permisos
+      url: real_user_monitoring/administer_and_extend_rum/configure_permissions/
+      parent: rum_administer_and_extend_rum
+      identifier: rum_administer_and_extend_rum_configure_permissions
+      weight: 903
+    - name: Correlacionar RUM con otra telemetría
+      url: real_user_monitoring/administer_and_extend_rum/correlate_with_other_telemetry/
+      parent: rum_administer_and_extend_rum
+      identifier: rum_administer_and_extend_rum_correlate_with_other_telemetry
+      weight: 904
+    - name: Export Pipelines
+      url: real_user_monitoring/rum_export/
+      parent: rum_administer_and_extend_rum
+      identifier: rum_administer_and_extend_rum_export
+      weight: 905
+    - name: Agent Observability
+      url: real_user_monitoring/administer_and_extend_rum/correlate_with_other_telemetry/llm_observability
+      parent: rum_administer_and_extend_rum_correlate_with_other_telemetry
+      identifier: rum_administer_and_extend_rum_correlate_with_other_telemetry_llm
+      weight: 101
+    - name: Registros de frontend
+      url: real_user_monitoring/administer_and_extend_rum/correlate_with_other_telemetry/logs
+      parent: rum_administer_and_extend_rum_correlate_with_other_telemetry
+      identifier: rum_administer_and_extend_rum_correlate_with_other_telemetry_logs
+      weight: 102
+    - name: Sintéticos
+      url: real_user_monitoring/administer_and_extend_rum/correlate_with_other_telemetry/synthetics/
+      parent: rum_administer_and_extend_rum_correlate_with_other_telemetry
+      identifier: rum_administer_and_extend_rum_correlate_with_other_telemetry_synthetics
+      weight: 103
+    - name: Referencia
+      identifier: rum_reference
+      url: real_user_monitoring/reference/
+      parent: rum
+      weight: 10
+    - name: Recursos externos
+      url: real_user_monitoring/reference/external_resources/
+      parent: rum_reference
+      identifier: rum_reference_external_resources
+      weight: 1001
+    - name: Impacto en el rendimiento del SDK
+      url: real_user_monitoring/reference/sdk_performance_impact/
+      parent: rum_reference
+      identifier: rum_reference_sdk_performance_impact
+      weight: 1003
+    - name: Solución de problemas
+      url: real_user_monitoring/reference/troubleshooting/
+      parent: rum_reference
+      identifier: rum_reference_troubleshooting
+      weight: 1004
+    - name: Data Security
+      identifier: real_user_monitoring_data_security
+      url: data_security/real_user_monitoring/
+      parent: rum_reference
+      weight: 1005
     - name: Guías
       url: real_user_monitoring/guide/
       parent: rum
       identifier: rum_guides
-      weight: 16
-    - name: Data Security
-      identifier: real_user_monitoring_data_security
-      url: data_security/real_user_monitoring/
-      parent: rum
-      weight: 17
+      weight: 11
     - name: Product Analytics
       url: product_analytics/
       pre: product-analytics
@@ -10515,21 +10694,26 @@ menu:
       parent: pa_dashboard
       identifier: pa_dashboard_reporter_agent
       weight: 201
+    - name: Alertas
+      url: product_analytics/alerts/
+      parent: product_analytics
+      identifier: pa_alerts
+      weight: 3
     - name: Segmentos
       url: product_analytics/segmentation/
       parent: product_analytics
       identifier: pa_segmentation
-      weight: 3
+      weight: 4
     - name: Gestión de acciones
       url: product_analytics/action_management
       parent: product_analytics
       identifier: pa_action_management
-      weight: 4
+      weight: 5
     - name: Gestión de perfiles
       url: product_analytics/profiles
       parent: product_analytics
       identifier: pa_profiles
-      weight: 5
+      weight: 6
     - name: Resolución de identidad
       url: product_analytics/profiles/identity_resolution
       parent: pa_profiles
@@ -10539,12 +10723,12 @@ menu:
       url: product_analytics/tracking_plans
       parent: product_analytics
       identifier: pa_tracking_plans
-      weight: 6
+      weight: 7
     - name: Datos recopilados
       url: product_analytics/data_collected
       parent: product_analytics
       identifier: pa_data_collected
-      weight: 7
+      weight: 8
     - name: Eventos del lado del servidor
       url: product_analytics/data_collected/server_side_events
       parent: pa_data_collected
@@ -10554,22 +10738,22 @@ menu:
       url: product_analytics/export_pipelines/
       parent: product_analytics
       identifier: pa_export_pipelines
-      weight: 8
+      weight: 9
     - name: Usabilidad
       url: product_analytics/usability
       parent: product_analytics
       identifier: pa_usability
-      weight: 9
+      weight: 10
     - name: Guías
       url: product_analytics/guide/
       parent: product_analytics
       identifier: pa_guides
-      weight: 10
+      weight: 11
     - name: Solución de problemas
       url: product_analytics/troubleshooting/
       parent: product_analytics
       identifier: pa_troubleshooting
-      weight: 11
+      weight: 12
     - name: Experimentos
       url: experiments/
       pre: experiment-wui
@@ -10596,7 +10780,7 @@ menu:
       parent: pa_experiments
       identifier: pa_experiments_plan
       weight: 3
-    - name: Experiment Approvals
+    - name: Aprobaciones de experimentos
       url: experiments/approvals/
       parent: pa_experiments
       identifier: pa_experiments_approvals
@@ -10641,7 +10825,7 @@ menu:
       parent: pa_experiments_concepts
       identifier: pa_experiments_cumulative_impact
       weight: 5
-    - name: Holdouts
+    - name: Grupos de control
       url: experiments/holdouts/
       parent: pa_experiments_concepts
       identifier: pa_experiments_holdouts
@@ -10676,6 +10860,16 @@ menu:
       parent: pa_experiments_statistics
       identifier: pa_experiments_global_lift
       weight: 5
+    - name: Cálculos de incremento e intervalo
+      url: experiments/statistics/lift_and_interval_calculations
+      parent: pa_experiments_statistics
+      identifier: pa_experiments_lift_and_interval_calculations
+      weight: 6
+    - name: Arrepentimiento esperado y EVSI
+      url: experiments/statistics/expected_regret_and_evsi
+      parent: pa_experiments_statistics
+      identifier: pa_experiments_expected_regret_and_evsi
+      weight: 7
     - name: Desglosar métricas por propiedad
       url: experiments/metric_property_breakouts
       parent: pa_experiments
@@ -10838,11 +11032,21 @@ menu:
       parent: account_management_rbac
       identifier: account_management_rbac_request_access
       weight: 404
+    - name: Acceso a MCP
+      url: account_management/rbac/mcp_access
+      parent: account_management_rbac
+      identifier: account_management_rbac_mcp_access
+      weight: 405
+    - name: Solución de problemas de inicio de sesión
+      identifier: account_management_login_troubleshooting
+      url: account_management/login_troubleshooting/
+      parent: account_management
+      weight: 5
     - name: SSO con SAML
       url: account_management/saml/
       identifier: account_management_saml
       parent: account_management
-      weight: 4
+      weight: 6
     - name: Configuración de SAML
       url: account_management/saml/configuration/
       identifier: account_management_saml_configuration
@@ -10893,21 +11097,21 @@ menu:
       identifier: account_management_saml_safenet
       parent: account_management_saml
       weight: 410
-    - name: Solución de problemas
+    - name: Solución de problemas de SAML
       url: account_management/saml/troubleshooting/
-      identifier: account_management_samle_troubleshooting
+      identifier: account_management_saml_troubleshooting
       parent: account_management_saml
       weight: 411
     - name: Eliminar datos
       identifier: account_management_delete_data
       url: account_management/delete_data/
       parent: account_management
-      weight: 5
+      weight: 7
     - name: SCIM
       url: account_management/scim/
       parent: account_management
       identifier: account_management_scim
-      weight: 6
+      weight: 8
     - name: Okta
       identifier: account_management_scim_okta
       url: account_management/scim/okta
@@ -10922,22 +11126,22 @@ menu:
       identifier: account_management_api_app_keys
       url: account_management/api-app-keys/
       parent: account_management
-      weight: 7
+      weight: 9
     - name: Tokens de acceso personal
       identifier: account_management_personal_access_tokens
       url: account_management/personal-access-tokens/
       parent: account_management
-      weight: 8
+      weight: 10
     - name: Tokens de acceso de servicio
       identifier: account_management_service_access_tokens
       url: account_management/service-access-tokens/
       parent: account_management
-      weight: 9
+      weight: 11
     - name: Teams
       identifier: account_management_teams
       url: account_management/teams/
       parent: account_management
-      weight: 10
+      weight: 12
     - name: Gestión de equipos
       identifier: account_management_teams_management
       url: account_management/teams/manage/
@@ -10957,22 +11161,32 @@ menu:
       identifier: account_management_governance_console
       url: account_management/governance_console/
       parent: account_management
-      weight: 11
+      weight: 13
     - name: Controles
       identifier: account_management_governance_console_controls
       url: account_management/governance_console/controls
       parent: account_management_governance_console
       weight: 1001
+    - name: Insights
+      identifier: account_management_governance_console_insights
+      url: account_management/governance_console/insights
+      parent: account_management_governance_console
+      weight: 1002
+    - name: Reglas de telemetría
+      identifier: account_management_governance_console_telemetry_rules
+      url: account_management/governance_console/telemetry_rules/
+      parent: account_management_governance_console
+      weight: 1003
     - name: Autenticación de múltiples factores
       identifier: account_management_mfa
       url: account_management/multi-factor_authentication/
       parent: account_management
-      weight: 12
+      weight: 14
     - name: Audit Trail
       url: account_management/audit_trail/
       parent: account_management
       identifier: account_management_audit_trail
-      weight: 13
+      weight: 15
     - name: Eventos
       url: account_management/audit_trail/events/
       parent: account_management_audit_trail
@@ -10992,12 +11206,12 @@ menu:
       url: account_management/safety_center/
       parent: account_management
       identifier: safety_center
-      weight: 14
+      weight: 16
     - name: Plan &amp; Usage
       url: account_management/plan_and_usage/
       parent: account_management
       identifier: account_management_plan_and_usage
-      weight: 15
+      weight: 17
     - name: Resumen de facturación
       identifier: account_management_bill_overview
       url: account_management/plan_and_usage/bill_overview/
@@ -11037,7 +11251,7 @@ menu:
       identifier: account_management_billing
       url: account_management/billing/
       parent: account_management
-      weight: 16
+      weight: 18
     - name: Precios
       url: account_management/billing/pricing
       parent: account_management_billing
@@ -11058,6 +11272,16 @@ menu:
       url: account_management/billing/usage_metrics/
       parent: account_management_billing
       weight: 1504
+    - name: Métricas de uso finalizadas
+      identifier: account_management_billing_finalized_usage_metrics
+      url: account_management/billing/usage_metrics/finalized_usage_metrics/
+      parent: account_management_plan_and_usage_usage_metrics
+      weight: 150401
+    - name: Métricas de uso estimado
+      identifier: account_management_billing_estimated_usage_metrics
+      url: account_management/billing/usage_metrics/estimated_usage_metrics/
+      parent: account_management_plan_and_usage_usage_metrics
+      weight: 150402
     - name: Atribución de uso
       identifier: account_management_plan_and_usage_usage_attribution
       url: account_management/billing/usage_attribution/
@@ -11093,7 +11317,7 @@ menu:
       url: account_management/billing/rum/
       parent: account_management_billing
       weight: 1511
-    - name: CI Visibility
+    - name: Optimización de CI/CD
       identifier: account_management_billing_ci_visibility
       url: account_management/billing/ci_visibility/
       parent: account_management_billing
@@ -11152,13 +11376,13 @@ menu:
       identifier: account_management_multi_org_accounts
       url: account_management/multi_organization/
       parent: account_management
-      weight: 17
+      weight: 19
     - name: Grupos de organización
       identifier: account_management_organization_groups
       url: account_management/organization_groups/
       parent: account_management_multi_org_accounts
       weight: 1
-    - name: Shared Roles
+    - name: Roles compartidos
       identifier: account_management_organization_groups_shared_roles
       url: account_management/organization_groups/shared_roles/
       parent: account_management_organization_groups
@@ -11167,12 +11391,17 @@ menu:
       identifier: account_management_guides
       url: account_management/guide/
       parent: account_management
-      weight: 18
+      weight: 20
     - name: Federación de identidad de carga de trabajo
       identifier: account_management_workload_identity_federation
       url: account_management/workload_identity_federation/
       parent: account_management
-      weight: 19
+      weight: 21
+    - name: Clientes OAuth personalizados
+      identifier: account_management_custom_oauth_clients
+      url: account_management/custom_oauth_clients/
+      parent: account_management
+      weight: 22
     - name: Recuperación ante desastres
       url: disaster_recovery/
       pre: disaster-recovery-wui

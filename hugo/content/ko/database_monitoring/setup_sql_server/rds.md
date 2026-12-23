@@ -6,7 +6,7 @@ further_reading:
   text: 기본 SQL Server 통합
 - link: /database_monitoring/troubleshooting/?tab=sqlserver
   tag: 설명서
-  text: 일반적인 문제 해결
+  text: 일반적인 이슈 해결
 - link: /database_monitoring/guide/sql_deadlock/
   tag: 설명서
   text: Deadlock Monitoring 구성
@@ -16,6 +16,9 @@ further_reading:
 - link: /database_monitoring/guide/parameterized_queries/
   tag: 설명서
   text: SQL 쿼리 파라미터 값 캡처
+- link: /database_monitoring/guide/sql_real_execution_plans/
+  tag: 설명서
+  text: 실제 실행 계획 수집
 title: Amazon RDS에서 SQL Server용 Database Monitoring 설정
 ---
 Database Monitoring은 쿼리 메트릭, 쿼리 샘플, 실행 계획, 데이터베이스 상태, 장애 조치, 이벤트와 같은 정보를 노출하여 Microsoft SQL Server 데이터베이스에 관한 상세한 정보를 가시화합니다.
@@ -27,7 +30,7 @@ Database Monitoring은 쿼리 메트릭, 쿼리 샘플, 실행 계획, 데이터
 1. [Agent 설치](#install-the-agent)
 1. [RDS 통합 설치](#install-the-rds-integration)
 
-## 시작 전 참고 사항 {#before-you-begin}
+## 시작하기 전에 {#before-you-begin}
 
 지원되는 SQL Server 버전
 : 2014, 2016, 2017, 2019, 2022
@@ -40,7 +43,7 @@ Database Monitoring은 쿼리 메트릭, 쿼리 샘플, 실행 계획, 데이터
 
 ## Agent에 액세스 권한 부여 {#grant-the-agent-access}
 
-Datadog Agent가 통계 및 쿼리를 수집하려면 데이터베이스 서버에 대한 읽기 전용 액세스 권한이 필요합니다.
+Datadog Agent가 통계와 쿼리를 수집하려면 데이터베이스에 읽기 전용 액세스가 필요합니다.
 
 읽기 전용 로그인을 생성하여 서버에 연결하고 필요한 권한을 부여하세요.
 
@@ -339,13 +342,13 @@ Kubernetes 클러스터에서 [Datadog Cluster Agent][1]를 설치하려면 다�
       enabled: true
     ```
 
-3. 명령줄에서 위의 구성 파일을 사용하여 Agent 배포:
+3. 명령줄에서 위의 구성 파일을 사용하여 Agent를 배포합니다.
     ```shell
     helm install datadog-agent -f datadog-values.yaml datadog/datadog
     ```
 
 <div class="alert alert-info">
-Windows에서는 <code>--set targetSystem=windows</code> 를 <code>helm install</code> 명령에 추가합니다.
+Windows에서는 <code>--set targetSystem=windows</code> 를 <code>helm install</code> command.
 </div>
 
 ### 마운팅된 파일로 구성 {#configure-with-mounted-files}

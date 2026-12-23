@@ -5949,16 +5949,19 @@ components:
           description: The percent of CPU used (everything but idle).
           example: 99.0
           format: double
+          nullable: true
           type: number
         iowait:
           description: The percent of CPU spent waiting on the IO (not reported for all platforms).
           example: 3.2
           format: double
+          nullable: true
           type: number
         load:
           description: The system load over the last 15 minutes.
           example: 0.5
           format: double
+          nullable: true
           type: number
       type: object
     HostMuteResponse:
@@ -10195,6 +10198,14 @@ components:
           type: number
         model_bounds_override:
           $ref: "#/components/schemas/MonitorFormulaAndFunctionDataQualityModelBoundsOverride"
+        model_instructions:
+          description: |-
+            Monitor-specific context and instructions that tell the anomaly alert judge which
+            patterns or conditions should not trigger alerts. Values longer than
+            2,000 bytes are truncated on a UTF-8 character boundary.
+          example: "Ignore expected weekend volume drops."
+          maxLength: 2000
+          type: string
       type: object
     MonitorFormulaAndFunctionDataQualityModelTypeOverride:
       description: Override for the model type used in anomaly detection.
@@ -40719,8 +40730,11 @@ paths:
   /api/v1/synthetics/tests:
     get:
       description: |-
-        Get the list of all Synthetic tests. To use query filters or get monitor-health metadata, use
-        the Search Synthetic tests with filters endpoint.
+        Get the list of all Synthetic tests. Set `page_size` and `page_number` to request a bounded page.
+        To filter tests or retrieve monitor status, use the Search Synthetic tests with filters endpoint.
+        `total` counts matches before pagination and per-test access filtering. The length of `tests` is the
+        number of entries returned on the requested page. Access filtering can leave a page short or empty even
+        when later pages contain tests.
       operationId: ListTests
       parameters:
         - description: Used for pagination. The number of tests returned in the page.
@@ -42161,9 +42175,10 @@ paths:
     get:
       description: |-
         Search for Synthetic tests that match the `text` query. The response includes monitor health, facet counts,
-        and pagination metadata. `total` can report 10,000 even when more tests match.
-        Do not treat that value as an exact total. Access restrictions can return fewer tests than `count`, or none.
-        Increase `start` by `count` for each page.
+        and pagination metadata. `total` is calculated before access filtering and is capped at 10,000.
+        To page through results, increase `start` by `count` for each request, even when a page is empty, until
+        `start` reaches `total`. When `total` is 10,000, more tests might match than `total` reports. Results can
+        change between requests.
         In TypeScript, response-level `total` and `facets`, and test-level `monitor_status`
         (known values: `OK`, `Alert`, `No Data`), are available through `additionalProperties`.
       operationId: SearchTests
@@ -42175,6 +42190,7 @@ paths:
             - `type:api`, `type:browser`, or `type:mobile`: test type.
             - `team:<name>`, `<key>:<value>`, or `tag:<key>:<value>`: tags, for example `team:dashboards env:prod`.
             - `test_criticality:(high OR very_high)`: tests with high or very high criticality.
+            - `domain:<hostname>`, for example `domain:example.com`: test domain.
             - Free text, for example `checkout`: test names.
 
             `status:Alert state:live` matches running tests with alerting monitors. Paused tests can remain alerting.

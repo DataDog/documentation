@@ -3,13 +3,13 @@ title: Serverless Monitoring para Azure Cosmos DB
 ---
 ## Descripción general {#overview}
 
-Datadog APM utiliza **tramos inferidos** para recopilar trazas y métricas de traza de las operaciones CRUD de Azure Cosmos DB. Estos tramos aparecen directamente en flame graph y en vistas de cascada. El rastreo distribuido de Cosmos DB no requiere configuración adicional más allá de la instrumentación existente para los usuarios de APM.
+Datadog APM utiliza **spans inferidos** para recopilar trazas y métricas de traza de las operaciones CRUD de Azure Cosmos DB. Estos spans aparecen directamente en las vistas de flame chart y waterfall. El rastreo distribuido de Cosmos DB no requiere configuración adicional más allá de la instrumentación existente para los usuarios de APM.
 
-{{< img src="serverless/azure_database_messaging/azure_cosmosdb/azure_cosmos_flame_graph.png" alt="Datadog flame graph que muestra los tramos de la base de datos Cosmos DB junto a los tramos de API y procesamiento de colas en una aplicación distribuida .NET." style="width:100%;">}}
+{{< img src="serverless/azure_database_messaging/azure_cosmosdb/azure_cosmos_flame_graph.png" alt="Flame chart de Datadog que muestra spans de la base de datos Cosmos DB junto con spans de API y de procesamiento de colas en una aplicación .NET distribuida." style="width:100%;">}}
 
-## Entornos de ejecución compatibles {#supported-runtimes}
+## Entornos de ejecución admitidos {#supported-runtimes}
 
-| Entorno de ejecución | Versión mínima del rastreador | Capa Lambda mínima | SDK de Azure mínimo |
+| Entorno de ejecución | Versión mínima del trazador | Capa Lambda mínima | SDK de Azure mínimo |
 |---|---|---|---|
 | Python 3.10+ | dd-trace-py v4.8.0 | lambda-python v8.125.0 | azure-cosmos >= 4.9.0 |
 | Node.js | dd-trace-js v5.105.0 | N/A | @azure/cosmos >= 4.4.1 |

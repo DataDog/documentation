@@ -2,13 +2,13 @@
 description: 프라이빗 액션 러너를 사용하여 프라이빗 네트워크에서 사전 정의된 스크립트를 실행하세요. 여기에는 소유자가 없고 실행 정책을
   통해 권한이 부여된 Runner에 필요한 구성도 포함됩니다.
 further_reading:
-- link: actions/private_actions/set_up_agent_based
+- link: /actions/private_actions/set_up_agent_based
   tag: 설명서
   text: Datadog Agent에서 프라이빗 액션 러너 설정하기
-- link: actions/private_actions/execution_policies
+- link: /actions/execution_policies
   tag: 설명서
-  text: Execution Policies
-- link: actions/private_actions/reference
+  text: 실행 정책
+- link: /actions/private_actions/reference
   tag: 설명서
   text: 참조
 title: 프라이빗 액션 러너로 스크립트를 실행하기
@@ -36,7 +36,7 @@ title: 프라이빗 액션 러너로 스크립트를 실행하기
 - `com.datadoghq.script.runPredefinedScript`(Linux) 또는 `com.datadoghq.script.runPredefinedPowershellScript`(Windows)를 러너의 액션 허용 목록에 추가하세요.
 
 **독립형 러너:**
-- 독립형 러너. [독립형 프라이빗 액션 러너 설정하기][2]를 참조하세요.
+- 독립형 러너. [독립형 프라이빗 액션 러너 설정][2]을 참조하세요.
 - 기본 이미지 또는 [대형 이미지](#large-image)에 포함되지 않은 CLI 도구의 경우, 사용자 지정 Docker 이미지가 필요합니다. [사용자 지정 이미지](#custom-images)를 참조하세요.
 
 ## Agent 기반 {#agent-based}
@@ -350,6 +350,6 @@ runPredefinedScript:
 
 [1]: /ko/actions/private_actions/set_up_agent_based/
 [2]: /ko/actions/private_actions/set_up_standalone/
-[3]: /ko/actions/private_actions/execution_policies/
+[3]: /ko/actions/execution_policies/
 [4]: /ko/actions/connections/private_action_credentials/
 [5]: /ko/actions/connections/

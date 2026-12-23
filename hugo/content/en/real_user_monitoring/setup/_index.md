@@ -61,7 +61,7 @@ After you [create a RUM application](/real_user_monitoring/setup/create_applicat
 
 ## Capabilities and platform support
 
-The Android SDK supports the Android ecosystem, including Android TV, Android Automotive OS, and Amazon Fire OS. The iOS SDK supports the Apple ecosystem, including iOS, iPadOS, tvOS, watchOS, and visionOS.
+The Android SDK supports the Android ecosystem, including Android TV, Android Automotive OS, and Amazon Fire OS. The iOS SDK supports the Apple ecosystem, including iOS, iPadOS, macOS, tvOS, watchOS, and visionOS.
 
 **Note**: The Datadog Flutter SDK is not supported for macOS, Windows, or Linux.
 

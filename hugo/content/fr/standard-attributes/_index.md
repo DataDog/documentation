@@ -1,7 +1,7 @@
 ---
 attributes:
 - description: Le nom du host d'origine tel que défini dans les métriques. Datadog
-    récupère automatiquement les tags de host correspondants auprès du host correspondant
+    récupère automatiquement les tags de host correspondants depuis le host associé
     dans Datadog et les applique à votre télémétrie. L'Agent définit cette valeur
     automatiquement.
   domain: Reserved
@@ -20,18 +20,22 @@ attributes:
   - browser
   - roku
   type: string
-- description: Cela correspond au nom de l'intégration, la technologie dont proviennent
-    les données. Lorsqu'il correspond à un nom d'intégration, Datadog installe automatiquement
-    les analyseurs et les facettes correspondants. Par exemple, `nginx`, `postgresql`,
-    etc.
+- description: Cela correspond au nom de l'intégration, c'est-à-dire à la technologie
+    dont proviennent les données. Lorsqu'il correspond à un nom d'intégration, Datadog
+    installe automatiquement les analyseurs et facettes correspondants. Par exemple,
+    `nginx`, `postgresql`, et ainsi de suite.
   domain: Reserved
   name: source
   product_source:
   - icon-log
   type: string
-- description: Cela correspond au niveau ou à la gravité des données. Pour les logs,
+- description: Cela correspond au niveau ou à la sévérité des données. Pour les logs,
     il est utilisé pour définir des [modèles de log](/logs/explorer/patterns/) et
-    dispose d'une mise en page dédiée dans l'interface utilisateur de Log Management.
+    dispose d'une présentation dédiée dans l'interface de Log Management. Par défaut,
+    pour les logs JSON, Datadog lit le statut à partir de l'attribut `status`, `severity`,
+    `level` ou `syslog.severity`. Pour les valeurs qui définissent chaque statut,
+    telles que les entiers de sévérité Syslog de `0` à `7` ou les chaînes comme `error`
+    et `warn`, consultez le [Log Status Remapper](/logs/log_configuration/processors/log_status_remapper/).
   domain: Reserved
   name: status
   product_source:
@@ -42,9 +46,9 @@ attributes:
     pour l'application ou le service qui génère les données, utilisé pour corréler
     les sessions utilisateur. Il est utilisé pour passer de l'APM à d'autres produits,
     assurez-vous donc de définir la même valeur lorsque vous utilisez les deux produits.
-    Dans le SDK RUM Browser, un service désigne un ensemble de pages créées par une
+    Dans le RUM Browser SDK, un service désigne un ensemble de pages créées par une
     équipe qui offre une fonctionnalité spécifique dans votre application de navigateur.
-    Vous pouvez affecter des pages web à un service avec le [suivi manuel des vues](/real_user_monitoring/setup/enable_rum/track_navigation/?platform=browser#manually-track-views).
+    Vous pouvez assigner des pages web à un service avec le [suivi manuel des vues](/real_user_monitoring/setup/enable_rum/track_navigation/?platform=browser#manually-track-views).
   domain: Reserved
   name: service
   product_source:
@@ -64,7 +68,7 @@ attributes:
   - icon-log
   - icon-apm
   type: number
-- description: Le corps d'une entrée de log, mis en surbrillance et affiché dans Logs
+- description: Le corps d'une entrée de log, mis en évidence et affiché dans Logs
     Live Tail, où il est indexé pour la recherche en texte intégral.
   domain: Reserved
   name: message
@@ -166,8 +170,8 @@ attributes:
   - icon-log
   - icon-apm
   type: string
-- description: Les parties de la chaîne de requête HTTP de l'URL, décomposées en attributs
-    clé/valeur correspondant aux paramètres de requête.
+- description: Les parties de la chaîne de requête HTTP de l'URL décomposées en attributs
+    clé/valeur des paramètres de requête.
   domain: HTTP, URL Details
   name: http.url_details.queryString
   product_source:
@@ -181,19 +185,19 @@ attributes:
   - icon-log
   - icon-apm
   type: string
-- description: La famille d'OS rapportée par l'User-Agent.
+- description: La famille de système d'exploitation indiquée par le User-Agent.
   domain: User-Agent
   name: http.useragent_details.os.family
   product_source:
   - icon-log
   type: string
-- description: La famille de navigateur rapportée par l'User-Agent.
+- description: La famille de navigateur indiquée par le User-Agent.
   domain: User-Agent
   name: http.useragent_details.browser.family
   product_source:
   - icon-log
   type: string
-- description: La famille d'appareil rapportée par l'User-Agent.
+- description: La famille d'appareils indiquée par le User-Agent.
   domain: User-Agent
   name: http.useragent_details.device.family
   product_source:
@@ -205,7 +209,7 @@ attributes:
   product_source:
   - icon-log
   type: string
-- description: Le nom du thread actuel lorsque le log est déclenché.
+- description: Le nom du thread actif lorsque le log est émis.
   domain: Source code
   name: logger.thread_name
   product_source:
@@ -239,8 +243,8 @@ attributes:
   - icon-log
   type: string
 - description: 'Une instruction de base de données pour le type de base de données
-    donné. Par exemple, pour mySQL : `''SELECT * FROM wuser_table'';` et pour Redis :
-    `''SET mykey ''WuValue''''`.'
+    donné. Par exemple, pour mySQL : `''SELECT * FROM wuser_table'';` et pour Redis
+    : `''SET mykey ''WuValue''''`.'
   domain: Database
   name: db.statement
   product_source:
@@ -256,14 +260,14 @@ attributes:
   type: string
 - description: 'Une durée de toute nature en **nanosecondes** : temps de réponse HTTP,
     temps de requête de base de données, latence, etc. [Remappez](/logs/log_configuration/processors/remapper/)
-    toutes les durées présentes dans les logs vers cet attribut, car Datadog l''affiche
-    et l''utilise comme mesure par défaut pour la recherche de traces.'
+    toutes les durées dans les logs vers cet attribut car Datadog l''affiche et l''utilise
+    comme mesure par défaut pour la recherche de traces.'
   domain: Performance
   name: duration
   product_source:
   - icon-log
   type: number
-- description: L'identifiant utilisateur.
+- description: L'identifiant de l'utilisateur.
   domain: User
   name: usr.id
   product_source:
@@ -274,7 +278,7 @@ attributes:
   - browser
   - roku
   type: string
-- description: Le nom facilement reconnaissable par l'utilisateur.
+- description: Le nom lisible par l'utilisateur.
   domain: User
   name: usr.name
   product_source:
@@ -327,7 +331,7 @@ attributes:
   product_source:
   - icon-log
   type: string
-- description: L'identifiant de la requête DNS.
+- description: L'identifiant de requête DNS.
   domain: DNS
   name: dns.id
   product_source:
@@ -346,8 +350,8 @@ attributes:
   product_source:
   - icon-log
   type: string
-- description: La classe recherchée par la question DNS (telle que la classe IP lors
-    de l'utilisation d'Internet).
+- description: La classe recherchée par la question DNS (telle que IP lors de l'utilisation
+    d'Internet).
   domain: DNS
   name: dns.question.class
   product_source:
@@ -442,7 +446,7 @@ attributes:
   - browser
   - ios
   type: string
-- description: Le type d'appareil tel que rapporté par l'appareil (System User-Agent).
+- description: Le type d'appareil tel que rapporté par l'appareil (User-Agent système).
   domain: Device (Android, iOS, Roku)
   name: device.type
   product_source:
@@ -451,8 +455,8 @@ attributes:
   - ios
   - roku
   type: string
-- description: La marque de l'appareil telle que rapportée par l'appareil (System
-    User-Agent).
+- description: La marque de l'appareil telle que rapportée par l'appareil (User-Agent
+    système).
   domain: Device (Android, iOS, Roku)
   name: device.brand
   product_source:
@@ -461,7 +465,7 @@ attributes:
   - ios
   - roku
   type: string
-- description: Le modèle de l'appareil tel que rapporté par l'appareil (System User-Agent).
+- description: Le modèle d'appareil tel que rapporté par l'appareil (User-Agent système).
   domain: Device (Android, iOS, Roku)
   name: device.model
   product_source:
@@ -470,7 +474,7 @@ attributes:
   - ios
   - roku
   type: string
-- description: Le nom de l'appareil tel que rapporté par l'appareil (System User-Agent).
+- description: Le nom de l'appareil tel que rapporté par l'appareil (User-Agent système).
   domain: Device (Android, iOS, Roku)
   name: device.name
   product_source:
@@ -479,6 +483,61 @@ attributes:
   - ios
   - roku
   type: string
+- description: L'architecture CPU de l'appareil.
+  domain: Device (Android, iOS, Roku)
+  name: device.architecture
+  product_source:
+  - icon-rum
+  - android
+  - ios
+  type: string
+- description: La locale de l'utilisateur sous forme de tag de langue combinant langue
+    et région (par exemple, `en-US`).
+  domain: Device (Android, iOS, Roku)
+  name: device.locale
+  product_source:
+  - icon-rum
+  - ios
+  type: string
+- description: Liste ordonnée des langues système préférées de l'utilisateur sous
+    forme de tags de langue IETF.
+  domain: Device (Android, iOS, Roku)
+  name: device.locales
+  product_source:
+  - icon-rum
+  - ios
+  type: array (string)
+- description: L'identifiant du fuseau horaire actuel de l'appareil.
+  domain: Device (Android, iOS, Roku)
+  name: device.time_zone
+  product_source:
+  - icon-rum
+  - ios
+  type: string
+- description: Le niveau actuel de la batterie de l'appareil (de 0,0 à 1,0). Non collecté
+    sur macOS.
+  domain: Device (Android, iOS, Roku)
+  name: device.battery_level
+  product_source:
+  - icon-rum
+  - ios
+  type: number
+- description: Le niveau actuel de luminosité de l'écran (de 0,0 à 1,0). Non collecté
+    sur macOS.
+  domain: Device (Android, iOS, Roku)
+  name: device.brightness_level
+  product_source:
+  - icon-rum
+  - ios
+  type: number
+- description: Indique si l'appareil est en mode économie d'énergie. Toujours `false`
+    sur macOS.
+  domain: Device (Android, iOS, Roku)
+  name: device.power_saving_mode
+  product_source:
+  - icon-rum
+  - ios
+  type: Boolean
 - description: État de la connectivité réseau de l'appareil (`connected`, `not connected`
     ou `maybe`).
   domain: Connectivity (Android, iOS)
@@ -513,8 +572,8 @@ attributes:
   - android
   - ios
   type: string
-- description: Le nom du système d'exploitation tel que rapporté par l'appareil (System
-    User-Agent).
+- description: Le nom du système d'exploitation tel que rapporté par l'appareil (User-Agent
+    système).
   domain: Operating System (Android, iOS, Roku)
   name: os.name
   product_source:
@@ -524,7 +583,7 @@ attributes:
   - roku
   type: string
 - description: La version du système d'exploitation telle que rapportée par l'appareil
-    (System User-Agent).
+    (User-Agent système).
   domain: Operating System (Android, iOS, Roku)
   name: os.version
   product_source:
@@ -534,7 +593,7 @@ attributes:
   - roku
   type: string
 - description: La version majeure du système d'exploitation telle que rapportée par
-    l'appareil (System User-Agent).
+    l'appareil (User-Agent système).
   domain: Operating System (Android, iOS, Roku)
   name: os.version_major
   product_source:
@@ -542,6 +601,13 @@ attributes:
   - android
   - ios
   - roku
+  type: string
+- description: Le numéro de build du système d'exploitation.
+  domain: Operating System (Android, iOS, Roku)
+  name: os.build
+  product_source:
+  - icon-rum
+  - ios
   type: string
 - description: Nom du pays.
   domain: Geolocation
@@ -636,6 +702,27 @@ attributes:
   - browser
   - roku
   type: string
+- description: Identifiant du compte, tel qu'une organisation, un espace de travail
+    ou un locataire, associé à la session. Définissez-le avec l'API de compte du SDK.
+    Consultez [Suivre les utilisateurs et les comptes](/real_user_monitoring/enrich_rum_data/track_user_ids/).
+  domain: Account attributes (Android, iOS, Browser)
+  name: account.id
+  product_source:
+  - icon-rum
+  - android
+  - ios
+  - browser
+  type: string
+- description: Nom descriptif du compte, affiché par défaut dans l'interface utilisateur
+    RUM.
+  domain: Account attributes (Android, iOS, Browser)
+  name: account.name
+  product_source:
+  - icon-rum
+  - android
+  - ios
+  - browser
+  type: string
 - description: ID unique de la session.
   domain: Session (Android events, iOS events, Roku events)
   name: session.id
@@ -701,7 +788,7 @@ attributes:
   - ios
   - roku
   type: string
-- description: Adresse IP de la session extraite de la connexion TCP du point de collecte.
+- description: Adresse IP de la session extraite de la connexion TCP de l'ingestion.
     Si vous souhaitez arrêter la collecte de cet attribut, modifiez le paramètre dans
     les [détails de votre application](/data_security/real_user_monitoring/#ip-address).
   domain: Session (Android events, iOS events, Roku events)
@@ -796,7 +883,7 @@ attributes:
   - ios
   - roku
   type: string
-- description: Le nom du fournisseur de la ressource. La valeur par défaut est `unknown`.
+- description: Le nom du fournisseur de ressources. La valeur par défaut est `unknown`.
   domain: Resource (Android events, iOS events, Roku events)
   name: resource.provider.name
   product_source:
@@ -805,7 +892,7 @@ attributes:
   - ios
   - roku
   type: string
-- description: Le domaine du fournisseur de la ressource.
+- description: Le domaine du fournisseur de ressources.
   domain: Resource (Android events, iOS events, Roku events)
   name: resource.provider.domain
   product_source:
@@ -814,8 +901,8 @@ attributes:
   - ios
   - roku
   type: string
-- description: Le type de fournisseur de la ressource (par exemple, `first-party`,
-    `cdn`, `ad` ou `analytics`).
+- description: Le type de fournisseur de ressources (par exemple, `first-party`, `cdn`,
+    `ad` ou `analytics`).
   domain: Resource (Android events, iOS events, Roku events)
   name: resource.provider.type
   product_source:
@@ -845,7 +932,8 @@ attributes:
   - ios
   - roku
   type: string
-- description: Un message concis et lisible sur une seule ligne, expliquant l'événement.
+- description: Un message concis, compréhensible par tous et sur une seule ligne expliquant
+    l'événement.
   domain: Error (Browser events, Android events, iOS events, Roku events)
   name: error.message
   product_source:
@@ -905,7 +993,7 @@ attributes:
   - ios
   - roku
   type: string
-- description: Le nom du fournisseur de la ressource. La valeur par défaut est `unknown`.
+- description: Le nom du fournisseur de ressources. La valeur par défaut est `unknown`.
   domain: Network error (Android events, iOS events, Roku events)
   name: error.resource.provider.name
   product_source:
@@ -914,7 +1002,7 @@ attributes:
   - ios
   - roku
   type: string
-- description: Le domaine du fournisseur de la ressource.
+- description: Le domaine du fournisseur de ressources.
   domain: Network error (Android events, iOS events, Roku events)
   name: error.resource.provider.domain
   product_source:
@@ -923,8 +1011,8 @@ attributes:
   - ios
   - roku
   type: string
-- description: Le type de fournisseur de la ressource (par exemple, `first-party`,
-    `cdn`, `ad` ou `analytics`).
+- description: Le type de fournisseur de ressources (par exemple, `first-party`, `cdn`,
+    `ad` ou `analytics`).
   domain: Network error (Android events, iOS events, Roku events)
   name: error.resource.provider.type
   product_source:
@@ -944,7 +1032,7 @@ attributes:
   - roku
   type: string
 - description: Type de l'action utilisateur (par exemple, `tap` ou `application_start`).
-    Pour les [actions utilisateur personnalisées dans le navigateur](/real_user_monitoring/setup/enable_rum/track_user_interactions/?platform=browser#manually-track-actions-and-send-custom-events),
+    Pour les [actions utilisateur personnalisées du navigateur](/real_user_monitoring/setup/enable_rum/track_user_interactions/?platform=browser#manually-track-actions-and-send-custom-events),
     il est défini sur `custom`.
   domain: Action (Browser events, Android events, iOS events, Roku events)
   name: action.type
@@ -957,7 +1045,7 @@ attributes:
   type: string
 - description: Pour les actions collectées automatiquement, le nom de l'élément avec
     lequel l'utilisateur a interagi. Pour les actions personnalisées, le nom fourni
-    dans l'appel à l'API (par exemple, `Click on checkout`).
+    dans l'appel API (par exemple, `Click on checkout`).
   domain: Action (Browser events, Android events, iOS events, Roku events)
   name: action.target.name
   product_source:
@@ -1042,51 +1130,54 @@ attributes:
   - icon-rum
   - browser
   type: object
-- description: Le type d'appareil indiqué par l'appareil (en-tête HTTP User-Agent).
+- description: Le type d'appareil tel que rapporté par l'appareil (en-tête HTTP User-Agent).
   domain: Device (Browser)
   name: device.type
   product_source:
   - icon-rum
   - browser
   type: string
-- description: La marque de l'appareil indiquée par l'appareil (en-tête HTTP User-Agent).
+- description: La marque de l'appareil telle que rapportée par l'appareil (en-tête
+    HTTP User-Agent).
   domain: Device (Browser)
   name: device.brand
   product_source:
   - icon-rum
   - browser
   type: string
-- description: Le modèle de l'appareil indiqué par l'appareil (en-tête HTTP User-Agent).
+- description: Le modèle de l'appareil tel que rapporté par l'appareil (en-tête HTTP
+    User-Agent).
   domain: Device (Browser)
   name: device.model
   product_source:
   - icon-rum
   - browser
   type: string
-- description: Le nom de l'appareil indiqué par l'appareil (en-tête HTTP User-Agent).
+- description: Le nom de l'appareil tel que rapporté par l'appareil (en-tête HTTP
+    User-Agent).
   domain: Device (Browser)
   name: device.name
   product_source:
   - icon-rum
   - browser
   type: string
-- description: Le nom du système d'exploitation indiqué par l'appareil (en-tête HTTP
-    User-Agent).
+- description: Le nom du système d'exploitation tel que rapporté par l'appareil (en-tête
+    HTTP User-Agent).
   domain: Operating system (Browser)
   name: os.name
   product_source:
   - icon-rum
   - browser
   type: string
-- description: La version du système d'exploitation indiquée par l'appareil (en-tête
-    HTTP User-Agent).
+- description: La version du système d'exploitation telle que rapportée par l'appareil
+    (en-tête HTTP User-Agent).
   domain: Operating system (Browser)
   name: os.version
   product_source:
   - icon-rum
   - browser
   type: string
-- description: La version majeure du système d'exploitation indiquée par l'appareil
+- description: Version majeure du système d'exploitation telle que rapportée par l'appareil
     (en-tête HTTP User-Agent).
   domain: Operating system (Browser)
   name: os.version_major
@@ -1117,9 +1208,8 @@ attributes:
   - icon-rum
   - browser
   type: boolean
-- description: Le type de session, `user` ou `synthetics`. Les sessions issues des
-    [tests de navigateur synthétiques](/synthetics/browser_tests/) sont exclues de
-    la facturation.
+- description: Type de session, `user` ou `synthetics`. Les sessions issues des [Synthetic
+    Browser Tests](/synthetics/browser_tests/) sont exclues de la facturation.
   domain: Session (Browser events)
   name: session.type
   product_source:
@@ -1134,7 +1224,7 @@ attributes:
   - icon-rum
   - browser
   type: string
-- description: L'ID de la première vue RUM générée par l'utilisateur.
+- description: ID de la première vue RUM générée par l'utilisateur.
   domain: Session (Browser events)
   name: session.initial_view.id
   product_source:
@@ -1178,7 +1268,7 @@ attributes:
   - icon-rum
   - browser
   type: object
-- description: L'ID de la dernière vue RUM générée par l'utilisateur.
+- description: ID de la dernière vue RUM générée par l'utilisateur.
   domain: Session (Browser events)
   name: session.last_view.id
   product_source:
@@ -1230,7 +1320,7 @@ attributes:
   - icon-rum
   - browser
   type: string
-- description: Méthode HTTP (par exemple, `POST` ou `GET`).
+- description: Méthode HTTP (par exemple `POST` ou `GET`).
   domain: Resource (Browser events)
   name: resource.method
   product_source:
@@ -1280,29 +1370,29 @@ attributes:
   - icon-rum
   - browser
   type: string
-- description: Le nom du fournisseur de la ressource. La valeur par défaut est `unknown`.
+- description: Le nom du fournisseur de ressources. La valeur par défaut est `unknown`.
   domain: Resource (Browser events)
   name: resource.provider.name
   product_source:
   - icon-rum
   - browser
   type: string
-- description: Le domaine du fournisseur de la ressource.
+- description: Le domaine du fournisseur de ressources.
   domain: Resource (Browser events)
   name: resource.provider.domain
   product_source:
   - icon-rum
   - browser
   type: string
-- description: Le type de fournisseur de la ressource (par exemple, `first-party`,
-    `cdn`, `ad` ou `analytics`).
+- description: Le type de fournisseur de ressources (par exemple, `first-party`, `cdn`,
+    `ad` ou `analytics`).
   domain: Resource (Browser events)
   name: resource.provider.type
   product_source:
   - icon-rum
   - browser
   type: string
-- description: Type de signal de frustration détecté par le SDK RUM Browser (`rage_click`,
+- description: Type de signal de frustration détecté par le RUM Browser SDK (`rage_click`,
     `dead_click` ou `error_click`).
   domain: Frustration signals (Browser events)
   name: action.frustration.type
@@ -1350,28 +1440,28 @@ attributes:
   - browser
   type: string
 - description: Langage du SDK client utilisé pour générer le span. Il peut s'agir
-    de `cpp`, `dotnet`, `go`, `jvm`, `javascript`, `php`, `python` ou `ruby`.
+    de `cpp`, `dotnet`, `go`, `jvm`, `javascript`, `php`, `python`, `ruby`.
   domain: APM core
   name: language
   product_source:
   - icon-apm
   type: string
-- description: La valeur de la variable d'environnement `DD_ENV` ou de l'attribut
-    `env` défini par l'utilisateur pour le processus en cours d'exécution.
+- description: Valeur de la variable d'environnement `DD_ENV` ou `env` définie par
+    l'utilisateur pour le processus en cours d'exécution.
   domain: APM core (Reserved)
   name: env
   product_source:
   - icon-apm
   type: string
-- description: La valeur de la variable d'environnement `DD_VERSION` ou de l'attribut
-    `version` défini par l'utilisateur pour le processus en cours d'exécution.
+- description: Valeur de la variable d'environnement `DD_VERSION` ou `version` définie
+    par l'utilisateur pour le processus en cours d'exécution.
   domain: APM core (Reserved)
   name: version
   product_source:
   - icon-apm
   type: string
-- description: La chaîne représentant le type d'unité de travail gérée par le span.
-    Il peut s'agir de server, client, producer, consumer ou internal. Pour plus d'informations,
+- description: Chaîne représentant le type d'unité de travail gérée par le span. Il
+    peut s'agir de server, client, producer, consumer ou internal. Pour plus d'informations,
     consultez la [documentation OpenTelemetry SpanKind](https://opentelemetry.io/docs/specs/otel/trace/api/#spankind).
   domain: APM core
   name: span.kind
@@ -1450,7 +1540,8 @@ attributes:
   - icon-log
   type: string
 - description: L'URL de la requête HTTP, incluant la chaîne de requête obfusquée.
-    Pour plus d'informations sur l'obfuscation, consultez [Configurer Data Security](https://docs.datadoghq.com/tracing/configure_data_security/).
+    Pour plus d'informations sur l'obfuscation, consultez [Configurer la sécurité
+    des données](https://docs.datadoghq.com/tracing/configure_data_security/).
   domain: HTTP requests
   name: http.url
   product_source:
@@ -1490,7 +1581,7 @@ attributes:
   product_source:
   - icon-apm
   type: string
-- description: Le nom du pays vers lequel l'adresse IP du client est résolue.
+- description: Le nom du pays auquel l'adresse IP du client correspond.
   domain: HTTP client IP details
   name: http.client_ip_details.country.name
   product_source:
@@ -1509,14 +1600,14 @@ attributes:
   product_source:
   - icon-apm
   type: string
-- description: Le nom du continent vers lequel l'adresse IP du client est résolue.
+- description: Le nom du continent auquel l'adresse IP du client correspond.
   domain: HTTP client IP details
   name: http.client_ip_details.continent.name
   product_source:
   - icon-apm
   type: string
 - description: Le nom de la subdivision de premier niveau (telle qu'un État ou une
-    région) vers laquelle l'adresse IP du client est résolue.
+    région) à laquelle l'adresse IP du client correspond.
   domain: HTTP client IP details
   name: http.client_ip_details.subdivision.name
   product_source:
@@ -1529,21 +1620,19 @@ attributes:
   product_source:
   - icon-apm
   type: string
-- description: Nom de la ville vers laquelle l'adresse IP du client est résolue.
+- description: Nom de la ville à laquelle l'adresse IP du client correspond.
   domain: HTTP client IP details
   name: http.client_ip_details.city.name
   product_source:
   - icon-apm
   type: string
-- description: La latitude de l'emplacement vers lequel l'adresse IP du client est
-    résolue.
+- description: La latitude de l'emplacement auquel l'adresse IP du client correspond.
   domain: HTTP client IP details
   name: http.client_ip_details.location.latitude
   product_source:
   - icon-apm
   type: number
-- description: La longitude de l'emplacement vers lequel l'adresse IP du client est
-    résolue.
+- description: La longitude de l'emplacement auquel l'adresse IP du client correspond.
   domain: HTTP client IP details
   name: http.client_ip_details.location.longitude
   product_source:
@@ -1609,21 +1698,22 @@ attributes:
   - icon-apm
   type: number
 - description: La taille du corps non compressé de la charge utile de la requête après
-    décodage de transport.
+    décodage du transport.
   domain: HTTP requests
   name: http.request.content_length_uncompressed
   product_source:
   - icon-apm
   type: number
 - description: La taille du corps non compressé de la charge utile de la réponse après
-    décodage de transport.
+    décodage du transport.
   domain: HTTP requests
   name: http.response.content_length_uncompressed
   product_source:
   - icon-apm
   type: number
-- description: Les en-têtes HTTP de la requête. Aucun de ces en-têtes n'est collecté
-    par défaut, mais leur collecte peut être configurée avec `DD_TRACE_HEADER_TAGS`.
+- description: Les en-têtes HTTP de la requête. Aucun en-tête n'est collecté par défaut,
+    mais vous pouvez configurer leur collecte avec `DD_TRACE_HEADER_TAGS` si vous
+    le souhaitez.
   domain: HTTP requests
   name: http.request.headers.*
   product_source:
@@ -1635,8 +1725,9 @@ attributes:
   product_source:
   - icon-apm
   type: string
-- description: Les en-têtes HTTP de la réponse. Aucun de ces en-têtes n'est collecté
-    par défaut, mais leur collecte peut être configurée avec `DD_TRACE_HEADER_TAGS`.
+- description: Les en-têtes HTTP de la réponse. Aucun en-tête n'est collecté par défaut,
+    mais vous pouvez configurer leur collecte avec `DD_TRACE_HEADER_TAGS` si vous
+    le souhaitez.
   domain: HTTP requests
   name: http.response.headers.*
   product_source:
@@ -1712,14 +1803,14 @@ attributes:
   product_source:
   - icon-apm
   type: string
-- description: L'identifiant de la conversation à laquelle appartient le message,
-    représenté sous forme de chaîne.
+- description: L'ID de conversation identifiant la conversation à laquelle appartient
+    le message, représenté sous forme de chaîne.
   domain: Message queue spans
   name: messaging.conversation_id
   product_source:
   - icon-apm
   type: string
-- description: La taille de la charge utile non compressée du message en octets.
+- description: La taille de la charge utile du message non compressée en octets.
   domain: Message queue spans
   name: messaging.message_payload_size
   product_source:
@@ -1727,7 +1818,7 @@ attributes:
   type: number
 - description: Une chaîne identifiant le type de consommation de message. Par exemple,
     `send` (un message envoyé à un producteur), `receive` (un message est reçu par
-    un consommateur) ou `process` (un message précédemment reçu est traité par un
+    un consommateur), ou `process` (un message précédemment reçu est traité par un
     consommateur).
   domain: Message queue spans
   name: messaging.operation
@@ -1773,14 +1864,14 @@ attributes:
   product_source:
   - icon-apm
   type: string
-- description: Le type de menace ou d'événement spécifique au sein de la catégorie
+- description: La menace spécifique ou le type d'événement au sein de la catégorie
     (par exemple, `sql_injection`, `xss`, `users.login.failure`).
   domain: Application & API Protection (AAP)
   name: appsec.type
   product_source:
   - icon-apm
   type: string
-- description: L'identifiant de la règle AAP qui a détecté une correspondance dans
+- description: L'identifiant de la règle AAP qui a détecté une correspondance avec
     la requête (par exemple, `crs-942-100`). Un span peut avoir plusieurs valeurs
     lorsque plusieurs règles se déclenchent.
   domain: Application & API Protection (AAP)
@@ -1797,9 +1888,9 @@ attributes:
   type: string
 content: Le tableau suivant répertorie les attributs automatiquement appliqués aux
   données envoyées à Datadog par l'Agent pour chacun des produits RUM, Logs et APM,
-  selon le domaine de données concerné. Vous pouvez, si vous le souhaitez, filtrer
-  la liste par produit ou effectuer une recherche par mot-clé ou par texte de description
-  pour trouver les attributs qui vous intéressent.
+  selon le domaine de données concerné. Vous pouvez filtrer la liste par produit ou
+  effectuer une recherche par mot-clé ou par texte de description pour trouver les
+  attributs qui vous intéressent.
 description: Un tableau des attributs automatiquement appliqués aux données envoyées
   à Datadog par l'Agent pour chacun des produits RUM, Logs et APM, selon le domaine
   de données concerné.
@@ -1812,6 +1903,12 @@ further_reading:
 - link: /tracing/trace_collection/tracing_naming_convention/
   tag: Documentation
   text: Sémantique des tags de span
+- link: /real_user_monitoring/setup/data_collected/
+  tag: Documentation
+  text: Données RUM collectées
+rum_content: Pour obtenir la liste complète des attributs collectés par chaque SDK
+  RUM, y compris les attributs spécifiques aux événements, consultez <a href="/real_user_monitoring/setup/data_collected/">Données
+  RUM collectées</a>.
 title: Attributs standard par défaut
 ---
 ## Pour aller plus loin {#further-reading}

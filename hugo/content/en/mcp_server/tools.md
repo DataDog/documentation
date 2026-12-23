@@ -421,17 +421,17 @@ Retrieves a conversation's event history using its `agent_id` and `conversation_
 
 ## Alerting
 
-Tools for validating and creating monitors, searching monitor groups, retrieving monitor templates, finding monitoring gaps, and searching, creating, and updating SLOs.
+Tools for validating and creating monitors, searching monitor groups, retrieving monitor templates, finding monitoring gaps, recommending monitor thresholds and notification messages, and searching, creating, and updating SLOs.
 
-### `validate_datadog_monitor`
+### `validate_monitor_definition`
 *Toolset: **alerting***\
-*Permissions Required: `Monitors Read`*\
+*Permissions Required: `Monitors Read` and `Logs Read Data`*\
 Validates a monitor definition for correctness before creating or updating it.
 
 - Validate this monitor definition before I create it.
 - Check if my monitor query syntax is correct.
 
-### `get_datadog_monitor_templates`
+### `get_monitor_templates`
 *Toolset: **alerting***\
 *Permissions Required: `Monitors Read`*\
 Retrieves available monitor templates to help you create monitors.
@@ -439,7 +439,7 @@ Retrieves available monitor templates to help you create monitors.
 - Show me the available monitor templates.
 - What templates can I use to create a new monitor?
 
-### `search_datadog_monitor_groups`
+### `monitor_groups_search`
 *Toolset: **alerting***\
 *Permissions Required: `Monitors Read`*\
 Searches monitor groups by name or criteria.
@@ -476,8 +476,8 @@ Updates a single existing SLO by ID. Supports changing the name, description, ta
 
 ### `create_datadog_monitor`
 *Toolset: **alerting***\
-*Permissions Required: `Monitors Write`*\
-Creates a Datadog monitor in draft mode. Monitors created with this tool do not send notifications and are set to priority 5 (low). Use `validate_datadog_monitor` to check the definition before creating and `get_datadog_monitor_templates` for query syntax examples. After creation, publish the monitor in the Datadog UI.
+*Permissions Required: `Monitors Write` and `Logs Read Data`*\
+Creates a Datadog monitor in draft mode. Monitors created with this tool do not send notifications and are set to priority 5 (low). Use `validate_monitor_definition` to check the definition before creating and `get_monitor_templates` for query syntax examples. After creation, publish the monitor in the Datadog UI.
 
 - Create a metric alert monitor for high CPU usage on the web service.
 - Set up a log alert monitor for error spikes in the payments service.
@@ -491,6 +491,27 @@ Finds monitoring gaps and coverage for services or hosts. Returns which signals 
 - Get monitoring coverage for `service:checkout`.
 - What monitoring gaps exist for `host:web-01`?
 - Find services that are missing error rate monitors.
+
+**Note**: This tool is not available to organizations that require HIPAA-compliant tools.
+
+### `recommend_monitor_threshold`
+*Toolset: **alerting***\
+*Permissions Required: `Monitors Read`*\
+Recommends a threshold value for a metric monitor query. Returns the recommended threshold, the source of the recommendation, a confidence score, and whether the value passed bounds validation. Supports `metric alert` and `query alert` monitors.
+
+- What threshold should I use for a CPU monitor on `service:checkout`?
+- Recommend an alert threshold for this metric monitor query.
+
+### `generate_monitor_message`
+*Toolset: **alerting***\
+*Permissions Required: `Monitors Read`*\
+Uses AI to draft a [notification message][156] for a monitor from its query, with What's Happening, Impact, and Links sections. Accepts an existing message to use as a starting point. Supports `metric alert` and `query alert` monitors, but not anomaly, forecast, outlier, or change monitors.
+
+- Write a notification message for my high CPU monitor on the web service.
+- Improve the message for this metric alert monitor.
+- Draft a monitor message that explains the impact of high p95 latency on checkout.
+
+**Note**: This tool is not available to organizations that require HIPAA-compliant tools.
 
 ## Amazon ECS
 
@@ -2845,6 +2866,63 @@ Creates a copy of a notebook, including its content, time frame, template variab
 - Make a copy of notebook 12345678 for this week's review.
 - Create a private copy of the incident response template notebook.
 
+## Notebooks folders
+
+Tools for organizing notebooks and nested folders with [Notebooks folders][155]. These tools use the `notebooks` toolset.
+
+<div class="alert alert-info">The tools for Notebooks folders are in Preview, are not included in <code>toolsets=all</code>, and are available only to organizations with Notebooks folders enabled. Contact <a href="/help">Datadog support</a> to request access. After your organization has access, add <code>notebooks</code> to the <code>toolsets</code> parameter.</div>
+
+### `search_datadog_folders`
+*Toolset: **notebooks***\
+*Permissions Required: `Notebooks Read` (also `Teams Read` when filtering by team)*\
+Searches Notebooks folders by name and filters such as author, team, starred status, or contained notebook. Returns folder metadata, ancestor breadcrumbs, and counts of notebooks and subfolders.
+
+- Find Notebooks folders with "incident" in the name.
+- Which folders were created by members of the platform team?
+- Find the folder that contains notebook 12345678.
+
+### `get_datadog_folder`
+*Toolset: **notebooks***\
+*Permissions Required: `Notebooks Read`*\
+Retrieves a folder's metadata and the notebooks and subfolders you have access to. By default, it returns only direct contents, but it can retrieve nested contents up to five levels deep. It doesn't return the content of the notebooks.
+
+- List the notebooks and subfolders directly inside folder abc12345-ab12-ab12-ab12-abcdef123456.
+- Show the contents of this folder and its immediate subfolders.
+
+### `create_notebook_folder`
+*Toolset: **notebooks***\
+*Permissions Required: `Notebooks Read` and `Notebooks Write`*\
+Creates a Notebooks folder. You can add existing notebooks or nest existing folders during creation.
+
+- Create a folder named "Checkout investigations" with notebooks 12345678 and 23456789.
+- Create a folder named "Service runbooks" and nest the existing Payments and Checkout folders inside it.
+
+### `move_resources_to_folder`
+*Toolset: **notebooks***\
+*Permissions Required: `Notebooks Read` and `Notebooks Write`*\
+Moves existing notebooks or folders into a destination folder. Moving an item that belongs to another folder removes it from the source folder. Moving a folder also moves its contents. The tool asks for confirmation before moving items out of another folder.
+
+- Move notebook 12345678 into the Checkout investigations folder.
+- Move the Payments runbooks folder and all its contents into the Service runbooks folder.
+
+### `remove_items_from_datadog_folder`
+*Toolset: **notebooks***\
+*Permissions Required: `Notebooks Read` and `Notebooks Write`*\
+Removes selected notebooks or subfolders from a folder without deleting them. A removed subfolder keeps its contents and becomes a top-level folder. The tool asks for confirmation before removing items.
+
+- Remove notebook 12345678 from the Checkout investigations folder without deleting the notebook.
+- Remove the Payments subfolder from Service runbooks and keep its contents.
+
+### `delete_datadog_folder`
+*Toolset: **notebooks***\
+*Permissions Required: `Notebooks Read` and `Notebooks Write`*\
+Deletes a folder without deleting its notebooks or subfolders. Unlike the default deletion flow in the UI, this tool does not move the folder's contents to its parent. Notebooks become unfiled. Subfolders keep their contents and become top-level folders. The tool asks for confirmation before deletion.
+
+- Delete the Deprecated runbooks folder without deleting its notebooks.
+- Delete folder abc12345-ab12-ab12-ab12-abcdef123456.
+
+<div class="alert alert-warning">A deleted folder cannot be restored. Confirm the folder name and ID before using this tool.</div>
+
 ## Observability Pipelines
 
 Tools for [Observability Pipelines][87], including inspecting existing pipelines and building, validating, and creating new pipelines. The toolset cannot update or delete existing pipelines. To update pipelines, use Bits in the pipeline builder. You can also update or delete pipelines with [Pup][104] or the [Observability Pipelines API][88], but these updates go live immediately on your Workers and can break running pipelines. See [Manage Pipelines with AI Agents][105].
@@ -4663,6 +4741,8 @@ Cancels a workflow run in progress. Invoke this tool only when the user intends 
 [152]: /internal_developer_portal/
 [153]: /bits_ai/bits_autonomous_operations/
 [154]: /change_tracking/
+[155]: /notebooks/#organizing-notebooks-with-folders
+[156]: /monitors/notify/
 
 ## Further reading
 

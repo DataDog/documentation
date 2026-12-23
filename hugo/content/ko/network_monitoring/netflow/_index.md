@@ -24,15 +24,15 @@ title: NetFlow Monitoring
 ---
 ## 개요 {#overview}
 
-Network Device Monitoring의 NetFlow 뷰는 흐름 데이터를 내보내는 장치(예: 라우터, 방화벽 또는 스위치)에서 수집된 네트워크 트래픽 흐름에 대한 가시성을 제공합니다. 트래픽 양을 분석하고, 주요 통신자를 식별하며, 데이터가 네트워크를 통해 어떻게 이동하는지 이해할 수 있습니다.
+Network Device Monitoring의 NetFlow 조회 화면는 흐름 데이터를 내보내는 장치(예: 라우터, 방화벽 또는 스위치)에서 수집된 네트워크 트래픽 흐름에 대한 가시성을 제공합니다. 트래픽 양을 분석하고, 주요 통신자를 식별하며, 데이터가 네트워크를 통해 어떻게 이동하는지 이해할 수 있습니다.
 
-NetFlow 뷰는 장치 및 인터페이스별로 집계된 트래픽 메트릭을 표시합니다. 이를 사용하여 가장 많은 대역폭을 소비하거나, 가장 많은 패킷을 생성하거나, 트래픽 급증에 기여하는 장치 또는 인터페이스를 식별할 수 있습니다.
+NetFlow 조회 화면는 장치 및 인터페이스별로 집계된 트래픽 메트릭을 표시합니다. 이를 사용하여 가장 많은 대역폭을 소비하거나, 가장 많은 패킷을 생성하거나, 트래픽 급증에 기여하는 장치 또는 인터페이스를 식별할 수 있습니다.
 
 {{< img src="network_device_monitoring/netflow/netflow.png" alt="트래픽 양, 장치 상태, 흐름 등을 위한 접을 수 있는 범례가 포함된 NetFlow Monitoring 페이지입니다." style="width:100%;" >}}
 
 ## 사이드 탐색 메뉴 {#side-navigation}
 
-왼쪽 탐색을 사용하여 추가 NetFlow 뷰를 탐색하세요.
+왼쪽 탐색을 사용하여 추가 NetFlow 조회 화면를 탐색하세요.
 
 - {{< ui >}}Traffic Volume{{< /ui >}}: 장치 및 인터페이스별 전체 흐름 메트릭입니다.
 - {{< ui >}}Device Health{{< /ui >}}: 모니터링된 장치의 상태 및 사용률입니다.
@@ -217,6 +217,24 @@ Palo Alto Networks App-ID는 NetFlow v9에서 지원됩니다. Palo Alto Network
 
 App-ID 데이터를 내보내려면 방화벽의 NetFlow 서버 프로필에서 {{< ui >}}PAN-OS Field Types{{< /ui >}} 옵션을 활성화하세요. 자세한 내용은 Palo Alto Networks [NetFlow Monitoring 설명서][12]를 참조하세요.
 
+### Cisco Firepower 방화벽을 위한 양방향 흐름 구문 분석 {#bidirectional-flow-parsing-for-cisco-firepower-firewalls}
+**참고**: 양방향 흐름 구문 분석을 위해서는 Agent 버전 7.82 이상이 필요합니다.
+
+일부 Cisco FirePower 방화벽은 흐름이 양방향인 형식으로 흐름 텔레메트리 데이터를 내보냅니다. 이러한 방화벽이 양방향 흐름을 내보내는 경우, Netflow 페이지에서 흐름이 보이지 않을 수 있습니다. Agent가 이러한 흐름을 올바르게 구문 분석하도록 하려면 datadog.yaml 파일에서 `enable_biflow_parsing: true` 매개변수를 사용합니다. 아래 예시는 2055번 포트와 2057번 포트 모두에 대해 설정된 매개변수를 보여줍니다. 
+
+```yaml
+network_devices:
+  netflow:
+    enabled: true
+    listeners:
+      - flow_type: netflow9
+        port: 2055
+        enable_biflow_parsing: true
+      - flow_type: netflow9
+        port: 2057
+        enable_biflow_parsing: true
+```
+
 ### 애플리케이션 이름 할당 {#application-name-assignment}
 
 Datadog은 흐름의 각 엔드포인트(소스 및 목적지, 또는 개시자 및 응답자)에 애플리케이션 이름을 할당합니다. 각 이름은 이 목록에서 일치하는 항목이 있는 첫 번째 소스에서 가져옵니다.
@@ -235,9 +253,9 @@ Datadog은 동일한 순서를 사용하여 전체 흐름에 `application_name` 
 
 ## IP 세부 정보 {#ip-details}
 
-**대화** 보기에서 목적지 IP의 공용 IP 주소를 볼 수 있습니다. IP 위에 마우스를 올리면 IP에 대한 풍부한 메타데이터와 {{< ui >}}View Related Network Connections{{< /ui >}}로 이동하는 링크가 표시되며, 여기에서 연결 상태를 더 자세히 확인할 수 있습니다.
+**Conversations** 조회 화면에서 목적지 IP의 공용 IP 주소를 볼 수 있습니다. IP 위에 마우스를 올리면 IP에 대한 풍부한 메타데이터와 {{< ui >}}View Related Network Connections{{< /ui >}}로 이동하는 링크가 표시되며, 여기에서 연결 상태를 더 자세히 확인할 수 있습니다.
 
-{{< img src="network_device_monitoring/netflow/NetFlow_IP_pill.png" alt="IP 주소 위에 마우스를 올리면 IP 세부 정보와 관련 네트워크 연결 보기를 표시합니다." width="100%" >}}
+{{< img src="network_device_monitoring/netflow/NetFlow_IP_pill.png" alt="IP 주소 위에 마우스를 올리면 IP 세부 정보와 View Related Network Connections를 표시합니다." width="100%" >}}
 
 ## 애플리케이션 {#applications}
 
@@ -245,7 +263,7 @@ Datadog은 동일한 순서를 사용하여 전체 흐름에 `application_name` 
 
 {{< img src="network_device_monitoring/netflow/netflow_top_applications.png" alt="Top Applications 원형 차트와 비트 전송률, 패킷 전송률, 총 바이트 수가 표시된 애플리케이션 표를 보여주는 NetFlow 페이지의 Applications 섹션" width="100%" >}}
 
-애플리케이션별로 NetFlow 데이터를 필터링하려면 {{< ui >}}Bidirectional{{< /ui >}} 뷰에서 {{< ui >}}Initiator Application{{< /ui >}} 및 {{< ui >}}Responder Application{{< /ui >}} 필터를 사용하거나 {{< ui >}}Unidirectional{{< /ui >}} 뷰에서 {{< ui >}}Source Application{{< /ui >}} 및 {{< ui >}}Destination Application{{< /ui >}} 필터를 사용하세요.
+애플리케이션별로 NetFlow 데이터를 필터링하려면 {{< ui >}}Bidirectional{{< /ui >}} 조회 화면에서 {{< ui >}}Initiator Application{{< /ui >}} 및 {{< ui >}}Responder Application{{< /ui >}} 필터를 사용하거나 {{< ui >}}Unidirectional{{< /ui >}} 조회 화면에서 {{< ui >}}Source Application{{< /ui >}} 및 {{< ui >}}Destination Application{{< /ui >}} 필터를 사용하세요.
 
 단일 장치를 통과하는 트래픽에 대한 상위 애플리케이션을 보려면 장치 페이지를 열고 {{< ui >}}Traffic{{< /ui >}} 탭을 선택하세요.
 
@@ -265,11 +283,11 @@ NetFlow용 동적 테스트는 NetFlow 트래픽을 수집하는 Agent에서 Net
 
 NetFlow용 동적 테스트는 실험적 기능이며 Agent `v7.81+`가 필요합니다. NetFlow용 동적 테스트를 설정하려면 [Network Path 설정][11]을 참조하세요.
 
-## NetFlow 모니터 {#netflow-monitor}
+## NetFlow 모니터링 {#netflow-monitor}
 
-어느 보기에서든 {{< ui >}}Create Monitor{{< /ui >}} 아이콘을 클릭하여 [NetFlow 모니터][6]를 생성합니다. 모니터를 생성할 때 장치 관점에서 소스 IP 또는 목적지 IP와 관련된 다음 필드를 고려하세요. 이 필드는 네트워크 트래픽 패턴에 대한 통찰력을 제공하고 성능 및 보안을 최적화하는 데 도움이 됩니다.
+어느 조회 화면에서든 {{< ui >}}Create Monitor{{< /ui >}} 아이콘을 클릭하여 [NetFlow 모니터링][6]를 생성합니다. 모니터링을 생성할 때 장치 관점에서 소스 IP 또는 목적지 IP와 관련된 다음 필드를 고려하세요. 이 필드는 네트워크 트래픽 패턴에 대한 통찰력을 제공하고 성능 및 보안을 최적화하는 데 도움이 됩니다.
 
-{{< img src="network_device_monitoring/netflow/create_monitor.png" alt="모니터 생성 링크가 강조 표시된 NetFlow Monitoring의 흐름 뷰." width="100%" >}}
+{{< img src="network_device_monitoring/netflow/create_monitor.png" alt="모니터링 생성 링크가 강조 표시된 NetFlow Monitoring의 Flows 조회 화면." width="100%" >}}
 
 ### 인터페이스 정보 {#interface-information}
 
@@ -277,12 +295,12 @@ NetFlow용 동적 테스트는 실험적 기능이며 Agent `v7.81+`가 필요�
 
 | 필드 이름 | 필드 설명 |
 |---|---|
-| 송신 인터페이스 별칭 | 송신 인터페이스의 별칭입니다. |
-| 송신 인터페이스 인덱스 | 송신 인터페이스의 인덱스입니다. |
-| 송신 인터페이스 이름 | 송신 인터페이스의 이름입니다. |
-| 수신 인터페이스 별칭 | 수신 인터페이스의 별칭입니다. |
-| 수신 인터페이스 인덱스 | 수신 인터페이스의 인덱스입니다. |
-| 수신 인터페이스 이름 | 수신 인터페이스의 이름입니다. |
+| Egress Interface Alias | 송신 인터페이스의 별칭입니다. |
+| Egress Interface Index | 송신 인터페이스의 인덱스입니다. |
+| Egress Interface Name | 송신 인터페이스의 이름입니다. |
+| Ingress Interface Alias | 수신 인터페이스의 별칭입니다. |
+| Ingress Interface Index | 수신 인터페이스의 인덱스입니다. |
+| Ingress Interface Name | 수신 인터페이스의 이름입니다. |
 
 ### 장치 정보 {#device-information}
 
@@ -290,29 +308,29 @@ NetFlow용 동적 테스트는 실험적 기능이며 Agent `v7.81+`가 필요�
 
 | 필드 이름 | 필드 설명 |
 |---|---|
-| 장치 IP | 보강을 위해 NDM의 장치에 매핑되는 IP 주소입니다. |
-| 익스포터 IP | NetFlow 패킷이 시작되는 IP 주소입니다. |
-| 장치 모델 | 장치의 모델입니다. |
-| 장치 이름 | 장치의 이름입니다. |
-| 장치 네임스페이스 | 장치의 네임스페이스입니다. |
-| 장치 공급업체 | 장치의 공급업체입니다. |
+| Device IP | 보강을 위해 NDM의 장치에 매핑되는 IP 주소입니다. |
+| Exporter IP | NetFlow 패킷이 시작되는 IP 주소입니다. |
+| Device Model | 장치의 모델입니다. |
+| Device Name | 장치의 이름입니다. |
+| Device Namespace | 장치의 네임스페이스입니다. |
+| Device Vendor | 장치의 공급업체입니다. |
 
 ### 흐름 세부 정보 {#flow-details}
 
-다음 필드는 네트워크 플로우의 특성을 나타냅니다.
+다음 필드는 네트워크 흐름의 특성을 나타냅니다.
 
 | 필드 이름 | 필드 설명 |
 |---|---|
-| 방향 | 흐름이 인바운드인지 아웃바운드인지를 나타냅니다. |
-| 시작 시간 | 소스 IP 주소와 목적지 IP 주소 사이의 첫 번째 네트워크 패킷의 타임스탬프입니다. |
-| 종료 시간 | 소스 IP 주소와 목적지 IP 주소 사이의 마지막 네트워크 패킷의 타임스탬프입니다. |
+| Direction | 흐름이 인바운드인지 아웃바운드인지를 나타냅니다. |
+| Start Time | 소스 IP 주소와 목적지 IP 주소 사이의 첫 번째 네트워크 패킷의 타임스탬프입니다. |
+| End Time | 소스 IP 주소와 목적지 IP 주소 사이의 마지막 네트워크 패킷의 타임스탬프입니다. |
 | Ether Type | Ethernet 프레임 캡슐화 유형(IPv4 또는 IPv6)입니다. |
-| 흐름 유형 | NetFlow 데이터 형식의 유형(IPFIX, sFlow5, NetFlow5, NetFlow9, Unknown). |
-| IP 프로토콜 | 통신에 사용되는 프로토콜(예: ICMP, TCP, UDP). |
-| 다음 홉 IP | 네트워크 경로에 있는 다음 홉의 IP 주소. |
+| Flow Type | NetFlow 데이터 형식의 유형(IPFIX, sFlow5, NetFlow5, NetFlow9, Unknown). |
+| IP Protocol | 통신에 사용되는 프로토콜(예: ICMP, TCP, UDP). |
+| Next Hop IP | 네트워크 경로에 있는 다음 홉의 IP 주소. |
 | TCP Flag | 흐름 전체 기간 동안 관찰된 모든 TCP 플래그의 집합입니다. |
-| 바이트 | 전송된 총 바이트 수. |
-| 패킷 | 전송된 총 패킷 수. |
+| Bytes | 전송된 총 바이트 수. |
+| Packets | 전송된 총 패킷 수. |
 
 필드 외에도 기본 패싯을 사용하여 NetFlow 목적지 및 소스 IP 주소를 기반으로 트래픽 패턴 분석을 시작할 수도 있습니다.
 
@@ -384,16 +402,16 @@ NetFlow용 동적 테스트는 실험적 기능이며 Agent `v7.81+`가 필요�
 - 소스 및 목적지 위젯이 정확한 역할을 반영하도록 실제 개시자와 응답자를 식별합니다.
 - 서버가 주요 소스로 잘못 표시되는 노이즈를 제거합니다.
 
-스티칭된(양방향) 보기와 스티칭되지 않은(단방향) 보기 사이를 전환하려면 엔드포인트 기반 NetFlow 보기로 이동하여 시간 선택기 아래의 {{< ui >}}Bidirectional{{< /ui >}} 토글을 사용하세요.
+스티칭된(양방향) 조회 화면와 스티칭되지 않은(단방향) 조회 화면 사이를 전환하려면 엔드포인트 기반 NetFlow 조회 화면로 이동하여 시간 선택기 아래의 {{< ui >}}Bidirectional{{< /ui >}} 토글을 사용하세요.
 
-{{< img src="network_device_monitoring/netflow/conversation_stitching.png" alt="NetFlow 보기에서 대화 스티칭 전환 버튼" width="100%" >}}
+{{< img src="network_device_monitoring/netflow/conversation_stitching.png" alt="NetFlow 조회 화면에서 대화 스티칭 전환 버튼" width="100%" >}}
 
 ## 샘플링 비율 {#sampling-rate}
 
 NetFlow의 샘플링 비율은 기본적으로 바이트 및 패킷 계산에 반영됩니다. 표시된 바이트 및 패킷 값은 샘플링 비율이 적용되어 계산됩니다.
-또한, 대시보드 및 노트북에서 **바이트(조정)(@adjusted_bytes)** 및 **패킷(조정)(@adjusted_packets)**을 쿼리하여 시각화할 수 있습니다.
+또한, 대시보드 및 노트북에서 **Bytes (Adjusted) (@adjusted_bytes)** 및 **Packets (Adjusted) (@adjusted_packets)**을 쿼리하여 시각화할 수 있습니다.
 
-장치에서 보낸 원시 바이트/패킷(샘플링)을 시각화하려면 대시보드 및 노트북에서 **바이트(샘플링)(@bytes)** 및 **패킷(샘플링)(@packets)**을 쿼리하여 시각화할 수 있습니다.
+장치에서 보낸 원시 바이트/패킷(샘플링)을 시각화하려면 대시보드 및 노트북에서 **Bytes (Sampled) (@bytes)** 및 **Packets (Sampled) (@packets)**을 쿼리하여 시각화할 수 있습니다.
 
 ## 보존 {#retention}
 

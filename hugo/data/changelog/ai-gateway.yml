@@ -401,3 +401,23 @@ entries:
       - ListAiGatewayRateLimits
       - UpdateAiGatewayRateLimit
     title: Document AI Gateway rate limit permissions and authorized usage
+  - change_type: added
+    date: '2026-12-22'
+    link: https://github.com/DataDog/documentation/pull/43329
+    operations:
+      - ConfirmAIGatewayProviderDeletion
+      - ConfirmAIGatewayRoutingRuleDeletion
+      - PreviewAIGatewayProviderDeletion
+      - PreviewAIGatewayRoutingRuleDeletion
+    title: Document Gateway deletion previews and confirmation
+  - change_type: modified
+    date: '2026-12-22'
+    link: https://github.com/DataDog/documentation/pull/43329
+    operations:
+      - CreateAiGatewayRoutingRule
+      - DeleteAiGatewayProvider
+      - DeleteAiGatewayRoutingRule
+      - GetAiGatewayRoutingRule
+      - ListAiGatewayRoutingRules
+      - UpdateAiGatewayRoutingRule
+    title: Document Gateway deletion previews and confirmation

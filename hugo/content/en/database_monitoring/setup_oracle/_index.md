@@ -13,6 +13,8 @@ disable_sidebar: true
 | Oracle 18c | {{< X >}}   | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}}           | {{< X >}}                    |
 | Oracle 19c | {{< X >}}   | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}}           | {{< X >}}                    |
 | Oracle 21c | {{< X >}}   | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}}           | {{< X >}}                    |
+| Oracle 23ai | {{< X >}}  |           | {{< X >}} | {{< X >}} |                     | {{< X >}}                    |
+| Oracle 26ai | {{< X >}}  | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}}           | {{< X >}}                    |
 
 ## Supported architectures
 - Multi-tenant (CDB/PDB)
