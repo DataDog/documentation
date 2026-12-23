@@ -62,7 +62,7 @@ A skill tells Bits how your team investigates a type of signal, such as the stan
 
 To turn a skill off without deleting it, use its toggle in the **Enabled** column. You can search the table by skill name or tag.
 
-## Manage knowledge sources with the API or Terraform
+## Manage knowledge sources programmatically
 
 You can also manage knowledge sources with the API, Terraform, or AI agents connected to the Datadog MCP Server. See [API and MCP][2].
 
