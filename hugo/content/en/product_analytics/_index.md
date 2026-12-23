@@ -111,18 +111,24 @@ The Datadog SDK automatically collects three levels of client-side user data: Se
 
 ### User metrics
 
-The [Users][23] page reports the following metrics for the selected time frame. Each metric identifies unique users by user ID (`usr.id`) and is based on view events, so users with no views in the time frame are not counted.
+The [Users][23] page reports the following metrics for the selected time frame. Each metric is based on view events and identifies unique users by user ID (`usr.id`). Users with no views in the time frame are not counted.
 
 | Metric | Definition | Includes anonymous users? |
 |--------|------------|---------------------------|
 | Total active users | The number of unique users who viewed at least one page or screen during the time frame. | Yes, with [Identity Resolution][24] |
-| New users | The number of active users whose [`First Seen`][25] date falls within the time frame. | No |
-| Returning users | The number of active users whose [`First Seen`][25] date is before the start of the time frame. | No |
-| Average views per user | The total number of views divided by the number of unique users who generated them. | Yes, with [Identity Resolution][24] |
+| New users | The number of active users whose [First Seen][25] date falls within the time frame. | No |
+| Returning users | The number of active users whose [First Seen][25] date is before the start of the time frame. | No |
+| Average views per user | The total number of views divided by the number of total active users. | Yes, with [Identity Resolution][24] |
 
-For example, if the time frame is the past 30 days, a user first seen 10 days ago is a new user. A user first seen 60 days ago who viewed a page yesterday is a returning user. If you change the time frame to the past week, the user first seen 10 days ago becomes a returning user if they were active that week.
+For example, if the time frame is the past 30 days:
+- A user first seen 10 days ago is a new user.
+- A user first seen 60 days ago who viewed a page yesterday is a returning user.
 
-**Note**: New users and returning users only count logged-in users that your application identifies with `setUser()`. With Identity Resolution, total active users also includes anonymous users, so it can be higher than the sum of new users and returning users. If your organization has opted out of Identity Resolution, total active users only includes identified users.
+If you change the time frame to the past week, the user first seen 10 days ago is a returning user if they viewed a page that week.
+
+**Note**: New users and returning users only include identified users, which are users your application identifies with `setUser()`. With Identity Resolution, total active users also includes anonymous users, so it can be higher than the sum of new users and returning users.
+
+If your organization has opted out of Identity Resolution, total active users only includes identified users. Average views per user still counts views from anonymous users, which can raise the average.
 
 ## Navigate the Product Analytics UI
 Each Product Analytics feature provides context about your users' journeys.
@@ -135,7 +141,7 @@ The [Home][3] page gives you a bird's-eye view of your users' activity and your 
 By default, this page displays the `active users`, `page views`, and `average time spent by user` charts, but you can add additional charts or a dashboard. The Home page also includes the following out-of-the-box sub-sections that provide additional context about your product's users and usage:
 
 [Users](https://app.datadoghq.com/product-analytics/user-trends)
-: At a glance, see who is using your product. For how each metric is calculated, see [User metrics](#user-metrics).
+: At a glance, see who is using your product. For how each metric is calculated, see the [User metrics](#user-metrics) section.
 
 [App & Devices](https://app.datadoghq.com/product-analytics/app-and-devices)
 : Visualize the split between desktop and mobile usage, spot which versions are in use, and identify what can be deprecated.
