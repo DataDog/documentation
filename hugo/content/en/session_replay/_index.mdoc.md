@@ -249,7 +249,7 @@ Heatmaps overlay click, top elements, and scroll data on top of your Session Rep
 
 ## Usability issue detection
 
-Usability Issue Detection reviews the session replays you choose and lists where users ran into friction, such as broken actions, missing feedback, or slow responses, with the replays that show each issue. Learn more about [Usability Issue Detection][18].
+Usability Issue Detection (in Preview) reviews the session replays you choose and lists where users ran into friction, such as broken actions, missing feedback, or slow responses. Each issue includes the replays that show it. Learn more about [Usability Issue Detection][18].
 
 ## Dev Tools
 

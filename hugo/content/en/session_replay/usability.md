@@ -62,7 +62,7 @@ You can start an analysis from four places. Each one opens the {{< ui >}}Detect 
 1. Filter the replay list to the sessions you want to analyze. You can filter by session attributes, such as country or device, and by what users did, such as visiting a view and then clicking a button.
 1. Select {{< ui >}}Detect issues{{< /ui >}}.
 
-{{< img src="session_replay/usability/search-entry-point.png" alt="The Session Replay search page with the Detect issues button highlighted below the session filters" style="width:100%;" >}}
+{{< img src="session_replay/usability/search-entry-point.png" alt="The Session Replay search page with the Detect issues button highlighted below the session filters." style="width:100%;" >}}
 
 ### From the Usability page
 
@@ -70,7 +70,7 @@ You can start an analysis from four places. Each one opens the {{< ui >}}Detect 
 1. Select {{< ui >}}Detect Issues{{< /ui >}}.
 1. In the dialog, choose the sessions to analyze. Use {{< ui >}}Start from{{< /ui >}} to pick where the starting filters come from, then edit them as needed.
 
-{{< img src="session_replay/usability/usability-entry-point.png" alt="The Usability page with the Detect Issues button highlighted in the top right" style="width:100%;" >}}
+{{< img src="session_replay/usability/usability-entry-point.png" alt="The Usability page with the Detect Issues button highlighted." style="width:100%;" >}}
 
 ### From a replay
 
@@ -78,7 +78,7 @@ You can start an analysis from four places. Each one opens the {{< ui >}}Detect 
 1. Pause the replay on the view you want to analyze.
 1. Select {{< ui >}}Detect issues for this view{{< /ui >}}.
 
-{{< img src="session_replay/usability/replay-entry-point.png" alt="A paused session replay with the Detect issues for this view button highlighted on the player" style="width:100%;" >}}
+{{< img src="session_replay/usability/replay-entry-point.png" alt="A paused session replay with the Detect issues for this view button highlighted on the player." style="width:100%;" >}}
 
 ### From a Product Analytics funnel
 
@@ -86,9 +86,9 @@ You can start an analysis from four places. Each one opens the {{< ui >}}Detect 
 1. Select a step in the funnel chart to open the conversion analysis panel.
 1. Under {{< ui >}}Usability issues{{< /ui >}}, select {{< ui >}}Usability Analysis{{< /ui >}}.
 
-The dialog opens with the funnel's steps as the sessions to analyze.
+The dialog opens with the funnel's steps set as the session filters.
 
-{{< img src="session_replay/usability/funnel-entry-point.png" alt="A funnel chart with the conversion analysis panel open and the Usability Analysis button highlighted under Usability issues" style="width:100%;" >}}
+{{< img src="session_replay/usability/funnel-entry-point.png" alt="A funnel chart with the conversion analysis panel open and the Usability Analysis button highlighted under Usability issues." style="width:100%;" >}}
 
 ## Choose what to analyze
 
@@ -100,13 +100,13 @@ The dialog shows the time range and how many sessions match. If the dialog opens
 
 - **Filter for sessions with attributes**: Narrow the sessions by user, environment, time spent, action count, or any other session attribute.
 - **Where users did**: Pick the views and actions users went through, in order. For example, users who viewed `/cart`, then clicked **Checkout**.
-- **Also analyze dropped-off sessions**: When you pick more than one step, select this option to include sessions that started the first step but did not finish the last one. Users who hit friction often leave partway through, so these sessions are where many issues show up.
+- **Also analyze dropped-off sessions**: Includes sessions that started the first step but did not finish the last one. This option applies when you pick more than one step. Users who experience friction often leave partway through, so many issues show up in these sessions.
 
 If too few sessions match, the dialog shows {{< ui >}}Too few to analyze{{< /ui >}}. Widen the time range or remove filters to include more sessions.
 
 After you set the sessions, select {{< ui >}}Next{{< /ui >}}.
 
-{{< img src="session_replay/usability/edit-filters.png" alt="The Detect Usability Issues dialog with session filters, two Where users did steps, the Also analyze dropped-off sessions option selected, and the Next button highlighted" style="width:100%;" >}}
+{{< img src="session_replay/usability/edit-filters.png" alt="The Detect Usability Issues dialog with session filters, two steps, and the option to include dropped-off sessions selected." style="width:100%;" >}}
 
 ### Analysis scope
 
@@ -120,22 +120,22 @@ Select {{< ui >}}Analyze sessions{{< /ui >}} to start.
 
 **Note**: Usability Issue Detection is free during Preview. Billing starts after Preview ends.
 
-{{< img src="session_replay/usability/analysis-scope.png" alt="The Analysis scope step of the Detect Usability Issues dialog with three scope options and the Analyze sessions button highlighted" style="width:100%;" >}}
+{{< img src="session_replay/usability/analysis-scope.png" alt="The Analysis scope step of the Detect Usability Issues dialog, with three scope options and the Analyze sessions button." style="width:100%;" >}}
 
 An analysis runs in the background and takes a few minutes. After you start it, the Usability page opens, filtered to your analysis, with a progress bar. Issues appear as the analysis confirms them, and you can leave the page while it runs.
 
 ## View issues
 
-The {{< ui >}}Issues Found{{< /ui >}} tab on the Usability page lists detected issues. Each card shows the issue title, the view where it happens, its severity, its category, and how many replays show it, including how many of those replays have expired. Hover over a category to see its definition.
+The {{< ui >}}Issues Found{{< /ui >}} tab on the Usability page lists detected issues. Each card shows the issue's title, view, severity, and category. It also shows how many replays contain the issue and how many have expired. Hover over a category to see its definition.
 
 Issues are split into two lists:
 
 - **Needs triage**: Issues no one on your team has reviewed.
-- **Triaged**: Issues your team has marked. Use the {{< ui >}}Status{{< /ui >}} filter to show only one triage status.
+- **Triaged**: Issues your team has marked, and issues whose replays have all expired. Use the {{< ui >}}Status{{< /ui >}} filter to show only one triage status.
 
 Use the filters to narrow the list by severity, view name, issue category, or analysis. The {{< ui >}}Analysis{{< /ui >}} filter shows only the issues from one run. Sort by {{< ui >}}Most severe{{< /ui >}} to see the highest-impact issues first.
 
-{{< img src="session_replay/usability/issues-list.png" alt="The Issues Found tab with the Needs triage and Triaged lists and the triage buttons on an issue card highlighted" style="width:100%;" >}}
+{{< img src="session_replay/usability/issues-list.png" alt="The Issues Found tab with the Needs triage and Triaged lists and the triage buttons on an issue card highlighted." style="width:100%;" >}}
 
 ### Issue details
 
@@ -143,17 +143,17 @@ Select an issue to open its details, which include:
 
 - **Issue identification**
   - **Title and description**: A summary of the friction and its effect on the user.
-  - **Category**: One of the categories listed in the [Overview](#overview).
+  - **Category**: One of the categories listed in the [Overview](#overview) section.
   - **View name**: The page or view where the issue occurs.
 - **Impact and priority**
   - **Severity**: Blocking, Disruptive, or Minor.
   - **Reach**: The number of affected users in the last 30 days. Datadog hides this field when it cannot calculate reach for an issue.
 - **Investigation**
   - **Example session**: A session replay that shows the issue, with the player set to the moment it happens.
-  - **Session list and steps breakdown**: Other sessions with the same issue, and a timestamped breakdown of what the user did. Select a step to jump to that moment in the replay.
+  - **Session list and steps breakdown**: Sessions with the same issue, and a timestamped breakdown of what the user did. Select a step to jump to that moment in the replay.
   - **Related errors**: A linked error, when one is associated with the issue.
 
-{{< img src="session_replay/usability/issue-details.png" alt="An issue's details panel showing the description, an example session replay, the session list, and the steps breakdown" style="width:100%;" >}}
+{{< img src="session_replay/usability/issue-details.png" alt="An issue's details panel showing the description, an example session replay, the session list, and the steps breakdown." style="width:100%;" >}}
 
 ## Triage issues
 
@@ -163,7 +163,7 @@ Triage each issue so your team can separate new friction from issues already han
 - **Won't fix**: The issue is real, but your team does not plan to fix it.
 - **Not real**: The issue is not real or not actionable. Datadog uses this feedback to improve future detection.
 
-A triaged issue moves from **Needs triage** to **Triaged**. To reverse a decision, select {{< ui >}}Undo{{< /ui >}} on the issue in the **Triaged** list.
+A triaged issue moves from {{< ui >}}Needs triage{{< /ui >}} to {{< ui >}}Triaged{{< /ui >}}. To reverse a decision, select {{< ui >}}Undo{{< /ui >}} on the issue in the {{< ui >}}Triaged{{< /ui >}} list.
 
 If a later analysis finds an issue again, Datadog adds the new sessions to the existing issue instead of creating a duplicate.
 
@@ -173,17 +173,17 @@ The {{< ui >}}History{{< /ui >}} tab lists previous analysis runs from every ent
 
 From a run, you can:
 
-- Select {{< ui >}}View Issues{{< /ui >}} to open the Issues Found tab filtered to that analysis.
+- Select {{< ui >}}View Issues{{< /ui >}} to open the {{< ui >}}Issues Found{{< /ui >}} tab filtered to that analysis.
 - Open the run's menu and select {{< ui >}}Rerun Usability Analysis{{< /ui >}} to run it again with the same scope.
 - For a run started from a funnel, open the run's menu and select {{< ui >}}View funnel{{< /ui >}}.
 
-{{< img src="session_replay/usability/history.png" alt="The History tab listing analysis runs, with the View Issues button and a run's menu (View funnel, View issues, Rerun Usability Analysis) highlighted" style="width:100%;" >}}
+{{< img src="session_replay/usability/history.png" alt="The History tab listing analysis runs, with the View Issues button and a run's open menu highlighted." style="width:100%;" >}}
 
 ## Data retention
 
 Datadog retains detected issues for 15 months.
 
-Each issue is tied to the session replays that show it. Session replays have a [default retention period of 30 days][8]. After a replay expires, it no longer appears in the issue's session list. When every replay on an issue has expired, Datadog removes the issue from **Needs triage** and shows it in **Triaged** with an **Expired** label. If a later analysis finds the issue again, it returns to **Needs triage** with the new replays.
+Each issue is tied to the session replays that show it. Session replays have a [default retention period of 30 days][8]. After a replay expires, it no longer appears in the issue's session list. When every replay on an issue has expired, Datadog removes the issue from {{< ui >}}Needs triage{{< /ui >}} and shows it in {{< ui >}}Triaged{{< /ui >}} with an {{< ui >}}Expired{{< /ui >}} label. If a later analysis finds the issue again, it returns to {{< ui >}}Needs triage{{< /ui >}} with the new replays.
 
 ## Further reading
 
