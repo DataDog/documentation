@@ -13,6 +13,13 @@ further_reading:
 
 Whether you are using metrics, logs, traces, monitors, dashboards, notebooks, etc., all graphs in Datadog have the same basic functionality. This page describes querying with the graphic editor. Advanced users can create and edit graphs with JSON. To learn more, see [Graphing with JSON][1].
 
+Find query syntax and filtering examples for your data source.
+
+- [Metrics][7]
+- [Logs][17]
+- [Traces][22]
+- [Real User Monitoring (RUM)][23]
+
 You can query using the graph editor on the Dashboards or Notebooks pages, or you can use {{< ui >}}Quick Graphs{{< /ui >}} available on any page. Open Quick Graphs by pressing `G` on any page. To learn more, see the [Quick Graphs Guide][2].
 
 ## Graphing editor
@@ -88,46 +95,7 @@ When switching to the JSON view, the query looks like this:
 "query": "avg:system.disk.free{*}.rollup(avg, 60)"
 ```
 
-The full JSON looks like this:
-
-```text
-{
-    "viz": "timeseries",
-    "requests": [
-        {
-            "formulas": [
-                {
-                    "formula": "query1"
-                }
-            ],
-            "queries": [
-                {
-                    "data_source": "metrics",
-                    "name": "query1",
-                    "query": "avg:system.disk.free{*}.rollup(avg, 60)"
-                }
-            ],
-            "response_format": "timeseries",
-            "type": "line",
-            "style": {
-                "palette": "dog_classic",
-                "type": "solid",
-                "width": "normal"
-            }
-        }
-    ],
-    "yaxis": {
-        "scale": "linear",
-        "min": "auto",
-        "max": "auto",
-        "include_zero": true,
-        "label": ""
-    },
-    "markers": []
-}
-```
-
-For more about using the JSON view, see [Graphing with JSON][1].
+For the full widget schema, see [Graphing with JSON][1].
 
 #### Configure the space aggregation
 
@@ -144,7 +112,9 @@ For more information, see the [Nested Queries][13] documentation.
 
 ### Advanced graphing
 
-Depending on your analysis needs, you may choose to apply other mathematical functions to the query. Examples include rates and derivatives, smoothing, and others. See the [list of available functions][14].
+Use functions to transform your query results. For example, you can calculate rates and derivatives or smooth fluctuations.
+
+<div class="alert alert-info">For the full list of functions and examples, see <a href="/dashboards/functions/">Dashboard functions</a>.</div>
 
 Datadog also supports the ability to graph your metrics, logs, traces, and other data sources with various arithmetic operations and comparison functions. Use `+`, `-`, `/`, `*`, `minimum()`, and `maximum()` to modify the values displayed on your graphs. This syntax allows for both integer values and arithmetic using multiple metrics.
 
@@ -295,7 +265,7 @@ With split graphs, you can see your metric visualizations broken out by tags.
 
 {{< partial name="whats-next/whats-next.html" >}}
 
-[1]: /dashboards/graphing_json/
+[1]: /dashboards/guide/graphing_json/
 [2]: /dashboards/guide/quick-graphs/
 [3]: /dashboards/widgets/
 [4]: https://app.datadoghq.com/metric/explorer
@@ -308,7 +278,6 @@ With split graphs, you can see your metric visualizations broken out by tags.
 [11]: /dashboards/functions/rollup/#rollup-interval-enforced-vs-custom
 [12]: /dashboards/functions/rollup/
 [13]: /metrics/nested_queries/
-[14]: /dashboards/functions/#function-types
 [15]: /metrics/advanced-filtering/#boolean-filtered-queries
 [16]: /dashboards/widgets/timeseries/#event-overlay
 [17]: /logs/explorer/search_syntax/
@@ -316,3 +285,5 @@ With split graphs, you can see your metric visualizations broken out by tags.
 [19]: /dashboards/functions/telemetry_source/
 [20]: /dashboards/functions/arithmetic/#mean
 [21]: /dashboards/functions/arithmetic/#minimum-and-maximum
+[22]: /tracing/trace_explorer/query_syntax/
+[23]: /real_user_monitoring/investigate_problems/explore_retained_data/search_syntax/
