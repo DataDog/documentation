@@ -87,9 +87,14 @@ For each session, the tab also shows the host it ran on, a timeline of its Agent
 
 The {{< ui >}}JSON{{< /ui >}} tab displays the raw event payload with the complete set of event attributes collected by the Agent. Use JSON when you need the most detailed view of the event data, for example, to write advanced queries in the [Agent Events Explorer][13], or share the full event payload during an investigation. To filter in and out any field, you can click on it from the JSON.
 
+## Search Agent events with the API
+
+To search Agent events from your own scripts and tools, use the [Search Workload Protection agent events][15] API endpoint. It accepts the same query syntax as the [Agent Events Explorer][13] and requires the `security_monitoring_signals_read` permission. This endpoint is not available on the Government sites (US1-FED and US2-FED).
+
 ## Further reading
 
 {{< partial name="whats-next/whats-next.html" >}}
 
 [13]: https://app.datadoghq.com/security/agent-events
 [14]: /events/explorer/
+[15]: /api/latest/csm-threats/search-workload-protection-agent-events/
