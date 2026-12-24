@@ -23,6 +23,10 @@ further_reading:
     text: "Best practices for monitoring cloud costs with Scorecards"
 ---
 
+{{< site-region region="gov,gov2" >}}
+<div class="alert alert-warning">Scorecards are not supported for your selected <a href="/getting_started/site">Datadog site</a> ({{< region-param key="dd_site_name" >}}).</div>
+{{< /site-region >}}
+
 Datadog's [Catalog][4], [Scorecards][2], and [Workflow Automation][5] enable organizations to monitor and optimize cloud costs with team-level granularity, ensuring appropriate cost allocation and protocol compliance.
 
 ## Proactively monitor cost spikes
@@ -32,6 +36,10 @@ Datadog's [Catalog][4], [Scorecards][2], and [Workflow Automation][5] enable org
 {{< img src="tracing/software_catalog/ccm-use-cases-cost-spikes.png" alt="The Costs tab for a service in the Catalog, showing cost metrics for different components of the infrastructure." >}}
 
 ## Ensure cost compliance and transparency
+
+{{< site-region region="gov,gov2" >}}
+<div class="alert alert-warning">Scorecards are not supported for your selected <a href="/getting_started/site">Datadog site</a> ({{< region-param key="dd_site_name" >}}).</div>
+{{< /site-region >}}
 
 Teams can monitor and optimize cost allocation by tagging cloud resources and tracking compliance with [Scorecards][2]. 
 

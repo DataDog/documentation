@@ -514,6 +514,11 @@ site_support_ids:
     regions: [gov, gov2]
     url_paths:
       - /integrations/scaleway/**
+  scorecards:
+    regions: [gov, gov2]
+    description: "api page"
+    url_paths:
+      - /api/latest/scorecards/**
   service_override_removal:
     regions: [gov, gov2]
   snmp_profile_manager:
