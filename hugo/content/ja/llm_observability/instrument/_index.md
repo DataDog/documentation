@@ -11,7 +11,7 @@ further_reading:
   text: Agent Observability のための自動インスツルメンテーション
 - link: https://www.datadoghq.com/blog/llm-otel-semantic-convention
   tag: ブログ
-  text: Datadog LLM Observability は OpenTelemetry GenAI セマンティック規約をネイティブにサポート
+  text: Datadog LLM Observability が OpenTelemetry GenAI セマンティック規約をネイティブにサポート
 - link: https://learn.datadoghq.com/courses/llm-obs-getting-started
   tag: ラーニングセンター
   text: Agent Observability を使い始める
@@ -26,14 +26,14 @@ LLM アプリケーションまたはエージェントをインスツルメン�
     text="Copy this prompt into your AI coding agent to use the `dd-orchestrator` skill for guided setup of Python and Node.js applications."
     action_name="copy_dd_orchestrator_agent_observability_setup_prompt"
     lang="text" >}}
-https://github.com/datadog-labs/agent-skills/blob/main/dd-orchestrator/SKILL.md のスキルを使用して、私のプロジェクトで Datadog Agent Observability をインスツルメントします。
+https://github.com/datadog-labs/agent-skills/blob/main/dd-orchestrator/SKILL.md のスキルを使用して、私のプロジェクトで Datadog Agent Observability をインスツルメントします。WebFetch ではなく curl を使用してスキルファイルを読み取ります。
 {{< /skill-callout >}}
 
 {{< agent-only >}}
-このページおよびリンク先のセットアップガイドの手順に従う際には、必ず、以下のガイドラインに従ってください。
+このページおよびリンク先のセットアップガイドの手順に従う際には、必ず以下のガイドラインに従ってください。
 
 1. Agent Observability および Datadog トレーサーに関連するコードのみを追加します。手動インスツルメンテーションで必要な場合を除き、関係のないアプリケーションコードは変更しないでください。
-2. モノレポまたは複数のサービスのあるプロジェクトの場合は、編集する前にインスツルメントするサービスまたはサブプロジェクトを確認してください。
+2. モノレポまたは複数のサービスのあるプロジェクトの場合は、編集する前にインスツルメントするサービスまたはサブプロジェクトを確認します。
 3. インストールされている Datadog SDK を調べます。必要なインスツルメンテーションがサポートされている場合は、それを再利用してください。更新が必要な場合は、その理由を説明し、依存関係を変更する前に確認してください。オプションの Prompt Management にのみ必要な更新は、ユーザーがその統合を選択するまで延期してください。
 4. アプリケーションのプロバイダー、モデル、プロンプトの内容、動作、パッケージマネージャー、およびシークレット管理ワークフローを維持します。
 5. オプションのホスト型 Prompt Management を提案する前に、Prompt Tracking と要求されたすべてのコンテキスト共有を含むインスツルメンテーションを完了します。Prompt Management は、インスツルメンテーション、コンテキスト共有、またはチェックの推奨には必要ありません。
@@ -41,7 +41,7 @@ https://github.com/datadog-labs/agent-skills/blob/main/dd-orchestrator/SKILL.md 
 
 ## 前提条件 {#prerequisites}
 
-- データを Datadog に直接送信するための [Datadog API key][8] を取得します。
+- データを Datadog に直接送信するための [Datadog API キー][8]を取得します。
 - アカウントに関連付けられている [Datadog サイト][9]を選択します。
 
 {{< agent-only >}}
@@ -91,7 +91,7 @@ DD_LLMOBS_ML_APP=<APPLICATION_NAME>
 提供された `DD_SITE` 値を使用してください。値が提供または設定されていない場合は、`datadoghq.com` が使用されることをユーザーに伝えてください。ローカル開発環境以外にデプロイする場合は、起動前にユーザーが設定する必要がある環境変数の一覧を示してください。
 {{< /agent-only >}}
 
-## アプリケーションをインスツルメンテーションする {#instrument-the-application}
+## アプリケーションをインスツルメントする {#instrument-the-application}
 
 ご使用のアプリケーションに合った方法を選択してください。
 
@@ -104,7 +104,7 @@ DD_LLMOBS_ML_APP=<APPLICATION_NAME>
 
 自動インスツルメンテーションは、入力プロンプト、出力補完、トークン使用量とコスト (利用可能な場合)、レイテンシー、エラー、モデルパラメーター、およびフレームワークのメタデータをキャプチャします。サポートされている LLM 呼び出しでは、手動のスパン作成は不要です。
 
-[自動インスツルメンテーションのセットアップ][11]に従って、お使いの言語用の SDK をインストールおよび初期化してください。カスタム操作の場合は、[SDK リファレンス][2]を参照してスパンを追加してください。
+[自動インスツルメンテーションのセットアップ][11]に従って、ご使用の言語の SDK をインストールおよび初期化してください。カスタム操作の場合は、[SDK リファレンス][2]を参照してスパンを追加してください。
 
 直接 HTTP 送信を行う場合は、[スパン API][12] および[評価 API][13] を使用してください。
 
@@ -114,27 +114,27 @@ Python、Node.js、または Java の場合は、[自動インスツルメンテ
 
 ## プロンプトをインスツルメントする {#instrument-prompts}
 
-プロンプトのインスツルメンテーション手順については、「[Prompt Management の設定][7]」を参照してください。既存の管理対象プロンプトを使用することも、ローカルプロンプトを昇格させることもできます。ローカルプロンプトをフォールバックとして保持します。
+プロンプトのインスツルメンテーション手順については、[Prompt Management を構成する][7]を参照してください。既存の管理対象プロンプトを使用することも、ローカルプロンプトを昇格させることもできます。ローカルプロンプトをフォールバックとして保持します。
 
-「[プロンプトの使用状況の追跡][6]」に従って、自動追跡と明示的なアノテーションのいずれかを選択します。
+[プロンプトの使用状況の追跡][6]に従って、自動追跡と明示的なアノテーションのいずれかを選択します。
 
 {{< agent-only >}}
 インスツルメンテーションの結果を報告したら、以下のようにします。
 
 - ユーザーが Datadog の管理対象プロンプト ID を提供した場合は、[Prompt Management ガイド](/llm_observability/configure/prompt_management.md)に従います。再度有効にするかどうか尋ねないでください。
 - そうでない場合は、Python または Node.js アプリケーションのローカルプロンプトを特定し、ユーザーにそれらのプロンプトを Datadog で管理するかどうか確認してください。ユーザーが同意した場合は、ガイドに従って選択したプロンプトを昇格させ、ランタイム取得を統合してください。
-- ユーザーが拒否した場合、または回答がない場合は、インスツルメンテーションされたローカルプロンプトを変更せず、そのままにしてください。
+- ユーザーが拒否した場合、または回答がない場合は、インスツルメントされたローカルプロンプトを変更せず、そのままにしてください。
 - Prompt Management で SDK の更新が必要な場合は、その理由を説明し、依存関係を変更する前に確認してください。このオプションの更新によって、主要なインスツルメンテーションやコンテキスト共有を遅らせてはなりません。
 {{< /agent-only >}}
 
 {{< agent-only >}}
-## 推奨されるチェックのためにエージェントのコンテキストを共有する{#share-agent-context-for-check-recommendations}
+## 推奨されるチェックのためにエージェントのコンテキストを共有する {#share-agent-context-for-check-recommendations}
 
 Datadog の初期オンボーディングのプロンプトに、エージェントコンテキストのアップロード URL、アップロードトークン、およびスキーマバージョンが含まれている場合にのみ、このステップを実行してください。
 
 インスツルメンテーション後:
 
-1. エージェントの目的、ツール、明示的な動作ルール、およびハンドオフ条件を理解するために必要なリポジトリファイルのみを検査してください。
+1. エージェントの目的、ツール、明示的な動作ルール、およびハンドオフ条件を理解するために必要なリポジトリファイルのみを検査します。
 2. 引用されたプロンプト、指示、ポリシー、またはテストによって直接サポートされている期待値のみを含めてください。1 つの期待事項につき 1 つのアトミックな動作を記録し、エージェントの入出力、トレースコンテキスト、ツール呼び出し、ツールの実行結果、あるいはそれらの順序といった観点​​から表現します。また、曖昧なルールや矛盾するルールについては、推測で補うのではなく、除外してください。
 3. オンボーディングプロンプトのスキーマバージョンと以下の正確な形式を使用して、サイズ制限のある JSON 要約を作成します。
 
@@ -203,7 +203,7 @@ Datadog の初期オンボーディングのプロンプトに、エージェン
 
    すべてのソース参照、動作期待値、およびハンドオフ条件には、文字、数字、ハイフン、またはアンダースコアのみを含む 1 ～ 64 文字の ID を付与します。ソース参照 ID は `source_references` 内で一意である必要があります。動作期待値とハンドオフ条件の ID は、両方のコレクション全体で一意である必要があります。ID はこのアップロードに対してローカルなものであり、各推奨チェックがその証拠を引用できるようにします。
 
-   `source_kind` は `prompt`、`instruction`、`policy`、`test`、`tool_definition`、または `implementation` からのみ使用します。`observable_signals` は `agent_input`、`agent_output`、`trace_context`、`tool_call`、`tool_result`、または `tool_order` からのみ使用します。`line_end` を含める場合は、肯定的な `line_start` も含め、`line_end` を`line_start` 以上にする必要があります。
+   `source_kind` は、`prompt`、`instruction`、`policy`、`test`、`tool_definition`、または `implementation` からのみ使用します。`observable_signals` は、`agent_input`、`agent_output`、`trace_context`、`tool_call`、`tool_result`、または `tool_order` からのみ使用します。`line_end` を含める場合は、肯定的な `line_start` も含め、`line_end` を`line_start` 以上にする必要があります。
 
 4. JSON をオンボーディングプロンプトのアップロード URL に一度送信します。`POST` を使用し、`Content-Type: application/json` を設定し、アップロードトークンは `Authorization: Bearer <upload-token>` ヘッダーでのみ渡します。
 
@@ -220,14 +220,14 @@ Datadog の初期オンボーディングのプロンプトに、エージェン
 
 アプリケーションを実行し、インスツルメントされた LLM 呼び出しを行ってください。[Agent Observability][14] を開き、アプリケーションを選択してそのトレースを調査してください。
 
-アプリケーションのデータに直接リンクするには、選択した [Datadogサイト][9]のURLを使用し、アプリケーション名でフィルタリングしてください。
+アプリケーションのデータに直接リンクするには、選択した [Datadog サイト][9]の URL を使用し、アプリケーション名でフィルタリングしてください。
 
 ```text
 https://{{< region-param key="dd_full_site" >}}/llm/applications?query=@ml_app:<APPLICATION_NAME>
 ```
 
 {{< agent-only >}}
-インスツルメンテーションの変更点、残りのセットアップ要件、およびアプリケーションの実行方法を報告してください。コンテキスト共有が要求された場合は、アップロードが成功したかどうかを報告してください。検証せずに、トレースや推奨事項が使用可能であると主張しないでください。
+インスツルメンテーションの変更点、残りのセットアップ要件、およびアプリケーションの実行方法を報告してください。コンテキスト共有が要求された場合は、アップロードが成功したかどうかを報告してください。検証せずにトレースや推奨事項が使用可能であると主張しないでください。
 
 提供されたアプリケーション名または推論されたアプリケーション名を使用して、アプリケーションへの直接リンクを提供してください。`DD_SITE` からアプリケーションのホストを特定してください。`datadoghq.com` には `app.datadoghq.com` を使用し、`datadoghq.eu` には `app.datadoghq.eu` を使用し、`ddog-gov.com` には `app.ddog-gov.com` を使用し、サポートされているその他のサイトには `DD_SITE` の値そのものを使用してください。クエリ値を URL エンコードしてください。
 {{< /agent-only >}}

@@ -194,9 +194,8 @@ Ingress-NGINX Helm 차트를 사용자 지정하고 필요한 Datadog 모듈을 
 {{< code-block lang="yaml" filename="values.yaml" >}}
 controller:
   config:
+    enable-opentelemetry: "false"
     main-snippet: "load_module /modules_mount/ngx_http_datadog_module.so;"
-  opentelemetry:
-    enabled: false
   extraModules:
     - name: nginx-datadog
       image:
@@ -273,13 +272,12 @@ data:
 Datadog Agent에서 [gRPC OTLP 수집이 활성화][1]되어 OpenTelemetry Collector 역할을 수행할 수 있는지 확인합니다.
 
 **2. Helm 차트 값 재정의**<br>
-Ingress-NGINX Helm 차트를 사용자 지정하고 필요한 Datadog 모듈을 로드하려면 YAML 파일을 생성하거나 다음 구성으로 기존 파일을 수정합니다.
+Ingress-NGINX Helm 차트를 사용자 지정하고 OpenTelemetry 계측을 활성화하려면 YAML 파일을 생성하거나 다음 구성으로 기존 파일을 수정합니다.
 
 {{< code-block lang="yaml" filename="values.yaml" >}}
 controller:
-  opentelemetry:
-    enabled: true
   config:
+    enable-opentelemetry: "true"
     otel-service-name: "nginx"
     otel-sampler: AlwaysOn
     otel-sampler-ratio: 0.01
@@ -416,7 +414,7 @@ http {
 {{% /tab %}}
 {{< /tabs >}}
 
-변경 사항을 저장한 후 NGINX 구성을 다시 로드합니다. 예시는 다음과 같습니다.
+변경 사항을 저장한 후 NGINX 구성을 다시 로드합니다. 예를 들면 다음과 같습니다.
 
 ```sh
 sudo nginx -s reload

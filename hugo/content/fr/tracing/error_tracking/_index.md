@@ -18,6 +18,9 @@ further_reading:
 - link: /monitors/types/error_tracking/
   tag: Documentation
   text: Créer un monitor Error Tracking
+- link: https://learn.datadoghq.com/courses/apm-error-tracking-bits-code
+  tag: Centre d'apprentissage
+  text: APM Error Tracking avec Bits Code
 title: Error Tracking pour les services backend
 ---
 ## Présentation {#overview}
@@ -30,11 +33,11 @@ title: Error Tracking pour les services backend
 
 Error Tracking est disponible pour tous les langages pris en charge par APM Il ne nécessite aucun SDK supplémentaire ni aucune modification de configuration.
 
-Vous pouvez aussi choisir de voir les extraits de code dans vos traces de piles en configurant [lʼintégration GitHub][4].
+Vous pouvez aussi choisir de voir les extraits de code dans vos traces de piles en configurant [l'intégration GitHub][4].
 
 {{< img src="tracing/error_tracking/inline_code_snippet_2.png" alt="Un extrait de code en ligne dans une trace de pile" style="width:70%;" >}}
 
-Pour commencer à configurer votre référentiel, consultez la [documentation relative à lʼintégration du code source][6].
+Pour commencer à configurer votre référentiel, consultez la [documentation relative à la Source Code Integration][6].
 
 ## Utilisez les attributs de span pour suivre les spans d'erreur {#use-span-attributes-to-track-error-spans}
 

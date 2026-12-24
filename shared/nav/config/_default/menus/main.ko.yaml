@@ -1030,7 +1030,7 @@ menu:
       identifier: otel_datadog_extension
       parent: otel_integrations
       weight: 804
-    - name: OpAMP 확장
+    - name: OpAMP 확장 프로그램
       url: opentelemetry/integrations/opamp_extension/
       identifier: otel_opamp_extension
       parent: otel_integrations
@@ -2462,11 +2462,16 @@ menu:
       parent: catalog_entity_model
       identifier: catalog_v3_migration
       weight: 1024
+    - name: 카탈로그 관리자
+      url: internal_developer_portal/catalog/manager
+      parent: catalog
+      identifier: catalog_manager
+      weight: 103
     - name: Troubleshooting
       url: internal_developer_portal/catalog/troubleshooting
       parent: catalog
       identifier: catalog_troubleshooting
-      weight: 103
+      weight: 104
     - name: Scorecards
       url: internal_developer_portal/scorecards
       parent: internal_developer_portal
@@ -4854,6 +4859,11 @@ menu:
       parent: single_step_apm
       identifier: single_step_apm_windows
       weight: 2014
+    - name: Serverless
+      url: tracing/trace_collection/single-step-apm/serverless
+      parent: single_step_apm
+      identifier: single_step_apm_serverless
+      weight: 2015
     - name: 수동으로 관리되는 SDK
       url: tracing/trace_collection/dd_libraries/
       parent: tracing_trace_collection
@@ -6423,7 +6433,7 @@ menu:
       identifier: ai_gateway
       parent: ai_observability_heading
       weight: 40000
-    - name: 시작하기
+    - name: 시작
       url: ai_gateway/getting_started/
       parent: ai_gateway
       identifier: ai_gateway_getting_started
@@ -6433,7 +6443,7 @@ menu:
       parent: ai_gateway
       identifier: ai_gateway_providers
       weight: 2
-    - name: 요청 보내기
+    - name: 요청 전송
       url: ai_gateway/requests/
       parent: ai_gateway
       identifier: ai_gateway_requests
@@ -7175,7 +7185,7 @@ menu:
       parent: feature_flags_concepts
       identifier: feature_flags_concepts_permissions
       weight: 315
-    - name: 롤아웃 단계별 소요 시간
+    - name: 롤아웃 단계 소요 시간
       url: feature_flags/concepts/rollout_durations
       parent: feature_flags_concepts
       identifier: feature_flags_concepts_rollout_durations
@@ -7548,35 +7558,35 @@ menu:
       parent: observability_pipelines_sources
       identifier: observability_pipelines_sources_http_server
       weight: 214
-    - name: OpenTelemetry
-      url: observability_pipelines/sources/opentelemetry/
-      parent: observability_pipelines_sources
-      identifier: observability_pipelines_sources_opentelemetry
-      weight: 215
-    - name: Prometheus
-      url: observability_pipelines/sources/prometheus/
-      parent: observability_pipelines_sources
-      identifier: observability_pipelines_sources_prometheus
-      weight: 216
     - name: Kafka
       url: observability_pipelines/sources/kafka/
       parent: observability_pipelines_sources
       identifier: observability_pipelines_sources_kafka
-      weight: 217
+      weight: 215
     - name: Logstash
       url: observability_pipelines/sources/logstash/
       parent: observability_pipelines_sources
       identifier: observability_pipelines_sources_logstash
-      weight: 218
+      weight: 216
     - name: MySQL
       url: observability_pipelines/sources/mysql/
       parent: observability_pipelines_sources
       identifier: observability_pipelines_sources_mysql
-      weight: 219
+      weight: 217
     - name: Okta
       url: observability_pipelines/sources/okta/
       parent: observability_pipelines_sources
       identifier: observability_pipelines_sources_okta
+      weight: 218
+    - name: OpenTelemetry
+      url: observability_pipelines/sources/opentelemetry/
+      parent: observability_pipelines_sources
+      identifier: observability_pipelines_sources_opentelemetry
+      weight: 219
+    - name: Prometheus
+      url: observability_pipelines/sources/prometheus/
+      parent: observability_pipelines_sources
+      identifier: observability_pipelines_sources_prometheus
       weight: 220
     - name: Socket
       url: observability_pipelines/sources/socket/
@@ -10263,7 +10273,7 @@ menu:
       parent: rum_setup_enable
       identifier: rum_setup_enable_manage_data_collection
       weight: 102
-    - name: 오류 및 충돌 추적
+    - name: 오류 및 크래시 추적
       url: real_user_monitoring/setup/enable_rum/track_errors/
       parent: rum_setup_enable
       identifier: rum_setup_enable_track_errors
@@ -10353,12 +10363,12 @@ menu:
       parent: rum_setup_enrich_rum_data
       identifier: rum_setup_enrich_rum_data_track_navigation_across_web_views
       weight: 404
-    - name: 프런트엔드에서 백엔드까지의 추적
+    - name: 프론트엔드-백엔드 트레이스 추적
       url: real_user_monitoring/enrich_rum_data/track_frontend_to_backend_traces/
       parent: rum_setup_enrich_rum_data
       identifier: rum_setup_enrich_rum_data_track_frontend_to_backend_traces
       weight: 405
-    - name: 프런트엔드 프로필 수집
+    - name: 프론트엔드 프로필 수집
       url: real_user_monitoring/enrich_rum_data/collect_frontend_profiles/
       parent: rum_setup_enrich_rum_data
       identifier: rum_setup_enrich_rum_data_collect_frontend_profiles
@@ -10463,7 +10473,7 @@ menu:
       parent: rum_investigate_problems_explore_retained_data
       identifier: rum_setup_investigate_problems_explore_retained_data_watchdog_insights
       weight: 108
-    - name: 오류 및 충돌 분류
+    - name: 오류 및 크래시 분류
       url: real_user_monitoring/investigate_problems/triage_errors_and_crashes/
       parent: rum_investigate_problems
       identifier: rum_investigate_problems_triage_errors_and_crashes
@@ -10578,7 +10588,7 @@ menu:
       parent: rum_administer_and_extend_rum_correlate_with_other_telemetry
       identifier: rum_administer_and_extend_rum_correlate_with_other_telemetry_llm
       weight: 101
-    - name: 프런트엔드 로그
+    - name: 프론트엔드 로그
       url: real_user_monitoring/administer_and_extend_rum/correlate_with_other_telemetry/logs
       parent: rum_administer_and_extend_rum_correlate_with_other_telemetry
       identifier: rum_administer_and_extend_rum_correlate_with_other_telemetry_logs

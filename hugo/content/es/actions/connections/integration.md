@@ -2,39 +2,46 @@
 aliases:
 - /es/actions/connections/aws_integration/
 - /es/actions/connections/integration_connections/
-description: Utilice las credenciales de las Integrations de Datadog existentes para
+description: Utilice las credenciales de las integraciones de Datadog existentes para
   autenticar acciones en flujos de trabajo y aplicaciones.
 disable_toc: false
 further_reading:
 - link: /actions/connections/
   tag: Documentación
   text: Obtenga más información sobre las credenciales de conexión
-title: Integration Connections
+- link: /actions/execution_policies/
+  tag: Documentación
+  text: Controle el acceso a las acciones con Execution Policies
+title: Conexiones de integración
 ---
 ## Descripción general {#overview}
 
-Integration Connections permiten que los flujos de trabajo y las acciones de Datadog utilicen credenciales que ya están configuradas en Integrations de Datadog. Esto elimina la necesidad de configurar una conexión independiente para una acción y simplifica el acceso al servicio externo.
+Las conexiones de integración permiten que Datadog Workflow Automation, Actions y [Bits Guardrails][11] (para acciones de remediación compatibles) utilicen credenciales que ya están configuradas en una integración de Datadog, sin crear una conexión por separado. Dependiendo de la integración, Datadog controla los permisos de ejecución de acciones ya sea a través de [Execution Policies][1] (para AWS y Azure) o a través del permiso {{< ui >}}Executor{{< /ui >}} en la instancia de integración (para ServiceNow).
 
 ## Casos de uso admitidos {#supported-use-cases}
 
-Integration Connections son compatibles con:
+Las conexiones de integración se admiten para:
 
-- **ServiceNow**: utilice las credenciales de una instancia de integración de ServiceNow existente para ejecutar acciones de ServiceNow.
-- **AWS**: utilice las credenciales de una cuenta de integración de AWS existente para ejecutar acciones de AWS de solo lectura compatibles. Para obtener más información sobre las acciones y permisos de AWS compatibles, consulte [conexiones de integración de AWS](#aws-integration-connections).
+- **ServiceNow**: utilice las credenciales de una instancia de integración de ServiceNow existente para ejecutar acciones de ServiceNow. Los permisos se controlan mediante el permiso {{< ui >}}Executor{{< /ui >}} en la instancia de integración. Consulte la sección [Configuración](#configuration).
+- **AWS**: utilice las credenciales de una cuenta de integración de AWS existente para ejecutar acciones de AWS (lectura y escritura), autorizadas mediante [Execution Policies][1]. Consulte la sección [Conexiones de integración de AWS y Azure](#aws-and-azure-integration-connections).
+- **Azure**: utilice las credenciales de un registro de aplicación de integración de Azure existente para ejecutar acciones de Azure (lectura y escritura), autorizadas mediante [Execution Policies][1]. Consulte la sección [Conexiones de integración de AWS y Azure](#aws-and-azure-integration-connections).
 
 Para otras integraciones u operaciones, [cree una conexión][2].
 
 ## Configuración {#configuration}
 
-Antes de comenzar, asegúrese de que la integración esté activa y de que tenga acceso para editar los permisos de la cuenta o instancia de integración que desea utilizar.
+El proceso de configuración depende de cómo la integración autorice las acciones:
 
-El siguiente ejemplo configura una conexión de integración de ServiceNow. Puede seguir el mismo proceso general para las acciones de AWS compatibles, sujeto a los [requisitos adicionales de AWS](#aws-integration-connections).
+- **ServiceNow**: otorgue el permiso {{< ui >}}Executor{{< /ui >}} en la instancia de integración, como se describe a continuación.
+- **AWS** y **Azure**: cree una {{< ui >}}Allow{{< /ui >}} [Execution Policy][1] para la cuenta de AWS o el registro de aplicación de Azure de destino. Consulte la sección [Conexiones de integración de AWS y Azure](#aws-and-azure-integration-connections).
 
-### 1. Configure los permisos de integración {#1-configure-integration-permissions}
+Antes de comenzar, confirme que la integración esté activa y que tenga permiso para administrar el acceso a ella.
+
+### 1. Configure los permisos de la integración de ServiceNow {#1-configure-servicenow-integration-permissions}
 
 Para configurar el permiso {{< ui >}}Executor{{< /ui >}} para una instancia de integración de ServiceNow:
 
-1. En Datadog, navegue a [**Integrations**][4].
+1. En Datadog, navegue a [**Integrations**][3].
 1. Haga clic en la integración {{< ui >}}ServiceNow{{< /ui >}}.
 1. Seleccione la instancia de ServiceNow que desea utilizar para ejecutar acciones.
 1. Haga clic en {{< ui >}}Set Permissions{{< /ui >}}.
@@ -43,63 +50,65 @@ Para configurar el permiso {{< ui >}}Executor{{< /ui >}} para una instancia de i
 1. En {{< ui >}}People with access{{< /ui >}}, seleccione el permiso {{< ui >}}Executor{{< /ui >}}.
 1. Haga clic en {{< ui >}}Save{{< /ui >}}.
 
-### 2. Agregue la integración a una acción {#2-add-the-integration-to-an-action}
+### 2. Agregue la integración de ServiceNow a una acción {#2-add-the-servicenow-integration-to-an-action}
 
-1. En [Workflow Automation][5], haga clic en el flujo de trabajo que desea editar.
+1. En [Workflow Automation][4], haga clic en el flujo de trabajo que desea editar.
 1. Agregue una acción de ServiceNow.
 1. En el panel de configuración, haga clic en el menú desplegable {{< ui >}}Connection{{< /ui >}} y desplácese hasta {{< ui >}}Existing ServiceNow Integrations{{< /ui >}}.
 1. Seleccione la instancia de ServiceNow que configuró en el paso anterior.
 1. Haga clic en {{< ui >}}Save{{< /ui >}}.
 
-## Conexiones de integración de AWS {#aws-integration-connections}
+<a id="aws-integration-connections"></a>
+<a id="azure-integration-connections"></a>
 
-Los flujos de trabajo y las acciones de Datadog pueden utilizar sus credenciales de integración de AWS de Datadog existentes para realizar operaciones de solo lectura en su entorno de AWS. Datadog utiliza las mismas credenciales de AWS que impulsan integraciones como el monitoreo de Amazon EC2, RDS y S3 para ejecutar de forma segura las acciones de solo lectura admitidas.
+## Conexiones de integración de AWS y Azure {#aws-and-azure-integration-connections}
 
-Existen dos formas de ejecutar acciones de AWS en su entorno:
+Las conexiones de integración de AWS y Azure utilizan credenciales de una integración de AWS o Azure de Datadog existente para ejecutar acciones de lectura y escritura en flujos de trabajo y en el Action Catalog:
 
-- Utilice la integración de AWS de Datadog para ejecutar acciones de solo lectura permitidas bajo la política de [`ViewOnlyAccess` permisos][1].
-- Utilice una conexión de AWS personalizada vinculada a un rol de IAM de AWS dedicado con permisos específicos para operaciones no incluidas en los [`ViewOnlyAccess` permisos][1].
+- **AWS**: Asume el rol de IAM predeterminado de la integración de AWS de Datadog.
+- **Azure**: Se autentica con un registro de aplicación configurado en la integración de Azure de Datadog.
 
-### Acciones de AWS admitidas {#supported-aws-actions}
+Datadog autoriza las acciones realizadas mediante conexiones de integración de AWS y Azure a través de [Execution Policies][1], en lugar de permisos a nivel de integración. Los permisos de visualización y edición a nivel de integración (como el acceso {{< ui >}}Viewer{{< /ui >}} y {{< ui >}}Editor{{< /ui >}} a la cuenta de AWS o a la configuración de Azure, o los permisos RBAC de configuración de AWS y Azure) controlan únicamente quién puede ver o modificar la configuración de la integración, no quién puede ejecutar acciones.
 
-Algunos ejemplos incluyen:
+<a id="aws-requirements"></a>
 
-- Listar o describir recursos de AWS, como `ListECSClusters`, `DescribeInstances` y `GetBucketPolicy`
-- Leer configuraciones o metadatos de servicios de AWS, como `GetFunctionConfiguration` y `ListSecrets`
-- Inspeccionar etiquetas, métricas o registros de recursos
+### Requisitos {#requirements}
 
-Para otras acciones de AWS, utilice una [conexión dedicada][2] en su lugar.
+Para ejecutar una acción con una conexión de integración de AWS o Azure, tanto Datadog como el proveedor de la nube deben autorizar la operación. Execution Policies no otorgan los permisos de nube faltantes, y los permisos de nube no omiten la autorización de Datadog. Cumpla con el requisito de Execution Policy y los requisitos de autenticación y permisos para su proveedor de nube:
 
-### Requisitos de AWS {#aws-requirements}
+- **Autorización de Execution Policy**: Una {{< ui >}}Allow{{< /ui >}} [Execution Policy][1] otorga al usuario ejecutor o a la identidad del flujo de trabajo (acceso {{< ui >}}Resolver{{< /ui >}} o {{< ui >}}Editor{{< /ui >}}) permiso para ejecutar la acción en la cuenta y región de AWS de destino, o en el registro de aplicación y la suscripción de Azure, sin ninguna política {{< ui >}}Deny{{< /ui >}} coincidente.
+- **Autenticación y permisos de AWS**:
+    - La integración de AWS de Datadog está activa para la cuenta de AWS de destino y configurada con [Role Delegation][5]. No se admiten las integraciones de AWS configuradas con claves de acceso de IAM. Si no ha configurado la integración de AWS, consulte la [documentación de la integración de AWS][6].
+    - El rol de IAM predeterminado de la integración de AWS tiene los permisos de IAM de AWS necesarios para la acción (por ejemplo, `ecs:ListClusters` o `ec2:RebootInstances`). AWS aplica de forma independiente esos permisos de IAM cuando se ejecuta la acción.
+- **Autenticación y permisos de Azure**:
+    - La integración de Azure de Datadog está activa con un registro de aplicación en **Public Azure**. No se admiten Azure Government ni otras nubes soberanas de Azure. Si no ha configurado la integración de Azure, consulte la [documentación de la integración de Azure][9].
+    - El registro de aplicación tiene los roles RBAC de Azure y los permisos de Microsoft Entra ID necesarios para la acción. Azure aplica de forma independiente esos roles y permisos cuando se ejecuta la acción.
 
-Para ejecutar acciones con éxito con una conexión de integración de AWS:
+### Utilice una conexión de integración de AWS o Azure en un flujo de trabajo {#use-an-aws-or-azure-integration-connection-in-a-workflow}
 
-- El rol de IAM de integración de AWS configurado para la delegación de roles debe tener los permisos requeridos para las operaciones deseadas, tales como `ecs:ListClusters`.
-- La acción seleccionada debe ser de solo lectura. Las acciones de escritura o mutación, tales como `Put*`, `Delete*` y `Update*`, no son compatibles y fallan al ejecutarse.
-- El usuario, equipo u organización que ejecuta la acción debe tener el permiso {{< ui >}}Executor{{< /ui >}} explícito en la cuenta de integración de AWS en Datadog.
+Antes de agregar una conexión de integración de AWS o Azure a un flujo de trabajo, cree una {{< ui >}}Allow{{< /ui >}} Execution Policy desde [**Actions > Execution Policies** para AWS][7] o [**Actions > Execution Policies** para Azure][10]. También puede abrir [**Integrations**][3], seleccionar {{< ui >}}Amazon Web Services{{< /ui >}} o {{< ui >}}Azure{{< /ui >}}, seleccionar la cuenta de AWS o el registro de aplicación de Azure y hacer clic en {{< ui >}}Execution Policies{{< /ui >}}. Consulte la sección [Crear una Execution Policy][8] de la página Execution Policies.
 
-<div class="alert alert-info">
-La ejecución de acciones mediante la integración de AWS de Datadog solo está disponible para los usuarios que han configurado la integración de AWS de Datadog a través de <a href="/integrations/guide/aws-manual-setup/?tab=roledelegation" target="_blank">delegación de roles</a>. Además, aunque se permiten las operaciones bajo los <a href="https://docs.aws.amazon.com/aws-managed-policy/latest/reference/ViewOnlyAccess.html" target="_blank">permisos ViewOnlyAccess</a>, es posible que el rol de IAM asociado con la integración de AWS de Datadog no tenga los permisos necesarios. Asegúrese de que el rol tenga los permisos correctos si encuentra problemas.
-</div>
+Solo el propietario del flujo de trabajo puede activar Execution Policies para un flujo de trabajo.
 
-Antes de configurar una conexión de integración de AWS, asegúrese de que:
-
-- La integración de AWS esté activa para su cuenta de AWS de destino y Datadog no haya detectado ningún problema de integración. Si no ha configurado la integración de AWS, siga la [guía de configuración de la integración de AWS][6].
-- El rol de IAM asociado con la integración tenga los permisos para las operaciones requeridas, tales como `ecs:ListClusters`.
-- Usted tenga acceso para editar los permisos de las cuentas de AWS que desea utilizar.
-
-Para configurar el permiso {{< ui >}}Executor{{< /ui >}} para una cuenta de integración de AWS, siga [los pasos de configuración](#1-configure-integration-permissions), seleccionando la integración {{< ui >}}Amazon Web Services{{< /ui >}} y la cuenta de AWS relevante en lugar de ServiceNow.
-
-Para agregar la integración de AWS a una acción:
-
-1. En [Workflow Automation][5], haga clic en el flujo de trabajo que desea editar.
-1. Agregue una acción de AWS, tal como {{< ui >}}List ECS Clusters{{< /ui >}}.
-1. En el panel de configuración, haga clic en el menú desplegable {{< ui >}}Connection{{< /ui >}} y desplácese hasta {{< ui >}}Existing AWS Integrations{{< /ui >}}.
-1. Seleccione la cuenta de AWS que configuró.
+1. En [Workflow Automation][4], haga clic en el flujo de trabajo que desea editar.
+1. Si Execution Policies están desactivadas para el flujo de trabajo, haga clic en el icono de engranaje ({{< ui >}}Settings{{< /ui >}}), haga clic en {{< ui >}}Edit permissions{{< /ui >}}, active {{< ui >}}Enable actions to run using Execution Policies{{< /ui >}} y haga clic en {{< ui >}}Save{{< /ui >}}.
+1. Agregue una acción de AWS o Azure (por ejemplo, {{< ui >}}List ECS Clusters{{< /ui >}} o {{< ui >}}List VMs for subscription{{< /ui >}}).
+1. En el panel de configuración, haga clic en el menú desplegable {{< ui >}}Connection{{< /ui >}} y desplácese hasta {{< ui >}}Existing AWS Integrations{{< /ui >}} o {{< ui >}}Existing Azure Integrations{{< /ui >}}.
+1. Seleccione la cuenta de AWS o el registro de aplicaciones de Azure que desea usar como destino.
 1. Haga clic en {{< ui >}}Save{{< /ui >}}.
 
-[1]: https://docs.aws.amazon.com/aws-managed-policy/latest/reference/ViewOnlyAccess.html
+## Lecturas adicionales {#further-reading}
+
+{{< partial name="whats-next/whats-next.html" >}}
+
+[1]: /es/actions/execution_policies/
 [2]: /es/actions/connections/#create-a-connection
-[4]: https://app.datadoghq.com/integrations
-[5]: https://app.datadoghq.com/workflow
-[6]: /es/integrations/amazon-web-services/#setup
+[3]: https://app.datadoghq.com/integrations
+[4]: https://app.datadoghq.com/workflow
+[5]: /es/integrations/guide/aws-manual-setup/?tab=roledelegation
+[6]: /es/integrations/amazon_web_services/
+[7]: https://app.datadoghq.com/actions/execution-policies?integration=aws
+[8]: /es/actions/execution_policies/#create-an-execution-policy
+[9]: /es/integrations/azure/
+[10]: https://app.datadoghq.com/actions/execution-policies?integration=azure
+[11]: /es/bits_ai/bits_remediation/guardrails/

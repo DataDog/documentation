@@ -8,97 +8,106 @@ further_reading:
 - link: /actions/connections/
   tag: 설명서
   text: 연결 자격 증명에 대해 자세히 알아보기
+- link: /actions/execution_policies/
+  tag: 설명서
+  text: Execution Policies로 작업 액세스 제어
 title: 통합 연결
 ---
 ## 개요 {#overview}
 
-통합 연결을 사용하면 Datadog 워크플로 및 작업에서 Datadog 통합에 이미 구성된 자격 증명을 사용할 수 있습니다. 이렇게 하면 작업에 대해 별도의 연결을 구성할 필요가 없으며 외부 서비스에 대한 액세스가 간소화됩니다.
+통합 연결을 통해 Datadog Workflow Automation, Actions 및 [Bits Guardrails][11](지원되는 수정 작업의 경우)는 별도의 연결을 생성하지 않고도 Datadog 통합에 이미 구성된 자격 증명을 사용할 수 있습니다. 통합에 따라 Datadog은 [Execution Policies][1](AWS 및 Azure의 경우) 또는 통합 인스턴스의 {{< ui >}}Executor{{< /ui >}} 권한(ServiceNow의 경우)을 통해 작업 실행 권한을 제어합니다.
 
 ## 지원되는 사용 사례 {#supported-use-cases}
 
 통합 연결은 다음에 사용할 수 있습니다.
 
-- **ServiceNow**: 기존 ServiceNow 통합 인스턴스의 자격 증명을 사용하여 ServiceNow 작업을 실행합니다.
-- **AWS**: 기존 AWS 통합 계정의 자격 증명을 사용하여 지원되는 읽기 전용 AWS 작업을 실행합니다. 지원되는 AWS 작업 및 권한에 대한 자세한 내용은 [AWS 통합 연결](#aws-integration-connections)을 참조하세요.
+- **ServiceNow**: 기존 ServiceNow 통합 인스턴스의 자격 증명을 사용하여 ServiceNow 작업을 실행합니다. 권한은 통합 인스턴스의 {{< ui >}}Executor{{< /ui >}} 권한에 의해 제어됩니다. [Configuration](#configuration) 섹션을 참조하세요.
+- **AWS**: 기존 AWS 통합 계정의 자격 증명을 사용하여 [Execution Policies][1]를 통해 승인된 AWS 작업(읽기 및 쓰기)을 실행합니다. [AWS and Azure integration connections](#aws-and-azure-integration-connections) 섹션을 참조하세요.
+- **Azure**: 기존 Azure 통합 앱 등록의 자격 증명을 사용하여 [Execution Policies][1]를 통해 승인된 Azure 작업(읽기 및 쓰기)을 실행합니다. [AWS and Azure integration connections](#aws-and-azure-integration-connections) 섹션을 참조하세요.
 
 다른 통합 또는 작업의 경우 [연결을 생성하세요][2].
 
 ## 구성 {#configuration}
 
-시작하기 전에 통합이 활성화되어 있고 사용하려는 통합 계정 또는 인스턴스의 편집 권한이 있는지 확인하세요.
+통합이 작업을 승인하는 방식에 따라 설정 프로세스가 달라집니다.
 
-다음 예제는 ServiceNow 통합 연결을 구성합니다. [추가 AWS 요구 사항](#aws-integration-connections)에 따라 지원되는 AWS 작업에 대해서도 동일한 일반 프로세스를 따를 수 있습니다.
+- **ServiceNow**: 아래 설명된 대로 통합 인스턴스에 {{< ui >}}Executor{{< /ui >}} 권한을 부여합니다.
+- **AWS** 및 **Azure**: 대상 AWS 계정 또는 Azure 앱 등록에 대한 {{< ui >}}Allow{{< /ui >}} [Execution Policy][1]를 생성합니다. [AWS and Azure integration connections](#aws-and-azure-integration-connections) 섹션을 참조하세요.
 
-### 1. 통합 권한 구성 {#1-configure-integration-permissions}
+시작하기 전에 통합이 활성화되어 있고 해당 통합에 대한 액세스 권한을 관리할 수 있는 권한이 있는지 확인하세요.
+
+### 1. ServiceNow 통합 권한 구성 {#1-configure-servicenow-integration-permissions}
 
 ServiceNow 통합 인스턴스의 {{< ui >}}Executor{{< /ui >}} 권한을 구성하려면:
 
-1. Datadog에서 [**Integrations**][4]로 이동합니다.
+1. Datadog에서 [**Integrations**][3]로 이동합니다.
 1. {{< ui >}}ServiceNow{{< /ui >}} 통합을 클릭합니다.
 1. 작업을 실행하는 데 사용할 ServiceNow 인스턴스를 선택합니다.
-1. {{< ui >}}Set Permissions{{< /ui >}}를 클릭합니다.
+1.  {{< ui >}}Set Permissions{{< /ui >}}를 클릭합니다.
     - {{< ui >}}Request Edit Access{{< /ui >}} 버튼 대신 {{< ui >}}Set Permissions{{< /ui >}} 버튼이 표시되는 경우 Datadog 조직 관리자에게 해당 인스턴스의 Editor로 추가해 달라고 요청합니다.
 1. 사용자, 팀 또는 조직을 선택하고 {{< ui >}}Add{{< /ui >}}를 클릭합니다.
 1. {{< ui >}}People with access{{< /ui >}}에서 {{< ui >}}Executor{{< /ui >}} 권한을 선택합니다.
 1. {{< ui >}}Save{{< /ui >}}를 클릭합니다.
 
-### 2. 작업에 통합 추가 {#2-add-the-integration-to-an-action}
+### 2. 작업에 ServiceNow 통합 추가 {#2-add-the-servicenow-integration-to-an-action}
 
-1. [Workflow Automation][5]에서 편집하려는 워크플로를 클릭합니다.
+1. [Workflow Automation][4]에서 편집하려는 워크플로를 클릭합니다.
 1. ServiceNow 작업을 추가합니다.
 1. 구성 창에서 {{< ui >}}Connection{{< /ui >}} 드롭다운을 클릭하고 {{< ui >}}Existing ServiceNow Integrations{{< /ui >}}로 스크롤합니다.
 1. 이전 단계에서 구성한 ServiceNow 인스턴스를 선택합니다.
 1. {{< ui >}}Save{{< /ui >}}를 클릭합니다.
 
-## AWS 통합 연결 {#aws-integration-connections}
+<a id="aws-integration-connections"></a>
+<a id="azure-integration-connections"></a>
 
-Datadog 워크플로 및 작업은 기존 Datadog AWS 통합 자격 증명을 사용하여 AWS 환경에서 읽기 전용 작업을 수행할 수 있습니다. Datadog은 Amazon EC2, RDS, S3 모니터링과 같은 통합에 사용되는 동일한 AWS 자격 증명을 사용하여 지원되는 읽기 전용 작업을 안전하게 실행합니다.
+## AWS 및 Azure 통합 연결 {#aws-and-azure-integration-connections}
 
-환경에서 AWS 작업을 실행하는 방법에는 두 가지가 있습니다.
+AWS 및 Azure 통합 연결은 기존 Datadog AWS 또는 Azure 통합의 자격 증명을 사용하여 워크플로 및 Action Catalog에서 읽기 및 쓰기 작업을 실행합니다.
 
-- Datadog AWS 통합을 사용하여 [`ViewOnlyAccess` 권한][1] 정책에 따라 허용된 읽기 전용 작업을 실행합니다.
-- [`ViewOnlyAccess` 권한][1]에 포함되지 않은 작업의 경우 특정 권한이 있는 전용 AWS IAM 역할에 연결된 사용자 지정 AWS 연결을 사용합니다.
+- **AWS**: Datadog AWS 통합의 기본 IAM 역할을 수임합니다.
+- **Azure**: Datadog Azure 통합에 구성된 앱 등록으로 인증합니다.
 
-### 지원되는 AWS 작업 {#supported-aws-actions}
+Datadog은 통합 수준 권한이 아닌 [Execution Policies][1]를 통해 AWS 및 Azure 통합 연결 작업을 승인합니다. 통합 수준 보기 및 편집 권한(AWS 계정 또는 Azure 구성에 대한 {{< ui >}}Viewer{{< /ui >}} 및 {{< ui >}}Editor{{< /ui >}} 액세스, 또는 AWS 및 Azure 구성 RBAC 권한 등)은 누가 작업을 실행할 수 있는지가 아니라 누가 통합 설정을 보거나 수정할 수 있는지만 제어합니다.
 
-예를 들면 다음과 같습니다:
+<a id="aws-requirements"></a>
 
-- `ListECSClusters`, `DescribeInstances`, `GetBucketPolicy`과 같은 AWS 리소스 나열 또는 설명
-- `GetFunctionConfiguration` 및 `ListSecrets`과 같은 AWS 서비스의 구성 또는 메타데이터 읽기
-- 리소스 태그, 메트릭 또는 로그 검사
+### 요구 사항 {#requirements}
 
-다른 AWS 작업의 경우 [전용 연결][2]을 대신 사용하세요.
+AWS 또는 Azure 통합 연결로 작업을 실행하려면 Datadog과 클라우드 공급자 모두가 해당 작업을 승인해야 합니다. Execution Policies는 누락된 클라우드 권한을 부여하지 않으며, 클라우드 권한은 Datadog 승인을 우회하지 않습니다. Execution Policy 요구 사항과 클라우드 공급자에 대한 인증 및 권한 요구 사항을 충족하세요.
 
-### AWS 요구 사항 {#aws-requirements}
+- **Execution Policy 권한 부여**: {{< ui >}}Allow{{< /ui >}} [Execution Policy][1]가 실행 사용자 또는 워크플로 ID({{< ui >}}Resolver{{< /ui >}} 또는 {{< ui >}}Editor{{< /ui >}} 액세스)에게 대상 AWS 계정 및 리전 또는 Azure 앱 등록 및 구독에 대해 작업을 실행할 권한을 부여하며, 일치하는 {{< ui >}}Deny{{< /ui >}} 정책이 없어야 합니다.
+- **AWS 인증 및 권한**:
+    - 대상 AWS 계정에 대해 Datadog AWS 통합이 활성화되어 있고 [역할 위임][5]으로 구성되어 있습니다. IAM 액세스 키로 구성된 AWS 통합은 지원되지 않습니다. AWS 통합을 설정하지 않은 경우 [AWS 통합 문서][6]를 참조하세요.
+    - AWS 통합의 기본 IAM 역할에는 작업에 필요한 AWS IAM 권한이 있습니다(예: `ecs:ListClusters` 또는 `ec2:RebootInstances`). 작업이 실행될 때 AWS는 해당 IAM 권한을 독립적으로 적용합니다.
+- **Azure 인증 및 권한**:
+    - Datadog Azure 통합이 **Public Azure**의 앱 등록과 함께 활성화되어 있습니다. Azure Government 및 기타 소버린 Azure 클라우드는 지원되지 않습니다. Azure 통합을 설정하지 않은 경우 [Azure 통합 문서][9]를 참조하세요.
+    - 앱 등록에는 작업에 필요한 Azure RBAC 역할 및 Microsoft Entra ID 권한이 있습니다. 작업이 실행될 때 Azure는 해당 역할과 권한을 독립적으로 적용합니다.
 
-AWS 통합 연결을 통해 작업을 성공적으로 실행하려면 다음 요구 사항을 충족해야 합니다.
+### 워크플로에서 AWS 또는 Azure 통합 연결 사용 {#use-an-aws-or-azure-integration-connection-in-a-workflow}
 
-- 역할 위임을 위해 구성된 AWS 통합 IAM 역할에는 원하는 작업에 필요한 권한(예: `ecs:ListClusters`)이 있어야 합니다.
-- 선택한 작업은 읽기 전용이어야 합니다. `Put*`, `Delete*`, `Update*`과(와) 같은 쓰기 또는 변경 작업은 지원되지 않으며 실행 시 실패합니다.
-- 작업을 실행하는 사용자, 팀 또는 조직은 Datadog의 AWS 통합 계정에 대한 명시적인 {{< ui >}}Executor{{< /ui >}} 권한이 있어야 합니다.
+워크플로에 AWS 또는 Azure 통합 연결을 추가하기 전에 [**Actions > Execution Policies** AWS용][7] 또는 [**Actions > Execution Policies** Azure용][10]에서 {{< ui >}}Allow{{< /ui >}} Execution Policy를 만듭니다. [**Integrations**][3]를 열고 {{< ui >}}Amazon Web Services{{< /ui >}} 또는 {{< ui >}}Azure{{< /ui >}}을 선택한 다음, AWS 계정 또는 Azure 앱 등록을 선택하고 {{< ui >}}Execution Policies{{< /ui >}}를 클릭할 수도 있습니다. Execution Policies 페이지의 [Execution Policy 만들기][8] 섹션을 참조하세요.
 
-<div class="alert alert-info">
-Datadog AWS 통합을 사용하여 작업을 실행하는 기능은 <a href="/integrations/guide/aws-manual-setup/?tab=roledelegation" target="_blank">역할 위임</a>을 통해 Datadog AWS 통합을 설정한 사용자만 사용할 수 있습니다. 또한 <a href="https://docs.aws.amazon.com/aws-managed-policy/latest/reference/ViewOnlyAccess.html" target="_blank">ViewOnlyAccess 권한</a>으로 허용되는 작업이라도 Datadog AWS 통합과 연결된 IAM 역할에는 해당 작업에 필요한 권한이 없을 수 있습니다. 문제가 발생하면 역할에 올바른 권한이 있는지 확인하세요.
-</div>
+워크플로 소유자만 워크플로에 대한 Execution Policies를 켤 수 있습니다.
 
-AWS 통합 연결을 구성하기 전에 다음 사항을 확인하세요.
-
-- AWS 통합이 대상 AWS 계정에서 활성화되어 있고 Datadog에서 통합 문제가 감지되지 않았는지 확인합니다. AWS 통합을 설정하지 않은 경우 [AWS 통합 설정 가이드][6]를 따르세요.
-- 통합과 연결된 IAM 역할에는 필요한 작업(예: `ecs:ListClusters`)을 수행할 권한이 있어야 합니다.
-- 사용하려는 AWS 계정의 권한을 편집할 수 있어야 합니다.
-
-AWS 통합 계정의 {{< ui >}}Executor{{< /ui >}} 권한을 구성하려면 [구성 단계](#1-configure-integration-permissions)를 따르고 ServiceNow 대신 {{< ui >}}Amazon Web Services{{< /ui >}} 통합과 해당 AWS 계정을 선택하세요.
-
-작업에 AWS 통합을 추가하려면:
-
-1. [Workflow Automation][5]에서 편집하려는 워크플로를 클릭합니다.
-1. {{< ui >}}List ECS Clusters{{< /ui >}}과(와) 같은 AWS 작업을 추가합니다.
-1. 구성 창에서 {{< ui >}}Connection{{< /ui >}} 드롭다운을 클릭하고 {{< ui >}}Existing AWS Integrations{{< /ui >}}로 스크롤합니다.
-1. 구성한 AWS 계정을 선택합니다.
+1. [Workflow Automation][4]에서 편집하려는 워크플로를 클릭합니다.
+1. 워크플로에 대해 Execution Policies가 꺼져 있으면 톱니바퀴({{< ui >}}Settings{{< /ui >}}) 아이콘을 클릭하고 {{< ui >}}Edit permissions{{< /ui >}}을 클릭한 다음 {{< ui >}}Enable actions to run using Execution Policies{{< /ui >}}를 켜고 {{< ui >}}Save{{< /ui >}}을 클릭합니다.
+1. AWS 또는 Azure 작업(예: {{< ui >}}List ECS Clusters{{< /ui >}} 또는 {{< ui >}}List VMs for subscription{{< /ui >}})을 추가합니다.
+1. 구성 창에서 {{< ui >}}Connection{{< /ui >}} 드롭다운을 클릭하고 {{< ui >}}Existing AWS Integrations{{< /ui >}} 또는 {{< ui >}}Existing Azure Integrations{{< /ui >}}로 스크롤합니다.
+1. 대상으로 지정할 AWS 계정 또는 Azure 앱 등록을 선택합니다.
 1. {{< ui >}}Save{{< /ui >}}를 클릭합니다.
 
-[1]: https://docs.aws.amazon.com/aws-managed-policy/latest/reference/ViewOnlyAccess.html
+## 추가 자료 {#further-reading}
+
+{{< partial name="whats-next/whats-next.html" >}}
+
+[1]: /ko/actions/execution_policies/
 [2]: /ko/actions/connections/#create-a-connection
-[4]: https://app.datadoghq.com/integrations
-[5]: https://app.datadoghq.com/workflow
-[6]: /ko/integrations/amazon-web-services/#setup
+[3]: https://app.datadoghq.com/integrations
+[4]: https://app.datadoghq.com/workflow
+[5]: /ko/integrations/guide/aws-manual-setup/?tab=roledelegation
+[6]: /ko/integrations/amazon_web_services/
+[7]: https://app.datadoghq.com/actions/execution-policies?integration=aws
+[8]: /ko/actions/execution_policies/#create-an-execution-policy
+[9]: /ko/integrations/azure/
+[10]: https://app.datadoghq.com/actions/execution-policies?integration=azure
+[11]: /ko/bits_ai/bits_remediation/guardrails/
