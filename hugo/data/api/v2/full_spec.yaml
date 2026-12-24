@@ -1450,6 +1450,13 @@ components:
       schema:
         format: uuid
         type: string
+    IncidentTodoExpectedFollowUpModeParameter:
+      description: >-
+        Set to `legacy` to write the todo only if the incident's organization still uses legacy follow-ups. If the organization uses external follow-ups, the request returns a `409` error.
+      in: query
+      name: expected_follow_up_mode
+      schema:
+        $ref: "#/components/schemas/IncidentTodoExpectedFollowUpMode"
     IncidentTodoIDPathParameter:
       description: The UUID of the incident todo.
       in: path
@@ -83213,6 +83220,24 @@ components:
         - TEXTARRAY
         - METRICTAG
         - AUTOCOMPLETE
+    IncidentFollowUpMode:
+      description: >-
+        The follow-up mode for the incident's organization. `legacy` means the organization uses incident todos. `external` means it uses follow-up drafts and linked work items.
+      enum:
+        - legacy
+        - external
+      example: legacy
+      type: string
+      x-enum-varnames:
+        - LEGACY
+        - EXTERNAL
+    IncidentFollowUpModeMeta:
+      description: Follow-up routing information for the incident's organization.
+      properties:
+        follow_up_mode:
+          $ref: "#/components/schemas/IncidentFollowUpMode"
+      readOnly: true
+      type: object
     IncidentGoogleChatConfigurationDataAttributesRequest:
       description: Attributes for creating a Google Chat configuration.
       properties:
@@ -85763,6 +85788,8 @@ components:
             $ref: "#/components/schemas/IncidentResponseIncludedItem"
           readOnly: true
           type: array
+        meta:
+          $ref: "#/components/schemas/IncidentFollowUpModeMeta"
       required:
         - data
       type: object
@@ -87120,6 +87147,14 @@ components:
       required:
         - data
       type: object
+    IncidentTodoExpectedFollowUpMode:
+      description: The mode required to write a legacy incident todo.
+      enum:
+        - legacy
+      example: legacy
+      type: string
+      x-enum-varnames:
+        - LEGACY
     IncidentTodoListResponse:
       description: Response with a list of incident todos.
       properties:
@@ -238679,6 +238714,12 @@ paths:
       parameters:
         - $ref: "#/components/parameters/IncidentIDPathParameter"
         - $ref: "#/components/parameters/IncidentIncludeQueryParameter"
+        - description: >-
+            Include the incident organization's follow-up mode in `meta.follow_up_mode` when available.
+          in: query
+          name: include_follow_up_mode
+          schema:
+            type: boolean
       responses:
         "200":
           content:
@@ -240077,6 +240118,7 @@ paths:
       operationId: CreateIncidentTodo
       parameters:
         - $ref: "#/components/parameters/IncidentIDPathParameter"
+        - $ref: "#/components/parameters/IncidentTodoExpectedFollowUpModeParameter"
       requestBody:
         content:
           application/json:
@@ -240121,6 +240163,12 @@ paths:
           $ref: "#/components/responses/ForbiddenResponse"
         "404":
           $ref: "#/components/responses/NotFoundResponse"
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: The organization no longer uses the expected follow-up mode.
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
       security:
@@ -240231,6 +240279,19 @@ paths:
       parameters:
         - $ref: "#/components/parameters/IncidentIDPathParameter"
         - $ref: "#/components/parameters/IncidentTodoIDPathParameter"
+        - $ref: "#/components/parameters/IncidentTodoExpectedFollowUpModeParameter"
+        - description: >-
+            Comma-separated fields to update. Supported fields are `content`, `assignees`, `completed`, and `due_date`. Other request body fields keep their current values.
+          example: content,completed
+          in: query
+          name: update_fields
+          schema:
+            type: string
+        - description: Keep an existing completion timestamp when the request supplies a timestamp. A null completion value still reopens the todo.
+          in: query
+          name: preserve_completion_time
+          schema:
+            type: boolean
       requestBody:
         content:
           application/json:
@@ -240275,6 +240336,12 @@ paths:
           $ref: "#/components/responses/ForbiddenResponse"
         "404":
           $ref: "#/components/responses/NotFoundResponse"
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: The organization no longer uses the expected follow-up mode.
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
       security:
