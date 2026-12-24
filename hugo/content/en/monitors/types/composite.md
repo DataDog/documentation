@@ -81,10 +81,10 @@ a || b && !c
 Choose what happens when the composite monitor is in a no-data state:
 
 - {{< ui >}}Show last known status{{< /ui >}}: The composite monitor keeps its last known status.
-- {{< ui >}}Show NO DATA{{< /ui >}}: The composite monitor's status is set to `No Data`, and no notification is sent.
+- {{< ui >}}Show NO DATA{{< /ui >}}: The composite monitor's status is set to `No Data`.
 - {{< ui >}}Show NO DATA and notify{{< /ui >}}: The composite monitor's status is set to `No Data`, and a notification is sent.
 
-For the composite monitor to show `No Data`, the following requirements must also be met:
+For {{< ui >}}Show NO DATA{{< /ui >}} or {{< ui >}}Show NO DATA and notify{{< /ui >}} to take effect, the following requirements must also be met:
 
 - **Individual monitors**: Each individual monitor that you want to detect missing data from must have its [missing data option][5] set to {{< ui >}}Show NO DATA{{< /ui >}} or {{< ui >}}Show NO DATA and notify{{< /ui >}}. Select {{< ui >}}Show NO DATA{{< /ui >}} if you don't want the individual monitor to send its own notification.
 
