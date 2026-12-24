@@ -37,7 +37,12 @@ Download the app from the [Apple App Store][1] for your iOS device, or from the 
 
 ### Logging in
 
-You can log in using standard authentication, Google authentication, or [SAML][3] - for both the US and the EU region.
+The available login methods depend on your Datadog site:
+
+| Datadog site | Login methods | Additional SAML options |
+| --- | --- | --- |
+| Commercial sites | Standard authentication, Google authentication, or [SAML][3] | QR code or [manual entry](#manual-entry) |
+| US1-FED and US2-FED | Standard authentication or [SAML][3] | [Manual entry](#manual-entry) |
 
 #### Enabling SAML
 
@@ -50,7 +55,7 @@ SAML login requires you to set up and authenticate your SAML provider with Datad
 5. While on your mobile device, open the email and click on the indicated link through your default browser.
 6. Enter your org's SAML credentials to be rerouted to an authenticated session of the Datadog mobile app.
 
-Optionally, you may also authenticate through a QR Code or manual entry, outlined below.
+<div class="d-none site-region-container" data-region="us,us3,us5,eu,ap1,ap2,uk1">
 
 ##### QR code
 
@@ -58,6 +63,8 @@ Optionally, you may also authenticate through a QR Code or manual entry, outline
 2. Use your default phone camera app to scan the QR code and then tap the suggested link to open the Datadog App. You will be automatically logged in.
 
 **Note**: If you click the {{< ui >}}Log in to Mobile App{{< /ui >}} button of an organization you are not currently logged into, the org UUID is automatically inserted into the login screen. You still have to provide authentication using your standard method.
+
+</div>
 
 ##### Manual entry
 
@@ -100,7 +107,7 @@ To log out, navigate to the {{< ui >}}Settings{{< /ui >}} page on the mobile app
 
 The On-Call page provides a comprehensive view of On-Call shifts, schedules, pages, and escalation policies. You can filter the information by user, team, urgency, status, or date to quickly find relevant details. Tapping {{< ui >}}Escalate{{< /ui >}} prompts you to confirm the escalation to the next policy level. Tapping {{< ui >}}Declare Incident{{< /ui >}} prompts you to enter a title and provide relevant incident attributes.
 
-You can initiate a page to an individual or team, and also override existing shifts by tapping on the shift you would like to override. You can view Bits Investigation monitor investigations for initial findings and conclusions. For more information, see [Datadog On-Call][20].
+You can initiate a page to an individual or team, and also override existing shifts by tapping on the shift you would like to override. For more information, see [Datadog On-Call][20].
 
 To configure On-Call notifications on your mobile device, see the guide to [Set up your Mobile Device for Datadog On-Call][21].
 
@@ -274,6 +281,10 @@ On the Services page, you can view, search and filter all services that you have
 
 ## Bits AI
 
+{{< site-region region="gov,gov2" >}}
+<div class="alert alert-danger">Bits AI is not supported for your selected <a href="/getting_started/site">Datadog site</a> ({{< region-param key="dd_site_name" >}}).</div>
+{{< /site-region >}}
+
 {{< tabs >}}
 {{% tab "iOS" %}}
 
@@ -290,6 +301,11 @@ On the Services page, you can view, search and filter all services that you have
 On the Bits AI home page, you can ask questions about your system or active incident by voice or text. Bits Chat has context on Datadog public documentation, telemetry, and ownership. For more information, see [Bits Chat][27].
 
 ### Bits Investigation
+
+{{< site-region region="gov,gov2" >}}
+<div class="alert alert-danger">Bits Investigation is not supported for your selected <a href="/getting_started/site">Datadog site</a> ({{< region-param key="dd_site_name" >}}).</div>
+{{< /site-region >}}
+
 {{< tabs >}}
 {{% tab "iOS" %}}
 
@@ -306,6 +322,10 @@ On the Bits AI home page, you can ask questions about your system or active inci
 When enabled, Bits Investigation initiates investigations directly on On-Call pages. These investigations present initial findings and conclusions to help responders identify potential root causes and next steps. For more information, see [Bits Investigation][28].
 
 ### Bits Code
+
+{{< site-region region="gov,gov2" >}}
+<div class="alert alert-danger">Bits Code is not supported for your selected <a href="/getting_started/site">Datadog site</a> ({{< region-param key="dd_site_name" >}}).</div>
+{{< /site-region >}}
 
 Start and monitor [Bits Code][30] sessions from your mobile device. Track a session's progress, see when Bits Code needs your input, and take action without returning to your computer.
 
