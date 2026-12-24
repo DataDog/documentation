@@ -89,10 +89,6 @@ The {{< ui >}}JSON{{< /ui >}} tab displays the raw event payload with the comple
 
 ## Search Agent events with the API
 
-{{< site-region region="gov,gov2" >}}
-<div class="alert alert-danger">Searching Agent events with the API is not available in the selected site ({{< region-param key="dd_site_name" >}}).</div>
-{{< /site-region >}}
-
 To search Agent events from your own scripts and tools, use the [Search Workload Protection Agent events][15] API endpoint. It accepts the same query syntax as the [Agent Events Explorer][13] and requires the `security_monitoring_signals_read` permission.
 
 ## Further reading
