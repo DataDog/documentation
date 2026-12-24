@@ -75,6 +75,8 @@ Filter queries control which events are processed:
 - **Group filter**: Events that match go through the group's processors. Events that don't match skip the group and continue to the next step in the pipeline.
 - **Processor filter**: Events that match are processed. Events that don't match pass through unchanged. The exception is the [Filter processor][6], which drops events that don't match.
 
+{{< img src="observability_pipelines/processors/group_and_processor_filters.png" alt="A processor group with the Group Filter field and the Sample processor's Filter query field highlighted." style="width:50%;" >}}
+
 If you disable a processor or a group, events skip it and continue through the pipeline.
 
 After a processor drops an event, later processors and destinations in that path don't receive it. See [Processors][7] for the full list.
@@ -117,20 +119,15 @@ Many sources and destinations need secrets and connection settings, such as toke
 
 {{< img src="observability_pipelines/splunk_hec_identifier.png" alt="The Splunk HEC source settings with the HEC Address identifier field highlighted." style="width:60%;" >}}
 
-Use either Secrets Management or environment variables to provide the secrets and connection settings to the Worker:
+Use either Secrets Management or environment variables to provide the secrets and connection settings to the Worker. **Note**: Datadog recommends Secrets Management because it keeps sensitive values out of your Worker deployment configuration.
 
 - **Secrets Management**
     - You store each value under its identifier in a secrets manager or file, and the Worker retrieves the values from there.
-    - To connect the Worker to your secrets manager or file, configure the `secret` section of the Worker's bootstrap file or, for Kubernetes, the Helm chart's `values.yaml` file. See [Secrets Management][17].
-    - Supported secrets managers and files:
-        - AWS Secrets Manager
-        - AWS Systems Manager
-        - Azure Key Vault
-        - HashiCorp Vault
-        - JSON and YAML files
+    - To connect the Worker to your secrets manager or file, configure the `secret` section of the Worker's bootstrap file or, for Kubernetes, the Helm chart's `values.yaml` file. See [Secrets Management][17] for more information.
 - **Environment variables**
     - You set the values as environment variables when you install the Worker. If you set up the pipeline in the UI, enter the values on the Worker installation page. The UI generates an installation command that includes those values, and you run the command in your environment to install the Worker. See [Install the Worker][18] for instructions.
     - The name of each variable is the identifier with `DD_OP_` added to the beginning. See [Environment Variables][19] for the variables each component uses.
+    {{< img src="observability_pipelines/splunk_hec_env_var.png" alt="The Environment Variables tab with the Splunk HEC address field and its stored environment variable name highlighted." style="width:100%;" >}}
     - To use Kubernetes Secrets, [expose them to the Worker container as environment variables][20].
 
 For example, you add a Splunk HEC source to your pipeline and want the Worker to listen on `0.0.0.0:8088`. In the source settings, you leave the address identifier blank to use the default, `SOURCE_SPLUNK_HEC_ADDRESS`. Then, you set the value `0.0.0.0:8088` in one of these places:
@@ -171,19 +168,19 @@ See [Update Existing Pipelines][23] for instructions.
 
 The Worker runs as an aggregator. It receives data from multiple sources, processes it within your environment, and routes it to your destinations. Datadog recommends running Workers close to your data sources, such as running one group of Workers in each region, data center, or cluster. See [Best Practices for Scaling Observability Pipelines][24].
 
-To handle more data, run multiple Workers with the same pipeline ID. They all receive the same configuration. For push-based sources, use a load balancer in front of the Workers to distribute incoming data.
+To handle more data, run multiple Workers with the same pipeline ID. They all receive the same configuration. For push-based sources, use a load balancer in front of the Workers to distribute incoming data. See [Horizontal scaling][25] for load balancer recommendations.
 
-Each Worker process runs one pipeline. To run more than one pipeline on the same host, run a separate Worker process for each pipeline. See [Run Multiple Pipelines on a Host][25].
+Each Worker process runs one pipeline. To run more than one pipeline on the same host, run a separate Worker process for each pipeline. See [Run Multiple Pipelines on a Host][26].
 
 ## Where to put files that the Worker reads
 
-Some components read files from the Worker's local file system, such as TLS certificates and the lookup files or GeoIP databases used by the [Enrichment Table processor][26]. Place these files on every host or container where the pipeline's Workers run, in the Worker's configuration data directory. The directory is `<DD_OP_DATA_DIR>/config/`, which is `/var/lib/observability-pipelines-worker/config/` by default. When you enter a file path in the Observability Pipelines UI, enter it relative to that directory.
+Some components read files from the Worker's local file system, such as TLS certificates and the lookup files or GeoIP databases used by the [Enrichment Table processor][27]. Place these files on every host or container where the pipeline's Workers run, in the Worker's configuration data directory. The directory is `<DD_OP_DATA_DIR>/config/`, which is `/var/lib/observability-pipelines-worker/config/` by default. When you enter a file path in the Observability Pipelines UI, enter it relative to that directory.
 
-For Docker, Kubernetes, and Amazon ECS, mount the files into the Worker container at that path. See [Advanced Worker Configurations][27] for more information about the Worker's data directory.
+For Docker, Kubernetes, and Amazon ECS, mount the files into the Worker container at that path. See [Advanced Worker Configurations][28] for more information about the Worker's data directory.
 
 ## How the Worker differs from the Datadog Agent
 
-The [Datadog Agent][28] and the Observability Pipelines Worker are both software that you run in your environment, but they have different roles:
+The [Datadog Agent][29] and the Observability Pipelines Worker are both software that you run in your environment, but they have different roles:
 
 |                             | Datadog Agent                                                                   | Observability Pipelines Worker                                                       |
 | --------------------------- | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
@@ -193,7 +190,7 @@ The [Datadog Agent][28] and the Observability Pipelines Worker are both software
 | **Where data is processed** | Mostly in the Datadog platform, after the Agent sends it                        | In your environment, before the Worker sends it to your destinations                 |
 | **Where data goes**         | The Datadog platform by default                    | The destinations you choose, which can include Datadog                               |
 
-If you use the Datadog Agent, you can configure it to send logs and metrics to the Worker instead of directly to Datadog. This lets you process the data before it leaves your environment, such as to redact sensitive data, reduce log volume, or route data to multiple destinations. See the [Datadog Agent source][29] for setup instructions.
+If you use the Datadog Agent, you can configure it to send logs and metrics to the Worker instead of directly to Datadog. This lets you process the data before it leaves your environment, such as to redact sensitive data, reduce log volume, or route data to multiple destinations. See the [Datadog Agent source][30] for setup instructions.
 
 ## Further reading
 
@@ -223,8 +220,9 @@ If you use the Datadog Agent, you can configure it to send logs and metrics to t
 [22]: /observability_pipelines/configuration/set_up_pipelines/
 [23]: /observability_pipelines/configuration/update_existing_pipelines/
 [24]: /observability_pipelines/scaling_and_performance/best_practices_for_scaling_observability_pipelines/
-[25]: /observability_pipelines/configuration/install_the_worker/run_multiple_pipelines_on_a_host/
-[26]: /observability_pipelines/processors/enrichment_table/
-[27]: /observability_pipelines/configuration/install_the_worker/advanced_worker_configurations/#bootstrap-options
-[28]: /agent/
-[29]: /observability_pipelines/sources/datadog_agent/
+[25]: /observability_pipelines/scaling_and_performance/best_practices_for_scaling_observability_pipelines/#horizontal-scaling
+[26]: /observability_pipelines/configuration/install_the_worker/run_multiple_pipelines_on_a_host/
+[27]: /observability_pipelines/processors/enrichment_table/
+[28]: /observability_pipelines/configuration/install_the_worker/advanced_worker_configurations/#bootstrap-options
+[29]: /agent/
+[30]: /observability_pipelines/sources/datadog_agent/
