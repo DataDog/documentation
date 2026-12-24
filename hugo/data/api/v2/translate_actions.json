@@ -968,6 +968,12 @@
     "description": "Get a list of entities from Software Catalog.",
     "summary": "Get a list of entities"
   },
+  "UpdateCatalogEntity": {
+    "description": "Change only some fields of an existing entity in Software Catalog.\nUse `POST` to replace the whole entity.\n\nThis endpoint follows these rules:\n\n1. Only the fields in the request change. A field that the entity does not have yet is added.\n2. Objects merge key by key. Lists and single values are replaced as a whole.\n   - `metadata.tags: [\"a\"]` replaces the whole tag list. To add one tag, send the full list.\n   - Each `extensions.<name>` is replaced as a whole. A patch to one extension does not change the others.\n   - `spec.interface.definition` is replaced as a whole.\n3. `null` removes a field. If a parent object becomes empty, it is removed too.\n   - `null` on `apiVersion`, `kind`, or `metadata.name` returns `400`.\n   - `null` does not remove a value that the entity inherits from its parent (`metadata.inheritFrom`).\n     Software Catalog applies the parent value again. To change an inherited value, change the parent.\n4. The server validates the merged entity with the same rules as `POST`. It does not validate the patch alone.\n5. This endpoint supports only v3 entities that have a stored raw document. Other entities return `400`.\n6. This endpoint never creates an entity. If the entity does not exist, it returns `404`.\n7. The write is asynchronous. The response is `202` and contains the merged entity, like `POST`.",
+    "summary": "Patch an entity",
+    "request_description": "Partial entity JSON. `apiVersion`, `kind`, and `metadata.name` identify the entity.",
+    "request_schema_description": "Partial entity document. Only the fields in the request change.\n`apiVersion`, `kind`, and `metadata.name` identify the entity.\nAny other field accepts `null`, which removes it."
+  },
   "UpsertCatalogEntity": {
     "description": "Create or update entities in Software Catalog.",
     "summary": "Create or update entities",

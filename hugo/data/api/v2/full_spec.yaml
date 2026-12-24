@@ -128748,6 +128748,76 @@ components:
           example: Postmortem-IR-124
           type: string
       type: object
+    PatchCatalogEntityRequest:
+      description: |-
+        Partial entity document. Only the fields in the request change.
+        `apiVersion`, `kind`, and `metadata.name` identify the entity.
+        Any other field accepts `null`, which removes it.
+      properties:
+        apiVersion:
+          description: |-
+            The schema version of the entity to patch. It must match the stored entity.
+            Only `v3` is supported.
+          example: v3
+          type: string
+        datadog:
+          additionalProperties: {}
+          description: |-
+            Datadog product fields to change. Objects merge key by key. Lists and single values are
+            replaced as a whole.
+          nullable: true
+          type: object
+        extensions:
+          additionalProperties: {}
+          description: |-
+            Custom extensions. The server replaces each extension named here as a whole and does not
+            change the others. Use `null` to remove an extension.
+          nullable: true
+          type: object
+        integrations:
+          additionalProperties: {}
+          description: |-
+            Integration fields to change. Objects merge key by key. Lists and single values are
+            replaced as a whole.
+          nullable: true
+          type: object
+        kind:
+          description: The kind of the entity to patch.
+          example: service
+          type: string
+        metadata:
+          $ref: "#/components/schemas/PatchCatalogEntityRequestMetadata"
+        spec:
+          additionalProperties: {}
+          description: |-
+            Kind-specific fields to change. Objects merge key by key. Lists and single values are
+            replaced as a whole.
+          nullable: true
+          type: object
+      required:
+        - apiVersion
+        - kind
+        - metadata
+      type: object
+    PatchCatalogEntityRequestMetadata:
+      additionalProperties: {}
+      description: |-
+        Metadata fields to change. The `name` identifies the entity. Other fields follow the
+        `EntityV3Metadata` schema, but all are optional and accept `null`.
+      properties:
+        name:
+          description: Name of the entity to patch. It cannot be `null`.
+          example: checkout
+          minLength: 1
+          type: string
+        namespace:
+          description: Namespace of the entity to patch. It has a default value of `default`.
+          example: default
+          nullable: true
+          type: string
+      required:
+        - name
+      type: object
     PatchComponentRequest:
       description: Request object for updating a component.
       example:
@@ -198736,6 +198806,164 @@ paths:
         limitParam: page[limit]
         pageOffsetParam: page[offset]
         resultsPath: data
+    patch:
+      description: |-
+        Change only some fields of an existing entity in Software Catalog.
+        Use `POST` to replace the whole entity.
+
+        This endpoint follows these rules:
+
+        1. Only the fields in the request change. A field that the entity does not have yet is added.
+        2. Objects merge key by key. Lists and single values are replaced as a whole.
+           - `metadata.tags: ["a"]` replaces the whole tag list. To add one tag, send the full list.
+           - Each `extensions.<name>` is replaced as a whole. A patch to one extension does not change the others.
+           - `spec.interface.definition` is replaced as a whole.
+        3. `null` removes a field. If a parent object becomes empty, it is removed too.
+           - `null` on `apiVersion`, `kind`, or `metadata.name` returns `400`.
+           - `null` does not remove a value that the entity inherits from its parent (`metadata.inheritFrom`).
+             Software Catalog applies the parent value again. To change an inherited value, change the parent.
+        4. The server validates the merged entity with the same rules as `POST`. It does not validate the patch alone.
+        5. This endpoint supports only v3 entities that have a stored raw document. Other entities return `400`.
+        6. This endpoint never creates an entity. If the entity does not exist, it returns `404`.
+        7. The write is asynchronous. The response is `202` and contains the merged entity, like `POST`.
+      operationId: UpdateCatalogEntity
+      requestBody:
+        content:
+          application/json:
+            examples:
+              default:
+                summary: Change one field and keep the rest
+                value:
+                  apiVersion: v3
+                  kind: service
+                  metadata:
+                    description: Handles the checkout flow.
+                    name: checkout
+              remove-a-field:
+                summary: Remove a field with null
+                value:
+                  apiVersion: v3
+                  kind: service
+                  metadata:
+                    name: checkout
+                  spec:
+                    tier:
+              replace-a-list:
+                summary: Replace a list
+                value:
+                  apiVersion: v3
+                  kind: service
+                  metadata:
+                    name: checkout
+                    tags:
+                      - tier:1
+              replace-one-extension:
+                summary: Replace one extension
+                value:
+                  apiVersion: v3
+                  extensions:
+                    example.com/a:
+                      criticality: high
+                      region: eu
+                  kind: service
+                  metadata:
+                    name: checkout
+            schema:
+              $ref: "#/components/schemas/PatchCatalogEntityRequest"
+        description: Partial entity JSON. `apiVersion`, `kind`, and `metadata.name` identify the entity.
+        required: true
+      responses:
+        "202":
+          content:
+            application/json:
+              examples:
+                default:
+                  summary: Change one field and keep the rest
+                  value:
+                    data:
+                      - attributes:
+                          apiVersion: v3
+                          description: Handles the checkout flow.
+                          kind: service
+                          name: checkout
+                          namespace: default
+                          owner: checkout-team
+                          tags:
+                            - tier:2
+                        id: 4b163705-23c0-4573-b2fb-f6cea2163fcb
+                        type: entity
+                    meta:
+                      count: 1
+                      includeCount: 0
+                remove-a-field:
+                  summary: Remove a field with null
+                  value:
+                    data:
+                      - attributes:
+                          apiVersion: v3
+                          kind: service
+                          name: checkout
+                          namespace: default
+                          owner: checkout-team
+                        id: 4b163705-23c0-4573-b2fb-f6cea2163fcb
+                        type: entity
+                    meta:
+                      count: 1
+                      includeCount: 0
+                replace-a-list:
+                  summary: Replace a list
+                  value:
+                    data:
+                      - attributes:
+                          apiVersion: v3
+                          description: Handles the checkout flow.
+                          kind: service
+                          name: checkout
+                          namespace: default
+                          owner: checkout-team
+                          tags:
+                            - tier:1
+                        id: 4b163705-23c0-4573-b2fb-f6cea2163fcb
+                        type: entity
+                    meta:
+                      count: 1
+                      includeCount: 0
+                replace-one-extension:
+                  summary: Replace one extension
+                  value:
+                    data:
+                      - attributes:
+                          apiVersion: v3
+                          kind: service
+                          name: checkout
+                          namespace: default
+                          owner: checkout-team
+                        id: 4b163705-23c0-4573-b2fb-f6cea2163fcb
+                        type: entity
+                    meta:
+                      count: 1
+                      includeCount: 0
+              schema:
+                $ref: "#/components/schemas/UpsertCatalogEntityResponse"
+          description: ACCEPTED
+        "400":
+          $ref: "#/components/responses/BadRequestResponse"
+        "403":
+          $ref: "#/components/responses/ForbiddenResponse"
+        "404":
+          $ref: "#/components/responses/NotFoundResponse"
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - apm_service_catalog_write
+      summary: Patch an entity
+      tags:
+        - Software Catalog
+      x-codegen-request-body-name: body
+      x-menu-order: 3
     post:
       description: Create or update entities in Software Catalog.
       operationId: UpsertCatalogEntity
@@ -198836,7 +199064,7 @@ paths:
       summary: Preview catalog entities
       tags:
         - Software Catalog
-      x-menu-order: 4
+      x-menu-order: 5
   /api/v2/catalog/entity/{entity_id}:
     delete:
       description: Delete a single entity in Software Catalog.
@@ -198862,7 +199090,7 @@ paths:
       summary: Delete a single entity
       tags:
         - Software Catalog
-      x-menu-order: 3
+      x-menu-order: 4
   /api/v2/catalog/kind:
     get:
       description: Get a list of entity kinds from Software Catalog.
@@ -198913,7 +199141,7 @@ paths:
       summary: Get a list of entity kinds
       tags:
         - Software Catalog
-      x-menu-order: 6
+      x-menu-order: 7
       x-pagination:
         limitParam: page[limit]
         pageOffsetParam: page[offset]
@@ -198966,7 +199194,7 @@ paths:
       tags:
         - Software Catalog
       x-codegen-request-body-name: body
-      x-menu-order: 7
+      x-menu-order: 8
   /api/v2/catalog/kind/{kind_id}:
     delete:
       description: Delete a single kind in Software Catalog.
@@ -198992,7 +199220,7 @@ paths:
       summary: Delete a single kind
       tags:
         - Software Catalog
-      x-menu-order: 8
+      x-menu-order: 9
   /api/v2/catalog/relation:
     get:
       description: Get a list of entity relations from Software Catalog.
@@ -199054,7 +199282,7 @@ paths:
       summary: Get a list of entity relations
       tags:
         - Software Catalog
-      x-menu-order: 5
+      x-menu-order: 6
       x-pagination:
         limitParam: page[limit]
         pageOffsetParam: page[offset]
