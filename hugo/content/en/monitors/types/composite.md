@@ -78,13 +78,15 @@ a || b && !c
 
 ##### No data
 
-Choose what happens when the composite monitor is in a no-data state. To get notified, select {{< ui >}}Show NO DATA and notify{{< /ui >}}.
+Choose what happens when the composite monitor is in a no-data state:
 
-Whether the composite monitor enters the `No Data` state depends on the following:
+- {{< ui >}}Show last known status{{< /ui >}}: The composite monitor keeps its last known status.
+- {{< ui >}}Show NO DATA{{< /ui >}}: The composite monitor's status is set to `No Data`, and no notification is sent.
+- {{< ui >}}Show NO DATA and notify{{< /ui >}}: The composite monitor's status is set to `No Data`, and a notification is sent.
 
-- **Individual monitors**: Each individual monitor that you want to detect missing data from must have its [missing data option][5] set to one of the following:
-    - {{< ui >}}Show NO DATA{{< /ui >}}: Only the composite monitor notifies you.
-    - {{< ui >}}Show NO DATA and notify{{< /ui >}}: Both the individual monitor and the composite monitor can notify you.
+For the composite monitor to show `No Data`, the following requirements must also be met:
+
+- **Individual monitors**: Each individual monitor that you want to detect missing data from must have its [missing data option][5] set to {{< ui >}}Show NO DATA{{< /ui >}} or {{< ui >}}Show NO DATA and notify{{< /ui >}}. Select {{< ui >}}Show NO DATA{{< /ui >}} if you don't want the individual monitor to send its own notification.
 
     <div class="alert alert-info">If the individual monitor uses the legacy <code>notify_no_data</code> option instead of <code>on_missing_data</code>, set <code>notify_no_data</code> to <code>true</code>.</div>
 
