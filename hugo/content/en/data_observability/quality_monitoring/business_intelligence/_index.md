@@ -21,6 +21,7 @@ Use these integrations to:
 {{< whatsnext desc="Connect to these business intelligence tools:" >}}
    {{< nextlink href="data_observability/quality_monitoring/business_intelligence/hex" >}}Hex{{< /nextlink >}}
    {{< nextlink href="data_observability/quality_monitoring/business_intelligence/looker" >}}Looker{{< /nextlink >}}
+   {{< nextlink href="data_observability/quality_monitoring/business_intelligence/omni" >}}Omni{{< /nextlink >}}
    {{< nextlink href="data_observability/quality_monitoring/business_intelligence/tableau" >}}Tableau{{< /nextlink >}}
    {{< nextlink href="data_observability/quality_monitoring/business_intelligence/sigma" >}}Sigma{{< /nextlink >}}
    {{< nextlink href="data_observability/quality_monitoring/business_intelligence/metabase" >}}Metabase{{< /nextlink >}}
