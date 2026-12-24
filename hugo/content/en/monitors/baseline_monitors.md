@@ -115,11 +115,11 @@ After Datadog creates a monitor, it keeps the tag up to date, including on draft
 
 ### Disabled Baseline Monitors
 
-When you disable Baseline Monitors, Datadog stops managing the monitors, but it does not delete them. Datadog stops creating, tuning, and deleting Baseline Monitors, and it stops moving noisy monitors to draft. The existing monitors keep evaluating, and published monitors keep sending notifications.
+Disabling Baseline Monitors does not delete the existing monitors. Datadog stops creating and tuning Baseline Monitors, and it stops moving noisy monitors to draft. The existing monitors keep evaluating, and published monitors keep sending notifications.
 
-When you enable Baseline Monitors again, Datadog resumes managing the monitors on its next run.
+Datadog still deletes the monitors that leave the scope. If you remove a team, service, or environment while Baseline Monitors is disabled, Datadog deletes its monitors within about one hour. See the [Reduce the scope](#reduce-the-scope) section. Datadog does not run the other [automatic deletions](#automatic-deletion) while Baseline Monitors is disabled.
 
-To remove the monitors, delete them before you disable Baseline Monitors. See [Delete Baseline Monitors](#delete-baseline-monitors).
+When you enable Baseline Monitors again, Datadog resumes creating, tuning, and deleting the monitors on its next run.
 
 ## Delete Baseline Monitors
 
@@ -127,12 +127,12 @@ You cannot delete a Baseline Monitor yourself. Datadog deletes Baseline Monitors
 
 ### Reduce the scope
 
-To have Datadog delete Baseline Monitors, keep Baseline Monitors enabled and reduce the scope. Datadog deletes the monitors that leave the scope on its next run, within about one hour.
+To have Datadog delete Baseline Monitors, reduce the scope. Datadog deletes the monitors that leave the scope on its next run, within about one hour.
 
 | To delete the monitors of | Do this |
 |---|---|
 | A specific environment | Remove the environment. |
-| All environments | Remove every environment. After Datadog deletes the monitors, you can disable Baseline Monitors. |
+| All environments | Remove every environment. |
 | A team or service | With {{< ui >}}Specific teams and services{{< /ui >}} selected, remove the team or service. Services that another team or service in the list still covers keep their monitors. |
 | Every team and service that you don't list | Switch from {{< ui >}}Entire organization{{< /ui >}} to {{< ui >}}Specific teams and services{{< /ui >}}. |
 
