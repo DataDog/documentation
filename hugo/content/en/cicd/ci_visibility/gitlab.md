@@ -450,10 +450,14 @@ For more information about processing job logs collected from the GitLab integra
 
 <div class="alert alert-info">Queued and waiting statuses for GitLab are in Preview. Contact your Datadog representative to sign up.</div>
 
-Pipelines and jobs appear in Datadog before they start running:
+Pipelines and jobs appear in Datadog before they start running. Datadog maps GitLab statuses as follows:
 
-- {{< ui >}}Queued{{< /ui >}}: The job is in the `pending` state: it is ready to run, and no runner has picked it up yet. Jobs waiting for a resource group or preparing an environment do not appear as queued until they enter the `pending` state.
-- {{< ui >}}Waiting{{< /ui >}}: The job is a blocking manual job (`when: manual` without `allow_failure: true`) waiting to be triggered. Optional manual jobs (`allow_failure: true`) do not appear as waiting.
+| Datadog status | GitLab pipeline status | GitLab job status | Meaning |
+|---|---|---|---|
+| {{< ui >}}Queued{{< /ui >}} | `pending`, or `running` before any job (or trigger job) has started | `pending` | Ready to run, waiting for a runner. |
+| {{< ui >}}Waiting{{< /ui >}} | `manual`, or `waiting for manual action` (before any job has started) | `manual` when blocking (`when: manual` without `allow_failure: true`) | Waiting for a manual trigger to continue. |
+
+Jobs in `created`, `waiting_for_resource`, `preparing`, or `scheduled` states do not appear as queued or waiting until they enter `pending` or a blocking `manual` state. Optional manual jobs (`allow_failure: true`) do not appear as waiting.
 
 While a job is queued or waiting, its queue time (`@ci.queue_time`) or wait time (`@ci.wait_time`) increases until the job moves to the next phase.
 
