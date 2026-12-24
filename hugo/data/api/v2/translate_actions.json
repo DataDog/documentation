@@ -3312,6 +3312,22 @@
     "request_description": "Incident rule patch payload.",
     "request_schema_description": "Request payload for patching an incident rule."
   },
+  "ListIncidentTransitionForms": {
+    "description": "List incident transition forms. A transition form lists the fields and roles that responders are prompted to fill in when they move an incident to a given status, such as `resolved`.",
+    "summary": "List incident transition forms"
+  },
+  "CreateIncidentTransitionForm": {
+    "description": "Create a transition form for an incident status. Each status of an incident type can have one transition form.",
+    "summary": "Create an incident transition form",
+    "request_description": "",
+    "request_schema_description": "Request for creating an incident transition form."
+  },
+  "UpdateIncidentTransitionForm": {
+    "description": "Replace the elements of an incident transition form. To stop prompting responders, set `elements` to an empty list.",
+    "summary": "Update an incident transition form",
+    "request_description": "",
+    "request_schema_description": "Request for updating an incident transition form."
+  },
   "ListIncidentTypes": {
     "description": "Get all incident types.",
     "summary": "Get a list of incident types"

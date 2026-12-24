@@ -87210,6 +87210,223 @@ components:
       type: string
       x-enum-varnames:
         - INCIDENT_TODOS
+    IncidentTransitionFormDataAttributesRequest:
+      description: Attributes for creating an incident transition form.
+      properties:
+        elements:
+          $ref: "#/components/schemas/IncidentTransitionFormElements"
+        incident_state:
+          description: >-
+            The incident status that shows the form when an incident moves to it. Must be one of the statuses of the incident type, and each status can have only one form.
+          example: "resolved"
+          type: string
+      required:
+        - incident_state
+        - elements
+      type: object
+    IncidentTransitionFormDataAttributesResponse:
+      description: Attributes of an incident transition form.
+      properties:
+        created:
+          description: Timestamp when the transition form was created.
+          example: "2026-01-01T00:00:00Z"
+          format: date-time
+          type: string
+        elements:
+          $ref: "#/components/schemas/IncidentTransitionFormElements"
+        incident_state:
+          description: The incident status that shows the form when an incident moves to it.
+          example: "resolved"
+          type: string
+        modified:
+          description: Timestamp when the transition form was last modified.
+          example: "2026-01-01T00:00:00Z"
+          format: date-time
+          type: string
+      required:
+        - incident_state
+        - elements
+        - created
+        - modified
+      type: object
+    IncidentTransitionFormDataRequest:
+      description: Data for creating an incident transition form.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/IncidentTransitionFormDataAttributesRequest"
+        relationships:
+          $ref: "#/components/schemas/IncidentTransitionFormRelationshipsRequest"
+        type:
+          $ref: "#/components/schemas/IncidentTransitionFormType"
+      required:
+        - type
+        - attributes
+        - relationships
+      type: object
+    IncidentTransitionFormDataResponse:
+      description: Data for an incident transition form.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/IncidentTransitionFormDataAttributesResponse"
+        id:
+          description: The ID of the transition form.
+          example: "00000000-0000-0000-0000-000000000002"
+          format: uuid
+          type: string
+        relationships:
+          $ref: "#/components/schemas/IncidentTransitionFormRelationshipsResponse"
+        type:
+          $ref: "#/components/schemas/IncidentTransitionFormType"
+      required:
+        - id
+        - type
+        - attributes
+      type: object
+    IncidentTransitionFormElement:
+      description: An input that responders are prompted to fill in when the form is shown.
+      properties:
+        element_type:
+          $ref: "#/components/schemas/IncidentTransitionFormElementType"
+        object_id:
+          description: >-
+            The ID of the object the element refers to: the ID of a user-defined field of the same incident type for `user_defined_field` elements, or the ID of a user-defined or reserved role for `responder_role` elements. Reserved fields such as `state` cannot be used.
+          example: "00000000-0000-0000-0000-000000000003"
+          type: string
+        required:
+          description: Whether responders must fill in the element before changing the incident status.
+          example: true
+          type: boolean
+      required:
+        - element_type
+        - object_id
+        - required
+      type: object
+    IncidentTransitionFormElementType:
+      description: >-
+        The kind of input the form element asks for. `user_defined_field` asks for the value of an incident field; `responder_role` asks for a responder to fill a role.
+      enum:
+        - user_defined_field
+        - responder_role
+      example: user_defined_field
+      type: string
+      x-enum-varnames:
+        - USER_DEFINED_FIELD
+        - RESPONDER_ROLE
+    IncidentTransitionFormElements:
+      description: >-
+        The inputs shown on the form, in display order. A form can have at most 25 elements, and each object can appear only once.
+      items:
+        $ref: "#/components/schemas/IncidentTransitionFormElement"
+      maxItems: 25
+      type: array
+    IncidentTransitionFormIncidentTypeRelationship:
+      description: Relationship to the incident type a transition form belongs to.
+      properties:
+        data:
+          $ref: "#/components/schemas/IncidentTransitionFormIncidentTypeRelationshipData"
+      required:
+        - data
+      type: object
+    IncidentTransitionFormIncidentTypeRelationshipData:
+      description: Data for the incident type relationship of a transition form.
+      properties:
+        id:
+          description: The ID of the incident type.
+          example: "00000000-0000-0000-0000-000000000001"
+          format: uuid
+          type: string
+        type:
+          $ref: "#/components/schemas/IncidentTypeType"
+      required:
+        - id
+        - type
+      type: object
+    IncidentTransitionFormPatchDataAttributesRequest:
+      description: Attributes for updating an incident transition form.
+      properties:
+        elements:
+          $ref: "#/components/schemas/IncidentTransitionFormElements"
+      type: object
+    IncidentTransitionFormPatchDataRequest:
+      description: Data for updating an incident transition form.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/IncidentTransitionFormPatchDataAttributesRequest"
+        id:
+          description: The ID of the transition form. Must match the `transition_form_id` path parameter.
+          example: "00000000-0000-0000-0000-000000000002"
+          format: uuid
+          type: string
+        type:
+          $ref: "#/components/schemas/IncidentTransitionFormType"
+      required:
+        - id
+        - type
+        - attributes
+      type: object
+    IncidentTransitionFormPatchRequest:
+      description: Request for updating an incident transition form.
+      properties:
+        data:
+          $ref: "#/components/schemas/IncidentTransitionFormPatchDataRequest"
+      required:
+        - data
+      type: object
+    IncidentTransitionFormRelationshipsRequest:
+      description: Relationships for creating an incident transition form.
+      properties:
+        incident_type:
+          $ref: "#/components/schemas/IncidentTransitionFormIncidentTypeRelationship"
+      required:
+        - incident_type
+      type: object
+    IncidentTransitionFormRelationshipsResponse:
+      description: Relationships of an incident transition form.
+      properties:
+        created_by_user:
+          $ref: "#/components/schemas/RelationshipToUser"
+        incident_type:
+          $ref: "#/components/schemas/IncidentTransitionFormIncidentTypeRelationship"
+        last_modified_by_user:
+          $ref: "#/components/schemas/RelationshipToUser"
+      type: object
+    IncidentTransitionFormRequest:
+      description: Request for creating an incident transition form.
+      properties:
+        data:
+          $ref: "#/components/schemas/IncidentTransitionFormDataRequest"
+      required:
+        - data
+      type: object
+    IncidentTransitionFormResponse:
+      description: Response with a single incident transition form.
+      properties:
+        data:
+          $ref: "#/components/schemas/IncidentTransitionFormDataResponse"
+      required:
+        - data
+      type: object
+    IncidentTransitionFormType:
+      description: Incident transition form resource type.
+      enum:
+        - transition_forms
+      example: transition_forms
+      type: string
+      x-enum-varnames:
+        - TRANSITION_FORMS
+    IncidentTransitionFormsDataResponse:
+      description: List of incident transition form data objects.
+      items:
+        $ref: "#/components/schemas/IncidentTransitionFormDataResponse"
+      type: array
+    IncidentTransitionFormsResponse:
+      description: Response with a list of incident transition forms.
+      properties:
+        data:
+          $ref: "#/components/schemas/IncidentTransitionFormsDataResponse"
+      required:
+        - data
+      type: object
     IncidentTrigger:
       description: "Trigger a workflow from an incident. For automatic triggering a handle must be configured and the workflow must be published."
       properties:
@@ -237313,6 +237530,270 @@ paths:
         permissions:
           - incident_settings_write
           - incident_notification_settings_write
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+  /api/v2/incidents/config/transition-forms:
+    get:
+      description: >-
+        List incident transition forms. A transition form lists the fields and roles that responders are prompted to fill in when they move an incident to a given status, such as `resolved`.
+      operationId: ListIncidentTransitionForms
+      parameters:
+        - description: Only return transition forms that belong to this incident type.
+          in: query
+          name: filter[incident-type]
+          required: false
+          schema:
+            example: "00000000-0000-0000-0000-000000000001"
+            format: uuid
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      - attributes:
+                          created: "2026-01-01T00:00:00Z"
+                          elements:
+                            - element_type: user_defined_field
+                              object_id: "00000000-0000-0000-0000-000000000003"
+                              required: true
+                          incident_state: "resolved"
+                          modified: "2026-01-01T00:00:00Z"
+                        id: "00000000-0000-0000-0000-000000000002"
+                        relationships:
+                          incident_type:
+                            data:
+                              id: "00000000-0000-0000-0000-000000000001"
+                              type: incident_types
+                        type: transition_forms
+              schema:
+                $ref: "#/components/schemas/IncidentTransitionFormsResponse"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Forbidden
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - incident_settings_read
+      summary: List incident transition forms
+      tags:
+        - Incidents
+      x-menu-order: 93
+      x-permission:
+        operator: OR
+        permissions:
+          - incident_settings_read
+          - incident_read
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+    post:
+      description: >-
+        Create a transition form for an incident status. Each status of an incident type can have one transition form.
+      operationId: CreateIncidentTransitionForm
+      requestBody:
+        content:
+          application/json:
+            examples:
+              default:
+                value:
+                  data:
+                    attributes:
+                      elements:
+                        - element_type: user_defined_field
+                          object_id: "00000000-0000-0000-0000-000000000003"
+                          required: true
+                      incident_state: "resolved"
+                    relationships:
+                      incident_type:
+                        data:
+                          id: "00000000-0000-0000-0000-000000000001"
+                          type: incident_types
+                    type: transition_forms
+            schema:
+              $ref: "#/components/schemas/IncidentTransitionFormRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        created: "2026-01-01T00:00:00Z"
+                        elements:
+                          - element_type: user_defined_field
+                            object_id: "00000000-0000-0000-0000-000000000003"
+                            required: true
+                        incident_state: "resolved"
+                        modified: "2026-01-01T00:00:00Z"
+                      id: "00000000-0000-0000-0000-000000000002"
+                      relationships:
+                        incident_type:
+                          data:
+                            id: "00000000-0000-0000-0000-000000000001"
+                            type: incident_types
+                      type: transition_forms
+              schema:
+                $ref: "#/components/schemas/IncidentTransitionFormResponse"
+          description: Created
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Conflict
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - incident_settings_write
+      summary: Create an incident transition form
+      tags:
+        - Incidents
+      x-menu-order: 94
+      x-permission:
+        operator: AND
+        permissions:
+          - incident_settings_write
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+  /api/v2/incidents/config/transition-forms/{transition_form_id}:
+    patch:
+      description: >-
+        Replace the elements of an incident transition form. To stop prompting responders, set `elements` to an empty list.
+      operationId: UpdateIncidentTransitionForm
+      parameters:
+        - description: The UUID of the incident transition form.
+          in: path
+          name: transition_form_id
+          required: true
+          schema:
+            example: "00000000-0000-0000-0000-000000000002"
+            format: uuid
+            type: string
+      requestBody:
+        content:
+          application/json:
+            examples:
+              default:
+                value:
+                  data:
+                    attributes:
+                      elements:
+                        - element_type: user_defined_field
+                          object_id: "00000000-0000-0000-0000-000000000003"
+                          required: false
+                    id: "00000000-0000-0000-0000-000000000002"
+                    type: transition_forms
+            schema:
+              $ref: "#/components/schemas/IncidentTransitionFormPatchRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        created: "2026-01-01T00:00:00Z"
+                        elements:
+                          - element_type: user_defined_field
+                            object_id: "00000000-0000-0000-0000-000000000003"
+                            required: false
+                        incident_state: "resolved"
+                        modified: "2026-01-02T00:00:00Z"
+                      id: "00000000-0000-0000-0000-000000000002"
+                      relationships:
+                        incident_type:
+                          data:
+                            id: "00000000-0000-0000-0000-000000000001"
+                            type: incident_types
+                      type: transition_forms
+              schema:
+                $ref: "#/components/schemas/IncidentTransitionFormResponse"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Conflict
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - incident_settings_write
+      summary: Update an incident transition form
+      tags:
+        - Incidents
+      x-menu-order: 95
+      x-permission:
+        operator: AND
+        permissions:
+          - incident_settings_write
       x-unstable: |-
         **Note**: This endpoint is in preview and is subject to change.
         If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).

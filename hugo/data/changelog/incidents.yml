@@ -261,3 +261,11 @@ entries:
     operations:
       - CreateGlobalIncidentHandle
     title: Fix the path of the delete global incident handle operation
+  - change_type: added
+    date: '2026-12-24'
+    link: https://github.com/DataDog/documentation/pull/43398
+    operations:
+      - CreateIncidentTransitionForm
+      - ListIncidentTransitionForms
+      - UpdateIncidentTransitionForm
+    title: Document the incident transition forms endpoints
