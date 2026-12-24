@@ -188429,6 +188429,10 @@ paths:
       tags:
         - Action Connection
       x-menu-order: 2
+      x-permission:
+        operator: OR
+        permissions:
+          - connections_write
   /api/v2/actions/connections/{connection_id}:
     delete:
       description: Delete an existing Action Connection. This API requires a [registered application key](https://docs.datadoghq.com/api/latest/action-connection/#register-a-new-app-key). Alternatively, you can configure these permissions [in the UI](https://docs.datadoghq.com/account_management/api-app-keys/#actions-api-access).
@@ -188463,7 +188467,7 @@ paths:
       x-permission:
         operator: OR
         permissions:
-          - connection_write
+          - connections_write
     get:
       description: Get an existing Action Connection. This API requires a [registered application key](https://docs.datadoghq.com/api/latest/action-connection/#register-a-new-app-key).
       operationId: GetActionConnection
@@ -188517,6 +188521,10 @@ paths:
       tags:
         - Action Connection
       x-menu-order: 1
+      x-permission:
+        operator: OR
+        permissions:
+          - connections_read
     patch:
       description: Update an existing Action Connection. This API requires a [registered application key](https://docs.datadoghq.com/api/latest/action-connection/#register-a-new-app-key).
       operationId: UpdateActionConnection
@@ -188589,6 +188597,10 @@ paths:
       tags:
         - Action Connection
       x-menu-order: 3
+      x-permission:
+        operator: OR
+        permissions:
+          - connections_write
   /api/v2/actions/execution-policies:
     get:
       description: Retrieve a list of execution policies for the current organization.

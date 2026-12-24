@@ -37,3 +37,12 @@ entries:
       - RegisterAppKey
       - UnregisterAppKey
     title: Generate Pup action connection and app key registration commands
+  - change_type: modified
+    date: '2026-12-24'
+    link: https://github.com/DataDog/documentation/pull/43393
+    operations:
+      - CreateActionConnection
+      - DeleteActionConnection
+      - GetActionConnection
+      - UpdateActionConnection
+    title: Expose existing action connections in Pup
