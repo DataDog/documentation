@@ -84,13 +84,11 @@ Choose what happens when the composite monitor is in a no-data state:
 - {{< ui >}}Show NO DATA{{< /ui >}}: The composite monitor's status is set to `No Data`.
 - {{< ui >}}Show NO DATA and notify{{< /ui >}}: The composite monitor's status is set to `No Data`, and a notification is sent.
 
-For {{< ui >}}Show NO DATA{{< /ui >}} or {{< ui >}}Show NO DATA and notify{{< /ui >}} to take effect, the following requirements must also be met:
+These options apply only when the trigger condition evaluates to `No Data`. For more information, see the [Computing trigger conditions](#computing-trigger-conditions) section.
 
-- **Individual monitors**: Each individual monitor that you want to detect missing data from must have its [missing data option][5] set to {{< ui >}}Show NO DATA{{< /ui >}} or {{< ui >}}Show NO DATA and notify{{< /ui >}}. Select {{< ui >}}Show NO DATA{{< /ui >}} if you don't want the individual monitor to send its own notification.
+For a composite monitor to detect missing data from an individual monitor, the individual monitor's [missing data option][5] must be set to {{< ui >}}Show NO DATA{{< /ui >}} or {{< ui >}}Show NO DATA and notify{{< /ui >}}. Select {{< ui >}}Show NO DATA{{< /ui >}} if you don't want the individual monitor to send its own notification.
 
-    <div class="alert alert-info">If the individual monitor uses the legacy <code>notify_no_data</code> option instead of <code>on_missing_data</code>, set <code>notify_no_data</code> to <code>true</code>.</div>
-
-- **Trigger condition**: The trigger condition must evaluate to `No Data` when an individual monitor is missing data. For example, if monitor `A` is `No Data` and monitor `B` is `OK`, `A || B` evaluates to `No Data`, but `A && B` evaluates to `OK`. For all combinations, see the [Computing trigger conditions](#computing-trigger-conditions) section.
+<div class="alert alert-info">If the individual monitor uses the legacy <code>notify_no_data</code> option instead of <code>on_missing_data</code>, set <code>notify_no_data</code> to <code>true</code>.</div>
 
 ##### Other options
 
