@@ -3142,6 +3142,12 @@
     "request_description": "Incident payload.",
     "request_schema_description": "Create request for an incident."
   },
+  "ImportIncidentUserDefinedFieldValues": {
+    "description": "Import valid values into an incident user-defined field from a column of a CSV file. Only dropdown, multiselect, and autocomplete fields accept imported values, and reserved fields cannot be changed. The import fails if it would leave the field with duplicate values. If the field's default value is not among the resulting values, the default value is cleared.",
+    "summary": "Import incident user-defined field values",
+    "request_description": "",
+    "request_schema_description": "The multipart form used to import valid values into an incident user-defined field from a CSV file. At least one of `column_name` and `column_idx` is required. If neither is provided, the request returns HTTP 400 Bad Request."
+  },
   "ListGlobalIncidentHandles": {
     "description": "Retrieve a list of global incident handles.",
     "summary": "List global incident handles"

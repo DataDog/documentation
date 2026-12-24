@@ -88003,6 +88003,37 @@ components:
         - display_name
         - value
       type: object
+    IncidentUserDefinedFieldValuesImportFormData:
+      description: >-
+        The multipart form used to import valid values into an incident user-defined field from a CSV file. At least one of `column_name` and `column_idx` is required. If neither is provided, the request returns HTTP 400 Bad Request.
+      properties:
+        column_idx:
+          description: The zero-based index of the column to read values from. Takes precedence over `column_name`.
+          example: 0
+          format: int64
+          type: integer
+        column_name:
+          description: >-
+            The header of the column to read values from. Matching is case-insensitive and ignores surrounding whitespace.
+          example: "service"
+          maxLength: 255
+          type: string
+        file:
+          description: >-
+            A CSV file with a header row. Each distinct, non-empty value in the selected column becomes a valid value of the field.
+          example: "service\nweb-store\ncheckout"
+          format: binary
+          type: string
+          x-mimetype: text/csv
+        replace_values:
+          default: false
+          description: >-
+            Whether to replace the field's existing valid values with the imported ones. When `false`, imported values are appended to the existing ones.
+          example: false
+          type: boolean
+      required:
+        - file
+      type: object
     IncidentUserDefinedRoleDataAttributesRequest:
       description: Attributes for creating an incident user-defined role.
       properties:
@@ -235327,6 +235358,100 @@ paths:
           - incident_write
       x-unstable: |-
         **Note**: This endpoint is in public beta.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+  /api/v2/incidents/config/fields/{field_id}/values/import:
+    post:
+      description: >-
+        Import valid values into an incident user-defined field from a column of a CSV file. Only dropdown, multiselect, and autocomplete fields accept imported values, and reserved fields cannot be changed. The import fails if it would leave the field with duplicate values. If the field's default value is not among the resulting values, the default value is cleared.
+      operationId: ImportIncidentUserDefinedFieldValues
+      parameters:
+        - $ref: "#/components/parameters/IncidentUserDefinedFieldIDPathParameter"
+      requestBody:
+        content:
+          multipart/form-data:
+            examples:
+              default:
+                value:
+                  column_name: service
+                  file: incident-user-defined-field-values.csv
+            schema:
+              $ref: "#/components/schemas/IncidentUserDefinedFieldValuesImportFormData"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        category: "what_happened"
+                        collected:
+                        created: "2026-03-18T08:39:49.913895Z"
+                        default_value:
+                        deleted:
+                        display_name: "Service"
+                        metadata:
+                        modified: "2026-03-19T10:12:03.104215Z"
+                        name: "service"
+                        ordinal: "8"
+                        required: false
+                        reserved: false
+                        tag_key:
+                        type: 1
+                        valid_values:
+                          - display_name: "web-store"
+                            value: "web-store"
+                          - display_name: "checkout"
+                            value: "checkout"
+                      id: "13a731a3-a010-450e-b6a3-3d450a26170c"
+                      relationships:
+                        created_by_user:
+                          data:
+                            id: "8e7d4859-0916-4df8-b51c-5f5a4ea7815e"
+                            type: "users"
+                        incident_type:
+                          data:
+                            id: "95edc42f-c55d-46fa-92a1-a182646454af"
+                            type: "incident_types"
+                        last_modified_by_user:
+                          data:
+                            id: "8e7d4859-0916-4df8-b51c-5f5a4ea7815e"
+                            type: "users"
+                      type: "user_defined_field"
+              schema:
+                $ref: "#/components/schemas/IncidentUserDefinedFieldResponse"
+          description: Created
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/APIErrorResponse"
+          description: Bad Request
+        "401":
+          $ref: "#/components/responses/UnauthorizedResponse"
+        "403":
+          $ref: "#/components/responses/ForbiddenResponse"
+        "404":
+          description: Not Found
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - incident_settings_write
+      summary: Import incident user-defined field values
+      tags:
+        - Incidents
+      x-menu-order: 93
+      x-permission:
+        operator: OR
+        permissions:
+          - incident_settings_write
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
         If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
   /api/v2/incidents/config/global/incident-handles:
     get:

@@ -20501,6 +20501,19 @@ menu:
         unstable:
           - v2
         order: 40
+    - name: Import incident user-defined field values
+      url: /api/latest/incidents/import-incident-user-defined-field-values/
+      identifier: incidents-import-incident-user-defined-field-values
+      parent: incidents
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ImportIncidentUserDefinedFieldValues
+        unstable:
+          - v2
+        order: 93
     - name: Create an incident
       url: /api/latest/incidents/create-an-incident/
       identifier: incidents-create-an-incident
