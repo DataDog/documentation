@@ -3312,6 +3312,30 @@
     "request_description": "Incident rule patch payload.",
     "request_schema_description": "Request payload for patching an incident rule."
   },
+  "ListIncidentStatuses": {
+    "description": "List the statuses that incidents can be in. Each incident type has its own set of statuses, grouped into the `live`, `resolved`, and `completed` categories. Deleted statuses are excluded unless `filter[with_archived]` is `true`.",
+    "summary": "List incident statuses"
+  },
+  "CreateIncidentStatus": {
+    "description": "Create a status for an incident type. An incident type can have at most 30 statuses, and at most 10 in each category.",
+    "summary": "Create an incident status",
+    "request_description": "",
+    "request_schema_description": "Request for creating an incident status."
+  },
+  "DeleteIncidentStatus": {
+    "description": "Delete an incident status. The status is archived and is only listed when `filter[with_archived]` is `true`. The default status, and statuses that incidents currently use, cannot be deleted.",
+    "summary": "Delete an incident status"
+  },
+  "GetIncidentStatus": {
+    "description": "Get a single incident status. Deleted statuses are not returned.",
+    "summary": "Get an incident status"
+  },
+  "UpdateIncidentStatus": {
+    "description": "Update an incident status. Only the attributes in the request are changed. A status's name and category cannot be changed; to change them, delete the status and create a new one.",
+    "summary": "Update an incident status",
+    "request_description": "",
+    "request_schema_description": "Request for updating an incident status."
+  },
   "ListIncidentTypes": {
     "description": "Get all incident types.",
     "summary": "Get a list of incident types"

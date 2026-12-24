@@ -20059,6 +20059,71 @@ menu:
         unstable:
           - v2
         order: 20
+    - name: Update an incident status
+      url: /api/latest/incidents/update-an-incident-status/
+      identifier: incidents-update-an-incident-status
+      parent: incidents
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - UpdateIncidentStatus
+        unstable:
+          - v2
+        order: 96
+    - name: Get an incident status
+      url: /api/latest/incidents/get-an-incident-status/
+      identifier: incidents-get-an-incident-status
+      parent: incidents
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetIncidentStatus
+        unstable:
+          - v2
+        order: 95
+    - name: Delete an incident status
+      url: /api/latest/incidents/delete-an-incident-status/
+      identifier: incidents-delete-an-incident-status
+      parent: incidents
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - DeleteIncidentStatus
+        unstable:
+          - v2
+        order: 97
+    - name: Create an incident status
+      url: /api/latest/incidents/create-an-incident-status/
+      identifier: incidents-create-an-incident-status
+      parent: incidents
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - CreateIncidentStatus
+        unstable:
+          - v2
+        order: 94
+    - name: List incident statuses
+      url: /api/latest/incidents/list-incident-statuses/
+      identifier: incidents-list-incident-statuses
+      parent: incidents
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListIncidentStatuses
+        unstable:
+          - v2
+        order: 93
     - name: Update an incident rule
       url: /api/latest/incidents/update-an-incident-rule/
       identifier: incidents-update-an-incident-rule
