@@ -20059,6 +20059,45 @@ menu:
         unstable:
           - v2
         order: 20
+    - name: Update an incident transition form
+      url: /api/latest/incidents/update-an-incident-transition-form/
+      identifier: incidents-update-an-incident-transition-form
+      parent: incidents
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - UpdateIncidentTransitionForm
+        unstable:
+          - v2
+        order: 95
+    - name: Create an incident transition form
+      url: /api/latest/incidents/create-an-incident-transition-form/
+      identifier: incidents-create-an-incident-transition-form
+      parent: incidents
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - CreateIncidentTransitionForm
+        unstable:
+          - v2
+        order: 94
+    - name: List incident transition forms
+      url: /api/latest/incidents/list-incident-transition-forms/
+      identifier: incidents-list-incident-transition-forms
+      parent: incidents
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListIncidentTransitionForms
+        unstable:
+          - v2
+        order: 93
     - name: Update an incident rule
       url: /api/latest/incidents/update-an-incident-rule/
       identifier: incidents-update-an-incident-rule
