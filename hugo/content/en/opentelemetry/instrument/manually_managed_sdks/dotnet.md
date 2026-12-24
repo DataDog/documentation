@@ -15,7 +15,7 @@ further_reading:
 
 ## Overview
 
-Instrument a .NET application by installing an OpenTelemetry SDK for .NET and loading it into the .NET runtime as a CLR profiler, with environment variables. The OpenTelemetry SDK instruments the supported frameworks and libraries with no code changes. It sends traces, metrics, and logs over OTLP to an OpenTelemetry Collector.
+Instrument a .NET application by installing an OpenTelemetry SDK for .NET and loading it into the .NET runtime as a CLR profiler, with environment variables. The OpenTelemetry SDK instruments the supported frameworks and libraries with no code changes. It sends traces, metrics, and logs over OTLP to an OpenTelemetry Collector or directly to Datadog.
 
 - **DDOT SDK for .NET** (Preview): the `datadog-dotnet-apm` package, with the environment variables that activate OTLP export and the OpenTelemetry Semantic Conventions. It adds [Datadog-specific capabilities](#enable-datadog-specific-capabilities).
 - **Upstream OpenTelemetry SDK for .NET**: the OpenTelemetry .NET automatic instrumentation from the OpenTelemetry project.
@@ -35,7 +35,7 @@ This page covers .NET (Core) and .NET 5+ applications on Linux. For Windows, see
 - The DDOT SDK for .NET:
   - **Minimum version**: v3.55.0. The example uses v3.59.0.
   - **Supported protocols**: `http/protobuf` (default from v3.58.0), `http/json` (default in v3.55.0 to v3.57.x)
-- An OTLP receiver that the application can reach. On Kubernetes, Datadog recommends the [DDOT Collector][31], which is in Preview. On other platforms, Datadog recommends the [Agent's Collector][42]. It runs alongside the Datadog Agent, which some DDOT SDK capabilities need. The [upstream OpenTelemetry Collector][32] also works. You choose the OpenTelemetry SDK and the OpenTelemetry Collector independently.
+- An OpenTelemetry Collector that the application can reach, or the [Datadog OTLP intake](/opentelemetry/instrument/manually_managed_sdks/send_directly/). On Kubernetes, Datadog recommends the [DDOT Collector][31], which is in Preview. On other platforms, Datadog recommends the [Agent's Collector][42]. It runs alongside the Datadog Agent, which some DDOT SDK capabilities need. The [upstream OpenTelemetry Collector][32] also works. You choose the OpenTelemetry SDK and the OpenTelemetry Collector independently.
 - Recommended: a [Datadog Agent for the DDOT SDK add-ons](/opentelemetry/instrument/ddot_sdks/#the-datadog-agent-for-the-add-ons), such as Live Debugger and Continuous Profiler.
 
 The example installs the Linux x64 package.
@@ -61,7 +61,7 @@ The example installs the Linux x64 package.
    export DD_TRACE_OTEL_SEMANTICS_ENABLED=true
    export DD_METRICS_OTEL_ENABLED=true
 
-   # Let the OpenTelemetry Collector compute the RED metrics (the DDOT SDK computes them too by default)
+   # Let the OpenTelemetry Collector, or the Datadog OTLP intake with compute_stats=true, compute the APM RED metrics (the DDOT SDK computes them too by default)
    export OTEL_TRACES_SPAN_METRICS_ENABLED=false
 
    # Logs: collect them from the standard output, with the trace and span IDs added for trace-log correlation.
@@ -72,6 +72,15 @@ The example installs the Linux x64 package.
    # Recommended: the Datadog Agent deployed alongside the OpenTelemetry setup, for the Datadog-specific capabilities
    export DD_AGENT_HOST=<DATADOG_AGENT_HOST>
    ```
+
+   **To send directly to Datadog instead**, for example to get started or where you can't install an OpenTelemetry Collector, replace the `OTEL_EXPORTER_OTLP_ENDPOINT` line with the following lines, and replace `<DATADOG_API_KEY>` with your Datadog API key. See [Send OpenTelemetry Data Directly to Datadog](/opentelemetry/instrument/manually_managed_sdks/send_directly/).
+
+   ```shell
+   export OTEL_EXPORTER_OTLP_ENDPOINT=https://otlp.{{< region-param key="dd_site" >}}
+   export OTEL_EXPORTER_OTLP_HEADERS=dd-api-key=<DATADOG_API_KEY>,compute_stats=true
+   ```
+
+   Without a Datadog Agent, the DDOT SDK logs failed connections to `localhost:8126`, which don't affect the OTLP export: the [add-ons that need the Datadog Agent](/opentelemetry/instrument/ddot_sdks/#the-datadog-agent-for-the-add-ons) are off. To send the `ILogger` logs over OTLP too, set `DD_LOGS_OTEL_ENABLED=true`. Or keep `DD_LOGS_OTEL_ENABLED=false` and collect the logs from the standard output or files with another technology, such as your platform's log forwarding.
 
 2. Download and install the DDOT SDK for .NET:
 
@@ -114,7 +123,7 @@ The Datadog Agent serves only the Datadog-specific capabilities. Your traces, me
 **Prerequisites**
 
 - A .NET runtime that the [upstream OpenTelemetry .NET automatic instrumentation supports][33].
-- An OTLP receiver that the application can reach. Datadog recommends the [DDOT Collector][34], which is in Preview. The [upstream OpenTelemetry Collector][35] also works. You choose the OpenTelemetry SDK and the OpenTelemetry Collector independently.
+- An OpenTelemetry Collector that the application can reach, or the [Datadog OTLP intake](/opentelemetry/instrument/manually_managed_sdks/send_directly/). Datadog recommends the [DDOT Collector][34], which is in Preview. The [upstream OpenTelemetry Collector][35] also works. You choose the OpenTelemetry SDK and the OpenTelemetry Collector independently.
 
 
 [33]: https://github.com/open-telemetry/opentelemetry-dotnet-instrumentation/blob/main/docs/README.md#compatibility
@@ -129,6 +138,13 @@ The Datadog Agent serves only the Datadog-specific capabilities. Your traces, me
    export OTEL_RESOURCE_ATTRIBUTES=deployment.environment.name=production,service.version=1.0.0,datadog.log.source=csharp
    export OTEL_EXPORTER_OTLP_ENDPOINT=http://<OTEL_COLLECTOR_HOST>:4318
    export OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE=delta
+   ```
+
+   **To send directly to Datadog instead**, for example to get started or where you can't install an OpenTelemetry Collector, replace the `OTEL_EXPORTER_OTLP_ENDPOINT` line with the following lines, and replace `<DATADOG_API_KEY>` with your Datadog API key. See [Send OpenTelemetry Data Directly to Datadog](/opentelemetry/instrument/manually_managed_sdks/send_directly/).
+
+   ```shell
+   export OTEL_EXPORTER_OTLP_ENDPOINT=https://otlp.{{< region-param key="dd_site" >}}
+   export OTEL_EXPORTER_OTLP_HEADERS=dd-api-key=<DATADOG_API_KEY>,compute_stats=true
    ```
 
 2. Download and install the upstream OpenTelemetry SDK for .NET (automatic instrumentation):
