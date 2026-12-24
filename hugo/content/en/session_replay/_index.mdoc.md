@@ -247,6 +247,10 @@ Heatmaps overlay click, top elements, and scroll data on top of your Session Rep
 {% /if %}
 <!-- end Browser -->
 
+## Usability issue detection
+
+Usability Issue Detection (in Preview) reviews the session replays you choose and lists where users ran into friction, such as broken actions, missing feedback, or slow responses. Each issue includes the replays that show it. Learn more about [Usability Issue Detection][18].
+
 ## Dev Tools
 
 Dev Tools is a built-in debugging panel in Session Replay that exposes key information during playback. Use it to identify issues, trace requests, and understand performance bottlenecks, all without reproducing the issue yourself. Dev Tools are available for [RUM][1] sessions.
@@ -270,3 +274,4 @@ Learn more about [Dev Tools][11].
 [15]: /session_replay/setup_and_configuration/
 [16]: /session_replay/privacy_options/
 [17]: /real_user_monitoring/setup/enable_rum/advanced_configuration/?platform=electron#initialization-parameters
+[18]: /session_replay/usability/
