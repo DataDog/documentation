@@ -121,7 +121,7 @@
   },
   "csm-threats": {
     "name": "CSM Threats",
-    "description": "Workload Protection monitors file, network, and process activity across your environment to detect real-time threats to your infrastructure. See [Workload Protection](https://docs.datadoghq.com/security/workload_protection/) for more information on setting up Workload Protection.\n\n**Note**: The `/api/v2/security_monitoring/cloud_workload_security` endpoints are deprecated. Use the `/api/v2/remote_config/products/cws` endpoints on all sites, including US1-FED."
+    "description": "Workload Protection monitors file, network, and process activity across your environment to detect real-time threats to your infrastructure. See [Workload Protection](https://docs.datadoghq.com/security/workload_protection/) for more information on setting up Workload Protection.\n\n**Note**: The `/api/v2/security_monitoring/cloud_workload_security/agent_rules` endpoints are deprecated. Use the `/api/v2/remote_config/products/cws/agent_rules` endpoints on all sites, including US1-FED and US2-FED."
   },
   "case-management": {
     "name": "Work Management",
