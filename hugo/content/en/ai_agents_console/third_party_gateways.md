@@ -19,26 +19,35 @@ Third-party AI gateway support in Agent Console is in Preview. To request access
 
 ## Overview
 
-If your developers route coding agents through your own AI gateway, export the gateway's OpenTelemetry traces to Datadog. Agent Console reports the cost and token usage of each call by user, model, and coding agent, and groups calls into turns in the {{< ui >}}Tasks{{< /ui >}} view.
+If your developers route coding agents through LiteLLM, OpenRouter, Kong AI Gateway, or Cloudflare AI Gateway, export the gateway's OpenTelemetry traces to Datadog. Agent Console reports the cost and token usage of each call by user, model, and coding agent, and groups calls into turns in the {{< ui >}}Tasks{{< /ui >}} view. Other gateways aren't supported.
 
 ## Prerequisites
 
 - A [Datadog API key][2].
 
+## Supported coding agents
+
+Agent Console groups calls into sessions and turns for Claude Code, Codex, OpenCode, Pi, the Cursor CLI, and the GitHub Copilot CLI. All of them except Pi send a session by default. For Pi, set the model's `compat.sendSessionAffinityHeaders` setting to `true` in Pi's `models.json`.
+
+For other clients, Agent Console reports the cost and usage of each call. To group their calls into sessions, send an `x-session-id` header.
+
 ## Setup
 
-Each gateway's setup exports traces directly to the Datadog OTLP traces endpoint, which is recommended. You can also send them through an [OpenTelemetry Collector][3] or the [Datadog Agent][5]. With a Collector, use the `otlphttp` exporter with the same endpoint and headers:
+A gateway can send its traces to Datadog in one of three ways:
 
-```yaml
-exporters:
-  otlphttp/datadog:
-    traces_endpoint: {{< region-param key="otlp_trace_endpoint" >}}
-    headers:
-      dd-api-key: ${env:DD_API_KEY}
-      dd-otlp-source: llmobs
-```
+- **Directly to the Datadog OTLP traces endpoint**, as each gateway's steps below show.
+- **Through an [OpenTelemetry Collector][3]**, with the `otlphttp` exporter and the same endpoint and headers:
 
-The `dd-otlp-source: llmobs` header keeps full prompts and responses. The Collector's Datadog Exporter and the Datadog Agent don't send this header, and they truncate prompts and responses longer than 25 KB. Cost, usage, and sessions are still reported, but turns are classified less accurately, and Cloudflare AI Gateway's cached input tokens are priced as uncached.
+  ```yaml
+  exporters:
+    otlphttp/datadog:
+      traces_endpoint: {{< region-param key="otlp_trace_endpoint" >}}
+      headers:
+        dd-api-key: ${env:DD_API_KEY}
+        dd-otlp-source: llmobs
+  ```
+
+- **Through the [Datadog Agent][5] or the Collector's Datadog Exporter.** These don't send the `dd-otlp-source: llmobs` header, so they truncate prompts and responses longer than 25 KB. Cost, usage, and sessions are still reported, but turns are classified less accurately.
 
 {{< tabs >}}
 
@@ -124,7 +133,7 @@ Requires Kong Gateway 3.16 or later.
 
    Also set `log_payloads: true`, which sends prompts and responses to Datadog so Agent Console can classify turns and price cached input tokens.
 
-   For Codex, set `strip_path: true` on the route that serves the OpenAI Responses API.
+   For Codex, set `strip_path: true` on the route that serves the OpenAI Responses API. Kong doesn't log prompts on this route, so Codex calls are grouped into sessions with their cost, but their turns aren't classified.
 
 3. Add the [OpenTelemetry plugin][301] with the following configuration:
 
@@ -148,7 +157,7 @@ Requires Kong Gateway 3.16 or later.
 
    Create a [consumer][303] for each developer with their email address as its `username` and two key credentials: `<KEY>` and `Bearer <KEY>`. Developers use `<KEY>` as their coding agent's API key.
 
-5. Add a [Pre-Function plugin][304] to your AI routes. It sets the developer's email and the coding agent's session on each model call's span. Use one of the following two options. Both give Agent Console the same developer and session, in different attribute names.
+5. Add a [Pre-Function plugin][304] to your AI routes. It sets the developer's email and the coding agent's session on each model call's span, so developers change nothing else. Use one of the following two options. Option 1 also passes each coding agent's sub-agent and turn signals, so Agent Console can keep sub-agents and background requests apart from the developer's turns. Option 2 passes only the session and the coding agent.
 
 {{% collapse-content title="Option 1 (recommended): Copy the coding agent's headers" level="h4" expanded=true %}}
 
@@ -261,6 +270,10 @@ end)
    http_headers = { "cf-aig-authorization" = "Bearer <CF_AIG_TOKEN>", "cf-aig-metadata" = "{\"user\": \"<USER_EMAIL>\"}" }
    ```
 
+   For clients other than the [supported coding agents](#supported-coding-agents), add a `session_id` key to `cf-aig-metadata` to group their calls into sessions.
+
+If you send traces through the Datadog Agent or the Collector's Datadog Exporter, cached input tokens are priced as uncached.
+
 [401]: https://developers.cloudflare.com/ai-gateway/configuration/custom-metadata/
 [402]: https://developers.cloudflare.com/ai-gateway/configuration/authentication/
 [403]: https://developers.cloudflare.com/ai-gateway/configuration/bring-your-own-keys/
@@ -269,21 +282,10 @@ end)
 
 {{< /tabs >}}
 
-## Sessions
-
-Claude Code, Codex, OpenCode, the Cursor CLI, and the GitHub Copilot CLI send a session by default. For Pi, set the model's `compat.sendSessionAffinityHeaders` setting to `true` in Pi's `models.json`. For other clients, send an `x-session-id` header (with Cloudflare, a `session_id` key in `cf-aig-metadata`).
-
-With Kong, the Pre-Function plugin in step 5 passes the session on, so developers change nothing else. On any gateway, when the gateway reports no session of its own, Agent Console uses the span's `gen_ai.conversation.id` or `session.id` attribute as the session, and its `user_agent.original` attribute to identify the coding agent. Kong doesn't log Codex prompts on the OpenAI Responses API route, so Codex traffic through Kong is grouped into sessions with cost, but its turns aren't classified.
-
-## Validate your data
-
-After you send traffic through the gateway, open [Agent Console][4]. Within a few minutes, the gateway appears under {{< ui >}}Settings{{< /ui >}} > {{< ui >}}Data Sources{{< /ui >}} > {{< ui >}}Gateways{{< /ui >}}, and its calls appear in {{< ui >}}Tasks{{< /ui >}} under each developer's email. If nothing appears, check the exporter's endpoint and headers.
-
 ## Further reading
 
 {{< partial name="whats-next/whats-next.html" >}}
 
 [2]: https://app.datadoghq.com/organization-settings/api-keys
 [3]: /opentelemetry/setup/collector_exporter/
-[4]: https://app.datadoghq.com/llm/ai-agents-console
 [5]: /opentelemetry/setup/otlp_ingest_in_the_agent/
