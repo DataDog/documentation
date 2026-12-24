@@ -221,7 +221,7 @@ DD_EVP_PROXY_CONFIG_ADDITIONAL_ENDPOINTS='{\"https://<VERSION>-app.agent.{{< reg
 
 ## Logs
 
-Use the Agent if you want to dual ship logs to multiple Datadog organizations. Use [Observability Pipelines](/observability_pipelines/) if you want to send logs to Datadog and external destinations.
+Use the Agent if you want to dual ship logs to multiple Datadog organizations. Use [Observability Pipelines][1] if you want to send logs to Datadog and external destinations.
 
 TCP requires Agent version >= 6.6.<br/>
 HTTPS requires Agent version >= 6.13.
