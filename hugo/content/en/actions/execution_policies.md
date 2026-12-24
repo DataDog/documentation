@@ -11,6 +11,9 @@ further_reading:
 - link: "/actions/private_actions/authorize_private_actions/"
   tag: "Documentation"
   text: "Authorize private actions"
+- link: "/actions/integrations/slack/"
+  tag: "Documentation"
+  text: "Use Slack in Actions"
 - link: "/actions/connections/"
   tag: "Documentation"
   text: "Connections"
@@ -32,7 +35,7 @@ Private actions
 : Actions that run on a [private action runner][1] inside the Datadog Agent. Policies target Agents, which you select by Agent tags. Execution Policies apply only to runners enrolled as *ownerless*. An ownerless runner is enrolled with an API key that has the Private Action Runner capability, rather than tied to a specific user. See [Enrollment and ownership][2].
 
 Slack actions
-: Slack actions that run in the Datadog cloud. Policies target Slack workspaces and private channels. Public channels don't require a policy.
+: Slack actions that run in the Datadog cloud. Policies target Slack workspaces and private channels. Public channels don't require a policy. See [Use Slack in Actions][16] for setup and usage.
 
 AWS actions
 : AWS actions (read and write) that run in the Datadog cloud using an AWS integration connection. Policies target AWS integration accounts, with optional AWS region filtering. AWS enforces the AWS integration's default IAM role alongside your Execution Policies. See the [AWS integration connections][10] section of the Integration Connections page.
@@ -101,15 +104,7 @@ An Execution Policy with no targets is valid, but has no effect. It never matche
 
 {{% collapse-content title="Slack actions: Workspaces and channels" level="h4" id="targets-slack" %}}
 
-For Slack actions, a policy targets Slack workspaces and private channels:
-
-Workspaces
-: The Slack workspaces the policy applies to. Select one or more workspaces, or **All workspaces**. A policy with no workspaces is inactive.
-
-Channels
-: The private channels the policy applies to, matched by channel name. Enter an exact channel name, such as `incident-response`, or use `*` to match any sequence of characters, such as `incident-*`. Leave **Channels** empty to match all private channels in the selected workspaces.
-
-A policy can cover only Slack actions that target a channel.
+Slack policies target workspaces and private channels. For workspace selection, channel names, and channel patterns, see [Slack policy structure][17].
 
 {{% /collapse-content %}}
 
@@ -199,9 +194,7 @@ For credential configuration instructions, see [Handling private action credenti
 
 ### Target a private Slack channel from a Slack step
 
-In a Slack step, select the workspace and enter a private channel that an Execution Policy allows you to use.
-
-When Execution Policies are off for the workflow, Slack steps that target a private channel show **Enable Execution Policies to target private Slack channels**. If you're the workflow owner, click **Enable**. Otherwise, contact the workflow owner.
+For Slack step setup, workflow identity, and default policy exceptions, see [Run Slack actions in a workflow][18].
 
 ### Target an AWS account from an AWS step
 
@@ -246,6 +239,8 @@ For private actions, Datadog provisions default Execution Policies in your organ
 
 The default Execution Policies cover read-only private actions only. To run write-capable actions, or to scope access to specific Agents, namespaces, teams, or users, see the [Create an Execution Policy](#create-an-execution-policy) section.
 
+For Slack actions covered by the default policy, see [Default Slack execution policy][19].
+
 AWS and Azure actions do not have automatic default Execution Policies. Before running actions that use an AWS or Azure integration connection, a user with the **Execution Groups Write** (`execution_groups_write`) permission must create an **Allow** Execution Policy for the target account or App Registration. See the [Create an Execution Policy](#create-an-execution-policy) section.
 
 ## Authorization workflow
@@ -266,12 +261,7 @@ Because authorization happens before a task is dispatched, the runner executes o
 
 ### Slack actions
 
-When a Slack action runs:
-
-1. Datadog resolves the target workspace and channel.
-2. If the channel is public, the action runs. Datadog doesn't check policies.
-3. If the channel is private, Datadog evaluates the Execution Policies for that action, workspace, and channel, and for the identity running the action.
-4. If a policy allows the action and no policy denies it, the action runs. Otherwise, the action is denied.
+For the Slack authorization workflow, including public channel behavior and the identity used to evaluate policies, see [How Slack execution policies work][20].
 
 ### AWS actions
 
@@ -314,3 +304,8 @@ When an Azure action runs using an Azure integration connection:
 [13]: /integrations/guide/aws-manual-setup/?tab=roledelegation
 [14]: /integrations/azure/
 [15]: /actions/workflows/access_and_auth/#workflow-identity
+[16]: /actions/integrations/slack/
+[17]: /actions/integrations/slack/#policy-structure
+[18]: /actions/integrations/slack/#in-a-workflow
+[19]: /actions/integrations/slack/#default-slack-execution-policy
+[20]: /actions/integrations/slack/#how-slack-execution-policies-work
