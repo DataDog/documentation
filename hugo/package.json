@@ -24,9 +24,7 @@
         "build:apiPages": "node -e 'require(\"./assets/scripts/build-api-pages.js\").init()'",
         "jest-test": "./node_modules/.bin/jest ./assets/scripts/tests",
         "test:e2e": "npx playwright test",
-        "postinstall": "husky",
-        "prepack": "pinst --disable",
-        "postpack": "pinst --enable"
+        "postinstall": "test ! -f ../.githooks/install.sh || sh ../.githooks/install.sh"
     },
     "repository": {
         "type": "git",
@@ -105,9 +103,7 @@
         "eslint-plugin-react": "^7.34.1",
         "eslint-plugin-react-hooks": "^2.5.1",
         "eslint-plugin-standard": "^4.1.0",
-        "husky": "^9.1.7",
         "jest": "^25.5.4",
-        "pinst": "^3.0.0",
         "postcss-import": "^12.0.1",
         "postcss-preset-env": "^6.7.2",
         "prettier": "^2.8.8",

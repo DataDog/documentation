@@ -68,7 +68,7 @@ The RUM Browser SDK is [open source][3] and uses the open source [rrweb][4] proj
 
 <!-- Browser or Electron > Electron -->
 {% if equals($platform, "electron") %}
-In Electron applications, the RUM Browser SDK in each renderer process records in Session Replay. Session Replay sampling and privacy options are set in the main process `init` call, and values set in the renderer are ignored. For details, see [Electron initialization parameters][17].
+In Electron applications, the RUM Browser SDK in each renderer process records in Session Replay. Session Replay sampling and privacy options are set in the main process `init` call. A `sessionReplaySampleRate` set in the renderer is ignored, but a `defaultPrivacyLevel` set in the renderer takes precedence over the main process value. For details, see [Electron initialization parameters][17].
 {% /if %}
 <!-- end Browser or Electron > Electron -->
 

@@ -8,7 +8,7 @@ further_reading:
   text: El Datadog Agent
 title: Plataformas compatibles
 ---
-El Datadog Agent es compatible con una variedad de sistemas operativos y plataformas de uso común. Si su sistema operativo no aparece en la lista a continuación, una [instalación desde el código fuente][1] podría funcionarle.
+El Datadog Agent es compatible con una variedad de sistemas operativos y plataformas de uso común. Si su sistema operativo no aparece en la lista a continuación, una [instalación desde el código fuente][1] podría servirle.
 
 {{< tabs >}}
 {{% tab "Linux" %}}
@@ -18,7 +18,7 @@ El Datadog Agent es compatible con una variedad de sistemas operativos y platafo
 <table>
   <thead>
     <th>Sistema operativo</th>
-    <th>Versiones de OS</th>
+    <th>Versiones del SO</th>
     <th>Versiones del Agent 5</th>
     <th>Versiones del Agent 6</th>
     <th>Versiones del Agent 7</th>
@@ -90,7 +90,7 @@ El Datadog Agent es compatible con una variedad de sistemas operativos y platafo
     <td></td>
   </tr>
   <tr>
-    <td>>= 6.0</td>
+    <td>6.0</td>
     <td><i class='icon-check-bold'></td>
     <td><= 6.51.1</td>
     <td><= 7.51.1</td>
@@ -151,7 +151,7 @@ Una marca de verificación ({{< X >}}) indica compatibilidad con todas las versi
 <table>
   <thead>
     <th>Sistema operativo</th>
-    <th>Versiones de OS</th>
+    <th>Versiones del SO</th>
     <th>Versiones del Agent 6</th>
     <th>Versiones del Agent 7</th>
   </thead>
@@ -230,12 +230,11 @@ Una marca de verificación ({{< X >}}) indica compatibilidad con todas las versi
     <td><= 7.45.1</td>
     <td>Server 2008 R2 se ve afectado por un <a href="https://github.com/golang/go/issues/24489">problema conocido relacionado con el desfase del reloj y Go</a>.</td>
   </tr>
-  <!-- Supported versions intentionally lowered from 7.49.x to 7.46.x, for more information see https://github.com/DataDog/documentation/pull/22642 -->
   <tr>
     <td>2012/R2</td>
     <td></td>
-    <td><= 6.46.0</td>
-    <td><= 7.46.0</td>
+    <td><= 6.49.1</td>
+    <td><= 7.49.1</td>
     <td></td>
   </tr>
   <tr>
@@ -253,6 +252,7 @@ Una marca de verificación ({{< X >}}) indica compatibilidad con todas las versi
     <td></td>
     <td></td>
   </tr>
+  <!-- Supported versions intentionally lowered from 7.49.x to 7.46.x, for more information see https://github.com/DataDog/documentation/pull/22642 -->
   <tr>
     <td>8.1</td>
     <td></td>
@@ -278,7 +278,7 @@ Una marca de verificación ({{< X >}}) indica compatibilidad con todas las versi
 
 Una marca de verificación ({{< X >}}) indica compatibilidad con todas las versiones menores y de parches.
 
-Para instalar una versión específica del Agent de Windows, consulte la [lista de instaladores][8].
+Para instalar una versión específica del Agent de Windows, consulte la [lista del instalador][8].
 
 [8]: https://ddagent-windows-stable.s3.amazonaws.com/installers_v2.json
 
@@ -294,16 +294,18 @@ Para instalar una versión específica del Agent de Windows, consulte la [lista 
 | 10.13         |           | <= 6.38.2 | <= 7.38.2       |
 | 10.14         |           |           | 7.39.0 - 7.61.0 |
 | 11            |           |           | 7.39.0 - 7.74.1 |
-| >= 12.0       |           |           | >= 7.39.0       |
+| 12            |           |           | 7.39.0 - 7.87.x |
+| >= 13.0       |           |           | >= 7.39.0       |
 
 ## Apple ARM64 {#apple-arm64}
 
 | Versión de macOS | Agent 7               |
 |---------------|-----------------------|
 | 11            | 7.70.0 - 7.74.1*      |
-| >= 12.0       | >= 7.70.0*            |
+| 12            | 7.70.0 - 7.87.x*      |
+| >= 13.0       | >= 7.70.0*            |
 
-*Se pueden usar versiones anteriores para X86 de 64 bits en Apple ARM64 mediante la emulación de [Rosetta 2](https://support.apple.com/en-us/102527).
+*Es posible utilizar versiones anteriores para X86 de 64 bits en Apple ARM64 mediante la emulación de [Rosetta 2](https://support.apple.com/en-us/102527).
 
 {{% /tab %}}
 
@@ -338,7 +340,7 @@ Agent 6 y Agent 7 son compatibles con las siguientes plataformas ARM V8 de 64 bi
 
 ## Agent 7 {#agent-7}
 
-Agent 7.85.0 y versiones posteriores son compatibles con las siguientes versiones de [AIX][1]:
+Agent 7.85.0 y las versiones posteriores son compatibles con las siguientes versiones de [AIX][1]:
 
 - 7.2 TL5 y versiones posteriores
 - 7.3 TL1 y versiones posteriores
@@ -352,7 +354,7 @@ El [Datadog UNIX Agent][2] es el Agent heredado para AIX. Es compatible con las 
 - 7.2 TL3 SP0
 - 7.3 TL3 SP0
 
-**Nota**: El Datadog UNIX Agent está desarrollado para arquitecturas de sistema específicas y no es el mismo que los Agents de Windows, Linux y macOS.
+**Nota**: El Datadog UNIX Agent está desarrollado para arquitecturas de sistema específicas y es distinto de los Agents de Windows, Linux y macOS.
 
 [1]: /es/agent/supported_platforms/aix/
 [2]: /es/agent/guide/install-unix-agent-aix/

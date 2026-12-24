@@ -174,9 +174,7 @@ function visit(node, filename, code) {
 ```
 
 The analyzer includes a few helper functions to help you write rules:
- - `buildError(startLine, startCol, endLine, endCol, message, severity, category)` builds an error.
-   - `severity` is one of the following: `ERROR`, `WARNING`, `NOTICE` and `INFO`.
-   - `category` is one of the following: `BEST_PRACTICES`, `CODE_STYLE`, `ERROR_PRONE`, `PERFORMANCE` and `SECURITY`.
+ - `buildError(startLine, startCol, endLine, endCol, message)` builds an error.
  - `addError(error)` reports an error.
  - `ddsa.getParent(node)` returns the given node's parent, or `undefined` if the node is the root node.
  - `ddsa.getChildren(node)` returns an array of the given node's children, or an empty array if the node is a leaf node.

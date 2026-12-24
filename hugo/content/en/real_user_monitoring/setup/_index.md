@@ -48,7 +48,7 @@ After you [create a RUM application](/real_user_monitoring/setup/create_applicat
 {{< card-grid card_width="210" >}}
   {{< image-card href="/real_user_monitoring/setup/install/?platform=browser" src="integrations_logos/javascript_large.svg" alt="Browser" title="Browser" >}}
   {{< image-card href="/real_user_monitoring/setup/install/?platform=android" src="integrations_logos/android_large.svg" alt="Android" title="Android ecosystem" >}}
-  {{< image-card href="/real_user_monitoring/setup/install/?platform=ios" src="integrations_logos/ios_large.svg" alt="Apple" title="Apple ecosystem" >}}
+  {{< image-card href="/real_user_monitoring/setup/install/?platform=ios" src="integrations_logos/apple_large.svg" alt="Apple" title="Apple ecosystem" >}}
   {{< image-card href="/real_user_monitoring/setup/install/?platform=flutter" src="integrations_logos/flutter_large.svg" alt="Flutter" title="Flutter" >}}
   {{< image-card href="/real_user_monitoring/setup/install/?platform=react_native" src="integrations_logos/react-native_large.svg" alt="React Native" title="React Native" >}}
   {{< image-card href="/real_user_monitoring/setup/install/?platform=kotlin_multiplatform" src="integrations_logos/kotlin-multiplatform_large.svg" alt="Kotlin Multiplatform" title="Kotlin Multiplatform" >}}
@@ -61,7 +61,7 @@ After you [create a RUM application](/real_user_monitoring/setup/create_applicat
 
 ## Capabilities and platform support
 
-The Android SDK supports the Android ecosystem, including Android TV, Android Automotive OS, and Amazon Fire OS. The iOS SDK supports the Apple ecosystem, including iOS, iPadOS, tvOS, watchOS, and visionOS.
+The Android SDK supports the Android ecosystem, including Android TV, Android Automotive OS, and Amazon Fire OS. The iOS SDK supports the Apple ecosystem, including iOS, iPadOS, macOS, tvOS, watchOS, and visionOS.
 
 **Note**: The Datadog Flutter SDK is not supported for macOS, Windows, or Linux.
 

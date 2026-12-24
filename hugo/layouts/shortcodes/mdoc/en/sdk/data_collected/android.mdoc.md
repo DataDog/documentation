@@ -98,6 +98,15 @@ You can enable [tracking user info][7] globally to collect and apply user attrib
 | `usr.id`     | string | Identifier of the user. |
 | `usr.name` | string | Name of the user. |
 
+### Account attributes
+
+You can enable [tracking account info][7] globally to associate an account, such as an organization, workspace, or tenant, with all RUM events.
+
+| Attribute name | Type   | Description                                                 |
+|----------------|--------|-------------------------------------------------------------|
+| `account.id`   | string | Identifier of the account.                                  |
+| `account.name` | string | Name of the account, displayed by default in the RUM UI.    |
+
 ## Event-specific attributes {% #event-specific-attributes-android %}
 
 Telemetry are quantifiable values that can be used for measurements related to the event. Attributes are non-quantifiable values used to slice telemetry values (group by) in analytics.

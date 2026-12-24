@@ -1,215 +1,201 @@
 ---
 aliases:
 - /es/metrics/otlp
+description: Comprenda cómo los tipos de métricas OTLP (sumas, gauges, histogramas,
+  resúmenes) se asignan a los tipos de métricas de Datadog.
 further_reading:
 - link: metrics/distributions
   tag: Documentación
-  text: Obtener más información sobre distribuciones
+  text: Obtenga más información sobre las distribuciones
 - link: opentelemetry/
   tag: Documentación
-  text: Obtener más información sobre OpenTelemetry
+  text: Obtenga más información sobre OpenTelemetry
 - link: /opentelemetry/guide/otlp_delta_temporality/
   tag: Guía
   text: Producción de métricas de temporalidad delta con OpenTelemetry
-title: Tipos de métricas OTLP
+title: Metrics Types OTLP
 ---
+## Descripción general {#overview}
 
-## Información general
+Datadog Agent y OpenTelemetry Collector pueden ingerir métricas en el formato OpenTelemetry (OTLP), que pueden producir las aplicaciones instrumentadas con OpenTelemetry.
 
-El Datadog Agent y el exportador Datadog del recopilador OpenTelemetry pueden consumir métricas en el formato OpenTelemetry (OTLP), que puede ser generado por aplicaciones instrumentadas por OpenTelemetry. 
-
-Los siguientes tipos de métricas OTLP pueden ser consumidos por el Datadog Agent y el exportador Datadog del recopilador OpenTelemetry:
-- Suma
-- Indicadores
+Datadog Agent y OpenTelemetry Collector admiten los siguientes tipos de métricas OTLP:
+- Sumas
+- Gauges
 - Histogramas
 - Resúmenes
 
 Estos tipos de métricas OTLP se asignan a los tipos de métricas de Datadog:
 
 - RECUENTO
-- INDICADOR
+- GAUGE
 - DISTRIBUCIÓN
+- HISTOGRAMA (Explícito, Exponencial)
 
-Una única métrica OTLP puede asignarse a varias métricas de Datadog con un sufijo que indica su significado.
+Una sola métrica OTLP puede asignarse a varias métricas de Datadog con un sufijo que indica su significado.
 
-**Nota**: OpenTelemetry proporciona instrumentos API de métricas (`Gauge`, `Counter`, `UpDownCounter`, `Histogram`, y así sucesivamente), cuyas mediciones se pueden exportar como métricas OTLP (Suma, Indicador, Histograma). Pueden existir otros orígenes de métricas OTLP. Las aplicaciones y bibliotecas pueden aportar una personalización a las métricas OTLP que producen. Para entender las métricas OTLP generadas y cómo personalizarlas, consulta la documentación de tu SDK OpenTelemetry o de la aplicación generadora de OTLP.
+**Nota**: OpenTelemetry proporciona instrumentos de API de métricas (`Gauge`, `Counter`, `UpDownCounter`, `Histogram`, etcétera), cuyas mediciones pueden exportarse como métricas OTLP (Suma, Gauge, Histograma). Son posibles otras fuentes para las métricas OTLP. Las aplicaciones y bibliotecas pueden permitir personalizar las métricas OTLP que producen. Lea la documentación de su SDK de OpenTelemetry o de la aplicación que produce OTLP para comprender las métricas OTLP producidas y cómo personalizarlas.
 
-**Nota**: El protocolo OpenTelemetry admite dos formas de representar métricas en el tiempo: [Temporalidad Acumulativa y Delta][2], que afectan a las métricas descritas a continuación. Configura la preferencia de temporalidad de la aplicación OpenTelemetry como **DELTA**, ya que configurarla como "ACUMULATIVA" puede descartar algunos puntos de datos durante el inicio de la aplicación (o del recopilador). Para obtener más información, consulta [Generación de métricas de temporalidad Delta con OpenTelemetry][3].
+**Nota**: El protocolo OpenTelemetry admite dos formas de representar métricas en el tiempo: [Temporalidad acumulativa y delta][2], lo que afecta a las métricas descritas a continuación. Establezca la preferencia de temporalidad de la implementación de OpenTelemetry en **DELTA**, ya que establecerla en CUMULATIVE puede descartar algunos puntos de datos durante el inicio de la aplicación (o del recopilador). Para obtener más información, lea [Producción de métricas de temporalidad delta con OpenTelemetry][3].
 
-## Tipos de métricas
+## Tipos de métricas {#metric-types}
 
-### Asignación
+### Asignación {#mapping}
 
 
 {{< tabs >}}
 {{% tab "Suma" %}}
 
-Una suma OTLP representa una suma de las mediciones notificadas a lo largo de un periodo de tiempo. Por ejemplo, una suma puede utilizarse para registrar el número total de conexiones realizadas a una base de datos o el número total de solicitudes a un endpoint. Las sumas tienen dos características que influyen en la asignación:
+Una suma de OTLP representa una suma de mediciones informadas durante un intervalo de tiempo. Por ejemplo, una suma se puede utilizar para realizar un seguimiento del número total de conexiones realizadas a una base de datos o del número total de solicitudes a un punto de conexión. Las sumas tienen dos características que influyen en la asignación:
 
-- *Temporalidad de agregación*. Puede ser Acumulativa o Delta. Las métricas delta no se solapan en el periodo de tiempo, mientras que las métricas acumulativas representan un periodo de tiempo a partir de un punto de partida fijo en el tiempo.
-- *Monotonicidad*. Las sumas monótonas nunca decrecen y sólo admiten la adición al recuento subyacente.
+- *Temporalidad de agregación*, que puede ser acumulativa o delta. Las métricas delta no tienen superposición en sus intervalos de tiempo, mientras que las métricas acumulativas representan un intervalo de tiempo desde un punto de inicio fijo en el tiempo.
+- *Monotonicidad*. Las sumas monótonas nunca disminuyen y solo admiten la adición al recuento subyacente.
 
-La asignación por defecto es la siguiente:
-1. Para sumas monotónicas acumulativas, se calcula delta entre puntos consecutivos y se informa a Datadog como un recuento. El primer punto se almacena pero se omite. Para recuperar el valor en la carga útil OTLP, utiliza la [función aritmética `cumsum`][1].
-2. Las sumas acumulativas no monotónicas se exportan como indicadores de Datadog.
+La asignación predeterminada es la siguiente:
+1. Para sumas acumulativas monótonas, se calcula la diferencia entre puntos consecutivos y se informa a Datadog como un recuento. El primer punto se almacena pero se omite. Para recuperar el valor en la carga útil de OTLP, utilice la [`cumsum` función aritmética][1].
+2. Las sumas acumulativas no monótonas se exportan como gauges de Datadog.
 3. Las sumas delta se exportan como recuentos de Datadog.
 
+   Si combina estos recuentos con métricas de tasa equivalentes de Datadog, consulte [Obtenga vistas precisas por segundo de los recuentos de OpenTelemetry][2].
+
 [1]: /es/dashboards/functions/arithmetic/#cumulative-sum
+[2]: /es/metrics/open_telemetry/query_metrics/#get-accurate-per-second-views-of-opentelemetry-counts
 {{% /tab %}}
-{{% tab "Indicador" %}}
+{{% tab "Gauge" %}}
 
-Un indicador OTLP representa un valor muestreado en un momento dado. Sólo se incluye en las métricas OTLP el último valor de un periodo de tiempo determinado.
+Un gauge de OTLP representa un valor muestreado en un momento dado. Solo el último valor en un intervalo de tiempo determinado se incluye en las métricas de OTLP.
 
-Los indicadores OTLP se asignan a indicadores Datadog, ya que no proporcionan una semántica de agregación. Los puntos de datos de indicador, tanto enteros como de coma flotante, se asignan a números de coma flotante en el formato Datadog. 
+Los gauges de OTLP se asignan a los gauges de Datadog, ya que no proporcionan una semántica de agregación. Tanto los puntos de datos de gauge de tipo entero como los de punto flotante se asignan a números de punto flotante en el formato de Datadog. 
 
 {{% /tab %}}
 {{% tab "Histograma" %}}
 
-Un histograma OTLP representa la distribución estadística de un conjunto de valores en un periodo de tiempo determinada, almacenando ciertas métricas de agregación como la suma o el recuento de la población junto con una serie de recuentos de buckets. Los histogramas tienen una característica que influye en la asignación:
+OTLP define dos tipos de histograma para representar distribuciones de valores:
 
-- *Temporalidad de agregación*. Puede ser Acumulativa o Delta. Las métricas delta no se solapan en el periodo de tiempo, mientras que las métricas acumulativas representan un periodo de tiempo a partir de un punto de partida fijo en el tiempo.
+- **Histograma de cubetas explícitas**: utiliza límites de cubetas fijos, definidos por el usuario o predeterminados del SDK. Cada cubeta cuenta cuántos valores medidos caen dentro de sus límites. También almacena la suma, el recuento y, opcionalmente, el mínimo/máximo.
+- **Histograma exponencial**: utiliza límites de cubetas calculados dinámicamente basados en un parámetro de escala (`base = 2^(2^(-scale))`), lo que permite un alto rango dinámico con un pequeño error relativo. Datadog admite escalas en el rango `[-4, 8]`.
 
-La asignación por defecto es la siguiente:
-1. Los histogramas delta se presentan como distribuciones Datadog. Para comprender las agregaciones disponibles, [consulta más literatura sobre distribuciones][1]. Los histogramas con un recuento de 0 se descartan.
-2. En los histogramas acumulativos, se calcula el delta entre puntos consecutivos y se envía a Datadog como distribución. Los deltas con un recuento de 0 no se informan. Puedes utilizar la [función aritmética `cumsum`][2] en agregaciones individuales para recuperar el valor en la carga útil OTLP.
+Ambos tipos tienen una característica que influye en la asignación:
 
-**Nota**: Las métricas de histogramas en OTLP se asignan por defecto a métricas de distribución. Debido a la forma en que OTLP envía estos datos, las agregaciones de percentiles y los máximos y mínimos (si no están disponibles en los datos OTLP originales) son aproximaciones, no cálculos exactos.
+- *Temporalidad de agregación*, que puede ser acumulativa o delta. Las métricas delta no tienen superposición en sus intervalos de tiempo, mientras que las métricas acumulativas representan un intervalo de tiempo desde un punto de inicio fijo en el tiempo.
 
-El Datadog Agent y el exportadores Datadog del recopilador OpenTelemetry permiten cambiar la exportación de histogramas en la subsección `histogram`.
-- Si el `mode` se configura en `counters`, se generan las siguientes métricas:
+La asignación predeterminada para ambos tipos de temporalidad de histograma es la siguiente:
 
-`<METRIC_NAME>.bucket`, etiquetado por `lower_bound` y `upper_bound`
-: Recuento de buckets en el periodo de tiempo para el bucket con los límites inferior y superior especificados.<br>
-**Datadog In-App Type**: RECUENTO
+- **Delta (predeterminado y recomendado)**: Los histogramas de cubetas explícitas y exponenciales se ingieren de forma nativa y se almacenan conservando su estructura de cubetas original. Los histogramas con un recuento de 0 se descartan.
+- **Acumulativa**: Se calcula la diferencia entre puntos consecutivos y se informa a Datadog como una distribución. Las diferencias con un recuento de 0 no se informan.
 
-- Si se activa la marca `send_aggregation_metrics`, se generan las siguientes métricas:
+**Nota**: Consulte [Producción de métricas de temporalidad delta con OpenTelemetry][3] para obtener instrucciones de configuración.
 
-`<METRIC_NAME>.sum`
-: Suma de los valores enviados durante el periodo de tiempo.<br>
-**Datadog In-App Type**: RECUENTO
+Las agregaciones de percentiles se calculan directamente a partir de la estructura de cubetas nativa. El mínimo y el máximo se almacenan cuando se proporcionan; si no están presentes en los datos originales, se derivan de los límites de las cubetas.
 
-`<METRIC_NAME>.count`
-: Suma de los valores enviados durante el periodo de tiempo.<br>
-**Datadog In-App Type**: RECUENTO
+[3]: /es/opentelemetry/guide/otlp_delta_temporality/
 
-`<METRIC_NAME>.min`
-: Mínimo de valores enviados durante el periodo de tiempo. Sólo disponible para los histogramas OTLP delta. Disponible desde: el exportador Datadog v0.75.0 y el Datadog Agent v6.45.0 y v7.45.0. <br>
-**Datadog In-App Type**: INDICADOR
-
-`<METRIC_NAME>.max`
-: Máximo de valores enviados durante el periodo de tiempo. Sólo disponible para los histogramas OTLP delta. Disponible desde: el exportador Datadog v0.75.0 y el Datadog Agent v6.45.0 y v7.45.0. <br>
-**Datadog In-App Type**: INDICADOR
-
-**Nota**: `send_aggregation_metrics` sólo es útil cuando no se utiliza el modo de distribución. Antes del exportador de Datadog v0.75.0 y del Datadog Agent v6.45.0 y v7.45.0, utiliza `send_count_sum_metrics`.
-
-[1]: /es/metrics/distributions
-[2]: /es/dashboards/functions/arithmetic/#cumulative-sum
 {{% /tab %}}
 {{% tab "Resumen" %}}
 
-Un Resumen OTLP es un tipo heredado que transmite información cuantílica sobre una población durante un periodo de tiempo. Los tipos de resumen OTLP no son generados por los SDK de OpenTelemetry, pero pueden ser generados por otros componentes para la compatibilidad con versiones anteriores.
+Un resumen OTLP es un tipo heredado que transmite información de cuantiles sobre una población durante un intervalo de tiempo. Los SDK de OpenTelemetry no producen tipos de resumen OTLP, pero otros componentes pueden producirlos por compatibilidad con versiones anteriores.
 
 `<METRIC_NAME>.sum`
-: Suma de los valores enviados desde que la aplicación comenzó a generar métricas.<br>
-**Datadog In-App Type**: RECUENTO
+: Suma de los valores desde que la aplicación comenzó a producir la métrica.<br>
+**Tipo en la aplicación de Datadog**: COUNT
 
 `<METRIC_NAME>.count`
-: Suma de los valores de una población.<br>
-**Datadog In-App Type**: RECUENTO
+: Número de valores en la población. <br>
+**Tipo en la aplicación de Datadog**: COUNT
 
 `<METRIC_NAME>.quantile`, etiquetado por `quantile`
-: Valor de un cuantil dado.<br>
-**Datadog In-App Type**: INDICADOR
+: Valor de un cuantil determinado.<br>
+**Tipo en la aplicación de Datadog**: GAUGE
 
 {{% /tab %}}
 {{< /tabs >}}
 
-### Asignación de atributos
+### Asignación de atributos {#attribute-mapping}
 
-OTLP admite dos tipos de atributos: atributos a nivel de punto de datos y atributos de recursos. Estos atributos pueden seguir las convenciones semánticas de OpenTelemetry y tener una semántica bien conocida.
+OTLP admite dos tipos de atributos: atributos a nivel de punto de datos y atributos de recurso. Estos atributos pueden seguir las convenciones semánticas de OpenTelemetry y tener una semántica bien conocida.
 
-El Datadog Agent y el exportador Datadog del recopilador OpenTelemetry asignan los atributos de nivel de puntos de datos como etiquetas. Los atributos de recursos que siguen las convenciones semánticas de OpenTelemetry se asignan a las convenciones equivalentes de Datadog, si existen.
+El Datadog Agent y la ingesta OTLP de Datadog asignan los atributos a nivel de punto de datos como etiquetas. Los atributos de recurso que siguen las convenciones semánticas de OpenTelemetry se asignan a las convenciones equivalentes de Datadog si existen.
 
-Puedes añadir todos los atributos de recursos como etiquetas utilizando la marca `resource_attributes_as_tags`.
+Para agregar todos los atributos de recurso como etiquetas al usar el exportador HTTP OTLP del Collector, configure `resource_attributes_as_tags` en el [`dd-otel-metric-config` encabezado][6].
 
-### Ejemplo
+### Ejemplo {#example}
 
 {{< tabs >}}
 {{% tab "Suma" %}}
 
-Supongamos que estás utilizando un instrumento de recuento OpenTelemetry desde una sola aplicación, que, por defecto, exporta métricas de tipo suma **monotónica** acumulativa. La siguiente tabla resume el comportamiento de Datadog:
+Suponga que utiliza un instrumento Counter de OpenTelemetry en una sola aplicación que, de forma predeterminada, exporta métricas de tipo suma acumulativa **monótona**. La siguiente tabla resume el comportamiento de Datadog:
 
-| Período de recopilación | Valores de contador    | Valor de la suma OTLP | Valor informado a Datadog | Tipo Datadog en aplicación | Notas                                          |
+| Período de recolección | Valores del contador    | Valor de suma OTLP | Valor reportado a Datadog | Tipo en la aplicación de Datadog | Notas                                          |
 |-------------------|-------------------|----------------|---------------------------| ------------------- |------------------------------------------------|
-| #1                | [1,1,1,2,2,2,3,3] | 15             | Ninguno                      |  RECUENTO              | No se indica el valor del primer periodo de recopilación. |
-| #2                | [3,4,1,2]         | 25             | 10                        |  RECUENTO              | Se informa la diferencia entre los valores.     |
-| #3                | []                | 25             | 0                         |  RECUENTO              | No se informaron nuevos valores en este periodo.    |
+| #1                | [1,1,1,2,2,2,3,3] | 15             | Ninguno                      |  COUNT              | El valor del primer período de recolección no se reporta. |
+| #2                | [3,4,1,2]         | 25             | 10                        |  COUNT              | Se reporta la diferencia entre los valores.     |
+| #3                | []                | 25             | 0                         |  COUNT              | No se reportaron nuevos valores en este periodo.    |
 
-Supón que estás utilizando un instrumento de recuento OpenTelemetry desde una sola aplicación, que, por defecto, exporta métricas de tipo suma acumulativa. La siguiente tabla resume el comportamiento de Datadog:
+Suponga que usa un instrumento UpDownCounter de OpenTelemetry de una sola aplicación que, de forma predeterminada, exporta métricas del tipo Sum acumulativo. La siguiente tabla resume el comportamiento de Datadog:
 
-| Período de recopilación | Valores de UpDownCounter | Valor de la suma OTLP | Valor informado a Datadog | Tipo Datadog en aplicación |
+| Período de recolección | Valores de UpDownCounter | Valor de Sum de OTLP | Valor reportado a Datadog | Tipo en la aplicación de Datadog |
 |-------------------|----------------------|----------------|---------------------------| ------------------- |
-| #1                | [1,1,1,2,2,2,3,3]    | 15             | 15                        | INDICADOR               |
-| #2                | [3,-4,1,2]           | 17             | 17                        | INDICADOR               |
-| #3                | [-1]                 | 16             | 16                        | INDICADOR               |
+| #1                | [1,1,1,2,2,2,3,3]    | 15             | 15                        | GAUGE               |
+| #2                | [3,-4,1,2]           | 17             | 17                        | GAUGE               |
+| #3                | [-1]                 | 16             | 16                        | GAUGE               |
 
 {{% /tab %}}
-{{% tab "Indicador" %}}
+{{% tab "Gauge" %}}
 
-Supón que estás utilizando un instrumento indicador OpenTelemetry, `temperature`, desde una sola aplicación.
+Suponga que usa un instrumento gauge de OpenTelemetry, `temperature`, de una sola aplicación.
 La siguiente tabla resume el comportamiento de Datadog:
 
-| Período de recopilación | Instrumento indicador | Valor del indicador OTLP | Valor informado a Datadog | Tipo Datadog en aplicación |
+| Período de recolección | Instrumento gauge | Valor gauge de OTLP | Valor reportado a Datadog | Tipo en la aplicación de Datadog |
 |-------------------|------------------|------------------|---------------------------| ------------------- |
-| #1                | 71.5             | 71.5             | 71.5                      | INDICADOR               |
-| #2                | 72               | 72               | 72                        | INDICADOR               |
-| #3                | 70               | 70               | 70                        | INDICADOR               |
+| #1                | 71.5             | 71.5             | 71.5                      | GAUGE               |
+| #2                | 72               | 72               | 72                        | GAUGE               |
+| #3                | 70               | 70               | 70                        | GAUGE               |
 
 {{% /tab %}}
-{{% tab "Histograma" %}}
+{{% tab "Histogram" %}}
 
-Supón que estás utilizando un instrumento de histograma OpenTelemetry, `request.response_time.histogram`, desde dos servidores web: `webserver:web_1` y `webserver:web_2`. Supón que en un periodo de recopilación determinado, `webserver:web_1` informa la métrica con los valores `[1,1,1,2,2,2,3,3]` y que `webserver:web_2` informa la misma métrica con los valores `[1,1,2]`. Durante este periodo de recopilación, las cinco agregaciones siguientes representan la distribución estadística global de todos los valores recopilados de ambos servidores web:
+Suponga que usa un instrumento Histogram de OpenTelemetry, `request.response_time.histogram`, de dos servidores web: `webserver:web_1` y `webserver:web_2`. Suponga que en un período de recolección determinado, `webserver:web_1` informa la métrica con los valores `[1,1,1,2,2,2,3,3]`, y `webserver:web_2` informa la misma métrica con los valores `[1,1,2]`. Durante este período de recolección, las siguientes cinco agregaciones representan la distribución estadística global de todos los valores recolectados de ambos servidores web:
 
-| Nombre de la métrica                                | Valor  | Tipo Datadog en aplicación |
+| Metric Name                                | Valor  | Tipo en la aplicación de Datadog |
 | ------------------------------------------ | ------ | ------------------- |
-| `avg:request.response_time.distribution`   | `1.73` | INDICADOR               |
+| `avg:request.response_time.distribution`   | `1.73` | GAUGE               |
 | `count:request.response_time.distribution` | `11`   | RECUENTO               |
-| `max:request.response_time.distribution`   | `3`    | INDICADOR               |
-| `min:request.response_time.distribution`   | `1`    | INDICADOR               |
-| `sum:request.response_time.distribution`   | `19`   | RECUENTO               |
+| `max:request.response_time.distribution`   | `3`    | GAUGE               |
+| `min:request.response_time.distribution`   | `1`    | GAUGE               |
+| `sum:request.response_time.distribution`   | `19`   | COUNT               |
 
-Para saber cómo configurar más agregaciones, [consulta la literatura sobre distribuciones][1].
+[Lea más sobre las distribuciones][1] para comprender cómo configurar agregaciones adicionales.
 
-Alternativamente, si estás utilizando el modo `counters`, la marca `send_aggregation_metrics` está habilitada y los límites del bucket de histogramas se configuran en `[-inf, 2, inf]`. Se informan las siguientes métricas:
+Como alternativa, si usa el modo `counters`, la opción `send_aggregation_metrics` está habilitada y los límites de los intervalos del histograma se establecen en `[-inf, 2, inf]`, se informan las siguientes métricas:
 
-| Nombre de la métrica                                 | Valor  | Etiquetas                                | Tipo Datadog en aplicación |
+| Metric Name                                 | Valor  | Etiquetas                                | Tipo en la aplicación de Datadog |
 | ------------------------------------------- | ------ | ------------------------------------| ------------------- |
-| `request.response_time.distribution.count`  | `8`    | n/a                                 | RECUENTO               |
-| `request.response_time.distribution.sum`    | `15`   | n/a                                 | RECUENTO               |
-| `request.response_time.distribution.max`    | `3`    | n/a                                 | INDICADOR               |
-| `request.response_time.distribution.min `   | `1`    | n/a                                 | INDICADOR               |
-| `request.response_time.distribution.bucket` | `6`    | `lower_bound:-inf`, `upper_bound:2` | INDICADOR               |
-| `request.response_time.distribution.bucket` | `2`    | `lower_bound:2`, `upper_bound:inf`  | INDICADOR               |
+| `request.response_time.distribution.count`  | `8`    | n/a                                 | COUNT               |
+| `request.response_time.distribution.sum`    | `15`   | n/a                                 | COUNT               |
+| `request.response_time.distribution.max`    | `3`    | n/a                                 | GAUGE               |
+| `request.response_time.distribution.min `   | `1`    | n/a                                 | GAUGE               |
+| `request.response_time.distribution.bucket` | `6`    | `lower_bound:-inf`, `upper_bound:2` | GAUGE               |
+| `request.response_time.distribution.bucket` | `2`    | `lower_bound:2`, `upper_bound:inf`  | GAUGE               |
 
 [1]: /es/metrics/distributions
 {{% /tab %}}
 {{% tab "Resumen" %}}
 
-Supón que estás enviando una métrica de resumen OTLP heredada, `request.response_time.summary`, desde un servidor web. Supón que en un periodo de recopilación determinado, el servidor web informa la métrica con los valores `[1,1,1,2,2,2,3,3]`. Las siguientes métricas serán informadas, si los cuantiles mínimo, máximo y medio están activados:
+Suponga que envía una métrica OTLP Summary heredada, `request.response_time.summary`, de un servidor web. Suponga que, en un período de recolección determinado, el servidor web informa la métrica con los valores `[1,1,1,2,2,2,3,3]`. Se informarían las siguientes métricas si están habilitados los cuantiles mínimo, máximo y de la mediana:
 
-| Nombre de la métrica                                   | Valor  | Etiquetas                                | Tipo Datadog en aplicación |
+| Metric Name                                   | Valor  | Etiquetas                                | Tipo en la aplicación de Datadog |
 | --------------------------------------------- | ------ | ------------------------------------| ------------------- |
-| `request.response_time.distribution.count`    | `8`    | n/a                                 | RECUENTO               |
-| `request.response_time.distribution.sum`      | `15`   | n/a                                 | RECUENTO               |
-| `request.response_time.distribution.quantile` | `1`    | `quantile:0`                        | INDICADOR               |
-| `request.response_time.distribution.quantile` | `2`    | `quantile:0.5`                      | INDICADOR               |
-| `request.response_time.distribution.quantile` | `3`    | `quantile:1.0`                      | INDICADOR               |
+| `request.response_time.distribution.count`    | `8`    | n/a                                 | COUNT               |
+| `request.response_time.distribution.sum`      | `15`   | n/a                                 | COUNT               |
+| `request.response_time.distribution.quantile` | `1`    | `quantile:0`                        | GAUGE               |
+| `request.response_time.distribution.quantile` | `2`    | `quantile:0.5`                      | GAUGE               |
+| `request.response_time.distribution.quantile` | `3`    | `quantile:1.0`                      | GAUGE               |
 
 
 {{% /tab %}}
 {{< /tabs >}}
 
-## Leer más
+## Lecturas adicionales {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
@@ -217,3 +203,6 @@ Supón que estás enviando una métrica de resumen OTLP heredada, `request.respo
 [1]: /es/opentelemetry/schema_semantics/hostname/
 [2]: https://opentelemetry.io/docs/reference/specification/metrics/data-model/#temporality
 [3]: /es/opentelemetry/guide/otlp_delta_temporality/
+[4]: https://www.datadoghq.com/blog/engineering/computing-accurate-percentiles-with-ddsketch/
+[5]: /es/metrics/distributions/
+[6]: /es/opentelemetry/setup/collector_exporter/#dd-otel-metric-config-header

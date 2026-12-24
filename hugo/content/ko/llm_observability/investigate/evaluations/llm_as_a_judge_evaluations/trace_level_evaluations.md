@@ -6,13 +6,13 @@ description: 전체 트레이스에서 사용자 지정 LLM-as-a-judge를 실행
   예시를 제공합니다.
 further_reading:
 - link: /llm_observability/investigate/evaluations/llm_as_a_judge_evaluations
-  tag: 문서
+  tag: 설명서
   text: 사용자 지정 LLM-as-a-Judge 평가자
 - link: /llm_observability/investigate/evaluations/llm_as_a_judge_evaluations/prompt_templating
-  tag: 문서
+  tag: 설명서
   text: 프롬프트 템플릿화
 - link: /llm_observability/quickstart/terms/
-  tag: 문서
+  tag: 설명서
   text: Agent Observability 용어 및 개념
 title: 트레이스 수준 평가자
 ---
@@ -165,12 +165,14 @@ Assistant responses:
 1. {{< ui >}}User{{< /ui >}} 메시지에서 대신 `{{spans...}}` paths. The autocomplete dropdown adapts to trace scope and lists every field available on the selected sample trace. The `{{span_input}}` and `{{span_output}}` aliases are not available in trace scope—reference span data through the `spans` 배열을 사용하여 트레이스 데이터를 주입하는 프롬프트를 작성합니다. 일반적인 패턴:
 
    ```
-   {{spans}}                                         # 트레이스 내 모든 스팬의 JSON
-   {{spans[0].meta.input.value}}                     # 첫 번째 스팬만
-   {{spans[*].name}}                                 # 모든 스팬 이름, 줄 바꿈으로 연결됨
-   {{spans[name:my-span].meta.input.value}}          # 속성별로 스팬 필터링
-   {{spans[meta.span.kind:llm].meta.output.value}}   # 모든 LLM 유형 스팬의 출력
-   {{*}}                                             # JSON 형태의 전체 트레이스 페이로드
+   {{spans}}                                                                        # JSON of every span in the trace
+   {{spans[0].meta.input.value}}                                                    # First span only
+   {{spans[*].name}}                                                                # All span names, joined with newlines
+   {{spans[name:my-span].meta.input.value}}                                         # Filter spans by attribute
+   {{spans[meta.span.kind:llm].meta.output.value}}                                  # All LLM-kind spans' outputs
+   {{spans[meta.span.kind:tool].(name,status,meta.input,meta.output,meta.error)}}   # Paired fields per tool span
+   {{spans[meta.span.kind:tool].(-meta.metadata)}}                                  # Tool spans without metadata
+   {{*}}                                                                            # Entire trace payload as JSON
    ```
 
    See [Prompt Templating][3] for the full reference.

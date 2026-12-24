@@ -43,7 +43,7 @@ Cette définition de tâche daemon ECS lance le conteneur du Datadog Agent avec 
 2. Modifiez le fichier de définition de tâche daemon :
     - Définissez la variable d'environnement `DD_API_KEY` en remplaçant `<YOUR_DATADOG_API_KEY>` par la [clé d'API Datadog][5] de votre compte. Alternativement, vous pouvez également [fournir l'ARN d'un secret stocké dans AWS Secrets Manager][9].
     - Définissez la variable d'environnement `DD_SITE` sur votre [site Datadog][10]. Votre site est : {{< region-param key="dd_site" code="true" >}}
-3. (Facultatif) Pour ajouter un check de santé de l'Agent, ajoutez ce qui suit à votre définition de tâche daemon ECS :
+3. (Facultatif) Pour ajouter un check de santé de l'Agent, ajoutez ce qui suit à votre définition de tâche daemon ECS :
     ```json
     "healthCheck": {
       "retries": 3,
@@ -141,7 +141,7 @@ Pour activer les intégrations, ajoutez des annotations d'étiquettes Docker à 
 {{% /tab %}}
 {{% tab "AWS CLI" %}}
 
-Ajoutez `dockerLabels` à votre conteneur d'application dans le JSON de définition de tâche, puis enregistrez la nouvelle révision à l'aide de l'[AWS CLI][1] :
+Ajoutez `dockerLabels` à votre conteneur d'application dans le JSON de définition de tâche, puis enregistrez la nouvelle révision à l'aide de l'[AWS CLI][1] :
 
 ```json
 {
@@ -364,9 +364,85 @@ L'Agent conserve les fichiers de socket dans `/var/run/datadog/apm.socket` et `/
 
 ### Collecte de logs {#log-collection}
 
-La collecte des logs de conteneur via l'agent n'est pas prise en charge en mode démon sur les instances gérées ECS.
+<div class="alert alert-info">La collecte de logs avec le <code>json-file</code> pilote de logs nécessite le Datadog Agent 7.87.0+.</div>
 
-Pour collecter les logs de conteneur, utilisez l'une des alternatives suivantes :
+L'Agent en mode démon collecte les logs des conteneurs qui utilisent le pilote de logs `json-file`. ECS écrit les logs de chacun de ces conteneurs dans un répertoire sur l'instance. Un volume de pilote de logs donne au conteneur de l'Agent un accès en lecture à ces répertoires.
+
+Consultez l'exemple de fichier [datadog-agent-ecs-managed-instances-daemon-logs.json][38] pour une définition de tâche de démon complète.
+
+**Mettez à jour la définition de tâche de démon** pour activer la collecte de logs, ajouter un volume de pilote de logs et le monter dans le conteneur de l'Agent :
+
+```json
+{
+    "containerDefinitions": [
+        {
+            "name": "datadog-agent",
+            ...
+            "environment": [
+                ...
+                {
+                    "name": "DD_LOGS_ENABLED",
+                    "value": "true"
+                },
+                {
+                    "name": "DD_LOGS_CONFIG_CONTAINER_COLLECT_ALL",
+                    "value": "true"
+                }
+            ],
+            "mountPoints": [
+                ...
+                {
+                    "containerPath": "/var/log/ecs/json-file",
+                    "sourceVolume": "json_file_logs",
+                    "readOnly": true
+                }
+            ]
+        }
+    ],
+    "volumes": [
+        ...
+        {
+            "name": "json_file_logs",
+            "logDriverVolumeConfiguration": {
+                "driver": "json-file"
+            }
+        }
+    ]
+}
+```
+
+L'Agent lit les logs à partir de `/var/log/ecs/json-file` ; montez donc le volume à cet emplacement. Pour enregistrer la définition de tâche de démon, utilisez AWS CLI v2.39.4 ou une version ultérieure, ou une version du SDK AWS qui prend en charge `logDriverVolumeConfiguration`.
+
+**Mettez à jour les définitions de tâche d'application** pour utiliser le pilote de logs `json-file`. Pour chaque conteneur dont vous souhaitez collecter les logs, définissez `logConfiguration` :
+
+```json
+{
+    "containerDefinitions": [
+        {
+            "name": "<APP_CONTAINER_NAME>",
+            ...
+            "logConfiguration": {
+                "logDriver": "json-file"
+            }
+        }
+    ]
+}
+```
+
+Enregistrez les définitions de tâche mises à jour, puis mettez à jour le démon et vos services pour utiliser les nouvelles révisions. Pour plus d'informations, consultez [Amazon ECS Managed Daemons][41].
+
+<div class="alert alert-warning">La mise à jour d'un démon lance un déploiement progressif qui met les instances de conteneur hors service et les remplace.</div>
+
+L'Agent applique les tags de chaque conteneur, tels que sa tâche ECS, son service et son cluster, aux logs de ce conteneur.
+
+#### Containers qui utilisent un autre pilote de logs {#containers-that-use-another-log-driver}
+
+L'Agent collecte les logs uniquement à partir des conteneurs qui utilisent le pilote de logs `json-file`. Lorsque `DD_LOGS_CONFIG_CONTAINER_COLLECT_ALL` est `true`, l'Agent signale chaque conteneur qui utilise un autre pilote de logs, tel que `awslogs`. Pour chacun de ces conteneurs, l'Agent écrit un avertissement dans son log et signale une erreur dans le statut de l'Agent. Pour éviter ces messages, effectuez l'une des opérations suivantes :
+
+- [Exclure ces conteneurs de la collecte de logs][39].
+- Laissez `DD_LOGS_CONFIG_CONTAINER_COLLECT_ALL` non défini et configurez les logs pour les conteneurs individuels avec des [labels d'Autodiscovery][40].
+
+Pour collecter les logs à partir de conteneurs qui utilisent un autre pilote de logs, utilisez l'une des solutions suivantes :
 
 - **AWS FireLens** : configurez un sidecar Fluent Bit dans vos définitions de tâche d'application. Consultez la [documentation sur la collecte des logs ECS Fargate][14] pour les instructions de configuration.
 - **`awslogs` Pilote de logs** : Acheminez les logs vers Amazon CloudWatch Logs et transférez-les vers Datadog en utilisant le [CloudWatch Logs Lambda forwarder][30] ou un filtre d'abonnement.
@@ -627,7 +703,7 @@ Pour collecter des traces via UDS :
 2. Montez le volume sur l'agent et le conteneur d'application en utilisant le paramètre `mountPoints`.
 3. Configurez la variable d'environnement `DD_DOGSTATSD_SOCKET` sur le conteneur d'application et définissez-la sur `/var/run/datadog/dsd.socket`.
 
-**Exemple** : Définitions de conteneur qui configurent la collecte de traces via UDS
+**Exemple** : Définitions de conteneur qui configurent la collecte de traces via UDS
 
 ```json
 {
@@ -673,7 +749,7 @@ Pour collecter des traces via UDS :
 
 ### Collecte de processus {#process-collection-1}
 
-Vous pouvez surveiller les processus dans les instances gérées ECS dans Datadog en utilisant la [page Live Processes][32]. Pour activer la collecte de processus, ajoutez le [`PidMode` paramètre][33] dans la définition de tâche et définissez-le sur `task` comme suit :
+Vous pouvez surveiller les processus dans les instances gérées ECS dans Datadog en utilisant la [page Live Processes][32]. Pour activer la collecte de processus, ajoutez le [`PidMode` paramètre][33] dans la définition de tâche et définissez-le sur `task` comme suit :
 
 ```json
 "pidMode": "task"
@@ -715,3 +791,7 @@ Besoin d'aide ? Contactez le [support Datadog][26].
 [35]: /fr/resources/json/datadog-agent-ecs-managed-instances-daemon-sysprobe.json
 [36]: /fr/network_monitoring/cloud_network_monitoring/
 [37]: /fr/resources/json/datadog-agent-ecs-managed-instances-daemon-apm.json
+[38]: /fr/resources/json/datadog-agent-ecs-managed-instances-daemon-logs.json
+[39]: /fr/containers/guide/container-discovery-management/
+[40]: /fr/containers/amazon_ecs/logs/#autodiscovery-labels
+[41]: https://docs.aws.amazon.com/AmazonECS/latest/developerguide/managed-daemons.html

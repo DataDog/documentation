@@ -332,7 +332,7 @@ RUM 브라우저 SDK는 GDPR, CCPA 및 유사한 규정을 준수하기 위해 [
 
 [Log Explorer][7]에서 로그를 시각화하세요.
 
-## 사용량 {#usage}
+## Usage {#usage}
 
 ### 사용자 지정 로그 {#custom-logs}
 
@@ -591,7 +591,7 @@ function beforeSend(log, context)
 | 값 | 데이터 유형 | 사용 사례 |
 |-------|---------|------------|
 | `isAborted` | 불리언 | 네트워크 로그 이벤트에서 이 속성은 실패한 요청이 애플리케이션에 의해 중단되었는지를 알려줍니다. 이 경우, 해당 전송이 의도적으로 중단될 수 있기 때문에 이 이벤트 전송을 다시 고려해봐야 할 수 있습니다. |
-| `handlingStack` | String|  로그 이벤트가 처리된 스택 트레이스입니다. 이것을 사용해 로그를 어느 [마이크로프런트엔드][9]에서 보냈는지 확인할 수 있습니다. |
+| `handlingStack` | String|  로그 이벤트가 처리된 스택 트레이스입니다. 이것을 사용해 로그를 어느 [마이크로프런트엔드][16]에서 보냈는지 확인할 수 있습니다. |
 
 웹 애플리케이션 URL에서 이메일 주소를 삭제하는 방법은 다음과 같습니다.
 
@@ -844,10 +844,10 @@ Datadog 브라우저 로그 SDK가 초기화되고 나면 다음 작업을 수�
 
 > 로그 브라우저 SDK v4.17.0에서는 여러 API 이름이 다음과 같이 업데이트되었습니다.
 >
-> - `getGlobalContext` (`getLoggerGlobalContext` 대신)
+`getLoggerGlobalContext` 대신 > - `getGlobalContext`
 `setLoggerGlobalContext` 대신 > - `setGlobalContext`
-> - `setGlobalContextProperty` (`addLoggerGlobalContext` 대신)
-> - `removeGlobalContextProperty` (`removeLoggerGlobalContext` 대신)
+`addLoggerGlobalContext` 대신 > - `setGlobalContextProperty`
+`removeLoggerGlobalContext` 대신 > - `removeGlobalContextProperty`
 
 {{< tabs >}}
 {{% tab "NPM" %}}
@@ -1184,6 +1184,32 @@ window.DD_LOGS && window.DD_LOGS.setContextProperty('referrer', document.referre
 {{% /tab %}}
 {{< /tabs >}}
 
+### 마이크로프런트엔드 귀속 {#micro-frontend-attribution}
+
+[Browser Logs SDK 버전 7.16.0][15] 이상에서는 로그를 각 마이크로프런트엔드의 `service` 및 `version`에 귀속시킵니다. 셸 애플리케이션에서 Logs SDK를 한 번 초기화합니다.
+
+각 마이크로프런트엔드의 Datadog 빌드 플러그인에서 소스 코드 컨텍스트를 구성합니다. 예를 들어 `@datadog/webpack-plugin`를 설치하고 webpack 구성에 추가합니다.
+
+```javascript
+const { datadogWebpackPlugin } = require('@datadog/webpack-plugin');
+
+module.exports = {
+    plugins: [
+        datadogWebpackPlugin({
+            rum: {
+                enable: true,
+                sourceCodeContext: {
+                    service: 'checkout',
+                    version: '1.0.0',
+                },
+            },
+        }),
+    ],
+};
+```
+
+RUM SDK는 필요하지 않습니다. 번들이 일치하는 로그는 해당 서비스와 버전을 사용하며, 다른 로그는 셸 기본값을 유지합니다.
+
 ### 상태별 필터링 {#filter-by-status}
 
 Datadog 브라우저 로그 SDK가 초기화된 후 로거에 대한 최소 로그 수준이 API를 사용해 설정됩니다.
@@ -1396,3 +1422,5 @@ window.DD_LOGS && window.DD_LOGS.getInternalContext() // { session_id: "xxxx-xxx
 [11]: /ko/real_user_monitoring/enrich_rum_data/modify_or_drop_rum_events/?platform=browser#modify-rum-events
 [12]: /ko/real_user_monitoring/enrich_rum_data/modify_or_drop_rum_events/?platform=browser#drop-rum-events
 [14]: /ko/real_user_monitoring/guide/upload-webassembly-symbols/
+[15]: https://github.com/DataDog/browser-sdk/releases/tag/v7.16.0
+[16]: /ko/logs/log_collection/javascript/#micro-frontend-attribution

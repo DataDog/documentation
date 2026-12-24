@@ -102,7 +102,7 @@ Datadog 계정을 구성하여 [인덱싱][1] 여부와 관계없이 수집된 �
 
 {{% tab "Azure Storage" %}}
 
-* [Azure 포털][1]로 이동하여 아카이브를 저장할 [스토리지 계정을 생성][2]합니다. 스토리지 계정 이름을 지정하고, 표준 성능 또는 {{< ui >}}Block blobs{{< /ui >}} 프리미엄 계정 유형을 선택한 후, {{< ui >}}hot{{< /ui >}} 또는 {{< ui >}}cool{{< /ui >}} 액세스 계층을 선택합니다.
+* [Azure Portal][1]로 이동하여 아카이브를 저장할 [스토리지 계정을 생성][2]합니다. 스토리지 계정 이름을 지정하고, 표준 성능 또는 {{< ui >}}Block blobs{{< /ui >}} 프리미엄 계정 유형을 선택한 후, {{< ui >}}hot{{< /ui >}} 또는 {{< ui >}}cool{{< /ui >}} 액세스 계층을 선택합니다.
 * 해당 스토리지 계정 내에 {{< ui >}}container{{< /ui >}} 서비스를 생성합니다. 컨테이너 이름은 나중에 Datadog Archive 페이지에 입력해야 하므로 기록해 두세요.
 
 **참고:** 드물게(일반적으로 시간 초과 발생 시) 마지막 데이터를 다시 기록해야 하는 경우가 있으므로 [불변성 정책][3]은 설정하지 마세요.
@@ -212,7 +212,7 @@ Datadog 계정을 구성하여 [인덱싱][1] 여부와 관계없이 수집된 �
 
 **참고:**
 * 이 단계와 다음 단계를 완료하려면 [`logs_write_archive` 권한][5]이 있는 Datadog 사용자여야 합니다.
-* Azure Blob Storage에 로그를 아카이브하려면 앱 등록이 필요합니다. [Azure 통합 페이지][7]의 지침을 참조하고, 설명서 페이지 오른쪽의 "site"를 "US"로 설정하세요. 아카이브 전용으로 생성된 앱 등록에는 "Storage Blob Data Contributor" 역할만 필요합니다. 스토리지 버킷이 Datadog Resource를 통해 모니터링되는 구독에 있는 경우 앱 등록이 중복된다는 경고가 표시될 수 있습니다. 이 경고는 무시해도 됩니다.
+* Azure Blob Storage에 로그를 아카이브하려면 앱 등록이 필요합니다. [Azure 통합 페이지][7]의 지침을 참조하고, 설명서 페이지 오른쪽의 "site"를 "US"로 설정하세요. 아카이브 전용으로 생성된 앱 등록에는 "Storage Blob Data Contributor" 역할만 필요합니다. 스토리지 버킷이 Datadog Resource를 통해 모니터링되는 구독에 있는 경우 앱 등록이 중복된다는 경고가 표시됩니다. 이 경고는 무시해도 됩니다.
 * 버킷이 특정 IP에 대해서만 네트워크 액세스를 허용하도록 제한되어 있는 경우, 허용 목록에 {{< region-param key="ip_ranges_url" link="true" text="IP ranges list">}} 의 웹훅 IP를 추가해야 합니다.
 * **US1-FED 및 US2-FED 사이트**에서는 Datadog이 Datadog GovCloud 환경 외부의 목적지에 로그를 전송하도록 구성할 수 있습니다. Datadog은 GovCloud 환경을 벗어난 로그에 대해 책임을 지지 않습니다. 또한 로그가 GovCloud 환경을 벗어난 이후 적용될 수 있는 FedRAMP, DoD Impact Level, ITAR, 수출 규정 준수, 데이터 레지던시 또는 유사한 규정과 관련하여 사용자가 부담할 수 있는 어떠한 의무나 요구 사항에 대해서도 Datadog은 책임을 지지 않습니다.
 
@@ -322,7 +322,7 @@ Datadog 계정을 구성하여 [인덱싱][1] 여부와 관계없이 수집된 �
 {{% /tab %}}
 {{% tab "Azure Storage" %}}
 
-Archiving 및 [Archive Search][1]는 다음 액세스 계층만 지원합니다.
+아카이브 및 [Archive Search][1]는 다음 액세스 계층만 지원합니다.
 
 - Hot 액세스 계층
 - Cool 액세스 계층
@@ -454,9 +454,9 @@ Datadog 계정에서 아카이브 설정이 성공적으로 구성되면 처리 
 
 ## Observability Pipelines 아카이브 {#observability-pipelines-archives}
 
-Observability Pipelines 아카이브 목적지에서 Archive Search를 활성화하면, 파이프라인을 배포한 후 Datadog이 로그 아카이브를 생성합니다. 설정 지침은 [Datadog Archives (Amazon S3)][20], [Google Cloud Storage][21] 또는 [Azure Storage][22] 목적지 설명서를 참조하세요. 이러한 아카이브는 [Log Archiving & Forwarding 페이지][3]의 {{< ui >}}Observability Pipelines Archives{{< /ui >}} 탭에 나열됩니다.
+Observability Pipelines Datadog Archives (Amazon S3, Azure Storage 또는 Google Cloud Storage) 대상에서 Archive Search를 활성화하면 Datadog이 해당 대상에 대한 로그 아카이브를 생성합니다. 설정 지침은 [Datadog Archives (Amazon S3)][20], [Google Cloud Storage][21] 또는 [Azure Storage][22] 목적지 설명서를 참조하세요. 이러한 아카이브는 [Log Archiving & Forwarding 페이지][3]의 {{< ui >}}Observability Pipelines Archives{{< /ui >}} 탭에 나열됩니다.
 
-Observability Pipelines에서 이러한 아카이브에 대한 버킷 구성을 관리하세요. Datadog에서 해당 권한, 태그 및 [최대 스캔 크기](#define-maximum-scan-size)를 편집할 수 있습니다.
+Observability Pipelines에서 이러한 아카이브에 대한 버킷 구성을 관리하세요. 나중에 대상의 아카이브 설정을 변경하면 Observability Pipelines UI에서 다시 배포하여 변경 사항을 적용합니다. Datadog에서 해당 권한, 태그 및 [최대 스캔 크기](#define-maximum-scan-size)를 편집할 수 있습니다.
 
 ## 여러 아카이브 {#multiple-archives}
 

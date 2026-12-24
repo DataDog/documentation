@@ -359,6 +359,7 @@ Utilisez le tableau suivant pour identifier les endpoints VPC à configurer pour
 | `iam-rum-intake.datadoghq.com` | `gray.intake.datadoghq.com` | `com.amazonaws.vpce.us-east-1.vpce-svc-0a3b2d86676122d8d` |
 | `rum-http-intake.logs.datadoghq.com` | `gray.intake.datadoghq.com` | `com.amazonaws.vpce.us-east-1.vpce-svc-0a3b2d86676122d8d` |
 | `rum.browser-intake-datadoghq.com` | `gray.intake.datadoghq.com` | `com.amazonaws.vpce.us-east-1.vpce-svc-0a3b2d86676122d8d` |
+| `cireport-intake.datadoghq.com` | `khaki.intake.datadoghq.com` | `com.amazonaws.vpce.us-east-1.vpce-svc-0e90293b1d7e07493` |
 | `data-obs-intake.datadoghq.com` | `lime.intake.datadoghq.com` | `com.amazonaws.vpce.us-east-1.vpce-svc-0ee865cd1c0a7ba32` |
 | `trace.agent.datadoghq.com` | `lime.intake.datadoghq.com` | `com.amazonaws.vpce.us-east-1.vpce-svc-0ee865cd1c0a7ba32` |
 | `orchestrator.datadoghq.com` | `linen.intake.datadoghq.com` | `com.amazonaws.vpce.us-east-1.vpce-svc-0fdf3a096bf56cc3c` |
@@ -371,6 +372,11 @@ Utilisez le tableau suivant pour identifier les endpoints VPC à configurer pour
 | `quota.browser-intake-datadoghq.com` | `orchid.intake.datadoghq.com` | `com.amazonaws.vpce.us-east-1.vpce-svc-07895350fd0109264` |
 | `synthetics.datadoghq.com` | `orchid.intake.datadoghq.com` | `com.amazonaws.vpce.us-east-1.vpce-svc-07895350fd0109264` |
 | `sourcemap-intake.datadoghq.com` | `plum.intake.datadoghq.com` | `com.amazonaws.vpce.us-east-1.vpce-svc-064ac68ae9d8cd604` |
+| `runtime-security-http-intake.logs.datadoghq.com` | `red.intake.datadoghq.com` | `com.amazonaws.vpce.us-east-1.vpce-svc-0578c90bbd36f1258` |
+| `cspm-intake.datadoghq.com` | `snow.intake.datadoghq.com` | `com.amazonaws.vpce.us-east-1.vpce-svc-0846d60dc799572f5` |
+| `aws-kinesis-http-intake.logs.datadoghq.com` | `tan.intake.datadoghq.com` | `com.amazonaws.vpce.us-east-1.vpce-svc-03803a9b8cd428b32` |
+| `eventbridge-intake.logs.datadoghq.com` | `tan.intake.datadoghq.com` | `com.amazonaws.vpce.us-east-1.vpce-svc-03803a9b8cd428b32` |
+| `awsmetrics-intake.datadoghq.com` | `teal.intake.datadoghq.com` | `com.amazonaws.vpce.us-east-1.vpce-svc-0dcc91a63c64b565e` |
 | `config.datadoghq.com` | `violet.intake.datadoghq.com` | `com.amazonaws.vpce.us-east-1.vpce-svc-07e4b660e69dd78e3` |
 | `dbm-metrics-intake.datadoghq.com` | `white.intake.datadoghq.com` | `com.amazonaws.vpce.us-east-1.vpce-svc-0453781fcd06eb283` |
 | `dbquery-intake.datadoghq.com` | `white.intake.datadoghq.com` | `com.amazonaws.vpce.us-east-1.vpce-svc-0453781fcd06eb283` |
@@ -384,7 +390,7 @@ Utilisez le tableau suivant pour identifier les endpoints VPC à configurer pour
 
 AP2 utilise une architecture DNS à deux niveaux pour PrivateLink. Chaque enregistrement DNS destiné aux clients correspond à une adresse d'endpoint VPC `color.intake.ap2.datadoghq.com` dédiée. La configuration d'un endpoint VPC pour une adresse d'ancrage donnée couvre tous les enregistrements orientés client qui y sont mappés.
 
-Utilisez le tableau suivant pour identifier les endpoints VPC à configurer pour les fonctionnalités Datadog que vous utilisez. Les enregistrements DNS plus spécifiques prévalent sur les caractères génériques ; par exemple, `trace.agent.ap2.datadoghq.com` se résout en `lime.intake.ap2.datadoghq.com` même si `*.agent.ap2.datadoghq.com` pointe vers `beige.intake.ap2.datadoghq.com`.
+Utilisez le tableau suivant pour identifier les endpoints VPC à configurer pour les fonctionnalités Datadog que vous utilisez. Les enregistrements DNS plus spécifiques prévalent sur ceux comportant un caractère générique ; par exemple, `trace.agent.ap2.datadoghq.com` se résout en `lime.intake.ap2.datadoghq.com` même si `*.agent.ap2.datadoghq.com` pointe vers `beige.intake.ap2.datadoghq.com`.
 
 | Nom | Ancre | ID d'endpoint de service VPC |
 |---|---|---|
@@ -453,7 +459,7 @@ Utilisez le tableau suivant pour identifier les endpoints VPC à configurer pour
 
 AP1 utilise une architecture DNS à deux niveaux pour PrivateLink. Chaque enregistrement DNS destiné aux clients correspond à une adresse d'endpoint VPC `color.intake.ap1.datadoghq.com` dédiée. La configuration d'un endpoint VPC pour une adresse d'ancrage donnée couvre tous les enregistrements orientés client qui y sont mappés.
 
-Utilisez le tableau suivant pour identifier les endpoints VPC à configurer pour les fonctionnalités Datadog que vous utilisez. Les enregistrements DNS plus spécifiques prévalent sur les caractères génériques ; par exemple, `trace.agent.ap1.datadoghq.com` se résout en `lime.intake.ap1.datadoghq.com` même si `*.agent.ap1.datadoghq.com` pointe vers `beige.intake.ap1.datadoghq.com`.
+Utilisez le tableau suivant pour identifier les endpoints VPC à configurer pour les fonctionnalités Datadog que vous utilisez. Les enregistrements DNS plus spécifiques prévalent sur ceux comportant un caractère générique ; par exemple, `trace.agent.ap1.datadoghq.com` se résout en `lime.intake.ap1.datadoghq.com` même si `*.agent.ap1.datadoghq.com` pointe vers `beige.intake.ap1.datadoghq.com`.
 
 | Nom | Ancre | ID d'endpoint de service VPC |
 |---|---|---|
