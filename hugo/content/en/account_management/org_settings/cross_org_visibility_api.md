@@ -13,11 +13,10 @@ This document describes how to configure cross-organization connections through 
 
 ## API endpoint
 
-Configure connections through the public API `/api/v2/org_connections` endpoint. The credentials you use to authenticate to the endpoint must have the [`org_connections_write`][2] and [`org_connections_read`][2] permissions.
+Configure connections through the public API `/api/v2/org_connections` endpoint. Authenticate to the endpoint with one of the following:
 
-The examples on this page authenticate with a [Service Access Token (SAT)][4]. To authenticate with a SAT, grant it the `org_connections_write` and `org_connections_read` scopes. The service account that the SAT belongs to must also have a role with the `org_connections_write` and `org_connections_read` permissions.
-
-To authenticate with an API key and an application key instead, replace the `Authorization` header with the `DD-API-KEY` and `DD-APPLICATION-KEY` headers.
+- **API key and application key**: The application key must have the [`org_connections_write`][2] and [`org_connections_read`][2] permissions.
+- **[Service Access Token (SAT)][4]** (service accounts only): The SAT must have the `org_connections_write` and `org_connections_read` scopes. The service account that the SAT belongs to must also have a role with the `org_connections_write` and `org_connections_read` permissions.
 
 For code samples in other languages, see the [Org Connections API reference][5].
 
@@ -29,11 +28,27 @@ List all the connections this organization participates in, either as a source o
 https://{datadog_site}/api/v2/org_connections
 
 ### Example
+{{< tabs >}}
+{{% tab "API key and application key" %}}
+
+{{< code-block lang="json" collapsible="true" >}}
+curl -X GET "https://{datadog_site}/api/v2/org_connections" \
+  -H "Content-Type: application/json" \
+  -H "DD-API-KEY: <YOUR_DATADOG_API_KEY>" \
+  -H "DD-APPLICATION-KEY: <YOUR_DATADOG_APPLICATION_KEY>"
+{{< /code-block >}}
+
+{{% /tab %}}
+{{% tab "Service Access Token" %}}
+
 {{< code-block lang="json" collapsible="true" >}}
 curl -X GET "https://{datadog_site}/api/v2/org_connections" \
   -H "Content-Type: application/json" \
   -H "Authorization: Bearer <YOUR_SAT>"
 {{< /code-block >}}
+
+{{% /tab %}}
+{{< /tabs >}}
 
 ## Create a connection
 
@@ -44,6 +59,37 @@ Creates a connection from this organization to the destination organization. You
 **Note:** The payload of this call requires the destination organization UUID. Get the destination organization's UUID from the "List your managed organizations" [endpoint][3].
 
 ### Example
+{{< tabs >}}
+{{% tab "API key and application key" %}}
+
+{{< code-block lang="json" collapsible="true" >}}
+curl -X POST "https://{datadog_site}/api/v2/org_connections" \
+  -H "Content-Type: application/json" \
+  -H "DD-API-KEY: <YOUR_DATADOG_API_KEY>" \
+  -H "DD-APPLICATION-KEY: <YOUR_DATADOG_APPLICATION_KEY>" \
+   -d '{
+        "data": {
+          "type": "org_connection",
+          "attributes": {
+              "connection_types": [
+                  "metrics"
+              ]
+          },
+          "relationships": {
+              "sink_org": {
+                  "data": {
+                      "type": "orgs",
+                      "id": "{{the destination organization UUID}}"
+                  }
+              }
+          }
+      }
+  }'
+{{< /code-block >}}
+
+{{% /tab %}}
+{{% tab "Service Access Token" %}}
+
 {{< code-block lang="json" collapsible="true" >}}
 curl -X POST "https://{datadog_site}/api/v2/org_connections" \
   -H "Content-Type: application/json" \
@@ -68,6 +114,9 @@ curl -X POST "https://{datadog_site}/api/v2/org_connections" \
   }'
 {{< /code-block >}}
 
+{{% /tab %}}
+{{< /tabs >}}
+
 ### Failure scenarios
 
 - The connection already exists
@@ -82,6 +131,31 @@ Updates the connection type of an existing connection. You must perform this ope
 **Note:** The payload of this call requires the connection UUID. Get the connection UUID from the [List connections](#list-connections) request.
 
 ### Example
+{{< tabs >}}
+{{% tab "API key and application key" %}}
+
+{{< code-block lang="json" collapsible="true" >}}
+curl -X PATCH "https://{datadog_site}/api/v2/org_connections/{connection_id}" \
+  -H "Content-Type: application/json" \
+  -H "DD-API-KEY: <YOUR_DATADOG_API_KEY>" \
+  -H "DD-APPLICATION-KEY: <YOUR_DATADOG_APPLICATION_KEY>" \
+   -d '{
+        "data": {
+          "type": "org_connection",
+          "id": "{{the connection UUID}}",
+          "attributes": {
+              "connection_types": [
+                  "logs",
+                  "metrics"
+              ]
+          }
+      }
+  }'
+{{< /code-block >}}
+
+{{% /tab %}}
+{{% tab "Service Access Token" %}}
+
 {{< code-block lang="json" collapsible="true" >}}
 curl -X PATCH "https://{datadog_site}/api/v2/org_connections/{connection_id}" \
   -H "Content-Type: application/json" \
@@ -100,6 +174,9 @@ curl -X PATCH "https://{datadog_site}/api/v2/org_connections/{connection_id}" \
   }'
 {{< /code-block >}}
 
+{{% /tab %}}
+{{< /tabs >}}
+
 ### Failure scenarios
 
 - The organization does not participate as a source to the connection
@@ -112,11 +189,27 @@ Deletes a connection. Perform this operation either from the source organization
 <span style="padding:3px" class="font-semibold text-api-delete bg-bg-api-delete">DELETE</span> https://{datadog_site}/api/v2/org_connections/{connection_id}
 
 ### Example
+{{< tabs >}}
+{{% tab "API key and application key" %}}
+
+{{< code-block lang="json" collapsible="true" >}}
+curl -X DELETE "https://{datadog_site}/api/v2/org_connections/{connection_id}" \
+  -H "Content-Type: application/json" \
+  -H "DD-API-KEY: <YOUR_DATADOG_API_KEY>" \
+  -H "DD-APPLICATION-KEY: <YOUR_DATADOG_APPLICATION_KEY>"
+{{< /code-block >}}
+
+{{% /tab %}}
+{{% tab "Service Access Token" %}}
+
 {{< code-block lang="json" collapsible="true" >}}
 curl -X DELETE "https://{datadog_site}/api/v2/org_connections/{connection_id}" \
   -H "Content-Type: application/json" \
   -H "Authorization: Bearer <YOUR_SAT>"
 {{< /code-block >}}
+
+{{% /tab %}}
+{{< /tabs >}}
 
 
 
