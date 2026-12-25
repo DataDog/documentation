@@ -50,7 +50,7 @@ You need the **Incident Settings Write** permission to configure statuses.
 3. On the **Information** tab, go to **Lifecycle** and click **Add Status**.
 4. Enter a **Status Name** and a **Description** that tells responders when to use it.
 5. Select a **Category** and a **Color**.
-6. (Optional) For a **Live** status, turn on **Set As Default** to use the status when declaring new incidents of this type.
+6. (Optional) For a **Live** status, turn on **Set As Declaration Status** to use the status when declaring new incidents of this type.
 7. Click **Save**. The status appears under the selected category.
 <!-- vale Datadog.words_case_insensitive = YES -->
 
@@ -62,7 +62,7 @@ To run a workflow when an incident moves to a status, configure an [incident aut
 
 Click **Reorder** to change the order of statuses within a category. If you disable a status, responders can no longer select it. Incidents already in that status keep it.
 
-You can delete a built-in or custom status if no incidents use it. To delete the default status, first set a different **Live** status as the default. Keep at least one enabled status in each of the **Live** and **Resolved** categories.
+You can delete a built-in or custom status if no incidents use it. To delete the declaration status, first set a different **Live** status as the declaration status. Keep at least one enabled status in each of the **Live** and **Resolved** categories.
 
 Before disabling or deleting a status, review any [incident automations][8] that reference it. Manually update any [notification rules][2] and [Incident Management Analytics][3] queries that reference the status.
 
