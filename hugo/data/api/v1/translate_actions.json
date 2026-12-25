@@ -848,7 +848,7 @@
     "summary": "Get the default locations"
   },
   "ListTests": {
-    "description": "Get the list of all Synthetic tests. Set `page_size` and `page_number` to request a bounded page.\nTo filter tests or retrieve monitor status, use the Search Synthetic tests with filters endpoint.\n`total` counts matches before pagination and per-test access filtering. The length of `tests` is the\nnumber of entries returned on the requested page. Access filtering can leave a page short or empty even\nwhen later pages contain tests.",
+    "description": "Get the list of all Synthetic tests. Set `page_size` and `page_number` to request a bounded page.\nTo filter tests or retrieve monitor status, use the Search Synthetic tests with filters endpoint.\n`total` counts matches before pagination and per-test access filtering. The length of `tests` is the\nnumber of entries returned on the requested page. Access filtering can leave a page short or empty even\nwhen later pages contain tests.\n\nIn paginated responses, `meta.pagination.next_number` gives the `page_number` for the next request,\nwhen available.",
     "summary": "Get the list of all Synthetic tests"
   },
   "CreateTest": {
