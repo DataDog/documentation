@@ -55,8 +55,11 @@ This table shows the mapping of concepts between Datadog CI Visibility and GitHu
 | Datadog  | GitHub Actions |
 |----------|----------------|
 | Pipeline | Workflow       |
+| Stage    | No equivalent  |
 | Job      | Job            |
 | Step     | Step           |
+
+GitHub Actions groups jobs directly under a workflow. In CI Visibility, use the job summary to inspect a workflow's execution. The stage summary is empty even if you use `needs` to set dependencies between jobs.
 
 ## Configure the Datadog integration
 
