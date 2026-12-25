@@ -3077,15 +3077,15 @@ Agentic onboarding tools for guided Datadog setup and configuration.
 
 ### `browser_onboarding`
 *Toolset: **onboarding***\
-*Permissions Required: `RUM Apps Read`*\
-Guides you through onboarding Browser RUM to Datadog.
+*Permissions Required: `RUM Apps Read` or `RUM Apps Write`*\
+Guides you through onboarding Browser RUM to Datadog. Creates a RUM application for your project if you do not have one, which requires `RUM Apps Write`.
 
 - Help me set up Browser RUM monitoring for my web application.
 
 ### `devices_onboarding`
 *Toolset: **onboarding***\
-*Permissions Required: `RUM Apps Read`*\
-Guides you through onboarding devices to Datadog monitoring.
+*Permissions Required: `RUM Apps Read` or `RUM Apps Write`*\
+Guides you through onboarding devices to Datadog monitoring. Creates a RUM application for your app if you do not have one, which requires `RUM Apps Write`.
 
 - Help me set up device monitoring in Datadog.
 
