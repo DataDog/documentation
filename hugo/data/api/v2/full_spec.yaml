@@ -130139,7 +130139,7 @@ components:
           description: Raw event data associated with the replay session.
           type: object
         track:
-          description: Replay track identifier indicating which recording track the session belongs to.
+          description: "Track the session was recorded on: `replay`, `rum`, or `prodlytics`. Sessions added without `data_source` are on `replay`."
           type: string
       type: object
     PortablePdbSourcemapAttributes:
@@ -185119,7 +185119,7 @@ components:
       description: Attributes of a viewership history session entry, capturing when it was last watched and the associated event data.
       properties:
         event_id:
-          description: Unique identifier of the RUM event associated with the watched session.
+          description: "Event ID sent when the watch was recorded. Sessions on the `replay` track are looked up by session ID, not by this event ID."
           type: string
         last_watched_at:
           description: Timestamp when the session was last watched by the user.
@@ -185131,7 +185131,7 @@ components:
           description: Raw event data associated with the replay session.
           type: object
         track:
-          description: Replay track identifier indicating which recording track the session belongs to.
+          description: "Track the session was recorded on: `replay`, `rum`, or `prodlytics`. Watches recorded without `data_source` are on `replay`."
           type: string
       required:
         - last_watched_at
@@ -185714,7 +185714,8 @@ components:
         application_id:
           $ref: "#/components/schemas/RUMApplicationID"
         data_source:
-          description: Data source type indicating the origin of the session data (e.g., rum or product_analytics).
+          default: replay
+          description: "Data source type indicating the origin of the session data. Valid values: `replay`, `rum`, or `product_analytics`. Defaults to `replay`."
           type: string
         event_id:
           description: Unique identifier of the RUM event that was watched.
@@ -290138,7 +290139,7 @@ paths:
                   value:
                     data:
                       - attributes:
-                          track: main
+                          track: replay
                         id: 00000000-0000-0000-0000-000000000001
                         type: rum_replay_session
               schema:
@@ -290199,11 +290200,11 @@ paths:
       description: Add a session to a playlist.
       operationId: AddRUMReplaySessionToPlaylist
       parameters:
-        - description: "Data source type. Valid values: 'rum' or 'product_analytics'. Defaults to 'rum'."
+        - description: "Data source type. Valid values: `replay`, `rum`, or `product_analytics`. Defaults to `replay`. When this parameter is omitted, a session without a replay returns `404`."
           in: query
           name: data_source
           schema:
-            example: rum
+            example: replay
             type: string
         - description: Server-side timestamp in milliseconds.
           in: query
@@ -290237,7 +290238,7 @@ paths:
                   value:
                     data:
                       attributes:
-                        track: main
+                        track: replay
                       id: 00000000-0000-0000-0000-000000000001
                       type: rum_replay_session
               schema:
@@ -290251,7 +290252,7 @@ paths:
                   value:
                     data:
                       attributes:
-                        track: main
+                        track: replay
                       id: 00000000-0000-0000-0000-000000000001
                       type: rum_replay_session
               schema:
