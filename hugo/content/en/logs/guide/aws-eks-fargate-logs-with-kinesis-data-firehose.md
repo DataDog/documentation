@@ -16,6 +16,8 @@ further_reading:
   text: "How to send logs to Datadog while reducing data transfer fees"
 ---
 
+<div class="alert alert-warning">Datadog recommends the steps described in the <a href="https://www.datadoghq.com/blog/eks-fargate-logs-datadog/">Send EKS Fargate logs to Datadog</a> blog post over the information on this page. This page no longer represents best practices.</div>
+
 ## Overview
 
 AWS Fargate on EKS provides a fully managed experience for running Kubernetes workloads. Amazon Data Firehose can be used with EKS's Fluent Bit log router to collect logs in Datadog. This guide provides a comparison of log forwarding through Amazon Data Firehose and CloudWatch logs, as well as a sample EKS Fargate application to send logs to Datadog through Amazon Data Firehose.
