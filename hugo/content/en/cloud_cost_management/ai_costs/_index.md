@@ -59,6 +59,10 @@ AI Costs in Cloud Cost Management gives FinOps and engineering teams a unified d
 
 ## Prerequisites
 
+{{< site-region region="gov,gov2" >}}
+<div class="alert alert-warning">On the {{< region-param key="dd_site_name" >}} site, AI providers set up through a SaaS integration (such as Anthropic and OpenAI) are supported through each provider's commercial API endpoints only. Government instances of these providers, such as Claude for Government, are not supported. AI costs from the AWS, Azure, and Google Cloud integrations are not affected.</div>
+{{< /site-region >}}
+
 To use AI Costs, you must have at least one of the following supported providers set up for [Cloud Cost Management][1]:
 
 | AI provider | Setup method |
