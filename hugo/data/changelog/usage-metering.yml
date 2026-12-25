@@ -183,3 +183,9 @@ entries:
       - UpdateQuota
       - UpdateTemporaryGrantRequest
     title: Use JSONAPIErrorResponse for 429 TooManyRequestsResponse schemas
+  - change_type: modified
+    date: '2026-12-21'
+    link: https://github.com/DataDog/documentation/pull/43282
+    operations:
+      - GetUsageSummary
+    title: Document child org usage summaries and descendant scope
