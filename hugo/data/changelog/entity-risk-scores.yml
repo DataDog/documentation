@@ -33,3 +33,10 @@ entries:
       - GetEntityRiskScore
       - ListEntityRiskScores
     title: Fix OpenAPI spec drift on ListEntityRiskScores
+  - change_type: modified
+    date: '2026-12-21'
+    link: https://github.com/DataDog/documentation/pull/43247
+    operations:
+      - GetEntityRiskScore
+      - ListEntityRiskScores
+    title: Document resourceIDs on Entity Risk Score attributes

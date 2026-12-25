@@ -151682,6 +151682,14 @@ components:
             Human-readable name of the resolved identity, when the row represents a group of entities collapsed under a single identity.
           example: "Jane Doe"
           type: string
+        resourceIDs:
+          description: >-
+            Identifiers of the cloud resources tied to the entity, collected from its security signals and from its misconfiguration and identity-risk findings. Omitted when the entity has no linked resources.
+          example: ["arn:aws:iam::123456789012:user/john.doe"]
+          items:
+            description: A cloud resource identifier.
+            type: string
+          type: array
         riskScore:
           description: Current risk score for the entity.
           example: 85
