@@ -23,7 +23,7 @@ Le double envoi peut avoir une incidence sur la facturation si vous envoyez des 
 
 Ce guide fournit des exemples de configurations d'Agent pour le double envoi de différents types de données (par exemple, APM, logs, métriques du Cluster Agent) vers plusieurs organisations et sites Datadog. Pour en savoir plus sur les sites Datadog, consultez [Débuter avec les sites Datadog][3].
 
-**Remarque** : utilisez [Observability Pipelines][1] si vous souhaitez effectuer un double envoi de logs ou répartir le trafic de logs entre différents fournisseurs de logs, stockages cloud ou fournisseurs SIEM.
+**Remarque** : utilisez [Observability Pipelines][1] si vous souhaitez effectuer un double envoi de logs ou répartir le trafic de logs entre différents fournisseurs de logs, stockages cloud ou fournisseurs SIEM.
 
 Pour obtenir la liste complète des destinations du trafic réseau, consultez [Trafic réseau][2].
 
@@ -35,7 +35,7 @@ Vous pouvez ajouter la configuration YAML à votre `datadog.yaml` ou lancer l'Ag
 
 Nécessite l'Agent version >= 6.17 ou 7.17.
 
-Dans `datadog.yaml` :
+Dans `datadog.yaml` :
 
 ```yaml
 additional_endpoints:
@@ -60,7 +60,7 @@ DD_ADDITIONAL_ENDPOINTS='{\"https://app.{{< region-param key="dd_site">}}\": [\"
 
 Nécessite l'Agent version >= 6.7.0.
 
-Dans `datadog.yaml` :
+Dans `datadog.yaml` :
 
 ```yaml
 apm_config:
@@ -87,7 +87,7 @@ DD_APM_ADDITIONAL_ENDPOINTS='{\"https://trace.agent.{{< region-param key="dd_sit
 
 Nécessite l'Agent version >= 6.7.0.
 
-Dans `datadog.yaml` :
+Dans `datadog.yaml` :
 
 ```yaml
 apm_config:
@@ -108,7 +108,7 @@ Nécessite l'Agent version >= 6.19 ou 7.19.
 DD_APM_PROFILING_ADDITIONAL_ENDPOINTS='{\"https://intake.profile.{{< region-param key="dd_site">}}/api/v2/profile\": [\"apikey2\", \"apikey3\"], \"https://intake.profile.<DD_SITE>/api/v2/profile\": [\"apikey4\"]}' # Replace <DD_SITE> with your Datadog site parameter (for example, datadoghq.eu).
 ```
 
-**Remarque :** Les chargements vers des endpoints supplémentaires pour le produit Continuous Profiler sont effectués via une livraison au mieux.
+**Remarque :** Les chargements vers des endpoints supplémentaires pour le produit Continuous Profiler sont effectués via une livraison au mieux.
 * L'endpoint principal a la priorité la plus élevée. Les chargements vers des endpoints supplémentaires ne sont traités qu'une fois que les chargements vers l'endpoint principal ont été effectués avec succès.
 * Les réponses des endpoints supplémentaires ne sont pas renvoyées vers le profileur. Toute erreur lors de la livraison vers des endpoints supplémentaires est consignée dans les logs d'erreurs de l'Agent.
 
@@ -118,7 +118,7 @@ DD_APM_PROFILING_ADDITIONAL_ENDPOINTS='{\"https://intake.profile.{{< region-para
 
 Nécessite la version de l'Agent >= 6.4.0.
 
-Dans `datadog.yaml` :
+Dans `datadog.yaml` :
 
 ```yaml
 process_config:
@@ -144,7 +144,7 @@ DD_PROCESS_ADDITIONAL_ENDPOINTS='{\"https://process.{{< region-param key="dd_sit
 Configurez l'Agent pour envoyer les métriques du Cluster Agent, telles que Kubernetes State Metrics Core, vers des endpoints supplémentaires.
 
 ### Configuration HELM {#helm-configuration}
-Dans Datadog `values.yaml` :
+Dans Datadog `values.yaml` :
 
 ```yaml
 clusterAgent:
@@ -154,7 +154,7 @@ clusterAgent:
 ```
 ### Fournisseur de métriques du Cluster Agent {#cluster-agent-metrics-provider}
 
-Pour garantir que la mise à l'échelle automatique résiste aux pannes, configurez le Cluster Agent pour exécuter vos requêtes de métriques pour le HPA sur vos multiples régions Datadog avec un double envoi de données. Configurez le manifeste du Datadog Cluster Agent avec plusieurs endpoints :
+Pour garantir que la mise à l'échelle automatique résiste aux pannes, configurez le Cluster Agent pour exécuter vos requêtes de métriques pour le HPA sur vos multiples régions Datadog avec un double envoi de données. Configurez le manifeste du Datadog Cluster Agent avec plusieurs endpoints :
 
 {{< code-block lang="yaml" filename="cluster-agent-deployment.yaml" collapsible="true" >}}
 external_metrics_provider:
@@ -170,7 +170,7 @@ external_metrics_provider:
 ## Orchestrator {#orchestrator}
 
 ### Configuration HELM {#helm-configuration-1}
-Dans Datadog `values.yaml` :
+Dans Datadog `values.yaml` :
 
 ```yaml
 agents:
@@ -205,7 +205,7 @@ DD_ORCHESTRATOR_EXPLORER_ORCHESTRATOR_ADDITIONAL_ENDPOINTS='{\"https://orchestra
 
 Nécessite l'Agent >= 6.38 ou 7.38.
 
-Dans `datadog.yaml` :
+Dans `datadog.yaml` :
 
 ```yaml
 evp_proxy_config:
@@ -226,13 +226,13 @@ DD_EVP_PROXY_CONFIG_ADDITIONAL_ENDPOINTS='{\"https://<VERSION>-app.agent.{{< reg
 
 ## Logs {#logs}
 
-Utilisez l'Agent si vous souhaitez effectuer un double envoi de logs vers plusieurs organisations Datadog. Utilisez [Observability Pipelines][2] si vous souhaitez envoyer des logs vers Datadog et des destinations externes.
+Utilisez l'Agent si vous souhaitez effectuer un double envoi de logs vers plusieurs organisations Datadog. Utilisez [Observability Pipelines][1] si vous souhaitez envoyer des logs vers Datadog et des destinations externes.
 
 TCP nécessite l'Agent version >= 6.6.<br/>
 HTTPS nécessite l'Agent version >= 6.13.
 
 ### Configuration YAML {#yaml-configuration-5}
-Dans `datadog.yaml` :
+Dans `datadog.yaml` :
 
 ```yaml
 logs_config:
@@ -261,7 +261,7 @@ DD_LOGS_CONFIG_ADDITIONAL_ENDPOINTS="[{\"api_key\": \"apiKey2\", \"Host\": \"age
 
 Nécessite l'Agent >= 6.29 ou 7.29.
 
-Dans `datadog.yaml` :
+Dans `datadog.yaml` :
 
 ```yaml
 database_monitoring:
@@ -307,7 +307,7 @@ DD_DATABASE_MONITORING_METRICS_ADDITIONAL_ENDPOINTS="[{\"api_key\": \"apiKey2\",
 
 Nécessite l'Agent >= 6.29 ou 7.29.
 
-Dans `datadog.yaml` :
+Dans `datadog.yaml` :
 
 ```yaml
 network_devices:
@@ -351,7 +351,7 @@ DD_NETWORK_DEVICES_METADATA_ADDITIONAL_ENDPOINTS="[{\"api_key\": \"apiKey2\", \"
 
 Nécessite l'Agent >= 6.55 ou 7.55.
 
-Dans `datadog.yaml` :
+Dans `datadog.yaml` :
 
 ```yaml
 network_path:
@@ -377,7 +377,7 @@ DD_NETWORK_PATH_FORWARDER_ADDITIONAL_ENDPOINTS="[{\"api_key\": \"apiKey2\", \"Ho
 
 ### Configuration YAML {#yaml-configuration-9}
 
-Dans `datadog.yaml` :
+Dans `datadog.yaml` :
 
 ```yaml
 compliance_config:
@@ -401,7 +401,7 @@ DD_COMPLIANCE_CONFIG_ENDPOINTS_ADDITIONAL_ENDPOINTS="[{\"api_key\": \"apiKey2\",
 ## Workload Protection {#workload-protection}
 
 ### Configuration YAML {#yaml-configuration-10}
-Dans `datadog.yaml` :
+Dans `datadog.yaml` :
 
 ```yaml
 runtime_security_config:
@@ -454,13 +454,13 @@ et ajoutez les paramètres pertinents à `customAgentConfig`.
         is_reliable: true
 ```
 
-Pour éviter d'exposer votre ou vos clés d'API en texte clair dans le `ConfigMap`, vous pouvez également utiliser la configuration par variable d'environnement et référencer un secret Kubernetes. Voici un exemple pour envoyer des métriques vers une région supplémentaire :
+Pour éviter d'exposer votre ou vos clés d'API en texte clair dans le `ConfigMap`, vous pouvez également utiliser la configuration par variable d'environnement et référencer un secret Kubernetes. Voici un exemple pour envoyer des métriques vers une région supplémentaire :
 
-1. Créez un secret Kubernetes avec la valeur de configuration de votre variable d'environnement à partir de ce guide :
+1. Créez un secret Kubernetes avec la valeur de configuration de votre variable d'environnement à partir de ce guide :
     ```bash
     kubectl create -n <DATADOG AGENT NAMESPACE> secret generic dual-shipping --from-literal metrics='{"https://app.<DD_SITE>": ["apikey4"]}' # Replace <DD_SITE> with your Datadog site parameter (for example, datadoghq.eu).
     ```
-2. Utilisez les [paramètres du chart Helm][2] `datadog.env` ou `datadog.envFrom` pour référencer ce secret dans votre configuration :
+2. Utilisez les [paramètres du chart Helm][2] `datadog.env` ou `datadog.envFrom` pour référencer ce secret dans votre configuration :
     ```yaml
     datadog:
       [...]
@@ -508,13 +508,13 @@ spec:
                 is_reliable: true
 ```
 
-Pour éviter d'exposer votre ou vos clés d'API en texte clair dans le `ConfigMap`, vous pouvez également utiliser la configuration par variable d'environnement et référencer un secret Kubernetes. Voici un exemple pour envoyer des métriques vers une région supplémentaire :
+Pour éviter d'exposer votre ou vos clés d'API en texte clair dans le `ConfigMap`, vous pouvez également utiliser la configuration par variable d'environnement et référencer un secret Kubernetes. Voici un exemple pour envoyer des métriques vers une région supplémentaire :
 
-1. Créez un secret Kubernetes avec la valeur de configuration de votre variable d'environnement à partir de ce guide :
+1. Créez un secret Kubernetes avec la valeur de configuration de votre variable d'environnement à partir de ce guide :
     ```bash
     kubectl create -n <DATADOG AGENT NAMESPACE> secret generic dual-shipping --from-literal metrics='{"https://app.<DD_SITE>": ["apikey4"]}'  # Replace <DD_SITE> with your Datadog site parameter (for example, datadoghq.eu).
     ```
-2. Utilisez le paramètre `[key].env` pour référencer ce secret dans votre configuration :
+2. Utilisez le paramètre `[key].env` pour référencer ce secret dans votre configuration :
     ```yaml
     apiVersion: datadoghq.com/v2alpha1
     kind: DatadogAgent

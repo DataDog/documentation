@@ -6,17 +6,11 @@ aliases:
 - /ko/security/application_security/threats/inapp_waf_rules
 title: 인앱 WAF 규칙
 ---
-{{< site-region region="gov" >}}
-<div class="alert alert-info">
-App and API Protection은 정부 기관용 Datadog 사이트 US1-FED에서 미리 보기로 제공되고 있습니다.
-</div>
-{{< /site-region >}}
-
 ## 개요 {#overview}
 
 App and API Protection(AAP)을 활성화하면 Datadog SDK가 모든 웹 서비스 및 API 요청의 의심스러운 보안 활동을 능동적으로 모니터링합니다.
 
-_인앱 WAF 규칙_은 라이브러리가 무엇을 의심스러운 것으로 간주할지 정의하기 위해 들어오는 요청에 대한 조건을 지정합니다. Datadog SDK에는 수백 개의 기본 AAP 인앱 WAF 규칙이 포함되어 있으며, 이는 트레이스 탐색기 및 기본 신호 규칙에 보안 트레이스를 표시하는 데 사용됩니다.
+_인앱 WAF 규칙_은 라이브러리가 무엇을 의심스러운 것으로 간주할지 정의하기 위해 들어오는 요청에 대한 조건을 지정합니다. Datadog SDK에는 수백 개의 기본 AAP 인앱 WAF 규칙이 포함되어 있으며, 이는 Trace Explorer 및 기본 신호 규칙에 보안 트레이스를 표시하는 데 사용됩니다.
 
 SDK를 업그레이드하지 않고도 인앱 WAF 규칙에 추가할 수 있습니다.
 
@@ -57,7 +51,7 @@ SDK를 업그레이드하지 않고도 인앱 WAF 규칙에 추가할 수 있습
 
 ## 제안된 규칙 {#suggested-rules}
 
-Datadog의 App and API Protection[제안된 규칙][5] 기능은 애플리케이션 트래픽을 자동으로 분석하고 로그인 및 API 흐름을 모니터링하고 보호하는 데 도움이 되는 규칙을 제안합니다. 규칙은 `users.login.success` 또는 `users.login.failure`과 같은 일반적인 인증 패턴을 중심으로 사전 구축되어 있으며, 이는 의심스러운 로그인 동작을 감지하는 데 가장 중요한 신호입니다.
+Datadog의 App and API Protection[제안된 규칙][5] 기능은 애플리케이션 트래픽을 자동으로 분석하고 로그인 및 API 흐름을 모니터링하고 보호하는 데 도움이 되는 규칙을 제안합니다. 규칙은 `users.login.success` 또는 `users.login.failure`와 같은 일반적인 인증 패턴을 중심으로 사전 구축되어 있으며, 이는 의심스러운 로그인 동작을 감지하는 데 가장 중요한 신호입니다.
 
 제안된 규칙의 이점은 다음과 같습니다.
 
@@ -77,13 +71,13 @@ Datadog의 App and API Protection[제안된 규칙][5] 기능은 애플리케이
 제안된 규칙을 사용하려면 다음 중 하나를 수행하세요.
 - 제안된 규칙에서 사용자 지정 규칙 생성:
   1. [제안된 규칙][5]에서 하나 이상의 규칙을 선택하고 {{< ui >}}Create Selected Suggested Rules{{< /ui >}}를 클릭합니다.
-  2. {{< ui >}}Create suggested custom In-App WAF rules{{< /ui >}}에서 {{< ui >}}Create rules{{< /ui >}}을 클릭합니다. 이렇게 하면 선택한 규칙의 보안 활동을 모니터링하는 사용자 지정 인앱 WAF 규칙이 생성됩니다.
+  2. {{< ui >}}Create suggested custom In-App WAF rules{{< /ui >}}에서 {{< ui >}}Create rules{{< /ui >}}를 클릭합니다. 이렇게 하면 선택한 규칙의 보안 활동을 모니터링하는 사용자 지정 인앱 WAF 규칙이 생성됩니다.
 - 제안된 규칙을 수정하여 사용자 지정 규칙 생성:
-  1. [제안된 규칙][5]에서 사용하려는 규칙을 확인하고 {{< ui >}}View suggested rule{{< /ui >}}를 클릭합니다.
+  1. [제안된 규칙][5]에서 사용하려는 규칙을 확인하고 {{< ui >}}View suggested rule{{< /ui >}}을 클릭합니다.
   2. {{< ui >}}Add a new Business Logic{{< /ui >}}에서 필요에 따라 규칙을 편집합니다.
   3.  {{< ui >}}Continue in In-App WAF{{< /ui >}}를 클릭합니다.
   4. {{< ui >}}Define your custom rule{{< /ui >}}에서 추가 변경 사항을 적용합니다.
-  5.  {{< ui >}}Save Rule{{< /ui >}}를 클릭합니다.
+  5.  {{< ui >}}Save Rule{{< /ui >}}을 클릭합니다.
 
 
 ## AAP 인앱 WAF 규칙 구성 {#configure-an-aap-in-app-waf-rule}
@@ -144,7 +138,7 @@ Datadog의 App and API Protection[제안된 규칙][5] 기능은 애플리케이
 
 ## 다음 단계 {#what-to-do-next}
 
-다음으로, 생성한 인앱 WAF 규칙에 의해 정의된 보안 추적을 기반으로 [보안 신호를 생성하도록 탐지 규칙을 구성][1]합니다. 제공된 기본 제공 AAP 탐지 규칙을 수정하거나 새로 만들 수 있습니다.
+다음으로, 생성한 인앱 WAF 규칙에 의해 정의된 보안 트레이스를 기반으로 [보안 신호를 생성하도록 탐지 규칙을 구성][1]합니다. 제공된 기본 제공 AAP 탐지 규칙을 수정하거나 새로 만들 수 있습니다.
 
 [1]: /ko/security/application_security/threat_protection/policies/custom_rules/
 [2]: https://app.datadoghq.com/security/appsec/in-app-waf

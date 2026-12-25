@@ -6,7 +6,7 @@ further_reading:
   text: 기본 SQL Server 통합
 - link: /database_monitoring/troubleshooting/?tab=sqlserver
   tag: 설명서
-  text: 일반적인 문제 해결
+  text: 일반적인 이슈 해결
 - link: /database_monitoring/guide/sql_deadlock/
   tag: 설명서
   text: Deadlock Monitoring 구성
@@ -16,6 +16,9 @@ further_reading:
 - link: /database_monitoring/guide/parameterized_queries/
   tag: 설명서
   text: SQL 쿼리 파라미터 값 캡처
+- link: /database_monitoring/guide/sql_real_execution_plans/
+  tag: 설명서
+  text: 실제 실행 계획 수집
 - link: https://www.datadoghq.com/blog/migrate-sql-workloads-to-azure-with-datadog/
   tag: 블로그
   text: Datadog을 사용해 SQL 워크로드의 Azure 마이그레이션 전략 수립
@@ -31,7 +34,7 @@ Database Monitoring은 쿼리 메트릭, 쿼리 샘플, 실행 계획, 데이터
 1. [Agent에 액세스 권한 부여](#grant-the-agent-access)
 1. [Agent 설치](#install-the-agent)
 
-## 시작 전 참고 사항 {#before-you-begin}
+## 시작하기 전에 {#before-you-begin}
 
 지원되는 SQL Server 버전
 : 2012, 2014, 2016, 2017, 2019, 2022, 2025(Agent 7.79+ 필요)
@@ -88,7 +91,7 @@ CREATE USER datadog FOR LOGIN datadog;
 
 ## Agent 설치 {#install-the-agent}
 
-에이전트를 SQL Server 호스트에 직접 설치하는 것이 좋습니다. 그렇게 해야 에이전트가 SQL Server에 국한한 텔레메트리 외에 다양한 시스템 텔레메트리(CPU, 메모리, 디스크, 네트워크)도 수집할 수 있습니다.
+Agent를 SQL Server 호스트에 직접 설치하는 것이 좋습니다. 그렇게 해야 Agent가 SQL Server에 국한한 텔레메트리 외에 다양한 시스템 텔레메트리(CPU, 메모리, 디스크, 네트워크)도 수집할 수 있습니다.
 
 {{< tabs >}}
 {{% tab "Windows 호스트" %}}

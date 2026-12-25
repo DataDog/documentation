@@ -86,7 +86,7 @@ La requête renvoie une série de points, mais une valeur unique est nécessaire
 | Option                  | Description                                            |
 |-------------------------|--------------------------------------------------------|
 | {{< ui >}}average{{< /ui >}}         | La série est moyennée pour produire une valeur unique qui est comparée au seuil. Elle ajoute la fonction `avg()` à votre requête de monitor. |
-| {{< ui >}}max{{< /ui >}} | Si une seule valeur dans la série générée dépasse le seuil, alors une alerte est déclenchée. Elle ajoute la fonction `max()` à votre requête de moniteur.* |
+| {{< ui >}}max{{< /ui >}} | Si une seule valeur dans la série générée dépasse le seuil, alors une alerte est déclenchée. Elle ajoute la fonction `max()` à votre requête de monitor.* |
 | {{< ui >}}min{{< /ui >}}  | Si tous les points de la fenêtre d'évaluation de votre requête dépassent le seuil, alors une alerte est déclenchée. Elle ajoute la fonction `min()` à votre requête de monitor.* |
 | {{< ui >}}sum{{< /ui >}} | Si la somme de chaque point de la série dépasse le seuil, alors une alerte est déclenchée. Elle ajoute la fonction `sum()` à votre requête de monitor. |
 
@@ -139,7 +139,9 @@ Pour plus d'informations, consultez le guide sur la manière de [personnaliser l
 
 ### Seuils {#thresholds}
 
-Utilisez des seuils pour définir une valeur numérique permettant de déclencher une alerte. Selon la métrique choisie, l'éditeur affiche l'unité utilisée (`byte`, `kibibyte`, `gibibyte`, etc.).
+Utilisez des seuils pour définir quand un monitor déclenche une alerte. Un seuil statique compare la valeur évaluée à un nombre fixe. Les monitors de métriques prennent également en charge les seuils relatifs, qui s'adaptent à une référence historique. Consultez la section [Seuils relatifs](#relative-thresholds). Selon la métrique choisie, l'éditeur affiche l'unité utilisée (`byte`, `kibibyte`, `gibibyte`).
+
+#### Seuils statiques {#static-thresholds}
 
 Datadog propose deux types de notifications (alerte et avertissement). Les monitors se rétablissent automatiquement en fonction du seuil d'alerte ou d'avertissement, mais des conditions supplémentaires peuvent être spécifiées. Pour plus d'informations sur les seuils de rétablissement, consultez [Qu'est-ce que les seuils de rétablissement ?][5]. Par exemple, si un monitor envoie une alerte lorsque la métrique est supérieure à `3` et qu'aucun seuil de rétablissement n'est spécifié, le monitor se rétablit une fois que la valeur de la métrique repasse en dessous de `3`.
 
@@ -156,6 +158,27 @@ Lorsque vous modifiez un seuil, l'aperçu du graphique dans l'éditeur affiche u
 
 **Remarque** : Lors de la saisie de valeurs décimales pour les seuils, si votre valeur est `<1`, ajoutez un `0` au début du nombre. Par exemple, utilisez `0.5`, pas `.5`.
 
+#### Seuils relatifs {#relative-thresholds}
+
+{{< callout url="#" btn_hidden="true" header="Preview" >}}
+Les seuils relatifs sont disponibles en Preview pour les monitors de métriques.
+{{< /callout >}}
+
+Un seuil relatif utilise les données historiques de la même requête de monitor comme référence. Datadog applique un multiplicateur à la référence agrégée pour calculer le seuil. Pour les monitors regroupés par tags, chaque groupe possède sa propre référence et son propre seuil.
+
+Pour configurer un seuil relatif dans **Set alert conditions** :
+
+1. Sélectionnez un seuil relatif. Un multiplicateur supérieur à un détecte les augmentations. Un multiplicateur inférieur à un détecte les baisses.
+2. Sélectionnez une agrégation historique et une fenêtre de rétrospection allant de 1 semaine à 6 mois. La fenêtre historique doit être au moins aussi longue que la fenêtre d'évaluation du monitor.
+3. Définissez le multiplicateur et, éventuellement, un seuil de rétablissement critique. Par exemple, déclenchez une alerte au-dessus de `1.5x` la moyenne historique et revenez à l'état normal à `1.2x` cette moyenne ou en dessous.
+
+Les agrégations d'évaluation et historiques peuvent différer, y compris les agrégations de centile et de moyenne pour les métriques de distribution. Avec une variable de métrique `p95:`, `.rollup("percentile")` calcule le p95 sur les données de distribution de la fenêtre, tandis que `.rollup("avg")` calcule la moyenne des valeurs de la série temporelle du p95. Consultez [Requêtes de centile dans le guide des seuils relatifs][8] pour des exemples.
+
+Les seuils historiques sont recalculés quotidiennement à minuit UTC et restent constants entre les mises à jour. La fréquence d'évaluation du monitor continue de contrôler la fréquence à laquelle Datadog compare les valeurs actuelles à ces seuils.
+
+Les seuils relatifs prennent en charge les requêtes de seuil critique et les requêtes de seuil de rétablissement critique. Les seuils d'avertissement relatifs ne sont pas pris en charge en Preview, et les seuils statiques et relatifs ne peuvent pas être combinés dans le même monitor.
+
+Pour des exemples de configuration, la syntaxe des requêtes et les limitations, consultez le [guide des seuils relatifs][7].
 
 [1]: /fr/monitors/guide/monitor_aggregators/
 [2]: /fr/monitors/guide/as-count-in-monitor-evaluations/
@@ -163,6 +186,8 @@ Lorsque vous modifiez un seuil, l'aperçu du graphique dans l'éditeur affiche u
 [4]: /fr/monitors/guide/custom_schedules
 [5]: /fr/monitors/guide/recovery-thresholds/
 [6]: /fr/monitors/types/log/
+[7]: /fr/monitors/guide/relative-thresholds/
+[8]: /fr/monitors/guide/relative-thresholds/#percentile-queries
 {{% /tab %}}
 {{% tab "Vérifier l'alerte" %}}
 
@@ -253,7 +278,7 @@ Voici quelques cas d'utilisation pour définir une durée de rétention de group
 - Lorsque vous souhaitez supprimer le groupe immédiatement ou peu de temps après l'arrêt de la transmission des données
 - Lorsque vous souhaitez conserver le groupe dans le statut pendant la durée habituelle de votre dépannage
 
-**Remarque** : L'option de durée de rétention de groupe personnalisée nécessite un monitor multi-alertes qui prend en charge l'option [`On missing data`][4]. Ces types de moniteurs sont les moniteurs Agent Observability, APM Trace Analytics, Audit Logs, CI Pipelines, DBM, Error Tracking, Événements, Live Process, Logs, Metric, Network, NDM, Process Check, RUM et Service Check.
+**Remarque** : L'option de durée de rétention de groupe personnalisée nécessite un monitor multi-alertes qui prend en charge l'option [`On missing data`][4]. Ces types de monitors sont les monitors Agent Observability, APM Trace Analytics, Audit Logs, CI Pipelines, DBM, Error Tracking, Événements, Live Process, Logs, Metric, Network, NDM, Process Check, RUM et Service Check.
 
 #### Délai de nouveau groupe {#new-group-delay}
 

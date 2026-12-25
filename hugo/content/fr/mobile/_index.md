@@ -41,7 +41,12 @@ Téléchargez l'application depuis l'[App Store Apple][1] pour votre appareil iO
 
 ### Connexion {#logging-in}
 
-Vous pouvez vous connecter à l'aide de l'authentification standard, de l'authentification Google ou du protocole [SAML][3], que ce soit sur le site américain ou sur le site européen.
+Les méthodes de connexion disponibles dépendent de votre site Datadog :
+
+| Site Datadog | Méthodes de connexion | Options SAML supplémentaires |
+| --- | --- | --- |
+| Sites commerciaux | Authentification standard, authentification Google ou [SAML][3] | Code QR ou [saisie manuelle](#manual-entry) |
+| US1-FED et US2-FED | Authentification standard ou [SAML][3] | [Saisie manuelle](#manual-entry) |
 
 #### Activation de SAML {#enabling-saml}
 
@@ -54,7 +59,7 @@ La connexion SAML nécessite que vous configuriez et authentifiiez votre fournis
 5. Depuis votre appareil mobile, ouvrez l'e-mail et cliquez sur le lien indiqué via votre navigateur par défaut.
 6. Saisissez les identifiants SAML de votre organisation pour être redirigé vers une session authentifiée de l'application mobile Datadog.
 
-Si vous le souhaitez, vous pouvez également vous authentifier à l'aide d'un code QR ou d'une saisie manuelle, tel que décrit ci-dessous.
+<div class="d-none site-region-container" data-region="us,us3,us5,eu,ap1,ap2,uk1">
 
 ##### Code QR {#qr-code}
 
@@ -62,6 +67,8 @@ Si vous le souhaitez, vous pouvez également vous authentifier à l'aide d'un co
 2. Utilisez l'application appareil photo par défaut de votre téléphone pour scanner le code QR, puis appuyez sur le lien suggéré pour ouvrir l'application Datadog. Vous serez automatiquement connecté.
 
 **Remarque** : Si vous cliquez sur le bouton {{< ui >}}Log in to Mobile App{{< /ui >}} d'une organisation sur laquelle vous n'êtes pas actuellement connecté, l'UUID de l'organisation est automatiquement inséré dans l'écran de connexion. Vous devez toujours fournir une authentification en utilisant votre méthode standard.
+
+</div>
 
 ##### Saisie manuelle {#manual-entry}
 
@@ -104,7 +111,7 @@ Pour vous déconnecter, accédez à la page {{< ui >}}Settings{{< /ui >}} sur l'
 
 La page On-Call offre une vue complète des quarts de travail, des plannings, des pages et des politiques d'escalade. Vous pouvez filtrer les informations par utilisateur, équipe, urgence, statut ou date pour trouver rapidement les détails pertinents. Appuyez sur {{< ui >}}Escalate{{< /ui >}} pour confirmer l'escalade au niveau de la politique suivant. Appuyez sur {{< ui >}}Declare Incident{{< /ui >}} pour saisir un titre et fournir les attributs d'incident pertinents.
 
-Vous pouvez envoyer une page à une personne ou à une équipe, et également remplacer un quart de travail existant en appuyant sur celui que vous souhaitez annuler. Vous pouvez consulter les enquêtes du monitor Bits Investigation pour obtenir les premières constatations et conclusions. Pour plus d'informations, consultez [Datadog On-Call][20].
+Vous pouvez envoyer une page à une personne ou à une équipe, et également remplacer un quart de travail existant en appuyant sur celui que vous souhaitez annuler. Pour plus d'informations, consultez [Datadog On-Call][20].
 
 Pour configurer les notifications On-Call sur votre appareil mobile, consultez le guide [Configurer votre appareil mobile pour Datadog On-Call][21].
 
@@ -278,6 +285,10 @@ Sur la page Services, vous pouvez afficher, rechercher et filtrer tous les servi
 
 ## Bits AI {#bits-ai}
 
+{{< site-region region="gov,gov2" >}}
+<div class="alert alert-danger">Bits AI n'est pas pris en charge pour le <a href="/getting_started/site">site Datadog</a> sélectionné ({{< region-param key="dd_site_name" >}}).</div>
+{{< /site-region >}}
+
 {{< tabs >}}
 {{% tab "iOS" %}}
 
@@ -294,6 +305,11 @@ Sur la page Services, vous pouvez afficher, rechercher et filtrer tous les servi
 Sur la page d'accueil de Bits AI, vous pouvez poser des questions sur votre système ou un incident actif par commande vocale ou par texte. Bits Chat dispose d'un contexte sur la documentation publique, la télémétrie et la propriété de Datadog. Pour plus d'informations, consultez [Bits Chat][27].
 
 ### Bits Investigation {#bits-investigation}
+
+{{< site-region region="gov,gov2" >}}
+<div class="alert alert-danger">Bits Investigation n'est pas pris en charge pour le <a href="/getting_started/site">site Datadog</a> sélectionné ({{< region-param key="dd_site_name" >}}).</div>
+{{< /site-region >}}
+
 {{< tabs >}}
 {{% tab "iOS" %}}
 
@@ -311,11 +327,15 @@ Lorsqu'elle est activée, Bits Investigation lance des investigations directemen
 
 ### Bits Code {#bits-code}
 
-Démarrez et surveillez des sessions [Bits Code][30] depuis votre appareil mobile. Suivez la progression d'une session, repérez les moments où Bits Code a besoin de votre intervention et agissez sans retourner à votre ordinateur.
+{{< site-region region="gov,gov2" >}}
+<div class="alert alert-danger">Bits Code n'est pas pris en charge pour le <a href="/getting_started/site">site Datadog</a> sélectionné ({{< region-param key="dd_site_name" >}}).</div>
+{{< /site-region >}}
+
+Démarrez et surveillez des sessions [Bits Code][30] depuis votre appareil mobile. Suivez la progression d'une session, voyez quand Bits Code a besoin de votre intervention et agissez sans avoir à retourner à votre ordinateur.
 
 <div class="alert alert-warning">Bits Code est disponible uniquement dans l'application iOS. Il n'est pas encore disponible sur Android.</div>
 
-{{< img src="mobile/ios_bits_code.png" style="width:100%; background:none; border:none; box-shadow:none;" alt="Une session Bits Code dans l'application mobile Datadog pour iOS, montrant un résumé de la correction et le diff du code côte à côte">}}
+{{< img src="mobile/ios_bits_code.png" style="width:100%; background:none; border:none; box-shadow:none;" alt="Une session Bits Code dans l'application mobile Datadog pour iOS, affichant un résumé du correctif et le diff du code côte à côte">}}
 
 ## Foire aux questions {#frequently-asked-question}
 ### Comment rester connecté à l'application mobile ? {#how-do-i-remain-logged-into-the-mobile-app}
