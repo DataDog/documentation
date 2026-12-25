@@ -72,6 +72,10 @@ After you select the Socket source in the pipeline UI:
 
 {{% observability_pipelines/tls_settings_mtls %}}
 
+## Prevent dropped logs in UDP mode
+
+{{% observability_pipelines/udp_receive_buffer %}}
+
 ## UNIX domain sockets
 
 The Socket source only supports receiving logs over TCP or UDP. If your application writes to a UNIX domain socket, use `socat` to bridge it to a TCP or UDP socket to send logs to the Worker.
