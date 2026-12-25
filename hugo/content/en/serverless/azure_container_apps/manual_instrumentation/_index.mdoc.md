@@ -46,6 +46,7 @@ further_reading:
 | Cost overhead | Less than sidecar (no extra container). | Extra vCPU/memory. Overallocating the sidecar wastes resources; underallocating leads to premature scaling. |
 | Logging | Direct stdout/stderr access. | Requires a shared volume and log library routing to a log file. Uncaught errors require extra handling, since they are not automatically handled by your logging library. |
 | Failure isolation | In rare cases, Datadog Agent bugs can affect your app. | Datadog Agent faults are isolated. |
+| Enhanced CPU metrics | `azure.app_containerapps.enhanced.cpu.usage` and `azure.app_containerapps.enhanced.cpu.limit` report your app container's CPU usage and allocation. Usage includes the Datadog Agent, which runs in the same container. | `azure.app_containerapps.enhanced.cpu.usage` and `azure.app_containerapps.enhanced.cpu.limit` report the CPU usage and allocation of the Datadog Agent sidecar container only, not your app container. To monitor your app container's CPU, use the metrics collected by the [Azure integration](/integrations/azure-container-apps/#metrics). |
 | Best for | Simpler setup, lower cost, and direct log piping. | Multiple containers per service, Agent isolation, and performance-sensitive workloads. |
 
 {% /collapse-content %}
