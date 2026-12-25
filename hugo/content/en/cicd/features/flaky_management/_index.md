@@ -16,6 +16,9 @@ further_reading:
 - link: "https://www.datadoghq.com/knowledge-center/flaky-tests/"
   tag: "Knowledge Center"
   text: "Flaky Tests Overview"
+- link: "https://www.datadoghq.com/blog/frontend-testing-intro/"
+  tag: "Blog"
+  text: "Frontend testing for backend developers"
 ---
 
 ## Overview

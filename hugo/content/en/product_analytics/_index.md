@@ -35,6 +35,9 @@ further_reading:
 - link: "https://www.datadoghq.com/blog/datadog-product-analytics/"
   tag: "Blog"
   text: "Make data-driven design decisions with Product Analytics"
+- link: "https://www.datadoghq.com/blog/agentic-tracking-plans-product-analytics/"
+  tag: "Blog"
+  text: "Ship features faster with full product telemetry using Agentic Tracking Plans"
 ---
 
 {{< learning-center-callout header="Try Getting Started with Product Analytics in the Learning Center" btn_title="Enroll Now" btn_url="https://learn.datadoghq.com/courses/getting-started-product-analytics">}}

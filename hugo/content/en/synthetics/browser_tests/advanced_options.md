@@ -5,12 +5,15 @@ aliases:
   - /synthetics/guide/browser-tests-switch-tabs/
   - /synthetics/guide/browser-test-self-maintenance/
 further_reading:
-- link: "https://www.datadoghq.com/blog/browser-tests/"
-  tag: "Blog"
-  text: "User experience monitoring with Synthetic browser tests"
 - link: "/synthetics/browser_tests/test_steps/"
   tag: "Documentation"
   text: "Learn more about Browser Test Steps"
+- link: "https://www.datadoghq.com/blog/browser-tests/"
+  tag: "Blog"
+  text: "User experience monitoring with Synthetic browser tests"
+- link: "https://www.datadoghq.com/blog/frontend-testing-intro/"
+  tag: "Blog"
+  text: "Frontend testing for backend developers"
 ---
 
 ## Overview

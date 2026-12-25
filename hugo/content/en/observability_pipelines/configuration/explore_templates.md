@@ -9,6 +9,9 @@ further_reading:
 - link: "https://learn.datadoghq.com/courses/course-getting-started-observability-pipelines"
   tag: "Learning Center"
   text: "Getting Started with Observability Pipelines"
+- link: "https://www.datadoghq.com/blog/observability-pipelines-crowdstrike-fdr/"
+  tag: "Blog"
+  text: "Route relevant CrowdStrike FDR data to your SIEM with Datadog Observability Pipelines"
 
 ---
 

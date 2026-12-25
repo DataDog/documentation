@@ -5,6 +5,9 @@ further_reading:
     - link: '/tracing/troubleshooting'
       tag: 'Documentation'
       text: 'APM Troubleshooting'
+    - link: "https://www.datadoghq.com/blog/continuous-profiler-reliability-testing/"
+      tag: "Blog"
+      text: "How we make Continuous Profiler reliable in production"
 aliases:
   - /tracing/profiler/profiler_troubleshooting/
 ---
@@ -18,3 +21,7 @@ aliases:
   {{< image-card href="ruby/" src="integrations_logos/ruby.png" alt="Ruby" >}}
   {{< image-card href="dotnet/" src="integrations_logos/dotnet_text.png" alt=".NET" >}}
 {{< /card-grid >}}
+
+## Further reading
+
+{{< partial name="whats-next/whats-next.html" >}}

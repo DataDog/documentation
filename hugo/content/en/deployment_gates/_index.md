@@ -7,9 +7,6 @@ further_reading:
 - link: "/deployment_gates/setup"
   tag: "Documentation"
   text: "Set up Deployment Gates"
-- link: "https://www.datadoghq.com/blog/deployment-gates/"
-  tag: "Blog"
-  text: "Catch incidents and pause faulty deployments automatically with Deployment Gates"
 - link: "continuous_delivery"
   tag: "Documentation"
   text: "Learn about Continuous Delivery Visibility"
@@ -18,7 +15,13 @@ further_reading:
   text: "Learn how to set up CD Visibility"
 - link: "https://www.datadoghq.com/blog/deployment-gates/"
   tag: "Blog"
+  text: "Catch incidents and pause faulty deployments automatically with Deployment Gates"
+- link: "https://www.datadoghq.com/blog/deployment-gates/"
+  tag: "Blog"
   text: "Catch incidents and pause faulty deployments automatically with Datadog Deployment Gates"
+- link: "https://www.datadoghq.com/blog/engineering/measuring-agent-experience/"
+  tag: "Blog"
+  text: "How we measured whether our CI/CD tooling was ready for AI agents"
 algolia:
   tags: ["cd gates"]
 ---

@@ -11,6 +11,9 @@ further_reading:
   - link: "https://www.datadoghq.com/blog/detect-inefficient-index-scans-with-dbm/"
     tag: "Blog"
     text: "Not all index scans are equal: How we cut query latency by over 99%"
+  - link: "https://www.datadoghq.com/blog/dbm-recommendations-sql-server-cpu/"
+    tag: "Blog"
+    text: "How Datadog Database Monitoring helps fix SQL Server CPU bottlenecks"
 ---
 
 Database Monitoring (DBM) Recommendations draw attention to potential optimizations and problematic areas across your database fleet.

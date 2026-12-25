@@ -3,15 +3,18 @@ title: Infrastructure
 aliases:
   - /graphing/infrastructure/
 further_reading:
-  - link: "https://app.datadoghq.com/release-notes?category=Infrastructure%20Monitoring"
-    tag: "Release Notes"
-    text: "Check out the latest Datadog Infrastructure Monitoring releases! (App login required)."
-  - link: 'https://dtdg.co/fe'
-    tag: 'Foundation Enablement'
-    text: 'Join an interactive session to power up your Infrastructure monitoring'
   - link: "https://learn.datadoghq.com/courses/getting-started-infra-cnm"
     tag: "Learning Center"
     text: "Getting Started with Infrastructure and Cloud Network Monitoring (CNM)"
+  - link: 'https://dtdg.co/fe'
+    tag: 'Foundation Enablement'
+    text: 'Join an interactive session to power up your Infrastructure monitoring'
+  - link: "https://www.datadoghq.com/blog/sca-impacted-infrastructure/"
+    tag: "Blog"
+    text: "Prioritize library vulnerabilities with runtime context in Datadog SCA"
+  - link: "https://app.datadoghq.com/release-notes?category=Infrastructure%20Monitoring"
+    tag: "Release Notes"
+    text: "Check out the latest Datadog Infrastructure Monitoring releases! (App login required)."
 cascade:
 - _target:
     path: /infrastructure/resource_catalog/aws_iam_user

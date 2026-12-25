@@ -41,6 +41,12 @@ further_reading:
 - link: "https://www.datadoghq.com/blog/datadog-database-research/"
   tag: "Blog"
   text: "How microservice architectures have shaped the usage of database technologies"
+- link: "https://www.datadoghq.com/blog/dbm-recommendations-sql-server-cpu/"
+  tag: "Blog"
+  text: "How Datadog Database Monitoring helps fix SQL Server CPU bottlenecks"
+- link: "https://www.datadoghq.com/blog/dbm-optimizing-costly-postgres-queries/"
+  tag: "Blog"
+  text: "Optimizing Postgres at Datadog: Rooting out costly queries with Database Monitoring"
 algolia:
   tags: ['database monitoring', 'dbm']
 cascade:

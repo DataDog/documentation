@@ -14,6 +14,9 @@ further_reading:
 - link: "/opentelemetry/"
   tag: "Documentation"
   text: "OpenTelemetry in Datadog"
+- link: "https://www.datadoghq.com/blog/datadog-byoc-for-apm/"
+  tag: "Blog"
+  text: "Process and store traces in your cloud account with Datadog BYOC for APM"
 ---
 
 {{< callout url="#" btn_hidden="true" header="BYOC for APM is in Preview" >}}
