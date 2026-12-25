@@ -45,6 +45,7 @@ regions:
       aws_private_link_remote_config_service_name: com.amazonaws.vpce.us-east-1.vpce-svc-01f21309e507e3b1d
       aws_private_link_traces_service_name: com.amazonaws.vpce.us-east-1.vpce-svc-0355bb1880dfa09c2
       aws_region: us-east-1
+      browser_rum_cdn_path: us1/v7/datadog-rum.js
       browser_sdk_endpoint_domain: browser-intake-datadoghq.com
       containers_endpoint: orchestrator.datadoghq.com
       containers_endpoint_private_link: orchestrator.datadoghq.com
@@ -137,6 +138,7 @@ regions:
       aws_private_link_remote_config_service_name: The private link service for US3 is not supported.
       aws_private_link_traces_service_name: The private link service for US3 is not supported.
       aws_region: N/A
+      browser_rum_cdn_path: us3/v7/datadog-rum.js
       browser_sdk_endpoint_domain: browser-intake-us3-datadoghq.com
       containers_endpoint: orchestrator.us3.datadoghq.com
       containers_endpoint_private_link: orchestrator.us3.datadoghq.com
@@ -229,6 +231,7 @@ regions:
       aws_private_link_remote_config_service_name: The private link service for US5 is not supported.
       aws_private_link_traces_service_name: The private link service for US5 is not supported.
       aws_region: N/A
+      browser_rum_cdn_path: us5/v7/datadog-rum.js
       browser_sdk_endpoint_domain: browser-intake-us5-datadoghq.com
       containers_endpoint: orchestrator.us5.datadoghq.com
       containers_endpoint_private_link: orchestrator.us5.datadoghq.com
@@ -321,6 +324,7 @@ regions:
       aws_private_link_remote_config_service_name: The private link service for EU is not supported.
       aws_private_link_traces_service_name: The private link service for EU is not supported.
       aws_region: N/A
+      browser_rum_cdn_path: eu1/v7/datadog-rum.js
       browser_sdk_endpoint_domain: browser-intake-datadoghq.eu
       containers_endpoint: orchestrator.datadoghq.eu
       containers_endpoint_private_link: orchestrator.datadoghq.eu
@@ -413,6 +417,7 @@ regions:
       aws_private_link_remote_config_service_name: com.amazonaws.vpce.ap-northeast-1.vpce-svc-00b64297ce9465d1e
       aws_private_link_traces_service_name: com.amazonaws.vpce.ap-northeast-1.vpce-svc-0126c3bb53b5655bb
       aws_region: ap-northeast-1
+      browser_rum_cdn_path: ap1/v7/datadog-rum.js
       browser_sdk_endpoint_domain: browser-intake-ap1-datadoghq.com
       containers_endpoint: orchestrator.ap1.datadoghq.com
       containers_endpoint_private_link: linen.intake.ap1.datadoghq.com
@@ -505,6 +510,7 @@ regions:
       aws_private_link_remote_config_service_name: com.amazonaws.vpce.ap-southeast-2.vpce-svc-01f8f80f4cb97bd10
       aws_private_link_traces_service_name: com.amazonaws.vpce.ap-southeast-2.vpce-svc-0f3e01f4180b2ae09
       aws_region: ap-southeast-2
+      browser_rum_cdn_path: ap2/v7/datadog-rum.js
       browser_sdk_endpoint_domain: browser-intake-ap2-datadoghq.com
       containers_endpoint: orchestrator.ap2.datadoghq.com
       containers_endpoint_private_link: linen.intake.ap2.datadoghq.com
@@ -597,6 +603,7 @@ regions:
       aws_private_link_remote_config_service_name: com.amazonaws.vpce.eu-west-2.vpce-svc-0755097b02a34f9e7
       aws_private_link_traces_service_name: com.amazonaws.vpce.eu-west-2.vpce-svc-08989912d1ef253f4
       aws_region: eu-west-2
+      browser_rum_cdn_path: uk1/v7/datadog-rum.js
       browser_sdk_endpoint_domain: browser-intake-uk1-datadoghq.com
       containers_endpoint: orchestrator.uk1.datadoghq.com
       containers_endpoint_private_link: linen.intake.uk1.datadoghq.com
@@ -688,6 +695,7 @@ regions:
       aws_private_link_remote_config_service_name: The private link service for GOV is not supported.
       aws_private_link_traces_service_name: The private link service for GOV is not supported.
       aws_region: N/A
+      browser_rum_cdn_path: datadog-rum-v7.js
       browser_sdk_endpoint_domain: browser-intake-ddog-gov.com
       containers_endpoint: orchestrator.ddog-gov.com
       containers_endpoint_private_link: orchestrator.ddog-gov.com
@@ -779,6 +787,7 @@ regions:
       aws_private_link_remote_config_service_name: The private link service for US2-FED is not supported.
       aws_private_link_traces_service_name: The private link service for US2-FED is not supported.
       aws_region: us-gov-west-1
+      browser_rum_cdn_path: datadog-rum-v7.js
       browser_sdk_endpoint_domain: browser-intake-us2-ddog-gov.com
       containers_endpoint: orchestrator.us2.ddog-gov.com
       containers_endpoint_private_link: orchestrator.us2.ddog-gov.com
