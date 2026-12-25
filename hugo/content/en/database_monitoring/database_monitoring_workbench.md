@@ -22,7 +22,7 @@ Database Monitoring Workbench is in preview. Use this form to request access.
 
 ## Overview
 
-Database Monitoring Workbench is an ephemeral, production-like Postgres database that you can use to develop and test changes. It is built from the schema and statistics that Database Monitoring collects, so it matches the shape of your production tables, indexes, row counts, and major version. Datadog never copies or transmits the data in your tables. Workbench is automatically populated with synthetic data generated from the column and table statistics that Database Monitoring collects. If you prefer, you can manually populate it with your own data.
+Database Monitoring Workbench is an ephemeral, production-like Postgres database that you can use to develop and test changes. It is built from the schema and statistics that Database Monitoring collects, so it matches the shape of your production tables, indexes, row counts, and major version. Datadog never copies or transmits the data in your tables. Workbench can populate the instance with synthetic data generated from the column and table statistics that Database Monitoring collects. If you prefer, you can manually populate it with your own data.
 
 This page explains how to:
 
@@ -30,6 +30,7 @@ This page explains how to:
 - Compare query plans and test index and migration changes
 - Catch plan regressions in CI
 - Experiment with data model changes
+- Replay your production query workload against an instance
 
 ## Requirements
 
@@ -84,7 +85,9 @@ curl -X POST "{{< region-param key="dd_api" >}}/api/unstable/databases/workbench
   -H "Content-Type: application/json" \
   -d '{
     "database_instance": "orders-db-primary",
-    "database_name": "shop"
+    "database_name": "shop",
+    "populate": true,
+    "ttl_seconds": 7200
   }'
 ```
 
@@ -94,7 +97,10 @@ The application key must belong to a user or service account with the **Database
 | --------- | ----------- |
 | <code style="white-space: nowrap;">database_instance</code> | The name of the instance in Database Monitoring. |
 | <code style="white-space: nowrap;">database_name</code> | The name of the logical database inside the `database_instance`. |
-| <code style="white-space: nowrap;">populate</code> | Set to `false` to create the instance without generated data. To load your own data, see [Connecting with a SQL client](#connecting-with-a-sql-client). |
+| <code style="white-space: nowrap;">populate</code> | Set to `true` to fill the tables with synthetic rows generated from collected statistics. Defaults to `false`, which creates the schema without rows. To load your own data, see [Connecting with a SQL client](#connecting-with-a-sql-client). |
+| <code style="white-space: nowrap;">ttl_seconds</code> | How long the instance lives, in seconds. Accepts values from `1800` (30 minutes) to `86400` (24 hours). Defaults to `14400` (4 hours). Values outside this range return `400`. |
+| <code style="white-space: nowrap;">prepare_query_workload</code> | Set to `true` if you plan to [replay your production workload](#replay-a-production-workload) against the instance. Workbench then reads the source database's queries before populating the tables, so generated rows favor the tables those queries spend the most time on. Defaults to `false`. |
+| <code style="white-space: nowrap;">monitoring</code> | Set to `true` to monitor the instance itself with Database Monitoring. Its telemetry is reported under the database instance `workbench-<ID>`, which the `GET` response returns as `monitoring_database_instance`. Collection adds a small amount of load to the instance. Defaults to `false`. |
 
 The request returns `202 Accepted` with the instance ID, its status, and a Postgres connection string:
 
@@ -108,9 +114,9 @@ The request returns `202 Accepted` with the instance ID, its status, and a Postg
 }
 {{< /code-block >}}
 
-Creating an instance is asynchronous. To check readiness, send `GET /api/unstable/databases/workbench/session/{id}` until `status` is `ready`. The response also includes `expires_at`.
+Creating an instance is asynchronous. To check readiness, send `GET /api/unstable/databases/workbench/session/{id}` until `status` is `ready`. The response also includes `expires_at` and `ttl_seconds`.
 
-Instances expire after the number of seconds set in `ttl_seconds`, which is 1,800 seconds (30 minutes) by default. You cannot set the TTL in the request.
+The TTL starts when Workbench assigns compute to the instance, not when you send the request. After `status` is `ready`, `expires_at` is the exact expiry time and `ttl_seconds` is the number of seconds remaining. An instance is visible only to the user who created it.
 
 To delete an instance, send `DELETE /api/unstable/databases/workbench/session/{id}`. A successful request returns `204`.
 
@@ -125,7 +131,7 @@ psql "postgres://workbench:<TOKEN>@<WORKBENCH_HOST>:5432/bench?sslmode=require"
 
 The instance is writable, so you can create an index, re-run `EXPLAIN`, and compare the plans. For examples, see [How to use Workbench](#how-to-use-workbench). When the instance expires or you delete it, open connections close and in-flight queries can fail.
 
-By default, Workbench populates the instance with synthetic data. To use your own data instead, create the instance with `"populate": false` in the API request. Then load your data with `INSERT`, `COPY FROM STDIN`, or the `psql` `\copy` command, and run `ANALYZE` afterward. Instance resources and the TTL limit how much data you can load.
+With `"populate": true`, Workbench fills the instance with synthetic data. To use your own data instead, create the instance without `populate`, or with `"populate": false`, so it starts with empty tables. Then load your data with `INSERT`, `COPY FROM STDIN`, or the `psql` `\copy` command, and run `ANALYZE` afterward. Instance resources and the TTL limit how much data you can load.
 
 ## How to use Workbench
 
@@ -217,7 +223,7 @@ AUTH=(-H "DD-API-KEY: ${DD_API_KEY}" -H "DD-APPLICATION-KEY: ${DD_APP_KEY}" -H "
 
 # Create (returns 202 with id + connection.dsn)
 resp=$(curl -sf -X POST "$API" "${AUTH[@]}" \
-  -d "{\"database_instance\":\"${DB_INSTANCE}\",\"database_name\":\"${DB_NAME}\"}")
+  -d "{\"database_instance\":\"${DB_INSTANCE}\",\"database_name\":\"${DB_NAME}\",\"populate\":true}")
 id=$(jq -r .id <<<"$resp")
 dsn=$(jq -r .connection.dsn <<<"$resp")
 trap 'curl -sf -X DELETE "$API/$id" "${AUTH[@]}" >/dev/null || true' EXIT  # always delete
@@ -245,7 +251,135 @@ Changing a data model is one of the riskiest operations you can run on a databas
 
 A Workbench instance gives you your real schema to experiment on. Try the change, run your joins and queries against it, follow the foreign keys, and see which tables are large and which are lookup tables. If something breaks, delete the instance and create another one.
 
-With the default synthetic data, no privacy review is required, because Workbench contains none of your customer data.
+With synthetic data or an empty schema, no privacy review is required, because Workbench contains none of your customer data.
+
+## Replay a production workload
+
+Workload replay runs your production query workload against a Workbench instance at the rate it runs in production, and reports how closely the instance reproduced it. Use it to see how a schema, index, or configuration change behaves under realistic concurrent load, not only how one query plans.
+
+### How replay works
+
+Replay follows the source database live. It reads the source database's [query metrics][3] in 10-second windows, after each window's metrics finish ingesting, at least 90 seconds behind real time. For each window, Workbench runs the same normalized queries against the instance at the call rate observed on the source, with generated parameter values.
+
+- Replay supports `SELECT`, `INSERT`, `UPDATE`, and `DELETE` statements. Replayed writes change the data in the instance.
+- Replay excludes queries that your application does not send, such as system catalog queries, monitoring and collector queries, and transaction control statements.
+- Each window must have complete query metrics and at least one replayable application query. Otherwise, the replay fails with `workload_coverage_incomplete`. Run a replay while the source database serves application traffic.
+
+### Prerequisites
+
+- A Workbench instance with `status` set to `ready`. For results that reflect production, create the instance with `"populate": true` and `"prepare_query_workload": true`. To compare database time on the instance with production, also set `"monitoring": true`. See [Connecting with the API](#connecting-with-the-api).
+- A `ttl_seconds` value long enough for the replay. A replay ends when its instance expires.
+
+### Start a replay
+
+Send a `POST` request with the instance ID. The source must be the same database that the instance was created from.
+
+```shell
+curl -X POST "{{< region-param key="dd_api" >}}/api/unstable/databases/workbench/session/<WORKBENCH_ID>/replay" \
+  -H "DD-API-KEY: <DATADOG_API_KEY>" \
+  -H "DD-APPLICATION-KEY: <DATADOG_APP_KEY>" \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: <UNIQUE_KEY>" \
+  -d '{
+    "source": {
+      "database_instance": "orders-db-primary",
+      "database_name": "shop"
+    },
+    "run_for_seconds": 1800
+  }'
+```
+
+| Parameter | Description |
+| --------- | ----------- |
+| <code style="white-space: nowrap;">source.database_instance</code> | Required. The `database_instance` the Workbench instance was created from. |
+| <code style="white-space: nowrap;">source.database_name</code> | Required. The `database_name` the Workbench instance was created from. |
+| <code style="white-space: nowrap;">run_for_seconds</code> | Optional. How long to replay, in seconds, counted from when the replay starts sending queries. Waiting for source metrics can push the end time later. When you send the request, `run_for_seconds` must end at least 3 minutes before the instance expires, or the request returns `400`. If the replay can no longer finish in time when it starts sending queries, it fails with `duration_exceeds_workbench_lifetime`. If you omit `run_for_seconds`, the replay runs until you stop it or the instance expires. |
+
+The `Idempotency-Key` header is required. Use a new unique value, such as a UUID, for each replay. If a request fails or times out, retry it with the same key and body to get the same replay instead of starting a second one. Reusing a key with a different body returns `409`.
+
+The request returns `202 Accepted` with a `Location` header and the replay. The following example is abbreviated:
+
+{{< code-block lang="json" >}}
+{
+  "id": "6c1f0b7e-2f4a-4b8e-9d3a-1e5c7a9b2d40",
+  "status": "active",
+  "phase": "resolving",
+  "source": {
+    "database_instance": "orders-db-primary",
+    "database_name": "shop"
+  },
+  "target": {
+    "workbench_id": "workbench-123"
+  },
+  "created_at": "2026-12-16T15:00:00Z",
+  "run_for_seconds": 1800,
+  "workbench_expires_at": "2026-12-16T16:58:00Z"
+}
+{{< /code-block >}}
+
+An instance can run one replay at a time, and can hold up to 20 replays.
+
+### Check progress
+
+To check a replay, send `GET /api/unstable/databases/workbench/session/{id}/replay/{replay_id}`. The response includes `status`, `phase`, `started_at`, `requested_end_at`, `finished_at`, `terminal_reason`, and `error`, along with the [results](#read-the-results) so far.
+
+| `status` | Meaning |
+| -------- | ------- |
+| `active` | The replay is preparing or running. `phase` shows the current step, such as `resolving`, `observing`, `compiling`, `replaying`, `waiting`, `draining`, or `collecting_evidence`. |
+| `stopping` | You requested a stop, and the replay is finishing its in-flight queries. |
+| `completed` | The replay finished. `terminal_reason` is `duration_elapsed` (it ran for `run_for_seconds`), `workbench_expired` (the instance reached its expiry), `stop_requested`, or `completed`. |
+| `failed` | The replay could not continue. `terminal_reason` gives the cause, for example `workload_coverage_incomplete`, `source_timeline_gap`, or `duration_exceeds_workbench_lifetime`, and `error` describes it. |
+| `interrupted` | The replay ended unexpectedly. Start a new replay. |
+
+### Read the results
+
+The replay response reports coverage, load, and cost. These fields are the most useful to check first:
+
+| Field | Description |
+| ----- | ----------- |
+| `workload.completeness` | Whether query metrics for the source were complete for queries, calls, and database time. `reasons` explains any gap. |
+| `workload.replayable` | The share of the source application workload that Workbench could replay, as `query_percentage`, `call_percentage`, and `db_time_percentage`. |
+| `workload.failures` and `workload.top_failed_queries` | Why some queries could not be replayed, with a reason code such as `unsupported_statement` or `parameter_synthesis_failed`. Failed queries are listed by query signature. |
+| `execution.achieved_percentage` | Completed queries as a percentage of the calls observed on the source. |
+| `execution.missed_arrival_percentage` and `execution.failure_percentage` | Queries that could not start on schedule, and queries that returned an error, as a percentage of source calls. |
+| `execution.load_fidelity_percentage` | Total database time on the instance as a percentage of database time on the source. `100` means the same total load. |
+| `calibration.cost_fidelity_percentage` | Database time on the instance, projected to the source call counts, as a percentage of the source database time of the evaluated queries. `calibration.evaluated_source_db_time_percentage` shows how much of the source database time was evaluated. `calibration.status` is `unavailable`, `pending`, `partial`, or `complete`. |
+
+`execution.load_fidelity_percentage`, `calibration.cost_fidelity_percentage`, and the per-query `duration_fidelity_percentage` require query metrics from the Workbench instance itself. To collect them, create the instance with `"monitoring": true`. Without these metrics, the fields are empty.
+
+### Get per-query results
+
+To list results for each source query, send `GET /api/unstable/databases/workbench/session/{id}/replay/{replay_id}/queries`:
+
+```shell
+curl -g "{{< region-param key="dd_api" >}}/api/unstable/databases/workbench/session/<WORKBENCH_ID>/replay/<REPLAY_ID>/queries?page[size]=100" \
+  -H "DD-API-KEY: <DATADOG_API_KEY>" \
+  -H "DD-APPLICATION-KEY: <DATADOG_APP_KEY>"
+```
+
+The response contains `data`, `total`, and `next_cursor`. Each entry in `data` covers one source query, with fields such as `source_query_signature`, `source_calls`, `completed`, `failed`, `achieved_percentage`, `duration_fidelity_percentage`, and `last_error`. `page[size]` accepts `1` to `200` and defaults to `50`. To get the next page, pass `next_cursor` as `page[cursor]`. When `next_cursor` is absent, you have the last page.
+
+Workbench saves per-query results periodically while the replay runs. If the endpoint returns `503`, retry after a few seconds. If it keeps returning `503` after the replay has finished, the per-query results were too large to save, and only the summary in the replay response is available.
+
+### Stop a replay
+
+To stop a replay, send `POST /api/unstable/databases/workbench/session/{id}/replay/{replay_id}/stop`. The request returns `202 Accepted`. The replay moves to `completed` with `terminal_reason` set to `stop_requested`, passing through `stopping` while in-flight queries finish. Stopping a replay that has already finished returns it unchanged.
+
+### Replay errors
+
+| Status | Cause |
+| ------ | ----- |
+| `400` | The `Idempotency-Key` header is missing, the body is invalid or has unknown fields, the source does not match the instance, `run_for_seconds` does not end at least 3 minutes before the instance expires, or a pagination parameter is invalid. |
+| `403` | Workbench is not enabled for your organization. |
+| `404` | The instance or replay does not exist, belongs to another user, or was removed when its instance reached its expiry time. |
+| `409` | The instance is not `ready` or has expired, another replay is running on the instance, the instance already holds 20 replays, or the `Idempotency-Key` was reused with a different body. |
+| `503` | Replay is temporarily unavailable, or per-query results are not saved yet. Retry the request. For per-query results, see [Get per-query results](#get-per-query-results). |
+
+### Replay limitations
+
+- **Results last until the instance's expiry time.** Replays and their results are deleted when the instance reaches its `expires_at` time, even if you delete the instance earlier. Save any results you need before then.
+- **Compare relative results.** Instances are not sized like your production hardware. Use fidelity percentages and per-query differences to compare a change, not absolute latency.
+- **Only collected queries are replayed.** Replay uses the queries in Database Monitoring query metrics, with generated parameter values, so the rows each query touches can differ from production.
 
 ## Limitations
 
@@ -253,10 +387,10 @@ Workbench answers questions about schema, query plans, and relative cost. It doe
 
 - **Only Postgres is supported.** Workbench supports Postgres 12 through 18. Other database engines are not supported.
 - **Timings may vary.** Instances are small and not sized like your production hardware. Compare plan shape, row estimates, index usage, and before-and-after results, not absolute timings such as "this query takes 40ms." To benchmark a rewrite or index, use [Bits Database Optimization][4].
-- **Generated data is approximate.** By default, Workbench generates rows from collected statistics, so table sizes are close to production. Skew, column correlation, and value distributions can differ, which can change plans that depend on them. Populating Workbench with your own data avoids this.
+- **Generated data is approximate.** With `"populate": true`, Workbench generates rows from collected statistics, so table sizes are close to production. Skew, column correlation, and value distributions can differ, which can change plans that depend on them. Populating Workbench with your own data avoids this.
 - **Some indexes and foreign keys may be missing.** Workbench may skip an index or foreign key, or drop an expression that calls an unavailable function.
 - **Views, functions, triggers, roles, and grants are not reconstructed.** Changes that depend on them do not reproduce accurately.
-- **Instances are temporary.** Instances expire after 30 minutes by default, so re-create any that you need to keep. Schemas over a certain table count are not fully materialized.
+- **Instances are temporary.** Instances expire after 4 hours by default, or after the `ttl_seconds` you set (up to 24 hours), so re-create any that you need to keep. Schemas over a certain table count are not fully materialized.
 
 Use Workbench to check structure, query plans, and order-of-magnitude effects. It does not cover other effects.
 
