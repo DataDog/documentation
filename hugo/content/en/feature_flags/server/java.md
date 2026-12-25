@@ -32,13 +32,13 @@ The Datadog Java provider implements the [OpenFeature](https://openfeature.dev/)
 
 Use Java 11 or later. Create a Boolean flag named `my-feature`. Enable its **Server** distribution channel and enable it in the target environment.
 
-1. Add `com.datadoghq:dd-openfeature:1.69.0` to your application. It includes the OpenFeature SDK dependency.
+1. Add `com.datadoghq:dd-openfeature:1.70.0` to your application. It includes the OpenFeature SDK dependency.
 
 {{< tabs >}}
 {{% tab "Gradle (Groovy)" %}}
 {{< code-block lang="groovy" filename="build.gradle" >}}
 dependencies {
-    implementation 'com.datadoghq:dd-openfeature:1.69.0'
+    implementation 'com.datadoghq:dd-openfeature:1.70.0'
 }
 {{< /code-block >}}
 {{% /tab %}}
@@ -46,7 +46,7 @@ dependencies {
 {{% tab "Gradle (Kotlin)" %}}
 {{< code-block lang="kotlin" filename="build.gradle.kts" >}}
 dependencies {
-    implementation("com.datadoghq:dd-openfeature:1.69.0")
+    implementation("com.datadoghq:dd-openfeature:1.70.0")
 }
 {{< /code-block >}}
 {{% /tab %}}
@@ -56,7 +56,7 @@ dependencies {
 <dependency>
     <groupId>com.datadoghq</groupId>
     <artifactId>dd-openfeature</artifactId>
-    <version>1.69.0</version>
+    <version>1.70.0</version>
 </dependency>
 {{< /code-block >}}
 {{% /tab %}}
@@ -577,6 +577,29 @@ logger.info("Flag: {} | Value: {} | Variant: {} | Reason: {}",
 );
 {{< /code-block >}}
 
+## Load a subset of flags
+
+Use `flagSelection` to load only the flags that match a set of tags or key patterns instead of every flag in the environment. Flag selection requires `dd-openfeature` 1.70.0 or later. Flag selection applies only to agentless delivery. For the matching rules, limits, and the reasons Datadog can ignore a selection, see [Load a subset of flags][26].
+
+Pass a `FlagSelection` to `Provider.Options` when you create the provider. `FlagSelection` has two optional lists, set with `tags()` and `keyPatterns()`. In the following example, the SDK loads every flag tagged `app:checkout-service` and every flag whose key starts with `checkout-`:
+
+{{< code-block lang="java" >}}
+import com.datadog.openfeature.FlagSelection;
+import com.datadog.openfeature.Provider;
+import dev.openfeature.sdk.OpenFeatureAPI;
+import java.util.List;
+
+Provider provider = new Provider(new Provider.Options()
+    .flagSelection(new FlagSelection()
+        .tags(List.of("app:checkout-service"))
+        .keyPatterns(List.of("checkout-*"))));
+OpenFeatureAPI.getInstance().setProviderAndWait(provider);
+{{< /code-block >}}
+
+No environment variable or system property sets the selection. The provider captures the selection when you create it, so later changes to the `FlagSelection` or `Provider.Options` objects have no effect. All Datadog providers in a class loader share one selection: the first provider to initialize sets it. If that provider has no selection, every flag stays loaded. Replacing a provider with `setProviderAndWait` keeps the first selection until every Datadog provider has shut down, because OpenFeature initializes the new provider before it shuts down the old one. To use a different selection, shut down every Datadog provider, then create a provider with the new selection.
+
+The SDK logs the [flag selection messages][27] with `flagSelection` as the option name, through your application's SLF4J backend. If your application has no SLF4J backend, SLF4J discards these messages.
+
 ## Evaluation events and privacy
 
 Use `dd-openfeature` and `dd-java-agent` 1.68.0 or later for targeting-key hashing and environment-controlled context collection in EVP flag evaluation events. These events are enabled by default. Set `DD_FLAGGING_EVALUATION_COUNTS_ENABLED=false` to disable only this event path. See [Server-Side Evaluation Events and Privacy][23] for the data collected, opt-out scope, and delivery requirements.
@@ -780,3 +803,5 @@ When the selected configuration path supports exposures, exposures appear only f
 [23]: /feature_flags/guide/server_evaluation_events/
 [24]: /feature_flags/concepts/opt_out/
 [25]: /feature_flags/concepts/opt_out/#configure-server-sdks
+[26]: /feature_flags/concepts/configuration_sources/#load-a-subset-of-flags
+[27]: /feature_flags/concepts/configuration_sources/#log-messages
