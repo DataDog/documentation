@@ -387,6 +387,7 @@ The Datadog YAML format differs from Eppo's format. When migrating, replace `fac
 | `reference_url` | No | Metric-specific reference URL. |
 | `guardrail_cutoff_threshold` | No | Optional guardrail cutoff threshold. |
 | `property_breakouts` | No | Properties and explicit values to analyze as metric breakouts. Omit to preserve existing selections, or use `[]` to clear them. See [Metric-property breakouts][9]. |
+| `teams` | No | Team handles that own the metric. Omit to preserve existing owners, or use `[]` to clear them. See [Metric teams][11]. |
 
 Add the aggregation field that matches the metric type:
 
@@ -522,6 +523,42 @@ Property breakouts have the following requirements:
 | Nonempty list | Replace the selection with the listed properties and values. |
 
 Use `metric-sync plan` to review breakout changes before `execute`. Planning does not create property values or change metric configurations. Syncing the configuration does not recompute historical experiment results. For analysis behavior, see [Break Out Metrics by Property][8].
+
+### Metric teams
+
+Set `teams` on a metric to record which teams own it. Values are team handles as they appear in Datadog, without the `team:` prefix. This option requires Metric Sync CLI v0.5.0 or later; earlier releases reject the field.
+
+```yaml
+metrics:
+  - sync_id: revenue
+    name: Revenue
+    metric_type: simple
+    teams: [checkout, growth-experiments]
+    simple_metric_aggregation:
+      operation: sum
+      measure:
+        warehouse_metric_source_sync_id: checkout_events
+        measure_sync_id: revenue
+```
+
+| YAML setting | Effect |
+| ------------ | ------ |
+| Omit `teams` | Preserve existing teams, including when adopting a metric. A new metric has no teams. |
+| `teams: []` | Clear every team on the metric. |
+| Nonempty list | Replace the metric's teams with the listed handles. |
+
+Because Metric Sync manages the metric, you can't set its teams from the metric page while it is owned by a sync: the API rejects the edit and tells you to change it in source control. `teams` in the YAML is that path.
+
+Ownership gathered this way is display metadata. It does not grant or restrict who can view or edit the metric, and it does not change metric permissions.
+
+Team handles have the following requirements:
+
+- At most 20 handles per metric.
+- Each handle starts with a letter or digit and contains only letters, digits, underscores, dots, or dashes.
+
+Handles are not checked against your team directory, so a misspelled handle is recorded as written. Renaming a team in Datadog does not update handles already recorded on a metric.
+
+Use `metric-sync plan` to review a team change before `execute`. A change to only the teams appears as an updated metric in the plan.
 
 ### Filters
 
@@ -695,3 +732,4 @@ For adoption, use `existing_id` with `options.upgrade_mode: by_id`. Setting `upg
 [8]: /experiments/metric_property_breakouts/
 [9]: #metric-property-breakouts
 [10]: /help/
+[11]: #metric-teams
