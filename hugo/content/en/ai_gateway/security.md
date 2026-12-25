@@ -159,6 +159,7 @@ Capture items apply only under Metadata only. An item can require other items, b
 | Input size by role (`input_size_by_role`) | Counts | An `input_estimated_tokens_<ROLE>` metric for each role, such as `system`, `user`, `assistant`, and `tool`. | Tool output size |
 | Available tools (`available_tools`) | Structure | The names of the tools the request offered. No descriptions or schemas. | None |
 | Generation settings (`generation_settings`) | Counts and structure | Numeric and enumerated settings, such as temperature, max tokens, top p, reasoning effort, and the finish reason. | None |
+| Turn classification (`turn_classification`) | Task metrics | Classifies coding agent turns into task metrics for [Agent Console](/ai_agents_console/). Adds no fields to Agent Observability spans and does not store or index prompt or response text. | None |
 
 The following never reach a span under Metadata only, whichever items you select:
 
