@@ -17,8 +17,8 @@ further_reading:
 title: Configuración de la finalización de consultas y la captura de errores de consulta
   en SQL Server
 ---
-Esta función recopila eventos de finalización de consultas y errores de consulta de sus instancias de SQL Server mediante eventos extendidos (XE). Proporciona visibilidad sobre:
-- Métricas y comportamiento de las consultas SQL con valores de parámetros
+Esta función recopila eventos de finalización de consultas y errores de consulta de sus instancias de SQL Server mediante Extended Events (XE). Proporciona visibilidad sobre:
+- Métricas y comportamiento de consultas SQL con valores de parámetros
 - Errores y tiempos de espera que ocurrieron durante la ejecución
 
 Para obtener información sobre la captura de parámetros de consulta en diferentes sistemas de bases de datos, consulte [Configuración de la captura de consultas con valores de parámetros][1].
@@ -73,8 +73,8 @@ ADD EVENT sqlserver.rpc_completed ( -- capture remote procedure call completions
         sqlserver.request_id
     )
     WHERE (
-        sql_text <> '' AND
-        duration > 1000000 -- in microseconds, limit to queries with duration greater than 1 second
+        duration > 1000000 AND -- in microseconds, limit to queries with duration greater than 1 second
+        sql_text <> ''
     )
 ),
 ADD EVENT sqlserver.sql_batch_completed( -- capture batch completions
@@ -88,8 +88,8 @@ ADD EVENT sqlserver.sql_batch_completed( -- capture batch completions
         sqlserver.request_id
     )
     WHERE (
-        sql_text <> '' AND
-        duration > 1000000 -- in microseconds, limit to queries with duration greater than 1 second
+        duration > 1000000 AND -- in microseconds, limit to queries with duration greater than 1 second
+        sql_text <> ''
     )
 ),
 ADD EVENT sqlserver.module_end( -- capture stored procedure completions
@@ -104,8 +104,8 @@ ADD EVENT sqlserver.module_end( -- capture stored procedure completions
         sqlserver.request_id
     )
     WHERE (
-        sql_text <> '' AND
-        duration > 1000000 -- in microseconds, limit to queries with duration greater than 1 second
+        duration > 1000000 AND -- in microseconds, limit to queries with duration greater than 1 second
+        sql_text <> ''
     )
 )
 ADD TARGET package0.ring_buffer -- do not change, datadog is only configured to read from ring buffer at this time
@@ -125,7 +125,7 @@ ALTER EVENT SESSION datadog_query_completions ON SERVER STATE = START;
 GO
 ```
 
-La sesión XE datadog_query_errors captura errores SQL de [severity ≥ 11][1] y tiempos de espera de consulta (también conocidos como [attention events][2]), lo que permite a Datadog informar sobre fallas y tiempos de espera de consulta.
+La sesión XE datadog_query_errors captura errores SQL de [gravedad ≥ 11][1] y tiempos de espera de consulta (también conocidos como [eventos de atención][2]), lo que permite a Datadog informar sobre fallas y tiempos de espera de consultas.
 
 ```sql
 -- Errors and timeouts: SQL errors and attention events
@@ -176,8 +176,8 @@ GO
 
    **Nota**: Si utiliza Amazon RDS para SQL Server, elimine la línea `MEMORY_PARTITION_MODE = PER_NODE` de ambas configuraciones de sesión, ya que esta opción no es compatible con las instancias de RDS.
 
-2. En la configuración de Datadog Agent, habilite `collect_xe` en `sqlserver.d/conf.yaml`.
-Consulte el [sample conf.yaml.example][3] para ver todas las opciones de configuración disponibles.
+2. En la configuración del Datadog Agent, habilite `collect_xe` en `sqlserver.d/conf.yaml`.
+Consulte el [archivo de ejemplo conf.yaml.example][3] para ver todas las opciones de configuración disponibles.
 
 ```yaml
   collect_xe:
@@ -186,14 +186,14 @@ Consulte el [sample conf.yaml.example][3] para ver todas las opciones de configu
     query_errors:
       enabled: true
 ```
-Para recopilar sentencias de consulta con valores de parámetros, habilite `collect_raw_query_statement` en `sqlserver.d/conf.yaml`. Para obtener más información sobre la captura de parámetros, consulte [Configuring Query Capture with Parameter Values][1].
+Para recopilar sentencias de consulta con valores de parámetros, habilite `collect_raw_query_statement` en `sqlserver.d/conf.yaml`. Para obtener más información sobre la captura de parámetros, consulte [Configuración de la captura de consultas con valores de parámetros][1].
 
 ```yaml
   collect_raw_query_statement:
     enabled: true
 ```
 
-<div class="alert alert-info">Las sentencias de consulta sin procesar pueden contener información confidencial (por ejemplo, contraseñas en el texto de la consulta) o información de identificación personal. Habilitar esta opción permite a Datadog recopilar e ingerir sentencias de consulta sin procesar que aparecen en las muestras de consulta. Esta opción está deshabilitada de forma predeterminada.</div>
+<div class="alert alert-info">Las sentencias de consulta sin procesar pueden contener información confidencial (por ejemplo, contraseñas en el texto de la consulta) o información de identificación personal. Habilitar esta opción permite a Datadog recopilar e ingerir sentencias de consulta sin procesar que aparecen en muestras de consulta. Esta opción está deshabilitada de forma predeterminada.</div>
 
 [1]: https://learn.microsoft.com/en-us/sql/relational-databases/errors-events/database-engine-error-severities
 [2]: https://learn.microsoft.com/en-us/sql/relational-databases/event-classes/attention-event-class
@@ -226,8 +226,8 @@ ADD EVENT sqlserver.rpc_completed ( -- capture remote procedure call completions
         sqlserver.request_id
     )
     WHERE (
-        sql_text <> '' AND
-        duration > 1000000 -- in microseconds, limit to queries with duration greater than 1 second
+        duration > 1000000 AND -- in microseconds, limit to queries with duration greater than 1 second
+        sql_text <> ''
     )
 ),
 ADD EVENT sqlserver.sql_batch_completed( -- capture batch completions
@@ -241,8 +241,8 @@ ADD EVENT sqlserver.sql_batch_completed( -- capture batch completions
         sqlserver.request_id
     )
     WHERE (
-        sql_text <> '' AND
-        duration > 1000000 -- in microseconds, limit to queries with duration greater than 1 second
+        duration > 1000000 AND -- in microseconds, limit to queries with duration greater than 1 second
+        sql_text <> ''
     )
 ),
 ADD EVENT sqlserver.module_end( -- capture stored procedure completions
@@ -257,8 +257,8 @@ ADD EVENT sqlserver.module_end( -- capture stored procedure completions
         sqlserver.request_id
     )
     WHERE (
-        sql_text <> '' AND
-        duration > 1000000 -- in microseconds, limit to queries with duration greater than 1 second
+        duration > 1000000 AND -- in microseconds, limit to queries with duration greater than 1 second
+        sql_text <> ''
     )
 )
 ADD TARGET package0.ring_buffer -- do not change, datadog is only configured to read from ring buffer at this time
@@ -278,7 +278,7 @@ ALTER EVENT SESSION datadog_query_completions ON DATABASE STATE = START;
 GO
 ```
 
-La sesión XE datadog_query_errors captura errores SQL de [severity ≥ 11][1] y tiempos de espera de consulta (también conocidos como [attention events][2]), lo que permite a Datadog informar sobre fallas y tiempos de espera de consulta.
+La sesión XE datadog_query_errors captura errores SQL de [gravedad ≥ 11][1] y tiempos de espera de consulta (también conocidos como [eventos de atención][2]), lo que permite a Datadog informar sobre fallas y tiempos de espera de consultas.
 
 ```sql
 -- Errors and timeouts: SQL errors and attention events
@@ -327,8 +327,8 @@ ALTER EVENT SESSION datadog_query_errors ON DATABASE STATE = START;
 GO
 ```
 
-2. En la configuración de Datadog Agent, habilite `collect_xe` en `sqlserver.d/conf.yaml`.
-Consulte el [sample conf.yaml.example][3] para ver todas las opciones de configuración disponibles.
+2. En la configuración del Datadog Agent, habilite `collect_xe` en `sqlserver.d/conf.yaml`.
+Consulte el [archivo de ejemplo conf.yaml.example][3] para ver todas las opciones de configuración disponibles.
 
 ```yaml
   collect_xe:
@@ -337,14 +337,14 @@ Consulte el [sample conf.yaml.example][3] para ver todas las opciones de configu
     query_errors:
       enabled: true
 ```
-Para recopilar sentencias de consulta con valores de parámetros, habilite `collect_raw_query_statement` en `sqlserver.d/conf.yaml`. Para obtener más información sobre la captura de parámetros, consulte [Configuring Query Capture with Parameter Values][1].
+Para recopilar sentencias de consulta con valores de parámetros, habilite `collect_raw_query_statement` en `sqlserver.d/conf.yaml`. Para obtener más información sobre la captura de parámetros, consulte [Configuración de la captura de consultas con valores de parámetros][1].
 
 ```yaml
   collect_raw_query_statement:
     enabled: true
 ```
 
-<div class="alert alert-info">Las declaraciones de consulta sin procesar y los planes de ejecución pueden contener información confidencial (por ejemplo, contraseñas en el texto de la consulta) o información de identificación personal. Habilitar esta opción permite a Datadog recopilar e ingerir declaraciones de consulta sin procesar y planes de ejecución que aparecen en muestras de consultas o planes de explicación. Esta opción está deshabilitada de forma predeterminada.</div>
+<div class="alert alert-info">Las sentencias de consulta sin procesar y los planes de ejecución pueden contener información confidencial (por ejemplo, contraseñas en el texto de la consulta) o información de identificación personal. Habilitar esta opción permite a Datadog recopilar e ingerir sentencias de consulta sin procesar y planes de ejecución que aparecen en muestras de consulta o explain plans. Esta opción está deshabilitada de forma predeterminada.</div>
 
 [1]: https://learn.microsoft.com/en-us/sql/relational-databases/errors-events/database-engine-error-severities
 [2]: https://learn.microsoft.com/en-us/sql/relational-databases/event-classes/attention-event-class
@@ -354,22 +354,22 @@ Para recopilar sentencias de consulta con valores de parámetros, habilite `coll
 
 {{< /tabs >}}
 
-## Ajuste de eventos extendidos para su entorno (opcional) {#tuning-extended-events-for-your-environment-optional}
+## Ajuste de Extended Events para su entorno (opcional) {#tuning-extended-events-for-your-environment-optional}
 
-Puede personalizar las sesiones de eventos extendidos para que se adapten mejor a sus necesidades específicas:
+Puede personalizar las sesiones de Extended Events para que se adapten mejor a sus necesidades específicas:
 
-### Umbral de duración de la consulta {#query-duration-threshold}
+### Umbral de duración de consulta {#query-duration-threshold}
 El umbral de duración de consulta predeterminado es `duration > 1000000` (1 segundo). Ajuste este valor para controlar cuántas consultas se capturan:
 
-- **Capturar más consultas**: reduzca el umbral (por ejemplo, `duration > 500000` para 500 ms)
-- **Capturar menos consultas**: aumente el umbral (por ejemplo, `duration > 5000000` para 5 segundos)
-<div class="alert alert-danger">Establecer umbrales demasiado bajos puede resultar en una recopilación excesiva de eventos que afecte el rendimiento del servidor, pérdida de eventos debido a desbordamiento del búfer e información incompleta, ya que Datadog solo recopila los 1000 eventos más recientes por intervalo de recopilación.</div>
+- **Capture más consultas**: reduzca el umbral (por ejemplo, `duration > 500000` para 500 ms)
+- **Capture menos consultas**: aumente el umbral (por ejemplo, `duration > 5000000` para 5 segundos)
+<div class="alert alert-danger">Establecer umbrales demasiado bajos puede resultar en una recopilación excesiva de eventos que afecta el rendimiento del servidor, pérdida de eventos debido al desbordamiento del búfer y datos incompletos, ya que Datadog solo recopila los 1000 eventos más recientes por intervalo de recopilación.</div>
 
 ### Asignación de memoria {#memory-allocation}
 - El valor predeterminado es `MAX_MEMORY = 1024 KB`.
-- No exceda los 1024 KB, ya que valores más altos pueden causar pérdida de datos debido a [limitaciones internas de SQL Server][3].
-- Para servidores de alto volumen, se recomienda mantener esto en un máximo de 1024 KB.
-- Para servidores con menor tráfico, una configuración de 512 KB puede ser suficiente.
+- No exceda los 1024 KB, ya que valores más altos pueden causar pérdida de datos debido a [limitaciones internas de SQL Server][3].
+- Para servidores de alto volumen, se recomienda mantener esto en un máximo de 1024 KB.
+- Para servidores con menos tráfico, una configuración de 512 KB puede ser suficiente.
 
 ### Filtrado de eventos {#event-filtering}
 
@@ -377,8 +377,8 @@ Para reducir el volumen de eventos, puede agregar filtros a la cláusula `WHERE`
 
   ```sql
   WHERE (
-      sql_text <> '' AND
       duration > 1000000 AND
+      sql_text <> '' AND
       -- Add custom filters here
       database_name = 'YourImportantDB' AND -- Only track specific databases
       username <> 'datadog' -- Exclude Datadog Agent queries or specific users
@@ -387,7 +387,7 @@ Para reducir el volumen de eventos, puede agregar filtros a la cláusula `WHERE`
 
 ### Consideraciones de rendimiento {#performance-considerations}
 
-Los Eventos extendidos están diseñados para ser ligeros, pero pueden introducir cierta sobrecarga. Si nota problemas de rendimiento, considere hacer lo siguiente:
+Extended Events está diseñado para ser ligero, pero puede introducir cierta sobrecarga. Si nota problemas de rendimiento, considere hacer lo siguiente:
 
 - [Aumente el umbral de duración de la consulta](#query-duration-threshold) para limitar las consultas capturadas.
 - [Agregue filtros más específicos](#event-filtering) para reducir el volumen de eventos.
@@ -410,8 +410,8 @@ GO
 
 Los entornos de Azure SQL Database suelen tener recursos más limitados. Para minimizar el impacto en el rendimiento:
 
-- [Utilice filtros más restrictivos](#event-filtering) si se encuentra en un nivel de servicio inferior.
-- Si está utilizando grupos elásticos, haga un seguimiento del impacto en el rendimiento en todas las bases de datos.
+- [Use filtros más restrictivos](#event-filtering) si se encuentra en un nivel de servicio inferior.
+- Si utiliza grupos elásticos, supervise el impacto en el rendimiento en todas las bases de datos.
 
 ## Lecturas adicionales {#further-reading}
 

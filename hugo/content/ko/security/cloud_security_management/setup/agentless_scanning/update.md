@@ -12,6 +12,8 @@ title: Agentless Scanning 업데이트
 
 스캐너 인스턴스는 24시간마다 교체되며 배포 시 고정된 스캐너 버전의 최신 패치 릴리스를 설치합니다. 새 스캐너 버전, 권한 변경 사항 및 인프라 수정 사항을 적용하려면 배포를 업데이트하세요.
 
+<div class="alert alert-warning">배포에서 스캐너 버전을 재정의하지 마세요( <code>ScannerVersion</code> CloudFormation 매개변수,  <code>scanner_version</code> Terraform 변수 또는  <code>DD_AGENTLESS_VERSION</code> 사용자 지정 cloud-init 스크립트에서). 각 템플릿 및 모듈 릴리스는 권장 스캐너 버전을 설정합니다. 버전을 고정하면 템플릿이나 모듈을 업데이트한 후에도 스캐너가 업데이트를 받지 못합니다. 이미 설정한 경우 제거하여 기본값이 적용되도록 하세요.</div>
+
 ## CloudFormation 스택 업데이트 {#update-the-cloudformation-stack}
 
 새로운 기능과 버그 수정 사항이 출시될 때 이를 이용할 수 있도록 CloudFormation 스택을 정기적으로 업데이트하는 것이 좋습니다.

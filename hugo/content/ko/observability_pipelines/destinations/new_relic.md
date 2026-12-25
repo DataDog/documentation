@@ -1,31 +1,70 @@
 ---
+description: Learn how to send logs to New Relic using the Observability Pipelines
+  Worker.
 disable_toc: false
-title: New Relic 대상
+products:
+- icon: logs
+  name: Logs
+  url: /observability_pipelines/configuration/?tab=logs#pipeline-types
+title: New Relic Destination
 ---
+{{< product-availability >}}
 
-로그를 New Relic으로 전송하려면 Observability Pipelines의 New Relic 대상을 사용하세요.
+## Overview {#overview}
 
-## 설정
+Use Observability Pipelines' New Relic destination to send logs to New Relic.
 
-[파이프라인 설정][1] 시 New Relic 대상과 환경 변수를 설정하세요. 아래 정보는 파이프라인 UI에서 구성됩니다.
+## Setup {#setup}
 
-### 대상 설정
+<div class="alert alert-danger">For Secrets Management: Only enter the identifiers for the account ID and license. Do <b>not</b> enter the actual values.</div>
 
-{{% observability_pipelines/destination_settings/new_relic %}}
+Configure the New Relic destination when you [set up a pipeline][3]. You can set up a pipeline in the [UI][1], using the [API][4], or with [Terraform][5]. The steps in this section are configured in the UI.
 
-### 환경 변수 설정
+After you select the New Relic destination in the pipeline UI:
+
+1.  Enter the identifier for your account ID. If you leave it blank, the [default](#secret-defaults) is used.
+1.  Enter the identifier for your license. If you leave it blank, the [default](#secret-defaults) is used.
+1. Select the data center region ({{< ui >}}US{{< /ui >}} or {{< ui >}}EU{{< /ui >}}) of your New Relic account.
+
+{{% observability_pipelines/secrets_env_var_note %}}
+
+### Optional buffering {#optional-buffering}
+
+{{% observability_pipelines/destination_buffer %}}
+
+## Secret defaults {#secret-defaults}
+
+{{% observability_pipelines/set_secrets_intro %}}
+
+{{< tabs >}}
+{{% tab "Secrets Management" %}}
+
+- New Relic account ID identifier:
+	- The default identifier is `DESTINATION_NEW_RELIC_ACCOUNT_ID`.
+- New Relic license identifier:
+	- The default identifier is `DESTINATION_NEW_RELIC_LICENSE_KEY`.
+
+{{% /tab %}}
+
+{{% tab "Environment Variables" %}}
 
 {{% observability_pipelines/configure_existing_pipelines/destination_env_vars/new_relic %}}
 
-## 대상 작동 방식
+{{% /tab %}}
+{{< /tabs >}}
 
-### 이벤트 배치 작업
+## How the destination works {#how-the-destination-works}
 
-다음 파라미터 중 하나가 충족되면 이벤트 배치가 플러시됩니다. 자세한 내용은 [이벤트 배치 작업][2]을 참고하세요.
+### Event batching {#event-batching}
 
-| 최대 이벤트     | 최대 바이트       | 시간 초과(초)   |
-|----------------|-----------------|---------------------|
-| 100            | 1,000,000       | 1                   |
+A batch of events is flushed when one of these parameters is met. See [Destinations event batching][2] for more information.
+
+| Maximum Events | Maximum Size (MB) | Timeout (seconds)   |
+|----------------|-------------------|---------------------|
+| 100            | 1                 | 1                   |
 
 [1]: https://app.datadoghq.com/observability-pipelines
 [2]: /ko/observability_pipelines/destinations/#event-batching
+| 100            | 1                 | 1                   |
+[4]: /ko/api/latest/observability-pipelines/
+[5]: https://registry.terraform.io/providers/datadog/datadog/latest/docs/resources/observability_pipeline

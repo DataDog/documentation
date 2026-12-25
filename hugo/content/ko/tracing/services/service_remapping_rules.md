@@ -14,6 +14,8 @@ title: 서비스 재매핑 규칙
 
 <div class="alert alert-info">각 조직은 최대 100개의 재매핑 규칙을 포함할 수 있습니다. </div>
 
+**참고**: ID만 다른 리소스를 통합하는 등 APM 리소스 이름을 다시 작성하려면 [리소스 이름 바꾸기 규칙][17]을 참조하세요.
+
 ## 전제 조건 {#prerequisites}
 
 재매핑 규칙을 생성, 편집 및 삭제하려면 **APM 서비스 재매핑 작성** 권한(`apm_service_renaming_write`)이 있어야 합니다. Datadog 역할 기반 액세스 제어에 대한 자세한 내용은 [권한][1]을 참조하세요.
@@ -35,32 +37,36 @@ title: 서비스 재매핑 규칙
 | Python     | [1.19.0][5]                      |
 | Ruby       | [1.15.0][8]                      |
 
-## 서비스 재매핑 규칙을 생성하세요 {#create-a-service-remapping-rule}
+## 서비스 재매핑 규칙 생성 {#create-a-service-remapping-rule}
 
 ### 1단계: 재매핑 작업 및 대상 엔터티를 선택하세요 {#step-1-select-remapping-action-and-entities-to-target}
 
-1. Datadog에서 {{< ui >}}APM{{< /ui >}} > {{< ui >}}Catalog{{< /ui >}} > {{< ui >}}Manage{{< /ui >}} > [{{< ui >}}Service Remapping{{< /ui >}}][13]로 이동합니다. {{< ui >}}Add Service Rule{{< /ui >}}을 클릭하여 계측된 서비스를 재매핑하세요. 추론된 서비스, 데이터 저장소 또는 대기열을 재매핑하려면 {{< ui >}}Inferred Entity Rules{{< /ui >}} 탭을 선택하고 {{< ui >}}Add Inferred Entity Rule{{< /ui >}}를 클릭하세요. 
+1. Datadog에서 {{< ui >}}APM{{< /ui >}} > {{< ui >}}Catalog{{< /ui >}} > {{< ui >}}Manage{{< /ui >}} > [{{< ui >}}Service Remapping{{< /ui >}}][13]로 이동합니다. {{< ui >}}Add Service Rule{{< /ui >}}을 클릭하여 계측된 서비스를 재매핑하세요. 추론된 서비스, 데이터 저장소 또는 대기열을 재매핑하려면 {{< ui >}}Inferred Entity Rules{{< /ui >}} 탭을 선택하고 {{< ui >}}Add Inferred Entity Rule{{< /ui >}}을 클릭하세요. 
 
    또는 {{< ui >}}APM{{< /ui >}} > [{{< ui >}}Catalog{{< /ui >}}][14]로 이동한 다음 서비스를 클릭하여 서비스 측면 패널을 여세요. 거기에서 {{< ui >}}Service Page{{< /ui >}} > {{< ui >}}Service Remapping{{< /ui >}}을 클릭하세요.
    {{< img src="tracing/services/renaming_rules/service-side-panel.png" alt="서비스 페이지 드롭다운 메뉴에서 서비스 재매핑 옵션을 보여주는 서비스 측면 패널" style="width:100%;" >}}
 1. 새 재매핑 규칙에 대해 수행할 재매핑 작업을 선택하세요.
    - 단일 엔티티 분할, 엔티티 이름 바꾸기, 여러 엔티티 병합 또는 여러 엔티티 이름 바꾸기를 수행하려면 {{< ui >}}Remap services{{< /ui >}}을 선택하세요.
    - 인프라 태그를 기반으로 서비스를 식별하려면 {{< ui >}}Correlate telemetry{{< /ui >}}를 선택하세요.
-1. 검색 창을 사용하여 재매핑할 엔티티를 선택하세요.
+1. 검색창을 사용하여 다시 매핑하려는 엔티티의 쿼리를 작성하세요.
    - 하나 이상의 엔티티를 선택할 수 있지만, 모두 동일한 유형(서비스, 추론된 서비스, 데이터 저장소 또는 대기열)이어야 합니다. 표시 이름 메타데이터가 아닌 `service` 또는 `peer.service` 태그를 기준으로 서비스를 선택하세요.
-   - 엔티티를 선택하면 백그라운드에서 스팬 쿼리가 생성됩니다. {{< ui >}}Build Advanced Query{{< /ui >}}을 선택하여 쿼리를 편집하세요.
+   - 와일드카드(*)를 사용하여 여러 엔티티를 한 번에 선택할 수도 있습니다.
+   - 서비스 쿼리는 모든 태그와 다음 속성을 지원합니다. `@language`, `@http.endpoint`, `@http.method`, `@peer.*`.
    - 서비스를 인프라 태그와 상관관계로 연결하는 경우 _하나의_ 서비스만 선택할 수 있습니다. 텔레메트리 상관관계를 위해 인프라 태그를 선택하세요. 선택한 서비스와 동일한 인프라 태그를 가진 모든 텔레메트리는 단일 통합 서비스 이름으로 재매핑됩니다.
 
 ### 2단계: 새 엔티티 이름을 지정하세요 {#step-2-specify-new-entity-name}
 
 텍스트 상자에 선택한 엔티티(또는 엔티티들)의 고유 이름을 입력하세요. 또는 태그 값을 사용하세요.`{{tagName}}` 구문을 사용하여 엔티티의 태그를 기반으로 재매핑하세요. 입력하는 동안 새 서비스 이름의 미리 보기가 나타납니다.
    1. 태그 값이 패턴을 따르는 경우, 정규 표현식을 적용하여 이름에서 원하는 부분만 추출하세요.
-**참고**: 미리 보기는 전체 목록이 아닙니다. 여러 값이 있는 태그를 기반으로 서비스를 재매핑하는 경우, 미리 보기에는 스팬이 가장 많은 값만 나타납니다. 
+**참고**: 미리 보기에는 전체 목록이 나와 있지 않습니다. 여러 값이 있는 태그를 기반으로 서비스를 재매핑하는 경우, 미리 보기에는 스팬이 가장 많은 값만 나타납니다. 
 
 ### 3단계: 규칙 이름을 지정하고 검토하세요 {#step-3-name-your-rule-and-review}
 
-1. 선택적으로, 나중에 식별할 수 있도록 재매핑 규칙에 대한 설명 이름을 입력하세요.
-1. 재매핑 규칙을 검토하고 저장하세요. 규칙을 저장한 후 _적용되기까지 약 1분이 소요될 수 있습니다_.
+1. 필요시 나중에 재매핑 규칙을 식별할 수 있도록 설명이 포함된 이름을 입력합니다.
+1. 재매핑 규칙을 검토하고 저장합니다. 규칙을 저장한 후 _적용되기까지 약 1분이 소요될 수 있습니다_.
+
+## Bits Chat을 사용한 서비스 다시 매핑 {#service-remapping-with-bits-chat}
+Bits Chat 서비스 다시 매핑 스킬로 서비스 이름을 바꾸세요. 스킬을 활성화하려면 **Bits AI** > **Bits Chat** > **Settings**로 이동합니다. **Skills**로 이동하여 `service-remapping`을 켭니다. 그런 다음 Bits Chat에 다시 매핑 규칙을 생성, 삭제 또는 업데이트하도록 요청합니다.
 
 ## 재매핑 규칙 동작 {#remapping-rules-behavior}
 
@@ -97,6 +103,7 @@ title: 서비스 재매핑 규칙
 [14]: https://app.datadoghq.com/software
 [15]: /ko/tracing/services/service_override_removal
 [16]: https://github.com/DataDog/dd-trace-js/releases/tag/v3.37.0
+[17]: /ko/tracing/services/resource_renaming_rules/
 
 ## 추가 자료 {#further-reading}
 

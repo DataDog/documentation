@@ -1,112 +1,112 @@
 ---
+description: Tutoriel étape par étape pour activer le traçage distribué pour une application
+  Go et le Datadog Agent s'exécutant dans des conteneurs distincts.
 further_reading:
 - link: /tracing/trace_collection/library_config/go/
-  tags: Documentation
-  text: Autres options de configuration de la bibliothèque de tracing
+  tag: Documentation
+  text: Options de configuration supplémentaires du SDK
 - link: /tracing/trace_collection/dd_libraries/go/
-  tags: Documentation
-  text: Instructions détaillées de configuration de la bibliothèque de tracing
+  tag: Documentation
+  text: Instructions détaillées de configuration du SDK
 - link: /tracing/trace_collection/compatibility/go/
-  tags: Documentation
+  tag: Documentation
   text: Frameworks Go pris en charge pour l'instrumentation automatique
 - link: /tracing/trace_collection/custom_instrumentation/go/
-  tags: Documentation
-  text: Configurer manuellement les traces et spans
+  tag: Documentation
+  text: Configuration manuelle des traces et des spans
 - link: /tracing/trace_pipeline/ingestion_mechanisms/
-  tags: Documentation
+  tag: Documentation
   text: Mécanismes d'ingestion
 - link: https://github.com/DataDog/dd-trace-Go
-  tags: GitHub
-  text: Référentiel du code open source de la bibliothèque de tracing
-
-title: 'Tutoriel : Activer le tracing pour une application Go et lʼAgent Datadog dans
-  des conteneurs'
+  tag: Code source
+  text: Dépôt de code source de la bibliothèque de traçage
+title: Tutoriel - Activation du traçage pour une application Go et le Datadog Agent
+  dans des conteneurs
 ---
+## Présentation {#overview}
 
-## Présentation
+Ce tutoriel vous guide à travers les étapes permettant d'activer le traçage sur un exemple d'application Go installée dans un conteneur. Dans ce scénario, le Datadog Agent est également installé dans un conteneur.
 
-Ce tutoriel détaille les étapes permettant l'activation du tracing sur un exemple d'application Go installée dans un conteneur. Pour cet exemple, l'Agent Datadog est également installé dans le conteneur.
+Pour d'autres scénarios, notamment l'application et l'Agent sur un host, l'application et l'Agent sur une infrastructure cloud, ainsi que les applications écrites dans d'autres langages, consultez les autres [tutoriels d'activation du traçage][1].
 
-Pour les autres scénarios, y compris lʼapplication et lʼAgent sur un host, lʼapplication et lʼAgent sur une infrastructure dans le cloud, et sur les applications écrites dans dʼautres langages, consultez les autres [tutoriels relatifs à lʼactivation du tracing][1].
+Consultez [Traçage d'applications Go][2] pour obtenir une documentation complète et générale sur la configuration du traçage pour Go. {{% tracing-go-v2 %}}
 
-Référez-vous à la section [Tracer des applications Go][2] pour consulter la documentation complète relative à la configuration du tracing pour Go.
+### Prérequis {#prerequisites}
 
-### Prérequis
-
-- Un compte Datadog et une [clé d'API de l'organisation][3]
+- Un compte Datadog et une [clé d'API d'organisation][3]
 - Git
 - Docker
 - Curl
-- Go version 1.18 et ultérieures
+- Go version 1.18+
 - Make et GCC
 
-## Installer lʼexemple dʼapplication Go conteneurisée
+## Installer l'exemple d'application Go conteneurisée {#install-the-sample-containerized-go-application}
 
-L'exemple de code pour ce tutoriel se trouve sur GitHub, à l'adresse suivante : [github.com/DataDog/apm-tutorial-golang.git][9]. Pour commencer, dupliquez le référentiel git :
+L'exemple de code pour ce tutoriel se trouve sur GitHub, à l'adresse [github.com/DataDog/apm-tutorial-golang.git][9]. Pour commencer, clonez le dépôt Git :
 
 {{< code-block lang="shell" >}}
 git clone https://github.com/DataDog/apm-tutorial-golang.git
 {{< /code-block >}}
 
-Ce référentiel contient une application Go dotée de plusieurs services, préconfigurée pour être exécutée au sein des conteneurs de Docker. Dans cet exemple, lʼapp est une app de note basique et une app de calendrier, chacune dotée dʼune API REST pour ajouter et modifier des données. Les fichiers YAML `docker-compose` sont situés dans le répertoire `docker`.
+Le dépôt contient une application Go multi-services préconfigurée pour être exécutée dans des conteneurs Docker. L'application exemple se compose d'une application de notes de base et d'une application de calendrier, chacune dotée d'une API REST pour ajouter et modifier des données. Les fichiers YAML `docker-compose` sont situés dans le répertoire `docker`.
 
-Ce tutoriel utilise le fichier `all-docker-compose.yaml`, qui crée des conteneurs pour les applications de notes et de calendrier, ainsi que pour lʼAgent Datadog.
+Ce tutoriel utilise le fichier `all-docker-compose.yaml`, qui construit des conteneurs pour les applications de notes et de calendrier ainsi que pour le Datadog Agent.
 
-### Débuter et sʼentraîner avec lʼexemple dʼapplication
+### Démarrage et test de l'application exemple {#starting-and-exercising-the-sample-application}
 
-1. Créez les conteneurs de lʼapplication en exécutant :
+1. Construisez les conteneurs de l'application en exécutant :
    {{< code-block lang="shell" >}}
    docker-compose -f all-docker-compose.yaml build{{< /code-block >}}
 
-1. Démarrez les conteneurs :
+1. Démarrez les conteneurs :
 
    {{< code-block lang="shell" >}}
    docker-compose -f all-docker-compose.yaml up -d{{< /code-block >}}
 
-1. Vérifiez que les conteneurs s'exécutent correctement avec la commande `docker ps`. La sortie devrait ressembler à ceci :
+1. Vérifiez que les conteneurs sont en cours d'exécution avec la commande `docker ps`. Vous devriez voir quelque chose comme ceci :
    {{< code-block lang="shell" disable_copy="true" >}}
-   CONTAINER ID   IMAGE                           COMMAND                  CREATED              STATUS                          PORTS                    NAMES
-   0a4704ebed09   docker-notes                    "./cmd/notes/notes"      About a minute ago   Up About a minute               0.0.0.0:8080->8080/tcp   notes
-   9c428d7f7ad1   docker-calendar                 "./cmd/calendar/cale..."   About a minute ago   Up About a minute               0.0.0.0:9090->9090/tcp   calendar
-   b2c2bafa6b36   gcr.io/datadoghq/agent:latest   "/bin/entrypoint.sh"     About a minute ago   Up About a minute (unhealthy)   8125/udp, 8126/tcp       datadog-ag
+   CONTAINER ID   IMAGE                                  COMMAND                  CREATED              STATUS                          PORTS                    NAMES
+   0a4704ebed09   docker-notes                           "./cmd/notes/notes"      About a minute ago   Up About a minute               0.0.0.0:8080->8080/tcp   notes
+   9c428d7f7ad1   docker-calendar                        "./cmd/calendar/cale…"   About a minute ago   Up About a minute               0.0.0.0:9090->9090/tcp   calendar
+   b2c2bafa6b36   registry.datadoghq.com/agent:latest    "/bin/entrypoint.sh"     About a minute ago   Up About a minute (unhealthy)   8125/udp, 8126/tcp       datadog-ag
    {{< /code-block >}}
 
-1. L'exemple d'application `notes` est une API REST standard qui stocke des données dans une base de données en mémoire. Utilisez `curl` pour envoyer quelques requêtes d'API :
+1. L'application `notes` exemple est une API REST de base qui stocke les données dans une base de données en mémoire. Utilisez `curl` pour envoyer quelques requêtes API :
 
    `curl localhost:8080/notes`
-   : Renvoie `[]` car il n'y a encore rien dans la base de données.
+   : Renvoie `[]` car il n'y a encore rien dans la base de données
 
    `curl -X POST 'localhost:8080/notes?desc=hello'`
-   : Ajoute une note avec la description `hello` et une valeur dʼID de `1`. Renvoie `{"id":1,"description":"hello"}`.
+   : Ajoute une note avec la description `hello` et une valeur d'ID de `1`. Renvoie `{"id":1,"description":"hello"}`
 
    `curl localhost:8080/notes/1`
-   : Renvoie la note dont la valeur `id` est `1` : `{"id":1,"description":"hello"}`
+   : Renvoie la note dont la valeur `id` est `1` : `{"id":1,"description":"hello"}`
 
    `curl -X POST 'localhost:8080/notes?desc=otherNote'`
-   : Ajoute une note avec la description `otherNote` et une valeur dʼID de `2`. Renvoie `{"id":2,"description":"otherNote"}`.
+   : Ajoute une note avec la description `otherNote` et une valeur d'ID de `2`. Renvoie `{"id":2,"description":"otherNote"}`
 
    `curl localhost:8080/notes`
-   : Renvoie le contenu de la base de données : `[{"id":1,"description":"hello"},{"id";2,"description":"otherNote"}]`
+   : Renvoie le contenu de la base de données : `[{"id":1,"description":"hello"},{"id";2,"description":"otherNote"}]`
 
-1. Exécutez d'autres appels API pour voir l'application en action. Lorsque vous avez terminé, arrêtez et retirez les conteneurs et assurez-vous qu'ils ont été retirés :
+1. Exécutez d'autres appels API pour voir l'application en action. Une fois terminé, arrêtez et supprimez les conteneurs et assurez-vous qu'ils ont bien été supprimés :
    {{< code-block lang="shell" >}}
    docker-compose -f all-docker-compose.yaml down
    docker-compose -f all-docker-compose.yaml rm{{< /code-block >}}
 
-## Activer le tracing
+## Activer le traçage {#enable-tracing}
 
-Configurez ensuite l'application Go pour activer le traçage. Comme l'Agent s'exécute sur un conteneur, il n'est pas nécessaire d'installer quoi que ce soit.
+Ensuite, configurez l'application Go pour activer le traçage. Comme l'Agent s'exécute dans un conteneur, il n'est pas nécessaire d'installer quoi que ce soit.
 
-Pour activer la prise en charge du traçage, supprimez la mise en commentaire l-des importations suivantes dans `apm-tutorial-golang/cmd/notes/main.go`  :
+Pour activer la prise en charge du traçage, décommentez les importations suivantes dans `apm-tutorial-golang/cmd/notes/main.go` :
 
 {{< code-block lang="go" filename="cmd/notes/main.go" >}}
-sqltrace "gopkg.in/DataDog/dd-trace-go.v1/contrib/database/sql"
-chitrace "gopkg.in/DataDog/dd-trace-go.v1/contrib/go-chi/chi"
-httptrace "gopkg.in/DataDog/dd-trace-go.v1/contrib/net/http"
-"gopkg.in/DataDog/dd-trace-go.v1/ddtrace/tracer"
+    sqltrace "github.com/DataDog/dd-trace-go/contrib/database/sql/v2"
+    chitrace "github.com/DataDog/dd-trace-go/contrib/go-chi/chi/v2"
+    httptrace "github.com/DataDog/dd-trace-go/contrib/net/http/v2" 
+    "github.com/DataDog/dd-trace-go/v2/ddtrace/tracer" 
 {{< /code-block >}}
 
-Dans la fonction `main()`, supprimez la mise en commentaire des lignes suivantes :
+Dans la fonction `main()`, décommentez les lignes suivantes :
 
 {{< code-block lang="go" filename="cmd/notes/main.go" >}}
 tracer.Start()
@@ -120,30 +120,30 @@ client = httptrace.WrapClient(client, httptrace.RTWithResourceNamer(func(req *ht
 {{< /code-block >}}
 
 {{< code-block lang="go" filename="cmd/notes/main.go" >}}
-r.Use(chitrace.Middleware(chitrace.WithServiceName("notes")))
+r.Use(chitrace.Middleware(chitrace.WithService("notes")))
 {{< /code-block >}}
 
-Dans `setupDB()`, supprimez la mise en commentaire des lignes suivantes :
+Dans `setupDB()`, décommentez les lignes suivantes :
 
 {{< code-block lang="go" filename="cmd/notes/main.go" >}}
-sqltrace.Register("sqlite3", &sqlite3.SQLiteDriver{}, sqltrace.WithServiceName("db"))
+sqltrace.Register("sqlite3", &sqlite3.SQLiteDriver{}, sqltrace.WithService("db"))
 db, err := sqltrace.Open("sqlite3", "file::memory:?cache=shared")
 {{< /code-block >}}
 
-Supprimez la mise en commentaire de la ligne suivante :
+Décommentez la ligne suivante :
 {{< code-block lang="go" filename="cmd/notes/main.go" >}}
 db, err := sql.Open("sqlite3", "file::memory:?cache=shared")
 {{< /code-block >}}
 
-## Ajouter le conteneur de l'Agent
+## Ajouter le conteneur de l'Agent {#add-the-agent-container}
 
-Ajoutez lʼAgent Datadog à la section services de votre fichier `all-docker-compose.yaml` pour ajouter lʼAgent à votre build :
+Ajoutez le Datadog Agent dans la section services de votre fichier `all-docker-compose.yaml` pour ajouter l'Agent à votre build :
 
-1. Supprimez la mise en commentaire de la configuration de l'Agent et indiquez votre propre [clé d'API Datadog][3] :
+1. Décommentez la configuration de l'Agent et spécifiez votre propre [clé d'API Datadog][3] :
    {{< code-block lang="yaml" filename="docker/all-docker-compose.yaml">}}
      datadog-agent:
      container_name: datadog-agent
-     image: "gcr.io/datadoghq/agent:latest"
+     image: "registry.datadoghq.com/agent:latest"
      pid: host
      environment:
        - DD_API_KEY=<DD_API_KEY_HERE>
@@ -155,9 +155,9 @@ Ajoutez lʼAgent Datadog à la section services de votre fichier `all-docker-com
        - /sys/fs/cgroup:/host/sys/fs/cgroup:ro
    {{< /code-block >}}
 
-1. Supprimez la mise en commentaire des champs `depends_on` pour `datadog-agent` dans le conteneur `notes`.
+1. Décommentez les champs `depends_on` pour `datadog-agent` dans le conteneur `notes`.
 
-1. Vous noterez que dans la section du service `notes`, la variable dʼenvironnement `DD_AGENT_HOST` est définie sur le hostname du conteneur de lʼAgent. Votre section du conteneur `notes` devrait ressembler à ceci :
+1. Observez que dans la section de service `notes`, la variable d'environnement `DD_AGENT_HOST` est définie sur le nom de host du conteneur de l'Agent. Votre section de conteneur `notes` devrait ressembler à ceci :
    {{< code-block lang="yaml" filename="docker/all-docker-compose.yaml">}}
    notes:
     container_name: notes
@@ -181,11 +181,11 @@ Ajoutez lʼAgent Datadog à la section services de votre fichier `all-docker-com
 #     - calendar
       - datadog-agent
    {{< /code-block >}}
-   Vous configurerez les sections et les variables de `calendar` plus loin dans ce tutoriel.
+   Vous configurerez les sections et variables `calendar` plus tard dans ce tutoriel.
 
-## Démarrer les conteneurs pour explorer lʼinstrumentation automatique
+## Lancer les conteneurs pour explorer l'instrumentation automatique {#launch-the-containers-to-explore-automatic-instrumentation}
 
-Maintenant que la bibliothèque de tracing est installée, lancez les conteneurs de votre application et commencez à recevoir des traces. Exécutez les commandes suivantes :
+Maintenant que le SDK est installé, lancez vos conteneurs d'application et commencez à recevoir des traces. Exécutez les commandes suivantes :
 
 {{< code-block lang="shell" >}}
 docker-compose -f all-docker-compose.yaml build
@@ -193,11 +193,11 @@ docker-compose -f all-docker-compose.yaml up -d{{< /code-block >}}
 
 Pour commencer à générer et à collecter des traces, lancez à nouveau l'application avec `make run`.
 
-Vous pouvez savoir si l'Agent fonctionne en observant les sorties en continu du terminal, ou en ouvrant [l'explorateur d'événements][8] dans Datadog et en affichant l'événement de départ de l'Agent :
+Vous pouvez vérifier que l'Agent fonctionne en observant la sortie continue dans le terminal ou en ouvrant [Events Explorer][8] dans Datadog pour y voir l'événement de démarrage de l'Agent :
 
-{{< img src="tracing/guide/tutorials/tutorial-python-container-agent-start-event.png" alt="Événement de départ de l'Agent affiché dans l'Events Explorer" style="width:100%;" >}}
+{{< img src="tracing/guide/tutorials/tutorial-python-container-agent-start-event.png" alt="Événement de démarrage de l'Agent affiché dans Events Explorer" style="width:100%;" >}}
 
-Utilisez `curl` pour envoyer à nouveau des demandes à l'application :
+Utilisez `curl` pour envoyer à nouveau des requêtes à l'application :
 
 `curl localhost:8080/notes`
 : `[]`
@@ -211,31 +211,31 @@ Utilisez `curl` pour envoyer à nouveau des demandes à l'application :
 `curl localhost:8080/notes`
 : `[{"id":1,"description":"hello"}]`
 
-Attendez quelques instants et jetez un coup d'œil à votre IU Datadog. Accédez à [**APM > Traces**][11]. La liste des traces ressemble à ceci :
+Patientez quelques instants et consultez votre interface utilisateur Datadog. Accédez à [{{< ui >}}APM{{< /ui >}} > {{< ui >}}Traces{{< /ui >}}][11]. La liste Traces affiche quelque chose comme ceci :
 
-{{< img src="tracing/guide/tutorials/tutorial-go-host-traces2.png" alt="Traces view shows trace data coming in from host." style="width:100%;" >}}
+{{< img src="tracing/guide/tutorials/tutorial-go-host-traces2.png" alt="La vue Traces affiche les données de trace provenant du host." style="width:100%;" >}}
 
-Il y a des entrées pour la base de données (`db`) et l'application `notes`. La liste des traces montre tous les spans, leur date de début, la ressource suivie avec le span et la durée.
+Il existe des entrées pour la base de données (`db`) et l'application `notes`. La liste des traces affiche tous les spans, leur heure de début, la ressource suivie par chaque span et le temps nécessaire à leur exécution.
 
-Si aucune trace ne s'affiche, effacez les filtres actifs dans le champ **Traces** Search (il peut arriver qu'une variable d'environnement telle que `ENV` soit filtrée alors que vous ne l'utilisez pas).
+Si vous ne voyez pas de traces, effacez tout filtre dans le champ {{< ui >}}Traces{{< /ui >}} Search (parfois, il filtre sur une variable d'environnement telle que `ENV` que vous n'utilisez pas).
 
-### Examiner une trace
+### Examiner une trace {#examine-a-trace}
 
-Sur la page Traces, cliquez sur une trace `POST /notes`. Cela affiche un flamegraph décrivant la durée de chaque span ainsi que les autres spans présentes avant la finalisation d'une span. La barre située en haut du graphique représente la span que vous avez sélectionnée sur l'écran précédent (dans le cas présent, le point d'entrée initial dans l'application notes).
+Sur la page Traces, cliquez sur une trace `POST /notes`, et vous verrez un graphique en flammes qui montre combien de temps chaque span a pris et quels autres spans se sont produits avant qu'un span ne soit terminé. La barre en haut du graphique est le span que vous avez sélectionné sur l'écran précédent (dans ce cas, le point d'entrée initial dans l'application de notes).
 
-La largeur d'une barre indique la durée totale de la span. Une barre moins large représente une span finalisée pendant le cycle de vie d'une barre plus large. 
+La largeur d'une barre indique le temps nécessaire à l'exécution du span qu'elle représente. Une barre à une profondeur inférieure représente un span qui se termine pendant la durée de vie d'une barre à une profondeur supérieure.
 
-Le flamegraph d'une trace `POST` ressemble à ceci :
+Le graphique en flammes pour une trace `POST` ressemble à ceci :
 
-{{< img src="tracing/guide/tutorials/tutorial-go-host-post-flame.png" alt="Un flamegraph pour une trace POST." style="width:100%;" >}}
+{{< img src="tracing/guide/tutorials/tutorial-go-host-post-flame.png" alt="Un graphique en flammes pour une trace POST." style="width:100%;" >}}
 
-Une trace `GET /notes` ressemble à ceci :
+Une trace `GET /notes` ressemble à ceci :
 
-{{< img src="tracing/guide/tutorials/tutorial-go-host-get-flame.png" alt="Un flamegraph pour une trace GET." style="width:100%;" >}}
+{{< img src="tracing/guide/tutorials/tutorial-go-host-get-flame.png" alt="Un graphique en flammes pour une trace GET." style="width:100%;" >}}
 
-## Configuration de tracing
+## Configuration du traçage {#tracing-configuration}
 
-Vous pouvez configurer la bibliothèque de traces de façon à ce quʼelle ajoute des tags à la télémétrie qu'elle envoie à Datadog. Les tags permettent de regrouper, filtrer et afficher les données de manière significative dans des dashboards et des graphiques. Pour ajouter des tags, spécifiez les variables dʼenvironnement lors de l'exécution de l'application. Le projet `Makefile` comprend les variables dʼenvironnement `DD_ENV`, `DD_SERVICE` et `DD_VERSION`, qui sont configurées de façon à activer le [tagging de service unifié][17] :
+Vous pouvez configurer le SDK pour ajouter des tags à la télémétrie qu'il envoie à Datadog. Les tags aident à regrouper, filtrer et afficher les données de manière significative dans les dashboards et les graphiques. Pour ajouter des tags, spécifiez des variables d'environnement lors de l'exécution de l'application. Le projet `Makefile` inclut les variables d'environnement `DD_ENV`, `DD_SERVICE` et `DD_VERSION`, qui sont définies pour activer [Unified Service Tagging][17] :
 
 {{< code-block lang="go" filename="docker/all-docker-compose.yaml" disable_copy="true" >}}
 environment:
@@ -244,41 +244,41 @@ environment:
   - DD_APM_NON_LOCAL_TRAFFIC=true
 {{< /code-block >}}
 
-Pour en savoir plus sur les options de configuration disponibles, référez-vous à la section [Configuring the Go Tracing Library][14] (en anglais).
+Pour plus d'informations sur les options de configuration disponibles, consultez [Configuring the Go SDK][14].
 
-### Utiliser les bibliothèques de tracing automatiques
+### Utiliser l'instrumentation automatique {#use-automatic-instrumentation}
 
-Datadog propose plusieurs bibliothèques entièrement compatibles pour Go qui permettent un traçage automatique lorsqu'elles sont implémentées dans le code. Dans le fichier `cmd/notes/main.go`, vous pouvez voir les bibliothèques `go-chi`, `sql`, et `http` être aliasés vers les bibliothèques Datadog correspondantes : `chitrace`, `sqltrace` et `httptrace` respectivement :
+Datadog dispose de plusieurs bibliothèques entièrement prises en charge pour Go qui permettent un traçage automatique lorsqu'elles sont implémentées dans le code. Dans le fichier `cmd/notes/main.go`, vous pouvez voir que les bibliothèques `go-chi`, `sql` et `http` sont utilisées comme alias des bibliothèques Datadog correspondantes : `chitrace`, `sqltrace` et `httptrace`, respectivement :
 
 {{< code-block lang="go" filename="cmd/notes/main.go" disable_copy="true" collapsible="true" >}}
 import (
   ...
-
-  sqltrace "gopkg.in/DataDog/dd-trace-go.v1/contrib/database/sql"
-  chitrace "gopkg.in/DataDog/dd-trace-go.v1/contrib/go-chi/chi"
-  httptrace "gopkg.in/DataDog/dd-trace-go.v1/contrib/net/http"
+  
+  sqltrace "github.com/DataDog/dd-trace-go/contrib/database/sql/v2"
+  chitrace "github.com/DataDog/dd-trace-go/contrib/go-chi/chi/v2"
+  httptrace "github.com/DataDog/dd-trace-go/contrib/net/http/v2"
   ...
 )
 {{< /code-block >}}
 
-Dans `cmd/notes/main.go`, les bibliothèques Datadog sont initialisées avec l'option `WithServiceName`. Par exemple, la bibliothèque `chitrace` est initialisée comme suit :
+Dans `cmd/notes/main.go`, les bibliothèques Datadog sont initialisées avec l'option `WithService`. Par exemple, la bibliothèque `chitrace` est initialisée comme suit :
 
 {{< code-block lang="go" filename="cmd/notes/main.go" disable_copy="true" collapsible="true" >}}
 r := chi.NewRouter()
 r.Use(middleware.Logger)
-r.Use(chitrace.Middleware(chitrace.WithServiceName("notes")))
+r.Use(chitrace.Middleware(chitrace.WithService("notes")))
 r.Mount("/", nr.Register())
 {{< /code-block >}}
 
-L'utilisation de `chitrace.WithServiceName("notes")` garantit que tous les éléments tracés par la bibliothèque relèvent du nom de service `notes`.
+L'utilisation de `chitrace.WithService("notes")` garantit que tous les éléments tracés par la bibliothèque relèvent du nom de service `notes`.
 
-Le fichier `main.go` contient d'autres exemples d'implémentation pour chacune de ces bibliothèques. Pour obtenir la liste complète des bibliothèques, référez-vous à la section [Exigences de compatibilité Go][16].
+Le fichier `main.go` contient davantage d'exemples d'implémentation pour chacune de ces bibliothèques. Pour une liste exhaustive des bibliothèques, consultez [Exigences de compatibilité Go][16].
 
-### Utiliser le traçage personnalisé avec du contexte
+### Utiliser le traçage personnalisé avec le contexte {#use-custom-tracing-with-context}
 
-Lorsque le code ne relève pas d'une bibliothèque prise en charge, vous pouvez créer des spans manuellement.
+Dans les cas où le code ne relève pas d'une bibliothèque prise en charge, vous pouvez créer des spans manuellement.
 
-Supprimez les commentaires autour de la fonction `makeSpanMiddleware` dans `notes/notesController.go`. Il génère un intergiciel qui enveloppe une requête dans un span avec le nom fourni. Pour utiliser cette fonction, commentez les lignes suivantes :
+Supprimez les commentaires autour de la fonction `makeSpanMiddleware` dans `notes/notesController.go`. Il génère un middleware qui enveloppe une requête dans un span portant le nom fourni. Pour utiliser cette fonction, commentez les lignes suivantes :
 
 {{< code-block lang="go" filename="notes/notesController.go" disable_copy="true" collapsible="true" >}}
 r.Get("/notes", nr.GetAllNotes)                // GET /notes
@@ -288,7 +288,7 @@ r.Put("/notes/{noteID}", nr.UpdateNoteByID)    // PUT /notes/123
 r.Delete("/notes/{noteID}", nr.DeleteNoteByID) // DELETE /notes/123
 {{< /code-block >}}
 
-Supprimez les commentaires autour des lignes suivantes :
+Supprimez les commentaires autour des lignes suivantes :
 
 {{< code-block lang="go" disable_copy="true" filename="notes/notesController.go" collapsible="true" >}}
 r.Get("/notes", makeSpanMiddleware("GetAllNotes", nr.GetAllNotes))               // GET /notes
@@ -298,58 +298,58 @@ r.Put("/notes/{noteID}", makeSpanMiddleware("UpdateNote", nr.UpdateNoteByID))   
 r.Delete("/notes/{noteID}", makeSpanMiddleware("DeleteNote", nr.DeleteNoteByID)) // DELETE /notes/123
 {{< /code-block >}}
 
-Supprimez également le commentaire autour de l'importation suivante :
+Supprimez également le commentaire autour de l'importation suivante :
 
 {{< code-block lang="go" filename="notes/notesController.go" disable_copy="true" collapsible="true" >}}
-"gopkg.in/DataDog/dd-trace-go.v1/ddtrace/tracer"
+"github.com/DataDog/dd-trace-go/v2/ddtrace/tracer"
 {{< /code-block >}}
 
-L'exemple d'application contient plusieurs exemples de traçage personnalisé. En voici quelques autres. Supprimez les commentaires pour activer ces spans :
+Il existe plusieurs exemples de traçage personnalisé dans l'application d'exemple. Voici quelques exemples supplémentaires. Supprimez les commentaires pour activer ces spans :
 
-La fonction `doLongRunningProcess` crée des spans enfant à partir d'un contexte parent :
+La fonction `doLongRunningProcess` crée des spans enfants à partir d'un contexte parent :
 
 {{< code-block lang="go" filename="notes/notesHelper.go" disable_copy="true" collapsible="true" >}}
 func doLongRunningProcess(ctx context.Context) {
-    childSpan, ctx := tracer.StartSpanFromContext(ctx, "traceMethod1")
-    childSpan.SetTag(ext.ResourceName, "NotesHelper.doLongRunningProcess")
-    defer childSpan.Finish()
+	childSpan, ctx := tracer.StartSpanFromContext(ctx, "traceMethod1")
+	childSpan.SetTag(ext.ResourceName, "NotesHelper.doLongRunningProcess")
+	defer childSpan.Finish()
 
-    time.Sleep(300 * time.Millisecond)
-    log.Println("Bonjour depuis le processus au long cours dans Notes")
-    privateMethod1(ctx)
+	time.Sleep(300 * time.Millisecond)
+	log.Println("Hello from the long running process in Notes")
+	privateMethod1(ctx)
 }
 {{< /code-block >}}
 
-La fonction `privateMethod1` illustre la création d'un service totalement distinct d'un contexte :
+La fonction `privateMethod1` montre comment créer un service complètement distinct à partir d'un contexte :
 
 {{< code-block lang="go" filename="notes/notesHelper.go" disable_copy="true" collapsible="true" >}}
 func privateMethod1(ctx context.Context) {
-    childSpan, _ := tracer.StartSpanFromContext(ctx, "manualSpan1",
-        tracer.SpanType("web"),
-        tracer.ServiceName("noteshelper"),
-    )
-    childSpan.SetTag(ext.ResourceName, "privateMethod1")
-    defer childSpan.Finish()
+	childSpan, _ := tracer.StartSpanFromContext(ctx, "manualSpan1",
+		tracer.SpanType("web"),
+		tracer.ServiceName("noteshelper"),
+	)
+	childSpan.SetTag(ext.ResourceName, "privateMethod1")
+	defer childSpan.Finish()
 
-    time.Sleep(30 * time.Millisecond)
-    log.Println("Bonjour depuis la méthode personnalisée privateMethod1 dans Notes")
+	time.Sleep(30 * time.Millisecond)
+	log.Println("Hello from the custom privateMethod1 in Notes")
 }
 {{< /code-block >}}
 
-Pour en savoir plus sur les traces personnalisées, consultez la section [Go Custom Instrumentation][12] (en anglais).
+Pour plus d'informations sur le traçage personnalisé, consultez [Instrumentation personnalisée Go][12].
 
-## Ajouter une deuxième application pour voir ses traces distribuées
+## Ajouter une seconde application pour voir les traces distribuées {#add-a-second-application-to-see-distributed-traces}
 
-Le tracing d'une seule application est un excellent début. Toutefois, le tracing sert surtout à voir la façon dont les requêtes circulent dans vos services. On appelle ceci le _tracing distribué_.
+Le traçage d'une seule application est un excellent début, mais la véritable valeur du traçage réside dans la visualisation du flux des requêtes à travers vos services. C'est ce qu'on appelle le _traçage distribué_.
 
-L'exemple de projet comprend une deuxième application, appelée `calendar`, qui renvoie une date aléatoire lorsqu'elle est appelée. L'endpoint `POST` dans l'application Notes possède un deuxième paramètre de requête appelé `add_date`. Lorsque la valeur est `y`, lʼapplication de notes appelle l'application de calendrier pour obtenir une date à ajouter à la note.
+Le projet d'exemple comprend une seconde application appelée `calendar` qui renvoie une date aléatoire à chaque appel. L'endpoint `POST` de l'application de notes possède un second paramètre de requête nommé `add_date`. Lorsqu'il est défini sur `y`, l'application de notes appelle l'application de calendrier pour obtenir une date à ajouter à la note.
 
-Pour activer le tracing dans l'application de calendrier :
+Pour activer le traçage dans l'application de calendrier :
 
-1. Supprimez la mise en commentaire des lignes suivantes dans `cmd/calendar/main.go` :
+1. Décommentez les lignes suivantes dans `cmd/calendar/main.go` :
    {{< code-block lang="go" filename="cmd/calendar/main.go" disable_copy="true" collapsible="true" >}}
-   chitrace "gopkg.in/DataDog/dd-trace-go.v1/contrib/go-chi/chi"
-   "gopkg.in/DataDog/dd-trace-go.v1/ddtrace/tracer"
+   chitrace "github.com/DataDog/dd-trace-go/contrib/go-chi/chi/v2" // 2.x
+    "github.com/DataDog/dd-trace-go/v2/ddtrace/tracer" // 2.x
    {{< /code-block >}}
 
    {{< code-block lang="go" filename="cmd/calendar/main.go" disable_copy="true" collapsible="true" >}}
@@ -358,10 +358,10 @@ Pour activer le tracing dans l'application de calendrier :
    {{< /code-block >}}
 
    {{< code-block lang="go" filename="cmd/calendar/main.go" disable_copy="true" collapsible="true" >}}
-   r.Use(chitrace.Middleware(chitrace.WithServiceName("calendar")))
+   r.Use(chitrace.Middleware(chitrace.WithService("calendar")))
    {{< /code-block >}}
 
-1. Ouvrez `docker/all-docker-compose.yaml` et supprimez la mise en commentaire du service `calendar` pour configurer le host de lʼAgent et les tags de service unifié pour l'application et pour Docker :
+1. Ouvrez `docker/all-docker-compose.yaml` et décommentez le service `calendar` pour configurer le host de l'Agent et les balises de service unifiées pour l'application et pour Docker :
    {{< code-block lang="yaml" filename="docker/all-docker-compose.yaml" >}}
    calendar:
      container_name: calendar
@@ -383,7 +383,7 @@ Pour activer le tracing dans l'application de calendrier :
      depends_on:
        - datadog-agent
    {{< /code-block >}}
-1. Dans la section du service `notes`, décommentez la variable dʼenvironnement `CALENDAR_HOST` et l'entrée `calendar` dans `depends_on` pour établir les connexions nécessaires entre les deux applications. Votre service de notes devrait ressembler à ceci :
+1. Dans la section du service `notes`, décommentez la variable d'environnement `CALENDAR_HOST` et l'entrée `calendar` dans `depends_on` pour établir les connexions nécessaires entre les deux applications. Votre service de notes devrait ressembler à ceci :
    {{< code-block lang="yaml" filename="docker/all-docker-compose.yaml" >}}
    notes:
      container_name: notes
@@ -408,33 +408,33 @@ Pour activer le tracing dans l'application de calendrier :
        - datadog-agent
    {{< /code-block >}}
 
-1. Arrêter tous les conteneurs en cours d'exécution :
+1. Arrêtez tous les conteneurs en cours d'exécution :
    {{< code-block lang="shell" >}}
    docker-compose -f all-docker-compose.yaml down{{< /code-block >}}
 
-1. Mettre en service vos conteneurs d'application :
+1. Démarrez vos conteneurs d'application :
    {{< code-block lang="shell" >}}
    docker-compose -f all-docker-compose.yaml build
    docker-compose -f all-docker-compose.yaml up -d{{< /code-block >}}
 
-1. Envoyez une requête POST avec le paramètre `add_date` :
+1. Envoyez une requête POST avec le paramètre `add_date` :
    {{< code-block lang="go">}}curl -X POST 'localhost:8080/notes?desc=hello_again&add_date=y'{{< /code-block >}}
 
-1. Dans le Trace Explorer, cliquez sur la dernière trace `notes` pour afficher une trace distribuée entre les deux services :
-   {{< img src="tracing/guide/tutorials/tutorial-go-host-distributed.png" alt="Un flamegraph pour une trace distribuée." style="width:100%;" >}}
+1. Dans le Trace Explorer, cliquez sur cette dernière trace `notes` pour voir une trace distribuée entre les deux services :
+   {{< img src="tracing/guide/tutorials/tutorial-go-host-distributed.png" alt="Un graphique en flammes pour une trace distribuée." style="width:100%;" >}}
 
-Ce flamegraph combine les interactions de plusieurs applications :
-- La première span est une requête POST envoyée par l'utilisateur et traitée par le routeur `chi` par l'intermédiaire de la bibliothèque `go-chi` compatible.
+Ce graphique en flammes combine les interactions de plusieurs applications :
+- Le premier span est une requête POST envoyée par l'utilisateur et gérée par le routeur `chi` via la bibliothèque `go-chi` prise en charge.
 - Le deuxième span est une fonction `createNote` qui a été tracée manuellement par la fonction `makeSpanMiddleware`. La fonction a créé un span à partir du contexte de la requête HTTP.
-- Le span suivant est la requête envoyée par l'application de notes utilisant la bibliothèque `http` compatible et le client initialisé dans le fichier `main.go`. Cette requête GET est envoyée à l'application de calendrier. Les spans de l'application de calendrier apparaissent en bleu parce qu'il s'agit de deux services distincts.
-- Dans l'application de calendrier, un routeur `go-chi` traite la requête GET et la fonction `GetDate` est tracée manuellement avec son propre span sous la requête GET.
-- Enfin, l'appel `db` violet est un service à part entière à partir de la bibliothèque `sql` compatible. Il apparaît au même niveau que la requête `GET /Calendar` car ils sont tous deux appelés par le span parent `CreateNote`.
+- Le span suivant est la requête envoyée par l'application de notes à l'aide de la bibliothèque `http` prise en charge et du client initialisé dans le fichier `main.go`. Cette requête GET est envoyée à l'application de calendrier. Les spans de l'application de calendrier apparaissent en bleu car il s'agit d'un service distinct.
+- Dans l'application de calendrier, un routeur `go-chi` gère la requête GET et la fonction `GetDate` est tracée manuellement avec son propre span sous la requête GET.
+- Enfin, l'appel `db` violet constitue un service à part entière issu de la bibliothèque `sql` prise en charge. Il apparaît au même niveau que la requête `GET /Calendar` car tous deux sont appelés par le span parent `CreateNote`.
 
-## Dépannage
+## Dépannage {#troubleshooting}
 
-Si vous ne recevez pas les traces comme prévu, configurez le mode debugging pour le traceur Go. Consultez la rubrique [Activer le mode debugging][13] pour en savoir plus.
+Si vous ne recevez pas les traces comme prévu, configurez le mode débogage pour le traceur Go. Lisez [Activer le mode débogage][13] pour en savoir plus.
 
-## Pour aller plus loin
+## Pour aller plus loin {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
@@ -455,3 +455,4 @@ Si vous ne recevez pas les traces comme prévu, configurez le mode debugging pou
 [15]: /fr/tracing/trace_pipeline/ingestion_mechanisms/?tab=Go
 [16]: /fr/tracing/trace_collection/compatibility/go/#library-compatibility
 [17]: /fr/getting_started/tagging/unified_service_tagging/
+[18]: /fr/tracing/trace_collection/custom_instrumentation/go/migration

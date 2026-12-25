@@ -1,146 +1,111 @@
 ---
+description: Surveillez les applications serverless avec des métriques, des traces
+  et des logs Lambda améliorés pour résoudre les problèmes de performance et les erreurs.
 further_reading:
-- link: /agent/basic_agent_usage/
+- link: agent/
   tag: Documentation
-  text: Utilisation de base de l'Agent
+  text: Le Datadog Agent
 - link: https://dtdg.co/fe
   tag: Validation des bases
-  text: Participer à une session interactive pour en savoir plus sur la surveillance
-    sans serveur
-title: Débuter avec la surveillance sans serveur AWS Lambda
+  text: Prenez part à une session interactive pour en savoir plus sur Serverless Monitoring
+title: Prise en main de Serverless Monitoring pour AWS Lambda
 ---
+## Présentation {#overview}
 
-## Présentation
+_Serverless_ est un modèle où les développeurs créent et exécutent des applications et des services en utilisant un fournisseur cloud, plutôt que de gérer eux-mêmes l'infrastructure. Datadog [Serverless Monitoring][1] collecte des métriques, des logs et des traces depuis votre infrastructure serverless, vous permettant de surveiller la santé et les performances de votre application.
 
-Le _serverless_ est un modèle dans lequel les développeurs créent et exécutent des applications et des services via un fournisseur de cloud. Ils n'ont ainsi plus besoin de gérer eux-mêmes l'infrastructure. La [surveillance sans serveur][10] Datadog recueille des métriques, des logs et des traces à partir de votre infrastructure sans serveur, vous permettant ainsi de surveiller l'intégrité et les performances de votre application.
+Ce guide utilise une [application exemple][2] serverless que vous pouvez lancer en utilisant un langage de programmation et un outil d'infrastructure en tant que code (IaC) que vous connaissez. Cette application dispose de Serverless Monitoring préconfiguré. Suivez ce guide pour voir comment résoudre un problème dans votre application exemple et quel type de visibilité Serverless Monitoring peut vous offrir.
 
-Dans ce guide, nous vous présentons un [prototype d'application][2] sans serveur que vous pouvez lancer en un clic. Une surveillance sans serveur est déjà configurée dans cette application. Suivez les instructions de ce guide pour découvrir comment résoudre les problèmes pouvant affecter votre application et prendre connaissance des types de visibilité offerts par la surveillance sans serveur.
+### Déployer l'application exemple {#deploy-the-sample-app}
 
-### Installer le prototype d'application
+1. Clonez le dépôt de l'[application exemple][3] sur votre machine locale.
+2. Choisissez un runtime et un outil IaC de votre choix et suivez le lien vers les instructions de déploiement spécifiques
+3. Trouvez votre [clé d'API Datadog][4] et votre [site Datadog][5] ({{< region-param key="dd_site" code="true" >}}). Vous en aurez besoin pour l'étape suivante.
+4. Suivez les instructions spécifiques au runtime et à l'outil IaC pour déployer l'application exemple.
+5. Une fois le déploiement terminé, vous pouvez soit utiliser la collection Postman à la racine du dépôt, soit exécuter le [test de charge][6].
 
-1. [Lancez la stack CloudFormation][3]. Ce lien vous redirige vers la page **Create stack** dans CloudFormation.
-2. Ajoutez votre [clé d'API Datadog][4] et votre [site Datadog][5] ({{< region-param key="dd_site" code="true" >}}). 
+Vous pouvez [voir les fonctions de votre application exemple dans Serverless View][7].
 
-  {{< img src="getting_started/serverless/aws_create_stack.png" alt="Gros plan sur deux fonctions" style="width:80%;">}}
+{{< img src="getting_started/serverless/serverless_view_2024_2.png" alt="Serverless Monitoring : Serverless View, une page d'exploration" style="width:80%;">}}
 
-   Ensuite, acceptez les fonctionnalités IAM et cliquez sur **Create Stack**.
+## Serverless View {#serverless-view}
 
-3. Une fois la stack créée, ouvrez l'onglet Outputs.
+La page Serverless View affiche la télémétrie de toutes les ressources serverless dans votre environnement AWS. Vous pouvez utiliser cette page comme point de départ pour surveiller, déboguer et optimiser vos applications.
 
-  {{< img src="getting_started/serverless/aws_outputs.png" alt="Gros plan sur deux fonctions" style="width:80%;">}}
+La page Serverless View regroupe vos ressources par `SERVICE_NAME`. Si vous avez appelé vos fonctions au moins une fois, vous verrez un groupe de services distinct pour chacun des services backend individuels.
 
-  Appelez plusieurs fois votre prototype d'application en accédant à la `ApiGatewayInvokeURL`. Vous recevrez ensuite le message de confirmation « Sent message to SNS ».
+{{< img src="getting_started/serverless/functions_view_2.png" alt="Gros plan sur deux fonctions" style="width:80%;">}}
 
-Chaque appel exécute les lignes suivantes :
+### Serverless Insights {#serverless-insights}
+Dans Serverless View, la colonne la plus à droite est intitulée {{< ui >}}Insights{{< /ui >}}. Datadog met automatiquement en évidence les problèmes potentiels dans vos applications serverless, tels qu'un [taux d'erreur élevé][8] et une [durée élevée][9] ; ces problèmes apparaissent dans la colonne {{< ui >}}Insights{{< /ui >}}.
 
-```python
-import boto3, os
+Pour votre exemple d'application serverless, Datadog a probablement détecté un [démarrage à froid][10]. Les démarrages à froid se produisent lorsque votre application serverless reçoit une augmentation soudaine du trafic. Cela peut se produire si la fonction recevait auparavant un nombre relativement constant de requêtes et a soudainement commencé à en recevoir davantage — ou, comme dans ce cas, lorsque la fonction était précédemment inactive et a été appelée pour la première fois.
 
-def handler(event, context):
-    sns = boto3.client('sns')
+## Examiner les erreurs {#investigate-errors}
 
-    sns.publish(
-        TopicArn=os.environ.get("SNS_TOPIC_ARN"),
-        Message='Message sent to SNS'
-        )
+L'exemple d'application génère périodiquement des erreurs et présente un temps de réponse lent. Cela provoque des délais d'attente Lambda dans le service de tarification des produits.
 
-    return {
-        "body": "Sent message to SNS",
-        "statusCode": 200
-    }
-```
+{{< img src="getting_started/serverless/dd_serverless_view_error_2.png" alt="Gros plan sur deux fonctions" style="width:80%;">}}
 
-Vous pouvez [voir les fonctions de votre prototype d'application dans la vue Serverless][6].
+Remarquez que les deux services sous `product-pricing-service` présentent des erreurs. La section {{< ui >}}Issues & Insights{{< /ui >}} en haut identifie également que l'un de vos services rencontre des problèmes de délais d'attente.
 
-{{< img src="getting_started/serverless/serverless_view_2024.png" alt="Surveillance sans serveur : vue Serverless, une page de l'explorer" style="width:80%;">}}
+{{< img src="getting_started/serverless/insights_and_issues.png" alt="Vue des insights et des problèmes dans Serverless View" style="width:80%;">}}
 
-## Vue Serverless
+## Détails de la fonction {#function-details}
+Cliquez sur votre fonction pour voir plus de détails concernant les invocations et les déploiements récents.
 
-La vue Serverless affiche les données de télémétrie de toutes les ressources sans serveur de votre environnement AWS. Vous pouvez utiliser cette page comme point de départ pour surveiller, débugger et optimiser vos applications.
+{{< img src="getting_started/serverless/details_error_2.png" alt="Gros plan sur deux fonctions" style="width:80%;">}}
 
-Si vous avez appelé votre prototype d'application au moins une fois, les fonctions `datadog-sample-entry-function` et `datadog-sample-sqs-consumer-function` seront affichées :
+La vue détaillée, comme illustré ci-dessus, contient trois graphiques. Vous pouvez les configurer pour afficher n'importe quelle métrique disponible ; par défaut, ils affichent trois [métriques Lambda améliorées][11] : invocations, erreurs et durée. 
 
-{{< img src="getting_started/serverless/functions_view.png" alt="Gros plan sur deux fonctions" style="width:80%;">}}
-
-### Insights Serverless
-Dans la vue Serverless, la colonne la plus à droite est intitulée **Insights**. Datadog met automatiquement en avant les problèmes potentiels détectés dans vos applications sans serveur, tels qu'un [taux d'erreurs élevé][7] ou une [durée élevée][8]. Ces problèmes figurent dans la colonne Insights.
-
-Concernant votre prototype d'application sans serveur, Datadog a probablement détecté un [démarrage à froid][9]. Cela se produit lorsque votre application sans serveur voit son trafic augmenter soudainement. La cause peut être une hausse soudaine du nombre de requêtes reçues par la fonction par rapport à la normale ou, comme c'est le cas ici, un premier appel d'une fonction auparavant inactive.
-
-## Créer une erreur pour enquêter
-
-Vous pouvez provoquer une erreur en modifiant la `datadog-sample-entry-function` dans le stack du prototype d'application.
-
-```python
-  # Code de la fonction Lambda entry
-  def handler(event, context):
-
-    raise Exception('Throw an error.')
-```
-
-{{< img src="getting_started/serverless/aws_error.png" alt="Gros plan sur deux fonctions" style="width:80%;">}}
+Datadog génère des métriques Lambda améliorées prêtes à l'emploi avec une faible latence, une granularité de quelques secondes et des métadonnées détaillées pour les démarrages à froid et les tags personnalisés. Vous pouvez également consulter le [dashboard des métriques Lambda améliorées][12] par défaut.
 
 
-Déployez ce changement et appelez à nouveau votre prototype d'application pour découvrir comment enquêter sur cette erreur dans Datadog.
+### Invocations {#invocations}
+L'onglet {{< ui >}}Invocations{{< /ui >}} affiche les dernières invocations de votre fonction. 
 
-{{< img src="getting_started/serverless/dd_serverless_view_error.png" alt="Gros plan sur deux fonctions" style="width:80%;">}}
+Chaque invocation est associée à une trace. Cliquez sur {{< ui >}}Open Trace{{< /ui >}} pour voir la trace de chaque invocation :
 
-Notez que la fonction `datadog-sample-entry-function` présente cinq erreurs.
+{{< img src="getting_started/serverless/dd_flame_graph_2.png" alt="Gros plan sur deux fonctions" style="width:80%;">}}
 
-## Détails de la fonction
-Cliquez sur votre fonction pour afficher les appels et les déploiements récents en détail.
+L'onglet {{< ui >}}Flame Chart{{< /ui >}} montre exactement ce qui s'est passé au cours de cette invocation, notamment les services qui ont représenté la plus grande part du temps d'exécution total. Le graphique en flammes affiche la requête au fur et à mesure qu'elle transite d'APIGateway vers votre `create-product-function`. 
 
-{{< img src="getting_started/serverless/details_error.png" alt="Gros plan sur deux fonctions" style="width:80%;">}}
+Si vous effectuez un zoom arrière, vous verrez également la trace complète de bout en bout à travers tous les services en aval.
 
-La vue détaillée, telle qu'illustrée ci-dessus, contient trois graphiques. Vous pouvez les configurer pour qu'ils affichent n'importe quelle métrique disponible. Par défaut, trois [métriques Lambda optimisées][10] sont affichées : les appels, les erreurs et la durée.
+{{< img src="getting_started/serverless/trace_map_2.png" alt="Gros plan sur deux fonctions" style="width:80%;">}}
 
-Datadog génère des métriques Lambda optimisées prêtes à l'emploi qui offrent une faible latence, une granularité de plusieurs secondes et des métadonnées détaillées pour les démarrages à froid et les tags personnalisés. Vous pouvez également afficher le [dashboard des métriques Lambda optimisées][11] par défaut.
+L'onglet {{< ui >}}Trace Map{{< /ui >}} visualise le flux de vos services et la manière dont ils se connectent les uns aux autres.
 
-
-### Appels
-L'onglet **Invocations** affiche les appels récents de votre fonction.
-
-Chaque appel est associé à une trace. Cliquez sur **Open Trace*** pour afficher la trace de chaque appel :
-
-{{< img src="getting_started/serverless/dd_flame_graph.png" alt="Gros plan sur deux fonctions" style="width:80%;">}}
-
-L'onglet **Flame Graph** affiche les événements survenus durant cet appel, notamment les services ayant enregistré le pourcentage le plus élevé du temps d'exécution total. Le flamegraph affiche le transit de la requête depuis APIGateway via votre `datadog-sample-sqs-function`, via SNS et SQS, et enfin via votre `datadog-sample-entry-function`.
-
-{{< img src="getting_started/serverless/trace_map.png" alt="Gros plan sur deux fonctions" style="width:80%;">}}
-
-L'onglet **Trace Map** vous permet de visualiser le cheminement de vos services et leurs interactions.
-
-La moitié inférieure de la vue Trace détaillée affiche une stack trace, qui indique la ligne de code à l'origine de l'erreur :
+Si vous consultez une trace avec une erreur, la moitié inférieure de la vue détaillée de la trace affiche les détails :
 
 ```
-Traceback (most recent call last):
-  File /opt/python/lib/python3.9/site-packages/datadog_lambda/wrapper.py, line 142, in __call__
-    self.response = self.func(event, context, **kwargs)
-File /var/task/index.py, line 17, in handler
-    raise Exception('Throw an error.')
-Exception: Throw an error.
+Error: Failure generating prices
+  at PricingService.calculate (/var/task/index.js:94382:13)
+  at ProductUpdatedEventHandler.handle (/var/task/index.js:95826:51)
+  at handler (/var/task/index.js:95854:34)
 ```
 
-En dessous, vous pouvez également examiner les charges utiles des requêtes et des réponses Lambda. Datadog recueille les charges utiles des événements pour chaque appel Lambda.
+En dessous, vous pouvez également examiner les charges utiles de requête et de réponse de votre Lambda. Datadog collecte les charges utiles d'événement pour chaque invocation Lambda.
 
-### Logs
+### Logs {#logs}
 
-Les logs du prototype d'application sans serveur sont activés par défaut. Vous pouvez consulter les logs de chaque fonction via son onglet **Logs**.
+Les logs de l'application exemple serverless sont activés par défaut. Vous pouvez voir les logs de chaque fonction sous son onglet {{< ui >}}Logs{{< /ui >}}. 
 
-{{< img src="getting_started/serverless/dd_logs_view.png" alt="Gros plan sur deux fonctions" style="width:80%;">}}
+{{< img src="getting_started/serverless/dd_logs_view_2.png" alt="Gros plan sur deux fonctions" style="width:80%;">}}
 
-Vous pouvez filtrer ces logs pour n'afficher que les erreurs, mais aussi les consulter dans le [Log Explorer][12].
+Vous pouvez filtrer ces logs pour ne voir que les erreurs, ou les afficher dans le [Log Explorer][13].
 
 
 [1]: /fr/serverless
 [2]: https://github.com/DataDog/serverless-sample-app
-[3]: https://console.aws.amazon.com/cloudformation/home#/stacks/create/review?stackName=datadog-serverless-sample-app&templateURL=https://datadog-cloudformation-template.s3.amazonaws.com/aws/serverless-sample-app/latest.yaml
+[3]: https://github.com/DataDog/serverless-sample-app?tab=readme-ov-file#implementations
 [4]: https://app.datadoghq.com/organization-settings/api-keys
 [5]: https://docs.datadoghq.com/fr/getting_started/site
-[6]: https://app.datadoghq.com/functions?cloud=aws&text_search=datadog-serverless-sample-app
-[7]: https://docs.datadoghq.com/fr/serverless/guide/insights/#high-errors
-[8]: https://docs.datadoghq.com/fr/serverless/guide/insights/#high-duration
-[9]: https://docs.datadoghq.com/fr/serverless/guide/insights/#cold-starts
-[10]: https://docs.datadoghq.com/fr/serverless/enhanced_lambda_metrics
-[11]: https://app.datadoghq.com/screen/integration/30306?_gl=1*19700i3*_ga*OTk0Mjg4Njg4LjE2NDIwOTM2OTY.*_ga_KN80RDFSQK*MTY0OTI3NzAyMC4xNTAuMS4xNjQ5MjgzMjI1LjA.
-[12]: https://docs.datadoghq.com/fr/logs/explorer/
+[6]: https://github.com/DataDog/serverless-sample-app/tree/main?tab=readme-ov-file#load-tests
+[7]: https://app.datadoghq.com/functions?cloud=aws&text_search=product
+[8]: https://docs.datadoghq.com/fr/serverless/guide/insights/#high-errors
+[9]: https://docs.datadoghq.com/fr/serverless/guide/insights/#high-duration
+[10]: https://docs.datadoghq.com/fr/serverless/guide/insights/#cold-starts
+[11]: https://docs.datadoghq.com/fr/serverless/enhanced_lambda_metrics
+[12]: https://app.datadoghq.com/screen/integration/30306?_gl=1*19700i3*_ga*OTk0Mjg4Njg4LjE2NDIwOTM2OTY.*_ga_KN80RDFSQK*MTY0OTI3NzAyMC4xNTAuMS4xNjQ5MjgzMjI1LjA.
+[13]: https://docs.datadoghq.com/fr/logs/explorer/

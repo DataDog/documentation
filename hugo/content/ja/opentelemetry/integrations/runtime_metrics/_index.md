@@ -7,238 +7,292 @@ aliases:
 further_reading:
 - link: /tracing/metrics/runtime_metrics/
   tag: ドキュメント
-  text: APM ランタイム メトリクス
+  text: APMランタイムメトリクス
 - link: /opentelemetry/mapping/metrics_mapping/
   tag: ドキュメント
-  text: OpenTelemetry メトリクスマッピング
-title: OpenTelemetry ランタイムメトリクス
+  text: OpenTelemetryメトリクスのマッピング
+title: OpenTelemetryランタイムメトリクス
 ---
+## 概要 {#overview}
 
-## 概要
+ランタイムメトリクスは、メモリ使用量、ガベージコレクション、並列化など、アプリケーションのパフォーマンスに関する洞察を提供します。Datadog SDK は、サポートされている各言語で[ランタイムメトリクスの収集][5]を提供します。また、OpenTelemetry (OTel) も、OpenTelemetry SDK を通じて Datadog に送信できる互換性のあるランタイムメトリクスを収集します。
 
-ランタイム メトリクスは、メモリ使用量、ガーベジ コレクション、並列化を含むアプリケーション パフォーマンスに関するインサイトを提供します。Datadog トレース ライブラリは、サポートされている各言語向けに [ランタイム メトリクス収集][5] を提供します。また、OpenTelemetry (OTel) でも、OpenTelemetry SDK を介して Datadog に送信できる互換のランタイム メトリクスを収集します。
+## 互換性 {#compatibility}
 
-## 互換性
-
-Datadog は、以下の言語に対する OpenTelemetry ランタイム メトリクスをサポートします。
+Datadog は、以下の言語の OpenTelemetry ランタイムメトリクスをサポートしています。
 - Java
 - .NET
 - Go
+- Node.js
+- Python
 
-ホストおよびコンテナのメトリクス マッピングの詳細は、[OpenTelemetry メトリクス マッピング][1] を参照してください。
+ホストおよびコンテナのメトリクスのマッピングについては、[OpenTelemetry メトリクスのマッピング][1]を参照します。
 
-## Setup instructions
+## セットアップ手順 {#setup-instructions}
 
-### 1. 前提条件
+### 1. 前提条件 {#1-prerequisites}
 
-- OpenTelemetry メトリクスを Datadog に送信するよう [構成済み][2] であること。
-- Datadog で [対応する言語インテグレーション][3] をインストールしていること。
+- [OpenTelemetry メトリクスを Datadog に送信する設定][2]が完了していること。
+- [Datadog の対応する言語インテグレーション][3]をインストール済みであること。
 
-### 2. アプリケーションを構成する
+### 2. アプリケーションの構成 {#2-configure-your-application}
 
-OpenTelemetry SDK がランタイム メトリクスを送信するように構成する手順を見るには、言語を選択してください:
+言語を選択すると、ランタイムメトリクスを送信するための OpenTelemetry SDK の設定手順が表示されます。
+
+**注**: ランタイムメトリクスは、`MeterProvider`とメトリクスエクスポーターが設定されている場合にのみエクスポートされます。`OTEL_METRICS_EXPORTER`環境変数を設定するか、SDK の初期化時にプログラムで `metricReader` を設定します。Go、Node.js、Python では MeterProvider を手動で設定する必要がありますが、Java と .NET では自動インスツルメンテーションエージェントによって自動的に設定されます。
 
 {{< tabs >}}
 {{% tab "Java" %}}
 
-#### 自動インスツルメンテーション
+#### 自動インスツルメンテーション {#automatic-instrumentation}
 
-Java アプリケーションで [OpenTelemetry 自動インスツルメンテーション][3] を使用する場合、ランタイム メトリクスはデフォルトで有効です。
+Java アプリケーションで[OpenTelemetry 自動インスツルメンテーション][3]を使用する場合、ランタイムメトリクスはデフォルトで有効になっています。
 
-#### 手動インスツルメンテーション
+#### 手動インスツルメンテーション {#manual-instrumentation}
 
-[OpenTelemetry 手動インスツルメンテーション][4] を使用する場合は、利用している Java バージョン向けのガイドに従ってください:
+[OpenTelemetry 手動インスツルメンテーション][4]を使用する場合は、使用している Java バージョンのガイドに従います。
 - [Java 8][5]
 - [Java 17][6]
+
+#### 実験的なテレメトリ {#experimental-telemetry}
+
+実験的な OpenTelemetry ランタイムテレメトリを有効にすると、Java 向けに Datadog と OpenTelemetry の間のメトリクスマッピングが追加される場合があります。有効にするには、以下の環境変数を設定します。
+
+```
+OTEL_INSTRUMENTATION_RUNTIME_TELEMETRY_EMIT_EXPERIMENTAL_TELEMETRY=true
+```
+
+#### 追加の JMX メトリクス {#additional-jmx-metrics}
+
+デフォルトのランタイムインスツルメンテーション以外の JVM メトリクスを収集するには、[OpenTelemetry JMX Metric Scraper][9]をインストールします。スクレイパーは JMX 経由で MBeans をスクレイピングして OpenTelemetry メトリクスとして出力し、Datadog はそれらをランタイムメトリクスにマッピングします([収集されるデータ](#data-collected)の [JVM Contrib テーブル](#jvm-contrib)を参照)。
+
+これらの追加メトリクスを収集するには、`otel.jmx.target.source=legacy` でスクレイパーを設定します。スクレイパーの `instrumentation` ソースは、OpenTelemetry Java SDK が標準で生成するものと同じセマンティック規約に準拠したメトリクスを出力するため、収集対象は増えません。
+
+**注**: OpenTelemetry Java エージェントでサポートされる最小バージョンは [2.0.0](https://github.com/open-telemetry/opentelemetry-java-instrumentation/releases/tag/v2.0.0) です。
 
 [3]: https://opentelemetry.io/docs/instrumentation/java/automatic/
 [4]: https://opentelemetry.io/docs/instrumentation/java/manual/
 [5]: https://github.com/open-telemetry/opentelemetry-java-instrumentation/tree/main/instrumentation/runtime-telemetry/runtime-telemetry-java8/library
 [6]: https://github.com/open-telemetry/opentelemetry-java-instrumentation/tree/main/instrumentation/runtime-telemetry/runtime-telemetry-java17/library
+[8]: https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/deltatorateprocessor
+[9]: https://github.com/open-telemetry/opentelemetry-java-contrib/tree/main/jmx-scraper
 
 {{% /tab %}}
 
 {{% tab "Go" %}}
 
-OpenTelemetry Go アプリケーションは [手動でインスツルメント][3] されています。ランタイム メトリクスを有効にするには、[runtime パッケージ][4] のドキュメントを参照してください。
+#### 手動インスツルメンテーション {#manual-instrumentation-1}
+
+OpenTelemetry Goアプリケーションは[手動でインスツルメント][3]されます。ランタイムメトリクスを有効にするには、[runtime パッケージ][4]のドキュメントを参照します。
+
+**注**: [`go.opentelemetry.io/contrib/instrumentation/runtime`][4]でサポートされる最小バージョンは v0.46.0 で、Go 1.20 以降と [OpenTelemetry Go SDK v1.21.0+](https://github.com/open-telemetry/opentelemetry-go/releases/tag/v1.21.0) も必要です。
 
 [3]: https://opentelemetry.io/docs/instrumentation/go/manual/
 [4]: https://pkg.go.dev/go.opentelemetry.io/contrib/instrumentation/runtime
+[8]: https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/transformprocessor
+[9]: https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/cumulativetodeltaprocessor
 
 {{% /tab %}}
 
 {{% tab ".NET" %}}
 
-<div class="alert alert-danger">.NET OpenTelemetry SDK のサポートされる最小バージョンは <a href="https://github.com/open-telemetry/opentelemetry-dotnet/releases/tag/core-1.5.0">1.5.0</a> です</div>
+#### 自動インスツルメンテーション {#automatic-instrumentation-1}
 
-#### 自動インスツルメンテーション
+.NETアプリケーションで[OpenTelemetry自動インスツルメンテーション][3]を使用する場合、ランタイムメトリクスはデフォルトで有効になります。
 
-.NET アプリケーションで [OpenTelemetry 自動インスツルメンテーション][3] を使用する場合、ランタイム メトリクスはデフォルトで有効です。
+#### 手動インスツルメンテーション {#manual-instrumentation-2}
 
-#### 手動インスツルメンテーション
+[OpenTelemetry手動インスツルメンテーション][4]を使用する場合は、[OpenTelemetry.Instrumentation.Runtimeライブラリ][5]のドキュメントを参照してください。
 
-[OpenTelemetry 手動インスツルメンテーション][4] を使用する場合は、[OpenTelemetry.Instrumentation.Runtime ライブラリ][5] のドキュメントを参照してください。
+#### メトリクスエクスポート間隔 {#metric-export-interval}
 
-#### メトリクスのエクスポート間隔
-
-.NET OTel SDK のデフォルトのメトリクスのエクスポート間隔は、Datadog .NET SDK のデフォルトとは異なります。Datadog は、.NET サービスで [OTEL_METRIC_EXPORT_INTERVAL][7] 環境変数を設定し、Datadog のデフォルトのメトリクス エクスポート間隔に合わせることを推奨します:
+.NET OTel SDKのデフォルトのメトリクスエクスポート間隔は、Datadog .NET SDKのデフォルトとは異なります。Datadog では、.NET サービスで [OTEL_METRIC_EXPORT_INTERVAL][7] 環境変数を設定し、Datadog のデフォルトのメトリクスエクスポート間隔に合わせることを推奨します: 
 
 ```
 OTEL_METRIC_EXPORT_INTERVAL=10000
 ```
 
+**注**: サポートされている .NET OpenTelemetry SDK の最小バージョンは [1.5.0](https://github.com/open-telemetry/opentelemetry-dotnet/releases/tag/core-1.5.0) です。
+
 [3]: https://opentelemetry.io/docs/instrumentation/net/automatic/
 [4]: https://opentelemetry.io/docs/instrumentation/net/manual/
 [5]: https://github.com/open-telemetry/opentelemetry-dotnet-contrib/tree/main/src/OpenTelemetry.Instrumentation.Runtime
 [7]: https://opentelemetry.io/docs/specs/otel/configuration/sdk-environment-variables/#periodic-exporting-metricreader
+[8]: https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/deltatorateprocessor
+
+{{% /tab %}}
+
+{{% tab "Node.js" %}}
+
+#### 自動インスツルメンテーション {#automatic-instrumentation-2}
+
+Node.jsアプリケーションで[OpenTelemetry自動インスツルメンテーション][3]を使用する場合、ランタイムメトリクスは[`@opentelemetry/instrumentation-runtime-node`][5]パッケージを通じてデフォルトで有効になります。
+
+#### 手動インスツルメンテーション {#manual-instrumentation-3}
+
+[OpenTelemetry手動インスツルメンテーション][4]を使用する場合は、[`@opentelemetry/instrumentation-runtime-node`][5]ライブラリのドキュメントを参照してください。
+
+#### ホストメトリクス {#host-metrics}
+
+システムCPUやメモリ使用量などのホストレベルのメトリクスは、OpenTelemetry自動インスツルメンテーションには含まれていません。これらのメトリクスを収集するには: 
+
+1. [`@opentelemetry/host-metrics`][6] パッケージをインストールして設定します: 
+   
+   ```shell
+   npm install @opentelemetry/host-metrics
+   ```
+
+2. 既存の `MeterProvider` でパッケージを初期化します: 
+
+   ```javascript
+   const { HostMetrics } = require('@opentelemetry/host-metrics');
+   const { metrics } = require('@opentelemetry/api');
+   const hostMetrics = new HostMetrics({
+     meterProvider: metrics.getMeterProvider(),
+   });
+   hostMetrics.start();
+   ```
+
+このパッケージによって収集されるメトリクスのリストについては、[Node.js Contrib Hostテーブル](#nodejs-contrib-host)を参照してください。
+
+**注**: [`@opentelemetry/instrumentation-runtime-node`][5]でサポートされる最小バージョンは [0.9.0](https://github.com/open-telemetry/opentelemetry-js-contrib/releases/tag/instrumentation-runtime-node-v0.9.0) です。
+
+[3]: https://opentelemetry.io/docs/zero-code/js/
+[4]: https://opentelemetry.io/docs/languages/js/instrumentation/
+[5]: https://github.com/open-telemetry/opentelemetry-js-contrib/tree/main/packages/instrumentation-runtime-node
+[6]: https://github.com/open-telemetry/opentelemetry-js-contrib/tree/main/packages/host-metrics
+
+{{% /tab %}}
+
+{{% tab "Python" %}}
+
+#### インストール {#installation}
+
+ランタイムメトリクスは、Pythonアプリケーションではデフォルトで有効になっていません。[`opentelemetry-instrumentation-system-metrics`][5] パッケージをインストールします: 
+
+```shell
+pip install opentelemetry-instrumentation-system-metrics
+```
+
+#### 自動インスツルメンテーション {#automatic-instrumentation-3}
+
+Pythonアプリケーションに[OpenTelemetry自動インスツルメンテーション][3]を使用している場合、インストール後に`opentelemetry-instrument`がパッケージを検出して有効にします。
+
+#### 手動インスツルメンテーション {#manual-instrumentation-4}
+
+[OpenTelemetry 手動インスツルメンテーション][4]を使用する場合は、アプリケーションでパッケージを有効にします: 
+
+```python
+from opentelemetry.instrumentation.system_metrics import SystemMetricsInstrumentor
+
+SystemMetricsInstrumentor().instrument()
+```
+
+[3]: https://opentelemetry.io/docs/zero-code/python/
+[4]: https://opentelemetry.io/docs/languages/python/instrumentation/
+[5]: https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-system-metrics
 
 {{% /tab %}}
 
 {{< /tabs >}}
 
-## ランタイムメトリクスのダッシュボードを表示
+## ランタイムメトリクスダッシュボードの表示 {#view-runtime-metric-dashboards}
 
-セットアップ完了後は、次の場所でランタイム メトリクスを表示できます:
-- サービスの詳細ページ (下記の Java の例を参照)
-- Flame Graph metrics タブ
-- 既定の [ランタイム ダッシュボード][7]
+セットアップが完了すると、以下の場所でランタイムメトリクスを表示できます。
+- サービスの詳細ページ（以下のJavaの例を参照）
+- フレームチャートのメトリクスタブ
+- デフォルトのランタイムダッシュボード（[Javaの例][7]）
 
-{{< img src="opentelemetry/otel_runtime_metrics_service_page.png" alt="サービスページにある JVM Metrics タブに OpenTelemetry のランタイムメトリクスが表示されている様子" style="width:100%;" >}}
+{{< img src="opentelemetry/otel_runtime_metrics_service_page.png" alt="JVMメトリクスタブでOpenTelemetryランタイムメトリクスを表示しているサービスページ" style="width:100%;" >}}
 
-## 収集されたデータ
+## 収集されるデータ {#data-collected}
 
-Datadog で OpenTelemetry ランタイム メトリクスを使用する場合、次の両方を受け取ります:
-- OpenTelemetry オリジナルのランタイム メトリクス
-- 同等のメトリクスに対応する Datadog マッピング済みランタイム メトリクス
+以下の表は、Datadogの標準搭載のアプリ内機能のために収集されるOpenTelemetryランタイムメトリクスと、その説明、およびDatadogが正しいデータポイントを識別するために使用する属性条件（**フィルター**）をまとめたものです。
 
-OpenTelemetry ランタイム メトリクスには、ソースに応じて次のプレフィックスが付きます:
-
-| ソース | プレフィックス |
-| --- | --- |
-| [OTel Collector Datadog Exporter][100] | `otel.process.runtime.*` |
-| [Datadog Agent OTLP Ingest][101] | `process.runtime.*` |
-
-以下の表は、OpenTelemetry マッピングでサポートされる Datadog ランタイム メトリクスを示します。「N/A」は、対応する OpenTelemetry メトリクスが存在しないことを示します。
-
-<div class="alert alert-danger">OpenTelemetry ランタイム メトリクスは、メトリクス名により Datadog へマッピングされます。OpenTelemetry ランタイム メトリクスのためにホスト メトリクスの名前を変更しないでください。マッピングが壊れます。</div>
-
-[100]: /ja/opentelemetry/setup/collector_exporter/
-[101]: /ja/opentelemetry/setup/otlp_ingest_in_the_agent
+これらのメトリクスをDatadogで利用できるようにするために必要なCollectorプロセッサの設定については、上記の[Collector設定](#2-configure-your-application)の手順を参照してください。
 
 {{< tabs >}}
-{{% tab "Java" %}}
+{{< tab "Java" >}}
 
-| Datadog メトリクス | 説明 |  OpenTelemetry メトリクス |
-| --- | --- | --- |
-| `jvm.heap_memory` | 使用されている Java ヒープメモリの合計。 | `process.runtime.jvm.memory.usage` <br> `jvm.memory.used` |
-| `jvm.heap_memory_committed` | 使用するためにコミットされた Java ヒープメモリの合計。 | `process.runtime.jvm.memory.committed` <br> `jvm.memory.committed` |
-| `jvm.heap_memory_init` | 最初に割り当てられた Java ヒープメモリ。 | `process.runtime.jvm.memory.init` <br> `jvm.memory.init` |
-| `jvm.heap_memory_max` | 利用可能な Java ヒープメモリの最大値。 | `process.runtime.jvm.memory.limit` <br> `jvm.memory.limit` |
-| `jvm.non_heap_memory` | 使用される Java 非ヒープメモリの合計。非ヒープメモリとは、`Metaspace + CompressedClassSpace + CodeCache`です。 | `process.runtime.jvm.memory.usage` <br> `jvm.memory.used` |
-| `jvm.non_heap_memory_committed` | 使用するためにコミットされた Java 非ヒープメモリの合計。 | `process.runtime.jvm.memory.committed` <br> `jvm.memory.committed` |
-| `jvm.non_heap_memory_init` | 最初に割り当てられた Java 非ヒープメモリ。 | `process.runtime.jvm.memory.init` <br> `jvm.memory.init` |
-| `jvm.non_heap_memory_max` | 利用可能な Java 非ヒープメモリの最大値。 | `process.runtime.jvm.memory.limit` <br> `jvm.memory.limit` |
-| `jvm.gc.old_gen_size` | Old Generation メモリプールの現在の Java ヒープメモリ使用量 | `process.runtime.jvm.memory.usage` <br> `jvm.memory.used` |
-| `jvm.gc.eden_size` | Eden メモリプールの現在の Java ヒープメモリ使用量 | `process.runtime.jvm.memory.usage` <br> `jvm.memory.used` |
-| `jvm.gc.survivor_size` | Survivor メモリプールの現在の Java ヒープメモリ使用量 | `process.runtime.jvm.memory.usage` <br> `jvm.memory.used` |
-| `jvm.gc.metaspace_size` | Metaspace メモリプールの現在の Java 非ヒープメモリ使用量 | `process.runtime.jvm.memory.usage` <br> `jvm.memory.used` |
-| `jvm.thread_count` | ライブスレッドの数。 | `process.runtime.jvm.threads.count` <br> `jvm.thread.count` |
-| `jvm.loaded_classes` | 現在ロードされているクラスの数。 | `process.runtime.jvm.classes.current_loaded` <br> `jvm.class.count` |
-| `jvm.cpu_load.system` | システム全体の最近の CPU 使用率。 | `process.runtime.jvm.system.cpu.utilization` <br> `jvm.system.cpu.utilization` |
-| `jvm.cpu_load.process` | プロセスの最近の CPU 使用率。 | `process.runtime.jvm.cpu.utilization` <br> `jvm.cpu.recent_utilization` |
-| `jvm.buffer_pool.direct.used` | ダイレクトバッファが使用するメモリの量。 | `process.runtime.jvm.buffer.usage` <br> `jvm.buffer.memory.usage` |
-| `jvm.buffer_pool.direct.count` | プール内のダイレクトバッファの数。 | `process.runtime.jvm.buffer.count`<br> `jvm.buffer.count` |
-| `jvm.buffer_pool.direct.limit` | ダイレクトバッファの総メモリ容量。 | `process.runtime.jvm.buffer.limit` <br> `jvm.buffer.memory.limit` |
-| `jvm.buffer_pool.mapped.used` | マップされたバッファが使用するメモリの量。 | `process.runtime.jvm.buffer.usage`<br> `jvm.buffer.memory.usage` |
-| `jvm.buffer_pool.mapped.count` | プール内のマップされたバッファの数。 | `process.runtime.jvm.buffer.count`<br> `jvm.buffer.count` |
-| `jvm.buffer_pool.mapped.limit` | マップされたバッファの総メモリ容量。 | `process.runtime.jvm.buffer.limit` <br> `jvm.buffer.memory.limit` |
-| `jvm.gc.parnew.time` | 経過したガベージコレクションのおおよその累積時間。 | N/A |
-| `jvm.gc.cms.count` | 発生したガベージコレクションの総数。 | N/A |
-| `jvm.gc.major_collection_count` | メジャーガベージコレクションの発生率。このメトリクスを受け取るには `new_gc_metrics: true` を設定します。 | N/A |
-| `jvm.gc.minor_collection_count` | マイナーガベージコレクションの発生率。このメトリクスを受け取るには `new_gc_metrics: true` を設定します。 | N/A |
-| `jvm.gc.major_collection_time` | メジャーガベージコレクションに費やされた時間の割合。このメトリクスを受け取るには `new_gc_metrics: true` を設定します。 | N/A |
-| `jvm.gc.minor_collection_time` | マイナーガベージコレクションに費やされた時間の割合。このメトリクスを受け取るには `new_gc_metrics: true` を設定します。 | N/A |
-| `jvm.os.open_file_descriptors` | オープン ファイル ディスクリプタの数。 | N/A |
+<h3>JVM インスツルメンテーション</h3>
+<p>これらのメトリクスは、最新バージョンのOpenTelemetry Java SDKを使用している場合に収集されます。</p>
+{{< mapping-table resource="jvm-instrumentation.csv">}}
 
-{{% /tab %}}
+<h3>JVM Contrib</h3>
+<p>これらのメトリクスは、OpenTelemetry JMX Metric Scraper を使用する際に収集されます。</p>
+{{< mapping-table resource="jvm-contrib.csv">}}
 
-{{% tab "Go" %}}
+<h3>非推奨の JVM メトリクス</h3>
+<p>これらのメトリクスは、OpenTelemetry Java SDK バージョン 1.32.0 以前を使用する際に収集されます。</p>
+{{< mapping-table resource="jvm-deprecated.csv">}}
 
-| Datadog メトリクス | 説明 |  OpenTelemetry メトリクス |
-| --- | --- | --- |
-| `runtime.go.num_goroutine` | 生成された goroutines の数。 | `process.runtime.go.goroutines` |
-| `runtime.go.num_cgo_call` | CGO コールの回数。 |`process.runtime.go.cgo.calls` |
-| `runtime.go.mem_stats.lookups` | ランタイムが実行したポインタールックアップの数。 | `process.runtime.go.mem.lookups` |
-| `runtime.go.mem_stats.heap_alloc` | 割り当てられたヒープオブジェクトのバイト数。 | `process.runtime.go.mem.heap_alloc` |
-| `runtime.go.mem_stats.heap_sys` | オペレーティングシステムから取得したヒープメモリのバイト数。 | `process.runtime.go.mem.heap_sys` |
-| `runtime.go.mem_stats.heap_idle` | アイドル (未使用) スパンのバイト数。 | `process.runtime.go.mem.heap_idle` |
-| `runtime.go.mem_stats.heap_inuse` | 使用中のスパンのバイト数。 | `process.runtime.go.mem.heap_inuse` |
-| `runtime.go.mem_stats.heap_released` | オペレーティングシステムに返される物理メモリのバイト数。 | `process.runtime.go.mem.heap_released` |
-| `runtime.go.mem_stats.heap_objects` | 割り当てられたヒープオブジェクトの数。 | `process.runtime.go.mem.heap_objects` |
-| `runtime.go.mem_stats.pause_total_ns` | ガベージコレクション (GC) の累積ナノ秒。 | `process.runtime.go.gc.pause_total_ns` |
-| `runtime.go.mem_stats.num_gc` | 完了した GC サイクルの数。 | `process.runtime.go.gc.count` |
-| `runtime.go.num_cpu` | ランタイムが検出した CPU の数。 | N/A |
-| `runtime.go.mem_stats.alloc` | 割り当てられたヒープオブジェクトのバイト数。 | N/A |
-| `runtime.go.mem_stats.total_alloc` | ヒープオブジェクトに割り当てられた累積バイト数。 | N/A |
-| `runtime.go.mem_stats.sys` | オペレーティングシステムから取得したメモリの合計バイト数。 | N/A |
-| `runtime.go.mem_stats.mallocs` | 割り当てられたヒープオブジェクトの累積数。 | N/A |
-| `runtime.go.mem_stats.frees` | 解放されたヒープオブジェクトの累積数。 | N/A |
-| `runtime.go.mem_stats.stack_inuse` | スタックスパンのバイト数。 | N/A |
-| `runtime.go.mem_stats.stack_sys` | オペレーティングシステムから取得したスタックメモリのバイト数。 | N/A |
-| `runtime.go.mem_stats.m_span_inuse` | 割り当てられた mspan 構造体のバイト数。 | N/A |
-| `runtime.go.mem_stats.m_span_sys` | mspan 構造体のためにオペレーティングシステムから取得したメモリのバイト数。 | N/A |
-| `runtime.go.mem_stats.m_cache_inuse` | 割り当てられた mcache 構造体のバイト数。 | N/A |
-| `runtime.go.mem_stats.m_cache_sys` | mcache 構造体のためにオペレーティングシステムから取得したメモリのバイト数。 | N/A |
-| `runtime.go.mem_stats.buck_hash_sys` | プロファイリングバケットハッシュテーブルのメモリのバイト数。 | N/A |
-| `runtime.go.mem_stats.gc_sys` | ガベージコレクションのメタデータに含まれるメモリのバイト数。 | N/A |
-| `runtime.go.mem_stats.other_sys` | 雑多なオフヒープにあるメモリのバイト数。 | N/A |
-| `runtime.go.mem_stats.next_gc` | 次の GC サイクルのターゲットヒープサイズ。 | N/A |
-| `runtime.go.mem_stats.last_gc` | UNIX エポックからのナノ秒単位で、最後に終了したガベージコレクション。 | N/A |
-| `runtime.go.mem_stats.num_forced_gc` | GC 関数を呼び出したアプリケーションによって強制された GC サイクルの数。 | N/A |
-| `runtime.go.mem_stats.gc_cpu_fraction` | プログラムが開始してから GC によって使用された、このプログラムの利用可能な CPU 時間の割合。 | N/A |
-| `runtime.go.gc_stats.pause_quantiles.min` | GC 休止時間の分布: 最小値。 | N/A |
-| `runtime.go.gc_stats.pause_quantiles.25p` | GC 休止時間の分布: 25 パーセンタイル。 | N/A |
-| `runtime.go.gc_stats.pause_quantiles.50p` | GC 休止時間の分布: 50 パーセンタイル。 | N/A |
-| `runtime.go.gc_stats.pause_quantiles.75p` | GC 休止時間の分布: 75 パーセンタイル。 | N/A |
-| `runtime.go.gc_stats.pause_quantiles.max` | GC 休止時間の分布: 最大値。 | N/A |
+{{< /tab >}}
 
-{{% /tab %}}
+{{< tab "Go" >}}
 
-{{% tab ".NET" %}}
+<h3>Go ランタイムメトリクス</h3>
+<p>これらのメトリクスは、OpenTelemetry Go <a href="https://pkg.go.dev/go.opentelemetry.io/contrib/instrumentation/runtime">ランタイム計測パッケージ</a>によって収集されます。</p>
+{{< mapping-table resource="go-contrib-runtime.csv">}}
 
-| Datadog メトリクス | 説明 |  OpenTelemetry メトリクス |
-| --- | --- | --- |
-| `runtime.dotnet.threads.contention_count` | スレッドがロック待ちのために停止した回数。 | `process.runtime.dotnet.`<br>`monitor.lock_contention.count` |
-| `runtime.dotnet.exceptions.count` | ファーストチャンスの例外の数。 | `process.runtime.dotnet.`<br>`exceptions.count` |
-| `runtime.dotnet.gc.size.gen0` | 第 0 世代ヒープのサイズ。 | `process.runtime.dotnet.`<br>`gc.heap.size` |
-| `runtime.dotnet.gc.size.gen1` | 第 1 世代ヒープのサイズ。 | `process.runtime.dotnet.`<br>`gc.heap.size` |
-| `runtime.dotnet.gc.size.gen2` | 第 2 世代ヒープのサイズ。 | `process.runtime.dotnet.`<br>`gc.heap.size` |
-| `runtime.dotnet.gc.size.loh` | ラージオブジェクトヒープのサイズ。 | `process.runtime.dotnet.`<br>`gc.heap.size` |
-| `runtime.dotnet.gc.count.gen0` | 第 0 世代ガベージコレクションの回数。 | `process.runtime.dotnet.`<br>`gc.collections.count` |
-| `runtime.dotnet.gc.count.gen1` | 第 1 世代ガベージコレクションの回数。 | `process.runtime.dotnet.`<br>`gc.collections.count` |
-| `runtime.dotnet.gc.count.gen2` | 第 2 世代ガベージコレクションの回数。 | `process.runtime.dotnet.`<br>`gc.collections.count` |
-| `runtime.dotnet.cpu.system` | カーネル内で実行されているミリ秒数。 | N/A |
-| `runtime.dotnet.cpu.user` | カーネル外で実行されているミリ秒数。 | N/A |
-| `runtime.dotnet.cpu.percent` | アプリケーションが使用する総 CPU の割合。 | N/A |
-| `runtime.dotnet.mem.committed` | メモリ使用量。 | N/A |
-| `runtime.dotnet.threads.count` | スレッドの数。 | N/A |
-| `runtime.dotnet.threads.workers_count` | スレッドプールのワーカー数 (.NET Core のみ)。 | N/A |
-| `runtime.dotnet.threads.contention_time` | ロック待ちのスレッドが費やした累積時間。(.NET Core のみ) | N/A |
-| `runtime.dotnet.gc.memory_load` | プロセスが使用する総メモリの割合。この値が 85 以上になると、ガベージコレクション (GC) の動作が変わります。(.NET Core のみ) | N/A |
-| `runtime.dotnet.gc.pause_time` | GC がアプリケーションスレッドを一時停止した時間。(.NET Core のみ) | N/A |
-| `runtime.dotnet.aspnetcore.`<br>`requests.total` | サーバーが受信した HTTP リクエストの総数。(.NET Core のみ) | N/A |
-| `runtime.dotnet.aspnetcore.`<br>`requests.failed` | サーバーが受信した HTTP リクエストの失敗数。(.NET Core のみ) | N/A |
-| `runtime.dotnet.aspnetcore.`<br>`requests.current` | まだ停止していない HTTP リクエストの総数。(.NET Core のみ) | N/A |
-| `runtime.dotnet.aspnetcore.`<br>`requests.queue_length` | サーバーの HTTP リクエストキューの現在の長さ。(.NET Core のみ) | N/A |
-| `runtime.dotnet.aspnetcore.`<br>`connections.total` | サーバーに確立された HTTP 接続の総数。(.NET Core のみ) | N/A |
-| `runtime.dotnet.aspnetcore.`<br>`connections.current` | サーバーへの現在のアクティブな HTTP 接続数。(.NET Core のみ) | N/A |
-| `runtime.dotnet.aspnetcore.`<br>`connections.queue_length` | HTTP サーバー接続キューの現在の長さ。(.NET Core のみ) | N/A |
+{{< /tab >}}
+
+{{< tab ".NET" >}}
+
+<h3>.NET System.Runtime</h3>
+<p>これらのメトリクスは、.NET ランタイムに組み込まれた <code>System.Runtime</code> メーターによって、.NET 9.0 以降で出力されます。OpenTelemetry SDK はこれらを自動的に収集およびエクスポートします。</p>
+{{< mapping-table resource="dotnet.csv">}}
+
+<h3>.NET Contrib Runtime</h3>
+<p>これらのメトリクスは、<a href="https://github.com/open-telemetry/opentelemetry-dotnet-contrib/tree/main/src/OpenTelemetry.Instrumentation.Runtime">OpenTelemetry.Instrumentation.Runtime</a> パッケージによって収集されます。.NET 9.0 以降では、これらは上記の System.Runtime メトリクスと重複します。</p>
+{{< mapping-table resource="dotnet-contrib-runtime.csv">}}
+
+<h3>.NET Contrib Process</h3>
+<p>これらのメトリクスは、<a href="https://github.com/open-telemetry/opentelemetry-dotnet-contrib/tree/main/src/OpenTelemetry.Instrumentation.Process">OpenTelemetry.Instrumentation.Process</a> パッケージによって収集されます。</p>
+{{< mapping-table resource="dotnet-contrib-process.csv">}}
+
+{{< /tab >}}
+
+{{< tab "Node.js" >}}
+
+<h3>Node.js Contrib Runtime</h3>
+<p>これらのメトリクスは、OpenTelemetry Node.js SDK の最新バージョンを使用した自動計測から出力されます。</p>
+{{< mapping-table resource="node-contrib-runtime.csv">}}
+
+<h3>Node.js Contrib Host</h3>
+<p>これらのメトリクスは、<a href="https://github.com/open-telemetry/opentelemetry-js-contrib/tree/main/packages/host-metrics">@opentelemetry/host-metrics</a> パッケージによって収集されます。このパッケージは OpenTelemetry の自動計測には含まれておらず、手動でインストールおよび設定する必要があります。</p>
+{{< mapping-table resource="node-contrib-host.csv">}}
+
+{{< /tab >}}
+
+{{% tab "Python" %}}
+
+<h3>Python ランタイムメトリクス</h3>
+<p>これらのメトリクスは、<a href="https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-system-metrics"><code>opentelemetry-instrumentation-system-metrics</code></a> パッケージによって収集されます。次の表は、OpenTelemetry と Datadog の Python ランタイムメトリクス間の概念的な対応関係を示しています。両システム間でメトリクスタイプが異なるため、直接的なメトリクス名のマッピングはありません。</p>
+
+| OTEL | Datadog | 説明 | フィルター |
+| --- | --- | --- | --- |
+| `process.cpu.time` | `runtime.python.cpu.time.sys` | カーネル内で実行されている秒数。| `type`: `system` |
+| `process.cpu.time` | `runtime.python.cpu.time.user` | カーネル外で実行されている秒数。| `type`: `user` |
+| `process.cpu.utilization` | `runtime.python.cpu.percent` | CPU 使用率(パーセント)。OTel は、生値を CPU コア数の 100 倍で除算します。| |
+| `process.context_switches` | `runtime.python.cpu.ctx_switch.voluntary` | 自発的なコンテキストスイッチの数。| `type`: `voluntary` |
+| `process.context_switches` | `runtime.python.cpu.ctx_switch.involuntary` | 非自発的なコンテキストスイッチの数。| `type`: `involuntary` |
+| `process.runtime.{python_implementation}.gc_count` | `runtime.python.gc.count.gen0` | 世代 0 オブジェクトの数。| `count`: `0` |
+| `process.runtime.{python_implementation}.gc_count` | `runtime.python.gc.count.gen1` | 世代 1 オブジェクトの数。| `count`: `1` |
+| `process.runtime.{python_implementation}.gc_count` | `runtime.python.gc.count.gen2` | 世代 2 オブジェクトの数。| `count`: `2` |
+| `process.memory.usage` | `runtime.python.mem.rss` | 常駐セットメモリ。| |
+| `process.thread.count` | `runtime.python.thread_count` | スレッド数。| |
 
 {{% /tab %}}
 
 {{< /tabs >}}
 
-## 参考資料
+## トラブルシューティング {#troubleshooting}
+
+### メトリクス名のマッピング {#metric-name-mapping}
+
+OpenTelemetry ランタイムメトリクスは、メトリクス名によって Datadog にマッピングされます。マッピングが機能しなくなるため、OpenTelemetry ランタイムメトリクス用のホストメトリクスの名前は変更しないでください。
+
+## 参考文献 {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
