@@ -62,6 +62,10 @@ A skill tells Bits how your team investigates a type of signal, such as the stan
 
 To turn a skill off without deleting it, use its toggle in the **Enabled** column. You can search the table by skill name or tag.
 
+## Manage knowledge sources programmatically
+
+You can also manage knowledge sources with the API, Terraform, or AI agents connected to the Datadog MCP Server. See [API and MCP][2].
+
 ## View when Bits uses knowledge in an investigation
 
 When Bits applies situational context or skills to an investigation, they appear in an **Organization context** section at the top of the investigation's **Investigative steps**.
@@ -80,3 +84,4 @@ Knowledge that Bits relies on to reach its verdict also appears as key evidence 
 {{< partial name="whats-next/whats-next.html" >}}
 
 [1]: https://app.datadoghq.com/security/configuration/bits-ai-security-analyst/knowledge-sources
+[2]: /bits_ai/bits_security_analyst/mcp_api
