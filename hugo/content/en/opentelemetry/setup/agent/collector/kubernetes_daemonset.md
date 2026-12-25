@@ -746,6 +746,156 @@ receivers:
 
 For more information, see the [Collector Health Metrics][8] documentation.
 
+#### Scrape pods with Prometheus annotations
+
+You can collect metrics from pods that use the standard `prometheus.io/scrape`, `prometheus.io/port`, and `prometheus.io/path` annotations in two ways:
+
+- **Datadog Agent**: Enable Prometheus Autodiscovery (`prometheusScrape`). The Agent finds annotated pods and runs OpenMetrics checks for them. These metrics don't pass through the Agent's Collector. See [Metric collection with Prometheus annotations][60].
+- **Agent's Collector**: Add a Prometheus receiver with Kubernetes pod discovery to the Collector configuration. These metrics go through the Collector's metrics pipeline, so its processors and exporters apply to them.
+
+To use the Agent's Collector, complete the following steps.
+
+1. Add an environment variable with the node name to the `otel-agent` container. The Prometheus receiver uses it to discover only the pods on its own node.
+
+   {{< tabs >}}
+   {{% tab "Datadog Operator" %}}
+
+   In `datadog-agent.yaml`, add the variable under `spec.override.nodeAgent.containers.otel-agent.env`:
+
+   ```yaml
+   spec:
+     features:
+       otelCollector:
+         enabled: true
+     override:
+       nodeAgent:
+         containers:
+           otel-agent:
+             env:
+               - name: K8S_NODE_NAME
+                 valueFrom:
+                   fieldRef:
+                     fieldPath: spec.nodeName
+   ```
+
+   {{% /tab %}}
+   {{% tab "Helm" %}}
+
+   In `datadog-values.yaml`, add the variable under `agents.containers.otelAgent.env`:
+
+   ```yaml
+   agents:
+     containers:
+       otelAgent:
+         env:
+           - name: K8S_NODE_NAME
+             valueFrom:
+               fieldRef:
+                 fieldPath: spec.nodeName
+   ```
+
+   {{% /tab %}}
+   {{< /tabs >}}
+
+   You can reference any variable you set on the `otel-agent` container in the Collector configuration as `${env:<VARIABLE_NAME>}`.
+
+1. Allow the Agent's service account to list and watch pods. The Prometheus receiver discovers pods through the Kubernetes API. By default, the Agent's cluster role doesn't include this access.
+
+   {{< tabs >}}
+   {{% tab "Datadog Operator" %}}
+
+   Find the service account that the Agent DaemonSet uses:
+
+   ```shell
+   kubectl get daemonset <AGENT_DAEMONSET_NAME> -n <AGENT_NAMESPACE> \
+     -o jsonpath='{.spec.template.spec.serviceAccountName}'
+   ```
+
+   Then create a `ClusterRole` and `ClusterRoleBinding` for it:
+
+   ```yaml
+   apiVersion: rbac.authorization.k8s.io/v1
+   kind: ClusterRole
+   metadata:
+     name: otel-prometheus-pod-discovery
+   rules:
+     - apiGroups: [""]
+       resources: ["pods"]
+       verbs: ["get", "list", "watch"]
+   ---
+   apiVersion: rbac.authorization.k8s.io/v1
+   kind: ClusterRoleBinding
+   metadata:
+     name: otel-prometheus-pod-discovery
+   roleRef:
+     apiGroup: rbac.authorization.k8s.io
+     kind: ClusterRole
+     name: otel-prometheus-pod-discovery
+   subjects:
+     - kind: ServiceAccount
+       name: <AGENT_SERVICE_ACCOUNT>
+       namespace: <AGENT_NAMESPACE>
+   ```
+
+   {{% /tab %}}
+   {{% tab "Helm" %}}
+
+   In `datadog-values.yaml`, add the rule under `datadog.otelCollector.rbac.rules`. The chart creates a `ClusterRole` and `ClusterRoleBinding` for the Agent's service account:
+
+   ```yaml
+   datadog:
+     otelCollector:
+       rbac:
+         rules:
+           - apiGroups: [""]
+             resources: ["pods"]
+             verbs: ["get", "list", "watch"]
+   ```
+
+   {{% /tab %}}
+   {{< /tabs >}}
+
+1. Add a Prometheus receiver to your Collector configuration, and add it to the `receivers` list of the metrics pipeline:
+
+   ```yaml
+   receivers:
+     prometheus/pods:
+       config:
+         scrape_configs:
+           - job_name: k8s-pods
+             kubernetes_sd_configs:
+               - role: pod
+                 selectors:
+                   - role: pod
+                     # Discover only the pods on this node
+                     field: spec.nodeName=${env:K8S_NODE_NAME}
+             relabel_configs:
+               # Keep only pods annotated with prometheus.io/scrape: "true"
+               - source_labels: [__meta_kubernetes_pod_annotation_prometheus_io_scrape]
+                 action: keep
+                 regex: "true"
+               # Use the prometheus.io/path annotation as the metrics path
+               - source_labels: [__meta_kubernetes_pod_annotation_prometheus_io_path]
+                 action: replace
+                 regex: (.+)
+                 target_label: __metrics_path__
+               # Use the prometheus.io/port annotation as the scrape port
+               - source_labels: [__address__, __meta_kubernetes_pod_annotation_prometheus_io_port]
+                 action: replace
+                 regex: ([^:]+)(?::\d+)?;(\d+)
+                 replacement: $$1:$$2
+                 target_label: __address__
+
+   service:
+     pipelines:
+       metrics:
+         receivers: [otlp, datadog/connector, prometheus, prometheus/pods]
+   ```
+
+   The Collector reads `$` as the start of an environment variable reference, so the `replacement` value escapes each `$` as `$$`.
+
+<div class="alert alert-warning">Scraped Prometheus metrics are custom metrics and may impact billing. Each label on a scraped metric becomes a tag. If you add relabel rules that copy pod labels to metric labels, such as a <code>labelmap</code> rule, the number of custom metrics can increase. See the <a href="/account_management/billing/custom_metrics">custom metrics billing page</a>.</div>
+
 ### Deploy the Agent with the OpenTelemetry Collector
 
 {{< tabs >}}
@@ -978,3 +1128,4 @@ View metrics from the Agent's Collector to monitor the Collector health.
 [57]: https://github.com/DataDog/helm-charts/blob/main/charts/datadog-operator/README.md
 [58]: /opentelemetry/config/hostname_tagging/#ddot-collector-exporting-directly-to-datadog
 [59]: /opentelemetry/setup/ddot_collector/kubernetes/
+[60]: /containers/kubernetes/prometheus/#metric-collection-with-prometheus-annotations-prometheus-check
