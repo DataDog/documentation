@@ -101,6 +101,8 @@ site_support_ids:
   bits_ai:
     regions: [gov, gov2]
     url_paths:
+      - /api/latest/bits-ai/**
+      - /api/latest/bits-security-analyst/**
       - /bits_ai/**
       - /real_user_monitoring/bits_ai/**
   bits_ai_sre:
