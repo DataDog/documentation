@@ -40,7 +40,7 @@ SCIM in Datadog is an advanced feature available with the Infrastructure Pro, In
 
 This documentation assumes your organization manages user identities using an identity provider.
 
-Datadog strongly recommends that you use a service account application key when configuring SCIM to avoid any disruption in access. For further details, see [using a service account with SCIM][4].
+Datadog strongly recommends that you authenticate SCIM with a [Service Access Token][14] (SAT) on a service account to avoid any disruption in access. For further details, see [using a service account with SCIM][4].
 
 When using SAML and SCIM together, Datadog strongly recommends disabling SAML just-in-time (JIT) provisioning to avoid discrepancies in access. Manage user provisioning through SCIM only.
 
@@ -54,13 +54,13 @@ Roles follow the SCIM multi-valued attribute convention defined in [RFC 7643][13
 
 ## Using a service account with SCIM
 
-To enable SCIM, you must use an [application key][5] to secure the connection between your identity provider and your Datadog account. A specific user or service account controls each application key.
+To enable SCIM, your identity provider needs a Datadog credential to secure the connection to your Datadog account. Datadog recommends a [Service Access Token][14] (SAT). A SAT belongs to a [service account][6], so it remains valid when team members join or leave your organization.
 
-If you use an application key tied to a user to enable SCIM and that user leaves your organization, their Datadog account becomes deprovisioned. That user-specific application key gets revoked, and you permanently break your SCIM integration, preventing users in your organization from accessing Datadog.
+If you use a credential tied to a user, such as a user's [application key][5], and that user leaves your organization, their Datadog account becomes deprovisioned. Their credential gets revoked, and you permanently break your SCIM integration, preventing users in your organization from accessing Datadog.
 
-To avoid losing access to your data, Datadog strongly recommends that you create a [service account][6] dedicated to SCIM. Within that service account, create an application key to use in the SCIM integration.
+To avoid losing access to your data, create a service account dedicated to SCIM. Within that service account, create a SAT to use in the SCIM integration. Grant the SAT at minimum the `user_access_invite` and `user_access_manage` scopes. For the full list of required permissions, see the [SCIM API documentation][10]. An application key on a service account also works, but a SAT always has scopes and doesn't need an API key.
 
-The service account requires at minimum the `user_access_invite` and `user_access_manage` permissions. For the full list of required permissions, see the [SCIM API documentation][10].
+Microsoft Entra ID can also authenticate with Workload Identity Federation, which needs no stored credential. See [Configure SCIM with Microsoft Entra ID][2].
 
 ## Further Reading
 
@@ -79,3 +79,4 @@ The service account requires at minimum the `user_access_invite` and `user_acces
 [11]: /account_management/audit_trail/
 [12]: /account_management/saml/mapping/#map-saml-attributes-to-datadog-roles
 [13]: https://www.rfc-editor.org/rfc/rfc7643.html#section-4.1.2
+[14]: /account_management/service-access-tokens/
