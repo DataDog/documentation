@@ -5818,7 +5818,7 @@
     "request_schema_description": "Top-level schema representing a pipeline."
   },
   "ListOnCallEscalationPolicies": {
-    "description": "Retrieve a paginated list of On-Call escalation policies, sorted by name.",
+    "description": "Retrieve a paginated list of On-Call escalation policies, sorted by name.\n\nUse `filter[query]` to find a named policy, for example `primary`; a bare word matches policy names\ncase-insensitively. A different team's routing rules might select a policy named for a team's Primary\nrotation, so a matching team name alone does not confirm which team uses the policy.\n\nEach request returns 20 results by default. Follow pagination to retrieve all matches.\nWhen `filter[query]` is set, `filter[team_id]`, `filter[user_id]`, and `filter[schedule_id]` are ignored.\nTo use one of these filters, omit `filter[query]` and compare policy names in the results.\n\nUse `include=steps,steps.targets,steps.targets.schedule` to inspect the policy's targets.\n`filter[team_id]` returns policies that belong to the team or target it in a step; it does not identify\nwhich policy the team's routing rules select. `Get On-Call team routing rules` provides that relationship.",
     "summary": "List On-Call escalation policies"
   },
   "CreateOnCallEscalationPolicy": {
@@ -5832,7 +5832,7 @@
     "summary": "Delete On-Call escalation policy"
   },
   "GetOnCallEscalationPolicy": {
-    "description": "Get an On-Call escalation policy",
+    "description": "Get an On-Call escalation policy, including its name.\n\nUse `include=steps,steps.targets,steps.targets.schedule` to read schedule names and the ordered\nsteps with their schedule, user, or team targets. Match policy and schedule names to the requested\nrotation; a team's selected policy can serve a different rotation.\n\nRead schedule targets as follows:\n\n- `schedules`: The target's `id` is the schedule ID, with the current shift as the default.\n- `schedule_target`: The target's own ID can be composite. Use `relationships.schedule.data.id`\n  as the schedule ID and `attributes.position` as `filter[position]` when calling\n  `Get on-call responders for a schedule`.\n\nTo identify the holder, call `Get on-call responders for a schedule` with\n`include=responders,responders.shifts,responders.shifts.user` and follow the shift-to-user\nrelationship. `escalate_after_seconds` is the wait before the next step.\n\nA policy has no support-hours configuration of its own. For a team Page, the `support_hours` of\nthe routing rule's escalation-policy action control when execution of the policy can begin.\nUse `Get On-Call team routing rules` to inspect those hours and their `time_zone`.",
     "summary": "Get On-Call escalation policy"
   },
   "UpdateOnCallEscalationPolicy": {
@@ -5852,7 +5852,7 @@
     "request_schema_description": "Full request to trigger an On-Call Page."
   },
   "GetOnCallPage": {
-    "description": "Get the details of an On-Call Page.",
+    "description": "Get the details of an On-Call Page, including its routing and scheduled release state.\n\nRead `attributes.release_at` together with `attributes.release_origin`.\n`team_rules_active_hours` indicates that execution of the routing rule's policy is held until the\nsupport-hours window opens unless a user releases it earlier. Other routing actions can run\nimmediately. `manual_snooze` indicates that a user snoozed the Page. `ack_timeout` is an\nacknowledgment re-trigger timer, not evidence of an initial support-hours hold or notification delivery.\n\n`relationships.responders` contains assigned users. Assignment, an acknowledged status, or the\nabsence of `release_at` does not by itself confirm that a notification was delivered.\n`attributes.escalation_policy_uuid` and `relationships.team_routing_rule` identify the policy and\nrouting rule used by the Page. `Get On-Call team routing rules` returns the rule's current configuration,\nwhich can change after routing; use the Page's recorded release fields to explain its pending hold.",
     "summary": "Get On-Call Page"
   },
   "AcknowledgeOnCallPage": {
@@ -5894,7 +5894,7 @@
     "summary": "Delete On-Call schedule"
   },
   "GetOnCallSchedule": {
-    "description": "Get an On-Call schedule",
+    "description": "Get an On-Call schedule, including its name and configured layers.\n\nA schedule describes shift coverage, not whether a team Page reaches its shift users immediately.\n`List On-Call escalation policies` with `filter[schedule_id]` finds policies that target the schedule;\n`Get On-Call team routing rules` identifies the policy that each routing rule selects and the `support_hours`\nof the rule's escalation-policy action. Those hours are expressed in the `time_zone` set in `support_hours`.",
     "summary": "Get On-Call schedule"
   },
   "UpdateOnCallSchedule": {
@@ -5904,7 +5904,7 @@
     "request_schema_description": "A top-level wrapper for a schedule update request, referring to the `data` object with the new details."
   },
   "GetScheduleOnCallUser": {
-    "description": "Retrieves the user who is on-call for the specified schedule at a given time. This endpoint does not support schedules with multiple concurrent on-call responders at a position. Deprecated. Use `Get on-call responders for a schedule` instead.",
+    "description": "Retrieves the user who is on-call for the specified schedule at a given time.\nThis endpoint does not support schedules with multiple concurrent on-call responders at a position.\nDeprecated. Use `Get on-call responders for a schedule` instead.\n\nShift coverage does not establish whether a team Page notifies that user immediately.\n`List On-Call escalation policies` with `filter[schedule_id]` finds policies that target the schedule;\n`Get On-Call team routing rules` identifies the policy that each routing rule selects and the\n`support_hours` of the rule's escalation-policy action.",
     "summary": "Get scheduled on-call user"
   },
   "ListScheduleOverrides": {
@@ -5922,7 +5922,7 @@
     "summary": "Delete On-Call schedule override"
   },
   "GetScheduleOnCallResponders": {
-    "description": "Retrieves the on-call responders for the specified schedule, grouped by position (previous, current, next), at a given time. Supports schedules with multiple concurrent on-call responders at a position, by returning a list of shifts per position.",
+    "description": "Retrieves the on-call responders for the specified schedule, grouped by position\n(previous, current, next), at a given time. Supports schedules with multiple concurrent on-call\nresponders at a position by returning a list of shifts per position.\nPass `include=responders,responders.shifts,responders.shifts.user` and follow the relationships\nfrom responders to shifts to users. Without `include`, only responder-group IDs are returned.\n\nShift coverage does not establish whether a team Page notifies these users immediately.\n`List On-Call escalation policies` with `filter[schedule_id]` finds policies that target the schedule;\n`Get On-Call team routing rules` identifies the policy that each routing rule selects and the\n`support_hours` of the rule's escalation-policy action.\nCompare any support-hours window using its configured `time_zone`.",
     "summary": "Get on-call responders for a schedule"
   },
   "ListOnCallTeams": {
@@ -5934,11 +5934,11 @@
     "summary": "Get On-Call team"
   },
   "GetTeamOnCallUsers": {
-    "description": "Get a team's on-call users at a given time",
+    "description": "Get a preview of a team's on-call users, based on a simulated high-urgency manual event. The request has\nno Page context, so the result cannot predict which routing rule a specific Page matches.\n\nThe returned user references do not identify the escalation policy, schedule, or support hours.\nUse `Get On-Call team routing rules` with `include=rules` to identify the policy selected by the team's rules,\nand `Get On-Call escalation policy` to read its name and schedule targets. A team's name does not establish\nwhich rotation its rules select.\n\nDuring the preview rule's support hours, `responders` contains candidates from the first nonempty\npolicy step. Outside those hours, `responders` is empty. With\n`include=responders,escalations,escalations.responders`, `escalations` contains later nonempty steps\nduring support hours and all nonempty steps outside them. Round-robin targets are selected when\nthe Page runs. These candidates do not confirm notification delivery. Time windows use their\nconfigured `time_zone`, not UTC.",
     "summary": "Get team on-call users"
   },
   "GetOnCallTeamRoutingRules": {
-    "description": "Get a team's On-Call routing rules",
+    "description": "Get a team's On-Call routing rules. Pass `include=rules` to read the rule attributes.\nWithout it, rules are returned as references; configured team-level `transformations` are still included.\n\nRules are evaluated in order, and the last rule has no query. An escalation-policy action's\n`policy_id` identifies the policy whose steps supply the schedule, user, or team targets.\n`Get On-Call escalation policy` returns that policy's name and targets. A reroute action instead sends\nthe Page through another team's routing rules. A rule can run other actions without invoking a policy.\n\nAction-level `support_hours` and rule-level `time_restriction` have different effects.\nOutside `support_hours`, execution of the selected policy is scheduled for the next window unless\na user releases it earlier. Other routing actions, such as sending a Slack message, can run immediately.\nOutside `time_restriction`, the rule does not match and routing continues to subsequent rules.\nThe day and time windows are local to the configured `time_zone`; convert the timestamp to that\nzone before comparing it with the windows.",
     "summary": "Get On-Call team routing rules"
   },
   "SetOnCallTeamRoutingRules": {
