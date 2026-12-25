@@ -49,7 +49,7 @@ To use Prompt Tracking, you can submit structured prompt metadata (ID, optional 
 If you are using the Agent Observability Python SDK (`dd-trace` v3.16.0+), attach prompt metadata to the LLM span using the `prompt` argument or helper. See the [Agent Observability Python SDK documentation][3].
 
 #### Agent Observability Node.js SDK
-If you are using the Agent Observability Node.js SDK (`dd-trace` v5.83.0+), attach prompt metadata to the LLM span using the `prompt` option. See the [Agent Observability Node.js SDK documentation][6].
+If you are using the Agent Observability Node.js SDK (`dd-trace` v5.83.0+), pass `prompt` to `llmobs.annotationContext()`. Set `prompt.template` to a string for a text prompt or an array of messages for a chat prompt. See the [Node.js SDK examples][6].
 
 #### Agent Observability API
 If you are using the Agent Observability API intake, submit prompt metadata to the Spans API endpoint. See the [Agent Observability HTTP API reference documentation][4].
