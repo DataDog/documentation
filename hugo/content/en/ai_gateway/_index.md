@@ -30,7 +30,7 @@ Datadog's AI Gateway lets you govern how your organization uses large language m
 - Call models from multiple providers through one endpoint and one set of Datadog credentials
 - Give callers a stable model identifier with [routing rules](/ai_gateway/routing/) and ordered fallbacks
 - Control which teams, users, and service accounts can use each model with [access policies](/ai_gateway/access_control/)
-- Bill Claude Code and Codex usage to each user's own Claude or ChatGPT subscription with [subscription providers](/ai_gateway/providers/#use-subscription-providers)
+- Bill Claude Code, Codex, Gemini CLI, and Antigravity usage to each user's own Claude, ChatGPT, or Google subscription with [subscription providers](/ai_gateway/providers/#use-subscription-providers)
 - Track and cap spend with [budgets](/ai_gateway/spend_controls/#set-budgets)
 - Cap requests, tokens, and spend per minute with [rate limits](/ai_gateway/spend_controls/#set-rate-limits)
 - Evaluate prompts and responses with [guardrails](/ai_gateway/security/#apply-guardrails), powered by AI Guard
