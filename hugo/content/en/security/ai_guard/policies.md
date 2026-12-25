@@ -49,6 +49,7 @@ Policies include these settings:
 - [**Sensitive data scanning**](#sensitive-data-scanning): Whether AI Guard scans requests for sensitive data, and whether AI Guard redacts matches.
 - [**Tools policies**](#tools-policies): Whether AI Guard evaluates, passes, or blocks tool calls.
 - [**Custom rules**](#custom-rules): Keywords and regular expressions that AI Guard always flags as unsafe.
+- [**Custom categories**](#custom-categories): Moderation categories you define in plain language, which AI Guard scores and optionally blocks.
 
 Tools policies and custom rules apply before AI Guard evaluates a request. When a tool call is set to {{< ui >}}Pass{{< /ui >}} or {{< ui >}}Block{{< /ui >}}, or a message matches a custom rule, AI Guard skips evaluation. Skipped requests aren't billed but still count toward [AI Guard usage limits][10]. If sensitive data scanning is enabled, AI Guard still scans skipped requests.
 
@@ -154,6 +155,14 @@ There are two kinds of custom rules:
 - {{< ui >}}Keywords{{< /ui >}}: Matching ignores case and matches whole words only. For example, `confidential` matches `Confidential` but not `confidentiality`. All keywords combined are limited to 1,000 characters.
 - {{< ui >}}Regular expressions{{< /ui >}}: Patterns use the [Sensitive Data Scanner regex syntax][7]. Each pattern is limited to 1,000 characters. A regular expression can have a name, which AI Guard includes in the `reason` when the rule matches.
 
+### Custom categories
+
+Custom categories are moderation categories you define in plain language, in addition to the content moderation categories. A category is a question you write, and AI Guard scores the evaluated messages against it.
+
+When you enable custom categories in a policy, you select up to 20 categories, set a confidence threshold for each one, and choose whether a match blocks the request. A category set to block returns `DENY` with blocking enabled even when the policy is in {{< ui >}}Monitor only{{< /ui >}} mode.
+
+For how to create categories, evaluation behavior, and span attributes, see [Custom Categories][11].
+
 ## Edit or create a policy
 
 The default policy protects every service you set up from the start, so editing the default policy is the fastest way to tune AI Guard.
@@ -246,3 +255,4 @@ The default policy has no {{< ui >}}Set up alerting{{< /ui >}} button. For other
 [7]: /security/sensitive_data_scanner/scanning_rules/custom_rules/
 [8]: /security/ai_guard/signals/#set-up-datadog-monitors
 [10]: /security/ai_guard/#usage-limits
+[11]: /security/ai_guard/custom_categories/
