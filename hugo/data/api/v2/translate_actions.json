@@ -8340,7 +8340,7 @@
     "request_schema_description": "Validate a rule."
   },
   "DeleteSecurityMonitoringRule": {
-    "description": "Delete an existing rule. Default rules cannot be deleted.",
+    "description": "Delete an existing rule. Default rules cannot be deleted.\nDeletion is permanent. To stop a rule temporarily, or to turn off a\ndefault rule, disable it instead with `UpdateSecurityMonitoringRule` and `isEnabled: false`.\nBefore deleting, get the rule with `GetSecurityMonitoringRule` to confirm its name and\nthat `isDefault` is `false`.",
     "summary": "Delete an existing rule"
   },
   "GetSecurityMonitoringRule": {
@@ -8348,7 +8348,7 @@
     "summary": "Get a rule's details"
   },
   "UpdateSecurityMonitoringRule": {
-    "description": "Update an existing rule. When updating `cases`, `queries` or `options`, the whole field\nmust be included. For example, when modifying a query all queries must be included.\nGet the current definition with `GetSecurityMonitoringRule` first, change it, and send\nthe full field back. `queries[].query`, `cases`, and `notifications` follow the same\nsyntax as in `CreateSecurityMonitoringRule`.\nDefault rules can only be updated to be enabled, to change notifications, or to update\nthe tags (default tags cannot be removed).",
+    "description": "Update an existing rule. When updating `cases`, `queries` or `options`, the whole field\nmust be included. For example, when modifying a query all queries must be included.\nGet the current definition with `GetSecurityMonitoringRule` first, change it, and send\nthe full field back. `queries[].query`, `cases`, and `notifications` follow the same\nsyntax as in `CreateSecurityMonitoringRule`.\nDefault rules can only be enabled or disabled, have their notifications changed, or have\ntheir tags updated (default tags cannot be removed).",
     "summary": "Update an existing rule",
     "request_description": "",
     "request_schema_description": "Update an existing rule."
