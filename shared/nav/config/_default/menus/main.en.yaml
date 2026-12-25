@@ -7413,11 +7413,21 @@ menu:
       identifier: observability_pipelines
       parent: log_management_heading
       weight: 10000
+    - name: How It Works
+      url: observability_pipelines/how_observability_pipelines_works/
+      parent: observability_pipelines
+      identifier: observability_pipelines_how_it_works
+      weight: 1
+    - name: Network Traffic
+      url: observability_pipelines/configuration/network_traffic
+      parent: observability_pipelines_how_it_works
+      identifier: observability_pipelines_network_traffic
+      weight: 101
     - name: Configuration
       url: observability_pipelines/configuration/
       parent: observability_pipelines
       identifier: observability_pipelines_configuration
-      weight: 1
+      weight: 2
     - name: Explore Templates
       url: observability_pipelines/configuration/explore_templates/
       parent: observability_pipelines_configuration
@@ -7468,11 +7478,6 @@ menu:
       parent: observability_pipelines_configuration
       identifier: observability_pipelines_export_pipeline_configuration
       weight: 108
-    - name: Network Traffic
-      url: observability_pipelines/configuration/network_traffic
-      parent: observability_pipelines_configuration
-      identifier: observability_pipelines_network_traffic
-      weight: 109
     - name: Version History
       url: observability_pipelines/configuration/version_history/
       parent: observability_pipelines_configuration
@@ -7492,7 +7497,7 @@ menu:
       url: observability_pipelines/sources/
       parent: observability_pipelines
       identifier: observability_pipelines_sources
-      weight: 2
+      weight: 3
     - name: Akamai DataStream
       url: observability_pipelines/sources/akamai_datastream/
       parent: observability_pipelines_sources
@@ -7632,7 +7637,7 @@ menu:
       url: observability_pipelines/processors/
       parent: observability_pipelines
       identifier: observability_pipelines_processors
-      weight: 3
+      weight: 4
     - name: Add Environment Variables
       url: observability_pipelines/processors/add_environment_variables
       parent: observability_pipelines_processors
@@ -7762,7 +7767,7 @@ menu:
       url: observability_pipelines/destinations/
       parent: observability_pipelines
       identifier: observability_pipelines_destinations
-      weight: 4
+      weight: 5
     - name: Amazon OpenSearch
       url: observability_pipelines/destinations/amazon_opensearch/
       parent: observability_pipelines_destinations
@@ -7907,27 +7912,27 @@ menu:
       url: observability_pipelines/packs/
       parent: observability_pipelines
       identifier: observability_pipelines_packs
-      weight: 5
+      weight: 6
     - name: Replay
       url: observability_pipelines/replay/
       parent: observability_pipelines
       identifier: observability_pipelines_replay
-      weight: 6
+      weight: 7
     - name: Log Anomaly Detection
       url: observability_pipelines/log_anomaly_detection/
       parent: observability_pipelines
       identifier: observability_pipelines_log_anomaly_detection
-      weight: 7
+      weight: 8
     - name: Search Syntax
       url: observability_pipelines/search_syntax/logs/
       parent: observability_pipelines
       identifier: observability_pipelines_logs_search_syntax
-      weight: 8
+      weight: 9
     - name: Scaling and Performance
       url: observability_pipelines/scaling_and_performance/
       parent: observability_pipelines
       identifier: observability_pipelines_scaling_and_performance
-      weight: 9
+      weight: 10
     - name: Buffering and Backpressure
       url: observability_pipelines/scaling_and_performance/buffering_and_backpressure/
       parent: observability_pipelines_scaling_and_performance
@@ -7942,7 +7947,7 @@ menu:
       url: observability_pipelines/monitoring_and_troubleshooting/
       parent: observability_pipelines
       identifier: observability_pipelines_monitoring_and_troubleshooting
-      weight: 10
+      weight: 11
     - name: Worker CLI Commands
       url: observability_pipelines/monitoring_and_troubleshooting/worker_cli_commands/
       parent: observability_pipelines_monitoring_and_troubleshooting
@@ -7967,7 +7972,7 @@ menu:
       url: observability_pipelines/guide/
       parent: observability_pipelines
       identifier: observability_pipelines_guide
-      weight: 11
+      weight: 12
     - name: Upgrade Worker Guide
       url: observability_pipelines/guide/upgrade_worker/
       parent: observability_pipelines_guide
