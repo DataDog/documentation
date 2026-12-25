@@ -24,6 +24,7 @@ Use these integrations to:
 {{< whatsnext desc="Connect to these data lake catalogs:" >}}
    {{< nextlink href="data_observability/quality_monitoring/data_lakes/aws_glue" >}}AWS Glue{{< /nextlink >}}
    {{< nextlink href="data_observability/quality_monitoring/data_lakes/amazon_athena" >}}Amazon Athena Query History{{< /nextlink >}}
+   {{< nextlink href="data_observability/quality_monitoring/data_lakes/google_cloud_lakehouse" >}}Google Cloud Lakehouse{{< /nextlink >}}
 {{< /whatsnext >}}
 
 ## Further reading
