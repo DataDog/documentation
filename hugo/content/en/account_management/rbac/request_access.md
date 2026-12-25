@@ -23,7 +23,7 @@ Request Access lets a user ask for the permission they need directly from the pa
 
 **Note**: You must have the `user_access_manage` permission.
 
-Request Access is enabled by default. Every organization has a manual approval configuration, which you can edit from [Organization Settings][1] under {{< ui >}}Access Controls{{< /ui >}}. To let users get specific roles without manual review, create an auto-approval configuration. See [Configuring access requests as an administrator](#configuring-access-requests-as-an-administrator) for setup details.
+Request Access is enabled by default. Every organization has a manual approval configuration, which you can edit from [Organization Settings][1] under {{< ui >}}Access Control{{< /ui >}}. To let users get specific roles without manual review, create an auto-approval configuration. See [Configuring access requests as an administrator](#configuring-access-requests-as-an-administrator) for setup details.
 
 To disable Request Access, disable the manual approval configuration and disable or delete any auto-approval configurations. The manual approval configuration can't be deleted. Disabling is especially relevant if you manage access through a separate internal access elevation process.
 
@@ -58,28 +58,33 @@ To request access to an individual asset, go to the asset and click {{< ui >}}Re
 
 ## Configuring access requests as an administrator
 
-Navigate to [Organization Settings][1] and select {{< ui >}}Access Controls{{< /ui >}} to configure and manage all access request settings. You need the `user_access_manage` permission to access this page.
+Navigate to [Organization Settings][1] and select {{< ui >}}Access Control{{< /ui >}} to configure and manage all access request settings. You need the `user_access_manage` permission to access this page.
 
 ### Manual approval
 
-Manual approval escalates a request to a list of approvers, who can approve or deny it. Your organization supports one manual approval configuration, and enabling it turns on manual requests for every role in the organization.
+Manual approval escalates a request to a list of approvers, who can approve or deny it. Your organization has one manual approval configuration, which Datadog creates automatically. Enabling it turns on manual requests for every role in the organization. You can enable or disable the configuration, but you can't delete it.
 
-1. Navigate to [Organization Settings][1] and select {{< ui >}}Access Controls{{< /ui >}}.
-2. Edit the manual approval configuration.
-3. Select the users who can approve requests. Only users with the `user_access_manage` permission are eligible.
+To change the approvers:
 
-If you don't designate approvers, every user with `user_access_manage` can still approve or deny requests, but none of them receive email notifications.
+1. Navigate to [Organization Settings][1] and select {{< ui >}}Access Control{{< /ui >}}.
+1. Edit the manual approval configuration.
+1. Select the users who can approve requests. Only users with the `user_access_manage` permission are eligible.
+1. Click {{< ui >}}Save{{< /ui >}}.
 
-Approvers review pending requests from the {{< ui >}}Pending Requests{{< /ui >}} tab on the Access Controls page, where each request shows the requester, the role, and the requester's justification. Datadog emails the requester after an approver takes action.
+When Datadog creates the configuration, it adds up to 15 default approvers. Default approvers are active users, excluding service accounts, who hold all three of the `user_access_manage`, `billing_edit`, and `org_management` permissions, starting with the oldest accounts. The configuration requires at least one approver and supports up to 100.
+
+Datadog emails each approver when a user submits a request. Users with `user_access_manage` who aren't approvers can still approve or deny requests, but they don't receive email notifications.
+
+Approvers review pending requests from the {{< ui >}}Pending Requests{{< /ui >}} tab on the Access Control page, where each request shows the requester, the role, and the requester's justification. Datadog emails the requester when an approver approves the request.
 
 ### Auto-approval for roles and permissions
 
 Auto-approval lets eligible users unblock themselves immediately, without a manual review step.
 
-1. Navigate to [Organization Settings][1] and select {{< ui >}}Access Controls{{< /ui >}}.
-2. Create an auto-approval configuration. Your organization supports up to 10 configurations.
-3. Select the roles this configuration auto-approves.
-4. Optionally, restrict which users, teams, or roles can trigger this configuration. If you leave this field empty, the configuration applies to all users.
+1. Navigate to [Organization Settings][1] and select {{< ui >}}Access Control{{< /ui >}}.
+1. Create an auto-approval configuration. Your organization supports up to 10 configurations.
+1. Select the roles this configuration auto-approves.
+1. Optionally, restrict which users, teams, or roles can trigger this configuration. If you leave this field empty, the configuration applies to all users.
 
 ### Temporary access (Preview)
 
@@ -113,6 +118,7 @@ When a user requests access because of a missing permission, Datadog selects the
 ## Limitations
 
 - Your organization supports one manual approval configuration and up to 10 auto-approval configurations.
+- A manual approval configuration requires at least one approver and supports up to 100. Datadog adds up to 15 default approvers automatically. See [Manual approval](#manual-approval).
 - If no role in your organization contains the required permission, the user has no option to request access for it.
 - Requests grant a full role, not a single permission. If you need finer-grained control, create a role scoped to only the required permissions and set it as the auto-approved or manually approved option.
 
