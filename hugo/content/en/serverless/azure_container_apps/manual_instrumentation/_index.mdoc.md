@@ -26,6 +26,9 @@ aliases:
   - /serverless/azure_container_apps/sidecar/ruby/
   - /serverless/azure_container_apps/sidecar/php/
 further_reading:
+  - link: "/tracing/trace_collection/single-step-apm/"
+    tag: "Documentation"
+    text: "Single Step APM Instrumentation"
   - link: "/serverless/guide/disable_serverless"
     tag: "Documentation"
     text: "Disable Serverless Monitoring"
@@ -698,8 +701,14 @@ To send custom metrics, [install the DogStatsD client](/extend/dogstatsd/?tab=ph
 
 ### Sidecar: Python
 
-{% stepper %}
-{% step title="Install the Datadog Python SDK" %}
+#### Instrumentation {% #instrumentation-python %}
+
+{% partial file="serverless/aca-sidecar-install-methods.mdoc.md" /%}
+
+#### Set up APM tracing
+
+If you enabled Single Step Instrumentation (Preview) in the [Datadog CLI or Terraform tab](#instrumentation-python), skip this section.
+
 Add `ddtrace` to your `requirements.txt` or `pyproject.toml`. You can find the latest version on [PyPI](https://pypi.org/project/ddtrace/):
 
 ```text {% filename="requirements.txt" %}
@@ -719,12 +728,10 @@ CMD ["ddtrace-run", "python", "app.py"]
 ```
 
 For more information, see [Tracing Python applications](/tracing/trace_collection/automatic_instrumentation/dd_libraries/python).
-{% /step %}
-{% step title="Install serverless-init as a sidecar" %}
-{% partial file="serverless/aca-sidecar-install-methods.mdoc.md" /%}
-{% /step %}
-{% step title="Set up logs" %}
-In the previous step, you created a shared volume. In this step, configure your logging library to write logs to the file set in `DD_SERVERLESS_LOG_PATH`. You can also set a custom format for log/trace correlation and other features. Datadog recommends setting the following environment variables:
+
+#### Set up logs
+
+In the **Instrumentation** step, you created a shared volume. In this step, configure your logging library to write logs to the file set in `DD_SERVERLESS_LOG_PATH`. You can also set a custom format for log/trace correlation and other features. Datadog recommends setting the following environment variables:
 - `ENV PYTHONUNBUFFERED=1`: In your main container. Makes Python output appear immediately in container logs instead of being buffered.
 - `ENV DD_LOGS_INJECTION=true`: In your main container. Enable log/trace correlation for supported loggers.
 - `DD_SOURCE=python`: In your sidecar container. Enable advanced Datadog log parsing.
@@ -754,18 +761,22 @@ logger.info('Hello world!')
 ```
 
 For more information, see [Correlating Python Logs and Traces](/tracing/other_telemetry/connect_logs_and_traces/python/).
-{% /step %}
-{% step title="Send custom metrics" %}
+
+#### Send custom metrics
+
 To send custom metrics, [install the DogStatsD client](/extend/dogstatsd/?tab=python#install-the-dogstatsd-client) and [view code examples](/metrics/custom_metrics/dogstatsd_metrics_submission/?tab=python#code-examples-5). In serverless, only the *distribution* metric type is supported.
-{% /step %}
-{% step title="Enable profiling (preview)" %}
+
+#### Enable profiling (preview)
+
 To enable the [Continuous Profiler](/profiler/), set the environment variable `DD_PROFILING_ENABLED=true` in your application container.
 
 {% alert %}
 Datadog's Continuous Profiler is available in preview for Azure Container Apps.
 {% /alert %}
-{% /step %}
-{% /stepper %}
+
+#### Redeploy your application
+
+If you changed your application code or Dockerfile in the previous steps, rebuild your container image and redeploy your container app. If you instrumented with the Datadog CLI and your deployment replaces the Container App configuration, run the `datadog-ci container-app instrument` command again after redeploying.
 {% /if %}
 <!-- end Sidecar > Python -->
 
@@ -774,8 +785,14 @@ Datadog's Continuous Profiler is available in preview for Azure Container Apps.
 
 ### Sidecar: Node.js
 
-{% stepper %}
-{% step title="Install the Datadog Node.js SDK" %}
+#### Instrumentation {% #instrumentation-nodejs %}
+
+{% partial file="serverless/aca-sidecar-install-methods.mdoc.md" /%}
+
+#### Set up APM tracing
+
+If you enabled Single Step Instrumentation (Preview) in the [Datadog CLI or Terraform tab](#instrumentation-nodejs), skip this section.
+
 In your main application, install the `dd-trace` package.
 
 ```shell
@@ -789,12 +806,10 @@ ENV NODE_OPTIONS="--require dd-trace/init"
 ```
 
 For more information, see [Tracing Node.js applications](/tracing/trace_collection/automatic_instrumentation/dd_libraries/nodejs/).
-{% /step %}
-{% step title="Install serverless-init as a sidecar" %}
-{% partial file="serverless/aca-sidecar-install-methods.mdoc.md" /%}
-{% /step %}
-{% step title="Set up logs" %}
-In the previous step, you created a shared volume. In this step, configure your logging library to write logs to the file set in `DD_SERVERLESS_LOG_PATH`. In Node.js, Datadog recommends writing logs in a JSON format. For example, you can use a third-party logging library such as `winston`:
+
+#### Set up logs
+
+In the **Instrumentation** step, you created a shared volume. In this step, configure your logging library to write logs to the file set in `DD_SERVERLESS_LOG_PATH`. In Node.js, Datadog recommends writing logs in a JSON format. For example, you can use a third-party logging library such as `winston`:
 
 ```javascript
 const { createLogger, format, transports } = require('winston');
@@ -817,18 +832,22 @@ logger.info('Hello world!');
 Datadog recommends setting the environment variables `DD_LOGS_INJECTION=true` (in your main container) and `DD_SOURCE=nodejs` (in your sidecar container) to enable advanced Datadog log parsing.
 
 For more information, see [Correlating Node.js Logs and Traces](/tracing/other_telemetry/connect_logs_and_traces/nodejs/).
-{% /step %}
-{% step title="Send custom metrics" %}
+
+#### Send custom metrics
+
 To send custom metrics, [view code examples](/metrics/custom_metrics/dogstatsd_metrics_submission/?tab=nodejs#code-examples-5). In serverless, only the *distribution* metric type is supported.
-{% /step %}
-{% step title="Enable profiling (preview)" %}
+
+#### Enable profiling (preview)
+
 To enable the [Continuous Profiler](/profiler/), set the environment variable `DD_PROFILING_ENABLED=true` in your application container.
 
 {% alert %}
 Datadog's Continuous Profiler is available in preview for Azure Container Apps.
 {% /alert %}
-{% /step %}
-{% /stepper %}
+
+#### Redeploy your application
+
+If you changed your application code or Dockerfile in the previous steps, rebuild your container image and redeploy your container app. If you instrumented with the Datadog CLI and your deployment replaces the Container App configuration, run the `datadog-ci container-app instrument` command again after redeploying.
 {% /if %}
 <!-- end Sidecar > Node.js -->
 
@@ -837,8 +856,12 @@ Datadog's Continuous Profiler is available in preview for Azure Container Apps.
 
 ### Sidecar: Go
 
-{% stepper %}
-{% step title="Install the Datadog Go SDK" %}
+#### Instrumentation {% #instrumentation-go %}
+
+{% partial file="serverless/aca-sidecar-install-methods.mdoc.md" /%}
+
+#### Set up APM tracing
+
 In your main application, add the SDK from `dd-trace-go`.
 
 ```shell
@@ -863,12 +886,10 @@ go get github.com/DataDog/dd-trace-go/contrib/net/http/v2
 ```
 
 For more information, see [Tracing Go Applications](/tracing/trace_collection/automatic_instrumentation/dd_libraries/go/) and the [Tracer README](https://github.com/DataDog/dd-trace-go?tab=readme-ov-file#installing).
-{% /step %}
-{% step title="Install serverless-init as a sidecar" %}
-{% partial file="serverless/aca-sidecar-install-methods.mdoc.md" /%}
-{% /step %}
-{% step title="Set up logs" %}
-In the previous step, you created a shared volume. In this step, configure your logging library to write logs to the file set in `DD_SERVERLESS_LOG_PATH`. In Go, Datadog recommends writing logs in a JSON format. For example, you can use a third-party logging library such as `logrus`:
+
+#### Set up logs
+
+In the **Instrumentation** step, you created a shared volume. In this step, configure your logging library to write logs to the file set in `DD_SERVERLESS_LOG_PATH`. In Go, Datadog recommends writing logs in a JSON format. For example, you can use a third-party logging library such as `logrus`:
 
 ```go
 const LOG_FILE = "/LogFiles/app.log"
@@ -887,11 +908,14 @@ logrus.WithContext(ctx).Info("Hello World!")
 Datadog recommends setting the environment variable `DD_SOURCE=go` in your sidecar container to enable advanced Datadog log parsing.
 
 For more information, see [Correlating Go Logs and Traces](/tracing/other_telemetry/connect_logs_and_traces/go/).
-{% /step %}
-{% step title="Send custom metrics" %}
+
+#### Send custom metrics
+
 To send custom metrics, [install the DogStatsD client](/extend/dogstatsd/?tab=go#install-the-dogstatsd-client) and [view code examples](/metrics/custom_metrics/dogstatsd_metrics_submission/?tab=go#code-examples-5). In serverless, only the *distribution* metric type is supported.
-{% /step %}
-{% /stepper %}
+
+#### Redeploy your application
+
+If you changed your application code or Dockerfile in the previous steps, rebuild your container image and redeploy your container app. If you instrumented with the Datadog CLI and your deployment replaces the Container App configuration, run the `datadog-ci container-app instrument` command again after redeploying.
 {% /if %}
 <!-- end Sidecar > Go -->
 
@@ -900,8 +924,14 @@ To send custom metrics, [install the DogStatsD client](/extend/dogstatsd/?tab=go
 
 ### Sidecar: Java
 
-{% stepper %}
-{% step title="Install the Datadog Java SDK" %}
+#### Instrumentation {% #instrumentation-java %}
+
+{% partial file="serverless/aca-sidecar-install-methods.mdoc.md" /%}
+
+#### Set up APM tracing
+
+If you enabled Single Step Instrumentation (Preview) in the [Datadog CLI or Terraform tab](#instrumentation-java), skip this section.
+
 Add the Datadog Java SDK to your Dockerfile:
 
 ```dockerfile {% filename="Dockerfile" %}
@@ -933,12 +963,10 @@ See [dd-trace-java releases](https://github.com/DataDog/dd-trace-java/releases) 
 Add the `@Trace` annotation to any method you want to trace.
 
 For more information, see [Tracing Java Applications](/tracing/trace_collection/automatic_instrumentation/dd_libraries/java/).
-{% /step %}
-{% step title="Install serverless-init as a sidecar" %}
-{% partial file="serverless/aca-sidecar-install-methods.mdoc.md" /%}
-{% /step %}
-{% step title="Set up logs" %}
-In the previous step, you created a shared volume. In this step, configure your logging library to write logs to the file set in `DD_SERVERLESS_LOG_PATH`. In Java, Datadog recommends writing logs in a JSON format. For example, you can use a third-party logging library such as `Log4j 2`:
+
+#### Set up logs
+
+In the **Instrumentation** step, you created a shared volume. In this step, configure your logging library to write logs to the file set in `DD_SERVERLESS_LOG_PATH`. In Java, Datadog recommends writing logs in a JSON format. For example, you can use a third-party logging library such as `Log4j 2`:
 
 ```java
 private static final Logger logger = LogManager.getLogger(App.class);
@@ -960,11 +988,14 @@ logger.info("Hello World!");
 Datadog recommends setting the environment variables `DD_LOGS_INJECTION=true` (in your main container) and `DD_SOURCE=java` (in your sidecar container) to enable advanced Datadog log parsing.
 
 For more information, see [Correlating Java Logs and Traces](/tracing/other_telemetry/connect_logs_and_traces/java/).
-{% /step %}
-{% step title="Send custom metrics" %}
+
+#### Send custom metrics
+
 To send custom metrics, [install the DogStatsD client](/extend/dogstatsd/?tab=java#install-the-dogstatsd-client) and [view code examples](/metrics/custom_metrics/dogstatsd_metrics_submission/?tab=java#code-examples-5). In serverless, only the *distribution* metric type is supported.
-{% /step %}
-{% /stepper %}
+
+#### Redeploy your application
+
+If you changed your application code or Dockerfile in the previous steps, rebuild your container image and redeploy your container app. If you instrumented with the Datadog CLI and your deployment replaces the Container App configuration, run the `datadog-ci container-app instrument` command again after redeploying.
 {% /if %}
 <!-- end Sidecar > Java -->
 
@@ -973,8 +1004,14 @@ To send custom metrics, [install the DogStatsD client](/extend/dogstatsd/?tab=ja
 
 ### Sidecar: .NET
 
-{% stepper %}
-{% step title="Install the Datadog .NET SDK" %}
+#### Instrumentation {% #instrumentation-dotnet %}
+
+{% partial file="serverless/aca-sidecar-install-methods.mdoc.md" /%}
+
+#### Set up APM tracing
+
+If you enabled Single Step Instrumentation (Preview) in the [Datadog CLI or Terraform tab](#instrumentation-dotnet), skip this section.
+
 Install the Datadog .NET SDK in your Dockerfile.
 
 {% tabs %}
@@ -999,12 +1036,10 @@ RUN mkdir -p /dd_tracer/dotnet/ && tar -xzvf /tmp/datadog-dotnet-apm.tar.gz -C /
 See the [dd-trace-dotnet releases](https://github.com/DataDog/dd-trace-dotnet/releases/) to view the latest tracer version.
 
 For more information, see [Tracing .NET applications](/tracing/trace_collection/automatic_instrumentation/dd_libraries/dotnet-core/?tab=linux).
-{% /step %}
-{% step title="Install serverless-init as a sidecar" %}
-{% partial file="serverless/aca-sidecar-install-methods.mdoc.md" /%}
-{% /step %}
-{% step title="Set up logs" %}
-In the previous step, you created a shared volume. In this step, configure your logging library to write logs to that file set in `DD_SERVERLESS_LOG_PATH`. In .NET, Datadog recommends writing logs in a JSON format. For example, you can use a third-party logging library such as `Serilog`:
+
+#### Set up logs
+
+In the **Instrumentation** step, you created a shared volume. In this step, configure your logging library to write logs to that file set in `DD_SERVERLESS_LOG_PATH`. In .NET, Datadog recommends writing logs in a JSON format. For example, you can use a third-party logging library such as `Serilog`:
 
 ```csharp
 using Serilog;
@@ -1026,11 +1061,14 @@ logger.LogInformation("Hello World!");
 Datadog recommends setting the environment variables `DD_LOGS_INJECTION=true` (in your main container) and `DD_SOURCE=csharp` (in your sidecar container) to enable advanced Datadog log parsing.
 
 For more information, see [Correlating .NET Logs and Traces](/tracing/other_telemetry/connect_logs_and_traces/dotnet/).
-{% /step %}
-{% step title="Send custom metrics" %}
+
+#### Send custom metrics
+
 To send custom metrics, [install the DogStatsD client](/extend/dogstatsd/?tab=dotnet#install-the-dogstatsd-client) and [view code examples](/metrics/custom_metrics/dogstatsd_metrics_submission/?tab=dotnet#code-examples-5). In serverless, only the *distribution* metric type is supported.
-{% /step %}
-{% /stepper %}
+
+#### Redeploy your application
+
+If you changed your application code or Dockerfile in the previous steps, rebuild your container image and redeploy your container app. If you instrumented with the Datadog CLI and your deployment replaces the Container App configuration, run the `datadog-ci container-app instrument` command again after redeploying.
 {% /if %}
 <!-- end Sidecar > .NET -->
 
@@ -1039,8 +1077,14 @@ To send custom metrics, [install the DogStatsD client](/extend/dogstatsd/?tab=do
 
 ### Sidecar: Ruby
 
-{% stepper %}
-{% step title="Install the Datadog Ruby SDK" %}
+#### Instrumentation {% #instrumentation-ruby %}
+
+{% partial file="serverless/aca-sidecar-install-methods.mdoc.md" /%}
+
+#### Set up APM tracing
+
+If you enabled Single Step Instrumentation (Preview) in the [Datadog CLI or Terraform tab](#instrumentation-ruby), skip this section.
+
 Add the `datadog` gem to your Gemfile:
 
 ```ruby {% filename="Gemfile" %}
@@ -1049,12 +1093,10 @@ gem 'datadog'
 ```
 
 See [Tracing Ruby applications](/tracing/trace_collection/automatic_instrumentation/dd_libraries/ruby/#instrument-your-application) for additional information on how to configure the SDK and enable auto instrumentation.
-{% /step %}
-{% step title="Install serverless-init as a sidecar" %}
-{% partial file="serverless/aca-sidecar-install-methods.mdoc.md" /%}
-{% /step %}
-{% step title="Set up logs" %}
-In the previous step, you created a shared volume. In this step, configure your logging library to write logs to the file set in `DD_SERVERLESS_LOG_PATH`. You can also set a custom format for log/trace correlation and other features. Datadog recommends setting the environment variable `DD_SOURCE=ruby` in your sidecar container to enable advanced Datadog log parsing.
+
+#### Set up logs
+
+In the **Instrumentation** step, you created a shared volume. In this step, configure your logging library to write logs to the file set in `DD_SERVERLESS_LOG_PATH`. You can also set a custom format for log/trace correlation and other features. Datadog recommends setting the environment variable `DD_SOURCE=ruby` in your sidecar container to enable advanced Datadog log parsing.
 
 Then, update your logging library. For example, you can use Ruby's native `logger` library:
 
@@ -1071,11 +1113,14 @@ logger.info "Hello World!"
 ```
 
 For more information, see [Correlating Ruby Logs and Traces](/tracing/other_telemetry/connect_logs_and_traces/ruby/).
-{% /step %}
-{% step title="Send custom metrics" %}
+
+#### Send custom metrics
+
 To send custom metrics, [install the DogStatsD client](/extend/dogstatsd/?tab=ruby#install-the-dogstatsd-client) and [view code examples](/metrics/custom_metrics/dogstatsd_metrics_submission/?tab=ruby#code-examples-5). In serverless, only the *distribution* metric type is supported.
-{% /step %}
-{% /stepper %}
+
+#### Redeploy your application
+
+If you changed your application code or Dockerfile in the previous steps, rebuild your container image and redeploy your container app. If you instrumented with the Datadog CLI and your deployment replaces the Container App configuration, run the `datadog-ci container-app instrument` command again after redeploying.
 {% /if %}
 <!-- end Sidecar > Ruby -->
 
@@ -1084,8 +1129,14 @@ To send custom metrics, [install the DogStatsD client](/extend/dogstatsd/?tab=ru
 
 ### Sidecar: PHP
 
-{% stepper %}
-{% step title="Install the Datadog PHP SDK" %}
+#### Instrumentation {% #instrumentation-php %}
+
+{% partial file="serverless/aca-sidecar-install-methods.mdoc.md" /%}
+
+#### Set up APM tracing
+
+If you enabled Single Step Instrumentation (Preview) in the [Datadog CLI or Terraform tab](#instrumentation-php), skip this section.
+
 Install the Datadog PHP SDK in your Dockerfile.
 
 ```dockerfile {% filename="Dockerfile" %}
@@ -1102,12 +1153,10 @@ apk add libgcc
 ```
 
 For more information, see [Tracing PHP applications](/tracing/trace_collection/automatic_instrumentation/dd_libraries/php/).
-{% /step %}
-{% step title="Install serverless-init as a sidecar" %}
-{% partial file="serverless/aca-sidecar-install-methods.mdoc.md" /%}
-{% /step %}
-{% step title="Set up logs" %}
-In the previous step, you created a shared volume. In this step, configure your logging library to write logs to the file set in `DD_SERVERLESS_LOG_PATH`. For example:
+
+#### Set up logs
+
+In the **Instrumentation** step, you created a shared volume. In this step, configure your logging library to write logs to the file set in `DD_SERVERLESS_LOG_PATH`. For example:
 
 ```php
 const LOG_FILE = "/LogFiles/app.log";
@@ -1125,11 +1174,14 @@ logInfo('Hello World!');
 Datadog recommends setting the environment variables `DD_LOGS_INJECTION=true` (in your main container) and `DD_SOURCE=php` (in your sidecar container) to enable advanced Datadog log parsing.
 
 For more information, see [Correlating PHP Logs and Traces](/tracing/other_telemetry/connect_logs_and_traces/php/).
-{% /step %}
-{% step title="Send custom metrics" %}
+
+#### Send custom metrics
+
 To send custom metrics, [install the DogStatsD client](/extend/dogstatsd/?tab=php#install-the-dogstatsd-client) and [view code examples](/metrics/custom_metrics/dogstatsd_metrics_submission/?tab=php#code-examples-5). In serverless, only the *distribution* metric type is supported.
-{% /step %}
-{% /stepper %}
+
+#### Redeploy your application
+
+If you changed your application code or Dockerfile in the previous steps, rebuild your container image and redeploy your container app. If you instrumented with the Datadog CLI and your deployment replaces the Container App configuration, run the `datadog-ci container-app instrument` command again after redeploying.
 {% /if %}
 <!-- end Sidecar > PHP -->
 
