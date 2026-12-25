@@ -30,7 +30,7 @@ The {{< ui >}}CI{{< /ui >}} panel on the left lists default facets you can use t
 
 | Facet | Description |
 |---|---|
-| CI Status | The status of the CI execution: `Success` , `Failure`, or `Canceled`. |
+| CI Status | The status of the CI execution: `Success`, `Failure`, or `Canceled`. In-progress executions can also have the status `Running`, or (in Preview) `Queued` (waiting for a runner) or `Waiting` (waiting for manual approval). |
 | CI Instance | The instance name of the CI provider. |
 | Duration | Length of time for the pipeline to execute. |
 | Pipeline ID | The ID of the pipeline. |
@@ -43,7 +43,7 @@ The {{< ui >}}CI{{< /ui >}} panel on the left lists default facets you can use t
 | Parameters | The user-defined parameters when a pipeline or job triggers. |
 | Pipeline Number | The number of the pipeline. |
 | Pipeline URL | The URL of the pipeline. |
-| Queue Time | The total duration a job or task spent waiting in the CI queue before execution. |
+| Queue Time | The total duration a job or task spent waiting in the CI queue before execution. For a queued job (in Preview), this duration increases while the job waits for a runner. |
 | Deployment | The GitLab environment deployed with a CI pipeline. |
 | Deployment Action | The action taken within GitLab's deployed environment. |
 | Command Name | The user-defined identifier for a specific command within the CI pipeline. |
@@ -53,7 +53,7 @@ The {{< ui >}}CI{{< /ui >}} panel on the left lists default facets you can use t
 | Step Name | The name assigned to a specific step within a CI pipeline. |
 | Error Domain | The type of error for a CI execution such as a provider, user, or unknown. |
 | Run time | The total duration spent executing the CI pipeline. |
-| Wait time | The total time spent waiting for manual approval within a CI execution. |
+| Wait time | The total time spent waiting for manual approval within a CI execution. For a waiting job (in Preview), this duration increases while the job waits for approval. |
 | Is Deployment | Indicates whether a job within the pipeline initiated a deployment. |
 | Contains Deployment | Indicates whether the pipeline includes any jobs that trigger a deployment. |
 | On Critical Path | Indicates whether the job is on the critical path of the CI pipeline execution. |

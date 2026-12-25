@@ -44,15 +44,15 @@ Missing stages or jobs in the {{< ui >}}Pipeline Details{{< /ui >}} page might b
 
 ### Delivery of webhook events is not guaranteed by CI providers
 
-Running pipelines support relies on data sent from CI providers indicating execution status. If this data is not available, executions marked as `Running` in Datadog may have already finished.
+Running pipelines support relies on data sent from CI providers indicating execution status. If this data is not available, executions marked as `Running`, `Queued`, or `Waiting` in Datadog may have already finished.
 
 ### Maximum duration for a pipeline execution
 
-A pipeline execution can maintain `Running` status for a maximum of three days. If it is still running after that time, the pipeline execution does not appear in CI Visibility. If a pipeline execution finishes after three days, the finished pipeline execution appears in CI Visibility with its correspondent final status (`Success`, `Error`, `Canceled`, `Skipped`) and with the correct duration.
+A pipeline execution can maintain an in-progress status (`Running`, `Queued`, or `Waiting`) for a maximum of three days. If it is still in progress after that time, the pipeline execution does not appear in CI Visibility. If a pipeline execution finishes after three days, the finished pipeline execution appears in CI Visibility with its correspondent final status (`Success`, `Error`, `Canceled`, `Skipped`) and with the correct duration.
 
 ## Limitations on running jobs
 
-Jobs that have not started executing yet do not appear as running jobs in CI Visibility until their runner picks them up. This includes jobs in a `Pending`, `Queued`, or `Manual` state. For example, a GitLab manual job that requires a trigger does not show up in CI Visibility until it is triggered and its runner begins execution.
+For CI providers that do not support [queued and waiting statuses][15], jobs that have not started executing yet do not appear in CI Visibility until a runner picks them up. For [GitHub Actions][18] and [GitLab][19] (in Preview), queued jobs and blocking approval-gated or manual jobs appear with `Queued` or `Waiting` status before execution starts. Optional GitLab manual jobs (`allow_failure: true`) and jobs waiting for a resource group or preparing an environment do not appear until they enter a tracked state.
 
 ## Limitations on finished jobs from pipelines
 
@@ -79,3 +79,5 @@ Job data has a three-day limit to be processed after completion. If a pipeline i
 [15]: /continuous_integration/pipelines/#supported-features
 [16]: https://docs.gitlab.com/ee/ci/variables/#define-a-cicd-variable-in-the-gitlab-ciyml-file
 [17]: https://gitlab.com/gitlab-org/gitlab/-/issues/29539
+[18]: /cicd/ci_visibility/github/#queued-and-waiting-statuses
+[19]: /cicd/ci_visibility/gitlab/#queued-and-waiting-statuses
