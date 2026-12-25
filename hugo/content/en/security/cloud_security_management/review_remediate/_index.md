@@ -4,6 +4,7 @@ disable_toc: true
 ---
 
 {{< whatsnext desc="" >}}
+    {{< nextlink href="/security/remediation_inbox" >}}Fix vulnerabilities in bulk with the Remediation Inbox{{< /nextlink >}}
     {{< nextlink href="/security/cloud_security_management/review_remediate/mute_issues" >}}Mute Issues in Cloud Security{{< /nextlink >}}
     {{< nextlink href="/security/cloud_security_management/review_remediate/workflows" >}}Automate Security Workflows with Workflow Automation{{< /nextlink >}}
     {{< nextlink href="/security/cloud_security_management/review_remediate/remediate_with_ai" >}}Remediate Cloud Security findings with AI{{< /nextlink >}}

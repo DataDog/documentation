@@ -22,6 +22,9 @@ further_reading:
 - link: "/security/cloud_security_management/setup/dockerfile_labels"
   tag: "Documentation"
   text: "Link container images to Dockerfiles"
+- link: "/security/remediation_inbox/"
+  tag: "Documentation"
+  text: "Remediation Inbox"
 ---
 
 ## Overview
@@ -105,6 +108,10 @@ For vulnerabilities with available fixes, the {{< ui >}}Findings{{< /ui >}} page
 
 {{< img src="security/vulnerabilities/csm-vm-explorer-actionability-2.png" alt="The Cloud Security Vulnerabilities Findings page displaying a vulnerability and the actions a user can take to remediate it" width="100%">}}
 
+For container images running in production, use the [Remediation Inbox][28] to prioritize fixes. It shows actions ranked by the number of critical, high, and total findings they address. Instead of triaging findings one by one, start with the single package or container image upgrade that closes the most critical findings. From a remediation, you can assign an owner and track the work in a case. For images [linked to their Dockerfile][25], you can also [generate a pull request with AI][29].
+
+{{< img src="security/remediation_inbox/cloud_security_remediations.png" alt="The Remediations tab of Security Inbox showing container image and package upgrades with the critical and high findings each one addresses." width="100%">}}
+
 In [{{< ui >}}Container Images{{< /ui >}}][7], you can trace vulnerabilities found in an image to specific layers, so you can pinpoint and remediate your security risks faster.
 
 {{< img src="infrastructure/containerimages/image_layer_vulnerabilities.png" alt="A list of vulnerabilities associated with each layer of an image" width="100%">}}
@@ -158,6 +165,8 @@ Quickly assess the impact of a critical emerging vulnerability by searching for 
 [25]: /security/cloud_security_management/setup/ci_cd/#link-dockerfile-to-vulnerabilities
 [26]: /help/
 [27]: /security/cloud_security_management/setup/coverage_data_collection_methods/
+[28]: /security/remediation_inbox/
+[29]: /security/remediation_inbox/#remediate-with-ai
 
 ## Further reading
 
