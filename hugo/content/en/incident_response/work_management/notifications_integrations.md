@@ -219,6 +219,59 @@ Slack thread mirroring is enabled by default for all Work Management projects. T
 - Multiple Slack threads can mirror comments into a single work item.
 - Mirroring is one-directional: messages flow from Slack to the work item, not from the work item to Slack.
 
+## GitHub pull requests
+
+{{< site-region region="gov" >}}
+<div class="alert alert-danger">GitHub pull request linking and status sync for Work Management are not supported for your selected <a href="/getting_started/site">Datadog site</a> ({{< region-param key="dd_site_name" >}}).</div>
+{{< /site-region >}}
+
+Link GitHub pull requests to work items so you can follow code changes from Work Management. Each project has two independent GitHub settings:
+
+- **Link pull requests that mention a work item key** (auto-linking): Datadog links a pull request to the work items whose keys it mentions.
+- **Sync work item status with linked pull requests** (status sync): Datadog updates a work item's status as its linked pull requests are opened, merged, or closed.
+
+### Prerequisites
+
+- The [GitHub integration][11] is installed, and its GitHub App has access to your repositories with the **Pull requests: Read** permission and the **Pull request** event.
+- Your repositories are hosted on `github.com`. GitHub Enterprise Server is not supported.
+- You have permission to edit the project's settings. For more information, see [Granular Access Control][12].
+
+### Configure GitHub settings
+
+1. Go to [**Project Settings**][1] and click on a project to expand its settings.
+1. In the expanded menu, click **Integrations** > **GitHub**.
+1. Toggle **Sync work item status with linked pull requests** on or off. This setting is off by default.
+1. Toggle **Link pull requests that mention a work item key** on or off. This setting is on by default.
+
+Both settings apply to all work items in the project. You can use either setting without the other.
+
+### Link pull requests to work items
+
+A pull request is linked to a work item when its URL, such as `https://github.com/<OWNER>/<REPO>/pull/<NUMBER>`, is in the work item's **Resources** section. You can link a pull request in two ways:
+
+- **Manually**: Open the work item and add the pull request URL in the **Resources** section. Manual links work whether or not auto-linking is enabled.
+- **Automatically**: With auto-linking enabled, Datadog links a pull request to a work item when the work item key, such as `PROJ-123`, appears in the pull request's title, description, or branch name. Matching is case-insensitive. Datadog checks for keys when the pull request is opened, and again when its title or description is edited.
+
+A pull request that mentions several work item keys is linked to each matching work item. Each work item follows the auto-linking setting of its own project. Auto-linking only adds links: removing a key from a pull request does not remove the link.
+
+### How status sync works
+
+With status sync enabled, Datadog moves a work item between status groups based on the state of its linked pull requests:
+
+| Pull request event                           | Work item status                                                   |
+| -------------------------------------------- | ------------------------------------------------------------------ |
+| Opened, reopened, or marked ready for review | Moves to **In Progress**                                           |
+| Merged                                       | Moves to **Closed** if no other linked pull request is still open  |
+| Closed without merging                       | No change                                                          |
+| Draft                                        | No change until the pull request is marked ready for review        |
+
+Status sync also runs when you link a pull request to a work item. Linking an open pull request moves the work item to In Progress, and linking a merged pull request closes it.
+
+- **Statuses used**: Datadog sets the [default status][13] of the In Progress or Closed group. A work item that is already in that group keeps its status. For example, a custom `In Review` status in the In Progress group does not change.
+- **Closed work items stay closed**: Status sync never changes a closed work item, even when a linked pull request is reopened.
+- **Multiple linked pull requests**: When a linked pull request is merged or closed, Datadog checks every pull request linked to the work item. If any of them is open, the work item stays in (or moves to) the In Progress group. The work item closes only when at least one linked pull request is merged and none is open. Draft pull requests and pull requests closed without merging don't keep a work item open.
+- **Timeline**: Each status change appears on the work item's timeline. Changes caused by a pull request event are attributed to the GitHub user who performed it.
+
 ## Further Reading
 
 {{< partial name="whats-next/whats-next.html" >}}
@@ -233,3 +286,6 @@ Slack thread mirroring is enabled by default for all Work Management projects. T
 [8]: /incident_response/work_management/notifications_integrations#notifications
 [9]: /integrations/slack/?tab=datadogforslack
 [10]: /incident_response/work_management/automation_rules/
+[11]: /integrations/github/
+[12]: /incident_response/work_management/settings/#granular-access-control
+[13]: /incident_response/work_management/customization/#custom-statuses
