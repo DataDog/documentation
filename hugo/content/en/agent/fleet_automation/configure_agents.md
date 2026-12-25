@@ -15,15 +15,19 @@ further_reading:
 
 Use [Fleet Automation][3] to roll out and manage the configuration of Datadog Agents and their Collectors at scale. Apply configuration changes through guided workflows in the UI or with custom YAML files. You can also apply configuration updates [through the Fleet Automation API](#configure-agents-with-the-api). For the Agent settings you can manage with Fleet Automation, see [Supported datadog.yaml Configuration Fields][11].
 
+To add or remove Agent tags across your fleet, see [Modify Tags][15].
+
 ## Prerequisites
 
-- [Remote Configuration][9] enabled for your organization and for the API key your Agents use. Both are enabled by default.
+- [Remote Configuration][9] enabled for your organization and the API keys used by your target Agents.
 - Agent version 7.73 or later. Configuring the Agent's Collector requires Agent version 7.83.1 or later. Configuring integrations that use secrets requires Agent version 7.76 or later. To upgrade your Agents and their Collectors, see [Upgrade Agents][10].
 - Linux VMs installed with the install script or Ansible Datadog Role, or Windows VMs.
 
-{{< callout url="https://www.datadoghq.com/product-preview/modify-tags-fleet-automation/" header="Join the Preview!" >}}
-Managing Datadog Agent tags with Fleet Automation is in Preview. If you're interested in this feature, complete the form to request access.
-{{< /callout >}}
+{{% site-region region="gov,gov2" %}}
+**US1-FED and US2-FED**: Enable Remote Configuration for your organization and set `remote_configuration.enabled` to `true` on each target Agent. See [Enable remote Agent management][14].
+
+[14]: /agent/guide/setup_remote_config/#enable-remote-agent-management
+{{% /site-region %}}
 
 ## Configure multiple Agents and their Collectors
 
@@ -106,3 +110,4 @@ For instructions on using mirrored or air-gapped repositories, see:
 [10]: /agent/fleet_automation/upgrade_agents/
 [11]: /agent/fleet_automation/supported_datadog_yaml_fields/
 [13]: /agent/fleet_automation/otel_collectors/#configure-the-agents-collector
+[15]: /agent/fleet_automation/modify_tags/
