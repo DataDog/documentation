@@ -1,0 +1,67 @@
+name: "Check site support file format"
+
+# Runs on every PR, not only on PRs that touch the file, so this job can be a
+# required check: a workflow skipped by a `paths` filter never reports a
+# status, and a required check without a status blocks the PR. When none of
+# the watched files changed, the job exits after one API call.
+on: [pull_request]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  check-site-support-format:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check for changes to the site support file or its formatter
+        id: changes
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          CHANGED_FILE_COUNT: ${{ github.event.pull_request.changed_files }}
+        run: |
+          # The files API lists at most 3000 files. Check larger PRs anyway.
+          if [ "$CHANGED_FILE_COUNT" -ge 3000 ]; then
+            echo "relevant=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          watched='^(shared/site_support\.yaml|shared/regions\.yaml|astro/scripts/formatSiteSupport\.ts|astro/package\.json|astro/yarn\.lock|\.github/workflows/site_support_format\.yml)$'
+          if gh api --paginate "repos/$REPO/pulls/$PR_NUMBER/files" --jq '.[].filename' | grep -qE "$watched"; then
+            echo "relevant=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "relevant=false" >> "$GITHUB_OUTPUT"
+            echo "No watched files changed. Skipping the format check."
+          fi
+
+      - name: Checkout code
+        if: steps.changes.outputs.relevant == 'true'
+        uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955 # v4.3.0
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+          sparse-checkout: |
+            astro
+            shared
+
+      - name: Set up Node
+        if: steps.changes.outputs.relevant == 'true'
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: astro/.nvmrc
+
+      - name: Install Astro dependencies
+        if: steps.changes.outputs.relevant == 'true'
+        working-directory: astro
+        run: yarn install --immutable
+
+      - name: Check shared/site_support.yaml format
+        if: steps.changes.outputs.relevant == 'true'
+        working-directory: astro
+        run: yarn format:site-support --check

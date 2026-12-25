@@ -1,0 +1,3 @@
+{
+    "shared/site_support.yaml": "node astro/scripts/formatSiteSupport.ts"
+}

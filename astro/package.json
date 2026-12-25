@@ -32,6 +32,8 @@
     "//format": "Uses astro/.prettierrc, not the repo-root prettier.config.js — Prettier picks the nearest config and uses it wholesale, so never run this from the repo root or pass the root config.",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
+    "//format:site-support": "Sorts and normalizes shared/site_support.yaml. The pre-commit hook runs it on the staged file, and the site_support_format GitHub workflow runs it with --check. See the header of scripts/formatSiteSupport.ts for the rules.",
+    "format:site-support": "node scripts/formatSiteSupport.ts",
     "typecheck": "yarn build:ask-ai && yarn fetch:spec --best-effort && astro check",
     "preview": "astro preview --port 4322",
     "preview:proxied": "PROXIED=1 astro preview --port 4321",
