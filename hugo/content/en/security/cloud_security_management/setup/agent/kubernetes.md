@@ -52,6 +52,8 @@ This deployment provides Agent-based workload context. It is distinct from Agent
             enabled: true
             # Enables scanning of application libraries in addition to OS packages (Agent 7.70+)
             analyzers: ["os", "languages"]
+            # Uncomment the following line on containerd nodes, such as GKE and EKS nodes
+            # uncompressedLayersSupport: true
 
           # Enables host vulnerability scanning
           host:
@@ -111,7 +113,7 @@ This deployment provides Agent-based workload context. It is distinct from Agent
 
 {{% tab "DaemonSet" %}}
 
-1. Add the following environment variables to every Agent container in the `daemonset.yaml` file, including `agent`, `security-agent`, and `system-probe`. These variables enable Misconfigurations, Cloud Security Vulnerabilities, mount-based container image scanning, and runtime package prioritization.
+1. Add the following environment variables to every Agent container in the `daemonset.yaml` file, including `agent`, `security-agent`, and `system-probe`. These variables enable Misconfigurations, Cloud Security Vulnerabilities, and runtime package prioritization.
 
     ```yaml
     - name: DD_COMPLIANCE_CONFIG_ENABLED
@@ -124,8 +126,6 @@ This deployment provides Agent-based workload context. It is distinct from Agent
       value: "true"
     - name: DD_SBOM_HOST_ENABLED
       value: "true"
-    - name: DD_SBOM_CONTAINER_IMAGE_USE_MOUNT
-      value: "true"
     - name: DD_SBOM_ENRICHMENT_USAGE_ENABLED
       value: "true"
     - name: HOST_ROOT
@@ -134,7 +134,33 @@ This deployment provides Agent-based workload context. It is distinct from Agent
 
    If your DaemonSet mounts the host root at a different path, set `HOST_ROOT` to that mount path in each Agent container.
 
-2. Set `hostPID: true` in the pod spec and add the following `securityContext` to the `agent` container. These settings are required for mount-based container image scanning with `DD_SBOM_CONTAINER_IMAGE_USE_MOUNT=true`.
+2. If the `agent` container already mounts the host root, skip this step. Otherwise, mount the host root, read-only, in the `agent` container at the `HOST_ROOT` path. If the pod already has a `hostPath` volume for `/`, mount that volume instead of adding one. The Agent scans host packages from this path, and Agent 7.87 and later also scan container images in place from the container runtime storage under it.
+
+    ```yaml
+      # Source: datadog/templates/daemonset.yaml
+      apiVersion: apps/v1
+      kind: DaemonSet
+      [...]
+      spec:
+        [...]
+        template:
+          [...]
+          spec:
+            containers:
+            [...]
+              - name: agent
+                [...]
+                volumeMounts:
+                  - name: hostroot
+                    mountPath: /host/root
+                    readOnly: true
+            volumes:
+              - name: hostroot
+                hostPath:
+                  path: /
+    ```
+
+3. Set `hostPID: true` in the pod spec for Misconfigurations and runtime package prioritization, and add the following `securityContext` to the `agent` container. Agent 7.86 and earlier use the `SYS_ADMIN` capability to mount containerd images. Agent 7.87 and later use it to find the directories that a later layer of a containerd image replaced.
 
     ```yaml
       # Source: datadog/templates/daemonset.yaml
@@ -156,15 +182,21 @@ This deployment provides Agent-based workload context. It is distinct from Agent
                     add:
                       - SYS_ADMIN
                   readOnlyRootFilesystem: true
-                  appArmorProfile:
-                    type: Unconfined
     ```
 
-3. Restart the Agent.
+   For Agent 7.86 and earlier versions, also configure the `agent` container as follows:
+   - On containerd nodes that discard compressed layers, such as GKE and EKS nodes, the image export of these versions fails. To scan images through a mount instead, set `DD_SBOM_CONTAINER_IMAGE_USE_MOUNT` to `"true"`, and set `appArmorProfile` to `type: Unconfined` in the `securityContext`.
+   - On CRI-O nodes, set `DD_SBOM_CONTAINER_IMAGE_OVERLAYFS_DIRECT_SCAN` to `"true"`. Agent 7.65 to 7.86 scan CRI-O images only with it.
+
+   Agent 7.87 and later ignore `DD_SBOM_CONTAINER_IMAGE_USE_MOUNT`, log a warning while it is set, and scan under the default AppArmor profile. After you upgrade, remove the variable and the unconfined profile.
+
+4. Restart the Agent.
 
 {{% /tab %}}
 
 {{< /tabs >}}
+
+**Note**: On containerd nodes, Agent 7.87 and later need the `SYS_ADMIN` capability to find the directories that a later image layer replaced. Helm chart 3.76.0 and later grant it by default. With the Datadog Operator, set `features.sbom.containerImage.uncompressedLayersSupport` to `true`, and leave `overlayFSDirectScan` at `false`. For more information, see [Packages from replaced directories][13].
 
 **Note**: `enrichment.usage.enabled: true` requires Datadog Agent **7.79.0 or later**. See the [Runtime Package Prioritization](#runtime-package-prioritization) section for requirements.
 
@@ -293,3 +325,4 @@ To verify the setup, filter vulnerability findings by [runtime signals][10].
 [7]: https://cloud.google.com/kubernetes-engine/docs/how-to/image-streaming#disable
 [10]: /security/cloud_security_management/triage_and_prioritize/runtime_prioritization_engine/#filter-findings-by-runtime-signals
 [12]: /security/cloud_security_management/setup/coverage_data_collection_methods/
+[13]: /security/cloud_security_management/troubleshooting/vulnerabilities/#packages-from-replaced-directories
