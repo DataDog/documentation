@@ -97,6 +97,8 @@ and needs to be set to `TrackingConsent.Granted` before Datadog sends any inform
 DatadogSdk.Instance.SetTrackingConsent(TrackingConsent.Granted);
 ```
 
+**Note**: On WebGL, the SDK does not apply an initial tracking consent, so it collects and sends data as soon as it is initialized, before you call `SetTrackingConsent`. On WebGL, `TrackingConsent.Pending` is applied as `TrackingConsent.NotGranted`, so no data is collected while consent is pending.
+
 {% /step %}
 
 {% step title="Enable RUM to start sending data" %}
