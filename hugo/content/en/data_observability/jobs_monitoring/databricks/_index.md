@@ -13,6 +13,9 @@ further_reading:
     - link: "https://www.datadoghq.com/blog/databricks-serverless-jobs-datadog/"
       tag: "Blog"
       text: "Detect issues and optimize spend with Databricks serverless job monitoring"
+    - link: "/integrations/guide/databricks-apps/"
+      tag: "Guide"
+      text: "Instrument Databricks Apps with OpenTelemetry"
 ---
 
 [Data Observability: Jobs Monitoring][7] gives visibility into the performance and reliability of your Databricks jobs and workflows running on clusters or serverless compute.
