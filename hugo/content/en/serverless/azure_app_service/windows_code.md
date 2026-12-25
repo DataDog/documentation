@@ -377,6 +377,8 @@ See the [{{< ui >}}Manual{{< /ui >}} tab](?tab=manual#instrumentation) for descr
 
 {{% svl-tracing-env %}}
 
+{{% aas-key-vault-api-key %}}
+
 ### Deployment slots
 
 <div class="alert alert-info">Deployment slot instrumentation is in Preview. During the Preview, telemetry from slots appears under the main web app. To distinguish between slot and production telemetry, configure <a href="/getting_started/tagging/unified_service_tagging/">unified service tagging</a> with distinct values for each slot.</div>
@@ -947,6 +949,8 @@ It is likely that you do not have the Azure integration configured to monitor yo
 
 1. Verify you've set `DD_SITE` and `DD_API_KEY` correctly.
 
+   If you [store your API key in Azure Key Vault](#store-your-api-key-in-azure-key-vault) and no data appears in Datadog, check that the reference resolves. If it doesn't, App Service passes the literal `@Microsoft.KeyVault(...)` string as the API key, and Datadog rejects the data with a `403` error. To check the reference's status, see [Troubleshoot Key Vault references][8].
+
 2. Do a full stop and start of your application.
 
 3. If not resolved, try uninstalling the extension and re-installing (this also ensures you are running the latest version).
@@ -988,3 +992,4 @@ If Automatic Scaling is enabled on the App Service Plan and you see unrelated tr
 [5]: https://app.datadoghq.com/integrations/azure
 [6]: /profiler/
 [7]: /monitors/types/metric/
+[8]: https://learn.microsoft.com/en-us/azure/app-service/app-service-key-vault-references#troubleshoot-key-vault-references
