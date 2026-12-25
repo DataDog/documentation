@@ -53,7 +53,7 @@ Enable [automatic instrumentation][3] to capture media from the following librar
 | OpenAI chat completions | Input `input_audio` content and output audio, including the model's audio transcript | >= 4.12.0 |
 | OpenAI Realtime API | Per-turn input and output audio, transcripts, token usage, and tool calls | >= 4.13.0 |
 | OpenAI Agents Realtime SDK | Per-turn input and output audio, transcripts, token usage, and tool calls for WebSocket conversations and SIP/WebRTC call attachments | >= 4.19.0 |
-| Amazon Nova 2 Sonic (`aws-sdk-bedrock-runtime`) | Per-turn input and output audio, transcripts, token usage, and tool calls | >= 4.17.0 |
+| Amazon Nova 2 Sonic (`aws-sdk-bedrock-runtime`): TTS, STT, and agents | Per-turn input and output audio, transcripts, token usage, and tool calls | >= 4.17.0 |
 | ElevenLabs Agents (WebSocket) | Conversation input and output audio, transcripts, and client tool calls | >= 4.17.0 |
 | LiteLLM | Input and output audio, through the OpenAI chat completions format | >= 4.12.0 |
 | OpenAI chat completions and Responses API | Inline base64-encoded images | >= 4.15.0 |
