@@ -81,22 +81,27 @@ Select your environment to see compatibility requirements and limitations:
 
 {{% /tab %}}
 
-{{% tab "Windows IIS" %}}
+{{% tab "Windows" %}}
 
 ### Compatibility
 
 - **Status**: GA
-- **Supported runtimes**: .NET only
+- **Supported runtimes**: Java and .NET
 
 ### Requirements
 
 - Datadog Agent v7.67.1 or higher
 - Datadog .NET SDK v3.19.0 or higher
-- Applications running in IIS
 
 ### Limitations
 
-- **IIS only**: Only .NET applications running in IIS are supported.
+- **.NET outside of IIS**: .NET applications running outside of IIS are instrumented only when an [instrumentation rule][1] allows them.
+- **Other runtimes**: Python, Node.js, Ruby, and PHP are not supported by SSI on Windows.
+
+For setup and application restart instructions, see [Single Step APM Instrumentation on Windows][2].
+
+[1]: /tracing/trace_collection/single-step-apm/windows/#define-instrumentation-rules
+[2]: /tracing/trace_collection/single-step-apm/windows/
 
 {{% /tab %}}
 
@@ -135,6 +140,8 @@ Select your environment to see compatibility requirements and limitations:
 ## Supported language runtimes
 
 SSI automatically instruments applications written in the following languages by [loading a compatible Datadog Language SDK][2] at runtime. Select your language to see minimum SDK versions, supported runtime versions, and any limitations.
+
+Language support depends on the [application environment](#compatibility-by-application-environment). The following language list does not imply support on every operating system.
 
 <div class="alert alert-info">
 
