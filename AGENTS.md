@@ -210,7 +210,7 @@ The package is TypeScript and builds its markup in `markup.ts`, so a change to H
 ## Development Notes
 
 ### Local Development
-- Requires Node.js >= 20.11.0
+- Requires Node.js >= 22.22.2
 - Python 3 for build scripts
 - Uses Yarn package manager (v3.6.1)
 - Development server runs on port 1313
