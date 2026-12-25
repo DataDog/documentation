@@ -14,6 +14,8 @@ This guide shows the complete workflow for managing a Reference Table backed by 
 
 To update individual rows without uploading another CSV file, [edit rows in the UI][4].
 
+For accepted types in `schema.fields[].type` and CSV value formats, see [Supported column types](/reference_tables/#supported-column-types).
+
 Replace `<DATADOG_API_KEY>` and `<DATADOG_APP_KEY>` with your Datadog API and application keys.
 
 1. Create a reference table upload. Provide the CSV `headers`, the number of parts you plan to upload in `part_count`, and the maximum size of each part in bytes in `part_size`.
