@@ -148,6 +148,7 @@ When the following CRDs are present in your cluster, the Agent automatically col
 | datadoghq.com               | datadogagent                        | v2alpha1           | 7.71.0                |
 | datadoghq.com               | datadogagentprofile                 | v1alpha1           | 7.71.0                |
 | datadoghq.com               | datadogdashboard                    | v1alpha1           | 7.71.0                |
+| datadoghq.com               | datadoggenericresource              | v1alpha1           | 7.88.0                |
 | datadoghq.com               | datadoginstrumentation              | v1alpha1           | 7.83.0                |
 | datadoghq.com               | datadogmetric                       | v1alpha1           | 7.71.0                |
 | datadoghq.com               | datadogmonitor                      | v1alpha1           | 7.71.0                |
