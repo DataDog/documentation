@@ -9,18 +9,18 @@ further_reading:
   text: 애플리케이션 트레이스 수집
 - link: /agent/amazon_ecs/data_collected/#metrics
   tag: 설명서
-  text: ECS 메트릭 수집
+  text: ECS 메트릭 수집하기
 - link: /agent/amazon_ecs/tags/
   tag: 설명서
   text: 컨테이너에서 내보내는 모든 데이터에 태그 할당
 - link: https://www.datadoghq.com/blog/ecs-default-monitors/
   tag: 블로그
-  text: 기본 모니터와 ECS Explorer를 사용하여 ECS 문제를 더 빠르게 탐지하고 해결
+  text: 기본 모니터링과 ECS Explorer를 사용하여 ECS 문제를 더 빠르게 탐지하고 해결
 title: Amazon ECS 관리형 인스턴스
 ---
 Datadog Container Monitoring을 사용하면 [Amazon ECS 관리형 인스턴스][29]에서 실행 중인 애플리케이션에 대해 파악할 수 있습니다.
 
-### 작동 방식 {#how-it-works}
+### How it works {#how-it-works}
 Datadog을 사용하여 ECS 관리형 인스턴스를 모니터링하려면 Datadog Agent를 **데몬 작업**으로 실행합니다. 데몬 작업을 사용하면 관리형 인스턴스가 클러스터에 조인될 때 ECS가 각 호스트에 자동으로 배포될 수 있습니다. 따라서 애플리케이션 작업 정의를 변경하지 않아도 인스턴스의 모든 컨테이너에 대해 전체적으로 파악할 수 있습니다.
 
 ## 설정 {#setup}
@@ -40,7 +40,7 @@ Datadog을 사용하여 ECS 관리형 인스턴스를 모니터링하려면 Data
 1. [datadog-agent-ecs-managed-instances-daemon.json][7]을 다운로드합니다. 이 파일은 핵심 인프라 모니터링을 위한 최소한의 구성을 제공합니다. 다양한 기능이 활성화된 추가 데몬 작업 정의 파일 샘플은 이 페이지의 [추가 Agent 기능 설정][27] 섹션을 참조하세요.
 2. 다음과 같이 데몬 작업 정의 파일을 수정합니다.
     - `<YOUR_DATADOG_API_KEY>`를 계정의 [Datadog API 키][5]로 대체하여 `DD_API_KEY` 환경 변수를 설정합니다. 또는 [AWS Secrets Manager에 저장된 시크릿의 ARN을 제공][9]할 수도 있습니다.
-    - `DD_SITE` 환경 변수를 [Datadog 사이트][10]로 설정합니다. 현재 사이트는 다음과 같습니다. {{< region-param key="dd_site" code="true" >}}
+    - `DD_SITE` 환경 변수를 [Datadog 사이트][10]로 설정합니다. 현재 사이트는 {{< region-param key="dd_site" code="true" >}}
 3. (선택 사항) Agent 상태 점검을 추가하려면 ECS 데몬 작업 정의에 다음을 추가합니다.
     ```json
     "healthCheck": {
@@ -88,7 +88,7 @@ aws ecs register-daemon-task-definition --cli-input-json file://<path to datadog
 4. {{< ui >}}Daemon Task Definition{{< /ui >}}에서 이전 단계에서 만든 데몬 작업 정의를 선택합니다.
 5. {{< ui >}}Daemon name{{< /ui >}}을 입력합니다.
 6. {{< ui >}}Capacity Provider{{< /ui >}}로 클러스터에 연결된 용량 공급자를 선택합니다.
-7. 기본 설정에 따라 나머지 선택적 필드를 채웁니다.
+7. 선호에 따라 나머지 선택적 필드를 채웁니다.
 8. {{< ui >}}Create{{< /ui >}}를 클릭합니다.
 
 [1]: https://aws.amazon.com/console
@@ -362,14 +362,90 @@ Agent는 `/var/run/datadog/apm.socket` 및 `/var/run/datadog/dsd.socket`에서 �
 
 ### 로그 수집 {#log-collection}
 
-ECS 관리형 인스턴스의 데몬 모드에서는 에이전트를 통한 컨테이너 로그 수집이 지원되지 않습니다.
+<div class="alert alert-info">로그 드라이버를 사용한 로그 수집에는 <code>json-file</code> Datadog Agent 7.87.0 이상이 필요합니다.</div>
 
-컨테이너 로그를 수집하려면 다음 대안 중 하나를 사용하세요.
+데몬 Agent는 `json-file` 로그 드라이버를 사용하는 컨테이너에서 로그를 수집합니다. ECS는 이러한 각 컨테이너의 로그를 인스턴스의 디렉터리에 기록합니다. 로그 드라이버 볼륨은 Agent 컨테이너에 해당 디렉터리에 대한 읽기 권한을 부여합니다.
+
+전체 데몬 작업 정의는 샘플 [datadog-agent-ecs-managed-instances-daemon-logs.json][38] 파일을 참조하세요.
+
+**데몬 작업 정의**를 업데이트하여 로그 수집을 활성화하고, 로그 드라이버 볼륨을 추가한 다음, 이를 Agent 컨테이너에 마운트합니다.
+
+```json
+{
+    "containerDefinitions": [
+        {
+            "name": "datadog-agent",
+            ...
+            "environment": [
+                ...
+                {
+                    "name": "DD_LOGS_ENABLED",
+                    "value": "true"
+                },
+                {
+                    "name": "DD_LOGS_CONFIG_CONTAINER_COLLECT_ALL",
+                    "value": "true"
+                }
+            ],
+            "mountPoints": [
+                ...
+                {
+                    "containerPath": "/var/log/ecs/json-file",
+                    "sourceVolume": "json_file_logs",
+                    "readOnly": true
+                }
+            ]
+        }
+    ],
+    "volumes": [
+        ...
+        {
+            "name": "json_file_logs",
+            "logDriverVolumeConfiguration": {
+                "driver": "json-file"
+            }
+        }
+    ]
+}
+```
+
+Agent가 `/var/log/ecs/json-file`에서 로그를 읽으므로 해당 경로에 볼륨을 마운트하세요. 데몬 작업 정의를 등록하려면 AWS CLI v2.39.4 이상 또는 `logDriverVolumeConfiguration`를 지원하는 AWS SDK 버전을 사용하세요.
+
+**애플리케이션 작업 정의**를 업데이트하여 `json-file` 로그 드라이버를 사용하도록 설정합니다. 로그를 수집하려는 각 컨테이너에 대해 `logConfiguration`을 설정합니다.
+
+```json
+{
+    "containerDefinitions": [
+        {
+            "name": "<APP_CONTAINER_NAME>",
+            ...
+            "logConfiguration": {
+                "logDriver": "json-file"
+            }
+        }
+    ]
+}
+```
+
+업데이트된 작업 정의를 등록한 다음, 데몬과 서비스를 업데이트하여 새 리비전을 사용하도록 합니다. 자세한 내용은 [Amazon ECS 관리형 데몬][41]을 참조하세요.
+
+<div class="alert alert-warning">데몬을 업데이트하면 컨테이너 인스턴스를 드레이닝하고 교체하는 롤링 배포가 시작됩니다.</div>
+
+Agent는 ECS 작업, 서비스, 클러스터와 같은 각 컨테이너의 태그를 해당 컨테이너의 로그에 적용합니다.
+
+#### 다른 로그 드라이버를 사용하는 Containers {#containers-that-use-another-log-driver}
+
+Agent는 `json-file` 로그 드라이버를 사용하는 컨테이너에서만 로그를 수집합니다. `DD_LOGS_CONFIG_CONTAINER_COLLECT_ALL` 값이 `true`인 경우, Agent는 `awslogs`과 같은 다른 로그 드라이버를 사용하는 각 컨테이너에 플래그를 지정합니다. 이러한 각 컨테이너에 대해 Agent는 자신의 로그에 경고를 기록하고 Agent 상태에 오류를 보고합니다. 이러한 메시지를 방지하려면 다음 중 하나를 수행하세요.
+
+- [로그 수집에서 해당 컨테이너 제외][39].
+- `DD_LOGS_CONFIG_CONTAINER_COLLECT_ALL`은 설정하지 않은 상태로 두고 [Autodiscovery 레이블][40]을 사용하여 개별 컨테이너의 로그를 구성하세요.
+
+다른 로그 드라이버를 사용하는 컨테이너에서 로그를 수집하려면 다음 대안 중 하나를 사용하세요.
 
 - **AWS FireLens**: 애플리케이션 작업 정의에서 Fluent Bit 사이드카를 구성합니다. 설정 지침은 [ECS Fargate 로그 수집 설명서][14]를 참조하세요.
 - **`awslogs` 로그 드라이버**: 로그를 Amazon CloudWatch Logs로 라우팅하고 [CloudWatch Logs Lambda Forwarder][30] 또는 구독 필터를 사용하여 Datadog으로 전달하세요.
 
-### 프로세스 수집{#process-collection}
+### 프로세스 수집 {#process-collection}
 
 모든 컨테이너에 대한 Live Process 정보를 수집하여 Datadog에 전송하려면 `DD_PROCESS_AGENT_ENABLED` 환경 변수를 사용하여 데몬 작업 정의를 업데이트합니다.
 
@@ -554,7 +630,7 @@ aws ecs update-service --cluster <CLUSTER_NAME> --service <SERVICE_NAME> --task-
 1. [datadog-agent-ecs-managed-instances-sidecar.json][31]을 다운로드합니다. 이 파일은 핵심 인프라 모니터링을 위한 최소한의 구성을 제공합니다.
 2. 작업 정의 파일 수정:
     -  `<YOUR_API_KEY>`를 계정의 [Datadog API 키][5]로 대체하여 `DD_API_KEY` 환경 변수를 설정합니다. 또는 [AWS Secrets Manager에 저장된 시크릿의 ARN을 제공][9]할 수도 있습니다.
-    - `DD_SITE` 환경 변수를 [Datadog 사이트][10]로 설정합니다. 현재 사이트는 다음과 같습니다. {{< region-param key="dd_site" code="true" >}}
+    - `DD_SITE` 환경 변수를 [Datadog 사이트][10]로 설정합니다. 현재 사이트는 {{< region-param key="dd_site" code="true" >}}
 
 ### 작업 정의 등록 {#register-the-task-definition}
 
@@ -713,3 +789,7 @@ UDS를 통해 트레이스를 수집하려면 다음 단계를 수행하세요.
 [35]: /ko/resources/json/datadog-agent-ecs-managed-instances-daemon-sysprobe.json
 [36]: /ko/network_monitoring/cloud_network_monitoring/
 [37]: /ko/resources/json/datadog-agent-ecs-managed-instances-daemon-apm.json
+[38]: /ko/resources/json/datadog-agent-ecs-managed-instances-daemon-logs.json
+[39]: /ko/containers/guide/container-discovery-management/
+[40]: /ko/containers/amazon_ecs/logs/#autodiscovery-labels
+[41]: https://docs.aws.amazon.com/AmazonECS/latest/developerguide/managed-daemons.html

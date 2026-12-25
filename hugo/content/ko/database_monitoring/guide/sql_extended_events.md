@@ -7,13 +7,13 @@ further_reading:
   text: Database Monitoring
 - link: /database_monitoring/setup_sql_server/
   tag: 설명서
-  text: SQL Server 설정하기
+  text: SQL Server 설정
 - link: /database_monitoring/guide/parameterized_queries/
   tag: 설명서
   text: 파라미터 값으로 쿼리 캡처 구성하기
 - link: /database_monitoring/troubleshooting/
   tag: 설명서
-  text: Database Monitoring 문제 해결하기
+  text: Database Monitoring 문제 해결
 title: SQL Server에서 쿼리 완료 및 쿼리 오류 캡처 구성하기
 ---
 이 기능은 XE(확장 이벤트)를 사용하여 SQL Server 인스턴스에서 쿼리 완료 및 쿼리 오류 이벤트를 수집합니다. 다음에 대한 가시성을 제공합니다.
@@ -30,7 +30,7 @@ title: SQL Server에서 쿼리 완료 및 쿼리 오류 캡처 구성하기
 - 예기치 않은 오류 또는 시간 초과 감사
 
 
-## 시작 전 참고 사항 {#before-you-begin}
+## 시작하기 전에 {#before-you-begin}
 
 이 가이드를 계속 진행하기 전에 [SQL Server][1] 인스턴스에 대한 Database Monitoring을 구성해야 합니다.
 
@@ -72,8 +72,8 @@ ADD EVENT sqlserver.rpc_completed ( -- capture remote procedure call completions
         sqlserver.request_id
     )
     WHERE (
-        sql_text <> '' AND
-        duration > 1000000 -- in microseconds, limit to queries with duration greater than 1 second
+        duration > 1000000 AND -- in microseconds, limit to queries with duration greater than 1 second
+        sql_text <> ''
     )
 ),
 ADD EVENT sqlserver.sql_batch_completed( -- capture batch completions
@@ -87,8 +87,8 @@ ADD EVENT sqlserver.sql_batch_completed( -- capture batch completions
         sqlserver.request_id
     )
     WHERE (
-        sql_text <> '' AND
-        duration > 1000000 -- in microseconds, limit to queries with duration greater than 1 second
+        duration > 1000000 AND -- in microseconds, limit to queries with duration greater than 1 second
+        sql_text <> ''
     )
 ),
 ADD EVENT sqlserver.module_end( -- capture stored procedure completions
@@ -103,8 +103,8 @@ ADD EVENT sqlserver.module_end( -- capture stored procedure completions
         sqlserver.request_id
     )
     WHERE (
-        sql_text <> '' AND
-        duration > 1000000 -- in microseconds, limit to queries with duration greater than 1 second
+        duration > 1000000 AND -- in microseconds, limit to queries with duration greater than 1 second
+        sql_text <> ''
     )
 )
 ADD TARGET package0.ring_buffer -- do not change, datadog is only configured to read from ring buffer at this time
@@ -225,8 +225,8 @@ ADD EVENT sqlserver.rpc_completed ( -- capture remote procedure call completions
         sqlserver.request_id
     )
     WHERE (
-        sql_text <> '' AND
-        duration > 1000000 -- in microseconds, limit to queries with duration greater than 1 second
+        duration > 1000000 AND -- in microseconds, limit to queries with duration greater than 1 second
+        sql_text <> ''
     )
 ),
 ADD EVENT sqlserver.sql_batch_completed( -- capture batch completions
@@ -240,8 +240,8 @@ ADD EVENT sqlserver.sql_batch_completed( -- capture batch completions
         sqlserver.request_id
     )
     WHERE (
-        sql_text <> '' AND
-        duration > 1000000 -- in microseconds, limit to queries with duration greater than 1 second
+        duration > 1000000 AND -- in microseconds, limit to queries with duration greater than 1 second
+        sql_text <> ''
     )
 ),
 ADD EVENT sqlserver.module_end( -- capture stored procedure completions
@@ -256,8 +256,8 @@ ADD EVENT sqlserver.module_end( -- capture stored procedure completions
         sqlserver.request_id
     )
     WHERE (
-        sql_text <> '' AND
-        duration > 1000000 -- in microseconds, limit to queries with duration greater than 1 second
+        duration > 1000000 AND -- in microseconds, limit to queries with duration greater than 1 second
+        sql_text <> ''
     )
 )
 ADD TARGET package0.ring_buffer -- do not change, datadog is only configured to read from ring buffer at this time
@@ -376,8 +376,8 @@ GO
 
   ```sql
   WHERE (
-      sql_text <> '' AND
       duration > 1000000 AND
+      sql_text <> '' AND
       -- Add custom filters here
       database_name = 'YourImportantDB' AND -- Only track specific databases
       username <> 'datadog' -- Exclude Datadog Agent queries or specific users

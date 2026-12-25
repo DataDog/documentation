@@ -16,16 +16,16 @@ cascade:
 description: Haga un seguimiento de las amenazas dirigidas al sistema de producción,
   aprovechando el contexto de ejecución proporcionado por trazas distribuidas.
 further_reading:
+- link: /security/application_security/how-it-works/
+  tag: Documentación
+  text: Cómo funciona App and API Protection
+- link: https://learn.datadoghq.com/courses/app-protection-block-attacks
+  tag: Centro de aprendizaje
+  text: Bloquee ataques a aplicaciones con App and API Protection
 - link: https://www.datadoghq.com/blog/secure-api-with-datadog
   tag: Blog
   text: 'Del descubrimiento a la defensa: Protegiendo las APIs con Datadog App and
     API Protection'
-- link: /security/application_security/how-it-works/
-  tag: Documentación
-  text: Cómo funciona App and API Protection
-- link: https://www.datadoghq.com/product/security-platform/application-security-monitoring/
-  tag: Página del producto
-  text: Datadog App and API Protection
 - link: https://www.datadoghq.com/blog/apm-security-view/
   tag: Blog
   text: Obtenga visibilidad de los riesgos, vulnerabilidades y ataques con APM Security
@@ -43,16 +43,20 @@ further_reading:
 - link: https://www.datadoghq.com/blog/mitigate-account-takeovers/
   tag: Blog
   text: Mitigue la apropiación de cuentas con Datadog App and API Protection
-- link: https://learn.datadoghq.com/courses/app-protection-block-attacks
-  tag: Centro de aprendizaje
-  text: Bloquee ataques a aplicaciones con App and API Protection
+- link: https://www.datadoghq.com/blog/engineering/scaling-api-security-findings-with-streaming-and-bounded-memory/
+  tag: Blog
+  text: Procesamiento escalable de hallazgos de seguridad de API mediante streaming
+    y con uso acotado de memoria
+- link: https://www.datadoghq.com/product/security-platform/application-security-monitoring/
+  tag: Página del producto
+  text: Datadog App and API Protection
 site_support_id: application_security_override
 title: App and API Protection
 ---
 {{% site-region region="us,us3,us5,eu,ap1,ap2,uk1" %}}
 
 <div class="alert alert-info">
-AI Guard está en versión preliminar. Obtenga barreras de seguridad en tiempo real para sus aplicaciones y agentes de IA. AI Guard ayuda a proteger sus AI apps y agentes en tiempo real contra prompt injection, jailbreaking, tool misuse y sensitive data exfiltration attacks. Complete este <a href="https://www.datadoghq.com/product-preview/ai-security/">formulario</a> para solicitar acceso.
+AI Guard está en versión preliminar. Obtenga barreras de seguridad en tiempo real para sus aplicaciones y agentes de IA. AI Guard ayuda a proteger sus AI apps y agentes en tiempo real contra la inyección de prompts, el jailbreaking, el uso indebido de herramientas y los ataques de filtración de datos confidenciales. Complete este <a href="https://www.datadoghq.com/product-preview/ai-security/">formulario</a> para solicitar acceso.
 </div>
 
 {{% /site-region %}}

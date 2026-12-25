@@ -1,174 +1,159 @@
 ---
 aliases:
 - /ja/metrics/otlp
+description: OTLP メトリクスタイプ (Sum、Gauge、Histogram、Summary) が Datadog メトリクスタイプにどのようにマッピングされるかを理解します。
 further_reading:
 - link: metrics/distributions
   tag: ドキュメント
-  text: ディストリビューションの詳細
+  text: ディストリビューションの詳細を確認
 - link: opentelemetry/
   tag: ドキュメント
-  text: OpenTelemetry の詳細
+  text: OpenTelemetry の詳細を確認
 - link: /opentelemetry/guide/otlp_delta_temporality/
   tag: ガイド
-  text: OpenTelemetry によるデルタ一時性メトリクスの生成
+  text: OpenTelemetry を使用したデルタテンポラリティメトリクスの生成
 title: OTLP メトリクスタイプ
 ---
+## 概要 {#overview}
 
-## 概要
+Datadog Agent と OpenTelemetry Collector は、OpenTelemetry でインスツルメント化されたアプリケーションが生成する OpenTelemetry 形式 (OTLP) のメトリクスを取り込むことができます。
 
-Datadog Agent と OpenTelemetry Collector Datadog エクスポーターは、OpenTelemetry でインスツルメントされたアプリケーションで生成できる OTLP (OpenTelemetry フォーマット) のメトリクスをインジェストすることができます。
+Datadog Agent と OpenTelemetry Collector は、以下の OTLP メトリクスタイプをサポートしています。
+- Sum
+- Gauge
+- Histogram
+- Summary
 
-以下の OTLP メトリクスタイプは、Datadog Agent と OpenTelemetry Collector Datadog エクスポーターでインジェストすることができます。
-- Sums
-- ゲージ
-- ヒストグラム
-- Summaries
-
-これらの OTLP のメトリクスタイプは、Datadog のメトリクスタイプにマッピングされます。
+これらの OTLP メトリクスタイプは、Datadog メトリクスタイプに次のようにマッピングされます。
 
 - COUNT
 - GAUGE
 - DISTRIBUTION
+- HISTOGRAM (Explicit, Exponential)
 
-1 つの OTLP メトリクスは、その意味を示すサフィックスを持つ複数の Datadog メトリクスにマッピングされることがあります。
+単一の OTLP メトリクスは、その意味を示すサフィックスが付いた複数の Datadog メトリクスにマッピングされる場合があります。
 
-**注**: OpenTelemetry はメトリクス API のインスツルメント (`Gauge`、`Counter`、`UpDownCounter`、`Histogram` など) を提供しており、それらの計測値は OTLP メトリクス (Sum、Gauge、Histogram) としてエクスポートすることが可能です。OTLP メトリクスの他のソースも可能です。アプリケーションやライブラリは、生成する OTLP のメトリクスをカスタマイズすることができます。生成される OTLP メトリクスとそのカスタマイズ方法を理解するために、OpenTelemetry SDK または OTLP 生成アプリケーションのドキュメントをお読みください。
+**注**: OpenTelemetry はメトリクス API インストゥルメント (`Gauge`、`Counter`、`UpDownCounter`、`Histogram`など) を提供しており、その測定値は OTLP メトリクス (Sum、Gauge、Histogram) としてエクスポートできます。OTLP メトリクスは、他のソースからも生成できます。アプリケーションやライブラリでは、生成する OTLP メトリクスをカスタマイズできる場合があります。OpenTelemetry SDK または OTLP を生成するアプリケーションのドキュメントを読み、生成される OTLP メトリクスとそのカスタマイズ方法を確認します。
 
-**注**: OpenTelemetry プロトコルは、メトリクスを時間で表現する 2 つの方法をサポートしています。[累積一時性とデルタ一時性][2]があり、以下に説明するメトリクスに影響します。CUMULATIVE に設定すると、アプリケーション (またはコレクター) の起動時にいくつかのデータポイントを破棄する可能性があるため、OpenTelemetry 実装の一時性設定を **DELTA** に設定します。詳細については、[OpenTelemetry によるデルタ一時性メトリクスの生成][3]をお読みください。
+**注**: OpenTelemetry プロトコルは、時間軸上のメトリクスを表現する 2 つの方法 ([累積テンポラリティとデルタテンポラリティ][2]) をサポートしており、その違いは以下で説明するメトリクスに影響します。OpenTelemetry 実装のテンポラリティ設定を **DELTA** にします。詳細については、[OpenTelemetry を使用したデルタテンポラリティメトリクスの生成][3]を参照します。
 
-## メトリクスタイプ
+## メトリクスタイプ {#metric-types}
 
-### マッピング
+### マッピング {#mapping}
 
 
 {{< tabs >}}
 {{% tab "Sum" %}}
 
-OTLP Sum は、あるタイムウィンドウで報告された測定値の合計を表します。例えば、データベースへの接続の総数やエンドポイントへのリクエストの総数を追跡するために、Sum を使うことができます。Sum にはマッピングに影響を与える 2 つの特徴があります。
+OTLP Sum は、一定の時間枠にわたって報告された測定値の合計を表します。例えば、Sum を使用して、データベースへの接続総数やエンドポイントへのリクエスト総数を追跡できます。Sum には、マッピングに影響を与える 2 つの特性があります。
 
-- *Aggregation temporality*、これは累積とデルタがあります。デルタメトリクスはタイムウィンドウが重ならないが、累積メトリクスは時間的に固定された開始点からのタイムウィンドウを表します。
-- *Monotonicity*。モノトニックサムは決して減少せず、基礎となるカウントに追加することのみをサポートします。
+- *集計テンポラリティ* (累積またはデルタ)デルタメトリクスの時間枠は重複しませんが、累積メトリクスは固定の開始時点からの時間枠を表します。
+- *単調性*単調な Sum は減少せず、基礎となるカウントへの加算のみをサポートします。
 
 デフォルトのマッピングは以下の通りです。
-1. 累積モノトニックサムでは、連続するポイント間のデルタが計算され、カウントとして Datadog に報告されます。最初のポイントは保存されるが省略されます。OTLP ペイロードの値を復元するには、[`cumsum` 算術関数][1]を使用します。
-2. 累積非モノトニックサムは Datadog ゲージとしてエクスポートされます。
-3. デルタサムは、Datadog のカウントとしてエクスポートされます。
+1. 累積単調 Sum の場合、連続するポイント間のデルタが計算され、カウントとして Datadog に報告されます。最初のポイントは保存されますが、報告されません。OTLP ペイロード内の値を復元するには、[`cumsum`算術関数][1]を使用します。
+2. 累積非単調 Sum は、Datadog ゲージとしてエクスポートされます。
+3. デルタ Sum は、Datadog カウントとしてエクスポートされます。
+
+   これらのカウントを同等の Datadog レートメトリクスと組み合わせる場合は、[OpenTelemetry カウントの正確な 1 秒あたりのビューを取得する][2]を参照します。
 
 [1]: /ja/dashboards/functions/arithmetic/#cumulative-sum
+[2]: /ja/metrics/open_telemetry/query_metrics/#get-accurate-per-second-views-of-opentelemetry-counts
 {{% /tab %}}
 {{% tab "Gauge" %}}
 
-OTLP Gauge は、ある時刻にサンプリングされた値を表します。与えられたタイムウィンドウの最後の値だけが、OTLP のメトリクスに含まれます。
+OTLP Gauge は、特定の時点でサンプリングされた値を表します。特定の時間枠内の最後の値のみが OTLP メトリクスに含まれます。
 
-OTLP Gauge は集計セマンティックを提供しないので、Datadog Gauge にマップされます。整数と浮動小数点の両方の Gauge データポイントが Datadog のフォーマットで浮動小数点数にマップされます。
+OTLP Gauge は集計セマンティクスを提供しないため、Datadog Gauge にマッピングされます。整数と浮動小数点数の両方の Gauge データポイントは、Datadog 形式の浮動小数点数にマッピングされます。
 
 {{% /tab %}}
 {{% tab "Histogram" %}}
 
-OTLP Histogram は、母集団の合計やカウントなどの特定の集計メトリクスを一連のバケットカウントとともに保存することで、与えられたタイムウィンドウにおける値の集合の統計的分布を表現するものです。ヒストグラムはマッピングに影響を与える 1 つの特徴を持っています。
+OTLP は、値の分布を表すために 2 種類のヒストグラムを定義しています。
 
-- *Aggregation temporality*、これは累積とデルタがあります。デルタメトリクスはタイムウィンドウが重ならないが、累積メトリクスは時間的に固定された開始点からのタイムウィンドウを表します。
+- **明示的バケットヒストグラム**: 固定された、ユーザー定義または SDK デフォルトのバケット境界を使用します。各バケットは、その境界内に収まる測定値の数をカウントします。また、合計、カウント、およびオプションの最小値/最大値も格納します。
+- **指数ヒストグラム**: スケールパラメータ (`base = 2^(2^(-scale))`) に基づいて動的に計算されたバケット境界を使用し、小さな相対誤差で広いダイナミックレンジを実現します。Datadog は `[-4, 8]` の範囲のスケールをサポートしています。
 
-デフォルトのマッピングは以下の通りです。
-1. Delta histograms are reported as Datadog distributions. [Read more about distributions][1] to understand the available aggregations. Histograms with a count of 0 are dropped.
-2. For cumulative histograms, the delta between consecutive points is calculated and reported to Datadog as a distribution. Deltas with a count of 0 are not reported. You may use the [`cumsum` arithmetic function][2] on individual aggregations to recover the value in the OTLP payload.
+両方のタイプに、マッピングに影響を与える特性が1つあります。
 
-**Note**: Histogram metrics in OTLP are mapped by default to Distribution metrics. Because of how OTLP sends this data, percentile aggregations and the max and min (if not available on the original OTLP data) are approximations, not accurate calculations.
+- *集計テンポラリティ* (累積またはデルタ)デルタメトリクスの時間枠は重複しませんが、累積メトリクスは固定の開始時点からの時間枠を表します。
 
-Datadog Agent と OpenTelemetry Collector Datadog エクスポーターでは、`histogram` サブセクションで Histogram エクスポートを変更することができます。
-- `mode` に `counters` を指定すると、以下のようなメトリクスが生成されます。
+両方のヒストグラムのテンポラリティタイプのデフォルトのマッピングは次のとおりです。
 
-`<METRIC_NAME>.bucket`、`lower_bound` と `upper_bound` でタグ付けされています
-: 指定された下限値と上限値を持つバケットのタイムウィンドウにおけるバケット数。<br>
-**Datadog In-App Type**: COUNT
+- **デルタ (デフォルトおよび推奨)**: 明示的バケットヒストグラムと指数ヒストグラムは、元のバケット構造を維持したままネイティブに取り込まれ、保存されます。カウントが 0 のヒストグラムは除外されます。
+- **累積**: 連続するポイント間の差分が計算され、分布として Datadog に報告されます。カウントが 0 のデルタは報告されません。
 
-- `send_aggregation_metrics` フラグが有効な場合、以下のメトリクスが生成されます。
+**注**: 設定手順については、[OpenTelemetry を使用したデルタテンポラリティメトリクスの生成][3]を参照します。
 
-`<METRIC_NAME>.sum`
-: タイムウィンドウ内に送信された値の総和。<br>
-**Datadog In-App Type**: COUNT
+パーセンタイル集計は、ネイティブのバケット構造から直接計算されます。最小値と最大値は提供された場合に保存されます。元のデータに存在しない場合は、バケットの境界から導出されます。
 
-`<METRIC_NAME>.count`
-: タイムウィンドウ内に送信された値の数。<br>
-**Datadog In-App Type**: COUNT
+[3]: /ja/opentelemetry/guide/otlp_delta_temporality/
 
-`<METRIC_NAME>.min`
-: タイムウィンドウで送信された値の最小値。delta OTLP ヒストグラムでのみ利用可能です。Datadog エクスポーター v0.75.0 および Datadog Agent v6.45.0 および v7.45.0 以降利用可能です。 <br>
-**Datadog アプリ内タイプ**: GAUGE
-
-`<METRIC_NAME>.max`
-: タイムウィンドウで送信された値の最大値。delta OTLP ヒストグラムでのみ利用可能です。Datadog エクスポーター v0.75.0 および Datadog Agent v6.45.0 および v7.45.0 以降利用可能です。 <br>
-**Datadog アプリ内タイプ**: GAUGE
-
-**注**: `send_aggregation_metrics` は、ディストリビューションモードを使用していない場合にのみ有効です。Datadog エクスポーター v0.75.0 以前、Datadog Agent v6.45.0 および v7.45.0 では、代わりに `send_count_sum_metrics` を使用します。
-
-[1]: /ja/metrics/distributions
-[2]: /ja/dashboards/functions/arithmetic/#cumulative-sum
 {{% /tab %}}
-{{% tab "Summary" %}}
+{{% tab "サマリー" %}}
 
-OTLP Summary は、タイムウィンドウにわたる母集団の分位情報を伝えるレガシータイプです。OTLP Summary タイプは OpenTelemetry SDK では生成されませんが、後方互換性のために他のコンポーネントで生成されることがあります。
+OTLP Summary は、一定の時間枠における母集団の分位点情報を伝えるレガシータイプです。OTLP Summary タイプは OpenTelemetry SDK では生成されませんが、後方互換性のために他のコンポーネントで生成される場合があります。
 
 `<METRIC_NAME>.sum`
-: アプリケーションがメトリクスの生成を開始してからの値の総和。<br>
-**Datadog In-App Type**: COUNT
+: アプリケーションがメトリクスの生成を開始してからの値の合計。<br>
+**Datadog アプリ内タイプ**: COUNT
 
 `<METRIC_NAME>.count`
-: 母集団に含まれる値の数。 <br>
-**Datadog In-App Type**: COUNT
+: 母集団内の値の数。<br>
+**Datadog アプリ内タイプ**: COUNT
 
-`<METRIC_NAME>.quantile`、 `quantile` でタグ付けされています
-: 指定された分位数の値。<br>
-**Datadog In-App Type**: GAUGE
+`<METRIC_NAME>.quantile`、タグ `quantile` 付き
+: 指定された分位点の値。<br>
+**Datadog アプリ内タイプ**: GAUGE
 
 {{% /tab %}}
 {{< /tabs >}}
 
-### 属性のマッピング
+### 属性マッピング {#attribute-mapping}
 
-OTLP はデータポイントレベルの属性とリソース属性の 2 種類の属性をサポートしています。これらの属性は OpenTelemetry のセマンティック規則に従い、よく知られたセマンティックを持つことができます。
+OTLP は、データポイントレベルの属性とリソース属性という 2 種類の属性をサポートしています。これらの属性は、OpenTelemetry のセマンティック規約に従い、既知のセマンティクスを持つ場合があります。
 
-Datadog Agent と OpenTelemetry Collector Datadog エクスポーターは、データポイントレベルの属性をタグとしてマッピングします。OpenTelemetry のセマンティック規則に従ったリソース属性は、同等の Datadog 規則が存在すればそれにマッピングされます。
+Datadog Agent と Datadog OTLP intake は、データポイントレベルの属性をタグとしてマッピングします。OpenTelemetry のセマンティック規約に従うリソース属性は、同等の Datadog 規約が存在する場合、それにマッピングされます。
 
-`resource_attributes_as_tags` フラグを使用すると、すべてのリソースの属性をタグとして追加することができます。
+Collector の OTLP HTTP エクスポーターを使用する際にすべてのリソース属性をタグとして追加するには、[`dd-otel-metric-config`ヘッダー][6]で `resource_attributes_as_tags` を設定します。
 
-### 例
+### 例 {#example}
 
 {{< tabs >}}
 {{% tab "Sum" %}}
 
-デフォルトでは、累積**モノトニック** Sum タイプのメトリクスをエクスポートする、単一のアプリケーションから OpenTelemetry Counter インスツルメントを使用しているとします。次の表は、Datadog の動作をまとめたものです。
+単一のアプリケーションで OpenTelemetry Counter インストゥルメントを使用しており、デフォルトで累積 **単調** Sum タイプのメトリクスがエクスポートされる場合を考えます。次の表は、Datadogの動作をまとめたものです。
 
-| 収集期間 | Counter 値    | OTLP Sum 値 | Datadog に報告される値 | Datadog アプリ内タイプ | 注                                          |
+| 収集期間 | Counter 値    | OTLP Sum 値 | Datadog への報告値 | Datadog アプリ内タイプ | 備考                                          |
 |-------------------|-------------------|----------------|---------------------------| ------------------- |------------------------------------------------|
-| #1                | [1,1,1,2,2,2,3,3] | 15             | なし                      |  COUNT              | 最初の収集期間の数値は報告されません。 |
-| #2                | [3,4,1,2]         | 25             | 10                        |  COUNT              | 値の差が報告されます。     |
-| #3                | []                | 25             | 0                         |  COUNT              | この期間に新しい値は報告されませんでした。    |
+| #1                | [1,1,1,2,2,2,3,3] | 15             | なし                      |  COUNT              | 最初の収集期間の値は報告されません。 |
+| #2                | [3,4,1,2]         | 25             | 10                        |  COUNT              | 値の差分が報告されます。     |
+| #3                | []                | 25             | 0                         |  COUNT              | この期間には新しい値は報告されませんでした。   |
 
-デフォルトでは、累積 Sum タイプのメトリクスをエクスポートする、単一のアプリケーションから OpenTelemetry UpDownCounter インスツルメントを使用しているとします。次の表は、Datadog の動作をまとめたものです。
+単一のアプリケーションから、デフォルトで累積 Sum タイプのメトリクスをエクスポートする OpenTelemetry の UpDownCounter インストゥルメントを使用していると仮定します。次の表は、Datadog の動作をまとめたものです。
 
-| 収集期間 | UpDownCounter 値 | OTLP Sum 値 | Datadog に報告される値 | Datadog アプリ内タイプ |
+| 収集期間 | UpDownCounter 値 | OTLP Sum 値 | Datadog への報告値 | Datadog アプリ内タイプ |
 |-------------------|----------------------|----------------|---------------------------| ------------------- |
 | #1                | [1,1,1,2,2,2,3,3]    | 15             | 15                        | GAUGE               |
 | #2                | [3,-4,1,2]           | 17             | 17                        | GAUGE               |
 | #3                | [-1]                 | 16             | 16                        | GAUGE               |
 
 {{% /tab %}}
-{{% tab "Gauge" %}}
+{{% tab "ゲージ" %}}
 
-OpenTelemetry Gauge のインスツルメントである `temperature` を、単一のアプリケーションから使用しているとします。
+単一のアプリケーションから OpenTelemetry の Gauge インストゥルメント `temperature` を使用していると仮定します。
 次の表は、Datadog の動作をまとめたものです。
 
-| 収集期間 | Gauge インスツルメント | OTLP Gauge 値 | Datadog に報告される値 | Datadog アプリ内タイプ |
+| 収集期間 | Gauge インストゥルメント | OTLP Gauge 値 | Datadog への報告値 | Datadog アプリ内タイプ |
 |-------------------|------------------|------------------|---------------------------| ------------------- |
 | #1                | 71.5             | 71.5             | 71.5                      | GAUGE               |
 | #2                | 72               | 72               | 72                        | GAUGE               |
 | #3                | 70               | 70               | 70                        | GAUGE               |
 
 {{% /tab %}}
-{{% tab "Histogram" %}}
+{{% tab "ヒストグラム" %}}
 
-OpenTelemetry Histogram インスツルメントである `request.response_time.histogram` を 2 つのウェブサーバーから使用しているとします。`webserver:web_1` と `webserver:web_2` です。ある収集期間において、 `webserver:web_1` が `[1,1,1,2,2,2,3,3]` という値のメトリクスを報告し、 `webserver:web_2` が `[1,1,2]` という値の同じメトリクスを報告しているとします。この収集期間中、次の 5 つの集計は、両方のウェブサーバーから収集されたすべての値のグローバルな統計的分布を表しています。
+2 台の Web サーバー `webserver:web_1` および `webserver:web_2` から OpenTelemetry の Histogram インストゥルメント `request.response_time.histogram` を使用していると仮定します。特定の収集期間において、`webserver:web_1` が値 `[1,1,1,2,2,2,3,3]` でメトリクスを報告し、`webserver:web_2` が同じメトリクスを値 `[1,1,2]` で報告すると仮定します。この収集期間中、以下の 5 つの集計は、両方の Web サーバーから収集されたすべての値のグローバルな統計分布を表しています。
 
 | メトリクス名                                | 値  | Datadog アプリ内タイプ |
 | ------------------------------------------ | ------ | ------------------- |
@@ -178,29 +163,29 @@ OpenTelemetry Histogram インスツルメントである `request.response_time
 | `min:request.response_time.distribution`   | `1`    | GAUGE               |
 | `sum:request.response_time.distribution`   | `19`   | COUNT               |
 
-[分布についてもっと読む][1]と、さらなる集計の構成方法を理解できます。
+追加の集計を設定する方法については、[分布の詳細][1]を参照します。
 
-また、`counters` モードを使用し、`send_aggregation_metrics` フラグを有効にし、ヒストグラムのバケットの境界を `[-inf, 2, inf]` とした場合、以下のメトリクスが報告されます。
+あるいは、`counters` モードを使用し、`send_aggregation_metrics` フラグが有効で、ヒストグラムのバケット境界が `[-inf, 2, inf]` に設定されている場合、以下のメトリクスが報告されます。
 
 | メトリクス名                                 | 値  | タグ                                | Datadog アプリ内タイプ |
 | ------------------------------------------- | ------ | ------------------------------------| ------------------- |
-| `request.response_time.distribution.count`  | `8`    | 非該当                                 | COUNT               |
-| `request.response_time.distribution.sum`    | `15`   | 非該当                                 | COUNT               |
-| `request.response_time.distribution.max`    | `3`    | 非該当                                 | GAUGE               |
-| `request.response_time.distribution.min `   | `1`    | 非該当                                 | GAUGE               |
-| `request.response_time.distribution.bucket` | `6`    | `lower_bound:-inf`、`upper_bound:2` | GAUGE               |
-| `request.response_time.distribution.bucket` | `2`    | `lower_bound:2`、`upper_bound:inf`  | GAUGE               |
+| `request.response_time.distribution.count`  | `8`    | n/a                                 | COUNT               |
+| `request.response_time.distribution.sum`    | `15`   | n/a                                 | COUNT               |
+| `request.response_time.distribution.max`    | `3`    | n/a                                 | GAUGE               |
+| `request.response_time.distribution.min `   | `1`    | n/a                                 | GAUGE               |
+| `request.response_time.distribution.bucket` | `6`    | `lower_bound:-inf`, `upper_bound:2` | GAUGE               |
+| `request.response_time.distribution.bucket` | `2`    | `lower_bound:2`, `upper_bound:inf`  | GAUGE               |
 
 [1]: /ja/metrics/distributions
 {{% /tab %}}
-{{% tab "Summary" %}}
+{{% tab "サマリー" %}}
 
-レガシー OTLP Summary のメトリクス、`request.response_time.summary` をあるウェブサーバーから送信しているとします。ある収集期間において、ウェブサーバーは `[1,1,1,2,2,3,3]` という値でメトリクスを報告したとします。最小分位数、最大分位数、および中央値分位数が有効になっている場合、次のメトリクスが報告されます。
+1 台の Web サーバーからレガシーの OTLP Summary メトリクス `request.response_time.summary` を送信していると仮定します。特定の収集期間において、Web サーバーが値 `[1,1,1,2,2,2,3,3]` でメトリクスを報告すると仮定します。最小値、最大値、および中央値の分位数が有効になっている場合、以下のメトリクスが報告されます。
 
 | メトリクス名                                   | 値  | タグ                                | Datadog アプリ内タイプ |
 | --------------------------------------------- | ------ | ------------------------------------| ------------------- |
-| `request.response_time.distribution.count`    | `8`    | 非該当                                 | COUNT               |
-| `request.response_time.distribution.sum`      | `15`   | 非該当                                 | COUNT               |
+| `request.response_time.distribution.count`    | `8`    | n/a                                 | COUNT               |
+| `request.response_time.distribution.sum`      | `15`   | n/a                                 | COUNT               |
 | `request.response_time.distribution.quantile` | `1`    | `quantile:0`                        | GAUGE               |
 | `request.response_time.distribution.quantile` | `2`    | `quantile:0.5`                      | GAUGE               |
 | `request.response_time.distribution.quantile` | `3`    | `quantile:1.0`                      | GAUGE               |
@@ -209,7 +194,7 @@ OpenTelemetry Histogram インスツルメントである `request.response_time
 {{% /tab %}}
 {{< /tabs >}}
 
-## 参考資料
+## 関連資料 {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
@@ -217,3 +202,6 @@ OpenTelemetry Histogram インスツルメントである `request.response_time
 [1]: /ja/opentelemetry/schema_semantics/hostname/
 [2]: https://opentelemetry.io/docs/reference/specification/metrics/data-model/#temporality
 [3]: /ja/opentelemetry/guide/otlp_delta_temporality/
+[4]: https://www.datadoghq.com/blog/engineering/computing-accurate-percentiles-with-ddsketch/
+[5]: /ja/metrics/distributions/
+[6]: /ja/opentelemetry/setup/collector_exporter/#dd-otel-metric-config-header

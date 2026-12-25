@@ -1,5 +1,5 @@
 ---
-description: セルフホスト SQL Server のデータベースモニタリングをインストールして構成します
+description: セルフホスト SQL Server の Database Monitoring をインストールして構成する
 further_reading:
 - link: /integrations/sqlserver/
   tag: ドキュメント
@@ -9,43 +9,46 @@ further_reading:
   text: よくある問題のトラブルシューティング
 - link: /database_monitoring/guide/sql_deadlock/
   tag: ドキュメント
-  text: デッドロックモニタリングの構成
+  text: デッドロックモニタリングを構成する
 - link: /database_monitoring/guide/sql_extended_events/
   tag: ドキュメント
-  text: クエリ完了およびクエリエラー収集の構成
+  text: クエリ完了およびクエリエラー収集を構成する
 - link: /database_monitoring/guide/parameterized_queries/
   tag: ドキュメント
   text: SQL クエリパラメーター値のキャプチャ
+- link: /database_monitoring/guide/sql_real_execution_plans/
+  tag: ドキュメント
+  text: 実際の実行プランの収集
 - link: https://www.datadoghq.com/blog/migrate-sql-workloads-to-azure-with-datadog/
   tag: ブログ
   text: Datadog で SQL ワークロードの Azure 移行を戦略化する
 - link: https://www.datadoghq.com/blog/datadog-monitoring-always-on/
   tag: ブログ
   text: Datadog Database Monitoring で AlwaysOn のアベイラビリティグループを監視する
-title: セルフホスト SQL Server のデータベースモニタリングの設定
+title: セルフホスト SQL Server の Database Monitoring の設定
 ---
-データベースモニタリングは、クエリメトリクス、クエリサンプル、実行計画、データベースの状態、フェイルオーバー、イベントを公開することで、Microsoft SQL Server データベースを詳細に可視化します。
+Database Monitoring は、クエリメトリクス、クエリサンプル、実行計画、データベースの状態、フェイルオーバー、イベントを公開することで、Microsoft SQL Server データベースを詳細に可視化します。
 
-データベースでデータベースモニタリングを有効にするには、以下の手順を実行します。
+データベースで Database Monitoring を有効にするには、以下の手順を実行します。
 
-1. [Agent にアクセスを付与する ](#grant-the-agent-access)
-1. [エージェントをインストールする](#install-the-agent)
+1. [Agent にアクセスを付与する](#grant-the-agent-access)
+1. [Agent をインストールする](#install-the-agent)
 
-## はじめに {#before-you-begin}
+## 開始する前に {#before-you-begin}
 
 サポートされている SQL Server バージョン
 : 2012、2014、2016、2017、2019、2022、2025 (Agent 7.79+ が必要)
 
 {{% dbm-sqlserver-before-you-begin %}}
 
-## Agent にアクセスを付与する {#grant-the-agent-access}
+## Agent にアクセス権を付与する {#grant-the-agent-access}
 
-Datadog Agent は、統計やクエリを収集するためにデータベース サーバーへの読み取り専用のアクセスを必要とします。
+Datadog Agent は、統計やクエリを収集するためにデータベースサーバーへの読み取り専用アクセスを必要とします。
 
 サーバーに接続するための読み取り専用ログインを作成し、必要な権限を付与します。
 
 {{< tabs >}}
-{{% tab "SQL Server 2014+" %}}
+{{% tab "SQL Server 2014 以降" %}}
 
 ```SQL
 CREATE LOGIN datadog WITH PASSWORD = '<PASSWORD>';
@@ -88,7 +91,7 @@ CREATE USER datadog FOR LOGIN datadog;
 
 ## Agent をインストールする {#install-the-agent}
 
-Agent を SQL Server ホストに直接インストールすることをお勧めします。そうすることで、SQL Server 固有のテレメトリーに加え、様々なシステムテレメトリー (CPU、メモリ、ディスク、ネットワーク) を収集することができるからです。
+Agent を SQL Server ホストに直接インストールすることをお勧めします。そうすることで、SQL Server 固有のテレメトリに加え、様々なシステムテレメトリ (CPU、メモリ、ディスク、ネットワーク) を収集することができるからです。
 
 {{< tabs >}}
 {{% tab "Windows ホスト" %}}

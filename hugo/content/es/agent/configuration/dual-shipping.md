@@ -11,7 +11,7 @@ further_reading:
   tag: Guía
   text: Tráfico de red
 - link: /observability_pipelines/
-  tag: Documentación
+  tag: documentación
   text: Envíe registros a destinos externos con Observability Pipelines
 title: Envío doble
 ---
@@ -21,7 +21,7 @@ El envío doble puede afectar la facturación si está enviando datos a múltipl
 
 ## Descripción general {#overview}
 
-Esta guía proporciona ejemplos de configuraciones del Agent para el envío doble de diferentes tipos de datos (por ejemplo, APM, registros, métricas del Clúster Agent) a múltiples organizaciones y sitios de Datadog. Para obtener más información sobre los sitios de Datadog, consulte [Introducción a los sitios de Datadog][3].
+Esta guía proporciona ejemplos de configuraciones del Agent para el envío doble de diferentes tipos de datos (por ejemplo, APM, registros, métricas del Cluster Agent) a múltiples organizaciones y sitios de Datadog. Para obtener más información sobre los sitios de Datadog, consulte [Introducción a los sitios de Datadog][3].
 
 **Nota**: Utilice [Observability Pipelines][1] si desea realizar un envío doble de registros o dividir el tráfico de registros entre diferentes proveedores de registro, almacenamientos en la nube o proveedores de SIEM.
 
@@ -110,7 +110,7 @@ DD_APM_PROFILING_ADDITIONAL_ENDPOINTS='{\"https://intake.profile.{{< region-para
 
 **Nota:** Las cargas a puntos de conexión adicionales para el producto Continuous Profiler se realizan mediante entrega de mejor esfuerzo.
 * El punto de conexión principal tiene la prioridad más alta. Las cargas a puntos de conexión adicionales solo se gestionan después de que las cargas al punto de conexión principal se hayan completado correctamente.
-* Las respuestas de los puntos de conexión adicionales no se reenvían al profiler. Cualquier error durante la entrega a puntos de conexión adicionales se registra en los registros de errores del Agente.
+* Las respuestas de los puntos de conexión adicionales no se reenvían al profiler. Cualquier error durante la entrega a puntos de conexión adicionales se registra en los registros de errores del Agent.
 
 ## Live Processes {#live-processes}
 
@@ -133,7 +133,7 @@ process_config:
 
 ### Configuración de variables de entorno {#environment-variable-configuration-3}
 
-Requiere la versión del Agente >= 6.20 o 7.20.
+Requiere la versión del Agent >= 6.20 o 7.20.
 
 ```bash
 DD_PROCESS_ADDITIONAL_ENDPOINTS='{\"https://process.{{< region-param key="dd_site">}}\": [\"apikey2\", \"apikey3\"], \"https://process.<DD_SITE>\": [\"apikey4\"]}' # Replace <DD_SITE> with your Datadog site parameter (for example, datadoghq.eu).
@@ -143,7 +143,7 @@ DD_PROCESS_ADDITIONAL_ENDPOINTS='{\"https://process.{{< region-param key="dd_sit
 
 Configure el Agent para enviar métricas del Cluster Agent, como Kubernetes State Metrics Core, a puntos de conexión adicionales.
 
-### Configuración de HELM {#helm-configuration}
+### Configuración de Helm {#helm-configuration}
 En Datadog `values.yaml`:
 
 ```yaml
@@ -226,7 +226,7 @@ DD_EVP_PROXY_CONFIG_ADDITIONAL_ENDPOINTS='{\"https://<VERSION>-app.agent.{{< reg
 
 ## Logs {#logs}
 
-Utilice el Agent si desea enviar registros mediante envío doble a varias organizaciones de Datadog. Utilice [Observability Pipelines][2] si desea enviar registros a Datadog y a destinos externos.
+Utilice el Agent si desea enviar registros mediante envío doble a varias organizaciones de Datadog. Utilice [Observability Pipelines][1] si desea enviar registros a Datadog y a destinos externos.
 
 TCP requiere la versión del Agent >= 6.6.<br/>
 HTTPS requiere la versión del Agent >= 6.13.

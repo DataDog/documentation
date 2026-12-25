@@ -56,7 +56,7 @@ Las colas de anotación proporcionan un flujo de trabajo estructurado para la re
 
 #### Importación de etiquetas de evaluación {#importing-evaluation-labels}
 
-Cuando crea una cola a partir de un experimento completado, Datadog agrega automáticamente los evaluadores de puntuación del experimento como etiquetas en blanco y editables. Los valores de resultados del evaluador existentes no se copian en la cola. Revise las etiquetas importadas y edítelas o elimínelas según sea necesario antes de crear la cola.
+Cuando crea una cola a partir de un experimento completado, Datadog agrega automáticamente los calificadores de los evaluadores del experimento como etiquetas en blanco y editables. Los valores de resultado del evaluador existentes no se copian en la cola. Revise las etiquetas importadas y edítelas o elimínelas según sea necesario antes de crear la cola.
 
 Para otros flujos de creación de colas, use {{< ui >}}Add Evaluation as Label{{< /ui >}} en la pestaña {{< ui >}}Schema{{< /ui >}} para agregar etiquetas de evaluación disponibles manualmente.
 
@@ -130,7 +130,7 @@ Para cada traza:
 
 ### Agregar comentarios {#adding-comments}
 
-Utilice el panel {{< ui >}}Comments{{< /ui >}} para discutir la interacción con otros revisores mientras la anota. Los comentarios están asociados con la traza que se está revisando. Para las interacciones de tramo, el comentario se asocia con el tramo correspondiente.
+Utilice el panel {{< ui >}}Comments{{< /ui >}} para discutir la interacción con otros revisores mientras la anota. Los comentarios están asociados con el trace que se está revisando. Para las interacciones de tramos, el comentario está asociado con el tramo correspondiente.
 
 Para agregar un comentario:
 1. Expanda el panel {{< ui >}}Comments{{< /ui >}}.
@@ -159,7 +159,7 @@ Utilice la misma vista de interacción mientras aplica anotaciones individuales 
 
 ### Utilice una vista integrada {#use-a-built-in-view}
 
-1. Abra una interacción en una cola de anotación.
+1. Abra una interacción en una cola de anotaciones.
 2. Abra el menú de vistas.
 3. En {{< ui >}}Default Views{{< /ui >}}, seleccione una vista:
 
@@ -169,11 +169,11 @@ Utilice la misma vista de interacción mientras aplica anotaciones individuales 
    | {{< ui >}}Data Explorer{{< /ui >}} | Examine objetos y arreglos JSON de la salida del tramo seleccionado. |
    | {{< ui >}}Web Page Renderer{{< /ui >}} | Obtenga una vista previa de HTML y CSS de la salida del tramo seleccionado. |
 
-Seleccione {{< ui >}}Full Interaction{{< /ui >}} para volver a la vista estándar de la traza o de la sesión.
+Seleccione {{< ui >}}Full Interaction{{< /ui >}} para volver a la vista estándar de trace o sesión.
 
-#### Revise una conversación de traza {#review-a-trace-conversation}
+#### Revise una conversación de un trace {#review-a-trace-conversation}
 
-Use {{< ui >}}Trace Conversation{{< /ui >}} para seguir mensajes y llamadas a herramientas a lo largo de una traza:
+Use {{< ui >}}Trace Conversation{{< /ui >}} para seguir mensajes y llamadas a herramientas a través de un trace:
 
 - Busque contenido de mensajes, nombres de tramos y servicios.
 - Habilite {{< ui >}}System messages{{< /ui >}} para incluir mensajes del sistema y de contexto.
@@ -181,7 +181,7 @@ Use {{< ui >}}Trace Conversation{{< /ui >}} para seguir mensajes y llamadas a he
 - Cambie entre {{< ui >}}Chat{{< /ui >}} y {{< ui >}}Span{{< /ui >}} para revisar la conversación o la entrada y salida del tramo seleccionado.
 - Copie mensajes individuales, llamadas a herramientas, entradas o salidas para una revisión posterior.
 
-Una traza de vista previa puede contener contenido truncado de los tramos. Revise el aviso de vista previa al interpretar una conversación.
+Un trace de vista previa puede contener contenido de tramo truncado. Revise el aviso de vista previa al interpretar una conversación.
 
 #### Explore la salida estructurada {#explore-structured-output}
 
@@ -195,9 +195,9 @@ Seleccionar otro tramo actualiza la salida y restablece el estado de búsqueda y
 
 #### Obtenga una vista previa de la salida de la página web {#preview-web-page-output}
 
-Use {{< ui >}}Web Page Renderer{{< /ui >}} para revisar la salida de la página generada. Los formatos compatibles incluyen HTML sin procesar o delimitado y JSON con campos `document`, `html` o `code`. JSON también puede incluir campos `css` y `javascript` o `js` separados.
+Use {{< ui >}}Web Page Renderer{{< /ui >}} para revisar la salida de la página generada. Los formatos compatibles incluyen HTML sin formato o delimitado y JSON con campos `document`, `html` o `code`. JSON también puede incluir campos `css` y `javascript` o `js` separados.
 
-La vista previa renderiza HTML y CSS con los scripts deshabilitados. El contenido que depende de JavaScript o recursos externos puede aparecer incompleto. Seleccione un tramo con salida de página para mostrar su vista previa.
+La vista previa renderiza HTML y CSS con scripts deshabilitados. El contenido que depende de JavaScript o recursos externos puede aparecer incompleto. Seleccione un tramo con salida de página para mostrar su vista previa.
 
 ### Use una vista personalizada publicada {#use-a-published-custom-view}
 
@@ -205,7 +205,7 @@ La vista previa renderiza HTML y CSS con los scripts deshabilitados. El contenid
 2. Busque una vista en {{< ui >}}My Custom Views{{< /ui >}} o {{< ui >}}All Custom Views{{< /ui >}}.
 3. Seleccione la vista para mostrar la interacción con esa App.
 
-Seleccione la estrella junto a una vista personalizada para mantenerla en la parte superior de su grupo. Las vistas personalizadas están sujetas a los [permisos de las Apps][20].
+Seleccione la estrella junto a una vista personalizada para mantenerla en la parte superior de su grupo. Las vistas personalizadas siguen los [permisos de App][20].
 
 El espacio de trabajo recuerda la última vista que se cargó correctamente para su usuario y organización en el mismo navegador. Copie la URL de la interacción para compartir la vista seleccionada. Los destinatarios necesitan acceso a la cola y, para las vistas personalizadas, a la App.
 
@@ -214,12 +214,12 @@ El espacio de trabajo recuerda la última vista que se cargó correctamente para
 Para crear una vista personalizada, necesita:
 
 - Acceso a {{< ui >}}Create a custom view{{< /ui >}} en el menú de vistas.
-- Un agente de codificación local y Node.js versión 20.12.0 o posterior. Consulte los [requisitos previos de Datadog Apps][19].
-- Permiso para crear y publicar Datadog Apps en la organización donde revisa las anotaciones. Consulte [Permisos de las Apps][20].
+- Un agente de codificación local y Node.js de la versión 20.12.0 o posterior. Consulte los [requisitos previos de Datadog Apps][19].
+- Permiso para crear y publicar Datadog Apps en la organización donde revisa las anotaciones. Consulte [Permisos de App][20].
 
-Abra una interacción en una cola de anotación. En el menú de vistas, seleccione {{< ui >}}Create a custom view{{< /ui >}}.
+Abra una interacción en una cola de anotaciones. En el menú de vista, seleccione {{< ui >}}Create a custom view{{< /ui >}}.
 
-#### Paso 1: Instale la skill {#step-1-install-the-skill}
+#### Paso 1: Instale el skill {#step-1-install-the-skill}
 
 En la pestaña {{< ui >}}Install skill{{< /ui >}}, copie el comando de instalación y ejecútelo en la terminal de su proyecto:
 
@@ -227,7 +227,7 @@ En la pestaña {{< ui >}}Install skill{{< /ui >}}, copie el comando de instalaci
 npx skills add datadog-labs/agent-skills --skill datadog-app --full-depth -y
 ```
 
-Si la skill no aparece en su agente, reinicie el agente. Si ya instaló la skill, continúe con el siguiente paso.
+Si el skill no aparece en su agente, reinicie el agente. Si ya instaló el skill, continúe con el siguiente paso.
 
 #### Paso 2: Cree y publique la vista {#step-2-build-and-publish-the-view}
 
@@ -253,18 +253,18 @@ Para CI o entornos donde el inicio de sesión en el navegador no está disponibl
 
 Mantenga las credenciales en el entorno de su terminal. No las agregue al código fuente ni a los paquetes de frontend.
 
-#### Paso 3: obtener una vista previa y aplicar la vista {#step-3-preview-and-apply-the-view}
+#### Paso 3: Obtenga una vista previa y aplique la vista {#step-3-preview-and-apply-the-view}
 
 1. En la pestaña {{< ui >}}Use your view{{< /ui >}}, seleccione {{< ui >}}Refresh{{< /ui >}} para cargar las Apps publicadas.
 2. Busque en el menú desplegable {{< ui >}}Published App{{< /ui >}} y seleccione su vista. Si solo hay una App publicada que coincida, se selecciona automáticamente.
-3. Revise la vista previa, que muestra la interacción seleccionada con su App.
+3. Revise la vista previa, que muestra la interacción seleccionada usando su App.
 4. Seleccione {{< ui >}}Use this view{{< /ui >}} para aplicarla al espacio de trabajo de anotación.
 
-El espacio de trabajo cambia a la vista seleccionada después de que usted seleccione {{< ui >}}Use this view{{< /ui >}}. Cerrar el cuadro de diálogo sin aplicar una vista mantiene su selección existente.
+El espacio de trabajo cambia a la vista seleccionada después de seleccionar {{< ui >}}Use this view{{< /ui >}}. Cerrar el cuadro de diálogo sin aplicar una vista mantiene su selección existente.
 
 ### Actualizar una vista personalizada {#update-a-custom-view}
 
-1. Trabaje con su Agent local para cambiar la App y obtener una vista previa de los cambios localmente.
+1. Trabaje con su agente local para cambiar la App y obtener una vista previa de los cambios localmente.
 2. Cargue y publique una versión actualizada de la misma App.
 3. Abra {{< ui >}}Create a custom view{{< /ui >}} desde el menú de vista del espacio de trabajo de anotación y vaya a {{< ui >}}Use your view{{< /ui >}}.
 4. Seleccione {{< ui >}}Refresh{{< /ui >}}, seleccione la App y revise la vista previa actualizada.
@@ -274,10 +274,10 @@ El espacio de trabajo cambia a la vista seleccionada después de que usted selec
 
 #### La App publicada no aparece {#the-published-app-does-not-appear}
 
-- Verifique que haya publicado la App en la misma organización y en el mismo sitio de Datadog que el espacio de trabajo de anotación.
+- Verifique que publicó la App en la misma organización y en el mismo sitio de Datadog que el espacio de trabajo de anotación.
 - Mantenga la etiqueta annotation-view del prompt generado en la configuración de su App.
-- Verifique que tenga permiso para ver la App.
-- Seleccione {{< ui >}}Refresh{{< /ui >}} después de publicar. Si no hay Apps publicadas, seleccione {{< ui >}}Back to prompt{{< /ui >}} para continuar trabajando con su Agent.
+- Verifique que tiene permiso para ver la App.
+- Seleccione {{< ui >}}Refresh{{< /ui >}} después de publicar. Si no hay Apps publicadas, seleccione {{< ui >}}Back to prompt{{< /ui >}} para continuar trabajando con su agente.
 
 #### Las Apps publicadas no se cargan {#published-apps-fail-to-load}
 
@@ -285,17 +285,17 @@ Seleccione {{< ui >}}Refresh{{< /ui >}} para volver a intentar cargar la lista.
 
 ## Puntuaciones finales {#final-scores}
 
-Utilice las puntuaciones finales para registrar un conjunto revisado de valores de etiqueta para una interacción en la cola. Compare las respuestas de los anotadores individuales, resuelva los desacuerdos y guarde los valores para usarlos como base de referencia para la evaluación.
+Utilice las puntuaciones finales para registrar un conjunto revisado de valores de etiqueta para una interacción en la cola. Compare las respuestas individuales de los anotadores, resuelva los desacuerdos y guarde los valores para usarlos como base de referencia para la evaluación.
 
 Cada valor final sigue el tipo de su etiqueta: booleano, categórico, puntuación o texto. También puede registrar una evaluación de aprobado/reprobado donde la etiqueta lo admita y agregar un razonamiento. Las anotaciones individuales permanecen disponibles después de guardar una puntuación final.
 
-### Requisitos de acceso a las puntuaciones finales {#final-score-access-requirements}
+### Requisitos de acceso a la puntuación final {#final-score-access-requirements}
 
-Para revisar y guardar puntuaciones finales, necesita:
+Para revisar y guardar las puntuaciones finales, necesita:
 
 - Una cola de anotación con un esquema de etiquetas y una interacción para revisar.
 - Acceso a {{< ui >}}Final Score{{< /ui >}} en el espacio de trabajo de anotación.
-- Permiso para administrar la cola para guardar o actualizar puntuaciones finales. Otros usuarios con acceso a la cola pueden ver las puntuaciones finales.
+- Permiso para administrar la cola para guardar o actualizar las puntuaciones finales. Otros usuarios con acceso a la cola pueden ver las puntuaciones finales.
 
 ### Revisar y guardar una puntuación final {#review-and-save-a-final-score}
 
@@ -323,7 +323,7 @@ Cuando una interacción no tiene una puntuación final guardada, el espacio de t
 | Puntuación | El valor numérico más frecuente. |
 | Texto | Ingrese el valor de texto final después de revisar las respuestas individuales. |
 
-Las sugerencias booleanas y numéricas permanecen vacías cuando varios valores empatan en el conteo más alto. Las evaluaciones sugeridas de aprobado/reprobado permanecen vacías cuando los conteos de aprobado y reprobado empatan.
+Las sugerencias booleanas y numéricas permanecen vacías cuando varios valores empatan en la cantidad más alta. Las evaluaciones sugeridas de aprobado/reprobado permanecen vacías cuando las cantidades de aprobado y reprobado empatan.
 
 El razonamiento sugerido recopila las explicaciones de los revisores con atribución. Para las etiquetas de texto, también incluye sus respuestas de texto. Revise y edite este contenido antes de aceptarlo.
 
@@ -343,15 +343,15 @@ Para ver las opciones de exportación, consulte [Exportar datos anotados][27] y 
 
 ### Solucionar problemas de puntuaciones finales {#troubleshoot-final-scores}
 
-#### Save no está disponible {#save-is-unavailable}
+#### Guardar no está disponible {#save-is-unavailable}
 
 - Acepte o rechace todas las sugerencias pendientes de valor, evaluación y razonamiento.
 - Verifique que tenga permiso para administrar la cola.
-- Cambie un campo o acepte una sugerencia para crear un resultado para guardar.
+- Cambie un campo o acepte una sugerencia para crear un resultado que pueda guardar.
 
 #### Una etiqueta no tiene un valor final sugerido {#a-label-has-no-suggested-final-value}
 
-Compruebe si los revisores han enviado un valor o si sus respuestas están empatadas. Ingrese el valor final después de revisar las respuestas. Las etiquetas de texto requieren que ingrese el texto final.
+Compruebe si los revisores han enviado un valor o si sus respuestas están empatadas. Introduzca el valor final después de revisar las respuestas. Las etiquetas de texto requieren que introduzca el texto final.
 
 ## Administración de colas {#managing-queues}
 
@@ -464,7 +464,7 @@ Transfiera las trazas anotadas a conjuntos de datos para la evaluación de exper
 5. Establezca el {{< ui >}}expected output{{< /ui >}} del conjunto de datos:
    - {{< ui >}}From interaction{{< /ui >}}: utilice la salida real de cada traza. Para las trazas de experimentos, también puede elegir {{< ui >}}Expected output{{< /ui >}} para utilizar la salida esperada original del conjunto de datos fuente del experimento.
    - {{< ui >}}From annotation label{{< /ui >}}: utilice los valores que aplicaron los anotadores. Elija una o más etiquetas. El `expected_output` del registro se crea a partir de su selección.
-   - {{< ui >}}From final score{{< /ui >}}: utilice la puntuación final registrada para cada etiqueta en lugar de los valores agregados entre los anotadores. Elija una o más etiquetas. El `expected_output` del registro es un objeto JSON con los nombres de las etiquetas seleccionadas como clave. Las trazas sin una puntuación final para una etiqueta seleccionada se exportan de todos modos, con `null` para esa etiqueta.
+   - {{< ui >}}From final score{{< /ui >}}: utilice la puntuación final registrada para cada etiqueta en lugar de los valores agregados entre los anotadores. Elija una o más etiquetas. El `expected_output` del registro es un objeto JSON con las claves de los nombres de las etiquetas seleccionadas. Las trazas sin una puntuación final para una etiqueta seleccionada se exportan de todos modos, con `null` para esa etiqueta.
 6. Elija un conjunto de datos existente o cree uno.
 
 Cuando la **salida esperada** se construye a partir de etiquetas de anotación, el valor exportado es un objeto JSON con claves basadas en el nombre de la etiqueta, por ejemplo `{ "is_harmful": false, "tone": ["neutral"], "topics": ["safety", "policy"] }`. La misma forma se aplica tanto si selecciona una etiqueta como si selecciona varias. Las etiquetas categóricas siempre se exportan como matrices de opciones seleccionadas, independientemente de si la etiqueta es de selección única o múltiple.
@@ -517,14 +517,14 @@ Los valores sin procesar por anotador se conservan en los metadatos de cada regi
 
 {{% /collapse-content %}}
 
-Las etiquetas que no se seleccionan como salida esperada también se incluyen con cada traza como metadatos, junto con cualquier puntuación final y su evaluación y razonamiento.
+Las etiquetas que no se seleccionan como resultado esperado también se incluyen con cada traza como metadatos, junto con cualquier puntuación final y su evaluación y razonamiento.
 
-Consulte [Datasets][3] para obtener más información sobre el uso de conjuntos de datos en experimentos sin conexión.
+Consulte [Datasets][3] para obtener más información sobre el uso de conjuntos de datos en experimentos offline.
 
 ### Eliminando colas {#deleting-queues}
 
 Para eliminar una cola:
-1. Vaya a [{{< ui >}}AI Observability{{< /ui >}} > {{< ui >}}Annotations{{< /ui >}}][2].
+1. Navegue a [{{< ui >}}AI Observability{{< /ui >}} > {{< ui >}}Annotations{{< /ui >}}][2].
 2. Abra la cola.
 3. Haga clic en {{< ui >}}Delete{{< /ui >}} en el panel Detalles.
 
@@ -551,11 +551,11 @@ Puede administrar las colas de anotación mediante programación. Los siguientes
 
 | Datos              | Período de retención                                    |
 | ----------------- | ----------------------------------------------------|
-| Trazas en colas  | No se conservan más allá del período de retención de tramos de su organización, a menos que estén anotadas |
+| Trazas en colas  | No se retienen más allá del período de retención de tramos de su organización, a menos que estén anotadas |
 | Trazas anotadas  | 90 días desde el momento de la anotación, o su período de retención de tramos si es más largo |
 | Etiquetas de anotación | El mismo período que la traza que anotan           |
 
-Anotar una traza prolonga su período de retención sin costo adicional: una traza que, de otro modo, caducaría según un período de retención de tramos más corto se conserva durante 90 días a partir del momento en que la anota. Para obtener detalles, consulte [Gobernanza de datos][16].
+Anotar una traza prolonga su retención sin costo adicional: una traza que, de otro modo, caducaría por un período de retención de tramos más corto se conserva durante 90 días a partir del momento en que la anota. Para obtener detalles, consulte [Gobernanza de datos][16].
 
 
 ## Flujos de trabajo de ejemplo {#example-workflows}
@@ -634,9 +634,9 @@ Cree conjuntos de datos de referencia con etiquetas verificadas por humanos para
 [16]: /es/llm_observability/data_governance/
 [17]: /es/llm_observability/data_governance/access_control/
 [18]: /es/actions/datadog_apps/
-[19]: /es/actions/datadog_apps/#prerequisites
+[19]: /es/actions/datadog_apps/build/#prerequisites
 [20]: /es/actions/app_builder/access_and_auth/#app-permissions
-[21]: /es/actions/datadog_apps/#build-and-upload-your-app
+[21]: /es/actions/datadog_apps/build/#build-and-upload-your-app
 [22]: /es/actions/datadog_apps/#publish-and-manage-your-apps
 [23]: /es/account_management/api-app-keys/#actions-api-access
 [24]: #final-scores

@@ -1,113 +1,123 @@
 ---
+description: RUM イベントタイプと、セッション、ビュー、アクション、リソース、エラーを含むそれらの階層関係について学びます。
 further_reading:
-- link: /real_user_monitoring/explorer/
+- link: /real_user_monitoring/investigate_problems/explore_retained_data/
   tag: ドキュメント
-  text: RUM エクスプローラーについて
+  text: RUM エクスプローラーについて学ぶ
 - link: /real_user_monitoring/
   tag: ドキュメント
-  text: RUM データを視覚化する方法について
-title: RUM イベントの階層を理解する
+  text: RUM データを可視化する方法を学ぶ
+title: RUM イベント階層の理解
 ---
+## 概要 {#overview}
 
-## 概要
+このガイドでは、RUM が収集する [データの種類][1] について説明し、各イベントタイプの階層について解説します。
 
-このガイドでは、RUM が収集するさまざまな[データの種類][1]を説明し、各イベントの種類の階層を説明します。
+{{< img src="real_user_monitoring/guide/understanding-rum-event-hierarchy/rum-session-hierarchy-overview-3.png" alt="複数のビューを含む単一のセッションを表示する、RUM イベント階層の図。" style="width:40%;">}}
 
-{{< img src="real_user_monitoring/guide/understanding-rum-event-hierarchy/rum-session-hierarchy-overview.png" alt="RUM のイベント階層図。複数のビューを含む 1 つのセッションを表示します。" style="width:50%;">}}
+## セッション {#sessions}
+すべての RUM データは、イベント階層の最上位にあるユーザーセッションまたはシンセティックセッションに関連付けられています。セッションは単一のユーザーのアクティビティを表し、ユーザーがトリガーしたすべてのもの(例: 閲覧したページ、ビュー、クリック、スクロール、エラー)を含みます。セッションはアクティビティが継続している場合、最大 4 時間続きますが、[15 分間の非アクティブ状態][2] が続くと期限切れになります。セッションはユーザーのすべてのアクティビティを網羅するため、そのユーザーに関連付けられたすべての [属性][3] もそのセッションに関連付けられます。たとえば、`action count` のようなデフォルト属性でクエリを実行してから、[ユーザー属性][4] のようなカスタム属性を追加できます。
 
-## セッション
-すべての RUM データは、イベント階層の最上位にあるユーザーまたは Synthetic のセッションを参照しています。セッションは一意のユーザージャーニーであり、ユーザーがトリガーしたすべてのもの (たとえば、閲覧ページ、ビュー、クリック、スクロール、エラー) を包含します。セッションは、最大 4 時間の連続したアクティビティが可能で、[15 分間の非アクティブ][2]の後に失効することもあります。セッションはジャーニー全体を包含するので、そのユーザーに結びついたすべての[属性][3]は、そのセッションにも結びつきます。例えば、`action count` のようなデフォルトの属性でクエリを行い、[ユーザー属性][4]のようなカスタムなものを追加したいと思うかもしれません。
+#### 検索例: ユーザーの全セッションをリスト表示する {#sample-search-list-all-sessions-from-a-user}
 
-#### 検索の例: あるユーザーの全セッションを一覧表示する
+特定のユーザーの全セッションをリスト表示するには、イベントタイプのドロップダウンから {{< ui >}}Sessions{{< /ui >}} を選択し、セッションタイプとユーザーを指定して検索します。
 
-特定のユーザーのすべてのセッションを一覧表示するには、イベントの種類のドロップダウンから **Sessions** を選択し、セッションステータスとユーザーの検索クエリを作成します。
+{{< img src="real_user_monitoring/guide/understanding-rum-event-hierarchy/rum-sample-search-all-session-user-3.png" alt="ユーザー「Chantal Loya」の全セッションをリスト表示する検索例。" style="width:90%;">}}
 
-{{< img src="real_user_monitoring/guide/understanding-rum-event-hierarchy/rum-sample-search-all-session-user-1.png" alt="ユーザー「Lee Davis」からの全セッションをリストアップするサンプル検索。" style="width:80%;">}}
+各セッションは、一意の `session.id` と自動的に関連付けられます。
 
-各セッションは自動的に一意の `session.id` に関連付けられます。
+## ビュー {#views}
+セッション内では、ユーザーがアプリケーションのページ(Browser RUM)または画面や画面セグメント(Mobile RUM)に移動するたびに、ビューイベントが作成されます。
 
-## ビュー
-セッション内では、ユーザーがアプリケーションのページ (ブラウザ RUM) または画面や画面セグメント (モバイル RUM) に移動するたびに、ビューイベントが作成されます。
+各ビューでは、URL 内のテキストなどのビュー固有の属性や、特定のページの読み込み時間などの時間指標を含むデータが自動的に収集されます。特定のビューをクエリする場合、デバイス、オペレーティングシステム、ユーザー情報などのデフォルトレベルの属性を追加できます。ただし、イベント固有の属性はビュー固有である必要があります。ビューイベントのみを表示するには、下の画像に示すようにイベントセレクターを調整します。
 
-各ビューは、URL 内のテキストや、特定のページのロード時間などのタイミングメトリクスなど、複数のビュー固有の属性やデータを自動的に収集します。特定のビューをクエリする場合、デバイス、オペレーティングシステム、ユーザー情報など、任意のデフォルトレベルの属性を追加することができます。ただし、イベント固有の属性は、ビュー固有である必要があります。イベントのみを表示するには、以下のイメージに示すように、イベントセレクタを調整することができます。
+{{< img src="real_user_monitoring/guide/understanding-rum-event-hierarchy/rum-switch-views-1.png" alt="RUM ビュー。" style="width:90%;">}}
 
-{{< img src="real_user_monitoring/guide/understanding-rum-event-hierarchy/rum-switch-views.png" alt="RUM ビュー。" style="width:80%;">}}
+`session.id` と同様に、各ビューには一意の `view.id` が自動的に関連付けられます。
 
-`session.id` と同様に、各ビューには自動的に一意な `view.id` が接続されます。
+### アクション、エラー、リソース、ロングタスク {#actions-errors-resources-and-long-tasks}
 
-### アクション、エラー、リソース、ロングタスク
+ビュー内で、SDK はすべて同じ階層レベルに属する、より詳細なイベントを作成します。ただし、各イベントは一意であり、独自の属性とプロパティを持っています。
 
-ビュー内では、SDK は、すべて同じ階層レベルに沿ったより詳細なイベントを作成します。しかし、各イベントは一意であり、独自の属性とプロパティを保持します。
+### アクション{#actions}
 
-### アクション
+アクションは、ページ上でのユーザーの操作を表します。ブラウザでは、すべてのクリックアクションが自動的に収集されます。モバイルでは、すべてのタップ、スワイプ、スクロールが収集されます。これらのデフォルトのアクションに加え、フォームの完了やビジネストランザクションなどの [カスタムアクション][5] を送信することもできます。
 
-アクションは、ページ上でのユーザーのアクティビティを表します。ブラウザでは、すべてのクリックアクションが自動的に収集されます。モバイルでは、すべてのタップ、スワイプ、スクロールが収集されます。これらのデフォルトアクションの他に、フォームの完了やビジネストランザクションなどの[カスタムアクション][5]を送信することも可能です。
+#### 検索例: エラーにつながったアクションのトップリスト {#sample-search-top-list-of-actions-leading-to-an-error}
 
-#### 検索の例: エラーにつながるアクションのトップリスト
+この例では、ユーザーによる [Add to cart](カートに追加) ボタンのクリックのうち、エラーにつながったすべてのアクションを検索するクエリを示します。
 
-この例では、ユーザーが "Add to cart” ボタンをクリックした結果、エラーが発生したすべてのアクションを検索するクエリを表示しています。
+{{< img src="real_user_monitoring/guide/understanding-rum-event-hierarchy/rum-actions-all-add-to-cart-2.png" alt="エラーにつながったすべての [Add to Cart] アクションの検索例。" style="width:90%;">}}
 
-{{< img src="real_user_monitoring/guide/understanding-rum-event-hierarchy/rum-actions-all-add-to-cart-1.png" alt="エラーが発生したすべての「Add to Cart」アクションのサンプル検索。" style="width:80%;">}}
+### エラー{#errors}
 
-### エラー
+RUM を使用して、ユーザーセッション中に発生する [フロントエンドエラー][6] を収集できます。デフォルトでは、ブラウザ SDK は未処理の例外やコンソールエラーに対してエラーイベントを作成します。さらに、RUM `addError` API([ブラウザ][7] および [モバイル][8])を通じてカスタムエラーを収集できます。モバイルアプリでは、エラーがセッション終了（クラッシュとも呼ばれます）につながったかどうかも確認できます。
 
-RUM を使用して、ユーザーセッション中に発生した[フロントエンドエラー][6]を収集することができます。デフォルトでは、ブラウザ SDK は処理されない例外とコンソールエラーのエラーイベントを作成します。さらに、RUMの `addError` API を通じて、カスタムエラーを収集することもできます ([ブラウザ][7]と[モバイル][8]上)。モバイルアプリでは、エラーがセッションの終了 (クラッシュとも呼ばれる) につながったかどうかも確認することができます。
+エラーは、RUM と Error Tracking の両方で表示できます。Error Tracking は、スタックトレースを含むソースエラー、カスタムエラー、レポートエラー、コンソールエラーを処理します。
 
-エラーは RUM とエラー追跡の両方で見ることができます。ソースエラーとカスタムエラーはエラー追跡で処理され、コンソールエラーは RUM にのみ表示されます。
+#### 検索例: アプリケーション内のページで発生したすべてのクラッシュのリスト {#sample-search-list-of-all-crashes-that-occurred-on-a-page-in-the-application}
 
-#### 検索の例: アプリケーション内のページで発生したすべてのクラッシュのリスト
+この例では、特定のアプリケーションの「カート」ページで発生したすべてのクラッシュを表示するために、エラーイベント内を検索するクエリを表示しています。
 
-この例では、エラーイベントを検索して、特定のアプリケーションの "HomeViewController" ページで発生したすべてのクラッシュを表示するクエリを表示します。
+{{< img src="real_user_monitoring/guide/understanding-rum-event-hierarchy/rum-sample-search-errors.png" alt="ページで発生したすべてのクラッシュの検索例。" style="width:90%;">}}
 
-{{< img src="real_user_monitoring/guide/understanding-rum-event-hierarchy/rum-sample-search-checkoutviewcontroller.png" alt="あるページで発生したすべてのクラッシュのサンプル検索。" style="width:80%;">}}
+### リソース{#resources}
+リソースはビューから収集され、XHR、JS の読み込み、画像、フォントなど、アプリケーションからネットワークプロバイダーへの外部リクエストが含まれます。ビューから収集されるため、アプリケーションで読み込まれたすべてのリソースをクエリすることも、単一のビューで発生したリソースのみに絞り込むこともできます。
 
-### リソース
-リソースはビューから収集され、アプリケーションからネットワークプロバイダーへの外部リクエスト、例えば XHR、JS の読み込み、イメージ、フォントなどが含まれます。ビューから収集されるため、アプリケーションにロードされたすべてのリソースをクエリしたり、単一のビューで発生したリソースだけにスコープダウンすることができます。
+#### 検索例: `/demo` ビューで読み込まれたすべての画像を画像サイズで絞り込んだリスト {#sample-search-a-list-of-all-images-loaded-on-the-demo-view-filtered-by-image-size}
 
-#### 検索の例: イメージサイズでフィルターをかけた `/cart` ビューに読み込まれたすべてのイメージのリスト
+この例では、イベントタイプのドロップダウンから {{< ui >}}Resources{{< /ui >}} を選択し、`/demo` ビューで読み込まれた 1000 kB 以上の画像を検索するクエリを指定すると、結果が一覧表示されます。
 
-この例では、イベントタイプのドロップダウンから **Resources** が選択され、カートビューで読み込まれた 1000 キロバイト以上のイメージをクエリしてリストアップしています。
+{{< img src="real_user_monitoring/guide/understanding-rum-event-hierarchy/rum-resources-1.png" alt="ホームページビューで読み込まれた 1000 kB 以上のすべての画像の検索例。" style="width:90%;">}}
 
-{{< img src="real_user_monitoring/guide/understanding-rum-event-hierarchy/rum-resources.png" alt="カートビューに読み込まれたイメージのうち、1000 キロバイト以上のもののサンプル検索。" style="width:80%;">}}
+### ロングタスク {#long-tasks}
+ロングタスクとは、指定された時間、UI(ユーザーインターフェース)スレッドをブロックするタスクのことです。例えばモバイルでは、画面が 300 ms を超えてブロックされた場合、フリーズしたフレームがロングタスクに該当することがあります。
 
-### ロングタスク
-ロングタスクとは、UI スレッドを一定時間ブロックするタスクのことです。例えばモバイルでは、300 ミリ秒以上画面がブロックされると、ロングタスクはフリーズしたフレームになることがあります。
+#### 検索例: 500 ms を超えて継続した、フレームのフリーズを伴うすべてのロングタスク {#sample-search-all-frozen-frame-long-tasks-that-lasted-more-than-500-ms}
 
-#### 検索の例: 500 ms 以上続いた全てのフリーズしたフレームロングタスク
+この例では、イベントタイプのドロップダウンから {{< ui >}}Long tasks{{< /ui >}} を選択し、継続時間を指定します。
 
-この例では、イベントタイプのドロップダウンから **Long tasks** が選択され、次に期間が指定されています。
+{{< img src="real_user_monitoring/guide/understanding-rum-event-hierarchy/rum-long-tasks-1.png" alt="500 ms を超えて継続した、フレームのフリーズを伴うすべてのロングタスクの検索例。" style="width:90%;">}}
 
-{{< img src="real_user_monitoring/guide/understanding-rum-event-hierarchy/rum-long-tasks.png" alt="500 ミリ秒以上のフリーズした全フレームロングタスクのサンプル検索。" style="width:80%;">}}
+### バイタル {#vitals}
 
-## トラブルシューティング
+バイタルとは、アプリケーションのパフォーマンスをコンポーネントレベルで測定するために作成するカスタムバイタルです。例えば、ページの一部がレンダリングされるまでにかかる時間や、コンポーネントがユーザーの操作に応答するまでにかかる時間を測定できます。
 
-### クエリを書き込むとデータが表示されない
+#### 検索例: カスタムバイタル「checkout loading time」が 1000 ms を超えたすべてのセッションのリスト {#sample-search-a-list-of-all-sessions-where-the-custom-vital-checkout-loading-time-lasted-more-than-1000ms}
 
-{{< img src="real_user_monitoring/guide/understanding-rum-event-hierarchy/rum-no-data-appears-3.png" alt="クエリを書き込んでもデータが表示されない例。" style="width:80%;">}}
+この例では、イベントタイプのドロップダウンから {{< ui >}}Vitals{{< /ui >}} を選択し、checkout loading time を指定します。
 
-クエリを書いてもデータが表示されない場合は、イベントセレクタが検索バーにあるものと一致しているかどうかを確認してください。上記の例では、イベントセレクタは **views** 内を検索するように設定されていますが、検索バーには **action** 属性のみが表示されています。アクション関連のデータを表示するには、ビューセレクタをアクションに切り替えてください。それでもデータが表示されない場合は、タイムフレームセレクタを確認し、データが表示されるはずのタイムウィンドウにいることを確認します。
+{{< img src="real_user_monitoring/guide/understanding-rum-event-hierarchy/rum-events-vitals-1.png" alt="カスタムバイタル `checkout-loading-time` の継続時間が 1000 ms を超えたすべてのセッションの検索例。" style="width:90%;">}}
 
-{{< img src="real_user_monitoring/guide/understanding-rum-event-hierarchy/rum-data-now-appears.png" alt="ビューと時間枠のセレクタを使用してクエリを更新する例。" style="width:80%;">}}
+## トラブルシューティング {#troubleshooting}
 
-### 別のイベントタイプにネストされたイベントタイプをクエリする 
+### クエリを作成してもデータが表示されない {#no-data-appears-after-writing-a-query}
 
-特定のアクションをクエリする場合、親イベントタイプを使用することはできますが、同等または下位レベルのものは使用できません。例えば、アクションはビューの下にネストされており、アクションとエラーは階層的な連鎖の中で同じレベルにあります。つまり、あるページで発生したすべてのアクションとエラーをクエリすることはできますが、 特定のエラータイプを持つすべてのアクションをクエリすることはできません。
+{{< img src="real_user_monitoring/guide/understanding-rum-event-hierarchy/rum-no-data-appears-4.png" alt="クエリを作成してもデータが表示されない場合の例です。" style="width:90%;">}}
 
-#### 検索の例: `/` で発生したアクションの上位 10 件
+クエリを作成してもデータが表示されない場合は、イベントセレクターが検索バーの内容と一致していることを確認してください。上の例では、イベントセレクターは {{< ui >}}sessions{{< /ui >}} 内を検索するように設定されていますが、検索バーには {{< ui >}}action{{< /ui >}} 属性しか含まれていません。アクション関連のデータを表示するには、ビューセレクターをアクションに切り替えます。それでもデータが表示されない場合は、時間枠セレクターを確認し、データが表示されるはずの期間が選択されていることを確認してください。
 
-この例では、ホームページを表す `/` で発生したアクションの上位 10 件を見るために、トップリストビューを使用してすべてのビュー名のアクションイベントタイプ内で検索しています。
+{{< img src="real_user_monitoring/guide/understanding-rum-event-hierarchy/rum-data-now-appears-1.png" alt="ビューセレクターと時間枠セレクターを使用してクエリを更新する例です。" style="width:90%;">}}
 
-{{< img src="real_user_monitoring/guide/understanding-rum-event-hierarchy/rum-top-ten-actions.png" alt="ホームページで発生したアクションの上位 10 件のサンプル検索。" style="width:80%;">}}
+### 別のイベントタイプ内にネストされたイベントタイプをクエリする{#querying-an-event-type-that-is-nested-in-a-different-event-type}
 
-## その他の参考資料
+特定のアクションをクエリする場合、親イベントタイプは使用できますが、同レベルまたはそれ以下のレベルのイベントタイプは使用できません。例えば、アクションはビューの下にネストされており、アクションとエラーは階層チェーン内の同じレベルにあります。つまり、特定のページで発生したすべてのアクションとエラーをクエリすることはできますが、特定のエラータイプを持つすべてのアクションをクエリすることはできません。
+
+#### サンプル検索: `/` で発生したアクションの上位 10 件 {#sample-search-the-top-10-actions-that-occurred-on}
+
+この例では、アクションイベントタイプ内のすべてのビュー名を対象に、トップリストビューを使用して検索し、ホームページを表す `/` で発生したアクションの上位 10 件を確認します。
+
+{{< img src="real_user_monitoring/guide/understanding-rum-event-hierarchy/rum-top-ten-actions-1.png" alt="ホームページで発生したアクションの上位 10 件のサンプル検索です。" style="width:90%;">}}
+
+## 関連情報 {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
-[1]: /ja/real_user_monitoring/browser/data_collected
+[1]: /ja/real_user_monitoring/setup/data_collected/?platform=browser
 [2]: /ja/account_management/billing/rum/#when-does-a-session-expire
-[3]: /ja/real_user_monitoring/browser/data_collected/#event-specific-metrics-and-attributes
-[4]: /ja/real_user_monitoring/browser/data_collected/#user-attributes
+[3]: /ja/real_user_monitoring/setup/data_collected/?platform=browser#event-specific-attributes
+[4]: /ja/real_user_monitoring/setup/data_collected/?platform=browser#default-attributes
 [5]: /ja/real_user_monitoring/guide/send-rum-custom-actions/?tab=npm
-[6]: /ja/real_user_monitoring/browser/collecting_browser_errors/?tab=npm
-[7]: /ja/real_user_monitoring/browser/collecting_browser_errors/?tab=npm#collect-errors-manually
-[8]: /ja/real_user_monitoring/mobile_and_tv_monitoring/advanced_configuration/ios/?tab=swift#custom-errors
+[6]: /ja/real_user_monitoring/setup/enable_rum/track_errors/?platform=browser
+[7]: /ja/real_user_monitoring/setup/enable_rum/track_errors/?platform=browser#manual-error-reporting
+[8]: /ja/real_user_monitoring/setup/enable_rum/track_errors/?platform=ios#manually-report-errors
