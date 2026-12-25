@@ -1,0 +1,15 @@
+# Allows ddoghq/learning-center CI to open and update the PR that refreshes the
+# generated Learning Center catalog pages.
+issuer: https://token.actions.githubusercontent.com
+
+# The ddoghq enterprise issues `sub` with immutable owner and repository IDs.
+subject: repo:ddoghq@230443989/learning-center@1387868596:ref:refs/heads/main
+
+claim_pattern:
+  event_name: (push|workflow_dispatch)
+  job_workflow_ref: ddoghq/learning-center/\.github/workflows/docs-catalog-sync\.yml@refs/heads/main
+  ref: refs/heads/main
+
+permissions:
+  contents: write
+  pull_requests: write
