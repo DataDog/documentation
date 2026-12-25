@@ -13,6 +13,7 @@ To use the integration, follow the instructions to install it, and then configur
 1. [Install the ITOM/ITSM integration](#install)
 1. Configure the integration
    1. [Configure Datadog templated monitor notifications](#monitor-notifications)
+   1. [Configure monitor templates](#monitor-templates)
    1. [Configure Datadog Work Management](#case-management)
    1. [Configure Datadog Incident Management](#incident-management)
    1. [Configure Datadog On-Call](#on-call)
@@ -34,7 +35,9 @@ There are two ways to install the integration:
 
 ### Configure templated monitor notifications {#monitor-notifications}
 
-<div class="alert alert-info">These features require ITOM/ITSM integration version 2.6.0 or newer.</a></div>
+<div class="alert alert-info">These features require ITOM/ITSM integration version 2.9.0 or newer.</div>
+
+To configure individual ServiceNow fields with template expressions, see [Configure monitor templates](#monitor-templates).
 
 #### Configure instance priority mapping
 
@@ -231,6 +234,179 @@ Urgency set from the user defined mapping on the integration tile based on monit
 sys_id from the templated handle passed in for user.
 
 {{% /collapse-content %}}
+
+### Configure monitor templates {#monitor-templates}
+
+Use monitor templates to customize the ServiceNow fields included in monitor alert and recovery notifications.
+
+#### Prerequisites
+
+Before creating a template:
+
+- [Configure the ServiceNow tile][3] with your ServiceNow instance.
+- Install [Datadog Update Set v2.9.3][2] or later on the ServiceNow instance.
+- To select ServiceNow fields in the template editor, grant the integration user, or the OAuth application's user, the `x_datad_datadog.table_schema_api` role. Alternatively, enter field names manually.
+
+#### Create a monitor template
+
+1. In Datadog, open the [ServiceNow integration settings][4], select your instance, and go to **Monitors**.
+1. Beside **Monitor Templates**, click **+**.
+1. Enter a **Template name**. This name becomes the `@servicenow-<TEMPLATE_NAME>` handle.
+1. Choose a **Target Table**: **Incident (ITSM)** or **Event (ITOM)**.
+1. Review the **Field Mappings**. For each row, select a ServiceNow field and set its **Value** to a static value, a ServiceNow record, or a [template expression](#monitor-template-variables). Type `{{` to see available variables, or expand **Available variables**.
+1. (Optional) Click **Add field** to map additional fields, including custom fields such as `u_incident_type`.
+1. Click **Save**.
+
+For reference fields, search for users, groups, and business services by name. For other reference fields, enter a `sys_id` or a template expression.
+
+#### Default field mappings
+
+A template starts with the following mappings. You can edit or remove any default mapping.
+
+{{% collapse-content title="Incident table defaults" level="h5" expanded=false id="monitor-template-incident-defaults" %}}
+
+| ServiceNow field | Value |
+| ---------------- | ----- |
+| `short_description` | `{{ event.title }}` |
+| `description` | `{{ event.plain_text }}` |
+| `work_notes` | `{{ event.text }}` |
+| `cmdb_ci` | `{{ event.host.name }}` |
+| `state` | **New (1)** on alert; **Resolved (6)** on alert recovery |
+| `close_code` | `Resolved by caller` on alert recovery |
+| `close_notes` | `Closed by Datadog` on alert recovery |
+
+{{% /collapse-content %}}
+
+{{% collapse-content title="Event table defaults" level="h5" expanded=false id="monitor-template-event-defaults" %}}
+
+| ServiceNow field | Value |
+| ---------------- | ----- |
+| `description` | `{{ event.plain_text }}` |
+| `additional_info` | `{{ event.text }}` |
+| `message_key` | `{{ event.id }}` |
+| `node` | `{{ event.host.name }}` |
+| `metric_name` | `{{ event.metric }}` |
+| `type` | `{{ event.alert_type }}` |
+
+Recovery notifications use the same field mappings. The default Event template does not automatically clear ServiceNow alerts.
+
+{{% /collapse-content %}}
+
+For Incident templates, Datadog also manages the following fields:
+
+- `urgency` and `impact`: Set through [priority mapping](#monitor-template-priority-mapping). Click **Edit** in **Priority mapping** to change these values.
+- `assignment_group`: Set from the monitor's Datadog team through the ServiceNow Teams data source. To set a fixed assignment group, click **Override**. Also use **Override** if the data source isn't connected or the monitor has no team.
+- `caller_id`: Set to the integration user.
+
+#### Use template variables {#monitor-template-variables}
+
+Use `{{ }}` expressions in field values to include data from the monitor event. Combine variables with static text, for example, `[{{ event.monitor.name }}] {{ event.title }}`.
+
+Access list values by position, for example, `{{ event.tags[0] }}`. For `key:value` items in `event.tags`, `event.group_tag`, and `event.monitor_groups`, you can also use key access, for example, `{{ event.tags["env"] }}`. If a key has multiple values, Datadog uses the last value. The `event.display_logs_sample.rows` list supports position access only.
+
+{{% collapse-content title="Available template variables" level="h5" expanded=false id="available-monitor-template-variables" %}}
+
+**Event**
+
+| Variable | Description |
+| -------- | ----------- |
+| `event.id` | Unique ID of the event. |
+| `event.title` | Event title or subject line. |
+| `event.text` | Event message, including formatting and links. |
+| `event.plain_text` | Event message without formatting, links, or images. |
+| `event.alert_type` | Alert status, such as `error`, `warning`, `success`, or `recovery`. |
+| `event.date` | Time of the event, as a UNIX timestamp in milliseconds. |
+| `event.source_type_name` | Name of the event source type. |
+| `event.tags` | Tags applied to the event. |
+| `event.host.name` | Host associated with the event, if any. |
+| `event.metric` | Metric the monitor evaluated, if applicable. |
+| `event.alert_url` | Relative URL of the alert in Datadog. |
+| `event.snap_url` | URL of the alert's graph snapshot, if any. |
+| `event.alert_cycle_key` | ID shared by all notifications in an alert cycle, from trigger through recovery. |
+
+**Monitor**
+
+| Variable | Description |
+| -------- | ----------- |
+| `event.monitor.id` | Monitor ID. |
+| `event.monitor.name` | Monitor name with template variables rendered. |
+| `event.monitor.query` | Monitor query. |
+| `event.monitor.type` | Monitor type, such as `metric alert` or `log alert`. |
+| `event.monitor.priority` | Monitor priority, typically 1 through 5. |
+
+**Groups**
+
+| Variable | Description |
+| -------- | ----------- |
+| `event.group_tag` | Group tags for the alert instance, such as `["env:prod", "region:us"]`. |
+| `event.monitor_groups` | Deduplicated and sorted group-by tags for the monitor. Empty for an ungrouped monitor. |
+| `event.group_transition_type` | Group transition type: `no_grouping`, `grouping_alert`, or `grouping_nodata`. |
+
+**State and transition**
+
+| Variable | Description |
+| -------- | ----------- |
+| `event.transition.trans_type` | Transition type: `alert`, `warn`, `no data`, `recovery`, `warning recovery`, `alert recovery`, `renotify`, `noop`, or `unknown`. |
+| `event.transition.trans_name` | Transition name, such as `Alert Triggered`. |
+| `event.states.source_state` | Previous monitor state: `Alert`, `Ignored`, `No Data`, `OK`, `Skipped`, `Unknown`, or `Warn`. |
+| `event.states.dest_state` | Destination monitor state, using the same values as `event.states.source_state`. |
+
+**Evaluation**
+
+| Variable | Description |
+| -------- | ----------- |
+| `event.evaluation_start_ts` | Start of the evaluation window, as a UNIX timestamp in milliseconds. |
+| `event.evaluation_end_ts` | End of the evaluation window, as a UNIX timestamp in milliseconds. |
+| `event.result_ts` | UNIX timestamp of the evaluation result. |
+
+**Logs**
+
+| Variable | Description |
+| -------- | ----------- |
+| `event.logs.link` | URL of the logs for the result. |
+| `event.display_logs_sample.rows` | Log sample rows, if any. Each row contains `items` (column values) and `message` (the raw log message). |
+
+**Test notifications**
+
+| Variable | Description |
+| -------- | ----------- |
+| `event.usertest_payload.user_name` | Name of the user who sent the test notification, if any. |
+| `event.usertest_payload.user_email` | Email of the user who sent the test notification, if any. |
+
+{{% /collapse-content %}}
+
+#### Map choices to ServiceNow values
+
+For variables with a fixed set of choices, such as `event.transition.trans_type`, `event.alert_type`, `event.monitor.priority`, and monitor states, map each choice to a ServiceNow value. For example, the default `state` mapping sends `1` for `alert` and `6` for `alert recovery`.
+
+Choices without a mapping use the **Any other value** row. This row sends no value unless you configure one.
+
+#### Map monitor priority to urgency and impact {#monitor-template-priority-mapping}
+
+1. On the instance's **Monitors** page, open **Priority Mapping**.
+1. Turn on **Use Instance Priority Mapping**.
+1. For each **Monitor Priority**, select an **SN Urgency** and an **SN Impact**. Configure rows **P1 (Critical)** through **P5 (Info)**. Use **Not Defined** for monitors without a priority.
+
+ServiceNow calculates incident priority from urgency and impact. Priority mapping applies only to the Incident table.
+
+#### Use and test a monitor template
+
+Add `@servicenow-<TEMPLATE_NAME>` to the monitor notification message. When the monitor alerts, Datadog sends the mapped fields to ServiceNow. For Incident templates, recovery notifications update the same incident, and the default mappings resolve it. For Event templates, recovery notifications use the [Event table mappings](#monitor-template-event-defaults).
+
+To test a saved template:
+
+1. Save any changes in the template editor, then click **Test notification**.
+1. Choose a **Monitor** and one or more **Monitor States**: **Alert** and **Alert Recovery**.
+1. (Optional) Select a group under **For group**.
+1. Click **Run Test**.
+
+For Incident templates, a test recovery links to the preceding test alert and updates the incident created by that alert. Datadog warns you if the selected monitor also notifies other targets.
+
+#### Limits
+
+- Each Incident or Event template supports up to 15 custom field mappings. Default fields don't count toward this limit.
+- Only monitor notifications are supported.
+- Record search supports users, groups, and business services. For other reference fields, enter a `sys_id` or a template expression.
 
 ### Configure Datadog Work Management {#case-management}
 
