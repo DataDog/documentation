@@ -105,7 +105,7 @@ Integrations in Preview are disabled by default but can be enabled individually:
 | Ratpack                 | 1.5+         | Fully Supported                                        | `ratpack`                                                  |
 | Restlet HTTP Server     | 2.2 - 2.4    | Fully Supported                                        | `restlet-http`.                                            |
 | Spark Java              | 2.3+         | [Preview](#framework-integrations-disabled-by-default) | `sparkjava` (requires `jetty`)                             |
-| Spring Boot             | 1.5 - 3.X    | Fully Supported                                        | `spring-web` or `spring-webflux`                           |
+| Spring Boot             | 1.5 - 4.X    | Fully Supported                                        | `spring-web` or `spring-webflux`                           |
 | Spring Web (MVC)        | 4.0+         | Fully Supported                                        | `spring-web`                                               |
 | Spring WebFlux          | 5.0+         | Fully Supported                                        | `spring-webflux`                                           |
 | Tomcat                  | 5.5+         | Fully Supported                                        | `tomcat`                                                   |
@@ -115,6 +115,8 @@ Integrations in Preview are disabled by default but can be enabled individually:
 
 **Note**: Many application servers are Servlet compatible and are automatically covered by that instrumentation, such as Websphere, Weblogic, and JBoss.
 Also, frameworks like Spring Boot (version 3) inherently work because they usually use a supported embedded application server, such as Tomcat, Jetty, or Netty.
+
+**Note**: Spring Boot 4 (Spring Framework 7) requires `dd-java-agent` v1.70.0 or later.
 
 ### Framework Integrations Disabled By Default
 
