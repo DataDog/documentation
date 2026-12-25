@@ -326,3 +326,11 @@ entries:
       - QueryScalarData
       - QueryTimeseriesData
     title: Fix Metrics SDK formula query examples
+  - change_type: added
+    date: '2026-12-19'
+    link: https://github.com/DataDog/documentation/pull/43126
+    operations:
+      - DeleteMetricPercentileAggregations
+      - GetMetricPercentileAggregations
+      - UpdateMetricPercentileAggregations
+    title: Publish percentile aggregation endpoints
