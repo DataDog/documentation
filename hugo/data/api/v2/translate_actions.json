@@ -8405,6 +8405,20 @@
     "description": "Unsubscribe from sample log generation for a Cloud SIEM content pack.\nAfter unsubscribing, no more sample logs are generated for the requested content pack.\n\n**Availability**: this endpoint is restricted to Cloud SIEM trial organizations on an\neligible pricing model. Non-trial orgs receive `403 Forbidden`, the feature flag may also reject\nrequests with `400 Bad Request`, and legacy pricing tiers receive a response with `status: not_available`.",
     "summary": "Unsubscribe from sample log generation"
   },
+  "ListSecurityAgentDetectionRules": {
+    "description": "List the detection rules shown in the Rules section of the Bits Security Analyst settings, with whether\neach rule is eligible and whether Bits Security Analyst is turned on for it. The list holds the\norganization's Cloud SIEM detection rules, and its Workload Protection rules where Bits Security Analyst\ncovers Workload Protection.",
+    "summary": "List Bits Security Analyst detection rules"
+  },
+  "GetSecurityAgentDetectionRule": {
+    "description": "Get whether Bits Security Analyst is turned on for a detection rule, and whether the rule is eligible.",
+    "summary": "Get a Bits Security Analyst detection rule"
+  },
+  "UpdateSecurityAgentDetectionRule": {
+    "description": "Turn Bits Security Analyst on or off for a detection rule, like the rule's toggle in the Rules section of\nthe Bits Security Analyst settings. The value sent is stored as the rule's toggle.",
+    "summary": "Update a Bits Security Analyst detection rule",
+    "request_description": "The new setting.",
+    "request_schema_description": "Request to turn Bits Security Analyst on or off for a detection rule."
+  },
   "GetSecurityAgentGlobalKnowledge": {
     "description": "Get the organization's global knowledge, shown as General Org Context in Datadog: one free-text document that\nBits Security Analyst reads in every investigation.",
     "summary": "Get the global knowledge"
