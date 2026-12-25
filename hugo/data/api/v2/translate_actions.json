@@ -6692,17 +6692,17 @@
     "request_schema_description": "Request object that includes the policy to update."
   },
   "ListCSMThreatsAgentRules": {
-    "description": "Get the list of Workload Protection agent rules.\n\nSet `policy_id` to only return the rules of one policy. Without it, the rules of all policies are returned.",
+    "description": "Get the list of Workload Protection agent rules.\n\nSet `policy_id` to only return the rules of one policy. Without it, the rules of all policies are returned.\nAn unknown `policy_id` returns a `404` error.\nSet `query` to only return the rules that match a search query.",
     "summary": "Get all Workload Protection agent rules"
   },
   "CreateCSMThreatsAgentRule": {
-    "description": "Create a new Workload Protection agent rule with the given parameters.\n\nThe `expression` attribute is written in the Security Agent Expression Language (SECL),\nfor example `exec.file.name == \"sh\"`. See [Agent expressions](https://docs.datadoghq.com/security/workload_protection/agent_expressions/)\nfor the syntax and the list of available event types and fields.\n\nIf `policy_id` is not set, the rule is added to the `CWS_CUSTOM-canary` policy. This policy is created if it does not exist yet.\nTo add the rule to another policy, set `policy_id` to the ID of that policy, as returned by `ListCSMThreatsAgentPolicies`.\n\nTo add `kill` or `network_filter` actions, you need the `security_monitoring_cws_agent_rules_actions` permission.\nWithout it, a request that contains these actions returns a `403` error, even if the actions are disabled.",
+    "description": "Create a new Workload Protection agent rule with the given parameters.\n\nThe `expression` attribute is written in the Security Agent Expression Language (SECL),\nfor example `exec.file.name == \"sh\"`. See [Agent expressions](https://docs.datadoghq.com/security/workload_protection/agent_expressions/)\nfor the syntax and the list of available event types and fields.\n\nIf `policy_id` is not set, the rule is added to the `CWS_CUSTOM-canary` policy. This policy is created if it does not exist yet.\nTo add the rule to another policy, set `policy_id` to the ID of that policy, as returned by `ListCSMThreatsAgentPolicies`.\nAn unknown `policy_id` returns a `404` error. Instead of `policy_id`, `monitoring` and `disabled` can list the\npolicies\nwhere the rule is enabled or disabled; they cannot be combined with `policy_id`.\nWithout `monitoring` or `disabled`, the rule is created disabled unless `enabled` is `true`, or `enabled` is\nnot set and the rule has a `kill` or `network_filter` action that is not disabled.\nWith them, the rule is enabled in the `monitoring` policies even when `enabled` is not set;\nset `enabled` to `false` to create the rule disabled in every listed policy.\n\nThe rule name must be unique: a name already used by another rule returns a `400` error.\nA `409` error means the policies were changed by another request at the same time; retry the request.\n\nTo add `kill` or `network_filter` actions, you need the `security_monitoring_cws_agent_rules_actions` permission.\nWithout it, a request that contains these actions returns a `403` error, even if the actions are disabled.",
     "summary": "Create a Workload Protection agent rule",
     "request_description": "The definition of the new agent rule",
     "request_schema_description": "Request object that includes the Agent rule to create"
   },
   "DeleteCSMThreatsAgentRule": {
-    "description": "Delete a specific Workload Protection agent rule.\n\nThe rule is removed from every policy that contains it. Datadog-managed rules cannot be deleted.\nThis action cannot be undone.",
+    "description": "Delete a specific Workload Protection agent rule.\n\nThe rule is removed from every policy that contains it. Datadog-managed rules cannot be deleted: the request\nreturns a `400` error.\nThis action cannot be undone.",
     "summary": "Delete a Workload Protection agent rule"
   },
   "GetCSMThreatsAgentRule": {
@@ -6710,27 +6710,27 @@
     "summary": "Get a Workload Protection agent rule"
   },
   "UpdateCSMThreatsAgentRule": {
-    "description": "Update a specific Workload Protection Agent rule.\nReturns the agent rule object when the request is successful.\n\nThe `expression` attribute is written in the Security Agent Expression Language (SECL).\nSee [Agent expressions](https://docs.datadoghq.com/security/workload_protection/agent_expressions/) for the syntax.\n\nTo add `kill` or `network_filter` actions, you need the `security_monitoring_cws_agent_rules_actions` permission.\nWithout it, a request that contains these actions returns a `403` error, even if the actions are disabled.",
+    "description": "Update a specific Workload Protection Agent rule.\nReturns the agent rule object when the request is successful.\n\nThe `expression` attribute is written in the Security Agent Expression Language (SECL).\nSee [Agent expressions](https://docs.datadoghq.com/security/workload_protection/agent_expressions/) for the syntax.\n\nTo add `kill` or `network_filter` actions, you need the `security_monitoring_cws_agent_rules_actions` permission.\nWithout it, a request that contains these actions returns a `403` error, even if the actions are disabled.\n\nThe request body `data.id` is required and must match the `agent_rule_id` path parameter, otherwise the request\nreturns a `400` error.\nThe `policy_id` attribute cannot be combined with `monitoring` or `disabled`.\nWhile a deployment impacting the rule's policies is ongoing, the request returns a `423` error.\nA `409` error means the policies were changed by another request at the same time; retry the request.",
     "summary": "Update a Workload Protection agent rule",
     "request_description": "New definition of the agent rule",
     "request_schema_description": "Request object that includes the Agent rule with the attributes to update"
   },
   "ListCSMThreatsAgentPolicies": {
-    "description": "Get the list of Workload Protection policies.",
+    "description": "Get the list of Workload Protection policies.\n\nSet `query` to only return the policies that match a search query.",
     "summary": "Get all Workload Protection policies"
   },
   "CreateCSMThreatsAgentPolicy": {
-    "description": "Create a new Workload Protection policy with the given parameters.",
+    "description": "Create a new Workload Protection policy with the given parameters.\n\nThe policy name must be unique: a name already used by another policy returns a `400` error.\nA `409` error means the policies were changed by another request at the same time; retry the request.",
     "summary": "Create a Workload Protection policy",
     "request_description": "The definition of the new Agent policy",
     "request_schema_description": "Request object that includes the Agent policy to create"
   },
   "DownloadCSMThreatsPolicy": {
-    "description": "The download endpoint generates a Workload Protection policy file from your currently active\nWorkload Protection agent rules, and downloads them as a `.policy` file. This file can then be deployed to\nyour agents to update the policy running in your environment.",
+    "description": "The download endpoint generates Workload Protection policy files from your currently active\nWorkload Protection agent rules, and downloads them as a ZIP archive of `.policy` files. These files can then be\ndeployed to\nyour agents to update the policy running in your environment.\n\nSet `policy_ids` to choose the policies to download.",
     "summary": "Download the Workload Protection policy"
   },
   "DeleteCSMThreatsAgentPolicy": {
-    "description": "Delete a specific Workload Protection policy.\n\nDatadog-managed policies cannot be deleted. This action cannot be undone.",
+    "description": "Delete a specific Workload Protection policy.\n\nDatadog-managed policies cannot be deleted: the request returns a `400` error. This action cannot be undone.\nWhile a deployment impacting the policy is ongoing, the request returns a `423` error.",
     "summary": "Delete a Workload Protection policy"
   },
   "GetCSMThreatsAgentPolicy": {
@@ -6738,7 +6738,7 @@
     "summary": "Get a Workload Protection policy"
   },
   "UpdateCSMThreatsAgentPolicy": {
-    "description": "Update a specific Workload Protection policy.\nReturns the policy object when the request is successful.",
+    "description": "Update a specific Workload Protection policy.\nReturns the policy object when the request is successful.\n\nDatadog-managed policies cannot be updated: the request returns a `400` error.\nThe policy name must be unique: a name already used by another policy returns a `400` error.\nUse `rules` to change the status of rules in the policy. Making a rule `blocking` without the\n`security_monitoring_cws_agent_rules_actions` permission returns a `403` error.\nWhile a deployment impacting the policy is ongoing, the request returns a `423` error.\nA `409` error means the policies were changed by another request at the same time; retry the request.",
     "summary": "Update a Workload Protection policy",
     "request_description": "New definition of the Agent policy",
     "request_schema_description": "Request object that includes the Agent policy with the attributes to update"
