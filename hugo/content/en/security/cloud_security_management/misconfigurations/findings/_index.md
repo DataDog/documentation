@@ -28,6 +28,30 @@ In addition to reviewing and responding to misconfigurations, you can set notifi
 
 A misconfiguration is the primary primitive for a rule evaluation against a resource. Every time a resource is evaluated against a rule, a misconfiguration is generated with a **Pass** or **Fail** status. Resources are evaluated in increments between 15 minutes and four hours (depending on type). Datadog generates new misconfigurations as soon as a scan is completed, and stores a complete history of all misconfigurations for the past 15 months so they are available in case of an investigation or audit.
 
+### Misconfiguration lifecycle
+
+Datadog evaluates each resource against each rule on a regular schedule. Each evaluation returns `pass`, `fail`, or `skip`. The status of the misconfiguration follows the latest result:
+
+| Scenario | Status |
+|---|---|
+| The evaluation returns `fail`. | **Open** |
+| The evaluation returns `pass`, for the first time or after a `fail`. | **Auto-closed** |
+| The evaluation returns `fail` after the misconfiguration was auto-closed. | **Open** (reopened) |
+| The misconfiguration is muted. | **Muted** until the mute expires, whatever the evaluation result. |
+
+A misconfiguration expires when Datadog stops producing new evaluations for it. This happens when the resource is deleted, the rule is disabled or deleted, or the rule returns `skip` for the resource. Every new `pass` or `fail` evaluation moves the expiration date forward, so misconfigurations for resources that are still evaluated do not expire. An expired misconfiguration is removed from the [Misconfigurations Findings page][1]. It is not auto-closed.
+
+The evaluation schedule and the time before expiration depend on the rule type:
+
+| Rule type | When the rule is evaluated | When the misconfiguration expires |
+|---|---|---|
+| Rule that evaluates a single resource type | When the resource changes, and every two hours | Eight hours after the last evaluation |
+| Rule that evaluates related resource types | Every 30 minutes | Four hours after the last evaluation |
+
+Removal can take up to 15 more minutes after the expiration date.
+
+**Note**: If you update a custom rule to return `skip` for some resources, the existing misconfigurations for those resources stay on the Findings page until they expire.
+
 ## Explore your cloud misconfigurations
 
 Misconfigurations are displayed on the [Misconfigurations Findings page][1].
