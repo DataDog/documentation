@@ -139,7 +139,7 @@ If you have a specific compliance questions or need help, contact Datadog [suppo
 [13]: /agent/
 [14]: /agent/logs/advanced_log_collection/?tab=configurationfile#scrub-sensitive-data-from-your-logs
 [15]: /agent/guide/autodiscovery-management/?tab=containerizedagent
-[16]: /serverless/forwarder#log-forwarding-optional
+[16]: /serverless/forwarder#log-scrubbing
 [17]: https://app.datadoghq.com/logs/pipelines/data-access
 [18]: /account_management/rbac/permissions/?tab=ui#logs_read_data
 [19]: /logs/archives/?tab=awss3#format-of-the-archives
