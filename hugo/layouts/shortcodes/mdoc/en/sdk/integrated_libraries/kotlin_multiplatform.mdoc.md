@@ -44,9 +44,9 @@ val ktorClient = HttpClient {
 
 ## Compose Multiplatform
 
-If you use Compose Multiplatform, you can track navigation destinations as RUM views on Android and iOS from your common code. Datadog provides one integration for the [Navigation library][2] and one for [Navigation 3][3]. These integrations require Datadog Kotlin Multiplatform SDK version 1.10.0 or later.
+If you use Compose Multiplatform, you can track navigation destinations as RUM views, and taps, scrolls, and swipes as RUM actions, on Android and iOS from your common code. Datadog provides integrations for the [Navigation library][2] and [Navigation 3][3], and an action tracking integration described in the [Action tracking](#action-tracking) section. These integrations require Datadog Kotlin Multiplatform SDK version 1.10.0 or later.
 
-On iOS, Compose Multiplatform renders all screens on a single canvas, so the SDK can't track them automatically.
+On iOS, Compose Multiplatform renders all screens on a single canvas, so the SDK can't track their views and actions automatically.
 
 **Note**: These integrations are not supported on tvOS.
 
@@ -180,9 +180,100 @@ internal actual fun platformSpecificSetup(
 }
 ```
 
-### Verify the setup
+### Verify navigation tracking
 
 To verify the integration, navigate between a few screens in your app on Android and iOS, then open the [RUM Explorer][4] and check that a view appears for each destination with the expected name.
+
+### Action tracking
+
+**Note**: The action tracking APIs are experimental and may change in future versions. To use them, opt in with `@OptIn(ExperimentalRumApi::class)`.
+
+1. [Install the Datadog Kotlin Multiplatform SDK and enable RUM][1].
+2. Add a common dependency to `dd-sdk-kotlin-multiplatform-compose-action`. To track scrolls and swipes, your module also needs its own dependency on Compose foundation, because the integration doesn't expose it:
+
+```kotlin
+kotlin {
+    // ...
+    sourceSets {
+        // ...
+        commonMain.dependencies {
+            implementation("com.datadoghq:dd-sdk-kotlin-multiplatform-compose-action:x.x.x")
+            // Only needed to track scrolls and swipes
+            implementation("org.jetbrains.compose.foundation:foundation:x.x.x")
+        }
+    }
+}
+```
+
+3. Track taps, scrolls, and swipes in your composables. See the [Track taps](#track-taps) and [Track scrolls and swipes](#track-scrolls-and-swipes) sections.
+
+#### Track taps
+
+Wrap the click handler of a component with `trackClick`. Each tap is reported as a RUM action of type `tap`, named after the target name, with the custom attributes you pass:
+
+```kotlin
+Button(onClick = trackClick("Save") { save() }) {
+    Text("Save")
+}
+
+Switch(
+    checked = checked,
+    onCheckedChange = trackClick("Dark mode", mapOf("checked" to checked)) { isChecked ->
+        checked = isChecked
+    }
+)
+```
+
+`trackClick` also wraps click handlers that take parameters, such as `onCheckedChange`. Name the parameters of these lambdas: a lambda that uses the implicit `it` parameter doesn't compile.
+
+#### Track scrolls and swipes
+
+Call `TrackInteractionEffect` with the `InteractionSource` of the component. For a scrollable component, pass its state with `InteractionType.Scroll`:
+
+```kotlin
+@Composable
+fun ItemList(items: List<Item>) {
+    val listState = rememberLazyListState()
+    TrackInteractionEffect(
+        targetName = "Items list",
+        interactionSource = listState.interactionSource,
+        interactionType = InteractionType.Scroll(listState, Orientation.Vertical),
+        attributes = mapOf("items.count" to items.size)
+    )
+
+    LazyColumn(state = listState) {
+        // ...
+    }
+}
+```
+
+For a component that uses `Modifier.anchoredDraggable`, pass its state with `InteractionType.Swipe`, and pass the same `MutableInteractionSource` to the effect and to the modifier:
+
+```kotlin
+// anchoredDraggableState is the AnchoredDraggableState of your component
+val interactionSource = remember { MutableInteractionSource() }
+TrackInteractionEffect(
+    targetName = "Item card",
+    interactionSource = interactionSource,
+    interactionType = InteractionType.Swipe(anchoredDraggableState, Orientation.Horizontal)
+)
+
+Box(
+    Modifier.anchoredDraggable(
+        state = anchoredDraggableState,
+        orientation = Orientation.Horizontal,
+        interactionSource = interactionSource
+    )
+)
+```
+
+A RUM action of type `scroll` or `swipe` starts when a drag starts, and stops when the drag ends or when the component leaves the composition. The action includes the gesture direction in `action.gesture.direction`. For a swipe, it also includes the anchor the drag started from in `action.gesture.from_state` and the anchor closest to the drag's end in `action.gesture.to_state`.
+
+The direction takes the layout direction into account, including right-to-left layouts. Set the `reverseDirection` parameter of `InteractionType.Scroll` or `InteractionType.Swipe` to `true` only if the content moves in the opposite direction to the gesture.
+
+#### Verify action tracking
+
+To verify the integration, tap, scroll, and swipe the tracked components in your app on Android and iOS, then open the [RUM Explorer][4] and check that an action appears for each interaction with the expected name.
 
 [1]: /real_user_monitoring/application_monitoring/kotlin_multiplatform/
 [2]: https://kotlinlang.org/docs/multiplatform/compose-navigation-routing.html
