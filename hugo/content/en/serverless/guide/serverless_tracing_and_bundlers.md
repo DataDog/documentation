@@ -195,7 +195,7 @@ The `NodeJsFunction` construct in the AWS CDK uses esbuild. The default configur
         'graphql/language/visitor',
         'graphql/language/printer',
         'graphql/utilities',
-        '@aws-sdk/client-sqs'
+        '@aws-sdk/client-sqs',
 
         // if you are using the package, instead of the layer
         'datadog-lambda-js'
