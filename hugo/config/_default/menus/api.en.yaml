@@ -4885,6 +4885,19 @@ menu:
           - GetSignalNotificationRules
         unstable: []
         order: 8
+    - name: List muted indicators
+      url: /api/latest/security-monitoring/list-muted-indicators/
+      identifier: security-monitoring-list-muted-indicators
+      parent: security-monitoring
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListMutedIndicators
+        unstable:
+          - v2
+        order: 213
     - name: Create or update an indicator triage state
       url: /api/latest/security-monitoring/create-or-update-an-indicator-triage-state/
       identifier: security-monitoring-create-or-update-an-indicator-triage-state

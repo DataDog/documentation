@@ -110172,6 +110172,161 @@ components:
         - meta
         - links
       type: object
+    MutedIndicatorAttributes:
+      description: Attributes of a muted indicator.
+      properties:
+        author:
+          description: The user who muted the indicator. Null for globally muted indicators.
+          example:
+          nullable: true
+          type: string
+        indicator:
+          description: The indicator value.
+          example: example.com
+          type: string
+        indicator_type:
+          description: The indicator type, such as `ip_address`, `domain`, or `sha256`.
+          example: domain
+          type: string
+        muted_at:
+          description: When the organization muted the indicator. Null for globally muted indicators.
+          example:
+          nullable: true
+          type: string
+        reason:
+          description: Why the indicator is muted.
+          example: Popular domain
+          nullable: true
+          type: string
+        scope:
+          $ref: "#/components/schemas/MutedIndicatorScope"
+        source:
+          description: The known-good source for globally muted indicators. Null for indicators muted only by the organization.
+          example: cisco_umbrella
+          nullable: true
+          type: string
+      required:
+        - indicator
+        - indicator_type
+        - source
+        - reason
+        - author
+        - muted_at
+        - scope
+      type: object
+    MutedIndicatorData:
+      description: A muted indicator.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/MutedIndicatorAttributes"
+        id:
+          description: Identifier of the muted indicator, formatted as `<indicator_type>:<indicator>`.
+          example: "domain:example.com"
+          type: string
+        type:
+          $ref: "#/components/schemas/MutedIndicatorType"
+      required:
+        - id
+        - type
+        - attributes
+      type: object
+    MutedIndicatorScope:
+      description: |-
+        Where the indicator is muted: `global` for the Datadog known-good list, `org` for
+        indicators muted by the organization, or `all` when both apply. To filter for `all`
+        rows, query `scope:global AND scope:org`.
+      enum: [all, global, org]
+      example: global
+      type: string
+      x-enum-varnames:
+        - ALL
+        - GLOBAL
+        - ORG
+    MutedIndicatorSortField:
+      description: Field to sort muted indicators by.
+      enum: [indicator, indicator_type, source, reason]
+      type: string
+      x-enum-varnames:
+        - INDICATOR
+        - INDICATOR_TYPE
+        - SOURCE
+        - REASON
+    MutedIndicatorSortOrder:
+      default: asc
+      description: Sort direction for muted indicators.
+      enum: [asc, desc]
+      type: string
+      x-enum-varnames:
+        - ASC
+        - DESC
+    MutedIndicatorType:
+      default: muted-indicator
+      description: Muted indicator resource type.
+      enum: [muted-indicator]
+      example: muted-indicator
+      type: string
+      x-enum-varnames:
+        - MUTED_INDICATOR
+    MutedIndicatorsListData:
+      description: List of muted indicators.
+      items:
+        $ref: "#/components/schemas/MutedIndicatorData"
+      type: array
+    MutedIndicatorsListMeta:
+      description: Pagination metadata for the muted indicators list.
+      properties:
+        has_more:
+          description: Whether more results are available after this page.
+          example: false
+          type: boolean
+        total:
+          description: Number of indicators matching the query.
+          example: 1
+          format: int64
+          type: integer
+        totals:
+          $ref: "#/components/schemas/MutedIndicatorsTotals"
+      required:
+        - total
+        - totals
+        - has_more
+      type: object
+    MutedIndicatorsListResponse:
+      description: Response for the list muted indicators endpoint.
+      properties:
+        data:
+          $ref: "#/components/schemas/MutedIndicatorsListData"
+        meta:
+          $ref: "#/components/schemas/MutedIndicatorsListMeta"
+      required:
+        - data
+        - meta
+      type: object
+    MutedIndicatorsTotals:
+      description: |-
+        Number of muted indicators matching the query, broken down by scope. An indicator muted both
+        globally and by the organization counts toward `all`, `global`, and `org`.
+      properties:
+        all:
+          description: Number of matching indicators, regardless of scope.
+          example: 1
+          format: int64
+          type: integer
+        global:
+          description: Number of matching indicators on the global known-good list.
+          example: 1
+          format: int64
+          type: integer
+        org:
+          description: Number of matching indicators muted by the organization.
+          example: 0
+          format: int64
+          type: integer
+      required:
+        - all
+        - global
+        - org
+      type: object
     NDKSourcemapAttributes:
       description: Attributes of an Android NDK symbol file.
       properties:
@@ -300578,6 +300733,104 @@ paths:
       x-unstable: |-
         **Note**: This endpoint is in beta and may be subject to changes.
         Please check the documentation regularly for updates.
+  /api/v2/security/siem/muted-indicators:
+    get:
+      description: |-
+        Get the known-good indicators that are muted for the organization, combining
+        the global known-good list maintained by Datadog with indicators muted by the
+        organization. Each indicator appears once.
+      operationId: ListMutedIndicators
+      parameters:
+        - description: Number of results per page. Values outside 1 to 500 fall back to the default.
+          in: query
+          name: limit
+          required: false
+          schema:
+            default: 25
+            format: int32
+            maximum: 500
+            type: integer
+        - description: Pagination offset.
+          in: query
+          name: offset
+          required: false
+          schema:
+            default: 0
+            format: int32
+            maximum: 2147483647
+            type: integer
+        - description: |-
+            Search query supporting the facets `indicator`, `indicator_type`, `source`, `reason`, and `scope`
+            (`global` or `org`), with wildcards. Bare terms match against the indicator. `scope:all` is not a
+            valid filter and matches nothing; use `scope:global AND scope:org` for indicators muted both
+            globally and by the organization.
+          example: "indicator_type:domain AND scope:org"
+          in: query
+          name: query
+          required: false
+          schema:
+            type: string
+        - description: Field to sort by. When omitted, results are ordered by global popularity rank, then indicator.
+          in: query
+          name: sort
+          required: false
+          schema:
+            $ref: "#/components/schemas/MutedIndicatorSortField"
+        - description: Sort direction.
+          in: query
+          name: order
+          required: false
+          schema:
+            $ref: "#/components/schemas/MutedIndicatorSortOrder"
+      responses:
+        "200":
+          content:
+            "application/json":
+              examples:
+                default:
+                  value:
+                    data:
+                      - attributes:
+                          author:
+                          indicator: example.com
+                          indicator_type: domain
+                          muted_at:
+                          reason: Popular domain
+                          scope: global
+                          source: cisco_umbrella
+                        id: "domain:example.com"
+                        type: muted-indicator
+                    meta:
+                      has_more: false
+                      total: 1
+                      totals:
+                        all: 1
+                        global: 1
+                        org: 0
+              schema:
+                $ref: "#/components/schemas/MutedIndicatorsListResponse"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "403":
+          $ref: "#/components/responses/NotAuthorizedResponse"
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - security_monitoring_signals_read
+      summary: List muted indicators
+      tags: ["Security Monitoring"]
+      x-menu-order: 213
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
   /api/v2/security/signals/notification_rules:
     get:
       description: |-
