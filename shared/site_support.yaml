@@ -576,5 +576,3 @@ site_support_ids:
       - /integrations/wiz/**
   work_management_ai_site_support:
     regions: [gov, gov2]
-  workload_security_active_protection:
-    regions: [gov, gov2]

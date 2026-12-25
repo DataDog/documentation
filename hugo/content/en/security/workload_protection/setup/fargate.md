@@ -17,6 +17,10 @@ Use the following instructions to enable Workload Protection.
 - Access to AWS Management Console
 - AWS Fargate ECS or EKS workloads
 
+{{< site-region region="gov,gov2" >}}
+<div class="alert alert-info"><strong>{{< region-param key="dd_site_name" >}} Remote Configuration requirements:</strong> Remote Configuration is not enabled by default on US1-FED and US2-FED. Enable it in <a href="https://app.datadoghq.com/organization-settings/remote-config">Organization Settings &gt; Remote Configuration</a>. Agents reporting to US1-FED or US2-FED, or running in FIPS mode, must explicitly set <code>remote_configuration.enabled: true</code> in <code>datadog.yaml</code> (or set <code>DD_REMOTE_CONFIGURATION_ENABLED=true</code>). Without Remote Configuration, managed default-rule updates, custom rules pushed over Remote Configuration, Active Protection, and signal remediation do not work.</div>
+{{< /site-region >}}
+
 ## Images
 
 On AWS Fargate, Workload Protection cannot use eBPF because Fargate does not provide access to the host kernel. The Datadog Agent alone cannot trace your application containers in this environment. In addition to the Agent, we use the `cws-instrumentation` image to instrument your workload with ptrace and collect runtime security events.

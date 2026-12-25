@@ -15,6 +15,14 @@ The {{< ui >}}What Happened{{< /ui >}} section gives you a summary of the curren
 - {{< ui >}}Detection rule{{< /ui >}}: The backend detection rule that generated the signal, including its name, severity, and rule expression.
 - {{< ui >}}Agent rule{{< /ui >}}: The Agent rule that matched the underlying runtime activity, including the rule name, event name, and deployment policies.
 
+### AI signal summary
+
+{{< site-region region="gov,gov2" >}}
+<div class="alert alert-danger">AI signal summary is not supported for your selected <a href="/getting_started/site">Datadog site</a> ({{< region-param key="dd_site_name" >}}).</div>
+{{< /site-region >}}
+
+When AI features are available for your organization, the {{< ui >}}What Happened{{< /ui >}} section can display an AI-generated summary of the signal.
+
 ## Investigation graph
 
 The {{< ui >}}Investigation{{< /ui >}} tab displays an interactive graph that maps processes, resources, and runtime events involved in the signal. The investigation graph helps you see how an attack unfolded step by step.
@@ -39,6 +47,10 @@ Workload Protection supports built-in Execution Context layers for common runtim
 - **Malware IOC**: Groups events that match the same malware indicator from [threat intelligence][5], such as a file hash or domain.
 
 ### Blast radius
+
+{{< site-region region="gov,gov2" >}}
+<div class="alert alert-danger">Blast radius on the investigation graph is not supported for your selected <a href="/getting_started/site">Datadog site</a> ({{< region-param key="dd_site_name" >}}).</div>
+{{< /site-region >}}
 
 Use {{< ui >}}Blast radius{{< /ui >}} on the investigation graph to assess the potential impact of the detected threat. The blast radius view highlights the resources, services, and dependencies that could be affected if the compromise spreads beyond the initial detection point.
 
@@ -80,9 +92,19 @@ To check whether a signal's severity was adjusted, look for an arrow next to its
 
 To adjust signal severity based on the criticality of the affected asset, see [Dynamic Severity][6].
 
+## Bits Security Analyst
+
+{{< site-region region="gov,gov2" >}}
+<div class="alert alert-danger">Bits Security Analyst on Workload Protection signals is not supported for your selected <a href="/getting_started/site">Datadog site</a> ({{< region-param key="dd_site_name" >}}).</div>
+{{< /site-region >}}
+
+[Bits Security Analyst][7] autonomously investigates Workload Protection security signals, gathers context, and recommends next steps for triage and remediation. To enable Bits Security Analyst and configure which rules and severities it investigates, see [Set up Bits Security Analyst][8].
+
 [1]: https://app.datadoghq.com/security/workload-protection/signals
 [2]: /security/workload_protection/detect_and_monitor/agent_rules/variables_and_actions
 [3]: /dashboards/
 [4]: /api/latest/security-monitoring/
 [5]: /security/workload_protection/detect_and_monitor/threat_intelligence
 [6]: /security/cloud_siem/detect_and_monitor/dynamic_severity/
+[7]: /bits_ai/bits_security_analyst/
+[8]: /bits_ai/bits_security_analyst/configure/
