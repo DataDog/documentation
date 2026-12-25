@@ -35,6 +35,8 @@ Before you create the stack, set the <code>DatadogSite</code> parameter to {{< r
 
 The policies created are named with a `datadog-aws-integration-iam-permissions-` prefix, followed by a unique hash to avoid colliding with any existing policies you have configured. You can view the CloudFormation template in Datadog's public [cloudformation-template repository][14].
 
+If you use [resource collection][33], check for remaining permissions after the stack completes. On the **Resource Collection** tab for your AWS account, click **Configure Now**. If **Configure additional permissions** lists any permissions, add them to your Datadog integration IAM role in a separate policy. Don't add them to the policies that the stack created, because running the stack again deletes and recreates those policies.
+
 <div class="alert alert-danger">
 Clicking <strong>Resolve All AWS Permissions Issues</strong>:<br>
   - Does not fix broken authentication issues with the role (where the role name, external ID, or trust policy configuration does not let Datadog authenticate with your AWS account)<br>
@@ -231,3 +233,4 @@ By default, host-level tags remain permanently attached to AWS hosts. If you wan
 [30]: https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_boundaries.html
 [31]: /containers/datadog_operator/datadog_agent_profiles
 [32]: /containers/datadog_operator/providers
+[33]: /integrations/amazon_web_services/#resource-collection
