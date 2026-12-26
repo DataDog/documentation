@@ -1830,6 +1830,22 @@
     "description": "Returns rule evaluations whose gate evaluation started in a maximum 30-day window (the default is the previous 24 hours).\nFilter by gate, rule, gate evaluation, or rule evaluation ID; omit IDs for cross-evaluation searches.\nResults are ordered by start time, newest first.\nIn-progress state is near-real-time and mutable. Finished state is eventually consistent.\nGate-level and rule-level dry-run states are independent.\nPagination is deterministic but not snapshot isolated; clients should deduplicate by rule evaluation ID.",
     "summary": "List deployment gate rule evaluations"
   },
+  "ListDeploymentGateEvaluationFeedback": {
+    "description": "Returns all feedback records (both gate-level and per-rule) submitted for a specific deployment gate evaluation.\nEach record includes `is_own`, which indicates whether the authenticated user authored that feedback.",
+    "summary": "List deployment gate evaluation feedback"
+  },
+  "CreateDeploymentGateEvaluationFeedback": {
+    "description": "Submit feedback (a verdict and an optional comment) on a finished deployment gate evaluation or one of its rule evaluations.\nOmit `rule_evaluation_id` for gate-level feedback. For per-rule feedback, provide the UUID of a rule evaluation that belongs to `{id}`.\n\nFeedback can be submitted only on passed or failed evaluations that are still within retention. Expired or missing evaluations return `404 Not Found`.\n\nEach user may submit at most one feedback record per target (gate evaluation or rule evaluation). If feedback already exists for that target, the endpoint returns `409 Conflict`. Use the feedback UUID in `errors[0].meta.existing_id` to update the existing record instead.",
+    "summary": "Create deployment gate evaluation feedback",
+    "request_description": "",
+    "request_schema_description": "Request payload for creating deployment gate evaluation feedback."
+  },
+  "UpdateDeploymentGateEvaluationFeedback": {
+    "description": "Update an existing deployment gate evaluation feedback record authored by the authenticated user.\nProvide at least one of `verdict` (or legacy `feedback`) or `comment`.\nOmitting `comment` (or passing `null`) preserves the existing comment; passing an empty string clears it.\nReturns `403 Forbidden` if the feedback was authored by a different user.",
+    "summary": "Update deployment gate evaluation feedback",
+    "request_description": "",
+    "request_schema_description": "Request payload for updating deployment gate evaluation feedback."
+  },
   "GetDeploymentGateRules": {
     "description": "Endpoint to get rules for a deployment gate.",
     "summary": "Get rules for a deployment gate"
@@ -1867,6 +1883,10 @@
     "summary": "Update deployment gate",
     "request_description": "",
     "request_schema_description": "Parameters for updating a deployment gate."
+  },
+  "ListDeploymentGateFeedback": {
+    "description": "Returns a cursor-paginated list of feedback records across evaluations for a configured deployment gate.\nUse `page[cursor]` and `page[size]` query parameters to paginate through results.",
+    "summary": "List deployment gate feedback"
   },
   "TriggerDeploymentGatesEvaluation": {
     "description": "Triggers an asynchronous deployment gate evaluation for the given service and environment.\nReturns an evaluation ID that can be used to poll for the result via the\n`GET /api/v2/deployments/gates/evaluation/{id}` endpoint.\n\nWhen the `configuration` attribute is provided, rules are evaluated inline from that configuration\nand no pre-configured gate is required. When `configuration` is omitted, rules are resolved from the\ngate pre-configured for the given service and environment through the Datadog UI, API, or Terraform.",

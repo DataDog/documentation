@@ -36347,6 +36347,74 @@ components:
       required:
         - status
       type: object
+    CreateDeploymentGateEvaluationFeedbackAttributes:
+      description: Attributes for creating feedback on a deployment gate evaluation or one of its rule evaluations.
+      oneOf:
+        - $ref: "#/components/schemas/CreateDeploymentGateEvaluationFeedbackWithVerdictAttributes"
+        - $ref: "#/components/schemas/CreateDeploymentGateEvaluationFeedbackWithLegacyAttributes"
+    CreateDeploymentGateEvaluationFeedbackData:
+      description: JSON:API data payload for creating deployment gate evaluation feedback.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/CreateDeploymentGateEvaluationFeedbackAttributes"
+        id:
+          description: Optional client-supplied JSON:API resource identifier. Ignored by the server; a new UUID is generated for the created feedback record.
+          example: 9f3c7e12-4a8b-4d6e-91c2-3b5a7d9e0f12
+          type: string
+        type:
+          $ref: "#/components/schemas/DeploymentGateEvaluationFeedbackRequestDataType"
+      required: [type, attributes]
+      type: object
+    CreateDeploymentGateEvaluationFeedbackRequest:
+      description: Request payload for creating deployment gate evaluation feedback.
+      properties:
+        data:
+          $ref: "#/components/schemas/CreateDeploymentGateEvaluationFeedbackData"
+      required: [data]
+      type: object
+    CreateDeploymentGateEvaluationFeedbackWithLegacyAttributes:
+      additionalProperties: false
+      description: Attributes for using the legacy `feedback` field to create feedback on a deployment gate evaluation or one of its rule evaluations.
+      properties:
+        comment:
+          description: |-
+            Optional free-text explanation for the verdict. The comment must be 2000 characters or fewer and must not contain NUL characters.
+          example: Monitor fired due to a planned load test rather than a deployment regression.
+          maxLength: 2000
+          type: string
+        feedback:
+          $ref: "#/components/schemas/DeploymentGateFeedbackLegacyValue"
+        notification_kind:
+          $ref: "#/components/schemas/DeploymentGateFeedbackNotificationKind"
+        rule_evaluation_id:
+          description: Rule evaluation UUID belonging to the gate evaluation. Omit for gate-level feedback.
+          example: 2c9c8b63-6a3f-4c66-8e3b-7d8a0f9b2e02
+          format: uuid
+          type: string
+      required:
+        - feedback
+      type: object
+    CreateDeploymentGateEvaluationFeedbackWithVerdictAttributes:
+      description: Attributes for using `verdict` to create feedback on a deployment gate evaluation or one of its rule evaluations.
+      properties:
+        comment:
+          description: |-
+            Optional free-text explanation for the verdict. The comment must be 2000 characters or fewer and must not contain NUL characters.
+          example: Monitor fired due to a planned load test rather than a deployment regression.
+          maxLength: 2000
+          type: string
+        notification_kind:
+          $ref: "#/components/schemas/DeploymentGateFeedbackNotificationKind"
+        rule_evaluation_id:
+          description: Rule evaluation UUID belonging to the gate evaluation. Omit for gate-level feedback.
+          example: 2c9c8b63-6a3f-4c66-8e3b-7d8a0f9b2e02
+          format: uuid
+          type: string
+        verdict:
+          $ref: "#/components/schemas/DeploymentGateFeedbackVerdict"
+      required:
+        - verdict
+      type: object
     CreateDeploymentGateParams:
       description: Parameters for creating a deployment gate.
       properties:
@@ -47578,6 +47646,22 @@ components:
       example: deployment_gate_evaluation
       type: string
       x-enum-varnames: [DEPLOYMENT_GATE_EVALUATION]
+    DeploymentGateEvaluationFeedbackListResponse:
+      description: Response containing all feedback records for a deployment gate evaluation.
+      properties:
+        data:
+          items:
+            $ref: "#/components/schemas/DeploymentGateFeedbackData"
+          type: array
+      required: [data]
+      type: object
+    DeploymentGateEvaluationFeedbackRequestDataType:
+      default: gate_evaluation_feedback
+      description: JSON:API type for creating deployment gate evaluation feedback.
+      enum: [gate_evaluation_feedback]
+      example: gate_evaluation_feedback
+      type: string
+      x-enum-varnames: [GATE_EVALUATION_FEEDBACK]
     DeploymentGateEvaluationListMeta:
       description: Pagination metadata.
       properties:
@@ -47611,6 +47695,210 @@ components:
           $ref: "#/components/schemas/DeploymentGateEvaluationListMeta"
       required: [data, meta]
       type: object
+    DeploymentGateFeedbackAttributes:
+      description: Attributes of a deployment gate evaluation feedback record.
+      properties:
+        classification:
+          description: |-
+            Derived classification from the outcome and verdict (`true_positive`, `false_positive`, `true_negative`,
+            or `false_negative`). Empty on legacy records without an outcome snapshot.
+          example: false_positive
+          type: string
+        comment:
+          description: Free-text comment provided with the feedback. Empty when no comment was supplied.
+          example: Monitor fired due to a planned load test rather than a deployment regression.
+          type: string
+        dry_run:
+          description: Whether the evaluated gate or rule was running in dry-run mode.
+          example: false
+          type: boolean
+        env:
+          description: Environment evaluated by the deployment gate.
+          example: prod
+          type: string
+        gate_evaluation_id:
+          description: Gate evaluation UUID that this feedback targets.
+          example: 7853af70-e6bf-49d8-a6cc-1b9b50ef0537
+          format: uuid
+          type: string
+        gate_id:
+          description: Configured deployment gate UUID. Null for just-in-time evaluations.
+          example: 1b8b7a52-5f2e-4b55-9d2a-6c7f9e8a1d01
+          format: uuid
+          nullable: true
+          type: string
+        is_own:
+          description: |-
+            Whether the feedback was submitted by the authenticated user. Only the author can edit their feedback.
+          example: true
+          type: boolean
+        notification_kind:
+          $ref: "#/components/schemas/DeploymentGateFeedbackNotificationKind"
+        outcome_status:
+          description: |-
+            Recorded evaluation outcome at the time of feedback (`pass` or `fail`, or empty on legacy records without
+            an outcome snapshot).
+          example: fail
+          type: string
+        responded_at:
+          description: Timestamp when the feedback was created.
+          example: "2026-09-14T08:20:00Z"
+          format: date-time
+          type: string
+        responder_uuid:
+          description: UUID of the Datadog user who submitted the feedback.
+          example: 9b7f6ba1-4d3b-4e0b-9c1a-1234567890ab
+          format: uuid
+          type: string
+        rule_evaluation_id:
+          description: Rule evaluation UUID for per-rule feedback. Null for gate-level feedback.
+          example: 2c9c8b63-6a3f-4c66-8e3b-7d8a0f9b2e02
+          format: uuid
+          nullable: true
+          type: string
+        rule_id:
+          description: Configured deployment rule UUID. Null for gate-level feedback or just-in-time rule evaluations.
+          example: 3d0d9c74-7b40-4d77-9f4c-8e9b1a0c3f03
+          format: uuid
+          nullable: true
+          type: string
+        rule_type:
+          description: |-
+            Rule type for per-rule feedback (for example, `monitor`, `faulty_deployment_detection`, or
+            `bits_deployment_analysis`). Empty for gate-level feedback.
+          example: monitor
+          type: string
+        service:
+          description: Service evaluated by the deployment gate.
+          example: checkout
+          type: string
+        updated_at:
+          description: Timestamp when the feedback was last updated. Null if never updated.
+          example: "2026-09-14T08:25:00Z"
+          format: date-time
+          nullable: true
+          type: string
+        verdict:
+          $ref: "#/components/schemas/DeploymentGateFeedbackVerdict"
+        version:
+          description: Evaluated deployment version. Empty when no version was provided.
+          example: "2026.09.14.1"
+          type: string
+      required:
+        - gate_evaluation_id
+        - gate_id
+        - rule_evaluation_id
+        - rule_id
+        - rule_type
+        - outcome_status
+        - dry_run
+        - service
+        - env
+        - version
+        - verdict
+        - classification
+        - comment
+        - notification_kind
+        - responder_uuid
+        - is_own
+        - responded_at
+        - updated_at
+      type: object
+    DeploymentGateFeedbackData:
+      description: JSON:API deployment gate evaluation feedback resource.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/DeploymentGateFeedbackAttributes"
+        id:
+          description: Deployment gate feedback UUID.
+          example: 4e1eac85-8c51-4e88-a05d-9fac2b1d4a04
+          format: uuid
+          type: string
+        type:
+          $ref: "#/components/schemas/DeploymentGateFeedbackDataType"
+      required: [id, type, attributes]
+      type: object
+    DeploymentGateFeedbackDataType:
+      default: deployment_gate_feedback
+      description: JSON:API type for deployment gate evaluation feedback.
+      enum: [deployment_gate_feedback]
+      example: deployment_gate_feedback
+      type: string
+      x-enum-varnames: [DEPLOYMENT_GATE_FEEDBACK]
+    DeploymentGateFeedbackLegacyValue:
+      description: |-
+        Legacy feedback alias accepted when `verdict` is omitted.
+        - `accurate`: Maps to `correct`.
+        - `false_positive`: Maps to `incorrect`.
+      enum: [accurate, false_positive]
+      example: false_positive
+      type: string
+      x-enum-varnames: [ACCURATE, FALSE_POSITIVE]
+    DeploymentGateFeedbackListMeta:
+      description: Pagination metadata for deployment gate feedback.
+      properties:
+        page:
+          $ref: "#/components/schemas/DeploymentGateFeedbackPage"
+      required: [page]
+      type: object
+    DeploymentGateFeedbackListResponse:
+      description: Paginated deployment gate feedback response.
+      properties:
+        data:
+          items:
+            $ref: "#/components/schemas/DeploymentGateFeedbackData"
+          type: array
+        meta:
+          $ref: "#/components/schemas/DeploymentGateFeedbackListMeta"
+      required: [data, meta]
+      type: object
+    DeploymentGateFeedbackNotificationKind:
+      description: |-
+        Notification context associated with the feedback.
+        - `blocking`: A blocking gate evaluation failure.
+        - `dry_run`: A gate evaluated in dry-run mode.
+        - `shadow`: A shadow rule evaluation.
+        - `dry_run_rule_failure`: A dry-run rule failure on an evaluation where the gate itself did not fail.
+      enum: [blocking, dry_run, shadow, dry_run_rule_failure]
+      example: blocking
+      type: string
+      x-enum-varnames: [BLOCKING, DRY_RUN, SHADOW, DRY_RUN_RULE_FAILURE]
+    DeploymentGateFeedbackPage:
+      description: Cursor pagination information for deployment gate feedback.
+      properties:
+        cursor:
+          description: Cursor used for the current page. Empty string on the first page.
+          example: ""
+          type: string
+        next_cursor:
+          description: Opaque cursor for the next page. Absent on the final page.
+          example: MTc4OTM3MjgwMFx4MDA0ZTFlYWM4NS04YzUxLTRlODgtYTA1ZC05ZmFjMmIxZDRhMDQ=
+          type: string
+        size:
+          description: Requested maximum number of feedback records in this page.
+          example: 50
+          format: int64
+          maximum: 200
+          minimum: 1
+          type: integer
+      required: [cursor, size]
+      type: object
+    DeploymentGateFeedbackResponse:
+      description: Response containing a single deployment gate evaluation feedback record.
+      properties:
+        data:
+          $ref: "#/components/schemas/DeploymentGateFeedbackData"
+      required: [data]
+      type: object
+    DeploymentGateFeedbackVerdict:
+      description: |-
+        User verdict on whether the gate or rule evaluation outcome was correct.
+        - `correct`: The evaluation outcome was accurate.
+        - `incorrect`: The evaluation outcome was wrong (for example, a false positive or false negative).
+      enum: [correct, incorrect]
+      example: incorrect
+      type: string
+      x-enum-varnames: [CORRECT, INCORRECT]
     DeploymentGateResponse:
       description: Response for a deployment gate.
       properties:
@@ -181942,6 +182230,47 @@ components:
       required:
         - data
       type: object
+    UpdateDeploymentGateEvaluationFeedbackAttributes:
+      additionalProperties: false
+      description: |-
+        Attributes for updating existing deployment gate evaluation feedback.
+        At least one of `verdict` (or legacy `feedback`) or `comment` must be provided.
+      minProperties: 1
+      properties:
+        comment:
+          description: |-
+            Updated free-text comment. The comment must be 2000 characters or fewer and must not contain NUL characters.
+            Pass an empty string to clear the existing comment. Omit the field or pass `null` to leave the comment unchanged.
+          example: Confirmed as a real regression after checking error logs.
+          maxLength: 2000
+          nullable: true
+          type: string
+        feedback:
+          $ref: "#/components/schemas/DeploymentGateFeedbackLegacyValue"
+        verdict:
+          $ref: "#/components/schemas/DeploymentGateFeedbackVerdict"
+      type: object
+    UpdateDeploymentGateEvaluationFeedbackData:
+      description: JSON:API data payload for updating deployment gate evaluation feedback.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/UpdateDeploymentGateEvaluationFeedbackAttributes"
+        id:
+          description: Feedback UUID matching the `feedback_id` path parameter.
+          example: 4e1eac85-8c51-4e88-a05d-9fac2b1d4a04
+          format: uuid
+          type: string
+        type:
+          $ref: "#/components/schemas/DeploymentGateFeedbackDataType"
+      required: [id, type, attributes]
+      type: object
+    UpdateDeploymentGateEvaluationFeedbackRequest:
+      description: Request payload for updating deployment gate evaluation feedback.
+      properties:
+        data:
+          $ref: "#/components/schemas/UpdateDeploymentGateEvaluationFeedbackData"
+      required: [data]
+      type: object
     UpdateDeploymentGateParams:
       description: Parameters for updating a deployment gate.
       properties:
@@ -211256,6 +211585,303 @@ paths:
       x-permission:
         operator: OR
         permissions: [deployment_gates_read]
+  /api/v2/deployment_gates/evaluations/{id}/feedback:
+    get:
+      description: |-
+        Returns all feedback records (both gate-level and per-rule) submitted for a specific deployment gate evaluation.
+        Each record includes `is_own`, which indicates whether the authenticated user authored that feedback.
+      operationId: ListDeploymentGateEvaluationFeedback
+      parameters:
+        - description: Deployment gate evaluation UUID.
+          in: path
+          name: id
+          required: true
+          schema:
+            example: 7853af70-e6bf-49d8-a6cc-1b9b50ef0537
+            format: uuid
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      - attributes:
+                          classification: false_positive
+                          comment: Monitor fired due to a planned load test rather than a deployment regression.
+                          dry_run: false
+                          env: prod
+                          gate_evaluation_id: 7853af70-e6bf-49d8-a6cc-1b9b50ef0537
+                          gate_id: 1b8b7a52-5f2e-4b55-9d2a-6c7f9e8a1d01
+                          is_own: true
+                          notification_kind: blocking
+                          outcome_status: fail
+                          responded_at: "2026-09-14T08:20:00Z"
+                          responder_uuid: 9b7f6ba1-4d3b-4e0b-9c1a-1234567890ab
+                          rule_evaluation_id: 2c9c8b63-6a3f-4c66-8e3b-7d8a0f9b2e02
+                          rule_id: 3d0d9c74-7b40-4d77-9f4c-8e9b1a0c3f03
+                          rule_type: monitor
+                          service: checkout
+                          updated_at:
+                          verdict: incorrect
+                          version: "2026.09.14.1"
+                        id: 4e1eac85-8c51-4e88-a05d-9fac2b1d4a04
+                        type: deployment_gate_feedback
+              schema:
+                $ref: "#/components/schemas/DeploymentGateEvaluationFeedbackListResponse"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "401":
+          $ref: "#/components/responses/UnauthorizedResponse"
+        "403":
+          $ref: "#/components/responses/ForbiddenResponse"
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - deployment_gates_read
+      summary: List deployment gate evaluation feedback
+      tags: ["Deployment Gates"]
+      x-menu-order: 17
+      x-permission:
+        operator: OR
+        permissions:
+          - deployment_gates_read
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+    post:
+      description: |-
+        Submit feedback (a verdict and an optional comment) on a finished deployment gate evaluation or one of its rule evaluations.
+        Omit `rule_evaluation_id` for gate-level feedback. For per-rule feedback, provide the UUID of a rule evaluation that belongs to `{id}`.
+
+        Feedback can be submitted only on passed or failed evaluations that are still within retention. Expired or missing evaluations return `404 Not Found`.
+
+        Each user may submit at most one feedback record per target (gate evaluation or rule evaluation). If feedback already exists for that target, the endpoint returns `409 Conflict`. Use the feedback UUID in `errors[0].meta.existing_id` to update the existing record instead.
+      operationId: CreateDeploymentGateEvaluationFeedback
+      parameters:
+        - description: Deployment gate evaluation UUID.
+          in: path
+          name: id
+          required: true
+          schema:
+            example: 7853af70-e6bf-49d8-a6cc-1b9b50ef0537
+            format: uuid
+            type: string
+      requestBody:
+        content:
+          application/json:
+            examples:
+              default:
+                value:
+                  data:
+                    attributes:
+                      comment: Monitor fired due to a planned load test rather than a deployment regression.
+                      notification_kind: blocking
+                      rule_evaluation_id: 2c9c8b63-6a3f-4c66-8e3b-7d8a0f9b2e02
+                      verdict: incorrect
+                    type: gate_evaluation_feedback
+            schema:
+              $ref: "#/components/schemas/CreateDeploymentGateEvaluationFeedbackRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        classification: false_positive
+                        comment: Monitor fired due to a planned load test rather than a deployment regression.
+                        dry_run: false
+                        env: prod
+                        gate_evaluation_id: 7853af70-e6bf-49d8-a6cc-1b9b50ef0537
+                        gate_id: 1b8b7a52-5f2e-4b55-9d2a-6c7f9e8a1d01
+                        is_own: true
+                        notification_kind: blocking
+                        outcome_status: fail
+                        responded_at: "2026-09-14T08:20:00Z"
+                        responder_uuid: 9b7f6ba1-4d3b-4e0b-9c1a-1234567890ab
+                        rule_evaluation_id: 2c9c8b63-6a3f-4c66-8e3b-7d8a0f9b2e02
+                        rule_id: 3d0d9c74-7b40-4d77-9f4c-8e9b1a0c3f03
+                        rule_type: monitor
+                        service: checkout
+                        updated_at:
+                        verdict: incorrect
+                        version: "2026.09.14.1"
+                      id: 4e1eac85-8c51-4e88-a05d-9fac2b1d4a04
+                      type: deployment_gate_feedback
+              schema:
+                $ref: "#/components/schemas/DeploymentGateFeedbackResponse"
+          description: Created
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "401":
+          $ref: "#/components/responses/UnauthorizedResponse"
+        "403":
+          $ref: "#/components/responses/ForbiddenResponse"
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
+        "409":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    errors:
+                      - detail: Feedback already exists for this target; edit it instead
+                        meta:
+                          existing_id: 4e1eac85-8c51-4e88-a05d-9fac2b1d4a04
+                        status: "409"
+                        title: Conflict
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Conflict
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - deployment_gates_read
+      summary: Create deployment gate evaluation feedback
+      tags: ["Deployment Gates"]
+      x-menu-order: 15
+      x-permission:
+        operator: OR
+        permissions:
+          - deployment_gates_read
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+  /api/v2/deployment_gates/evaluations/{id}/feedback/{feedback_id}:
+    put:
+      description: |-
+        Update an existing deployment gate evaluation feedback record authored by the authenticated user.
+        Provide at least one of `verdict` (or legacy `feedback`) or `comment`.
+        Omitting `comment` (or passing `null`) preserves the existing comment; passing an empty string clears it.
+        Returns `403 Forbidden` if the feedback was authored by a different user.
+      operationId: UpdateDeploymentGateEvaluationFeedback
+      parameters:
+        - description: Deployment gate evaluation UUID.
+          in: path
+          name: id
+          required: true
+          schema:
+            example: 7853af70-e6bf-49d8-a6cc-1b9b50ef0537
+            format: uuid
+            type: string
+        - description: Deployment gate feedback UUID to update.
+          in: path
+          name: feedback_id
+          required: true
+          schema:
+            example: 4e1eac85-8c51-4e88-a05d-9fac2b1d4a04
+            format: uuid
+            type: string
+      requestBody:
+        content:
+          application/json:
+            examples:
+              default:
+                value:
+                  data:
+                    attributes:
+                      comment: Confirmed as a real regression after checking error logs.
+                      verdict: correct
+                    id: 4e1eac85-8c51-4e88-a05d-9fac2b1d4a04
+                    type: deployment_gate_feedback
+            schema:
+              $ref: "#/components/schemas/UpdateDeploymentGateEvaluationFeedbackRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        classification: true_positive
+                        comment: Confirmed as a real regression after checking error logs.
+                        dry_run: false
+                        env: prod
+                        gate_evaluation_id: 7853af70-e6bf-49d8-a6cc-1b9b50ef0537
+                        gate_id: 1b8b7a52-5f2e-4b55-9d2a-6c7f9e8a1d01
+                        is_own: true
+                        notification_kind: blocking
+                        outcome_status: fail
+                        responded_at: "2026-09-14T08:20:00Z"
+                        responder_uuid: 9b7f6ba1-4d3b-4e0b-9c1a-1234567890ab
+                        rule_evaluation_id: 2c9c8b63-6a3f-4c66-8e3b-7d8a0f9b2e02
+                        rule_id: 3d0d9c74-7b40-4d77-9f4c-8e9b1a0c3f03
+                        rule_type: monitor
+                        service: checkout
+                        updated_at: "2026-09-14T08:25:00Z"
+                        verdict: correct
+                        version: "2026.09.14.1"
+                      id: 4e1eac85-8c51-4e88-a05d-9fac2b1d4a04
+                      type: deployment_gate_feedback
+              schema:
+                $ref: "#/components/schemas/DeploymentGateFeedbackResponse"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "401":
+          $ref: "#/components/responses/UnauthorizedResponse"
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - deployment_gates_read
+      summary: Update deployment gate evaluation feedback
+      tags: ["Deployment Gates"]
+      x-menu-order: 16
+      x-permission:
+        operator: OR
+        permissions:
+          - deployment_gates_read
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
   /api/v2/deployment_gates/{gate_id}/rules:
     get:
       description: |-
@@ -211766,6 +212392,108 @@ paths:
         operator: OR
         permissions:
           - deployment_gates_write
+  /api/v2/deployment_gates/{id}/feedback:
+    get:
+      description: |-
+        Returns a cursor-paginated list of feedback records across evaluations for a configured deployment gate.
+        Use `page[cursor]` and `page[size]` query parameters to paginate through results.
+      operationId: ListDeploymentGateFeedback
+      parameters:
+        - description: Configured deployment gate UUID.
+          in: path
+          name: id
+          required: true
+          schema:
+            example: 1b8b7a52-5f2e-4b55-9d2a-6c7f9e8a1d01
+            format: uuid
+            type: string
+        - description: Maximum number of feedback records returned per page.
+          in: query
+          name: page[size]
+          required: false
+          schema:
+            default: 50
+            example: 50
+            format: int64
+            maximum: 200
+            minimum: 1
+            type: integer
+        - description: |-
+            Opaque cursor returned in `meta.page.next_cursor` by the previous page. Invalid cursors return `400 Bad Request`.
+          in: query
+          name: page[cursor]
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      - attributes:
+                          classification: false_positive
+                          comment: Monitor fired due to a planned load test rather than a deployment regression.
+                          dry_run: false
+                          env: prod
+                          gate_evaluation_id: 7853af70-e6bf-49d8-a6cc-1b9b50ef0537
+                          gate_id: 1b8b7a52-5f2e-4b55-9d2a-6c7f9e8a1d01
+                          is_own: true
+                          notification_kind: blocking
+                          outcome_status: fail
+                          responded_at: "2026-09-14T08:20:00Z"
+                          responder_uuid: 9b7f6ba1-4d3b-4e0b-9c1a-1234567890ab
+                          rule_evaluation_id: 2c9c8b63-6a3f-4c66-8e3b-7d8a0f9b2e02
+                          rule_id: 3d0d9c74-7b40-4d77-9f4c-8e9b1a0c3f03
+                          rule_type: monitor
+                          service: checkout
+                          updated_at:
+                          verdict: incorrect
+                          version: "2026.09.14.1"
+                        id: 4e1eac85-8c51-4e88-a05d-9fac2b1d4a04
+                        type: deployment_gate_feedback
+                    meta:
+                      page:
+                        cursor: ""
+                        next_cursor: MTc4OTM3MjgwMFx4MDA0ZTFlYWM4NS04YzUxLTRlODgtYTA1ZC05ZmFjMmIxZDRhMDQ=
+                        size: 50
+              schema:
+                $ref: "#/components/schemas/DeploymentGateFeedbackListResponse"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "401":
+          $ref: "#/components/responses/UnauthorizedResponse"
+        "403":
+          $ref: "#/components/responses/ForbiddenResponse"
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - deployment_gates_read
+      summary: List deployment gate feedback
+      tags: ["Deployment Gates"]
+      x-menu-order: 18
+      x-pagination:
+        cursorParam: page[cursor]
+        cursorPath: meta.page.next_cursor
+        limitParam: page[size]
+        resultsPath: data
+      x-permission:
+        operator: OR
+        permissions:
+          - deployment_gates_read
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
   /api/v2/deployments/gates/evaluation:
     post:
       description: |-
