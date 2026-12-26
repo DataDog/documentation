@@ -1,0 +1,8 @@
+{
+  "apiVersion": "v3",
+  "kind": "service",
+  "metadata": {
+    "name": "string",
+    "description": "Patched description"
+  }
+}

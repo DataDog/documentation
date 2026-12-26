@@ -3633,6 +3633,13 @@
       "description": "Create or update software catalog entity using schema v3 returns \"ACCEPTED\" response"
     }
   ],
+  "UpdateCatalogEntity": [
+    {
+      "group": "software_catalog",
+      "suffix": "",
+      "description": "Patch an entity returns \"ACCEPTED\" response"
+    }
+  ],
   "AggregateSpans": [
     {
       "group": "spans",

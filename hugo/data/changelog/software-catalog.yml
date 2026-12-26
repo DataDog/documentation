@@ -25,3 +25,20 @@ entries:
       - UpsertCatalogEntity
       - UpsertCatalogKind
     title: Use JSONAPIErrorResponse for 429 TooManyRequestsResponse schemas
+  - change_type: added
+    date: '2026-12-24'
+    link: https://github.com/DataDog/documentation/pull/43395
+    operations:
+      - UpdateCatalogEntity
+    title: Add PATCH endpoint for Software Catalog entities
+  - change_type: modified
+    date: '2026-12-24'
+    link: https://github.com/DataDog/documentation/pull/43395
+    operations:
+      - DeleteCatalogEntity
+      - DeleteCatalogKind
+      - ListCatalogKind
+      - ListCatalogRelation
+      - PreviewCatalogEntities
+      - UpsertCatalogKind
+    title: Add PATCH endpoint for Software Catalog entities

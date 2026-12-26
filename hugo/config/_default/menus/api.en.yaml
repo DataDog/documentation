@@ -26680,7 +26680,7 @@ menu:
         operationids:
           - ListCatalogRelation
         unstable: []
-        order: 5
+        order: 6
     - name: Delete a single kind
       url: /api/latest/software-catalog/delete-a-single-kind/
       identifier: software-catalog-delete-a-single-kind
@@ -26692,7 +26692,7 @@ menu:
         operationids:
           - DeleteCatalogKind
         unstable: []
-        order: 8
+        order: 9
     - name: Create or update kinds
       url: /api/latest/software-catalog/create-or-update-kinds/
       identifier: software-catalog-create-or-update-kinds
@@ -26704,7 +26704,7 @@ menu:
         operationids:
           - UpsertCatalogKind
         unstable: []
-        order: 7
+        order: 8
     - name: Get a list of entity kinds
       url: /api/latest/software-catalog/get-a-list-of-entity-kinds/
       identifier: software-catalog-get-a-list-of-entity-kinds
@@ -26716,7 +26716,7 @@ menu:
         operationids:
           - ListCatalogKind
         unstable: []
-        order: 6
+        order: 7
     - name: Delete a single entity
       url: /api/latest/software-catalog/delete-a-single-entity/
       identifier: software-catalog-delete-a-single-entity
@@ -26728,7 +26728,7 @@ menu:
         operationids:
           - DeleteCatalogEntity
         unstable: []
-        order: 3
+        order: 4
     - name: Preview catalog entities
       url: /api/latest/software-catalog/preview-catalog-entities/
       identifier: software-catalog-preview-catalog-entities
@@ -26740,7 +26740,7 @@ menu:
         operationids:
           - PreviewCatalogEntities
         unstable: []
-        order: 4
+        order: 5
     - name: Create or update entities
       url: /api/latest/software-catalog/create-or-update-entities/
       identifier: software-catalog-create-or-update-entities
@@ -26753,6 +26753,18 @@ menu:
           - UpsertCatalogEntity
         unstable: []
         order: 2
+    - name: Patch an entity
+      url: /api/latest/software-catalog/patch-an-entity/
+      identifier: software-catalog-patch-an-entity
+      parent: software-catalog
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - UpdateCatalogEntity
+        unstable: []
+        order: 3
     - name: Get a list of entities
       url: /api/latest/software-catalog/get-a-list-of-entities/
       identifier: software-catalog-get-a-list-of-entities
