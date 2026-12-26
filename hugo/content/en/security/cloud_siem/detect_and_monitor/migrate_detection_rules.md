@@ -8,6 +8,9 @@ further_reading:
 - link: "/mcp_server/tools/#security"
   tag: "Documentation"
   text: "Datadog MCP Server security tools"
+- link: "/security/cloud_siem/guide/migrate-from-splunk-to-cloud-siem/"
+  tag: "Documentation"
+  text: "Migrate from Splunk to Cloud SIEM"
 ---
 
 {{< site-region region="gov,gov2" >}}
@@ -28,6 +31,8 @@ All methods on this page use the same AI agent, so a rule gets the same translat
 
 To migrate operational content, such as Splunk alerts on error rates, log searches, or dashboards, use [Migration Tools][4] instead.
 They turn alerts into Datadog monitors and translate queries deterministically.
+
+To plan a full SIEM migration, including the order in which to move logs, lookups, and rules, see [Migrate from Splunk to Cloud SIEM][12].
 
 ## Prerequisites
 
@@ -133,3 +138,4 @@ Unsupported logic
 [9]: https://app.datadoghq.com/security/siem/detections/migrations
 [10]: /security/cloud_siem/detect_and_monitor/custom_detection_rules/create_rule/
 [11]: /security/detection_rules/#enable-or-disable-rules
+[12]: /security/cloud_siem/guide/migrate-from-splunk-to-cloud-siem/
