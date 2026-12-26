@@ -57,10 +57,12 @@ Identity Resolution only links identifiers your application has already associat
 
 ## Filter by authentication status
 
-Identity Resolution expands the scope of user-based metrics to include anonymous activity not previously attributed to known users. As a result, you may see an increase in user counts, funnel volumes, and retention cohorts. 
+Identity Resolution expands the scope of user-based metrics to include anonymous activity not previously attributed to known users. As a result, you may see an increase in user counts, funnel volumes, and retention cohorts. For how this affects active, new, and returning user counts, see [User metrics][1].
 
 To reproduce previous metrics, filter for authenticated users by setting the User Id filter to `is All`.
 
 ## Further reading
 
 {{< partial name="whats-next/whats-next.html" >}}
+
+[1]: /product_analytics/#user-metrics
