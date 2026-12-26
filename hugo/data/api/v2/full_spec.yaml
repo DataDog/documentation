@@ -91697,12 +91697,15 @@ components:
     IssuesSearchRequestDataAttributesOrderBy:
       description: |-
         The attribute to sort the search results by, in descending order. Defaults to `TOTAL_COUNT`.
+        `IMPACTED_ACCOUNTS` and `IMPACTED_USERS` sort by the number of distinct `account.id` or `usr.id` values in the
+        issue's errors over the time range.
       enum:
         - TOTAL_COUNT
         - FIRST_SEEN
         - IMPACTED_SESSIONS
         - PRIORITY
         - IMPACTED_ACCOUNTS
+        - IMPACTED_USERS
       example: "IMPACTED_SESSIONS"
       type: string
       x-enum-varnames:
@@ -91711,6 +91714,7 @@ components:
         - IMPACTED_SESSIONS
         - PRIORITY
         - IMPACTED_ACCOUNTS
+        - IMPACTED_USERS
     IssuesSearchRequestDataAttributesPersona:
       description: |-
         Type of application to search errors from: `BROWSER`, `MOBILE`, `BACKEND`, `AGENT` for Agent Observability,
