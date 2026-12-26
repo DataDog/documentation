@@ -8038,7 +8038,7 @@
     "summary": "Start a batch migration"
   },
   "SearchCSMThreatsAgentEvents": {
-    "description": "Search the events sent by the Workload Protection agent, as shown in the Agent Events explorer.\nResults are paginated [similarly to logs][1]: pass `meta.page.after` from a response as `page.cursor`\nto get the next page.\n\nThe query is always scoped to Workload Protection agent events. Internal agent events are excluded\nunless `filter.include_internal_events` is `true`. Results respect the caller's data access restrictions.\n\n[1]: https://docs.datadoghq.com/logs/guide/collect-multiple-logs-with-pagination",
+    "description": "Search the events sent by the Workload Protection agent, as shown in the Agent Events explorer.\nResults are paginated [similarly to logs][1]: pass `meta.page.after` from a response as `page.cursor`\nto get the next page.\n\nThe query is always scoped to Workload Protection agent events. Internal agent events are excluded\nunless `filter.include_internal_events` is `true`. Results respect the caller's data access restrictions.\n\nThis endpoint is rate limited to `60` requests per minute per organization.\n\n[1]: https://docs.datadoghq.com/logs/guide/collect-multiple-logs-with-pagination",
     "summary": "Search Workload Protection agent events",
     "request_description": "",
     "request_schema_description": "The request to search Workload Protection agent events."
