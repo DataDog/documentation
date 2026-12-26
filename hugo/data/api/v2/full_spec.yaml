@@ -285216,18 +285216,18 @@ paths:
                   compute:
                     - aggregation: pc90
                       interval: 5m
-                      metric: "@duration"
+                      metric: "@view.loading_time"
                       type: timeseries
                   filter:
                     from: now-15m
-                    query: "@type:session AND @session.type:user"
+                    query: "@type:view AND @session.type:user"
                     to: now
                   group_by:
                     - facet: "@view.time_spent"
                       histogram:
-                        interval: 10
-                        max: 100
-                        min: 50
+                        interval: 10000000000
+                        max: 100000000000
+                        min: 0
                       sort:
                         aggregation: count
                         order: asc
@@ -285235,7 +285235,6 @@ paths:
                   options:
                     timezone: GMT
                   page:
-                    cursor: eyJzdGFydEF0IjoiQVFBQUFYS2tMS3pPbm40NGV3QUFBQUJCV0V0clRFdDZVbG8zY3pCRmNsbHJiVmxDWlEifQ==
                     limit: 25
               top_views_by_count:
                 summary: Top 10 views by number of view events
