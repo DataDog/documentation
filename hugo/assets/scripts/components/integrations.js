@@ -62,8 +62,10 @@ export function initializeIntegrations() {
 
     const config = {
         animation: {
-            duration: 150,
-            enable: !(parseInt(window.innerWidth) <= 575)
+            // MixItUp's animated path measures and moves every tile, forcing a layout per
+            // tile. With ~1000 tiles that blocks the main thread for seconds (INP).
+            // MixItUp only reorders; slideVisibleTiles() animates the tiles in view.
+            enable: false
         },
         selectors: {
             target: '[data-ref="item"]' // Query targets with an attribute selector to keep our JS and styling classes separate
@@ -77,6 +79,66 @@ export function initializeIntegrations() {
     };
 
     const mixer = mixitup(container, config);
+
+    const SLIDE_DURATION = 150;
+    let slideId = 0;
+    const animateTiles = () =>
+        window.innerWidth > 575 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // Read every tile's position in one batch (a single layout).
+    function getTileRects() {
+        const rects = new Map();
+        for (let i = 0; i < window.integrations.length; i++) {
+            const el = getDomElement(window.integrations[i].id);
+            if (el) rects.set(el, el.getBoundingClientRect());
+        }
+        return rects;
+    }
+
+    // FLIP-animate only the tiles that are on screen before or after the reorder.
+    // Off-screen tiles move without animation, so the cost doesn't grow with the
+    // total number of tiles.
+    function slideVisibleTiles(firstRects) {
+        const viewportHeight = window.innerHeight;
+        const isOnScreen = (rect) => rect.bottom > 0 && rect.top < viewportHeight;
+        const moves = [];
+        slideId += 1;
+        const currentSlide = slideId;
+
+        // Read phase: reset any in-flight slides, then measure in one batch.
+        firstRects.forEach((first, el) => {
+            if (el.style.transform) {
+                el.style.transition = '';
+                el.style.transform = '';
+            }
+        });
+        firstRects.forEach((first, el) => {
+            const last = el.getBoundingClientRect();
+            const dx = first.left - last.left;
+            const dy = first.top - last.top;
+            if ((dx || dy) && (isOnScreen(first) || isOnScreen(last))) {
+                moves.push({ el, dx, dy });
+            }
+        });
+
+        if (!moves.length) return;
+
+        // Write phase: invert, flush styles once, then play.
+        moves.forEach(({ el, dx, dy }) => {
+            el.style.transform = `translate(${dx}px, ${dy}px)`;
+        });
+        window.getComputedStyle(moves[0].el).transform; // eslint-disable-line no-unused-expressions
+        moves.forEach(({ el }) => {
+            el.style.transition = `transform ${SLIDE_DURATION}ms ease`;
+            el.style.transform = '';
+        });
+        setTimeout(() => {
+            if (currentSlide !== slideId) return;
+            moves.forEach(({ el }) => {
+                el.style.transition = '';
+            });
+        }, SLIDE_DURATION);
+    }
 
     // Helper function to get DOM element with caching
     function getDomElement(id) {
@@ -218,6 +280,7 @@ export function initializeIntegrations() {
         const hide = [];
         const filterWords = filter.split(/\s+/);
         const isAllFilter = filter === 'all' || filter === '#all' || (isSearch && !filter);
+        const firstRects = animateTiles() ? getTileRects() : null;
 
         // Process all items in a single loop
         for (let i = 0; i < window.integrations.length; i++) {
@@ -300,6 +363,8 @@ export function initializeIntegrations() {
                     }
                 }
             }
+
+            if (firstRects) slideVisibleTiles(firstRects);
         });
 
         // if no integrations are found, trigger hotjar popup
