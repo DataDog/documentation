@@ -399,7 +399,7 @@ Do not assume that an input available on one product surface is available on ano
 
 ## Preserve state in shared links
 
-`DatadogAppProvider` preserves the app's query string and URL fragment in shared Datadog links. Store shareable state—such as selected services, filters, records, or in-app routes—in the URL. When another user opens the shared link, the embedded app can restore the same state. [Deep links][5] to a specific app state work without additional configuration, as long as the app remains wrapped in `DatadogAppProvider`.
+`DatadogAppProvider` preserves the app's query string and URL fragment in shared Datadog links. Store shareable state—such as selected services, filters, records, or in-app routes—in the URL. When another user opens the shared link, the embedded app can restore the same state.
 
 ### Share embedded app state with deep links
 
@@ -452,4 +452,3 @@ After you embed the app, check the following on the surface where you embedded i
 [2]: https://app.datadoghq.com/app-builder/apps/list
 [3]: https://www.npmjs.com/package/@datadog/apps-frontend
 [4]: https://www.npmjs.com/package/@datadog/apps-frontend?activeTab=code
-[5]: #share-embedded-app-state-with-deep-links
