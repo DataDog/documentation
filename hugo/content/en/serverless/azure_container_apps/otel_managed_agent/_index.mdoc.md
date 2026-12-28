@@ -9,7 +9,7 @@ further_reading:
   - link: "/serverless/azure_container_apps/"
     tag: "Documentation"
     text: "Azure Container Apps"
-  - link: "/opentelemetry/instrument/ddot_sdks/#enable-otlp-trace-export"
+  - link: "/opentelemetry/instrument/configuration/#ddot-sdk-configuration"
     tag: "Documentation"
     text: "DDOT SDK OTLP trace export"
   - link: "/opentelemetry/setup/otlp_ingest/serverless/?tab=azure#container-apps"
@@ -277,7 +277,7 @@ For limitations of the managed OpenTelemetry agent itself, see the [Azure docume
 [3]: /opentelemetry/setup/otlp_ingest/serverless/?tab=azure#container-apps
 [4]: /account_management/api-app-keys/
 [5]: /getting_started/site/
-[6]: /opentelemetry/instrument/ddot_sdks/#enable-otlp-trace-export
+[6]: /opentelemetry/instrument/configuration/#ddot-sdk-configuration
 [7]: https://learn.microsoft.com/en-us/azure/container-apps/opentelemetry-export-datadog
 [8]: https://learn.microsoft.com/en-us/azure/container-apps/environment-variables
 [9]: /tracing/trace_explorer/

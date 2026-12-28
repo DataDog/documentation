@@ -1,9 +1,9 @@
 ---
-title: Send logs to BYOC Logs with REST API
+title: Send logs to BYOC for Logs with REST API
 aliases:
 - /cloudprem/ingest_logs/rest_api/
 - /cloudprem/ingest/api/
-description: Learn how to integrate with BYOC Logs using direct API calls
+description: Learn how to integrate with BYOC for Logs using direct API calls
 further_reading:
 - link: "/byoc-logs/ingest_logs/datadog_agent/"
   tag: "Documentation"
@@ -15,7 +15,7 @@ further_reading:
 
 ## Overview
 
-You can send logs to BYOC (Bring Your Own Cloud) Logs using direct REST API calls. This method is useful for custom integrations or scripts that can't use a Datadog Agent or Observability Pipelines.
+You can send logs to BYOC (Bring Your Own Cloud) for Logs using direct REST API calls. This method is useful for custom integrations or scripts that can't use a Datadog Agent or Observability Pipelines.
 
 ## Datadog Logs API
 

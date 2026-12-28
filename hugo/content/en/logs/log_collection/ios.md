@@ -21,7 +21,7 @@ Send logs to Datadog from your iOS applications with [Datadog's `dd-sdk-ios` cli
 
 The `dd-sdk-ios` library supports iOS 15 or later.
 
-**Note**: The library also supports macOS 12 or later, in Preview. On macOS, install it with Swift Package Manager. For details, see [Supported versions][8].
+**Note**: The library also supports macOS 12 or later. On macOS, install it with Swift Package Manager. For details, see [Supported versions][8].
 
 ## Setup
 

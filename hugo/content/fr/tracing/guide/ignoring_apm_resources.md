@@ -1,78 +1,78 @@
 ---
-description: Apprenez à exclure les ressources indésirables telles que les vérifications
-  de santé des traces en utilisant des règles d'échantillonnage et un filtrage pour
+description: Apprenez à exclure les ressources indésirables, comme les vérifications
+  de santé, des traces en utilisant des règles d'échantillonnage et le filtrage pour
   réduire le bruit et gérer les coûts.
 title: Ignorer les ressources non désirées dans APM
 ---
-Les services gèrent souvent des endpoints dont vous ne souhaitez peut-être pas tracer le trafic (par exemple, les vérifications de santé). Ce guide explique les approches suivantes pour exclure ce trafic :
+Les services gèrent souvent des endpoints dont vous ne souhaitez peut-être pas tracer le trafic (par exemple, les vérifications de santé). Ce guide explique les approches suivantes pour exclure ce trafic :
 
-- **Échantillonnage** : Utilisez lorsque vous souhaitez que les requêtes restent visibles dans les métriques de trace, mais réduisez le volume d'ingestion des traces.
-- **Filtrage dans l'Agent Datadog** : Utilisez pour exclure complètement les requêtes (y compris des métriques de trace) dans tous les services rapportant à l'Agent.
-- **Configuration du traceur** : Utilisez lorsque la logique de filtrage doit être appliquée par service ou dépend du contexte spécifique à l'application (par exemple, les attributs de requête ou l'état d'exécution).
+- **Échantillonnage** : à utiliser lorsque vous souhaitez que les requêtes restent visibles dans les métriques de trace, mais que vous voulez réduire le volume d'ingestion des traces.
+- **Filtrage dans le Datadog Agent** : à utiliser pour exclure entièrement les requêtes (y compris des métriques de trace) dans tous les services qui transmettent des données à l'Agent.
+- **Configuration du traceur** : à utiliser lorsque la logique de filtrage doit être appliquée par service ou dépend d'un contexte spécifique à l'application (par exemple, les attributs de requête ou l'état d'exécution).
 
-Si vous avez besoin d'aide pour décider quelle option est la plus pertinente pour votre cas d'utilisation, contactez [le support Datadog][1]. 
+Si vous avez besoin d'aide pour décider quelle option est la plus pertinente pour votre cas d'utilisation, contactez le [support Datadog][1]. 
 
 ## Échantillonnage {#sampling}
 
-Si vous souhaitez que le span soit inclus dans les métriques de trace mais que vous ne voulez pas qu'il soit ingéré, utilisez des règles d'échantillonnage. Pour plus d'informations sur l'échantillonnage, consultez [Contrôles d'ingestion][4].
+Si vous souhaitez que le span soit inclus dans les métriques de trace mais que vous ne voulez pas qu'il soit ingéré, utilisez des règles d'échantillonnage. Pour plus d'informations sur l'échantillonnage, consultez [Ingestion Controls][4].
 
 ### Utilisation des règles d'échantillonnage {#using-sampling-rules}
 
-L'approche recommandée est d'utiliser des règles d'échantillonnage, qui vous permettent d'échantillonner les traces en fonction des noms de ressources, des noms de services, des balises et des noms d'opération :
+L'approche recommandée consiste à utiliser des règles d'échantillonnage, qui vous permettent d'échantillonner les traces en fonction des noms de ressources, des noms de services, des tags et des noms d'opérations :
 
 ```shell
 DD_TRACE_SAMPLING_RULES='[{"resource": "GET healthcheck", "sample_rate": 0.0}]'
 ```
 
-Ou d'échantillonner en fonction des balises d'URL HTTP :
+Ou pour échantillonner en fonction des tags d'URL HTTP :
 
 ```shell
 DD_TRACE_SAMPLING_RULES='[{"tags": {"http.url": "http://.*/healthcheck$"}, "sample_rate": 0.0}]'
 ```
 
-<div class="alert alert-info">Les décisions d'échantillonnage sont déterminées en utilisant le premier span dans une trace. Si le span contenant la balise sur laquelle vous souhaitez filtrer n'est pas un {{< tooltip glossary="trace_root_span" case="sentence" >}}, cette règle n'est pas appliquée.</div>
+<div class="alert alert-info">Les décisions d'échantillonnage sont déterminées en utilisant le premier span d'une trace. Si le span contenant le tag sur lequel vous souhaitez filtrer n'est pas un {{< tooltip glossary="trace_root_span" case="sentence" >}}, cette règle n'est pas appliquée.</div>
 
-## Filtrage dans l'Agent Datadog {#filtering-in-the-datadog-agent}
+## Filtrage dans le Datadog Agent {#filtering-in-the-datadog-agent}
 
-Si vous ne souhaitez pas que le span soit ingéré ou reflété dans les métriques de trace, utilisez le filtrage dans l'Agent Datadog.
+Si vous ne souhaitez pas que le span soit ingéré ou reflété dans les métriques de trace, utilisez le filtrage dans le Datadog Agent.
 
-Le composant Trace Agent au sein de l'Agent Datadog dispose de deux méthodes pour empêcher l'envoi de certaines traces : filtrage par balises de span ou filtrage par ressources. Si des traces sont supprimées en raison de ces paramètres, les métriques de trace excluent ces requêtes.
+Le composant Trace Agent du Datadog Agent dispose de deux méthodes pour empêcher l'envoi de certaines traces : le filtrage par tags de span ou le filtrage par ressources. Si des traces sont abandonnées en raison de ces paramètres, les métriques de trace excluent ces requêtes.
 
-Configurer l'Agent de Trace pour ignorer certaines traces ou ressources s'applique à tous les services qui envoient des traces à cet Agent Datadog. Si vous avez des exigences spécifiques à l'application, utilisez la [configuration du Tracer](#tracer-configuration) à la place.
+La configuration du Trace Agent pour ignorer certaines traces ou ressources s'applique à tous les services qui envoient des traces à ce Datadog Agent. Si vous avez des exigences spécifiques à l'application, utilisez plutôt [Configuration du traceur](#tracer-configuration).
 
 <div class="alert alert-info">
-Si aucune des options de ce guide ne répond à vos exigences, envisagez d'ajouter un <a href="/tracing/trace_collection/custom_instrumentation/otel_instrumentation/">tag de span personnalisé</a> dans votre application et de l'utiliser pour supprimer des traces à l'Agent.
+Si aucune des options de ce guide ne répond à vos besoins, envisagez d'ajouter un <a href="/tracing/trace_collection/custom_instrumentation/otel_instrumentation/">tag de span personnalisé</a> dans votre application et de l'utiliser pour abandonner les traces au niveau de l'Agent.
 </div>
 
-### Ignorer les traces basées sur des balises de span {#ignoring-traces-based-on-span-tags}
+### Ignorer les traces en fonction des tags de span {#ignoring-traces-based-on-span-tags}
 
-À partir de l'Agent Datadog 6.27.0/7.27.0, l'option **balises de filtre** supprime les traces avec des spans racines qui correspondent aux balises de span spécifiées. Cette option s'applique à tous les services qui envoient des traces à cet Agent Datadog. Les traces qui sont supprimées en raison des balises de filtre ne sont pas incluses dans les métriques de trace.
+À partir de Datadog Agent 6.27.0/7.27.0, l'option **filter tags** abandonne les traces dont les spans racines correspondent aux tags de span spécifiés. Cette option s'applique à tous les services qui envoient des traces à ce Datadog Agent. Les traces abandonnées par l'option filter tags ne sont pas incluses dans les métriques de trace.
 
 <div class="alert alert-info">
-Des spans individuels au sein d'une trace ne peuvent pas être supprimés sélectivement ; si le span racine correspond aux critères de filtre, la trace complète est rejetée.
+Les spans individuels au sein d'une trace ne peuvent pas être abandonnés sélectivement ; si le span racine correspond aux critères de filtrage, la trace complète est rejetée.
 </div>
 
 **Comportement de correspondance :**
 
-L'option des balises de filtre nécessite une correspondance exacte de chaîne. Pour le filtrage basé sur des regex, voir [Ignorer en fonction des ressources](#ignoring-traces-based-on-resources).
+L'option filter tags nécessite une correspondance exacte des chaînes de caractères. Pour un filtrage basé sur des expressions régulières, consultez [Ignorer en fonction des ressources](#ignoring-traces-based-on-resources).
 
-Lorsque vous spécifiez plusieurs balises, le filtre utilise la **logique OU**: les traces sont supprimées si le span racine correspond à **l'une** des balises. Pour faire correspondre plusieurs conditions simultanément, ajoutez une balise personnalisée qui représente ces critères combinés.
+Lorsque vous spécifiez plusieurs tags, le filtre utilise une **logique OU**: les traces sont abandonnées si le span racine correspond à **l'un** des tags. Pour faire correspondre plusieurs conditions simultanément, ajoutez un tag personnalisé qui représente ces critères combinés.
 
 **Configuration :**
 
-Vous pouvez spécifier des balises de span à exiger ou à rejeter en utilisant une liste de clés et de valeurs séparées par des espaces dans les variables d'environnement :
+Vous pouvez spécifier des tags de span à exiger ou à rejeter en utilisant une liste de clés et de valeurs séparées par des espaces dans les variables d'environnement :
 
 `DD_APM_FILTER_TAGS_REQUIRE`
-: Collecte uniquement les traces qui ont des spans racines avec une correspondance exacte pour les balises de span et les valeurs spécifiées. Si cela ne correspond pas à cette règle, la trace est supprimée. Par exemple, `DD_APM_FILTER_TAGS_REQUIRE="key1:value1 key2:value2"`. Dans l'Agent Datadog 7.49+, des expressions régulières peuvent être fournies avec `DD_APM_FILTER_TAGS_REGEX_REQUIRE`.
+: Collecte uniquement les traces dont les spans racines correspondent exactement aux tags de span et aux valeurs spécifiés. Si elle ne correspond pas à cette règle, la trace est supprimée. Par exemple, `DD_APM_FILTER_TAGS_REQUIRE="key1:value1 key2:value2"`. Dans Datadog Agent 7.49+, des expressions régulières peuvent être fournies avec `DD_APM_FILTER_TAGS_REGEX_REQUIRE`.
 
 `DD_APM_FILTER_TAGS_REJECT`
-Rejette les traces qui ont des spans racines avec une correspondance exacte pour les balises de span et valeurs spécifiées. Si cela correspond à cette règle, la trace est supprimée. Par exemple, `DD_APM_FILTER_TAGS_REJECT="key1:value1 key2:value2"`. Dans Datadog Agent 7.49+, des expressions régulières peuvent être fournies avec `DD_APM_FILTER_TAGS_REGEX_REJECT`.
+ : Rejette les traces dont les spans racines correspondent exactement aux tags de span et aux valeurs spécifiés. Si elle correspond à cette règle, la trace est supprimée. Par exemple, `DD_APM_FILTER_TAGS_REJECT="key1:value1 key2:value2"`. Dans Datadog Agent 7.49+, des expressions régulières peuvent être fournies avec `DD_APM_FILTER_TAGS_REGEX_REJECT`.
 
 {{< tabs >}}
 
 {{% tab "Kubernetes" %}}
 
-#### Opérateur Datadog {#datadog-operator}
+#### Datadog Operator {#datadog-operator}
 
 {{< code-block lang="yaml" filename="datadog-agent.yaml" >}}
 apiVersion: datadoghq.com/v2alpha1
@@ -120,7 +120,7 @@ apm_config:
     reject: ["outcome:success", "key2:value2"]
 {{< /code-block >}}
 
-Par exemple, pour ignorer les vérifications de santé où le `http.url` correspond à ce point de terminaison :
+Par exemple, pour ignorer les vérifications de l'état de santé pour lesquelles `http.url` correspond à cet endpoint :
 
 {{< code-block lang="yaml" filename="datadog.yaml" >}}
 apm_config:
@@ -133,30 +133,30 @@ apm_config:
 {{< /tabs >}}
 
 
-#### Balises de span disponibles {#available-span-tags}
+#### Tags de span disponibles {#available-span-tags}
 
-Sur le backend, Datadog crée les balises de span suivantes sur les spans après ingestion. 
+Sur le backend, Datadog crée les tags de span suivants sur les spans après l'ingestion. 
 
-**Remarque** : Ces balises ne peuvent pas être utilisées pour supprimer des traces au niveau de l'Agent Datadog. L'agent filtre uniquement en fonction des balises disponibles avant l'ingestion.
+**Remarque** : Ces tags ne peuvent pas être utilisés pour supprimer des traces au niveau du Datadog Agent. L'agent filtre uniquement en fonction des tags disponibles avant l'ingestion.
 
 | Nom                                    | Description                                      |
 |-----------------------------------------|--------------------------------------------------|
-| `http.path_group`                       | Le chemin d'URL complet à partir de la balise `http.url`.        |
-| `http.url_details.host`                 | La partie nom d'hôte de la balise `http.url`.      |
-| `http.url_details.path`                 | La cible de requête complète telle que transmise dans une ligne de requête HTTP ou équivalent. |
-| `http.url_details.scheme`               | Le schéma de requête à partir de la balise `http.url`.       |
-| `http.url_details.queryString`          | La partie de chaîne de requête à partir de la balise `http.url`. |
-| `http.url_details.port`                 | Le port HTTP à partir de la balise `http.url`.            |
-| `http.useragent_details.os.family`      | La famille de systèmes d'exploitation rapportée par l'User-Agent.         |
-| `http.useragent_details.browser.family` | La famille de navigateurs rapportée par l'User-Agent.    |
-| `http.useragent_details.device.family`  | La famille de dispositifs rapportée par l'User-Agent.     |
+| `http.path_group`                       | Le chemin d'URL complet à partir du tag `http.url`.        |
+| `http.url_details.host`                 | La partie correspondant au nom du host dans le tag `http.url`.      |
+| `http.url_details.path`                 | La cible complète de la requête telle qu'elle est transmise dans une ligne de requête HTTP ou équivalent. |
+| `http.url_details.scheme`               | Le schéma de la requête indiqué par le tag `http.url`.       |
+| `http.url_details.queryString`          | La partie correspondant à la chaîne de requête dans le tag `http.url`. |
+| `http.url_details.port`                 | Le port HTTP indiqué par le tag `http.url`.            |
+| `http.useragent_details.os.family`      | La famille de système d'exploitation rapportée par l'User-Agent.         |
+| `http.useragent_details.browser.family` | La famille de navigateur rapportée par l'User-Agent.    |
+| `http.useragent_details.device.family`  | La famille d'appareil rapportée par l'User-Agent.     |
 
-<div class="alert alert-danger">À partir du 1er octobre 2022, le backend de Datadog applique un remappage afin d'appliquer <a href="/tracing/trace_collection/tracing_naming_convention">la sémantique des balises de span.
-</a> à travers les traceurs sur tous les spans ingérés. Si vous souhaitez supprimer des traces basées sur les balises de span racine au niveau de l'Agent Datadog, utilisez des balises dans la colonne <strong>Remap from</strong>.</div>
+<div class="alert alert-danger">À partir du 2022-10-01, le backend Datadog effectue un remappage afin d'appliquer <a href="/tracing/trace_collection/tracing_naming_convention">Span Tags Semantics
+</a> à tous les spans ingérés par tous les traceurs. Si vous souhaitez supprimer des traces en fonction des tags du span racine au niveau du Datadog Agent, utilisez les tags de la colonne {{< ui >}}Remap from{{< /ui >}}.</div>
 
 ##### Communications réseau {#network-communications}
 
-| **Nom**                   | **Remap from**                                      |
+| **Nom**                   | **Remappage depuis**                                      |
 |----------------------------|-----------------------------------------------------|
 | `network.host.ip`          | `tcp.local.address` - Node.js                       |
 | `network.destination.ip`   | `out.host` - Tous les langages  |
@@ -164,7 +164,7 @@ Sur le backend, Datadog crée les balises de span suivantes sur les spans après
 
 ##### Requêtes HTTP {#http-requests}
 
-| **Nom**                       | **Remap from**                                                                                        |
+| **Nom**                       | **Remappé depuis**                                                                                        |
 |--------------------------------|-------------------------------------------------------------------------------------------------------|
 | `http.route`                   | `aspnet_core.route` - .NET<br>`aspnet.route` - .NET<br>`laravel.route` - PHP<br>`symfony.route` - PHP |
 | `http.useragent`               | `user_agent` - Java, C++                                                                                   |
@@ -172,11 +172,11 @@ Sur le backend, Datadog crée les balises de span suivantes sur les spans après
 
 ##### Base de données {#database}
 
-| **Nom**                         | **Remap from**                                                                                                                                                                                                                  |
+| **Nom**                         | **Remappé depuis**                                                                                                                                                                                                                  |
 |----------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `db.system`                      | `db.type` - Java, Python, Node.js, Go<br>`active_record.db.vendor` - Ruby<br>`sequel.db.vendor` - Ruby                                                                                                                          |
-| `db.instance`                    | `mongodb.db` - Python<br> `sql.db` - Python<br> `db.name` - Tous les langages                                           |
-| `db.statement`                   | `cassandra.query` - Go<br>`consul.command` - Python<br>`memcached.query` - Python<br>`mongodb.query` - Python, .NET, Go<br>`redis.command` - Python<br>`redis.raw_command` - Python<br>`sql.query` - Python, PHP, Node.js, Java |
+| `db.instance`                    | `mongodb.db` - Python<br> `sql.db` - Python<br> `db.name` - Toutes les langues                                           |
+| `db.statement`                   | `cassandra.query` - Go<br>`consul.command` - Python<br>`memcached.query` - Python<br>`mongodb.query` - Python, .NET, Go<br>`redis.raw_command` - Python<br>`sql.query` - Python, PHP, Node.js, Java |
 | `db.row_count`                   | `cassandra.row_count` - Python<br>`db.rowcount` - Python, PHP<br>`mongodb.rows` - Python<br>`sql.rows` - Python                                                                                                                 |
 | `db.cassandra.cluster`           | `cassandra.cluster` - Python, Go                                                                                                                                                                                                |
 | `db.cassandra.consistency_level` | `cassandra.consistency_level` - Python, Go                                                                                                                                                                                      |
@@ -187,14 +187,14 @@ Sur le backend, Datadog crée les balises de span suivantes sur les spans après
 
 ##### File d'attente de messages {#message-queue}
 
-| **Nom**                               | **Remap from**                                                                                             |
+| **Nom**                               | **Remapper depuis**                                                                                             |
 |----------------------------------------|------------------------------------------------------------------------------------------------------------|
 | `messaging.destination`                | `amqp.destination` - Node.js<br>`amqp.queue` - .NET<br>`msmq.queue.path` - .NET<br>`aws.queue.name` - .NET |
 | `messaging.url`                        | `aws.queue.url` - .NET, Java                                                                               |
 | `messaging.message_id`                 | `server_id` - Go                                                                                           |
 | `messaging.message_payload_size`       | `message.size` - .NET, Java                                                                                |
 | `messaging.operation`                  | `amqp.command` - .NET<br>`msmq.command` - .NET                                                             |
-| `messaging.rabbitmq.routing_key`       | `amqp.routing_key` - Java<br>`amqp.routingKey` - Node.js|
+| `messaging.rabbitmq.routing_key`       | `amqp.routing_key` - Java<br>`amqp.routingKey` - Nodes.js                                                  |
 | `messaging.rabbitmq.delivery_mode`     | `messaging.rabbitmq.exchange` - .NET                                                                       |
 | `messaging.msmq.message.transactional` | `msmq.message.transactional` - .NET                                                                        |
 | `messaging.msmq.queue.transactional`   | `msmq.queue.transactional` - .NET                                                                          |
@@ -207,7 +207,7 @@ Sur le backend, Datadog crée les balises de span suivantes sur les spans après
 
 ##### Appels de procédure à distance {#remote-procedure-calls}
 
-| **Nom**                       | **Remap from**                                                                                          |
+| **Nom**                       | **Remapper depuis**                                                                                          |
 |--------------------------------|---------------------------------------------------------------------------------------------------------|
 | `rpc.service`                  | `grpc.method.service` - Python, .NET                                                                    |
 | `rpc.method`                   | `grpc.method.name` - Python, .NET, Go                                                                   |
@@ -220,17 +220,17 @@ Sur le backend, Datadog crée les balises de span suivantes sur les spans après
 
 ##### Erreurs {#errors}
 
-| **Nom**                       | **Remappage depuis**                                                                                          |
+| **Nom**                       | **Remapper depuis**                                                                                          |
 |--------------------------------|---------------------------------------------------------------------------------------------------------|
-| `error.message`                  | `error.msg` - Tous les langages                      |
+| `error.message`                  | `error.msg` - Toutes les langues                      |
 
-### Ignorer les traces basées sur les ressources {#ignoring-traces-based-on-resources}
+### Ignorer les traces en fonction des ressources {#ignoring-traces-based-on-resources}
 
-L'option **ignore resources** permet d'exclure les ressources si le span racine global de la trace correspond à certains critères. Voir [Exclure les ressources de la collecte][5]. Cette option s'applique à tous les services qui envoient des traces à cet Agent Datadog particulier. Les traces qui sont ignorées en raison des ressources à ignorer ne sont pas incluses dans les métriques de trace.
+L'option **ignore resources** permet d'exclure des ressources si le span racine global de la trace correspond à certains critères. Consultez [Exclure des ressources de la collecte][5]. Cette option s'applique à tous les services qui envoient des traces à ce Datadog Agent particulier. Les traces abandonnées en raison de l'option ignore resources ne sont pas incluses dans les métriques de trace.
 
-Vous pouvez spécifier les ressources à ignorer soit dans le fichier de configuration de l'Agent, `datadog.yaml`, soit avec la variable d'environnement `DD_APM_IGNORE_RESOURCES`. Voir les exemples ci-dessous.
+Vous pouvez spécifier les ressources à ignorer soit dans le fichier de configuration de l'Agent, `datadog.yaml`, soit avec la variable d'environnement `DD_APM_IGNORE_RESOURCES`. Consultez les exemples ci-dessous.
 
-Utilisation de `datadog.yaml` :
+Utilisation de `datadog.yaml` :
 
 {{< code-block lang="yaml" filename="datadog.yaml" >}}
 apm_config:
@@ -241,33 +241,33 @@ apm_config:
   ignore_resources: ["(GET|POST) /healthcheck","API::NotesController#index"]
 {{< /code-block >}}
 
-Utilisation de `DD_APM_IGNORE_RESOURCES` :
+Utilisation de `DD_APM_IGNORE_RESOURCES` :
 
 ```shell
 DD_APM_IGNORE_RESOURCES="(GET|POST) /healthcheck,API::NotesController#index"
 ```
 
-**Notes** :
-- Lors de l'utilisation du format de variable d'environnement (`DD_APM_IGNORE_RESOURCES`), les valeurs doivent être fournies sous forme de liste de chaînes séparées par des virgules.
-- La syntaxe regex que l'Agent de Trace accepte est évaluée par [regexp][6] de Go.
+**Remarques** :
+- Lorsque vous utilisez le format de variable d'environnement (`DD_APM_IGNORE_RESOURCES`), les valeurs doivent être fournies sous forme de liste de chaînes séparées par des virgules.
+- La syntaxe regex acceptée par le Trace Agent est évaluée par [regexp][6] de Go.
 - Selon votre stratégie de déploiement, vous devrez peut-être ajuster la regex en échappant les caractères spéciaux.
-- Si vous utilisez des conteneurs dédiés avec Kubernetes, assurez-vous que la variable d'environnement pour l'option de ressource à ignorer est appliquée au conteneur **trace-agent**.
+- Si vous utilisez des conteneurs dédiés avec Kubernetes, assurez-vous que la variable d'environnement de l'option permettant d'ignorer les ressources est appliquée au conteneur **trace-agent**.
 
 #### Exemple {#example}
 
-Considérez une trace qui contient des appels à `/api/healthcheck` dont vous ne souhaitez pas avoir de traces :
+Considérez une trace contenant des appels vers `/api/healthcheck` dont vous souhaitez ignorer les traces :
 
-{{< img src="tracing/guide/ignoring_apm_resources/ignoreresources.png" alt="Flame graph d'une ressource que vous souhaitez que le SDK ignore" style="width:90%;">}}
+{{< img src="tracing/guide/ignoring_apm_resources/ignoreresources.png" alt="Graphique de flammes d'une ressource que vous souhaitez que le SDK ignore" style="width:90%;">}}
 
-Notez le nom de ressource de la span racine globale.
+Notez le nom de la ressource du span racine global.
 
 - Nom de l'opération : `rack.request`
 - Nom de la ressource : `Api::HealthchecksController#index`
 - Http.url : `/api/healthcheck`
 
-Pour utiliser correctement l'option de ressource à ignorer, la règle regex écrite doit correspondre au nom de la ressource, `Api::HealthchecksController#index`. Quelques options regex sont possibles, mais pour filtrer exactement les traces de cette ressource telles qu'elles sont, une regex potentielle à utiliser est `Api::HealthchecksController#index$`.
+Pour utiliser correctement l'option permettant d'ignorer les ressources, la règle regex définie doit correspondre au nom de la ressource, `Api::HealthchecksController#index`. Plusieurs expressions régulières sont possibles, mais pour filtrer les traces de cette ressource précisément, vous pouvez utiliser `Api::HealthchecksController#index$`.
 
-La syntaxe peut varier en fonction de votre déploiement 
+Selon votre méthode de déploiement, la syntaxe diffère légèrement :
 
 {{< tabs >}}
 {{% tab "datadog.yaml" %}}
@@ -277,7 +277,7 @@ apm_config:
   ignore_resources: Api::HealthchecksController#index$
 {{< /code-block >}}
 
-Pour plusieurs valeurs :
+Pour plusieurs valeurs :
 
 {{< code-block lang="yaml" >}}
 apm_config:
@@ -285,9 +285,9 @@ apm_config:
 {{< /code-block >}}
 
 {{% /tab %}}
-{{% tab "Docker compose" %}}
+{{% tab "Docker Compose" %}}
 
-Dans la liste des variables d'environnement du conteneur de l'Agent Datadog, ajoutez `DD_APM_IGNORE_RESOURCES` avec un modèle comme l'exemple ci-dessous. Docker Compose a sa propre [substitution de variables][1] à prendre en compte lorsque vous utilisez des caractères spéciaux comme `$`.
+Dans la liste des variables d'environnement du conteneur Datadog Agent, ajoutez `DD_APM_IGNORE_RESOURCES` avec un modèle comme dans l'exemple ci-dessous. Docker Compose possède sa propre [substitution de variable][1] à prendre en compte lorsque vous utilisez des caractères spéciaux comme `$`.
 
 {{< code-block lang="yaml" >}}
     environment:
@@ -307,7 +307,7 @@ Pour plusieurs valeurs :
 {{% /tab %}}
 {{% tab "Docker run" %}}
 
-Dans votre commande docker run pour démarrer l'Agent Datadog, ajoutez `DD_APM_IGNORE_RESOURCES` :
+Dans votre commande docker run pour lancer le Datadog Agent, ajoutez `DD_APM_IGNORE_RESOURCES` :
 
 {{< code-block lang="shell" >}}
 docker run -d --name datadog-agent \
@@ -330,9 +330,9 @@ Pour plusieurs valeurs :
 {{< /code-block >}}
 
 {{% /tab %}}
-{{% tab "DaemonSet Kubernetes" %}}
+{{% tab "Kubernetes DaemonSet" %}}
 
-Dans le conteneur dédié de trace-agent, ajoutez la variable d'environnement `DD_APM_IGNORE_RESOURCES` :
+Dans le conteneur trace-agent dédié, ajoutez la variable d'environnement `DD_APM_IGNORE_RESOURCES` :
 
 {{< code-block lang="yaml" >}}
     - name: trace-agent
@@ -383,7 +383,7 @@ Pour plusieurs valeurs :
 {{% /tab %}}
 {{% tab "Kubernetes Helm" %}}
 
-Dans la section `traceAgent` du fichier `values.yaml`, ajoutez `DD_APM_IGNORE_RESOURCES` dans la section `env`, puis [démarrez helm comme d'habitude][1].
+Dans la section `traceAgent` du fichier `values.yaml`, ajoutez `DD_APM_IGNORE_RESOURCES` dans la section `env`, puis [lancez helm comme d'habitude][1].
 
 {{< code-block lang="yaml" filename="values.yaml" >}}
     traceAgent:
@@ -401,7 +401,7 @@ Pour plusieurs valeurs :
           value: value1, Api::HealthchecksController#index$
 {{< /code-block >}}
 
-Alternativement, vous pouvez définir `agents.containers.traceAgent.env` dans la commande `helm install` :
+Sinon, vous pouvez définir `agents.containers.traceAgent.env` dans la commande `helm install` :
 
 {{< code-block lang="shell" >}}
 helm install dd-agent -f values.yaml \
@@ -415,7 +415,7 @@ helm install dd-agent -f values.yaml \
 {{% /tab %}}
 {{% tab "Définition de tâche Amazon ECS" %}}
 
-Si vous utilisez Amazon ECS (comme sur EC2), dans la définition de votre conteneur Agent Datadog, ajoutez la variable d'environnement `DD_APM_IGNORE_RESOURCES` avec des valeurs telles que le JSON évalue à quelque chose comme ceci :
+Si vous utilisez Amazon ECS (par exemple sur EC2), dans votre définition de conteneur Datadog Agent, ajoutez la variable d'environnement `DD_APM_IGNORE_RESOURCES` avec les valeurs telles que le JSON s'évalue comme suit :
 
 {{< code-block lang="json" >}}
     "environment": [
@@ -430,24 +430,42 @@ Si vous utilisez Amazon ECS (comme sur EC2), dans la définition de votre conten
 {{% /tab %}}
 {{< /tabs >}}
 
-<div class="alert alert-danger">Filtrer les traces de cette manière supprime ces requêtes des <a href="/tracing/guide/metrics_namespace/">métriques de trace</a>. Pour des informations sur la façon de réduire l'ingestion sans affecter les métriques de trace, voir <a href="/tracing/trace_ingestion/ingestion_controls">contrôles d'ingestion</a>.</div>
+### Choisir entre les tags de filtrage et les ressources ignorées {#choosing-between-filter-tags-and-ignore-resources}
+
+Les deux options vérifient uniquement le span racine d'une trace :
+
+- **Les tags de filtrage** correspondent à une clé de tag et à une valeur sur le span racine. Le nom de l'opération et le nom de la ressource ne sont pas des tags. Les tags de filtrage ne peuvent donc pas correspondre à ces noms.
+- **Les ressources à ignorer** comparent le nom de la ressource du span racine à une expression régulière.
+
+Par exemple, pour supprimer les traces dont le span racine est une commande Redis `SET`, recherchez d'abord le span racine dans Trace Explorer et vérifiez son nom d'opération, son nom de ressource et ses tags. Dans le SDK Python :
+
+- Le nom de l'opération est `redis.command`. Comme il ne s'agit pas d'un tag, `DD_APM_FILTER_TAGS_REJECT="redis.command:SET"` ne supprime pas ces traces.
+- Par défaut, le nom de la ressource est le nom de la commande, `SET`. Faites correspondre ce nom à l'aide de l'option ignore resources :
+
+  ```shell
+  DD_APM_IGNORE_RESOURCES="^SET$"
+  ```
+
+Si l'appel Redis est un span enfant d'une trace plus large, telle qu'une requête web, aucune des deux options ne supprime cette trace.
+
+<div class="alert alert-danger">Le filtrage des traces de cette manière supprime ces requêtes des <a href="/tracing/guide/metrics_namespace/">métriques de trace</a>. Pour plus d'informations sur la façon de réduire l'ingestion sans affecter les métriques de trace, consultez les <a href="/tracing/trace_ingestion/ingestion_controls">contrôles d'ingestion</a>.</div>
 
 ## Configuration du traceur {#tracer-configuration}
 
-Certains traceurs de langage peuvent supprimer des traces avant qu'elles ne soient envoyées à l'Agent Datadog. Utilisez cette option si vous avez des exigences spécifiques à l'application.
+Certains traceurs propres à un langage peuvent supprimer des traces avant leur envoi au Datadog Agent. Utilisez cette option si vous avez des exigences spécifiques à l'application.
 
 <div class="alert alert-warning">
-1. Si la requête est associée à une trace distribuée, la trace résultante peut avoir une inexactitude d'échantillonnage si vous supprimez des portions de celle-ci en raison de ces règles de filtrage.<br> 
-2. Filtrer les traces de cette manière supprime ces requêtes des <a href="/tracing/guide/metrics_namespace/">métriques de trace</a>. Pour des informations sur la façon de réduire l'ingestion sans affecter les métriques de trace, voir <a href="/tracing/trace_ingestion/ingestion_controls">contrôles d'ingestion</a>.</div>
+1. Si la requête est associée à une trace distribuée, la trace résultante peut présenter une imprécision d'échantillonnage si vous en supprimez des portions en raison de ces règles de filtrage.<br> 
+2. Filtrer les traces de cette manière supprime ces requêtes des <a href="/tracing/guide/metrics_namespace/">métriques de trace</a>. Pour plus d'informations sur la façon de réduire l'ingestion sans affecter les métriques de trace, consultez les <a href="/tracing/trace_ingestion/ingestion_controls">contrôles d'ingestion</a>.</div>
 
 
 {{< programming-lang-wrapper langs="ruby,python,nodeJS,java" >}}
 
 {{< programming-lang lang="ruby" >}}
 
-Le traceur Ruby dispose d'un pipeline de post-traitement qui supprime les traces qui répondent à certains critères. Plus d'informations et d'exemples peuvent être trouvés dans [Post-traitement des traces][1].
+Le traceur Ruby dispose d'un pipeline de post-traitement qui supprime les traces répondant à certains critères. Vous trouverez plus d'informations et d'exemples dans [Post-traitement des traces][1].
 
-Par exemple, si le nom de la ressource est `Api::HealthchecksController#index`, utilisez la classe `Datadog::Tracing::Pipeline::SpanFilter` pour supprimer les traces contenant le nom de la ressource. Ce filtre peut également être utilisé pour correspondre à d'autres métadonnées disponibles pour l'[objet span][2].
+Par exemple, si le nom de la ressource est `Api::HealthchecksController#index`, utilisez la classe `Datadog::Tracing::Pipeline::SpanFilter` pour supprimer les traces qui contiennent le nom de la ressource. Ce filtre peut également être utilisé pour filtrer en fonction d'autres métadonnées disponibles pour l'[objet span][2].
 
 ```
 Datadog::Tracing.before_flush(
@@ -465,7 +483,7 @@ Le traceur Python offre une option pour filtrer les traces indésirables :
 
 ### Utilisation de filtres personnalisés {#using-custom-filters}
 
-Pour des cas d'utilisation avancés, vous pouvez créer des filtres personnalisés :
+Pour les cas d'utilisation avancés, vous pouvez créer des filtres personnalisés :
 
 ```py
 from ddtrace.trace import tracer
@@ -490,7 +508,7 @@ tracer.configure(trace_processors=[CustomFilter(r'http://.*/healthcheck$')])
 
 {{< programming-lang lang="nodeJS" >}}
 
-Configurez une liste de blocage sur le plugin [Http][1]. Prenez note de ce sur quoi la liste de blocage correspond dans la documentation de l'API. Par exemple, les requêtes Http entrantes correspondent aux chemins d'URL, donc si le tag span `http.url` de la trace est `http://<domain>/healthcheck`, écrivez une règle qui correspond à l'URL `healthcheck` :
+Configurez une liste de blocage sur le plugin [Http][1]. Consultez la documentation de l'API pour savoir sur quels éléments porte la liste de blocage. Par exemple, pour les requêtes Http entrantes, la correspondance s'effectue sur les chemins d'URL ; donc, si le tag de span `http.url` de la trace est `http://<domain>/healthcheck`, écrivez une règle qui correspond à l'URL `healthcheck` :
 
 
 ```
@@ -509,14 +527,14 @@ tracer.use('http', {
 //import http
 
 ```
-<div class="alert alert-info">La configuration du SDK pour l'intégration doit venir <em>avant</em> que ce module instrumenté soit importé.</div>
+<div class="alert alert-info">La configuration du SDK pour l'intégration doit être effectuée <em>avant</em> que ce module instrumenté ne soit importé.</div>
 
 [1]: https://datadoghq.dev/dd-trace-js/interfaces/export_.plugins.connect.html#blocklist
 {{< /programming-lang >}}
 
 {{< programming-lang lang="java" >}}
 
-Le traceur Java a une option pour un `TraceInterceptor` personnalisé afin de filtrer certains spans. Voir [Étendre les traceurs][1].
+Le traceur Java dispose d'une option pour un `TraceInterceptor` personnalisé afin de filtrer certains spans. Consultez [Étendre les traceurs][1].
 
 Par exemple, si votre nom de ressource est `GET /healthcheck`, écrivez un intercepteur de trace qui supprime les traces contenant ce nom de ressource. Ajustez la logique pour répondre à votre cas d'utilisation.
 

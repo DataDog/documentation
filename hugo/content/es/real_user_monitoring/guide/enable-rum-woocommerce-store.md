@@ -1,62 +1,62 @@
 ---
+description: Configure el monitoreo de RUM en tiendas WooCommerce para rastrear el
+  comportamiento del cliente, optimizar el rendimiento y mejorar las tasas de conversión
+  de comercio electrónico.
 further_reading:
 - link: /real_user_monitoring/guide/rum-for-product-analytics/
   tag: Documentación
-  text: Uso de RUM y Session Replay para el análisis de productos
+  text: Utilice RUM y Session Replay para Product Analytics
 - link: /real_user_monitoring/guide/alerting-with-conversion-rates/
   tag: Documentación
-  text: Generación de alertas con tasas de conversión
-title: Habilitar RUM en tu tienda WooCommerce
+  text: Alerting con tasas de conversión
+title: Habilite RUM en su tienda WooCommerce
 ---
+## Descripción general {#overview}
 
-## Información general
-
-Comprender cómo interactúan los clientes con tus páginas web es esencial para el éxito de tu tienda en línea.
-
+Comprender cómo interactúan los clientes con sus páginas web es crucial para el éxito de su tienda en línea.
 
 
-Esta guía te explica cómo puedes configurar Real User Monitoring en tu WordPress + tienda con tecnología WooCommerce.
 
-## Configuración
+Esta guía explica cómo puede configurar Real User Monitoring en su tienda basada en WordPress + WooCommerce.
 
-1. Inicia sesión en tu panel de administración de WordPress.
-2. En **Complementos**, haz clic en **Añadir nuevo**.
+## Configuración {#setup}
 
-   {{< img src="real_user_monitoring/guide/enable-rum-woocommerce-store/enable-rum-woocommerce-1.png" alt="Habilitar RUM en tu tienda WooCommerce" style="width:30%;">}}
+1. Inicie sesión en su panel de administración de WordPress.
+2. En {{< ui >}}Plugins{{< /ui >}}, haga clic en {{< ui >}}Add New{{< /ui >}}.
 
-3. Busca **WPCode** y haz clic en **Instalar ahora**.
+   {{< img src="real_user_monitoring/guide/enable-rum-woocommerce-store/enable-rum-woocommerce-1.png" alt="Habilite RUM en su tienda WooCommerce" style="width:30%;">}}
 
-   {{< img src="real_user_monitoring/guide/enable-rum-woocommerce-store/enable-rum-woocommerce-2.png" alt="Habilitar RUM en tu tienda WooCommerce" style="width:50%;">}}
+3. Busque **WPCode** y haga clic en {{< ui >}}Install Now{{< /ui >}}.
 
-4. Una vez instalado WPCode, haz clic en **Activar**.
+   {{< img src="real_user_monitoring/guide/enable-rum-woocommerce-store/enable-rum-woocommerce-2.png" alt="Habilite RUM en su tienda WooCommerce" style="width:50%;">}}
 
-   {{< img src="real_user_monitoring/guide/enable-rum-woocommerce-store/enable-rum-woocommerce-3.png" alt="Habilitar RUM en tu tienda WooCommerce" style="width:50%;">}}
+4. Después de haber instalado WPCode, haga clic en {{< ui >}}Activate{{< /ui >}}.
 
-5. Busca la nueva sección **Fragmentos de código** en el menú de WordPress y haz clic en **Header y Footer**.
+   {{< img src="real_user_monitoring/guide/enable-rum-woocommerce-store/enable-rum-woocommerce-3.png" alt="Habilite RUM en su tienda WooCommerce" style="width:50%;">}}
 
-   {{< img src="real_user_monitoring/guide/enable-rum-woocommerce-store/enable-rum-woocommerce-4.png" alt="Habilitar RUM en tu tienda WooCommerce" style="width:30%;">}}
+5. Busque la sección {{< ui >}}Code Snippets{{< /ui >}} recién agregada en su menú de WordPress y haga clic en {{< ui >}}Header & Footer{{< /ui >}}.
 
-6. Inicializa el SDK RUM del navegador añadiendo el fragmento de código SDK dentro de la sección **Header** y guarda los cambios haciendo clic en el botón **Guardar**. Para obtener más información sobre qué método de instalación elegir, consulta la [documentación de monitorización del Navegador RUM][1].
+   {{< img src="real_user_monitoring/guide/enable-rum-woocommerce-store/enable-rum-woocommerce-4.png" alt="Habilite RUM en su tienda WooCommerce" style="width:30%;">}}
 
-   {{< img src="real_user_monitoring/guide/enable-rum-woocommerce-store/enable-rum-woocommerce-5.png" alt="Habilitar RUM en tu tienda WooCommerce" >}}
+6. Inicialice el Browser RUM SDK agregando el fragmento de código del SDK dentro de la sección {{< ui >}}Header{{< /ui >}} y guarde los cambios haciendo clic en el botón {{< ui >}}Save{{< /ui >}}. Para obtener más información sobre qué método de instalación elegir, consulte la [RUM Browser Monitoring documentation][1].
 
-## Para empezar a explorar
+   {{< img src="real_user_monitoring/guide/enable-rum-woocommerce-store/enable-rum-woocommerce-5.png" alt="Habilite RUM en su tienda WooCommerce" >}}
 
-Una vez que hayas inicializado el SDK del Navegador RUM, puedes empezar a utilizar Real User Monitoring con tu tienda WooCommerce.
+## Comience a explorar {#start-exploring}
 
-Por ejemplo, podrás:
+Una vez que haya inicializado el Browser RUM SDK, puede comenzar a usar Real User Monitoring con su tienda WooCommerce.
 
-- Obtener información valiosa sobre el comportamiento de tus clientes
-tomando decisiones basadas en datos para mejorar tu tienda
-- Aumentar la conversión viendo las sesiones enriquecidas de grabaciones del navegador utilizando [Session Replay][2]
-- Utilizar el [análisis de embudo][3] para comprender mejor el recorrido del cliente o
-- [Generar métricas][4] a partir de esas sesiones recién capturadas.
+Por ejemplo, puede:
 
-## Referencias adicionales
+- Obtenga información valiosa sobre el comportamiento de sus clientes al
+tomar decisiones basadas en datos para mejorar su tienda
+- Aumente la conversión viendo grabaciones de sesiones enriquecidas en el navegador con [Session Replay][2] o
+- [Genere métricas][3] a partir de esas sesiones recién capturadas
+
+## Lecturas adicionales {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
-[1]: /es/real_user_monitoring/browser/setup/#choose-the-right-installation-method/
-[2]: /es/real_user_monitoring/session_replay/
-[3]: /es/product_analytics/journeys/funnel_analysis
-[4]: /es/real_user_monitoring/platform/generate_metrics/
+[1]: /es/real_user_monitoring/setup/install/?platform=browser
+[2]: /es/session_replay/
+[3]: /es/real_user_monitoring/measure_health_with_metrics/create_custom_metrics/

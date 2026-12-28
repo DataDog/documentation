@@ -2,7 +2,7 @@
 description: 컨테이너 관련 문제 해결
 further_reading:
 - link: /containers/troubleshooting/duplicate_hosts
-  tag: 문서
+  tag: Documentation
   text: AWS(EC2 또는 EKS)의 Kubernetes에서 중복된 호스트 발생
 title: 컨테이너 문제 해결
 ---
@@ -98,6 +98,17 @@ IAM 정책이 업데이트되었는지 확인하세요.
 
 AKS(Azure Kubernetes Service) 및 GKE(Google Kubernetes Engine)와 같은 관리형 서비스에서는 사용자가 컨트롤 플레인 구성 요소에 액세스할 수 없습니다. 결과적으로 이러한 환경에서는 `kube_apiserver`, `kube_controller_manager`, `kube_scheduler` 또는 `etcd` 검사를 실행할 수 없습니다.
 
+### 추적의 컨테이너 태그 누락 {#traces-are-missing-container-tags}
+
+애플리케이션 포드의 추적에 호스트 및 스팬 태그는 있지만 `container_id` 또는 `pod_name` 같은 컨테이너 또는 포드 태그가 없는 경우, Agent가 추적을 보낸 컨테이너를 식별할 수 없습니다. 이는 cgroup v2를 사용하는 노드에서 발생할 수 있습니다. 이러한 노드에서는 컨테이너 내부의 `/proc/self/cgroup`에 컨테이너 ID가 포함되지 않을 수 있으므로 SDK가 이를 Agent로 보낼 수 없습니다.
+
+애플리케이션 포드가 Unix Domain Socket(UDS)을 통해 Agent로 추적을 보내도록 구성합니다. UDS를 사용하면 Agent가 추적을 보낸 프로세스를 식별하고 cgroup v2 노드에서도 해당 컨테이너를 확인합니다. 이를 위해서는 다음이 필요합니다:
+
+- Agent v7.49.1 이상.
+- 호스트 PID 네임스페이스에서 실행 중인 Agent(전송 프로세스를 조회할 수 있어야 함). Datadog Helm 차트는 기본적으로 이 작업을 수행합니다(`datadog.useHostPID: true`). Datadog Operator를 사용하는 경우 `DatadogAgent` 리소스에서 `spec.override.nodeAgent.hostPID: true` 항목을 설정합니다.
+
+설정 단계는 [Kubernetes APM - 추적 수집][17]을 참조하세요.
+
 ## ECS Fargate {#ecs-fargate}
 
 ### Windows Agent 서비스 시작 중 시간 초과 발생 {#windows-agent-times-out-while-starting-service}
@@ -178,3 +189,4 @@ $ docker exec -it <AGENT_CONTAINER_ID> curl -k -v "<METRIC_ENDPOINT>"
 [14]: https://docs.datadoghq.com/ko/logs/guide/aws-eks-fargate-logs-with-kinesis-data-firehose/#overview
 [15]: https://docs.datadoghq.com/ko/agent/troubleshooting/send_a_flare
 [16]: https://docs.datadoghq.com/ko/containers/kubernetes/installation/?tab=operator
+[17]: /ko/containers/kubernetes/apm/#configure-your-application-pods-to-submit-traces-to-datadog-agent

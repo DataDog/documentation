@@ -45,6 +45,8 @@ gates:
 comments:
   enabled: true
   file_breakdown: true
+annotations:
+  enabled: true
 ```
 
 ## 서비스 구성 {#services-configuration}
@@ -332,11 +334,35 @@ comments:
 
 `comments.enabled`가 `false`인 경우 분석은 아무런 영향을 미치지 않습니다.
 
+## 인라인 주석 {#inline-annotations}
+
+풀 요청에서 추가된 라인 중 테스트 범위가 아닌 라인에 Datadog이 코멘트를 달도록 하려면 `annotations.enabled`를 `true`로 설정합니다.
+
+{{< code-block lang="yaml" filename="code-coverage.datadog.yml" >}}
+schema-version: v1
+annotations:
+  enabled: true
+{{< /code-block >}}
+
+`annotations` 블록은 다음 필드를 허용합니다.
+
+| 필드 | 유형 | 기본값 | 설명 |
+|---|---|---|---|
+| `enabled` | 불리언 | `false` | Datadog이 풀 요청 diff에서 범위에 포함되지 않는 라인에 주석을 달지 여부를 나타냅니다. |
+
+주석이 활성화되면 Datadog에서 수행하는 작업은 다음과 같습니다.
+
+- 풀 요청이 추가하는 실행 가능한 라인에만 주석을 달고, [일부분만 범위에 포함되는][5] 라인은 범위에 포함되지 않은 것으로 간주합니다.
+- 범위에 포함되지 않은 연속 라인을 단일 주석으로 그룹화하여 포함되지 않은 범위 각각에 하나의 주석이 달립니다.
+- 풀 요청당 주석을 최대 30개까지 게시합니다. 포함되지 않은 범위가 더 많은 경우 요약 코멘트는 총 개수를 보고하고 Datadog의 전체 보고서로 연결합니다.
+- 해당 라인이 범위에 포함되면 주석을 해결됨으로 표시합니다.
+- 요약 코멘트와 독립적으로 주석을 게시합니다. `comments.enabled`를 `false`로 설정해도 주석이 비활성화되지 않습니다. 코멘트가 비활성화되어 있고 30개 주석 제한을 초과하는 경우 Datadog은 포함되지 않은 범위의 총 개수만 보고하는 요약 코멘트를 계속 게시합니다.
+
+**참고**: 인라인 주석은 Bitbucket에서 지원되지 않습니다.
+
 ## 이월 {#carryforward}
 
-{{< callout url="#" btn_hidden="true" header="미리 보기에 참여하세요!">}}이월은 미리 보기로 제공되고 있으며, 변경될 수 있습니다.{{< /callout >}}
-
-구성 파일에서 [이월][4]을(를) 활성화하여 커밋에 대해 모든 CI 작업이 실행되지 않을 때 상위 커밋의 커버리지 데이터를 재사용할 수 있습니다. 이월은 [플래그][3]에서 작동하므로 관련된 모든 보고서에 `--flags` 태그가 지정되어야 합니다.
+구성 파일에서 [이월][4]을 활성화하여 커밋에 대해 모든 CI 작업이 실행되지 않을 때 상위 커밋의 커버리지 데이터를 재사용할 수 있습니다. 이월은 [플래그][3]에서 작동하므로 관련된 모든 보고서에 `--flags` 태그가 지정되어야 합니다.
 
 리포지토리의 모든 플래그에 대해 이월을 활성화하려면 다음을 실행합니다.
 
@@ -413,3 +439,4 @@ Glob 관련 문자(`*`, `?`, `[`, `]`)를 포함하는 패턴은 Glob 패턴으�
 [2]: https://app.datadoghq.com/ci/pr-gates/rule/create?dataSource=code_coverage
 [3]: /ko/code_coverage/flags
 [4]: /ko/code_coverage/carryforward
+[5]: /ko/code_coverage/coverage_calculation#partial-coverage

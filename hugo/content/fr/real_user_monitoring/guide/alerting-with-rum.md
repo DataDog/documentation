@@ -1,91 +1,99 @@
 ---
-description: Ce guide explique comment créer des alertes basées sur des événements
-  RUM.
+description: Guide de création d'alertes sur les événements RUM.
 further_reading:
-- link: /real_user_monitoring/dashboards/
+- link: /real_user_monitoring/administer_and_extend_rum/dashboards/
   tag: Documentation
   text: Dashboards RUM
 - link: /monitors/create/types/real_user_monitoring/
   tag: Documentation
-  text: Monitor RUM
+  text: RUM Monitor
 - link: /monitors/
   tag: Documentation
-  text: Alertes
-
-title: Alertes basées sur les données RUM
+  text: Alerting
+title: Alerting à partir des données RUM
 ---
+## Présentation {#overview}
 
-## Présentation
+Le Real User Monitoring (RUM) vous permet de créer des alertes concernant les comportements atypiques dans vos applications. Avec [RUM without Limits™][1], utilisez des moniteurs basés sur des métriques pour alerter sur l'ensemble de votre trafic non échantillonné avec une rétention de 15 mois. Les moniteurs basés sur des métriques prennent en charge des conditions d'alerte avancées telles que la détection d'anomalies.
 
-La solution Real User Monitoring (RUM) vous permet de créer des alertes afin d'être informé en cas de comportements anormaux au sein de vos applications. Vos monitors RUM peuvent inclure des conditions complexes, des seuils prédéfinis, ainsi que plusieurs requêtes permettant de calculer des moyennes, des taux et des métriques sur les performances (comme le score Apdex).
+## Créer un moniteur RUM {#create-a-rum-monitor}
 
-## Définir votre requête de recherche
+Pour créer un moniteur RUM dans Datadog, commencez par accéder à [{{< ui >}}Monitors{{< /ui >}} > {{< ui >}}New Monitor{{< /ui >}} > {{< ui >}}Real User Monitoring{{< /ui >}}][2].
 
-Pour créer un monitor RUM, commencez par consulter la [section Monitor RUM][1]. Vous pouvez ajouter une ou plusieurs requêtes pour filtrer vos données RUM dans le [RUM Explorer][2]. Pour chaque requête, vous pouvez restreindre vos données à une application ou à une page spécifique pour un contrôle plus précis.
+Ensuite, choisissez l'une des méthodes suivantes pour créer votre moniteur :
 
-Vous pouvez utiliser les facettes recueillies par RUM, notamment les [facettes et mesures personnalisées][3]. Le champ `measure by` vous permet de mesurer des totaux liés aux vues, comme le temps de chargement, la durée totale et le nombre d'erreurs.
+- **[Commencer avec un modèle][3]** : Datadog propose plusieurs modèles prédéfinis pour les scénarios de surveillance RUM courants, tels que les taux d'erreur, les indicateurs clés de performance ou les vérifications de disponibilité. Parcourez la [galerie complète de modèles][3] pour commencer.
+- **Créer un moniteur personnalisé** : choisissez parmi des métriques prêtes à l'emploi ou des métriques personnalisées, puis définissez le périmètre de surveillance de votre application, de pages spécifiques ou de vues.
 
-{{< img src="real_user_monitoring/guide/alerting-with-rum/high-rum-views-errors.png" alt="Requête de recherche pour une alerte se déclenchant lorsqu'une vue compte plus de huit erreurs" style="width:100%;">}}
+En savoir plus sur la [création de moniteurs RUM][4].
 
-La requête de recherche de l'exemple ci-dessus permet à un monitor RUM de surveiller les vues de l'application Shopist iOS, à l'aide de facettes comme `Application ID` et `View Path`. Cet exemple de monitor génère des alertes lorsqu'une vue compte un nombre élevé d'erreurs (par exemple, plus de huit).
+## Choisir entre la surveillance des métriques et des événements {#choosing-between-monitoring-metrics-and-events}
 
-## Exporter votre requête vers un monitor
+Choisissez ce que vous souhaitez surveiller en fonction de votre cas d'utilisation :
 
-Vous pouvez exporter des requêtes de recherche depuis le [RUM Explorer][2] vers un monitor afin de conserver tout leur contexte.
+- **Métriques sur l'ensemble du trafic** - Idéal pour surveiller la disponibilité, les temps de chargement, les taux d'erreur et les tendances de l'expérience utilisateur. Pour les clients RUM without Limits™, les moniteurs basés sur des métriques offrent une visibilité complète sur le trafic non échantillonné (avant l'application des filtres de rétention), une rétention de 15 mois et des fonctionnalités avancées telles que la détection d'anomalies et les prévisions.
+- **Événements conservés** - Idéal pour détecter les problèmes critiques à faible fréquence qui nécessitent le contexte complet de l'événement. Utilisez des moniteurs basés sur des événements lorsque vous devez alerter sur des données indexées ou des attributs spécifiques non disponibles sous forme de métriques. Configurez des filtres de rétention pour vous assurer que les données pertinentes sont capturées.
 
-{{< img src="real_user_monitoring/guide/alerting-with-rum/export-to-monitor.mp4" alt="Le bouton Export en haut à droite du RUM Explorer" video="true" style="width:100%;" >}}
 
-La requête de recherche de l'exemple ci-dessus permet à un monitor RUM de surveiller les images de plus de 1 Mo. Les images volumineuses sont susceptibles de nuire aux performances de votre application.
+  Pour créer un moniteur basé sur des événements, vous pouvez exporter des requêtes de recherche depuis le [RUM Explorer][5]. Utilisez toutes les facettes collectées par RUM, y compris les [facettes et mesures personnalisées][6], et le champ `measure by` pour les décomptes liés aux vues comme le temps de chargement et le nombre d'erreurs.
 
-Cliquez sur le bouton **Export** pour exporter votre requête de recherche vers un monitor RUM préconfiguré. Pour en savoir plus, consultez la section [Exporter des événements RUM][4].
+## Exporter des requêtes depuis la page d'accueil RUM {#export-queries-from-the-rum-homepage}
 
-## Acheminer votre alerte
+Vous pouvez exporter des requêtes existantes depuis la [page d'accueil RUM][12] pour créer un moniteur avec toutes les requêtes et le contexte préservés. Pour les clients utilisant [RUM without Limits™][1], les requêtes alimentant ces widgets sont basées sur les [métriques prêtes à l'emploi][13]. Pour les clients utilisant l'ancien modèle, elles sont basées sur des [événements][14].
 
-Une fois votre alerte créée, acheminez-la vers un canal personnel ou d'équipe. Pour ce faire, rédigez un message et envoyez un test de notification. Pour en savoir plus, consultez la section [Notifications][5].
+{{< img src="real_user_monitoring/guide/alerting-with-rum/create-monitor-homepage.png" alt="Bouton Export dans le coin supérieur droit du RUM Explorer" style="width:100%;" >}}
 
-## Exemples d'alertes
+Cliquez sur le bouton {{< ui >}}Export{{< /ui >}} > {{< ui >}}Create Monitor{{< /ui >}} pour exporter un widget vers un moniteur RUM préconfiguré. Pour plus d'informations, consultez [Exporter les Événements RUM][7]. N'oubliez pas que les moniteurs basés sur des événements doivent être utilisés avec des filtres de rétention correctement configurés.
 
-Les exemples suivants présentent des scénarios d'utilisation des alertes basées sur vos données RUM
+## Acheminer votre alerte {#route-your-alert}
 
-### Chutes des recettes
+Après avoir créé une alerte, acheminez-la vers des personnes ou des canaux en rédigeant un message et en envoyant une notification de test. Pour plus d'informations, consultez [Notifications][8].
 
-Grâce au [contexte global][6] de RUM, vous pouvez enrichir vos événements RUM en y ajoutant des attributs commerciaux, comme le montant du panier de chaque utilisateur.
+## Exemples d'Alerting {#alerting-examples}
 
-Pour cet exemple, nous partons du principe que la plupart des utilisateurs d'une application dépensent entre 800 et 1 000 $. Ici, le monitor RUM est configuré de façon à identifier les écarts qui se produisent dans les habitudes de dépenses des utilisateurs.
+Les exemples suivants mettent en évidence des cas d'utilisation courants pour les moniteurs RUM. Pour les clients RUM without Limits, ces scénarios peuvent être mis en œuvre à l'aide de moniteurs basés sur des métriques pour une visibilité sur l'ensemble de votre trafic et des fonctionnalités d'Alerting avancées.
 
-{{< img src="real_user_monitoring/guide/alerting-with-rum/revenue-dips-example-monitor.png" alt="Monitor RUM pour les chutes des recettes" style="width:100%;" >}}
+### Surveillance du trafic avec détection d'anomalies {#traffic-monitoring-with-anomaly-detection}
 
-Pour comparer les recettes de cette semaine à celles de la semaine précédente, ajoutez une fonction, par exemple `week_before` pour le champ `roll up every`. Il est également possible de définir une valeur absolue afin de calculer la différence entre les recettes de cette semaine et celles de la semaine précédente. Une notification est alors envoyée lorsque la différence dépasse 50 $.
+La surveillance du nombre de sessions aide les équipes à détecter des modèles de trafic inhabituels qui pourraient indiquer des problèmes ou des opportunités. Contrairement aux alertes basées sur des seuils, la détection d'anomalies apprend automatiquement les modèles de trafic normaux et alerte lorsque le comportement s'écarte de manière significative.
 
-{{< img src="real_user_monitoring/guide/alerting-with-rum/revenue-dips-example-alerting-conditions.png" alt="Conditions d'alerte pour un monitor RUM lié aux chutes de recettes" style="width:100%;" >}}
+Cet exemple montre un moniteur RUM utilisant la détection d'anomalies pour suivre le nombre de sessions au fil du temps. Le moniteur peut être limité à une application ou un service spécifique afin de détecter des baisses ou des pics inattendus du trafic utilisateur. La détection d'anomalies est particulièrement utile pour la surveillance du trafic car elle s'adapte aux modèles quotidiens et hebdomadaires, réduisant ainsi les fausses alertes dues aux variations de trafic attendues.
 
-### Taux d'erreur
+{{< img src="real_user_monitoring/guide/alerting-with-rum/traffic-anomaly.png" alt="Requête de moniteur RUM affichant la métrique du nombre de sessions, totalisée par nom d'application, avec des conditions d'alerte d'anomalie configurées pour se déclencher lorsque les valeurs s'écartent des modèles attendus" style="width:100%;" >}}
 
-Le taux erreurs/requêtes vous permet de calculer le pourcentage de requêtes qui entraînent des erreurs.
+### Sessions sans plantage {#crash-free-sessions}
 
-Dans cet exemple, le monitor RUM surveille le taux d'erreur de la page `/cart` sur une application Shop.ist fictive.
+Le taux de sessions sans plantage aide les équipes à suivre la fréquence à laquelle les sessions mobiles se terminent sans erreur.
 
-{{< img src="real_user_monitoring/guide/alerting-with-rum/error-rate-example-monitor.png" alt="Monitor RUM pour le taux d'erreur" style="width:100%;" >}}
+Cet exemple utilise le RUM mobile pour évaluer la stabilité de l'application sur différentes versions publiées. Le moniteur est filtré sur une application spécifique (par exemple, `Shop.ist iOS`) et regroupé par `version` pour aider à identifier les régressions liées à des versions spécifiques. La requête combine les sessions sans plantage et le nombre total de sessions pour calculer le taux de sessions sans plantage en pourcentage.
 
-### Statistiques essentielles sur les performances
+{{< img src="real_user_monitoring/guide/alerting-with-rum/crash-free-sessions.png" alt="Vue de requête affichant deux requêtes de métriques RUM pour les sessions sans plantage et les sessions inactives, filtrées sur l'application iOS Shop.ist et regroupées par version, combinées dans une formule pour calculer un taux de sessions sans plantage." style="width:100%;" >}}
 
-Real User Monitoring mesure, calcule et agrège au sein d'un score les performances de votre application sous la forme de [signaux Web essentiels][7] et de [signaux mobiles essentiels][8]. Par exemple, le Largest Contentful Paint (LCP) mesure les performances de chargement. Il est généralement admis que l'expérience des utilisateurs est positive lorsque le LCP atteint 2,5 secondes ou moins.
+### Indicateurs de performance essentiels {#performance-vitals}
 
-Dans cet exemple, le monitor RUM surveille le LCP de la page `/cart` sur une application Shop.ist fictive.
+Le Real User Monitoring mesure, calcule et évalue les performances des applications sous forme de [Core Web Vitals][10] et de [Mobile Vitals][11]. Par exemple, l'Interaction to Next Paint (INP) mesure la réactivité en suivant le temps écoulé entre une interaction utilisateur et le rendu suivant. Une référence largement utilisée est de 200 millisecondes ou moins pour une bonne réactivité.
 
-{{< img src="real_user_monitoring/guide/alerting-with-rum/high-largest-contentful-paint-example-monitor.png" alt="Monitor RUM pour le Largest Contentful Paint" style="width:100%;" >}}
+Cet exemple montre un moniteur RUM pour la métrique INP filtré sur une application spécifique (par exemple, `Shop.ist`) et regroupé par `view name` pour suivre les performances sur différentes pages. Le regroupement par nom de vue permet d'identifier précisément les pages qui rencontrent des problèmes de performance.
+ 
+{{< img src="real_user_monitoring/guide/alerting-with-rum/core-web-vital-1.png" alt="Requête de moniteur RUM affichant la métrique Interaction to Next Paint (INP) avec agrégation p75 regroupée par nom de vue, avec des conditions d'alerte de seuil définies pour les niveaux d'avertissement et d'alerte" style="width:100%;" >}}
 
-Cet exemple de monitor génère un avertissement lorsque le LCP atteint 2 secondes et une alerte lorsqu'il dépasse 2,5 secondes.
+Cet exemple de moniteur avertit lorsque l'INP dépasse 200 millisecondes et alerte lorsque l'INP dépasse 500 millisecondes. Avec les moniteurs basés sur des métriques, vous pouvez également utiliser la détection d'anomalies pour identifier quand les métriques de performance s'écartent des modèles normaux, ou utiliser des alertes de prévision pour prédire quand les seuils pourraient être dépassés.
 
-## Pour aller plus loin
+## Pour aller plus loin {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
-[1]: /fr/monitors/create/types/real_user_monitoring/#create-a-rum-monitor
-[2]: https://app.datadoghq.com/rum/explorer
-[3]: /fr/real_user_monitoring/guide/send-rum-custom-actions/#create-facets-and-measures-on-your-new-attributes
-[4]: /fr/real_user_monitoring/explorer/export/
-[5]: /fr/monitors/notify/
-[6]: /fr/real_user_monitoring/browser/modifying_data_and_context/?tab=npm#global-context
-[7]: /fr/real_user_monitoring/browser/monitoring_page_performance/#performance-metrics-for-views
-[8]: /fr/real_user_monitoring/android/mobile_vitals/
+[1]: /fr/real_user_monitoring/retain_and_recover_valuable_sessions/
+[2]: https://app.datadoghq.com/monitors/create/rum
+[3]: https://app.datadoghq.com/monitors/templates?q=real%20user%20monitoring&origination=installed&p=1
+[4]: /fr/monitors/types/real_user_monitoring/#create-a-rum-monitor
+[5]: https://app.datadoghq.com/rum/explorer
+[6]: /fr/real_user_monitoring/guide/send-rum-custom-actions/#create-facets-and-measures-on-attributes
+[7]: /fr/real_user_monitoring/investigate_problems/explore_retained_data/export/
+[8]: /fr/monitors/notify/
+[9]: /fr/real_user_monitoring/enrich_rum_data/add_custom_context/?platform=browser#add-global-attributes
+[10]: /fr/real_user_monitoring/setup/enable_rum/track_ui_latency/?platform=browser#all-performance-telemetry
+[11]: /fr/real_user_monitoring/setup/enable_rum/track_ui_latency/?platform=android#mobile-vitals
+[12]: https://app.datadoghq.com/rum/performance-monitoring
+[13]: /fr/real_user_monitoring/measure_health_with_metrics/out_of_the_box_metrics/
+[14]: /fr/real_user_monitoring/investigate_problems/explore_retained_data/events/

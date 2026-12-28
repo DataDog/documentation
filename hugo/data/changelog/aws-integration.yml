@@ -96,3 +96,9 @@ entries:
       - UpdateAWSAccountCCMConfig
       - ValidateAWSCCMConfig
     title: Use JSONAPIErrorResponse for 429 TooManyRequestsResponse schemas
+  - change_type: added
+    date: '2026-12-09'
+    link: https://github.com/DataDog/documentation/pull/42682
+    operations:
+      - ValidateAWSManagedPolicy
+    title: Add AWS managed policy validation endpoint

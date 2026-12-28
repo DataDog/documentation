@@ -25,6 +25,9 @@ further_reading:
     - link: 'https://www.datadoghq.com/blog/monitor-vsphere-tanzu-kubernetes-grid-with-datadog/'
       tag: 'Blog'
       text: 'Monitor Tanzu Kubernetes Grid on vSphere'
+    - link: '/containers/guide/kubernetes-windows-deployments'
+      tag: 'Documentation'
+      text: 'Install the Datadog Agent on Kubernetes with Windows Nodes'
 ---
 
 ## Overview
@@ -44,7 +47,7 @@ These configurations can then be customized to add any Datadog feature.
 
 ## AWS Elastic Kubernetes Service (EKS) {#EKS}
 
-No specific configuration is required.
+No specific configuration is required, except on Bottlerocket nodes.
 
 {{< tabs >}}
 {{% tab "Datadog Operator" %}}
@@ -64,6 +67,21 @@ spec:
     credentials:
       apiKey: <DATADOG_API_KEY>
       appKey: <DATADOG_APP_KEY>
+```
+
+**Note**: On Bottlerocket 1.58.0 and later, you must run the node Agent in the host PID namespace (some features, such as Cloud Network Monitoring, enable this automatically). Otherwise, the node Agent triggers continuous SELinux denials in the node journal, which look like the following:
+
+```text
+AVC avc:  denied  { search } for  pid=<AGENT_PID> comm="agent" name="<PID>" dev="proc"
+```
+
+To avoid these denials, include `override.nodeAgent.hostPID: true` in your DatadogAgent manifest:
+
+```yaml
+spec:
+  override:
+    nodeAgent:
+      hostPID: true
 ```
 
 [1]:/containers/kubernetes/installation/?tab=datadogoperator

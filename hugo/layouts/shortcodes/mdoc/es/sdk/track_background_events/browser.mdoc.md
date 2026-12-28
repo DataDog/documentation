@@ -1,0 +1,1 @@
+El seguimiento de eventos en segundo plano se aplica a las aplicaciones móviles, las cuales pueden ejecutar código mientras no están en primer plano. No es relevante para las aplicaciones de Browser. Para realizar el seguimiento de eventos en segundo plano en una aplicación móvil, seleccione su SDK móvil.

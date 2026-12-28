@@ -1,22 +1,22 @@
 ---
-description: Configure las Feature Flags de Datadog para aplicaciones Angular.
+description: Configure los Feature Flags de Datadog para aplicaciones Angular.
 further_reading:
 - link: /feature_flags/client/
   tag: Documentación
   text: Feature Flags del lado del cliente
 - link: https://openfeature.dev/docs/reference/sdks/client/web/angular/
   tag: OpenFeature
-  text: SDK de OpenFeature para Angular
+  text: SDK de Angular de OpenFeature
 - link: /real_user_monitoring/application_monitoring/browser/
   tag: Documentación
   text: Browser Monitoring
-title: Angular Feature Flags
+title: Feature Flags de Angular
 ---
 ## Descripción general {#overview}
 
-Esta página describe cómo instrumentar su aplicación Angular con el SDK de Feature Flags de Datadog. Las Feature Flags de Datadog proporcionan una forma unificada de controlar de forma remota la disponibilidad de funciones en su aplicación, experimentar de forma segura y ofrecer nuevas experiencias con confianza.
+Esta página describe cómo instrumentar su aplicación Angular con el SDK de Feature Flags de Datadog. Los marcadores de Datadog proporcionan una forma unificada de controlar de forma remota la disponibilidad de funciones en su aplicación, experimentar de forma segura y ofrecer nuevas experiencias con confianza.
 
-El SDK de Feature Flags de Datadog para Angular está construido sobre [OpenFeature][1], un estándar abierto para la gestión de Feature Flags. Esta guía explica cómo instalar el SDK, configurar el proveedor de Datadog y evaluar Feature Flags en sus componentes Angular utilizando directivas estructurales o el FeatureFlagService.
+El SDK de Feature Flags de Datadog para Angular está construido sobre [OpenFeature][1], un estándar abierto para la gestión de marcadores. Esta guía explica cómo instalar el SDK, configurar el proveedor de Datadog y evaluar marcadores en sus componentes de Angular utilizando directivas estructurales o el FeatureFlagService.
 
 ## Requisitos {#requirements}
 
@@ -25,7 +25,7 @@ El SDK de Feature Flags de Datadog para Angular está construido sobre [OpenFeat
 
 ## Instalación {#installation}
 
-Instale el proveedor de OpenFeature de Datadog y el SDK de OpenFeature para Angular utilizando su gestor de paquetes preferido:
+Instale el proveedor de OpenFeature de Datadog y el SDK de Angular de OpenFeature utilizando su gestor de paquetes preferido:
 
 {{< tabs >}}
 {{% tab "npm" %}}
@@ -70,13 +70,13 @@ const provider = new DatadogProvider({
 
 ## Configure el módulo {#configure-the-module}
 
-Importe el `OpenFeatureModule` en su módulo Angular y configúrelo utilizando el método `forRoot`. Esto hace que las Feature Flags estén disponibles en toda su aplicación.
+Importe el `OpenFeatureModule` en su módulo de Angular y configúrelo utilizando el método `forRoot`. Esto hace que los marcadores estén disponibles en toda su aplicación.
 
 ## Establezca el contexto de evaluación {#set-the-evaluation-context}
 
-Defina a quién o a qué se aplica la evaluación de las Feature Flags mediante un contexto de evaluación. El contexto de evaluación incluye información del usuario o de la sesión utilizada para determinar qué variaciones de las Feature Flags deben devolverse. Haga referencia a estos atributos en sus reglas de segmentación para controlar quién ve cada variante.
+Defina a quién o a qué se aplica la evaluación de los Feature Flags mediante un contexto de evaluación. El contexto de evaluación incluye información del usuario o de la sesión utilizada para determinar qué variaciones de los marcadores deben devolverse. Haga referencia a estos atributos en sus reglas de segmentación para controlar quién ve cada variante.
 
-<div class="alert alert-warning">Datadog Feature Flags requiere que los atributos del contexto de evaluación sean valores primitivos planos: cadenas, números y booleanos. No pase objetos o arreglos anidados; no son compatibles y pueden provocar que se pierdan los datos de exposición.</div>
+<div class="alert alert-warning">Datadog Feature Flags requiere que los atributos del contexto de evaluación sean valores primitivos planos: cadenas, números y booleanos. No pase objetos o arreglos anidados; no son compatibles y pueden causar que los datos de exposición se descarten.</div>
 
 <div class="alert alert-info">El <code>targetingKey</code> se utiliza como sujeto de aleatorización para la segmentación basada en porcentajes. Cuando un Flag segmenta un porcentaje de sujetos (por ejemplo, 50%), el <code>targetingKey</code> determina en qué bucket cae un usuario. Los usuarios con el mismo <code>targetingKey</code> siempre reciben la misma variante para un Flag determinado.</div>
 
@@ -162,14 +162,14 @@ await OpenFeature.setContext({
 
 ## Evalúe marcadores {#evaluate-flags}
 
-El SDK de OpenFeature para Angular proporciona dos formas principales de trabajar con Feature Flags:
+El SDK de Angular de OpenFeature ofrece dos formas principales de trabajar con marcadores:
 
-1. **Directivas estructurales** - Para renderizado condicional basado en plantillas
-2. **FeatureFlagService** - Para acceso programático con **Observables** o **Signals**
+1. **Directivas estructurales**: para la renderización condicional basada en plantillas
+2. **FeatureFlagService**: para acceso programático con **Observables** o **Signals**
 
 ### Marcadores booleanos {#boolean-flags}
 
-Utilice Feature Flags booleanas para condiciones de encendido/apagado o verdadero/falso.
+Utilice marcadores booleanos para condiciones de encendido/apagado o verdadero/falso.
 
 {{< tabs >}}
 {{% tab "Directiva estructural" %}}
@@ -235,7 +235,7 @@ export class MyComponent {
 
 ### Marcadores de cadena {#string-flags}
 
-Utilice Feature Flags de cadena para seleccionar entre múltiples variantes o cadenas de configuración.
+Utilice marcadores de cadena para seleccionar entre múltiples variantes o cadenas de configuración.
 
 {{< tabs >}}
 {{% tab "Directiva estructural" %}}
@@ -297,7 +297,7 @@ export class MyComponent {
 
 ### Feature Flags numéricos {#number-flags}
 
-Utilice Feature Flags numéricas para valores numéricos como límites, porcentajes o multiplicadores.
+Utilice marcadores numéricos para valores numéricos como límites, porcentajes o multiplicadores.
 
 {{< tabs >}}
 {{% tab "Directiva estructural" %}}
@@ -359,7 +359,7 @@ export class MyComponent {
 
 ### Marcadores de objeto {#object-flags}
 
-Utilice Feature Flags de objeto para datos de configuración estructurados.
+Utilice marcadores de objeto para datos de configuración estructurados.
 
 {{< tabs >}}
 {{% tab "Directiva estructural" %}}
@@ -423,9 +423,9 @@ export class MyComponent {
 
 ### Opciones adicionales {#additional-options}
 
-#### Deshabilitar el renderizado automático {#disable-automatic-re-rendering}
+#### Deshabilitar renderizado automático {#disable-automatic-re-rendering}
 
-De forma predeterminada, las directivas se vuelven a renderizar cuando cambia el valor de la Feature Flag o el contexto. Puede deshabilitar este comportamiento:
+De forma predeterminada, las directivas se vuelven a renderizar cuando el valor del marcador cambia o el contexto cambia. Puede deshabilitar este comportamiento:
 
 {{< code-block lang="html" >}}
 <div
@@ -459,7 +459,7 @@ Puede acceder a los detalles de evaluación en sus plantillas:
 </ng-template>
 {{< /code-block >}}
 
-Cuando se omite el valor esperado de la Feature Flag, la plantilla siempre se renderiza. Esto se puede utilizar para renderizar solo el valor de la Feature Flag o los detalles sin renderizado condicional:
+Cuando se omite el valor esperado del marcador, la plantilla siempre se renderiza. Esto se puede utilizar para renderizar solo el valor del marcador o los detalles sin renderizado condicional:
 
 {{< code-block lang="html" >}}
 <div *stringFeatureFlag="'themeColor'; default: 'light'; let value;">
@@ -496,26 +496,28 @@ export class MyComponent {
 }
 {{< /code-block >}}
 
-## Configurar opciones del proveedor del navegador {#configure-browser-provider-options}
+## Configurar opciones del proveedor de navegador {#configure-browser-provider-options}
 
-El proveedor de Angular utiliza el proveedor del navegador de Datadog, que también admite estos ajustes opcionales:
+El proveedor de Angular utiliza el proveedor de navegador de Datadog, que también admite estos ajustes opcionales:
 
 | Opción | Predeterminado | Uso |
 | --- | --- | --- |
 | `trackExposures` | `true` | Enviar eventos de exposición a la ingesta de exposiciones. Disponible en la versión 2.3.0 y posteriores. Reemplaza la opción obsoleta `enableExposureLogging`. Para registrar exposiciones en su propio almacén de datos, consulte [Registrar exposiciones de Feature Flags en su propio almacén de datos][5]. |
 | `enableFlagEvaluationTracking` | `true` | Enviar telemetría de evaluación agregada. |
-| `enableRumFeatureFlagTracking` | `true` | Agregar evaluaciones de Feature Flags a eventos RUM cuando Browser RUM esté disponible. Habilitar esta opción puede aumentar el conteo de eventos facturados de RUM. |
+| `recordExposures` | `true` | Registrar evaluaciones a través de este proveedor como exposiciones. Establecer en `false` para evaluar sin registrar una exposición. Consulte [Registrar la exposición en una evaluación posterior][6]. |
+| `trackEvaluations` | `true` | Enviar eventos de evaluación de marcadores y evaluaciones de marcadores de RUM para este proveedor. Establecer en `false` para desactivar ambos para este proveedor. Consulte [Registrar la exposición en una evaluación posterior][6]. |
+| `enableRumFeatureFlagTracking` | `true` | Agregar evaluaciones de marcadores a eventos de RUM cuando Browser RUM esté disponible. Habilitar esta opción puede aumentar el conteo de eventos facturados de RUM. |
 | `flagEvaluationTrackingInterval` | `10000` ms | Intervalo de vaciado para la telemetría de evaluación. |
-| `initialFlagsConfiguration` | unset | Proporcionar datos precalculados que coincidan con el contexto como alternativa si falla la obtención de datos. Consulte [Datos precalculados iniciales de respaldo][3]. |
-| `flaggingProxy` | unset | Obtener Feature Flags a través de un proxy en lugar de `site`. |
-| `customHeaders` | unset | Agregar encabezados a las solicitudes de obtención de Feature Flags. |
-| `overwriteRequestHeaders` | `false` | Reemplazar los encabezados de solicitud predeterminados con `customHeaders`. |
+| `initialFlagsConfiguration` | sin configurar | Proporcione datos precalculados que coincidan con el contexto como respaldo si falla la obtención de datos. Consulte [Datos de respaldo precalculados iniciales][3]. |
+| `flaggingProxy` | sin configurar | Obtenga marcadores a través de un proxy en lugar de `site`. |
+| `customHeaders` | sin configurar | Agregue encabezados a las solicitudes de obtención de marcadores. |
+| `overwriteRequestHeaders` | `false` | Reemplace los encabezados de solicitud predeterminados con `customHeaders`. |
 
-`DatadogProvider` sigue siendo el proveedor de navegador recomendado para aplicaciones Angular. Para la entrega de configuración controlada por la aplicación o la evaluación local de reglas ante cambios de contexto, consulte [Evaluación basada en reglas del navegador][4]. Esta configuración avanzada requiere una actualización de configuración explícita y la gestión del ciclo de vida del seguimiento.
+`DatadogProvider` sigue siendo el proveedor de navegador recomendado para aplicaciones Angular. Para la entrega de configuración gestionada por la aplicación o la evaluación local de reglas cuando cambia el contexto, consulte [Evaluación basada en reglas del navegador][4]. Esta configuración avanzada requiere una actualización explícita de la configuración y la gestión del ciclo de vida del seguimiento.
 
 ## Pruebas {#testing}
 
-Puede realizar pruebas en un entorno de prueba dedicado de Datadog con el `DatadogProvider` real, o cambiarlo por el `TypedInMemoryProvider` de OpenFeature para controlar los valores de las Feature Flags directamente en el código de prueba. Esta sección muestra el enfoque en memoria, que mantiene las pruebas herméticas y sin conexión. `TypedInMemoryProvider` se exporta desde `@openfeature/web-sdk`, que ya está instalado para Angular Feature Flags.
+Puede realizar pruebas en un entorno de prueba dedicado de Datadog con el `DatadogProvider` real, o cambiarlo por el `TypedInMemoryProvider` de OpenFeature para controlar los valores de los marcadores directamente en el código de prueba. Esta sección muestra el enfoque en memoria, que mantiene las pruebas herméticas y sin conexión. `TypedInMemoryProvider` se exporta desde `@openfeature/web-sdk`, que ya está instalado para los Feature Flags de Angular.
 
 {{< code-block lang="typescript" >}}
 import { TestBed } from '@angular/core/testing';
@@ -554,7 +556,7 @@ it('uses in-memory flag values', async () => {
 });
 {{< /code-block >}}
 
-La estructura de la Feature Flag del SDK web requiere `variants`, `defaultVariant` y `disabled`. Registre el proveedor en memoria antes de inyectar servicios o renderizar componentes que lean Feature Flags.
+La estructura de los marcadores del SDK web requiere `variants`, `defaultVariant` y `disabled`. Registre el proveedor en memoria antes de inyectar servicios o renderizar componentes que lean marcadores.
 
 ## Lecturas adicionales {#further-reading}
 
@@ -565,3 +567,4 @@ La estructura de la Feature Flag del SDK web requiere `variants`, `defaultVarian
 [3]: /es/feature_flags/client/javascript/#supply-initial-precomputed-fallback-data
 [4]: /es/feature_flags/implementation_patterns/browser_rules_based_evaluation/
 [5]: /es/feature_flags/guide/record_exposures_in_your_own_data_store/
+[6]: /es/feature_flags/client/javascript/#record-the-exposure-at-a-later-evaluation

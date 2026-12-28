@@ -138,7 +138,7 @@ exporter = OTLPSpanExporter(
 
 ### (Opcional) Asigne o filtre nombres de tramos {#optional-map-or-filter-span-names}
 
-Utilice el encabezado `dd-otlp-span-mapping` para configurar la asignación y el filtrado de tramos. El encabezado JSON contiene los siguientes campos:
+Utilice el `dd-otlp-span-mapping`encabezado  para configurar la asignación y el filtrado de tramos. El encabezado JSON contiene los siguientes campos:
 
 - `ignore_resources`: Una lista de expresiones regulares para deshabilitar trazas según su nombre de recurso.
 - `span_name_remappings`: Un mapa de nombres de tramos de Datadog a nombres preferidos.
@@ -156,6 +156,8 @@ Por ejemplo:
 }
 ```
 ## OpenTelemetry Collector {#opentelemetry-collector}
+
+{{< site-region region="gov,gov2" >}}<div class="alert alert-warning">El envío de trazas desde un OpenTelemetry Collector autogestionado con el exportador OTLP HTTP no está disponible para {{< region-param key="dd_site_name" >}}.</div>{{< /site-region >}}
 
 Configure la [configuración recomendada de OpenTelemetry Collector][10] para exportar trazas a este punto de conexión y generar métricas de traza de APM antes del muestreo.
 

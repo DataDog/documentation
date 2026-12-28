@@ -26,23 +26,23 @@ Incident Management の Microsoft Teams 機能を使用するには、まず [Da
 
 インストール後、**[Incident Response > Incident Management > Settings > Integrations][2]** に移動して、Incident Management の Microsoft Teams 機能を構成します。
 
-## インシデントチャンネル{#incident-channels}
+## インシデントチャンネル {#incident-channels}
 
-### チャンネルの自動作成{#automatic-channel-creation}
+### チャンネルの自動作成 {#automatic-channel-creation}
 
-Incident Management を構成することで、各インシデント、または定義した条件に該当するインシデントについて、Microsoft Teams 上にインシデントチャンネルを自動的に作成できます。インシデントチャンネルの自動作成をセットアップするには、
+Incident Management を構成することで、各インシデント、または定義した条件に該当するインシデントについて、Microsoft Teams 上にインシデントチャンネルを自動的に作成できます。インシデントチャンネルの自動作成をセットアップするには、以下の手順に従います。
 
-1. [**Settings > Integrations**][2] に移動し、**Microsoft Teams** を選択します。
+1. [**Settings (設定) > Integrations (インテグレーション)**][2] に移動し、**Microsoft Teams** を選択します。
 2. **Tenant** ドロップダウンから、接続済みの Microsoft Teams テナントを選択します。
-3. **Automatically create a Microsoft Teams channel for every incident** をオンにします。
-4. 新しいチャンネルを自動的に作成する Teams を選択します。
+3. **インシデントごとに Microsoft Teams チャンネルを自動的に作成する**をオンにします。
+4. 新しいチャンネルを自動的に作成する Team を選択します。
 5. 設定を保存します。
 
 この自動化を有効にした後、Datadog がチャンネルを作成する際に使用する**チャンネル名テンプレート**を定義できます。詳細な説明については、[チャンネル名テンプレートのみで使用可能な変数][6]を参照してください。
 
-### チャンネルメッセージの同期{#channel-message-syncing}
+### チャンネルメッセージの同期 {#channel-message-syncing}
 
-Incident Management を構成して、インシデントの Microsoft Teams チャンネルのすべてのメッセージをインシデントタイムラインに送信できます。有効にするには、**Automatically push Microsoft Teams channel messages to the incident timeline** をオンにします。
+Incident Management を構成して、インシデントの Microsoft Teams チャンネルのすべてのメッセージをインシデントタイムラインに送信できます。有効にするには、**Microsoft Teams チャンネルのメッセージをインシデントタイムラインに自動的に送信する**をオンにします。
 
 同期されたメッセージの作成者は、メッセージを記録するために Incident Management または Incident Response のシートを必要としません。Incident Management の従量課金制を採用している組織では、作成者は月間アクティブユーザーとしてカウントされません。
 
@@ -50,12 +50,12 @@ Incident Management を構成して、インシデントの Microsoft Teams チ�
 
 Incident Management を構成して、インシデントの解決後にインシデントチャンネルを自動的にアーカイブできます。
 
-## インシデント更新用のグローバルチャンネル{#global-channel-for-incident-updates}
+## インシデント更新用のグローバルチャンネル {#global-channel-for-incident-updates}
 
 インシデント更新チャンネルを使用して、Microsoft Teams から直接、すべてのインシデントのステータスを組織全体で把握できるようにし、関係者に共有します。
 1. [**Settings > Integrations**][2] に移動し、**Microsoft Teams** を選択します。
-1. Microsoft Teams インテグレーションで、**Send all incident updates to a global channel** を有効にします。
-1. インシデントの更新を投稿する Teams とチャンネルを選択します。
+1. Microsoft Teams インテグレーションで、**すべてのインシデント更新をグローバルチャンネルに送信する**を有効にします。
+1. インシデントの更新を投稿する Team とチャンネルを選択します。
 
 Datadog は、新しく宣言されたインシデントや、インシデントの状態、重大度、インシデントコマンダーの変更について、選択したチャンネルに自動的に通知します。
 
@@ -71,54 +71,62 @@ Incident Management では、インシデント用に自動作成されたチャ
 
 ## Microsoft Teams ミーティング {#microsoft-teams-meetings}
 
-### ワンクリックでのミーティング作成{#one-click-meeting-creation}
+### ワンクリックでのミーティング作成 {#one-click-meeting-creation}
 
-ワンクリックで Microsoft Teams ミーティングを使用するには、委任された権限が必要です。インシデントでワンクリックの Microsoft Teams ミーティングを有効にするには、
+ワンクリックで Microsoft Teams ミーティングを使用するには、委任された権限が必要です。インシデントでワンクリックの Microsoft Teams ミーティングを有効にするには、以下の手順に従います。
 
 1. [**Settings > Integrations**][2] に移動し、**Microsoft Teams** を選択します。
 2. Microsoft Teams で、接続している Microsoft Teams テナントを選択します。
-3. **Enable meeting creation** をオンにします。
+3. **ミーティング作成を有効にする**をオンにします。
 4. 設定を保存します。
 
-ワンクリックで Microsoft Teams ミーティングを有効にした後、インシデントヘッダーから **Start Teams Meeting** をクリックしてミーティングを開始します。ブラウザからミーティングにすぐ参加するようにリダイレクトされます。
+ワンクリックで Microsoft Teams ミーティングを有効にした後、インシデントヘッダーから **Teams ミーティングを開始**をクリックしてミーティングを開始します。ブラウザからミーティングにすぐ参加するようにリダイレクトされます。
 
-### 自動ミーティング作成{#automatic-meeting-creation}
+### 自動ミーティング作成 {#automatic-meeting-creation}
 
-条件に基づく自動 Microsoft Teams ミーティングには、委任された権限が必要です。インシデントで条件に基づく自動 Microsoft Teams ミーティングを有効にするには、
+条件に基づく自動 Microsoft Teams ミーティングには、委任された権限が必要です。インシデントで条件に基づく自動 Microsoft Teams ミーティングを有効にするには、以下の手順に従います。
 
 1. [**Settings > Integrations**][2] に移動し、**Microsoft Teams** を選択します。
 2. Microsoft Teams で、接続している Microsoft Teams テナントを選択します。
-3. **Enable meeting creation** をオンにします。
-   1. **Automatically create Microsoft Teams meetings** をオンにします。
+3. **ミーティング作成を有効にする**をオンにします。
+   1. **Microsoft Teams ミーティングを自動的に作成する**をオンにします。
    2. (オプション) Microsoft Teams ミーティングを作成するインシデント条件を指定します。空白のままにすると、既存の Microsoft Teams ミーティングがないインシデントに変更が加えられた場合、Microsoft Teams ミーティングが作成されます。
 4. 設定を保存します。
 
-### ミーティングメッセージの同期{#meeting-message-sync}
-Incident Management を構成して、すべてのインシデントの Microsoft Teams ミーティングメッセージをインシデントタイムラインに送信できます。有効にするには、**Sync meeting chat to incident timeline** をオンにします。
+### ミーティングメッセージの同期 {#meeting-message-sync}
+Incident Management を構成して、すべてのインシデントの Microsoft Teams ミーティングメッセージをインシデントタイムラインに送信できます。有効にするには、**ミーティングチャットをインシデントタイムラインに同期する**をオンにします。
 
 同期されたメッセージの作成者は、メッセージを記録するために Incident Management または Incident Response のシートを必要としません。Incident Management の従量課金制を採用している組織では、作成者は月間アクティブユーザーとしてカウントされません。
 
-### ミーティングの要約{#meeting-summaries}
+### ミーティングのサマリーとトランスクリプト {#meeting-summaries}
 
-AI 生成によるミーティングの要約を有効にして、インシデントの Microsoft Teams ミーティングを自動的に要約します。ミーティング中、ライブ要約がインシデントタイムラインおよびインシデントチャットチャンネルに定期的に投稿されます。ミーティングが終了すると、最終的なミーティング後の要約が投稿されます。
+{{< site-region region="gov,gov2" >}}
+<div class="alert alert-danger">ミーティングのサマリーとミーティングのライブトランスクリプトは、選択した Datadog サイト ({{< region-param key="dd_site_name" >}}) では利用できません。</div>
+{{< /site-region >}}
 
-<div class="alert alert-info">ミーティングの要約が有効になっている場合、ミーティングの音声は Datadog <a href="https://www.datadoghq.com/legal/subprocessors/">サブプロセッサー</a>によって録音および文字起こしされます。7 日間の保持期間が経過すると、すべてのデータは自動的に削除されます。</div>
+Incident AI は、インシデントに関する Microsoft Teams ミーティングのサマリーを生成し、必要に応じてミーティングのライブトランスクリプトを Datadog ノートブックに保存できます。
 
-インシデントの Microsoft Teams ミーティングでミーティングの要約を有効にするには、
+<div class="alert alert-info">ミーティングのサマリーが有効になっている場合、Datadog の<a href="https://www.datadoghq.com/legal/subprocessors/">サブプロセッサー</a>がミーティングの音声を録音し、文字起こしします。保持の詳細については、ミーティングのサマリーとトランスクリプトの<a href="/incident_response/incident_management/investigate/meeting_summaries_and_transcripts/#retention-and-deletion">保持と削除</a>を参照してください。</div>
+
+#### ミーティングのサマリーとトランスクリプトの前提条件 {#prerequisites-for-meeting-summaries-and-transcripts}
+
+- 組織で AI 機能が有効になっていること。
+- インシデント設定を編集する権限を持つアカウントを使用していること。
+- **ミーティングトランスクリプトを生成する**設定が利用できない場合は、[Datadog Support][7] にお問い合わせください。
+
+#### ミーティングのサマリーとトランスクリプトを有効にする {#enable-meeting-summaries-and-transcripts}
+
+インシデントの Microsoft Teams ミーティングでミーティングのサマリーとトランスクリプトを有効にするには、以下の手順に従います。
 
 1. [**Settings > Integrations**][2] に移動し、**Microsoft Teams** を選択します。
 2. Microsoft Teams で、接続している Microsoft Teams テナントを選択します。
-3. **Enable meeting creation** をオンにします。
-4. **Generate AI meeting summaries** をオンにします。
-5. (オプション) 特定のインシデントの要約を防止するための条件を追加します。デフォルトでは、プライベートインシデントのミーティングは要約されません。
-6. 設定を保存します。
+3. **ミーティング作成を有効にする**をオンにします。
+4. **AI ミーティングサマリーを生成する**をオンにします。
+5. (オプション) ミーティングのライブトランスクリプトを保存するには、**AI ミーティングサマリーを生成する**の下に表示される**ミーティングトランスクリプトを生成する**をオンにします。
+6. (オプション) 特定のインシデントの要約を防止するための条件を追加します。
+7. 設定を保存します。
 
-ミーティングの要約は、インシデントに添付された Microsoft Teams ミーティングに対して生成されます。ミーティングが開始されると、Datadog Transcriber が Microsoft Teams ミーティングへの参加を試みます。これには 10 ～ 30 秒かかる場合があります。文字起こしを開始するには、ミーティングの参加者がミーティングロビーから Datadog Transcriber の参加を許可する必要があります。Datadog Transcriber の参加が許可されると、ミーティング中、以下の場所にライブ要約が定期的に投稿されます。
-
-- **インシデントタイムライン**の**ミーティングの要約**エントリーの下。
-- **インシデントチャットチャンネル** (ミーティングカードのスレッド内、およびチャンネルへのメッセージの両方)。
-
-ミーティングが終了すると、最終的なミーティング後の要約が同じ場所に投稿されます。
+サマリーの確認、トランスクリプトの表示、トランスクリプトノートブックへのアクセス権限の管理、およびトランスクリプト担当者の再招待については、[ミーティングのサマリーとトランスクリプト][8]を参照してください。
 
 ## Microsoft Teams で Datadog タブを使用する {#using-the-datadog-tab-in-microsoft-teams}
 
@@ -126,22 +134,22 @@ AI 生成によるミーティングの要約を有効にして、インシデ�
 
 ### インシデントの宣言と管理 {#declaring-and-managing-incidents}
 
-特定のチームからインシデントを宣言するには、
-1. [Add the Datadog application][3] をチームに追加します。
+特定のチームからインシデントを宣言するには、以下の手順に従います。
+1. チームに [Datadog アプリケーションを追加][3]します。
 1. **インシデント以外**のチャンネルで、**Datadog** タブをクリックします。
-1. インシデントの詳細を入力し、**Declare Incident** をクリックします。
+1. インシデントの詳細を入力し、**インシデントを宣言する**をクリックします。
 
-特定のチームからインシデントを管理するには、
+特定のチームからインシデントを管理するには、以下の手順に従います。
 1. **インシデントチャンネル**で、**Datadog** タブをクリックします。
 1. インシデントの詳細と属性を編集します。
 
-### タイムラインへのメッセージの送信{#sending-messages-to-the-timeline}
+### タイムラインへのメッセージの送信 {#sending-messages-to-the-timeline}
 
-インシデントチーム内の任意のメッセージの右端にある [More actions] メニューを使用して、そのメッセージをインシデントタイムラインに送信できます。
+インシデントチーム内の任意のメッセージの右端にある[その他のアクション]メニューを使用して、そのメッセージをインシデントタイムラインに送信できます。
 
-## Microsoft Teams コマンド{#microsoft-teams-commands}
+## Microsoft Teams コマンド {#microsoft-teams-commands}
 
-利用可能な `@Datadog`コマンドの全リストについては、[Microsoft Teams integration documentation][5] を参照してください。
+利用可能な `@Datadog` コマンドの全リストについては、[Microsoft Teams インテグレーションに関するドキュメント][5]を参照してください。
 
 ## 参考資料 {#further-reading}
 
@@ -153,3 +161,5 @@ AI 生成によるミーティングの要約を有効にして、インシデ�
 [4]: /ja/incident_response/incident_management/setup_and_configuration/notification_rules
 [5]: /ja/integrations/microsoft-teams/#datadog-incident-management-in-microsoft-teams
 [6]: /ja/incident_response/incident_management/setup_and_configuration/variables/#variables-available-only-in-channel-name-templates
+[7]: /ja/help/
+[8]: /ja/incident_response/incident_management/investigate/meeting_summaries_and_transcripts

@@ -22,6 +22,7 @@ disable_toc: true
     {{< nextlink href="/containers/guide/manage-datadogpodautoscaler-with-terraform/" >}}Manage DatadogPodAutoscaler with Terraform{{< /nextlink >}}
     {{< nextlink href="/containers/guide/kubernetes-cluster-name-detection/" >}}Kubernetes Cluster Name Detection{{< /nextlink >}}
     {{< nextlink href="/containers/guide/kubernetes-legacy/" >}}Kubernetes Legacy{{< /nextlink >}}
+    {{< nextlink href="/containers/guide/kubernetes-windows-deployments/" >}}Install the Datadog Agent on Kubernetes with Windows Nodes{{< /nextlink >}}
 {{< /whatsnext >}}
 
 {{< whatsnext desc="Autodiscovery guides:" >}}

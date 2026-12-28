@@ -1,116 +1,114 @@
 ---
 further_reading:
 - link: /tracing/trace_collection/library_config/java/
-  tags: Documentation
-  text: Autres options de configuration de la bibliothèque de tracing
+  tag: Documentation
+  text: Options de configuration supplémentaires du SDK
 - link: /tracing/trace_collection/dd_libraries/java/
-  tags: Documentation
-  text: Instructions de configuration détaillées de la bibliothèque de tracing
+  tag: Documentation
+  text: Instructions détaillées de configuration du SDK
 - link: /tracing/trace_collection/compatibility/java/
-  tags: Documentation
+  tag: Documentation
   text: Frameworks Java pris en charge pour l'instrumentation automatique
-- link: tracing/trace_collection/custom_instrumentation/java/
-  tags: Documentation
-  text: Configurer manuellement des traces et spans
+- link: /tracing/trace_collection/custom_instrumentation/java/
+  tag: Documentation
+  text: Configuration manuelle des traces et des spans
 - link: https://github.com/DataDog/dd-trace-java
-  tags: GitHub
-  text: Référentiel du code open source de la bibliothèque de tracing
-
-title: 'Tutoriel : Activer le tracing pour une application Java sur Amazon ECS avec
-  Fargate'
+  tag: Code source
+  text: Dépôt du code source de la bibliothèque de traçage
+title: Tutoriel - Activation du traçage pour une application Java sur Amazon ECS avec
+  Fargate
 ---
+## Présentation {#overview}
 
-## Présentation
+Ce tutoriel vous présente les étapes à suivre pour activer le traçage d'une application Java d'exemple installée dans un cluster AWS Elastic Container Service (ECS) avec Fargate. Dans ce scénario, le Datadog Agent est également installé dans le cluster.
 
-Ce tutoriel détaille les étapes d'activation du tracing sur un exemple d'application Java installée dans un cluster sur AWS Elastic Container Service (ECS) avec Fargate. Pour cet exemple, l'Agent Datadog est également installé dans le cluster.
+Pour d'autres scénarios, notamment sur un host, dans un conteneur, sur d'autres infrastructures cloud et sur des applications écrites dans d'autres langages, consultez les autres [tutoriels d'activation du traçage][1]. Certains de ces autres tutoriels, par exemple ceux utilisant des conteneurs ou EKS, détaillent les différences observées dans Datadog entre l'instrumentation automatique et personnalisée. Ce tutoriel passe directement à un exemple entièrement instrumenté de manière personnalisée.
 
-Pour d'autres scénarios, notamment en cas d'activation du tracing sur un host, dans un conteneur, dans une autre infrastructure cloud, et pour des applications écrites dans d'autres langages, consultez les autres [tutoriels d'activation du tracing][1]. Certains de ces autres tutoriels, par exemple ceux utilisant des conteneurs ou EKS, abordent les différences observées dans Datadog entre l'instrumentation automatique et personnalisée. Ce tutoriel part directement d'un exemple basé sur une instrumentation personnalisée complète.
+Ce tutoriel aborde également des sujets AWS de niveau intermédiaire ; vous devez donc avoir une certaine connaissance des réseaux et des applications AWS. Si vous connaissez moins bien AWS et cherchez à apprendre les bases de la configuration de Datadog APM, suivez plutôt l'un des tutoriels sur les hosts ou les conteneurs.
 
-Ce tutoriel aborde également des concepts AWS de niveau intermédiaire, ce qui signifie que vous devez maîtriser un minimum les applications et les réseaux AWS. Si vous débutez avec AWS et essayez de vous familiariser avec les bases de la configuration d'APM Datadog, référez-vous plutôt à l'un des tutoriels reposant sur des hosts ou des conteneurs.
+Consultez [Traçage des applications Java][2] pour obtenir une documentation générale et complète sur la configuration du traçage pour Java.
 
-Référez-vous à la section [Tracer des applications Java][2] pour consulter la documentation complète relative à la configuration du tracing pour Java.
+### Prérequis {#prerequisites}
 
-### Prérequis
-
-- Un compte Datadog et une [clé d'API de votre organisation][3]
+- Un compte Datadog et une [clé d'API d'organisation][3]
 - Git
 - Docker
 - Terraform
 - Amazon ECS
-- Un référentiel Amazon ECR pour l'hébergement d'images
-- Un utilisateur AWS IAM avec l'autorisation `AdministratorAccess` ; vous devez ajouter le profil à votre fichier d'identifiants local à l'aide de la clé d'accès et de la clé d'accès secrète (pour en savoir plus, consultez la section [Utiliser le fichier d'identifiants AWS et les profils d'identifiants][20])
+- un référentiel Amazon ECR pour héberger des images
+- Un utilisateur AWS IAM avec l'autorisation `AdministratorAccess`. Vous devez ajouter le profil à votre fichier d'identifiants local en utilisant les clés d'accès et les clés d'accès secrètes. Pour plus d'informations, consultez [Utilisation du fichier d'identifiants AWS et des profils d'identification][20].
 
-## Installer l'exemple d'application Java
+## Installez l'application Java d'exemple {#install-the-sample-java-application}
 
-L'exemple de code pour ce tutoriel se trouve sur GitHub, à l'adresse suivante : [github.com/DataDog/apm-tutorial-java-host][9]. Pour commencer, dupliquez le référentiel :
+L'exemple de code pour ce tutoriel se trouve sur GitHub, à l'adresse [github.com/DataDog/apm-tutorial-java-host][9]. Pour commencer, clonez le référentiel :
 
 {{< code-block lang="sh" >}}
 git clone https://github.com/DataDog/apm-tutorial-java-host.git
 {{< /code-block >}}
 
-Le référentiel contient une application Java dotée de plusieurs services qui est préconfigurée pour être exécutée au sein de conteneurs Docker. Les fichiers YAML `docker-compose` permettant la création des conteneurs se situent dans le référentiel `docker`. Ce tutoriel utilise le fichier `service-docker-compose-ECS.yaml`, qui génère les conteneurs pour l'application.
+Le référentiel contient une application Java multi-service préconfigurée pour s'exécuter à l'intérieur de conteneurs Docker. Les fichiers `docker-compose`YAML  pour créer les conteneurs sont situés dans le répertoire `docker`. Ce tutoriel utilise le fichier `service-docker-compose-ECS.yaml`, qui construit des conteneurs pour l'application.
 
-Dans chacun des référentiels `notes` et `calendar`, vous trouverez deux ensembles de Dockerfiles permettant de générer les applications avec Maven ou Gradle. Ce tutoriel se base sur le build Maven, mais si vous maîtrisez davantage Gradle, vous pouvez l'utiliser en appliquant les modifications correspondantes pour générer des commandes.
+Dans chacun des répertoires `notes` et `calendar`, il existe deux ensembles de Dockerfiles pour construire les applications, soit avec Maven, soit avec Gradle. Ce tutoriel utilise la compilation avec Maven, mais si vous connaissez mieux Gradle, vous pouvez l'utiliser à la place en adaptant les commandes de compilation en conséquence.
 
-L'exemple d'application Java comporte plusieurs services avec deux API, une pour le service `notes` et une autre pour le service `calendar`. Le service `notes` possède les endpoints `GET`, `POST`, `PUT` et `DELETE` pour les notes stockées dans une base de données H2 en mémoire. Le service `calendar` peut recevoir une requête et renvoyer une date aléatoire à utiliser dans une note. Les deux applications possèdent leurs propres images Docker associées et sont déployées sur Amazon ECS en tant que services distincts. Chaque application possède ses propres tâches et conteneurs respectifs. ECS extrait les images d'ECR, un référentiel pour les images d'application vers lequel vous publiez les images après le processus de build.
+L'application d'exemple est une application Java multiservice simple avec deux API, l'une pour un service `notes` et l'autre pour un service `calendar`. Le service `notes` possède des points de terminaison `GET`, `POST`, `PUT` et `DELETE` pour les notes stockées dans une base de données H2 en mémoire. Le service `calendar` peut recevoir une requête et renvoyer une date aléatoire à utiliser dans une note. Les deux applications ont leurs propres images Docker associées, et vous les déployez sur Amazon ECS en tant que services distincts, chacun avec ses propres tâches et conteneurs respectifs. ECS extrait les images d'ECR, un référentiel pour les images d'application vers lequel vous publiez les images après la construction.
 
-### Configuration initiale d'ECS
+### Configuration initiale d'ECS {#initial-ecs-setup}
 
-L'application nécessite une configuration initiale, notamment l'ajout de votre profil AWS (déjà configuré avec les autorisations appropriées pour créer un cluster ECS et lire les données d'ECR), de la région AWS et du référentiel Amazon ECR.
+L'application nécessite une configuration initiale, notamment l'ajout de votre profil AWS (déjà configuré avec les autorisations appropriées pour créer un cluster ECS et lire depuis ECR), de la région AWS et du référentiel Amazon ECR.
 
-Ouvrez `terraform/Fargate/global_constants/variables.tf`. Remplacez les valeurs de variable ci-dessous par vos informations de compte AWS.
+Ouvrez `terraform/Fargate/global_constants/variables.tf`. Remplacez les valeurs de variable ci-dessous par vos informations de compte AWS correctes :
 
 ```
 output "aws_profile" {
-    value = "<PROFIL_AWS>"
+    value = "<AWS_PROFILE>"
     sensitive = true
 }
 
 output "aws_region" {
-    value = "<REGION_AWS>"
+    value = "<AWS_REGION>"
     sensitive = true
 }
 
 output "aws_ecr_repository" {
-    value = "<URL_RÉFÉRENTIEL_AWS_ECR>"
+    value = "<AWS_ECR_REPOSITORY_URL>"
     sensitive = true
 }
 ```
 
-### Générer et importer les images de l'application
+### Construire et envoyer les images de l'application {#build-and-upload-the-application-images}
 
-Si vous ne maîtrisez pas Amazon ECR, un registre d'images de conteneur, il est conseillé de lire la section [Utiliser Amazon ECR avec la AWS CLI][17] de la documentation AWS.
+Si vous connaissez mal Amazon ECR, un registre d'images de conteneurs, consultez [Utilisation d'Amazon ECR avec l'AWS CLI][17].
 
-Dans le référentiel `/docker` de l'exemple de projet, exécutez les commandes suivantes :
+Dans le répertoire `/docker` du projet exemple, exécutez les commandes suivantes :
 
-1. Authentifiez-vous auprès d'ECR en fournissant votre nom d'utilisateur et votre mot de passe dans cette commande :
+1. Authentifiez-vous auprès d'ECR en fournissant votre nom d'utilisateur et votre mot de passe dans cette commande :
    {{< code-block lang="sh" >}}
-aws ecr get-login-password --region us-east-1 | docker login --username <VOTRE_UTILISATEUR_AWS> --password-stdin <IDENTIFIANTS_UTILISATEUR>{{< /code-block >}}
+aws ecr get-login-password --region us-east-1 | docker login --username <YOUR_AWS_USER> --password-stdin <USER_CREDENTIALS>{{< /code-block >}}
 
-2. Générez une image Docker pour les exemples d'application, en prenant soin d'ajuster les réglages de la plateforme en fonction de votre environnement :
+2. Construisez une image Docker pour les applications d'exemple, en adaptant le paramètre de plateforme à la vôtre :
    {{< code-block lang="sh" >}}
 DOCKER_DEFAULT_PLATFORM=linux/amd64 docker-compose -f service-docker-compose-ECS.yaml build{{< /code-block >}}
 
-3. Ajoutez aux conteneurs un tag correspondant à la destination ECR :
+3. Taguez les conteneurs avec la destination ECR :
    {{< code-block lang="sh" >}}
-docker tag docker_notes:latest <URL_REGISTRE_ECR>:notes
-docker tag docker_calendar:latest <URL_REGISTRE_ECR>:calendar{{< /code-block >}}
+docker tag docker_notes:latest <ECR_REGISTRY_URL>:notes
+docker tag docker_calendar:latest <ECR_REGISTRY_URL>:calendar{{< /code-block >}}
 
-4. Importez le conteneur dans le registre ECR :
+4. Téléversez le conteneur vers le registre ECR :
    {{< code-block lang="sh" >}}
-docker push <URL_REGISTRE_ECR>:notes
-docker push <URL_REGISTRE_ECR>:calendar{{< /code-block >}}
+docker push <ECR_REGISTRY_URL>:notes
+docker push <ECR_REGISTRY_URL>:calendar{{< /code-block >}}
 
-Votre application (sans le tracing activé) est conteneurisée et peut être récupérée par ECS.
+Votre application (sans le traçage activé) est conteneurisée et disponible pour qu'ECS puisse la récupérer.
 
 
-### Déployer l'application
+### Déployer l'application {#deploy-the-application}
 
-Lancez l'application et envoyez des requêtes sans tracing. Dès lors que vous comprenez le fonctionnement de l'application, vous pouvez l'instrumenter avec la bibliothèque de tracing et l'Agent Datadog.
+Démarrez l'application et envoyez quelques requêtes sans traçage. Une fois que vous aurez vu comment l'application fonctionne, vous l'instrumenterez à l'aide du SDK et du Datadog Agent.
 
-Pour commencer, procédez au déploiement sur Amazon ECS à l'aide d'un script Terraform :
+Pour commencer, utilisez un script Terraform pour déployer sur Amazon ECS :
 
-1. Dans le référentiel `terraform/Fargate/Uninstrumented`, exécutez les commandes suivantes :
+1. Depuis le répertoire `terraform/Fargate/Uninstrumented`, exécutez les commandes suivantes :
 
    ```sh
    terraform init
@@ -118,11 +116,11 @@ Pour commencer, procédez au déploiement sur Amazon ECS à l'aide d'un script 
    terraform state show 'aws_alb.application_load_balancer'
    ```
 
-   **Remarque** : si la commande `terraform apply` renvoie un message de bloc CIDR, cela signifie que le script d'obtention de votre adresse IP n'a pas fonctionné sur votre machine locale. Pour corriger cela, définissez une valeur manuellement dans le fichier `terraform/Fargate/Uninstrumented/security.tf`. Au sein du bloc `ingress` du `load_balancer_security_group`, mettez en commentaire une autre ligne `cidr_blocks` et remplacez l'exemple de ligne qui n'est plus en commentaire par l'adresse IP4 de votre machine.
+   **Remarque** : si la commande `terraform apply` renvoie un message de bloc CIDR, le script pour obtenir votre adresse IP n'a pas fonctionné sur votre machine locale. Pour corriger cela, définissez la valeur manuellement dans le fichier `terraform/Fargate/Uninstrumented/security.tf`. Dans le bloc `ingress` de `load_balancer_security_group`, commentez la ligne `cidr_blocks` actuellement décommentée, décommentez la ligne d'exemple et remplacez son adresse par l'adresse IPv4 de votre machine.
 
-2. Notez le nom DNS du répartiteur de charge. Ce domaine de base servira dans les appels d'API vers l'exemple d'application. Patientez quelques minutes, le temps que les instances démarrent.
+2. Notez le nom DNS de l'équilibreur de charge. Vous utiliserez ce domaine de base dans les appels API vers l'application d'exemple. Attendez quelques minutes que les instances démarrent.
 
-3. Ouvrez un autre terminal et envoyez des requêtes d'API pour entraîner l'application. L'application notes est une API REST qui stocke les données dans une base de données H2 en mémoire exécutée sur le même conteneur. Envoyez-lui quelques commandes :
+3. Ouvrez un autre terminal et envoyez des requêtes API pour tester l'application. L'application de notes est une API REST qui stocke les données dans une base de données H2 en mémoire s'exécutant dans le même conteneur. Envoyez-lui quelques commandes :
 
    `curl -X GET 'BASE_DOMAIN:8080/notes'`
    : `[]`
@@ -134,7 +132,7 @@ Pour commencer, procédez au déploiement sur Amazon ECS à l'aide d'un script 
    : `{"id":1,"description":"hello"}`
 
    `curl -X GET 'BASE_DOMAIN:8080/notes'`
-   : `[{"id":1,"description":"hello"}]`
+   `[{"id":1,"description":"hello"}]`
 
    `curl -X PUT 'BASE_DOMAIN:8080/notes?id=1&desc=UpdatedNote'`
    : `{"id":1,"description":"UpdatedNote"}`
@@ -145,43 +143,43 @@ Pour commencer, procédez au déploiement sur Amazon ECS à l'aide d'un script 
    `curl -X POST 'BASE_DOMAIN:8080/notes?desc=NewestNote&add_date=y'`
    : `{"id":2,"description":"NewestNote with date 12/02/2022."}`
 
-      Cette commande appelle à la fois les services `notes` et `calendar`.
+      Cette commande appelle les services `notes` et `calendar`.
 
-4. Après avoir testé l'application, exécutez la commande suivante pour l'arrêter et nettoyer les ressources AWS de manière à pouvoir activer le tracing :
+4. Après avoir vérifié que l'application fonctionne, exécutez la commande suivante pour l'arrêter et nettoyer les ressources AWS afin de pouvoir activer le traçage :
    {{< code-block lang="sh" >}}
 terraform destroy{{< /code-block >}}
 
-## Activer le tracing
+## Activer le traçage {#enable-tracing}
 
-Maintenant que vous disposez d'une application Java fonctionnelle, configurez-la de façon à activer le tracing.
+Maintenant que vous disposez d'une application Java fonctionnelle, configurez-la pour activer le traçage.
 
-1. Modifiez le dockerfile afin d'ajouter le package de tracing Java dont l'application a besoin pour générer des traces. Ouvrez le fichier `notes/dockerfile.notes.maven` et supprimez la mise en commentaire de la ligne qui télécharge `dd-java-agent` :
+1. Modifiez le Dockerfile pour ajouter le paquet de traçage Java dont l'application a besoin pour générer des traces. Ouvrez le fichier `notes/dockerfile.notes.maven` et décommentez la ligne qui télécharge `dd-java-agent` :
 
    ```
    RUN curl -Lo dd-java-agent.jar 'https://dtdg.co/latest-java-tracer'
    ```
 
-2. Au sein du même fichier `notes/dockerfile.notes.maven`, mettez en commentaire la ligne `ENTRYPOINT` permettant d'exécuter l'application sans le tracing. Supprimez ensuite la mise en commentaire de la ligne `ENTRYPOINT` permettant d'exécuter l'application avec le tracing :
+2. Dans le même fichier `notes/dockerfile.notes.maven`, commentez la ligne `ENTRYPOINT`, qui lance l'application sans traçage. Décommentez ensuite la ligne `ENTRYPOINT`, qui exécute l'application avec le traçage activé :
 
    ```
    ENTRYPOINT ["java" , "-javaagent:../dd-java-agent.jar", "-Ddd.trace.sample.rate=1", "-jar" , "target/notes-0.0.1-SNAPSHOT.jar"]
    ```
 
-   Répétez cette étape pour le service `calendar`. Ouvrez `calendar/dockerfile.calendar.maven` et mettez en commentaire la ligne `ENTRYPOINT` permettant d exécuter l'application sans le tracing. Supprimez ensuite la mise en commentaire de la ligne `ENTRYPOINT` permettant d'exécuter l'application avec le tracing :
+   Répétez cette étape avec l'autre service, `calendar`. Ouvrez `calendar/dockerfile.calendar.maven` et commentez la ligne `ENTRYPOINT`, qui lance l'application sans traçage. Décommentez ensuite la ligne `ENTRYPOINT`, qui exécute l'application avec le traçage activé :
 
    ```
    ENTRYPOINT ["java", "-javaagent:../dd-java-agent.jar", "-Ddd.trace.sample.rate=1", "-jar" , "target/calendar-0.0.1-SNAPSHOT.jar"]
    ```
 
-   L'instrumentation automatique est désormais configurée pour les deux services.
+   Désormais, les deux services bénéficieront d'une instrumentation automatique.
 
-   <div class="alert alert-danger"><strong>Remarque</strong> : les flags de ces exemples de commandes, notamment le taux d'échantillonnage, ne sont pas nécessairement adaptés aux environnements en dehors de ce tutoriel. Pour en savoir plus sur les éléments à utiliser dans votre environnement réel, lisez la rubrique <a href="#configuration-du-tracing">Configuration du tracing</a>.</div>
+   <div class="alert alert-warning">Les options de ces exemples de commandes, en particulier le taux d'échantillonnage, ne sont pas nécessairement adaptées aux environnements autres que celui de ce tutoriel. Pour plus d'informations sur ce qu'il faut utiliser dans votre environnement réel, lisez <a href="#tracing-configuration">Configuration du traçage</a>.</div>
 
-3. L'instrumentation automatique est une fonctionnalité pratique, mais il se peut que vous ayez besoin de spans plus précises. L'API Java DD Trace de Datadog vous permet de spécifier des spans au sein de votre code à l'aide d'annotations ou de code. Ajoutez des annotations au code à tracer au sein de quelques exemples de méthodes.
+3. L'instrumentation automatique est pratique, mais vous souhaitez parfois des spans plus précis. L'API Java DD Trace de Datadog vous permet de spécifier des spans dans votre code à l'aide d'annotations ou de code. Ajoutez quelques annotations au code pour tracer certaines méthodes d'exemple.
 
-   Ouvrez `/notes/src/main/java/com/datadog/example/notes/NotesHelper.java`. Cet exemple contient déjà du code en commentaire qui décrit les différentes méthodes de configuration du tracing personnalisé dans le code.
+   Ouvrez `/notes/src/main/java/com/datadog/example/notes/NotesHelper.java`. Cet exemple contient déjà du code commenté qui illustre les différentes manières de configurer le traçage personnalisé sur le code.
 
-4. Supprimez la mise en commentaire des lignes qui importent les bibliothèques pour autoriser le tracing manuel :
+4. Décommentez les lignes qui importent les bibliothèques pour prendre en charge le traçage manuel :
 
    ```java
    import datadog.trace.api.Trace;
@@ -195,14 +193,14 @@ Maintenant que vous disposez d'une application Java fonctionnelle, configurez-la
    import java.io.StringWriter
    ```
 
-5. Supprimez la mise en commentaire des lignes qui tracent manuellement les deux processus publics. Elles reposent sur l'utilisation d'annotations `@Trace` pour spécifier des informations telles que `operationName` et `resourceName` dans une trace :
+5. Décommentez les lignes qui tracent manuellement les deux processus publics. Celles-ci illustrent l'utilisation des annotations `@Trace` pour spécifier des aspects tels que `operationName` et `resourceName` dans une trace :
    ```java
    @Trace(operationName = "traceMethod1", resourceName = "NotesHelper.doLongRunningProcess")
    // ...
    @Trace(operationName = "traceMethod2", resourceName = "NotesHelper.anotherProcess")
    ```
 
-6. Vous pouvez également créer une span distincte pour un bloc de code spécifique dans l'application. Au sein de la span, ajoutez des tags de nom de service et de ressource, ainsi que des tags de gestion des erreurs. L'ajout de ces tags permet de générer un flamegraph qui présente la span et les métriques dans des visualisations Datadog. Supprimez la mise en commentaire des lignes qui tracent manuellement la méthode privée :
+6. Vous pouvez également créer un span distinct pour un bloc de code spécifique dans l'application. Dans le span, ajoutez des balises pour les noms du service et de la ressource ainsi que des balises de gestion des erreurs. Ces balises génèrent un graphique en flammes affichant le span et les métriques dans les visualisations Datadog. Décommentez les lignes qui tracent manuellement la méthode privée :
 
    ```java
            Tracer tracer = GlobalTracer.get();
@@ -217,7 +215,7 @@ Maintenant que vous disposez d'une application Java fonctionnelle, configurez-la
                Thread.sleep(30);
                Log.info("Hello from the custom privateMethod1");
    ```
-   Faites de même pour les lignes qui définissent des tags sur les erreurs :
+   Ainsi que les lignes qui définissent des balises sur les erreurs :
    ```java
         } catch (Exception e) {
             // Set error on span
@@ -234,15 +232,15 @@ Maintenant que vous disposez d'une application Java fonctionnelle, configurez-la
         }
    ```
 
-7. Mettez à jour votre build Maven en ouvrant `notes/pom.xml` et en supprimant la mise en commentaire des lignes qui configurent les dépendances pour le tracing manuel. La bibliothèque `dd-trace-api` est utilisée pour les annotations `@Trace`. tandis que `opentracing-util` et `opentracing-api` servent à créer manuellement des spans.
+7. Mettez à jour votre build Maven en ouvrant `notes/pom.xml` et en décommentant les lignes configurant les dépendances pour le traçage manuel. La bibliothèque `dd-trace-api` est utilisée pour les annotations `@Trace`, et `opentracing-util` et `opentracing-api` sont utilisées pour la création manuelle de spans.
 
-8. Ajoutez l'Agent Datadog à chacune des définitions de tâche `notes` et `calendar`, en veillant à ajouter un Agent dans un conteneur aux côtés de chaque tâche AWS au lieu de l'installer n'importe où. Ouvrez `terraform/Fargate/Instrumented/main.tf`, puis assurez-vous que cet exemple comporte déjà les configurations de base nécessaires à l'exécution de l'Agent Datadog sur ECS Fargate et à la collecte de traces. Il doit comporter la clé d'API (configurée à l'étape suivante). De plus, ECS Fargate et APM doivent être activés. La définition est fournie dans les deux tâches (`notes` et `calendar`).
+8. Ajoutez le Datadog Agent à chacune des définitions de tâche `notes` et `calendar`, en ajoutant un Agent dans un conteneur à côté de chaque tâche AWS plutôt que de l'installer ailleurs. Ouvrez `terraform/Fargate/Instrumented/main.tf` et constatez que cet exemple contient déjà les configurations de base nécessaires pour exécuter le Datadog Agent sur ECS Fargate et collecter des traces : la clé d'API (que vous configurez à l'étape suivante), l'activation d'ECS Fargate et l'activation de l'APM. La définition est fournie à la fois dans la tâche `notes` et la tâche `calendar`.
 
-9. Spécifiez la variable de clé d'API avec une valeur. Ouvrez `terraform/Fargate/global_constants/variables.tf`, supprimez la mise en commentaire de la section `output "datadog_api_key"`, puis fournissez la clé d'API Datadog de votre organisation.
+9. Fournissez une valeur à la variable de clé d'API. Ouvrez `terraform/Fargate/global_constants/variables.tf`, décommentez la section `output "datadog_api_key"` et fournissez la clé d'API Datadog de votre organisation.
 
-10. Le [tagging de service unifié][10] identifie les services tracés sur différentes versions et différents environnements de déploiement. Ainsi, ces services peuvent être mis en corrélation au sein de Datadog, et vous pouvez les rechercher et appliquer des filtres basés sur ces services. Les trois variables d'environnement utilisées pour le tagging de service unifié sont `DD_SERVICE`, `DD_ENV` et `DD_VERSION`. Pour les applications déployées sur ECS, ces variables d'environnement sont définies au sein de la définition de tâche pour les conteneurs.
+10. [Universal Service Tags][10] identifient les services suivis à travers différentes versions et environnements de déploiement afin qu'ils puissent être corrélés dans Datadog, et que vous puissiez les utiliser pour effectuer des recherches et des filtrages. Les trois variables d'environnement utilisées pour Unified Service Tagging sont `DD_SERVICE`, `DD_ENV` et `DD_VERSION`. Pour les applications déployées sur ECS, ces variables d'environnement sont définies dans la définition de tâche pour les conteneurs.
 
-    Dans le cadre de ce tutoriel, ces variables d'environnement sont déjà définies pour les applications notes et calendar au sein du fichier `/terraform/Fargate/Instrumented/main.tf`. Voici un exemple pour `notes` :
+    Pour ce tutoriel, le fichier `/terraform/Fargate/Instrumented/main.tf` contient déjà ces variables d'environnement définies pour les applications de notes et de calendrier, par exemple pour `notes` :
 
     ```yaml
     ...
@@ -283,7 +281,7 @@ Maintenant que vous disposez d'une application Java fonctionnelle, configurez-la
        },
        ...
     ```
-    Et un autre exemple pour `calendar` :
+    And for `calendar`:
 
     ```yaml
      ...
@@ -312,34 +310,34 @@ Maintenant que vous disposez d'une application Java fonctionnelle, configurez-la
       ...
      ```
 
-    Les étiquettes Docker pour les tags de service unifié `service`, `env` et `version` sont également définies. Vous pouvez ainsi recueillir des métriques Docker une fois votre application exécutée.
+    You can also see that Docker labels for the same Universal Service Tags `service`, `env`, and `version` values are set. This allows you also to get Docker metrics once your application is running.
 
-### Configuration du tracing
+### Configuration du traçage {#tracing-configuration}
 
-La bibliothèque de tracing Java tire parti de l'Agent intégré et des fonctionnalités de surveillance de Java. Le flag `-javaagent:../dd-java-agent.jar` présent dans le Dockerfile indique à la JVM l'emplacement de la bibliothèque de tracing Java, afin qu'elle puisse être exécutée en tant qu'Agent Java. Pour en savoir plus sur les Agents Java, consultez le site [https://www.baeldung.com/java-instrumentation][7] (en anglais).
+Le SDK Java utilise l'agent intégré et la prise en charge de la surveillance de Java. L'indicateur `-javaagent:../dd-java-agent.jar` dans le Dockerfile indique à la JVM où trouver le SDK Java afin qu'il puisse s'exécuter en tant qu'Agent Java. Apprenez-en davantage sur les Agents Java sur [https://www.baeldung.com/java-instrumentation][7].
 
-Le flag `dd.trace.sample.rate` définit le taux d'échantillonnage de cette application. La commande ENTRYPOINT dans le fichier Dockerfile définit sa valeur sur `1`, ce qui signifie que toutes les requêtes de service sont envoyées au backend Datadog à des fins d'analyse et d'affichage. Pour une application de test avec un faible volume, cette configuration fonctionne parfaitement. En revanche, elle n'est pas compatible avec un environnement de production ou un environnement avec un nombre de requêtes élevé, car cela générerait un énorme volume de données. Échantillonnez plutôt une partie de vos requêtes, en choisissant une valeur entre 0 et 1. Par exemple, `-Ddd.trace.sample.rate=0.1` envoie des traces à Datadog pour 10 % de vos requêtes. Pour en savoir plus, consultez la documentation relative aux [paramètres de configuration du tracing][14] et aux [mécanismes d'échantillonnage][15].
+L'indicateur `dd.trace.sample.rate` définit le taux d'échantillonnage pour cette application. La commande ENTRYPOINT dans le Dockerfile définit sa valeur sur `1`, ce qui signifie que 100 % de toutes les requêtes de service sont envoyées au backend Datadog pour analyse et affichage. Pour une application de test à faible volume, cela convient. Ne faites pas cela en production ou dans tout environnement à haut volume, car cela entraîne un très grand volume de données. Au lieu de cela, échantillonnez certaines de vos requêtes. Choisissez une valeur entre 0 et 1. Par exemple, `-Ddd.trace.sample.rate=0.1` envoie des traces pour 10 % de vos requêtes à Datadog. Lisez-en plus sur les [paramètres de configuration du traçage][14] et les [mécanismes d'échantillonnage][15].
 
-Le flag du taux d'échantillonnage spécifié dans les commandes _précède_ le flag `-jar`. En effet, il s'agit d'un paramètre destiné à la Java Virtual Machine, et non à votre application. Assurez-vous de spécifier le flag au bon endroit lorsque vous ajoutez l'Agent Java à votre application.
+Notez que l'indicateur de taux d'échantillonnage dans les commandes apparaît _avant_ l'indicateur `-jar`. C'est parce qu'il s'agit d'un paramètre pour la machine virtuelle Java, et non pour votre application. Assurez-vous de spécifier l'indicateur au bon endroit lorsque vous ajoutez l'Agent Java à votre application.
 
-### Générer à nouveau l'image de l'application et l'importer
+### Reconstruire et téléverser l'image de l'application {#rebuild-and-upload-the-application-image}
 
-Générez à nouveau l'image sans le tracing activé, en suivant les [mêmes étapes que précédemment](#generer-et-importer-les-images-de-l-application) :
+Reconstruisez l'image avec le traçage activé en utilisant les [mêmes étapes qu'auparavant](#build-and-upload-the-application-images) :
 {{< code-block lang="sh" >}}
-aws ecr get-login-password --region us-east-1 | docker login --username <VOTRE_UTILISATEUR_AWS> --password-stdin <IDENTIFIANTS_UTILISATEUR>
+aws ecr get-login-password --region us-east-1 | docker login --username <YOUR_AWS_USER> --password-stdin <USER_CREDENTIALS>
 DOCKER_DEFAULT_PLATFORM=linux/amd64 docker-compose -f service-docker-compose-ECS.yaml build
-docker tag docker_notes:latest <URL_REGISTRE_ECR>:notes
-docker tag docker_calendar:latest <URL_REGISTRE_ECR>:calendar
-docker push <URL_REGISTRE_ECR>:notes
-docker push <URL_REGISTRE_ECR>:calendar{{< /code-block >}}
+docker tag docker_notes:latest <ECR_REGISTRY_URL>:notes
+docker tag docker_calendar:latest <ECR_REGISTRY_URL>:calendar
+docker push <ECR_REGISTRY_URL>:notes
+docker push <ECR_REGISTRY_URL>:calendar{{< /code-block >}}
 
-Votre application dotée de plusieurs services avec le tracing activé est conteneurisée et peut être récupérée par ECS.
+Votre application multiservice avec traçage activé est conteneurisée et disponible pour être extraite par ECS.
 
-## Lancer l'application pour visualiser les traces
+## Lancer l'application pour voir les traces {#launch-the-app-to-see-traces}
 
-Déployez à nouveau l'application et entraînez l'API :
+Redéployez l'application et testez l'API :
 
-1. Déployez à nouveau l'application sur Amazon ECS à l'aide des [mêmes commandes que précédemment](#deployer-l-application), mais avec cette fois-ci la version instrumentée des fichiers de configuration. Dans le référentiel `terraform/Fargate/Instrumented`, exécutez les commandes suivantes :
+1. Redéployez l'application sur Amazon ECS en utilisant les [mêmes commandes terraform qu'auparavant](#deploy-the-application), mais avec la version instrumentée des fichiers de configuration. Depuis le répertoire `terraform/Fargate/Instrumented`, exécutez les commandes suivantes :
 
    ```sh
    terraform init
@@ -347,9 +345,9 @@ Déployez à nouveau l'application et entraînez l'API :
    terraform state show 'aws_alb.application_load_balancer'
    ```
 
-2. Notez le nom DNS du répartiteur de charge. Ce domaine de base servira dans les appels d'API vers l'exemple d'application.
+2. Notez le nom DNS de l'équilibreur de charge. Vous utiliserez ce domaine de base dans les appels API vers l'application exemple.
 
-3. Patientez quelques minutes, le temps que les instances démarrent. Attendez quelques minutes supplémentaires pour vous assurer que les conteneurs des applications sont prêts. Exécutez quelques commandes curl pour entraîner l'application instrumentée :
+3. Patientez quelques minutes le temps que les instances démarrent. Patientez quelques minutes pour vous assurer que les conteneurs des applications sont prêts. Exécutez quelques commandes curl pour tester l'application instrumentée :
 
    `curl -X GET 'BASE_DOMAIN:8080/notes'`
    : `[]`
@@ -373,46 +371,46 @@ Déployez à nouveau l'application et entraînez l'API :
    : `{"id":2,"description":"NewestNote with date 12/02/2022."}`
    : Cette commande appelle à la fois les services `notes` et `calendar`.
 
-4. Patientez quelques instants, puis accédez à [**APM > Traces**][11] dans Datadog pour consulter la liste des traces correspondant à vos appels d'API :
+4. Patientez quelques instants, puis accédez à [{{< ui >}}APM{{< /ui >}} > {{< ui >}}Traces{{< /ui >}}][11] dans Datadog, où vous pouvez voir une liste de traces correspondant à vos appels API :
 
-   {{< img src="tracing/guide/tutorials/tutorial-java-container-traces.png" alt="Traces de l'exemple d'application dans l'APM Trace Explorer" style="width:100%;" >}}
+   {{< img src="tracing/guide/tutorials/tutorial-java-container-traces2.png" alt="Traces de l'application exemple dans APM Trace Explorer" style="width:100%;" >}}
 
-   `h2` correspond à la base de données en mémoire intégrée de ce tutoriel, et `notes` à l'application Spring Boot. La liste des traces affiche toutes les spans, leur heure d'initialisation, la ressource suivie avec la span, ainsi que la durée du processus.
+   `h2` est la base de données en mémoire intégrée pour ce tutoriel, et `notes` est l'application Spring Boot. La liste des traces affiche tous les spans, leur heure de début, la ressource suivie par chaque span et la durée de chacun.
 
-Si aucune trace ne s'affiche après quelques minutes, effacez les filtres actifs dans le champ Traces Search (il peut arriver qu'une variable d'environnement telle que `ENV` soit filtrée alors que vous ne l'utilisez pas).
+Si vous ne voyez pas de traces après plusieurs minutes, effacez tout filtre dans le champ Traces Search (il filtre parfois sur une variable d'environnement telle que `ENV` que vous n'utilisez pas).
 
-### Examiner une trace
+### Examiner une trace {#examine-a-trace}
 
-Sur la page Traces, cliquez sur une trace `POST /notes`. Cela affiche un flamegraph décrivant la durée de chaque span ainsi que les autres spans présentes avant la finalisation d'une span. La barre située en haut du graphique représente la span que vous avez sélectionnée sur l'écran précédent (dans le cas présent, le point d'entrée initial dans l'application notes).
+Sur la page Traces, cliquez sur une trace `POST /notes` pour voir un graphique en flammes qui montre combien de temps chaque span a pris et quels autres spans se sont produits avant qu'un span ne soit terminé. La barre en haut du graphique est le span que vous avez sélectionné sur l'écran précédent (dans ce cas, le point d'entrée initial dans l'application de notes).
 
-La largeur d'une barre indique la durée totale de la span. Une barre moins large représente une span finalisée pendant le cycle de vie d'une barre plus large. 
+La largeur d'une barre indique la durée du span qu'elle représente. Une barre à une profondeur inférieure représente un span qui se termine pendant la durée de vie d'une barre à une profondeur supérieure.
 
-Sur le Trace Explorer, cliquez sur l'une des requêtes `GET` pour afficher un flamegraph similaire à ce qui suit :
+Dans Trace Explorer, cliquez sur l'une des requêtes `GET` pour voir un graphique en flammes comme celui-ci :
 
-{{< img src="tracing/guide/tutorials/tutorial-java-container-custom-flame.png" alt="Un flamegraph pour une trace GET avec une instrumentation personnalisée." style="width:100%;" >}}
+{{< img src="tracing/guide/tutorials/tutorial-java-container-custom-flame.png" alt="Un graphique en flammes pour une trace GET avec une instrumentation personnalisée." style="width:100%;" >}}
 
-La `privateMethod` autour de laquelle vous avez créé une span manuelle s'affiche sous la forme d'un bloc distinct des autres appels et dans une autre couleur. Les autres méthodes pour lesquelles vous avez utilisé l'annotation `@Trace` s'affichent sous le même service et dans la même couleur que la requête `GET`, qui correspond à l'application `notes`. L'instrumentation personnalisée s'avère très utile lorsque des parties essentielles du code doivent être mises en évidence et surveillées.
+Le `privateMethod` autour duquel vous avez créé un span manuel apparaît comme un bloc séparé des autres appels et est mis en évidence par une couleur différente. Les autres méthodes où vous avez utilisé l'annotation `@Trace` apparaissent sous le même service et la même couleur que la requête `GET`, qui est l'application `notes`. L'instrumentation personnalisée est utile lorsque certaines parties clés du code doivent être mises en évidence et surveillées.
 
-Pour en savoir plus, consultez la documentation relative à l'[instrumentation personnalisée][12].
+Pour plus d'informations, lisez [Custom Instrumentation][12].
 
-Le tracing d'un service unique constitue un bon point de départ, mais le véritable intérêt du tracing réside dans la capacité à visualiser le flux des requêtes dans vos services. On parle alors de _tracing distribué_. Cliquez sur la trace du dernier appel d'API, celui qui a ajouté une date à la note, pour visualiser une trace distribuée entre les deux services :
+Le traçage d'un seul service est un excellent début, mais la véritable valeur du traçage réside dans la visualisation du flux des requêtes à travers vos services. C'est ce qu'on appelle le _traçage distribué_. Cliquez sur la trace du dernier appel API, celui qui a ajouté une date à la note, pour voir une trace distribuée entre les deux services :
 
-{{< img src="tracing/guide/tutorials/tutorial-java-container-distributed.png" alt="Un flamegraph pour une trace distribuée." style="width:100%;" >}}
+{{< img src="tracing/guide/tutorials/tutorial-java-container-distributed.png" alt="Un graphique de flammes pour une trace distribuée." style="width:100%;" >}}
 
-Veuillez noter que vous n'avez modifié aucun élément de l'application `notes`. Datadog instrumente automatiquement la bibliothèque `okHttp` utilisée pour envoyer l'appel HTTP du service `notes` vers le service `calendar`, ainsi que la bibliothèque Jetty utilisée pour écouter les requêtes HTTP dans les services `notes` et `calendar`. Cette instrumentation permet la transmission des informations de trace d'une application à une autre, ainsi que l'enregistrement d'une trace distribuée.
+Notez que vous n'avez rien changé dans l'application `notes`. Datadog instrumente automatiquement à la fois la bibliothèque `okHttp` utilisée pour effectuer l'appel HTTP de `notes` vers `calendar`, et la bibliothèque Jetty utilisée pour écouter les requêtes HTTP dans `notes` et `calendar`. Cela permet de transmettre les informations de trace d'une application à l'autre et de capturer une trace distribuée.
 
-Une fois que vous avez terminé, nettoyez toutes les ressources et supprimez les déploiements :
+Lorsque vous avez terminé votre exploration, nettoyez toutes les ressources et supprimez les déploiements :
 
 ```sh
-aws ecs delete-service --cluster apm-tutorial-ec2-java --service datadog-agent --profile <PROFIL> --region <RÉGION>
+aws ecs delete-service --cluster apm-tutorial-ec2-java --service datadog-agent --profile <PROFILE> --region <REGION>
 terraform destroy
 ```
 
-## Dépannage
+## Dépannage {#troubleshooting}
 
-Si vous ne recevez pas les traces comme prévu, configurez le mode debugging pour le traceur Java. Consultez la rubrique [Activer le mode debugging][13] pour en savoir plus.
+Si vous ne recevez pas les traces comme prévu, activez le mode débogage pour le traceur Java. Lisez [Activer le mode débogage][13] pour en savoir plus.
 
-## Pour aller plus loin
+## Pour aller plus loin {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
@@ -432,4 +430,4 @@ Si vous ne recevez pas les traces comme prévu, configurez le mode debugging pou
 [15]: /fr/tracing/trace_pipeline/ingestion_mechanisms/?tab=java
 [17]: https://docs.aws.amazon.com/AmazonECR/latest/userguide/getting-started-cli.html
 [18]: https://github.com/DataDog/helm-charts/blob/main/charts/datadog/README.md#create-and-provide-a-secret-that-contains-your-datadog-api-and-app-keys
-[20]: https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/credentials.html
+[20]: https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/credentials-profiles.html

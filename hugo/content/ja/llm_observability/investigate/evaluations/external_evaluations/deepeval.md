@@ -2,7 +2,7 @@
 aliases:
 - /ja/llm_observability/evaluations/deepeval_evaluations/
 - /ja/llm_observability/configure/evaluations/external_evaluations/deepeval/
-description: Agent Observability Experiments を使用して DeepEval 評価を実行します。
+description: Agent Observability Offline Experiments で DeepEval 評価器を使用します。
 further_reading:
 - link: /llm_observability/investigate/evaluations/external_evaluations
   tag: ドキュメント
@@ -16,14 +16,14 @@ title: DeepEval 評価
 
 DeepEval は、すぐに使用できる LLM メトリクスを提供し、カスタマイズ可能な LLM 評価を実行できるオープンソースフレームワークです。詳細については、[DeepEval のドキュメント][3]を参照してください。
 
-Agent Observability を使用して、[Experiments][1] で DeepEval 評価を実行できます。DeepEval 評価結果は、[Agent Observability データセット][5] の各インスタンスに関連付けられた評価器結果として表示されます。
+Agent Observability を使用して、[オフライン実験][1]で DeepEval 評価器を実行できます。DeepEval 評価結果は、[Agent Observability データセット][5]の各インスタンスに関連付けられた評価器結果として表示されます。
 
 ## セットアップ {#setup}
 
-1. [Agent Observability Experiment][2] と [Agent Observability Dataset][4] をセットアップします。
+1. [Agent Observability オフライン実験][2]と [Agent Observability データセット][4]をセットアップします。
 2. 次のコードサンプルに示すように、LLMObs `Experiment` の `evaluators` パラメーターに DeepEval 評価器を指定します。動作する例については、[GitHub の Datadog の DeepEval デモ][6]を参照してください。
 
-```python 
+```python
 
 from deepeval.metrics import GEval
 from deepeval.test_case import LLMTestCaseParams
@@ -84,7 +84,7 @@ def num_exact_matches(inputs, outputs, expected_outputs, evaluators_results):
 
 experiment = LLMObs.experiment(
     name="<EXPERIMENT_NAME>",
-    task=my_task, 
+    task=my_task,
     dataset=dataset,
     evaluators=[deepeval_evaluator],
     summary_evaluators=[num_exact_matches], # optional
@@ -99,17 +99,17 @@ print(f"View experiment: {experiment.url}")
 ```
 
 ### 使用方法 {#usage}
-DeepEval 評価を含む実験を実行した後、Datadog の対応する実験実行で、インスタンスごとの DeepEval 評価結果を表示できます。以下の実験では、「Correctness」という名前の DeepEval 評価器が実行されました。
+DeepEval 評価器を使用して実験を実行したら、Datadog の対応する実験実行で、インスタンスごとの DeepEval 評価結果を確認できます。以下の実験では、「Correctness」という名前の DeepEval 評価器が実行されました。
 
-{{< img src="llm_observability/deepeval-experiment-result.png" alt="DeepEval 評価器を使用した Agent Observability 実験。" style="width:100%;" >}}
+{{< img src="llm_observability/deepeval-experiment-result.png" alt="DeepEval 評価器を使用した Agent Observability オフライン実験。" style="width:100%;" >}}
 
-## 参考資料 {#further-reading}
+## 参考資料{#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
-[1]: /ja/llm_observability/improve/experiments
-[2]: /ja/llm_observability/improve/experiments/setup#create-an-experiment
+[1]: /ja/llm_observability/improve/offline_experiments
+[2]: /ja/llm_observability/guide/offline_experiments#create-an-experiment
 [3]: https://deepeval.com/docs/metrics-introduction
-[4]: /ja/llm_observability/improve/experiments/setup#create-a-dataset
+[4]: /ja/llm_observability/guide/offline_experiments#create-a-dataset
 [5]: /ja/llm_observability/improve/datasets
 [6]: https://github.com/DataDog/llm-observability/blob/main/experiments/eval-integrations/1-deepeval-demo.py

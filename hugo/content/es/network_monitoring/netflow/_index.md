@@ -92,7 +92,7 @@ Datadog admite los siguientes tipos de enriquecimiento de IP.
 
 #### Enriquecimiento de IP personalizado {#custom-ip-enrichment}
 
-Puede agregar enriquecimientos personalizados para asignar IP y CIDR a etiquetas personalizadas (por ejemplo, para categorizar servicios que se ejecutan en direcciones IP específicas). El enriquecimiento de IP personalizado permite a los ingenieros de red y a sus equipos interpretar y consultar los datos de NetFlow con nombres legibles por humanos.
+Puede agregar enriquecimientos personalizados para asignar IP y CIDR a etiquetas personalizadas (por ejemplo, para categorizar servicios que se ejecutan en direcciones IP específicas). El enriquecimiento de IP personalizado permite a los ingenieros de red y a sus equipos interpretar y consultar los datos de NetFlow con nombres fáciles de leer.
 
 Vaya a [{{< ui >}}Network Devices{{< /ui >}} > {{< ui >}}Settings{{< /ui >}} > {{< ui >}}NetFlow{{< /ui >}} > {{< ui >}}IP Enrichment{{< /ui >}}][10], luego haga clic en {{< ui >}}\+ Add Enrichment{{< /ui >}} para cargar un archivo CSV de asignaciones.
 
@@ -130,9 +130,9 @@ Datadog admite los siguientes tipos de enriquecimiento de puertos.
 
 Datadog enriquece los puertos en NetFlow con datos de IANA (Internet Assigned Numbers Authority) para resolver asignaciones de puertos conocidos (como Postgres en 5432 y HTTPS en 443).
 
-#### Enriquecimiento de puertos personalizado {#custom-port-enrichment}
+#### Enriquecimiento personalizado de puertos {#custom-port-enrichment}
 
-Puede agregar enriquecimientos personalizados para asignar puertos y protocolos a aplicaciones específicas (por ejemplo, si un servicio personalizado se ejecuta en un puerto específico). El enriquecimiento de puertos personalizado permite a los ingenieros de red y a sus equipos interpretar y consultar los datos de NetFlow con nombres legibles por humanos.
+Puede agregar enriquecimientos personalizados para asignar puertos y protocolos a aplicaciones específicas (por ejemplo, si un servicio personalizado se ejecuta en un puerto específico). El enriquecimiento personalizado de puertos permite a los ingenieros de red y a sus equipos interpretar y consultar los datos de NetFlow con nombres fáciles de leer.
 
 Vaya a [{{< ui >}}Network Devices{{< /ui >}} > {{< ui >}}Settings{{< /ui >}} > {{< ui >}}NetFlow{{< /ui >}} > {{< ui >}}Port Enrichment{{< /ui >}}][13], luego haga clic en {{< ui >}}\+ Add Enrichment{{< /ui >}} para cargar el archivo CSV que contiene sus enriquecimientos personalizados.
 
@@ -146,7 +146,7 @@ DPI no requiere que asigne manualmente direcciones IP o puertos a aplicaciones. 
 
 #### Configure el Agent {#configure-the-agent}
 
-En su archivo [`datadog.yaml`][3], establezca `enable_dpi: true` en cada receptor que reciba flujos de un dispositivo habilitado para DPI. DPI solo es compatible con los receptores `netflow9` y `ipfix`. DPI no es compatible con los receptores `netflow5` o `sflow5`.
+En su archivo [`datadog.yaml`][3], establezca `enable_dpi: true` en cada listener que reciba flujos de un dispositivo habilitado para DPI. DPI solo es compatible con los listeners `netflow9` y `ipfix`. DPI no es compatible con los listeners `netflow5` ni `sflow5`.
 
 ```yaml
 network_devices:
@@ -167,7 +167,7 @@ Después de guardar sus cambios, [reinicie el Agent][4].
 
 Cisco Next Generation Network-Based Application Recognition (NBAR2) es compatible con NetFlow v9 e IPFIX. Para exportar datos de aplicaciones NBAR2 desde un dispositivo Cisco:
 
-1. Habilite el descubrimiento de protocolos NBAR2 en cada interfaz que desee clasificar:
+1. Habilite la detección de protocolos NBAR2 en cada interfaz que desee clasificar:
 
    ```text
    configure terminal
@@ -205,29 +205,47 @@ Cisco Next Generation Network-Based Application Recognition (NBAR2) es compatibl
    exit
    ```
 
-   Datadog luego enriquece los flujos con la categoría, subcategoría, grupo, clase de tráfico, relevancia comercial, conjunto de aplicaciones, familia de aplicaciones y si la aplicación utiliza P2P, tunelización o cifrado.
+   Datadog luego enriquece los flujos con la categoría, subcategoría, grupo, clase de tráfico, relevancia comercial, conjunto de aplicaciones y familia de aplicaciones, además de información sobre si la aplicación utiliza P2P, tunelización o cifrado.
 
 **Notas**:
 
 - Los ID de aplicación son específicos para cada exportador porque dependen del paquete de protocolo NBAR y la versión del motor del dispositivo. El Agent mantiene una tabla de aplicaciones separada para cada exportador.
 - El Agent mantiene cada entrada de la tabla de aplicaciones durante una hora después de que el exportador la envía por última vez. Para mantener los nombres de las aplicaciones en todos los flujos del exportador, establezca el tiempo de espera `option application-table` en menos de 3600 segundos.
 
-#### Configure Palo Alto Networks App-ID {#configure-palo-alto-networks-app-id}
+#### Configure App-ID de Palo Alto Networks {#configure-palo-alto-networks-app-id}
 
-Palo Alto Networks App-ID es compatible con NetFlow v9. Los firewalls de Palo Alto Networks envían el nombre de la aplicación en cada registro de flujo, por lo que no se requiere una tabla de aplicaciones.
+App-ID de Palo Alto Networks es compatible con NetFlow v9. Los firewalls de Palo Alto Networks envían el nombre de la aplicación en cada registro de flujo, por lo que no se requiere una tabla de aplicaciones.
 
 Para exportar datos de App-ID, habilite {{< ui >}}PAN-OS Field Types{{< /ui >}} en el perfil del servidor NetFlow del firewall. Para obtener más información, consulte la [documentación de monitoreo de NetFlow][12] de Palo Alto Networks.
 
+### Parseo de flujos bidireccionales para firewalls Cisco Firepower {#bidirectional-flow-parsing-for-cisco-firepower-firewalls}
+**Nota**: El parseo de flujos bidireccionales requiere la versión 7.82 o posterior del Agent.
+
+Algunos firewalls Cisco FirePower exportan telemetría de flujo en un formato donde los flujos son bidireccionales. Si estos firewalls emiten flujos bidireccionales, es posible que los flujos no sean visibles en la página de Netflow. Para permitir que el Agent realice el parseo de estos flujos correctamente, utilice el parámetro `enable_biflow_parsing: true` en el archivo datadog.yaml. El ejemplo a continuación muestra el parámetro configurado para los puertos 2055 y 2057. 
+
+```yaml
+network_devices:
+  netflow:
+    enabled: true
+    listeners:
+      - flow_type: netflow9
+        port: 2055
+        enable_biflow_parsing: true
+      - flow_type: netflow9
+        port: 2057
+        enable_biflow_parsing: true
+```
+
 ### Asignación de nombre de aplicación {#application-name-assignment}
 
-Datadog asigna un nombre de aplicación a cada punto de conexión de un flujo (la fuente y el destino, o el iniciador y el respondedor). Cada nombre proviene de la primera fuente en esta lista que tiene una coincidencia:
+Datadog asigna un nombre de aplicación a cada punto de conexión de un flujo (la fuente y el destino, o el iniciador y el respondedor). Cada nombre proviene de la primera fuente en esta lista que tenga una coincidencia:
 
 Asignaciones de 1. [enriquecimiento de IP personalizado](#custom-ip-enrichment)
-Asignaciones de 2. [enriquecimiento de puertos personalizado](#custom-port-enrichment)
+Asignaciones de 2. [enriquecimiento personalizado de puertos](#custom-port-enrichment)
 3. [Inspección profunda de paquetes (DPI)](#deep-packet-inspection), solo para el respondedor (el punto de conexión que recibe la conexión, generalmente el servidor)
 Nombre de servidor de 4. [DNS inverso](#reverse-dns-private-ip-enrichment)
-5. Dominio del sistema autónomo (AS) de GeoIP
-6. [Enriquecimiento de puertos predeterminado](#default-port-enrichment) (asignaciones de puertos IANA)
+5. Dominio de Sistema Autónomo (AS) de GeoIP
+6. [Enriquecimiento de puertos predeterminado](#default-port-enrichment) (asignaciones de puertos de IANA)
 7. `unknown`, si ninguna otra fuente coincide
 
 DPI se aplica solo al respondedor. Para el iniciador, Datadog utiliza la siguiente fuente coincidente. Para obtener más información sobre iniciadores y respondedores, consulte la sección [Unión de conversaciones](#conversation-stitching).
@@ -242,17 +260,17 @@ En la vista **Conversaciones**, puede visualizar la dirección IP pública de la
 
 ## Aplicaciones {#applications}
 
-La sección {{< ui >}}Applications{{< /ui >}} de la [página de NetFlow][5] muestra qué aplicaciones generan la mayor cantidad de tráfico en su red. Úsela para identificar las aplicaciones que generan el uso de ancho de banda o causan problemas de rendimiento o congestión.
+La sección {{< ui >}}Applications{{< /ui >}} de la [página de NetFlow][5] muestra qué aplicaciones generan la mayor cantidad de tráfico en su red. Úsela para identificar las aplicaciones que generan consumo de ancho de banda o causan problemas de rendimiento o congestión.
 
-{{< img src="network_device_monitoring/netflow/netflow_top_applications.png" alt="La sección Applications de la página de NetFlow, que muestra un gráfico circular Top Applications y una tabla de aplicaciones con tasa de bits, tasa de paquetes y total de bytes" width="100%" >}}
+{{< img src="network_device_monitoring/netflow/netflow_top_applications.png" alt="La sección de Aplicaciones de la página de NetFlow, que muestra un gráfico circular de Principales aplicaciones y una tabla de aplicaciones con tasa de bits, tasa de paquetes y bytes totales" width="100%" >}}
 
-Para filtrar los datos de NetFlow por aplicación, utilice los filtros {{< ui >}}Initiator Application{{< /ui >}} y {{< ui >}}Responder Application{{< /ui >}} en la vista {{< ui >}}Bidirectional{{< /ui >}}, o los filtros {{< ui >}}Source Application{{< /ui >}} y {{< ui >}}Destination Application{{< /ui >}} en la vista {{< ui >}}Unidirectional{{< /ui >}}.
+Para filtrar datos de NetFlow por aplicación, use los filtros {{< ui >}}Initiator Application{{< /ui >}} y {{< ui >}}Responder Application{{< /ui >}} en la vista {{< ui >}}Bidirectional{{< /ui >}}, o los filtros {{< ui >}}Source Application{{< /ui >}} y {{< ui >}}Destination Application{{< /ui >}} en la vista {{< ui >}}Unidirectional{{< /ui >}}.
 
-Para ver las principales aplicaciones del tráfico que pasa por un solo dispositivo, abra la página del dispositivo y seleccione la pestaña {{< ui >}}Traffic{{< /ui >}}.
+Para ver las principales aplicaciones en el tráfico que pasa por un solo dispositivo, abra la página del dispositivo y seleccione la pestaña {{< ui >}}Traffic{{< /ui >}}.
 
-Datadog asigna nombres de aplicaciones desde varias fuentes de enriquecimiento y, luego, agrupa los flujos por nombre de aplicación para crear la sección {{< ui >}}Applications{{< /ui >}}. Para obtener la lista de fuentes y el orden en el que Datadog las verifica, consulte la sección [Asignación de nombres de aplicaciones](#application-name-assignment).
+Datadog asigna nombres de aplicaciones a partir de varias fuentes de enriquecimiento y luego agrupa los flujos por nombre de aplicación para crear la sección {{< ui >}}Applications{{< /ui >}}. Para obtener la lista de fuentes y el orden en el que Datadog las verifica, consulte la sección [Asignación de nombres de aplicaciones](#application-name-assignment).
 
-Para reducir la cantidad de flujos etiquetados como `unknown`, configure la [inspección profunda de paquetes](#deep-packet-inspection) en dispositivos compatibles de Cisco y Palo Alto Networks, o agregue enriquecimientos de [IP personalizada](#custom-ip-enrichment) y [puerto personalizado](#custom-port-enrichment).
+Para reducir la cantidad de flujos etiquetados como `unknown`, configure la [inspección profunda de paquetes](#deep-packet-inspection) en dispositivos Cisco y Palo Alto Networks compatibles, o agregue enriquecimientos de [IP personalizada](#custom-ip-enrichment) y [puerto personalizado](#custom-port-enrichment).
 
 ## Diagrama de flujo {#flow-diagram}
 

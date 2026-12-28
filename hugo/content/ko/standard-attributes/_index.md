@@ -1,7 +1,7 @@
 ---
 attributes:
 - description: 메트릭에 정의된 원본 호스트 이름입니다. Datadog은 Datadog의 일치하는 호스트에서 해당하는 호스트 태그를 자동으로
-    검색해 사용자의 텔레메트리에 적용합니다. Agent가 이 값을 자동으로 설정합니다.
+    검색해 사용자의 텔레메트리에 적용합니다. Agent는 이 값을 자동으로 설정합니다.
   domain: Reserved
   name: host
   product_source:
@@ -18,15 +18,18 @@ attributes:
   - browser
   - roku
   type: string
-- description: 이것은 데이터의 출처가 되는 기술, 즉 통합 이름에 해당합니다. 이것이 통합 이름과 일치하면 Datadog이 해당하는 파서
-    및 패싯을 자동으로 설치합니다. 예를 들어 `nginx`, `postgresql` 등과 같습니다.
+- description: 이것은 데이터의 출처가 되는 기술, 즉 통합 이름에 해당합니다. 이 값이 통합 이름과 일치하면 Datadog이 해당하는
+    구문 분석 도구 및 패싯을 자동으로 설치합니다. 예를 들어 `nginx`, `postgresql` 등과 같습니다.
   domain: Reserved
   name: source
   product_source:
   - icon-log
   type: string
 - description: 이것은 데이터의 수준 또는 심각도에 해당합니다. 로그의 경우, [로그 패턴](/logs/explorer/patterns/)을
-    정의하는 데 사용되며 Log Management UI에 전용 레이아웃이 있습니다.
+    정의하는 데 사용되며 Log Management UI에 전용 레이아웃이 있습니다. 기본적으로 JSON 로그의 경우, Datadog은 `status`,
+    `severity`, `level` 또는 `syslog.severity` 속성에서 상태를 읽습니다. Syslog 심각도 정수 `0`부터 `7`까지
+    또는 `error` 및 `warn`과 같은 문자열 등 각 상태를 설정하는 값은 [Log Status Remapper](/logs/log_configuration/processors/log_status_remapper/)를
+    참조하세요.
   domain: Reserved
   name: status
   product_source:
@@ -36,8 +39,8 @@ attributes:
 - description: 데이터를 생성 중인 애플리케이션 또는 서비스의 [unified service name](/getting_started/tagging/unified_service_tagging/)이며,
     사용자 세션을 상호 연계하는 데 사용됩니다. 이것은 APM에서 다른 제품으로 전환하는 데 사용되므로, 두 제품을 모두 사용하는 경우 같은 값을
     정의해야 합니다. RUM 브라우저 SDK에서 서비스는 브라우저 애플리케이션에서 특정 기능을 제공하도록 팀에서 구축한 일련의 페이지를 나타냅니다.
-    [수동 뷰 추적](/real_user_monitoring/application_monitoring/browser/advanced_configuration/?tab=npm#override-default-rum-view-names)을
-    사용하여 서비스에 웹 페이지를 할당할 수 있습니다.
+    [수동 뷰 추적](/real_user_monitoring/setup/enable_rum/track_navigation/?platform=browser#manually-track-views)을
+    사용하여 웹 페이지를 서비스에 할당할 수 있습니다.
   domain: Reserved
   name: service
   product_source:
@@ -56,7 +59,7 @@ attributes:
   - icon-log
   - icon-apm
   type: number
-- description: 로그 항목의 본문으로, Logs Live Tail에 강조 표시되어 표시되며 전체 텍스트 검색을 위해 인덱싱됩니다.
+- description: 로그 항목의 본문으로, Logs Live Tail에 강조 표시되며 전체 텍스트 검색을 위해 인덱싱됩니다.
   domain: Reserved
   name: message
   product_source:
@@ -238,7 +241,7 @@ attributes:
   - icon-log
   type: string
 - description: HTTP 응답 시간, 데이터베이스 쿼리 시간, 지연 시간 등 종류를 불문한 기간을 **나노초** 단위로 나타낸 것입니다.
-    로그 내 각종 기간을 이 속성으로 [리매핑](/logs/log_configuration/processors/remapper/)합니다. Datadog가
+    로그 내 각종 기간을 이 속성으로 [리매핑](/logs/log_configuration/processors/remapper/)합니다. Datadog이
     이것을 트레이스 검색의 기본 측정 단위로 표시 및 사용하기 때문입니다.
   domain: Performance
   name: duration
@@ -302,7 +305,7 @@ attributes:
   product_source:
   - icon-log
   type: string
-- description: 로그의 출처가 된 환경 이름입니다.
+- description: 로그의 소스가 된 환경 이름입니다.
   domain: Syslog and log shippers
   name: syslog.env
   product_source:
@@ -380,7 +383,7 @@ attributes:
   product_source:
   - icon-log
   type: string
-- description: 에포크 기준 이벤트 시작 시각(밀리초 단위)입니다.
+- description: epoch 기준 이벤트 시작 시각(밀리초 단위)입니다.
   domain: RUM core attributes
   name: date
   product_source:
@@ -454,6 +457,56 @@ attributes:
   - ios
   - roku
   type: string
+- description: 장치의 CPU 아키텍처입니다.
+  domain: Device (Android, iOS, Roku)
+  name: device.architecture
+  product_source:
+  - icon-rum
+  - android
+  - ios
+  type: string
+- description: '언어와 지역을 결합한 언어 태그(예: `en-US`)로 표시된 사용자 로캘입니다.'
+  domain: Device (Android, iOS, Roku)
+  name: device.locale
+  product_source:
+  - icon-rum
+  - ios
+  type: string
+- description: IETF 언어 태그로 표시된 사용자의 선호 시스템 언어 순서 목록입니다.
+  domain: Device (Android, iOS, Roku)
+  name: device.locales
+  product_source:
+  - icon-rum
+  - ios
+  type: array (string)
+- description: 장치의 현재 시간대 식별자입니다.
+  domain: Device (Android, iOS, Roku)
+  name: device.time_zone
+  product_source:
+  - icon-rum
+  - ios
+  type: string
+- description: 장치의 현재 배터리 잔량(0.0~1.0)입니다. macOS에서는 수집되지 않습니다.
+  domain: Device (Android, iOS, Roku)
+  name: device.battery_level
+  product_source:
+  - icon-rum
+  - ios
+  type: number
+- description: 현재 화면 밝기 수준(0.0~1.0)입니다. macOS에서는 수집되지 않습니다.
+  domain: Device (Android, iOS, Roku)
+  name: device.brightness_level
+  product_source:
+  - icon-rum
+  - ios
+  type: number
+- description: 장치가 절전 모드인지 여부입니다. macOS에서는 항상 `false`입니다.
+  domain: Device (Android, iOS, Roku)
+  name: device.power_saving_mode
+  product_source:
+  - icon-rum
+  - ios
+  type: Boolean
 - description: 장치 네트워크 도달 가능성 상태입니다(`connected`, `not connected` 또는 `maybe`).
   domain: Connectivity (Android, iOS)
   name: connectivity.status
@@ -513,6 +566,13 @@ attributes:
   - android
   - ios
   - roku
+  type: string
+- description: OS 빌드 번호입니다.
+  domain: Operating System (Android, iOS, Roku)
+  name: os.build
+  product_source:
+  - icon-rum
+  - ios
   type: string
 - description: 국가 이름입니다.
   domain: Geolocation
@@ -606,6 +666,25 @@ attributes:
   - browser
   - roku
   type: string
+- description: 세션과 연결된 조직, 작업 공간 또는 테넌트와 같은 계정의 식별자입니다. SDK 계정 API로 설정합니다. [사용자 및
+    계정 추적](/real_user_monitoring/enrich_rum_data/track_user_ids/)을 참조하세요.
+  domain: Account attributes (Android, iOS, Browser)
+  name: account.id
+  product_source:
+  - icon-rum
+  - android
+  - ios
+  - browser
+  type: string
+- description: RUM UI에 기본적으로 표시되는 계정의 알아보기 쉬운 이름입니다.
+  domain: Account attributes (Android, iOS, Browser)
+  name: account.name
+  product_source:
+  - icon-rum
+  - android
+  - ios
+  - browser
+  type: string
 - description: 세션의 고유 ID입니다.
   domain: Session (Android events, iOS events, Roku events)
   name: session.id
@@ -624,8 +703,8 @@ attributes:
   - ios
   - roku
   type: string
-- description: 세션이 현재 활성인지 나타냅니다. 사용자가 애플리케이션 밖으로 이동하거나 브라우저 창을 닫으면 세션이 종료되고, 활동한지
-    4시간 또는 활동 없이 15분이 지나면 만료됩니다.
+- description: 세션이 현재 활성인지 나타냅니다. 사용자가 애플리케이션 밖으로 이동하거나 브라우저 창을 닫으면 세션이 종료되고, 활동한
+    지 4시간 또는 활동 없이 15분이 지나면 만료됩니다.
   domain: Session (Android events, iOS events, Roku events)
   name: session.is_active
   product_source:
@@ -907,8 +986,8 @@ attributes:
   - ios
   - roku
   type: string
-- description: '사용자 액션의 유형입니다(예: `tap`또는 `application_start`). [사용자 지정 브라우저 사용자 액션](/real_user_monitoring/application_monitoring/browser/tracking_user_actions/?tab=npm#custom-actions)의
-    경우, `custom`으로 설정됩니다.'
+- description: '사용자 액션의 유형입니다(예: `tap` 또는 `application_start`). [사용자 지정 브라우저 사용자 액션](/real_user_monitoring/setup/enable_rum/track_user_interactions/?platform=browser#manually-track-actions-and-send-custom-events)의
+    경우 `custom`으로 설정됩니다.'
   domain: Action (Browser events, Android events, iOS events, Roku events)
   name: action.type
   product_source:
@@ -937,7 +1016,7 @@ attributes:
   - browser
   type: string
 - description: 페이지 로드의 유형, `initial_load` 또는 `route_change`입니다. 자세한 내용은 [단일 페이지 애플리케이션
-    지원 문서](/real_user_monitoring/application_monitoring/browser/monitoring_page_performance/#monitoring-single-page-applications-spa)를
+    지원 문서](/real_user_monitoring/setup/enable_rum/track_ui_latency/?platform=browser#view-loading-time)를
     참조하세요.
   domain: View (Browser)
   name: view.loading_type
@@ -980,7 +1059,7 @@ attributes:
   - icon-rum
   - browser
   type: string
-- description: '유사한 URL(예: `/dashboard/123`및 `/dashboard/456`의 경우 `/dashboard/?`)에
+- description: '유사한 URL(예: `/dashboard/123` 및 `/dashboard/456`의 경우 `/dashboard/?`)에
     대해 생성된 자동 URL 그룹입니다.'
   domain: View (Browser)
   name: view.url_path_group
@@ -995,7 +1074,7 @@ attributes:
   - icon-rum
   - browser
   type: object
-- description: URL의 스키마 부분입니다.
+- description: URL의 스킴 부분입니다.
   domain: View (Browser)
   name: view.url_scheme
   product_source:
@@ -1023,7 +1102,7 @@ attributes:
   - icon-rum
   - browser
   type: string
-- description: 장치에서 보고한 장치입니다(User-Agent HTTP 헤더).
+- description: 장치에서 보고한 장치 이름입니다(User-Agent HTTP 헤더).
   domain: Device (Browser)
   name: device.name
   product_source:
@@ -1109,7 +1188,7 @@ attributes:
   - icon-rum
   - browser
   type: string
-- description: '유사한 URL(예: `/dashboard/123`및 `/dashboard/456`의 경우 `/dashboard/?`)에
+- description: '유사한 URL(예: `/dashboard/123` 및 `/dashboard/456`의 경우 `/dashboard/?`)에
     대해 생성된 자동 URL 그룹입니다.'
   domain: Session (Browser events)
   name: session.initial_view.url_path_group
@@ -1124,7 +1203,7 @@ attributes:
   - icon-rum
   - browser
   type: object
-- description: URL의 스키마 부분입니다.
+- description: URL의 스킴 부분입니다.
   domain: Session (Browser events)
   name: session.initial_view.url_scheme
   product_source:
@@ -1152,7 +1231,7 @@ attributes:
   - icon-rum
   - browser
   type: string
-- description: '유사한 URL(예: `/dashboard/123`및 `/dashboard/456`의 경우 `/dashboard/?`)에
+- description: '유사한 URL(예: `/dashboard/123` 및 `/dashboard/456`의 경우 `/dashboard/?`)에
     대해 생성된 자동 URL 그룹입니다.'
   domain: Session (Browser events)
   name: session.last_view.url_path_group
@@ -1167,7 +1246,7 @@ attributes:
   - icon-rum
   - browser
   type: object
-- description: URL의 스키마 부분입니다.
+- description: URL의 스킴 부분입니다.
   domain: Session (Browser events)
   name: session.last_view.url_scheme
   product_source:
@@ -1251,7 +1330,7 @@ attributes:
   - icon-rum
   - browser
   type: string
-- description: RUM 브라우저 SDK가 감지한 불만 신호의 유형입니다(`rage_click`, `dead_click` 또는 `error_click`).
+- description: RUM 브라우저 SDK가 탐지한 불만 신호의 유형입니다(`rage_click`, `dead_click` 또는 `error_click`).
   domain: Frustration signals (Browser events)
   name: action.frustration.type
   product_source:
@@ -1554,8 +1633,8 @@ attributes:
   product_source:
   - icon-apm
   type: number
-- description: 요청 HTTP 헤더입니다. 기본적으로는 수집되지 않지만, `DD_TRACE_HEADER_TAGS`를 사용하여 선택 사항으로
-    구성할 수 있습니다.
+- description: 요청 HTTP 헤더입니다. 기본적으로는 수집되지 않지만, `DD_TRACE_HEADER_TAGS`를 사용하여 필요시 구성할
+    수 있습니다.
   domain: HTTP requests
   name: http.request.headers.*
   product_source:
@@ -1567,8 +1646,8 @@ attributes:
   product_source:
   - icon-apm
   type: string
-- description: 응답 HTTP 헤더입니다. 기본적으로는 수집되지 않지만, `DD_TRACE_HEADER_TAGS`를 사용하여 선택 사항으로
-    구성할 수 있습니다.
+- description: 응답 HTTP 헤더입니다. 기본적으로는 수집되지 않지만, `DD_TRACE_HEADER_TAGS`를 사용하여 필요시 구성할
+    수 있습니다.
   domain: HTTP requests
   name: http.response.headers.*
   product_source:
@@ -1605,13 +1684,13 @@ attributes:
   product_source:
   - icon-apm
   type: string
-- description: 메시지 대상 이름입니다.
+- description: 메시지 목적지 이름입니다.
   domain: Message queue spans
   name: messaging.destination
   product_source:
   - icon-apm
   type: string
-- description: 메시지 대상의 종류입니다.
+- description: 메시지 목적지의 종류입니다.
   domain: Message queue spans
   name: messaging.destination_kind
   product_source:
@@ -1684,15 +1763,15 @@ attributes:
   product_source:
   - icon-apm
   type: string
-- description: 요청에서 감지된 보안 활동의 종류를 `<category>.<type>`으로 표현한 것입니다(예를 들어 `attack_attempt.sql_injection`,
+- description: '요청에서 탐지된 보안 활동의 종류를 `<category>.<type>`으로 표현한 것입니다(예: `attack_attempt.sql_injection`,
     `business_logic.users.login.failure`). 일치하는 규칙이 여러 개인 경우, 스팬 하나에 값이 둘 이상 포함될 수
-    있습니다.
+    있습니다.'
   domain: Application & API Protection (AAP)
   name: appsec.security_activity
   product_source:
   - icon-apm
   type: string
-- description: '감지된 보안 활동의 최상위 수준 분류입니다(예: `attack_attempt`, `business_logic`).'
+- description: '탐지된 보안 활동의 최상위 수준 분류입니다(예: `attack_attempt`, `business_logic`).'
   domain: Application & API Protection (AAP)
   name: appsec.category
   product_source:
@@ -1718,8 +1797,7 @@ attributes:
   - icon-apm
   type: string
 content: 다음 표에는 Agent가 Datadog에 보낸 데이터에 자동으로 적용되는 속성을 데이터 도메인에 해당하는 대로 각각 RUM, 로그,
-  APM 제품 기준으로 나열했습니다. 선택 사항으로, 목록을 제품 기준으로 필터링하거나 키워드 또는 설명 텍스트로 검색하여 관심 있는 속성을 찾을
-  수 있습니다.
+  APM 제품 기준으로 나열했습니다. 필요시 목록을 제품 기준으로 필터링하거나 키워드 또는 설명 텍스트로 검색하여 관심 있는 속성을 찾을 수 있습니다.
 description: Agent가 Datadog에 보낸 데이터에 데이터 도메인에 따라 RUM, 로그 및 APM 제품을 기준으로 자동 적용되는 속성
   표입니다.
 disable_sidebar: true
@@ -1731,6 +1809,11 @@ further_reading:
 - link: /tracing/trace_collection/tracing_naming_convention/
   tag: 설명서
   text: 스팬 태그 시맨틱
+- link: /real_user_monitoring/setup/data_collected/
+  tag: 설명서
+  text: 수집된 RUM 데이터
+rum_content: 이벤트별 속성을 포함하여 각 RUM SDK에서 수집하는 전체 속성 목록은 <a href="/real_user_monitoring/setup/data_collected/">수집된
+  RUM 데이터</a>를 참조하세요.
 title: 기본 표준 특성
 ---
 ## 추가 자료 {#further-reading}

@@ -89,7 +89,7 @@ For more information, see [Tracing Python applications](/tracing/trace_collectio
 Add the following instructions and arguments to your Dockerfile.
 
 ```dockerfile {% filename="Dockerfile" %}
-COPY --from=datadog/serverless-init:<YOUR_TAG> /datadog-init /app/datadog-init
+COPY --from=datadoghq.azurecr.io/serverless-init:<YOUR_TAG> /datadog-init /app/datadog-init
 ENTRYPOINT ["/app/datadog-init"]
 CMD ["ddtrace-run", "python", "path/to/your/python/app.py"]
 ```
@@ -190,7 +190,7 @@ For more information, see [Tracing Node.js applications](/tracing/trace_collecti
 Add the following instructions and arguments to your Dockerfile.
 
 ```dockerfile {% filename="Dockerfile" %}
-COPY --from=datadog/serverless-init:<YOUR_TAG> /datadog-init /app/datadog-init
+COPY --from=datadoghq.azurecr.io/serverless-init:<YOUR_TAG> /datadog-init /app/datadog-init
 ENTRYPOINT ["/app/datadog-init"]
 CMD ["/nodejs/bin/node", "/path/to/your/app.js"]
 ```
@@ -293,7 +293,7 @@ For more information, see [Tracing Go Applications](/tracing/trace_collection/au
 Add the following instructions and arguments to your Dockerfile.
 
 ```dockerfile {% filename="Dockerfile" %}
-COPY --from=datadog/serverless-init:<YOUR_TAG> /datadog-init /app/datadog-init
+COPY --from=datadoghq.azurecr.io/serverless-init:<YOUR_TAG> /datadog-init /app/datadog-init
 ENTRYPOINT ["/app/datadog-init"]
 CMD ["./your-binary"]
 ```
@@ -388,7 +388,7 @@ For more information, see [Tracing Java Applications](/tracing/trace_collection/
 Add the following instructions and arguments to your Dockerfile.
 
 ```dockerfile {% filename="Dockerfile" %}
-COPY --from=datadog/serverless-init:<YOUR_TAG> /datadog-init /app/datadog-init
+COPY --from=datadoghq.azurecr.io/serverless-init:<YOUR_TAG> /datadog-init /app/datadog-init
 ENTRYPOINT ["/app/datadog-init"]
 CMD ["./mvnw", "spring-boot:run"]
 ```
@@ -454,11 +454,20 @@ To send custom metrics, [install the DogStatsD client](/extend/dogstatsd/?tab=ja
 {% step title="Install the Datadog .NET SDK" %}
 Install the Datadog .NET SDK in your Dockerfile.
 
-Because GitHub requests are rate limited, you must pass a GitHub token saved in the environment variable `GITHUB_TOKEN` as a [Docker build secret](https://docs.docker.com/build/building/secrets/) `--secret id=github-token,env=GITHUB_TOKEN`.
+On standard Linux images, the `dotnet.sh` script included in the `serverless-init` image installs the SDK. The script does the following:
+
+1. Installs `curl` and `jq` with `apt-get`. The base image must be Debian or Ubuntu based.
+2. Looks up the latest `dd-trace-dotnet` release with the GitHub API.
+3. Downloads that release and extracts it to `/dd_tracer/dotnet`.
+
+The script exits on Alpine images. For Alpine, download the SDK directly as shown in the **Alpine (musl)** tab.
+
+The GitHub API rate limits unauthenticated requests, which can make the version lookup fail. To avoid this, pass a GitHub token saved in the environment variable `GITHUB_TOKEN` as a [Docker build secret](https://docs.docker.com/build/building/secrets/) `--secret id=github-token,env=GITHUB_TOKEN`. The token is optional. If it's set, the script uses it to authenticate its GitHub requests.
 
 {% tabs %}
 {% tab label="Standard Linux (glibc)" %}
 ```dockerfile {% filename="Dockerfile" %}
+COPY --from=datadoghq.azurecr.io/serverless-init:<YOUR_TAG> /dotnet.sh /app/dotnet.sh
 RUN --mount=type=secret,id=github-token,env=GITHUB_TOKEN \
     chmod +x /app/dotnet.sh && /app/dotnet.sh
 ```
@@ -482,7 +491,7 @@ For more information, see [Tracing .NET applications](/tracing/trace_collection/
 Add the following instructions and arguments to your Dockerfile.
 
 ```dockerfile {% filename="Dockerfile" %}
-COPY --from=datadog/serverless-init:<YOUR_TAG> /datadog-init /app/datadog-init
+COPY --from=datadoghq.azurecr.io/serverless-init:<YOUR_TAG> /datadog-init /app/datadog-init
 ENTRYPOINT ["/app/datadog-init"]
 CMD ["dotnet", "dotnet.dll"]
 ```
@@ -558,7 +567,7 @@ See [Tracing Ruby applications](/tracing/trace_collection/automatic_instrumentat
 Add the following instructions and arguments to your Dockerfile.
 
 ```dockerfile {% filename="Dockerfile" %}
-COPY --from=datadog/serverless-init:<YOUR_TAG> /datadog-init /app/datadog-init
+COPY --from=datadoghq.azurecr.io/serverless-init:<YOUR_TAG> /datadog-init /app/datadog-init
 ENTRYPOINT ["/app/datadog-init"]
 CMD ["rails", "server", "-b", "0.0.0.0"]
 ```
@@ -640,7 +649,7 @@ For more information, see [Tracing PHP applications](/tracing/trace_collection/a
 Add the following instructions and arguments to your Dockerfile.
 
 ```dockerfile {% filename="Dockerfile" %}
-COPY --from=datadog/serverless-init:<YOUR_TAG> /datadog-init /app/datadog-init
+COPY --from=datadoghq.azurecr.io/serverless-init:<YOUR_TAG> /datadog-init /app/datadog-init
 ENTRYPOINT ["/app/datadog-init"]
 CMD ["apache2-foreground"]
 ```

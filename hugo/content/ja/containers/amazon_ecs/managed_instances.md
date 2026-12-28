@@ -1,5 +1,5 @@
 ---
-description: Amazon Elastic Container Service マネージドインスタンスに Datadog Agent をインストールして設定する
+description: Amazon Elastic Container Service Managed Instances への Datadog Agent のインストールと設定
 further_reading:
 - link: /agent/amazon_ecs/logs/
   tag: ドキュメント
@@ -12,36 +12,36 @@ further_reading:
   text: ECS メトリクスの収集
 - link: /agent/amazon_ecs/tags/
   tag: ドキュメント
-  text: コンテナから送信された全データにタグを割り当てる
+  text: コンテナから出力されるすべてのデータへのタグの割り当て
 - link: https://www.datadoghq.com/blog/ecs-default-monitors/
   tag: ブログ
-  text: デフォルトのモニターと ECS エクスプローラーを使用して、ECS の問題をより迅速に検出して修正します。
-title: Amazon ECS マネージドインスタンス
+  text: デフォルトのモニターと ECS Explorer による ECS の問題の早期検出と修正
+title: Amazon ECS Managed Instances
 ---
-Datadog Container Monitoring を使用すると、[Amazon ECS マネージドインスタンス][29]で実行されているアプリケーションを可視化できます。
+Datadog Container Monitoring を使用すると、[Amazon ECS Managed Instances][29] で実行されているアプリケーションを可視化できます。
 
-### 仕組み {#how-it-works}
-ECS マネージドインスタンスを Datadog で監視するには、Datadog Agentを**デーモンタスク**として実行します。デーモンタスクを使用すると、マネージドインスタンスがクラスターに参加するたびに、ECS が各ホストに自動的にデプロイできるようになります。これにより、アプリケーションのタスク定義を変更しなくても、インスタンス上のすべてのコンテナを完全に可視化できます。
+### 仕組み{#how-it-works}
+Datadog で ECS Managed Instances を監視するには、Datadog Agent を **デーモンタスク** として実行します。デーモンタスクを使用すると、マネージドインスタンスがクラスターに参加するたびに、ECS が各ホストに自動的にデプロイできます。これにより、アプリケーションのタスク定義を変更することなく、インスタンス上のすべてのコンテナを完全に可視化できます。
 
 ## セットアップ{#setup}
 
 <div class="alert alert-info">このセットアップには、Datadog Agent 7.77.0 以降が必要です。</div>
 
-以下の手順は、ECS マネージドインスタンスクラスターが設定済みであることを前提としています。[クラスターの作成に関する Amazon ECS マネージドインスタンスのドキュメント][1]を参照してください。
+以下の手順は、ECS Managed Instances クラスターが設定済みであることを前提としています。クラスターの作成については、[Amazon ECS Managed Instances のドキュメント][1]を参照します。
 
 1. [デーモンタスク定義ファイルを作成する](#create-a-daemon-task-definition-file)
 2. [デーモンタスク定義を登録する](#register-the-daemon-task-definition)
-3. [デーモンを作成する](#create-the-daemon)
+3. [デーモンの作成](#create-the-daemon)
 
-### デーモンタスク定義ファイルを作成する {#create-a-daemon-task-definition-file}
+### デーモンタスク定義ファイルの作成{#create-a-daemon-task-definition-file}
 
-この ECS デーモンタスク定義により、必要な設定で Datadog Agent コンテナが起動されます。
+この ECS デーモンタスク定義は、必要な設定で Datadog Agent コンテナを起動します。
 
-1. [datadog-agent-ecs-managed-instances-daemon.json][7] をダウンロードします。このファイルは、コアインフラストラクチャーの監視用の最小限の設定を提供します。さまざまな機能を有効にしたその他のサンプルデーモンタスク定義ファイルについては、このページの「[Agent のその他の機能の設定][27]」セクションを参照してください。
-2. デーモンタスク定義ファイルを変更します。
-    - `<YOUR_DATADOG_API_KEY>` をお使いのアカウントの [Datadog API キー][5]に置き換えて、`DD_API_KEY` 環境変数を設定します。または、[AWS Secrets Manager に保存されているシークレットの ARN を指定][9]することもできます。
-    - `DD_SITE` 環境変数をお使いの [Datadog サイト][10]に設定します。サイトは以下のとおりです。{{< region-param key="dd_site" code="true" >}}
-3. (オプション) Agent のヘルスチェックを追加するには、ECS デーモンタスク定義に以下を追加します。
+1. Download [datadog-agent-ecs-managed-instances-daemon.json][7].このファイルは、コアインフラストラクチャの監視に必要な最小限の設定を提供します。さまざまな機能を有効にしたその他のデーモンタスク定義ファイルのサンプルについては、このページの[追加の Agent 機能の設定][27]セクションを参照します。
+2. デーモンタスク定義ファイルを変更します: 
+    - `<YOUR_DATADOG_API_KEY>` をアカウントの[Datadog API キー][5]に置き換えて、`DD_API_KEY` 環境変数を設定します。または、[AWS Secrets Manager に保存されているシークレットの ARN を指定][9]することもできます。
+    - `DD_SITE` 環境変数を[Datadog サイト][10]に設定します。サイトは次のとおりです: {{< region-param key="dd_site" code="true" >}}
+3. (オプション) Agent のヘルスチェックを追加するには、ECS デーモンタスク定義に次を追加します: 
     ```json
     "healthCheck": {
       "retries": 3,
@@ -52,21 +52,21 @@ ECS マネージドインスタンスを Datadog で監視するには、Datadog
     }
     ```
 
-### デーモンタスク定義を登録する {#register-the-daemon-task-definition}
+### デーモンタスク定義の登録 {#register-the-daemon-task-definition}
 
 {{< tabs >}}
-{{% tab "AWS コンソール" %}}
+{{% tab "AWS Console" %}}
 
-1. [AWS コンソール][1]にログインし、[Elastic Container Service] セクションに移動します。
-2. ナビゲーションペインで [{{< ui >}}Daemon Task Definitions{{< /ui >}}] (デーモンタスク定義) を選択します。[{{< ui >}}Create new daemon task definition{{< /ui >}}] (新しいデーモンタスク定義の作成) メニューで、[{{< ui >}}Create new daemon task definition with JSON{{< /ui >}}] (JSON で新しいデーモンタスク定義を作成する) を選択します。
+1. [AWS Console][1] にログインし、Elastic Container Service セクションに移動します。
+2. ナビゲーションペインで{{< ui >}}Daemon Task Definitions{{< /ui >}}を選択します。{{< ui >}}Create new daemon task definition{{< /ui >}}メニューで、{{< ui >}}Create new daemon task definition with JSON{{< /ui >}}を選択します。
 3. JSON エディターボックスに、デーモンタスク定義ファイルの内容を貼り付けます。
-4. [{{< ui >}}Create{{< /ui >}}] (作成) を選択します。
+4. {{< ui >}}Create{{< /ui >}}を選択します。
 
 [1]: https://aws.amazon.com/console
 {{% /tab %}}
 
 {{% tab "AWS CLI" %}}
-[AWS CLI][1] を使用して、以下のコマンドを実行します。
+[AWS CLI][1]を使用して、次のコマンドを実行します。
 
 ```bash
 aws ecs register-daemon-task-definition --cli-input-json file://<path to datadog-agent-ecs-managed-instances-daemon.json>
@@ -76,25 +76,25 @@ aws ecs register-daemon-task-definition --cli-input-json file://<path to datadog
 {{< /tabs >}}
 
 
-### デーモンを作成する {#create-the-daemon}
+### デーモンの作成 {#create-the-daemon}
 
 デーモンはキャパシティプロバイダーにアタッチされ、そのキャパシティプロバイダー内の各マネージドインスタンスに自動的にデプロイされます。
 
 {{< tabs >}}
-{{% tab "AWS コンソール" %}}
-1. [AWS Web コンソール][1]にログインし、[Elastic Container Service] セクションに移動します。
+{{% tab "AWS Console" %}}
+1. [AWS Web Console][1] にログインし、Elastic Container Service セクションに移動します。
 2. Datadog Agent を実行するクラスターを選択します。
-3. [{{< ui >}}Daemons{{< /ui >}}] (デーモン) タブで、[{{< ui >}}Create{{< /ui >}}] をクリックします。
-4. [{{< ui >}}Daemon Task Definition{{< /ui >}}] (デーモンタスク定義) で、前のステップで作成したデーモンタスク定義を選択します。
-5. [{{< ui >}}Daemon name{{< /ui >}}] (デーモン名) を入力します。
-6. [{{< ui >}}Capacity Provider{{< /ui >}}] (キャパシティプロバイダー) で、クラスターに関連付けられているキャパシティプロバイダーを選択します。
+3. {{< ui >}}Daemons{{< /ui >}}タブで、{{< ui >}}Create{{< /ui >}}をクリックします。
+4. {{< ui >}}Daemon Task Definition{{< /ui >}}には、前の手順で作成したデーモンタスク定義を選択します。
+5. {{< ui >}}Daemon name{{< /ui >}}を入力します。
+6. {{< ui >}}Capacity Provider{{< /ui >}}には、クラスターに関連付けられたキャパシティプロバイダーを選択します。
 7. 必要に応じて、残りのオプションフィールドに入力します。
-8. [{{< ui >}}Create{{< /ui >}}] をクリックします。
+8. {{< ui >}}Create{{< /ui >}}をクリックします。
 
 [1]: https://aws.amazon.com/console
 {{% /tab %}}
 {{% tab "AWS CLI" %}}
-[AWS CLI][1] を使用して、以下のコマンドを実行します。
+[AWS CLI][1]を使用して、次のコマンドを実行します。
 
 ```bash
 aws ecs create-daemon \
@@ -108,38 +108,38 @@ aws ecs create-daemon \
 {{% /tab %}}
 {{< /tabs >}}
 
-## Datadog Agent のその他の機能の設定 {#set-up-additional-datadog-agent-features}
+## Datadog Agentの追加機能の設定 {#set-up-additional-datadog-agent-features}
 
 ### メトリクスの収集 {#metrics-collection}
 
-インテグレーションを有効にするには、ECS タスク定義のアプリケーションコンテナに Docker ラベルアノテーションを追加します。
+インテグレーションを有効にするには、ECSタスク定義内のアプリケーションコンテナにDockerラベルアノテーションを追加します。
 
-#### インテグレーションを追加する {#add-an-integration}
+#### インテグレーションの追加 {#add-an-integration}
 
-##### タスク定義を更新する {#update-the-task-definition}
+##### タスク定義の更新 {#update-the-task-definition}
 
 {{< tabs >}}
-{{% tab "AWS コンソール" %}}
+{{% tab "AWS Console" %}}
 
-1. [AWS Web コンソール][1]にログインし、ECS セクションに移動します。
+1. [AWS Web Console][1] にログインし、ECS セクションに移動します。
 2. アプリケーションが実行されているクラスターを選択します。
-3. [{{< ui >}}Tasks{{< /ui >}}] (タスク) タブをクリックし、ご使用のアプリケーションの [{{< ui >}}Task definition{{< /ui >}}] (タスク定義) をクリックします。
-4. [{{< ui >}}Create new revision{{< /ui >}}] (新規リビジョンの作成) ボタンをクリックします。
-5. アプリケーションコンテナの下に、以下の [{{< ui >}}Docker labels{{< /ui >}}] (Docker ラベル) を追加します。
+3. {{< ui >}}Tasks{{< /ui >}} タブをクリックし、アプリケーションの {{< ui >}}Task definition{{< /ui >}} をクリックします。
+4. {{< ui >}}Create new revision{{< /ui >}} ボタンをクリックします。
+5. アプリケーションコンテナの下に、以下の{{< ui >}}Docker labels{{< /ui >}}を追加します。
 
-| キー                           | 値                                           |
+| キー| 値|
 |-------------------------------|-------------------------------------------------|
 | com.datadoghq.ad.instances    | `[{"host": "%%host%%", "port": <PORT_NUMBER>}]` |
 | com.datadoghq.ad.check_names  | `["<CHECK_NAME>"]`                              |
 | com.datadoghq.ad.init_configs | `[{}]`                                          |
 
-6. [{{< ui >}}Update{{< /ui >}}] (更新) ボタンをクリックし、[{{< ui >}}Create{{< /ui >}}] ボタンをクリックします。
+6. {{< ui >}}Update{{< /ui >}} ボタンをクリックし、次に {{< ui >}}Create{{< /ui >}} ボタンをクリックします。
 
 [1]: https://aws.amazon.com/console
 {{% /tab %}}
 {{% tab "AWS CLI" %}}
 
-タスク定義 JSON のアプリケーションコンテナに `dockerLabels` を追加し、[AWS CLI][1] を使用して新しいリビジョンを登録します。
+タスク定義 JSON のアプリケーションコンテナに `dockerLabels` を追加し、[AWS CLI][1] を使用して新しいリビジョンを登録します: 
 
 ```json
 {
@@ -164,20 +164,20 @@ aws ecs register-task-definition --cli-input-json file://<path-to-task-definitio
 {{% /tab %}}
 {{< /tabs >}}
 
-##### サービスを更新する {#update-the-service}
+##### サービスの更新{#update-the-service}
 
 {{< tabs >}}
-{{% tab "AWS コンソール" %}}
+{{% tab "AWS Console" %}}
 
-1. クラスター内で [{{< ui >}}Services{{< /ui >}}] (サービス) タブをクリックし、[{{< ui >}}Service Name{{< /ui >}}] (サービス名) をクリックします。
-2. [{{< ui >}}Update{{< /ui >}}] ボタンをクリックします。
-3. [{{< ui >}}Task Definition{{< /ui >}}] で、ドロップダウンメニューから最新の [{{< ui >}}Revision{{< /ui >}}] (リビジョン) を選択します。
-4. [{{< ui >}}Update Service{{< /ui >}}] (サービスの更新) ボタンをクリックします。
+1. クラスター内で、{{< ui >}}Services{{< /ui >}}タブをクリックし、次に{{< ui >}}Service Name{{< /ui >}}をクリックします。
+2. {{< ui >}}Update{{< /ui >}} ボタンをクリックします。
+3. {{< ui >}}Task Definition{{< /ui >}}については、ドロップダウンメニューから最新の{{< ui >}}Revision{{< /ui >}}を選択します。
+4. {{< ui >}}Update Service{{< /ui >}} ボタンをクリックします。
 
 {{% /tab %}}
 {{% tab "AWS CLI" %}}
 
-[AWS CLI][1] を使用して、新しいタスク定義リビジョンでサービスを更新します。
+[AWS CLI][1] を使用して、新しいタスク定義リビジョンでサービスを更新します: 
 
 ```bash
 aws ecs update-service --cluster <CLUSTER_NAME> \
@@ -189,13 +189,13 @@ aws ecs update-service --cluster <CLUSTER_NAME> \
 {{% /tab %}}
 {{< /tabs >}}
 
-#### 例 {#examples}
+#### 例{#examples}
 
 {{< tabs >}}
-{{% tab "AWS コンソール" %}}
-以下の表を参考に、Redis コンテナの [AWS Web コンソール][1]から Docker ラベルを入力します。
+{{% tab "AWS Console" %}}
+Redis コンテナの Docker ラベルを [AWS Web Console][1] で入力するには、次の表を使用します: 
 
-| キー                           | 値                                  |
+| キー| 値|
 |-------------------------------|----------------------------------------|
 | com.datadoghq.ad.instances    | `[{"host": "%%host%%", "port": 6379}]` |
 | com.datadoghq.ad.check_names  | `["redisdb"]`                          |
@@ -204,7 +204,7 @@ aws ecs update-service --cluster <CLUSTER_NAME> \
 [1]: https://aws.amazon.com/console
 {{% /tab %}}
 {{% tab "AWS CLI" %}}
-[AWS CLI][1] を使用して Docker ラベル付きの Redis コンテナを構成するには、`containerDefinitions` で以下の JSON を使用してください。
+[AWS CLI][1] を使用して Redis コンテナに Docker ラベルを設定するには、`containerDefinitions` の下に次の JSON を使用します: 
 
 ```json
 {
@@ -223,11 +223,11 @@ aws ecs update-service --cluster <CLUSTER_NAME> \
 {{% /tab %}}
 {{< /tabs >}}
 
-#### 別の方法: 構成ファイルをマウントする {#alternative-mount-a-configuration-file}
+#### 代替: 設定ファイルのマウント{#alternative-mount-a-configuration-file}
 
-構成ファイルを Datadog Agent コンテナに直接マウントして、カスタムインテグレーション構成を提供することもできます。
+カスタムインテグレーション設定を提供するために、設定ファイルを Datadog Agent コンテナに直接マウントすることもできます。
 
-次のファイル構造を作成します。
+次のファイル構造を作成します: 
 
 ```
 |- datadog
@@ -236,7 +236,7 @@ aws ecs update-service --cluster <CLUSTER_NAME> \
     |-redis.yaml
 ```
 
-`redis.yaml` ファイルには、[Redis][28] インテグレーション用の構成が含まれています。
+`redis.yaml` ファイルには、[Redis][28] インテグレーションの設定が含まれています。
 
 {{< code-block lang="yaml" filename="redis.yaml" disable_copy="false" collapsible="true" >}}
 ad_identifiers:
@@ -249,7 +249,7 @@ instances:
       port: 6379
 {{< /code-block >}}
 
-`Dockerfile` は、Datadog Agent イメージをビルドし、正しい場所に `redis.yaml` ファイルを含めるために使用されます。
+`Dockerfile` は、Datadog Agent イメージをビルドし、`redis.yaml` ファイルを正しい場所に含めるために使用します: 
 
 {{< code-block lang="Dockerfile" filename="Dockerfile" disable_copy="false" collapsible="true" >}}
 FROM public.ecr.aws/datadog/agent:latest
@@ -257,7 +257,7 @@ FROM public.ecr.aws/datadog/agent:latest
 COPY conf.d/ /etc/datadog-agent/conf.d/
 {{< /code-block >}}
 
-イメージのビルドが完了し、イメージレジストリにイメージがプッシュされたら、ECS デーモンタスク定義でそのカスタムイメージを参照します。
+イメージをビルドしてイメージレジストリにプッシュしたら、ECS デーモンタスク定義でカスタムイメージを参照します: 
 
 ```
 {
@@ -272,11 +272,11 @@ COPY conf.d/ /etc/datadog-agent/conf.d/
 }
 ```
 
-### トレースの収集 (APM) {#trace-collection-apm}
+### トレース収集 (APM){#trace-collection-apm}
 
-セットアップに基づいてアプリケーションをインスツルメントします。
+セットアップに応じてアプリケーションをインストルメント化します: 
 
-| 言語                           |
+| 言語|
 |------------------------------------|
 | [Java][17] |
 | [Python][18] |
@@ -290,11 +290,11 @@ COPY conf.d/ /etc/datadog-agent/conf.d/
 
 #### UDS {#uds}
 
-推奨される方法は、UDS (UNIX ドメインソケット) です。デーモンエージェントはホストファイルシステム上でソケットを公開しており、アプリケーションタスクは同じホストパスをマウントすることでこれにアクセスします。
+推奨される方法は Unix Domain Socket (UDS) です。デーモンエージェントはホストのファイルシステム上にソケットを公開しており、アプリケーションタスクは同じホストパスをマウントすることでこれにアクセスします。
 
-完全なデーモンタスク定義については、サンプル [datadog-agent-ecs-managed-instances-daemon-apm.json][37] ファイルを参照してください。
+完全なデーモンタスク定義については、サンプル[datadog-agent-ecs-managed-instances-daemon-apm.json][37]ファイルを参照してください。
 
-**デーモンタスク定義を更新**して、`dd-sockets` ホストボリュームとマウントを追加します。
+**デーモンタスク定義を更新し**、`dd-sockets` ホストボリュームとマウントを追加します: 
 
 ```json
 {
@@ -324,9 +324,9 @@ COPY conf.d/ /etc/datadog-agent/conf.d/
 }
 ```
 
-Agent は `/var/run/datadog/apm.socket` および `/var/run/datadog/dsd.socket` でソケットファイルを保持します。
+Agent は、`/var/run/datadog/apm.socket` および `/var/run/datadog/dsd.socket` にソケットファイルを保持します。
 
-**各アプリケーションタスク定義を更新**して、同じホストパスをマウントし、トレーサーを設定します。
+**各アプリケーションタスク定義を更新して**、同じホストパスをマウントし、トレーサーを設定します: 
 
 ```json
 {
@@ -360,18 +360,94 @@ Agent は `/var/run/datadog/apm.socket` および `/var/run/datadog/dsd.socket` 
 }
 ```
 
-### ログ収集{#log-collection}
+### ログ収集 {#log-collection}
 
-ECS マネージドインスタンス上のデーモンモードでは、Agent を介したコンテナログの収集はサポートされていません。
+<div class="alert alert-info">ログ収集に使用する <code>json-file</code> ログドライバーには Datadog Agent 7.87.0+ が必要です。</div>
 
-コンテナログを収集するには、以下のいずれかの代替手段を使用してください。
+デーモン Agent は、`json-file` ログドライバーを使用するコンテナからログを収集します。ECS は、これらの各コンテナのログをインスタンス上のディレクトリに書き込みます。ログドライバーボリュームにより、Agent コンテナはこれらのディレクトリへの読み取りアクセス権を取得します。
 
-- **AWS FireLens**: アプリケーションタスク定義で Fluent Bit サイドカーを設定します。設定方法については、[ECS Fargate ログ収集のドキュメント][14]を参照してください。
-- **`awslogs`ログドライバー**: ログを Amazon CloudWatch Logs にルーティングし、[CloudWatch Logs Lambda Forwarder][30] またはサブスクリプションフィルターを使用して Datadog に転送します。
+完全なデーモンタスク定義については、サンプルファイル [datadog-agent-ecs-managed-instances-daemon-logs.json][38] を参照します。
+
+**デーモンタスク定義を更新して**ログ収集を有効にし、ログドライバーボリュームを追加して、Agent コンテナにマウントします: 
+
+```json
+{
+    "containerDefinitions": [
+        {
+            "name": "datadog-agent",
+            ...
+            "environment": [
+                ...
+                {
+                    "name": "DD_LOGS_ENABLED",
+                    "value": "true"
+                },
+                {
+                    "name": "DD_LOGS_CONFIG_CONTAINER_COLLECT_ALL",
+                    "value": "true"
+                }
+            ],
+            "mountPoints": [
+                ...
+                {
+                    "containerPath": "/var/log/ecs/json-file",
+                    "sourceVolume": "json_file_logs",
+                    "readOnly": true
+                }
+            ]
+        }
+    ],
+    "volumes": [
+        ...
+        {
+            "name": "json_file_logs",
+            "logDriverVolumeConfiguration": {
+                "driver": "json-file"
+            }
+        }
+    ]
+}
+```
+
+Agent は `/var/log/ecs/json-file` からログを読み取るため、そのパスにボリュームをマウントします。デーモンタスク定義を登録するには、AWS CLI v2.39.4 以降、または `logDriverVolumeConfiguration` をサポートする AWS SDK のバージョンを使用します。
+
+**アプリケーションタスク定義を更新し**、`json-file` ログドライバーを使用するように設定します。ログを収集する各コンテナに対して、`logConfiguration` を設定します: 
+
+```json
+{
+    "containerDefinitions": [
+        {
+            "name": "<APP_CONTAINER_NAME>",
+            ...
+            "logConfiguration": {
+                "logDriver": "json-file"
+            }
+        }
+    ]
+}
+```
+
+更新したタスク定義を登録し、デーモンとサービスを更新して新しいリビジョンを使用するようにします。詳細については、[Amazon ECS Managed Daemons][41] を参照してください。
+
+<div class="alert alert-warning">デーモンを更新すると、コンテナインスタンスをドレインして置き換えるローリングデプロイメントが開始されます。</div>
+
+Agent は、ECS タスク、サービス、クラスターなど、各コンテナのタグをそのコンテナのログに適用します。
+
+#### 別のログドライバーを使用するコンテナ{#containers-that-use-another-log-driver}
+
+Agent は、`json-file` ログドライバーを使用するコンテナからのみログを収集します。`DD_LOGS_CONFIG_CONTAINER_COLLECT_ALL` が `true` の場合、Agent は `awslogs` など、別のログドライバーを使用する各コンテナにフラグを立てます。これらの各コンテナについて、Agent は自身のログに警告を書き込み、Agent のステータスにエラーを報告します。これらのメッセージを回避するには、次のいずれかを実行します。
+
+- [これらのコンテナをログ収集から除外する][39]。
+- `DD_LOGS_CONFIG_CONTAINER_COLLECT_ALL` は設定せず、[Autodiscovery ラベル][40]を使用して個々のコンテナのログを設定します。
+
+別のログドライバーを使用するコンテナからログを収集するには、以下のいずれかの代替手段を使用します。
+
+- **AWS FireLens**: アプリケーションタスク定義で Fluent Bit サイドカーを設定します。セットアップ手順については、[ECS Fargate ログ収集ドキュメント][14]を参照します。
+- **`awslogs`ログドライバー**: ログを Amazon CloudWatch Logs にルーティングし、[CloudWatch Logs Lambda フォワーダー][30]またはサブスクリプションフィルターを使用して Datadog に転送します。
 
 ### プロセス収集 {#process-collection}
 
-すべてのコンテナのライブプロセス情報を収集し、Datadog に送信するには、`DD_PROCESS_AGENT_ENABLED` 環境変数を使用してデーモンタスク定義を更新します。
+すべてのコンテナの Live Process 情報を収集して Datadog に送信するには、`DD_PROCESS_AGENT_ENABLED` 環境変数を使用してデーモンタスク定義を更新します。
 
 ```json
 {
@@ -394,12 +470,12 @@ ECS マネージドインスタンス上のデーモンモードでは、Agent �
 ### Cloud Network Monitoring {#cloud-network-monitoring}
 
 <div class="alert alert-danger">
-この機能は、Linux でのみ使用可能です。
+この機能は Linux でのみ利用可能です。
 </div>
 
-完全なデーモンタスク定義については、サンプル [datadog-agent-ecs-managed-instances-daemon-sysprobe.json][35] ファイルを参照してください。
+完全なデーモンタスク定義については、サンプルファイル [datadog-agent-ecs-managed-instances-daemon-sysprobe.json][35] を参照します。
 
-以下の構成を含めるように既存のデーモンタスク定義を更新します。
+既存のデーモンタスク定義を更新して、以下の設定を含めます: 
 
 ```json
 {
@@ -450,25 +526,25 @@ ECS マネージドインスタンス上のデーモンモードでは、Agent �
 }
 ```
 
-詳細については、[Cloud Network Monitoring][36] のドキュメントを参照してください。
+詳細については、[Cloud Network Monitoring][36]のドキュメントを参照してください。
 
-## サイドカーからデーモンセットアップに移行する {#migrate-from-sidecar-to-daemon-setup}
+## サイドカーからデーモンセットアップへの移行 {#migrate-from-sidecar-to-daemon-setup}
 
-次の手順に従って、従来のサイドカーデプロイメントからデーモンデプロイメントに移行します。
+以下の手順に従って、従来のサイドカーデプロイメントからデーモンデプロイメントに移行します。
 
-### 1. デーモンをセットアップする {#1-set-up-the-daemon}
+### 1. デーモンのセットアップ {#1-set-up-the-daemon}
 
-このページの[セットアップ](#setup)手順に従って、デーモンタスク定義を作成および登録し、クラスター上にデーモンを作成します。
+このページの [Setup](#setup) 手順に従ってデーモンタスク定義を作成して登録し、クラスター上にデーモンを作成します。
 
-### 2. アプリケーションタスク定義から Datadog Agent サイドカーを削除する {#2-remove-the-datadog-agent-sidecar-from-application-task-definitions}
+### 2. アプリケーションタスク定義からの Datadog Agent サイドカーの削除 {#2-remove-the-datadog-agent-sidecar-from-application-task-definitions}
 
-`datadog-agent` サイドカーコンテナを含む各アプリケーションタスク定義で、`containerDefinitions` から `datadog-agent` エントリを削除します。
+`datadog-agent` サイドカーコンテナを含む各アプリケーションタスク定義について、`containerDefinitions` から `datadog-agent` エントリを削除します。
 
-### 3. APM 構成を更新する {#3-update-apm-configuration}
+### 3. APM 設定の更新 {#3-update-apm-configuration}
 
-デーモンエージェントは、共有のタスク内ボリュームを介してではなく、ホストファイルシステム上でトレースソケットを公開します。ホストパスを使用するように各アプリケーションタスク定義を更新します。
+デーモン Agent は、共有のタスク内ボリュームではなく、ホストファイルシステム上でトレースソケットを公開します。各アプリケーションタスク定義を更新して、ホストパスを使用するようにします。
 
-サイドカーセットアップで使用されていた空の共有ボリューム (`"host": {}`) を **削除**し、ホストパスボリュームに**置き換え**ます。
+サイドカーのセットアップで使用していた共有の空ボリューム (`"host": {}`) を **削除**し、**ホストパスボリュームに置き換え**ます: 
 
 ```json
 {
@@ -501,13 +577,13 @@ ECS マネージドインスタンス上のデーモンモードでは、Agent �
 }
 ```
 
-以前に UDP を介して (サイドカーの `localhost` アドレスを使用して) トレースを収集していた場合は、上記の構成を使用して UDS に切り替えてください。
+以前にサイドカーの `localhost` アドレスを使用して UDP (User Datagram Protocol) 経由でトレースを収集していた場合は、上記の設定を使用して UDS (Unix ドメインソケット) に切り替えます。
 
-### 4. プロセス収集を更新する {#4-update-process-collection}
+### 4. プロセス収集の更新 {#4-update-process-collection}
 
-サイドカーセットアップでは、`pidMode: task` を使用してプロセス収集を有効にしていました。デーモンセットアップでは、代わりに `DD_PROCESS_CONFIG_PROCESS_COLLECTION_ENABLED` 環境変数を使用します。
+サイドカーセットアップでは、プロセス収集を有効にするために `pidMode: task` を使用していました。デーモンセットアップでは、代わりに `DD_PROCESS_CONFIG_PROCESS_COLLECTION_ENABLED` 環境変数を使用します。
 
-アプリケーションタスク定義から `pidMode` パラメーターを削除します。次に、デーモンタスク定義に以下が含まれていることを確認します。
+アプリケーションタスク定義から `pidMode` パラメータを削除します。次に、デーモンタスク定義に以下が含まれていることを確認します: 
 
 ```json
 {
@@ -516,17 +592,17 @@ ECS マネージドインスタンス上のデーモンモードでは、Agent �
 }
 ```
 
-### 5. 更新されたタスク定義を登録してデプロイする {#5-register-and-deploy-the-updated-task-definitions}
+### 5. 更新したタスク定義の登録とデプロイ {#5-register-and-deploy-the-updated-task-definitions}
 
-上記の変更が完了したら、更新された各アプリケーションタスク定義を登録し、関連するサービスを再デプロイします。
+上記の変更を完了した後、更新した各アプリケーションタスク定義を登録し、関連するサービスを再デプロイします。
 
 {{< tabs >}}
-{{% tab "AWS コンソール" %}}
+{{% tab "AWS Console" %}}
 
-1. AWS コンソールで、[{{< ui >}}Elastic Container Service{{< /ui >}}] > [{{< ui >}}Task Definitions{{< /ui >}}] に移動します。
-2. アプリケーションタスク定義を選択し、[{{< ui >}}Create new revision with JSON{{< /ui >}}] (JSON で新しいリビジョンを作成する) をクリックします。
+1. [AWS Console] で、[{{< ui >}}Elastic Container Service{{< /ui >}}] > [{{< ui >}}Task Definitions{{< /ui >}}] に移動します。
+2. アプリケーションタスク定義を選択し、[{{< ui >}}Create new revision with JSON{{< /ui >}}] をクリックします。
 3. 変更を適用し、[{{< ui >}}Create{{< /ui >}}] をクリックします。
-4. このタスク定義を使用しているサービスに移動し、[{{< ui >}}Update{{< /ui >}}] をクリックして、新しいリビジョンを選択し、[{{< ui >}}Update Service{{< /ui >}}] をクリックします。
+4. このタスク定義を使用しているサービスに移動し、[{{< ui >}}Update{{< /ui >}}] をクリックして新しいリビジョンを選択し、[{{< ui >}}Update Service{{< /ui >}}] をクリックします。
 
 {{% /tab %}}
 {{% tab "AWS CLI" %}}
@@ -543,34 +619,34 @@ aws ecs update-service --cluster <CLUSTER_NAME> --service <SERVICE_NAME> --task-
 
 <div class="alert alert-warning">
 
-デーモンスケジューリングは、ECS マネージドインスタンスで推奨されるデプロイ方法です。新しいデプロイでは、代わりに[デーモンセットアップ][34]を使用する必要があります。
+デーモンスケジューリングは、ECS Managed Instances で推奨されるデプロイ方法です。新規デプロイでは、代わりに [デーモンセットアップ][34] を使用します。
 
 </div>
 
 サイドカーデプロイモデルでは、Datadog Agent は各アプリケーションタスク定義内の追加コンテナとして実行されます。
 
-### タスク定義ファイルを作成する {#create-the-task-definition-file}
+### タスク定義ファイルの作成 {#create-the-task-definition-file}
 
-1. [datadog-agent-ecs-managed-instances-sidecar.json][31] をダウンロードします。このファイルは、コアインフラストラクチャーの監視用の最小限の設定を提供します。
-2. タスク定義ファイルを変更します。
-    - `<YOUR_API_KEY>` をお使いのアカウントの [Datadog API キー][5]に置き換えて、`DD_API_KEY` 環境変数を設定します。または、[AWS Secrets Manager に保存されているシークレットの ARN を指定][9]することもできます。
-    - `DD_SITE` 環境変数をお使いの [Datadog サイト][10]に設定します。サイトは以下のとおりです。{{< region-param key="dd_site" code="true" >}}
+1. Download [datadog-agent-ecs-managed-instances-sidecar.json][31].このファイルは、コアインフラストラクチャ監視のための最小限の設定を提供します。
+2. タスク定義ファイルを変更します: 
+    - `DD_API_KEY` 環境変数を設定し、`<YOUR_API_KEY>` をお使いのアカウントの [Datadog API キー][5] に置き換えます。または、[AWS Secrets Manager に保存されているシークレットの ARN を指定][9]することもできます。
+    - `DD_SITE` 環境変数を、お使いの [Datadog サイト][10] に設定します。サイトは次のとおりです: {{< region-param key="dd_site" code="true" >}}
 
-### タスク定義を登録する {#register-the-task-definition}
+### タスク定義の登録 {#register-the-task-definition}
 
 {{< tabs >}}
-{{% tab "AWS コンソール" %}}
+{{% tab "AWS Console" %}}
 
-1. [AWS コンソール][1]にログインし、[Elastic Container Service] セクションに移動します。
-2. ナビゲーションペインで [{{< ui >}}Task Definitions{{< /ui >}}] を選択します。[{{< ui >}}Create new task definition{{< /ui >}}] (新しいタスク定義の作成) メニューで、[{{< ui >}}Create new task definition with JSON{{< /ui >}}] (JSON で新しいタスク定義を作成する) を選択します。
-3. JSON エディターボックスに、タスク定義ファイルの内容を貼り付けます。
+1. [AWS Console] にログインし、Elastic Container Service セクションに移動します。
+2. ナビゲーションペインで [{{< ui >}}Task Definitions{{< /ui >}}] を選択します。[{{< ui >}}Create new task definition{{< /ui >}}] メニューで [{{< ui >}}Create new task definition with JSON{{< /ui >}}] を選択します。
+3. JSON エディタボックスに、タスク定義ファイルの内容を貼り付けます。
 4. [{{< ui >}}Create{{< /ui >}}] を選択します。
 
 [1]: https://aws.amazon.com/console
 {{% /tab %}}
 
 {{% tab "AWS CLI" %}}
-[AWS CLI][1] を使用して、以下のコマンドを実行します。
+[AWS CLI][1] を使用して、次のコマンドを実行します: 
 
 ```bash
 aws ecs register-task-definition --cli-input-json file://<path to datadog-agent-ecs-managed-instances-sidecar.json>
@@ -580,26 +656,26 @@ aws ecs register-task-definition --cli-input-json file://<path to datadog-agent-
 {{% /tab %}}
 {{< /tabs >}}
 
-### レプリカサービスとしてタスクを実行する {#run-the-task-as-a-replica-service}
+### レプリカサービスとしてのタスクの実行 {#run-the-task-as-a-replica-service}
 
 {{< tabs >}}
-{{% tab "AWS コンソール" %}}
+{{% tab "AWS Console" %}}
 
-1. [AWS Web コンソール][1]にログインし、[Elastic Container Service] セクションに移動します。
-2. Datadog Agent を実行するクラスターを選択します。
+1. [AWS Web Console][1]にログインし、Elastic Container Serviceセクションに移動します。
+2. Datadog Agentを実行するクラスターを選択します。
 3. [{{< ui >}}Services{{< /ui >}}] タブで、[{{< ui >}}Create{{< /ui >}}] をクリックします。
-4. [{{< ui >}}Task Definition{{< /ui >}}] で、前のステップで作成したタスクを選択します。
+4. [{{< ui >}}Task Definition{{< /ui >}}] には、前の手順で作成したタスクを選択します。
 5. [{{< ui >}}Service name{{< /ui >}}] を入力します。
-6. [{{< ui >}}Launch type{{< /ui >}}] (起動タイプ) で、[{{< ui >}}Capacity Provider{{< /ui >}}] (キャパシティプロバイダー) を選択し、クラスターに関連付けられているマネージドインスタンスキャパシティプロバイダーを選択します。
-7. [{{< ui >}}Number of tasks{{< /ui >}}] (タスクの数) に `1` と入力します。[{{< ui >}}Next step{{< /ui >}}] (次のステップ) をクリックします。
-8. 必要に応じて、残りのオプションフィールドに入力します。
-9. [{{< ui >}}Create service{{< /ui >}}] (サービスの作成) をクリックします。
+6. [{{< ui >}}Launch type{{< /ui >}}] には [{{< ui >}}Capacity Provider{{< /ui >}}] を選択し、クラスターに関連付けられた Managed Instance キャパシティプロバイダーを選択します。
+7. [{{< ui >}}Number of tasks{{< /ui >}}] に `1` と入力します。[{{< ui >}}Next step{{< /ui >}}] をクリックします。
+8. 残りの任意のフィールドは、必要に応じて入力します。
+9. [{{< ui >}}Create service{{< /ui >}}] をクリックします。
 
 [1]: https://aws.amazon.com/console
 {{% /tab %}}
 
 {{% tab "AWS CLI" %}}
-[AWS CLI][1] を使用して、以下のコマンドを実行します。
+[AWS CLI][1]を使用して、次のコマンドを実行します。
 
 ```bash
 aws ecs create-service --cluster <CLUSTER_NAME> \
@@ -612,20 +688,20 @@ aws ecs create-service --cluster <CLUSTER_NAME> \
 {{% /tab %}}
 {{< /tabs >}}
 
-### トレースの収集 (APM) {#trace-collection-apm-1}
+### トレース収集 (APM (アプリケーションパフォーマンスモニタリング)) {#trace-collection-apm-1}
 
 #### UDP {#udp}
 
-UDP を介してトレースを収集する場合は、`DD_AGENT_HOST` を設定しないでください。デフォルトの `localhost` 値のままにします。
+UDP経由でトレースを収集するには、`DD_AGENT_HOST`を設定しないでください。`localhost`のデフォルト値をそのまま使用します。
 
 #### UDS {#uds-1}
 
-UDS を介してトレースを収集するには、次のようにします。
-1. `volumes` パラメーターを使用して、空のボリュームをタスク定義に追加します。
-2. `mountPoints` パラメーターを使用して、エージェントおよびアプリケーションコンテナにボリュームをマウントします。
-3. アプリケーションコンテナで環境変数 `DD_DOGSTATSD_SOCKET` を構成し、`/var/run/datadog/dsd.socket` に設定します。
+UDS 経由でトレースを収集するには、次の手順に従います。
+1. `volumes`パラメータを使用して、タスク定義に空のボリュームを追加します。
+2. `mountPoints`パラメータを使用して、エージェントおよびアプリケーションコンテナにボリュームをマウントします。
+3. アプリケーションコンテナの環境変数 `DD_DOGSTATSD_SOCKET` を設定し、その値を `/var/run/datadog/dsd.socket` にします。
 
-**例**: UDS を介したトレース収集を構成するコンテナ定義
+**例**: UDS経由でトレースを収集するように設定されたコンテナ定義
 
 ```json
 {
@@ -671,7 +747,7 @@ UDS を介してトレースを収集するには、次のようにします。
 
 ### プロセス収集 {#process-collection-1}
 
-[Live Processes ページ][32]を使用して、Datadog で ECS マネージドインスタンスのプロセスを監視できます。プロセス収集を有効にするには、タスク定義に [`PidMode` パラメーター][33] を追加し、次のようにして `task` に設定します。
+Datadog では、[[Live Processes](ライブプロセス) ページ][32]を使用して ECS Managed Instances 内のプロセスを監視できます。プロセス収集を有効にするには、タスク定義に [`PidMode` パラメータ][33] を追加し、次のように `task` に設定します。
 
 ```json
 "pidMode": "task"
@@ -679,7 +755,7 @@ UDS を介してトレースを収集するには、次のようにします。
 
 ## トラブルシューティング {#troubleshooting}
 
-サポートが必要な場合は、[Datadog サポート][26]にお問い合わせください。
+ヘルプが必要ですか？[Datadogサポート][26]にお問い合わせください。
 
 ## 参考資料 {#further-reading}
 
@@ -713,3 +789,7 @@ UDS を介してトレースを収集するには、次のようにします。
 [35]: /ja/resources/json/datadog-agent-ecs-managed-instances-daemon-sysprobe.json
 [36]: /ja/network_monitoring/cloud_network_monitoring/
 [37]: /ja/resources/json/datadog-agent-ecs-managed-instances-daemon-apm.json
+[38]: /ja/resources/json/datadog-agent-ecs-managed-instances-daemon-logs.json
+[39]: /ja/containers/guide/container-discovery-management/
+[40]: /ja/containers/amazon_ecs/logs/#autodiscovery-labels
+[41]: https://docs.aws.amazon.com/AmazonECS/latest/developerguide/managed-daemons.html

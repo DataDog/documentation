@@ -33,7 +33,7 @@ You can also save individual logs to a notebook by selecting {{< ui >}}Save to n
 
 {{< img src="logs/explorer/save_logs_to_notebooks.png" alt="Save logs to notebooks" style="width:80%;" >}}
 
-To retrieve a log list longer than the maximum 1000 logs limit returned by the Logs API, use [the pagination feature][7].
+The v2 Logs API returns a maximum of 5,000 logs in one response. To retrieve more logs, use [the pagination feature][7].
 
 ## CSV export formatting
 

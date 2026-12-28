@@ -2,21 +2,21 @@
 description: RUM 데이터로 애플리케이션 성능 지표(Apdex) 점수 및 사용자 지정 성능 지표 계산 지침
 further_reading:
 - link: /tracing/guide/configure_an_apdex_for_your_traces_with_datadog_apm
-  tag: 문서
+  tag: 설명서
   text: 서비스별 애플리케이션 성능 지표(Apdex) 점수 구성
-- link: /real_user_monitoring/explorer
-  tag: 문서
+- link: /real_user_monitoring/investigate_problems/explore_retained_data/
+  tag: 설명서
   text: RUM 대시보드
-- link: /real_user_monitoring/application_monitoring/browser/data_collected
-  tag: 문서
+- link: /real_user_monitoring/setup/data_collected/?platform=browser
+  tag: 설명서
   text: 수집된 RUM 브라우저 데이터
 - link: /real_user_monitoring/android/data_collected
-  tag: 문서
+  tag: 설명서
   text: 수집된 RUM Android 데이터
 - link: /real_user_monitoring/ios/data_collected
-  tag: 문서
+  tag: 설명서
   text: 수집된 RUM iOS 데이터
-title: RUM 데이터로 애플리케이션 성능 지표(Apdex) 및 사용자 지정 성능 지표 계산하기
+title: RUM 데이터로 Apdex 및 사용자 지정 성능 지표 계산
 ---
 ## 개요 {#overview}
 
@@ -62,8 +62,8 @@ Apdex 점수를 계산하려면 APM의 서비스 모니터링이나 RUM SDK의 �
 #### 쿼리 C {#query-c}
 
 1. 쿼리 `c`를 생성하려면 {{< ui >}}\+ Add Query{{< /ui >}}를 클릭합니다.
-2. 쿼리 `c`의 데이터 소스로 `RUM`을 선택하고 `@Type:view`를 입력합니다.
-3. Enter 키를 누르거나 드롭다운 메뉴에서 **Update query**를 클릭합니다. `Type:view` 쿼리가 쿼리 `c`의 `RUM` 옆에 나타납니다.
+2. 쿼리 `c`의 데이터 소스로 `RUM`을 선택하고 `@type:view`를 입력합니다.
+3. Enter 키를 누르거나 드롭다운 메뉴에서 **Update query**를 클릭합니다. `type:view` 쿼리가 쿼리 `c`의 `RUM` 옆에 나타납니다.
 
 {{< img src="real_user_monitoring/guide/quick-graph.png" alt="Quick Graph의 Apdex 점수" style="width:100%;">}}
 
@@ -144,7 +144,7 @@ Apdex 점수를 계산하려면 APM의 서비스 모니터링이나 RUM SDK의 �
 
 - 시간에 따른 Apdex 점수 추이를 보려면 {{< ui >}}Select your visualization{{< /ui >}}에서 {{< ui >}}Query Value{{< /ui >}} 대신 {{< ui >}}Timeseries{{< /ui >}}를 선택하세요.
 - 특정 애플리케이션의 Apdex 점수를 계산하려면, `@application.name` 쿼리를 추가하고 공식을 업데이트합니다.
-- 다른 RUM 성능 메트릭(예: First Contentful Paint)으로 Apdex 점수를 계산하려면, 쿼리에서 `@view.LargestContentfulPaint`를 `@view.FirstContentfulPaint`로 바꿉니다.
+- 다른 RUM 성능 메트릭(예: First Contentful Paint)으로 Apdex 점수를 계산하려면, 쿼리에서 `@view.largest_contentful_paint`를 `@view.first_contentful_paint`로 바꿉니다.
 
 애플리케이션의 추가 성능 지표를 계산하려면, [Quick Graph를 만들기](#create-a-quick-graph) 전에 필요한 데이터 포인트와 적절한 RUM 이벤트가 무엇인지 결정하세요.
 
@@ -155,5 +155,5 @@ Apdex 점수를 계산하려면 APM의 서비스 모니터링이나 RUM SDK의 �
 [1]: /ko/dashboards/guide/quick-graphs/
 [2]: /ko/tracing/guide/configure_an_apdex_for_your_traces_with_datadog_apm
 [3]: /ko/real_user_monitoring/application_monitoring/browser/
-[4]: /ko/real_user_monitoring/android/
-[5]: /ko/real_user_monitoring/ios/
+[4]: /ko/real_user_monitoring/setup/install/?platform=android
+[5]: /ko/real_user_monitoring/setup/install/?platform=ios

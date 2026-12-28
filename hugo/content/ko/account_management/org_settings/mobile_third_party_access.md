@@ -4,17 +4,17 @@ aliases:
 description: 권한, 애플리케이션 범위 관리, 사용자 액세스 및 애플리케이션 상태 제어 등, 조직의 OAuth 애플리케이션을 관리하고 모니터링합니다.
 further_reading:
 - link: /account_management/org_settings/
-  tag: 설명서
+  tag: Documentation
   text: 조직 설정에 대해 자세히 알아보기
 - link: /account_management/rbac/permissions/
-  tag: 설명서
+  tag: Documentation
   text: Datadog 역할 권한
 - link: /account_management/rbac/mcp_access/
-  tag: 설명서
-  text: MCP의 Access Control
+  tag: Documentation
+  text: MCP용 Access Control
 title: 모바일 및 타사 액세스
 ---
-## 개요 {#overview}
+## Overview {#overview}
 
 [조직 설정][1]의 {{< ui >}}Mobile and Third-Party Access{{< /ui >}} 페이지를 사용하여 조직의 OAuth 애플리케이션을 관리하고, 애플리케이션에 부여된 범위와 권한, 그리고 액세스를 승인한 사용자 등을 조회할 수 있습니다.
 
@@ -23,9 +23,9 @@ title: 모바일 및 타사 액세스
 ## 설정 {#setup}
 ### 권한 {#permissions}
 
-기본적으로 [Datadog Admin 역할][2]이 있는 사용자는 모바일 및 타사 액세스 페이지에 액세스할 수 있습니다. 조직에 [사용자 지정 역할][3]이 정의되어 있는 경우, `org_authorized_apps_read` 및 `org_authorized_apps_write` 권한이 포함된 사용자 지정 역할에 사용자를 추가합니다.
+기본적으로 [Datadog Admin 역할][2]이 있는 사용자는 모바일 및 타사 액세스 페이지에 액세스할 수 있습니다. 조직에 [사용자 지정 역할][3]이 정의되어 있는 경우, {{< ui >}}Org Management{{< /ui >}} (`org_management`) 권한이 포함된 사용자 지정 역할에 사용자를 추가합니다.
 
-Datadog Admin 역할 또는 `org_authorized_apps_read` 및 `org_authorized_apps_write` 권한이 허용된 사용자만이 애플리케이션을 비활성화하거나 사용자의 OAuth 액세스를 취소하는 등 이 페이지에서 OAuth 애플리케이션을 관리할 수 있습니다.
+Datadog Admin 역할 또는 {{< ui >}}Org Management{{< /ui >}} (`org_management`) 권한이 있는 사용자만이 애플리케이션을 비활성화하거나 사용자의 OAuth 액세스를 취소하는 등 이 페이지에서 OAuth 애플리케이션을 관리할 수 있습니다.
 
 ### 활성화하기 {#enable}
 
@@ -63,7 +63,7 @@ Datadog Admin 역할 또는 `org_authorized_apps_read` 및 `org_authorized_apps_
 
 Datadog 모바일 앱의 경우 필수 범위는 항상 허용되며 비활성화할 수 없습니다.
 
-Claude Code와 같이 OAuth를 통해 Datadog MCP Server에 연결되는 각 AI 클라이언트는 자체 애플리케이션으로 표시됩니다. AI 클라이언트에서 범위를 제거하면 사용자가 Datadog의 다른 곳에서 해당 작업을 수행할 권한이 있더라도 해당 클라이언트를 통한 작업이 차단됩니다. [MCP의 Access Control][4]을 참조하세요.
+Claude Code와 같이 OAuth를 통해 Datadog MCP Server에 연결되는 각 AI 클라이언트는 자체 애플리케이션으로 표시됩니다. AI 클라이언트에서 범위를 제거하면 사용자가 Datadog의 다른 위치에서 해당 작업을 수행할 권한이 있더라도 해당 클라이언트를 통한 작업이 차단됩니다. [MCP용 Access Control][4]을 참조하세요.
 
 1. {{< ui >}}Mobile and Third-Party Access{{< /ui >}} 페이지에서 애플리케이션을 클릭하여 세부 정보 조회 화면을 엽니다.
 
@@ -75,7 +75,7 @@ Claude Code와 같이 OAuth를 통해 Datadog MCP Server에 연결되는 각 AI 
 
 {{< img src="account_management/mobile_third_party_access/scope-restrictions-enable-2.png" alt="Automatically allow new scopes 및 허용된 범위 제어 항목이 표시된 애플리케이션 범위 관리 조회 화면" style="width:100%;">}}
 
-## 추가 자료 {#further-reading}
+## Further Reading {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 

@@ -9,6 +9,7 @@ If you haven't already, set up the [Microsoft Azure integration][1].
 - `Application.Read.All`
 - `Directory.Read.All`
 - `Domain.Read.All`
+- `EntitlementManagement.Read.All`
 - `Group.Read.All`
 - `Policy.Read.All`
 - `PrivilegedAssignmentSchedule.Read.AzureADGroup`

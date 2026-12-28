@@ -4,13 +4,13 @@ code_lang_weight: 5
 further_reading:
 - link: /opentelemetry/setup/ddot_collector/custom_components
   tag: 설명서
-  text: Datadog Agent와 함께 사용자 지정 OpenTelemetry 구성 요소 사용하기
-title: Windows에 DDOT Collector를 설치하기
+  text: Agent의 Collector에 구성 요소 추가
+title: Windows에서 Agent의 Collector 설정
 type: multi-code-lang
 ---
 ## 개요 {#overview}
 
-이 가이드에 따라 Windows 기반 베어메탈 호스트 및 가상 머신에 Datadog Distribution of OpenTelemetry (DDOT) Collector를 설치하세요.
+Windows 기반 베어메탈 호스트 및 가상 머신에서 Agent의 Collector를 설정하세요. Agent의 Collector는 Datadog Agent와 별도의 프로세스로 함께 실행되는 OpenTelemetry Collector입니다.
 
 ## 요구 사항 {#requirements}
 
@@ -29,11 +29,11 @@ type: multi-code-lang
 
 ## Datadog Agent와 OpenTelemetry Collector 설치 {#install-the-datadog-agent-with-opentelemetry-collector}
 
-<div class="alert alert-info">이 설치는 Datadog SDK + DDOT 및 OpenTelemetry SDK + DDOT 구성 모두에 필요합니다. Datadog SDK는 OpenTelemetry API를 구현하지만, OTLP 메트릭 및 로그를 처리하고 전달하기 위해서는 여전히 DDOT Collector가 필요합니다.</div>
+<div class="alert alert-info">이 설치는 Datadog SDK + Agent의 Collector 및 업스트림 OpenTelemetry SDK + Agent의 Collector 구성 모두에 필요합니다. 이 경로에서 Agent의 Collector는 OTLP 메트릭과 로그를 수신하고 전달합니다.</div>
 
 ### 설치 {#installation}
 
-Windows 호스트에 DDOT Collector를 설치하려면 다음 MSI 명령을 사용하세요.
+Windows 호스트에 Agent의 Collector를 설치하려면 다음 MSI 명령을 사용하세요.
 
 ```powershell
 $p = Start-Process -Wait -PassThru msiexec -ArgumentList '/qn /i "https://windows-agent.datadoghq.com/datadog-agent-7-latest.amd64.msi" /log C:\Windows\SystemTemp\install-datadog.log APIKEY="<DATADOG_API_KEY>" SITE="{{< region-param key="dd_site" >}}" DD_OTELCOLLECTOR_ENABLED=true'
@@ -42,15 +42,15 @@ if ($p.ExitCode -ne 0) {
 }
 ```
 
-이 명령은 핵심 Datadog Agent 패키지와 함께 실행되는 DDOT Collector를 모두 설치합니다.
+이 명령은 핵심 Datadog Agent 패키지와 그와 함께 실행되는 Agent의 Collector를 모두 설치합니다.
 
-**참고**: Agent v7.78 이상 버전의 경우, Datadog Agent가 호스트에 이미 설치되어 있다면 DDOT Collector를 별도로 설치할 수 있습니다. **관리자 권한으로 실행한 PowerShell 세션**에서 다음 명령을 실행하세요.
+**참고**: Agent v7.78+의 경우, Datadog Agent가 호스트에 이미 설치되어 있다면 Agent의 Collector를 별도로 설치할 수 있습니다. **관리자 권한으로 실행한 PowerShell 세션**에서 다음 명령을 실행하세요.
 
 ```powershell
 & "$env:ProgramFiles\Datadog\Datadog Agent\bin\agent.exe" otel install
 ```
 
-### 유효성 검사 {#validation}
+### 검증 {#validation}
 
 설치를 확인하려면 Agent의 [상태 명령][3]을 실행하세요.
 
@@ -101,8 +101,8 @@ OTel Agent
 
 ## Datadog Agent 구성 {#configure-the-datadog-agent}
 
-### DDOT Collector를 활성화 {#enable-the-ddot-collector}
-Datadog Agent 구성 파일은 `C:\ProgramData\Datadog\datadog.yaml`에 자동으로 설치됩니다. 설치 프로그램은 DDOT Collector를 활성화하기 위해 `C:\ProgramData\Datadog\datadog.yaml`에 다음 구성 설정을 추가합니다.
+### Agent의 Collector 활성화 {#enable-the-ddot-collector}
+Datadog Agent 구성 파일은 `C:\ProgramData\Datadog\datadog.yaml`에 자동으로 설치됩니다. 설치 프로그램은 Agent의 Collector를 활성화하기 위해 `C:\ProgramData\Datadog\datadog.yaml`에 다음 구성 설정을 추가합니다.
 
 {{< code-block lang="yaml" filename="datadog.yaml" collapsible="true" >}}
 otelcollector:
@@ -112,7 +112,7 @@ agent_ipc:
   config_refresh_interval: 60
 {{< /code-block >}}
 
-DDOT는 기본적으로 OpenTelemetry Collector를 포트 4317(grpc) 및 4318(http)에 자동으로 바인딩합니다.
+Agent의 Collector는 기본적으로 포트 4317(grpc) 및 4318(http)에 바인딩됩니다.
 
 ### (필요시) 추가 Datadog 기능 활성화 {#optional-enable-additional-datadog-features}
 
@@ -125,6 +125,8 @@ DDOT는 기본적으로 OpenTelemetry Collector를 포트 4317(grpc) 및 4318(ht
 ## OpenTelemetry Collector 구성 {#configure-the-opentelemetry-collector}
 
 설치 프로그램은 시작점으로 사용할 수 있는 OpenTelemetry Collector 샘플 구성을 `C:\ProgramData\Datadog\otel-config.yaml`에 제공합니다.
+
+`datadog.yaml` 또는 `otel-config.yaml`을 편집한 후 [Agent를 재시작][15]하여 변경 사항을 적용하세요.
 
 {{% collapse-content title="설치 시 제공되는 샘플 otel-config.yaml 파일" level="p" %}}
 설치 시 `otel-config.yaml` 샘플은 다음과 같이 표시됩니다.
@@ -211,7 +213,7 @@ exporters:
         flush_timeout: 10s
 {{< /code-block >}}
 
-**참고**: `key`가 지정되지 않았거나 시크릿으로 설정된 경우, 또는 `site`가 지정되지 않은 경우 시스템은 핵심 Agent 구성의 값을 사용합니다. 기본적으로 핵심 Agent는 사이트를 `datadoghq.com`(US1)으로 설정합니다.
+**참고**: `key`가 지정되지 않았거나 시크릿으로 설정된 경우 또는 `site`가 지정되지 않은 경우 시스템은 핵심 Agent 구성의 값을 사용합니다. 기본적으로 핵심 Agent는 사이트를 `datadoghq.com`(US1)으로 설정합니다.
 
 ##### Prometheus 수신기 {#prometheus-receiver}
 
@@ -236,14 +238,14 @@ receivers:
 
 1. [애플리케이션을 계측](#instrument-the-application)합니다.
 2. [애플리케이션 구성](#configure-the-application)
-3. [관측 가능성 데이터 상호 연결](#correlate-observability-data)
+3. [관측 가능성 데이터 상관관계 설정](#correlate-observability-data)
 4. [애플리케이션을 실행](#run-the-application)합니다.
 
 ### 애플리케이션 계측 {#instrument-the-application}
 
 [OpenTelemetry API를 사용하여][7] 애플리케이션을 계측하세요.
 
-{{% collapse-content title="OpenTelemetry API로 계측된 애플리케이션 예시" level="p" %}}
+{{% collapse-content title="OpenTelemetry API로 계측된 예시 애플리케이션" level="p" %}}
 예를 들어, 이미 계측이 완료된 [Calendar 샘플 애플리케이션][8]을 사용할 수 있습니다. 다음 코드는 OpenTelemetry 주석 및 API를 사용하여 [CalendarService.getDate()][9] 메서드를 계측합니다.
    {{< code-block lang="java" filename="CalendarService.java" disable_copy="true" collapsible="false" >}}
 @WithSpan(kind = SpanKind.CLIENT)
@@ -257,7 +259,7 @@ public String getDate() {
 
 ### 애플리케이션 구성 {#configure-the-application}
 
-애플리케이션은 동일한 호스트에서 실행 중인 DDOT Collector로 데이터를 전송해야 합니다. 애플리케이션에 `OTEL_EXPORTER_OTLP_ENDPOINT` 환경 변수가 설정되어 있는지 확인하세요.
+애플리케이션은 동일한 호스트에서 실행 중인 Agent의 Collector로 데이터를 전송해야 합니다. 애플리케이션에 `OTEL_EXPORTER_OTLP_ENDPOINT` 환경 변수가 설정되어 있는지 확인하세요.
 
 예시 애플리케이션을 사용하는 경우 [`run-otel-local.sh`][13]에서 필요한 환경 변수를 설정하고 애플리케이션을 실행합니다.
 {{< code-block lang="bash" filename="run-otel-local.sh" disable_copy="true" collapsible="true" >}}
@@ -268,11 +270,11 @@ export OTEL_EXPORTER_OTLP_PROTOCOL="grpc"
 {{< /code-block >}}
 
 **참고**: 이 스크립트는 Git for Windows에 포함된 Git Bash에서 실행할 수 있습니다.
-### 관측 가능성 데이터 상호 연결 {#correlate-observability-data}
+### 관측 가능성 데이터 상관관계 설정 {#correlate-observability-data}
 
 [Unified service tagging][10]은 Datadog의 관측 가능성 데이터를 연결하여 메트릭, 트레이스 및 로그를 일관된 태그로 탐색할 수 있도록 합니다.
 
-베어메탈 환경에서는 OpenTelemetry 리소스 속성 환경 변수를 통해 `env`, `service` 및 `version`을 설정합니다. DDOT Collector는 이러한 태깅 구성을 감지하고 애플리케이션에서 수집한 데이터에 적용합니다.
+베어메탈 환경에서는 OpenTelemetry 리소스 속성 환경 변수를 통해 `env`, `service` 및 `version`을 설정합니다. Agent의 Collector는 이러한 태깅 구성을 탐지하고 애플리케이션에서 수집한 데이터에 적용합니다.
 
 예시 애플리케이션에서는 `run-otel-local.sh`에서 이 작업을 수행합니다.
 {{< code-block lang="bash" filename="run-otel-local.sh" disable_copy="true" collapsible="true" >}}
@@ -283,45 +285,45 @@ export OTEL_RESOURCE_ATTRIBUTES="service.name=my-calendar-service,service.versio
 
 환경 변수에 적용한 변경 사항을 반영하려면 애플리케이션을 다시 배포하세요. 업데이트된 구성이 활성화되면 메트릭, 트레이스 및 로그 전반에서 unified service tagging이 완전히 활성화됩니다.
 
-## Datadog에서 관측 가능성 데이터 탐색 {#explore-observability-data-in-datadog}
+## Datadog에서 관측 가능성 데이터 탐색하기 {#explore-observability-data-in-datadog}
 
-Datadog을 사용하여 애플리케이션의 관측 가능성 데이터를 확인하세요.
+Datadog을 사용하여 애플리케이션의 관측 가능성 데이터를 확인할 수 있습니다.
 
 ### Fleet Automation {#fleet-automation}
 
-Datadog Agent, DDOT 및 업스트림 OpenTelemetry Collector 구성을 살펴보세요.
+Datadog Agent, Agent의 Collector 및 업스트림 OpenTelemetry Collector 구성을 살펴보세요.
 
 {{< img src="/opentelemetry/embedded_collector/fleet_automation.png" alt="Fleet Automation 페이지에서 Agent 및 Collector 구성 검토" style="width:100%;" >}}
 
-### 인프라 모니터링 {#infrastructure-monitoring}
+### Infrastructure Monitoring {#infrastructure-monitoring}
 
 런타임 및 인프라 메트릭을 조회하여 호스트 성능을 시각화, 모니터링 및 측정하세요.
 
-{{< img src="/opentelemetry/embedded_collector/infrastructure.png" alt="Host List에서 런타임 및 인프라 메트릭 조회" style="width:100%;" >}}
+{{< img src="/opentelemetry/embedded_collector/infrastructure.png" alt="Host List에서 런타임 및 인프라 메트릭을 조회하세요." style="width:100%;" >}}
 
 ### 로그 {#logs}
 
 로그를 조회하여 애플리케이션 및 시스템 운영을 모니터링하고 문제를 해결하세요.
 
-{{< img src="/opentelemetry/embedded_collector/logs.png" alt="Log Explorer에서 로그 조회" style="width:100%;" >}}
+{{< img src="/opentelemetry/embedded_collector/logs.png" alt="Log Explorer에서 로그를 조회하세요." style="width:100%;" >}}
 
 ### 트레이스 {#traces}
 
-트레이스와 스팬을 조회하여 애플리케이션이 처리하는 요청의 상태 및 성능을 확인하세요. 동일한 트레이스 내에서 인프라 메트릭도 함께 상호 연결되어 표시됩니다.
+트레이스와 스팬을 조회하여 애플리케이션이 처리하는 요청의 상태 및 성능을 관찰할 수 있습니다. 동일한 트레이스 내에서 인프라 메트릭도 함께 연관되어 표시됩니다.
 
-{{< img src="/opentelemetry/embedded_collector/traces.png" alt="Trace Explorer에서 트레이스 조회" style="width:100%;" >}}
+{{< img src="/opentelemetry/embedded_collector/traces.png" alt="Trace Explorer에서 트레이스를 조회하세요." style="width:100%;" >}}
 
 ### 런타임 메트릭 {#runtime-metrics}
 
 애플리케이션의 런타임(JVM) 메트릭을 모니터링하세요.
 
-{{< img src="/opentelemetry/embedded_collector/metrics.png" alt="JVM Metrics 대시보드에서 JVM 메트릭 조회" style="width:100%;" >}}
+{{< img src="/opentelemetry/embedded_collector/metrics.png" alt="JVM Metrics 대시보드에서 JVM 메트릭을 조회하세요." style="width:100%;" >}}
 
 ### Collector 상태 메트릭 {#collector-health-metrics}
 
-DDOT Collector의 상태를 모니터링하려면 Collector 메트릭을 조회하세요.
+Agent의 Collector 메트릭을 조회하여 Collector의 상태를 모니터링하세요.
 
-{{< img src="/opentelemetry/embedded_collector/dashboard.png" alt="OTel 대시보드에서 Collector 상태 메트릭 조회" style="width:100%;" >}}
+{{< img src="/opentelemetry/embedded_collector/dashboard.png" alt="OTel 대시보드에서 Collector 상태 메트릭을 조회하세요." style="width:100%;" >}}
 
 ## 추가 자료 {#further-reading}
 
@@ -333,7 +335,7 @@ DDOT Collector의 상태를 모니터링하려면 Collector 메트릭을 조회�
 [4]: https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/connector/datadogconnector
 [5]: https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/exporter/datadogexporter
 [6]: https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/receiver/prometheusreceiver
-[7]: /ko/opentelemetry/instrument/api_support
+[7]: /ko/opentelemetry/instrument/ddot_sdks/api_support/
 [8]: https://github.com/DataDog/opentelemetry-examples/tree/main/apps/rest-services/java/calendar
 [9]: https://github.com/DataDog/opentelemetry-examples/blob/main/apps/rest-services/java/calendar/src/main/java/com/otel/service/CalendarService.java#L27-L48
 [10]: /ko/opentelemetry/correlate/
@@ -341,3 +343,4 @@ DDOT Collector의 상태를 모니터링하려면 Collector 메트릭을 조회�
 [12]: https://github.com/DataDog/datadog-agent/blob/main/pkg/config/example/datadog-agent_windows.yaml.example
 [13]: https://github.com/DataDog/opentelemetry-examples/blob/main/apps/rest-services/java/calendar/run-otel-local.sh
 [14]: /ko/agent/supported_platforms/windows/
+[15]: /ko/agent/configuration/agent-commands/#restart-the-agent

@@ -252,6 +252,46 @@
       "pure": true
     },
     {
+      "anchor": "log10",
+      "name": "log10",
+      "category": "Number",
+      "description": "Computes the base 10 logarithm of `value`.",
+      "notices": [],
+      "arguments": [
+        {
+          "name": "value",
+          "description": "The number to use to calculate the base 10 logarithm.",
+          "required": true,
+          "type": [
+            "integer",
+            "float"
+          ]
+        }
+      ],
+      "internal_failure_reasons": [
+        "`value` is less than or equal to 0."
+      ],
+      "return": {
+        "types": [
+          "float"
+        ]
+      },
+      "examples": [
+        {
+          "title": "Compute the base 10 logarithm of an integer",
+          "source": "log10!(100)",
+          "return": "2.0"
+        },
+        {
+          "title": "Convert milliwatts to dBm",
+          "source": "10 * log10!(0.5)",
+          "return": "-3.010299956639812"
+        }
+      ],
+      "deprecated": false,
+      "pure": true
+    },
+    {
       "anchor": "mod",
       "name": "mod",
       "category": "Number",
@@ -292,6 +332,55 @@
           "title": "Calculate the remainder of two integers",
           "source": "mod(5, 2)",
           "return": "1"
+        }
+      ],
+      "deprecated": false,
+      "pure": true
+    },
+    {
+      "anchor": "pow",
+      "name": "pow",
+      "category": "Number",
+      "description": "Raises `base` to the power of `exponent`.",
+      "notices": [],
+      "arguments": [
+        {
+          "name": "base",
+          "description": "The base.",
+          "required": true,
+          "type": [
+            "integer",
+            "float"
+          ]
+        },
+        {
+          "name": "exponent",
+          "description": "The exponent.",
+          "required": true,
+          "type": [
+            "integer",
+            "float"
+          ]
+        }
+      ],
+      "internal_failure_reasons": [
+        "The result is not a finite number, for example a negative `base` with a fractional `exponent`, `0` with a negative `exponent`, or an overflow."
+      ],
+      "return": {
+        "types": [
+          "float"
+        ]
+      },
+      "examples": [
+        {
+          "title": "Raise an integer to a power",
+          "source": "pow!(2, 10)",
+          "return": "1024.0"
+        },
+        {
+          "title": "Convert dBm to milliwatts",
+          "source": "pow!(10, -3.0 / 10)",
+          "return": "0.5011872336272722"
         }
       ],
       "deprecated": false,
@@ -7559,6 +7648,68 @@
           "title": "Parse a single CSV formatted row with custom delimiter",
           "source": "parse_csv!(\"foo bar\", delimiter: \" \")",
           "return": "[\"foo\",\"bar\"]"
+        }
+      ],
+      "deprecated": false,
+      "pure": true
+    },
+    {
+      "anchor": "parse_ddtags",
+      "name": "parse_ddtags",
+      "category": "Parse",
+      "description": "Parses `value` as a Datadog tag string containing comma-separated `key:value` pairs, such as `\"env:prod,host:server1,host:server2\"`.\n\nWhen `multivalue` is `true` (the default), every value is wrapped in an array so that duplicate keys are preserved. When `multivalue` is `false`, the first value for each key wins and values are stored as plain strings.",
+      "notices": [
+        "Tags without a colon become standalone keys with a boolean `true` value. Only the first colon separates the key from the value, so values can contain colons. Whitespace around keys and values is trimmed. Empty segments from leading, trailing, or consecutive commas are ignored."
+      ],
+      "arguments": [
+        {
+          "name": "value",
+          "description": "The Datadog tag string to parse (comma-separated key:value pairs).",
+          "required": true,
+          "type": [
+            "string"
+          ]
+        },
+        {
+          "name": "multivalue",
+          "description": "If true (default), all values are wrapped in arrays to support duplicate keys. If false, the first value for each key wins.",
+          "required": false,
+          "default": true,
+          "type": [
+            "boolean"
+          ]
+        }
+      ],
+      "internal_failure_reasons": [],
+      "return": {
+        "types": [
+          "object"
+        ],
+        "rules": [
+          "When `multivalue` is `true`, returns an object mapping each key to an array of strings (or booleans for standalone keys).",
+          "When `multivalue` is `false`, returns an object mapping each key to a single string (or boolean). Duplicate keys are resolved in favor of the first occurrence."
+        ]
+      },
+      "examples": [
+        {
+          "title": "Parse Datadog tags (multivalue, default)",
+          "source": "parse_ddtags(\"env:prod,host:server1\")",
+          "return": "{\"env\":[\"prod\"],\"host\":[\"server1\"]}"
+        },
+        {
+          "title": "Parse Datadog tags with duplicate keys",
+          "source": "parse_ddtags(\"env:prod,host:a,host:b\")",
+          "return": "{\"env\":[\"prod\"],\"host\":[\"a\",\"b\"]}"
+        },
+        {
+          "title": "Parse Datadog tags (single-value mode)",
+          "source": "parse_ddtags(\"env:prod,host:a,host:b\", multivalue: false)",
+          "return": "{\"env\":\"prod\",\"host\":\"a\"}"
+        },
+        {
+          "title": "Standalone keys and colons in values",
+          "source": "parse_ddtags(\"novalue,url:https://example.com:8080/path\", multivalue: false)",
+          "return": "{\"novalue\":true,\"url\":\"https://example.com:8080/path\"}"
         }
       ],
       "deprecated": false,

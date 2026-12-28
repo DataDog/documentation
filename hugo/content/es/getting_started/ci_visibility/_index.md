@@ -40,7 +40,7 @@ Al integrar métricas de rendimiento, registros y alertas, las organizaciones pu
 
 ## Configure su proveedor de CI {#set-up-your-ci-provider}
 
-CI Visibility rastrea el rendimiento y los resultados de sus canalizaciones de CI, y muestra los resultados después de que la canalización finaliza. 
+CI Visibility rastrea el rendimiento y los resultados de sus canalizaciones de CI y muestra los resultados después de que la canalización finaliza. 
 
 Para comenzar a enviar métricas de canalización, consulte la documentación de uno de los siguientes proveedores de CI que Datadog admite a continuación.
 
@@ -61,35 +61,35 @@ Si su proveedor de CI no es compatible, puede enviar mediante programación sus 
 
 Dependiendo del proveedor o proveedores de CI elegidos, es posible que CI Visibility no admita todos los niveles en su canalización (etapa, trabajo, paso o comando). Para obtener más información sobre cómo CI Visibility define una canalización de CI, consulte la [sección de terminología][4].
 
-## Use datos de canalización de CI {#use-ci-pipeline-data}
+## Use los datos de las canalizaciones de CI {#use-ci-pipeline-data}
 
 Acceda a las métricas de sus canalizaciones (como tiempos de cola, duraciones, percentiles y estados) para comenzar a identificar tendencias y patrones importantes utilizando los datos recopilados de sus proveedores de CI. 
 
 {{< img src="/getting_started/ci_visibility/pipelines_dashboard.png" alt="Un panel listo para usar con widgets que muestran datos recopilados de sus canalizaciones, trabajos y etapas en CI Visibility" style="width:100%" >}}
 
-Puede crear [paneles][5] para visualizar en qué puntos ocurren fallas en sus canalizaciones, o utilizar un [panel listo para usar][6] con widgets que muestran datos recopilados en CI Visibility para visualizar el estado y el rendimiento de sus canalizaciones de CI, etapas y trabajos.
+Puede crear [paneles][5] para visualizar en qué puntos ocurren fallas en sus canalizaciones, o utilizar un [panel listo para usar][6] que contiene widgets con datos recopilados en CI Visibility para visualizar el estado y el rendimiento de sus canalizaciones, etapas y trabajos de CI.
 
 ## Busque y administre sus canalizaciones de CI {#search-and-manage-your-ci-pipelines}
 
-La [página {{< ui >}}CI Pipeline List{{< /ui >}}][7] proporciona una vista integral del rendimiento y la confiabilidad de sus canalizaciones de CI para la rama predeterminada. Acceda a estadísticas agregadas, tendencias e información sobre sus canalizaciones para identificar y resolver problemas como fallas y regresiones.
+La [{{< ui >}}CI Pipeline List{{< /ui >}} página][7] proporciona una vista integral del rendimiento y la confiabilidad de sus canalizaciones de CI para la rama predeterminada. Acceda a estadísticas agregadas, tendencias e información sobre sus canalizaciones para identificar y resolver problemas como fallas y regresiones.
 
-Para mejorar la resolución de problemas y agilizar sus procesos de gestión de canalizaciones, haga clic en una canalización para acceder a información, revisar historiales de ejecución y consultar registros y datos de telemetría relacionados. Para obtener más información, consulte [Buscar y administrar canalizaciones de CI][8].
+Para mejorar la resolución de problemas y optimizar sus procesos de gestión de canalizaciones, haga clic en una canalización para acceder a información, revisar historiales de ejecución y pasar a los registros y datos de telemetría relacionados. Para obtener más información, consulte [Buscar y administrar canalizaciones de CI][8].
 
 ## Examine los resultados en CI Visibility Explorer {#examine-results-in-the-ci-visibility-explorer}
 
-[CI Visibility Explorer][9] le permite crear visualizaciones y filtrar spans de pipeline utilizando los datos recopilados de sus proveedores de CI. Cada ejecución de una canalización se reporta como una traza, que incluye información de etapas y trabajos. 
+[CI Visibility Explorer][9] le permite crear visualizaciones y filtrar spans de pipeline utilizando los datos recopilados de sus proveedores de CI. Cada ejecución de canalización se reporta como una traza, que incluye información de etapas y trabajos. 
 
 {{< tabs >}}
 {{% tab "Pipeline" %}}
 
 Navegue a [{{< ui >}}Software Delivery{{< /ui >}} > {{< ui >}}CI Visibility{{< /ui >}} > {{< ui >}}Executions{{< /ui >}}][101] y seleccione {{< ui >}}Pipeline{{< /ui >}} para comenzar a filtrar los resultados de sus spans de pipeline. 
 
-{{< img src="/getting_started/ci_visibility/pipeline_view.png" alt="Resultados de ejecución de canalizaciones en CI Visibility Explorer filtrados por el repositorio Shopist" style="width:100%" >}}
+{{< img src="/getting_started/ci_visibility/pipeline_view.png" alt="Resultados de ejecución de canalización en CI Visibility Explorer filtrados por el repositorio Shopist" style="width:100%" >}}
 
 [101]: https://app.datadoghq.com/ci/pipeline-executions?query=ci_level%3Apipeline
 
 {{% /tab %}}
-{{% tab "Stage" %}}
+{{% tab "Etapa" %}}
 
 Navegue a [{{< ui >}}Software Delivery{{< /ui >}} > {{< ui >}}CI Visibility{{< /ui >}} > {{< ui >}}Executions{{< /ui >}}][101] y seleccione {{< ui >}}Stage{{< /ui >}} para comenzar a filtrar los resultados de sus tramos de etapa. 
 
@@ -98,7 +98,7 @@ Navegue a [{{< ui >}}Software Delivery{{< /ui >}} > {{< ui >}}CI Visibility{{< /
 [101]: https://app.datadoghq.com/ci/pipeline-executions?query=ci_level%3Astage
 
 {{% /tab %}}
-{{% tab "Job" %}}
+{{% tab "Trabajo" %}}
 
 Navegue a [{{< ui >}}Software Delivery{{< /ui >}} > {{< ui >}}CI Visibility{{< /ui >}} > {{< ui >}}Executions{{< /ui >}}][101] y seleccione {{< ui >}}Job{{< /ui >}} para comenzar a filtrar los resultados de sus tramos de trabajo. 
 
@@ -107,7 +107,7 @@ Navegue a [{{< ui >}}Software Delivery{{< /ui >}} > {{< ui >}}CI Visibility{{< /
 [101]: https://app.datadoghq.com/ci/pipeline-executions?query=ci_level%3Ajob
 
 {{% /tab %}}
-{{% tab "Step" %}}
+{{% tab "Paso" %}}
 
 Navegue a [{{< ui >}}Software Delivery{{< /ui >}} > {{< ui >}}CI Visibility{{< /ui >}} > {{< ui >}}Executions{{< /ui >}}][101] y seleccione {{< ui >}}Step{{< /ui >}} para comenzar a filtrar los resultados de los tramos de sus pasos. 
 
@@ -122,23 +122,23 @@ Utilice [facetas][9] para personalizar la consulta de búsqueda e identificar ca
 
 Una vez que haga clic en una canalización, puede acceder a las ejecuciones de canalización individuales enumeradas en la sección {{< ui >}}Pipeline Executions{{< /ui >}}. Cuando hace clic en una ejecución de canalización, puede ver un gráfico de llama o una lista de tramos en la pestaña {{< ui >}}Trace{{< /ui >}}. 
 
-{{< img src="/getting_started/ci_visibility/executions.png" alt="Resultados de la ejecución de la canalización visualizados como un gráfico de llama para la canalización Staging Build and Test" style="width:100%" >}}
+{{< img src="/getting_started/ci_visibility/executions.png" alt="Resultados de la ejecución de la canalización visualizados como un gráfico de llama para la canalización de Staging Build and Test" style="width:100%" >}}
 
 Puede identificar cuellos de botella en su canalización y examinar nodos individuales clasificados desde el mayor al menor porcentaje de tiempo de ejecución. 
 
 Después de configurar Test Optimization, puede acceder a información sobre las pruebas que se ejecutaron en sus canalizaciones de CI, incluido el estado de la prueba (Failed, New Flaky, Passed o Skipped), en la pestaña {{< ui >}}Test Runs{{< /ui >}} del panel lateral de una ejecución de canalización. Para obtener más información, consulte la [documentación de Flaky Test Management][10].
 
-Puede acceder a los registros de canalización o de trabajo en ejecutores en la nube y autohospedados, y ver información sobre sus ejecutores en la pestaña {{< ui >}}Logs{{< /ui >}} del panel lateral de una ejecución de canalización.
+Puede acceder a los registros de canalizaciones o trabajos en ejecutores en la nube y autohospedados, y ver información sobre sus ejecutores en la pestaña {{< ui >}}Logs{{< /ui >}} del panel lateral de una ejecución de canalización.
 
-Si utiliza [proveedores compatibles][11], puede correlacionar las métricas de infraestructura con sus trabajos de GitLab y acceder a la información del servidor, el sistema, las etiquetas del servidor y las métricas del servidor del trabajo de GitLab. Para obtener más información, consulte [Correlación de métricas de infraestructura con trabajos de GitLab en Datadog][12].
+Si utiliza [proveedores compatibles][11], puede correlacionar las métricas de infraestructura con sus trabajos de GitLab y acceder a la información del servidor, el sistema, las etiquetas del servidor y las métricas del servidor del trabajo de GitLab. Para obtener más información, consulte [Correlacionar métricas de infraestructura con trabajos de GitLab en Datadog][12].
 
-## Enviar eventos de canalización a Datadog {#send-pipeline-events-to-datadog}
+## Envíe eventos de canalización a Datadog {#send-pipeline-events-to-datadog}
 
-Para otros proveedores de canalización y canalizaciones personalizadas, puede enviar eventos de canalización a Datadog mediante programación utilizando la [CI Visibility Pipelines API][16]. Para obtener más información, consulte [Modelo de datos de canalización y tipos de ejecución][13].
+Para otros proveedores de canalizaciones y canalizaciones personalizadas, puede enviar eventos de canalización a Datadog mediante programación utilizando la [API de CI Visibility Pipelines][16]. Para obtener más información, consulte [Modelo de datos de canalización y tipos de ejecución][13].
 
 Proporcione la siguiente información de Git (la URL del repositorio, el SHA de confirmación y el correo electrónico del autor) de la confirmación que activó la ejecución de la canalización en la solicitud.
 
-## Crear un monitor de canalización de CI {#create-a-ci-pipeline-monitor}
+## Cree un monitor de canalización de CI {#create-a-ci-pipeline-monitor}
 
 Alerte a los equipos pertinentes de su organización sobre el estado de la canalización y las regresiones de rendimiento cuando ocurran fallas o se excedan los umbrales de duración en sus canalizaciones de CI con [monitores de CI][14].
 
@@ -147,7 +147,7 @@ Alerte a los equipos pertinentes de su organización sobre el estado de la canal
 Para configurar un monitor que alerte sobre su canalización de CI cuando la duración promedio en el último día supere un umbral de cinco minutos:
 
 1. Navegue a [{{< ui >}}Monitors{{< /ui >}} > {{< ui >}}New Monitor{{< /ui >}}][15] y seleccione {{< ui >}}CI{{< /ui >}}. 
-1. Seleccione un tipo de monitor común para canalizaciones de CI para comenzar, por ejemplo: {{< ui >}}Long Running Pipeline{{< /ui >}} para activar alertas cuando una canalización lleve demasiado tiempo en ejecución o {{< ui >}}Failed Job{{< /ui >}} para activar alertas por fallas en los trabajos; también puede personalizar su propia consulta de búsqueda. En este ejemplo, ingrese `@ci.pipeline.name:test_and_deploy_cart` y seleccione Avg of `Duration (@duration)`.
+1. Seleccione un tipo de monitor común para canalizaciones de CI para comenzar, por ejemplo: {{< ui >}}Long Running Pipeline{{< /ui >}} para activar alertas cuando una canalización se ha estado ejecutando durante demasiado tiempo o {{< ui >}}Failed Job{{< /ui >}} para activar alertas por fallas en los trabajos, o personalice su propia consulta de búsqueda. En este ejemplo, ingrese `@ci.pipeline.name:test_and_deploy_cart` y seleccione Avg of `Duration (@duration)`.
 1. En la sección {{< ui >}}Evaluate the query over the{{< /ui >}}, seleccione {{< ui >}}last 1 day{{< /ui >}}. 
 1. Establezca las condiciones de alerta para que se activen cuando el valor evaluado sea {{< ui >}}above{{< /ui >}} el umbral, y especifique los valores para los umbrales de alerta o advertencia, como `Alert threshold > 300000000000`.
 1. En la sección {{< ui >}}Configure notifications and automations{{< /ui >}}, configure los ajustes de notificación de su monitor.

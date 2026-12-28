@@ -184,10 +184,9 @@ Pour cet exemple, saisissez `Splunk HEC token (secret)` comme nom de colonne lor
 
 ```
 {
-  "message": "this is a test"
+  "message": "this is a test",
   "token_value": "hec_token_one"
 }
-
 ```
 
 Vous pouvez filtrer et acheminer les logs en fonction de `token_value: hec_token_one`.

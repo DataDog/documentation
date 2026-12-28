@@ -16,7 +16,7 @@ further_reading:
   text: Consulter le statut de votre monitor
 - link: /monitors/types/change-alert
   tag: Documentation
-  text: Dépanner les moniteurs d'alerte de changement
+  text: Résoudre les problèmes liés aux moniteurs d'alerte de changement
 title: Moniteur de métrique
 ---
 ## Présentation {#overview}
@@ -32,22 +32,18 @@ Pour créer un moniteur de métrique dans Datadog, accédez à [{{< ui >}}Monito
 
 Une alerte de seuil compare les valeurs de métrique à un seuil statique ou à un seuil relatif. Un seuil statique est un nombre fixe. Un seuil relatif s'adapte à une ligne de base historique issue de la même requête.
 
-À chaque évaluation d'alerte, Datadog calcule la moyenne, le minimum, le maximum ou la somme sur la période sélectionnée et vérifie si elle est supérieure, inférieure, égale ou différente du seuil. Ceci est destiné aux cas d'alerte standard où vous connaissez les valeurs attendues. Le [type de métrique de distribution][1] offre l'option de seuil supplémentaire consistant à calculer des centiles sur la période sélectionnée.
+À chaque évaluation d'alerte, Datadog calcule la moyenne, le minimum, le maximum ou la somme sur la période sélectionnée et vérifie si le résultat est supérieur, inférieur, égal ou différent du seuil. Ceci est destiné aux cas d'alerte standard où vous connaissez les valeurs attendues. Le [type de métrique de distribution][1] offre l'option de seuil supplémentaire consistant à calculer des percentiles sur la période sélectionnée.
 
-Pour plus d'informations, consultez la section [Set alert conditions](#set-alert-conditions).
+Pour plus d'informations, consultez la section [Définir les conditions d'alerte](#set-alert-conditions).
 
-{{< callout url="#" btn_hidden="true" header="Preview" >}}
-Les seuils relatifs sont en Preview.
-{{< /callout >}}
-
-Les seuils relatifs peuvent utiliser différentes agrégations pour les fenêtres d'évaluation et historiques, y compris des agrégations de centiles pour les métriques de distribution. Pour des exemples et les limites de Preview, consultez [Seuils relatifs][2].
+Les seuils relatifs peuvent utiliser différentes agrégations pour les fenêtres d'évaluation et historiques, y compris des agrégations de percentiles pour les métriques de distribution. Pour des exemples et des limitations, consultez [Seuils relatifs][2].
 
 [1]: /fr/metrics/distributions/
 [2]: /fr/monitors/guide/relative-thresholds/
 {{% /tab %}}
 {{% tab "Changement" %}}
 
-Une alerte de changement compare à un seuil donné la variation absolue ou relative (%) de la valeur entre le moment situé `N` minutes auparavant et maintenant. Les points de données comparés ne sont pas des points uniques mais sont calculés à l'aide des paramètres de la section *définir la métrique*.
+Une alerte de changement compare à un seuil donné la variation absolue ou relative (%) de la valeur entre il y a `N` minutes et maintenant. Les points de données comparés ne sont pas des points uniques mais sont calculés en utilisant les paramètres de la section *définir la métrique*.
 
 À chaque évaluation d'alerte, Datadog calcule la différence brute (une valeur positive ou négative) entre la série actuelle et celle d'il y a `N` minutes, puis calcule la moyenne/le minimum/le maximum/la somme sur la période sélectionnée. Une alerte est déclenchée lorsque cette série calculée franchit le seuil.
 
@@ -59,9 +55,9 @@ Pour plus d'informations, consultez le guide [Moniteurs d'alerte de changement][
 {{% /tab %}}
 {{% tab "Anomalie" %}}
 
-Une alerte de détection d'anomalie utilise le comportement passé pour détecter quand une métrique se comporte de manière anormale.
+Une alerte de détection d'anomalies utilise le comportement passé pour détecter lorsqu'une métrique se comporte anormalement.
 
-Les alertes d'anomalie calculent, à partir des données passées, une plage de valeurs attendues pour une série. Certains algorithmes d'anomalie utilisent l'heure de la journée et le jour de la semaine pour déterminer la plage attendue, capturant ainsi des anomalies qui ne pourraient pas être détectées par une simple alerte de seuil. Par exemple, la série est anormalement élevée à 5 h du matin alors qu'elle serait considérée comme normale à 10 h.
+Les alertes d'anomalies calculent, à partir des données passées, une plage de valeurs attendue pour une série. Certains algorithmes d'anomalie utilisent l'heure de la journée et le jour de la semaine pour déterminer la plage attendue, capturant ainsi des anomalies qui ne pourraient pas être détectées par une simple alerte de seuil. Par exemple, la série est anormalement élevée à 5 h du matin alors qu'elle serait considérée comme normale à 10 h.
 
 À chaque évaluation d'alerte, Datadog calcule le pourcentage de la série qui se situe au-dessus, en dessous et en dehors de la plage attendue. Une alerte est déclenchée lorsque ce pourcentage dépasse le seuil configuré.
 
@@ -73,7 +69,7 @@ Pour plus d'informations, consultez la page [Moniteur d'anomalies][1].
 
 Les moniteurs de singularités détectent lorsqu'un membre d'un groupe (hôtes, zones de disponibilité, partitions, etc.) se comporte de manière inhabituelle par rapport aux autres.
 
-À chaque évaluation d'alerte, Datadog vérifie si tous les groupes sont regroupés et présentent le même comportement. Une alerte est déclenchée lorsqu'un ou plusieurs groupes divergent des autres.
+À chaque évaluation d'alerte, Datadog vérifie si tous les groupes sont regroupés et présentent le même comportement. Une alerte est déclenchée lorsqu'un ou plusieurs groupes divergent du reste des groupes.
 
 Pour plus d'informations, consultez la page [Moniteur de singularités][1].
 
@@ -93,19 +89,19 @@ Pour plus d'informations, consultez la page [Forecast Monitor][1].
 
 ## Définir la métrique {#define-the-metric}
 
-Toute métrique transmise à Datadog peut être utilisée dans les moniteurs. Utilisez l'éditeur et les étapes ci-dessous pour définir la métrique. Les paramètres de requête varient légèrement en fonction de la méthode de détection choisie.
+Toute métrique transmise à Datadog est disponible pour les moniteurs. Utilisez l'éditeur et les étapes ci-dessous pour définir la métrique. Les paramètres de requête varient légèrement en fonction de la méthode de détection choisie.
 
 {{< tabs >}}
 {{% tab "Seuil" %}}
 
-{{< img src="monitors/monitor_types/metric/metric_threshold_config.png" alt="définir la métrique pour le moniteur de métriques à détection de seuil" style="width:100%;">}}
+{{< img src="monitors/monitor_types/metric/metric_threshold_config.png" alt="définir la métrique du moniteur de métriques à détection par seuil" style="width:100%;">}}
 
 | Étape                              | Obligatoire | Par défaut        | Exemple           |
 |-----------------------------------|----------|----------------|-------------------|
 | Sélectionnez une métrique                   | Oui      | None           | `system.cpu.user` |
 | Définissez le `from`                 | Non       | Everywhere     | `env:prod`        |
 | Spécifiez l'agrégation de la métrique        | Oui      | `avg by`       | `sum by`          |
-| Regrouper par                          | Non       | Everything     | `host`            |
+| Groupez par                          | Non       | Everything     | `host`            |
 | Spécifiez l'agrégation de la requête du moniteur | Non       | `average`      | `sum`             |
 | Fenêtre d'évaluation                 | Non       | `5 minutes`    | `1 day`           |
 
@@ -113,50 +109,50 @@ Toute métrique transmise à Datadog peut être utilisée dans les moniteurs. Ut
 
 | Option           | Description                                                                                                                                                                   |
 |------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| average          | On calcule la moyenne de la série pour obtenir une valeur unique qui est comparée au seuil. Elle ajoute la fonction `avg()` à votre requête de monitor.                                   |
-| max              | Si une seule valeur dans la série générée dépasse le seuil, alors une alerte est déclenchée. La fonction max() est ajoutée à la requête de votre moniteur. Consultez la section Notes pour en savoir plus sur le comportement des seuils. |
-| min              | Si tous les points de la fenêtre d'évaluation de votre requête dépassent le seuil, alors une alerte est déclenchée. La fonction min() est ajoutée à la requête de votre moniteur. Consultez la section Notes pour en savoir plus sur le comportement des seuils.|
-| sum              | Si la somme de chaque point de la série dépasse le seuil, une alerte est déclenchée. La fonction `sum()` est ajoutée à la requête de votre moniteur.                               |
-| percentile(pXX)  | Si pXX % des points de la fenêtre d'évaluation de votre requête franchissent le seuil, une alerte est déclenchée. Cette option ajoute une fonction `percentile` à la requête de votre moniteur. Uniquement disponible pour le type de métrique de distribution.
+| average          | La moyenne de la série est calculée pour obtenir une valeur unique qui est comparée au seuil. Elle ajoute la fonction `avg()` à votre requête de monitor.                                   |
+| max              | Si une seule valeur de la série générée franchit le seuil, une alerte est déclenchée. Elle ajoute la fonction max() à votre requête de moniteur. Consultez la section Notes pour plus d'informations sur le comportement du seuil. |
+| min              | Si tous les points de la fenêtre d'évaluation de votre requête franchissent le seuil, une alerte est déclenchée. Elle ajoute la fonction min() à votre requête de moniteur. Consultez la section Notes pour plus d'informations sur le comportement du seuil.|
+| sum              | Si la somme de tous les points de la série franchit le seuil, une alerte est déclenchée. Elle ajoute la fonction `sum()` à votre requête de moniteur.                               |
+| percentile(pXX)  | Si pXX % des points de la fenêtre d'évaluation de votre requête franchissent le seuil, une alerte est déclenchée. Cette option ajoute une fonction `percentile` à votre requête de moniteur. Uniquement disponible pour le type de métrique de distribution.
 | Fenêtre d'évaluation| La période évaluée par le moniteur. Utilisez des fenêtres de temps prédéfinies comme `5 minutes`, `15 minutes`, `1 hour` ou `custom` pour définir une valeur comprise entre 1 minute et 730 heures (1 mois). |
 
 {{% /tab %}}
 {{% tab "Changement" %}}
 
-{{< img src="monitors/monitor_types/metric/metric_change_alert_config.png" alt="définir la métrique pour le moniteur de métrique de détection des changements" style="width:100%;">}}
+{{< img src="monitors/monitor_types/metric/metric_change_alert_config.png" alt="définir la métrique du moniteur de détection de changement de métrique" style="width:100%;">}}
 
-| Étape                              | Requise | Par défaut        | Exemple           |
+| Étape                              | Obligatoire | Par défaut        | Exemple           |
 |-----------------------------------|----------|----------------|-------------------|
 | Sélectionnez une métrique                   | Oui      | None           | `system.cpu.user` |
-| Définissez le `from`                 | Non | Everywhere | `env:prod`        |
-| Spécifiez l'agrégation de la métrique | Non | `avg by`       | `sum by`          |
-| Grouper par | Non | Everything | `host`            |
-| Spécifiez l'agrégation de la requête du moniteur | Non | `average`      | `sum`             |
-| Sélectionnez un type de changement | Non | `change `      | `% change`        |
-| Fenêtre d'évaluation | Non | `5 minutes`    | `1 day`           |
-| Fenêtre de comparaison | Non | `5 minutes`    | `1 month`         |
+| Définissez le `from`                 | Non       | Everywhere     | `env:prod`        |
+| Spécifiez l'agrégation de métrique        | Non       | `avg by`       | `sum by`          |
+| Groupez par                          | Non       | Everything     | `host`            |
+| Spécifiez l'agrégation de la requête du moniteur | Non       | `average`      | `sum`             |
+| Sélectionnez un type de changement              | Non       | `change `      | `% change`        |
+| Fenêtre d'évaluation                 | Non       | `5 minutes`    | `1 day`           |
+| Fenêtre de comparaison                 | Non       | `5 minutes`    | `1 month`         |
 
 **Définitions**
 
-| Option | Description |
+| Option           | Description                                                                                                                                                                   |
 |------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| changement | Le changement absolu de la valeur. |
-| %&nbsp;de changement | Le pourcentage de changement de la valeur par rapport à sa valeur précédente. Par exemple, le pourcentage de changement pour une valeur précédente de 2 avec une valeur actuelle de 4 est de 100 %.            |
-| moyenne | La moyenne de la série est calculée pour produire une valeur unique qui est comparée au seuil. Elle ajoute la fonction `avg()` à votre requête de monitor.                                   |
-| max | Si une seule valeur dans la série générée dépasse le seuil, alors une alerte est déclenchée. Elle ajoute la fonction max() à la requête de votre moniteur. Consultez la section Notes pour en savoir plus sur le comportement du seuil. |
-| min | Si tous les points de la fenêtre d'évaluation de votre requête dépassent le seuil, alors une alerte est déclenchée. Elle ajoute la fonction min() à la requête de votre moniteur. Consultez la section Notes pour en savoir plus sur le comportement du seuil. |
-| sum | Si la somme de chaque point de la série dépasse le seuil, une alerte est déclenchée. Elle ajoute la fonction `sum()` à la requête de votre moniteur.                               |
-| percentile(pXX)  | Si pXX % des points de la fenêtre d'évaluation de votre requête franchissent le seuil, une alerte est déclenchée. Cette option ajoute une fonction `percentile` à votre requête de moniteur. Uniquement disponible pour le type de métrique de distribution.
-| Fenêtre d'évaluation| La période sur laquelle porte l'évaluation du moniteur. Utilisez des fenêtres de temps prédéfinies comme `5 minutes`, `15 minutes`, `1 hour` ou `custom` pour définir une valeur comprise entre 1 minute et 730 heures (1 mois). |
+| change           | Le changement absolu de la valeur.                                                                                                                                             |
+| %&nbsp;change    | Le pourcentage de changement de la valeur par rapport à sa valeur précédente. Par exemple, le pourcentage de changement pour une valeur précédente de 2 avec une valeur actuelle de 4 est de 100 %.            |
+| average          | La série est moyennée pour produire une valeur unique qui est comparée au seuil. Elle ajoute la fonction `avg()` à votre requête de monitor.                                   |
+| max              | Si une seule valeur de la série générée franchit le seuil, une alerte est déclenchée. Elle ajoute la fonction max() à votre requête de moniteur. Consultez la section Notes pour plus d'informations sur le comportement du seuil. |
+| min              | Si tous les points de la fenêtre d'évaluation de votre requête franchissent le seuil, une alerte est déclenchée. Elle ajoute la fonction min() à votre requête de moniteur. Consultez la section Notes pour plus d'informations sur le comportement du seuil. |
+| sum              | Si la somme de chaque point de la série dépasse le seuil, une alerte est déclenchée. Elle ajoute la fonction `sum()` à votre requête de moniteur.                               |
+| percentile(pXX)  | Si pXX % des points de la fenêtre d'évaluation de votre requête dépassent le seuil, une alerte est déclenchée. Cette option ajoute une fonction `percentile` à votre requête de moniteur. Uniquement disponible pour le type de métrique de distribution.
+| Fenêtre d'évaluation| La période évaluée par le moniteur. Utilisez des fenêtres de temps prédéfinies comme `5 minutes`, `15 minutes`, `1 hour` ou `custom` pour définir une valeur comprise entre 1 minute et 730 heures (1 mois). |
 
 {{% /tab %}}
 {{< /tabs >}}
 
 **Remarques :**
   - Si vous utilisez une métrique de distribution avec un agrégateur de centile, un seuil de centile correspondant est automatiquement spécifié. Les métriques avec des agrégateurs de centile ne génèrent pas de graphique instantané dans le message de notification.
-  - **max/min** : Ces descriptions de max et min supposent que le moniteur envoie une alerte lorsque la métrique passe au-dessus du seuil. Pour les moniteurs qui envoient une alerte lorsque la métrique passe en dessous du seuil, le comportement de max et min est inversé.
-  - La définition de métriques pour les moniteurs est similaire à la définition de métriques pour les graphiques. Pour plus de détails sur l'utilisation de l'option `Advanced...`, consultez [Graphiques avancés][2].
-  - Le comportement varie lorsque vous utilisez `as_count()`. Consultez [as_count() dans les évaluations de moniteur][3] pour plus de détails.
+  - **max/min** : ces descriptions de max et min supposent que le moniteur envoie une alerte lorsque la métrique dépasse le seuil. Pour les moniteurs qui envoient une alerte lorsque la métrique passe en dessous du seuil, le comportement de max et min est inversé.
+  - La définition des métriques pour les moniteurs est similaire à la définition des métriques pour les graphiques. Pour plus de détails sur l'utilisation de l'option `Advanced...`, consultez [Graphiques avancés][2].
+  - Il existe des comportements différents lors de l'utilisation de `as_count()`. Consultez [as_count() dans les évaluations de moniteur][3] pour plus de détails.
   Les groupes - `N/A` ne sont pas inclus dans les moniteurs, les clés de tag doivent donc avoir une valeur. 
 
 ## Définissez les conditions d'alerte {#set-alert-conditions}
@@ -169,7 +165,7 @@ Déclencher lorsque la métrique est l'une des suivantes :
 - `equal to`
 - `not equal to`
 
-Si la valeur est comprise entre zéro et un, un zéro initial est requis. Par exemple, `0.3`.
+Si la valeur est comprise entre zéro et un, un zéro avant la virgule est requis. Par exemple, `0.3`.
 
 Pour les paramètres de seuil statiques et relatifs, consultez [Seuils dans la configuration du moniteur][9].
 
@@ -181,27 +177,27 @@ Pour les paramètres de seuil statiques et relatifs, consultez [Seuils dans la c
 
 Ce paramètre vous permet de modifier le moment où le moteur d'alerte considère un moniteur comme candidat à l'évaluation.
 
-{{< ui >}}Do not require{{< /ui >}} (Par défaut) : Un moniteur est évalué dès qu'il est reconnu. Envisagez d'utiliser cette valeur si vos points de données peuvent être clairsemés. Avec cette configuration, le moniteur effectue une évaluation même s'il n'y a qu'un seul point de données dans la période d'évaluation.
+{{< ui >}}Do not require{{< /ui >}} (Par défaut) : un moniteur est évalué dès qu'il est reconnu. Envisagez d'utiliser cette valeur si vos points de données risquent d'être clairsemés. Avec cette configuration, le moniteur est évalué même s'il n'y a qu'un seul point de données dans la période d'évaluation.
 
-{{< ui >}}Require{{< /ui >}} : Un moniteur n'est pas évalué tant que la fenêtre d'évaluation n'est pas considérée comme `filled` de données. Pour être averti s'il y a des données sur toute la période d'évaluation, utilisez cette option.
+{{< ui >}}Require{{< /ui >}} : un moniteur n'est pas évalué tant que la fenêtre d'évaluation n'est pas considérée comme `filled` de données. Pour être averti s'il y a des données sur toute la période d'évaluation, utilisez cette option.
 
-Pour définir si la période d'évaluation est `filled` de données, la période est divisée en plus petits compartiments.
+Pour déterminer si la période d'évaluation est `filled` de données, elle est divisée en compartiments plus petits.
 
 La logique suivante détermine la taille du compartiment :
 
-* Période d'évaluation en minutes : la taille du compartiment est de 1 minute
-* Période d'évaluation en heures : la taille du compartiment est de 10 minutes
-* Période d'évaluation en jours : la taille du compartiment est de 1 heure
-* Période d'évaluation en mois : la taille du compartiment est de 4 heures
+* Période d'évaluation en minutes : taille du compartiment de 1 minute
+* Période d'évaluation en heures : taille du compartiment de 10 minutes
+* Période d'évaluation en jours : taille du compartiment de 1 heure
+* Période d'évaluation en mois : taille du compartiment de 4 heures
 
-Pour que la fenêtre soit considérée comme une « fenêtre complète », le moniteur exige :
+Pour que la fenêtre d'évaluation soit considérée comme une « fenêtre complète », les conditions suivantes doivent être remplies :
 
 1. Au moins un point de données dans le premier compartiment. Le premier compartiment est chronologiquement le premier compartiment de la fenêtre.
 2. Pas plus de trois compartiments au total sans points de données.
 
 Si les conditions sont remplies, le moniteur est évalué. Sinon, l'évaluation est annulée et l'état du moniteur reste inchangé.
 
-Par exemple, la période d'évaluation d'un moniteur portant sur les `2h` est divisée en 12 compartiments de 10 minutes. La fenêtre est considérée comme complète si le premier compartiment contient des données et qu'au plus trois compartiments au total sont vides.
+Par exemple, la période correspondant aux `2h` précédentes, sur laquelle porte l'évaluation du moniteur, est divisée en 12 compartiments de 10 minutes. La fenêtre est considérée comme complète si le premier compartiment contient des données et qu'au plus trois compartiments au total sont vides.
 
 | données   | B0 | B1 | B2 | B3 | B4 | B5 | B6 | B7 | B8 | B9 | B10 | B11 | Fenêtre complète ?|
 |--------|----|----|----|----|----|----|----|----|----|----|-----|-----|-------------|

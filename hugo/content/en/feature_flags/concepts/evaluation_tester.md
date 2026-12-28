@@ -40,7 +40,7 @@ The evaluation tester evaluates your flag's [targeting rules][3] against a targe
 You can provide values for the targeting key and attributes in two ways:
 
 - {{< ui >}}Form{{< /ui >}}: Datadog generates an input field for the targeting key and each attribute referenced by the targeting rules in the selected environment. Each attribute field lists the rules that reference it. If no targeting rules in the environment reference any attributes, the form only shows the targeting key.
-- {{< ui >}}JSON{{< /ui >}}: Enter a raw JSON object of a targeting key and attributes. Use JSON mode when you need to test non-string attribute values, such as numbers, Booleans, arrays, or nested objects.
+- {{< ui >}}JSON{{< /ui >}}: Enter a raw JSON object of a targeting key and attributes. Use JSON mode when you need to test non-string attribute values, such as numbers or Booleans. SDKs support only flat primitive attributes, so a test that uses arrays or nested objects might not match production behavior. See [Context attributes][6].
 
 The [evaluation result](#understand-the-result) updates automatically as you edit the targeting key or attributes.
 
@@ -73,3 +73,4 @@ If the flag is disabled in the selected environment, the evaluation tester shows
 [3]: /feature_flags/concepts/targeting_rules/
 [4]: /feature_flags/concepts/environments/
 [5]: /feature_flags/concepts/evaluation_results/
+[6]: /feature_flags/concepts/evaluation_context/#context-attributes

@@ -27,9 +27,11 @@ Update the impact section to record customer impacts, including their start and 
 
 You can define your own custom incident fields on the [Incident Settings Property Fields][2] page.
 
-### Status levels
+<!-- vale Datadog.words_case_insensitive = NO -->
+### Lifecycle {#status-levels}
+<!-- vale Datadog.words_case_insensitive = YES -->
 
-The default statuses are **Active**, **Stable**, and **Resolved**. You can add the **Completed** status and customize the description of each status level in the Incident Settings page.
+The incident type determines which statuses responders can select. **Active** and **Stable** are built-in **Live** statuses. **Resolved** and the optional **Completed** status mark the end of the immediate response and follow-up work, respectively. To tailor the available statuses to your response process, [configure custom statuses for the incident type][3].
 
 * Active: Incident affecting others.
 * Stable: Incident no longer affecting others, but investigations incomplete.
@@ -42,3 +44,4 @@ The default statuses are **Active**, **Stable**, and **Resolved**. You can add t
 
 [1]: /incident_response/incident_management/declare
 [2]: https://app.datadoghq.com/incidents/settings#Property-Fields
+[3]: /incident_response/incident_management/setup_and_configuration/information/#status-levels

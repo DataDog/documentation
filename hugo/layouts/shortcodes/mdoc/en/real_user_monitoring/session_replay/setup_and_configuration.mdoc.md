@@ -484,7 +484,7 @@ await init({
 });
 ```
 
-The main process decides which sessions record Session Replay. `sessionReplaySampleRate` and `defaultPrivacyLevel` set in the renderer `datadogRum.init` call are ignored.
+The main process decides which sessions record Session Replay. A `sessionReplaySampleRate` set in the renderer `datadogRum.init` call is ignored, but a `defaultPrivacyLevel` set there takes precedence over the main process value.
 
 ### Step 3 - Initialize the Browser SDK in the renderer
 

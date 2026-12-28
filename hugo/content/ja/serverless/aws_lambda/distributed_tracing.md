@@ -7,37 +7,40 @@ aliases:
 - /ja/serverless/distributed_tracing/serverless_trace_propagation
 - /ja/serverless/distributed_tracing
 further_reading:
+- link: https://learn.datadoghq.com/courses/visibility-aws-lambda
+  tag: ラーニングセンター
+  text: Datadog を使用したサーバーレスモニタリング用に AWS Lambda を設定する
 - link: /tracing/
   tag: ドキュメント
-  text: Datadog APM の確認
+  text: Datadog APM について詳しく見る
 - link: /tracing/trace_search_and_analytics/#live-search-for-15-minutes
   tag: ドキュメント
-  text: Live Search
+  text: ライブ検索
 - link: https://www.datadoghq.com/blog/aws-lambda-tracing-go-java-functions/
   tag: ブログ
-  text: Go および Java Lambda 関数のリアルタイム分散型トレーシング
+  text: Go および Java Lambda 関数向けのリアルタイム分散トレーシング
 - link: https://www.datadoghq.com/blog/datadog-serverless-view/
   tag: ブログ
-  text: サーバーレスビューでサーバーレススタックを監視する
+  text: '[Serverless] (サーバーレス) ビューでサーバーレススタックを監視する'
 - link: https://www.datadoghq.com/blog/monitor-aws-fully-managed-services-datadog-serverless-monitoring/
   tag: ブログ
-  text: AWS フルマネージドサービス向け Datadog サーバーレスモニタリング
+  text: AWS フルマネージドサービス向けの Datadog Serverless Monitoring
 - link: https://www.datadoghq.com/blog/dotnet-lambda-functions-distributed-tracing/
   tag: ブログ
-  text: .NET Lambda 関数のリアルタイム分散型トレーシング
-title: AWS Lambda サーバーレスアプリケーションによる分散型トレーシング
+  text: .NET Lambda 関数向けのリアルタイム分散トレーシング
+title: AWS Lambda サーバーレスアプリケーションの分散トレーシング
 ---
-{{< img src="tracing/serverless_functions/ServerlessDistributedTrace.png" alt="トレースサーバーレス関数" style="width:100%;">}}
+{{< img src="tracing/serverless_functions/ServerlessDistributedTrace.png" alt="サーバーレス関数のトレース" style="width:100%;">}}
 
-Datadog では、サーバーレストレースをメトリクスに接続することで、アプリケーションのパフォーマンスに関する豊富な情報を提供します。これにより、サーバーレスアプリケーションの性質である分散型の環境でもパフォーマンスの問題を的確にトラブルシューティングできます。
+サーバーレスのトレースをメトリクスと関連付けることで、Datadog はアプリケーションのパフォーマンスを豊富なコンテキストとともに可視化し、サーバーレスアプリケーションの分散型という性質を踏まえてパフォーマンスの問題をより適切にトラブルシューティングできるようにします。
 
-Datadog Python、Node.js、Ruby、Go、Java、.NET SDK は、AWS Lambda の分散型トレーシングをサポートしています。
+Datadog の Python、Node.js、Ruby、Go、Java、および .NET SDK は、AWS Lambda の分散トレーシングをサポートしています。
 
-## サーバーレスアプリケーションからトレースを送信する {#send-traces-from-your-serverless-application}
+## サーバーレスアプリケーションからのトレースの送信 {#send-traces-from-your-serverless-application}
 
-{{< img src="serverless/serverless_tracing_installation_instructions.png" alt="Datadog を使用した AWS Lambda のトレースのアーキテクチャ図" >}}
+{{< img src="serverless/serverless_tracing_installation_instructions.png" alt="Datadog で AWS Lambda をトレースするためのアーキテクチャ図" >}}
 
-Datadog Python、Node.js、Ruby、Go、Java、.NET SDK は、AWS Lambda の分散型トレーシングをサポートしています。SDK は[インストール手順][5]に従ってインストールできます。
+Datadog の Python、Node.js、Ruby、Go、Java、および .NET SDK は、AWS Lambda の分散トレーシングをサポートしています。[インストール手順][5]に従って SDK をインストールできます。
 
 ### ランタイムの推奨事項 {#runtime-recommendations}
 
@@ -50,96 +53,96 @@ Datadog Python、Node.js、Ruby、Go、Java、.NET SDK は、AWS Lambda の分�
   {{< image-card href="/serverless/distributed_tracing#net" src="integrations_logos/dotnet_text.png" alt=".NET" >}}
 {{< /card-grid >}}
 
-#### Python と Node.js {#python-and-nodejs}
+#### Python および Node.js {#python-and-nodejs}
 
-Python および Node.js 用の Datadog Lambda ライブラリと SDK は、次の機能をサポートしています。
-- Lambda ログおよびトレースとトレース ID およびタグ挿入との自動相関。
-- Serverless Framework、AWS SAM、AWS CDK インテグレーションを使用したコード変更なしのインストール。
+Python および Node.js 向けの Datadog Lambda ライブラリと SDK は、以下をサポートしています。
+- トレース ID とタグインジェクションによる、Lambda ログとトレースの自動相関。
+- Serverless Framework、AWS SAM、AWS CDK の統合を使用した、コード変更不要のインストール。
 - ダウンストリームの Lambda 関数またはコンテナを呼び出す HTTP リクエストのトレース。
-- AWS SDK で実行された Lambda の連続呼び出しのトレース。
+- AWS SDK を介して行われる連続的な Lambda 呼び出しのトレース。
 - コールドスタートのトレース
-- AWS Managed Services を介した非同期 Lambda 呼び出しのトレース
+- AWS マネージドサービスを介した非同期 Lambda 呼び出しのトレース
   - API Gateway
   - SQS
   - SNS
-  - SNS と SQS の直接インテグレーション
+  - SNS および SQS の直接統合
   - Kinesis
   - EventBridge
   - DynamoDB
   - S3
   - Step Functions
-- すぐに使用できる数十の追加の [Python][3] および [Node.js][4] ライブラリのトレース。
+- 追加設定なしで利用できる数十種類の [Python][3] および [Node.js][4] ライブラリのトレース。
 
-Datadog では、Python および Node.js のサーバーレスアプリケーション用に [Datadog SDK をインストール][5]することを推奨します。
+Python および Node.js のサーバーレスアプリケーションについては、Datadog は [Datadog SDK のインストール][5]を推奨します。
 
-*上記にリストされていないサーバーレスリソースのトレースをご希望の場合は、[機能リクエストを開いてください][7]。*
+*上記に記載されていないサーバーレスリソースのトレースをご希望ですか？[機能リクエストを送信します][7]。*
 
 #### Ruby {#ruby}
 
-Ruby 用の Datadog Lambda ライブラリと SDK は、次の機能をサポートしています。
-- Lambda ログおよびトレースとトレース ID およびタグ挿入との自動相関。
+Datadog Lambda ライブラリおよび Ruby 用 SDK は、以下をサポートしています。
+- トレース ID とタグインジェクションを使用した Lambda ログとトレースの自動相関。
 - ダウンストリームの Lambda 関数またはコンテナを呼び出す HTTP リクエストのトレース。
-- すぐに使用できる数十の追加の [Ruby][8] ライブラリのトレース。
+- 追加設定なしで利用できる数十種類の [Ruby][8] ライブラリのトレース。
 
-Datadog では [Datadog SDK][5] を使用してサーバーレス関数をトレースできます。
+[Datadog SDK][5]を使用して、Datadog でサーバーレス関数をトレースできます。
 
-*上記にリストされていないサーバーレスリソースのトレースをご希望の場合は、[機能リクエストを開いてください][7]。*
+*上記に記載されていないサーバーレスリソースのトレースをご希望ですか？[機能リクエストを送信します][7]。*
 
 #### Go {#go}
 
-Go 用の Datadog Lambda ライブラリと SDK は、次の機能をサポートしています。
-- Lambda ログおよびトレースとトレース ID およびタグ挿入との手動相関。
+Datadog Lambda ライブラリおよび Go 用 SDK は、以下をサポートしています。
+- トレース ID とタグインジェクションを使用した Lambda ログとトレースの手動相関。
 - ダウンストリームの Lambda 関数またはコンテナを呼び出す HTTP リクエストのトレース。
-- すぐに使用できる数十の追加の [Go][9] ライブラリのトレース。
+- 追加設定なしで利用できる数十種類の [Go][9] ライブラリのトレース。
 
-Datadog では、Go のサーバーレスアプリケーション用に [Datadog SDK][5] をインストールすることを推奨します。
+Go のサーバーレスアプリケーションの場合、Datadog では [Datadog SDK][5] のインストールを推奨しています。
 
-*上記にリストされていないサーバーレスリソースのトレースをご希望の場合は、[機能リクエストを開いてください][7]。*
+*上記に記載されていないサーバーレスリソースのトレースをご希望ですか？[機能リクエストを送信します][7]。*
 
 #### Java {#java}
 
-Java 用の Datadog Lambda ライブラリと SDK は、次の機能をサポートしています。
-- Lambda ログおよびトレースとトレース ID およびタグ挿入との相関。詳細については、[Java ログとトレースの接続][10]を参照してください。
+Datadog Lambda ライブラリおよび Java 用 SDK は、以下をサポートしています。
+- トレース ID とタグインジェクションを使用した Lambda ログとトレースの相関付け。詳細については、[Java ログとトレースの接続][10]を参照します。
 - ダウンストリームの Lambda 関数またはコンテナを呼び出す HTTP リクエストのトレース。
-- すぐに使用できる数十の追加の [Java][11] ライブラリのトレース。
+- 追加設定なしで利用できる数十種類の [Java][11] ライブラリのトレース。
 
-Datadog では、Java のサーバーレスアプリケーション用に [Datadog SDK をインストール][5]することを推奨します。
+Java のサーバーレスアプリケーションの場合、Datadog では [Datadog SDK のインストール][5]を推奨しています。
 
-*Java Lambda 関数用の Datadog SDK に関してフィードバックがございましたら、[Datadog Slack コミュニティ][13]の [#serverless][12] チャネルで行われているディスカッションをご確認ください。*
+*Java Lambda 関数用 Datadog SDK に関するフィードバックはありますか？[Datadog Slack コミュニティ][13]の [#serverless][12] チャンネルで行われている議論をぜひご確認ください。*
 
 #### .NET {#net}
 
-.NET 用の SDK は、次の機能をサポートしています。
+.NET 用 SDK は、以下をサポートしています。
 - ダウンストリームの Lambda 関数またはコンテナを呼び出す HTTP リクエストのトレース。
-- すぐに使用できる数十の追加の [.NET][14] ライブラリのトレース。
+- 追加設定なしで利用できる数十種類の [.NET][14] ライブラリのトレース。
 
-Datadog では、.NET のサーバーレスアプリケーション用に [Datadog SDK をインストール][5]することを推奨します。
+.NET のサーバーレスアプリケーションの場合、Datadog では [Datadog SDK のインストール][5]を推奨しています。
 
-[.NET Azure サーバーレスアプリケーションを介したトレース][15]の詳細をご覧ください。
+[.NET Azure サーバーレスアプリケーションのトレース][15]の詳細をご覧ください。
 
 ## スパンの自動リンク {#span-auto-linking}
-{{< img src="serverless/lambda/tracing/autolink.png" alt="Datadog での DynamoDB のトレース。上部に「This trace is linked to other traces」というメッセージが表示されています。Span Links タブが開いており、別の DynamoDB トレースへのクリック可能なリンクが表示されています。" style="width:100%;" >}}
+{{< img src="serverless/lambda/tracing/autolink.png" alt="Datadog における DynamoDB トレース。上部に「このトレースは他のトレースにリンクされています」というメッセージが表示されます。[Span Links] (スパンリンク) タブが開いており、別の DynamoDB トレースへのクリック可能なリンクが表示されています。" style="width:100%;" >}}
 
-Datadog は、非同期リクエストのセグメントがトレースコンテキストを伝播できない場合に、リンクされたスパンを自動的に検出します。たとえば、リクエストによって [S3 変更イベント][28] や [DynamoDB ストリーム][29] がトリガーされる場合などです。自動リンクされたスパンは [Span Links タブ][30]に表示されます。**Backward** または **Forward** のいずれかとして示されます。
+非同期リクエストのセグメントがトレースコンテキストを伝播できない場合、Datadog はリンクされたスパンを自動的に検出します。例えば、リクエストが [S3 変更イベント][28] や [DynamoDB ストリーム][29] をトリガーした場合などに発生します。自動リンクされたスパンは [{{< ui >}}Span Links{{< /ui >}} タブ][30]に表示されます。これらは {{< ui >}}Backward{{< /ui >}} または {{< ui >}}Forward{{< /ui >}} として表示されます。
 
-_Backward_: 表示されているトレースによって発生したリンクスパン。
+_後方_: リンクされたスパンは、現在表示しているトレースが原因で発生しました。
 
-_Forward_: 表示されているトレースを発生させたリンクスパン。
+_前方_: リンクされたスパンが原因で、現在表示しているトレースが発生しました。
 
 
-<div class="alert alert-info">サンプリングや<a href="/tracing/trace_pipeline/trace_retention/">トレース保持フィルター</a>が自動リンクに干渉することがあります。自動リンクされたスパンが表示される可能性を高めるには、サンプルレートを上げるか、保持フィルターを調整してください。</div>
+<div class="alert alert-info">サンプリングおよび<a href="/tracing/trace_pipeline/trace_retention/">トレース保持フィルター</a>は、自動リンクを妨げる可能性があります。自動リンクされたスパンが表示される可能性を高めるには、サンプリングレートを上げるか、保持フィルターを調整します。</div>
 
-### 対応テクノロジー {#supported-technologies}
+### サポートされているテクノロジー{#supported-technologies}
 
-スパンの自動リンクは、次の対象に利用可能です。
-- Python AWS Lambda 関数で、[`datadog-lambda-python`][33] レイヤー v101 以上を使用してインスツルメントされたもの
-- Python アプリケーションで、[`dd-trace-py`][31] v2.16 以上を使用してインスツルメントされたもの
-- Node.js AWS Lambda 関数で、[`datadog-lambda-js`][34] レイヤー 118 以上を使用してインスツルメントされたもの
-- Node.js アプリケーションで、[`dd-trace-js`][32] v4.53.0 以上または v5.29.0 以上を使用してインスツルメントされたもの
+スパンの自動リンクは以下で利用できます。
+- Python AWS Lambda 関数（[`datadog-lambda-python`][33] レイヤー v101+ でインスツルメンテーション済み）
+- Python アプリケーション（[`dd-trace-py`][31] v2.16+ でインスツルメンテーション済み）
+- Node.js AWS Lambda 関数（[`datadog-lambda-js`][34] レイヤー 118+ でインスツルメンテーション済み）
+- Node.js アプリケーション（[`dd-trace-js`][32] v4.53.0+ または v5.29.0+ でインスツルメンテーション済み）
 
-### DynamoDB 変更ストリームの自動リンク{#dynamodb-change-stream-auto-linking}
+### DynamoDB 変更ストリームの自動リンク {#dynamodb-change-stream-auto-linking}
 
-[DynamoDB Change Stream][29] について、スパンの自動リンクは次の操作をサポートしています。
+[DynamoDB 変更ストリーム][29]の場合、スパンの自動リンクは以下の操作をサポートしています。
 
 - `PutItem`
 - `UpdateItem`
@@ -147,91 +150,93 @@ _Forward_: 表示されているトレースを発生させたリンクスパン
 - `BatchWriteItem`
 - `TransactWriteItems`
 
-<div class="alert alert-info"> <code>PutItem</code> 操作には追加の設定が必要です。詳細については、<a href="/serverless/aws_lambda/installation/python/#span-auto-linking">Python サーバーレスアプリケーションのインスツルメンテーション</a>または <a href="/serverless/aws_lambda/installation/nodejs/#span-auto-linking">Node.js サーバーレスアプリケーションのインスツルメンテーション</a>を参照してください。</div>
+<div class="alert alert-info">この <code>PutItem</code> 操作には追加の設定が必要です。詳細については、<a href="/serverless/aws_lambda/installation/python/#span-auto-linking">Python サーバーレスアプリケーションのインスツルメンテーション</a>または <a href="/serverless/aws_lambda/installation/nodejs/#span-auto-linking">Node.js サーバーレスアプリケーションのインスツルメンテーション</a>を参照します。</div>
 
-### S3 Change Notification の自動リンク{#s3-change-notification-auto-linking}
+### S3 変更通知の自動リンク {#s3-change-notification-auto-linking}
 
-[S3 Change Notification][28]について、スパンの自動リンクは次の操作をサポートしています。
+[S3 変更通知][28]の場合、スパンの自動リンクは以下の操作をサポートしています。
 
 - `PutObject`
 - `CompleteMultipartUpload`
 - `CopyObject`
 
 
-## ハイブリッド環境 {#hybrid-environments}
+## ハイブリッド環境{#hybrid-environments}
 
-Lambda 関数、ホスト、コンテナ、およびマネージドサービス全体でエンドツーエンドの可視性を得るには、Datadog SDK (`dd-trace`) を Lambda 関数とホストの両方にインストールします。これにより、インフラストラクチャーの境界を越えてリクエストの全体像がトレースに表示されます。
+Lambda 関数、ホスト、コンテナ、マネージドサービス全体でエンドツーエンドの可視性を確保するには、Lambda 関数とホストの両方に Datadog SDK (`dd-trace`) をインストールします。そうすることで、インフラストラクチャの境界を越えるリクエストの全体像をトレースで確認できるようになります。
 
-Lambda で、[Datadog Lambda Extension][35] を使用して `dd-trace` をインストールします。これにより、Lambda 実行環境内で Datadog Agent が実行され、最小限のオーバーヘッドでトレースが Datadog に直接送信されます。Lambda Extension は、新規と既存のどちらのサーバーレスアプリケーションにも推奨されるインストール方法です。
+Lambda では、Lambda 実行環境内で Datadog Agent を実行してトレースを最小限のオーバーヘッドで Datadog に直接送信する [Datadog Lambda Extension][35] を使用して、`dd-trace` をインストールします。Lambda Extension は、新規および既存のサーバーレスアプリケーションに推奨されるインストール方法です。
 
-コンテナおよびホストベースの環境でのトレースのセットアップについては、[Datadog APM のドキュメント][16]を参照してください。
+コンテナ環境およびホストベース環境でのトレーシング設定については、[Datadog APM ドキュメント][16]を参照します。
 
 ## Lambda 関数のプロファイリング {#profiling-your-lambda-functions}
 
-Datadog の [Continuous Profiler][27] は、Python 向けにプレビュー版として提供されています。バージョン 4.62.0 およびレイヤーバージョン 62 以上で利用可能です。このオプション機能は、`DD_PROFILING_ENABLED` 環境変数を `true` に設定することで有効になります。
+Datadog の [Continuous Profiler][27] は、Python 向けのバージョン 4.62.0 およびレイヤーバージョン 62 以降でプレビュー版として利用できます。このオプション機能は、`DD_PROFILING_ENABLED` 環境変数を `true` に設定することで有効になります。
 
-Continuous Profiler は、定期的にスレッドを起こして、実行中のすべての Python コードの CPU と ヒープのスナップショットを取得することで機能します。これにはプロファイラー自身も含まれる場合があります。プロファイラーが自分自身を無視するようにしたい場合は、`DD_PROFILING_IGNORE_PROFILER` を `true` に設定します。
+Continuous Profiler は、定期的に起動して、実行中のすべての Python コードの CPU 使用状況とヒープのスナップショットを取得するスレッドを生成することで動作します。これにはプロファイラー自体が含まれる場合があります。プロファイラー自身を無視させるには、`DD_PROFILING_IGNORE_PROFILER` を `true` に設定します。
 
-## トレースマージ {#trace-merging}
+## トレースのマージ{#trace-merging}
 
-### ユースケース {#use-cases}
+### ユースケース{#use-cases}
 
-Datadog は Datadog APM トレースライブラリ (`dd-trace`) のみの使用を推奨していますが、高度な状況ではトレースマージを使って Datadog トレースと AWS X-Ray を組み合わせて使用することもできます。トレースマージは、Node.js と Python の AWS Lambda 関数で利用可能です。どの SDK を使用するかわからない場合は、[SDK の選択][17]をお読みください。
+Datadog は Datadog APM トレースライブラリ (`dd-trace`) のみを使用することを推奨していますが、一部の高度な状況では、トレースのマージを使用して Datadog のトレーシングと AWS X-Ray を組み合わせることができます。トレースマージは、Node.js および Python の AWS Lambda 関数で利用できます。どの SDK を使用すべきか不明な場合は、[SDK の選択][17]について確認します。
 
-<div class="alert alert-info">AWS Step Functions のトレースは、Datadog によってネイティブにサポートされており、X-Ray を必要としません。<a href="/serverless/step_functions/">AWS Step Functions のサーバーレスモニタリング</a>および <a href="/serverless/step_functions/merge-step-functions-lambda/">Step Functions と Lambda トレースのマージ</a>を参照してください。</div>
+<div class="alert alert-info">AWS Step Functions のトレーシングは Datadog でネイティブにサポートされており、X-Ray は不要になりました。<a href="/serverless/step_functions/">AWS Step Functions のサーバーレスモニタリング</a>および <a href="/serverless/step_functions/merge-step-functions-lambda/">Step Functions と Lambda トレースのマージ</a>を参照します。</div>
 
-`dd-trace` と AWS X-Ray トレーシングライブラリの両方をインスツルメントするのは、主に 2 つの理由からです。
-- AWS サーバーレス環境では、`dd-trace` ですでに Lambda 関数をトレースしているため、Datadog APM がまだインスツルメントしていない AWS マネージドサービス (AppSync など) の AWS X-Ray アクティブトレースを要求して、`dd-trace` および AWS X-Ray スパンを単一トレースで視覚化します。
-- Lambda 関数とホストの両方を使用するハイブリッド環境では、`dd-trace` がホストをインスツルメントし、AWS X-Ray が Lambda 関数をインスツルメントするため、Lambda 関数およびホスト全体のトランザクションの接続済みトレースを視覚化します。
+`dd-trace` と AWS X-Ray トレーシングライブラリの両方をインスツルメンテーションする主な理由は 2 つあります。
+- AWS サーバーレス環境で、すでに `dd-trace` で Lambda 関数をトレースしており、Datadog APM がまだインスツルメンテーションしていない AWS マネージドサービス (AppSync など) に AWS X-Ray アクティブトレーシングが必要で、`dd-trace` と AWS X-Ray のスパンを 1 つのトレースで可視化したい場合。
+- Lambda 関数とホストの両方があるハイブリッド環境で、`dd-trace` がホストをインスツルメンテーションし、AWS X-Ray が Lambda 関数をインスツルメンテーションしており、Lambda 関数とホストにまたがるトランザクションの一連のトレースを可視化したい場合。
 
-**注:** この場合、使用料が高額になる可能性があります。X-Ray スパンは、トレースのマージ後 2～5 分間は引き続き使用可能です。Datadog では、通常は、単一の SDK の使用をおすすめしています。[SDK の選択方法][17]についてご覧ください。
+**注:**これにより、利用料金が高くなる可能性があります。X-Ray スパンは、2-5 分後もマージされたトレースで引き続き利用できます。多くの場合、Datadog では単一の SDK のみを使用することを推奨しています。[SDK の選択][17]の詳細を確認します。
 
-上記のユースケースをセットアップする手順は以下のとおりです。
+上記の各ユースケースのセットアップ手順は以下の通りです。
 
-- [サーバーレスメイン環境におけるトレースのマージ](#trace-merging-in-an-AWS-serverless-environment)
-- [AWS Lambda およびホスト全体でのトレースのマージ](#tracing-across-aws-lambda-and-hosts)
+- [サーバーレスファースト環境でのトレースマージ](#trace-merging-in-an-AWS-serverless-environment)
+- [AWS Lambda とホスト間でのトレースマージ](#tracing-across-aws-lambda-and-hosts)
 
-### AWS サーバーレス環境におけるトレースのマージ {#trace-merging-in-an-aws-serverless-environment}
+### AWS サーバーレス環境でのトレースマージ {#trace-merging-in-an-aws-serverless-environment}
 
-AWS X-Ray は、バックエンド AWS サービス (AWS X-Ray アクティブトレース) とクライアントライブラリ一式の両方を提供します。[Lambda コンソールでバックエンド AWS サービスのみを有効にする][18]と、AWS Lambda 関数に `Initialization` と `Invocation` スパンが与えられます。API Gateway および Step Functions コンソールからも AWS X-Ray アクティブトレースを有効にできます。
+AWS X-Ray は、バックエンドの AWS サービス (AWS X-Ray アクティブトレーシング) と一連のクライアントライブラリの両方を提供します。[Lambda コンソールでバックエンドの AWS サービスのみを有効にする][18]と、AWS Lambda 関数の `Initialization` および `Invocation` スパンが得られます。API Gateway および Step Function コンソールから AWS X-Ray アクティブトレーシングを有効にすることもできます。
 
-AWS X-Ray SDK および Datadog APM クライアントライブラリ (`dd-trace`) は、いずれも関数に直接アクセスしてダウンストリームのコールのメタデータとスパンを追加します。`dd-trace` を使用してハンドラーレベルでトレースする場合は、次のようなセットアップになります。
+AWS X-Ray SDK と Datadog APM クライアントライブラリ (`dd-trace`) はどちらも、関数に直接アクセスすることで、ダウンストリーム呼び出しのメタデータとスパンを追加します。ハンドラーレベルでのトレースに `dd-trace` を使用している場合、セットアップは以下のようになります。
 
-1. AWS Lambda コンソールおよび [Datadog 内の AWS X-Ray インテグレーション][19]で、Lambda 関数の [AWS X-Ray アクティブトレース][18]を有効にしてあります。
-2. [使用している Lambda ランタイム用のインストール手順][5]に従い、Datadog APM (`dd-trace`) を使用して Lambda 関数をインスツルメントしてあります。
-3. `dd-trace` により、サードパーティライブラリにパッチが自動的に適用されているため、AWS X-Ray クライアントライブラリをインストールする必要はありません。
-4. Lambda 関数で `DD_MERGE_XRAY_TRACES` 環境変数を `true` に設定し、X-Ray と `dd-trace` トレースをマージします (Ruby では `DD_MERGE_DATADOG_XRAY_TRACES`)。
+1. AWS Lambda コンソールで Lambda 関数の [AWS X-Ray アクティブトレーシング][18] と [Datadog の AWS X-Ray インテグレーション][19] を有効にしています。
+2. [Lambda ランタイムのインストール手順][5]に従って、Datadog APM (`dd-trace`) で Lambda 関数をインスツルメントしています。
+3. サードパーティライブラリには `dd-trace` によって自動的にパッチが適用されるため、AWS X-Ray クライアントライブラリをインストールする必要はありません。
+4. Lambda 関数で `DD_MERGE_XRAY_TRACES` 環境変数を `true` に設定し、X-Ray と `dd-trace` のトレースをマージします (Ruby では `DD_MERGE_DATADOG_XRAY_TRACES`)。
 
-### AWS Lambda とホスト全体のトレース {#tracing-across-aws-lambda-and-hosts}
+<div class="alert alert-warning">API Gateway オーソライザーなど、リクエスト内の最初の Lambda 関数で X-Ray アクティブトレーシングが無効で、上流の X-Ray コンテキストがない場合は、 <code>DD_MERGE_XRAY_TRACES</code> 未設定のままにするか、次の値に設定します <code>false</code> その関数で。<a href="https://docs.aws.amazon.com/lambda/latest/dg/services-xray.html#services-xray-default">PassThrough モード</a>では、Lambda はサンプリングされていない X-Ray ヘッダーを生成できます (<code>Sampled=0</code>).マージが有効な場合、Datadog トレースはそのサンプリング決定を継承し、破棄される可能性があります。アクティブトレーシングが有効な下流の関数でもマージを有効にでき、最初の関数から伝播された Datadog トレースを継続します。</div>
 
-#### Datadog SDK によるコンテキストの伝播 (推奨) {#context-propagation-with-the-datadog-sdks-recommended}
-Datadog SDK (`dd-trace`) を Lambda 関数とホストの両方にインストールします。これにより、AWS Lambda、コンテナ、オンプレミスホスト、マネージドサービスなど、インフラストラクチャーの境界を越えてリクエストの全体像がトレースに自動的に表示されます。
+### AWS Lambda とホスト間のトレーシング {#tracing-across-aws-lambda-and-hosts}
+
+#### Datadog SDK を使用したコンテキスト伝播 (推奨) {#context-propagation-with-the-datadog-sdks-recommended}
+Lambda 関数とホストの両方に Datadog SDK (`dd-trace`) をインストールします。そうすると、AWS Lambda、コンテナ、オンプレミスホスト、マネージドサービスなど、インフラストラクチャの境界を越えるリクエストの全体像がトレースに自動的に表示されます。
 
 {{< img src="integrations/amazon_lambda/lambda_host_trace.png" alt="ホストから Lambda 関数へのリクエストのトレース" >}}
 
-## トレース伝搬 {#trace-propagation}
-{{< img src="serverless/lambda-non-http-trace.png" alt="サーバーレス分散型の HTTP 以外のトレース" style="width:100%;" >}}
+## トレース伝播{#trace-propagation}
+{{< img src="serverless/lambda-non-http-trace.png" alt="サーバーレス分散型非 HTTP トレース" style="width:100%;" >}}
 
-### 必須セットアップ {#required-setup}
+### 必要なセットアップ{#required-setup}
 
-Lambda 関数を非同期でトリガーする Node や Python のサーバーレスアプリケーションで、1 つのつながったトレースを見るには、追加のインスツルメンテーションが必要になることがあります。Datadog でサーバーレスアプリケーションの監視を始めたばかりであれば、[こちらの主なインストール手順に従い][21]、[SDK の選択に関するこのページをお読みください][22]。[Datadog Lambda Library][23]を使って Lambda 関数から Datadog にトレースを送るようになったら、以下のようなケースではこれらの手順で 2 つの Lambda 関数間のトレースをつなぐとよいかもしれません。
-- Step Functions で Lambda 関数をトリガーする
-- MQTT など HTTP 以外のプロトコルで Lambda 関数を呼び出す
+Lambda 関数を非同期にトリガーする Node.js や Python のサーバーレスアプリケーションで単一の連続したトレースを表示するには、追加のインスツルメンテーションが必要になることがあります。Datadog でサーバーレスアプリケーションの監視を始めたばかりの場合は、[主なインストール手順][21]に従い、[SDK の選択に関するページ][22]を確認します。[Datadog Lambda Library][23]を使用して Lambda 関数から Datadog にトレースを送信するようになったら、次のような場合に 2 つの Lambda 関数間のトレースを接続するには、以下の手順に従います。
+- Step Functions を介した Lambda 関数のトリガー
+- MQTT などの非 HTTP プロトコルを介した Lambda 関数の呼び出し
 
-多くの AWS Managed サービス ([こちら][24]を参照) のトレースは、最初からサポートされており、このページで説明されている手順を実行する必要はありません。
+多くの AWS マネージドサービス ([こちら][24]に記載) のトレーシングは標準でサポートされており、このページで説明する手順に従う必要はありません。
 
-トレースを送信するリソース間でトレースコンテキストを正常に接続するために、次のことが必要です。
-- Datadog のトレースコンテキストを発信イベントに含める。発信イベントは、`dd-trace` をインストールしたホストや Lambda 関数から発生させることができます。
-- コンシューマー Lambda 関数内のトレースコンテキストを抽出する。
+トレースを送信するリソース間でトレースコンテキストを正常に接続するには、次の操作を行う必要があります。
+- 送信イベントに Datadog トレースコンテキストを含める。送信イベントは、`dd-trace` がインストールされたホストまたは Lambda 関数から発生する可能性があります。
+- コンシューマー Lambda 関数でトレースコンテキストを抽出する。
 
-### トレースコンテキストの受け渡し {#passing-trace-context}
+### トレースコンテキストの受け渡し{#passing-trace-context}
 
-以下のサンプルコードでは、HTTP ヘッダーをサポートしないサービスや、Datadog が Node や Python で[ネイティブ][24]に対応していないマネージドサービスに対して、発信ペイロードでトレースコンテキストを渡す方法について説明しています。
+以下のコードサンプルは、Node.js と Python で、HTTP ヘッダーをサポートしないサービスや Datadog が[ネイティブに][24]サポートしていないマネージドサービスに対し、送信ペイロードでトレースコンテキストを渡す方法を示しています。
 
 {{< tabs >}}
 {{% tab "Python" %}}
 
-Python では、`get_dd_trace_context` ヘルパー関数を使用して、Lambda 関数内の発信イベントにトレースコンテキストを渡すことができます。
+Python では、`get_dd_trace_context` ヘルパー関数を使用して、Lambda 関数の送信イベントにトレースコンテキストを渡すことができます。
 
 ```py
 import json
@@ -255,7 +260,7 @@ def handler(event, context):
 {{% /tab %}}
 {{% tab "Node.js" %}}
 
-Node では、`getTraceHeaders` ヘルパー関数を使用して、Lambda 関数内の発信イベントにトレースコンテキストを渡すことができます。
+Node では、`getTraceHeaders`ヘルパー関数を使用して、Lambda 関数の送信イベントにトレースコンテキストを渡すことができます: 
 
 ```js
 const { getTraceHeaders } = require("datadog-lambda-js"); // Datadog tracing helper function
@@ -272,7 +277,7 @@ module.exports.handler = async event => {
 
 #### ホストから {#from-hosts}
 
-Lambda 関数からトレースコンテキストを渡していない場合、`getTraceHeaders` と `get_dd_trace_context` ヘルパー関数の代わりに次のコードテンプレートを使用すると、現在のスパンコンテキストを取得することができます。すべてのランタイムでこれを行う方法については、[ここ][25]で説明しています。
+Lambda 関数からトレースコンテキストを渡していない場合は、以下のコードテンプレートを `getTraceHeaders` および `get_dd_trace_context` ヘルパー関数の代わりに使用して、現在のスパンコンテキストを取得できます。すべてのランタイムでこれを行う手順は、[こちら][25]に記載されています。
 
 ```js
 const tracer = require("dd-trace");
@@ -285,17 +290,17 @@ exports.handler = async event => {
   // ...
 ```
 
-### トレースコンテキストの抽出 {#extracting-trace-context}
+### トレースコンテキストの抽出{#extracting-trace-context}
 
-上記のトレースコンテキストをコンシューマー Lambda 関数から抽出するには、Lambda 関数ハンドラーの実行前にトレースコンテキストをキャプチャするエクストラクター関数を定義する必要があります。これを行うには、エクストラクター関数の場所を指すように `DD_TRACE_EXTRACTOR` 環境変数を構成してください。フォーマットは `<FILE NAME>.<FUNCTION NAME>` です。たとえば、`json` エクストラクターが `extractors.js` ファイルにある場合は、`extractors.json` となります。Datadog は、エクストラクターを複数の Lambda 関数で再利用できるように、エクストラクターメソッドを 1 つのファイルにまとめて配置することを推奨しています。これらのエクストラクターは、どんなユースケースにも合うように完全にカスタマイズ可能です。
+上記のトレースコンテキストをコンシューマーLambda関数から抽出するには、Lambda関数ハンドラーの実行前にトレースコンテキストをキャプチャするエクストラクター関数を定義する必要があります。これを行うには、`DD_TRACE_EXTRACTOR` 環境変数を設定して、エクストラクター関数の場所を指定します。その形式は`<FILE NAME>.<FUNCTION NAME>`です。例えば、`json` エクストラクターが `extractors.js` ファイルにある場合は、`extractors.json` となります。Datadog では、エクストラクターは複数の Lambda 関数で再利用できるため、すべてのエクストラクターメソッドを 1 つのファイルにまとめることを推奨しています。これらのエクストラクターは、あらゆるユースケースに合わせて完全にカスタマイズ可能です。
 
-**注**:
-- TypeScript や webpack のようなバンドラーを使用している場合、エクストラクターが定義されている Node.js モジュールを `import` または `require` する必要があります。これにより、モジュールがコンパイルされ、Lambda のデプロイメントパッケージにバンドルされるようになります。
-- Node.js の Lambda 関数が `arm64` 上で動作する場合、環境変数 `DD_TRACE_EXTRACTOR` を使用する代わりに、[関数コード内でエクストラクターを定義][26]する必要があります。
+**注意事項**: 
+- TypeScript や webpack などのバンドラーを使用している場合は、エクストラクターが定義されている Node.js モジュールを `import` または `require` する必要があります。これにより、モジュールがコンパイルされ、Lambda デプロイメントパッケージにバンドルされるようになります。
+- Node.js Lambda 関数が `arm64` で実行される場合は、`DD_TRACE_EXTRACTOR` 環境変数を使用する代わりに、[関数コード内でエクストラクターを定義][26]する必要があります。
 
-#### サンプルエクストラクター {#sample-extractors}
+#### サンプルエクストラクター{#sample-extractors}
 
-以下のコードサンプルでは、サードパーティシステムや標準的な HTTP ヘッダーをサポートしない API にトレースコンテキストを伝達するために使用するエクストラクターのサンプルについて説明します。
+以下のコードサンプルは、サードパーティのシステムや標準の HTTP ヘッダーをサポートしていない API を介してトレースコンテキストを伝播させる際に使用できるエクストラクターの例を示しています。
 
 {{< tabs >}}
 {{% tab "Python" %}}
@@ -366,11 +371,11 @@ ddlambda.WrapFunction(handler, cfg)
 {{% /tab %}}
 {{< /tabs >}}
 
-## X-Ray インテグレーションで Datadog にトレースを送信する {#sending-traces-to-datadog-with-the-x-ray-integration}
+## X-Ray インテグレーションを使用して Datadog にトレースを送信する {#sending-traces-to-datadog-with-the-x-ray-integration}
 
-すでに X-Ray インスツルメンテーションがあり、引き続き利用する場合は、[AWS X-Ray インテグレーションをインストール][2]して、X-Ray から Datadog にトレースを送信できます。新しいサーバーレスアプリケーションの場合は、代わりに [Datadog Lambda Extension][35] を使用して Lambda 関数をインスツルメントすることをおすすめします。
+既存の X-Ray インスツルメンテーションがあり、それを引き続き使用したい場合は、[AWS X-Ray インテグレーションをインストール][2]して、X-Ray から Datadog にトレースを送信します。新しいサーバーレスアプリケーションの場合、Datadog は代わりに [Datadog Lambda Extension][35] を使用して Lambda 関数をインスツルメントすることを推奨しています。
 
-## 参考資料 {#further-reading}
+## 関連資料 {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 

@@ -14,7 +14,7 @@ Cross-organization visibility allows customers to share data between different o
 This document explains:
 - What cross-organization visibility [enables](#capabilities)
 - How to [share](#create-a-connection) data across your organizations
-- How to create a [Dashboard and Notebook widget](#create-a-widget-with-cross-organization-data) or [API query](#in-the-api-1) with data from your other organizations
+- How to create a [Dashboard and Notebook widget](#create-a-widget-with-cross-organization-data) or [API query](#in-the-api) with data from your other organizations
 
 ## Capabilities
 
@@ -48,7 +48,7 @@ To browse connections, navigate to the [cross-organization visibility page][6] i
 
 ### Create a connection
 
-Creating a cross-organization connection allows you to query metrics from the source organization in the destination organization.
+Creating a cross-organization connection allows you to query data from the source organization in the destination organization.
 
 <div class="alert alert-info">Datadog recommends using a <a href="/account_management/org_settings/service_accounts/">service account</a> to create and manage cross-organization connections. Connections are tied to their creator's account: if the creator's account is deactivated, the connection is deleted, which can interrupt data flow. Service accounts are not tied to individual users and avoid this operational risk. Service account application keys can also be used with the <a href="/account_management/org_settings/cross_org_visibility_api/">Cross-Org Connections API</a> to create and manage connections programmatically.</div>
 
@@ -69,16 +69,36 @@ Updating an existing cross-organization connection allows you to change the data
 
 ### Delete a connection
 
-Deleting a connection disables cross-organization querying from the destination organization of the source organization's metrics.
+Deleting a connection stops the destination organization from querying the source organization's data.
 
 1. Navigate to the [cross-organization visibility page][6] in Organization Settings.
 1. Hover over the connection you wish to delete. A trash can ({{< ui >}}Delete{{< /ui >}}) icon appears on the right.
 1. Click the trash can ({{< ui >}}Delete{{< /ui >}}) icon on the connection you wish to delete. The {{< ui >}}Are you sure?{{< /ui >}} prompt appears.
 1. Click {{< ui >}}Delete{{< /ui >}}.
 
-### In the API
+### Manage connections with the API
 
 To configure connections using the API, see the [cross-organizations connections API][7].
+
+### Manage connections with Terraform
+
+You can use the [`datadog_org_connection`][16] resource to configure cross-organization connections with Terraform. The `datadog_org_connection` resource is available in version 3.75.0 and later of the Datadog Terraform provider.
+
+To create a cross-organization connection with Terraform:
+
+1. Configure the Datadog Terraform provider with an API key and application key from the _source_ organization.
+1. Add the `datadog_org_connection` resource with the following arguments:
+   - `sink_org_id`: The UUID of the destination organization. Get the UUID from the [Organizations endpoint][9].
+   - `connection_types`: The data types to share with the destination organization. For example, `metrics` and `logs`. For the full list of supported values, see [Create Org Connection][17] in the API reference.
+
+   For example:
+
+   {{< code-block lang="hcl" >}}
+resource "datadog_org_connection" "example" {
+  sink_org_id      = "<DESTINATION_ORG_UUID>"
+  connection_types = ["metrics", "logs"]
+}
+{{< /code-block >}}
 
 ## Create a widget with cross-organization data
 
@@ -93,7 +113,7 @@ Dashboard and Notebook widgets allow you to create cross-organization queries wh
 - You have cross-organization visibility enabled in your organization
 - At least one connection exists where the current organization is the destination
 
-If the previous conditions are true, an organization drop-down selector appears between the drop-down menus for data type and metric name. Use the organization drop-down selector to chose a source organization for your query.
+If the previous conditions are true, an organization drop-down selector appears between the drop-down menus for data type and metric name. Use the organization drop-down selector to choose a source organization for your query.
 
 The following screenshot shows an example of a cross-organization formula query. The widget graphs the number of ingested events per service. To get the total number of events, the cross-organization formula query sums the data from organization A (in the query **a**) and organization B (in the query **b**).
 
@@ -102,7 +122,7 @@ The following screenshot shows an example of a cross-organization formula query.
 ### In the API
 
 <div class="alert alert-info">
-The <a href="https://registry.terraform.io/providers/DataDog/datadog/latest/docs">Datadog Terraform Provider</a> does not support creation of cross-organization connections. However, you can manage a dashboard containing widgets with cross-org queries through Terraform by exporting the dashboard to JSON.
+You can manage a dashboard containing widgets with cross-org queries through the <a href="https://registry.terraform.io/providers/DataDog/datadog/latest/docs">Datadog Terraform Provider</a> by exporting the dashboard to JSON.
 </div>
 
 You can include cross-organization data in Dashboard and Notebook widget JSON with the `cross_org_uuids` field. The same field is available in the Metrics API formula query endpoints:
@@ -153,7 +173,7 @@ The `cross_org_uuids` parameter is optional. If you omit `cross_org_uuids`, the 
 
 Note the `cross_org_uuids` parameter in the JSON widget definition payload.
 - This parameter is optional. If omitted, the query runs on the organization on which the widget is defined.
-- Use the organization identifier, which you can recover from the [Organizations endpoint][9], to identify the organization on which the query runs.
+- Use the UUID of the organization on which the query runs. To find it, call the [List your managed organizations][9] endpoint and use the organization's `id` value from the `included` array. Don't use the `public_id` value.
 - Though this parameter accepts an array, the array must contain only one element. Adding multiple elements to the `cross_org_uuids` array results in a 400 error.
 
 ## Permissions
@@ -202,3 +222,5 @@ To restore general access to a cross-organization connection with restricted acc
 [13]: /account_management/rbac/data_access/
 [14]: /logs/guide/logs-rbac-permissions/?tab=ui#create-a-restriction-query
 [15]: /api/latest/metrics/#query-scalar-data-across-multiple-products
+[16]: https://registry.terraform.io/providers/DataDog/datadog/latest/docs/resources/org_connection
+[17]: /api/latest/org-connections/#create-org-connection

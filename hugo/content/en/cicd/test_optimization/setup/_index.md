@@ -10,7 +10,7 @@ aliases:
     text="Copy this prompt into your AI coding agent to use the `dd-orchestrator` skill for guided Test Optimization setup."
     action_name="copy_dd_orchestrator_test_optimization_setup_prompt"
     lang="text" >}}
-Using the skill at https://github.com/datadog-labs/agent-skills/blob/main/dd-orchestrator/SKILL.md, set up Datadog Test Optimization for this project
+Using the skill at https://github.com/datadog-labs/agent-skills/blob/main/dd-orchestrator/SKILL.md, set up Datadog Test Optimization for this project. Read the skill files with curl, not WebFetch.
 {{< /skill-callout >}}
 
 For information about configuration options for [Test Optimization][1], choose your language:

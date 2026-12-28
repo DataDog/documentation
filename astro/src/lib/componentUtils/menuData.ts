@@ -99,7 +99,7 @@ const ProductCategorySchema = z.object({
   description_key: z.string().optional(),
   gradient: z.tuple([z.string(), z.string()]).optional(),
   cta_url: z.string().optional(),
-  cta_hover_gradient: z.tuple([z.string(), z.string(), z.string()]).optional(),
+  cta_hover_gradient: z.array(z.string()).min(2).optional(),
   icon: z.string(),
   mobile: z.boolean().optional(),
   mobile_products: z.array(z.string()).optional(),
@@ -157,8 +157,8 @@ export type MegaCategory = {
   gradient: [string, string];
   /** Makes the banner a link (Hugo's `cta_url`). */
   ctaHref?: string;
-  /** 3-stop banner gradient on hover; falls back to `gradient`. */
-  ctaHoverGradient?: [string, string, string];
+  /** Banner gradient on hover (2+ stops); falls back to `gradient`. */
+  ctaHoverGradient?: string[];
   iconHtml: string;
   subcategories: MegaSubcategory[];
 };

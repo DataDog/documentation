@@ -294,6 +294,11 @@ Set the `DD_ENV`, `DD_SERVICE`, and `DD_VERSION` (optional with automatic versio
   "com.datadoghq.tags.version": "<VERSION>"
 }
 ```
+
+The environment variables configure the Datadog SDK, which tags the traces and custom metrics that your application sends. The Docker labels let the Datadog Agent tag the metrics it collects about the container.
+
+On ECS Fargate, the Agent can't read the environment variables of other containers in the task. It tags container metrics from each container's Docker labels instead. Without the `com.datadoghq.tags.*` Docker labels, container metrics such as `ecs.fargate.*` don't have `env`, `service`, or `version` tags.
+
 <div class="alert alert-danger">
 On ECS Fargate, you must add these tags to your application container, <strong>not</strong> the Datadog Agent container.
 </div>

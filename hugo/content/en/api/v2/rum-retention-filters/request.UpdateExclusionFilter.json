@@ -4,7 +4,7 @@
     "type": "exclusion_filters",
     "attributes": {
       "enabled": false,
-      "name": "Example-Rum-Retention-Filter-updated"
+      "name": "Example-RUM-Retention-Filter-updated"
     }
   }
 }

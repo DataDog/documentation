@@ -14,7 +14,7 @@ The Agent collects telemetry directly from the database by logging in as a read-
 
 ## Before you begin
 
-{{% dbm-supported-oracle-versions %}}
+{{% dbm-supported-oracle-versions-rds %}}
 
 {{% dbm-supported-oracle-agent-version %}}
 

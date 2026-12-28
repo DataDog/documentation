@@ -24,7 +24,7 @@ type: multi-code-lang
 ---
 ## Présentation {#overview}
 
-La corrélation des traces et des logs vous permet d'enquêter sur des problèmes en naviguant depuis un span spécifique dans une trace directement vers les logs générés pendant cette opération. Cela rend le débogage plus rapide et plus intuitif en fournissant le contexte exact nécessaire pour comprendre une erreur ou un problème de performance.
+La corrélation des traces et des logs vous permet d'enquêter sur des problèmes en passant directement d'un span précis d'une trace aux logs générés pendant cette opération. Cela rend le débogage plus rapide et plus intuitif en fournissant le contexte exact nécessaire pour comprendre une erreur ou un problème de performances.
 
 ## Prérequis {#requirements}
 
@@ -34,13 +34,13 @@ Avant de commencer, assurez-vous d'avoir configuré le [marquage de service unif
 
 Pour corréler les traces et les logs OpenTelemetry dans Datadog, vous devez :
 
-- **Injectez le contexte de trace** : le logger de votre application doit être configuré pour enrichir vos logs avec le `trace_id` et le `span_id` issus de la trace active. L'approche recommandée consiste à utiliser une bibliothèque de journalisation ou un appender compatible avec OpenTelemetry. Ces outils capturent automatiquement le contexte de trace actif et intègrent le `trace_id` et le `span_id` en tant que champs de premier niveau dans vos enregistrements de logs, ce qui constitue la méthode standard de corrélation.
+- **Injecter le contexte de trace** : le logger de votre application doit être configuré pour enrichir vos logs avec le `trace_id` et le `span_id` provenant de la trace active. L'approche recommandée consiste à utiliser une bibliothèque de journalisation ou un appender compatible avec OpenTelemetry. Ces outils capturent automatiquement le contexte de trace actif et intègrent le `trace_id` et le `span_id` en tant que champs de premier niveau dans vos enregistrements de logs, ce qui constitue la méthode standard de corrélation.
 
-- **Envoyez les logs à Datadog** : vos logs, enrichis avec le contexte de trace, doivent être collectés et envoyés à Datadog.
+- **Envoyer les logs à Datadog** : vos logs, enrichis avec le contexte de trace, doivent être collectés et envoyés à Datadog.
 
-### 1. Injectez le contexte de trace dans vos logs {#1-inject-trace-context-into-your-logs}
+### 1. Injecter le contexte de trace dans vos logs {#1-inject-trace-context-into-your-logs}
 
-Les exemples suivants utilisent des ponts de journalisation ou une instrumentation automatique. Ces outils interceptent les logs provenant de bibliothèques de journalisation courantes (telles que `zap`, `Logback` et `Winston`), les convertissent dans le modèle de données de log OpenTelemetry et les transmettent au SDK OpenTelemetry. Ce processus enrichit automatiquement les logs avec le contexte de trace actif.
+Les exemples suivants utilisent des ponts de journalisation ou une instrumentation automatique. Ces outils interceptent les logs provenant de bibliothèques de journalisation courantes (telles que `zap`, `Logback` et `Winston`), les convertissent dans le modèle de données de logs OpenTelemetry et les transmettent au SDK OpenTelemetry. Ce processus enrichit automatiquement les logs avec le contexte de trace actif.
 
 Pour des applications complètes et fonctionnelles, consultez le [dépôt d'exemples Datadog OpenTelemetry][2].
 
@@ -70,7 +70,7 @@ Pour voir comment le `LoggerProvider` est configuré dans une application compl�
 
 {{% tab "Java" %}}
 
-Pour injecter le contexte de trace en Java, vous pouvez utiliser OpenTelemetry Logback Appender. Ajoutez la dépendance `io.opentelemetry.instrumentation:opentelemetry-logback-appender-1.0` à votre projet et configurez-la dans votre `logback.xml` :
+Pour injecter le contexte de trace en Java, vous pouvez utiliser l'appender Logback OpenTelemetry. Ajoutez la dépendance `io.opentelemetry.instrumentation:opentelemetry-logback-appender-1.0` à votre projet et configurez-la dans votre `logback.xml` :
 
 ```xml
 <configuration>
@@ -137,17 +137,17 @@ La même approche fonctionne avec [Pino][301] en utilisant le package `@opentele
 {{% /tab %}}
 {{< /tabs >}}
 
-### 2. Choisissez votre pipeline de logs {#2-choose-your-log-pipeline}
+### 2. Choisir votre pipeline de logs {#2-choose-your-log-pipeline}
 
-Une fois vos logs instrumentés avec le contexte de trace, vous devez les envoyer à Datadog. L'approche la plus simple consiste à les envoyer directement depuis votre application vers l'OpenTelemetry Collector en utilisant OTLP. Cependant, vous pouvez également récupérer les logs à partir de fichiers ou les collecter à l'aide du Datadog Agent.
+Une fois vos logs instrumentés avec le contexte de trace, vous devez les envoyer à Datadog. L'approche la plus simple consiste à les envoyer directement depuis votre application vers le collecteur OpenTelemetry en utilisant OTLP. Cependant, vous pouvez également récupérer les logs à partir de fichiers ou les collecter à l'aide du Datadog Agent.
 
-#### Envoyez des logs via OTLP {#send-logs-using-otlp}
+#### Envoyer des logs via OTLP {#send-logs-using-otlp}
 
-Il s'agit de la méthode la plus simple et la plus directe. Votre application envoie les logs directement vers un endpoint OTLP, évitant ainsi la complexité liée à l'écriture et au parsing de fichiers locaux.
+Il s'agit de la méthode la plus simple et la plus directe. Votre application envoie les logs directement vers un endpoint OTLP, évitant ainsi la complexité liée à l'écriture de fichiers locaux et à leur parsing.
 
-L'OpenTelemetry Collector et le Datadog Agent peuvent tous deux recevoir des logs OTLP.
+Le collecteur OpenTelemetry et le Datadog Agent peuvent tous deux recevoir des logs OTLP.
 
-1. **Configurez votre application pour exporter les logs via OTLP** : dans la configuration de votre SDK OpenTelemetry, configurez un `LogRecordProcessor` pour utiliser un `OTLPLogExporter`. L'exemple suivant montre comment procéder en Python :
+1. **Configurer votre application pour exporter les logs via OTLP** : dans la configuration de votre SDK OpenTelemetry, configurez un `LogRecordProcessor` pour utiliser un `OTLPLogExporter`. L'exemple suivant montre comment procéder en Python :
    ```python
    # In your OTel SDK setup for Python
    import logging
@@ -167,7 +167,7 @@ L'OpenTelemetry Collector et le Datadog Agent peuvent tous deux recevoir des log
    handler = LoggingHandler(logger_provider=log_provider)
    logging.getLogger().addHandler(handler)
    ```
-2. **Configurez le Collector pour recevoir et exporter des logs OTLP** : dans le `config.yaml` du Collector, activez le récepteur `otlp` et ajoutez-le au pipeline `logs`. Utilisez la configuration de l'exportateur HTTP OTLP depuis [Configurer l'OpenTelemetry Collector][7] :
+2. **Configurer le Collector pour recevoir et exporter des logs OTLP** : dans le `config.yaml` du Collector, activez le récepteur `otlp` et ajoutez-le au pipeline `logs`. Utilisez la configuration de l'exportateur HTTP OTLP depuis [Configurer le Collector OpenTelemetry][7] :
    ```yaml
    receivers:
      otlp:
@@ -193,20 +193,20 @@ L'OpenTelemetry Collector et le Datadog Agent peuvent tous deux recevoir des log
          exporters: [otlp_http]
    ```
    
-#### Collectez les logs à partir de fichiers {#scrape-logs-from-files}
+#### Collecter les logs à partir de fichiers {#scrape-logs-from-files}
 
-Cette approche est utile si vous devez conserver des fichiers de logs locaux pour des raisons de conformité ou pour d'autres outils.
+Cette approche est utile si vous avez l'obligation de conserver des fichiers de logs locaux pour des raisons de conformité ou pour d'autres outils.
 
-Pour que Datadog puisse corréler vos logs et vos traces, vos fichiers de logs doivent contenir des champs spécifiques correctement formatés :
-- `trace_id` : l'ID de trace. Il doit s'agir d'une chaîne hexadécimale en minuscules de 32 caractères.
-- `span_id` : l'ID du span. Il doit s'agir d'une chaîne hexadécimale en minuscules de 16 caractères.
+Pour que Datadog puisse corréler vos logs et vos traces, vos fichiers de logs doivent contenir des champs spécifiques correctement formatés :
+- `trace_id` : L'ID de trace. Il doit s'agir d'une chaîne hexadécimale en minuscules de 32 caractères.
+- `span_id` : L'ID du span. Il doit s'agir d'une chaîne hexadécimale en minuscules de 16 caractères.
 
-Le SDK OpenTelemetry les fournit généralement dans un format brut (tel qu'un entier ou un tableau d'octets), et ces données doivent être formatées en chaînes hexadécimales sans aucun <code>0x</code> préfixe.
+Le SDK OpenTelemetry les fournit généralement dans un format brut (tel qu'un entier ou un tableau d'octets), qui doit être formaté en chaînes hexadécimales sans aucun <code>0x</code> préfixe.
 
 ##### Logs JSON {#json-logs}
 
-1. **Configurez votre application pour générer des logs JSON** : utilisez une bibliothèque de journalisation standard pour écrire les logs au format JSON dans un fichier ou `stdout`. L'exemple Python suivant utilise la bibliothèque standard `logging`.
-2. **Injectez manuellement le contexte de trace** : dans le code de votre application, récupérez le contexte du span actuel et ajoutez `trace_id` et `span_id` à vos enregistrements de logs. L'exemple Python suivant montre comment créer un `logging.Filter` personnalisé pour effectuer cette opération automatiquement :
+1. **Configurer votre application pour générer des logs JSON** : utilisez une bibliothèque de journalisation standard pour écrire les logs au format JSON dans un fichier ou `stdout`. L'exemple Python suivant utilise la bibliothèque standard `logging`.
+2. **Injecter manuellement le contexte de trace** : dans le code de votre application, récupérez le contexte du span actuel et ajoutez `trace_id` et `span_id` à vos enregistrements de logs. L'exemple Python suivant montre comment créer un `logging.Filter` personnalisé pour effectuer cette opération automatiquement :
 
    ```python
    import logging
@@ -242,7 +242,7 @@ Le SDK OpenTelemetry les fournit généralement dans un format brut (tel qu'un e
    logger.info("Processing user request with trace context.")
    ```
 
-3. **Configurez le Collector pour collecter les fichiers de logs** : dans le `config.yaml` de votre Collector, activez le récepteur `filelog`. Configurez-le pour trouver vos fichiers de logs et les analyser au format JSON.
+3. **Configurer le Collector pour collecter les fichiers de logs** : dans le `config.yaml` de votre Collector, activez le récepteur `filelog`. Configurez-le pour trouver vos fichiers de logs et les analyser au format JSON.
    ```yaml
    receivers:
      filelog:
@@ -260,9 +260,9 @@ Le SDK OpenTelemetry les fournit généralement dans un format brut (tel qu'un e
 
 ##### Logs non JSON {#non-json-logs}
 
-Si votre application génère des logs au format texte brut ou clé-valeur au lieu du format JSON, vous pouvez toujours les corréler avec des traces. Vous devez injecter manuellement le contexte de trace dans la chaîne de log et configurer le Collector pour l'extraire à l'aide d'un `regex_parser`.
+Si votre application génère des logs au format texte brut ou clé-valeur plutôt qu'au format JSON, vous pouvez toujours les corréler avec des traces. Vous devez injecter manuellement le contexte de trace dans la chaîne de log et configurer le Collector pour l'extraire à l'aide d'un `regex_parser`.
 
-L'exemple Node.js suivant utilise Winston avec un formateur personnalisé pour injecter `trace_id` et `span_id` dans une ligne de log en texte brut :
+L'exemple Node.js suivant utilise Winston avec un formateur personnalisé pour injecter `trace_id` et `span_id` dans une ligne de log en texte brut :
 
 ```javascript
 const { trace, context } = require('@opentelemetry/api');
@@ -297,7 +297,7 @@ const logger = winston.createLogger({
 logger.info('Processing request');
 ```
 
-Ensuite, configurez le récepteur `filelog` du Collector avec un `regex_parser` pour extraire le contexte de trace des lignes de logs en texte brut :
+Ensuite, configurez le récepteur `filelog` du Collector avec un `regex_parser` pour extraire le contexte de trace des lignes de log en texte brut :
 
 ```yaml
 receivers:
@@ -319,21 +319,21 @@ receivers:
 # ... your logs pipeline ...
 ```
 
-Cette approche fonctionne avec n'importe quelle bibliothèque de journalisation ou n'importe quel langage. Les principales exigences sont les suivantes :
+Cette approche fonctionne avec n'importe quelle bibliothèque ou langage de journalisation. Les exigences clés sont :
 - Incluez `trace_id` et `span_id` en tant que champs analysables dans vos logs.
 - Configurez le `regex_parser` du Collector pour qu'il corresponde au format de vos logs et extraie les champs de contexte de trace.
 
-#### Collectez les logs à l'aide du Datadog Agent {#collect-logs-using-the-datadog-agent}
+#### Collecter les logs à l'aide du Datadog Agent {#collect-logs-using-the-datadog-agent}
 
 Si vous collectez des logs directement avec le Datadog Agent (sans les envoyer via l'OpenTelemetry Collector), vous devez vous assurer que les ID de trace sont présents dans vos logs.
 
 - **Format d'ID de trace** : Datadog détecte automatiquement la convention `dd.trace_id` et `dd.span_id` utilisée par les SDK Datadog, ainsi que les normes OpenTelemetry `trace_id` et `span_id`. Consultez la [documentation sur la compatibilité OpenTelemetry][6] pour plus de détails sur la norme.
 
-<div class="alert alert-info">Si votre instrumentation des logs utilise un nom d'attribut différent pour vos ID de trace ou de span, vous devez vous assurer que l'attribut est ajouté à la configuration <a href="/logs/log_configuration/pipelines/?tab=traceid#preprocessing">Prétraitement des logs JSON</a> afin qu'il soit reconnu comme un ID de trace valide.</div>
+<div class="alert alert-info">Si votre instrumentation de logs utilise un nom d'attribut différent pour vos ID de trace/span, vous devez vous assurer que l'attribut est ajouté à la configuration <a href="/logs/log_configuration/pipelines/?tab=traceid#preprocessing">Preprocessing for JSON logs</a> afin qu'il soit reconnu comme un ID de trace valide.</div>
 
-- **Mappage d'attributs** : le Datadog Agent ne convertit pas automatiquement les attributs de ressource OTel (par exemple, `service.name`) en tags standard Datadog. Vous devrez peut-être remapper manuellement ces attributs dans votre pipeline de traitement des logs pour maintenir un taggage de service unifié.
+- **Mappage d'attributs** : le Datadog Agent ne convertit pas automatiquement les attributs de ressource OTel (par exemple, `service.name`) en tags standard de Datadog. Vous devrez peut-être remapper manuellement ces attributs dans votre pipeline de traitement des logs pour maintenir un système unifié de tags de service.
 
-## Affichez les données corrélées dans Datadog {#view-correlated-data-in-datadog}
+## Afficher les données corrélées dans Datadog {#view-correlated-data-in-datadog}
 
 Une fois que votre application envoie des traces, vous pouvez naviguer entre elles dans Datadog.
 
@@ -341,7 +341,7 @@ Une fois que votre application envoie des traces, vous pouvez naviguer entre ell
 
 1. Accédez à [{{< ui >}}APM{{< /ui >}} > {{< ui >}}Traces{{< /ui >}}][3].
 2. Recherchez et cliquez sur une trace provenant de votre service instrumenté.
-3. Sélectionnez n'importe quel span dans le graphique de flammes pour afficher ses détails.
+3. Sélectionnez un span dans le graphique en flammes pour afficher ses détails.
 4. Cliquez sur l'onglet {{< ui >}}Logs{{< /ui >}}.
 
 Ici, vous pouvez voir tous les logs générés pendant l'exécution de ce span spécifique.
@@ -352,7 +352,7 @@ Ici, vous pouvez voir tous les logs générés pendant l'exécution de ce span s
 2. Recherchez et cliquez sur une entrée de log provenant de votre service instrumenté.
 3. Cliquez sur l'onglet {{< ui >}}Trace{{< /ui >}}.
 
-Ici, vous pouvez voir un graphique de flammes de la trace associée, avec le span qui a généré le log. 
+Ici, vous pouvez voir un graphique en flammes de la trace associée, avec le span qui a généré le log. 
 
 Cliquez sur {{< ui >}}View Trace in APM{{< /ui >}} pour accéder directement à la trace APM complète associée à cet événement de log et voir le contexte de l'ensemble de la requête.
 

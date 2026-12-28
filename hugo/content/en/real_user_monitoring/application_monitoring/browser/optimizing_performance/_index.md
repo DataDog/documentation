@@ -157,15 +157,20 @@ On the **Summary** page, the {{< ui >}}Lighthouse{{< /ui >}} section, under {{< 
 
 The `@synthetics.lighthouse_audited` attribute is set to `true` on each audited view. To find audited views in the [RUM Explorer][17], switch the event type to {{< ui >}}Views{{< /ui >}} and search for `@synthetics.lighthouse_audited:true`. Audited views come from Synthetic tests rather than real-user sessions, so remove any `@session.type:user` filter from the query.
 
-The category scores are available as metrics, so you can graph them on dashboards and alert on regressions with monitors:
+The category scores and lab metrics are available as metrics, so you can graph them on dashboards and alert on regressions with monitors:
 
-- `rum.measure.lighthouse.performance`
-- `rum.measure.lighthouse.accessibility`
-- `rum.measure.lighthouse.best_practices`
-- `rum.measure.lighthouse.seo`
-- `rum.measure.lighthouse.agentic`
+- Category scores:
+  - `rum.measure.lighthouse.performance`
+  - `rum.measure.lighthouse.accessibility`
+  - `rum.measure.lighthouse.best_practices`
+  - `rum.measure.lighthouse.seo`
+  - `rum.measure.lighthouse.agentic`
+- Lab metrics:
+  - `rum.measure.lighthouse.largest_contentful_paint`
+  - `rum.measure.lighthouse.first_contentful_paint`
+  - `rum.measure.lighthouse.total_blocking_time`
 
-The Lighthouse score metrics are tagged with `application.id` and `view.name`.
+The Lighthouse metrics are tagged with `application.id` and `view.name`.
 
 ## Further Reading
 

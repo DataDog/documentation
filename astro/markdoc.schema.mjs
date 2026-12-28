@@ -52,7 +52,7 @@ export default {
     },
     "api-scopes": {
       attributes: {
-        headingLevel: { type: Number, matches: [2, 3, 4, 5, 6] },
+        headingLevel: { type: Number, matches: [2, 3, 4, 5] },
       },
       selfClosing: true,
     },

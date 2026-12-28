@@ -1,0 +1,2 @@
+- Observability Pipelines Worker들은 자원을 공유하지 않는(share-nothing) 아키텍처로 배포됩니다.
+- Datadog은 파이프라인을 배포할 때 {{ .Get "source" }} 소스를 하나의 Worker 노드에서만 사용할 것을 권장합니다. 그렇지 않으면 여러 Worker에서 중복 데이터를 가져올 위험이 있습니다.

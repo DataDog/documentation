@@ -43,6 +43,7 @@ La siguiente tabla muestra los permisos requeridos para cada página de CCM y su
 | Página de recomendaciones de CCM | Requerido para visualizar recomendaciones de costos | N/A |
 | Página de CCM Explorer | Requerido para consultar y visualizar datos de costos | N/A |
 | Página de planes de CCM | Requerido para visualizar presupuestos | `ccm_budget_write`Requerido para crear, editar o eliminar presupuestos |
+| Programas de compromiso de CCM - Alerts              | Necesario para ver la configuración de alertas de compromiso       | `cloud_cost_management_write` y `monitors_write` necesarios para crear, editar, probar o eliminar alertas de compromiso |
 | Página de configuración de CCM - Costos personalizados | Requerido para visualizar la configuración de costos personalizados | Requerido para cargar costos personalizados |
 | Página de configuración de CCM - Tag Pipelines | Requerido para visualizar Tag Pipelines | Requerido para crear Tag Pipelines |
 | Página de configuración de CCM - SaaS Integrations | Requerido para visualizar SaaS integration settings | Requerido para habilitar SaaS Integrations para CCM |

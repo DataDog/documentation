@@ -6,10 +6,10 @@ aliases:
   - /tests/flaky_test_management/auto_test_retries
   - /tests/flaky_tests/auto_test_retries/
 further_reading:
-  - link: "/tests"
+  - link: "/cicd/test_optimization/"
     tag: "Documentation"
     text: "Learn about Test Optimization"
-  - link: "/tests/flaky_test_management"
+  - link: "/cicd/features/flaky_tests/"
     tag: "Documentation"
     text: "Learn about Flaky Test Management"
 ---
@@ -47,8 +47,8 @@ This behavior can be fine-tuned with the following environment variables:
 * `DD_CIVISIBILITY_FLAKY_RETRY_COUNT` - can be set to any non-negative number to change the maximum number of retries per test case.
 
 [1]: https://app.datadoghq.com/ci/settings/ci-cd/repositories
-[2]: /tests/flaky_test_management/
-[3]: /tests/setup/java/#compatibility
+[2]: /cicd/features/flaky_tests/
+[3]: /cicd/test_optimization/setup/java/#compatibility
 {{% /tab %}}
 
 {{% tab "JavaScript" %}}
@@ -212,8 +212,23 @@ This behavior can be fine-tuned with the following environment variables:
 * `DD_CIVISIBILITY_FLAKY_RETRY_COUNT` - a non-negative number to change the maximum number of retries per test case (default: 5).
 * `DD_CIVISIBILITY_TOTAL_FLAKY_RETRY_COUNT` - a non-negative number to set the maximum total number of failed tests to retry (default: 1000)
 
+### Dynamic Auto Test Retries
+
+`dd-sdk-swift-testing >= 2.7.9`
+
+By default, Auto Test Retries applies the same retry limit to every failing test. Dynamic Auto Test Retries (Dynamic ATR) bases the number of retries on how long the failing test takes to run. Faster tests receive more retries and slower tests receive fewer.
+
+By default, the retry budgets come from the duration-based timetable that Datadog provides for [Early Flake Detection][2], so the duration buckets and their retry counts are defined by Datadog. Tests that take longer than the last bucket of the timetable are not retried. If no timetable is available and `DD_CIVISIBILITY_DYNAMIC_ATR_BUCKETS` is not set, the flat `DD_CIVISIBILITY_FLAKY_RETRY_COUNT` limit is used.
+
+To enable Dynamic Auto Test Retries, set the following environment variables:
+
+* `DD_CIVISIBILITY_DYNAMIC_ATR_ENABLED` - set to `true` to base the number of retries on the test duration instead of the flat `DD_CIVISIBILITY_FLAKY_RETRY_COUNT` limit (default: `false`). Auto Test Retries must be enabled in [{{< ui >}}CI/CD Optimization settings{{< /ui >}}][1], and `DD_CIVISIBILITY_FLAKY_RETRY_ENABLED` must not be set to `false`.
+* `DD_CIVISIBILITY_DYNAMIC_ATR_BUCKETS` - five comma-separated integers between `1` and `20` that replace the timetable from Datadog. The values are the retry budgets for test runs that take less than 5 seconds, less than 10 seconds, less than 30 seconds, less than 5 minutes, and 5 minutes or more (for example, `10,4,1,1,1`). If this variable is unset or empty, the timetable from Datadog is used. If `DD_CIVISIBILITY_DYNAMIC_ATR_BUCKETS` contains an invalid value, the library ignores it, logs a warning, and uses the timetable from Datadog.
+
+**Note**: The session-level limit `DD_CIVISIBILITY_TOTAL_FLAKY_RETRY_COUNT` still applies when Dynamic ATR is enabled.
 
 [1]: https://app.datadoghq.com/ci/settings/ci-cd/repositories
+[2]: /cicd/features/early_flake_detection/
 {{% /tab %}}
 
 {{< /tabs >}}
@@ -262,13 +277,13 @@ Use a code annotation to exclude individual tests from Auto Test Retries, Early 
 
 {{< partial name="whats-next/whats-next.html" >}}
 
-[1]: /tests/setup/
-[2]: /tests/explorer/
-[3]: /tests/flaky_test_management/early_flake_detection
+[1]: /cicd/test_optimization/setup/
+[2]: /cicd/features/legacy/test_explorer/
+[3]: /cicd/features/early_flake_detection/
 [4]: https://app.datadoghq.com/ci/settings/ci-cd/repositories
 [5]: /logs/log_configuration/indexes/#exclusion-filters
 [6]: /logs/log_configuration/indexes/#add-indexes
 [7]: https://www.npmjs.com/package/jest-image-snapshot
 [8]: https://github.com/americanexpress/jest-image-snapshot?tab=readme-ov-file#jestretrytimes
 [9]: /account_management/billing/ci_visibility/#test-spans-generated-by-test-optimization-features
-[10]: /tests/flaky_management/code_annotations/
+[10]: /cicd/features/flaky_management/code_annotations/

@@ -10,12 +10,16 @@ further_reading:
 - link: /agent/guide/upgrade/
   tag: ガイド
   text: Datadog Agent のアップグレード
-private: true
-title: インフラストラクチャーモード
+- link: https://www.datadoghq.com/blog/infrastructure-monitoring-basic/
+  tag: ブログ
+  text: Infrastructure Basic によるワークロードのニーズに合わせた監視の深さの調整
+title: Agent インフラストラクチャーモードの構成
 ---
-## 概要{#overview}
+## 概要 {#overview}
 
 インフラストラクチャーモードによって、Datadog Agent がホスト上で有効にするインフラストラクチャー監視機能が決まります。これらのモードを使用して、Agent の動作をホストの役割に合わせます。完全な Infrastructure Monitoring、基本的なシステムリソースメトリクス、Infrastructure Monitoring なし、または End User Device Monitoring から選択できます。
+
+インフラストラクチャーモードの選択によって Agent の動作が決定されますが、組織が製品に登録されたり、サブスクリプションが変更されたりすることはありません。End User Device Monitoring の機能とアクセス要件については、「[End User Device Monitoring][32]」を参照してください。
 
 ## 利用可能なモード {#available-modes}
 
@@ -62,13 +66,15 @@ Agent は 4 つのインフラストラクチャーモードをサポートし�
   - [Windows Kernel Memory][10]
   - [Windows Performance Counters][11] (7.80+)
   - [Windows Registry][12] (7.80+)
-  - [Windows Services][13] (7.78+)
+  - [Windows サービス][13] (7.78+)
   - [WMI Check][14] (7.80+)
   - `custom_` というプレフィックスが付いた [カスタムチェック][15]
 
+Basic モードで vSphere、Proxmox、または Nutanix を介してホストを監視するには、「[仮想化インテグレーションの Basic モードを構成する](#configure-basic-mode-for-virtualization-integrations)」を参照してください。
+
 ### End User Device {#end-user-device}
 
-<div class="alert alert-info">End User Device モードはプレビュー版です。構成手順とアクセスのリクエストについては、<a href="/infrastructure/end_user_device_monitoring/">End User Device Monitoring</a> を参照してください。</div>
+<div class="alert alert-info">End User Device モードはプレビュー版です。製品の機能とアクセスのリクエストについては、「<a href="/infrastructure/end_user_device_monitoring/">End User Device Monitoring</a>」を参照してください。</div>
 
 `end_user_device`
 : **最小 Agent バージョン**: 7.76.2<br>
@@ -80,7 +86,7 @@ Agent は 4 つのインフラストラクチャーモードをサポートし�
   - Windows Crash Detection
   - Network Path Monitoring
 
-: 詳細な説明については、[主な機能][18] を参照してください。
+: 詳細な説明については、[主な機能][18] を参照してください。デバイス固有の要件とインストール手順については、「[End User Device Monitoring を設定する][33]」を参照してください。
 
 ### なし {#none}
 
@@ -91,6 +97,8 @@ Agent は 4 つのインフラストラクチャーモードをサポートし�
 : `none` モードのホストは、Agent が引き続き Datadog にメタデータを送信するため、[Fleet Automation][22] の {{< ui >}}View Agents{{< /ui >}} タブに表示されます。ただし、これらのホストは、インフラストラクチャーメトリクスに依存するインフラストラクチャーダッシュボードやクエリには表示されません。
 
 ## Agent インフラストラクチャーモードの構成 {#configure-agent-infrastructure-mode}
+
+監視する各ホストで Agent のインフラストラクチャーモードを設定します。
 
 ### 新規ホスト{#new-hosts}
 
@@ -111,7 +119,7 @@ bash -c "$(curl -L https://install.datadoghq.com/scripts/install_script_agent7.s
 次のコマンドで、`<API_KEY>` を組織の [Datadog API キー](https://app.datadoghq.com/organization-settings/api-keys)に、`<DD_SITE>` を **{{< region-param key="dd_site" >}}** に、`<MODE>` を `full`、`basic`、`end_user_device`、または `none` に置き換えます。
 
 ```powershell
-$p = Start-Process -Wait -PassThru msiexec -ArgumentList '/qn /i "https://windows-agent.datadoghq.com/datadog-agent-7-latest.amd64.msi" /log C:\Windows\SystemTemp\install-datadog.log APIKEY="<API_KEY>" SITE="<DD_SITE>" DD_INFRASTRUCTRURE_MODE="<MODE>"'
+$p = Start-Process -Wait -PassThru msiexec -ArgumentList '/qn /i "https://windows-agent.datadoghq.com/datadog-agent-7-latest.amd64.msi" /log C:\Windows\SystemTemp\install-datadog.log APIKEY="<API_KEY>" SITE="<DD_SITE>" DD_INFRASTRUCTURE_MODE="<MODE>"'
 if ($p.ExitCode -ne 0) {
   Write-Host "msiexec failed with exit code $($p.ExitCode) please check the logs at C:\Windows\SystemTemp\install-datadog.log" -ForegroundColor Red
 }
@@ -132,16 +140,63 @@ infrastructure_mode: <MODE>
 
 2. [Datadog Agent を再起動][24] します。
 
+## 仮想化インテグレーションの Basic モードを構成する {#configure-basic-mode-for-virtualization-integrations}
+
+仮想化インテグレーションインスタンスで `infrastructure_mode: basic` を設定すると、Datadog Agent が実行されていない VM を含め、検出されたホストと VM が Basic として報告されます。この設定は、インテグレーションを実行しているホスト上の `datadog.yaml` で構成されたモードとは別個のものです。Basic モードの Agent は仮想化インテグレーションを実行できないため、そのホストの Agent は Full モードを使用する必要があります。
+
+監視対象の VM で Datadog Agent が Full または Basic モードで実行されている場合、インテグレーションのモードよりも Agent のモードが優先されます。その Agent が Basic モードを使用するように構成します。次の表に、監視対象 VM の有効なモードを示します。
+
+| 監視対象 VM 上の Agent | VM の有効なモード |
+|---|---|
+| Agent なし、または None モードの Agent | インテグレーションのモード |
+| Basic モードの Agent | Basic |
+| Full モードの Agent | Full |
+
+以下の例は、既存のインテグレーション設定で追加または更新するフィールドを示しています。インテグレーションのセットアップ手順にある認証設定およびその他の必要なオプションはそのままにします。設定を更新したら、インテグレーションを実行している [Agent を再起動][24]します。
+
+### vSphere {#vsphere}
+
+vSphere インテグレーションを実行しているホストでは、Agent バージョン 7.74.0 以降を使用します。[vSphere インテグレーションのセットアップ手順][29]に従い、関連するインスタンスで `infrastructure_mode` を `basic` に設定します。
+
+```yaml
+instances:
+  - host: <VCENTER_HOSTNAME>
+    infrastructure_mode: basic
+    # Retain the other required settings for this instance.
+```
+
+### Proxmox {#proxmox}
+
+Proxmox インテグレーションを実行しているホストでは、Agent バージョン 7.82.0 以降を使用します。[Proxmox インテグレーションのセットアップ手順][30]に従い、関連するインスタンスで `infrastructure_mode` を `basic` に設定します。
+
+```yaml
+instances:
+  - proxmox_server: <PROXMOX_API_ENDPOINT>
+    infrastructure_mode: basic
+    # Retain the other required settings for this instance.
+```
+
+### Nutanix {#nutanix}
+
+Nutanix インテグレーションを実行しているホストでは、Agent バージョン 7.83.0 以降を使用します。[Nutanix インテグレーションのセットアップ手順][31]に従い、関連するインスタンスで `infrastructure_mode` を `basic` に設定します。
+
+```yaml
+instances:
+  - pc_ip: <PRISM_CENTRAL_HOSTNAME>
+    infrastructure_mode: basic
+    # Retain the other required settings for this instance.
+```
+
 ## インフラストラクチャーモードの確認 {#verify-infrastructure-mode}
 
 ホストに設定されているインフラストラクチャーモードを確認するには、次の手順を実行します。
 
-1. [Fleet Automation][22] に移動し、{{< ui >}}View Agents{{< /ui >}} (エージェントの表示) タブをクリックします。
+1. [Fleet Automation][22] に移動し、[{{< ui >}}View Agents{{< /ui >}}] (エージェントの表示) タブを選択します。
 1. {{< ui >}}Group by{{< /ui >}} (グループ化) ドロップダウンから {{< ui >}}Infrastructure Mode{{< /ui >}} (インフラストラクチャーモード) を選択します。
 1. モードグループをクリックして展開し、含まれているホストを確認します。
 1. 必要に応じて、検索バーを使用して特定のホスト名 (例: `hostname:worker1`) に絞り込みます。
 
-{{< img src="agent/configuration/fa_group_by_infra_mode-1.png" alt="[Group by] ドロップダウンで [Infrastructure Mode] を選択し、311 台のホストを含む [Full] グループを展開した Fleet Automation の [View Agents] ページ。[Hostname] (ホスト名)、[Agent]、[OTEL]、[Integrations] (インテグレーション)、[Services] (サービス)、[Remote Configuration Status] (リモート構成ステータス) の各列が表示されています。" style="width:90%" >}}
+{{< img src="agent/configuration/fa_group_by_infra_mode-1.png" alt="[Group by] ドロップダウンで [Infrastructure Mode] を選択し、311 台のホストを含む [Full] (フル) グループを展開した Fleet Automation の [View Agents] ページ。[Hostname] (ホスト名)、[Agent]、[OTEL]、[Integrations] (インテグレーション)、[Services] (サービス)、[Remote Configuration Status] (リモート構成ステータス) の各列が表示されています。" style="width:90%" >}}
 
 ## 参考資料{#further-reading}
 
@@ -175,3 +230,8 @@ infrastructure_mode: <MODE>
 [26]: /ja/integrations/cisco-sdwan/
 [27]: /ja/integrations/versa/
 [28]: /ja/integrations/snmp/
+[29]: /ja/integrations/vsphere/#setup
+[30]: /ja/integrations/proxmox/#setup
+[31]: /ja/integrations/nutanix/#setup
+[32]: /ja/infrastructure/end_user_device_monitoring/
+[33]: /ja/infrastructure/end_user_device_monitoring/setup/

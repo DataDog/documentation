@@ -11,7 +11,6 @@ further_reading:
   - link: "https://www.datadoghq.com/blog/end-to-end-network-operations-with-bits/"
     tag: "Blog"
     text: "Resolve network issues from L7 to L1 with Datadog"
-site_support_id: network_config_management
 ---
 
 ## Overview
@@ -142,11 +141,19 @@ The comparison view shows both configurations side by side with inline diffs tha
 
 ### Roll back to a previous configuration
 
+{{< site-region region="gov,gov2" >}}
+<div class="alert alert-danger">Configuration rollback is not supported for your selected <a href="/getting_started/site">Datadog site</a> ({{< region-param key="dd_site_name" >}})</div>
+{{< /site-region >}}
+
 If a configuration change causes an issue, you can restore a device to a previous configuration directly from Datadog. Rollbacks use a Private Action Runner to restore the selected configuration to the device.
 
 See [Network Configuration Management Rollbacks][8] for setup and usage instructions.
 
 ## AI summaries
+
+{{< site-region region="gov,gov2" >}}
+<div class="alert alert-danger">AI summaries are not supported for your selected <a href="/getting_started/site">Datadog site</a> ({{< region-param key="dd_site_name" >}})</div>
+{{< /site-region >}}
 
 Network Configuration Management includes an AI-powered summary panel that translates configuration changes into natural language explanations.
 

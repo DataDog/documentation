@@ -28,7 +28,7 @@ Le Trace Explorer affiche un indicateur {{< ui >}}Live Search - All ingested dat
 
 {{< img src="tracing/trace_explorer/live_search.png" alt="Indicateur de recherche en direct" style="width:75%;" >}}
 
-Toutes les traces ingérées passent ensuite par :
+Toutes les traces ingérées passent ensuite par :
 - [Filtres de rétention personnalisés][3] que vous pouvez créer pour déterminer quels spans indexer. Une fois indexées via un filtre de rétention personnalisé, les traces sont conservées pendant **15 jours**.
 - Le [filtre de rétention intelligent][4] par défaut qui conserve un ensemble diversifié de traces. Lorsqu'elles sont indexées via le filtre de rétention intelligent, les traces sont conservées pendant **30 jours**.
 
@@ -113,7 +113,7 @@ En plus de visualiser les requêtes qui correspondent à vos recherches sous for
 
 Une requête valide dans la barre de recherche affiche les traces qui correspondent à vos critères de recherche dans **tous les spans**. La syntaxe de recherche est la même dans les vues Live Search que dans les autres vues de traces, mais ici, votre requête est comparée à toutes les traces ingérées sur **n'importe quel span** et **n'importe quel tag**, et pas seulement celles indexées.
 
-Vous pouvez choisir d'interroger les [spans d'entrée de service][10], les [spans racines][11], ou tous les spans en modifiant la sélection dans la boîte au-dessus du tableau des traces. Utilisez cette fonctionnalité sur les applications à fort trafic pour réduire le nombre de spans affichés et ne voir que les spans de point d'entrée des services ou le point d'entrée de la trace. La sélection de cette case filtre uniquement les spans affichés dans la liste ; les autres sont toujours visibles dans le graphique en flamme lorsque vous cliquez sur un span pour afficher les détails de la trace.
+Vous pouvez choisir d'interroger les [spans d'entrée de service][10], les [spans racines][11], ou tous les spans en modifiant la sélection dans la boîte au-dessus du tableau des traces. Utilisez cette fonctionnalité sur les applications à fort trafic pour réduire le nombre de spans affichés et ne voir que les spans de point d'entrée des services ou le point d'entrée de la trace. La sélection de cette case filtre uniquement les spans affichés dans la liste ; les autres sont toujours visibles dans le graphique en flammes lorsque vous cliquez sur un span pour afficher les détails de la trace.
 
 Vous pouvez également filtrer sur des attributs qui ne sont pas définis comme des facettes. Par exemple, pour filtrer sur l'attribut `cart.value`, il existe deux options :
 

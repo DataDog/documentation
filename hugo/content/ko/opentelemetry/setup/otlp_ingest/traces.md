@@ -23,7 +23,7 @@ Datadog의 OpenTelemetry 프로토콜(OTLP) 트레이스 수집 API 엔드포인
 
 서버리스 워크로드의 경우 [서버리스를 위한 OTLP 수집][8]을 참조하세요. Cloudflare, Vercel, Heroku와 같은 관리형 플랫폼의 경우 [관리형 플랫폼을 위한 OTLP 수집][9]을 참조하세요.
 
-<div class="alert alert-info">OTLP 트레이스 수집 엔드포인트는 다음을 지원합니다. <code>http/protobuf</code> 및 <code>http/json</code> 인코딩. <code>grpc</code> 지원되지 않습니다.</div>
+<div class="alert alert-info">OTLP 트레이스 수집 엔드포인트는 다음을 지원합니다. <code>http/protobuf</code> and <code>http/json</code> 인코딩. <code>grpc</code> 지원되지 않습니다.</div>
 
 ## 구성 {#configuration}
 
@@ -157,9 +157,11 @@ exporter = OTLPSpanExporter(
 ```
 ## OpenTelemetry Collector {#opentelemetry-collector}
 
+{{< site-region region="gov,gov2" >}}<div class="alert alert-warning">OTLP HTTP 익스포터를 사용하여 자체 관리형 OpenTelemetry Collector에서 트레이스를 전송하는 기능은 다음의 경우 사용할 수 없습니다. {{< region-param key="dd_site_name" >}}대신 사용합니다.</div>{{< /site-region >}}
+
 [권장 OpenTelemetry 컬렉터 설정][10]을 구성하여 이 엔드포인트로 트레이스를 내보내고 샘플링 전에 APM 트레이스 메트릭을 생성하세요.
 
-## 문제 해결 {#troubleshooting}
+## Troubleshooting {#troubleshooting}
 
 ### 오류: 403 Forbidden {#error-403-forbidden}
 

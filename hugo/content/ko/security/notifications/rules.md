@@ -9,7 +9,7 @@ aliases:
 description: 보안 탐지 규칙이 트리거될 때 팀 및 통합에 자동으로 알림이 전송되도록 알림 규칙을 생성하세요.
 further_reading:
 - link: /security/detection_rules/
-  tag: 문서
+  tag: 설명서
   text: 보안 탐지 규칙 살펴보기
 products:
 - icon: siem
@@ -32,6 +32,8 @@ title: 알림 규칙
 
 알림 규칙은 보안 문제에 대해 팀에 알리는 프로세스를 자동화하는 사전 정의된 조건 집합입니다. 알림 규칙을 사용하면 각 탐지 규칙에 대해 수동으로 알림을 설정할 필요가 없습니다. 알림 규칙은 중증도, 규칙 유형, 규칙 태그, 신호 속성 및 신호 태그와 같은 파라미터를 지정하여 광범위한 시나리오를 다루도록 구성할 수 있습니다.
 
+조직은 결과에 대해 최대 1,000개의 알림 규칙을, 신호에 대해 1,000개의 알림 규칙을 가질 수 있습니다.
+
 {{< img src="security/notification-rules-overview-1.png" alt="알림 규칙 개요 페이지" style="width:100%;" >}}
 
 ## 알림 규칙 생성 {#create-notification-rules}
@@ -41,7 +43,7 @@ title: 알림 규칙
 <div class="alert alert-info">규칙을 구성하면 알림 규칙 조건과 일치하는 문제의 미리 보기가 <strong>Preview of Matching Results</strong> 패널에 나타납니다. 이 미리 보기는 알림 규칙이 너무 구체적인지 또는 너무 광범위한지 판단하는 데 도움이 되며, 이에 따라 최적의 범위를 위해 기준을 조정할 수 있습니다.</div>
 
 1. [**Notification Rules**][1] 페이지에서 {{< ui >}}New Notification Rule{{< /ui >}}을 클릭합니다.
-1. 알림 규칙의 **Name**을 입력합니다.
+1. 알림 규칙의 **Name**을 입력합니다. 규칙 이름은 조직 내에서 고유해야 합니다(대소문자 구분 안 함).
 1. 알림 규칙의 소스 유형을 선택합니다.
     - **발견 사항**: 인프라의 잠재적인 보안 결함입니다.
     - **신호**: 인프라에 대해 적극적인 위협을 가하는 의심스러운 활동입니다.
@@ -52,11 +54,13 @@ title: 알림 규칙
    - **Aggregate results over**: 이 옵션을 선택한 후 목록에서 기간을 선택하면 해당 기간 동안 발생한 탐지에 대해 알림을 하나만 받을 수 있습니다.
    - **Trigger immediately for each individual issue meeting the criteria**: 이 옵션을 선택하면 각 탐지에 대해 알림을 하나씩 받을 수 있습니다. <br />**참고**: 이 옵션을 선택하면 많은 수의 알림이 전송될 수 있습니다.
 1. **Destination**에서 라우팅 모드를 선택합니다.
-    - **Manual routing**: {{< ui >}}Add Recipient{{< /ui >}}를 클릭하고 알림을 보낼 수신자를 지정합니다. 개인이나 팀에게 알림을 보내거나, Jira 이슈를 생성하는 등의 작업을 수행할 수 있습니다. 자세한 내용은 [알림 채널][2]을 참조하세요.
+    - **Manual routing**: {{< ui >}}Add Recipient{{< /ui >}}를 클릭하고 알림을 보낼 수신자를 지정합니다. 개인이나 팀 등에 알림을 보낼 수 있습니다. 자세한 내용은 [알림 채널][2]을 참조하세요. 결과에 대한 규칙에서는 인시던트 및 케이스 대상을 지원하지 않고 Jira 및 Linear 대상은 더 이상 사용이 권장되지 않으며, 이를 사용하는 기존 규칙은 계속 작동하지만 새 규칙에서는 사용할 수 없습니다. 결과에 대한 티켓을 자동으로 생성하려면 [티켓 생성 규칙][5]을 사용하세요. 워크플로 대상은 6단계에서 **Trigger immediately for each individual issue meeting the criteria**가 선택된 경우에만 사용할 수 있습니다. 체험판 조직은 이메일 주소 대상을 사용할 수 없습니다.
     - **Dynamic routing**(미리 보기): 발견 사항의 `team` 태그를 기반으로 담당 팀에 알림을 자동으로 라우팅합니다. 동적으로 라우팅할 수 없는 발견 사항에 대해 **Fallback Channel**을 지정합니다. 요구 사항은 [Dynamic routing](#dynamic-routing)을 참조하세요. <br />**참고**: 동적 라우팅은 6단계에서 **Trigger immediately for each individual issue meeting the criteria**가 선택된 경우에만 사용할 수 있습니다.
+   {{% sec-hipaa-limits %}}
 1. 이 규칙에 대한 테스트 알림을 보내려면 {{< ui >}}Test Notifications{{< /ui >}}를 클릭합니다.
   1. 모달에서 테스트하려는 보안 제품을 선택합니다.
-  1. {{< ui >}}Run Test{{< /ui >}}를 클릭합니다.
+  1.  {{< ui >}}Run Test{{< /ui >}}을 클릭합니다.
+  1. 동적 라우팅이 포함된 규칙의 경우 테스트 알림이 대체 채널로 전송됩니다.
 1. {{< ui >}}Save{{< /ui >}}를 클릭합니다.
 
 ## 알림 규칙 관리 {#manage-notification-rules}
@@ -117,3 +121,4 @@ title: 알림 규칙
 [2]: /ko/security/notifications/#notification-channels
 [3]: /ko/account_management/teams/
 [4]: /ko/account_management/teams/#send-notifications-to-a-specific-communication-channel
+[5]: /ko/security/automation_pipelines/create_ticket/

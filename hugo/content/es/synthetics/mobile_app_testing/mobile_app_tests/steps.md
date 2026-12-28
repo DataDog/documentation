@@ -2,211 +2,363 @@
 aliases:
 - /es/mobile_testing/mobile_app_tests/steps
 - /es/mobile_app_testing/mobile_app_tests/steps
-description: Aprende a grabar automáticamente y configurar manualmente los pasos en
-  una grabación de test móvil.
+- /es/synthetics/mobile_app_testing/mobile_app_tests/webview/
+description: Aprenda a grabar automáticamente y a configurar manualmente los pasos
+  en una grabación de prueba móvil.
 further_reading:
-- link: /synthetics/mobile_app_testing/mobile_app_tests/
+- link: /synthetics/mobile_app_testing/
   tag: Documentación
-  text: Más información sobre los tests móviles Synthetic
+  text: Obtenga información sobre las pruebas móviles sintéticas
 - link: /synthetics/mobile_app_testing/mobile_app_tests/advanced_options
   tag: Documentación
-  text: Más información sobre las opciones avanzadas de los tests móviles
-title: Pasos de tests de aplicaciones móviles
+  text: Obtenga información sobre las opciones avanzadas en las pruebas móviles
+title: Pasos de Mobile App Testing
 ---
+## Descripción general {#overview}
 
-## Información general
+Los pasos representan interacciones o aserciones grabadas individualmente que desea ejecutar en su prueba. Para definir un paso, haga clic en {{< ui >}}Start Recording{{< /ui >}} e interactúe con el dispositivo como lo haría normalmente, o cree un paso manualmente haciendo clic en {{< ui >}}Assertion{{< /ui >}} o {{< ui >}}Interaction{{< /ui >}}. 
 
-Los pasos representan las interacciones o aserciones grabadas individualmente que quieres ejecutar en tu test. Para definir un paso, haz clic en **Start Recording** (Iniciar grabación) e interactúa con el dispositivo como lo harías normalmente o crea un paso manualmente haciendo clic en **Assertions** (Aserciones) o **Special Actions** (Acciones especiales). 
+## Iniciar un dispositivo {#launch-a-device}
 
-## Iniciar un dispositivo
+Para comenzar a grabar y agregar pasos, seleccione un dispositivo para iniciar una prueba de aplicación móvil desde el menú desplegable y haga clic en {{< ui >}}Launch Device{{< /ui >}}. 
 
-Para empezar a grabar y añadir pasos, selecciona un dispositivo para iniciar un test de aplicación móvil en el menú desplegable y haz clic en **Launch Device** (Iniciar dispositivo).
+{{< img src="mobile_app_testing/launch_device.png" alt="Seleccione un dispositivo en el cual ejecutar una prueba móvil" style="width:60%" >}}
 
-{{< img src="mobile_app_testing/launch_device.png" alt="Seleccionar un dispositivo para realizar un test móvil en él" style="width:60%" >}}
+Seleccione {{< ui >}}Show only available devices. Available devices load faster{{< /ui >}} para ver los dispositivos con mayor disponibilidad y reducir los tiempos de espera para las pruebas. 
 
-Selecciona **Mostrar sólo los dispositivos disponibles. Los dispositivos disponibles se cargan más rápido** para ver los dispositivos con mayor disponibilidad y reducir el tiempo de espera de los tests.
+### Notifications {#notifications}
 
-### Notificaciones
+Haga clic en el botón verde {{< ui >}}Device Connection Notification{{< /ui >}} en el modal {{< ui >}}Launch a device to start recording{{< /ui >}} para habilitar las notificaciones que le avisarán cuando su dispositivo esté listo y cuando esté por agotarse el tiempo de espera del dispositivo debido a la inactividad.
 
-Haz clic en el botón verde **Device Connection Notification** (Notificación de conexión de dispositivos) en el modal **Iniciar un dispositivo para empezar la grabación** para habilitar notificaciones para cuando tu dispositivo esté listo y cuando esté a punto de pasar a un tiempo de espera por inactividad.
+## Pasos grabados automáticamente {#automatically-recorded-steps}
 
-## Pasos grabados automáticamente
+Después de hacer clic en {{< ui >}}Start Recording{{< /ui >}}, Datadog graba automáticamente todas las interacciones que tenga con su dispositivo y las muestra en la lista de pasos a la izquierda.
 
-Una vez que hagas clic en **Start Recording** (Iniciar grabación), Datadog grabará automáticamente todas las interacciones que tengas con tu dispositivo y las mostrará en la lista de pasos de la izquierda.
+Para detener la grabación, haga clic en {{< ui >}}Stop Recording{{< /ui >}}.
 
-Para detener la grabación, haz clic en **Stop Recording** (Detener grabación).
+### Grabar pasos dentro de webviews {#record-steps-inside-webviews}
 
-## Pasos añadidos manualmente
+Algunas aplicaciones móviles integran contenido web en webviews, como pagos dentro de la aplicación, páginas de inicio de sesión o centros de ayuda. Utilice el modo webview para grabar interacciones y aserciones en elementos dentro de estos webviews, además de los elementos de la interfaz de usuario nativa.
 
-Además de crear pasos automáticamente interactuando directamente con tu dispositivo, puedes crear pasos manualmente (utilizando [aserciones](#assertion) y [acciones especiales](#special-actions)). También puedes actualizar pasos haciendo clic en un paso previamente grabado o [reordenar pasos](#manage-step-order) arrastrándolos hacia arriba y hacia abajo en la lista de pasos.
+En dispositivos con iOS 16.4 y versiones posteriores, el grabador detecta webviews de manera consistente solo si la aplicación establece `isInspectable = true` en sus webviews. Para obtener más información, consulte la documentación de Apple sobre [cómo habilitar la inspección de contenido en sus aplicaciones][14].
 
-### Aserción
+Para grabar pasos en un webview:
 
-Las aserciones te permiten validar el contenido mostrado (o no mostrado) en una sección concreta de tu flujo (flow) de tests.
+1. Comience a grabar una prueba para una aplicación que contenga páginas webview.
+2. Cuando el grabador detecta un webview, aparece un interruptor. Haga clic en {{< ui >}}Webview mode{{< /ui >}}.
+3. Grabe los pasos de la misma manera que lo haría para una prueba de navegador.
+4. Cuando termine de grabar los pasos del webview, haga clic en {{< ui >}}Native mode{{< /ui >}}.
+
+Los pasos grabados en modo webview muestran una etiqueta {{< ui >}}WebView{{< /ui >}} en la lista de pasos.
+
+{{< img src="mobile_app_testing/test_steps/webview.mp4" alt="Grabación de aplicación móvil donde el usuario abre un webview, cambia al modo webview y graba los pasos dentro de él." video=true >}}
+
+## Pasos agregados manualmente {#manually-added-steps}
+
+Además de crear pasos automáticamente interactuando directamente con su dispositivo, puede crear pasos manualmente (usando el [inspector de elementos](#element-inspector), [aserciones](#assertion) e [interacciones](#interaction)). También puede actualizar los pasos haciendo clic en un paso grabado previamente o [reordenar los pasos](#manage-step-order) arrastrándolos hacia arriba o hacia abajo en la lista de pasos.
+
+### Inspector de elementos {#element-inspector}
+
+El Inspector de elementos le permite visualizar la jerarquía de elementos, copiar atributos y seleccionar elementos para generar pasos de interacción usando XML.
+
+Puede usar esta función yendo al grabador de pruebas, iniciando un dispositivo y haciendo clic en el botón {{< ui >}}Element Inspector{{< /ui >}}. Use el Inspector de elementos para:
+
+- **Visualizar el árbol de elementos**: Vea la jerarquía completa de elementos en su aplicación para obtener una descripción general clara y estructurada.
+- **Copiar atributos**: Copie atributos como el nombre del elemento o los valores XPATH directamente desde el inspector.
+- **Seleccionar elementos**: Genere pasos como _tocar_ o _desplazar_ seleccionando el elemento dentro del árbol de elementos. 
+
+{{< img src="mobile_app_testing/element_inspector_3.mp4" alt="Video que muestra el Inspector de elementos en pruebas de aplicaciones móviles" style="width:60%; height:300px;" video="true" >}}
+
+### Aserción {#assertion}
+
+Las aserciones le permiten validar el contenido que se muestra (o no se muestra) dentro de una sección particular del flujo de su prueba.
 
 
-{{< img src="mobile_app_testing/assertions.png" alt="Opciones de aserciones en un test móvil" style="width:60%;" >}}
+{{< img src="mobile_app_testing/assertions.png" alt="Opciones para aserciones en una prueba móvil" style="width:60%;" >}}
 
 
-Para crear un paso, selecciona un tipo de aserción:
+Para crear un paso, seleccione un tipo de aserción:
 
 {{< tabs >}}
-{{% tab "Realizar test de un elemento en la pantalla activa" %}}
+{{% tab "Probar un elemento en la pantalla activa" %}}
 
-#### Comprobar el contenido de un elemento
+#### Probar el contenido de un elemento {#test-an-elements-content}
 
-Crea este paso de aserción para que tu test de aplicación móvil seleccione un elemento de la página y compruebe si contiene un valor específico. 
+Cree este paso de aserción para que su prueba de aplicación móvil seleccione un elemento de página y verifique si contiene un valor específico. 
 
 {{% /tab %}}
-{{% tab "Realizar test del contenido de la pantalla activa" %}}
+{{% tab "Probar el contenido de la pantalla activa" %}}
 
-#### Probar la presencia de un texto concreto en la pantalla activa
+#### Probar que cierto texto esté presente en la pantalla activa {#test-that-some-text-is-present-on-the-active-screen}
 
-Crea este paso de aserción para que el test de tu aplicación móvil confirme que el texto especificado en el campo `Value` está presente en la página actual que se está grabando.
+Cree este paso de aserción para que su prueba de aplicación móvil confirme que el texto que especificó en el campo `Value` está presente en la página actual que se está grabando.
 
-#### Probar la ausencia de un texto concreto en la pantalla activa
+#### Probar que cierto texto no esté presente en la pantalla activa {#test-that-some-text-is-not-present-on-the-active-screen}
 
-Crea este paso de aserción para que el test de tu aplicación móvil confirme que el texto especificado en el campo `Value` **no** está presente en la página actual que se está grabando.
+Cree este paso de aserción para que su prueba de aplicación móvil confirme que el texto que especificó en el campo `Value` **no** está presente en la página actual que se está grabando.
 
 {{% /tab %}}
 {{< /tabs >}}
 
-### Acciones especiales
+### Interacción {#interaction}
 
-Además de grabar automáticamente los pasos basados en las interacciones de tu dispositivo, también puedes crear pasos manualmente haciendo clic en **Special Actions** (Acciones especiales).
+Además de grabar pasos automáticamente según las aserciones de su dispositivo, también puede crear pasos manualmente haciendo clic en {{< ui >}}Interaction{{< /ui >}}. 
 
-{{< img src="mobile_app_testing/test_steps/special_actions_2.png" alt="Choose an action type to add an assertion step" style="width:60%;" >}}
+{{< img src="mobile_app_testing/test_steps/mobile_app_interaction_2.png" alt="Elija un tipo de acción para agregar un paso de interacción" style="width:60%;" >}}
 
-#### Doble toque
+#### Doble toque {#double-tap}
 
-Al interactuar con los elementos mediante un toque doble en tu aplicación móvil se graba un paso.
+Interactuar con elementos con un doble toque en su aplicación móvil registra un paso.
 
-{{< img src="mobile_app_testing/double_tap.mp4" alt="Grabación de un paso de toque doble en un test móvil" video=true >}}
+{{< img src="mobile_app_testing/test_steps/double_tap_2.mp4" alt="Grabación de un paso de doble toque en una prueba móvil" style="width:60%" video=true >}}
 
-#### Extraer variable del elemento
+#### Girar dispositivo {#rotate-device}
 
-Esta acción permite extraer el valor de un elemento y guardarlo como variable.
+Agregue un nombre al paso y seleccione el modo {{< ui >}}Portrait{{< /ui >}} o {{< ui >}}Landscape{{< /ui >}}.
 
-{{< img src="mobile_app_testing/test_steps/extract_variable_from_element.mp4" alt="Grabación de la manera de extraer una variable de un elemento en un test móvil" style="width:60%" video=true >}}
+{{< img src="mobile_app_testing/rotate_device.png" alt="Grabación de un paso de Girar dispositivo en una prueba móvil" style="width:60%" >}}
 
-#### Abrir enlace profundo
+#### Desplazarse {#scroll}
 
-Añade un nombre al paso e introduce un URI de enlace profundo.
+Las pruebas de aplicaciones móviles se desplazan automáticamente a los elementos con los que se necesita interactuar. En la mayoría de los casos, no necesita agregar un paso de desplazamiento manualmente. Use el paso de desplazamiento cuando necesite activar una interacción adicional, como un desplazamiento infinito.
 
-{{< img src="mobile_app_testing/open_deep_link.png" alt="Grabación de un paso de enlace profundo abierto en un test móvil" style="width:60%" >}}
+Especifique la cantidad de píxeles que desea que la prueba de la aplicación móvil se desplace vertical y horizontalmente.
 
-#### Reiniciar la aplicación
+{{< img src="mobile_app_testing/scroll_step.png" alt="Paso de desplazamiento en una grabación de prueba móvil" style="width:60%;" >}}
 
-Esta acción te permite reiniciar tu aplicación.
-Esta acción no reinstala la aplicación, sino que la cierra y la vuelve a iniciar. 
+De forma predeterminada, el paso {{< ui >}}Scroll{{< /ui >}} se desplaza por toda la página. Si necesita desplazarse sobre un elemento específico (por ejemplo, un `<div>` específico), haga clic en {{< ui >}}Starting Element{{< /ui >}} y seleccione un elemento sobre el cual desea que la prueba de la aplicación móvil se desplace.
 
-{{< img src="mobile_app_testing/test_steps/restart_application.mp4" alt="Grabación de la manera de reiniciar tu aplicación" style="width:60%" video=true >}}
+#### Desplazarse al elemento {#scroll-to-element}
 
-#### Rotación del dispositivo
+Esta acción le permite desplazarse a un elemento específico horizontal o verticalmente.
 
-Añade un nombre al paso y selecciona el modo **Retrato** o **Paisaje**.
+{{< img src="mobile_app_testing/test_steps/scroll_to_element_3.mp4" alt="Grabación de un desplazamiento a un elemento en una prueba móvil" style="width:60%" video=true >}}
 
-{{< img src="mobile_app_testing/rotate_device.png" alt="Grabación de un paso de rotación de dispositivo en un test móvil" style="width:60%" >}}
+#### Toque {#tap}
 
-#### Desplazamiento
+Interactuar con elementos mediante un toque en su aplicación móvil registra un paso.
 
-Los tests de aplicaciones móviles se desplazan automáticamente a los elementos con los que es necesario interactuar. En la mayoría de los casos, no es necesario añadir un paso de desplazamiento manualmente. Utiliza el paso de desplazamiento cuando necesites activar una interacción adicional, como un desplazamiento infinito.
+{{< img src="mobile_app_testing/test_steps/tap_2.mp4" alt="Grabación de un paso de toque en una prueba móvil" video=true >}}
 
-Especifica el número de píxeles que quieres que el test de la aplicación móvil se desplace vertical y horizontalmente.
+#### Escribir texto {#type-text}
 
-{{< img src="mobile_app_testing/scroll_step.png" alt="Paso de desplazamiento en la grabación de un test móvil" style="width:60%;" >}}
+Se registra un paso al interactuar con un campo de entrada de texto en su aplicación móvil, agregar un nombre y establecer un valor.
 
-Por defecto, el paso **Desplazamiento** efectúa desplazamientos de toda la página. Si necesitas desplazarte por un elemento concreto (por ejemplo, un `<div>` específico), haz clic en **Starting Element** (Elemento inicial) y selecciona un elemento por el que quieres que se desplace el test de la aplicación móvil.
+{{< img src="mobile_app_testing/test_steps/type_text_2.mp4" alt="Grabación de un paso de Escribir texto en una prueba móvil" video=true >}}
 
-#### Desplazarse hasta el elemento
+Para ver todas las variables disponibles en los pasos agregados manualmente, escriba `{{` en el campo de entrada.
 
-Esta acción te permite desplazarte a un elemento específico horizontal o verticalmente.
+{{< img src="mobile_app_testing/injecting_variable.png" alt="Paso de Escribir texto para usar variables en pruebas móviles" style="width:25%" >}}
 
-{{< img src="mobile_app_testing/test_steps/scroll_to_element_2.mp4" alt="Grabación el desplazamiento hasta un elemento en un test móvil" style="width:60%" video=true >}}
+Para usar una variable en pasos grabados automáticamente, agregue un nombre de paso y especifique el valor de la variable para ingresar el valor de la variable durante la grabación. 
 
-#### Toque
+#### Presionar atrás {#press-back}
 
-Al interactuar con los elementos mediante un toque en tu aplicación móvil se graba un paso.
+Interactuar con el botón {{< ui >}}Back{{< /ui >}} debajo de la aplicación móvil registra un paso. Disponible solo en Android.
 
-{{< img src="mobile_app_testing/tap.mp4" alt="Grabación de un paso de toque en un test móvil" video=true >}}
+{{< img src="mobile_app_testing/test_steps/press_back_2.mp4" alt="Grabación de un paso de Presionar atrás en una prueba móvil" video=true >}}
 
-#### Activar Wi-Fi
+#### Extraer variable del elemento {#extract-variable-from-element}
 
-Esta acción le permite activar o desactivar Wi-Fi dentro de su prueba para Monitor cómo funciona su aplicación con o sin acceso a Internet.
+Esta acción le permite extraer el valor de un elemento y guardarlo como una variable.
 
-{{< img src="mobile_app_testing/test_steps/toggle_wifi.png" alt="Screenshot of the Toggle Wi-Fi special actions step" style="width:60%" >}}
+{{< img src="/mobile_app_testing/test_steps/extract_variable_from_element_2.mp4" alt="Grabación de cómo extraer una variable de un elemento en una prueba móvil" style="width:60%" video=true >}}
 
-#### Escribir texto
+#### Abrir enlace profundo {#open-deep-link}
 
-Al interactuar con un campo de introducción de texto en tu aplicación móvil, añadir un nombre y configurar un valor se graba un paso.
+Agregue un nombre al paso e ingrese un URI de enlace profundo.
 
-{{< img src="mobile_app_testing/type_text.mp4" alt="Grabación de un paso de introducción de texto en un test móvil" video=true >}}
+{{< img src="mobile_app_testing/open_deep_link.png" alt="Grabación de un paso Abrir enlace profundo en una prueba móvil" style="width:60%" >}}
 
-Para ver todas las variables disponibles en los pasos añadidos manualmente, escribe `{{` en el campo de entrada.
+#### Reiniciar aplicación {#restart-application}
 
-{{< img src="mobile_app_testing/injecting_variable.png" alt="Paso de introducción de texto para el uso de variables en un test móvil" style="width:25%" >}}
+Esta acción le permite reiniciar su aplicación.
+Esta acción no reinstala la aplicación, sino que la cierra y luego la inicia de nuevo. 
 
-Para utilizar una variable en pasos grabados automáticamente, añade un nombre de paso y especifica el valor de la variable para introducirlo durante la grabación. 
+{{< img src="mobile_app_testing/test_steps/restart_application_2.mp4" alt="Grabación de cómo reiniciar su aplicación" style="width:60%" video=true >}}
 
-#### Esperar
+#### Esperar {#wait}
 
-Si sabes que una página o un elemento de página tarda más de 60 segundos en cargarse, puedes añadir un paso de espera con un valor máximo de 300 segundos.
+Si sabe que una página o un elemento de página tarda más de 60 segundos en cargarse, puede agregar un paso de espera con un valor máximo de 300 segundos.
 
-{{< img src="mobile_app_testing/wait_step.png" alt="Grabación de un paso de espera en un test móvil" style="width:60%;" >}}
+{{< img src="mobile_app_testing/wait_step.png" alt="Grabación de un paso Esperar en una prueba móvil" style="width:60%;" >}}
 
-Por defecto, los tests de aplicaciones móviles esperan a que una página esté completamente cargada antes de realizar un paso o el paso siguiente con un tiempo de espera de 60 segundos. Este tiempo adicional se añade sistemáticamente a **cada ejecución** de la grabación de tu test de aplicación móvil.
+De forma predeterminada, las pruebas de aplicaciones móviles esperan a que una página se cargue por completo antes de realizar un paso o el siguiente paso con un tiempo de espera de 60 segundos. Este tiempo adicional se agrega sistemáticamente a **cada ejecución** de la grabación de su prueba de aplicación móvil.
 
-#### Volver atrás
+#### Alternar Wi-Fi {#toggle-wi-fi}
 
-Al interactuar con el botón **Atrás** debajo de la aplicación móvil se graba un paso.
+Esta acción le permite habilitar o deshabilitar el Wi-Fi dentro de su prueba para monitorear cómo funciona su aplicación con o sin acceso a internet.
 
-{{< img src="mobile_app_testing/press_back.mp4" alt="Grabación de un paso volver atrás en un test móvil" video=true >}}
+{{< img src="mobile_app_testing/test_steps/toggle_wifi.png" alt="Paso de interacción para alternar Wi-Fi" style="width:60%" >}}
+
+#### Solicitudes HTTP {#http-requests}
+
+Puede ejecutar solicitudes HTTP, agregar [aserciones](#add-assertions) y [extraer variables](#extract-a-variable-from-the-response) como parte de sus pruebas de aplicaciones móviles. Si está utilizando [redes restrictivas][8], asegúrese de agregar los rangos de direcciones IP requeridos a su lista de direcciones permitidas para que los pasos HTTP puedan ejecutarse en sus pruebas móviles de Synthetic Monitoring.
+
+**Nota**: Puede copiar un paso HTTP de una prueba móvil de Synthetic Monitoring y reutilizarlo en una prueba de navegador de Synthetic Monitoring. Sin embargo, no se admite la copia de pasos de una prueba de navegador a una prueba móvil.
+
+{{< img src="mobile_app_testing/test_steps/http_interaction.png" alt="Interacciones de prueba de aplicaciones móviles Ejecutar prueba HTTP" style="width:70%;" >}}
+
+Para definir su solicitud HTTP:
+
+1. Ingrese la URL que desea probar.
+2. Opcionalmente, especifique {{< ui >}}Advanced Options{{< /ui >}}:
+   
+   {{< tabs >}}
+
+   {{% tab "Opciones de solicitud" %}}
+
+   * {{< ui >}}Follow redirects{{< /ui >}}: Seleccione esta opción para que su prueba HTTP siga hasta diez redirecciones al realizar la solicitud.
+   * {{< ui >}}Ignore server certificate error{{< /ui >}}: Seleccione esta opción para que su prueba HTTP continúe con la conexión incluso si hay errores al validar el certificado SSL.
+   * {{< ui >}}Request headers{{< /ui >}}: Defina los encabezados que se agregarán a su solicitud HTTP. También puede anular los encabezados predeterminados (por ejemplo, el encabezado `user-agent`).
+   * {{< ui >}}Cookies{{< /ui >}}: Defina las cookies que se agregarán a su solicitud HTTP. Establezca varias cookies utilizando el formato `<COOKIE_NAME1>=<COOKIE_VALUE1>; <COOKIE_NAME2>=<COOKIE_VALUE2>`.
+
+   {{% /tab %}}
+
+   {{% tab "Autenticación" %}}
+
+   * {{< ui >}}Client certificate{{< /ui >}}: Autentíquese mediante mTLS cargando su certificado de cliente y la clave privada asociada.
+   * {{< ui >}}HTTP Basic Auth{{< /ui >}}: Agregue credenciales de autenticación básica HTTP.
+   * {{< ui >}}Digest Auth{{< /ui >}}: Agregue credenciales de autenticación Digest. 
+   * {{< ui >}}AWS Signature{{< /ui >}}: Agregue AWS Access Key ID y Secret Access Key.
+   * {{< ui >}}NTLM{{< /ui >}}: Agregue credenciales de autenticación NTLM. Admite tanto NTLMv2 como NTLMv1.
+   * {{< ui >}}OAuth 2.0{{< /ui >}}: Seleccione un Grant Type ({{< ui >}}Client credentials{{< /ui >}} o {{< ui >}}Resource owner password{{< /ui >}}).
+
+   {{% /tab %}}
+
+   {{% tab "Parámetros de consulta" %}}
+
+   * {{< ui >}}Encode parameters{{< /ui >}}: Agregue el nombre y el valor de los parámetros de consulta que requieren codificación. 
+
+   {{% /tab %}}
+
+   {{% tab "Cuerpo de la solicitud" %}}
+
+   * {{< ui >}}Body type{{< /ui >}}: Seleccione el tipo de cuerpo de la solicitud (`text/plain`, `application/json`, `text/xml`, `text/html`, `application/x-www-form-urlencoded`, `GraphQL` o `None`) que desea agregar a su solicitud HTTP.
+   * {{< ui >}}Request body{{< /ui >}}: Agregue el contenido del cuerpo de su solicitud HTTP. El cuerpo de la solicitud está limitado a un tamaño máximo de 50 KB.
+
+   {{% /tab %}}
+
+   {{% tab "Proxy" %}}
+
+   * {{< ui >}}Proxy URL{{< /ui >}}: Especifique la URL del proxy a través del cual debe pasar la solicitud HTTP (`http://<YOUR_USER>:<YOUR_PWD>@<YOUR_IP>:<YOUR_PORT>`).
+   * {{< ui >}}Proxy Header{{< /ui >}}: Agregue encabezados para incluir en la solicitud HTTP al proxy.
+
+   {{% /tab %}}
+  
+   {{% tab "Privacidad" %}}
+
+   * {{< ui >}}Do not save response body{{< /ui >}}: Seleccione esta opción para evitar que el cuerpo de la respuesta se guarde durante la ejecución. Esto ayuda a garantizar que no se muestren datos confidenciales en los resultados de sus pruebas, pero puede dificultar la resolución de problemas de fallas. Para obtener recomendaciones de Security completas, consulte [Synthetic Monitoring Data Security][1].
+
+[1]: /es/data_security/synthetics
+   {{% /tab %}}
+
+   {{< /tabs >}}
+   </br>
+3. Haga clic en {{< ui >}}Send{{< /ui >}} para probar la configuración de la solicitud. Aparece una vista previa de la respuesta.
+
+{{< img src="mobile_app_testing/test_steps/http_mobile_request.png" alt="Realizar solicitud HTTP" style="width:80%;" >}}
+
+##### Agregar aserciones {#add-assertions}
+
+Las aserciones definen cuál es el resultado esperado de una prueba. Después de hacer clic en {{< ui >}}Send{{< /ui >}}, se agregan aserciones básicas sobre `status code`, `response time` y `header` `content-type` según la respuesta de la prueba. Las aserciones son opcionales para los pasos HTTP en las pruebas de aplicaciones móviles.
+
+| Tipo            | Operador                                                                                                               | Tipo de valor                                               |
+|-----------------|------------------------------------------------------------------------------------------------------------------------|----------------------------------------------------------|
+| `body`          | `contains`, `does not contain`, `is`, `is not`, <br> `matches`, `does not match`, <br> [`jsonpath`][11], [`xpath`][12] | _Cadena_ <br> _[Regex][13]_ <br> _Cadena_, _[Regex][13]_ |
+| `header`        | `contains`, `does not contain`, `is`, `is not`, <br> `matches`, `does not match`                                       | _Cadena_ <br> _[Regex][13]_                              |
+| `response time` | `is less than`                                                                                                         | _Entero (ms)_                                           |
+| `status code`   | `is`, `is not`                                                                                                         | _Entero_                                                |
+
+Las solicitudes HTTP pueden descomprimir cuerpos con los siguientes encabezados `content-encoding`: `br`, `deflate`, `gzip` y `identity`.
+
+- Si una prueba no contiene una aserción sobre el cuerpo de la respuesta, se descarta la carga útil del cuerpo y se devuelve el tiempo de respuesta correspondiente a la solicitud dentro del límite de tiempo de espera establecido por el Synthetics Worker.
+
+- Si una prueba contiene una aserción en el cuerpo de la respuesta y se alcanza el límite de tiempo de espera, aparece un error `Assertions on the body/response cannot be run beyond this limit`.
+
+{{< img src="synthetics/browser_tests/assertions.png" alt="Defina aserciones para que su prueba de navegador tenga éxito o falle" style="width:80%;" >}}
+
+Puede crear hasta 20 aserciones por paso haciendo clic en {{< ui >}}New Assertion{{< /ui >}} o haciendo clic directamente en la vista previa de la respuesta.
+
+##### Extraer una variable de la respuesta {#extract-a-variable-from-the-response}
+
+Opcionalmente, extraiga una variable de la respuesta de su solicitud HTTP mediante el parseo de sus encabezados o del cuerpo de la respuesta. El valor de la variable se actualiza cada vez que se ejecuta el paso de solicitud HTTP. Una vez creada, esta variable puede utilizarse en los [pasos siguientes](#use-variables) de su prueba de navegador.
+
+Para comenzar el parseo de una variable, haga clic en {{< ui >}}Extract a variable from response content{{< /ui >}}:
+
+1. Ingrese un **Variable Name**. El nombre de su variable solo puede usar letras mayúsculas, números y guiones bajos, y debe tener al menos tres caracteres.
+2. Decida si desea extraer su variable de los encabezados de respuesta o del cuerpo de respuesta.
+
+   * Extraiga el valor del **encabezado de respuesta**: utilice el encabezado de respuesta completo de su solicitud HTTP como valor de la variable o analícelo con [`regex`][13].
+   * Extraiga el valor del **cuerpo de respuesta**: utilice el cuerpo de respuesta completo de su solicitud HTTP como valor de la variable o analícelo con [`regex`][13], [`JSONPath`][11] o [`XPath`][12].
+
+{{< img src="synthetics/browser_tests/extracted_variable.png" alt="Variable extraída de la respuesta" style="width:80%;" >}}
 
 </br>
 
-Para obtener más información sobre configuraciones adicionales en pasos de tests, consulta [Opciones avanzadas para pasos de test de aplicaciones móviles][4].
+Para obtener más información sobre la configuración adicional en los pasos de prueba, consulte [Opciones avanzadas para pasos de prueba de aplicaciones móviles][4].
 
-### Subtests
+### Subpruebas {#subtests}
 
-Puedes ejecutar tests de aplicaciones móviles dentro de otros tests de aplicaciones móviles para reutilizar los flujos de trabajo existentes hasta dos niveles de anidamiento.
+Puede ejecutar pruebas de aplicaciones móviles dentro de otras pruebas de aplicaciones móviles para reutilizar flujos de trabajo existentes hasta dos niveles de anidamiento.
 
-Para utilizar un test de aplicación móvil existente como subtest, haz clic en **Subtest**, selecciona un test de aplicación móvil en el menú desplegable y haz clic en **Add Subtest** (Agregar subtest).
+Para usar una prueba de aplicación móvil existente como subprueba, haga clic en {{< ui >}}Subtest{{< /ui >}}, seleccione una prueba de aplicación móvil del menú desplegable y haga clic en {{< ui >}}Add Subtest{{< /ui >}}.
 
-{{< img src="mobile_app_testing/example_subtest.png" alt="Seleccionar un test móvil para agregar como subtest" style="width:60%" >}}
+{{< img src="mobile_app_testing/example_subtest.png" alt="Seleccione una prueba móvil para agregar como subprueba" style="width:60%" >}}
 
-Para anular las variables de los subtests en los tests padre, asegúrate de que las variables creadas en el nivel del test padre tienen los mismos nombres que las variables presentes en el subtest. Una variable siempre utiliza el valor que se le asignó en primer lugar.
+Para anular variables de subpruebas en pruebas principales, asegúrese de que las variables creadas al nivel de la prueba principal tengan los mismos nombres que las variables presentes en la subprueba. Una variable siempre utiliza el valor que se le asignó primero. 
 
-Para más información sobre opciones avanzadas para subtests, consulta [Opciones avanzadas para pasos de test de navegador][5].
+Para obtener más información sobre las opciones avanzadas para subpruebas, consulte [Opciones avanzadas para pasos de prueba de aplicaciones móviles][5].
 
-Si para ti no tiene sentido ejecutar un subtest de forma independiente, puedes detenerlo. El test continúa siendo invocado como parte de tu test principal y no se ejecuta individualmente. Para obtener más información consulta [Reutilización de los recorridos de tests de navegador en tu conjunto de tests][6].
+Si no tiene sentido ejecutar su subprueba de forma independiente, puede pausarla. La prueba se sigue invocando como parte de su prueba principal y no se ejecuta individualmente. Para obtener más información, consulte [Reutilización de recorridos de pruebas de navegador en su conjunto de pruebas][6].
 
-### Variables
-Si tu subtest contiene variables, éstas serán heredadas por el test en el que las importes. 
-Para anular estas variables, crea una variable en el test principal con el mismo nombre que las variables del subtest. 
+#### Vista previa del paso {#step-preview}
 
-## Gestiona el orden de los pasos
+Al agregar subpruebas a sus pruebas móviles, haga clic en el menú desplegable {{< ui >}}steps{{< /ui >}} para mostrar una vista previa de cada paso dentro de la subprueba:
 
-En lugar de reordenar manualmente los nuevos pasos arrastrando y soltando pasos individuales, puedes colocar el cursor en un paso de test en una fase concreta de la grabación e insertar pasos adicionales.
+{{< img src="mobile_app_testing/test_steps/subtest_mobile_preview_steps.png" alt="Agregue una subprueba y seleccione una subprueba existente o extráigala de los pasos" style="width:60%" >}}
 
-1. Pasa el cursor por encima de un paso de test grabado y haz clic en el icono **Set Cursor** (Situar el cursor). Aparecerá una línea azul sobre el paso de test.
-2. Graba [pasos de test] (#automatically-recorded-steps) adicionales, o añade [pasos manualmente] (#manually-added-steps).
-3. Cuando hayas terminado de añadir pasos adicionales sobre tus pasos de test, haz clic en **Clear Cursor** (Borrar el cursor) para salir.
+Después de agregar la subprueba a su prueba móvil, haga clic en la subprueba para ver otra vista previa de cada paso dentro de la subprueba:
 
-{{< img src="mobile_app_testing/recording_cursor_step.mp4" alt="Configurar el cursor en un paso de test para añadir pasos adicionales antes de este paso" video=true >}}
+{{< img src="mobile_app_testing/test_steps/subtest_preview_steps_click.png" alt="Seleccionar una subprueba muestra una vista previa de los pasos" style="width:60%" >}}
 
-## Editar una grabación 
+## Variables {#variables}
 
-Para editar una grabación móvil una vez guardada:
+{{% synthetics-variables %}}
 
-- Ve a [Synthetics > Tests.][7]
-- Haz clic en un test móvil previamente guardado.
-- Haz clic en el icono de engranaje de la esquina superior derecha y, a continuación, en "Edit recording" (Editar grabación).
-- Selecciona uno o varios pasos para eliminarlos o reproducirlos y, a continuación, haz clic en **Save & Quit** (Guardar y salir).
-- Selecciona uno o varios pasos para eliminarlos o reproducirlos y, a continuación, haz clic en **Save & Quit** (Guardar y salir).
+**Nota**: Cuando importa una subprueba a otra prueba, la prueba principal hereda todas las variables definidas en la subprueba.
+Para anular estas variables, cree una variable en su prueba principal con el mismo nombre que las variables dentro de su subprueba. 
 
-{{< img src="mobile_app_testing/test_steps/edit-mobile-recording.png" alt="Edición de una grabación móvil y uso de la función de selección múltiple" width="70%" >}}
+### Usar variables globales {#use-global-variables}
 
-## Referencias adicionales
+Puede usar las [variables globales definidas en {{< ui >}}Settings{{< /ui >}}][4] en el {{< ui >}}Advanced Options{{< /ui >}} de los detalles de su prueba de aplicación móvil, así como en la grabación de su prueba para definir variables locales. Para mostrar una lista de las variables disponibles, escriba `{{` en el campo deseado.
+
+Asegúrese de definir las variables que desea usar en el recorrido del usuario antes de comenzar a grabar.
+
+Puede insertar variables disponibles directamente en los pasos de la prueba mientras graba.
+
+## Administrar el orden de los pasos {#manage-step-order}
+
+En lugar de reordenar manualmente los pasos nuevos arrastrando y soltando pasos individuales, puede colocar un cursor en un paso de prueba en una etapa particular de su grabación e insertar pasos adicionales. 
+
+1. Pase el cursor entre dos pasos de prueba grabados y haga clic en {{< ui >}}Add Steps here{{< /ui >}}. Aparece una línea azul sobre el paso de su prueba. 
+2. Grabe [pasos de prueba](#automatically-recorded-steps) adicionales o agregue [pasos manualmente](#manually-added-steps).
+3. Cuando termine de agregar pasos adicionales sobre el paso de su prueba, haga clic en {{< ui >}}Clear{{< /ui >}} para salir.
+
+{{< img src="mobile_app_testing/test_steps/manage_step_order_2.mp4" alt="Coloque el cursor en un paso de prueba para agregar pasos adicionales antes de este paso" video=true >}}
+
+## Editar una grabación {#edit-a-recording}
+
+Para editar una grabación móvil después de guardarla:
+
+- Vaya a [Synthetic Monitoring > Tests.][7]
+- Haga clic en una prueba móvil guardada anteriormente.
+- Haga clic en el icono de video en el panel izquierdo y, luego, haga clic en "edit recording".
+- Seleccione varios pasos o uno solo para eliminarlos o volver a reproducirlos y, luego, haga clic en {{< ui >}}Save & Quit{{< /ui >}}.
+
+{{< img src="mobile_app_testing/test_steps/edit_recording_2.png" alt="Edición de una grabación móvil y uso de la función de selección múltiple" width="70%" >}}
+
+## Lecturas adicionales {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
@@ -217,3 +369,8 @@ Para editar una grabación móvil una vez guardada:
 [5]: /es/mobile_app_testing/mobile_app_tests/advanced_options#subtests
 [6]: /es/synthetics/guide/reusing-browser-test-journeys/
 [7]: https://app.datadoghq.com/synthetics/tests
+[8]: /es/synthetics/mobile_app_testing/mobile_app_tests/restricted_networks/
+[11]: https://restfulapi.net/json-jsonpath/
+[12]: https://www.w3schools.com/xml/xpath_syntax.asp
+[13]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Regular_Expressions
+[14]: https://developer.apple.com/documentation/safari-developer-tools/enabling-inspecting-content-in-your-apps

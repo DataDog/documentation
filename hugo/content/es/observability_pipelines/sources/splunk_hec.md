@@ -15,7 +15,7 @@ title: Fuente Splunk HTTP Event Collector (HEC)
 Utilice la fuente Splunk HTTP Event Collector (HEC) de Observability Pipelines para recibir registros de su Splunk HEC. Puede optar por almacenar el token HEC como metadatos del evento y:
 
 - Enviar registros desde Observability Pipelines a Splunk HEC con el token original enviado con el evento.
-- Utilice el procesador de tabla de enriquecimiento para agregar un campo de registro de su archivo de búsqueda basado en el token en los metadatos, y luego procese y dirija sus registros según el valor de ese campo.
+- Utilice el procesador de tabla de enriquecimiento para agregar un campo de registro de su archivo de búsqueda basado en el token en los metadatos, y luego procese y dirija sus registros según el valor de ese campo. Consulte [Enrutar registros según tokens HEC](#route-logs-based-on-hec-tokens) para obtener más información.
 
 **Notas**:
 - El Worker reenvía el token HEC almacenado que se recibe al siguiente componente.
@@ -37,13 +37,13 @@ Después de seleccionar la fuente Splunk HEC en el pipeline UI:
 1. Ingrese el identificador para su dirección de Splunk HEC. Si lo deja en blanco, se utiliza el [predeterminado](#secret-defaults).
 1. Solo habilite {{< ui >}}Store HEC token{{< /ui >}} si desea realizar una de las siguientes acciones:
     - Utilice un destino Splunk HEC con la estrategia de token {{< ui >}}From Source{{< /ui >}}.
-    - Utilice un procesador de tabla de enriquecimiento para asignar tokens de Splunk HEC desde un archivo local.
+    - Utilice un [procesador de tabla de enriquecimiento][10] para asignar tokens de Splunk HEC desde un archivo local.
 
 {{% observability_pipelines/secrets_env_var_note %}}
 
 ### Configuración opcional {#optional-settings}
 
-#### Habilitar TLS {#enable-tls}
+#### Habilite TLS {#enable-tls}
 
 {{% observability_pipelines/tls_settings %}}
 
@@ -58,6 +58,16 @@ Para configurar tokens de autenticación, habilite el interruptor {{< ui >}}Conf
 1. Haga clic en {{< ui >}}Manage Tokens{{< /ui >}} y luego en {{< ui >}}Add Token{{< /ui >}}.
 1. Ingrese el identificador para su clave de token.<br>**Nota**: Si está utilizando variables de entorno, la variable de entorno para este token es el identificador que ingresó precedido por `DD_OP_`.
 1. (Opcional) Ingrese un campo y un valor si desea agregar información adicional a los registros autenticados correctamente con este token específico.
+
+## Enrutar registros según tokens HEC {#route-logs-based-on-hec-tokens}
+
+Para filtrar y enrutar registros según el token de Splunk HEC con el que se enviaron:
+
+1. Habilite {{< ui >}}Store HEC token{{< /ui >}} en la fuente de Splunk HEC.
+1. Agregue un [procesador de tabla de enriquecimiento][10] que utilice un archivo de búsqueda local. Habilite {{< ui >}}Use Secret as source attribute{{< /ui >}} y seleccione {{< ui >}}Splunk HEC token{{< /ui >}}.
+1. Filtre o enrute registros según el atributo que agrega el procesador.
+
+Consulte el [ejemplo de Splunk HEC][11] para ver un archivo de búsqueda de muestra y la salida de registros enriquecidos.
 
 ## Valores predeterminados de Secret {#secret-defaults}
 
@@ -115,3 +125,5 @@ Para enviar registros desde la distribución de Splunk del OpenTelemetry Collect
 [7]: /es/api/latest/observability-pipelines/
 [8]: https://registry.terraform.io/providers/datadog/datadog/latest/docs/resources/observability_pipeline
 [9]: /es/observability_pipelines/configuration/live_capture/
+[10]: /es/observability_pipelines/processors/enrichment_table/
+[11]: /es/observability_pipelines/processors/enrichment_table/#splunk-hec-example

@@ -38,7 +38,7 @@ The Datadog OpenTelemetry (DDOT) Collector is Datadog's version of the OpenTelem
 
 {{< img src="/opentelemetry/setup/otel-ddot-collector.png" alt="An OpenTelemetry SDK sends OTLP to the DDOT Collector, which exports to Datadog. A recommended Datadog Agent provides Remote Configuration." style="width:100%;" >}}
 
-- **Use OpenTelemetry tooling**: Deploy the Collector on Kubernetes with the OpenTelemetry Operator or Helm charts.
+- **Use OpenTelemetry tooling**: Deploy the DDOT Collector on Kubernetes with the OpenTelemetry Operator, which Datadog recommends but doesn't require, or with Helm charts.
 - **Configure your pipelines**: Receive telemetry from [DDOT SDKs][67], upstream OpenTelemetry SDKs, and other sources. Process it, and route it to Datadog and to other destinations.
 - **Start with included components**: Use the curated set of [OpenTelemetry](#opentelemetry-collector-components) and [Datadog components](#datadog-components) on this page.
 - **Get troubleshooting support**: Datadog Support troubleshoots Datadog-supported components. For coverage of community and custom components, see [Support levels][57].
@@ -56,7 +56,7 @@ Datadog recommends running the Datadog Agent alongside the Collector for the Dat
     {{< /nextlink >}}
     {{< nextlink href="/opentelemetry/setup/ddot_collector/kubernetes/" >}}
     <h3>Install the DDOT Collector on Kubernetes</h3>
-    Deploy and configure the Collector yourself, with the OpenTelemetry Operator or the Collector Helm chart.
+    Deploy and configure the DDOT Collector yourself, with the OpenTelemetry Operator (recommended) or the OpenTelemetry Collector Helm chart.
     {{< /nextlink >}}
     {{< nextlink href="/opentelemetry/migrate/upstream_to_ddot_collector/" >}}
     <h3>Migrate from the upstream Collector</h3>
@@ -201,7 +201,7 @@ Each DDOT release includes these OpenTelemetry Collector versions:
 
 {{< partial name="whats-next/whats-next.html" >}}
 
-[2]: /opentelemetry/setup/ddot_collector/custom_components
+[2]: /opentelemetry/setup/agent/custom_components
 [11]: https://github.com/DataDog/datadog-agent/blob/{{% version key="ddot_version" %}}/comp/otelcol/collector-contrib/impl/manifest.yaml
 [16]: https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/receiver/filelogreceiver/README.md
 [17]: https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/receiver/fluentforwardreceiver/README.md

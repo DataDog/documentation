@@ -43,6 +43,10 @@ further_reading:
   text: Explorer l'IDP dans Datadog
 title: Internal Developer Portal
 ---
+{{< site-region region="gov,gov2" >}}
+<div class="alert alert-warning">Les Scorecards ne sont pas pris en charge pour le <a href="/getting_started/site">site Datadog</a> sélectionné ({{< region-param key="dd_site_name" >}}).</div>
+{{< /site-region >}}
+
 {{< img src="tracing/internal_developer_portal/scrolling_the_catalog.mp4" alt="Une vidéo qui fait défiler la page du catalogue de l'Internal Developer Portal et clique sur un service pour afficher un graphe de dépendances avec les services parents et enfants représentés." video=true >}}
 
 ## Présentation {#overview}

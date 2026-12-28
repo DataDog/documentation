@@ -1,42 +1,42 @@
 ---
-title: Configuración de la monitorización de bases de datos para Amazon DocumentDB
+title: Configuración de Database Monitoring para Amazon DocumentDB
 ---
+Database Monitoring ofrece información integral sobre sus bases de datos de Amazon DocumentDB (con compatibilidad con MongoDB) al proporcionar acceso a métricas críticas, muestras de operaciones, planes de ejecución y cambios en el estado de replicación. Para aprovechar Database Monitoring para Amazon DocumentDB, asegúrese de que el Datadog Agent esté instalado y configurado para conectarse a sus instancias de Amazon DocumentDB. Esta guía describe los pasos para configurar Database Monitoring para Amazon DocumentDB.
 
-La monitorización de bases de datos ofrece información completa sobre las bases de datos de Amazon DocumentDB (compatible con MongoDB) al brindar acceso a métricas fundamentales, muestras de operaciones, planes de explicación y cambios en el estado de la replicación. Con el fin de aprovechar la monitorización de bases de datos para Amazon DocumentDB, asegúrate de que el Datadog Agent se encuentre instalado y configurado para conectarse a tus instancias de Amazon DocumentDB. En esta guía se describen los pasos a fin de configurar la monitorización de bases de datos para Amazon DocumentDB.
-
-## Antes de empezar
+## Antes de comenzar {#before-you-begin}
 
 Versiones principales de Amazon DocumentDB compatibles
-: 4.0.0, 5.0.0
+: 4.0.0 (solo para Agent 7.84.x o versiones anteriores), 5.0.0<br /><br />
+**Nota**: El Agent 7.85.0 y las versiones posteriores requieren Amazon DocumentDB 5.0.0 o una versión posterior. Para monitorear un clúster 4.0.0, utilice el Agent 7.84.x.
 
-Tipos de clústeres de Amazon DocumentDB compatibles
-: clústeres basados ​​en instancias.<br /><br />
-**Nota**: El clúster elástico de Amazon DocumentDB no es compatible.
+Tipos de clúster de Amazon DocumentDB compatibles
+: Clústeres basados en instancias.<br /><br />
+**Nota**: Amazon DocumentDB Elastic cluster no es compatible.
 
 {{% dbm-documentdb-before-you-begin %}}
 
-## Configuración
+## Configuración {#setup}
 
-A fin de habilitar la monitorización de bases de datos para tu base de datos:
+Para habilitar Database Monitoring para su base de datos:
 
-1. [Concede acceso al Agent a tus instancias de Amazon DocumentDB](#grant-the-agent-access-to-your-amazon-documentdb-instances)
-2. [Instala y configura el Agent](#install-and-configure-the-agent).
-3. [(Opcional) Instala la integración de Amazon DocumentDB](#install-the-amazon-documentdb-integration)
+1. [Otorgue al Agent acceso a sus instancias de Amazon DocumentDB](#grant-the-agent-access-to-your-amazon-documentdb-instances)
+2. [Instale y configure el Agent](#install-and-configure-the-agent)
+3. [(Opcional) Instale la integración de Amazon DocumentDB](#install-the-amazon-documentdb-integration)
 
-### Conceder acceso al Agent a tus instancias de Amazon DocumentDB
+### Otorgue al Agent acceso a sus instancias de Amazon DocumentDB {#grant-the-agent-access-to-your-amazon-documentdb-instances}
 
 El Datadog Agent requiere acceso de solo lectura a la instancia de Amazon DocumentDB para recopilar estadísticas y consultas.
 
-En un shell de Mongo, autentícate en el nodo principal del conjunto de réplicas, crea un usuario de solo lectura para el Datadog Agent en la base de datos `admin` y concede los permisos necesarios:
+En un shell de Mongo, autentíquese en el nodo principal del conjunto de réplicas, cree un usuario de solo lectura para el Datadog Agent en la base de datos `admin` y otorgue los permisos necesarios:
 
 {{< code-block lang="shell" >}}
 
-# Autentícate como usuario administrador.
+# Authenticate as the admin user.
 
 use admin
 db.auth("admin", "<YOUR_AMAZON_DOCUMENTDB_ADMIN_PASSWORD>")
 
-# Crea el usuario para el Datadog Agent.
+# Create the user for the Datadog Agent.
 
 db.createUser({
 "user": "datadog",
@@ -49,7 +49,7 @@ db.createUser({
 })
 {{< /code-block >}}
 
-Concede permisos adicionales al usuario `datadog` en las bases de datos que quieres monitorizar:
+Otorgue permisos adicionales al usuario `datadog` en las bases de datos que desea monitorear:
 
 {{< code-block lang="shell" >}}
 db.grantRolesToUser("datadog", [
@@ -58,7 +58,7 @@ db.grantRolesToUser("datadog", [
 ])
 {{< /code-block >}}
 
-Como alternativa, puedes conceder el rol `readAnyDatabase` al usuario `datadog` en la base de datos `admin` para monitorizar todas las bases de datos:
+Como alternativa, puede otorgar el rol `readAnyDatabase` al usuario `datadog` en la base de datos `admin` para monitorear todas las bases de datos:
 
 {{< code-block lang="shell" >}}
 db.grantRolesToUser("datadog", [
@@ -66,49 +66,49 @@ db.grantRolesToUser("datadog", [
 ])
 {{< /code-block >}}
 
-### Guarda tu contraseña de forma segura
+### Almacene su contraseña de forma segura {#securely-store-your-password}
 
 {{% dbm-secret %}}
 
-### Instalación y configuración del Agent
+### Instale y configure el Agent {#install-and-configure-the-agent}
 
-Para monitorizar tu clúster de Amazon DocumentDB, debes instalar y configurar el Datadog Agent en un host que pueda [acceder de manera remota][1] a tu clúster de Amazon DocumentDB. Este host puede ser un host de Linux, un contenedor de Docker o un pod de Kubernetes.
+Para monitorear su clúster de Amazon DocumentDB, debe instalar y configurar el Datadog Agent en un servidor que pueda [acceder de forma remota][1] a su clúster de Amazon DocumentDB. Este servidor puede ser un servidor Linux, un contenedor Docker o un pod de Kubernetes.
 
-#### Crear el archivo de configuración
+#### Cree el archivo de configuración {#create-the-configuration-file}
 
 {{% dbm-amazon-documentdb-agent-config-replica-set %}}
 
-Si instalaste la [integración de Amazon DocumentDB][3] para enriquecer las instancias
-con la telemetría de la integración de Amazon DocumentDB, añade esta sección a tu configuración:
+Si instaló la [integración de Amazon DocumentDB][3] para enriquecer las instancias
+con telemetría de la integración de Amazon DocumentDB, agregue esta sección a su configuración:
 
 ```yaml
 ## @param aws - mapping - optional
-## Este bloque define la configuración para las instancias de Amazon DocumentDB.
-## Estos valores solo se aplican cuando se configura la opción `dbm: true`.
+## This block defines the configuration for Amazon DocumentDB instances.
+## These values are only applied when `dbm: true` option is set.
 #
 aws:
     ## @param instance_endpoint - string - optional
-    ## Igual a Endpoint.Address de la instancia a la que se conecta el Agent.
-    ## Este valor es opcional si el valor de `host` ya se ha configurado en el endpoint de la instancia.
+    ## Equal to the Endpoint.Address of the instance the Agent is connecting to.
+    ## This value is optional if the value of `host` is already configured to the instance endpoint.
     ##
-    ## Para obtener más información sobre los endpoints de la instancia,
-    ## consulta la documentación de AWS https://docs.aws.amazon.com/documentdb/latest/developerguide/API_Endpoint.html
+    ## For more information on instance endpoints,
+    ## see the AWS docs https://docs.aws.amazon.com/documentdb/latest/developerguide/API_Endpoint.html
     #
     instance_endpoint: <AMAZON_DOCUMENTDB_ENDPOINT>
     ## @param cluster_identifier - string - optional
-    ## Igual al identificador del clúster de la instancia a la que se conecta el Agent.
-    ## Este valor es opcional si el valor de `cluster_name` ya se ha configurado para el identificador del clúster.
+    ## Equal to the cluster identifier of the instance the Agent is connecting to.
+    ## This value is optional if the value of `cluster_name` is already configured to the cluster identifier.
     ##
-    ## Para obtener más información sobre los identificadores del clúster,
-    ## consulta la documentación de AWS https://docs.aws.amazon.com/documentdb/latest/developerguide/API_DBCluster.html
+    ## For more information on cluster identifiers,
+    ## see the AWS docs https://docs.aws.amazon.com/documentdb/latest/developerguide/API_DBCluster.html
     #
     cluster_identifier: <AMAZON_DOCUMENTDB_CLUSTER_IDENTIFIER>
 ```
 
-#### Configurar el Agent
+#### Configure el Agent {#set-up-the-agent}
 
 {{< tabs >}}
-{{% tab "Linux host" %}}
+{{% tab "Servidor Linux" %}}
 {{% dbm-mongodb-agent-setup-linux %}}
 {{% /tab %}}
 {{% tab "Docker" %}}
@@ -119,15 +119,15 @@ aws:
 {{% /tab %}}
 {{< /tabs >}}
 
-### Instalar la integración de Amazon DocumentDB
+### Instale la integración de Amazon DocumentDB {#install-the-amazon-documentdb-integration}
 
-Para recopilar métricas de base de datos más completas de Amazon DocumentDB, instala la [integración de Amazon DocumentDB][3] (opcional).
+Para recopilar métricas de base de datos más completas de Amazon DocumentDB, instale la [integración de Amazon DocumentDB][3] (opcional).
 
-## Datos recopilados
+## Datos recopilados {#data-collected}
 
-### Métricas
+### Métricas {#metrics}
 
-Consulta la [documentación de la integración][2] para obtener una lista completa de las métricas que recopila la integración.
+Consulte la [documentación de la integración][2] para obtener una lista completa de las métricas recopiladas por la integración.
 
 {{% dbm-amazon-documentdb-agent-data-collected %}}
 

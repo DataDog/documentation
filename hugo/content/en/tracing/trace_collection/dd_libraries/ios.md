@@ -25,7 +25,7 @@ Send [traces][1] to Datadog from your iOS applications with [Datadog's `dd-sdk-i
 
 <div class="alert alert-info">Datadog charges for <strong>ingested and indexed</strong> spans sent from your iOS applications, but does not charge for the underlying devices. Read more in the <a href="/account_management/billing/apm_tracing_profiler/">APM billing documentation</a>.</div>
 
-**Note**: The `dd-sdk-ios` library also supports macOS 12 or later, in Preview. On macOS, install it with Swift Package Manager. For details, see [Supported versions][13].
+**Note**: The `dd-sdk-ios` library also supports macOS 12 or later. On macOS, install it with Swift Package Manager. For details, see [Supported versions][13].
 
 ## Setup
 

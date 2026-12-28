@@ -135,3 +135,9 @@ entries:
       - UpdateTeamNotificationRule
       - UpdateTeamPermissionSetting
     title: Use JSONAPIErrorResponse for 429 TooManyRequestsResponse schemas
+  - change_type: modified
+    date: '2026-12-15'
+    link: https://github.com/DataDog/documentation/pull/43027
+    operations:
+      - ListTeamHierarchyMembers
+    title: Promote team hierarchy members endpoint to general availability

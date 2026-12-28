@@ -10,7 +10,7 @@ title: Intégrations automatiques
 
 Grâce aux intégrations automatiques d'AI Guard, vous pouvez protéger les agents basés sur des frameworks d'IA et des bibliothèques clientes pris en charge sans ajouter d'appels d'évaluation AI Guard à votre code. Si votre agent appelle un package pris en charge, vous activez AI Guard via des variables d'environnement et la configuration du SDK Datadog, au lieu d'ajouter manuellement des appels d'évaluation.
 
-Lorsque l'application démarre avec le SDK Datadog chargé, le SDK détecte les packages pris en charge et les instrumente. Le SDK envoie chaque appel de modèle instrumenté et chaque appel d'outil instrumenté à AI Guard pour évaluation.
+Lorsque l'application démarre avec le SDK Datadog chargé, le SDK détecte les packages pris en charge et les instrumente. Le SDK envoie chaque appel instrumenté à un modèle ou à un outil à AI Guard pour évaluation.
 
 ## Frameworks et bibliothèques pris en charge {#supported-frameworks-and-libraries}
 
@@ -63,9 +63,9 @@ AI Guard n'évalue pas les réponses en flux provenant de LangChain ou RubyLLM.
 
 ## Activer les intégrations automatiques {#enable-automatic-integrations}
 
-Activez les intégrations automatiques afin que le SDK Datadog envoie à AI Guard, pour évaluation, chaque appel de modèle et chaque appel d'outil pris en charge effectués par l'agent.
+Activez les intégrations automatiques afin que le SDK Datadog envoie à AI Guard, pour évaluation, chaque appel de modèle et chaque appel d'outil pris en charge émis par l'agent.
 
-**Avant de commencer** : [Vérifiez les prérequis][3], [créez des clés d'API et des clés d'application][4], et installez une [version du SDK Datadog prise en charge](#supported-frameworks-and-libraries) dans l'application.
+**Avant de commencer** : [Vérifiez les prérequis][3], [créez des clés d'API et d'application][4], et installez une [version du SDK Datadog prise en charge](#supported-frameworks-and-libraries) dans l'application.
 
 1. Définissez ces variables d'environnement dans l'environnement de l'application :
 
@@ -81,7 +81,7 @@ Activez les intégrations automatiques afin que le SDK Datadog envoie à AI Guar
 
 1. Démarrez l'application avec le SDK Datadog chargé :
 
-   - **Python** : exécutez l'application avec `ddtrace-run` ou ajoutez `import ddtrace.auto` comme première instruction d'importation dans l'application.
+   - **Python** : exécutez l'application avec `ddtrace-run`, ou ajoutez `import ddtrace.auto` comme première importation dans l'application.
    - **Node.js** : démarrez l'application avec `node --require dd-trace/init`, ou appelez `require('dd-trace').init()` avant le chargement de tout autre module.
    - **Ruby** : activez l'intégration RubyLLM dans votre configuration Datadog. RubyLLM n'est pas instrumenté automatiquement, donc `require 'datadog/auto_instrument'` seul n'active pas l'intégration RubyLLM. Ajoutez ce bloc à votre configuration Datadog :
 
@@ -91,15 +91,14 @@ Activez les intégrations automatiques afin que le SDK Datadog envoie à AI Guar
      end
      ```
 
-   Pour d'autres options de chargement, consultez la [configuration du tracing pour votre langage][5].
+   Pour d'autres options de chargement, consultez la [configuration du traçage pour votre langage][5].
 
-**Étapes suivantes** [Créez un filtre de rétention pour les spans AI Guard][6], [limitez l'accès aux spans AI Guard][7] si nécessaire, puis [vérifiez la configuration][8].
+**Étapes suivantes** Vous pouvez [limiter l'accès aux spans AI Guard][7] si vous le souhaitez ; puis [vérifiez la configuration][8].
 
 [1]: /fr/security/ai_guard/setup/sdk/
 [2]: /fr/security/ai_guard/setup/manual_integrations/
 [3]: /fr/security/ai_guard/setup/#prerequisites
 [4]: /fr/security/ai_guard/setup/#create-keys
 [5]: /fr/tracing/trace_collection/
-[6]: /fr/security/ai_guard/setup/#retention-filter
 [7]: /fr/security/ai_guard/setup/#limit-access
 [8]: /fr/security/ai_guard/setup/#verify

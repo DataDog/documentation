@@ -1,11 +1,11 @@
 ---
-title: Surveillance sans serveur pour Azure Event Hubs
+title: Serverless Monitoring pour Azure Event Hubs
 ---
-## Aperçu {#overview}
+## Présentation {#overview}
 
-Datadog APM utilise **des spans inférés** pour collecter des traces et des métriques de traces à partir d'Azure Event Hubs. Ces spans sont générés par les SDK de tracer de Datadog et apparaissent directement dans les flame graphs et les waterfall views. 
+Datadog APM utilise des **spans déduits** pour collecter des traces et des métriques de trace à partir d'Azure Event Hubs. Ces spans sont générés par les SDK des traceurs Datadog et apparaissent directement dans les vues en graphique de flammes et en cascade. 
 
-Python et Node.js prennent en charge les producteurs ; .NET prend en charge à la fois les producteurs et les consommateurs. Le traçage distribué des Event Hubs ne nécessite aucune configuration supplémentaire au-delà de l'instrumentation existante pour les utilisateurs d'APM.
+Python et Node.js prennent en charge les producteurs ; .NET prend en charge à la fois les producteurs et les consommateurs. Le traçage distribué d'Event Hubs ne nécessite aucune configuration supplémentaire au-delà de l'instrumentation existante pour les utilisateurs d'APM.
 
 ## Environnements d'exécution pris en charge {#supported-runtimes}
 

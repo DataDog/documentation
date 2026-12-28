@@ -1,0 +1,63 @@
+{
+  "data": {
+    "attributes": {
+      "config": {
+        "destinations": [
+          {
+            "id": "datadog-logs-destination",
+            "inputs": [
+              "my-processor-group"
+            ],
+            "type": "datadog_logs"
+          }
+        ],
+        "processor_groups": [
+          {
+            "enabled": true,
+            "id": "my-processor-group",
+            "include": "service:my-service",
+            "inputs": [
+              "database-source"
+            ],
+            "processors": [
+              {
+                "enabled": true,
+                "id": "filter-processor",
+                "include": "service:my-service",
+                "type": "filter"
+              }
+            ]
+          }
+        ],
+        "sources": [
+          {
+            "id": "database-source",
+            "type": "database",
+            "engine": {
+              "type": "mssql",
+              "connection_string_key": "SOURCE_DATABASE_CONNECTION_STRING",
+              "auth": {
+                "strategy": "entra_id",
+                "credential": {
+                  "azure_credential_kind": "managed_identity"
+                }
+              }
+            },
+            "queries": [
+              {
+                "name": "recent-orders",
+                "file_path": "queries/recent_orders.sql",
+                "execution": {
+                  "mode": "batch"
+                },
+                "schedule": "0 2 * * *"
+              }
+            ]
+          }
+        ]
+      },
+      "name": "Pipeline with Database Source MSSQL"
+    },
+    "type": "pipelines"
+  }
+}

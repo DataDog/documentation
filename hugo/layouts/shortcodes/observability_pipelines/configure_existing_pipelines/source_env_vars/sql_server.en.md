@@ -1,0 +1,9 @@
+- ADO.NET connection string:
+    - The ADO.NET connection string that contains the necessary parameters, such as the host, port, database name, and credentials, to connect to a database.
+    - The default environment variable is `DD_OP_SOURCE_DATABASE_CONNECTION_STRING`.
+- Azure client certificate password for the client certificate authentication method:
+    - The password for the PKCS12 certificate file if the certificate is password protected.
+    - The default environment variable is `DD_OP_SOURCE_DATABASE_CERTIFICATE_PASSWORD`.
+- Azure client secret for the client secret authentication method:
+    - The client secret of your Microsoft Entra application.
+    - The default environment variable is `DD_OP_SOURCE_DATABASE_CLIENT_SECRET`.
