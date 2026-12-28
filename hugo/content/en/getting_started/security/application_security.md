@@ -30,7 +30,7 @@ Datadog App and API Protection (AAP) helps secure your web applications and APIs
 - With threat detection, Datadog provides real-time protection against attacks and attackers targeting code-level vulnerabilities.
 - With [Code Security][28], Datadog detects code and library vulnerabilities in your repositories and your running services, providing end-to-end visibility from development to production.
 
-To test your running APIs for vulnerabilities, see [Getting Started with Dynamic Application Security Testing (DAST)][32] (Preview).
+To test your running APIs for vulnerabilities, see [Dynamic Application Security Testing][32].
 
 This guide walks you through best practices for getting your team up and running with AAP.
 
@@ -143,5 +143,5 @@ For information on disabling AAP or its related capabilities, see the following:
 [29]: https://app.datadoghq.com/security/configuration/asm/setup
 [30]: https://app.datadoghq.com/security/configuration/code-security/setup
 [31]: /security/guide/weekly_digest_to_scheduled_reports/
-[32]: /getting_started/security/dast/
+[32]: /security/application_security/api_posture/dast/
 
