@@ -7563,35 +7563,35 @@ menu:
       parent: observability_pipelines_sources
       identifier: observability_pipelines_sources_http_server
       weight: 214
-    - name: OpenTelemetry
-      url: observability_pipelines/sources/opentelemetry/
-      parent: observability_pipelines_sources
-      identifier: observability_pipelines_sources_opentelemetry
-      weight: 215
-    - name: Prometheus
-      url: observability_pipelines/sources/prometheus/
-      parent: observability_pipelines_sources
-      identifier: observability_pipelines_sources_prometheus
-      weight: 216
     - name: Kafka
       url: observability_pipelines/sources/kafka/
       parent: observability_pipelines_sources
       identifier: observability_pipelines_sources_kafka
-      weight: 217
+      weight: 215
     - name: Logstash
       url: observability_pipelines/sources/logstash/
       parent: observability_pipelines_sources
       identifier: observability_pipelines_sources_logstash
-      weight: 218
+      weight: 216
     - name: MySQL
       url: observability_pipelines/sources/mysql/
       parent: observability_pipelines_sources
       identifier: observability_pipelines_sources_mysql
-      weight: 219
+      weight: 217
     - name: Okta
       url: observability_pipelines/sources/okta/
       parent: observability_pipelines_sources
       identifier: observability_pipelines_sources_okta
+      weight: 218
+    - name: OpenTelemetry
+      url: observability_pipelines/sources/opentelemetry/
+      parent: observability_pipelines_sources
+      identifier: observability_pipelines_sources_opentelemetry
+      weight: 219
+    - name: Prometheus
+      url: observability_pipelines/sources/prometheus/
+      parent: observability_pipelines_sources
+      identifier: observability_pipelines_sources_prometheus
       weight: 220
     - name: Socket
       url: observability_pipelines/sources/socket/
@@ -10755,7 +10755,7 @@ menu:
       identifier: pa_export_pipelines
       weight: 9
     - name: Usability
-      url: product_analytics/usability
+      url: session_replay/usability
       parent: product_analytics
       identifier: pa_usability
       weight: 10
@@ -10936,21 +10936,26 @@ menu:
       parent: session_replay
       identifier: session_replay_heatmaps
       weight: 5
+    - name: Usability
+      url: /session_replay/usability
+      parent: session_replay
+      identifier: session_replay_usability
+      weight: 6
     - name: Impact on App Performance
       url: /session_replay/app_performance
       parent: session_replay
       identifier: session_replay_app_performance
-      weight: 6
+      weight: 7
     - name: Troubleshooting
       url: /session_replay/troubleshooting
       parent: session_replay
       identifier: session_replay_troubleshooting
-      weight: 7
+      weight: 8
     - name: Guides
       url: /session_replay/guide
       parent: session_replay
       identifier: session_replay_guide
-      weight: 8
+      weight: 9
     - name: Account Management
       url: account_management/
       pre: cog-2

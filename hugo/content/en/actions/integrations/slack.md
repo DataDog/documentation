@@ -53,10 +53,7 @@ When a Slack action runs:
 3. If the channel is private, Datadog evaluates the Slack execution policies for that action, workspace, and channel name. In a workflow, Datadog checks policies for the workflow's [**Run as**][8] identity. Elsewhere, it checks policies for the user running the action.
 4. The action runs only if a policy allows it and no policy denies it.
 
-The evaluation follows two rules:
-
-- **Default deny**: If no policy explicitly allows the action, it is denied.
-- **Deny overrides allow**: If any matching policy denies the action, it is denied, even if another policy allows it.
+Policy evaluation follows the [authorization rules][10] in Execution Policies.
 
 A default policy allows a set of older Slack actions on all private channels. See [Default Slack execution policy](#default-slack-execution-policy).
 
@@ -99,17 +96,9 @@ Selectors follow these rules:
 
 {{% collapse-content title="Access" level="h3" id="access" %}}
 
-Slack execution policies have **Access** settings that control who can view and manage them, and who a policy applies to. The **Execution Groups Write** permission decides who can manage policies at all. Access decides which specific policies each user can view, edit, or be governed by.
+The [Execution Policy access levels][11] determine who can view and edit a policy, and who the policy applies to.
 
-Slack execution policies do not store credentials. Access controls authorization only.
-
-| Access level | Can view | Can edit | Policy applies to them |
-|---|:---:|:---:|:---:|
-| **Viewer** | Yes | No | No |
-| **Resolver** | Yes | No | Yes |
-| **Editor** | Yes | Yes | Yes |
-
-To run Slack actions on private channels, a user needs at least **Resolver** access to an **Allow** policy that covers the action and channel. A **Viewer** can see the policy but is never granted or restricted by it.
+To run Slack actions on private channels, a user needs at least **Resolver** access to an **Allow** policy that covers the action and channel.
 
 When you create a Slack execution policy, you become its Editor and everyone else in your organization gets Viewer access. Until you change its access, the policy applies only to you. To apply it to others, click **Edit access** and grant **Resolver** or **Editor** access to users, teams, or your organization.
 
@@ -141,12 +130,7 @@ To see only Slack policies on the Execution Policies page, select **Slack** in t
 
 ### In a workflow
 
-Only the workflow owner can turn on execution policies for a workflow.
-
-1. Open a workflow that you own.
-1. Click the cog (Settings) icon, then click **Edit permissions**.
-1. Under **Execution Policies**, turn on **Enable actions to run using Execution Policies**.
-1. Click **Save**.
+Follow [Use an Execution Policy in a workflow][12] to enable Execution Policies for the workflow. Only the workflow owner can change this setting.
 
 You can also turn on execution policies from a Slack step. If execution policies are off, a Slack step that targets a private channel shows the message **Enable Execution Policies to target private Slack channels**. If you're the workflow owner, click **Enable**. Otherwise, contact the workflow owner.
 
@@ -188,3 +172,6 @@ To restrict these actions on private channels, edit the default policy or create
 [7]: https://app.datadoghq.com/actions/execution-policies?integration=slack
 [8]: /actions/workflows/access_and_auth/#workflow-identity
 [9]: /integrations/slack/#configure-which-slack-channels-can-receive-notifications
+[10]: /actions/execution_policies/#authorization-workflow
+[11]: /actions/execution_policies/#access
+[12]: /actions/execution_policies/#use-an-execution-policy-in-a-workflow

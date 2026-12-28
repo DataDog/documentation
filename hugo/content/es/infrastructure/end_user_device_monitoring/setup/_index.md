@@ -12,7 +12,7 @@ Configure el Datadog Agent en las computadoras de escritorio y portátiles de lo
 ## Plataformas compatibles {#supported-platforms}
 
 - Windows 10 y versiones posteriores
-- macOS 11 y versiones posteriores
+- macOS 13 y versiones posteriores
 
 ## Permisos {#permissions}
 
@@ -20,17 +20,17 @@ Los siguientes permisos controlan el acceso a End User Device Monitoring:
 
 | Nombre | Descripción | Rol predeterminado |
 | --- | --- | --- |
-| End User Devices Read (`end_user_devices_read`) | Ver End User Device Monitoring, incluidos el centro de comando, el resumen y el explorador de dispositivos. | Datadog Standard Role |
-| End User Devices Config Read (`end_user_devices_config_read`) | Ver la configuración de End User Device Monitoring de la organización. | Datadog Admin Role |
-| End User Devices Config Write (`end_user_devices_config_write`) | Cambiar la configuración de End User Device Monitoring de la organización. | Datadog Admin Role |
+| End User Devices Read (`end_user_devices_read`) | Ver End User Device Monitoring, incluidos Command Center, el resumen y el explorador de dispositivos. | Datadog Standard Role |
+| End User Devices Config Read (`end_user_devices_config_read`) | Ver la configuración de la organización de End User Device Monitoring. | Datadog Admin Role |
+| End User Devices Config Write (`end_user_devices_config_write`) | Cambiar la configuración de la organización de End User Device Monitoring. | Datadog Admin Role |
 
-Datadog Standard Role incluye End User Devices Read. Datadog Admin Role incluye los tres permisos. Si su organización utiliza [roles personalizados][23], un administrador con el permiso User Access Manage debe agregar estos permisos a los roles que deban utilizar End User Device Monitoring. Para obtener más detalles, consulte [Permisos de roles de Datadog][24].
+El Datadog Standard Role incluye End User Devices Read. El Datadog Admin Role incluye los tres permisos. Si su organización utiliza [roles personalizados][23], un administrador con el permiso User Access Manage debe agregar estos permisos a los roles que deban utilizar End User Device Monitoring. Para obtener más detalles, consulte [Permisos de roles de Datadog][24].
 
 End User Device Monitoring también utiliza permisos de otros productos de Datadog para que el producto completo funcione.
 
 Command Center requiere **Work Items Read** (`cases_read`) y **Work Items Write** (`cases_write`).
 
-El mapeo de identidades requiere **Reference Tables Read** (`reference_tables_read`) o **Reference Tables Write** (`reference_tables_write`), según la acción. También se aplican las restricciones de acceso en la tabla de referencia configurada.
+La asignación de identidad requiere **Reference Tables Read** (`reference_tables_read`) o **Reference Tables Write** (`reference_tables_write`), dependiendo de la acción. También se aplican las restricciones de acceso a la tabla de referencia configurada.
 
 Los siguientes permisos se aplican a la función correspondiente, no al acceso básico a End User Device Monitoring:
 
@@ -61,7 +61,7 @@ Una vez que los dispositivos comiencen a aparecer, empiece a explorar los dispos
 2. **Pregunte a Bits sobre la salud y las tendencias de los dispositivos.** Abra [Bits Chat][16] y haga preguntas sobre el parque de dispositivos en lenguaje natural. Por ejemplo, pregunte qué dispositivos están usando la mayor cantidad de CPU, qué laptops tienen poca capacidad de batería o qué usuarios perdieron la conectividad.
 3. **Consultar datos de dispositivos con el Datadog MCP Server.** Conecte un cliente de IA, como Cursor o Claude, al [Datadog MCP Server][17] para recuperar métricas de dispositivos, registros y telemetría relacionada a través de ese cliente. Consulte [Set up the Datadog MCP Server][18] para comenzar.
 4. **Revisar el estado de la batería.** Cree un panel con [métricas de batería][20] como la capacidad máxima, el recuento de ciclos y el estado de carga para identificar las laptops que deben reemplazarse.
-5. **Rastrear la latencia hacia los destinos.** Configure [Network Path][7] en los dispositivos [macOS][21] o [Windows][22] monitoreados para medir la latencia desde un dispositivo hasta un destino, como una aplicación SaaS, y encontrar el salto donde se introduce el retraso. Las pruebas dinámicas básicas seleccionan hasta 20 destinos por hora del tráfico observado (se requiere Agent v7.85 o posterior). Lea [Trazar Network Path desde dispositivos de usuario hasta aplicaciones SaaS][19] para ver ejemplos.
+5. **Rastrear la latencia hacia los destinos.** Configure [Network Path][7] en dispositivos [macOS][21] o [Windows][22] monitoreados para medir la latencia desde un dispositivo hasta un destino, como una aplicación SaaS, y encontrar el salto donde se introduce el retraso. Las pruebas dinámicas básicas seleccionan hasta 20 destinos por hora del tráfico observado (se requiere Agent v7.85 o posterior). Lea [Trazar Network Path desde dispositivos de usuario hasta aplicaciones SaaS][19] para ver ejemplos.
 
 
 ## Lecturas adicionales {#further-reading}

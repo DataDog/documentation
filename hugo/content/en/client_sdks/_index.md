@@ -24,7 +24,7 @@ Select a platform to start instrumenting your application:
   {{< image-card href="/client_sdks/setup/?platform=android" src="integrations_logos/android_large.svg" alt="Android" title="Android ecosystem" >}}
   {{< image-card href="/client_sdks/setup/?platform=cpp" src="integrations_logos/cpp_large.svg" alt="C++" title="C++" >}}
   {{< image-card href="/client_sdks/setup/?platform=electron" src="integrations_logos/rum-electron_large.svg" alt="Electron" title="Electron" >}}
-  {{< image-card href="/client_sdks/setup/?platform=ios" src="integrations_logos/ios_large.svg" alt="Apple" title="Apple ecosystem" >}}
+  {{< image-card href="/client_sdks/setup/?platform=ios" src="integrations_logos/apple_large.svg" alt="Apple" title="Apple ecosystem" >}}
   {{< image-card href="/client_sdks/setup/?platform=flutter" src="integrations_logos/flutter_large.svg" alt="Flutter" title="Flutter" >}}
   {{< image-card href="/client_sdks/setup/?platform=kotlin_multiplatform" src="integrations_logos/kotlin-multiplatform_large.svg" alt="Kotlin Multiplatform" title="Kotlin Multiplatform" >}}
   {{< image-card href="/client_sdks/setup/?platform=maui" src="integrations_logos/maui_large.svg" alt=".NET MAUI" title=".NET MAUI" >}}

@@ -19,6 +19,10 @@ further_reading:
       text: 'Simplify microservice governance with the Datadog Service Catalog'
 ---
 
+{{< site-region region="gov,gov2" >}}
+<div class="alert alert-warning">Scorecards are not supported for your selected <a href="/getting_started/site">Datadog site</a> ({{< region-param key="dd_site_name" >}}).</div>
+{{< /site-region >}}
+
 {{< img src="tracing/internal_developer_portal/scrolling_the_catalog.mp4" alt="A video that scrolls through the Internal Developer Portal Catalog page and clicks on a service to show a dependency graph with parent and child services represented" video=true >}}
 
 ## Overview
@@ -100,6 +104,10 @@ apiVersion: v3
 Read the [Catalog setup guide][11] to learn how to add or import entities, and review the [entity model reference][12] for schema details.
 
 ## Step 2: Evaluate entity quality with Scorecards
+
+{{< site-region region="gov,gov2" >}}
+<div class="alert alert-warning">Scorecards are not supported for your selected <a href="/getting_started/site">Datadog site</a> ({{< region-param key="dd_site_name" >}}).</div>
+{{< /site-region >}}
 
 Use Scorecards to assess whether entities meet your organization's standards. Scorecards can measure:
 - Monitoring coverage

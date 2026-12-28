@@ -2,68 +2,63 @@
 aliases:
 - /es/getting_started/service_catalog
 - /es/getting_started/software_catalog/
+description: Unifique los metadatos, la telemetría y los flujos de trabajo de software
+  con Catalog, Scorecards, Self-Service Actions y Engineering Reports.
 further_reading:
+- link: https://app.datadoghq.com/idp/get-started
+  tag: Aplicación
+  text: Explorando IDP en Datadog
 - link: /internal_developer_portal
   tag: Documentación
-  text: Portal interno para desarrolladores
-- link: /internal_developer_portal/software_catalog/
-  tag: Documentación
-  text: Software Catalog
-- link: https://learn.datadoghq.com/courses/managing-service-catalog
+  text: Documentación de IDP
+- link: https://learn.datadoghq.com/courses/managing-software-catalog
   tag: Centro de aprendizaje
-  text: Gestión de servicios con Service Catalog
+  text: Gestión de servicios con Catalog
 - link: https://www.datadoghq.com/blog/service-owner-knowledge-with-datadog-service-catalog/
   tag: Blog
-  text: Simplifica la governance (UI) / gobernanza (generic) con Service Catalog de
-    Datadog
-- link: /internal_developer_portal/scorecards
-  tag: Documentación
-  text: Scorecards
-- link: /internal_developer_portal/self_service_actions
-  tag: Documentación
-  text: Acciones de Self-Service
-- link: /internal_developer_portal/eng_reports
-  tag: Documentación
-  text: Informes de ingeniería
-title: Empezando con el Portal interno para desarrolladores
+  text: Simplifique la gobernanza de microservicios con Datadog Service Catalog
+title: Introducción al Internal Developer Portal
 ---
+{{< site-region region="gov,gov2" >}}
+<div class="alert alert-warning">Los Scorecards no son compatibles con el <a href="/getting_started/site">sitio de Datadog</a> seleccionado ({{< region-param key="dd_site_name" >}}).</div>
+{{< /site-region >}}
 
-{{< img src="tracing/internal_developer_portal/scrolling_the_catalog.mp4" alt="Un video que se desplaza por la page (página) del Catálogo del Portal interno para desarrolladores y hace clic en un servicio para mostrar un gráfico de dependencias con los servicios principales y secundarios representados" video=true >}}
+{{< img src="tracing/internal_developer_portal/scrolling_the_catalog.mp4" alt="Un video que se desplaza por la página del Service Catalog del Internal Developer Portal y hace clic en un servicio para mostrar un gráfico de dependencias con servicios padre e hijo representados" video=true >}}
 
-## Información general
+## Descripción general {#overview}
 
-El Portal interno para desarrolladores (IDP) de Datadog te ayuda a unificar los metadatos de software, la telemetría en tiempo real y los workflows (UI) / procesos (generic) de los desarrolladores en una única plataforma. En esta guía se explica cómo configurar cada componente central de IDP:
+El Internal Developer Portal (IDP) de Datadog le ayuda a unificar metadatos de software, telemetría en vivo y flujos de trabajo de desarrolladores en una sola plataforma. Esta guía le explica cómo configurar cada componente principal de IDP:
 
-- [Software Catalog][1]: Inventario en tiempo real de entidades y entornos, enriquecido con metadatos de propiedad y operativos.
-- [Scorecards][2]: Miden la adopción de las prácticas recomendadas de ingeniería mediante evaluaciones basadas en reglas.
-- [Acciones de Self-Service][3]: Permiten a los desarrolladores ejecutar tareas estandarizadas con un solo clic.
-- [Informes de ingeniería][4]: Visualiza las métricas de calidad, fiabilidad y cumplimiento en todo tu stack tecnológico.
-- [Páginas de información general][5]: Ofrecen a los desarrolladores y equipos una vista personalizada de sus entidades, incidencias y elementos de acción.
+- [Catalog][1]: Inventario en tiempo real de entidades y entornos, enriquecido con metadatos operativos y de propiedad.
+- [Scorecards][2]: Mida la adopción de las mejores prácticas de ingeniería mediante evaluaciones basadas en reglas.
+- [Self-Service Actions][3]: Permita que los desarrolladores ejecuten tareas estandarizadas con un solo clic.
+- [Engineering Reports][4]: Visualice las métricas de calidad, confiabilidad y cumplimiento en toda su pila.
+- [Overview Pages][5]: Ofrezca a los desarrolladores y equipos una vista personalizada de sus entidades, problemas y tareas pendientes.
 
-Tanto si empiezas desde cero como si te integras con sistemas existentes como Backstage o ServiceNow, utiliza esta guía para empezar con IDP.
+Ya sea que esté empezando desde cero o integrándose con sistemas existentes como Backstage o ServiceNow, utilice esta guía para comenzar con IDP.
 
 
-## Requisitos previos
+## Requisitos previos {#prerequisites}
 
-Si aún no lo has hecho, crea una [cuenta de Datadog][6]. 
+Si aún no lo ha hecho, cree una [cuenta de Datadog][6]. 
 
-## Step (UI) / paso (generic) 1: Rellenar Software Catalog 
+## Paso 1: Complete Catalog {#step-1-populate-catalog}
 
-IDP comienza con [Software Catalog][1], un inventario en tiempo real de los componentes clave de tu arquitectura de software. En Datadog, se denominan entidades y pueden representar servicios individuales, API o sistemas agrupados.
+IDP comienza con [Catalog][1], un inventario en tiempo real de los componentes clave de la arquitectura de su software. En Datadog, estos se denominan entidades; pueden representar servicios individuales, API o Systems agrupados.
 
-Puedes añadir entidades de:
+Puede agregar entidades desde:
 
-- [APM, USM y RUM][7]: Descubierto automáticamente a partir de la telemetría de la aplicación
-- [Definiciones manuales][8]: Creadas a través de [Datadog][9] o importadas a través de herramientas como Terraform, API de Datadog o la integración con GitHub.
+- [APM, USM y RUM][7]: Descubiertos automáticamente según la telemetría de la aplicación
+- [Definiciones manuales][8]: Creadas a través de [Datadog][9] o importadas mediante herramientas como Terraform, las API de Datadog o la integración con GitHub
 - [Sistemas de terceros][10]: A través de integraciones con ServiceNow y Backstage
 
-Empieza con una definición básica para registrar la entidad y, a continuación, enriquécela con metadatos para añadir propiedad y contexto operativo, entre otros:
-- Información sobre la propiedad y contactos del equipo
-- Documentación, dashboards, runbooks
-- Pipelines de despliegue y enlaces de configuración
-- Datos de disponibilidad de la producción mediante el etiquetado unificado de servicios
+Comience con una definición básica para registrar la entidad y luego enriquézcala con metadatos para agregar información sobre la propiedad y el contexto operativo, como:
+- Información de propiedad y contactos del equipo
+- Documentación, paneles, runbooks
+- Canalizaciones de despliegue y enlaces de configuración
+- Datos de preparación para producción mediante etiquetado de servicio unificado
 
-El siguiente ejemplo define una entidad `system` que representa una aplicación compuesta de varios servicios. Incluye metadatos como nombre para mostrar, propiedad, contactos, documentación relacionada, integraciones y componentes de servicios asociados.
+El siguiente ejemplo define una entidad `system` que representa una aplicación compuesta por múltiples servicios. Incluye metadatos como nombre para mostrar, propiedad, contactos, documentación relacionada, integraciones y componentes de servicio asociados.
 
 {{< code-block lang="yaml" filename="entity.datadog.yaml" disable_copy="true" collapsible="true" >}}
 apiVersion: v3
@@ -106,83 +101,87 @@ apiVersion: v3
       - service:otherservice
 {{< /code-block >}}
 
-Lee la [Guía de configuración de Software Catalog ][11] para aprender a añadir o importar entidades y revisa la [referencia del modelo de entidad][12] para conocer los detalles del esquema.
+Lea la [guía de configuración de Catalog][11] para aprender cómo añadir o importar entidades, y revise la [referencia del modelo de entidad][12] para obtener detalles del esquema.
 
-## Step (UI) / paso (generic) 2: Evaluar la calidad de las entidades con scorecards
+## Paso 2: Evalúe la calidad de la entidad con Scorecards {#step-2-evaluate-entity-quality-with-scorecards}
 
-Utiliza scorecards para evaluar si las entidades cumplen las normas de tu organización. Los scorecards pueden medir:
-- Cobertura de la monitorización
+{{< site-region region="gov,gov2" >}}
+<div class="alert alert-warning">Scorecards no son compatibles con el <a href="/getting_started/site">sitio de Datadog</a> seleccionado ({{< region-param key="dd_site_name" >}}).</div>
+{{< /site-region >}}
+
+Utilice Scorecards para evaluar si las entidades cumplen con los estándares de su organización. Los Scorecards pueden medir:
+- Cobertura de monitoreo
 - Preparación para producción
-- Protocolo de seguridad
+- Postura de seguridad
 - Adopción de herramientas internas
 - Propiedad y documentación
 
-Los scorecards de Datadog incluyen 10 reglas predefinidas que abarcan prácticas de observabilidad, etiquetado de propiedad y puntos de control de preparación para la producción. Puedes agrupar las reglas en niveles para clasificarlas según su nivel de criticidad 1 (expectativas básicas), nivel 2 (prácticas recomendadas) y nivel 3 (objetivos avanzados/aspiracionales).
+Los Scorecards de Datadog incluyen 10 reglas predefinidas que abarcan prácticas de observabilidad, etiquetado de propiedad y puntos de control de preparación para producción. Puede agrupar las reglas en niveles para categorizarlas según su criticidad: nivel 1 (expectativas básicas), nivel 2 (prácticas recomendadas) y nivel 3 (objetivos avanzados/aspiracionales).
 
-Además de utilizar las reglas predeterminadas, puedes definir reglas personalizadas que reflejen tus normas internas:
+Además de utilizar las reglas predeterminadas, puede definir reglas personalizadas para reflejar sus estándares internos:
 
-1. Ve a la [page (página) Scorecards][13] y haz clic en Crear regla.
-1. Especifica el nombre de la regla, el scorecard al que pertenece, una descripción y el equipo propietario.
-1. Envía un resultado de `pass`, `fail`, o `skip` para cada entidad de una de las siguientes maneras:
-   - Manualmente a través de la interfaz de usuario de Datadog 
-   - Con programación a través de la API de Scorecards
-   - Automáticamente, utilizando [Workflow Automation (automatización de procesos)][14] para publicar los resultados en un schedule (horario)
-1. Consulta un información general de los resultados en la [page (página) Scorecards][13].
+1. Vaya a la [página de Scorecards][13] y haga clic en {{< ui >}}Create Rule{{< /ui >}}.
+1. Especifique el nombre de la regla, el scorecard al que pertenece, una descripción y el equipo propietario.
+1. Envíe un resultado de `pass`, `fail` o `skip` para cada entidad de una de las siguientes maneras:
+   - Manualmente a través de la interfaz de usuario de Datadog
+   - Mediante programación, a través de la API de Scorecards
+   - Automáticamente, usando [Workflow Automation][14] para publicar resultados según un horario
+1. Vea una descripción general de los resultados en la [página de Scorecards][13].
 
-Obtén más información sobre la configuración de scorecards y las reglas personalizadas en la [Documentación sobre Scorecards][2].
+Obtenga más información sobre la configuración de Scorecards y las reglas personalizadas en la [documentación de Scorecards][2].
 
-## Step (UI) / paso (generic) 3: Utilizar acciones de Self-Service
+## Paso 3: Use Self-Service Actions {#step-3-use-self-service-actions}
 
-Las acciones de Self-Service te permiten ejecutar tareas repetibles a través de una interfaz de usuario o API. Por ejemplo, utiliza acciones de Self-Service para:
-- [Crear un bucket S3 con Terraform][16]
-- [Generar un nuevo project (proyecto) in GitHub][17]
-- [Gestionar despliegues de Kubernetes ][18]
+Self-Service Actions le permiten ejecutar tareas repetibles a través de una interfaz de usuario o una API. Por ejemplo, use Self-Service Actions para:
+- [Crear un bucket de S3 con Terraform][16]
+- [Crear la estructura de un nuevo proyecto en GitHub][17]
+- [Administrar despliegues de Kubernetes][18]
 
-Las acciones pueden estar respaldadas por sistemas de automatización como Terraform, acciones de GitHub o scripts internos. Las acciones de Self-Service ofrecen más de 1000 integraciones creadas previamente con herramientas a través de la gestión de código fuente (por ejemplo, GitHub y GitLab), gestión de tickets e incidents (incidentes) (por ejemplo, Jira, ServiceNow y PagerDuty), chat (por ejemplo, Slack y Microsoft Teams), proveedores de la nube (por ejemplo, AWS, GCP y Azure), etc. Puedes conectarte con cualquier endpoint adicional, incluidos los recursos privados, aprovechando las solicitudes HTTP y los ejecutores privados de acción.
+Las acciones pueden estar respaldadas por sistemas de automatización como Terraform, GitHub Actions o scripts internos. Self-Service Actions ofrecen más de 1000+ integraciones preconfiguradas con herramientas de gestión de código fuente (por ejemplo, GitHub y GitLab), gestión de tickets e incidentes (por ejemplo, Jira, ServiceNow y PagerDuty), chat (por ejemplo, Slack y Microsoft Teams), proveedores de nube (por ejemplo, AWS, GCP y Azure) y más. Puede conectarse con cualquier endpoint adicional, incluidos recursos privados, aprovechando las solicitudes HTTP y los ejecutores de acciones privados.
 
-Empieza explorando las acciones de Self-Service [Bibiloteca de blueprint (esquema)][19] en Datadog para ver ejemplos de aplicaciones que puedes personalizar para tu case (incidencia) de uso. 
+Comience explorando la [Blueprint Library][19] de Self-Service Actions en Datadog para ver aplicaciones de ejemplo que puede personalizar para su caso de uso. 
 
-Para empezar a automatizar los flujos de trabajo de los desarrolladores, explora la [Documentación sobre acciones de Self-Service][3].
+Para comenzar a automatizar los flujos de trabajo de los desarrolladores, explore la [documentación de Self-Service Actions][3].
 
-## Step (UI) / paso (generic) 4: monitorizar el estado de ingeniería con informes
+## Paso 4: Monitoree el estado de la ingeniería con informes {#step-4-monitor-engineering-health-with-reports}
 
-Los informes de ingeniería ofrecen una visión general de:
-- Rendimiento de los scorecards en todos equipos
-- Tendencias de fiabilidad en toda la organización basadas en los SLOs y en el rendimiento de incidents (incidentes) 
+Engineering Reports proporcionan una vista rápida de:
+- Rendimiento de Scorecards en todos los equipos
+- Tendencias de confiabilidad en toda la organización basadas en SLO y rendimiento de incidentes
 - Velocidad y estabilidad del desarrollo de software
 
-Explora [Informes de ingeniería][20] en la aplicación Datadog. Estos informes se generan automáticamente y se actualizan en tiempo real. 
+Explore [Engineering Reports][20] en la aplicación de Datadog. Estos informes se generan y actualizan automáticamente en tiempo real. 
 
-Lee la [Documentación sobre informes de ingeniería][4] para obtener más detalles sobre los informes disponibles y las opciones de configuración.
+Lea la [documentación de Engineering Reports][4] para obtener más detalles sobre los informes disponibles y las opciones de configuración.
 
-## Step (UI) / paso (generic) 5: Utilizar las páginas de información general para obtener información personalizada
+## Paso 5: Use las páginas de resumen para obtener información personalizada {#step-5-use-overview-pages-for-personalized-insights}
 
-En las páginas de información general se muestran métricas de alto nivel y elementos de acción adaptados a cada colaborador y equipo.
+Las páginas de resumen muestran métricas de alto nivel y tareas pendientes adaptadas a los colaboradores individuales y a los equipos.
 
-Comienza con la [page (página) de información general del desarrollador][21], en la que se muestra:
-- Tus tickets de Jira y PR de GitHub abiertos
-- Monitores, incidencias, SLOs y scorecards de tu equipo
-- Problemas activos, errores y alertas Watchdog 
+Comience con la [página de resumen del desarrollador][21], que muestra:
+- Sus tickets de Jira y PR de GitHub abiertos
+- Los Monitors, Incidents, SLOs y Scorecards de su equipo
+- Problemas activos, errores y alertas de Watchdog
 
-Para obtener consejos de configuración y personalización, lee la [Documentación sobre páginas de información general][22].
+Para obtener consejos de configuración y personalización, lea la [documentación de Overview Pages][22].
 
 
-## Referencias adicionales
+## Lecturas adicionales {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
-[1]: /es/internal_developer_portal/software_catalog/
+[1]: /es/internal_developer_portal/catalog/
 [2]: /es/internal_developer_portal/scorecards/
 [3]: /es/internal_developer_portal/self_service_actions
 [4]: /es/internal_developer_portal/eng_reports
 [5]: /es/internal_developer_portal/overview_pages
 [6]: https://www.datadoghq.com/
-[7]: /es/internal_developer_portal/software_catalog/set_up/discover_entities/
-[8]: /es/internal_developer_portal/software_catalog/set_up/create_entities/
+[7]: /es/internal_developer_portal/catalog/set_up/discover_entities/
+[8]: /es/internal_developer_portal/catalog/set_up/create_entities/
 [9]: https://app.datadoghq.com/software
-[10]: /es/internal_developer_portal/software_catalog/set_up/import_entities/
-[11]: /es/internal_developer_portal/software_catalog/set_up/
-[12]: /es/internal_developer_portal/software_catalog/entity_model/entity_types/
+[10]: /es/internal_developer_portal/catalog/set_up/import_entities/
+[11]: /es/internal_developer_portal/catalog/set_up/
+[12]: /es/internal_developer_portal/catalog/entity_model/native_entities/
 [13]: https://app.datadoghq.com/software/scorecards
 [14]: https://app.datadoghq.com/workflow/blueprints?selected_category=SCORECARDS
 [16]: https://app.datadoghq.com/app-builder/apps/edit?startModalOpen=false&template=create-new-s3-bucket&viewMode=templatePreview

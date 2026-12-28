@@ -20,8 +20,7 @@ further_reading:
 title: Agrégation de tags côté Agent
 ---
 {{< callout url="#" header="faux" btn_hidden="true" >}}
-L'agrégation de tags côté Agent est en Preview.
-Pour demander l'accès, contactez le <a href="https://www.datadoghq.com/support/">support Datadog</a> ou votre Customer Success Manager.
+L'agrégation de tags côté Agent est au statut Preview.
 {{< /callout >}}
 
 ## Présentation {#overview}
@@ -37,17 +36,17 @@ Avant de créer des règles d'agrégation de tags côté Agent, effectuez les é
 1. [Activez Remote Configuration](#enable-remote-configuration) sur les clés d'API utilisées par vos Agents.
 2. [Activez l'Agent Data Plane](#enable-the-agent-data-plane).
 
-L'agrégation de tags côté Agent est prise en charge à partir de la version 7.80.0 de l'Agent. Datadog recommande la version 7.81.0 ou ultérieure, qui inclut une large rétrocompatibilité de l'Agent Data Plane avec les options de configuration de l'Agent préexistantes. Sur Windows et macOS, utilisez l'Agent en version 7.85.0 ou ultérieure.
+L'agrégation de tags côté Agent est prise en charge à partir de la version 7.80.0 de l'Agent. Datadog recommande la version 7.81.0 ou ultérieure, qui offre une large rétrocompatibilité de l'Agent Data Plane avec les options de configuration préexistantes de l'Agent. Sur Windows et macOS, utilisez la version 7.85.0 ou ultérieure de l'Agent.
 
 ### Activer Remote Configuration {#enable-remote-configuration}
 
 Remote Configuration doit être activé pour votre organisation et pour les clés d'API utilisées par vos Agents. Pour plus d'informations sur le modèle de sécurité de Remote Configuration, consultez le [livre blanc sur la sécurité de Remote Configuration][4].
 
-Des instructions complètes sont disponibles dans la [documentation Remote Configuration][5]. Les étapes sont résumées ci-dessous :
+Des instructions complètes sont disponibles dans la [documentation de Remote Configuration][5]. Les étapes sont résumées ci-dessous :
 
 1. Avec l'autorisation [`org_management`][6], activez Remote Configuration pour votre organisation.
 2. Avec l'autorisation [`api_keys_write`][7], activez la fonctionnalité Remote Configuration sur les clés d'API utilisées par vos Agents.
-3. Redémarrez vos Agents après avoir activé Remote Configuration sur les clés d'API. La modification de la fonctionnalité de la clé d'API ne prend effet qu'après le redémarrage des Agents.
+3. Redémarrez vos Agents après avoir activé Remote Configuration sur les clés d'API. Le changement de capacité des clés d'API ne prend effet qu'après le redémarrage des Agents.
 
 ### Activer l'Agent Data Plane {#enable-the-agent-data-plane}
 
@@ -56,7 +55,7 @@ Mettez à niveau vos Agents vers la version 7.80.0 ou ultérieure (7.81.0 ou ult
 Lorsque l'Agent Data Plane est activé :
 
 - Dans les environnements Kubernetes, un nouveau conteneur `agent-data-plane` s'exécute.
-- Dans les environnements Linux, un nouveau service systemd et un nouveau processus `agent-data-plane` s'exécutent.
+- Dans les environnements Linux, un nouveau service systemd `agent-data-plane` et un nouveau processus s'exécutent.
 
 {{< tabs >}}
 {{% tab "Datadog Operator" %}}
@@ -121,7 +120,7 @@ Les règles d'agrégation de tags côté Agent ne sont appliquées que par les A
 - Remote Configuration activé
 - Agent Data Plane activé
 
-Les Agents antérieurs à la version 7.80.0, les Agents Windows et macOS antérieurs à la version 7.85.0, les Agents pour lesquels Remote Configuration n'est pas activé et les Agents pour lesquels Agent Data Plane n'est pas activé n'appliquent pas les règles d'agrégation de tags côté Agent.
+Les Agents antérieurs à la version 7.80.0, les Agents Windows et macOS antérieurs à la version 7.85.0, les Agents pour lesquels Remote Configuration n'est pas activé et les Agents pour lesquels l'Agent Data Plane n'est pas activé n'appliquent pas les règles d'agrégation de tags côté Agent.
 
 Les mises à jour des règles sont généralement déployées sur les Agents éligibles en environ 1 minute et peuvent prendre jusqu'à 2 minutes.
 
@@ -133,38 +132,38 @@ L'agrégation de tags côté Agent peut filtrer les tags avant que les métrique
 
 Lorsque des tags sont supprimés, l'Agent réagrège les points de métrique correspondants avant l'ingestion. Cela peut réduire le volume de métriques personnalisées ingérées en diminuant le nombre de combinaisons de tags uniques soumises à Datadog.
 
-### Comportement des compteurs et taux DogStatsD {#dogstatsd-count-and-rate-behavior}
+### Comportement des compteurs et des taux DogStatsD {#dogstatsd-count-and-rate-behavior}
 
-Lorsqu'une métrique de compteur ou de taux DogStatsD est configurée pour l'agrégation de tags côté Agent, les requêtes utilisant des agrégations autres que `sum by` peuvent renvoyer des résultats différents.
+Lorsqu'une métrique de type compteur ou taux DogStatsD est configurée pour l'agrégation de tags côté Agent, les requêtes utilisant des agrégations autres que `sum by` peuvent renvoyer des résultats différents.
 
-Cela est dû au fait que l'Agent réagrège les points de métrique après avoir supprimé les tags, en utilisant un `sum` pour les métriques de compteur et de taux. Les requêtes qui dépendent d'agrégations autres que `sum by` (telles que `avg by`) peuvent ne plus se comporter de la même manière avec l'agrégation de tags côté Agent. Pour plus de détails sur ce comportement, consultez l'[exemple](#example-query-impact-on-count-and-rate-metrics) ci-dessous.
+Cela est dû au fait que l'Agent réagrège les points de métrique après avoir supprimé les tags, en utilisant un `sum` pour les métriques de type compteur et taux. Les requêtes qui dépendent d'agrégations autres que `sum by` (telles que `avg by`) peuvent ne plus se comporter de la même manière avec l'agrégation de tags côté Agent. Pour plus de détails sur ce comportement, consultez l'[exemple](#example-query-impact-on-count-and-rate-metrics) ci-dessous.
 
 ## Créer des règles d'agrégation de tags côté Agent {#create-agent-side-tag-aggregation-rules}
 
-Une fois Remote Configuration et l'Agent Data Plane activés, vous pouvez configurer l'agrégation de tags côté Agent depuis l'interface utilisateur de Datadog.
+Une fois Remote Configuration et Agent Data Plane activés, vous pouvez configurer l'agrégation de tags côté Agent depuis l'interface utilisateur de Datadog.
 
 Pour créer une règle :
 
-1. Accédez au [Metrics Catalog][8].
+1. Accédez à [Metrics Catalog][8].
 2. Sélectionnez une ou plusieurs métriques personnalisées pour l'agrégation de tags côté Agent.
 
 Vos règles d'agrégation de tags sont visibles depuis la page [Metric Settings][10], où vous pouvez également les créer et les modifier directement.
 
 ## Limitations de la version préliminaire {#preview-limitations}
 
-La version Preview initiale présente les limitations suivantes :
+Cette version Preview initiale présente les limitations suivantes :
 
 - Jusqu'à 500 noms de métriques peuvent être configurés pour l'agrégation de tags côté Agent.
-- Seules les métriques de distribution DogStatsD et les métriques de compteur et de taux DogStatsD sont prises en charge.
+- Seules les métriques de distribution DogStatsD et les métriques de type compteur et taux DogStatsD sont prises en charge.
 - La gestion des règles d'agrégation de tags côté Agent via l'API n'est pas prise en charge.
 
-Lorsque des règles d'agrégation de tags côté Agent sont configurées, l'utilisation des ressources de l'Agent Data Plane peut augmenter jusqu'à 10 % pour le processeur et jusqu'à 25 % pour la taille de l'ensemble résident (RSS). Ces limites visent à minimiser l'impact sur l'utilisation des ressources de l'Agent pendant la Preview.
+Lorsque des règles d'agrégation de tags côté Agent sont configurées, l'utilisation des ressources d'Agent Data Plane peut augmenter jusqu'à 10 % pour le CPU et jusqu'à 25 % pour la taille de l'ensemble résident (RSS). Ces limites visent à minimiser l'impact sur l'utilisation des ressources de l'Agent pendant la phase Preview.
 
-## Exemple : impact des requêtes sur les métriques de compteur et de taux {#example-query-impact-on-count-and-rate-metrics}
+## Exemple : impact des requêtes sur les métriques de type compteur et taux {#example-query-impact-on-count-and-rate-metrics}
 
 ### Exemple de configuration {#example-setup}
 
-Deux métriques de compteur et de taux sont émises avec les mêmes valeurs et tags (une incrémentation de `1` émise toutes les 10 secondes, une fois avec `org:1` et une fois avec `org:2`) :
+Deux métriques de type compteur et taux sont émises avec les mêmes valeurs et tags (une incrémentation de `1` émise toutes les 10 secondes, une fois avec `org:1` et une fois avec `org:2`) :
 
 - Les deux sont configurées avec la même règle Tag Indexing ou Metrics without Limits™, qui exclut la clé de tag `org`.
 - L'une est configurée pour l'agrégation de tags ; l'autre ne l'est pas.
@@ -182,9 +181,9 @@ Le tableau suivant compare la façon dont l'Agent traite les deux métriques de 
 
 Lorsque l'agrégation de tags est désactivée, l'Agent conserve le tag `org` et envoie deux points. Tag Indexing et Metrics without Limits™ préservent le résultat `avg by`, même lorsque le tag `org` est exclu de l'indexation.
 
-Lorsque l'agrégation de tags est activée, l'Agent supprime le tag `org` et réagrège les deux points en un seul à l'aide d'une `sum`. Cela réduit la cardinalité et le volume ingérés, mais modifie le résultat `avg by`.
+Avec l'agrégation de tags activée, l'Agent supprime le tag `org` et réagrège les deux points en un seul à l'aide de `sum`. Cela réduit la cardinalité et le volume ingérés, mais modifie le résultat `avg by`.
 
-L'agrégation `sum` effectuée par l'Agent préserve les résultats des requêtes utilisant `sum by`, qui sont les requêtes les plus courantes et les plus utiles pour les métriques de type count et rate. Elle ne préserve pas les résultats pour les requêtes utilisant `avg by` ou d'autres agrégations, telles que `min by` et `max by`.
+L'agrégation `sum` effectuée par l'Agent préserve les résultats pour les requêtes qui utilisent `sum by`, qui sont les requêtes les plus courantes et les plus utiles sur les métriques de type count et rate. Elle ne préserve pas les résultats des requêtes qui utilisent `avg by` ou d'autres agrégations, comme `min by` et `max by`.
 
 ## Pour aller plus loin {#further-reading}
 

@@ -633,9 +633,9 @@ curl -G "https://api.datadoghq.com/api/v2/llm-obs/v1/spans/events" \
 [16]: /ko/llm_observability/data_governance/
 [17]: /ko/llm_observability/data_governance/access_control/
 [18]: /ko/actions/datadog_apps/
-[19]: /ko/actions/datadog_apps/#prerequisites
+[19]: /ko/actions/datadog_apps/build/#prerequisites
 [20]: /ko/actions/app_builder/access_and_auth/#app-permissions
-[21]: /ko/actions/datadog_apps/#build-and-upload-your-app
+[21]: /ko/actions/datadog_apps/build/#build-and-upload-your-app
 [22]: /ko/actions/datadog_apps/#publish-and-manage-your-apps
 [23]: /ko/account_management/api-app-keys/#actions-api-access
 [24]: #final-scores
