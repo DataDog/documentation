@@ -46,6 +46,8 @@ Choose Apps when you need:
 
 To build an app, see [Build and Develop Apps][5].
 
+For backend functions, secrets, UI components, and Datadog visualizations, see [App Development Reference][9].
+
 ## Publish and manage your apps
 
 After you upload an app, it appears in your [App list][6]. From the App list, you can:
@@ -76,3 +78,4 @@ To change an app's UI or logic, update the code in your local project and re-upl
 [6]: https://app.datadoghq.com/app-builder/apps/list
 [7]: /actions/app_builder/build/#customize-your-app
 [8]: /actions/app_builder/access_and_auth/#app-permissions
+[9]: /actions/datadog_apps/development_reference/
