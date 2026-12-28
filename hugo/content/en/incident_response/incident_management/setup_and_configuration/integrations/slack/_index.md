@@ -133,7 +133,7 @@ If the Datadog Transcriber leaves a linked meeting, a prompt to re-invite it can
 {{< site-region region="us,us3,us5,eu,ap1,ap2,uk1" >}}
 You can publish, update, and view [Datadog Status Pages][9] notices from an incident Slack channel. Before you start, create your status pages in Status Pages in Datadog. You can't create status pages from Slack. Optionally, set up [notice templates][10] in Status Pages to prefill a notice's title, message, and impacted components.
 
-To use this, turn on **Enable Status Pages notice creation** for the incident type in Incident Management settings. You also need the **Status Pages Notice Write** permission and at least Responder access to the status page.
+To publish Status Pages notices from Slack, turn on **Enable Status Pages notice creation** for the incident type in Incident Management settings. You also need the **Status Pages Notice Write** permission and at least Responder access to the status page.
 
 To publish a notice, run `/datadog statuspage` (or `/dd sp`) in the incident channel, or click **Publish Notice** in the action tray. To update a notice, run `/datadog statuspage update` or click **Update Notice**. To see all of the incident's notices, run `/datadog statuspage list` or click **View Notices**. In the notice message, you can use the `{{date}}` and `{{components_impacted}}` variables, the same as in notice templates.
 
