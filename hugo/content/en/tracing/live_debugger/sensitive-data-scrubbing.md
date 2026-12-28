@@ -12,9 +12,6 @@ further_reading:
 - link: "/security/sensitive_data_scanner/"
   tag: "Documentation"
   text: "Sensitive Data Scanner"
-- link: "https://www.datadoghq.com/blog/debug-production-code-freeze/"
-  tag: "Blog"
-  text: "Debug production during a code freeze with Live Debugger"
 ---
 
 ## Overview
