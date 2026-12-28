@@ -325191,6 +325191,17 @@ paths:
             items:
               type: string
             type: array
+        - description: |-
+            Optional Unix time hint, in seconds, used to optimize the lookup of the trace
+            in long-term storage.
+          example: 1716800000
+          in: query
+          name: time_hint
+          required: false
+          schema:
+            format: int32
+            maximum: 2147483647
+            type: integer
       responses:
         "200":
           content:

@@ -27,3 +27,9 @@ entries:
       - GetPrunedTraceByID
       - GetTraceByID
     title: Use JSONAPIErrorResponse for 429 TooManyRequestsResponse schemas
+  - change_type: modified
+    date: '2026-12-28'
+    link: https://github.com/DataDog/documentation/pull/43426
+    operations:
+      - GetTraceByID
+    title: Add time_hint to Get a trace by ID
