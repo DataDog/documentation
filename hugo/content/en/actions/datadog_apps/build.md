@@ -46,12 +46,12 @@ The scaffolded project includes:
 | `src/App.tsx` | Root UI component (React) |
 | `src/**/*.backend.ts` | Backend functions that run server-side with access to [Datadog connections][5] |
 | `vite.config.ts` | Build configuration with [`@datadog/vite-plugin`][6] pre-configured |
-| `datadog-app.config.json` | App configuration, such as the Datadog site and the IDs of the connections that store [the app's secrets][33] |
+| `datadog-app.config.json` | App configuration, such as the Datadog site and the IDs of the connections that store [the app's secrets][7] |
 | `package.json` | Dependencies and scripts (`dev`, `build`, `upload`) |
 
 ## Use the `datadog-app` skill
 
-The [`datadog-app` agent skill][7] gives AI coding agents guidance on Datadog Apps workflows, including scaffolding, local development, uploads, publishing, CI/CD, troubleshooting, DDSQL, and Action Catalog usage. The skill is available in the [agent-skills GitHub repository][8].
+The [`datadog-app` agent skill][8] gives AI coding agents guidance on Datadog Apps workflows, including scaffolding, local development, uploads, publishing, CI/CD, troubleshooting, DDSQL, and Action Catalog usage. The skill is available in the [agent-skills GitHub repository][9].
 
 ### Install
 
@@ -61,7 +61,7 @@ npx skills add datadog-labs/agent-skills \
   --full-depth -y
 ```
 
-The `skills` CLI supports Claude Code, Codex, Cursor, Gemini CLI, OpenCode, and other coding agents. To target a specific agent, see the [skills CLI documentation][9]. If the skill does not appear after installation, restart your coding agent.
+The `skills` CLI supports Claude Code, Codex, Cursor, Gemini CLI, OpenCode, and other coding agents. To target a specific agent, see the [skills CLI documentation][10]. If the skill does not appear after installation, restart your coding agent.
 
 ### Example prompts
 
@@ -85,14 +85,7 @@ When the dev server needs to call Datadog, such as when running a backend functi
 
 If you set both `DD_API_KEY` and `DD_APP_KEY`, the generated app uses those keys instead of OAuth.
 
-### App development reference
-
-For backend functions, secrets, UI components, and Datadog visualizations, see [App Development Reference][38].
-
-- <a id="backend-functions"></a><a id="example-backend-function"></a>[Backend functions][32]
-- <a id="use-secrets-in-backend-functions"></a><a id="add-a-secret"></a><a id="read-a-secret-in-a-backend-function"></a><a id="manage-secrets"></a><a id="give-a-service-account-access-to-secrets"></a>[Secrets][33]
-- <a id="ui-components"></a>[UI components][34]
-- <a id="datadog-visualizations"></a><a id="requirements"></a><a id="render-a-chart"></a><a id="supported-widgets-and-data-sources"></a><a id="time-frame"></a><a id="props"></a>[Datadog visualizations][35]
+For backend functions, secrets, UI components, and Datadog visualizations, see [App Development Reference][11].
 
 ## Build and upload your app
 
@@ -116,23 +109,19 @@ The following environment variables are available:
 | `DD_APPS_VERSION_NAME` | Optional. The version name for the uploaded app version. Must be a unique string per app. If unset, Datadog assigns a version name. |
 | `DD_APPS_UPLOAD_ASSETS` | If set, uploads built assets to Datadog. Set automatically by `npm run upload`. |
 
-For production deployments, [set up CI/CD with GitHub Actions](#set-up-cicd-with-github-actions). [`DataDog/apps-github-action`][25] handles the upload step for you.
+For production deployments, [set up CI/CD with GitHub Actions](#set-up-cicd-with-github-actions). [`DataDog/apps-github-action`][12] handles the upload step for you.
 
 After a successful upload, the build output displays a URL where your app is accessible in Datadog.
 
-## Share embedded app state with deep links
-
-See [Preserve state in shared links][36] for deep-link setup and configuration.
-
 ## Set up CI/CD with GitHub Actions
 
-To automatically upload your app on every push to the `main` branch, use the [`DataDog/apps-github-action`][25] GitHub Action. This action builds your app and uploads it to Datadog.
+To automatically upload your app on every push to the `main` branch, use the [`DataDog/apps-github-action`][12] GitHub Action. This action builds your app and uploads it to Datadog.
 
 CI/CD uploads require API and application key authentication. Create a Datadog API key and an application key with [Actions API Access][2] enabled, then store them as GitHub secrets.
 
-If your app uses secrets and runs as the service account that CI/CD uses, [give the service account access to your secrets][37].
+If your app uses secrets and runs as the service account that CI/CD uses, [give the service account access to your secrets][13].
 
-If your organization is not on US1 (`datadoghq.com`), set `auth.site` in `vite.config.ts` to your [Datadog site][27]. The build reads this configuration when uploading the app, so the same setting also applies to local development. Your Datadog site is `{{< region-param key="dd_site" >}}`.
+If your organization is not on US1 (`datadoghq.com`), set `auth.site` in `vite.config.ts` to your [Datadog site][14]. The build reads this configuration when uploading the app, so the same setting also applies to local development. Your Datadog site is `{{< region-param key="dd_site" >}}`.
 
 {{< site-region region="us3,us5,eu,ap1,ap2,uk1" >}}
 
@@ -200,7 +189,7 @@ Make sure you ran `npm run upload` (not `npm run build`), and that `dryRun` in `
 
 ### Node.js version errors during scaffolding
 
-The scaffolding tool requires Node.js 20.12.0 or later. If you see errors even on a supported version, upgrade to v22. Use a version manager such as [nvm][28], [Volta][29], or [fnm][30], or download from the [Node.js website][31].
+The scaffolding tool requires Node.js 20.12.0 or later. If you see errors even on a supported version, upgrade to v22. Use a version manager such as [nvm][15], [Volta][16], or [fnm][17], or download from the [Node.js website][18].
 
 ## Further reading
 
@@ -212,19 +201,15 @@ The scaffolding tool requires Node.js 20.12.0 or later. If you see errors even o
 [4]: https://app.datadoghq.com/organization-settings/application-keys
 [5]: /actions/connections/
 [6]: https://www.npmjs.com/package/@datadog/vite-plugin
-[7]: https://github.com/datadog-labs/agent-skills/tree/main/dd-apps/datadog-app
-[8]: https://github.com/datadog-labs/agent-skills/blob/main/README.md
-[9]: https://github.com/vercel-labs/skills
-[25]: https://github.com/DataDog/apps-github-action
-[27]: /getting_started/site/
-[28]: https://github.com/nvm-sh/nvm
-[29]: https://volta.sh
-[30]: https://github.com/Schniz/fnm
-[31]: https://nodejs.org
-[32]: /actions/datadog_apps/development_reference/#backend-functions
-[33]: /actions/datadog_apps/development_reference/#use-secrets-in-backend-functions
-[34]: /actions/datadog_apps/development_reference/#ui-components
-[35]: /actions/datadog_apps/development_reference/#datadog-visualizations
-[36]: /actions/datadog_apps/embed_apps/#share-embedded-app-state-with-deep-links
-[37]: /actions/datadog_apps/development_reference/#give-a-service-account-access-to-secrets
-[38]: /actions/datadog_apps/development_reference/
+[7]: /actions/datadog_apps/development_reference/#use-secrets-in-backend-functions
+[8]: https://github.com/datadog-labs/agent-skills/tree/main/dd-apps/datadog-app
+[9]: https://github.com/datadog-labs/agent-skills/blob/main/README.md
+[10]: https://github.com/vercel-labs/skills
+[11]: /actions/datadog_apps/development_reference/
+[12]: https://github.com/DataDog/apps-github-action
+[13]: /actions/datadog_apps/development_reference/#give-a-service-account-access-to-secrets
+[14]: /getting_started/site/
+[15]: https://github.com/nvm-sh/nvm
+[16]: https://volta.sh
+[17]: https://github.com/Schniz/fnm
+[18]: https://nodejs.org
