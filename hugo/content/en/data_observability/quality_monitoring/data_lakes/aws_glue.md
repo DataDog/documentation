@@ -159,12 +159,14 @@ For more information, see the [AWS Glue identity-based policy examples][4].
 
 ## (Optional) Configure Lake Formation access
 
-If you use AWS Lake Formation to manage access to your Glue Catalog tables, grant the Datadog role access to the databases and tables you want to monitor.
+If you use AWS Lake Formation, grant the Datadog role `DESCRIBE` on each monitored database. Also grant `DESCRIBE` and `SELECT` on the tables you want to monitor.
+
+**Note**: Table `SELECT` is required even without Athena queries. The AWS Glue Iceberg REST endpoint requires full `SELECT` privileges to vend temporary S3 credentials for reading Iceberg metadata files. `DATA_LOCATION_ACCESS` is not required because Datadog only reads catalog and metadata resources.
 
 {{< tabs >}}
 {{% tab "AWS CLI" %}}
 
-Use the following commands, replacing the placeholder values with your actual account ID, role name, database name, and S3 bucket:
+Use the following commands, replacing the placeholder values with your actual account ID, role name, and database name:
 
 ```bash
 PRINCIPAL=arn:aws:iam::<YOUR_AWS_ACCOUNT_ID>:role/<YOUR_DATADOG_ROLE_NAME>
@@ -172,30 +174,34 @@ PRINCIPAL=arn:aws:iam::<YOUR_AWS_ACCOUNT_ID>:role/<YOUR_DATADOG_ROLE_NAME>
 aws lakeformation grant-permissions \
   --principal DataLakePrincipalIdentifier=$PRINCIPAL \
   --resource '{"Database":{"Name":"<YOUR_DATABASE_NAME>"}}' \
-  --permissions DESCRIBE SELECT
+  --permissions DESCRIBE
 
 aws lakeformation grant-permissions \
   --principal DataLakePrincipalIdentifier=$PRINCIPAL \
-  --resource '{"TableWildcard":{"DatabaseName":"<YOUR_DATABASE_NAME>"}}' \
+  --resource '{"Table":{"DatabaseName":"<YOUR_DATABASE_NAME>","TableWildcard":{}}}' \
   --permissions DESCRIBE SELECT
-
-aws lakeformation grant-permissions \
-  --principal DataLakePrincipalIdentifier=$PRINCIPAL \
-  --resource '{"DataLocation":{"ResourceArn":"arn:aws:s3:::<YOUR_S3_BUCKET_NAME>"}}' \
-  --permissions DATA_LOCATION_ACCESS
 ```
 
 {{% /tab %}}
 {{% tab "AWS Console" %}}
 
+Grant database permissions and table permissions as two separate grants. Leave {{< ui >}}Grantable permissions{{< /ui >}} unchecked for both.
+
+To grant database access:
+
 1. In the AWS Console, navigate to {{< ui >}}Lake Formation{{< /ui >}} > {{< ui >}}Data lake permissions{{< /ui >}}.
 2. Click {{< ui >}}Grant{{< /ui >}}.
 3. Under {{< ui >}}Principals{{< /ui >}}, select {{< ui >}}IAM users and roles{{< /ui >}} and choose your Datadog role.
-4. Under {{< ui >}}LF-Tags or catalog resources{{< /ui >}}, select the database and tables you want to monitor.
-5. Under {{< ui >}}Permissions{{< /ui >}}, select {{< ui >}}DESCRIBE{{< /ui >}} and {{< ui >}}SELECT{{< /ui >}}.
+4. Under {{< ui >}}LF-Tags or catalog resources{{< /ui >}}, select {{< ui >}}Named Data Catalog resources{{< /ui >}}. Choose the database to monitor, and leave {{< ui >}}Tables{{< /ui >}} empty.
+5. Under {{< ui >}}Database permissions{{< /ui >}}, select {{< ui >}}Describe{{< /ui >}}.
 6. Click {{< ui >}}Grant{{< /ui >}}.
 
-{{< img src="data_observability/aws_glue/lakeformation-permissions.png" alt="Lake Formation permissions grant dialog in AWS Console" style="width:90%;" >}}
+To grant table access:
+
+1. Click {{< ui >}}Grant{{< /ui >}} again and choose the same Datadog role under {{< ui >}}Principals{{< /ui >}}.
+2. Under {{< ui >}}LF-Tags or catalog resources{{< /ui >}}, select {{< ui >}}Named Data Catalog resources{{< /ui >}}. Choose the same database, and select {{< ui >}}All tables{{< /ui >}} or specific tables.
+3. Under {{< ui >}}Table permissions{{< /ui >}}, select {{< ui >}}Select{{< /ui >}} and {{< ui >}}Describe{{< /ui >}}.
+4. Click {{< ui >}}Grant{{< /ui >}}.
 
 {{% /tab %}}
 {{< /tabs >}}
