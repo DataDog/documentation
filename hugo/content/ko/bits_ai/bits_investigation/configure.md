@@ -38,17 +38,17 @@ Bits Investigation은 다음 관측성 플랫폼과 통합되어 조사 중에 �
 - Sentry
 - Splunk
 
-플랫폼을 연결하려면 [{{< ui >}}Bits Investigation{{< /ui >}} > {{< ui >}}Settings{{< /ui >}} > {{< ui >}}Integrations{{< /ui >}}][4]로 이동합니다.
+플랫폼을 연결하려면 [{{< ui >}}Bits AI{{< /ui >}} > {{< ui >}}Settings{{< /ui >}} > {{< ui >}}Integrations{{< /ui >}}][4]로 이동합니다.
 
 ### ServiceNow {#servicenow}
 
 Bits Investigation은 ServiceNow와 통합되어 조사 중에 인시던트, 기술 자료 문서, 변경 요청 및 CMDB 구성 항목 종속성을 검색합니다.
 
-ServiceNow를 연결하려면 [{{< ui >}}Bits Investigation{{< /ui >}} > {{< ui >}}Settings{{< /ui >}} > {{< ui >}}Integrations{{< /ui >}}][4]로 이동합니다.
+ServiceNow를 연결하려면 [{{< ui >}}Bits AI{{< /ui >}} > {{< ui >}}Settings{{< /ui >}} > {{< ui >}}Integrations{{< /ui >}}][4]로 이동합니다.
 
 ## 조사 결과를 ITSM 및 협업 플랫폼으로 전송 {#send-investigation-findings-to-itsm-and-collaboration-platforms}
 
-기본적으로 모든 조사는 [Bits Investigations][1] 페이지에 나열됩니다.
+[{{< ui >}}Bits AI{{< /ui >}} > {{< ui >}}Autonomous Ops{{< /ui >}} > {{< ui >}}Runs{{< /ui >}}][1]에서 조사를 검토합니다. 자동 조사를 설정하려면 [Autonomous Ops 범위를 만듭니다][21].
 
 모니터링 경보 조사에서는 조사 결과 요약을 모니터링 상태 페이지에서 확인할 수 있습니다. 모니터링에 이미 `@slack`, `@case` 또는 `@oncall` [알림][2]이 구성되어 있는 경우, Bits가 자동으로 해당 대상에 조사 결과를 게시합니다. 그렇지 않은 경우, 아래 지침에 따라 해당 통합을 설정할 수 있습니다.
 
@@ -57,14 +57,17 @@ ServiceNow를 연결하려면 [{{< ui >}}Bits Investigation{{< /ui >}} > {{< ui 
 
 1. Slack 작업 공간에 [Datadog Slack 앱][3]이 설치되어 있는지 확인합니다.
 1. 모니터링에서 {{< ui >}}Configure notifications and automations{{< /ui >}}로 이동하여 `@slack-{channel-name}` 핸들을 추가합니다. 이렇게 설정하면 선택한 Slack 채널로 모니터링 알림이 전송됩니다.
-1. 마지막으로 [{{< ui >}}Bits Investigation{{< /ui >}} > {{< ui >}}Settings{{< /ui >}} > {{< ui >}}Integrations{{< /ui >}}][4]로 이동하여 Slack 작업 공간을 연결합니다. 이렇게 설정하면 Bits가 Slack의 모니터링 알림 바로 아래에 조사 결과를 작성할 수 있습니다.
+1. 마지막으로 [{{< ui >}}Bits AI{{< /ui >}} > {{< ui >}}Settings{{< /ui >}} > {{< ui >}}Integrations{{< /ui >}}][4]로 이동하여 Slack 워크스페이스를 연결합니다. 이렇게 설정하면 Bits가 Slack의 모니터링 알림 바로 아래에 조사 결과를 작성할 수 있습니다.
 
 <div class="alert alert-info">각 Slack 작업 공간은 하나의 Datadog 조직에만 연결할 수 있습니다.</div>
 
 ### Microsoft Teams {#microsoft-teams}
 
+Bits에 Microsoft 테넌트 액세스 권한을 부여하려면 Integrations Manage (`manage_integrations`) 권한이 필요합니다.
+
 1. [Microsoft 테넌트를 Datadog에 연결][12]합니다.
-1. 모니터링에서 {{< ui >}}Configure notifications and automations{{< /ui >}}로 이동하여 `@teams-{handle-name}` 핸들을 추가합니다. 이렇게 설정하면 선택한 MS Teams 채널로 모니터링 알림이 전송됩니다. Bits가 이러한 알림에 발견 결과를 추가합니다.
+1. 모니터링에서 {{< ui >}}Configure notifications and automations{{< /ui >}}로 이동하여 `@teams-{handle-name}` 핸들을 추가합니다. 이렇게 설정하면 선택한 MS Teams 채널로 모니터링 알림이 전송됩니다.
+1. [{{< ui >}}Bits Investigation{{< /ui >}} > {{< ui >}}Settings{{< /ui >}} > {{< ui >}}Integrations{{< /ui >}}][4]로 이동합니다. Microsoft Teams 통합에서 {{< ui >}}Grant Access{{< /ui >}}을 클릭합니다. 열리는 대화 상자에서 Microsoft 테넌트를 선택하고 {{< ui >}}Grant Access{{< /ui >}}을 클릭합니다. 이를 통해 Bits는 Microsoft Teams의 각 모니터 알림 스레드에 답변으로 조사 결과를 게시할 수 있습니다.
 
 ### Datadog Work Management {#datadog-work-management}
 
@@ -116,13 +119,15 @@ Bits Investigation에 적용되는 두 가지 RBAC 권한이 있습니다.
 
 사용자가 조사를 보거나, 실행하거나, 구성하지 못하게 하려면 User Access Manage 권한이 있는 관리자가 모든 역할에서 `bits_investigations_read` 및 `bits_investigations_write` 권한을 제거해야 합니다. 자세한 내용은 [Access Control][8]을 참조하세요.
 
-이러한 권한을 제거해도 이미 활성화된 모니터링에서의 자동 조사는 중단되지 않습니다. 자동 조사를 중단하려면 다음 중 하나를 수행하세요.
-- {{< ui >}}Bits Investigation{{< /ui >}} > [{{< ui >}}Monitors{{< /ui >}}][19]에서 각 모니터링에 대한 자동 조사를 끕니다.
-- {{< ui >}}Plan & Usage{{< /ui >}} > [{{< ui >}}AI Credits{{< /ui >}}][16]에서 조직 수준 토글을 사용하여 AI Credits를 통해 청구 가능한 모든 AI 제품을 비활성화합니다. 자세한 내용은 [AI 크레딧 관리자 제어][17]를 참조하세요.
+이러한 권한을 제거해도 이미 구성된 자동 조사는 중지되지 않습니다. 자동 조사 중지:
+- 범위 기반 조사의 경우 [Autonomous Ops 범위 관리][22]에서 조사를 트리거하는 범위를 업데이트하거나 제거합니다.
+- Autonomous Ops 외부에서 개별적으로 등록된 모니터의 경우 [{{< ui >}}Bits AI{{< /ui >}} > {{< ui >}}Settings{{< /ui >}} > {{< ui >}}Legacy Monitor Investigations{{< /ui >}}][19]에서 자동 조사를 끕니다.
+
+AI Credits를 통해 청구 가능한 모든 AI 제품을 비활성화하려면 {{< ui >}}Plan & Usage{{< /ui >}} > [{{< ui >}}AI Credits{{< /ui >}}][16]에서 조직 수준 토글을 사용합니다. 자세한 내용은 [AI 크레딧 관리자 제어][17]를 참조하세요.
 
 ## 실행 제한 구성 {#configure-rate-limits}
 
-실행 제한은 24시간 동안 Bits가 자동으로 실행할 수 있는 최대 조사 횟수를 정의합니다. 실행 제한에 도달한 후에도 [수동 조사][9]를 계속 트리거할 수 있습니다.
+Autonomous Ops 범위의 경우 [크레딧 할당량][23]을 사용하여 AI Credits 사용량을 제어합니다. 실행 제한은 24시간 동안 Bits가 자동으로 실행할 수 있는 최대 조사 횟수를 정의합니다. 실행 제한에 도달한 후에도 [수동 조사][9]를 계속 트리거할 수 있습니다.
 
 ### 실행 제한 유형 {#types-of-rate-limits}
 
@@ -139,12 +144,10 @@ Bits Investigation에 적용되는 두 가지 RBAC 권한이 있습니다.
 ### 실행 제한 설정 {#set-a-rate-limit}
 
 실행 제한을 설정하려면 다음 단계를 따르세요.
-1. [{{< ui >}}Bits Investigation{{< /ui >}} > {{< ui >}}Settings{{< /ui >}} > {{< ui >}}Rate Limits{{< /ui >}}][10]로 이동합니다.
+1. [{{< ui >}}Bits AI{{< /ui >}} > {{< ui >}}Settings{{< /ui >}} > {{< ui >}}Advanced{{< /ui >}}][10]로 이동하여 {{< ui >}}Investigation rate limits{{< /ui >}} 섹션을 찾습니다.
 2. 활성화하려는 실행 제한을 켭니다.
 3. 24시간 동안 실행할 최대 조사 횟수를 설정합니다.
 4.  {{< ui >}}Save{{< /ui >}}를 클릭합니다.
-
-{{< img src="bits_ai/rate_limits.png" alt="실행 제한 설정 옵션" style="width:60%;" >}}
 
 ## Audit Trail {#audit-trail}
 
@@ -167,16 +170,16 @@ Bits Investigation은 세 가지 [액션][15]을 제공합니다.
 
 [API를 통해][18] 프로그래밍 방식으로 조사를 실행하고 조회할 수 있습니다.
 
-[1]: https://app.datadoghq.com/bits-ai/investigations
+[1]: https://app.datadoghq.com/bits/autonomous-ops/activity
 [2]: /ko/monitors/notify
 [3]: https://docs.datadoghq.com/ko/integrations/slack/?tab=datadogforslack
-[4]: https://app.datadoghq.com/bits-ai/settings/integrations
+[4]: https://app.datadoghq.com/bits/settings/integrations
 [5]: /ko/incident_response/work_management/projects
 [6]: https://app.datadoghq.com/work/settings
 [7]: https://app.datadoghq.com/integrations/confluence
 [8]: /ko/account_management/rbac
-[9]: /ko/bits_ai/bits_investigation/investigate_issues#manually-start-an-investigation
-[10]: https://app.datadoghq.com/bits-ai/settings/rate-limits
+[9]: /ko/bits_ai/bits_investigation/investigate_issues/#manual-monitor-alerts
+[10]: https://app.datadoghq.com/bits/settings/advanced
 [11]: /ko/account_management/audit_trail/events/#bits-ai-sre
 [12]: /ko/integrations/microsoft-teams/?tab=datadogapprecommended
 [13]: /ko/integrations/github/
@@ -185,5 +188,8 @@ Bits Investigation은 세 가지 [액션][15]을 제공합니다.
 [16]: https://app.datadoghq.com/billing/bill-overview?detail_bd=ai_credits
 [17]: /ko/account_management/billing/ai_credits/#admin-controls
 [18]: /ko/api/latest/bits-ai/
-[19]: https://app.datadoghq.com/bits-ai/monitors/supported?auto_only=true
+[19]: https://app.datadoghq.com/bits/settings/legacy-monitor-investigations
 [20]: /ko/bits_ai/bits_detection/#permissions
+[21]: /ko/bits_ai/bits_autonomous_operations/#create-a-scope
+[22]: /ko/bits_ai/bits_autonomous_operations/#view-and-manage-scopes
+[23]: /ko/bits_ai/bits_autonomous_operations/#manage-credit-usage

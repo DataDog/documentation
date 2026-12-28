@@ -47,7 +47,7 @@ Marcos de prueba compatibles:
 
 ## Instalación del SDK de prueba de Swift {#installing-the-swift-testing-sdk}
 
-Existen tres formas en las que puede instalar el framework de prueba:
+Puede instalar el marco de pruebas de dos maneras:
 
 {{< tabs >}}
 {{% tab "Swift Package Manager" %}}
@@ -80,22 +80,6 @@ Existen tres formas en las que puede instalar el framework de prueba:
 
 
 [1]: https://github.com/DataDog/dd-sdk-swift-testing
-{{% /tab %}}
-{{% tab "CocoaPods" %}}
-
-1. Agregue la dependencia `DatadogSDKTesting` a los objetivos de prueba de su `Podfile`:
-
-{{< code-block lang="ruby" >}}
-target 'MyApp' do
-  # ...
-
-  target 'MyAppTests' do
-    inherit! :search_paths
-    pod 'DatadogSDKTesting'
-  end
-end
-{{< /code-block >}}
-
 {{% /tab %}}
 {{% tab "Vinculación de framework" %}}
 

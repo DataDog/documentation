@@ -2,7 +2,7 @@
 description: Worker 통계 및 로그를 확인하고 tap 및 top 명령을 통해 이벤트를 검사하고, Observability Pipelines
   설정 문제를 진단하는 방법을 알아보세요.
 disable_toc: false
-title: 문제 해결
+title: Troubleshooting
 ---
 ## 개요 {#overview}
 
@@ -125,6 +125,12 @@ Worker가 시작되지 않으면 Worker 로그가 Datadog으로 전송되지 않
 목적지에 [디스크 버퍼링][24]을 활성화한 상태에서 Kubernetes가 Worker 포드를 새 노드로 다시 예약한 후 Worker 포드가 `Pending` 상태에서 볼륨 다중 연결 오류 상태로 멈춰 있다면 이는 예상된 동작입니다. 이는 이전 노드의 영구 볼륨이 분리되지 않아서 발생하는 오류입니다. 포드는 자체적으로 복구됩니다.
 
 Datadog은 이 오류가 발생하는 경우에도 Worker StatefulSet의 기본 `podManagementPolicy: Parallel` 설정을 유지할 것을 권장합니다. `OrderedReady`로 전환하면 오류 발생 빈도는 줄지만, 복제본이 정상적으로 종료될 때까지 StatefulSet 확장이 차단됩니다. 이로 인해 이벤트 급증 시 파이프라인의 대응 속도가 느려집니다.
+
+### 디스크 버퍼 라이터에서 복구할 수 없는 오류가 발생했습니다. {#disk-buffer-writer-has-encountered-an-unrecoverable-error}
+
+Worker 로그에 `Disk buffer writer has encountered an unrecoverable error` 메시지가 표시되고 포드가 결국 `CrashLoopBackOff` 상태가 되면, [디스크 버퍼][24]를 저장하는 볼륨의 공간이 부족한 것입니다. 볼륨이 가득 차면 부분 쓰기로 인해 버퍼가 손상되며, Worker는 반복적으로 복구를 시도합니다. 복구하려면 PVC를 수동으로 삭제해야 하며, 이 과정에서 해당 PVC에 버퍼링된 모든 이벤트가 폐기됩니다.
+
+볼륨 공간이 부족해지는 것을 방지하려면 볼륨 크기를 버퍼 크기보다 최소 20% 이상 크게 설정하고 볼륨의 여유 공간에 대한 모니터를 설정하세요. 자세한 내용은 [Kubernetes에서 내구성 있는 디스크 버퍼 구성][33]을 참조하세요.
 
 ### 인증서 확인 실패 {#certificate-verify-failed}
 
@@ -262,7 +268,7 @@ Observability Pipelines 목적지는 이벤트를 다운스트림 통합으로 �
 
 ### 할당량 상태 동기화 실패 오류 {#failed-to-sync-quota-state-error}
 
-Quota 프로세서는 Datadog 조직 내의 모든 Worker 간에 동기화됩니다. 이 동기화에는 조직당 기본적으로 최대 50개의 Worker 제한이 있습니다. 조직의 Worker 수가 50개를 초과하는 경우:
+Quota 프로세서는 Datadog 조직 내의 모든 Worker 간에 동기화됩니다. 이 동기화에는 조직당 Worker 100개라는 기본 속도 제한이 적용됩니다. 조직의 Worker 수가 이 제한을 초과하는 경우:
 - 프로세서는 계속 실행되지만 다른 Worker와 올바르게 동기화되지 않아 할당량 제한에 도달한 이후에도 로그가 전송될 수 있습니다.
 - Worker는 `Failed to sync quota state errors`를 출력합니다.
 - 조직당 기본 Worker 수를 늘리려면 [지원팀에 문의][20]하세요.
@@ -313,3 +319,4 @@ Protobuf encoding failed: Error converting timestamp field: Can't convert '2012-
 [30]: /ko/observability_pipelines/monitoring_and_troubleshooting/pipeline_usage_metrics/?tab=sources#component-metrics
 [31]: /ko/observability_pipelines/monitoring_and_troubleshooting/monitoring_pipelines/
 [32]: /ko/getting_started/site/
+[33]: /ko/observability_pipelines/guide/configure_durable_disk_buffers_on_kubernetes/

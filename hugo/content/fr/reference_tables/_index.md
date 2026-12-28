@@ -77,9 +77,9 @@ Cliquez sur {{< ui >}}New Reference Table +{{< /ui >}}, puis chargez un fichier 
 
 {{< img src="reference_tables/schema_setup.png" alt="La section Définir le schéma montrant un tableau avec org_id marqué comme clé primaire et des colonnes avec des données pour l'ID d'organisation, le nom de l'organisation, l'organisation parente, le propriétaire du compte et le CSM " style="width:100%;">}}
 
-**Remarque** : La méthode de chargement manuel de fichiers CSV prend en charge les fichiers jusqu'à 200MB.
+**Remarque** : La méthode de téléversement manuel de fichiers CSV prend en charge les fichiers jusqu'à 200 MB.
 
-Après avoir créé un tableau, [modifiez ses lignes dans l'interface utilisateur](#edit-rows-in-the-ui) sans charger un autre fichier CSV.
+Après avoir créé un tableau, [modifiez ses lignes dans l'interface utilisateur](#edit-rows-in-the-ui) sans téléverser un autre fichier CSV.
 
 {{% /tab %}}
 {{% tab "Stockage cloud" %}}
@@ -245,13 +245,13 @@ Prévoyez plusieurs minutes pour que la synchronisation initiale se termine.
 
 Tout d'abord, [configurez l'intégration Salesforce][17] avec un compte et [accordez-lui un accès en lecture aux objets et champs sources][22].
 
-1. Sur la [page des Reference Tables][16], cliquez sur {{< ui >}}New Reference Table{{< /ui >}} et sélectionnez {{< ui >}}Salesforce{{< /ui >}}.
+1. Sur la [page Reference Tables][16], cliquez sur {{< ui >}}New Reference Table{{< /ui >}} et sélectionnez {{< ui >}}Salesforce{{< /ui >}}.
 2. Terminez la configuration :
    - {{< ui >}}Table name{{< /ui >}} : Un nom unique pour la Reference Table dans Datadog.
    - {{< ui >}}Salesforce Org{{< /ui >}} : Sélectionnez l'organisation que vous avez connectée dans l'intégration Salesforce. Si elle n'est pas répertoriée, cliquez sur {{< ui >}}Add Salesforce account{{< /ui >}}.
    - {{< ui >}}Primary Key{{< /ui >}} : Un champ renvoyé par la requête qui identifie de manière unique chaque ligne, tel que `Id`.
-   - {{< ui >}}Salesforce Query{{< /ui >}} : La requête SOQL à exécuter, par exemple, `SELECT Id, AccountId, OwnerId, Name FROM Contact`. Sélectionnez les champs directement sur l'objet, tels que `Name` ou `CustomField__c`. Les champs de relation tels que `Account.Name` ne sont pas pris en charge. Pour vérifier la requête avant de l'enregistrer, exécutez-la dans la [Salesforce Developer Console][19].
-3. Cliquez sur {{< ui >}}Save{{< /ui >}}. Vous revenez à la page des Reference Tables.
+   - {{< ui >}}Salesforce Query{{< /ui >}} : La requête SOQL à exécuter, par exemple `SELECT Id, AccountId, OwnerId, Name FROM Contact`. Sélectionnez les champs directement sur l'objet, tels que `Name` ou `CustomField__c`. Les champs de relation tels que `Account.Name` ne sont pas pris en charge. Pour vérifier la requête avant de l'enregistrer, exécutez-la dans la [Salesforce Developer Console][19].
+3. Cliquez sur {{< ui >}}Save{{< /ui >}}. Vous revenez à la page Reference Tables.
 
 Après la création, vous pouvez modifier {{< ui >}}Salesforce Query{{< /ui >}} en ouvrant le tableau et en cliquant sur {{< ui >}}Update Config{{< /ui >}}. Le nom du tableau, l'organisation Salesforce et la clé primaire ne peuvent pas être modifiés.
 
@@ -260,7 +260,7 @@ Après la création, vous pouvez modifier {{< ui >}}Salesforce Query{{< /ui >}} 
 Prévoyez plusieurs minutes pour que la synchronisation initiale se termine.
 
 - Vérifiez les [événements d'ingestion Salesforce][20] pour connaître l'état de la synchronisation et les erreurs.
-- Recherchez le tableau par son nom sur la [page des Reference Tables][16] et ouvrez son aperçu pour vérifier les données.
+- Recherchez le tableau par nom sur la [page Reference Tables][16] et ouvrez son aperçu pour vérifier les données.
 - Si l'ingestion échoue, vérifiez l'accès du compte aux objets et champs interrogés, ainsi que la requête SOQL.
 
 [16]: https://app.datadoghq.com/reference-tables
@@ -273,18 +273,18 @@ Prévoyez plusieurs minutes pour que la synchronisation initiale se termine.
 
 {{% collapse-content title="ServiceNow" level="h3" id="servicenow" %}}
 
-Configurez d'abord [l'intégration ServiceNow][18] avec un compte, puis [configurez l'accès à Query Builder et planifiez une requête][22].
+Tout d'abord, [configurez l'intégration ServiceNow][18] avec un compte, puis [configurez l'accès à Query Builder et planifiez une requête][22].
 
-1. Sur la [page des Reference Tables][16], cliquez sur {{< ui >}}New Reference Table{{< /ui >}} et sélectionnez {{< ui >}}ServiceNow{{< /ui >}}.
+1. Sur la [page Reference Tables][16], cliquez sur {{< ui >}}New Reference Table{{< /ui >}} et sélectionnez {{< ui >}}ServiceNow{{< /ui >}}.
 2. Terminez la configuration :
    - {{< ui >}}Table name{{< /ui >}} : Un nom unique pour la Reference Table dans Datadog.
    - {{< ui >}}Instance{{< /ui >}} : Sélectionnez l'instance que vous avez connectée dans l'intégration ServiceNow. Si elle n'est pas répertoriée, cliquez sur {{< ui >}}Add ServiceNow account{{< /ui >}}.
    - {{< ui >}}Query{{< /ui >}} : La requête Query Builder enregistrée à ingérer.
-   - {{< ui >}}Primary Key{{< /ui >}} : Une colonne de la CI racine de la requête qui identifie de manière unique chaque ligne.
-   - {{< ui >}}Additional Fields{{< /ui >}} (facultatif) : Chemins de champs dot-walked à inclure en plus des champs Query Builder, tels que `vendor.manufacturer.name`.
+   - {{< ui >}}Primary Key{{< /ui >}} : Une colonne du CI racine de la requête qui identifie de manière unique chaque ligne.
+   - {{< ui >}}Additional Fields{{< /ui >}} (facultatif) : Chemins de champs dot-walked à inclure en plus des champs de Query Builder, tels que `vendor.manufacturer.name`.
 3. Cliquez sur {{< ui >}}Save{{< /ui >}}. Vous revenez à la page Reference Tables.
 
-Les champs supplémentaires doivent utiliser des chemins pris en charge par la Table API de ServiceNow. Le nom de la colonne combine le nom du tableau racine avec les deux dernières parties du chemin. Par exemple, `vendor.manufacturer.name` avec le tableau racine `cmdb_ci_server` crée `cmdb_ci_server_manufacturer_name`.
+Les champs supplémentaires doivent utiliser des chemins pris en charge par la ServiceNow Table API. Le nom de la colonne combine le nom du tableau racine avec les deux dernières parties du chemin. Par exemple, `vendor.manufacturer.name` avec le tableau racine `cmdb_ci_server` crée `cmdb_ci_server_manufacturer_name`.
 
 Après la création, vous pouvez modifier {{< ui >}}Query{{< /ui >}} et {{< ui >}}Additional Fields{{< /ui >}}. Ouvrez le tableau et cliquez sur {{< ui >}}Update Config{{< /ui >}}. Le nom du tableau, l'instance ServiceNow et la clé primaire ne peuvent pas être modifiés.
 
@@ -311,7 +311,7 @@ Tout d'abord, [configurez l'intégration Snowflake][15] avec un compte et [accor
 2. Terminez la configuration :
    - {{< ui >}}Table name{{< /ui >}} : Un nom unique pour la Reference Table dans Datadog.
    - {{< ui >}}Snowflake Account{{< /ui >}} : Sélectionnez le compte que vous avez connecté dans l'intégration Snowflake. S'il n'est pas répertorié, cliquez sur {{< ui >}}Add Snowflake account{{< /ui >}}.
-   - {{< ui >}}Query{{< /ui >}} : Une requête SQL sélectionnant les données à ingérer, par exemple `SELECT customer_id, tier FROM database.schema.customers`.
+   - {{< ui >}}Query{{< /ui >}} : Une requête SQL qui sélectionne les données à ingérer, par exemple `SELECT customer_id, tier FROM database.schema.customers`.
    - {{< ui >}}Primary Key{{< /ui >}} : Une colonne renvoyée par la requête qui identifie de manière unique chaque ligne.
 3. Cliquez sur {{< ui >}}Save{{< /ui >}}. Vous êtes redirigé vers la page des détails du tableau. Prévoyez plusieurs minutes pour que la synchronisation initiale se termine.
 
@@ -322,6 +322,35 @@ Après la création, vous pouvez modifier {{< ui >}}Snowflake Account{{< /ui >}}
 [15]: /fr/integrations/snowflake-web/#connect-your-snowflake-account
 [16]: https://app.datadoghq.com/reference-tables
 [22]: /fr/integrations/snowflake-web/#reference-tables
+
+{{% /collapse-content %}}
+
+{{% collapse-content title="BigQuery" level="h3" id="bigquery" %}}
+
+Tout d'abord, [configurez l'intégration Google Cloud][21] avec un compte de service et [accordez-lui l'accès à BigQuery][22]. Si BigQuery n'est pas répertorié comme source, contactez le [support][5] pour vérifier la disponibilité.
+
+1. Sur la [page Reference Tables][16], cliquez sur {{< ui >}}New Reference Table{{< /ui >}} et sélectionnez {{< ui >}}BigQuery{{< /ui >}}.
+2. Terminez la configuration :
+   - {{< ui >}}Table name{{< /ui >}} : Un nom unique pour la Reference Table dans Datadog.
+   - {{< ui >}}Service Account Email{{< /ui >}} : Sélectionnez le compte de service que vous avez enregistré dans l'intégration Google Cloud. S'il n'est pas répertorié, cliquez sur {{< ui >}}Add GCP Account with BigQuery Access{{< /ui >}}.
+   - {{< ui >}}Project ID{{< /ui >}} : Le projet dans lequel exécuter la requête. Les projets disponibles dépendent du compte de service sélectionné.
+   - {{< ui >}}Location{{< /ui >}} : L'emplacement du jeu de données BigQuery, tel que `US`, `EU` ou `us-east1`.
+   - {{< ui >}}SQL Query{{< /ui >}} : Le SQL BigQuery à exécuter. Utilisez des accents graves autour des noms de tableaux entièrement qualifiés, par exemple ``SELECT customer_id, tier FROM `project_id.dataset_id.customers` ``.
+   - {{< ui >}}Primary Key{{< /ui >}} : Une colonne renvoyée par la requête qui identifie de manière unique chaque ligne.
+3. Cliquez sur {{< ui >}}Save{{< /ui >}}. Vous êtes redirigé vers la page des détails du tableau. Prévoyez plusieurs minutes pour que la synchronisation initiale se termine.
+
+Les requêtes exécutées par Datadog entraînent des frais BigQuery. Sélectionnez uniquement les lignes et les colonnes dont vous avez besoin.
+
+Après la création, vous pouvez modifier {{< ui >}}Location{{< /ui >}} et {{< ui >}}SQL Query{{< /ui >}} en ouvrant le tableau et en cliquant sur {{< ui >}}Update Config{{< /ui >}}. Le nom du tableau, le compte de service, le projet et la clé primaire ne peuvent pas être modifiés.
+
+#### Dépannage {#bigquery-troubleshooting}
+
+Si aucun projet n'est disponible, ajoutez le projet à la configuration de l'intégration Google Cloud du compte de service.
+
+[5]: /fr/help/
+[16]: https://app.datadoghq.com/reference-tables
+[21]: /fr/integrations/google-cloud-platform/#setup
+[22]: /fr/integrations/google-cloud-bigquery/#reference-tables
 
 {{% /collapse-content %}}
 
@@ -347,22 +376,22 @@ Les noms de Reference Table et les en-têtes de colonne sont validés selon les 
 
 ### Modifier les lignes dans l'interface utilisateur {#edit-rows-in-the-ui}
 
-Modifiez des lignes individuelles dans l'interface utilisateur au lieu de charger un autre fichier CSV. La modification dans l'interface utilisateur n'est disponible que pour les Reference Tables avec une source **Local File**. Elle n'est pas disponible pour les tableaux reposant sur un stockage cloud ou sur une intégration. La modification nécessite l'autorisation `reference_tables_write` et un accès en modification au tableau. Consultez la section [Autorisations][13].
+Modifiez des lignes individuelles dans l'interface utilisateur au lieu d'importer un autre fichier CSV. La modification via l'interface utilisateur n'est disponible que pour les Reference Tables avec une source **Local File**. Elle n'est pas disponible pour les tableaux basés sur le stockage cloud ou les intégrations. La modification nécessite l'autorisation `reference_tables_write` et un accès en modification au tableau. Consultez la section [Autorisations][13].
 
 1. Ouvrez la page de détails de la Reference Table.
 2. Dans **Table Preview**, cliquez sur {{< ui >}}Edit Table{{< /ui >}}.
 3. Apportez des modifications aux lignes :
    - Cliquez sur une cellule pour modifier sa valeur.
    - Cliquez sur {{< ui >}}Add Row{{< /ui >}} pour ajouter une ligne.
-   - Passez la souris sur une ligne et cliquez sur l'icône de corbeille ({{< ui >}}Remove row{{< /ui >}}) pour la supprimer.
-4. Résolvez les erreurs de validation en surbrillance, y compris les clés primaires manquantes ou en double et les valeurs qui ne correspondent pas aux types de colonne.
+   - Survolez une ligne et cliquez sur l'icône de corbeille ({{< ui >}}Remove row{{< /ui >}}) pour la supprimer.
+4. Résolvez les erreurs de validation en surbrillance, y compris les clés primaires manquantes ou en double et les valeurs qui ne correspondent pas aux types de colonnes.
 5. Cliquez sur {{< ui >}}Save Version{{< /ui >}} pour appliquer les modifications.
 
-Vos modifications resteraient dans un brouillon jusqu'à ce que vous cliquiez sur {{< ui >}}Save Version{{< /ui >}}. Le brouillon inclut les modifications que vous effectuez sur différentes pages du tableau et sur les lignes que vous trouvez avec le champ de recherche. Les lignes que vous n'avez pas modifiées ou supprimées restent inchangées. Cliquez sur {{< ui >}}Cancel{{< /ui >}} et confirmez pour ignorer les modifications non enregistrées.
+Vos modifications restent dans un brouillon jusqu'à ce que vous cliquiez sur {{< ui >}}Save Version{{< /ui >}}. Le brouillon inclut les modifications que vous apportez sur différentes pages du tableau et sur les lignes que vous trouvez avec le champ de recherche. Les lignes que vous n'avez pas modifiées ou supprimées restent inchangées. Cliquez sur {{< ui >}}Cancel{{< /ui >}} et confirmez pour ignorer les modifications non enregistrées.
 
-Pour les tableaux de moins de 10 000 lignes, utilisez les pages numérotées pour parcourir et modifier toutes les lignes. Pour les tableaux de 10 000 lignes ou plus, l'aperçu affiche les 100 premières lignes.
+Pour les tableaux de moins de 10 000 lignes, utilisez les pages numérotées pour parcourir et modifier toutes les lignes. Pour les tableaux de 10 000 lignes ou plus, l'aperçu affiche les 100 premières lignes.
 
-Quelle que soit la taille du tableau, utilisez le champ de recherche pour trouver et modifier une ligne par sa clé primaire. Le champ est intitulé {{< ui >}}Search by{{< /ui >}}, suivi du nom de la colonne de clé primaire, par exemple, {{< ui >}}Search by id{{< /ui >}}.
+Quelle que soit la taille du tableau, utilisez le champ de recherche pour rechercher et modifier une ligne par sa clé primaire. Le champ est intitulé {{< ui >}}Search by{{< /ui >}} suivi du nom de la colonne de clé primaire, par exemple {{< ui >}}Search by id{{< /ui >}}.
 
 ### Remplacer les données par un fichier CSV {#replace-data-with-a-csv-file}
 

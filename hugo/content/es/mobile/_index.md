@@ -41,7 +41,12 @@ Descargue la aplicación desde [Apple App Store][1] para su dispositivo iOS, o d
 
 ### Inicio de sesión {#logging-in}
 
-Puede iniciar sesión utilizando la autenticación estándar, la autenticación de Google o [SAML][3], tanto para la región de EE. UU. como para la de la UE.
+Los métodos de inicio de sesión disponibles dependen de su sitio de Datadog:
+
+| Sitio de Datadog | Métodos de inicio de sesión | Opciones de SAML adicionales |
+| --- | --- | --- |
+| Sitios comerciales | Autenticación estándar, autenticación de Google o [SAML][3] | Código QR o [entrada manual](#manual-entry) |
+| US1-FED y US2-FED | Autenticación estándar o [SAML][3] | [Entrada manual](#manual-entry) |
 
 #### Habilitación de SAML {#enabling-saml}
 
@@ -54,7 +59,7 @@ El inicio de sesión con SAML requiere que configure y autentique su proveedor S
 5. Mientras esté en su dispositivo móvil, abra el correo electrónico y haga clic en el enlace indicado a través de su navegador predeterminado.
 6. Ingrese las credenciales SAML de su organización para ser redirigido a una sesión autenticada de la aplicación móvil de Datadog.
 
-Opcionalmente, también puede autenticarse mediante un código QR o entrada manual, como se describe a continuación.
+<div class="d-none site-region-container" data-region="us,us3,us5,eu,ap1,ap2,uk1">
 
 ##### Código QR {#qr-code}
 
@@ -62,6 +67,8 @@ Opcionalmente, también puede autenticarse mediante un código QR o entrada manu
 2. Use la aplicación de cámara predeterminada de su teléfono para escanear el código QR y luego toque el enlace sugerido para abrir la aplicación móvil de Datadog. Se iniciará sesión automáticamente.
 
 **Nota**: Si hace clic en el botón {{< ui >}}Log in to Mobile App{{< /ui >}} de una organización en la que no ha iniciado sesión actualmente, el UUID de la organización se inserta automáticamente en la pantalla de inicio de sesión. Aun así, debe proporcionar la autenticación mediante su método estándar.
+
+</div>
 
 ##### Entrada manual {#manual-entry}
 
@@ -104,7 +111,7 @@ Para cerrar sesión, navegue a la página {{< ui >}}Settings{{< /ui >}} en la ap
 
 La página de On-Call proporciona una vista integral de los turnos, horarios, páginas y políticas de escalamiento de On-Call. Puede filtrar la información por usuario, equipo, urgencia, estado o fecha para encontrar rápidamente detalles relevantes. Al tocar {{< ui >}}Escalate{{< /ui >}} se le solicitará que confirme el escalamiento al siguiente nivel de la política. Al tocar {{< ui >}}Declare Incident{{< /ui >}} se le solicitará que ingrese un título y proporcione los atributos relevantes del incidente.
 
-Puede iniciar un page a un individuo o equipo, y también anular los turnos existentes tocando el turno que desea anular. Puede ver las investigaciones del seguimiento Bits Investigation para obtener hallazgos y conclusiones iniciales. Para obtener más información, consulte [Datadog On-Call][20].
+Puede iniciar un page a un individuo o equipo, y también anular los turnos existentes tocando el turno que desea anular. Para obtener más información, consulte [Datadog On-Call][20].
 
 Para configurar las notificaciones de On-Call en su dispositivo móvil, consulte la guía para [Configurar su dispositivo móvil para Datadog On-Call][21].
 
@@ -173,7 +180,7 @@ En la página de Dashboards, puede visualizar y buscar todos los dashboards a lo
 - Los enlaces de Dashboard configurados en UTC se abren en UTC en la aplicación móvil. Para obtener más información, consulte [Dashboard Configurations][24].
 - No todos los tipos de widgets están disponibles, lo que significa que no muestran datos en la aplicación móvil. Esto incluye el mapa de topología, el widget de lista (todas las fuentes de datos), el widget de mapa de árbol heredado y el widget de resumen de SLO.
 
-## Seguimientos {#monitors}
+## Monitores {#monitors}
 
 {{< tabs >}}
 {{% tab "iOS" %}}
@@ -278,6 +285,10 @@ En la página de Servicios, puede ver, buscar y filtrar todos los servicios a lo
 
 ## Bits AI {#bits-ai}
 
+{{< site-region region="gov,gov2" >}}
+<div class="alert alert-danger">Bits AI no es compatible con su <a href="/getting_started/site">sitio de Datadog</a> seleccionado ({{< region-param key="dd_site_name" >}}).</div>
+{{< /site-region >}}
+
 {{< tabs >}}
 {{% tab "iOS" %}}
 
@@ -294,6 +305,11 @@ En la página de Servicios, puede ver, buscar y filtrar todos los servicios a lo
 En la página de inicio de Bits AI, puede hacer preguntas sobre su sistema o incidente activo por voz o texto. Bits Chat tiene contexto sobre la documentación pública, la telemetría y la propiedad de Datadog. Para obtener más información, consulte [Bits Chat][27].
 
 ### Bits Investigation {#bits-investigation}
+
+{{< site-region region="gov,gov2" >}}
+<div class="alert alert-danger">Bits Investigation no es compatible con su <a href="/getting_started/site">sitio de Datadog</a> seleccionado ({{< region-param key="dd_site_name" >}}).</div>
+{{< /site-region >}}
+
 {{< tabs >}}
 {{% tab "iOS" %}}
 
@@ -311,11 +327,15 @@ Cuando está habilitado, Bits Investigation inicia investigaciones directamente 
 
 ### Bits Code {#bits-code}
 
+{{< site-region region="gov,gov2" >}}
+<div class="alert alert-danger">Bits Code no es compatible con su <a href="/getting_started/site">sitio de Datadog</a> seleccionado ({{< region-param key="dd_site_name" >}}).</div>
+{{< /site-region >}}
+
 Inicie y supervise sesiones de [Bits Code][30] desde su dispositivo móvil. Realice un seguimiento del progreso de una sesión, vea cuándo Bits Code necesita su intervención y tome medidas sin tener que volver a su computadora.
 
 <div class="alert alert-warning">Bits Code solo está disponible en la aplicación para iOS. Aún no está disponible en Android.</div>
 
-{{< img src="mobile/ios_bits_code.png" style="width:100%; background:none; border:none; box-shadow:none;" alt="Una sesión de Bits Code en la aplicación móvil de Datadog para iOS, que muestra un resumen de la corrección y la diferencia de código lado a lado">}}
+{{< img src="mobile/ios_bits_code.png" style="width:100%; background:none; border:none; box-shadow:none;" alt="Una sesión de Bits Code en la aplicación móvil de Datadog para iOS, que muestra un resumen de la corrección y el diff de código lado a lado">}}
 
 ## Pregunta frecuente {#frequently-asked-question}
 ### ¿Cómo permanezco registrado en la aplicación móvil? {#how-do-i-remain-logged-into-the-mobile-app}

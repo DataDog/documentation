@@ -1,17 +1,17 @@
 ---
-description: BYOC Logs 인덱서 및 컴팩터가 생성하는 객체 스토리지 PUT 요청 수 추정
+description: BYOC for Logs 인덱서 및 컴팩터가 생성하는 객체 스토리지 PUT 요청 수 추정
 further_reading:
 - link: /byoc-logs/operate/sizing/
   tag: 설명서
-  text: BYOC Logs 클러스터 크기 조정
+  text: BYOC for Logs 클러스터 규모 산정
 - link: /byoc-logs/introduction/architecture/
   tag: 설명서
-  text: BYOC Logs 아키텍처에 대해 자세히 알아보기
+  text: BYOC for Logs 아키텍처에 대해 자세히 알아보기
 title: 오브젝트 스토리지 요청량 추정
 ---
 {{< jqmath-vanilla >}}
 
-## 개요 {#overview}
+## Overview {#overview}
 
 객체 스토리지(Amazon S3, Google Cloud Storage, Azure Blob Storage)는 **저장된 데이터**와 **API 요청** 모두에 대해 요금을 청구합니다. 이 페이지는 **인덱서**와 **컴팩터**에 의해 쓰기 경로에서 생성되는 **PUT 요청**을 추정합니다.
 

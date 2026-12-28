@@ -48,7 +48,7 @@ Follow the [in-app installation flow in Datadog][3]. This is the recommended flo
 
 The Fleet Automation flow helps configure your Datadog Agent container with Datadog's recommended instructions. To configure this manually, see the examples below.
 
-Use the following command to run the Agent as a Docker container once on each host you want to monitor. Replace `<DATADOG_API_KEY>` with your Datadog API key and `<DATADOG_SITE>` with your {{< region-param key=dd_site code="true" >}}.
+Use the following command to run the Agent as a Docker container once on each host you want to monitor. Replace `<DATADOG_API_KEY>` with your Datadog API key and `<DATADOG_SITE>` with {{< region-param key=dd_site code="true" >}}.
 
 {{< tabs >}}
 {{% tab "Linux" %}}

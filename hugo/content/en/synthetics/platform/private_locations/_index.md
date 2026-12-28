@@ -67,7 +67,7 @@ If you require FIPS support, use the [FIPS compliant image][26] on Docker hub.
 [103]: https://www.datadoghq.com/legal/eula/
 
 {{% /tab %}}
-{{% tab "Helm" %}}
+{{% tab "Helm chart" %}}
 
 Private locations are Kubernetes deployments that you can install on your Kubernetes cluster with Helm. The [helm chart][101] can run on Linux-based Kubernetes.
 
@@ -325,7 +325,7 @@ For OpenShift, run the private location with the `anyuid` SCC. This is required 
 
 {{< /tab >}}
 
-{{% tab "Helm Chart" %}}
+{{% tab "Helm chart" %}}
 
 The [Datadog Synthetic Monitoring Private Location Helm chart][2] supports two deployment modes:
 
@@ -453,7 +453,7 @@ Create a new Fargate task definition that matches the following. Replace each pa
 
 {{< /tab >}}
 
-{{% tab "Fargate with AWS Secret Manager" %}}
+{{% tab "Fargate with AWS Secrets Manager" %}}
 
 Create a secret in AWS secret manager to store all or part of the previously generated private location configuration. Keep in mind that the `publicKey` cannot be kept as it is in the configuration file. For example:
 
@@ -769,7 +769,7 @@ readinessProbe:
 
 {{% /tab %}}
 
-{{% tab "Helm Chart" %}}
+{{% tab "Helm chart" %}}
 
 ```yaml
 livenessProbe:
@@ -886,7 +886,7 @@ livenessProbe:
 
 {{% /tab %}}
 
-{{% tab "Helm Chart" %}}
+{{% tab "Helm chart" %}}
 
 ```yaml
 livenessProbe:

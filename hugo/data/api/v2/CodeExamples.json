@@ -321,6 +321,34 @@
       "description": "Edit an AuthN Mapping returns \"OK\" response"
     }
   ],
+  "CreateSecurityAgentSituationalKnowledge": [
+    {
+      "group": "bits_security_analyst",
+      "suffix": "",
+      "description": "Create a situational knowledge entry returns \"Created\" response"
+    }
+  ],
+  "CreateSecurityAgentSkill": [
+    {
+      "group": "bits_security_analyst",
+      "suffix": "",
+      "description": "Create a skill returns \"Created\" response"
+    }
+  ],
+  "UpdateSecurityAgentSituationalKnowledge": [
+    {
+      "group": "bits_security_analyst",
+      "suffix": "",
+      "description": "Update a situational knowledge entry returns \"OK\" response"
+    }
+  ],
+  "UpdateSecurityAgentSkill": [
+    {
+      "group": "bits_security_analyst",
+      "suffix": "",
+      "description": "Update a skill returns \"OK\" response"
+    }
+  ],
   "SubmitCILog": [
     {
       "group": "ci_visibility_logs",
@@ -3132,6 +3160,13 @@
       "description": "Create a ticket creation rule returns \"Successfully created the ticket creation rule\" response"
     }
   ],
+  "CreateSignalGroupingStrategy": [
+    {
+      "group": "security_monitoring",
+      "suffix": "",
+      "description": "Create a user-defined signal grouping strategy returns \"Created\" response"
+    }
+  ],
   "CreateSecurityFindingsAutomationInboxRule": [
     {
       "group": "security_monitoring",
@@ -3407,6 +3442,13 @@
       "description": "Update a severity modifier rule returns \"Successfully updated the severity modifier rule\" response"
     }
   ],
+  "UpdateSignalGroupingStrategyConfiguration": [
+    {
+      "group": "security_monitoring",
+      "suffix": "",
+      "description": "Update a signal grouping strategy configuration returns \"OK\" response"
+    }
+  ],
   "UpdateSecurityMonitoringSuppression": [
     {
       "group": "security_monitoring",
@@ -3419,6 +3461,13 @@
       "group": "security_monitoring",
       "suffix": "",
       "description": "Update a ticket creation rule returns \"Successfully updated the ticket creation rule\" response"
+    }
+  ],
+  "UpdateSignalGroupingStrategy": [
+    {
+      "group": "security_monitoring",
+      "suffix": "",
+      "description": "Update a user-defined signal grouping strategy returns \"OK\" response"
     }
   ],
   "UpdateSecurityFindingsAutomationInboxRule": [

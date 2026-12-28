@@ -139,7 +139,7 @@ En cas de problème, vous pouvez consulter le guide [Dépannage d'APM][29].
 [7]: /fr/tracing/trace_pipeline/trace_retention/#retention-filters
 [8]: /fr/tracing/trace_pipeline/generate_metrics/
 [9]: /fr/tracing/other_telemetry/connect_logs_and_traces/
-[10]: /fr/real_user_monitoring/correlate_with_other_telemetry/apm
+[10]: /fr/real_user_monitoring/enrich_rum_data/track_frontend_to_backend_traces/
 [11]: /fr/synthetics/apm/
 [12]: /fr/tracing/trace_explorer/#live-search-for-15-minutes
 [13]: /fr/tracing/services/services_map/

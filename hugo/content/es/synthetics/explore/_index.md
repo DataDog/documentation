@@ -1,128 +1,129 @@
 ---
 aliases:
 - /es/synthetics/search/
-description: Aprende a buscar y gestionar tus tests Synthetic.
+description: Aprenda a buscar y administrar sus pruebas Synthetic.
 further_reading:
 - link: https://www.datadoghq.com/blog/test-creation-best-practices/
   tag: Blog
-  text: Prácticas recomendadas para crear tests de extremo a extremo
+  text: Mejores prácticas para crear pruebas de extremo a extremo
 - link: https://www.datadoghq.com/blog/test-maintenance-best-practices/
   tag: Blog
-  text: Prácticas recomendadas para el mantenimiento de tests de extremo a extremo
+  text: Mejores prácticas para mantener pruebas de extremo a extremo
 - link: /synthetics/explore/saved_views
   tag: Documentación
-  text: Información sobre las vistas guardadas
+  text: Obtenga información sobre Saved Views
 - link: /synthetics/explore/results_explorer
   tag: Documentación
-  text: Más información sobre Synthetic Monitoring y Testing Results Explorer
+  text: Obtenga más información sobre Synthetic Monitoring & Testing Results Explorer
 - link: /events/explorer
   tag: Documentación
-  text: Información sobre el explorador de eventos
-title: Buscar y gestionar tests Synthetic
+  text: Obtenga más información sobre Events Explorer
+title: Buscar y administrar pruebas Synthetic
 ---
+## Descripción general {#overview}
 
-## Información general
+En la [página de pruebas Synthetic][1], puede acceder a todas sus pruebas, [buscarlas](#search-for-tests) y [administrarlas](#manage-tests). 
 
-Puedes [buscar](#search-for-tests), [gestionar](#manage-tests) y acceder a todos los tests de la [página de Tests Synthetic][1]. 
+{{< img src="synthetics/search/synthetic_tests_page_2.png" alt="Página de pruebas Synthetic de Synthetic Monitoring" style="width:100%" >}}
 
-{{< img src="synthetics/search/synthetic_tests_page_2.png" alt="Página de tests de Synthetic Monitoring" style="width:100%" >}}
+## Buscar pruebas {#search-for-tests}
 
-## Buscar tests
+### Personalizar columnas {#customize-columns}
 
-### Personalizar columnas
-
-Haz clic en el icono de engranaje **Customize** (Personalizar) situado en la parte derecha de la página para añadir columnas adicionales según sea necesario: 
+Haga clic en el icono de engranaje {{< ui >}}Customize{{< /ui >}} del lado derecho de la página para agregar columnas adicionales según sea necesario: 
 
 - Pasos
 - Frecuencia
 - Dispositivos
-- Localizaciones
+- Ubicaciones
 - Aplicación móvil
 - Creador
-- Ejecución de la IC
+- Ejecución de CI
 - Monitor
 - Últimas ejecuciones
 
-{{< img src="synthetics/search/synthetic_tests_customize_column.png" alt="Página de tests de Synthetic Monitoring con el menú desplegable de columnas seleccionado" style="width:100%" >}}
+{{< img src="synthetics/search/synthetic_tests_customize_column.png" alt="Página de pruebas Synthetic de Synthetic Monitoring con el menú desplegable de columnas seleccionado" style="width:100%" >}}
 
-### Facetas y etiquetas
+### Facetas y etiquetas {#facets-and-tags}
 
-El panel **Synthetic Monitoring Monitoring Filters** (Filtros de monitorización de Synthetic Monitoring) de la izquierda enumera las facetas predeterminadas que puedes utilizar para buscar tus tests.
+El panel {{< ui >}}Synthetic Monitoring Filters{{< /ui >}} a la izquierda enumera las facetas predeterminadas que puede usar para buscar sus pruebas. 
 
-Al usar [facetas](#facets-and-tags), puedes realizar las siguientes acciones:
+Al usar [facetas](#facets-and-tags), puede realizar las siguientes acciones:
 
-- Buscar tests Synthetic específicos.
-- Gestionar tus tests con acciones en bloque.
+- Buscar pruebas Synthetic específicas
+- Administrar sus pruebas con acciones masivas
 
 Las facetas predeterminadas incluyen lo siguiente:
 
 | Faceta          | Descripción                                                                   |
 |----------------|-------------------------------------------------------------------------------|
-| `Type`         | El tipo de test Synthetic: `browser`, `api`, `api-multi`, `api-websocket`, `api-ssl`, `api-dns`, `api-tcp`, `api-udp`, `api-icmp` o `api-grpc`. |
-| `Status`       | El estado del test Synthetic: `OK`, `Alert` o `No Data`.                       |
-| `Creator`      | Quien ha creado el test Synthetic.                                            |
-| `Team`         | El equipo responsable de responder un test Synthetic.                    |
-| `Region`       | Las localizaciones gestionadas y privadas desde las que se está ejecutando el test Synthetic.         |
-| `State`        | El estado del test Synthetic: `live` o `paused`.                          |
-| `Notification` | El identificador que utiliza el test Synthetic para las notificaciones.                      |
-| `Env`          | El entorno en el que se ejecuta el test Synthetic.                             |
-| `CI/CD Execution Rule` | El estado de la ejecución del test: `Blocking`, `Non-blocking` o `Skipped`. |
-| `Endpoint`     | La url o dominio al que se dirige el test.                                      |
+| `Type`         | El tipo de prueba Synthetic: `browser`, `api`, `api-multi`, `api-websocket`, `api-ssl`, `api-dns`, `api-tcp`, `api-udp`, `api-icmp` o `api-grpc`. |
+| `Status`       | El estado de la prueba Synthetic: `OK`, `Alert` o `No Data`.                       |
+| `Creator`      | El creador de la prueba Synthetic.                                            |
+| `Team`         | El equipo responsable de responder a la prueba Synthetic.                    |
+| `Region`       | Las ubicaciones administradas y privadas desde las que se ejecuta la prueba Synthetic.         |
+| `State`        | El estado de la prueba Synthetic: `live` o `paused`.                          |
+| `Notification` | El identificador utilizado por la prueba Synthetic para las notificaciones.                      |
+| `Env`          | El entorno en el que se ejecuta la prueba Synthetic.                             |
+| `CI/CD Execution Rule` | El estado de la ejecución de prueba: `Blocking`, `Non-blocking` o `Skipped`. |
+| `Endpoint`     | La URL o el dominio al que apunta la prueba.                                      |
 
-<div class="alert alert-info"> Nota: Es posible que veas valores de facetas procedentes de tests a los que no tienes acceso. </div>
+<div class="alert alert-info">Es posible que vea valores de faceta provenientes de pruebas a las que no tiene acceso.</div>
 
-El panel **Tags** (Etiquetas) debajo de **Synthetic Filters** (Filtros de Synthetic) detalla varias etiquetas predeterminadas que puedes utilizar para identificar tus tests.
+El panel {{< ui >}}Tags{{< /ui >}} situado debajo de {{< ui >}}Synthetic Filters{{< /ui >}} enumera varias etiquetas predeterminadas que puede usar para identificar sus pruebas. 
 
-Las etiquetas predeterminadas incluyen:
+Las etiquetas predeterminadas incluyen las siguientes:
 
 | Etiqueta          | Descripción                                                                     |
 |----------------|-------------------------------------------------------------------------------|
-| `Tag`          | La etiqueta que tiene asignada el test de Synthetic.                                       |
-| `Service`      | El servicio en el que se está ejecutando el test de Synthetic.                                 |
-| `Private Locations`| Si las localizaciones privadas están activadas o desactivadas: `true` o `false`.          |
+| `Tag`          | La etiqueta asignada a la prueba Synthetic.                                       |
+| `Service`      | El servicio en el que se ejecuta la prueba Synthetic.                                 |
+| `Private Locations`| Si las ubicaciones privadas están habilitadas o no: `true` o `false`.          |
 
-Para obtener más información, consulta [Usar etiquetas][4].
+Para obtener más información, consulte [Uso de etiquetas][4].
 
-### Crear una consulta de búsqueda
+### Crear una consulta de búsqueda {#create-a-search-query}
 
-Busca tests haciendo clic en las facetas de la izquierda o escribiendo tu propia consulta personalizada en la barra de búsqueda. Cuando la edites, los resultados de búsqueda se actualizarán en tiempo real.
+Busque pruebas haciendo clic en las facetas a la izquierda o escribiendo su propia consulta personalizada en la barra de búsqueda. A medida que edita la consulta, los resultados de búsqueda se actualizan en tiempo real.
 
-Cuando quieras activar y anular la selección de facetas, la barra de búsqueda reflejará automáticamente tus cambios. También puedes modificar la consulta de la barra de búsqueda o escribir una consulta nueva para activar o anular la selección de las facetas de la izquierda.
+Cuando selecciona y deselecciona facetas, la barra de búsqueda refleja automáticamente sus cambios. De manera similar, puede modificar la consulta de la barra de búsqueda o escribir una consulta desde cero en la barra de búsqueda para seleccionar y deseleccionar las facetas a la izquierda. 
 
-* **Búsqueda de texto libre**: indica el texto que quieras en la barra de búsqueda para buscar un test por nombre.
-* **Buscar en una única faceta**: haz clic en el valor de una faceta para crear una consulta de búsqueda que incluya solo ese valor de faceta. Por ejemplo, `type:api`. Para añadir otro valor de la misma faceta a tu búsqueda, haz clic en la casilla del valor adicional. También puedes añadir el valor adicional con un operador booleano `OR` y ajustar los valores mediante comillas y paréntesis. Por ejemplo, `type:("api" OR "api-ssl")`.
-* **Buscar en varias facetas y textos**: haz clic en los valores de faceta de varios tipos de facetas para personalizar una consulta de búsqueda que te permita filtrar varias facetas. Por ejemplo, `type:api region:aws:us-east-2`. También puedes mezclar facetas y texto. Por ejemplo, `checkout type:browser`. Aunque no puedas verlo, el operador booleano `AND` se aplica cuando buscas varios términos.
-* **Buscar en un mensaje**: añade un mensaje para crear una consulta de búsqueda que filtre los mensajes de notificación de tus tests en el [monitor del test][5]. Por ejemplo, `message:testcontent`.
-* **Excluir facetas o texto**: haz clic en una casilla que ya esté completa para anular la selección de un valor de faceta o antepón `-` a un término para excluirlo de la consulta de búsqueda. Por ejemplo, `-state:paused`.
-* **Buscar coincidencias personalizadas**: utiliza caracteres comodín (`*`). Por ejemplo, `valid*`.
+* **Búsqueda de texto libre**: Ingrese su texto en la barra de búsqueda para buscar por nombre de prueba.
+* **Búsqueda por una sola faceta**: Haga clic en un valor de faceta para crear una consulta de búsqueda que incluya solo ese valor de faceta. Por ejemplo, `type:api`. Para agregar otro valor de la misma faceta a su búsqueda, haga clic en la casilla de verificación de un valor adicional. También puede agregar el valor adicional con un operador booleano `OR` y encerrar los valores entre comillas y paréntesis. Por ejemplo, `type:("api" OR "api-ssl")`.
+* **Búsqueda por múltiples facetas y texto**: Haga clic en los valores de faceta de diferentes tipos de facetas para personalizar una consulta de búsqueda que filtre por múltiples facetas. Por ejemplo, `type:api region:"aws:us-east-2"`. También puede combinar facetas y texto. Por ejemplo, `checkout type:browser`. Aunque es invisible, el operador booleano `AND` se aplica al buscar varios términos.
+* **Buscar por etiquetas**: Busque por una etiqueta con `tag:`. Encierre una etiqueta `<KEY>:<VALUE>` entre comillas. Por ejemplo, `tag:"team:unicorn"`. Para usar comodines en una etiqueta `<KEY>:<VALUE>`, escape los dos puntos con una barra invertida en lugar de usar comillas. Por ejemplo, `tag:team\:uni*`. Para buscar por varias etiquetas, repita `tag:` para cada una. Por ejemplo, `(tag:"team:unicorn" OR tag:"team:dragon")`. Para filtrar por un atributo de prueba, como su tipo, utilice su faceta (`type:api`) en lugar de una etiqueta.
+* **Buscar por mensaje**: Agregue un mensaje para crear una consulta de búsqueda que filtre los mensajes de notificación de sus pruebas configurados en el [monitor de pruebas][5]. Por ejemplo, `message:testcontent`.
+* **Excluir facetas o texto**: Haga clic en una casilla de verificación ya marcada para deseleccionar un valor de faceta o anteponga `-` a un término para excluirlo de la consulta de búsqueda. Por ejemplo, `-state:paused`.
+* **Realizar coincidencias personalizadas**: Utilice comodines (`*`). Por ejemplo, `valid*`.
+* **Buscar caracteres especiales**: Escape caracteres especiales como los corchetes con una barra invertida o encierre el texto entre comillas. Por ejemplo, `\[TO_DELETE\]` o `"[TO_DELETE]"`.
 
-Para buscar en un tipo de test de Synthetic Monitoring, selecciona el tipo de test en la faceta **Type** (Tipo).
+Para buscar un tipo de prueba de Synthetic Monitoring, seleccione el tipo de prueba en la faceta {{< ui >}}Type{{< /ui >}}.
 
-{{< img src="synthetics/search/facet_search_2.mp4" alt="Buscar tests mediante facetas en la página Tests" video=true >}}
+{{< img src="synthetics/search/facet_search_2.mp4" alt="Buscar pruebas mediante facetas en la página Tests" video=true >}}
 
-## Gestionar tests
+## Administrar pruebas {#manage-tests}
 
-### Acciones en bloque
+### Acciones masivas {#bulk-actions}
 
-Gestiona tus tests de Synthetic en bloque seleccionando uno o varios tests en la [página de Synthetic Tests][1] y, a continuación, elige acciones como `Run Tests Now`, `Pause/Resume Scheduling`, `Download CSV`, `Edit Tags`, `Edit Envs`, `Edit Teams` o `Delete`. 
+Administre sus pruebas Synthetic de forma masiva seleccionando una o más pruebas en la [página de pruebas Synthetic][1] y luego elija acciones como {{< ui >}}Run Tests Now{{< /ui >}}, {{< ui >}}Pause/Resume Scheduling{{< /ui >}}, {{< ui >}}Download CSV{{< /ui >}}, {{< ui >}}Edit Tags{{< /ui >}}, {{< ui >}}Edit Envs{{< /ui >}}, {{< ui >}}Edit Teams{{< /ui >}} o {{< ui >}}Delete{{< /ui >}}. 
 
-{{< img src="synthetics/search/edit_tags_3.mp4" alt="Editar etiquetas en bloque de tests de Synthetic" video=true >}}
+{{< img src="synthetics/search/edit_tags_3.mp4" alt="Editar de forma masiva las etiquetas de las pruebas Synthetic" video=true >}}
 
-### Acciones de los tests
+### Acciones de prueba {#test-actions}
 
-Al hacer clic en el menú de tres puntos situado a la derecha de un test, aparecen iconos de opciones como `Pause`, `Run Test Now`, `Edit Test`, `Clone` y `Delete`. La opción `Edit Recording` está disponible para los tests de navegador.
+Al hacer clic en el menú kebab a la derecha de una prueba, se muestran iconos de opciones como {{< ui >}}Pause{{< /ui >}}, {{< ui >}}Run Test Now{{< /ui >}}, {{< ui >}}Edit Test{{< /ui >}}, {{< ui >}}Clone{{< /ui >}} y {{< ui >}}Delete{{< /ui >}}. La opción {{< ui >}}Edit Recording{{< /ui >}} está disponible para pruebas de navegador.
 
-{{< img src="synthetics/search/test_option_2.mp4" alt="Las opciones aparecen al hacer clic en el menú de tres puntos ubicado a la derecha de un test de Synthetic" video="true" width="100%">}}
+{{< img src="synthetics/search/test_option_2.mp4" alt="Las opciones aparecen cuando hace clic en el menú kebab a la derecha de una prueba Synthetic" video="true" width="100%">}}
 
-### Seguimiento de eventos
+### Rastrear eventos {#track-events}
 
-Crear, añadir y borrar tests de Synthetic, variables globales y localizaciones privadas genera eventos en [Events Explorer][6]. Los eventos describen cambios que se han producido y muestran los usuarios que los llevaron a cabo.
+La creación, adición y eliminación de pruebas Synthetic, variables globales y ubicaciones privadas genera eventos en [Events Explorer][6]. Los eventos describen los cambios que ocurrieron y muestran a los usuarios que realizaron dichos cambios.
 
-{{< img src="synthetics/search/synthetic_events_2.png" alt="Alertas de tests de Synthetic en Events Explorer" style="width:100%" >}}
+{{< img src="synthetics/search/synthetic_events_2.png" alt="Alertas de pruebas Synthetic en Events Explorer" style="width:100%" >}}
 
-Encuentra todos los cambios relacionados con Synthetic Monitoring buscando las alertas de tus monitores de test en la barra de búsqueda, o seleccionando un tipo de evento en la variable de plantilla **Event** (Evento). Por ejemplo, `Event Type:synthetics_alert`.
+Encuentre todos los cambios relacionados con Synthetic Monitoring buscando las alertas de los monitores de sus pruebas en la barra de búsqueda o seleccionando un tipo de evento en la variable de plantilla {{< ui >}}Event{{< /ui >}}. Por ejemplo, `Event Type:synthetics_alert`.
 
-## Referencias adicionales
+## Lecturas adicionales {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 

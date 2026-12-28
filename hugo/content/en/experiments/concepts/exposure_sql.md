@@ -84,9 +84,21 @@ For experiments with [identity resolution][6], include both identifiers in the m
 
 For large exposure tables, use [SQL template variables][5] to push Datadog's date filters into your query and reduce the amount of data your warehouse scans on each run.
 
+### Configure flag discovery
+
+Flag discovery scans an Exposure SQL Model for distinct experiment and variant values and lists them in the feature flag selector. It scans the model daily, after you save it, and when you click {{< ui >}}Refresh List{{< /ui >}}.
+
+Flag discovery is on by default for new models. To change the default for your organization, contact [Datadog support][8]. A changed default applies only to models created afterward. Existing models keep their current setting.
+
+To turn off flag discovery for a model, clear {{< ui >}}Scan this model daily for new flag keys{{< /ui >}} on the model's create or edit page, and save the model. Turning off flag discovery stops these scans, but it doesn't affect experiment results or their [update schedule](#update-schedule).
+
+When you turn flag discovery back on, it resumes from the last successful scan. If the model has never been scanned, it scans the model's available history.
+
 ## Create experiments using Exposure SQL Models
 
-After you save an Exposure SQL Model, Datadog scans the model for distinct experiment and variant values. To [create an experiment][4] with warehouse exposures:
+The feature flag selector lists experiment IDs found by [flag discovery](#configure-flag-discovery). If an experiment ID isn't listed, for example because flag discovery is off for its model, enter it manually.
+
+To [create an experiment][4] with warehouse exposures:
 
 1. On the experiment setup page, open the feature flag selector.
 1. Select a warehouse experiment ID from the list, or enter an experiment ID manually if it does not appear in the latest scan.

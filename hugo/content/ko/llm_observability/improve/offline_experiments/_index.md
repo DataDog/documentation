@@ -3,7 +3,7 @@ aliases:
 - /ko/llm_observability/improve/experiments/
 - /ko/llm_observability/experiments_preview
 - /ko/llm_observability/experiments/
-description: Agent Observability 오프라인 실험 기능에 대한 개요입니다.
+description: Agent Observability 오프라인 Experiments 기능 개요.
 further_reading:
 - link: /llm_observability/guide/offline_experiments
   tag: 설명서
@@ -34,27 +34,30 @@ further_reading:
   text: '트레이스에서 실험까지: 반복적인 개선을 통해 AI 에이전트 성능 향상하기'
 - link: https://www.datadoghq.com/blog/cost-agent-observability/
   tag: 블로그
-  text: Agent Observability를 통한 AI 비용 최적화
+  text: Agent Observability로 AI 비용 최적화
 - link: https://www.datadoghq.com/blog/fine-tuning-patterns-baseten/
   tag: 블로그
   text: Baseten에서 Patterns용 더 빠른 모델을 미세 조정한 방법
 title: 오프라인 실험
 ---
-{{< img src="llm_observability/experiments/Experiments_LLMO.png" alt="Agent Observability, Experiment 보기. 제목: '9개 필드에 걸친 6개 오프라인 실험 비교'. 여러 오프라인 실험의 정확도, 정답 여부, 소요 시간, 예상 비용 및 기타 메트릭을 나타내는 선 그래프 시각화." style="width:100%;" >}}
+{{< img src="llm_observability/experiments/Experiments_LLMO.png" alt="Agent Observability, Experiment 보기. 제목: '9개 필드에 걸친 6개 오프라인 실험 비교'. 여러 오프라인 실험의 정확도, 정답 여부, 소요 시간, 예상 비용 및 기타 메트릭을 나타내는 선 그래프." style="width:100%;" >}}
 
-Agent Observability [오프라인 실험][1]은 LLM 애플리케이션 및 에이전트 구축의 전체 수명 주기를 지원합니다. 프롬프트, 모델, 공급자 또는 시스템 아키텍처의 변경 사항이 성능에 어떤 영향을 미치는지 이해하도록 돕습니다. 이 기능을 사용하면 다음을 수행할 수 있습니다.
+Agent Observability [오프라인 Experiments][1]는 LLM 애플리케이션 및 에이전트 구축의 전체 수명 주기를 지원합니다. 프롬프트, 모델, 공급자 또는 시스템 아키텍처의 변경 사항이 성능에 어떤 영향을 미치는지 이해하도록 돕습니다. 이 기능을 사용하면 다음을 수행할 수 있습니다.
 
 - 데이터세트 생성 및 버전 관리
 - 오프라인 실험 실행 및 관리
 - 결과 비교를 통한 영향 평가
 
+{{< youtube id="8Ofb9215Xzw" title="더 저렴한 LLM의 동일한 품질 제공 가능 여부 Datadog Agent Observability를 사용한 테스트" >}}
+<br/>
+
 ## 오프라인 실험 설정 {#set-up-offline-experiments}
 
-[Agent Observability 오프라인 실험 설정 및 사용][3] 가이드에 따라 SDK를 설치하고, 자격 증명을 구성하고, 데이터 세트를 생성하고, 작업 및 평가자를 정의하고, 오프라인 실험을 실행하고, 결과를 검토하세요.
+[Agent Observability 오프라인 Experiments 설정 및 사용][3] 가이드에 따라 SDK를 설치하고, 자격 증명을 구성하고, 데이터 세트를 생성하고, 작업 및 평가자를 정의하고, 오프라인 실험을 실행하고, 결과를 검토하세요.
 
 ## Cookbooks {#cookbooks}
 
-오프라인 실험으로 수행할 수 있는 작업에 대한 자세한 예시는 Datadog에서 제공하는 [Jupyter 노트북][2]을 참조하세요.
+오프라인 Experiments로 수행할 수 있는 작업에 대한 자세한 예시는 Datadog에서 제공하는 [Jupyter 노트북][2]을 참조하세요.
 
 ## 추가 자료 {#further-reading}
 
