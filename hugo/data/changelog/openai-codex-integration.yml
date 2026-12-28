@@ -37,3 +37,10 @@ entries:
       - ListOpenAICodexIntegrationAccounts
       - UpdateOpenAICodexIntegrationAccount
     title: Use JSONAPIErrorResponse for 429 TooManyRequestsResponse schemas
+  - change_type: modified
+    date: '2026-12-22'
+    link: https://github.com/DataDog/documentation/pull/43325
+    operations:
+      - CreateOpenAICodexIntegrationAccount
+      - UpdateOpenAICodexIntegrationAccount
+    title: Update OpenAI Codex integration account required Admin key scope

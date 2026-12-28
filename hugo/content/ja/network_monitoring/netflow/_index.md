@@ -22,11 +22,11 @@ further_reading:
   text: 'NetFlow の重複について: 発生理由と重複排除の方法'
 title: NetFlow Monitoring
 ---
-## 概要 {#overview}
+## 概要{#overview}
 
 Network Device Monitoring の NetFlow ビューは、フローデータをエクスポートするデバイス (ルーター、ファイアウォール、スイッチなど) から収集されたネットワークトラフィックフローの可視化を提供します。トラフィック量を分析し、主要なトーカーを特定し、データがネットワーク内をどのように移動するかを理解できます。
 
-NetFlow ビューには、デバイスとインターフェイスごとに集計されたトラフィックメトリクスが表示されます。これを使用して、どのデバイスまたはインターフェイスが最も帯域幅を消費しているか、最も多くのパケットを生成しているか、トラフィックスパイクに寄与しているかを特定できます。
+NetFlow ビューには、デバイスとインターフェイスごとに集計されたトラフィックメトリクスが表示されます。これを使用して、どのデバイスまたはインターフェイスが最も帯域幅を消費しているか、最も多くのパケットを生成しているか、トラフィックスパイクの原因になっているかを特定できます。
 
 {{< img src="network_device_monitoring/netflow/netflow.png" alt="トラフィック量、デバイスの健全性、フローなどの折りたたみ可能な凡例が表示された NetFlow Monitoring ページ。" style="width:100%;" >}}
 
@@ -46,13 +46,13 @@ NetFlow ビューには、デバイスとインターフェイスごとに集計
 
 Network Device Monitoring で NetFlow Monitoring を使用するには、[Agent][1] のバージョン 7.45 以降を使用していることを確認してください。
 
-**注:** NetFlow データの送信には、[ネットワークデバイスモニタリングからのメトリクス収集][2] の構成は必須ではありませんが、この追加データを使用してデバイス名、モデル、ベンダー、インバウンド/アウトバウンドインターフェイス名などの情報でフローレコードをリッチ化できるため、強く推奨されています。
+**注:** NetFlow データの送信に [Network Device Monitoring からのメトリクス収集][2]の構成は必須ではありませんが、この追加データを使用してデバイス名、モデル、ベンダー、インバウンド/アウトバウンドインターフェイス名などの情報でフローレコードをリッチ化できるため、強く推奨されています。
 
 ## 構成 {#configuration}
 
 NetFlow、jFlow、sFlow、または IPFIX トラフィックを Agent NetFlow サーバーに送信するようにデバイスを構成するには、Datadog Agent がインストールされている IP アドレスに、具体的には `flow_type` と `port` を指定してトラフィックを送信するようにデバイスを構成する必要があります。
 
-1. Agent コンフィギュレーションファイル [`datadog.yaml`][3] を編集して NetFlow を有効にします。
+1. Agent 構成ファイル [`datadog.yaml`][3] を編集して NetFlow を有効にします。
 
 ```yaml
 network_devices:
@@ -75,19 +75,19 @@ network_devices:
 
    **注**: [ファイアウォールルール][9] で、構成したポートの受信 UDP トラフィックが許可されていることを確認してください。
 
-## 集計 {#aggregation}
+## 集約{#aggregation}
 
 Datadog Agent は、NetFlow から受信したデータを自動的に集約し、送信されるレコードの数を抑えながら、情報の大部分を維持します。デフォルトでは、`source`、`destination address`、`port`、`protocol` など同じ識別子を持つフローの記録が 5 分ごとに集約されます。また、Datadog Agent は短期間しか使用されないポート (エフェメラルポート) を検出して削除することが可能です。その結果、`port:*` と表示されるフローが確認されることがあります。
 
-## リッチ化 {#enrichment}
+## エンリッチメント{#enrichment}
 
-NetFlow データは Datadog のバックエンドにより処理され、デバイスおよびインターフェイスから利用できるメタデータでリッチ化されます。リッチ化は、NetFlow エクスポーターの IP とインターフェイスインデックスに基づいて行われます。再利用されたプライベート IP が競合する可能性に対し、曖昧性を解消するため、Agent コンフィギュレーションファイルごとに異なる `namespace` を構成することができます (`network_devices.namespace` の設定を使用します)。
+NetFlow データは Datadog のバックエンドにより処理され、デバイスおよびインターフェイスから利用できるメタデータでリッチ化されます。リッチ化は、NetFlow エクスポーターの IP とインターフェイスインデックスに基づいて行われます。再利用されたプライベート IP が競合する可能性に対し、曖昧性を解消するため、Agent 構成ファイルごとに異なる `namespace` を構成することができます (`network_devices.namespace` の設定を使用します)。
 
 NetFlow エクスポーターの IP がデバイスの IP ではあるが、SNMP インテグレーションで構成された IP ではない場合、Datadog はエクスポーターの IP が属するデバイスの特定を試み、一意で一致する場合に限り、その情報で NetFlow データをリッチ化します。
 
 ### IP エンリッチメント {#ip-enrichment}
 
-Datadog では、以下の種類の IP エンリッチメントに対応しています。
+Datadog で、以下の種類の IP エンリッチメントに対応しています。
 
 #### カスタム IP エンリッチメント {#custom-ip-enrichment}
 
@@ -113,7 +113,7 @@ IP アドレスの受信フローまたは送信フローのアプリケーシ�
 
 {{< img src="network_device_monitoring/netflow/dns_ip_enrichmen_2.png" alt="フィルターメニューが拡張され、リバース DNS の宛先と送信元のファセットが表示されます。" width="100%" >}}
 
-**注**: リバース DNS エントリはキャッシュされ、DNS クエリを最小限に抑えて DNS サーバーへの負荷を軽減するためのレート制限の対象となります。デフォルトのキャッシングやレート制限の変更など、他の構成オプションについては、[Agent コンフィギュレーションファイルの例][7] の `reverse_dns_enrichment` セクションを参照してください。
+**注**: リバース DNS エントリはキャッシュされ、DNS クエリを最小限に抑えて DNS サーバーへの負荷を軽減するためのレート制限の対象となります。デフォルトのキャッシングやレート制限の変更など、他の構成オプションについては、[Agent 構成ファイルの例][7] の `reverse_dns_enrichment` セクションを参照してください。
 
 #### クラウドプロバイダーの IP エンリッチメント {#cloud-provider-ip-enrichment}
 
@@ -143,7 +143,7 @@ DPI (ディープパケットインスペクション) を使用すると、Data
 
 DPI を使用する場合、IP アドレスやポートをアプリケーションに手動でマッピングする必要はありません。DPI を使用するには、Datadog Agent とネットワークデバイスの両方を構成します。
 
-#### Agent を構成する {#configure-the-agent}
+#### Agent を構成する{#configure-the-agent}
 
 [`datadog.yaml`][3] ファイルで、DPI 対応デバイスからフローを受信する各リスナーで `enable_dpi: true` を設定します。DPI は `netflow9` および `ipfix` リスナーでのみサポートされています。DPI は `netflow5` および `sflow5` リスナーではサポートされていません。
 
@@ -162,7 +162,7 @@ network_devices:
 
 変更内容を保存したら、[Agent を再起動][4]します。
 
-#### Cisco NBAR2 を構成する {#configure-cisco-nbar2}
+#### Cisco NBAR2 を構成する{#configure-cisco-nbar2}
 
 NetFlow v9 および IPFIX では、Cisco Next Generation Network-Based Application Recognition (NBAR2) がサポートされています。Cisco デバイスから NBAR2 アプリケーションデータをエクスポートするには:
 
@@ -204,7 +204,7 @@ NetFlow v9 および IPFIX では、Cisco Next Generation Network-Based Applicat
    exit
    ```
 
-   Datadog が、アプリケーションのカテゴリ、サブカテゴリ、グループ、トラフィッククラス、ビジネス上の関連性、アプリケーションセット、アプリケーションファミリー、およびそのアプリケーションが P2P、トンネリング、暗号化を使用するかどうかの情報によってフローを拡充します。
+   Datadog は、アプリケーションのカテゴリ、サブカテゴリ、グループ、トラフィッククラス、ビジネス上の関連性、アプリケーションセット、アプリケーションファミリー、およびそのアプリケーションが P2P、トンネリング、暗号化を使用するかどうかの情報によってフローを拡充します。
 
 **注**:
 
@@ -216,6 +216,24 @@ NetFlow v9 および IPFIX では、Cisco Next Generation Network-Based Applicat
 NetFlow v9 では、Palo Alto Networks の App-ID がサポートされています。Palo Alto Networks ファイアウォールは各フローレコードでアプリケーション名を送信するため、アプリケーションテーブルは不要です。
 
 App-ID データをエクスポートするには、ファイアウォールの NetFlow サーバープロファイルで [{{< ui >}}PAN-OS Field Types{{< /ui >}}] (PAN-OS フィールドタイプ) を有効にします。詳細については、Palo Alto Networks の [NetFlow の監視に関するドキュメント][12]を参照してください。
+
+### Cisco Firepower ファイアウォール向けの双方向フローのパース {#bidirectional-flow-parsing-for-cisco-firepower-firewalls}
+**注**: 双方向フローのパースには、Agent バージョン 7.82 以降が必要です。
+
+一部の Cisco FirePower ファイアウォールは、フローが双方向である形式でフローのテレメトリをエクスポートします。これらのファイアウォールが双方向フローを出力している場合、[Netflow](ネットフロー) ページでフローが表示されないことがあります。Agent がこれらのフローを正しくパースできるようにするには、datadog.yaml ファイルで `enable_biflow_parsing: true` パラメータを使用します。以下の例は、ポート 2055 と 2057 の両方に設定されたパラメータを示しています。
+
+```yaml
+network_devices:
+  netflow:
+    enabled: true
+    listeners:
+      - flow_type: netflow9
+        port: 2055
+        enable_biflow_parsing: true
+      - flow_type: netflow9
+        port: 2057
+        enable_biflow_parsing: true
+```
 
 ### アプリケーション名の割り当て {#application-name-assignment}
 
@@ -235,7 +253,7 @@ Datadog は、フロー全体に 1 つの `application_name` を割り当てる�
 
 ## IP の詳細 {#ip-details}
 
-**Conversations** ビューで、宛先 IP のパブリック IP アドレスを確認できます。IP にカーソルを合わせると、IP に関する豊富なメタデータと、接続をさらに詳しく調べるための [{{< ui >}}View Related Network Connections{{< /ui >}}] (関連するネットワーク接続を表示) リンクが表示されます。
+[**Conversations**] ビューで、宛先 IP のパブリック IP アドレスを確認できます。IP にカーソルを合わせると、IP に関する豊富なメタデータと、接続をさらに詳しく調べるための [{{< ui >}}View Related Network Connections{{< /ui >}}] (関連するネットワーク接続を表示) リンクが表示されます。
 
 {{< img src="network_device_monitoring/netflow/NetFlow_IP_pill.png" alt="IP アドレスにカーソルを合わせると、IP の詳細と関連するネットワーク接続が表示されます。" width="100%" >}}
 
@@ -251,7 +269,7 @@ NetFlow データをアプリケーションでフィルタリングするには
 
 Datadog は複数のエンリッチメントソースからアプリケーション名を割り当て、アプリケーション名でフローをグループ化して、[{{< ui >}}Applications{{< /ui >}}] セクションを作成します。ソースのリストと Datadog によるソースの確認順序については、「[アプリケーション名の割り当て](#application-name-assignment)」セクションを参照してください。
 
-`unknown` とラベル付けされたフローの数を減らすには、サポートされている Cisco および Palo Alto Networks デバイスで[ディープパケットインスペクション](#deep-packet-inspection)を設定するか、[カスタム IP](#custom-ip-enrichment) および[カスタムポート](#custom-port-enrichment)エンリッチメントを追加します。
+`unknown` とラベル付けされるフローの数を減らすには、サポートされている Cisco および Palo Alto Networks デバイスで[ディープパケットインスペクション](#deep-packet-inspection)を設定するか、[カスタム IP](#custom-ip-enrichment) および[カスタムポート](#custom-port-enrichment)エンリッチメントを追加します。
 
 ## フローダイアグラム {#flow-diagram}
 
@@ -290,7 +308,7 @@ NetFlow の動的テストは試験機能であり、Agent `v7.81+` が必要で
 
 | フィールド名 | フィールドの説明 |
 |---|---|
-| Device IP (デバイス IP) | 拡張のために NDM 内のデバイスにマッピングされる IP アドレス。|
+| Device IP (デバイス IP) | エンリッチメントのために NDM 内のデバイスにマッピングされる IP アドレス。|
 | Exporter IP (エクスポーター IP) | NetFlow パケットの送信元の IP アドレス。|
 | Device Model (デバイスモデル) | デバイスのモデル。|
 | Device Name (デバイス名) | デバイスの名前。|
@@ -310,7 +328,7 @@ NetFlow の動的テストは試験機能であり、Agent `v7.81+` が必要で
 | Flow Type (フロータイプ) | NetFlow データのフォーマットの種類 (IPFIX、sFlow5、NetFlow5、NetFlow9、または不明)。|
 | IP Protocol (IP プロトコル) | 通信に使用されるプロトコル (例: ICMP、TCP、UDP など)。|
 | Next Hop IP (ネクストホップ IP) | ネットワークパス上の次のホップの IP アドレス。|
-| TCP Flag (TCP フラグ) | フローの期間中に観測されたすべての TCP フラグの合計。|
+| TCP Flag (TCP フラグ) | フローの期間中に観測されたすべての TCP フラグの論理和。|
 | Bytes (バイト数) | 転送されたバイト数の総計。|
 | Packets (パケット数) | 転送されたパケット数の総計。|
 
@@ -337,7 +355,7 @@ NetFlow の動的テストは試験機能であり、Agent `v7.81+` が必要で
 | Destination IP (宛先 IP) | 宛先 IP アドレス。|
 | Destination Latitude (宛先緯度) | 宛先 IP に関連する緯度座標。|
 | Destination Longitude (宛先経度) | 宛先 IP に関連する経度座標。|
-| Destination MAC (宛先 MAC) | 宛先 IP に関連する MAC (Media Access Control) アドレス。|
+| Destination MAC | 宛先 IP に関連する Media Access Control (MAC) アドレス。|
 | Destination Mask (宛先マスク) | 宛先 IP に関連するサブネットマスク。|
 | Destination Port (宛先ポート) | 宛先ポート番号。|
 | Destination Reverse DNS Hostname (宛先リバース DNS ホスト名) | 宛先 IP に関連する DNS ホスト名。|
@@ -366,7 +384,7 @@ NetFlow の動的テストは試験機能であり、Agent `v7.81+` が必要で
 | Source IP (送信元 IP) | 送信元 IP アドレス。|
 | Source Latitude (送信元緯度) | 送信元 IP に関連する緯度座標。|
 | Source Longitude (送信元経度) | 送信元 IP に関連する経度座標。|
-| Source MAC (送信元 MAC) | 送信元 IP に関連する MAC (Media Access Control) アドレス。|
+| Source MAC | 送信元 IP に関連する Media Access Control (MAC) アドレス。|
 | Source Mask (送信元マスク) | 送信元 IP に関連するサブネットマスク。|
 | Source Port (送信元ポート) | 送信元ポート番号。|
 | Source Reverse DNS Hostname (送信元リバース DNS ホスト名) | 送信元 IP に関連する DNS ホスト名。|
@@ -395,7 +413,7 @@ NetFlow のサンプリングレートは、デフォルトでバイトおよび
 
 デバイスから送信された生のバイト/パケット (サンプル) を可視化するには、ダッシュボードやノートブックで **Bytes (Sampled) (@bytes)** および **Packets (Sampled) (@packets)** をクエリします。
 
-## 保持 {#retention}
+## 保持期間{#retention}
 
 NetFlow データはデフォルトで 30 日間保持され、15 日、30 日、60 日、90 日の保持オプションも提供されています。
 
@@ -436,9 +454,9 @@ network_devices:
 
 - **上位のトーカーが優先:** 大量のトラフィック (帯域幅の消費やノイズの多いリンクなど) に特化したワークフローに最適です。
 - **少量のフローの可視性が低下:** トラフィックの少ない送信元/宛先ペアは、上限に達した場合に表示されないことがあります。
-- **Agent ごとの動作:** 制限は各 Agent に独立して適用されます。複数の Agent で同じ会話のトラフィックを確認する場合、削除前にグローバルに集約されることはありません。
+- **Agent ごとの動作:** 制限は各 Agent に独立して適用されます。複数の Agent で同じ会話のトラフィックを確認する場合、切り捨てる前にデータがグローバルに集約されることはありません。
 
-### 削除の監視 {#monitoring-truncation}
+### 切り捨ての監視 {#monitoring-truncation}
 
 フロー制限が有効な場合、Agent は、保持されるデータの量とドロップされるデータの量を把握するために使用できるメトリクスを出力します。
 
@@ -449,9 +467,9 @@ network_devices:
 - `ndm.flow_truncation.threshold_value`
 - `ndm.flow_truncation.runtime_ms`
 
-これらのメトリクスを使用して、選択した上限を検証し、削除が頻繁に発生している状況を検出できます (上限やフラッシュ間隔の調整が必要であることを示す場合があります)。
+これらのメトリクスを使用して、選択した上限を検証し、切り捨てが頻繁に発生している状況を検出できます (上限やフラッシュ間隔の調整が必要であることを示す場合があります)。
 
-## トラブルシューティング{#troubleshooting}
+## トラブルシューティング {#troubleshooting}
 
 ### NetFlow パケットのドロップ {#netflow-packet-drops}
 NetFlow パケットのドロップは、1 秒あたりの NetFlow パケット数が非常に多い場合 (通常は 50,000 以上) に発生します。次の手順により、NetFlow パケットのドロップを特定し、緩和することができます。

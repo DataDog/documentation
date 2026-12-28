@@ -153,8 +153,8 @@ Configure su Private Action Runner usando **una** de las siguientes opciones.
    1. Siga las instrucciones en **Kubernetes**.
    1. El Private Action Runner debería aparecer en la parte inferior como "instalado correctamente".
 1. Actualice el `values.yaml` existente (haciendo referencia a los [valores del gráfico de Helm][4]):
-   1. Establecer `image.repository` en `gcr.io/datadoghq/dd-data-observability-par`.
-   1. Establezca `image.tag` en `1.22.2-0`.
+   1. Establezca `image.repository` en `gcr.io/datadoghq/dd-data-observability-par`.
+   1. Establezca `image.tag` en `1.22.3-0`.
 1. Configure las credenciales en el Private Action Runner usando uno de los siguientes métodos:
     - Establezca las variables de entorno `DATABRICKS_CLIENT_ID` y `DATABRICKS_CLIENT_SECRET` directamente en el runner. Si utiliza una entidad de servicio administrada de Microsoft Entra ID, establezca también `DATABRICKS_AZURE_TENANT_ID`. Deje en blanco la "Ruta del secreto" (Secret Path) en el mosaico de integración.
     - Utilice el almacenamiento de secretos en la nube. Asegúrese de que se asigne una identidad al pod ([Azure Workload Identity][5], [AWS IAM Role][6] o [GKE Workload Identity][7]) con permisos para leer el secreto creado en el [Paso 2](#step-2-databrick-prerequisites), y proporcione la ruta al secreto ya sea a través de la variable de entorno `DATABRICKS_SECRET_PATH`, o proporcionándola en el campo "Ruta del secreto" (Secret Path) en el mosaico de integración.
@@ -177,7 +177,7 @@ Configure su Private Action Runner usando **una** de las siguientes opciones.
    1. Seleccione la opción **Script**, luego haga clic en **Siguiente**.
    1. Siga las instrucciones en **Docker**.
 
-      **Importante**: Reemplace `gcr.io/datadoghq/private-action-runner:v1.22.1-large` con `gcr.io/datadoghq/dd-data-observability-par:1.22.2-0`.
+      **Importante**: Reemplace `gcr.io/datadoghq/private-action-runner:v1.22.3-large` con `gcr.io/datadoghq/dd-data-observability-par:1.22.3-0`.
 
    1. El Private Action Runner debería aparecer en la parte inferior como "instalado correctamente".
 1. Configure las credenciales en el Private Action Runner usando uno de los siguientes métodos:

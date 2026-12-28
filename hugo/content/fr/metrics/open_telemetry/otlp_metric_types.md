@@ -1,180 +1,162 @@
 ---
 aliases:
 - /fr/metrics/otlp
+description: Comprenez comment les types de métriques OTLP (sommes, jauges, histogrammes,
+  résumés) correspondent aux types de métriques Datadog.
 further_reading:
 - link: metrics/distributions
   tag: Documentation
   text: En savoir plus sur les distributions
-- link: tracing/trace_collection/open_standards/
+- link: opentelemetry/
   tag: Documentation
   text: En savoir plus sur OpenTelemetry
 - link: /opentelemetry/guide/otlp_delta_temporality/
   tag: Guide
-  text: Générer des métriques de temporalité delta avec OpenTelemetry
-title: Types de métriques OTLP
+  text: Production de métriques à temporalité delta avec OpenTelemetry
+title: Metrics Types OTLP
 ---
+## Présentation {#overview}
 
-## Présentation
+Le Datadog Agent et le collecteur OpenTelemetry peuvent ingérer des métriques au format OpenTelemetry (OTLP), qui peuvent être produites par des applications instrumentées avec OpenTelemetry.
 
-L'Agent Datadog et l'exportateur Datadog pour le Collector OpenTelemetry peuvent ingérer les métriques au format OpenTelemetry (OTLP), qui sont générées par les applications instrumentées via OpenTelemetry.
+Le Datadog Agent et le collecteur OpenTelemetry prennent en charge les types de métriques OTLP suivants :
+- Sommes
+- Jauges
+- Histogrammes
+- Résumés
 
-Les types de métriques OTLP suivants peuvent être ingérés par l'Agent Datadog et l'exportateur Datadog pour le Collector OpenTelemetry :
-- Sum
-- Gauge
-- Histogram
-- Summary
-
-Ces types de métriques OTLP sont mis en correspondance avec les types de métriques Datadog :
+Ces types de métriques OTLP sont mappés aux types de métriques Datadog :
 
 - COUNT
 - GAUGE
 - DISTRIBUTION
+- HISTOGRAM (Explicit, Exponential)
 
-Une même métrique OTLP peut être mise en correspondance avec plusieurs métriques Datadog différentes, un suffixe étant ajouté pour indiquer leur signification.
+Une seule métrique OTLP peut être mappée à plusieurs métriques Datadog avec un suffixe indiquant leur signification.
 
-**Remarque** : OpenTelemetry offre des instruments pour l'API Metrics (`Gauge`, `Counter`, `UpDownCounter`, `Histogram`, etc.) dont les mesures peuvent être exportées en tant que métriques OTLP (Sum, Gauge, Histogram). Les métriques OTLP peuvent également provenir d'autres sources. Certaines applications et bibliothèques permettent de personnaliser les métriques OTLP qu'elles génèrent. Consultez la documentation de votre SDK OpenTelemetry ou de votre application qui génère des métriques OTLP pour mieux comprendre ces métriques et découvrir comment les personnaliser.
+**Remarque** : OpenTelemetry fournit des instruments d'API de métriques (`Gauge`, `Counter`, `UpDownCounter`, `Histogram`, etc.), dont les mesures peuvent être exportées en tant que métriques OTLP (Somme, Jauge, Histogramme). D'autres sources de métriques OTLP sont possibles. Les applications et les bibliothèques peuvent permettre une personnalisation des métriques OTLP qu'elles produisent. Lisez la documentation de votre SDK OpenTelemetry ou de votre application produisant des métriques OTLP pour comprendre les métriques OTLP produites et comment les personnaliser.
 
-**Remarque** : le protocole OpenTelemetry peut représenter de deux manières l'évolution temporelle des métriques, avec la [temporalité cumulative et delta][2]. Cette temporalité s'applique aux métriques décrites plus bas. Définissez la préférence de temporalité de l'implémentation OpenTelemetry sur **DELTA**, car la méthode CUMULATIVE peut ignorer certains points de données lors du lancement de l'application (ou du collecteur). Pour en savoir plus, consultez la section [Générer des métriques de temporalité delta avec OpenTelemetry][3].
+**Remarque** : Le protocole OpenTelemetry prend en charge deux manières de représenter les métriques dans le temps : [la temporalité cumulative et delta][2], ce qui affecte les métriques décrites ci-dessous. Définissez la préférence de temporalité de l'implémentation OpenTelemetry sur **DELTA**, car la définir sur CUMULATIVE peut entraîner la perte de certains points de données lors du démarrage de l'application (ou du collecteur). Pour plus d'informations, lisez [Production de métriques à temporalité delta avec OpenTelemetry][3].
 
-## Types de métriques
+## Types de métriques {#metric-types}
 
-### Correspondances
+### Mappage {#mapping}
 
 
 {{< tabs >}}
-{{% tab "Sum" %}}
+{{% tab "Somme" %}}
 
-Une métrique OTLP de type Sum représente une somme de mesures transmises sur un certain intervalle. Par exemple, une métrique Sum peut être utilisée pour suivre le nombre total de connexions à une base de données ou le nombre total de requêtes vers un endpoint. La mise en correspondance des métriques Sum dépend de deux caractéristiques différentes :
+Une somme OTLP représente une somme de mesures rapportées sur une fenêtre temporelle. Par exemple, une somme peut être utilisée pour suivre le nombre total de connexions établies vers une base de données ou le nombre total de requêtes vers un endpoint. Les sommes ont deux caractéristiques qui influencent le mappage :
 
-- Leur *agrégation temporelle*, qui peut être cumulative ou delta. Les intervalles de temps des métriques delta ne se chevauchent pas, tandis que les métriques cumulatives représentent un intervalle de temps avec un point de départ fixe.
-- Leur *monotonicité*. Les métriques Sum monotones ne diminuent jamais, et le count sous-jacent peut uniquement être additionné.
+- *Temporalité d'agrégation*, qui peut être cumulative ou delta. Les métriques delta n'ont aucun chevauchement dans leurs fenêtres temporelles, tandis que les métriques cumulatives représentent une fenêtre temporelle à partir d'un point de départ fixe dans le temps.
+- *Monotonie*. Les sommes monotones ne diminuent jamais et ne prennent en charge que l'ajout au compte sous-jacent.
 
-Les correspondances par défaut sont les suivantes :
-1. Dans le cas des métriques Sum cumulatives monotones, le delta entre les points consécutifs est calculé et transmis à Datadog en tant que count. Le premier point est stocké mais ignoré. Pour récupérer la valeur dans la charge utile OTLP, utilisez la [fonction arithmétique `cumsum`][1].
-2. Les Sums cumulatives non monotones sont exportées en tant que gauges Datadog.
-3. Les Sums delta sont exportées en tant que counts Datadog.
+Le mappage par défaut est le suivant :
+1. Pour les sommes cumulatives monotones, la différence entre des points consécutifs est calculée et rapportée à Datadog en tant que count. Le premier point est stocké mais omis. Pour récupérer la valeur dans la charge utile OTLP, utilisez la [`cumsum` fonction arithmétique][1].
+2. Les sommes cumulatives non monotones sont exportées en tant que jauges Datadog.
+3. Les sommes delta sont exportées en tant que counts Datadog.
+
+   Si vous combinez ces counts avec des métriques de taux Datadog équivalentes, consultez [Obtenir des vues précises par seconde des counts OpenTelemetry][2].
 
 [1]: /fr/dashboards/functions/arithmetic/#cumulative-sum
+[2]: /fr/metrics/open_telemetry/query_metrics/#get-accurate-per-second-views-of-opentelemetry-counts
 {{% /tab %}}
-{{% tab "Gauge" %}}
+{{% tab "Jauge" %}}
 
-Une métrique OTLP de type Gauge représente une valeur échantillonnée à un moment donné. Seule la dernière valeur sur un intervalle de temps donné est incluse dans les métriques OTLP.
+Une jauge OTLP représente une valeur échantillonnée à un moment donné. Seule la dernière valeur sur une fenêtre temporelle donnée est incluse dans les métriques OTLP.
 
-Les Gauges OTLP correspondent à des Gauges Datadog, étant donné que ces métriques ne fournissent pas de sémantique d'agrégation. Les points de données sous forme d'entiers et de nombres à virgule flottante des métriques Gauge correspondent à des nombres à virgule flottante dans Datadog.
+Les jauges OTLP sont mappées sur des jauges Datadog, car elles ne fournissent pas de sémantique d'agrégation. Les points de données de jauge, qu'ils soient entiers ou à virgule flottante, sont mappés sur des nombres à virgule flottante dans le format Datadog. 
 
 {{% /tab %}}
-{{% tab "Histogram" %}}
+{{% tab "Histogramme" %}}
 
-Une métrique OTLP de type Histogram représente la distribution statistique d'un ensemble de valeurs sur un intervalle de temps donné, certaines métriques d'agrégation telles que les Sums ou Counts d'une population de points étant stockées avec une série de counts de bucket. La mise en correspondance des métriques Histogram dépend d'une caractéristique :
+OTLP définit deux types d'histogrammes pour représenter les distributions de valeurs :
 
-- Leur *agrégation temporelle*, qui peut être cumulative ou delta. Les intervalles de temps des métriques delta ne se chevauchent pas, tandis que les métriques cumulatives représentent un intervalle de temps avec un point de départ fixe.
+- **Histogramme à compartiments explicites** : utilise des limites de compartiments fixes, définies par l'utilisateur ou par défaut par le SDK. Chaque compartiment compte combien de valeurs mesurées se situent dans ses limites. Stocke également la somme, le nombre, ainsi que le minimum/maximum optionnels.
+- **Histogramme exponentiel** : utilise des limites de compartiments calculées dynamiquement à partir d'un paramètre d'échelle (`base = 2^(2^(-scale))`), ce qui permet une plage dynamique élevée avec une faible erreur relative. Datadog prend en charge les échelles dans la plage `[-4, 8]`.
 
-Les correspondances par défaut sont les suivantes :
-1. Les Histograms delta sont transmis en tant que distributions Datadog. [Consultez la documentation sur les distributions][1] pour découvrir les agrégations disponibles.
-2. Dans le cas des métriques Histogram cumulatives, le delta entre les points consécutifs est calculé et transmis à Datadog en tant que distribution. Vous pouvez utiliser la [fonction arithmétique `cumsum`][2] ou des agrégations individuelles pour récupérer la valeur dans la charge utile OTLP.
+Les deux types possèdent une caractéristique qui influence le mappage :
 
-**Remarque** : dans OTLP, les métriques histogram sont mappées aux métriques de distribution. En raison du processus d'envoi de ces données par OTLP, les agrégations max, min et percentile représentent des valeurs approximatives et ne sont pas le résultat de calculs précis. 
+- *Temporalité d'agrégation*, qui peut être cumulative ou delta. Les métriques delta n'ont aucun chevauchement dans leurs fenêtres temporelles, tandis que les métriques cumulatives représentent une fenêtre temporelle à partir d'un point de départ fixe dans le temps.
 
-L'Agent Datadog et l'exportateur Datadog pour le Collector OpenTelemetry permettent de changer l'exportation des métriques Histogram dans la sous-section `histogram`.
-- Si le `mode` est défini sur `counters`, les métriques suivantes sont générées :
+Le mappage par défaut pour les deux types de temporalité d'histogramme est le suivant :
 
-`<NOM_MÉTRIQUE>.bucket`, avec les tags `lower_bound` et `upper_bound`
-: Count du bucket sur l'intervalle de temps du bucket, avec les limites inférieure et supérieure spécifiées.<br>
-**Type stocké dans Datadog** : COUNT
+- **Delta (par défaut et recommandé)** : les histogrammes à compartiments explicites et les histogrammes exponentiels sont ingérés nativement et stockés en conservant leur structure de compartiments d'origine. Les histogrammes dont le décompte est égal à 0 sont ignorés.
+- **Cumulatif** : le delta entre des points consécutifs est calculé et rapporté à Datadog en tant que distribution. Les deltas dont le décompte est égal à 0 ne sont pas rapportés.
 
-- Si le paramètre `send_count_sum_metrics` est activé, les métriques suivantes sont générées :
+**Remarque** : consultez [Production de métriques à temporalité delta avec OpenTelemetry][3] pour les instructions de configuration.
 
-`<NOM_MÉTRIQUE>.sum`
-: Somme des valeurs transmises pendant l'intervalle de temps.<br>
-**Type stocké dans Datadog** : COUNT
+Les agrégations de centiles sont calculées directement à partir de la structure native des compartiments. Le minimum et le maximum sont stockés lorsqu'ils sont fournis ; s'ils ne sont pas présents dans les données d'origine, ils sont déduits des limites des compartiments.
 
-`<NOM_MÉTRIQUE>.count`
-: Nombre de valeurs transmises pendant l'intervalle de temps.<br>
-**Type stocké dans Datadog** : COUNT
+[3]: /fr/opentelemetry/guide/otlp_delta_temporality/
 
-**Remarque** : `send_count_sum_metrics` est uniquement utile lorsque vous n'utilisez pas le mode distributions.
-
-[1]: /fr/metrics/distributions
-[2]: /fr/dashboards/functions/arithmetic/#cumulative-sum
 {{% /tab %}}
 {{% tab "Summary" %}}
 
-Les métriques OTLP de type Summary, désormais obsolètes, indiquent les quantiles pour une population sur un intervalle de temps donné. Ces métriques ne sont pas générées par les SDK OpenTelemetry, mais d'autres composants sont susceptibles d'en générer à des fins de rétrocompatibilité.
+Un résumé OTLP est un type hérité qui transmet des informations sur les quantiles d'une population sur une fenêtre temporelle. Les types de résumé OTLP ne sont pas produits par les SDK OpenTelemetry mais peuvent être produits par d'autres composants pour des raisons de compatibilité ascendante.
 
-`<NOM_MÉTRIQUE>.sum`
-: Somme des valeurs depuis que l'application a commencé à générer cette métrique.<br>
-**Type stocké dans Datadog** : COUNT
+`<METRIC_NAME>.sum`
+: Somme des valeurs depuis que l'application a commencé à produire la métrique.<br>
+**Type dans l'application Datadog**: COUNT
 
-`<NOM_MÉTRIQUE>.count`
+`<METRIC_NAME>.count`
 : Nombre de valeurs dans la population. <br>
-**Type stocké dans Datadog** : COUNT
+**Type dans l'application Datadog** : COUNT
 
-`<NOM_MÉTRIQUE>.quantile`, avec le tag `quantile`
-: Valeur d'un quantile spécifique.<br>
-**Type stocké dans Datadog** : GAUGE
+`<METRIC_NAME>.quantile`, tagué par `quantile`
+: Valeur d'un quantile donné.<br>
+**Type dans l'application Datadog** : GAUGE
 
 {{% /tab %}}
 {{< /tabs >}}
 
-### Mappage des attributs
+### Mappage d'attributs {#attribute-mapping}
 
-OTLP prend en charge deux types d'attributs : les attributs de points de données et les attributs de ressources. Ces attributs peuvent suivre les conventions sémantiques d'OpenTelemetry et ont une sémantique bien connue.
+OTLP prend en charge deux types d'attributs : les attributs au niveau du point de données et les attributs de ressource. Ces attributs peuvent suivre les conventions sémantiques d'OpenTelemetry et avoir une sémantique bien connue.
 
-L'Agent Datadog et l'exportateur Datadog pour le Collector OpenTelemetry convertissent les attributs de points de données en tags. Les attributs de ressources qui respectent les conventions sémantiques d'OpenTelemetry sont mis en correspondance avec les conventions Datadog équivalentes, si elles existent.
+Le Datadog Agent et l'ingestion OTLP de Datadog mappent les attributs au niveau du point de données en tant que tags. Les attributs de ressource qui suivent les conventions sémantiques d'OpenTelemetry sont mappés vers les conventions Datadog équivalentes si elles existent.
 
-Vous pouvez ajouter l'ensemble des attributs de ressources en tant que tags à l'aide du paramètre `resource_attributes_as_tags`.
+Pour ajouter tous les attributs de ressource en tant que tags lors de l'utilisation de l'exportateur OTLP HTTP du Collector, configurez `resource_attributes_as_tags` dans l'[`dd-otel-metric-config`en-tête ][6].
 
-### Résolution du hostname
-
-OpenTelemetry définit certaines conventions sémantiques liées aux hostnames. Si une charge utile OTLP possède un attribut de hostname connu, Datadog respecte ces conventions et tente d'utiliser sa valeur comme hostname. Les conventions sémantiques sont appliquées dans l'ordre suivant :
-
-1. `datadog.host.name`, une convention de hostname propre à Datadog
-1. Les conventions utilisées par les fournisseurs de cloud, en fonction de la convention sémantique `cloud.provider`
-1. Les conventions Kubernetes provenant des conventions sémantiques `k8s.node.name` et `k8s.cluster.name`
-1. `host.id`, l'ID unique du host
-1. `host.name`, le hostname du système
-
-Si aucune convention n'est présente, Datadog attribue un hostname propre au système aux charges utiles. Si vous envoyez des données à partir d'un host à distance, ajoutez le [processeur 'resource detection'][1] à vos pipelines pour une résolution efficace du hostname.
-
-### Exemple
+### Exemple {#example}
 
 {{< tabs >}}
-{{% tab "Sum" %}}
+{{% tab "Somme" %}}
 
-Imaginons que vous utilisez un instrument Counter OpenTelemetry depuis une seule application qui, par défaut, exporte des métriques Sum cumulatives et **monotones**. Le tableau suivant décrit le comportement de Datadog :
+Supposons que vous utilisiez un instrument compteur OpenTelemetry dans une seule application. Par défaut, cet instrument exporte des métriques de type somme cumulative **monotone**. Le tableau suivant résume le comportement de Datadog :
 
-| Période de collecte | Valeurs Counter    | Valeur Sum OTLP | Valeur transmise à Datadog | Type stocké dans Datadog | Remarques                                          |
+| Période de collecte | Valeurs du compteur    | Valeur de somme OTLP | Valeur rapportée à Datadog | Type Datadog In-App | Notes                                          |
 |-------------------|-------------------|----------------|---------------------------| ------------------- |------------------------------------------------|
-| N° 1                | [1,1,1,2,2,2,3,3] | 15             | Aucune                      |  COUNT              | La valeur de la première période de collecte n'est pas transmise. |
-| N° 2                | [3,4,1,2]         | 25             | 10                        |  COUNT              | La différence entre les valeurs est transmise.     |
-| N° 3                | []                | 25             | 0                         |  COUNT              | Aucune nouvelle valeur n'a été transmise pendant cette période.    |
+| #1                | [1,1,1,2,2,2,3,3] | 15             | Aucune                      |  COUNT              | La valeur de la première période de collecte n'est pas rapportée. |
+| #2                | [3,4,1,2]         | 25             | 10                        |  COUNT              | La différence entre les valeurs est rapportée.     |
+| #3                | []                | 25             | 0                         |  COUNT              | Aucune nouvelle valeur n'a été signalée au cours de cette période.    |
 
-Imaginons que vous utilisez un instrument UpDownCounter OpenTelemetry depuis une seule application qui, par défaut, exporte des métriques Sum cumulatives. Le tableau suivant décrit le comportement de Datadog :
+Supposons que vous utilisiez un instrument OpenTelemetry UpDownCounter dans une seule application, qui, par défaut, exporte des métriques de type somme cumulative. Le tableau suivant résume le comportement de Datadog :
 
-| Période de collecte | Valeurs UpDownCounter | Valeur Sum OTLP | Valeur transmise à Datadog | Type stocké dans Datadog |
+| Période de collecte | Valeurs de l'instrument UpDownCounter | Valeur de somme OTLP | Valeur signalée à Datadog | Type dans l'application Datadog |
 |-------------------|----------------------|----------------|---------------------------| ------------------- |
-| N° 1                | [1,1,1,2,2,2,3,3]    | 15             | 15                        | GAUGE               |
-| N° 2                | [3,-4,1,2]           | 17             | 17                        | GAUGE               |
-| N° 3                | [-1]                 | 16             | 16                        | GAUGE               |
+| #1                | [1,1,1,2,2,2,3,3]    | 15             | 15                        | GAUGE               |
+| #2                | [3,-4,1,2]           | 17             | 17                        | GAUGE               |
+| #3                | [-1]                 | 16             | 16                        | GAUGE               |
 
 {{% /tab %}}
-{{% tab "Gauge" %}}
+{{% tab "Jauge" %}}
 
-Imaginons que vous utilisez un instrument Gauge penTelemetry, `temperature`, depuis une seule application.
-Le tableau suivant décrit le comportement de Datadog :
+Supposons que vous utilisiez un instrument de jauge OpenTelemetry, `temperature`, dans une seule application.
+Le tableau suivant résume le comportement de Datadog :
 
-| Période de collecte | Instrument Gauge | Valeur Gauge OTLP | Valeur transmise à Datadog | Type stocké dans Datadog |
+| Période de collecte | Instrument de jauge | Valeur de jauge OTLP | Valeur signalée à Datadog | Type dans l'application Datadog |
 |-------------------|------------------|------------------|---------------------------| ------------------- |
-| N° 1                | 71.5             | 71.5             | 71.5                      | GAUGE               |
-| N° 2                | 72               | 72               | 72                        | GAUGE               |
-| N° 3                | 70               | 70               | 70                        | GAUGE               |
+| #1                | 71.5             | 71.5             | 71.5                      | GAUGE               |
+| #2                | 72               | 72               | 72                        | GAUGE               |
+| #3                | 70               | 70               | 70                        | GAUGE               |
 
 {{% /tab %}}
-{{% tab "Histogram" %}}
+{{% tab "Histogramme" %}}
 
-Imaginons que vous utilisez un instrument Histogram OpenTelemetry, `request.response_time.histogram`, à partir de deux serveurs Web : `webserver:web_1` et `webserver:web_2`. Lors de la période de collecte donnée, `webserver:web_1` renvoie les valeurs `[1,1,1,2,2,2,3,3]` pour la métrique, tandis que `webserver:web_2` renvoie les valeurs `[1,1,2]`. Durant cette période de collecte, les cinq agrégations suivantes représentent la distribution statistique globale de l'ensemble des valeurs recueillies à partir des deux serveurs Web :
+Supposons que vous utilisiez un instrument histogramme OpenTelemetry, `request.response_time.histogram`, à partir de deux serveurs web : `webserver:web_1` et `webserver:web_2`. Supposons que dans une période de collecte donnée, `webserver:web_1` rapporte la métrique avec les valeurs `[1,1,1,2,2,2,3,3]`, et `webserver:web_2` rapporte la même métrique avec les valeurs `[1,1,2]`. Sur cette période de collecte, les cinq agrégations suivantes représentent la distribution statistique globale de toutes les valeurs collectées à partir des deux serveurs web :
 
-| Nom de la métrique                                | Valeur  | Type stocké dans Datadog |
+| Metric Name                                | Valeur  | Type dans l'application Datadog |
 | ------------------------------------------ | ------ | ------------------- |
 | `avg:request.response_time.distribution`   | `1.73` | GAUGE               |
 | `count:request.response_time.distribution` | `11`   | COUNT               |
@@ -182,14 +164,16 @@ Imaginons que vous utilisez un instrument Histogram OpenTelemetry, `request.resp
 | `min:request.response_time.distribution`   | `1`    | GAUGE               |
 | `sum:request.response_time.distribution`   | `19`   | COUNT               |
 
-[Consultez la documentation sur les distributions][1] pour comprendre comment configurer d'autres agrégations.
+[En savoir plus sur les distributions][1] pour comprendre comment configurer d'autres agrégations.
 
-Par ailleurs, si vous utilisez le mode `counters` et que vous activez le paramètre `send_count_sum_metrics`, les métriques suivantes seront transmises si les limites du bucket de l'histogram sont définies sur `[-inf, 2, inf]` :
+Sinon, si vous utilisez le mode `counters`, que l'indicateur `send_aggregation_metrics` est activé et que les limites des compartiments de l'histogramme sont définies sur `[-inf, 2, inf]`, les métriques suivantes sont rapportées :
 
-| Nom de la métrique                                 | Valeur  | Tags                                | Type stocké dans Datadog |
+| Metric Name                                 | Valeur  | Tags                                | Type dans l'application Datadog |
 | ------------------------------------------- | ------ | ------------------------------------| ------------------- |
-| `request.response_time.distribution.count`  | `8`    | S.O.                                 | COUNT               |
-| `request.response_time.distribution.sum`    | `15`   | S.O.                                 | COUNT               |
+| `request.response_time.distribution.count`  | `8`    | n/a                                 | COUNT               |
+| `request.response_time.distribution.sum`    | `15`   | n/a                                 | COUNT               |
+| `request.response_time.distribution.max`    | `3`    | n/a                                 | GAUGE               |
+| `request.response_time.distribution.min `   | `1`    | n/a                                 | GAUGE               |
 | `request.response_time.distribution.bucket` | `6`    | `lower_bound:-inf`, `upper_bound:2` | GAUGE               |
 | `request.response_time.distribution.bucket` | `2`    | `lower_bound:2`, `upper_bound:inf`  | GAUGE               |
 
@@ -197,12 +181,12 @@ Par ailleurs, si vous utilisez le mode `counters` et que vous activez le paramè
 {{% /tab %}}
 {{% tab "Summary" %}}
 
-Imaginons que vous envoyez une métrique OTLP de type Summary, `request.response_time.summary`, à partir d'un serveur Web. Lors de la période de collecte donnée, le serveur Web renvoie les valeurs `[1,1,1,2,2,2,3,3]` pour la métrique. Si les quantiles min., max. et médian sont activés, les métriques suivantes seront alors transmises :
+Supposons que vous soumettiez une métrique Summary OTLP héritée, `request.response_time.summary`, depuis un serveur web. Supposons que, pour une période de collecte donnée, le serveur web rapporte la métrique avec les valeurs `[1,1,1,2,2,2,3,3]`. Les métriques suivantes seraient rapportées si les quantiles min, max et médian sont activés :
 
-| Nom de la métrique                                   | Valeur  | Tags                                | Type stocké dans Datadog |
+| Metric Name                                   | Valeur  | Tags                                | Type dans l'application Datadog |
 | --------------------------------------------- | ------ | ------------------------------------| ------------------- |
-| `request.response_time.distribution.count`    | `8`    | S.O.                                 | COUNT               |
-| `request.response_time.distribution.sum`      | `15`   | S.O.                                 | COUNT               |
+| `request.response_time.distribution.count`    | `8`    | n/a                                 | COUNT               |
+| `request.response_time.distribution.sum`      | `15`   | n/a                                 | COUNT               |
 | `request.response_time.distribution.quantile` | `1`    | `quantile:0`                        | GAUGE               |
 | `request.response_time.distribution.quantile` | `2`    | `quantile:0.5`                      | GAUGE               |
 | `request.response_time.distribution.quantile` | `3`    | `quantile:1.0`                      | GAUGE               |
@@ -211,11 +195,14 @@ Imaginons que vous envoyez une métrique OTLP de type Summary, `request.response
 {{% /tab %}}
 {{< /tabs >}}
 
-## Pour aller plus loin
+## Pour aller plus loin {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
 
-[1]: https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/resourcedetectionprocessor#resource-detection-processor
+[1]: /fr/opentelemetry/schema_semantics/hostname/
 [2]: https://opentelemetry.io/docs/reference/specification/metrics/data-model/#temporality
 [3]: /fr/opentelemetry/guide/otlp_delta_temporality/
+[4]: https://www.datadoghq.com/blog/engineering/computing-accurate-percentiles-with-ddsketch/
+[5]: /fr/metrics/distributions/
+[6]: /fr/opentelemetry/setup/collector_exporter/#dd-otel-metric-config-header

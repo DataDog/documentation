@@ -89,7 +89,7 @@ Datadog Agent は、広く使用されているさまざまなオペレーティ
     <td></td>
   </tr>
   <tr>
-    <td>>= 6.0</td>
+    <td>6.0</td>
     <td><i class='icon-check-bold'></td>
     <td><= 6.51.1</td>
     <td><= 7.51.1</td>
@@ -229,12 +229,11 @@ Datadog Agent は、広く使用されているさまざまなオペレーティ
     <td><= 7.45.1</td>
     <td>Server 2008 R2 は、<a href="https://github.com/golang/go/issues/24489">クロックドリフトと Go に関する既知の問題</a>の影響を受けます。</td>
   </tr>
-  <!-- Supported versions intentionally lowered from 7.49.x to 7.46.x, for more information see https://github.com/DataDog/documentation/pull/22642 -->
   <tr>
     <td>2012/R2</td>
     <td></td>
-    <td><= 6.46.0</td>
-    <td><= 7.46.0</td>
+    <td><= 6.49.1</td>
+    <td><= 7.49.1</td>
     <td></td>
   </tr>
   <tr>
@@ -252,6 +251,7 @@ Datadog Agent は、広く使用されているさまざまなオペレーティ
     <td></td>
     <td></td>
   </tr>
+  <!-- Supported versions intentionally lowered from 7.49.x to 7.46.x, for more information see https://github.com/DataDog/documentation/pull/22642 -->
   <tr>
     <td>8.1</td>
     <td></td>
@@ -293,14 +293,16 @@ Windows Agent の特定のバージョンをインストールするには、[�
 | 10.13         |           | <= 6.38.2 | <= 7.38.2       |
 | 10.14         |           |           | 7.39.0 - 7.61.0 |
 | 11            |           |           | 7.39.0 - 7.74.1 |
-| >= 12.0       |           |           | >= 7.39.0       |
+| 12            |           |           | 7.39.0 - 7.87.x |
+| >= 13.0       |           |           | >= 7.39.0       |
 
 ## Apple ARM64 {#apple-arm64}
 
 | macOS バージョン | Agent 7               |
 |---------------|-----------------------|
 | 11            | 7.70.0 - 7.74.1*      |
-| >= 12.0       | >= 7.70.0*            |
+| 12            | 7.70.0 - 7.87.x*      |
+| >= 13.0       | >= 7.70.0*            |
 
 *Apple ARM64 では、[Rosetta 2](https://support.apple.com/en-us/102527) エミュレーションを通じて 64-BIT X86 の以前のバージョンを使用できる場合があります。
 

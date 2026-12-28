@@ -10,7 +10,7 @@ further_reading:
   text: API を使用した Reference Table の作成、更新、削除
 - link: /logs/log_configuration/processors
   tag: ドキュメント
-  text: ルックアッププロセッサーを使用して、Reference Table からログをリッチ化する
+  text: ルックアッププロセッサーを使用して、Reference Table からログを強化する
 - link: /logs/explorer/advanced_search#filter-logs-based-on-reference-tables
   tag: ドキュメント
   text: Reference Table に基づくログのフィルター
@@ -40,7 +40,7 @@ further_reading:
   text: Datadog Reference Table を使用して、Cloud SIEM の検出と調査にさらなるコンテキストを付与する
 - link: https://www.datadoghq.com/blog/observability-pipelines-servicenow-cmdb-enrichment
   tag: ブログ
-  text: SIEM またはログツールにルーティングする前に ServiceNow CMDB コンテキストでログをリッチ化する
+  text: SIEM またはログツールにルーティングする前に ServiceNow CMDB コンテキストでログを強化する
 - link: https://www.datadoghq.com/blog/observability-pipelines-mssp
   tag: ブログ
   text: Datadog Observability Pipelines で MSSP のログ収集と集計を簡素化する
@@ -48,7 +48,7 @@ title: Reference Table
 ---
 ## 概要 {#overview}
 
-Reference Table を使用すると、Datadog にすでにある情報にメタデータを結合することができます。情報のテーブルを含む CSV ファイルをアップロードすることで、顧客の詳細、サービス名と情報、または IP アドレスなどの新しいエンティティを定義することができます。エンティティは、Reference Table の主キーと関連するメタデータによって表現されます。
+Reference Table を使用すると、Datadog にすでにある情報にカスタムメタデータを結合することができます。情報のテーブルを含む CSV ファイルをアップロードすることで、顧客の詳細、サービス名と情報、または IP アドレスなどの新しいエンティティを定義することができます。エンティティは、Reference Table の主キーと関連するメタデータによって表現されます。
 
 {{< img src="reference_tables/reference_table.png" alt="org id、org name、parent org、account owner、csm の列にデータが格納されたリファレンステーブル" style="width:100%;">}}
 
@@ -56,7 +56,7 @@ Reference Table を使用すると、Datadog にすでにある情報にメタ�
 
 - **迅速な調査のためにログとセキュリティデータを強化する:** 顧客名、アカウントオーナー、脅威インテリジェンス、エラーコードの説明など、最新のビジネスコンテキストでログ、トレース、およびセキュリティイベントを相関させて、トラブルシューティングと分析を加速します。
 - **ターゲット分析やコスト管理のためにユーザーとリソースをセグメント化する:** ユーザー層、チーム、ビジネスユニットなどの意味のあるセグメントにユーザー、顧客、またはクラウドリソースをグループ化し、Tag Pipelines などのツールを使用して、より深い製品分析と正確なコスト帰属を実現します。
-- **高度なクエリとレポートのためにデータを強化する:** Sheets、DDSQL エディター、または Notebooks で Reference Table から外部データを結合して、技術的な専門知識なしで複雑なクエリ、集約を実行し、カスタムレポートを作成します。
+- **高度なクエリとレポートのためにデータを強化する:** Sheets、DDSQL Editor、または Notebooks で Reference Table から外部データを結合して、技術的な専門知識なしで複雑なクエリ、集約を実行し、カスタムレポートを作成します。
 
 ## Reference Table を作成する {#create-a-reference-table}
 
@@ -213,7 +213,7 @@ S3 から Reference Table を更新するために、Datadog は [AWS インテ�
    - {{< ui >}}Primary Key{{< /ui >}}: 各行を一意に識別する列。
 3. {{< ui >}}Save{{< /ui >}} をクリックします。Reference Table ページに戻ります。
 
-データ転送とクエリのコストを抑えるには、必要な行と列のみを選択する[ビュー][23] を使用します。コストのかかるクエリについては、マテリアライズドビューまたは事前計算済みテーブルを検討します。
+データ転送とクエリのコストを抑えるには、必要な行と列のみを選択する[ビュー][23]を使用します。コストのかかるクエリについては、マテリアライズドビューまたは事前計算済みテーブルを検討します。
 
 作成後、{{< ui >}}Databricks Account{{< /ui >}} および {{< ui >}}Databricks Table Name{{< /ui >}} を編集できます。テーブルを開き、{{< ui >}}Update Config{{< /ui >}} をクリックします。Reference Table 名とプライマリキーは変更できません。
 
@@ -317,6 +317,35 @@ S3 から Reference Table を更新するために、Datadog は [AWS インテ�
 
 {{% /collapse-content %}}
 
+{{% collapse-content title="BigQuery" level="h3" id="bigquery" %}}
+
+まず、サービスアカウントを使用して [Google Cloud インテグレーションを設定][21]し、[BigQuery へのアクセス権を付与][22]します。BigQuery がソースとしてリストに表示されない場合は、[サポート][5]に連絡して利用可能かどうかを確認してください。
+
+1. [Reference Table ページ][16]で、{{< ui >}}New Reference Table{{< /ui >}} をクリックし、{{< ui >}}BigQuery{{< /ui >}} を選択します。
+2. 構成を完了します。
+   - {{< ui >}}Table name{{< /ui >}}: Datadog 内の Reference Table の一意の名前。
+   - {{< ui >}}Service Account Email{{< /ui >}}: Google Cloud インテグレーションで登録したサービスアカウントを選択します。リストに表示されない場合は、{{< ui >}}Add GCP Account with BigQuery Access{{< /ui >}} をクリックします。
+   - {{< ui >}}Project ID{{< /ui >}}: クエリを実行するプロジェクト。利用可能なプロジェクトは、選択したサービスアカウントによって異なります。
+   - {{< ui >}}Location{{< /ui >}}: BigQuery データセットの場所 (`US`、`EU`、`us-east1` など)。
+   - {{< ui >}}SQL Query{{< /ui >}}: 実行する BigQuery SQL。完全修飾テーブル名をバッククォートで囲みます (例: ``SELECT customer_id, tier FROM `project_id.dataset_id.customers` ``)。
+   - {{< ui >}}Primary Key{{< /ui >}}: クエリから返される、各行を一意に識別する列。
+3. {{< ui >}}Save{{< /ui >}} をクリックします。テーブルの詳細ページにリダイレクトされます。最初の同期が完了するまで数分待ちます。
+
+Datadog によって実行されるクエリには、BigQuery の料金が発生します。必要な行と列のみを選択します。
+
+作成後、テーブルを開いて {{< ui >}}Update Config{{< /ui >}} をクリックすると、{{< ui >}}Location{{< /ui >}} および {{< ui >}}SQL Query{{< /ui >}} を編集できます。テーブル名、サービスアカウント、プロジェクト、およびプライマリキーは変更できません。
+
+#### トラブルシューティング {#bigquery-troubleshooting}
+
+プロジェクトが利用できない場合は、サービスアカウントの Google Cloud インテグレーション設定にプロジェクトを追加します。
+
+[5]: /ja/help/
+[16]: https://app.datadoghq.com/reference-tables
+[21]: /ja/integrations/google-cloud-platform/#setup
+[22]: /ja/integrations/google-cloud-bigquery/#reference-tables
+
+{{% /collapse-content %}}
+
 {{% /tab %}}
 {{< /tabs >}}
 
@@ -369,7 +398,7 @@ Reference Table の名前と列のヘッダーは、以下の命名規則で検�
 
 ## Reference Table をエクスポートする {#export-a-reference-table}
 
-Reference Table をエクスポートするには、テーブルを選択し、{{< ui >}}Query in DDSQL Editor{{< /ui >}} をクリックします。そこから、[DDSQL エディター][7]を使用して CSV や Dashboard などにエクスポートできます。
+Reference Table をエクスポートするには、テーブルを選択し、{{< ui >}}Query in DDSQL Editor{{< /ui >}} をクリックします。そこから、[DDSQL Editor][7]を使用して CSV や Dashboard などにエクスポートできます。
 
 {{< img src="reference_tables/query_ddsql.png" alt="結果の上に Query in DDSQL Editor というラベルの青いボタンが表示されたテーブルプレビュー" style="width:100%;" >}}
 
@@ -392,11 +421,11 @@ Reference Table を使用しているルックアッププロセッサーがあ�
 
 ### 変更イベント {#change-events}
 
-リファレンステーブルの変更イベントを使用して、自動化またはユーザートリガーによるアクションを追跡します。イベントは、クラウドファイルがユーザーまたは自動更新からインポートされたときに送信されます(ローカルファイルのアップロード時は、変更イベントは生成されません)。イベントはユーザートリガーのアクションを追跡できますが、主にリファレンステーブルが自動的に新しい CSV ファイルを取り込む際のトリガーインポートを追跡するために使用されます。
+リファレンステーブルの変更イベントを使用して、自動化またはユーザートリガーによるアクションを追跡します。イベントは、クラウドファイルがユーザーまたは自動更新からインポートされたときに送信されます。(ローカルファイルのアップロード時は、変更イベントは生成されません)。イベントはユーザートリガーのアクションを追跡できますが、主にリファレンステーブルが自動的に新しい CSV ファイルを取り込む際のトリガーインポートを追跡するために使用されます。
 
 イベントには、インポートの成功ステータス、パス、テーブル名に関する情報が含まれます。エラーが発生した場合は、エラーの種類に関する情報が提供されます。
 
-### Alerting {#alerting}
+### アラート {#alerting}
 
 インポート中に発生したエラーについてアラートを受けるには、リファレンステーブルの変更イベントに[イベントモニター][4]を使用します。リファレンステーブルの変更イベントは `reference_tables` ソースから送信されます。
 
@@ -417,7 +446,7 @@ Reference Table を使用しているルックアッププロセッサーがあ�
 Reference Table は、データソースに応じて自動的に更新できます。
 
 - **クラウドファイルストレージ** (Amazon S3、Azure Storage、Google Cloud Storage): 5 分ごと
-- **Integrations**: 1 時間ごと
+- **インテグレーション**: 1 時間ごと
 - **CSV 手動アップロード**: 自動更新非対応
 
 ## 権限 {#permissions}

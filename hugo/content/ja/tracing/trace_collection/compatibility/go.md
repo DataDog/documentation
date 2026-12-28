@@ -4,111 +4,111 @@ aliases:
 - /ja/tracing/setup_overview/compatibility_requirements/go
 code_lang: go
 code_lang_weight: 30
-description: Go トレーサーの互換性要件です。
+description: Go トレーサーの互換性要件
 further_reading:
 - link: tracing/trace_collection/dd_libraries/go
   tag: ドキュメント
-  text: アプリケーションのインスツルメンテーション
-title: Go 互換性要件
+  text: アプリケーションをインスツルメントする
+title: Go の互換性要件
 type: multi-code-lang
 ---
-
-## 互換性
+## 互換性 {#compatibility}
 
 Go Datadog Trace ライブラリはオープンソースです。詳細については、[GitHub リポジトリ][1]をご覧ください。
 
-Go 向け Datadog Trace Library には、Go バージョンに関する [サポート方針][2] が定められています。最新 2 リリースの Go は完全サポートの対象で、3 番目に新しいリリースはメンテナンス対象です。それより古いバージョンでも動作することはありますが、標準ではサポートされません。個別の要望がある場合は、[サポートに連絡][4] してください。
+Go Datadog Trace ライブラリには、Go のバージョンに対して定義された[バージョンサポートポリシー][2]があります。Go の最新 2 リリースは完全にサポートされていますが、3 番目に新しいリリースはメンテナンス対象とみなされます。古いバージョンでも動作する可能性がありますが、デフォルトではサポートが提供されません。特別なリクエストについては、[サポートにお問い合わせください][4]。
 
-### 要件
+### 要件 {#requirements}
 
-- Datadog Agent v5.21.1+。
-- インテグレーションを設定する前に、次のいずれかの方法でアプリケーションにインスツルメンテーションを組み込みます:
-  * [`orchestrion` を使ってコンパイル時に自動インスツルメンテーションする][78]
-  * [Datadog Go tracer を手動で追加して初期化する][77]
+- Datadog Agent v5.21.1 以降
+- 以下のいずれかの方法を使用して、インテグレーションを設定する前にアプリケーションをインスツルメントします:
+  * [コンパイル時に`orchestrion`を使用して自動的に][78]
+  * [Datadog Go SDK を手動で追加および初期化する][77]
 
-### Go Tracer のサポート
+### Go トレーサーのサポート {#go-tracer-support}
 
-Datadog では、すべてのユーザーに Go Tracer の v2 を推奨しています。v1 を利用している場合は、[移行ガイド][79] を参照して v2 へアップグレードしてください。
+Datadog は、すべてのユーザーに Go トレーサーの v2 を推奨しています。v1 を使用している場合は、[移行ガイド][79]を参照して v2 にアップグレードします。
 
-| バージョン   | プレビュー      | 一般提供 (GA)  | メンテナンス   | サポート終了 (EOL) |
+| バージョン	| プレビュー	   | 一般提供 (GA)	| メンテナンス	| サポート終了 (EOL) |
 |---------|------------|----------------------------|-------------|-------------------|
-| v1      | 2024-11-27 | 2025-06-04                 | TBD         | TBD               |
+| v2      | 2024-11-27 | 2025-06-04                 | TBD         | TBD               |
 | v1      | 2018-06-06 | 2018-06-06                 | 2025-06-04  | 2025-12-31        |
 | v0      | 2016-12-12 | 2016-12-12                 | 2018-06-06  | 2019-06-06        |
 
-| Level                     |  サポート内容                                       |
+| レベル	                    |  提供されるサポート                                       |
 |---------------------------|---------------------------------------------------------|
-| 非サポート                 | 実装していません。特別なご要望は [Datadog サポート][2]にお問い合わせください。 |
-| プレビュー                     | 初期実装です。まだすべての機能が含まれていない可能性があります。新機能のサポート、バグやセキュリティの修正は、ベストエフォートで提供されます。|
-| 一般提供 (GA) | 全機能の完全実装。新機能、バグやセキュリティの修正を完全サポート。|
-| メンテナンス                 | 既存機能の完全実装。新機能は受けません。バグフィックス、セキュリティフィックスのみの対応となります。|
-| サポート終了 (EOL)         | サポートはありません。 |
+| サポート対象外	              | 実装されていません。特別なリクエストについては、[Datadog サポート][2]までお問い合わせください。|
+| プレビュー	                  | 初期実装。すべての機能が含まれていない場合があります。新機能、バグ修正、およびセキュリティ修正のサポートは、ベストエフォートベースで提供されます。|
+| 一般提供 (GA)	| すべての機能の完全な実装。新機能、バグ修正、およびセキュリティ修正の完全なサポート。|
+| メンテナンス	              | 既存機能の完全な実装。新機能は追加されません。バグ修正およびセキュリティ修正のみのサポートです。|
+| サポート終了 (EOL)	        | サポートなし。|
 
-### インテグレーション
+### インテグレーション {#integrations}
 
-#### フレームワークの互換性
+#### フレームワークの互換性 {#framework-compatibility}
 
-次のヘルパーパッケージのいずれかを使用して、Go トレーサーと次のリストのウェブフレームワークを統合します。
+以下のヘルパーパッケージのいずれかを使用して、Go トレーサーを以下に挙げる Web フレームワークと統合します。
 
 {{% tracing-go-v2 %}}
 
-Go Tracer の v1 と v2 では、サポート対象のフレームワークが異なります。
+Go トレーサーの v1 と v2 の間で、サポートされているフレームワークが変更されています。
 
 {{< tabs >}}
 {{% tab "v2" %}}
 
-**注**: [インテグレーション ドキュメント][79] には、サポート対象パッケージとその API の詳細な一覧に加え、使用例も掲載されています。
+**注**: [インテグレーションドキュメント][79]には、サポートされているパッケージとその API の概要、および使用例が詳しく記載されています。
 
-| フレームワーク         | サポートの種類    | GoDoc Datadog ドキュメント                                              |
+| フレームワーク         | サポートタイプ    | GoDoc Datadog ドキュメント                                              |
 |-------------------|-----------------|--------------------------------------------------------------------------|
-| [Gin][6]          | 完全対応 | [github.com/DataDog/dd-trace-go/contrib/gin-gonic/gin/v2][80]               |
-| [Gorilla Mux][8] | 完全対応 | [github.com/DataDog/dd-trace-go/contrib/gorilla/mux/v2][81]                |
-| [gRPC][10]        | 完全対応 | [github.com/DataDog/dd-trace-go/contrib/google.golang.org/grpc/v2][82]     |
-| [chi][13]         | 完全対応 | [github.com/DataDog/dd-trace-go/contrib/go-chi/chi/v2][83] |
-| [echo v4][15]     | 完全対応 | [github.com/DataDog/dd-trace-go/contrib/labstack/echo.v4/v2][84]           |
-| [Fiber][18]     | 完全対応 | [github.com/DataDog/dd-trace-go/contrib/gofiber/fiber.v2/v2][85]              |
+| [Gin][6]          | 完全サポート | [github.com/DataDog/dd-trace-go/contrib/gin-gonic/gin/v2][80]               |
+| [Gorilla Mux][8] | 完全サポート | [github.com/DataDog/dd-trace-go/contrib/gorilla/mux/v2][81]                |
+| [gRPC][10]        | 完全サポート | [github.com/DataDog/dd-trace-go/contrib/google.golang.org/grpc/v2][82]     |
+| [Connect RPC][115] | 完全サポート | [github.com/DataDog/dd-trace-go/contrib/connectrpc.com/connect/v2][116] |
+| [chi][13]         | 完全サポート | [github.com/DataDog/dd-trace-go/contrib/go-chi/chi/v2][83] |
+| [echo v4][15]     | 完全サポート | [github.com/DataDog/dd-trace-go/contrib/labstack/echo.v4/v2][84]           |
+| [Fiber][18]     | 完全サポート | [github.com/DataDog/dd-trace-go/contrib/gofiber/fiber.v2/v2][85]              |
 
-#### ライブラリの互換性
+#### ライブラリの互換性 {#library-compatibility}
 
-Go トレーサーには、次のデータストアとライブラリのサポートが含まれています。
+Go トレーサーは、以下のデータストアおよびライブラリをサポートしています。
 
-| ライブラリ                 | サポートの種類    | 例とドキュメント                                                      |
+| ライブラリ                 | サポートの種類    | 例およびドキュメント                                                      |
 |-------------------------|-----------------|---------------------------------------------------------------------------------|
-| [AWS SDK][20]           | 完全対応 | [github.com/DataDog/dd-trace-go/contrib/aws/aws-sdk-go/aws/v2][86]                |
-| [AWS SDK v2][75]        | 完全対応 | [github.com/DataDog/dd-trace-go/contrib/aws/aws-sdk-go-v2/aws/v2][113]                |
-| [Elasticsearch][22]     | 完全対応 | [github.com/DataDog/dd-trace-go/contrib/olivere/elastic.v5/v2][87]                   |
-| [Cassandra][24]         | 完全対応 | [github.com/DataDog/dd-trace-go/contrib/gocql/gocql/v2][88]                       |
-| [GraphQL][26]           | 完全対応 | [github.com/DataDog/dd-trace-go/contrib/graph-gophers/graphql-go/v2][89]          |
-| [HTTP][28]              | 完全対応 | [github.com/DataDog/dd-trace-go/contrib/net/http/v2][90]                          |
-| [HTTP router][30]       | 完全対応 | [github.com/DataDog/dd-trace-go/contrib/julienschmidt/httprouter/v2][91]          |
-| [Redis (go-redis)][32]  | 完全対応 | [github.com/DataDog/dd-trace-go/contrib/go-redis/redis/v2][92]                    |
-| [Redis (go-redis-v8)][34]| 完全対応 | [github.com/DataDog/dd-trace-go/contrib/go-redis/redis.v8/v2][93]                |
-| [Redis (redigo)][36]    | 完全対応 | [github.com/DataDog/dd-trace-go/contrib/garyburd/redigo/v2][94]                   |
-| [Redis (new redigo)][38]| 完全対応 | [github.com/DataDog/dd-trace-go/contrib/gomodule/redigo/v2][95]                   |
-| [SQL][40]               | 完全対応 | [github.com/DataDog/dd-trace-go/contrib/database/sql/v2][96]                      |
-| [SQLx][42]              | 完全対応 | [github.com/DataDog/dd-trace-go/contrib/jmoiron/sqlx/v2][97]                      |
-| [MongoDB][44]           | 完全対応 | [github.com/DataDog/dd-trace-go/contrib/go.mongodb.org/mongo-driver/mongo/v2][98] |
-| [MongoDB (mgo)][114]      | 完全対応 | [github.com/DataDog/dd-trace-go/contrib/globalsign/mgo/v2][99]                    |
-| [BuntDB][47]            | 完全対応 | [github.com/DataDog/dd-trace-go/contrib/tidwall/buntdb/v2][100]                    |
-| [LevelDB][49]           | 完全対応 | [github.com/DataDog/dd-trace-go/contrib/syndtr/goleveldb/leveldb/v2][101]          |
-| [miekg/dns][51]         | 完全対応 | [github.com/DataDog/dd-trace-go/contrib/miekg/dns/v2][102]                         |
-| [Kafka (confluent)][53] | 完全対応 | [github.com/DataDog/dd-trace-go/contrib/confluentinc/confluent-kafka-go/v2][103]   |
-| [Kafka (sarama)][55]    | 完全対応 | [github.com/DataDog/dd-trace-go/contrib/IBM/sarama/v2][104]                     |
-| [Google API][57]        | 完全対応 | [github.com/DataDog/dd-trace-go/contrib/google.golang.org/api/v2][105]             |
-| [go-restful][59]        | 完全対応 | [github.com/DataDog/dd-trace-go/contrib/emicklei/go-restful.v3/v2][106]               |
-| [Twirp][61]             | 完全対応 | [github.com/DataDog/dd-trace-go/contrib/twitchtv/twirp/v2][107]                    |
-| [Vault][63]             | 完全対応 | [github.com/DataDog/dd-trace-go/contrib/hashicorp/vault/v2][108]                   |
-| [Consul][65]            | 完全対応 | [github.com/DataDog/dd-trace-go/contrib/hashicorp/consul/v2][109]                  |
-| [Gorm v2][69]           | 完全対応 | [github.com/DataDog/dd-trace-go/contrib/gorm.io/gorm.v1/v2][110]                   |
-| [Kubernetes][71]        | 完全対応 | [github.com/DataDog/dd-trace-go/contrib/k8s.io/client-go/kubernetes/v2][111]       |
-| [Memcache][73]          | 完全対応 | [github.com/DataDog/dd-trace-go/contrib/bradfitz/gomemcache/memcache/v2][112]      |
+| [AWS SDK][20]           | 完全サポート | [github.com/DataDog/dd-trace-go/contrib/aws/aws-sdk-go/aws/v2][86]                |
+| [AWS SDK v2][75]        | 完全サポート | [github.com/DataDog/dd-trace-go/contrib/aws/aws-sdk-go-v2/aws/v2][113]                |
+| [Elasticsearch][22]     | 完全サポート | [github.com/DataDog/dd-trace-go/contrib/olivere/elastic.v5/v2][87]                   |
+| [Cassandra][24]         | 完全サポート | [github.com/DataDog/dd-trace-go/contrib/gocql/gocql/v2][88]                       |
+| [GraphQL][26]           | 完全サポート | [github.com/DataDog/dd-trace-go/contrib/graph-gophers/graphql-go/v2][89]          |
+| [HTTP][28]              | 完全サポート | [github.com/DataDog/dd-trace-go/contrib/net/http/v2][90]                          |
+| [HTTP router][30]       | 完全サポート | [github.com/DataDog/dd-trace-go/contrib/julienschmidt/httprouter/v2][91]          |
+| [Redis (go-redis)][32]  | 完全サポート | [github.com/DataDog/dd-trace-go/contrib/go-redis/redis/v2][92]                    |
+| [Redis (go-redis-v8)][34]| 完全サポート | [github.com/DataDog/dd-trace-go/contrib/go-redis/redis.v8/v2][93]                |
+| [Redis (redigo)][36]    | 完全サポート | [github.com/DataDog/dd-trace-go/contrib/garyburd/redigo/v2][94]                   |
+| [Redis (new redigo)][38]| 完全サポート | [github.com/DataDog/dd-trace-go/contrib/gomodule/redigo/v2][95]                   |
+| [SQL][40]               | 完全サポート | [github.com/DataDog/dd-trace-go/contrib/database/sql/v2][96]                      |
+| [SQLx][42]              | 完全サポート | [github.com/DataDog/dd-trace-go/contrib/jmoiron/sqlx/v2][97]                      |
+| [MongoDB][44]           | 完全サポート | [github.com/DataDog/dd-trace-go/contrib/go.mongodb.org/mongo-driver/mongo/v2][98] |
+| [MongoDB (mgo)][114]      | 完全サポート | [github.com/DataDog/dd-trace-go/contrib/globalsign/mgo/v2][99]                    |
+| [BuntDB][47]            | 完全サポート | [github.com/DataDog/dd-trace-go/contrib/tidwall/buntdb/v2][100]                    |
+| [LevelDB][49]           | 完全サポート | [github.com/DataDog/dd-trace-go/contrib/syndtr/goleveldb/leveldb/v2][101]          |
+| [miekg/dns][51]         | 完全サポート | [github.com/DataDog/dd-trace-go/contrib/miekg/dns/v2][102]                         |
+| [Kafka (confluent)][53] | 完全サポート | [github.com/DataDog/dd-trace-go/contrib/confluentinc/confluent-kafka-go/v2][103]   |
+| [Kafka (sarama)][55]    | 完全サポート | [github.com/DataDog/dd-trace-go/contrib/IBM/sarama/v2][104]                     |
+| [Google API][57]        | 完全サポート | [github.com/DataDog/dd-trace-go/contrib/google.golang.org/api/v2][105]             |
+| [go-restful][59]        | 完全サポート | [github.com/DataDog/dd-trace-go/contrib/emicklei/go-restful.v3/v2][106]               |
+| [Twirp][61]             | 完全サポート | [github.com/DataDog/dd-trace-go/contrib/twitchtv/twirp/v2][107]                    |
+| [Vault][63]             | 完全サポート | [github.com/DataDog/dd-trace-go/contrib/hashicorp/vault/v2][108]                   |
+| [Consul][65]            | 完全サポート | [github.com/DataDog/dd-trace-go/contrib/hashicorp/consul/v2][109]                  |
+| [Gorm v2][69]           | 完全サポート | [github.com/DataDog/dd-trace-go/contrib/gorm.io/gorm.v1/v2][110]                   |
+| [Kubernetes][71]        | 完全サポート | [github.com/DataDog/dd-trace-go/contrib/k8s.io/client-go/kubernetes/v2][111]       |
+| [Memcache][73]          | 完全サポート | [github.com/DataDog/dd-trace-go/contrib/bradfitz/gomemcache/memcache/v2][112]      |
 
-**注**: Redis 6.0+ では、`HELLO`、`MIGRATE`、`ACL SETUSER` などのコマンドでインライン認証がサポートされています。
+**注**: Redis 6.0 以降では、`HELLO`、`MIGRATE`、`ACL SETUSER` などのコマンドでインライン認証がサポートされています。
 
-  - **Datadog Trace Agent**: 認証パラメーターが trace メタデータ内で自動的に難読化されるようにするには、`7.76.1` が最低要件かつ推奨バージョンです。
-  - **Datadog Lambda Extension** (サーバーレス環境): 最低要件バージョンは `v28.0.0` です。
+  - **Datadog Trace Agent**: トレースメタデータ内の認証パラメータを自動的に難読化するために必要な最低バージョンおよび推奨バージョンは `7.76.1` です。
+  - **Datadog Lambda Extension** (サーバーレス環境): 必要な最低バージョンは `v28.0.0` です。
 
-次でパッケージをインポートする必要があります。
+パッケージは以下のようにインポートする必要があります。
 
 ```go
 import "github.com/DataDog/dd-trace-go/contrib/<PACKAGE_DIR>/<PACKAGE_NAME>/v2"
@@ -184,9 +184,11 @@ import "github.com/DataDog/dd-trace-go/contrib/<PACKAGE_DIR>/<PACKAGE_NAME>/v2"
 [73]: https://github.com/bradfitz/gomemcache/memcache
 [112]: https://pkg.go.dev/github.com/DataDog/dd-trace-go/contrib/bradfitz/gomemcache/memcache/v2
 [114]: https://github.com/globalsign/mgo
+[115]: https://connectrpc.com/
+[116]: https://pkg.go.dev/github.com/DataDog/dd-trace-go/contrib/connectrpc.com/connect/v2
 {{% /tab %}}
 {{% tab "v1" %}}
-**注**: [インテグレーション ドキュメント][5] には、サポート対象パッケージとその API の詳細な一覧に加え、使用例も掲載されています。
+**注**: [インテグレーションドキュメント][5]では、サポートされているパッケージとその API の概要、および使用例を詳しく説明しています。
 
 | フレームワーク         | サポートの種類                                         | GoDoc Datadog ドキュメント                                              |
 |-------------------|------------------------------------------------------|--------------------------------------------------------------------------|
@@ -200,49 +202,49 @@ import "github.com/DataDog/dd-trace-go/contrib/<PACKAGE_DIR>/<PACKAGE_NAME>/v2"
 | [Fiber][18]       | 手動またはコンパイル時                               | [gopkg.in/DataDog/dd-trace-go.v1/contrib/gofiber/fiber.v2][19]           |
 
 <a id="library-side"></a>
-<sup>🔹</sup> コンパイル時のインスツルメンテーション組み込みはライブラリ内で直接行われるため、`//orchestrion:ignore` ディレクティブを使ってローカルに無効化することはできません。
+<sup>🔹</sup> コンパイル時のインストゥルメンテーションはライブラリ内で直接行われるため、`//orchestrion:ignore` ディレクティブを使用してローカルで無効にすることはできません。
 
-#### ライブラリの互換性
+#### ライブラリの互換性 {#library-compatibility-1}
 
-Go トレーサーには、次のデータストアとライブラリのサポートが含まれています。
+Go トレーサーは、以下のデータストアおよびライブラリをサポートしています。
 
 | ライブラリ                 | サポートの種類    | 例とドキュメント                                                      |
 |-------------------------|-----------------|---------------------------------------------------------------------------------|
-| [AWS SDK][20]           | 完全対応 | [gopkg.in/DataDog/dd-trace-go.v1/contrib/aws/aws-sdk-go/aws][21]                |
-| [AWS SDK v2][75]        | 完全対応 | [gopkg.in/DataDog/dd-trace-go.v1/contrib/aws/aws-sdk-go-v2/aws][76]                |
-| [Elasticsearch][22]     | 完全対応 | [gopkg.in/DataDog/dd-trace-go.v1/contrib/olivere/elastic][23]                   |
-| [Cassandra][24]         | 完全対応 | [gopkg.in/DataDog/dd-trace-go.v1/contrib/gocql/gocql][25]                       |
-| [GraphQL][26]           | 完全対応 | [gopkg.in/DataDog/dd-trace-go.v1/contrib/graph-gophers/graphql-go][27]          |
-| [HTTP][28]              | 完全対応 | [gopkg.in/DataDog/dd-trace-go.v1/contrib/net/http][29]                          |
-| [HTTP router][30]       | 完全対応 | [gopkg.in/DataDog/dd-trace-go.v1/contrib/julienschmidt/httprouter][31]          |
-| [Redis (go-redis)][32]  | 完全対応 | [gopkg.in/DataDog/dd-trace-go.v1/contrib/go-redis/redis][33]                    |
-| [Redis (go-redis-v8)][34]| 完全対応 | [gopkg.in/DataDog/dd-trace-go.v1/contrib/go-redis/redis.v8][35]                |
-| [Redis (redigo)][36]    | 完全対応 | [gopkg.in/DataDog/dd-trace-go.v1/contrib/garyburd/redigo][37]                   |
-| [Redis (new redigo)][38]| 完全対応 | [gopkg.in/DataDog/dd-trace-go.v1/contrib/gomodule/redigo][39]                   |
-| [SQL][40]               | 完全対応 | [gopkg.in/DataDog/dd-trace-go.v1/contrib/database/sql][41]                      |
-| [SQLx][42]              | 完全対応 | [gopkg.in/DataDog/dd-trace-go.v1/contrib/jmoiron/sqlx][43]                      |
-| [MongoDB][44]           | 完全対応 | [gopkg.in/DataDog/dd-trace-go.v1/contrib/go.mongodb.org/mongo-driver/mongo][45] |
-| [MongoDB (mgo)][114]    | 完全対応 | [gopkg.in/DataDog/dd-trace-go.v1/contrib/globalsign/mgo][46]                    |
-| [BuntDB][47]            | 完全対応 | [gopkg.in/DataDog/dd-trace-go.v1/contrib/tidwall/buntdb][48]                    |
-| [LevelDB][49]           | 完全対応 | [gopkg.in/DataDog/dd-trace-go.v1/contrib/syndtr/goleveldb/leveldb][50]          |
-| [miekg/dns][51]         | 完全対応 | [gopkg.in/DataDog/dd-trace-go.v1/contrib/miekg/dns][52]                         |
-| [Kafka (confluent)][53] | 完全対応 | [gopkg.in/DataDog/dd-trace-go.v1/contrib/confluentinc/confluent-kafka-go][54]   |
-| [Kafka (sarama)][55]    | 完全対応 | [gopkg.in/DataDog/dd-trace-go.v1/contrib/Shopify/sarama][56]                    |
-| [Google API][57]        | 完全対応 | [gopkg.in/DataDog/dd-trace-go.v1/contrib/google.golang.org/api][58]             |
-| [go-restful][59]        | 完全対応 | [gopkg.in/DataDog/dd-trace-go.v1/contrib/emicklei/go-restful][60]               |
-| [Twirp][61]             | 完全対応 | [gopkg.in/DataDog/dd-trace-go.v1/contrib/twitchtv/twirp][62]                    |
-| [Vault][63]             | 完全対応 | [gopkg.in/DataDog/dd-trace-go.v1/contrib/hashicorp/vault][64]                   |
-| [Consul][65]            | 完全対応 | [gopkg.in/DataDog/dd-trace-go.v1/contrib/hashicorp/consul][66]                  |
-| [Gorm][67]              | 完全対応 | [gopkg.in/DataDog/dd-trace-go.v1/contrib/jinzhu/gorm][68]                       |
-| [Gorm v2][69]           | 完全対応 | [gopkg.in/DataDog/dd-trace-go.v1/contrib/gorm.io/gorm.v1][70]                   |
-| [Kubernetes][71]        | 完全対応 | [gopkg.in/DataDog/dd-trace-go.v1/contrib/k8s.io/client-go/kubernetes][72]       |
-| [Memcache][73]          | 完全対応 | [gopkg.in/DataDog/dd-trace-go.v1/contrib/bradfitz/gomemcache/memcache][74]      |
+| [AWS SDK][20]           | 完全サポート | [gopkg.in/DataDog/dd-trace-go.v1/contrib/aws/aws-sdk-go/aws][21]                |
+| [AWS SDK v2][75]        | 完全サポート | [gopkg.in/DataDog/dd-trace-go.v1/contrib/aws/aws-sdk-go-v2/aws][76]                |
+| [Elasticsearch][22]     | 完全サポート | [gopkg.in/DataDog/dd-trace-go.v1/contrib/olivere/elastic][23]                   |
+| [Cassandra][24]         | 完全サポート | [gopkg.in/DataDog/dd-trace-go.v1/contrib/gocql/gocql][25]                       |
+| [GraphQL][26]           | 完全サポート | [gopkg.in/DataDog/dd-trace-go.v1/contrib/graph-gophers/graphql-go][27]          |
+| [HTTP][28]              | 完全サポート | [gopkg.in/DataDog/dd-trace-go.v1/contrib/net/http][29]                          |
+| [HTTP router][30]       | 完全サポート | [gopkg.in/DataDog/dd-trace-go.v1/contrib/julienschmidt/httprouter][31]          |
+| [Redis (go-redis)][32]  | 完全サポート | [gopkg.in/DataDog/dd-trace-go.v1/contrib/go-redis/redis][33]                    |
+| [Redis (go-redis-v8)][34]| 完全サポート | [gopkg.in/DataDog/dd-trace-go.v1/contrib/go-redis/redis.v8][35]                |
+| [Redis (redigo)][36]    | 完全サポート | [gopkg.in/DataDog/dd-trace-go.v1/contrib/garyburd/redigo][37]                   |
+| [Redis (new redigo)][38]| 完全サポート | [gopkg.in/DataDog/dd-trace-go.v1/contrib/gomodule/redigo][39]                   |
+| [SQL][40]               | 完全サポート | [gopkg.in/DataDog/dd-trace-go.v1/contrib/database/sql][41]                      |
+| [SQLx][42]              | 完全サポート | [gopkg.in/DataDog/dd-trace-go.v1/contrib/jmoiron/sqlx][43]                      |
+| [MongoDB][44]           | 完全サポート | [gopkg.in/DataDog/dd-trace-go.v1/contrib/go.mongodb.org/mongo-driver/mongo][45] |
+| [MongoDB (mgo)][114]    | 完全サポート | [gopkg.in/DataDog/dd-trace-go.v1/contrib/globalsign/mgo][46]                    |
+| [BuntDB][47]            | 完全サポート | [gopkg.in/DataDog/dd-trace-go.v1/contrib/tidwall/buntdb][48]                    |
+| [LevelDB][49]           | 完全サポート | [gopkg.in/DataDog/dd-trace-go.v1/contrib/syndtr/goleveldb/leveldb][50]          |
+| [miekg/dns][51]         | 完全サポート | [gopkg.in/DataDog/dd-trace-go.v1/contrib/miekg/dns][52]                         |
+| [Kafka (confluent)][53] | 完全サポート | [gopkg.in/DataDog/dd-trace-go.v1/contrib/confluentinc/confluent-kafka-go][54]   |
+| [Kafka (sarama)][55]    | 完全サポート | [gopkg.in/DataDog/dd-trace-go.v1/contrib/Shopify/sarama][56]                    |
+| [Google API][57]        | 完全サポート | [gopkg.in/DataDog/dd-trace-go.v1/contrib/google.golang.org/api][58]             |
+| [go-restful][59]        | 完全サポート | [gopkg.in/DataDog/dd-trace-go.v1/contrib/emicklei/go-restful][60]               |
+| [Twirp][61]             | 完全サポート | [gopkg.in/DataDog/dd-trace-go.v1/contrib/twitchtv/twirp][62]                    |
+| [Vault][63]             | 完全サポート | [gopkg.in/DataDog/dd-trace-go.v1/contrib/hashicorp/vault][64]                   |
+| [Consul][65]            | 完全サポート | [gopkg.in/DataDog/dd-trace-go.v1/contrib/hashicorp/consul][66]                  |
+| [Gorm][67]              | 完全サポート | [gopkg.in/DataDog/dd-trace-go.v1/contrib/jinzhu/gorm][68]                       |
+| [Gorm v2][69]           | 完全サポート | [gopkg.in/DataDog/dd-trace-go.v1/contrib/gorm.io/gorm.v1][70]                   |
+| [Kubernetes][71]        | 完全サポート | [gopkg.in/DataDog/dd-trace-go.v1/contrib/k8s.io/client-go/kubernetes][72]       |
+| [Memcache][73]          | 完全サポート | [gopkg.in/DataDog/dd-trace-go.v1/contrib/bradfitz/gomemcache/memcache][74]      |
 
 
-次でパッケージをインポートする必要があります。
+パッケージは以下のようにインポートする必要があります: 
 
 ```go
-import "gopkg.in/DataDog/dd-trace-go.v1/contrib/<パッケージディレクトリ>/<パッケージ名>"
+import "gopkg.in/DataDog/dd-trace-go.v1/contrib/<PACKAGE_DIR>/<PACKAGE_NAME>"
 ```
 [5]: https://pkg.go.dev/gopkg.in/DataDog/dd-trace-go.v1/contrib
 [6]: https://gin-gonic.com
@@ -320,7 +322,7 @@ import "gopkg.in/DataDog/dd-trace-go.v1/contrib/<パッケージディレクト�
 {{% /tab %}}
 {{< /tabs >}}
 
-## 参考資料
+## 関連情報 {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 

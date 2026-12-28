@@ -1,50 +1,50 @@
 ---
 aliases:
 - /es/agent/kubernetes/apm
-description: Habilitar la recolección de trazas APM para aplicaciones en contenedores
+description: Habilite la recopilación de trazas de APM para aplicaciones en contenedores
   que se ejecutan en entornos de Kubernetes
 further_reading:
 - link: /agent/kubernetes/log/
   tag: Documentación
-  text: Recopila los registros de tu aplicación
+  text: Recopile los registros de su aplicación
 - link: /agent/kubernetes/prometheus/
   tag: Documentación
-  text: Recopila tus métricas de Prometheus
+  text: Recopile sus métricas de Prometheus
 - link: /agent/kubernetes/integrations/
   tag: Documentación
-  text: Recopila automáticamente las métricas y registros de tus aplicaciones
+  text: Recopile automáticamente las métricas y los registros de sus aplicaciones
 - link: /agent/guide/autodiscovery-management/
   tag: Documentación
-  text: Limita la recolección de datos a un subconjunto de contenedores solamente
+  text: Limitar la recopilación de datos solo a un subconjunto de contenedores
 - link: /agent/kubernetes/tag/
   tag: Documentación
-  text: Asigna etiquetas a todos los datos emitidos por un contenedor
-title: Kubernetes APM - Recolección de Trazas
+  text: Asignar etiquetas a todos los datos emitidos por un contenedor
+title: Kubernetes APM - Recopilación de trazas
 ---
-{{< learning-center-callout header="Intenta la Introducción a la Monitorización de Kubernetes en el Centro de Aprendizaje" btn_title="Inscríbete ahora" btn_url="https://learn.datadoghq.com/courses/intro-to-monitoring-kubernetes">}}
-  Aprende sin costo en capacidad de computación en la nube real y una cuenta de prueba de Datadog. Comienza estos laboratorios prácticos para ponerte al día con las métricas, registros y trazas APM que son específicas de Kubernetes.
+{{< learning-center-callout header="Pruebe la Introducción al monitoreo de Kubernetes en el Centro de aprendizaje" btn_title="Inscríbase ahora" btn_url="https://learn.datadoghq.com/courses/intro-to-monitoring-kubernetes">}}
+  Aprenda sin costo en capacidad de cómputo en la nube real y una cuenta de prueba de Datadog. Inicie estos laboratorios prácticos para ponerse al día con las métricas, los registros y las trazas de APM que son específicos de Kubernetes.
 {{< /learning-center-callout >}}
 
-Esta página describe cómo configurar [Application Performance Monitoring (APM)][10] para tu aplicación de Kubernetes.
+Esta página describe cómo preparar y configurar [Application Performance Monitoring (APM)][10] para su aplicación de Kubernetes.
 
-{{< img src="tracing/visualization/troubleshooting_pipeline_kubernetes.png" alt="La canalización de solución de problemas de APM: El rastreador envía trazas y datos de métricas desde el pod de la aplicación al pod del Agent, que los envía al backend de Datadog para ser mostrados en la interfaz de usuario de Datadog.">}}
+{{< img src="tracing/visualization/troubleshooting_pipeline_kubernetes.png" alt="La canalización de resolución de problemas de APM: el tracer envía datos de trazas y métricas desde el pod de la aplicación al pod del Agent, el cual los envía al backend de Datadog para que se muestren en la interfaz de usuario de Datadog.">}}
 
-Puedes enviar trazas a través de Unix Domain Socket (UDS), TCP (`IP:Port`), o servicio de Kubernetes. Datadog recomienda que uses UDS, pero es posible utilizar los tres al mismo tiempo, si es necesario.
+Puede enviar trazas a través de Unix Domain Socket (UDS), TCP (`IP:Port`) o el servicio de Kubernetes. Datadog recomienda y utiliza UDS de forma predeterminada, pero es posible utilizar los tres al mismo tiempo si es necesario. En los nodos de Windows, UDS no es compatible. Habilite la comunicación basada en puertos y utilice TCP (`IP:Port`) o el servicio de Kubernetes.
 
-**Nota**: Para instrumentación automática sin configuración manual, consulta [Instrumentación de Un Solo Paso para Kubernetes][13].
+**Nota**: Para la instrumentación automática sin configuración manual, consulte [Single Step Instrumentation for Kubernetes][13].
 
 ## Configuración {#setup}
-1. Si aún no lo has hecho, [instala el Datadog Agent][1] en tu entorno de Kubernetes.
-2. [Configura el Datadog Agent](#configure-the-datadog-agent-to-collect-traces) para recopilar trazas.
-3. [Configura los pods de la aplicación](#configure-your-application-pods-to-submit-traces-to-datadog-agent) para enviar trazas al Datadog Agent.
+1. Si aún no lo ha hecho, [instale el Datadog Agent][1] en su entorno de Kubernetes.
+2. [Configure el Datadog Agent](#configure-the-datadog-agent-to-collect-traces) para recopilar trazas.
+3. [Configure los pods de la aplicación](#configure-your-application-pods-to-submit-traces-to-datadog-agent) para enviar trazas al Datadog Agent.
 
-### Configura el Datadog Agent para recolectar trazas {#configure-the-datadog-agent-to-collect-traces}
+### Configure el Datadog Agent para recopilar trazas {#configure-the-datadog-agent-to-collect-traces}
 
-Las instrucciones en esta sección configuran el Datadog Agent para recibir trazas a través de UDS. Para usar TCP, consulta la sección de [configuración adicional](#additional-configuration). Para usar el servicio de Kubernetes, consulta [Configurando APM con el Servicio de Kubernetes][9].
+Las instrucciones en esta sección configuran el Datadog Agent para recibir trazas a través de UDS. Para utilizar TCP, consulte la sección de [configuración adicional](#additional-configuration). Para utilizar el servicio de Kubernetes, consulte [Configuración de APM con el servicio de Kubernetes][9].
 
 {{< tabs >}}
 {{% tab "Datadog Operator" %}}
-Edita tu `datadog-agent.yaml` para establecer `features.apm.enabled` en `true`.
+Edite su `datadog-agent.yaml` para establecer `features.apm.enabled` en `true`.
 
 ```yaml
 apiVersion: datadoghq.com/v2alpha1
@@ -63,18 +63,18 @@ spec:
         path: /var/run/datadog/apm.socket # default
 ```
 
-Cuando APM está habilitado, la configuración predeterminada crea un directorio en el host y lo monta dentro del Agente. El Agente luego crea y escucha en un archivo de socket `/var/run/datadog/apm/apm.socket`. Los pods de la aplicación pueden montar este volumen de manera similar y escribir en este mismo socket. Puedes modificar la ruta y el socket con el valor de configuración `features.apm.unixDomainSocketConfig.path`.
+Cuando APM está habilitado, la configuración predeterminada crea un directorio en el servidor y lo monta dentro del Agent. El Agent crea y escucha en un archivo de socket `/var/run/datadog/apm/apm.socket`. Los pods de aplicación pueden montar este volumen de manera similar y escribir en este mismo socket. Puede modificar la ruta y el socket con el valor de configuración `features.apm.unixDomainSocketConfig.path`.
 
 {{% k8s-operator-redeploy %}}
 
-**Nota**: En minikube, puedes recibir un `Unable to detect the kubelet URL automatically` error. En este caso, establece `global.kubelet.tlsVerify` en `false`.
+**Nota**: En minikube, es posible que reciba un error `Unable to detect the kubelet URL automatically`. En este caso, establezca `global.kubelet.tlsVerify` en `false`.
 
 {{% /tab %}}
 {{% tab "Helm" %}}
 
-Si [usaste Helm para instalar el Datadog Agent][1], APM está **habilitado por defecto** a través de UDS o tubería nombrada de Windows.
+Si [utilizó Helm para instalar el Datadog Agent][1], APM está **habilitado de forma predeterminada** a través de UDS.
 
-Para verificar, asegúrate de que `datadog.apm.socketEnabled` esté establecido en `true` en tu `datadog-values.yaml`.
+Para verificar, asegúrese de que `datadog.apm.socketEnabled` esté establecido en `true` en su `datadog-values.yaml`.
 
 ```yaml
 datadog:
@@ -82,7 +82,7 @@ datadog:
     socketEnabled: true    
 ```
 
-La configuración predeterminada crea un directorio en el host y lo monta dentro del Datadog Agent. El Datadog Agent luego crea y escucha en un archivo de socket `/var/run/datadog/apm.socket`. Los pods de la aplicación pueden montar este volumen de manera similar y escribir en este mismo socket. Puedes modificar la ruta y el socket con los valores de configuración `datadog.apm.hostSocketPath` y `datadog.apm.socketPath`.
+La configuración predeterminada crea un directorio en el servidor y lo monta dentro del Agent. El Agent crea y escucha en un archivo de socket `/var/run/datadog/apm.socket`. Los pods de aplicación pueden montar este volumen de manera similar y escribir en este mismo socket. Puede modificar la ruta y el socket con los valores de configuración `datadog.apm.hostSocketPath` y `datadog.apm.socketPath`.
 
 ```yaml
 datadog:
@@ -93,31 +93,31 @@ datadog:
     socketPath: /var/run/datadog/apm.socket
 ```
 
-Para deshabilitar APM, establece `datadog.apm.socketEnabled` en `false`.
+Para deshabilitar APM, establezca `datadog.apm.socketEnabled` en `false`.
 
 {{% k8s-helm-redeploy %}}
 
-**Nota**: En minikube, puedes recibir un `Unable to detect the kubelet URL automatically` error. En este caso, establece `datadog.kubelet.tlsVerify` en `false`.
+**Nota**: En minikube, es posible que reciba un error `Unable to detect the kubelet URL automatically`. En este caso, establezca `datadog.kubelet.tlsVerify` en `false`.
 
 [1]: /es/containers/kubernetes/installation?tab=helm#installation
 {{% /tab %}}
 {{< /tabs >}}
 
-### Configura tus pods de aplicación para enviar trazas al Agente de Datadog {#configure-your-application-pods-to-submit-traces-to-datadog-agent}
+### Configure sus pods de aplicación para enviar trazas al Datadog Agent {#configure-your-application-pods-to-submit-traces-to-datadog-agent}
 
 {{< tabs >}}
 
-{{% tab "Controlador de Admisión de Datadog" %}}
-El Datadog Admission Controller es un componente del Datadog Cluster Agent que simplifica la configuración de tus pods de aplicación. Aprende más leyendo la [documentación del Datadog Admission Controller][1].
+{{% tab "Datadog Admission Controller" %}}
+Datadog Admission Controller es un componente del Datadog Cluster Agent que simplifica la configuración de sus pods de aplicación. Obtenga más información leyendo la [documentación de Datadog Admission Controller][1].
 
-Utiliza el Datadog Admission Controller para inyectar variables de entorno y montar los volúmenes necesarios en nuevos pods de aplicación, configurando automáticamente la comunicación de trazas entre el pod y el Datadog Agent. Aprende cómo configurar automáticamente tu aplicación para enviar trazas al Datadog Agent leyendo la documentación de [Injecting Libraries Using Datadog Admission Controller][2].
+Utilice Datadog Admission Controller para inyectar variables de entorno y montar los volúmenes necesarios en los nuevos pods de aplicación, configurando automáticamente la comunicación de trazas entre el pod y el Agent. Aprenda a configurar automáticamente su aplicación para enviar trazas al Datadog Agent leyendo la documentación de [Inyección de bibliotecas mediante Admission Controller][2].
 
 [1]: /es/agent/cluster_agent/admission_controller/
 [2]: /es/tracing/trace_collection/library_injection_local/
 {{% /tab %}}
 
-{{% tab "Socket de Dominio Unix (UDS)" %}}
-Si estás enviando trazas al Datadog Agent usando UDS, monta el directorio del host donde se encuentra el socket (que creó el Datadog Agent) en el contenedor de la aplicación y especifica la ruta al socket con `DD_TRACE_AGENT_URL`:
+{{% tab "Unix Domain Socket (UDS)" %}}
+Si envía trazas al Agent mediante UDS, monte el directorio del servidor en el que se encuentra el socket (que creó el Agent) en el contenedor de la aplicación y especifique la ruta al socket con `DD_TRACE_AGENT_URL`:
 
 ```yaml
 apiVersion: apps/v1
@@ -140,14 +140,14 @@ kind: Deployment
           name: apmsocketpath
 ```
 
-### Configura tus SDKs de aplicación para emitir trazas: {#configure-your-application-sdks-to-emit-traces}
-Después de configurar tu Datadog Agent para recolectar trazas y dar a tus pods de aplicación la configuración sobre *dónde* enviar trazas, instala el SDK de Datadog en tus aplicaciones para emitir las trazas. Una vez hecho esto, el SDK envía las trazas al `DD_TRACE_AGENT_URL` punto de conexión apropiado.
+### Configure sus SDK de aplicación para emitir trazas: {#configure-your-application-sdks-to-emit-traces}
+Después de configurar su Datadog Agent para recopilar trazas y proporcionar a sus pods de aplicación la configuración sobre *dónde* enviar las trazas, instale el SDK de Datadog en sus aplicaciones para emitir las trazas. Una vez hecho esto, el SDK envía las trazas al punto de conexión `DD_TRACE_AGENT_URL` correspondiente.
 
 {{% /tab %}}
 
 
 {{% tab TCP %}}
-Si estás enviando trazas al Datadog Agent usando TCP (`<IP_ADDRESS>:8126`), proporciona esta dirección IP a tus pods de aplicación—ya sea automáticamente con el [Datadog Admission Controller][1], o manualmente usando la API descendente para obtener la IP del host. El contenedor de la aplicación necesita la variable de entorno `DD_AGENT_HOST` que apunta a `status.hostIP`:
+Si envía trazas al Agent mediante TCP (`<IP_ADDRESS>:8126`), proporcione esta dirección IP a sus pods de aplicación, ya sea automáticamente con el [Datadog Admission Controller][1] o manualmente mediante la API descendente para obtener la IP del servidor. El contenedor de la aplicación necesita la variable de entorno `DD_AGENT_HOST` que apunta a `status.hostIP`:
 
 ```yaml
 apiVersion: apps/v1
@@ -163,17 +163,17 @@ kind: Deployment
               fieldRef:
                 fieldPath: status.hostIP
 ```
-**Nota:** Esta configuración requiere que el Datadog Agent esté configurado para aceptar trazas a través de TCP
+**Nota:** Esta configuración requiere que el Agent esté configurado para aceptar trazas a través de TCP
 
-### Configura tus SDKs de aplicación para emitir trazas: {#configure-your-application-sdks-to-emit-traces-1}
-Después de configurar el Datadog Agent para recolectar trazas y dar a tus pods de aplicación la configuración sobre *dónde* enviar trazas, instala el Datadog SDK en tus aplicaciones para emitir las trazas. Una vez hecho esto, el SDK envía automáticamente las trazas al `DD_AGENT_HOST` punto de conexión apropiado.
+### Configure sus SDK de aplicación para emitir trazas: {#configure-your-application-sdks-to-emit-traces-1}
+Después de configurar su Datadog Agent para recopilar trazas y proporcionar a sus pods de aplicación la configuración sobre *dónde* enviar las trazas, instale el SDK de Datadog en sus aplicaciones para emitir las trazas. Una vez hecho esto, el SDK envía automáticamente las trazas al punto de conexión `DD_AGENT_HOST` correspondiente.
 
 [1]: /es/agent/cluster_agent/admission_controller/
 {{% /tab %}}
 
 {{< /tabs >}}
 
-Consulte la [documentación de instrumentación APM específica del idioma][2] para más ejemplos.
+Consulte la [documentación de instrumentación de APM específica del lenguaje][2] para ver más ejemplos.
 
 ## Configuración adicional {#additional-configuration}
 
@@ -203,7 +203,7 @@ spec:
 
 {{% k8s-operator-redeploy %}}
 
-**Advertencia**: El parámetro `hostPort` abre un puerto en su host. Asegúrese de que su firewall solo permita el acceso desde sus aplicaciones o fuentes de confianza. Si su complemento de red no admite `hostPorts`, agregue `hostNetwork: true` en las especificaciones del pod del Datadog Agent. Esto comparte el espacio de nombres de red de su host con el Datadog Agent. Esto también significa que todos los puertos abiertos en el contenedor están abiertos en el host. Si un puerto se utiliza tanto en el host como en su contenedor, hay un conflicto (ya que comparten el mismo espacio de nombres de red) y el pod no se inicia. Algunas instalaciones de Kubernetes no permiten esto.
+**Advertencia**: El parámetro `hostPort` abre un puerto en su servidor. Asegúrese de que su firewall solo permita el acceso desde sus aplicaciones o fuentes confiables. Si su plugin de red no admite `hostPorts`, agregue `hostNetwork: true` en las especificaciones de su pod del Agent. Esto comparte el espacio de nombres de red de su servidor con el Datadog Agent. Esto también significa que todos los puertos abiertos en el contenedor se abren en el servidor. Si se utiliza un puerto tanto en el servidor como en su contenedor, entrarán en conflicto (ya que comparten el mismo espacio de nombres de red) y el pod no se iniciará. Algunas instalaciones de Kubernetes no permiten esto.
 {{% /tab %}}
 {{% tab "Helm" %}}
 
@@ -218,7 +218,7 @@ datadog:
 
 {{% k8s-helm-redeploy %}}
 
-**Advertencia**: El parámetro `datadog.apm.portEnabled` abre un puerto en su host. Asegúrese de que su firewall solo permita el acceso desde sus aplicaciones o fuentes de confianza. Si su complemento de red no admite `hostPorts`, agregue `hostNetwork: true` en las especificaciones del pod del Datadog Agent. Esto comparte el espacio de nombres de red de su host con el Datadog Agent. Esto también significa que todos los puertos abiertos en el contenedor están abiertos en el host. Si un puerto se utiliza tanto en el host como en su contenedor, hay un conflicto (ya que comparten el mismo espacio de nombres de red) y el pod no se inicia. Algunas instalaciones de Kubernetes no permiten esto.
+**Advertencia**: El parámetro `datadog.apm.portEnabled` abre un puerto en su servidor. Asegúrese de que su firewall solo permita el acceso desde sus aplicaciones o fuentes confiables. Si su plugin de red no admite `hostPorts`, agregue `hostNetwork: true` en las especificaciones de su pod del Agent. Esto comparte el espacio de nombres de red de su servidor con el Datadog Agent. Esto también significa que todos los puertos abiertos en el contenedor se abren en el servidor. Si se utiliza un puerto tanto en el servidor como en su contenedor, habrá un conflicto (ya que comparten el mismo espacio de nombres de red) y el pod no se iniciará. Algunas instalaciones de Kubernetes no permiten esto.
 {{% /tab %}}
 {{< /tabs >}}
 
@@ -226,7 +226,7 @@ datadog:
 
 {{< tabs >}}
 {{% tab "Datadog Operator" %}}
-Establezca variables de entorno adicionales de APM bajo `override.nodeAgent.containers.trace-agent.env`:
+Establezca variables de entorno de APM adicionales bajo `override.nodeAgent.containers.trace-agent.env`:
 
 {{< code-block lang="yaml" filename="datadog-agent.yaml" >}}
 apiVersion: datadoghq.com/v2alpha1
@@ -245,7 +245,7 @@ spec:
 
 {{% /tab %}}
 {{% tab "Helm" %}}
-Establezca variables de entorno adicionales de APM bajo `agents.containers.traceAgent.env`:
+Establezca variables de entorno de APM adicionales bajo `agents.containers.traceAgent.env`:
 {{< code-block lang="yaml" filename="datadog-values.yaml" >}}
 agents:
   containers:
@@ -257,7 +257,7 @@ agents:
 
 {{% /tab %}}
 {{% tab "DaemonSet" %}}
-Agregue variables de entorno al DaemonSet o Despliegue (para el Datadog Cluster Agent).
+Agregue variables de entorno al DaemonSet o Deployment (para Datadog Cluster Agent).
 
 ```yaml
 apiVersion: apps/v1
@@ -282,12 +282,12 @@ Lista de variables de entorno disponibles para configurar APM:
 
 | Variable de entorno | Descripción |
 | -------------------- | ----------- |
-| `DD_APM_ENABLED`           | Cuando se establece en `true`, el Agente de Datadog acepta métricas de traza. <br/>**Predeterminado**: `true` (Agente 7.18+) |
-| `DD_APM_ENV`           | Establece la etiqueta `env:` en las trazas recolectadas.  |
-| `DD_APM_RECEIVER_SOCKET` | Para trazas sobre UDS. Cuando se establece, debe apuntar a un archivo de socket válido. |
-| `DD_APM_RECEIVER_PORT`     | Para trazas sobre TCP, el puerto en el que escucha el receptor de trazas del Agente de Datadog. <br/>**Predeterminado**: `8126` |
-| `DD_APM_NON_LOCAL_TRAFFIC` | Permitir tráfico no local al trazar desde otros contenedores. <br/>**Predeterminado**: `true` (Agente 7.18+) |
-| `DD_APM_DD_URL`            | El punto de conexión de la API de Datadog donde se envían sus trazas: `https://trace.agent.{{< region-param key="dd_site" >}}`. <br/>**Default**:  `https://trace.agent.datadoghq.com` |
+| `DD_APM_ENABLED`           | Cuando se establece en `true`, el Datadog Agent acepta métricas de traza. <br/>**Predeterminado**: `true` (Agent 7.18+) |
+| `DD_APM_ENV`           | Establece la etiqueta `env:` en las trazas recopiladas.  |
+| `DD_APM_RECEIVER_SOCKET` | Para el rastreo a través de UDS. Cuando se establece, debe apuntar a un archivo de socket válido. |
+| `DD_APM_RECEIVER_PORT`     | Para el rastreo a través de TCP, el puerto en el que escucha el receptor de trazas del Datadog Agent. <br/>**Predeterminado**: `8126` |
+| `DD_APM_NON_LOCAL_TRAFFIC` | Permitir tráfico no local al rastrear desde otros contenedores. <br/>**Predeterminado**: `true` (Agent 7.18+) |
+| `DD_APM_DD_URL`            | El punto de conexión de Datadog API al que se envían sus trazas: `https://trace.agent.{{< region-param key="dd_site" >}}`. <br/>**Default**:  `https://trace.agent.datadoghq.com` |
 | `DD_APM_TARGET_TPS`     | The target traces per second to sample. <br/>**Default**: `10` |
 | `DD_APM_ERROR_TPS`     | The target error trace chunks to receive per second. <br/>**Default**: `10` |
 | `DD_APM_MAX_EPS`     | Maximum number of APM events per second to sample. <br/>**Default**: `200` |
@@ -302,14 +302,14 @@ Lista de variables de entorno disponibles para configurar APM:
 | `DD_APM_ADDITONAL_ENDPOINTS`     | Send data to multiple endpoints and/or with multiple API keys. <br/>See [Dual Shipping][12]. |
 | `DD_APM_DEBUG_PORT`     | Port for the debug endpoints for the Trace Agent. Set to `0` to disable the server. <br/>**Default**: `5012`. |
 | `DD_BIND_HOST`             | Set the StatsD and receiver hostname. |
-| `DD_PUERTO_DOGSTATSD`        | For tracing over TCP, set the DogStatsD port. |
+| `DD_DOGSTATSD_PORT`        | For tracing over TCP, set the DogStatsD port. |
 | `DD_ENV`                   | Sets the global `env` for all data emitted by the Agent. If `env` is not present in your trace data, this variable is used. |
 | `DD_HOSTNAME`         | Manually set the hostname to use for metrics if autodetection fails, or when running the Datadog Cluster Agent. |
 | `DD_LOG_LEVEL`             | Set the logging level. <br/>**Values**: `trace`, `debug`, `info`, `warn`, `error`, `critical`, `off` |
-| `DD_PROXY_HTTPS`     | Configura la URL para el proxy a utilizar. |
+| `DD_PROXY_HTTPS`     | Configure la URL que utilizará el proxy. |
 
 
-## Lectura adicional {#further-reading}
+## Lecturas adicionales {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
