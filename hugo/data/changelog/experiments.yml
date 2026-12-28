@@ -318,3 +318,65 @@ entries:
     operations:
       - ListExperimentHoldouts
     title: Add Experiments holdouts API endpoints
+  - change_type: added
+    date: '2026-12-28'
+    link: https://github.com/DataDog/documentation/pull/43419
+    operations:
+      - ListMetricSQLModelPropertyValues
+    title: Document metric SQL model property values and breakout column 
+      suffixes
+  - change_type: modified
+    date: '2026-12-28'
+    link: https://github.com/DataDog/documentation/pull/43419
+    operations:
+      - ArchiveExperimentProtocol
+      - AttachExperimentHoldout
+      - CancelHoldoutRun
+      - CreateBandit
+      - CreateExperimentProtocol
+      - CreateHoldout
+      - CreateMetric
+      - CreateSubjectType
+      - DeleteBandit
+      - DeleteExperimentProtocol
+      - DeleteHoldout
+      - DeleteMetric
+      - DeleteSubjectType
+      - DetachExperimentHoldout
+      - GetBandit
+      - GetBanditResults
+      - GetBanditTrafficSummary
+      - GetExperimentProtocol
+      - GetExperimentResults
+      - GetHoldout
+      - GetHoldoutAnalysisPlan
+      - GetHoldoutResults
+      - GetMetric
+      - GetSubjectType
+      - ListBanditPolicies
+      - ListBandits
+      - ListExperimentHoldouts
+      - ListExperimentProtocols
+      - ListHoldoutExperiments
+      - ListHoldouts
+      - ListMetrics
+      - ListSubjectTypes
+      - PatchBandit
+      - PatchExperimentProtocol
+      - PatchSubjectType
+      - PauseBandit
+      - PublishExperimentProtocol
+      - RefreshBandit
+      - RefreshExperimentResultsForOrg
+      - RefreshHoldoutResults
+      - ReplaceExperimentProtocol
+      - ResumeBandit
+      - SetDefaultSubjectType
+      - StartBandit
+      - StopBandit
+      - UpdateExperimentHoldoutOrder
+      - UpdateHoldout
+      - UpdateHoldoutAnalysisPlan
+      - UpdateMetric
+    title: Document metric SQL model property values and breakout column 
+      suffixes

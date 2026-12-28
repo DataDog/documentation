@@ -61652,6 +61652,75 @@ components:
         - column_type
         - name
       type: object
+    ExperimentsMetricSQLModelPropertyValueV2DTOArray:
+      description: "Known values of a metric SQL model property, most common first."
+      example:
+        data:
+          - attributes:
+              count: 9
+              pipeline_column_suffix: usa001
+              value: US
+            id: 550e8400-e29b-41d4-a716-446655440032
+            type: metric-sql-model-property-values
+      properties:
+        data:
+          description: "Property values, most common first. Equal counts are sorted by value."
+          items:
+            $ref: "#/components/schemas/ExperimentsMetricSQLModelPropertyValueV2DTOData"
+          type: array
+      required:
+        - data
+      type: object
+    ExperimentsMetricSQLModelPropertyValueV2DTOData:
+      description: "JSON:API resource for one known value of a metric SQL model property."
+      properties:
+        attributes:
+          $ref: "#/components/schemas/ExperimentsMetricSQLModelPropertyValueV2DTODataAttributes"
+        id:
+          description: "ID of the property value."
+          example: 550e8400-e29b-41d4-a716-446655440032
+          format: uuid
+          type: string
+        type:
+          $ref: "#/components/schemas/ExperimentsMetricSQLModelPropertyValueV2DTODataType"
+      required:
+        - attributes
+        - id
+        - type
+      type: object
+    ExperimentsMetricSQLModelPropertyValueV2DTODataAttributes:
+      description: "Fields of a metric SQL model property value."
+      properties:
+        count:
+          description: "Number of times the value appeared in the last value discovery."
+          example: 9
+          format: int64
+          type: integer
+        pipeline_column_suffix:
+          description: |-
+            Read-only. The value part of the breakout column name
+            `aggregation_<AGGREGATION_SUFFIX>_<PROPERTY_SUFFIX>_<VALUE_SUFFIX>`.
+          example: usa001
+          readOnly: true
+          type: string
+        value:
+          description: "The property value."
+          example: US
+          type: string
+      required:
+        - count
+        - pipeline_column_suffix
+        - value
+      type: object
+    ExperimentsMetricSQLModelPropertyValueV2DTODataType:
+      default: metric-sql-model-property-values
+      description: Metric SQL model property values resource type.
+      enum:
+        - metric-sql-model-property-values
+      example: metric-sql-model-property-values
+      type: string
+      x-enum-varnames:
+        - METRIC_SQL_MODEL_PROPERTY_VALUES
     ExperimentsMetricSQLModelV2DTO:
       description: "Response containing the metric SQL model."
       example:
@@ -65799,8 +65868,23 @@ components:
         sub_metric_property_name:
           description: "Name of the property used to split this metric result."
           type: string
+        sub_metric_property_suffix:
+          description: |-
+            Read-only. The `pipeline_column_suffix` of the metric SQL model property for this breakout. The breakout's
+            warehouse column is `aggregation_<AGGREGATION_SUFFIX>_<PROPERTY_SUFFIX>_<VALUE_SUFFIX>`. Absent on rows
+            without a breakout.
+          example: cty001
+          readOnly: true
+          type: string
         sub_metric_property_value:
           description: "Property value represented by this split metric result."
+          type: string
+        sub_metric_value_suffix:
+          description: |-
+            Read-only. The `pipeline_column_suffix` of the property value for this breakout. Absent on rows without a
+            breakout.
+          example: usa001
+          readOnly: true
           type: string
       type: object
     ExperimentsVariantResultsV2DTODataAttributesMetricsItemsAnalysesItems:
@@ -215664,7 +215748,7 @@ paths:
       summary: List bandits
       tags:
         - Experiments
-      x-menu-order: 56
+      x-menu-order: 57
       x-permission:
         operator: AND
         permissions:
@@ -215809,7 +215893,7 @@ paths:
       summary: Create bandit
       tags:
         - Experiments
-      x-menu-order: 60
+      x-menu-order: 61
       x-permission:
         operator: AND
         permissions:
@@ -215878,7 +215962,7 @@ paths:
       summary: Delete bandit
       tags:
         - Experiments
-      x-menu-order: 62
+      x-menu-order: 63
       x-permission:
         operator: AND
         permissions:
@@ -216012,7 +216096,7 @@ paths:
       summary: Get bandit
       tags:
         - Experiments
-      x-menu-order: 57
+      x-menu-order: 58
       x-permission:
         operator: AND
         permissions:
@@ -216178,7 +216262,7 @@ paths:
       summary: Update bandit
       tags:
         - Experiments
-      x-menu-order: 61
+      x-menu-order: 62
       x-permission:
         operator: AND
         permissions:
@@ -216246,7 +216330,7 @@ paths:
       summary: Pause bandit
       tags:
         - Experiments
-      x-menu-order: 64
+      x-menu-order: 65
       x-permission:
         operator: AND
         permissions:
@@ -216408,7 +216492,7 @@ paths:
       summary: List bandit policies
       tags:
         - Experiments
-      x-menu-order: 68
+      x-menu-order: 69
       x-permission:
         operator: AND
         permissions:
@@ -216497,7 +216581,7 @@ paths:
       summary: Refresh bandit
       tags:
         - Experiments
-      x-menu-order: 67
+      x-menu-order: 68
       x-permission:
         operator: AND
         permissions:
@@ -216633,7 +216717,7 @@ paths:
       summary: Get bandit results
       tags:
         - Experiments
-      x-menu-order: 58
+      x-menu-order: 59
       x-permission:
         operator: AND
         permissions:
@@ -216701,7 +216785,7 @@ paths:
       summary: Resume bandit
       tags:
         - Experiments
-      x-menu-order: 65
+      x-menu-order: 66
       x-permission:
         operator: AND
         permissions:
@@ -216770,7 +216854,7 @@ paths:
       summary: Start bandit
       tags:
         - Experiments
-      x-menu-order: 63
+      x-menu-order: 64
       x-permission:
         operator: AND
         permissions:
@@ -216859,7 +216943,7 @@ paths:
       summary: Stop bandit
       tags:
         - Experiments
-      x-menu-order: 66
+      x-menu-order: 67
       x-permission:
         operator: AND
         permissions:
@@ -216981,7 +217065,7 @@ paths:
       summary: Get bandit traffic summary
       tags:
         - Experiments
-      x-menu-order: 59
+      x-menu-order: 60
       x-permission:
         operator: AND
         permissions:
@@ -217698,7 +217782,7 @@ paths:
       summary: List holdouts
       tags:
         - Experiments
-      x-menu-order: 69
+      x-menu-order: 70
       x-permission:
         operator: AND
         permissions:
@@ -217826,7 +217910,7 @@ paths:
       summary: Create a holdout
       tags:
         - Experiments
-      x-menu-order: 70
+      x-menu-order: 71
       x-permission:
         operator: AND
         permissions:
@@ -217890,7 +217974,7 @@ paths:
       summary: Delete a holdout
       tags:
         - Experiments
-      x-menu-order: 73
+      x-menu-order: 74
       x-permission:
         operator: AND
         permissions:
@@ -217994,7 +218078,7 @@ paths:
       summary: Get a holdout
       tags:
         - Experiments
-      x-menu-order: 71
+      x-menu-order: 72
       x-permission:
         operator: AND
         permissions:
@@ -218110,7 +218194,7 @@ paths:
       summary: Update a holdout
       tags:
         - Experiments
-      x-menu-order: 72
+      x-menu-order: 73
       x-permission:
         operator: AND
         permissions:
@@ -218192,7 +218276,7 @@ paths:
       summary: Get holdout analysis plan
       tags:
         - Experiments
-      x-menu-order: 75
+      x-menu-order: 76
       x-permission:
         operator: AND
         permissions:
@@ -218311,7 +218395,7 @@ paths:
       summary: Update holdout analysis plan
       tags:
         - Experiments
-      x-menu-order: 76
+      x-menu-order: 77
       x-permission:
         operator: AND
         permissions:
@@ -218415,7 +218499,7 @@ paths:
       summary: List holdout experiments
       tags:
         - Experiments
-      x-menu-order: 74
+      x-menu-order: 75
       x-permission:
         operator: AND
         permissions:
@@ -218539,7 +218623,7 @@ paths:
       summary: Get holdout results
       tags:
         - Experiments
-      x-menu-order: 77
+      x-menu-order: 78
       x-permission:
         operator: AND
         permissions:
@@ -218622,7 +218706,7 @@ paths:
       summary: Refresh holdout results
       tags:
         - Experiments
-      x-menu-order: 78
+      x-menu-order: 79
       x-permission:
         operator: AND
         permissions:
@@ -218687,7 +218771,7 @@ paths:
       summary: Cancel holdout run
       tags:
         - Experiments
-      x-menu-order: 79
+      x-menu-order: 80
       x-permission:
         operator: AND
         permissions:
@@ -219523,6 +219607,86 @@ paths:
         operator: AND
         permissions:
           - product_analytics_warehouse_model_write
+  /api/v2/experiments/metric-sql-models/{metric_sql_model_id}/properties/{property_id}/values:
+    get:
+      description: >-
+        List the known values of a metric SQL model property, most common first. Each value includes the `pipeline_column_suffix` that names its property breakout column in the warehouse: `aggregation_<AGGREGATION_SUFFIX>_<PROPERTY_SUFFIX>_<VALUE_SUFFIX>`. Values come from the last value discovery for the property.
+      operationId: ListMetricSQLModelPropertyValues
+      parameters:
+        - description: "The UUID of the metric SQL model."
+          in: path
+          name: metric_sql_model_id
+          required: true
+          schema:
+            description: "The UUID of the metric SQL model."
+            example: 550e8400-e29b-41d4-a716-446655440020
+            format: uuid
+            type: string
+        - description: "The UUID of a property of the metric SQL model."
+          in: path
+          name: property_id
+          required: true
+          schema:
+            description: "The UUID of a property of the metric SQL model."
+            example: 550e8400-e29b-41d4-a716-446655440023
+            format: uuid
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      - attributes:
+                          count: 9
+                          pipeline_column_suffix: usa001
+                          value: US
+                        id: 550e8400-e29b-41d4-a716-446655440032
+                        type: metric-sql-model-property-values
+              schema:
+                $ref: "#/components/schemas/ExperimentsMetricSQLModelPropertyValueV2DTOArray"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Malformed metric SQL model ID or property ID (not a valid UUID).
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Missing or invalid authentication.
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Authenticated caller lacks the product_analytics_metrics_read permission.
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: No metric SQL model with this ID exists for the organization, or the property does not belong to it.
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - product_analytics_metrics_read
+      summary: List metric SQL model property values
+      tags:
+        - Experiments
+      x-menu-order: 35
+      x-permission:
+        operator: AND
+        permissions:
+          - product_analytics_metrics_read
   /api/v2/experiments/metrics:
     get:
       description: List metrics. Returns a paginated list of the experiment metrics defined for the organization.
@@ -219634,7 +219798,7 @@ paths:
       summary: List metrics
       tags:
         - Experiments
-      x-menu-order: 35
+      x-menu-order: 36
       x-permission:
         operator: AND
         permissions:
@@ -219741,7 +219905,7 @@ paths:
       summary: Create metric
       tags:
         - Experiments
-      x-menu-order: 36
+      x-menu-order: 37
       x-permission:
         operator: AND
         permissions:
@@ -219805,7 +219969,7 @@ paths:
       summary: Delete metric
       tags:
         - Experiments
-      x-menu-order: 37
+      x-menu-order: 38
       x-permission:
         operator: AND
         permissions:
@@ -219900,7 +220064,7 @@ paths:
       summary: Get metric
       tags:
         - Experiments
-      x-menu-order: 38
+      x-menu-order: 39
       x-permission:
         operator: AND
         permissions:
@@ -220010,7 +220174,7 @@ paths:
       summary: Update metric
       tags:
         - Experiments
-      x-menu-order: 39
+      x-menu-order: 40
       x-permission:
         operator: AND
         permissions:
@@ -220124,7 +220288,7 @@ paths:
       summary: List experiment protocols
       tags:
         - Experiments
-      x-menu-order: 40
+      x-menu-order: 41
       x-permission:
         operator: AND
         permissions:
@@ -220238,7 +220402,7 @@ paths:
       summary: Create experiment protocol
       tags:
         - Experiments
-      x-menu-order: 49
+      x-menu-order: 50
       x-permission:
         operator: AND
         permissions:
@@ -220313,7 +220477,7 @@ paths:
       summary: Delete experiment protocol
       tags:
         - Experiments
-      x-menu-order: 52
+      x-menu-order: 53
       x-permission:
         operator: AND
         permissions:
@@ -220415,7 +220579,7 @@ paths:
       summary: Get experiment protocol
       tags:
         - Experiments
-      x-menu-order: 41
+      x-menu-order: 42
       x-permission:
         operator: AND
         permissions:
@@ -220548,7 +220712,7 @@ paths:
       summary: Update experiment protocol
       tags:
         - Experiments
-      x-menu-order: 50
+      x-menu-order: 51
       x-permission:
         operator: AND
         permissions:
@@ -220695,7 +220859,7 @@ paths:
       summary: Replace experiment protocol
       tags:
         - Experiments
-      x-menu-order: 51
+      x-menu-order: 52
       x-permission:
         operator: AND
         permissions:
@@ -220814,7 +220978,7 @@ paths:
       summary: Archive experiment protocol
       tags:
         - Experiments
-      x-menu-order: 54
+      x-menu-order: 55
       x-permission:
         operator: AND
         permissions:
@@ -220929,7 +221093,7 @@ paths:
       summary: Publish experiment protocol
       tags:
         - Experiments
-      x-menu-order: 53
+      x-menu-order: 54
       x-permission:
         operator: AND
         permissions:
@@ -220985,7 +221149,7 @@ paths:
       summary: Refresh experiment results for org
       tags:
         - Experiments
-      x-menu-order: 42
+      x-menu-order: 43
       x-permission:
         operator: AND
         permissions:
@@ -221087,7 +221251,7 @@ paths:
       summary: List subject types
       tags:
         - Experiments
-      x-menu-order: 43
+      x-menu-order: 44
       x-permission:
         operator: AND
         permissions:
@@ -221163,7 +221327,7 @@ paths:
       summary: Create subject type
       tags:
         - Experiments
-      x-menu-order: 44
+      x-menu-order: 45
       x-permission:
         operator: AND
         permissions:
@@ -221227,7 +221391,7 @@ paths:
       summary: Delete subject type
       tags:
         - Experiments
-      x-menu-order: 45
+      x-menu-order: 46
       x-permission:
         operator: AND
         permissions:
@@ -221310,7 +221474,7 @@ paths:
       summary: Get subject type
       tags:
         - Experiments
-      x-menu-order: 46
+      x-menu-order: 47
       x-permission:
         operator: AND
         permissions:
@@ -221401,7 +221565,7 @@ paths:
       summary: Patch subject type
       tags:
         - Experiments
-      x-menu-order: 47
+      x-menu-order: 48
       x-permission:
         operator: AND
         permissions:
@@ -221458,7 +221622,7 @@ paths:
       summary: Set default subject type
       tags:
         - Experiments
-      x-menu-order: 48
+      x-menu-order: 49
       x-permission:
         operator: AND
         permissions:
@@ -222438,7 +222602,7 @@ paths:
       summary: List experiment holdouts
       tags:
         - Experiments
-      x-menu-order: 55
+      x-menu-order: 56
       x-permission:
         operator: AND
         permissions:
@@ -222521,7 +222685,7 @@ paths:
       summary: Attach a holdout to an experiment
       tags:
         - Experiments
-      x-menu-order: 80
+      x-menu-order: 81
       x-permission:
         operator: AND
         permissions:
@@ -222637,7 +222801,7 @@ paths:
       summary: Update experiment holdout evaluation order
       tags:
         - Experiments
-      x-menu-order: 81
+      x-menu-order: 82
       x-permission:
         operator: AND
         permissions:
@@ -222711,7 +222875,7 @@ paths:
       summary: Detach a holdout from an experiment
       tags:
         - Experiments
-      x-menu-order: 82
+      x-menu-order: 83
       x-permission:
         operator: AND
         permissions:

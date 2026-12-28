@@ -16509,7 +16509,7 @@ menu:
         operationids:
           - DetachExperimentHoldout
         unstable: []
-        order: 82
+        order: 83
     - name: Update experiment holdout evaluation order
       url: /api/latest/experiments/update-experiment-holdout-evaluation-order/
       identifier: experiments-update-experiment-holdout-evaluation-order
@@ -16521,7 +16521,7 @@ menu:
         operationids:
           - UpdateExperimentHoldoutOrder
         unstable: []
-        order: 81
+        order: 82
     - name: Attach a holdout to an experiment
       url: /api/latest/experiments/attach-a-holdout-to-an-experiment/
       identifier: experiments-attach-a-holdout-to-an-experiment
@@ -16533,7 +16533,7 @@ menu:
         operationids:
           - AttachExperimentHoldout
         unstable: []
-        order: 80
+        order: 81
     - name: List experiment holdouts
       url: /api/latest/experiments/list-experiment-holdouts/
       identifier: experiments-list-experiment-holdouts
@@ -16545,7 +16545,7 @@ menu:
         operationids:
           - ListExperimentHoldouts
         unstable: []
-        order: 55
+        order: 56
     - name: Get experiment diagnostics
       url: /api/latest/experiments/get-experiment-diagnostics/
       identifier: experiments-get-experiment-diagnostics
@@ -16653,7 +16653,7 @@ menu:
         operationids:
           - SetDefaultSubjectType
         unstable: []
-        order: 48
+        order: 49
     - name: Patch subject type
       url: /api/latest/experiments/patch-subject-type/
       identifier: experiments-patch-subject-type
@@ -16665,7 +16665,7 @@ menu:
         operationids:
           - PatchSubjectType
         unstable: []
-        order: 47
+        order: 48
     - name: Get subject type
       url: /api/latest/experiments/get-subject-type/
       identifier: experiments-get-subject-type
@@ -16677,7 +16677,7 @@ menu:
         operationids:
           - GetSubjectType
         unstable: []
-        order: 46
+        order: 47
     - name: Delete subject type
       url: /api/latest/experiments/delete-subject-type/
       identifier: experiments-delete-subject-type
@@ -16689,7 +16689,7 @@ menu:
         operationids:
           - DeleteSubjectType
         unstable: []
-        order: 45
+        order: 46
     - name: Create subject type
       url: /api/latest/experiments/create-subject-type/
       identifier: experiments-create-subject-type
@@ -16701,7 +16701,7 @@ menu:
         operationids:
           - CreateSubjectType
         unstable: []
-        order: 44
+        order: 45
     - name: List subject types
       url: /api/latest/experiments/list-subject-types/
       identifier: experiments-list-subject-types
@@ -16713,7 +16713,7 @@ menu:
         operationids:
           - ListSubjectTypes
         unstable: []
-        order: 43
+        order: 44
     - name: Refresh experiment results for org
       url: /api/latest/experiments/refresh-experiment-results-for-org/
       identifier: experiments-refresh-experiment-results-for-org
@@ -16725,7 +16725,7 @@ menu:
         operationids:
           - RefreshExperimentResultsForOrg
         unstable: []
-        order: 42
+        order: 43
     - name: Publish experiment protocol
       url: /api/latest/experiments/publish-experiment-protocol/
       identifier: experiments-publish-experiment-protocol
@@ -16737,7 +16737,7 @@ menu:
         operationids:
           - PublishExperimentProtocol
         unstable: []
-        order: 53
+        order: 54
     - name: Archive experiment protocol
       url: /api/latest/experiments/archive-experiment-protocol/
       identifier: experiments-archive-experiment-protocol
@@ -16749,7 +16749,7 @@ menu:
         operationids:
           - ArchiveExperimentProtocol
         unstable: []
-        order: 54
+        order: 55
     - name: Replace experiment protocol
       url: /api/latest/experiments/replace-experiment-protocol/
       identifier: experiments-replace-experiment-protocol
@@ -16761,7 +16761,7 @@ menu:
         operationids:
           - ReplaceExperimentProtocol
         unstable: []
-        order: 51
+        order: 52
     - name: Update experiment protocol
       url: /api/latest/experiments/update-experiment-protocol/
       identifier: experiments-update-experiment-protocol
@@ -16773,7 +16773,7 @@ menu:
         operationids:
           - PatchExperimentProtocol
         unstable: []
-        order: 50
+        order: 51
     - name: Get experiment protocol
       url: /api/latest/experiments/get-experiment-protocol/
       identifier: experiments-get-experiment-protocol
@@ -16785,7 +16785,7 @@ menu:
         operationids:
           - GetExperimentProtocol
         unstable: []
-        order: 41
+        order: 42
     - name: Delete experiment protocol
       url: /api/latest/experiments/delete-experiment-protocol/
       identifier: experiments-delete-experiment-protocol
@@ -16797,7 +16797,7 @@ menu:
         operationids:
           - DeleteExperimentProtocol
         unstable: []
-        order: 52
+        order: 53
     - name: Create experiment protocol
       url: /api/latest/experiments/create-experiment-protocol/
       identifier: experiments-create-experiment-protocol
@@ -16809,7 +16809,7 @@ menu:
         operationids:
           - CreateExperimentProtocol
         unstable: []
-        order: 49
+        order: 50
     - name: List experiment protocols
       url: /api/latest/experiments/list-experiment-protocols/
       identifier: experiments-list-experiment-protocols
@@ -16821,7 +16821,7 @@ menu:
         operationids:
           - ListExperimentProtocols
         unstable: []
-        order: 40
+        order: 41
     - name: Update metric
       url: /api/latest/experiments/update-metric/
       identifier: experiments-update-metric
@@ -16833,7 +16833,7 @@ menu:
         operationids:
           - UpdateMetric
         unstable: []
-        order: 39
+        order: 40
     - name: Get metric
       url: /api/latest/experiments/get-metric/
       identifier: experiments-get-metric
@@ -16845,7 +16845,7 @@ menu:
         operationids:
           - GetMetric
         unstable: []
-        order: 38
+        order: 39
     - name: Delete metric
       url: /api/latest/experiments/delete-metric/
       identifier: experiments-delete-metric
@@ -16857,7 +16857,7 @@ menu:
         operationids:
           - DeleteMetric
         unstable: []
-        order: 37
+        order: 38
     - name: Create metric
       url: /api/latest/experiments/create-metric/
       identifier: experiments-create-metric
@@ -16869,7 +16869,7 @@ menu:
         operationids:
           - CreateMetric
         unstable: []
-        order: 36
+        order: 37
     - name: List metrics
       url: /api/latest/experiments/list-metrics/
       identifier: experiments-list-metrics
@@ -16880,6 +16880,18 @@ menu:
           - v2
         operationids:
           - ListMetrics
+        unstable: []
+        order: 36
+    - name: List metric SQL model property values
+      url: /api/latest/experiments/list-metric-sql-model-property-values/
+      identifier: experiments-list-metric-sql-model-property-values
+      parent: experiments
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListMetricSQLModelPropertyValues
         unstable: []
         order: 35
     - name: Update metric SQL model
@@ -17001,7 +17013,7 @@ menu:
         operationids:
           - CancelHoldoutRun
         unstable: []
-        order: 79
+        order: 80
     - name: Refresh holdout results
       url: /api/latest/experiments/refresh-holdout-results/
       identifier: experiments-refresh-holdout-results
@@ -17013,7 +17025,7 @@ menu:
         operationids:
           - RefreshHoldoutResults
         unstable: []
-        order: 78
+        order: 79
     - name: Get holdout results
       url: /api/latest/experiments/get-holdout-results/
       identifier: experiments-get-holdout-results
@@ -17025,7 +17037,7 @@ menu:
         operationids:
           - GetHoldoutResults
         unstable: []
-        order: 77
+        order: 78
     - name: List holdout experiments
       url: /api/latest/experiments/list-holdout-experiments/
       identifier: experiments-list-holdout-experiments
@@ -17037,7 +17049,7 @@ menu:
         operationids:
           - ListHoldoutExperiments
         unstable: []
-        order: 74
+        order: 75
     - name: Update holdout analysis plan
       url: /api/latest/experiments/update-holdout-analysis-plan/
       identifier: experiments-update-holdout-analysis-plan
@@ -17049,7 +17061,7 @@ menu:
         operationids:
           - UpdateHoldoutAnalysisPlan
         unstable: []
-        order: 76
+        order: 77
     - name: Get holdout analysis plan
       url: /api/latest/experiments/get-holdout-analysis-plan/
       identifier: experiments-get-holdout-analysis-plan
@@ -17061,7 +17073,7 @@ menu:
         operationids:
           - GetHoldoutAnalysisPlan
         unstable: []
-        order: 75
+        order: 76
     - name: Update a holdout
       url: /api/latest/experiments/update-a-holdout/
       identifier: experiments-update-a-holdout
@@ -17073,7 +17085,7 @@ menu:
         operationids:
           - UpdateHoldout
         unstable: []
-        order: 72
+        order: 73
     - name: Get a holdout
       url: /api/latest/experiments/get-a-holdout/
       identifier: experiments-get-a-holdout
@@ -17085,7 +17097,7 @@ menu:
         operationids:
           - GetHoldout
         unstable: []
-        order: 71
+        order: 72
     - name: Delete a holdout
       url: /api/latest/experiments/delete-a-holdout/
       identifier: experiments-delete-a-holdout
@@ -17097,7 +17109,7 @@ menu:
         operationids:
           - DeleteHoldout
         unstable: []
-        order: 73
+        order: 74
     - name: Create a holdout
       url: /api/latest/experiments/create-a-holdout/
       identifier: experiments-create-a-holdout
@@ -17109,7 +17121,7 @@ menu:
         operationids:
           - CreateHoldout
         unstable: []
-        order: 70
+        order: 71
     - name: List holdouts
       url: /api/latest/experiments/list-holdouts/
       identifier: experiments-list-holdouts
@@ -17121,7 +17133,7 @@ menu:
         operationids:
           - ListHoldouts
         unstable: []
-        order: 69
+        order: 70
     - name: Unarchive exposure SQL model
       url: /api/latest/experiments/unarchive-exposure-sql-model/
       identifier: experiments-unarchive-exposure-sql-model
@@ -17206,7 +17218,7 @@ menu:
           - GetBanditTrafficSummary
         unstable:
           - v2
-        order: 59
+        order: 60
     - name: Stop bandit
       url: /api/latest/experiments/stop-bandit/
       identifier: experiments-stop-bandit
@@ -17219,7 +17231,7 @@ menu:
           - StopBandit
         unstable:
           - v2
-        order: 66
+        order: 67
     - name: Start bandit
       url: /api/latest/experiments/start-bandit/
       identifier: experiments-start-bandit
@@ -17232,7 +17244,7 @@ menu:
           - StartBandit
         unstable:
           - v2
-        order: 63
+        order: 64
     - name: Resume bandit
       url: /api/latest/experiments/resume-bandit/
       identifier: experiments-resume-bandit
@@ -17245,7 +17257,7 @@ menu:
           - ResumeBandit
         unstable:
           - v2
-        order: 65
+        order: 66
     - name: Get bandit results
       url: /api/latest/experiments/get-bandit-results/
       identifier: experiments-get-bandit-results
@@ -17258,7 +17270,7 @@ menu:
           - GetBanditResults
         unstable:
           - v2
-        order: 58
+        order: 59
     - name: Refresh bandit
       url: /api/latest/experiments/refresh-bandit/
       identifier: experiments-refresh-bandit
@@ -17271,7 +17283,7 @@ menu:
           - RefreshBandit
         unstable:
           - v2
-        order: 67
+        order: 68
     - name: List bandit policies
       url: /api/latest/experiments/list-bandit-policies/
       identifier: experiments-list-bandit-policies
@@ -17284,7 +17296,7 @@ menu:
           - ListBanditPolicies
         unstable:
           - v2
-        order: 68
+        order: 69
     - name: Pause bandit
       url: /api/latest/experiments/pause-bandit/
       identifier: experiments-pause-bandit
@@ -17297,7 +17309,7 @@ menu:
           - PauseBandit
         unstable:
           - v2
-        order: 64
+        order: 65
     - name: Update bandit
       url: /api/latest/experiments/update-bandit/
       identifier: experiments-update-bandit
@@ -17310,7 +17322,7 @@ menu:
           - PatchBandit
         unstable:
           - v2
-        order: 61
+        order: 62
     - name: Get bandit
       url: /api/latest/experiments/get-bandit/
       identifier: experiments-get-bandit
@@ -17323,7 +17335,7 @@ menu:
           - GetBandit
         unstable:
           - v2
-        order: 57
+        order: 58
     - name: Delete bandit
       url: /api/latest/experiments/delete-bandit/
       identifier: experiments-delete-bandit
@@ -17336,7 +17348,7 @@ menu:
           - DeleteBandit
         unstable:
           - v2
-        order: 62
+        order: 63
     - name: Create bandit
       url: /api/latest/experiments/create-bandit/
       identifier: experiments-create-bandit
@@ -17349,7 +17361,7 @@ menu:
           - CreateBandit
         unstable:
           - v2
-        order: 60
+        order: 61
     - name: List bandits
       url: /api/latest/experiments/list-bandits/
       identifier: experiments-list-bandits
@@ -17362,7 +17374,7 @@ menu:
           - ListBandits
         unstable:
           - v2
-        order: 56
+        order: 57
     - name: Create experiment
       url: /api/latest/experiments/create-experiment/
       identifier: experiments-create-experiment
