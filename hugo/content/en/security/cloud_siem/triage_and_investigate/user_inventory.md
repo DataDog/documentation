@@ -88,14 +88,14 @@ Each Entity Pack syncs one identity per account from its provider. User Inventor
 
 You can also link and unlink identities yourself. See [Manage linked identities](#manage-linked-identities).
 
-### Preferred identity
+### Identity provider priority
 
-Each user has a preferred identity. The user's name, job title, and other attributes in User Inventory come from that identity. The preferred identity comes from the highest-ranked identity provider in the identity provider priority.
+When more than one of a user's identities reports the same attribute, such as name or job title, User Inventory uses the value from the highest-ranked identity provider.
 
 To set the identity provider priority:
 
 1. Go to the [Entity Risks settings][7] page.
-1. In the {{< ui >}}User Inventory{{< /ui >}} section, under {{< ui >}}Identity Provider Priority{{< /ui >}}, drag the providers into order. Position 1 has the highest priority.
+1. In the {{< ui >}}User Inventory{{< /ui >}} section, under {{< ui >}}Identity Provider Priority{{< /ui >}}, drag the providers into order, or use the up and down arrows. Position 1 has the highest priority.
 1. Click {{< ui >}}Save Changes{{< /ui >}}.
 
 The new priority applies to all existing and future users. Only providers with an active Entity Pack are included in the priority. If you have more than one configuration for a provider, each configuration is ranked separately.
@@ -133,7 +133,7 @@ Job title and principal ID are passed through from your identity provider. If a 
 
 Click any row in the user list to open the user side panel. To open the same information as a full page, click **Open Fullscreen**.
 
-The panel header shows the user's account status, display name, and the time range the panel is scoped to, along with the following metadata from the user's preferred identity:
+The panel header shows the user's account status, display name, and the time range the panel is scoped to, along with the following metadata from the user's highest-ranked identity:
 
 | Field | Description |
 | ----- | ----------- |
@@ -182,7 +182,7 @@ For how risk scores are calculated and how to customize them, see [Entity Risks]
 
 ## Manage linked identities
 
-The **Linked Identities** section of the user side panel lists the identities linked to the user, other than the preferred identity. The section header shows how many identities are active and how many have ended.
+The **Linked Identities** section of the user side panel lists the user's other identities. The identity shown in the panel header is not listed. The section header shows how many identities are active and how many have ended.
 
 | Column | Description |
 | ------ | ----------- |
@@ -208,7 +208,7 @@ Linking, unlinking, and reviewing suggestions require the **SIEM Entities Admin*
 
 The identity moves to its own user. After you unlink an identity, User Inventory does not link it to that user automatically again.
 
-You cannot unlink a user's only identity or their preferred identity.
+You cannot unlink a user's only identity, or the identity shown in the panel header.
 
 ### Review suggested identities
 
