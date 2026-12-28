@@ -247,7 +247,7 @@ If you expect a user from a log source to appear in Entity Risks and they don't,
 1. Confirm that the source's logs generate security signals. Entity Risks scores entities from signals, so a source with no signals produces no entities.
 1. In the [Log Explorer][6], search the source's logs for `@ocsf.actor.user.email_addr:*`, `@ocsf.actor.user.name:*`, or `@ocsf.actor.user.uid:*`. If none of these fields has a value:
    - Confirm that the source's [out-of-the-box OCSF pipeline][8] is active. Pipelines that predate OCSF support, and customized pipelines, may not include the required OCSF processing.
-   - If your pipeline maps the user to a source-specific attribute (such as `usr.name` or `db.user`), use the [OCSF processor][5] to map it to the OCSF actor fields.
+   - If your pipeline maps the user to a different attribute, use the [OCSF processor][5] to map it to the OCSF actor fields.
 
 ## Further reading
 
