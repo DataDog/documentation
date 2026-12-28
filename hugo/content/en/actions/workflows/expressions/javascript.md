@@ -91,11 +91,27 @@ In an expression step, execution uses _copies_ of all available variables. Mutat
 
 ## Test expressions and functions
 
-To [test a workflow step][3] without running the previous steps, replace references to their outputs with sample values in the test configuration.
+To [test a workflow step][3] without running the previous steps, enter sample outputs under **Resolve variables** in the test dialog. Kepp the variable references in your expression or function unchanged.
 
-For example, to test `_.includes($.Steps.Array_function.data, "Bits")`, replace the reference with `["Bits", "Logs"]`. The expression returns `true`. Try `["Logs"]` to check the `false` case.
+For example, to test the following expression:
 
-Close the test without saving the sample values so the workflow continues to use the previous step's output.
+```js
+`_.includes($.Steps.Array_function.data, "Bits")`
+```
+
+Enter this sample output for `$.Steps.Array_function` under **Resolve variables**:
+
+```json
+{"data": ["Bits", "Logs"]}
+```
+
+Run the test. The expression returns `true`. To test the `false` case, change the sample output to:
+
+```json
+{"data": ["Logs"]}
+```
+
+These sample outputs apply to testing and do not replace the variable references in your workflow.
 
 [1]: https://lodash.com/
 [2]: /actions/workflows/variables/
