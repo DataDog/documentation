@@ -11,16 +11,6 @@ further_reading:
   text: "Kubernetes Log Collection"
 ---
 
-## Set the Agent infrastructure mode to none
-Setting the infrastructure mode to `none` requires Datadog Agent v7.77.0 or later. To use the Datadog Agent for log collection only, set the [infrastructure mode][4] to `none`.
-Setting the infrastructure mode to `none` is the recommended approach for hosts configured only for Log Management, APM, or Error Tracking.
-
-For instructions, see the [Configure Agent infrastructure mode][5] section of the infrastructure modes page.
-
-
-## Disable payloads
-For Datadog Agent versions earlier than v7.77, disable metrics and events payloads to use the Datadog Agent for log collection only.
-
 <div class="alert alert-warning">Disabling payloads stops all metric submission from the host, including APM runtime metrics and custom metrics. If this host also sends APM data, follow the guidance for your APM plan:
 <ul>
 <li><strong>APM purchased with Infrastructure Monitoring</strong>: Do not disable payloads. Infrastructure Monitoring is a prerequisite for APM.</li>
@@ -28,15 +18,21 @@ For Datadog Agent versions earlier than v7.77, disable metrics and events payloa
 </ul>
 If you are not sure which plan you have, do not disable payloads. Contact your account representative or <a href="mailto:success@datadoghq.com">success@datadoghq.com</a>.</div>
 
-To disable payloads, you must be running Agent v6.4+. Disabling payloads stops metric data submission (including custom metrics), which stops Infrastructure Monitoring for the host. Follow these steps:
+To use the Agent only for log collection, configure both of these settings:
+
+- `infrastructure_mode: none` stops the Agent from collecting infrastructure metrics. Requires Agent v7.77.0+. For more information, see [Agent infrastructure modes][4].
+- `enable_payloads` options set to `false` stop the Agent from sending metrics (including custom metrics), events, and service checks. Requires Agent v6.4+.
+
+If you're running an Agent version earlier than v7.77.0, omit the infrastructure mode setting from the following steps.
 
 {{< tabs >}}
 {{% tab "Host " %}}
 
 1. Open the [datadog.yaml configuration file][1].
-2. Add the `enable_payloads` as a top-level attribute anywhere in the configuration file with the following settings:
+2. Add `infrastructure_mode` and `enable_payloads` as top-level attributes anywhere in the configuration file, with the following settings:
 
     ```yaml
+    infrastructure_mode: none
     enable_payloads:
         series: false
         events: false
@@ -53,11 +49,12 @@ To disable payloads, you must be running Agent v6.4+. Disabling payloads stops m
 {{% /tab %}}
 {{% tab "Docker" %}}
 
-If you're using the Docker containerized Agent, set the following environment variables to `false`:
-- `DD_ENABLE_PAYLOADS_EVENTS`
-- `DD_ENABLE_PAYLOADS_SERIES`
-- `DD_ENABLE_PAYLOADS_SERVICE_CHECKS`
-- `DD_ENABLE_PAYLOADS_SKETCHES`
+If you're using the Docker containerized Agent, set the following environment variables:
+- `DD_INFRASTRUCTURE_MODE=none`
+- `DD_ENABLE_PAYLOADS_EVENTS=false`
+- `DD_ENABLE_PAYLOADS_SERIES=false`
+- `DD_ENABLE_PAYLOADS_SERVICE_CHECKS=false`
+- `DD_ENABLE_PAYLOADS_SKETCHES=false`
 
 Here's an example of how you can include these settings in your Docker run command:
 
@@ -69,6 +66,7 @@ docker run -d --name datadog-agent \
            -e DD_LOGS_ENABLED=true \
            -e DD_LOGS_CONFIG_CONTAINER_COLLECT_ALL=true \
            -e DD_CONTAINER_EXCLUDE="name:datadog-agent" \
+           -e DD_INFRASTRUCTURE_MODE=none \
            -e DD_ENABLE_PAYLOADS_EVENTS=false \
            -e DD_ENABLE_PAYLOADS_SERIES=false \
            -e DD_ENABLE_PAYLOADS_SERVICE_CHECKS=false \
@@ -98,6 +96,8 @@ datadog:
     containerCollection: false
 [...]
   env:
+    - name: DD_INFRASTRUCTURE_MODE
+      value: "none"
     - name: DD_ENABLE_PAYLOADS_EVENTS
       value: "false"
     - name: DD_ENABLE_PAYLOADS_SERIES
@@ -115,5 +115,4 @@ datadog:
 
 {{< partial name="whats-next/whats-next.html" >}}
 
-[4]: /agent/configuration/infrastructure-modes/
-[5]: /agent/configuration/infrastructure-modes/#configure-agent-infrastructure-mode
+[4]: /agent/configuration/infrastructure-modes/#none
