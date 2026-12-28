@@ -1,6 +1,6 @@
 ---
 title: App Development Reference
-description: Reference for backend functions, secrets, UI components, and Datadog visualizations in Datadog Apps.
+description: Reference for backend functions, secrets, UI components, Datadog visualizations, and query editors in Datadog Apps.
 further_reading:
 - link: "/actions/datadog_apps/"
   tag: "Documentation"
@@ -13,7 +13,7 @@ further_reading:
   text: "Embed Apps"
 ---
 
-Use this reference to add backend functions, secrets, UI components, and Datadog visualizations to an app.
+Use this reference to add backend functions, secrets, UI components, Datadog visualizations, and query editors to an app.
 
 ## Backend functions
 
@@ -23,7 +23,7 @@ Backend functions can call any action in Datadog's [Action Catalog][2] through t
 
 The library is a fully typed TypeScript client that wraps integrations, including AWS, Azure, GCP, the Datadog API, GitHub, GitLab, Slack, Jira, PagerDuty, ServiceNow, OpenAI, Anthropic, and generic HTTP. Importing actions from `@datadog/action-catalog` gives you typed inputs and responses for each action.
 
-You can view backend utilities through the [@datadog/apps-backend][4] package. Use utilities to help with common actions such as retrieving the invoking user's information.
+You can view backend utilities through the [`@datadog/apps-backend`][4] package. Use utilities to help with common actions such as retrieving the invoking user's information.
 
    ```
 import { getInitiatingUser, type User } from '@datadog/apps-backend/user';
@@ -238,10 +238,65 @@ To pin a chart to its own range, pass the `timeFrame` prop.
 | `timeFrame` | An absolute time range as `{ start, end, isLive }`, where `start` and `end` are in milliseconds and `isLive` is a Boolean. If omitted, the chart follows the app's shared time frame. |
 | `onTimeFrameChange` | Called with the new range when a viewer brushes a timeseries chart. If you pass `timeFrame`, brushing is enabled only when you also pass this handler. |
 | `height` | Chart height, in pixels or as a CSS length. Defaults to 300 pixels. CSS lengths need a parent element with a set size. |
-| `theme` | `'light'` or `'dark'`. Defaults to `'light'`. |
+| `theme` | With `@datadog/apps-frontend` 0.0.15 or later, follows the host Datadog theme when embedded, with a `'light'` fallback. Pass `'light'` or `'dark'` to override. |
 | `title` | The chart's accessible name, used as its ARIA label. Defaults to `Datadog visualization`. |
 | `className` | A CSS class for the chart container. |
 | `onError` | Called when the inputs are invalid, the renderer can't load, or the renderer can't display the definition. Query failures, such as timeouts or rate limits, display inside the chart, as they do on dashboards. |
+
+## Query editors
+
+Use native Datadog query editors to let app users build metric queries with autocomplete and syntax validation. Import the components from `@datadog/apps-frontend/queries/react`:
+
+- `DatadogMetricQueryInput`: A single metric query field for forms, such as SLO numerator and denominator inputs. Its `value` is a query string.
+- `DatadogQueryBuilder`: Multiple metric queries and formulas, for tools that combine or compare data. Its `value` is a `DatadogQueryValue` containing queries and optional formulas.
+
+Use [`@datadog/apps-frontend`][11] version 0.0.15 or later with the [visualization requirements](#requirements). Version 0.0.15 requires `@datadog/action-catalog` in the range `>=0.0.7 <0.1.0`.
+
+Use `onStateChange` to check validation before rendering a chart or submitting a query. The callback reports `empty`, `invalid`, or `valid` in `state.status`. Convert valid builder values into a chart definition with `toVisualizationDefinition`:
+
+```tsx
+import { useState } from 'react';
+import {
+    toVisualizationDefinition,
+    type DatadogQueryState,
+    type DatadogQueryValue,
+} from '@datadog/apps-frontend/queries';
+import { DatadogQueryBuilder } from '@datadog/apps-frontend/queries/react';
+import { DatadogVisualization } from '@datadog/apps-frontend/visualizations/react';
+
+export function MetricExplorer() {
+    const [query, setQuery] = useState<DatadogQueryValue>();
+    const [queryState, setQueryState] = useState<DatadogQueryState>({ status: 'empty' });
+
+    return (
+        <>
+            <DatadogQueryBuilder
+                value={query}
+                onChange={setQuery}
+                onStateChange={setQueryState}
+                mode="timeseries"
+            />
+            {query && queryState.status === 'valid' && (
+                <DatadogVisualization
+                    definition={toVisualizationDefinition(query, { type: 'timeseries' })}
+                />
+            )}
+        </>
+    );
+}
+```
+
+### Builder props
+
+| Prop | Description |
+|------|-------------|
+| `value` | The metric queries and optional formulas as a `DatadogQueryValue`. Pass `undefined` for an empty editor. |
+| `onChange` | Required. Called with the query value and validation state when the user edits or clears the queries. |
+| `onStateChange` | Called on mount and when validation changes, including after programmatic updates to `value` or `mode`. |
+| `mode` | `'timeseries'` (default) or `'scalar'`. Scalar mode adds an aggregator for each query. |
+| `allowMultipleQueries` | Whether users can add multiple queries. Defaults to `true`. |
+| `allowFormulas` | Whether users can add and edit formulas. Defaults to `true`. |
+| `disabled` | Set to `true` to prevent editing. Defaults to `false`. |
 
 ## Further reading
 
