@@ -206,6 +206,8 @@ site_support_ids:
     regions: [us, us3, us5, eu, ap1, ap2, uk1]
   dashboard_anomaly_detection:
     regions: [gov, gov2]
+  dast:
+    regions: [gov, gov2]
   data_jobs:
     regions: [gov, gov2]
   data_observability:

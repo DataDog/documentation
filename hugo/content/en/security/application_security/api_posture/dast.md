@@ -1,6 +1,7 @@
 ---
 title: Dynamic Application Security Testing
 description: Evaluate Datadog DAST, configure API security scans, and investigate findings during the preview.
+site_support_id: dast
 further_reading:
 - link: "/security/application_security/api_posture/"
   tag: "Documentation"
@@ -31,7 +32,7 @@ Datadog Dynamic Application Security Testing (DAST) runs automated security test
 DAST has the following limitations during the Preview:
 
 - Browser login, interactive SSO, MFA, CI/CD triggers, and on-demand scans are not supported.
-- GraphQL support is limited; confirm suitability with your preview contact.
+- GraphQL support includes unauthenticated introspection checks, but not schema-based testing of queries or mutations.
 - Scans only cover the tests and targets you select. Framework mappings do not cover all PCI DSS requirements, and seeing no findings does not mean an API has no vulnerabilities.
 
 ## Configure a scan
