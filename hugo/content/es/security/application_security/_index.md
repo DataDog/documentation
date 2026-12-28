@@ -45,8 +45,8 @@ further_reading:
   text: Mitigue la apropiación de cuentas con Datadog App and API Protection
 - link: https://www.datadoghq.com/blog/engineering/scaling-api-security-findings-with-streaming-and-bounded-memory/
   tag: Blog
-  text: Procesamiento escalable de hallazgos de seguridad de API mediante streaming
-    y con uso acotado de memoria
+  text: Procesamiento a escala de hallazgos de seguridad de API mediante streaming
+    y memoria acotada
 - link: https://www.datadoghq.com/product/security-platform/application-security-monitoring/
   tag: Página del producto
   text: Datadog App and API Protection
@@ -61,7 +61,7 @@ AI Guard está en versión preliminar. Obtenga barreras de seguridad en tiempo r
 
 {{% /site-region %}}
 
-{{< img src="/security/application_security/app-sec-landing-page.png" alt="Un panel de señales de seguridad en Datadog, que muestra flujos de ataque y gráficos de llama." width="75%">}}
+{{< img src="/security/application_security/app-sec-landing-page.png" alt="Un panel de señales de seguridad en Datadog, que muestra flujos de ataque y gráficos de llama" width="75%">}}
 
 **App and API Protection (AAP)** proporciona visibilidad y seguridad unificadas para sus aplicaciones y API, ayudándole a detectar, investigar y prevenir amenazas en cargas de trabajo modernas.
 

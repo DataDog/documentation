@@ -1,27 +1,27 @@
 ---
 aliases:
 - /ko/security/cloud_security_management/agentless_scanning/compatibility
-title: Agentless 스캔 호환성
+title: Agentless Scanning 호환성
 ---
 ## 이용 가능 여부 {#availability}
 
-Agentless 스캔은 AWS, Azure, GCP에서 지원됩니다.
+Agentless Scanning은 AWS, Azure, Google Cloud에서 지원됩니다. Datadog 호스팅 스캔은 AWS에서만 지원됩니다. 자세한 내용은 [스캐너 실행 위치 선택][19]을 참조하세요.
 
-다음 표는 지원되는 각 클라우드 제공업체의 구성 요소에 대해 Agentless 스캔 기술이 적용되는 방식을 요약한 것입니다.
+다음 표는 지원되는 각 클라우드 제공업체의 구성 요소에 대해 Agentless Scanning 기술이 적용되는 방식을 요약한 것입니다.
 
-| 구성 요소                                       | AWS                                                                                                                           | Azure                                                                                                                                                                             | GCP                                                                                                                                                                                                                       |
+| 구성 요소                                       | AWS                                                                                                                           | Azure                                                                                                                                                                             | Google Cloud                                                                                                                                                                                                                       |
 |-------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | 운영 체제                                | Linux, Windows Server 2016 이상, Windows 10 이상                                                                      | Linux, Windows Server 2016 이상, Windows 10 이상                                                                                                                          | Linux, Windows Server 2016 이상, Windows 10 이상                                                                                                                                   |
 | 호스트 파일 시스템                                | Btrfs, Ext2, Ext3, Ext4, xfs, NTFS                                                                                            | Btrfs, Ext2, Ext3, Ext4, xfs, NTFS                                                                                                                                                | Btrfs, Ext2, Ext3, Ext4, xfs, NTFS                                                                                                                                                                                        |
 | 패키지 관리자                                 | Deb(debian, ubuntu) <br> RPM(amazon-linux, fedora, redhat, centos) <br> APK(alpine)                                        | Deb(debian, ubuntu) <br> RPM(fedora, redhat, centos) <br> APK(alpine)                                                                                                          | Deb(debian, ubuntu) <br> RPM(fedora, redhat, centos) <br> APK(alpine)                                                                                                                                                  |
 | 암호화                                      | AWS </br> 암호화되지 않음 </br> 암호화됨 - 플랫폼 관리형 키(PMK) 및 고객 관리형 키(CMK)                             | 암호화됨 - 플랫폼 관리형 키(PMK): Azure Disk Storage 서버 측 암호화, 호스트 내 암호화 </br> **참고**: 암호화됨 - 고객 관리형 키(CMK)는 **지원되지** 않음 | 암호화됨 - 플랫폼 관리형 키(PMK): Persistent Disk 암호화, Confidential VM </br> **참고**: 암호화됨 - 고객 관리형 암호화 키(CMEK) 및 고객 제공 암호화 키(CSEK)는 **지원되지** 않음 |
 | 컨테이너 런타임                               | Docker, containerd </br> **참고**: CRI-O는 **지원되지** 않음                                                                 | Docker, containerd </br> **참고**: CRI-O는 **지원되지** 않음                                                                                                                     | Docker, containerd </br> **참고**: CRI-O는 **지원되지** 않음                                                                                                                                                            |
-| Serverless                                      | AWS Lambda <br> AWS Fargate for ECS                                                                                           | Azure Functions ([Preview][20]), Azure Container Apps, Azure Container Instances<br />**참고**: 최신 Agentless 스캐너가 필요합니다. [Agentless Scanning 업데이트][17]를 참조하세요.                                     | Cloud Run ([Preview][21])                                                                                                                                           |
-| Kubernetes                                      | EKS on EC2 nodes </br> EKS on Fargate </br> **참고**: EKS on Fargate의 경우 [Datadog Cluster Agent][18]를 설치해야 합니다. | AKS on VMs, Virtual Machine Scale Sets (VMSS), Azure Container Instances (ACI) </br> **참고**: AKS on ACI의 경우 [Datadog Cluster Agent][18]를 설치해야 합니다. | GKE Standard 및 GKE Autopilot </br> **참고**: GKE Autopilot의 경우 [Datadog Cluster Agent][18]를 설치해야 합니다.                                                              |
+| Serverless                                      | AWS Lambda <br> AWS Fargate for ECS                                                                                           | Azure Functions, Azure Container Apps, Azure Container Instances<br />**참고**: 최신 Agentless 스캐너가 필요합니다. [Agentless Scanning 업데이트][17]를 참조하세요.                                     | Cloud Run, Cloud Functions                                                                                                                          |
+| Kubernetes                                      | EKS on EC2 nodes </br> EKS on Fargate </br> **참고**: EKS on Fargate의 경우 [Datadog Cluster Agent][18]를 설치해야 합니다. | AKS on VMs, Virtual Machine Scale Sets(VMSS), Azure Container Instances(ACI) </br> **참고**: AKS on ACI의 경우 [Datadog Cluster Agent][18]를 설치해야 합니다. | GKE Standard 및 GKE Autopilot </br> **참고**: GKE Autopilot의 경우 [Datadog Cluster Agent][18]를 설치해야 합니다.                                                              |
 | 애플리케이션 언어(호스트 및 컨테이너 내) | Java, .Net, Python, Node.js, Go, Ruby, Rust, PHP, Swift, Dart, Elixir, Conan, Conda                                           | Java, .Net, Python, Node.js, Go, Ruby, Rust, PHP, Swift, Dart, Elixir, Conan, Conda                                                                                               | Java, .Net, Python, Node.js, Go, Ruby, Rust, PHP, Swift, Dart, Elixir, Conan, Conda                                                                                                                                       |
-| 컨테이너 레지스트리                            | Amazon ECR(공개 및 비공개): 실행 중인 컨테이너 이미지와 마지막으로 푸시된 1,000개의 저장된 이미지를 스캔합니다.                      | ACR: 실행 중인 컨테이너 이미지만 스캔합니다.<br />**참고:** 저장된 레지스트리 스캔은 지원되지 않습니다. 요청하려면 [Datadog 지원팀][16]에 문의하세요.   | Google Artifact Registry: 실행 중인 워크로드의 이미지만 스캔합니다.<br />**참고**: Google Artifact Registry 저장된 스캔 지원은 [Preview][19] 단계입니다.                                                                                                                                        |
+| 컨테이너 레지스트리                            | Amazon ECR(퍼블릭 및 프라이빗): 실행 중인 컨테이너 이미지와 최근 푸시되어 저장된 이미지 1,000개를 스캔합니다.                      | ACR: 실행 중인 컨테이너 이미지만 스캔합니다.<br />**참고:** 레지스트리에 저장된 이미지의 스캔은 지원되지 않습니다. 요청하려면 [Datadog 지원팀][16]에 문의하세요.   | Google Artifact Registry: 실행 중인 워크로드의 이미지와 마지막으로 푸시된 저장된 이미지 1,000개를 스캔합니다.<br />지원되는 레지스트리 전체 목록은 [컨테이너 이미지 레지스트리](#container-image-registries) 섹션을 참조하세요.                                                                                                                                        |
 | 호스트 이미지                                     | AMI                                                                                                                           | 지원되지 않음                                                                                                                                                                     | 지원되지 않음                                                                                                                                                                                                             |
-| 민감한 데이터 (SDS)                            | S3                                                                                                                            | 지원되지 않음                                                                                                                                                                     | 지원되지 않음                                                                                                                                                                                                             |
+| 민감한 데이터(SDS)                            | S3                                                                                                                            | 지원되지 않음                                                                                                                                                                     | 지원되지 않음                                                                                                                                                                                                             |
 
 **참고**: AMI는 Datadog의 AWS 통합을 사용하는 계정에 저장해야 합니다. 그렇지 않으면 Datadog이 AMI의 기본 Amazon Elastic Block Store(EBS) 스냅샷을 읽을 수 없으므로 AMI를 스캔하거나 보고할 수 없습니다.
 
@@ -31,7 +31,7 @@ Agentless 스캔은 AWS, Azure, GCP에서 지원됩니다.
 
 | 운영 체제         | 지원 버전                                  | 패키지 관리자 | 보안 권고                                                                                       |
 |--------------------------|-----------------------------------------------------|------------------|-----------------------------------------------------------------------------------------------------------|
-| Alpine Linux             | 2.2-2.7, 3.0-3.19(edge는 지원되지 않음)           | apk              | [https://secdb.alpinelinux.org/][1]                                                                       |
+| Alpine Linux             | 2.2-2.7, 3.0~3.19(edge는 지원되지 않음)           | apk              | [https://secdb.alpinelinux.org/][1]                                                                       |
 | Wolfi Linux              | 해당 없음                                                 | apk              | [https://packages.wolfi.dev/os/security.json][2]                                                          |
 | Chainguard               | 해당 없음                                                 | apk              | [https://packages.cgr.dev/chainguard/security.json][3]                                                    |
 | Red Hat Enterprise Linux | 6, 7, 8                                             | dnf/yum/rpm      | [https://www.redhat.com/security/data/metrics/][4] 및 [https://www.redhat.com/security/data/oval/v2/][5] |
@@ -56,22 +56,28 @@ Agentless 스캔은 AWS, Azure, GCP에서 지원됩니다.
 | Ruby     | bundler                   | Gemfile.lock, gemspec                                                |
 | .NET     | nuget                     | packages.lock.json, packages.config, .deps.json, *packages.props     |
 | Go       | mod                       | Binaries built by Go, go.mod                                         |
-| Java     | Gradle, Maven             | pom.xml, *gradle.lockfile, JAR/WAR/PAR/EAR (with pom.properties)     |
+| Java     | Gradle, Maven             | pom.xml, *gradle.lockfile, JAR/WAR/PAR/EAR(pom.properties 포함)     |
 | Node.js  | npm, pnpm, yarn           | package-lock.json, yarn.lock, pnpm-lock.yaml, package.json           |
 | PHP      | composer                  | composer.lock                                                        |
 | Python   | pip, poetry               | pipfile.lock, poetry.lock, egg package, wheel package, conda package |
 
 ## 컨테이너 이미지 레지스트리 {#container-image-registries}
 
-다음은 이미지 스캔을 지원하는 컨테이너 이미지 레지스트리입니다.
+레지스트리 스캔 지원은 Datadog이 레지스트리에 액세스하는 방식에 따라 다릅니다. Datadog은 일부 레지스트리에 저장된 이미지를 직접 열거하고 스캔할 수 있습니다. 다른 레지스트리는 워크로드에서 이미 실행 중이거나 스캔된 노드에 캐시된 이미지를 스캔하기 위해 인증된 풀(authenticated pull)이 필요합니다.
 
-| 레지스트리                        | 지원 수준 | 참고                                                                                                                                                                                                                                         |
-|---------------------------------|---------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Amazon ECR(공개 및 비공개) | GA            | 실행 중인 컨테이너 이미지**와** 마지막으로 푸시된 1,000개의 저장된 이미지(날짜 기준)를 스캔합니다. 저장된 파일 스캔을 지원하는 유일한 레지스트리입니다.<br />**참고:** 스캔할 저장된 이미지 수를 늘리려면 [Datadog 지원팀][16]에 문의하세요. |
-| Google Artifact Registry (GAR)  | Preview       | 실행 중인 워크로드(Cloud Run, GKE)에 연결된 이미지만 스캔합니다.<br />**참고**: Google Artifact Registry 저장된 스캔 지원은 [Preview][19] 단계입니다. |
-| Azure Container Registry(ACR)  | GA            | Azure Container Apps 및 Azure Container Instances에서 실행 중인 컨테이너 이미지만 스캔합니다.<br />**참고**: 저장된 레지스트리 스캔은 지원되지 않습니다. 요청하려면 [Datadog 지원팀][16]에 문의하세요.                                                                |
+| 레지스트리                                                                        | 스캔 유형            | 참고                                                                                                                                                    |
+|----------------------------------------------------------------------------------|-----------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Amazon ECR(퍼블릭 및 프라이빗)                                                   | 저장된 이미지 및 실행 중인 이미지  | 실행 중인 컨테이너 이미지**와** 마지막으로 푸시된 저장된 이미지 1,000개를 스캔합니다(날짜 기준).<br />**참고**: 스캔하는 저장된 이미지의 수를 늘리려면 [Datadog 지원팀][16]에 문의하세요. |
+| Google Artifact Registry(GAR)(레거시 Google Container Registry(`gcr.io`) 호스트 이름으로 푸시된 이미지 포함) | 저장된 이미지 및 실행 중인 이미지  | 실행 중인 워크로드(Cloud Run, GKE)와 연결된 이미지**및** 마지막으로 푸시된 저장된 이미지 1,000개를 스캔합니다(날짜 기준).                                           |
+| Azure Container Registry(ACR)                                                    | 인증된 풀   | 워크로드에서 실행 중이거나 스캔된 노드에 캐시된 이미지를 스캔합니다.<br />**참고**: 레지스트리에 저장된 이미지의 스캔은 지원되지 않습니다. 요청하려면 [Datadog 지원팀][16]에 문의하세요. |
+| Docker Hub                                                                        | 인증된 풀   | 워크로드에서 실행 중이거나 스캔된 노드에 캐시된 이미지를 스캔합니다.                                                                                 |
+| GitHub Container Registry(GHCR)                                                  | 인증된 풀   | 워크로드에서 실행 중이거나 스캔된 노드에 캐시된 이미지를 스캔합니다.                                                                                 |
+| Microsoft Container Registry(MCR)                                                | 인증된 풀   | 워크로드에서 실행 중이거나 스캔된 노드에 캐시된 이미지를 스캔합니다.                                                                                 |
+| Kubernetes 레지스트리(`registry.k8s.io`)                                           | 인증된 풀   | 워크로드에서 실행 중이거나 스캔된 노드에 캐시된 이미지를 스캔합니다.                                                                                 |
 
-**참고**: 레지스트리에서 컨테이너 이미지 스캔은 다음 조건의 Agentless가 설치된 경우에만 지원됩니다.
+**참고**: 자체 호스팅 레지스트리는 지원되지 않습니다.
+
+레지스트리에서 컨테이너 이미지를 스캔하려면 다음과 함께 Agentless를 설치해야 합니다.
   - CloudFormation Integrations >= v2.0.8
   - Terraform Agentless Module >= v0.11.7
 
@@ -82,7 +88,7 @@ Agentless 스캔은 AWS, Azure, GCP에서 지원됩니다.
 - containerd: v1.5.6 이상
 - Docker
 
-**컨테이너 관찰 참고 사항**: Agentless 스캔을 실행하려면 압축되지 않은 컨테이너 이미지 레이어가 필요합니다. 해결 방법으로 containerd 구성 파일에서 구성 옵션 `discard_unpacked_layers=false`을 설정할 수 있습니다.
+**컨테이너 관찰 참고 사항**: Agentless Scanning을 실행하려면 압축되지 않은 컨테이너 이미지 레이어가 필요합니다. 해결 방법으로 containerd 구성 파일에서 구성 옵션 `discard_unpacked_layers=false`을 설정할 수 있습니다.
 
 [1]: https://secdb.alpinelinux.org/
 [2]: https://packages.wolfi.dev/os/security.json
@@ -102,6 +108,4 @@ Agentless 스캔은 AWS, Azure, GCP에서 지원됩니다.
 [16]: /ko/help
 [17]: /ko/security/cloud_security_management/setup/agentless_scanning/update
 [18]: /ko/containers/cluster_agent/setup/
-[19]: https://www.datadoghq.com/product-preview/google-artifact-registry-at-rest-scanning/
-[20]: https://www.datadoghq.com/product-preview/azure-functions-vulnerability-scanning/
-[21]: https://www.datadoghq.com/product-preview/google-cloud-run-functions-vulnerability-scanning/
+[19]: /ko/security/cloud_security_management/setup/agentless_scanning#choose-where-scanners-run

@@ -65,7 +65,7 @@ Datadog Agent 버전 [7.50.3][1]부터 [7.54.1][2]까지는 `datadog.yaml` 구�
 apm_config:
   compute_stats_by_span_kind: true
   peer_tags_aggregation: true
-  peer_tags: ["_dd.base_service","amqp.destination","amqp.exchange","amqp.queue","aws.queue.name","aws.s3.bucket","bucketname","cassandra.keyspace","db.cassandra.contact.points","db.couchbase.seed.nodes","db.hostname","db.instance","db.name","db.namespace","db.system","grpc.host","hostname","http.host","http.server_name","messaging.destination","messaging.destination.name","messaging.kafka.bootstrap.servers","messaging.rabbitmq.exchange","messaging.system","mongodb.db","msmq.queue.path","net.peer.name","network.destination.name","peer.hostname","peer.service","queuename","rpc.service","rpc.system","server.address","streamname","tablename","topicname"]
+  peer_tags: ["_dd.base_service","active_record.db.vendor","amqp.destination","amqp.exchange","amqp.queue","aws.queue.name","aws.s3.bucket","bucketname","cassandra.keyspace","db.cassandra.contact.points","db.couchbase.seed.nodes","db.hostname","db.instance","db.name","db.namespace","db.system","db.type","dns.hostname","grpc.host","hostname","http.host","http.server_name","messaging.destination","messaging.destination.name","messaging.kafka.bootstrap.servers","messaging.rabbitmq.exchange","messaging.system","mongodb.db","msmq.queue.path","net.peer.name","network.destination.ip","network.destination.name","out.host","peer.hostname","peer.service","queuename","rpc.service","rpc.system","sequel.db.vendor","server.address","streamname","tablename","topicname"]
 
 {{< /code-block >}}
 
@@ -75,7 +75,7 @@ apm_config:
 
 DD_APM_COMPUTE_STATS_BY_SPAN_KIND=true 
 DD_APM_PEER_TAGS_AGGREGATION=true
-DD_APM_PEER_TAGS='["_dd.base_service","amqp.destination","amqp.exchange","amqp.queue","aws.queue.name","aws.s3.bucket","bucketname","cassandra.keyspace","db.cassandra.contact.points","db.couchbase.seed.nodes","db.hostname","db.instance","db.name","db.namespace","db.system","grpc.host","hostname","http.host","http.server_name","messaging.destination","messaging.destination.name","messaging.kafka.bootstrap.servers","messaging.rabbitmq.exchange","messaging.system","mongodb.db","msmq.queue.path","net.peer.name","network.destination.name","peer.hostname","peer.service","queuename","rpc.service","rpc.system","server.address","streamname","tablename","topicname"]'
+DD_APM_PEER_TAGS='["_dd.base_service","active_record.db.vendor","amqp.destination","amqp.exchange","amqp.queue","aws.queue.name","aws.s3.bucket","bucketname","cassandra.keyspace","db.cassandra.contact.points","db.couchbase.seed.nodes","db.hostname","db.instance","db.name","db.namespace","db.system","db.type","dns.hostname","grpc.host","hostname","http.host","http.server_name","messaging.destination","messaging.destination.name","messaging.kafka.bootstrap.servers","messaging.rabbitmq.exchange","messaging.system","mongodb.db","msmq.queue.path","net.peer.name","network.destination.ip","network.destination.name","out.host","peer.hostname","peer.service","queuename","rpc.service","rpc.system","sequel.db.vendor","server.address","streamname","tablename","topicname"]'
 
 {{< /code-block >}}
 
@@ -85,9 +85,11 @@ Helm을 사용하는 경우, `values.yaml` [파일][3]에 다음 환경 변수�
 [2]: https://github.com/DataDog/datadog-agent/releases/tag/7.54.1
 [3]: https://github.com/DataDog/helm-charts/blob/main/charts/datadog/values.yaml
 {{% /tab %}}
-{{% tab "OpenTelemetry 컬렉터" %}}
+{{% tab "OpenTelemetry Collector" %}}
 
-OpenTelemetry Collector의 경우, 권장 최소 버전은 `opentelemetry-collector-contrib` [v0.95.0][1] 이후 버전입니다. 이 경우, 다음 구성을 업데이트하세요.
+새로운 OpenTelemetry Collector 구성에는 권장되는 [`span_metrics` 커넥터 구성][6]을 사용합니다. 해당 차원에는 Datadog이 추론에 사용하는 피어 서비스 속성이 포함됩니다. 이 세트는 아래의 `peer_tags` 목록과 다르므로, 두 구성 간에 추론된 엔터티가 다를 수 있습니다.
+
+구성에서 Datadog Connector를 사용하는 경우 `opentelemetry-collector-contrib` [v0.95.0][1] 이상을 사용하고 이 구성을 업데이트합니다.
 
 {{< code-block lang="yaml"  collapsible="true" >}}
 
@@ -96,11 +98,11 @@ connectors:
     traces:
       compute_stats_by_span_kind: true
       peer_tags_aggregation: true
-      peer_tags: ["_dd.base_service","amqp.destination","amqp.exchange","amqp.queue","aws.queue.name","aws.s3.bucket","bucketname","db.cassandra.contact.points","db.couchbase.seed.nodes","db.hostname","db.instance","db.name","db.namespace","db.system","grpc.host","hostname","http.host","http.server_name","messaging.destination","messaging.destination.name","messaging.kafka.bootstrap.servers","messaging.rabbitmq.exchange","messaging.system","mongodb.db","msmq.queue.path","net.peer.name","network.destination.name","peer.hostname","peer.service","queuename","rpc.service","rpc.system","server.address","streamname","tablename","topicname"]
+      peer_tags: ["_dd.base_service","active_record.db.vendor","amqp.destination","amqp.exchange","amqp.queue","aws.queue.name","aws.s3.bucket","bucketname","db.cassandra.contact.points","db.couchbase.seed.nodes","db.hostname","db.instance","db.name","db.namespace","db.system","db.type","dns.hostname","grpc.host","hostname","http.host","http.server_name","messaging.destination","messaging.destination.name","messaging.kafka.bootstrap.servers","messaging.rabbitmq.exchange","messaging.system","mongodb.db","msmq.queue.path","net.peer.name","network.destination.ip","network.destination.name","out.host","peer.hostname","peer.service","queuename","rpc.service","rpc.system","sequel.db.vendor","server.address","streamname","tablename","topicname"]
 
 {{< /code-block >}}
 
-Collector 버전이 v0.95.0보다 이전인 경우, 다음 Collector 구성을 업데이트합니다.
+Collector 버전이 v0.95.0보다 이전인 경우 다음 Collector 구성을 업데이트합니다.
 
 {{< code-block lang="yaml" collapsible="true" >}}
 
@@ -109,7 +111,7 @@ exporters:
     traces:
       compute_stats_by_span_kind: true
       peer_tags_aggregation: true
-      peer_tags: ["_dd.base_service","amqp.destination","amqp.exchange","amqp.queue","aws.queue.name","aws.s3.bucket","bucketname","db.cassandra.contact.points","db.couchbase.seed.nodes","db.hostname","db.instance","db.name","db.namespace","db.system","grpc.host","hostname","http.host","http.server_name","messaging.destination","messaging.destination.name","messaging.kafka.bootstrap.servers","messaging.rabbitmq.exchange","messaging.system","mongodb.db","msmq.queue.path","net.peer.name","network.destination.name","peer.hostname","peer.service","queuename","rpc.service","rpc.system","server.address","streamname","tablename","topicname"]   
+      peer_tags: ["_dd.base_service","active_record.db.vendor","amqp.destination","amqp.exchange","amqp.queue","aws.queue.name","aws.s3.bucket","bucketname","db.cassandra.contact.points","db.couchbase.seed.nodes","db.hostname","db.instance","db.name","db.namespace","db.system","db.type","dns.hostname","grpc.host","hostname","http.host","http.server_name","messaging.destination","messaging.destination.name","messaging.kafka.bootstrap.servers","messaging.rabbitmq.exchange","messaging.system","mongodb.db","msmq.queue.path","net.peer.name","network.destination.ip","network.destination.name","out.host","peer.hostname","peer.service","queuename","rpc.service","rpc.system","sequel.db.vendor","server.address","streamname","tablename","topicname"]   
 
 {{< /code-block >}}
 
@@ -117,6 +119,7 @@ exporters:
 
 [1]: https://github.com/open-telemetry/opentelemetry-collector-contrib/releases/tag/v0.95.0
 [2]: https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/exporter/datadogexporter/examples/collector.yaml#L375-L395
+[6]: /ko/opentelemetry/setup/collector_exporter/#span-metrics-connector
 {{% /tab %}}
 {{< /tabs >}}
 
@@ -125,6 +128,8 @@ exporters:
 Datadog은 추론된 서비스 종속성의 이름과 유형을 결정하기 위해 표준 스팬 속성을 사용해 이를 `peer.*` 속성에 매핑합니다. 예를 들어 추론된 외부 API는 기본 명명 체계 `net.peer.name`을 사용합니다(예: `api.stripe.com`, `api.twilio.com`, `us6.api.mailchimp.com`). 추론된 데이터베이스는 기본 명명 체계 `db.instance`를 사용합니다. 추론된 엔터티의 이름을 변경하려면 [이름 변경 규칙][5]을 만들면 됩니다.
 
 ### 피어 태그 {#peer-tags}
+
+다음 표에는 Datadog이 추론된 서비스의 피어 태그를 도출하는 데 사용하는 소스 속성이 나열되어 있습니다. Datadog은 사용자의 설정이 스팬으로부터 소스 속성을 수집하는 경우에만 피어 태그를 도출할 수 있습니다. 기본적으로 Datadog Agent v7.60.0 이상에서는 나열된 모든 소스 속성을 수집합니다.
 
 피어 태그 | 소스 속성
 --------------------|-------------------
@@ -135,8 +140,8 @@ Datadog은 추론된 서비스 종속성의 이름과 유형을 결정하기 위
 `peer.cassandra.contact.points` | `db.cassandra.contact.points`
 `peer.couchbase.seed.nodes` | `db.couchbase.seed.nodes`
 `peer.db.name` | `db.name`, `mongodb.db`, `db.instance`, `cassandra.keyspace`, `db.namespace`
-`peer.db.system` | `db.system`
-`peer.hostname` | `peer.hostname`, `hostname`, `net.peer.name`, `db.hostname`, `network.destination.name`, `grpc.host`, `http.host`, `server.address`, `http.server_name`
+`peer.db.system` | `db.system`, `active_record.db.vendor`, `db.type`, `sequel.db.vendor`
+`peer.hostname` | `peer.hostname`, `hostname`, `net.peer.name`, `db.hostname`, `network.destination.name`, `grpc.host`, `http.host`, `server.address`, `http.server_name`, `out.host`, `dns.hostname`, `network.destination.ip`
 `peer.kafka.bootstrap.servers` | `messaging.kafka.bootstrap.servers`
 `peer.messaging.destination` | `topicname`, `messaging.destination`, `messaging.destination.name`, `messaging.rabbitmq.exchange`, `amqp.destination`, `amqp.queue`, `amqp.exchange`, `msmq.queue.path`, `aws.queue.name`
 `peer.messaging.system` | `messaging.system`
@@ -152,8 +157,8 @@ Datadog은 추론된 서비스 종속성의 이름과 유형을 결정하기 위
 
 엔터티 유형 | 우선순위 순서
 -----------|----------------
-데이터베이스 | `peer.db.name` > `peer.aws.s3.bucket`(AWS S3인 경우) / `peer.aws.dynamodb.table`(AWS DynamoDB인 경우) / `peer.cassandra.contact.points`(Cassandra인 경우) / `peer.couchbase.seed.nodes`(Couchbase인 경우) > `peer.hostname` > `peer.db.system`
-대기열 | `peer.messaging.destination` > `peer.kafka.bootstrap.servers`(Kafka인 경우) / `peer.aws.sqs.queue`(AWS SQS인 경우) / `peer.aws.kinesis.stream`(AWS Kinesis인 경우) > `peer.messaging.system`
+데이터베이스 | `peer.db.name` > `peer.aws.s3.bucket`(Amazon S3인 경우) / `peer.aws.dynamodb.table`(Amazon DynamoDB인 경우) / `peer.cassandra.contact.points`(Cassandra인 경우) / `peer.couchbase.seed.nodes`(Couchbase인 경우) > `peer.hostname` > `peer.db.system`
+대기열 | `peer.messaging.destination` > `peer.kafka.bootstrap.servers`(Kafka인 경우) / `peer.aws.sqs.queue`(Amazon SQS인 경우) / `peer.aws.kinesis.stream`(Amazon Kinesis인 경우) > `peer.messaging.system`
 추론된 서비스 | `peer.service` > `peer.rpc.service` > `peer.hostname`
 
 `peer.db.name`과 같이 우선순위가 가장 높은 태그가 계측의 일부분으로 수집되지 않는 경우, Datadog은 우선순위가 두 번째로 높은 태그(예: `peer.hostname`)를 사용하며, 이 순서로 계속 진행합니다.
@@ -166,7 +171,7 @@ Datadog은 추론된 서비스 종속성의 이름과 유형을 결정하기 위
 
 `DD_TRACE_REMOVE_INTEGRATION_SERVICE_NAMES_ENABLED`를 활성화해 Datadog 통합이 기본 글로벌 서비스 이름과 다른 서비스 이름을 설정하지 않도록 하세요. 이렇게 하면 지원되는 모든 SDK 언어 및 통합 전반에서 서비스 간 연결과 추론된 서비스가 Datadog 시각화에 표시되는 방식도 개선됩니다.
 
-<div class="alert alert-danger">이 옵션을 활성화하면 기존 서비스 이름을 참조하는 기존 APM 메트릭, 커스텀 스팬 메트릭, 트레이스 분석, 보존 필터, 민감한 데이터 스캔, 모니터링, 대시보드 또는 노트북에 영향이 발생할 수 있습니다. 글로벌 기본 서비스 태그(<code>service:&lt;DD_SERVICE&gt;</code>)를 사용하려면 이러한 자산을 업데이트하세요.</div>
+<div class="alert alert-danger">이 옵션을 활성화하면 기존 서비스 이름을 참조하는 기존 APM 메트릭, 커스텀 스팬 메트릭, 트레이스 분석, 보존 필터, 민감한 데이터 스캔, 모니터링, 대시보드 또는 노트북에 영향이 발생할 수 있습니다. 글로벌 기본 서비스 태그(<code>service:&lt;DD_SERVICE&gt;</code>).</div>
 
 서비스 재정의를 제거하고 추론된 서비스로 마이그레이션하는 방법에 관한 설명은 [서비스 재정의 가이드][4]를 참조하세요.
 
