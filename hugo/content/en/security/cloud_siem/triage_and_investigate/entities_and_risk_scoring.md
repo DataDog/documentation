@@ -83,8 +83,6 @@ With Entity Risks, you can:
 | Zscaler Internet Access (ZIA)             | {{< X >}}     | {{< X >}} |           |
 | Zscaler Private Access (ZPA)              | {{< X >}}     | {{< X >}} | {{< X >}} |
 
-Other security log sources can also produce user entities if a [custom OCSF pipeline][5] maps the user to the OCSF actor fields above.
-
 
 ## Explore Entity Risks
 
