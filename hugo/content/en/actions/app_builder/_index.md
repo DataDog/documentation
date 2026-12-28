@@ -45,7 +45,7 @@ further_reading:
 
 ## Overview 
 
-To build a new app, use [Datadog Apps][10]. Build with Bits AI in App Builder, or develop locally with an AI coding agent or the CLI. This page covers existing low-code or classic App Builder apps.
+To build a new app, use [Datadog Apps][1]. Build with Bits AI in App Builder, or develop locally with an AI coding agent or the CLI. This page covers existing low-code or classic App Builder apps.
 
 {{< skill-callout
     title="Build a Datadog App with an agent"
@@ -69,11 +69,11 @@ Below are a few examples of what App Builder apps can do:
 
 ## How App Builder works with actions
 
-Datadog App Builder provides an [Action Catalog][1] of hundreds of actions across multiple integrations. The Action Catalog and the connection credentials for each integration are shared with [Datadog Workflow Automation][2]. If there isn't an integration that accomplishes your task, you can use generic actions such as the HTTP requests and JavaScript functions to perform any task that your app requires.
+Datadog App Builder provides an [Action Catalog][2] of hundreds of actions across multiple integrations. The Action Catalog and the connection credentials for each integration are shared with [Datadog Workflow Automation][3]. If there isn't an integration that accomplishes your task, you can use generic actions such as the HTTP requests and JavaScript functions to perform any task that your app requires.
 
 ## Take action directly from dashboards
 
-You can use your apps from the Apps page or [access them directly from within your dashboards][6]. Datadog Apps function as native dashboard integrations, allowing you to customize and take action on your data straight from your dashboard.
+You can use your apps from the Apps page or [access them directly from within your dashboards][4]. Datadog Apps function as native dashboard integrations, allowing you to customize and take action on your data straight from your dashboard.
 
 {{< img src="/actions/app_builder/app-builder-embedded-dashboard-2.png" alt="An ECS Task Balancer app embedded in a dashboard, with a cursor clicking the Scale Service button" caption="An ECS Task Balancer app embedded in a dashboard, with a cursor clicking a button on it" style="width:100%;" >}}
 
@@ -81,7 +81,7 @@ You can use your apps from the Apps page or [access them directly from within yo
 
 Apps created by Datadog are apps that are embedded in Integration dashboards. They work without having to build them; all you need to do is choose a connection.
 
-For example, the [EC2 integration dashboard][7] offers an EC2 instance management app. When you load the dashboard, the app is populated with demo data:
+For example, the [EC2 integration dashboard][5] offers an EC2 instance management app. When you load the dashboard, the app is populated with demo data:
 
 {{< img src="/actions/app_builder/ootb-app-ec2-demo-data.png" alt="An EC2 app created by Datadog" caption="An EC2 app created by Datadog" style="width:100%;" >}}
 
@@ -91,7 +91,7 @@ You can change the selected connection by clicking {{< ui >}}Change Connection{{
 
 ## App Builder Overview dashboard
 
-The App Builder Overview dashboard provides a high-level overview of your Datadog apps. To find the dashboard, go to your [Dashboard list][8] and search for `App Builder Overview`.
+The App Builder Overview dashboard provides a high-level overview of your Datadog apps. To find the dashboard, go to your [Dashboard list][6] and search for `App Builder Overview`.
 
 {{< img src="actions/app_builder/app-builder-overview-dashboard-2.png" alt="The App Builder Overview dashboard" caption="The App Builder Overview dashboard"style="width:100%;" >}}
 
@@ -99,15 +99,12 @@ The App Builder Overview dashboard provides a high-level overview of your Datado
 
 {{< partial name="whats-next/whats-next.html" >}}
 
-<br>Do you have questions or feedback? Join the **#app-builder** channel on the [Datadog Community Slack][4].
+<br>Do you have questions or feedback? Join the **#app-builder** channel on the [Datadog Community Slack][7].
 
-[1]: https://app.datadoghq.com/actions/action-catalog/
-[2]: /actions/workflows/
-[3]: https://app.datadoghq.com/app-builder/blueprints
-[4]: https://chat.datadoghq.com/
-[5]: /actions/app_builder/build/#build-an-app-from-a-blueprint
-[6]: /actions/app_builder/embedded_apps/#add-apps-to-your-dashboard
-[7]: https://app.datadoghq.com/dash/integration/60
-[8]: https://app.datadoghq.com/dashboard/lists
-[9]: https://app.datadoghq.com/app-builder/apps/list
-[10]: /actions/datadog_apps/
+[1]: /actions/datadog_apps/
+[2]: https://app.datadoghq.com/actions/action-catalog/
+[3]: /actions/workflows/
+[4]: /actions/app_builder/embedded_apps/#add-apps-to-your-dashboard
+[5]: https://app.datadoghq.com/dash/integration/60
+[6]: https://app.datadoghq.com/dashboard/lists
+[7]: https://chat.datadoghq.com/
