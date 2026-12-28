@@ -1039,7 +1039,7 @@ For more information, see [Tracing .NET applications](/tracing/trace_collection/
 
 #### Set up logs
 
-In the **Instrumentation** step, you created a shared volume. In this step, configure your logging library to write logs to that file set in `DD_SERVERLESS_LOG_PATH`. In .NET, Datadog recommends writing logs in a JSON format. For example, you can use a third-party logging library such as `Serilog`:
+In the **Instrumentation** step, you created a shared volume. In this step, configure your logging library to write logs to the file set in `DD_SERVERLESS_LOG_PATH`. In .NET, Datadog recommends writing logs in a JSON format. For example, you can use a third-party logging library such as `Serilog`:
 
 ```csharp
 using Serilog;

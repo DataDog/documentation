@@ -15,7 +15,7 @@ content_filters:
 
 {% tab label="Datadog CLI" %}
 
-Use the latest [Datadog CLI](https://github.com/DataDog/datadog-ci#how-to-install-the-cli) from a shell authenticated with Azure (such as [Azure Cloud Shell](https://portal.azure.com/#cloudshell/) or locally after running `az login` with the [Azure CLI](https://learn.microsoft.com/en-us/cli/azure/install-azure-cli)).
+Use the latest [Datadog CLI](https://github.com/DataDog/datadog-ci#how-to-install-the-cli) from a shell authenticated with Azure (such as [Azure Cloud Shell](https://portal.azure.com/#cloudshell/) or locally after running `az login` with the [Azure CLI](https://learn.microsoft.com/cli/azure/install-azure-cli)).
 
 {% if equals($prog_lang, "go") %}
 Run the command *after* your normal deployment to configure the sidecar container:
@@ -107,7 +107,7 @@ Set `DD_SITE` to {% region-param key="dd_site" code=true /%} (defaults to `datad
 - If your container app has more than one application container, add `--container-name <CONTAINER-NAME>` to select the container to instrument.
 - Include `--tracing inject` every time you run `instrument`. Without it, the CLI removes the injected SDK.
 
-To avoid extra cold-start latency on scale-to-zero container apps, or to manage the SDK yourself, pass `--tracing manual` instead of `--tracing inject`, then install the SDK in the **Set up APM tracing** step.
+To manage the SDK yourself, or to avoid extra cold-start latency on scale-to-zero container apps, pass `--tracing manual` instead of `--tracing inject`. Then, install the SDK in the **Set up APM tracing** step.
 {% /if %}
 
 To stop sending data and remove all Datadog instrumentation, run `npx -y @datadog/datadog-ci@latest container-app uninstrument` with the same `-s`, `-g`, and `-n` flags.
@@ -224,9 +224,9 @@ To install the Datadog SDK with Single Step Instrumentation (Preview), add `data
 
 **Single Step Instrumentation (Preview)**: `datadog_apm_instrumentation` installs the Datadog SDK automatically, so you can skip the **Set up APM tracing** step. See [Single Step Instrumentation compatibility](/tracing/trace_collection/single-step-apm/compatibility/#supported-language-runtimes) for supported runtimes.
 
-- If the template has more than one application container, set `container_name` in `datadog_apm_instrumentation` to the container to instrument.
+If the template has more than one application container, set `container_name` in `datadog_apm_instrumentation` to the container to instrument.
 
-To avoid extra cold-start latency on scale-to-zero container apps, or to manage the SDK yourself, omit (or remove) `datadog_apm_instrumentation` and run `terraform apply`, then install the SDK in the **Set up APM tracing** step.
+To manage the SDK yourself, or to avoid extra cold-start latency on scale-to-zero container apps, omit or remove `datadog_apm_instrumentation` and run `terraform apply`. Then, install the SDK in the **Set up APM tracing** step.
 {% /if %}
 
 The [Datadog Container App module](https://registry.terraform.io/modules/DataDog/container-app-datadog/azurerm/latest) only deploys the Container App resource, so you need to build and push your container separately.
