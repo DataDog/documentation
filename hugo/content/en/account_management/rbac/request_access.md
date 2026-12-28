@@ -118,7 +118,7 @@ When a user requests access because of a missing permission, Datadog selects the
 ## Limitations
 
 - Your organization supports one manual approval configuration and up to 10 auto-approval configurations.
-- A manual approval configuration requires at least one approver and supports up to 100. Datadog adds up to 15 default approvers automatically. See [Manual approval](#manual-approval).
+- A manual approval configuration requires at least one approver and supports up to 100. Datadog adds up to 15 default approvers automatically. See the [Manual approval](#manual-approval) section.
 - If no role in your organization contains the required permission, the user has no option to request access for it.
 - Requests grant a full role, not a single permission. If you need finer-grained control, create a role scoped to only the required permissions and set it as the auto-approved or manually approved option.
 
