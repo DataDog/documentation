@@ -25,6 +25,9 @@ further_reading:
 - link: "https://www.datadoghq.com/blog/observability-pipelines-mcp-server-ai-agents/"
   tag: "Blog"
   text: "Build and troubleshoot Observability Pipelines with AI agents"
+- link: "https://www.datadoghq.com/blog/amazon-ecs-datadog-mcp-server/"
+  tag: "Blog"
+  text: "Troubleshoot Amazon ECS workloads from your AI agent with the Datadog MCP Server"
 ---
 
 ## Overview

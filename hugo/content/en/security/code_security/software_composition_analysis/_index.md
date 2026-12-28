@@ -41,6 +41,9 @@ further_reading:
   - link: "https://www.datadoghq.com/blog/secure-your-github-ecosystem/"
     tag: "Blog"
     text: "CI/CD security: How to secure your GitHub ecosystem"
+  - link: "https://www.datadoghq.com/blog/sca-impacted-infrastructure/"
+    tag: "Blog"
+    text: "Prioritize library vulnerabilities with runtime context in Datadog SCA"
 
 ---
 ## Overview
