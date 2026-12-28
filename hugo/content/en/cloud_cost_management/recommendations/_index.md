@@ -785,7 +785,7 @@ multifiltersearch:
       resource_type: Databricks SQL Warehouse
       recommendation_type: Reduce Databricks SQL Warehouse Auto-Stop
       recommendation_description: Analyzes start and stop cycles to identify Databricks SQL warehouses that keep running long after their last query. Recommends lowering the auto-stop setting so they stop sooner.
-      recommendation_prerequisites: Workspace Admin or `CAN MONITOR` permission on SQL warehouses for the Databricks service principal
+      recommendation_prerequisites: '[`CAN MONITOR`](https://docs.databricks.com/aws/en/security/auth/access-control/#sql-warehouse-acls) on each SQL warehouse for the Databricks service principal, or Workspace Admin'
     - category: Terminate
       cloud_provider: GCP
       resource_type: BigQuery Dataset
@@ -964,7 +964,7 @@ multifiltersearch:
       cloud_provider: Snowflake
       resource_type: Snowflake Warehouse
       recommendation_type: Downsize Snowflake Warehouse
-      recommendation_description: Analyzes the past seven days of queries to identify Snowflake warehouses that rarely queue or spill to disk and whose scans fit a smaller size. Recommends downsizing them.
+      recommendation_description: Recommends downsizing Snowflake warehouses that show little queueing or spilling over the past seven days and appear able to run on a smaller size. The widest scans may run slower after the resize.
       recommendation_prerequisites: ""
     - category: Configure
       cloud_provider: Snowflake
