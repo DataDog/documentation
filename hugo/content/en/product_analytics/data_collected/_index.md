@@ -120,6 +120,28 @@ The following attributes are specific to each event type.
 | `session.ip` | string | IP address of the session. To stop collecting this attribute, change the setting in [Application Management][2]. |
 | `session.useragent` | string | Browser or device identifier used to determine device type and version. |
 | `session.has_replay` | Boolean | Indicates whether the session has a Session Replay recording attached. |
+| `session.referrer` | string | URL of the previous web page from which the user followed a link to start the session. Only available for browser applications. |
+
+#### Initial and last view attributes
+
+**Note:** The `url_*` attributes are only available for browser applications.
+
+| <span style="display:inline-block; min-width:310px">Attribute</span> | Type | Description |
+|-----------|------|-------------|
+| `session.initial_view.id` | string | ID of the initial view of the session. |
+| `session.initial_view.url_host` | string | Host part of the initial view URL. |
+| `session.initial_view.url_path` | string | Path part of the initial view URL. |
+| `session.initial_view.url_query` | object | Query string parts of the initial view URL, decomposed as key-value attributes (for example, `session.initial_view.url_query.utm_term`). |
+| `session.initial_view.url_hash` | string | Hash (fragment) part of the initial view URL. |
+| `session.initial_view.url_port` | string | Port part of the initial view URL. |
+| `session.initial_view.url_scheme` | string | Scheme part of the initial view URL. |
+| `session.last_view.id` | string | ID of the last view of the session. |
+| `session.last_view.url_host` | string | Host part of the last view URL. |
+| `session.last_view.url_path` | string | Path part of the last view URL. |
+| `session.last_view.url_query` | object | Query string parts of the last view URL, decomposed as key-value attributes. |
+| `session.last_view.url_hash` | string | Hash (fragment) part of the last view URL. |
+| `session.last_view.url_port` | string | Port part of the last view URL. |
+| `session.last_view.url_scheme` | string | Scheme part of the last view URL. |
 
 ### View attributes
 
