@@ -90,7 +90,7 @@ You can also link and unlink identities yourself. See [Manage linked identities]
 
 ### Identity provider priority
 
-When more than one of a user's identities reports the same attribute, such as name or job title, User Inventory uses the value from the highest-ranked identity provider.
+A user's identities can report different values for the same attribute, such as job title. User Inventory uses the value from the highest-ranked identity provider.
 
 To set the identity provider priority:
 
