@@ -28,7 +28,7 @@ For older Datadog Agent versions before v7.77, you can disable metrics and event
 </ul>
 If you are not sure which plan you have, do not disable payloads. Contact your account representative or <a href="mailto:success@datadoghq.com">success@datadoghq.com</a>.</div>
 
-To disable payloads, you must be running Agent v6.4+. This disables metric data submission (including Custom Metrics) in order to stop Infrastructure monitoring. Follow these steps:
+To disable payloads, you must be running Agent v6.4+. Disabling payloads stops metric data submission (including custom metrics), which stops Infrastructure Monitoring for the host. Follow these steps:
 
 {{< tabs >}}
 {{% tab "Host " %}}
