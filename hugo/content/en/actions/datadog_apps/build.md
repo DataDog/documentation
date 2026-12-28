@@ -17,7 +17,6 @@ Build an app with Bits AI in App Builder, or develop locally with an AI coding a
 
 ## Build an app with Bits AI
 
-<div class="alert alert-danger">Building apps with Bits AI is in Preview.</div>
 
 You can build an app in App Builder by prompting [Bits Code][1]. Apps built with Bits AI are code-based. In the [App list][2], they appear as {{< ui >}}Apps AI{{< /ui >}} in the {{< ui >}}Built With{{< /ui >}} column.
 
