@@ -15,7 +15,7 @@ further_reading:
 To configure the Datadog Agent for Log Collection only, you can set the [Infrastructure Mode][4] to `none`. This requires Datadog Agent versions v7.77 and newer.
 Setting the infrastructure mode to `none` is the recommended approach for hosts configured only for Log Management, APM, or Error Tracking.
 
-See [Configure Agent infrastructure mode][5] for instructions.
+For instructions, see the [Configure Agent infrastructure mode][5] section of the infrastructure modes page.
 
 
 ## Disable Payloads
