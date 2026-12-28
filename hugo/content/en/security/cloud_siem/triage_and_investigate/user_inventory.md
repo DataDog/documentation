@@ -96,7 +96,7 @@ To set the identity provider priority:
 
 1. Go to the [Entity Risks settings][7] page.
 1. In the {{< ui >}}User Inventory{{< /ui >}} section, under {{< ui >}}Identity Provider Priority{{< /ui >}}, drag the providers into order. Position 1 has the highest priority.
-1. Save your changes.
+1. Click {{< ui >}}Save Changes{{< /ui >}}.
 
 The new priority applies to all existing and future users. Only providers with an active Entity Pack are included in the priority. If you have more than one configuration for a provider, each configuration is ranked separately.
 
