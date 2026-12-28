@@ -129,7 +129,7 @@ Job title and principal ID are passed through from your identity source. If a va
 - To export the list as a CSV file, click the export icon above the table. The CSV file contains only the users currently loaded in the view, not every user synced to Cloud SIEM. To include more users in the export, scroll to load them first.
 - To change which columns appear, click the column settings icon.
 
-## View a user
+## Investigate a user
 
 Click any row in the user list to open the user side panel. To open the same information as a full page, click **Open Fullscreen**.
 
