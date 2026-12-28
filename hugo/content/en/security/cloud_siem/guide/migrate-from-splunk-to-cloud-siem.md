@@ -264,7 +264,7 @@ At the end of this phase, the SOC runs on Datadog, your existing SIEM is retired
 
 **How Datadog helps**: Track coverage with the [MITRE ATT&CK Map][29], and use the rule tuning suggestions from [Bits Security Analyst][30] to reduce noisy rules. [Flex Logs][31] keeps high-volume logs available for investigation and hunting at a lower cost.
 
-## Appendices
+## Additional information
 
 ### Common pitfalls
 
